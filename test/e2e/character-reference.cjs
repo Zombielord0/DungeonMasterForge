@@ -1280,14 +1280,16 @@ const { chromium } = require("playwright");
     const sporesAudit=await page.evaluate(()=>{
       const c=rosterCur(),d=eqGear("2014","Dagger");c.inv=[{id:"spore-dagger",ref:d.id,n:d.n,qty:1,eq:true}];
       pcLevelTo(c,10);pcRecompute(c);const ordinary=actRun(c,"Halo of Spores").expr;
+      /* QA (2026-11-28): the Abilities list says the damage, not just how to confirm it */
+      const haloText=(pcAbilities(c).find(x=>x.name==="Halo of Spores")||{}).text||"";
       actRun(c,"Symbiotic Entity","take");const tasha=[c.hpTemp,pcAttacks(c)[0].extra[0],actRun(c,"Halo of Spores").expr];
       actRun(c,"Spreading Spores");const spread=actRun(c,"Spreading Spores damage").expr,haloBlocked=actRun(c,"Halo of Spores")==="";
       setSubclassPrinting(c,"Druid","reference-ggr-druid-circle-of-spores");const cleared=!sporesActive(c)&&!c.active["Spreading Spores"];
       actRun(c,"Symbiotic Entity","take");const ravnica=pcAttacks(c)[0].extra[0];
       actApply("pc:"+c.id,40,"damage");const ended=!sporesActive(c)&&!c.active["Symbiotic Entity"];
-      return {ordinary,tasha,spread,haloBlocked,cleared,ravnica,ended,spent:c.used.wild};
+      return {ordinary,haloSays:/1d8 necrotic/.test(haloText)&&/DC \d+/.test(haloText),tasha,spread,haloBlocked,cleared,ravnica,ended,spent:c.used.wild};
     });
-    assert.deepEqual(sporesAudit,{ordinary:"1d8",tasha:[40,"1d6 necrotic (Symbiotic Entity)","2d8"],spread:"2d8",haloBlocked:true,cleared:true,ravnica:"1d6 poison (Symbiotic Entity)",ended:true,spent:2});
+    assert.deepEqual(sporesAudit,{ordinary:"1d8",haloSays:true,tasha:[40,"1d6 necrotic (Symbiotic Entity)","2d8"],spread:"2d8",haloBlocked:true,cleared:true,ravnica:"1d6 poison (Symbiotic Entity)",ended:true,spent:2});
     const monkSubclassAudit=await page.evaluate(()=>{
       const make=(subclass)=>pcEnsure(generateCharacter({seed:"MONK-SUBCLASS",ed:"2014",cls:"Monk",level:17,subclass,race:"Human",bg:"Sage"}));
       const d=make("Way of the Ascendant Dragon"); d.used={};d.active={};

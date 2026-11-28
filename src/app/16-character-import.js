@@ -204,7 +204,7 @@ function impFeatsFromText(ed, text, bg, D) {
     const k = impLetters(t), F = L.find(f => impLetters(f[0]) === k);
     if (!F || F[0] === bgFeat || out.some(b => b.n === F[0])) return;
     if (!said && clash.has(k)) { D.report.differ.push(`“${F[0]}” is a feat and also a class or species feature, so it wasn't added as a feat. If it is the feat, add it on the Feats tab`); return; }
-    out.push({ n: F[0], l: 1 }); D.report.matched.push(`Feat: ${F[0]}`);
+    out.push({ n: F[0], l: 1, ...(said ? {} : { guess: true }) }); D.report.matched.push(`Feat: ${F[0]}`);
   });
   return out;
 }
@@ -539,13 +539,26 @@ function importBuild(D) {
   HB.pend = [...HB.pend, ...fresh.map(x => ({ ...x, pend: true, from: [] }))]; HB.pendSig = ""; hbApply();
   try {
     const base = { ...(D.base || D.final) }; let n = null;
+    /* Feats read from a sheet's text (guess: a bare line, not "Feat: …") that the character already has as a class or
+       species feature, and any feat it already has (a 2024 Human's Skilled), aren't added again (QA, 2026-11-28) */
+    const opts = { ...D.opts }, already = [];
+    if (opts.bonusFeats && opts.bonusFeats.length) {
+      const probe = generateCharacter({ ...opts, bonusFeats: undefined, base: { ...base } });
+      const nm = s => impLetters(String(s || "").replace(/\s*\(.*$/, "")), feats = new Set(), feature = new Set();
+      (probe.feats || []).forEach(f => { const t = String(f.f || ""); if (/^Feat:\s*/i.test(t)) feats.add(nm(t.replace(/^Feat:\s*/i, ""))); else feature.add(nm(t)); });
+      (probe.traits || []).forEach(t => feature.add(nm(t)));
+      Object.values(probe.asiPicks || {}).forEach(v => { if (v && v.feat) feats.add(nm(v.feat)); });
+      opts.bonusFeats = opts.bonusFeats.filter(b => { const k = nm(b.n); if (feats.has(k) || (b.guess && feature.has(k))) { already.push(b.n); return false; } return true; }).map(({ guess, ...b }) => b);
+      if (!opts.bonusFeats.length) delete opts.bonusFeats;
+    }
     for (let i = 0; i < (D.base ? 1 : 6); i++) {
-      if (D.base) { n = generateCharacter({ ...D.opts, base: { ...base } }); break; }
-      n = generateCharacter({ ...D.opts, base: { ...base } });
+      if (D.base) { n = generateCharacter({ ...opts, base: { ...base } }); break; }
+      n = generateCharacter({ ...opts, base: { ...base } });
       const off = AB.filter(a => n.scores[a] !== D.final[a]); if (!off.length) break;
       off.forEach(a => base[a] = Math.max(1, base[a] + D.final[a] - n.scores[a]));
     }
     const c = n, report = JSON.parse(JSON.stringify(D.report));
+    already.forEach(f => { report.matched = report.matched.filter(t => t !== `Feat: ${f}`); report.differ.push(`${f}: the character already has it from their class, species or background, so it wasn't added again as a feat`); });
     if (!D.base) AB.filter(a => c.scores[a] !== D.final[a]).forEach(a => report.differ.push(`${AB_NAME[a]} is ${c.scores[a]} in the Forge (the file says ${D.final[a]})`));
     if (D.appSaves) { const extra = D.appSaves.filter(a => !c.saves.includes(a)), less = c.saves.filter(a => !D.appSaves.includes(a)); if (extra.length || less.length) report.differ.push(`Saving throws: the Forge gives ${c.saves.map(a => AB_NAME[a]).join(", ")}${D.appSaves.length ? ` (the file marks ${D.appSaves.map(a => AB_NAME[a]).join(", ")})` : ""}`); }
     const X = D.extras;
@@ -553,7 +566,7 @@ function importBuild(D) {
     ["align", "xp", "player", "trait", "ideal", "bond", "flaw", "notes", "langs", "toolsChosen", "look"].forEach(k => { if (X[k] !== undefined && X[k] !== "") c[k] = X[k]; });
     if (X.fightStyles && X.fightStyles.length) c.fightStyles = X.fightStyles;
     /* the feats the file names, kept on the character so a level-up or rebuild keeps them (2026-11-27) */
-    if (D.opts.bonusFeats && D.opts.bonusFeats.length) c.bonusFeats = D.opts.bonusFeats.map(b => ({ ...b }));
+    if (opts.bonusFeats && opts.bonusFeats.length) c.bonusFeats = opts.bonusFeats.map(b => ({ ...b }));
     if (X.conds && X.conds.length) c.conds = X.conds;
     if (X.death) c.death = X.death;
     if (+X.acBonus) c.acBonus = +X.acBonus; /* the file's misc AC bonus (Fifth Edition Character Sheet) */
@@ -685,9 +698,13 @@ function pdfImport(F, ed) {
   const inv = [];
   const addGear = (line, eq) => {
     let t = line.replace(/^[-•*]\s*/, "").trim(); if (!t) return;
+    /* a count written "Potion of Healing x3", "×3" or "3x Bag of Holding" (QA, 2026-11-28) */
+    let mult = 1, cm;
+    if ((cm = t.match(/^(.*?\S)\s+[x×]\s*(\d+)$/i))) { mult = +cm[2]; t = cm[1]; }
+    else if ((cm = t.match(/^(\d+)\s*[x×]\s+(.+)$/i))) { mult = +cm[1]; t = cm[2]; }
     const full=t.match(/^(\d+)\s+(.+)$/), fullMagic=impMagic(ed,full?full[2]:t);
     let note = ""; const pm = t.match(/^(.*?)\s*\((.*)\)\s*$/); if (!fullMagic&&pm&&pm[1]) { t = pm[1]; note = pm[2]; }
-    const {g,n,qty}=fullMagic?{g:null,n:fullMagic.n,qty:full?+full[1]:1}:impGear(ed,t);
+    const gi=fullMagic?{g:null,n:fullMagic.n,qty:full?+full[1]:1}:impGear(ed,t), {g,n}=gi, qty=gi.qty*mult;
     const ex = inv.find(i => i.n.toLowerCase() === n.toLowerCase()); if (ex) { if (eq === null) ex.qty += qty; return; }
     const mg = fullMagic || (!g && impMagic(ed,n));
     if (mg) {

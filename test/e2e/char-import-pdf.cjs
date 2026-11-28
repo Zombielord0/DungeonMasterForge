@@ -54,6 +54,16 @@ module.exports = async (p, { URL, check, FIX }) => {
   check("PDF: a Halfling's Lucky trait and bare fighting styles aren't taken for feats", !clash.a.feats.length && clash.a.differ.some(t => /Lucky/.test(t)), JSON.stringify(clash.a));
   check("PDF: Ability Score Improvement and Archery (2024) aren't taken for feats", !clash.b.feats.length, JSON.stringify(clash.b));
   check("PDF: “Feat: Lucky” or a Feats heading still adds the feat", clash.c.feats.join() === "Lucky" && clash.d.feats.join() === "Lucky,Alert", JSON.stringify([clash.c, clash.d]));
+  // QA (2026-11-28): a feature the character already has isn't added again as a feat; "x3" counts
+  const qa = await p.evaluate(() => {
+    const run = (ed, cl, race, text, gear) => { const D = pdfImport({ fields: { CharacterName: "Q", ClassLevel: cl, Race: race, Background: "Soldier", STR: "16", DEX: "14", CON: "14", INT: "10", WIS: "12", CHA: "8", "Features and Traits": text, Equipment: gear || "" }, pos: {} }, ed); const { c, report } = importBuild(D); return { feats: (c.bonusFeats || []).map(b => b.n), differ: report.differ, inv: c.inv.map(i => [i.n, i.qty, i.ref || ""]) }; };
+    return { surv: run("2024", "Fighter (Champion) 18", "Human", "Survivor\nAlert"), skilled: run("2024", "Fighter 1", "Human", "Skilled"), pot: run("2014", "Fighter 1", "Human", "", "Potion of Healing x3\n2x Bag of Holding\nPotion of Healing ×2") };
+  });
+  check("PDF: a class feature with a feat's name (Survivor) isn't added as a feat", !qa.surv.feats.includes("Survivor") && qa.surv.feats.includes("Alert") && qa.surv.differ.some(t => /Survivor/.test(t)), JSON.stringify(qa.surv));
+  /* a 2024 Human's trait is Skillful; their Versatile origin feat isn't picked by the Forge, so "Skilled" on the sheet is that feat */
+  check("PDF: Skilled on a 2024 Human (their Versatile feat) is added", qa.skilled.feats.includes("Skilled"), JSON.stringify(qa.skilled));
+  const potion = qa.pot.inv.find(i => /Potion of Healing/.test(i[0])), bag = qa.pot.inv.find(i => /Bag of Holding/.test(i[0]));
+  check("PDF: a magic item with a count (x3, 2x, ×2) is matched with that count", potion && potion[1] === 5 && potion[2] && bag && bag[1] === 2 && /-m/.test(bag[2]), JSON.stringify(qa.pot.inv));
   check("PDF: feats found are listed in the report", !fm.error && fm.report.matched.some(t => /Feat: Rapid Drinker/.test(t)), JSON.stringify(fm.report && fm.report.matched));
   const mi = n => !fm.error && fm.inv.find(i => i.n === n);
   check("PDF: magic items are matched to the item list with their rules", ["Bag of Holding", "Wand of Magic Missiles", "Aberrant Agreement"].every(n => mi(n) && mi(n).ref && !/-g\d/.test(mi(n).ref)), JSON.stringify(fm.inv));

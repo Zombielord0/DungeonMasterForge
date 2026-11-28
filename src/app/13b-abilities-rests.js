@@ -944,7 +944,8 @@ function pcAbilities(c) {
   if(sporesLevel(c)>=2){
     const owner="Circle of Spores";
     add("Symbiotic Entity","Action","Spend Wild Shape and take temporary HP equal to four times your Druid level. The spores last at most 10 minutes and end when those temporary HP are lost or you use Wild Shape again.","wild",owner);
-    if(!c.active?.["Spreading Spores"])add("Halo of Spores","Reaction","Confirm a visible creature entered within 10 feet or started its turn there. A successful Constitution save prevents the damage.",null,owner);
+    if(!c.active?.["Spreading Spores"]){const hl=sporesLevel(c),hd=hl>=14?10:hl>=10?8:hl>=6?6:4;/* the damage is said here too (QA, 2026-11-28) */
+      add("Halo of Spores","Reaction",`Deal ${sporesActive(c)?2:1}d${hd} necrotic to a visible creature that entered within 10 feet or started its turn there (DC ${8+c.prof+c.mods.wis} Constitution save, no damage on a success).`,null,owner);}
     if(sporesLevel(c)>=6)add("Fungal Infestation","Reaction","Confirm a Small or Medium Beast or Humanoid just died within 10 feet of you. Track it as a 1 HP Zombie on your sheet or add it after you in an active encounter.","fungalInfestation",owner);
     if(sporesLevel(c)>=10&&sporesActive(c)){
       add("Spreading Spores","Bonus action","Place a 10-foot cube within 30 feet for 1 minute. It replaces your previous cube and prevents Halo reactions until dismissed or expired.",null,owner);
