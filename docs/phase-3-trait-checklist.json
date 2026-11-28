@@ -1035,8 +1035,9 @@
         {
           "name": "Celestial Revelation",
           "level": 3,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "All three modes, bonus damage limit per confirmed turn, short/long rests, and expiry. Nearby targets and fear are resolved at the table."
         }
       ]
     },
@@ -1386,7 +1387,7 @@
           "level": 1,
           "sourceReview": "official_rule_checked",
           "runtimeReview": "partial_browser_coverage",
-          "evidence": "existing preparation, Charisma choice and proficiency-based free casting"
+          "evidence": "existing preparation, Charisma choice and proficiency-based free casting; eligible class and lineage casting abilities for the same slotted spell"
         }
       ]
     },
@@ -3444,5 +3445,13 @@
         }
       ]
     }
-  ]
+  ],
+  "closeout": {
+    "status": "open",
+    "remaining": [
+      "Reconcile legacy and supplemental printings against edition-specific primary rules and confirm distribution clearance where required.",
+      "Implement and verify stable selection and import provenance for overlapping species printings and homebrew.",
+      "Verify every trait in the saved-sheet and picker matrix, including level changes, migration and imports."
+    ]
+  }
 }

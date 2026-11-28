@@ -212,7 +212,7 @@ const fxNote = l => { const c = fxClean(l); return c.length ? ` [On the sheet: $
 // Every homebrew effect a character has: species traits and subrace, background, subclass features reached, feats taken.
 function hbEffects(ed, race, sub, bg, cls, subclass, lv, featNames, printing) {
   const out = [], add = (src, l) => fxClean(l).forEach(e => out.push({ ...e, src }));
-  const sp = hbAny("species").find(x => x.name === race && hbEdOk(x, ed) && PC_RACES[ed][race] && PC_RACES[ed][race].hb);
+  const sp = speciesCatalogEntry(ed,race);
   if (sp) { (sp.traits || []).filter(t => (+t.l || 1) <= lv).forEach(t => add(t.n, t.fx)); const su = (sp.subs || []).find(t => t.n === sub); if (su) add(su.n, su.fx); }
   if (HB_BG[bg]) add(`${bg} background`, HB_BG[bg].fx);
   const sc = subclass && subclassEntry(ed,cls,subclass,true,printing);
@@ -285,10 +285,12 @@ const hbDescSet = (x, n, d) => { if (!x.book || !(n in HB_DESC)) HB_DESC[n] = d;
 /* a species trait's text from the character's own homebrew or book species: several book species share trait names
    ("Darkvision", "Sunlight Sensitivity") with different text */
 function hbTraitDesc(f, c) {
-  if (!c || !c.race || !PC_RACES[edOf(c)] || !(PC_RACES[edOf(c)][c.race] || {}).hb) return "";
-  const sp = hbAny("species").find(x => x.name === c.race); if (!sp) return "";
+  const sp = c && speciesCatalogEntry(edOf(c),c.race); if (!sp) return "";
   const t = [...(sp.traits || []), ...(sp.subs || [])].find(y => y.n === f);
   return t ? (t.d || "") + fxNote(t.fx) : "";
+}
+function speciesCatalogEntry(ed,name) {
+  return PC_RACES[ed]?.[name]?.catalogEntry;
 }
 function speciesGrantData(entry) {
   return Object.fromEntries(["alwaysPrepared", "innateSpells", "spellAbility", "spellSlots"]
@@ -321,11 +323,12 @@ function hbApply() {
     BACKGROUNDS[x.name] = (x.skills || []).filter(k => SKILLS[k]).slice(0, 2); HB_BG[x.name] = x; N.bg.push(x.name);
     hbDescSet(x, `${x.name} background`, [x.desc, x.feat ? `Origin feat: ${x.feat}.` : "", x.gear ? `Gear: ${x.gear}.` : ""].filter(Boolean).join(" ") + fxNote(x.fx));
   });
-  hbAny("species").forEach(x => {
+  const speciesEntries=hbAny("species");
+  [...speciesEntries.filter(x=>!hbFromImport(x)),...speciesEntries.filter(hbFromImport)].forEach(x => {
     const traits = (x.traits || []).filter(t => t.n), subs = (x.subs || []).filter(t => t.n);
     traits.concat(subs).forEach(t => hbDescSet(x, t.n, (t.d || "") + fxNote(t.fx)));
     ["2014", "2024"].filter(ed => hbEdOk(x, ed) && !PC_RACES[ed][x.name]).forEach(ed => {
-      PC_RACES[ed][x.name] = { hb: true, ...(x.pend ? { pend: true } : {}), asi: ed === "2014" ? Object.fromEntries(AB.filter(a => +(x.asi || {})[a]).map(a => [a, +x.asi[a]])) : {}, speed: +x.speed || 30,
+      PC_RACES[ed][x.name] = { hb: true, catalogEntry:x, ...(x.pend ? { pend: true } : {}), asi: ed === "2014" ? Object.fromEntries(AB.filter(a => +(x.asi || {})[a]).map(a => [a, +x.asi[a]])) : {}, speed: +x.speed || 30,
         traits: traits.map(t => t.n), skills: (x.skills || []).filter(k => SKILLS[k]), term: x.term || (ed === "2024" ? "Lineage" : "Subrace"),
         ...(subs.length ? { subs: Object.fromEntries(subs.map(t => [t.n, { label: `${t.n}`, traits: [t.n], d: t.d || "", ...speciesGrantData(t), ...(ed === "2014" && t.asi ? { asi: Object.fromEntries(AB.filter(a => +t.asi[a]).map(a => [a, +t.asi[a]])) } : {}) }])) } : {}),
         ...speciesGrantData(x), ...(x.src ? { src: x.src } : {}) };

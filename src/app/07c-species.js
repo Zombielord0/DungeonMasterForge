@@ -423,7 +423,7 @@ Object.entries(RACE_LV["2024"]).forEach(([t, l]) => l.forEach(([, sp]) => { if (
 function raceLevelFeats(ed, race, traits, lv) {
   const feats = [], hidden = new Set(), M = RACE_LV[ed] || {};
   (traits || []).forEach(t => (M[t] || []).forEach(([l, sp]) => { if (!sp) hidden.add(t); if (lv >= l) feats.push({ l, f: sp ? `${sp} (${t})` : t, race: true }); }));
-  const hb = PC_RACES[ed] && PC_RACES[ed][race] && PC_RACES[ed][race].hb && hbAny("species").find(x => x.name === race);
+  const hb = speciesCatalogEntry(ed,race);
   if (hb) (hb.traits || []).filter(t => t.n && (+t.l || 1) > 1).forEach(t => { hidden.add(t.n); if (lv >= +t.l) feats.push({ l: +t.l, f: t.n, race: true }); });
   return { feats, hidden };
 }

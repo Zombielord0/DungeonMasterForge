@@ -269,13 +269,28 @@ function spellDice(c, sp, P, slot, caster = spellCaster(c, sp)) {
   const flat = P.flat + (P.heal && P.mod ? c.mods[caster.ab] : 0);
   return `${count}d${face}${flat ? sgn(flat) : ""}`;
 }
-function spellCaster(c, sp, how, ed = edOf(c)) {
+function spellCastSources(c,sp,how,ed){
+  const grants=spellPreparationSources(c,sp.n,ed);
+  if(!grants.some(g=>g.kind==="species")||!(sp.l===0&&how==="free"||/^slot[1-9]$/.test(how)||how==="pact"))return [];
+  const sources=grants.filter(g=>!g.ritualOnly&&(!sp.l||!g.innate)&&(!g.slotClass||pcCastClasses(c).some(k=>k.cls===g.slotClass)));
+  if(c.prepared?.some(p=>!p.bookGrant&&p.ed===ed&&p.n===sp.n)){
+    for(const k of pcCastClasses(c)){
+      if((sp.l?k.max>=sp.l:k.cantrips)&&spellClassListEligible(c,sp,ed,k)&&!sources.some(g=>g.cls===k.cls)){
+        sources.push({kind:"class",name:k.cls,cls:k.cls});
+      }
+    }
+  }
+  return sources.map(g=>({key:JSON.stringify([g.kind,g.name,g.cls,g.feature,g.book,g.ab]),source:g}));
+}
+function spellCaster(c, sp, how, ed = edOf(c), selected) {
   if(sp.n==="Command"&&["majestyStart","majestyRepeat"].includes(how)&&majestyLevel(c)>=6)return {cls:"Bard",ab:"cha",dc:8+c.prof+c.mods.cha,atk:c.prof+c.mods.cha};
   if(how==="soulFragment"&&demonHunterOwner(c))return {cls:demonHunterOwner(c).cls,ab:"wis",dc:8+c.prof+c.mods.wis,atk:c.prof+c.mods.wis};
   const own = [...(c.spell ? [{ cls: c.spell.cls || c.cls, list: c.spell.list, ab: c.spell.ab, dc: c.spell.dc, atk: c.spell.atk }, ...(c.spell.others || [])] : [])];
   const sources = spellPreparationSources(c, sp.n, ed);
-  const source = sources.find(g => how && g.free === how) || sources.find(g => own.some(x => x.cls === g.cls))
-    || sources.find(g => g.kind === "feat" && !g.ritualOnly && !g.slotClass) || sources[0];
+  const options=spellCastSources(c,sp,how,ed), eligible=options.length?options.map(o=>o.source):sources;
+  const source = sources.find(g => how && g.free === how) || options.find(o=>o.key===selected)?.source
+    || eligible.find(g => own.some(x => x.cls === g.cls))
+    || eligible.find(g => g.kind === "feat" && !g.ritualOnly && !g.slotClass) || eligible[0];
   if (source?.kind === "species" || source?.kind === "feat" || source?.kind==="subclass"&&source.innate&&source.ab) {
     const ab = source.ab || (source.name === "Aasimar" ? "cha" : speciesSpellAbility(c));
     return { cls: source.name, ab, dc: 8 + c.prof + c.mods[ab], atk: c.prof + c.mods[ab] };
@@ -378,8 +393,8 @@ function feyTeleportOptions(c,sp,ed=edOf(c)){
   if(l>=3)out.push("Steps of the Fey: choose Refreshing Step (1d10 temporary HP to yourself or a visible creature within 10 ft) or Taunting Step (near departure, Wisdom save or disadvantage against others until your next turn)."+(l>=6?" You may instead use Disappearing Step (brief invisibility, ends on attack, damage or casting) or Dreadful Step (Wisdom save or 2d10 psychic within 5 ft of departure or arrival). Reaction casting after taking damage is available; confirm timing.":""));
   return out;
 }
-function castPreview(c, sp, how, ed = edOf(c)) {
-  const P = spellTweak(c, sp, spellPlan(sp)), K = spellCaster(c, sp, how, ed), slot = castSlotLevel(c, sp, how, ed), up = Math.max(0, slot - sp.l);
+function castPreview(c, sp, how, ed = edOf(c), selected) {
+  const P = spellTweak(c, sp, spellPlan(sp)), K = spellCaster(c, sp, how, ed, selected), slot = castSlotLevel(c, sp, how, ed), up = Math.max(0, slot - sp.l);
   const spirit=summonSpiritDefinition(sp,ed);
   const subclassCast=summonSubclassCast(c,sp,ed);
   if(spirit&&!spellManualResolution(sp))return `At ${ordinal(slot)}: summon ${spirit.name}; resolve its stat block and attacks after casting${subclassCast?" · no material component; optional one-minute non-concentration cast":sp.co?" · needs concentration":""}.`;
@@ -416,11 +431,20 @@ function expertDivinationHTML(c,sp,how,ed){
  const opts=expertDivinationOptions(c,sp,how,castSlotLevel(c,sp,how,ed),ed);
  return opts.length?`<label class="hint">Expert Divination: recover one lower-level expended slot <select id="expertDivinationSlot"><option value="">Do not recover</option>${opts.map(([id,label])=>`<option value="${esc(id)}">${esc(label)}</option>`).join("")}</select></label>`:"";
 }
+function castSourceHTML(c,sp,how,ed,selected){
+  const options=spellCastSources(c,sp,how,ed);
+  if(options.length<2)return "";
+  const fallback=spellCaster(c,sp,how,ed);
+  const active=options.find(o=>o.key===selected)||options.find(o=>(o.source.cls||o.source.name)===fallback.cls)||options[0];
+  return `<label>Casting source <select id="castSource">${options.map(o=>`<option value="${esc(o.key)}" ${o===active?"selected":""}>${esc(spellGrantLabel(o.source))} · ${esc(spellCaster(c,sp,how,ed,o.key).ab.toUpperCase())}</option>`).join("")}</select></label>`;
+}
 function castPick(how) {
   const c = ACTX.c, sp = ACTX.cast && spellOf(ACTX.cast.ed, ACTX.cast.name); if (!c || spellCastBlocked(c, sp, ACTX.cast.ed)) return;
   const f = $("#castSlot"); if (f) f.value = how;
   $$("#actModal [data-castlv]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.castlv === how)));
-  const fx = $("#castFx"); if (fx) fx.textContent = castPreview(c, sp, how, ACTX.cast.ed);
+  const group=$("#castSourceGroup");
+  if(group)group.innerHTML=castSourceHTML(c,sp,how,ACTX.cast.ed,$("#castSource")?.value);
+  const fx = $("#castFx"); if (fx) fx.textContent = castPreview(c, sp, how, ACTX.cast.ed,$("#castSource")?.value);
   const expert=$("#expertDivinationChoice");if(expert)expert.innerHTML=expertDivinationHTML(c,sp,how,ACTX.cast.ed);
   const go = $("#actModal [data-castgo]"); if (go) go.disabled = false;
 }
@@ -452,6 +476,7 @@ function castDialog(c, ed, name, o = {}) {
       ${sp.l ? `<div class="cast-lvs" role="group" aria-label="Cast at level">${opts.map(([v, l, sub, dis]) => `<button type="button" class="cast-lv" data-castlv="${esc(v)}" aria-pressed="${!!(first && first[0] === v)}" ${dis ? "disabled" : ""}><b>${esc(l)}</b><span>${esc(sub)}</span></button>`).join("")}</div>` : ""}
       ${subclassCast?`<label class="hint"><input type="checkbox" id="${subclassCast.control}"> ${subclassCast.feature}: cast without concentration (duration 1 minute)</label>`:""}
       ${arcaneWardLevel(c)&&!arcaneWardExists(c)&&String(sp.s).toLowerCase()==="abjuration"&&sp.l>0?`<label class="hint"><input type="checkbox" id="createArcaneWard" checked> Create Arcane Ward if this casting qualifies</label>`:""}
+      <div id="castSourceGroup">${first?castSourceHTML(c,sp,first[0],ed):""}</div>
       <div id="expertDivinationChoice">${first?expertDivinationHTML(c,sp,first[0],ed):""}</div>
       <input type="hidden" id="castSlot" value="${first ? esc(first[0]) : ""}">
       <p id="castFx" class="cast-fx">${esc(first ? castPreview(c, sp, first[0], ed) : opts.some(x => !x[3]) ? "No slots left for this spell. Choose another way to cast." : "No cast available. Finish a rest to regain uses.")}</p></div>
@@ -470,7 +495,9 @@ function castGo() {
   if (!ACTX.cast) return;
   const { ed, name } = ACTX.cast, sp = spellOf(ed, name);
   if (spellCastBlocked(c, sp, ed)) { toast("Complete spell rules or DM approval are required before casting."); return; }
-  const how = $("#castSlot").value, P = spellTweak(c, sp, spellPlan(sp)), R = pcResources(c), K = spellCaster(c, sp, how, ed);
+  const how = $("#castSlot").value, P = spellTweak(c, sp, spellPlan(sp)), R = pcResources(c), selected=$("#castSource")?.value;
+  if(selected&&!spellCastSources(c,sp,how,ed).some(o=>o.key===selected)){toast("That casting source is unavailable");return;}
+  const K=spellCaster(c,sp,how,ed,selected);
   if (!castOpts(c, sp, ed).some(o => o[0] === how && !o[3])) { toast("That cast is unavailable"); return; }
   c.used = c.used || {};
   let slot = castSlotLevel(c, sp, how, ed);
@@ -482,6 +509,7 @@ function castGo() {
     if (grant.max !== Infinity) c.used[how] = (+c.used[how] || 0) + 1;
   }
   const notes = [`${c.name} casts ${sp.n}${sp.l ? ` at level ${slot}` : ""}${how === "ritual" ? " as a ritual" : ""}.`];
+  if(selected)notes.push(`Cast as ${K.cls} using ${K.ab.toUpperCase()} (save DC ${K.dc}, attack ${sgn(K.atk)}).`);
   if(how==="soulFragment"){
     const fragment=demonFragmentCast(c,sp,ed);
     c.used.soulFragments=(+c.used.soulFragments||0)+fragment.cost;

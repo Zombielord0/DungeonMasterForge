@@ -771,9 +771,13 @@ const GIANT_BOONS={
  "Stone Giant":{name:"Stone's Endurance",when:"Reaction when damaged",text:"Reduce incoming damage by 1d12 plus your Constitution modifier."},
  "Storm Giant":{name:"Storm's Thunder",when:"Reaction when damaged",text:"Deal 1d8 thunder damage to the creature that damaged you, if it is within 60 ft."}
 };
-const SPECIES_FORMS={"Draconic Flight":{race:"Dragonborn",resource:"dflight"},"Large Form":{race:"Goliath",resource:"large"}};
+const SPECIES_FORMS={
+  "Draconic Flight":{race:"Dragonborn",resource:"dflight",level:5,minutes:10},
+  "Large Form":{race:"Goliath",resource:"large",level:5,minutes:10},
+  "Celestial Revelation":{race:"Aasimar",resource:"crev",level:3,minutes:1}
+};
 function speciesFormAvailable(c,name){
-  return edOf(c)==="2024"&&c.race===SPECIES_FORMS[name].race&&totalLv(c)>=5;
+  return edOf(c)==="2024"&&c.race===SPECIES_FORMS[name].race&&totalLv(c)>=SPECIES_FORMS[name].level;
 }
 function speciesFormActive(c,name){
   if(!c.active?.[name]||!speciesFormAvailable(c,name)||!(+c.speciesFormUntil>Date.now())||c.death?.dead)return false;
@@ -781,11 +785,14 @@ function speciesFormActive(c,name){
 }
 function syncSpeciesForm(c){
   for(const name of Object.keys(SPECIES_FORMS))if(c.active?.[name]&&!speciesFormActive(c,name))delete c.active[name];
+  if(!c.active?.["Celestial Revelation"])delete c.revelationTurn;
   if(!Object.keys(SPECIES_FORMS).some(name=>c.active?.[name]))delete c.speciesFormUntil;
 }
 function startSpeciesForm(c,name){
-  c.speciesFormUntil=Date.now()+600000;
-  return `${name} active for 10 minutes.`;
+  const minutes=SPECIES_FORMS[name].minutes;
+  c.speciesFormUntil=Date.now()+minutes*60000;
+  return `${name} active for ${minutes} minute${minutes===1?"":"s"}.`;
+
 }
 function dragonbornBreathAction(c,choice){
   const breath=characterDragonBreath(c),shape=edOf(c)==="2024"?REVISED_BREATH_SHAPES[choice]:breath.shape;
@@ -875,7 +882,6 @@ function pcResources(c) {
   if(breath)add("breath","Breath Weapon",breath.max,breath.recharge);
   if (tr("Healing Hands")) add("hhands", "Healing Hands", 1, "long");
   if (tr("Relentless Endurance")) add("relent", "Relentless Endurance", 1, "long");
-  if (tr("Celestial Revelation") && TLV >= 3) add("crev", "Celestial Revelation", 1, "long");
   for(const [name,spec] of Object.entries(SPECIES_FORMS))if(speciesFormAvailable(c,name))add(spec.resource,name,1,"long");
   if (tr("Adrenaline Rush")) add("adren", "Adrenaline Rush", prof, ed==="2024"&&c.race==="Orc"?"short":"long");
   if (giantBoon(c)) add("giant", "Giant Ancestry", prof, "long");
@@ -1119,7 +1125,7 @@ function pcAbilities(c) {
   if (has("Stroke of Luck")) add("Stroke of Luck", "Free", "Turn a missed attack into a hit, or treat a failed ability check's d20 as a 20.", "luck");
   const breath=characterDragonBreath(c);
   if(breath&&!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key)))add("Breath Weapon",breath.when,breath.text,"breath","Dragonborn");
-  if (tr("Healing Hands")) add("Healing Hands", "Action", `Touch a creature and heal ${prof}d4 hit points.`, "hhands");
+  if (tr("Healing Hands")) add("Healing Hands", "Magic action", `Touch a creature and heal ${prof}d4 hit points.`, "hhands");
   if (tr("Relentless Endurance")) add("Relentless Endurance", "When reduced to 0 HP", "Drop to 1 hit point instead.", "relent");
   const monkActions=legacyMonkActions(c),monkActionNames=new Set(monkActions.map(a=>a.name));
   (c.feats || []).filter(f=>(f.sub||f.mcsub||f.bookSub)&&(f.bookSub?!!(SUB_ABL[f.f]?.text||ACT[f.f]):!!(SUB_ABL[f.f]||ACT[f.f]))).forEach(f=>{
@@ -1143,7 +1149,11 @@ function pcAbilities(c) {
   const boon=giantBoon(c);if(boon)add("Giant Ancestry",boon.when,boon.name+": "+boon.text,"giant","Goliath");
   if(ed==="2024"&&c.race==="Dwarf"&&tr("Stonecunning"))add("Stonecunning","Bonus action","60 ft Tremorsense while touching stone for 10 minutes. Confirm surface and expiry manually.","stonecunning","Dwarf");
   if(c.heroicInspiration)add("Heroic Inspiration","After a die roll","Reroll one die immediately and use the new result; confirm the reroll at the table.",null,"2024 rules");
-  if (tr("Celestial Revelation") && TLV >= 3) add("Celestial Revelation", "Bonus action", `Transform for 1 minute: once per turn add +${prof} radiant or necrotic damage, plus wings, light or fear.`, "crev");
+  if(speciesFormActive(c,"Celestial Revelation")){
+    if(!c.revelationTurn?.damage)add("Revelation damage","On your turn",`After your attack or spell damages one target, add ${c.prof} damage to that target.`,null,"Aasimar");
+    if(c.active["Celestial Revelation"]==="radiance"&&!c.revelationTurn?.aura)add("Inner Radiance","End of your turn",`Each creature within 10 feet takes ${c.prof} radiant damage. Apply to nearby creatures, including allies.`,null,"Aasimar");
+    if(c.revelationTurn?.damage||c.revelationTurn?.aura)add("Begin Revelation turn","Start of your turn","Reset the effects for your new turn.",null,"Aasimar");
+  }
   for(const spec of psionicActions(c))add(spec.name,spec.when,spec.text,spec.res,spec.owner);
   for(const spec of monkActions)add(spec.name,spec.when,spec.text,spec.res,spec.owner);
   for(const spec of subclassRecoverySpecs(c))add(spec.name,"No action",spec.text,null,spec.owner);
@@ -2251,7 +2261,23 @@ const ACT = {
   "Breath Weapon": {kind:"instant",choices:c=>edOf(c)==="2024"?Object.entries(REVISED_BREATH_SHAPES):[["ancestry",characterDragonBreath(c)?.shape]],use:dragonbornBreathAction},
   "Healing Hands": { kind: "instant", use: c => roll("Healing Hands", `${c.prof}d4`, "heal", "Hit points restored to the creature you touch") },
   "Relentless Endurance": {kind:"instant",choices:c=>+c.hpCur===0&&c.hpCur!==""&&!c.death?.dead?[["confirm","Confirm reduced to 0 HP, not killed outright"]]:[],use:c=>{c.hpCur=1;pcHealed(c,true);return "Relentless Endurance: you drop to 1 HP instead of 0.";}},
-  "Celestial Revelation": { kind: "toggle", choices: [["wings", "Heavenly Wings"], ["radiance", "Inner Radiance"], ["shroud", "Necrotic Shroud"]], fx: (c, ch) => ({ atk: [{ f: "all", extra: `${c.prof} ${ch === "shroud" ? "necrotic" : "radiant"} once per turn`, label: "Celestial Revelation" }], ...(ch === "wings" ? { fly: "speed" } : {}), notes: [ch === "radiance" ? "Inner Radiance: bright light; creatures within 10 ft take radiant damage equal to your proficiency bonus at the end of your turns" : ch === "shroud" ? "Necrotic Shroud: creatures within 10 ft make a CHA save or are frightened of you until the end of your next turn" : "Heavenly Wings: flying speed equal to your speed"] }) },
+  "Celestial Revelation":{kind:"toggle",choices:[["wings","Heavenly Wings"],["radiance","Inner Radiance"],["shroud","Necrotic Shroud"]],
+    start:(c,mode)=>{
+      delete c.revelationTurn;
+      const msg=startSpeciesForm(c,"Celestial Revelation");
+      return mode==="shroud"?msg+` Each non-ally within 10 feet makes a DC ${8+c.prof+c.mods.cha} Charisma save now. On failure it is frightened until the end of your next turn.`:msg;
+    },
+    fx:(c,mode)=>mode==="wings"?{fly:"speed",notes:["Heavenly Wings grants flight at your current Speed."]}:mode==="radiance"?{notes:["Inner Radiance sheds bright light for 10 feet and dim light for 10 feet beyond that."]}:{}},
+  "Revelation damage":{kind:"instant",choices:[["damage","Confirm attack or spell damage on your turn"]],use:c=>{
+    c.revelationTurn={...c.revelationTurn,damage:true};
+    return `Add ${c.prof} ${c.active["Celestial Revelation"]==="shroud"?"necrotic":"radiant"} damage to the target.`;
+  }},
+  "Inner Radiance":{kind:"instant",choices:[["end","Confirm end of your turn"]],use:c=>{
+    c.revelationTurn={...c.revelationTurn,aura:true};
+    return `Apply ${c.prof} radiant damage to each creature within 10 feet, including allies.`;
+  }},
+  "Begin Revelation turn":{kind:"instant",choices:[["turn","Confirm start of your next turn"]],use:c=>{delete c.revelationTurn;return "New Revelation turn started.";}},
+
   "Large Form": {kind:"toggle",choices:[["room","Confirm room to become Large"]],start:c=>startSpeciesForm(c,"Large Form"),
     fx:c=>speciesFormActive(c,"Large Form")?{speed:[10,"Large Form"],notes:["Large Form: your size is Large and your Strength checks have advantage."]}:{}},
   "Draconic Flight": {kind:"toggle",start:c=>startSpeciesForm(c,"Draconic Flight"),
@@ -2348,7 +2374,7 @@ function actDialog(html) {
     m = $("#actModal");
     m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-actclose]")) actClose(); else actDialogClick(e); });
     m.addEventListener("input", e => { if (e.target.matches("[data-recn]")) recoverySum(); });
-    m.addEventListener("change", e => { const t = e.target; if (t.name === "mcPick") { ACTX.mc.pick = t.value; ACTX.mc.sub = ""; mcRefresh(); return; } if (t.id === "mcSubSel") { ACTX.mc.sub = t.value; mcRefresh(); return; } if (t.id === "mcOverride") { mcRefresh(); return; } if (t.matches("[data-aoeok]") && ACTX.aoe) { const r = ACTX.aoe[+t.dataset.aoeok]; r.saveOk = t.value === "1"; $(`[data-aoeamt="${t.dataset.aoeok}"]`).textContent = ACTX.aoeAmt(r); } });
+    m.addEventListener("change", e => { const t = e.target; if(t.id==="castSource"){const {ed,name}=ACTX.cast;$("#castFx").textContent=castPreview(ACTX.c,spellOf(ed,name),$("#castSlot").value,ed,t.value);return;} if (t.name === "mcPick") { ACTX.mc.pick = t.value; ACTX.mc.sub = ""; mcRefresh(); return; } if (t.id === "mcSubSel") { ACTX.mc.sub = t.value; mcRefresh(); return; } if (t.id === "mcOverride") { mcRefresh(); return; } if (t.matches("[data-aoeok]") && ACTX.aoe) { const r = ACTX.aoe[+t.dataset.aoeok]; r.saveOk = t.value === "1"; $(`[data-aoeamt="${t.dataset.aoeok}"]`).textContent = ACTX.aoeAmt(r); } });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && m.classList.contains("open")) actClose(); });
   }
   ACTX.back = document.activeElement;

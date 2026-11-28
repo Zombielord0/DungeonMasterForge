@@ -86,7 +86,7 @@ function impSubclass(ed, cls, name, arch, D) {
 }
 /* species, background and feat names, with spelling mistakes allowed (built-in and book names before homebrew) */
 function impSpeciesMatch(ed, name, D) {
-  const R = PC_RACES[ed], L = Object.keys(R).filter(k => !R[k].pend), hb = n => hbAny("species").find(x => x.name === n);
+  const R = PC_RACES[ed], L = Object.keys(R).filter(k => !R[k].pend), hb = n => speciesCatalogEntry(ed,n);
   const m = impFuzzyFirst([L.filter(n => !hb(n)), L.filter(n => hb(n) && hb(n).book), L.filter(n => hb(n) && !hb(n).book && !hbFromImport(hb(n)))], L.filter(n => hbFromImport(hb(n))), name, false);
   if (m) impReport(D, "Species", m, name);
   return m ? m.name : null;
