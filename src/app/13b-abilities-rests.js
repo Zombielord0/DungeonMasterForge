@@ -880,7 +880,7 @@ function pcResources(c) {
   if (featTaken(c, "Lucky")) add("luckfeat", "Luck points", ed === "2024" ? prof : 3, "long");
   const breath=characterDragonBreath(c);
   if(breath)add("breath","Breath Weapon",breath.max,breath.recharge);
-  if (tr("Healing Hands")) add("hhands", "Healing Hands", 1, "long");
+  if (tr("Healing Hands")||tr("Healing Hands (2014)")) add("hhands", "Healing Hands", 1, "long");
   if (tr("Relentless Endurance")) add("relent", "Relentless Endurance", 1, "long");
   for(const [name,spec] of Object.entries(SPECIES_FORMS))if(speciesFormAvailable(c,name))add(spec.resource,name,1,"long");
   if (tr("Adrenaline Rush")) add("adren", "Adrenaline Rush", prof, ed==="2024"&&c.race==="Orc"?"short":"long");
@@ -1125,6 +1125,7 @@ function pcAbilities(c) {
   if (has("Stroke of Luck")) add("Stroke of Luck", "Free", "Turn a missed attack into a hit, or treat a failed ability check's d20 as a 20.", "luck");
   const breath=characterDragonBreath(c);
   if(breath&&!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key)))add("Breath Weapon",breath.when,breath.text,"breath","Dragonborn");
+  if(tr("Healing Hands (2014)"))add("Healing Hands (2014)","Action",`Touch a creature to restore ${TLV} hit points.`,"hhands","Aasimar");
   if (tr("Healing Hands")) add("Healing Hands", "Magic action", `Touch a creature and heal ${prof}d4 hit points.`, "hhands");
   if (tr("Relentless Endurance")) add("Relentless Endurance", "When reduced to 0 HP", "Drop to 1 hit point instead.", "relent");
   const monkActions=legacyMonkActions(c),monkActionNames=new Set(monkActions.map(a=>a.name));
@@ -2259,6 +2260,7 @@ const ACT = {
   "Illusory Self": { kind: "instant", use: () => "Illusory Self: the attack misses." },
   // ---------- species
   "Breath Weapon": {kind:"instant",choices:c=>edOf(c)==="2024"?Object.entries(REVISED_BREATH_SHAPES):[["ancestry",characterDragonBreath(c)?.shape]],use:dragonbornBreathAction},
+  "Healing Hands (2014)":{kind:"instant",use:c=>`Restore ${totalLv(c)} hit points to the creature you touch.`},
   "Healing Hands": { kind: "instant", use: c => roll("Healing Hands", `${c.prof}d4`, "heal", "Hit points restored to the creature you touch") },
   "Relentless Endurance": {kind:"instant",choices:c=>+c.hpCur===0&&c.hpCur!==""&&!c.death?.dead?[["confirm","Confirm reduced to 0 HP, not killed outright"]]:[],use:c=>{c.hpCur=1;pcHealed(c,true);return "Relentless Endurance: you drop to 1 HP instead of 0.";}},
   "Celestial Revelation":{kind:"toggle",choices:[["wings","Heavenly Wings"],["radiance","Inner Radiance"],["shroud","Necrotic Shroud"]],

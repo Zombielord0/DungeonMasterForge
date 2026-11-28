@@ -1779,6 +1779,50 @@ const { chromium } = require("playwright");
     assert.equal(await elfCantrip.count(),1);
     await elfCantrip.selectOption("Ray of Frost");
     assert.equal(await elfCantrip.count(),0);
+    const speciesMatrix = await page.evaluate(() => {
+      const failures=[];
+      let builds=0;
+      for(const ed of ["2014","2024"]){
+        for(const race of raceList(ed)){
+          const definition=PC_RACES[ed][race];
+          const lineages=definition.subs?Object.keys(definition.subs):[null];
+          for(const sub of lineages){
+            for(const level of [1,2,3,4,5,9,17,20]){
+              for(const cls of ["Fighter","Wizard"]){
+                builds++;
+                const c=pcEnsure(generateCharacter({ed,race,sub,level,cls,seed:"SPECIES-MATRIX",subclass:"none"}));
+                const saved=pcEnsure(JSON.parse(JSON.stringify(c)));
+                const problems=[];
+                if(saved.ed!==ed||saved.race!==race||saved.sub!==sub||totalLv(saved)!==level)problems.push("identity");
+                if(!Number.isFinite(saved.speed)||saved.speed<0||!Number.isFinite(saved.hp))problems.push("sheet numbers");
+                if(saved.feats.some(f=>f.race&&+f.l>level))problems.push("early species feature");
+                for(const kind of ["short","long"]){
+                  pcRest(saved,kind);
+                  if(saved.race!==race||saved.sub!==sub)problems.push(kind+" rest changed lineage");
+                }
+                if(problems.length)failures.push({ed,race,sub,level,cls,problems});
+              }
+            }
+          }
+        }
+      }
+      return {builds,failures};
+    });
+    assert.deepEqual(speciesMatrix.failures,[]);
+    assert.ok(speciesMatrix.builds>=2000,`species matrix checked only ${speciesMatrix.builds} builds`);
+    console.log(`PASS ${speciesMatrix.builds} species and lineage builds, saved-state round trips, and short/long rests`);
+    const legacyAasimar=await page.evaluate(()=>{
+      const c=pcEnsure(generateCharacter({ed:"2014",race:"Aasimar",cls:"Fighter",level:2,multi:[{cls:"Wizard",lv:3}],seed:"LEGACY-AASIMAR"}));
+      const restored=actRun(c,"Healing Hands (2014)");
+      pcRest(c,"short");
+      const afterShort=actRun(c,"Healing Hands (2014)");
+      pcRest(c,"long");
+      return {restored,afterShort,afterLong:actRun(c,"Healing Hands (2014)"),res:c.res};
+    });
+    assert.match(legacyAasimar.restored,/Restore 5 hit points/);
+    assert.match(legacyAasimar.afterShort,/Not enough/);
+    assert.equal(legacyAasimar.afterLong,legacyAasimar.restored);
+    assert.ok(legacyAasimar.res.includes("radiant")&&legacyAasimar.res.includes("necrotic"));
     const revelation = await page.evaluate(() => {
       const c=pcEnsure(generateCharacter({seed:"REVELATION",ed:"2024",cls:"Fighter",level:3,race:"Aasimar"}));
       const first=actRun(c,"Celestial Revelation","wings");

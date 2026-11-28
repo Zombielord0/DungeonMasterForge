@@ -767,13 +767,15 @@
           "name": "Celestial Resistance (2014)",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Legacy Aasimar multiclass healing amount, rest recovery, and radiant and necrotic resistances"
         },
         {
           "name": "Healing Hands (2014)",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Legacy Aasimar multiclass healing amount, rest recovery, and radiant and necrotic resistances"
         },
         {
           "name": "Light Bearer (2014)",
@@ -3453,5 +3455,27 @@
       "Implement and verify stable selection and import provenance for overlapping species printings and homebrew.",
       "Verify every trait in the saved-sheet and picker matrix, including level changes, migration and imports."
     ]
+  },
+  "buildMatrix": {
+    "builds": 2896,
+    "editions": [
+      "2014",
+      "2024"
+    ],
+    "classes": [
+      "Fighter",
+      "Wizard"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      9,
+      17,
+      20
+    ],
+    "scope": "Every registered, non-pending species and lineage. Build identity, numeric sheet stats, level gates, JSON reload, and short and long rests. Individual trait mechanics are tracked separately."
   }
 }

@@ -225,7 +225,7 @@ function raceLvUpgrade(c) {
   c.feats.sort((a, b) => a.l - b.l); c.traits = c.traits.filter(t => !R.hidden.has(t)); c.raceLv = 1;
 }
 // Damage resistances that built-in species traits give (Dragonborn's depends on their ancestry)
-const TRAIT_RES = { "Dwarven Resilience": ["poison"], "Stout Resilience": ["poison"], "Hellish Resistance": ["fire"], "Celestial Resistance": ["necrotic", "radiant"],
+const TRAIT_RES = { "Dwarven Resilience": ["poison"], "Stout Resilience": ["poison"], "Hellish Resistance": ["fire"], "Celestial Resistance": ["necrotic", "radiant"], "Celestial Resistance (2014)": ["necrotic", "radiant"],
   "Abyssal Legacy": ["poison"], "Chthonic Legacy": ["necrotic"], "Infernal Legacy": ["fire"] };
 function traitRes(traits, ancestry, ed) {
   const out = new Set();
