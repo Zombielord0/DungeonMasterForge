@@ -1836,6 +1836,22 @@ const { chromium } = require("playwright");
     assert.ok(revisedTransformAudit.lethargy[0]>=1&&revisedTransformAudit.lethargy[0]<=4);assert.deepEqual(revisedTransformAudit.lethargy.slice(1),[true,true,0,true]);
     assert.equal(revisedTransformAudit.hours,6);assert.ok(revisedTransformAudit.warforgedHints&&revisedTransformAudit.ac);
     console.log("PASS revised Eberron transformations and rest-dependent features");
+    const khoravarGiftAudit=await page.evaluate(()=>{
+      const ed="2024",race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="reference-efota-khoravar");
+      const c=pcEnsure(generateCharacter({seed:"KHORAVAR",ed,race,sub:"none",level:5,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));
+      const grants=pc=>pc.prepared.filter(p=>p.sources?.some(s=>s.kind==="species"&&s.feature==="Fey Gift")).map(p=>p.n);
+      const starting=grants(c),alternate=CHOICES["Fey Gift Cantrip"].opts(c).find(([id])=>id!=="Friends")[0];
+      const early=feyGiftCantripChange(c,alternate);
+      pcRest(c,"short");const shortLocked=!c.efotaFeyGiftSwap;
+      pcRest(c,"long");const swapped=feyGiftCantripChange(c,alternate),again=feyGiftCantripChange(c,"Friends");
+      const saved=pcEnsure(JSON.parse(JSON.stringify(c)));
+      return {starting,early,shortLocked,swapped,again,alternate,granted:grants(saved),
+        fey:speciesSaveSources(c,"wis","charmed").includes("Fey Ancestry")&&!speciesSaveSources(c,"wis","frightened").includes("Fey Ancestry")};
+    });
+    assert.deepEqual(khoravarGiftAudit.starting,["Friends"]);assert.deepEqual(khoravarGiftAudit.granted,[khoravarGiftAudit.alternate]);
+    assert.equal(khoravarGiftAudit.early,false);assert.equal(khoravarGiftAudit.again,false);
+    assert.ok(khoravarGiftAudit.shortLocked&&khoravarGiftAudit.swapped&&khoravarGiftAudit.fey);
+    console.log("PASS Khoravar rest-gated cantrip and Fey Ancestry");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

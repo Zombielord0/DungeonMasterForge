@@ -352,8 +352,8 @@ CHOICES["Species Spellcasting"] = choiceList("Species spellcasting ability", ["I
 CHOICES[REVISED_HIGH_ELF_CANTRIP] = { label: "High Elf cantrip (change after a long rest)", n: () => 1,
   opts: c => choiceSpellOptions(c, s => s.l === 0 && s.c.includes("Wizard") && !s.hb && !s.ref && !s.referenceOnly && !s.rulesSummary && !s.shadow) };
 
-CHOICES["Fey Gift Cantrip"] = { label: "Fey Gift cantrip (change after a long rest)", n: () => 1,
-  opts: c => choiceSpellOptions(c, s => s.l === 0 && ["Cleric", "Druid", "Wizard"].some(cls => s.c.includes(cls))) };
+CHOICES["Fey Gift Cantrip"] = { label: "Fey Gift cantrip (change after a long rest)", n: c => revisedEberronSpecies(c,"khoravar")?1:0,
+  opts: c => choiceSpellOptions(c, s => s.l === 0 && ["Cleric", "Druid", "Wizard"].some(cls => s.c.includes(cls)) && !s.hb && !s.ref && !s.referenceOnly && !s.rulesSummary && !s.shadow) };
 CHOICES["High Elf Cantrip"] = { label: "High Elf wizard cantrip", n: () => 1,
   opts: c => choiceSpellOptions(c, s => s.l === 0 && s.c.includes("Wizard")) };
 for (const [index, { choice, feature, level }] of WIZARD_SPELL_CHOICES.entries()) {
@@ -817,6 +817,7 @@ function pcRest(c, kind) {
     if(revisedEberronSpecies(c,"kalashtar")){delete c.efotaDreamSkill;c.efotaDreamReady=true;pcRecompute(c);}
     if(revisedEberronSpecies(c,"khoravar")&&+c.efotaLethargyRests>0){c.efotaLethargyRests=Math.max(0,Math.trunc(+c.efotaLethargyRests)-1);if(!c.efotaLethargyRests)back.push("Lethargy Resilience");}
     if(isRevisedHighElf(c))c.highElfCantripSwap=true;
+    if(revisedEberronSpecies(c,"khoravar"))c.efotaFeyGiftSwap=true;
     if(isTomeElf(c,"Eladrin"))c.eladrinSeasonSwap=true;
     if(edOf(c)==="2024"&&c.race==="Human"&&(c.traits||[]).includes("Resourceful")){if(c.heroicInspiration)back.push("Heroic Inspiration already held; you may give the new one to an eligible ally.");else{c.heroicInspiration=true;back.push("Heroic Inspiration");}}
     delete c.arcaneWard;

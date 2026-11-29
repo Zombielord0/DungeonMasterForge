@@ -371,18 +371,33 @@ function highElfCantripHTML(c){
     `<select data-high-elf-cantrip aria-label="Replace your High Elf lineage cantrip"><option value="">Choose a replacement…</option>${CHOICES[REVISED_HIGH_ELF_CANTRIP].opts(c).filter(([name])=>name!==current).map(([name])=>`<option value="${esc(name)}">${esc(name)}</option>`).join("")}</select>`:
     '<p class="hint">You can replace this cantrip after a long rest.</p>'}</div>`;
 }
+function feyGiftCantrip(c){
+  const pick=choiceOf(c,"Fey Gift Cantrip")[0];
+  return pick&&CHOICES["Fey Gift Cantrip"].opts(c).some(([id])=>id===pick)?pick:"Friends";
+}
+function feyGiftCantripChange(c,name){
+  if(!revisedEberronSpecies(c,"khoravar")||!c.efotaFeyGiftSwap||name===feyGiftCantrip(c)||!CHOICES["Fey Gift Cantrip"].opts(c).some(([id])=>id===name))return false;
+  c.choices={...c.choices,"Fey Gift Cantrip":[name]};delete c.efotaFeyGiftSwap;syncGrantedSpells(c);return true;
+}
+function feyGiftCantripHTML(c){
+  const current=feyGiftCantrip(c);
+  return `<div class="choice"><span class="lbl">Fey Gift cantrip</span><span class="tag gold">${esc(current)}</span>${c.efotaFeyGiftSwap?
+    `<select data-fey-gift-cantrip aria-label="Replace your Fey Gift cantrip"><option value="">Choose a replacement…</option>${CHOICES["Fey Gift Cantrip"].opts(c).filter(([name])=>name!==current).map(([name])=>`<option value="${esc(name)}">${esc(name)}</option>`).join("")}</select>`:
+    '<p class="hint">You can replace this cantrip after a long rest.</p>'}</div>`;
+}
 function speciesSpellChoicesHTML(c) {
   if (edOf(c) === "2014") return c.race === "Elf" && c.sub === "High Elf" ? choiceHTML(c, "High Elf Cantrip") : "";
   if (!(c.prepared || []).some(p => p.bookGrant && p.sources?.some(g => g.kind === "species" && !g.ab && g.name !== "Aasimar"))) return "";
   const current = AB_FULL[speciesSpellAbility(c)];
   const cantripChoice = isRevisedHighElf(c) ? highElfCantripHTML(c)
-    : c.race === "Khoravar" ? choiceHTML(c, "Fey Gift Cantrip") : "";
+    : revisedEberronSpecies(c,"khoravar") ? feyGiftCantripHTML(c) : "";
   return `<p class="hint">Species spellcasting ability · ${esc(current)}</p>${choiceHTML(c, "Species Spellcasting")}${cantripChoice}`;
 }
 
 function syncGrantedSpells(c) {
   const ed = edOf(c), grants = new Map();
   if(c.highElfCantripSwap&&!isRevisedHighElf(c))delete c.highElfCantripSwap;
+  if(!revisedEberronSpecies(c,"khoravar"))delete c.efotaFeyGiftSwap;
   const add = (track, level, source, details = () => ({}), referenceLevel, lookup = spellOf) => {
     for (const [minimum, names] of Object.entries(track || {})) {
       if (!Array.isArray(names) || +minimum > level) continue;
@@ -635,9 +650,8 @@ function syncGrantedSpells(c) {
       return freeCast(spell);
     });
   }
-  const khoravarChoice = c.race === "Khoravar" && choiceOf(c, "Fey Gift Cantrip")[0];
-  const validFeyGift = khoravarChoice && CHOICES["Fey Gift Cantrip"].opts(c).some(([id]) => id === khoravarChoice);
-  add(validFeyGift ? { 1: [khoravarChoice] } : race?.alwaysPrepared, level, species);
+  if(revisedEberronSpecies(c,"khoravar"))add({1:[feyGiftCantrip(c)]},level,{...species,feature:"Fey Gift"},()=>({}),0);
+  else add(race?.alwaysPrepared, level, species);
   add(lineage?.alwaysPrepared, level, subSpecies);
   add(race?.innateSpells, level, { ...species, innate: !race?.spellSlots, ab: race?.spellAbility }, spell => freeCast(spell, 1, ""));
   add(lineage?.innateSpells, level, { ...subSpecies, innate: !lineage?.spellSlots, ab: lineage?.spellAbility }, freeCast);
