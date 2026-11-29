@@ -845,7 +845,7 @@ function syncSpeciesForm(c){
   if(c.speciesSunlight&&(!sunlightSensitive(c)||!Object.hasOwn(SUNLIGHT_EXPOSURE,c.speciesSunlight)))delete c.speciesSunlight;
   if(!revisedEberronSpecies(c,"changeling"))delete c.efotaShape;
   if(!revisedEberronSpecies(c,"kalashtar")){delete c.efotaDreamSkill;delete c.efotaDreamReady;}
-  if(!revisedEberronSpecies(c,"khoravar"))delete c.efotaLethargyRests;
+  if(!revisedEberronSpecies(c,"khoravar")){delete c.efotaLethargyRests;delete c.efotaVersatility;delete c.efotaVersatilitySwap;delete c.efotaFeyGiftSwap;}
 }
 function startSpeciesForm(c,name){
   const minutes=SPECIES_FORMS[name].minutes;
@@ -1162,6 +1162,10 @@ function pcAbilities(c) {
   if(revisedEberronSpecies(c,"kalashtar")){
     add("Severed from Dreams","Passive","Dream cannot target you. After a long rest, select one skill until your next long rest.",null,"Kalashtar");
     if(c.efotaDreamReady&&!c.efotaDreamSkill&&!c.death?.dead)add("Select dream skill","After long rest","Choose an untrained skill; the proficiency lasts until the next long rest.",null,"Kalashtar");
+  }
+  if(revisedEberronSpecies(c,"khoravar")){
+    add("Skill Versatility","Passive",c.efotaVersatility?"Selected proficiency: "+c.efotaVersatility.replace(/^tool:/,"")+". You may replace it after a long rest.":"Select one skill or tool proficiency.",null,"Khoravar");
+    if((!c.efotaVersatility||c.efotaVersatilitySwap)&&!c.death?.dead)add("Choose Skill Versatility","Character creation or long rest","Choose one untrained skill or tool; replaces the previous Skill Versatility proficiency only.",null,"Khoravar");
   }
   if(revisedEberronSpecies(c,"warforged")){
     add("Sentry’s Rest","Passive","Six hours motionless and conscious; you do not sleep and magical sleep does not affect you.",null,"Warforged");
@@ -2203,6 +2207,11 @@ const ACT = {
   }},
   "Select dream skill":{kind:"instant",choices:c=>(c.skills||[]).filter(s=>!s.p).map(s=>[s.s,s.s]),use:(c,ch)=>{
     c.efotaDreamSkill=ch;delete c.efotaDreamReady;pcRecompute(c);return ch+" proficiency until your next long rest.";
+  }},
+  "Choose Skill Versatility":{kind:"instant",choices:khoravarVersatilityOptions,use:(c,ch)=>{
+    if(!ch)return "No proficiency selected.";
+    c.efotaVersatility=ch;delete c.efotaVersatilitySwap;pcRecompute(c);
+    return "Skill Versatility: "+ch.replace(/^tool:/,"")+" proficiency.";
   }},
   "Lethargy Resilience":{kind:"instant",choices:[["failed","Confirm a failed save against unconsciousness"]],use:c=>{
     c.efotaLethargyRests=rollDice("1d4").total;

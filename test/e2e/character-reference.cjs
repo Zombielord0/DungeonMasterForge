@@ -1852,6 +1852,22 @@ const { chromium } = require("playwright");
     assert.equal(khoravarGiftAudit.early,false);assert.equal(khoravarGiftAudit.again,false);
     assert.ok(khoravarGiftAudit.shortLocked&&khoravarGiftAudit.swapped&&khoravarGiftAudit.fey);
     console.log("PASS Khoravar rest-gated cantrip and Fey Ancestry");
+    const khoravarSkillAudit=await page.evaluate(()=>{
+      const ed="2024",race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="reference-efota-khoravar");
+      const c=pcEnsure(generateCharacter({seed:"KHORAVAR-SKILL",ed,race,sub:"none",level:5,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));
+      const initialSkill=c.skills.find(s=>!s.p).s,base=c.skills.filter(s=>s.p).map(s=>s.s);
+      actRun(c,"Choose Skill Versatility",initialSkill);
+      const initial=c.skills.find(s=>s.s===initialSkill).p,locked=!pcAbilities(c).some(a=>a.name==="Choose Skill Versatility");
+      pcRest(c,"short");const shortLocked=!c.efotaVersatilitySwap;
+      pcRest(c,"long");const tool=khoravarVersatilityOptions(c).find(([id])=>id.startsWith("tool:"))[0];
+      actRun(c,"Choose Skill Versatility",tool);
+      const saved=pcEnsure(JSON.parse(JSON.stringify(c)));
+      return {initial,locked,shortLocked,skillRemoved:!saved.skills.find(s=>s.s===initialSkill).p,
+        basePreserved:base.every(name=>saved.skills.find(s=>s.s===name).p),toolOwned:profInfo(saved).tools.includes(tool.slice(5)+" (Skill Versatility)"),
+        toolLocked:!pcAbilities(saved).some(a=>a.name==="Choose Skill Versatility")};
+    });
+    for(const [key,ok] of Object.entries(khoravarSkillAudit))assert.ok(ok,key);
+    console.log("PASS Khoravar rest-gated skill/tool proficiency replacement");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

@@ -738,6 +738,7 @@ function profInfo(c) {
   if(CHOICES["Storied Culture"].n(c)&&CHOICES["Storied Culture"].opts(c).some(([id])=>id===instrument))tools.push(instrument+" (Storied Culture)");
   const design=choiceOf(c,"Specialized Design tool")[0];
   if(CHOICES["Specialized Design tool"].n(c)&&CHOICES["Specialized Design tool"].opts(c).some(([id])=>id===design))tools.push(design+" (Specialized Design)");
+  if(revisedEberronSpecies(c,"khoravar")&&c.efotaVersatility?.startsWith("tool:")&&LEGACY_GITH_TOOLS.includes(c.efotaVersatility.slice(5)))tools.push(c.efotaVersatility.slice(5)+" (Skill Versatility)");
   return { armor, weapons, tools, langs, picks };
 }
 function profSecHTML(c) {

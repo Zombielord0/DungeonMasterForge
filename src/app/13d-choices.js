@@ -292,6 +292,13 @@ CHOICES["Dwarven tool proficiency"]={
 };
 const LEGACY_GITH_TOOLS=[...ARTISAN,...INSTRUMENTS,"Disguise Kit","Forgery Kit","Herbalism Kit","Navigator's tools","Poisoner's Kit","Thieves' tools",
   "Dice Set","Dragonchess Set","Playing Card Set","Three-Dragon Ante Set","Land vehicles","Water vehicles"];
+function khoravarVersatilityOptions(c){
+  const norm=s=>String(s||"").toLowerCase().replaceAll("’","'");
+  const known=norm(profInfo(c).tools.filter(v=>!v.endsWith(" (Skill Versatility)")).join("; "));
+  return [...(c.skills||[]).filter(s=>!s.p||s.efotaVersatilityGranted).map(s=>[s.s,s.s]),
+    ...LEGACY_GITH_TOOLS.filter(tool=>!known.includes(norm(tool))).map(tool=>["tool:"+tool,tool+" (tool)"])]
+    .filter(([id])=>id!==c.efotaVersatility);
+}
 function decadentMasteryOptions(c){
   const skills=(c.skills||[]).filter(s=>!s.p||s.decadentGranted).map(s=>s.s);
   return opt3([...skills,...LEGACY_GITH_TOOLS.map(tool=>["tool:"+tool,tool+" (tool)"])]);
@@ -817,7 +824,7 @@ function pcRest(c, kind) {
     if(revisedEberronSpecies(c,"kalashtar")){delete c.efotaDreamSkill;c.efotaDreamReady=true;pcRecompute(c);}
     if(revisedEberronSpecies(c,"khoravar")&&+c.efotaLethargyRests>0){c.efotaLethargyRests=Math.max(0,Math.trunc(+c.efotaLethargyRests)-1);if(!c.efotaLethargyRests)back.push("Lethargy Resilience");}
     if(isRevisedHighElf(c))c.highElfCantripSwap=true;
-    if(revisedEberronSpecies(c,"khoravar"))c.efotaFeyGiftSwap=true;
+    if(revisedEberronSpecies(c,"khoravar")){c.efotaFeyGiftSwap=true;c.efotaVersatilitySwap=true;}
     if(isTomeElf(c,"Eladrin"))c.eladrinSeasonSwap=true;
     if(edOf(c)==="2024"&&c.race==="Human"&&(c.traits||[]).includes("Resourceful")){if(c.heroicInspiration)back.push("Heroic Inspiration already held; you may give the new one to an eligible ally.");else{c.heroicInspiration=true;back.push("Heroic Inspiration");}}
     delete c.arcaneWard;

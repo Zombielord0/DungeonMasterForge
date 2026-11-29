@@ -2,6 +2,10 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-khoravar-versatility", date: "2026-11-29", title: "Khoravar cantrip and proficiency choices", go: "roster", items: [
+    "Revised Khoravar start with Friends. After a long rest, replace it with an eligible Cleric, Druid or Wizard cantrip.",
+    "Choose a skill or tool proficiency through Skill Versatility and replace it after a long rest; other proficiencies are retained."
+  ] },
   { id: "2026-11-29-efota-shifter-lineages", date: "2026-11-29", title: "Revised Shifter lineage benefits", go: "roster", items: [
     "Beasthide adds a temporary HP die and armor bonus, Swiftstride increases speed, and Longtooth adds a bite attack while shifted. Wildhunt retains its Wisdom-check advantage.",
     "The timed benefits end when shifting ends. Resolve reaction triggers and nearby attacker restrictions at the table."
