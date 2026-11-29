@@ -1721,7 +1721,7 @@ html.fight-open{overflow:hidden}
 .rc-inv td.inv-acts{white-space:nowrap}
 .rc-inv td.inv-acts .icon-btn{padding:2px 5px}
 /* move arrows: plain thin grey arrows, unlike the gold boxed ▼ that folds a section (owner, 2026-11-29) */
-.rc-inv td.inv-acts [data-rmove]{font-family:system-ui,sans-serif;font-size:17px;font-weight:400;color:var(--muted);background:none;border:none;box-shadow:none}
+.rc-inv td.inv-acts [data-rmove]{font-family:system-ui,sans-serif;font-size:16px;line-height:20px;font-weight:400;color:var(--muted);background:none;border:1px solid transparent;box-shadow:none}
 .rc-inv td.inv-acts [data-rmove]:not([disabled]):hover{color:var(--gold)}
 .rc-inv td.inv-acts .icon-btn[disabled]{opacity:.25;cursor:default}
 /* the sheet's Eldritch Invocations section (request, 2026-11-29) */
