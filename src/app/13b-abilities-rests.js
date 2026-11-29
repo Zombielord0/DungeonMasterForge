@@ -915,11 +915,13 @@ function legacyTinkerDevices(c){
   const seen=new Set();
   return c.legacyTinkerDevices.filter(d=>d&&typeof d.id==="string"&&Object.hasOwn(LEGACY_TINKER_TYPES,d.type)&&!seen.has(d.id)&&seen.add(d.id)).slice(0,3);
 }
-const legacyTinkerChoices=c=>legacyTinkerDevices(c).map((d,i)=>[d.id,"Device "+(i+1)+" · "+LEGACY_TINKER_TYPES[d.type][0]]);
+const legacyTinkerAge=d=>Math.max(0,Math.min(24,Math.floor(Number(d.hours)||0)));
+const legacyTinkerChoices=c=>legacyTinkerDevices(c).map((d,i)=>[d.id,"Device "+(i+1)+" · "+LEGACY_TINKER_TYPES[d.type][0]+" · "+(24-legacyTinkerAge(d))+" game hours left"]);
+const legacyTinkerHourChoices=Array.from({length:24},(_,i)=>[String(i+1),(i+1)+" game hour"+(i?"s":"")]);
 function legacyTinkerCreate(c,type){
   const devices=legacyTinkerDevices(c);
   if(!legacyRockGnome(c)||!Object.hasOwn(LEGACY_TINKER_TYPES,type)||devices.length>=3)return "Device unavailable.";
-  c.legacyTinkerDevices=[...devices,{id:uid("legacyTinker"),type}];
+  c.legacyTinkerDevices=[...devices,{id:uid("legacyTinker"),type,hours:0}];
   return "Recorded "+LEGACY_TINKER_TYPES[type][0]+". AC 5, 1 HP; confirm one hour of work with tools and 10 gp of materials. Track the next 24 game hours.";
 }
 function legacyTinkerUse(c,id){
@@ -927,8 +929,18 @@ function legacyTinkerUse(c,id){
   return device?LEGACY_TINKER_TYPES[device.type][1]:"Device unavailable.";
 }
 function legacyTinkerMaintain(c,id){
-  if(!legacyTinkerDevices(c).some(d=>d.id===id))return "Device unavailable.";
-  return "Record one hour of maintenance before expiry; the device can remain in service. Track the renewed lifetime at the table.";
+  const devices=legacyTinkerDevices(c);
+  if(!devices.some(d=>d.id===id))return "Device unavailable.";
+  c.legacyTinkerDevices=devices.map(d=>d.id===id?{...d,hours:0}:d);
+  return "Record one hour of maintenance before expiry; this renews the 24-game-hour tracker. Include the maintenance hour when advancing time for other devices.";
+}
+function legacyTinkerAdvance(c,choice){
+  const hours=Number(choice);
+  if(!Number.isInteger(hours)||hours<1||hours>24)return "Choose elapsed game hours.";
+  const devices=legacyTinkerDevices(c).map(d=>({...d,hours:legacyTinkerAge(d)+hours}));
+  const expired=devices.filter(d=>d.hours>=24);
+  c.legacyTinkerDevices=devices.filter(d=>d.hours<24);
+  return expired.length?expired.length+" device(s) expired. Confirm recovery of materials at the table.":"Advanced "+hours+" game hour(s).";
 }
 function legacyTinkerRemove(c,id){
   const devices=legacyTinkerDevices(c);
@@ -1344,7 +1356,8 @@ function pcAbilities(c) {
         add("Maintain a legacy Tinker device","1 hour","Confirm maintenance before the 24-hour in-world expiry.",null,"Rock Gnome (2014)");
         add("Dismantle a legacy Tinker device","Action","Remove the device and recover its materials.",null,"Rock Gnome (2014)");
       }
-      add("Record legacy Tinker device expiry","After 24 game hours","Remove the expired device and record reclaimed materials. A long rest does not automatically expire it.",null,"Rock Gnome (2014)");
+      add("Advance legacy Tinker time","Elapsed game time","Advance all functioning devices, including time spent resting. Devices expire at 24 hours; record recovered materials.",null,"Rock Gnome (2014)");
+      add("Record legacy Tinker device expiry","After 24 game hours","Manually remove a device known to be expired. A long rest does not automatically advance this tracker.",null,"Rock Gnome (2014)");
     }
   }
   if(revisedRockGnome(c)){
@@ -2531,6 +2544,7 @@ const ACT = {
   "Use a legacy Tinker device":{kind:"instant",choices:legacyTinkerChoices,use:legacyTinkerUse},
   "Maintain a legacy Tinker device":{kind:"instant",choices:legacyTinkerChoices,use:legacyTinkerMaintain},
   "Dismantle a legacy Tinker device":{kind:"instant",choices:legacyTinkerChoices,use:legacyTinkerRemove},
+  "Advance legacy Tinker time":{kind:"instant",choices:legacyTinkerHourChoices,use:legacyTinkerAdvance},
   "Record legacy Tinker device expiry":{kind:"instant",choices:legacyTinkerChoices,use:legacyTinkerRemove},
   "Build a clockwork device":{kind:"instant",choices:()=>Object.entries(CLOCKWORK_EFFECTS).map(([id,[label]])=>[id,label]),use:createClockworkDevice},
   "Activate a clockwork device":{kind:"instant",choices:clockworkDeviceChoices,use:useClockworkDevice},

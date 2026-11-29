@@ -4,7 +4,7 @@
 const NEWS = [
   { id: "2026-11-28-legacy-rock-gnome", date: "2026-11-28", title: "Original Rock Gnome lore and tinkering", go: "roster", items: [
     "2014 Rock Gnomes now have tinker's tool training, a specialized History roll and a tracker for up to three legacy clockwork devices.",
-    "Record building, maintaining, using and removing devices on the sheet. Confirm game time and materials with your DM; revised Rock Gnomes retain their separate device rules."
+    "Record building, maintaining, using and removing devices, and advance their in-game 24-hour lifespans on the sheet. Confirm material costs with your DM; revised Rock Gnomes retain their separate rules."
   ] },
   { id: "2026-11-28-core-species-rules", date: "2026-11-28", title: "Core species rules and spell sources", go: "roster", items: [
     "Dwarf, Elf and Tiefling features explain differences between the two rules editions, including conditional saves and free spell casts.",
