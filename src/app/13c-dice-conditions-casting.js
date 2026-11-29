@@ -325,6 +325,7 @@ function spellCaster(c, sp, how, ed = edOf(c), selected) {
     return { cls: source.name, ab, dc: 8 + c.prof + c.mods[ab], atk: c.prof + c.mods[ab],
       ...(usePsionics?{psionic:true}:{}), ...(traitCast&&source.noMaterial?{noMaterial:true}:{}),
       ...(traitCast&&source.castingTime?{castingTime:source.castingTime}:{}),
+      ...(traitCast&&source.noConcentration?{noConcentration:true,duration:source.duration}:{}),
       ...(traitCast&&source.restriction?{restriction:source.restriction}:{}) };
   }
   const caster=own.find(x => x.cls === source?.cls) || own.find(x => (sp.c || []).includes(x.cls) || (x.list && (sp.c || []).includes(x.list))) || own.find(x=>pcCastClasses(c).some(k=>k.cls===x.cls&&spellClassListEligible(c,sp,ed,k)&&(sp.l===0?k.cantrips:sp.l<=k.max))) || own[0] || { cls: "", ab: "int", dc: 8 + c.prof, atk: c.prof };
@@ -438,6 +439,7 @@ function sourceCastNotes(caster,sp){
     if(sp.n==="Mage Hand")notes.push("The summoned hand is invisible.");
   }
   if(caster.noMaterial)notes.push("This trait cast requires no material component.");
+  if(caster.noConcentration)notes.push("This trait cast does not require concentration; duration "+(caster.duration||"as stated")+".");
   if(caster.castingTime)notes.push(`Use a ${caster.castingTime.toLowerCase()} for this trait cast.`);
   if(caster.restriction)notes.push(caster.restriction+".");
   return notes;
@@ -582,7 +584,8 @@ function castGo() {
   if(how==="freeContactPatron"&&sp.n==="Contact Other Plane")notes.push("Contact your patron; the spell’s saving throw automatically succeeds.");
   const subclassCast=summonSubclassCast(c,sp,ed);
   if(subclassCast)notes.push(`${subclassCast.feature}: no material component required.`);
-  if(subclassCast&&$("#"+subclassCast.control)?.checked)notes.push("Duration 1 minute without concentration; track expiry manually.");
+  if(K.noConcentration)notes.push("Track this non-concentration effect's expiry manually; existing concentration is preserved.");
+  else if(subclassCast&&$("#"+subclassCast.control)?.checked)notes.push("Duration 1 minute without concentration; track expiry manually.");
   else if (sp.co) { const ended = concStart(c, sp.n); if (ended) notes.push(ended); notes.push(`Concentrating on ${sp.n}.`); }
   notes.push(...feyTeleportOptions(c,sp,ed));
   rollLog(c, { label: `Cast ${sp.n}`, total: sp.l ? `L${slot}` : "✦", note: how === "free" ? "no slot" : how === "ritual" ? "ritual" : "" });

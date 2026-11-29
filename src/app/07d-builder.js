@@ -44,11 +44,24 @@ function cbBonus24() {
     ${B && B.ab ? `<div class="seg"><label class="opt"><input type="radio" name="cbSpread" value="21" ${tri ? "" : "checked"}><span>+2 to one, +1 to another</span></label><label class="opt"><input type="radio" name="cbSpread" value="111" ${tri ? "checked" : ""}><span>+1 to all three</span></label></div>` : ""}
     ${tri ? `<p class="hint">+1 to ${L.map(a => AB_FULL[a]).join(", ")}.</p>` : `<div class="row" style="margin-top:8px"><label class="lbl" style="margin:0">+2 to<select data-cbplus="plus2">${L.map(a => `<option value="${a}" ${CB.plus2 === a ? "selected" : ""}>${AB_NAME[a]}</option>`).join("")}</select></label><label class="lbl" style="margin:0">+1 to<select data-cbplus="plus1">${L.filter(a => a !== CB.plus2).map(a => `<option value="${a}" ${CB.plus1 === a ? "selected" : ""}>${AB_NAME[a]}</option>`).join("")}</select></label></div>`}</div>`;
 }
+function cbMarkPlus1(){
+  const fixed=legacyMarkPlus1(CB.ed,CB.race,CB.sub);
+  if(!fixed||CB.bonus!=="fixed")return "";
+  if(!AB.includes(CB.markPlus1)||CB.markPlus1===fixed)CB.markPlus1=AB.find(a=>a!==fixed);
+  return CB.markPlus1;
+}
+function cbMarkPlus1HTML(){
+  const chosen=cbMarkPlus1();
+  if(!chosen)return "";
+  const fixed=legacyMarkPlus1(CB.ed,CB.race,CB.sub);
+  return '<label class="lbl">Dragonmark +1 to another ability<select data-cbplus="markPlus1">'+AB.filter(a=>a!==fixed).map(a=>'<option value="'+a+'" '+(a===chosen?'selected':'')+'>'+AB_FULL[a]+'</option>').join("")+'</select></label>';
+}
 function cbFinal(base) {
   const s = { ...base }, R = cbR();
   if (CB.ed === "2024") { const B = bgInfo(CB.ed, CB.bg); cbFix24(); if (CB.bgSpread === "111" && B && B.ab) B.ab.forEach(a => s[a] += 1); else { if (CB.plus2) s[CB.plus2] += 2; if (CB.plus1) s[CB.plus1] += 1; } }
   else if (CB.bonus === "flex") { if (CB.plus2) s[CB.plus2] += 2; if (CB.plus1) s[CB.plus1] += 1; }
   else if (R) { Object.entries(R.asi).forEach(([a, v]) => s[a] += v); if (R.plus1) { const C = classData(CB.ed, CB.cls); [...C.pri, ...["con", "dex", "wis", "str", "int", "cha"].filter(a => !C.pri.includes(a))].filter(a => R.plus1Any || a !== "cha").slice(0, R.plus1).forEach(a => s[a] += 1); } }
+  const markPlus1=cbMarkPlus1();if(markPlus1)s[markPlus1]++;
   return s;
 }
 function cbCanNext() {
@@ -130,7 +143,7 @@ function cbBody() {
       <div class="seg ${CB.ed === "2024" ? "hidden" : ""}"><label class="opt"><input type="radio" name="cbBonus" value="flex" ${CB.ed === "2024" ? "disabled" : ""} ${CB.bonus === "flex" ? "checked" : ""}><span>Flexible +2/+1</span></label><label class="opt"><input type="radio" name="cbBonus" value="fixed" ${CB.bonus === "fixed" ? "checked" : ""}><span>Classic racial</span></label></div>
       ${CB.bonus === "flex" ? `<div class="row" style="margin-top:8px"><label class="lbl" style="margin:0">+2 to<select data-cbplus="plus2">${AB.map(a => `<option value="${a}" ${CB.plus2 === a ? "selected" : ""}>${AB_NAME[a]}</option>`).join("")}</select></label><label class="lbl" style="margin:0">+1 to<select data-cbplus="plus1">${AB.filter(a => a !== CB.plus2).map(a => `<option value="${a}" ${CB.plus1 === a ? "selected" : ""}>${AB_NAME[a]}</option>`).join("")}</select></label></div>` : `<p class="hint">${esc(CB.race)}: ${Object.entries(R.asi).map(([a, v]) => `+${v} ${AB_NAME[a]}`).join(", ")}${R.plus1 ? `, plus +1 to ${R.plus1} other scores (assigned automatically)` : ""}.</p>`}</div>`;
     const prev = fin ? `<div class="chips" style="margin-top:14px">${AB.map(a => `<span class="tag ${C.pri.includes(a) ? "gold" : ""}">${AB_NAME[a]} ${fin[a]} (${sgn(mod(fin[a]))})</span>`).join("")}</div><p class="hint">Final scores with racial bonuses. ${esc(CB.cls)}s lean on ${C.pri.slice(0, 2).map(a => AB_NAME[a]).join(" and ")}.</p>` : "";
-    return seg + body + bonus + prev;
+    return seg + body + bonus + cbMarkPlus1HTML() + prev;
   }
   if (CB.step === 4) {
     const lk = cbLocked(), al = [...cbAllowed()].filter(s => !lk.has(s)).sort(), need = cbNeed();
@@ -171,6 +184,7 @@ function cbCharacterOptions() {
     name: CB.name.trim().slice(0, 60), race: CB.race, ed: CB.ed, sub: CB.sub || "none", cls: CB.cls, bg: CB.bg,
     gender: CB.gender, speciesSize:CB.speciesSize, method: "custom", bonus: CB.ed === "2024" ? "flex" : CB.bonus,
     custom: { base: cbBase(), skills: [...CB.skills], speciesSkill: cbSpeciesSkill() || undefined, align: CB.align,
+      markPlus1:cbMarkPlus1()||undefined,
       plus2: CB.bonus === "flex" || CB.ed === "2024" ? CB.plus2 : null,
       plus1: CB.bonus === "flex" || CB.ed === "2024" ? CB.plus1 : null,
       tri: CB.ed === "2024" && CB.bgSpread === "111", bgGold50: CB.ed === "2024" && !!CB.bgGold50 }

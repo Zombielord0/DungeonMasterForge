@@ -282,6 +282,10 @@ const LEGACY_SPECIES_SPELL_GRANTS = {
   "Half-Orc|Mark of Finding": ["Finder's Magic", "wis", {1:["Hunter's Mark"],3:["Locate Object"]}],
   "Human|Mark of Sentinel": ["Guardian's Shield", "wis", {1:["Shield"]}],
   "Half-Elf|Mark of Storm": ["Headwinds", "cha", {1:["Gust"],3:["Gust of Wind"]}],
+  "Half-Elf|Mark of Detection": ["Magical Detection", "wis", {1:["Detect Magic","Detect Poison and Disease"],3:["See Invisibility"]}],
+  "Human|Mark of Handling": ["Primal Connection", "wis", {1:["Animal Friendship","Speak with Animals"]}],
+  "Human|Mark of Making": ["Spellsmith", "int", {1:["Mending","Magic Weapon"]}],
+  "Human|Mark of Passage": ["Magical Passage", "dex", {1:["Misty Step"]}],
 };
 
 const WIZARD_SPELL_CHOICES = [
@@ -583,7 +587,11 @@ function syncGrantedSpells(c) {
       const spells = cantrip && CHOICES["High Elf Cantrip"].opts(c).some(([id]) => id === cantrip) ? { 1: [cantrip] } : track;
       add(spells, level, { ...source, feature, ab, innate: true, ...(c.race==="Gith"?{psionic:true}:{}) }, spell => {
         if (c.race === "Tiefling" && spell.l) return { free: "speciesSpell:2014:" + encodeURIComponent(spell.n), uses: 1, castLevel: 2 };
-        if (key === "Dwarf|Mark of Warding" && legacyMarkChecks(c)) return {...freeCast(spell),noMaterial:true};
+        if(legacyMarkChecks(c)){
+          if(["Dwarf|Mark of Warding","Half-Elf|Mark of Detection"].includes(key))return {...freeCast(spell),noMaterial:true};
+          if(key==="Human|Mark of Handling")return {...freeCast(spell),noMaterial:true,restriction:level>=3?"Beast or Monstrosity with Intelligence 3 or lower; confirm applicable spell targets":"Use normal spell targeting"};
+          if(key==="Human|Mark of Making"&&spell.n==="Magic Weapon")return {...freeCast(spell),noConcentration:true,duration:"1 hour"};
+        }
         if (key === "Dwarf|Duergar") return { ...freeCast(spell), noMaterial: true, blockedInSunlight: true,
           restriction: spell.n === "Enlarge/Reduce" ? "Target yourself and use Enlarge" : "Target yourself" };
         return freeCast(spell);

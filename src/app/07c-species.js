@@ -194,6 +194,19 @@ PC_RACES["2014"]["Half-Elf"].subs={
     traitsOverride:["Darkvision 60 ft","Fey Ancestry"],traits:["Mark of Storm"],
     d:"Acrobatics and navigator's tools checks gain 1d4. Resist lightning damage. Know Gust; from character level 3, cast Gust of Wind once per long rest using Charisma. Keep normal half-elf languages, darkvision and Fey Ancestry. The mark extends spellcasting class lists."}
 };
+// Legacy dragonmarks with a fixed +2 and a player-selected +1 to a different score.
+function legacyMarkVariant(ability,d,extra={}){
+  return {src:"erlw",asiOverride:{[ability]:2},plus1Override:0,extraSkillsOverride:0,markPlus1:ability,traitsOverride:[],languagePicks:1,d,...extra};
+}
+Object.assign(PC_RACES["2014"].Human.subs,{
+  "Mark of Handling":legacyMarkVariant("wis","Add 1d4 to Animal Handling and Nature checks with their normal abilities. Cast Animal Friendship and Speak with Animals using Wisdom, each once per long rest without materials. From level 3 the two spells can also affect monstrosities with Intelligence 3 or less; confirm eligible targets. Expand your class spell lists.",{traits:["Mark of Handling"]}),
+  "Mark of Making":legacyMarkVariant("int","Add 1d4 to Intelligence (Arcana) and checks using artisan's tools. Choose one artisan's tool proficiency. Learn Mending; cast Magic Weapon with Intelligence once per long rest, lasting 1 hour without concentration for that cast. Expand your class spell lists.",{traits:["Mark of Making"]}),
+  "Mark of Passage":legacyMarkVariant("dex","Walking speed is 35 ft. Add 1d4 to Dexterity (Acrobatics) and checks operating or maintaining land vehicles. Cast Misty Step using Dexterity once per long rest. Expand your class spell lists.",{speed:35,traits:["Mark of Passage"]})
+});
+PC_RACES["2014"]["Half-Elf"].subs["Mark of Detection"]=legacyMarkVariant("wis","Keep half-elf darkvision, Fey Ancestry and languages, replacing Skill Versatility. Add 1d4 to Intelligence (Investigation) and Wisdom (Insight). Cast Detect Magic and Detect Poison and Disease, adding See Invisibility at level 3; each has one use per long rest, using Wisdom and requiring no materials. Expand your class spell lists.",{traitsOverride:["Darkvision 60 ft","Fey Ancestry"],traits:["Mark of Detection"]});
+function legacyMarkPlus1(ed,race,sub){
+  return ed==="2014"?PC_RACES[ed]?.[race]?.subs?.[sub]?.markPlus1||"":"";
+}
 const edOf = c => (c && c.ed) || "2014";
 const isLegacyGith=(c,lineage)=>edOf(c)==="2014"&&c.race==="Gith"&&c.sub===lineage;
 const isTomeElf=(c,lineage)=>edOf(c)==="2014"&&c.race==="Elf"&&c.sub===lineage&&PC_RACES["2014"].Elf.subs[lineage]?.src==="mtf";
@@ -209,7 +222,11 @@ const LEGACY_MARK_CHECKS={
   "Mark of Hospitality":{feature:"Ever Hospitable",skills:["Persuasion"],tools:["Brewer's supplies","Cook's utensils"]},
   "Mark of Finding":{feature:"Hunter's Intuition",skills:["Perception","Survival"],tools:[]},
   "Mark of Sentinel":{feature:"Sentinel's Intuition",skills:["Insight","Perception"],tools:[]},
-  "Mark of Storm":{feature:"Windwright's Intuition",skills:["Acrobatics"],tools:["Navigator's tools"]}
+  "Mark of Storm":{feature:"Windwright's Intuition",skills:["Acrobatics"],tools:["Navigator's tools"]},
+  "Mark of Detection":{feature:"Deductive Intuition",skills:["Investigation","Insight"],tools:[]},
+  "Mark of Handling":{feature:"Wild Intuition",skills:["Animal Handling","Nature"],tools:[]},
+  "Mark of Making":{feature:"Artisan's Intuition",skills:["Arcana"],get tools(){return ARTISAN;}},
+  "Mark of Passage":{feature:"Intuitive Motion",skills:["Acrobatics"],tools:["Land vehicles"]}
 };
 function legacyMarkChecks(c){
   return edOf(c)==="2014"&&PC_RACES["2014"][c.race]?.subs?.[c.sub]?.src==="erlw"&&Object.hasOwn(LEGACY_MARK_CHECKS,c.sub)?LEGACY_MARK_CHECKS[c.sub]:null;
@@ -223,7 +240,11 @@ const LEGACY_MARK_SPELLS={
   "Mark of Hospitality":[["Goodberry","Sleep"],["Aid","Calm Emotions"],["Create Food and Water","Leomund's Tiny Hut"],["Aura of Purity","Mordenkainen's Private Sanctum"],["Hallow"]],
   "Mark of Finding":[["Faerie Fire","Longstrider"],["Locate Animals or Plants","Locate Object"],["Clairvoyance","Speak with Plants"],["Divination","Locate Creature"],["Commune with Nature"]],
   "Mark of Sentinel":[["Compelled Duel","Shield of Faith"],["Warding Bond","Zone of Truth"],["Counterspell","Protection from Energy"],["Death Ward","Guardian of Faith"],["Bigby's Hand"]],
-  "Mark of Storm":[["Feather Fall","Fog Cloud"],["Gust of Wind","Levitate"],["Sleet Storm","Wind Wall"],["Conjure Minor Elementals","Control Water"],["Conjure Elemental"]]
+  "Mark of Storm":[["Feather Fall","Fog Cloud"],["Gust of Wind","Levitate"],["Sleet Storm","Wind Wall"],["Conjure Minor Elementals","Control Water"],["Conjure Elemental"]],
+  "Mark of Detection":[["Detect Evil and Good","Detect Poison and Disease"],["Detect Thoughts","Find Traps"],["Clairvoyance","Nondetection"],["Arcane Eye","Divination"],["Legend Lore"]],
+  "Mark of Handling":[["Animal Friendship","Speak with Animals"],["Beast Sense","Calm Emotions"],["Beacon of Hope","Conjure Animals"],["Aura of Life","Dominate Beast"],["Awaken"]],
+  "Mark of Making":[["Identify","Tenser's Floating Disk"],["Continual Flame","Magic Weapon"],["Conjure Barrage","Elemental Weapon"],["Fabricate","Stone Shape"],["Creation"]],
+  "Mark of Passage":[["Expeditious Retreat","Jump"],["Misty Step","Pass without Trace"],["Blink","Phantom Steed"],["Dimension Door","Freedom of Movement"],["Teleportation Circle"]]
 };
 function legacyMarkSpellList(c,s,ed){
   if(ed!=="2014"||!legacyMarkChecks(c)||!s||s.hb||s.ref||s.referenceOnly||s.pend||s.shadow||s.rulesSummary||(s.ed&&s.ed!==ed))return false;

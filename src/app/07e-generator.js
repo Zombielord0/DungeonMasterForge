@@ -61,6 +61,11 @@ function generateCharacter(o) {
   else {
     Object.entries(R.asi).forEach(([a, v]) => sc[a] += v);
     if (R.plus1) order.filter(a => R.plus1Any || a !== "cha").slice(0, R.plus1).forEach(a => sc[a] += 1);
+    const fixedMark=legacyMarkPlus1(ed,race,sub);
+    if(fixedMark){
+      const chosen=o.custom?.markPlus1;
+      sc[AB.includes(chosen)&&chosen!==fixedMark?chosen:order.find(a=>a!==fixedMark)]++;
+    }
   }
   const asiLv = (C.asi || [4, 8, 12, 16, 19]).filter(x => x <= lv);
   // Ability Score Improvements from other classes' levels go to that class's main abilities
