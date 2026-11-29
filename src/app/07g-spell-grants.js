@@ -278,6 +278,10 @@ const LEGACY_SPECIES_SPELL_GRANTS = {
   "Gnome|Mark of Scribing": ["Scribe’s Insight", "int", { 1: ["Message", "Comprehend Languages"], 3: ["Magic Mouth"] }],
   "Halfling|Mark of Healing": ["Healing Touch", "wis", { 1: ["Cure Wounds"], 3: ["Lesser Restoration"] }],
   "Halfling|Mark of Hospitality": ["Innkeeper’s Magic", "cha", { 1: ["Prestidigitation", "Purify Food and Drink", "Unseen Servant"] }],
+  "Human|Mark of Finding": ["Finder's Magic", "wis", {1:["Hunter's Mark"],3:["Locate Object"]}],
+  "Half-Orc|Mark of Finding": ["Finder's Magic", "wis", {1:["Hunter's Mark"],3:["Locate Object"]}],
+  "Human|Mark of Sentinel": ["Guardian's Shield", "wis", {1:["Shield"]}],
+  "Half-Elf|Mark of Storm": ["Headwinds", "cha", {1:["Gust"],3:["Gust of Wind"]}],
 };
 
 const WIZARD_SPELL_CHOICES = [

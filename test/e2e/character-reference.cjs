@@ -1411,6 +1411,46 @@ const { chromium } = require("playwright");
     for(const [actual,expected] of coreSituationalSpeciesAudit.weapons)assert.deepEqual(actual,expected);
     assert.equal(coreSituationalSpeciesAudit.speed,35);assert.equal(coreSituationalSpeciesAudit.tiefling,true);
     console.log("PASS core species situational actions, resistance, HP progression, weapon training and ancestry");
+    const moreLegacyMarks=await page.evaluate(()=>{
+      const build=(race,sub,level=1,cls="Wizard")=>pcEnsure(generateCharacter({seed:"ERLW-VARIANT-AUDIT",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none",bonus:"fixed"}));
+      const finding=["Human","Half-Orc"].map(race=>{
+        const c=build(race,"Mark of Finding",3),base=build(race,"Mark of Finding",1),normal=raceInfo("2014",race,"Mark of Finding");
+        const grants=["Hunter's Mark","Locate Object"].map(n=>spellPreparationSources(c,n,"2014").find(g=>g.kind==="species"));
+        const r=grants[0]?.free,uses=pcResources(c).find(x=>x.key===r);
+        c.used={...c.used,[r]:1};pcRest(c,"short");const short=c.used[r];pcRest(c,"long");
+        const reload=pcEnsure(JSON.parse(JSON.stringify(c)));
+        return {race,asi:normal.asi,skills:normal.skills,extra:normal.extraSkills,traits:normal.traits,langs:fixedLegacyLanguages(c),picks:legacyLanguageCount(c),
+          spells:grants.map(g=>[g?.ab,g?.innate]),levelGate:spellPreparationSources(base,"Locate Object","2014").length,
+          use:uses?.max,short,long:c.used[r]||0,sub:reload.sub,feat:humanSpeciesFeatEligible("2014",race,c.sub),pool:pcSpellPool(c,"2014").some(s=>s.n==="Longstrider")};
+      });
+      const sentinel=build("Human","Mark of Sentinel"),before=pcResources(sentinel).find(r=>r.key==="vigilantGuardian");
+      const msg=actRun(sentinel,"Vigilant Guardian","confirm");pcRest(sentinel,"short");const short=sentinel.used.vigilantGuardian;
+      const spent=actRun(sentinel,"Vigilant Guardian","confirm");pcRest(sentinel,"long");const recovered=sentinel.used.vigilantGuardian||0;
+      const shield=spellPreparationSources(sentinel,"Shield","2014").find(g=>g.kind==="species");
+      const storm=build("Half-Elf","Mark of Storm",3),stormInfo=raceInfo("2014","Half-Elf","Mark of Storm");
+      const headwind=spellPreparationSources(storm,"Gust of Wind","2014").find(g=>g.kind==="species");
+      const stormLow=build("Half-Elf","Mark of Storm",1);
+      return {finding,sentinel:{asi:raceInfo("2014","Human","Mark of Sentinel").asi,resource:before?.max,msg,short,spent,recovered,shield:[shield?.ab,shield?.innate],feat:humanSpeciesFeatOptions(sentinel).length},
+        storm:{asi:stormInfo.asi,plus1:stormInfo.plus1,extra:stormInfo.extraSkills,traits:stormInfo.traits,res:storm.res.includes("lightning"),headwind:[headwind?.ab,headwind?.innate],
+          early:spellPreparationSources(stormLow,"Gust of Wind","2014").length,tool:legacyMarkChecks(storm)?.tools,langs:fixedLegacyLanguages(storm),picks:legacyLanguageCount(storm)},
+        normal:raceInfo("2014","Half-Orc","Standard Half-Orc").traits.includes("Relentless Endurance")};
+    });
+    for(const m of moreLegacyMarks.finding){
+      assert.deepEqual(m.asi,{wis:2,con:1});assert.deepEqual(m.skills,[]);assert.equal(m.extra,0);
+      assert.deepEqual(m.traits,["Darkvision 60 ft","Mark of Finding"]);assert.deepEqual(m.langs,["Common","Goblin"]);assert.equal(m.picks,0);
+      assert.deepEqual(m.spells,[["wis",true],["wis",true]]);assert.equal(m.levelGate,0);
+      assert.deepEqual([m.use,m.short,m.long,m.sub,m.feat,m.pool],[1,1,0,"Mark of Finding",false,true]);
+    }
+    assert.deepEqual(moreLegacyMarks.sentinel.asi,{con:2,wis:1});assert.equal(moreLegacyMarks.sentinel.resource,1);
+    assert.match(moreLegacyMarks.sentinel.msg,/damage/);assert.equal(moreLegacyMarks.sentinel.short,1);
+    assert.match(moreLegacyMarks.sentinel.spent,/Not enough/);assert.equal(moreLegacyMarks.sentinel.recovered,0);
+    assert.deepEqual(moreLegacyMarks.sentinel.shield,["wis",true]);assert.equal(moreLegacyMarks.sentinel.feat,0);
+    assert.deepEqual(moreLegacyMarks.storm.asi,{cha:2,dex:1});assert.deepEqual([moreLegacyMarks.storm.plus1,moreLegacyMarks.storm.extra],[0,0]);
+    assert.deepEqual(moreLegacyMarks.storm.traits,["Darkvision 60 ft","Fey Ancestry","Mark of Storm"]);assert.equal(moreLegacyMarks.storm.res,true);
+    assert.deepEqual(moreLegacyMarks.storm.headwind,["cha",true]);assert.equal(moreLegacyMarks.storm.early,0);
+    assert.deepEqual(moreLegacyMarks.storm.tool,["Navigator's tools"]);assert.deepEqual(moreLegacyMarks.storm.langs,["Common","Elvish"]);
+    assert.equal(moreLegacyMarks.storm.picks,1);assert.equal(moreLegacyMarks.normal,true);
+    console.log("PASS additional legacy dragonmark replacement traits, spell grants and reaction recovery");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

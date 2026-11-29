@@ -173,6 +173,27 @@ for (const [race, lineages] of Object.entries(BOOK_LINEAGES_2014)) {
     };
   }
 }
+// ERLW (2019), dragonmark variants replace the specified base traits rather than stack with them.
+const FINDING_VARIANT={src:"erlw",asiOverride:{wis:2,con:1},plus1Override:0,extraSkillsOverride:0,skillsOverride:[],
+  traitsOverride:["Darkvision 60 ft"],traits:["Mark of Finding"],languagesOverride:["Common","Goblin"],languagePicks:0,
+  d:"Perception and Survival checks gain 1d4. Cast Hunter's Mark once per long rest; from character level 3, also cast Locate Object with its own daily use. These innate spells use Wisdom. Learn Common and Goblin. The mark extends spellcasting class lists."};
+Object.assign(PC_RACES["2014"].Human.subs,{
+  "Mark of Finding":{...FINDING_VARIANT},
+  "Mark of Sentinel":{src:"erlw",asiOverride:{con:2,wis:1},plus1Override:0,traitsOverride:[],traits:["Mark of Sentinel"],languagePicks:1,
+    d:"Insight and Perception checks gain 1d4. Cast Shield using Wisdom once per long rest. Vigilant Guardian uses your reaction when a visible creature within 5 ft is hit: exchange positions and take the hit instead; once per long rest. The mark extends spellcasting class lists."}
+});
+PC_RACES["2014"]["Half-Orc"].term="Variant";
+PC_RACES["2014"]["Half-Orc"].subs={
+  "Standard Half-Orc":{label:"Half-Orc",d:"Original Player's Handbook traits."},
+  "Mark of Finding":{...FINDING_VARIANT}
+};
+PC_RACES["2014"]["Half-Elf"].term="Variant";
+PC_RACES["2014"]["Half-Elf"].subs={
+  "Standard Half-Elf":{label:"Half-Elf",d:"Original Player's Handbook traits."},
+  "Mark of Storm":{src:"erlw",asiOverride:{cha:2,dex:1},plus1Override:0,extraSkillsOverride:0,
+    traitsOverride:["Darkvision 60 ft","Fey Ancestry"],traits:["Mark of Storm"],
+    d:"Acrobatics and navigator's tools checks gain 1d4. Resist lightning damage. Know Gust; from character level 3, cast Gust of Wind once per long rest using Charisma. Keep normal half-elf languages, darkvision and Fey Ancestry. The mark extends spellcasting class lists."}
+};
 const edOf = c => (c && c.ed) || "2014";
 const isLegacyGith=(c,lineage)=>edOf(c)==="2014"&&c.race==="Gith"&&c.sub===lineage;
 const isTomeElf=(c,lineage)=>edOf(c)==="2014"&&c.race==="Elf"&&c.sub===lineage&&PC_RACES["2014"].Elf.subs[lineage]?.src==="mtf";
@@ -185,7 +206,10 @@ const LEGACY_MARK_CHECKS={
   "Mark of Shadow":{feature:"Cunning Intuition",skills:["Performance","Stealth"],tools:[]},
   "Mark of Scribing":{feature:"Gifted Scribe",skills:["History"],tools:["Calligrapher's supplies"]},
   "Mark of Healing":{feature:"Medical Intuition",skills:["Medicine"],tools:["Herbalism kit"]},
-  "Mark of Hospitality":{feature:"Ever Hospitable",skills:["Persuasion"],tools:["Brewer's supplies","Cook's utensils"]}
+  "Mark of Hospitality":{feature:"Ever Hospitable",skills:["Persuasion"],tools:["Brewer's supplies","Cook's utensils"]},
+  "Mark of Finding":{feature:"Hunter's Intuition",skills:["Perception","Survival"],tools:[]},
+  "Mark of Sentinel":{feature:"Sentinel's Intuition",skills:["Insight","Perception"],tools:[]},
+  "Mark of Storm":{feature:"Windwright's Intuition",skills:["Acrobatics"],tools:["Navigator's tools"]}
 };
 function legacyMarkChecks(c){
   return edOf(c)==="2014"&&PC_RACES["2014"][c.race]?.subs?.[c.sub]?.src==="erlw"&&Object.hasOwn(LEGACY_MARK_CHECKS,c.sub)?LEGACY_MARK_CHECKS[c.sub]:null;
@@ -196,7 +220,10 @@ const LEGACY_MARK_SPELLS={
   "Mark of Shadow":[["Disguise Self","Silent Image"],["Darkness","Pass without Trace"],["Clairvoyance","Major Image"],["Greater Invisibility","Hallucinatory Terrain"],["Mislead"]],
   "Mark of Scribing":[["Comprehend Languages","Illusory Script"],["Animal Messenger","Silence"],["Sending","Tongues"],["Arcane Eye","Divination"],["Dream"]],
   "Mark of Healing":[["Cure Wounds","Healing Word"],["Lesser Restoration","Prayer of Healing"],["Aura of Vitality","Mass Healing Word"],["Aura of Purity","Aura of Life"],["Greater Restoration"]],
-  "Mark of Hospitality":[["Goodberry","Sleep"],["Aid","Calm Emotions"],["Create Food and Water","Leomund's Tiny Hut"],["Aura of Purity","Mordenkainen's Private Sanctum"],["Hallow"]]
+  "Mark of Hospitality":[["Goodberry","Sleep"],["Aid","Calm Emotions"],["Create Food and Water","Leomund's Tiny Hut"],["Aura of Purity","Mordenkainen's Private Sanctum"],["Hallow"]],
+  "Mark of Finding":[["Faerie Fire","Longstrider"],["Locate Animals or Plants","Locate Object"],["Clairvoyance","Speak with Plants"],["Divination","Locate Creature"],["Commune with Nature"]],
+  "Mark of Sentinel":[["Compelled Duel","Shield of Faith"],["Warding Bond","Zone of Truth"],["Counterspell","Protection from Energy"],["Death Ward","Guardian of Faith"],["Bigby's Hand"]],
+  "Mark of Storm":[["Feather Fall","Fog Cloud"],["Gust of Wind","Levitate"],["Sleet Storm","Wind Wall"],["Conjure Minor Elementals","Control Water"],["Conjure Elemental"]]
 };
 function legacyMarkSpellList(c,s,ed){
   if(ed!=="2014"||!legacyMarkChecks(c)||!s||s.hb||s.ref||s.referenceOnly||s.pend||s.shadow||s.rulesSummary||(s.ed&&s.ed!==ed))return false;
@@ -295,6 +322,9 @@ function raceInfo(ed, race, sub) {
   if (S) {
     if (S.asiOverride) R.asi = { ...S.asiOverride };
     Object.entries(S.asi || {}).forEach(([a, v]) => R.asi[a] = (R.asi[a] || 0) + v);
+    if (Number.isInteger(S.plus1Override))R.plus1=S.plus1Override;
+    if (Number.isInteger(S.extraSkillsOverride))R.extraSkills=S.extraSkillsOverride;
+    if (Array.isArray(S.skillsOverride))R.skills=[...S.skillsOverride];
     if (S.plus1) { R.plus1 = S.plus1; R.plus1Any = !!S.plus1Any; }
     if (S.speed) R.speed = S.speed;
     if (S.swim) R.swim = S.swim;

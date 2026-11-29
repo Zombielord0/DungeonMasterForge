@@ -1068,6 +1068,7 @@ function pcResources(c) {
   if(breath)add("breath","Breath Weapon",breath.max,breath.recharge);
   if (tr("Healing Hands")||tr("Healing Hands (2014)")) add("hhands", "Healing Hands", 1, "long");
   if (tr("Relentless Endurance")) add("relent", "Relentless Endurance", 1, "long");
+  if(legacyMarkChecks(c)&&c.sub==="Mark of Sentinel")add("vigilantGuardian","Vigilant Guardian",1,"long");
   if(isTomeElf(c,"Eladrin"))add("eladrinFeyStep","Fey Step",1,"short");
   if(isTomeElf(c,"Shadar-kai"))add("ravenQueenBlessing",RAVEN_QUEEN_BLESSING,1,"long");
   for(const [name,spec] of Object.entries(SPECIES_FORMS))if(speciesFormAvailable(c,name))add(spec.resource,name,spec.uses?.(c)??1,spec.recharge||"long");
@@ -1315,6 +1316,8 @@ function pcAbilities(c) {
   if(tr("Healing Hands (2014)"))add("Healing Hands (2014)","Action",`Touch a creature to restore ${TLV} hit points.`,"hhands","Aasimar");
   if (tr("Healing Hands")) add("Healing Hands", "Magic action", `Touch a creature and heal ${prof}d4 hit points.`, "hhands");
   if (tr("Relentless Endurance")) add("Relentless Endurance", "When reduced to 0 HP", "Drop to 1 hit point instead.", "relent");
+  if(legacyMarkChecks(c)&&c.sub==="Mark of Sentinel"&&!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key)))
+    add("Vigilant Guardian","Reaction","When a visible creature within 5 ft is hit by an attack roll, exchange spaces and take that hit instead. Confirm movement, reaction and transferred damage at the table.","vigilantGuardian","Mark of Sentinel");
   if(!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key))){
     const season=eladrinSeason(c);
     if(isTomeElf(c,"Eladrin"))add("Fey Step","Bonus action",
@@ -2501,6 +2504,10 @@ const ACT = {
   "Breath Weapon": {kind:"instant",choices:c=>edOf(c)==="2024"?Object.entries(REVISED_BREATH_SHAPES):[["ancestry",characterDragonBreath(c)?.shape]],use:dragonbornBreathAction},
   "Healing Hands (2014)":{kind:"instant",use:c=>`Restore ${totalLv(c)} hit points to the creature you touch.`},
   "Healing Hands": { kind: "instant", use: c => roll("Healing Hands", `${c.prof}d4`, "heal", "Hit points restored to the creature you touch") },
+  "Vigilant Guardian":{kind:"instant",choices:[["confirm","Confirm a visible creature within 5 ft was hit and your reaction is available"]],use:c=>{
+    rollLog(c,{label:"Vigilant Guardian",total:"✦",note:"Exchange spaces with the creature and resolve the attack against you instead."});
+    return "Exchange positions and take the hit instead. Apply the damage and effects manually.";
+  }},
   "Relentless Endurance": {kind:"instant",choices:c=>+c.hpCur===0&&c.hpCur!==""&&!c.death?.dead?[["confirm","Confirm reduced to 0 HP, not killed outright"]]:[],use:c=>{c.hpCur=1;pcHealed(c,true);return "Relentless Endurance: you drop to 1 HP instead of 0.";}},
   "Fey Step":{kind:"instant",choices:eladrinFeyStepChoices,use:eladrinFeyStep},
   [RAVEN_QUEEN_BLESSING]:{kind:"instant",choices:[["confirm","Confirm a visible, open destination within 30 ft"]],use:startRavenQueenBlessing},

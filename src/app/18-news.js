@@ -2,6 +2,10 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-legacy-mark-variants", date: "2026-11-29", title: "More legacy Eberron dragonmarked variants", go: "roster", items: [
+    "Added Mark of Finding for Humans and Half-Orcs, Mark of Sentinel for Humans, and Mark of Storm for Half-Elves, with distinct starting traits, skill bonuses, spell grants and expanded spell lists.",
+    "Sentinel's Vigilant Guardian records a reaction use and restores it on a long rest. Confirm the position exchange and damage transfer with the DM."
+  ] },
   { id: "2026-11-29-core-situational-species", date: "2026-11-29", title: "Core species situational actions", go: "roster", items: [
     "Original Wood Elves, Lightfoot Halflings and revised Halflings can use the conditional species check picker to roll Stealth for their special hiding situations. The DM confirms eligibility and success.",
     "Original Forest Gnomes can record communication with Small or smaller beasts without spending a spell or resource. Dwarf toughness and halfling movement rules have clearer descriptions."

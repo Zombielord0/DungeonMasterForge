@@ -661,11 +661,15 @@ const RACE_LANG_PICK = { Human: 1, "Half-Elf": 1 };
 // Source-owned language choices remain separate from imported or freely entered languages.
 function legacyLanguageCount(c){
   if(edOf(c)!=="2014")return 0;
+  const lineage=PC_RACES["2014"][c.race]?.subs?.[c.sub];
+  if(Number.isInteger(lineage?.languagePicks))return lineage.languagePicks;
   return (RACE_LANG_PICK[c.race]||0)+(c.race==="Elf"&&c.sub==="High Elf"?1:0);
 }
 function fixedLegacyLanguages(c){
   const species=PC_RACES["2014"]?.[c.race];
-  return [...new Set(["Common",...(RACE_LANG[c.race]||[]),...(species?.languages||[]),...(species?.subs?.[c.sub]?.languages||[])])];
+  const lineage=species?.subs?.[c.sub];
+  if(Array.isArray(lineage?.languagesOverride))return [...new Set(lineage.languagesOverride)];
+  return [...new Set(["Common",...(RACE_LANG[c.race]||[]),...(species?.languages||[]),...(lineage?.languages||[])])];
 }
 function recordedOriginLanguages(c,key){
   const rule=CHOICES[key], raw=choiceOf(c,key);

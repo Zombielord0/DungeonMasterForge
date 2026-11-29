@@ -241,7 +241,7 @@ function raceLvUpgrade(c) {
 }
 // Damage resistances that built-in species traits give (Dragonborn's depends on their ancestry)
 const TRAIT_RES = { "Dwarven Resilience": ["poison"], "Stout Resilience": ["poison"], "Hellish Resistance": ["fire"], "Celestial Resistance": ["necrotic", "radiant"], "Celestial Resistance (2014)": ["necrotic", "radiant"],
-  "Shadar-kai": ["necrotic"], "Air Genasi": ["lightning"], "Fire Genasi": ["fire"], "Water Genasi": ["acid"],
+  "Shadar-kai": ["necrotic"], "Mark of Storm":["lightning"], "Air Genasi": ["lightning"], "Fire Genasi": ["fire"], "Water Genasi": ["acid"],
   "Abyssal Legacy": ["poison"], "Chthonic Legacy": ["necrotic"], "Infernal Legacy": ["fire"] };
 function traitRes(traits, ancestry, ed) {
   const out = new Set();
