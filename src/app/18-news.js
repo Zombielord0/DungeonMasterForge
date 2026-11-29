@@ -2,6 +2,11 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  {id:"2026-11-29-core-half-elf-trance",date:"2026-11-29",title:"Half-Elf skills and elven rest duration",go:"roster",items:[
+    "New 2014 Half-Elves record both Skill Versatility proficiencies separately and can correct those choices on the sheet. Existing imported or older skills without recorded ownership remain untouched.",
+    "Core Elves show a four-hour Trance long rest in either edition. Confirm in-game elapsed time and rest eligibility with your DM. Revised Halfling Nimbleness clarifies that you cannot stop in another creature's space."
+  ]},
+
   {id:"2026-11-29-human-repeatable-origin",date:"2026-11-29",title:"Independent Human Origin feat choices",go:"roster",items:[
     "New revised Human starting Skilled and Magic Initiate choices are separate from background and other feat selections. Skilled grants selected skills or tools; Magic Initiate has its own spell list, ability and free cast.",
     "Choose a different spell list for each Magic Initiate grant. Existing earlier feat choices are preserved; review them rather than having the Forge guess their source.",

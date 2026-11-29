@@ -225,7 +225,8 @@
           "name": "High Elf Cantrip",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46289693865 (4eb2c16), character-reference.cjs: expandedGrants confirms selected Mage Hand appears as a species grant. Invalid-choice handling and cast workflow remain open."
         },
         {
           "name": "Extra language",
@@ -290,8 +291,9 @@
           "name": "Drow Magic",
           "level": 3,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending",
-          "spell": "Faerie Fire"
+          "runtimeReview": "partial_browser_coverage",
+          "spell": "Faerie Fire",
+          "evidence": "GitHub Actions 46289693865 (4eb2c16), character-reference.cjs: expandedGrants checks Drow innate Faerie Fire resource size and Charisma cast ability."
         },
         {
           "name": "Drow Magic",
@@ -2173,7 +2175,8 @@
           "name": "Giant Ancestry",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46289693865 (4eb2c16), character-reference.cjs: coreSpeciesAudit verifies all six ancestry-specific actions, one use consumed and damage/text result type. Target effects and full rest/limit validation remain open."
         },
         {
           "name": "Large Form",
@@ -2353,7 +2356,7 @@
           "level": 1,
           "sourceReview": "catalog_inventory",
           "runtimeReview": "partial_browser_coverage",
-          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: humanAndMarks checks starting feat restrictions, Tough HP, level rebuild/source label and legacy Alert initiative; repeatable choices and import reconciliation open."
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: humanAndMarks checks starting feat restrictions, Tough HP, level rebuild/source label and legacy Alert initiative; repeatable choices and import reconciliation open. GitHub Actions 46289693865 (4eb2c16), humanRepeatableAudit additionally verifies independent new species-owned Magic Initiate lists/abilities/free uses and Skilled choices, level rebuild and removal; earlier feat migration still open."
         },
         {
           "name": "Species size",
@@ -4341,8 +4344,9 @@
           "name": "Mark of Detection",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending",
-          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Detection variant; community reference cross-check; primary source/distribution clearance open"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Detection variant; community reference cross-check; primary source/distribution clearance open",
+          "evidence": "GitHub Actions 46289693865 (4eb2c16), character-reference.cjs: finalLegacyMarks: casting ability, independent free use and rest, chosen ASI, representative expanded class spell, Detection level gate and Wisdom/materials, Making tool and concentration exception, Handling target note and Passage speed. Complete source and full import/cast workflows remain open."
         }
       ]
     },
@@ -4356,8 +4360,9 @@
           "name": "Mark of Handling",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending",
-          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Handling variant; community reference cross-check; primary source/distribution clearance open"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Handling variant; community reference cross-check; primary source/distribution clearance open",
+          "evidence": "GitHub Actions 46289693865 (4eb2c16), character-reference.cjs: finalLegacyMarks: casting ability, independent free use and rest, chosen ASI, representative expanded class spell, Detection level gate and Wisdom/materials, Making tool and concentration exception, Handling target note and Passage speed. Complete source and full import/cast workflows remain open."
         }
       ]
     },
@@ -4371,8 +4376,9 @@
           "name": "Mark of Making",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending",
-          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Making variant; community reference cross-check; primary source/distribution clearance open"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Making variant; community reference cross-check; primary source/distribution clearance open",
+          "evidence": "GitHub Actions 46289693865 (4eb2c16), character-reference.cjs: finalLegacyMarks: casting ability, independent free use and rest, chosen ASI, representative expanded class spell, Detection level gate and Wisdom/materials, Making tool and concentration exception, Handling target note and Passage speed. Complete source and full import/cast workflows remain open."
         }
       ]
     },
@@ -4386,8 +4392,9 @@
           "name": "Mark of Passage",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending",
-          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Passage variant; community reference cross-check; primary source/distribution clearance open"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Passage variant; community reference cross-check; primary source/distribution clearance open",
+          "evidence": "GitHub Actions 46289693865 (4eb2c16), character-reference.cjs: finalLegacyMarks: casting ability, independent free use and rest, chosen ASI, representative expanded class spell, Detection level gate and Wisdom/materials, Making tool and concentration exception, Handling target note and Passage speed. Complete source and full import/cast workflows remain open."
         }
       ]
     }

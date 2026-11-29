@@ -1543,6 +1543,76 @@ const { chromium } = require("playwright");
     assert.equal(revisedMarkCategoryAudit.human,0);
     assert.equal(revisedMarkCategoryAudit.greater,"g");
     console.log("PASS revised dragonmark category and level-one eligibility");
+    const coreCloseoutAudit=await page.evaluate(()=>{
+      const build=(ed,race,sub,level=1,cls="Fighter",options={})=>pcEnsure(generateCharacter({seed:"CORE-CLOSEOUT",ed,race,sub:sub||"none",level,cls,bg:"Sage",bonus:"fixed",subclass:"none",...options}));
+      const elf=build("2014","Half-Elf",null),before=elf.skills.filter(s=>s.p).length,initial=[...halfElfOwnedSkills(elf)];
+      const selected=halfElfSkillOptions(elf,0).find(s=>s!==initial[0]);
+      const swapped=halfElfSkillChange(elf,0,selected),sameCount=elf.skills.filter(s=>s.p).length===before;
+      const duplicate=halfElfSkillChange(elf,1,selected);
+      const restored=pcEnsure(JSON.parse(JSON.stringify(elf)));pcLevelTo(restored,3);pcRecompute(restored);
+      const after=halfElfOwnedSkills(restored);
+      const owned=after.every(name=>restored.skills.find(s=>s.s===name)?.p);
+      const protectedSkill=restored.skills.find(s=>s.s===after[1]);protectedSkill.x=true;
+      const protectedChoice=halfElfSkillOptions(restored,1).length;
+      const noSource=pcEnsure(JSON.parse(JSON.stringify(elf)));delete noSource.halfElfSkillChoices;pcLevelTo(noSource,2);
+      const noInference=halfElfOwnedSkills(noSource).length;
+      const classSkills=classData("2014","Fighter").skills[0].filter(s=>!bgSkills("2014","Sage").includes(s)).slice(0,2);
+      const extra=ALL_SKILLS.filter(s=>!classData("2014","Fighter").skills[0].includes(s)&&!bgSkills("2014","Sage").includes(s)).slice(0,2);
+      const custom=build("2014","Half-Elf","Standard Half-Elf",1,"Fighter",{custom:{base:Object.fromEntries(AB.map(a=>[a,10])),skills:[...classSkills,...extra]}});
+      const variant=build("2014","Human","Variant Human"),variantOwned=variant.speciesBonusSkill;
+      const variantNext=humanSpeciesSkillOptions(variant).find(s=>s!==variantOwned);
+      const variantChange=humanSpeciesSkillChange(variant,variantNext);
+      const marked=["Mark of Detection","Mark of Storm"].map(sub=>halfElfOwnedSkills(build("2014","Half-Elf",sub)).length);
+      const saves=[speciesSaveSources(elf,"wis","charmed"),speciesSaveSources(elf,"wis",undefined)];
+      const trance=["2014","2024"].map(ed=>{
+        const c=build(ed,"Elf","High Elf",5,"Wizard");c.used={slot1:1};c.hpCur=1;
+        const hours=coreLongRestHours(c),html=rosterHTML(c).includes("4h Trance");
+        pcRest(c,"long");return [hours,html,c.hpCur===c.hp,c.used.slot1||0];
+      });
+      const ordinary=[build("2014","Half-Elf",null),build("2024","Human",null)].map(c=>[coreLongRestHours(c),coreElfTrance(c)]);
+      const high=build("2014","Elf","High Elf");
+      high.choices={"High Elf Cantrip":["Mage Hand"]};syncGrantedSpells(high);
+      const selectedCantrip=spellPreparationSources(high,"Mage Hand","2014").find(g=>g.kind==="species");
+      high.choices["High Elf Cantrip"]=["Healing Word"];syncGrantedSpells(high);
+      const invalidCantrip=high.prepared.filter(p=>p.sources?.some(g=>g.kind==="species")).map(p=>p.n);
+      const drow=[1,3,5].map(level=>{
+        const c=build("2014","Elf","Drow",level);
+        const sources=c.prepared.filter(p=>p.sources?.some(g=>g.kind==="species")).map(p=>[p.n,p.sources.find(g=>g.kind==="species").ab]).sort((a,b)=>a[0].localeCompare(b[0]));
+        const resources=pcResources(c).filter(r=>r.key.startsWith("speciesSpell:"));
+        for(const r of resources)c.used[r.key]=1;
+        pcRest(c,"short");const short=resources.map(r=>c.used[r.key]);pcRest(c,"long");
+        return {sources,max:resources.map(r=>r.max),short,long:resources.map(r=>c.used[r.key]||0)};
+      });
+      const orc=build("2014","Half-Orc",null);orc.hpCur=0;orc.death={s:0,f:0};orc.conds={unconscious:true};orc.condAuto=true;
+      actRun(orc,"Relentless Endurance","confirm");const endurance=[orc.hpCur,orc.used.relent,!orc.conds.unconscious];pcRest(orc,"short");endurance.push(orc.used.relent);pcRest(orc,"long");endurance.push(orc.used.relent||0);
+      const killed=build("2014","Half-Orc",null);killed.hpCur=0;killed.death={dead:true,s:0,f:3};
+      actRun(killed,"Relentless Endurance","confirm");const dead=[killed.hpCur,killed.used.relent||0];
+      const aasimar=build("2024","Aasimar",null,5),heal=actRun(aasimar,"Healing Hands");pcRest(aasimar,"short");const healShort=aasimar.used.hhands;pcRest(aasimar,"long");
+      const giants=Object.keys(GIANT_BOONS).map(sub=>{
+        const c=build("2024","Goliath",sub,5),r=pcResources(c).find(x=>x.key==="giant");actRun(c,"Giant Ancestry");pcRest(c,"short");const short=c.used.giant;pcRest(c,"long");
+        return [r.max,r.recharge,short,c.used.giant||0];
+      });
+      return {initial,selected,swapped,sameCount,duplicate,after,owned,protectedChoice,noInference,custom:halfElfOwnedSkills(custom),extra,marked,saves,
+        variantOwned,variantNext,variantChange,variantFinal:variant.speciesBonusSkill,trance,ordinary,selectedCantrip:selectedCantrip?.ab,invalidCantrip,drow,endurance,dead,
+        heal:[heal.kind,heal.amount,aasimar.prof,healShort,aasimar.used.hhands||0,aasimar.res.includes("radiant"),aasimar.res.includes("necrotic")],giants};
+    });
+    assert.equal(coreCloseoutAudit.initial.length,2);
+    assert.ok(coreCloseoutAudit.swapped&&coreCloseoutAudit.sameCount&&coreCloseoutAudit.owned);
+    assert.equal(coreCloseoutAudit.duplicate,false);assert.deepEqual(coreCloseoutAudit.after,[coreCloseoutAudit.selected,coreCloseoutAudit.initial[1]]);
+    assert.equal(coreCloseoutAudit.protectedChoice,0);assert.equal(coreCloseoutAudit.noInference,0);
+    assert.deepEqual(coreCloseoutAudit.custom,coreCloseoutAudit.extra);assert.deepEqual(coreCloseoutAudit.marked,[0,0]);
+    assert.deepEqual(coreCloseoutAudit.saves,[["Fey Ancestry"],[]]);assert.ok(coreCloseoutAudit.variantOwned&&coreCloseoutAudit.variantChange);
+    assert.equal(coreCloseoutAudit.variantFinal,coreCloseoutAudit.variantNext);
+    assert.deepEqual(coreCloseoutAudit.trance,[[4,true,true,0],[4,true,true,0]]);
+    assert.deepEqual(coreCloseoutAudit.ordinary,[[8,false],[8,false]]);
+    assert.equal(coreCloseoutAudit.selectedCantrip,"int");assert.deepEqual(coreCloseoutAudit.invalidCantrip,[]);
+    assert.deepEqual(coreCloseoutAudit.drow.map(x=>x.sources),[[["Dancing Lights","cha"]],[["Dancing Lights","cha"],["Faerie Fire","cha"]],[["Dancing Lights","cha"],["Darkness","cha"],["Faerie Fire","cha"]]]);
+    for(const [i,x] of coreCloseoutAudit.drow.entries()){assert.deepEqual(x.max,Array(i).fill(1));assert.deepEqual(x.short,Array(i).fill(1));assert.deepEqual(x.long,Array(i).fill(0));}
+    assert.deepEqual(coreCloseoutAudit.endurance,[1,1,true,1,0]);assert.deepEqual(coreCloseoutAudit.dead,[0,0]);
+    assert.equal(coreCloseoutAudit.heal[0],"heal");assert.ok(coreCloseoutAudit.heal[1]>=coreCloseoutAudit.heal[2]&&coreCloseoutAudit.heal[1]<=4*coreCloseoutAudit.heal[2]);
+    assert.deepEqual(coreCloseoutAudit.heal.slice(3),[1,0,true,true]);
+    for(const g of coreCloseoutAudit.giants)assert.deepEqual(g,[3,"long",1,0]);
+    console.log("PASS remaining core skill choices, Trance, legacy spell grants, endurance, healing and giant recovery");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"
