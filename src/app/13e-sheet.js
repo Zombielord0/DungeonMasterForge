@@ -262,9 +262,36 @@ spFiltersSync();
     if (e.target.matches("[data-rdshare]")) { localStorage.setItem(SHARE_ROLLS_KEY, e.target.checked ? "1" : "0"); toast(e.target.checked ? "Your rolls now show in the DM's activity feed" : "Your rolls stay on your screen"); return; }
     if (e.target.closest("[data-rdclear]")) { c.rollLog = []; pcPersist(); $("#rollDock").outerHTML = rollDockHTML(c); return; }
     const cd = e.target.closest("[data-cond]");
-    if (cd) { const k = cd.dataset.cond; c.conds = { ...(c.conds || {}) }; if (c.conds[k]) delete c.conds[k]; else c.conds[k] = true; if (k === "unconscious") delete c.condAuto; if (c.conds[k] && COND_INCAP.includes(k) && c.conc) { toast(`${cap1(k)}: concentration on ${c.conc.spell} ends.`); delete c.conc; delete c.concCheck; } pcRecompute(c); pcPersist(); renderRosterMain(); const f = $(`[data-cond="${k}"]`, main); if (f) f.focus(); return; }
+    if (cd) {
+      const k=cd.dataset.cond,adding=!condOn(c,k);
+      const apply=cause=>{
+        if(cause===null)return;
+        const protection=adding&&speciesConditionProtection(c,k,cause);
+        if(protection){toast(protection);return;}
+        c.conds={...(c.conds||{})};if(adding)c.conds[k]=true;else delete c.conds[k];
+        if(k==="unconscious")delete c.condAuto;
+        if(c.conds[k]&&COND_INCAP.includes(k)&&c.conc){toast(`${cap1(k)}: concentration on ${c.conc.spell} ends.`);delete c.conc;delete c.concCheck;}
+        pcRecompute(c);pcPersist();renderRosterMain();$(`[data-cond="${k}"]`,main)?.focus();
+      };
+      if(adding&&k==="unconscious"&&revisedEberronSpecies(c,"warforged"))
+        choiceBox("Cause of unconsciousness","Warforged are protected against magical sleep, not all unconsciousness.",WARFORGED_UNCONSCIOUS_CAUSES,"Apply").then(apply);
+      else apply("other");
+      return;
+    }
     const ex = e.target.closest("[data-exh]");
-    if (ex) { c.exh = clamp(exhOf(c) + +ex.dataset.exh, 0, 6); pcRecompute(c); pcPersist(); renderRosterMain(); const f = $(`[data-exh="${ex.dataset.exh}"]`, main); if (f && !f.disabled) f.focus(); return; }
+    if (ex) {
+      const delta=+ex.dataset.exh;
+      const apply=cause=>{
+        if(cause===null)return;
+        const protection=delta>0&&speciesConditionProtection(c,"exhaustion",cause);
+        if(protection){toast(protection);return;}
+        c.exh=clamp(exhOf(c)+delta,0,6);pcRecompute(c);pcPersist();renderRosterMain();
+        const f=$(`[data-exh="${delta}"]`,main);if(f&&!f.disabled)f.focus();
+      };
+      if(delta>0&&revisedEberronSpecies(c,"warforged"))choiceBox("Cause of Exhaustion","Choose the effect that would add one level.",WARFORGED_EXHAUSTION_CAUSES,"Apply").then(apply);
+      else apply("other");
+      return;
+    }
     if (e.target.closest("[data-concend]")) { toast(`Concentration on ${c.conc.spell} ends.`); delete c.conc; delete c.concCheck; pcPersist(); renderRosterMain(); return; }
     if (e.target.closest("[data-concsave]")) { concSave(c); pcPersist(); renderRosterMain(); return; }
     if (e.target.closest("[data-deathsave]")) { deathSave(c); pcRecompute(c); pcPersist(); renderRosterMain(); return; }

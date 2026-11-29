@@ -1169,7 +1169,8 @@ function pcAbilities(c) {
   }
   if(revisedEberronSpecies(c,"warforged")){
     add("Sentry’s Rest","Passive","Six hours motionless and conscious; you do not sleep and magical sleep does not affect you.",null,"Warforged");
-    add("Tireless","Passive","Dehydration, malnutrition and suffocation do not cause you exhaustion.",null,"Warforged");
+    add("Tireless (Warforged)","Passive","Dehydration, malnutrition and suffocation do not cause you exhaustion.",null,"Warforged");
+    add("Integrated Protection (Warforged)","Passive","Gain +1 Armor Class. "+(speciesArmorRemovalProtection(c,true)?"Worn armor cannot be forcibly removed while you live. You can remove it voluntarily.":"The protection against forced armor removal ends on death."),null,"Warforged");
   }
   if(!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key))){
     if(revisedEberronSpecies(c,"changeling"))add("Shape-Shifter","Action","Change appearance and voice; select Small or Medium size, or return to your original form. Equipment and other statistics are unchanged. Charisma checks have advantage while transformed.",null,"Changeling");

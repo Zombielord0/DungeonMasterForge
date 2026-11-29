@@ -1821,7 +1821,7 @@ const { chromium } = require("playwright");
       const kh=build("khoravar");actRun(kh,"Lethargy Resilience","failed");const cooldown=kh.efotaLethargyRests;pcRest(kh,"short");const unchanged=kh.efotaLethargyRests===cooldown,blocked=!pcAbilities(kh).some(a=>a.name==="Lethargy Resilience");
       for(let i=0;i<cooldown;i++)pcRest(kh,"long");
       const w=build("warforged");
-      return {shifts,shape:[small,adv,save,persisted,medium,!ch.efotaShape,JSON.stringify(ch.scores)===stats],dream:[before,gained,locked,shortSkill,!k.skills.find(s=>s.s===option).p,pcAbilities(k).some(a=>a.name==="Select dream skill")],lethargy:[cooldown,unchanged,blocked,kh.efotaLethargyRests,pcAbilities(kh).some(a=>a.name==="Lethargy Resilience")],hours:coreLongRestHours(w),warforgedHints:pcAbilities(w).some(a=>a.name==="Sentry’s Rest")&&pcAbilities(w).some(a=>a.name==="Tireless"),ac:pcAC(w).src.includes("Integrated Protection +1")};
+      return {shifts,shape:[small,adv,save,persisted,medium,!ch.efotaShape,JSON.stringify(ch.scores)===stats],dream:[before,gained,locked,shortSkill,!k.skills.find(s=>s.s===option).p,pcAbilities(k).some(a=>a.name==="Select dream skill")],lethargy:[cooldown,unchanged,blocked,kh.efotaLethargyRests,pcAbilities(kh).some(a=>a.name==="Lethargy Resilience")],hours:coreLongRestHours(w),warforgedHints:pcAbilities(w).some(a=>a.name==="Sentry’s Rest")&&pcAbilities(w).some(a=>a.name==="Tireless (Warforged)"),ac:pcAC(w).src.includes("Integrated Protection +1")};
     });
     for(const x of revisedTransformAudit.shifts){
       assert.equal(x.max,x.prof);assert.equal(x.spent,1);assert.ok(x.active&&x.notes&&x.reloaded&&x.expired&&x.ended&&x.cleared);
@@ -1868,6 +1868,20 @@ const { chromium } = require("playwright");
     });
     for(const [key,ok] of Object.entries(khoravarSkillAudit))assert.ok(ok,key);
     console.log("PASS Khoravar rest-gated skill/tool proficiency replacement");
+    const warforgedProtectionAudit=await page.evaluate(()=>{
+      const build=(id,cls="Fighter")=>{const ed="2024",race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="reference-efota-"+id);return pcEnsure(generateCharacter({seed:"WARFORGED-PROTECTION",ed,race,sub:"none",level:10,cls,bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      const w=build("warforged","Ranger"),kh=build("khoravar"),saved=pcEnsure(JSON.parse(JSON.stringify(w)));
+      const causes=["dehydration","malnutrition","suffocation","other"].map(cause=>!!speciesConditionProtection(saved,"exhaustion",cause));
+      const sleep=[!!speciesConditionProtection(saved,"unconscious","magicalSleep"),!!speciesConditionProtection(saved,"unconscious","other"),!!speciesConditionProtection(kh,"unconscious","magicalSleep")];
+      const armor=[speciesArmorRemovalProtection(saved,true),speciesArmorRemovalProtection(saved,false)];saved.death={dead:true};armor.push(speciesArmorRemovalProtection(saved,true));
+      const passive=pcAbilities(w).find(a=>a.name==="Tireless (Warforged)"),ranger=pcAbilities(w).find(a=>a.name==="Tireless");
+      return {causes,sleep,armor,collision:!!passive&&!actSpec(passive)&&!!ranger&&ranger.res==="rangerTireless"&&!!actSpec(ranger)};
+    });
+    assert.deepEqual(warforgedProtectionAudit.causes,[true,true,true,false]);
+    assert.deepEqual(warforgedProtectionAudit.sleep,[true,false,false]);
+    assert.deepEqual(warforgedProtectionAudit.armor,[true,false,false]);
+    assert.ok(warforgedProtectionAudit.collision);
+    console.log("PASS Warforged cause-specific protections and Ranger Tireless separation");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"
