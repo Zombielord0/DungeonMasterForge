@@ -1875,12 +1875,14 @@ const { chromium } = require("playwright");
       const sleep=[!!speciesConditionProtection(saved,"unconscious","magicalSleep"),!!speciesConditionProtection(saved,"unconscious","other"),!!speciesConditionProtection(kh,"unconscious","magicalSleep")];
       const armor=[speciesArmorRemovalProtection(saved,true),speciesArmorRemovalProtection(saved,false)];saved.death={dead:true};armor.push(speciesArmorRemovalProtection(saved,true));
       const passive=pcAbilities(w).find(a=>a.name==="Tireless (Warforged)"),ranger=pcAbilities(w).find(a=>a.name==="Tireless");
-      return {causes,sleep,armor,collision:!!passive&&!actSpec(passive)&&!!ranger&&ranger.res==="rangerTireless"&&!!actSpec(ranger)};
+      const e={},who={t:"pc",id:"warforged-protection-test",pc:w};
+      const blocked=[fightAddCond({},e,who,{k:"exhaustion",cause:"suffocation"}),fightAddCond({},e,who,{k:"unconscious",cause:"magicalSleep"})];
+      return {causes,sleep,armor,fightBlocked:blocked.every(v=>v===null)&&!e.pcConds,collision:!!passive&&!actSpec(passive)&&!!ranger&&ranger.res==="rangerTireless"&&!!actSpec(ranger)};
     });
     assert.deepEqual(warforgedProtectionAudit.causes,[true,true,true,false]);
     assert.deepEqual(warforgedProtectionAudit.sleep,[true,false,false]);
     assert.deepEqual(warforgedProtectionAudit.armor,[true,false,false]);
-    assert.ok(warforgedProtectionAudit.collision);
+    assert.ok(warforgedProtectionAudit.collision&&warforgedProtectionAudit.fightBlocked);
     console.log("PASS Warforged cause-specific protections and Ranger Tireless separation");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({

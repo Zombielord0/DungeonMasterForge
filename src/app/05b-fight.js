@@ -30,6 +30,7 @@ function fightCondList(e, w) { if (w.t === "foe") return w.m.conds = Array.isArr
 
 /* ---- adding and removing conditions; a hero's go on their character sheet too ---- */
 function fightAddCond(c, e, w, cd) {
+  if(w.t==="pc"&&speciesConditionProtection(w.pc,cd.k,cd.cause))return null;
   cd = Object.assign({ id: uid("fc") }, cd);
   if (cd.ends === "rounds") cd.untilRound = (e.round || 1) + Math.max(1, +cd.rounds || 1);
   fightCondList(e, w).push(cd);
@@ -235,6 +236,7 @@ function fightNowHTML(c, e, w) {
     <div class="fight-add"><h3>Add a condition to ${esc(w.name)}</h3>
       <div class="fight-form">
         <label>Condition<select id="fcCond">${fightConds().map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></label>
+        ${w.pc&&revisedEberronSpecies(w.pc,"warforged")?`<label>Condition cause<select id="fcCause">${[...WARFORGED_EXHAUSTION_CAUSES.slice(0,1),...WARFORGED_EXHAUSTION_CAUSES.slice(1),...WARFORGED_UNCONSCIOUS_CAUSES.slice(1)].map(([key,label])=>`<option value="${key}">${key==="other"?"Other / unspecified":esc(label)}</option>`).join("")}</select></label>`:""}
         <label>Caster<select id="fcCaster"><option value="">Other / none</option>${casters.map(x => `<option value="${esc(x.key)}">${esc(x.name)}</option>`).join("")}</select></label>
         <label>Spell<input type="text" id="fcSpell" list="fcSpellList" placeholder="e.g. Hold Person" autocomplete="off"></label>
         <label>Ends<select id="fcEnds">${FIGHT_ENDS.map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></label>
@@ -265,7 +267,7 @@ function fightRender({ keepAmounts = false } = {}) {
   const rolled = e.enemies.some(m => m.init !== "" && m.init !== null);
   const prompts = e.prompts || [], p0 = prompts[0];
   const conc = Object.values(e.casts || {});
-  const keepSel = FIGHT.formFor === FIGHT.sel, keep = keepSel ? Object.fromEntries(["fcCond", "fcEnds", "fcCaster", "fcSpell", "fcRounds", "fcAb", "fcDC"].map(id => [id, $("#" + id)?.value])) : {}, keepConc = keepSel && $("#fcConc")?.checked;
+  const keepSel = FIGHT.formFor === FIGHT.sel, keep = keepSel ? Object.fromEntries(["fcCond", "fcEnds", "fcCaster", "fcSpell", "fcRounds", "fcAb", "fcDC", "fcCause"].map(id => [id, $("#" + id)?.value])) : {}, keepConc = keepSel && $("#fcConc")?.checked;
   const detailsScroll = keepSel ? $("#fightDetails")?.scrollTop : 0;
   const featuresOpen = keepSel && $("#fightDetails .fight-features")?.open;
   const amountKey = input => input.dataset.amt ? "foe:" + input.dataset.amt : "pc:" + input.dataset.pgamt;
@@ -383,6 +385,8 @@ document.addEventListener("click", e => {
   if (e.target.id === "fcAdd") {
     const w = fightWho(c, en, FIGHT.sel); if (!w) return;
     const k = $("#fcCond").value, ends = $("#fcEnds").value, ab = $("#fcAb").value, dc = parseInt($("#fcDC").value) || null, casterKey = $("#fcCaster").value, spell = $("#fcSpell").value.trim(), concOn = $("#fcConc").checked;
+    const cause=$("#fcCause")?.value||"other",protection=w.t==="pc"&&speciesConditionProtection(w.pc,k,cause);
+    if(protection){toast(protection);return;}
     const caster = casterKey ? fightWho(c, en, casterKey) : null;
     const before = combatSnapshot(en);
     let castId = null;
@@ -397,7 +401,7 @@ document.addEventListener("click", e => {
         else if (caster.pc) { concStart(caster.pc, spell); pcPersist(); }
       }
     }
-    fightAddCond(c, en, w, { k, ends, rounds: parseInt($("#fcRounds").value) || 1, save: ab || dc ? { ab, dc } : null, src: caster || spell ? { by: caster ? caster.key : null, name: caster ? caster.name : "", spell } : null, castId });
+    fightAddCond(c, en, w, { k, ends, cause, rounds: parseInt($("#fcRounds").value) || 1, save: ab || dc ? { ab, dc } : null, src: caster || spell ? { by: caster ? caster.key : null, name: caster ? caster.name : "", spell } : null, castId });
     combatRecord(en, before, `${w.name} is ${fightCondLabel(k)}${spell ? ` (${spell})` : ""}`);
     Store.save(c); rerenderEnc(c, en); fightRender(); return;
   }

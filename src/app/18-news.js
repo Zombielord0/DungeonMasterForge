@@ -2,6 +2,10 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-warforged-protection", date: "2026-11-29", title: "Warforged condition protections", go: "roster", items: [
+    "Select the cause of Exhaustion or Unconsciousness on a revised Warforged sheet or in the full encounter condition form. Environmental exhaustion and magical sleep are blocked; other causes remain available.",
+    "Integrated Protection explains the restriction on forced armor removal. The Warforged and Ranger Tireless traits are now separate."
+  ] },
   { id: "2026-11-29-khoravar-versatility", date: "2026-11-29", title: "Khoravar cantrip and proficiency choices", go: "roster", items: [
     "Revised Khoravar start with Friends. After a long rest, replace it with an eligible Cleric, Druid or Wizard cantrip.",
     "Choose a skill or tool proficiency through Skill Versatility and replace it after a long rest; other proficiencies are retained."
