@@ -270,6 +270,7 @@ CHOICES["Legacy extra language"]={label:"Extra species language (2014)",n:legacy
     return opt3([...STANDARD_LANGUAGES_2014,...FEATURE_CHOICE_LANGUAGES.filter(x=>x!=="Common"&&!STANDARD_LANGUAGES_2014.includes(x)).map(x=>[x,x+" (DM permission)","Confirm permission to choose an exotic language."])].filter(x=>!known.has(Array.isArray(x)?x[0]:x)));
   }};
 
+CHOICES["Artisan's Gift"]={label:"Artisan's Gift · tool proficiency",n:c=>legacyMarkChecks(c)&&c.sub==="Mark of Making"?1:0,opts:()=>opt3(ARTISAN)};
 CHOICES["Dwarven tool proficiency"]={
   label:"Dwarven tool proficiency",n:c=>edOf(c)==="2014"&&c.race==="Dwarf"?1:0,
   opts:()=>opt3(["Smith's tools","Brewer's supplies","Mason's tools"])

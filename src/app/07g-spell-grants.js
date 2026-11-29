@@ -589,7 +589,7 @@ function syncGrantedSpells(c) {
         if (c.race === "Tiefling" && spell.l) return { free: "speciesSpell:2014:" + encodeURIComponent(spell.n), uses: 1, castLevel: 2 };
         if(legacyMarkChecks(c)){
           if(["Dwarf|Mark of Warding","Half-Elf|Mark of Detection"].includes(key))return {...freeCast(spell),noMaterial:true};
-          if(key==="Human|Mark of Handling")return {...freeCast(spell),noMaterial:true,restriction:level>=3?"Beast or Monstrosity with Intelligence 3 or lower; confirm applicable spell targets":"Use normal spell targeting"};
+          if(key==="Human|Mark of Handling")return {...freeCast(spell),noMaterial:true,restriction:level>=3?"Use normal targets, or a beast or monstrosity with Intelligence 3 or lower under The Bigger They Are; confirm eligibility":"Use normal spell targeting"};
           if(key==="Human|Mark of Making"&&spell.n==="Magic Weapon")return {...freeCast(spell),noConcentration:true,duration:"1 hour"};
         }
         if (key === "Dwarf|Duergar") return { ...freeCast(spell), noMaterial: true, blockedInSunlight: true,

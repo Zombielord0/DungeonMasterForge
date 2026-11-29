@@ -4277,8 +4277,9 @@
           "name": "Mark of Finding",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending",
-          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Finding variant; primary source/distribution clearance open"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Finding variant; primary source/distribution clearance open",
+          "evidence": "GitHub Actions 46287239561 (59ccc53), character-reference.cjs moreLegacyMarks: replacement ability scores/traits, languages, innate spell grants, level gates, resource recovery, representative pool eligibility and Sentinel reaction. Actual target effects, full source coverage and imports remain open."
         }
       ]
     },
@@ -4292,8 +4293,9 @@
           "name": "Mark of Finding",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending",
-          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Finding variant; primary source/distribution clearance open"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Finding variant; primary source/distribution clearance open",
+          "evidence": "GitHub Actions 46287239561 (59ccc53), character-reference.cjs moreLegacyMarks: replacement ability scores/traits, languages, innate spell grants, level gates, resource recovery, representative pool eligibility and Sentinel reaction. Actual target effects, full source coverage and imports remain open."
         }
       ]
     },
@@ -4307,8 +4309,9 @@
           "name": "Mark of Sentinel",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending",
-          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Sentinel variant; primary source/distribution clearance open"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Sentinel variant; primary source/distribution clearance open",
+          "evidence": "GitHub Actions 46287239561 (59ccc53), character-reference.cjs moreLegacyMarks: replacement ability scores/traits, languages, innate spell grants, level gates, resource recovery, representative pool eligibility and Sentinel reaction. Actual target effects, full source coverage and imports remain open."
         }
       ]
     },
@@ -4322,8 +4325,69 @@
           "name": "Mark of Storm",
           "level": 1,
           "sourceReview": "catalog_inventory",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Storm variant; primary source/distribution clearance open",
+          "evidence": "GitHub Actions 46287239561 (59ccc53), character-reference.cjs moreLegacyMarks: replacement ability scores/traits, languages, innate spell grants, level gates, resource recovery, representative pool eligibility and Sentinel reaction. Actual target effects, full source coverage and imports remain open."
+        }
+      ]
+    },
+    {
+      "edition": "2014",
+      "species": "Half-Elf",
+      "lineage": "Mark of Detection",
+      "source": "erlw",
+      "traits": [
+        {
+          "name": "Mark of Detection",
+          "level": 1,
+          "sourceReview": "catalog_inventory",
           "runtimeReview": "pending",
-          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Storm variant; primary source/distribution clearance open"
+          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Detection variant; community reference cross-check; primary source/distribution clearance open"
+        }
+      ]
+    },
+    {
+      "edition": "2014",
+      "species": "Human",
+      "lineage": "Mark of Handling",
+      "source": "erlw",
+      "traits": [
+        {
+          "name": "Mark of Handling",
+          "level": 1,
+          "sourceReview": "catalog_inventory",
+          "runtimeReview": "pending",
+          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Handling variant; community reference cross-check; primary source/distribution clearance open"
+        }
+      ]
+    },
+    {
+      "edition": "2014",
+      "species": "Human",
+      "lineage": "Mark of Making",
+      "source": "erlw",
+      "traits": [
+        {
+          "name": "Mark of Making",
+          "level": 1,
+          "sourceReview": "catalog_inventory",
+          "runtimeReview": "pending",
+          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Making variant; community reference cross-check; primary source/distribution clearance open"
+        }
+      ]
+    },
+    {
+      "edition": "2014",
+      "species": "Human",
+      "lineage": "Mark of Passage",
+      "source": "erlw",
+      "traits": [
+        {
+          "name": "Mark of Passage",
+          "level": 1,
+          "sourceReview": "catalog_inventory",
+          "runtimeReview": "pending",
+          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Passage variant; community reference cross-check; primary source/distribution clearance open"
         }
       ]
     }

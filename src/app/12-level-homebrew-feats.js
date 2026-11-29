@@ -693,6 +693,8 @@ function profInfo(c) {
   if(missing>0)picks.push(missing+" outstanding language"+(missing===1?"":"s")+(ed==="2024"?" (character origin)":" (species)"));
   if(ed==="2014"){
     if(legacyRockGnome(c))tools.push("Tinker's tools (species)");
+    const artisan=choiceOf(c,"Artisan's Gift")[0];
+    if(CHOICES["Artisan's Gift"].n(c)&&ARTISAN.includes(artisan))tools.push(artisan+" (Artisan's Gift)");
     const dwarvenTool=choiceOf(c,"Dwarven tool proficiency")[0];
     if(CHOICES["Dwarven tool proficiency"].n(c)&&CHOICES["Dwarven tool proficiency"].opts(c).some(([id])=>id===dwarvenTool))
       tools.push(dwarvenTool+" (species)");
@@ -742,6 +744,7 @@ function profSecHTML(c) {
     ${row("Languages", esc(P.langs.join(", ")) + (P.picks.length ? `, plus ${esc(P.picks.join(" and "))}` : ""))}
     ${humanSpeciesSkillHTML(c)}
     ${choiceHTML(c,"Origin languages")}${choiceHTML(c,"Legacy extra language")}
+    ${choiceHTML(c,"Artisan\'s Gift")}
     ${choiceHTML(c,"Dwarven tool proficiency")}${choiceHTML(c,"Decadent Mastery proficiency")}${choiceHTML(c,"Decadent Mastery language")}
     <div class="rc-grid2" style="margin-top:8px"><label>Other or imported languages<input type="text" data-rf="langs" value="${esc(c.langs || "")}" placeholder="e.g. Elvish, Draconic"></label><label>Tools and instruments you chose<input type="text" data-rf="toolsChosen" value="${esc(c.toolsChosen || "")}" placeholder="e.g. Lute, Smith's tools"></label></div></div>`;
 }

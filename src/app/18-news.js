@@ -2,6 +2,10 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-11-29-final-legacy-dragonmarks",date:"2026-11-29",title:"Detection, Handling, Making and Passage dragonmarks",go:"roster",items:[
+    "Added the four remaining legacy Eberron marks, including their spell choices, check bonuses and a selectable +1 ability score when building with classic racial bonuses.",
+    "Making grants a chosen artisan tool and its innate Magic Weapon cast does not require concentration. Detection uses Wisdom under the published errata. Handling's expanded targets require DM confirmation."
+  ] },
   { id: "2026-11-29-legacy-mark-variants", date: "2026-11-29", title: "More legacy Eberron dragonmarked variants", go: "roster", items: [
     "Added Mark of Finding for Humans and Half-Orcs, Mark of Sentinel for Humans, and Mark of Storm for Half-Elves, with distinct starting traits, skill bonuses, spell grants and expanded spell lists.",
     "Sentinel's Vigilant Guardian records a reaction use and restores it on a long rest. Confirm the position exchange and damage transfer with the DM."

@@ -1451,6 +1451,44 @@ const { chromium } = require("playwright");
     assert.deepEqual(moreLegacyMarks.storm.tool,["Navigator's tools"]);assert.deepEqual(moreLegacyMarks.storm.langs,["Common","Elvish"]);
     assert.equal(moreLegacyMarks.storm.picks,1);assert.equal(moreLegacyMarks.normal,true);
     console.log("PASS additional legacy dragonmark replacement traits, spell grants and reaction recovery");
+    const finalLegacyMarks=await page.evaluate(()=>{
+      const build=(race,sub,level=1,cls="Wizard",markPlus1="str")=>pcEnsure(generateCharacter({seed:"FINAL-LEGACY-MARKS",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none",bonus:"fixed",custom:{base:Object.fromEntries(AB.map(a=>[a,10])),markPlus1}}));
+      const cases=[["Half-Elf","Mark of Detection","wis","Detect Magic","Detect Thoughts"],["Human","Mark of Handling","wis","Animal Friendship","Calm Emotions"],["Human","Mark of Making","int","Magic Weapon","Elemental Weapon"],["Human","Mark of Passage","dex","Misty Step","Jump"]];
+      const marks=cases.map(([race,sub,ab,innate,extra])=>{
+        const c=build(race,sub,3),sp=spellOf("2014",innate),source=spellPreparationSources(c,innate,"2014").find(g=>g.kind==="species");
+        const K=spellCaster(c,sp,source.free,"2014"),S=spellOf("2014",extra),r=pcResources(c).find(r=>r.key===source.free);
+        const first=build(race,sub),saved=pcEnsure(JSON.parse(JSON.stringify(c)));pcLevelTo(saved,4);
+        const scores=[first.scores[ab],first.scores.str,AB.reduce((sum,a)=>sum+first.scores[a]-10,0)];
+        c.used={...c.used,[r.key]:1};pcRest(c,"short");const short=c.used[r.key];pcRest(c,"long");
+        return {sub,ab:K.ab,innate:source.innate,free:r.max,short,long:c.used[r.key]||0,expanded:legacyMarkSpellList(c,S,"2014"),scores,chosen:saved.customData?.markPlus1,
+          skill:legacyMarkChecks(c).skills[0],noMaterial:!!K.noMaterial,restriction:K.restriction||"",noConcentration:!!K.noConcentration,duration:K.duration||"",speed:raceInfo("2014",race,sub).speed,
+          invalid:humanSpeciesFeatOptions(c).length};
+      });
+      const detection=build("Half-Elf","Mark of Detection",1),d3=build("Half-Elf","Mark of Detection",3);
+      const see=spellPreparationSources(d3,"See Invisibility","2014").find(g=>g.kind==="species");
+      const handling=build("Human","Mark of Handling"),hs=spellPreparationSources(handling,"Animal Friendship","2014").find(g=>g.kind==="species");
+      const making=build("Human","Mark of Making",3);
+      making.choices={...making.choices,"Artisan's Gift":["Smith's tools"]};
+      const tool=profInfo(making).tools.includes("Smith's tools (Artisan's Gift)");
+      const selected=CHOICES["Artisan's Gift"].n(making);
+      const magic=spellOf("2014","Magic Weapon"),grant=spellPreparationSources(making,"Magic Weapon","2014").find(g=>g.kind==="species");
+      const regular=spellCaster(making,magic,"slot2","2014");
+      making.sub="Standard Human";syncGrantedSpells(making);
+      const normal=profInfo(making).tools.includes("Smith's tools (Artisan's Gift)");
+      return {marks,early:spellPreparationSources(detection,"See Invisibility","2014").length,see:[see?.ab,see?.noMaterial],handling:hs?.restriction,tool,selected,normal,slotOverride:!!regular.noConcentration,
+        makingOverride:grant?.noConcentration,oldElfSkills:raceInfo("2014","Half-Elf","Mark of Detection").extraSkills};
+    });
+    for(const [i,m] of finalLegacyMarks.marks.entries()){
+      assert.deepEqual([m.ab,m.innate,m.free,m.short,m.long,m.expanded,m.chosen,m.invalid],[["wis","wis","int","dex"][i],true,1,1,0,true,"str",0]);
+      assert.deepEqual(m.scores,[12,11,3]);
+    }
+    assert.deepEqual(finalLegacyMarks.marks.map(m=>m.noMaterial),[true,true,false,false]);
+    assert.match(finalLegacyMarks.marks[1].restriction,/monstrosity/i);
+    assert.deepEqual([finalLegacyMarks.marks[2].noConcentration,finalLegacyMarks.marks[2].duration,finalLegacyMarks.slotOverride,finalLegacyMarks.makingOverride],[true,"1 hour",false,true]);
+    assert.equal(finalLegacyMarks.marks[3].speed,35);assert.equal(finalLegacyMarks.early,0);
+    assert.deepEqual(finalLegacyMarks.see,["wis",true]);assert.match(finalLegacyMarks.handling,/normal spell targeting/);
+    assert.deepEqual([finalLegacyMarks.tool,finalLegacyMarks.selected,finalLegacyMarks.normal,finalLegacyMarks.oldElfSkills],[true,1,false,0]);
+    console.log("PASS remaining legacy dragonmark variants, selected ASI, tools and cast exceptions");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"
