@@ -47,6 +47,8 @@ function rollState(c, kind, ab, o = {}) {
   }
   if(kind==="check"&&o.skill==="Perception"&&o.speciesCheck==="sunlitSight"&&sunlightSensitive(c))S.dis.push("Sunlight Sensitivity");
   if(kind==="check"&&o.skill==="Stealth"&&ab==="dex"&&o.speciesCheck==="rockyStealth"&&isScagLineage(c,"Gnome","Deep Gnome"))S.adv.push("Stone Camouflage");
+  if(kind==="check"&&ab==="int"&&o.skill==="Arcana"&&o.speciesCheck==="planarArcana"&&tomeSpeciesTrait(c,"satarre","Keeper of Secrets"))S.adv.push("Keeper of Secrets");
+  if(kind==="save"&&o.deathSave&&tomeLineage(c,"drow","Fever-Bit"))S.adv.push("Deathly Resilience");
   if (kind === "init") {
     const has = f => (c.feats || []).some(x => x.f === f);
     if (has("Feral Instinct")) S.adv.push("Feral Instinct");
@@ -199,7 +201,7 @@ function pcHealed(c, wasZero) {
 function deathSave(c) {
   if(c.samuraiDeathTurn==="pending"||c.death?.dead)return;
   c.death = c.death || { s: 0, f: 0 };
-  const r = rollD20(c, "Death save", 0, "save", "", {}); if (r.fail) return;
+  const r = rollD20(c, "Death save", 0, "save", "", {deathSave:true}); if (r.fail) return;
   if (r.keep === 20) { c.hpCur = 1; pcHealed(c, true); toast(`Natural 20! ${c.name} regains 1 hit point.`); }
   else if (r.keep === 1) c.death.f = Math.min(3, c.death.f + 2);
   else if (r.total >= 10) c.death.s = Math.min(3, c.death.s + 1);

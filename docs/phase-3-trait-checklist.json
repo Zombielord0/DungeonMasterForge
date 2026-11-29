@@ -3070,7 +3070,8 @@
           "name": "Spines",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46303840008 (ed26eb0); tomeActiveAudit verifies 1d4 damage result; timing and grapple target confirmation remain manual."
         },
         {
           "name": "Keen Senses",
@@ -3204,7 +3205,8 @@
           "name": "Charge",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46303840008 (ed26eb0); tomeActiveAudit verifies damage, push distance, manual turn restriction, resource cap and rest recovery."
         },
         {
           "name": "Labyrinth Sense",
@@ -3225,7 +3227,8 @@
           "name": "Bhain Kwai",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46303840008 (ed26eb0); tomeActiveAudit verifies carrying capacity, swim speed and no automatic amphibious breathing; terrain is guidance."
         }
       ]
     },
@@ -3240,7 +3243,8 @@
           "name": "Boghaid",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46303840008 (ed26eb0); tomeActiveAudit verifies Performance proficiency and cold damage save source; instrument selection newly implemented but not yet tested."
         }
       ]
     },
@@ -3353,7 +3357,8 @@
           "name": "Carrier of Rot",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46303840008 (ed26eb0); tomeActiveAudit verifies damage scaling, CON DC, ongoing damage, resource consumption and short rest recovery; target effects and duration manual."
         }
       ]
     },

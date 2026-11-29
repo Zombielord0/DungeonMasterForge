@@ -880,7 +880,7 @@ function speciesConditionalSave(c,selection){
   return "";
 }
 function speciesConditionalCheck(c, selection){
-  const skill=["rockyStealth","naturalCoverHide","creatureCoverHide"].includes(selection)?"Stealth":"Perception";
+  const skill=selection==="planarArcana"?"Arcana":["rockyStealth","naturalCoverHide","creatureCoverHide"].includes(selection)?"Stealth":"Perception";
   const entry=c.skills.find(s=>s.s===skill);
   const label=speciesCheckOptions(c).find(([key])=>key===selection)?.[1];
   if(!entry||!label)return "That species check is unavailable.";
@@ -1013,6 +1013,7 @@ function pcResources(c) {
   const R = [], add = (key, name, max, recharge) => R.push({ key, name, max, recharge });
   if(tomeSpeciesTrait(c,"minotaur","Charge"))add("tomeCharge","Charge",Math.max(1,m.con),"long");
   if(tomeSpeciesTrait(c,"satarre","Carrier of Rot"))add("tomeRot","Carrier of Rot",1,"short");
+  if(tomeLineage(c,"mushroomfolk","Acid Cap"))add("tomeAcidSpores","Acid Spores",Math.max(1,m.con),"long");
   add("hd", `Hit dice (${[...new Set(c.hdList || [c.hd])].map(d => "d" + d).join(" + ")})`, TLV, "hd");
   if (ed==="2024"&&clsLv(c,"Death Knight")) add("deathCoil", "Death Coil dice", Math.max(1,1+m.cha), "long");
   if (has("Runic Smite")) add("freeRuneStrike", "Free Rune Strike", 1, "long");
@@ -1137,6 +1138,7 @@ function pcAbilities(c) {
       if(!c.tomeChargeTurn)add("Charge (Tome of Heroes)","After a horn hit","Confirm at least 10 ft of movement toward the target and a horn hit in the same turn. Roll extra 1d6 piercing (double dice on critical hit); optionally use a bonus action to push "+(TLV>=11?10:5)+" ft.","tomeCharge","Minotaur");
       else add("Begin next Charge turn","Start of your turn","Confirm a new turn before making another Charge.",null,"Minotaur");
     }
+    if(tomeLineage(c,"mushroomfolk","Acid Cap"))add("Acid Spores (Mushroomfolk)","Reaction","Confirm a melee weapon hit against you from within 5 ft; the attacker takes "+Math.ceil(TLV/2)+" acid damage.","tomeAcidSpores","Acid Cap");
     if(tomeSpeciesTrait(c,"erina","Spines"))add("Spines (Erina)","Start of your turn","Confirm a creature is grappling you or is grappled by you; roll 1d4 piercing per such creature.",null,"Erina");
     if(tomeSpeciesTrait(c,"satarre","Carrier of Rot")){
       const dc=8+prof+m.con,dice=(1+(TLV>=6)+(TLV>=11)+(TLV>=16))+"d4";
@@ -2141,6 +2143,8 @@ function arcaneJoltUse(c,ch){
  return roll("Arcane Jolt",(battleSmithLevel(c)>=15?4:2)+"d6",ch==="heal"?"heal":"damage",ch==="heal"?"Confirm qualifying hit and recipient within 30 feet.":"Extra Force damage on confirmed magic weapon or defender hit.");
 }
 const ACT = {
+  "Acid Spores (Mushroomfolk)":{kind:"instant",choices:[["hit","Confirm melee weapon hit from within 5 ft"]],use:c=>({title:"Acid Spores",kind:"damage",amount:Math.ceil(totalLv(c)/2),msg:"Acid Spores: "+Math.ceil(totalLv(c)/2)+" acid damage to the confirmed attacker."})},
+
   "Charge (Tome of Heroes)":{kind:"instant",choices:[["hit","Confirm eligible horn hit"],["critical","Confirm eligible critical horn hit"]],use:(c,ch)=>{
     c.tomeChargeTurn=true;return roll("Charge",ch==="critical"?"2d6":"1d6","damage","Piercing. Optional bonus action push up to "+(totalLv(c)>=11?10:5)+" ft; confirm movement with the DM.");
   }},

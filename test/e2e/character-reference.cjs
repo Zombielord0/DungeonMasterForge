@@ -1716,6 +1716,30 @@ const { chromium } = require("playwright");
       for(const [i,r] of x.rot.entries()){assert.equal(r.expr,(i+1)+"d4");assert.equal(r.dc,r.expectedDC);assert.ok(r.ongoing>=i+1&&r.ongoing<=(i+1)*4);assert.equal(r.spent,1);assert.match(r.blocked,/Not enough/);assert.equal(r.recovered,0);}
     }
     console.log("PASS Tome of Heroes Charge, Spines and Carrier of Rot");
+    const tomeLineageAudit=await page.evaluate(()=>{
+      const build=(id,ed,sub,level=1)=>{const race=Object.keys(PC_RACES[ed]).find(key=>PC_RACES[ed][key]?.catalogEntry?.id==="book-toh_"+id);const c=pcEnsure(generateCharacter({seed:"TOME-LINEAGES",ed,race,sub:sub||"none",level,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));c.used={};c.active={};return c;};
+      return ["2014","2024"].map(ed=>{
+        const fixed=[["catfolk","Malkin","Investigation"],["derro","Mutated","Athletics"],["derro","Uncorrupted","Insight"],["mushroomfolk","Acid Cap","Athletics"],["mushroomfolk","Favored","Persuasion"],["mushroomfolk","Morel","Stealth"],["darakhul","Elf/Shadow Fey Heritage","Perception"]].map(([id,sub,skill])=>build(id,ed,sub).skills.find(s=>s.s===skill).p);
+        const choices=[["satarre",null,"Keeper of Secrets"],["catfolk","Pantheran","One With the Wilds"],["drow","Purified","Born Leader"]].map(([id,sub,key])=>{
+          const c=build(id,ed,sub),rule=CHOICES[key],chosen=rule.opts(c).slice(0,rule.n(c)).map(x=>x[0]);c.choices={...c.choices,[key]:chosen};pcRecompute(c);
+          const initial=chosen.every(n=>c.skills.find(s=>s.s===n).tomeChoiceGranted),copy=pcEnsure(JSON.parse(JSON.stringify(c)));pcLevelTo(copy,2);pcRecompute(copy);
+          const saved=chosen.every(n=>copy.skills.find(s=>s.s===n).p);copy.choices[key]=[];pcRecompute(copy);
+          return {count:chosen.length,expected:rule.n(c),initial,saved,removed:chosen.every(n=>!copy.skills.find(s=>s.s===n).p)};
+        });
+        const bog=build("minotaur",ed,"Boghaid");bog.choices={...bog.choices,"Storied Culture":["Shawm"]};
+        const d=build("derro",ed,"Uncorrupted"),far=build("derro",ed,"Far-Touched"),fever=build("drow",ed,"Fever-Bit"),acid=build("mushroomfolk",ed,"Acid Cap",7),sat=build("satarre",ed),dwarf=build("darakhul",ed,"Dwarf Heritage");
+        const damage=actRun(acid,"Acid Spores (Mushroomfolk)","hit");pcRest(acid,"short");const short=acid.used.tomeAcidSpores;pcRest(acid,"long");const long=acid.used.tomeAcidSpores;
+        const instrument=profInfo(bog).tools.includes("Shawm (Storied Culture)"),planar=rollState(sat,"check","int",{skill:"Arcana",speciesCheck:"planarArcana"}).adv;
+        return {fixed,choices,instrument,planar,ordinary:rollState(sat,"check","int",{skill:"Arcana"}).adv,psychic:d.res.includes("psychic"),insanity:speciesSaveSources(d,"wis","insanity"),fear:speciesSaveSources(far,"wis","frightened"),charm:speciesSaveSources(far,"wis","charmed"),necrotic:fever.res.includes("necrotic"),death:rollState(fever,"save","",{deathSave:true}).adv,feverFear:speciesSaveSources(fever,"wis","frightened"),acid:acid.res.includes("acid"),damage:damage.amount,short,long,dwarfHP:raceInfo(ed,dwarf.race,dwarf.sub).hpLv};
+      });
+    });
+    for(const x of tomeLineageAudit){
+      assert.ok(x.fixed.every(Boolean));for(const q of x.choices){assert.equal(q.count,q.expected);assert.ok(q.initial&&q.saved&&q.removed);}
+      assert.ok(x.instrument&&x.planar.includes("Keeper of Secrets")&&!x.ordinary.includes("Keeper of Secrets"));
+      assert.ok(x.psychic&&x.necrotic&&x.acid);assert.deepEqual(x.insanity,["Psychic Barrier"]);assert.deepEqual(x.fear,["Insanity"]);assert.deepEqual(x.charm,["Insanity"]);assert.ok(x.death.includes("Deathly Resilience"));assert.deepEqual(x.feverFear,["Near-Death Experience"]);
+      assert.deepEqual([x.damage,x.short,x.long,x.dwarfHP],[4,1,0,1]);
+    }
+    console.log("PASS Tome lineage proficiencies, resistances, saves and Acid Spores");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"
