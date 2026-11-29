@@ -6,6 +6,7 @@ public/portal.js
 public/index.html
 public/sw.js
 public/credits.html
+public/compendium-coverage.json
 public/assets/
 __pycache__/
 # Scratch space for build sessions and the QA agent
