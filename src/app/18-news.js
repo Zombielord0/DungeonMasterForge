@@ -2,6 +2,10 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-28-legacy-rock-gnome", date: "2026-11-28", title: "Original Rock Gnome lore and tinkering", go: "roster", items: [
+    "2014 Rock Gnomes now have tinker's tool training, a specialized History roll and a tracker for up to three legacy clockwork devices.",
+    "Record building, maintaining, using and removing devices on the sheet. Confirm game time and materials with your DM; revised Rock Gnomes retain their separate device rules."
+  ] },
   { id: "2026-11-28-core-species-rules", date: "2026-11-28", title: "Core species rules and spell sources", go: "roster", items: [
     "Dwarf, Elf and Tiefling features explain differences between the two rules editions, including conditional saves and free spell casts.",
     "Revised Tiefling Thaumaturgy and Aasimar Light identify the feature that grants them."

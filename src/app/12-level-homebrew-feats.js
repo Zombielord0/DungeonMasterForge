@@ -670,6 +670,7 @@ function profInfo(c) {
   if (ed === "2024") picks.push("two languages of your choice (species)");
   else { (RACE_LANG[c.race] || []).forEach(l => langs.push(l)); if (RACE_LANG_PICK[c.race]) picks.push(`${RACE_LANG_PICK[c.race]} of your choice (${c.race})`); if (/High Elf/.test(raceLabel(c))) picks.push("1 of your choice (High Elf)"); }
   if(ed==="2014"){
+    if(legacyRockGnome(c))tools.push("Tinker's tools (species)");
     const dwarvenTool=choiceOf(c,"Dwarven tool proficiency")[0];
     if(CHOICES["Dwarven tool proficiency"].n(c)&&CHOICES["Dwarven tool proficiency"].opts(c).some(([id])=>id===dwarvenTool))
       tools.push(dwarvenTool+" (species)");

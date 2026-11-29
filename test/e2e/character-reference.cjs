@@ -1223,6 +1223,50 @@ const { chromium } = require("playwright");
     assert.match(coreSpecies.legacyDescription,/spell level 2/);
     assert.match(coreSpecies.revisedDescription,/suitable slots/);
     console.log("PASS core species edition-specific saves, descriptions and innate spell grants");
+    const legacyTinkerAudit=await page.evaluate(()=>{
+      const build=(ed,sub)=>pcEnsure(generateCharacter({
+        seed:"ROCK-GNOME-LEGACY",ed,race:"Gnome",sub,level:5,cls:"Fighter",bg:"Sage",subclass:"none"
+      }));
+      const c=build("2014","Rock Gnome");
+      const historyBefore=c.skills.find(x=>x.s==="History").v;
+      const oldMode=ROLL.mode;ROLL.mode="normal";
+      actRun(c,"Artificer's Lore History check","lore");ROLL.mode=oldMode;
+      const lore=[c.rollLog[0].bonus,c.mods.int+2*c.prof,c.skills.find(x=>x.s==="History").v,historyBefore];
+      const tool=profInfo(c).tools.includes("Tinker's tools (species)");
+      const saves=["int","wis","cha","str"].map(ab=>speciesSaveSources(c,ab,"magic").includes("Gnome Cunning"));
+      const generic=speciesSaveSources(c,"int",undefined);
+      const buildName="Build a legacy Tinker device";
+      for(const type of ["toy","fire","music"])actRun(c,buildName,type);
+      actRun(c,buildName,"toy");
+      const reload=pcEnsure(JSON.parse(JSON.stringify(c)));
+      const types=legacyTinkerDevices(reload).map(d=>d.type);
+      const [toy,fire,music]=legacyTinkerDevices(reload);
+      const effects=[toy,fire,music].map(d=>actRun(reload,"Use a legacy Tinker device",d.id));
+      const maintain=actRun(reload,"Maintain a legacy Tinker device",toy.id);
+      pcRest(reload,"short");pcRest(reload,"long");
+      const afterRest=legacyTinkerDevices(reload).length;
+      actRun(reload,"Dismantle a legacy Tinker device",fire.id);
+      actRun(reload,"Record legacy Tinker device expiry",music.id);
+      const remaining=legacyTinkerDevices(reload).map(d=>d.type);
+      const revised=build("2024","Rock Gnome"),forest=build("2014","Forest Gnome");
+      revised.legacyTinkerDevices=c.legacyTinkerDevices;forest.legacyTinkerDevices=c.legacyTinkerDevices;
+      const other=[revised,forest].map(x=>[legacyTinkerDevices(x).length,pcAbilities(x).some(a=>a.name===buildName)]);
+      return {lore,tool,saves,generic,types,effects,maintain,afterRest,remaining,other};
+    });
+    assert.equal(legacyTinkerAudit.lore[0],legacyTinkerAudit.lore[1]);
+    assert.equal(legacyTinkerAudit.lore[2],legacyTinkerAudit.lore[3]);
+    assert.equal(legacyTinkerAudit.tool,true);
+    assert.deepEqual(legacyTinkerAudit.saves,[true,true,true,false]);
+    assert.deepEqual(legacyTinkerAudit.generic,[]);
+    assert.deepEqual(legacyTinkerAudit.types,["toy","fire","music"]);
+    assert.match(legacyTinkerAudit.effects[0],/5 ft/);
+    assert.match(legacyTinkerAudit.effects[1],/action/);
+    assert.match(legacyTinkerAudit.effects[2],/single tune/);
+    assert.match(legacyTinkerAudit.maintain,/one hour/);
+    assert.equal(legacyTinkerAudit.afterRest,3);
+    assert.deepEqual(legacyTinkerAudit.remaining,["toy"]);
+    assert.deepEqual(legacyTinkerAudit.other,[[0,false],[0,false]]);
+    console.log("PASS 2014 Rock Gnome lore, tool proficiency and device lifecycle");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

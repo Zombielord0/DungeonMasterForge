@@ -249,8 +249,9 @@
         {
           "name": "Mask of the Wild",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "pending",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Elf Traits"
         }
       ]
     },
@@ -757,8 +758,9 @@
         {
           "name": "Gnome Cunning",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "pending",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Gnome Traits"
         }
       ]
     },
@@ -791,14 +793,16 @@
         {
           "name": "Artificer's Lore",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "pending",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Gnome Traits"
         },
         {
           "name": "Tinker",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "pending",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Gnome Traits"
         }
       ]
     },
@@ -897,8 +901,9 @@
         {
           "name": "Relentless Endurance",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "pending",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Half-Orc Traits"
         },
         {
           "name": "Savage Attacks",

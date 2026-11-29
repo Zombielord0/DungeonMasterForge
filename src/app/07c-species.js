@@ -178,6 +178,7 @@ const isLegacyGith=(c,lineage)=>edOf(c)==="2014"&&c.race==="Gith"&&c.sub===linea
 const isTomeElf=(c,lineage)=>edOf(c)==="2014"&&c.race==="Elf"&&c.sub===lineage&&PC_RACES["2014"].Elf.subs[lineage]?.src==="mtf";
 const isMultiverseGenasi=c=>edOf(c)==="2014"&&c.race==="Genasi"&&PC_RACES["2014"].Genasi.subs[c.sub]?.src==="mpmm";
 const isScagLineage=(c,race,sub)=>edOf(c)==="2014"&&c.race===race&&c.sub===sub&&PC_RACES["2014"][race]?.subs?.[sub]?.src==="scag";
+const legacyRockGnome=c=>edOf(c)==="2014"&&c.race==="Gnome"&&c.sub==="Rock Gnome";
 const sunlightSensitive=c=>edOf(c)==="2014"&&(isScagLineage(c,"Dwarf","Duergar")||c.race==="Elf"&&c.sub==="Drow");
 const SUNLIGHT_EXPOSURE={self:"Your character is in direct sunlight",target:"Only the attack target is in direct sunlight"};
 function speciesCheckOptions(c){
@@ -377,7 +378,7 @@ const FEAT_DESC_2024 = {
 Object.assign(FEAT_DESC, {
   "Dwarven Toughness": "+1 hit point per level (already included).", "Dwarven Armor Training": "Proficiency with light and medium armor.",
   "Elf Weapon Training": "Proficiency with longswords, shortswords, shortbows and longbows.", "High Elf Cantrip": "One wizard cantrip of your choice, cast with INT.",
-  "Fleet of Foot": "Base walking speed of 35 ft (included).", "Mask of the Wild": "Hide when only lightly obscured by foliage, rain, snow or mist.",
+  "Fleet of Foot": "Base walking speed of 35 ft (included).", "Mask of the Wild": "You may attempt to hide in light natural obscurity, including foliage, heavy rain, falling snow or mist. Confirm the surroundings and resolve the Hide attempt at the table.",
   "Superior Darkvision 120 ft": "See 120 ft in dim light as if bright, and in darkness in shades of grey.",
   "Sunlight Sensitivity": "Disadvantage on attacks and sight-based Perception in direct sunlight.",
   "Drow Magic": "Dancing Lights cantrip; Faerie Fire at 3rd level and Darkness at 5th, once per long rest each.",
@@ -385,8 +386,8 @@ Object.assign(FEAT_DESC, {
   "Naturally Stealthy": "Hide even when only obscured by a creature larger than you.",
   "Stout Resilience": "Advantage on saves against poison; resistance to poison damage.",
   "Natural Illusionist": "Minor Illusion cantrip, cast with INT.", "Speak with Small Beasts": "Communicate simple ideas with Small or smaller beasts.",
-  "Artificer's Lore": "Double proficiency on History checks about magic items, alchemy and technology.",
-  Tinker: "Build tiny clockwork toys, fire starters and music boxes.",
+  "Artificer's Lore": "For an Intelligence (History) check concerning a magical item, alchemical object or technological device, use twice your proficiency bonus in place of the normal proficiency contribution. Use the dedicated History action on the sheet.",
+  Tinker: "Gain proficiency with tinker's tools. Spend an hour using them and materials valued at 10 gp to make a Tiny device (AC 5, 1 HP), with no more than three functioning at once. A toy travels 5 feet in a random direction each of your turns while on the ground and makes suitable noises; a fire starter uses an action to light a candle, torch or campfire; a music box plays one tune until finished or closed. A device stops after 24 hours unless maintained for an hour, or if you dismantle it using an action. Recover the materials when it stops or is dismantled. Track game time, components and physical effects at the table; use the sheet to record devices.",
   "Variant: Bonus Skill": "Proficiency in one skill of your choice (included above).", "Variant: Feat": "One feat of your choice at level 1 — note it under Features on the sheet.",
   "Celestial Resistance": "Resistance to necrotic and radiant damage.", "Healing Hands": "Magic action: heal proficiency-bonus d4s, once per long rest.",
   "Light Bearer": "Light cantrip, cast with CHA.", "Celestial Revelation": "From level 3, transform for a minute as a bonus action: spectral wings, searing radiance or a necrotic shroud.",

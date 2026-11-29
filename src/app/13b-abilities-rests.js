@@ -904,6 +904,38 @@ const CLOCKWORK_EFFECTS = {
   trinket:["Create a trinket","Produce the chosen hand-sized nonmagical trinket until the end of your next turn."],
   image:["Create an image","Produce the chosen hand-sized illusory image until the end of your next turn."]
 };
+// Legacy devices have an in-world 24-hour lifespan, not a real-world timer.
+const LEGACY_TINKER_TYPES={
+  toy:["Clockwork Toy","On the ground, moves 5 ft in a random direction each of your turns and makes appropriate noises."],
+  fire:["Fire Starter","Use your action to light a candle, torch or campfire."],
+  music:["Music Box","Open to play a single tune at moderate volume; it stops when the tune ends or the box closes."]
+};
+function legacyTinkerDevices(c){
+  if(!legacyRockGnome(c)||!Array.isArray(c.legacyTinkerDevices))return [];
+  const seen=new Set();
+  return c.legacyTinkerDevices.filter(d=>d&&typeof d.id==="string"&&Object.hasOwn(LEGACY_TINKER_TYPES,d.type)&&!seen.has(d.id)&&seen.add(d.id)).slice(0,3);
+}
+const legacyTinkerChoices=c=>legacyTinkerDevices(c).map((d,i)=>[d.id,"Device "+(i+1)+" · "+LEGACY_TINKER_TYPES[d.type][0]]);
+function legacyTinkerCreate(c,type){
+  const devices=legacyTinkerDevices(c);
+  if(!legacyRockGnome(c)||!Object.hasOwn(LEGACY_TINKER_TYPES,type)||devices.length>=3)return "Device unavailable.";
+  c.legacyTinkerDevices=[...devices,{id:uid("legacyTinker"),type}];
+  return "Recorded "+LEGACY_TINKER_TYPES[type][0]+". AC 5, 1 HP; confirm one hour of work with tools and 10 gp of materials. Track the next 24 game hours.";
+}
+function legacyTinkerUse(c,id){
+  const device=legacyTinkerDevices(c).find(d=>d.id===id);
+  return device?LEGACY_TINKER_TYPES[device.type][1]:"Device unavailable.";
+}
+function legacyTinkerMaintain(c,id){
+  if(!legacyTinkerDevices(c).some(d=>d.id===id))return "Device unavailable.";
+  return "Record one hour of maintenance before expiry; the device can remain in service. Track the renewed lifetime at the table.";
+}
+function legacyTinkerRemove(c,id){
+  const devices=legacyTinkerDevices(c);
+  if(!devices.some(d=>d.id===id))return "Device unavailable.";
+  c.legacyTinkerDevices=devices.filter(d=>d.id!==id);
+  return "Device removed. Recover its materials when dismantled or expired; confirm material recovery at the table.";
+}
 const revisedRockGnome=c=>edOf(c)==="2024"&&c.race==="Gnome"&&c.sub==="Rock Gnome";
 function clockworkDevices(c){
   return revisedRockGnome(c)&&Array.isArray(c.rockGnomeDevices)
@@ -1302,6 +1334,19 @@ function pcAbilities(c) {
     add("Stonework History check","Ability check","When identifying the origin of stonework, make a History check with twice your proficiency bonus.",null,"Stonecunning");
   if(giantBuild(c)&&condOn(c,"grappled")&&!COND_INCAP.some(key=>condOn(c,key))&&!c.death?.dead)
     add("Escape a grapple","Action","Roll Athletics or Acrobatics with advantage. Compare with the escape DC before clearing Grappled.",null,"Powerful Build");
+  if(legacyRockGnome(c)){
+    const devices=legacyTinkerDevices(c), canAct=!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key));
+    add("Artificer's Lore History check","Ability check","Confirm the check concerns a magical item, alchemical object or technological device. Roll with twice proficiency instead of normal training.",null,"Rock Gnome (2014)");
+    if(canAct&&devices.length<3)add("Build a legacy Tinker device","1 hour","Confirm tinker's tools and 10 gp of materials. Choose a Tiny device (AC 5, 1 HP). "+devices.length+"/3 functioning.",null,"Rock Gnome (2014)");
+    if(devices.length){
+      if(canAct){
+        add("Use a legacy Tinker device","Varies by device","Confirm the device is still functioning. The fire starter requires an action; other effects follow the device description.",null,"Rock Gnome (2014)");
+        add("Maintain a legacy Tinker device","1 hour","Confirm maintenance before the 24-hour in-world expiry.",null,"Rock Gnome (2014)");
+        add("Dismantle a legacy Tinker device","Action","Remove the device and recover its materials.",null,"Rock Gnome (2014)");
+      }
+      add("Record legacy Tinker device expiry","After 24 game hours","Remove the expired device and record reclaimed materials. A long rest does not automatically expire it.",null,"Rock Gnome (2014)");
+    }
+  }
   if(revisedRockGnome(c)){
     const devices=clockworkDevices(c);
     if(!c.armorUntrained&&!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key))&&devices.length<3)
@@ -2478,6 +2523,15 @@ const ACT = {
   }},
   "Escape a grapple":{kind:"instant",choices:[["Athletics","Strength (Athletics)"],["Acrobatics","Dexterity (Acrobatics)"]],use:grappleEscapeRoll},
   [EBERRON_SHIFTING]:{kind:"toggle",start:eberronShift,fx:eberronShiftEffects},
+  "Artificer's Lore History check":{kind:"instant",choices:[["lore","Confirm a magical, alchemical or technological subject"]],use:c=>{
+    rollD20(c,"Artificer's Lore History",c.mods.int+2*c.prof,"check","int",{skill:"History",proficient:true});
+    return "";
+  }},
+  "Build a legacy Tinker device":{kind:"instant",choices:()=>Object.entries(LEGACY_TINKER_TYPES).map(([id,[label]])=>[id,label]),use:legacyTinkerCreate},
+  "Use a legacy Tinker device":{kind:"instant",choices:legacyTinkerChoices,use:legacyTinkerUse},
+  "Maintain a legacy Tinker device":{kind:"instant",choices:legacyTinkerChoices,use:legacyTinkerMaintain},
+  "Dismantle a legacy Tinker device":{kind:"instant",choices:legacyTinkerChoices,use:legacyTinkerRemove},
+  "Record legacy Tinker device expiry":{kind:"instant",choices:legacyTinkerChoices,use:legacyTinkerRemove},
   "Build a clockwork device":{kind:"instant",choices:()=>Object.entries(CLOCKWORK_EFFECTS).map(([id,[label]])=>[id,label]),use:createClockworkDevice},
   "Activate a clockwork device":{kind:"instant",choices:clockworkDeviceChoices,use:useClockworkDevice},
   "Remove a clockwork device":{kind:"instant",choices:clockworkDeviceChoices,use:removeClockworkDevice},

@@ -286,7 +286,7 @@ const FEAT_DESC = {
   Lucky: "Reroll natural 1s on attacks, checks and saves.", Brave: "Advantage on saves against being frightened.",
   "Halfling Nimbleness": "Move through the space of any larger creature.", "Extra language": "Speak, read and write one extra language of your choice.",
   "Gnome Cunning": "Advantage on INT, WIS and CHA saves against magic.", "Skill Versatility": "Proficiency in two skills of your choice.",
-  "Relentless Endurance": "Drop to 1 HP instead of 0, once per long rest.", "Savage Attacks": "Roll an extra weapon die on melee critical hits.",
+  "Relentless Endurance": "If damage reduces you to zero hit points without killing you outright, you may remain at 1 HP. After using this trait, finish a long rest before using it again.", "Savage Attacks": "Roll an extra weapon die on melee critical hits.",
   "Hellish Resistance": "Resistance to fire damage.", "Infernal Legacy": "Know Thaumaturgy. From character level 3, cast Hellish Rebuke at spell level 2; from level 5, cast Darkness. Each leveled spell has one innate cast, recovered after a long rest. Charisma governs these spells."
 };
 const SUB_DESC = {
