@@ -621,6 +621,20 @@ function syncGrantedSpells(c) {
       return { ...freeCast(spell), ...(spell.l && noMaterial ? { noMaterial } : {}), ...(spell.l && castLevel ? { castLevel } : {}) };
     }, undefined, publishedGenasiSpell);
   }
+  // Use the exact catalog printing, not a coincidentally named homebrew lineage.
+  for(const [id,sub,feature,ab,track] of [
+    ["derro","Far-Touched","Mad Fervor","cha",{1:["Vicious Mockery"],3:["Enthrall"],5:["Fear"]}],
+    ["drow","Purified","Innate Spellcasting","int",{1:["Poison Spray"],3:["Suggestion"],5:["Tongues"]}],
+    ["mushroomfolk","Favored","Blessed Help","cha",{1:["Spare the Dying"],3:["Bless"]}]
+  ]){
+    if(!tomeLineage(c,id,sub))continue;
+    add(track,level,{...subSpecies,book:"toh",feature,ab,innate:true},spell=>{
+      if(!spell.l)return {};
+      // Mad Fervor's restriction is shared across its non-cantrip spells.
+      if(id==="derro")return {free:"tomeMadFervor",uses:1,recharge:"long",sharedResource:"Mad Fervor"};
+      return freeCast(spell);
+    });
+  }
   const khoravarChoice = c.race === "Khoravar" && choiceOf(c, "Fey Gift Cantrip")[0];
   const validFeyGift = khoravarChoice && CHOICES["Fey Gift Cantrip"].opts(c).some(([id]) => id === khoravarChoice);
   add(validFeyGift ? { 1: [khoravarChoice] } : race?.alwaysPrepared, level, species);

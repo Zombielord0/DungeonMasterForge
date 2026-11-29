@@ -1014,6 +1014,9 @@ function pcResources(c) {
   if(tomeSpeciesTrait(c,"minotaur","Charge"))add("tomeCharge","Charge",Math.max(1,m.con),"long");
   if(tomeSpeciesTrait(c,"satarre","Carrier of Rot"))add("tomeRot","Carrier of Rot",1,"short");
   if(tomeLineage(c,"mushroomfolk","Acid Cap"))add("tomeAcidSpores","Acid Spores",Math.max(1,m.con),"long");
+  if(tomeLineage(c,"darakhul","Drow Heritage"))add("tomePoisonBite","Poison Bite",1,"short");
+  if(tomeLineage(c,"darakhul","Gnome Heritage"))add("tomeMagicalHunger","Magical Hunger",1,"short");
+  if(tomeLineage(c,"darakhul","Tiefling Heritage"))add("tomeNecroticRebuke","Necrotic Rebuke",1,"long");
   add("hd", `Hit dice (${[...new Set(c.hdList || [c.hd])].map(d => "d" + d).join(" + ")})`, TLV, "hd");
   if (ed==="2024"&&clsLv(c,"Death Knight")) add("deathCoil", "Death Coil dice", Math.max(1,1+m.cha), "long");
   if (has("Runic Smite")) add("freeRuneStrike", "Free Rune Strike", 1, "long");
@@ -1138,6 +1141,10 @@ function pcAbilities(c) {
       if(!c.tomeChargeTurn)add("Charge (Tome of Heroes)","After a horn hit","Confirm at least 10 ft of movement toward the target and a horn hit in the same turn. Roll extra 1d6 piercing (double dice on critical hit); optionally use a bonus action to push "+(TLV>=11?10:5)+" ft.","tomeCharge","Minotaur");
       else add("Begin next Charge turn","Start of your turn","Confirm a new turn before making another Charge.",null,"Minotaur");
     }
+    if(tomeLineage(c,"darakhul","Drow Heritage"))add("Poison Bite (Darakhul)","On a bite hit","Confirm a bite hit; add "+(TLV>=11?"3d6":"1d6")+" poison damage. Double dice on a critical hit.","tomePoisonBite","Drow Heritage");
+    if(tomeLineage(c,"darakhul","Kobold Heritage"))add("Devious Bite","On a bite hit","Confirm the bite hit and advantage on its attack roll; add 1d4 piercing damage (double dice on a critical hit).",null,"Kobold Heritage");
+    if(tomeLineage(c,"darakhul","Gnome Heritage"))add("Magical Hunger","Reaction","Confirm a visible creature within 30 ft casts a spell; gain "+Math.max(1,m.con)+" temporary HP without altering the spell.","tomeMagicalHunger","Gnome Heritage");
+    if(tomeLineage(c,"darakhul","Tiefling Heritage"))add("Necrotic Rebuke","Reaction","Confirm a weapon hit against you; the attacker takes "+Math.max(1,m.cha)+" necrotic damage and has disadvantage on attacks through the end of its next turn.","tomeNecroticRebuke","Tiefling Heritage");
     if(tomeLineage(c,"mushroomfolk","Acid Cap"))add("Acid Spores (Mushroomfolk)","Reaction","Confirm a melee weapon hit against you from within 5 ft; the attacker takes "+Math.ceil(TLV/2)+" acid damage.","tomeAcidSpores","Acid Cap");
     if(tomeSpeciesTrait(c,"erina","Spines"))add("Spines (Erina)","Start of your turn","Confirm a creature is grappling you or is grappled by you; roll 1d4 piercing per such creature.",null,"Erina");
     if(tomeSpeciesTrait(c,"satarre","Carrier of Rot")){
@@ -2143,6 +2150,14 @@ function arcaneJoltUse(c,ch){
  return roll("Arcane Jolt",(battleSmithLevel(c)>=15?4:2)+"d6",ch==="heal"?"heal":"damage",ch==="heal"?"Confirm qualifying hit and recipient within 30 feet.":"Extra Force damage on confirmed magic weapon or defender hit.");
 }
 const ACT = {
+  "Poison Bite (Darakhul)":{kind:"instant",choices:[["hit","Confirm bite hit"],["critical","Confirm critical bite hit"]],use:(c,ch)=>roll("Poison Bite",((totalLv(c)>=11?3:1)*(ch==="critical"?2:1))+"d6","damage","Poison damage added to the confirmed bite.")},
+  "Devious Bite":{kind:"instant",choices:[["hit","Confirm bite hit with advantage"],["critical","Confirm critical bite hit with advantage"]],use:(c,ch)=>roll("Devious Bite",ch==="critical"?"2d4":"1d4","damage","Additional piercing damage.")},
+  "Magical Hunger":{kind:"instant",choices:[["spell","Confirm visible caster within 30 ft"]],use:c=>{
+    const amount=Math.max(1,c.mods.con),gained=giveTemp(c,amount);
+    return gained?"Gain "+amount+" temporary HP; the triggering spell is unchanged.":"Keep your existing "+c.hpTemp+" temporary HP; the triggering spell is unchanged.";
+  }},
+  "Necrotic Rebuke":{kind:"instant",choices:[["hit","Confirm weapon hit against you"]],use:c=>({title:"Necrotic Rebuke",kind:"damage",amount:Math.max(1,c.mods.cha),msg:"Necrotic damage. Apply disadvantage to the attacker until the end of its next turn; confirm expiration with the DM."})},
+
   "Acid Spores (Mushroomfolk)":{kind:"instant",choices:[["hit","Confirm melee weapon hit from within 5 ft"]],use:c=>({title:"Acid Spores",kind:"damage",amount:Math.ceil(totalLv(c)/2),msg:"Acid Spores: "+Math.ceil(totalLv(c)/2)+" acid damage to the confirmed attacker."})},
 
   "Charge (Tome of Heroes)":{kind:"instant",choices:[["hit","Confirm eligible horn hit"],["critical","Confirm eligible critical horn hit"]],use:(c,ch)=>{

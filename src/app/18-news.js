@@ -2,6 +2,10 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-tome-spells-reactions", date: "2026-11-29", title: "Tome of Heroes lineage spells and reactions", go: "roster", items: [
+    "Far-Touched Derro, Purified Drow and Favored Mushroomfolk receive their innate spells as they level. Darakhul heritage reactions include poison bite, devious bite, temporary HP and necrotic rebuke.",
+    "Malkin Catfolk can reroll natural ones on Dexterity checks and saves. Confirm triggering hits, target effects and durations at the table."
+  ] },
   { id: "2026-11-29-tome-lineage-choices", date: "2026-11-29", title: "Tome of Heroes lineage choices", go: "roster", items: [
     "Satarre, Pantheran Catfolk and Purified Drow can select their lineage skill proficiencies; Boghaid Minotaurs can select an instrument.",
     "Additional lineage skills, resistances, conditional saves, Dwarf Heritage durability and Acid Cap reaction damage are reflected in character mechanics."

@@ -1740,6 +1740,31 @@ const { chromium } = require("playwright");
       assert.deepEqual([x.damage,x.short,x.long,x.dwarfHP],[4,1,0,1]);
     }
     console.log("PASS Tome lineage proficiencies, resistances, saves and Acid Spores");
+    const tomeSpellsReactions=await page.evaluate(()=>{
+      const build=(id,ed,sub,level=1)=>{const race=Object.keys(PC_RACES[ed]).find(key=>PC_RACES[ed][key]?.catalogEntry?.id==="book-toh_"+id);const c=pcEnsure(generateCharacter({seed:"TOME-SPELLS",ed,race,sub,level,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));c.used={};c.active={};syncGrantedSpells(c);return c;};
+      return ["2014","2024"].map(ed=>{
+        const spells=[["derro","Far-Touched","cha","Vicious Mockery","Enthrall","Fear"],["drow","Purified","int","Poison Spray","Suggestion","Tongues"],["mushroomfolk","Favored","cha","Spare the Dying","Bless"]].map(([id,sub,ab,...names])=>{
+          const low=build(id,ed,sub,1),high=build(id,ed,sub,5);
+          const sources=names.map(name=>spellPreparationSources(high,name,ed).find(s=>s.kind==="species"&&s.book==="toh"));
+          const resources=pcResources(high),keys=sources.slice(1).map(s=>s?.free);
+          for(const key of keys)if(key)high.used[key]=1;
+          pcRest(high,"short");const short=keys.map(key=>high.used[key]);pcRest(high,"long");const long=keys.map(key=>high.used[key]);
+          return {ab,known:sources.map(s=>[s?.ab,s?.innate]),early:names.slice(1).every(name=>!spellPreparationSources(low,name,ed).some(s=>s.kind==="species"&&s.book==="toh")),keys,short,long,resources:keys.every(key=>resources.some(r=>r.key===key&&r.max===1&&r.recharge==="long"))};
+        });
+        const drow=build("darakhul",ed,"Drow Heritage",11),bite=actRun(drow,"Poison Bite (Darakhul)","critical"),blocked=actRun(drow,"Poison Bite (Darakhul)","hit");pcRest(drow,"short");
+        const kobold=build("darakhul",ed,"Kobold Heritage"),devious=actRun(kobold,"Devious Bite","hit");
+        const gnome=build("darakhul",ed,"Gnome Heritage");actRun(gnome,"Magical Hunger","spell");const temp=gnome.hpTemp;pcRest(gnome,"short");gnome.hpTemp=20;actRun(gnome,"Magical Hunger","spell");
+        const tiefling=build("darakhul",ed,"Tiefling Heritage"),rebuke=actRun(tiefling,"Necrotic Rebuke","hit");pcRest(tiefling,"short");const short=tiefling.used.tomeNecroticRebuke;pcRest(tiefling,"long");const long=tiefling.used.tomeNecroticRebuke;
+        return {spells,bite:bite.amount,blocked,recovered:drow.used.tomePoisonBite,devious:devious.amount,temp,expectedTemp:Math.max(1,gnome.mods.con),kept:gnome.hpTemp,rebuke:rebuke.amount,expectedRebuke:Math.max(1,tiefling.mods.cha),short,long};
+      });
+    });
+    for(const x of tomeSpellsReactions){
+      for(const s of x.spells){assert.ok(s.known.every(([ab,innate])=>ab===s.ab&&innate));assert.ok(s.early&&s.resources);assert.ok(s.short.every(v=>v===1)&&s.long.every(v=>v===0));}
+      assert.equal(x.spells[0].keys[0],x.spells[0].keys[1]);assert.notEqual(x.spells[1].keys[0],x.spells[1].keys[1]);
+      assert.ok(x.bite>=6&&x.bite<=36);assert.match(x.blocked,/Not enough/);assert.equal(x.recovered,0);assert.ok(x.devious>=1&&x.devious<=4);
+      assert.equal(x.temp,x.expectedTemp);assert.equal(x.kept,20);assert.equal(x.rebuke,x.expectedRebuke);assert.deepEqual([x.short,x.long],[1,0]);
+    }
+    console.log("PASS Tome lineage spell grants and Darakhul reactions");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"
