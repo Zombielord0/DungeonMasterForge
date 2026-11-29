@@ -1544,7 +1544,12 @@ const { chromium } = require("playwright");
     assert.equal(revisedMarkCategoryAudit.greater,"g");
     console.log("PASS revised dragonmark category and level-one eligibility");
     const coreCloseoutAudit=await page.evaluate(()=>{
-      const build=(ed,race,sub,level=1,cls="Fighter",options={})=>pcEnsure(generateCharacter({seed:"CORE-CLOSEOUT",ed,race,sub:sub||"none",level,cls,bg:"Sage",bonus:"fixed",subclass:"none",...options}));
+      const build=(ed,race,sub,level=1,cls="Fighter",options={})=>{
+        const c=pcEnsure(generateCharacter({seed:"CORE-CLOSEOUT",ed,race,sub:sub||"none",level,cls,bg:"Sage",bonus:"fixed",subclass:"none",...options}));
+        // Fresh generated characters do not yet have saved-sheet resource state.
+        c.used=c.used||{};c.active=c.active||{};c.hpCur=c.hpCur??c.hp;
+        return c;
+      };
       const elf=build("2014","Half-Elf",null),before=elf.skills.filter(s=>s.p).length,initial=[...halfElfOwnedSkills(elf)];
       const selected=halfElfSkillOptions(elf,0).find(s=>s!==initial[0]);
       const swapped=halfElfSkillChange(elf,0,selected),sameCount=elf.skills.filter(s=>s.p).length===before;
