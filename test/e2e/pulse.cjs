@@ -81,8 +81,12 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     // ---- a sheet open on both sides still gets the other side's changes (owner, 2026-11-29: "a big delay").
     // The database keeps fields in its own order and an open sheet rebuilds some in the app's order; same content
     // must not count as unsaved edits, or every update to that character is held back.
-    await pl.evaluate(() => { const c = generateCharacter({ seed: "open", name: "Opensheet", cls: "Fighter", level: 3, ed: "2024" }); pcEnsure(c); PCS.roster.push(c); RC.id = c.id; pcPersist(); location.hash = "#roster"; renderRosterMain(); });
-    await pl.locator('[data-ra="joinParty"]').click();
+    const joined = await pl.evaluate(async () => {
+      const c = pcEnsure(generateCharacter({ seed: "open", name: "Opensheet", cls: "Fighter", level: 3, ed: "2024" }));
+      PCS.roster.push(c); RC.id = c.id; pcPersist(); location.hash = "#roster"; renderRosterMain();
+      return Portal.changeParty(c, true);
+    });
+    check("the player adds the open sheet to the party", joined);
     await dm.waitForFunction(() => PCS.roster.some(c => c.name === "Opensheet"), null, { timeout: 15000 });
     const openId = await pl.evaluate(() => PCS.roster.find(c => c.name === "Opensheet").id);
     const tOpen = Date.now();

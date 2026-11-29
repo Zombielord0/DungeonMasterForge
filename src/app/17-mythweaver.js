@@ -67,7 +67,7 @@ function mwPlanCamp(R, i, existing) {
   // encounters also become fights on the Encounters tab, with the monsters their text names
   const encL = loreL.filter(l => l.type === "encounter");
   if (encL.length) {
-    const idx = mwMonsterIndex(camp, lore.filter(x => mwLore(x).type === "monster").map(mwMonster));
+    const idx = mwMonsterIndex(camp);
     encL.forEach(l => { const e = mwEncounter(l, camp, idx), had = camp.encounters.find(y => y.mwId && y.mwId === e.mwId);
       if (had) { had.name = e.name; had.notes = e.notes; if (!(had.enemies || []).length) had.enemies = e.enemies; } else camp.encounters.push(e); });
   }
@@ -169,17 +169,19 @@ function mwNpcPlace(x, places) {
     const txt = mwPlain(mwText(sec.text).split("\n")[0]).toLowerCase(); const h = places.find(p => txt.includes(p.toLowerCase())); if (h) return h; }
   return "";
 }
-/* Recognize creatures from this campaign, the selected import and the published catalog. */
-function mwMonsterIndex(camp, imported = []) {
+/* Recognize creatures from this campaign's bestiary, Lore and the published catalog. */
+function mwMonsterIndex(camp) {
   const seen = new Map(), add = (n, cr, ac, hp, mon) => {
     const k = String(n || "").toLowerCase();
     if (k.length >= 3 && !seen.has(k)) seen.set(k, { n, cr: +cr || 0, ac: +ac || 12, hp: +hp || 10, mon });
   };
   for (const b of camp?.bestiary || []) add(b.name, b.cr, b.stat?.[0], b.stat?.[1]);
-  for (const f of imported) {
+  for (const lore of camp?.lore || []) {
+    if (lore.type !== "monster") continue;
+    const f = loreMonster(lore);
     if (f.needsStats) continue;
     const mon = mbCompile(f);
-    mon.key = f.mwId;
+    mon.key = lore.id;
     add(mon.n, mon.cr, mon.ac, mon.hp, mon);
   }
   try { const d = dmData("monsterData"); ["2014", "2024"].forEach(ed => (d[ed] || []).forEach(m => add(m.n, m.cr, m.ac, m.hp))); } catch { }
