@@ -2,6 +2,10 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-legacy-mark-spell-lists", date: "2026-11-29", title: "Legacy dragonmark spell lists", go: "roster", items: [
+    "The five existing 2014 Eberron dragonmarks expand their spellcasting class lists without automatically preparing the extra spells. The Wizard spellbook recognizes these choices.",
+    "Mark of Warding innate spells waive material components; the spell description and normal slot casts retain their own rules."
+  ] },
   { id: "2026-11-29-human-dragonmark-rules", date: "2026-11-29", title: "Human starting feats and dragonmark checks", go: "roster", items: [
     "Variant Humans and revised Humans can choose their species feat on the character sheet; the grant is separate from background and level-up feats. New Human builds record their extra skill selection.",
     "Five legacy Eberron dragonmarked lineages add their d4 to applicable skill rolls and expose tool-check actions. Core species descriptions explain additional spell and healing rules."

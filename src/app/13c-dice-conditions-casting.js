@@ -120,7 +120,8 @@ function rollD20(c, label, bonus, kind, ab, o = {}) {
   const starFloor=raw<10&&((kind==="check"&&["int","wis"].includes(ab))||(kind==="save"&&ab==="con"&&o.conc))&&starryForm(c)==="dragon";
   const keep=starFloor?10:skillCheckD20Floor(c,kind,o.skill,raw,o.proficient);
   const mark=kind==="check"?legacyMarkChecks(c):null;
-  const markBonus=mark&&(mark.skills.includes(o.skill)||mark.tools.includes(o.markTool))?rollDice("1d4").total:0;
+  const markSkill=mark?.skills.includes(o.skill)&&SKILLS[o.skill]===ab;
+  const markBonus=mark&&(markSkill||mark.tools.includes(o.markTool))?rollDice("1d4").total:0;
   const ordinary=keep+bonus+S.pen+markBonus;
   const indomitable=classFeatureLevel(c,"Barbarian")>=18&&ab==="str"&&(kind==="check"||edOf(c)==="2024"&&kind==="save");
   const total=indomitable?Math.max(ordinary,+c.scores.str||0):ordinary, crit = raw >= (o.crit || 20), fumble = raw === 1;

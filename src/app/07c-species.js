@@ -88,22 +88,22 @@ const ELEMENTAL_EVIL_GENASI = "species-print:book-eepc-genasi";
 const BOOK_LINEAGES_2014 = {
   Dwarf: [
     ["Duergar", "scag", { str: 1 }, "See in the dark out to 120 ft and speak Undercommon in addition to Common and Dwarvish. Resist poison damage and roll saving throws with advantage against poison, illusions, charm, and paralysis. At level 3, cast Enlarge/Reduce on yourself using Enlarge. At level 5, cast Invisibility on yourself. Each cast uses Intelligence, waives materials, and recovers after a long rest. Direct sunlight prevents you from starting either cast. Attacks and visual Perception checks have disadvantage if you or what you are targeting is in direct sunlight.", { languages: ["Undercommon"] }],
-    ["Mark of Warding", "erlw", { int: 1 }, "Add 1d4 to Investigation checks and thieves’ tools checks. Gain Alarm and Mage Armor, and Arcane Lock at level 3. The mark expands your class spell list if you can cast spells."]
+    ["Mark of Warding", "erlw", { int: 1 }, "Add 1d4 to Investigation checks and thieves’ tools checks. Cast Alarm and Mage Armor once each per long rest; at character level 3 add Arcane Lock with its own use. Intelligence governs these innate casts, which require no material components. Spells of the Mark expands each Spellcasting or Pact Magic class list, not automatically prepared spells."]
   ],
   Elf: [
     ["Eladrin", "mtf", { cha: 1 }, "Use Fey Step as a bonus action to teleport up to 30 ft to a visible vacant space once per short or long rest. Choose an initial season and optionally change it after a long rest. Starting at level 3, Autumn can charm up to two visible creatures within 10 ft of arrival. Winter can frighten one visible creature within 5 ft of departure. Both use a Wisdom save against 8 + proficiency bonus + Charisma modifier. Autumn lasts 1 minute or until you or an ally damages the creature. Winter lasts through the end of your next turn. Spring can send a willing creature you touch within 5 ft in your place. Summer deals fire damage equal to your Charisma modifier (minimum 1) to chosen visible creatures within 5 ft of arrival."],
     ["Sea Elf", "mtf", { con: 1 }, "Child of the Sea gives you a 30 ft swimming speed and lets you breathe air or water. With Friend of the Sea, you can use sounds and gestures to convey simple ideas to beasts with an innate swimming speed. You know Aquan and are proficient with spears, tridents, light crossbows, and nets."],
     ["Shadar-kai", "mtf", { con: 1 }, "You resist necrotic damage. Use Blessing of the Raven Queen as a bonus action to teleport up to 30 ft to a visible vacant space once per long rest. From level 3, the teleport makes you look ghostly and grants resistance to every damage type until your next turn begins."],
-    ["Mark of Shadow", "erlw", { cha: 1 }, "Add 1d4 to Performance and Stealth checks. Learn Minor Illusion and gain Invisibility at level 3. The mark expands your class spell list if you can cast spells."]
+    ["Mark of Shadow", "erlw", { cha: 1 }, "Add 1d4 to Performance and Stealth checks. Know Minor Illusion; from character level 3, cast Invisibility once per long rest. Charisma governs these innate spells. Spells of the Mark adds options to each Spellcasting or Pact Magic class list."]
   ],
   Gnome: [
     ["Deep Gnome", "scag", { dex: 1 }, "Your darkvision reaches 120 ft. Stone Camouflage grants advantage on Dexterity (Stealth) checks to hide in rocky terrain. You know Undercommon alongside Common and Gnomish.", { languages: ["Undercommon"] }],
-    ["Mark of Scribing", "erlw", { cha: 1 }, "Add 1d4 to History checks and calligrapher’s supplies checks. Gain Message, Comprehend Languages, and Magic Mouth at level 3. The mark expands your class spell list if you can cast spells."]
+    ["Mark of Scribing", "erlw", { cha: 1 }, "Add 1d4 to History checks and calligrapher’s supplies checks. Know Message and cast Comprehend Languages once per long rest. At character level 3, add one Magic Mouth cast per long rest. Intelligence governs the innate spells. Spells of the Mark adds options to each Spellcasting or Pact Magic class list."]
   ],
   Halfling: [
     ["Ghostwise Halfling", "scag", { wis: 1 }, "Silent Speech lets you speak telepathically to one creature within 30 ft at a time. The creature understands your message if you share a language."],
-    ["Mark of Healing", "erlw", { wis: 1 }, "Add 1d4 to Medicine and herbalism kit checks. Gain Cure Wounds and gain Lesser Restoration at level 3. The mark expands your class spell list if you can cast spells."],
-    ["Mark of Hospitality", "erlw", { cha: 1 }, "Add 1d4 to Persuasion, brewer’s supplies, and cook’s utensils checks. Gain Prestidigitation, Purify Food and Drink, and Unseen Servant. The mark expands your class spell list if you can cast spells."]
+    ["Mark of Healing", "erlw", { wis: 1 }, "Add 1d4 to Medicine and herbalism kit checks. Cast Cure Wounds once per long rest; at character level 3 add a separate Lesser Restoration cast per long rest. Wisdom governs these innate spells. Spells of the Mark expands each Spellcasting or Pact Magic class list."],
+    ["Mark of Hospitality", "erlw", { cha: 1 }, "Add 1d4 to Persuasion, brewer’s supplies, and cook’s utensils checks. Know Prestidigitation and cast Purify Food and Drink and Unseen Servant once each per long rest. Charisma governs the innate spells. Spells of the Mark expands each Spellcasting or Pact Magic class list."]
   ]
 };
 Object.assign(PC_RACES["2014"], {
@@ -189,6 +189,19 @@ const LEGACY_MARK_CHECKS={
 };
 function legacyMarkChecks(c){
   return edOf(c)==="2014"&&PC_RACES["2014"][c.race]?.subs?.[c.sub]?.src==="erlw"&&Object.hasOwn(LEGACY_MARK_CHECKS,c.sub)?LEGACY_MARK_CHECKS[c.sub]:null;
+}
+// ERLW 2019: expanded lists are class selection eligibility, never innate grants.
+const LEGACY_MARK_SPELLS={
+  "Mark of Warding":[["Alarm","Armor of Agathys"],["Arcane Lock","Knock"],["Glyph of Warding","Magic Circle"],["Leomund's Secret Chest","Mordenkainen's Faithful Hound"],["Antilife Shell"]],
+  "Mark of Shadow":[["Disguise Self","Silent Image"],["Darkness","Pass without Trace"],["Clairvoyance","Major Image"],["Greater Invisibility","Hallucinatory Terrain"],["Mislead"]],
+  "Mark of Scribing":[["Comprehend Languages","Illusory Script"],["Animal Messenger","Silence"],["Sending","Tongues"],["Arcane Eye","Divination"],["Dream"]],
+  "Mark of Healing":[["Cure Wounds","Healing Word"],["Lesser Restoration","Prayer of Healing"],["Aura of Vitality","Mass Healing Word"],["Aura of Purity","Aura of Life"],["Greater Restoration"]],
+  "Mark of Hospitality":[["Goodberry","Sleep"],["Aid","Calm Emotions"],["Create Food and Water","Leomund's Tiny Hut"],["Aura of Purity","Mordenkainen's Private Sanctum"],["Hallow"]]
+};
+function legacyMarkSpellList(c,s,ed){
+  if(ed!=="2014"||!legacyMarkChecks(c)||!s||s.hb||s.ref||s.referenceOnly||s.pend||s.shadow||s.rulesSummary||(s.ed&&s.ed!==ed))return false;
+  const normalize=name=>String(name||"").toLowerCase().replaceAll("’","'").trim();
+  return (LEGACY_MARK_SPELLS[c.sub]?.[s.l-1]||[]).some(name=>[s.n,...(s.aliases||[])].some(n=>normalize(n)===normalize(name)));
 }
 const legacyRockGnome=c=>edOf(c)==="2014"&&c.race==="Gnome"&&c.sub==="Rock Gnome";
 const sunlightSensitive=c=>edOf(c)==="2014"&&(isScagLineage(c,"Dwarf","Duergar")||c.race==="Elf"&&c.sub==="Drow");

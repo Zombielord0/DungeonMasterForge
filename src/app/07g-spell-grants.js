@@ -579,6 +579,7 @@ function syncGrantedSpells(c) {
       const spells = cantrip && CHOICES["High Elf Cantrip"].opts(c).some(([id]) => id === cantrip) ? { 1: [cantrip] } : track;
       add(spells, level, { ...source, feature, ab, innate: true, ...(c.race==="Gith"?{psionic:true}:{}) }, spell => {
         if (c.race === "Tiefling" && spell.l) return { free: "speciesSpell:2014:" + encodeURIComponent(spell.n), uses: 1, castLevel: 2 };
+        if (key === "Dwarf|Mark of Warding" && legacyMarkChecks(c)) return {...freeCast(spell),noMaterial:true};
         if (key === "Dwarf|Duergar") return { ...freeCast(spell), noMaterial: true, blockedInSunlight: true,
           restriction: spell.n === "Enlarge/Reduce" ? "Target yourself and use Enlarge" : "Target yourself" };
         return freeCast(spell);

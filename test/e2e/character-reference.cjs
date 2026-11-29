@@ -1339,6 +1339,37 @@ const { chromium } = require("playwright");
     for(const m of humanAndMarks.marks){assert.ok(m.bonus>=1&&m.bonus<=4);assert.match(m.note,/1d4/);assert.equal(m.normal,0);if(m.tool!==null)assert.ok(m.tool>=1&&m.tool<=4);}
     assert.equal(humanAndMarks.normal,null);
     console.log("PASS Human starting feat/skill ownership and legacy dragonmark skill/tool rolls");
+    const markSpellAudit=await page.evaluate(()=>{
+      const build=(race,sub,cls="Wizard",level=1,ed="2014")=>pcEnsure(generateCharacter({seed:"MARK-SPELL-LIST",ed,race,sub:sub||"none",cls,bg:"Sage",level,subclass:"none",bonus:"fixed"}));
+      const cases=[["Dwarf","Mark of Warding","Armor of Agathys"],["Elf","Mark of Shadow","Pass without Trace"],["Gnome","Mark of Scribing","Animal Messenger"],["Halfling","Mark of Healing","Healing Word"],["Halfling","Mark of Hospitality","Goodberry"]];
+      const table=cases.map(([race,sub,spell])=>{
+        const c=build(race,sub,"Wizard",9),s=spellOf("2014",spell);
+        const k=pcCastClasses(c)[0],fighter=build(race,sub,"Fighter",9);
+        return [sub,legacyMarkSpellList(c,s,"2014"),spellClassListEligible(c,s,"2014",k),isWizardBookSpell(c,s),
+          pcSpellPool(c,"2014").some(x=>x.n===s.n),spellPreparationSources(c,s.n,"2014").length,
+          pcSpellPool(fighter,"2014").length,legacyMarkSpellList(c,{...s,hb:true},"2014"),legacyMarkSpellList(c,s,"2024")];
+      });
+      const ward=build("Dwarf","Mark of Warding","Wizard",3),alarm=spellOf("2014","Alarm"),lock=spellOf("2014","Arcane Lock");
+      const grants=[alarm,lock].map(s=>spellPreparationSources(ward,s.n,"2014").find(g=>g.kind==="species"));
+      const material=grants.map(g=>[g.noMaterial,g.ab,g.innate]);
+      const first=build("Dwarf","Mark of Warding","Wizard",1);
+      const levelGate=spellPreparationSources(first,"Arcane Lock","2014").length;
+      const healer=build("Halfling","Mark of Healing","Wizard",1),spell=spellOf("2014","Healing Word");
+      const available=pcSpellPool(healer,"2014").some(s=>s.n===spell.n);
+      const prepared=togglePrep(healer,spell,"2014");
+      const reloaded=pcEnsure(JSON.parse(JSON.stringify(healer)));
+      const caster=spellCaster(reloaded,spell,"slot1","2014").ab;
+      reloaded.sub="Lightfoot Halfling";syncGrantedSpells(reloaded);
+      const removed=legacyMarkSpellList(reloaded,spell,"2014");
+      const normal=build("Dwarf","Hill Dwarf","Wizard",9);
+      return {table,material,levelGate,available,prepared,caster,removed,normal:legacyMarkSpellList(normal,alarm,"2014"),
+        revised:legacyMarkSpellList(build("Dwarf",null,"Wizard",9,"2024"),alarm,"2024")};
+    });
+    for(const entry of markSpellAudit.table)assert.deepEqual(entry.slice(1),[true,true,true,true,0,0,false,false],entry[0]);
+    assert.deepEqual(markSpellAudit.material,[[true,"int",true],[true,"int",true]]);
+    assert.equal(markSpellAudit.levelGate,0);
+    assert.deepEqual([markSpellAudit.available,markSpellAudit.prepared,markSpellAudit.caster,markSpellAudit.removed,markSpellAudit.normal,markSpellAudit.revised],[true,true,"int",false,false,false]);
+    console.log("PASS legacy dragonmark expanded class lists, innate material rules and edition isolation");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"
