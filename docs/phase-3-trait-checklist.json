@@ -1228,9 +1228,9 @@
         {
           "name": "Stonecunning",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
           "runtimeReview": "partial_browser_coverage",
-          "evidence": "existing resource use and recovery, tactile trigger and duration handled at the table"
+          "evidence": "Proficiency-based uses, short and long rest recovery, ten-minute expiry, and conditional Tremorsense display. Confirm the stone surface at the table."
         }
       ]
     },
@@ -3452,7 +3452,7 @@
     "status": "open",
     "remaining": [
       "Reconcile legacy and supplemental printings against edition-specific primary rules and confirm distribution clearance where required.",
-      "Implement and verify stable selection and import provenance for overlapping species printings and homebrew.",
+      "Verify source-qualified selection across legacy and supplemental book printings as complete source-backed records become available. Verify import formats that do not supply an explicit printing.",
       "Verify every trait in the saved-sheet and picker matrix, including level changes, migration and imports."
     ]
   },
@@ -3477,5 +3477,6 @@
       20
     ],
     "scope": "Every registered, non-pending species and lineage. Build identity, numeric sheet stats, level gates, JSON reload, and short and long rests. Individual trait mechanics are tracked separately."
-  }
+  },
+  "printingCoverage": "A same-name homebrew edition and PHB species can coexist. Companion App source identifiers select a registered printing. The Lorwyn Elf entry remains reference-only while its mechanics are incomplete."
 }

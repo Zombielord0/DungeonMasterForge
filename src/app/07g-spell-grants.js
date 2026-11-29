@@ -551,7 +551,7 @@ function syncGrantedSpells(c) {
   }
 
   const race = PC_RACES[ed]?.[c.race], lineage = race?.subs?.[c.sub];
-  const species = { kind: "species", name: c.race, book: race?.src };
+  const species = { kind: "species", name: race?.catalogEntry?.name || c.race, book: race?.src };
   const subSpecies = { ...species, feature: c.sub, book: lineage?.src || race?.src };
   const level = totalLv(c);
   const freeCast = (spell, uses = 1, key = c.sub || "") => spell.l ? {

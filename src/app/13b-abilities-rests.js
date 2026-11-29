@@ -774,7 +774,8 @@ const GIANT_BOONS={
 const SPECIES_FORMS={
   "Draconic Flight":{race:"Dragonborn",resource:"dflight",level:5,minutes:10},
   "Large Form":{race:"Goliath",resource:"large",level:5,minutes:10},
-  "Celestial Revelation":{race:"Aasimar",resource:"crev",level:3,minutes:1}
+  "Celestial Revelation":{race:"Aasimar",resource:"crev",level:3,minutes:1},
+  Stonecunning:{race:"Dwarf",resource:"stonecunning",level:1,minutes:10,uses:c=>c.prof}
 };
 function speciesFormAvailable(c,name){
   return edOf(c)==="2024"&&c.race===SPECIES_FORMS[name].race&&totalLv(c)>=SPECIES_FORMS[name].level;
@@ -882,10 +883,9 @@ function pcResources(c) {
   if(breath)add("breath","Breath Weapon",breath.max,breath.recharge);
   if (tr("Healing Hands")||tr("Healing Hands (2014)")) add("hhands", "Healing Hands", 1, "long");
   if (tr("Relentless Endurance")) add("relent", "Relentless Endurance", 1, "long");
-  for(const [name,spec] of Object.entries(SPECIES_FORMS))if(speciesFormAvailable(c,name))add(spec.resource,name,1,"long");
+  for(const [name,spec] of Object.entries(SPECIES_FORMS))if(speciesFormAvailable(c,name))add(spec.resource,name,spec.uses?.(c)??1,"long");
   if (tr("Adrenaline Rush")) add("adren", "Adrenaline Rush", prof, ed==="2024"&&c.race==="Orc"?"short":"long");
   if (giantBoon(c)) add("giant", "Giant Ancestry", prof, "long");
-  if(ed==="2024"&&c.race==="Dwarf"&&tr("Stonecunning"))add("stonecunning","Stonecunning",prof,"long");
   if(ed==="2024"&&characterSubclassLevel(c,"Barbarian","Path of the Berserker")>=14)add("berserkerPresence","Intimidating Presence",1,"long");
   if((draconicSorceryOwner(c)?.level||0)>=14)add("draconicWings","Dragon Wings",1,"long");
   for(const r of psionicPools(c))if(!R.some(x=>x.key===r.key))add(r.key,r.name,r.max,r.recharge);
@@ -1148,7 +1148,6 @@ function pcAbilities(c) {
   }
   if (tr("Adrenaline Rush")) add("Adrenaline Rush", "Bonus action", `Dash, and gain ${prof} temporary hit points.`, "adren");
   const boon=giantBoon(c);if(boon)add("Giant Ancestry",boon.when,boon.name+": "+boon.text,"giant","Goliath");
-  if(ed==="2024"&&c.race==="Dwarf"&&tr("Stonecunning"))add("Stonecunning","Bonus action","60 ft Tremorsense while touching stone for 10 minutes. Confirm surface and expiry manually.","stonecunning","Dwarf");
   if(c.heroicInspiration)add("Heroic Inspiration","After a die roll","Reroll one die immediately and use the new result; confirm the reroll at the table.",null,"2024 rules");
   if(speciesFormActive(c,"Celestial Revelation")){
     if(!c.revelationTurn?.damage)add("Revelation damage","On your turn",`After your attack or spell damages one target, add ${c.prof} damage to that target.`,null,"Aasimar");
@@ -2286,7 +2285,7 @@ const ACT = {
     fx:c=>speciesFormActive(c,"Draconic Flight")?{fly:"speed",notes:["Draconic Flight: your Fly Speed equals your Speed."]}:{}},
   "Adrenaline Rush": { kind: "instant", use: c => { giveTemp(c, c.prof); return `Adrenaline Rush: Dash as a bonus action and gain ${c.prof} temporary hit points.`; } },
   "Giant Ancestry": { kind:"instant",use:giantBoonUse },
-  "Stonecunning":{kind:"toggle",choices:()=>[["stone","Confirm contact with stone"]],fx:()=>({notes:["Stonecunning: Tremorsense 60 ft while touching stone, for up to 10 minutes; confirm surface and end manually."]})},
+  "Stonecunning":{kind:"toggle",start:c=>startSpeciesForm(c,"Stonecunning"),fx:()=>({notes:["Stonecunning: 60 ft Tremorsense whenever you are on or touching natural or worked stone. Confirm surface at the table."]})},
   "Heroic Inspiration":{kind:"instant",use:c=>{if(!c.heroicInspiration)return "No Heroic Inspiration available.";delete c.heroicInspiration;return "Heroic Inspiration spent: immediately reroll the chosen die and use the new result.";}}
 };
 // spend a recovery on the highest spent slots that fit (5th level at most)

@@ -327,12 +327,24 @@ function hbApply() {
   [...speciesEntries.filter(x=>!hbFromImport(x)),...speciesEntries.filter(hbFromImport)].forEach(x => {
     const traits = (x.traits || []).filter(t => t.n), subs = (x.subs || []).filter(t => t.n);
     traits.concat(subs).forEach(t => hbDescSet(x, t.n, (t.d || "") + fxNote(t.fx)));
-    ["2014", "2024"].filter(ed => hbEdOk(x, ed) && !PC_RACES[ed][x.name]).forEach(ed => {
-      PC_RACES[ed][x.name] = { hb: true, catalogEntry:x, ...(x.pend ? { pend: true } : {}), asi: ed === "2014" ? Object.fromEntries(AB.filter(a => +(x.asi || {})[a]).map(a => [a, +x.asi[a]])) : {}, speed: +x.speed || 30,
+    ["2014", "2024"].filter(ed => hbEdOk(x, ed)).forEach(ed => {
+      const collision=Object.hasOwn(PC_RACES[ed],x.name);
+      if(collision&&(x.pend||!x.id||x.book&&!traits.length&&!subs.length))return;
+      const key=collision?`species-print:${x.id}`:x.name;
+      if(Object.hasOwn(PC_RACES[ed],key))return;
+      PC_RACES[ed][key] = { hb: true, catalogEntry:x, ...(collision?{printingLabel:`${x.name} (${x.book?dmBook(x.src).name:"Homebrew"})`}:{}), ...(x.pend ? { pend: true } : {}), asi: ed === "2014" ? Object.fromEntries(AB.filter(a => +(x.asi || {})[a]).map(a => [a, +x.asi[a]])) : {}, speed: +x.speed || 30,
         traits: traits.map(t => t.n), skills: (x.skills || []).filter(k => SKILLS[k]), term: x.term || (ed === "2024" ? "Lineage" : "Subrace"),
         ...(subs.length ? { subs: Object.fromEntries(subs.map(t => [t.n, { label: `${t.n}`, traits: [t.n], d: t.d || "", ...speciesGrantData(t), ...(ed === "2014" && t.asi ? { asi: Object.fromEntries(AB.filter(a => +t.asi[a]).map(a => [a, +t.asi[a]])) } : {}) }])) } : {}),
         ...speciesGrantData(x), ...(x.src ? { src: x.src } : {}) };
-      N.races.push([ed, x.name]);
+      N.races.push([ed, key]);
+      // Keep a saved source-qualified selection resolvable if its original collision is removed.
+      if(!collision&&x.id&&!x.pend){
+        const alias=`species-print:${x.id}`;
+        if(!Object.hasOwn(PC_RACES[ed],alias)){
+          Object.defineProperty(PC_RACES[ed],alias,{value:PC_RACES[ed][key],configurable:true});
+          N.races.push([ed,alias]);
+        }
+      }
     });
     if (!RACE_DESC[x.name]) { RACE_DESC[x.name] = x.desc || ""; N.raceDesc.push(x.name); }
   });

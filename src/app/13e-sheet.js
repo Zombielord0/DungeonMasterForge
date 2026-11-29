@@ -4,8 +4,8 @@ function renderRoster() {
   hbPendSync();
   const list = $("#rosterList"), cur = rosterCur();
   const draft = pcIsDraft(currentPC) ? currentPC : null;
-  const item = c => `<button class="camp-item ${cur && c.id === cur.id ? "on" : ""}" data-rc="${esc(c.id)}"><b>${esc(c.name)}${window.Portal ? Portal.ownerTag(c) : ""}</b><small>${(c.multi || []).length ? `${esc(c.race)} ${esc(classLine(c))}` : `Lv ${c.level} ${esc(c.race)} ${esc(c.cls)}`}</small></button>`;
-  if (list) list.innerHTML = (draft ? `<button class="camp-item pc-draft ${cur === draft ? "on" : ""}" data-rc="${esc(draft.id)}"><b>${esc(draft.name)} <span class="tag">New · not saved</span></b><small>Lv ${draft.level} ${esc(draft.race)} ${esc(draft.cls)}</small></button>` : "")
+  const item = c => `<button class="camp-item ${cur && c.id === cur.id ? "on" : ""}" data-rc="${esc(c.id)}"><b>${esc(c.name)}${window.Portal ? Portal.ownerTag(c) : ""}</b><small>${(c.multi || []).length ? `${esc(speciesName(edOf(c),c.race))} ${esc(classLine(c))}` : `Lv ${c.level} ${esc(speciesName(edOf(c),c.race))} ${esc(c.cls)}`}</small></button>`;
+  if (list) list.innerHTML = (draft ? `<button class="camp-item pc-draft ${cur === draft ? "on" : ""}" data-rc="${esc(draft.id)}"><b>${esc(draft.name)} <span class="tag">New · not saved</span></b><small>Lv ${draft.level} ${esc(speciesName(edOf(draft),draft.race))} ${esc(draft.cls)}</small></button>` : "")
     + (PCS.roster.length ? PCS.roster.map(item).join("") : draft ? "" : `<p class="muted" style="font-size:15px">No characters yet. Press “⚒ Forge a new character” below, or import one.</p>`);
 }
 function renderRosterTab() { renderRoster(); renderRosterMain(); }

@@ -86,10 +86,26 @@ function impSubclass(ed, cls, name, arch, D) {
 }
 /* species, background and feat names, with spelling mistakes allowed (built-in and book names before homebrew) */
 function impSpeciesMatch(ed, name, D) {
-  const R = PC_RACES[ed], L = Object.keys(R).filter(k => !R[k].pend), hb = n => speciesCatalogEntry(ed,n);
+  const R = PC_RACES[ed], L = raceList(ed).filter(k => !R[k].printingLabel), hb = n => speciesCatalogEntry(ed,n);
   const m = impFuzzyFirst([L.filter(n => !hb(n)), L.filter(n => hb(n) && hb(n).book), L.filter(n => hb(n) && !hb(n).book && !hbFromImport(hb(n)))], L.filter(n => hbFromImport(hb(n))), name, false);
   if (m) impReport(D, "Species", m, name);
   return m ? m.name : null;
+}
+function impSpeciesPrinting(ed,name,source,D){
+  if(typeof source!=="string"||!source.trim())return null;
+  const wanted=impLetters(source);
+  const candidates=raceList(ed).filter(key=>{
+    const def=PC_RACES[ed][key], entry=def.catalogEntry;
+    if(!impSame(entry?.name||key,name))return false;
+    const book=def.src&&dmBook(def.src);
+    return [entry?.id,def.src,book?.short,book?.name,!def.src&&!entry&&`phb-${ed}`].some(label=>label&&impLetters(label)===wanted);
+  });
+  if(candidates.length===1){
+    D.report.matched.push(`Species printing: ${speciesName(ed,candidates[0])} · ${impCut(source,60)}`);
+    return candidates[0];
+  }
+  D.report.differ.push(`Species source “${impCut(source,60)}” could not be matched to one playable ${ed} printing. Review the imported species.`);
+  return null;
 }
 function impListMatch(what, list, name, D) {
   const m = impFuzzy([list], name, false); if (!m) return null;
@@ -315,7 +331,7 @@ function compImport(j, ed) {
   const rr = impJSON(j.requiredRace) || {}, rName = impStrip(rr.name || impTitle(j.race && j.race.raceId));
   let race = null, sub = "none";
   const R = PC_RACES[ed];
-  race = Object.keys(R).find(k => !R[k].pend && impSame(k, rName)) || null;
+  race = impSpeciesPrinting(ed,rName,rr.source || rr.src || rr.sourceBook,D) || Object.keys(R).find(k => !R[k].pend && impSame(k, rName)) || null;
   if (!race) for (const k of Object.keys(R)) { const subs = R[k].subs || {}; const sk = Object.keys(subs).find(s => impSame(s, rName) || impSame(subs[s].label, rName)); if (sk) { race = k; sub = sk; break; } }
   if (race) D.report.matched.push(`Species: ${sub !== "none" ? sub : race}`);
   else race = impSpeciesMatch(ed, rName, D);

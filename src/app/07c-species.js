@@ -178,10 +178,16 @@ function speciesSkillChoice(R, locked, requested, existing = []) {
   if (choices.includes(requested)) return requested;
   return choices.find(s => existing.includes(s)) || choices[0] || "";
 }
+function speciesName(ed,race){
+  const definition=PC_RACES[ed]?.[race];
+  return definition?.printingLabel||definition?.catalogEntry?.name||race;
+}
 function subLabel(ed, race, sub) {
   const B = (PC_RACES[ed] || PC_RACES["2014"])[race], S = B && B.subs && sub && B.subs[sub];
-  if (!S) return race;
-  return S.label || (sub.includes(race) ? sub : `${sub} ${race}`);
+  if (!S) return speciesName(ed,race);
+  const base=B.catalogEntry?.name||race;
+  const label=S.label||(sub.includes(base)?sub:`${sub} ${base}`);
+  return B.printingLabel?`${label} · ${B.printingLabel}`:label;
 }
 const raceLabel = c => subLabel(edOf(c), c.race, c.sub || (c.race === "Dragonborn" ? c.ancestry : null));
 const FEAT_DESC_2024 = {

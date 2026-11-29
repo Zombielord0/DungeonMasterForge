@@ -1390,7 +1390,11 @@ const { chromium } = require("playwright");
       const make=(race,sub,level=5,ed="2024")=>pcEnsure(generateCharacter({seed:"SPECIES-P3",ed,cls:"Fighter",level,race,sub,bg:"Sage"}));
       const orc=make("Orc",null),adren=pcResources(orc).find(r=>r.key==="adren");orc.used={adren:1};pcRest(orc,"short");const orcRest=orc.used.adren;
       orc.hpCur=orc.hp;const rejected=actRun(orc,"Relentless Endurance","confirm");const spentBefore=orc.used.relent||0;orc.hpCur=0;orc.death={s:0,f:0};orc.conds={unconscious:true};orc.condAuto=true;actRun(orc,"Relentless Endurance","confirm");
-      const dwarf=make("Dwarf",null);dwarf.used={};actRun(dwarf,"Stonecunning","stone");const stone=[dwarf.used.stonecunning,!!dwarf.active.Stonecunning];pcRest(dwarf,"short");stone.push(dwarf.used.stonecunning,!dwarf.active.Stonecunning);pcRest(dwarf,"long");stone.push(dwarf.used.stonecunning);
+      const dwarf=make("Dwarf",null);dwarf.used={};actRun(dwarf,"Stonecunning");const stone=[dwarf.used.stonecunning,!!dwarf.active.Stonecunning];pcRest(dwarf,"short");stone.push(dwarf.used.stonecunning,!dwarf.active.Stonecunning);pcRest(dwarf,"long");stone.push(dwarf.used.stonecunning);
+      actRun(dwarf,"Stonecunning");
+      if(!speciesFormActive(dwarf,"Stonecunning")||!pcFx(dwarf).notes.some(n=>n.includes("60 ft Tremorsense")))throw Error("Stonecunning did not activate");
+      dwarf.speciesFormUntil=Date.now()-1;syncSpeciesForm(dwarf);
+      if(dwarf.active.Stonecunning||dwarf.used.stonecunning!==1)throw Error("Stonecunning did not expire or refunded the charge");
       const giants=Object.keys(GIANT_BOONS).map(sub=>{const c=make("Goliath",sub);c.used={};const b=giantBoon(c);const result=actRun(c,"Giant Ancestry");return [b?.name,c.used.giant,typeof result==="object"?result.kind:!!result];});
       const human=make("Human",null);pcRest(human,"long");const h1=human.heroicInspiration;actRun(human,"Heroic Inspiration");const h2=!!human.heroicInspiration;pcRest(human,"short");const h3=!!human.heroicInspiration;pcRest(human,"long");
       return {adren:[adren?.max,adren?.recharge,orcRest],relent:[!!rejected,spentBefore,orc.hpCur,orc.used.relent,!orc.conds.unconscious],stone,giants,human:[h1,h2,h3,human.heroicInspiration]};
@@ -1811,6 +1815,32 @@ const { chromium } = require("playwright");
     assert.deepEqual(speciesMatrix.failures,[]);
     assert.ok(speciesMatrix.builds>=2000,`species matrix checked only ${speciesMatrix.builds} builds`);
     console.log(`PASS ${speciesMatrix.builds} species and lineage builds, saved-state round trips, and short/long rests`);
+    const printings=await page.evaluate(()=>{
+      const original=HB.list;
+      const custom={id:"species-test-elf",name:"Elf",kind:"species",ed:"2024",speed:25,
+        traits:[{n:"Test Heritage",d:"A custom trait for this test.",l:1,fx:[{t:"res",a:"cold"}]}]};
+      try{
+        HB.list=[...original,custom];hbApply();
+        const key=campaignRaceChoices("2024").find(k=>speciesCatalogEntry("2024",k)?.id===custom.id);
+        const opts={seed:"SPECIES-PRINT",ed:"2024",cls:"Fighter",level:1};
+        const saved=pcEnsure(JSON.parse(JSON.stringify(generateCharacter({...opts,race:key}))));
+        const phb=pcEnsure(generateCharacter({...opts,race:"Elf",sub:"High Elf"}));
+        const draft=compImport({jsonType:"character",jobs:[{jobId:"fighter",level:1}],
+          requiredRace:JSON.stringify({name:"Elf",source:custom.id}),
+          ...Object.fromEntries(["strength","dexterity","constitution","intelligence","wisdom","charisma"].map(a=>[a,{score:10}]))},"2024");
+        const unresolved={report:{matched:[],differ:[]}};
+        const lorwyn=impSpeciesPrinting("2024","Elf","lfl",unresolved);
+        return {key,name:raceLabel(saved),speed:saved.speed,cold:saved.res.includes("cold"),
+          description:hbTraitDesc("Test Heritage",saved),borrowed:saved.traits.includes("Trance"),
+          phb:phb.traits.includes("Trance"),imported:draft.opts.race,lorwyn,review:unresolved.report.differ.length,
+          wrongEdition:campaignRaceChoices("2014").includes(key)};
+      }finally{
+        HB.list=original;hbApply();
+      }
+    });
+    assert.deepEqual(printings,{key:"species-print:species-test-elf",name:"Elf (Homebrew)",speed:25,cold:true,
+      description:"A custom trait for this test. [On the sheet: cold resistance.]",borrowed:false,phb:true,
+      imported:"species-print:species-test-elf",lorwyn:null,review:1,wrongEdition:false});
     const legacyAasimar=await page.evaluate(()=>{
       const c=pcEnsure(generateCharacter({ed:"2014",race:"Aasimar",cls:"Fighter",level:2,multi:[{cls:"Wizard",lv:3}],seed:"LEGACY-AASIMAR"}));
       const restored=actRun(c,"Healing Hands (2014)");

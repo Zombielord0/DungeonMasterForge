@@ -244,10 +244,11 @@ function openProgression(ed, kind, name, option, trigger, { setLineage, requireL
     const labelText = kind === "class" ? key + (book ? " · " + dmBook(book).name : custom ? " · Homebrew" : "") : label;
     return `<option value="${esc(key)}"${key === option ? " selected" : ""}>${esc(labelText)}</option>`;
   }).join("");
-  const title = kind === "subclass" ? option + " progression" : name + " progression";
+  const title = (kind === "subclass" ? option : species ? speciesName(ed,name) : name) + " progression";
+  const speciesDescription=species?.catalogEntry?.desc||RACE_DESC[name];
   const dialog = characterReference(title, `
     <p class="hint">${esc(ed)} rules · Levels 1–20${kind === "species" ? " by character level" : " by class level"}</p>
-    ${species && RACE_DESC[name] ? `<p>${esc(RACE_DESC[name])}</p>` : ""}
+    ${species && speciesDescription ? `<p>${esc(speciesDescription)}</p>` : ""}
     ${attribution ? `<p class="hint">${esc(attribution)}</p>` : ""}
     ${subclass?.[1] ? `<p>${esc(subclass[1])}</p>` : ""}
     ${options ? `<label class="field">${kind === "class" ? "Compare a subclass" : esc(lineageLabel)}<select data-progression-compare>${requireLineage ? "" : `<option value="">${kind === "class" ? "Class only" : setLineage ? "Random" : "Base species"}</option>`}${options}</select></label>` : ""}

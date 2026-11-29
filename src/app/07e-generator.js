@@ -318,7 +318,7 @@ function setForgeLineage(value) {
   };
   const fillRaces = () => {
     const ed = curEd(), keep = $("#pcRace").value;
-    $("#pcRace").innerHTML = `<option value="">Random</option>` + campaignRaceChoices(ed).map(x => `<option>${esc(x)}</option>`).join("");
+    $("#pcRace").innerHTML = `<option value="">Random</option>` + campaignRaceChoices(ed).map(x => `<option value="${esc(x)}">${esc(speciesName(ed,x))}</option>`).join("");
     if (campaignRaceChoices(ed).includes(keep)) $("#pcRace").value = keep;
     $("#pcEdHint").textContent = ed === "2024" ? "2024 Player's Handbook: species (with Aasimar, Goliath and Orc); ability bonuses come from your background." : "2014 Player's Handbook: races with subraces; ability bonuses come from your race.";
   };
