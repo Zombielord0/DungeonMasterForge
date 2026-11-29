@@ -736,16 +736,62 @@ function profSecHTML(c) {
     ${row("Weapons", esc(P.weapons.join("; ") || "None"))}
     ${row("Tools", esc(P.tools.join("; ") || "None"))}
     ${row("Languages", esc(P.langs.join(", ")) + (P.picks.length ? `, plus ${esc(P.picks.join(" and "))}` : ""))}
+    ${humanSpeciesSkillHTML(c)}
     ${choiceHTML(c,"Origin languages")}${choiceHTML(c,"Legacy extra language")}
     ${choiceHTML(c,"Dwarven tool proficiency")}${choiceHTML(c,"Decadent Mastery proficiency")}${choiceHTML(c,"Decadent Mastery language")}
     <div class="rc-grid2" style="margin-top:8px"><label>Other or imported languages<input type="text" data-rf="langs" value="${esc(c.langs || "")}" placeholder="e.g. Elvish, Draconic"></label><label>Tools and instruments you chose<input type="text" data-rf="toolsChosen" value="${esc(c.toolsChosen || "")}" placeholder="e.g. Lute, Smith's tools"></label></div></div>`;
 }
+function humanSpeciesFeat(c){return humanSpeciesFeatEligible(edOf(c),c.race,c.sub)?(c.bonusFeats||[]).find(b=>b?.source==="humanSpecies"):null;}
+function humanSpeciesFeatOptions(c){
+  if(!humanSpeciesFeatEligible(edOf(c),c.race,c.sub)||humanSpeciesFeat(c))return [];
+  const ed=edOf(c),owned=new Set(pcFeatNames(c));
+  const first=generateCharacter({seed:c.seed||c.id,ed,race:c.race,sub:c.sub||"none",cls:c.cls,bg:c.bg,level:1,subclass:"none",base:c.base,custom:c.customData,bonus:c.bonus,method:c.method,bgAsiLegacy:c.bgAsiLegacy});
+  return featList(ed).filter(F=>sourceAllowed(currentSourceRules(),F[6],F[5])&&!owned.has(F[0])&&
+    (ed==="2024"?F[4]==="o":!["f","b"].includes(F[4]))&&!featBlock(F,first,first.scores,1));
+}
+function humanSpeciesFeatApply(c,name,ab=""){
+  const F=humanSpeciesFeatOptions(c).find(f=>f[0]===name);
+  if(!F)return false;
+  const abs=featAbs(F);
+  if(abs.length?(!abs.includes(ab)||(+c.scores[ab]||0)>=20):!!ab)return false;
+  c.bonusFeats=[...(c.bonusFeats||[]),{n:name,l:1,source:"humanSpecies",...(ab?{a:ab}:{})}];
+  const hp=c.hpCur;pcLevelTo(c,c.level);
+  if(hp!==undefined&&hp!=="")c.hpCur=Math.min(+hp,c.hp);
+  pcRecompute(c);return true;
+}
+function humanSpeciesFeatHTML(c){
+  if(!humanSpeciesFeatEligible(edOf(c),c.race,c.sub))return "";
+  if(humanSpeciesFeat(c))return '<p class="hint">Human starting feat selected. Remove its species-owned entry below to choose again.</p>';
+  const L=humanSpeciesFeatOptions(c);
+  return '<label class="field">'+(edOf(c)==="2024"?"Versatile · Origin feat":"Variant Human · starting feat")+'<select data-human-feat aria-label="Choose Human starting feat"><option value="">Choose…</option>'+L.map(F=>'<option value="'+esc(F[0])+'">'+esc(F[0])+'</option>').join("")+'</select></label><p class="hint">Choose a feat eligible at level 1. Repeated feats with shared choices are not supported by this picker yet. Confirm any narrative prerequisites with your DM.</p>';
+}
+function humanSpeciesSkillOptions(c){
+  if(!humanSpeciesSkillEligible(edOf(c),c.race,c.sub)||!c.speciesBonusSkill)return [];
+  const old=c.skills.find(s=>s.s===c.speciesBonusSkill);
+  if(!old?.p||old.x||Object.keys(old).some(k=>k.endsWith("Granted")&&old[k]))return [];
+  return c.skills.filter(s=>!s.p||s.s===old.s).map(s=>s.s);
+}
+function humanSpeciesSkillChange(c,name){
+  if(!humanSpeciesSkillOptions(c).includes(name)||name===c.speciesBonusSkill)return false;
+  const old=c.speciesBonusSkill;
+  c.skills.find(s=>s.s===old).p=false;c.skills.find(s=>s.s===name).p=true;
+  c.speciesBonusSkill=name;
+  if(Array.isArray(c.customData?.skills))c.customData={...c.customData,skills:c.customData.skills.map(s=>s===old?name:s)};
+  pcRecompute(c);return true;
+}
+function humanSpeciesSkillHTML(c){
+  if(!humanSpeciesSkillEligible(edOf(c),c.race,c.sub))return "";
+  const opts=humanSpeciesSkillOptions(c);
+  if(!opts.length)return '<p class="hint">Human bonus skill: '+esc(c.speciesBonusSkill||"Existing or imported proficiency has no recorded species ownership; review the Skills section.")+'</p>';
+  return '<label class="field">Human bonus skill<select data-human-skill aria-label="Human bonus skill">'+opts.map(s=>'<option value="'+esc(s)+'" '+(s===c.speciesBonusSkill?"selected":"")+'>'+esc(s)+'</option>').join("")+'</select></label>';
+}
 function featsSecHTML(c) {
   const lv = Object.entries(c.asiPicks || {}).filter(([k, v]) => v && v.feat && +k <= c.level).map(([k, v]) => ({ n: v.feat, a: AB.find(x => v[x]), src: `lv ${k} level-up` }));
-  const bonus = (c.bonusFeats || []).map((b, i) => ({ n: b.n, a: b.a, src: `added at lv ${b.l || 1}`, i }));
+  const bonus = (c.bonusFeats || []).map((b, i) => ({ n: b.n, a: b.a, src: b.source==="humanSpecies"?"Human species · level 1":`added at lv ${b.l || 1}`, i }));
   const bgf = (c.feats || []).filter(f => f.bgFeat).map(f => ({ n: f.f.slice(6), src: `${c.bg} background${f.note ? `, ${f.note.toLowerCase()} spells` : ""}` }));
   const all = [...bgf, ...lv, ...bonus];
   return `<div class="sec"><div class="sec-h"><h3>Feats</h3><span class="sp"></span><button class="btn sm primary" type="button" data-ra="addFeat">+ Add feat</button></div>
+    ${humanSpeciesFeatHTML(c)}
     ${all.length ? `<ul class="plain">${all.map(x => { const d = featDesc("Feat: " + x.n, c); return `<li><b>${esc(x.n)}</b>${x.a ? ` <span class="tag">+1 ${AB_NAME[x.a]}</span>` : ""} <span class="muted" style="font-size:13px">(${esc(x.src)})</span>
       ${x.i !== undefined ? `<button class="icon-btn" type="button" data-rmfeat="${x.i}" title="Remove ${esc(x.n)}" aria-label="Remove ${esc(x.n)}">✕</button>` : ""}${d ? `<div class="ft-desc">${esc(d)}</div>` : ""}${choiceHTML(c, "Feat: " + x.n)}${featSpellChoicesHTML(c, x.n)}</li>`; }).join("")}</ul>`
       : `<p class="muted" style="margin:6px 0 0">No feats yet. Take one instead of an Ability Score Improvement when levelling up, or add one with + Add feat.</p>`}</div>`;

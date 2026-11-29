@@ -178,6 +178,8 @@ const isLegacyGith=(c,lineage)=>edOf(c)==="2014"&&c.race==="Gith"&&c.sub===linea
 const isTomeElf=(c,lineage)=>edOf(c)==="2014"&&c.race==="Elf"&&c.sub===lineage&&PC_RACES["2014"].Elf.subs[lineage]?.src==="mtf";
 const isMultiverseGenasi=c=>edOf(c)==="2014"&&c.race==="Genasi"&&PC_RACES["2014"].Genasi.subs[c.sub]?.src==="mpmm";
 const isScagLineage=(c,race,sub)=>edOf(c)==="2014"&&c.race===race&&c.sub===sub&&PC_RACES["2014"][race]?.subs?.[sub]?.src==="scag";
+const humanSpeciesFeatEligible=(ed,race,sub)=>race==="Human"&&(ed==="2024"||ed==="2014"&&sub==="Variant Human");
+const humanSpeciesSkillEligible=humanSpeciesFeatEligible;
 const legacyRockGnome=c=>edOf(c)==="2014"&&c.race==="Gnome"&&c.sub==="Rock Gnome";
 const sunlightSensitive=c=>edOf(c)==="2014"&&(isScagLineage(c,"Dwarf","Duergar")||c.race==="Elf"&&c.sub==="Drow");
 const SUNLIGHT_EXPOSURE={self:"Your character is in direct sunlight",target:"Only the attack target is in direct sunlight"};
@@ -381,15 +383,15 @@ Object.assign(FEAT_DESC, {
   "Fleet of Foot": "Base walking speed of 35 ft (included).", "Mask of the Wild": "You may attempt to hide in light natural obscurity, including foliage, heavy rain, falling snow or mist. Confirm the surroundings and resolve the Hide attempt at the table.",
   "Superior Darkvision 120 ft": "See 120 ft in dim light as if bright, and in darkness in shades of grey.",
   "Sunlight Sensitivity": "Disadvantage on attacks and sight-based Perception in direct sunlight.",
-  "Drow Magic": "Dancing Lights cantrip; Faerie Fire at 3rd level and Darkness at 5th, once per long rest each.",
+  "Drow Magic": "Know Dancing Lights. At character level 3 gain one innate Faerie Fire cast, and at level 5 gain one innate Darkness cast. Recover each after a long rest; Charisma is the spellcasting ability.",
   "Drow Weapon Training": "Proficiency with rapiers, shortswords and hand crossbows.",
   "Naturally Stealthy": "Hide even when only obscured by a creature larger than you.",
   "Stout Resilience": "Advantage on saves against poison; resistance to poison damage.",
-  "Natural Illusionist": "Minor Illusion cantrip, cast with INT.", "Speak with Small Beasts": "Communicate simple ideas with Small or smaller beasts.",
+  "Natural Illusionist": "Minor Illusion cantrip, cast with INT.", "Speak with Small Beasts": "Use sounds and gestures to communicate simple ideas to beasts of Small size or smaller. Resolve their understanding and reactions with the DM; this does not grant a spell.",
   "Artificer's Lore": "For an Intelligence (History) check concerning a magical item, alchemical object or technological device, use twice your proficiency bonus in place of the normal proficiency contribution. Use the dedicated History action on the sheet.",
   Tinker: "Gain proficiency with tinker's tools. Spend an hour using them and materials valued at 10 gp to make a Tiny device (AC 5, 1 HP), with no more than three functioning at once. A toy travels 5 feet in a random direction each of your turns while on the ground and makes suitable noises; a fire starter uses an action to light a candle, torch or campfire; a music box plays one tune until finished or closed. A device stops after 24 hours unless maintained for an hour, or if you dismantle it using an action. Recover the materials when it stops or is dismantled. Advance elapsed game hours on the sheet and record maintenance; confirm materials and physical effects at the table.",
-  "Variant: Bonus Skill": "Proficiency in one skill of your choice (included above).", "Variant: Feat": "One feat of your choice at level 1 — note it under Features on the sheet.",
-  "Celestial Resistance": "Resistance to necrotic and radiant damage.", "Healing Hands": "Magic action: heal proficiency-bonus d4s, once per long rest.",
+  "Variant: Bonus Skill": "Choose proficiency in one skill in addition to class and background skills.", "Variant: Feat": "With the DM's permission to use Variant Human, select one feat for which you qualify at character level 1. Choose it in the Feats section; it is separate from level-up feats.",
+  "Celestial Resistance": "Resistance to necrotic and radiant damage.", "Healing Hands": "As a Magic action, touch a creature and restore hit points equal to a roll of as many d4s as your proficiency bonus. Recover this use after a long rest.",
   "Light Bearer": "Light cantrip, cast with CHA.", "Celestial Revelation": "From level 3, transform for a minute as a bonus action: spectral wings, searing radiance or a necrotic shroud.",
   "Draconic Flight": "At character level 5, use a bonus action to sprout spectral wings and gain a Fly Speed equal to your Speed. The wings last 10 minutes, until you dismiss them with no action, or until you are incapacitated. Once per long rest.",
   "Darkvision 120 ft": "See 120 ft in dim light as if bright, and in darkness in shades of grey.",
@@ -408,8 +410,8 @@ Object.assign(FEAT_DESC, {
   Luck: "When you roll a natural 1 on a D20 Test, you may reroll that die once and keep the new roll.",
   "Halfling Nimbleness":"You can move through a larger creature’s space and must end your movement elsewhere.",
   "Naturally Stealthy":"A creature at least one size larger than you can provide enough obscurity for you to try to Hide.",
-  Resourceful: "Gain Heroic Inspiration whenever you finish a long rest.", Skillful: "Proficiency in one skill of your choice (included above).",
-  Versatile: "Gain an Origin feat of your choice, such as Alert, Skilled or Tough.",
+  Resourceful: "Gain Heroic Inspiration whenever you finish a long rest.", Skillful: "Choose one skill proficiency in addition to your class and background training.",
+  Versatile: "Choose an Origin feat in addition to the feat supplied by your background. Select it in the Feats section. It is a level-1 species grant, not an Ability Score Improvement.",
   "Adrenaline Rush": "Dash as a Bonus Action and gain temporary HP equal to your proficiency bonus. Uses equal your proficiency bonus and recover on either a short or long rest.",
   "Otherworldly Presence": "Know Thaumaturgy, using the same Intelligence, Wisdom, or Charisma ability chosen for your fiendish legacy.",
   "Abyssal Legacy": "Resist poison damage and know Poison Spray. At character level 3, gain Ray of Sickness; at level 5, gain Hold Person. Keep unlocked leveled spells prepared; each has a free cast recovered after a long rest, or can be cast with suitable slots. Choose Intelligence, Wisdom, or Charisma for these spells.",

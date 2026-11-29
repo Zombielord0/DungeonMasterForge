@@ -69,7 +69,7 @@ function generateCharacter(o) {
     for (const a of C.pri) { while (pts > 0 && sc[a] < 20) { sc[a]++; pts--; } if (!pts) break; }
   }
   // feats added outside level-ups (Feats tab / sheet): { n: name, l: level added, a: ability raised by 1, max }
-  const bonusFeats = (o.bonusFeats || []).filter(b => b && b.n);
+  const bonusFeats = (o.bonusFeats || []).filter(b => b && b.n && (b.source!=="humanSpecies"||humanSpeciesFeatEligible(ed,race,sub)));
   // 2024: the background's Origin feat
   const BGI = bgInfo(ed, bg), bgFeat = ed === "2024" && BGI && BGI.feat ? BGI.feat : "";
   const bgGold50 = ed === "2024" && BGI && !BGI.hb && Boolean(o.bgGold50 || o.custom?.bgGold50);
@@ -92,9 +92,24 @@ function generateCharacter(o) {
     const chosen = []; while (chosen.length < n && opts.length) { const i = r.chance(.7) ? 0 : r.int(0, opts.length - 1); chosen.push(opts.splice(i, 1)[0]); }
     chosen.forEach(s => profSk.add(s));
   };
-  if (o.custom && o.custom.skills) o.custom.skills.forEach(s => profSk.add(s));
+  const humanSkill=humanSpeciesSkillEligible(ed,race,sub);
+  let speciesBonusSkill=humanSkill&&ALL_SKILLS.includes(o.speciesBonusSkill)?o.speciesBonusSkill:"";
+  if (o.custom && o.custom.skills) {
+    const picked=[...new Set(o.custom.skills.filter(s=>ALL_SKILLS.includes(s)&&!profSk.has(s)))];
+    picked.forEach(s => profSk.add(s));
+    if(humanSkill&&!speciesBonusSkill&&picked.length>C.skills[1]){
+      const classPicks=picked.filter(s=>C.skills[0].includes(s)).slice(0,C.skills[1]);
+      if(classPicks.length===C.skills[1])speciesBonusSkill=picked.find(s=>!classPicks.includes(s))||"";
+    }
+  }
   else if (o.keepSkills) o.keepSkills.forEach(s => { if (SKILLS[s]) profSk.add(s); });
-  else { pickSkills(C.skills[0], C.skills[1]); if (R.extraSkills) pickSkills(ALL_SKILLS, R.extraSkills); }
+  else {
+    pickSkills(C.skills[0], C.skills[1]);
+    if(R.extraSkills){const before=new Set(profSk);pickSkills(ALL_SKILLS,R.extraSkills);
+      if(humanSkill)speciesBonusSkill=[...profSk].find(s=>!before.has(s))||"";
+    }
+  }
+  if(speciesBonusSkill&&!profSk.has(speciesBonusSkill))speciesBonusSkill="";
   // Skilled (an Origin feat): three more skills, picked with their own dice so other rolls stay the same
   const skilled = !bgFeat || bgFeat !== "Skilled" ? [] : o.keepSkilled ? o.keepSkilled.filter(x => SKILLS[x]) : makeRng("skilled", o.seed).shuffle(ALL_SKILLS.filter(x => !profSk.has(x))).sort((a, b) => m[SKILLS[b]] - m[SKILLS[a]]).slice(0, 3);
   skilled.forEach(x => profSk.add(x));
@@ -208,7 +223,7 @@ function generateCharacter(o) {
   const hk = hookBuild(r.pick(PC_HOOKS), hookCtx(r, pcName.split(" ")[0]));
   return {
     ...(Object.keys(subclassPrints).length?{subclassPrints}:{}),
-    seed: o.seed, method: o.method, bonus: o.bonus, name: pcName, gender, race, ed, sub, ancestry: anc, subclass, speciesSize:baseSpeciesSize(ed,race,o.speciesSize), speciesSkill: selectedSpeciesSkill || undefined, custom: !!o.custom, customData: o.custom || null, cls, bg, level: lv, align: (o.custom && o.custom.align) || r.pick(ALIGN), base, scores: sc, mods: m, rolls,
+    seed: o.seed, method: o.method, bonus: o.bonus, name: pcName, gender, race, ed, sub, ancestry: anc, subclass, speciesSize:baseSpeciesSize(ed,race,o.speciesSize), speciesSkill: selectedSpeciesSkill || undefined, speciesBonusSkill:speciesBonusSkill||undefined, custom: !!o.custom, customData: o.custom || null, cls, bg, level: lv, align: (o.custom && o.custom.align) || r.pick(ALIGN), base, scores: sc, mods: m, rolls,
     prof, saves, skills: skillVals, hp, ac, acSrc, speed: R.speed + fxSum("speed") + SB.speed + (C.f && Object.entries(C.f).some(([l, L]) => +l <= lv && L.includes("Unarmored Movement")) ? unarmoredMove(lv) : 0) + (cls === "Barbarian" && lv >= 5 ? 10 : 0) + (ed==="2024" && (cls==="Ranger" && lv>=6 || MC.some(x=>x.cls==="Ranger"&&x.lv>=6)) ? 10 : 0) + (hasFeat("Mobile") || hasFeat("Speedy") ? 10 : 0) + (hasFeat("Boon of Speed") ? 30 : 0),
     init: m.dex + initBonus + SB.init + (SB.athlete ? Math.ceil(prof / 2) : 0) + (jack && ed === "2014" ? Math.floor(prof / 2) : 0) /* 2014 Jack of All Trades counts on initiative, a Dexterity check */, initBonus, atkBonus, hbAc, hbSpeed: fxSum("speed"), hbSig: fx.length ? JSON.stringify(fx) : "",
     ...Object.fromEntries(["res", "imm", "vul", "cimm"].map(t => [t, [...new Set([...fx.filter(e => e.t === t).map(e => e.a), ...(t === "res" ? traitRes(R.traits, anc, ed) : [])])].sort()])),

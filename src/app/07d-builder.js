@@ -56,7 +56,10 @@ function cbCanNext() {
   if (CB.step === 1) return !!CB.cls;
   if (CB.step === 2) return !!CB.bg;
   if (CB.step === 3) return CB.method === "manual" || (CB.pool && AB.every(a => CB.assignIdx[a] != null));
-  if (CB.step === 4) return CB.skills.size === cbNeed();
+  if (CB.step === 4) {
+    const C=classData(CB.ed,CB.cls),locked=cbLocked(),available=CB.skills.size===cbNeed()&&[...CB.skills].every(s=>cbAllowed().has(s)&&!locked.has(s));
+    return available&&[...CB.skills].filter(s=>C.skills[0].includes(s)).length>=C.skills[1];
+  }
   return true;
 }
 function cbEnter() {
@@ -134,7 +137,7 @@ function cbBody() {
     const speciesOptions = (R.skillChoices || []).filter(s => !bgSkills(CB.ed, CB.bg).includes(s));
     return `${speciesOptions.length ? `<label class="field">Keen Senses proficiency<select data-cbspecies-skill>${speciesOptions.map(s => `<option value="${esc(s)}" ${cbSpeciesSkill() === s ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></label>` : ""}
     <p class="hint" style="margin-top:0">Already proficient from your background${R && R.skills ? " and race" : ""}: ${[...lk].join(", ")}.</p>
-    <p style="margin:0 0 8px">Pick <span class="cb-count ${CB.skills.size > need ? "over" : ""}">${CB.skills.size} / ${need}</span> more${R && R.extraSkills ? ` (${esc(CB.race)} may choose from any skill)` : ` from the ${esc(CB.cls)} list`}:</p>
+    <p style="margin:0 0 8px">Pick <span class="cb-count ${CB.skills.size > need ? "over" : ""}">${CB.skills.size} / ${need}</span> more${R && R.extraSkills ? ` (${esc(CB.race)} has ${R.extraSkills} extra skill choice${R.extraSkills===1?"":"s"}; at least ${C.skills[1]} must come from the class list)` : ` from the ${esc(CB.cls)} list`}:</p>
     <div class="cb-skills">${al.map(s => `<label class="check" style="margin-bottom:4px"><input type="checkbox" data-cbsk="${esc(s)}" ${CB.skills.has(s) ? "checked" : ""}><span><b>${esc(s)}</b> <small>${AB_NAME[SKILLS[s]]}</small></span></label>`).join("")}</div>`;
   }
   const base = cbFinal(cbBase());

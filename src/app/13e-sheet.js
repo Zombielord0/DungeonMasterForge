@@ -334,6 +334,15 @@ spFiltersSync();
       pcPersist();renderRosterMain();
       $("[data-species-sunlight]",main)?.focus();
     }
+    else if(t.hasAttribute("data-human-skill")){if(humanSpeciesSkillChange(c,t.value)){pcPersist();renderRosterMain();}}
+    else if(t.hasAttribute("data-human-feat")){
+      const name=t.value,F=humanSpeciesFeatOptions(c).find(f=>f[0]===name);if(!F)return;
+      const abs=featAbs(F).filter(a=>(+c.scores[a]||0)<20);
+      const apply=ab=>{if(humanSpeciesFeatApply(c,name,ab||"")){pcPersist();renderRosterMain();toast(name+" added as a Human starting feat");}else renderRosterMain();};
+      if(featAbs(F).length&&!abs.length){toast("No eligible ability score increase.");renderRosterMain();return;}
+      if(abs.length>1)choiceBox(name+": raise which score?","Choose the ability increased by the feat.",abs.map(a=>[a,AB_FULL[a]]),"Choose feat").then(a=>{if(a!==null)apply(a);else renderRosterMain();});
+      else apply(abs[0]||"");
+    }
     else if (t.dataset.choice) { if (t.value) { const k = t.dataset.choice,S=CHOICES[k]; if(k===REVISED_HIGH_ELF_CANTRIP||!S||!S.opts(c).some(([id])=>id===t.value)||choiceOf(c,k).includes(t.value)||choiceOf(c,k).filter(id=>S.opts(c).some(([x])=>x===id)).length>=S.n(c))return; c.choices = { ...(c.choices || {}) }; c.choices[k] = [...choiceOf(c, k), t.value]; syncGrantedSpells(c); pcRecompute(c); pcPersist(); renderRosterMain(); const f = $(`[data-choice="${CSS.escape(k)}"]`, main); if (f) f.focus(); } }
     else if (t.dataset.mi) { if (t.value) { const k = "Feat: Magic Initiate"; c.choices = { ...(c.choices || {}) }; let L = choiceOf(c, k); if (t.dataset.mi === "list") L = [`list:${t.value}`]; else L = [...L, `${t.dataset.mi}:${t.value}`]; c.choices[k] = [...new Set(L)]; syncGrantedSpells(c); pcRecompute(c); pcPersist(); renderRosterMain(); } }
     else if (t.dataset.concset !== undefined) { const v = t.value.trim().slice(0, 60); if (v) { concStart(c, v); pcPersist(); renderRosterMain(); } }
