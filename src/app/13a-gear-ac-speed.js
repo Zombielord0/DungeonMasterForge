@@ -29,6 +29,8 @@ function applyCoreSkillChoices(c){
     if(s.humanSkilledGranted){s.p=false;s.x=false;delete s.humanSkilledGranted;}
     if(s.tomeChoiceGranted){s.p=false;s.x=false;delete s.tomeChoiceGranted;}
     if(s.efotaVersatilityGranted){s.p=false;s.x=false;delete s.efotaVersatilityGranted;}
+    if(s.gearAcumenExpert){s.x=false;delete s.gearAcumenExpert;}
+    if(s.gearAcumenGranted){s.p=false;s.x=false;delete s.gearAcumenGranted;}
   }
   if(characterSubclassLevel(c,"Bard","College of Lore")>=3){const options=new Set(CHOICES["Lore Bonus Proficiencies"].opts(c).map(x=>x[0]));for(const name of [...new Set(choiceOf(c,"Lore Bonus Proficiencies"))].filter(n=>options.has(n)).slice(0,3)){const s=c.skills.find(x=>x.s===name);if(s&&!s.p){s.p=true;s.loreGranted=true;}}}
   const skills=c.skills||[],choose=(name,flag)=>{const s=skills.find(x=>x.s===name);if(s&&!s.p){s.p=true;s[flag]=true;}};
@@ -65,6 +67,11 @@ function applyCoreSkillChoices(c){
   }
   if(revisedEberronSpecies(c,"kalashtar")&&ALL_SKILLS.includes(c.efotaDreamSkill))choose(c.efotaDreamSkill,"tomeChoiceGranted");
   if(revisedEberronSpecies(c,"khoravar")&&ALL_SKILLS.includes(c.efotaVersatility))choose(c.efotaVersatility,"efotaVersatilityGranted");
+  for(const skill of gearAcumenValues(c))if(ALL_SKILLS.includes(skill))choose(skill,"gearAcumenGranted");
+  if(tomeLineage(c,"gearforged","Human Chassis")){
+    const selected=gearAcumenExpertise(c),s=skills.find(x=>x.s===selected&&x.p&&!x.x);
+    if(s){s.x=true;s.gearAcumenExpert=true;}
+  }
   if(edOf(c)!=="2024")return;
   const apply=(key,flag,attr,cls,level,eligible)=>{
     if((cls==="Wizard"?classFeatureLevel(c,cls):clsLv(c,cls))<level)return;

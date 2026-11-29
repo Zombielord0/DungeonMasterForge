@@ -1055,6 +1055,7 @@ function pcResources(c) {
   if(tomeLineage(c,"darakhul","Dragonborn Heritage"))add("tomeCorruptedBite","Corrupted Bite",1,"long");
   if(tomeLineage(c,"darakhul","Trollkin Heritage"))add("tomeRegenerativeBite","Regenerative Bite",1,"long");
   if(tomeLineage(c,"gearforged","Gnome Chassis"))add("tomeQuickFix","Quick Fix",1,"short");
+  if(tomeLineage(c,"gearforged","Human Chassis"))add("tomeInspiredIngenuity","Inspired Ingenuity",1,"short");
   if(tomeLineage(c,"darakhul","Derro Heritage")&&!R.some(r=>r.key==="tomeCalculatingInsanity"))add("tomeCalculatingInsanity","Calculating Insanity",Math.max(1,m.cha),"long");
   add("hd", `Hit dice (${[...new Set(c.hdList || [c.hd])].map(d => "d" + d).join(" + ")})`, TLV, "hd");
   if (ed==="2024"&&clsLv(c,"Death Knight")) add("deathCoil", "Death Coil dice", Math.max(1,1+m.cha), "long");
@@ -1205,6 +1206,10 @@ function pcAbilities(c) {
       else add("Begin next Charge turn","Start of your turn","Confirm a new turn before making another Charge.",null,"Minotaur");
     }
     if(tomeLineage(c,"gearforged","Gnome Chassis")&&c.hpCur!==""&&c.hpCur!=null&&+c.hpCur<c.hp/2)add("Quick Fix","Bonus action","While below half maximum HP, gain "+prof+" temporary HP; existing temporary HP does not stack.","tomeQuickFix","Gnome Chassis");
+    if(tomeLineage(c,"gearforged","Human Chassis")){
+      add("Inspired Ingenuity","Reaction","After rolling 9 or lower on an ability check, change that d20 result to 10. Confirm the original roll and resolve the corrected check.", "tomeInspiredIngenuity","Human Chassis");
+      if(gearAcumenExpertise(c).startsWith("tool:"))add("Adaptable Acumen tool check","Ability check","Choose the ability for "+gearAcumenExpertise(c).slice(5)+"; add twice your proficiency bonus.",null,"Human Chassis");
+    }
     if(tomeLineage(c,"gearforged","Kobold Chassis"))add("Clutch Aide","Bonus action","Take the Help action; resolve the eligible recipient and task at the table.",null,"Kobold Chassis");
     if(tomeLineage(c,"darakhul","Derro Heritage")&&!c.armorUntrained&&!isActive(c,"Rage")&&(ed==="2024"||c.prepared?.some(p=>p.n==="True Strike"&&p.reference&&p.sources?.some(s=>s.free==="tomeCalculatingInsanity"))))add("Record Calculating Insanity","Bonus action","Use Charisma and the original 2014 True Strike rules. Record a bonus-action cast resolved at the table; the 2024 spell has a different effect.", "tomeCalculatingInsanity","Derro Heritage");
     if(tomeLineage(c,"darakhul","Halfling Heritage"))add("Ill Fortune","When attacked","When an attacker rolls a natural 20 against you, it must reroll and use the new roll. If that attack misses, it takes "+Math.max(2,2*m.con)+" necrotic damage.",null,"Halfling Heritage");
@@ -2243,6 +2248,13 @@ const ACT = {
     return "Treat the confirmed save as successful. Recover after "+c.efotaLethargyRests+" long rest(s).";
   }},
 
+  "Inspired Ingenuity":{kind:"instant",choices:()=>Array.from({length:9},(_,i)=>[String(i+1),"Confirm original d20: "+(i+1)]),use:(c,ch)=>{
+    const increase=10-Number(ch);return "Treat the confirmed d20 as 10: increase that ability check total by "+increase+". Other modifiers remain unchanged.";
+  }},
+  "Adaptable Acumen tool check":{kind:"instant",choices:()=>AB.map(ab=>[ab,AB_FULL[ab]]),use:(c,ab)=>{
+    const tool=gearAcumenExpertise(c).slice(5),result=rollD20(c,tool+" ("+AB_FULL[ab]+")",c.mods[ab]+2*c.prof,"check",ab,{proficient:true,markTool:tool});
+    return result.fail?"Check automatically fails.":tool+" check: "+result.total+".";
+  }},
   "Quick Fix":{kind:"instant",use:c=>{
     const gained=giveTemp(c,c.prof);
     return gained?"Gain "+c.prof+" temporary HP.":"Keep your existing "+c.hpTemp+" temporary HP.";

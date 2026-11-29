@@ -1970,6 +1970,22 @@ const { chromium } = require("playwright");
     });
     for(const r of tomeMartialAudit)assert.ok(r.selected&&r.removed&&r.armor,r.ed+" "+r.id);
     console.log("PASS Tome of Heroes martial and armor training");
+    const gearAcumenAudit=await page.evaluate(()=>{
+      return ["2014","2024"].map(ed=>{
+        const race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="book-toh_gearforged");
+        const c=pcEnsure(generateCharacter({seed:"ACUMEN",ed,race,sub:"Human Chassis",level:5,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));
+        const opts=gearAcumenOptions(c),skill=opts.find(([id])=>ALL_SKILLS.includes(id))[0],tool=opts.find(([id])=>id.startsWith("tool:"))[0];
+        c.choices={...c.choices,"Adaptable Acumen":[skill,tool],"Adaptable Acumen expertise":[skill]};pcRecompute(c);
+        const saved=pcEnsure(JSON.parse(JSON.stringify(c))),trained=saved.skills.find(s=>s.s===skill),skillExpert=trained.p&&trained.x&&trained.v===saved.mods[trained.ab]+2*saved.prof;
+        const toolOwned=profInfo(saved).tools.includes(tool.slice(5)+" (Adaptable Acumen)");
+        saved.choices["Adaptable Acumen expertise"]=[tool];pcRecompute(saved);
+        const toolExpert=gearAcumenExpertise(saved)===tool&&pcAbilities(saved).some(a=>a.name==="Adaptable Acumen tool check")&&!saved.skills.find(s=>s.s===skill).x;
+        const bad=actRun(saved,"Inspired Ingenuity","10"),good=actRun(saved,"Inspired Ingenuity","4"),used=saved.used.tomeInspiredIngenuity;pcRest(saved,"short");
+        return {ed,skillExpert,toolOwned,toolExpert,invalid:bad==="That option is unavailable.",reaction:good.includes("by 6")&&used===1&&saved.used.tomeInspiredIngenuity===0};
+      });
+    });
+    for(const r of gearAcumenAudit)for(const [k,v] of Object.entries(r))if(k!=="ed")assert.ok(v,r.ed+" "+k);
+    console.log("PASS Gearforged Human Chassis skill/tool expertise and Inspired Ingenuity");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

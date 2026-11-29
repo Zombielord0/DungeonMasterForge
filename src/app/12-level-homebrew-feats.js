@@ -740,6 +740,7 @@ function profInfo(c) {
   if(CHOICES["Specialized Design tool"].n(c)&&CHOICES["Specialized Design tool"].opts(c).some(([id])=>id===design))tools.push(design+" (Specialized Design)");
   if(revisedEberronSpecies(c,"khoravar")&&c.efotaVersatility?.startsWith("tool:")&&LEGACY_GITH_TOOLS.includes(c.efotaVersatility.slice(5)))tools.push(c.efotaVersatility.slice(5)+" (Skill Versatility)");
   for(const [key] of TOME_TOOL_CHOICES){const rule=CHOICES[key],selected=choiceOf(c,key)[0];if(rule.n(c)&&rule.opts(c).some(([id])=>id===selected))tools.push(selected+" ("+key+")");}
+  for(const value of gearAcumenValues(c))if(value.startsWith("tool:"))tools.push(value.slice(5)+" (Adaptable Acumen)");
   return { armor, weapons, tools, langs, picks };
 }
 function profSecHTML(c) {
@@ -751,7 +752,7 @@ function profSecHTML(c) {
     ${row("Languages", esc(P.langs.join(", ")) + (P.picks.length ? `, plus ${esc(P.picks.join(" and "))}` : ""))}
     ${humanSpeciesSkillHTML(c)}
     ${halfElfSkillChoicesHTML(c)}
-    ${TOME_SKILL_CHOICES.map(([key])=>choiceHTML(c,key)).join("")}${[...TOME_TOOL_CHOICES,...TOME_MARTIAL_CHOICES].map(([key])=>choiceHTML(c,key)).join("")}${choiceHTML(c,"Storied Culture")}${choiceHTML(c,"Mental Fortitude")}${choiceHTML(c,"Specialized Design tool")}
+    ${TOME_SKILL_CHOICES.map(([key])=>choiceHTML(c,key)).join("")}${[...TOME_TOOL_CHOICES,...TOME_MARTIAL_CHOICES].map(([key])=>choiceHTML(c,key)).join("")}${choiceHTML(c,"Storied Culture")}${choiceHTML(c,"Mental Fortitude")}${choiceHTML(c,"Specialized Design tool")}${choiceHTML(c,"Adaptable Acumen")}${choiceHTML(c,"Adaptable Acumen expertise")}${gearAcumenExpertise(c).startsWith("tool:")?`<p class="hint">Double proficiency: ${esc(gearAcumenExpertise(c).slice(5))}. Roll the tool check from Abilities.</p>`:""}
     ${choiceHTML(c,"Origin languages")}${choiceHTML(c,"Legacy extra language")}
     ${choiceHTML(c,"Artisan\'s Gift")}
     ${choiceHTML(c,"Dwarven tool proficiency")}${choiceHTML(c,"Decadent Mastery proficiency")}${choiceHTML(c,"Decadent Mastery language")}

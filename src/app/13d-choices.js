@@ -568,6 +568,28 @@ function humanSkilledOptions(c){
     ...choiceOf(c,"Feat: Crafter"),...choiceOf(c,"Feat: Musician"),...choiceOf(c,"Feat: Skilled"),...backgroundSelectionEffects(c).tool].filter(Boolean).join("; "));
   return opt3([...(c.skills||[]).filter(s=>!s.p||s.humanSkilledGranted).map(s=>s.s),...LEGACY_GITH_TOOLS.filter(tool=>!known.includes(normalize(tool))).map(tool=>["tool:"+tool,tool+" (tool)"])]);
 }
+function gearAcumenOptions(c){
+  const norm=s=>String(s||"").toLowerCase().replaceAll("’","'");
+  const known=norm([c.toolsChosen,bgInfo(edOf(c),c.bg)?.tools,CLASS_TOOLS[c.cls],...(c.multi||[]).map(x=>MC_TOOLS[x.cls]),...choiceOf(c,"Feat: Crafter"),...choiceOf(c,"Feat: Musician"),...choiceOf(c,"Feat: Skilled"),...backgroundSelectionEffects(c).tool].filter(Boolean).join("; "));
+  return opt3([...(c.skills||[]).filter(s=>!s.p||s.gearAcumenGranted).map(s=>s.s),...LEGACY_GITH_TOOLS.filter(tool=>!known.includes(norm(tool))).map(tool=>["tool:"+tool,tool+" (tool)"])]);
+}
+function gearAcumenValues(c){
+  if(!tomeLineage(c,"gearforged","Human Chassis"))return [];
+  const allowed=new Set(gearAcumenOptions(c).map(x=>x[0]));
+  return [...new Set(choiceOf(c,"Adaptable Acumen"))].filter(x=>allowed.has(x)).slice(0,2);
+}
+function gearAcumenExpertiseOptions(c){
+  const norm=s=>String(s||"").toLowerCase().replaceAll("’","'");
+  const known=norm([c.toolsChosen,...profInfo(c).tools].join("; "));
+  return opt3([...(c.skills||[]).filter(s=>s.p&&!s.x||s.gearAcumenExpert).map(s=>s.s),...LEGACY_GITH_TOOLS.filter(tool=>known.includes(norm(tool))).map(tool=>["tool:"+tool,tool+" (tool)"])]);
+}
+function gearAcumenExpertise(c){
+  if(!tomeLineage(c,"gearforged","Human Chassis"))return "";
+  const pick=choiceOf(c,"Adaptable Acumen expertise")[0];
+  return gearAcumenExpertiseOptions(c).some(([id])=>id===pick)?pick:"";
+}
+CHOICES["Adaptable Acumen"]={label:"Adaptable Acumen · two skills or tools",n:c=>tomeLineage(c,"gearforged","Human Chassis")?2:0,opts:gearAcumenOptions};
+CHOICES["Adaptable Acumen expertise"]={label:"Adaptable Acumen · double proficiency",n:c=>tomeLineage(c,"gearforged","Human Chassis")?1:0,opts:gearAcumenExpertiseOptions};
 function humanSkilledValues(c){
   if(!scopedHumanFeat(c,"Skilled"))return [];
   const allowed=new Set(humanSkilledOptions(c).map(o=>o[0]));
