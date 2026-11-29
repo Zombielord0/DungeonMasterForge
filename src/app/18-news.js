@@ -2,6 +2,10 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-revised-ebberon-defense", date: "2026-11-29", title: "Revised Eberron and supplemental defenses", go: "roster", items: [
+    "Kalashtar receive their mental save advantages and level-based telepathy range. Revised Warforged receive Integrated Protection and poison defenses.",
+    "Changeling, Shifter and Warforged skill choices and Warforged tool selection are available. Recorded supplemental damage resistances now appear on sheets."
+  ] },
   { id: "2026-11-29-tome-heritage-actions", date: "2026-11-29", title: "Gearforged and Darakhul heritage actions", go: "roster", items: [
     "Gnome Chassis characters can select Mental Fortitude and use Quick Fix below half HP. Kobold Chassis characters have a bonus-action Help reminder.",
     "Dragonborn, Trollkin and Ravenfolk Darakhul have dedicated bite actions, resource tracking where applicable, and guidance for damage, healing and Dodge."

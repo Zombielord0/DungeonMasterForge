@@ -1782,6 +1782,27 @@ const { chromium } = require("playwright");
       assert.match(x.clutch,/bonus action/);assert.match(x.corrupt,/5 necrotic damage/);assert.match(x.blocked,/Not enough/);assert.deepEqual([x.short,x.long],[1,0]);assert.match(x.regen,/half the actual damage/);assert.equal(x.regenSpent,1);assert.match(x.flight,/Dodge as a reaction/);
     }
     console.log("PASS Tome Gearforged and Darakhul heritage actions");
+    const revisedDefenseAudit=await page.evaluate(()=>{
+      const build=(id,level=5)=>{const ed="2024",race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id===id);if(!race)throw Error("Missing species "+id);const sub=Object.keys(PC_RACES[ed][race].subs||{})[0]||"none";return pcEnsure(generateCharacter({seed:"SUPPLEMENTAL-DEFENSE",ed,race,sub,level,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      const defenses=[["reference-rthw-species-dhampir","necrotic"],["reference-wow-species-earthen","poison"],["reference-lfl-species-flamekin","fire"],["reference-wow-species-forsaken","necrotic"],["reference-wow-species-mechagnome","poison"],["reference-lfl-species-rimekin","cold"],["reference-wow-species-vulpera","fire"],["reference-efota-kalashtar","psychic"],["reference-efota-warforged","poison"],["book-toh_satarre","necrotic"],["book-toh_gearforged","poison"]].map(([id,type])=>{const c=build(id);const copy=pcEnsure(JSON.parse(JSON.stringify(c)));pcLevelTo(copy,6);return [id,c.res.includes(type),copy.res.includes(type)];});
+      const k=build("reference-efota-kalashtar"),w=build("reference-efota-warforged");
+      const dual=["wis","cha","int"].map(ab=>rollState(k,"save",ab).adv.includes("Dual Mind"));
+      const telepathy=speciesSenses(k).some(s=>s.includes("Mind Link 50 ft"));
+      const protection=pcAC(w).src.includes("Integrated Protection +1"),poison=speciesSaveSources(w,"con","poisoned");
+      const picks=[["reference-efota-changeling","Changeling Instincts"],["reference-efota-shifter","Bestial Instincts"],["reference-efota-warforged","Specialized Design skill"]].map(([id,key])=>{
+        const c=build(id),rule=CHOICES[key],names=rule.opts(c).slice(0,rule.n(c)).map(x=>x[0]);c.choices={...c.choices,[key]:names};pcRecompute(c);
+        const owned=names.every(n=>c.skills.find(s=>s.s===n)?.tomeChoiceGranted),copy=pcEnsure(JSON.parse(JSON.stringify(c)));pcLevelTo(copy,6);pcRecompute(copy);
+        const retained=names.every(n=>copy.skills.find(s=>s.s===n)?.p);copy.choices[key]=[];pcRecompute(copy);
+        return [key,names.length,rule.n(c),owned,retained,names.every(n=>!copy.skills.find(s=>s.s===n)?.p)];
+      });
+      w.choices={...w.choices,"Specialized Design tool":["Smith's tools"]};
+      const tool=CHOICES["Specialized Design tool"].opts(w)[0][0];w.choices["Specialized Design tool"]=[tool];
+      return {defenses,dual,telepathy,protection,poison,picks,tool:profInfo(w).tools.includes(tool+" (Specialized Design)")};
+    });
+    for(const [id,initial,reload] of revisedDefenseAudit.defenses)assert.ok(initial&&reload,id+" resistance");
+    assert.deepEqual(revisedDefenseAudit.dual,[true,true,false]);assert.ok(revisedDefenseAudit.telepathy&&revisedDefenseAudit.protection&&revisedDefenseAudit.tool);assert.deepEqual(revisedDefenseAudit.poison,["Construct Resilience"]);
+    for(const [key,count,expected,owned,retained,removed] of revisedDefenseAudit.picks){assert.equal(count,expected,key);assert.ok(owned&&retained&&removed,key);}
+    console.log("PASS revised Eberron choices, saves, armor and supplemental damage resistances");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

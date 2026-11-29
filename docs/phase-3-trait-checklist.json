@@ -2740,7 +2740,8 @@
           "name": "Dragonborn Heritage",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46307865231 (1d12b5e); tomeHeritageAudit tests bite action, level-based extra damage guidance, use restriction and long-rest recovery."
         }
       ]
     },
@@ -2755,7 +2756,8 @@
           "name": "Drow Heritage",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46307865231 (1d12b5e); tomeSpellsReactions tests critical poison bite damage at level 11, usage limit and short-rest recovery."
         }
       ]
     },
@@ -2802,7 +2804,8 @@
           "name": "Gnome Heritage",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46307865231 (1d12b5e); tomeSpellsReactions tests Magical Hunger temporary HP and nonstacking."
         }
       ]
     },
@@ -2847,7 +2850,8 @@
           "name": "Kobold Heritage",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46307865231 (1d12b5e); tomeSpellsReactions tests Devious Bite damage; triggering attack advantage confirmed manually."
         }
       ]
     },
@@ -2862,7 +2866,8 @@
           "name": "Ravenfolk",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46307865231 (1d12b5e); tomeHeritageAudit tests bite attack and Dodge reaction guidance; surprise and timing confirmed manually."
         }
       ]
     },
@@ -2877,7 +2882,8 @@
           "name": "Tiefling Heritage",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46307865231 (1d12b5e); tomeSpellsReactions tests Necrotic Rebuke damage and rest recovery; target condition manual."
         }
       ]
     },
@@ -2892,7 +2898,8 @@
           "name": "Trollkin Heritage",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46307865231 (1d12b5e); tomeHeritageAudit tests Regenerative Bite attack and resource usage; target damage/healing manual."
         }
       ]
     },
@@ -3156,7 +3163,8 @@
           "name": "Gnome Chassis",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46307865231 (1d12b5e); tomeHeritageAudit tests chosen magic save ability, persistence/removal, HP threshold, temporary HP and short-rest recharge."
         }
       ]
     },
@@ -3186,7 +3194,8 @@
           "name": "Kobold Chassis",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46307865231 (1d12b5e); tomeHeritageAudit tests bonus-action Help guidance; Resourceful remains open."
         }
       ]
     },
