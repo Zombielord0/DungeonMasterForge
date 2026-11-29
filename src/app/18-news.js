@@ -4,6 +4,7 @@
 const NEWS = [
   { id: "2026-11-29-live-pulse", date: "2026-11-29", title: "Faster live updates, and a lighter load on the server", items: [
     "Changes from other people in your campaign (character sheets, chat, homebrew, the Journal and the turn order) now show up within a few seconds, without refreshing and without extra pop-ups.",
+    "Fixed: changes to a character whose sheet was open on someone's screen could be held back for a long time, sometimes with a “someone else changed this sheet” question. They now come through within seconds.",
     "Behind the scenes the Forge now checks a tiny change counter instead of asking for everything over and over, and several Forge tabs in one browser share one check.",
     "If nobody touches the page for 10 minutes it stops checking, and catches up the moment you come back. Players' turn order keeps updating during a fight."
   ] },

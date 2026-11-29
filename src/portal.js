@@ -22,7 +22,7 @@ const PLAYER_VIEWS = ["character", "roster", "compendium", "spells", "feats", "i
 
 const S = {
   user: null, campaigns: [], camp: null,
-  synced: new Map(),   // character id -> { v: version, json: last saved JSON }
+  synced: new Map(),   // character id -> { v: version, json: last saved JSON, keys sorted (sameJSON) }
   owners: new Map(),   // character id -> { id, name }
   since: null, saveTimer: null, busy: false, again: false,
   members: [], activity: [], renderPending: false,
@@ -503,8 +503,14 @@ function incoming(ch) {
   if (ch && ch.data && typeof ch.data === "object") ch.data = pcIncoming(ch.data);
   return ch;
 }
+/* A character as text with its keys sorted, for "has it changed?". The database (jsonb) keeps keys in its own order and an
+   open sheet rebuilds attacks, feats and modifiers in the app's order, so a plain JSON.stringify called the same sheet
+   "changed": the page then re-saved every sheet it showed and held back every update to it (owner, 2026-11-29). */
+function sameJSON(v) {
+  return JSON.stringify(v, (k, x) => x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(key => [key, x[key]])) : x);
+}
 function remember(ch) {
-  S.synced.set(ch.id, { v: ch.version, json: JSON.stringify(ch.data) });
+  S.synced.set(ch.id, { v: ch.version, json: sameJSON(ch.data) });
   if (ch.ownerId) S.owners.set(ch.id, { id: ch.ownerId, name: ch.ownerName });
 }
 
@@ -530,7 +536,7 @@ async function flush() {
     for (const c of PCS.roster.slice()) {
       if (!c || !c.id) continue;
       ids.add(c.id);
-      const json = JSON.stringify(c), s = S.synced.get(c.id);
+      const json = sameJSON(c), s = S.synced.get(c.id);
       if (s && s.json === json) continue;
       if (!s) {
         const r = await api(campPath("characters"), { method: "POST", body: { id: c.id, data: c } });
@@ -602,7 +608,7 @@ async function poll() {
     if (s && ch.version <= s.v) continue;
     // Only take the newer copy if there's nothing unsaved here; otherwise the
     // next save hits the clash warning and the person chooses.
-    if (!local || !s || JSON.stringify(local) === s.json) { incoming(ch); remember(ch); replaceLocal(ch.data); changed = true; }
+    if (!local || !s || sameJSON(local) === s.json) { incoming(ch); remember(ch); replaceLocal(ch.data); changed = true; }
   }
   for (const id of r.data.deleted) {
     if (!S.synced.has(id)) continue;
