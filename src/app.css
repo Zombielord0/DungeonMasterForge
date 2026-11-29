@@ -1122,12 +1122,21 @@ nav a[data-view=whispers]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.
 .news-panel{max-height:min(75vh,640px);max-height:min(calc(100dvh - 76px - env(safe-area-inset-bottom)),640px)}
 /* the sheet's jump bar and the Spells filter button are phone-only */
 .sheet-jump,#spFiltersBtn,#itFiltersBtn{display:none}
+#sheetJumpLinks{display:contents}
+#pcOut:not([hidden])~.sheet-jump:not(:has(#fightSheetReturn:not([hidden]))),
+.sheet-jump:not(:has([data-jump],#fightSheetReturn:not([hidden]))){display:none}
+#fightSheetReturn:not([hidden]){flex:0 0 auto;min-height:40px;white-space:nowrap}
+@media (min-width:601px){
+  .sheet-jump:has(#fightSheetReturn:not([hidden])){display:flex;position:sticky;top:var(--hdr-live,72px);z-index:15;padding:6px 0 10px;background:var(--well)}
+  .sheet-jump a{display:none}
+}
 .tlayout>*,.layout>*{min-width:0} /* grid columns may shrink below their content (the jump bar scrolls instead) */
 @media (max-width:600px){
   :root{--hdr-h:52px}
   .sheet-jump{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;position:sticky;top:var(--hdr-h);z-index:15;margin:0 -12px 10px;padding:8px 12px;background:var(--noise),linear-gradient(rgba(22,24,40,.96),rgba(12,13,24,.96));border-bottom:1px solid rgba(255,170,80,.18);transition:top .22s ease}
   .sheet-jump::-webkit-scrollbar{display:none}
   .hdr-away .sheet-jump{top:0}
+  #fightSheetReturn:not([hidden]){position:sticky;left:0;z-index:1;min-height:44px}
   .sheet-jump a{flex:0 0 auto;min-height:40px;display:inline-flex;align-items:center;padding:6px 12px;border:1px solid #2a2a3a;border-radius:20px;color:#e3dbcb;font-size:14px;cursor:pointer;user-select:none;background:rgba(0,0,0,.25);text-decoration:none}
   #sec-hp,#sec-attacks,#sec-spells,#sec-gear,#sec-notes{scroll-margin-top:calc(var(--hdr-h) + 64px)}
   #spFiltersBtn{display:block;margin-bottom:10px}
@@ -1475,7 +1484,7 @@ nav a[data-view=requests]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.
   .fight-bar:not([hidden]){position:fixed;left:0;right:0;bottom:var(--mobile-nav-space);z-index:34;display:flex;align-items:center;gap:8px;
     padding:8px max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));background:var(--noise),linear-gradient(rgba(30,33,50,.97),rgba(18,20,34,.98));
     border-top:1px solid rgba(255,170,80,.35);box-shadow:0 -6px 18px rgba(0,0,0,.6)}
-  .fight-now{flex:1 1 auto;min-width:0;min-height:44px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;background:none;border:none;color:var(--text);text-align:left;cursor:pointer;padding:0 4px}
+  .fight-bar .fight-now{flex:1 1 auto;min-width:0;min-height:44px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;background:none;border:none;color:var(--text);text-align:left;cursor:pointer;padding:0 4px}
   .fight-round{font-family:Cinzel,serif;font-size:12px;color:var(--gold2)}
   .fight-who{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   .fight-bar .btn.primary{flex:0 0 auto;min-height:44px}
@@ -1640,13 +1649,14 @@ html.map-running{overflow:hidden}
 /* ======================= The fight window (2026-11-25; 05b-fight.js) ======================= */
 html.fight-open{overflow:hidden}
 .fight-win{position:fixed;inset:0;z-index:62;background:#07080d;display:flex;flex-direction:column;gap:8px;padding:10px 12px;overflow:hidden}
+.fight-win[hidden]{display:none}
 .fight-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-family:Cinzel,serif;color:var(--gold2);font-size:17px} /* not .fight-bar: that's the phone's fight bar */
 .fight-top .muted{font-family:inherit;font-size:14px}
 .fight-win .pc-init{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .fight-win .pc-init input{width:60px}
 .fight-rem{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#3a2410;border:1px solid #c46d22;border-radius:5px;padding:8px 12px;font-size:16px}
 .fight-ok{background:linear-gradient(#5d8a4a,#35552a)!important;color:#fff!important}
-.fight-cols{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr) minmax(0,300px);gap:10px}
+.fight-cols{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,min(34vw,430px)) minmax(0,1fr) minmax(0,min(24vw,300px));gap:10px}
 .fight-cols>.card{margin:0;overflow:auto;min-height:0}
 .fight-cols h3{margin:0 0 8px;font:600 13px Cinzel,serif;color:var(--gold2);letter-spacing:.06em}
 .fight-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:start;padding:7px 6px;border-bottom:1px solid #24231d;border-radius:4px}
@@ -1670,6 +1680,11 @@ html.fight-open{overflow:hidden}
 .fight-dmg input{width:52px;padding:2px 4px}
 .fight-stats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .fight-stats span{background:var(--well);border:1px solid #000;border-radius:3px;padding:3px 8px;font-size:14px}
+.fight-character{overflow-wrap:anywhere}
+.fight-character-top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin-bottom:8px}
+.fight-character-top p{margin:0}
+.fight-character .abil{grid-template-columns:repeat(auto-fit,minmax(58px,1fr))}
+.fight-features summary{cursor:pointer}
 .fight-add{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
 .fight-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;align-items:end;margin-bottom:6px}
 .fight-form label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}

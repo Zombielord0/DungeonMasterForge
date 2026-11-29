@@ -4,7 +4,7 @@
    It sits on <body> over any tab (the Dungeon Map's Run this fight opens it there) and runs the encounter's own
    handlers itself (encClick for data-ea, onEncField for data-ef), so those buttons and fields work in it unchanged.
    Design: docs/superpowers/specs/2026-11-25-fight-window-design.md. Check: npm run test:fight. */
-const FIGHT = { eid: null, sel: null };
+const FIGHT = { eid: null, sel: null, sheet: null };
 const FIGHT_ENDS = [["removed", "Until removed"], ["saveEnd", "Save at the end of each of its turns"], ["saveStart", "Save at the start of each of its turns"], ["rounds", "After a number of rounds"], ["endNext", "At the end of its next turn"], ["startNext", "At the start of its next turn"]];
 const FIGHT_ABS = [["str", "STR"], ["dex", "DEX"], ["con", "CON"], ["int", "INT"], ["wis", "WIS"], ["cha", "CHA"]];
 const fightConds = () => [...CONDS.map(([k, l]) => [k, l]), ["exhaustion", "Exhaustion"]];
@@ -166,21 +166,53 @@ function fightChip(e, w, cd) {
   const why = [cd.save && cd.save.ab ? `${cd.save.ab.toUpperCase()} ${cd.save.dc || ""}`.trim() : "", cd.ends === "rounds" && cd.untilRound ? `until round ${cd.untilRound}` : cd.ends === "endNext" ? "ends end of its next turn" : cd.ends === "startNext" ? "ends start of its next turn" : "", cd.src && cd.src.spell ? cd.src.spell : "", cd.src && cd.src.name ? cd.src.name : ""].filter(Boolean).join(" · ");
   return `<span class="fight-chip" title="${esc(why)}">${esc(fightCondLabel(cd.k))}${why ? ` <small>${esc(why)}</small>` : ""}<button type="button" class="fight-x" data-frm="${esc(cd.id)}" data-fwho="${esc(w.key)}" aria-label="Remove ${esc(fightCondLabel(cd.k))} from ${esc(w.name)}">✕</button></span>`;
 }
+function fightCharacterHP(pc) {
+  const max = +pc.hp || 0, current = pc.hpCur;
+  return current == null || current === "" || !Number.isFinite(+current) ? max : +current;
+}
 function fightRowHTML(c, e, w, turnKey) {
   const conds = fightCondList(e, w);
   let hp, max, ac, extra = "", conc = null;
   if (w.t === "foe") { hp = w.m.hp; max = w.m.max; ac = w.m.ac; conc = w.m.conc && w.m.conc.spell; if(w.m.fungal)extra='<span class="fight-chip">Fungal Infestation ally</span>'; }
-  else if (w.pc) { max = +w.pc.hp || 0; hp = w.pc.hpCur === undefined || w.pc.hpCur === "" || isNaN(+w.pc.hpCur) ? max : +w.pc.hpCur; ac = w.pc.ac; conc = w.pc.conc && w.pc.conc.spell; const D = w.pc.death || {}; if (hp === 0) extra = `<span class="fight-chip down">${D.dead ? "Dead" : D.stable ? "Stable" : `Dying ${+D.s || 0}✓ ${+D.f || 0}✗`}</span>`; }
+  else if (w.pc) { max = +w.pc.hp || 0; hp = fightCharacterHP(w.pc); ac = w.pc.ac; conc = w.pc.conc && w.pc.conc.spell; const D = w.pc.death || {}; if (hp === 0) extra = `<span class="fight-chip down">${D.dead ? "Dead" : D.stable ? "Stable" : `Dying ${+D.s || 0}✓ ${+D.f || 0}✗`}</span>`; }
   const pct = max ? Math.max(0, Math.min(100, Math.round(hp / max * 100))) : 0;
   const quick = `<select data-fqk="${esc(w.key)}" aria-label="Add a condition to ${esc(w.name)}"><option value="">+ Condition</option>${fightConds().map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select>`;
   const dmg = w.t === "foe" ? `<div class="fight-dmg"><input type="number" min="0" data-amt="${esc(w.m.id)}" placeholder="0" aria-label="Amount for ${esc(w.name)}"><button class="btn sm danger" type="button" data-ea="dmg" data-eid="${esc(e.id)}" data-mid="${esc(w.m.id)}" title="Damage">−</button><button class="btn sm" type="button" data-ea="heal" data-eid="${esc(e.id)}" data-mid="${esc(w.m.id)}" title="Heal">+</button></div>`
     : w.pc ? `<div class="fight-dmg"><input type="number" min="0" data-pgamt="${esc(w.pc.id)}" placeholder="0" aria-label="Amount for ${esc(w.name)}"><button class="btn sm danger" type="button" data-pg="damage" data-pc="${esc(w.pc.id)}" title="Damage">−</button><button class="btn sm" type="button" data-pg="heal" data-pc="${esc(w.pc.id)}" title="Heal">+</button></div>` : "";
   return `<div class="fight-row ${w.t} ${turnKey === w.key ? "cur" : ""} ${FIGHT.sel === w.key ? "sel" : ""} ${hp <= 0 && max ? "down" : ""}">
     <div class="fight-init">${w.init === null ? "–" : w.init}</div>
-    <div class="fight-main"><button type="button" class="fight-name" data-fsel="${esc(w.key)}">${esc(w.name)}</button>
+    <div class="fight-main"><button type="button" class="fight-name" data-fsel="${esc(w.key)}" aria-controls="fightDetails" aria-pressed="${FIGHT.sel === w.key}">${esc(w.name)}</button>
       ${max ? `<div class="hpbar"><span style="width:${pct}%"></span></div>` : ""}
       <div class="fight-chips">${extra}${conc ? `<span class="fight-chip conc">◎ ${esc(conc)}</span>` : ""}${conds.map(cd => fightChip(e, w, cd)).join("")}${w.t === "foe" && w.m.cond ? `<span class="fight-chip note">${esc(w.m.cond)}<button type="button" class="fight-x" data-frm="note" data-fwho="${esc(w.key)}" aria-label="Clear the note">✕</button></span>` : ""}${quick}</div></div>
     <div class="fight-side">${ac !== undefined ? `AC ${esc(ac)}` : ""}${max ? ` · ${hp}/${max} HP` : w.t === "pc" ? "no saved sheet" : ""}${dmg}</div></div>`;
+}
+function fightCharacterHTML(pc) {
+  const signed = value => value != null && value !== "" && Number.isFinite(+value) ? sgn(+value) : "—";
+  const stats = [
+    ["AC", pc.ac ?? "—"],
+    ["HP", `${fightCharacterHP(pc)}/${+pc.hp || 0}${+pc.hpTemp > 0 ? ` (+${+pc.hpTemp} temp)` : ""}`],
+    ["Speed", pc.speed == null || pc.speed === "" ? "—" : `${pc.speed} ft`],
+    ["Initiative", signed(pc.init)],
+    ["Passive Perception", pc.passive ?? "—"]
+  ];
+  const spells = sheetPreparedSpells(pc).filter(p => p.n).sort((a, b) => (+a.l || 0) - (+b.l || 0));
+  const casting = pc.spell ? [pc.spell, ...(pc.spell.others || [])] : [];
+  const attacks = (pc.attacks || []).filter(a => a?.name);
+  return `<div class="statblock fight-character">
+    <div class="fight-character-top">
+      <p class="sb-sub">${esc([raceLabel(pc), classLine(pc), pc.subclass, `${edOf(pc)} rules`].filter(Boolean).join(" · "))}</p>
+      <button type="button" class="btn sm" data-fsheet>Open full character sheet</button>
+    </div>
+    <div class="fight-stats">${stats.map(([label, value]) => `<span><b>${label}</b> ${esc(value)}</span>`).join("")}</div>
+    ${pc.conc?.spell ? `<p>◎ Concentrating on <b>${esc(pc.conc.spell)}</b></p>` : ""}
+    <div class="abil">${FIGHT_ABS.map(([key, label]) => `<div class="ab"><div class="n">${label}</div><div class="m">${signed(pc.mods?.[key])}</div><div class="s">${esc(pc.scores?.[key] ?? "—")}</div><div class="sv">Save ${signed(pcSaveBonus(pc, key))}</div></div>`).join("")}</div>
+    ${defHTML(pc)}
+    ${attacks.length ? `<h4 class="sb-h">Attacks</h4>${attacks.map(a => `<p>${atkLine(a)}</p>`).join("")}` : ""}
+    ${casting.length || spells.length ? `<h4 class="sb-h">Spells</h4>
+      ${casting.map(s => `<p>${casting.length > 1 ? `<b>${esc(s.cls || pc.cls)}</b> · ` : ""}Spell save DC <b>${esc(s.dc)}</b> · Spell attack <b>${signed(s.atk)}</b></p>`).join("")}
+      ${spells.length ? `<p>${spells.map(p => esc(p.n)).join(", ")}</p>` : ""}` : ""}
+    ${pc.feats?.length || pc.traits?.length ? `<details class="fight-features"><summary class="sb-h">Features &amp; traits</summary>${featuresListHTML(pc, false)}</details>` : ""}
+  </div>`;
 }
 function fightNowHTML(c, e, w) {
   if (!w) return `<p class="muted">Pick someone in the turn order.</p>`;
@@ -196,10 +228,10 @@ function fightNowHTML(c, e, w) {
     else if (f?.text) body += `<div class="statblock"><p>${esc(f.text).replace(/\n/g, "<br>")}</p></div>`;
     else body += `<p class="muted">No stat block found for ${esc(w.m.stat || w.name)}.</p>`;
   }
-  else if (w.pc) body = `<div class="fight-stats"><span>AC ${esc(w.pc.ac)}</span><span>HP ${esc(w.pc.hpCur ?? w.pc.hp)}/${esc(w.pc.hp)}</span>${w.pc.spell ? `<span>Spell save DC ${esc(w.pc.spell.dc)}</span>` : ""}<span>Passive ${esc(w.pc.passive)}</span></div><p>${w.pc.conc ? `◎ Concentrating on <b>${esc(w.pc.conc.spell)}</b>. ` : ""}<button type="button" class="link-b" data-openpc="${esc(w.pc.id)}">Open ${esc(w.name)}'s sheet</button></p>`;
+  else if (w.pc) body = fightCharacterHTML(w.pc);
   else body = `<p class="muted">${esc(w.name)} has no saved character sheet.</p>`;
   const casters = fightAll(c, e);
-  return `<h3>${esc(w.name)}</h3>${body}
+  return `<h3 tabindex="-1">${esc(w.name)}</h3>${body}
     <div class="fight-add"><h3>Add a condition to ${esc(w.name)}</h3>
       <div class="fight-form">
         <label>Condition<select id="fcCond">${fightConds().map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></label>
@@ -214,10 +246,11 @@ function fightNowHTML(c, e, w) {
       <p class="hint" id="fcHint"></p>
       <button class="btn primary" type="button" id="fcAdd">Add</button></div>`;
 }
-function fightRender() {
+function fightRender({ keepAmounts = false } = {}) {
+  if (FIGHT.sheet) return;
   let box = $("#fightWin");
   const c = curCamp(), e = c && FIGHT.eid && findEnc(c, FIGHT.eid);
-  if (!e) { if (box) box.remove(); FIGHT.eid = null; document.documentElement.classList.remove("fight-open"); return; }
+  if (!e) { fightClose(); return; }
   fightSync(c, e);
   /* over any tab (the Dungeon Map's Run this fight opens it there), so it handles the encounter's buttons and fields itself */
   if (!box) {
@@ -225,13 +258,19 @@ function fightRender() {
     box.addEventListener("click", encClick); box.addEventListener("input", ev => onEncField(ev, false)); box.addEventListener("change", ev => onEncField(ev, true));
   }
   if (box.parentNode !== document.body) document.body.append(box);
+  box.hidden = false;
   document.documentElement.classList.add("fight-open");
   const all = fightAll(c, e), turnKey = fightTurnKey(c, e);
-  if (!FIGHT.sel || !all.some(w => w.key === FIGHT.sel)) FIGHT.sel = turnKey || (all[0] && all[0].key) || null;
+  if (!all.some(w => w.key === FIGHT.sel)) FIGHT.sel = (all.find(w => w.key === turnKey) || all[0])?.key || null;
   const rolled = e.enemies.some(m => m.init !== "" && m.init !== null);
   const prompts = e.prompts || [], p0 = prompts[0];
   const conc = Object.values(e.casts || {});
   const keepSel = FIGHT.formFor === FIGHT.sel, keep = keepSel ? Object.fromEntries(["fcCond", "fcEnds", "fcCaster", "fcSpell", "fcRounds", "fcAb", "fcDC"].map(id => [id, $("#" + id)?.value])) : {}, keepConc = keepSel && $("#fcConc")?.checked;
+  const detailsScroll = keepSel ? $("#fightDetails")?.scrollTop : 0;
+  const featuresOpen = keepSel && $("#fightDetails .fight-features")?.open;
+  const amountKey = input => input.dataset.amt ? "foe:" + input.dataset.amt : "pc:" + input.dataset.pgamt;
+  const amountSelector = "input[data-amt], input[data-pgamt]";
+  const amounts = keepAmounts ? new Map($$(amountSelector, box).map(input => [amountKey(input), input.value])) : null;
   box.innerHTML = `<div class="fight-top"><b>⚔ ${esc(e.name)}</b><span class="muted">${e.round ? `Round ${e.round}` : "Not started"}</span><span class="sp"></span>
       ${rolled ? "" : `<button class="btn sm primary" type="button" data-ea="roll" data-eid="${esc(e.id)}">🎲 Roll enemy initiative</button>`}
       <button class="btn sm" type="button" data-ea="tv" data-eid="${esc(e.id)}">${HOST.enc && HOST.enc.eid === e.id ? "📺 Off TV" : "📺 Show on TV"}</button>
@@ -243,7 +282,7 @@ function fightRender() {
       <button class="btn sm fight-ok" type="button" data-fp="ok">${p0.type === "save" ? "Saved" : "Kept"}</button><button class="btn sm danger" type="button" data-fp="fail">${p0.type === "save" ? "Failed" : "Lost"}</button></div>` : ""}
     <div class="fight-cols">
       <div class="card fight-order"><h3>Turn order</h3>${all.map(w => fightRowHTML(c, e, w, turnKey)).join("") || `<p class="muted">No one in this fight yet.</p>`}</div>
-      <div class="card fight-now">${fightNowHTML(c, e, fightWho(c, e, FIGHT.sel))}</div>
+      <div class="card fight-now" id="fightDetails">${fightNowHTML(c, e, fightWho(c, e, FIGHT.sel))}</div>
       <div class="card fight-right">${bossPanel(c,e)}<h3>Concentration</h3>${conc.length ? conc.map(x => { const by = fightWho(c, e, x.by); return `<p>◎ <b>${esc(by ? by.name : "?")}</b>: ${esc(x.spell)}</p>`; }).join("") : `<p class="muted">No one is concentrating.</p>`}
         <h3>Log</h3>${combatHistory(e).length ? `<ol class="plain fight-log">${combatHistory(e).slice(0, 12).map(r => `<li>${esc(r.label)}${r.undone ? ' <span class="muted">· undone</span>' : ""}</li>`).join("")}</ol>` : `<p class="muted">Nothing yet.</p>`}</div>
     </div>`;
@@ -252,6 +291,9 @@ function fightRender() {
   if (keepConc && $("#fcConc")) $("#fcConc").checked = true;
   FIGHT.formFor = FIGHT.sel;
   fightFormUpdate(c, e);
+  if (featuresOpen && $("#fightDetails .fight-features")) $("#fightDetails .fight-features").open = true;
+  if (detailsScroll) $("#fightDetails").scrollTop = detailsScroll;
+  if (amounts) for (const input of $$(amountSelector, box)) input.value = amounts.get(amountKey(input)) ?? "";
 }
 function fightFormUpdate(c, e) {
   const caster = $("#fcCaster")?.value || "", dl = $("#fcSpellList"); if (!dl) return;
@@ -259,16 +301,66 @@ function fightFormUpdate(c, e) {
   dl.innerHTML = [...mine, ...fightSpellsAll().filter(n => !mine.includes(n))].slice(0, 2000).map(n => `<option value="${esc(n)}">`).join("");
   $("#fcRounds").closest("label").hidden = $("#fcEnds").value !== "rounds";
 }
-function fightOpen(eid) { FIGHT.eid = eid; FIGHT.sel = null; fightRender(); const b = $("#fightWin [data-ea='next']"); if (b) b.focus({ preventScroll: true }); }
-function fightClose() { FIGHT.eid = null; const b = $("#fightWin"); if (b) b.remove(); document.documentElement.classList.remove("fight-open"); }
+function fightOpen(eid) {
+  if (FIGHT.sheet) fightClose();
+  FIGHT.eid = eid; FIGHT.sel = null; FIGHT.formFor = null;
+  fightRender();
+  $("#fightWin [data-ea='next']")?.focus({ preventScroll: true });
+}
+function fightClose() {
+  FIGHT.eid = null; FIGHT.sheet = null;
+  $("#fightSheetReturn").hidden = true;
+  $("#fightWin")?.remove();
+  document.documentElement.classList.remove("fight-open");
+}
+function fightFocusDetails() {
+  const details = $("#fightDetails");
+  if (matchMedia("(max-width:900px)").matches) details?.scrollIntoView({ block: "start" });
+  details?.querySelector("h3")?.focus({ preventScroll: true });
+}
+function fightOpenSheet(c, pc) {
+  const hash = location.hash;
+  FIGHT.sheet = { cid: c.id, hash, scroll: scrollY, mapFrom: hash === "#map" && MAPMODE.m === "run" ? MAPMODE.from : null };
+  $("#fightWin").hidden = true;
+  document.documentElement.classList.remove("fight-open");
+  RC.id = pc.id; CB.on = false; forgeOpen(false);
+  const back = $("#fightSheetReturn");
+  back.hidden = false;
+  history.replaceState(history.state, "", "#roster");
+  route();
+  window.scrollTo({ top: 0, behavior: "instant" });
+  showResult("#sheetJump");
+  back.focus({ preventScroll: true });
+}
+function fightReturnToEncounter() {
+  const sheet = FIGHT.sheet;
+  if (!sheet) return;
+  const c = Store.get(sheet.cid);
+  if (!findEnc(c, FIGHT.eid)) { fightClose(); toast("This encounter is no longer available."); return; }
+  FIGHT.sheet = null;
+  $("#fightSheetReturn").hidden = true;
+  activeId = c.id;
+  history.replaceState(history.state, "", sheet.hash || location.pathname + location.search);
+  if (sheet.mapFrom) { mapMode("run"); MAPMODE.from = sheet.mapFrom; }
+  route();
+  if ($("#fightWin")?.hidden) fightRender();
+  window.scrollTo({ top: sheet.scroll, behavior: "instant" });
+  fightFocusDetails();
+}
 
 /* ---- events: the window's own controls; the encounter's buttons (data-ea, data-ef) are handled by the Tracker ---- */
+$("#fightSheetReturn").addEventListener("click", fightReturnToEncounter);
 document.addEventListener("click", e => {
   const open = e.target.closest("[data-fopen]"); if (open) { fightOpen(open.dataset.fopen); return; }
   const box = e.target.closest("#fightWin"); if (!box) return;
   const c = curCamp(), en = c && findEnc(c, FIGHT.eid); if (!en) return;
   if (e.target.closest("[data-fclose]")) { fightClose(); return; }
-  const sel = e.target.closest("[data-fsel]"); if (sel) { FIGHT.sel = sel.dataset.fsel; fightRender(); return; }
+  const sel = e.target.closest("[data-fsel]"); if (sel) { FIGHT.sel = sel.dataset.fsel; fightRender(); fightFocusDetails(); return; }
+  if (e.target.closest("[data-fsheet]")) {
+    const w = fightWho(c, en, FIGHT.sel);
+    if (w?.pc) fightOpenSheet(c, w.pc);
+    return;
+  }
   const rm = e.target.closest("[data-frm]");
   if (rm) {
     const w = fightWho(c, en, rm.dataset.fwho); if (!w) return;
@@ -333,4 +425,4 @@ document.addEventListener("change", e => {
   }
   if (e.target.id === "fcEnds") fightFormUpdate(c, en);
 });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && FIGHT.eid && !document.querySelector('dialog[open], #modal.open, [id$="Modal"].open, #newsPanel:not([hidden])') && !(e.target.closest && e.target.closest("input, select, textarea"))) fightClose(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && FIGHT.eid && !FIGHT.sheet && !document.querySelector('dialog[open], #modal.open, [id$="Modal"].open, #newsPanel:not([hidden])') && !(e.target.closest && e.target.closest("input, select, textarea"))) fightClose(); });

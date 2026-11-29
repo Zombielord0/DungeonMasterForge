@@ -2,6 +2,10 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-encounter-player-sheets", date: "2026-11-29", title: "Player character sheets in Run Fight", go: "tracker", items: [
+    "Select a hero in the turn order to see their HP, defenses, saves, attacks, spells and features.",
+    "Open the full character sheet for more detail. Return to fight brings you back to the same turn and selected hero."
+  ] },
   { id: "2026-11-29-revised-ebberon-defense", date: "2026-11-29", title: "Revised Eberron and supplemental defenses", go: "roster", items: [
     "Kalashtar receive their mental save advantages and level-based telepathy range. Revised Warforged receive Integrated Protection and poison defenses.",
     "Changeling, Shifter and Warforged skill choices and Warforged tool selection are available. Recorded supplemental damage resistances now appear on sheets."

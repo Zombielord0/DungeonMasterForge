@@ -23,11 +23,14 @@ const W = "#fightWin";
     const p = await ctx.newPage(), errs = []; p.on("pageerror", e => errs.push(e.message));
     await p.goto(URL + "#tracker"); await p.waitForFunction(() => typeof renderTracker === "function");
     const ids = await p.evaluate(() => {
-      const pc = generateCharacter({ seed: "fight1", name: "Mira", cls: "Cleric", level: 5, ed: "2014" }); pcEnsure(pc); PCS.roster = [pc]; pcPersist();
+      const pc = pcEnsure(generateCharacter({ seed: "fight1", name: "Mira", cls: "Cleric", level: 5, ed: "2014" }));
+      pc.hpCur = pc.hp - 3; pc.hpTemp = 2;
+      pc.prepared.push({ n: "Hold Person", l: 2, ed: "2014" });
+      PCS.roster = [pc]; pcPersist();
       const c = blankCampaign("Ashfall"); c.party = [{ id: "pt1", name: "Mira", pcId: pc.id }];
       const e = newEncounter(null, "Goblin ambush", 3, [{ name: "Goblin", stat: "Goblin", cr: monCR("Goblin"), count: 2, boss: false }]);
       c.encounters = [e]; Store.save(c); activeId = c.id; subTab = "encounters"; renderTracker();
-      return { eid: e.id, g1: e.enemies[0].id, g2: e.enemies[1].id, pcId: pc.id, dc: pc.spell && pc.spell.dc };
+      return { eid: e.id, g1: e.enemies[0].id, g2: e.enemies[1].id, pcId: pc.id, hp: pc.hp, dc: pc.spell.dc, save: sgn(pcSaveBonus(pc, "wis")), attack: pc.attacks[0].name };
     });
     const foe = n => `foe:${n === 1 ? ids.g1 : ids.g2}`;
     const st = fn => p.evaluate(fn, ids);
@@ -39,6 +42,31 @@ const W = "#fightWin";
     await p.click(`${W} [data-ea="roll"]`); await p.waitForTimeout(300);
     const order = await p.evaluate(s => [...document.querySelectorAll(`${s} [data-fsel]`)].map(r => r.dataset.fsel), W);
     check("the turn order lists the goblins and Mira", order.length === 3 && order.includes("pc:pt1"), order.join());
+
+    await p.click(`${W} [data-fsel="pc:pt1"]`);
+    const hero = p.locator("#fightDetails .fight-character");
+    const details = await hero.innerText();
+    check("selecting Mira shows her current HP, saves, attacks and prepared spells in the fight",
+      details.includes(`HP ${ids.hp - 3}/${ids.hp} (+2 temp)`) && details.includes(ids.attack) &&
+      details.includes(`Spell save DC ${ids.dc}`) && details.includes("Hold Person") &&
+      (await hero.locator(".ab").nth(4).locator(".sv").innerText()) === `Save ${ids.save}`, details);
+    await p.click(`${W} [data-fsel="${foe(1)}"]`);
+    check("selecting a Goblin still opens its enemy stat block", await p.locator("#fightDetails .statblock .sb-name").innerText() === "Goblin");
+    await p.click(`${W} [data-fsel="pc:pt1"]`);
+    const beforeSheet = await enc();
+    await p.fill("#fcDC", "17");
+    await p.click("#fightDetails [data-fsheet]");
+    const sheet = p.locator('#view-roster.active #rosterMain [data-rf="name"]');
+    check("Run Fight opens the visible editable sheet for the selected hero",
+      await sheet.isVisible() && await sheet.inputValue() === "Mira" && !await p.locator(W).isVisible());
+    await p.fill('#rosterMain [data-rf="hpCur"]', String(ids.hp - 6));
+    await p.click("#fightSheetReturn");
+    const afterSheet = await enc();
+    check("returning from the sheet keeps the encounter, turn, selected hero and condition draft",
+      await hero.isVisible() && await p.locator(`${W} [data-fsel="pc:pt1"]`).getAttribute("aria-pressed") === "true" &&
+      await p.locator("#fcDC").inputValue() === "17" && await p.evaluate(() => location.hash === "#tracker") &&
+      afterSheet.id === beforeSheet.id && afterSheet.round === beforeSheet.round && afterSheet.turn === beforeSheet.turn);
+    check("HP edits on the full sheet show in the fight", (await hero.innerText()).includes(`HP ${ids.hp - 6}/${ids.hp}`));
 
     // quick conditions
     await p.selectOption(`${W} select[data-fqk="${foe(2)}"]`, "prone"); await p.waitForTimeout(250);
@@ -110,6 +138,10 @@ const W = "#fightWin";
     check("names show as text, never as HTML", await p.evaluate(s => window.__x === undefined && !document.querySelector(`${s} img[src="x"]`), W));
     /* code review (2026-11-25): a hero with no saved sheet can still concentrate */
     await st(i => { const c = curCamp(); c.party.push({ id: "pt9", name: "Nobody" }); Store.save(c); fightRender(); });
+    await p.click(`${W} [data-fsel="pc:pt9"]`);
+    check("an unlinked party member can be selected and still has condition controls",
+      /has no saved character sheet/.test(await p.innerText("#fightDetails")) &&
+      await p.locator("#fcAdd").isVisible() && !await p.locator("#fightDetails [data-fsheet]").count());
     await p.click(`${W} [data-fsel="${foe(2)}"]`);
     await p.selectOption("#fcCaster", "pc:pt9"); await p.fill("#fcSpell", "Hold Person"); await p.dispatchEvent("#fcSpell", "change"); await p.fill("#fcDC", "12");
     await p.click("#fcAdd"); await p.waitForTimeout(300); await st(() => fightRender()); await p.waitForTimeout(200);
@@ -177,10 +209,27 @@ const W = "#fightWin";
     const ph = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: "block" });
     await ph.addInitScript(() => localStorage.setItem("dmforge.offline", "1"));
     const q = await ph.newPage(); await q.goto(URL + "#tracker"); await q.waitForFunction(() => typeof renderTracker === "function");
-    const eid = await q.evaluate(() => { const c = blankCampaign("P"); const e = newEncounter(null, "Fight", 2, [{ name: "Goblin", stat: "Goblin", cr: monCR("Goblin"), count: 2, boss: false }]); c.encounters = [e]; Store.save(c); activeId = c.id; subTab = "encounters"; renderTracker(); return e.id; });
+    const eid = await q.evaluate(() => {
+      const pc = pcEnsure(generateCharacter({ seed: "phone-fight", name: "Robin", cls: "Fighter", level: 2, ed: "2024" }));
+      PCS.roster = [pc]; pcPersist();
+      const c = blankCampaign("P"); c.party = [{ id: "robin", name: pc.name, pcId: pc.id }];
+      const e = newEncounter(null, "Fight", 2, [{ name: "Goblin", stat: "Goblin", cr: monCR("Goblin"), count: 2, boss: false }]);
+      c.encounters = [e]; Store.save(c); activeId = c.id; subTab = "encounters"; renderTracker(); return e.id;
+    });
     await q.click(`[data-fopen="${eid}"]`); await q.waitForTimeout(300);
     const lay = await q.evaluate(() => { const a = document.querySelector("#fightWin .fight-order").getBoundingClientRect(), b = document.querySelector("#fightWin .fight-now").getBoundingClientRect(); return { stacked: b.top >= a.bottom - 1, sw: document.documentElement.scrollWidth, w: Math.round(a.width) }; });
     check("phone: turn order first, the rest under it, nothing wider than the screen", lay.stacked && lay.sw <= 391 && lay.w >= 340, JSON.stringify(lay));
+    await q.click(`${W} [data-fsel="pc:robin"]`);
+    check("phone: selecting the hero brings their details into view without horizontal overflow", await q.evaluate(() => {
+      const panel = $("#fightDetails"), heading = panel.querySelector("h3").getBoundingClientRect(), fight = $("#fightWin");
+      return panel.querySelector("h3").textContent === "Robin" && heading.top >= 0 && heading.bottom < 170 &&
+        fight.scrollWidth <= fight.clientWidth + 1;
+    }));
+    await q.click("#fightDetails [data-fsheet]");
+    check("phone: opens the character sheet with a visible return control",
+      await q.locator("#fightSheetReturn").isVisible() && await q.locator("#rosterMain .mobile-sheet-quick h3").innerText() === "Robin");
+    await q.click("#fightSheetReturn");
+    check("phone: returning reopens the hero's details", await q.locator("#fightDetails .fight-character").isVisible());
     await ph.close();
   } catch (e) { console.error(e); fails++; }
   await browser.close(); server.close();

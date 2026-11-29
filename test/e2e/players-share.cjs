@@ -155,6 +155,28 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await pl.waitForFunction(() => document.getElementById("turnBar").hidden, null, { timeout: 15000 }).catch(() => {});
     check("taking it off players' phones hides the bar", await pl.evaluate(() => document.getElementById("turnBar").hidden));
 
+    await dm.click('[data-fopen="e1"]');
+    await dm.locator("#fightWin").getByRole("button", { name: "Pia Wren", exact: true }).click();
+    check("the DM's Run Fight shows the linked player's details and only that campaign's party",
+      await dm.locator("#fightDetails .fight-character").isVisible() && await dm.locator("#fightWin .fight-row.pc").count() === 1);
+    const amount = dm.locator("#fightWin [data-pgamt]");
+    await amount.fill("1"); await amount.press("Tab");
+    const newHP = await pl.evaluate(() => {
+      const pc = PCS.roster.find(c => c.name === "Pia Wren");
+      pc.hpCur = pc.hp - 2; pcPersist();
+      return `HP ${pc.hpCur}/${pc.hp}`;
+    });
+    await dm.bringToFront();
+    await dm.waitForFunction(hp => $("#fightDetails .fight-stats")?.textContent.includes(hp), newHP, { timeout: 15000 });
+    check("the fight refreshes a shared player's HP after the player changes it",
+      (await dm.innerText("#fightDetails .fight-stats")).includes(newHP));
+    check("the shared HP refresh preserves the DM's pending damage amount", await amount.inputValue() === "1");
+    await dm.click("#fightDetails [data-fsheet]");
+    check("the DM can open the shared player character's full editable sheet",
+      await dm.locator('#view-roster.active [data-rf="name"]').inputValue() === "Pia Wren");
+    await dm.click("#fightSheetReturn");
+    await dm.click("#fightWin [data-fclose]");
+
     // 3. shared rolls
     await pl.goto(URL + "#roster"); await pl.waitForSelector("[data-roll]");
     await pl.locator("[data-roll]").first().click(); await pl.waitForTimeout(1200);

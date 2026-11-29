@@ -315,6 +315,7 @@ function openAccount() {
 
 /* ------------------------------------------------------------ portal mode */
 function applyMode(camp) {
+  if (FIGHT.sheet) fightClose();
   const player = camp && camp.role === "player";
   Portal.views = !camp ? null : player ? PLAYER_VIEWS : [...ALL_VIEWS, "party"];
   Portal.home = player ? "character" : "generate";
@@ -725,11 +726,12 @@ async function poll() {
 }
 
 function rerender(force) {
-  const view = $("#view-roster"), a = document.activeElement;
-  // don't rebuild the sheet under someone's cursor; catch up when they leave the field
-  if (!force && a && view.contains(a) && a.matches("input, textarea, select")) { S.renderPending = true; return; }
+  const view = $("#view-roster"), fight = $("#fightWin:not([hidden])"), a = document.activeElement;
+  // Catch up when someone leaves the field they are editing.
+  if (!force && (view.contains(a) || fight?.contains(a)) && a?.matches("input, textarea, select")) { S.renderPending = true; return; }
   S.renderPending = false;
   if (view.classList.contains("active")) renderRosterTab(); else renderRoster();
+  if (fight) fightRender({ keepAmounts: true });
   if (location.hash === "#party") renderParty();
 }
 document.addEventListener("focusout", () => setTimeout(() => { if (S.renderPending) rerender(); }, 50));

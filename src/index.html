@@ -692,6 +692,10 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
     </div>
     <div class="pc-main">
       <div id="pcOut" hidden><div class="card empty"><h2>A hero steps from the dark</h2><p>Leave anything on Random, or lock in a race, class and level. You get a full 5e sheet: scores, HP, AC, saves, skills, attacks, spell slots, features, gear and a backstory hook.</p></div></div>
+      <div id="sheetJump" class="sheet-jump" role="navigation" aria-label="Character sheet navigation">
+        <button id="fightSheetReturn" class="btn sm" type="button" hidden>← Return to fight</button>
+        <span id="sheetJumpLinks"></span>
+      </div>
       <div id="rosterMain"></div>
     </div>
   </div>

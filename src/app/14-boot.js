@@ -99,6 +99,7 @@ function route() {
   let v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : ((window.Portal && Portal.home) || "generate");
   /* Characters and My Characters are one tab (#roster) since 2026-11-19; #character (old links, a player's home) opens it with the forge form */
   if (v === "character") { v = "roster"; if (!PCS.roster.length && !currentPC) forgeOpen(); }
+  if (FIGHT.sheet && v !== "roster") fightClose();
   /* the address says #roster too: refreshes after level-up, dialogs and homebrew changes check location.hash */
   if (v === "roster" && location.hash !== "#roster") history.replaceState(null, "", "#roster");
   const previous = $("section.view.active");
