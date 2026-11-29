@@ -840,6 +840,7 @@ function syncSpeciesForm(c){
   if(!Object.keys(SPECIES_FORMS).some(name=>c.active?.[name]))delete c.speciesFormUntil;
   if(c.ravenQueenBlessing&&(!isTomeElf(c,"Shadar-kai")||totalLv(c)<3||c.death?.dead))delete c.ravenQueenBlessing;
   if(c.eladrinSeasonSwap&&!isTomeElf(c,"Eladrin"))delete c.eladrinSeasonSwap;
+  if(c.speciesSunlight&&(!sunlightSensitive(c)||!Object.hasOwn(SUNLIGHT_EXPOSURE,c.speciesSunlight)))delete c.speciesSunlight;
 }
 function startSpeciesForm(c,name){
   const minutes=SPECIES_FORMS[name].minutes;
@@ -876,6 +877,13 @@ function speciesConditionalSave(c,selection){
   const [ab,context]=selection.split(":");
   const bonus=c.mods[ab]+(c.saves.includes(ab)?c.prof:0)+itemSaveBonus(c);
   rollD20(c,`${AB_FULL[ab]} save ${SPECIES_SAVE_CONTEXTS[context]}`,bonus,"save",ab,{speciesSaveContext:context});
+  return "";
+}
+function speciesConditionalCheck(c, selection){
+  const skill=selection==="rockyStealth"?"Stealth":"Perception";
+  const entry=c.skills.find(s=>s.s===skill);
+  const label=speciesCheckOptions(c).find(([key])=>key===selection)?.[1];
+  if(entry&&label)rollD20(c,label,entry.v,"check",entry.ab,{skill,speciesCheck:selection});
   return "";
 }
 function grappleEscapeRoll(c,skill){
@@ -1288,6 +1296,8 @@ function pcAbilities(c) {
   });
   if(speciesSaveOptions(c).length)
     add("Roll a conditional species save","Saving throw","Choose the ability and confirm the effect before rolling.",null,"Species");
+  if(speciesCheckOptions(c).length)
+    add("Roll a conditional species check","Ability check","Choose the situation that applies before rolling.",null,"Species");
   if(ed==="2014"&&c.race==="Dwarf")
     add("Stonework History check","Ability check","When identifying the origin of stonework, make a History check with twice your proficiency bonus.",null,"Stonecunning");
   if(giantBuild(c)&&condOn(c,"grappled")&&!COND_INCAP.some(key=>condOn(c,key))&&!c.death?.dead)
@@ -2461,6 +2471,7 @@ const ACT = {
   "Begin Revelation turn":{kind:"instant",choices:[["turn","Confirm start of your next turn"]],use:c=>{delete c.revelationTurn;return "New Revelation turn started.";}},
 
   "Roll a conditional species save":{kind:"instant",choices:speciesSaveOptions,use:speciesConditionalSave},
+  "Roll a conditional species check":{kind:"instant",choices:speciesCheckOptions,use:speciesConditionalCheck},
   "Stonework History check":{kind:"instant",choices:[["stone","Confirm the origin of stonework"]],use:c=>{
     rollD20(c,"Stonework History",c.mods.int+2*c.prof,"check","int",{skill:"History",proficient:true});
     return "";

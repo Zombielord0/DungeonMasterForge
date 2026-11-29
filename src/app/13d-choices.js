@@ -316,7 +316,8 @@ Object.assign(CHOICES, {
 CHOICES["Genasi language"] = { label: "Genasi language", n: c => isMultiverseGenasi(c)?1:0,
   opts: () => opt3(FEATURE_CHOICE_LANGUAGES.filter(language=>language!=="Common")) };
 for (const lineage of ["Air Genasi", "Earth Genasi", "Fire Genasi", "Water Genasi"]) {
-  CHOICES[lineage] = choiceList("Innate spellcasting ability", ["Intelligence", "Wisdom", "Charisma"]);
+  CHOICES[lineage] = { label: "Innate spellcasting ability", n: c => isMultiverseGenasi(c)&&c.sub===lineage?1:0,
+    opts: () => opt3(["Intelligence", "Wisdom", "Charisma"]) };
 }
 for (const level of [6, 7, 8, 9]) {
   CHOICES["Arcane Mastery " + level] = { label: "Level " + level + " wizard spell", n: c => expansionSubclassLevel(c,"Cleric","Arcana Domain","2014") >= 17 ? 1 : 0, opts: c => choiceSpellOptions(c, s => s.l === level && s.c.includes("Wizard") && !s.hb && !s.ref && !s.referenceOnly && !s.rulesSummary && !s.shadow) };

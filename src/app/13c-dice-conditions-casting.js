@@ -35,6 +35,7 @@ function rollState(c, kind, ab, o = {}) {
     ["blinded", "frightened", "poisoned", "prone", "restrained"].forEach(k => { if (on(k)) S.dis.push(k); });
     if (on("invisible")) S.adv.push("invisible");
     if (ed === "2014" && n >= 3) S.dis.push("exhaustion");
+    if(sunlightSensitive(c)&&Object.hasOwn(SUNLIGHT_EXPOSURE,c.speciesSunlight))S.dis.push("Sunlight Sensitivity");
     (o.tags || []).filter(t => /^advantage/.test(t)).forEach(t => S.adv.push(t.replace(/^advantage\s*/, "").replace(/[()]/g, "") || "advantage"));
     (o.tags || []).filter(t=>/^disadvantage/.test(t)).forEach(t=>S.dis.push(t.replace(/^disadvantage\s*/, "").replace(/[()]/g,"")||"disadvantage"));
   }
@@ -44,6 +45,8 @@ function rollState(c, kind, ab, o = {}) {
     if (o.skill === "Stealth" && c.acStealthDis) S.dis.push("armor (Stealth)");
     if (ab === "str" && isActive(c, "Rage")) S.adv.push("Rage");
   }
+  if(kind==="check"&&o.skill==="Perception"&&o.speciesCheck==="sunlitSight"&&sunlightSensitive(c))S.dis.push("Sunlight Sensitivity");
+  if(kind==="check"&&o.skill==="Stealth"&&ab==="dex"&&o.speciesCheck==="rockyStealth"&&isScagLineage(c,"Gnome","Deep Gnome"))S.adv.push("Stone Camouflage");
   if (kind === "init") {
     const has = f => (c.feats || []).some(x => x.f === f);
     if (has("Feral Instinct")) S.adv.push("Feral Instinct");
@@ -216,6 +219,7 @@ function rcStatusHTML(c) {
     <div class="cond-bar"><span class="lbl" style="margin:0">Conditions</span>${CONDS.map(([k, l, d]) => `<button type="button" class="cond ${condOn(c, k) ? "on" : ""}" data-cond="${k}" aria-pressed="${condOn(c, k)}" title="${esc(d)}">${l}</button>`).join("")}
       <span class="exh"><span class="lbl" style="margin:0">Exhaustion</span><button type="button" class="ctr-b" data-exh="-1" aria-label="Less exhaustion" ${n ? "" : "disabled"}>−</button><b>${n}</b><button type="button" class="ctr-b" data-exh="1" aria-label="More exhaustion" ${n < 6 ? "" : "disabled"}>+</button></span></div>
     ${on.length || n ? `<ul class="plain cond-notes">${on.map(([k, l, d]) => `<li><b>${l}:</b> ${esc(d)}</li>`).join("")}${n ? `<li><b>Exhaustion:</b> ${esc(exhText(c))}</li>` : ""}</ul>` : ""}
+    ${sunlightSensitive(c)?`<label class="field">Direct sunlight<select data-species-sunlight><option value="">Neither character nor target</option>${Object.entries(SUNLIGHT_EXPOSURE).map(([key,label])=>`<option value="${key}" ${c.speciesSunlight===key?"selected":""}>${label}</option>`).join("")}</select></label>`:""}
     <div class="conc-row"><span class="lbl" style="margin:0">Concentration</span>${c.conc ? `<span class="tag gold">${esc(c.conc.spell)}</span><button type="button" class="icon-btn" data-concend title="Stop concentrating" aria-label="Stop concentrating">✕</button>${c.concCheck ? `<button type="button" class="btn sm primary" data-concsave>🎲 CON save (DC ${c.concCheck})</button>` : ""}` : `<input type="text" data-concset placeholder="Not concentrating — type a spell to start" aria-label="Concentrating on" style="max-width:280px">`}</div>
     ${D.dead ? `<div class="dying dead"><b>☠ ${esc(c.name)} has died.</b> <button type="button" class="btn sm" data-revive>Revive with 1 HP</button></div>`
       : c.samuraiDeathTurn==="pending"?`<div class="dying"><b>Strength before Death is available.</b> Use or decline it under Abilities.</div>`
@@ -317,7 +321,8 @@ function spellCaster(c, sp, how, ed = edOf(c), selected) {
     const usePsionics=source.psionic&&(traitCast||sp.l===0&&how==="free");
     return { cls: source.name, ab, dc: 8 + c.prof + c.mods[ab], atk: c.prof + c.mods[ab],
       ...(usePsionics?{psionic:true}:{}), ...(traitCast&&source.noMaterial?{noMaterial:true}:{}),
-      ...(traitCast&&source.castingTime?{castingTime:source.castingTime}:{}) };
+      ...(traitCast&&source.castingTime?{castingTime:source.castingTime}:{}),
+      ...(traitCast&&source.restriction?{restriction:source.restriction}:{}) };
   }
   const caster=own.find(x => x.cls === source?.cls) || own.find(x => (sp.c || []).includes(x.cls) || (x.list && (sp.c || []).includes(x.list))) || own.find(x=>pcCastClasses(c).some(k=>k.cls===x.cls&&spellClassListEligible(c,sp,ed,k)&&(sp.l===0?k.cantrips:sp.l<=k.max))) || own[0] || { cls: "", ab: "int", dc: 8 + c.prof, atk: c.prof };
   return ed==="2024"&&baseClassOf(caster.cls)==="Sorcerer"&&isActive(c,"Innate Sorcery")&&(sp.c||[]).some(cls=>cls==="Sorcerer"||cls===caster.cls)?{...caster,dc:caster.dc+1,innateSorcery:true}:caster;
@@ -349,11 +354,16 @@ function majestyCast(c,how){
  }
  return "Mantle of Majesty: bonus-action Command, no slot; confirm this turn's Bonus Action.";
 }
+const SUNLIGHT_CAST_UNAVAILABLE = "Unavailable in direct sunlight";
 function castOpts(c, sp, ed = edOf(c)) {
   if (spellCastBlocked(c, sp, ed)) return [];
   const R = pcResources(c), opts = [];
   const sources = spellPreparationSources(c, sp.n, ed);
-  const grants = freeSpellResources(c, sp, ed, R).map(r => [r.key, r.name, r.max === Infinity ? "no slot needed" : `${resLeft(c, r)} left per ${r.recharge === "short" ? "short or long" : "long"} rest`, !resLeft(c, r)]);
+  const grants = freeSpellResources(c, sp, ed, R).map(r => {
+    const sunBlocked=c.speciesSunlight==="self"&&sources.some(source=>source.free===r.key&&source.blockedInSunlight);
+    const status=sunBlocked?SUNLIGHT_CAST_UNAVAILABLE:r.max===Infinity?"no slot needed":`${resLeft(c,r)} left per ${r.recharge==="short"?"short or long":"long"} rest`;
+    return [r.key,r.name,status,sunBlocked||!resLeft(c,r)];
+  });
   if (sp.l === 0) return [["free", "Cantrip", "no slot needed"],...grants];
   const fragment=demonFragmentCast(c,sp,ed);
   if(fragment){
@@ -426,6 +436,7 @@ function sourceCastNotes(caster,sp){
   }
   if(caster.noMaterial)notes.push("This trait cast requires no material component.");
   if(caster.castingTime)notes.push(`Use a ${caster.castingTime.toLowerCase()} for this trait cast.`);
+  if(caster.restriction)notes.push(caster.restriction+".");
   return notes;
 }
 function castPreview(c, sp, how, ed = edOf(c), selected) {
@@ -507,6 +518,8 @@ function castDialog(c, ed, name, o = {}) {
     /* start on a real slot (or the cantrip); with none left, nothing is picked, so a free casting is always a choice */
     const opts = castOpts(c, sp, ed).filter(x=>o.featureOnly==="majesty"?x[0].startsWith("majesty"):true);
     const first = opts.find(x => !x[3] && x[0]===o.prefer)||opts.find(x => !x[3] && (sp.l === 0 || /^slot\d$|^pact$/.test(x[0])));
+    const unavailable = opts.some(x => x[2] === SUNLIGHT_CAST_UNAVAILABLE) ? "Move out of direct sunlight to cast with Duergar Magic."
+      : "No cast available. Finish a rest to regain uses.";
     cast = `<div class="cast-box"><div class="cast-h">${sp.l ? "Cast at level" : "Cast"}</div>
       ${sp.l || opts.length>1 ? `<div class="cast-lvs" role="group" aria-label="${sp.l?"Cast at level":"Casting method"}">${opts.map(([v, l, sub, dis]) => `<button type="button" class="cast-lv" data-castlv="${esc(v)}" aria-pressed="${!!(first && first[0] === v)}" ${dis ? "disabled" : ""}><b>${esc(l)}</b><span>${esc(sub)}</span></button>`).join("")}</div>` : ""}
       ${subclassCast?`<label class="hint"><input type="checkbox" id="${subclassCast.control}"> ${subclassCast.feature}: cast without concentration (duration 1 minute)</label>`:""}
@@ -514,7 +527,7 @@ function castDialog(c, ed, name, o = {}) {
       <div id="castSourceGroup">${first?castSourceHTML(c,sp,first[0],ed):""}</div>
       <div id="expertDivinationChoice">${first?expertDivinationHTML(c,sp,first[0],ed):""}</div>
       <input type="hidden" id="castSlot" value="${first ? esc(first[0]) : ""}">
-      <p id="castFx" class="cast-fx">${esc(first ? castPreview(c, sp, first[0], ed) : opts.some(x => !x[3]) ? "No slots left for this spell. Choose another way to cast." : "No cast available. Finish a rest to regain uses.")}</p></div>
+      <p id="castFx" class="cast-fx">${esc(first ? castPreview(c, sp, first[0], ed) : opts.some(x => !x[3]) ? "No slots left for this spell. Choose another way to cast." : unavailable)}</p></div>
       <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" type="button" data-actclose style="flex:0 0 auto">Close</button><button class="btn primary" type="button" data-castgo style="flex:0 0 auto" ${first ? "" : "disabled"}>✦ Cast</button></div>`;
   }
   const sources = spellPreparationSources(c, sp.n, ed);
@@ -577,7 +590,7 @@ function castGo() {
     actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p>${esc(notes.join(" "))}</p>${summoned}<button class="btn" type="button" data-actclose>Close</button>`);
     return;
   }
-  if (spellManualResolution(sp)) {
+  if (spellManualResolution(sp) || K.restriction) {
     const manualDice = (sp.manualRoll || sp.manualEffects) ? [...new Set((sp.d + " " + sp.h).match(/\b[1-9]\d?d(?:4|6|8|10|12|20|100)\b/gi) || [])] : [];
     actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p>${esc(notes.join(" "))}</p>
       ${sp.rulesSummary ? '<p class="hint">Resolve the remaining effects using the sourcebook.</p>' : '<p class="hint">The cast resource is recorded. Resolve attacks, saves, damage, healing, summon statistics and additional effects manually; optional dice buttons do not apply effects.</p>'}

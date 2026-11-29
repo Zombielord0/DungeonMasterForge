@@ -293,6 +293,12 @@ const GENASI_SPELL_GRANTS = {
   "Water Genasi": { feature: "Call to the Wave", track: { 1: ["Acid Splash"], 3: ["Create or Destroy Water"], 5: ["Water Walk"] }, noMaterial: ["Water Walk"] },
 };
 const GENASI_BLADE_WARD_BONUS = "genasiBladeWardBonus";
+const ELEMENTAL_EVIL_SPELL_GRANTS = {
+  "Air Genasi": { feature: "Mingle with the Wind", track: { 1: ["Levitate"] }, noMaterial: true },
+  "Earth Genasi": { feature: "Merge with Stone", track: { 1: ["Pass without Trace"] }, noMaterial: true },
+  "Fire Genasi": { feature: "Reach to the Blaze", track: { 1: ["Produce Flame"], 3: ["Burning Hands"] } },
+  "Water Genasi": { feature: "Call to the Wave", track: { 1: ["Shape Water"], 3: ["Create or Destroy Water"] }, castLevel: 2 }
+};
 function publishedGenasiSpell(ed,name){
   spLoad();
   const matches=(SP.data[ed]||[]).filter(sp=>!sp.hb&&!sp.pend&&!sp.shadow&&[sp.n,...(sp.aliases||[])].some(n=>n.toLowerCase()===name.toLowerCase()));
@@ -571,9 +577,12 @@ function syncGrantedSpells(c) {
       const [feature, ab, track] = legacy;
       const cantrip = key === "Elf|High Elf" && choiceOf(c, "High Elf Cantrip")[0];
       const spells = cantrip && CHOICES["High Elf Cantrip"].opts(c).some(([id]) => id === cantrip) ? { 1: [cantrip] } : track;
-      add(spells, level, { ...source, feature, ab, innate: true, ...(c.race==="Gith"?{psionic:true}:{}) }, spell => c.race === "Tiefling" && spell.l ? {
-        free: "speciesSpell:2014:" + encodeURIComponent(spell.n), uses: 1, castLevel: 2,
-      } : freeCast(spell));
+      add(spells, level, { ...source, feature, ab, innate: true, ...(c.race==="Gith"?{psionic:true}:{}) }, spell => {
+        if (c.race === "Tiefling" && spell.l) return { free: "speciesSpell:2014:" + encodeURIComponent(spell.n), uses: 1, castLevel: 2 };
+        if (key === "Dwarf|Duergar") return { ...freeCast(spell), noMaterial: true, blockedInSunlight: true,
+          restriction: spell.n === "Enlarge/Reduce" ? "Target yourself and use Enlarge" : "Target yourself" };
+        return freeCast(spell);
+      });
     }
   } else {
     add(SPECIES_SPELL_GRANTS[c.race], level, species);
@@ -590,6 +599,13 @@ function syncGrantedSpells(c) {
       const spell=publishedGenasiSpell(edition,name);
       return spell&&!spell.referenceOnly&&!spell.rulesSummary?spell:null;
     });
+  }
+  if (ed === "2014" && c.race === ELEMENTAL_EVIL_GENASI && Object.hasOwn(ELEMENTAL_EVIL_SPELL_GRANTS, c.sub)) {
+    const { feature, track, noMaterial, castLevel } = ELEMENTAL_EVIL_SPELL_GRANTS[c.sub];
+    add(track, level, { ...subSpecies, name: "Genasi", feature, ab: "con", innate: true }, spell => {
+      if (spell.n === "Shape Water") return { restriction: "The Elemental Evil and Xanathar’s printings use the same rules" };
+      return { ...freeCast(spell), ...(spell.l && noMaterial ? { noMaterial } : {}), ...(spell.l && castLevel ? { castLevel } : {}) };
+    }, undefined, publishedGenasiSpell);
   }
   const khoravarChoice = c.race === "Khoravar" && choiceOf(c, "Fey Gift Cantrip")[0];
   const validFeyGift = khoravarChoice && CHOICES["Fey Gift Cantrip"].opts(c).some(([id]) => id === khoravarChoice);

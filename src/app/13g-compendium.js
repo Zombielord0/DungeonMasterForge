@@ -141,9 +141,16 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
       }
     }
   }
-  if (wants("Species")) for (const name of raceList(ed)) {
-    const species = PC_RACES[ed][name];
-    add("Species", name, species.src, species.hb, b => openProgression(ed, "species", name, "", b));
+  if (wants("Species")) for (const key of campaignRaceChoices(ed)) {
+    const species = PC_RACES[ed][key], name = species.catalogEntry?.name || species.name || key;
+    add("Species", name, species.src, species.hb, b => openProgression(ed, "species", key, "", b, { campaign: true }));
+    for (const lineage of campaignLineageChoices(ed, key)) {
+      const entry = species.subs[lineage];
+      if (!entry.src) continue;
+      const label = entry.label || lineage;
+      add("Species", label, entry.src, species.hb,
+        b => openProgression(ed, "species", key, lineage, b, { campaign: true }), name);
+    }
   }
   if (wants("Background")) for (const name of bgList(ed)) {
     add("Background", name, HB_BG[name]?.src, HB_BG[name], b => openBackgroundReference(ed, name, b));

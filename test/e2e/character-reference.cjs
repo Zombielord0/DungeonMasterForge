@@ -1233,10 +1233,13 @@ const { chromium } = require("playwright");
       const sample=(name,source)=>compImport({jsonType:"character",name:"Imported",jobs:[{jobId:"wizard",level:5}],
         requiredRace:JSON.stringify({name,source}),
         ...Object.fromEntries(Object.keys(AB_WORD).map(ability=>[ability,{score:10}]))},"2014");
-      const imported=[sample("Sea Elf","MToF"),sample("Water Genasi [MPMM]",undefined),sample("Water Genasi","EEPC")]
+      const imported=[sample("Sea Elf","MToF"),sample("Water Genasi [MPMM]",undefined),sample("Water Genasi","Unknown printing"),
+        sample("Water Genasi","EEPC"),sample("Fire Genasi [EEPC]",undefined)]
         .map(d=>[d.opts.race,d.opts.sub,d.report.matched.some(item=>item.startsWith("Species printing:")),d.report.differ.some(item=>item.startsWith("Species source"))]);
+      const noPrinting=sample("Earth Genasi",undefined);
+      const reviewPrinting=noPrinting.opts.race==="Genasi"&&noPrinting.report.differ.some(item=>item.startsWith("Species printing needs review."));
       return {firstSeason,directChange,summer,spent,shortChange,afterShort,otherSeasons,lowAlly,lowSelf,sea,wardRef:wardRef?.reference,
-        shadarShort,shadarLong,shadarGates,genasi,wardSpent,wardShort,wardLong,cleaned,imported};
+        shadarShort,shadarLong,shadarGates,genasi,wardSpent,wardShort,wardLong,cleaned,imported,reviewPrinting};
     });
     assert.equal(elvesAndGenasi.firstSeason,true);
     assert.equal(elvesAndGenasi.directChange,false);
@@ -1270,7 +1273,10 @@ const { chromium } = require("playwright");
     assert.equal(elvesAndGenasi.wardRef,true);
     assert.match(elvesAndGenasi.wardSpent,/Not enough/);
     assert.deepEqual([elvesAndGenasi.wardShort,elvesAndGenasi.wardLong,elvesAndGenasi.cleaned],[3,0,true]);
-    assert.deepEqual(elvesAndGenasi.imported,[["Elf","Sea Elf",true,false],["Genasi","Water Genasi",true,false],["Genasi","Water Genasi",false,true]]);
+    assert.deepEqual(elvesAndGenasi.imported,[["Elf","Sea Elf",true,false],["Genasi","Water Genasi",true,false],
+      ["Genasi","Water Genasi",false,true],["species-print:book-eepc-genasi","Water Genasi",true,false],
+      ["species-print:book-eepc-genasi","Fire Genasi",true,false]]);
+    assert.equal(elvesAndGenasi.reviewPrinting,true);
 
     await page.evaluate(()=>{
       const c=pcEnsure(generateCharacter({seed:"SEASON-SHEET",ed:"2014",race:"Elf",sub:"Eladrin",level:3,cls:"Fighter",bg:"Sage"}));
@@ -1306,6 +1312,173 @@ const { chromium } = require("playwright");
     },freeLevitateKey);
     assert.deepEqual(recorded,[1,"Levitate",1,0]);
     console.log("PASS Tome of Foes elf actions and Multiverse Genasi movement, casting and recovery");
+
+    const legacySpecies=await page.evaluate(async()=>{
+      const build=(race,sub,level=5,ed="2014",cls="Fighter")=>pcEnsure(generateCharacter({
+        seed:"LEGACY-SPECIES",ed,race,sub,level,cls,bg:"Sage",subclass:"none"
+      }));
+      const grants=(c,book)=>c.prepared
+        .filter(p=>p.sources?.some(g=>g.book===book)).map(p=>p.n).sort();
+      const duergar=build("Dwarf","Duergar",5,"2014","Wizard");
+      const enlarge=spellOf("2014","Enlarge/Reduce");
+      const grant=spellPreparationSources(duergar,enlarge.n,"2014").find(g=>g.book==="scag");
+      const racialOption=()=>castOpts(duergar,enlarge).find(x=>x[0]===grant.free);
+      const exposures=["","target","self"].map(exposure=>{
+        duergar.speciesSunlight=exposure;
+        return [rollState(duergar,"attack","str").dis,!!racialOption()[3]];
+      });
+      duergar.prepared.push({n:enlarge.n,ed:"2014",l:2});
+      syncGrantedSpells(duergar);
+      const classCast=castOpts(duergar,enlarge).some(([key,,,disabled])=>key==="slot2"&&!disabled);
+      const classWaiver=!!spellCaster(duergar,enlarge,"slot2").noMaterial;
+      const conditionalSave=["poison","illusion","charmed","paralyzed","magic"].map(speciesSaveContext=>
+        rollState(duergar,"save","wis",{speciesSaveContext}).adv);
+      const perception=[{}, {speciesCheck:"sunlitSight"}].map(o=>rollState(duergar,"check","wis",{skill:"Perception",...o}).dis);
+      const deepGnome=build("Gnome","Deep Gnome");
+      const ghostwise=build("Halfling","Ghostwise Halfling");
+      const stealth=[{}, {speciesCheck:"rockyStealth"}].map(o=>rollState(deepGnome,"check","dex",{skill:"Stealth",...o}).adv);
+      ROLL.mode="normal";
+      actRun(deepGnome,"Roll a conditional species check","rockyStealth");
+      const deepGnomeRoll=deepGnome.rollLog[0];
+      const drow=["2014","2024"].map(ed=>{
+        const c=build("Elf","Drow",1,ed);
+        c.speciesSunlight="target";
+        return [rollState(c,"attack","dex").dis,speciesCheckOptions(c).length];
+      });
+      const darkvision=[
+        ["2014","Dwarf","Hill Dwarf",60],["2014","Elf","Wood Elf",60],["2014","Elf","Drow",120],
+        ["2014","Gnome","Forest Gnome",60],["2014","Half-Elf",null,60],["2014","Half-Orc",null,60],
+        ["2014","Tiefling",null,60],["2014","Aasimar","Protector Aasimar",60],
+        ["2014","Genasi","Water Genasi",60],["2014","Shifter","Beasthide Shifter",60],
+        ["2024","Aasimar",null,60],["2024","Dragonborn",null,60],["2024","Dwarf",null,120],
+        ["2024","Elf","High Elf",60],["2024","Elf","Drow",120],["2024","Gnome","Rock Gnome",60],
+        ["2024","Orc",null,120],["2024","Tiefling","Infernal",60]
+      ].map(([ed,race,sub,range])=>{
+        const c=pcEnsure(JSON.parse(JSON.stringify(build(race,sub,1,ed))));
+        return {who:[ed,race,sub],actual:speciesSenses(c),expected:"Darkvision "+range+" ft",text:sheetText(c)};
+      });
+      const genasi=["Air Genasi","Earth Genasi","Fire Genasi","Water Genasi"].map(sub=>{
+        const c=build(ELEMENTAL_EVIL_GENASI,sub,5,"2014","Wizard");
+        c.hbSpeed=10;
+        const {speed,other}=pcSpeed(c), info=raceInfo(c.ed,c.race,sub);
+        c.conds={incapacitated:true};
+        const incapacitated=pcSpeed(c).other;
+        c.conds={};
+        const spells=grants(c,"eepc").map(name=>{
+          const sp=spellOf("2014",name),g=spellPreparationSources(c,name).find(s=>s.book==="eepc");
+          const method=g.free||"free", caster=spellCaster(c,sp,method);
+          return [name,caster.ab,!!caster.noMaterial,castSlotLevel(c,sp,method),castOpts(c,sp).map(o=>o[0].split(":")[0])];
+        });
+        return {tracks:[1,3,5].map(level=>grants(build(ELEMENTAL_EVIL_GENASI,sub,level),"eepc")),
+          spells, speed, other, incapacitated, asi:info.asi, resistance:c.res,senses:speciesSenses(c),
+          languages:profInfo(c).langs, sizes:speciesSizeOptions(c.ed,c.race),castChoice:CHOICES[sub].n(c)};
+      });
+      const water=build(ELEMENTAL_EVIL_GENASI,"Water Genasi");
+      const {rows:search}=await compendiumMatches({query:"Water Genasi",ed:"2014",type:"Species"});
+      const shapeWater=spellOf("2014","Shape Water");
+      const duergarProgression=progressionRows("2014","species","Dwarf","Duergar");
+      const waterProgression=progressionRows("2014","species",ELEMENTAL_EVIL_GENASI,"Water Genasi");
+      return {duergar:{senses:speciesSenses(duergar),langs:profInfo(duergar).langs,resistance:duergar.res,
+          tracks:[1,3,5].map(level=>grants(build("Dwarf","Duergar",level),"scag")),
+          exposures,classCast,classWaiver,conditionalSave,perception,progress:[duergarProgression[2],duergarProgression[4]]},
+        deepGnome:{senses:speciesSenses(deepGnome),langs:profInfo(deepGnome).langs,stealth,roll:deepGnomeRoll.mode},
+        ghostwise:speciesSenses(ghostwise),drow,darkvision,genasi,
+        search:search.filter(row=>row.name==="Water Genasi"&&row.group==="Genasi").map(row=>row.source),
+        sourceIssues:characterSourceIssues(water,{edition:"2014",books:["eepc"],homebrew:false}),
+        waterProgress:waterProgression[2],shapeWater:{text:shapeWater.d,manual:shapeWater.manualEffects}};
+    });
+    assert.deepEqual(legacySpecies.duergar.senses,["Darkvision 120 ft"]);
+    assert.deepEqual(legacySpecies.duergar.langs,["Common","Dwarvish","Undercommon"]);
+    assert.deepEqual(legacySpecies.duergar.resistance,["poison"]);
+    assert.deepEqual(legacySpecies.duergar.tracks,[[],["Enlarge/Reduce"],["Enlarge/Reduce","Invisibility"]]);
+    assert.deepEqual(legacySpecies.duergar.exposures,[[[],false],[["Sunlight Sensitivity"],false],[["Sunlight Sensitivity"],true]]);
+    assert.deepEqual([legacySpecies.duergar.classCast,legacySpecies.duergar.classWaiver],[true,false]);
+    assert.deepEqual(legacySpecies.duergar.conditionalSave,[["Dwarven Resilience"],["Duergar Resilience"],["Duergar Resilience"],["Duergar Resilience"],[]]);
+    assert.deepEqual(legacySpecies.duergar.perception,[[],["Sunlight Sensitivity"]]);
+    assert.deepEqual(legacySpecies.duergar.progress.map(features=>features[0][0]),["Enlarge/Reduce","Invisibility"]);
+    assert.deepEqual(legacySpecies.deepGnome,{senses:["Darkvision 120 ft"],langs:["Common","Gnomish","Undercommon"],stealth:[[],["Stone Camouflage"]],roll:"adv"});
+    assert.deepEqual(legacySpecies.ghostwise,["Silent Speech 30 ft (one creature sharing a language)"]);
+    assert.deepEqual(legacySpecies.drow,[[["Sunlight Sensitivity"],1],[[],0]]);
+    for(const {who,actual,expected,text} of legacySpecies.darkvision){
+      assert.deepEqual(actual,[expected],who.join(" "));
+      assert.ok(text.includes(expected),who.join(" ")+" sheet text");
+    }
+    const [originalAir,originalEarth,originalFire,originalWater]=legacySpecies.genasi;
+    assert.deepEqual(originalAir.tracks,[["Levitate"],["Levitate"],["Levitate"]]);
+    assert.deepEqual(originalEarth.tracks,[["Pass Without Trace"],["Pass Without Trace"],["Pass Without Trace"]]);
+    assert.deepEqual(originalFire.tracks,[["Produce Flame"],["Burning Hands","Produce Flame"],["Burning Hands","Produce Flame"]]);
+    assert.deepEqual(originalWater.tracks,[["Shape Water"],["Create or Destroy Water","Shape Water"],["Create or Destroy Water","Shape Water"]]);
+    assert.deepEqual(legacySpecies.genasi.flatMap(g=>g.spells),[
+      ["Levitate","con",true,2,["speciesSpell"]],["Pass Without Trace","con",true,2,["speciesSpell"]],
+      ["Burning Hands","con",false,1,["speciesSpell"]],["Produce Flame","con",false,0,["free"]],
+      ["Create or Destroy Water","con",false,2,["speciesSpell"]],["Shape Water","con",false,0,["free"]]
+    ]);
+    assert.deepEqual(legacySpecies.genasi.map(g=>g.asi),[{con:2,dex:1},{con:2,str:1},{con:2,int:1},{con:2,wis:1}]);
+    assert.deepEqual(legacySpecies.genasi.map(g=>g.resistance),[[],[],["fire"],["acid"]]);
+    assert.deepEqual(legacySpecies.genasi.map(g=>g.senses),[[],[],["Darkvision 60 ft (red tones)"],[]]);
+    assert.ok(legacySpecies.genasi.every(g=>g.speed===40&&!g.castChoice&&g.sizes.length===1&&g.sizes[0]==="Medium"));
+    assert.ok(legacySpecies.genasi.every(g=>g.languages.join(",")==="Common,Primordial"));
+    assert.deepEqual(originalAir.other,["Hold your breath indefinitely (Unending Breath)"]);
+    assert.deepEqual(originalAir.incapacitated,[]);
+    assert.deepEqual(originalEarth.other,["Earth or stone difficult terrain costs no extra movement (Earth Walk)"]);
+    assert.deepEqual(originalWater.other,["Swim 30 ft","Breathe air and water (species)"]);
+    assert.deepEqual(legacySpecies.search.sort(),["Elemental Evil Player’s Companion","Mordenkainen Presents: Monsters of the Multiverse"].sort());
+    assert.ok(!legacySpecies.sourceIssues.includes("Shape Water"));
+    assert.equal(legacySpecies.waterProgress[0][0],"Create or Destroy Water");
+    assert.equal(legacySpecies.shapeWater.manual,true);
+    assert.match(legacySpecies.shapeWater.text,/5-foot cube[\s\S]*5 feet[\s\S]*for an hour[\s\S]*no creatures[\s\S]*two.*effects/i);
+
+    await page.evaluate(()=>{
+      actClose();
+      const c=pcEnsure(generateCharacter({seed:"DUERGAR-CAST",ed:"2014",race:"Dwarf",sub:"Duergar",level:5,cls:"Fighter",bg:"Sage"}));
+      PCS.roster.push(c);
+      RC.id=c.id;
+      renderRosterMain();
+    });
+    const sunlight=page.getByLabel("Direct sunlight");
+    const enlargeChip=page.locator('#rcPrepared [data-spell="2014|Enlarge/Reduce"]');
+    const innateEnlarge=page.locator('#actModal [data-castlv^="speciesSpell:"]');
+    await sunlight.selectOption("self");
+    await enlargeChip.click();
+    assert.equal(await innateEnlarge.isDisabled(),true);
+    assert.match(await innateEnlarge.textContent(),/Unavailable in direct sunlight/);
+    await page.locator("#actModal [data-actclose]").first().click();
+    await sunlight.selectOption("target");
+    await enlargeChip.click();
+    await innateEnlarge.click();
+    const enlargeKey=await innateEnlarge.getAttribute("data-castlv");
+    assert.match(await page.locator("#castFx").textContent(),/no material component.*Target yourself and use Enlarge/);
+    await page.locator("#actModal [data-castgo]").click();
+    assert.match(await page.locator("#actModal").textContent(),/Target yourself and use Enlarge/);
+    await page.locator("#actModal [data-actclose]").first().click();
+    await sunlight.selectOption("self");
+    const persistentEnlarge=await page.evaluate(key=>{
+      const saved=pcEnsure(JSON.parse(JSON.stringify(rosterCur())));
+      const counts=[saved.used[key]];
+      pcRest(saved,"short");counts.push(saved.used[key]);
+      pcRest(saved,"long");counts.push(saved.used[key]);
+      return {sun:rosterCur().speciesSunlight,conc:rosterCur().conc?.spell,counts};
+    },enlargeKey);
+    assert.deepEqual(persistentEnlarge,{sun:"self",conc:"Enlarge/Reduce",counts:[1,1,0]});
+    await page.evaluate(()=>{
+      const c=pcEnsure(generateCharacter({seed:"EEPC-CAST",ed:"2014",race:ELEMENTAL_EVIL_GENASI,sub:"Water Genasi",level:3,cls:"Fighter",bg:"Sage"}));
+      PCS.roster.push(c);
+      RC.id=c.id;
+      renderRosterMain();
+    });
+    await page.locator('#rcPrepared [data-spell="2014|Create or Destroy Water"]').click();
+    const createWater=page.locator('#actModal [data-castlv^="speciesSpell:"]');
+    const createWaterKey=await createWater.getAttribute("data-castlv");
+    await createWater.click();
+    await page.locator("#actModal [data-castgo]").click();
+    assert.deepEqual(await page.evaluate(key=>{
+      const c=rosterCur(), result=[c.used[key],c.rollLog[0].total];
+      pcRest(c,"long");result.push(c.used[key]);
+      return result;
+    },createWaterKey),[1,"L2",0]);
+    await page.evaluate(()=>actClose());
+    console.log("PASS legacy Genasi and Sword Coast traits, senses, sunlight restrictions, and source-specific Compendium results");
+
     const sporesSpawn=await page.evaluate(()=>{
       const c=pcEnsure(generateCharacter({seed:"SPORES-CORPSES",ed:"2014",cls:"Druid",level:6,subclass:"Circle of Spores",race:"Human",bg:"Sage"}));
       c.scores.wis=16;pcRecompute(c);PCS.roster.push(c);RC.id=c.id;renderRosterMain();

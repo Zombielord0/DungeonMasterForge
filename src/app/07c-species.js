@@ -84,9 +84,10 @@ const PC_RACES = {
 };
 Object.assign(RACE_DESC, { Aasimar: "Touched by the heavens: healing hands and a radiant transformation.", Goliath: "Giant-blooded: a giant's boon, and grows Large in battle.", Orc: "Relentless and tireless: bursts of speed, hard to put down." });
 // 2014 sourcebook lineages. Keep a separate trait description for each lineage.
+const ELEMENTAL_EVIL_GENASI = "species-print:book-eepc-genasi";
 const BOOK_LINEAGES_2014 = {
   Dwarf: [
-    ["Duergar", "scag", { str: 1 }, "120 ft darkvision, advantage against illusions and against being charmed or paralyzed, and sunlight sensitivity. Gain Enlarge on yourself at level 3 and Invisibility on yourself at level 5."],
+    ["Duergar", "scag", { str: 1 }, "See in the dark out to 120 ft and speak Undercommon in addition to Common and Dwarvish. Resist poison damage and roll saving throws with advantage against poison, illusions, charm, and paralysis. At level 3, cast Enlarge/Reduce on yourself using Enlarge. At level 5, cast Invisibility on yourself. Each cast uses Intelligence, waives materials, and recovers after a long rest. Direct sunlight prevents you from starting either cast. Attacks and visual Perception checks have disadvantage if you or what you are targeting is in direct sunlight.", { languages: ["Undercommon"] }],
     ["Mark of Warding", "erlw", { int: 1 }, "Add 1d4 to Investigation checks and thieves’ tools checks. Gain Alarm and Mage Armor, and Arcane Lock at level 3. The mark expands your class spell list if you can cast spells."]
   ],
   Elf: [
@@ -96,11 +97,11 @@ const BOOK_LINEAGES_2014 = {
     ["Mark of Shadow", "erlw", { cha: 1 }, "Add 1d4 to Performance and Stealth checks. Learn Minor Illusion and gain Invisibility at level 3. The mark expands your class spell list if you can cast spells."]
   ],
   Gnome: [
-    ["Deep Gnome", "scag", { dex: 1 }, "See in darkness out to 120 ft. Gain advantage on Dexterity (Stealth) checks to hide in rocky terrain and learn Undercommon."],
+    ["Deep Gnome", "scag", { dex: 1 }, "Your darkvision reaches 120 ft. Stone Camouflage grants advantage on Dexterity (Stealth) checks to hide in rocky terrain. You know Undercommon alongside Common and Gnomish.", { languages: ["Undercommon"] }],
     ["Mark of Scribing", "erlw", { cha: 1 }, "Add 1d4 to History checks and calligrapher’s supplies checks. Gain Message, Comprehend Languages, and Magic Mouth at level 3. The mark expands your class spell list if you can cast spells."]
   ],
   Halfling: [
-    ["Ghostwise Halfling", "scag", { wis: 1 }, "Speak telepathically to one creature within 30 ft at a time if it shares a language with you."],
+    ["Ghostwise Halfling", "scag", { wis: 1 }, "Silent Speech lets you speak telepathically to one creature within 30 ft at a time. The creature understands your message if you share a language."],
     ["Mark of Healing", "erlw", { wis: 1 }, "Add 1d4 to Medicine and herbalism kit checks. Gain Cure Wounds and gain Lesser Restoration at level 3. The mark expands your class spell list if you can cast spells."],
     ["Mark of Hospitality", "erlw", { cha: 1 }, "Add 1d4 to Persuasion, brewer’s supplies, and cook’s utensils checks. Gain Prestidigitation, Purify Food and Drink, and Unseen Servant. The mark expands your class spell list if you can cast spells."]
   ]
@@ -109,6 +110,8 @@ Object.assign(PC_RACES["2014"], {
   Aasimar: { src: "vgm", asi: { cha: 2 }, speed: 30, term: "Subrace", subs: {}, languages:["Celestial"], traits: ["Darkvision 60 ft", "Celestial Resistance (2014)", "Healing Hands (2014)", "Light Bearer (2014)"] },
   Gith: { src: "mtf", asi: { int: 1 }, speed: 30, term: "Subrace", subs: {}, traits: [], languages:["Gith"] },
   Genasi: { src: "mpmm", asi: {}, speed: 30, term: "Elemental lineage", subs: {}, traits: ["Darkvision 60 ft"] },
+  [ELEMENTAL_EVIL_GENASI]: { name: "Genasi", printingLabel: "Genasi (Elemental Evil)", src: "eepc", asi: { con: 2 },
+    speed: 30, sizes: ["Medium"], term: "Elemental lineage", subs: {}, languages: ["Primordial"], traits: ["Genasi lifespan and alignment"] },
   Shifter: { src: "erlw", asi: {}, speed: 30, term: "Subrace", subs: {}, traits: ["Darkvision 60 ft", "Shifting (Eberron)"] }
 });
 Object.assign(BOOK_LINEAGES_2014, {
@@ -127,6 +130,12 @@ Object.assign(BOOK_LINEAGES_2014, {
     ["Fire Genasi", "mpmm", {}, "You resist fire. Reach to the Blaze teaches Produce Flame and unlocks Burning Hands at level 3 and Flame Blade at level 5. Cast each unlocked spell once per long rest without a slot, or use spell slots. The free Flame Blade cast waives its material component. Choose Intelligence, Wisdom, or Charisma for these spells."],
     ["Water Genasi", "mpmm", {}, "Your swim speed equals your walking speed. You can breathe air or water and resist acid. Call to the Wave teaches Acid Splash and unlocks Create or Destroy Water at level 3 and Water Walk at level 5. Cast each unlocked spell once per long rest without a slot, or use spell slots. The free Water Walk cast waives its material component. Choose Intelligence, Wisdom, or Charisma for these spells."]
   ],
+  [ELEMENTAL_EVIL_GENASI]: [
+    ["Air Genasi", "eepc", { dex: 1 }, "Unending Breath lets you hold your breath indefinitely while you aren't incapacitated. Mingle with the Wind lets you use Constitution to cast Levitate once per long rest, with its material component waived.", { traits: ["Mingle with the Wind"] }],
+    ["Earth Genasi", "eepc", { str: 1 }, "Earth Walk removes the extra movement cost of difficult terrain made of earth or stone. Merge with Stone lets you use Constitution to cast Pass without Trace once per long rest, with its material component waived.", { traits: ["Merge with Stone"] }],
+    ["Fire Genasi", "eepc", { int: 1 }, "You resist fire damage and have 60 ft of darkvision that shows darkness in red tones. Reach to the Blaze teaches Produce Flame. At level 3, you can cast Burning Hands as a 1st-level spell once per long rest. Both spells use Constitution.", { traits: ["Fire Genasi", "Darkvision 60 ft"], darkvisionTint: "red tones" }],
+    ["Water Genasi", "eepc", { wis: 1 }, "You resist acid damage, breathe air or water, and have a 30 ft swimming speed. Call to the Wave teaches Shape Water. At level 3, you can cast Create or Destroy Water as a 2nd-level spell once per long rest. Both spells use Constitution.", { swim: 30 }]
+  ],
   Shifter: [
     ["Beasthide Shifter", "erlw", { con: 2, str: 1 }, "Gain Athletics proficiency. While shifted, gain an extra 1d6 temporary HP and +1 AC."],
     ["Longtooth Shifter", "erlw", { str: 2, dex: 1 }, "Gain Intimidation proficiency. While shifted, you can bite as a bonus action for 1d6 + Strength modifier piercing damage."],
@@ -142,6 +151,7 @@ const EBERRON_SHIFTER_SKILLS = {
 const ELADRIN_SEASONS = ["Autumn", "Winter", "Spring", "Summer"];
 const RAVEN_QUEEN_BLESSING = "Blessing of the Raven Queen";
 const BOOK_LINEAGE_TRAITS = {
+  "Genasi lifespan and alignment": "Genasi reach adulthood in their late teens and can live up to 120 years. They often favor a neutral alignment.",
   "Dwarven Combat Training":"You are proficient with the battleaxe, handaxe, light hammer, and warhammer.",
   "Dwarven Tool Proficiency":"Choose proficiency with one of smith's tools, brewer's supplies, or mason's tools.",
   "Celestial Resistance (2014)": "You resist necrotic and radiant damage.",
@@ -149,15 +159,17 @@ const BOOK_LINEAGE_TRAITS = {
   "Light Bearer (2014)": "You know the Light cantrip. Charisma is your spellcasting ability for it.",
   "Shifting (Eberron)": "Once per short or long rest, use a bonus action to shift for up to one minute and gain temporary hit points equal to your level plus your Constitution modifier (minimum 1). End early as a bonus action."
 };
+const darkvisionRange=trait=>+(/\bdarkvision (\d+) ft\b/i.exec(trait)?.[1]||0);
 for (const [race, lineages] of Object.entries(BOOK_LINEAGES_2014)) {
-  for (const [name, src, asi, d] of lineages) {
+  for (const [name, src, asi, d, options] of lineages) {
     PC_RACES["2014"][race].subs[name] = {
       src, asi, d, traits: [name],
-      ...(name === "Air Genasi" ? { speed: 35 } : {}),
+      ...(race === "Genasi" && name === "Air Genasi" ? { speed: 35 } : {}),
       ...(name === "Sea Elf" ? { swim: 30, languages: ["Aquan"] } : {}),
-      ...(name === "Water Genasi" ? { swim: "speed" } : {}),
+      ...(race === "Genasi" && name === "Water Genasi" ? { swim: "speed" } : {}),
       ...(race === "Genasi" ? { flexible: true } : {}),
-      ...(["Duergar", "Deep Gnome"].includes(name) ? { replace: { "Darkvision 60 ft": "Superior Darkvision 120 ft" } } : {})
+      ...(["Duergar", "Deep Gnome"].includes(name) ? { replace: { "Darkvision 60 ft": "Superior Darkvision 120 ft" } } : {}),
+      ...options
     };
   }
 }
@@ -165,6 +177,15 @@ const edOf = c => (c && c.ed) || "2014";
 const isLegacyGith=(c,lineage)=>edOf(c)==="2014"&&c.race==="Gith"&&c.sub===lineage;
 const isTomeElf=(c,lineage)=>edOf(c)==="2014"&&c.race==="Elf"&&c.sub===lineage&&PC_RACES["2014"].Elf.subs[lineage]?.src==="mtf";
 const isMultiverseGenasi=c=>edOf(c)==="2014"&&c.race==="Genasi"&&PC_RACES["2014"].Genasi.subs[c.sub]?.src==="mpmm";
+const isScagLineage=(c,race,sub)=>edOf(c)==="2014"&&c.race===race&&c.sub===sub&&PC_RACES["2014"][race]?.subs?.[sub]?.src==="scag";
+const sunlightSensitive=c=>edOf(c)==="2014"&&(isScagLineage(c,"Dwarf","Duergar")||c.race==="Elf"&&c.sub==="Drow");
+const SUNLIGHT_EXPOSURE={self:"Your character is in direct sunlight",target:"Only the attack target is in direct sunlight"};
+function speciesCheckOptions(c){
+  const options=[];
+  if(isScagLineage(c,"Gnome","Deep Gnome"))options.push(["rockyStealth","Stealth while hiding in rocky terrain"]);
+  if(sunlightSensitive(c))options.push(["sunlitSight","Perception by sight when you or the subject is in direct sunlight"]);
+  return options;
+}
 function eladrinSeason(c){
   const season=choiceOf(c,"Eladrin")[0];
   return isTomeElf(c,"Eladrin")&&ELADRIN_SEASONS.includes(season)?season:"";
@@ -187,7 +208,7 @@ const SPECIES_SIZES={
     Goliath:["Medium"],Halfling:["Small"],Human:["Medium","Small"],Orc:["Medium"],Tiefling:["Medium","Small"]
   }
 };
-function speciesSizeOptions(ed,race){return SPECIES_SIZES[ed]?.[race]||[];}
+function speciesSizeOptions(ed,race){return PC_RACES[ed]?.[race]?.sizes||SPECIES_SIZES[ed]?.[race]||[];}
 function baseSpeciesSize(ed,race,choice){
   const allowed=speciesSizeOptions(ed,race);
   return allowed.includes(choice)?choice:allowed[0];
@@ -203,13 +224,15 @@ function speciesSizeHTML(ed,race,selected,attribute){
 }
 const SPECIES_SAVE_CONTEXTS={
   charmed:"against being charmed",frightened:"against being frightened",
-  poisoned:"against being poisoned",poison:"against poison",magic:"against magic"
+  poisoned:"against being poisoned",poison:"against poison",magic:"against magic",
+  illusion:"against an illusion",paralyzed:"against being paralyzed"
 };
 function speciesSaveSources(c,ab,context,traits=raceInfo(edOf(c),c.race,c.sub).traits){
   const ed=edOf(c),sources=[];
   if(context==="charmed"&&traits.includes("Fey Ancestry"))sources.push("Fey Ancestry");
   if(context==="frightened"&&traits.includes("Brave"))sources.push("Brave");
   if(["charmed","frightened"].includes(context)&&isLegacyGith(c,"Githzerai"))sources.push("Mental Discipline");
+  if(["charmed","illusion","paralyzed"].includes(context)&&isScagLineage(c,"Dwarf","Duergar"))sources.push("Duergar Resilience");
   if(context==="poisoned"||context==="poison"&&ed==="2014"){
     for(const trait of ["Dwarven Resilience","Stout Resilience"])if(traits.includes(trait))sources.push(trait);
   }
@@ -251,7 +274,15 @@ function raceInfo(ed, race, sub) {
     if (S.replace) R.traits = R.traits.map(t => S.replace[t] || t);
     R.traits.push(...(S.traits || []));
   }
+  R.darkvision = Math.max(0, ...R.traits.map(darkvisionRange));
+  if (S?.darkvisionTint) R.darkvisionTint = S.darkvisionTint;
   return R;
+}
+function speciesSenses(c){
+  const R=raceInfo(edOf(c),c.race,c.sub);
+  const darkvision=R.darkvision?"Darkvision "+R.darkvision+" ft"+(R.darkvisionTint?" ("+R.darkvisionTint+")":""):"";
+  const telepathy=isScagLineage(c,"Halfling","Ghostwise Halfling")?"Silent Speech 30 ft (one creature sharing a language)":"";
+  return [darkvision,telepathy].filter(Boolean);
 }
 // SRD 5.2.1 p.84: Keen Senses is one of Insight, Perception or Survival.
 function speciesSkillChoice(R, locked, requested, existing = []) {
@@ -261,12 +292,12 @@ function speciesSkillChoice(R, locked, requested, existing = []) {
 }
 function speciesName(ed,race){
   const definition=PC_RACES[ed]?.[race];
-  return definition?.printingLabel||definition?.catalogEntry?.name||race;
+  return definition?.printingLabel||definition?.catalogEntry?.name||definition?.name||race;
 }
 function subLabel(ed, race, sub) {
   const B = (PC_RACES[ed] || PC_RACES["2014"])[race], S = B && B.subs && sub && B.subs[sub];
   if (!S) return speciesName(ed,race);
-  const base=B.catalogEntry?.name||race;
+  const base=B.catalogEntry?.name||B.name||race;
   const label=S.label||(sub.includes(base)?sub:`${sub} ${base}`);
   return B.printingLabel?`${label} · ${B.printingLabel}`:label;
 }
@@ -543,6 +574,8 @@ function featDesc(f, c, feature) {
   const sd = subFeatDesc(f, c, feature); if (sd) return sd;
   const td = hbTraitDesc(f, c); if (td) return td;
   const lineage = c && PC_RACES[edOf(c)]?.[c.race]?.subs?.[c.sub || c.ancestry];
+  const range=darkvisionRange(f);
+  if(range)return "Within "+range+" ft, treat dim light as bright light and darkness as dim light. In darkness you see only in "+(lineage?.darkvisionTint||"shades of gray")+".";
   if (lineage?.src && lineage.traits.includes(f)) return lineage.d;
   if (Object.hasOwn(BOOK_LINEAGE_TRAITS, f)) return BOOK_LINEAGE_TRAITS[f];
   if (edOf(c) === "2024" && FEAT_DESC_2024[f]) return FEAT_DESC_2024[f];

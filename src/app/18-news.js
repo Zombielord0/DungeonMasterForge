@@ -2,6 +2,11 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-28-legacy-genasi-sword-coast", date: "2026-11-28", title: "Original Genasi, Sword Coast traits, and senses on character sheets", go: "roster", items: [
+    "Choose Genasi (Elemental Evil) for the original four lineages. Their Constitution-based spells and free casts follow that printing, including Shape Water for Water Genasi.",
+    "Duergar can track direct sunlight for attacks and innate spells. Deep Gnomes can roll Stealth to hide in rocky terrain, and Ghostwise Halflings see Silent Speech on their sheet.",
+    "The sheet now shows darkvision range. Search the Compendium for a lineage to find its sourcebook and level progression."
+  ] },
   { id: "2026-11-29-prep-breakdown", date: "2026-11-29", title: "See where your prepared spells come from", go: "roster", items: [
     "A character with more than one spellcasting class, or with spells from a species, subclass or feat, now sees a line for each: for example Wizard 6 / 11, Warlock 1 / 4, Species · Tiefling 4 / 4, and the total under them.",
     "A spell you chose counts for the class whose list has it; one on both lists counts for the class with room left. Spells no class list has are shown on their own line."

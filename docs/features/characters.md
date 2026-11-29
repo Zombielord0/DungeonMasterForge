@@ -24,6 +24,12 @@ Moved here from `CLAUDE.md` on 2026-11-17, unchanged except that `public/index.h
 - Loading an older save goes through `pcEnsure`, which runs migrations such as `withTraitRes`, `raceLvUpgrade` and the background version (`bgV`). New data fields need a migration there too.
 - On **My Characters**, a sheet with an inventory (`kitMoved`) gets its AC, speed and attacks from `pcACApply`, `pcSpeedApply` and `pcAttacks` (equipment, active effects and spell toggles), not from the generator's values.
 
+## Legacy species and senses
+
+- Choose **Genasi (Elemental Evil)** for the original printings. The Genasi choice from *Monsters of the Multiverse* has its own lineages and casting. Find either in the Compendium by lineage or book name. A Companion App file can specify `EEPC` or `MPMM` to select the printing.
+- My Characters lists darkvision in Senses. For a legacy Drow or Duergar, set **Direct sunlight** for the current attack. The setting also blocks starting Duergar Magic if the caster is in direct sunlight. Use **Roll a conditional species check** for a sight-based Perception check in direct sunlight or a Sword Coast Deep Gnome’s Stealth check to hide in rocky terrain.
+- Source and test coverage for each trait are recorded in [the Phase 3 checklist](../phase-3-trait-checklist.json).
+
 ## Character fields worth knowing
 
 `subclass`, `asiPicks`, `bonusFeats`, `res`, `imm`, `vul`, `cimm`, `sadv`, `hbSig` (homebrew signature used to detect stale sheets), `initBonus`, `atkBonus`, `spell.bonus`, `raceLv`, `hpCur`.

@@ -387,6 +387,10 @@ function pcSpeed(c, A) {
   if (R.swim || F.swim != null || roving || depths || seaDruid)
     other.push(`Swim ${stop?0:Math.max(roving||depths||seaDruid?sp:0,mv(F.swim)||0,mv(R.swim)||0)} ft`);
   if(R.swim)other.push("Breathe air and water (species)");
+  if (ed === "2014" && c.race === ELEMENTAL_EVIL_GENASI) {
+    if (c.sub === "Air Genasi" && !COND_INCAP.some(key=>condOn(c,key))) other.push("Hold your breath indefinitely (Unending Breath)");
+    if (c.sub === "Earth Genasi") other.push("Earth or stone difficult terrain costs no extra movement (Earth Walk)");
+  }
   if(depths)other.push("Breathe underwater (Gift of the Depths)");
   if (ed === "2024" && characterSubclassLevel(c,"Rogue","Thief")>=3) other.push(`Climb ${sp} ft`);
   if (has("Unarmored Movement") && clsLv(c, "Monk") >= 9 && !A.bodyKind && !A.shieldOn) other.push("Run up walls and across liquids on your turn");

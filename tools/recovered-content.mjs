@@ -112,7 +112,8 @@ export function appendReferenceSpells(data,core,legacy,refs,told,books) {
     cp:String(f.Components||"").replace(/[^VSM]/g,""),m:"",du:cap(f.Duration),co:/concentration/i.test(f.Duration||"")?1:0,ri:f.Ritual?1:0,
     d:summary?summary.d+"\n\nFrom "+book+", page "+row.page+".":"From "+book+", page "+row.page+". The Forge lists this spell's details but not its rules text: see the book.",
     h:summary?.h||"",dt:summary?.dt||cap(String(f["Damage types"]||"").split(/,\s*/)[0]),at:"",sv:AB[String(f["Saving throws"]||"").split(/,\s*/)[0].toLowerCase()]||"",
-    src:row.src,ref:true,page:row.page,ed:row.ed||"2014",referenceSummary:!!summary,...(referenceOnly?{referenceOnly:true}:{})};
+    src:row.src,ref:true,page:row.page,ed:row.ed||"2014",referenceSummary:!!summary,
+    ...(summary?.manualEffects?{manualEffects:true}:{}),...(referenceOnly?{referenceOnly:true}:{})};
  }
  // Preserve existing numeric catalog positions. Only append new edition-specific references at the end.
  for(const row of refs) if(row.kind==="Spell"&&!globalHave.has(row.name.toLowerCase())) {
