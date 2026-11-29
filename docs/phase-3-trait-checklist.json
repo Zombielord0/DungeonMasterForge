@@ -3409,7 +3409,8 @@
           "name": "Shape-Shifter",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46310945448 (ebbc453); revisedTransformAudit: Shape changes, Charisma check (not save) advantage, rest persistence, and restoration without score changes."
         }
       ]
     },
@@ -3444,7 +3445,8 @@
           "name": "Severed from Dreams",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46310945448 (ebbc453); revisedTransformAudit: Skill selection after long rest, ownership, one choice per rest, short-rest persistence, and removal at next long rest; Dream targeting is not automated."
         }
       ]
     },
@@ -3477,7 +3479,8 @@
           "name": "Lethargy Resilience",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46310945448 (ebbc453); revisedTransformAudit: Random 1d4 long-rest cooldown, short-rest preservation, and restoration; player confirms failed save."
         },
         {
           "name": "Skill Versatility",
@@ -3511,7 +3514,8 @@
           "name": "Shifting",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46310945448 (ebbc453); revisedTransformAudit: Proficiency-based uses, base temporary HP, timed form, reload, expiry and rest recovery in the previous implementation; lineage extensions await CI."
         }
       ]
     },
@@ -3571,7 +3575,8 @@
           "name": "Wildhunt",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46310945448 (ebbc453); revisedTransformAudit: Wisdom-check advantage while shifted; attacker distance restriction remains manual."
         }
       ]
     },
@@ -3599,7 +3604,8 @@
           "name": "Sentry’s Rest",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46310945448 (ebbc453); revisedTransformAudit: Six-hour long-rest duration and sheet reminder; magical sleep protection not yet tested."
         },
         {
           "name": "Specialized Design",

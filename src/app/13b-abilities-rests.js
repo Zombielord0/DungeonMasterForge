@@ -866,12 +866,19 @@ function legacyAasimarForm(c,name,mode){
   return msg+` Each other creature within 10 feet that can see you makes a DC ${dc} Charisma save. A creature that fails is frightened of you until the end of your next turn.`;
 }
 function revisedShift(c){
-  const amount=2*c.prof;giveTemp(c,amount);
-  return startSpeciesForm(c,REVISED_SHIFT)+" Temporary HP offered: "+amount+". Keep any higher amount already held. Resolve additional lineage benefits using the source rules.";
+  const extra=c.sub==="Beasthide"?rollDice("1d6").total:0;
+  const amount=2*c.prof+extra;giveTemp(c,amount);
+  return startSpeciesForm(c,REVISED_SHIFT)+` Temporary HP offered: ${amount}${extra?` (includes ${extra} from Beasthide)`:""}. Keep any higher amount already held.`+
+    (c.sub==="Longtooth"?" You may make your Longtooth unarmed strike as part of shifting.":"");
 }
 function revisedShiftEffects(c){
-  const notes={Beasthide:"Beasthide: additional temporary HP and AC benefit; consult the exact printing for values.",Longtooth:"Longtooth: bonus-action bite on activation and subsequent turns; resolve the attack using the source rules.",Swiftstride:"Swiftstride: increased movement and a reaction when a nearby creature ends its turn; confirm distance and amount using the source rules.",Wildhunt:"Wildhunt: advantage on Wisdom checks; nearby attackers cannot have advantage against you while you are able to act. Confirm distance using the source rules."};
-  return {notes:[notes[c.sub]].filter(Boolean)};
+  if(c.sub==="Beasthide")return {ac:[1,"Beasthide"],notes:["Beasthide: +1 AC while shifted."]};
+  if(c.sub==="Longtooth")return {attacks:[{name:"Longtooth fangs (shift or bonus action)",die:"1d6",hit:c.mods.str+c.prof,mod:c.mods.str,
+    ab:"str",type:"piercing",melee:true,unarmed:true,altNote:"Use on shifting or as a bonus action on another turn; damage option for an unarmed strike."}],
+    notes:["Longtooth: bite on activation or as a bonus action on subsequent turns."]};
+  if(c.sub==="Swiftstride")return {speed:[10,"Swiftstride"],notes:["Swiftstride: when a creature ends its turn within 5 feet, you may use your reaction to move up to 10 feet without provoking opportunity attacks."]};
+  if(c.sub==="Wildhunt")return {notes:["Wildhunt: advantage on Wisdom checks; attackers within 30 feet cannot gain advantage against you unless you are incapacitated. Confirm distance at the table."]};
+  return {};
 }
 function eberronShift(c){
   const base=Math.max(1,totalLv(c)+c.mods.con);

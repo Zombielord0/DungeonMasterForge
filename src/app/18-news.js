@@ -2,6 +2,10 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-efota-shifter-lineages", date: "2026-11-29", title: "Revised Shifter lineage benefits", go: "roster", items: [
+    "Beasthide adds a temporary HP die and armor bonus, Swiftstride increases speed, and Longtooth adds a bite attack while shifted. Wildhunt retains its Wisdom-check advantage.",
+    "The timed benefits end when shifting ends. Resolve reaction triggers and nearby attacker restrictions at the table."
+  ] },
   { id: "2026-11-29-efota-transform-rest", date: "2026-11-29", title: "Revised Eberron transformations and rests", go: "roster", items: [
     "Shifters can activate a timed form with proficiency-based uses and temporary HP. Changelings can change size and gain Charisma-check advantage while transformed.",
     "Kalashtar can choose a skill after a long rest, Khoravar can track Lethargy Resilience recovery, and revised Warforged display their six-hour Sentry’s Rest."

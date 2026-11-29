@@ -1806,11 +1806,13 @@ const { chromium } = require("playwright");
     const revisedTransformAudit=await page.evaluate(()=>{
       const build=(id,sub)=>{const ed="2024",race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="reference-efota-"+id);if(!race)throw Error("Missing species "+id);const c=pcEnsure(generateCharacter({seed:"EFOTA-FORMS",ed,race,sub:sub||"none",level:5,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));c.used={};c.active={};c.hpCur=c.hp;return c;};
       const shifts=["Beasthide","Longtooth","Swiftstride","Wildhunt"].map(sub=>{
-        const c=build("shifter",sub),resource=pcResources(c).find(r=>r.key==="efotaShift");
+        const c=build("shifter",sub),resource=pcResources(c).find(r=>r.key==="efotaShift"),baseAC=pcAC(c).ac,baseSpeed=pcSpeed(c).speed;
         actRun(c,REVISED_SHIFT);const active=speciesFormActive(c,REVISED_SHIFT),temp=c.hpTemp,spent=c.used.efotaShift,notes=pcFx(c).notes.some(n=>n.includes(sub)),wis=rollState(c,"check","wis").adv.includes("Wildhunt Shifting");
-        const saved=pcEnsure(JSON.parse(JSON.stringify(c)));const reloaded=speciesFormActive(saved,REVISED_SHIFT);saved.speciesFormUntil=Date.now()-1000;syncSpeciesForm(saved);
+        const fx=pcFx(c),ac=pcAC(c).ac-baseAC,speed=pcSpeed(c).speed-baseSpeed,bite=fx.attacks.find(a=>a.name.startsWith("Longtooth fangs"));
+        const saved=pcEnsure(JSON.parse(JSON.stringify(c)));const reloaded=speciesFormActive(saved,REVISED_SHIFT),reloadedAC=pcAC(saved).ac-baseAC,reloadedSpeed=pcSpeed(saved).speed-baseSpeed; saved.speciesFormUntil=Date.now()-1000;syncSpeciesForm(saved);
+        const cleared=pcAC(saved).ac===baseAC&&pcSpeed(saved).speed===baseSpeed&&!pcFx(saved).attacks.some(a=>a.name.startsWith("Longtooth fangs"));
         pcRest(c,"short");const short=c.used.efotaShift,ended=!speciesFormActive(c,REVISED_SHIFT);pcRest(c,"long");
-        return {sub,max:resource.max,prof:c.prof,temp,spent,active,notes,wis,reloaded,expired:!speciesFormActive(saved,REVISED_SHIFT),short,ended,long:c.used.efotaShift};
+        return {sub,max:resource.max,prof:c.prof,temp,spent,active,notes,wis,reloaded,expired:!speciesFormActive(saved,REVISED_SHIFT),short,ended,long:c.used.efotaShift,ac,speed,reloadedAC,reloadedSpeed,cleared,bite:bite?[bite.die,bite.type,bite.hit,bite.mod]:null,str:c.mods.str};
       });
       const ch=build("changeling"),stats=JSON.stringify(ch.scores);actRun(ch,"Shape-Shifter","Small");const small=characterSpeciesSize(ch),adv=rollState(ch,"check","cha").adv.includes("Shape-Shifter"),save=rollState(ch,"save","cha").adv.includes("Shape-Shifter");
       pcRest(ch,"long");const persisted=characterSpeciesSize(ch);actRun(ch,"Shape-Shifter","Medium");const medium=characterSpeciesSize(ch);actRun(ch,"Shape-Shifter","original");
@@ -1821,7 +1823,14 @@ const { chromium } = require("playwright");
       const w=build("warforged");
       return {shifts,shape:[small,adv,save,persisted,medium,!ch.efotaShape,JSON.stringify(ch.scores)===stats],dream:[before,gained,locked,shortSkill,!k.skills.find(s=>s.s===option).p,pcAbilities(k).some(a=>a.name==="Select dream skill")],lethargy:[cooldown,unchanged,blocked,kh.efotaLethargyRests,pcAbilities(kh).some(a=>a.name==="Lethargy Resilience")],hours:coreLongRestHours(w),warforgedHints:pcAbilities(w).some(a=>a.name==="Sentry’s Rest")&&pcAbilities(w).some(a=>a.name==="Tireless"),ac:pcAC(w).src.includes("Integrated Protection +1")};
     });
-    for(const x of revisedTransformAudit.shifts){assert.equal(x.max,x.prof);assert.equal(x.temp,2*x.prof);assert.equal(x.spent,1);assert.ok(x.active&&x.notes&&x.reloaded&&x.expired&&x.ended);assert.equal(x.wis,x.sub==="Wildhunt");assert.deepEqual([x.short,x.long],[1,0]);}
+    for(const x of revisedTransformAudit.shifts){
+      assert.equal(x.max,x.prof);assert.equal(x.spent,1);assert.ok(x.active&&x.notes&&x.reloaded&&x.expired&&x.ended&&x.cleared);
+      if(x.sub==="Beasthide")assert.ok(x.temp>=2*x.prof+1&&x.temp<=2*x.prof+6);else assert.equal(x.temp,2*x.prof);
+      assert.deepEqual([x.ac,x.reloadedAC],[x.sub==="Beasthide"?1:0,x.sub==="Beasthide"?1:0]);
+      assert.deepEqual([x.speed,x.reloadedSpeed],[x.sub==="Swiftstride"?10:0,x.sub==="Swiftstride"?10:0]);
+      assert.deepEqual(x.bite,x.sub==="Longtooth"?["1d6","piercing",x.str+x.prof,x.str]:null);
+      assert.equal(x.wis,x.sub==="Wildhunt");assert.deepEqual([x.short,x.long],[1,0]);
+    }
     assert.deepEqual(revisedTransformAudit.shape,["Small",true,false,"Small","Medium",true,true]);
     assert.deepEqual(revisedTransformAudit.dream,[false,true,true,true,true,true]);
     assert.ok(revisedTransformAudit.lethargy[0]>=1&&revisedTransformAudit.lethargy[0]<=4);assert.deepEqual(revisedTransformAudit.lethargy.slice(1),[true,true,0,true]);
