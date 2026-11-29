@@ -1697,6 +1697,25 @@ const { chromium } = require("playwright");
       assert.deepEqual(x.mush,[["Fungoid Form"],true]);assert.deepEqual(x.gear,["Construct Resilience"]);
     }
     console.log("PASS supplemental catalog senses, natural strikes, training and contextual saves");
+    const tomeActiveAudit=await page.evaluate(()=>{
+      const build=(id,ed,sub,level=1)=>{const race=Object.keys(PC_RACES[ed]).find(key=>PC_RACES[ed][key]?.catalogEntry?.id==="book-toh_"+id);const c=pcEnsure(generateCharacter({seed:"TOME-ACTIVE",ed,race,sub:sub||"none",level,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));c.used={};c.active={};return c;};
+      return ["2014","2024"].map(ed=>{
+        const m=build("minotaur",ed,"Bhain Kwai",11),charge=actRun(m,"Charge (Tome of Heroes)","hit"),blocked=!pcAbilities(m).some(a=>a.name==="Charge (Tome of Heroes)"),r=pcResources(m).find(r=>r.key==="tomeCharge");
+        actRun(m,"Begin next Charge turn","next");const ready=pcAbilities(m).some(a=>a.name==="Charge (Tome of Heroes)");
+        pcRest(m,"short");const short=m.used.tomeCharge;pcRest(m,"long");const long=m.used.tomeCharge;
+        const erina=build("erina",ed),spines=actRun(erina,"Spines (Erina)","grapple");
+        const rot=[1,6,11,16].map(level=>{const c=build("satarre",ed,null,level),initial=actRun(c,"Carrier of Rot","target"),ongoing=actRun(c,"Carrier of Rot ongoing damage","rot"),spent=c.used.tomeRot,blocked=actRun(c,"Carrier of Rot","target");pcRest(c,"short");return {expr:initial.expr,dc:initial.dc,expectedDC:8+c.prof+c.mods.con,ongoing:ongoing.amount,spent,blocked,recovered:c.used.tomeRot};});
+        const bog=build("minotaur",ed,"Boghaid");
+        return {charge,blocked,ready,max:r.max,expectedMax:Math.max(1,m.mods.con),short,long,spines,rot,load:pcLoad(m).cap/(m.scores.str||10),swim:pcSpeed(m).other.includes("Swim 25 ft"),breath:speciesBreathesAirWater(m),bog:bog.skills.find(s=>s.s==="Performance").p,cold:speciesSaveSources(bog,"con","coldDamage")};
+      });
+    });
+    for(const x of tomeActiveAudit){
+      assert.ok(x.charge.amount>=1&&x.charge.amount<=6);assert.match(x.charge.msg,/10 ft/);assert.ok(x.blocked&&x.ready);assert.equal(x.max,x.expectedMax);assert.deepEqual([x.short,x.long],[1,0]);
+      assert.ok(x.spines.amount>=1&&x.spines.amount<=4);
+      assert.deepEqual([x.load,x.swim,x.breath],[20,true,false]);assert.ok(x.bog);assert.deepEqual(x.cold,["Wooly"]);
+      for(const [i,r] of x.rot.entries()){assert.equal(r.expr,(i+1)+"d4");assert.equal(r.dc,r.expectedDC);assert.ok(r.ongoing>=i+1&&r.ongoing<=(i+1)*4);assert.equal(r.spent,1);assert.match(r.blocked,/Not enough/);assert.equal(r.recovered,0);}
+    }
+    console.log("PASS Tome of Heroes Charge, Spines and Carrier of Rot");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

@@ -1011,6 +1011,8 @@ function deathCoilUse(c,choice,cost){
 function pcResources(c) {
   const ed = edOf(c), lv = c.level, m = c.mods, prof = c.prof, has = n => (c.feats || []).some(f => f.f === n), tr = n => (c.traits || []).includes(n); const CLV = k => classFeatureLevel(c, k), TLV = totalLv(c);
   const R = [], add = (key, name, max, recharge) => R.push({ key, name, max, recharge });
+  if(tomeSpeciesTrait(c,"minotaur","Charge"))add("tomeCharge","Charge",Math.max(1,m.con),"long");
+  if(tomeSpeciesTrait(c,"satarre","Carrier of Rot"))add("tomeRot","Carrier of Rot",1,"short");
   add("hd", `Hit dice (${[...new Set(c.hdList || [c.hd])].map(d => "d" + d).join(" + ")})`, TLV, "hd");
   if (ed==="2024"&&clsLv(c,"Death Knight")) add("deathCoil", "Death Coil dice", Math.max(1,1+m.cha), "long");
   if (has("Runic Smite")) add("freeRuneStrike", "Free Rune Strike", 1, "long");
@@ -1130,6 +1132,21 @@ function pcAbilities(c) {
   const ed = edOf(c), lv = c.level, m = c.mods, prof = c.prof, has = n => (c.feats || []).some(f => f.f === n), tr = n => (c.traits || []).includes(n); const CLV = k => classFeatureLevel(c, k), TLV = totalLv(c);
   const A = [], add = (name, when, text, res, src) => A.push({ name, when, text, res, src });
   runeKnightActions(c,add);
+  if(!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key))){
+    if(tomeSpeciesTrait(c,"minotaur","Charge")){
+      if(!c.tomeChargeTurn)add("Charge (Tome of Heroes)","After a horn hit","Confirm at least 10 ft of movement toward the target and a horn hit in the same turn. Roll extra 1d6 piercing (double dice on critical hit); optionally use a bonus action to push "+(TLV>=11?10:5)+" ft.","tomeCharge","Minotaur");
+      else add("Begin next Charge turn","Start of your turn","Confirm a new turn before making another Charge.",null,"Minotaur");
+    }
+    if(tomeSpeciesTrait(c,"erina","Spines"))add("Spines (Erina)","Start of your turn","Confirm a creature is grappling you or is grappled by you; roll 1d4 piercing per such creature.",null,"Erina");
+    if(tomeSpeciesTrait(c,"satarre","Carrier of Rot")){
+      const dc=8+prof+m.con,dice=(1+(TLV>=6)+(TLV>=11)+(TLV>=16))+"d4";
+      add("Carrier of Rot","Action","One visible creature within 10 ft; CON save DC "+dc+" for half of "+dice+" necrotic. On failure, rot lasts up to 1 minute. End-of-turn damage and removal are separately resolved.","tomeRot","Satarre");
+    }
+  }
+  if(tomeSpeciesTrait(c,"satarre","Carrier of Rot")){
+    const dc=8+prof+m.con,dice=(1+(TLV>=6)+(TLV>=11)+(TLV>=16))+"d4";
+    add("Carrier of Rot ongoing damage","End of affected creature's turn",dice+" necrotic if the creature still rots. End on magical healing, successful Medicine check (action, DC "+dc+", self or within 5 ft), or after 1 minute.",null,"Satarre");
+  }
   if(companionLevel(c,"drake")>=11)add("Drake’s Breath","Action","Choose a 30-foot cone from you or your summoned drake. Free once per Long Rest, then spend a level 3 or higher spell slot.","drakeBreath","Drakewarden");
   if(companionLevel(c,"drake")>=15&&companionState(c,"drake"))add("Reflexive Resistance","Reaction","When you or your drake takes damage while within 30 feet of each other, give the creature taking damage resistance to that instance.","drakeResistance","Drakewarden");
   if(companionLevel(c,"wildfire")>=6&&companionState(c,"wildfire"))add("Enhanced Bond","When casting","Roll 1d8 for one fire damage or healing roll of your spell. A non-Self spell can also originate from the spirit.",null,"Circle of Wildfire");
@@ -2124,6 +2141,17 @@ function arcaneJoltUse(c,ch){
  return roll("Arcane Jolt",(battleSmithLevel(c)>=15?4:2)+"d6",ch==="heal"?"heal":"damage",ch==="heal"?"Confirm qualifying hit and recipient within 30 feet.":"Extra Force damage on confirmed magic weapon or defender hit.");
 }
 const ACT = {
+  "Charge (Tome of Heroes)":{kind:"instant",choices:[["hit","Confirm eligible horn hit"],["critical","Confirm eligible critical horn hit"]],use:(c,ch)=>{
+    c.tomeChargeTurn=true;return roll("Charge",ch==="critical"?"2d6":"1d6","damage","Piercing. Optional bonus action push up to "+(totalLv(c)>=11?10:5)+" ft; confirm movement with the DM.");
+  }},
+  "Begin next Charge turn":{kind:"instant",choices:[["next","Confirm a new turn"]],use:c=>{delete c.tomeChargeTurn;return "Charge may be used on this turn.";}},
+  "Spines (Erina)":{kind:"instant",choices:[["grapple","Confirm current grapple and start of your turn"]],use:()=>roll("Spines","1d4","damage","Piercing to the confirmed grappling or grappled creature.")},
+  "Carrier of Rot":{kind:"instant",choices:[["target","Confirm one visible creature within 10 ft"]],use:c=>{
+    const dice=(1+(totalLv(c)>=6)+(totalLv(c)>=11)+(totalLv(c)>=16))+"d4",dc=8+c.prof+c.mods.con;
+    return area("Carrier of Rot",dice,"con",dc,"necrotic","Failed save also causes rot for 1 minute; use the ongoing damage action until removed by magical healing or a successful Medicine check (action, DC "+dc+", self or within 5 ft). Confirm remaining duration and target state with the DM.",{singleTarget:true,chooseTargets:true});
+  }},
+  "Carrier of Rot ongoing damage":{kind:"instant",choices:[["rot","Confirm end of affected creature's turn and active rot"]],use:c=>roll("Carrier of Rot ongoing damage",(1+(totalLv(c)>=6)+(totalLv(c)>=11)+(totalLv(c)>=16))+"d4","damage","Necrotic; only if the confirmed rot remains active.")},
+
  "Rune Carver inscriptions":{kind:"instant",choices:runeKnightInscriptions,use:(c,choice)=>{
    const [name,item]=JSON.parse(choice);
    c.runeKnightInscriptions={...c.runeKnightInscriptions,[name]:item};

@@ -336,7 +336,7 @@ const unarmoredMove = lv => lv >= 18 ? 30 : lv >= 14 ? 25 : lv >= 10 ? 20 : lv >
 function pcLoad(c) {
   const items = (c.inv || []).reduce((t, i) => t + (+i.w || 0) * (+i.qty || 0), 0), coins = Object.values(c.coins || {}).reduce((t, n) => t + (+n || 0), 0) / 50;
   const str = +c.scores.str || 10, big = ((c.traits || []).includes("Powerful Build") ? 2 : 1)*(speciesFormActive(c,"Large Form")?2:1);
-  return { lb: Math.round((items + coins) * 10) / 10, cap: str * 15 * big, enc: str * 5 * big, heavy: str * 10 * big, variant: !!c.varEnc && edOf(c) === "2014" };
+  return { lb: Math.round((items + coins) * 10) / 10, cap: str * (tomeLineage(c,"minotaur","Bhain Kwai")?20:15) * big, enc: str * 5 * big, heavy: str * 10 * big, variant: !!c.varEnc && edOf(c) === "2014" };
 }
 function pcSpeed(c, A) {
   A = A || pcAC(c);
@@ -401,6 +401,8 @@ function pcSpeed(c, A) {
   if(tomeSpeciesTrait(c,"erina","Digger"))other.push("Burrow "+(stop?0:20)+" ft (earth and sand only; not mud, ice or rock)");
   if(tomeSpeciesTrait(c,"darakhul","Undead Vitality")||tomeSpeciesTrait(c,"gearforged","Construct Vitality"))other.push("No breathing required (species)");
   if(tomeSpeciesTrait(c,"minotaur","Labyrinth Sense"))other.push("Labyrinth Sense: retrace a previously traveled path without a check");
+  if(tomeLineage(c,"minotaur","Bhain Kwai"))other.push("Wetland Dweller: no extra movement cost in mud or water up to waist depth");
+  if(tomeLineage(c,"minotaur","Boghaid"))other.push("Highlander and Wooly: high-altitude adaptation and protection against cold weather");
   if(depths)other.push("Breathe underwater (Gift of the Depths)");
   if (ed === "2024" && characterSubclassLevel(c,"Rogue","Thief")>=3) other.push(`Climb ${sp} ft`);
   if (has("Unarmored Movement") && clsLv(c, "Monk") >= 9 && !A.bodyKind && !A.shieldOn) other.push("Run up walls and across liquids on your turn");

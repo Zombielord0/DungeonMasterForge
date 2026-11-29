@@ -2,6 +2,10 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-tome-active-traits", date: "2026-11-29", title: "Tome of Heroes active species abilities", go: "roster", items: [
+    "Minotaurs can record Charge damage and limited uses; Erina can roll Spines damage; Satarre can use Carrier of Rot.",
+    "Minotaur lineages display carrying, swimming, terrain and cold-save rules. Confirm triggering events, target effects and durations at the table."
+  ] },
   { id: "2026-11-29-campaign-party-assignment", date: "2026-11-29", title: "Choose who joins each campaign", go: "roster", items: [
     "Saved sheets stay in Characters. Open a sheet and choose Add to campaign party to include it in the Tracker and the hosted party tools.",
     "Players can add their own sheets. Removing a character from a party keeps their sheet saved. Players can add sheets from earlier campaigns again to confirm their place in the party.",

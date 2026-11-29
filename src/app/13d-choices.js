@@ -789,6 +789,7 @@ function pcRest(c, kind) {
   delete c.apotheosisUsedThisTurn;
   if(c.artificerStored)delete c.artificerStored.usedThisTurn;
   delete c.arcaneJoltThisTurn;
+  delete c.tomeChargeTurn;
   delete c.arcaneShotUsedThisTurn;
   delete c.soulCleaveThisTurn;
   delete c.psiPending; // an unresolved check or attack cannot carry across a rest

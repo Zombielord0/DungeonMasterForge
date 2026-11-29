@@ -100,8 +100,9 @@
           "name": "Ability score increase",
           "level": 1,
           "sourceReview": "primary_rule_checked",
-          "runtimeReview": "pending",
-          "sourceLocation": "Sword Coast Adventurer’s Guide, Duergar Traits"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "Sword Coast Adventurer’s Guide, Duergar Traits",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); officialMovementAudit: officialMovementAudit checks fixed scores and level-up preservation."
         },
         {
           "name": "Superior Darkvision 120 ft",
@@ -396,8 +397,8 @@
           "name": "Friend of the Sea",
           "level": 1,
           "sourceReview": "primary_rule_checked",
-          "runtimeReview": "pending",
-          "evidence": "The description limits communication to beasts with an innate swim speed. Conversation is resolved at the table.",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); officialMovementAudit: communication action eligibility and incapacitation; target response is manual.",
           "sourceLocation": "Mordenkainen’s Tome of Foes, pp. 61–63"
         },
         {
@@ -488,7 +489,8 @@
           "name": "Halfling Nimbleness",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); officialMovementAudit: size eligibility and speed panel; path validation is manual."
         }
       ]
     },
@@ -532,8 +534,9 @@
           "name": "Ability score increase",
           "level": 1,
           "sourceReview": "primary_rule_checked",
-          "runtimeReview": "pending",
-          "sourceLocation": "Sword Coast Adventurer’s Guide, Ghostwise Halfling"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "Sword Coast Adventurer’s Guide, Ghostwise Halfling",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); officialMovementAudit: officialMovementAudit checks fixed scores and level-up preservation."
         },
         {
           "name": "Silent Speech",
@@ -853,8 +856,9 @@
           "name": "Ability score increase",
           "level": 1,
           "sourceReview": "primary_rule_checked",
-          "runtimeReview": "pending",
-          "sourceLocation": "Sword Coast Adventurer’s Guide, Deep Gnome Traits"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "Sword Coast Adventurer’s Guide, Deep Gnome Traits",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); officialMovementAudit: officialMovementAudit checks fixed scores and level-up preservation."
         },
         {
           "name": "Superior Darkvision 120 ft",
@@ -1036,8 +1040,9 @@
           "name": "Light Bearer (2014)",
           "level": 1,
           "sourceReview": "primary_rule_checked",
-          "runtimeReview": "pending",
-          "sourceLocation": "Volo's Guide to Monsters, Aasimar Traits and subraces"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "Volo's Guide to Monsters, Aasimar Traits and subraces",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); officialMovementAudit: source, casting ability and innate grant."
         }
       ]
     },
@@ -1232,8 +1237,9 @@
           "name": "Age and alignment",
           "level": 1,
           "sourceReview": "primary_rule_checked",
-          "runtimeReview": "pending",
-          "sourceLocation": "Elemental Evil Player’s Companion, p. 9"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "Elemental Evil Player’s Companion, p. 9",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); officialMovementAudit: lifespan description present."
         },
         {
           "name": "Size",
@@ -1447,8 +1453,8 @@
           "name": "Unending Breath",
           "level": 1,
           "sourceReview": "primary_rule_checked",
-          "runtimeReview": "pending",
-          "evidence": "The description gives indefinite breath holding while the character is not incapacitated. Suffocation is resolved at the table.",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); officialMovementAudit: breath-holding display and incapacitation gating.",
           "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17"
         },
         {
@@ -1506,8 +1512,8 @@
           "name": "Earth Walk",
           "level": 1,
           "sourceReview": "primary_rule_checked",
-          "runtimeReview": "pending",
-          "evidence": "The description scopes the exception to walking along ground or a floor. Terrain cost is resolved at the table.",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); officialMovementAudit: distinct ground/floor and earth/stone movement hints.",
           "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17"
         },
         {
@@ -1591,8 +1597,8 @@
           "name": "Amphibious",
           "level": 1,
           "sourceReview": "primary_rule_checked",
-          "runtimeReview": "pending",
-          "evidence": "The sheet displays the ability to breathe air and water.",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); officialMovementAudit: air/water breathing display.",
           "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17"
         },
         {
@@ -2317,7 +2323,8 @@
           "name": "Halfling Nimbleness",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); officialMovementAudit: size eligibility and speed panel; path validation is manual."
         },
         {
           "name": "Luck",
@@ -2553,31 +2560,36 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Alseid Weapon Training",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: weapon proficiency list"
         },
         {
           "name": "Light Hooves",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: Stealth proficiency"
         },
         {
           "name": "Quadruped",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: movement reminder"
         },
         {
           "name": "Woodfriend",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: forest reminder"
         }
       ]
     },
@@ -2591,19 +2603,22 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Cat's Claws",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: natural attack dice, type and proficiency"
         },
         {
           "name": "Hunter's Senses",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: both skill proficiencies"
         }
       ]
     },
@@ -2647,7 +2662,8 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Hunger for Flesh",
@@ -2665,19 +2681,22 @@
           "name": "Powerful Jaw",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: bite dice, type and proficiency"
         },
         {
           "name": "Sunlight Sensitivity",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: attack and contextual Perception disadvantage"
         },
         {
           "name": "Undead Resilience",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: resistance flags and contextual save sources; diet and exhaustion remain open"
         },
         {
           "name": "Undead Vitality",
@@ -2883,19 +2902,22 @@
           "name": "Superior Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Eldritch Resilience",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: spell-specific CON save source"
         },
         {
           "name": "Sunlight Sensitivity",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: attack and contextual Perception disadvantage"
         }
       ]
     },
@@ -2954,7 +2976,8 @@
           "name": "Superior Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Fey Ancestry",
@@ -2966,13 +2989,15 @@
           "name": "Mind of Steel",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: INT/WIS/CHA spell save sources"
         },
         {
           "name": "Sunlight Sensitivity",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: attack and contextual Perception disadvantage"
         }
       ]
     },
@@ -3031,13 +3056,15 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Hardy",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: poison resistance and saving throw source"
         },
         {
           "name": "Spines",
@@ -3055,7 +3082,8 @@
           "name": "Digger",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: 20 ft burrow and grapple stop"
         }
       ]
     },
@@ -3069,7 +3097,8 @@
           "name": "Construct Resilience",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: poisoned save source only; disease handling remains open"
         },
         {
           "name": "Construct Vitality",
@@ -3161,13 +3190,15 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Natural Attacks",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: horn dice, type and proficiency"
         },
         {
           "name": "Charge",
@@ -3223,19 +3254,22 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Fungoid Form",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: poison save source only"
         },
         {
           "name": "Hardy Survivor",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: Survival proficiency"
         },
         {
           "name": "Subrace",
@@ -3300,7 +3334,8 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "A Friend to Death",
@@ -3391,7 +3426,8 @@
           "name": "Darkvision 60 ft",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Fey Ancestry",
@@ -3435,7 +3471,8 @@
           "name": "Darkvision 60 ft",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Shifting",
@@ -3560,7 +3597,8 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Spider Climb",
@@ -3598,7 +3636,8 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Gliding Wings",
@@ -3636,7 +3675,8 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Eredar Lineage",
@@ -3735,7 +3775,8 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Earthen Resilience",
@@ -3808,7 +3849,8 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Deathly Endurance",
@@ -3859,7 +3901,8 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Fey Ancestry",
@@ -3891,7 +3934,8 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Gift of the World Tree",
@@ -3917,7 +3961,8 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Eerie Token",
@@ -3957,7 +4002,8 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Delightful Imitator",
@@ -3983,7 +4029,8 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Feral Pounce",
@@ -4072,7 +4119,8 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Inner Peace",
@@ -4142,7 +4190,8 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Damage resistances",
@@ -4200,7 +4249,8 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Troll Healing",
@@ -4226,7 +4276,8 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Fire Resistance",
@@ -4270,7 +4321,8 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Instinctual Shift",

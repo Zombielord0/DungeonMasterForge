@@ -266,6 +266,10 @@ function tomeSpeciesTrait(c,id,trait){
   return entry?.book===true&&entry.src==="toh"&&entry.id==="book-toh_"+id&&
     (entry.traits||[]).some(t=>t.n===trait);
 }
+function tomeLineage(c,id,lineage){
+  const entry=PC_RACES[edOf(c)]?.[c.race]?.catalogEntry;
+  return entry?.book===true&&entry.src==="toh"&&entry.id==="book-toh_"+id&&c.sub===lineage&&(entry.subs||[]).some(t=>t.n===lineage);
+}
 const tomeSunlight=c=>["darakhul","derro","drow"].some(id=>tomeSpeciesTrait(c,id,"Sunlight Sensitivity"));
 const sunlightSensitive=c=>tomeSunlight(c)||edOf(c)==="2014"&&(isScagLineage(c,"Dwarf","Duergar")||c.race==="Elf"&&c.sub==="Drow");
 function catalogSpeciesDarkvision(entry){
@@ -342,7 +346,7 @@ function speciesSizeHTML(ed,race,selected,attribute){
 const SPECIES_SAVE_CONTEXTS={
   charmed:"against being charmed",frightened:"against being frightened",
   poisoned:"against being poisoned",poison:"against poison",magic:"against magic",spell:"against a spell",
-  illusion:"against an illusion",paralyzed:"against being paralyzed"
+  illusion:"against an illusion",paralyzed:"against being paralyzed",coldDamage:"against an effect dealing cold damage"
 };
 function speciesSaveSources(c,ab,context,traits=raceInfo(edOf(c),c.race,c.sub).traits){
   const ed=edOf(c),sources=[];
@@ -364,6 +368,7 @@ function speciesSaveSources(c,ab,context,traits=raceInfo(edOf(c),c.race,c.sub).t
     if(tomeSpeciesTrait(c,"mushroomfolk","Fungoid Form"))sources.push("Fungoid Form");
   }
   if(context==="poisoned"&&tomeSpeciesTrait(c,"gearforged","Construct Resilience"))sources.push("Construct Resilience");
+  if(context==="coldDamage"&&tomeLineage(c,"minotaur","Boghaid"))sources.push("Wooly");
   return sources;
 }
 function speciesSaveOptions(c){
@@ -405,6 +410,8 @@ function raceInfo(ed, race, sub) {
     if (S.replace) R.traits = R.traits.map(t => S.replace[t] || t);
     R.traits.push(...(S.traits || []));
   }
+  if(tomeLineage({ed,race,sub},"minotaur","Bhain Kwai"))R.swim=25;
+  if(tomeLineage({ed,race,sub},"minotaur","Boghaid"))R.skills=[...new Set([...R.skills,"Performance"])];
   R.darkvision = Math.max(catalogSpeciesDarkvision(B.catalogEntry), ...R.traits.map(darkvisionRange));
   if (S?.darkvisionTint) R.darkvisionTint = S.darkvisionTint;
   return R;
