@@ -118,7 +118,7 @@ function rosterHTML(c) {
     <div class="rc-grid">
       ${subclassPrintingHTML(c)}
       ${speciesSizeHTML(edOf(c),c.race,c.speciesSize,"data-species-size")}
-      ${speciesFormActive(c,"Large Form")?'<span class="tag">Large Form: Large</span>':""}
+      ${speciesFormActive(c,"Large Form")?'<span class="tag">Large Form: Large</span>':""}${revisedEberronSpecies(c,"changeling")&&["Small","Medium"].includes(c.efotaShape)?`<span class="tag">Transformed: ${esc(c.efotaShape)}</span>`:""}
       <label>Level<input type="number" min="1" max="20" data-rlv="1" value="${c.level}"></label>
       <label>Gender<select data-rf="gender">${c.gender ? "" : `<option value="">Not set</option>`}${GENDERS.map(([v, l]) => `<option value="${v}" ${c.gender === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
       <label>Alignment<input type="text" data-rf="align" value="${esc(c.align || "")}"></label>
@@ -135,7 +135,7 @@ function rosterHTML(c) {
     ${characterPartyActions(c)}
   </div>
   ${readinessHTML(c)}
-  <div class="card"><div class="sec-h"><h3>Ability Scores & Vitals</h3><span class="sp"></span><div class="rest-btns"><button class="btn primary" type="button" data-rest="short" title="One hour: spend hit dice to heal and regain short-rest abilities">☾ Short rest</button><button class="btn primary" type="button" data-rest="long" title="${coreElfTrance(c)?"Trance: confirm "+coreLongRestHours(c)+" game hours of meditation and other rest requirements":"Eight hours: confirm the usual rest requirements"}">✦ Long rest${coreElfTrance(c)?" (4h Trance)":""}</button></div></div>
+  <div class="card"><div class="sec-h"><h3>Ability Scores & Vitals</h3><span class="sp"></span><div class="rest-btns"><button class="btn primary" type="button" data-rest="short" title="One hour: spend hit dice to heal and regain short-rest abilities">☾ Short rest</button><button class="btn primary" type="button" data-rest="long" title="${coreElfTrance(c)?"Trance: confirm "+coreLongRestHours(c)+" game hours of meditation and other rest requirements":revisedEberronSpecies(c,"warforged")?"Sentry’s Rest: confirm six hours motionless and conscious":"Eight hours: confirm the usual rest requirements"}">✦ Long rest${coreElfTrance(c)?" (4h Trance)":revisedEberronSpecies(c,"warforged")?" (6h Sentry’s Rest)":""}</button></div></div>
     <p class="hint" style="margin:-4px 0 10px">Edit a score and everything that uses it updates.</p>
     <div class="abil">${AB.map(a => `<div class="ab"><div class="n">${AB_NAME[a]}</div><button type="button" class="m roll-b" data-roll="check:${a}" title="Roll a ${AB_FULL[a]} check">${rollMark(c, "check", a)}${sgn(c.mods[a])}</button><input type="number" min="1" max="30" class="ab-in" data-rs="${a}" value="${c.scores[a]}" aria-label="${AB_FULL[a]} score"><button type="button" class="sv roll-b ${c.saves.includes(a) ? "p" : ""}" data-roll="save:${a}" title="Roll a ${AB_FULL[a]} saving throw">save ${sgn(sv(a))}${c.saves.includes(a) ? " ●" : ""}${rollMark(c, "save", a)}</button></div>`).join("")}</div>
     <div class="vitals" id="sec-hp">

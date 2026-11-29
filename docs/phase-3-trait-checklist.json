@@ -3366,7 +3366,8 @@
           "name": "A Friend to Death",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies necrotic resistance flag."
         },
         {
           "name": "Keeper of Secrets",
@@ -3401,7 +3402,8 @@
           "name": "Changeling Instincts",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies two skill choices and ownership/reload/level/removal."
         },
         {
           "name": "Shape-Shifter",
@@ -3421,19 +3423,22 @@
           "name": "Dual Mind",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies WIS/CHA save advantage but no INT advantage."
         },
         {
           "name": "Mental Discipline",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies psychic resistance flag across build and reload/level."
         },
         {
           "name": "Mind Link",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies level-scaled displayed range; reply channel remains manual."
         },
         {
           "name": "Severed from Dreams",
@@ -3492,7 +3497,8 @@
           "name": "Bestial Instincts",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies choice and skill ownership/reload/level/removal."
         },
         {
           "name": "Darkvision 60 ft",
@@ -3579,13 +3585,15 @@
           "name": "Construct Resilience",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies poison resistance and poisoned-save context."
         },
         {
           "name": "Integrated Protection",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies calculated AC source; armor removal protection remains open."
         },
         {
           "name": "Sentry’s Rest",
@@ -3597,7 +3605,8 @@
           "name": "Specialized Design",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies skill ownership, reload/level, removal, and tool proficiency display."
         },
         {
           "name": "Tireless",
@@ -3649,7 +3658,8 @@
           "name": "Damage resistances",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies recorded damage resistance flag across build and reload/level; source rules and damage application remain open."
         }
       ]
     },
@@ -3827,7 +3837,8 @@
           "name": "Damage resistances",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies recorded damage resistance flag across build and reload/level; source rules and damage application remain open."
         }
       ]
     },
@@ -3862,7 +3873,8 @@
           "name": "Damage resistances",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies recorded damage resistance flag across build and reload/level; source rules and damage application remain open."
         }
       ]
     },
@@ -3907,7 +3919,8 @@
           "name": "Damage resistances",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies recorded damage resistance flag across build and reload/level; source rules and damage application remain open."
         }
       ]
     },
@@ -4119,7 +4132,8 @@
           "name": "Damage resistances",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies recorded damage resistance flag across build and reload/level; source rules and damage application remain open."
         }
       ]
     },
@@ -4224,7 +4238,8 @@
           "name": "Damage resistances",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies recorded damage resistance flag across build and reload/level; source rules and damage application remain open."
         }
       ]
     },
@@ -4328,7 +4343,8 @@
           "name": "Damage resistances",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies recorded damage resistance flag across build and reload/level; source rules and damage application remain open."
         }
       ]
     },

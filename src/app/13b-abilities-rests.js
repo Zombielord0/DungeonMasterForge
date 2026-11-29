@@ -816,7 +816,9 @@ function endEncounterRavenQueenBlessing(c,e,pc){
   e.shadarBlessingEnds={...e.shadarBlessingEnds,[pc.id]:effect.id};
   return true;
 }
+const REVISED_SHIFT="Shifting (revised Eberron)";
 const SPECIES_FORMS={
+  [REVISED_SHIFT]:{ed:"2024",resource:"efotaShift",level:1,minutes:1,uses:c=>c.prof,eligible:c=>revisedEberronSpecies(c,"shifter")&&["Beasthide","Longtooth","Swiftstride","Wildhunt"].includes(c.sub)},
   "Draconic Flight":{race:"Dragonborn",resource:"dflight",level:5,minutes:10},
   "Large Form":{race:"Goliath",resource:"large",level:5,minutes:10},
   "Celestial Revelation":{race:"Aasimar",resource:"crev",level:3,minutes:1},
@@ -828,7 +830,7 @@ const SPECIES_FORMS={
 };
 function speciesFormAvailable(c,name){
   const form=SPECIES_FORMS[name];
-  return edOf(c)===(form.ed||"2024")&&c.race===form.race&&(!form.lineage||c.sub===form.lineage)&&(!form.eligible||form.eligible(c))&&totalLv(c)>=form.level;
+  return edOf(c)===(form.ed||"2024")&&(!form.race||c.race===form.race)&&(!form.lineage||c.sub===form.lineage)&&(!form.eligible||form.eligible(c))&&totalLv(c)>=form.level;
 }
 function speciesFormActive(c,name){
   if(!c.active?.[name]||!speciesFormAvailable(c,name)||!(+c.speciesFormUntil>Date.now())||c.death?.dead)return false;
@@ -841,6 +843,9 @@ function syncSpeciesForm(c){
   if(c.ravenQueenBlessing&&(!isTomeElf(c,"Shadar-kai")||totalLv(c)<3||c.death?.dead))delete c.ravenQueenBlessing;
   if(c.eladrinSeasonSwap&&!isTomeElf(c,"Eladrin"))delete c.eladrinSeasonSwap;
   if(c.speciesSunlight&&(!sunlightSensitive(c)||!Object.hasOwn(SUNLIGHT_EXPOSURE,c.speciesSunlight)))delete c.speciesSunlight;
+  if(!revisedEberronSpecies(c,"changeling"))delete c.efotaShape;
+  if(!revisedEberronSpecies(c,"kalashtar")){delete c.efotaDreamSkill;delete c.efotaDreamReady;}
+  if(!revisedEberronSpecies(c,"khoravar"))delete c.efotaLethargyRests;
 }
 function startSpeciesForm(c,name){
   const minutes=SPECIES_FORMS[name].minutes;
@@ -859,6 +864,14 @@ function legacyAasimarForm(c,name,mode){
   if(mode!=="shroud")return msg;
   const dc=8+c.prof+c.mods.cha;
   return msg+` Each other creature within 10 feet that can see you makes a DC ${dc} Charisma save. A creature that fails is frightened of you until the end of your next turn.`;
+}
+function revisedShift(c){
+  const amount=2*c.prof;giveTemp(c,amount);
+  return startSpeciesForm(c,REVISED_SHIFT)+" Temporary HP offered: "+amount+". Keep any higher amount already held. Resolve additional lineage benefits using the source rules.";
+}
+function revisedShiftEffects(c){
+  const notes={Beasthide:"Beasthide: additional temporary HP and AC benefit; consult the exact printing for values.",Longtooth:"Longtooth: bonus-action bite on activation and subsequent turns; resolve the attack using the source rules.",Swiftstride:"Swiftstride: increased movement and a reaction when a nearby creature ends its turn; confirm distance and amount using the source rules.",Wildhunt:"Wildhunt: advantage on Wisdom checks; nearby attackers cannot have advantage against you while you are able to act. Confirm distance using the source rules."};
+  return {notes:[notes[c.sub]].filter(Boolean)};
 }
 function eberronShift(c){
   const base=Math.max(1,totalLv(c)+c.mods.con);
@@ -1139,6 +1152,19 @@ function pcAbilities(c) {
   const ed = edOf(c), lv = c.level, m = c.mods, prof = c.prof, has = n => (c.feats || []).some(f => f.f === n), tr = n => (c.traits || []).includes(n); const CLV = k => classFeatureLevel(c, k), TLV = totalLv(c);
   const A = [], add = (name, when, text, res, src) => A.push({ name, when, text, res, src });
   runeKnightActions(c,add);
+  if(revisedEberronSpecies(c,"kalashtar")){
+    add("Severed from Dreams","Passive","Dream cannot target you. After a long rest, select one skill until your next long rest.",null,"Kalashtar");
+    if(c.efotaDreamReady&&!c.efotaDreamSkill&&!c.death?.dead)add("Select dream skill","After long rest","Choose an untrained skill; the proficiency lasts until the next long rest.",null,"Kalashtar");
+  }
+  if(revisedEberronSpecies(c,"warforged")){
+    add("Sentry’s Rest","Passive","Six hours motionless and conscious; you do not sleep and magical sleep does not affect you.",null,"Warforged");
+    add("Tireless","Passive","Dehydration, malnutrition and suffocation do not cause you exhaustion.",null,"Warforged");
+  }
+  if(!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key))){
+    if(revisedEberronSpecies(c,"changeling"))add("Shape-Shifter","Action","Change appearance and voice; select Small or Medium size, or return to your original form. Equipment and other statistics are unchanged. Charisma checks have advantage while transformed.",null,"Changeling");
+    if(revisedEberronSpecies(c,"khoravar")&&!(+c.efotaLethargyRests>0))add("Lethargy Resilience","On failed save","Confirm a failed saving throw against unconsciousness and turn it into a success. Roll 1d4 long rests until the trait recovers.",null,"Khoravar");
+    if(revisedEberronSpecies(c,"khoravar")&&+c.efotaLethargyRests>0)add("Lethargy Resilience recovery","Passive",c.efotaLethargyRests+" long rest(s) remaining.",null,"Khoravar");
+  }
   if(!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key))){
     if(tomeSpeciesTrait(c,"minotaur","Charge")){
       if(!c.tomeChargeTurn)add("Charge (Tome of Heroes)","After a horn hit","Confirm at least 10 ft of movement toward the target and a horn hit in the same turn. Roll extra 1d6 piercing (double dice on critical hit); optionally use a bonus action to push "+(TLV>=11?10:5)+" ft.","tomeCharge","Minotaur");
@@ -1418,7 +1444,7 @@ function pcAbilities(c) {
   for(const [name,spec] of Object.entries(SPECIES_FORMS)){
     if(speciesFormAvailable(c,name)&&(speciesFormActive(c,name)||!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key))))
       add(name,spec.lineage?(speciesFormActive(c,name)?"End as a bonus action":"Action"):"Bonus action",
-        featDesc(spec.lineage||name,c),spec.resource,spec.race);
+        name===REVISED_SHIFT?"Shift for 1 minute as a bonus action, gaining temporary HP equal to twice your proficiency bonus. Uses equal proficiency bonus per long rest. "+c.sub+" benefits apply while shifted.":featDesc(spec.lineage||name,c),spec.resource,spec.race||"Shifter · revised Eberron");
   }
   if (tr("Adrenaline Rush")) add("Adrenaline Rush", "Bonus action", `Dash, and gain ${prof} temporary hit points.`, "adren");
   const boon=giantBoon(c);if(boon)add("Giant Ancestry",boon.when,boon.name+": "+boon.text,"giant","Goliath");
@@ -2163,6 +2189,19 @@ function tomeBiteAttack(c,label){
   return "Bite attack: "+(result.fail?"automatic failure":result.total)+". Resolve the attack against the target's AC, then use the Bite damage roll on the sheet.";
 }
 const ACT = {
+  [REVISED_SHIFT]:{kind:"toggle",start:revisedShift,fx:revisedShiftEffects},
+  "Shape-Shifter":{kind:"instant",choices:[["Small","Assume Small appearance"],["Medium","Assume Medium appearance"],["original","Restore original appearance"]],use:(c,ch)=>{
+    if(ch==="original")delete c.efotaShape;else c.efotaShape=ch;
+    return ch==="original"?"Original appearance restored.":"Transformed: "+ch+" size and advantage on Charisma checks.";
+  }},
+  "Select dream skill":{kind:"instant",choices:c=>(c.skills||[]).filter(s=>!s.p).map(s=>[s.s,s.s]),use:(c,ch)=>{
+    c.efotaDreamSkill=ch;delete c.efotaDreamReady;pcRecompute(c);return ch+" proficiency until your next long rest.";
+  }},
+  "Lethargy Resilience":{kind:"instant",choices:[["failed","Confirm a failed save against unconsciousness"]],use:c=>{
+    c.efotaLethargyRests=rollDice("1d4").total;
+    return "Treat the confirmed save as successful. Recover after "+c.efotaLethargyRests+" long rest(s).";
+  }},
+
   "Quick Fix":{kind:"instant",use:c=>{
     const gained=giveTemp(c,c.prof);
     return gained?"Gain "+c.prof+" temporary HP.":"Keep your existing "+c.hpTemp+" temporary HP.";

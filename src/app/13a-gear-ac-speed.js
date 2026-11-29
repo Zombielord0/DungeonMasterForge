@@ -62,6 +62,7 @@ function applyCoreSkillChoices(c){
     const rule=CHOICES[key],allowed=new Set(rule.opts(c).map(([id])=>id));
     for(const skill of [...new Set(choiceOf(c,key))].filter(id=>allowed.has(id)).slice(0,rule.n(c)))choose(skill,"tomeChoiceGranted");
   }
+  if(revisedEberronSpecies(c,"kalashtar")&&ALL_SKILLS.includes(c.efotaDreamSkill))choose(c.efotaDreamSkill,"tomeChoiceGranted");
   if(edOf(c)!=="2024")return;
   const apply=(key,flag,attr,cls,level,eligible)=>{
     if((cls==="Wizard"?classFeatureLevel(c,cls):clsLv(c,cls))<level)return;

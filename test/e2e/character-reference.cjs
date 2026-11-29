@@ -1803,6 +1803,30 @@ const { chromium } = require("playwright");
     assert.deepEqual(revisedDefenseAudit.dual,[true,true,false]);assert.ok(revisedDefenseAudit.telepathy&&revisedDefenseAudit.protection&&revisedDefenseAudit.tool);assert.deepEqual(revisedDefenseAudit.poison,["Construct Resilience"]);
     for(const [key,count,expected,owned,retained,removed] of revisedDefenseAudit.picks){assert.equal(count,expected,key);assert.ok(owned&&retained&&removed,key);}
     console.log("PASS revised Eberron choices, saves, armor and supplemental damage resistances");
+    const revisedTransformAudit=await page.evaluate(()=>{
+      const build=(id,sub)=>{const ed="2024",race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="reference-efota-"+id);if(!race)throw Error("Missing species "+id);const c=pcEnsure(generateCharacter({seed:"EFOTA-FORMS",ed,race,sub:sub||"none",level:5,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));c.used={};c.active={};c.hpCur=c.hp;return c;};
+      const shifts=["Beasthide","Longtooth","Swiftstride","Wildhunt"].map(sub=>{
+        const c=build("shifter",sub),resource=pcResources(c).find(r=>r.key==="efotaShift");
+        actRun(c,REVISED_SHIFT);const active=speciesFormActive(c,REVISED_SHIFT),temp=c.hpTemp,spent=c.used.efotaShift,notes=pcFx(c).notes.some(n=>n.includes(sub)),wis=rollState(c,"check","wis").adv.includes("Wildhunt Shifting");
+        const saved=pcEnsure(JSON.parse(JSON.stringify(c)));const reloaded=speciesFormActive(saved,REVISED_SHIFT);saved.speciesFormUntil=Date.now()-1000;syncSpeciesForm(saved);
+        pcRest(c,"short");const short=c.used.efotaShift,ended=!speciesFormActive(c,REVISED_SHIFT);pcRest(c,"long");
+        return {sub,max:resource.max,prof:c.prof,temp,spent,active,notes,wis,reloaded,expired:!speciesFormActive(saved,REVISED_SHIFT),short,ended,long:c.used.efotaShift};
+      });
+      const ch=build("changeling"),stats=JSON.stringify(ch.scores);actRun(ch,"Shape-Shifter","Small");const small=characterSpeciesSize(ch),adv=rollState(ch,"check","cha").adv.includes("Shape-Shifter"),save=rollState(ch,"save","cha").adv.includes("Shape-Shifter");
+      pcRest(ch,"long");const persisted=characterSpeciesSize(ch);actRun(ch,"Shape-Shifter","Medium");const medium=characterSpeciesSize(ch);actRun(ch,"Shape-Shifter","original");
+      const k=build("kalashtar"),before=pcAbilities(k).some(a=>a.name==="Select dream skill");pcRest(k,"long");const option=k.skills.find(s=>!s.p).s;actRun(k,"Select dream skill",option);
+      const gained=k.skills.find(s=>s.s===option).p,locked=!pcAbilities(k).some(a=>a.name==="Select dream skill");pcRest(k,"short");const shortSkill=k.skills.find(s=>s.s===option).p;pcRest(k,"long");
+      const kh=build("khoravar");actRun(kh,"Lethargy Resilience","failed");const cooldown=kh.efotaLethargyRests;pcRest(kh,"short");const unchanged=kh.efotaLethargyRests===cooldown,blocked=!pcAbilities(kh).some(a=>a.name==="Lethargy Resilience");
+      for(let i=0;i<cooldown;i++)pcRest(kh,"long");
+      const w=build("warforged");
+      return {shifts,shape:[small,adv,save,persisted,medium,!ch.efotaShape,JSON.stringify(ch.scores)===stats],dream:[before,gained,locked,shortSkill,!k.skills.find(s=>s.s===option).p,pcAbilities(k).some(a=>a.name==="Select dream skill")],lethargy:[cooldown,unchanged,blocked,kh.efotaLethargyRests,pcAbilities(kh).some(a=>a.name==="Lethargy Resilience")],hours:coreLongRestHours(w),warforgedHints:pcAbilities(w).some(a=>a.name==="Sentry’s Rest")&&pcAbilities(w).some(a=>a.name==="Tireless"),ac:pcAC(w).src.includes("Integrated Protection +1")};
+    });
+    for(const x of revisedTransformAudit.shifts){assert.equal(x.max,x.prof);assert.equal(x.temp,2*x.prof);assert.equal(x.spent,1);assert.ok(x.active&&x.notes&&x.reloaded&&x.expired&&x.ended);assert.equal(x.wis,x.sub==="Wildhunt");assert.deepEqual([x.short,x.long],[1,0]);}
+    assert.deepEqual(revisedTransformAudit.shape,["Small",true,false,"Small","Medium",true,true]);
+    assert.deepEqual(revisedTransformAudit.dream,[false,true,true,true,true,true]);
+    assert.ok(revisedTransformAudit.lethargy[0]>=1&&revisedTransformAudit.lethargy[0]<=4);assert.deepEqual(revisedTransformAudit.lethargy.slice(1),[true,true,0,true]);
+    assert.equal(revisedTransformAudit.hours,6);assert.ok(revisedTransformAudit.warforgedHints&&revisedTransformAudit.ac);
+    console.log("PASS revised Eberron transformations and rest-dependent features");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

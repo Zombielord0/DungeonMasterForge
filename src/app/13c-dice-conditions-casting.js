@@ -73,7 +73,8 @@ function rollState(c, kind, ab, o = {}) {
   if (ed === "2024" && n) S.pen = -2 * n;
   if(kind==="save"&&ed==="2024"&&["int","wis","cha"].includes(ab)&&c.traits?.includes("Gnomish Cunning"))
     S.adv.push("Gnomish Cunning");
-  if(kind==="check"&&ab==="wis"&&c.sub==="Wildhunt Shifter"&&speciesFormActive(c,EBERRON_SHIFTING))
+  if(kind==="check"&&ab==="cha"&&revisedEberronSpecies(c,"changeling")&&["Small","Medium"].includes(c.efotaShape))S.adv.push("Shape-Shifter");
+  if(kind==="check"&&ab==="wis"&&((c.sub==="Wildhunt Shifter"&&speciesFormActive(c,EBERRON_SHIFTING))||(c.sub==="Wildhunt"&&speciesFormActive(c,REVISED_SHIFT))))
     S.adv.push("Wildhunt Shifting");
   if(kind==="check"||kind==="save"){
     if(kind==="check"&&ab==="str"&&speciesFormActive(c,"Large Form"))S.adv.push("Large Form");

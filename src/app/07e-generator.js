@@ -211,6 +211,7 @@ function generateCharacter(o) {
   const baseSaves=new Set(saves);
   hp += SB.hp; subAddSaves(saves, SB); const subSaveGrants=saves.filter(a=>!baseSaves.has(a)); if (SB.ac) [ac, acSrc] = SB.ac;
   ac += hbAc; acSrc += hbAcTxt;
+  if(revisedEberronSpecies({ed,race,sub},"warforged")){ac+=1;acSrc+=" + 1 Integrated Protection";}
   skillVals.forEach(s => s.v += athleteBonus(SB, s, prof));
   if (HB_BG[bg] && HB_DESC[`${bg} background`]) feats.push({ l: 1, f: `${bg} background` });
   if (BGI && !HB_BG[bg]) feats.push({ l: 1, f: `Background: ${bg}`, bgInfo: true });

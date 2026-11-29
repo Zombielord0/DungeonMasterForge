@@ -2,6 +2,10 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-efota-transform-rest", date: "2026-11-29", title: "Revised Eberron transformations and rests", go: "roster", items: [
+    "Shifters can activate a timed form with proficiency-based uses and temporary HP. Changelings can change size and gain Charisma-check advantage while transformed.",
+    "Kalashtar can choose a skill after a long rest, Khoravar can track Lethargy Resilience recovery, and revised Warforged display their six-hour Sentry’s Rest."
+  ] },
   { id: "2026-11-29-encounter-player-sheets", date: "2026-11-29", title: "Player character sheets in Run Fight", go: "tracker", items: [
     "Select a hero in the turn order to see their HP, defenses, saves, attacks, spells and features.",
     "Open the full character sheet for more detail. Return to fight brings you back to the same turn and selected hero."

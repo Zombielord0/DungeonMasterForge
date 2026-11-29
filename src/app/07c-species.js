@@ -221,7 +221,7 @@ function legacyHalfElfSkillsEligible(ed,race,sub){
 function coreElfTrance(c){
   return ["2014","2024"].includes(edOf(c))&&c.race==="Elf"&&[null,undefined,"","none","High Elf","Wood Elf","Drow"].includes(c.sub)&&raceInfo(edOf(c),c.race,c.sub).traits.includes("Trance");
 }
-function coreLongRestHours(c){return coreElfTrance(c)?4:8;}
+function coreLongRestHours(c){return coreElfTrance(c)?4:revisedEberronSpecies(c,"warforged")?6:8;}
 const LEGACY_MARK_CHECKS={
   "Mark of Warding":{feature:"Warder’s Intuition",skills:["Investigation"],tools:["Thieves' tools"]},
   "Mark of Shadow":{feature:"Cunning Intuition",skills:["Performance","Stealth"],tools:[]},
@@ -354,6 +354,7 @@ function baseSpeciesSize(ed,race,choice){
   return allowed.includes(choice)?choice:allowed[0];
 }
 function characterSpeciesSize(c){
+  if(revisedEberronSpecies(c,"changeling")&&["Small","Medium"].includes(c.efotaShape))return c.efotaShape;
   return speciesFormActive(c,"Large Form")?"Large":baseSpeciesSize(edOf(c),c.race,c.speciesSize);
 }
 function speciesSizeHTML(ed,race,selected,attribute){
