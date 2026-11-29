@@ -1350,6 +1350,8 @@ function pcAbilities(c) {
   if(mark?.tools.length)add("Roll a dragonmark tool check","Ability check","Choose the tool, governing ability and confirmed proficiency; the dragonmark adds 1d4.",null,mark.feature);
   if(speciesCheckOptions(c).length)
     add("Roll a conditional species check","Ability check","Choose the situation that applies before rolling.",null,"Species");
+  if(isTomeElf(c,"Sea Elf")&&!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key)))
+    add("Friend of the Sea","Communication","Use sounds and gestures to convey simple ideas to a beast that naturally has a swimming speed. Confirm the target and its response with the DM.",null,"Sea Elf · Mordenkainen’s Tome of Foes");
   if(ed==="2014"&&c.race==="Gnome"&&c.sub==="Forest Gnome"&&tr("Speak with Small Beasts")&&!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key)))
     add("Speak with Small Beasts","Communication","Convey simple ideas using sounds and gestures to a beast of Small size or smaller. Confirm the creature and its response with the DM.",null,"Forest Gnome");
   if(ed==="2014"&&c.race==="Dwarf")
@@ -2544,6 +2546,7 @@ const ACT = {
 
   "Roll a conditional species save":{kind:"instant",choices:speciesSaveOptions,use:speciesConditionalSave},
   "Roll a conditional species check":{kind:"instant",choices:speciesCheckOptions,use:speciesConditionalCheck},
+  "Friend of the Sea":{kind:"instant",choices:[[ "confirm","Confirm a beast with an innate swimming speed that perceives your sounds or gestures"]],use:()=>"Convey a simple idea; the DM resolves understanding and response. This is communication, not a spell or magical control."},
   "Speak with Small Beasts":{kind:"instant",choices:[["confirm","Confirm a Small or smaller beast that can perceive your sounds or gestures"]],use:()=>"Communicate a simple idea; the DM resolves the beast's understanding and response. No spell or resource is expended."},
   "Roll a dragonmark tool check":{kind:"instant",choices:c=>(legacyMarkChecks(c)?.tools||[]).flatMap(tool=>AB.flatMap(ab=>[0,1,2].map(p=>[JSON.stringify([tool,ab,p]),tool+" · "+AB_FULL[ab]+" · "+["untrained","proficient","expertise"][p]]))),use:(c,id)=>{
     const [tool,ab,p]=JSON.parse(id);

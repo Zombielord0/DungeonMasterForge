@@ -390,11 +390,12 @@ function pcSpeed(c, A) {
   const seaDruid=characterSubclassLevel(c,"Druid","Circle of the Sea")>=6;
   if (R.swim || F.swim != null || roving || depths || seaDruid)
     other.push(`Swim ${stop?0:Math.max(roving||depths||seaDruid?sp:0,mv(F.swim)||0,mv(R.swim)||0)} ft`);
-  if(R.swim)other.push("Breathe air and water (species)");
-  if (ed === "2014" && c.race === ELEMENTAL_EVIL_GENASI) {
-    if (c.sub === "Air Genasi" && !COND_INCAP.some(key=>condOn(c,key))) other.push("Hold your breath indefinitely (Unending Breath)");
-    if (c.sub === "Earth Genasi") other.push("Earth or stone difficult terrain costs no extra movement (Earth Walk)");
+  if(speciesBreathesAirWater(c))other.push("Breathe air and water (species)");
+  if (ed === "2014" && (c.race === ELEMENTAL_EVIL_GENASI||isMultiverseGenasi(c))) {
+    if (c.sub === "Air Genasi" && !c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key))) other.push("Hold your breath indefinitely (Unending Breath)");
+    if (c.sub === "Earth Genasi") other.push(c.race===ELEMENTAL_EVIL_GENASI?"Earth or stone difficult terrain costs no extra movement (Earth Walk)":"Walking across difficult terrain on ground or a floor costs no extra movement (Earth Walk)");
   }
+  if(halflingPassThrough(c,"Gargantuan"))other.push("Halfling Nimbleness: move through larger creatures' spaces; apply normal movement costs and do not end in an occupied space");
   if(depths)other.push("Breathe underwater (Gift of the Depths)");
   if (ed === "2024" && characterSubclassLevel(c,"Rogue","Thief")>=3) other.push(`Climb ${sp} ft`);
   if (has("Unarmored Movement") && clsLv(c, "Monk") >= 9 && !A.bodyKind && !A.shieldOn) other.push("Run up walls and across liquids on your turn");

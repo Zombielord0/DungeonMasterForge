@@ -370,6 +370,16 @@ function raceInfo(ed, race, sub) {
   if (S?.darkvisionTint) R.darkvisionTint = S.darkvisionTint;
   return R;
 }
+const SPECIES_SIZE_ORDER=["Tiny","Small","Medium","Large","Huge","Gargantuan"];
+function halflingPassThrough(c,targetSize){
+  if(c.race!=="Halfling"||!raceInfo(edOf(c),c.race,c.sub).traits.includes("Halfling Nimbleness"))return false;
+  const own=SPECIES_SIZE_ORDER.indexOf(characterSpeciesSize(c)),target=SPECIES_SIZE_ORDER.indexOf(targetSize);
+  return own>=0&&target>own;
+}
+function speciesBreathesAirWater(c){
+  return isTomeElf(c,"Sea Elf")||
+    (isMultiverseGenasi(c)||edOf(c)==="2014"&&c.race===ELEMENTAL_EVIL_GENASI)&&c.sub==="Water Genasi";
+}
 function speciesSenses(c){
   const R=raceInfo(edOf(c),c.race,c.sub);
   const darkvision=R.darkvision?"Darkvision "+R.darkvision+" ft"+(R.darkvisionTint?" ("+R.darkvisionTint+")":""):"";

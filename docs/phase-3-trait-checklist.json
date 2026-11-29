@@ -203,8 +203,9 @@
           "name": "Trance",
           "level": 1,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
-          "sourceLocation": "D&D Beyond Basic Rules (2014), Elf Traits"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Elf Traits",
+          "evidence": "GitHub Actions 46299413691 (81bca3b); coreCloseoutAudit verifies four-hour rest label and long-rest HP/slot recovery for core elves."
         }
       ]
     },
@@ -285,7 +286,8 @@
           "name": "Drow Magic",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46299413691 (81bca3b); coreCloseoutAudit verifies Charisma-based innate grants and level gates, plus short/long rest recovery of leveled spells."
         },
         {
           "name": "Drow Magic",
@@ -299,8 +301,9 @@
           "name": "Drow Magic",
           "level": 5,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending",
-          "spell": "Darkness"
+          "runtimeReview": "partial_browser_coverage",
+          "spell": "Darkness",
+          "evidence": "GitHub Actions 46299413691 (81bca3b); coreCloseoutAudit verifies Charisma-based innate grants and level gates, plus short/long rest recovery of leveled spells."
         },
         {
           "name": "Drow Weapon Training",
@@ -604,7 +607,8 @@
           "name": "Variant: Bonus Skill",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46299413691 (81bca3b); coreCloseoutAudit verifies source-owned Variant Human bonus skill reassignment."
         },
         {
           "name": "Variant: Feat",
@@ -910,13 +914,15 @@
           "name": "Fey Ancestry",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46299413691 (81bca3b); coreCloseoutAudit checks charm-specific save source and no generic advantage; sleep mechanics remain manual."
         },
         {
           "name": "Skill Versatility",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46299413691 (81bca3b); coreCloseoutAudit verifies two owned skills, reassignment, duplicate rejection, expertise protection, reload and level progression, no inferred imported ownership."
         }
       ]
     },
@@ -936,8 +942,9 @@
           "name": "Relentless Endurance",
           "level": 1,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
-          "sourceLocation": "D&D Beyond Basic Rules (2014), Half-Orc Traits"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Half-Orc Traits",
+          "evidence": "GitHub Actions 46299413691 (81bca3b); coreCloseoutAudit verifies 1 HP recovery, unconscious removal, long-only recovery and outright death exclusion."
         },
         {
           "name": "Savage Attacks",
@@ -1720,7 +1727,8 @@
           "name": "Celestial Resistance",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46299413691 (81bca3b); coreCloseoutAudit verifies radiant and necrotic resistance flags; damage application is not tested."
         },
         {
           "name": "Darkvision 60 ft",
@@ -1733,7 +1741,8 @@
           "name": "Healing Hands",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46299413691 (81bca3b); coreCloseoutAudit verifies healing dice range and short/long rest use."
         },
         {
           "name": "Light Bearer",
@@ -1989,8 +1998,9 @@
           "name": "Trance",
           "level": 1,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
-          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Elf Traits"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Elf Traits",
+          "evidence": "GitHub Actions 46299413691 (81bca3b); coreCloseoutAudit verifies four-hour rest label and long-rest HP/slot recovery for core elves."
         },
         {
           "name": "Species size",

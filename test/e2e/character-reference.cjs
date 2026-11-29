@@ -1621,6 +1621,42 @@ const { chromium } = require("playwright");
     assert.deepEqual(coreCloseoutAudit.heal.slice(3),[1,0,true,true]);
     for(const g of coreCloseoutAudit.giants)assert.deepEqual(g,[3,"long",1,0]);
     console.log("PASS remaining core skill choices, Trance, legacy spell grants, endurance, healing and giant recovery");
+    const officialMovementAudit=await page.evaluate(()=>{
+      const build=(ed,race,sub)=>pcEnsure(generateCharacter({seed:"OFFICIAL-MOVEMENT",ed,race,sub:sub||"none",level:1,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));
+      const halflings=["2014","2024"].map(ed=>{
+        const c=build(ed,"Halfling",ed==="2014"?"Lightfoot Halfling":null);
+        return {size:characterSpeciesSize(c),pass:["Tiny","Small","Medium","Large","Huge","Gargantuan","invalid"].map(size=>halflingPassThrough(c,size)),hint:pcSpeed(c).other.some(x=>x.includes("Halfling Nimbleness"))};
+      });
+      const air=build("2014","Genasi","Air Genasi"),earth=build("2014","Genasi","Earth Genasi"),water=build("2014","Genasi","Water Genasi");
+      const airBefore=pcSpeed(air).other.some(x=>x.includes("Unending Breath"));air.conds={incapacitated:true};
+      const airAfter=pcSpeed(air).other.some(x=>x.includes("Unending Breath"));
+      const earthNow=pcSpeed(earth).other.find(x=>x.includes("Earth Walk"));
+      const oldEarth=pcSpeed(build("2014",ELEMENTAL_EVIL_GENASI,"Earth Genasi")).other.find(x=>x.includes("Earth Walk"));
+      const sea=build("2014","Elf","Sea Elf"),seaAction=pcAbilities(sea).find(a=>a.name==="Friend of the Sea"),seaResult=actRun(sea,"Friend of the Sea","confirm");
+      sea.conds={incapacitated:true};const blocked=!pcAbilities(sea).some(a=>a.name==="Friend of the Sea");
+      const aasimar=build("2014","Aasimar","Protector Aasimar");
+      const light=spellPreparationSources(aasimar,"Light","2014").find(g=>g.kind==="species");
+      const scag=[["Dwarf","Duergar"],["Halfling","Ghostwise Halfling"],["Gnome","Deep Gnome"]].map(([race,sub])=>{
+        const c=build("2014",race,sub),delta=Object.fromEntries(AB.filter(a=>c.scores[a]!==c.base[a]).map(a=>[a,c.scores[a]-c.base[a]]));
+        const reload=pcEnsure(JSON.parse(JSON.stringify(c)));pcLevelTo(reload,2);
+        return [delta,Object.fromEntries(AB.filter(a=>reload.scores[a]!==reload.base[a]).map(a=>[a,reload.scores[a]-reload.base[a]]))];
+      });
+      return {halflings,airBefore,airAfter,earthNow,oldEarth,water:pcSpeed(water).other,sea:!!seaAction,seaResult,blocked,light:[light?.book,light?.ab,!!light?.innate],
+        scag,age:featDesc("Genasi lifespan and alignment",build("2014",ELEMENTAL_EVIL_GENASI,"Air Genasi")),
+        ordinary:halflingPassThrough(build("2014","Human","Standard Human"),"Large")};
+    });
+    for(const h of officialMovementAudit.halflings){assert.equal(h.size,"Small");assert.deepEqual(h.pass,[false,false,true,true,true,true,false]);assert.equal(h.hint,true);}
+    assert.equal(officialMovementAudit.ordinary,false);
+    assert.deepEqual([officialMovementAudit.airBefore,officialMovementAudit.airAfter],[true,false]);
+    assert.match(officialMovementAudit.earthNow,/ground or a floor/);
+    assert.match(officialMovementAudit.oldEarth,/Earth or stone/);
+    assert.ok(officialMovementAudit.water.includes("Breathe air and water (species)"));
+    assert.ok(officialMovementAudit.sea&&officialMovementAudit.blocked);
+    assert.match(officialMovementAudit.seaResult,/simple idea/);
+    assert.deepEqual(officialMovementAudit.light,["vgm","cha",true]);
+    for(const [actual,expected] of officialMovementAudit.scag.map((v,i)=>[v,[{con:2,str:1},{dex:2,wis:1},{int:2,dex:1}][i]])){assert.deepEqual(actual[0],expected);assert.deepEqual(actual[1],expected);}
+    assert.match(officialMovementAudit.age,/120 years/);
+    console.log("PASS official supplemental movement, communication, ability increases and legacy Light");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

@@ -2,6 +2,10 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-species-movement", date: "2026-11-29", title: "Species movement and communication rules", go: "roster", items: [
+    "Halfling sheets show their movement exception for larger creatures. Revised Air and Earth Genasi display their breathing and terrain rules with the original printing kept separate.",
+    "Sea Elves have a dedicated Friend of the Sea communication action. Swimming speed alone no longer implies amphibious breathing."
+  ] },
   {id:"2026-11-29-core-half-elf-trance",date:"2026-11-29",title:"Half-Elf skills and elven rest duration",go:"roster",items:[
     "New 2014 Half-Elves record both Skill Versatility proficiencies separately and can correct those choices on the sheet. Existing imported or older skills without recorded ownership remain untouched.",
     "Core Elves show a four-hour Trance long rest in either edition. Confirm in-game elapsed time and rest eligibility with your DM. Revised Halfling Nimbleness clarifies that you cannot stop in another creature's space."
