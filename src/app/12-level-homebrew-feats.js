@@ -673,7 +673,14 @@ function profInfo(c) {
     const dwarvenTool=choiceOf(c,"Dwarven tool proficiency")[0];
     if(CHOICES["Dwarven tool proficiency"].n(c)&&CHOICES["Dwarven tool proficiency"].opts(c).some(([id])=>id===dwarvenTool))
       tools.push(dwarvenTool+" (species)");
-    for(const language of PC_RACES[ed]?.[c.race]?.languages||[])if(!langs.includes(language))langs.push(language);
+    const species=PC_RACES[ed]?.[c.race];
+    for(const language of [...(species?.languages||[]),...(species?.subs?.[c.sub]?.languages||[])])
+      if(!langs.includes(language))langs.push(language);
+    if(isMultiverseGenasi(c)){
+      const language=choiceOf(c,"Genasi language")[0];
+      if(CHOICES["Genasi language"].opts(c).some(([id])=>id===language))langs.push(language);
+      else picks.push("one language of your choice (Genasi)");
+    }
   }
   if(isLegacyGith(c,"Githyanki")){
     const proficiency=choiceOf(c,"Decadent Mastery proficiency")[0];

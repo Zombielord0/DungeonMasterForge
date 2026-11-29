@@ -312,12 +312,9 @@ Object.assign(CHOICES, {
   "Arcane Initiate": { label: "Wizard cantrips", n: () => 2, opts: c => choiceSpellOptions(c, s => s.l === 0 && s.c.includes("Wizard")) },
   "Spirit Session": { label: "Session spell", n: () => 1, opts: c => choiceSpellOptions(c, s => s.l > 0 && s.l <= Math.min(c.prof, Math.ceil(clsLv(c, "Bard") / 2)) && ["Divination", "Necromancy"].includes(s.s)) },
   "Training in War and Song (Bladesinging)": choiceList("One-handed melee weapon proficiency", ["Club", "Dagger", "Handaxe", "Javelin", "Light Hammer", "Mace", "Sickle", "Spear", "Battleaxe", "Flail", "Longsword", "Morningstar", "Rapier", "Scimitar", "Shortsword", "Trident", "War Pick", "Warhammer", "Whip"]),
-  Eladrin: choiceList("Season", [
-    ["Autumn", "Autumn", "Your Fey Step can charm up to two nearby creatures."],
-    ["Winter", "Winter", "Your Fey Step can frighten a creature near your starting point."],
-    ["Spring", "Spring", "You can teleport a willing creature instead of yourself."],
-    ["Summer", "Summer", "Your Fey Step deals fire damage to chosen creatures near your destination."]]),
 });
+CHOICES["Genasi language"] = { label: "Genasi language", n: c => isMultiverseGenasi(c)?1:0,
+  opts: () => opt3(FEATURE_CHOICE_LANGUAGES.filter(language=>language!=="Common")) };
 for (const lineage of ["Air Genasi", "Earth Genasi", "Fire Genasi", "Water Genasi"]) {
   CHOICES[lineage] = choiceList("Innate spellcasting ability", ["Intelligence", "Wisdom", "Charisma"]);
 }
@@ -442,7 +439,13 @@ function invocationsSecHTML(c) {
 }
 function featureChoiceHTML(c, k) {
   if (k === "Eldritch Invocations" && hasInvocations(c)) return `<p class="hint" style="margin:4px 0 0">Choose them in <a role="button" tabindex="0" data-jump="invocations">Eldritch Invocations</a>.</p>` + (additionalFeatureChoices[k] || []).map(key => choiceHTML(c, key)).join("");
+  if(k==="Eladrin"&&isTomeElf(c,"Eladrin")){
+    const season=eladrinSeason(c);
+    const picker=!season||c.eladrinSeasonSwap?`<select data-eladrin-season aria-label="Eladrin season"><option value="">Choose a season…</option>${ELADRIN_SEASONS.filter(value=>value!==season).map(value=>`<option>${value}</option>`).join("")}</select>`:"";
+    return `<div class="choice">${season?`<span class="tag gold">${season}</span>`:""}${picker}<p class="hint">Change your season after a long rest.</p></div>`;
+  }
   const keys = CHOICES[k] ? [k] : [];
+  if(k===c.sub&&isMultiverseGenasi(c))keys.push("Genasi language");
   return keys.concat(additionalFeatureChoices[k] || []).map(key => choiceHTML(c, key)).join("");
 }
 function choiceHTML(c, k) {
@@ -696,6 +699,7 @@ function pcRest(c, kind) {
   delete c.dragonPresencePending; delete c.dragonFuryPending;
   delete c.shamanTotem; // its one-minute duration cannot survive either rest
   delete c.runeKnightEffects;
+  delete c.ravenQueenBlessing;
   if(kind==="long")delete c.runeKnightInscriptions;
   const back = [];
   pcResources(c).forEach(r => {
@@ -722,6 +726,7 @@ function pcRest(c, kind) {
   if(c.conc?.spell==="Mantle of Majesty"){delete c.conc;delete c.concCheck;}
   if(kind==="long"){
     if(isRevisedHighElf(c))c.highElfCantripSwap=true;
+    if(isTomeElf(c,"Eladrin"))c.eladrinSeasonSwap=true;
     if(edOf(c)==="2024"&&c.race==="Human"&&(c.traits||[]).includes("Resourceful")){if(c.heroicInspiration)back.push("Heroic Inspiration already held; you may give the new one to an eligible ally.");else{c.heroicInspiration=true;back.push("Heroic Inspiration");}}
     delete c.arcaneWard;
     delete c.starsOmen;

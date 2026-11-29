@@ -255,10 +255,52 @@
       "source": "mtf",
       "traits": [
         {
-          "name": "Eladrin",
+          "name": "Eladrin Season",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The initial choice and one change after a long rest persist on the sheet. A short rest only recovers Fey Step.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, pp. 61–63"
+        },
+        {
+          "name": "Fey Step",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The bonus action commits one use after a destination confirmation and recovers after a short or long rest.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, pp. 61–63"
+        },
+        {
+          "name": "Fey Step: Autumn",
+          "level": 3,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet calculates the Charisma-based Wisdom DC and describes the two-target range and charm ending conditions. Target effects are resolved at the table.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, pp. 61–63"
+        },
+        {
+          "name": "Fey Step: Winter",
+          "level": 3,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet uses departure distance with the Charisma-based Wisdom DC and next-turn duration. Target effects are resolved at the table.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, pp. 61–63"
+        },
+        {
+          "name": "Fey Step: Spring",
+          "level": 3,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "A willing ally can replace the character as the teleport target from level 3. Movement is resolved at the table.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, pp. 61–63"
+        },
+        {
+          "name": "Fey Step: Summer",
+          "level": 3,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet calculates Charisma-based fire damage with a minimum of 1. Confirm targets and apply damage at the table.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, pp. 61–63"
         }
       ]
     },
@@ -269,10 +311,36 @@
       "source": "mtf",
       "traits": [
         {
-          "name": "Sea Elf",
+          "name": "Child of the Sea",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet displays the fixed 30 ft swim speed and amphibious breathing. Grappled sets the swim speed to 0.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, pp. 61–63"
+        },
+        {
+          "name": "Friend of the Sea",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "pending",
+          "evidence": "The description limits communication to beasts with an innate swim speed. Conversation is resolved at the table.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, pp. 61–63"
+        },
+        {
+          "name": "Sea Elf Training",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The equipment check recognizes Sea Elf weapons without granting unrelated martial training.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, pp. 61–63"
+        },
+        {
+          "name": "Languages",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Aquan appears alongside Common and Elvish. The Companion App import matches the Tome of Foes lineage.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, pp. 61–63"
         }
       ]
     },
@@ -283,10 +351,28 @@
       "source": "mtf",
       "traits": [
         {
-          "name": "Shadar-kai",
+          "name": "Necrotic Resistance",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet includes permanent necrotic resistance.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, pp. 61–63"
+        },
+        {
+          "name": "Blessing of the Raven Queen",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The teleport action recovers on a long rest. Confirm the space and move at the table.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, pp. 61–63"
+        },
+        {
+          "name": "Blessing of the Raven Queen",
+          "level": 3,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "From level 3 the sheet tracks all-damage resistance and applies it to rolled damage. Linked initiative ends the effect at the hero’s next turn, and combat undo restores it.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, pp. 61–63"
         }
       ]
     },
@@ -996,6 +1082,22 @@
           "level": 1,
           "sourceReview": "catalog_inventory",
           "runtimeReview": "pending"
+        },
+        {
+          "name": "Casting ability",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet uses the lineage’s chosen Intelligence, Wisdom or Charisma source.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17"
+        },
+        {
+          "name": "Languages",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The selected additional language appears with Common on the sheet.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17"
         }
       ]
     },
@@ -1006,10 +1108,55 @@
       "source": "mpmm",
       "traits": [
         {
-          "name": "Air Genasi",
+          "name": "Unending Breath",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "pending",
+          "evidence": "The description gives indefinite breath holding while the character is not incapacitated. Suffocation is resolved at the table.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17"
+        },
+        {
+          "name": "Lightning Resistance",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The saved sheet lists lightning resistance.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17"
+        },
+        {
+          "name": "Walking speed",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The standard walking speed is 35 ft.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17"
+        },
+        {
+          "name": "Mingle with the Wind",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The granted cantrip appears at level 1.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17",
+          "spell": "Shocking Grasp"
+        },
+        {
+          "name": "Mingle with the Wind",
+          "level": 3,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The free trait cast waives materials at level 3. Slot casting remains available.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17",
+          "spell": "Feather Fall"
+        },
+        {
+          "name": "Mingle with the Wind",
+          "level": 5,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The cast dialog checks the free trait method, waived materials, concentration and long-rest recovery.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17",
+          "spell": "Levitate"
         }
       ]
     },
@@ -1020,10 +1167,30 @@
       "source": "mpmm",
       "traits": [
         {
-          "name": "Earth Genasi",
+          "name": "Earth Walk",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "pending",
+          "evidence": "The description scopes the exception to walking along ground or a floor. Terrain cost is resolved at the table.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17"
+        },
+        {
+          "name": "Merge with Stone",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The legacy spell entry remains a rules reference. The sheet records confirmed bonus-action casts up to proficiency bonus and recovers on a long rest.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17",
+          "spell": "Blade Ward"
+        },
+        {
+          "name": "Merge with Stone",
+          "level": 5,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "From level 5 the source offers the material-free trait cast and ordinary slot casting.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17",
+          "spell": "Pass Without Trace"
         }
       ]
     },
@@ -1034,10 +1201,39 @@
       "source": "mpmm",
       "traits": [
         {
-          "name": "Fire Genasi",
+          "name": "Fire Resistance",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The saved sheet lists fire resistance.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17"
+        },
+        {
+          "name": "Reach to the Blaze",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The granted cantrip appears at level 1.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17",
+          "spell": "Produce Flame"
+        },
+        {
+          "name": "Reach to the Blaze",
+          "level": 3,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Source-attributed free and slot casts unlock at level 3.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17",
+          "spell": "Burning Hands"
+        },
+        {
+          "name": "Reach to the Blaze",
+          "level": 5,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The free trait cast waives materials from level 5. Standard slot casting retains its materials.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17",
+          "spell": "Flame Blade"
         }
       ]
     },
@@ -1048,10 +1244,55 @@
       "source": "mpmm",
       "traits": [
         {
-          "name": "Water Genasi",
+          "name": "Acid Resistance",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The saved sheet lists acid resistance.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17"
+        },
+        {
+          "name": "Amphibious",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "pending",
+          "evidence": "The sheet displays the ability to breathe air and water.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17"
+        },
+        {
+          "name": "Swimming speed",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Swimming uses the calculated walking speed including Longstrider.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17"
+        },
+        {
+          "name": "Call to the Wave",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The granted cantrip appears at level 1.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17",
+          "spell": "Acid Splash"
+        },
+        {
+          "name": "Call to the Wave",
+          "level": 3,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Free and slot casts unlock at level 3 with the spell’s ordinary components.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17",
+          "spell": "Create or Destroy Water"
+        },
+        {
+          "name": "Call to the Wave",
+          "level": 5,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "From level 5 the free cast waives materials. The species grant alone does not permit ritual casting.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17",
+          "spell": "Water Walk"
         }
       ]
     },

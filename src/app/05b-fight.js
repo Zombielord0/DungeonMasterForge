@@ -91,6 +91,7 @@ function fightOnTurn(c, e, prevTurn, prevRound) {
     cd.seenStart = true;
     if (cd.ends === "saveStart") ask(cur, cd, "start");
   }
+  if(cur?.pc&&endEncounterRavenQueenBlessing(c,e,cur.pc))notes.push(`${cur.name}'s Raven Queen resistance ends`);
   if ((e.round || 0) > (prevRound || 0)) for (const w of fightAll(c, e)) for (const cd of [...fightCondList(e, w)]) if (cd.untilRound && e.round >= cd.untilRound) { fightRemoveCond(c, e, w, cd.id); notes.push(`${w.name}'s ${fightCondLabel(cd.k)} ran out`); }
   bossOnTurn(c,e,prevTurn,prevRound);
   if (notes.length) toast(notes.join(". ") + ".");
@@ -104,7 +105,10 @@ function fightOnFoeDamage(c, e, m, amount) {
 }
 function fightReset(c, e) {
   for (const id of Object.keys(e.casts || {})) fightEndCast(c, e, id, "the fight was reset"); /* heroes stop concentrating too */
-  for (const w of fightAll(c, e)) if (w.t === "pc") for (const cd of [...fightCondList(e, w)]) fightRemoveCond(c, e, w, cd.id);
+  for (const w of fightAll(c, e)) if (w.t === "pc") {
+    for (const cd of [...fightCondList(e, w)]) fightRemoveCond(c, e, w, cd.id);
+    if(w.pc)endEncounterRavenQueenBlessing(c,e,w.pc);
+  }
   e.enemies.forEach(m => { m.conds = []; m.conc = null; }); e.prompts = []; e.casts = {};
   if(e.bossKit)e.bossKit=bossFresh(e.bossKit.config);
 }

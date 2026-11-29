@@ -776,6 +776,46 @@ const LEGACY_AASIMAR_FORMS={
   "Radiant Consumption":{lineage:"Scourge Aasimar",mode:"radiance"},
   "Necrotic Shroud (Aasimar)":{lineage:"Fallen Aasimar",mode:"shroud"}
 };
+function eladrinFeyStepChoices(c){
+  const choices=[["self","Confirm a visible, open destination within 30 ft"]];
+  if(totalLv(c)>=3&&eladrinSeason(c)==="Spring")choices.push(["ally","Confirm a willing creature you touch within 5 ft and an open destination you can see within 30 ft"]);
+  return choices;
+}
+function eladrinFeyStep(c,target){
+  delete c.eladrinSeasonSwap;
+  if(target==="ally")return "Spring Fey Step sends the confirmed creature to the chosen destination while you stay in place. Move the target at the table.";
+  const text="Fey Step teleports you to the confirmed space. Move your character at the table.";
+  if(totalLv(c)<3)return text;
+  const dc=8+c.prof+c.mods.cha;
+  switch(eladrinSeason(c)){
+    case "Autumn": return text+` Up to two chosen creatures you can see within 10 ft of arrival make DC ${dc} Wisdom saves. On failure, you charm the creature for 1 minute or until you or an ally damages it.`;
+    case "Winter": return text+` One chosen creature you could see within 5 ft of departure makes a DC ${dc} Wisdom save or is frightened of you until the end of your next turn.`;
+    case "Summer": return text+` Each chosen creature you can see within 5 ft of arrival takes ${Math.max(1,c.mods.cha)} fire damage. Apply it to confirmed targets.`;
+    default: return text;
+  }
+}
+function ravenQueenBlessingActive(c){
+  const blessing=c.ravenQueenBlessing;
+  if(!blessing||!isTomeElf(c,"Shadar-kai")||totalLv(c)<3||c.death?.dead)return false;
+  if(!blessing.encounterId)return true;
+  const camp=Store.get(blessing.campaignId), encounter=camp&&findEnc(camp,blessing.encounterId);
+  return encounter?.status==="Active"&&encounter.shadarBlessingEnds?.[c.id]!==blessing.id;
+}
+function startRavenQueenBlessing(c){
+  const text="Blessing of the Raven Queen teleports you to the confirmed space. Move your character at the table.";
+  if(totalLv(c)<3)return text;
+  const camp=curCamp(), encounter=liveFight(camp);
+  const member=camp?.party?.find(p=>p.pcId===c.id);
+  const tracked=encounter&&member&&encOrder(camp,encounter).some(turn=>!turn.foe&&turn.key===member.id);
+  c.ravenQueenBlessing={id:uid("raven"),...(tracked?{campaignId:camp.id,encounterId:encounter.id}:{})};
+  return text+" You look ghostly and resist all damage until your next turn starts.";
+}
+function endEncounterRavenQueenBlessing(c,e,pc){
+  const effect=pc?.ravenQueenBlessing;
+  if(!effect||effect.campaignId!==c.id||effect.encounterId!==e.id||e.shadarBlessingEnds?.[pc.id]===effect.id)return false;
+  e.shadarBlessingEnds={...e.shadarBlessingEnds,[pc.id]:effect.id};
+  return true;
+}
 const SPECIES_FORMS={
   "Draconic Flight":{race:"Dragonborn",resource:"dflight",level:5,minutes:10},
   "Large Form":{race:"Goliath",resource:"large",level:5,minutes:10},
@@ -798,6 +838,8 @@ function syncSpeciesForm(c){
   for(const name of Object.keys(SPECIES_FORMS))if(c.active?.[name]&&!speciesFormActive(c,name))delete c.active[name];
   if(!aasimarTransformation(c))delete c.revelationTurn;
   if(!Object.keys(SPECIES_FORMS).some(name=>c.active?.[name]))delete c.speciesFormUntil;
+  if(c.ravenQueenBlessing&&(!isTomeElf(c,"Shadar-kai")||totalLv(c)<3||c.death?.dead))delete c.ravenQueenBlessing;
+  if(c.eladrinSeasonSwap&&!isTomeElf(c,"Eladrin"))delete c.eladrinSeasonSwap;
 }
 function startSpeciesForm(c,name){
   const minutes=SPECIES_FORMS[name].minutes;
@@ -971,6 +1013,8 @@ function pcResources(c) {
   if(breath)add("breath","Breath Weapon",breath.max,breath.recharge);
   if (tr("Healing Hands")||tr("Healing Hands (2014)")) add("hhands", "Healing Hands", 1, "long");
   if (tr("Relentless Endurance")) add("relent", "Relentless Endurance", 1, "long");
+  if(isTomeElf(c,"Eladrin"))add("eladrinFeyStep","Fey Step",1,"short");
+  if(isTomeElf(c,"Shadar-kai"))add("ravenQueenBlessing",RAVEN_QUEEN_BLESSING,1,"long");
   for(const [name,spec] of Object.entries(SPECIES_FORMS))if(speciesFormAvailable(c,name))add(spec.resource,name,spec.uses?.(c)??1,spec.recharge||"long");
   if (tr("Adrenaline Rush")) add("adren", "Adrenaline Rush", prof, ed==="2024"&&c.race==="Orc"?"short":"long");
   if (giantBoon(c)) add("giant", "Giant Ancestry", prof, "long");
@@ -1216,6 +1260,18 @@ function pcAbilities(c) {
   if(tr("Healing Hands (2014)"))add("Healing Hands (2014)","Action",`Touch a creature to restore ${TLV} hit points.`,"hhands","Aasimar");
   if (tr("Healing Hands")) add("Healing Hands", "Magic action", `Touch a creature and heal ${prof}d4 hit points.`, "hhands");
   if (tr("Relentless Endurance")) add("Relentless Endurance", "When reduced to 0 HP", "Drop to 1 hit point instead.", "relent");
+  if(!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key))){
+    const season=eladrinSeason(c);
+    if(isTomeElf(c,"Eladrin"))add("Fey Step","Bonus action",
+      `Teleport up to 30 ft to a visible, vacant space.${season&&TLV>=3?` Your ${season} effect applies.`:!season?" Choose a season under Features and Traits.":""}`,
+      "eladrinFeyStep","Eladrin · Mordenkainen’s Tome of Foes");
+    if(isTomeElf(c,"Shadar-kai"))add(RAVEN_QUEEN_BLESSING,"Bonus action",
+      "Teleport up to 30 ft to a visible, vacant space."+(TLV>=3?" Gain resistance to all damage until your next turn starts.":""),
+      "ravenQueenBlessing","Shadar-kai · Mordenkainen’s Tome of Foes");
+    if(isMultiverseGenasi(c)&&c.sub==="Earth Genasi"&&!c.armorUntrained&&!isActive(c,"Rage")&&c.prepared?.some(p=>p.n==="Blade Ward"&&p.reference&&p.sources?.some(source=>source.free===GENASI_BLADE_WARD_BONUS)))
+      add("Record a bonus-action Blade Ward","Bonus action","Record one use after casting the legacy cantrip at the table. Resolve the effect with the 2014 spell rules.",GENASI_BLADE_WARD_BONUS,"Merge with Stone · Earth Genasi");
+  }
+  if(ravenQueenBlessingActive(c))add("End Raven Queen resistance","Start of your turn","Confirm that your next turn has started.",null,RAVEN_QUEEN_BLESSING);
   const monkActions=legacyMonkActions(c),monkActionNames=new Set(monkActions.map(a=>a.name));
   (c.feats || []).filter(f=>(f.sub||f.mcsub||f.bookSub)&&(f.bookSub?!!(SUB_ABL[f.f]?.text||ACT[f.f]):!!(SUB_ABL[f.f]||ACT[f.f]))).forEach(f=>{
     if(monkActionNames.has(f.f)||DEDICATED_SUBCLASS_ACTIONS.has(f.f)||f.f==="Arcane Jolt"&&battleSmithLevel(c)>=9)return;
@@ -2371,6 +2427,13 @@ const ACT = {
   "Healing Hands (2014)":{kind:"instant",use:c=>`Restore ${totalLv(c)} hit points to the creature you touch.`},
   "Healing Hands": { kind: "instant", use: c => roll("Healing Hands", `${c.prof}d4`, "heal", "Hit points restored to the creature you touch") },
   "Relentless Endurance": {kind:"instant",choices:c=>+c.hpCur===0&&c.hpCur!==""&&!c.death?.dead?[["confirm","Confirm reduced to 0 HP, not killed outright"]]:[],use:c=>{c.hpCur=1;pcHealed(c,true);return "Relentless Endurance: you drop to 1 HP instead of 0.";}},
+  "Fey Step":{kind:"instant",choices:eladrinFeyStepChoices,use:eladrinFeyStep},
+  [RAVEN_QUEEN_BLESSING]:{kind:"instant",choices:[["confirm","Confirm a visible, open destination within 30 ft"]],use:startRavenQueenBlessing},
+  "End Raven Queen resistance":{kind:"instant",choices:[["turn","Confirm start of your next turn"]],use:c=>{delete c.ravenQueenBlessing;return "Blessing of the Raven Queen resistance ended.";}},
+  "Record a bonus-action Blade Ward":{kind:"instant",choices:[["cast","Confirm you cast the 2014 Blade Ward at the table"]],use:c=>{
+    rollLog(c,{label:"Blade Ward · Merge with Stone",total:"✦",note:"Bonus action use recorded. Resolve the 2014 effect at the table."});
+    return "Recorded one Earth Genasi bonus-action use.";
+  }},
   "Celestial Revelation":{kind:"toggle",choices:[["wings","Heavenly Wings"],["radiance","Inner Radiance"],["shroud","Necrotic Shroud"]],
     start:(c,mode)=>{
       delete c.revelationTurn;
@@ -2428,6 +2491,10 @@ const actChoices = (c, S) => typeof S.choices === "function" ? S.choices(c) : S.
 // everything active right now, merged into one set of effects
 function pcFx(c) {
   const F = { ac: [], acMin: null, acUnarm: [], speed: [], mult: 1, fly: null, climb: null, swim: null, res: new Set(), atk: [], attacks: [], notes: [], on: [], form: null };
+  if(ravenQueenBlessingActive(c)){
+    for(const type of [...DMG_LIST,"force"])F.res.add(type);
+    F.notes.push("Blessing of the Raven Queen makes you look ghostly and grants resistance to all damage until your next turn starts.");
+  }
   const giant=runeKnightEffect(c,"might");
   if(giant)F.notes.push(`Giant’s Might: ${giant.size==="same"?"unchanged size":giant.size==="huge"?"Huge, with 5 feet of extra reach":"Large"}. Advantage on Strength checks and saves.`);
   if(runeKnightEffect(c,"Hill"))for(const type of ["bludgeoning","piercing","slashing"])F.res.add(type);
@@ -2485,10 +2552,11 @@ function actControls(c, a, R) {
 function rcActiveHTML(c) {
   const F = pcFx(c), act = c.active || {}, list = Object.entries(act).filter(([n, v]) => v && ACT[n] && pcAbilities(c).some(a => a.name === n) && (!Object.hasOwn(SPECIES_FORMS,n)||speciesFormActive(c,n)));
   const runic=["might","Hill","Frost","Storm"].filter(name=>runeKnightEffect(c,name));
-  if (!list.length&&!runic.length) return "";
+  const blessing=ravenQueenBlessingActive(c);
+  if (!list.length&&!runic.length&&!blessing) return "";
   const lab = ([n, v]) => { const ch = actChoices(c, ACT[n]).find(x => x[0] === v); return ch ? `${n}: ${ch[1]}` : n; };
   const res = [...F.res], move = pcSpeed(c).other;
-  return `<div class="active-fx"><div class="row" style="flex-wrap:wrap;gap:6px;align-items:center"><b style="flex:0 0 auto">Active</b>${runic.map(name=>`<span class="tag act-on">${name==="might"?"Giant’s Might":`${name} Rune`}</span>`).join("")}${list.map(e => `<span class="tag act-on">${esc(lab(e))}${ACT[e[0]].kind === "toggle" ? ` <button type="button" class="icon-btn" data-act="${esc(e[0])}" title="End ${esc(e[0])}" aria-label="End ${esc(e[0])}">✕</button>` : ""}</span>`).join("")}</div>
+  return `<div class="active-fx"><div class="row" style="flex-wrap:wrap;gap:6px;align-items:center"><b style="flex:0 0 auto">Active</b>${blessing?`<span class="tag act-on">${RAVEN_QUEEN_BLESSING}</span>`:""}${runic.map(name=>`<span class="tag act-on">${name==="might"?"Giant’s Might":`${name} Rune`}</span>`).join("")}${list.map(e => `<span class="tag act-on">${esc(lab(e))}${ACT[e[0]].kind === "toggle" ? ` <button type="button" class="icon-btn" data-act="${esc(e[0])}" title="End ${esc(e[0])}" aria-label="End ${esc(e[0])}">✕</button>` : ""}</span>`).join("")}</div>
     ${F.form ? `<div class="beast"><b>${esc(F.form.name)}</b> <span class="muted">${esc(cap1(F.form.size || ""))} beast</span> · AC ${F.form.ac} · STR ${F.form.scores[0]} (${sgn(mod(F.form.scores[0]))}) · DEX ${F.form.scores[1]} (${sgn(mod(F.form.scores[1]))}) · CON ${F.form.scores[2]} (${sgn(mod(F.form.scores[2]))})${F.form.senses ? ` · ${esc(F.form.senses)}` : ""}${F.form.traits.length ? `<br><span class="muted">Traits: ${F.form.traits.map(esc).join(", ")}</span>` : ""}
       ${edOf(c) === "2014" ? `<div class="slot" style="margin-top:6px"><span>Beast hit points</span><span class="ctr"><input type="number" min="0" max="${F.form.hp}" data-formhp="1" value="${esc(c.formHp ?? F.form.hp)}" aria-label="Beast hit points"><span class="ctr-max">/ ${F.form.hp}</span></span>${(c.formHp ?? F.form.hp) <= 0 ? ` <span class="tag">at 0: you revert; extra damage carries over to you</span>` : ""}</div>` : ""}</div>` : ""}
     ${res.length ? `<p style="margin:6px 0 0"><b>Resistances:</b> ${res.map(esc).join(", ")}</p>` : ""}${move.length ? `<p style="margin:4px 0 0"><b>Movement:</b> ${move.map(esc).join(" · ")}</p>` : ""}
@@ -2531,9 +2599,12 @@ function actApply(targetId, amount, kind, options={}) {
     const cur = +(p.hpCur ?? p.hp) || 0, max = +p.hp || 0;
     if (kind === "heal") { p.hpCur = Math.max(cur,Math.min(options.halfHpCap?Math.floor(max/2):max,cur+Math.max(0,amount))); const hn = pcHealed(p, cur === 0&&p.hpCur>0); pcPersist(); return `${p.name} regains ${p.hpCur - cur} hit points (${p.hpCur}/${max}).${hn.length ? " " + hn.join(". ") + "." : ""}`; }
     if (kind === "temp") { const gained=giveTemp(p,amount);pcPersist();return gained?`${p.name} has ${amount} temporary hit points.`:`${p.name} keeps their ${+p.hpTemp||0} temporary hit points (they don't stack).`; }
-    const ward=arcaneWardAbsorb(p,amount); let left = ward.left; const tmp = +p.hpTemp || 0; if (tmp) { const use = Math.min(tmp, left); p.hpTemp = tmp - use || ""; left -= use; }
+    const ward=arcaneWardAbsorb(p,amount);
+    const blessing=options.rolledDamage&&ward.left>0&&ravenQueenBlessingActive(p);
+    const damage=blessing?Math.floor(ward.left/2):ward.left;
+    let left = damage; const tmp = +p.hpTemp || 0; if (tmp) { const use = Math.min(tmp, left); p.hpTemp = tmp - use || ""; left -= use; }
     if(!+p.hpTemp)endSymbioticEntity(p);
-    p.hpCur = Math.max(0, cur - left); const dn = pcDamaged(p, ward.left, cur === 0, Math.max(0,left-cur)); pcPersist(); return `${p.name} takes ${ward.left} damage${ward.absorbed?` (${ward.absorbed} absorbed by Arcane Ward)`:""} (${p.hpCur}/${max}${+p.hpTemp ? `, ${p.hpTemp} temp left` : ""}).${dn.length ? " " + dn.map(cap1).join(". ") + "." : ""}`;
+    p.hpCur = Math.max(0, cur - left); const dn = pcDamaged(p, damage, cur === 0, Math.max(0,left-cur)); pcPersist(); return `${p.name} takes ${damage} damage${blessing?" after Raven Queen resistance":""}${ward.absorbed?` (${ward.absorbed} absorbed by Arcane Ward)`:""} (${p.hpCur}/${max}${+p.hpTemp ? `, ${p.hpTemp} temp left` : ""}).${dn.length ? " " + dn.map(cap1).join(". ") + "." : ""}`;
   }
   const k = Store.get(a), e = k && (k.encounters || []).find(x => x.id === b), m = e && e.enemies.find(x => x.id === d);
   if (!m||!fungalZombiePresent(m,e)) return "That creature is gone.";
@@ -2560,7 +2631,7 @@ function actDialogClick(e) {
   const ap = e.target.closest("[data-actapply]");
   if (ap && ACTX.r) {
     const R = ACTX.r, k = R.kind === "either" ? (($("input[name=actKind]:checked") || {}).value || "damage") : R.kind, n = ap.dataset.actapply === "half" ? (R.halfAmount??Math.floor(R.amount / 2)) : R.amount;
-    const msg = actApply($("#actTarget").value,n,k,{halfHpCap:!!R.halfHpCap}); actClose(); toast(msg); return;
+    const msg = actApply($("#actTarget").value,n,k,{halfHpCap:!!R.halfHpCap,rolledDamage:true}); actClose(); toast(msg); return;
   }
   const spellDiceButton = e.target.closest("[data-spell-dice]");
   if (spellDiceButton) {
@@ -2724,7 +2795,7 @@ function aoeRoll() {
   const f = $("#actBox [autofocus]"); if (f) f.focus();
 }
 function aoeApply() {
-  const msgs = ACTX.aoe.map(r => { const n = ACTX.aoeAmt(r); return n ? actApply(r.id, n, "damage") : `${r.name} takes no damage.`; });
+  const msgs = ACTX.aoe.map(r => { const n = ACTX.aoeAmt(r); return n ? actApply(r.id, n, "damage",{rolledDamage:true}) : `${r.name} takes no damage.`; });
   const R = ACTX.r, c = ACTX.c;
   if(R.healPerFailedTarget){
     const count=ACTX.aoe.filter(target=>target.save&&!target.saveOk).length;
