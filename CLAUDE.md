@@ -8,37 +8,25 @@ These are project notes for the next chat (human or Claude). They cover what the
 - **Never merge or push to `main` without asking the owner first, in that chat, and getting a yes (owner, 2026-11-18).** A merge or push to `main` starts a Netlify production deploy to the live site, and Netlify credits have run out before ("only testing"). Ask every time, even if an earlier merge was approved. Work on a branch, and test locally with `npm run dev`.
 - The owner is on **Windows** and can't run bash scripts. Anything they run themselves has to work in PowerShell or Command Prompt, so prefer `npm run ...` scripts.
 - Explain things plainly. The owner tests in the browser rather than reading code.
-- **Pull requests are allowed without asking (owner, 2026-11-18).** When a piece of work is finished, tested, reviewed and pushed, open a **draft** pull request into `main` (or push to the existing one) so the owner gets a preview page. Tell the owner the preview link.
+- **Pull requests are allowed without asking (owner, 2026-11-18).** When a piece of work is self-reviewed and ready for local or GitHub Actions testing, open a **draft** pull request into `main` (or push to the existing one) so the owner gets a preview page. Tell the owner the preview link.
 - **One open pull request at a time (owner, 2026-11-24).** Add new work, design changes included, to the most recent open pull request's branch instead of opening another one, so there aren't a bunch floating around. Open a new draft only when there's no open one.
 - Pushing to a pull request's branch starts a Netlify **deploy preview**, which also uses build credits. Push when the work is ready or when asked, rather than after every small change. Cloud sessions have a stop hook that asks for unpushed commits to be pushed.
 - **Test on preview pages, not the live site (owner, 2026-11-16).**
   - Work goes on a branch with a **draft** pull request into `main`, so Netlify builds a deploy preview the owner can try in the browser (`deploy-preview-<PR number>--dungeonmasterforge.netlify.app`).
-  - Run the automated checks locally first (`npm run test:all`), and push in batches: one preview build per finished piece of work. Don't push design-only commits on their own.
+  - Prefer local automated checks (`npm run test:all`); when unavailable, use the GitHub Actions fallback described below. Push in coherent batches. Don't push design-only commits on their own.
   - Merge to `main` (a production build) only after asking the owner and getting a yes, usually once they've tried the preview.
   - Previews may use their own copy of the campaign database, so test there with fresh accounts and campaigns.
 
-## Finishing a piece of work: reviews and tests (owner, 2026-11-17)
+## Finishing a piece of work: self-review and tests (owner, 2026-11-28)
 
-When code is complete, before pushing it, the work goes through these checks. **All of them must come back clean.** The owner chose the cheaper setup on 2026-11-17, to save usage.
-1. **The tests, every time:** `npm test` and `npm run test:all` all pass. A check that passes on its automatic retry counts, but say which one.
-2. **The `code-reviewer` agent** (`.claude/agents/code-reviewer.md`) **on Sonnet** (set in its file; the cheaper model), every time. It must say `PASS`: no Critical or Important findings.
-3. **The `security-reviewer` agent** (`.claude/agents/security-reviewer.md`, the stronger model) **only when the change touches something risky.** It must say `PASS`: no finding with confidence 8 or more. Risky means:
-   - `netlify/` (the API, the database tables);
-   - `src/portal.js` (sign-in, campaigns, sharing);
-   - `Store` or `Cloud` in `src/app/04-storage.js` (saving to the account), or backups;
-   - anything that shows one person's text in another person's browser: character sheets, homebrew, chat (whispers), the Journal, the turn order, rolls;
-   - `tools/`, `.github/` or `netlify.toml`.
+This policy supersedes the 2026-11-17 mandatory independent agent requirement. Independent code and security reviewer agents are optional, not gates.
 
-   When it's skipped, say so and why. For example: "security review skipped: only map drawing changed".
+1. **Self-review every batch:** inspect the diff, edition/source correctness, state and dependency integrity, compatibility, regressions, and escaped rendering. For authentication, permissions, shared user content, storage, migrations, build/CI or API changes, explicitly review authorization, injection, data exposure and failure paths. Record findings and fixes; never describe self-review as independent review.
+2. **Automated testing:** prefer local syntax checks, targeted regressions, npm test, npm run build, and npm run test:all. If local checkout, dependencies or browser execution are unavailable, do available static checks and self-review, then push a coherent batch to the existing PR branch for GitHub Actions to run the full build and tests. Record unavailable checks and exact commit under test.
+3. **CI and preview:** confirm exact-head GitHub Actions results and matching Netlify preview before calling a batch verified. Failed or pending checks block certification and production, not corrective commits to the existing PR. Report automatic retries and unresolved issues. Never mark traits verified just because tests were added or a build passed.
+4. **Release:** do not merge or push to main or deploy to production without explicit approval in the current chat. Keep using the existing PR; avoid unnecessary preview builds.
 
-**Keep reviews small.** Give each agent only the commits of the piece of work just finished. Never give it the whole branch, which costs about 150,000 tokens a review; one piece of work costs about 25,000. Tell the code reviewer the tests have just passed, so it only re-runs the checks for that area.
-
-Run the agents side by side. If any check fails:
-- fix the mistakes, each with a test that fails before the fix;
-- run the tests again, and the reviewer(s) again on **just the fix commit**;
-- repeat until everything is clean.
-
-Only then push, and tell the owner what the reviewers found and what was fixed. Minor findings can wait; list them for the owner. If an agent can't run (for example a usage limit), say so and don't call the work reviewed.
+Optional reviewer or QA agents may be used when available or requested. Their unavailability must not prevent development on the PR under this policy.
 
 ## The QA agent (owner, 2026-11-23)
 
@@ -47,7 +35,7 @@ Only then push, and tell the owner what the reviewers found and what was fixed. 
 - It only reports (`QA-1`… bugs, `IDEA-1`… feature ideas). It never changes code, and it keeps its scripts in `.superpowers/qa/` (gitignored).
 - **Relay its report to the owner in plain words and wait.** Fix nothing until the owner says which findings to fix. Each approved fix then goes through the usual tests and reviews above.
 
-- **Agent files load when a session starts.** If `code-reviewer` or `security-reviewer` isn't offered as an agent type, start a general agent that reads the file and follows it, and pass `model: sonnet` for the code reviewer.
+- Review agents are optional; do not require or simulate independent review when they are unavailable.
 
 ## What the app is
 
@@ -83,7 +71,7 @@ Live site: https://dungeonmasterforge.netlify.app (Netlify; production branch `m
 | `tools/test-all.mjs` | `npm run test:all`. |
 | `.github/workflows/checks.yml` | GitHub runs `npm run build` and `npm run test:all` on every pull request (GitHub minutes, not Netlify credits; notes-only pushes skipped). It installs Playwright 1.63 for the run, because `package.json` doesn't list it. |
 | `tools/netlify-skip.mjs` | Netlify's `ignore` step: skips a build when a push only changes notes, tests or tools (exit 0 = skip). |
-| `.claude/agents/` | The `code-reviewer` and `security-reviewer` agents, run on every finished piece of work (see "Finishing a piece of work"), and the `qa-tester` agent, run when the owner asks (see "The QA agent"). |
+| `.claude/agents/` | Optional `code-reviewer` and `security-reviewer` agents, and the `qa-tester` agent when the owner asks (see "The QA agent"). |
 | `docs/features/` | Notes on each feature: how it works and its function names (table below). |
 | `docs/superpowers/` | One design (`specs/`) and one plan (`plans/`) per piece of work, dated. Read the matching pair before changing a feature. |
 | `.superpowers/` | Scratch space for build sessions (gitignored). Nothing there is needed. |

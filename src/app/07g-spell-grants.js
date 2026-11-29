@@ -585,7 +585,8 @@ function syncGrantedSpells(c) {
       });
     }
   } else {
-    add(SPECIES_SPELL_GRANTS[c.race], level, species);
+    const baseFeature = c.race === "Tiefling" ? "Otherworldly Presence" : c.race === "Aasimar" ? "Light Bearer" : undefined;
+    add(SPECIES_SPELL_GRANTS[c.race], level, baseFeature ? { ...species, feature: baseFeature } : species);
     const track = lineage && SPECIES_SPELL_GRANTS[c.race + "|" + c.sub];
     add(isRevisedHighElf(c) ? { ...track, 1: [highElfCantrip(c)] } : track, level, subSpecies, spell => freeCast(spell, c.race === "Gnome" ? "proficiency" : 1));
   }

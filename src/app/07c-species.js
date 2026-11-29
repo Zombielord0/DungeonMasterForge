@@ -343,6 +343,9 @@ const FEAT_DESC_2024 = {
   "Memorize Spell":"After a Short Rest, study your spellbook and replace one prepared level 1+ Wizard spell with another level 1+ Wizard spell from your spellbook.",
   Stonecunning: "Bonus Action: gain 60-foot tremorsense for 10 minutes, usable only while touching natural or worked stone. Uses equal your proficiency bonus and recover on a long rest.",
   "Keen Senses": "Choose proficiency in Insight, Perception, or Survival.",
+  "Dwarven Resilience": "Resist poison damage. Roll saves with advantage when preventing or ending the Poisoned condition.",
+  "Fey Ancestry": "Roll saves with advantage when preventing or ending the Charmed condition.",
+  Brave: "Roll saves with advantage when preventing or ending the Frightened condition.",
   "Primal Champion": "Increase Strength and Constitution by 4 each, to a maximum of 25.",
   "Body and Mind": "Increase Dexterity and Wisdom by 4 each, to a maximum of 25.",
   "Weapon Mastery": "Choose eligible proficient weapon types per class. Fighter: 3 initially, 4 at level 4, 5 at level 10, 6 at level 16. Barbarian: melee weapons only, 2 initially, 3 at level 4, 4 at level 10. Paladin, Ranger and Rogue: 2. Change choices after a Long Rest as allowed by the class. The attack displays the selected mastery; adjudicate its target-specific effects manually.",
@@ -368,8 +371,8 @@ const FEAT_DESC_2024 = {
 
   "Words of Creation": "Power Word Heal and Power Word Kill are always prepared. When you cast either spell, you may also target a second creature within 10 feet of the first target.",
   "Reliable Talent": "On an ability check using a skill or tool proficiency, you can treat a d20 result of 9 or lower as 10. Proficient skill rolls on the sheet apply this minimum; resolve tool checks manually.",
-  "Infernal Legacy": "Fire resistance; Fire Bolt cantrip, Hellish Rebuke at 3rd level, Darkness at 5th.",
-  Trance: "You don't need sleep; a 4-hour trance gives you a long rest."
+  "Infernal Legacy": "Resist fire damage and know Fire Bolt. At character level 3, gain Hellish Rebuke; at level 5, gain Darkness. Keep unlocked leveled spells prepared; each has a free cast recovered on a long rest, or can be cast with suitable slots. Choose Intelligence, Wisdom, or Charisma for your legacy spells.",
+  Trance: "You need no sleep and magic cannot put you to sleep. Finish a long rest by spending 4 hours in meditation while conscious. Track elapsed time at the table."
 };
 Object.assign(FEAT_DESC, {
   "Dwarven Toughness": "+1 hit point per level (already included).", "Dwarven Armor Training": "Proficiency with light and medium armor.",
@@ -389,9 +392,9 @@ Object.assign(FEAT_DESC, {
   "Light Bearer": "Light cantrip, cast with CHA.", "Celestial Revelation": "From level 3, transform for a minute as a bonus action: spectral wings, searing radiance or a necrotic shroud.",
   "Draconic Flight": "At character level 5, use a bonus action to sprout spectral wings and gain a Fly Speed equal to your Speed. The wings last 10 minutes, until you dismiss them with no action, or until you are incapacitated. Once per long rest.",
   "Darkvision 120 ft": "See 120 ft in dim light as if bright, and in darkness in shades of grey.",
-  "Drow Lineage": "Darkvision 120 ft; Dancing Lights cantrip, Faerie Fire at 3rd level, Darkness at 5th.",
+  "Drow Lineage": "Darkvision extends to 120 feet; know Dancing Lights. At character level 3, gain Faerie Fire; at level 5, gain Darkness. Keep unlocked leveled spells prepared; each has a free cast recovered after a long rest, or can be cast with suitable slots. Choose Intelligence, Wisdom, or Charisma for these spells.",
   "High Elf Lineage": "Prestidigitation (swap for another wizard cantrip each long rest); Detect Magic at 3rd, Misty Step at 5th.",
-  "Wood Elf Lineage": "Speed 35 ft; Druidcraft cantrip, Longstrider at 3rd level, Pass without Trace at 5th.",
+  "Wood Elf Lineage": "Walking speed is 35 feet; know Druidcraft. At character level 3, gain Longstrider; at level 5, gain Pass without Trace. Keep unlocked leveled spells prepared; each has a free cast recovered after a long rest, or can be cast with suitable slots. Choose Intelligence, Wisdom, or Charisma for these spells.",
   "Gnomish Cunning": "Advantage on INT, WIS and CHA saving throws.",
   "Forest Gnome Lineage": "Minor Illusion cantrip; Speak with Animals proficiency-bonus times per long rest.",
   "Rock Gnome Lineage": "Mending and Prestidigitation cantrips; build tiny clockwork devices.",
@@ -407,9 +410,9 @@ Object.assign(FEAT_DESC, {
   Resourceful: "Gain Heroic Inspiration whenever you finish a long rest.", Skillful: "Proficiency in one skill of your choice (included above).",
   Versatile: "Gain an Origin feat of your choice, such as Alert, Skilled or Tough.",
   "Adrenaline Rush": "Dash as a Bonus Action and gain temporary HP equal to your proficiency bonus. Uses equal your proficiency bonus and recover on either a short or long rest.",
-  "Otherworldly Presence": "Thaumaturgy cantrip.",
-  "Abyssal Legacy": "Poison resistance; Poison Spray cantrip, Ray of Sickness at 3rd level, Hold Person at 5th.",
-  "Chthonic Legacy": "Necrotic resistance; Chill Touch cantrip, False Life at 3rd level, Ray of Enfeeblement at 5th."
+  "Otherworldly Presence": "Know Thaumaturgy, using the same Intelligence, Wisdom, or Charisma ability chosen for your fiendish legacy.",
+  "Abyssal Legacy": "Resist poison damage and know Poison Spray. At character level 3, gain Ray of Sickness; at level 5, gain Hold Person. Keep unlocked leveled spells prepared; each has a free cast recovered after a long rest, or can be cast with suitable slots. Choose Intelligence, Wisdom, or Charisma for these spells.",
+  "Chthonic Legacy": "Resist necrotic damage and know Chill Touch. At character level 3, gain False Life; at level 5, gain Ray of Enfeeblement. Keep unlocked leveled spells prepared; each has a free cast recovered after a long rest, or can be cast with suitable slots. Choose Intelligence, Wisdom, or Charisma for these spells."
 });
 /* Full rules text for class features, opened by clicking a feature on a character sheet.
    Written to cover both rule sets; where the 2024 rules differ the text says so. */

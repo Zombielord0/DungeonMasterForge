@@ -2,6 +2,10 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-28-core-species-rules", date: "2026-11-28", title: "Core species rules and spell sources", go: "roster", items: [
+    "Dwarf, Elf and Tiefling features explain differences between the two rules editions, including conditional saves and free spell casts.",
+    "Revised Tiefling Thaumaturgy and Aasimar Light identify the feature that grants them."
+  ] },
   { id: "2026-11-28-legacy-genasi-sword-coast", date: "2026-11-28", title: "Original Genasi, Sword Coast traits, and senses on character sheets", go: "roster", items: [
     "Choose Genasi (Elemental Evil) for the original four lineages. Their Constitution-based spells and free casts follow that printing, including Shape Water for Water Genasi.",
     "Duergar can track direct sunlight for attacks and innate spells. Deep Gnomes can roll Stealth to hide in rocky terrain, and Ghostwise Halflings see Silent Speech on their sheet.",

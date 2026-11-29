@@ -282,12 +282,12 @@ const FEAT_DESC = {
   "Darkvision 60 ft": "See 60 ft in dim light as if bright, and in darkness in shades of grey.",
   "Dwarven Resilience": "Advantage on saves against poison; resistance to poison damage.",
   Stonecunning: "Double proficiency on History checks about stonework.", "Keen Senses": "Proficiency in Perception.",
-  "Fey Ancestry": "Advantage against charm; magic can't put you to sleep.", Trance: "Meditate 4 hours instead of sleeping 8.",
+  "Fey Ancestry": "Roll saves against being charmed with advantage; magic cannot put you to sleep.", Trance: "Instead of sleep, meditate for 4 hours while semiconscious, gaining the benefit of 8 hours of sleep. Resolve rest timing at the table.",
   Lucky: "Reroll natural 1s on attacks, checks and saves.", Brave: "Advantage on saves against being frightened.",
   "Halfling Nimbleness": "Move through the space of any larger creature.", "Extra language": "Speak, read and write one extra language of your choice.",
   "Gnome Cunning": "Advantage on INT, WIS and CHA saves against magic.", "Skill Versatility": "Proficiency in two skills of your choice.",
   "Relentless Endurance": "Drop to 1 HP instead of 0, once per long rest.", "Savage Attacks": "Roll an extra weapon die on melee critical hits.",
-  "Hellish Resistance": "Resistance to fire damage.", "Infernal Legacy": "Thaumaturgy cantrip; later Hellish Rebuke and Darkness."
+  "Hellish Resistance": "Resistance to fire damage.", "Infernal Legacy": "Know Thaumaturgy. From character level 3, cast Hellish Rebuke at spell level 2; from level 5, cast Darkness. Each leveled spell has one innate cast, recovered after a long rest. Charisma governs these spells."
 };
 const SUB_DESC = {
   "Path of the Berserker": "Frenzy grants a bonus-action attack every turn while raging, at the cost of exhaustion.",

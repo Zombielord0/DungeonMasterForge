@@ -23,8 +23,9 @@
         {
           "name": "Dwarven Resilience",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "pending",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Dwarf Traits"
         },
         {
           "name": "Stonecunning",
@@ -65,8 +66,9 @@
         {
           "name": "Dwarven Toughness",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "pending",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Dwarf Traits"
         }
       ]
     },
@@ -79,8 +81,9 @@
         {
           "name": "Dwarven Armor Training",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "pending",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Dwarf Traits"
         }
       ]
     },
@@ -179,20 +182,23 @@
         {
           "name": "Keen Senses",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "pending",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Elf Traits"
         },
         {
           "name": "Fey Ancestry",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "pending",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Elf Traits"
         },
         {
           "name": "Trance",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "pending",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Elf Traits"
         }
       ]
     },
@@ -918,28 +924,32 @@
         {
           "name": "Hellish Resistance",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "pending",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Tiefling Traits"
         },
         {
           "name": "Infernal Legacy",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "pending",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Tiefling Traits"
         },
         {
           "name": "Infernal Legacy",
           "level": 3,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
           "runtimeReview": "pending",
-          "spell": "Hellish Rebuke"
+          "spell": "Hellish Rebuke",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Tiefling Traits"
         },
         {
           "name": "Infernal Legacy",
           "level": 5,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
           "runtimeReview": "pending",
-          "spell": "Darkness"
+          "spell": "Darkness",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Tiefling Traits"
         }
       ]
     },
@@ -1879,14 +1889,16 @@
         {
           "name": "Dwarven Resilience",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "pending",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Dwarf Traits"
         },
         {
           "name": "Dwarven Toughness",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "pending",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Dwarf Traits"
         },
         {
           "name": "Stonecunning",
@@ -1912,20 +1924,23 @@
         {
           "name": "Fey Ancestry",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "pending",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Elf Traits"
         },
         {
           "name": "Keen Senses",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "pending",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Elf Traits"
         },
         {
           "name": "Trance",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "pending",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Elf Traits"
         },
         {
           "name": "Species size",
@@ -1945,22 +1960,25 @@
         {
           "name": "Drow Lineage",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "pending",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Elf Traits"
         },
         {
           "name": "Drow Lineage",
           "level": 3,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
           "runtimeReview": "pending",
-          "spell": "Faerie Fire"
+          "spell": "Faerie Fire",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Elf Traits"
         },
         {
           "name": "Drow Lineage",
           "level": 5,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
           "runtimeReview": "pending",
-          "spell": "Darkness"
+          "spell": "Darkness",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Elf Traits"
         },
         {
           "name": "Darkvision 120 ft",
@@ -2012,22 +2030,25 @@
         {
           "name": "Wood Elf Lineage",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "pending",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Elf Traits"
         },
         {
           "name": "Wood Elf Lineage",
           "level": 3,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
           "runtimeReview": "pending",
-          "spell": "Longstrider"
+          "spell": "Longstrider",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Elf Traits"
         },
         {
           "name": "Wood Elf Lineage",
           "level": 5,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
           "runtimeReview": "pending",
-          "spell": "Pass without Trace"
+          "spell": "Pass without Trace",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Elf Traits"
         }
       ]
     },
@@ -2335,8 +2356,9 @@
         {
           "name": "Otherworldly Presence",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "pending",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits"
         },
         {
           "name": "Species size",
@@ -2356,22 +2378,25 @@
         {
           "name": "Abyssal Legacy",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "pending",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits"
         },
         {
           "name": "Abyssal Legacy",
           "level": 3,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
           "runtimeReview": "pending",
-          "spell": "Ray of Sickness"
+          "spell": "Ray of Sickness",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits"
         },
         {
           "name": "Abyssal Legacy",
           "level": 5,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
           "runtimeReview": "pending",
-          "spell": "Hold Person"
+          "spell": "Hold Person",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits"
         }
       ]
     },
@@ -2384,22 +2409,25 @@
         {
           "name": "Chthonic Legacy",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "pending",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits"
         },
         {
           "name": "Chthonic Legacy",
           "level": 3,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
           "runtimeReview": "pending",
-          "spell": "False Life"
+          "spell": "False Life",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits"
         },
         {
           "name": "Chthonic Legacy",
           "level": 5,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
           "runtimeReview": "pending",
-          "spell": "Ray of Enfeeblement"
+          "spell": "Ray of Enfeeblement",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits"
         }
       ]
     },
@@ -2412,22 +2440,25 @@
         {
           "name": "Infernal Legacy",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "pending",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits"
         },
         {
           "name": "Infernal Legacy",
           "level": 3,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
           "runtimeReview": "pending",
-          "spell": "Hellish Rebuke"
+          "spell": "Hellish Rebuke",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits"
         },
         {
           "name": "Infernal Legacy",
           "level": 5,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
           "runtimeReview": "pending",
-          "spell": "Darkness"
+          "spell": "Darkness",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits"
         }
       ]
     },

@@ -1160,6 +1160,69 @@ const { chromium } = require("playwright");
     assert.equal(training.heavyReasons[1],null);
     assert.deepEqual([training.luck,training.legacyLuck,training.declined,training.savage],[9,5,1,7]);
     console.log("PASS Shifter and Gnome devices, Gith training and psionics, species saves, size and weapon rules");
+    // Core species regression: conditional saves, spell gates and source ownership.
+    const coreSpecies=await page.evaluate(()=>{
+      const build=(ed,race,sub,level=5,cls="Fighter")=>pcEnsure(generateCharacter({
+        seed:"CORE-SPECIES-REVIEW",ed,race,sub,level,cls,bg:"Sage",subclass:"none"
+      }));
+      const save=(c,context)=>speciesSaveSources(c,"wis",context);
+      const dwarves=[build("2014","Dwarf","Hill Dwarf"),build("2024","Dwarf",null)].map(c=>[
+        save(c,"poison"),save(c,"poisoned"),save(c,undefined),c.res.includes("poison"),raceInfo(c.ed,c.race,c.sub).hpLv
+      ]);
+      const mountain=build("2014","Dwarf","Mountain Dwarf",5,"Wizard");
+      const elves=[build("2014","Elf","High Elf"),build("2024","Elf","Wood Elf")].map(c=>[
+        save(c,"charmed"),save(c,undefined),featDesc("Fey Ancestry",c),featDesc("Trance",c)
+      ]);
+      const track=(ed,race,sub,level)=>{
+        const c=build(ed,race,sub,level);syncGrantedSpells(c);
+        return c.prepared.filter(p=>p.sources?.some(g=>g.kind==="species")).map(p=>p.n).sort();
+      };
+      const legacy=build("2014","Tiefling",null),revised=build("2024","Tiefling","Infernal");
+      syncGrantedSpells(legacy);
+      revised.choices={...revised.choices,"Species Spellcasting":["Wisdom"]};syncGrantedSpells(revised);
+      const spellInfo=(c,name)=>{
+        const sp=spellOf(c.ed,name),source=spellPreparationSources(c,name,c.ed).find(g=>g.kind==="species");
+        return [source.feature,spellCaster(c,sp,source.free||"free",c.ed).ab,castSlotLevel(c,sp,source.free||"free",c.ed),!!source.innate];
+      };
+      const source=spellPreparationSources(revised,"Hellish Rebuke","2024").find(g=>g.kind==="species");
+      revised.used={...revised.used,[source.free]:1};pcRest(revised,"short");const short=revised.used[source.free];
+      pcRest(revised,"long");const long=revised.used[source.free]||0;
+      const reload=pcEnsure(JSON.parse(JSON.stringify(revised)));syncGrantedSpells(reload);
+      const aasimar=build("2024","Aasimar",null);syncGrantedSpells(aasimar);
+      return {dwarves,mountain:[...armorTraining(mountain)].sort(),elves,
+        tracks:[1,3,5].map(level=>track("2014","Tiefling",null,level)),
+        modernTracks:["Abyssal","Chthonic","Infernal"].map(sub=>[1,3,5].map(level=>track("2024","Tiefling",sub,level))),
+        elfTracks:["Drow","Wood Elf"].map(sub=>[1,3,5].map(level=>track("2024","Elf",sub,level))),
+        legacyRebuke:spellInfo(legacy,"Hellish Rebuke"),modernRebuke:spellInfo(revised,"Hellish Rebuke"),
+        presence:spellInfo(reload,"Thaumaturgy"),light:spellInfo(aasimar,"Light"),rest:[short,long],
+        legacyDescription:featDesc("Infernal Legacy",legacy),revisedDescription:featDesc("Infernal Legacy",revised)};
+    });
+    assert.deepEqual(coreSpecies.dwarves,[
+      [["Dwarven Resilience"],["Dwarven Resilience"],[],true,1],[[],["Dwarven Resilience"],[],true,1]
+    ]);
+    assert.deepEqual(coreSpecies.mountain,["light","medium"]);
+    for(const elf of coreSpecies.elves){assert.deepEqual(elf[0],["Fey Ancestry"]);assert.deepEqual(elf[1],[]);}
+    assert.match(coreSpecies.elves[0][2],/magic cannot/);
+    assert.match(coreSpecies.elves[0][3],/semiconscious/);
+    assert.match(coreSpecies.elves[1][3],/while conscious/);
+    assert.deepEqual(coreSpecies.tracks,[["Thaumaturgy"],["Hellish Rebuke","Thaumaturgy"],["Darkness","Hellish Rebuke","Thaumaturgy"]]);
+    assert.deepEqual(coreSpecies.modernTracks,[
+      [["Poison Spray","Thaumaturgy"],["Poison Spray","Ray of Sickness","Thaumaturgy"],["Hold Person","Poison Spray","Ray of Sickness","Thaumaturgy"]],
+      [["Chill Touch","Thaumaturgy"],["Chill Touch","False Life","Thaumaturgy"],["Chill Touch","False Life","Ray of Enfeeblement","Thaumaturgy"]],
+      [["Fire Bolt","Thaumaturgy"],["Fire Bolt","Hellish Rebuke","Thaumaturgy"],["Darkness","Fire Bolt","Hellish Rebuke","Thaumaturgy"]]
+    ]);
+    assert.deepEqual(coreSpecies.elfTracks,[
+      [["Dancing Lights"],["Dancing Lights","Faerie Fire"],["Dancing Lights","Darkness","Faerie Fire"]],
+      [["Druidcraft"],["Druidcraft","Longstrider"],["Druidcraft","Longstrider","Pass without Trace"]]
+    ]);
+    assert.deepEqual(coreSpecies.legacyRebuke.slice(1),["cha",2,true]);
+    assert.deepEqual(coreSpecies.modernRebuke.slice(1),["wis",1,false]);
+    assert.deepEqual(coreSpecies.presence.slice(0,2),["Otherworldly Presence","wis"]);
+    assert.deepEqual(coreSpecies.light.slice(0,2),["Light Bearer","cha"]);
+    assert.deepEqual(coreSpecies.rest,[1,0]);
+    assert.match(coreSpecies.legacyDescription,/spell level 2/);
+    assert.match(coreSpecies.revisedDescription,/suitable slots/);
+    console.log("PASS core species edition-specific saves, descriptions and innate spell grants");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"
