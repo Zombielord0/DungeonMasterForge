@@ -1340,6 +1340,8 @@ function pcAbilities(c) {
   });
   if(speciesSaveOptions(c).length)
     add("Roll a conditional species save","Saving throw","Choose the ability and confirm the effect before rolling.",null,"Species");
+  const mark=legacyMarkChecks(c);
+  if(mark?.tools.length)add("Roll a dragonmark tool check","Ability check","Choose the tool, governing ability and confirmed proficiency; the dragonmark adds 1d4.",null,mark.feature);
   if(speciesCheckOptions(c).length)
     add("Roll a conditional species check","Ability check","Choose the situation that applies before rolling.",null,"Species");
   if(ed==="2014"&&c.race==="Dwarf")
@@ -2530,6 +2532,11 @@ const ACT = {
 
   "Roll a conditional species save":{kind:"instant",choices:speciesSaveOptions,use:speciesConditionalSave},
   "Roll a conditional species check":{kind:"instant",choices:speciesCheckOptions,use:speciesConditionalCheck},
+  "Roll a dragonmark tool check":{kind:"instant",choices:c=>(legacyMarkChecks(c)?.tools||[]).flatMap(tool=>AB.flatMap(ab=>[0,1,2].map(p=>[JSON.stringify([tool,ab,p]),tool+" · "+AB_FULL[ab]+" · "+["untrained","proficient","expertise"][p]]))),use:(c,id)=>{
+    const [tool,ab,p]=JSON.parse(id);
+    if(!legacyMarkChecks(c)?.tools.includes(tool)||!AB.includes(ab)||![0,1,2].includes(p))return "Invalid tool check.";
+    rollD20(c,tool+" ("+AB_FULL[ab]+")",c.mods[ab]+p*c.prof,"check",ab,{markTool:tool,proficient:p>0});return "";
+  }},
   "Stonework History check":{kind:"instant",choices:[["stone","Confirm the origin of stonework"]],use:c=>{
     rollD20(c,"Stonework History",c.mods.int+2*c.prof,"check","int",{skill:"History",proficient:true});
     return "";

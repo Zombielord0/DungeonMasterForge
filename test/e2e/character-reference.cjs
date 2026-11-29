@@ -1305,6 +1305,40 @@ const { chromium } = require("playwright");
     assert.match(originLanguages.html,/Celestial \(imported\)/);
     assert.ok(originLanguages.choicesVisible&&originLanguages.oldChoicesVisible);
     console.log("PASS edition-aware language choices, caps, export and level reload");
+    const humanAndMarks=await page.evaluate(()=>{
+      const build=(ed,race,sub,bg="Sage",cls="Fighter",level=1)=>pcEnsure(generateCharacter({seed:"HUMAN-MARK-AUDIT",ed,race,sub:sub||"none",cls,bg,level,subclass:"none",bonus:"fixed"}));
+      const modern=build("2024","Human",null),legacy=build("2014","Human","Variant Human"),standard=build("2014","Human","Standard Human");
+      const options=humanSpeciesFeatOptions(modern),before=modern.hp;
+      const applied=humanSpeciesFeatApply(modern,"Tough"),rejected=humanSpeciesFeatApply(modern,"Alert");
+      const reload=pcEnsure(JSON.parse(JSON.stringify(modern)));pcLevelTo(reload,3);
+      const tough=build("2024","Human",null,"Sage","Fighter",3);
+      const oldApplied=humanSpeciesFeatApply(legacy,"Alert"),initiative=legacy.init-legacy.mods.dex;
+      const oldSkill=modern.speciesBonusSkill,oldCount=modern.skills.filter(s=>s.p).length,newSkill=humanSpeciesSkillOptions(modern).find(s=>s!==oldSkill);
+      const swapped=humanSpeciesSkillChange(modern,newSkill),skillCount=modern.skills.filter(s=>s.p).length;
+      const marks=[["Dwarf","Mark of Warding","Investigation"],["Elf","Mark of Shadow","Stealth"],["Gnome","Mark of Scribing","History"],["Halfling","Mark of Healing","Medicine"],["Halfling","Mark of Hospitality","Persuasion"]].map(([race,sub,skill])=>{
+        const c=build("2014",race,sub),entry=c.skills.find(s=>s.s===skill);
+        rollD20(c,skill,entry.v,"check",entry.ab,{skill});
+        const last=c.rollLog[0],ordinary=c.skills.find(s=>s.s==="Athletics");rollD20(c,"Athletics",ordinary.v,"check",ordinary.ab,{skill:"Athletics"});
+        const tool=legacyMarkChecks(c).tools[0];
+        if(tool)actRun(c,"Roll a dragonmark tool check",JSON.stringify([tool,"int",1]));
+        return {bonus:last.bonus-entry.v,note:last.note,normal:c.rollLog[tool?1:0].bonus-ordinary.v,tool:tool?c.rollLog[0].bonus-c.mods.int-c.prof:null};
+      });
+      const normal=build("2014","Dwarf","Hill Dwarf");return {allowed:options.every(f=>f[4]==="o"&&f[0]!=="Magic Initiate"),applied,rejected,delta:modern.hp-before,leveled:reload.hp-tough.hp,
+        source:humanSpeciesFeat(reload)?.source,legacy:oldApplied,initiative,standard:humanSpeciesFeatOptions(standard).length,
+        oldSkill,swapped,skillCount,oldCount,newSkill:modern.speciesBonusSkill,expected:newSkill,marks,normal:legacyMarkChecks(normal)};
+    });
+    assert.equal(humanAndMarks.allowed,true);
+    assert.equal(humanAndMarks.applied,true);assert.equal(humanAndMarks.rejected,false);
+    assert.deepEqual([humanAndMarks.delta,humanAndMarks.leveled],[2,6]);
+    assert.equal(humanAndMarks.source,"humanSpecies");
+    assert.equal(humanAndMarks.legacy,true);assert.equal(humanAndMarks.initiative,5);
+    assert.equal(humanAndMarks.standard,0);
+    assert.ok(humanAndMarks.oldSkill&&humanAndMarks.swapped);
+    assert.equal(humanAndMarks.skillCount,humanAndMarks.oldCount);
+    assert.equal(humanAndMarks.newSkill,humanAndMarks.expected);
+    for(const m of humanAndMarks.marks){assert.ok(m.bonus>=1&&m.bonus<=4);assert.match(m.note,/1d4/);assert.equal(m.normal,0);if(m.tool!==null)assert.ok(m.tool>=1&&m.tool<=4);}
+    assert.equal(humanAndMarks.normal,null);
+    console.log("PASS Human starting feat/skill ownership and legacy dragonmark skill/tool rolls");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

@@ -2,6 +2,10 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-human-dragonmark-rules", date: "2026-11-29", title: "Human starting feats and dragonmark checks", go: "roster", items: [
+    "Variant Humans and revised Humans can choose their species feat on the character sheet; the grant is separate from background and level-up feats. New Human builds record their extra skill selection.",
+    "Five legacy Eberron dragonmarked lineages add their d4 to applicable skill rolls and expose tool-check actions. Core species descriptions explain additional spell and healing rules."
+  ] },
   { id: "2026-11-29-origin-languages", date: "2026-11-29", title: "Choose and save your starting languages", go: "roster", items: [
     "2014 Humans, Half-Elves and High Elves can select their extra language in Proficiencies & Languages. Exotic choices require DM approval.",
     "2024 characters can select two standard languages, including Common Sign Language. Existing imported or manually recorded languages remain in a separate field and character text exports include languages."

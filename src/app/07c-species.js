@@ -180,6 +180,16 @@ const isMultiverseGenasi=c=>edOf(c)==="2014"&&c.race==="Genasi"&&PC_RACES["2014"
 const isScagLineage=(c,race,sub)=>edOf(c)==="2014"&&c.race===race&&c.sub===sub&&PC_RACES["2014"][race]?.subs?.[sub]?.src==="scag";
 const humanSpeciesFeatEligible=(ed,race,sub)=>race==="Human"&&(ed==="2024"||ed==="2014"&&sub==="Variant Human");
 const humanSpeciesSkillEligible=humanSpeciesFeatEligible;
+const LEGACY_MARK_CHECKS={
+  "Mark of Warding":{feature:"Warder’s Intuition",skills:["Investigation"],tools:["Thieves' tools"]},
+  "Mark of Shadow":{feature:"Cunning Intuition",skills:["Performance","Stealth"],tools:[]},
+  "Mark of Scribing":{feature:"Gifted Scribe",skills:["History"],tools:["Calligrapher's supplies"]},
+  "Mark of Healing":{feature:"Medical Intuition",skills:["Medicine"],tools:["Herbalism kit"]},
+  "Mark of Hospitality":{feature:"Ever Hospitable",skills:["Persuasion"],tools:["Brewer's supplies","Cook's utensils"]}
+};
+function legacyMarkChecks(c){
+  return edOf(c)==="2014"&&PC_RACES["2014"][c.race]?.subs?.[c.sub]?.src==="erlw"&&Object.hasOwn(LEGACY_MARK_CHECKS,c.sub)?LEGACY_MARK_CHECKS[c.sub]:null;
+}
 const legacyRockGnome=c=>edOf(c)==="2014"&&c.race==="Gnome"&&c.sub==="Rock Gnome";
 const sunlightSensitive=c=>edOf(c)==="2014"&&(isScagLineage(c,"Dwarf","Duergar")||c.race==="Elf"&&c.sub==="Drow");
 const SUNLIGHT_EXPOSURE={self:"Your character is in direct sunlight",target:"Only the attack target is in direct sunlight"};

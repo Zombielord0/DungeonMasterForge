@@ -228,8 +228,9 @@
           "name": "Extra language",
           "level": 1,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
-          "sourceLocation": "D&D Beyond Basic Rules (2014), Elf Traits"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Elf Traits",
+          "evidence": "GitHub Actions 46282749743, c1090ee; originLanguages checks 2014 source-specific language counts, valid choices, fixed-language exclusion and UI presence. Actual import migration remains open."
         }
       ]
     },
@@ -565,8 +566,9 @@
           "name": "Extra language",
           "level": 1,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
-          "sourceLocation": "D&D Beyond Basic Rules (2014), Human Traits"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Human Traits",
+          "evidence": "GitHub Actions 46282749743, c1090ee; originLanguages checks 2014 source-specific language counts, valid choices, fixed-language exclusion and UI presence. Actual import migration remains open."
         }
       ]
     },
@@ -599,8 +601,9 @@
           "name": "Extra language",
           "level": 1,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
-          "sourceLocation": "D&D Beyond Basic Rules (2014), Human Traits"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Human Traits",
+          "evidence": "GitHub Actions 46282749743, c1090ee; originLanguages checks 2014 source-specific language counts, valid choices, fixed-language exclusion and UI presence. Actual import migration remains open."
         }
       ]
     },

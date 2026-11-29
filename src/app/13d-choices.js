@@ -630,6 +630,7 @@ function characterReadiness(c) {
   };
   for(const q of backgroundSelectionRules(c)) if(backgroundSelectionValues(c,q).length<q.count)
     checks.push(["Background · "+q.label,'[data-bgchoice="'+CSS.escape(q.key)+'"]']);
+  if(humanSpeciesFeatEligible(edOf(c),c.race,c.sub)&&!humanSpeciesFeat(c))checks.push(["Human · Choose starting feat","[data-human-feat]"]);
   if (needsSubclass(c)) checks.push(["Choose a subclass", "[data-subpick]"]);
   const styles = fightStyleOptions(c);
   for (let index = 0; index < fightSlots(c); index++) {
