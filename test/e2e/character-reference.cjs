@@ -1160,6 +1160,152 @@ const { chromium } = require("playwright");
     assert.equal(training.heavyReasons[1],null);
     assert.deepEqual([training.luck,training.legacyLuck,training.declined,training.savage],[9,5,1,7]);
     console.log("PASS Shifter and Gnome devices, Gith training and psionics, species saves, size and weapon rules");
+    const elvesAndGenasi=await page.evaluate(()=>{
+      const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
+        seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"
+      }));
+      const eladrin=build("Elf","Eladrin",3);
+      eladrin.scores.cha=4;
+      pcRecompute(eladrin);
+      const firstSeason=changeEladrinSeason(eladrin,"Summer");
+      const directChange=changeEladrinSeason(eladrin,"Winter");
+      const summer=actRun(eladrin,"Fey Step","self");
+      const spent=actRun(eladrin,"Fey Step","self");
+      pcRest(eladrin,"short");
+      const shortChange=changeEladrinSeason(eladrin,"Winter");
+      const afterShort=actRun(eladrin,"Fey Step","self");
+      const otherSeasons={};
+      for(const season of ["Autumn","Winter","Spring"]){
+        pcRest(eladrin,"long");
+        if(!changeEladrinSeason(eladrin,season))throw new Error("Eladrin season unavailable after a long rest");
+        otherSeasons[season]=actRun(eladrin,"Fey Step",season==="Spring"?"ally":"self");
+      }
+      const lowEladrin=build("Elf","Eladrin",2);
+      changeEladrinSeason(lowEladrin,"Spring");
+      const lowAlly=actRun(lowEladrin,"Fey Step","ally");
+      const lowSelf=actRun(lowEladrin,"Fey Step","self");
+      const seaElf=build("Elf","Sea Elf");
+      const sea={speed:pcSpeed(seaElf).other, languages:profInfo(seaElf).langs,
+        trained:["Trident","Net","Longsword"].map(n=>eqProficient(seaElf,{cat:"Martial",n,st:[]}))};
+      seaElf.conds={grappled:true};
+      sea.grappled=pcSpeed(seaElf).other;
+      const shadar=build("Elf","Shadar-kai",3);
+      actRun(shadar,RAVEN_QUEEN_BLESSING,"confirm");
+      const shadarReload=pcEnsure(JSON.parse(JSON.stringify(shadar)));
+      const ward=[...pcFx(shadarReload).res];
+      actRun(shadarReload,"End Raven Queen resistance","turn");
+      pcRest(shadarReload,"short");
+      const shadarShort=actRun(shadarReload,RAVEN_QUEEN_BLESSING,"confirm");
+      pcRest(shadarReload,"long");
+      const shadarLong=actRun(shadarReload,RAVEN_QUEEN_BLESSING,"confirm");
+      const lowShadar=build("Elf","Shadar-kai",2);
+      actRun(lowShadar,RAVEN_QUEEN_BLESSING,"confirm");
+      const shadarGates=[shadar.res,ward.includes("force"),ward.length,pcFx(lowShadar).res.size];
+
+      const genasi=["Air Genasi","Earth Genasi","Fire Genasi","Water Genasi"].map(sub=>{
+        const tracks=[1,3,5].map(level=>build("Genasi",sub,level).prepared
+          .filter(spell=>spell.sources?.some(source=>source.book==="mpmm")).map(spell=>spell.n).sort());
+        const c=build("Genasi",sub);
+        c.choices={...c.choices,[sub]:["Wisdom"],"Genasi language":["Primordial"]};
+        syncGrantedSpells(c);
+        const spells=c.prepared.filter(p=>p.l>0).map(p=>{
+          const sp=spellOf("2014",p.n), grant=p.sources.find(g=>g.book==="mpmm");
+          const slot="slot"+sp.l;
+          return [sp.n,spellCaster(c,sp,grant.free).ab,
+            !!spellCaster(c,sp,grant.free).noMaterial,!!spellCaster(c,sp,slot).noMaterial,
+            castOpts(c,sp).some(([key])=>key===slot),
+            castOpts(c,sp).some(([key])=>key==="free"||key==="ritual")];
+        });
+        if(sub==="Water Genasi")c.fx={longstrider:true};
+        return {tracks,spells,defense:c.res,walk:pcSpeed(c).speed,movement:pcSpeed(c).other,language:profInfo(c).langs};
+      });
+      const earth=build("Genasi","Earth Genasi",5,"Fighter");
+      const wardRef=earth.prepared.find(p=>p.n==="Blade Ward");
+      for(let i=0;i<earth.prof;i++)actRun(earth,"Record a bonus-action Blade Ward","cast");
+      const wardSpent=actRun(earth,"Record a bonus-action Blade Ward","cast");
+      pcRest(earth,"short");
+      const wardShort=earth.used[GENASI_BLADE_WARD_BONUS];
+      pcRest(earth,"long");
+      const wardLong=earth.used[GENASI_BLADE_WARD_BONUS];
+      earth.sub="Air Genasi";
+      syncGrantedSpells(earth);
+      const cleaned=!earth.prepared.some(p=>p.n==="Blade Ward")&&!pcResources(earth).some(r=>r.key===GENASI_BLADE_WARD_BONUS);
+      const sample=(name,source)=>compImport({jsonType:"character",name:"Imported",jobs:[{jobId:"wizard",level:5}],
+        requiredRace:JSON.stringify({name,source}),
+        ...Object.fromEntries(Object.keys(AB_WORD).map(ability=>[ability,{score:10}]))},"2014");
+      const imported=[sample("Sea Elf","MToF"),sample("Water Genasi [MPMM]",undefined),sample("Water Genasi","EEPC")]
+        .map(d=>[d.opts.race,d.opts.sub,d.report.matched.some(item=>item.startsWith("Species printing:")),d.report.differ.some(item=>item.startsWith("Species source"))]);
+      return {firstSeason,directChange,summer,spent,shortChange,afterShort,otherSeasons,lowAlly,lowSelf,sea,wardRef:wardRef?.reference,
+        shadarShort,shadarLong,shadarGates,genasi,wardSpent,wardShort,wardLong,cleaned,imported};
+    });
+    assert.equal(elvesAndGenasi.firstSeason,true);
+    assert.equal(elvesAndGenasi.directChange,false);
+    assert.match(elvesAndGenasi.summer,/1 fire damage/);
+    assert.match(elvesAndGenasi.spent,/Not enough/);
+    assert.equal(elvesAndGenasi.shortChange,false);
+    assert.match(elvesAndGenasi.afterShort,/1 fire damage/);
+    assert.match(elvesAndGenasi.otherSeasons.Autumn,/two chosen creatures.*DC 7 Wisdom.*1 minute/);
+    assert.match(elvesAndGenasi.otherSeasons.Winter,/5 ft of departure.*DC 7 Wisdom.*end of your next turn/);
+    assert.match(elvesAndGenasi.otherSeasons.Spring,/you stay in place/);
+    assert.match(elvesAndGenasi.lowAlly,/unavailable/);
+    assert.doesNotMatch(elvesAndGenasi.lowSelf,/Spring/);
+    assert.deepEqual(elvesAndGenasi.sea,{speed:["Swim 30 ft","Breathe air and water (species)"],
+      languages:["Common","Elvish","Aquan"],trained:[true,true,false],grappled:["Swim 0 ft","Breathe air and water (species)"]});
+    assert.deepEqual(elvesAndGenasi.shadarGates,[["necrotic"],true,13,0]);
+    assert.match(elvesAndGenasi.shadarShort,/Not enough/);
+    assert.match(elvesAndGenasi.shadarLong,/until your next turn starts/);
+    const [air,earth,fire,water]=elvesAndGenasi.genasi;
+    assert.deepEqual(air.tracks,[["Shocking Grasp"],["Feather Fall","Shocking Grasp"],["Feather Fall","Levitate","Shocking Grasp"]]);
+    assert.deepEqual(earth.tracks,[["Blade Ward"],["Blade Ward"],["Blade Ward","Pass Without Trace"]]);
+    assert.deepEqual(fire.tracks,[["Produce Flame"],["Burning Hands","Produce Flame"],["Burning Hands","Flame Blade","Produce Flame"]]);
+    assert.deepEqual(water.tracks,[["Acid Splash"],["Acid Splash","Create or Destroy Water"],["Acid Splash","Create or Destroy Water","Water Walk"]]);
+    const exceptionRows=[...air.spells,...earth.spells,...fire.spells,...water.spells];
+    assert.ok(exceptionRows.every(([,ab, ,slotWaiver,hasSlot,bypass])=>ab==="wis"&&!slotWaiver&&hasSlot&&!bypass));
+    assert.deepEqual(exceptionRows.filter(([, ,waiver])=>waiver).map(([name])=>name),
+      ["Feather Fall","Levitate","Pass Without Trace","Flame Blade","Water Walk"]);
+    assert.deepEqual([air.defense,earth.defense,fire.defense,water.defense],[["lightning"],[],["fire"],["acid"]]);
+    assert.equal(air.walk,35);
+    assert.ok(water.movement.includes("Swim 40 ft"));
+    assert.deepEqual(water.language,["Common","Primordial"]);
+    assert.equal(elvesAndGenasi.wardRef,true);
+    assert.match(elvesAndGenasi.wardSpent,/Not enough/);
+    assert.deepEqual([elvesAndGenasi.wardShort,elvesAndGenasi.wardLong,elvesAndGenasi.cleaned],[3,0,true]);
+    assert.deepEqual(elvesAndGenasi.imported,[["Elf","Sea Elf",true,false],["Genasi","Water Genasi",true,false],["Genasi","Water Genasi",false,true]]);
+
+    await page.evaluate(()=>{
+      const c=pcEnsure(generateCharacter({seed:"SEASON-SHEET",ed:"2014",race:"Elf",sub:"Eladrin",level:3,cls:"Fighter",bg:"Sage"}));
+      PCS.roster.push(c);
+      RC.id=c.id;
+      renderRosterMain();
+    });
+    const seasonPicker=page.getByLabel("Eladrin season");
+    await seasonPicker.selectOption("Spring");
+    assert.equal(await seasonPicker.count(),0);
+    await page.locator('[data-actsel="Fey Step"]').selectOption("ally");
+    await page.locator('[data-act="Fey Step"]').click();
+    assert.equal(await page.evaluate(()=>rosterCur().used.eladrinFeyStep),1);
+    await page.evaluate(()=>{
+      const c=pcEnsure(generateCharacter({seed:"GENASI-CAST",ed:"2014",race:"Genasi",sub:"Air Genasi",level:5,cls:"Druid",bg:"Sage"}));
+      PCS.roster.push(c);
+      RC.id=c.id;
+      renderRosterMain();
+    });
+    await page.locator('#rcPrepared [data-spell="2014|Levitate"]').click();
+    const freeLevitate=page.locator('#actModal [data-castlv^="speciesSpell:"]');
+    const freeLevitateKey=await freeLevitate.getAttribute("data-castlv");
+    await freeLevitate.click();
+    assert.match(await page.locator("#castFx").textContent(),/no material component/);
+    await page.locator("#actModal [data-castgo]").click();
+    const recorded=await page.evaluate(key=>{
+      const c=rosterCur(), result=[c.used[key],c.conc?.spell];
+      pcRest(c,"short");
+      result.push(c.used[key]);
+      pcRest(c,"long");
+      result.push(c.used[key]);
+      return result;
+    },freeLevitateKey);
+    assert.deepEqual(recorded,[1,"Levitate",1,0]);
+    console.log("PASS Tome of Foes elf actions and Multiverse Genasi movement, casting and recovery");
     const sporesSpawn=await page.evaluate(()=>{
       const c=pcEnsure(generateCharacter({seed:"SPORES-CORPSES",ed:"2014",cls:"Druid",level:6,subclass:"Circle of Spores",race:"Human",bg:"Sage"}));
       c.scores.wis=16;pcRecompute(c);PCS.roster.push(c);RC.id=c.id;renderRosterMain();

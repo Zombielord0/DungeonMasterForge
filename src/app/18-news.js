@@ -2,6 +2,11 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-28-elf-genasi-traits", date: "2026-11-28", title: "More playable Elf and Genasi traits", go: "roster", items: [
+    "Tome of Foes Eladrin can choose a season and track Fey Step. A Shadar-kai’s teleport resistance ends automatically on their next turn in a linked encounter.",
+    "Sea Elves now show their swimming speed, Aquan, and weapon proficiencies on the sheet.",
+    "Monsters of the Multiverse Genasi track free casts separately from spell slots and see which free casts waive material components."
+  ] },
   { id: "2026-11-29-live-pulse", date: "2026-11-29", title: "Faster live updates, and a lighter load on the server", items: [
     "Changes from other people in your campaign (character sheets, chat, homebrew, the Journal and the turn order) now show up within a few seconds, without refreshing and without extra pop-ups.",
     "Fixed: changes to a character whose sheet was open on someone's screen could be held back for a long time, sometimes with a “someone else changed this sheet” question. They now come through within seconds.",

@@ -383,10 +383,12 @@ function pcSpeed(c, A) {
   if (fly) other.push(`Fly ${fly} ft`);
   if (F.climb != null || roving) other.push(`Climb ${Math.max(roving?sp:0,F.climb!=null?mv(F.climb):0)} ft`);
   const depths=hasChoice(c,"Eldritch Invocations","depths");
-  if (F.swim != null || roving || depths) other.push(`Swim ${Math.max(roving||depths?sp:0,F.swim!=null?mv(F.swim):0)} ft`);
+  const seaDruid=characterSubclassLevel(c,"Druid","Circle of the Sea")>=6;
+  if (R.swim || F.swim != null || roving || depths || seaDruid)
+    other.push(`Swim ${stop?0:Math.max(roving||depths||seaDruid?sp:0,mv(F.swim)||0,mv(R.swim)||0)} ft`);
+  if(R.swim)other.push("Breathe air and water (species)");
   if(depths)other.push("Breathe underwater (Gift of the Depths)");
   if (ed === "2024" && characterSubclassLevel(c,"Rogue","Thief")>=3) other.push(`Climb ${sp} ft`);
-  if (characterSubclassLevel(c,"Druid","Circle of the Sea")>=6) other.push(`Swim ${sp} ft`);
   if (has("Unarmored Movement") && clsLv(c, "Monk") >= 9 && !A.bodyKind && !A.shieldOn) other.push("Run up walls and across liquids on your turn");
   return { speed: sp, src: parts.join(" + "), other };
 }

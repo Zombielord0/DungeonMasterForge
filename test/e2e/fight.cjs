@@ -138,6 +138,38 @@ const W = "#fightWin";
     check("death-save counters show as numbers in the fight window, never as HTML", await p.evaluate(s => !document.querySelector("#fightInj, #fightInj2") && /Dying 0✓ 0✗/.test(document.querySelector(s).textContent), W));
     await p.click(`${W} [data-fclose]`); await p.waitForTimeout(200);
     check("✕ Close goes back to the Tracker", await p.evaluate(s => !document.querySelector(s), W));
+
+    const raven=await p.evaluate(()=>{
+      const pc=pcEnsure(generateCharacter({seed:"RAVEN-FIGHT",ed:"2014",race:"Elf",sub:"Shadar-kai",level:3,cls:"Fighter",bg:"Sage"}));
+      PCS.roster.push(pc);
+      const c=blankCampaign("Raven Queen test");
+      c.party=[{id:"shadar",pcId:pc.id}];
+      const e=newEncounter(null,"Raven Queen test",1,[{name:"Goblin",stat:"Goblin",cr:monCR("Goblin"),count:1}]);
+      e.status="Active";
+      e.round=1;
+      e.turn="shadar";
+      e.pcInit={shadar:19};
+      e.enemies[0].init=10;
+      c.encounters=[e];
+      Store.save(c);
+      activeId=c.id;
+      actRun(pc,RAVEN_QUEEN_BLESSING,"confirm");
+      const target="pc:"+pc.id, hp=pc.hp;
+      actApply(target,7,"damage",{rolledDamage:true});
+      const resisted=hp-pc.hpCur;
+      actApply(target,2,"damage");
+      const entered=hp-pc.hpCur-resisted;
+      fightOpen(e.id);
+      return {pcId:pc.id,resisted,entered};
+    });
+    const wardActive=()=>p.evaluate(id=>ravenQueenBlessingActive(PCS.roster.find(pc=>pc.id===id)),raven.pcId);
+    check("Raven Queen resistance reduces applied rolls and leaves entered HP damage as entered",raven.resisted===3&&raven.entered===2);
+    await p.click(W+' [data-ea="next"]');
+    check("Raven Queen resistance stays active on another creature’s turn",await wardActive());
+    await p.click(W+' [data-ea="next"]');
+    check("Raven Queen resistance ends at the Shadar-kai’s next initiative turn",!await wardActive());
+    await p.click(W+' [data-ea="undo"]');
+    check("Undo restores resistance when it restores the previous turn",await wardActive());
     check("no page errors", !errs.length, errs.join(" | "));
     await ctx.close();
 

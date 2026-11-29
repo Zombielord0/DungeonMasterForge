@@ -313,9 +313,11 @@ function spellCaster(c, sp, how, ed = edOf(c), selected) {
     || eligible.find(g => g.kind === "feat" && !g.ritualOnly && !g.slotClass) || eligible[0];
   if (source?.kind === "species" || source?.kind === "feat" || source?.kind==="subclass"&&source.innate&&source.ab) {
     const ab = source.ab || (source.name === "Aasimar" ? "cha" : speciesSpellAbility(c));
-    const usePsionics=source.psionic&&(how===source.free&&source.free||sp.l===0&&how==="free");
+    const traitCast=source.free&&how===source.free;
+    const usePsionics=source.psionic&&(traitCast||sp.l===0&&how==="free");
     return { cls: source.name, ab, dc: 8 + c.prof + c.mods[ab], atk: c.prof + c.mods[ab],
-      ...(usePsionics?{psionic:true}:{}) };
+      ...(usePsionics?{psionic:true}:{}), ...(traitCast&&source.noMaterial?{noMaterial:true}:{}),
+      ...(traitCast&&source.castingTime?{castingTime:source.castingTime}:{}) };
   }
   const caster=own.find(x => x.cls === source?.cls) || own.find(x => (sp.c || []).includes(x.cls) || (x.list && (sp.c || []).includes(x.list))) || own.find(x=>pcCastClasses(c).some(k=>k.cls===x.cls&&spellClassListEligible(c,sp,ed,k)&&(sp.l===0?k.cantrips:sp.l<=k.max))) || own[0] || { cls: "", ab: "int", dc: 8 + c.prof, atk: c.prof };
   return ed==="2024"&&baseClassOf(caster.cls)==="Sorcerer"&&isActive(c,"Innate Sorcery")&&(sp.c||[]).some(cls=>cls==="Sorcerer"||cls===caster.cls)?{...caster,dc:caster.dc+1,innateSorcery:true}:caster;
@@ -350,9 +352,9 @@ function majestyCast(c,how){
 function castOpts(c, sp, ed = edOf(c)) {
   if (spellCastBlocked(c, sp, ed)) return [];
   const R = pcResources(c), opts = [];
-  if (sp.l === 0) { opts.push(["free", "Cantrip", "no slot needed"]); return opts; }
   const sources = spellPreparationSources(c, sp.n, ed);
   const grants = freeSpellResources(c, sp, ed, R).map(r => [r.key, r.name, r.max === Infinity ? "no slot needed" : `${resLeft(c, r)} left per ${r.recharge === "short" ? "short or long" : "long"} rest`, !resLeft(c, r)]);
+  if (sp.l === 0) return [["free", "Cantrip", "no slot needed"],...grants];
   const fragment=demonFragmentCast(c,sp,ed);
   if(fragment){
     const available=resLeft(c,R.find(r=>r.key==="soulFragments"));
@@ -370,6 +372,7 @@ function castOpts(c, sp, ed = edOf(c)) {
   R.filter(r => /^slot\d$/.test(r.key) && +r.key.slice(4) >= sp.l).forEach(r => { const L = +r.key.slice(4), left = resLeft(c, r); opts.push([r.key, ordinal(L), `${left} left`, !left]); });
   const pact = R.find(r => r.key === "pact"); if (pact) { const L = +(pact.name.match(/level (\d)/) || [])[1]; if (L >= sp.l) opts.push(["pact", `Pact slot (${ordinal(L)})`, `${resLeft(c, pact)} left`, !resLeft(c, pact)]); }
   opts.push(...grants,...majestyCastOptions(c,sp,ed));
+  if (!manual&&sources.length&&sources.every(g=>g.kind==="species"&&g.book==="mpmm"&&g.name==="Genasi"))return opts;
   if (sp.ri && (!featOnly || ed === "2024" || sources.some(g => g.ritualOnly))) opts.push(ritual);
   if (!featOnly) opts.push(["free", "Without a slot", "a feature or item"]);
   return opts;
@@ -415,16 +418,22 @@ function feyTeleportOptions(c,sp,ed=edOf(c)){
   if(l>=3)out.push("Steps of the Fey: choose Refreshing Step (1d10 temporary HP to yourself or a visible creature within 10 ft) or Taunting Step (near departure, Wisdom save or disadvantage against others until your next turn)."+(l>=6?" You may instead use Disappearing Step (brief invisibility, ends on attack, damage or casting) or Dreadful Step (Wisdom save or 2d10 psychic within 5 ft of departure or arrival). Reaction casting after taking damage is available; confirm timing.":""));
   return out;
 }
-function psionicsCastNotes(caster,sp){
-  if(!caster.psionic)return [];
-  return ["Psionic casting uses no components.",...(sp.n==="Mage Hand"?["The summoned hand is invisible."]:[])];
+function sourceCastNotes(caster,sp){
+  const notes=[];
+  if(caster.psionic){
+    notes.push("Psionic casting uses no components.");
+    if(sp.n==="Mage Hand")notes.push("The summoned hand is invisible.");
+  }
+  if(caster.noMaterial)notes.push("This trait cast requires no material component.");
+  if(caster.castingTime)notes.push(`Use a ${caster.castingTime.toLowerCase()} for this trait cast.`);
+  return notes;
 }
 function castPreview(c, sp, how, ed = edOf(c), selected) {
   const P = spellTweak(c, sp, spellPlan(sp)), K = spellCaster(c, sp, how, ed, selected), slot = castSlotLevel(c, sp, how, ed), up = Math.max(0, slot - sp.l);
   const spirit=summonSpiritDefinition(sp,ed);
   const subclassCast=summonSubclassCast(c,sp,ed);
   if(spirit&&!spellManualResolution(sp))return `At ${ordinal(slot)}: summon ${spirit.name}; resolve its stat block and attacks after casting${subclassCast?" · no material component; optional one-minute non-concentration cast":sp.co?" · needs concentration":""}.`;
-  const count = P.count + (P.countPer ? up : 0), parts = psionicsCastNotes(K,sp);
+  const count = P.count + (P.countPer ? up : 0), parts = sourceCastNotes(K,sp);
   if(["majestyStart","majestyRepeat"].includes(how))parts.push("Command as a Bonus Action; a creature Charmed by you automatically fails its save. Confirm timing and target.");
   if(arcaneWardCastEligible(c,sp,how,slot,ed))parts.push(arcaneWardExists(c)?"Restore up to "+2*slot+" Ward HP":"Optionally create an Arcane Ward ("+arcaneWardMax(c)+" HP)");
   if (spellManualResolution(sp) && sp.sv) parts.push(`${sp.sv.toUpperCase()} save DC ${K.dc}`);
@@ -478,7 +487,7 @@ const ARMOR_CASTING_WARNING = "You can't cast spells while wearing armor or a sh
 function castDialog(c, ed, name, o = {}) {
   const reference = c.prepared?.find(p => p.bookGrant && p.ed === ed && p.n === name && p.reference);
   if (reference) {
-    characterReference(name, `<p>Always prepared · ${esc(reference.sources.map(spellGrantLabel).join(" / "))}</p>
+    characterReference(name, `<p>${grantedSpellStatus(reference.l,reference.sources)} · ${esc(reference.sources.map(spellGrantLabel).join(" / "))}</p>
       <p>See the sourcebook for the spell rules.</p>`, document.activeElement);
     return;
   }
@@ -499,7 +508,7 @@ function castDialog(c, ed, name, o = {}) {
     const opts = castOpts(c, sp, ed).filter(x=>o.featureOnly==="majesty"?x[0].startsWith("majesty"):true);
     const first = opts.find(x => !x[3] && x[0]===o.prefer)||opts.find(x => !x[3] && (sp.l === 0 || /^slot\d$|^pact$/.test(x[0])));
     cast = `<div class="cast-box"><div class="cast-h">${sp.l ? "Cast at level" : "Cast"}</div>
-      ${sp.l ? `<div class="cast-lvs" role="group" aria-label="Cast at level">${opts.map(([v, l, sub, dis]) => `<button type="button" class="cast-lv" data-castlv="${esc(v)}" aria-pressed="${!!(first && first[0] === v)}" ${dis ? "disabled" : ""}><b>${esc(l)}</b><span>${esc(sub)}</span></button>`).join("")}</div>` : ""}
+      ${sp.l || opts.length>1 ? `<div class="cast-lvs" role="group" aria-label="${sp.l?"Cast at level":"Casting method"}">${opts.map(([v, l, sub, dis]) => `<button type="button" class="cast-lv" data-castlv="${esc(v)}" aria-pressed="${!!(first && first[0] === v)}" ${dis ? "disabled" : ""}><b>${esc(l)}</b><span>${esc(sub)}</span></button>`).join("")}</div>` : ""}
       ${subclassCast?`<label class="hint"><input type="checkbox" id="${subclassCast.control}"> ${subclassCast.feature}: cast without concentration (duration 1 minute)</label>`:""}
       ${arcaneWardLevel(c)&&!arcaneWardExists(c)&&String(sp.s).toLowerCase()==="abjuration"&&sp.l>0?`<label class="hint"><input type="checkbox" id="createArcaneWard" checked> Create Arcane Ward if this casting qualifies</label>`:""}
       <div id="castSourceGroup">${first?castSourceHTML(c,sp,first[0],ed):""}</div>
@@ -535,7 +544,7 @@ function castGo() {
     if (grant.max !== Infinity) c.used[how] = (+c.used[how] || 0) + 1;
   }
   const notes = [`${c.name} casts ${sp.n}${sp.l ? ` at level ${slot}` : ""}${how === "ritual" ? " as a ritual" : ""}.`];
-  notes.push(...psionicsCastNotes(K,sp));
+  notes.push(...sourceCastNotes(K,sp));
   if(selected)notes.push(`Cast as ${K.cls} using ${K.ab.toUpperCase()} (save DC ${K.dc}, attack ${sgn(K.atk)}).`);
   if(how==="soulFragment"){
     const fragment=demonFragmentCast(c,sp,ed);

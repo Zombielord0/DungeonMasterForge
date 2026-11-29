@@ -90,9 +90,9 @@ const BOOK_LINEAGES_2014 = {
     ["Mark of Warding", "erlw", { int: 1 }, "Add 1d4 to Investigation checks and thieves’ tools checks. Gain Alarm and Mage Armor, and Arcane Lock at level 3. The mark expands your class spell list if you can cast spells."]
   ],
   Elf: [
-    ["Eladrin", "mtf", { cha: 1 }, "Fey Step teleports you up to 30 ft as a bonus action once per short or long rest. Choose a season. Starting at level 3, your season determines an additional effect."],
-    ["Sea Elf", "mtf", { con: 1 }, "Swim 30 ft, breathe air and water, and communicate simple ideas to creatures with a swimming speed. Gain Aquan and training with spear, trident, light crossbow, and net."],
-    ["Shadar-kai", "mtf", { con: 1 }, "Resist necrotic damage. Teleport 30 ft as a bonus action once per long rest. From level 3, gain resistance to all damage briefly after teleporting."],
+    ["Eladrin", "mtf", { cha: 1 }, "Use Fey Step as a bonus action to teleport up to 30 ft to a visible vacant space once per short or long rest. Choose an initial season and optionally change it after a long rest. Starting at level 3, Autumn can charm up to two visible creatures within 10 ft of arrival. Winter can frighten one visible creature within 5 ft of departure. Both use a Wisdom save against 8 + proficiency bonus + Charisma modifier. Autumn lasts 1 minute or until you or an ally damages the creature. Winter lasts through the end of your next turn. Spring can send a willing creature you touch within 5 ft in your place. Summer deals fire damage equal to your Charisma modifier (minimum 1) to chosen visible creatures within 5 ft of arrival."],
+    ["Sea Elf", "mtf", { con: 1 }, "Child of the Sea gives you a 30 ft swimming speed and lets you breathe air or water. With Friend of the Sea, you can use sounds and gestures to convey simple ideas to beasts with an innate swimming speed. You know Aquan and are proficient with spears, tridents, light crossbows, and nets."],
+    ["Shadar-kai", "mtf", { con: 1 }, "You resist necrotic damage. Use Blessing of the Raven Queen as a bonus action to teleport up to 30 ft to a visible vacant space once per long rest. From level 3, the teleport makes you look ghostly and grants resistance to every damage type until your next turn begins."],
     ["Mark of Shadow", "erlw", { cha: 1 }, "Add 1d4 to Performance and Stealth checks. Learn Minor Illusion and gain Invisibility at level 3. The mark expands your class spell list if you can cast spells."]
   ],
   Gnome: [
@@ -122,10 +122,10 @@ Object.assign(BOOK_LINEAGES_2014, {
     ["Githzerai", "mtf", { wis: 2 }, "Gain advantage against being charmed or frightened. Cast invisible Mage Hand with Wisdom. From levels 3 and 5, you can respectively cast Shield and Detect Thoughts once each per long rest. These psionics require no components."]
   ],
   Genasi: [
-    ["Air Genasi", "mpmm", {}, "Choose Intelligence, Wisdom, or Charisma as your innate spellcasting ability. Walk 35 ft, resist lightning, and hold your breath indefinitely while conscious. Learn Shocking Grasp. Gain Feather Fall at level 3 and Levitate at level 5."],
-    ["Earth Genasi", "mpmm", {}, "Choose Intelligence, Wisdom, or Charisma as your innate spellcasting ability. Ignore difficult terrain from ground or floors. Learn Blade Ward and cast it as a bonus action a limited number of times. Gain Pass without Trace at level 5."],
-    ["Fire Genasi", "mpmm", {}, "Choose Intelligence, Wisdom, or Charisma as your innate spellcasting ability. Resist fire and learn Produce Flame. Gain Burning Hands at level 3 and Flame Blade at level 5."],
-    ["Water Genasi", "mpmm", {}, "Choose Intelligence, Wisdom, or Charisma as your innate spellcasting ability. Swim at walking speed, breathe air and water, and resist acid. Learn Acid Splash. Gain Create or Destroy Water at level 3 and Water Walk at level 5."]
+    ["Air Genasi", "mpmm", {}, "Walk 35 ft, resist lightning, and hold your breath indefinitely while you aren't incapacitated. Mingle with the Wind gives Shocking Grasp and unlocks Feather Fall at level 3 and Levitate at level 5. Each unlocked spell is free once per long rest without its material component, and can also use spell slots. Choose Intelligence, Wisdom, or Charisma for these spells."],
+    ["Earth Genasi", "mpmm", {}, "Earth Walk lets you use walking speed across difficult terrain on the ground or a floor at normal movement cost. Merge with Stone teaches Blade Ward, with proficiency-bonus uses of bonus-action casting per long rest in addition to normal casting. At level 5 you can cast Pass without Trace once per long rest without a slot or material component, or spend a spell slot of level 2 or higher. Choose Intelligence, Wisdom, or Charisma for these spells."],
+    ["Fire Genasi", "mpmm", {}, "You resist fire. Reach to the Blaze teaches Produce Flame and unlocks Burning Hands at level 3 and Flame Blade at level 5. Cast each unlocked spell once per long rest without a slot, or use spell slots. The free Flame Blade cast waives its material component. Choose Intelligence, Wisdom, or Charisma for these spells."],
+    ["Water Genasi", "mpmm", {}, "Your swim speed equals your walking speed. You can breathe air or water and resist acid. Call to the Wave teaches Acid Splash and unlocks Create or Destroy Water at level 3 and Water Walk at level 5. Cast each unlocked spell once per long rest without a slot, or use spell slots. The free Water Walk cast waives its material component. Choose Intelligence, Wisdom, or Charisma for these spells."]
   ],
   Shifter: [
     ["Beasthide Shifter", "erlw", { con: 2, str: 1 }, "Gain Athletics proficiency. While shifted, gain an extra 1d6 temporary HP and +1 AC."],
@@ -139,6 +139,8 @@ const EBERRON_SHIFTER_SKILLS = {
   "Beasthide Shifter":"Athletics", "Longtooth Shifter":"Intimidation",
   "Swiftstride Shifter":"Acrobatics", "Wildhunt Shifter":"Survival"
 };
+const ELADRIN_SEASONS = ["Autumn", "Winter", "Spring", "Summer"];
+const RAVEN_QUEEN_BLESSING = "Blessing of the Raven Queen";
 const BOOK_LINEAGE_TRAITS = {
   "Dwarven Combat Training":"You are proficient with the battleaxe, handaxe, light hammer, and warhammer.",
   "Dwarven Tool Proficiency":"Choose proficiency with one of smith's tools, brewer's supplies, or mason's tools.",
@@ -152,6 +154,8 @@ for (const [race, lineages] of Object.entries(BOOK_LINEAGES_2014)) {
     PC_RACES["2014"][race].subs[name] = {
       src, asi, d, traits: [name],
       ...(name === "Air Genasi" ? { speed: 35 } : {}),
+      ...(name === "Sea Elf" ? { swim: 30, languages: ["Aquan"] } : {}),
+      ...(name === "Water Genasi" ? { swim: "speed" } : {}),
       ...(race === "Genasi" ? { flexible: true } : {}),
       ...(["Duergar", "Deep Gnome"].includes(name) ? { replace: { "Darkvision 60 ft": "Superior Darkvision 120 ft" } } : {})
     };
@@ -159,6 +163,19 @@ for (const [race, lineages] of Object.entries(BOOK_LINEAGES_2014)) {
 }
 const edOf = c => (c && c.ed) || "2014";
 const isLegacyGith=(c,lineage)=>edOf(c)==="2014"&&c.race==="Gith"&&c.sub===lineage;
+const isTomeElf=(c,lineage)=>edOf(c)==="2014"&&c.race==="Elf"&&c.sub===lineage&&PC_RACES["2014"].Elf.subs[lineage]?.src==="mtf";
+const isMultiverseGenasi=c=>edOf(c)==="2014"&&c.race==="Genasi"&&PC_RACES["2014"].Genasi.subs[c.sub]?.src==="mpmm";
+function eladrinSeason(c){
+  const season=choiceOf(c,"Eladrin")[0];
+  return isTomeElf(c,"Eladrin")&&ELADRIN_SEASONS.includes(season)?season:"";
+}
+function changeEladrinSeason(c,season){
+  const current=eladrinSeason(c);
+  if(!isTomeElf(c,"Eladrin")||!ELADRIN_SEASONS.includes(season)||season===current||(current&&!c.eladrinSeasonSwap))return false;
+  c.choices={...c.choices,Eladrin:[season]};
+  delete c.eladrinSeasonSwap;
+  return true;
+}
 const SPECIES_SIZES={
   "2014":{
     Aasimar:["Medium"],Dragonborn:["Medium"],Dwarf:["Medium"],Elf:["Medium"],Genasi:["Medium","Small"],
@@ -211,6 +228,7 @@ function speciesWeaponTraining(c){
   if(c.race==="Dwarf")return ["Battleaxe","Handaxe","Light Hammer","Warhammer"];
   if(c.race==="Elf"&&["High Elf","Wood Elf"].includes(c.sub))return ["Longsword","Shortsword","Shortbow","Longbow"];
   if(c.race==="Elf"&&c.sub==="Drow")return ["Rapier","Shortsword","Hand Crossbow"];
+  if(isTomeElf(c,"Sea Elf"))return ["Spear","Trident","Light Crossbow","Net"];
   return [];
 }
 const raceList = ed => { const R = PC_RACES[ed] || PC_RACES["2014"]; return Object.keys(R).filter(x => !R[x].pend); };
@@ -223,6 +241,7 @@ function raceInfo(ed, race, sub) {
     Object.entries(S.asi || {}).forEach(([a, v]) => R.asi[a] = (R.asi[a] || 0) + v);
     if (S.plus1) { R.plus1 = S.plus1; R.plus1Any = !!S.plus1Any; }
     if (S.speed) R.speed = S.speed;
+    if (S.swim) R.swim = S.swim;
     if (S.flexible) R.flexible = true;
     const shifterSkill = ed==="2014"&&race==="Shifter"&&EBERRON_SHIFTER_SKILLS[sub];
     if (shifterSkill) R.skills.push(shifterSkill);

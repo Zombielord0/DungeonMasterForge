@@ -287,11 +287,17 @@ const WIZARD_SPELL_CHOICES = [
 ];
 
 const GENASI_SPELL_GRANTS = {
-  "Air Genasi": { 1: ["Shocking Grasp"], 3: ["Feather Fall"], 5: ["Levitate"] },
-  "Earth Genasi": { 1: ["Blade Ward"], 5: ["Pass without Trace"] },
-  "Fire Genasi": { 1: ["Produce Flame"], 3: ["Burning Hands"], 5: ["Flame Blade"] },
-  "Water Genasi": { 1: ["Acid Splash"], 3: ["Create or Destroy Water"], 5: ["Water Walk"] },
+  "Air Genasi": { feature: "Mingle with the Wind", track: { 1: ["Shocking Grasp"], 3: ["Feather Fall"], 5: ["Levitate"] }, noMaterial: ["Feather Fall", "Levitate"] },
+  "Earth Genasi": { feature: "Merge with Stone", track: { 5: ["Pass without Trace"] }, noMaterial: ["Pass without Trace"] },
+  "Fire Genasi": { feature: "Reach to the Blaze", track: { 1: ["Produce Flame"], 3: ["Burning Hands"], 5: ["Flame Blade"] }, noMaterial: ["Flame Blade"] },
+  "Water Genasi": { feature: "Call to the Wave", track: { 1: ["Acid Splash"], 3: ["Create or Destroy Water"], 5: ["Water Walk"] }, noMaterial: ["Water Walk"] },
 };
+const GENASI_BLADE_WARD_BONUS = "genasiBladeWardBonus";
+function publishedGenasiSpell(ed,name){
+  spLoad();
+  const matches=(SP.data[ed]||[]).filter(sp=>!sp.hb&&!sp.pend&&!sp.shadow&&[sp.n,...(sp.aliases||[])].some(n=>n.toLowerCase()===name.toLowerCase()));
+  return matches.find(sp=>!sp.referenceOnly)||matches[0];
+}
 
 const SPELL_GRANT_REFERENCES = { bloodbound: { n: "Bloodbound", l: 1 } };
 
@@ -363,11 +369,11 @@ function speciesSpellChoicesHTML(c) {
 function syncGrantedSpells(c) {
   const ed = edOf(c), grants = new Map();
   if(c.highElfCantripSwap&&!isRevisedHighElf(c))delete c.highElfCantripSwap;
-  const add = (track, level, source, details = () => ({}), referenceLevel) => {
+  const add = (track, level, source, details = () => ({}), referenceLevel, lookup = spellOf) => {
     for (const [minimum, names] of Object.entries(track || {})) {
       if (!Array.isArray(names) || +minimum > level) continue;
       for (const name of names) {
-        const catalogSpell = spellOf(ed, name);
+        const catalogSpell = lookup(ed, name);
         const spell = catalogSpell || SPELL_GRANT_REFERENCES[name.toLowerCase()] ||
           (Number.isInteger(referenceLevel)?{n:name,l:referenceLevel}:null);
         if (!spell) continue;
@@ -574,9 +580,16 @@ function syncGrantedSpells(c) {
     const track = lineage && SPECIES_SPELL_GRANTS[c.race + "|" + c.sub];
     add(isRevisedHighElf(c) ? { ...track, 1: [highElfCantrip(c)] } : track, level, subSpecies, spell => freeCast(spell, c.race === "Gnome" ? "proficiency" : 1));
   }
-  if (c.race === "Genasi" && lineage && Object.hasOwn(GENASI_SPELL_GRANTS, c.sub)) {
-    const ability = choiceOf(c, c.sub)[0];
-    add(GENASI_SPELL_GRANTS[c.sub], level, { ...subSpecies, ab: AB_WORD[ability?.toLowerCase()] || "int" }, freeCast);
+  if (isMultiverseGenasi(c) && Object.hasOwn(GENASI_SPELL_GRANTS, c.sub)) {
+    const ability=choiceOf(c,c.sub)[0], {feature,track,noMaterial}=GENASI_SPELL_GRANTS[c.sub];
+    const source={...subSpecies,feature,ab:ability==="Wisdom"?"wis":ability==="Charisma"?"cha":"int"};
+    add(track,level,source,spell=>({...freeCast(spell),noMaterial:noMaterial.some(name=>name.toLowerCase()===spell.n.toLowerCase())}),undefined,publishedGenasiSpell);
+    if(c.sub==="Earth Genasi")add({1:["Blade Ward"]},level,source,()=>({
+      free:GENASI_BLADE_WARD_BONUS,uses:"proficiency",castingTime:"Bonus action",sharedResource:"Merge with Stone · Blade Ward (bonus action)"
+    }),0,(edition,name)=>{
+      const spell=publishedGenasiSpell(edition,name);
+      return spell&&!spell.referenceOnly&&!spell.rulesSummary?spell:null;
+    });
   }
   const khoravarChoice = c.race === "Khoravar" && choiceOf(c, "Fey Gift Cantrip")[0];
   const validFeyGift = khoravarChoice && CHOICES["Fey Gift Cantrip"].opts(c).some(([id]) => id === khoravarChoice);
