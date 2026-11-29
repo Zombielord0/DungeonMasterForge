@@ -1323,7 +1323,7 @@ const { chromium } = require("playwright");
         if(tool)actRun(c,"Roll a dragonmark tool check",JSON.stringify([tool,"int",1]));
         return {bonus:last.bonus-entry.v,note:last.note,normal:c.rollLog[tool?1:0].bonus-ordinary.v,tool:tool?c.rollLog[0].bonus-c.mods.int-c.prof:null};
       });
-      const normal=build("2014","Dwarf","Hill Dwarf");return {allowed:options.every(f=>f[4]==="o"&&f[0]!=="Magic Initiate"),applied,rejected,delta:modern.hp-before,leveled:reload.hp-tough.hp,
+      const normal=build("2014","Dwarf","Hill Dwarf");return {allowed:options.every(f=>f[4]==="o"&&f[8]!=="D"),applied,rejected,delta:modern.hp-before,leveled:reload.hp-tough.hp,
         source:humanSpeciesFeat(reload)?.source,legacy:oldApplied,initiative,standard:humanSpeciesFeatOptions(standard).length,
         oldSkill,swapped,skillCount,oldCount,newSkill:modern.speciesBonusSkill,expected:newSkill,marks,normal:legacyMarkChecks(normal)};
     });
@@ -1489,6 +1489,43 @@ const { chromium } = require("playwright");
     assert.deepEqual(finalLegacyMarks.see,["wis",true]);assert.match(finalLegacyMarks.handling,/normal spell targeting/);
     assert.deepEqual([finalLegacyMarks.tool,finalLegacyMarks.selected,finalLegacyMarks.normal,finalLegacyMarks.oldElfSkills],[true,1,false,0]);
     console.log("PASS remaining legacy dragonmark variants, selected ASI, tools and cast exceptions");
+    const humanRepeatableAudit=await page.evaluate(()=>{
+      const build=bg=>pcEnsure(generateCharacter({seed:"HUMAN-REPEATABLE-ORIGIN",ed:"2024",race:"Human",sub:"none",level:1,cls:"Fighter",bg,subclass:"none"}));
+      const mi=build("Sage"),base=miLists(mi)[0];
+      const baseCan=miSpellOptions(mi,base,0)[0].n,baseOne=miSpellOptions(mi,base,1)[0].n;
+      mi.choices={...mi.choices,"Feat: Magic Initiate":["c:"+baseCan,"s:"+baseOne],"Feat casting ability: Magic Initiate":["int"]};
+      syncGrantedSpells(mi);
+      const offered=humanSpeciesFeatOptions(mi).some(f=>f[0]==="Magic Initiate"),applied=humanSpeciesFeatApply(mi,"Magic Initiate");
+      const lists=humanMILists(mi),list=lists[0];
+      mi.choices[HUMAN_MI_LIST]=[list];mi.choices[HUMAN_MI_ABILITY]=["wis"];
+      const can=humanMISpellOptions(mi,0).slice(0,2).map(s=>s.n),one=humanMISpellOptions(mi,1).find(s=>s.n!==baseOne).n;
+      mi.choices[HUMAN_MI_CAN]=can;mi.choices[HUMAN_MI_ONE]=[one];syncGrantedSpells(mi);
+      const grants=[baseOne,one].map(name=>spellPreparationSources(mi,name,"2024").find(g=>g.kind==="feat"));
+      const resources=pcResources(mi).filter(r=>r.key.startsWith("featMagicInitiate")).map(r=>[r.key,r.max]).sort();
+      mi.used={...mi.used,featMagicInitiate:1};const independent=resLeft(mi,pcResources(mi).find(r=>r.key==="featMagicInitiate:humanSpecies"));
+      const reloaded=pcEnsure(JSON.parse(JSON.stringify(mi)));pcLevelTo(reloaded,2);
+      const survived=humanMIState(reloaded).one;
+      reloaded.bonusFeats=reloaded.bonusFeats.filter(b=>b.source!=="humanSpecies");pcLevelTo(reloaded,2);pcRecompute(reloaded);
+      const removed=spellPreparationSources(reloaded,one,"2024").every(g=>g.feature!==list+" · Human species");
+      const backgroundKept=spellPreparationSources(reloaded,baseOne,"2024").some(g=>g.free==="featMagicInitiate");
+      const skilled=build("Sage"),before=skilled.skills.filter(s=>s.p).length;
+      const picked=humanSpeciesFeatApply(skilled,"Skilled"),skillNames=humanSkilledOptions(skilled).filter(([id])=>ALL_SKILLS.includes(id)).slice(0,2).map(([id])=>id);
+      skilled.choices[HUMAN_SKILLED]=[...skillNames,"tool:Smith's tools"];pcRecompute(skilled);
+      const count=skilled.skills.filter(s=>s.p).length,tool=profInfo(skilled).tools.includes("Smith's tools (Human Skilled)");
+      pcLevelTo(skilled,2);pcRecompute(skilled);
+      const kept=skillNames.every(name=>skilled.skills.find(s=>s.s===name)?.humanSkilledGranted);
+      skilled.bonusFeats=skilled.bonusFeats.filter(b=>b.source!=="humanSpecies");pcLevelTo(skilled,2);pcRecompute(skilled);
+      return {offered,applied,lists,base,grants:grants.map(g=>[g?.ab,g?.free]),resources,independent,survived,one,removed,backgroundKept,
+        picked,before,count,tool,kept,after:skilled.skills.filter(s=>s.p).length,removedTool:!profInfo(skilled).tools.includes("Smith's tools (Human Skilled)")};
+    });
+    assert.ok(humanRepeatableAudit.offered&&humanRepeatableAudit.applied&&!humanRepeatableAudit.lists.includes(humanRepeatableAudit.base));
+    assert.deepEqual(humanRepeatableAudit.grants,[["int","featMagicInitiate"],["wis","featMagicInitiate:humanSpecies"]]);
+    assert.deepEqual(humanRepeatableAudit.resources,[["featMagicInitiate",1],["featMagicInitiate:humanSpecies",1]]);
+    assert.equal(humanRepeatableAudit.independent,1);assert.deepEqual(humanRepeatableAudit.survived,[humanRepeatableAudit.one]);
+    assert.ok(humanRepeatableAudit.removed&&humanRepeatableAudit.backgroundKept);
+    assert.ok(humanRepeatableAudit.picked&&humanRepeatableAudit.tool&&humanRepeatableAudit.kept&&humanRepeatableAudit.removedTool);
+    assert.equal(humanRepeatableAudit.count,humanRepeatableAudit.before+2);assert.equal(humanRepeatableAudit.after,humanRepeatableAudit.before);
+    console.log("PASS independent Human Magic Initiate and Skilled choices and removal");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

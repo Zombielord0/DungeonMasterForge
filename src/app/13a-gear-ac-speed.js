@@ -26,6 +26,7 @@ function applyCoreSkillChoices(c){
     if(s.archerGranted){s.p=false;s.x=false;delete s.archerGranted;}
     if(s.xgeTrainingGranted){s.p=false;s.x=false;delete s.xgeTrainingGranted;}
     if(s.decadentGranted){s.p=false;s.x=false;delete s.decadentGranted;}
+    if(s.humanSkilledGranted){s.p=false;s.x=false;delete s.humanSkilledGranted;}
   }
   if(characterSubclassLevel(c,"Bard","College of Lore")>=3){const options=new Set(CHOICES["Lore Bonus Proficiencies"].opts(c).map(x=>x[0]));for(const name of [...new Set(choiceOf(c,"Lore Bonus Proficiencies"))].filter(n=>options.has(n)).slice(0,3)){const s=c.skills.find(x=>x.s===name);if(s&&!s.p){s.p=true;s.loreGranted=true;}}}
   const skills=c.skills||[],choose=(name,flag)=>{const s=skills.find(x=>x.s===name);if(s&&!s.p){s.p=true;s[flag]=true;}};
@@ -63,6 +64,7 @@ function applyCoreSkillChoices(c){
     if(s){s[attr]=true;s[flag]=true;}
   };
   apply("Primal Knowledge","primalGranted","p","Barbarian",3,s=>!s.p&&CLASS_DATA.Barbarian.skills[0].includes(s.s));
+  for(const skill of humanSkilledValues(c))if(ALL_SKILLS.includes(skill))choose(skill,"humanSkilledGranted");
   apply("Scholar","scholarGranted","x","Wizard",2,s=>s.p&&!s.x&&["Arcana","History","Investigation","Medicine","Nature","Religion"].includes(s.s));
 }
 function pcRecompute(c) {

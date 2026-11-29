@@ -633,6 +633,11 @@ function syncGrantedSpells(c) {
     const source = { kind: "feat", name, book: featInfo(ed, name)?.[6] };
     const free = spell => spell.l ? { free: "featSpell:" + encodeURIComponent(name + "|" + spell.n), uses: 1 } : {};
     if (key === "Magic Initiate") {
+      if(scopedHumanFeat(c,"Magic Initiate")){
+        const h=humanMIState(c);
+        if(h.list&&h.ab)add({1:[...h.can,...h.one]},1,{...source,feature:h.list+" · Human species",ab:h.ab},spell=>spell.l?{free:"featMagicInitiate:humanSpecies",uses:1}:{});
+      }
+      if(!normalMagicInitiate(c))continue;
       const { list, can, one } = miState(c);
       if (!list) continue;
       const ability = miCastingAbility(c, list);

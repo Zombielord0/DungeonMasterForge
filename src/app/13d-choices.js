@@ -485,10 +485,63 @@ function miState(c) {
 }
 const LEGACY_FEAT_LISTS = ["Bard", "Cleric", "Druid", "Sorcerer", "Warlock", "Wizard"];
 const featListAbility = list => ["Cleric", "Druid"].includes(list) ? "wis" : list === "Wizard" ? "int" : "cha";
+const HUMAN_MI_LIST="Human Magic Initiate list",HUMAN_MI_ABILITY="Human Magic Initiate ability",HUMAN_MI_CAN="Human Magic Initiate cantrips",HUMAN_MI_ONE="Human Magic Initiate spell",HUMAN_SKILLED="Human Skilled proficiencies";
+function scopedHumanFeat(c,name){
+  const b=humanSpeciesFeat(c);
+  return !!b&&edOf(c)==="2024"&&b.n===name&&b.choiceVersion===1;
+}
+function normalMagicInitiate(c){
+  if(!scopedHumanFeat(c,"Magic Initiate"))return activeCharacterFeats(c).includes("Magic Initiate");
+  return (c.feats||[]).some(f=>f.bgFeat&&f.f==="Feat: Magic Initiate")||
+    Object.entries(c.asiPicks||{}).some(([lv,v])=>+lv<=c.level&&v?.feat==="Magic Initiate")||
+    (c.bonusFeats||[]).some(b=>b.n==="Magic Initiate"&&b.source!=="humanSpecies");
+}
+function humanMILists(c){
+  const fixed=(c.feats||[]).find(f=>f.bgFeat&&f.f==="Feat: Magic Initiate")?.note;
+  const raw=choiceOf(c,"Feat: Magic Initiate").find(x=>x.startsWith("list:"))?.slice(5);
+  const reserved=normalMagicInitiate(c)?fixed||raw:"";
+  return ["Cleric","Druid","Wizard"].filter(l=>l!==reserved);
+}
+function humanMIList(c){
+  const chosen=choiceOf(c,HUMAN_MI_LIST)[0];
+  return scopedHumanFeat(c,"Magic Initiate")&&humanMILists(c).includes(chosen)?chosen:"";
+}
 function miLists(c) {
   const bg = (c.feats || []).find(f => f.bgFeat && f.f === "Feat: Magic Initiate");
   if (bg?.note) return [bg.note];
-  return edOf(c) === "2024" ? ["Cleric", "Druid", "Wizard"] : LEGACY_FEAT_LISTS;
+  const lists=edOf(c)==="2024"?["Cleric","Druid","Wizard"]:LEGACY_FEAT_LISTS;
+  const reserved=humanMIList(c);
+  return lists.filter(l=>l!==reserved);
+}
+function humanMIState(c){
+  const list=humanMIList(c),ability=choiceOf(c,HUMAN_MI_ABILITY)[0];
+  const selected=(key,level,limit)=>{
+    const allowed=new Set(humanMISpellOptions(c,level).map(s=>s.n));
+    return [...new Set(choiceOf(c,key))].filter(n=>allowed.has(n)).slice(0,limit);
+  };
+  return {list,ab:["int","wis","cha"].includes(ability)?ability:"",can:selected(HUMAN_MI_CAN,0,2),one:selected(HUMAN_MI_ONE,1,1)};
+}
+function humanMISpellOptions(c,level){
+  const list=humanMIList(c);
+  return list?miSpellOptions(c,list,level).filter(s=>!s.ref&&!s.referenceOnly&&!s.shadow&&!s.rulesSummary):[];
+}
+function humanSkilledOptions(c){
+  return opt3([...(c.skills||[]).filter(s=>!s.p||s.humanSkilledGranted).map(s=>s.s),...LEGACY_GITH_TOOLS.map(tool=>["tool:"+tool,tool+" (tool)"])]);
+}
+function humanSkilledValues(c){
+  if(!scopedHumanFeat(c,"Skilled"))return [];
+  const allowed=new Set(humanSkilledOptions(c).map(o=>o[0]));
+  return [...new Set(choiceOf(c,HUMAN_SKILLED))].filter(x=>allowed.has(x)).slice(0,3);
+}
+CHOICES[HUMAN_MI_LIST]={label:"Species feat spell list",n:c=>scopedHumanFeat(c,"Magic Initiate")?1:0,opts:c=>opt3(humanMILists(c))};
+CHOICES[HUMAN_MI_ABILITY]={label:"Species feat casting ability",n:c=>humanMIList(c)?1:0,opts:()=>opt3(["int","wis","cha"].map(ab=>[ab,AB_FULL[ab]]))};
+for(const [key,level,n,label] of [[HUMAN_MI_CAN,0,2,"Species feat cantrips"],[HUMAN_MI_ONE,1,1,"Species feat level 1 spell"]]){
+  CHOICES[key]={label,n:c=>humanMIList(c)?n:0,opts:c=>opt3(humanMISpellOptions(c,level).map(s=>s.n).sort())};
+}
+CHOICES[HUMAN_SKILLED]={label:"Species feat skill/tool proficiencies",n:c=>scopedHumanFeat(c,"Skilled")?3:0,opts:humanSkilledOptions};
+function humanScopedFeatChoicesHTML(c,name){
+  const keys=name==="Magic Initiate"?[HUMAN_MI_LIST,HUMAN_MI_ABILITY,HUMAN_MI_CAN,HUMAN_MI_ONE]:name==="Skilled"?[HUMAN_SKILLED]:[];
+  return keys.map(k=>choiceHTML(c,k)).join("");
 }
 function miCastingAbility(c, list) {
   const selected = choiceOf(c, "Feat casting ability: Magic Initiate")[0];
@@ -637,8 +690,12 @@ function characterReadiness(c) {
   for (let index = 0; index < fightSlots(c); index++) {
     if (!styles.includes(c.fightStyles?.[index])) checks.push(["Choose fighting style " + (index + 1), `[data-fstyle="${index}"]`]);
   }
+  for(const [name,keys] of [["Magic Initiate",[HUMAN_MI_LIST,HUMAN_MI_ABILITY,HUMAN_MI_CAN,HUMAN_MI_ONE]],["Skilled",[HUMAN_SKILLED]]]){
+    if(scopedHumanFeat(c,name))for(const key of keys)addChoice("Human · "+name,key);
+  }
   for (const feat of activeCharacterFeats(c)) {
     if (feat === "Magic Initiate") {
+      if(!normalMagicInitiate(c))continue;
       const { list, can, one } = miState(c);
       if (!list) checks.push(["Magic Initiate · Choose a spell list", '[data-mi="list"]']);
       else {

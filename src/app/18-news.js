@@ -2,6 +2,11 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  {id:"2026-11-29-human-repeatable-origin",date:"2026-11-29",title:"Independent Human Origin feat choices",go:"roster",items:[
+    "New revised Human starting Skilled and Magic Initiate choices are separate from background and other feat selections. Skilled grants selected skills or tools; Magic Initiate has its own spell list, ability and free cast.",
+    "Choose a different spell list for each Magic Initiate grant. Existing earlier feat choices are preserved; review them rather than having the Forge guess their source."
+  ]},
+
   { id:"2026-11-29-final-legacy-dragonmarks",date:"2026-11-29",title:"Detection, Handling, Making and Passage dragonmarks",go:"roster",items:[
     "Added the four remaining legacy Eberron marks, including their spell choices, check bonuses and a selectable +1 ability score when building with classic racial bonuses.",
     "Making grants a chosen artisan tool and its innate Magic Weapon cast does not require concentration. Detection uses Wisdom under the published errata. Handling's expanded targets require DM confirmation."
