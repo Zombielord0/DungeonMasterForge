@@ -2,6 +2,10 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-sheet-reorder", date: "2026-11-29", title: "Arrange your character sheet", go: "roster", items: [
+    "Move the sheet's boxes (Skills, Attacks, Spells, Inventory, Features and the rest) with the ↑ ↓ arrows in each box's title, or drag them by the ⠿ grip on a laptop. Your order is your own: it applies to every sheet you open in this browser, and Reset box order puts it back.",
+    "Move entries inside the Attacks, Abilities, Features & Traits and Prepared spells lists the same way (‹ › for spells, within their level). That order is saved with the character, so the player and the DM see it the same."
+  ] },
   { id: "2026-11-29-sheet-requests", date: "2026-11-29", title: "Eldritch Invocations get their own section, and inventory can be reordered", go: "roster", items: [
     "Warlocks have an Eldritch Invocations section on their sheet: pick invocations there, see what each chosen one does, and see which ones you can't take yet and why (a warlock level, a pact or a cantrip).",
     "Four missing invocations are added: Book of Ancient Secrets, Voice of the Chain Master and Minions of Chaos (2014 rules), and Lessons of the First Ones (2024 rules).",

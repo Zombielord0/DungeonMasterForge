@@ -2302,7 +2302,7 @@ const { chromium } = require("playwright");
     const rollMarks = page.locator('#rosterMain [data-roll] .dis[title*="armor you aren"]');
     assert.equal(await armorWarning.isVisible(), true);
     assert.ok(await rollMarks.count() > 0);
-    await spellChip("Hellish Rebuke").getByRole("button").click();
+    await spellChip("Hellish Rebuke").locator("[data-spell]").click(); /* the bubble also has move arrows (2026-11-29) */
     assert.match(await page.locator("#actModal.open").textContent(), /can't cast spells while wearing armor/);
     assert.equal(await page.locator("#actModal [data-castgo]").count(), 0);
     await page.locator("#actModal.open [data-actclose]").click();
@@ -2322,7 +2322,7 @@ const { chromium } = require("playwright");
     assert.equal(await armorWarning.isVisible(), false);
     assert.equal(await rollMarks.count(), 0);
 
-    await spellChip("Hellish Rebuke").getByRole("button").click();
+    await spellChip("Hellish Rebuke").locator("[data-spell]").click(); /* the bubble also has move arrows (2026-11-29) */
     assert.match(await page.locator('#actModal [data-castlv^="speciesSpell:"]').textContent(), /Infernal.*1 left per long rest/s);
     assert.equal(await page.locator("#actModal [data-castgo]").isEnabled(), true);
     const expandedGrants = await page.evaluate(() => {

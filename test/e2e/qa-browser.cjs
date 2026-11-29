@@ -217,6 +217,58 @@ const server = http.createServer((req, res) => {
     check("REQ: invocations have their own section with a count and the picker, not a second picker in Features", inv.sec && inv.picker && /0\s*\/\s*5/.test(inv.count) && inv.dupInFeatures === 0 && inv.jump, JSON.stringify(inv));
     check("REQ: invocations the character can't take yet are listed with the reason", /Voice of the Chain Master[^]*Pact of the Chain/.test(inv.later), inv.later.slice(0, 300));
 
+    // Request (2026-11-29): move the sheet's boxes (each person's own layout) and the entries in its lists (saved on the character)
+    await p.goto(URL + "#roster"); await p.waitForFunction(() => typeof renderRosterMain === "function");
+    await p.evaluate(() => { localStorage.removeItem("dmforge.sheetLayout.v1"); const c = generateCharacter({ seed: "reorder", cls: "Cleric", level: 5, ed: "2024" }); pcEnsure(c); c.prepared = [{ n: "Bless", l: 1, ed: "2024" }, { n: "Cure Wounds", l: 1, ed: "2024" }, { n: "Shield of Faith", l: 1, ed: "2024" }]; PCS.roster.push(c); RC.id = c.id; pcPersist(); renderRosterMain(); });
+    const boxes = () => p.evaluate(() => [...document.querySelectorAll("#rosterMain .sheet-boxes > [data-box]")].map(x => x.dataset.box));
+    const b0 = await boxes();
+    await p.click('#rosterMain [data-box-k="abilities"][data-boxmove="up"]');
+    const b1 = await boxes(), ai = b0.indexOf("abilities");
+    const movedUp = b1.indexOf("abilities") === ai - 1;
+    await p.reload(); await p.waitForFunction(() => typeof renderRosterMain === "function"); await p.waitForTimeout(400);
+    const b2 = await boxes();
+    /* drag and drop: the browser's own drag events, as a mouse drag sends them */
+    const dragBox = (from, to) => p.evaluate(([from, to]) => {
+      const grip = document.querySelector(`#rosterMain [data-boxgrip="${from}"]`), target = document.querySelector(`#rosterMain [data-box="${to}"]`), dt = new DataTransfer(), r = target.getBoundingClientRect();
+      grip.dispatchEvent(new DragEvent("dragstart", { bubbles: true, dataTransfer: dt }));
+      target.dispatchEvent(new DragEvent("dragover", { bubbles: true, cancelable: true, dataTransfer: dt, clientX: r.left + 20, clientY: r.top + 2 }));
+      target.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: dt, clientX: r.left + 20, clientY: r.top + 2 }));
+      grip.dispatchEvent(new DragEvent("dragend", { bubbles: true, dataTransfer: dt }));
+    }, [from, to]);
+    await dragBox("notes", "skills");
+    const b3 = await boxes();
+    await p.click("#rosterMain [data-boxreset]");
+    const b4 = await boxes();
+    check("REQ: boxes move with ↑ ↓, stay moved after a reload, can be dragged, and Reset puts them back", movedUp && JSON.stringify(b2) === JSON.stringify(b1) && b3.indexOf("notes") === b3.indexOf("skills") - 1 && JSON.stringify(b4) === JSON.stringify(b0), JSON.stringify({ b0, b1, b2, b3, b4 }));
+    const half = await p.evaluate(() => ["skills", "attacks", "features", "equipped items"].every(k => document.querySelector(`#rosterMain [data-box="${k}"]`)?.classList.contains("box-half")));
+    check("REQ: boxes that sat side by side stay half width", half);
+    // entries in lists
+    const listOrder = (list) => p.evaluate(list => [...document.querySelectorAll(`#rosterMain [data-orow="${list}"]`)].map(x => x.dataset.okey), list);
+    const lists = {};
+    for (const list of ["abilities", "features", "attacks"]) {
+      const before = await listOrder(list); if (before.length < 2) { lists[list] = "too few"; continue; }
+      await p.click(`#rosterMain [data-olist="${list}"][data-omove="down"][data-okey="${before[0]}"]`);
+      const after = await listOrder(list);
+      lists[list] = after[0] === before[1] && after[1] === before[0];
+    }
+    const lv1 = () => p.evaluate(() => [...document.querySelectorAll('#rosterMain [data-oscope="spells-1"] [data-orow="spells"]')].map(x => x.dataset.okey));
+    const sp0 = await lv1();
+    await p.click(`#rosterMain [data-olist="spells"][data-omove="down"][data-okey="${sp0[0]}"]`);
+    const sp1 = await lv1();
+    lists.spells = sp1[0] === sp0[1] && sp1[1] === sp0[0];
+    const f0 = await listOrder("features");
+    await p.evaluate(([a, b]) => {
+      const grip = document.querySelector(`#rosterMain [data-odrag="features"][data-okey="${CSS.escape(a)}"]`), target = document.querySelector(`#rosterMain [data-orow="features"][data-okey="${CSS.escape(b)}"]`), dt = new DataTransfer(), r = target.getBoundingClientRect();
+      grip.dispatchEvent(new DragEvent("dragstart", { bubbles: true, dataTransfer: dt }));
+      for (const t of ["dragover", "drop"]) target.dispatchEvent(new DragEvent(t, { bubbles: true, cancelable: true, dataTransfer: dt, clientX: r.left + 20, clientY: r.bottom - 2 }));
+      grip.dispatchEvent(new DragEvent("dragend", { bubbles: true, dataTransfer: dt }));
+    }, [f0[0], f0[2]]);
+    const f1 = await listOrder("features");
+    lists.featureDrag = f1.indexOf(f0[0]) === 2 && f1[0] === f0[1];
+    const keptOrder = await p.evaluate(() => { const c = rosterCur(); pcLevelTo(c, 6); renderRosterMain(); return { order: !!(c.order && c.order.abilities && c.order.features && c.order.spells), first: document.querySelector('#rosterMain [data-orow="features"]').dataset.okey === c.order.features[0] }; });
+    check("REQ: ↑ ↓ move abilities, features, attacks and prepared spells, saved on the character and kept after a level-up", Object.values(lists).every(v => v === true || v === "too few") && lists.abilities === true && lists.features === true && lists.spells === true && lists.featureDrag === true && keptOrder.order && keptOrder.first, JSON.stringify({ lists, keptOrder }));
+    await p.evaluate(() => localStorage.removeItem("dmforge.sheetLayout.v1"));
+
     // UI review (2026-11-24), laptop: Saved / Backup / bell share the title's row; Skip to content; Next turn leads a fight
     await p.goto(URL + "#generate"); await p.reload(); await p.waitForFunction(() => typeof route === "function"); await p.waitForTimeout(800);
     const hdr = await p.evaluate(() => { const mid = r => (r.top + r.bottom) / 2, b = document.querySelector("#storeBadge").getBoundingClientRect(), t = document.querySelector(".brand").getBoundingClientRect(); return { level: Math.round(Math.abs(mid(b) - mid(t))) }; });

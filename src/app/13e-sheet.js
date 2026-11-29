@@ -25,7 +25,7 @@ function renderRosterMain() {
   pcRecompute(c);
   c.attacks = pcAttacks(c);
   if (moved || synced || nums || repairedAttunement) pcPersist();
-  main.innerHTML = (pcIsDraft(c) ? draftBarHTML(c) : "") + rosterHTML(c); renderCampList(); $$("textarea", main).forEach(autoGrow);
+  main.innerHTML = (pcIsDraft(c) ? draftBarHTML(c) : "") + rosterHTML(c); sheetBoxesApply(main); renderCampList(); $$("textarea", main).forEach(autoGrow);
 }
 /* A newly forged character is a draft until saved: everything on the sheet works, and this bar keeps, rerolls or discards it.
    Drafts stay in this browser (currentPC, PCS.cur); only saved characters (PCS.roster) go to a signed-in campaign. */

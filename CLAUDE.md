@@ -124,6 +124,7 @@ Live site: https://dungeonmasterforge.netlify.app (Netlify; production branch `m
 | `13c-dice-conditions-casting.js` | Conditions, exhaustion, concentration, death saves, the dice roller and roll dock, casting from the sheet |
 | `13d-choices.js` | Choices inside features and feats (`CHOICES`), the equipped-items list |
 | `13e-sheet.js` | The roster and the editable sheet (`renderRosterMain`), its events, older-save upgrades |
+| `13i-reorder.js` | Rearranging the sheet (2026-11-29): boxes in each person's own order (`sheetBoxesApply`, `dmforge.sheetLayout.v1`) and list entries in the character's order (`orderList`, `c.order`); see `docs/features/characters.md` |
 | `14-boot.js` | The toolbar, `route()` (switching tabs) and start-up |
 | `15-torch.js` | Live flames on the background picture's torches (`BACKDROPS`), and the header torches: at most 30 frames a second (20 and normal resolution on phones), header torches skipped while the header is away |
 | `16-character-import.js` | Companion App, PDF and Fifth Edition Character Sheet (XML) import, the Import character window |
@@ -202,7 +203,7 @@ Playwright and Chromium are pre-installed in cloud sessions. To test offline mod
   - `dmforge.world.v1`: World places (the World tab), with region maps on the places and the world map as `atlas`.
   - `dmforge.fog.v1`: map fog, found secret doors and tokens for the 40 most recent maps.
   - `dmforge.mapdraft.v1`: the drawn map being edited (the map editor), so a refresh doesn't lose it.
-  - `dmforge.lastBackup`, `dmforge.newsSeen`, `dmforge.side.v1` (side menu folded; a UI choice, not in backups), `dmforge.hbSeen.<campaign>` and `dmforge.pulse.<campaign>` (homebrew alerts seen, and the last change-counter answer shared by tabs; not in backups).
+  - `dmforge.lastBackup`, `dmforge.newsSeen`, `dmforge.side.v1` (side menu folded; a UI choice, not in backups), `dmforge.hbSeen.<campaign>` and `dmforge.pulse.<campaign>` (homebrew alerts seen, and the last change-counter answer shared by tabs; not in backups), `dmforge.sheetLayout.v1` (the order of the sheet's boxes; a display choice, not in backups).
   - **Imported map pictures and NPC pictures** are in IndexedDB (database `dmforge-maps`), not localStorage.
   - The 💾 Backup file (v2) covers the keys in `BACKUP_KEYS` and the pictures (`images`: key → data URL, from `MAPIMG.all()`). Restoring a v2 backup replaces the pictures; a v1 backup leaves them alone.
 - **Campaign fields added on 2026-11-15** (saved with the campaign, signed in or not):

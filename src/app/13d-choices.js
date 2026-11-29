@@ -679,11 +679,11 @@ function actRun(c, name, choice) {
   return S.use ? S.use(c, ch, spent) || "" : `${name} used.`;
 }
 function rcAbilitiesHTML(c) {
-  const R = Object.fromEntries(pcResources(c).map(r => [r.key, r])), A = pcAbilities(c), shown = new Set();
-  const rows = A.map(a => {
+  const R = Object.fromEntries(pcResources(c).map(r => [r.key, r])), OA = orderList(c, "abilities", pcAbilities(c), a => a.name), shown = new Set();
+  const rows = OA.map(([a, key], at) => {
     const r = a.res && !shown.has(a.res) ? R[a.res] : null; if (r) shown.add(a.res);
     const ref = a.res && !r && R[a.res] ? ` <span class="muted" style="font-size:13px">uses ${esc(R[a.res].name.toLowerCase())}</span>` : "";
-    return `<div class="abl${(c.active || {})[a.name] && actSpec(a) && actSpec(a).kind === "toggle" ? " on" : ""}"><div class="abl-h"><b>${esc(a.name)}</b><span class="tag">${esc(a.when)}</span>${a.src ? `<span class="muted" style="font-size:13px">${esc(a.src)}</span>` : ""}${ref}<span class="sp"></span>${r ? `<span class="muted" style="font-size:13px">${esc(r.name)}</span>${resCtr(c, r)}` : ""}${actControls(c, a, R)}</div><div class="ft-desc">${esc(a.text)}</div></div>`;
+    return `<div class="abl${(c.active || {})[a.name] && actSpec(a) && actSpec(a).kind === "toggle" ? " on" : ""}" data-orow="abilities" data-okey="${esc(key)}"><div class="abl-h">${orderBtns("abilities", key, at, OA.length)}<b>${esc(a.name)}</b><span class="tag">${esc(a.when)}</span>${a.src ? `<span class="muted" style="font-size:13px">${esc(a.src)}</span>` : ""}${ref}<span class="sp"></span>${r ? `<span class="muted" style="font-size:13px">${esc(r.name)}</span>${resCtr(c, r)}` : ""}${actControls(c, a, R)}</div><div class="ft-desc">${esc(a.text)}</div></div>`;
   });
   return rcActiveHTML(c) + rcCompanionsHTML(c) + fungalSheetHTML(c) + (rows.length ? rows.join("") : `<p class="muted">No active class abilities at this level yet.</p>`);
 }
@@ -745,7 +745,7 @@ function pcRest(c, kind) {
   pcACApply(c);
   return back;
 }
-function rcAttacksHTML(c) { return (c.attacks || []).map((a, i) => `<div class="enc atk-row" style="border-color:var(--gold)"><div>${atkLine(a)}</div><div class="atk-btns">${a.save ? "" : `<button type="button" class="btn sm" data-roll="atk:${i}" title="Roll to hit">🎲 ${sgn(a.hit)}${rollMark(c, "attack", a.ab, { tags: a.tags })}</button>`}<button type="button" class="btn sm" data-roll="dmg:${i}" title="Roll damage">🎲 ${esc(a.dmg)}</button></div></div>`).join(""); }
+function rcAttacksHTML(c) { const O = orderList(c, "attacks", c.attacks || [], a => a.name); return O.map(([a, key, i], at) => `<div class="enc atk-row" data-orow="attacks" data-okey="${esc(key)}" style="border-color:var(--gold)"><div>${atkLine(a)}</div><div class="atk-btns">${orderBtns("attacks", key, at, O.length)}${a.save ? "" : `<button type="button" class="btn sm" data-roll="atk:${i}" title="Roll to hit">🎲 ${sgn(a.hit)}${rollMark(c, "attack", a.ab, { tags: a.tags })}</button>`}<button type="button" class="btn sm" data-roll="dmg:${i}" title="Roll damage">🎲 ${esc(a.dmg)}</button></div></div>`).join(""); }
 function rcEquippedHTML(c) {
   const ed = edOf(c), L = (c.inv || []).filter(i => i.eq && (+i.qty || 0) > 0);
   if (!L.length) return `<p class="muted">Nothing equipped. Tick <b>Equip</b> next to an item in the inventory.</p>`;

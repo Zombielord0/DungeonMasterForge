@@ -276,10 +276,10 @@ function preparedGrantBadge(p) {
   return `<span class="prep-source"><strong>${grantedSpellStatus(p.l, p.sources)}</strong> · ${esc(p.sources.map(spellGrantLabel).join(" / "))}${p.reference ? " · Rules reference" : ""}</span>`;
 }
 /* Prepared spells as bubbles: tap one for the spell window (castDialog). `cast` (My Characters) adds slots left per level. */
-function prepBubble(p, canRemove = true) {
+function prepBubble(p, canRemove = true, move = "", key = "") {
   const sp = p.reference ? {} : (spellOf(p.ed, p.n) || {});
   const marks = `${sp.co ? `<span class="prep-mk" title="Concentration">C</span>` : ""}${sp.ri ? `<span class="prep-mk" title="Ritual">R</span>` : ""}`;
-  return `<span class="prep-chip"><button type="button" class="prep-b" data-spell="${esc(p.ed + "|" + p.n)}" title="Open ${esc(p.n)}">${esc(p.n)}${marks}${p.ed === "2014" ? ` <span class="muted" style="font-size:11px">2014</span>` : ""}</button>${preparedGrantBadge(p)}${canRemove && !p.src ? `<button type="button" class="prep-x" data-unprep="${esc(p.ed + "|" + p.n)}" title="Remove ${esc(p.n)}" aria-label="Remove ${esc(p.n)}">✕</button>` : ""}</span>`;
+  return `<span class="prep-chip"${key ? ` data-orow="spells" data-okey="${esc(key)}"` : ""}><button type="button" class="prep-b" data-spell="${esc(p.ed + "|" + p.n)}" title="Open ${esc(p.n)}">${esc(p.n)}${marks}${p.ed === "2014" ? ` <span class="muted" style="font-size:11px">2014</span>` : ""}</button>${preparedGrantBadge(p)}${canRemove && !p.src ? `<button type="button" class="prep-x" data-unprep="${esc(p.ed + "|" + p.n)}" title="Remove ${esc(p.n)}" aria-label="Remove ${esc(p.n)}">✕</button>` : ""}${move}</span>`;
 }
 function prepSlotsText(c, l) {
   let R; try { R = pcResources(c); } catch { return ""; }
@@ -292,7 +292,7 @@ function preparedHTML(c, cast) {
   const byL = {}; P.forEach(p => (byL[p.l] = byL[p.l] || []).push(p));
   const lvls = Object.keys(byL).map(Number).sort((a, b) => a - b);
   const counts = L ? `<div class="prep-count">${L.cantrips ? `<span>Cantrips <b class="${can > L.cantrips ? "over" : ""}">${can} / ${L.cantrips}</b></span>` : ""}<span>Spells ${L.word} <b class="${lev > L.n ? "over" : ""}">${lev} / ${L.n}</b></span>${c.cls === "Wizard" ? `<span class="muted">Wizards prepare from their spellbook.</span>` : ""}</div>` : "";
-  const list = P.length ? lvls.map(l => `<div class="prep-lv">${l === 0 ? "Cantrips" : ordinal(l)}${cast && l ? prepSlotsText(c, l) : ""}</div><div class="prep-row">${byL[l].slice().sort((a, b) => a.n.localeCompare(b.n)).map(p => prepBubble(p)).join("")}</div>`).join("")
+  const list = P.length ? lvls.map(l => `<div class="prep-lv">${l === 0 ? "Cantrips" : ordinal(l)}${cast && l ? prepSlotsText(c, l) : ""}</div><div class="prep-row"${cast ? ` data-oscope="spells-${l}"` : ""}>${(() => { const S = byL[l].slice().sort((a, b) => a.n.localeCompare(b.n)); if (!cast) return S.map(p => prepBubble(p)).join(""); const O = orderList(c, "spells", S, p => p.ed + "|" + p.n); return O.map(([p, key], at) => prepBubble(p, true, orderBtns("spells", key, at, O.length, true), key)).join(""); })()}</div>`).join("")
     : L ? `<p class="muted" style="margin:8px 0 0">No spells ${L.word} yet. Use Prepare spells to search the ${esc(pcCastNames(c))} list, or pick spells from the Spells tab.</p>` : "";
   return counts + list;
 }

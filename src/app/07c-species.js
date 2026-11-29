@@ -555,10 +555,15 @@ function featDesc(f, c, feature) {
 const featTagOf = (c, f) => { const l = +f.l || 1; /* a number, never markup: sheets can come from another player */ return f.mcsub ? `${esc(f.mcsub)}, ${esc(f.mc)} lv ${l}` : (f.sub || f.bookSub) ? `${esc(c.subclass)}, lv ${l}` : f.mc ? `${esc(f.mc)} lv ${l}` : (f.race ? esc(raceLabel(c)) + ", " : "") + "lv " + l; };
 function featuresListHTML(c, edit) {
   const feats = (c.feats || []).filter(f => !edit || !String(f.f).startsWith("Feat: "));
-  return `<ul class="plain">${feats.map(f => featLi(f.f, featTagOf(c, f), c, edit || undefined, f)).join("")}${(c.traits || []).map(t => featLi(t, esc(raceLabel(c)), c, edit)).join("")}</ul>`;
+  const items = [...feats.map(f => [f.f, () => featTagOf(c, f), f]), ...(c.traits || []).map(t => [t, () => esc(raceLabel(c)), undefined])];
+  /* on the editable sheet the entries can be moved (c.order.features; request, 2026-11-29) */
+  if (!edit) return `<ul class="plain">${items.map(([f, tag, feature]) => featLi(f, tag(), c, undefined, feature)).join("")}</ul>`;
+  const O = orderList(c, "features", items, x => x[0]);
+  return `<ul class="plain">${O.map(([[f, tag, feature], key], at) => featLi(f, tag(), c, true, feature, orderBtns("features", key, at, O.length), key)).join("")}</ul>`;
 }
-function featLi(f, tag, c, edit, feature) {
+function featLi(f, tag, c, edit, feature, move = "", key = "") {
   const d = featDesc(f, c, feature), full = subFeatDesc(f, c) || chosenSubclassFeature(f, c, feature) ? "" : FEAT_FULL[f];
   const head = `<b>${esc(f)}</b> <span class="muted" style="font-size:13px">(${tag})</span>${d ? `<div class="ft-desc">${esc(d)}</div>` : ""}${edit ? featureChoiceHTML(c, f) : ""}`;
-  return full ? `<li class="ft-li"><details><summary title="Show the full description">${head}</summary><div class="ft-full">${esc(full)}</div></details></li>` : `<li>${head}</li>`;
+  const row = key ? ` data-orow="features" data-okey="${esc(key)}"` : "";
+  return full ? `<li class="ft-li"${row}>${move}<details><summary title="Show the full description">${head}</summary><div class="ft-full">${esc(full)}</div></details></li>` : `<li${row}>${move}${head}</li>`;
 }
