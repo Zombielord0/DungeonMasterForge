@@ -5,7 +5,7 @@ const AB = ["str", "dex", "con", "int", "wis", "cha"];
 const AB_NAME = { str: "STR", dex: "DEX", con: "CON", int: "INT", wis: "WIS", cha: "CHA" };
 const SKILLS = { Acrobatics: "dex", "Animal Handling": "wis", Arcana: "int", Athletics: "str", Deception: "cha", History: "int", Insight: "wis", Intimidation: "cha", Investigation: "int", Medicine: "wis", Nature: "int", Perception: "wis", Performance: "cha", Persuasion: "cha", Religion: "int", "Sleight of Hand": "dex", Stealth: "dex", Survival: "wis" };
 const RACE_DATA = {
-  Dwarf: { asi: { con: 2 }, speed: 25, traits: ["Darkvision 60 ft", "Dwarven Resilience", "Stonecunning"] },
+  Dwarf: { asi: { con: 2 }, speed: 25, traits: ["Darkvision 60 ft", "Dwarven Resilience", "Dwarven Combat Training", "Dwarven Tool Proficiency", "Stonecunning"] },
   Elf: { asi: { dex: 2 }, speed: 30, traits: ["Darkvision 60 ft", "Keen Senses", "Fey Ancestry", "Trance"], skills: ["Perception"] },
   Halfling: { asi: { dex: 2 }, speed: 25, traits: ["Lucky", "Brave", "Halfling Nimbleness"] },
   Human: { asi: { str: 1, dex: 1, con: 1, int: 1, wis: 1, cha: 1 }, speed: 30, traits: ["Extra language"] },

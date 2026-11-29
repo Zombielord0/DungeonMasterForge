@@ -347,6 +347,11 @@ function compImport(j, ed) {
       D.report.made.push(`${race} (species)`);
     }
   }
+  const importedSize=j.size||j.race?.size||rr.size;
+  const sizeText=typeof importedSize==="string"?cap1(importedSize.trim().toLowerCase()):"";
+  const speciesSize=speciesSizeOptions(ed,race).includes(sizeText)?sizeText:undefined;
+  if(sizeText&&!speciesSize&&speciesSizeOptions(ed,race).length)
+    D.report.differ.push(`Species size “${impCut(sizeText,25)}” isn’t available for this ${ed} printing.`);
   // background
   const bb = impJSON(j.requiredBackground) || {}, bName = impStrip(bb.name || impTitle(j.background && j.background.backgroundId));
   let bg = impListMatch("Background", bgList(ed), bName, D) || (impHave("background", bName) || {}).name || null;
@@ -405,7 +410,7 @@ function compImport(j, ed) {
   const profs = j.proficiencies || [], langs = profs.filter(p => p.typeName === "LANGUAGE").map(p => p.name), tools = profs.filter(p => p.typeName === "TOOL").map(p => p.name);
   if (j.about) notes.unshift(String(j.about));
   (j.notes || []).map(n => n && n.text).filter(t => t && !/Swipe this message to dismiss/i.test(t)).forEach(t => notes.push(t));
-  D.opts = { ...D.opts,seed: String(j.id || uid("imp")), name: impCut(j.name, 80) || "Imported character", ed, bonus: "fixed", method: "array", cls: main.cls, level: main.lv, subclass: main.subclass || "none", race, sub, bg: bg || undefined,
+  D.opts = { ...D.opts,seed: String(j.id || uid("imp")), name: impCut(j.name, 80) || "Imported character", ed, bonus: "fixed", method: "array", cls: main.cls, level: main.lv, subclass: main.subclass || "none", race, sub, speciesSize, bg: bg || undefined,
     multi: more.length ? more.map(x => ({ cls: x.cls, lv: x.lv, subclass: x.subclass })) : undefined, keepSkills, keepExpert, bonusFeats: bonusFeats.length ? bonusFeats : undefined };
   impGenderSet(D, impGender({ preferences: j.preferences, player: j.player, gender: j.gender, pronouns: j.pronouns, sex: j.sex },
     [j.about, j.personalityTraits, j.ideals, j.bonds, j.flaws, ...(j.notes || []).map(n => n && n.text)]));

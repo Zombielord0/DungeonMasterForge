@@ -663,10 +663,25 @@ function profInfo(c) {
   const armor = [T.has("light") && "Light armor", T.has("medium") && "Medium armor", T.has("heavy") && "Heavy armor", T.has("shield") && "Shields"].filter(Boolean);
   const HC = classData(edOf(c), c.cls) && classData(edOf(c), c.cls).hb ? classData(edOf(c), c.cls) : null;
   const weapons = [(CLASS_WEAPONS[ed] || CLASS_WEAPONS["2014"])[c.cls] || (HC && HC.weapons) || "", ...(c.multi || []).filter(x => MC_MARTIAL.includes(x.cls)).length ? ["Martial weapons (multiclass)"] : [], ...(c.multi || []).some(x => x.cls === "Monk") ? ["Shortswords (multiclass)"] : []].filter(Boolean);
+  const speciesWeapons=speciesWeaponTraining(c);
+  if(speciesWeapons.length)weapons.push(speciesWeapons.join(", ")+" (species)");
   const tools = [CLASS_TOOLS[c.cls] || (HC && HC.tools), ...(c.multi || []).map(x => MC_TOOLS[x.cls]), B.tools && `${B.tools} (background)`, ...choiceOf(c, "Feat: Crafter"), ...choiceOf(c, "Feat: Musician"), (c.subclass === "Battle Master" && "One artisan's tool (Student of War)")].filter(Boolean);
   const langs = ["Common"], picks = [];
   if (ed === "2024") picks.push("two languages of your choice (species)");
   else { (RACE_LANG[c.race] || []).forEach(l => langs.push(l)); if (RACE_LANG_PICK[c.race]) picks.push(`${RACE_LANG_PICK[c.race]} of your choice (${c.race})`); if (/High Elf/.test(raceLabel(c))) picks.push("1 of your choice (High Elf)"); }
+  if(ed==="2014"){
+    const dwarvenTool=choiceOf(c,"Dwarven tool proficiency")[0];
+    if(CHOICES["Dwarven tool proficiency"].n(c)&&CHOICES["Dwarven tool proficiency"].opts(c).some(([id])=>id===dwarvenTool))
+      tools.push(dwarvenTool+" (species)");
+    for(const language of PC_RACES[ed]?.[c.race]?.languages||[])if(!langs.includes(language))langs.push(language);
+  }
+  if(isLegacyGith(c,"Githyanki")){
+    const proficiency=choiceOf(c,"Decadent Mastery proficiency")[0];
+    if(proficiency?.startsWith("tool:")&&LEGACY_GITH_TOOLS.includes(proficiency.slice(5)))
+      tools.push(proficiency.slice(5)+" (Decadent Mastery)");
+    const language=choiceOf(c,"Decadent Mastery language")[0];
+    if(CHOICES["Decadent Mastery language"].opts(c).some(([id])=>id===language)&&!langs.includes(language))langs.push(language);
+  }
   const bgSelections=backgroundSelectionEffects(c);
   const bgRules=backgroundSelectionRules(c);
   langs.push(...bgSelections.language.filter(v=>!langs.includes(v)));
@@ -695,6 +710,7 @@ function profSecHTML(c) {
     ${row("Weapons", esc(P.weapons.join("; ") || "None"))}
     ${row("Tools", esc(P.tools.join("; ") || "None"))}
     ${row("Languages", esc(P.langs.join(", ")) + (P.picks.length ? `, plus ${esc(P.picks.join(" and "))}` : ""))}
+    ${choiceHTML(c,"Dwarven tool proficiency")}${choiceHTML(c,"Decadent Mastery proficiency")}${choiceHTML(c,"Decadent Mastery language")}
     <div class="rc-grid2" style="margin-top:8px"><label>Languages you chose<input type="text" data-rf="langs" value="${esc(c.langs || "")}" placeholder="e.g. Elvish, Draconic"></label><label>Tools and instruments you chose<input type="text" data-rf="toolsChosen" value="${esc(c.toolsChosen || "")}" placeholder="e.g. Lute, Smith's tools"></label></div></div>`;
 }
 function featsSecHTML(c) {

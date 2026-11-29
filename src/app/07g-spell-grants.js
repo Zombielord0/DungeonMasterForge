@@ -565,7 +565,7 @@ function syncGrantedSpells(c) {
       const [feature, ab, track] = legacy;
       const cantrip = key === "Elf|High Elf" && choiceOf(c, "High Elf Cantrip")[0];
       const spells = cantrip && CHOICES["High Elf Cantrip"].opts(c).some(([id]) => id === cantrip) ? { 1: [cantrip] } : track;
-      add(spells, level, { ...source, feature, ab, innate: true }, spell => c.race === "Tiefling" && spell.l ? {
+      add(spells, level, { ...source, feature, ab, innate: true, ...(c.race==="Gith"?{psionic:true}:{}) }, spell => c.race === "Tiefling" && spell.l ? {
         free: "speciesSpell:2014:" + encodeURIComponent(spell.n), uses: 1, castLevel: 2,
       } : freeCast(spell));
     }

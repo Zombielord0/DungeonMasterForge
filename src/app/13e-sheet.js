@@ -105,6 +105,8 @@ function rosterHTML(c) {
     <div class="gen-sub"><span class="tag gold">${esc(raceLabel(c))} ${esc((c.multi || []).length ? classLine(c) : c.cls)}</span>${(c.multi || []).length ? `<span class="tag">Level ${totalLv(c)}</span>` : ""}<span class="tag">${esc(edOf(c))} rules</span><span class="tag">${esc(c.bg)}</span>${c.custom ? `<span class="tag">Custom build</span>` : ""}</div>
     <div class="rc-grid">
       ${subclassPrintingHTML(c)}
+      ${speciesSizeHTML(edOf(c),c.race,c.speciesSize,"data-species-size")}
+      ${speciesFormActive(c,"Large Form")?'<span class="tag">Large Form: Large</span>':""}
       <label>Level<input type="number" min="1" max="20" data-rlv="1" value="${c.level}"></label>
       <label>Gender<select data-rf="gender">${c.gender ? "" : `<option value="">Not set</option>`}${GENDERS.map(([v, l]) => `<option value="${v}" ${c.gender === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
       <label>Alignment<input type="text" data-rf="align" value="${esc(c.align || "")}"></label>
@@ -243,6 +245,7 @@ spFiltersSync();
       return;
     }
     if (e.target.closest("[data-rdtoggle]")) { ROLL.open = !ROLL.open; $("#rollDock").outerHTML = rollDockHTML(c); const t = $("[data-rdtoggle]"); if (t) t.focus(); return; }
+    if(e.target.matches("[data-halfling-luck]")){c.halflingLuck=e.target.checked;pcPersist();return;}
     if (e.target.matches("[data-rdshare]")) { localStorage.setItem(SHARE_ROLLS_KEY, e.target.checked ? "1" : "0"); toast(e.target.checked ? "Your rolls now show in the DM's activity feed" : "Your rolls stay on your screen"); return; }
     if (e.target.closest("[data-rdclear]")) { c.rollLog = []; pcPersist(); $("#rollDock").outerHTML = rollDockHTML(c); return; }
     const cd = e.target.closest("[data-cond]");
@@ -316,6 +319,9 @@ spFiltersSync();
     if(t.hasAttribute("data-wizard-book-add")){if(t.value&&wizardBookAdd(c,t.value)){syncGrantedSpells(c);pcPersist();renderRosterMain();}}
     else if (t.dataset.left) resSet(c, t.dataset.left, parseInt(t.value) || 0);
     else if (t.dataset.fstyle !== undefined) { c.fightStyles = c.fightStyles || []; c.fightStyles[+t.dataset.fstyle] = t.value; pcRecompute(c); pcPersist(); renderRosterMain(); }
+    else if(t.hasAttribute("data-species-size")&&speciesSizeOptions(edOf(c),c.race).includes(t.value)){
+      c.speciesSize=t.value;pcRecompute(c);pcPersist();renderRosterMain();$("[data-species-size]",main)?.focus();
+    }
     else if (t.name === "rollMode") { ROLL.mode = t.value; }
     else if (t.dataset.varenc !== undefined) { c.varEnc = t.checked; pcRecompute(c); pcPersist(); renderRosterMain(); }
     else if (t.dataset.bgchoice) { if(t.value&&backgroundSelectionChange(c,t.dataset.bgchoice,t.value)){pcPersist();renderRosterMain();} }

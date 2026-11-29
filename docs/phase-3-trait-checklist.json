@@ -28,8 +28,30 @@
         {
           "name": "Stonecunning",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Confirmed stonework-related History roll uses twice proficiency. Ordinary History rolls keep their own training."
+        },
+        {
+          "name": "Dwarven Combat Training",
+          "level": 1,
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Race weapon training in the sheet equipment proficiency check."
+        },
+        {
+          "name": "Dwarven Tool Proficiency",
+          "level": 1,
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Mason’s tools selected and displayed as a species proficiency."
+        },
+        {
+          "name": "Heavy armor speed exception",
+          "level": 1,
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Heavy armor does not reduce this dwarf’s movement due to the armor’s Strength requirement."
         }
       ]
     },
@@ -290,8 +312,9 @@
         {
           "name": "Lucky",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Legacy trait routes to the same logged natural-one reroll behavior, with legacy size-specific Heavy disadvantage."
         },
         {
           "name": "Brave",
@@ -708,8 +731,9 @@
         {
           "name": "Savage Attacks",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Critical melee weapon damage adds one weapon die after doubling the normal dice."
         }
       ]
     },
@@ -841,7 +865,16 @@
       "edition": "2014",
       "species": "Gith",
       "source": "mtf",
-      "traits": []
+      "traits": [
+        {
+          "name": "Languages",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Gith is displayed alongside Common on the saved sheet.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, Gith Traits; Wizards’ Rrakkma pregenerated character sheets"
+        }
+      ]
     },
     {
       "edition": "2014",
@@ -850,10 +883,55 @@
       "source": "mtf",
       "traits": [
         {
-          "name": "Githyanki",
+          "name": "Decadent Mastery",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "One proficiency chosen as a skill or tool, plus a language. Removes only the selected proficiency on a lineage change.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, Gith Traits; Wizards’ Rrakkma pregenerated character sheets"
+        },
+        {
+          "name": "Martial Prodigy",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Light and medium armor and the three granted sword proficiencies on the sheet.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, Gith Traits; Wizards’ Rrakkma pregenerated character sheets"
+        },
+        {
+          "name": "Githyanki Psionics",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "INT spellcasting, spell gates, long-rest pools, no components, and invisible Mage Hand only for the psionic source.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, Gith Traits; Wizards’ Rrakkma pregenerated character sheets"
+        },
+        {
+          "name": "Githyanki Psionics",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "INT spellcasting, spell gates, long-rest pools, no components, and invisible Mage Hand only for the psionic source.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, Gith Traits; Wizards’ Rrakkma pregenerated character sheets",
+          "spell": "Mage Hand"
+        },
+        {
+          "name": "Githyanki Psionics",
+          "level": 3,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "INT spellcasting, spell gates, long-rest pools, no components, and invisible Mage Hand only for the psionic source.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, Gith Traits; Wizards’ Rrakkma pregenerated character sheets",
+          "spell": "Jump"
+        },
+        {
+          "name": "Githyanki Psionics",
+          "level": 5,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "INT spellcasting, spell gates, long-rest pools, no components, and invisible Mage Hand only for the psionic source.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, Gith Traits; Wizards’ Rrakkma pregenerated character sheets",
+          "spell": "Misty Step"
         }
       ]
     },
@@ -864,10 +942,47 @@
       "source": "mtf",
       "traits": [
         {
-          "name": "Githzerai",
+          "name": "Mental Discipline",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Contextual saving throw against fear or charm. Ordinary saves are unchanged.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, Gith Traits; Wizards’ Rrakkma pregenerated character sheets"
+        },
+        {
+          "name": "Githzerai Psionics",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "WIS spellcasting, spell gates, long-rest pools, no components, and invisible Mage Hand only for the psionic source.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, Gith Traits; Wizards’ Rrakkma pregenerated character sheets"
+        },
+        {
+          "name": "Githzerai Psionics",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "WIS spellcasting, spell gates, long-rest pools, no components, and invisible Mage Hand only for the psionic source.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, Gith Traits; Wizards’ Rrakkma pregenerated character sheets",
+          "spell": "Mage Hand"
+        },
+        {
+          "name": "Githzerai Psionics",
+          "level": 3,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "WIS spellcasting, spell gates, long-rest pools, no components, and invisible Mage Hand only for the psionic source.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, Gith Traits; Wizards’ Rrakkma pregenerated character sheets",
+          "spell": "Shield"
+        },
+        {
+          "name": "Githzerai Psionics",
+          "level": 5,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "WIS spellcasting, spell gates, long-rest pools, no components, and invisible Mage Hand only for the psionic source.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, Gith Traits; Wizards’ Rrakkma pregenerated character sheets",
+          "spell": "Detect Thoughts"
         }
       ]
     },
@@ -954,8 +1069,10 @@
         {
           "name": "Shifting (Eberron)",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "One-minute duration, minimum temporary HP with a negative Constitution modifier, early ending, and recharge on a short or long rest.",
+          "sourceLocation": "Eberron: Rising from the Last War, p. 34, Shifter Traits"
         }
       ]
     },
@@ -968,8 +1085,10 @@
         {
           "name": "Beasthide Shifter",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Athletics proficiency, additional temporary HP die, and +1 AC while shifted.",
+          "sourceLocation": "Eberron: Rising from the Last War, p. 34, Shifter Traits"
         }
       ]
     },
@@ -982,8 +1101,10 @@
         {
           "name": "Longtooth Shifter",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Intimidation proficiency and piercing bonus-action unarmed strike while shifted.",
+          "sourceLocation": "Eberron: Rising from the Last War, p. 34, Shifter Traits"
         }
       ]
     },
@@ -996,8 +1117,10 @@
         {
           "name": "Swiftstride Shifter",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Acrobatics proficiency and +10 ft walking speed while shifted. Reaction timing and movement are confirmed at the table.",
+          "sourceLocation": "Eberron: Rising from the Last War, p. 34, Shifter Traits"
         }
       ]
     },
@@ -1010,8 +1133,10 @@
         {
           "name": "Wildhunt Shifter",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Survival proficiency and Wisdom check advantage while shifted. Incoming attack advantage and distance are resolved at the table.",
+          "sourceLocation": "Eberron: Rising from the Last War, p. 34, Shifter Traits"
         }
       ]
     },
@@ -1050,6 +1175,13 @@
           "sourceReview": "primary_rule_checked",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "All three modes, bonus damage limit per confirmed turn, short/long rests, and expiry. Nearby targets and fear are resolved at the table."
+        },
+        {
+          "name": "Species size",
+          "level": 1,
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Fixed/allowed size validated in character generation. A Small human choice survives save reload and level rebuild."
         }
       ]
     },
@@ -1272,6 +1404,13 @@
           "level": 1,
           "sourceReview": "catalog_inventory",
           "runtimeReview": "pending"
+        },
+        {
+          "name": "Species size",
+          "level": 1,
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Fixed/allowed size validated in character generation. A Small human choice survives save reload and level rebuild."
         }
       ]
     },
@@ -1383,8 +1522,16 @@
         {
           "name": "Gnomish Cunning",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Intelligence, Wisdom and Charisma save advantage follows the 2024 trait. Legacy Gnome Cunning retains the magical-effect requirement."
+        },
+        {
+          "name": "Species size",
+          "level": 1,
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Fixed/allowed size validated in character generation. A Small human choice survives save reload and level rebuild."
         }
       ]
     },
@@ -1412,8 +1559,9 @@
         {
           "name": "Rock Gnome Lineage",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Clockwork creation, chosen function, activation, saved-state persistence, limit of three, removal and expiration. Effect placement and environment are resolved at the table."
         }
       ]
     },
@@ -1438,8 +1586,16 @@
         {
           "name": "Powerful Build",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Carrying capacity and a confirmed Athletics or Acrobatics check to escape Grappled."
+        },
+        {
+          "name": "Species size",
+          "level": 1,
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Fixed/allowed size validated in character generation. A Small human choice survives save reload and level rebuild."
         }
       ]
     },
@@ -1553,14 +1709,22 @@
         {
           "name": "Luck",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Natural-one reroll is logged and can be disabled. Weapon Heavy penalty uses revised ability score requirement."
         },
         {
           "name": "Naturally Stealthy",
           "level": 1,
           "sourceReview": "catalog_inventory",
           "runtimeReview": "pending"
+        },
+        {
+          "name": "Species size",
+          "level": 1,
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Fixed/allowed size validated in character generation. A Small human choice survives save reload and level rebuild."
         }
       ]
     },
@@ -1587,6 +1751,13 @@
           "level": 1,
           "sourceReview": "catalog_inventory",
           "runtimeReview": "pending"
+        },
+        {
+          "name": "Species size",
+          "level": 1,
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Fixed/allowed size validated in character generation. A Small human choice survives save reload and level rebuild."
         }
       ]
     },
@@ -1614,6 +1785,13 @@
           "sourceReview": "catalog_inventory",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "existing 0 HP gate and recovery to 1 HP"
+        },
+        {
+          "name": "Species size",
+          "level": 1,
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Fixed/allowed size validated in character generation. A Small human choice survives save reload and level rebuild."
         }
       ]
     },
@@ -1633,6 +1811,13 @@
           "level": 1,
           "sourceReview": "catalog_inventory",
           "runtimeReview": "pending"
+        },
+        {
+          "name": "Species size",
+          "level": 1,
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Fixed/allowed size validated in character generation. A Small human choice survives save reload and level rebuild."
         }
       ]
     },

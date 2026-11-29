@@ -992,6 +992,174 @@ const { chromium } = require("playwright");
     assert.deepEqual([openSubclassAudit.restrict,openSubclassAudit.known,openSubclassAudit.dragonOption,openSubclassAudit.dragonPrepared],["snakes only",true,true,false]);
     assert.deepEqual([openSubclassAudit.before,openSubclassAudit.after],[[true,false,false],[true,false,true]]);
     assert.ok(openSubclassAudit.huntList.some(([name,lv])=>/bloodbound/i.test(name)&&lv===1));
+    const speciesTraits=await page.evaluate(()=>{
+      const build=(ed,race,sub,level=1)=>pcEnsure(generateCharacter({
+        seed:"SPECIES-TRAITS",ed,race,sub,level,cls:"Fighter",bg:"Sage",subclass:"none"
+      }));
+      const shifts=[];
+      for(const [sub,skill] of Object.entries(EBERRON_SHIFTER_SKILLS)){
+        const c=build("2014","Shifter",sub,3);
+        c.scores.con=2;pcRecompute(c);
+        const activation=actRun(c,EBERRON_SHIFTING);
+        const effects=pcFx(c), temp=c.hpTemp;
+        const skillGranted=c.skills.some(s=>s.s===skill&&s.p);
+        const advantage=rollState(c,"check","wis").adv.includes("Wildhunt Shifting");
+        const use=c.used.eberronShift;
+        const ended=actRun(c,EBERRON_SHIFTING);
+        const unavailable=actRun(c,EBERRON_SHIFTING);
+        pcRest(c,"short");
+        const recovered=actRun(c,EBERRON_SHIFTING);
+        c.speciesFormUntil=Date.now()-1;
+        syncSpeciesForm(c);
+        shifts.push({sub,activation,temp,skillGranted,advantage,use,ended,unavailable,recovered,
+          expired:!c.active[EBERRON_SHIFTING],ac:effects.ac,speed:effects.speed,bite:effects.attacks[0]?.die||null});
+      }
+      const rock=build("2024","Gnome","Rock Gnome");
+      const legalSaves=["int","wis","cha"].every(ab=>rollState(rock,"save",ab).adv.includes("Gnomish Cunning"));
+      const strength=rollState(rock,"save","str").adv.includes("Gnomish Cunning");
+      const legacy=build("2014","Gnome","Rock Gnome");
+      const legacySave=rollState(legacy,"save","int").adv.includes("Gnomish Cunning");
+      const first=actRun(rock,"Build a clockwork device","ignite");
+      actRun(rock,"Build a clockwork device","extinguish");
+      actRun(rock,"Build a clockwork device","image");
+      const cap=actRun(rock,"Build a clockwork device","clean");
+      const reload=pcEnsure(JSON.parse(JSON.stringify(rock)));
+      const [a,b,d]=clockworkDevices(reload);
+      const effects=[a,b,d].map(device=>actRun(reload,"Activate a clockwork device",device.id));
+      const expires=Math.round((a.until-Date.now())/3600000);
+      actRun(reload,"Remove a clockwork device",b.id);
+      reload.rockGnomeDevices[0].until=Date.now()-1;
+      syncClockworkDevices(reload);
+      pcRest(reload,"short");
+      const short=clockworkDevices(reload).length;
+      pcRest(reload,"long");
+      const long=clockworkDevices(reload).length;
+      rock.sub="Forest Gnome";
+      syncClockworkDevices(rock);
+      const dropped=!rock.rockGnomeDevices;
+      const speedPen=["2014","2024"].map(ed=>{
+        const c=build(ed,"Dwarf",ed==="2014"?"Hill Dwarf":null);
+        c.scores.str=8;c.inv=[{id:"armor",n:"Plate Armor",qty:1,eq:true}];pcRecompute(c);
+        return pcAC(c).speedPen;
+      });
+      return {shifts,legalSaves,strength,legacySave,first,cap,effects,expires,short,long,dropped,speedPen};
+    });
+    for(const shift of speciesTraits.shifts){
+      assert.match(shift.activation,/active for 1 minute/);
+      assert.equal(shift.use,1);
+      assert.ok(shift.skillGranted);
+      assert.equal(shift.advantage,shift.sub==="Wildhunt Shifter");
+      if(shift.sub==="Beasthide Shifter")assert.ok(shift.temp>=2&&shift.temp<=7);
+      else assert.equal(shift.temp,1);
+      assert.match(shift.ended,/ended/);
+      assert.match(shift.unavailable,/Not enough/);
+      assert.match(shift.recovered,/active for 1 minute/);
+      assert.equal(shift.expired,true);
+    }
+    assert.deepEqual(speciesTraits.shifts[0].ac,[[1,"Beasthide"]]);
+    assert.equal(speciesTraits.shifts[1].bite,"1d6");
+    assert.deepEqual(speciesTraits.shifts[2].speed,[[10,"Swiftstride"]]);
+    assert.deepEqual([speciesTraits.legalSaves,speciesTraits.strength,speciesTraits.legacySave],[true,false,false]);
+    assert.match(speciesTraits.first,/AC 5, 1 HP/);
+    assert.equal(speciesTraits.cap,"");
+    assert.match(speciesTraits.effects[0],/Light a candle/);
+    assert.match(speciesTraits.effects[1],/Put out a candle/);
+    assert.match(speciesTraits.effects[2],/illusory image/);
+    assert.deepEqual([speciesTraits.expires,speciesTraits.short,speciesTraits.long,speciesTraits.dropped],[8,1,0,true]);
+    assert.deepEqual(speciesTraits.speedPen,[0,10]);
+    const training=await page.evaluate(()=>{
+      const build=(race,sub,ed="2014",cls="Wizard",level=5,opts={})=>pcEnsure(generateCharacter({
+        seed:"SPECIES-TRAINING",race,sub,ed,cls,level,bg:"Sage",subclass:"none",...opts
+      }));
+      const yanki=build("Gith","Githyanki");
+      const profession=yanki.skills.find(skill=>!skill.p).s;
+      yanki.choices={"Decadent Mastery proficiency":[profession],"Decadent Mastery language":["Dwarvish"]};
+      pcRecompute(yanki);
+      const earned=yanki.skills.find(skill=>skill.s===profession);
+      const notClass=earned.p&&earned.decadentGranted&&!pcKeep(yanki).keepSkills.includes(profession);
+      const languages=profInfo(yanki).langs;
+      const longsword=eqProficient(yanki,{cat:"Martial Melee",n:"Longsword",st:[]});
+      const armor=[...armorTraining(yanki)];
+      const jump=spellOf("2014","Jump"),jumpSource=spellPreparationSources(yanki,jump.n).find(x=>x.kind==="species");
+      const jumpPreview=castPreview(yanki,jump,jumpSource.free);
+      const hand=spellOf("2014","Mage Hand");
+      yanki.prepared.push({ed:"2014",n:hand.n,l:0});syncGrantedSpells(yanki);
+      const casting=spellCastSources(yanki,hand,"free","2014").map(({source,key})=>
+        [source.kind,castPreview(yanki,hand,"free","2014",key).includes("invisible")]);
+      yanki.sub="Githzerai";
+      syncGrantedSpells(yanki);pcRecompute(yanki);
+      const psionicGates=["Githyanki","Githzerai"].map(sub=>[1,3,5].map(level=>{
+        const c=build("Gith",sub,"2014","Wizard",level);
+        return c.prepared.filter(p=>p.sources?.some(g=>g.kind==="species")).map(p=>p.n);
+      }));
+      const removed=!yanki.skills.find(skill=>skill.s===profession).p&&!armorTraining(yanki).size&&!eqProficient(yanki,{cat:"Martial Melee",n:"Longsword",st:[]});
+      const mental=rollState(yanki,"save","wis",{speciesSaveContext:"frightened"}).adv.includes("Mental Discipline");
+      const mentalGeneric=rollState(yanki,"save","wis").adv.includes("Mental Discipline");
+      const shield=spellOf("2014","Shield"),shieldSource=spellPreparationSources(yanki,shield.n).find(x=>x.kind==="species");
+      yanki.used={[shieldSource.free]:1};
+      pcRest(yanki,"short");const usedShort=yanki.used[shieldSource.free];
+      pcRest(yanki,"long");const usedLong=yanki.used[shieldSource.free];
+      const dwarf=build("Dwarf","Hill Dwarf");
+      dwarf.choices={"Dwarven tool proficiency":["Mason's tools"]};
+      const tool=profInfo(dwarf).tools.includes("Mason's tools (species)");
+      const warhammer=eqProficient(dwarf,{cat:"Martial Melee",n:"Warhammer",st:[]});
+      actRun(dwarf,"Stonework History check","stone");const stone=dwarf.rollLog[0].bonus===dwarf.mods.int+2*dwarf.prof;
+      const goliath=build("Goliath","Cloud Giant","2024","Fighter",5);
+      goliath.conds={grappled:true};
+      actRun(goliath,"Escape a grapple","Acrobatics");
+      const grapple=goliath.rollLog[0].mode==="adv";
+      const strGoliath=rollState(goliath,"check","dex",{skill:"Acrobatics"}).adv.includes("Powerful Build");
+      const size=build("Human",null,"2024","Fighter",1,{speciesSize:"Small"});
+      const sizeChecks=[
+        ["Aasimar",null,"2024","Small","Small"],["Human",null,"2024","Small","Small"],["Tiefling","Infernal","2024","Small","Small"],
+        ["Elf","High Elf","2024","Small","Medium"],["Gnome","Forest Gnome","2024","Medium","Small"],
+        ["Goliath","Cloud Giant","2024","Small","Medium"],["Orc",null,"2024","Small","Medium"],
+        ["Aasimar","Protector Aasimar","2014","Small","Medium"],["Halfling","Lightfoot Halfling","2014","Medium","Small"]
+      ].every(([race,sub,ed,requested,expected])=>
+        characterSpeciesSize(build(race,sub,ed,"Fighter",1,{speciesSize:requested}))===expected);
+      const stored=pcEnsure(JSON.parse(JSON.stringify(size)));
+      pcLevelTo(stored,2);
+      const legacyHalfling=build("Halfling","Lightfoot Halfling","2014","Fighter");
+      const modernHalfling=build("Halfling",null,"2024","Fighter");
+      const heavy=c=>{
+        c.scores.str=16;c.inv=[{id:"heavy",n:"Greatsword",qty:1,eq:true}];pcRecompute(c);
+        return pcAttacks(c).find(a=>a.iid==="heavy").weaponDisadvantage||null;
+      };
+      const heavyReasons=[heavy(legacyHalfling),heavy(modernHalfling)];
+      const original=Math.random;
+      let luck,legacyLuck,declined,savage;
+      try{
+        const rolls=[0,.4,0,.2];
+        Math.random=()=>rolls.shift()??0;
+        luck=rollD20(modernHalfling,"Luck test",0,"check","int").keep;
+        legacyLuck=rollD20(legacyHalfling,"Legacy Luck test",0,"check","int").keep;
+        modernHalfling.halflingLuck=false;
+        declined=rollD20(modernHalfling,"Decline luck",0,"check","int").keep;
+        const orc=build("Half-Orc",null,"2014","Fighter");
+        rollDamage(orc,"Critical test",{iid:"axe",melee:true,dmg:"2d6+2"},true);
+        savage=orc.rollLog[0].total;
+      }finally{Math.random=original;}
+      return {notClass,languages,longsword,armor,jumpPreview,casting,removed,mental,mentalGeneric,usedShort,usedLong,
+        githzeraiAbility:spellCaster(yanki,shield,shieldSource.free).ab,psionicGates,
+        tool,warhammer,stone,grapple,strGoliath,sizeChecks,size:characterSpeciesSize(stored),heavyReasons,luck,legacyLuck,declined,savage};
+    });
+    assert.ok(training.notClass&&training.longsword&&training.removed);
+    assert.deepEqual(training.languages,["Common","Gith","Dwarvish"]);
+    assert.deepEqual(training.armor,["light","medium"]);
+    assert.match(training.jumpPreview,/no components/);
+    assert.deepEqual(training.casting,[["species",true],["class",false]]);
+    assert.deepEqual(training.psionicGates,[
+      [["Mage Hand"],["Mage Hand","Jump"],["Mage Hand","Jump","Misty Step"]],
+      [["Mage Hand"],["Mage Hand","Shield"],["Mage Hand","Shield","Detect Thoughts"]]
+    ]);
+    assert.deepEqual([training.mental,training.mentalGeneric,training.usedShort,training.usedLong,training.githzeraiAbility],[true,false,1,0,"wis"]);
+    assert.ok(training.tool&&training.warhammer&&training.stone&&training.grapple&&!training.strGoliath);
+    assert.equal(training.size,"Small");
+    assert.equal(training.sizeChecks,true);
+    assert.match(training.heavyReasons[0],/Small or Tiny/);
+    assert.equal(training.heavyReasons[1],null);
+    assert.deepEqual([training.luck,training.legacyLuck,training.declined,training.savage],[9,5,1,7]);
+    console.log("PASS Shifter and Gnome devices, Gith training and psionics, species saves, size and weapon rules");
     const sporesSpawn=await page.evaluate(()=>{
       const c=pcEnsure(generateCharacter({seed:"SPORES-CORPSES",ed:"2014",cls:"Druid",level:6,subclass:"Circle of Spores",race:"Human",bg:"Sage"}));
       c.scores.wis=16;pcRecompute(c);PCS.roster.push(c);RC.id=c.id;renderRosterMain();

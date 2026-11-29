@@ -106,8 +106,8 @@ const BOOK_LINEAGES_2014 = {
   ]
 };
 Object.assign(PC_RACES["2014"], {
-  Aasimar: { src: "vgm", asi: { cha: 2 }, speed: 30, term: "Subrace", subs: {}, traits: ["Darkvision 60 ft", "Celestial Resistance (2014)", "Healing Hands (2014)", "Light Bearer (2014)"] },
-  Gith: { src: "mtf", asi: { int: 1 }, speed: 30, term: "Subrace", subs: {}, traits: [] },
+  Aasimar: { src: "vgm", asi: { cha: 2 }, speed: 30, term: "Subrace", subs: {}, languages:["Celestial"], traits: ["Darkvision 60 ft", "Celestial Resistance (2014)", "Healing Hands (2014)", "Light Bearer (2014)"] },
+  Gith: { src: "mtf", asi: { int: 1 }, speed: 30, term: "Subrace", subs: {}, traits: [], languages:["Gith"] },
   Genasi: { src: "mpmm", asi: {}, speed: 30, term: "Elemental lineage", subs: {}, traits: ["Darkvision 60 ft"] },
   Shifter: { src: "erlw", asi: {}, speed: 30, term: "Subrace", subs: {}, traits: ["Darkvision 60 ft", "Shifting (Eberron)"] }
 });
@@ -118,8 +118,8 @@ Object.assign(BOOK_LINEAGES_2014, {
     ["Fallen Aasimar", "vgm", { str: 1 }, "From level 3, use an action once per long rest to transform for 1 minute. Other creatures within 10 ft that can see you make a Charisma save against DC 8 + proficiency bonus + Charisma modifier or become frightened of you until your next turn ends. Once on each of your turns, add necrotic damage equal to your level to a target damaged by your attack or spell. End it early as a bonus action."]
   ],
   Gith: [
-    ["Githyanki", "mtf", { str: 2 }, "Gain light and medium armor and training with shortswords, longswords, and greatswords. Choose one skill or tool and a language. Gain invisible Mage Hand, Jump at level 3, and Misty Step at level 5."],
-    ["Githzerai", "mtf", { wis: 2 }, "Gain advantage against being charmed or frightened. Gain invisible Mage Hand, Shield at level 3, and Detect Thoughts at level 5."]
+    ["Githyanki", "mtf", { str: 2 }, "Gain light and medium armor and training with shortswords, longswords, and greatswords. Choose one skill or tool and a language. Cast invisible Mage Hand with Intelligence. From levels 3 and 5, you can respectively cast Jump and Misty Step once each per long rest. These psionics require no components."],
+    ["Githzerai", "mtf", { wis: 2 }, "Gain advantage against being charmed or frightened. Cast invisible Mage Hand with Wisdom. From levels 3 and 5, you can respectively cast Shield and Detect Thoughts once each per long rest. These psionics require no components."]
   ],
   Genasi: [
     ["Air Genasi", "mpmm", {}, "Choose Intelligence, Wisdom, or Charisma as your innate spellcasting ability. Walk 35 ft, resist lightning, and hold your breath indefinitely while conscious. Learn Shocking Grasp. Gain Feather Fall at level 3 and Levitate at level 5."],
@@ -130,15 +130,22 @@ Object.assign(BOOK_LINEAGES_2014, {
   Shifter: [
     ["Beasthide Shifter", "erlw", { con: 2, str: 1 }, "Gain Athletics proficiency. While shifted, gain an extra 1d6 temporary HP and +1 AC."],
     ["Longtooth Shifter", "erlw", { str: 2, dex: 1 }, "Gain Intimidation proficiency. While shifted, you can bite as a bonus action for 1d6 + Strength modifier piercing damage."],
-    ["Swiftstride Shifter", "erlw", { dex: 2, cha: 1 }, "Gain Acrobatics proficiency. While shifted, gain 10 ft speed and can use your reaction to move away without opportunity attacks when an enemy ends its turn nearby."],
-    ["Wildhunt Shifter", "erlw", { wis: 2, dex: 1 }, "Gain Survival proficiency. While shifted, gain advantage on Wisdom checks and prevent nearby creatures from making attacks against you with advantage unless you are incapacitated."]
+    ["Swiftstride Shifter", "erlw", { dex: 2, cha: 1 }, "Gain Acrobatics proficiency. While shifted, gain 10 ft speed and can use your reaction to move away without opportunity attacks when any creature ends its turn within 5 ft. You can move up to 10 ft."],
+    ["Wildhunt Shifter", "erlw", { wis: 2, dex: 1 }, "Gain Survival proficiency. While shifted, gain advantage on Wisdom checks and prevent creatures within 30 ft from gaining advantage on attacks against you unless you are incapacitated."]
   ]
 });
+const EBERRON_SHIFTING = "Shifting (Eberron)";
+const EBERRON_SHIFTER_SKILLS = {
+  "Beasthide Shifter":"Athletics", "Longtooth Shifter":"Intimidation",
+  "Swiftstride Shifter":"Acrobatics", "Wildhunt Shifter":"Survival"
+};
 const BOOK_LINEAGE_TRAITS = {
+  "Dwarven Combat Training":"You are proficient with the battleaxe, handaxe, light hammer, and warhammer.",
+  "Dwarven Tool Proficiency":"Choose proficiency with one of smith's tools, brewer's supplies, or mason's tools.",
   "Celestial Resistance (2014)": "You resist necrotic and radiant damage.",
   "Healing Hands (2014)": "As an action once per long rest, touch a creature and restore hit points equal to your level.",
   "Light Bearer (2014)": "You know the Light cantrip. Charisma is your spellcasting ability for it.",
-  "Shifting (Eberron)": "Once per short or long rest, use a bonus action to shift for up to one minute and gain temporary hit points equal to your level plus Constitution modifier."
+  "Shifting (Eberron)": "Once per short or long rest, use a bonus action to shift for up to one minute and gain temporary hit points equal to your level plus your Constitution modifier (minimum 1). End early as a bonus action."
 };
 for (const [race, lineages] of Object.entries(BOOK_LINEAGES_2014)) {
   for (const [name, src, asi, d] of lineages) {
@@ -151,6 +158,61 @@ for (const [race, lineages] of Object.entries(BOOK_LINEAGES_2014)) {
   }
 }
 const edOf = c => (c && c.ed) || "2014";
+const isLegacyGith=(c,lineage)=>edOf(c)==="2014"&&c.race==="Gith"&&c.sub===lineage;
+const SPECIES_SIZES={
+  "2014":{
+    Aasimar:["Medium"],Dragonborn:["Medium"],Dwarf:["Medium"],Elf:["Medium"],Genasi:["Medium","Small"],
+    Gith:["Medium"],Gnome:["Small"],"Half-Elf":["Medium"],"Half-Orc":["Medium"],Halfling:["Small"],
+    Human:["Medium"],Shifter:["Medium"],Tiefling:["Medium"]
+  },
+  "2024":{
+    Aasimar:["Medium","Small"],Dragonborn:["Medium"],Dwarf:["Medium"],Elf:["Medium"],Gnome:["Small"],
+    Goliath:["Medium"],Halfling:["Small"],Human:["Medium","Small"],Orc:["Medium"],Tiefling:["Medium","Small"]
+  }
+};
+function speciesSizeOptions(ed,race){return SPECIES_SIZES[ed]?.[race]||[];}
+function baseSpeciesSize(ed,race,choice){
+  const allowed=speciesSizeOptions(ed,race);
+  return allowed.includes(choice)?choice:allowed[0];
+}
+function characterSpeciesSize(c){
+  return speciesFormActive(c,"Large Form")?"Large":baseSpeciesSize(edOf(c),c.race,c.speciesSize);
+}
+function speciesSizeHTML(ed,race,selected,attribute){
+  const sizes=speciesSizeOptions(ed,race);
+  if(sizes.length<2)return sizes.length?`<span class="tag">Size: ${sizes[0]}</span>`:"";
+  const size=baseSpeciesSize(ed,race,selected);
+  return `<label>Species size<select ${attribute}>${sizes.map(n=>`<option ${size===n?"selected":""}>${n}</option>`).join("")}</select></label>`;
+}
+const SPECIES_SAVE_CONTEXTS={
+  charmed:"against being charmed",frightened:"against being frightened",
+  poisoned:"against being poisoned",poison:"against poison",magic:"against magic"
+};
+function speciesSaveSources(c,ab,context,traits=raceInfo(edOf(c),c.race,c.sub).traits){
+  const ed=edOf(c),sources=[];
+  if(context==="charmed"&&traits.includes("Fey Ancestry"))sources.push("Fey Ancestry");
+  if(context==="frightened"&&traits.includes("Brave"))sources.push("Brave");
+  if(["charmed","frightened"].includes(context)&&isLegacyGith(c,"Githzerai"))sources.push("Mental Discipline");
+  if(context==="poisoned"||context==="poison"&&ed==="2014"){
+    for(const trait of ["Dwarven Resilience","Stout Resilience"])if(traits.includes(trait))sources.push(trait);
+  }
+  if(context==="magic"&&ed==="2014"&&["int","wis","cha"].includes(ab)&&traits.includes("Gnome Cunning"))sources.push("Gnome Cunning");
+  return sources;
+}
+function speciesSaveOptions(c){
+  const traits=raceInfo(edOf(c),c.race,c.sub).traits;
+  return Object.entries(SPECIES_SAVE_CONTEXTS).flatMap(([context,label])=>
+    AB.filter(ab=>speciesSaveSources(c,ab,context,traits).length).map(ab=>[`${ab}:${context}`,`${AB_FULL[ab]} ${label}`]));
+}
+const giantBuild=c=>edOf(c)==="2024"&&c.race==="Goliath"&&c.traits?.includes("Powerful Build");
+function speciesWeaponTraining(c){
+  if(edOf(c)!=="2014")return [];
+  if(isLegacyGith(c,"Githyanki"))return ["Shortsword","Longsword","Greatsword"];
+  if(c.race==="Dwarf")return ["Battleaxe","Handaxe","Light Hammer","Warhammer"];
+  if(c.race==="Elf"&&["High Elf","Wood Elf"].includes(c.sub))return ["Longsword","Shortsword","Shortbow","Longbow"];
+  if(c.race==="Elf"&&c.sub==="Drow")return ["Rapier","Shortsword","Hand Crossbow"];
+  return [];
+}
 const raceList = ed => { const R = PC_RACES[ed] || PC_RACES["2014"]; return Object.keys(R).filter(x => !R[x].pend); };
 function raceInfo(ed, race, sub) {
   const B = (PC_RACES[ed] || PC_RACES["2014"])[race] || RACE_DATA[race] || { asi: {}, speed: 30, traits: [] };
@@ -162,7 +224,7 @@ function raceInfo(ed, race, sub) {
     if (S.plus1) { R.plus1 = S.plus1; R.plus1Any = !!S.plus1Any; }
     if (S.speed) R.speed = S.speed;
     if (S.flexible) R.flexible = true;
-    const shifterSkill = { "Beasthide Shifter": "Athletics", "Longtooth Shifter": "Intimidation", "Swiftstride Shifter": "Acrobatics", "Wildhunt Shifter": "Survival" }[sub];
+    const shifterSkill = ed==="2014"&&race==="Shifter"&&EBERRON_SHIFTER_SKILLS[sub];
     if (shifterSkill) R.skills.push(shifterSkill);
     if (S.extraSkills) R.extraSkills += S.extraSkills;
     if (S.hpLv) R.hpLv += S.hpLv;
@@ -289,7 +351,9 @@ Object.assign(FEAT_DESC, {
   "Stone's Endurance": "Reaction when damaged: reduce the damage by 1d12 + CON.", "Storm's Thunder": "Reaction when a creature within 60 ft damages you: deal it 1d8 thunder damage.",
   "Large Form": "At character level 5, use a bonus action to become Large if there is room. Gain advantage on Strength checks and increase your Speed by 10 feet. The form lasts up to 10 minutes and can be ended without an action. Once per long rest.",
   "Powerful Build": "Advantage to end being grappled; count as one size larger for carrying capacity.",
-  Luck: "When you roll a 1 on a d20 Test, reroll it and use the new roll.",
+  Luck: "When you roll a natural 1 on a D20 Test, you may reroll that die once and keep the new roll.",
+  "Halfling Nimbleness":"You can move through a larger creature’s space and must end your movement elsewhere.",
+  "Naturally Stealthy":"A creature at least one size larger than you can provide enough obscurity for you to try to Hide.",
   Resourceful: "Gain Heroic Inspiration whenever you finish a long rest.", Skillful: "Proficiency in one skill of your choice (included above).",
   Versatile: "Gain an Origin feat of your choice, such as Alert, Skilled or Tough.",
   "Adrenaline Rush": "Dash as a Bonus Action and gain temporary HP equal to your proficiency bonus. Uses equal your proficiency bonus and recover on either a short or long rest.",

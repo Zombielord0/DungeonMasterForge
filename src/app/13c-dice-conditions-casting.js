@@ -36,6 +36,7 @@ function rollState(c, kind, ab, o = {}) {
     if (on("invisible")) S.adv.push("invisible");
     if (ed === "2014" && n >= 3) S.dis.push("exhaustion");
     (o.tags || []).filter(t => /^advantage/.test(t)).forEach(t => S.adv.push(t.replace(/^advantage\s*/, "").replace(/[()]/g, "") || "advantage"));
+    (o.tags || []).filter(t=>/^disadvantage/.test(t)).forEach(t=>S.dis.push(t.replace(/^disadvantage\s*/, "").replace(/[()]/g,"")||"disadvantage"));
   }
   if (kind === "check" || kind === "init") {
     ["frightened", "poisoned"].forEach(k => { if (on(k)) S.dis.push(k); });
@@ -58,10 +59,16 @@ function rollState(c, kind, ab, o = {}) {
     if (ab === "str" && isActive(c, "Rage")) S.adv.push("Rage");
     if (o.conc && featTaken(c, "War Caster")) S.adv.push("War Caster");
     if(o.conc&&ab==="con"&&hasChoice(c,"Eldritch Invocations","mind"))S.adv.push("Eldritch Mind");
+    if(o.speciesSaveContext)S.adv.push(...speciesSaveSources(c,ab,o.speciesSaveContext));
   }
+  if(kind==="check"&&o.escapeGrapple&&giantBuild(c))S.adv.push("Powerful Build");
   if(ed==="2024"&&kind==="save"&&ab==="dex"&&classFeatureLevel(c,"Barbarian")>=2&&!COND_INCAP.some(on))S.adv.push("Danger Sense");
   if(kind==="save"&&ed==="2014"&&clsLv(c,"Artificer")>=20)S.pen+=artificerAttunedCount(c);
   if (ed === "2024" && n) S.pen = -2 * n;
+  if(kind==="save"&&ed==="2024"&&["int","wis","cha"].includes(ab)&&c.traits?.includes("Gnomish Cunning"))
+    S.adv.push("Gnomish Cunning");
+  if(kind==="check"&&ab==="wis"&&c.sub==="Wildhunt Shifter"&&speciesFormActive(c,EBERRON_SHIFTING))
+    S.adv.push("Wildhunt Shifting");
   if(kind==="check"||kind==="save"){
     if(kind==="check"&&ab==="str"&&speciesFormActive(c,"Large Form"))S.adv.push("Large Form");
     if(ab==="str"&&runeKnightEffect(c,"might"))S.adv.push("Giant’s Might");
@@ -85,15 +92,16 @@ function rollMark(c, kind, ab, o) {
 /* the roller */
 const ROLL = { mode: "normal", open: false };
 const d20 = () => 1 + Math.floor(Math.random() * 20);
+const hasHalflingLuck=c=>c.race==="Halfling"&&c.traits?.includes(edOf(c)==="2024"?"Luck":"Lucky");
 function rollLog(c, e) { c.rollLog = [{ t: Date.now(), ...e }, ...(c.rollLog || [])].slice(0, 30); pcPersist(); const d = $("#rollDock"); if (d) d.outerHTML = rollDockHTML(c); if (window.Portal && Portal.rolled) Portal.rolled(c, e); }
 /* signed in as a player: a tick in the roll dock shares rolls with the DM's activity feed (src/portal.js, Portal.rolled) */
 const SHARE_ROLLS_KEY = "dmforge.shareRolls";
 const rollShareHTML = () => window.Portal && Portal.cloud && !Portal.isDM() ? `<label class="check rd-share"><input type="checkbox" data-rdshare ${localStorage.getItem(SHARE_ROLLS_KEY) === "1" ? "checked" : ""}><span>Share my rolls with the DM</span></label>` : "";
 // The rolled die remains in the log. Reliable Talent applies to proficient skill checks,
  // not attacks, saves, initiative, or nonproficient ability checks. Tool checks remain manual.
-function skillCheckD20Floor(c,kind,skill,raw) {
+function skillCheckD20Floor(c,kind,skill,raw,proficient=false) {
   const level=clsLv(c,"Rogue"), qualifies=kind==="check"&&level>=(edOf(c)==="2024"?7:11)
-    &&(c.skills||[]).some(s=>s.s===skill&&(s.p||s.x));
+    &&(proficient||(c.skills||[]).some(s=>s.s===skill&&(s.p||s.x)));
   return qualifies?Math.max(10,raw):raw;
 }
 function rollD20(c, label, bonus, kind, ab, o = {}) {
@@ -102,13 +110,16 @@ function rollD20(c, label, bonus, kind, ab, o = {}) {
   ROLL.mode = "normal";
   const mode = S.adv.length && !S.dis.length ? "adv" : S.dis.length && !S.adv.length ? "dis" : "normal";
   if (S.fail) { rollLog(c, { label, total: "Fail", note: `automatically fails (${S.fail})`, fail: true }); toast(`${label}: automatically fails (${S.fail})`); return { fail: true }; }
-  const dice = mode === "normal" ? [d20()] : [d20(), d20()], raw = mode === "adv" ? Math.max(...dice) : mode === "dis" ? Math.min(...dice) : dice[0];
+  const dice = mode === "normal" ? [d20()] : [d20(), d20()];
+  const naturalOne=hasHalflingLuck(c)&&c.halflingLuck!==false?dice.indexOf(1):-1;
+  const lucky=naturalOne<0?null:(dice[naturalOne]=d20());
+  const raw = mode === "adv" ? Math.max(...dice) : mode === "dis" ? Math.min(...dice) : dice[0];
   const starFloor=raw<10&&((kind==="check"&&["int","wis"].includes(ab))||(kind==="save"&&ab==="con"&&o.conc))&&starryForm(c)==="dragon";
-  const keep=starFloor?10:skillCheckD20Floor(c,kind,o.skill,raw);
+  const keep=starFloor?10:skillCheckD20Floor(c,kind,o.skill,raw,o.proficient);
   const ordinary=keep+bonus+S.pen;
   const indomitable=classFeatureLevel(c,"Barbarian")>=18&&ab==="str"&&(kind==="check"||edOf(c)==="2024"&&kind==="save");
   const total=indomitable?Math.max(ordinary,+c.scores.str||0):ordinary, crit = raw >= (o.crit || 20), fumble = raw === 1;
-  const why = [...S.adv.map(x => "adv: " + x), ...S.dis.map(x => "dis: " + x), ...(keep!==raw?[`${starFloor?"Starry Form (Dragon)":"Reliable Talent"}: ${raw} treated as ${keep}`]:[]),...(total!==ordinary?["Indomitable Might: total raised to Strength score"]:[])].join(", ");
+  const why = [...S.adv.map(x => "adv: " + x), ...S.dis.map(x => "dis: " + x), ...(lucky!=null?[`Halfling Luck: rerolled 1 to ${lucky}`]:[]), ...(keep!==raw?[`${starFloor?"Starry Form (Dragon)":"Reliable Talent"}: ${raw} treated as ${keep}`]:[]),...(total!==ordinary?["Indomitable Might: total raised to Strength score"]:[])].join(", ");
   rollLog(c, { label, d: dice, keep, bonus: bonus + S.pen, total, mode, crit: kind === "attack" && crit, fumble: kind === "attack" && fumble, nat20: keep === 20, note: why });
   toast(`${label}: ${total}${dice.length > 1 ? ` (${dice.join(" / ")}${mode === "adv" ? ", advantage" : ", disadvantage"})` : ` (d20 ${keep})`}${kind === "attack" && crit ? " — critical hit!" : kind === "attack" && fumble ? " — miss" : ""}`);
   return { total, keep, crit, fumble, mode };
@@ -118,6 +129,13 @@ function rollDamage(c, label, a, crit) {
   const parts = [String(a.dmg), ...(a.extra || []).map(x => (String(x).match(/^\+?\s*(\d+d\d+|\d+)/) || [])[1]).filter(Boolean)];
   let total = 0; const txt = [];
   parts.forEach(p => { const mm = p.replace(/\s+/g, "").match(/^(\d*)d(\d+)([+-]\d+)?$/); if (mm) { const r = rollDice(`${(+mm[1] || 1) * (crit ? 2 : 1)}d${mm[2]}${mm[3] || ""}`); total += r.total; txt.push(r.text.split(": ").slice(1).join(": ") || r.text); } else if (+p) { total += +p; txt.push(String(+p)); } });
+  const savage=crit&&edOf(c)==="2014"&&c.race==="Half-Orc"&&a.iid&&a.melee&&c.traits?.includes("Savage Attacks")
+    &&String(a.dmg).match(/^\d*d(\d+)/);
+  if(savage){
+    const extra=rollDice("1d"+savage[1]);
+    total+=extra.total;
+    txt.push("Savage Attacks: "+extra.text);
+  }
   total = Math.max(0, total);
   rollLog(c, { label, total, note: `${crit ? "critical: dice doubled · " : ""}${txt.join(" · ")}`, dmg: true });
   toast(`${label}: ${total} damage${crit ? " (critical)" : ""}`);
@@ -128,7 +146,9 @@ function rollDockHTML(c) {
   return `<div class="roll-dock ${ROLL.open ? "open" : ""}" id="rollDock" aria-label="Dice rolls">
     <div class="rd-head"><button type="button" class="btn sm" data-rdtoggle aria-expanded="${ROLL.open}">🎲 Rolls${L.length ? ` · ${esc(String(L[0].total))}` : ""}</button>
       <div class="seg rd-mode" role="radiogroup" aria-label="Next roll">${[["normal", "Normal"], ["adv", "Adv."], ["dis", "Dis."]].map(([v, l]) => `<label class="opt"><input type="radio" name="rollMode" value="${v}" ${ROLL.mode === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</div></div>
-    ${ROLL.open ? rollShareHTML() : ""}${ROLL.open ? `<ol class="rd-list">${L.length ? L.map(e => `<li class="${e.crit || e.nat20 ? "crit" : ""} ${e.fumble ? "fumble" : ""}"><span class="rd-t">${new Date(e.t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span> <b>${esc(e.label)}</b> <span class="rd-total">${esc(String(e.total))}</span>${e.d ? `<small>d20 ${esc(e.d.join(" / "))}${e.bonus ? ` ${esc(sgn(e.bonus))}` : ""}${e.mode && e.mode !== "normal" ? (e.mode === "adv" ? " · advantage" : " · disadvantage") : ""}</small>` : ""}${e.note ? `<small>${esc(e.note)}</small>` : ""}</li>`).join("") : `<li class="muted">Click a skill, save, ability, initiative or attack to roll.</li>`}</ol>${L.length ? `<button type="button" class="btn sm" data-rdclear style="margin-top:6px">Clear</button>` : ""}` : ""}</div>`;
+    ${ROLL.open ? rollShareHTML() : ""}
+    ${ROLL.open&&hasHalflingLuck(c)?`<label class="check rd-share"><input type="checkbox" data-halfling-luck ${c.halflingLuck!==false?"checked":""}><span>Reroll a natural 1 with Halfling Luck</span></label>`:""}
+    ${ROLL.open ? `<ol class="rd-list">${L.length ? L.map(e => `<li class="${e.crit || e.nat20 ? "crit" : ""} ${e.fumble ? "fumble" : ""}"><span class="rd-t">${new Date(e.t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span> <b>${esc(e.label)}</b> <span class="rd-total">${esc(String(e.total))}</span>${e.d ? `<small>d20 ${esc(e.d.join(" / "))}${e.bonus ? ` ${esc(sgn(e.bonus))}` : ""}${e.mode && e.mode !== "normal" ? (e.mode === "adv" ? " · advantage" : " · disadvantage") : ""}</small>` : ""}${e.note ? `<small>${esc(e.note)}</small>` : ""}</li>`).join("") : `<li class="muted">Click a skill, save, ability, initiative or attack to roll.</li>`}</ol>${L.length ? `<button type="button" class="btn sm" data-rdclear style="margin-top:6px">Clear</button>` : ""}` : ""}</div>`;
 }
 /* hit points: damage at 0 counts as a death save failure; dropping to 0 knocks you out; damage asks for a concentration save */
 function pcFellUnconscious(c){
@@ -293,7 +313,9 @@ function spellCaster(c, sp, how, ed = edOf(c), selected) {
     || eligible.find(g => g.kind === "feat" && !g.ritualOnly && !g.slotClass) || eligible[0];
   if (source?.kind === "species" || source?.kind === "feat" || source?.kind==="subclass"&&source.innate&&source.ab) {
     const ab = source.ab || (source.name === "Aasimar" ? "cha" : speciesSpellAbility(c));
-    return { cls: source.name, ab, dc: 8 + c.prof + c.mods[ab], atk: c.prof + c.mods[ab] };
+    const usePsionics=source.psionic&&(how===source.free&&source.free||sp.l===0&&how==="free");
+    return { cls: source.name, ab, dc: 8 + c.prof + c.mods[ab], atk: c.prof + c.mods[ab],
+      ...(usePsionics?{psionic:true}:{}) };
   }
   const caster=own.find(x => x.cls === source?.cls) || own.find(x => (sp.c || []).includes(x.cls) || (x.list && (sp.c || []).includes(x.list))) || own.find(x=>pcCastClasses(c).some(k=>k.cls===x.cls&&spellClassListEligible(c,sp,ed,k)&&(sp.l===0?k.cantrips:sp.l<=k.max))) || own[0] || { cls: "", ab: "int", dc: 8 + c.prof, atk: c.prof };
   return ed==="2024"&&baseClassOf(caster.cls)==="Sorcerer"&&isActive(c,"Innate Sorcery")&&(sp.c||[]).some(cls=>cls==="Sorcerer"||cls===caster.cls)?{...caster,dc:caster.dc+1,innateSorcery:true}:caster;
@@ -393,12 +415,16 @@ function feyTeleportOptions(c,sp,ed=edOf(c)){
   if(l>=3)out.push("Steps of the Fey: choose Refreshing Step (1d10 temporary HP to yourself or a visible creature within 10 ft) or Taunting Step (near departure, Wisdom save or disadvantage against others until your next turn)."+(l>=6?" You may instead use Disappearing Step (brief invisibility, ends on attack, damage or casting) or Dreadful Step (Wisdom save or 2d10 psychic within 5 ft of departure or arrival). Reaction casting after taking damage is available; confirm timing.":""));
   return out;
 }
+function psionicsCastNotes(caster,sp){
+  if(!caster.psionic)return [];
+  return ["Psionic casting uses no components.",...(sp.n==="Mage Hand"?["The summoned hand is invisible."]:[])];
+}
 function castPreview(c, sp, how, ed = edOf(c), selected) {
   const P = spellTweak(c, sp, spellPlan(sp)), K = spellCaster(c, sp, how, ed, selected), slot = castSlotLevel(c, sp, how, ed), up = Math.max(0, slot - sp.l);
   const spirit=summonSpiritDefinition(sp,ed);
   const subclassCast=summonSubclassCast(c,sp,ed);
   if(spirit&&!spellManualResolution(sp))return `At ${ordinal(slot)}: summon ${spirit.name}; resolve its stat block and attacks after casting${subclassCast?" · no material component; optional one-minute non-concentration cast":sp.co?" · needs concentration":""}.`;
-  const count = P.count + (P.countPer ? up : 0), parts = [];
+  const count = P.count + (P.countPer ? up : 0), parts = psionicsCastNotes(K,sp);
   if(["majestyStart","majestyRepeat"].includes(how))parts.push("Command as a Bonus Action; a creature Charmed by you automatically fails its save. Confirm timing and target.");
   if(arcaneWardCastEligible(c,sp,how,slot,ed))parts.push(arcaneWardExists(c)?"Restore up to "+2*slot+" Ward HP":"Optionally create an Arcane Ward ("+arcaneWardMax(c)+" HP)");
   if (spellManualResolution(sp) && sp.sv) parts.push(`${sp.sv.toUpperCase()} save DC ${K.dc}`);
@@ -509,6 +535,7 @@ function castGo() {
     if (grant.max !== Infinity) c.used[how] = (+c.used[how] || 0) + 1;
   }
   const notes = [`${c.name} casts ${sp.n}${sp.l ? ` at level ${slot}` : ""}${how === "ritual" ? " as a ritual" : ""}.`];
+  notes.push(...psionicsCastNotes(K,sp));
   if(selected)notes.push(`Cast as ${K.cls} using ${K.ab.toUpperCase()} (save DC ${K.dc}, attack ${sgn(K.atk)}).`);
   if(how==="soulFragment"){
     const fragment=demonFragmentCast(c,sp,ed);

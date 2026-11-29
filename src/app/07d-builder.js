@@ -141,6 +141,7 @@ function cbBody() {
   if (!CB.gender) CB.gender = "male";
   const preview = generateCharacter({ ...cbCharacterOptions(), seed: "builder-preview", level: CB.level, subclass: "none" });
   return `<div class="field"><label>Gender</label><div class="seg" role="radiogroup" aria-label="Gender">${GENDERS.map(([v, l]) => `<label class="opt"><input type="radio" name="cbGender" value="${v}" ${CB.gender === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</div></div>
+  ${speciesSizeHTML(CB.ed,CB.race,CB.speciesSize,"data-cb-size")}
   <div class="field"><label>Name</label><div class="row"><input type="text" data-cbname value="${esc(CB.name)}" placeholder="Random"><button class="btn" type="button" data-cbnamerand style="flex:0 0 auto" title="Random name">🎲</button></div></div>
   <div class="field row"><div><label>Level</label><input type="number" min="1" max="20" data-cblevel value="${CB.level}"></div><div><label>Alignment</label><select data-cbalign>${ALIGN.map(a => `<option ${CB.align === a ? "selected" : ""}>${a}</option>`).join("")}</select></div></div>
   <div class="sec"><div class="sec-h"><h3>Summary</h3></div>
@@ -165,7 +166,7 @@ function renderCB() {
 function cbCharacterOptions() {
   return {
     name: CB.name.trim().slice(0, 60), race: CB.race, ed: CB.ed, sub: CB.sub || "none", cls: CB.cls, bg: CB.bg,
-    gender: CB.gender, method: "custom", bonus: CB.ed === "2024" ? "flex" : CB.bonus,
+    gender: CB.gender, speciesSize:CB.speciesSize, method: "custom", bonus: CB.ed === "2024" ? "flex" : CB.bonus,
     custom: { base: cbBase(), skills: [...CB.skills], speciesSkill: cbSpeciesSkill() || undefined, align: CB.align,
       plus2: CB.bonus === "flex" || CB.ed === "2024" ? CB.plus2 : null,
       plus1: CB.bonus === "flex" || CB.ed === "2024" ? CB.plus1 : null,
@@ -197,6 +198,7 @@ function cbCreate() {
     if (b = t.closest("[data-cbrace]")) {
       const race = b.dataset.cbrace;
       const lineages = campaignLineageChoices(CB.ed, race);
+      if(CB.race!==race)delete CB.speciesSize;
       if (CB.race !== race || !lineages.includes(CB.sub)) CB.sub = lineages[0] || "";
       CB.race = race;
       if (cbR().flexible) CB.bonus = "flex";
@@ -240,7 +242,7 @@ function cbCreate() {
   out.addEventListener("keydown", e => { if (CB.on && (e.key === "Enter" || e.key === " ") && e.target.matches("[data-cbgo]")) { e.preventDefault(); e.target.click(); } });
   out.addEventListener("change", e => {
     if (!CB.on) return; const t = e.target;
-    if (t.name === "cbEd") { CB.ed = currentSourceRules()?.edition || t.value; if (!campaignRaceChoices(CB.ed).includes(CB.race)) { CB.race = ""; CB.sub = ""; } else { if (!campaignLineageChoices(CB.ed, CB.race).includes(CB.sub)) CB.sub = campaignLineageChoices(CB.ed, CB.race)[0] || ""; } if (CB.ed === "2024") CB.bonus = "flex"; renderCB(); }
+    if (t.name === "cbEd") { delete CB.speciesSize; CB.ed = currentSourceRules()?.edition || t.value; if (!campaignRaceChoices(CB.ed).includes(CB.race)) { CB.race = ""; CB.sub = ""; } else { if (!campaignLineageChoices(CB.ed, CB.race).includes(CB.sub)) CB.sub = campaignLineageChoices(CB.ed, CB.race)[0] || ""; } if (CB.ed === "2024") CB.bonus = "flex"; renderCB(); }
     else if (t.name === "cbMethod") { CB.method = t.value; if (CB.method === "array") { CB.pool = [15, 14, 13, 12, 10, 8]; CB.assignIdx = {}; CB.rolls = null; } else if (CB.method === "roll") { CB.pool = null; CB.assignIdx = {}; CB.rolls = null; } renderCB(); }
     else if (t.name === "cbBonus") { CB.bonus = t.value; renderCB(); }
     else if (t.name === "cbSpread") { CB.bgSpread = t.value; renderCB(); }
@@ -252,6 +254,7 @@ function cbCreate() {
     else if (t.dataset.cbman !== undefined) { CB.manual[t.dataset.cbman] = t.value; renderCB(); }
     else if (t.dataset.cblevel !== undefined) { CB.level = clamp(parseInt(t.value) || 1, 1, 20); t.value = CB.level; renderCB(); }
     else if (t.dataset.cbalign !== undefined) CB.align = t.value;
+    else if (t.hasAttribute("data-cb-size")&&speciesSizeOptions(CB.ed,CB.race).includes(t.value)) CB.speciesSize=t.value;
   });
   out.addEventListener("input", e => {
     if (!CB.on) return; const t = e.target;

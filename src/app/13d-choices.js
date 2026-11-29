@@ -253,6 +253,21 @@ function xgeFighterTrainingOptions(c){
   return [...opt3(skills),...FEATURE_CHOICE_LANGUAGES.map(name=>["language:"+name,name+" (language)"])];
 }
 const choiceList = (label, options, n = 1) => ({ label, n: () => n, opts: () => opt3(options) });
+CHOICES["Dwarven tool proficiency"]={
+  label:"Dwarven tool proficiency",n:c=>edOf(c)==="2014"&&c.race==="Dwarf"?1:0,
+  opts:()=>opt3(["Smith's tools","Brewer's supplies","Mason's tools"])
+};
+const LEGACY_GITH_TOOLS=[...ARTISAN,...INSTRUMENTS,"Disguise Kit","Forgery Kit","Herbalism Kit","Navigator's tools","Poisoner's Kit","Thieves' tools",
+  "Dice Set","Dragonchess Set","Playing Card Set","Three-Dragon Ante Set","Land vehicles","Water vehicles"];
+function decadentMasteryOptions(c){
+  const skills=(c.skills||[]).filter(s=>!s.p||s.decadentGranted).map(s=>s.s);
+  return opt3([...skills,...LEGACY_GITH_TOOLS.map(tool=>["tool:"+tool,tool+" (tool)"])]);
+}
+CHOICES["Decadent Mastery proficiency"]={label:"One skill or tool from Decadent Mastery",n:c=>isLegacyGith(c,"Githyanki")?1:0,opts:decadentMasteryOptions};
+CHOICES["Decadent Mastery language"]={
+  label:"Language from Decadent Mastery",n:c=>isLegacyGith(c,"Githyanki")?1:0,
+  opts:()=>opt3(FEATURE_CHOICE_LANGUAGES.filter(language=>language!=="Common"))
+};
 const choiceSpellOptions = (c, filter) => {
   spLoad();
   return opt3([...new Set((SP.data[edOf(c)] || []).filter(s => !s.pend && filter(s)).map(s => s.n))].sort());
@@ -676,11 +691,13 @@ function pcRest(c, kind) {
     if(portentCount(c)){back.push(rollPortents(c,true));}else delete c.portent;
     if(c.createdSlots){delete c.createdSlots;back.push("Temporary spell slots expired");}
     if(artificerExpire(c))back.push("Tinker's Magic gear expired");
+    if(clockworkDevices(c).length)back.push("Rock Gnome clockwork devices expired");
     if(c.wildCompanionActive){delete c.wildCompanionActive;back.push("Wild Companion ended");}
     if((+c.divineInterventionCooldown||0)>0){c.divineInterventionCooldown=Math.max(0,Math.trunc(+c.divineInterventionCooldown)-1);if(c.divineInterventionCooldown>0){c.used.divineIntervention=1;const i=back.indexOf("Divine Intervention");if(i>=0)back.splice(i,1);}else{delete c.divineInterventionCooldown;c.used.divineIntervention=0;}}
   }
   Object.keys(c.active || {}).forEach(n => { if (!ACT[n] || ACT[n].kind !== "persist") { delete c.active[n]; c.fxEnded = true; } });
   syncSpeciesForm(c);
+  syncClockworkDevices(c,kind==="long");
   endStarryForm(c);
   delete c.formHp;
   pcACApply(c);

@@ -781,12 +781,14 @@ const SPECIES_FORMS={
   "Large Form":{race:"Goliath",resource:"large",level:5,minutes:10},
   "Celestial Revelation":{race:"Aasimar",resource:"crev",level:3,minutes:1},
   Stonecunning:{race:"Dwarf",resource:"stonecunning",level:1,minutes:10,uses:c=>c.prof},
+  [EBERRON_SHIFTING]:{ed:"2014",race:"Shifter",resource:"eberronShift",level:1,minutes:1,recharge:"short",
+    eligible:c=>Object.hasOwn(EBERRON_SHIFTER_SKILLS,c.sub)},
   ...Object.fromEntries(Object.entries(LEGACY_AASIMAR_FORMS).map(([name,form])=>[name,
     {...form,ed:"2014",race:"Aasimar",resource:"legacyRevelation",level:3,minutes:1}]))
 };
 function speciesFormAvailable(c,name){
   const form=SPECIES_FORMS[name];
-  return edOf(c)===(form.ed||"2024")&&c.race===form.race&&(!form.lineage||c.sub===form.lineage)&&totalLv(c)>=form.level;
+  return edOf(c)===(form.ed||"2024")&&c.race===form.race&&(!form.lineage||c.sub===form.lineage)&&(!form.eligible||form.eligible(c))&&totalLv(c)>=form.level;
 }
 function speciesFormActive(c,name){
   if(!c.active?.[name]||!speciesFormAvailable(c,name)||!(+c.speciesFormUntil>Date.now())||c.death?.dead)return false;
@@ -814,6 +816,72 @@ function legacyAasimarForm(c,name,mode){
   if(mode!=="shroud")return msg;
   const dc=8+c.prof+c.mods.cha;
   return msg+` Each other creature within 10 feet that can see you makes a DC ${dc} Charisma save. A creature that fails is frightened of you until the end of your next turn.`;
+}
+function eberronShift(c){
+  const base=Math.max(1,totalLv(c)+c.mods.con);
+  const extra=c.sub==="Beasthide Shifter"?rollDice("1d6").total:0;
+  giveTemp(c,base+extra);
+  return startSpeciesForm(c,EBERRON_SHIFTING)+` Temporary HP offered: ${base+extra}${extra?` (includes ${extra} from Beasthide)`:""}. Keep any higher amount already held.`;
+}
+function eberronShiftEffects(c){
+  if(c.sub==="Beasthide Shifter")return {ac:[1,"Beasthide"]};
+  if(c.sub==="Swiftstride Shifter")return {speed:[10,"Swiftstride"],notes:["When any creature finishes its turn within 5 feet of you, you can use a reaction to move up to 10 feet without provoking opportunity attacks."]};
+  if(c.sub==="Wildhunt Shifter")return {notes:["Wisdom checks have advantage. Unless you are incapacitated, attackers within 30 feet cannot gain advantage against you. Confirm distance at the table."]};
+  return {attacks:[{name:"Longtooth fangs (bonus action)",die:"1d6",hit:c.mods.str+c.prof,mod:c.mods.str,
+    ab:"str",type:"piercing",melee:true,unarmed:true,altNote:"A bonus-action unarmed strike using Strength."}]};
+}
+function speciesConditionalSave(c,selection){
+  const [ab,context]=selection.split(":");
+  const bonus=c.mods[ab]+(c.saves.includes(ab)?c.prof:0)+itemSaveBonus(c);
+  rollD20(c,`${AB_FULL[ab]} save ${SPECIES_SAVE_CONTEXTS[context]}`,bonus,"save",ab,{speciesSaveContext:context});
+  return "";
+}
+function grappleEscapeRoll(c,skill){
+  const entry=c.skills.find(s=>s.s===skill);
+  rollD20(c,`${skill} to escape a grapple`,entry.v,"check",entry.ab,{skill,escapeGrapple:true});
+  return "";
+}
+const CLOCKWORK_EFFECTS = {
+  sensory:["Harmless sensory effect","Produce the harmless sensory effect selected at creation, such as a brief sound or odor."],
+  ignite:["Light a fire","Light a candle, torch, or small campfire."],
+  extinguish:["Extinguish a fire","Put out a candle, torch, or small campfire."],
+  clean:["Clean an object","Instantly clean an object of up to one cubic foot."],
+  soil:["Soil an object","Instantly dirty an object of up to one cubic foot."],
+  chill:["Chill material","Chill up to one cubic foot of nonliving material for one hour."],
+  warm:["Warm material","Warm up to one cubic foot of nonliving material for one hour."],
+  flavor:["Flavor material","Apply the chosen flavor to up to one cubic foot of nonliving material for one hour."],
+  mark:["Make a mark","Display the chosen color, mark, or symbol on an object or surface for one hour."],
+  trinket:["Create a trinket","Produce the chosen hand-sized nonmagical trinket until the end of your next turn."],
+  image:["Create an image","Produce the chosen hand-sized illusory image until the end of your next turn."]
+};
+const revisedRockGnome=c=>edOf(c)==="2024"&&c.race==="Gnome"&&c.sub==="Rock Gnome";
+function clockworkDevices(c){
+  return revisedRockGnome(c)&&Array.isArray(c.rockGnomeDevices)
+    ?c.rockGnomeDevices.filter(d=>d&&typeof d.id==="string"&&d.until>Date.now()&&Object.hasOwn(CLOCKWORK_EFFECTS,d.effect)).slice(0,3):[];
+}
+function syncClockworkDevices(c,completedLongRest=false){
+  if(!c.rockGnomeDevices)return;
+  const devices=completedLongRest?[]:clockworkDevices(c);
+  if(devices.length)c.rockGnomeDevices=devices;
+  else delete c.rockGnomeDevices;
+}
+const clockworkDeviceChoices=c=>clockworkDevices(c).map((device,index)=>[device.id,`Device ${index+1} · ${CLOCKWORK_EFFECTS[device.effect][0]}`]);
+function createClockworkDevice(c,effect){
+  if(c.armorUntrained)return "Casting Prestidigitation requires armor and shield training.";
+  const devices=clockworkDevices(c);
+  if(devices.length>=3)return "Dismantle a device before making another.";
+  c.rockGnomeDevices=[...devices,{id:uid("clockwork"),effect,until:Date.now()+8*60*60*1000}];
+  return `Created a Tiny clockwork device: ${CLOCKWORK_EFFECTS[effect][0]}. AC 5, 1 HP, lasts eight hours. Confirm any design details now.`;
+}
+function useClockworkDevice(c,id){
+  const device=clockworkDevices(c).find(d=>d.id===id);
+  return device?`Activate the device with a touch. ${CLOCKWORK_EFFECTS[device.effect][1]}`:"That device has expired.";
+}
+function removeClockworkDevice(c,id){
+  const devices=clockworkDevices(c);
+  c.rockGnomeDevices=devices.filter(d=>d.id!==id);
+  syncClockworkDevices(c);
+  return "The clockwork device has been removed.";
 }
 function dragonbornBreathAction(c,choice){
   const breath=characterDragonBreath(c),shape=edOf(c)==="2024"?REVISED_BREATH_SHAPES[choice]:breath.shape;
@@ -903,7 +971,7 @@ function pcResources(c) {
   if(breath)add("breath","Breath Weapon",breath.max,breath.recharge);
   if (tr("Healing Hands")||tr("Healing Hands (2014)")) add("hhands", "Healing Hands", 1, "long");
   if (tr("Relentless Endurance")) add("relent", "Relentless Endurance", 1, "long");
-  for(const [name,spec] of Object.entries(SPECIES_FORMS))if(speciesFormAvailable(c,name))add(spec.resource,name,spec.uses?.(c)??1,"long");
+  for(const [name,spec] of Object.entries(SPECIES_FORMS))if(speciesFormAvailable(c,name))add(spec.resource,name,spec.uses?.(c)??1,spec.recharge||"long");
   if (tr("Adrenaline Rush")) add("adren", "Adrenaline Rush", prof, ed==="2024"&&c.race==="Orc"?"short":"long");
   if (giantBoon(c)) add("giant", "Giant Ancestry", prof, "long");
   if(ed==="2024"&&characterSubclassLevel(c,"Barbarian","Path of the Berserker")>=14)add("berserkerPresence","Intimidating Presence",1,"long");
@@ -1162,6 +1230,21 @@ function pcAbilities(c) {
     const when=revised&&["Intimidating Presence","Wholeness of Body","Holy Nimbus"].includes(f.f)?"Bonus action":S.when;
     add(f.f,when,S.text?S.text({...c,level:o.level}):desc,special||(S.res?subAblKey(f.f):S.uses==="channel"?channelKey(c,o.cls):S.uses),o.name);
   });
+  if(speciesSaveOptions(c).length)
+    add("Roll a conditional species save","Saving throw","Choose the ability and confirm the effect before rolling.",null,"Species");
+  if(ed==="2014"&&c.race==="Dwarf")
+    add("Stonework History check","Ability check","When identifying the origin of stonework, make a History check with twice your proficiency bonus.",null,"Stonecunning");
+  if(giantBuild(c)&&condOn(c,"grappled")&&!COND_INCAP.some(key=>condOn(c,key))&&!c.death?.dead)
+    add("Escape a grapple","Action","Roll Athletics or Acrobatics with advantage. Compare with the escape DC before clearing Grappled.",null,"Powerful Build");
+  if(revisedRockGnome(c)){
+    const devices=clockworkDevices(c);
+    if(!c.armorUntrained&&!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key))&&devices.length<3)
+      add("Build a clockwork device","10 minutes",`Cast Prestidigitation to build a Tiny device (AC 5, 1 HP). Choose its effect and confirm any design details when building. ${devices.length}/3 in use.`,null,"Rock Gnome");
+    if(devices.length){
+      add("Activate a clockwork device","Bonus action","Any creature can touch a device and activate its fixed effect.",null,"Rock Gnome");
+      add("Remove a clockwork device","Utilize action","Dismantle a device by touching it. You can also record its destruction here.",null,"Rock Gnome");
+    }
+  }
   for(const [name,spec] of Object.entries(SPECIES_FORMS)){
     if(speciesFormAvailable(c,name)&&(speciesFormActive(c,name)||!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key))))
       add(name,spec.lineage?(speciesFormActive(c,name)?"End as a bonus action":"Action"):"Bonus action",
@@ -2314,6 +2397,16 @@ const ACT = {
   }},
   "Begin Revelation turn":{kind:"instant",choices:[["turn","Confirm start of your next turn"]],use:c=>{delete c.revelationTurn;return "New Revelation turn started.";}},
 
+  "Roll a conditional species save":{kind:"instant",choices:speciesSaveOptions,use:speciesConditionalSave},
+  "Stonework History check":{kind:"instant",choices:[["stone","Confirm the origin of stonework"]],use:c=>{
+    rollD20(c,"Stonework History",c.mods.int+2*c.prof,"check","int",{skill:"History",proficient:true});
+    return "";
+  }},
+  "Escape a grapple":{kind:"instant",choices:[["Athletics","Strength (Athletics)"],["Acrobatics","Dexterity (Acrobatics)"]],use:grappleEscapeRoll},
+  [EBERRON_SHIFTING]:{kind:"toggle",start:eberronShift,fx:eberronShiftEffects},
+  "Build a clockwork device":{kind:"instant",choices:()=>Object.entries(CLOCKWORK_EFFECTS).map(([id,[label]])=>[id,label]),use:createClockworkDevice},
+  "Activate a clockwork device":{kind:"instant",choices:clockworkDeviceChoices,use:useClockworkDevice},
+  "Remove a clockwork device":{kind:"instant",choices:clockworkDeviceChoices,use:removeClockworkDevice},
   "Large Form": {kind:"toggle",choices:[["room","Confirm room to become Large"]],start:c=>startSpeciesForm(c,"Large Form"),
     fx:c=>speciesFormActive(c,"Large Form")?{speed:[10,"Large Form"],notes:["Large Form: your size is Large and your Strength checks have advantage."]}:{}},
   "Draconic Flight": {kind:"toggle",start:c=>startSpeciesForm(c,"Draconic Flight"),
