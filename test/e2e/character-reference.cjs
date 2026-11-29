@@ -1903,6 +1903,18 @@ const { chromium } = require("playwright");
     });
     for(const x of tomeVitalityAudit){for(const state of x.states)assert.deepEqual(state,[6,true,false,true,true,false,true]);assert.ok(x.keen&&x.labyrinth,x.ed);}
     console.log("PASS Tome of Heroes dormancy, Erina skill and Minotaur navigation");
+    const tomeFeyAudit=await page.evaluate(()=>{
+      const build=(ed,id,sub)=>{const race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="book-toh_"+id);return pcEnsure(generateCharacter({seed:"TOME-FEY",ed,race,sub,level:5,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      return ["2014","2024"].map(ed=>{
+        const d=build(ed,"drow","Delver"),h=build(ed,"darakhul","Halfling Heritage"),other=build(ed,"darakhul","Derro Heritage"),e={};
+        const saved=pcEnsure(JSON.parse(JSON.stringify(d)));
+        const blocked=fightAddCond({},e,{t:"pc",id:"drow-test",pc:saved},{k:"unconscious",cause:"magicalSleep"})===null&&!e.pcConds;
+        const action=pcAbilities(h).find(a=>a.name==="Ill Fortune"),damage=actRun(h,"Ill Fortune","miss");
+        return {ed,save:speciesSaveSources(saved,"wis","charmed").includes("Fey Ancestry"),sleep:!!speciesConditionProtection(saved,"unconscious","magicalSleep"),normal:!speciesConditionProtection(saved,"unconscious","other"),blocked,other:!speciesConditionProtection(other,"unconscious","magicalSleep"),fortune:!!action&&damage.amount===Math.max(2,2*h.mods.con)&&!pcAbilities(other).some(a=>a.name==="Ill Fortune")};
+      });
+    });
+    for(const x of tomeFeyAudit)for(const [key,value] of Object.entries(x))if(key!=="ed")assert.ok(value,x.ed+" "+key);
+    console.log("PASS Tome of Heroes Drow Fey Ancestry and Halfling Heritage Ill Fortune");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

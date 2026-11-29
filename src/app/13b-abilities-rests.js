@@ -1184,6 +1184,7 @@ function pcAbilities(c) {
     }
     if(tomeLineage(c,"gearforged","Gnome Chassis")&&c.hpCur!==""&&c.hpCur!=null&&+c.hpCur<c.hp/2)add("Quick Fix","Bonus action","While below half maximum HP, gain "+prof+" temporary HP; existing temporary HP does not stack.","tomeQuickFix","Gnome Chassis");
     if(tomeLineage(c,"gearforged","Kobold Chassis"))add("Clutch Aide","Bonus action","Take the Help action; resolve the eligible recipient and task at the table.",null,"Kobold Chassis");
+    if(tomeLineage(c,"darakhul","Halfling Heritage"))add("Ill Fortune","When attacked","When an attacker rolls a natural 20 against you, it must reroll and use the new roll. If that attack misses, it takes "+Math.max(2,2*m.con)+" necrotic damage.",null,"Halfling Heritage");
     if(tomeLineage(c,"darakhul","Dragonborn Heritage"))add("Corrupted Bite","Bonus action","Make one bite attack. On hit, add "+TLV+" necrotic damage. The use is spent even if the attack misses.","tomeCorruptedBite","Dragonborn Heritage");
     if(tomeLineage(c,"darakhul","Trollkin Heritage"))add("Regenerative Bite","Action","Make a bite attack against a non-undead, non-construct creature. On hit, heal half the damage actually dealt, rounded down (minimum 1).","tomeRegenerativeBite","Trollkin Heritage");
     if(tomeLineage(c,"darakhul","Ravenfolk"))add("Sudden Bite and Flight","Bonus action","If you surprise a creature in the first combat round, make a bite attack. On hit, you may immediately Dodge as a reaction.",null,"Ravenfolk Heritage");
@@ -2223,6 +2224,7 @@ const ACT = {
     const gained=giveTemp(c,c.prof);
     return gained?"Gain "+c.prof+" temporary HP.":"Keep your existing "+c.hpTemp+" temporary HP.";
   }},
+  "Ill Fortune":{kind:"instant",choices:[["reroll","Confirm attacker rolled a natural 20"],["miss","Confirm the required reroll missed"]],use:(c,ch)=>ch==="miss"?{title:"Ill Fortune",kind:"damage",amount:Math.max(2,2*c.mods.con),msg:"Necrotic damage to the attacker after the confirmed missed reroll."}:"The attacker rerolls its attack and must use the new result. Resolve the reroll with the original attack modifiers; if it misses, record Ill Fortune damage."},
   "Clutch Aide":{kind:"instant",choices:[["help","Confirm a legal Help action"]],use:()=>"Help as a bonus action; resolve its target and benefit using the applicable edition."},
   "Corrupted Bite":{kind:"instant",choices:[["attack","Make bonus-action bite attack"]],use:c=>tomeBiteAttack(c,"Corrupted Bite")+" On a hit, add "+totalLv(c)+" necrotic damage."},
   "Regenerative Bite":{kind:"instant",choices:[["attack","Confirm eligible living target"]],use:c=>tomeBiteAttack(c,"Regenerative Bite")+" On a hit, heal half the actual damage dealt (rounded down, minimum 1). Record healing on the sheet."},

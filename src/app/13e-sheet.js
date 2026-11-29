@@ -273,8 +273,8 @@ spFiltersSync();
         if(c.conds[k]&&COND_INCAP.includes(k)&&c.conc){toast(`${cap1(k)}: concentration on ${c.conc.spell} ends.`);delete c.conc;delete c.concCheck;}
         pcRecompute(c);pcPersist();renderRosterMain();$(`[data-cond="${k}"]`,main)?.focus();
       };
-      if(adding&&k==="unconscious"&&revisedEberronSpecies(c,"warforged"))
-        choiceBox("Cause of unconsciousness","Warforged are protected against magical sleep, not all unconsciousness.",WARFORGED_UNCONSCIOUS_CAUSES,"Apply").then(apply);
+      if(adding&&k==="unconscious"&&speciesMagicalSleepProtection(c))
+        choiceBox("Cause of unconsciousness",speciesMagicalSleepProtection(c)+" protects against magical sleep, not all unconsciousness.",WARFORGED_UNCONSCIOUS_CAUSES,"Apply").then(apply);
       else apply("other");
       return;
     }

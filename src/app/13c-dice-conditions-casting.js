@@ -22,10 +22,17 @@ const condOn = (c, k) => !!(c.conds || {})[k];
 const exhOf = c => clamp(+c.exh || 0, 0, 6);
 const WARFORGED_EXHAUSTION_CAUSES=[["other","Other exhaustion (spell, effect, etc.)"],["dehydration","Dehydration"],["malnutrition","Malnutrition"],["suffocation","Suffocation"]];
 const WARFORGED_UNCONSCIOUS_CAUSES=[["other","Other unconsciousness"],["magicalSleep","Magical sleep"]];
+function speciesMagicalSleepProtection(c){
+  if(!c)return "";
+  if(revisedEberronSpecies(c,"warforged"))return "Sentry’s Rest";
+  if(tomeSpeciesTrait(c,"drow","Fey Ancestry"))return "Fey Ancestry";
+  return "";
+}
 function speciesConditionProtection(c,condition,cause){
-  if(!c||!revisedEberronSpecies(c,"warforged"))return "";
-  if(condition==="exhaustion"&&["dehydration","malnutrition","suffocation"].includes(cause))return "Tireless: this cause does not give you Exhaustion.";
-  if(condition==="unconscious"&&cause==="magicalSleep")return "Sentry’s Rest: magical sleep cannot affect you.";
+  if(!c)return "";
+  if(condition==="exhaustion"&&revisedEberronSpecies(c,"warforged")&&["dehydration","malnutrition","suffocation"].includes(cause))return "Tireless: this cause does not give you Exhaustion.";
+  const sleep=speciesMagicalSleepProtection(c);
+  if(condition==="unconscious"&&cause==="magicalSleep"&&sleep)return sleep+": magical sleep cannot affect you.";
   return "";
 }
 function speciesArmorRemovalProtection(c,forced){
