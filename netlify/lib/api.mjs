@@ -168,8 +168,8 @@ const PULSE_TOPIC = { characters: "chars", activity: "chars", rolls: "chars", wh
 const stamp = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 async function bump(pulse, cid, topic) {
   try {
-    const cur = (await pulse.read(cid)) || {}, s = stamp();
-    await pulse.write(cid, { v: s, t: { ...(cur.t || {}), [topic]: s } });
+    const s = stamp(); /* pulse.update retries on a clash, so two saves at once can't hide each other (netlify/lib/pulse.mjs) */
+    await pulse.update(cid.toLowerCase(), cur => ({ v: s, t: { ...((cur && cur.t) || {}), [topic]: s } }));
   } catch (e) { console.error("pulse bump failed", e && e.message); }
 }
 export async function handle(req, user, db, pulse) {
@@ -179,7 +179,7 @@ export async function handle(req, user, db, pulse) {
     if (!user) return json({ error: "Please sign in" }, 401);
     if (!/^[0-9a-f-]{36}$/i.test(cid)) return json({ error: "Campaign not found" }, 404);
     if (!pulse) return json({ error: "Live updates aren't available" }, 503);
-    try { const p = await pulse.read(cid); return json({ v: (p && p.v) || "", t: (p && p.t) || {} }); }
+    try { const p = await pulse.read(cid.toLowerCase()); return json({ v: (p && p.v) || "", t: (p && p.t) || {} }); }
     catch { return json({ error: "Live updates aren't available" }, 503); }
   }
   const res = await route(req, user, db);

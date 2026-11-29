@@ -2,14 +2,12 @@ import { getDatabase } from "@netlify/database";
 import { getUser } from "@netlify/identity";
 import { getStore } from "@netlify/blobs";
 import { handle } from "../lib/api.mjs";
+import { pulseFrom } from "../lib/pulse.mjs";
 
 let db, pulse;
 /* the change counter lives in Netlify Blobs, not the database (docs/superpowers/specs/2026-11-29-live-pulse-design.md).
    Strong consistency, so a page sees a bump straight after the write. */
-function pulseStore() {
-  const store = getStore({ name: "forge-pulse", consistency: "strong" });
-  return { read: cid => store.get(cid, { type: "json" }), write: (cid, v) => store.setJSON(cid, v) };
-}
+const pulseStore = () => pulseFrom(getStore({ name: "forge-pulse", consistency: "strong" }));
 
 export default async (req) => {
   db ??= getDatabase().pool;

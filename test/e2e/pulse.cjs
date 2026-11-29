@@ -76,19 +76,31 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     check("the player's edit saves", saved === 200, String(saved));
     await Promise.all([dm, dm2].map(p => p.waitForFunction(() => PCS.roster.some(c => c.name === "Livewire II"), null, { timeout: 12000 })));
     check("a change shows in both DM tabs", Date.now() - t3 < 12000);
-    await dm2.close();
+    await dm2.close(); await dm.bringToFront(); /* the first tab is in the background while the second is open */
 
-    // ---- an idle page stops asking, and catches up at the first touch
+    // ---- a failed fetch is asked again on the next check (code review, 2026-11-29)
+    await dm.evaluate(() => { const f = window.fetch; window.__failedOnce = false; window.fetch = (u, o) => { if (!window.__failedOnce && /\/characters\?/.test(String(u))) { window.__failedOnce = true; return Promise.resolve(new Response("{}", { status: 500, headers: { "content-type": "application/json" } })); } return f(u, o); }; });
+    const second = await pl.evaluate(() => { const c = generateCharacter({ seed: "retry", name: "Retrya", cls: "Wizard", level: 1, ed: "2024" }); c.id = "pc-retry"; pcEnsure(c); return c; });
+    const made2 = await put(pl, "POST", `/api/campaigns/${cid}/characters`, { id: "pc-retry", data: second });
+    await dm.waitForFunction(() => PCS.roster.some(c => c.name === "Retrya"), null, { timeout: 15000 }).catch(() => { });
+    check("a change whose fetch failed is fetched again on the next check", await dm.evaluate(() => window.__failedOnce && PCS.roster.some(c => c.name === "Retrya")));
+
+    // ---- an idle page checks only once a minute, still notices changes, and catches up at the first touch
     await pl.evaluate(() => Portal.idleNow());
     await dm.evaluate(() => Portal.idleNow());
-    await pl.waitForTimeout(5000);
+    await pl.waitForTimeout(6000);
     const t4 = Date.now(); await pl.waitForTimeout(12000);
     const idle = (await log()).filter(x => x.at >= t4);
-    check("pages nobody has touched for 10 minutes ask nothing", idle.length === 0, JSON.stringify(idle.slice(0, 5)));
+    check("pages nobody has touched for 10 minutes check at most once a minute", idle.length <= 2 && idle.every(x => /\/pulse$/.test(x.p)), JSON.stringify(idle.slice(0, 5)));
+    const t5 = Date.now();
+    await put(dm, "PUT", `/api/campaigns/${cid}/homebrew/hb-idle`, { data: { kind: "feat", name: "Watchful", ed: "both", desc: "" } });
+    await pl.waitForFunction(() => HB.list.some(x => x.name === "Watchful"), null, { timeout: 75000 }).catch(() => { });
+    check("an untouched page (a phone on the table) still sees a change within about a minute", await pl.evaluate(() => HB.list.some(x => x.name === "Watchful")), `${Date.now() - t5} ms`);
     await put(dm, "PUT", `/api/campaigns/${cid}/homebrew/hb-wake`, { data: { kind: "feat", name: "Wakeful", ed: "both", desc: "" } });
+    const t6 = Date.now();
     await pl.mouse.move(200, 200); await pl.mouse.down(); await pl.mouse.up();
     await pl.waitForFunction(() => HB.list.some(x => x.name === "Wakeful"), null, { timeout: 8000 });
-    check("the first touch checks straight away and catches up", true);
+    check("the first touch checks straight away and catches up", Date.now() - t6 < 8000);
   } finally {
     check("no page errors", errs.length === 0, errs.join(" | "));
     await browser.close(); srv.kill();

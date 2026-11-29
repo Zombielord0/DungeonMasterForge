@@ -3,13 +3,14 @@ import { readFile } from "node:fs/promises";
 import { NetlifyDB } from "@netlify/database-dev";
 import pg from "pg";
 import { handle } from "../../netlify/lib/api.mjs";
+import { pulseFrom, memoryStore } from "../../netlify/lib/pulse.mjs";
 
 const [, , bundle, port = "8899"] = process.argv;
 const ndb = new NetlifyDB();
 const pool = new pg.Pool({ connectionString: await ndb.start(), max: 1 });
 await ndb.applyMigrations("./netlify/database/migrations");
 /* the change counter, in memory here (Netlify Blobs on the site); apiLog records API calls for test:pulse */
-const pulseMem = new Map(), pulse = { read: async cid => pulseMem.get(cid) || null, write: async (cid, v) => { pulseMem.set(cid, v); } };
+const pulse = pulseFrom(memoryStore());
 const apiLog = [];
 
 http.createServer(async (req, res) => {

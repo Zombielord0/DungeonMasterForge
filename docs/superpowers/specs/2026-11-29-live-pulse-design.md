@@ -19,17 +19,18 @@ tabs and sheets, without a lot of notifications, and to see whether Netlify Blob
   A failed bump never fails the write.
 - `GET /api/campaigns/:id/pulse` reads only that record. It needs a signed-in user and a well-formed campaign id, and it
   **never touches the database** (membership isn't checked, so the reply holds nothing but stamps).
-- Two writes at the same moment can overwrite each other's topic stamp, but `v` always changes. When `v` changes and no
-  topic does, the page refreshes everything once. A full refresh also runs every 5 minutes as a safety net.
+- Bumps are written with the blob's ETag and retried, so two writes at the same moment can't hide each other (code review).
+  A full refresh also runs every 5 minutes as a safety net, and a fetch that didn't get through is asked again next check.
 
 ## The page
 - One loop replaces the separate character, chat, homebrew and Journal loops: every 4 seconds it asks for the pulse and
   runs only the loaders whose topic changed (`poll`, `loadChat`, `loadHomebrew`, `loadShared`, the DM's `loadParty`).
 - **Tabs share:** the last pulse is kept in localStorage (`dmforge.pulse.<campaign id>`) for 3 seconds, so several open
   tabs in one browser make one request between them, and a change made in one tab reaches the others within seconds.
-- **Paused when nobody's there:** after 10 minutes with no pointer, key, touch or scroll, and while the page is hidden,
-  nothing is asked. The first input or the page coming back checks straight away. A player's page keeps going while the
-  DM is showing the turn order (a fight).
+- **Slowed when nobody's there:** while the page is hidden nothing is asked; after 10 minutes with no pointer, key, touch
+  or scroll it checks once a minute (the counter never wakes the database), so an untouched phone still sees a fight
+  start. The first input or the page coming back checks straight away. A player's page showing the turn order keeps the
+  4-second pace.
 - If the pulse can't be read (three failures in a row), the page falls back to a full refresh every 30 seconds.
 - **Quiet:** updates draw in place. The only alerts stay as they were: a DM's message to a player, homebrew waiting for the
   DM, and "<name> joined the party" for the DM. Text being typed is never redrawn away.
