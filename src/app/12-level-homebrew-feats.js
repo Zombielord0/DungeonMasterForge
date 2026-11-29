@@ -658,6 +658,21 @@ const CLASS_TOOLS = { Bard: "Three musical instruments of your choice", Druid: "
 const MC_TOOLS = { Bard: "One musical instrument of your choice", Rogue: "Thieves' tools" };
 const RACE_LANG = { Dwarf: ["Dwarvish"], Elf: ["Elvish"], Halfling: ["Halfling"], Human: [], Dragonborn: ["Draconic"], Gnome: ["Gnomish"], "Half-Elf": ["Elvish"], "Half-Orc": ["Orc"], Tiefling: ["Infernal"] };
 const RACE_LANG_PICK = { Human: 1, "Half-Elf": 1 };
+// Source-owned language choices remain separate from imported or freely entered languages.
+function legacyLanguageCount(c){
+  if(edOf(c)!=="2014")return 0;
+  return (RACE_LANG_PICK[c.race]||0)+(c.race==="Elf"&&c.sub==="High Elf"?1:0);
+}
+function fixedLegacyLanguages(c){
+  const species=PC_RACES["2014"]?.[c.race];
+  return [...new Set(["Common",...(RACE_LANG[c.race]||[]),...(species?.languages||[]),...(species?.subs?.[c.sub]?.languages||[])])];
+}
+function recordedOriginLanguages(c,key){
+  const rule=CHOICES[key], raw=choiceOf(c,key);
+  if(!rule.n(c)||!Array.isArray(raw))return [];
+  const allowed=new Set(rule.opts(c).map(([id])=>id));
+  return [...new Set(raw.filter(id=>allowed.has(id)))].slice(0,rule.n(c));
+}
 function profInfo(c) {
   const ed = edOf(c), B = bgInfo(ed, c.bg) || {}, T = armorTraining(c);
   const armor = [T.has("light") && "Light armor", T.has("medium") && "Medium armor", T.has("heavy") && "Heavy armor", T.has("shield") && "Shields"].filter(Boolean);
@@ -667,8 +682,11 @@ function profInfo(c) {
   if(speciesWeapons.length)weapons.push(speciesWeapons.join(", ")+" (species)");
   const tools = [CLASS_TOOLS[c.cls] || (HC && HC.tools), ...(c.multi || []).map(x => MC_TOOLS[x.cls]), B.tools && `${B.tools} (background)`, ...choiceOf(c, "Feat: Crafter"), ...choiceOf(c, "Feat: Musician"), (c.subclass === "Battle Master" && "One artisan's tool (Student of War)")].filter(Boolean);
   const langs = ["Common"], picks = [];
-  if (ed === "2024") picks.push("two languages of your choice (species)");
-  else { (RACE_LANG[c.race] || []).forEach(l => langs.push(l)); if (RACE_LANG_PICK[c.race]) picks.push(`${RACE_LANG_PICK[c.race]} of your choice (${c.race})`); if (/High Elf/.test(raceLabel(c))) picks.push("1 of your choice (High Elf)"); }
+  if(ed==="2014")for(const language of fixedLegacyLanguages(c))if(!langs.includes(language))langs.push(language);
+  const originKey=ed==="2024"?"Origin languages":"Legacy extra language";
+  const chosen=recordedOriginLanguages(c,originKey), missing=CHOICES[originKey].n(c)-chosen.length;
+  for(const language of chosen)if(!langs.includes(language))langs.push(language);
+  if(missing>0)picks.push(missing+" outstanding language"+(missing===1?"":"s")+(ed==="2024"?" (character origin)":" (species)"));
   if(ed==="2014"){
     if(legacyRockGnome(c))tools.push("Tinker's tools (species)");
     const dwarvenTool=choiceOf(c,"Dwarven tool proficiency")[0];
@@ -718,8 +736,9 @@ function profSecHTML(c) {
     ${row("Weapons", esc(P.weapons.join("; ") || "None"))}
     ${row("Tools", esc(P.tools.join("; ") || "None"))}
     ${row("Languages", esc(P.langs.join(", ")) + (P.picks.length ? `, plus ${esc(P.picks.join(" and "))}` : ""))}
+    ${choiceHTML(c,"Origin languages")}${choiceHTML(c,"Legacy extra language")}
     ${choiceHTML(c,"Dwarven tool proficiency")}${choiceHTML(c,"Decadent Mastery proficiency")}${choiceHTML(c,"Decadent Mastery language")}
-    <div class="rc-grid2" style="margin-top:8px"><label>Languages you chose<input type="text" data-rf="langs" value="${esc(c.langs || "")}" placeholder="e.g. Elvish, Draconic"></label><label>Tools and instruments you chose<input type="text" data-rf="toolsChosen" value="${esc(c.toolsChosen || "")}" placeholder="e.g. Lute, Smith's tools"></label></div></div>`;
+    <div class="rc-grid2" style="margin-top:8px"><label>Other or imported languages<input type="text" data-rf="langs" value="${esc(c.langs || "")}" placeholder="e.g. Elvish, Draconic"></label><label>Tools and instruments you chose<input type="text" data-rf="toolsChosen" value="${esc(c.toolsChosen || "")}" placeholder="e.g. Lute, Smith's tools"></label></div></div>`;
 }
 function featsSecHTML(c) {
   const lv = Object.entries(c.asiPicks || {}).filter(([k, v]) => v && v.feat && +k <= c.level).map(([k, v]) => ({ n: v.feat, a: AB.find(x => v[x]), src: `lv ${k} level-up` }));

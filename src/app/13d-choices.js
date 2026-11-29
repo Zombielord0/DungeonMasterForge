@@ -260,6 +260,16 @@ function xgeFighterTrainingOptions(c){
   return [...opt3(skills),...FEATURE_CHOICE_LANGUAGES.map(name=>["language:"+name,name+" (language)"])];
 }
 const choiceList = (label, options, n = 1) => ({ label, n: () => n, opts: () => opt3(options) });
+const STANDARD_LANGUAGES_2014=["Dwarvish","Elvish","Giant","Gnomish","Goblin","Halfling","Orc"];
+const STANDARD_LANGUAGES_2024=["Common Sign Language","Draconic",...STANDARD_LANGUAGES_2014];
+CHOICES["Origin languages"]={label:"Standard languages (2024 origin)",n:c=>edOf(c)==="2024"?2:0,
+  opts:()=>opt3(STANDARD_LANGUAGES_2024)};
+CHOICES["Legacy extra language"]={label:"Extra species language (2014)",n:legacyLanguageCount,
+  opts:c=>{
+    const known=new Set(fixedLegacyLanguages(c));
+    return opt3([...STANDARD_LANGUAGES_2014,...FEATURE_CHOICE_LANGUAGES.filter(x=>x!=="Common"&&!STANDARD_LANGUAGES_2014.includes(x)).map(x=>[x,x+" (DM permission)","Confirm permission to choose an exotic language."])].filter(x=>!known.has(Array.isArray(x)?x[0]:x)));
+  }};
+
 CHOICES["Dwarven tool proficiency"]={
   label:"Dwarven tool proficiency",n:c=>edOf(c)==="2014"&&c.race==="Dwarf"?1:0,
   opts:()=>opt3(["Smith's tools","Brewer's supplies","Mason's tools"])

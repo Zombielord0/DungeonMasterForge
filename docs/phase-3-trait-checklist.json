@@ -24,8 +24,9 @@
           "name": "Dwarven Resilience",
           "level": 1,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
-          "sourceLocation": "D&D Beyond Basic Rules (2014), Dwarf Traits"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Dwarf Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies asserts poison resistance and edition-specific contextual save sources; does not test actual damage application."
         },
         {
           "name": "Stonecunning",
@@ -82,8 +83,9 @@
           "name": "Dwarven Armor Training",
           "level": 1,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
-          "sourceLocation": "D&D Beyond Basic Rules (2014), Dwarf Traits"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Dwarf Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies asserts a Mountain Dwarf Wizard gains light and medium armor training."
         }
       ]
     },
@@ -183,15 +185,17 @@
           "name": "Keen Senses",
           "level": 1,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
-          "sourceLocation": "D&D Beyond Basic Rules (2014), Elf Traits"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Elf Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: originAudit checks fixed legacy Perception and all three revised skill selections, including total proficiencies."
         },
         {
           "name": "Fey Ancestry",
           "level": 1,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
-          "sourceLocation": "D&D Beyond Basic Rules (2014), Elf Traits"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Elf Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks charm save advantage source and no generic advantage; magical sleep handling remains unverified."
         },
         {
           "name": "Trance",
@@ -223,8 +227,9 @@
         {
           "name": "Extra language",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "pending",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Elf Traits"
         }
       ]
     },
@@ -559,8 +564,9 @@
         {
           "name": "Extra language",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "pending",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Human Traits"
         }
       ]
     },
@@ -592,8 +598,9 @@
         {
           "name": "Extra language",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "pending",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Human Traits"
         }
       ]
     },
@@ -759,8 +766,9 @@
           "name": "Gnome Cunning",
           "level": 1,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
-          "sourceLocation": "D&D Beyond Basic Rules (2014), Gnome Traits"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Gnome Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: legacyTinkerAudit checks INT/WIS/CHA magic-save contexts, excludes STR and generic saves."
         }
       ]
     },
@@ -794,15 +802,17 @@
           "name": "Artificer's Lore",
           "level": 1,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
-          "sourceLocation": "D&D Beyond Basic Rules (2014), Gnome Traits"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Gnome Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: legacyTinkerAudit checks the dedicated twice-proficiency History roll and that normal History is unchanged."
         },
         {
           "name": "Tinker",
           "level": 1,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
-          "sourceLocation": "D&D Beyond Basic Rules (2014), Gnome Traits"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Gnome Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: legacyTinkerAudit checks tool proficiency, three-device cap, distinct effects, JSON reload, maintenance, explicit 24-hour expiry, rest preservation and edition isolation; materials and physical effects remain manual."
         }
       ]
     },
@@ -937,24 +947,27 @@
           "name": "Infernal Legacy",
           "level": 1,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
-          "sourceLocation": "D&D Beyond Basic Rules (2014), Tiefling Traits"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Tiefling Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks level 1/3/5 grants and Charisma-based level-2 innate Hellish Rebuke; full casting and recovery not yet checked."
         },
         {
           "name": "Infernal Legacy",
           "level": 3,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
+          "runtimeReview": "partial_browser_coverage",
           "spell": "Hellish Rebuke",
-          "sourceLocation": "D&D Beyond Basic Rules (2014), Tiefling Traits"
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Tiefling Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks level 1/3/5 grants and Charisma-based level-2 innate Hellish Rebuke; full casting and recovery not yet checked."
         },
         {
           "name": "Infernal Legacy",
           "level": 5,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
+          "runtimeReview": "partial_browser_coverage",
           "spell": "Darkness",
-          "sourceLocation": "D&D Beyond Basic Rules (2014), Tiefling Traits"
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Tiefling Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks level 1/3/5 grants and Charisma-based level-2 innate Hellish Rebuke; full casting and recovery not yet checked."
         }
       ]
     },
@@ -1701,7 +1714,8 @@
           "name": "Light Bearer",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks Light feature source and Charisma casting ability."
         },
         {
           "name": "Celestial Revelation",
@@ -1895,8 +1909,9 @@
           "name": "Dwarven Resilience",
           "level": 1,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
-          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Dwarf Traits"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Dwarf Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies asserts poison resistance and edition-specific contextual save sources; does not test actual damage application."
         },
         {
           "name": "Dwarven Toughness",
@@ -1930,15 +1945,17 @@
           "name": "Fey Ancestry",
           "level": 1,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
-          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Elf Traits"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Elf Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks charm save advantage source and no generic advantage; magical sleep handling remains unverified."
         },
         {
           "name": "Keen Senses",
           "level": 1,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
-          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Elf Traits"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Elf Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: originAudit checks fixed legacy Perception and all three revised skill selections, including total proficiencies."
         },
         {
           "name": "Trance",
@@ -1966,24 +1983,27 @@
           "name": "Drow Lineage",
           "level": 1,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
-          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Elf Traits"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Elf Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks species spell grants at levels 1, 3 and 5; actual casting/recovery and other lineage effects still require individual checks."
         },
         {
           "name": "Drow Lineage",
           "level": 3,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
+          "runtimeReview": "partial_browser_coverage",
           "spell": "Faerie Fire",
-          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Elf Traits"
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Elf Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks species spell grants at levels 1, 3 and 5; actual casting/recovery and other lineage effects still require individual checks."
         },
         {
           "name": "Drow Lineage",
           "level": 5,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
+          "runtimeReview": "partial_browser_coverage",
           "spell": "Darkness",
-          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Elf Traits"
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Elf Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks species spell grants at levels 1, 3 and 5; actual casting/recovery and other lineage effects still require individual checks."
         },
         {
           "name": "Darkvision 120 ft",
@@ -2036,24 +2056,27 @@
           "name": "Wood Elf Lineage",
           "level": 1,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
-          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Elf Traits"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Elf Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks species spell grants at levels 1, 3 and 5; actual casting/recovery and other lineage effects still require individual checks."
         },
         {
           "name": "Wood Elf Lineage",
           "level": 3,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
+          "runtimeReview": "partial_browser_coverage",
           "spell": "Longstrider",
-          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Elf Traits"
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Elf Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks species spell grants at levels 1, 3 and 5; actual casting/recovery and other lineage effects still require individual checks."
         },
         {
           "name": "Wood Elf Lineage",
           "level": 5,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
+          "runtimeReview": "partial_browser_coverage",
           "spell": "Pass without Trace",
-          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Elf Traits"
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Elf Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks species spell grants at levels 1, 3 and 5; actual casting/recovery and other lineage effects still require individual checks."
         }
       ]
     },
@@ -2362,8 +2385,9 @@
           "name": "Otherworldly Presence",
           "level": 1,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
-          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks Thaumaturgy feature attribution and chosen Wisdom casting ability after JSON reload."
         },
         {
           "name": "Species size",
@@ -2384,24 +2408,27 @@
           "name": "Abyssal Legacy",
           "level": 1,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
-          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks all lineage grants at levels 1, 3 and 5. Remaining cast and source-removal paths are open."
         },
         {
           "name": "Abyssal Legacy",
           "level": 3,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
+          "runtimeReview": "partial_browser_coverage",
           "spell": "Ray of Sickness",
-          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits"
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks all lineage grants at levels 1, 3 and 5. Remaining cast and source-removal paths are open."
         },
         {
           "name": "Abyssal Legacy",
           "level": 5,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
+          "runtimeReview": "partial_browser_coverage",
           "spell": "Hold Person",
-          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits"
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks all lineage grants at levels 1, 3 and 5. Remaining cast and source-removal paths are open."
         }
       ]
     },
@@ -2415,24 +2442,27 @@
           "name": "Chthonic Legacy",
           "level": 1,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
-          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks all lineage grants at levels 1, 3 and 5. Remaining cast and source-removal paths are open."
         },
         {
           "name": "Chthonic Legacy",
           "level": 3,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
+          "runtimeReview": "partial_browser_coverage",
           "spell": "False Life",
-          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits"
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks all lineage grants at levels 1, 3 and 5. Remaining cast and source-removal paths are open."
         },
         {
           "name": "Chthonic Legacy",
           "level": 5,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
+          "runtimeReview": "partial_browser_coverage",
           "spell": "Ray of Enfeeblement",
-          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits"
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks all lineage grants at levels 1, 3 and 5. Remaining cast and source-removal paths are open."
         }
       ]
     },
@@ -2446,24 +2476,27 @@
           "name": "Infernal Legacy",
           "level": 1,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
-          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks all lineage grants at levels 1, 3 and 5, and Wisdom-based Hellish Rebuke with free-cast short/long rest behavior. Remaining cast and source-removal paths are open."
         },
         {
           "name": "Infernal Legacy",
           "level": 3,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
+          "runtimeReview": "partial_browser_coverage",
           "spell": "Hellish Rebuke",
-          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits"
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks all lineage grants at levels 1, 3 and 5, and Wisdom-based Hellish Rebuke with free-cast short/long rest behavior. Remaining cast and source-removal paths are open."
         },
         {
           "name": "Infernal Legacy",
           "level": 5,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
+          "runtimeReview": "partial_browser_coverage",
           "spell": "Darkness",
-          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits"
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks all lineage grants at levels 1, 3 and 5, and Wisdom-based Hellish Rebuke with free-cast short/long rest behavior. Remaining cast and source-removal paths are open."
         }
       ]
     },

@@ -1275,6 +1275,36 @@ const { chromium } = require("playwright");
     assert.deepEqual(legacyTinkerAudit.remaining,["toy"]);
     assert.deepEqual(legacyTinkerAudit.other,[[0,false],[0,false]]);
     console.log("PASS 2014 Rock Gnome lore, tool proficiency and device lifecycle");
+    const originLanguages=await page.evaluate(()=>{
+      const build=(ed,race,sub)=>pcEnsure(generateCharacter({
+        seed:"LANGUAGE-ORIGIN",ed,race,sub:sub||"none",level:1,cls:"Fighter",bg:"Sage",subclass:"none"
+      }));
+      const old=[build("2014","Human","Standard Human"),build("2014","Human","Variant Human"),build("2014","Elf","High Elf"),build("2014","Half-Elf"),build("2014","Elf","Wood Elf")];
+      const oldCounts=old.map(c=>CHOICES["Legacy extra language"].n(c));
+      old.forEach(c=>c.choices={...c.choices,"Legacy extra language":["Dwarvish","Dwarvish","Goblin","Common"]});
+      const known=old.map(c=>recordedOriginLanguages(c,"Legacy extra language"));
+      const high=old[2], allowed=CHOICES["Legacy extra language"].opts(high).map(x=>x[0]);
+      const c=build("2024","Human");
+      c.langs="Celestial (imported)";
+      c.choices={...c.choices,"Origin languages":["Common","Common Sign Language","Common Sign Language","Draconic","Dwarvish","Abyssal"]};
+      const selected=recordedOriginLanguages(c,"Origin languages"), options=CHOICES["Origin languages"].opts(c).map(x=>x[0]);
+      const reload=pcEnsure(JSON.parse(JSON.stringify(c)));pcLevelTo(reload,2);
+      const text=sheetText(reload), html=profSecHTML(reload);
+      const choicesVisible=profSecHTML(build("2024","Elf","Drow")).includes('data-choice="Origin languages"');
+      return {oldCounts,known,high:profInfo(high).langs,allowed,selected,options,modern:profInfo(reload).langs,
+        text,html,choicesVisible,oldChoicesVisible:profSecHTML(build("2014","Human","Standard Human")).includes('data-choice="Legacy extra language"')};
+    });
+    assert.deepEqual(originLanguages.oldCounts,[1,1,1,1,0]);
+    assert.deepEqual(originLanguages.known,[["Dwarvish"],["Dwarvish"],["Dwarvish"],["Dwarvish"],[]]);
+    assert.deepEqual(originLanguages.high.slice(0,3),["Common","Elvish","Dwarvish"]);
+    assert.ok(!originLanguages.allowed.includes("Common")&&!originLanguages.allowed.includes("Elvish"));
+    assert.deepEqual(originLanguages.selected,["Common Sign Language","Draconic"]);
+    assert.ok(originLanguages.options.includes("Common Sign Language")&&!originLanguages.options.includes("Abyssal")&&!originLanguages.options.includes("Common"));
+    assert.deepEqual(originLanguages.modern.slice(0,3),["Common","Common Sign Language","Draconic"]);
+    assert.match(originLanguages.text,/Languages: Common, Common Sign Language, Draconic, Celestial \(imported\)/);
+    assert.match(originLanguages.html,/Celestial \(imported\)/);
+    assert.ok(originLanguages.choicesVisible&&originLanguages.oldChoicesVisible);
+    console.log("PASS edition-aware language choices, caps, export and level reload");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

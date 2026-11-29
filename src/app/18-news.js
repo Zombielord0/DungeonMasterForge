@@ -2,6 +2,10 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-origin-languages", date: "2026-11-29", title: "Choose and save your starting languages", go: "roster", items: [
+    "2014 Humans, Half-Elves and High Elves can select their extra language in Proficiencies & Languages. Exotic choices require DM approval.",
+    "2024 characters can select two standard languages, including Common Sign Language. Existing imported or manually recorded languages remain in a separate field and character text exports include languages."
+  ] },
   { id: "2026-11-28-legacy-rock-gnome", date: "2026-11-28", title: "Original Rock Gnome lore and tinkering", go: "roster", items: [
     "2014 Rock Gnomes now have tinker's tool training, a specialized History roll and a tracker for up to three legacy clockwork devices.",
     "Record building, maintaining, using and removing devices, and advance their in-game 24-hour lifespans on the sheet. Confirm material costs with your DM; revised Rock Gnomes retain their separate rules."
