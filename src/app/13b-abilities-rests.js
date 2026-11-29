@@ -771,14 +771,22 @@ const GIANT_BOONS={
  "Stone Giant":{name:"Stone's Endurance",when:"Reaction when damaged",text:"Reduce incoming damage by 1d12 plus your Constitution modifier."},
  "Storm Giant":{name:"Storm's Thunder",when:"Reaction when damaged",text:"Deal 1d8 thunder damage to the creature that damaged you, if it is within 60 ft."}
 };
+const LEGACY_AASIMAR_FORMS={
+  "Radiant Soul (Aasimar)":{lineage:"Protector Aasimar",mode:"wings"},
+  "Radiant Consumption":{lineage:"Scourge Aasimar",mode:"radiance"},
+  "Necrotic Shroud (Aasimar)":{lineage:"Fallen Aasimar",mode:"shroud"}
+};
 const SPECIES_FORMS={
   "Draconic Flight":{race:"Dragonborn",resource:"dflight",level:5,minutes:10},
   "Large Form":{race:"Goliath",resource:"large",level:5,minutes:10},
   "Celestial Revelation":{race:"Aasimar",resource:"crev",level:3,minutes:1},
-  Stonecunning:{race:"Dwarf",resource:"stonecunning",level:1,minutes:10,uses:c=>c.prof}
+  Stonecunning:{race:"Dwarf",resource:"stonecunning",level:1,minutes:10,uses:c=>c.prof},
+  ...Object.fromEntries(Object.entries(LEGACY_AASIMAR_FORMS).map(([name,form])=>[name,
+    {...form,ed:"2014",race:"Aasimar",resource:"legacyRevelation",level:3,minutes:1}]))
 };
 function speciesFormAvailable(c,name){
-  return edOf(c)==="2024"&&c.race===SPECIES_FORMS[name].race&&totalLv(c)>=SPECIES_FORMS[name].level;
+  const form=SPECIES_FORMS[name];
+  return edOf(c)===(form.ed||"2024")&&c.race===form.race&&(!form.lineage||c.sub===form.lineage)&&totalLv(c)>=form.level;
 }
 function speciesFormActive(c,name){
   if(!c.active?.[name]||!speciesFormAvailable(c,name)||!(+c.speciesFormUntil>Date.now())||c.death?.dead)return false;
@@ -786,7 +794,7 @@ function speciesFormActive(c,name){
 }
 function syncSpeciesForm(c){
   for(const name of Object.keys(SPECIES_FORMS))if(c.active?.[name]&&!speciesFormActive(c,name))delete c.active[name];
-  if(!c.active?.["Celestial Revelation"])delete c.revelationTurn;
+  if(!aasimarTransformation(c))delete c.revelationTurn;
   if(!Object.keys(SPECIES_FORMS).some(name=>c.active?.[name]))delete c.speciesFormUntil;
 }
 function startSpeciesForm(c,name){
@@ -794,6 +802,18 @@ function startSpeciesForm(c,name){
   c.speciesFormUntil=Date.now()+minutes*60000;
   return `${name} active for ${minutes} minute${minutes===1?"":"s"}.`;
 
+}
+function aasimarTransformation(c){
+  if(speciesFormActive(c,"Celestial Revelation"))return {mode:c.active["Celestial Revelation"],damage:c.prof,aura:c.prof};
+  const form=Object.keys(LEGACY_AASIMAR_FORMS).find(name=>speciesFormActive(c,name));
+  if(form)return {mode:LEGACY_AASIMAR_FORMS[form].mode,damage:totalLv(c),aura:Math.ceil(totalLv(c)/2),legacy:true};
+  return null;
+}
+function legacyAasimarForm(c,name,mode){
+  const msg=startSpeciesForm(c,name);
+  if(mode!=="shroud")return msg;
+  const dc=8+c.prof+c.mods.cha;
+  return msg+` Each other creature within 10 feet that can see you makes a DC ${dc} Charisma save. A creature that fails is frightened of you until the end of your next turn.`;
 }
 function dragonbornBreathAction(c,choice){
   const breath=characterDragonBreath(c),shape=edOf(c)==="2024"?REVISED_BREATH_SHAPES[choice]:breath.shape;
@@ -1144,14 +1164,20 @@ function pcAbilities(c) {
   });
   for(const [name,spec] of Object.entries(SPECIES_FORMS)){
     if(speciesFormAvailable(c,name)&&(speciesFormActive(c,name)||!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key))))
-      add(name,"Bonus action",featDesc(name,c),spec.resource,spec.race);
+      add(name,spec.lineage?(speciesFormActive(c,name)?"End as a bonus action":"Action"):"Bonus action",
+        featDesc(spec.lineage||name,c),spec.resource,spec.race);
   }
   if (tr("Adrenaline Rush")) add("Adrenaline Rush", "Bonus action", `Dash, and gain ${prof} temporary hit points.`, "adren");
   const boon=giantBoon(c);if(boon)add("Giant Ancestry",boon.when,boon.name+": "+boon.text,"giant","Goliath");
   if(c.heroicInspiration)add("Heroic Inspiration","After a die roll","Reroll one die immediately and use the new result; confirm the reroll at the table.",null,"2024 rules");
-  if(speciesFormActive(c,"Celestial Revelation")){
-    if(!c.revelationTurn?.damage)add("Revelation damage","On your turn",`After your attack or spell damages one target, add ${c.prof} damage to that target.`,null,"Aasimar");
-    if(c.active["Celestial Revelation"]==="radiance"&&!c.revelationTurn?.aura)add("Inner Radiance","End of your turn",`Each creature within 10 feet takes ${c.prof} radiant damage. Apply to nearby creatures, including allies.`,null,"Aasimar");
+  const transformation=aasimarTransformation(c);
+  if(transformation){
+    if(!c.revelationTurn?.damage)add("Revelation damage","On your turn",`After your attack or spell damages one target, add ${transformation.damage} damage to that target.`,null,"Aasimar");
+    if(transformation.mode==="radiance"&&!c.revelationTurn?.aura){
+      const targets=transformation.legacy?"You and each creature within 10 feet":"Each creature within 10 feet";
+      add(transformation.legacy?"Radiant Consumption damage":"Inner Radiance","End of your turn",
+        `${targets} take ${transformation.aura} radiant damage. Resolve positions and defenses at the table.`,null,"Aasimar");
+    }
     if(c.revelationTurn?.damage||c.revelationTurn?.aura)add("Begin Revelation turn","Start of your turn","Reset the effects for your new turn.",null,"Aasimar");
   }
   for(const spec of psionicActions(c))add(spec.name,spec.when,spec.text,spec.res,spec.owner);
@@ -2269,13 +2295,22 @@ const ACT = {
       return mode==="shroud"?msg+` Each non-ally within 10 feet makes a DC ${8+c.prof+c.mods.cha} Charisma save now. On failure it is frightened until the end of your next turn.`:msg;
     },
     fx:(c,mode)=>mode==="wings"?{fly:"speed",notes:["Heavenly Wings grants flight at your current Speed."]}:mode==="radiance"?{notes:["Inner Radiance sheds bright light for 10 feet and dim light for 10 feet beyond that."]}:{}},
+  ...Object.fromEntries(Object.entries(LEGACY_AASIMAR_FORMS).map(([name,{mode}])=>[name,{
+    kind:"toggle",start:c=>legacyAasimarForm(c,name,mode),
+    fx:()=>mode==="wings"?{fly:30}:mode==="radiance"?{notes:["Radiant Consumption gives 10 feet of bright light and 10 more feet of dim light."]}:{}
+  }])),
   "Revelation damage":{kind:"instant",choices:[["damage","Confirm attack or spell damage on your turn"]],use:c=>{
     c.revelationTurn={...c.revelationTurn,damage:true};
-    return `Add ${c.prof} ${c.active["Celestial Revelation"]==="shroud"?"necrotic":"radiant"} damage to the target.`;
+    const form=aasimarTransformation(c);
+    return `Add ${form.damage} ${form.mode==="shroud"?"necrotic":"radiant"} damage to the target.`;
   }},
   "Inner Radiance":{kind:"instant",choices:[["end","Confirm end of your turn"]],use:c=>{
     c.revelationTurn={...c.revelationTurn,aura:true};
     return `Apply ${c.prof} radiant damage to each creature within 10 feet, including allies.`;
+  }},
+  "Radiant Consumption damage":{kind:"instant",choices:[["end","Confirm end of your turn"]],use:c=>{
+    c.revelationTurn={...c.revelationTurn,aura:true};
+    return `You and every creature within 10 feet take ${aasimarTransformation(c).aura} radiant damage before resistances or other defenses.`;
   }},
   "Begin Revelation turn":{kind:"instant",choices:[["turn","Confirm start of your next turn"]],use:c=>{delete c.revelationTurn;return "New Revelation turn started.";}},
 

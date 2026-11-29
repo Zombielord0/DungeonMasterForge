@@ -1853,6 +1853,44 @@ const { chromium } = require("playwright");
     assert.match(legacyAasimar.afterShort,/Not enough/);
     assert.equal(legacyAasimar.afterLong,legacyAasimar.restored);
     assert.ok(legacyAasimar.res.includes("radiant")&&legacyAasimar.res.includes("necrotic"));
+    const legacyForms=await page.evaluate(()=>{
+      const result=[];
+      for(const [name,{lineage,mode}] of Object.entries(LEGACY_AASIMAR_FORMS)){
+        const opts={ed:"2014",race:"Aasimar",sub:lineage,cls:"Fighter",seed:lineage};
+        const low=pcEnsure(generateCharacter({...opts,level:2}));
+        const c=pcEnsure(generateCharacter({...opts,level:2,multi:[{cls:"Wizard",lv:3}]}));
+        const started=actRun(c,name);
+        const flying=pcFx(c).fly||0;
+        const rider=actRun(c,"Revelation damage","damage");
+        const duplicate=actRun(c,"Revelation damage","damage");
+        const aura=actRun(c,"Radiant Consumption damage","end");
+        actRun(c,"Begin Revelation turn","turn");
+        if(actRun(c,"Revelation damage","damage")!==rider)throw Error("A new turn must restore the damage choice");
+        c.speciesFormUntil=Date.now()-1;syncSpeciesForm(c);
+        const expired=!c.active[name]&&!c.revelationTurn;
+        pcRest(c,"short");
+        const short=actRun(c,name);
+        pcRest(c,"long");
+        const long=actRun(c,name);
+        const end=pcAbilities(c).find(a=>a.name===name)?.when;
+        result.push({mode,early:pcAbilities(low).some(a=>a.name===name),started,flying,rider,duplicate,aura,expired,short,long,end});
+      }
+      return result;
+    });
+    for(const form of legacyForms){
+      assert.equal(form.early,false);
+      assert.match(form.started,/1 minute/);
+      assert.equal(form.flying,form.mode==="wings"?30:0);
+      assert.match(form.rider,form.mode==="shroud"?/5 necrotic/:/5 radiant/);
+      assert.equal(form.duplicate,"");
+      if(form.mode==="radiance")assert.match(form.aura,/You and every creature within 10 feet take 3 radiant/);
+      else assert.equal(form.aura,"");
+      if(form.mode==="shroud")assert.match(form.started,/creature within 10 feet that can see you.*Charisma save/);
+      assert.equal(form.expired,true);
+      assert.match(form.short,/Not enough/);
+      assert.equal(form.long,form.started);
+      assert.equal(form.end,"End as a bonus action");
+    }
     const revelation = await page.evaluate(() => {
       const c=pcEnsure(generateCharacter({seed:"REVELATION",ed:"2024",cls:"Fighter",level:3,race:"Aasimar"}));
       const first=actRun(c,"Celestial Revelation","wings");

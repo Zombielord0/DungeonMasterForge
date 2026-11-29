@@ -113,9 +113,9 @@ Object.assign(PC_RACES["2014"], {
 });
 Object.assign(BOOK_LINEAGES_2014, {
   Aasimar: [
-    ["Protector Aasimar", "vgm", { wis: 1 }, "From level 3, use an action once per long rest to fly for 1 minute and deal extra radiant damage equal to your level once per turn."],
-    ["Scourge Aasimar", "vgm", { con: 1 }, "From level 3, use an action once per long rest to radiate damaging light for 1 minute. Nearby creatures and you take radiant damage, and you can add radiant damage to a target once per turn."],
-    ["Fallen Aasimar", "vgm", { str: 1 }, "From level 3, use an action once per long rest to manifest a frightening shroud for 1 minute and deal extra necrotic damage once per turn."]
+    ["Protector Aasimar", "vgm", { wis: 1 }, "From level 3, use an action once per long rest to gain a 30 ft flying speed for 1 minute and deal extra radiant damage equal to your level once on each of your turns. End it early as a bonus action."],
+    ["Scourge Aasimar", "vgm", { con: 1 }, "From level 3, use an action once per long rest to radiate damaging light for 1 minute. At the end of each of your turns, you and creatures within 10 ft take radiant damage equal to half your level rounded up. Once on each of your turns, add radiant damage equal to your level to a target damaged by your attack or spell. End it early as a bonus action."],
+    ["Fallen Aasimar", "vgm", { str: 1 }, "From level 3, use an action once per long rest to transform for 1 minute. Other creatures within 10 ft that can see you make a Charisma save against DC 8 + proficiency bonus + Charisma modifier or become frightened of you until your next turn ends. Once on each of your turns, add necrotic damage equal to your level to a target damaged by your attack or spell. End it early as a bonus action."]
   ],
   Gith: [
     ["Githyanki", "mtf", { str: 2 }, "Gain light and medium armor and training with shortswords, longswords, and greatswords. Choose one skill or tool and a language. Gain invisible Mage Hand, Jump at level 3, and Misty Step at level 5."],

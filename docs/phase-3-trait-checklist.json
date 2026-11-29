@@ -760,28 +760,32 @@
         {
           "name": "Darkvision 60 ft",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "pending",
+          "sourceLocation": "Volo's Guide to Monsters, Aasimar Traits and subraces"
         },
         {
           "name": "Celestial Resistance (2014)",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
           "runtimeReview": "partial_browser_coverage",
-          "evidence": "Legacy Aasimar multiclass healing amount, rest recovery, and radiant and necrotic resistances"
+          "evidence": "Legacy Aasimar multiclass healing amount, rest recovery, and radiant and necrotic resistances",
+          "sourceLocation": "Volo's Guide to Monsters, Aasimar Traits and subraces"
         },
         {
           "name": "Healing Hands (2014)",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
           "runtimeReview": "partial_browser_coverage",
-          "evidence": "Legacy Aasimar multiclass healing amount, rest recovery, and radiant and necrotic resistances"
+          "evidence": "Legacy Aasimar multiclass healing amount, rest recovery, and radiant and necrotic resistances",
+          "sourceLocation": "Volo's Guide to Monsters, Aasimar Traits and subraces"
         },
         {
           "name": "Light Bearer (2014)",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "pending",
+          "sourceLocation": "Volo's Guide to Monsters, Aasimar Traits and subraces"
         }
       ]
     },
@@ -793,9 +797,11 @@
       "traits": [
         {
           "name": "Protector Aasimar",
-          "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "level": 3,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "Volo's Guide to Monsters, Aasimar Traits and subraces",
+          "evidence": "Level gate, multiclass scaling, action, early end as a bonus action, expiry, rest recovery, and one confirmed damage rider per turn. Resolve positioning and saving throws at the table."
         }
       ]
     },
@@ -807,9 +813,11 @@
       "traits": [
         {
           "name": "Scourge Aasimar",
-          "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "level": 3,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "Volo's Guide to Monsters, Aasimar Traits and subraces",
+          "evidence": "Level gate, multiclass scaling, action, early end as a bonus action, expiry, rest recovery, and one confirmed damage rider per turn. Resolve positioning and saving throws at the table."
         }
       ]
     },
@@ -821,9 +829,11 @@
       "traits": [
         {
           "name": "Fallen Aasimar",
-          "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "level": 3,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "Volo's Guide to Monsters, Aasimar Traits and subraces",
+          "evidence": "Level gate, multiclass scaling, action, early end as a bonus action, expiry, rest recovery, and one confirmed damage rider per turn. Resolve positioning and saving throws at the table."
         }
       ]
     },
