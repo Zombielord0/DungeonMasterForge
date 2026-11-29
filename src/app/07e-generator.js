@@ -20,7 +20,12 @@ function generateCharacter(o) {
   const lv = clamp(o.level, 1, 20), C = classData(ed, cls), RB = PC_RACES[ed][race];
   // a separate rng for the subrace, so older characters re-level to the same results
   let sub = o.sub === "none" ? null : o.sub || (race === "Dragonborn" && o.ancestry) || null;
-  if (o.sub !== "none" && !sub && RB && RB.subs) sub = makeRng("sub", o.seed).pick(o.campaign ? campaignLineageChoices(ed, race) : Object.keys(RB.subs));
+  if (o.sub !== "none" && !sub && RB && RB.subs) {
+    // Preserve the ordinary Half-Elf/Half-Orc when older callers omit lineage.
+    // Explicit selection can use the Eberron alternatives; the random default must not silently apply them.
+    if(!(ed==="2014"&&["Half-Elf","Half-Orc"].includes(race)))
+      sub=makeRng("sub",o.seed).pick(o.campaign?campaignLineageChoices(ed,race):Object.keys(RB.subs));
+  }
   if (sub && !(RB?.subs && Object.hasOwn(RB.subs,sub))) sub = null;
   const R = raceInfo(ed, race, sub);
   const anc = race === "Dragonborn" ? (sub || (Object.hasOwn(DRAGON_ANCESTRY,o.ancestry)?o.ancestry:r.pick(Object.keys(DRAGON_ANCESTRY)))) : null;

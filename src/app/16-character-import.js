@@ -104,6 +104,8 @@ function impSpeciesPrinting(ed,name,source,D){
     const found=[];
     if(impSame(entry?.name||def.name||key,name)&&matches(def.src||(!entry?`phb-${ed}`:null),entry?.id))found.push({race:key,sub:"none"});
     for(const [sub,variant] of Object.entries(def.subs||{})){
+      // Standard aliases and the base species identify the same unmarked printing.
+      if(found.some(x=>x.sub==="none")&&!variant.src&&sub.startsWith("Standard ")&&impSame(variant.label,name))continue;
       if((impSame(sub,name)||impSame(variant.label,name)||impSame(subLabel(ed,key,sub),name))&&matches(variant.src||def.src||(!entry?`phb-${ed}`:null),entry?.id))
         found.push({race:key,sub});
     }

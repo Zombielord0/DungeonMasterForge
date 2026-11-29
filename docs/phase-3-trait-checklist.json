@@ -68,8 +68,9 @@
           "name": "Dwarven Toughness",
           "level": 1,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
-          "sourceLocation": "D&D Beyond Basic Rules (2014), Dwarf Traits"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Dwarf Traits",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks maximum HP at levels 1 and 5; multiclass HP needs separate evidence."
         }
       ]
     },
@@ -165,7 +166,8 @@
           "name": "Mark of Warding",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: humanAndMarks verifies applicable d4 check rolls, unrelated skill isolation and applicable tool checks; markSpellAudit verifies expanded class list and no automatic preparation for one representative spell per mark. Warding material and level gate also tested. Other individual spells, rest/selection/import/source clearance remain open."
         }
       ]
     },
@@ -216,7 +218,8 @@
           "name": "Elf Weapon Training",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks all four legacy proficiencies for the selected lineage; attack calculation needs separate evidence."
         },
         {
           "name": "High Elf Cantrip",
@@ -244,20 +247,23 @@
           "name": "Elf Weapon Training",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks all four legacy proficiencies for the selected lineage; attack calculation needs separate evidence."
         },
         {
           "name": "Fleet of Foot",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks Wood Elf base speed 35 feet."
         },
         {
           "name": "Mask of the Wild",
           "level": 1,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
-          "sourceLocation": "D&D Beyond Basic Rules (2014), Elf Traits"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Elf Traits",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks eligible contextual Stealth action and normal bonus; DM adjudicates environmental eligibility and success."
         }
       ]
     },
@@ -298,7 +304,8 @@
           "name": "Drow Weapon Training",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks the three legacy Drow proficiencies; actual weapon attacks open."
         },
         {
           "name": "Superior Darkvision 120 ft",
@@ -448,7 +455,8 @@
           "name": "Mark of Shadow",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: humanAndMarks verifies applicable d4 check rolls, unrelated skill isolation and applicable tool checks; markSpellAudit verifies expanded class list and no automatic preparation for one representative spell per mark. Warding material and level gate also tested. Other individual spells, rest/selection/import/source clearance remain open."
         }
       ]
     },
@@ -468,7 +476,8 @@
           "name": "Brave",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks frightened save context and no generic advantage."
         },
         {
           "name": "Halfling Nimbleness",
@@ -488,7 +497,8 @@
           "name": "Naturally Stealthy",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks legacy Lightfoot and revised contextual Hide action, normal roll and no automatic Invisible condition. DM confirms circumstances."
         }
       ]
     },
@@ -502,7 +512,8 @@
           "name": "Stout Resilience",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks contextual poison saving throw and damage resistance membership."
         }
       ]
     },
@@ -539,7 +550,8 @@
           "name": "Mark of Healing",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: humanAndMarks verifies applicable d4 check rolls, unrelated skill isolation and applicable tool checks; markSpellAudit verifies expanded class list and no automatic preparation for one representative spell per mark. Warding material and level gate also tested. Other individual spells, rest/selection/import/source clearance remain open."
         }
       ]
     },
@@ -553,7 +565,8 @@
           "name": "Mark of Hospitality",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: humanAndMarks verifies applicable d4 check rolls, unrelated skill isolation and applicable tool checks; markSpellAudit verifies expanded class list and no automatic preparation for one representative spell per mark. Warding material and level gate also tested. Other individual spells, rest/selection/import/source clearance remain open."
         }
       ]
     },
@@ -595,7 +608,8 @@
           "name": "Variant: Feat",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: humanAndMarks checks starting feat restrictions, Tough HP, level rebuild/source label and legacy Alert initiative; repeatable choices and import reconciliation open."
         },
         {
           "name": "Extra language",
@@ -616,7 +630,8 @@
           "name": "Draconic Ancestry",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit verifies all ten ancestry identities and resistance membership in both editions; actual damage application and selection/import review remain."
         },
         {
           "name": "Breath Weapon",
@@ -629,7 +644,8 @@
           "name": "Damage Resistance",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit verifies all ten ancestry identities and resistance membership in both editions; actual damage application and selection/import review remain."
         }
       ]
     },
@@ -785,13 +801,15 @@
           "name": "Natural Illusionist",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks Minor Illusion species source and INT; cast workflow open."
         },
         {
           "name": "Speak with Small Beasts",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks species-only communication action with no resource cost; target interaction is tabletop."
         }
       ]
     },
@@ -869,7 +887,8 @@
           "name": "Mark of Scribing",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: humanAndMarks verifies applicable d4 check rolls, unrelated skill isolation and applicable tool checks; markSpellAudit verifies expanded class list and no automatic preparation for one representative spell per mark. Warding material and level gate also tested. Other individual spells, rest/selection/import/source clearance remain open."
         }
       ]
     },
@@ -943,8 +962,9 @@
           "name": "Hellish Resistance",
           "level": 1,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
-          "sourceLocation": "D&D Beyond Basic Rules (2014), Tiefling Traits"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Tiefling Traits",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks legacy fire resistance membership; actual damage application open."
         },
         {
           "name": "Infernal Legacy",
@@ -1745,7 +1765,8 @@
           "name": "Draconic Ancestry",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit verifies all ten ancestry identities and resistance membership in both editions; actual damage application and selection/import review remain."
         },
         {
           "name": "Breath Weapon",
@@ -1758,7 +1779,8 @@
           "name": "Damage Resistance",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit verifies all ten ancestry identities and resistance membership in both editions; actual damage application and selection/import review remain."
         },
         {
           "name": "Darkvision 60 ft",
@@ -1920,8 +1942,9 @@
           "name": "Dwarven Toughness",
           "level": 1,
           "sourceReview": "official_rule_checked",
-          "runtimeReview": "pending",
-          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Dwarf Traits"
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Dwarf Traits",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks maximum HP at levels 1 and 5; multiclass HP needs separate evidence."
         },
         {
           "name": "Stonecunning",
@@ -2274,7 +2297,8 @@
           "name": "Brave",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks frightened save context and no generic advantage."
         },
         {
           "name": "Halfling Nimbleness",
@@ -2293,7 +2317,8 @@
           "name": "Naturally Stealthy",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks legacy Lightfoot and revised contextual Hide action, normal roll and no automatic Invisible condition. DM confirms circumstances."
         },
         {
           "name": "Species size",
@@ -2320,13 +2345,15 @@
           "name": "Skillful",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: humanAndMarks checks source-owned revised bonus skill reassignment and unchanged proficiency count; older imported skill ownership open."
         },
         {
           "name": "Versatile",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: humanAndMarks checks starting feat restrictions, Tough HP, level rebuild/source label and legacy Alert initiative; repeatable choices and import reconciliation open."
         },
         {
           "name": "Species size",
@@ -4237,6 +4264,66 @@
           "level": 1,
           "sourceReview": "catalog_inventory",
           "runtimeReview": "pending"
+        }
+      ]
+    },
+    {
+      "edition": "2014",
+      "species": "Human",
+      "lineage": "Mark of Finding",
+      "source": "erlw",
+      "traits": [
+        {
+          "name": "Mark of Finding",
+          "level": 1,
+          "sourceReview": "catalog_inventory",
+          "runtimeReview": "pending",
+          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Finding variant; primary source/distribution clearance open"
+        }
+      ]
+    },
+    {
+      "edition": "2014",
+      "species": "Half-Orc",
+      "lineage": "Mark of Finding",
+      "source": "erlw",
+      "traits": [
+        {
+          "name": "Mark of Finding",
+          "level": 1,
+          "sourceReview": "catalog_inventory",
+          "runtimeReview": "pending",
+          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Finding variant; primary source/distribution clearance open"
+        }
+      ]
+    },
+    {
+      "edition": "2014",
+      "species": "Human",
+      "lineage": "Mark of Sentinel",
+      "source": "erlw",
+      "traits": [
+        {
+          "name": "Mark of Sentinel",
+          "level": 1,
+          "sourceReview": "catalog_inventory",
+          "runtimeReview": "pending",
+          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Sentinel variant; primary source/distribution clearance open"
+        }
+      ]
+    },
+    {
+      "edition": "2014",
+      "species": "Half-Elf",
+      "lineage": "Mark of Storm",
+      "source": "erlw",
+      "traits": [
+        {
+          "name": "Mark of Storm",
+          "level": 1,
+          "sourceReview": "catalog_inventory",
+          "runtimeReview": "pending",
+          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Storm variant; primary source/distribution clearance open"
         }
       ]
     }
