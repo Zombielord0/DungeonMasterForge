@@ -430,7 +430,9 @@ function pcSpeed(c, A) {
   const mv = v => v === "speed" ? sp : v === "2speed" ? 2 * sp : v;
   const fly = Math.max(fx.fly ? 60 : 0, F.fly != null ? mv(F.fly) || 0 : 0);
   if (fly) other.push(`Fly ${fly} ft`);
-  if (F.climb != null || roving) other.push(`Climb ${Math.max(roving?sp:0,F.climb!=null?mv(F.climb):0)} ft`);
+  const spider=revisedRavenloftSpecies(c,"dhampir");
+  if (F.climb != null || roving || spider) other.push(`Climb ${stop?0:Math.max(roving||spider?sp:0,F.climb!=null?mv(F.climb):0)} ft`);
+  if(spider&&totalLv(c)>=3)other.push("Spider Climb: hands-free movement on walls and ceilings");
   const depths=hasChoice(c,"Eldritch Invocations","depths");
   const seaDruid=characterSubclassLevel(c,"Druid","Circle of the Sea")>=6;
   if (R.swim || F.swim != null || roving || depths || seaDruid)
@@ -510,7 +512,8 @@ function pcAttacks(c) {
     out.push({name:"Arcane Propulsion gauntlet",iid:propulsion.id,hit:m[ab]+c.prof,die:"1d8",mod:m[ab],type:"force",prof:true,melee:true,thrown:true,ab,altNote:"Requires an empty hand. Thrown 20/60 ft, returns after the attack."});
   }
   if (c.cls === "Monk") { const wm = Math.max(m.str, m.dex); out.push({ name: "Unarmed strike", hit: wm + c.prof, die: "1d" + maDie(c), mod: wm, type: "bludgeoning", prof: true, melee: true, unarmed: true, ab: m.dex > m.str ? "dex" : "str" }); }
-  else if (!out.length) out.push({ name: "Unarmed strike", hit: m.str + c.prof, die: "", mod: 1 + m.str, type: "bludgeoning", prof: true, melee: true, unarmed: true, ab: "str" });
+  else if (!out.length||revisedRavenloftSpecies(c,"lupin")) out.push({ name: "Unarmed strike", hit: m.str + c.prof, die: "", mod: 1 + m.str, type: "bludgeoning", prof: true, melee: true, unarmed: true, ab: "str" });
+  if(revisedRavenloftSpecies(c,"lupin"))for(const strike of out.filter(x=>x.unarmed)){strike.type="slashing";strike.altNote="Feral Pounce: once per turn on an Attack-action hit, damage and Shove.";}
   const natural=tomeNaturalStrike(c);
   if(natural)out.push(natural);
   if (characterSubclassLevel(c,"Rogue","Soulknife")>=3) {

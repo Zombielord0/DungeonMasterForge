@@ -2037,6 +2037,21 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(ravenloftKnowledgeAudit))assert.ok(value,key);
     console.log("PASS revised Ravenloft skill choices, death saves and Past Life resource");
+    const ravenloftMovementAudit=await page.evaluate(()=>{
+      const build=(id,level)=>{const ed="2024",race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="reference-rthw-species-"+id);return pcEnsure(generateCharacter({seed:"RTHW-MOVEMENT",ed,race,sub:"none",level,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      const dh=build("dhampir",1),l=build("lupin",5),r=build("reborn",5);
+      const sp=pcSpeed(dh),early=sp.other.includes("Climb "+sp.speed+" ft")&&!sp.other.some(x=>x.includes("hands-free"));
+      pcLevelTo(dh,3);const later=pcSpeed(dh).other.some(x=>x.includes("hands-free"));
+      dh.fx={...dh.fx,longstrider:true};const faster=pcSpeed(dh),tracks=faster.other.includes("Climb "+faster.speed+" ft");
+      pcInvUpgrade(l);const attacks=pcAttacks(l),slash=attacks.some(a=>a.unarmed&&a.type==="slashing"),notOther=!pcAttacks(r).some(a=>a.unarmed&&a.type==="slashing");
+      actRun(l,"Feral Pounce","hit");const saved=pcEnsure(JSON.parse(JSON.stringify(l))),locked=!pcAbilities(saved).some(a=>a.name==="Feral Pounce");
+      actRun(saved,"Begin next Feral Pounce turn","next");const again=pcAbilities(saved).some(a=>a.name==="Feral Pounce");
+      const max=pcResources(saved).find(x=>x.key==="rthwHowl").max,howl=actRun(saved,"Howl","confirm"),dc=8+saved.mods.con+saved.prof;
+      pcRest(saved,"short");const short=saved.used.rthwHowl;pcRest(saved,"long");
+      return {early,later,tracks,slash,notOther,locked,again,howl:howl.includes("DC "+dc)&&max===saved.prof&&short===1&&saved.used.rthwHowl===0};
+    });
+    for(const [key,value] of Object.entries(ravenloftMovementAudit))assert.ok(value,key);
+    console.log("PASS revised Ravenloft Spider Climb, Feral Pounce and Howl");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

@@ -4119,7 +4119,8 @@
           "name": "Werewolf Instincts",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46322353502 (daa0776); ravenloftKnowledgeAudit: eligible skill selection, reload, leveling and removal; primary source review outstanding."
         }
       ]
     },
@@ -4218,7 +4219,8 @@
           "name": "Escaped Death",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46322353502 (daa0776); ravenloftKnowledgeAudit: death save advantage, ordinary save exclusion and non-Reborn isolation; primary source review outstanding."
         },
         {
           "name": "Everlasting",
@@ -4230,7 +4232,8 @@
           "name": "Knowledge from a Past Life",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46322353502 (daa0776); ravenloftKnowledgeAudit: skill selection, reload, leveling, removal, failed-check confirmation, d6 bonus and proficiency-based long-rest resource; primary source review outstanding."
         },
         {
           "name": "Strange Endurance",

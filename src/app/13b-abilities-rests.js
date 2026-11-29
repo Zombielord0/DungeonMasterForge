@@ -876,6 +876,7 @@ function gearRemoveIntegration(c,arm){
   delete arms[arm];c.tomeIntegratedArms=arms;pcRecompute(c);return "Integrated weapon removed using an action; it remains in your inventory.";
 }
 function syncSpeciesForm(c){
+  if(!revisedRavenloftSpecies(c,"lupin"))delete c.rthwPounceTurn;
   if(!tomeLineage(c,"mushroomfolk","Morel"))delete c.tomeCamouflage;
   if(!tomeLineage(c,"mushroomfolk","Favored"))delete c.tomeRestfulSporesUsed;
   if(c.tomeIntegratedArms)c.tomeIntegratedArms=gearIntegratedArms(c);
@@ -1076,6 +1077,7 @@ function pcResources(c) {
   const R = [], add = (key, name, max, recharge) => R.push({ key, name, max, recharge });
   if(tomeSpeciesTrait(c,"minotaur","Charge"))add("tomeCharge","Charge",Math.max(1,m.con),"long");
   if(revisedRavenloftSpecies(c,"reborn"))add("rthwPastLife","Knowledge from a Past Life",prof,"long");
+  if(revisedRavenloftSpecies(c,"lupin"))add("rthwHowl","Howl",prof,"long");
   if(tomeSpeciesTrait(c,"satarre","Carrier of Rot"))add("tomeRot","Carrier of Rot",1,"short");
   if(tomeLineage(c,"mushroomfolk","Acid Cap"))add("tomeAcidSpores","Acid Spores",Math.max(1,m.con),"long");
   if(tomeLineage(c,"darakhul","Drow Heritage"))add("tomePoisonBite","Poison Bite",1,"short");
@@ -1205,6 +1207,15 @@ function pcAbilities(c) {
   const ed = edOf(c), lv = c.level, m = c.mods, prof = c.prof, has = n => (c.feats || []).some(f => f.f === n), tr = n => (c.traits || []).includes(n); const CLV = k => classFeatureLevel(c, k), TLV = totalLv(c);
   const A = [], add = (name, when, text, res, src) => A.push({ name, when, text, res, src });
   runeKnightActions(c,add);
+  if(revisedRavenloftSpecies(c,"dhampir"))add("Spider Climb","Passive","Climbing speed equals your speed. "+(TLV>=3?"You can move along walls and ceilings without using your hands.":"Hands-free wall and ceiling movement unlocks at level 3."),null,"Dhampir");
+  if(revisedRavenloftSpecies(c,"lupin")){
+    add("Feral Pounce (passive)","Passive","Unarmed strikes deal slashing rather than bludgeoning damage.",null,"Lupin");
+    if(!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key))){
+      if(!c.rthwPounceTurn)add("Feral Pounce","Once per turn","Confirm a hit with an unarmed strike in the Attack action on your turn. Apply damage and resolve a Shove against the target.",null,"Lupin");
+      else add("Begin next Feral Pounce turn","Start of your turn","Confirm your next turn before using Feral Pounce again.",null,"Lupin");
+      add("Howl","Bonus action","Chosen creatures within 15 ft must make a Wisdom save (DC "+(8+m.con+prof)+"). A failed save imposes disadvantage on attacks and saves until the start of your next turn. Confirm targets, saves and duration in the encounter.","rthwHowl","Lupin");
+    }
+  }
   if(revisedRavenloftSpecies(c,"reborn")){
     add("Escaped Death","Passive","Advantage on death saving throws only.",null,"Reborn");
     if(!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key)))add("Recall a Past Life","After a failed ability check","Confirm a failed ability check; roll 1d6 and add it to the original d20 result. The DM determines whether the new total succeeds.", "rthwPastLife","Reborn");
@@ -2295,6 +2306,9 @@ const ACT = {
     return "Treat the confirmed save as successful. Recover after "+c.efotaLethargyRests+" long rest(s).";
   }},
 
+  "Feral Pounce":{kind:"instant",choices:[["hit","Confirm qualifying Attack-action unarmed strike hit"]],use:c=>{c.rthwPounceTurn=true;return "Apply the strike damage and resolve a Shove. Feral Pounce is used for this turn.";}},
+  "Begin next Feral Pounce turn":{kind:"instant",choices:[["next","Confirm your next turn"]],use:c=>{delete c.rthwPounceTurn;return "Feral Pounce is available again.";}},
+  "Howl":{kind:"instant",choices:[["confirm","Confirm bonus action and chosen creatures within 15 ft"]],use:c=>{const dc=8+c.mods.con+c.prof;return "Wisdom save DC "+dc+". On failure, disadvantage on attacks and saves until the start of your next turn. Resolve each chosen creature separately.";}},
   "Recall a Past Life":{kind:"instant",choices:[["failed","Confirm a failed ability check"]],use:c=>{const bonus=rollDice("1d6").total;rollLog(c,{label:"Knowledge from a Past Life",total:bonus,note:"Add to the failed ability check; confirm the new outcome."});return "Add "+bonus+" to the failed ability check. Confirm whether it now succeeds.";}},
   "Adaptable Camouflage":{kind:"instant",choices:[["adapt","Confirm one minute in suitable natural vegetation or fungi"]],use:c=>{c.tomeCamouflage=true;return "Camouflage active for 24 game hours in the matching environment. Confirm environment when rolling Stealth."}},
   "End Adaptable Camouflage":{kind:"instant",use:c=>{delete c.tomeCamouflage;return "Adaptable Camouflage ended."}},
