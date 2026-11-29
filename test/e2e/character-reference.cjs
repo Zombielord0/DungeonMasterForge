@@ -1888,6 +1888,8 @@ const { chromium } = require("playwright");
       const build=(ed,id,sub)=>{const race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="book-toh_"+id);return pcEnsure(generateCharacter({seed:"TOME-VITALITY",ed,race,sub:sub||"none",level:5,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
       return ["2014","2024"].map(ed=>{
         const states=[build(ed,"darakhul","Derro Heritage"),build(ed,"gearforged","Gnome Chassis")].map(c=>{
+          pcInvUpgrade(c);
+          c.coins ||= {cp:0,sp:0,ep:0,gp:0,pp:0};
           const hours=coreLongRestHours(c),hint=rosterHTML(c).includes("6h dormancy");
           const normal=rollState(c,"check","wis",{skill:"Perception"}).dis.includes("Dormant state");
           c.tomeDormant=true;

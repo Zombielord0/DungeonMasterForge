@@ -165,6 +165,7 @@ function pcInvUpgrade(c) {
 function eqWeaponOf(i, ed) {
   itLoad();
   const ref = inventoryCatalogItem(i, ed);
+  if (inventoryIsStaff(ref)) return inventoryStaffIsWeapon(ref) ? eqGear(ed, "Quarterstaff") : null;
   const W = IT.data[ed === "2014" ? "2014" : "2024"].filter(eqIsWeapon);
   const forms = x => { const n = x.n.toLowerCase(), m = n.match(/^(.+), (.+)$/); return m ? [n, `${m[2]} ${m[1]}`] : [n]; };
   const hits = t => { t = String(t || "").toLowerCase(); return W.filter(x => forms(x).some(f => new RegExp(`\\b${f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`).test(t))); };
@@ -175,6 +176,8 @@ function eqWeaponOf(i, ed) {
   if (eqIsWeapon(ref)) return ref;
   { const L = hits(i.note); if (L.length) return best(L); }
   if (ref && ref.type) { const L = hits(ref.type); if (L.length === 1) return L[0]; }
+  // Older imports sometimes kept the name of a staff but omitted its gear type.
+  if ((!ref || ref.kind === "custom") && /(?:^staff of\b|\bstaff$)/i.test(String(ref?.n || i.n || "").trim()) && inventoryStaffIsWeapon(ref)) return eqGear(ed, "Quarterstaff");
   return null;
 }
 /* subclasses that give martial weapon proficiency (2014 Tempest and War Domains, the College of Valor) (owner's Tempest cleric, 2026-11-26) */
@@ -211,7 +214,8 @@ function eqAttack(c, i, w) {
   const magicArrow=["Shortbow","Longbow"].includes(w.n)&&xgeFighterLevel(c,"Arcane Archer")>=7;
   const heavy=/\bHeavy\b/i.test(props);
   const penalty=heavy&&(edOf(c)==="2014"?["Tiny","Small"].includes(characterSpeciesSize(c)) : +(c.scores[ranged?"dex":"str"]||0)<13);
-  return { name: i.n, iid: i.id, hit, type, pact, two, ab, prof, magic, needsAtt,
+  const itemDamage = inventoryEffectActive(i, ref) ? customItemCombat(ref).extraDamage : "";
+  return { name: i.n, iid: i.id, hit, type, pact, two, ab, prof, magic, needsAtt, itemDamage,
     ...(penalty?{weaponDisadvantage:edOf(c)==="2014"?"Heavy weapon on a Small or Tiny creature":`Heavy weapon requires ${ranged?"DEX":"STR"} 13`}:{}), mastery:activeMastery(c,w), melee: !ranged, twoH: /Two-Handed/.test(props), thrown: /Thrown/.test(props), mod, die: dm[1],
     ...(magicArrow?{altNote:"Magic Arrow can overcome resistance and immunity to nonmagical attacks and damage"}:{}) };
 }
@@ -255,7 +259,15 @@ const PROT_ITEMS = [["ring of protection", 1, 1, false], ["cloak of protection",
 function protItems(c, armored) {
   const out = [];
   (c.inv || []).filter(i => i.eq && (+i.qty || 0) > 0).forEach(i => {
-    if(itemRulesIncomplete(inventoryCatalogItem(i,edOf(c))))return;
+    const ref = inventoryCatalogItem(i, edOf(c));
+    if (itemRulesIncomplete(ref)) return;
+    if (ref?.kind === "custom") {
+      const { armorBonus = 0, saveBonus = 0 } = customItemCombat(ref);
+      if (!armorBonus && !saveBonus) return;
+      const active = inventoryEffectActive(i, ref);
+      out.push({ i, custom: true, ac: active ? armorBonus : 0, save: active ? saveBonus : 0, why: active ? "" : "attune to use" });
+      return;
+    }
     const t = i.n.toLowerCase(), P = PROT_ITEMS.find(([k]) => t.includes(k)); if (!P) return;
     const [, ac, save, noArmor] = P, needs = /ioun|ring|cloak|bracers/.test(t) && !i.attuned;
     out.push({ i, ac: needs || (noArmor && armored) ? 0 : ac, save: needs ? 0 : save, why: needs ? "attune to use" : noArmor && armored ? "only without armor or shield" : "" });
@@ -266,9 +278,9 @@ const itemSaveBonus = c => protItems(c, false).reduce((s, p) => s + p.save, 0);
 /* ---- armor class from equipped armor and shields ---- */
 const ARMOR_MAGIC = { "dwarven plate": 2, "dragon scale mail": 1, "elven chain": 1 };
 // the standard armor (or shield) an inventory item is: its Items-tab entry, else armor named in its name, notes or magic type
-function eqArmorOf(i, ed) {
+function eqArmorOf(i, ed, ref = inventoryCatalogItem(i, ed)) {
   itLoad();
-  const ref = inventoryCatalogItem(i, ed);
+  if (ref?.kind === "custom" && ref.cat && !/(^| )Armor$|^Shield$/.test(ref.cat)) return null;
   const choices = inventoryArmorChoices(ref, ed);
   const L = choices.length ? choices : IT.data[ed].filter(eqIsArmor);
   const forms = x => { const n = x.n.toLowerCase(); return [n, n.replace(/ armor$/, "")]; };
@@ -291,8 +303,17 @@ function eqArmorBonus(i, ed) {
 }
 function pcAC(c) {
   const ed = edOf(c), m = c.mods, eq = (c.inv || []).filter(i => i.eq && (+i.qty || 0) > 0);
-  const worn = eq.map(i => ({ i, a: eqArmorOf(i, ed) })).filter(x => x.a);
-  const val = x => { const t = (x.a.st.find(([k]) => k === "Armor Class") || [])[1] || "", mm = t.match(/^\+?(\d+)(\s*\+\s*Dex modifier)?(\s*\(max 2\))?/); if (!mm) return 0; return +mm[1] + (mm[2] ? (mm[3] ? Math.min(m.dex, 2) : m.dex) : 0) + eqArmorBonus(x.i, ed) + artificerInfusionBonus(c,x.i,"armor"); };
+  const equipped = eq.map(i => {
+    const ref = inventoryCatalogItem(i, ed);
+    const baseAC = inventoryEffectActive(i, ref) ? customItemCombat(ref).baseAC : null;
+    return { i, a: eqArmorOf(i, ed, ref), baseAC };
+  });
+  const worn = equipped.filter(x => x.a);
+  const val = x => {
+    const raw = x.a.st.find(([key]) => key === "Armor Class")?.[1];
+    const formula = x.baseAC || itemArmorClassFormula(String(raw || "").replace(/^\+/, ""));
+    return formula ? itemArmorClassValue(formula, m.dex) + eqArmorBonus(x.i, ed) + artificerInfusionBonus(c, x.i, "armor") : 0;
+  };
   const body = worn.filter(x => x.a.cat !== "Shield").sort((a, b) => val(b) - val(a))[0], shield = worn.filter(x => x.a.cat === "Shield").sort((a, b) => val(b) - val(a))[0];
   const parts = [], warn = [], fx = c.fx || {}, T = armorTraining(c), F = pcFx(c);
   let ac, speedPen = 0, stealthDis = false, untrained = false;
@@ -307,6 +328,9 @@ function pcAC(c) {
   else {
     const opts = [[10 + m.dex, "No armor (10 + DEX)"]];
     if (fx.mageArmor) opts.push([13 + m.dex, "Mage Armor (13 + DEX)"]);
+    for (const { i, a, baseAC } of equipped) {
+      if (!a && baseAC) opts.push([itemArmorClassValue(baseAC, m.dex), `${i.n} (${itemArmorClassText(baseAC)})`]);
+    }
     if (characterSubclassLevel(c,"Bard","College of Dance")>=3 && !shield) opts.push([10 + m.dex + m.cha, "Dazzling Footwork (10 + DEX + CHA)"]);
     F.acUnarm.forEach(o => opts.push(o));
     // 2014 multiclassing retains only the first acquired Unarmored Defense.
@@ -322,7 +346,11 @@ function pcAC(c) {
     const sv = val(shield); ac += sv; parts.push(`${shield.i.n} +${sv}`);
     if (!T.has("shield")) { untrained = true; warn.push("not trained with shields: disadvantage on STR and DEX checks, saves and attacks, and no spellcasting"); }
   }
-  protItems(c, !!(body || shield)).forEach(p => { if (p.ac) { ac += p.ac; parts.push(`${p.i.n} +${p.ac}`); } else if (p.why) warn.push(`${p.i.n}: ${p.why}`); });
+  protItems(c, !!(body || shield)).forEach(p => {
+    if (p.custom && worn.some(x => x.i === p.i)) return;
+    if (p.ac) { ac += p.ac; parts.push(`${p.i.n} +${p.ac}`); }
+    else if (p.why) warn.push(`${p.i.n}: ${p.why}`);
+  });
   if(revisedEberronSpecies(c,"warforged")){ac+=1;parts.push("Integrated Protection +1");}
   if (+c.hbAc) { ac += +c.hbAc; parts.push(`homebrew ${sgn(+c.hbAc)}`); }
   if (+c.acBonus) { ac += +c.acBonus; parts.push(`Other ${sgn(+c.acBonus)}`); } /* the player's own extra AC (Other AC bonus on the sheet; imported from a file's misc AC) */
@@ -438,7 +466,7 @@ function pcACApply(c) {
   if (!c.kitMoved) return;
   const A = pcAC(c);
   if (c.acManual === undefined) { // characters saved before this: their AC counts as hand-set only if it matches none of the generated values
-    const gen = [A.ac, CLASS_DATA[c.cls] ? CLASS_DATA[c.cls].ac(c.mods)[0] : null, c.cls === "Sorcerer" ? 13 + c.mods.dex : null, (subBonusOf(c).ac || [])[0]];
+    const gen = [A.ac, c.acAuto, CLASS_DATA[c.cls] ? CLASS_DATA[c.cls].ac(c.mods)[0] : null, c.cls === "Sorcerer" ? 13 + c.mods.dex : null, (subBonusOf(c).ac || [])[0]];
     c.acManual = c.ac !== "" && c.ac !== undefined && !gen.includes(+c.ac);
   }
   c.acAuto = A.ac; c.acAutoSrc = A.src; c.acWarn = A.warn; c.acStealthDis = A.stealthDis; c.armorUntrained = A.untrained;
@@ -483,7 +511,7 @@ function pcAttacks(c) {
     out.push({ name: "Psychic Blade (bonus action)", hit: bm + c.prof, die: "1d4", mod: bm, type: "psychic", prof: true, melee: true, ab });
   }
   F.attacks.forEach(a => out.push({ prof: true, ...a }));
-  out.forEach(a => { a.tags = []; a.extra = []; a.dmgB = 0; if (+c.atkBonus && (a.iid || a.unarmed)) { a.hit += +c.atkBonus; a.tags.push(`homebrew ${sgn(+c.atkBonus)}`); } });
+  out.forEach(a => { a.tags = []; a.extra = a.itemDamage ? [a.itemDamage] : []; a.dmgB = 0; if (+c.atkBonus && (a.iid || a.unarmed)) { a.hit += +c.atkBonus; a.tags.push(`homebrew ${sgn(+c.atkBonus)}`); } });
   out.forEach(a=>{if(a.weaponDisadvantage)a.tags.push(`disadvantage (${a.weaponDisadvantage})`);});
   out.forEach(a=>{if(a.mastery)a.tags.push("Mastery: "+a.mastery+(classFeatureLevel(c,"Fighter")>=9?" (Tactical Master: Push, Sap or Slow may replace)":""));});
   if (SB.crit < 20) out.forEach(a => { if (a.iid || a.unarmed) a.crit = SB.crit; });
@@ -520,4 +548,4 @@ function pcAttacks(c) {
   });
   return out;
 }
-const atkLine = a => `<b>${esc(a.name)}</b>: ${a.save ? esc(a.save) : `${esc(sgn(a.hit))} to hit`}, ${esc(a.dmg)}${a.type ? " " + esc(a.type) : ""} damage${(a.extra || []).length ? ` + ${a.extra.map(esc).join(" + ")}` : ""}${a.alt ? ` <span class="muted">(${esc(a.alt)})</span>` : ""}${(a.tags || []).map(t => ` <span class="tag">${esc(t)}</span>`).join("")}${a.crit ? ` <span class="tag">crit ${esc(a.crit)}–20</span>` : ""}${a.armorDis ? ` <span class="tag">disadvantage: armor</span>` : ""}${a.prof === false ? ` <span class="tag">not proficient</span>` : ""}${a.needsAtt ? ` <span class="tag">attune for +${esc(a.magic)}</span>` : ""}`;
+const atkLine = a => `<b>${esc(a.name)}</b>: ${a.save ? esc(a.save) : `${esc(sgn(a.hit))} to hit`}, ${esc(a.dmg)}${a.type ? " " + esc(a.type) : ""} damage${(a.extra || []).length ? ` + ${a.extra.map(esc).join(" + ")}` : ""}${a.alt ? ` <span class="muted">(${esc(a.alt)})</span>` : ""}${(a.tags || []).map(t => ` <span class="tag">${esc(t)}</span>`).join("")}${a.crit ? ` <span class="tag">crit ${esc(a.crit)}–20</span>` : ""}${a.armorDis ? ` <span class="tag">disadvantage: armor</span>` : ""}${a.prof === false ? ` <span class="tag">not proficient</span>` : ""}${a.needsAtt ? ` <span class="tag">${a.magic ? `attune for +${esc(a.magic)}` : "magic requires attunement"}</span>` : ""}`;

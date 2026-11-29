@@ -1,5 +1,6 @@
 // Character sheet maths checked against the rules, across both rule sets, all 12 classes and many levels. Run with:  npm run test:sheet
 const http = require("http"), fs = require("fs"), path = require("path");
+const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 const ROOT = path.join(__dirname, "..", "..", "public");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".png": "image/png" };
@@ -109,6 +110,124 @@ const server = http.createServer((req, res) => {
   check("spell save DC and attack bonus", R.bad.spell);
   check("spell slots for full, half and pact casters", R.bad.slots);
   check("levelling up keeps scores and skills", R.bad.level);
+
+  // Saved item copies can be on a player's sheet without the DM's catalog on that device.
+  await p.goto(URL + "#roster");
+  const characterId = await p.evaluate(() => {
+    const c = pcEnsure(generateCharacter({ seed: "ITEM TEST", name: "Item tester", ed: "2024", race: "Human", cls: "Fighter", level: 1 }));
+    Object.assign(c, { kitMoved: true, acManual: false, inv: [], fx: {} });
+    Object.assign(c.scores, { str: 14, dex: 16 });
+    c.inv = [
+      { id: "legacy-cloak", ref: "old-cloak-rule", n: "Whisperweave Cloak-Dress", qty: 1, eq: false, itemRules: {
+        kind: "custom", cat: "Wondrous Item", att: "Required",
+        d: "Wondrous item, rare\n**Armor Class:** 13 + Dexterity modifier\n\n**Whisperstep.** You can muffle your steps."
+      } },
+      { id: "legacy-staff", ref: "old-staff-rule", n: "Spider Swarm Staff", qty: 1, eq: false, itemRules: {
+        kind: "custom", cat: "Staff", att: "Required", d: "**Spider Swarm.** The staff summons a swarm of spiders."
+      } }
+    ];
+    PCS.roster = [c]; RC.id = c.id; pcPersist(); renderRosterTab();
+    return c.id;
+  });
+  const itemField = (id, key) => p.locator(`[data-iid="${id}"][data-rinv="${key}"]`);
+  const itemAbilities = p.locator("#sec-magic-items");
+  const armorClass = p.locator('#rosterMain [data-rf="ac"]');
+  await itemField("legacy-cloak", "eq").check();
+  assert.equal(await armorClass.inputValue(), "13");
+  assert.match(await itemAbilities.innerText(), /Whisperweave Cloak-Dress.*Requires attunement/s);
+  await itemField("legacy-cloak", "attuned").check();
+  assert.equal(await armorClass.inputValue(), "16");
+  assert.match(await p.locator("#rcACLine").innerText(), /Whisperweave Cloak-Dress/);
+  await itemAbilities.getByText("Whisperweave Cloak-Dress", { exact: true }).click();
+  assert.equal(await itemAbilities.getByText("Whisperstep.", { exact: true }).isVisible(), true);
+  await itemField("legacy-staff", "eq").check();
+  const attack = p.locator("#rcAtk .atk-row", { hasText: "Spider Swarm Staff" });
+  assert.match(await attack.innerText(), /\+4 to hit, 1d6\+2 bludgeoning.*1d8\+2 two-handed/s);
+  await itemAbilities.getByText("Spider Swarm Staff", { exact: true }).click();
+  assert.equal(await itemAbilities.getByText("Spider Swarm.", { exact: true }).isVisible(), true);
+  await itemField("legacy-staff", "eq").uncheck();
+  assert.equal(await attack.count(), 0);
+  await itemField("legacy-cloak", "eq").uncheck();
+  assert.equal(await armorClass.inputValue(), "13");
+  console.log("PASS saved cloak Armor Class, listed abilities, staff attacks, and unequipping");
+
+  const mechanics = await p.evaluate(() => {
+    const result = [];
+    for (const ed of ["2014", "2024"]) {
+      const c = pcEnsure(generateCharacter({ seed: ed, race: "Human", cls: "Fighter", ed, level: 1 }));
+      c.mods.dex = 3; c.inv = [];
+      const base = pcAC(c).ac;
+      const add = (n, itemRules) => c.inv.push({ n, qty: 1, eq: true, attuned: true, itemRules: { kind: "custom", cat: "Wondrous Item", ...itemRules } });
+      add("Another magic cloak", { d: "You gain a +2 bonus to Armor Class and saving throws while you wear this item." });
+      result.push([pcAC(c).ac - base, itemSaveBonus(c)]);
+      add("Companion Figurine", { d: "As an action, summon a creature.\nArmor Class: 19" });
+      add("Reactive shroud", { d: "As a reaction, you gain a +3 bonus to AC until your next turn." });
+      result.push([pcAC(c).ac - base, itemSaveBonus(c)]);
+      c.inv = [];
+      add("Woven Mail", { cat: "Armor", type: "Armor (Hide Armor)", combat: { baseAC: "13 + Dex modifier (max 2)", armorBonus: 1 } });
+      result.push([pcAC(c).ac, pcAC(c).bodyKind]);
+      add("Amber Staff", { cat: "Staff", d: "This staff cannot be wielded as a weapon." });
+      result.push(eqWeaponOf(c.inv.at(-1), ed));
+      add("Misclassified Staff", { cat: "Weapon", type: "Weapon (any weapon)" });
+      result.push(eqWeaponOf(c.inv.at(-1), ed)?.n);
+    }
+    return result;
+  });
+  assert.deepEqual(mechanics, [[2, 2], [2, 2], [16, "medium"], null, "Quarterstaff", [2, 2], [2, 2], [16, "medium"], null, "Quarterstaff"]);
+  console.log("PASS item armor, saving throws, staff exceptions and temporary rules in both editions");
+
+  // Build, give, equip, then edit a linked custom item through the normal UI.
+  await p.goto(URL + "#items");
+  await p.locator("#itNew").click();
+  await p.locator('[data-ci="n"]').fill("Builder's Cloak");
+  await p.locator('[data-ci="baseAC"]').fill("15 + Dex modifier (max 2)");
+  await p.locator('[data-cip="ac"]').selectOption("+1");
+  await p.locator('[data-ci="att"]').selectOption("no");
+  await p.locator('[data-ci-act="save"]').click();
+  const cloakRef = await p.evaluate(() => IT.custom.find(x => x.n === "Builder's Cloak").id);
+  await p.locator("#itTarget").selectOption(characterId);
+  await p.locator(`[data-it="give"][data-id="${cloakRef}"]`).click();
+
+  await p.locator("#itNew").click();
+  await p.locator('[data-ci="type"]').selectOption("Staff");
+  await p.locator('[data-ci="n"]').fill("Builder's Staff");
+  await p.locator('[data-cip="atk"]').selectOption("+2");
+  await p.locator('[data-cip="dmg"]').selectOption("1d6");
+  await p.locator('[data-cis="dmgType"]').selectOption("poison");
+  await p.locator('[data-ci="att"]').selectOption("yes");
+  await p.locator('[data-ci-act="save"]').click();
+  const staffRef = await p.evaluate(() => IT.custom.find(x => x.n === "Builder's Staff").id);
+  await p.locator(`[data-it="give"][data-id="${staffRef}"]`).click();
+
+  await p.goto(URL + "#roster");
+  const [cloakId, staffId] = await p.evaluate(refs => refs.map(ref => rosterCur().inv.find(i => i.ref === ref).id), [cloakRef, staffRef]);
+  await itemField(cloakId, "eq").check();
+  assert.equal(await armorClass.inputValue(), "18");
+  await itemField(staffId, "eq").check();
+  const magicAttack = p.locator("#rcAtk .atk-row", { hasText: "Builder's Staff" });
+  assert.match(await magicAttack.innerText(), /\+4 to hit, 1d6\+2 bludgeoning/);
+  assert.doesNotMatch(await magicAttack.innerText(), /poison/);
+  await itemField(staffId, "attuned").check();
+  assert.match(await magicAttack.innerText(), /\+6 to hit, 1d6\+4 bludgeoning damage \+ 1d6 poison/);
+  await magicAttack.locator('[data-roll^="dmg:"]').click();
+  assert.equal(await p.evaluate(() => rosterCur().rollLog.some(r => r.dmg && /Builder.s Staff/.test(r.label) && r.note.includes(" · "))), true);
+
+  await p.goto(URL + "#items");
+  await p.fill("#itQ", "Builder's Cloak");
+  const cloakRow = p.locator(`.it-head[data-id="${cloakRef}"]`);
+  await cloakRow.waitFor({ state: "visible" });
+  if (await cloakRow.getAttribute("aria-expanded") === "false") await cloakRow.click();
+  await p.locator(`[data-it="edit"][data-id="${cloakRef}"]`).click();
+  await p.locator('[data-ci="baseAC"]').fill("18");
+  await p.locator('[data-ci-act="save"]').click();
+  await p.goto(URL + "#roster");
+  assert.equal(await armorClass.inputValue(), "19");
+  assert.equal(await itemField(cloakId, "eq").isChecked(), true);
+  await p.reload();
+  assert.equal(await armorClass.inputValue(), "19");
+  assert.match(await magicAttack.innerText(), /1d6 poison/);
+  console.log("PASS new custom items, linked edits, damage rolls and persistence");
+
   check("no page errors", errs);
   await browser.close(); server.close();
   console.log(fails ? `\n${fails} check(s) failed` : "\nAll sheet maths checks passed");

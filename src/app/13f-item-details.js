@@ -2,7 +2,7 @@
 function inventoryCatalogItem(i, ed) {
   if (i.itemRules?.kind === "custom") {
     const snapshot = i.itemRules;
-    return { ...snapshot, st: Array.isArray(snapshot.st) ? snapshot.st.filter(row => Array.isArray(row) && row.length >= 2) : [] };
+    return { ...snapshot, n: snapshot.n || i.n, st: Array.isArray(snapshot.st) ? snapshot.st.filter(row => Array.isArray(row) && row.length >= 2) : [] };
   }
   const ref = i.ref && itFind(i.ref);
   // Keep the saved source identity; do not substitute another edition's charged contract.
@@ -10,12 +10,84 @@ function inventoryCatalogItem(i, ed) {
   if(ref && /^20(14|24)-/.test(i.ref)) return {...ref,referenceOnly:true};
   const name = String(i.n || "").trim().toLowerCase();
   itLoad();
-  return IT.data[ed].find(x => x.n.toLowerCase() === name) || null;
+  const standard = IT.data[ed].find(x => x.n.toLowerCase() === name);
+  if (standard || i.ref || !name) return standard || null;
+  const custom = IT.custom.filter(x => String(x.n).trim().toLowerCase() === name);
+  return custom.length === 1 ? custom[0] : null;
 }
 
 function inventoryRulesSnapshot(x) {
   if (!x || x.kind !== "custom") return undefined;
-  return { kind: x.kind, cat: x.cat, type: x.type, rk: x.rk, r: x.r, att: x.att, st: x.st, w: x.w, c: x.c, d: x.d };
+  return { kind: x.kind, n: x.n, cat: x.cat, type: x.type, rk: x.rk, r: x.r, att: x.att, cons: x.cons, st: x.st, w: x.w, c: x.c, d: x.d,
+    combat: x.combat, referenceOnly: x.referenceOnly, rulesSummary: x.rulesSummary, manualEffects: x.manualEffects };
+}
+function updateCustomItemCopies(item) {
+  const snapshot = inventoryRulesSnapshot(item), saved = JSON.stringify(snapshot);
+  let changed = false;
+  for (const c of PCS.roster) {
+    const copies = (c.inv || []).filter(i => i.ref === item.id && JSON.stringify(i.itemRules) !== saved);
+    if (!copies.length) continue;
+    for (const i of copies) {
+      i.itemRules = snapshot;
+      i.att = !!item.att;
+      if (!i.att) i.attuned = false;
+    }
+    pcRecompute(c);
+    changed = true;
+  }
+  if (changed) pcPersist();
+}
+
+function itemArmorClassFormula(text) {
+  const match = String(text ?? "").trim().match(/^(\d{1,2})(?:\s*\+\s*((?:your\s+)?dex(?:terity)?(?:\s+modifier)?)(?:\s*\(max(?:imum)?(?:\s+of)?\s+(\d{1,2})\))?)?$/i);
+  if (!match || +match[1] < 1) return null;
+  return { base: +match[1], dex: !!match[2], cap: match[3] == null ? null : +match[3] };
+}
+function itemArmorClassText(formula) {
+  return formula.base + (formula.dex ? ` + Dex modifier${formula.cap == null ? "" : ` (max ${formula.cap})`}` : "");
+}
+function itemArmorClassValue(formula, dex) {
+  return formula.base + (formula.dex ? Math.min(dex, formula.cap ?? Infinity) : 0);
+}
+const customItemBaseArmorType = type => type === "Armor" || type === "Wondrous Item";
+function customItemCombat(ref) {
+  if (ref?.kind !== "custom" || ref.cons || itemRulesIncomplete(ref) || ref.manualEffects) return {};
+  const saved = ref.combat || {};
+  const bonus = value => Number.isInteger(value) && value >= 0 && value <= 3 ? value : undefined;
+  const rules = String(ref.d || "").replace(/[*_]/g, "");
+  // Read complete passive declarations on items saved before the builder had combat fields.
+  const name = String(ref.n || "").trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const subject = `(?:it|(?:this|the) (?:item|armou?r|cloak(?:[- ]dress)?|dress|ring|rod|staff|weapon|shield)${name ? `|(?:the )?${name}` : ""})`;
+  const wear = `(?:while (?:worn|held|equipped${ref.att ? "|attuned" : ""})|while (?:wearing|holding|wielding|you wear(?: or carry)?|you hold|you wield) ${subject})`;
+  const equippedClause = new RegExp(`^${wear},\\s*|\\s+${wear}$`, "gi");
+  const clauses = rules.split(/[\r\n]+|[.!?](?:\s+|$)/).map(s => s.trim().replace(/^[-#]+\s+/, ""));
+  let baseAC = itemArmorClassFormula(saved.baseAC), armorBonus = bonus(saved.armorBonus), saveBonus = bonus(saved.saveBonus);
+  for (const [index, clause] of clauses.entries()) {
+    const passive = clause.replace(equippedClause, "");
+    if (!baseAC && customItemBaseArmorType(ref.cat)) {
+      const baseRule = clause.replace(/\s+without armou?r$/i, "").replace(equippedClause, "");
+      const statHeader = index === 0 || (index <= 3 && /^(?:armou?r|wondrous item)\b/i.test(clauses[index - 1] || ""));
+      const ac = baseRule.match(/^your (?:base )?(?:armou?r class|AC) (?:is|equals|becomes) (.+)$/i)
+        || baseRule.match(/^you (?:have|gain) (?:a )?(?:base )?(?:armou?r class|AC) of (.+)$/i)
+        || (statHeader || baseRule !== clause ? baseRule.match(/^(?:base\s+)?(?:armou?r class|AC)(?:\s*\(base\))?(?:\s*[:=]\s*|\s+)(.+)$/i) : null);
+      baseAC = itemArmorClassFormula(ac?.[1]);
+    }
+    const protection = passive.match(/^(?:you (?:have|gain|get) (?:a )?)?\+([1-3]) (?:bonus )?to (?:armou?r class|AC)( and (?:saving throws|saves))?$/i)
+      || passive.match(/^(?:armou?r class|AC)(?: bonus)?\s*:\s*\+([1-3])$/i);
+    if (protection) {
+      armorBonus ??= +protection[1];
+      if (protection[2]) saveBonus ??= +protection[1];
+    }
+  }
+  const hit = String(saved.extraDamage || "").match(/^(\d{1,2}d\d{1,2}) ([a-z]+)$/)
+    || rules.match(/(?:^|\n\s*)This (?:weapon|staff) deals an extra (\d{1,2}d\d{1,2}) ([a-z]+) damage to any target it hits\.(?:\s|$)/i);
+  return { baseAC, armorBonus, saveBonus, weaponBonus: bonus(saved.weaponBonus),
+    extraDamage: hit && DMG_TYPES.includes(hit[2].toLowerCase()) ? `${hit[1]} ${hit[2].toLowerCase()}` : "" };
+}
+const inventoryIsStaff = ref => ref?.cat === "Staff" || /^Staff\b/i.test(ref?.type || "");
+function inventoryStaffIsWeapon(ref) {
+  if (ref?.combat?.staffWeapon === false || itemRulesIncomplete(ref)) return false;
+  return !/\b(?:can(?:not|['’]t)|may not) be (?:used|wielded) as (?:a )?(?:(?:nonmagical|magic(?:al)?|normal) )?(?:quarterstaff|weapon)\b/i.test(ref?.d || "");
 }
 
 function inventoryNeedsAttunement(i, ref) {
@@ -34,6 +106,10 @@ function inventoryEffectActive(i, ref) {
 
 function inventoryEnhancement(i, ref, target) {
   if(itemRulesIncomplete(ref))return 0;
+  if (ref?.kind === "custom") {
+    const combat = customItemCombat(ref), value = target === "armor" ? combat.armorBonus : combat.weaponBonus;
+    if (value !== undefined || target === "armor" || ref.cons) return value ?? 0;
+  }
   // Explicit, equal weapon bonuses are safe; reaction-only or other special effects stay manual.
   if(target==="weapon" && Number.isInteger(ref?.attackBonus) && ref.attackBonus===ref.damageBonus && ref.attackBonus>=0 && ref.attackBonus<=3)return ref.attackBonus;
   if(target==="armor" && Number.isInteger(ref?.armorBonus) && ref.armorBonus>=0 && ref.armorBonus<=3)return ref.armorBonus;
@@ -133,12 +209,17 @@ function inventoryEffectsHTML(c) {
       const name=i.artificerInfusion.name,spec=LEGACY_INFUSION_CONTRACTS[name],att=spec?.att&&!i.attuned;
       return ['<details><summary>'+esc(i.n)+' · '+esc(name)+'</summary><p>'+esc(inventoryInfusionDescription(c,i))+(att?' Requires attunement.':'')+(!i.eq?' Carried.':'')+'</p></details>'];
     }
-    if (!i.eq || +i.qty <= 0) return [];
+    if (!i.eq) return [];
     const ref = inventoryCatalogItem(i, edOf(c));
-    if (!ref || ref.kind === "gear" || !ref.d || !inventoryEffectActive(i, ref)) return [];
-    return [`<details><summary>${esc(i.n)}</summary>${itemRuleNotice(ref)?`<p class="hint">${esc(itemRuleNotice(ref))}</p>`:""}${spFormat(String(ref.d))}</details>`];
+    if (!ref || ref.kind === "gear" || !ref.d || itemRulesIncomplete(ref)) return [];
+    const needsAttunement = inventoryNeedsAttunement(i, ref) && !i.attuned;
+    return [`<details><summary><b>${esc(i.n)}</b>${needsAttunement ? ' <span class="tag">Requires attunement</span>' : ""}</summary>
+      ${itemRuleNotice(ref) ? `<p class="hint">${esc(itemRuleNotice(ref))}</p>` : ""}
+      ${spFormat(String(ref.d))}
+      ${inventoryDetailsButton(i, "Item details")}
+    </details>`];
   });
-  return entries.length ? `<div class="inventory-effects"><h4>Magic item effects</h4>${entries.join("")}</div>` : "";
+  return entries.join("") || '<p class="muted">Equip a magic item to see its abilities here.</p>';
 }
 
 function inventoryWeaponChoices(ref, ed) {
@@ -149,7 +230,7 @@ function inventoryWeaponChoices(ref, ed) {
   const sword = x => /sword|rapier|scimitar/.test(x.n.toLowerCase());
   const axe = x => /axe/.test(x.n.toLowerCase());
   switch (qualifier) {
-    case "any": return matches;
+    case "any": case "any weapon": return matches;
     case "any simple or martial": return matches.filter(x => /^(simple|martial) /i.test(x.cat));
     case "any melee weapon": return matches.filter(x => /\bmelee\b/i.test(x.cat));
     case "any ranged weapon": return matches.filter(x => /\branged\b/i.test(x.cat));
@@ -191,9 +272,13 @@ function openInventoryDetails(c, i, trigger) {
     if (gear && gear !== ref) stats.push(...gear.st);
   }
   const enhancement = weapon ? inventoryEnhancement(i, ref, "weapon") : armor ? inventoryEnhancement(i, ref, "armor") : 0;
+  const combat = customItemCombat(ref);
+  if (combat.baseAC) stats.push(["Base Armor Class", itemArmorClassText(combat.baseAC)]);
+  if (!armor && combat.armorBonus) stats.push(["Armor Class bonus", sgn(combat.armorBonus)]);
+  if (combat.saveBonus) stats.push(["Saving throw bonus", sgn(combat.saveBonus)]);
   if (selectedAttack) {
     stats.push(["Your attack", sgn(selectedAttack.hit) + " to hit"]);
-    stats.push(["Your damage", selectedAttack.dmg + " " + selectedAttack.type]);
+    stats.push(["Your damage", selectedAttack.dmg + " " + selectedAttack.type + (selectedAttack.itemDamage ? " + " + selectedAttack.itemDamage : "")]);
   }
   if (enhancement) stats.push(["Enhancement", "+" + enhancement + (weapon ? " to attack and damage" : " to AC")]);
   const needsAttunement = inventoryNeedsAttunement(i, ref);

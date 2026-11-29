@@ -177,6 +177,28 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await dm.click("#fightSheetReturn");
     await dm.click("#fightWin [data-fclose]");
 
+    // The player receives the equipment rules with the inventory copy.
+    await pl.goto(URL + "#roster");
+    await pl.waitForFunction(() => window.Portal?.cloud && rosterCur()?.name === "Pia Wren");
+    const giftId = await dm.evaluate(() => {
+      const d = ciNew();
+      Object.assign(d, { n: "Shared Ward Cloak", att: "yes", props: { ac: "+2" } });
+      const item = ciRecord(d), player = PCS.roster.find(c => c.name === "Pia Wren");
+      renderItems();
+      $("#itTarget").value = player.id;
+      itGive(item);
+      return player.inv.find(i => i.ref === item.id).id;
+    });
+    await pl.bringToFront();
+    await pl.waitForFunction(id => rosterCur()?.inv?.some(i => i.id === id), giftId, { timeout: 20000 });
+    const playerAC = () => pl.evaluate(() => rosterCur().ac);
+    const beforeGift = await playerAC();
+    await pl.locator(`[data-rinv="eq"][data-iid="${giftId}"]`).check();
+    check("the player sees the given cloak's rules while it awaits attunement", await playerAC() === beforeGift &&
+      /Shared Ward Cloak.*Requires attunement/s.test(await pl.locator("#sec-magic-items").innerText()));
+    await pl.locator(`[data-rinv="attuned"][data-iid="${giftId}"]`).check();
+    check("a player's sheet applies the given custom cloak after attunement", await playerAC() === beforeGift + 2);
+
     // 3. shared rolls
     await pl.goto(URL + "#roster"); await pl.waitForSelector("[data-roll]");
     await pl.locator("[data-roll]").first().click(); await pl.waitForTimeout(1200);

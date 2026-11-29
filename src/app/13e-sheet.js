@@ -153,6 +153,7 @@ function rosterHTML(c) {
     </div>
   </div>
   <div class="sec"><div class="sec-h"><h3>Abilities</h3><span class="sp"></span><span class="muted" style="font-size:13px">Actions, reactions and boosts from your features · − spends a use, + gives one back</span></div><div id="rcAbl">${rcAbilitiesHTML(c)}</div></div>
+  <div class="sec inventory-effects" id="sec-magic-items"><div class="sec-h"><h3>Magic Item Abilities</h3></div><div id="rcItemFeatures">${inventoryEffectsHTML(c)}</div></div>
   ${c.spell ? `<div class="sec" id="sec-spells"><div class="sec-h"><h3>Spells</h3><span class="sp"></span><button class="btn sm" type="button" data-ra="prep">✦ Prepare spells</button></div>
     <div class="spell-top">${armorCastingWarningHTML(c)}<p style="margin:0 0 4px"><b>Spell save DC ${esc(c.spell.dc)}</b> · spell attack ${esc(sgn(c.spell.atk))} · ability ${AB_NAME[c.spell.ab]}${(c.spell.others || []).length ? ` <span class="muted">(${esc(c.spell.cls || c.cls)})</span>` : ""}</p>${(c.spell.others || []).map(o => `<p style="margin:0 0 4px"><b>${esc(o.cls)}: DC ${esc(o.dc)}</b> · spell attack ${esc(sgn(o.atk))} · ${AB_NAME[o.ab]}</p>`).join("")}
         ${rcSlotsHTML(c)}
@@ -178,7 +179,7 @@ function rosterHTML(c) {
     <p class="hint">Attuned to ${inventoryAttunementCount(c)} magic items · ${(() => { const LD = pcLoad(c); return `carrying <b class="${LD.lb > LD.cap ? "over" : ""}">${LD.lb} lb</b> of ${LD.cap} lb${LD.lb > LD.cap ? " — over your carrying capacity: speed 5 ft" : LD.variant && LD.lb > LD.heavy ? " — heavily encumbered" : LD.variant && LD.lb > LD.enc ? " — encumbered" : ""}`; })()}.</p>
     ${edOf(c) === "2014" ? `<label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" data-varenc ${c.varEnc ? "checked" : ""}> Use variant encumbrance (−10 ft over ${pcLoad(c).enc} lb, −20 ft and disadvantage over ${pcLoad(c).heavy} lb)</label>` : ""}</div>
   <div class="grid2 rc-two" style="margin-top:0">
-    <div class="sec" id="sec-features"><div class="sec-h"><h3>Features & Traits</h3></div>${featuresListHTML(c, true)}<div id="rcItemFeatures">${inventoryEffectsHTML(c)}</div>
+    <div class="sec" id="sec-features"><div class="sec-h"><h3>Features & Traits</h3></div>${featuresListHTML(c, true)}
       <textarea data-rf="featNotes" placeholder="Extra features, feats, boons…" style="margin-top:8px">${esc(c.featNotes || "")}</textarea></div>
     <div class="sec"><div class="sec-h"><h3>Equipped Items</h3></div><div id="rcEquipped">${rcEquippedHTML(c)}</div><div id="rcACLine">${rcACLine(c)}</div></div>
   </div>
@@ -194,7 +195,7 @@ function rosterHTML(c) {
 }
 /* Phones: a bar of shortcuts to the parts of the sheet you need mid-fight. It stays under the header (or at the very top
    while the header is away); the sections' scroll-margin keeps them clear of both. */
-const sheetJumpLinksHTML = c => [["hp", "❤ HP"], ["attacks", "⚔ Attacks"], ...(hasSheetSpells(c) ? [["spells", "✦ Spells"]] : []), ...(hasInvocations(c) ? [["invocations", "✧ Invocations"]] : []), ["gear", "🎒 Gear"], ["notes", "📝 Notes"]].map(([k, l]) => `<a role="button" tabindex="0" data-jump="${k}">${l}</a>`).join("");
+const sheetJumpLinksHTML = c => [["hp", "❤ HP"], ["attacks", "⚔ Attacks"], ...(hasSheetSpells(c) ? [["spells", "✦ Spells"]] : []), ["magic-items", "Magic Items"], ...(hasInvocations(c) ? [["invocations", "✧ Invocations"]] : []), ["gear", "🎒 Gear"], ["notes", "📝 Notes"]].map(([k, l]) => `<a role="button" tabindex="0" data-jump="${k}">${l}</a>`).join("");
 function sheetJump(k) {
   const t = document.getElementById("sec-" + k); if (!t) return; foldOpen(t);
   t.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block: "start" });

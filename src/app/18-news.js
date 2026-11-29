@@ -2,6 +2,10 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-equipped-custom-item-mechanics", date: "2026-11-29", title: "Equipped magic items on your character sheet", go: "roster", items: [
+    "Custom items can provide a base Armor Class or an AC bonus. Their magic applies when equipped and attuned if required.",
+    "Equip a magic staff to roll its quarterstaff attack. Open Magic Item Abilities on the sheet to see each equipped item’s rules."
+  ] },
   { id: "2026-11-29-warforged-protection", date: "2026-11-29", title: "Warforged condition protections", go: "roster", items: [
     "Select the cause of Exhaustion or Unconsciousness on a revised Warforged sheet or in the full encounter condition form. Environmental exhaustion and magical sleep are blocked; other causes remain available.",
     "Integrated Protection explains the restriction on forced armor removal. The Warforged and Ranger Tireless traits are now separate."
