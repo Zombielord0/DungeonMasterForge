@@ -2,6 +2,11 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-campaign-party-assignment", date: "2026-11-29", title: "Choose who joins each campaign", go: "roster", items: [
+    "Saved sheets stay in Characters. Open a sheet and choose Add to campaign party to include it in the Tracker and the hosted party tools.",
+    "Players can add their own sheets. Removing a character from a party keeps their sheet saved. Players can add sheets from earlier campaigns again to confirm their place in the party.",
+    "Use Add to campaign in the Monster Builder to make a custom monster available in that campaign's encounters."
+  ] },
   { id: "2026-11-29-supplemental-species", date: "2026-11-29", title: "Supplemental species senses and traits", go: "roster", items: [
     "Recorded darkvision ranges now appear on character sheets and exports for supplemental catalog printings.",
     "Tome of Heroes species gain source-specific natural attacks, training, conditional saves, sunlight sensitivity, and movement reminders. Unverified portions of incomplete catalog descriptions remain open."

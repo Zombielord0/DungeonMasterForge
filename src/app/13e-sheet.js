@@ -28,13 +28,24 @@ function renderRosterMain() {
   main.innerHTML = (pcIsDraft(c) ? draftBarHTML(c) : "") + rosterHTML(c); sheetBoxesApply(main); renderCampList(); $$("textarea", main).forEach(autoGrow);
 }
 /* A newly forged character is a draft until saved: everything on the sheet works, and this bar keeps, rerolls or discards it.
-   Drafts stay in this browser (currentPC, PCS.cur); only saved characters (PCS.roster) go to a signed-in campaign. */
+   Save the draft to Characters first, then add it to a campaign party from the sheet. */
 const draftBarHTML = c => `<div class="card draft-bar"><div><b>New character, not saved yet.</b> <span class="muted">Change anything below, then save ${esc(c.name)} to keep them.</span></div>
   <div class="draft-acts"><button class="btn primary sm" type="button" data-draft="keep">☆ Save character</button>${c.custom ? "" : `<button class="btn sm" type="button" data-draft="reroll" title="Forge again with the same choices">↻ Reroll</button>`}<button class="btn sm danger" type="button" data-draft="discard">✕ Discard</button></div></div>`;
 function clearUnsupportedAttunement(item, edition) {
   if (!item?.attuned || inventoryNeedsAttunement(item, inventoryCatalogItem(item, edition))) return false;
   item.attuned = false;
   return true;
+}
+
+function characterPartyActions(c) {
+  const localAdd = exclude => `<div class="pc-actions"><select class="campSelect" id="rcCamp" aria-label="Campaign" data-exclude-camp="${esc(exclude || "")}"></select><button class="btn primary sm" type="button" data-ra="camp">+ Add to ${exclude ? "another Tracker" : "campaign"} party</button></div>`;
+  if (!window.Portal?.cloud) return localAdd();
+  if (pcIsDraft(c)) return "";
+  const joined = Portal.inParty(c.id), tracker = Portal.linkedTrackerId(), name = Portal.campName();
+  return `<div class="pc-actions">
+    <span class="muted">${joined ? `In the ${esc(name)} party` : `Private sheet · ${esc(name)}`}</span>
+    <button class="btn ${joined ? "" : "primary "}sm" type="button" data-ra="${joined ? "leaveParty" : "joinParty"}">${joined ? "Remove from campaign party" : "+ Add to campaign party"}</button>
+  </div>${tracker && Store.list().some(t => t.id !== tracker) ? localAdd(tracker) : ""}`;
 }
 function inventoryAttunementCount(c) {
   const count=artificerAttunedCount(c),limit=artificerAttunementLimit(c);
@@ -120,7 +131,7 @@ function rosterHTML(c) {
     </div>
     ${hbRejectedHTML(c)}${hbStale(c) ? `<div class="lv-bar"><span class="lv-need">⚠ Homebrew this character uses has changed.</span><button class="btn sm" type="button" data-hbupdate="${esc(c.id)}" title="Rebuilds the numbers from the homebrew; current HP, notes, inventory and spells stay">Update sheet</button></div>` : ""}
     <p class="hint">Changes save automatically. Level up, or changing the level, rebuilds hit points, proficiency, features, spell slots and ability scores for the new level; your notes, inventory and spells stay.</p>
-    <div class="pc-actions"><select class="campSelect" id="rcCamp" aria-label="Campaign"></select><button class="btn primary sm" type="button" data-ra="camp">+ Add to campaign party</button></div>
+    ${characterPartyActions(c)}
   </div>
   ${readinessHTML(c)}
   <div class="card"><div class="sec-h"><h3>Ability Scores & Vitals</h3><span class="sp"></span><div class="rest-btns"><button class="btn primary" type="button" data-rest="short" title="One hour: spend hit dice to heal and regain short-rest abilities">☾ Short rest</button><button class="btn primary" type="button" data-rest="long" title="${coreElfTrance(c)?"Trance: confirm "+coreLongRestHours(c)+" game hours of meditation and other rest requirements":"Eight hours: confirm the usual rest requirements"}">✦ Long rest${coreElfTrance(c)?" (4h Trance)":""}</button></div></div>
@@ -445,6 +456,10 @@ spFiltersSync();
       else if (k === "cards") openSpellCards(c);
       else if (k === "copy") { try { await navigator.clipboard.writeText(sheetText(c)); toast("Character sheet copied"); } catch { toast("Couldn't copy here"); } }
       else if (k === "camp") addPCToCampaign($("#rcCamp").value, c);
+      else if (k === "joinParty" || k === "leaveParty") {
+        a.disabled = true;
+        try { await Portal.changeParty(c, k === "joinParty"); } finally { a.disabled = false; }
+      }
       else if (k === "del" && pcIsDraft(c)) discardPC();
       else if (k === "del") {
         if (!(await confirmBox("Delete character?", `Delete ${c.name}? Copies already added to a campaign party stay there.`, "Delete"))) return;

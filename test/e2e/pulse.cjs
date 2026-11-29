@@ -47,7 +47,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     const put = (p, method, url, body) => p.evaluate(async ([method, url, body]) => (await fetch(url, { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) })).status, [method, url, body]);
     let t = Date.now();
     const full = await pl.evaluate(() => { const c = generateCharacter({ seed: "live", name: "Livewire", cls: "Fighter", level: 1, ed: "2024" }); c.id = "pc-live"; pcEnsure(c); return c; });
-    await put(pl, "POST", `/api/campaigns/${cid}/characters`, { id: "pc-live", data: full });
+    await put(pl, "POST", `/api/campaigns/${cid}/characters`, { id: "pc-live", data: full, inParty: true });
     await dm.waitForFunction(() => PCS.roster.some(c => c.name === "Livewire"), null, { timeout: 12000 });
     check("a player's new character reaches the DM within a few seconds", Date.now() - t < 10000, `${Date.now() - t} ms`);
     t = Date.now();
@@ -82,6 +82,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     // The database keeps fields in its own order and an open sheet rebuilds some in the app's order; same content
     // must not count as unsaved edits, or every update to that character is held back.
     await pl.evaluate(() => { const c = generateCharacter({ seed: "open", name: "Opensheet", cls: "Fighter", level: 3, ed: "2024" }); pcEnsure(c); PCS.roster.push(c); RC.id = c.id; pcPersist(); location.hash = "#roster"; renderRosterMain(); });
+    await pl.locator('[data-ra="joinParty"]').click();
     await dm.waitForFunction(() => PCS.roster.some(c => c.name === "Opensheet"), null, { timeout: 15000 });
     const openId = await pl.evaluate(() => PCS.roster.find(c => c.name === "Opensheet").id);
     const tOpen = Date.now();
@@ -101,7 +102,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     // ---- a failed fetch is asked again on the next check (code review, 2026-11-29)
     await dm.evaluate(() => { const f = window.fetch; window.__failedOnce = false; window.fetch = (u, o) => { if (!window.__failedOnce && /\/characters\?/.test(String(u))) { window.__failedOnce = true; return Promise.resolve(new Response("{}", { status: 500, headers: { "content-type": "application/json" } })); } return f(u, o); }; });
     const second = await pl.evaluate(() => { const c = generateCharacter({ seed: "retry", name: "Retrya", cls: "Wizard", level: 1, ed: "2024" }); c.id = "pc-retry"; pcEnsure(c); return c; });
-    const made2 = await put(pl, "POST", `/api/campaigns/${cid}/characters`, { id: "pc-retry", data: second });
+    const made2 = await put(pl, "POST", `/api/campaigns/${cid}/characters`, { id: "pc-retry", data: second, inParty: true });
     await dm.waitForFunction(() => PCS.roster.some(c => c.name === "Retrya"), null, { timeout: 15000 }).catch(() => { });
     check("a change whose fetch failed is fetched again on the next check", await dm.evaluate(() => window.__failedOnce && PCS.roster.some(c => c.name === "Retrya")));
 

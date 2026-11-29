@@ -55,13 +55,16 @@ function bossResolve(e,a) {
   if(a){if(!bossAvailable(e,a))throw Error("This action is unavailable.");s.used[a.id]=(s.used[a.id]||0)+1;s.last=a.id;s.lastRound=s.pending;const m=bossOwner(e);if(a.heal&&m&&m.hp>0)m.hp=Math.min(m.max,m.hp+a.heal);if(a.delay||a.duration)(s.effects||=([])).push({id:a.id,due:s.pending+(a.delay||0),end:s.pending+(a.delay||0)+(a.duration||0)});}
   s.resolved=s.pending;s.pending=0;
 }
-function bossSeed(e, ownerId) {
-  const m=e.enemies.find(x=>x.id===ownerId)||e.enemies.find(x=>x.boss)||e.enemies[0], f=m&&fightMonster(m), mon=f?.mon;
-  const legend=mon?.legend||[], traits=mon?.traits||[], lair=mon?.lair||[];
-  if(mon?.bossKit) return bossConfig({...mon.bossKit,owner:m.id});
-  const slots=Array(9).fill(0); for(const t of traits.map(x=>x.join(" "))) for(const match of t.matchAll(/\b([1-9])(?:st|nd|rd|th)\s+level\s*\((\d+)\s+slots?\)/gi)) slots[+match[1]-1]=+match[2];
-  const lr=traits.map(x=>x.join(" ")).join(" ").match(/Legendary Resistance\s*\((\d+)\s*\/\s*Day\)/i);
-  return bossConfig({name:mon?.n||"Encounter mechanics",owner:m?.id||"",legendary:legend.length?(mon.legN||3):0,resistance:lr?+lr[1]:0,slots,actions:lair.map((a,i)=>({name:Array.isArray(a)?a[0]:"Lair action "+(i+1),text:Array.isArray(a)?a[1]:a})),powers:[],objects:[],clocks:[],phases:[]});
+function bossSeed(c, e, ownerId) {
+  const m=e.enemies.find(x=>x.id===ownerId)||e.enemies.find(x=>x.boss)||e.enemies[0];
+  const f=m&&fightMonster(m,c), mon=f?.mon, stored=m&&campaignCreature(c,m.stat);
+  const lair=mon?.lair||stored?.lair||[], kit=mon?.bossKit||stored?.bossKit;
+  if(kit) return bossConfig({...kit,owner:m.id});
+  const rules=f?.text||(mon?.traits||[]).map(x=>x.join(" ")).join("\n");
+  const slots=Array(9).fill(0); for(const match of rules.matchAll(/\b([1-9])(?:st|nd|rd|th)\s+level\s*\((\d+)\s+slots?\)/gi)) slots[+match[1]-1]=+match[2];
+  const lr=rules.match(/Legendary Resistance\s*\((\d+)\s*\/\s*Day\)/i);
+  const legendary=mon?.legend?.length||/^LEGENDARY ACTIONS$/m.test(f?.text||"") ? mon?.legN||stored?.legN||3 : 0;
+  return bossConfig({name:mon?.n||stored?.name||"Encounter mechanics",owner:m?.id||"",legendary,resistance:lr?+lr[1]:0,slots,actions:lair.map((a,i)=>({name:Array.isArray(a)?a[0]:"Lair action "+(i+1),text:Array.isArray(a)?a[1]:a})),powers:[],objects:[],clocks:[],phases:[]});
 }
 function bossButton(action,label,id="",disabled=false) { return '<button type="button" class="btn sm" data-boss="'+esc(action)+'" data-bid="'+esc(id)+'" '+(disabled?'disabled':'')+'>'+esc(label)+'</button>'; }
 function bossPanel(c,e) {
@@ -111,7 +114,7 @@ function bossEditHTML(cfg){
   return h+field("regional","Regional effects / notes","long");
 }
 function bossEditor(c,e,ownerId) {
-  let draft=bossConfig(e.bossKit?.config||bossSeed(e,ownerId));const old=document.getElementById("bossConfigEditor");if(old)old.remove();
+  let draft=bossConfig(e.bossKit?.config||bossSeed(c,e,ownerId));const old=document.getElementById("bossConfigEditor");if(old)old.remove();
   const d=document.createElement("dialog");d.id="bossConfigEditor";d.className="boss-editor";d.innerHTML='<h3>Boss &amp; lair configuration</h3><p>Choose a boss and configure mechanics. Saving resets kit counters, not encounter HP; Undo can restore the previous kit.</p><label>Boss<select id="bossOwner"><option value="">Environmental encounter</option>'+e.enemies.map(m=>'<option value="'+esc(m.id)+'" '+(m.id===draft.owner?'selected':'')+'>'+esc(m.name)+'</option>').join("")+'</select></label><label>Load JSON <input type="file" id="bossFile" accept=".json,application/json"></label><div id="bossVisual"></div><details><summary>Advanced JSON</summary><textarea id="bossJSON" rows="12" spellcheck="false" aria-label="Boss configuration JSON"></textarea>'+bossButton("applyJSON","Apply JSON to form")+'</details><p id="bossError" role="alert"></p>'+bossButton("saveConfig","Save configuration")+bossButton("cancelConfig","Cancel");
   document.body.append(d);const visual=d.querySelector("#bossVisual"),json=d.querySelector("#bossJSON"),error=d.querySelector("#bossError");
   const refresh=()=>{visual.innerHTML=bossEditHTML(draft);json.value=JSON.stringify(draft,null,2);};

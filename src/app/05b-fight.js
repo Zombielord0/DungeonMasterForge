@@ -114,25 +114,37 @@ function fightReset(c, e) {
 }
 
 /* ---- what's filled in for you: the caster's DC and spells, and the spell's save, condition, timing and concentration ---- */
-function fightMonster(m) {
-  const preferred = fightEd();
-  const editions = m.statEdition ? [m.statEdition] : [preferred, preferred === "2014" ? "2024" : "2014"];
-  for (const ed of editions) { const x = (dmData("monsterData")[ed] || []).find(y => y.n === m.stat); if (x) return { mon: x, ed }; }
-  try { bsLoad(); const x = (BS.data.custom || []).find(y => y.n === m.stat); if (x) return { mon: x, ed: "custom" }; } catch (err) { }
+function fightMonster(m, c) {
+  const entry = campaignCreature(c, m.stat);
+  const stored = m.statEdition && entry?.ed !== m.statEdition ? null : entry;
+  if (stored && (!stored.ed || stored.ed === "custom")) {
+    if (stored.statBlock) return { mon: stored.statBlock, ed: "custom" };
+    if (stored.text) return { text: stored.text, ed: "custom" };
+  }
+  const preferred = normalizeSourceRules(c?.sourceRules)?.edition || "2024";
+  const explicit = m.statEdition || stored?.ed;
+  const editions = explicit ? [explicit] : [preferred, preferred === "2014" ? "2024" : "2014"];
+  for (const ed of editions) {
+    if (ed !== "2014" && ed !== "2024") continue;
+    const pool = dmData("monsterData")[ed] || [];
+    const mon = (stored?.srd && pool.find(x => (x.key || x.id) === stored.srd)) || pool.find(x => x.n === m.stat);
+    if (mon) return { mon, ed };
+  }
+  if (stored?.text) return { text: stored.text, ed: stored.ed };
   return null;
 }
-const fightMonText = mon => [...(mon.traits || []), ...(mon.actions || []), ...(mon.legend || [])].map(([n, t]) => `${n} ${t}`).join("\n");
+const fightMonText = f => f.mon ? [...(f.mon.traits || []), ...(f.mon.actions || []), ...(f.mon.legend || [])].map(([n, t]) => `${n} ${t}`).join("\n") : f.text;
 function fightCasterDC(c, e, key) {
   const w = fightWho(c, e, key); if (!w) return null;
   if (w.t === "pc") return w.pc && w.pc.spell ? +w.pc.spell.dc || null : null;
-  const f = fightMonster(w.m); if (!f) return null; const t = fightMonText(f.mon);
+  const f = fightMonster(w.m, c); if (!f) return null; const t = fightMonText(f);
   const r = /spell save DC (\d+)/i.exec(t) || /DC (\d+)/.exec(t); return r ? +r[1] : null;
 }
 function fightSpellsAll() { spLoad(); const seen = new Set(), out = []; for (const ed of ["2024", "2014"]) for (const s of SP.data[ed] || []) if (!seen.has(s.n.toLowerCase())) { seen.add(s.n.toLowerCase()); out.push(s.n); } return out.sort(); }
 function fightCasterSpells(c, e, key) {
   const w = fightWho(c, e, key); if (!w) return [];
   if (w.t === "pc") return w.pc ? (w.pc.prepared || []).map(p => p.n).filter(Boolean) : [];
-  const f = fightMonster(w.m); if (!f) return []; const t = fightMonText(f.mon).toLowerCase();
+  const f = fightMonster(w.m, c); if (!f) return []; const t = fightMonText(f).toLowerCase();
   return fightSpellsAll().filter(n => n.length > 3 && t.includes(n.toLowerCase()));
 }
 function fightSpellInfo(name, ed) {
@@ -174,13 +186,15 @@ function fightNowHTML(c, e, w) {
   if (!w) return `<p class="muted">Pick someone in the turn order.</p>`;
   let body = "";
   if (w.t === "foe") {
-    const f = fightMonster(w.m);
+    const f = fightMonster(w.m, c);
     if(w.m.fungal){
       const button=(action,label)=>`<button type="button" class="btn sm" data-ea="${action}" data-eid="${esc(e.id)}" data-mid="${esc(w.id)}">${label}</button>`;
       body=`<p>Follows its owner’s turn. It obeys mental commands and can only take the Attack action to make one melee attack. If eligible, resolve Undead Fortitude and adjust HP after the save.</p>
         ${w.m.hp>0?button("fungalSlam","Roll Slam")+button("fungalDamage","Roll damage"):""}`;
     }
-    body+=f?bsSbHTML(f.mon,f.ed==="custom"?fightEd():f.ed):`<p class="muted">No stat block found for ${esc(w.m.stat||w.name)}.</p>`;
+    if (f?.mon) body += bsSbHTML(f.mon, f.ed === "custom" ? normalizeSourceRules(c.sourceRules)?.edition || "2024" : f.ed);
+    else if (f?.text) body += `<div class="statblock"><p>${esc(f.text).replace(/\n/g, "<br>")}</p></div>`;
+    else body += `<p class="muted">No stat block found for ${esc(w.m.stat || w.name)}.</p>`;
   }
   else if (w.pc) body = `<div class="fight-stats"><span>AC ${esc(w.pc.ac)}</span><span>HP ${esc(w.pc.hpCur ?? w.pc.hp)}/${esc(w.pc.hp)}</span>${w.pc.spell ? `<span>Spell save DC ${esc(w.pc.spell.dc)}</span>` : ""}<span>Passive ${esc(w.pc.passive)}</span></div><p>${w.pc.conc ? `◎ Concentrating on <b>${esc(w.pc.conc.spell)}</b>. ` : ""}<button type="button" class="link-b" data-openpc="${esc(w.pc.id)}">Open ${esc(w.name)}'s sheet</button></p>`;
   else body = `<p class="muted">${esc(w.name)} has no saved character sheet.</p>`;

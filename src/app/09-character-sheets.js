@@ -57,7 +57,7 @@ function pcEnsure(c) { if (c) { pcNums(c); if(c.death?.dead)companionOnOwnerDeat
 function pcPersist() {
   PCS.cur = currentPC; PCS.updated = Date.now();
   if (currentPC) { const i = PCS.roster.findIndex(x => x.id === currentPC.id); if (i >= 0) PCS.roster[i] = currentPC; }
-  // Signed in to a campaign: characters save to the shared database, not this browser.
+  // Signed in to a campaign: save the sheet to the account. Party membership is separate.
   if (window.Portal && Portal.cloud) { Portal.changed(); return; }
   try { localStorage.setItem(PC_KEY, JSON.stringify(PCS)); } catch { }
   clearTimeout(pcTimer);
@@ -93,12 +93,14 @@ function keepPC() {
 function addPCToCampaign(id, p = currentPC) {
   if (!p) { toast("Forge a character first"); return; }
   const c = Store.get(id); if (!c) { toast("Create a campaign first (Campaign Tracker)"); return; }
+  if (window.Portal?.linkedTrackerId() === id) return Portal.changeParty(p, true);
   c.party = c.party || [];
   const notes = sheetText(p).split("\n").slice(1).join("\n"), ex = c.party.find(x => x.pcId === p.id);
   if (ex) Object.assign(ex, { name: p.name, cls: `${p.race} ${p.cls}`, level: p.level, notes });
   else c.party.unshift({ id: uid("p"), pcId: p.id, name: p.name, cls: `${p.race} ${p.cls}`, level: p.level, player: "", notes });
   Store.save(c); toast(ex ? `Updated ${p.name} in “${c.name}”` : `${p.name} joined the party in “${c.name}”`);
   if (activeId === id && location.hash === "#tracker") renderTracker();
+  refreshHostedTokens();
 }
 
 /* ---- prepared / known spells ---- */

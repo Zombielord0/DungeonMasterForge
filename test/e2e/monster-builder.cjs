@@ -76,6 +76,35 @@ const server = http.createServer((req, res) => {
     await p.click("[data-mbcruse]"); await p.waitForTimeout(300);
     check("Use CR sets the challenge rating", await p.evaluate(cr => +document.querySelector("#mbCR").value === cr && +MB.f.cr === cr, rec1.cr));
     check("…and the button goes once they match", await p.evaluate(() => !document.querySelector("[data-mbcruse]")));
+    const camps = await p.evaluate(() => {
+      const titan = blankCampaign("Undead Titan"), other = blankCampaign("Other Campaign");
+      Store.save(titan); Store.save(other); renderCampList();
+      const f = mbBlank(); Object.assign(f, { name: "Goblin", hp: 88, ac: 19, cr: 7, actions: [{ n: "Titan Spark", t: "The goblin casts fireball." }] });
+      mbOpen(f);
+      return { titan: titan.id, other: other.id };
+    });
+    await p.click("#mbSave");
+    check("a private monster with the same name leaves the campaign's catalog and stats alone", await p.evaluate(id => {
+      const c = Store.get(id), enc = newEncounter(null, "Test", 3, []);
+      const stats = makeEnemies([{ name: "Goblin", stat: "Goblin", cr: .25, count: 1 }], c)[0];
+      return stats.hp !== 88 && !encCard(c, enc).includes("Campaign creatures") && fightMonster({ stat: "Goblin" }, c).mon.hp !== 88;
+    }, camps.titan));
+    await p.selectOption("#mbCamp", camps.titan);
+    await p.click("#mbToCamp");
+    check("explicit addition puts the homebrew copy and its stats in only the selected campaign", await p.evaluate(({ titan, other }) => {
+      const c = Store.get(titan), outside = Store.get(other), b = c.bestiary[0];
+      const group = { name: b.name, stat: b.name, cr: 7, count: 1 };
+      const m = makeEnemies([group], c)[0];
+      return b.name !== "Goblin" && m.hp === 88 && m.ac === 19 &&
+        fightMonster(m, c).mon.actions.some(([name]) => name === "Titan Spark") &&
+        !fightMonster(m, outside) && encCard(c, newEncounter(null, "Test", 3, [])).includes(b.name);
+    }, camps));
+    await p.fill("#mbName", "A private revision");
+    await p.click("#mbSave");
+    check("private edits don't change a monster already added to a campaign", await p.evaluate(id => {
+      const c = Store.get(id), b = c.bestiary[0];
+      return fightMonster({ stat: b.name }, c).mon.n === "Goblin" && MB.lib.some(f => f.name === "A private revision");
+    }, camps.titan));
     check("no page errors", !errs.length, errs.join(" | "));
     await ctx.close();
   } catch (e) { console.error(e); fails++; }

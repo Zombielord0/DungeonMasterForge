@@ -1,10 +1,10 @@
 /* Dungeon Master's Forge: player and DM portals.
  *
  * Runs after the Forge's own script and works through the globals it already has
- * (PCS, RC, renderRoster…, toast, confirmBox, esc, $, $$). Signed in, characters
- * live in the shared campaign database instead of this browser:
+ * (PCS, RC, renderRoster…, toast, confirmBox, esc, $, $$). Signed in, saved
+ * characters belong to their owner until they join the campaign party:
  *  - players get the creator, their own characters, spells, items and whispers;
- *  - the DM gets every tool plus a Party tab with all sheets, an activity feed
+ *  - the DM gets every tool plus a Party tab with the joined sheets, an activity feed
  *    and whispers to one player at a time.
  * "Use without an account" keeps the old browser-only behaviour.
  */
@@ -24,7 +24,9 @@ const S = {
   user: null, campaigns: [], camp: null,
   synced: new Map(),   // character id -> { v: version, json: last saved JSON, keys sorted (sameJSON) }
   owners: new Map(),   // character id -> { id, name }
-  since: null, saveTimer: null, busy: false, again: false,
+  party: new Set(), withdrawn: new Set(),
+  since: null, saveTimer: null, saveTask: null, again: false,
+  charactersLoaded: false, changingParty: false, partyRevision: 0,
   members: [], activity: [], renderPending: false,
   chat: { msgs: [], open: null, drafts: {}, stopped: true, stick: false },
   shared: {},          // what the DM shares: { journal: {data, updatedAt}, turns: {data, updatedAt} }
@@ -46,6 +48,7 @@ const Portal = window.Portal = {
   hbReqs: () => S.hbReqs, hbReqPut, hbReqDel, hbReqApprove, reloadHomebrew: () => loadHomebrew(),
   renderJournal: () => renderJournal(),
   linkedTrackerId: () => Portal.cloud && isDM() ? trackerId() : null,
+  inParty: partyIncludes, changeParty,
   sourceRules: () => isDM() ? Store.get(trackerId())?.sourceRules : S.shared.journal?.data?.sourceRules,
   rolled: (c, e) => shareRoll(c, e),
   api: (path, opts) => api(path, opts),        // the Requests tab (20-requests.js) talks to the server through this
@@ -92,7 +95,7 @@ function authMsg(e) {
 function setBadgeText(text, ok) {
   const b = $("#storeBadge"); if (!b) return;
   b.textContent = text; b.className = ok ? "badge ok" : "badge";
-  b.title = ok ? "Characters are shared with your campaign" : "";
+  b.title = ok ? "Your characters are saved to your account" : "";
 }
 function unhide() { document.documentElement.classList.remove("gate-wait"); }
 
@@ -376,9 +379,11 @@ async function startDocs() {
 async function startCloud() {
   stopLoops();
   const localRoster = S.localRoster || PCS.roster.slice();
-  S.localRoster = null;
+  S.localRoster = localRoster;
+  PCS.roster = []; RC.id = null; currentPC = null;
   Portal.cloud = true;
-  S.synced.clear(); S.owners.clear(); S.since = null;
+  S.charactersLoaded = false;
+  S.synced.clear(); S.owners.clear(); S.party.clear(); S.withdrawn.clear(); S.since = null;
   setBadgeText("Loading characters…");
   applyMode(S.camp);
   hbSet([]); // this browser's own homebrew stays out of the campaign
@@ -390,10 +395,12 @@ async function startCloud() {
   if (!r.ok) { setBadgeText("Couldn't load characters"); toast(r.data.error || "Couldn't load characters"); return; }
   S.since = r.data.now;
   PCS.roster = r.data.characters.map(ch => { incoming(ch); remember(ch); return ch.data; });
+  for (const id of r.data.withdrawn || []) S.withdrawn.add(id);
   PCS.roster.forEach(pcEnsure);
-  RC.id = null; currentPC = null;
+  S.charactersLoaded = true;
+  syncTracker();
   rerender(true);
-  setBadgeText("✓ Shared with campaign", true);
+  setBadgeText("✓ Characters saved", true);
 
   // Characters made before signing in can be brought along once.
   const flag = OFFERED_KEY + S.camp.id + "." + S.user.id;
@@ -402,15 +409,15 @@ async function startCloud() {
     localStorage.setItem(flag, "1");
     const names = extra.map(c => c.name).slice(0, 6).join(", ") + (extra.length > 6 ? "…" : "");
     const yes = await confirmBox(
-      `Bring ${extra.length} character${extra.length > 1 ? "s" : ""} into ${S.camp.name}?`,
-      `These are saved in this browser only: ${names}. Adding them shares them with ${isDM() ? "the campaign" : "your DM"}.`,
-      "Add them");
+      `Import ${extra.length} saved character${extra.length > 1 ? "s" : ""}?`,
+      `These sheets are saved in this browser: ${names}. Import them into Characters, then choose which sheets to add to the party.`,
+      "Import characters");
     if (yes) { PCS.roster.push(...extra.map(c => JSON.parse(JSON.stringify(c)))); rerender(true); queueSave(); }
   }
 
   S.chat.msgs = []; S.chat.open = null; S.chat.drafts = {}; S.chat.stopped = false; await loadChat();
   if (!isDM()) await loadShared();
-  else { syncTracker(); await loadParty(); }
+  else await loadParty();
   pulseStart(baseline);
 }
 
@@ -512,6 +519,50 @@ function sameJSON(v) {
 function remember(ch) {
   S.synced.set(ch.id, { v: ch.version, json: sameJSON(ch.data) });
   if (ch.ownerId) S.owners.set(ch.id, { id: ch.ownerId, name: ch.ownerName });
+  rememberParty(ch);
+}
+
+function rememberParty(ch) {
+  if (ch.inParty) { S.party.add(ch.id); S.withdrawn.delete(ch.id); }
+  else S.party.delete(ch.id);
+}
+
+function partyIncludes(id) {
+  if (!Portal.cloud) return false;
+  return S.party.has(id) || (isDM() && !!Store.get(trackerId())?.party?.some(p => p.pcId === id));
+}
+
+async function changeParty(c, inParty) {
+  if (!Portal.cloud || !S.charactersLoaded || S.changingParty || !PCS.roster.includes(c)) return false;
+  const campaignId = S.camp.id;
+  S.changingParty = true;
+  try {
+    if (!S.synced.has(c.id)) {
+      await S.saveTask;
+      if (!S.synced.has(c.id)) { clearTimeout(S.saveTimer); await flush(); }
+      if (!S.synced.has(c.id)) { toast("Save the character before adding them to the party."); return false; }
+    }
+    const id = c.id;
+    if (!Portal.cloud || S.camp?.id !== campaignId) return false;
+    const r = await api(`campaigns/${campaignId}/characters/${encodeURIComponent(id)}/party`, { method: "PUT", body: { inParty } });
+    if (!Portal.cloud || S.camp?.id !== campaignId) return false;
+    if (!r.ok) { toast(r.data.error || "Couldn't update the party"); return false; }
+    S.partyRevision++;
+    rememberParty({ id, inParty });
+    if (!inParty) {
+      S.withdrawn.add(id);
+      if (S.owners.get(id)?.id !== S.user.id) dropLocal(id);
+    }
+    syncTracker();
+    rerender(true);
+    renderTurnBar();
+    toast(inParty ? `${c.name} joined the party in “${S.camp.name}”` : `${c.name} left the party in “${S.camp.name}”`);
+    return true;
+  } catch {
+    toast("Couldn't update the party"); return false;
+  } finally {
+    S.changingParty = false;
+  }
 }
 
 function ownerTag(c) {
@@ -522,14 +573,25 @@ function ownerTag(c) {
 }
 
 function queueSave() {
-  if (!Portal.cloud) return;
+  if (!Portal.cloud || !S.charactersLoaded) return;
   clearTimeout(S.saveTimer);
   S.saveTimer = setTimeout(flush, 700);
 }
 
-async function flush() {
-  if (S.busy) { S.again = true; return; }
-  S.busy = true; setBadgeText("Saving…");
+function flush() {
+  if (!Portal.cloud || !S.charactersLoaded) return;
+  if (S.saveTask) { S.again = true; return S.saveTask; }
+  S.saveTask = flushSheets().finally(() => {
+    S.saveTask = null;
+    if (S.again) { S.again = false; flush(); }
+  });
+  return S.saveTask;
+}
+
+async function flushSheets() {
+  const campaignId = S.camp.id, path = `campaigns/${campaignId}/characters`;
+  const stillHere = () => Portal.cloud && S.camp?.id === campaignId;
+  setBadgeText("Saving…");
   let failed = false;
   try {
     const ids = new Set();
@@ -539,40 +601,66 @@ async function flush() {
       const json = sameJSON(c), s = S.synced.get(c.id);
       if (s && s.json === json) continue;
       if (!s) {
-        const r = await api(campPath("characters"), { method: "POST", body: { id: c.id, data: c } });
+        const r = await api(path, { method: "POST", body: { id: c.id, data: c } });
+        if (!stillHere()) return;
         if (r.ok) { remember({ ...r.data, data: JSON.parse(json) }); continue; }
-        if (r.status === 409 && r.data.current) { c.id = c.id + "-" + Math.random().toString(36).slice(2, 6); S.again = true; continue; }
+        if (r.status === 409) {
+          const current = r.data.current;
+          if (current?.ownerId === S.user.id && sameJSON(incoming(current).data) === json) { remember(current); continue; }
+          const oldId = c.id;
+          c.id = uid("pc");
+          if (RC.id === oldId) RC.id = c.id;
+          S.again = true;
+          continue;
+        }
         failed = true; toast(r.data.error || `Couldn't save ${c.name}`); continue;
       }
-      const r = await api(campPath("characters/" + encodeURIComponent(c.id)), { method: "PUT", body: { data: c, baseVersion: s.v } });
+      const r = await api(path + "/" + encodeURIComponent(c.id), { method: "PUT", body: { data: c, baseVersion: s.v } });
+      if (!stillHere()) return;
       if (r.ok) { S.synced.set(c.id, { v: r.data.version, json }); continue; }
-      if (r.status === 409 && r.data.current) { await resolveClash(c, json, r.data.current); continue; }
+      if (r.status === 409 && r.data.current) {
+        await resolveClash(c, json, r.data.current, campaignId);
+        if (!stillHere()) return;
+        continue;
+      }
       if (r.status === 404) { dropLocal(c.id); toast(`${c.name} was deleted by someone else`); continue; }
-      if (r.status === 403) { toast(r.data.error || `You can't change ${c.name}`); restore(c.id); continue; }
+      if (r.status === 403) {
+        toast(r.data.error || `You can't change ${c.name}`);
+        if (isDM() && S.owners.get(c.id)?.id !== S.user.id) { S.withdrawn.add(c.id); dropLocal(c.id); syncTracker(); }
+        else restore(c.id);
+        continue;
+      }
       failed = true;
     }
     for (const id of [...S.synced.keys()]) {
       if (ids.has(id)) continue;
-      const r = await api(campPath("characters/" + encodeURIComponent(id)), { method: "DELETE" });
-      if (r.ok || r.status === 404) { S.synced.delete(id); S.owners.delete(id); }
-      else if (r.status === 403) { toast(r.data.error || "You can't delete that character"); S.synced.delete(id); S.since = null; }
+      const r = await api(path + "/" + encodeURIComponent(id), { method: "DELETE" });
+      if (!stillHere()) return;
+      if (r.ok || r.status === 404) { dropLocal(id); syncTracker(); }
+      else if (r.status === 403) {
+        toast(r.data.error || "You can't delete that character");
+        if (S.owners.get(id)?.id !== S.user.id) S.withdrawn.add(id);
+        forgetSheet(id); S.since = null;
+      }
       else failed = true;
     }
   } catch { failed = true; }
-  S.busy = false;
+  if (!stillHere()) return;
   if (failed) { setBadgeText("Not saved, retrying…"); clearTimeout(S.saveTimer); S.saveTimer = setTimeout(flush, 5000); }
-  else setBadgeText("✓ Shared with campaign", true);
-  if (S.again) { S.again = false; flush(); }
+  else setBadgeText("✓ Characters saved", true);
+  syncTracker();
 }
 
-async function resolveClash(c, mine, current) {
+async function resolveClash(c, mine, current, campaignId) {
   const who = current.updatedByName || "Someone";
   const keep = await confirmBox(
     `${who} just changed ${current.data.name || "this sheet"}`,
     `${who} saved this sheet ${ago(current.updatedAt)}, while you were editing it. Keep your version and overwrite theirs, or cancel to load theirs instead.`,
     "Keep mine");
+  if (!Portal.cloud || S.camp?.id !== campaignId) return;
   if (keep) {
-    const r = await api(campPath("characters/" + encodeURIComponent(c.id)), { method: "PUT", body: { data: JSON.parse(mine), force: true } });
+    const r = await api(`campaigns/${campaignId}/characters/${encodeURIComponent(c.id)}`, { method: "PUT", body: { data: JSON.parse(mine), force: true } });
+    if (!Portal.cloud || S.camp?.id !== campaignId) return;
     if (r.ok) S.synced.set(c.id, { v: r.data.version, json: mine });
     else toast(r.data.error || "Couldn't save");
   } else {
@@ -587,34 +675,52 @@ function replaceLocal(data) {
   const copy = pcEnsure(JSON.parse(JSON.stringify(data)));
   if (i >= 0) PCS.roster[i] = copy; else PCS.roster.push(copy);
 }
-function dropLocal(id) { PCS.roster = PCS.roster.filter(x => x.id !== id); S.synced.delete(id); S.owners.delete(id); rerender(true); }
+function forgetSheet(id) {
+  PCS.roster = PCS.roster.filter(x => x.id !== id);
+  S.synced.delete(id); S.owners.delete(id); S.party.delete(id);
+}
+function dropLocal(id) { forgetSheet(id); rerender(true); }
 function restore(id) { const s = S.synced.get(id); if (s) { replaceLocal(JSON.parse(s.json)); rerender(true); } }
 
 /* The loaders below return false when they didn't get through (a save in flight, a hidden page, a failed request), so the
    change counter asks them again on its next check (pulseTick). */
 async function poll() {
-  if (!Portal.cloud || S.busy || document.hidden) return false;
+  if (!Portal.cloud || !S.charactersLoaded || S.saveTask || S.changingParty || document.hidden) return false;
+  const partyRevision = S.partyRevision, campaignId = S.camp.id;
   const r = await api(campPath("characters") + (S.since ? "?since=" + encodeURIComponent(S.since) : ""));
+  if (!Portal.cloud || S.camp?.id !== campaignId) return false;
   if (!r.ok) {
     if (r.status === 403) { toast("You're no longer in this campaign"); localStorage.removeItem(CAMP_KEY); setTimeout(() => location.reload(), 1500); return true; }
     return false;
   }
-  if (S.busy) return false; // a save started meanwhile; pick these up next time
+  if (S.saveTask || S.changingParty || S.partyRevision !== partyRevision) return false;
+  const full = !S.since;
   S.since = r.data.now;
   let changed = false;
   for (const ch of r.data.characters) {
     const s = S.synced.get(ch.id), local = PCS.roster.find(x => x.id === ch.id);
     S.owners.set(ch.id, { id: ch.ownerId, name: ch.ownerName });
+    if (S.party.has(ch.id) !== !!ch.inParty) changed = true;
+    rememberParty(ch);
     if (s && ch.version <= s.v) continue;
     // Only take the newer copy if there's nothing unsaved here; otherwise the
     // next save hits the clash warning and the person chooses.
     if (!local || !s || sameJSON(local) === s.json) { incoming(ch); remember(ch); replaceLocal(ch.data); changed = true; }
   }
-  for (const id of r.data.deleted) {
-    if (!S.synced.has(id)) continue;
-    PCS.roster = PCS.roster.filter(x => x.id !== id); S.synced.delete(id); S.owners.delete(id); changed = true;
+  for (const id of r.data.withdrawn || []) {
+    if (!S.withdrawn.has(id)) changed = true;
+    S.withdrawn.add(id);
   }
-  if (changed) { rerender(); syncTracker(); }
+  const removed = [...r.data.deleted, ...(r.data.withdrawn || [])];
+  if (full) {
+    const seen = new Set(r.data.characters.map(ch => ch.id));
+    for (const id of S.synced.keys()) if (!seen.has(id)) removed.push(id);
+  }
+  for (const id of removed) {
+    if (!S.synced.has(id) && !S.party.has(id)) continue;
+    forgetSheet(id); changed = true;
+  }
+  if (changed) { syncTracker(); rerender(); renderTurnBar(); }
   return true;
 }
 
@@ -749,7 +855,8 @@ function renderParty(fetch) {
   const a = document.activeElement;
   if (!fetch && a && a.tagName === "SELECT" && $("#view-party").contains(a)) { a.addEventListener("blur", () => renderParty(), { once: true }); return; }
   const players = S.members.filter(m => m.role === "player");
-  const sheets = PCS.roster.slice().sort((a, b) => {
+  const activity = S.activity.filter(a => !S.withdrawn.has(a.characterId));
+  const sheets = PCS.roster.filter(c => partyIncludes(c.id)).sort((a, b) => {
     const oa = (S.owners.get(a.id) || {}).name || "", ob = (S.owners.get(b.id) || {}).name || "";
     return oa.localeCompare(ob) || String(a.name).localeCompare(b.name);
   });
@@ -761,7 +868,7 @@ function renderParty(fetch) {
       <small class="muted">Players enter this once after creating an account.</small></div>
     <div class="field"><label for="trackerPick">Campaign Tracker</label>
       ${Store.list().length ? `<select id="trackerPick">${trackerId() ? "" : `<option value="" selected>Pick one, or one is made for you</option>`}${Store.list().map(t => `<option value="${esc(t.id)}" ${t.id === trackerId() ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select>` : ""}
-      <small class="muted">Player characters are added to ${trackerId() ? "this campaign's" : `a Tracker campaign called “${esc(S.camp.name)}”`} party automatically.</small></div>
+      <small class="muted">Characters added to this party appear in the linked Tracker campaign.</small></div>
     <div class="sec-h"><h3>Players</h3></div>
     ${players.length ? players.map(p => `<div class="member"><div><b>${esc(p.name)}</b><small class="muted">${esc(p.email || "")}</small></div>
       <button class="btn sm danger" type="button" data-kick="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">Remove</button></div>`).join("")
@@ -770,9 +877,9 @@ function renderParty(fetch) {
   if (!$("#partyChat")) host.innerHTML = `<div class="card" id="partyCards"></div><div class="card" id="partyChat"></div><div class="card" id="partyActivity"></div>`;
   $("#partyCards").innerHTML = `<div class="sec-h"><h3>Party</h3><span class="sp"></span><small class="muted">Click a sheet to view or edit it</small></div>
       ${S.hbReqs.length ? `<p id="partyHbReqs"><a href="#homebrew" class="tag gold">⚗️ ${S.hbReqs.length} homebrew from players to approve</a></p>` : ""}
-      ${sheets.length ? `<div class="party-grid">${sheets.map(partyCard).join("")}</div>` : `<p class="muted">No characters yet. They appear here as soon as a player saves one.</p>`}`;
+      ${sheets.length ? `<div class="party-grid">${sheets.map(partyCard).join("")}</div>` : `<p class="muted">No party members yet. Use Add to campaign party on a saved character sheet.</p>`}`;
   $("#partyActivity").innerHTML = `<div class="sec-h"><h3>Activity</h3></div>
-      ${S.activity.length ? `<ul class="feed">${S.activity.map(a => `<li><time title="${esc(new Date(a.at).toLocaleString())}">${esc(clock(a.at))}</time><span><b>${esc(a.byDM ? "You" : a.actor)}</b> · ${esc(a.characterName)}: ${esc(a.summary)}</span></li>`).join("")}</ul>`
+      ${activity.length ? `<ul class="feed">${activity.map(a => `<li><time title="${esc(new Date(a.at).toLocaleString())}">${esc(clock(a.at))}</time><span><b>${esc(a.byDM ? "You" : a.actor)}</b> · ${esc(a.characterName)}: ${esc(a.summary)}</span></li>`).join("")}</ul>`
       : `<p class="muted">Changes players make to their sheets show up here.</p>`}`;
   renderPartyChat();
   if (keep.focus && $("#" + keep.focus)) $("#" + keep.focus).focus();
@@ -825,9 +932,7 @@ document.addEventListener("click", async e => {
 });
 
 /* ------------------------------------------------------------ DM: Campaign Tracker party */
-// The Campaign Tracker lives in the DM's browser. Every player character in the
-// shared campaign is kept in the Party section of one Tracker campaign: the one
-// the DM picked on the Party tab, else one with the same name (made if missing).
+// The chosen Tracker mirrors only the characters that joined the portal party.
 const TRACKER_KEY = "dmforge.trackerFor.";
 
 function trackerId() {
@@ -840,7 +945,6 @@ function trackerId() {
 
 function syncTracker() {
   if (!isDM() || !Portal.cloud) return;
-  const players = PCS.roster.filter(c => { const o = S.owners.get(c.id); return o && o.id !== S.user.id; });
   let id = trackerId(), t = id && Store.get(id);
   if (!t) {
     /* The DM's campaign gets its Tracker campaign straight away, not only when a player joins, so the Tracker and
@@ -851,29 +955,48 @@ function syncTracker() {
     toast(`Made “${t.name}” in your Campaign Tracker`);
   }
   localStorage.setItem(TRACKER_KEY + S.camp.id, id);
-  if (!players.length) return;
-  t.party = t.party || [];
-  let touched = false;
-  for (const c of players) {
+  let touched = archiveParty(t, p => p.pcId &&
+    (p.portalCampaign === S.camp.id || S.withdrawn.has(p.pcId)) && !S.party.has(p.pcId));
+  for (const c of PCS.roster) {
+    if (!S.party.has(c.id)) continue;
     const fresh = {
       name: c.name, cls: `${c.race} ${c.cls}`, level: c.level, player: (S.owners.get(c.id) || {}).name || "",
-      notes: sheetText(c).split("\n").slice(1).join("\n"),
+      portalCampaign: S.camp.id,
     };
     const ex = t.party.find(x => x.pcId === c.id);
-    if (!ex) { t.party.push({ id: uid("p"), pcId: c.id, ...fresh }); touched = true; toast(`${c.name} joined the party in “${t.name}”`); continue; }
+    if (!ex) {
+      const parked = t.inactiveParty?.find(x => x.pcId === c.id);
+      const entry = parked || { id: uid("p"), pcId: c.id, notes: "" };
+      if (parked) t.inactiveParty = t.inactiveParty.filter(x => x !== parked);
+      t.party.push(Object.assign(entry, fresh)); touched = true; continue;
+    }
     if (Object.keys(fresh).some(k => ex[k] !== fresh[k])) { Object.assign(ex, fresh); touched = true; }
   }
   if (!touched) return;
   Store.save(t);
   renderCampList();
   if (activeId === id && location.hash === "#tracker") renderTracker();
+  else if (activeId === id && FIGHT.eid) fightRender();
+  refreshHostedTokens();
+}
+
+function archiveParty(t, shouldArchive) {
+  t.party = t.party || [];
+  const entries = t.party.filter(shouldArchive);
+  if (!entries.length) return false;
+  t.party = t.party.filter(p => !entries.includes(p));
+  t.inactiveParty = [...(t.inactiveParty || []), ...entries];
+  return true;
 }
 
 document.addEventListener("change", e => {
   if (e.target.id !== "trackerPick" || !e.target.value) return;
+  const prior = Store.get(trackerId());
+  if (prior && prior.id !== e.target.value && archiveParty(prior, p => p.portalCampaign === S.camp.id)) Store.save(prior);
   localStorage.setItem(TRACKER_KEY + S.camp.id, e.target.value);
   syncTracker();
-  toast(`Player characters now go to “${(Store.get(e.target.value) || {}).name}”`);
+  refreshHostedTokens();
+  toast(`Party is linked to “${(Store.get(e.target.value) || {}).name}”`);
 });
 
 /* ------------------------------------------------------------ shared with players: the Journal, turn order, rolls
@@ -940,7 +1063,7 @@ function renderTurnBar() {
   const bar = $("#turnBar"); if (!bar) return;
   const T = !isDM() && S.shared.turns && S.shared.turns.data;
   if (!T || !(T.rows || []).length) { bar.hidden = true; bar.innerHTML = ""; return; }
-  const mine = new Set(PCS.roster.map(c => String(c.name || "").toLowerCase()));
+  const mine = new Set(PCS.roster.filter(c => S.party.has(c.id)).map(c => String(c.name || "").toLowerCase()));
   const i = T.rows.findIndex(r => r.cur), cur = T.rows[i], next = i >= 0 ? T.rows[(i + 1) % T.rows.length] : null;
   const you = cur && !cur.foe && mine.has(String(cur.name).toLowerCase());
   const chip = r => `<span class="tb-chip ${r.foe ? "foe" : "pc"} ${r.cur ? "cur" : ""} ${r.state === "Down" ? "down" : ""}">${r.cur ? "▶ " : ""}${esc(r.name)}${r.state ? ` · ${esc(r.state)}` : ""}</span>`;
@@ -952,7 +1075,7 @@ function renderTurnBar() {
 }
 /* a player's roll, shared with the DM's activity feed when they've ticked "Share my rolls with the DM" */
 function shareRoll(c, e) {
-  if (!Portal.cloud || isDM() || localStorage.getItem("dmforge.shareRolls") !== "1" || !c || !S.synced.has(c.id) || !e) return;
+  if (!Portal.cloud || isDM() || localStorage.getItem("dmforge.shareRolls") !== "1" || !c || !S.party.has(c.id) || !e) return;
   const mode = e.mode === "adv" ? " (advantage)" : e.mode === "dis" ? " (disadvantage)" : "";
   const extra = e.crit ? " · critical hit!" : e.fumble ? " · natural 1" : e.nat20 ? " · natural 20" : "";
   const text = `${e.label}: ${e.total}${mode}${extra}`;

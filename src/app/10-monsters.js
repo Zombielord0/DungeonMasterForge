@@ -469,9 +469,6 @@ function bestiaryEntry(m) {
   const multi = (m.actions.find(a => a[0] === "Multiattack") || [, ""])[1];
   return { name: m.name, cr: m.cr, stat: [m.ac, m.hp, m.hpDice, m.init, m.speed, (multi ? multi + " " : "") + atk, m.traits.map(t => t[0]).join("; ") || "None", ROLES_G[m.roleKey].tac], text: forgeText(m) };
 }
-function registerBestiary(c) {
-  (c && c.bestiary || []).forEach(b => { MSTAT[b.name] = b.stat; CUSTOM_CR[b.name] = b.cr; });
-}
 (function initForge() {
   const crSel = $("#fgCR");
   crSel.insertAdjacentHTML("beforeend", CR_LIST.map(c => `<option value="${c}">CR ${crLabel(c)}</option>`).join(""));
@@ -497,7 +494,7 @@ function registerBestiary(c) {
       const c = Store.get($("#fgCampaign").value); if (!c) { toast("Create a campaign first (Campaign Tracker)"); return; }
       if (!sourceAllowed(normalizeSourceRules(c.sourceRules), null, true)) { toast("This campaign has homebrew turned off."); return; }
       c.bestiary = c.bestiary || []; const be = bestiaryEntry(forgeCur);
-      c.bestiary = c.bestiary.filter(x => x.name !== be.name); c.bestiary.push(be); registerBestiary(c);
+      c.bestiary = c.bestiary.filter(x => x.name !== be.name); c.bestiary.push(be);
       if (forgeCur.villain) c.npcs.unshift({ id: uid("n"), name: forgeCur.name, role: `Villain · ${forgeCur.villain.archetype}`, attitude: "Hostile", notes: forgeText(forgeCur) });
       Store.save(c); toast(`${forgeCur.name} added to “${c.name}”${forgeCur.villain ? " (NPCs + encounter list)" : " (encounter list)"}`); b.textContent = "✓ Saved"; b.disabled = true;
     }
@@ -524,14 +521,19 @@ const bsFmt = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^\
 const bsSub = m => `${cap1(m.size)} ${m.type}${m.sub ? ` (${m.sub})` : ""}${m.al ? `, ${m.al}` : ""}`;
 function bsName(c, m, ed) {
   // Keep different editions and books when they publish creatures with the same name.
-  const clash = (c.bestiary || []).find(b => b.name === m.n);
-  if (!clash) return m.n;
-  if (clash.ed && clash.ed !== ed) return `${m.n} (${ed})`;
-  return `${m.n} (${m.src ? dmBook(m.src).short : ed === "custom" ? "Homebrew" : "SRD"})`;
+  const clash = campaignCreature(c, m.n);
+  const catalogName = ed === "custom" && ["2014", "2024"].some(key =>
+    dmData("monsterData")[key].some(x => x.n.toLowerCase() === m.n.toLowerCase()));
+  if (!clash && !catalogName) return m.n;
+  const suffix = ed === "custom" ? "Homebrew" : clash?.ed && clash.ed !== ed ? ed : m.src ? dmBook(m.src).short : "SRD";
+  const base = `${m.n} (${suffix})`;
+  let name = base;
+  for (let i = 2; campaignCreature(c, name); i++) name = base + " " + i;
+  return name;
 }
 function bsInCamp(m, ed) {
   const c = Store.get($("#bsCamp").value);
-  return !!(c && (c.bestiary || []).some(b => b.srd === (m.key || m.id) || (b.ed === ed && (b.name === m.n || b.name === `${m.n} (${ed})`))));
+  return !!(c?.bestiary?.some(b => b.srd === (m.key || m.id) || (ed !== "custom" && b.ed === ed && (b.name === m.n || b.name === `${m.n} (${ed})`))));
 }
 function bsSbHTML(m, ed) {
   const line = (k, v) => v ? `<div class="sb-l"><b>${k}</b> ${v}</div>` : "";
@@ -576,7 +578,16 @@ function bsEntry(m, ed, name) {
   const multi = (m.actions.find(a => a[0] === "Multiattack") || [, ""])[1];
   const atk = m.actions.filter(a => a[0] !== "Multiattack").slice(0, 3)
     .map(([n, t]) => { const s = t.replace(/[*_]/g, "").replace(/^(Melee|Ranged|Melee or Ranged) (Weapon |Spell )?Attack( Roll)?:\s*/i, ""); return `${n}: ${s.length > 150 ? s.slice(0, 147) + "…" : s}`; }).join(" ");
-  return { name, cr: m.cr, ed, src: m.src, srd: m.key || m.id, stat: [m.ac, m.hp, m.hd || "", m.init, m.speed, (multi ? multi.replace(/[*_]/g, "") + " " : "") + atk, (m.traits || []).map(t => t[0]).join("; ") || "None", m.role], text: bsText(m, ed), ...(m.bossKit?{bossKit:m.bossKit}:{}), ...(m.lair?.length?{lair:m.lair}:{}), legN:m.legN };
+  return { name, cr: m.cr, ed, src: m.src, srd: m.key || m.id, stat: [m.ac, m.hp, m.hd || "", m.init, m.speed, (multi ? multi.replace(/[*_]/g, "") + " " : "") + atk, (m.traits || []).map(t => t[0]).join("; ") || "None", m.role], text: bsText(m, ed), ...(ed === "custom" ? { statBlock: m } : {}), ...(m.bossKit?{bossKit:m.bossKit}:{}), ...(m.lair?.length?{lair:m.lair}:{}), legN:m.legN };
+}
+function addCampaignCreature(c, m, ed) {
+  c.bestiary = c.bestiary || [];
+  const ref = m.key || m.id;
+  const existing = c.bestiary.find(b => b.srd === ref);
+  const entry = bsEntry(m, ed, existing?.name || bsName(c, m, ed));
+  c.bestiary = c.bestiary.filter(b => b.srd !== ref);
+  c.bestiary.push(entry);
+  return entry;
 }
 function bsAdd(m, n) {
   const c = Store.get($("#bsCamp").value); if (!c) { toast("Create a campaign first (Campaign Tracker)"); return; }
@@ -586,13 +597,11 @@ function bsAdd(m, n) {
     toast("This creature is outside the campaign's sourcebooks.");
     return;
   }
-  c.bestiary = c.bestiary || [];
-  const existing = c.bestiary.find(b => b.srd === (m.key || m.id)), name = existing ? existing.name : bsName(c, m, ed);
-  c.bestiary = c.bestiary.filter(b => b.name !== name); c.bestiary.push(bsEntry(m, ed, name)); registerBestiary(c);
+  const { name } = addCampaignCreature(c, m, ed);
   const e = (c.encounters || []).find(x => x.id === $("#bsEnc").value);
   if (e) {
     const have = e.enemies.filter(x => x.stat === name && !x.boss).length;
-    const rows = makeEnemies([{ name, stat: name, cr: m.cr, count: n, boss: false }]);
+    const rows = makeEnemies([{ name, stat: name, cr: m.cr, count: n, boss: false }], c);
     rows.forEach((r, k) => r.name = (have + n > 1) ? `${name} ${have + k + 1}` : name);
     e.enemies.push(...rows);
   }
@@ -923,9 +932,8 @@ function mbEditFrom(m) {
     const c = Store.get($("#mbCamp").value); if (!c) { toast("Create a campaign first (Campaign Tracker)"); return; }
     if (!sourceAllowed(normalizeSourceRules(c.sourceRules), null, true)) { toast("This campaign has homebrew turned off."); return; }
     if (!mbStore()) return;
-    const m = mbCompile(MB.f); c.bestiary = c.bestiary || [];
-    c.bestiary = c.bestiary.filter(b => b.srd !== MB.f.id && b.name !== m.n); c.bestiary.push(bsEntry(m, "custom", m.n)); registerBestiary(c);
-    Store.save(c); toast(`${m.n} added to “${c.name}”`);
+    const { name } = addCampaignCreature(c, mbCompile(MB.f), "custom");
+    Store.save(c); toast(`${name} added to “${c.name}”`);
   });
   $("#mbLib").addEventListener("click", async e => {
     const o = e.target.closest("[data-mbopen]"); if (o) { mbOpen(MB.lib.find(f => f.id === o.dataset.mbopen)); return; }

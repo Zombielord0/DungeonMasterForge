@@ -7,7 +7,7 @@ const MAPMODE = { m: null, from: "build", rtab: "fog" };
 /* every saved map: campaigns' maps and World places' maps */
 function mapLibAll() {
   const out = [];
-  for (const c of Store.list()) for (const m of c.maps || []) out.push({ m, from: "c:" + c.id, where: c.name, open: () => mapOpenSaved(m) });
+  for (const c of Store.list()) for (const m of c.maps || []) out.push({ m, from: "c:" + c.id, where: c.name, open: () => mapOpenSaved(m, c.id) });
   if (!W.loaded) worldLoad();
   for (const p of W.places) if (p.map) out.push({ m: p.map, from: "world", where: `World · ${p.name}`, open: () => wpMapOpen(p) });
   return out;

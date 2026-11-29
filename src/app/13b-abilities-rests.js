@@ -2683,12 +2683,18 @@ function actDialog(html) {
 function actClose() { const m = $("#actModal"); if (m) m.classList.remove("open"); const c = ACTX.c; if (c && location.hash === "#roster") { renderRosterMain(); } if (ACTX.back && document.contains(ACTX.back)) ACTX.back.focus(); }
 const area = (title, expr, save, dc, dtype, desc, extra) => ({ aoe: true, title, expr, save, dc, dtype, desc, msg: desc, ...(extra || {}) });
 const roll = (title, expr, kind, tail, half) => { const r = rollDice(expr); return { title, msg: `${title}: ${r.text}${tail ? ". " + tail : ""}`, amount: r.total, kind, half: !!half }; };
-// who a heal, temporary hit points or damage can go to: you, your other characters, and monsters in your campaigns' encounters
+// A sheet can target itself and the characters and encounters of its linked campaigns.
 function actTargets(c) {
-  const pcs = PCS.roster.map(p => ({ id: "pc:" + p.id, label: `${p.name}${p.id === c.id ? " (you)" : ""} · ${p.hpCur ?? p.hp}/${p.hp} HP${+p.hpTemp ? ` +${p.hpTemp} temp` : ""}`, self: p.id === c.id }));
-  let camps = Store.list().filter(k => (k.party || []).some(x => x.pcId === c.id)); if (!camps.length) camps = Store.list();
+  const linked = Store.list().filter(k => k.party?.some(p => p.pcId === c.id));
+  const openFight = FIGHT.eid && findEnc(Store.get(activeId), FIGHT.eid);
+  const camps = openFight ? linked.filter(k => k.id === activeId) : linked;
+  const ids = new Set([c.id, ...camps.flatMap(k => k.party.map(p => p.pcId))]);
+  if (window.Portal?.cloud && !Portal.isDM() && Portal.inParty(c.id)) {
+    for (const p of PCS.roster) if (Portal.inParty(p.id)) ids.add(p.id);
+  }
+  const pcs = PCS.roster.filter(p => ids.has(p.id)).map(p => ({ id: "pc:" + p.id, label: `${p.name}${p.id === c.id ? " (you)" : ""} · ${p.hpCur ?? p.hp}/${p.hp} HP${+p.hpTemp ? ` +${p.hpTemp} temp` : ""}`, self: p.id === c.id }));
   const foes = [];
-  camps.forEach(k => (k.encounters || []).filter(e => e.status !== "Done" && e.status !== "Completed").forEach(e => (e.enemies || []).filter(m => m.hp > 0&&fungalZombiePresent(m,e)).forEach(m => foes.push({
+  camps.forEach(k => (k.encounters || []).filter(e => (!openFight || e === openFight) && e.status !== "Done" && e.status !== "Completed").forEach(e => (e.enemies || []).filter(m => m.hp > 0&&fungalZombiePresent(m,e)).forEach(m => foes.push({
     id: `foe:${k.id}:${e.id}:${m.id}`, label: `${m.name} · ${m.hp}/${m.max} HP`,
     group: `${k.name} — ${e.name}${m.fungal?" · Allies":""}`, ally:!!m.fungal
   }))));
