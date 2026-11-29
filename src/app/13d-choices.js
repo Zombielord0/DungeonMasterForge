@@ -35,7 +35,12 @@ const INVOCATIONS = [
   ["lifedrinker", "Lifedrinker", "Your pact weapon deals extra necrotic damage equal to your CHA modifier (2024: 1d6, and you can heal).", 12],
   ["chains", "Chains of Carceri", "Cast Hold Monster at will on celestials, fiends or elementals.", 15, "2014"], ["myriad", "Master of Myriad Forms", "Cast Alter Self at will.", 15],
   ["visions", "Visions of Distant Realms", "Cast Arcane Eye at will.", 15], ["witch", "Witch Sight", "See the true form of shapechangers and illusions within 30 ft.", 15],
-  ["devouring", "Devouring Blade", "Thirsting Blade gives three attacks.", 12, "2024"], ["gift", "Gift of the Protectors", "Allies whose names are in your Book of Shadows drop to 1 hit point instead of 0, once per long rest.", 9, "2024"]
+  ["devouring", "Devouring Blade", "Thirsting Blade gives three attacks.", 12, "2024"], ["gift", "Gift of the Protectors", "Allies whose names are in your Book of Shadows drop to 1 hit point instead of 0, once per long rest.", 9, "2024"],
+  /* missing from the lists until 2026-11-29 (request: "the eldritch invocations list seems to be missing entries") */
+  ["book", "Book of Ancient Secrets", "Your Book of Shadows holds rituals: start with two 1st-level ritual spells from any class's list, cast them as rituals while holding the book, and copy in more rituals you find (spell level up to half your warlock level, rounded up).", 2, "2014"],
+  ["voice", "Voice of the Chain Master", "Talk telepathically with your familiar and see or hear through its senses at any distance on the same plane, and speak in your own voice through it.", 2, "2014"],
+  ["minions", "Minions of Chaos", "Cast Conjure Elemental once per long rest using a warlock spell slot.", 9, "2014"],
+  ["lessons", "Lessons of the First Ones", "Gain one Origin feat of your choice. Add it to your sheet on the Feats tab.", 2, "2024"]
 ];
 const METAMAGIC = [["careful", "Careful Spell"], ["distant", "Distant Spell"], ["empowered", "Empowered Spell"], ["extended", "Extended Spell"], ["heightened", "Heightened Spell"], ["quickened", "Quickened Spell"], ["seeking", "Seeking Spell", "2024"], ["subtle", "Subtle Spell"], ["transmuted", "Transmuted Spell", "2024"], ["twinned", "Twinned Spell"]];
 const DRAGONS = ["Black", "Blue", "Brass", "Bronze", "Copper", "Gold", "Green", "Red", "Silver", "White"];
@@ -215,6 +220,8 @@ function invocationEligible(c,id,seen=new Set()){
     const boon=choiceOf(c,"Pact Boon")[0];
     if(["thirst","lifedrinker"].includes(id)&&boon!=="blade")return false;
     if(id==="chains"&&boon!=="chain")return false;
+    if(id==="book"&&boon!=="tome")return false;
+    if(id==="voice"&&boon!=="chain")return false;
   }
   return true;
 }
@@ -404,7 +411,37 @@ function openThirdKnownSpells(c,subclass){
     return [...new Set(choiceOf(c,key))].filter(id=>options.has(id)).slice(0,rule.n(c));
   });
 }
+/* ---- Eldritch Invocations in a section of their own (request, 2026-11-29): the picker, the chosen ones with what they
+   do, and the ones the character can't take yet with the reason ---- */
+const PACT_NAME = { blade: "Pact of the Blade", chain: "Pact of the Chain", tome: "Pact of the Tome" };
+const hasInvocations = c => clsLv(c, "Warlock") > 0 && CHOICES["Eldritch Invocations"].n(c) > 0;
+function invocationWhyNot(c, row) {
+  const ed = edOf(c), id = row[0], level = clsLv(c, "Warlock"), why = [];
+  if ((row[4] && row[4] !== ed) || (ed === "2024" && ["sight", "rune"].includes(id))) return ""; /* not in these rules */
+  const min = invocationMinLevel(ed, row); if (level < min) why.push("warlock level " + min);
+  if (ed === "2014") {
+    const boon = choiceOf(c, "Pact Boon")[0], need = { thirst: "blade", lifedrinker: "blade", chains: "chain", book: "tome", voice: "chain" }[id];
+    if (need && boon !== need) why.push(PACT_NAME[need]);
+    if (SPELL_INVOCATIONS.has(id) && !knownWarlockCantrips(c).includes("Eldritch Blast")) why.push("the Eldritch Blast cantrip");
+  } else {
+    const need = { thirst: "blade", lifedrinker: "blade", devouring: "thirst", gift: "tome", smite: "blade", investment: "chain" }[id];
+    if (need && !choiceOf(c, "Eldritch Invocations").includes(need)) why.push(INVOCATIONS.find(v => v[0] === need)[1]);
+    if (SPELL_INVOCATIONS.has(id) && !knownWarlockCantrips(c).some(n => invocationCantripEligible(c, id, n))) why.push("a Warlock cantrip that deals damage");
+  }
+  return why.join(" and ");
+}
+function invocationsSecHTML(c) {
+  if (!hasInvocations(c)) return "";
+  const S = CHOICES["Eldritch Invocations"], n = S.n(c), O = S.opts(c);
+  const have = [...new Set(choiceOf(c, "Eldritch Invocations"))].filter(id => O.some(o => o[0] === id));
+  const offered = new Set(O.map(o => o[0].split(":")[0])), taken = new Set(have.map(h => h.split(":")[0]));
+  const later = INVOCATIONS.map(r => [r, invocationWhyNot(c, r)]).filter(([r, w]) => w && !offered.has(r[0]) && !taken.has(r[0]));
+  return `<div class="sec" id="sec-invocations"><div class="sec-h"><h3>Eldritch Invocations</h3><span class="sp"></span><span class="inv-count muted">${have.length} / ${n}</span></div>
+    ${choiceHTML(c, "Eldritch Invocations")}
+    ${later.length ? `<details class="inv-later"><summary>Not available yet (${later.length})</summary><ul class="plain">${later.map(([r, w]) => `<li><b>${esc(r[1])}</b>: needs ${esc(w)}. <span class="muted">${esc(r[2])}</span></li>`).join("")}</ul></details>` : ""}</div>`;
+}
 function featureChoiceHTML(c, k) {
+  if (k === "Eldritch Invocations" && hasInvocations(c)) return `<p class="hint" style="margin:4px 0 0">Choose them in <a role="button" tabindex="0" data-jump="invocations">Eldritch Invocations</a>.</p>` + (additionalFeatureChoices[k] || []).map(key => choiceHTML(c, key)).join("");
   const keys = CHOICES[k] ? [k] : [];
   return keys.concat(additionalFeatureChoices[k] || []).map(key => choiceHTML(c, key)).join("");
 }

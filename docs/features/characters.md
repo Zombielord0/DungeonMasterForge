@@ -95,3 +95,8 @@ The owner chose one tab over two (Characters and My Characters).
 - The feat picker handles Magic Initiate, Fey Touched, Shadow Touched, Telekinetic, Telepathic, Ritual Caster, and the 2014 Spell Sniper cantrip. Pick spells under Feats and open them under Spells. The cast dialog tracks the free uses through the same rest rules as other resources.
 - Feat rules appear in Abilities. Defined actions such as Telekinetic Shove and Guarded Mind also get their own entries. Feat entries with rules text alone remain playable as references.
 - Check: `npm run test:cast`.
+
+## Eldritch Invocations section and inventory order (requests, 2026-11-29)
+
+- **Invocations** (`13d-choices.js`): `invocationsSecHTML(c)` is the sheet's own section (`#sec-invocations`, in the jump bar when `hasInvocations(c)`). It shows `choiceHTML(c, "Eldritch Invocations")` (the picker, chosen ones and what they do), a count (`.inv-count`) and "Not available yet" (`.inv-later`, from `invocationWhyNot`: warlock level, the pact boon or 2024 pact invocation, Eldritch Blast or a damaging Warlock cantrip). The Eldritch Invocations feature text only links to the section (`featureChoiceHTML`). Added to `INVOCATIONS`: Book of Ancient Secrets and Voice of the Chain Master (2014, need Pact of the Tome / Chain), Minions of Chaos (2014, level 9) and Lessons of the First Ones (2024; the feat itself is added on the Feats tab). Checks: the "REQ" lines in `test:qabrowser`.
+- **Inventory order:** ↑ ↓ on each row (`data-rmove`) move the item in `c.inv`; the ends are disabled. Thin grey arrows on purpose, so they don't look like the gold ▼ that folds a section. On phones `.foes.rc-inv` and `.foes.aoe-res` have their own box labels (they used to show the fight table's AC, HP, Init…).

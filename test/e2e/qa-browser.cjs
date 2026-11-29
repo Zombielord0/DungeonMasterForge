@@ -177,6 +177,46 @@ const server = http.createServer((req, res) => {
     });
     check("IDEA: numbered tokens keep their monster's Bloodied/Down state on the TV", tokState.join() === "Goblin 1:Down,Goblin 2:Down", tokState.join());
 
+    // Request (2026-11-29): move inventory items up and down with arrows
+    await p.goto(URL + "#roster"); await p.waitForFunction(() => typeof renderRosterMain === "function");
+    await p.evaluate(() => { const c = generateCharacter({ seed: "inv-order", cls: "Fighter", level: 1, ed: "2024" }); pcEnsure(c); c.inv = ["Rope", "Torch", "Lantern"].map((n, i) => ({ id: "io" + i, n, qty: 1, w: 0 })); PCS.roster.push(c); RC.id = c.id; pcPersist(); renderRosterMain(); });
+    const order = () => p.evaluate(() => rosterCur().inv.map(i => i.n).join(","));
+    await p.click('#rosterMain [data-rmove="up"][data-iid="io2"]');
+    const o1 = await order();
+    await p.click('#rosterMain [data-rmove="down"][data-iid="io0"]');
+    const o2 = await order();
+    const ends = await p.evaluate(() => { const c = rosterCur(); return [document.querySelector(`#rosterMain [data-rmove="up"][data-iid="${c.inv[0].id}"]`).disabled, document.querySelector(`#rosterMain [data-rmove="down"][data-iid="${c.inv[c.inv.length - 1].id}"]`).disabled]; });
+    const invKept = await p.evaluate(() => JSON.parse(localStorage.getItem("dmforge.pcs.v1")).roster.find(x => x.id === rosterCur().id).inv.map(i => i.n).join(","));
+    check("REQ: ↑ and ↓ move inventory items, the ends can't move further, and the order is saved", o1.startsWith("Rope,Lantern,Torch,") && o2.startsWith("Lantern,Rope,Torch,") && ends.join() === "true,true" && invKept === o2, JSON.stringify([o1, o2, ends, invKept]));
+    {
+      const ph = await mk({ viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true });
+      await ph.goto(URL + "#roster"); await ph.waitForFunction(() => typeof renderRosterMain === "function");
+      const labels = await ph.evaluate(() => { const c = generateCharacter({ seed: "inv-lab", cls: "Fighter", level: 1, ed: "2024" }); pcEnsure(c); PCS.roster.push(c); RC.id = c.id; renderRosterMain();
+        return [...document.querySelector("#rosterMain .rc-inv tbody tr").children].map(td => getComputedStyle(td, "::before").content.replace(/"/g, "")); });
+      check("REQ: on phones the inventory boxes carry their own labels, not the fight table's", labels.slice(0, 5).join() === "Qty,Item,Notes,Equip,Attuned" && !labels.includes("AC") && !labels.includes("HP"), JSON.stringify(labels));
+      await ph.context().close();
+    }
+
+    // Request (2026-11-29): Eldritch Invocations, the missing ones and a section of their own
+    await p.goto(URL + "#roster"); await p.waitForFunction(() => typeof renderRosterMain === "function");
+    const inv = await p.evaluate(() => {
+      const make = (ed, lv, boon) => { const c = generateCharacter({ seed: "invoc" + ed + lv, cls: "Warlock", level: lv, ed }); pcEnsure(c); if (boon) c.choices = { ...(c.choices || {}), "Pact Boon": [boon] }; return c; };
+      const names = c => CHOICES["Eldritch Invocations"].opts(c).map(o => o[1]);
+      const a = make("2014", 9, "tome"), b = make("2024", 2), d = make("2014", 9, "chain");
+      const A = names(a), B = names(b), D = names(d);
+      PCS.roster.push(a); RC.id = a.id; renderRosterMain();
+      const sec = document.querySelector("#sec-invocations");
+      return { book: A.some(n => n.startsWith("Book of Ancient Secrets")), minions: A.some(n => n.startsWith("Minions of Chaos")), voiceTome: A.some(n => n.startsWith("Voice of the Chain Master")),
+        voiceChain: D.some(n => n.startsWith("Voice of the Chain Master")), bookChain: D.some(n => n.startsWith("Book of Ancient Secrets")), lessons: B.some(n => n.startsWith("Lessons of the First Ones")),
+        sec: !!sec, picker: !!(sec && sec.querySelector('[data-choice="Eldritch Invocations"]')), count: sec ? (sec.querySelector(".inv-count") || {}).textContent : "",
+        later: sec ? (sec.querySelector(".inv-later") || {}).textContent || "" : "", dupInFeatures: document.querySelectorAll('#sec-features [data-choice="Eldritch Invocations"]').length,
+        jump: !!document.querySelector('#sheetJump [data-jump="invocations"]') };
+    });
+    check("REQ: the missing 2014 invocations are offered with their pacts (Book of Ancient Secrets, Minions of Chaos, Voice of the Chain Master)", inv.book && inv.minions && !inv.voiceTome && inv.voiceChain && !inv.bookChain, JSON.stringify(inv));
+    check("REQ: 2024 warlocks can take Lessons of the First Ones", inv.lessons, JSON.stringify(inv));
+    check("REQ: invocations have their own section with a count and the picker, not a second picker in Features", inv.sec && inv.picker && /0\s*\/\s*5/.test(inv.count) && inv.dupInFeatures === 0 && inv.jump, JSON.stringify(inv));
+    check("REQ: invocations the character can't take yet are listed with the reason", /Voice of the Chain Master[^]*Pact of the Chain/.test(inv.later), inv.later.slice(0, 300));
+
     // UI review (2026-11-24), laptop: Saved / Backup / bell share the title's row; Skip to content; Next turn leads a fight
     await p.goto(URL + "#generate"); await p.reload(); await p.waitForFunction(() => typeof route === "function"); await p.waitForTimeout(800);
     const hdr = await p.evaluate(() => { const mid = r => (r.top + r.bottom) / 2, b = document.querySelector("#storeBadge").getBoundingClientRect(), t = document.querySelector(".brand").getBoundingClientRect(); return { level: Math.round(Math.abs(mid(b) - mid(t))) }; });

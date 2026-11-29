@@ -330,6 +330,13 @@ ol.plain-ol{margin:0;padding-left:20px}ol.plain-ol li{margin-bottom:6px}
   .foes.pg-table td:nth-child(2)::before{content:"AC"}.foes.pg-table td:nth-child(3)::before{content:"HP"}
   .foes.pg-table td:nth-child(4)::before{content:"Passive Perc."}.foes.pg-table td:nth-child(5)::before{content:"Init"}
   .foes.pg-table td:nth-child(6)::before{content:"Conditions"}.foes.pg-table td:nth-child(7)::before{content:"Damage / heal"}
+  /* the sheet's inventory and an area spell's results use the same table style, with their own columns (2026-11-29) */
+  .foes.rc-inv td:nth-child(1)::before{content:"Qty"}.foes.rc-inv td:nth-child(2)::before{content:"Item"}
+  .foes.rc-inv td:nth-child(3)::before{content:"Notes"}.foes.rc-inv td:nth-child(4)::before{content:"Equip"}
+  .foes.rc-inv td:nth-child(5)::before{content:"Attuned"}.foes.rc-inv td:nth-child(6)::before{content:none}
+  .foes.aoe-res td:nth-child(1)::before{content:"Target"}.foes.aoe-res td:nth-child(2)::before{content:"Damage roll"}
+  .foes.aoe-res td:nth-child(3)::before{content:"Saving throw"}.foes.aoe-res td:nth-child(4)::before{content:"Damage"}
+  .foes.aoe-res td:nth-child(n+5)::before{content:none}
 }
 @media (max-width:600px){.camp-title-row{flex-wrap:wrap}.camp-title-row .title-input{flex:1 1 100%;min-width:0}}
 .title-input{font-family:Cinzel,serif!important;font-size:22px!important;font-weight:700;color:var(--gold2);background:transparent!important;border-color:transparent!important;box-shadow:none!important;padding:2px 4px!important;text-shadow:0 -1px 0 #000}
@@ -1709,3 +1716,15 @@ html.fight-open{overflow:hidden}
 .boss-panel{border-bottom:1px solid var(--line,#777);padding-bottom:12px;margin-bottom:12px}.boss-panel details{margin:6px 0;padding:6px;border:1px solid var(--line,#777);border-radius:6px}.boss-panel summary{cursor:pointer}.boss-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin:6px 0}.boss-row>div{display:flex;gap:4px;flex-wrap:wrap}.boss-panel input[type=number]{width:5rem}.boss-editor{width:min(720px,94vw);max-height:90vh;overflow:auto;padding:16px;background:var(--card,#262321);color:var(--text,#eee);border:1px solid #88775b;border-radius:8px}.boss-editor textarea{width:100%;font-family:monospace;min-height:220px}.boss-editor label{display:block;margin:6px 0}.boss-editor::backdrop{background:#0009}
 
 .boss-edit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}.boss-editor #bossVisual textarea{min-height:70px;font-family:inherit}.boss-editor #bossVisual details{margin:7px 0;padding:6px;border:1px solid #88775b66;border-radius:6px}.boss-editor #bossVisual label input:not([type=checkbox]){width:100%}.boss-effect{border-left:3px solid #9b78c8;padding-left:8px}
+
+/* inventory rows: ▲ ▼ ✕ side by side (request, 2026-11-29) */
+.rc-inv td.inv-acts{white-space:nowrap}
+.rc-inv td.inv-acts .icon-btn{padding:2px 5px}
+/* move arrows: plain thin grey arrows, unlike the gold boxed ▼ that folds a section (owner, 2026-11-29) */
+.rc-inv td.inv-acts [data-rmove]{font-family:system-ui,sans-serif;font-size:17px;font-weight:400;color:var(--muted);background:none;border:none;box-shadow:none}
+.rc-inv td.inv-acts [data-rmove]:not([disabled]):hover{color:var(--gold)}
+.rc-inv td.inv-acts .icon-btn[disabled]{opacity:.25;cursor:default}
+/* the sheet's Eldritch Invocations section (request, 2026-11-29) */
+#sec-invocations .inv-later{margin-top:10px}
+#sec-invocations .inv-later summary{cursor:pointer;color:var(--muted);font-size:14px}
+#sec-invocations .inv-later li{margin:4px 0;font-size:14px}

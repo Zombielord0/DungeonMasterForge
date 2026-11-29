@@ -2,6 +2,11 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-sheet-requests", date: "2026-11-29", title: "Eldritch Invocations get their own section, and inventory can be reordered", go: "roster", items: [
+    "Warlocks have an Eldritch Invocations section on their sheet: pick invocations there, see what each chosen one does, and see which ones you can't take yet and why (a warlock level, a pact or a cantrip).",
+    "Four missing invocations are added: Book of Ancient Secrets, Voice of the Chain Master and Minions of Chaos (2014 rules), and Lessons of the First Ones (2024 rules).",
+    "Inventory items can be moved up and down with the ↑ and ↓ arrows on each row. On phones, each inventory box now shows its right label (Qty, Item, Notes, Equip, Attuned)."
+  ] },
   { id: "2026-11-29-live-pulse", date: "2026-11-29", title: "Faster live updates, and a lighter load on the server", items: [
     "Changes from other people in your campaign (character sheets, chat, homebrew, the Journal and the turn order) now show up within a few seconds, without refreshing and without extra pop-ups.",
     "Fixed: changes to a character whose sheet was open on someone's screen could be held back for a long time, sometimes with a “someone else changed this sheet” question. They now come through within seconds.",
