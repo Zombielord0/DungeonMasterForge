@@ -1765,6 +1765,23 @@ const { chromium } = require("playwright");
       assert.equal(x.temp,x.expectedTemp);assert.equal(x.kept,20);assert.equal(x.rebuke,x.expectedRebuke);assert.deepEqual([x.short,x.long],[1,0]);
     }
     console.log("PASS Tome lineage spell grants and Darakhul reactions");
+    const tomeHeritageAudit=await page.evaluate(()=>{
+      const build=(id,ed,sub,level=5)=>{const race=Object.keys(PC_RACES[ed]).find(key=>PC_RACES[ed][key]?.catalogEntry?.id==="book-toh_"+id);const c=pcEnsure(generateCharacter({seed:"TOME-HERITAGE",ed,race,sub,level,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));c.used={};c.active={};return c;};
+      return ["2014","2024"].map(ed=>{
+        const g=build("gearforged",ed,"Gnome Chassis");g.choices={...g.choices,"Mental Fortitude":["wis"]};g.hpCur=Math.ceil(g.hp/2);const unavailable=!pcAbilities(g).some(a=>a.name==="Quick Fix");
+        g.hpCur=Math.ceil(g.hp/2)-1;actRun(g,"Quick Fix");const temp=g.hpTemp,spent=g.used.tomeQuickFix;pcRest(g,"short");const recovered=g.used.tomeQuickFix;
+        const copy=pcEnsure(JSON.parse(JSON.stringify(g)));pcLevelTo(copy,6);const magic=speciesSaveSources(copy,"wis","magic"),other=speciesSaveSources(copy,"int","magic");copy.choices["Mental Fortitude"]=[];
+        const kobold=build("gearforged",ed,"Kobold Chassis"),clutch=actRun(kobold,"Clutch Aide","help");
+        const dr=build("darakhul",ed,"Dragonborn Heritage"),corrupt=actRun(dr,"Corrupted Bite","attack"),blocked=actRun(dr,"Corrupted Bite","attack");pcRest(dr,"short");const short=dr.used.tomeCorruptedBite;pcRest(dr,"long");const long=dr.used.tomeCorruptedBite;
+        const tr=build("darakhul",ed,"Trollkin Heritage"),regen=actRun(tr,"Regenerative Bite","attack"),raven=build("darakhul",ed,"Ravenfolk"),flight=actRun(raven,"Sudden Bite and Flight","attack");
+        return {unavailable,temp,expected:g.prof,spent,recovered,magic,other,removed:speciesSaveSources(copy,"wis","magic"),clutch,corrupt,blocked,short,long,regen,regenSpent:tr.used.tomeRegenerativeBite,flight};
+      });
+    });
+    for(const x of tomeHeritageAudit){
+      assert.ok(x.unavailable);assert.deepEqual([x.temp,x.spent,x.recovered],[x.expected,1,0]);assert.deepEqual(x.magic,["Mental Fortitude"]);assert.deepEqual(x.other,[]);assert.deepEqual(x.removed,[]);
+      assert.match(x.clutch,/bonus action/);assert.match(x.corrupt,/5 necrotic damage/);assert.match(x.blocked,/Not enough/);assert.deepEqual([x.short,x.long],[1,0]);assert.match(x.regen,/half the actual damage/);assert.equal(x.regenSpent,1);assert.match(x.flight,/Dodge as a reaction/);
+    }
+    console.log("PASS Tome Gearforged and Darakhul heritage actions");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

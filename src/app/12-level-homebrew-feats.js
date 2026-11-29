@@ -747,7 +747,7 @@ function profSecHTML(c) {
     ${row("Languages", esc(P.langs.join(", ")) + (P.picks.length ? `, plus ${esc(P.picks.join(" and "))}` : ""))}
     ${humanSpeciesSkillHTML(c)}
     ${halfElfSkillChoicesHTML(c)}
-    ${TOME_SKILL_CHOICES.map(([key])=>choiceHTML(c,key)).join("")}${choiceHTML(c,"Storied Culture")}
+    ${TOME_SKILL_CHOICES.map(([key])=>choiceHTML(c,key)).join("")}${choiceHTML(c,"Storied Culture")}${choiceHTML(c,"Mental Fortitude")}
     ${choiceHTML(c,"Origin languages")}${choiceHTML(c,"Legacy extra language")}
     ${choiceHTML(c,"Artisan\'s Gift")}
     ${choiceHTML(c,"Dwarven tool proficiency")}${choiceHTML(c,"Decadent Mastery proficiency")}${choiceHTML(c,"Decadent Mastery language")}

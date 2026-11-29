@@ -272,6 +272,7 @@ for(const [key,eligible,count,skills] of TOME_SKILL_CHOICES){
     opts:c=>opt3(skills.filter(name=>!c.skills?.find(s=>s.s===name&&s.p&&!s.tomeChoiceGranted)))};
 }
 CHOICES["Storied Culture"]={label:"Storied Culture · musical instrument",n:c=>tomeLineage(c,"minotaur","Boghaid")?1:0,opts:()=>opt3(["Bagpipes","Drum","Horn","Shawm"])};
+CHOICES["Mental Fortitude"]={label:"Mental Fortitude · magical saving throws",n:c=>tomeLineage(c,"gearforged","Gnome Chassis")?1:0,opts:()=>opt3([["int","Intelligence"],["wis","Wisdom"],["cha","Charisma"]])};
 CHOICES["Origin languages"]={label:"Standard languages (2024 origin)",n:c=>edOf(c)==="2024"?2:0,
   opts:()=>opt3(STANDARD_LANGUAGES_2024)};
 CHOICES["Legacy extra language"]={label:"Extra species language (2014)",n:legacyLanguageCount,

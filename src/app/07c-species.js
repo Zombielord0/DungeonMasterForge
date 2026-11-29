@@ -377,6 +377,7 @@ function speciesSaveSources(c,ab,context,traits=raceInfo(edOf(c),c.race,c.sub).t
   if(["charmed","frightened"].includes(context)&&tomeLineage(c,"derro","Far-Touched"))sources.push("Insanity");
   if(context==="frightened"&&tomeLineage(c,"drow","Fever-Bit"))sources.push("Near-Death Experience");
   if(context==="insanity"&&tomeLineage(c,"derro","Uncorrupted"))sources.push("Psychic Barrier");
+  if(["magic","spell"].includes(context)&&tomeLineage(c,"gearforged","Gnome Chassis")&&["int","wis","cha"].includes(ab)&&choiceOf(c,"Mental Fortitude")[0]===ab)sources.push("Mental Fortitude");
   return sources;
 }
 function speciesSaveOptions(c){

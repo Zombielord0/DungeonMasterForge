@@ -1017,6 +1017,9 @@ function pcResources(c) {
   if(tomeLineage(c,"darakhul","Drow Heritage"))add("tomePoisonBite","Poison Bite",1,"short");
   if(tomeLineage(c,"darakhul","Gnome Heritage"))add("tomeMagicalHunger","Magical Hunger",1,"short");
   if(tomeLineage(c,"darakhul","Tiefling Heritage"))add("tomeNecroticRebuke","Necrotic Rebuke",1,"long");
+  if(tomeLineage(c,"darakhul","Dragonborn Heritage"))add("tomeCorruptedBite","Corrupted Bite",1,"long");
+  if(tomeLineage(c,"darakhul","Trollkin Heritage"))add("tomeRegenerativeBite","Regenerative Bite",1,"long");
+  if(tomeLineage(c,"gearforged","Gnome Chassis"))add("tomeQuickFix","Quick Fix",1,"short");
   add("hd", `Hit dice (${[...new Set(c.hdList || [c.hd])].map(d => "d" + d).join(" + ")})`, TLV, "hd");
   if (ed==="2024"&&clsLv(c,"Death Knight")) add("deathCoil", "Death Coil dice", Math.max(1,1+m.cha), "long");
   if (has("Runic Smite")) add("freeRuneStrike", "Free Rune Strike", 1, "long");
@@ -1141,6 +1144,11 @@ function pcAbilities(c) {
       if(!c.tomeChargeTurn)add("Charge (Tome of Heroes)","After a horn hit","Confirm at least 10 ft of movement toward the target and a horn hit in the same turn. Roll extra 1d6 piercing (double dice on critical hit); optionally use a bonus action to push "+(TLV>=11?10:5)+" ft.","tomeCharge","Minotaur");
       else add("Begin next Charge turn","Start of your turn","Confirm a new turn before making another Charge.",null,"Minotaur");
     }
+    if(tomeLineage(c,"gearforged","Gnome Chassis")&&c.hpCur!==""&&c.hpCur!=null&&+c.hpCur<c.hp/2)add("Quick Fix","Bonus action","While below half maximum HP, gain "+prof+" temporary HP; existing temporary HP does not stack.","tomeQuickFix","Gnome Chassis");
+    if(tomeLineage(c,"gearforged","Kobold Chassis"))add("Clutch Aide","Bonus action","Take the Help action; resolve the eligible recipient and task at the table.",null,"Kobold Chassis");
+    if(tomeLineage(c,"darakhul","Dragonborn Heritage"))add("Corrupted Bite","Bonus action","Make one bite attack. On hit, add "+TLV+" necrotic damage. The use is spent even if the attack misses.","tomeCorruptedBite","Dragonborn Heritage");
+    if(tomeLineage(c,"darakhul","Trollkin Heritage"))add("Regenerative Bite","Action","Make a bite attack against a non-undead, non-construct creature. On hit, heal half the damage actually dealt, rounded down (minimum 1).","tomeRegenerativeBite","Trollkin Heritage");
+    if(tomeLineage(c,"darakhul","Ravenfolk"))add("Sudden Bite and Flight","Bonus action","If you surprise a creature in the first combat round, make a bite attack. On hit, you may immediately Dodge as a reaction.",null,"Ravenfolk Heritage");
     if(tomeLineage(c,"darakhul","Drow Heritage"))add("Poison Bite (Darakhul)","On a bite hit","Confirm a bite hit; add "+(TLV>=11?"3d6":"1d6")+" poison damage. Double dice on a critical hit.","tomePoisonBite","Drow Heritage");
     if(tomeLineage(c,"darakhul","Kobold Heritage"))add("Devious Bite","On a bite hit","Confirm the bite hit and advantage on its attack roll; add 1d4 piercing damage (double dice on a critical hit).",null,"Kobold Heritage");
     if(tomeLineage(c,"darakhul","Gnome Heritage"))add("Magical Hunger","Reaction","Confirm a visible creature within 30 ft casts a spell; gain "+Math.max(1,m.con)+" temporary HP without altering the spell.","tomeMagicalHunger","Gnome Heritage");
@@ -2149,7 +2157,21 @@ function arcaneJoltUse(c,ch){
  c.arcaneJoltThisTurn=true;
  return roll("Arcane Jolt",(battleSmithLevel(c)>=15?4:2)+"d6",ch==="heal"?"heal":"damage",ch==="heal"?"Confirm qualifying hit and recipient within 30 feet.":"Extra Force damage on confirmed magic weapon or defender hit.");
 }
+function tomeBiteAttack(c,label){
+  const ab="str",hit=c.mods.str+c.prof;
+  const result=rollD20(c,label+" attack",hit,"attack",ab);
+  return "Bite attack: "+(result.fail?"automatic failure":result.total)+". Resolve the attack against the target's AC, then use the Bite damage roll on the sheet.";
+}
 const ACT = {
+  "Quick Fix":{kind:"instant",use:c=>{
+    const gained=giveTemp(c,c.prof);
+    return gained?"Gain "+c.prof+" temporary HP.":"Keep your existing "+c.hpTemp+" temporary HP.";
+  }},
+  "Clutch Aide":{kind:"instant",choices:[["help","Confirm a legal Help action"]],use:()=>"Help as a bonus action; resolve its target and benefit using the applicable edition."},
+  "Corrupted Bite":{kind:"instant",choices:[["attack","Make bonus-action bite attack"]],use:c=>tomeBiteAttack(c,"Corrupted Bite")+" On a hit, add "+totalLv(c)+" necrotic damage."},
+  "Regenerative Bite":{kind:"instant",choices:[["attack","Confirm eligible living target"]],use:c=>tomeBiteAttack(c,"Regenerative Bite")+" On a hit, heal half the actual damage dealt (rounded down, minimum 1). Record healing on the sheet."},
+  "Sudden Bite and Flight":{kind:"instant",choices:[["attack","Confirm surprised target during first combat round"]],use:c=>tomeBiteAttack(c,"Sudden Bite and Flight")+" On a hit you may immediately Dodge as a reaction."},
+
   "Poison Bite (Darakhul)":{kind:"instant",choices:[["hit","Confirm bite hit"],["critical","Confirm critical bite hit"]],use:(c,ch)=>roll("Poison Bite",((totalLv(c)>=11?3:1)*(ch==="critical"?2:1))+"d6","damage","Poison damage added to the confirmed bite.")},
   "Devious Bite":{kind:"instant",choices:[["hit","Confirm bite hit with advantage"],["critical","Confirm critical bite hit with advantage"]],use:(c,ch)=>roll("Devious Bite",ch==="critical"?"2d4":"1d4","damage","Additional piercing damage.")},
   "Magical Hunger":{kind:"instant",choices:[["spell","Confirm visible caster within 30 ft"]],use:c=>{

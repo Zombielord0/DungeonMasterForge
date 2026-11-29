@@ -2,6 +2,10 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-tome-heritage-actions", date: "2026-11-29", title: "Gearforged and Darakhul heritage actions", go: "roster", items: [
+    "Gnome Chassis characters can select Mental Fortitude and use Quick Fix below half HP. Kobold Chassis characters have a bonus-action Help reminder.",
+    "Dragonborn, Trollkin and Ravenfolk Darakhul have dedicated bite actions, resource tracking where applicable, and guidance for damage, healing and Dodge."
+  ] },
   { id: "2026-11-29-tome-spells-reactions", date: "2026-11-29", title: "Tome of Heroes lineage spells and reactions", go: "roster", items: [
     "Far-Touched Derro, Purified Drow and Favored Mushroomfolk receive their innate spells as they level. Darakhul heritage reactions include poison bite, devious bite, temporary HP and necrotic rebuke.",
     "Malkin Catfolk can reroll natural ones on Dexterity checks and saves. Confirm triggering hits, target effects and durations at the table."
