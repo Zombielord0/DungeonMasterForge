@@ -1945,6 +1945,18 @@ const { chromium } = require("playwright");
     });
     for(const row of darakhulHungerAudit)for(const [key,value] of Object.entries(row))if(key!=="ed")assert.ok(value,row.ed+" "+key);
     console.log("PASS Darakhul hunger and recovery, undead and construct targeting guidance");
+    const tomeProficiencyAudit=await page.evaluate(()=>{
+      const build=(ed,id,sub)=>{const race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="book-toh_"+id);return pcEnsure(generateCharacter({seed:"TOME-PROF",ed,race,sub,level:5,cls:"Wizard",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      return ["2014","2024"].flatMap(ed=>[["drow","Delver","Delver training","Delver tool",1],["darakhul","Human/Half-Elf Heritage","Darakhul Versatility","Darakhul Versatility tool",2]].map(([id,sub,skillKey,toolKey,count])=>{
+        const c=build(ed,id,sub),skills=CHOICES[skillKey].opts(c).slice(0,count).map(x=>x[0]),tool=CHOICES[toolKey].opts(c)[0][0],baseline=c.skills.filter(s=>s.p).map(s=>s.s);
+        c.choices={...c.choices,[skillKey]:skills,[toolKey]:[tool]};pcRecompute(c);
+        const saved=pcEnsure(JSON.parse(JSON.stringify(c))),gained=skills.length===count&&skills.every(n=>saved.skills.find(s=>s.s===n).p),toolOwned=profInfo(saved).tools.includes(tool+" ("+toolKey+")");
+        saved.choices[skillKey]=[];saved.choices[toolKey]=[];pcRecompute(saved);
+        return {ed,id,gained,toolOwned,removed:skills.every(n=>!saved.skills.find(s=>s.s===n).p)&&!profInfo(saved).tools.includes(tool+" ("+toolKey+")"),preserved:baseline.every(n=>saved.skills.find(s=>s.s===n).p)};
+      }));
+    });
+    for(const r of tomeProficiencyAudit)assert.ok(r.gained&&r.toolOwned&&r.removed&&r.preserved,r.ed+" "+r.id);
+    console.log("PASS Tome of Heroes lineage skill and tool proficiency");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"
