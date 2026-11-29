@@ -404,6 +404,7 @@ function speciesSaveOptions(c){
 }
 const giantBuild=c=>edOf(c)==="2024"&&c.race==="Goliath"&&c.traits?.includes("Powerful Build");
 function speciesWeaponTraining(c){
+  const chosen=tomeMartialProficiencies(c);if(chosen.length)return chosen;
   if(tomeSpeciesTrait(c,"alseid","Alseid Weapon Training"))return ["Spear","Shortbow"];
   if(edOf(c)!=="2014")return [];
   if(isLegacyGith(c,"Githyanki"))return ["Shortsword","Longsword","Greatsword"];

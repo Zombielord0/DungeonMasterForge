@@ -1957,6 +1957,19 @@ const { chromium } = require("playwright");
     });
     for(const r of tomeProficiencyAudit)assert.ok(r.gained&&r.toolOwned&&r.removed&&r.preserved,r.ed+" "+r.id);
     console.log("PASS Tome of Heroes lineage skill and tool proficiency");
+    const tomeMartialAudit=await page.evaluate(()=>{
+      const build=(ed,id,sub)=>{const race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="book-toh_"+id);return pcEnsure(generateCharacter({seed:"TOME-MARTIAL",ed,race,sub,level:5,cls:"Wizard",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      return ["2014","2024"].flatMap(ed=>[["drow","Delver","Delver martial proficiency",1],["gearforged","Dwarf Chassis","Remembered Training",2]].map(([id,sub,key,count])=>{
+        const c=build(ed,id,sub),choices=CHOICES[key].opts(c).slice(0,count).map(x=>x[0]);
+        c.choices={...c.choices,[key]:choices};pcRecompute(c);
+        const saved=pcEnsure(JSON.parse(JSON.stringify(c))),armor=armorTraining(saved);
+        const selected=choices.length===count&&choices.every(n=>speciesWeaponTraining(saved).includes(n)&&eqProficient(saved,{n,cat:"Martial Melee",st:[]}));
+        saved.choices[key]=[];pcRecompute(saved);
+        return {ed,id,selected,removed:choices.every(n=>!speciesWeaponTraining(saved).includes(n)),armor:armor.has("light")&&armor.has("medium")===(id==="gearforged")};
+      }));
+    });
+    for(const r of tomeMartialAudit)assert.ok(r.selected&&r.removed&&r.armor,r.ed+" "+r.id);
+    console.log("PASS Tome of Heroes martial and armor training");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

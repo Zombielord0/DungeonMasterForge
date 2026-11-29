@@ -244,7 +244,8 @@ function armorTraining(c) {
   const sub = c.subclass || "", f = n => (c.feats || []).some(x => x.f.replace(/ \(.*$/, "") === "Feat: " + n);
   if (ed === "2014" && ["Life Domain", "Nature Domain", "Tempest Domain", "War Domain"].includes(sub) && c.level >= 1) T.add("heavy");
   if (sub === "College of Valor" && c.level >= 3) { T.add("medium"); T.add("shield"); }
-  if ((c.traits || []).includes("Dwarven Armor Training")||isLegacyGith(c,"Githyanki")) { T.add("light"); T.add("medium"); }
+  if ((c.traits || []).includes("Dwarven Armor Training")||isLegacyGith(c,"Githyanki")||tomeLineage(c,"gearforged","Dwarf Chassis")) { T.add("light"); T.add("medium"); }
+  if(tomeLineage(c,"drow","Delver"))T.add("light");
   (c.multi || []).forEach(x => (MC_ARMOR[baseClassOf(x.cls)] || "").split(" ").filter(Boolean).forEach(k => T.add(k)));
   if(revisedOrder(c,"Cleric")==="Protector")T.add("heavy");
   if(revisedOrder(c,"Druid")==="Warden")T.add("medium");

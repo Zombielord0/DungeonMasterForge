@@ -280,6 +280,17 @@ CHOICES["Storied Culture"]={label:"Storied Culture · musical instrument",n:c=>t
 CHOICES["Specialized Design tool"]={label:"Specialized Design · tool proficiency",n:c=>revisedEberronSpecies(c,"warforged")?1:0,opts:()=>opt3(LEGACY_GITH_TOOLS)};
 const TOME_TOOL_CHOICES=[["Delver tool",c=>tomeLineage(c,"drow","Delver")],["Darakhul Versatility tool",c=>tomeLineage(c,"darakhul","Human/Half-Elf Heritage")]];
 for(const [key,eligible] of TOME_TOOL_CHOICES)CHOICES[key]={label:key+" proficiency",n:c=>eligible(c)?1:0,opts:()=>opt3(LEGACY_GITH_TOOLS)};
+const TOME_MARTIAL_CHOICES=[["Delver martial proficiency",c=>tomeLineage(c,"drow","Delver"),1],["Remembered Training",c=>tomeLineage(c,"gearforged","Dwarf Chassis"),2]];
+for(const [key,eligible,count] of TOME_MARTIAL_CHOICES)CHOICES[key]={label:key+" · martial weapon proficiency",n:c=>eligible(c)?count:0,opts:c=>{
+  itLoad();return opt3([...new Set((IT.data[edOf(c)]||[]).filter(w=>eqIsWeapon(w)&&/^Martial/.test(w.cat)).map(w=>w.n==="Crossbow, hand"?"Hand Crossbow":w.n))].sort());
+}};
+function tomeMartialProficiencies(c){
+  return [...new Set(TOME_MARTIAL_CHOICES.flatMap(([key])=>{
+    const rule=CHOICES[key];if(!rule.n(c))return [];
+    const allowed=new Set(rule.opts(c).map(([id])=>id));
+    return [...new Set(choiceOf(c,key))].filter(id=>allowed.has(id)).slice(0,rule.n(c));
+  }))];
+}
 CHOICES["Mental Fortitude"]={label:"Mental Fortitude · magical saving throws",n:c=>tomeLineage(c,"gearforged","Gnome Chassis")?1:0,opts:()=>opt3([["int","Intelligence"],["wis","Wisdom"],["cha","Charisma"]])};
 CHOICES["Origin languages"]={label:"Standard languages (2024 origin)",n:c=>edOf(c)==="2024"?2:0,
   opts:()=>opt3(STANDARD_LANGUAGES_2024)};
