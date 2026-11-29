@@ -19,7 +19,6 @@ const LAST_KEY = "dmforge.lastCampaign."; // + user id: the campaign and role fr
 const OFFERED_KEY = "dmforge.uploadOffered.";
 const ALL_VIEWS = ["generate", "npc", "world", "monsters", "character", "roster", "compendium", "spells", "feats", "items", "map", "tracker", "homebrew", "journal", "requests"];
 const PLAYER_VIEWS = ["character", "roster", "compendium", "spells", "feats", "items", "homebrew", "journal", "whispers", "requests"];
-const POLL_DM = 4000, POLL_PLAYER = 10000, POLL_WHISPERS = 8000, POLL_HOMEBREW = 30000;
 
 const S = {
   user: null, campaigns: [], camp: null,
@@ -52,6 +51,7 @@ const Portal = window.Portal = {
   rolled: (c, e) => shareRoll(c, e),
   api: (path, opts) => api(path, opts),        // the Requests tab (20-requests.js) talks to the server through this
   signedIn: () => !!S.user,
+  idleNow: () => { lastInput = 0; },   /* test:pulse: pretend nobody has touched the page for a while */
   myName: () => (S.camp && S.camp.displayName) || (S.user && S.user.name) || "",
 };
 
@@ -384,6 +384,7 @@ async function startCloud() {
   applyMode(S.camp);
   hbSet([]); // this browser's own homebrew stays out of the campaign
   S.hbReqs = []; hbReqAlert();
+  const baseline = await pulseRead(); /* before the first loads, so a change made meanwhile is fetched on the first check */
   await loadHomebrew();
 
   const r = await api(campPath("characters"));
@@ -408,15 +409,82 @@ async function startCloud() {
     if (yes) { PCS.roster.push(...extra.map(c => JSON.parse(JSON.stringify(c)))); rerender(true); queueSave(); }
   }
 
-  const tick = async () => { await poll(); if (isDM()) await publishShared(); S.pollTimer = setTimeout(tick, isDM() ? POLL_DM : POLL_PLAYER); };
-  S.pollTimer = setTimeout(tick, isDM() ? POLL_DM : POLL_PLAYER);
-  S.hbTimer = setInterval(() => { if (!document.hidden) loadHomebrew(); }, POLL_HOMEBREW);
-  S.chat.msgs = []; S.chat.open = null; S.chat.drafts = {}; startChat();
-  if (!isDM()) loadShared();
-  else { syncTracker(); loadParty(); }
+  S.chat.msgs = []; S.chat.open = null; S.chat.drafts = {}; S.chat.stopped = false; await loadChat();
+  if (!isDM()) await loadShared();
+  else { syncTracker(); await loadParty(); }
+  pulseStart(baseline);
 }
 
-function stopLoops() { clearTimeout(S.pollTimer); stopChat(); clearInterval(S.hbTimer); clearTimeout(S.saveTimer); clearTimeout(S.sharedTimer); S.hbReqs = []; hbReqAlert(); S.shared = {}; S.published = {}; renderTurnBar(); }
+/* ------------------------------------------------------------ live updates (2026-11-29)
+   docs/superpowers/specs/2026-11-29-live-pulse-design.md. Instead of asking the database for characters, chat, homebrew
+   and the Journal on timers, every page asks one cheap change counter (GET …/pulse, kept in Netlify Blobs) every few
+   seconds and fetches only what changed. Tabs in one browser share the last answer, and nothing is asked while the page
+   is hidden or nobody has touched it for 10 minutes (a player's page keeps going while the DM shows the turn order). */
+const PULSE_MS = 4000, PULSE_SHARE_MS = 3000, PULSE_FULL_MS = 300000, PULSE_FALLBACK_MS = 30000, IDLE_MS = 600000;
+const PULSE_KEY = "dmforge.pulse."; /* + campaign id: the last answer, shared by this browser's tabs (not in backups) */
+let lastInput = Date.now();
+const pulseIdle = () => Date.now() - lastInput > IDLE_MS && !(!isDM() && S.shared && S.shared.turns);
+["pointerdown", "keydown", "touchstart", "wheel", "scroll"].forEach(ev => addEventListener(ev, () => {
+  const was = pulseIdle(); lastInput = Date.now(); if (was) pulseNow();
+}, { passive: true, capture: true }));
+document.addEventListener("visibilitychange", () => { if (!document.hidden) pulseNow(); });
+async function pulseRead() {
+  if (!S.camp) return null;
+  const key = PULSE_KEY + S.camp.id;
+  try { const c = JSON.parse(localStorage.getItem(key) || "null"); if (c && c.p && Date.now() - c.at < PULSE_SHARE_MS) return c.p; } catch { }
+  const r = await api(campPath("pulse"));
+  if (!r.ok || !r.data || typeof r.data !== "object") return null;
+  try { localStorage.setItem(key, JSON.stringify({ at: Date.now(), p: r.data })); } catch { }
+  return r.data;
+}
+/* what each topic of the counter fetches */
+const PULSE_LOAD = {
+  chars: async () => { await poll(); if (isDM() && location.hash === "#party") await loadParty(); },
+  chat: () => loadChat(),
+  hb: () => loadHomebrew(),
+  shared: () => isDM() ? null : loadShared(),
+  members: () => isDM() ? loadParty() : poll(), /* a removed player finds out from the characters reply */
+};
+async function pulseAll(P) { P.full = Date.now(); for (const f of Object.values(PULSE_LOAD)) await f(); }
+function pulseStart(baseline) {
+  pulseStop();
+  S.pulse = { stopped: false, v: baseline ? baseline.v : null, seen: baseline ? baseline.t || {} : null, fails: 0, full: Date.now(), timer: null, busy: false, again: false };
+  S.pulse.timer = setTimeout(pulseTick, PULSE_MS);
+}
+function pulseStop() { if (S.pulse) { S.pulse.stopped = true; clearTimeout(S.pulse.timer); } }
+function pulseNow() {
+  const P = S.pulse; if (!P || P.stopped || !Portal.cloud || !S.camp) return;
+  if (P.busy) { P.again = true; return; }
+  clearTimeout(P.timer); pulseTick();
+}
+async function pulseTick() {
+  const P = S.pulse; if (!P || P.stopped) return;
+  P.busy = true;
+  try {
+    if (Portal.cloud && S.camp && !document.hidden && !pulseIdle()) {
+      if (isDM()) await publishShared();
+      const p = await pulseRead();
+      if (P.stopped) return;
+      if (!p) { if (++P.fails >= 3 && Date.now() - P.full > PULSE_FALLBACK_MS) await pulseAll(P); } /* no counter: a slow full refresh */
+      else {
+        P.fails = 0;
+        if (!P.seen || Date.now() - P.full > PULSE_FULL_MS) await pulseAll(P); /* the safety net */
+        else if (p.v !== P.v) {
+          const t = p.t || {}, topics = Object.keys(PULSE_LOAD).filter(k => t[k] !== P.seen[k]);
+          if (!topics.length) await pulseAll(P); /* two writes at once can hide a topic; v always changes */
+          else for (const k of topics) await PULSE_LOAD[k]();
+        }
+        if (!P.stopped) { P.v = p.v; P.seen = p.t || {}; }
+      }
+    }
+  } catch (e) { console.error(e); }
+  finally { P.busy = false; }
+  if (P.stopped) return;
+  if (P.again) { P.again = false; return pulseTick(); }
+  P.timer = setTimeout(pulseTick, PULSE_MS);
+}
+
+function stopLoops() { pulseStop(); stopChat(); clearTimeout(S.saveTimer); S.hbReqs = []; hbReqAlert(); S.shared = {}; S.published = {}; renderTurnBar(); }
 
 /* Every character from the database, yours too (a DM can edit your sheet): fix its numbers and rules edition before
    anything reads or remembers it (pcIncoming, in the app; lossless). Text stays as typed; the page guard and esc() keep
@@ -529,7 +597,6 @@ async function poll() {
     PCS.roster = PCS.roster.filter(x => x.id !== id); S.synced.delete(id); S.owners.delete(id); changed = true;
   }
   if (changed) { rerender(); syncTracker(); }
-  if (isDM() && location.hash === "#party") loadParty();
 }
 
 function rerender(force) {
@@ -804,7 +871,6 @@ async function publishShared() {
   }
 }
 async function loadShared() {
-  clearTimeout(S.sharedTimer);
   if (!Portal.cloud || isDM()) return;
   if (!document.hidden) {
     const campaignId = S.camp?.id;
@@ -824,7 +890,6 @@ async function loadShared() {
       if (before.turns?.updatedAt !== after.turns?.updatedAt) renderTurnBar();
     }
   }
-  S.sharedTimer = setTimeout(loadShared, S.shared.turns ? 5000 : 30000);
 }
 const JTYPE = { place: "Place", item: "Item", monster: "Creature", encounter: "Encounter", other: "Other" };
 function renderJournal() {
@@ -876,7 +941,6 @@ function shareRoll(c, e) {
 /* ------------------------------------------------------------ chat (DM <-> each player, and the players' party chat) */
 // S.chat.msgs is the API's list, newest first: { id, thread, fromName, body, at, mine, read }. A player's threads are
 // "dm" and "party"; the DM's are player ids (the server never sends the DM party messages).
-const POLL_CHAT_FAST = 3000;
 
 function chatOnScreen() {
   if (!S.chat.open) return null;
@@ -886,7 +950,7 @@ function chatOnScreen() {
 const chatUnread = thread => S.chat.msgs.filter(w => w.thread === thread && !w.mine && !w.read).length;
 
 async function loadChat() {
-  if (!Portal.cloud || !S.camp || document.hidden) return;
+  if (!Portal.cloud || !S.camp || document.hidden || S.chat.stopped) return;
   const camp = S.camp.id;
   const r = await api(campPath("whispers"));
   if (!S.camp || S.camp.id !== camp) return;
@@ -903,22 +967,9 @@ function redrawChat() {
   else if (location.hash === "#whispers") renderWhispers();
 }
 
-// Polls every 3 seconds while a conversation is on screen, every 8 otherwise, and not at all while the page is hidden.
-function startChat() {
-  clearTimeout(S.chat.timer);
-  S.chat.stopped = false;
-  const gen = ++S.chat.gen;
-  const tick = async () => {
-    if (gen !== S.chat.gen) return;
-    await loadChat();
-    if (S.chat.stopped || gen !== S.chat.gen) return;
-    S.chat.timer = setTimeout(tick, chatOnScreen() && !document.hidden ? POLL_CHAT_FAST : POLL_WHISPERS);
-  };
-  tick();
-}
-function stopChat() { S.chat.stopped = true; S.chat.gen++; clearTimeout(S.chat.timer); }
-const chatKick = () => { if (Portal.cloud && S.camp && !S.chat.stopped) startChat(); };
-document.addEventListener("visibilitychange", () => { if (!document.hidden) chatKick(); });
+// Chat is fetched when the change counter says so (pulseTick), and once when a conversation is opened.
+function stopChat() { S.chat.stopped = true; }
+const chatKick = () => { if (Portal.cloud && S.camp && !S.chat.stopped) loadChat(); };
 
 function chatRead(thread) {
   let any = false;

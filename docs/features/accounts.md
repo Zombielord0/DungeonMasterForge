@@ -34,3 +34,12 @@ Moved here from `CLAUDE.md` on 2026-11-17, unchanged except that `public/index.h
   - The 💾 Backup button stays hidden while signed in (`setBadge`), as before.
 - **Not synced:** pictures (IndexedDB), map fog, favourite spells, and this browser's own characters (characters are shared per campaign by the portal).
 - **Tests:** `npm test` (API) and `npm run test:sync` (`test/e2e/account-sync.cjs`: two devices, the offer, clashes, merges, deletes, offline, sign-out, a player).
+
+## Live updates: the change counter (2026-11-29)
+
+Design: `docs/superpowers/specs/2026-11-29-live-pulse-design.md`.
+
+- **Server:** `handle(req, user, db, pulse)` in `netlify/lib/api.mjs`. `pulse` is `{ read(cid), write(cid, value) }`: Netlify Blobs store `forge-pulse` (strong consistency) in `netlify/functions/api.mjs`, a `Map` in `test/e2e/server.mjs`. Every successful write to a campaign bumps one topic and `v` (`PULSE_TOPIC`: characters, activity and rolls → `chars`; whispers → `chat`, not read marks; homebrew and hbrequests → `hb`; shared → `shared`; members, join and renaming → `members`). A failed bump is logged and never fails the write.
+- **`GET /api/campaigns/:id/pulse`** answers before `route()` runs, so it never touches the database: sign-in and a well-formed id only, and the reply is just `{ v, t }` stamps (503 when the store is missing).
+- **Page (`portal.js`):** `pulseStart` / `pulseTick` every 4 s (`PULSE_MS`) replace the old character, chat, homebrew and Journal timers. A changed topic runs its loader (`PULSE_LOAD`); `v` changing with no topic, and every 5 minutes, runs them all. The last answer is shared by the browser's tabs through `dmforge.pulse.<campaign id>` for 3 s (not in backups). Nothing is asked while the page is hidden or after 10 minutes without input (`IDLE_MS`), except a player's page while the turn order is shown. Three failed reads fall back to a full refresh every 30 s. The DM's `publishShared` runs on each tick (it only sends when the Journal or turns changed).
+- **Test:** `npm run test:pulse` (port 8890) uses the dev server's `/__apilog` to count requests. `Portal.idleNow()` exists for that test.

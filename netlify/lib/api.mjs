@@ -160,7 +160,38 @@ function homebrewItem(id, data) {
   return { ...data, id };
 }
 
-export async function handle(req, user, db) {
+/* ---- the change counter (2026-11-29, docs/superpowers/specs/2026-11-29-live-pulse-design.md) ----
+   Pages ask GET /api/campaigns/:id/pulse every few seconds instead of asking the database. `pulse` stores one small record
+   per campaign ({ v, t: { chars, chat, hb, shared, members } }) in Netlify Blobs; every successful write bumps the topics it
+   touched, and v. Reading it never touches the database. A failed bump never fails the write. */
+const PULSE_TOPIC = { characters: "chars", activity: "chars", rolls: "chars", whispers: "chat", homebrew: "hb", hbrequests: "hb", shared: "shared", members: "members" };
+const stamp = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+async function bump(pulse, cid, topic) {
+  try {
+    const cur = (await pulse.read(cid)) || {}, s = stamp();
+    await pulse.write(cid, { v: s, t: { ...(cur.t || {}), [topic]: s } });
+  } catch (e) { console.error("pulse bump failed", e && e.message); }
+}
+export async function handle(req, user, db, pulse) {
+  const url = new URL(req.url), m = req.method;
+  const [a, cid, b, id] = url.pathname.replace(/^\/api\/?/, "").replace(/\/$/, "").split("/").filter(Boolean);
+  if (a === "campaigns" && cid && b === "pulse" && !id && m === "GET") {
+    if (!user) return json({ error: "Please sign in" }, 401);
+    if (!/^[0-9a-f-]{36}$/i.test(cid)) return json({ error: "Campaign not found" }, 404);
+    if (!pulse) return json({ error: "Live updates aren't available" }, 503);
+    try { const p = await pulse.read(cid); return json({ v: (p && p.v) || "", t: (p && p.t) || {} }); }
+    catch { return json({ error: "Live updates aren't available" }, 503); }
+  }
+  const res = await route(req, user, db);
+  if (pulse && m !== "GET" && res.status < 300) {
+    if (a === "join") { try { const k = await res.clone().json(); if (k && k.id) await bump(pulse, k.id, "members"); } catch { } }
+    else if (a === "campaigns" && cid && /^[0-9a-f-]{36}$/i.test(cid) && !(b === "whispers" && id === "read")) {
+      const topic = b ? PULSE_TOPIC[b] : "members"; if (topic) await bump(pulse, cid, topic);
+    }
+  }
+  return res;
+}
+async function route(req, user, db) {
   try {
     if (!user) throw new HttpError(401, "Please sign in");
     const url = new URL(req.url);
