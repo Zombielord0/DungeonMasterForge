@@ -1566,6 +1566,9 @@ const { chromium } = require("playwright");
       const saves=[speciesSaveSources(elf,"wis","charmed"),speciesSaveSources(elf,"wis",undefined)];
       const trance=["2014","2024"].map(ed=>{
         const c=build(ed,"Elf","High Elf",5,"Wizard");c.used={slot1:1};c.hpCur=1;
+        // Match renderRosterMain initialization before invoking its pure sheet renderer.
+        c.coins=c.coins||{cp:0,sp:0,ep:0,gp:0,pp:0};
+        pcInvUpgrade(c);pcSubSync(c);pcSubNumbers(c);pcRecompute(c);c.attacks=pcAttacks(c);
         const hours=coreLongRestHours(c),html=rosterHTML(c).includes("4h Trance");
         pcRest(c,"long");return [hours,html,c.hpCur===c.hp,c.used.slot1||0];
       });
