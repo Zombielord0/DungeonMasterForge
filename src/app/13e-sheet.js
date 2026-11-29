@@ -135,7 +135,7 @@ function rosterHTML(c) {
     ${characterPartyActions(c)}
   </div>
   ${readinessHTML(c)}
-  <div class="card"><div class="sec-h"><h3>Ability Scores & Vitals</h3><span class="sp"></span><div class="rest-btns"><button class="btn primary" type="button" data-rest="short" title="One hour: spend hit dice to heal and regain short-rest abilities">☾ Short rest</button><button class="btn primary" type="button" data-rest="long" title="${coreElfTrance(c)?"Trance: confirm "+coreLongRestHours(c)+" game hours of meditation and other rest requirements":revisedEberronSpecies(c,"warforged")?"Sentry’s Rest: confirm six hours motionless and conscious":"Eight hours: confirm the usual rest requirements"}">✦ Long rest${coreElfTrance(c)?" (4h Trance)":revisedEberronSpecies(c,"warforged")?" (6h Sentry’s Rest)":""}</button></div></div>
+  <div class="card"><div class="sec-h"><h3>Ability Scores & Vitals</h3><span class="sp"></span><div class="rest-btns"><button class="btn primary" type="button" data-rest="short" title="One hour: spend hit dice to heal and regain short-rest abilities">☾ Short rest</button><button class="btn primary" type="button" data-rest="long" title="${coreElfTrance(c)?"Trance: confirm "+coreLongRestHours(c)+" game hours of meditation and other rest requirements":revisedEberronSpecies(c,"warforged")?"Sentry’s Rest: confirm six hours motionless and conscious":tomeDormancyEligible(c)?"Confirm six hours of dormancy and other long-rest requirements":"Eight hours: confirm the usual rest requirements"}">✦ Long rest${coreElfTrance(c)?" (4h Trance)":revisedEberronSpecies(c,"warforged")?" (6h Sentry’s Rest)":tomeDormancyEligible(c)?" (6h dormancy)":""}</button></div></div>
     <p class="hint" style="margin:-4px 0 10px">Edit a score and everything that uses it updates.</p>
     <div class="abil">${AB.map(a => `<div class="ab"><div class="n">${AB_NAME[a]}</div><button type="button" class="m roll-b" data-roll="check:${a}" title="Roll a ${AB_FULL[a]} check">${rollMark(c, "check", a)}${sgn(c.mods[a])}</button><input type="number" min="1" max="30" class="ab-in" data-rs="${a}" value="${c.scores[a]}" aria-label="${AB_FULL[a]} score"><button type="button" class="sv roll-b ${c.saves.includes(a) ? "p" : ""}" data-roll="save:${a}" title="Roll a ${AB_FULL[a]} saving throw">save ${sgn(sv(a))}${c.saves.includes(a) ? " ●" : ""}${rollMark(c, "save", a)}</button></div>`).join("")}</div>
     <div class="vitals" id="sec-hp">
@@ -368,6 +368,7 @@ spFiltersSync();
     else if(t.hasAttribute("data-high-elf-cantrip")){if(t.value&&highElfCantripChange(c,t.value)){pcPersist();renderRosterMain();}}
     else if(t.hasAttribute("data-fey-gift-cantrip")){if(t.value&&feyGiftCantripChange(c,t.value)){pcPersist();renderRosterMain();}}
     else if(t.hasAttribute("data-eladrin-season")){if(changeEladrinSeason(c,t.value)){pcPersist();renderRosterMain();}}
+    else if(t.hasAttribute("data-tome-dormancy")&&tomeDormancyEligible(c)&&!c.death?.dead){c.tomeDormant=t.checked;pcPersist();renderRosterMain();}
     else if(t.hasAttribute("data-species-sunlight")&&sunlightSensitive(c)){
       if(Object.hasOwn(SUNLIGHT_EXPOSURE,t.value))c.speciesSunlight=t.value;
       else delete c.speciesSunlight;

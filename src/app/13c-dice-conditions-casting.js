@@ -59,6 +59,7 @@ function rollState(c, kind, ab, o = {}) {
   if(kind==="check"&&o.skill==="Perception"&&o.speciesCheck==="sunlitSight"&&sunlightSensitive(c))S.dis.push("Sunlight Sensitivity");
   if(kind==="check"&&o.skill==="Stealth"&&ab==="dex"&&o.speciesCheck==="rockyStealth"&&isScagLineage(c,"Gnome","Deep Gnome"))S.adv.push("Stone Camouflage");
   if(kind==="check"&&ab==="int"&&o.skill==="Arcana"&&o.speciesCheck==="planarArcana"&&tomeSpeciesTrait(c,"satarre","Keeper of Secrets"))S.adv.push("Keeper of Secrets");
+  if(kind==="check"&&ab==="wis"&&o.skill==="Perception"&&tomeDormant(c))S.dis.push("Dormant state");
   if(kind==="save"&&o.deathSave&&tomeLineage(c,"drow","Fever-Bit"))S.adv.push("Deathly Resilience");
   if (kind === "init") {
     const has = f => (c.feats || []).some(x => x.f === f);
@@ -239,6 +240,7 @@ function rcStatusHTML(c) {
       <span class="exh"><span class="lbl" style="margin:0">Exhaustion</span><button type="button" class="ctr-b" data-exh="-1" aria-label="Less exhaustion" ${n ? "" : "disabled"}>−</button><b>${n}</b><button type="button" class="ctr-b" data-exh="1" aria-label="More exhaustion" ${n < 6 ? "" : "disabled"}>+</button></span></div>
     ${on.length || n ? `<ul class="plain cond-notes">${on.map(([k, l, d]) => `<li><b>${l}:</b> ${esc(d)}</li>`).join("")}${n ? `<li><b>Exhaustion:</b> ${esc(exhText(c))}</li>` : ""}</ul>` : ""}
     ${revisedEberronSpecies(c,"warforged")?'<p class="hint">Warforged: specify the cause when adding Exhaustion or Unconscious. Other causes remain valid.</p>':""}
+    ${tomeDormancyEligible(c)?`<label class="check"><input type="checkbox" data-tome-dormancy ${tomeDormant(c)?"checked":""} ${c.death?.dead?"disabled":""}><span>Dormant (semiconscious, disadvantage on Wisdom (Perception) checks)</span></label>`:""}
     ${sunlightSensitive(c)?`<label class="field">Direct sunlight<select data-species-sunlight><option value="">Neither character nor target</option>${Object.entries(SUNLIGHT_EXPOSURE).map(([key,label])=>`<option value="${key}" ${c.speciesSunlight===key?"selected":""}>${label}</option>`).join("")}</select></label>`:""}
     <div class="conc-row"><span class="lbl" style="margin:0">Concentration</span>${c.conc ? `<span class="tag gold">${esc(c.conc.spell)}</span><button type="button" class="icon-btn" data-concend title="Stop concentrating" aria-label="Stop concentrating">✕</button>${c.concCheck ? `<button type="button" class="btn sm primary" data-concsave>🎲 CON save (DC ${c.concCheck})</button>` : ""}` : `<input type="text" data-concset placeholder="Not concentrating — type a spell to start" aria-label="Concentrating on" style="max-width:280px">`}</div>
     ${D.dead ? `<div class="dying dead"><b>☠ ${esc(c.name)} has died.</b> <button type="button" class="btn sm" data-revive>Revive with 1 HP</button></div>`

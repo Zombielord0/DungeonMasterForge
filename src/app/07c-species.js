@@ -221,7 +221,9 @@ function legacyHalfElfSkillsEligible(ed,race,sub){
 function coreElfTrance(c){
   return ["2014","2024"].includes(edOf(c))&&c.race==="Elf"&&[null,undefined,"","none","High Elf","Wood Elf","Drow"].includes(c.sub)&&raceInfo(edOf(c),c.race,c.sub).traits.includes("Trance");
 }
-function coreLongRestHours(c){return coreElfTrance(c)?4:revisedEberronSpecies(c,"warforged")?6:8;}
+function tomeDormancyEligible(c){return tomeSpeciesTrait(c,"darakhul","Undead Vitality")||tomeSpeciesTrait(c,"gearforged","Construct Vitality");}
+function tomeDormant(c){return tomeDormancyEligible(c)&&!!c.tomeDormant&&!c.death?.dead;}
+function coreLongRestHours(c){return coreElfTrance(c)?4:revisedEberronSpecies(c,"warforged")||tomeDormancyEligible(c)?6:8;}
 const LEGACY_MARK_CHECKS={
   "Mark of Warding":{feature:"Warder’s Intuition",skills:["Investigation"],tools:["Thieves' tools"]},
   "Mark of Shadow":{feature:"Cunning Intuition",skills:["Performance","Stealth"],tools:[]},

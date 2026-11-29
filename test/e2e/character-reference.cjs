@@ -1884,6 +1884,25 @@ const { chromium } = require("playwright");
     assert.deepEqual(warforgedProtectionAudit.armor,[true,false,false]);
     assert.ok(warforgedProtectionAudit.collision&&warforgedProtectionAudit.fightBlocked);
     console.log("PASS Warforged cause-specific protections and Ranger Tireless separation");
+    const tomeVitalityAudit=await page.evaluate(()=>{
+      const build=(ed,id,sub)=>{const race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="book-toh_"+id);return pcEnsure(generateCharacter({seed:"TOME-VITALITY",ed,race,sub:sub||"none",level:5,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      return ["2014","2024"].map(ed=>{
+        const states=[build(ed,"darakhul","Derro Heritage"),build(ed,"gearforged","Gnome Chassis")].map(c=>{
+          const hours=coreLongRestHours(c),hint=rosterHTML(c).includes("6h dormancy");
+          const normal=rollState(c,"check","wis",{skill:"Perception"}).dis.includes("Dormant state");
+          c.tomeDormant=true;
+          const saved=pcEnsure(JSON.parse(JSON.stringify(c))),dormant=tomeDormant(saved);
+          const perception=rollState(saved,"check","wis",{skill:"Perception"}).dis.includes("Dormant state");
+          const other=rollState(saved,"check","wis",{skill:"Insight"}).dis.includes("Dormant state");
+          pcRest(saved,"long");return [hours,hint,normal,dormant,perception,other,!tomeDormant(saved)];
+        });
+        const erina=build(ed,"erina"),mino=build(ed,"minotaur","Bhain Kwai");
+        const erinaCopy=pcEnsure(JSON.parse(JSON.stringify(erina)));pcLevelTo(erinaCopy,6);
+        return {ed,states,keen:[erina,erinaCopy].every(c=>c.skills.some(s=>s.s==="Perception"&&s.p)),labyrinth:pcSpeed(mino).other.some(s=>s.includes("Labyrinth Sense")&&s.includes("without a check"))};
+      });
+    });
+    for(const x of tomeVitalityAudit){for(const state of x.states)assert.deepEqual(state,[6,true,false,true,true,false,true]);assert.ok(x.keen&&x.labyrinth,x.ed);}
+    console.log("PASS Tome of Heroes dormancy, Erina skill and Minotaur navigation");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

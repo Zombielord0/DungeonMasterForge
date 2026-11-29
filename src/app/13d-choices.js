@@ -823,6 +823,7 @@ function pcRest(c, kind) {
   if(kind==="long"){
     if(revisedEberronSpecies(c,"kalashtar")){delete c.efotaDreamSkill;c.efotaDreamReady=true;pcRecompute(c);}
     if(revisedEberronSpecies(c,"khoravar")&&+c.efotaLethargyRests>0){c.efotaLethargyRests=Math.max(0,Math.trunc(+c.efotaLethargyRests)-1);if(!c.efotaLethargyRests)back.push("Lethargy Resilience");}
+    delete c.tomeDormant;
     if(isRevisedHighElf(c))c.highElfCantripSwap=true;
     if(revisedEberronSpecies(c,"khoravar")){c.efotaFeyGiftSwap=true;c.efotaVersatilitySwap=true;}
     if(isTomeElf(c,"Eladrin"))c.eladrinSeasonSwap=true;
