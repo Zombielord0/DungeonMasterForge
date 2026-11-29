@@ -320,6 +320,7 @@ function pcAC(c) {
     if (!T.has("shield")) { untrained = true; warn.push("not trained with shields: disadvantage on STR and DEX checks, saves and attacks, and no spellcasting"); }
   }
   protItems(c, !!(body || shield)).forEach(p => { if (p.ac) { ac += p.ac; parts.push(`${p.i.n} +${p.ac}`); } else if (p.why) warn.push(`${p.i.n}: ${p.why}`); });
+  if(revisedEberronSpecies(c,"warforged")){ac+=1;parts.push("Integrated Protection +1");}
   if (+c.hbAc) { ac += +c.hbAc; parts.push(`homebrew ${sgn(+c.hbAc)}`); }
   if (+c.acBonus) { ac += +c.acBonus; parts.push(`Other ${sgn(+c.acBonus)}`); } /* the player's own extra AC (Other AC bonus on the sheet; imported from a file's misc AC) */
   if (fx.shieldOfFaith) { ac += 2; parts.push("Shield of Faith +2"); }

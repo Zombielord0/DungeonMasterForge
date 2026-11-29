@@ -736,6 +736,8 @@ function profInfo(c) {
   for(const value of humanSkilledValues(c))if(value.startsWith("tool:"))tools.push(value.slice(5)+" (Human Skilled)");
   const instrument=choiceOf(c,"Storied Culture")[0];
   if(CHOICES["Storied Culture"].n(c)&&CHOICES["Storied Culture"].opts(c).some(([id])=>id===instrument))tools.push(instrument+" (Storied Culture)");
+  const design=choiceOf(c,"Specialized Design tool")[0];
+  if(CHOICES["Specialized Design tool"].n(c)&&CHOICES["Specialized Design tool"].opts(c).some(([id])=>id===design))tools.push(design+" (Specialized Design)");
   return { armor, weapons, tools, langs, picks };
 }
 function profSecHTML(c) {
@@ -747,7 +749,7 @@ function profSecHTML(c) {
     ${row("Languages", esc(P.langs.join(", ")) + (P.picks.length ? `, plus ${esc(P.picks.join(" and "))}` : ""))}
     ${humanSpeciesSkillHTML(c)}
     ${halfElfSkillChoicesHTML(c)}
-    ${TOME_SKILL_CHOICES.map(([key])=>choiceHTML(c,key)).join("")}${choiceHTML(c,"Storied Culture")}${choiceHTML(c,"Mental Fortitude")}
+    ${TOME_SKILL_CHOICES.map(([key])=>choiceHTML(c,key)).join("")}${choiceHTML(c,"Storied Culture")}${choiceHTML(c,"Mental Fortitude")}${choiceHTML(c,"Specialized Design tool")}
     ${choiceHTML(c,"Origin languages")}${choiceHTML(c,"Legacy extra language")}
     ${choiceHTML(c,"Artisan\'s Gift")}
     ${choiceHTML(c,"Dwarven tool proficiency")}${choiceHTML(c,"Decadent Mastery proficiency")}${choiceHTML(c,"Decadent Mastery language")}

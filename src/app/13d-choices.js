@@ -265,13 +265,17 @@ const STANDARD_LANGUAGES_2024=["Common Sign Language","Draconic",...STANDARD_LAN
 const TOME_SKILL_CHOICES=[
   ["Keeper of Secrets",c=>tomeSpeciesTrait(c,"satarre","Keeper of Secrets"),1,["History","Insight","Religion"]],
   ["One With the Wilds",c=>tomeLineage(c,"catfolk","Pantheran"),1,["Insight","Medicine","Nature","Survival"]],
-  ["Born Leader",c=>tomeLineage(c,"drow","Purified"),2,["History","Insight","Performance","Persuasion"]]
+  ["Born Leader",c=>tomeLineage(c,"drow","Purified"),2,["History","Insight","Performance","Persuasion"]],
+  ["Changeling Instincts",c=>revisedEberronSpecies(c,"changeling"),2,["Deception","Insight","Intimidation","Performance","Persuasion"]],
+  ["Bestial Instincts",c=>revisedEberronSpecies(c,"shifter"),1,["Acrobatics","Athletics","Intimidation","Survival"]],
+  ["Specialized Design skill",c=>revisedEberronSpecies(c,"warforged"),1,ALL_SKILLS]
 ];
 for(const [key,eligible,count,skills] of TOME_SKILL_CHOICES){
   CHOICES[key]={label:key+" · skill proficiency",n:c=>eligible(c)?count:0,
     opts:c=>opt3(skills.filter(name=>!c.skills?.find(s=>s.s===name&&s.p&&!s.tomeChoiceGranted)))};
 }
 CHOICES["Storied Culture"]={label:"Storied Culture · musical instrument",n:c=>tomeLineage(c,"minotaur","Boghaid")?1:0,opts:()=>opt3(["Bagpipes","Drum","Horn","Shawm"])};
+CHOICES["Specialized Design tool"]={label:"Specialized Design · tool proficiency",n:c=>revisedEberronSpecies(c,"warforged")?1:0,opts:()=>opt3(LEGACY_GITH_TOOLS)};
 CHOICES["Mental Fortitude"]={label:"Mental Fortitude · magical saving throws",n:c=>tomeLineage(c,"gearforged","Gnome Chassis")?1:0,opts:()=>opt3([["int","Intelligence"],["wis","Wisdom"],["cha","Charisma"]])};
 CHOICES["Origin languages"]={label:"Standard languages (2024 origin)",n:c=>edOf(c)==="2024"?2:0,
   opts:()=>opt3(STANDARD_LANGUAGES_2024)};

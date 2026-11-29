@@ -280,12 +280,26 @@ function catalogSpeciesDarkvision(entry){
     return match?Number(match[1]):0;
   }));
 }
+function revisedEberronSpecies(c,id){
+  const entry=PC_RACES[edOf(c)]?.[c.race]?.catalogEntry;
+  return edOf(c)==="2024"&&entry?.book===true&&entry.src==="efota"&&entry.id==="reference-efota-"+id;
+}
+function catalogRecordedResistances(c){
+  const entry=PC_RACES[edOf(c)]?.[c.race]?.catalogEntry;
+  if(!entry?.book||!["wow","rthw","lfl"].includes(entry.src))return [];
+  const types=new Set(["acid","bludgeoning","cold","fire","force","lightning","necrotic","piercing","poison","psychic","radiant","slashing","thunder"]);
+  return [...new Set((entry.traits||[]).filter(t=>t.n==="Damage resistances").flatMap(t=>String(t.d||"").toLowerCase().split(/[,;\s]+/)).filter(t=>types.has(t)))];
+}
 function tomeSpeciesResistances(c){
   return [...(tomeSpeciesTrait(c,"darakhul","Undead Resilience")?["necrotic","poison"]:[]),
     ...(tomeSpeciesTrait(c,"erina","Hardy")?["poison"]:[]),
     ...(tomeLineage(c,"derro","Uncorrupted")?["psychic"]:[]),
     ...(tomeLineage(c,"drow","Fever-Bit")?["necrotic"]:[]),
-    ...(tomeLineage(c,"mushroomfolk","Acid Cap")?["acid"]:[])];
+    ...(tomeLineage(c,"mushroomfolk","Acid Cap")?["acid"]:[]),
+    ...(tomeSpeciesTrait(c,"satarre","A Friend to Death")?["necrotic"]:[]),
+    ...(tomeSpeciesTrait(c,"gearforged","Construct Resilience")?["poison"]:[]),
+    ...(revisedEberronSpecies(c,"kalashtar")?["psychic"]:[]),
+    ...(revisedEberronSpecies(c,"warforged")?["poison"]:[]),...catalogRecordedResistances(c)];
 }
 function tomeNaturalStrike(c){
   const spec=tomeSpeciesTrait(c,"catfolk","Cat's Claws")?["Claws",4,"slashing"]:
@@ -372,7 +386,7 @@ function speciesSaveSources(c,ab,context,traits=raceInfo(edOf(c),c.race,c.sub).t
     if(tomeSpeciesTrait(c,"erina","Hardy"))sources.push("Hardy");
     if(tomeSpeciesTrait(c,"mushroomfolk","Fungoid Form"))sources.push("Fungoid Form");
   }
-  if(context==="poisoned"&&tomeSpeciesTrait(c,"gearforged","Construct Resilience"))sources.push("Construct Resilience");
+  if(context==="poisoned"&&(tomeSpeciesTrait(c,"gearforged","Construct Resilience")||revisedEberronSpecies(c,"warforged")))sources.push("Construct Resilience");
   if(context==="coldDamage"&&tomeLineage(c,"minotaur","Boghaid"))sources.push("Wooly");
   if(["charmed","frightened"].includes(context)&&tomeLineage(c,"derro","Far-Touched"))sources.push("Insanity");
   if(context==="frightened"&&tomeLineage(c,"drow","Fever-Bit"))sources.push("Near-Death Experience");
@@ -446,7 +460,8 @@ function speciesSenses(c){
   const R=raceInfo(edOf(c),c.race,c.sub);
   const darkvision=R.darkvision?"Darkvision "+R.darkvision+" ft"+(R.darkvisionTint?" ("+R.darkvisionTint+")":""):"";
   const telepathy=isScagLineage(c,"Halfling","Ghostwise Halfling")?"Silent Speech 30 ft (one creature sharing a language)":"";
-  return [darkvision,telepathy].filter(Boolean);
+  const mindLink=revisedEberronSpecies(c,"kalashtar")?"Mind Link "+(10*totalLv(c))+" ft (temporary reply channel; confirm at table)":"";
+  return [darkvision,telepathy,mindLink].filter(Boolean);
 }
 // SRD 5.2.1 p.84: Keen Senses is one of Insight, Perception or Survival.
 function speciesSkillChoice(R, locked, requested, existing = []) {
