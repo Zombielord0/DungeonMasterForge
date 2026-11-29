@@ -121,7 +121,7 @@ function featOpen() {
 function featRender() {
   const { c, to, cur } = LV, ed = edOf(c);
   const taken = new Set([...Object.entries(c.asiPicks || {}).filter(([k, v]) => +k < to && v && v.feat).map(([, v]) => v.feat), ...(c.bonusFeats || []).map(b => b.n)]);
-  const tabs = (ed === "2024" ? [["", "All"], ["g", "General"], ["o", "Origin"], ["b", "Epic boon"]] : [["", "All"]]).concat(featList(ed).some(F => F[5]) ? [["h", "Homebrew"]] : []);
+  const tabs = (ed === "2024" ? [["", "All"], ["g", "General"], ["o", "Origin"], ["d","Dragonmark"], ["b", "Epic boon"]] : [["", "All"]]).concat(featList(ed).some(F => F[5]) ? [["h", "Homebrew"]] : []);
   $("#featGrp").innerHTML = tabs.length > 1 ? tabs.map(([k, l]) => `<button type="button" class="btn sm ${FP.grp === k ? "primary" : ""}" data-featgrp="${k}" aria-pressed="${FP.grp === k}" style="flex:0 0 auto">${l}</button>`).join("") : "";
   const words = FP.q.toLowerCase().split(/\s+/).filter(Boolean);
   const rules = currentSourceRules();
@@ -604,7 +604,7 @@ function renderFeats() {
   $("#ftTargetRow").innerHTML = list.length ? `<span>Add feats to</span><select id="ftTarget" aria-label="Character to add feats to"><option value="">No one (just browsing)</option>${list.map(c => `<option value="${esc(c.id)}" ${c.id === FT.target ? "selected" : ""}>${esc(c.name)} · Lv ${totalLv(c)} ${esc((c.multi || []).length ? classLine(c) : c.cls)} (${edOf(c)})</option>`).join("")}</select>`
     : `<span class="muted" style="font-size:14px">Forge a character on the Characters tab to add feats to them here.</span>`;
   const hasHb = featList(ed).some(F => F[5]);
-  const grps = (ed === "2024" ? [["", "All"], ["g", "General"], ["o", "Origin"], ["b", "Epic boon"]] : [["", "All"]]).concat(hasHb ? [["h", "Homebrew"]] : []);
+  const grps = (ed === "2024" ? [["", "All"], ["g", "General"], ["o", "Origin"], ["d","Dragonmark"], ["b", "Epic boon"]] : [["", "All"]]).concat(hasHb ? [["h", "Homebrew"]] : []);
   if (!grps.some(g => g[0] === FT.grp)) FT.grp = "";
   $("#ftGrp").innerHTML = grps.map(([k, l]) => `<option value="${k}" ${FT.grp === k ? "selected" : ""}>${l}</option>`).join("");
   $("#ftGrpWrap").classList.toggle("hidden", grps.length < 2);

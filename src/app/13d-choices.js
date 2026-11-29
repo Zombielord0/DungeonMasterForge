@@ -526,7 +526,10 @@ function humanMISpellOptions(c,level){
   return list?miSpellOptions(c,list,level).filter(s=>!s.ref&&!s.referenceOnly&&!s.shadow&&!s.rulesSummary):[];
 }
 function humanSkilledOptions(c){
-  return opt3([...(c.skills||[]).filter(s=>!s.p||s.humanSkilledGranted).map(s=>s.s),...LEGACY_GITH_TOOLS.map(tool=>["tool:"+tool,tool+" (tool)"])]);
+  const normalize=s=>String(s||"").toLowerCase().replaceAll("’","'");
+  const known=normalize([c.toolsChosen, bgInfo(edOf(c),c.bg)?.tools, CLASS_TOOLS[c.cls], ...(c.multi||[]).map(x=>MC_TOOLS[x.cls]),
+    ...choiceOf(c,"Feat: Crafter"),...choiceOf(c,"Feat: Musician"),...choiceOf(c,"Feat: Skilled"),...backgroundSelectionEffects(c).tool].filter(Boolean).join("; "));
+  return opt3([...(c.skills||[]).filter(s=>!s.p||s.humanSkilledGranted).map(s=>s.s),...LEGACY_GITH_TOOLS.filter(tool=>!known.includes(normalize(tool))).map(tool=>["tool:"+tool,tool+" (tool)"])]);
 }
 function humanSkilledValues(c){
   if(!scopedHumanFeat(c,"Skilled"))return [];

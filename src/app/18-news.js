@@ -4,7 +4,8 @@
 const NEWS = [
   {id:"2026-11-29-human-repeatable-origin",date:"2026-11-29",title:"Independent Human Origin feat choices",go:"roster",items:[
     "New revised Human starting Skilled and Magic Initiate choices are separate from background and other feat selections. Skilled grants selected skills or tools; Magic Initiate has its own spell list, ability and free cast.",
-    "Choose a different spell list for each Magic Initiate grant. Existing earlier feat choices are preserved; review them rather than having the Forge guess their source."
+    "Choose a different spell list for each Magic Initiate grant. Existing earlier feat choices are preserved; review them rather than having the Forge guess their source.",
+    "Revised Eberron Dragonmark feats appear in their own category, not in the Human Origin feat picker. Full revised mark mechanics still require source review."
   ]},
 
   { id:"2026-11-29-final-legacy-dragonmarks",date:"2026-11-29",title:"Detection, Handling, Making and Passage dragonmarks",go:"roster",items:[

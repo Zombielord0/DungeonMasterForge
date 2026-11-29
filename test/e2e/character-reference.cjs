@@ -1526,6 +1526,18 @@ const { chromium } = require("playwright");
     assert.ok(humanRepeatableAudit.picked&&humanRepeatableAudit.tool&&humanRepeatableAudit.kept&&humanRepeatableAudit.removedTool);
     assert.equal(humanRepeatableAudit.count,humanRepeatableAudit.before+2);assert.equal(humanRepeatableAudit.after,humanRepeatableAudit.before);
     console.log("PASS independent Human Magic Initiate and Skilled choices and removal");
+    const revisedMarkCategoryAudit=await page.evaluate(()=>{
+      const c=pcEnsure(generateCharacter({seed:"EFOTA-CATEGORY",ed:"2024",race:"Human",level:1,cls:"Fighter",bg:"Sage",subclass:"none"}));
+      const list=featList("2024").filter(f=>f[6]==="efota"&&f[8]==="D");
+      return {count:list.length,groups:list.map(f=>f[4]),blocked:list.map(f=>featBlock(f,c,c.scores,1)),
+        human:humanSpeciesFeatOptions(c).filter(f=>f[8]==="D").length,greater:featInfo("2024","Greater Mark of Storm")?.[4]};
+    });
+    assert.ok(revisedMarkCategoryAudit.count>=12);
+    assert.ok(revisedMarkCategoryAudit.groups.every(g=>g==="d"));
+    assert.ok(revisedMarkCategoryAudit.blocked.every(s=>s.includes("heir background")));
+    assert.equal(revisedMarkCategoryAudit.human,0);
+    assert.equal(revisedMarkCategoryAudit.greater,"g");
+    console.log("PASS revised dragonmark category and level-one eligibility");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"
