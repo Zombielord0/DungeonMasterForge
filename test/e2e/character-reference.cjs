@@ -1928,6 +1928,23 @@ const { chromium } = require("playwright");
     assert.ok(calculatingInsanityAudit.grant&&calculatingInsanityAudit.legacyMax&&calculatingInsanityAudit.max&&calculatingInsanityAudit.hasAction&&calculatingInsanityAudit.isolated);
     assert.deepEqual([calculatingInsanityAudit.used,calculatingInsanityAudit.short,calculatingInsanityAudit.long],[1,1,0]);
     console.log("PASS Darakhul Calculating Insanity, legacy grant and rest recovery");
+    const darakhulHungerAudit=await page.evaluate(()=>{
+      const build=(ed,id,sub)=>{const race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="book-toh_"+id);return pcEnsure(generateCharacter({seed:"TOME-HUNGER",ed,race,sub,level:5,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      return ["2014","2024"].map(ed=>{
+        const c=build(ed,"darakhul","Halfling Heritage"),gear=build(ed,"gearforged","Gnome Chassis");
+        c.hpCur=Math.max(1,c.hp-5);const hp=c.hpCur;
+        actRun(c,"Record Hunger for Flesh","missed");
+        const saved=pcEnsure(JSON.parse(JSON.stringify(c)));
+        const blocked=darakhulHungerBlocked(saved)&&exhOf(saved)===1&&healSelf(saved,5)===0;
+        pcRest(saved,"long");const restBlocked=saved.hpCur===hp&&exhOf(saved)===1;
+        actRun(saved,"Record Hunger for Flesh","fed");const normalMealBlocked=darakhulHungerBlocked(saved);
+        actRun(saved,"Record Hunger for Flesh","feast");const mealUnlocked=!darakhulHungerBlocked(saved)&&exhOf(saved)===1;
+        const healing=healSelf(saved,5)>0;pcRest(saved,"short");
+        return {ed,blocked,restBlocked,normalMealBlocked,mealUnlocked,healing,shortRecovery:exhOf(saved)===0,undead:pcAbilities(saved).some(a=>a.name==="Imperfect Undeath"),construct:pcAbilities(gear).some(a=>a.name==="Living Construct")&&!darakhulHungerBlocked(gear)};
+      });
+    });
+    for(const row of darakhulHungerAudit)for(const [key,value] of Object.entries(row))if(key!=="ed")assert.ok(value,row.ed+" "+key);
+    console.log("PASS Darakhul hunger and recovery, undead and construct targeting guidance");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

@@ -836,7 +836,22 @@ function speciesFormActive(c,name){
   if(!c.active?.[name]||!speciesFormAvailable(c,name)||!(+c.speciesFormUntil>Date.now())||c.death?.dead)return false;
   return name!=="Draconic Flight"||!COND_INCAP.some(key=>condOn(c,key));
 }
+function darakhulHungerBlocked(c){
+  return tomeSpeciesTrait(c,"darakhul","Hunger for Flesh")&&!!c.tomeHunger?.blocked;
+}
+function darakhulHungerRecord(c,choice){
+  if(!tomeSpeciesTrait(c,"darakhul","Hunger for Flesh")||c.death?.dead)return "";
+  const state=c.tomeHunger={...(c.tomeHunger||{})};
+  if(choice==="missed"){
+    state.fed=false;state.blocked=true;c.exh=Math.min(6,exhOf(c)+1);
+    pcRecompute(c);return "24 game hours without the required meal: gain one level of Exhaustion. Healing and exhaustion recovery are blocked until the recovery meal.";
+  }
+  if(choice==="fed"){state.fed=true;return "Recorded a daily meal of at least 1 pound of raw meat.";}
+  if(choice==="feast"){state.fed=true;state.blocked=false;return "Recorded 10 pounds of raw meat consumed over at least one hour. Healing and exhaustion recovery are available again; existing exhaustion is not removed by the meal.";}
+  return "";
+}
 function syncSpeciesForm(c){
+  if(!tomeSpeciesTrait(c,"darakhul","Hunger for Flesh"))delete c.tomeHunger;
   for(const name of Object.keys(SPECIES_FORMS))if(c.active?.[name]&&!speciesFormActive(c,name))delete c.active[name];
   if(!aasimarTransformation(c))delete c.revelationTurn;
   if(!Object.keys(SPECIES_FORMS).some(name=>c.active?.[name]))delete c.speciesFormUntil;
@@ -1160,6 +1175,12 @@ function pcAbilities(c) {
   const ed = edOf(c), lv = c.level, m = c.mods, prof = c.prof, has = n => (c.feats || []).some(f => f.f === n), tr = n => (c.traits || []).includes(n); const CLV = k => classFeatureLevel(c, k), TLV = totalLv(c);
   const A = [], add = (name, when, text, res, src) => A.push({ name, when, text, res, src });
   runeKnightActions(c,add);
+  if(tomeSpeciesTrait(c,"darakhul","Hunger for Flesh")){
+    add("Hunger for Flesh","Game-time record","Record each 24-hour period or the recovery meal. "+(darakhulHungerBlocked(c)?"Healing and exhaustion recovery are blocked.":"Healing is available.")+" Confirm food and elapsed time at the table.",null,"Darakhul");
+    if(!c.death?.dead)add("Record Hunger for Flesh","Game-time record","Eat at least 1 pound of raw meat per day; missing a full 24-hour period adds exhaustion. A recovery meal requires 10 pounds over at least one hour.",null,"Darakhul");
+  }
+  if(tomeSpeciesTrait(c,"darakhul","Imperfect Undeath"))add("Imperfect Undeath","Passive","Humanoid; also affected by effects that specifically target undead. Normal healing and resurrection can affect you, subject to Hunger for Flesh. True Resurrection or Wish may restore your original living species; resolve targeting and transformation with the DM.",null,"Darakhul");
+  if(tomeSpeciesTrait(c,"gearforged","Living Construct"))add("Living Construct","Passive","Living creature also affected by effects specifically targeting constructs. Normal healing works. Resurrection requires an intact soul gem; an intact gem and memory gears can be installed in a replacement body with a one-day, 10,000 gp ritual. If the soul gem is destroyed, only Wish restores the original living species. Confirm components and targeting with the DM.",null,"Gearforged");
   if(revisedEberronSpecies(c,"kalashtar")){
     add("Severed from Dreams","Passive","Dream cannot target you. After a long rest, select one skill until your next long rest.",null,"Kalashtar");
     if(c.efotaDreamReady&&!c.efotaDreamSkill&&!c.death?.dead)add("Select dream skill","After long rest","Choose an untrained skill; the proficiency lasts until the next long rest.",null,"Kalashtar");
@@ -1486,7 +1507,7 @@ function rollDice(expr) {
   const n = +(mm[1] || 1), d = +mm[2], k = +(mm[3] || 0), rolls = Array.from({ length: n }, () => 1 + Math.floor(Math.random() * d)), total = rolls.reduce((s, x) => s + x, 0) + k;
   return { total, text: `${n}d${d}${k ? sgn(k) : ""}: ${rolls.join(" + ")}${k ? ` ${k < 0 ? "−" : "+"} ${Math.abs(k)}` : ""} = ${total}` };
 }
-const healSelf = (c, n) => { const before = +c.hpCur || 0, max = +c.hp || 0; c.hpCur = Math.min(max, before + n); pcHealed(c, before === 0); return c.hpCur - before; };
+const healSelf = (c, n) => { if(darakhulHungerBlocked(c))return 0; const before = +c.hpCur || 0, max = +c.hp || 0; c.hpCur = Math.min(max, before + n); pcHealed(c, before === 0); return c.hpCur - before; };
 const giveTemp = (c, n) => { if (n > (+c.hpTemp || 0)) { c.hpTemp = n; endSymbioticEntity(c); return true; } return false; };
 const wearingArmor = c => (c.inv || []).some(i => i.eq && (+i.qty || 0) > 0 && (a => a && a.cat !== "Shield")(eqArmorOf(i, edOf(c))));
 const isActive = (c, n) => !!(c.active || {})[n];
@@ -2226,6 +2247,7 @@ const ACT = {
     const gained=giveTemp(c,c.prof);
     return gained?"Gain "+c.prof+" temporary HP.":"Keep your existing "+c.hpTemp+" temporary HP.";
   }},
+  "Record Hunger for Flesh":{kind:"instant",choices:[["fed","Confirm daily meal (at least 1 lb raw meat)"],["missed","Confirm 24 hours without required meal"],["feast","Confirm recovery meal (10 lb over at least one hour)"]],use:darakhulHungerRecord},
   "Record Calculating Insanity":{kind:"instant",choices:[["cast","Confirm casting legacy True Strike"]],use:()=>"Legacy True Strike cast recorded. Resolve its concentration and advantage using the original spell rules."},
   "Ill Fortune":{kind:"instant",choices:[["reroll","Confirm attacker rolled a natural 20"],["miss","Confirm the required reroll missed"]],use:(c,ch)=>ch==="miss"?{title:"Ill Fortune",kind:"damage",amount:Math.max(2,2*c.mods.con),msg:"Necrotic damage to the attacker after the confirmed missed reroll."}:"The attacker rerolls its attack and must use the new result. Resolve the reroll with the original attack modifiers; if it misses, record Ill Fortune damage."},
   "Clutch Aide":{kind:"instant",choices:[["help","Confirm a legal Help action"]],use:()=>"Help as a bonus action; resolve its target and benefit using the applicable edition."},
@@ -2835,7 +2857,7 @@ function actApply(targetId, amount, kind, options={}) {
   if (t === "pc") {
     const p = PCS.roster.find(x => x.id === a); if (!p) return "That character is gone.";
     const cur = +(p.hpCur ?? p.hp) || 0, max = +p.hp || 0;
-    if (kind === "heal") { p.hpCur = Math.max(cur,Math.min(options.halfHpCap?Math.floor(max/2):max,cur+Math.max(0,amount))); const hn = pcHealed(p, cur === 0&&p.hpCur>0); pcPersist(); return `${p.name} regains ${p.hpCur - cur} hit points (${p.hpCur}/${max}).${hn.length ? " " + hn.join(". ") + "." : ""}`; }
+    if (kind === "heal") { if(darakhulHungerBlocked(p))return p.name+" cannot regain hit points until the Hunger for Flesh recovery meal."; p.hpCur = Math.max(cur,Math.min(options.halfHpCap?Math.floor(max/2):max,cur+Math.max(0,amount))); const hn = pcHealed(p, cur === 0&&p.hpCur>0); pcPersist(); return `${p.name} regains ${p.hpCur - cur} hit points (${p.hpCur}/${max}).${hn.length ? " " + hn.join(". ") + "." : ""}`; }
     if (kind === "temp") { const gained=giveTemp(p,amount);pcPersist();return gained?`${p.name} has ${amount} temporary hit points.`:`${p.name} keeps their ${+p.hpTemp||0} temporary hit points (they don't stack).`; }
     const ward=arcaneWardAbsorb(p,amount);
     const blessing=options.rolledDamage&&ward.left>0&&ravenQueenBlessingActive(p);
@@ -2924,6 +2946,7 @@ function shortRestDialog(c) {
     <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" type="button" data-actclose style="flex:0 0 auto">Cancel</button><button class="btn primary" type="button" data-restfinish style="flex:0 0 auto" autofocus>Finish short rest</button></div>`);
 }
 function shortRestRoll() {
+  if(darakhulHungerBlocked(ACTX.c)){toast("Hunger for Flesh prevents healing. Record the recovery meal first.");return;}
   const c = ACTX.c, hd = pcResources(c).find(r => r.key === "hd"), n = clamp(parseInt($("#srN").value) || 0, 0, resLeft(c, hd)); if (!n) return;
   c.used = c.used || {}; c.used.hd = (+c.used.hd || 0) + n;
   const rolls = Array.from({ length: n }, () => Math.max(0, 1 + Math.floor(Math.random() * c.hd) + c.mods.con)), tot = rolls.reduce((s, x) => s + x, 0), got = healSelf(c, tot);

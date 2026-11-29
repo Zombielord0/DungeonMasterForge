@@ -284,6 +284,7 @@ spFiltersSync();
       const delta=+ex.dataset.exh;
       const apply=cause=>{
         if(cause===null)return;
+        if(delta<0&&darakhulHungerBlocked(c)){toast("Hunger for Flesh prevents exhaustion recovery until the recovery meal.");return;}
         const protection=delta>0&&speciesConditionProtection(c,"exhaustion",cause);
         if(protection){toast(protection);return;}
         c.exh=clamp(exhOf(c)+delta,0,6);pcRecompute(c);pcPersist();renderRosterMain();
@@ -330,7 +331,7 @@ spFiltersSync();
     if (rs && rs.dataset.rest === "short") { shortRestDialog(c); return; }
     if (rs) {
       const kind = rs.dataset.rest, back = pcRest(c, kind), fxEnded = c.fxEnded; delete c.fxEnded; pcPersist(); renderRosterMain();
-      toast(kind === "long" ? `${c.name} takes a long rest${coreElfTrance(c)?" (4-hour Trance)":""}: full hit points${back.length ? ", " + back.join(", ").toLowerCase() + " restored" : ""}${fxEnded ? ". Active effects ended" : ""}` : back.length ? `${c.name} takes a short rest: ${back.join(", ").toLowerCase()} regained${fxEnded ? ". Active abilities ended" : ""}` : `${c.name} takes a short rest.${fxEnded ? " Active abilities ended." : " Nothing to regain."}`);
+      toast(kind === "long" ? `${c.name} takes a long rest${coreElfTrance(c)?" (4-hour Trance)":""}: ${darakhulHungerBlocked(c)?"Hunger for Flesh blocks HP and exhaustion recovery":"full hit points"}${back.length ? ", " + back.join(", ").toLowerCase() + " restored" : ""}${fxEnded ? ". Active effects ended" : ""}` : back.length ? `${c.name} takes a short rest: ${back.join(", ").toLowerCase()} regained${fxEnded ? ". Active abilities ended" : ""}` : `${c.name} takes a short rest.${fxEnded ? " Active abilities ended." : " Nothing to regain."}`);
     }
   });
   main.addEventListener("change", e => {

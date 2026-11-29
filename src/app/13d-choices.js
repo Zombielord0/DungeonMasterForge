@@ -806,8 +806,11 @@ function pcRest(c, kind) {
     else if (r.recharge === "short1") nu = u - 1;
     if (nu !== u) { c.used[r.key] = nu; back.push(r.name); }
   });
-  if (kind === "long") { const z = +c.hpCur === 0; c.hpCur = c.hp; c.hpTemp = ""; pcHealed(c, z); c.death = { s: 0, f: 0 }; if (c.conc) { delete c.conc; delete c.concCheck; c.fxEnded = true; } if (exhOf(c)) { c.exh = exhOf(c) - 1; back.push("Exhaustion level"); } if (c.fx && Object.values(c.fx).some(Boolean)) { c.fx = {}; c.fxEnded = true; } }
-  if(kind==="short"&&edOf(c)==="2024"&&classFeatureLevel(c,"Ranger")>=10&&exhOf(c)>0&&exhOf(c)<6&&!c.death?.dead){c.exh=exhOf(c)-1;back.push("one Exhaustion level removed");}
+  if (kind === "long") { const z = +c.hpCur === 0; if(!darakhulHungerBlocked(c)){c.hpCur = c.hp; pcHealed(c, z); c.death = { s: 0, f: 0 };} c.hpTemp = ""; if (c.conc) { delete c.conc; delete c.concCheck; c.fxEnded = true; } if (exhOf(c)&&!darakhulHungerBlocked(c)) { c.exh = exhOf(c) - 1; back.push("Exhaustion level"); } if (c.fx && Object.values(c.fx).some(Boolean)) { c.fx = {}; c.fxEnded = true; } }
+  if(kind==="short"&&exhOf(c)>0&&exhOf(c)<6&&!c.death?.dead&&!darakhulHungerBlocked(c)){
+    if(edOf(c)==="2024"&&classFeatureLevel(c,"Ranger")>=10){c.exh=exhOf(c)-1;back.push("one Exhaustion level removed (Ranger)");}
+    if(exhOf(c)>0&&tomeSpeciesTrait(c,"darakhul","Undead Resilience")&&c.tomeHunger?.fed){c.exh=exhOf(c)-1;back.push("one Exhaustion level removed (Undead Resilience)");}
+  }
   delete c.apotheosisUsedThisTurn;
   if(c.artificerStored)delete c.artificerStored.usedThisTurn;
   delete c.arcaneJoltThisTurn;
