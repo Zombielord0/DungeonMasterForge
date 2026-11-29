@@ -2,6 +2,11 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-live-pulse", date: "2026-11-29", title: "Faster live updates, and a lighter load on the server", items: [
+    "Changes from other people in your campaign (character sheets, chat, homebrew, the Journal and the turn order) now show up within a few seconds, without refreshing and without extra pop-ups.",
+    "Behind the scenes the Forge now checks a tiny change counter instead of asking for everything over and over, and several Forge tabs in one browser share one check.",
+    "If nobody touches the page for 10 minutes it stops checking, and catches up the moment you come back. Players' turn order keeps updating during a fight."
+  ] },
   { id: "2026-11-27-pdf-feats-items", date: "2026-11-27", title: "PDF imports bring in feats and magic items", go: "roster", items: [
     "Importing a PDF character sheet now reads the feats written in Features and Traits (one per line, like “Alert” or “Feat: War Caster”), from the rulebooks and the extra books, and adds them to the sheet.",
     "Magic items in the equipment box, like a Bag of Holding or a Wand of Magic Missiles, come in as the real item with its rules, including the extra books' items.",

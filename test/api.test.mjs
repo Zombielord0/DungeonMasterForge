@@ -4,6 +4,7 @@ import { NetlifyDB } from "@netlify/database-dev";
 import pg from "pg";
 import { handle } from "../netlify/lib/api.mjs";
 import { describeChange } from "../netlify/lib/diff.mjs";
+import { pulseFrom, memoryStore } from "../netlify/lib/pulse.mjs";
 
 let ndb, pool;
 before(async () => {
@@ -494,4 +495,62 @@ test("chat: DM ↔ player both ways, and a party chat the DM never sees", async 
   await call(DM, "DELETE", `campaigns/${cid}/members/${BEN.id}`);
   assert.equal((await get(BEN)).status, 403);
   assert.equal((await get(AVA)).body.find(w => w.body === "I'll take it.").fromName, "A former player");
+});
+
+// ---- the change counter (2026-11-29): pages ask it every few seconds instead of the database ----
+test("pulse: a cheap change counter, bumped by every write, read without the database", async () => {
+  const pulse = pulseFrom(memoryStore());
+  const call2 = async (user, method, path, body, db = pool) => {
+    const req = new Request("https://forge.test/api/" + path, { method, headers: { "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+    const res = await handle(req, user, db, pulse);
+    return { status: res.status, body: await res.json() };
+  };
+  const PDM = { id: "u-pdm", email: "pdm@example.com" }, PP = { id: "u-pp", email: "pp@example.com" };
+  const made = await call2(PDM, "POST", "campaigns", { name: "Pulse", displayName: "Pat" });
+  const cid = made.body.id;
+  const noDb = { query: () => { throw new Error("the pulse must not touch the database"); } };
+  const read = async (u = PDM) => (await call2(u, "GET", `campaigns/${cid}/pulse`, null, noDb));
+  // signed out, or a bad id: refused; signed in: answered without the database
+  assert.equal((await call2(null, "GET", `campaigns/${cid}/pulse`, null, noDb)).status, 401);
+  assert.equal((await call2(PDM, "GET", "campaigns/not-a-uuid/pulse", null, noDb)).status, 404);
+  const p0 = await read();
+  assert.equal(p0.status, 200);
+  // joining bumps members
+  await call2(PP, "POST", "join", { code: made.body.code, displayName: "Pip" });
+  const p1 = (await read(PP)).body;
+  assert.ok(p1.v && p1.t.members, "joining bumps v and members");
+  const changed = (a, b) => Object.keys({ ...a.t, ...b.t }).filter(k => a.t[k] !== b.t[k]).sort();
+  const after = async (fn) => { const before = (await read()).body; await fn(); const now = (await read()).body; assert.notEqual(now.v, before.v, "v changes on every write"); return changed(before, now); };
+  assert.deepEqual(await after(() => call2(PP, "POST", `campaigns/${cid}/characters`, { id: "pc-p1", data: { id: "pc-p1", name: "Pip" } })), ["chars"]);
+  assert.deepEqual(await after(() => call2(PP, "POST", `campaigns/${cid}/whispers`, { to: "dm", body: "hi" })), ["chat"]);
+  assert.deepEqual(await after(() => call2(PDM, "PUT", `campaigns/${cid}/homebrew/hb-x`, { data: { kind: "feat", name: "Grit", ed: "both" } })), ["hb"]);
+  assert.deepEqual(await after(() => call2(PP, "PUT", `campaigns/${cid}/hbrequests/hb-y`, { data: { kind: "feat", name: "Nerve", ed: "both" } })), ["hb"]);
+  assert.deepEqual(await after(() => call2(PDM, "PUT", `campaigns/${cid}/shared/journal`, { data: { name: "J", quests: [], sessions: [], lore: [] } })), ["shared"]);
+  assert.deepEqual(await after(() => call2(PDM, "PUT", `campaigns/${cid}`, { name: "Pulse 2" })), ["members"]);
+  // a refused write, a read and a chat read-mark don't bump
+  const quiet = (await read()).body;
+  await call2(PP, "PUT", `campaigns/${cid}/homebrew/hb-z`, { data: { kind: "feat", name: "No", ed: "both" } }); // 403
+  await call2(PP, "GET", `campaigns/${cid}/characters`);
+  await call2(PDM, "POST", `campaigns/${cid}/whispers/read`, { thread: PP.id });
+  assert.equal((await read()).body.v, quiet.v);
+  // a broken counter never breaks a save
+  const broken = { read: async () => { throw new Error("blobs down"); }, update: async () => { throw new Error("blobs down"); } };
+  const req = new Request(`https://forge.test/api/campaigns/${cid}/characters/pc-p1`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ data: { id: "pc-p1", name: "Pip 2" }, baseVersion: 1 }) });
+  assert.equal((await handle(req, PP, pool, broken)).status, 200);
+});
+
+test("pulse: two saves at the same moment both show (code review, 2026-11-29)", async () => {
+  const pulse = pulseFrom(memoryStore(5)), cid = "0b5c7a7e-1111-4222-8333-944455556666";
+  const bumpAt = topic => pulse.update(cid, cur => ({ v: topic + Math.random(), t: { ...((cur && cur.t) || {}), [topic]: topic } }));
+  await Promise.all([bumpAt("chars"), bumpAt("chat"), bumpAt("hb")]);
+  const p = await pulse.read(cid);
+  assert.deepEqual(Object.keys(p.t).sort(), ["chars", "chat", "hb"]);
+});
+test("pulse: a campaign id in capitals bumps the same counter the pages read", async () => {
+  const pulse = pulseFrom(memoryStore()), PDM = { id: "u-cap", email: "cap@example.com" };
+  const call3 = async (method, path, body) => { const res = await handle(new Request("https://forge.test/api/" + path, { method, headers: { "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined }), PDM, pool, pulse); return { status: res.status, body: await res.json() }; };
+  const cid = (await call3("POST", "campaigns", { name: "Caps", displayName: "C" })).body.id;
+  const before = (await call3("GET", `campaigns/${cid}/pulse`)).body.v;
+  assert.equal((await call3("PUT", `campaigns/${cid.toUpperCase()}`, { name: "Caps 2" })).status, 200);
+  assert.notEqual((await call3("GET", `campaigns/${cid}/pulse`)).body.v, before);
 });

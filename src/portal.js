@@ -19,18 +19,16 @@ const LAST_KEY = "dmforge.lastCampaign."; // + user id: the campaign and role fr
 const OFFERED_KEY = "dmforge.uploadOffered.";
 const ALL_VIEWS = ["generate", "npc", "world", "monsters", "character", "roster", "compendium", "spells", "feats", "items", "map", "tracker", "homebrew", "journal", "requests"];
 const PLAYER_VIEWS = ["character", "roster", "compendium", "spells", "feats", "items", "homebrew", "journal", "whispers", "requests"];
-const POLL_DM = 4000, POLL_PLAYER = 10000, POLL_WHISPERS = 8000, POLL_HOMEBREW = 30000;
 
 const S = {
   user: null, campaigns: [], camp: null,
   synced: new Map(),   // character id -> { v: version, json: last saved JSON }
   owners: new Map(),   // character id -> { id, name }
-  since: null, saveTimer: null, busy: false, again: false, pollTimer: null,
+  since: null, saveTimer: null, busy: false, again: false,
   members: [], activity: [], renderPending: false,
-  chat: { msgs: [], open: null, drafts: {}, timer: null, gen: 0, stopped: true, stick: false },
+  chat: { msgs: [], open: null, drafts: {}, stopped: true, stick: false },
   shared: {},          // what the DM shares: { journal: {data, updatedAt}, turns: {data, updatedAt} }
   published: {},       // DM: the JSON last sent for each, so only changes are sent
-  sharedTimer: null,
   hbReqs: [],          // homebrew waiting for the DM: a player's own, or (DM) everyone's
 };
 
@@ -52,6 +50,7 @@ const Portal = window.Portal = {
   rolled: (c, e) => shareRoll(c, e),
   api: (path, opts) => api(path, opts),        // the Requests tab (20-requests.js) talks to the server through this
   signedIn: () => !!S.user,
+  idleNow: () => { lastInput = 0; },   /* test:pulse: pretend nobody has touched the page for a while */
   myName: () => (S.camp && S.camp.displayName) || (S.user && S.user.name) || "",
 };
 
@@ -384,6 +383,7 @@ async function startCloud() {
   applyMode(S.camp);
   hbSet([]); // this browser's own homebrew stays out of the campaign
   S.hbReqs = []; hbReqAlert();
+  const baseline = await pulseRead(); /* before the first loads, so a change made meanwhile is fetched on the first check */
   await loadHomebrew();
 
   const r = await api(campPath("characters"));
@@ -408,15 +408,93 @@ async function startCloud() {
     if (yes) { PCS.roster.push(...extra.map(c => JSON.parse(JSON.stringify(c)))); rerender(true); queueSave(); }
   }
 
-  const tick = async () => { await poll(); if (isDM()) await publishShared(); S.pollTimer = setTimeout(tick, isDM() ? POLL_DM : POLL_PLAYER); };
-  S.pollTimer = setTimeout(tick, isDM() ? POLL_DM : POLL_PLAYER);
-  S.hbTimer = setInterval(() => { if (!document.hidden) loadHomebrew(); }, POLL_HOMEBREW);
-  S.chat.msgs = []; S.chat.open = null; S.chat.drafts = {}; startChat();
-  if (!isDM()) loadShared();
-  else { syncTracker(); loadParty(); }
+  S.chat.msgs = []; S.chat.open = null; S.chat.drafts = {}; S.chat.stopped = false; await loadChat();
+  if (!isDM()) await loadShared();
+  else { syncTracker(); await loadParty(); }
+  pulseStart(baseline);
 }
 
-function stopLoops() { clearTimeout(S.pollTimer); stopChat(); clearInterval(S.hbTimer); clearTimeout(S.saveTimer); clearTimeout(S.sharedTimer); S.hbReqs = []; hbReqAlert(); S.shared = {}; S.published = {}; renderTurnBar(); }
+/* ------------------------------------------------------------ live updates (2026-11-29)
+   docs/superpowers/specs/2026-11-29-live-pulse-design.md. Instead of asking the database for characters, chat, homebrew
+   and the Journal on timers, every page asks one cheap change counter (GET …/pulse, kept in Netlify Blobs) every few
+   seconds and fetches only what changed. Tabs in one browser share the last answer, and nothing is asked while the page
+   is hidden or nobody has touched it for 10 minutes (a player's page keeps going while the DM shows the turn order). */
+const PULSE_MS = 4000, PULSE_IDLE_MS = 60000, PULSE_SHARE_MS = 3000, PULSE_FULL_MS = 300000, PULSE_FALLBACK_MS = 30000, IDLE_MS = 600000;
+const PULSE_KEY = "dmforge.pulse."; /* + campaign id: the last answer, shared by this browser's tabs (not in backups) */
+let lastInput = Date.now();
+/* idle: nobody has touched the page for 10 minutes. An idle page still checks the counter (which never wakes the database),
+   once a minute instead of every 4 seconds, so a phone left on the table still sees a fight start (code review, 2026-11-29) */
+const pulseIdle = () => Date.now() - lastInput > IDLE_MS && !(!isDM() && S.shared && S.shared.turns);
+["pointerdown", "keydown", "touchstart", "wheel", "scroll"].forEach(ev => addEventListener(ev, () => {
+  const was = pulseIdle(); lastInput = Date.now(); if (was) pulseNow();
+}, { passive: true, capture: true }));
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { lastInput = Date.now(); pulseNow(); } });
+async function pulseRead() {
+  if (!S.camp) return null;
+  const key = PULSE_KEY + S.camp.id;
+  try { const c = JSON.parse(localStorage.getItem(key) || "null"); if (c && c.p && Date.now() - c.at < PULSE_SHARE_MS) return c.p; } catch { }
+  const r = await api(campPath("pulse"));
+  if (!r.ok || !r.data || typeof r.data !== "object") return null;
+  try { localStorage.setItem(key, JSON.stringify({ at: Date.now(), p: r.data })); } catch { }
+  return r.data;
+}
+/* what each topic of the counter fetches; each returns false when it didn't get through, so it's asked again */
+const PULSE_LOAD = {
+  chars: async () => { const ok = await poll(); return (isDM() && location.hash === "#party" ? await loadParty() : true) && ok; },
+  chat: () => loadChat(),
+  hb: () => loadHomebrew(),
+  shared: () => isDM() ? true : loadShared(),
+  members: () => isDM() ? loadParty() : poll(), /* a removed player finds out from the characters reply */
+};
+/* runs the given topics' loaders; returns the topics that didn't get through */
+async function pulseLoad(P, topics) {
+  const failed = [];
+  for (const k of topics) { if (P.stopped) break; if ((await PULSE_LOAD[k]()) === false) failed.push(k); }
+  return failed;
+}
+function pulseStart(baseline) {
+  pulseStop();
+  S.pulse = { stopped: false, v: baseline ? baseline.v : null, seen: baseline ? { ...(baseline.t || {}) } : null, fails: 0, full: Date.now(), timer: null, busy: false, again: false };
+  S.pulse.timer = setTimeout(pulseTick, PULSE_MS);
+}
+function pulseStop() { if (S.pulse) { S.pulse.stopped = true; clearTimeout(S.pulse.timer); } }
+function pulseNow() {
+  const P = S.pulse; if (!P || P.stopped || !Portal.cloud || !S.camp) return;
+  if (P.busy) { P.again = true; return; }
+  clearTimeout(P.timer); pulseTick();
+}
+async function pulseTick() {
+  const P = S.pulse; if (!P || P.stopped) return;
+  P.busy = true;
+  const idle = pulseIdle();
+  try {
+    if (Portal.cloud && S.camp && isDM()) await publishShared(); /* sends only when the Journal or turns changed */
+    if (Portal.cloud && S.camp && !document.hidden && !P.stopped) {
+      const p = await pulseRead();
+      if (P.stopped) return;
+      const all = Object.keys(PULSE_LOAD);
+      if (!p) { if (++P.fails >= 3 && Date.now() - P.full > PULSE_FALLBACK_MS) { P.full = Date.now(); await pulseLoad(P, all); } } /* no counter: a slow full refresh */
+      else {
+        P.fails = 0;
+        const t = p.t || {}, seen = P.seen || {};
+        let topics = all.filter(k => t[k] !== seen[k]);
+        /* the safety net, a first check with no baseline, or v changing with no topic (shouldn't happen now; harmless) */
+        if (!P.seen || Date.now() - P.full > PULSE_FULL_MS || (p.v !== P.v && !topics.length)) { topics = all; P.full = Date.now(); }
+        const failed = topics.length ? await pulseLoad(P, topics) : [];
+        if (!P.stopped) {
+          P.v = p.v; P.seen = { ...t };
+          failed.forEach(k => { P.seen[k] = seen[k] === t[k] ? undefined : seen[k]; }); /* not got through: ask again next time */
+        }
+      }
+    }
+  } catch (e) { console.error(e); }
+  finally { P.busy = false; }
+  if (P.stopped) return;
+  if (P.again) { P.again = false; return pulseTick(); }
+  P.timer = setTimeout(pulseTick, idle ? PULSE_IDLE_MS : PULSE_MS);
+}
+
+function stopLoops() { pulseStop(); stopChat(); clearTimeout(S.saveTimer); S.hbReqs = []; hbReqAlert(); S.shared = {}; S.published = {}; renderTurnBar(); }
 
 /* Every character from the database, yours too (a DM can edit your sheet): fix its numbers and rules edition before
    anything reads or remembers it (pcIncoming, in the app; lossless). Text stays as typed; the page guard and esc() keep
@@ -506,14 +584,16 @@ function replaceLocal(data) {
 function dropLocal(id) { PCS.roster = PCS.roster.filter(x => x.id !== id); S.synced.delete(id); S.owners.delete(id); rerender(true); }
 function restore(id) { const s = S.synced.get(id); if (s) { replaceLocal(JSON.parse(s.json)); rerender(true); } }
 
+/* The loaders below return false when they didn't get through (a save in flight, a hidden page, a failed request), so the
+   change counter asks them again on its next check (pulseTick). */
 async function poll() {
-  if (!Portal.cloud || S.busy || document.hidden) return;
+  if (!Portal.cloud || S.busy || document.hidden) return false;
   const r = await api(campPath("characters") + (S.since ? "?since=" + encodeURIComponent(S.since) : ""));
   if (!r.ok) {
-    if (r.status === 403) { toast("You're no longer in this campaign"); localStorage.removeItem(CAMP_KEY); setTimeout(() => location.reload(), 1500); }
-    return;
+    if (r.status === 403) { toast("You're no longer in this campaign"); localStorage.removeItem(CAMP_KEY); setTimeout(() => location.reload(), 1500); return true; }
+    return false;
   }
-  if (S.busy) return; // a save started meanwhile; pick these up next time
+  if (S.busy) return false; // a save started meanwhile; pick these up next time
   S.since = r.data.now;
   let changed = false;
   for (const ch of r.data.characters) {
@@ -529,7 +609,7 @@ async function poll() {
     PCS.roster = PCS.roster.filter(x => x.id !== id); S.synced.delete(id); S.owners.delete(id); changed = true;
   }
   if (changed) { rerender(); syncTracker(); }
-  if (isDM() && location.hash === "#party") loadParty();
+  return true;
 }
 
 function rerender(force) {
@@ -544,18 +624,20 @@ document.addEventListener("focusout", () => setTimeout(() => { if (S.renderPendi
 
 /* ------------------------------------------------------------ homebrew (shared rules content) */
 async function loadHomebrew() {
-  if (!Portal.cloud) return;
+  if (!Portal.cloud) return true;
   const r = await api(campPath("homebrew"));
   if (r.ok && JSON.stringify(r.data) !== JSON.stringify(HB.list)) hbSet(r.data);
-  await loadHbReqs();
+  const q = await loadHbReqs();
+  return r.ok && q;
 }
 /* Homebrew requests (2026-11-26): a player's new or changed entry waits on the server until the DM approves it.
    The server keeps players to their own requests and lets only the DM approve; this only shows them. */
 async function loadHbReqs() {
-  if (!Portal.cloud) return;
+  if (!Portal.cloud) return true;
   const r = await api(campPath("hbrequests"));
-  if (!r.ok || !Array.isArray(r.data) || JSON.stringify(r.data) === JSON.stringify(S.hbReqs)) return;
-  S.hbReqs = r.data; hbReqsChanged();
+  if (!r.ok || !Array.isArray(r.data)) return false;
+  if (JSON.stringify(r.data) === JSON.stringify(S.hbReqs)) return true;
+  S.hbReqs = r.data; hbReqsChanged(); return true;
 }
 function hbReqsChanged() {
   if (location.hash === "#homebrew" && typeof renderHomebrew === "function") renderHomebrew();
@@ -633,11 +715,12 @@ async function hbDel(id) {
 
 /* ------------------------------------------------------------ DM: party tab */
 async function loadParty() {
-  if (!isDM()) return;
+  if (!isDM()) return true;
   const [m, a] = await Promise.all([api(campPath("members")), api(campPath("activity"))]);
   if (m.ok) S.members = m.data;
   if (a.ok) S.activity = a.data;
   renderParty();
+  return m.ok && a.ok;
 }
 
 function partyCard(c) {
@@ -804,27 +887,24 @@ async function publishShared() {
   }
 }
 async function loadShared() {
-  clearTimeout(S.sharedTimer);
-  if (!Portal.cloud || isDM()) return;
-  if (!document.hidden) {
-    const campaignId = S.camp?.id;
-    const r = await api(campPath("shared"));
-    if (campaignId !== S.camp?.id || !Portal.cloud || isDM()) return;
-    if (r.ok) {
-      const before = S.shared, after = r.data || {};
-      S.shared = after;
-      if (before.journal?.updatedAt !== after.journal?.updatedAt) {
-        const oldRules = before.journal?.data?.sourceRules, rules = after.journal?.data?.sourceRules;
-        if (JSON.stringify(oldRules) !== JSON.stringify(rules)) {
-          pcSelectsRefresh();
-          if (location.hash === "#compendium") compendiumSearch();
-        }
-        if (location.hash === "#journal") renderJournal();
-      }
-      if (before.turns?.updatedAt !== after.turns?.updatedAt) renderTurnBar();
+  if (!Portal.cloud || isDM()) return true;
+  if (document.hidden) return false;
+  const campaignId = S.camp?.id;
+  const r = await api(campPath("shared"));
+  if (campaignId !== S.camp?.id || !Portal.cloud || isDM()) return true;
+  if (!r.ok) return false;
+  const before = S.shared, after = r.data || {};
+  S.shared = after;
+  if (before.journal?.updatedAt !== after.journal?.updatedAt) {
+    const oldRules = before.journal?.data?.sourceRules, rules = after.journal?.data?.sourceRules;
+    if (JSON.stringify(oldRules) !== JSON.stringify(rules)) {
+      pcSelectsRefresh();
+      if (location.hash === "#compendium") compendiumSearch();
     }
+    if (location.hash === "#journal") renderJournal();
   }
-  S.sharedTimer = setTimeout(loadShared, S.shared.turns ? 5000 : 30000);
+  if (before.turns?.updatedAt !== after.turns?.updatedAt) renderTurnBar();
+  return true;
 }
 const JTYPE = { place: "Place", item: "Item", monster: "Creature", encounter: "Encounter", other: "Other" };
 function renderJournal() {
@@ -876,7 +956,6 @@ function shareRoll(c, e) {
 /* ------------------------------------------------------------ chat (DM <-> each player, and the players' party chat) */
 // S.chat.msgs is the API's list, newest first: { id, thread, fromName, body, at, mine, read }. A player's threads are
 // "dm" and "party"; the DM's are player ids (the server never sends the DM party messages).
-const POLL_CHAT_FAST = 3000;
 
 function chatOnScreen() {
   if (!S.chat.open) return null;
@@ -886,39 +965,28 @@ function chatOnScreen() {
 const chatUnread = thread => S.chat.msgs.filter(w => w.thread === thread && !w.mine && !w.read).length;
 
 async function loadChat() {
-  if (!Portal.cloud || !S.camp || document.hidden) return;
+  if (!Portal.cloud || !S.camp || S.chat.stopped) return true;
+  if (document.hidden) return false;
   const camp = S.camp.id;
   const r = await api(campPath("whispers"));
-  if (!S.camp || S.camp.id !== camp) return;
-  if (r.status === 403) { stopChat(); return; } // removed from the campaign: stop asking, quietly
-  if (!r.ok || !Array.isArray(r.data)) return;
+  if (!S.camp || S.camp.id !== camp) return true;
+  if (r.status === 403) { stopChat(); return true; } // removed from the campaign: stop asking, quietly
+  if (!r.ok || !Array.isArray(r.data)) return false;
   S.chat.msgs = r.data;
   const open = chatOnScreen();
   if (open) chatRead(open);
   showUnread();
   redrawChat();
+  return true;
 }
 function redrawChat() {
   if (isDM()) { if (location.hash === "#party") renderPartyChat(); }
   else if (location.hash === "#whispers") renderWhispers();
 }
 
-// Polls every 3 seconds while a conversation is on screen, every 8 otherwise, and not at all while the page is hidden.
-function startChat() {
-  clearTimeout(S.chat.timer);
-  S.chat.stopped = false;
-  const gen = ++S.chat.gen;
-  const tick = async () => {
-    if (gen !== S.chat.gen) return;
-    await loadChat();
-    if (S.chat.stopped || gen !== S.chat.gen) return;
-    S.chat.timer = setTimeout(tick, chatOnScreen() && !document.hidden ? POLL_CHAT_FAST : POLL_WHISPERS);
-  };
-  tick();
-}
-function stopChat() { S.chat.stopped = true; S.chat.gen++; clearTimeout(S.chat.timer); }
-const chatKick = () => { if (Portal.cloud && S.camp && !S.chat.stopped) startChat(); };
-document.addEventListener("visibilitychange", () => { if (!document.hidden) chatKick(); });
+// Chat is fetched when the change counter says so (pulseTick), and once when a conversation is opened.
+function stopChat() { S.chat.stopped = true; }
+const chatKick = () => { if (Portal.cloud && S.camp && !S.chat.stopped) loadChat(); };
 
 function chatRead(thread) {
   let any = false;
