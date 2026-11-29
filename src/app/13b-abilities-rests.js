@@ -880,10 +880,13 @@ function speciesConditionalSave(c,selection){
   return "";
 }
 function speciesConditionalCheck(c, selection){
-  const skill=selection==="rockyStealth"?"Stealth":"Perception";
+  const skill=["rockyStealth","naturalCoverHide","creatureCoverHide"].includes(selection)?"Stealth":"Perception";
   const entry=c.skills.find(s=>s.s===skill);
   const label=speciesCheckOptions(c).find(([key])=>key===selection)?.[1];
-  if(entry&&label)rollD20(c,label,entry.v,"check",entry.ab,{skill,speciesCheck:selection});
+  if(!entry||!label)return "That species check is unavailable.";
+  rollD20(c,label,entry.v,"check",entry.ab,{skill,speciesCheck:selection});
+  if(["naturalCoverHide","creatureCoverHide"].includes(selection))
+    return edOf(c)==="2024"?"Compare the Stealth check with DC 15; confirm other Hide requirements with the DM before recording the Invisible condition.":"Resolve the Hide attempt against the relevant Perception checks at the table.";
   return "";
 }
 function grappleEscapeRoll(c,skill){
@@ -1344,6 +1347,8 @@ function pcAbilities(c) {
   if(mark?.tools.length)add("Roll a dragonmark tool check","Ability check","Choose the tool, governing ability and confirmed proficiency; the dragonmark adds 1d4.",null,mark.feature);
   if(speciesCheckOptions(c).length)
     add("Roll a conditional species check","Ability check","Choose the situation that applies before rolling.",null,"Species");
+  if(ed==="2014"&&c.race==="Gnome"&&c.sub==="Forest Gnome"&&tr("Speak with Small Beasts")&&!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key)))
+    add("Speak with Small Beasts","Communication","Convey simple ideas using sounds and gestures to a beast of Small size or smaller. Confirm the creature and its response with the DM.",null,"Forest Gnome");
   if(ed==="2014"&&c.race==="Dwarf")
     add("Stonework History check","Ability check","When identifying the origin of stonework, make a History check with twice your proficiency bonus.",null,"Stonecunning");
   if(giantBuild(c)&&condOn(c,"grappled")&&!COND_INCAP.some(key=>condOn(c,key))&&!c.death?.dead)
@@ -2532,6 +2537,7 @@ const ACT = {
 
   "Roll a conditional species save":{kind:"instant",choices:speciesSaveOptions,use:speciesConditionalSave},
   "Roll a conditional species check":{kind:"instant",choices:speciesCheckOptions,use:speciesConditionalCheck},
+  "Speak with Small Beasts":{kind:"instant",choices:[["confirm","Confirm a Small or smaller beast that can perceive your sounds or gestures"]],use:()=>"Communicate a simple idea; the DM resolves the beast's understanding and response. No spell or resource is expended."},
   "Roll a dragonmark tool check":{kind:"instant",choices:c=>(legacyMarkChecks(c)?.tools||[]).flatMap(tool=>AB.flatMap(ab=>[0,1,2].map(p=>[JSON.stringify([tool,ab,p]),tool+" · "+AB_FULL[ab]+" · "+["untrained","proficient","expertise"][p]]))),use:(c,id)=>{
     const [tool,ab,p]=JSON.parse(id);
     if(!legacyMarkChecks(c)?.tools.includes(tool)||!AB.includes(ab)||![0,1,2].includes(p))return "Invalid tool check.";

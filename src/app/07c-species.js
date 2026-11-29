@@ -210,6 +210,13 @@ function speciesCheckOptions(c){
   const options=[];
   if(isScagLineage(c,"Gnome","Deep Gnome"))options.push(["rockyStealth","Stealth while hiding in rocky terrain"]);
   if(sunlightSensitive(c))options.push(["sunlitSight","Perception by sight when you or the subject is in direct sunlight"]);
+  if(!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key))){
+    const traits=raceInfo(edOf(c),c.race,c.sub).traits;
+    if(edOf(c)==="2014"&&c.race==="Elf"&&c.sub==="Wood Elf"&&traits.includes("Mask of the Wild"))
+      options.push(["naturalCoverHide","Mask of the Wild · confirm light natural obscurity"]);
+    if(c.race==="Halfling"&&traits.includes("Naturally Stealthy")&&(edOf(c)==="2024"||c.sub==="Lightfoot Halfling"))
+      options.push(["creatureCoverHide","Naturally Stealthy · confirm obscurity from a larger creature"]);
+  }
   return options;
 }
 function eladrinSeason(c){
@@ -401,14 +408,14 @@ const FEAT_DESC_2024 = {
   Trance: "You need no sleep and magic cannot put you to sleep. Finish a long rest by spending 4 hours in meditation while conscious. Track elapsed time at the table."
 };
 Object.assign(FEAT_DESC, {
-  "Dwarven Toughness": "+1 hit point per level (already included).", "Dwarven Armor Training": "Proficiency with light and medium armor.",
+  "Dwarven Toughness": "Increase your maximum hit points by 1 at character level 1 and by another 1 whenever you gain a character level, including multiclass levels. Included in maximum HP.", "Dwarven Armor Training": "Proficiency with light and medium armor.",
   "Elf Weapon Training": "Proficiency with longswords, shortswords, shortbows and longbows.", "High Elf Cantrip": "One wizard cantrip of your choice, cast with INT.",
   "Fleet of Foot": "Base walking speed of 35 ft (included).", "Mask of the Wild": "You may attempt to hide in light natural obscurity, including foliage, heavy rain, falling snow or mist. Confirm the surroundings and resolve the Hide attempt at the table.",
   "Superior Darkvision 120 ft": "See 120 ft in dim light as if bright, and in darkness in shades of grey.",
   "Sunlight Sensitivity": "Disadvantage on attacks and sight-based Perception in direct sunlight.",
   "Drow Magic": "Know Dancing Lights. At character level 3 gain one innate Faerie Fire cast, and at level 5 gain one innate Darkness cast. Recover each after a long rest; Charisma is the spellcasting ability.",
   "Drow Weapon Training": "Proficiency with rapiers, shortswords and hand crossbows.",
-  "Naturally Stealthy": "Hide even when only obscured by a creature larger than you.",
+  "Naturally Stealthy": "You may attempt to hide when the only obscurity is a creature at least one size larger than you. Confirm the situation and resolve the Hide attempt with the DM.",
   "Stout Resilience": "Advantage on saves against poison; resistance to poison damage.",
   "Natural Illusionist": "Minor Illusion cantrip, cast with INT.", "Speak with Small Beasts": "Use sounds and gestures to communicate simple ideas to beasts of Small size or smaller. Resolve their understanding and reactions with the DM; this does not grant a spell.",
   "Artificer's Lore": "For an Intelligence (History) check concerning a magical item, alchemical object or technological device, use twice your proficiency bonus in place of the normal proficiency contribution. Use the dedicated History action on the sheet.",

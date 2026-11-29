@@ -2,6 +2,10 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-core-situational-species", date: "2026-11-29", title: "Core species situational actions", go: "roster", items: [
+    "Original Wood Elves, Lightfoot Halflings and revised Halflings can use the conditional species check picker to roll Stealth for their special hiding situations. The DM confirms eligibility and success.",
+    "Original Forest Gnomes can record communication with Small or smaller beasts without spending a spell or resource. Dwarf toughness and halfling movement rules have clearer descriptions."
+  ] },
   { id: "2026-11-29-legacy-mark-spell-lists", date: "2026-11-29", title: "Legacy dragonmark spell lists", go: "roster", items: [
     "The five existing 2014 Eberron dragonmarks expand their spellcasting class lists without automatically preparing the extra spells. The Wizard spellbook recognizes these choices.",
     "Mark of Warding innate spells waive material components; the spell description and normal slot casts retain their own rules."

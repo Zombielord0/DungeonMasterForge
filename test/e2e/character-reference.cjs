@@ -1370,6 +1370,47 @@ const { chromium } = require("playwright");
     assert.equal(markSpellAudit.levelGate,0);
     assert.deepEqual([markSpellAudit.available,markSpellAudit.prepared,markSpellAudit.caster,markSpellAudit.removed,markSpellAudit.normal,markSpellAudit.revised],[true,true,"int",false,false,false]);
     console.log("PASS legacy dragonmark expanded class lists, innate material rules and edition isolation");
+    const coreSituationalSpeciesAudit=await page.evaluate(()=>{
+      const build=(ed,race,sub,level=5)=>pcEnsure(generateCharacter({seed:"CORE-SITUATIONAL-SPECIES",ed,race,sub:sub||"none",level,cls:"Fighter",bg:"Sage",subclass:"none",bonus:"fixed"}));
+      const hideCases=[build("2014","Elf","Wood Elf"),build("2014","Halfling","Lightfoot Halfling"),build("2024","Halfling",null)];
+      const hides=hideCases.map((c,i)=>{
+        const key=i===0?"naturalCoverHide":"creatureCoverHide";
+        const eligible=speciesCheckOptions(c).some(x=>x[0]===key);
+        const skill=c.skills.find(s=>s.s==="Stealth");ROLL.mode="normal";
+        const message=actRun(c,"Roll a conditional species check",key),last=c.rollLog?.[0];
+        return {eligible,message,bonus:last?.bonus,expected:skill.v,mode:last?.mode,hidden:!!c.conds?.invisible};
+      });
+      const excluded=[build("2014","Elf","High Elf"),build("2014","Halfling","Stout Halfling"),build("2024","Elf","Wood Elf")].map(c=>speciesCheckOptions(c).some(x=>["naturalCoverHide","creatureCoverHide"].includes(x[0])));
+      const halflings=[build("2014","Halfling","Stout Halfling"),build("2024","Halfling",null)];
+      const saves=halflings.map(c=>[speciesSaveSources(c,"wis","frightened"),speciesSaveSources(c,"wis",undefined),speciesSaveSources(c,"con","poison"),c.res.includes("poison")]);
+      const forest=build("2014","Gnome","Forest Gnome");
+      const communication=actRun(forest,"Speak with Small Beasts","confirm");
+      const illusion=spellPreparationSources(forest,"Minor Illusion","2014").find(g=>g.kind==="species");
+      const noCommunication=pcAbilities(build("2024","Gnome","Forest Gnome")).some(a=>a.name==="Speak with Small Beasts");
+      const tough= ["2014","2024"].map(ed=>{
+        const c=build(ed,"Dwarf",ed==="2014"?"Hill Dwarf":null,1);
+        const expected=x=>10+x.mods.con+(x.level-1)*(6+x.mods.con)+x.level;
+        const first=[c.hp,expected(c)];pcLevelTo(c,5);
+        return [first,[c.hp,expected(c)]];
+      });
+      const ancestry=["2014","2024"].flatMap(ed=>Object.entries(DRAGON_ANCESTRY).map(([name,rule])=>{
+        const c=build(ed,"Dragonborn",name);return [ed,name,c.ancestry===name,c.res.includes(rule.type)];
+      }));
+      const weapons=[["High Elf",["Longsword","Shortsword","Shortbow","Longbow"]],["Wood Elf",["Longsword","Shortsword","Shortbow","Longbow"]],["Drow",["Rapier","Shortsword","Hand Crossbow"]]].map(([sub,expected])=>[speciesWeaponTraining(build("2014","Elf",sub)),expected]);
+      return {hides,excluded,saves,communication,illusion:[illusion?.feature,illusion?.ab],noCommunication,tough,ancestry,weapons,
+        speed:raceInfo("2014","Elf","Wood Elf").speed,tiefling:build("2014","Tiefling",null).res.includes("fire")};
+    });
+    for(const h of coreSituationalSpeciesAudit.hides){assert.equal(h.eligible,true);assert.equal(h.bonus,h.expected);assert.equal(h.mode,"normal");assert.equal(h.hidden,false);assert.match(h.message,/DM|table/);}
+    assert.deepEqual(coreSituationalSpeciesAudit.excluded,[false,false,false]);
+    assert.deepEqual(coreSituationalSpeciesAudit.saves,[[["Brave"],[],["Stout Resilience"],true],[["Brave"],[],[],false]]);
+    assert.match(coreSituationalSpeciesAudit.communication,/No spell or resource/);
+    assert.deepEqual(coreSituationalSpeciesAudit.illusion,["Natural Illusionist","int"]);
+    assert.equal(coreSituationalSpeciesAudit.noCommunication,false);
+    for(const pair of coreSituationalSpeciesAudit.tough)for(const [actual,expected] of pair)assert.equal(actual,expected);
+    for(const row of coreSituationalSpeciesAudit.ancestry)assert.deepEqual(row.slice(2),[true,true],row.slice(0,2).join(" "));
+    for(const [actual,expected] of coreSituationalSpeciesAudit.weapons)assert.deepEqual(actual,expected);
+    assert.equal(coreSituationalSpeciesAudit.speed,35);assert.equal(coreSituationalSpeciesAudit.tiefling,true);
+    console.log("PASS core species situational actions, resistance, HP progression, weapon training and ancestry");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

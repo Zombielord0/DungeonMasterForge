@@ -284,7 +284,7 @@ const FEAT_DESC = {
   Stonecunning: "Double proficiency on History checks about stonework.", "Keen Senses": "Proficiency in Perception.",
   "Fey Ancestry": "Roll saves against being charmed with advantage; magic cannot put you to sleep.", Trance: "Instead of sleep, meditate for 4 hours while semiconscious, gaining the benefit of 8 hours of sleep. Resolve rest timing at the table.",
   Lucky: "Reroll natural 1s on attacks, checks and saves.", Brave: "Advantage on saves against being frightened.",
-  "Halfling Nimbleness": "Move through the space of any larger creature.", "Extra language": "Speak, read and write one extra language of your choice.",
+  "Halfling Nimbleness": "You may pass through a larger creature's occupied space. Apply normal movement costs and occupied-space restrictions; confirm the path with the DM.", "Extra language": "Speak, read and write one extra language of your choice.",
   "Gnome Cunning": "Advantage on INT, WIS and CHA saves against magic.", "Skill Versatility": "Proficiency in two skills of your choice.",
   "Relentless Endurance": "If damage reduces you to zero hit points without killing you outright, you may remain at 1 HP. After using this trait, finish a long rest before using it again.", "Savage Attacks": "Roll an extra weapon die on melee critical hits.",
   "Hellish Resistance": "Resistance to fire damage.", "Infernal Legacy": "Know Thaumaturgy. From character level 3, cast Hellish Rebuke at spell level 2; from level 5, cast Darkness. Each leveled spell has one innate cast, recovered after a long rest. Charisma governs these spells."
