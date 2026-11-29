@@ -23,8 +23,12 @@ function generateCharacter(o) {
   if (o.sub !== "none" && !sub && RB && RB.subs) {
     // Preserve the ordinary Half-Elf/Half-Orc when older callers omit lineage.
     // Explicit selection can use the Eberron alternatives; the random default must not silently apply them.
-    if(!(ed==="2014"&&["Half-Elf","Half-Orc"].includes(race)))
-      sub=makeRng("sub",o.seed).pick(o.campaign?campaignLineageChoices(ed,race):Object.keys(RB.subs));
+    if(!(ed==="2014"&&["Half-Elf","Half-Orc"].includes(race))){
+      const offered=o.campaign?campaignLineageChoices(ed,race):Object.keys(RB.subs);
+      // Dragonmark variants require an explicit selection; preserve the pre-Eberron Human RNG pool.
+      const ordinary=ed==="2014"&&race==="Human"?offered.filter(name=>RB.subs[name]?.src!=="erlw"):offered;
+      sub=ordinary.length?makeRng("sub",o.seed).pick(ordinary):null;
+    }
   }
   if (sub && !(RB?.subs && Object.hasOwn(RB.subs,sub))) sub = null;
   const R = raceInfo(ed, race, sub);

@@ -1453,7 +1453,7 @@ const { chromium } = require("playwright");
     console.log("PASS additional legacy dragonmark replacement traits, spell grants and reaction recovery");
     const finalLegacyMarks=await page.evaluate(()=>{
       const build=(race,sub,level=1,cls="Wizard",markPlus1="str")=>pcEnsure(generateCharacter({seed:"FINAL-LEGACY-MARKS",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none",bonus:"fixed",custom:{base:Object.fromEntries(AB.map(a=>[a,10])),markPlus1}}));
-      const cases=[["Half-Elf","Mark of Detection","wis","Detect Magic","Detect Thoughts"],["Human","Mark of Handling","wis","Animal Friendship","Calm Emotions"],["Human","Mark of Making","int","Magic Weapon","Elemental Weapon"],["Human","Mark of Passage","dex","Misty Step","Jump"]];
+      const cases=[["Half-Elf","Mark of Detection","wis","Detect Magic","Detect Thoughts"],["Human","Mark of Handling","wis","Animal Friendship","Calm Emotions"],["Human","Mark of Making","int","Magic Weapon","Identify"],["Human","Mark of Passage","dex","Misty Step","Jump"]];
       const marks=cases.map(([race,sub,ab,innate,extra])=>{
         const c=build(race,sub,3),sp=spellOf("2014",innate),source=spellPreparationSources(c,innate,"2014").find(g=>g.kind==="species");
         const K=spellCaster(c,sp,source.free,"2014"),S=spellOf("2014",extra),r=pcResources(c).find(r=>r.key===source.free);
@@ -1475,7 +1475,10 @@ const { chromium } = require("playwright");
       const regular=spellCaster(making,magic,"slot2","2014");
       making.sub="Standard Human";syncGrantedSpells(making);
       const normal=profInfo(making).tools.includes("Smith's tools (Artisan's Gift)");
-      return {marks,early:spellPreparationSources(detection,"See Invisibility","2014").length,see:[see?.ab,see?.noMaterial],handling:hs?.restriction,tool,selected,normal,slotOverride:!!regular.noConcentration,
+      const defaultHumans=Array.from({length:25},(_,i)=>generateCharacter({seed:"UNMARKED-"+i,ed:"2014",race:"Human",level:1,cls:"Fighter",bg:"Sage",subclass:"none"}).sub);
+      const elemental=spellOf("2014","Elemental Weapon");
+      const summary={listed:LEGACY_MARK_SPELLS["Mark of Making"][2].includes("Elemental Weapon"),blocked:!legacyMarkSpellList(build("Human","Mark of Making",5),{n:"Elemental Weapon",l:3,rulesSummary:true},"2014"),actualSummary:!!elemental?.rulesSummary};
+      return {defaultHumans,summary,marks,early:spellPreparationSources(detection,"See Invisibility","2014").length,see:[see?.ab,see?.noMaterial],handling:hs?.restriction,tool,selected,normal,slotOverride:!!regular.noConcentration,
         makingOverride:grant?.noConcentration,oldElfSkills:raceInfo("2014","Half-Elf","Mark of Detection").extraSkills};
     });
     for(const [i,m] of finalLegacyMarks.marks.entries()){
@@ -1486,6 +1489,8 @@ const { chromium } = require("playwright");
     assert.match(finalLegacyMarks.marks[1].restriction,/monstrosity/i);
     assert.deepEqual([finalLegacyMarks.marks[2].noConcentration,finalLegacyMarks.marks[2].duration,finalLegacyMarks.slotOverride,finalLegacyMarks.makingOverride],[true,"1 hour",false,true]);
     assert.equal(finalLegacyMarks.marks[3].speed,35);assert.equal(finalLegacyMarks.early,0);
+    assert.ok(finalLegacyMarks.defaultHumans.every(s=>["Standard Human","Variant Human"].includes(s)));
+    assert.ok(finalLegacyMarks.summary.listed&&finalLegacyMarks.summary.blocked);
     assert.deepEqual(finalLegacyMarks.see,["wis",true]);assert.match(finalLegacyMarks.handling,/normal spell targeting/);
     assert.deepEqual([finalLegacyMarks.tool,finalLegacyMarks.selected,finalLegacyMarks.normal,finalLegacyMarks.oldElfSkills],[true,1,false,0]);
     console.log("PASS remaining legacy dragonmark variants, selected ASI, tools and cast exceptions");
