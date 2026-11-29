@@ -1657,6 +1657,46 @@ const { chromium } = require("playwright");
     for(const [actual,expected] of officialMovementAudit.scag.map((v,i)=>[v,[{con:2,str:1},{dex:2,wis:1},{int:2,dex:1}][i]])){assert.deepEqual(actual[0],expected);assert.deepEqual(actual[1],expected);}
     assert.match(officialMovementAudit.age,/120 years/);
     console.log("PASS official supplemental movement, communication, ability increases and legacy Light");
+    const supplementalSpeciesAudit=await page.evaluate(()=>{
+      const build=(id,ed,cls="Fighter")=>{
+        const race=Object.keys(PC_RACES[ed]).find(key=>PC_RACES[ed][key]?.catalogEntry?.id===id&&PC_RACES[ed][key]?.catalogEntry?.book);
+        if(!race)throw Error("Missing catalog species "+id+" "+ed);
+        const sub=Object.keys(PC_RACES[ed][race].subs||{})[0]||"none";
+        return pcEnsure(generateCharacter({seed:"SUPPLEMENTAL-SENSES",ed,race,sub,level:1,cls,bg:"Sage",bonus:"fixed",subclass:"none"}));
+      };
+      const tome=[["alseid",60],["catfolk",60],["darakhul",60],["derro",120],["drow",120],["erina",60],["minotaur",60],["mushroomfolk",60],["satarre",60]];
+      const other=[["reference-efota-khoravar",60],["reference-efota-shifter",60],["reference-rthw-species-dhampir",60],["reference-rthw-species-hexblood",60],["reference-rthw-species-lupin",60],
+        ["reference-lfl-species-lorwyn-changeling",120],["reference-lfl-species-rimekin",60],["reference-wow-species-dracthyr",60],["reference-wow-species-draenei",60],["reference-wow-species-earthen",120],["reference-wow-species-forsaken",60],["reference-wow-species-goblin",60],["reference-wow-species-haranir",120],["reference-wow-species-pandaren",60],["reference-wow-species-troll",60],["reference-wow-species-vulpera",60],["reference-wow-species-worgen",60]];
+      const senses=[...tome.flatMap(([id,n])=>["2014","2024"].map(ed=>["book-toh_"+id,n,ed])),...other.map(([id,n])=>[id,n,"2024"])].map(([id,range,ed])=>{
+        const c=build(id,ed),reload=pcEnsure(JSON.parse(JSON.stringify(c)));pcLevelTo(reload,3);
+        return {id,ed,expected:"Darkvision "+range+" ft",senses:speciesSenses(c),reload:speciesSenses(reload),exported:sheetText(reload)};
+      });
+      const mechanic=["2014","2024"].map(ed=>{
+        const alseid=build("book-toh_alseid",ed),cat=build("book-toh_catfolk",ed),dar=build("book-toh_darakhul",ed),derro=build("book-toh_derro",ed),drow=build("book-toh_drow",ed),erina=build("book-toh_erina",ed),mino=build("book-toh_minotaur",ed),mush=build("book-toh_mushroomfolk",ed),gear=build("book-toh_gearforged",ed);
+        const attack=(c,name)=>{const a=pcAttacks(c).find(x=>x.name===name);return [a?.die,a?.type,a?.hit===c.mods.str+c.prof];};
+        const sunlight=[dar,derro,drow].map(c=>{c.speciesSunlight="target";return [rollState(c,"attack","str").dis.includes("Sunlight Sensitivity"),rollState(c,"check","wis",{skill:"Perception",speciesCheck:"sunlitSight"}).dis.includes("Sunlight Sensitivity"),rollState(c,"check","wis",{skill:"Perception"}).dis.includes("Sunlight Sensitivity")];});
+        const erinaMove=pcSpeed(erina).other;erina.conds={grappled:true};const stopped=pcSpeed(erina).other;
+        return {weapon:speciesWeaponTraining(alseid),alseidStealth:alseid.skills.find(s=>s.s==="Stealth").p,catSkills:["Perception","Stealth"].every(n=>cat.skills.find(s=>s.s===n).p),
+          moves:pcSpeed(alseid).other,attacks:[attack(cat,"Claws"),attack(dar,"Bite"),attack(mino,"Horns")],sunlight,
+          derro:[speciesSaveSources(derro,"con","spell"),speciesSaveSources(derro,"con","magic")],
+          drow:["int","wis","cha","con"].map(ab=>speciesSaveSources(drow,ab,"spell")),dar:[speciesSaveSources(dar,"wis","charmed"),speciesSaveSources(dar,"con","poisoned"),dar.res],
+          erina:[speciesSaveSources(erina,"con","poison"),erina.res,erinaMove,stopped],
+          mush:[speciesSaveSources(mush,"con","poison"),mush.skills.find(s=>s.s==="Survival").p],gear:speciesSaveSources(gear,"con","poisoned")};
+      });
+      return {senses,mechanic};
+    });
+    for(const x of supplementalSpeciesAudit.senses){assert.ok(x.senses.includes(x.expected),x.id+" "+x.ed+" initial");assert.ok(x.reload.includes(x.expected),x.id+" reload");assert.ok(x.exported.includes(x.expected),x.id+" export");}
+    for(const x of supplementalSpeciesAudit.mechanic){
+      assert.deepEqual(x.weapon,["Spear","Shortbow"]);assert.ok(x.alseidStealth&&x.catSkills);
+      assert.ok(x.moves.some(s=>s.includes("Quadruped"))&&x.moves.some(s=>s.includes("Woodfriend")));
+      assert.deepEqual(x.attacks,[["1d4","slashing",true],["1d4","piercing",true],["1d6","piercing",true]]);
+      assert.deepEqual(x.sunlight,Array.from({length:3},()=>[true,true,false]));
+      assert.deepEqual(x.derro,[["Eldritch Resilience"],[]]);assert.deepEqual(x.drow,[["Mind of Steel"],["Mind of Steel"],["Mind of Steel"],[]]);
+      assert.ok(x.dar[0].includes("Undead Resilience")&&x.dar[1].includes("Undead Resilience")&&x.dar[2].includes("necrotic")&&x.dar[2].includes("poison"));
+      assert.deepEqual(x.erina[0],["Hardy"]);assert.ok(x.erina[1].includes("poison")&&x.erina[2].some(s=>s.startsWith("Burrow 20 ft"))&&x.erina[3].some(s=>s.startsWith("Burrow 0 ft")));
+      assert.deepEqual(x.mush,[["Fungoid Form"],true]);assert.deepEqual(x.gear,["Construct Resilience"]);
+    }
+    console.log("PASS supplemental catalog senses, natural strikes, training and contextual saves");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

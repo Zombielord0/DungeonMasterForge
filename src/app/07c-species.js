@@ -260,7 +260,35 @@ function legacyMarkSpellList(c,s,ed){
   return (LEGACY_MARK_SPELLS[c.sub]?.[s.l-1]||[]).some(name=>[s.n,...(s.aliases||[])].some(n=>normalize(n)===normalize(name)));
 }
 const legacyRockGnome=c=>edOf(c)==="2014"&&c.race==="Gnome"&&c.sub==="Rock Gnome";
-const sunlightSensitive=c=>edOf(c)==="2014"&&(isScagLineage(c,"Dwarf","Duergar")||c.race==="Elf"&&c.sub==="Drow");
+// Source-qualified mechanical adapters only apply to the catalog printing, not a same-named homebrew.
+function tomeSpeciesTrait(c,id,trait){
+  const entry=PC_RACES[edOf(c)]?.[c.race]?.catalogEntry;
+  return entry?.book===true&&entry.src==="toh"&&entry.id==="book-toh_"+id&&
+    (entry.traits||[]).some(t=>t.n===trait);
+}
+const tomeSunlight=c=>["darakhul","derro","drow"].some(id=>tomeSpeciesTrait(c,id,"Sunlight Sensitivity"));
+const sunlightSensitive=c=>tomeSunlight(c)||edOf(c)==="2014"&&(isScagLineage(c,"Dwarf","Duergar")||c.race==="Elf"&&c.sub==="Drow");
+function catalogSpeciesDarkvision(entry){
+  if(!entry?.book||!["toh","wow","efota","lfl","rthw"].includes(entry.src))return 0;
+  // A range already recorded for this exact printing is usable even if the full trait is awaiting source review.
+  return Math.max(0,...(entry.traits||[]).filter(t=>/^(?:Superior )?Darkvision$/i.test(t.n)).map(t=>{
+    const match=String(t.d||"").match(/(?:dim light within|Distances:)\s*(60|120)\s+feet\b/i);
+    return match?Number(match[1]):0;
+  }));
+}
+function tomeSpeciesResistances(c){
+  return tomeSpeciesTrait(c,"darakhul","Undead Resilience")?["necrotic","poison"]:
+    tomeSpeciesTrait(c,"erina","Hardy")?["poison"]:[];
+}
+function tomeNaturalStrike(c){
+  const spec=tomeSpeciesTrait(c,"catfolk","Cat's Claws")?["Claws",4,"slashing"]:
+    tomeSpeciesTrait(c,"darakhul","Powerful Jaw")?["Bite",4,"piercing"]:
+    tomeSpeciesTrait(c,"minotaur","Natural Attacks")?["Horns",6,"piercing"]:null;
+  if(!spec)return null;
+  const [name,base,type]=spec,monk=clsLv(c,"Monk")>0,ab=monk&&c.mods.dex>c.mods.str?"dex":"str";
+  const sides=monk?Math.max(base,maDie(c)):base;
+  return {name,hit:c.mods[ab]+c.prof,die:"1d"+sides,mod:c.mods[ab],type,prof:true,melee:true,unarmed:true,ab,altNote:"Species natural weapon; unarmed strike"};
+}
 const SUNLIGHT_EXPOSURE={self:"Your character is in direct sunlight",target:"Only the attack target is in direct sunlight"};
 function speciesCheckOptions(c){
   const options=[];
@@ -313,7 +341,7 @@ function speciesSizeHTML(ed,race,selected,attribute){
 }
 const SPECIES_SAVE_CONTEXTS={
   charmed:"against being charmed",frightened:"against being frightened",
-  poisoned:"against being poisoned",poison:"against poison",magic:"against magic",
+  poisoned:"against being poisoned",poison:"against poison",magic:"against magic",spell:"against a spell",
   illusion:"against an illusion",paralyzed:"against being paralyzed"
 };
 function speciesSaveSources(c,ab,context,traits=raceInfo(edOf(c),c.race,c.sub).traits){
@@ -325,7 +353,17 @@ function speciesSaveSources(c,ab,context,traits=raceInfo(edOf(c),c.race,c.sub).t
   if(context==="poisoned"||context==="poison"&&ed==="2014"){
     for(const trait of ["Dwarven Resilience","Stout Resilience"])if(traits.includes(trait))sources.push(trait);
   }
-  if(context==="magic"&&ed==="2014"&&["int","wis","cha"].includes(ab)&&traits.includes("Gnome Cunning"))sources.push("Gnome Cunning");
+  if(["magic","spell"].includes(context)&&ed==="2014"&&["int","wis","cha"].includes(ab)&&traits.includes("Gnome Cunning"))sources.push("Gnome Cunning");
+  if(context==="spell"){
+    if(ab==="con"&&tomeSpeciesTrait(c,"derro","Eldritch Resilience"))sources.push("Eldritch Resilience");
+    if(["int","wis","cha"].includes(ab)&&tomeSpeciesTrait(c,"drow","Mind of Steel"))sources.push("Mind of Steel");
+  }
+  if(["charmed","poisoned"].includes(context)&&tomeSpeciesTrait(c,"darakhul","Undead Resilience"))sources.push("Undead Resilience");
+  if(["poisoned","poison"].includes(context)){
+    if(tomeSpeciesTrait(c,"erina","Hardy"))sources.push("Hardy");
+    if(tomeSpeciesTrait(c,"mushroomfolk","Fungoid Form"))sources.push("Fungoid Form");
+  }
+  if(context==="poisoned"&&tomeSpeciesTrait(c,"gearforged","Construct Resilience"))sources.push("Construct Resilience");
   return sources;
 }
 function speciesSaveOptions(c){
@@ -335,6 +373,7 @@ function speciesSaveOptions(c){
 }
 const giantBuild=c=>edOf(c)==="2024"&&c.race==="Goliath"&&c.traits?.includes("Powerful Build");
 function speciesWeaponTraining(c){
+  if(tomeSpeciesTrait(c,"alseid","Alseid Weapon Training"))return ["Spear","Shortbow"];
   if(edOf(c)!=="2014")return [];
   if(isLegacyGith(c,"Githyanki"))return ["Shortsword","Longsword","Greatsword"];
   if(c.race==="Dwarf")return ["Battleaxe","Handaxe","Light Hammer","Warhammer"];
@@ -366,7 +405,7 @@ function raceInfo(ed, race, sub) {
     if (S.replace) R.traits = R.traits.map(t => S.replace[t] || t);
     R.traits.push(...(S.traits || []));
   }
-  R.darkvision = Math.max(0, ...R.traits.map(darkvisionRange));
+  R.darkvision = Math.max(catalogSpeciesDarkvision(B.catalogEntry), ...R.traits.map(darkvisionRange));
   if (S?.darkvisionTint) R.darkvisionTint = S.darkvisionTint;
   return R;
 }

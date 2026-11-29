@@ -2,6 +2,10 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-supplemental-species", date: "2026-11-29", title: "Supplemental species senses and traits", go: "roster", items: [
+    "Recorded darkvision ranges now appear on character sheets and exports for supplemental catalog printings.",
+    "Tome of Heroes species gain source-specific natural attacks, training, conditional saves, sunlight sensitivity, and movement reminders. Unverified portions of incomplete catalog descriptions remain open."
+  ] },
   { id: "2026-11-29-species-movement", date: "2026-11-29", title: "Species movement and communication rules", go: "roster", items: [
     "Halfling sheets show their movement exception for larger creatures. Revised Air and Earth Genasi display their breathing and terrain rules with the original printing kept separate.",
     "Sea Elves have a dedicated Friend of the Sea communication action. Swimming speed alone no longer implies amphibious breathing."

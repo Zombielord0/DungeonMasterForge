@@ -396,6 +396,11 @@ function pcSpeed(c, A) {
     if (c.sub === "Earth Genasi") other.push(c.race===ELEMENTAL_EVIL_GENASI?"Earth or stone difficult terrain costs no extra movement (Earth Walk)":"Walking across difficult terrain on ground or a floor costs no extra movement (Earth Walk)");
   }
   if(halflingPassThrough(c,"Gargantuan"))other.push("Halfling Nimbleness: move through larger creatures' spaces; apply normal movement costs and do not end in an occupied space");
+  if(tomeSpeciesTrait(c,"alseid","Quadruped"))other.push("Quadruped: ladders and stairs are difficult terrain; squeeze through humanoid-sized access openings");
+  if(tomeSpeciesTrait(c,"alseid","Woodfriend"))other.push("Woodfriend: in forests, leave no tracks and know true north");
+  if(tomeSpeciesTrait(c,"erina","Digger"))other.push("Burrow "+(stop?0:20)+" ft (earth and sand only; not mud, ice or rock)");
+  if(tomeSpeciesTrait(c,"darakhul","Undead Vitality")||tomeSpeciesTrait(c,"gearforged","Construct Vitality"))other.push("No breathing required (species)");
+  if(tomeSpeciesTrait(c,"minotaur","Labyrinth Sense"))other.push("Labyrinth Sense: retrace a previously traveled path without a check");
   if(depths)other.push("Breathe underwater (Gift of the Depths)");
   if (ed === "2024" && characterSubclassLevel(c,"Rogue","Thief")>=3) other.push(`Climb ${sp} ft`);
   if (has("Unarmored Movement") && clsLv(c, "Monk") >= 9 && !A.bodyKind && !A.shieldOn) other.push("Run up walls and across liquids on your turn");
@@ -459,6 +464,8 @@ function pcAttacks(c) {
   }
   if (c.cls === "Monk") { const wm = Math.max(m.str, m.dex); out.push({ name: "Unarmed strike", hit: wm + c.prof, die: "1d" + maDie(c), mod: wm, type: "bludgeoning", prof: true, melee: true, unarmed: true, ab: m.dex > m.str ? "dex" : "str" }); }
   else if (!out.length) out.push({ name: "Unarmed strike", hit: m.str + c.prof, die: "", mod: 1 + m.str, type: "bludgeoning", prof: true, melee: true, unarmed: true, ab: "str" });
+  const natural=tomeNaturalStrike(c);
+  if(natural)out.push(natural);
   if (characterSubclassLevel(c,"Rogue","Soulknife")>=3) {
     const bm = Math.max(m.str, m.dex), ab = m.dex > m.str ? "dex" : "str";
     out.push({ name: "Psychic Blade", hit: bm + c.prof, die: "1d6", mod: bm, type: "psychic", altNote: "thrown 60 ft"+(ed==="2024"?"; Vex; opportunity attack eligible":""), prof: true, melee: true, ab });
