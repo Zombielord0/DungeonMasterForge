@@ -40,8 +40,8 @@ function clearUnsupportedAttunement(item, edition) {
 function characterPartyActions(c) {
   const localAdd = exclude => `<div class="pc-actions"><select class="campSelect" id="rcCamp" aria-label="Campaign" data-exclude-camp="${esc(exclude || "")}"></select><button class="btn primary sm" type="button" data-ra="camp">+ Add to ${exclude ? "another Tracker" : "campaign"} party</button></div>`;
   if (!window.Portal?.cloud) return localAdd();
-  if (pcIsDraft(c)) return "";
-  const joined = Portal.inParty(c.id), tracker = Portal.linkedTrackerId(), name = Portal.campName();
+  if (pcIsDraft(c) || typeof Portal.changeParty !== "function") return "";
+  const joined = Portal.inParty(c.id), tracker = Portal.linkedTrackerId?.(), name = Portal.campName();
   return `<div class="pc-actions">
     <span class="muted">${joined ? `In the ${esc(name)} party` : `Private sheet · ${esc(name)}`}</span>
     <button class="btn ${joined ? "" : "primary "}sm" type="button" data-ra="${joined ? "leaveParty" : "joinParty"}">${joined ? "Remove from campaign party" : "+ Add to campaign party"}</button>

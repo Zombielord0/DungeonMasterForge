@@ -2717,7 +2717,7 @@ function actTargets(c) {
   const openFight = FIGHT.eid && findEnc(Store.get(activeId), FIGHT.eid);
   const camps = openFight ? linked.filter(k => k.id === activeId) : linked;
   const ids = new Set([c.id, ...camps.flatMap(k => k.party.map(p => p.pcId))]);
-  if (window.Portal?.cloud && !Portal.isDM() && Portal.inParty(c.id)) {
+  if (window.Portal?.cloud && !Portal.isDM() && Portal.inParty?.(c.id)) {
     for (const p of PCS.roster) if (Portal.inParty(p.id)) ids.add(p.id);
   }
   const pcs = PCS.roster.filter(p => ids.has(p.id)).map(p => ({ id: "pc:" + p.id, label: `${p.name}${p.id === c.id ? " (you)" : ""} · ${p.hpCur ?? p.hp}/${p.hp} HP${+p.hpTemp ? ` +${p.hpTemp} temp` : ""}`, self: p.id === c.id }));

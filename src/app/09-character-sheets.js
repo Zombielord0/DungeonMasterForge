@@ -93,7 +93,7 @@ function keepPC() {
 function addPCToCampaign(id, p = currentPC) {
   if (!p) { toast("Forge a character first"); return; }
   const c = Store.get(id); if (!c) { toast("Create a campaign first (Campaign Tracker)"); return; }
-  if (window.Portal?.linkedTrackerId() === id) return Portal.changeParty(p, true);
+  if (window.Portal?.linkedTrackerId?.() === id && Portal.changeParty) return Portal.changeParty(p, true);
   c.party = c.party || [];
   const notes = sheetText(p).split("\n").slice(1).join("\n"), ex = c.party.find(x => x.pcId === p.id);
   if (ex) Object.assign(ex, { name: p.name, cls: `${p.race} ${p.cls}`, level: p.level, notes });

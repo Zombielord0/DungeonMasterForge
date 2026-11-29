@@ -778,7 +778,7 @@ campMain.addEventListener("click", async e => {
     const k = dl.dataset.del, id = dl.dataset.id;
     const it = (c[k] || []).find(x => x.id === id);
     const label = it && (it.name || it.title || it.item) ? `“${it.name || it.title || it.item}”` : "this entry";
-    const sheet = k === "party" && it?.pcId && window.Portal?.linkedTrackerId() === c.id && PCS.roster.find(p => p.id === it.pcId);
+    const sheet = k === "party" && it?.pcId && window.Portal?.changeParty && Portal.linkedTrackerId?.() === c.id && PCS.roster.find(p => p.id === it.pcId);
     if (sheet) {
       if (await confirmBox("Remove from party?", `Remove ${label} from this campaign's party? The sheet stays saved in Characters.`, "Remove")) await Portal.changeParty(sheet, false);
       return;
