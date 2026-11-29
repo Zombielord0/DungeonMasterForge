@@ -2671,13 +2671,15 @@
           "name": "Hunger for Flesh",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; darakhulHungerAudit: daily record, starvation, self-healing and long-rest restriction, recovery meal, short-rest recovery, persistence; time, exceptional healing and food adjudication remain manual."
         },
         {
           "name": "Imperfect Undeath",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; darakhulHungerAudit: passive ability guidance present; targeting, resurrection and transformation remain manual."
         },
         {
           "name": "Powerful Jaw",
@@ -2704,7 +2706,8 @@
           "name": "Undead Vitality",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; tomeVitalityAudit: six-hour rest label, dormant Perception disadvantage, reload and long-rest cleanup."
         },
         {
           "name": "Heritage Subrace",
@@ -2725,7 +2728,8 @@
           "name": "Derro Heritage",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; calculatingInsanityAudit: 2014 Charisma cantrip/bonus-action grant; legacy 2024 manual cast, uses and rest recovery."
         }
       ]
     },
@@ -2820,7 +2824,8 @@
           "name": "Halfling Heritage",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; tomeFeyAudit: Ill Fortune action, confirmed miss damage formula and lineage isolation; attacker reroll remains manual."
         }
       ]
     },
@@ -2835,7 +2840,8 @@
           "name": "Human/Half-Elf Heritage",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; tomeProficiencyAudit: two skills and tool selection, reload, removal and base skill preservation; ability-score choice remains open."
         }
       ]
     },
@@ -2997,7 +3003,8 @@
           "name": "Fey Ancestry",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; tomeFeyAudit: charmed save and cause-specific magical sleep protection including fight conditions; unspecified causes remain manual."
         },
         {
           "name": "Mind of Steel",
@@ -3026,7 +3033,8 @@
           "name": "Delver",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; tomeProficiencyAudit and tomeMartialAudit: skill, tool, martial proficiency, light armor and persistence/removal; insect communication and ability-score choice remain open."
         }
       ]
     },
@@ -3093,7 +3101,8 @@
           "name": "Keen Senses",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; tomeVitalityAudit: Perception proficiency on creation, reload and leveling."
         },
         {
           "name": "Digger",
@@ -3121,13 +3130,15 @@
           "name": "Construct Vitality",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; tomeVitalityAudit: six-hour rest label, dormant Perception disadvantage, reload and long-rest cleanup."
         },
         {
           "name": "Living Construct",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; darakhulHungerAudit: passive guidance; construct-targeting, soul gem and resurrection adjudication remain manual."
         },
         {
           "name": "Race Chassis",
@@ -3148,7 +3159,8 @@
           "name": "Dwarf Chassis",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; tomeMartialAudit: two martial choices, light/medium armor and persistence/removal; Always Armed not covered by this run."
         }
       ]
     },
@@ -3179,7 +3191,8 @@
           "name": "Human Chassis",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; gearAcumenAudit: skill and tool choices, expertise, reload, invalid reaction rejection, confirmed roll correction and short-rest recharge."
         }
       ]
     },
@@ -3230,7 +3243,8 @@
           "name": "Labyrinth Sense",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; tomeVitalityAudit: navigation guidance in calculated speed panel; actual navigation remains manual."
         }
       ]
     },
@@ -3467,13 +3481,15 @@
           "name": "Fey Ancestry",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; khoravarGiftAudit: advantage for charmed but not frightened saves."
         },
         {
           "name": "Fey Gift",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; khoravarGiftAudit: Friends default, long-rest-gated replacement, reload and short-rest rejection."
         },
         {
           "name": "Lethargy Resilience",
@@ -3486,7 +3502,8 @@
           "name": "Skill Versatility",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; khoravarSkillAudit: initial skill, long-rest replacement by tool, reload, preserved base proficiencies and lockout."
         }
       ]
     },
@@ -3530,7 +3547,8 @@
           "name": "Beasthide",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; revisedTransformAudit: additional temporary HP, +1 AC, reload, expiration and rest recovery; primary source comparison outstanding."
         }
       ]
     },
@@ -3545,7 +3563,8 @@
           "name": "Longtooth",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; revisedTransformAudit: bite damage, attack modifier, temporary HP, reload/expiration and recharge; primary source comparison outstanding."
         }
       ]
     },
@@ -3560,7 +3579,8 @@
           "name": "Swiftstride",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; revisedTransformAudit: speed increase, reload/expiration and recharge; movement reaction manual and primary source comparison outstanding."
         }
       ]
     },
@@ -3598,14 +3618,14 @@
           "level": 1,
           "sourceReview": "catalog_inventory",
           "runtimeReview": "partial_browser_coverage",
-          "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies calculated AC source; armor removal protection remains open."
+          "evidence": "GitHub Actions 46315521363 (67e0e47); revisedDefenseAudit +1 AC; warforgedProtectionAudit forced/voluntary removal predicate and death; full gear enforcement remains manual."
         },
         {
           "name": "Sentry’s Rest",
           "level": 1,
           "sourceReview": "catalog_inventory",
           "runtimeReview": "partial_browser_coverage",
-          "evidence": "GitHub Actions 46310945448 (ebbc453); revisedTransformAudit: Six-hour long-rest duration and sheet reminder; magical sleep protection not yet tested."
+          "evidence": "GitHub Actions 46315521363 (67e0e47); revisedTransformAudit six-hour rest and warforgedProtectionAudit cause-specific magical sleep protection, fight rejection."
         },
         {
           "name": "Specialized Design",
@@ -3618,7 +3638,8 @@
           "name": "Tireless",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; warforgedProtectionAudit: specific exhaustion causes, other causes allowed, fight rejection and Ranger action isolation."
         }
       ]
     },
@@ -4231,7 +4252,8 @@
           "name": "Cold Resistance",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; revisedDefenseAudit: cold resistance on creation, reload and level-up; source review outstanding."
         },
         {
           "name": "Darkvision",
@@ -4331,7 +4353,8 @@
           "name": "Fire Resistance",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; revisedDefenseAudit: fire resistance on creation, reload and level-up; source review outstanding."
         },
         {
           "name": "Nose for Trouble",

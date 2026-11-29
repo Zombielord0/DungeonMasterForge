@@ -428,6 +428,7 @@ spFiltersSync();
     if (t.dataset.rcoin) { c.coins[t.dataset.rcoin] = Math.max(0, +t.value || 0); pcACApply(c); const sl = $("#rcSpeedLine"); if (sl) sl.innerHTML = rcSpeedLine(c); const sp = $('[data-rf="speed"]', main); if (sp && !c.speedManual) sp.value = c.speed; pcPersist(); return; }
     if (t.dataset.rinv) {
       const i = c.inv.find(x => x.id === t.dataset.iid); if (!i) return; const f = t.dataset.rinv;
+      if(gearIntegratedItem(c,i.id)&&["qty","n"].includes(f)){t.value=i[f];toast("Remove the integrated weapon using Always Armed before editing this item.");return;}
       if((i.artificerOrigin||i.artificerInfusion)&&["qty","n"].includes(f)){t.value=i[f];toast("Artificer-created and infused items are individual objects. Use the class feature to change them.");return;}
       if(f==="attuned"&&t.checked&&!i.attuned&&artificerAttunedCount(c)>=artificerAttunementLimit(c)){t.checked=false;toast("Attunement limit reached.");return;}
       i[f] = f === "attuned" || f === "eq" ? t.checked : f === "qty" ? Math.max(0, +t.value || 0) : t.value;
@@ -520,7 +521,7 @@ spFiltersSync();
       (again && !again.disabled ? again : document.querySelector(`#rosterMain [data-rmove][data-iid="${CSS.escape(it.id)}"]:not([disabled])`))?.focus({ preventScroll: true });
       return;
     }
-    const dl = t.closest("[data-rdel]"); if (dl) { c.inv = c.inv.filter(i => i.id !== dl.dataset.rdel); renderRosterMain(); pcPersist(); return; }
+    const dl = t.closest("[data-rdel]"); if (dl) { if(gearIntegratedItem(c,dl.dataset.rdel)){toast("Remove the integrated weapon from your arm first.");return;} c.inv = c.inv.filter(i => i.id !== dl.dataset.rdel); renderRosterMain(); pcPersist(); return; }
     const sb = t.closest("[data-spells]"); if (sb) { const [cl, mx, ca] = sb.dataset.spells.split("|"); SP.target = c.id; openSpellsFor(cl, +mx, ca === "1"); return; }
     const pb = t.closest("[data-prep]"); if (pb) { const s = spFind(pb.dataset.prep), on = togglePrep(c, s, pb.dataset.prep.split("-")[0]); pb.textContent = on ? "✓ Prepared" : "+ Prepare"; pb.classList.toggle("primary", !on); pcChanged(c); return; }
     const ub = t.closest("[data-unprep]"); if (ub) { const [ed, ...rest] = ub.dataset.unprep.split("|"), n = rest.join("|"); c.prepared = c.prepared.filter(x => x.src || x.ed !== ed || x.n !== n); pcChanged(c); renderPrepList(c, "rc"); }

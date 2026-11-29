@@ -850,7 +850,33 @@ function darakhulHungerRecord(c,choice){
   if(choice==="feast"){state.fed=true;state.blocked=false;return "Recorded 10 pounds of raw meat consumed over at least one hour. Healing and exhaustion recovery are available again; existing exhaustion is not removed by the meal.";}
   return "";
 }
+function gearIntegratedEligible(c,i){
+  if(!tomeLineage(c,"gearforged","Dwarf Chassis")||!i||Number(i.qty)!==1)return false;
+  const w=eqWeaponOf(i,edOf(c));
+  return !!w&&eqProficient(c,w)&&!(w.st||[]).some(([k,v])=>k==="Properties"&&/two[- ]handed/i.test(v));
+}
+function gearIntegratedArms(c){
+  if(!tomeLineage(c,"gearforged","Dwarf Chassis"))return {};
+  const out={};
+  for(const arm of ["left","right"]){const id=c.tomeIntegratedArms?.[arm];if(id&&!Object.values(out).includes(id)&&gearIntegratedEligible(c,(c.inv||[]).find(i=>i.id===id)))out[arm]=id;}
+  return out;
+}
+function gearIntegratedItem(c,id){return Object.values(gearIntegratedArms(c)).includes(id);}
+function gearIntegrationChoices(c){
+  const arms=gearIntegratedArms(c);
+  return ["left","right"].flatMap(arm=>(c.inv||[]).filter(i=>gearIntegratedEligible(c,i)&&!Object.values(arms).includes(i.id)).map(i=>[JSON.stringify([arm,i.id]),"Confirm rest: "+i.n+" → "+arm+" arm"]));
+}
+function gearIntegrate(c,choice){
+  if(!gearIntegrationChoices(c).some(([id])=>id===choice))return "Integration unavailable.";
+  const [arm,id]=JSON.parse(choice);c.tomeIntegratedArms={...gearIntegratedArms(c),[arm]:id};
+  pcRecompute(c);return "Integrated into "+arm+" arm. Confirm the short or long rest at the table.";
+}
+function gearRemoveIntegration(c,arm){
+  const arms=gearIntegratedArms(c);if(!arms[arm])return "No integrated item in that arm.";
+  delete arms[arm];c.tomeIntegratedArms=arms;pcRecompute(c);return "Integrated weapon removed using an action; it remains in your inventory.";
+}
 function syncSpeciesForm(c){
+  if(c.tomeIntegratedArms)c.tomeIntegratedArms=gearIntegratedArms(c);
   if(!tomeSpeciesTrait(c,"darakhul","Hunger for Flesh"))delete c.tomeHunger;
   for(const name of Object.keys(SPECIES_FORMS))if(c.active?.[name]&&!speciesFormActive(c,name))delete c.active[name];
   if(!aasimarTransformation(c))delete c.revelationTurn;
@@ -1206,6 +1232,15 @@ function pcAbilities(c) {
       else add("Begin next Charge turn","Start of your turn","Confirm a new turn before making another Charge.",null,"Minotaur");
     }
     if(tomeLineage(c,"gearforged","Gnome Chassis")&&c.hpCur!==""&&c.hpCur!=null&&+c.hpCur<c.hp/2)add("Quick Fix","Bonus action","While below half maximum HP, gain "+prof+" temporary HP; existing temporary HP does not stack.","tomeQuickFix","Gnome Chassis");
+    if(tomeLineage(c,"gearforged","Dwarf Chassis")){
+      const arms=gearIntegratedArms(c);
+      add("Always Armed","Passive",Object.entries(arms).map(([arm,id])=>arm+" arm: "+((c.inv||[]).find(i=>i.id===id)?.n||"weapon")).join("; ")||"No integrated weapons. Integrate up to one proficient, non-two-handed weapon in each arm during a rest.",null,"Dwarf Chassis");
+      if(gearIntegrationChoices(c).length)add("Integrate weapon","Short or long rest","Confirm a rest to integrate or replace an eligible individual inventory weapon. Equip or unequip to draw or sheathe; a drawn weapon occupies that hand.",null,"Dwarf Chassis");
+      if(Object.keys(arms).length){
+        add("Remove integrated weapon","Action","Remove the weapon from an arm without deleting it from inventory. Integrated weapons cannot be forcibly disarmed; resolve external effects at the table.",null,"Dwarf Chassis");
+        add("Conceal integrated weapon","Ability check","Confirm a Sleight of Hand check specifically to conceal an integrated weapon.",null,"Dwarf Chassis");
+      }
+    }
     if(tomeLineage(c,"gearforged","Human Chassis")){
       add("Inspired Ingenuity","Reaction","After rolling 9 or lower on an ability check, change that d20 result to 10. Confirm the original roll and resolve the corrected check.", "tomeInspiredIngenuity","Human Chassis");
       if(gearAcumenExpertise(c).startsWith("tool:"))add("Adaptable Acumen tool check","Ability check","Choose the ability for "+gearAcumenExpertise(c).slice(5)+"; add twice your proficiency bonus.",null,"Human Chassis");
@@ -2248,6 +2283,12 @@ const ACT = {
     return "Treat the confirmed save as successful. Recover after "+c.efotaLethargyRests+" long rest(s).";
   }},
 
+  "Integrate weapon":{kind:"instant",choices:gearIntegrationChoices,use:gearIntegrate},
+  "Remove integrated weapon":{kind:"instant",choices:c=>Object.keys(gearIntegratedArms(c)).map(arm=>[arm,arm+" arm"]),use:gearRemoveIntegration},
+  "Conceal integrated weapon":{kind:"instant",choices:[["confirm","Confirm concealment of an integrated weapon"]],use:c=>{
+    const skill=c.skills.find(s=>s.s==="Sleight of Hand"),r=rollD20(c,"Conceal integrated weapon",skill?.v??c.mods.dex,"check","dex",{skill:"Sleight of Hand",speciesCheck:"integratedConceal",proficient:!!skill?.p});
+    return r.fail?"Check automatically fails.":"Sleight of Hand: "+r.total+".";
+  }},
   "Inspired Ingenuity":{kind:"instant",choices:()=>Array.from({length:9},(_,i)=>[String(i+1),"Confirm original d20: "+(i+1)]),use:(c,ch)=>{
     const increase=10-Number(ch);return "Treat the confirmed d20 as 10: increase that ability check total by "+increase+". Other modifiers remain unchanged.";
   }},

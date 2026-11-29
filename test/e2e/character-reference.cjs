@@ -1986,6 +1986,24 @@ const { chromium } = require("playwright");
     });
     for(const r of gearAcumenAudit)for(const [k,v] of Object.entries(r))if(k!=="ed")assert.ok(v,r.ed+" "+k);
     console.log("PASS Gearforged Human Chassis skill/tool expertise and Inspired Ingenuity");
+    const gearAlwaysArmedAudit=await page.evaluate(()=>{
+      return ["2014","2024"].map(ed=>{
+        const race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="book-toh_gearforged");
+        const c=pcEnsure(generateCharacter({seed:"ALWAYS-ARMED",ed,race,sub:"Dwarf Chassis",level:5,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));pcInvUpgrade(c);
+        c.inv=[{id:"arm-a",n:"Dagger",qty:1,eq:true},{id:"arm-b",n:"Longsword",qty:1,eq:true},{id:"arm-c",n:"Greatsword",qty:1,eq:true},{id:"arm-stack",n:"Dagger",qty:2,eq:false}];
+        const pick=(arm,id)=>JSON.stringify([arm,id]);
+        const options=gearIntegrationChoices(c),filtered=!options.some(([id])=>id.includes("arm-c")||id.includes("arm-stack"));
+        actRun(c,"Integrate weapon",pick("left","arm-a"));actRun(c,"Integrate weapon",pick("right","arm-b"));
+        const copy=pcEnsure(JSON.parse(JSON.stringify(c))),arms=gearIntegratedArms(copy),persisted=arms.left==="arm-a"&&arms.right==="arm-b"&&gearIntegratedItem(copy,"arm-a");
+        const adv=rollState(copy,"check","dex",{skill:"Sleight of Hand",speciesCheck:"integratedConceal"}).adv.includes("Always Armed");
+        const normal=!rollState(copy,"check","dex",{skill:"Sleight of Hand"}).adv.includes("Always Armed");
+        pcRest(copy,"short");const retained=gearIntegratedItem(copy,"arm-b");actRun(copy,"Remove integrated weapon","left");
+        const removed=!gearIntegratedItem(copy,"arm-a")&&copy.inv.some(i=>i.id==="arm-a");
+        return {ed,filtered,persisted,adv,normal,retained,removed};
+      });
+    });
+    for(const r of gearAlwaysArmedAudit)for(const [k,v] of Object.entries(r))if(k!=="ed")assert.ok(v,r.ed+" "+k);
+    console.log("PASS Gearforged Always Armed integrated inventory and concealment");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"
