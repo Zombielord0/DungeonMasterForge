@@ -650,6 +650,11 @@ function syncGrantedSpells(c) {
       return freeCast(spell);
     });
   }
+  if(ed==="2014"&&tomeLineage(c,"darakhul","Derro Heritage")){
+    const source={...subSpecies,book:"toh",feature:"Calculating Insanity",ab:"cha",innate:true};
+    add({1:["True Strike"]},level,source,()=>({}),0,publishedGenasiSpell);
+    add({1:["True Strike"]},level,{...source,feature:"Calculating Insanity (bonus action)"},()=>({free:"tomeCalculatingInsanity",uses:"charisma",castingTime:"Bonus action",sharedResource:"Calculating Insanity · True Strike (bonus action)"}),0,publishedGenasiSpell);
+  }
   if(revisedEberronSpecies(c,"khoravar"))add({1:[feyGiftCantrip(c)]},level,{...species,feature:"Fey Gift"},()=>({}),0);
   else add(race?.alwaysPrepared, level, species);
   add(lineage?.alwaysPrepared, level, subSpecies);

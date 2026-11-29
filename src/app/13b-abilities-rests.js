@@ -1040,6 +1040,7 @@ function pcResources(c) {
   if(tomeLineage(c,"darakhul","Dragonborn Heritage"))add("tomeCorruptedBite","Corrupted Bite",1,"long");
   if(tomeLineage(c,"darakhul","Trollkin Heritage"))add("tomeRegenerativeBite","Regenerative Bite",1,"long");
   if(tomeLineage(c,"gearforged","Gnome Chassis"))add("tomeQuickFix","Quick Fix",1,"short");
+  if(tomeLineage(c,"darakhul","Derro Heritage")&&!R.some(r=>r.key==="tomeCalculatingInsanity"))add("tomeCalculatingInsanity","Calculating Insanity",Math.max(1,m.cha),"long");
   add("hd", `Hit dice (${[...new Set(c.hdList || [c.hd])].map(d => "d" + d).join(" + ")})`, TLV, "hd");
   if (ed==="2024"&&clsLv(c,"Death Knight")) add("deathCoil", "Death Coil dice", Math.max(1,1+m.cha), "long");
   if (has("Runic Smite")) add("freeRuneStrike", "Free Rune Strike", 1, "long");
@@ -1184,6 +1185,7 @@ function pcAbilities(c) {
     }
     if(tomeLineage(c,"gearforged","Gnome Chassis")&&c.hpCur!==""&&c.hpCur!=null&&+c.hpCur<c.hp/2)add("Quick Fix","Bonus action","While below half maximum HP, gain "+prof+" temporary HP; existing temporary HP does not stack.","tomeQuickFix","Gnome Chassis");
     if(tomeLineage(c,"gearforged","Kobold Chassis"))add("Clutch Aide","Bonus action","Take the Help action; resolve the eligible recipient and task at the table.",null,"Kobold Chassis");
+    if(tomeLineage(c,"darakhul","Derro Heritage")&&!c.armorUntrained&&!isActive(c,"Rage")&&(ed==="2024"||c.prepared?.some(p=>p.n==="True Strike"&&p.reference&&p.sources?.some(s=>s.free==="tomeCalculatingInsanity"))))add("Record Calculating Insanity","Bonus action","Use Charisma and the original 2014 True Strike rules. Record a bonus-action cast resolved at the table; the 2024 spell has a different effect.", "tomeCalculatingInsanity","Derro Heritage");
     if(tomeLineage(c,"darakhul","Halfling Heritage"))add("Ill Fortune","When attacked","When an attacker rolls a natural 20 against you, it must reroll and use the new roll. If that attack misses, it takes "+Math.max(2,2*m.con)+" necrotic damage.",null,"Halfling Heritage");
     if(tomeLineage(c,"darakhul","Dragonborn Heritage"))add("Corrupted Bite","Bonus action","Make one bite attack. On hit, add "+TLV+" necrotic damage. The use is spent even if the attack misses.","tomeCorruptedBite","Dragonborn Heritage");
     if(tomeLineage(c,"darakhul","Trollkin Heritage"))add("Regenerative Bite","Action","Make a bite attack against a non-undead, non-construct creature. On hit, heal half the damage actually dealt, rounded down (minimum 1).","tomeRegenerativeBite","Trollkin Heritage");
@@ -2224,6 +2226,7 @@ const ACT = {
     const gained=giveTemp(c,c.prof);
     return gained?"Gain "+c.prof+" temporary HP.":"Keep your existing "+c.hpTemp+" temporary HP.";
   }},
+  "Record Calculating Insanity":{kind:"instant",choices:[["cast","Confirm casting legacy True Strike"]],use:()=>"Legacy True Strike cast recorded. Resolve its concentration and advantage using the original spell rules."},
   "Ill Fortune":{kind:"instant",choices:[["reroll","Confirm attacker rolled a natural 20"],["miss","Confirm the required reroll missed"]],use:(c,ch)=>ch==="miss"?{title:"Ill Fortune",kind:"damage",amount:Math.max(2,2*c.mods.con),msg:"Necrotic damage to the attacker after the confirmed missed reroll."}:"The attacker rerolls its attack and must use the new result. Resolve the reroll with the original attack modifiers; if it misses, record Ill Fortune damage."},
   "Clutch Aide":{kind:"instant",choices:[["help","Confirm a legal Help action"]],use:()=>"Help as a bonus action; resolve its target and benefit using the applicable edition."},
   "Corrupted Bite":{kind:"instant",choices:[["attack","Make bonus-action bite attack"]],use:c=>tomeBiteAttack(c,"Corrupted Bite")+" On a hit, add "+totalLv(c)+" necrotic damage."},

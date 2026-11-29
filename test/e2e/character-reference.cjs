@@ -1917,6 +1917,17 @@ const { chromium } = require("playwright");
     });
     for(const x of tomeFeyAudit)for(const [key,value] of Object.entries(x))if(key!=="ed")assert.ok(value,x.ed+" "+key);
     console.log("PASS Tome of Heroes Drow Fey Ancestry and Halfling Heritage Ill Fortune");
+    const calculatingInsanityAudit=await page.evaluate(()=>{
+      const build=(ed,sub)=>{const race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="book-toh_darakhul");return pcEnsure(generateCharacter({seed:"CALCULATING-INSANITY",ed,race,sub,level:5,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      const legacy=build("2014","Derro Heritage"),modern=build("2024","Derro Heritage"),other=build("2014","Halfling Heritage");
+      const spell=legacy.prepared.find(p=>p.n==="True Strike"),grant=spell?.sources?.find(s=>s.free==="tomeCalculatingInsanity"),res=c=>pcResources(c).find(r=>r.key==="tomeCalculatingInsanity");
+      const max=res(modern).max,hasAction=pcAbilities(modern).some(a=>a.name==="Record Calculating Insanity");actRun(modern,"Record Calculating Insanity","cast");
+      const saved=pcEnsure(JSON.parse(JSON.stringify(modern))),used=saved.used.tomeCalculatingInsanity;pcRest(saved,"short");const short=saved.used.tomeCalculatingInsanity;pcRest(saved,"long");
+      return {grant:!!grant&&grant.ab==="cha"&&grant.castingTime==="Bonus action",legacyMax:res(legacy).max===Math.max(1,legacy.mods.cha),max:max===Math.max(1,modern.mods.cha),hasAction,used,short,long:saved.used.tomeCalculatingInsanity,isolated:!res(other)};
+    });
+    assert.ok(calculatingInsanityAudit.grant&&calculatingInsanityAudit.legacyMax&&calculatingInsanityAudit.max&&calculatingInsanityAudit.hasAction&&calculatingInsanityAudit.isolated);
+    assert.deepEqual([calculatingInsanityAudit.used,calculatingInsanityAudit.short,calculatingInsanityAudit.long],[1,1,0]);
+    console.log("PASS Darakhul Calculating Insanity, legacy grant and rest recovery");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"
