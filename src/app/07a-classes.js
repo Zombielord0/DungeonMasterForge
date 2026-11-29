@@ -282,10 +282,10 @@ const FEAT_DESC = {
   "Darkvision 60 ft": "See 60 ft in dim light as if bright, and in darkness in shades of grey.",
   "Dwarven Resilience": "Advantage on saves against poison; resistance to poison damage.",
   Stonecunning: "Double proficiency on History checks about stonework.", "Keen Senses": "Proficiency in Perception.",
-  "Fey Ancestry": "Roll saves against being charmed with advantage; magic cannot put you to sleep.", Trance: "Instead of sleep, meditate for 4 hours while semiconscious, gaining the benefit of 8 hours of sleep. Resolve rest timing at the table.",
+  "Fey Ancestry": "Roll saves against being charmed with advantage; magic cannot put you to sleep.", Trance: "Meditate for four hours in a semiconscious state instead of sleeping. Under the official 2014 Sage Advice clarification, this completes a long rest in four hours; all other long-rest requirements still apply. Confirm elapsed game time with the DM.",
   Lucky: "Reroll natural 1s on attacks, checks and saves.", Brave: "Advantage on saves against being frightened.",
   "Halfling Nimbleness": "You may pass through a larger creature's occupied space. Apply normal movement costs and occupied-space restrictions; confirm the path with the DM.", "Extra language": "Speak, read and write one extra language of your choice.",
-  "Gnome Cunning": "Advantage on INT, WIS and CHA saves against magic.", "Skill Versatility": "Proficiency in two skills of your choice.",
+  "Gnome Cunning": "Advantage on INT, WIS and CHA saves against magic.", "Skill Versatility": "Choose two distinct skill proficiencies in addition to your class and background training. The character sheet records these species-owned choices for new builds.",
   "Relentless Endurance": "If damage reduces you to zero hit points without killing you outright, you may remain at 1 HP. After using this trait, finish a long rest before using it again.", "Savage Attacks": "Roll an extra weapon die on melee critical hits.",
   "Hellish Resistance": "Resistance to fire damage.", "Infernal Legacy": "Know Thaumaturgy. From character level 3, cast Hellish Rebuke at spell level 2; from level 5, cast Darkness. Each leveled spell has one innate cast, recovered after a long rest. Charisma governs these spells."
 };

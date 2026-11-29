@@ -214,6 +214,14 @@ const isMultiverseGenasi=c=>edOf(c)==="2014"&&c.race==="Genasi"&&PC_RACES["2014"
 const isScagLineage=(c,race,sub)=>edOf(c)==="2014"&&c.race===race&&c.sub===sub&&PC_RACES["2014"][race]?.subs?.[sub]?.src==="scag";
 const humanSpeciesFeatEligible=(ed,race,sub)=>race==="Human"&&(ed==="2024"||ed==="2014"&&sub==="Variant Human");
 const humanSpeciesSkillEligible=humanSpeciesFeatEligible;
+function legacyHalfElfSkillsEligible(ed,race,sub){
+  return ed==="2014"&&race==="Half-Elf"&&raceInfo(ed,race,sub).traits.includes("Skill Versatility")&&raceInfo(ed,race,sub).extraSkills===2;
+}
+// Only core elf printings use this shortened-rest label. Other printings may have distinct rules.
+function coreElfTrance(c){
+  return ["2014","2024"].includes(edOf(c))&&c.race==="Elf"&&[null,undefined,"","none","High Elf","Wood Elf","Drow"].includes(c.sub)&&raceInfo(edOf(c),c.race,c.sub).traits.includes("Trance");
+}
+function coreLongRestHours(c){return coreElfTrance(c)?4:8;}
 const LEGACY_MARK_CHECKS={
   "Mark of Warding":{feature:"Warder’s Intuition",skills:["Investigation"],tools:["Thieves' tools"]},
   "Mark of Shadow":{feature:"Cunning Intuition",skills:["Performance","Stealth"],tools:[]},
@@ -456,6 +464,7 @@ const FEAT_DESC_2024 = {
   "Words of Creation": "Power Word Heal and Power Word Kill are always prepared. When you cast either spell, you may also target a second creature within 10 feet of the first target.",
   "Reliable Talent": "On an ability check using a skill or tool proficiency, you can treat a d20 result of 9 or lower as 10. Proficient skill rolls on the sheet apply this minimum; resolve tool checks manually.",
   "Infernal Legacy": "Resist fire damage and know Fire Bolt. At character level 3, gain Hellish Rebuke; at level 5, gain Darkness. Keep unlocked leveled spells prepared; each has a free cast recovered on a long rest, or can be cast with suitable slots. Choose Intelligence, Wisdom, or Charisma for your legacy spells.",
+  "Halfling Nimbleness": "Pass through a creature's occupied space if it is at least one size larger than you; you cannot stop in that space. Apply other movement rules and confirm the path with the DM.",
   Trance: "You need no sleep and magic cannot put you to sleep. Finish a long rest by spending 4 hours in meditation while conscious. Track elapsed time at the table."
 };
 Object.assign(FEAT_DESC, {

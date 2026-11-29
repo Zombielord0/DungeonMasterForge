@@ -744,6 +744,7 @@ function profSecHTML(c) {
     ${row("Tools", esc(P.tools.join("; ") || "None"))}
     ${row("Languages", esc(P.langs.join(", ")) + (P.picks.length ? `, plus ${esc(P.picks.join(" and "))}` : ""))}
     ${humanSpeciesSkillHTML(c)}
+    ${halfElfSkillChoicesHTML(c)}
     ${choiceHTML(c,"Origin languages")}${choiceHTML(c,"Legacy extra language")}
     ${choiceHTML(c,"Artisan\'s Gift")}
     ${choiceHTML(c,"Dwarven tool proficiency")}${choiceHTML(c,"Decadent Mastery proficiency")}${choiceHTML(c,"Decadent Mastery language")}
@@ -776,6 +777,36 @@ function humanSpeciesFeatHTML(c){
   if(humanSpeciesFeat(c))return '<p class="hint">Human starting feat selected. Remove its species-owned entry below to choose again.</p>';
   const L=humanSpeciesFeatOptions(c);
   return '<label class="field">'+(edOf(c)==="2024"?"Versatile · Origin feat":"Variant Human · starting feat")+'<select data-human-feat aria-label="Choose Human starting feat"><option value="">Choose…</option>'+L.map(F=>'<option value="'+esc(F[0])+'">'+esc(F[0])+'</option>').join("")+'</select></label><p class="hint">Choose a feat eligible at level 1. Revised Skilled and Magic Initiate have independent species-owned choices; choose a different spell list for each Magic Initiate grant. Confirm any narrative prerequisites with your DM.</p>';
+}
+function halfElfOwnedSkills(c){
+  if(!legacyHalfElfSkillsEligible(edOf(c),c.race,c.sub)||!Array.isArray(c.halfElfSkillChoices))return [];
+  const choices=[...new Set(c.halfElfSkillChoices)];
+  return choices.length===2&&choices.every(s=>ALL_SKILLS.includes(s))?choices:[];
+}
+function halfElfSkillOptions(c,index){
+  const choices=halfElfOwnedSkills(c),old=c.skills.find(s=>s.s===choices[index]);
+  // Protect overlapping and expert proficiencies from accidental loss.
+  if(!old?.p||old.x||bgSkills(edOf(c),c.bg).includes(old.s)||Object.keys(old).some(k=>k.endsWith("Granted")&&old[k]))return [];
+  return c.skills.filter(s=>!s.p||s.s===old.s).map(s=>s.s);
+}
+function halfElfSkillChange(c,index,name){
+  if(![0,1].includes(index)||!halfElfSkillOptions(c,index).includes(name))return false;
+  const choices=halfElfOwnedSkills(c),old=choices[index];
+  if(old===name)return false;
+  c.skills.find(s=>s.s===old).p=false;c.skills.find(s=>s.s===name).p=true;
+  c.halfElfSkillChoices=choices.map((s,i)=>i===index?name:s);
+  if(Array.isArray(c.customData?.skills))c.customData={...c.customData,skills:c.customData.skills.map(s=>s===old?name:s)};
+  pcRecompute(c);return true;
+}
+function halfElfSkillChoicesHTML(c){
+  if(!legacyHalfElfSkillsEligible(edOf(c),c.race,c.sub))return "";
+  const choices=halfElfOwnedSkills(c);
+  if(!choices.length)return '<p class="hint">Skill Versatility: two skills. Existing or imported proficiency has no recorded species ownership; review Skills without changing class or background training.</p>';
+  return choices.map((skill,index)=>{
+    const opts=halfElfSkillOptions(c,index),label="Skill Versatility · "+(index+1);
+    if(!opts.length)return '<p class="hint">'+esc(label+": "+skill+" (protected proficiency)")+'</p>';
+    return '<label class="field">'+esc(label)+'<select data-half-elf-skill="'+index+'" aria-label="'+esc(label)+'">'+opts.map(s=>'<option value="'+esc(s)+'" '+(s===skill?"selected":"")+'>'+esc(s)+'</option>').join("")+'</select></label>';
+  }).join("");
 }
 function humanSpeciesSkillOptions(c){
   if(!humanSpeciesSkillEligible(edOf(c),c.race,c.sub)||!c.speciesBonusSkill)return [];
