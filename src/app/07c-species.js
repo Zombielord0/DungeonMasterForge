@@ -272,6 +272,12 @@ function tomeLineage(c,id,lineage){
   const entry=PC_RACES[edOf(c)]?.[c.race]?.catalogEntry;
   return entry?.book===true&&entry.src==="toh"&&entry.id==="book-toh_"+id&&c.sub===lineage&&(entry.subs||[]).some(t=>t.n===lineage);
 }
+function tomeRequiredLineage(c){
+  const entry=PC_RACES[edOf(c)]?.[c.race]?.catalogEntry;
+  if(!entry?.book||entry.src!=="toh")return null;
+  const label={"book-toh_darakhul":"Heritage Subrace","book-toh_gearforged":"Race Chassis","book-toh_mushroomfolk":"Subrace"}[entry.id];
+  return label?{label,options:(entry.subs||[]).map(s=>s.n),valid:(entry.subs||[]).some(s=>s.n===c.sub)}:null;
+}
 const tomeSunlight=c=>["darakhul","derro","drow"].some(id=>tomeSpeciesTrait(c,id,"Sunlight Sensitivity"));
 const sunlightSensitive=c=>tomeSunlight(c)||edOf(c)==="2014"&&(isScagLineage(c,"Dwarf","Duergar")||c.race==="Elf"&&c.sub==="Drow");
 function catalogSpeciesDarkvision(entry){
@@ -317,6 +323,7 @@ function speciesCheckOptions(c){
   const options=[];
   if(isScagLineage(c,"Gnome","Deep Gnome"))options.push(["rockyStealth","Stealth while hiding in rocky terrain"]);
   if(tomeSpeciesTrait(c,"satarre","Keeper of Secrets"))options.push(["planarArcana","Arcana about planes or planar travel"]);
+  if(tomeLineage(c,"mushroomfolk","Morel")&&c.tomeCamouflage)options.push(["morelCamouflage","Stealth in the environment matching active Adaptable Camouflage"]);
 
   if(sunlightSensitive(c))options.push(["sunlitSight","Perception by sight when you or the subject is in direct sunlight"]);
   if(!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key))){

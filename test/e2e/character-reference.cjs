@@ -2004,6 +2004,25 @@ const { chromium } = require("playwright");
     });
     for(const r of gearAlwaysArmedAudit)for(const [k,v] of Object.entries(r))if(k!=="ed")assert.ok(v,r.ed+" "+k);
     console.log("PASS Gearforged Always Armed integrated inventory and concealment");
+    const tomeRequiredLineageAudit=await page.evaluate(()=>{
+      const build=(ed,id,sub)=>{const race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="book-toh_"+id);return pcEnsure(generateCharacter({seed:"TOME-LINEAGE-RECONCILE",ed,race,sub,level:5,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      return ["2014","2024"].map(ed=>{
+        const all=[["darakhul","Derro Heritage",12],["gearforged","Dwarf Chassis",4],["mushroomfolk","Morel",3]].map(([id,sub,count])=>{
+          const c=build(ed,id,sub),info=tomeRequiredLineage(c),valid=info.valid&&info.options.length===count&&info.options.every(name=>tomeRequiredLineage(build(ed,id,name)).valid);
+          const saved=pcEnsure(JSON.parse(JSON.stringify(c)));pcLevelTo(saved,6);const retained=tomeRequiredLineage(saved).valid&&saved.sub===sub;
+          saved.sub="invalid-import-lineage";return valid&&retained&&!tomeRequiredLineage(saved).valid&&characterReadiness(saved).some(([label])=>label.includes(info.label));
+        });
+        const morel=build(ed,"mushroomfolk","Morel"),favored=build(ed,"mushroomfolk","Favored"),context={skill:"Stealth",speciesCheck:"morelCamouflage"};
+        const before=!rollState(morel,"check","dex",context).adv.includes("Adaptable Camouflage");actRun(morel,"Adaptable Camouflage","adapt");
+        const saved=pcEnsure(JSON.parse(JSON.stringify(morel))),active=rollState(saved,"check","dex",context).adv.includes("Adaptable Camouflage"),ordinary=!rollState(saved,"check","dex",{skill:"Stealth"}).adv.includes("Adaptable Camouflage");
+        actRun(saved,"End Adaptable Camouflage");const ended=!rollState(saved,"check","dex",context).adv.includes("Adaptable Camouflage");
+        favored.hpCur=1;const noHeal=mushroomRestfulSelf(favored,0)===0,extra=mushroomRestfulSelf(favored,1)===favored.prof,once=mushroomRestfulSelf(favored,1)===0;
+        pcRest(favored,"short");const shortLocked=mushroomRestfulSelf(favored,1)===0;pcRest(favored,"long");favored.hpCur=1;const reset=mushroomRestfulSelf(favored,1)===favored.prof;
+        return {ed,all:all.every(Boolean),before,active,ordinary,ended,noHeal,extra,once,shortLocked,reset};
+      });
+    });
+    for(const r of tomeRequiredLineageAudit)for(const [key,value] of Object.entries(r))if(key!=="ed")assert.ok(value,r.ed+" "+key);
+    console.log("PASS Tome required lineages, Morel camouflage and Favored self-rest healing");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

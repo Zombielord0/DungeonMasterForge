@@ -738,6 +738,7 @@ function backgroundSelectionsHTML(c) {
 
 function characterReadiness(c) {
   const checks = [];
+  const lineage=tomeRequiredLineage(c);if(lineage&&!lineage.valid)checks.push(["Species · Select a valid "+lineage.label+" (review character creation or import)",""]);
   const addChoice = (feat, key) => {
     const rule = CHOICES[key], options = rule?.opts(c) || [];
     if (options.length && new Set(choiceOf(c, key).filter(id => options.some(([value]) => id === value))).size < rule.n(c)) {
@@ -864,6 +865,7 @@ function pcRest(c, kind) {
     if(revisedEberronSpecies(c,"kalashtar")){delete c.efotaDreamSkill;c.efotaDreamReady=true;pcRecompute(c);}
     if(revisedEberronSpecies(c,"khoravar")&&+c.efotaLethargyRests>0){c.efotaLethargyRests=Math.max(0,Math.trunc(+c.efotaLethargyRests)-1);if(!c.efotaLethargyRests)back.push("Lethargy Resilience");}
     delete c.tomeDormant;
+    delete c.tomeRestfulSporesUsed;
     if(isRevisedHighElf(c))c.highElfCantripSwap=true;
     if(revisedEberronSpecies(c,"khoravar")){c.efotaFeyGiftSwap=true;c.efotaVersatilitySwap=true;}
     if(isTomeElf(c,"Eladrin"))c.eladrinSeasonSwap=true;

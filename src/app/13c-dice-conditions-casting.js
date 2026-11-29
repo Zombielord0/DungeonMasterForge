@@ -67,6 +67,7 @@ function rollState(c, kind, ab, o = {}) {
   if(kind==="check"&&o.skill==="Stealth"&&ab==="dex"&&o.speciesCheck==="rockyStealth"&&isScagLineage(c,"Gnome","Deep Gnome"))S.adv.push("Stone Camouflage");
   if(kind==="check"&&ab==="int"&&o.skill==="Arcana"&&o.speciesCheck==="planarArcana"&&tomeSpeciesTrait(c,"satarre","Keeper of Secrets"))S.adv.push("Keeper of Secrets");
   if(kind==="check"&&ab==="wis"&&o.skill==="Perception"&&tomeDormant(c))S.dis.push("Dormant state");
+  if(kind==="check"&&ab==="dex"&&o.skill==="Stealth"&&o.speciesCheck==="morelCamouflage"&&tomeLineage(c,"mushroomfolk","Morel")&&c.tomeCamouflage)S.adv.push("Adaptable Camouflage");
   if(kind==="check"&&ab==="dex"&&o.skill==="Sleight of Hand"&&o.speciesCheck==="integratedConceal"&&Object.keys(gearIntegratedArms(c)).length)S.adv.push("Always Armed");
   if(kind==="save"&&o.deathSave&&tomeLineage(c,"drow","Fever-Bit"))S.adv.push("Deathly Resilience");
   if (kind === "init") {

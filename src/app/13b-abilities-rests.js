@@ -876,6 +876,8 @@ function gearRemoveIntegration(c,arm){
   delete arms[arm];c.tomeIntegratedArms=arms;pcRecompute(c);return "Integrated weapon removed using an action; it remains in your inventory.";
 }
 function syncSpeciesForm(c){
+  if(!tomeLineage(c,"mushroomfolk","Morel"))delete c.tomeCamouflage;
+  if(!tomeLineage(c,"mushroomfolk","Favored"))delete c.tomeRestfulSporesUsed;
   if(c.tomeIntegratedArms)c.tomeIntegratedArms=gearIntegratedArms(c);
   if(!tomeSpeciesTrait(c,"darakhul","Hunger for Flesh"))delete c.tomeHunger;
   for(const name of Object.keys(SPECIES_FORMS))if(c.active?.[name]&&!speciesFormActive(c,name))delete c.active[name];
@@ -1255,6 +1257,11 @@ function pcAbilities(c) {
     if(tomeLineage(c,"darakhul","Kobold Heritage"))add("Devious Bite","On a bite hit","Confirm the bite hit and advantage on its attack roll; add 1d4 piercing damage (double dice on a critical hit).",null,"Kobold Heritage");
     if(tomeLineage(c,"darakhul","Gnome Heritage"))add("Magical Hunger","Reaction","Confirm a visible creature within 30 ft casts a spell; gain "+Math.max(1,m.con)+" temporary HP without altering the spell.","tomeMagicalHunger","Gnome Heritage");
     if(tomeLineage(c,"darakhul","Tiefling Heritage"))add("Necrotic Rebuke","Reaction","Confirm a weapon hit against you; the attacker takes "+Math.max(1,m.cha)+" necrotic damage and has disadvantage on attacks through the end of its next turn.","tomeNecroticRebuke","Tiefling Heritage");
+    if(tomeLineage(c,"mushroomfolk","Morel")){
+      add("Adaptable Camouflage","1 minute","Spend one minute adapting to an environment with plentiful natural plants or fungi. "+(c.tomeCamouflage?"Active: confirm matching environment when rolling Stealth. End after 24 game hours.":"Inactive."),null,"Morel");
+      if(c.tomeCamouflage)add("End Adaptable Camouflage","Game-time record","End the camouflage after 24 game hours, or voluntarily clear the recorded adaptation.",null,"Morel");
+    }
+    if(tomeLineage(c,"mushroomfolk","Favored"))add("Restful Spores","Short rest","You and friendly creatures within 30 ft who regain HP by spending Hit Dice gain "+prof+" additional HP, once per recipient per long rest. Your own eligible short-rest healing is tracked; confirm and record allies' benefits at the table.",null,"Favored");
     if(tomeLineage(c,"mushroomfolk","Acid Cap"))add("Acid Spores (Mushroomfolk)","Reaction","Confirm a melee weapon hit against you from within 5 ft; the attacker takes "+Math.ceil(TLV/2)+" acid damage.","tomeAcidSpores","Acid Cap");
     if(tomeSpeciesTrait(c,"erina","Spines"))add("Spines (Erina)","Start of your turn","Confirm a creature is grappling you or is grappled by you; roll 1d4 piercing per such creature.",null,"Erina");
     if(tomeSpeciesTrait(c,"satarre","Carrier of Rot")){
@@ -2283,6 +2290,8 @@ const ACT = {
     return "Treat the confirmed save as successful. Recover after "+c.efotaLethargyRests+" long rest(s).";
   }},
 
+  "Adaptable Camouflage":{kind:"instant",choices:[["adapt","Confirm one minute in suitable natural vegetation or fungi"]],use:c=>{c.tomeCamouflage=true;return "Camouflage active for 24 game hours in the matching environment. Confirm environment when rolling Stealth."}},
+  "End Adaptable Camouflage":{kind:"instant",use:c=>{delete c.tomeCamouflage;return "Adaptable Camouflage ended."}},
   "Integrate weapon":{kind:"instant",choices:gearIntegrationChoices,use:gearIntegrate},
   "Remove integrated weapon":{kind:"instant",choices:c=>Object.keys(gearIntegratedArms(c)).map(arm=>[arm,arm+" arm"]),use:gearRemoveIntegration},
   "Conceal integrated weapon":{kind:"instant",choices:[["confirm","Confirm concealment of an integrated weapon"]],use:c=>{
@@ -2998,12 +3007,18 @@ function shortRestDialog(c) {
     ${edOf(c)==="2024"&&classFeatureLevel(c,"Sorcerer")>=5&&resLeft(c,pcResources(c).find(r=>r.key==="sorcerousRestore"))>0?`<label class="check"><input type="checkbox" id="srSorcerousRestoration"><span>Use Sorcerous Restoration (regain up to ${Math.floor(classFeatureLevel(c,"Sorcerer")/2)} Sorcery Points)</span></label>`:""}
     <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" type="button" data-actclose style="flex:0 0 auto">Cancel</button><button class="btn primary" type="button" data-restfinish style="flex:0 0 auto" autofocus>Finish short rest</button></div>`);
 }
+function mushroomRestfulSelf(c,hitDiceHealing){
+  if(!tomeLineage(c,"mushroomfolk","Favored")||c.tomeRestfulSporesUsed||hitDiceHealing<=0)return 0;
+  c.tomeRestfulSporesUsed=true;
+  return healSelf(c,c.prof);
+}
 function shortRestRoll() {
   if(darakhulHungerBlocked(ACTX.c)){toast("Hunger for Flesh prevents healing. Record the recovery meal first.");return;}
   const c = ACTX.c, hd = pcResources(c).find(r => r.key === "hd"), n = clamp(parseInt($("#srN").value) || 0, 0, resLeft(c, hd)); if (!n) return;
   c.used = c.used || {}; c.used.hd = (+c.used.hd || 0) + n;
   const rolls = Array.from({ length: n }, () => Math.max(0, 1 + Math.floor(Math.random() * c.hd) + c.mods.con)), tot = rolls.reduce((s, x) => s + x, 0), got = healSelf(c, tot);
-  ACTX.log.push(`${n}d${c.hd}${c.mods.con ? ` ${sgn(c.mods.con)} each` : ""}: ${rolls.join(" + ")} = ${tot}, healed ${got}`);
+  const spores=mushroomRestfulSelf(c,got);
+  ACTX.log.push(`${n}d${c.hd}${c.mods.con ? ` ${sgn(c.mods.con)} each` : ""}: ${rolls.join(" + ")} = ${tot}, healed ${got}${spores?`, Restful Spores +${spores}`:""}`);
   pcPersist();
   const left = resLeft(c, hd);
   $("#srHp").textContent = `${c.hpCur}/${c.hp}`; $("#srHd").textContent = `${left}/${hd.max}`; $("#srLog").innerHTML = ACTX.log.map(esc).join("<br>");

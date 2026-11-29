@@ -3160,7 +3160,7 @@
           "level": 1,
           "sourceReview": "catalog_inventory",
           "runtimeReview": "partial_browser_coverage",
-          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; tomeMartialAudit: two martial choices, light/medium armor and persistence/removal; Always Armed not covered by this run."
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; tomeMartialAudit: two martial choices, light/medium armor and persistence/removal; Always Armed not covered by this run. GitHub Actions 46320078131 (b96bed6), 54/54; gearAlwaysArmedAudit verifies individual eligible weapon integration, two arm assignments, reload, concealment context, short-rest retention and voluntary removal; forced disarm and hand occupancy remain manual."
         }
       ]
     },
