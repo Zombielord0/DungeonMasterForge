@@ -270,6 +270,8 @@ const TOME_SKILL_CHOICES=[
   ["Darakhul Versatility",c=>tomeLineage(c,"darakhul","Human/Half-Elf Heritage"),2,ALL_SKILLS],
   ["Changeling Instincts",c=>revisedEberronSpecies(c,"changeling"),2,["Deception","Insight","Intimidation","Performance","Persuasion"]],
   ["Bestial Instincts",c=>revisedEberronSpecies(c,"shifter"),1,["Acrobatics","Athletics","Intimidation","Survival"]],
+  ["Knowledge from a Past Life",c=>revisedRavenloftSpecies(c,"reborn"),1,ALL_SKILLS],
+  ["Werewolf Instincts",c=>revisedRavenloftSpecies(c,"lupin"),1,["Perception","Stealth","Survival"]],
   ["Specialized Design skill",c=>revisedEberronSpecies(c,"warforged"),1,ALL_SKILLS]
 ];
 for(const [key,eligible,count,skills] of TOME_SKILL_CHOICES){

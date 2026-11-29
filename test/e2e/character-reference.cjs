@@ -2023,6 +2023,20 @@ const { chromium } = require("playwright");
     });
     for(const r of tomeRequiredLineageAudit)for(const [key,value] of Object.entries(r))if(key!=="ed")assert.ok(value,r.ed+" "+key);
     console.log("PASS Tome required lineages, Morel camouflage and Favored self-rest healing");
+    const ravenloftKnowledgeAudit=await page.evaluate(()=>{
+      const build=id=>{const ed="2024",race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="reference-rthw-species-"+id);return pcEnsure(generateCharacter({seed:"RTHW-KNOWLEDGE",ed,race,sub:"none",level:5,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      const r=build("reborn"),l=build("lupin"),d=build("dhampir"),choices=[[r,"Knowledge from a Past Life"],[l,"Werewolf Instincts"]].map(([pc,key])=>{
+        const skill=CHOICES[key].opts(pc)[0][0];pc.choices={...pc.choices,[key]:[skill]};pcRecompute(pc);const copy=pcEnsure(JSON.parse(JSON.stringify(pc)));pcLevelTo(copy,6);pcRecompute(copy);
+        const gained=copy.skills.find(s=>s.s===skill).p;copy.choices[key]=[];pcRecompute(copy);return gained&&!copy.skills.find(s=>s.s===skill).p;
+      });
+      const death=rollState(r,"save","",{deathSave:true}).adv.includes("Escaped Death"),normal=!rollState(r,"save","wis").adv.includes("Escaped Death"),isolated=!rollState(d,"save","",{deathSave:true}).adv.includes("Escaped Death");
+      const max=pcResources(r).find(x=>x.key==="rthwPastLife").max;
+      const invalid=actRun(r,"Recall a Past Life","success");const good=actRun(r,"Recall a Past Life","failed"),bonus=r.rollLog[0].total,spent=r.used.rthwPastLife;
+      pcRest(r,"short");const short=r.used.rthwPastLife;pcRest(r,"long");
+      return {choices:choices.every(Boolean),death,normal,isolated,max:max===r.prof,invalid:invalid==="That option is unavailable.",bonus:bonus>=1&&bonus<=6&&good.includes("Add "+bonus),recharge:spent===1&&short===1&&r.used.rthwPastLife===0};
+    });
+    for(const [key,value] of Object.entries(ravenloftKnowledgeAudit))assert.ok(value,key);
+    console.log("PASS revised Ravenloft skill choices, death saves and Past Life resource");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

@@ -288,6 +288,11 @@ function catalogSpeciesDarkvision(entry){
     return match?Number(match[1]):0;
   }));
 }
+// Revised Ravenloft traits only; do not apply to a homebrew namesake or 2021 printing.
+function revisedRavenloftSpecies(c,id){
+  const entry=PC_RACES[edOf(c)]?.[c.race]?.catalogEntry;
+  return edOf(c)==="2024"&&entry?.book===true&&entry.src==="rthw"&&entry.id==="reference-rthw-species-"+id;
+}
 function revisedEberronSpecies(c,id){
   const entry=PC_RACES[edOf(c)]?.[c.race]?.catalogEntry;
   return edOf(c)==="2024"&&entry?.book===true&&entry.src==="efota"&&entry.id==="reference-efota-"+id;

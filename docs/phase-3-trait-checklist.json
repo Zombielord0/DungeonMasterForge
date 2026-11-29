@@ -2713,7 +2713,8 @@
           "name": "Heritage Subrace",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46321202387 (58dbef0), 54/54; tomeRequiredLineageAudit: exact printing, all catalog lineage options, reload, level-up and invalid-lineage readiness warning; source-specific size, speed, ability scores and import repair remain open."
         }
       ]
     },
@@ -3144,7 +3145,8 @@
           "name": "Race Chassis",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46321202387 (58dbef0), 54/54; tomeRequiredLineageAudit: exact printing, all catalog lineage options, reload, level-up and invalid-lineage readiness warning; source-specific size, speed, ability scores and import repair remain open."
         }
       ]
     },
@@ -3311,7 +3313,8 @@
           "name": "Subrace",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46321202387 (58dbef0), 54/54; tomeRequiredLineageAudit: exact printing, all catalog lineage options, reload, level-up and invalid-lineage readiness warning; source-specific size, speed, ability scores and import repair remain open."
         }
       ]
     },
@@ -3343,7 +3346,7 @@
           "level": 1,
           "sourceReview": "catalog_inventory",
           "runtimeReview": "partial_browser_coverage",
-          "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies Persuasion proficiency; spells newly implemented and Restful Spores remains open."
+          "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies Persuasion proficiency; spells newly implemented and Restful Spores remains open. GitHub Actions 46321202387 (58dbef0); tomeRequiredLineageAudit covers context-gated camouflage and self-rest healing/recharge; environment, elapsed time and ally benefits remain manual."
         }
       ]
     },
@@ -3359,7 +3362,7 @@
           "level": 1,
           "sourceReview": "catalog_inventory",
           "runtimeReview": "partial_browser_coverage",
-          "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies Stealth proficiency; camouflage remains open."
+          "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies Stealth proficiency; camouflage remains open. GitHub Actions 46321202387 (58dbef0); tomeRequiredLineageAudit covers context-gated camouflage and self-rest healing/recharge; environment, elapsed time and ally benefits remain manual."
         }
       ]
     },
@@ -3673,7 +3676,8 @@
           "name": "Trace of Undeath",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46321202387 (58dbef0), 54/54; revisedDefenseAudit: necrotic resistance at creation, reload and level-up; cross-checked with https://dungeonsanddragonsfan.com/new-species-ravenloft-the-horrors-within/; primary source and release clearance remain open."
         },
         {
           "name": "Vampiric Bite",

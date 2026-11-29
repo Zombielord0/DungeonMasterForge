@@ -1075,6 +1075,7 @@ function pcResources(c) {
   const ed = edOf(c), lv = c.level, m = c.mods, prof = c.prof, has = n => (c.feats || []).some(f => f.f === n), tr = n => (c.traits || []).includes(n); const CLV = k => classFeatureLevel(c, k), TLV = totalLv(c);
   const R = [], add = (key, name, max, recharge) => R.push({ key, name, max, recharge });
   if(tomeSpeciesTrait(c,"minotaur","Charge"))add("tomeCharge","Charge",Math.max(1,m.con),"long");
+  if(revisedRavenloftSpecies(c,"reborn"))add("rthwPastLife","Knowledge from a Past Life",prof,"long");
   if(tomeSpeciesTrait(c,"satarre","Carrier of Rot"))add("tomeRot","Carrier of Rot",1,"short");
   if(tomeLineage(c,"mushroomfolk","Acid Cap"))add("tomeAcidSpores","Acid Spores",Math.max(1,m.con),"long");
   if(tomeLineage(c,"darakhul","Drow Heritage"))add("tomePoisonBite","Poison Bite",1,"short");
@@ -1204,6 +1205,10 @@ function pcAbilities(c) {
   const ed = edOf(c), lv = c.level, m = c.mods, prof = c.prof, has = n => (c.feats || []).some(f => f.f === n), tr = n => (c.traits || []).includes(n); const CLV = k => classFeatureLevel(c, k), TLV = totalLv(c);
   const A = [], add = (name, when, text, res, src) => A.push({ name, when, text, res, src });
   runeKnightActions(c,add);
+  if(revisedRavenloftSpecies(c,"reborn")){
+    add("Escaped Death","Passive","Advantage on death saving throws only.",null,"Reborn");
+    if(!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key)))add("Recall a Past Life","After a failed ability check","Confirm a failed ability check; roll 1d6 and add it to the original d20 result. The DM determines whether the new total succeeds.", "rthwPastLife","Reborn");
+  }
   if(tomeSpeciesTrait(c,"darakhul","Hunger for Flesh")){
     add("Hunger for Flesh","Game-time record","Record each 24-hour period or the recovery meal. "+(darakhulHungerBlocked(c)?"Healing and exhaustion recovery are blocked.":"Healing is available.")+" Confirm food and elapsed time at the table.",null,"Darakhul");
     if(!c.death?.dead)add("Record Hunger for Flesh","Game-time record","Eat at least 1 pound of raw meat per day; missing a full 24-hour period adds exhaustion. A recovery meal requires 10 pounds over at least one hour.",null,"Darakhul");
@@ -2290,6 +2295,7 @@ const ACT = {
     return "Treat the confirmed save as successful. Recover after "+c.efotaLethargyRests+" long rest(s).";
   }},
 
+  "Recall a Past Life":{kind:"instant",choices:[["failed","Confirm a failed ability check"]],use:c=>{const bonus=rollDice("1d6").total;rollLog(c,{label:"Knowledge from a Past Life",total:bonus,note:"Add to the failed ability check; confirm the new outcome."});return "Add "+bonus+" to the failed ability check. Confirm whether it now succeeds.";}},
   "Adaptable Camouflage":{kind:"instant",choices:[["adapt","Confirm one minute in suitable natural vegetation or fungi"]],use:c=>{c.tomeCamouflage=true;return "Camouflage active for 24 game hours in the matching environment. Confirm environment when rolling Stealth."}},
   "End Adaptable Camouflage":{kind:"instant",use:c=>{delete c.tomeCamouflage;return "Adaptable Camouflage ended."}},
   "Integrate weapon":{kind:"instant",choices:gearIntegrationChoices,use:gearIntegrate},

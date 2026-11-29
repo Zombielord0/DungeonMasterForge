@@ -70,6 +70,7 @@ function rollState(c, kind, ab, o = {}) {
   if(kind==="check"&&ab==="dex"&&o.skill==="Stealth"&&o.speciesCheck==="morelCamouflage"&&tomeLineage(c,"mushroomfolk","Morel")&&c.tomeCamouflage)S.adv.push("Adaptable Camouflage");
   if(kind==="check"&&ab==="dex"&&o.skill==="Sleight of Hand"&&o.speciesCheck==="integratedConceal"&&Object.keys(gearIntegratedArms(c)).length)S.adv.push("Always Armed");
   if(kind==="save"&&o.deathSave&&tomeLineage(c,"drow","Fever-Bit"))S.adv.push("Deathly Resilience");
+  if(kind==="save"&&o.deathSave&&revisedRavenloftSpecies(c,"reborn"))S.adv.push("Escaped Death");
   if (kind === "init") {
     const has = f => (c.feats || []).some(x => x.f === f);
     if (has("Feral Instinct")) S.adv.push("Feral Instinct");
