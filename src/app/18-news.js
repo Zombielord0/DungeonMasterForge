@@ -2,6 +2,10 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-prep-breakdown", date: "2026-11-29", title: "See where your prepared spells come from", go: "roster", items: [
+    "A character with more than one spellcasting class, or with spells from a species, subclass or feat, now sees a line for each: for example Wizard 6 / 11, Warlock 1 / 4, Species · Tiefling 4 / 4, and the total under them.",
+    "A spell you chose counts for the class whose list has it; one on both lists counts for the class with room left. Spells no class list has are shown on their own line."
+  ] },
   { id: "2026-11-29-sheet-reorder", date: "2026-11-29", title: "Arrange your character sheet", go: "roster", items: [
     "Move the sheet's boxes (Skills, Attacks, Spells, Inventory, Features and the rest) with the ↑ ↓ arrows in each box's title, or drag them by the ⠿ grip on a laptop. Your order is your own: it applies to every sheet you open in this browser, and Reset box order puts it back.",
     "Move entries inside the Attacks, Abilities, Features & Traits and Prepared spells lists the same way (‹ › for spells, within their level). That order is saved with the character, so the player and the DM see it the same."

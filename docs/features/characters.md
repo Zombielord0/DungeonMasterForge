@@ -108,3 +108,7 @@ Design: `docs/superpowers/specs/2026-11-29-sheet-reorder-design.md`. Code: `src/
 - **Lists:** `orderList(c, list, items, keyOf)` sorts entries by `c.order[list]` (names, with `#2`… for repeats); `orderBtns` draws ↑ ↓ (‹ › for spell bubbles) and a grip. Used in `rcAttacksHTML` (keeps each attack's original index for the roll buttons), `rcAbilitiesHTML`, `featuresListHTML(c, true)` and `preparedHTML(c, true)` (within a spell level: `data-oscope`). `c.order` is saved with the character; `pcLevelTo` leaves it alone.
 - The arrows are thin and grey and the grips are ⠿, so they don't look like the gold ▼ fold button. On phones the title bars wrap.
 - Checks: the "REQ" lines in `test:qabrowser`.
+
+## Prepared spells by source (request, 2026-11-29)
+
+`spellLimits(c)` also returns `parts` (each casting class's own `n`, `cantrips` and whether it "knows" spells). `prepBreakdown(c)` gives each chosen spell to a class whose list has it (`spellClassListEligible`; spells on one list first, then the class with room left), counts spells no list has, and groups spells features grant by their first source (`Feat · Magic Initiate`, `Species · Tiefling`, or the old `src` text). `prepCountsHTML` shows a line for each (with All classes under them) when there are two classes or any granted spells; otherwise the old single line. Asked after a player saw "14" where they expected 11: with a second casting class, the single line added both classes' limits. Check: "REQ: prepared spells…" in `test:qabrowser`.

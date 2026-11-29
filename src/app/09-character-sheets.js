@@ -130,7 +130,9 @@ function spellLimits(c) {
   // every spellcasting class counts, each at its own level
   const m=c.mods,list=pcCastClasses(c);
   let n = 0, cant = 0, word = "prepared";
-  list.forEach(({cls,lv,third})=>{
+  const parts = []; /* each class's own share, for the breakdown on the sheet (request, 2026-11-29) */
+  list.forEach(entry => { const n0 = n, c0 = cant; one(entry); parts.push({ cls: entry.cls, n: n - n0, cantrips: cant - c0, known: !!(KNOWN_SPELLS[entry.cls] && edOf(c) === "2014") || !!entry.third }); });
+  function one({cls,lv,third}){
     if(third){
       if(list.length===1&&(edOf(c)==="2014"||third.id))word="known";
       if(third.id)return;
@@ -158,8 +160,8 @@ function spellLimits(c) {
     else if (CLASS_DATA[cls].hb && CLASS_DATA[cls].cast[0] === "half") n += Math.max(1, m[ab] + Math.floor(lv / 2)); // a homebrew half caster prepares like a 2014 Paladin
     else n += Math.max(1, m[ab] + lv);
     const cb = CANTRIP_BASE[cls] || (CLASS_DATA[cls].hb && CLASS_DATA[cls].cast[0] !== "half" ? CANTRIP_BASE[clsSpellList(cls)] || 2 : 0); if (cb) cant += cb + (lv >= 4 ? 1 : 0) + (lv >= 10 ? 1 : 0);
-  });
-  return { n, word, cantrips: cant };
+  }
+  return { n, word, cantrips: cant, parts };
 }
 const isPrep = (c, name, ed) => !!(c && c.prepared && c.prepared.some(p => p.n === name && p.ed === ed));
 // A tracked spellbook is separate from prepared spells. Existing sheets opt in
@@ -286,12 +288,45 @@ function prepSlotsText(c, l) {
   const r = R.find(x => x.key === "slot" + l); if (!r || !r.max) return "";
   return ` <span class="prep-slots">· ${resLeft(c, r)} of ${r.max} slot${r.max === 1 ? "" : "s"} left</span>`;
 }
+/* Where the prepared spells come from (request, 2026-11-29: "I show 14 but I think it should be 11"): each spellcasting
+   class with its own limits, the spells no class list has, and the spells features grant, by source. A spell you chose
+   counts for the class whose list has it; one on two lists counts for the class with room left. */
+function prepBreakdown(c) {
+  const L = spellLimits(c); if (!L) return null;
+  const ed = edOf(c), K = pcCastClasses(c);
+  const parts = (L.parts || []).map(p => ({ ...p, k: K.find(x => x.cls === p.cls), have: 0, haveC: 0 }));
+  const rows = manualPreparedSpells(c).map(p => { const s = spellOf(p.ed, p.n) || { n: p.n, l: p.l, c: [] }; return { p, fits: parts.filter(x => x.k && typeof spellClassListEligible === "function" && spellClassListEligible(c, s, ed, x.k)) }; });
+  rows.sort((a, b) => a.fits.length - b.fits.length);
+  let other = 0, otherC = 0;
+  for (const { p, fits } of rows) {
+    const cant = p.l === 0, room = x => cant ? x.cantrips - x.haveC : x.n - x.have;
+    const fit = fits.slice().sort((a, b) => room(b) - room(a))[0];
+    if (!fit) { if (cant) otherC++; else other++; continue; }
+    if (cant) fit.haveC++; else fit.have++;
+  }
+  const granted = new Map();
+  (c.prepared || []).filter(p => p.src).forEach(p => {
+    const g = Array.isArray(p.sources) && p.sources[0], label = g ? ({ class: "Class", subclass: "Subclass", species: "Species", feat: "Feat" }[g.kind] || "From") + " · " + g.name : "From " + p.src;
+    granted.set(label, (granted.get(label) || 0) + 1);
+  });
+  return { parts, other, otherC, granted: [...granted] };
+}
+function prepCountsHTML(c, L) {
+  const B = prepBreakdown(c), can = manualPreparedSpells(c).filter(p => p.l === 0).length, lev = manualPreparedSpells(c).length - can;
+  if (!B || (B.parts.length < 2 && !B.granted.length && !B.other && !B.otherC)) return null; /* one class and nothing else: the plain line */
+  const n = (have, max) => `<b class="${have > max ? "over" : ""}">${have} / ${max}</b>`;
+  const line = (label, bits) => `<div class="prep-src"><span class="prep-src-n">${label}</span>${bits.join("")}</div>`;
+  return `<div class="prep-count prep-break">${B.parts.map(p => line(esc(p.cls), [p.cantrips ? `<span>Cantrips ${n(p.haveC, p.cantrips)}</span>` : "", `<span>Spells ${p.known ? "known" : "prepared"} ${n(p.have, p.n)}</span>`])).join("")}
+    ${B.other || B.otherC ? line("Not on a class list", [B.otherC ? `<span>Cantrips <b class="over">${B.otherC}</b></span>` : "", B.other ? `<span>Spells <b class="over">${B.other}</b></span>` : ""]) : ""}
+    ${B.granted.map(([label, k]) => line(esc(label), [`<span>Always prepared <b>${k} / ${k}</b></span>`])).join("")}
+    ${B.parts.length > 1 ? `<div class="prep-src prep-total"><span class="prep-src-n">All classes</span>${L.cantrips ? `<span>Cantrips ${n(can, L.cantrips)}</span>` : ""}<span>Spells ${L.word} ${n(lev, L.n)}</span></div>` : ""}</div>`;
+}
 function preparedHTML(c, cast) {
   const L = spellLimits(c), PC = manualPreparedSpells(c), P = sheetPreparedSpells(c, PC);
   const can = PC.filter(p => p.l === 0).length, lev = PC.length - can;
   const byL = {}; P.forEach(p => (byL[p.l] = byL[p.l] || []).push(p));
   const lvls = Object.keys(byL).map(Number).sort((a, b) => a - b);
-  const counts = L ? `<div class="prep-count">${L.cantrips ? `<span>Cantrips <b class="${can > L.cantrips ? "over" : ""}">${can} / ${L.cantrips}</b></span>` : ""}<span>Spells ${L.word} <b class="${lev > L.n ? "over" : ""}">${lev} / ${L.n}</b></span>${c.cls === "Wizard" ? `<span class="muted">Wizards prepare from their spellbook.</span>` : ""}</div>` : "";
+  const counts = L ? prepCountsHTML(c, L) || `<div class="prep-count">${L.cantrips ? `<span>Cantrips <b class="${can > L.cantrips ? "over" : ""}">${can} / ${L.cantrips}</b></span>` : ""}<span>Spells ${L.word} <b class="${lev > L.n ? "over" : ""}">${lev} / ${L.n}</b></span>${c.cls === "Wizard" ? `<span class="muted">Wizards prepare from their spellbook.</span>` : ""}</div>` : "";
   const list = P.length ? lvls.map(l => `<div class="prep-lv">${l === 0 ? "Cantrips" : ordinal(l)}${cast && l ? prepSlotsText(c, l) : ""}</div><div class="prep-row"${cast ? ` data-oscope="spells-${l}"` : ""}>${(() => { const S = byL[l].slice().sort((a, b) => a.n.localeCompare(b.n)); if (!cast) return S.map(p => prepBubble(p)).join(""); const O = orderList(c, "spells", S, p => p.ed + "|" + p.n); return O.map(([p, key], at) => prepBubble(p, true, orderBtns("spells", key, at, O.length, true), key)).join(""); })()}</div>`).join("")
     : L ? `<p class="muted" style="margin:8px 0 0">No spells ${L.word} yet. Use Prepare spells to search the ${esc(pcCastNames(c))} list, or pick spells from the Spells tab.</p>` : "";
   return counts + list;

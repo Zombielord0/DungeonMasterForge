@@ -217,6 +217,19 @@ const server = http.createServer((req, res) => {
     check("REQ: invocations have their own section with a count and the picker, not a second picker in Features", inv.sec && inv.picker && /0\s*\/\s*5/.test(inv.count) && inv.dupInFeatures === 0 && inv.jump, JSON.stringify(inv));
     check("REQ: invocations the character can't take yet are listed with the reason", /Voice of the Chain Master[^]*Pact of the Chain/.test(inv.later), inv.later.slice(0, 300));
 
+    // Request (2026-11-29): prepared spells broken down by where they come from (a Wizard 7 / Warlock 3 showed one lump total)
+    await p.goto(URL + "#roster"); await p.waitForFunction(() => typeof renderRosterMain === "function");
+    const brk = await p.evaluate(() => {
+      const c = generateCharacter({ seed: "mc-wiz", cls: "Wizard", level: 7, ed: "2024", race: "Tiefling", multi: [{ cls: "Warlock", lv: 3 }] }); pcEnsure(c); syncGrantedSpells(c);
+      c.prepared = [...["Magic Missile", "Shield", "Fireball", "Detect Magic"].map(n => ({ n, l: spellOf("2024", n).l, ed: "2024" })), { n: "Hex", l: 1, ed: "2024" }, { n: "Witch Bolt", l: 1, ed: "2024" }, ...(c.prepared || []).filter(p => p.src)];
+      PCS.roster.push(c); RC.id = c.id; renderRosterMain();
+      const rows = [...document.querySelectorAll("#rcPrepared .prep-break .prep-src")].map(r => r.textContent.replace(/\s+/g, " ").trim());
+      return { rows, parts: spellLimits(c).parts.map(p => [p.cls, p.n]) };
+    });
+    const wiz = brk.rows.find(r => r.startsWith("Wizard")) || "", wl = brk.rows.find(r => r.startsWith("Warlock")) || "";
+    /* Hex is only on the Warlock list; Witch Bolt is on both, so it counts for the class with room left (Wizard) */
+    check("REQ: prepared spells show a line per class with its own limit, and Hex counts for Warlock", /Spells prepared 5 \/ 11/.test(wiz) && /Spells prepared 1 \/ 4/.test(wl) && brk.rows.some(r => /^All classes.*6 \/ 15/.test(r)) && brk.rows.some(r => /^Species · Tiefling.*Always prepared (\d+) \/ \1/.test(r)), JSON.stringify(brk));
+
     // Request (2026-11-29): move the sheet's boxes (each person's own layout) and the entries in its lists (saved on the character)
     await p.goto(URL + "#roster"); await p.waitForFunction(() => typeof renderRosterMain === "function");
     await p.evaluate(() => { localStorage.removeItem("dmforge.sheetLayout.v1"); const c = generateCharacter({ seed: "reorder", cls: "Cleric", level: 5, ed: "2024" }); pcEnsure(c); c.prepared = [{ n: "Bless", l: 1, ed: "2024" }, { n: "Cure Wounds", l: 1, ed: "2024" }, { n: "Shield of Faith", l: 1, ed: "2024" }]; PCS.roster.push(c); RC.id = c.id; pcPersist(); renderRosterMain(); });
