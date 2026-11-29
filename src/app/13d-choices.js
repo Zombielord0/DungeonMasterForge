@@ -262,6 +262,16 @@ function xgeFighterTrainingOptions(c){
 const choiceList = (label, options, n = 1) => ({ label, n: () => n, opts: () => opt3(options) });
 const STANDARD_LANGUAGES_2014=["Dwarvish","Elvish","Giant","Gnomish","Goblin","Halfling","Orc"];
 const STANDARD_LANGUAGES_2024=["Common Sign Language","Draconic",...STANDARD_LANGUAGES_2014];
+const TOME_SKILL_CHOICES=[
+  ["Keeper of Secrets",c=>tomeSpeciesTrait(c,"satarre","Keeper of Secrets"),1,["History","Insight","Religion"]],
+  ["One With the Wilds",c=>tomeLineage(c,"catfolk","Pantheran"),1,["Insight","Medicine","Nature","Survival"]],
+  ["Born Leader",c=>tomeLineage(c,"drow","Purified"),2,["History","Insight","Performance","Persuasion"]]
+];
+for(const [key,eligible,count,skills] of TOME_SKILL_CHOICES){
+  CHOICES[key]={label:key+" · skill proficiency",n:c=>eligible(c)?count:0,
+    opts:c=>opt3(skills.filter(name=>!c.skills?.find(s=>s.s===name&&s.p&&!s.tomeChoiceGranted)))};
+}
+CHOICES["Storied Culture"]={label:"Storied Culture · musical instrument",n:c=>tomeLineage(c,"minotaur","Boghaid")?1:0,opts:()=>opt3(["Bagpipes","Drum","Horn","Shawm"])};
 CHOICES["Origin languages"]={label:"Standard languages (2024 origin)",n:c=>edOf(c)==="2024"?2:0,
   opts:()=>opt3(STANDARD_LANGUAGES_2024)};
 CHOICES["Legacy extra language"]={label:"Extra species language (2014)",n:legacyLanguageCount,

@@ -281,8 +281,11 @@ function catalogSpeciesDarkvision(entry){
   }));
 }
 function tomeSpeciesResistances(c){
-  return tomeSpeciesTrait(c,"darakhul","Undead Resilience")?["necrotic","poison"]:
-    tomeSpeciesTrait(c,"erina","Hardy")?["poison"]:[];
+  return [...(tomeSpeciesTrait(c,"darakhul","Undead Resilience")?["necrotic","poison"]:[]),
+    ...(tomeSpeciesTrait(c,"erina","Hardy")?["poison"]:[]),
+    ...(tomeLineage(c,"derro","Uncorrupted")?["psychic"]:[]),
+    ...(tomeLineage(c,"drow","Fever-Bit")?["necrotic"]:[]),
+    ...(tomeLineage(c,"mushroomfolk","Acid Cap")?["acid"]:[])];
 }
 function tomeNaturalStrike(c){
   const spec=tomeSpeciesTrait(c,"catfolk","Cat's Claws")?["Claws",4,"slashing"]:
@@ -297,6 +300,8 @@ const SUNLIGHT_EXPOSURE={self:"Your character is in direct sunlight",target:"Onl
 function speciesCheckOptions(c){
   const options=[];
   if(isScagLineage(c,"Gnome","Deep Gnome"))options.push(["rockyStealth","Stealth while hiding in rocky terrain"]);
+  if(tomeSpeciesTrait(c,"satarre","Keeper of Secrets"))options.push(["planarArcana","Arcana about planes or planar travel"]);
+
   if(sunlightSensitive(c))options.push(["sunlitSight","Perception by sight when you or the subject is in direct sunlight"]);
   if(!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key))){
     const traits=raceInfo(edOf(c),c.race,c.sub).traits;
@@ -346,7 +351,7 @@ function speciesSizeHTML(ed,race,selected,attribute){
 const SPECIES_SAVE_CONTEXTS={
   charmed:"against being charmed",frightened:"against being frightened",
   poisoned:"against being poisoned",poison:"against poison",magic:"against magic",spell:"against a spell",
-  illusion:"against an illusion",paralyzed:"against being paralyzed",coldDamage:"against an effect dealing cold damage"
+  illusion:"against an illusion",paralyzed:"against being paralyzed",coldDamage:"against an effect dealing cold damage",insanity:"against an effect inflicting insanity"
 };
 function speciesSaveSources(c,ab,context,traits=raceInfo(edOf(c),c.race,c.sub).traits){
   const ed=edOf(c),sources=[];
@@ -369,6 +374,9 @@ function speciesSaveSources(c,ab,context,traits=raceInfo(edOf(c),c.race,c.sub).t
   }
   if(context==="poisoned"&&tomeSpeciesTrait(c,"gearforged","Construct Resilience"))sources.push("Construct Resilience");
   if(context==="coldDamage"&&tomeLineage(c,"minotaur","Boghaid"))sources.push("Wooly");
+  if(["charmed","frightened"].includes(context)&&tomeLineage(c,"derro","Far-Touched"))sources.push("Insanity");
+  if(context==="frightened"&&tomeLineage(c,"drow","Fever-Bit"))sources.push("Near-Death Experience");
+  if(context==="insanity"&&tomeLineage(c,"derro","Uncorrupted"))sources.push("Psychic Barrier");
   return sources;
 }
 function speciesSaveOptions(c){
@@ -412,6 +420,13 @@ function raceInfo(ed, race, sub) {
   }
   if(tomeLineage({ed,race,sub},"minotaur","Bhain Kwai"))R.swim=25;
   if(tomeLineage({ed,race,sub},"minotaur","Boghaid"))R.skills=[...new Set([...R.skills,"Performance"])];
+  for(const [id,lineage,skill] of [["catfolk","Malkin","Investigation"],["derro","Mutated","Athletics"],["derro","Uncorrupted","Insight"],["mushroomfolk","Acid Cap","Athletics"],["mushroomfolk","Favored","Persuasion"],["mushroomfolk","Morel","Stealth"],["darakhul","Elf/Shadow Fey Heritage","Perception"]]){
+    if(tomeLineage({ed,race,sub},id,lineage))R.skills=[...new Set([...R.skills,skill])];
+  }
+  if(tomeLineage({ed,race,sub},"darakhul","Dwarf Heritage")){
+    if(ed==="2014")R.asi.wis=2;
+    R.hpLv+=1;
+  }
   R.darkvision = Math.max(catalogSpeciesDarkvision(B.catalogEntry), ...R.traits.map(darkvisionRange));
   if (S?.darkvisionTint) R.darkvisionTint = S.darkvisionTint;
   return R;

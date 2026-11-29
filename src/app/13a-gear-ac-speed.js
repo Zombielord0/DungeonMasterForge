@@ -27,6 +27,7 @@ function applyCoreSkillChoices(c){
     if(s.xgeTrainingGranted){s.p=false;s.x=false;delete s.xgeTrainingGranted;}
     if(s.decadentGranted){s.p=false;s.x=false;delete s.decadentGranted;}
     if(s.humanSkilledGranted){s.p=false;s.x=false;delete s.humanSkilledGranted;}
+    if(s.tomeChoiceGranted){s.p=false;s.x=false;delete s.tomeChoiceGranted;}
   }
   if(characterSubclassLevel(c,"Bard","College of Lore")>=3){const options=new Set(CHOICES["Lore Bonus Proficiencies"].opts(c).map(x=>x[0]));for(const name of [...new Set(choiceOf(c,"Lore Bonus Proficiencies"))].filter(n=>options.has(n)).slice(0,3)){const s=c.skills.find(x=>x.s===name);if(s&&!s.p){s.p=true;s.loreGranted=true;}}}
   const skills=c.skills||[],choose=(name,flag)=>{const s=skills.find(x=>x.s===name);if(s&&!s.p){s.p=true;s[flag]=true;}};
@@ -56,6 +57,10 @@ function applyCoreSkillChoices(c){
   if(isLegacyGith(c,"Githyanki")){
     const selected=choiceOf(c,"Decadent Mastery proficiency")[0];
     if(ALL_SKILLS.includes(selected))choose(selected,"decadentGranted");
+  }
+  for(const [key] of TOME_SKILL_CHOICES){
+    const rule=CHOICES[key],allowed=new Set(rule.opts(c).map(([id])=>id));
+    for(const skill of [...new Set(choiceOf(c,key))].filter(id=>allowed.has(id)).slice(0,rule.n(c)))choose(skill,"tomeChoiceGranted");
   }
   if(edOf(c)!=="2024")return;
   const apply=(key,flag,attr,cls,level,eligible)=>{
