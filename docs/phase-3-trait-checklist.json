@@ -2633,7 +2633,8 @@
           "name": "Malkin",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies Investigation proficiency; Charmed Curiosity newly implemented but not credited as tested."
         }
       ]
     },
@@ -2648,7 +2649,8 @@
           "name": "Pantheran",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies One With the Wilds skill selection, ownership, reload, progression and removal; Hunter's Charge remains open."
         }
       ]
     },
@@ -2768,7 +2770,8 @@
           "name": "Dwarf Heritage",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies HP-per-level parameter; actual HP calculation and fixed Wisdom bonus still need targeted evidence."
         }
       ]
     },
@@ -2783,7 +2786,8 @@
           "name": "Elf/Shadow Fey Heritage",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies Perception proficiency; blood-scent perception context remains open."
         }
       ]
     },
@@ -2932,7 +2936,8 @@
           "name": "Far-Touched",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies charm/fear save advantage; spell grants newly implemented, alternative spell list remains open."
         }
       ]
     },
@@ -2947,7 +2952,8 @@
           "name": "Mutated",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies Athletics proficiency; weapons and mutation choice remain open."
         }
       ]
     },
@@ -2962,7 +2968,8 @@
           "name": "Uncorrupted",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies psychic resistance flag, Insight proficiency, insanity-save advantage source; contextual checks and initiative remain open."
         }
       ]
     },
@@ -3027,7 +3034,8 @@
           "name": "Fever-Bit",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies necrotic resistance flag, death-save advantage source and fear-save advantage source; disease immunity remains open."
         }
       ]
     },
@@ -3042,7 +3050,8 @@
           "name": "Purified",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies two Born Leader proficiencies and ownership across level progression/removal; innate spells newly implemented."
         }
       ]
     },
@@ -3294,7 +3303,8 @@
           "name": "Acid Cap",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies Athletics proficiency, acid resistance flag, level-scaled reaction damage and short/long-rest resource behavior; target effects remain manual."
         }
       ]
     },
@@ -3309,7 +3319,8 @@
           "name": "Favored",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies Persuasion proficiency; spells newly implemented and Restful Spores remains open."
         }
       ]
     },
@@ -3324,7 +3335,8 @@
           "name": "Morel",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies Stealth proficiency; camouflage remains open."
         }
       ]
     },
@@ -3351,7 +3363,8 @@
           "name": "Keeper of Secrets",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies source-owned skill selection, removal, JSON reload and level progression, and planar Arcana advantage without ordinary Arcana advantage."
         },
         {
           "name": "Carrier of Rot",
