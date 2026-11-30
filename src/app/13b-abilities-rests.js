@@ -1244,6 +1244,7 @@ function pcAbilities(c) {
     const mark=revisedDragonmarkDefinition(c,name);if(!mark)continue;
     add(mark.feature,"On qualifying check","Add 1d4 to "+mark.skills.join(" or ")+(mark.tools.length?" or "+mark.tools.join(", ")+" checks":" checks")+". Matching skill rolls apply the bonus automatically; tool checks require the corresponding tool context.",null,"Feat · "+name);
     if(mark.resistance)add("Storm's Boon","Passive","Resistance to lightning damage.",null,"Feat · "+name);
+    if(name==="Mark of Handling"&&TLV>=3)add("Monstrous Connections","When casting Animal Friendship or Speak with Animals","Monstrosities with Intelligence 3 or lower are also eligible targets. Confirm eligibility with the DM.",null,"Feat · "+name);
     if(!revisedDragonmarkAbility(c,name))add(name+" spellcasting","Character creation","Select Intelligence, Wisdom or Charisma in Features to enable the mark's spell grants.",null,"Feat · "+name);
   }
   const background=legacySupplementFeature(ed,c.bg);

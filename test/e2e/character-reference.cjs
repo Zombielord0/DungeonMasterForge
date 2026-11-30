@@ -2634,6 +2634,32 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(phase4EberronBackgroundAudit))assert.ok(value,"Phase 4 Eberron background "+key);
     console.log("PASS Phase 4 revised Eberron background and Dragonmark controls");
+    const phase4AdditionalDragonmarkAudit=await page.evaluate(()=>{
+      const cases=[
+        ["House Tharashk Heir","Mark of Finding","Hunter's Mark","Locate Object","Perception","wis","Faerie Fire",1],
+        ["House Vadalis Heir","Mark of Handling","Animal Friendship",null,"Nature","int","Find Familiar",1],
+        ["House Jorasco Heir","Mark of Healing","Cure Wounds","Lesser Restoration","Medicine","wis","Healing Word",1],
+        ["House Ghallanda Heir","Mark of Hospitality","Unseen Servant","Calm Emotions","Persuasion","cha","Goodberry",1]
+      ];
+      const make=(bg,lv)=>pcEnsure(generateCharacter({seed:"PHASE4-MARKS",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg,level:lv,bonus:"fixed"}));
+      const run=(row)=>{const [bg,name,first,later,skill,ab,expanded,l]=row,c=make(bg,1);
+        c.choices={...c.choices,["Feat casting ability: "+name]:[ab]};syncGrantedSpells(c);
+        const owns=(n)=>c.prepared.some(p=>p.n===n&&p.sources?.some(s=>s.name===name&&s.ab===ab&&s.free));
+        const initial=owns(first)&&(!later||!owns(later));
+        const key=c.prepared.find(p=>p.n===first)?.sources?.find(s=>s.name===name)?.free;
+        const res=pcResources(c).find(x=>x.key===key),available=!!res&&res.max===1;
+        if(key)c.used={...c.used,[key]:1};pcRest(c,"long");const recharged=!!key&&!c.used[key];
+        const check=!!revisedDragonmarkCheck(c,"check",ab,{skill})&&!revisedDragonmarkCheck(c,"save",ab,{skill});
+        const extension=revisedDragonmarkListEligible(c,{n:expanded,l},"2024")&&!c.prepared.some(p=>p.n===expanded&&p.bookGrant);
+        const higher=make(bg,3);higher.choices={...higher.choices,["Feat casting ability: "+name]:[ab]};syncGrantedSpells(higher);
+        const unlock=!later||higher.prepared.some(p=>p.n===later&&p.sources?.some(s=>s.name===name&&s.free));
+        return initial&&available&&recharged&&check&&extension&&unlock;
+      };
+      const h=make("House Vadalis Heir",3),low=make("House Vadalis Heir",1);
+      return {finding:run(cases[0]),handling:run(cases[1]),healing:run(cases[2]),hospitality:run(cases[3]),handlingContext:!!revisedDragonmarkCastNote(h,{n:"Speak with Animals"}).includes("Monstrosity")&&!revisedDragonmarkCastNote(low,{n:"Speak with Animals"})&&!revisedDragonmarkCastNote(h,{n:"Cure Wounds"})};
+    });
+    for(const [key,value] of Object.entries(phase4AdditionalDragonmarkAudit))assert.ok(value,"Phase 4 additional Dragonmark "+key);
+    console.log("PASS Phase 4 Finding, Handling, Healing and Hospitality");
     const phase4SourcePrerequisiteAudit=await page.evaluate(()=>{
       const build=(cls,ed="2024")=>pcEnsure(generateCharacter({seed:"PHASE4-SOURCE-PREREQ",ed,race:"Human",sub:"none",cls,bg:ed==="2024"?"Soldier":"Soldier",level:4,subclass:"none",bonus:"fixed"}));
       const fighter=build("Fighter"),wizard=build("Wizard"),warlock=build("Warlock"),legacy=build("Fighter","2014");

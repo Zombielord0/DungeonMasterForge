@@ -2,6 +2,7 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  {id:"2026-11-29-additional-base-dragonmarks",date:"2026-11-29",title:"Four more revised Dragonmarks",go:"roster",items:["Finding, Handling, Healing and Hospitality add source-bound spell grants, expanded spell lists and intuition checks. Handling includes level-3 Monstrous Connections casting guidance."]},
   { id: "2026-11-29-encounter-summoned-allies", date: "2026-11-29", title: "Track summoned allies in encounters", go: "tracker", items: [
     "After supported summon spell casts, the DM can record the chosen form's AC and HP and add it to an active encounter linked to the caster without spending a second casting resource.",
     "Tracked summons follow their owner, are excluded from enemy XP and templates, and stop appearing when their recorded duration or concentration ends, they reach 0 HP, or the DM dismisses them. Resolve attacks and other stat-block mechanics manually."] },

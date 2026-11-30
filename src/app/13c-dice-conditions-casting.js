@@ -707,6 +707,9 @@ function startColdFireBlade(c,caster,slot){
   if(c.conc?.spell!=="Flame Blade")concStart(c,"Flame Blade");
   c.conc.coldFireBlade={ab:caster.ab,slot};return true;
 }
+function revisedDragonmarkCastNote(c,sp){
+  return totalLv(c)>=3&&revisedDragonmarkDefinition(c,"Mark of Handling")&&["Animal Friendship","Speak with Animals"].includes(sp.n)?"Monstrous Connections: may also target a Monstrosity with Intelligence 3 or lower; confirm target eligibility.":"";
+}
 function sourceCastNotes(caster,sp){
   const notes=[];
   if(caster.ritualBook)notes.push("Confirm the appropriate ritual book is in hand; normal components and ritual casting time apply.");
@@ -737,6 +740,7 @@ function castPreview(c, sp, how, ed = edOf(c), selected) {
   if(spirit&&!spellManualResolution(sp))return `At ${ordinal(slot)}: summon ${spirit.name}; resolve its stat block and attacks after casting${subclassCast?" · no material component; optional one-minute non-concentration cast":sp.co?" · needs concentration":""}.`;
   const count = P.count + (P.countPer ? up : 0), parts = sourceCastNotes(K,sp);
   parts.push(...spellSniperNotes(c,sp,ed));
+  if(ed===edOf(c)){const markNote=revisedDragonmarkCastNote(c,sp);if(markNote)parts.push(markNote);}
   if(how==="featQuickRitual")parts.push("Quick Ritual: normal casting time, no spell slot; once per Long Rest.");
   if(["majestyStart","majestyRepeat"].includes(how))parts.push("Command as a Bonus Action; a creature Charmed by you automatically fails its save. Confirm timing and target.");
   if(arcaneWardCastEligible(c,sp,how,slot,ed))parts.push(arcaneWardExists(c)?"Restore up to "+2*slot+" Ward HP":"Optionally create an Arcane Ward ("+arcaneWardMax(c)+" HP)");
@@ -873,6 +877,7 @@ function castGo() {
   }
   const notes = [`${c.name} casts ${sp.n}${sp.l ? ` at level ${slot}` : ""}${how === "ritual" ? " as a ritual" : ""}.`];
   notes.push(...sourceCastNotes(K,sp),...spellSniperNotes(c,sp,ed));
+  if(ed===edOf(c)){const markNote=revisedDragonmarkCastNote(c,sp);if(markNote)notes.push(markNote);}
   if(ed===edOf(c)){const recall=boonRecallRoll(c,how,slot);if(recall)notes.push(recall);}
   if(how==="featQuickRitual")notes.push("Quick Ritual: normal casting time, no spell slot.");
   if(ed==="2024"&&featTaken(c,"Poisoner")&&String(P.type||"").toLowerCase()==="poison"&&!P.heal)notes.push("Poisoner: this poison damage ignores resistance, not immunity; confirm damage modifiers manually.");
