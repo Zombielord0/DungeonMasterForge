@@ -1594,14 +1594,14 @@ function pcAbilities(c) {
     } else if(feat==="Savage Attacker"&&c.savageAttackerUsed){
       add("Reset Savage Attacker","New turn","Confirm that a new creature's turn began before allowing another Savage Attacker damage roll.",null,"Feat · Savage Attacker");
     } else if(ed==="2024"&&feat==="Great Weapon Master"&&able){
-      if(pcAttacks(c).some(a=>a.iid&&a.melee&&!a.poleStrike))add("Hew","Bonus action","Immediately after a melee weapon critical hit or dropping a creature to 0 HP, attack with that same weapon. Confirm the trigger and your available Bonus Action.",null,"Feat · Great Weapon Master");
+      if(generalFeatHeldWeapons(c).some(a=>a.melee))add("Hew","Bonus action","Immediately after a melee weapon critical hit or dropping a creature to 0 HP, attack with that same weapon. Confirm the trigger and your available Bonus Action.",null,"Feat · Great Weapon Master");
     } else if(ed==="2024"&&feat==="Polearm Master"&&able){
-      if(pcAttacks(c).some(a=>revisedPolearmEligible(c,a)))add("Reactive Strike","Reaction","When a creature enters the reach of a qualifying held polearm, make a melee attack with it. This is not automatically an Opportunity Attack.",null,"Feat · Polearm Master");
+      if(generalFeatHeldWeapons(c).some(a=>revisedPolearmEligible(c,a)))add("Reactive Strike","Reaction","When a creature enters the reach of a qualifying held polearm, make a melee attack with it. This is not automatically an Opportunity Attack.",null,"Feat · Polearm Master");
     } else if(ed==="2024"&&feat==="Sentinel"&&able){
       add("Guardian / Halt","Reaction / on hit","Confirm an eligible Guardian trigger within 5 feet, or a hit with an Opportunity Attack; a hit sets the target’s Speed to 0 for the current turn. Resolve the target and movement at the table.",null,"Feat · Sentinel");
     } else if(ed==="2024"&&feat==="Defensive Duelist"&&able){
-      if(defensiveDuelistAC(c)!==null)add("Parry","Reaction on melee hit","While holding a Finesse weapon, your AC against melee attacks becomes "+defensiveDuelistAC(c)+" after this reaction, until your next turn begins. Do not use this value against ranged attacks.",null,"Feat · Defensive Duelist");
-    } else if(ed==="2024"&&feat==="Shield Master"&&able&&pcAC(c).shieldOn){
+      if(generalFeatHeldWeapons(c).some(a=>a.finesse))add("Parry","Reaction on melee hit","While holding a Finesse weapon, add "+prof+" to your current AC against melee attacks until your next turn begins. Do not use this bonus against ranged attacks.",null,"Feat · Defensive Duelist");
+    } else if(ed==="2024"&&feat==="Shield Master"&&able&&generalFeatShieldHeld(c)){
       if(!c.shieldBashUsed)add("Shield Bash","On your Attack-action hit","Against a creature within 5 ft, STR save DC "+(8+m.str+prof)+" or choose Prone or push 5 ft away. Confirm hit and timing; once per your turn.",null,"Feat · Shield Master");
       else add("Reset Shield Bash","Start of your next turn","Confirm your next turn began before making another shield bash.",null,"Feat · Shield Master");
       add("Interpose Shield","Reaction on successful DEX save","If the effect would deal half damage on a successful Dexterity save, take no damage instead. Confirm shield held and reaction available.",null,"Feat · Shield Master");
@@ -2472,9 +2472,21 @@ function crafterFastUse(c,choice){
   const [tool,item]=choice.split("|");c.crafterCrafted={tool,item};delete c.crafterRestReady;
   return "Fast Crafting: "+item+" recorded as temporary gear in Abilities. It expires at your next long rest. Resolve its use at the table.";
 }
+// Ability enumeration is called by pcFx; inspect held gear directly here, never call pcAttacks or pcAC.
+function generalFeatHeldWeapons(c){
+  const ed=edOf(c);
+  return (c.inv||[]).filter(i=>i.eq&&+i.qty>0).flatMap(i=>{
+    const w=eqWeaponOf(i,ed);if(!w)return [];
+    const props=w.st?.find(([k])=>k==="Properties")?.[1]||"";
+    return [{iid:i.id,weaponName:w.n,melee:!/Ranged/.test(w.cat),heavy:/\bHeavy\b/i.test(props),reach:/\bReach\b/i.test(props),finesse:/\bFinesse\b/i.test(props)}];
+  });
+}
+function generalFeatShieldHeld(c){
+  const ed=edOf(c);return (c.inv||[]).some(i=>i.eq&&+i.qty>0&&eqArmorOf(i,ed)?.cat==="Shield");
+}
 function defensiveDuelistAC(c){
   if(edOf(c)!=="2024"||!featTaken(c,"Defensive Duelist")||c.death?.dead||COND_INCAP.some(k=>condOn(c,k)))return null;
-  if(!pcAttacks(c).some(a=>a.iid&&a.finesse&&!a.poleStrike))return null;
+  if(!generalFeatHeldWeapons(c).some(a=>a.finesse))return null;
   const ac=c.acManual?+c.ac:pcAC(c).ac;
   return ac+c.prof;
 }
@@ -2490,7 +2502,7 @@ function generalFeatWeaponRoll(c,name,id){
   return result?.fail?label+": attack automatically fails.":label+": "+result.total+" to hit; if it hits, use this weapon’s ordinary damage button, not the Heavy Weapon Mastery option.";
 }
 function shieldBashUse(c,choice){
-  if(edOf(c)!=="2024"||!featTaken(c,"Shield Master")||!pcAC(c).shieldOn||c.shieldBashUsed||c.death?.dead||COND_INCAP.some(k=>condOn(c,k))||!["push","prone"].includes(choice))return "Shield Bash unavailable.";
+  if(edOf(c)!=="2024"||!featTaken(c,"Shield Master")||!generalFeatShieldHeld(c)||c.shieldBashUsed||c.death?.dead||COND_INCAP.some(k=>condOn(c,k))||!["push","prone"].includes(choice))return "Shield Bash unavailable.";
   c.shieldBashUsed=true;
   return "Shield Bash: target makes STR save DC "+(8+c.mods.str+c.prof)+". On failure, "+(choice==="push"?"push it 5 ft away.":"it falls Prone.")+" Apply to the confirmed target at the table.";
 }
@@ -2501,7 +2513,7 @@ const ACT = {
   "Parry":{kind:"instant",choices:[["confirm","Confirm melee hit and available reaction"]],use:c=>{const ac=defensiveDuelistAC(c);return ac===null?"Parry unavailable.":"Parry: melee-only AC "+ac+" until your next turn starts. Recheck the triggering attack. Base AC unchanged.";}},
   "Shield Bash":{kind:"instant",choices:[["push","Confirm hit; push on failed save"],["prone","Confirm hit; Prone on failed save"]],use:shieldBashUse},
   "Reset Shield Bash":{kind:"instant",choices:[["confirm","Confirm start of your next turn"]],use:c=>{delete c.shieldBashUsed;return "Shield Bash ready.";}},
-  "Interpose Shield":{kind:"instant",choices:[["confirm","Confirm successful half-damage DEX save and reaction"]],use:c=>pcAC(c).shieldOn?"Interpose Shield: take no damage from the qualifying effect; resolve before applying damage.":"Shield no longer held."},
+  "Interpose Shield":{kind:"instant",choices:[["confirm","Confirm successful half-damage DEX save and reaction"]],use:c=>generalFeatShieldHeld(c)?"Interpose Shield: take no damage from the qualifying effect; resolve before applying damage.":"Shield no longer held."},
   "Lucky (feat)":{kind:"instant",noCost:true,choices:c=>edOf(c)==="2024"?[["arm","Arm next D20 Test"],["cancel","Cancel armed roll"],["incoming","Confirm incoming attack; impose disadvantage"]]:[["manual","Record one legacy use"]],use:(c,ch)=>{
     if(ch==="cancel"){delete c.luckyNext;return "Lucky not armed.";}
     if(ch==="arm"){const r=revisedLuckyResource(c);if(!r||!resLeft(c,r))return "No Luck Points remain.";c.luckyNext=true;return "Lucky armed for your next D20 Test; no point spent yet.";}
