@@ -229,6 +229,22 @@ const server = http.createServer((req, res) => {
       ];
     });
     check("summon ally initiative, XP exclusion, no static substitution and dismissal undo",summonChecks.every(Boolean),JSON.stringify(summonChecks));
+    const allyTV=await p.evaluate(()=>{
+      const c={id:"tv-camp",party:[{id:"owner",pcId:"unloaded-fixture",name:"Owner"}]};
+      const e={id:"tv-enc",status:"Active",round:1,turn:"owner",pcInit:{owner:16},enemies:[
+        {id:"shared",name:"Shared-turn ally",hp:9,max:20,ac:13,summoned:{ownerId:"owner",pcId:"unloaded-fixture",duringOwner:true,ended:false}},
+        {id:"separate",name:"Separate-turn ally",hp:20,max:20,ac:13,summoned:{ownerId:"owner",pcId:"unloaded-fixture",ended:false}}
+      ]};
+      const order=encOrder(c,e),rows=tvInitRows(c,e);
+      return [
+        order.map(x=>x.key).join(",")==="owner,separate",
+        rows.map(x=>x.name).join(",")==="Owner,Shared-turn ally,Separate-turn ally",
+        rows[1].cur===true&&rows[1].foe===false&&rows[1].state==="Bloodied",
+        !Object.hasOwn(rows[1],"hp")&&!Object.hasOwn(rows[1],"max"),
+        rows[2].cur===false
+      ];
+    });
+    check("TV displays shared-turn allies without extra turns or private HP",allyTV.every(Boolean),JSON.stringify(allyTV));
     check("no page errors", !errs.length, errs.join(" | "));
     await ctx.close();
   } catch (e) { console.error(e); fails++; }
