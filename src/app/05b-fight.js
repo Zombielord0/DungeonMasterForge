@@ -394,6 +394,7 @@ document.addEventListener("click", e => {
     const p = (en.prompts || [])[0]; if (!p||p.id!==fp.dataset.fpid) {fightRender();return;}
     const before = combatSnapshot(en), ok = fp.dataset.fp === "ok", w = fightWho(c, en, p.who);
     if(p.type==="pcconc"&&(!w?.pc||pendingConcentrationChecks(w.pc)[0]?.id!==p.checkId)){fightRender();return;}
+    const concentrationBefore=p.type==="pcconc"?combatConcentrationSnapshot(c,en):null;
     en.prompts = en.prompts.slice(1);
     if (p.type === "save" && ok && w) { const cd = fightRemoveCond(c, en, w, p.condId); if (cd) toast(`${w.name} is no longer ${fightCondLabel(cd.k)}.`); }
     if (p.type === "conc" && !ok) fightEndCast(c, en, p.castId, `${w ? w.name : "the caster"} lost concentration`);
@@ -405,7 +406,7 @@ document.addEventListener("click", e => {
       }
       fightSync(c,en);
     }
-    combatRecord(en, before, `${w ? w.name : "Someone"}: ${p.type === "save" ? (ok ? "saved" : "failed the save") : ok ? "kept concentration" : "lost concentration"}`);
+    combatRecord(en, before, `${w ? w.name : "Someone"}: ${p.type === "save" ? (ok ? "saved" : "failed the save") : ok ? "kept concentration" : "lost concentration"}`,concentrationBefore,c);
     Store.save(c); rerenderEnc(c, en); fightRender(); return;
   }
   if (e.target.id === "fcAdd") {
