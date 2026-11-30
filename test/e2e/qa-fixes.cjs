@@ -150,7 +150,9 @@ const ZOOK = fs.readFileSync(path.join(FIX, "companion-zook.json"), "utf8");
       const q=backgroundSelectionRules(c)[0],checks=[];
       checks.push(backgroundSelectionChange(c,q.key,"Elvish"),!backgroundSelectionChange(c,q.key,"Elvish"),!backgroundSelectionChange(c,q.key,"Invalid"),backgroundSelectionChange(c,q.key,"Giant"),!backgroundSelectionChange(c,q.key,"Dwarvish"));
       const reload=JSON.parse(JSON.stringify(c));checks.push(backgroundSelectionEffects(reload).language.join(",")==="Elvish,Giant");
-      checks.push(!backgroundSelectionRules({...reload,bg:"Acolyte"}).length,!backgroundSelectionRules({...reload,ed:"2024"}).length);
+      // Acolyte now has its own real language choices. Verify isolation, not the absence of choices.
+      const acolyte={...reload,bg:"Acolyte"},acolyteRules=backgroundSelectionRules(acolyte);
+      checks.push(acolyteRules.length>0&&acolyteRules.every(r=>r.key!==q.key)&&!backgroundSelectionEffects(acolyte).language.length&&!backgroundSelectionChange(acolyte,q.key,"Dwarvish"),!backgroundSelectionRules({...reload,ed:"2024"}).length);
       checks.push(backgroundSelectionChange(reload,q.key,"Giant",true),backgroundSelectionEffects(reload).language.join(",")==="Elvish");
       HB_BG[name].recoveryId="cmp:different";checks.push(!backgroundSelectionEffects(reload).language.length);
       return checks;
