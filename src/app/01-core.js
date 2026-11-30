@@ -125,6 +125,8 @@ const THR = {
   deadly: [100, 200, 400, 500, 1100, 1400, 1700, 2100, 2400, 2800, 3600, 4500, 5100, 5700, 6400, 7200, 8800, 9500, 10900, 12700]
 };
 const xpOf = cr => CR_XP[cr] ?? 0;
+const monsterXP = m => Number.isFinite(m?.xp) && m.xp >= 0 ? m.xp : xpOf(m?.cr);
+const monsterReferenceOnly = m => !!(m?.monsterContentStatus === "reference_only" || m?.ref || m?.referenceOnly || m?.referenceSummary || m?.rulesSummary || m?.pend);
 const mult = n => n <= 1 ? 1 : n === 2 ? 1.5 : n <= 6 ? 2 : n <= 10 ? 2.5 : n <= 14 ? 3 : 4;
 const partyThr = (lv, party, d) => THR[d][clamp(lv, 1, 20) - 1] * party;
 const crLabel = cr => cr === 0.125 ? "1/8" : cr === 0.25 ? "1/4" : cr === 0.5 ? "1/2" : String(cr);
