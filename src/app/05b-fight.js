@@ -69,9 +69,22 @@ function fightSync(c, e) {
     if (by.t === "pc" && by.pc && (by.pc.conc || {}).spell !== cast.spell) { fightEndCast(c, e, id, `${by.name}'s concentration ended`); changed = true; } /* no sheet (or not loaded yet): the cast is tracked here only */
     else if (by.t === "foe" && by.m.hp <= 0) { fightEndCast(c, e, id, `${by.name} is down`); changed = true; }
   }
-  /* a hero who took damage while concentrating: the sheet set concCheck; ask here too */
-  for (const w of fightAll(c, e)) if (w.t === "pc" && w.pc && w.pc.conc && w.pc.concCheck && !(e.prompts || []).some(p => p.type === "pcconc" && p.who === w.key)) {
-    (e.prompts = e.prompts || []).push({ id: uid("fp"), type: "pcconc", who: w.key, dc: w.pc.concCheck, text: `${w.name}: Concentration save (CON) DC ${w.pc.concCheck} to keep ${w.pc.conc.spell}` }); changed = true;
+  /* The sheet owns the queue. Keep one prompt per hero for its current first save. */
+  const heroes=fightAll(c,e).filter(w=>w.t==="pc"&&w.pc);
+  const current=new Map(heroes.map(w=>[w.key,pendingConcentrationChecks(w.pc)[0]]));
+  const seen=new Set();
+  const prompts=(e.prompts||[]).filter(p=>{
+    if(p.type!=="pcconc")return true;
+    const check=current.get(p.who);
+    if(!check||p.checkId!==check.id||seen.has(p.who))return false;
+    seen.add(p.who);return true;
+  });
+  if(prompts.length!==(e.prompts||[]).length){e.prompts=prompts;changed=true;}
+  for(const w of heroes){
+    const check=current.get(w.key);
+    if(!check||seen.has(w.key))continue;
+    (e.prompts=e.prompts||[]).push({id:uid("fp"),type:"pcconc",who:w.key,checkId:check.id,dc:check.dc,text:`${w.name}: Concentration save (CON) DC ${check.dc} to keep ${w.pc.conc.spell}`});
+    changed=true;
   }
   if (changed) Store.save(c);
 }
@@ -283,7 +296,7 @@ function fightRender({ keepAmounts = false } = {}) {
       <button class="btn sm" type="button" data-fclose="1">✕ Close</button></div>
     ${(c.party || []).length && !rolled ? `<div class="pc-init"><span class="muted">Heroes' initiative:</span>${c.party.map(p => `<label>${esc(p.name || "Hero")} <input type="number" data-ef="pcinit" data-eid="${esc(e.id)}" data-pid="${esc(p.id)}" value="${esc((e.pcInit || {})[p.id] ?? "")}"></label>`).join("")}</div>` : ""}
     ${p0 ? `<div class="fight-rem" role="status">⏳ <span>${esc(p0.text)}</span>${prompts.length > 1 ? `<span class="muted">(+${prompts.length - 1} more)</span>` : ""}<span class="sp"></span>
-      <button class="btn sm fight-ok" type="button" data-fp="ok">${p0.type === "save" ? "Saved" : "Kept"}</button><button class="btn sm danger" type="button" data-fp="fail">${p0.type === "save" ? "Failed" : "Lost"}</button></div>` : ""}
+      <button class="btn sm fight-ok" type="button" data-fp="ok" data-fpid="${esc(p0.id)}">${p0.type === "save" ? "Saved" : "Kept"}</button><button class="btn sm danger" type="button" data-fp="fail" data-fpid="${esc(p0.id)}">${p0.type === "save" ? "Failed" : "Lost"}</button></div>` : ""}
     <div class="fight-cols">
       <div class="card fight-order"><h3>Turn order</h3>${all.map(w => fightRowHTML(c, e, w, turnKey)).join("") || `<p class="muted">No one in this fight yet.</p>`}</div>
       <div class="card fight-now" id="fightDetails">${fightNowHTML(c, e, fightWho(c, e, FIGHT.sel))}</div>
@@ -375,12 +388,20 @@ document.addEventListener("click", e => {
   }
   const fp = e.target.closest("[data-fp]");
   if (fp) {
-    const p = (en.prompts || [])[0]; if (!p) return;
+    const p = (en.prompts || [])[0]; if (!p||p.id!==fp.dataset.fpid) {fightRender();return;}
     const before = combatSnapshot(en), ok = fp.dataset.fp === "ok", w = fightWho(c, en, p.who);
+    if(p.type==="pcconc"&&(!w?.pc||pendingConcentrationChecks(w.pc)[0]?.id!==p.checkId)){fightRender();return;}
     en.prompts = en.prompts.slice(1);
     if (p.type === "save" && ok && w) { const cd = fightRemoveCond(c, en, w, p.condId); if (cd) toast(`${w.name} is no longer ${fightCondLabel(cd.k)}.`); }
     if (p.type === "conc" && !ok) fightEndCast(c, en, p.castId, `${w ? w.name : "the caster"} lost concentration`);
-    if (p.type === "pcconc" && w && w.pc) { delete w.pc.concCheck; if (!ok) { const cast = Object.entries(en.casts || {}).find(([, x]) => x.by === w.key && x.spell === (w.pc.conc || {}).spell); delete w.pc.conc; pcPersist(); if (cast) fightEndCast(c, en, cast[0], `${w.name} lost concentration`); else toast(`${w.name} stops concentrating.`); } else pcPersist(); }
+    if(p.type==="pcconc"&&w?.pc){
+      const cast=Object.entries(en.casts||{}).find(([,x])=>x.by===w.key&&x.spell===w.pc.conc?.spell);
+      if(resolveConcentrationCheck(w.pc,p.checkId,ok)){
+        pcPersist();
+        if(!ok){if(cast)fightEndCast(c,en,cast[0],`${w.name} lost concentration`);else toast(`${w.name} stops concentrating.`);}
+      }
+      fightSync(c,en);
+    }
     combatRecord(en, before, `${w ? w.name : "Someone"}: ${p.type === "save" ? (ok ? "saved" : "failed the save") : ok ? "kept concentration" : "lost concentration"}`);
     Store.save(c); rerenderEnc(c, en); fightRender(); return;
   }
