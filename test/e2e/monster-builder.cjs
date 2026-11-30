@@ -105,6 +105,22 @@ const server = http.createServer((req, res) => {
       const c = Store.get(id), b = c.bestiary[0];
       return fightMonster({ stat: b.name }, c).mon.n === "Goblin" && MB.lib.some(f => f.name === "A private revision");
     }, camps.titan));
+    // Phase 6: membership must distinguish same-name book printings and custom copies.
+    const identity = await p.evaluate(() => {
+      const m = { n: "Test Monster", id: "2014-99", src: "book-a" };
+      const saved = { name: m.n, srd: m.id, ed: "2014", src: m.src };
+      return [
+        bsCampaignMatch(saved, m, "2014"),
+        !bsCampaignMatch({ ...saved, srd: "2014-98" }, m, "2014"),
+        !bsCampaignMatch({ ...saved, src: "book-b" }, m, "2014"),
+        !bsCampaignMatch({ ...saved, ed: "2024" }, m, "2014"),
+        bsCampaignMatch({ name: m.n, ed: "2014", src: m.src }, m, "2014"),
+        !bsCampaignMatch({ name: m.n, ed: "2014", src: "book-b" }, m, "2014"),
+        bsCampaignMatch({ srd: "custom-key", ed: "custom" }, { n: m.n, key: "custom-key" }, "custom"),
+        !bsCampaignMatch({ name: m.n, ed: "custom" }, { n: m.n, key: "custom-key" }, "custom")
+      ];
+    });
+    check("campaign membership is edition-, source- and printing-specific", identity.every(Boolean), JSON.stringify(identity));
     check("no page errors", !errs.length, errs.join(" | "));
     await ctx.close();
   } catch (e) { console.error(e); fails++; }
