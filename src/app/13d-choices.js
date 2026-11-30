@@ -290,6 +290,25 @@ function pactTomeSelections(c,level){
   return [...new Set(choiceOf(c,key))].filter(n=>allowed.has(n)).slice(0,level===0?3:2);
 }
 
+// Legacy ritual books have two initial inscriptions and optional additional copies.
+function ancientSecretsActive(c){return edOf(c)==="2014"&&warlockPact(c,"tome")&&hasChoice(c,"Eldritch Invocations","book");}
+function ritualBookOptions(c,kind,copied=false){
+  const active=kind==="ancient"?ancientSecretsActive(c):edOf(c)==="2014"&&activeCharacterFeats(c).some(n=>featSpellKey(n)==="Ritual Caster");
+  if(!active)return [];
+  const list=kind==="ancient"?null:choiceOf(c,"Feat spell list: Ritual Caster")[0];
+  if(kind!=="ancient"&&!list)return [];
+  const initialKey=kind==="ancient"?"Ancient Secrets Initial":"Feat spells: Ritual Caster";
+  const maximum=copied?Math.ceil((kind==="ancient"?clsLv(c,"Warlock"):totalLv(c))/2):1;
+  spLoad();
+  const spells=(SP.data["2014"]||[]).filter(s=>s.ri&&s.l>=1&&s.l<=maximum&&(copied||s.l===1)&&!s.hb&&!s.ref&&!s.referenceOnly&&!s.pend&&!s.rulesSummary&&!s.shadow&&(s.c||[]).length&&(!list||s.c.includes(list))&&(!copied||!choiceOf(c,initialKey).includes(s.n)));
+  return [...new Map(spells.map(s=>[s.n,[s.n,s.n+(copied?" · "+(50*s.l)+" GP, "+(2*s.l)+" h":""),copied?"Record only after finding a written spell and paying the copying cost and time.":""]])).values()].sort((a,b)=>a[0].localeCompare(b[0]));
+}
+function ritualBookSelections(c,kind,copied=false){
+  const key=kind==="ancient"?(copied?"Ancient Secrets Copies":"Ancient Secrets Initial"):(copied?"Ritual Caster Copies":"Feat spells: Ritual Caster");
+  const allowed=new Set(ritualBookOptions(c,kind,copied).map(o=>o[0]));
+  const selected=[...new Set(choiceOf(c,key))].filter(n=>allowed.has(n));
+  return copied?selected:selected.slice(0,2);
+}
 const DRAGON_FEATURE_ELEMENTS = ["Acid", "Cold", "Fire", "Lightning", "Poison"];
 const FEATURE_CHOICE_LANGUAGES = ["Common", "Dwarvish", "Elvish", "Giant", "Gnomish", "Goblin", "Halfling", "Orc", "Abyssal", "Celestial", "Draconic", "Deep Speech", "Infernal", "Primordial", "Sylvan", "Undercommon"];
 function xgeFighterTrainingOptions(c){
@@ -382,6 +401,8 @@ Object.assign(CHOICES, {
   "Pact Weapon Damage":{label:"Pact weapon damage type",n:c=>edOf(c)==="2024"&&warlockPact(c,"blade")?1:0,opts:()=>opt3(["Normal","Necrotic","Psychic","Radiant"])},
   "Pact Tome Cantrips":{label:"Book of Shadows cantrips",n:c=>warlockPact(c,"tome")?3:0,opts:c=>pactTomeOptions(c,0)},
   "Pact Tome Rituals":{label:"Book of Shadows rituals",n:c=>edOf(c)==="2024"&&warlockPact(c,"tome")?2:0,opts:c=>pactTomeOptions(c,1)},
+  "Ancient Secrets Initial":{label:"Book of Ancient Secrets · initial rituals",n:c=>ancientSecretsActive(c)?2:0,opts:c=>ritualBookOptions(c,"ancient")},
+  "Ancient Secrets Copies":{label:"Book of Ancient Secrets · record completed copies",optional:true,n:c=>ritualBookOptions(c,"ancient",true).length,opts:c=>ritualBookOptions(c,"ancient",true)},
   "Divine Order Cantrip":{label:"Extra Cleric cantrip",n:c=>revisedOrder(c,"Cleric")==="Thaumaturge"?1:0,opts:c=>choiceSpellOptions(c,s=>s.l===0&&s.c.includes("Cleric")&&!s.referenceOnly&&!s.rulesSummary)},
   "Primal Order Cantrip":{label:"Extra Druid cantrip",n:c=>revisedOrder(c,"Druid")==="Magician"?1:0,opts:c=>choiceSpellOptions(c,s=>s.l===0&&s.c.includes("Druid")&&!s.referenceOnly&&!s.rulesSummary)},
   "Giant Power":{label:"Giant Power cantrip",n:c=>characterSubclassLevel(c,"Barbarian","Path of the Giant")>=3?1:0,opts:()=>opt3(["Thaumaturgy","Druidcraft"])},
@@ -450,7 +471,7 @@ const additionalFeatureChoices = {
   "Spell-Storing Item":["Spell-Storing Item Object"],
  "Battle Ready":["Battle Ready Ability"],
   "Pact Boon":["Pact Weapon","Pact Tome Cantrips"],
-  "Eldritch Invocations":["Pact Weapon","Pact Weapon Ability","Pact Weapon Damage","Pact Tome Cantrips","Pact Tome Rituals","Chain Master Movement"],
+  "Eldritch Invocations":["Pact Weapon","Pact Weapon Ability","Pact Weapon Damage","Pact Tome Cantrips","Pact Tome Rituals","Chain Master Movement","Ancient Secrets Initial","Ancient Secrets Copies"],
   "Weapon Mastery":MASTERY_CLASSES.map(masteryKey),
   "Mystic Arcanum":[6,7,8,9].map(l=>"Mystic Arcanum "+l),
   "Divine Order":["Divine Order Cantrip"],
@@ -548,7 +569,7 @@ function choiceHTML(c, k) {
   const n = S.n(c); if (!n) return "";
   const O = S.opts(c), have = [...new Set(choiceOf(c, k))].filter(id => O.some(o => o[0] === id)), left = n - have.length, kk = esc(k);
   const invalid=choiceOf(c,k).filter(id=>!O.some(o=>o[0]===id));
-  return `<div class="choice"><span class="lbl" style="margin:0">${esc(S.label)} <span class="muted">${have.length}/${n}</span></span>
+  return `<div class="choice"><span class="lbl" style="margin:0">${esc(S.label)} <span class="muted">${S.optional?have.length+" recorded (optional)":have.length+"/"+n}</span></span>
     ${invalid.map(id=>`<span class="tag">Unavailable: ${esc(id)} <button type="button" class="icon-btn" data-choicerm="${kk}|${esc(id)}" aria-label="Remove unavailable ${esc(id)}">✕</button></span>`).join("")}
     ${have.map(id => { const o = O.find(x => x[0] === id); return `<span class="tag gold" title="${esc(o[2])}">${esc(o[1])}<button type="button" class="icon-btn" data-choicerm="${kk}|${esc(id)}" aria-label="Remove ${esc(o[1])}">✕</button></span>`; }).join("")}
     ${left > 0 ? `<select data-choice="${kk}" aria-label="Choose ${esc(S.label)}"><option value="">${have.length ? "Add another…" : "Choose…"}</option>${O.filter(o => !have.includes(o[0])).map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join("")}</select>` : ""}
@@ -741,6 +762,7 @@ CHOICES["Feat spells: Ritual Caster"] = {
   label: "1st-level ritual spells", n: c => edOf(c) === "2014" ? 2 : c.prof,
   opts: c => choiceSpellOptions(c, s => s.l === 1 && s.ri && (edOf(c) === "2024" || s.c.includes(choiceOf(c, "Feat spell list: Ritual Caster")[0]))),
 };
+CHOICES["Ritual Caster Copies"]={label:"Ritual Caster · record completed copies",optional:true,n:c=>ritualBookOptions(c,"feat",true).length,opts:c=>ritualBookOptions(c,"feat",true)};
 CHOICES["Feat spells: Spell Sniper"] = {
   label: "Attack cantrip", n: c => edOf(c) === "2014" ? 1 : 0,
   opts: c => choiceSpellOptions(c, s => s.l === 0 && s.at && s.c.includes(choiceOf(c, "Feat spell list: Spell Sniper")[0])),
@@ -750,7 +772,7 @@ function featSpellChoiceKeys(c, name) {
   if (!Object.hasOwn(FEAT_SPELLS, key)) return [];
   const listKey = "Feat spell list: " + key;
   if (edOf(c) === "2014" && CHOICES[listKey]) {
-    return [listKey, ...(choiceOf(c, listKey).length ? ["Feat spells: " + key] : [])];
+    return [listKey, ...(choiceOf(c, listKey).length ? ["Feat spells: " + key,...(key==="Ritual Caster"?["Ritual Caster Copies"]:[])] : [])];
   }
   const selected = (c.bonusFeats || []).some(f => f.n === name && f.a)
     || Object.entries(c.asiPicks || {}).some(([level, f]) => +level <= c.level && f?.feat === name && ["int", "wis", "cha"].some(a => f[a]));
@@ -915,7 +937,7 @@ function characterReadiness(c) {
   const lineage=tomeRequiredLineage(c);if(lineage&&!lineage.valid)checks.push(["Species · Select a valid "+lineage.label+" (review character creation or import)",""]);
   const addChoice = (feat, key) => {
     const rule = featRepeatChoiceRule(c,key)||CHOICES[key], options = rule?.opts(c) || [];
-    if (options.length && new Set(choiceOf(c, key).filter(id => options.some(([value]) => id === value))).size < rule.n(c)) {
+    if (!rule.optional&&options.length && new Set(choiceOf(c, key).filter(id => options.some(([value]) => id === value))).size < rule.n(c)) {
       checks.push([feat + " · " + rule.label, `[data-choice="${CSS.escape(key)}"]`]);
     }
   };
