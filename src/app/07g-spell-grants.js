@@ -1065,11 +1065,19 @@ function syncGrantedSpells(c) {
       for (const { choice, feature, level, uses, recharge } of WIZARD_SPELL_CHOICES) {
         if (lv < level || !choiceOf(c, choice).length || (feature === "Spell Mastery" && ed !== "2024"&&!wizardBookActive(c))) continue;
         const candidates = CHOICES[choice].opts(c);
-        const names = choiceOf(c, choice).filter(name => candidates.some(([id]) => id === name)).filter(name=>!(feature==="Spell Mastery"&&ed==="2014")||(c.prepared||[]).some(p=>p.ed===ed&&p.n===name&&!p.src)).slice(0, CHOICES[choice].n(c));
-        const spellLevel=feature==="Signature Spells"?3:choice.includes("1st level")?1:choice.includes("2nd level")?2:undefined;
-        add({ [level]: names }, lv, { ...classSource, feature }, spell => ({
-          free: "wizardSpell:" + encodeURIComponent(feature + "|" + spell.n), uses, recharge,
-        }),spellLevel,spellOf,undefined,true);
+        const tracked=wizardBookActive(c);
+        const names = choiceOf(c, choice).filter(name => candidates.some(([id]) => id === name))
+          .filter(name=>feature!=="Spell Mastery"||ed!=="2014"||(c.prepared||[]).some(p=>!p.src&&preparedMatchesSpell(p,wizardBookFeatureSpell(c,name),ed)))
+          .slice(0, CHOICES[choice].n(c));
+        const spellLevel=feature==="Signature Spells"?3:choice.includes("1st level")?1:2;
+        const source={...classSource,feature};
+        const details=spell=>({free:"wizardSpell:"+encodeURIComponent(feature+"|"+spell.n),uses,recharge});
+        if(tracked){
+          for(const name of names){
+            const spell=wizardBookFeatureSpell(c,name);
+            if(spell)recordSpellGrant(grants,ed,spell,spell,source,details(spell));
+          }
+        }else add({[level]:names},lv,source,details,spellLevel,spellOf,undefined,true);
       }
     }
     const data = classData(ed, cls)?.hbx;

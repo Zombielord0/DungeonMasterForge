@@ -456,7 +456,7 @@ for (const [index, { choice, feature, level }] of WIZARD_SPELL_CHOICES.entries()
   CHOICES[choice] = {
     label: choice,
     n: c => classFeatureLevel(c, "Wizard") >= level && (!mastery || edOf(c) === "2024" || wizardBookActive(c)) ? (mastery ? 1 : 2) : 0,
-    opts: c => choiceSpellOptions(c, s => s.l === index + 1 && isWizardBookSpell(c,s) && (!wizardBookActive(c)||wizardBookContains(c,s.n)) && (!mastery || edOf(c)==="2014" || /^(?:1 )?action$/i.test(s.t))),
+    opts: c => choiceSpellOptions(c, s => s.l === index + 1 && isWizardBookSpell(c,s) && (!wizardBookActive(c)||wizardBookFeatureSpell(c,s.n)===s) && (!mastery || edOf(c)==="2014" || /^(?:1 )?action$/i.test(s.t))),
   };
 }
 for(const level of [6,7,8,9])CHOICES["Mystic Arcanum "+level]={

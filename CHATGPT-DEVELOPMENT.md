@@ -89,6 +89,12 @@ Update the relevant detailed plan or checklist with per-printing evidence as wor
 
 - Local Node 22 verification passed the build, 153 unit tests, and the import, cast, sync, QA fixes and character-reference browser suites using Chromium 158.
 
+## C1.2 and C5.2 — Wizard spellbook printing identity
+
+- Parent `1dc44ac` passed all 56 suites in [Checks 46519656560](https://github.com/Zombielord0/DungeonMasterForge/actions/runs/46519656560). All 286 branch runs were terminal at inspection.
+- Wizard book selection, preparation and ritual casting now use the exact saved edition/printing. Existing unique names migrate and unresolved names require review. Spell Mastery and Signature Spells resolve only a unique eligible book entry. See [class ledger](docs/features/recovered-content.md#wizard-spellbook-tracking).
+- Browser coverage exercises legacy-name migration, JSON round-trip, homonym isolation and feature choice suppression. Remaining work includes explicit printing choices for other grants, full subclass lifecycles and source-level certification.
+
 ## Phase 9 — Compendium certification
 
 - Added transitive dependency verification to the private metadata audit. Records with cyclic or unverified prerequisites remain blocked, including when every row in a cycle is individually approved. Independent qualified records still count toward verified coverage.

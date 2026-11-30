@@ -53,7 +53,7 @@ function pcIncoming(d) {
   pcNums(d);
   return d;
 }
-function pcEnsure(c) { if (c) { pcNums(c); if(c.death?.dead)companionOnOwnerDeath(c); if (c.bgV === undefined && c.cls) { c.bgV = 1; if (c.ed === "2024") c.bgAsiLegacy = true; } if (!c.id) c.id = uid("pc"); if (c.subclass === undefined) { const f = (c.feats || []).find(x => String(x.f).startsWith("Subclass: ") && x.f !== "Subclass: not chosen yet"); c.subclass = f ? f.f.slice(10) : null; } if (!Array.isArray(c.prepared)) c.prepared = []; syncGrantedSpells(c); syncDragonbornBreath(c); syncClockworkDevices(c); withTraitRes(c); raceLvUpgrade(c); hookUpgrade(c); } return c; }
+function pcEnsure(c) { if (c) { pcNums(c); if(c.death?.dead)companionOnOwnerDeath(c); if (c.bgV === undefined && c.cls) { c.bgV = 1; if (c.ed === "2024") c.bgAsiLegacy = true; } if (!c.id) c.id = uid("pc"); if (c.subclass === undefined) { const f = (c.feats || []).find(x => String(x.f).startsWith("Subclass: ") && x.f !== "Subclass: not chosen yet"); c.subclass = f ? f.f.slice(10) : null; } if (!Array.isArray(c.prepared)) c.prepared = []; wizardBookUpgrade(c); syncGrantedSpells(c); syncDragonbornBreath(c); syncClockworkDevices(c); withTraitRes(c); raceLvUpgrade(c); hookUpgrade(c); } return c; }
 function pcPersist() {
   PCS.cur = currentPC; PCS.updated = Date.now();
   if (currentPC) { const i = PCS.roster.findIndex(x => x.id === currentPC.id); if (i >= 0) PCS.roster[i] = currentPC; }
@@ -209,32 +209,91 @@ function isWizardBookSpell(c,s){return (s.c||[]).includes("Wizard")||clsLv(c,"Ma
 function wizardBookActive(c){return classFeatureLevel(c,"Wizard")>0&&c.wizardBook?.edition===edOf(c)&&Array.isArray(c.wizardBook.spells);}
 function wizardBookEligible(c,s,ed=edOf(c)){
   const level=classFeatureLevel(c,"Wizard");
-  return !!(level&&s&&ed===edOf(c)&&(!s.ed||s.ed===ed)&&s.l>0&&s.l<=(FULL_SLOTS[level]||[]).length&&isWizardBookSpell(c,s)&&!s.ref&&!s.referenceOnly&&!s.pend&&!s.rulesSummary&&!s.shadow);
+  return !!(level&&s&&ed===edOf(c)&&(!s.ed||s.ed==="both"||s.ed===ed)&&s.l>0&&s.l<=(FULL_SLOTS[level]||[]).length&&isWizardBookSpell(c,s)&&!s.pend&&!spellRulesIncomplete(s));
 }
-function wizardBookContains(c,name){return wizardBookActive(c)&&c.wizardBook.spells.includes(name);}
+const wizardBookName = entry => typeof entry === "string" ? entry : entry?.n;
+const wizardBookEntry = spell => ({ n: spell.n, catalogKey: spellCatalogKey(spell) });
+const wizardBookToken = entry => typeof entry === "string" ? entry : entry?.catalogKey || entry?.n;
+function wizardBookRecord(c,entry){
+  if(typeof entry==="string")return savedSpellRecord({n:entry,ed:edOf(c)});
+  return entry?.catalogKey ? spellByCatalogKey(edOf(c),entry.catalogKey) : null;
+}
+function wizardBookUpgrade(c){
+  if(!wizardBookActive(c))return;
+  c.wizardBook.spells=c.wizardBook.spells.map(entry=>{
+    if(typeof entry!=="string")return entry;
+    const spell=wizardBookRecord(c,entry);
+    return wizardBookEligible(c,spell)?wizardBookEntry(spell):{n:entry};
+  });
+}
+function wizardBookContains(c,spell){
+  if(!wizardBookActive(c)||!spell)return false;
+  if(typeof spell==="string")return !!wizardBookFeatureSpell(c,spell);
+  return c.wizardBook.spells.some(entry=>wizardBookRecord(c,entry)===spell);
+}
+function wizardBookFeatureSpell(c,name){
+  if(!wizardBookActive(c))return null;
+  const matches=new Set(c.wizardBook.spells.filter(entry=>wizardBookName(entry)===name)
+    .map(entry=>wizardBookRecord(c,entry)).filter(spell=>wizardBookEligible(c,spell)));
+  return matches.size===1?[...matches][0]:null;
+}
 function wizardBookOtherClass(c,s,ed){return pcCastClasses(c).some(k=>baseClassOf(k.cls)!=="Wizard"&&s.l<=k.max&&spellClassListEligible(c,s,ed,k));}
 function wizardBookStart(c){
   if(!classFeatureLevel(c,"Wizard")||wizardBookActive(c))return false;
-  const ed=edOf(c),names=[...(c.prepared||[]).filter(p=>p.ed===ed&&!p.src&&p.l>0).map(p=>p.n),...WIZARD_SPELL_CHOICES.flatMap(x=>choiceOf(c,x.choice))];
-  c.wizardBook={edition:ed,spells:[...new Set(names)].filter(n=>wizardBookEligible(c,spellOf(ed,n),ed))};
+  const ed=edOf(c),spells=new Map();
+  for(const p of (c.prepared||[])){
+    if(p.ed!==ed||p.src||p.l<=0)continue;
+    const spell=savedSpellRecord(p);
+    if(wizardBookEligible(c,spell,ed))spells.set(spellCatalogKey(spell),wizardBookEntry(spell));
+  }
+  for(const name of WIZARD_SPELL_CHOICES.flatMap(x=>choiceOf(c,x.choice))){
+    const spell=wizardBookRecord(c,name);
+    if(wizardBookEligible(c,spell,ed))spells.set(spellCatalogKey(spell),wizardBookEntry(spell));
+  }
+  c.wizardBook={edition:ed,spells:[...spells.values()]};
   return true;
 }
-function wizardBookAdd(c,name){
-  if(!wizardBookActive(c)||wizardBookContains(c,name)||!wizardBookEligible(c,spellOf(edOf(c),name)))return false;
-  c.wizardBook.spells.push(name);return true;
+function wizardBookAdd(c,selection){
+  if(!wizardBookActive(c))return false;
+  const spell=spellByCatalogKey(edOf(c),selection)||wizardBookRecord(c,selection);
+  if(!wizardBookEligible(c,spell)||wizardBookContains(c,spell))return false;
+  c.wizardBook.spells.push(wizardBookEntry(spell));
+  return true;
 }
-function wizardBookRemove(c,name){
-  if(!wizardBookContains(c,name))return false;
-  if((c.prepared||[]).some(p=>p.ed===edOf(c)&&p.n===name&&!p.src)||WIZARD_SPELL_CHOICES.some(x=>choiceOf(c,x.choice).includes(name)))return false;
-  c.wizardBook.spells=c.wizardBook.spells.filter(n=>n!==name);return true;
+function wizardBookRemove(c,selection){
+  if(!wizardBookActive(c))return false;
+  const spells=c.wizardBook.spells;
+  const index=spells.findIndex(entry=>wizardBookToken(entry)===selection);
+  const legacyName= index<0 ? spells.filter(entry=>wizardBookName(entry)===selection) : [];
+  const entry=index>=0?spells[index]:legacyName.length===1?legacyName[0]:null;
+  if(!entry)return false;
+  const spell=wizardBookRecord(c,entry),name=wizardBookName(entry),ed=edOf(c);
+  if(spell&&(c.prepared||[]).some(p=>!p.src&&preparedMatchesSpell(p,spell,ed)))return false;
+  if(WIZARD_SPELL_CHOICES.some(x=>choiceOf(c,x.choice).includes(name)))return false;
+  c.wizardBook.spells=spells.filter(p=>p!==entry);
+  return true;
 }
 function wizardBookHTML(c){
   const level=classFeatureLevel(c,"Wizard");if(!level)return "";
   if(!wizardBookActive(c))return '<div class="choice"><b>Wizard spellbook</b><p class="hint">Enable a separate spellbook, seeded from eligible prepared spells and mastery/signature choices. Copies and additional spells can be added after recording their cost and time.</p><button type="button" class="btn sm" data-wizard-book-start>Track spellbook</button></div>';
   spLoad();
-  const ed=edOf(c),spells=c.wizardBook.spells,minimum=6+2*(level-1);
-  const opts=[...new Set((SP.data[ed]||[]).filter(s=>wizardBookEligible(c,s,ed)&&!spells.includes(s.n)).map(s=>s.n))].sort();
-  return '<div class="choice"><b>Wizard spellbook</b><p class="hint">'+spells.length+' recorded · '+minimum+' spells from normal Wizard level advancement before additional copied spells. Record copying expenses and special subclass additions manually.</p><label class="field">Record a spell<select data-wizard-book-add aria-label="Add spell to spellbook"><option value="">Choose…</option>'+opts.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join("")+'</select></label><div class="prep-row">'+spells.slice().sort((a,b)=>((spellOf(ed,a)?.l||0)-(spellOf(ed,b)?.l||0))||a.localeCompare(b)).map(n=>'<span class="prep-chip"><button type="button" class="prep-b" data-spell="'+esc(ed+"|"+n)+'">'+esc(n)+'</button><button type="button" class="prep-x" data-wizard-book-remove="'+esc(n)+'" aria-label="Remove '+esc(n)+' from spellbook">✕</button></span>').join("")+'</div></div>';
+  const ed=edOf(c),spells=c.wizardBook.spells.filter(wizardBookName),minimum=6+2*(level-1);
+  const label=s=>s.n+" · "+(s.hb?"Homebrew":s.src?dmBook(s.src).short||s.src:"SRD")+(s.page==null?"":" p. "+s.page)+" · Level "+s.l;
+  const catalog=new Map();
+  for(const spell of SP.data[ed]||[]){
+    if(spell.shadow)continue;
+    const key=spellCatalogKey(spell);
+    catalog.set(key,catalog.has(key)?null:spell);
+  }
+  const recorded=new Set(spells.map(entry=>wizardBookRecord(c,entry)));
+  const opts=[...catalog.values()].filter(s=>wizardBookEligible(c,s,ed)&&!recorded.has(s))
+    .sort((a,b)=>label(a).localeCompare(label(b)));
+  const rows=spells.map(entry=>{
+    const s=wizardBookRecord(c,entry),name=s?label(s):wizardBookName(entry)+" · Review printing";
+    const cast=s?'<button type="button" class="prep-b" data-wizard-book-cast="'+esc(spellCatalogKey(s))+'">'+esc(name)+'</button>':esc(name);
+    return '<span class="prep-chip">'+cast+'<button type="button" class="prep-x" data-wizard-book-remove="'+esc(wizardBookToken(entry))+'" aria-label="Remove '+esc(name)+' from spellbook">✕</button></span>';
+  });
+  return '<div class="choice"><b>Wizard spellbook</b><p class="hint">'+spells.length+' recorded · '+minimum+' spells from normal Wizard level advancement before additional copied spells. Record copying expenses and special subclass additions manually.</p><label class="field">Record a spell<select data-wizard-book-add aria-label="Add spell to spellbook"><option value="">Choose…</option>'+opts.map(s=>'<option value="'+esc(spellCatalogKey(s))+'">'+esc(label(s))+'</option>').join("")+'</select></label><div class="prep-row">'+rows.join("")+'</div></div>';
 }
 function togglePrep(c, s, ed) {
   pcEnsure(c);
@@ -247,7 +306,7 @@ function togglePrep(c, s, ed) {
   if(casters.some(k=>k.third?.id)&&!casters.some(k=>!k.third?.id&&spellClassListEligible(c,s,ed,k)&&(s.l===0?k.cantrips:s.l<=k.max))){
     toast("Choose this subclass’s known spells under Features & Traits.");return false;
   }
-  if(wizardBookActive(c)&&s.l>0&&isWizardBookSpell(c,s)&&!wizardBookOtherClass(c,s,ed)&&!wizardBookContains(c,s.n)){toast("Record this spell in your Wizard spellbook first.");return false;}
+  if(wizardBookActive(c)&&s.l>0&&isWizardBookSpell(c,s)&&!wizardBookOtherClass(c,s,ed)&&!wizardBookContains(c,s)){toast("Record this spell in your Wizard spellbook first.");return false;}
   c.prepared.push({ n: s.n, l: s.l, ed, ...(!s.hb?{catalogKey:spellCatalogKey(s)}:{}) });
   const L = spellLimits(c);
   if (L) {

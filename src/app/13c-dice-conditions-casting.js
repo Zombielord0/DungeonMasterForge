@@ -530,7 +530,7 @@ function ritualCastingSources(c,sp,ed,quick=false){
     const owner=g.cls||g.slotClass;
     if(owner&&classes.some(k=>k.cls===owner&&classRitual(k)&&k.max>=sp.l))add(g);
   }
-  if(!quick&&wizardBookContains(c,sp.n)&&isWizardBookSpell(c,sp)){
+  if(!quick&&wizardBookContains(c,sp)&&isWizardBookSpell(c,sp)){
     const wizard=classes.find(k=>baseClassOf(k.cls)==="Wizard"&&k.max>=sp.l);
     if(wizard)add({kind:"class",name:wizard.cls,cls:wizard.cls,feature:ed==="2024"?"Ritual Adept":"Ritual Casting"});
   }

@@ -512,6 +512,36 @@ const { chromium } = require("playwright");
     });
     assert.deepEqual([wizardBookAudit.start,wizardBookAudit.seeded,wizardBookAudit.rejected,wizardBookAudit.added,wizardBookAudit.notRecorded,wizardBookAudit.blockedRemoval,wizardBookAudit.enabled],[true,true,false,true,true,true,true]);
     assert.deepEqual(wizardBookAudit.options,["ritual"]);assert.ok(!wizardBookAudit.candidates.includes("Fireball"));
+    const bookPrintings=await page.evaluate(()=>{
+      const c=pcEnsure(generateCharacter({seed:"WIZ-PRINT",ed:"2024",cls:"Wizard",level:20,race:"Human",bg:"Sage",subclass:"none"}));
+      const original=spellOf("2024","Detect Magic"),rival={...original,src:"fixture",page:42};
+      const fireball=spellOf("2024","Fireball"),otherFireball={...fireball,src:"fixture",page:43};
+      c.wizardBook={edition:"2024",spells:["Detect Magic","Fireball"]};
+      wizardBookUpgrade(c);
+      SP.data["2024"].push(rival,otherFireball);
+      try {
+        const restored=pcEnsure(JSON.parse(JSON.stringify(c)));
+        const initial=restored.wizardBook.spells.map(entry=>entry.catalogKey);
+        const old={...restored,wizardBook:{edition:"2024",spells:["Detect Magic"]}};
+        wizardBookUpgrade(old);
+        const ambiguous=old.wizardBook.spells[0].n==="Detect Magic"&&wizardBookHTML(old).includes("Review printing");
+        SP.data["2024"].splice(-2,1);
+        wizardBookUpgrade(old);
+        const staysUnresolved=!wizardBookContains(old,original);
+        SP.data["2024"].splice(-1,0,rival);
+        const cast=[original,rival].map(spell=>castOpts(restored,spell).map(option=>option[0]));
+        restored.choices={"Signature Spells":["Fireball"]};
+        syncGrantedSpells(restored);
+        const grant=restored.prepared.find(p=>p.sources?.some(x=>x.feature==="Signature Spells"));
+        const feature=grant?.catalogKey===spellCatalogKey(fireball);
+        const added=wizardBookAdd(restored,spellCatalogKey(otherFireball));
+        syncGrantedSpells(restored);
+        return {preserved:initial[0]===spellCatalogKey(original),ambiguous,staysUnresolved,cast,feature,added,
+          ambiguousFeature:!restored.prepared.some(p=>p.sources?.some(x=>x.feature==="Signature Spells")),
+          preventsRetarget:!wizardBookRemove(restored,spellCatalogKey(fireball))};
+      }finally{SP.data["2024"].splice(-2);}
+    });
+    assert.deepEqual(bookPrintings,{preserved:true,ambiguous:true,staysUnresolved:true,cast:[["ritual"],[]],feature:true,added:true,ambiguousFeature:true,preventsRetarget:true});
     const conditionalAudit=await page.evaluate(()=>{
       const plan=(l,ids,kit=true,crit=false)=>cunningStrikePlan(l,ids,kit,crit);
       const c=pcEnsure(generateCharacter({seed:"APOTHEOSIS",ed:"2024",cls:"Sorcerer",level:20,race:"Human",bg:"Sage",subclass:"none"}));
