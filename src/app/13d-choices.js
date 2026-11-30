@@ -774,7 +774,13 @@ CHOICES["Feat spells: Spell Sniper"] = {
   opts: c => choiceSpellOptions(c, s => s.l === 0 && s.at && s.c.includes(choiceOf(c, "Feat spell list: Spell Sniper")[0])),
 };
 for(const name of Object.keys(REVISED_DRAGONMARKS))CHOICES["Feat casting ability: "+name]={label:"Dragonmark spellcasting ability",n:c=>revisedDragonmarkDefinition(c,name)?1:0,opts:()=>opt3(["int","wis","cha"])};
+for(const [key,lv] of [["Aberrant cantrip",0],["Aberrant spell",1]])CHOICES[key]={label:lv?"Choose a level 1 Sorcerer spell":"Choose a Sorcerer cantrip",n:c=>revisedAberrantMark(c)?1:0,opts:c=>choiceSpellOptions(c,s=>s.l===lv&&s.c.includes("Sorcerer")&&!spellRulesIncomplete(s))};
+function aberrantSpellChoice(c,lv){
+ const key=lv?"Aberrant spell":"Aberrant cantrip",n=choiceOf(c,key)[0];
+ return revisedAberrantMark(c)&&CHOICES[key].opts(c).some(([id])=>id===n)?n:"";
+}
 function featSpellChoiceKeys(c, name) {
+  if(name==="Aberrant Dragonmark"&&revisedAberrantMark(c))return ["Aberrant cantrip","Aberrant spell"];
   if(revisedDragonmarkDefinition(c,name))return ["Feat casting ability: "+name];
   const key = featSpellKey(name);
   if (!Object.hasOwn(FEAT_SPELLS, key)) return [];
@@ -1212,6 +1218,7 @@ function rcSlotsHTML(c) {
 }
 function pcRest(c, kind) {
   c.used = c.used || {};
+  delete c.aberrantSurgeReady;delete c.aberrantInspirationReady;
   endSamuraiDeathTurn(c);
   if(c.death?.dead)companionOnOwnerDeath(c);
   delete c.dragonPresencePending; delete c.dragonFuryPending;

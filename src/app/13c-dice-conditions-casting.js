@@ -856,6 +856,13 @@ function boonRecallRoll(c,how,slot,roller=()=>rollDice("1d4").total){
   const n=roller();if(n===slot)c.used[how]=Math.max(0,+c.used[how]-1);
   return "Spell Recall: d4 rolled "+n+" against slot level "+slot+(n===slot?"; slot retained.":"; slot expended.");
 }
+function recordAberrantCast(c,sp,caster,ed){
+ delete c.aberrantSurgeReady;delete c.aberrantInspirationReady;
+ if(ed!==edOf(c)||!revisedAberrantMark(c))return "";
+ if(sp.l===1&&caster.cls==="Aberrant Dragonmark"&&sp.n===aberrantSpellChoice(c,1)){c.aberrantSurgeReady=sp.n;return "Aberrant Surge: optional Hit Die effect available in Abilities immediately after this cast.";}
+ if(sp.l===0&&greaterAberrantMark(c)){c.aberrantInspirationReady=true;return "Mark of Inspiration: optional Hit Die effect available in Abilities immediately after this cantrip.";}
+ return "";
+}
 function castGo() {
   const c = ACTX.c;
   if (c.armorUntrained) { toast(ARMOR_CASTING_WARNING); return; }
@@ -877,6 +884,7 @@ function castGo() {
   }
   const notes = [`${c.name} casts ${sp.n}${sp.l ? ` at level ${slot}` : ""}${how === "ritual" ? " as a ritual" : ""}.`];
   notes.push(...sourceCastNotes(K,sp),...spellSniperNotes(c,sp,ed));
+  const aberrantNote=recordAberrantCast(c,sp,K,ed);if(aberrantNote)notes.push(aberrantNote);
   if(ed===edOf(c)){const markNote=revisedDragonmarkCastNote(c,sp);if(markNote)notes.push(markNote);}
   if(ed===edOf(c)){const recall=boonRecallRoll(c,how,slot);if(recall)notes.push(recall);}
   if(how==="featQuickRitual")notes.push("Quick Ritual: normal casting time, no spell slot.");

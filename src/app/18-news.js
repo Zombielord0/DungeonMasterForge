@@ -2,6 +2,7 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  {id:"2026-11-29-aberrant-dragonmark",date:"2026-11-29",title:"Aberrant Dragonmark and Greater Aberrant Mark",go:"roster",items:["Aberrant magic now uses Constitution, Sorcerer spell choices and a short-rest cast. Fortitude, Surge and Greater Mark of Inspiration have contextual actions and tracked resources."]},
   { id: "2026-11-29-class-companion-encounters", date: "2026-11-29", title: "Link class companions to encounters", go: "roster", items: [
     "Link an existing class companion from its character sheet to a linked active encounter without spending another creation resource. HP changes use the character sheet's companion record.",
     "Companions retain their instance identity and owner-turn timing. Use the fight window for basic attack and damage rolls, and the character sheet for recovery and special actions."] },

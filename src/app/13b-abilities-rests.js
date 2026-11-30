@@ -1177,6 +1177,8 @@ function pcResources(c) {
   if(breath)add("breath","Breath Weapon",breath.max,breath.recharge);
   if (tr("Healing Hands")||tr("Healing Hands (2014)")) add("hhands", "Healing Hands", 1, "long");
   if (tr("Relentless Endurance")) add("relent", "Relentless Endurance", 1, "long");
+  if(revisedAberrantMark(c))add("aberrantFortitude","Aberrant Fortitude",1,greaterAberrantMark(c)?"short":"long");
+  if(greaterAberrantMark(c))add("aberrantInspiration","Mark of Inspiration",prof,"long");
   if(legacyMarkChecks(c)&&c.sub==="Mark of Sentinel")add("vigilantGuardian","Vigilant Guardian",1,"long");
   if(revisedDragonmarkDefinition(c,"Mark of Sentinel"))add("vigilantGuardian","Vigilant Guardian",prof,"long");
   if(isTomeElf(c,"Eladrin"))add("eladrinFeyStep","Fey Step",1,"short");
@@ -1249,6 +1251,17 @@ function pcAbilities(c) {
     if(mark.guardian&&able)add("Vigilant Guardian","Reaction","Confirm a visible creature within 5 feet was hit by an attack roll and your reaction is available. Exchange positions and take the hit yourself; resolve damage manually.", "vigilantGuardian","Feat · "+name);
     if(name==="Mark of Handling"&&TLV>=3)add("Monstrous Connections","When casting Animal Friendship or Speak with Animals","Monstrosities with Intelligence 3 or lower are also eligible targets. Confirm eligibility with the DM.",null,"Feat · "+name);
     if(!revisedDragonmarkAbility(c,name))add(name+" spellcasting","Character creation","Select Intelligence, Wisdom or Charisma in Features to enable the mark's spell grants.",null,"Feat · "+name);
+  }
+  if(revisedAberrantMark(c)){
+    if(able)add("Aberrant Fortitude","Reaction after failed Constitution save","Confirm a failed Constitution saving throw and an available Reaction; add "+(greaterAberrantMark(c)?"1d6 or 1d4":"1d4")+" to the result. Reassess the outcome manually.","aberrantFortitude","Feat · Aberrant Dragonmark");
+    if(able&&c.aberrantSurgeReady&&aberrantSpellChoice(c,1)===c.aberrantSurgeReady){
+      if(aberrantHitDie(c))add("Aberrant Surge","Immediately after casting chosen leveled spell","Spend one Hit Die. Even: temporary HP; odd: Force damage to another creature within 30 feet, or yourself if none is in range.",null,"Feat · Aberrant Dragonmark");
+      else if(new Set(c.hdList||[c.hd]).size>1)add("Aberrant Surge (manual)","Immediately after casting chosen leveled spell","Mixed Hit Dice: confirm one available die and its expenditure at the table, then resolve the even/odd effect. No automatic resource expenditure.",null,"Feat · Aberrant Dragonmark");
+    }
+    if(able&&greaterAberrantMark(c)&&c.aberrantInspirationReady){
+      if(aberrantHitDie(c))add("Mark of Inspiration","Immediately after casting a cantrip","Spend one or two available Hit Dice. Gain temporary HP equal to total plus Constitution modifier; a confirmed other creature within 30 feet takes Force damage equal to the dice total.","aberrantInspiration","Feat · Greater Aberrant Mark");
+      else if(new Set(c.hdList||[c.hd]).size>1)add("Mark of Inspiration (manual)","Immediately after casting a cantrip","Mixed Hit Dice: confirm one or two unspent dice and a qualifying target at the table. Track the dice and one use of Mark of Inspiration manually.",null,"Feat · Greater Aberrant Mark");
+    }
   }
   const background=legacySupplementFeature(ed,c.bg);
   if(background){
@@ -2746,7 +2759,35 @@ function wickedAwarenessUse(c,key){
  const result=rollD20(c,"Wicked Awareness · "+(s?s.s:AB_FULL[ab]),s?s.v:c.mods[ab],"check",ab,{skill:s?.s,bgContext:"wickedAwareness"});
  return result.fail?"Check automatically fails.":"Check total "+result.total+". Confirm the result with the GM.";
 }
+function aberrantHitDie(c){
+ const dice=[...new Set((c.hdList||[c.hd]).map(Number))],hd=pcResources(c).find(r=>r.key==="hd");
+ return dice.length===1&&[6,8,10,12].includes(dice[0])&&hd&&resLeft(c,hd)>0?{sides:dice[0],left:resLeft(c,hd)}:null;
+}
+function aberrantFortitudeChoices(c){return revisedAberrantMark(c)?[["4","Confirm failed CON save; add 1d4"],...(greaterAberrantMark(c)?[["6","Confirm failed CON save; add 1d6"]]:[])]:[];}
+function aberrantSurgeChoices(c){return revisedAberrantMark(c)&&c.aberrantSurgeReady&&c.aberrantSurgeReady===aberrantSpellChoice(c,1)&&aberrantHitDie(c)?[["target","Confirm another creature within 30 ft"],["self","Confirm no other creature within 30 ft"]]:[];}
+function aberrantInspirationChoices(c){
+ const hd=aberrantHitDie(c);return greaterAberrantMark(c)&&c.aberrantInspirationReady&&hd?Array.from({length:Math.min(2,hd.left)},(_,i)=>[String(i+1),"Confirm another creature within 30 ft; spend "+(i+1)+" Hit Dice"]):[];
+}
+function aberrantSurgeUse(c,choice,roller=n=>rollDice("1d"+n).total){
+ if(!aberrantSurgeChoices(c).some(([id])=>id===choice))return "Aberrant Surge unavailable.";
+ const hd=aberrantHitDie(c),n=roller(hd.sides);
+ if(!Number.isInteger(n)||n<1||n>hd.sides)return "Invalid Hit Die roll.";
+ c.used||={};c.used.hd=(+c.used.hd||0)+1;delete c.aberrantSurgeReady;
+ if(n%2===0){giveTemp(c,n);return "Aberrant Surge: "+n+" temporary HP offered; higher existing temporary HP retained.";}
+ return "Aberrant Surge: "+n+" Force damage to "+(choice==="self"?"you (no other creature in range)":"the confirmed other creature")+". Apply damage manually.";
+}
+function aberrantInspirationUse(c,choice,roller=n=>rollDice("1d"+n).total){
+ if(!aberrantInspirationChoices(c).some(([id])=>id===choice))return "Mark of Inspiration unavailable.";
+ const hd=aberrantHitDie(c),count=+choice,dice=Array.from({length:count},()=>roller(hd.sides));
+ if(dice.some(n=>!Number.isInteger(n)||n<1||n>hd.sides))return "Invalid Hit Die roll.";
+ const n=dice.reduce((a,b)=>a+b,0),temp=Math.max(0,n+c.mods.con);
+ c.used||={};c.used.hd=(+c.used.hd||0)+count;delete c.aberrantInspirationReady;giveTemp(c,temp);
+ return "Mark of Inspiration: "+temp+" temporary HP offered; "+n+" Force damage to the confirmed creature. Apply damage manually.";
+}
 const ACT = {
+ "Aberrant Fortitude":{kind:"instant",choices:aberrantFortitudeChoices,use:(c,ch)=>"Add "+rollDice("1d"+ch).total+" to the confirmed failed Constitution save. Reassess success manually."},
+ "Aberrant Surge":{kind:"instant",choices:aberrantSurgeChoices,use:(c,ch)=>aberrantSurgeUse(c,ch)},
+ "Mark of Inspiration":{kind:"instant",choices:aberrantInspirationChoices,use:(c,ch)=>aberrantInspirationUse(c,ch)},
  "Wicked Awareness":{kind:"instant",choices:wickedAwarenessChoices,use:wickedAwarenessUse},
  "Fortune's Grace":{kind:"instant",choices:[["confirm","Confirm qualifying legacy Lucky use"]],use:()=>"One Luck point spent. Roll the additional d20 and resolve the die choice under the 2014 Lucky rules."},
   "Improve Fate":{kind:"instant",choices:[["plus","Confirm completed test; add 2d4"],["minus","Confirm completed test; subtract 2d4"]],use:(c,ch)=>"Improve Fate: "+(ch==="minus"?"−":"+")+rollDice("2d4").total+" to the confirmed roll; reassess outcome manually."},

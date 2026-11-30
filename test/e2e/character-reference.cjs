@@ -2690,6 +2690,25 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(phase4StandardDragonmarkAudit))assert.ok(value,"Phase 4 standard Dragonmark "+key);
     console.log("PASS Phase 4 remaining six standard Dragonmarks");
+    const phase4AberrantAudit=await page.evaluate(()=>{
+      const c=pcEnsure(generateCharacter({seed:"PHASE4-ABERRANT",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg:"Aberrant Heir",level:4,bonus:"fixed"}));
+      const source=!!revisedAberrantMark(c),can=CHOICES["Aberrant cantrip"].opts(c)[0]?.[0],one=CHOICES["Aberrant spell"].opts(c)[0]?.[0];
+      c.choices={...c.choices,"Aberrant cantrip":[can],"Aberrant spell":[one]};syncGrantedSpells(c);
+      const granted=c.prepared.some(p=>p.n===can&&p.sources?.some(s=>s.name==="Aberrant Dragonmark"&&s.ab==="con"))&&c.prepared.some(p=>p.n===one&&p.sources?.some(s=>s.free==="aberrantMagic"&&s.ab==="con"&&s.recharge==="short"));
+      const base=pcResources(c).find(r=>r.key==="aberrantFortitude")?.recharge==="long"&&aberrantFortitudeChoices(c).length===1;
+      c.used={aberrantMagic:1,aberrantFortitude:1};pcRest(c,"short");const short=!c.used.aberrantMagic&&c.used.aberrantFortitude===1;
+      const triggered=!!recordAberrantCast(c,{n:one,l:1},{cls:"Aberrant Dragonmark"},"2024");
+      const even=aberrantSurgeUse(c,"target",()=>4).includes("4 temporary HP")&&c.used.hd===1&&c.hpTemp>=4&&!c.aberrantSurgeReady;
+      const noDouble=aberrantSurgeUse(c,"target",()=>4)==="Aberrant Surge unavailable.";
+      c.feats.push({f:"Feat: Greater Aberrant Mark"});const greater=greaterAberrantMark(c)&&aberrantFortitudeChoices(c).length===2&&pcResources(c).find(r=>r.key==="aberrantFortitude")?.recharge==="short";
+      pcRest(c,"short");const refresh=!c.used.aberrantFortitude;
+      recordAberrantCast(c,{n:can,l:0},{cls:"Aberrant Dragonmark"},"2024");
+      const before=c.used.hd||0,inspire=aberrantInspirationUse(c,"2",()=>3).includes("6 Force damage")&&c.used.hd===before+2&&!c.aberrantInspirationReady;
+      const resource=pcResources(c).find(r=>r.key==="aberrantInspiration")?.max===c.prof;
+      return {source,granted,base,short,triggered,even,noDouble,greater,refresh,inspire,resource};
+    });
+    for(const [key,value] of Object.entries(phase4AberrantAudit))assert.ok(value,"Phase 4 Aberrant Dragonmark "+key);
+    console.log("PASS Phase 4 Aberrant Dragonmark and Greater Aberrant Mark");
     const phase4SourcePrerequisiteAudit=await page.evaluate(()=>{
       const build=(cls,ed="2024")=>pcEnsure(generateCharacter({seed:"PHASE4-SOURCE-PREREQ",ed,race:"Human",sub:"none",cls,bg:ed==="2024"?"Soldier":"Soldier",level:4,subclass:"none",bonus:"fixed"}));
       const fighter=build("Fighter"),wizard=build("Wizard"),warlock=build("Warlock"),legacy=build("Fighter","2014");

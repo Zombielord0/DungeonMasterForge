@@ -747,6 +747,11 @@ function syncGrantedSpells(c) {
   add(race?.innateSpells, level, { ...species, innate: !race?.spellSlots, ab: race?.spellAbility }, spell => freeCast(spell, 1, ""));
   add(lineage?.innateSpells, level, { ...subSpecies, innate: !lineage?.spellSlots, ab: lineage?.spellAbility }, freeCast);
   for (const name of activeCharacterFeats(c)) {
+    if(name==="Aberrant Dragonmark"&&revisedAberrantMark(c)){
+      const can=aberrantSpellChoice(c,0),one=aberrantSpellChoice(c,1);
+      add({1:[can,one].filter(Boolean)},level,{kind:"feat",name,book:"efota",feature:"Aberrant Magic",ab:"con"},spell=>spell.l?{free:"aberrantMagic",uses:1,recharge:"short"}:{});
+      continue;
+    }
     const mark=revisedDragonmarkDefinition(c,name);
     if(mark){
       const ab=revisedDragonmarkAbility(c,name);

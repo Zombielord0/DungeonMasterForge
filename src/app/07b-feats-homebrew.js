@@ -128,6 +128,18 @@ const REVISED_DRAGONMARKS={
  "Mark of Storm":{feature:"Windwright's Intuition",skills:["Acrobatics"],tools:["Navigator's tools"],resistance:"lightning",track:{1:["Thunderclap"],3:["Gust of Wind"]},list:{1:["Feather Fall","Fog Cloud"],2:["Levitate","Shatter"],3:["Sleet Storm","Wind Wall"],4:["Conjure Minor Elementals","Control Water"],5:["Conjure Elemental"]},text:"Eberron campaign; no other Dragonmark feat. Add an optional d4 to Dexterity (Acrobatics) or Navigator's Tools checks. Resist lightning damage. Learn Thunderclap; at character level 3 always prepare Gust of Wind, with one free cast per long rest or appropriate slots. Choose Intelligence, Wisdom or Charisma for these spells. With Spellcasting or Pact Magic, add the listed Mark of Storm spells to the class spell list, not automatically prepared."},
  "Mark of Detection":{feature:"Deductive Intuition",skills:["Investigation","Insight"],tools:[],track:{1:["Detect Magic","Detect Poison and Disease"],3:["See Invisibility"]},list:{1:["Detect Evil and Good","Identify"],2:["Detect Thoughts","Find Traps"],3:["Clairvoyance","Nondetection"],4:["Arcane Eye","Divination"],5:["Legend Lore"]},text:"Eberron campaign; no other Dragonmark feat. Add an optional d4 to Intelligence (Investigation) or Wisdom (Insight) checks. Always prepare Detect Magic and Detect Poison and Disease, plus See Invisibility at character level 3; each can be cast once without a slot per long rest or using appropriate slots. Choose Intelligence, Wisdom or Charisma for these spells. With Spellcasting or Pact Magic, add the listed Mark of Detection spells to the class spell list, not automatically prepared."}
 };
+const ABERRANT_MARK_TEXT={
+ "Aberrant Dragonmark":"Requires an Eberron campaign and no other Dragonmark feat. After failing a Constitution save, spend your Reaction to add a d4 to the result; one use per long rest. Choose a Sorcerer cantrip and level 1 Sorcerer spell. The latter is always prepared, with a free cast recovering on a short or long rest; normal slots also work. Constitution governs the mark's magic. When casting the chosen leveled spell, optionally spend and roll one Hit Die. Even results grant that many temporary HP; odd results deal that much Force damage to another creature within 30 feet, or to you if none is present.",
+ "Greater Aberrant Mark":"Requires level 4 and Aberrant Dragonmark. Increase Constitution by 1 (maximum 20). Fortitude can use a d6 instead of a d4 and now recharges after either rest. When casting a cantrip, optionally spend and roll one or two Hit Dice. Gain temporary HP equal to the total plus your Constitution modifier; another chosen creature within 30 feet takes Force damage equal to the total. Proficiency bonus uses per long rest."
+};
+function revisedAberrantMark(c){
+ const F=featInfo(edOf(c),"Aberrant Dragonmark");
+ return edOf(c)==="2024"&&F?.[6]==="efota"&&!F[5]&&featTaken(c,"Aberrant Dragonmark");
+}
+function greaterAberrantMark(c){
+ const F=featInfo(edOf(c),"Greater Aberrant Mark");
+ return revisedAberrantMark(c)&&totalLv(c)>=4&&F?.[6]==="efota"&&!F[5]&&featTaken(c,"Greater Aberrant Mark");
+}
 function revisedDragonmarkDefinition(c,name){
  const F=featInfo(edOf(c),name);
  return edOf(c)==="2024"&&Object.hasOwn(REVISED_DRAGONMARKS,name)&&F?.[6]==="efota"&&!F[5]&&featTaken(c,name)?REVISED_DRAGONMARKS[name]:null;
@@ -143,7 +155,7 @@ const FEAT_GROUPS = { o: "Origin", g: "General", b: "Epic boon", f: "Fighting st
 const FEAT_REPEAT = new Set(["Elemental Adept", "Magic Initiate", "Skilled"]);
 /* a feat row: [name, abilities, prerequisite, text, 2024 group, homebrew?, book code, source prerequisites, source category] */
 const featList = ed => { const L = [...(FEATS[ed] || FEATS["2014"]), ...hbOf("feat").filter(x => hbEdOk(x, ed)).map(x => [x.name, x.ab || "", x.req || "", (x.desc || "") + fxNote(x.fx), ed === "2024" ? (x.group || "g") : undefined, true])];
-  hbBook("feat").filter(x => hbEdOk(x, ed) && !L.some(F => F[0] === x.name)).forEach(x => L.push([x.name, x.ab || "", x.req || "", (ed==="2024"&&x.src==="efota"&&REVISED_DRAGONMARKS[x.name]?REVISED_DRAGONMARKS[x.name].text+" Expanded list: "+Object.entries(REVISED_DRAGONMARKS[x.name].list).map(([l,sp])=>"Level "+l+": "+sp.join(", ")).join("; ")+".":x.desc||"") + fxNote(x.fx), ed === "2024" ? (x.src==="efota"&&x.rulesCategory==="D"?"d":x.group || "g") : undefined, false, x.src, x.prerequisites, x.rulesCategory]));
+  hbBook("feat").filter(x => hbEdOk(x, ed) && !L.some(F => F[0] === x.name)).forEach(x => L.push([x.name, x.ab || "", x.req || "", (ed==="2024"&&x.src==="efota"&&REVISED_DRAGONMARKS[x.name]?REVISED_DRAGONMARKS[x.name].text+" Expanded list: "+Object.entries(REVISED_DRAGONMARKS[x.name].list).map(([l,sp])=>"Level "+l+": "+sp.join(", ")).join("; ")+".":ed==="2024"&&x.src==="efota"&&ABERRANT_MARK_TEXT[x.name]?ABERRANT_MARK_TEXT[x.name]:x.desc||"") + fxNote(x.fx), ed === "2024" ? (x.src==="efota"&&x.rulesCategory==="D"?"d":x.group || "g") : undefined, false, x.src, x.prerequisites, x.rulesCategory]));
   return L; };
 const featInfo = (ed, name) => featList(ed).find(f => f[0] === name) || null;
 const featAbs = F => !F || !F[1] ? [] : F[1] === "any" ? [...AB] : F[1].split(" ");
