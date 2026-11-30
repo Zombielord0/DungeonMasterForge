@@ -105,24 +105,25 @@ const ZOOK = fs.readFileSync(path.join(FIX, "companion-zook.json"), "utf8");
   check("reference spells: upcasting adds the summary's dice per slot (Aganazzar's Scorcher +1d8, Thunder Step +1d10); SRD Fireball unchanged", plans.ag[2] === "1d8" && plans.tsb[2] === "1d10" && plans.fb[0] === "8d6" && plans.fb[2] === "1d6", JSON.stringify(plans));
   check("reference spells: all 97 existing summaries remain present, without page-only text or inline upcasting", told.n === 97 && !told.bare.length && !told.upcast.length && /\+1d6 damage per slot level above 1st/.test(told.cbH || ""), JSON.stringify(told));
   check("reference spells: all 17 linked aliases import their canonical same-edition spell", told.linked === 17 && !told.linkedFailures.length, JSON.stringify(told));
-  check("reference spells: all 37 unresolved references stay blocked from preparation and import (not a content completion pass)", told.blocked === 37 && !told.blockedFailures.length, JSON.stringify(told));
+  check("reference spells: all 50 unresolved references stay blocked from preparation and name-only import (not a content completion pass)", told.blocked === 50 && !told.blockedFailures.length, JSON.stringify(told));
   const guards = await p.evaluate(() => {
     spLoad();
     const shells = SP.data["2014"].filter(x => x.referenceOnly && !x.srdSpell);
     const c = { name: "Guard fixture", prepared: [], used: {} };
     const blocked = shells.filter(x => {
-      const sp = spellOf("2014", x.n);
-      return !sp || !sp.referenceOnly || castOpts(c, sp, "2014").length;
+      const prepared={n:x.n,l:x.l,ed:"2014",catalogKey:spellCatalogKey(x)};
+      const sp=savedSpellRecord(prepared);
+      return sp!==x || !spellRulesIncomplete(sp) || castOpts(c,sp,"2014").length;
     }).map(x => x.n);
     const aliasFailures = SP.data["2014"].filter(x => x.srdSpell).filter(x => {
       const sp = spellOf("2014", x.n); return !sp || sp.referenceOnly || sp.n !== x.srdSpell;
     }).map(x => x.n);
     return { count: shells.length, blocked, aliasFailures, used: c.used };
   });
-  check("reference-only saved/granted spell lookup has no cast options and aliases resolve to canonical rules", guards.count === 37 && !guards.blocked.length && !guards.aliasFailures.length && !Object.keys(guards.used).length, JSON.stringify(guards));
+  check("reference-only saved/granted spell lookup has no cast options and aliases resolve to canonical rules", guards.count === 50 && !guards.blocked.length && !guards.aliasFailures.length && !Object.keys(guards.used).length, JSON.stringify(guards));
   const conditional = await p.evaluate(() => {
     const name = "Test Guild Background", prior = HB_BG[name];
-    const sp = {n:"Fixture Thoughts",ed:"2014",l:0,c:[],backgroundLists:[{name,src:"fixture"}]};
+    const sp = {n:"Fixture Thoughts",ed:"2014",l:0,c:[],d:"Synthetic complete rules fixture for eligibility testing.",backgroundLists:[{name,src:"fixture"}]};
     const base = {ed:"2014",cls:"Wizard",level:1,spell:{},bg:name,prepared:[]};
     try {
       HB_BG[name] = {name,src:"fixture",book:true,ed:"2014"};
