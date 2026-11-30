@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-phase7-power-magi", date: "2026-11-29", title: "Legacy powerful staff charge tracking", go: "roster", items: [
+    "Staff of Power and Staff of the Magi (2014) now track spell charges and their multi-die dawn recharge, including recovery on a final-charge roll of 20.",
+    "Staff of Power retains a +2 quarterstaff on a final-charge roll of 1. Spell absorption, retributive strikes and contextual effects still require table resolution."] },
   { id: "2026-11-29-monster-companion-printings", date: "2026-11-29", title: "Exact creature printings and source safeguards", go: "monsters", items: [
     "Companion choices retain the exact source printing instead of switching to another creature with the same name.",
     "New Wild Shape choices and campaign enemy additions exclude incomplete references. Area-effect saving throws use the encounter creature's resolved printing. Existing saved data is retained."] },

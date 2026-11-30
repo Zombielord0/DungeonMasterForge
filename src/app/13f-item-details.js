@@ -147,10 +147,15 @@ function itemChargeContract(ref){
  if(!ref||itemRulesIncomplete(ref)||!Number.isSafeInteger(ref.maxCharges)||ref.maxCharges<1||ref.maxCharges>100)return null;
  const recharge=ref.chargeRecharge;
  if(!recharge||recharge.at!=="dawn"||![0,3,4,6,8].includes(recharge.dice)||!Number.isSafeInteger(recharge.add)||recharge.add<0||recharge.add>ref.maxCharges)return null;
+ const count=recharge.count??(recharge.dice?1:0);
+ if(!Number.isSafeInteger(count)||count<0||count>10||(recharge.dice?count<1:count!==0))return null;
+ const recovery=ref.lastChargeRecovery;
+ if(recovery&&(![3,4,6,8,10,12,20].includes(recovery.dice)||!Number.isSafeInteger(recovery.add)||recovery.add<0||recovery.add>ref.maxCharges))return null;
+ if([ref.lastChargeVanish,ref.lastChargeQuarterstaff,ref.lastChargePlusTwo].filter(Boolean).length>1)return null;
  const actions=[...Object.entries(ref.chargeActions||{}).map(([name,cost])=>({name,cost,kind:"action"})),...Object.entries(ref.spellChargeCosts||{}).map(([name,cost])=>({name,cost,kind:"spell"}))];
  if(typeof ref.chargeDailyAction==="string"&&ref.chargeDailyAction.trim())actions.push({name:ref.chargeDailyAction,cost:0,kind:"daily"});
  if(!actions.length||actions.some(a=>!a.name||!Number.isSafeInteger(a.cost)||a.cost<0||a.cost>ref.maxCharges))return null;
- return {key:JSON.stringify([ref.id,ref.ed,ref.src,ref.n,ref.maxCharges]),max:ref.maxCharges,recharge,actions,vanish:ref.lastChargeVanish===true,quarterstaff:ref.lastChargeQuarterstaff===true,dc:ref.spellSaveDC};
+ return {key:JSON.stringify([ref.id,ref.ed,ref.src,ref.n,ref.maxCharges]),max:ref.maxCharges,recharge,actions,vanish:ref.lastChargeVanish===true,quarterstaff:ref.lastChargeQuarterstaff===true,plusTwo:ref.lastChargePlusTwo===true,recovery,count,dc:ref.spellSaveDC};
 }
 function itemChargeState(i,ref){
  const q=itemChargeContract(ref);
@@ -172,29 +177,47 @@ function itemChargeOrdinaryStaff(i,ref){
  for(const k of ["itemRules","itemCharge","baseWeapon","baseArmor","artificerOrigin","artificerInfusion","artificerTinkering"])delete i[k];
  return true;
 }
+// Staff of Power loses all other properties but retains its +2 weapon bonus.
+function itemChargePlusTwoStaff(i,ref){
+ const gear=eqGear(ref.ed,"Quarterstaff");
+ itLoad();
+ const canonical=IT.data[ref.ed].filter(x=>x.kind==="magic"&&!x.src&&!itemRulesIncomplete(x)&&x.n===(ref.ed==="2014"?"Weapon, +2":"Weapon +2"));
+ if(!gear||canonical.length!==1||!canonical[0].id)return false;
+ const old={name:i.n,note:i.note||"",ref:i.ref};
+ Object.assign(i,{ref:canonical[0].id,n:"Quarterstaff +2",baseWeapon:gear.n,w:gear.w||0,value:canonical[0].c,att:false,attuned:false,note:"",depletedFrom:old});
+ for(const k of ["itemRules","itemCharge","baseArmor","artificerOrigin","artificerInfusion","artificerTinkering"])delete i[k];
+ return true;
+}
+function itemChargeRoll(die,count,roll){
+ let total=0;
+ for(let k=0;k<count;k++){const v=roll(die);if(!Number.isSafeInteger(v)||v<1||v>die)return null;total+=v;}
+ return total;
+}
 function itemChargeAvailable(i,ref,s,a){
  return !!(s&&a&&inventoryEffectActive(i,ref)&&s.left>=a.cost&&(a.kind!=="daily"||!s.dailyUsed));
 }
 function itemChargeUse(i,ref,index,roll){
  const q=itemChargeContract(ref),s=itemChargeState(i,ref),a=q?.actions[index];
  if(!itemChargeAvailable(i,ref,s,a))return null;
- let vanished=false,converted=false,lastRoll=null;
- if((q.vanish||q.quarterstaff)&&a.cost>0&&s.left===a.cost){
+ let vanished=false,converted=false,retainedPlusTwo=false,recovered=0,lastRoll=null;
+ if((q.vanish||q.quarterstaff||q.plusTwo||q.recovery)&&a.cost>0&&s.left===a.cost){
   lastRoll=roll(20);
   if(!Number.isSafeInteger(lastRoll)||lastRoll<1||lastRoll>20)return null;
   vanished=q.vanish&&lastRoll===1;
   if(q.quarterstaff&&lastRoll===1){if(!itemChargeOrdinaryStaff(i,ref))return null;converted=true;}
+  if(q.plusTwo&&lastRoll===1){if(!itemChargePlusTwoStaff(i,ref))return null;retainedPlusTwo=true;}
+  if(q.recovery&&lastRoll===20){const n=itemChargeRoll(q.recovery.dice,1,roll);if(n===null)return null;recovered=Math.min(q.max,n+q.recovery.add);}
  }
- s.left-=a.cost;
+ s.left=s.left-a.cost+recovered;
  if(a.kind==="daily")s.dailyUsed=true;
  if(vanished){i.qty=0;i.eq=false;i.attuned=false;}
- return {name:a.name,kind:a.kind,cost:a.cost,left:s.left,vanished,converted,lastRoll,dc:q.dc};
+ return {name:a.name,kind:a.kind,cost:a.cost,left:s.left,vanished,converted,retainedPlusTwo,recovered,lastRoll,dc:q.dc};
 }
 function itemChargeDawn(i,ref,roll){
  const q=itemChargeContract(ref),s=itemChargeState(i,ref);
  if(!s||(s.left>=q.max&&!s.dailyUsed))return null;
- const needsCharges=s.left<q.max,die=needsCharges?q.recharge.dice:0,r=die?roll(die):0;
- if(!Number.isSafeInteger(r)||r<(die?1:0)||r>die)return null;
+ const needsCharges=s.left<q.max,r=needsCharges?itemChargeRoll(q.recharge.dice,q.count,roll):0;
+ if(r===null)return null;
  const gained=needsCharges?Math.min(q.max-s.left,r+q.recharge.add):0;s.left+=gained;
  const dailyReset=!!s.dailyUsed;delete s.dailyUsed;
  return {gained,left:s.left,dailyReset};
@@ -350,7 +373,7 @@ function openInventoryDetails(c, i, trigger) {
     const current=resourceItem();
     const r=itemChargeContract(current)?.key===q.key?itemChargeUse(i,current,+b.dataset.itemUse,roll):null;
     if(!r){refresh();return;}
-    refresh();toast(r.name+": "+r.left+" charges left"+(r.lastRoll!==null?" · final-charge d20: "+r.lastRoll+(r.vanished?" — item destroyed":r.converted?" — now a nonmagical quarterstaff":""):"")+".");
+    refresh();toast(r.name+": "+r.left+" charges left"+(r.lastRoll!==null?" · final-charge d20: "+r.lastRoll+(r.vanished?" — item destroyed":r.converted?" — now a nonmagical quarterstaff":r.retainedPlusTwo?" — now a +2 quarterstaff":r.recovered?" — recovered "+r.recovered+" charges":""):"")+".");
   }));
   $("[data-item-dawn]",dialog)?.addEventListener("click",async()=>{
     if(!await confirmItem("Record dawn recharge?","Confirm that a new dawn has occurred in the campaign and this item has not already recharged for that dawn.","Recharge"))return;

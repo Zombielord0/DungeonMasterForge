@@ -90,6 +90,12 @@ function revisedStaffDescription(name,spec,fix){
 
 const staffRodSpecs=ed=>({
 
+ ...(ed==="2014"?{
+ "Staff of Power":{cat:"Staff",maxCharges:20,dice:8,count:2,add:4,lastChargePlusTwo:true,lastChargeRecovery:{dice:8,add:2},chargeActions:{"Power Strike (confirmed melee hit: extra 1d6 force)":1},spellChargeCosts:{"Cone of Cold":5,"Fireball (level 5)":5,"Globe of Invulnerability":6,"Hold Monster":5,Levitate:2,"Lightning Bolt (level 5)":5,"Magic Missile":1,"Ray of Enfeeblement":1,"Wall of Force":5}},
+ "Staff of the Magi":{cat:"Staff",maxCharges:50,dice:6,count:4,add:2,lastChargeRecovery:{dice:12,add:1},spellChargeCosts:{"Conjure Elemental":7,"Dispel Magic":3,"Fireball (level 7)":7,"Flaming Sphere":2,"Ice Storm":4,Invisibility:2,Knock:2,"Lightning Bolt (level 7)":7,Passwall:5,"Plane Shift":7,Telekinesis:5,"Wall of Fire":4,Web:2,"Arcane Lock":0,"Detect Magic":0,"Enlarge/Reduce":0,Light:0,"Mage Hand":0,"Protection from Evil and Good":0}}
+ }:{ }),
+
+
  "Staff of Striking":{cat:"Staff",maxCharges:10,dice:6,add:4,lastChargeQuarterstaff:true,chargeActions:Object.fromEntries([1,2,3].map(x=>["Confirmed melee hit: extra "+x+"d6 force",x]))},
  "Staff of the Woodlands":{cat:"Staff",maxCharges:ed==="2014"?10:6,dice:6,add:ed==="2014"?4:0,lastChargeQuarterstaff:true,spellChargeCosts:{"Animal Friendship":1,Awaken:5,Barkskin:2,"Locate Animals or Plants":2,"Pass without Trace":ed==="2014"?0:2,"Speak with Animals":1,"Speak with Plants":3,"Wall of Thorns":6},chargeActions:{"Tree Form (confirm eligible ground)":1}},
  "Staff of Charming":{cat:"Staff",maxCharges:10,dice:8,add:2,lastChargeQuarterstaff:ed==="2014",lastChargeVanish:ed==="2024",chargeDailyAction:"Resist Enchantment (confirm failed eligible save)",chargeActions:{"Reflect Enchantment (confirm successful eligible save; Reaction)":1},spellChargeCosts:{"Charm Person":1,Command:1,"Comprehend Languages":1}},
@@ -111,18 +117,20 @@ export function addSrdStaffRodChargeContracts(items){
   for(const [name,spec] of Object.entries(specs)){
    const found=rows.filter(x=>x.n===name&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary),rules=found[0]?.d||"";
    const valid=spec.maxCharges===1?/again until the next dawn/i.test(rules):
-    new RegExp("\\b"+spec.maxCharges+" charges\\b","i").test(rules)&&new RegExp("regains? 1d"+spec.dice+(spec.add?"\\s*\\+\\s*"+spec.add:"")+"\\s+expended charges daily at dawn","i").test(rules);
+    new RegExp("\\b"+spec.maxCharges+" charges\\b","i").test(rules)&&new RegExp("regains? "+(spec.count||1)+"d"+spec.dice+(spec.add?"\\s*\\+\\s*"+spec.add:"")+"\\s+expended charges daily at dawn","i").test(rules);
    if(found.length!==1||!new RegExp("^"+spec.cat+"\\b","i").test(found[0].type)||!valid||
       (spec.lastChargeVanish&&!/last charge[\s\S]*?on a 1,[\s\S]*?(destroy|vanish)/i.test(rules))||
       (spec.lastChargeQuarterstaff&&!/last charge[\s\S]*?on a 1,[\s\S]*?nonmagical quarterstaff/i.test(rules))||
-      (spec.chargeDailyAction&&!/again until the next dawn/i.test(rules)))throw Error("SRD staff/rod charge source mismatch: "+ed+" "+name);
+      (spec.chargeDailyAction&&!/again until the next dawn/i.test(rules))||
+      (spec.lastChargePlusTwo&&!/on a 1, the staff retains its \+2 bonus/i.test(rules))||
+      (spec.lastChargeRecovery&&!new RegExp("on a 20, the staff regains 1d"+spec.lastChargeRecovery.dice+"\\s*\\+\\s*"+spec.lastChargeRecovery.add+" charges","i").test(rules)))throw Error("SRD staff/rod charge source mismatch: "+ed+" "+name);
   }
   out[ed]={...items[ed],mi:rows.map(x=>{
    if(x.src||!Object.hasOwn(specs,x.n))return x;
-   const {cat,dice,add,...contract}=specs[x.n];
+   const {cat,dice,count,add,...contract}=specs[x.n];
    const fix=ed==="2024"?revisedStaffRules[x.n]:null;
    if(fix&&!x.d.includes(fix.marker))throw Error("Revised staff archive mismatch: "+x.n);
-   return {...x,cat,...contract,chargeRecharge:{at:"dawn",dice,add},...(fix?{
+   return {...x,cat,...contract,chargeRecharge:{at:"dawn",dice,add,...(count?{count}:{})},...(fix?{
     d:revisedStaffDescription(x.n,contract,fix),att:fix.att,rulesSource:"SRD 5.2.1 (2024 rules)",rulesSourcePage:fix.page
    }:ed==="2024"&&x.n==="Staff of Charming"?{att:"Required by a Bard, Cleric, Druid, Sorcerer, Warlock, or Wizard",rulesSource:"SRD 5.2.1 (2024 rules)",rulesSourcePage:245}:ed==="2024"&&x.n==="Staff of the Woodlands"?{att:"Required by a Druid",rulesSource:"SRD 5.2.1 (2024 rules)",rulesSourcePage:247}:{})};
   })};

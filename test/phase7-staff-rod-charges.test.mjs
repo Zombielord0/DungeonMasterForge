@@ -9,7 +9,7 @@ test("staff and rod charge contracts retain identity and edition",()=>{
  for(const ed of ["2014","2024"]){
   assert.equal(data[ed].mi.length,raw[ed].mi.length);
   raw[ed].mi.forEach((x,i)=>{const y=data[ed].mi[i];assert.equal(y.n,x.n);assert.equal(y.k,x.k);assert.equal(y.src,x.src);if(ed==="2014"||!["Staff of Fire","Staff of Frost","Staff of Healing","Staff of Swarming Insects"].includes(x.n))assert.equal(y.d,x.d);});
-  assert.equal(data[ed].mi.filter(x=>x.chargeRecharge).length,10);
+  assert.equal(data[ed].mi.filter(x=>x.chargeRecharge).length,ed==="2014"?12:10);
   assert.equal(get(ed,"Staff of Withering").maxCharges,3);
   assert.equal(get(ed,"Rod of Alertness").cat,"Rod");
   assert.deepEqual(get(ed,"Rod of Alertness").chargeRecharge,{at:"dawn",dice:0,add:1});
@@ -76,4 +76,31 @@ test("staff edition differences, daily protection and physical depletion",()=>{
  assert.equal(j.note,"");assert.equal(j.depletedFrom.note,"Old +3 note");
  const k={qty:1,eq:true,attuned:true},newer={...get("2024","Staff of Charming"),id:"2024-staff",ed:"2024"};
  ctx.itemChargeInitialize(k,newer,1);assert.equal(ctx.itemChargeUse(k,newer,0,()=>1).vanished,true);assert.equal(k.qty,0);
+});
+
+
+test("legacy high-charge staff contracts, multi-dice recharge and final-charge outcomes",()=>{
+ const power=get("2014","Staff of Power"),magi=get("2014","Staff of the Magi");
+ assert.deepEqual(power.chargeRecharge,{at:"dawn",dice:8,add:4,count:2});
+ assert.deepEqual(magi.chargeRecharge,{at:"dawn",dice:6,add:2,count:4});
+ assert.equal(magi.spellChargeCosts.Light,0);
+ assert.equal(get("2024","Staff of the Magi").maxCharges,undefined);
+ const source=readFileSync(new URL("../src/app/13f-item-details.js",import.meta.url),"utf8");
+ const ctx={itemRulesIncomplete:x=>!!x?.referenceOnly,eqGear:(ed,n)=>({id:ed+"-g-test",kind:"gear",n,w:4}),itLoad:()=>{},IT:{data:{"2014":[{id:"2014-plus2",kind:"magic",n:"Weapon, +2",c:"rare"}]}},console};
+ runInNewContext(source.slice(0,source.indexOf('$("#rosterMain").addEventListener'))+
+ "\nObject.assign(globalThis,{itemChargeInitialize,itemChargeUse,itemChargeDawn,itemChargeContract});",ctx);
+ const p={...power,id:"2014-power",ed:"2014"},m={...magi,id:"2014-magi",ed:"2014"};
+ const item=ref=>({id:"row",ref:ref.id,n:ref.n,qty:1,eq:true,attuned:true,note:"Former notes"});
+ const i=item(p);ctx.itemChargeInitialize(i,p,1);
+ const rolls=[2,7];assert.equal(ctx.itemChargeDawn(i,p,d=>{assert.equal(d,8);return rolls.shift();}).left,14);assert.equal(rolls.length,0);
+ const invalid=item(p);ctx.itemChargeInitialize(invalid,p,1);
+ assert.equal(ctx.itemChargeDawn(invalid,p,()=>9),null);assert.equal(invalid.itemCharge.left,1);
+ const j=item(p);ctx.itemChargeInitialize(j,p,1);
+ const critical=[20,8];assert.equal(ctx.itemChargeUse(j,p,0,()=>critical.shift()).left,10);
+ const k=item(p);ctx.itemChargeInitialize(k,p,1);
+ assert.equal(ctx.itemChargeUse(k,p,0,()=>1).retainedPlusTwo,true);assert.equal(k.ref,"2014-plus2");assert.equal(k.baseWeapon,"Quarterstaff");assert.equal(k.attuned,false);assert.equal(k.qty,1);
+ const z=item(m);ctx.itemChargeInitialize(z,m,2);
+ const web=ctx.itemChargeContract(m).actions.findIndex(x=>x.name==="Web");
+ const rr=[20,12];assert.equal(ctx.itemChargeUse(z,m,web,()=>rr.shift()).left,13);
+ let calls=0;assert.equal(ctx.itemChargeDawn(z,m,d=>{assert.equal(d,6);calls++;return 6;}).left,39);assert.equal(calls,4);
 });
