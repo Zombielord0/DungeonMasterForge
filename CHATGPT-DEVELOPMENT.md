@@ -42,6 +42,18 @@ Owner: Phase 4 development session. Detailed ledger: `docs/phase-4-background-fe
 - Next exact action: review completed validation for the correction batch and repair any remaining Phase 4 failure before expanding Greater Dragonmarks. Then tackle remaining Greater/Potent/Siberys feats, Forgotten Realms, Ravenloft Dark Gifts, Lorwyn, supplemental feat mechanics, edition reconciliation and final certification.
 - No phase certification or production deployment authorized.
 
+## Phase 8 — combat automation, saving throws and resources
+
+Owner: Phase 8 development session. Historical implementation: phases 8.2–8.7 concentration and damage; PC damage undo `fdf3238f0c8053a94874770c70ef65dae2906313`; save previews `8128e0bd3b39558055f3caa85f166995412e6063`; Legendary Resistance `203351181cb54537d7b421d535dc1cc253c85e43`; save resources `1aab0e639f6b70b9bf86e425bb4524e6e080d993`. Implementation is not certification.
+
+### Phase 8.12a — area saving throw consistency
+
+- Parent: `985c4d1a411d9325a2fdd1c0e48935a2a4e7e4dd`. [Checks 46501933764](https://github.com/Zombielord0/DungeonMasterForge/actions/runs/46501933764): completed/failure; 51/56 passed including fight and cast. Outstanding failures: reference spell count, PDF import, Silvery Barbs import, Levitate free casting assertion, null beast attack lookup. Coordinate with relevant owners.
+- Branch-wide status-filtered queries for queued, in_progress, requested, waiting and pending all returned zero during preparation. Recheck immediately before publication; no cancellation or separate dispatch.
+- Changes: `src/app/05b-fight.js`, `src/app/13b-abilities-rests.js`, `src/app/18-news.js`, `test/phase8-area-saves.test.mjs`. Share encounter save engine across area effects; preserve summon profiles, edition identity, exhaustion and supported conditions. Unknown save results require DM confirmation; block damage application until resolved. Existing manual damage and override paths preserved.
+- Validation: 3 source syntax checks and 11 isolated assertions with actual shared helpers and mocked dependencies; Node test added; complete Node/browser suite not run locally. Obtain published SHA and matching run from GitHub history.
+- Next: typed AoE damage, Evasion, area Legendary Resistance and save resources, action economy, spell-dialog undo, multiplayer verification, 2014 Lucky. No certification or production deployment.
+
 ## Other phases
 
 Each active development session should add or refresh its own section here using verified repository evidence. Do not overwrite Phase 4 or other phase records. Existing detailed plans and checklists remain the source of detailed coverage.

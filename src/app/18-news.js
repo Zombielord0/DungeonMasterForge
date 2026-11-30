@@ -2,6 +2,7 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-11-30-phase8-area-save-consistency",date:"2026-11-30",title:"Consistent area-effect saving throws",go:"tracker",items:["Area effects use the same supported saving throw modifiers and conditions as encounter reminders. If a target’s saving throw cannot be calculated, confirm the result before applying damage."] },
   { id:"2026-11-30-phase7-item-dialog-selectors",date:"2026-11-30",title:"Magic item selection and daily-use fixes",go:"roster",items:["Fixed item detail base-weapon selection and daily ability controls so the selected gear and individual ability uses can be recorded."] },
   { id: "2026-11-29-ally-saving-throws-defenses", date: "2026-11-29", title: "Summon and companion defenses", go: "tracker", items: [
     "Supported class companions and the SRD Draconic Spirit now use explicit saving throw and damage-defense profiles in the fight window. Recognized condition immunities prevent those conditions being added.",

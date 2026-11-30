@@ -131,12 +131,15 @@ function fightSaveSpec(c,e,p){
   const w=fightWho(c,e,p.who);if(!w)return null;
   const cd=p.type==="save"?fightCondList(e,w).find(x=>x.id===p.condId):null;
   const ab=p.type==="save"?cd?.save?.ab:"con",dc=p.type==="save"?cd?.save?.dc:p.dc;
-  if(!FIGHT_ABS.some(([k])=>k===ab)||!Number.isSafeInteger(dc)||dc<1)return null;
+  return fightSaveTargetSpec(c,e,w,ab,dc,p.type==="pcconc"||p.type==="conc");
+}
+function fightSaveTargetSpec(c,e,w,ab,dc,conc=false){
+  if(!w||!FIGHT_ABS.some(([k])=>k===ab)||!Number.isSafeInteger(dc)||dc<1)return null;
   if(w.t==="pc"){
     if(!w.pc)return null;
-    const bonus=pcSaveBonus(w.pc,ab),state=rollState(w.pc,"save",ab,{conc:p.type==="pcconc"});
+    const bonus=pcSaveBonus(w.pc,ab),state=rollState(w.pc,"save",ab,{conc});
     if(!Number.isFinite(bonus)||!Number.isFinite(state.pen))return null;
-    return {w,ab,dc,bonus,state,conc:p.type==="pcconc"};
+    return {w,ab,dc,bonus,state,conc};
   }
   const f=fightMonster(w.m,c),mon=w.m.summoned?encounterAllyRules(w.m,c):f?.mon;
   if(!mon||monsterReferenceOnly(mon))return null;
@@ -145,13 +148,13 @@ function fightSaveSpec(c,e,p){
   if(listed.length>1||listed.length&&!/^[a-z]{3}\s+[+-]?\d+$/i.test(listed[0].trim()))return null;
   const bonus=w.m.summoned?encounterAllySaveBonus(w.m,c,ab):listed.length?Number(listed[0].trim().split(/\s+/)[1]):Number.isFinite(score)?Math.floor((score-10)/2):NaN;
   if(!Number.isFinite(bonus))return null;
-  const conds=fightCondList(e,w),on=k=>conds.some(x=>x.k===k),state={adv:[],dis:[],fail:"",pen:0};
+  const conds=Array.isArray(w.m.conds)?w.m.conds:[],on=k=>conds.some(x=>x.k===k),state={adv:[],dis:[],fail:"",pen:0};
   if(["str","dex"].includes(ab))state.fail=["paralyzed","petrified","stunned","unconscious"].find(on)||"";
   if(ab==="dex"&&on("restrained"))state.dis.push("restrained");
   const exhaustion=conds.filter(x=>x.k==="exhaustion").length,ed=w.m.statEdition||f?.ed||normalizeSourceRules(c?.sourceRules)?.edition||"2024";
   if(ed==="2014"&&exhaustion>=3)state.dis.push("exhaustion");
   if(ed==="2024")state.pen=-2*exhaustion;
-  return {w,ab,dc,bonus,state,conc:p.type==="conc"};
+  return {w,ab,dc,bonus,state,conc};
 }
 function fightSavePreview(spec,chosen="normal",roller=d20){
   if(!spec)return null;

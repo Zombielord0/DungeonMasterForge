@@ -3524,7 +3524,7 @@ function actDialog(html) {
     m = $("#actModal");
     m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-actclose]")) actClose(); else actDialogClick(e); });
     m.addEventListener("input", e => { if (e.target.matches("[data-recn]")) recoverySum(); });
-    m.addEventListener("change", e => { const t = e.target; if(t.id==="castSource"){const {ed,name}=ACTX.cast;$("#castFx").textContent=castPreview(ACTX.c,spellOf(ed,name),$("#castSlot").value,ed,t.value);return;} if (t.name === "mcPick") { ACTX.mc.pick = t.value; ACTX.mc.sub = ""; mcRefresh(); return; } if (t.id === "mcSubSel") { ACTX.mc.sub = t.value; mcRefresh(); return; } if (t.id === "mcOverride") { mcRefresh(); return; } if (t.matches("[data-aoeok]") && ACTX.aoe) { const r = ACTX.aoe[+t.dataset.aoeok]; r.saveOk = t.value === "1"; $(`[data-aoeamt="${t.dataset.aoeok}"]`).textContent = ACTX.aoeAmt(r); } });
+    m.addEventListener("change", e => { const t = e.target; if(t.id==="castSource"){const {ed,name}=ACTX.cast;$("#castFx").textContent=castPreview(ACTX.c,spellOf(ed,name),$("#castSlot").value,ed,t.value);return;} if (t.name === "mcPick") { ACTX.mc.pick = t.value; ACTX.mc.sub = ""; mcRefresh(); return; } if (t.id === "mcSubSel") { ACTX.mc.sub = t.value; mcRefresh(); return; } if (t.id === "mcOverride") { mcRefresh(); return; } if (t.matches("[data-aoeok]") && ACTX.aoe) { const r = ACTX.aoe[+t.dataset.aoeok]; r.saveOk = t.value === "" ? null : t.value === "1"; $(`[data-aoeamt="${t.dataset.aoeok}"]`).textContent = ACTX.aoeAmt(r)??"Pending"; } });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && m.classList.contains("open")) actClose(); });
   }
   ACTX.back = document.activeElement;
@@ -3853,7 +3853,7 @@ function pcSaveBonus(p, ab) { return (p.mods || {})[ab] + ((p.saves || []).inclu
 const aoeShared = () => { try { return localStorage.getItem("dmforge.aoeShared") === "1"; } catch { return false; } };
 function aoeTargets(c, ed, includeSelf=false) {
   const T = actTargets(c), out = [];
-  T.foes.forEach(f => { const [, k, e, id] = f.id.split(":"), camp = Store.get(k), enc = camp && camp.encounters.find(x => x.id === e), m = enc && enc.enemies.find(x => x.id === id); if (m) out.push({ id: f.id, label: f.label, group: f.group, foe: m, campaign:camp, ally: f.ally }); });
+  T.foes.forEach(f => { const [, k, e, id] = f.id.split(":"), camp = Store.get(k), enc = camp && camp.encounters.find(x => x.id === e), m = enc && enc.enemies.find(x => x.id === id); if (m) out.push({ id: f.id, label: f.label, group: f.group, foe: m, campaign:camp, encounter:enc, ally: f.ally }); });
   T.pcs.filter(x => includeSelf||!x.self).forEach(x => out.push({ id: x.id, label: x.label, group: "Characters", pc: x.self?c:PCS.roster.find(p => "pc:" + p.id === x.id) }));
   return out;
 }
@@ -3867,9 +3867,23 @@ function actAoeDialog(c, R) {
       <div class="row" style="justify-content:flex-end;margin-top:14px;flex-wrap:wrap"><button class="btn" type="button" data-actclose style="flex:0 0 auto">Cancel</button><button class="btn primary" type="button" data-aoeroll style="flex:0 0 auto" autofocus>Roll damage</button></div>`
     : `<p class="hint">No creatures to target. Add an encounter with monsters in the Campaign Tracker, or other characters on the Characters tab.</p><div class="row" style="justify-content:flex-end"><button class="btn primary" type="button" data-actclose style="flex:0 0 auto">OK</button></div>`}`);
 }
+// Area saves share the exact-printing encounter save engine. Unknown results require DM confirmation.
+function aoeSavePreview(target,ability,dc,roller=d20){
+  if(!target)return null;
+  const w=target.foe?{t:"foe",m:target.foe,id:target.foe.id}:target.pc?{t:"pc",pc:target.pc}:null;
+  if(!w)return null;
+  return fightSavePreview(fightSaveTargetSpec(target.campaign,target.encounter,w,ability,dc,false),"normal",roller);
+}
+function aoeSaveDamage(row,noneOnSave){
+  if(!row.save)return row.dmg.total;
+  if(typeof row.saveOk!=="boolean")return null;
+  return row.saveOk?(noneOnSave?0:Math.floor(row.dmg.total/2)):row.dmg.total;
+}
+
 function aoeRoll() {
   const c = ACTX.c, R = ACTX.r, ed = edOf(c), L = aoeTargets(c, ed, R.includeSelf), ids = $$("[data-aoet]").filter(i => i.checked).map(i => i.dataset.aoet);
   if (!ids.length) { toast("Tick at least one creature"); return; }
+  if(ids.some(id=>!L.some(t=>t.id===id&&(t.foe||t.pc)))){toast("A target changed or is missing. Close and reopen the area effect.");return;}
   const shared = (($("input[name=aoeShare]:checked") || {}).value) === "1"; try { localStorage.setItem("dmforge.aoeShared", shared ? "1" : "0"); } catch { }
   const damageRoll=()=>R.elementalSpell?elementalSpellRoll(c,R.expr,R.dtype):rollDice(R.expr);
   const one = shared ? damageRoll() : null;
@@ -3877,14 +3891,13 @@ function aoeRoll() {
     const t = L.find(x => x.id === id), dmg = one || damageRoll();
     let save = null;
     if (R.save) {
-      const bonus = t.foe ? foeSaveBonus(t.foe, R.save, ed, t.campaign) : pcSaveBonus(t.pc, R.save), d20 = 1 + Math.floor(Math.random() * 20);
-      save = bonus === null ? { d20, bonus: null, ok: false, text: `${R.save.toUpperCase()} save: unknown bonus, d20 ${d20}` } : { d20, bonus, ok: d20 + bonus >= R.dc, text: `${R.save.toUpperCase()} save: ${d20} ${bonus < 0 ? "−" : "+"} ${Math.abs(bonus)} = ${d20 + bonus} vs DC ${R.dc}` };
+      save=aoeSavePreview(t,R.save,R.dc)||{ok:null,text:"Saving throw unresolved; confirm success or failure manually."};
     }
     return { id, name: t.foe ? t.foe.name : t.pc.name, dmg, save };
   });
-  const amt = r => !r.save ? r.dmg.total : r.saveOk ? (R.noneOnSave ? 0 : Math.floor(r.dmg.total / 2)) : r.dmg.total;
+  const amt = r => aoeSaveDamage(r,R.noneOnSave);
   ACTX.aoe.forEach(r => r.saveOk = r.save ? r.save.ok : false);
-  const row = (r, i) => `<tr><td><b>${esc(r.name)}</b></td><td>${one ? (i ? `<span class="muted">same roll</span>` : esc(r.dmg.text)) : esc(r.dmg.text)}</td><td>${r.save ? `${esc(r.save.text)}<br><select data-aoeok="${i}" aria-label="${esc(r.name)} save result"><option value="0" ${r.saveOk ? "" : "selected"}>Failed: full damage</option><option value="1" ${r.saveOk ? "selected" : ""}>Saved: ${R.noneOnSave ? "no damage" : "half damage"}</option></select>` : "No save"}</td><td class="aoe-amt" data-aoeamt="${i}">${amt(r)}</td></tr>`;
+  const row = (r, i) => `<tr><td><b>${esc(r.name)}</b></td><td>${one ? (i ? `<span class="muted">same roll</span>` : esc(r.dmg.text)) : esc(r.dmg.text)}</td><td>${r.save ? `${esc(r.save.text)}<br><select data-aoeok="${i}" aria-label="${esc(r.name)} save result">${r.saveOk===null?`<option value="" selected>Confirm manually</option>`:""}<option value="0" ${r.saveOk===false?"selected":""}>Failed: full damage</option><option value="1" ${r.saveOk===true ? "selected" : ""}>Saved: ${R.noneOnSave ? "no damage" : "half damage"}</option></select>` : "No save"}</td><td class="aoe-amt" data-aoeamt="${i}">${amt(r)??"Pending"}</td></tr>`;
   ACTX.aoeAmt = amt;
   $("#actBox").innerHTML = `<h3 id="actTitle">${esc(R.title)}</h3>${R.note ? `<p class="hint" style="margin:8px 0 0">${esc(R.note)}</p>` : ""}
     ${one ? `<p style="margin:8px 0 0"><b>Shared damage roll:</b> ${esc(one.text)}</p>` : ""}<div style="overflow-x:auto;margin-top:10px"><table class="foes aoe-res"><thead><tr><th>Target</th><th>Damage roll${one ? " (shared)" : ""}</th><th>Saving throw</th><th>${esc(R.dtype || "")} damage</th></tr></thead><tbody>${ACTX.aoe.map(row).join("")}</tbody></table></div>
@@ -3892,6 +3905,7 @@ function aoeRoll() {
   const f = $("#actBox [autofocus]"); if (f) f.focus();
 }
 function aoeApply() {
+  if(!ACTX.aoe||ACTX.aoe.some(r=>ACTX.aoeAmt(r)===null)){toast("Confirm all unresolved saving throws before applying damage.");return;}
   const msgs = ACTX.aoe.map(r => { const n = ACTX.aoeAmt(r); return n ? actApply(r.id, n, "damage",{rolledDamage:true}) : `${r.name} takes no damage.`; });
   const R = ACTX.r, c = ACTX.c;
   if(R.healPerFailedTarget){
