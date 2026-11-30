@@ -245,7 +245,7 @@ function completeMonsterDependency(x){
 // Exact structural dependency checks on the final emitted catalogs. This is not
 // semantic certification: explicit reviewer approval and source evidence still apply.
 export function validateRecoveredCatalogDependencies(entries,catalogs){
- const complete=x=>!x.ref&&!x.referenceOnly&&!x.referenceSummary&&!x.rulesSummary&&!x.pend&&!x.shadow&&!x.hb;
+ const complete=x=>!x.ref&&!x.referenceOnly&&!x.referenceSummary&&!x.rulesSummary&&!x.pend&&!x.shadow&&!x.hb&&x.monsterContentStatus!=="reference_only";
  const table=(kind,ed)=>{
   const extra=(catalogs[CATALOG[kind]]||[]).filter(x=>!x.ed||x.ed===ed);
   if(kind==="Spell")return [...(catalogs.spells?.[ed]||[]),...extra];
