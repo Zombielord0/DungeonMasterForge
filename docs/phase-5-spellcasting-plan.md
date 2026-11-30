@@ -18,3 +18,13 @@ Implementation commit b50684420320ceaef5b8b1ef8b166debd732ff3c removes the arbit
 Sources: https://www.dndbeyond.com/sources/dnd/basic-rules-2014/spellcasting and https://www.dndbeyond.com/sources/dnd/br-2024/rules-glossary.
 Status: implementation and test candidate committed; browser/full CI and preview verification pending. No certification credit yet.
 Next: audit multiple incoming damage events (currently a scalar concCheck can overwrite the previous check); coordinate character sheet and encounter prompt resolution, save/reload and undo before implementation. Audit ritual entitlement and source selection separately. Do not confuse existing spell descriptions or regex-derived rolls with complete rules coverage.
+
+## Batch 2 — separate concentration saves
+Candidate commits: f6793fc5fecb36354ff58859474bfc4932d3266a (queue and sheet), efffd4eb292880b4762757807e8edfe80e846f04 (encounter synchronization), dcf355d58714aa1a4ff8a41dd86188991b9264a6 (browser regression).
+
+- Each damage call enqueues its own stable save ID and DC, including equal DCs; preserve the legacy scalar as the next DC. Old sheets with one pending scalar remain readable.
+- Queue is stored inside the concentration object; failed saves, manual end, and replacement discard outstanding checks. Success advances one entry. The encounter reconciles one current prompt per character and rejects stale prompt clicks.
+- Exact extracted helper code passed 30 isolated assertions (20 edition DC boundaries and 10 queue/compatibility assertions), and modified application/test JS parsed successfully. No full browser or build run in this environment; CI/preview pending.
+- Browser candidate checks separate events, successful resolution, sheet-side synchronization, failure, and recasting. Persistence was tested only by JSON round trip; actual saved-sheet reload, remote sync, and concurrent multi-client behavior still need runtime verification.
+- Combat undo still snapshots encounter state rather than linked PC concentration. Do not certify undo or claim it restores the queue. Follow-up must add scoped PC snapshots with conflict-safe restoration and test both success/failure undo. Foe concentration queues and same-name recast linked condition identity remain separate issues. Ritual entitlement and catalog reconciliation are still pending.
+- Source: https://www.dndbeyond.com/sources/dnd/basic-rules-2014/spellcasting and https://www.dndbeyond.com/sources/dnd/br-2024/rules-glossary.
