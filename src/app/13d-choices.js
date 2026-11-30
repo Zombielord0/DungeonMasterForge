@@ -1166,6 +1166,7 @@ function actRun(c, name, choice) {
   if (S.kind === "toggle" && c.active[name]) { delete c.active[name]; if (name === "Wild Shape") delete c.formHp; if (name === "Aspect of the Wyrm") delete c.dragonFuryPending; if(name==="Symbiotic Entity")endSymbioticEntity(c); if(name==="Starry Form")endStarryForm(c); if(Object.hasOwn(SPECIES_FORMS,name))syncSpeciesForm(c); return `${name} ended.`; }
   if (S.dialog) { S.dialog(c, a); return null; }
   const options=actChoices(c,S);
+  if(name==="Wild Shape"&&choice){choice=beastFormRef(choice);if(!choice)return "That beast printing is unavailable.";}
   if(S.choices&&!options.length)return "No eligible options available.";
   if(choice&&!options.some(x=>x[0]===choice))return "That option is unavailable.";
   const ch=options.length?(choice||options[0][0]):null;
