@@ -109,6 +109,38 @@ const W = "#fightWin";
     await p.waitForTimeout(250);
     check("when Mira's concentration ends on her sheet, Goblin 1 is freed", !(await enc()).enemies[0].conds.some(x => x.k === "paralyzed"));
 
+    // Each separate damage event must remain pending until its own save is resolved.
+    await st(i => {
+      const pc=PCS.roster.find(x=>x.id===i.pcId);
+      concStart(pc,"Bless");
+      pcDamaged(pc,30,false);
+      pcDamaged(pc,8,false);
+      pcDamaged(pc,8,false);
+      pcPersist();fightRender();
+    });
+    const queued=await st(i=>pendingConcentrationChecks(PCS.roster.find(x=>x.id===i.pcId)));
+    check("three separate damage events preserve their DCs and unique IDs",
+      queued.map(x=>x.dc).join(",")==="15,10,10"&&new Set(queued.map(x=>x.id)).size===3,JSON.stringify(queued));
+    check("fight shows the first pending concentration save", (await enc()).prompts.some(x=>x.type==="pcconc"&&x.checkId===queued[0].id&&x.dc===15));
+    await p.click(`${W} [data-fp="ok"]`);await p.waitForTimeout(200);
+    check("keeping concentration advances to the next check", (await enc()).prompts.some(x=>x.type==="pcconc"&&x.checkId===queued[1].id&&x.dc===10));
+    await st(i=>{
+      const pc=PCS.roster.find(x=>x.id===i.pcId);
+      resolveConcentrationCheck(pc,pendingConcentrationChecks(pc)[0].id,true);
+      pcPersist();fightRender();
+    });
+    check("a sheet-side resolution replaces the stale fight prompt with the third check",
+      (await enc()).prompts.some(x=>x.type==="pcconc"&&x.checkId===queued[2].id));
+    await p.click(`${W} [data-fp="fail"]`);await p.waitForTimeout(200);
+    check("a failed check clears concentration and the queue",
+      await st(i=>{const pc=PCS.roster.find(x=>x.id===i.pcId);return !pc.conc&&!pc.concCheck&&!pendingConcentrationChecks(pc).length;})&&!(await enc()).prompts.some(x=>x.type==="pcconc"));
+    await st(i=>{
+      const pc=PCS.roster.find(x=>x.id===i.pcId);
+      concStart(pc,"Bless");pcDamaged(pc,30,false);pcPersist();fightRender();
+      concStart(pc,"Bless");pcPersist();fightRender();
+    });
+    check("recasting clears unresolved saves for the previous concentration",!(await enc()).prompts.some(x=>x.type==="pcconc"));
+
     // a foe concentrating: damage asks for a save, Lost ends its spell on Mira
     await p.click(`${W} [data-fsel="pc:pt1"]`);
     await p.selectOption("#fcCaster", foe(2)); await p.fill("#fcSpell", "Hold Person"); await p.dispatchEvent("#fcSpell", "change");
