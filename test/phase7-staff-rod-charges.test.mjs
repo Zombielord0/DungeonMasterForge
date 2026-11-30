@@ -136,3 +136,31 @@ test("staff absorption and strike respect physical inventory, source and charge 
   other.qty=2;assert.equal(ctx.itemChargeStrike(other,magi),null);
  }
 });
+
+
+test("Rod of Absorption tracks lifetime energy independently in both editions",()=>{
+ const source=readFileSync(new URL("../src/app/13f-item-details.js",import.meta.url),"utf8");
+ const ctx={itemRulesIncomplete:x=>!!x?.referenceOnly,eqGear:(ed,n)=>({id:ed+"-rod-gear",kind:"gear",n,w:2}),pcResources:c=>c.resources,console};
+ runInNewContext(source.slice(0,source.indexOf('$("#rosterMain").addEventListener'))+
+ "\nObject.assign(globalThis,{rodEnergyState,rodEnergyInitialize,rodEnergyAbsorb,rodEnergySpend,rodEnergySlotLimit});",ctx);
+ const caster={resources:[{key:"slot3",max:2},{key:"slot7",max:1}]},warlock={resources:[{key:"pact",name:"Pact slots (level 2)",max:2}]};
+ assert.equal(ctx.rodEnergySlotLimit(caster),5);assert.equal(ctx.rodEnergySlotLimit(warlock),2);
+ for(const ed of ["2014","2024"]){
+  const ref={...get(ed,"Rod of Absorption"),id:ed+"-rod",ed};
+  assert.equal(ref.cat,"Rod");assert.equal(ref.lifetimeAbsorption,true);
+  const i={id:"row",ref:ref.id,n:ref.n,qty:1,eq:true,attuned:true,note:"DM notes"};
+  assert.equal(ctx.rodEnergyInitialize(i,ref,4,5),false);
+  assert.equal(ctx.rodEnergyInitialize(i,ref,44,4),true);
+  assert.equal(ctx.rodEnergyInitialize(i,ref,0,0),false);
+  assert.equal(ctx.rodEnergyAbsorb(i,ref,7),null);
+  assert.equal(ctx.rodEnergyAbsorb(i,ref,6).stored,10);
+  assert.equal(ctx.rodEnergyAbsorb(i,ref,0),null);
+  assert.equal(ctx.rodEnergySpend(warlock,i,ref,3),null);
+  assert.equal(ctx.rodEnergySpend(caster,i,ref,6),null);
+  assert.equal(ctx.rodEnergySpend(caster,i,ref,5).stored,5);
+  assert.equal(ctx.rodEnergyState(i,ref).absorbed,50);
+  assert.equal(ctx.rodEnergySpend(caster,i,ref,5).converted,true);
+  assert.equal(i.qty,1);assert.equal(i.id,"row");assert.equal(i.ref,ed+"-rod-gear");assert.equal(i.attuned,false);
+  assert.equal(i.rodEnergy,undefined);assert.equal(i.depletedFrom.note,"DM notes");
+ }
+});

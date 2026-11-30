@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-phase7-rod-absorption", date: "2026-11-29", title: "Rod of Absorption energy tracking", go: "roster", items: [
+    "Both editions track lifetime absorbed spell levels separately from available stored energy, with a permanent 50-level absorption limit.",
+    "Spending energy respects the character's spell-slot level limit (maximum 5). Once lifetime capacity and stored energy are exhausted, the rod becomes nonmagical. Spell effects remain table-resolved."] },
   { id: "2026-11-29-companion-link-lifecycle", date: "2026-11-29", title: "Companion links and summon duration", go: "tracker", items: [
     "Undo and encounter reactivation now check for duplicate active class companion links. Ending an encounter closes its summon links without spending or restoring sheet resources.",
     "Initiative rerolls preserve remaining summon rounds; shared-turn companions appear next to their owner on the TV initiative strip without adding another turn."] },

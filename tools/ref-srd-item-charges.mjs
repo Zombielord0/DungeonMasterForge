@@ -142,7 +142,10 @@ export function addSrdStaffRodChargeContracts(items){
       (spec.lastChargePlusTwo&&!/on a 1, the staff retains its \+2 bonus/i.test(rules))||
       (spec.lastChargeRecovery&&!new RegExp("on a 20, the staff regains 1d"+spec.lastChargeRecovery.dice+"\\s*\\+\\s*"+spec.lastChargeRecovery.add+" charges","i").test(rules)))throw Error("SRD staff/rod charge source mismatch: "+ed+" "+name);
   }
+  const rods=rows.filter(x=>x.n==="Rod of Absorption"&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary);
+  if(rods.length!==1||!/^Rod\b/i.test(rods[0].type)||!/50 levels of energy over the course of its existence/i.test(rods[0].d)||!/maximum of (?:level 5|5th level)/i.test(rods[0].d)||!/no energy remaining becomes nonmagical/i.test(rods[0].d))throw Error("SRD rod absorption source mismatch: "+ed);
   out[ed]={...items[ed],mi:rows.map(x=>{
+   if(x===rods[0])return {...x,cat:"Rod",lifetimeAbsorption:true};
    if(x.src||!Object.hasOwn(specs,x.n))return x;
    const {cat,dice,count,add,...contract}=specs[x.n];
    const fix=ed==="2024"?revisedStaffRules[x.n]:null;

@@ -244,6 +244,59 @@ function itemChargeAbsorb(i,ref,level){
  return {destroyed:false,absorbed:level,left:s.left};
 }
 
+
+// Lifetime absorption and current energy are different quantities. No rest or dawn
+// replenishes this resource, and spending energy never restores absorption capacity.
+function rodEnergyKey(ref){
+ return ref?.lifetimeAbsorption===true&&!itemRulesIncomplete(ref)&&["2014","2024"].includes(ref.ed)?JSON.stringify([ref.id,ref.ed,ref.src,ref.n,"lifetime-energy"]):null;
+}
+function rodEnergyState(i,ref){
+ const key=rodEnergyKey(ref),s=i.rodEnergy;
+ return key&&+i.qty===1&&s?.key===key&&Number.isSafeInteger(s.absorbed)&&Number.isSafeInteger(s.stored)&&s.absorbed>=0&&s.absorbed<=50&&s.stored>=0&&s.stored<=s.absorbed?s:null;
+}
+function rodEnergyOrdinary(i,ref){
+ const gear=eqGear(ref.ed,"Rod");
+ if(!gear||gear.kind!=="gear"||!gear.id)return false;
+ const old={name:i.n,note:i.note||"",ref:i.ref};
+ Object.assign(i,{ref:gear.id,n:gear.n,w:gear.w||0,value:gear.c,att:false,attuned:false,note:"",depletedFrom:old});
+ for(const k of ["itemRules","rodEnergy","itemCharge","baseWeapon","baseArmor","artificerOrigin","artificerInfusion","artificerTinkering"])delete i[k];
+ return true;
+}
+function rodEnergyInitialize(i,ref,absorbed,stored){
+ const key=rodEnergyKey(ref);
+ if(!key||+i.qty!==1||!inventoryEffectActive(i,ref)||rodEnergyState(i,ref)||!Number.isSafeInteger(absorbed)||!Number.isSafeInteger(stored)||absorbed<0||absorbed>50||stored<0||stored>absorbed)return false;
+ if(absorbed===50&&stored===0)return rodEnergyOrdinary(i,ref);
+ i.rodEnergy={key,absorbed,stored};return true;
+}
+function rodEnergyAbsorb(i,ref,level){
+ const s=rodEnergyState(i,ref);
+ if(!s||!inventoryEffectActive(i,ref)||!Number.isSafeInteger(level)||level<0||level>9||s.absorbed===50||s.absorbed+level>50)return null;
+ s.absorbed+=level;s.stored+=level;
+ return {absorbed:s.absorbed,stored:s.stored};
+}
+function rodEnergySlotLimit(c){
+ return Math.min(5,Math.max(0,...pcResources(c).filter(r=>r.max>0).map(r=>r.key==="pact"?Number(r.name.match(/level (\d+)/i)?.[1])||0:/^slot[1-9]$/.test(r.key)?Number(r.key.slice(4)):0)));
+}
+function rodEnergySpend(c,i,ref,level){
+ const s=rodEnergyState(i,ref);
+ if(!s||!inventoryEffectActive(i,ref)||!Number.isSafeInteger(level)||level<1||level>rodEnergySlotLimit(c)||level>s.stored)return null;
+ const stored=s.stored-level;
+ if(s.absorbed===50&&stored===0){
+  if(!rodEnergyOrdinary(i,ref))return null;
+  return {stored:0,converted:true};
+ }
+ s.stored=stored;return {stored,converted:false};
+}
+function rodEnergyHTML(c,i,ref){
+ if(!rodEnergyKey(ref))return "";
+ if(+i.qty!==1)return '<p class="hint">Track each physical Rod of Absorption in a separate inventory row.</p>';
+ if(!inventoryEffectActive(i,ref))return '<p class="hint">Equip and attune to this rod before recording its energy.</p>';
+ const s=rodEnergyState(i,ref);
+ if(!s)return '<p class="hint">Confirm both lifetime absorbed levels and currently stored levels with the DM. A new rod typically starts with 1d10 stored levels, which count toward its lifetime total.</p><div class="actions"><label>Lifetime absorbed (0–50)<input type="number" min="0" max="50" step="1" data-rod-total></label><label>Currently stored<input type="number" min="0" max="50" step="1" data-rod-stored></label><button class="btn sm" type="button" data-rod-init>Set energy history</button></div>';
+ const cap=rodEnergySlotLimit(c),max=Math.min(cap,s.stored);
+ return '<p><b>Stored spell energy: '+s.stored+' levels</b> · Lifetime absorbed: '+s.absorbed+' / 50 · Remaining capacity: '+(50-s.absorbed)+'</p><p class="hint">Absorb only a spell targeting you alone without an area of effect, using your Reaction. No automatic spell cancellation, spell-slot restoration or dawn recharge. Spend energy in place of a slot only for a known or prepared spell of an eligible level.</p><div class="actions"><label>Incoming spell level<input type="number" min="0" max="'+Math.min(9,50-s.absorbed)+'" step="1" data-rod-in value="1"></label><button class="btn sm" type="button" data-rod-absorb '+(s.absorbed===50?'disabled':'')+'>Record absorption</button><label>Spell slot level<input type="number" min="1" max="'+Math.max(1,max)+'" step="1" data-rod-out value="1"></label><button class="btn sm" type="button" data-rod-spend '+(!max?'disabled':'')+'>Record spell cast using energy</button></div>';
+}
+
 function itemConsumableReady(i,ref){
  // Exclude scroll families, ammunition and other uncertain uses: player must resolve
  // exact single-use potion or level-specific scroll rules before recording consumption.
@@ -382,6 +435,7 @@ function openInventoryDetails(c, i, trigger) {
     ${infused?`<h3>${esc(i.artificerInfusion.name)}</h3><p>${esc(inventoryInfusionDescription(c,i))}</p>`:""}
     ${i.artificerInfusion?.original?`<p class="hint">Replicate Magic Item · Original object ${esc(i.artificerInfusion.original.n)}</p>`:""}
     ${inventoryItemResourceHTML(i,resourceItem())}
+    ${rodEnergyHTML(c,i,resourceItem())}
     ${ref?.d ? spFormat(String(ref.d)) : !i.note ? '<p class="hint">No rules description is available for this item.</p>' : ""}
     ${i.depletedFrom ? `<p class="hint">Former magic item: ${esc(i.depletedFrom.name||"")}</p>${i.depletedFrom.note?`<h3>Previous magic item notes</h3>${spFormat(String(i.depletedFrom.note))}`:""}`:""}
     ${i.note ? `<h3>Inventory notes</h3>${spFormat(String(i.note))}` : ""}`, trigger);
@@ -425,6 +479,22 @@ function openInventoryDetails(c, i, trigger) {
     const result=itemChargeContract(now)?.key===q.key&&live?.left===before?itemChargeStrike(i,now):null;
     refresh();if(result)toast("Staff destroyed. Retributive Strike recorded with "+result.charges+" charges.");
   });
+  $("[data-rod-init]",dialog)?.addEventListener("click",()=>{
+    const a=$("[data-rod-total]",dialog).value,b=$("[data-rod-stored]",dialog).value;
+    if(a.trim()&&b.trim()&&rodEnergyInitialize(i,resourceItem(),Number(a),Number(b)))refresh();
+    else toast("Enter valid stored and lifetime energy totals.");
+  });
+  for(const [selector,input,spend] of [["[data-rod-absorb]","[data-rod-in]",false],["[data-rod-spend]","[data-rod-out]",true]]){
+   $(selector,dialog)?.addEventListener("click",async()=>{
+    const ref=resourceItem(),s=rodEnergyState(i,ref),value=$(input,dialog)?.value,level=Number(value);
+    if(!s||!value?.trim()||!Number.isSafeInteger(level)||(spend?level<1||level>rodEnergySlotLimit(c)||level>s.stored:level<0||level>9||s.absorbed===50||s.absorbed+level>50)){toast("That spell level cannot be recorded.");return;}
+    const key=s.key,absorbed=s.absorbed,stored=s.stored;
+    if(!await confirmItem(spend?"Record spell cast?":"Record absorbed spell?",spend?"Confirm a known or prepared spell was cast using "+level+" stored levels instead of a spell slot.":"Confirm the spell targets only you, has no area of effect, and your Reaction is available. Record "+level+" absorbed levels.",spend?"Spend energy":"Absorb spell"))return;
+    const live=resourceItem(),state=rodEnergyState(i,live);
+    const result=state?.key===key&&state.absorbed===absorbed&&state.stored===stored?(spend?rodEnergySpend(c,i,live,level):rodEnergyAbsorb(i,live,level)):null;
+    refresh();if(result)toast(result.converted?"The exhausted rod is now nonmagical.":result.stored+" stored spell energy levels remain.");
+   });
+  }
   $("[data-item-consume]",dialog)?.addEventListener("click",async()=>{
     if(!await confirmItem("Record consumption?","Confirm this item was expended under its rules. No spell slot, healing, or other effect is applied automatically.","Consume one"))return;
     itemConsume(i,inventoryCatalogItem(i,edOf(c)));refresh();
