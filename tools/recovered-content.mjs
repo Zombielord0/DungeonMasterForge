@@ -130,6 +130,28 @@ export function appendReferenceSpells(data,core,legacy,refs,told,books) {
  return {data:out,added};
 }
 
+// Append exact printing shells only after existing aliases and approved recovery have run.
+// Never copy a description or class list from another printing merely because its name matches.
+export function appendExactSpellReferences(data,core,legacy,refs,links,books){
+ const out=data.slice(),added=[];
+ const key=(ed,src,name,page)=>JSON.stringify([ed,src||"srd",name,page??null]);
+ const existing=new Set();
+ for(const ed of EDS){
+  for(const x of [...core[ed],...(ed==="2014"?legacy:[]),...data.filter(x=>!x.ed||x.ed===ed)])existing.add(key(ed,x.src,x.n,x.page));
+ }
+ const linked=new Set(links.map(({entry:e,reference:r})=>key(e.ed,e.src,e.name,r.page)));
+ const AB={strength:"STR",dexterity:"DEX",constitution:"CON",intelligence:"INT",wisdom:"WIS",charisma:"CHA"};
+ for(const row of refs){
+  if(row.kind!=="Spell")continue;
+  const ed=row.ed||"2014",id=key(ed,row.src,row.name,row.page);
+  if(!EDS.includes(ed)||existing.has(id)||linked.has(id))continue;
+  const f=Object.fromEntries(row.details||[]),level=f.Level==="Cantrip"?0:Number(f.Level);
+  const p={n:row.name,src:row.src,ed,page:row.page,l:Number.isInteger(level)&&level>=0&&level<=9?level:0,s:f.School||"",c:[],t:f["Casting time"]||"",r:f.Range||"",cp:String(f.Components||"").replace(/[^VSM]/g,""),m:"",du:f.Duration||"",co:/concentration/i.test(f.Duration||"")?1:0,ri:f.Ritual?1:0,d:"From "+(books[row.src]?.name||row.src)+", page "+row.page+". Complete rules for this exact printing are not included; see the sourcebook.",h:"",dt:String(f["Damage types"]||"").split(/,\s*/)[0],at:"",sv:AB[String(f["Saving throws"]||"").split(/,\s*/)[0].toLowerCase()]||"",ref:true,referenceOnly:true,referenceSummary:false};
+  out.push(p);added.push(p);existing.add(id);
+ }
+ return {data:out,added};
+}
+
 // Evaluate approved background dependencies against the actual emitted spell catalogs, never against names alone.
 export function validateRecoveredBackgroundDependencies(entries,catalogs) {
  for(const e of entries.filter(x=>x.kind==="Background")) {
