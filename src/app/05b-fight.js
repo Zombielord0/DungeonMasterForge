@@ -21,9 +21,9 @@ function fightWho(c, e, key) {
 function fightAll(c, e) {
   const init = new Map(encOrder(c, e).map(o => [(o.foe ? "foe:" : "pc:") + o.key, o.init]));
   const rows = [...e.enemies.filter(m=>encounterCreaturePresent(m,e,c)).map(m => "foe:" + m.id), ...(c.party || []).map(p => "pc:" + p.id)].map(k => fightWho(c, e, k)).filter(Boolean);
-  rows.forEach(r => r.init = init.has(r.key) ? init.get(r.key) : null);
+  rows.forEach(r => r.init = init.has(r.key) ? init.get(r.key) : r.m?.summoned?.duringOwner ? init.get("pc:"+r.m.summoned.ownerId)??null : null);
   const order = encOrder(c, e).map(o => (o.foe ? "foe:" : "pc:") + o.key);
-  return rows.sort((a, b) => (a.init === null) - (b.init === null) || order.indexOf(a.key) - order.indexOf(b.key));
+  return rows.sort((a, b) => (a.init === null) - (b.init === null) || (order.includes(a.key)?order.indexOf(a.key):a.m?.summoned?.duringOwner?order.indexOf("pc:"+a.m.summoned.ownerId)+0.5:order.length)-(order.includes(b.key)?order.indexOf(b.key):b.m?.summoned?.duringOwner?order.indexOf("pc:"+b.m.summoned.ownerId)+0.5:order.length));
 }
 function fightTurnKey(c, e) { if (!e.turn) return null; return e.enemies.some(m => m.id === e.turn) ? "foe:" + e.turn : "pc:" + e.turn; }
 function fightCondList(e, w) { if (w.t === "foe") return w.m.conds = Array.isArray(w.m.conds) ? w.m.conds : []; e.pcConds = e.pcConds || {}; return e.pcConds[w.id] = Array.isArray(e.pcConds[w.id]) ? e.pcConds[w.id] : []; }
@@ -274,6 +274,7 @@ function fightMixedFoeDamage(mon,parts,options={}) {
 // All encounter foe damage, including spell/ability dialogs, uses the same encounter hooks.
 function fightApplyFoeDamage(c,e,m,amount) {
   if(!Number.isSafeInteger(amount)||amount<=0)return false;
+  if(m.summoned?.companion)return encounterCompanionHP(m,c,m.hp-amount);
   m.hp=Math.max(0,m.hp-amount);
   bossPhase(e);
   fightOnFoeDamage(c,e,m,amount);
@@ -386,7 +387,7 @@ function fightCharacterHP(pc) {
 function fightRowHTML(c, e, w, turnKey) {
   const conds = fightCondList(e, w);
   let hp, max, ac, extra = "", conc = null;
-  if (w.t === "foe") { hp = w.m.hp; max = w.m.max; ac = w.m.ac; conc = w.m.conc && w.m.conc.spell; if(w.m.summoned)extra='<span class="fight-chip">Summoned ally</span>';else if(w.m.fungal)extra='<span class="fight-chip">Fungal Infestation ally</span>'; }
+  if (w.t === "foe") { hp = w.m.hp; max = w.m.max; ac = w.m.ac; conc = w.m.conc && w.m.conc.spell; if(w.m.summoned?.companion)extra='<span class="fight-chip">Class companion</span>';else if(w.m.summoned)extra='<span class="fight-chip">Summoned ally</span>';else if(w.m.fungal)extra='<span class="fight-chip">Fungal Infestation ally</span>'; }
   else if (w.pc) { max = +w.pc.hp || 0; hp = fightCharacterHP(w.pc); ac = w.pc.ac; conc = w.pc.conc && w.pc.conc.spell; const D = w.pc.death || {}; if (hp === 0) extra = `<span class="fight-chip down">${D.dead ? "Dead" : D.stable ? "Stable" : `Dying ${+D.s || 0}✓ ${+D.f || 0}✗`}</span>`; }
   const pct = max ? Math.max(0, Math.min(100, Math.round(hp / max * 100))) : 0;
   const quick = `<select data-fqk="${esc(w.key)}" aria-label="Add a condition to ${esc(w.name)}"><option value="">+ Condition</option>${fightConds().map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select>`;
@@ -432,7 +433,12 @@ function fightNowHTML(c, e, w) {
   let body = "";
   if (w.t === "foe") {
     const f = fightMonster(w.m, c);
-    if(w.m.summoned){
+    if(w.m.summoned?.companion){
+      const link=encounterCompanionState(w.m,c),s=link?.stats;
+      const btn=(op,label)=>`<button type="button" class="btn sm" data-ea="companionFightRoll" data-companion-roll="${esc(op)}" data-eid="${esc(e.id)}" data-mid="${esc(w.id)}">${esc(label)}</button>`;
+      body=s?`<p>Class companion of ${esc(link.pc.name)} · AC ${s.ac} · HP ${s.current}/${s.hp} · ${esc(s.speed)}. ${w.m.summoned.duringOwner?"Acts on the owner’s turn.":"Acts immediately after the owner."} HP is linked to its character sheet.</p><p>${esc(s.scores.join(" / "))} (STR / DEX / CON / INT / WIS / CHA)</p><p>${s.notes.filter(Boolean).map(esc).join("<br>")}</p>${link.key==="beast14"?s.attackOptions.map((a,i)=>btn("attack:"+i,a.name+" attack")+btn("damage:"+i,a.name+" damage")).join(""):btn("attack","Roll attack")+btn("damage","Roll damage")}<p class="hint">Confirm commands, targets, damage types and riders manually. Use the owner’s sheet for special abilities and recovery.</p>`:"<p>Companion unavailable.</p>";
+      body+=`<button type="button" class="btn sm" data-ea="summonEnd" data-eid="${esc(e.id)}" data-mid="${esc(w.id)}">Unlink companion</button>`;
+    }else if(w.m.summoned){
       const s=w.m.summoned, stats=s.stats;
       const rollBtn=(kind,label)=>`<button type="button" class="btn sm" data-ea="summonRoll" data-summon-roll="${kind}" data-eid="${esc(e.id)}" data-mid="${esc(w.id)}">${label}</button>`;
       body=`<p>${esc(s.spell)} · ${esc(s.edition)} rules · slot ${esc(s.slot)} · AC ${esc(w.m.ac)} · HP ${esc(w.m.hp)}/${esc(w.m.max)}. Acts after its owner. Resolve the complete spell stat block and conditional effects manually.</p>${stats?`<p>Multiattack: ${esc(stats.attacks)} · Spell attack ${stats.attackBonus==null?"—":sgn(stats.attackBonus)} · Save DC ${stats.dc??"—"}</p>${stats.attackBonus!=null?rollBtn("attack","Roll spell attack"):""}${stats.rendDamage?rollBtn("rend","Roll Rend damage"):""}${stats.breathDamage?rollBtn("breath","Roll Breath damage"):""}<p class="hint">Rolls only. Confirm action availability, targets, damage type, saves and effects manually.</p>`:""}<button type="button" class="btn sm" data-ea="summonEnd" data-eid="${esc(e.id)}" data-mid="${esc(w.id)}">End summon</button>`;
@@ -617,6 +623,7 @@ document.addEventListener("click", e => {
       toast(combatApplyPCDamage(c,en,w.pc,0,{damageParts:parts,...options}));
       fightRender();renderTracker();return;
     }
+    if(w.m.summoned?.companion){toast("Use final adjusted damage for a class companion.");return;}
     const amount=fightMixedFoeDamage(fightMonster(w.m,c)?.mon,parts,options);
     if(amount===null){toast("Conditional or missing monster defenses need DM adjudication. Use Final damage (manual).");return;}
     input.value="";$("#fightDamageContext").value="other";$("#fightBypassType").value="";
