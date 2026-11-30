@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-ally-saving-throws-defenses", date: "2026-11-29", title: "Summon and companion defenses", go: "tracker", items: [
+    "Supported class companions and the SRD Draconic Spirit now use explicit saving throw and damage-defense profiles in the fight window. Recognized condition immunities prevent those conditions being added.",
+    "Companion damage still updates the owner's sheet and uses guarded combat undo. Unknown or conditional defenses and incomplete spirit summaries remain manual."] },
   { id: "2026-11-29-spell-import-regression", date: "2026-11-29", title: "Spell grant and import safeguards", go: "roster", items: [
     "Legacy ritual feature lookup handles spell name capitalization without changing exact casting identity. Character readiness tolerates missing optional choice definitions.",
     "Name-only imports no longer automatically choose between conflicting same-edition spell printings or treat incomplete summaries as playable. Review ambiguous names before selecting a printing."] },
