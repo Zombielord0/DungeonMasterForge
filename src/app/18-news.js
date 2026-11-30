@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-supplemental-ritual-books", date: "2026-11-29", title: "Ritual books and Barbarian rituals", go: "roster", items: [
+    "Legacy Ritual Caster and Book of Ancient Secrets can record additional ritual spells after you confirm copying costs and time. Warlock book spells stay ritual-only unless independently learned.",
+    "Totem Warrior and Wild Heart Barbarian ritual spells appear at their appropriate class levels."] },
   { id: "2026-11-29-phase7-revised-staff-tables", date: "2026-11-29", title: "Corrected revised staff spell tables", go: "roster", items: [
     "Revised Staff of Fire, Frost, Healing and Swarming Insects now show corrected spell lists, class attunement requirements and charge costs from the official SRD.",
     "Record charge use, dawn recovery and final-charge destruction in Item details. Spell effects remain table-resolved."] },
