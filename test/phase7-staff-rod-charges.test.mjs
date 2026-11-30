@@ -164,3 +164,37 @@ test("Rod of Absorption tracks lifetime energy independently in both editions",(
   assert.equal(i.rodEnergy,undefined);assert.equal(i.depletedFrom.note,"DM notes");
  }
 });
+
+
+test("independent daily properties preserve edition differences and never consume sibling pools",()=>{
+ const source=readFileSync(new URL("../src/app/13f-item-details.js",import.meta.url),"utf8");
+ const ctx={itemRulesIncomplete:x=>!!x?.referenceOnly,console};
+ runInNewContext(source.slice(0,source.indexOf('$("#rosterMain").addEventListener'))+
+ "\nObject.assign(globalThis,{itemDailyContract,itemDailyState,itemDailyInitialize,itemDailyUse,itemDailyDawn});",ctx);
+ for(const ed of ["2014","2024"]){
+  const staff={...get(ed,"Staff of Thunder and Lightning"),id:ed+"-thunder",ed};
+  const rod={...get(ed,"Rod of Lordly Might"),id:ed+"-lordly",ed};
+  assert.equal(rod.cat,"Rod");assert.equal(Object.keys(staff.dailyAbilities).length,5);
+  assert.ok(staff.dailyAbilities.combined.includes(ed==="2014"?"Lightning Strike and Thunderclap":"Bonus Action after melee hit"));
+  assert.ok(rod.dailyAbilities.paralyze.includes(ed==="2014"?"Strength":"Constitution"));
+  const i={qty:1,eq:true,attuned:true};
+  assert.equal(ctx.itemDailyInitialize(i,staff,["fake"]),false);
+  assert.equal(ctx.itemDailyInitialize(i,staff,["lightning"]),true);
+  assert.equal(ctx.itemDailyUse(i,staff,"lightning"),false);
+  assert.equal(ctx.itemDailyUse(i,staff,"combined"),true);
+  assert.equal(ctx.itemDailyUse(i,staff,"thunder"),true);
+  assert.equal(ctx.itemDailyUse(i,staff,"strike"),true);
+  assert.equal(ctx.itemDailyUse(i,staff,"clap"),true);
+  assert.equal(ctx.itemDailyState(i,rod),null);
+  assert.equal(ctx.itemDailyDawn(i,staff),true);
+  assert.equal(ctx.itemDailyState(i,staff).used.length,0);
+  i.attuned=false;assert.equal(ctx.itemDailyUse(i,staff,"lightning"),false);
+  i.attuned=true;assert.equal(ctx.itemDailyUse(i,staff,"combined"),true);
+  i.qty=2;assert.equal(ctx.itemDailyUse(i,staff,"thunder"),false);
+  const j={qty:1,eq:true,attuned:true};
+  assert.equal(ctx.itemDailyInitialize(j,rod,[]),true);
+  assert.equal(ctx.itemDailyUse(j,rod,"drain"),true);
+  assert.equal(ctx.itemDailyUse(j,rod,"paralyze"),true);
+  assert.equal(ctx.itemDailyUse(j,rod,"terrify"),true);
+ }
+});

@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-phase7-independent-daily-items", date: "2026-11-29", title: "Independent daily magic item abilities", go: "roster", items: [
+    "Staff of Thunder and Lightning and Rod of Lordly Might track each property separately, with explicit dawn recovery in both editions.",
+    "The staff's combined property spends only its own use; its trigger differs by edition. The rod's Paralyze save also retains its edition-specific ability. Effects and rod transformations remain table-resolved."] },
   { id: "2026-11-29-eligible-grant-choices", date: "2026-11-29", title: "Spell choice eligibility safeguards", go: "roster", items: [
     "Magic Initiate, Aberrant Dragonmark, selected feat spells and Pact of the Tome now resolve only eligible spell levels and lists. Ambiguous name-only choices no longer silently grant an unrelated spell.",
     "Eredar and revised Dragonmark fixed grants use source printing contracts. Legacy ritual books check eligible ritual printings and copying level limits; ambiguous copied spell levels need review."] },

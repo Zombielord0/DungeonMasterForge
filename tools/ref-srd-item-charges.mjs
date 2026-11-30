@@ -124,6 +124,23 @@ const staffRodSpecs=ed=>({
   "Staff of Swarming Insects":{cat:"Staff",maxCharges:10,dice:6,add:4,lastChargeVanish:true,spellChargeCosts:{"Giant Insect":4,"Insect Plague":5},chargeActions:{"Insect Cloud (10 minutes)":1}}
  }
 });
+
+// Each property has its own one-use pool, including the combined staff property.
+// Stable keys do not depend on display labels or order.
+const dailyItemSpecs=ed=>({
+ "Staff of Thunder and Lightning":{cat:"Staff",dailyAbilities:{
+  lightning:"Lightning (confirmed melee hit; extra 2d6 Lightning)",
+  thunder:"Thunder (confirmed melee hit; Constitution DC 17)",
+  strike:"Lightning Strike (Dexterity DC 17; 9d6 Lightning)",
+  clap:"Thunderclap (Constitution DC 17; 2d6 Thunder)",
+  combined:ed==="2014"?"Thunder and Lightning (action; Lightning Strike and Thunderclap)":"Thunder and Lightning (Bonus Action after melee hit; Lightning and Thunder)"
+ }},
+ "Rod of Lordly Might":{cat:"Rod",dailyAbilities:{
+  drain:"Drain Life (confirmed melee hit; Constitution DC 17)",
+  paralyze:"Paralyze (confirmed melee hit; "+(ed==="2014"?"Strength":"Constitution")+" DC 17)",
+  terrify:"Terrify (Wisdom DC 17; 30 ft)"
+ }}
+});
 export function addSrdStaffRodChargeContracts(items){
  const out={...items};
  for(const ed of ["2014","2024"]){
@@ -144,7 +161,16 @@ export function addSrdStaffRodChargeContracts(items){
   }
   const rods=rows.filter(x=>x.n==="Rod of Absorption"&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary);
   if(rods.length!==1||!/^Rod\b/i.test(rods[0].type)||!/50 levels of energy over the course of its existence/i.test(rods[0].d)||!/maximum of (?:level 5|5th level)/i.test(rods[0].d)||!/no energy remaining becomes nonmagical/i.test(rods[0].d))throw Error("SRD rod absorption source mismatch: "+ed);
+  const daily=dailyItemSpecs(ed),dailyRows=new Map();
+  for(const [name,spec] of Object.entries(daily)){
+   const matches=rows.filter(x=>x.n===name&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary),rules=matches[0]?.d||"";
+   const valid=name==="Staff of Thunder and Lightning"?/again until the next dawn/i.test(rules)&&/doesn't expend the daily use of those properties/i.test(rules)&&(ed==="2014"?/use the Lightning Strike and Thunderclap properties/i.test(rules):/use the Lightning and Thunder properties/i.test(rules)):
+    (rules.match(/again until the next dawn/gi)||[]).length===3&&new RegExp("DC 17 "+(ed==="2014"?"Strength":"Constitution")+" saving throw","i").test(rules);
+   if(matches.length!==1||!new RegExp("^"+spec.cat+"\\b","i").test(matches[0].type)||!valid)throw Error("SRD independent daily ability source mismatch: "+ed+" "+name);
+   dailyRows.set(matches[0],spec);
+  }
   out[ed]={...items[ed],mi:rows.map(x=>{
+   if(dailyRows.has(x))return {...x,...dailyRows.get(x)};
    if(x===rods[0])return {...x,cat:"Rod",lifetimeAbsorption:true};
    if(x.src||!Object.hasOwn(specs,x.n))return x;
    const {cat,dice,count,add,...contract}=specs[x.n];

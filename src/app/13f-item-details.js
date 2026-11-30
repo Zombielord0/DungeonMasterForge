@@ -247,6 +247,46 @@ function itemChargeAbsorb(i,ref,level){
 
 // Lifetime absorption and current energy are different quantities. No rest or dawn
 // replenishes this resource, and spending energy never restores absorption capacity.
+
+// Independent per-property dawn pools. Each physical item keeps its own state.
+// Existing characters explicitly confirm which abilities have already been used.
+function itemDailyContract(ref){
+ if(!ref||itemRulesIncomplete(ref)||!ref.dailyAbilities||!["2014","2024"].includes(ref.ed))return null;
+ const abilities=Object.entries(ref.dailyAbilities);
+ if(!abilities.length||abilities.length>20||abilities.some(([k,label])=>!/^[a-z][a-z0-9-]*$/.test(k)||typeof label!=="string"||!label.trim()))return null;
+ return {key:JSON.stringify([ref.id,ref.ed,ref.src,ref.n,"daily-abilities",abilities.map(([k])=>k).sort()]),abilities};
+}
+function itemDailyState(i,ref){
+ const q=itemDailyContract(ref),s=i.itemDaily;
+ return q&&+i.qty===1&&s?.key===q.key&&Array.isArray(s.used)&&new Set(s.used).size===s.used.length&&s.used.every(k=>q.abilities.some(([id])=>id===k))?s:null;
+}
+function itemDailyInitialize(i,ref,used){
+ const q=itemDailyContract(ref);
+ if(!q||+i.qty!==1||itemDailyState(i,ref)||!inventoryEffectActive(i,ref)||!Array.isArray(used)||new Set(used).size!==used.length||used.some(k=>!q.abilities.some(([id])=>id===k)))return false;
+ i.itemDaily={key:q.key,used:[...used]};return true;
+}
+function itemDailyUse(i,ref,id){
+ const q=itemDailyContract(ref),s=itemDailyState(i,ref);
+ if(!s||!inventoryEffectActive(i,ref)||!q.abilities.some(([k])=>k===id)||s.used.includes(id))return false;
+ s.used.push(id);return true;
+}
+function itemDailyDawn(i,ref){
+ const s=itemDailyState(i,ref);
+ if(!s||!s.used.length)return false;
+ s.used=[];return true;
+}
+function itemDailyHTML(i,ref){
+ const q=itemDailyContract(ref);
+ if(!q)return "";
+ if(+i.qty!==1)return '<p class="hint">Track each physical item in its own inventory row.</p>';
+ const s=itemDailyState(i,ref),active=inventoryEffectActive(i,ref);
+ if(!s){
+  if(!active)return '<p class="hint">Equip and attune to initialize daily abilities.</p>';
+  return '<p class="hint">Confirm current daily uses with the DM. Check only properties already expended since the last dawn.</p>'+q.abilities.map(([k,label])=>'<label><input type="checkbox" data-item-daily-start="'+esc(k)+'"> '+esc(label)+'</label>').join("")+'<button class="btn sm" type="button" data-item-daily-init>Confirm daily uses</button>';
+ }
+ return '<p class="hint">Each property has an independent use. Resolve its effect manually. Dawn resets all uses; a long rest does not automatically reset them.</p><div class="actions">'+q.abilities.map(([k,label])=>'<button class="btn sm" type="button" data-item-daily-use="'+esc(k)+'" '+(!active||s.used.includes(k)?'disabled':'')+'>'+esc(label)+(s.used.includes(k)?' (used)':' (available)')+'</button>').join("")+'<button class="btn sm" type="button" data-item-daily-dawn '+(!s.used.length?'disabled':'')+'>Record dawn: restore daily abilities</button></div>';
+}
+
 function rodEnergyKey(ref){
  return ref?.lifetimeAbsorption===true&&!itemRulesIncomplete(ref)&&["2014","2024"].includes(ref.ed)?JSON.stringify([ref.id,ref.ed,ref.src,ref.n,"lifetime-energy"]):null;
 }
@@ -436,6 +476,7 @@ function openInventoryDetails(c, i, trigger) {
     ${i.artificerInfusion?.original?`<p class="hint">Replicate Magic Item · Original object ${esc(i.artificerInfusion.original.n)}</p>`:""}
     ${inventoryItemResourceHTML(i,resourceItem())}
     ${rodEnergyHTML(c,i,resourceItem())}
+    ${itemDailyHTML(i,resourceItem())}
     ${ref?.d ? spFormat(String(ref.d)) : !i.note ? '<p class="hint">No rules description is available for this item.</p>' : ""}
     ${i.depletedFrom ? `<p class="hint">Former magic item: ${esc(i.depletedFrom.name||"")}</p>${i.depletedFrom.note?`<h3>Previous magic item notes</h3>${spFormat(String(i.depletedFrom.note))}`:""}`:""}
     ${i.note ? `<h3>Inventory notes</h3>${spFormat(String(i.note))}` : ""}`, trigger);
@@ -478,6 +519,26 @@ function openInventoryDetails(c, i, trigger) {
     const now=resourceItem(),live=itemChargeState(i,now);
     const result=itemChargeContract(now)?.key===q.key&&live?.left===before?itemChargeStrike(i,now):null;
     refresh();if(result)toast("Staff destroyed. Retributive Strike recorded with "+result.charges+" charges.");
+  });
+  $("[data-item-daily-init]",dialog)?.addEventListener("click",()=>{
+    const used=$("[data-item-daily-start]",dialog).filter(x=>x.checked).map(x=>x.dataset.itemDailyStart);
+    if(itemDailyInitialize(i,resourceItem(),used))refresh();
+  });
+  $("[data-item-daily-use]",dialog).forEach(b=>b.addEventListener("click",async()=>{
+    const ref=resourceItem(),q=itemDailyContract(ref),s=itemDailyState(i,ref),id=b.dataset.itemDailyUse,label=q?.abilities.find(([k])=>k===id)?.[1];
+    if(!s||!label||s.used.includes(id)||!inventoryEffectActive(i,ref))return;
+    if(!await confirmItem("Record daily item ability?",label+" — confirm its trigger and resolve the effect at the table. Only this property's daily use is spent.","Record use"))return;
+    const live=resourceItem();
+    const ok=itemDailyContract(live)?.key===q.key&&itemDailyUse(i,live,id);
+    refresh();if(ok)toast(label+": daily use recorded.");
+  }));
+  $("[data-item-daily-dawn]",dialog)?.addEventListener("click",async()=>{
+    const q=itemDailyContract(resourceItem()),s=itemDailyState(i,resourceItem());if(!s?.used.length)return;
+    const before=JSON.stringify(s.used);
+    if(!await confirmItem("Restore daily item abilities?","Confirm a new dawn has occurred in the campaign.","Record dawn"))return;
+    const live=resourceItem(),state=itemDailyState(i,live);
+    const ok=itemDailyContract(live)?.key===q.key&&JSON.stringify(state?.used)===before&&itemDailyDawn(i,live);
+    refresh();if(ok)toast("Daily item abilities restored.");
   });
   $("[data-rod-init]",dialog)?.addEventListener("click",()=>{
     const a=$("[data-rod-total]",dialog).value,b=$("[data-rod-stored]",dialog).value;
