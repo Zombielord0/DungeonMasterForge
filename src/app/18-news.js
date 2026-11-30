@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-concentration-save-queue", date: "2026-11-29", title: "Separate concentration saves", go: "roster", items: [
+    "Separate damage events keep their own concentration saves, including repeated DCs. Resolve them from your sheet or the encounter window without losing the next check.",
+    "Failing a save or starting a new concentration effect clears outstanding checks."] },
   { id: "2026-11-29-monster-printing-membership", date: "2026-11-29", title: "Monster campaign membership by source", go: "monsters", items: [
     "The bestiary now distinguishes same-name creatures by their edition and source, so adding one printing no longer marks a different printing as already in your campaign."] },
   { id: "2026-11-29-concentration-dc-editions", date: "2026-11-29", title: "Concentration saves follow your rules edition", go: "roster", items: [
