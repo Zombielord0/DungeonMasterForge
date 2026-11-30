@@ -2153,6 +2153,25 @@ const { chromium } = require("playwright");
     assert.deepEqual(rimekinMagicAudit.stages,[["Ray of Frost"],["Ice Knife","Ray of Frost"],["Flame Blade","Ice Knife","Ray of Frost"]]);
     for(const [key,value] of Object.entries(rimekinMagicAudit))if(key!=="stages")assert.ok(value,key);
     console.log("PASS Rimekin Cold Fire Magic level grants, casting source and cold blade attacks");
+    const dracthyrAudit=await page.evaluate(()=>{
+      const build=(id,level)=>{const ed="2024",race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id===id);return pcEnsure(generateCharacter({seed:"WOW-DRACTHYR",ed,race,sub:"none",level,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      const c=build("reference-wow-species-dracthyr",1),other=build("reference-lfl-species-rimekin",5),name="Draconic Flight (Dracthyr)",base=JSON.stringify(c.scores),size=characterSpeciesSize(c);
+      const noEarly=!pcResources(c).some(r=>r.key==="wowDracthyrFlight"),g=dracthyrGlide(c,130),shortGlide=dracthyrGlide(c,30);
+      const shove=actRun(c,"Natural Weaponry","shove").includes("DC "+(8+c.prof+c.mods.str));
+      actRun(c,"Visage","visage");const copy=pcEnsure(JSON.parse(JSON.stringify(c)));
+      const visage=!dracthyrNatural(copy)&&!dracthyrGlide(copy,130)&&!pcAbilities(copy).some(a=>a.name==="Natural Weaponry")&&JSON.stringify(copy.scores)===base&&characterSpeciesSize(copy)===size;
+      pcLevelTo(copy,5);const res=pcResources(copy).find(r=>r.key==="wowDracthyrFlight"),notVisageFlight=!pcAbilities(copy).some(a=>a.name===name);
+      actRun(copy,"Visage","natural");actRun(copy,name);
+      const speed=pcSpeed(copy),flight=speciesFormActive(copy,name)&&speed.other.includes("Fly "+speed.speed+" ft")&&copy.used.wowDracthyrFlight===1;
+      const saved=pcEnsure(JSON.parse(JSON.stringify(copy))),persisted=speciesFormActive(saved,name);
+      saved.speciesFormUntil=Date.now()-1000;syncSpeciesForm(saved);const expired=!speciesFormActive(saved,name);
+      pcRest(saved,"short");const short=saved.used.wowDracthyrFlight===1;pcRest(saved,"long");const recovered=saved.used.wowDracthyrFlight===0;
+      actRun(saved,name);actRun(saved,"Visage","visage");const ended=!speciesFormActive(saved,name)&&saved.used.wowDracthyrFlight===1;
+      actRun(saved,"Visage","natural");saved.conds={...saved.conds,incapacitated:true};const incap=!dracthyrGlide(saved,30)&&!pcAbilities(saved).some(a=>a.name==="Natural Weaponry");
+      return {noEarly,glide:g.effectiveFall===30&&g.horizontal===260&&shortGlide.effectiveFall===0,shove,visage,notVisageFlight,resource:res.max===1&&res.recharge==="long",flight,persisted,expired,short,recovered,ended,incap,isolated:!dracthyrGlide(other,30)&&!pcResources(other).some(r=>r.key==="wowDracthyrFlight")};
+    });
+    for(const [key,value] of Object.entries(dracthyrAudit))assert.ok(value,key);
+    console.log("PASS Warcraft Dracthyr visage, gliding, natural shove and flight");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

@@ -289,6 +289,15 @@ function catalogSpeciesDarkvision(entry){
   }));
 }
 // Revised Ravenloft traits only; do not apply to a homebrew namesake or 2021 printing.
+function azerothSpecies(c,id){
+  const entry=PC_RACES[edOf(c)]?.[c.race]?.catalogEntry;
+  return edOf(c)==="2024"&&entry?.book===true&&entry.src==="wow"&&entry.id==="reference-wow-species-"+id;
+}
+function dracthyrNatural(c){return azerothSpecies(c,"dracthyr")&&c.wowVisage!==true;}
+function dracthyrGlide(c,feet){
+  if(!dracthyrNatural(c)||c.death?.dead||COND_INCAP.some(key=>condOn(c,key))||!Number.isFinite(feet)||feet<0)return null;
+  return {effectiveFall:Math.max(0,feet-100),horizontal:2*feet};
+}
 function lorwynSpecies(c,id){
   const entry=PC_RACES[edOf(c)]?.[c.race]?.catalogEntry;
   return edOf(c)==="2024"&&entry?.book===true&&entry.src==="lfl"&&entry.id==="reference-lfl-species-"+id;

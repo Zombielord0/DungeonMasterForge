@@ -820,6 +820,7 @@ const REVISED_SHIFT="Shifting (revised Eberron)";
 const SPECIES_FORMS={
   [REVISED_SHIFT]:{ed:"2024",resource:"efotaShift",level:1,minutes:1,uses:c=>c.prof,eligible:c=>revisedEberronSpecies(c,"shifter")&&["Beasthide","Longtooth","Swiftstride","Wildhunt"].includes(c.sub)},
   "Draconic Flight":{race:"Dragonborn",resource:"dflight",level:5,minutes:10},
+  "Draconic Flight (Dracthyr)":{resource:"wowDracthyrFlight",level:5,minutes:10,eligible:c=>azerothSpecies(c,"dracthyr")},
   "Large Form":{race:"Goliath",resource:"large",level:5,minutes:10},
   "Celestial Revelation":{race:"Aasimar",resource:"crev",level:3,minutes:1},
   Stonecunning:{race:"Dwarf",resource:"stonecunning",level:1,minutes:10,uses:c=>c.prof},
@@ -834,6 +835,7 @@ function speciesFormAvailable(c,name){
 }
 function speciesFormActive(c,name){
   if(!c.active?.[name]||!speciesFormAvailable(c,name)||!(+c.speciesFormUntil>Date.now())||c.death?.dead)return false;
+  if(name==="Draconic Flight (Dracthyr)")return dracthyrNatural(c);
   return name!=="Draconic Flight"||!COND_INCAP.some(key=>condOn(c,key));
 }
 function darakhulHungerBlocked(c){
@@ -876,6 +878,7 @@ function gearRemoveIntegration(c,arm){
   delete arms[arm];c.tomeIntegratedArms=arms;pcRecompute(c);return "Integrated weapon removed using an action; it remains in your inventory.";
 }
 function syncSpeciesForm(c){
+  if(!azerothSpecies(c,"dracthyr")||c.wowVisage!==true)delete c.wowVisage;
   if(!lorwynSpecies(c,"lorwyn-changeling")||!["humanoid","beast"].includes(c.lflShape))delete c.lflShape;
   if(!revisedRavenloftSpecies(c,"dhampir")||c.death?.dead)delete c.rthwBiteBonus;
   if(!revisedRavenloftSpecies(c,"hexblood")||c.rthwEerieToken?.viewing&&(c.death?.dead||COND_INCAP.some(key=>condOn(c,key))))delete c.rthwEerieToken;
@@ -1212,6 +1215,16 @@ function pcAbilities(c) {
   const ed = edOf(c), lv = c.level, m = c.mods, prof = c.prof, has = n => (c.feats || []).some(f => f.f === n), tr = n => (c.traits || []).includes(n); const CLV = k => classFeatureLevel(c, k), TLV = totalLv(c);
   const A = [], add = (name, when, text, res, src) => A.push({ name, when, text, res, src });
   runeKnightActions(c,add);
+  if(azerothSpecies(c,"dracthyr")){
+    add("Visage (status)","Passive",dracthyrNatural(c)?"Natural draconic appearance.":"Humanoid visage. Your creature type and statistics are unchanged; equipment remains the same.",null,"Dracthyr");
+    if(!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key))){
+      add("Visage","Magic action","Change between your chosen humanoid appearance and natural form. This does not alter statistics or equipment.",null,"Dracthyr");
+      if(dracthyrNatural(c)){
+        add("Gliding Wings","When falling","Calculate the reduced fall distance and maximum horizontal movement. Apply actual damage and movement at the table.",null,"Dracthyr");
+        add("Natural Weaponry","Bonus action","Use wings or tail to make an Unarmed Strike for the Shove option, not damage. Confirm reach and resolve the target's save.",null,"Dracthyr");
+      }
+    }
+  }
   if(lorwynSpecies(c,"lorwyn-changeling")){
     add("Shape Self (status)","Passive","Current form: "+(lorwynShape(c)==="beast"?"four-legged beast shape. Confirm equipment fit; humanoid clothing and armor are not assumed to fit.":"two-legged humanoid shape.")+" Your identity remains recognizable, and size, creature type and other statistics do not change.",null,"Lorwyn Changeling");
     if(!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key)))add("Shape Self","Action","Switch between bipedal humanoid and quadrupedal beast appearances. Confirm appropriate equipment at the table.",null,"Lorwyn Changeling");
@@ -1568,6 +1581,10 @@ function pcAbilities(c) {
     }
   }
   for(const [name,spec] of Object.entries(SPECIES_FORMS)){
+    if(name==="Draconic Flight (Dracthyr)"){
+      if(speciesFormAvailable(c,name)&&dracthyrNatural(c)&&(speciesFormActive(c,name)||!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key))))add(name,"Bonus action","Natural form: gain a Fly Speed equal to your Speed for 10 minutes, once per long rest.",spec.resource,"Dracthyr");
+      continue;
+    }
     if(speciesFormAvailable(c,name)&&(speciesFormActive(c,name)||!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key))))
       add(name,spec.lineage?(speciesFormActive(c,name)?"End as a bonus action":"Action"):"Bonus action",
         name===REVISED_SHIFT?"Shift for 1 minute as a bonus action, gaining temporary HP equal to twice your proficiency bonus. Uses equal proficiency bonus per long rest. "+c.sub+" benefits apply while shifted.":featDesc(spec.lineage||name,c),spec.resource,spec.race||"Shifter · revised Eberron");
@@ -2316,6 +2333,12 @@ function tomeBiteAttack(c,label){
 }
 const ACT = {
   [REVISED_SHIFT]:{kind:"toggle",start:revisedShift,fx:revisedShiftEffects},
+  "Visage":{kind:"instant",choices:c=>dracthyrNatural(c)?[["visage","Assume humanoid visage"]]:[["natural","Return to natural form"]],use:(c,ch)=>{
+    if(ch==="visage")c.wowVisage=true;else delete c.wowVisage;
+    syncSpeciesForm(c);return dracthyrNatural(c)?"Natural form restored.":"Humanoid visage assumed; wing-based abilities are unavailable.";
+  }},
+  "Gliding Wings":{kind:"instant",dialog:c=>dracthyrGlideDialog(c)},
+  "Natural Weaponry":{kind:"instant",choices:[["shove","Confirm target in reach and bonus action"]],use:c=>"Use Shove: target chooses Strength or Dexterity saving throw (DC "+(8+c.prof+c.mods.str)+"). On failure, push 5 feet or knock Prone if eligible by size. Resolve at the table."},
   "Shape Self":{kind:"instant",choices:c=>lorwynShape(c)==="beast"?[["humanoid","Assume two-legged humanoid shape"]]:[["beast","Assume four-legged beast shape"]],use:(c,ch)=>{
     c.lflShape=ch;return ch==="beast"?"Beast shape assumed. Confirm armor and clothing fit; other statistics remain unchanged.":"Humanoid shape assumed. Your identity remains recognizable.";
   }},
@@ -2845,6 +2868,7 @@ const ACT = {
   "Remove a clockwork device":{kind:"instant",choices:clockworkDeviceChoices,use:removeClockworkDevice},
   "Large Form": {kind:"toggle",choices:[["room","Confirm room to become Large"]],start:c=>startSpeciesForm(c,"Large Form"),
     fx:c=>speciesFormActive(c,"Large Form")?{speed:[10,"Large Form"],notes:["Large Form: your size is Large and your Strength checks have advantage."]}:{}},
+  "Draconic Flight (Dracthyr)":{kind:"toggle",start:c=>startSpeciesForm(c,"Draconic Flight (Dracthyr)"),fx:c=>speciesFormActive(c,"Draconic Flight (Dracthyr)")?{fly:"speed",notes:["Dracthyr flight: Fly Speed equals current Speed."]}:{}},
   "Draconic Flight": {kind:"toggle",start:c=>startSpeciesForm(c,"Draconic Flight"),
     fx:c=>speciesFormActive(c,"Draconic Flight")?{fly:"speed",notes:["Draconic Flight: your Fly Speed equals your Speed."]}:{}},
   "Adrenaline Rush": { kind: "instant", use: c => { giveTemp(c, c.prof); return `Adrenaline Rush: Dash as a bonus action and gain ${c.prof} temporary hit points.`; } },
@@ -3017,7 +3041,14 @@ function rthwBiteDialog(c){
   ACTX.c=c;
   actDialog(`<h3 id="actTitle">Vampiric Bite empowerment</h3><p class="hint">Record actual piercing damage dealt after resistance or immunity. Confirm that the target is neither a Construct nor Undead.</p><label>Actual piercing damage<input id="rthwBiteDamage" type="number" min="1" step="1" value="1"></label><label><input id="rthwBiteEligible" type="checkbox"> Eligible target damaged by bite</label><label>Empowerment<select id="rthwBiteMode"><option value="drain">Drain · restore HP</option><option value="strengthen">Strengthen · next attack or ability check</option></select></label><div class="row"><button class="btn" type="button" data-actclose>Cancel</button><button class="btn primary" type="button" data-rthw-bite-apply>Confirm empowerment</button></div>`);
 }
+function dracthyrGlideDialog(c){
+  ACTX.c=c;actDialog(`<h3 id="actTitle">Gliding Wings</h3><label>Fall distance in feet<input id="wowFallFeet" type="number" min="0" step="any" value="30"></label><p class="hint">Confirm fall distance, natural form and ability to act. This calculates movement and effective distance only.</p><div class="row"><button class="btn" type="button" data-actclose>Close</button><button class="btn primary" type="button" data-wow-glide>Calculate</button></div><p role="status" data-wow-glide-result></p>`);
+}
 function actDialogClick(e) {
+  if(e.target.closest("[data-wow-glide]")){
+    const field=$("#wowFallFeet"),r=field.value.trim()===""?null:dracthyrGlide(ACTX.c,Number(field.value));
+    $("[data-wow-glide-result]").textContent=r?"Effective fall for damage: "+r.effectiveFall+" ft. Maximum horizontal movement: "+r.horizontal+" ft.":"Gliding is unavailable or the distance is invalid.";return;
+  }
   if(e.target.closest("[data-rthw-bite-apply]")){
     const c=ACTX.c,msg=rthwBiteEmpower(c,Number($("#rthwBiteDamage").value),$("#rthwBiteMode").value,$("#rthwBiteEligible").checked);pcPersist();actClose();toast(msg);return;
   }
