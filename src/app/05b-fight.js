@@ -100,6 +100,50 @@ function fightSync(c, e) {
 }
 
 /* ---- Next turn: end-of-turn and start-of-turn saves, conditions that end by themselves ---- */
+// Previewing a save does not spend resources or alter character sheets. DM confirms the outcome.
+function fightSaveSpec(c,e,p){
+  const w=fightWho(c,e,p.who);if(!w)return null;
+  const cd=p.type==="save"?fightCondList(e,w).find(x=>x.id===p.condId):null;
+  const ab=p.type==="save"?cd?.save?.ab:"con",dc=p.type==="save"?cd?.save?.dc:p.dc;
+  if(!FIGHT_ABS.some(([k])=>k===ab)||!Number.isSafeInteger(dc)||dc<1)return null;
+  if(w.t==="pc"){
+    if(!w.pc)return null;
+    const bonus=pcSaveBonus(w.pc,ab),state=rollState(w.pc,"save",ab,{conc:p.type==="pcconc"});
+    if(!Number.isFinite(bonus)||!Number.isFinite(state.pen))return null;
+    return {w,ab,dc,bonus,state,conc:p.type==="pcconc"};
+  }
+  const f=fightMonster(w.m,c),mon=f?.mon;
+  if(!mon||monsterReferenceOnly(mon))return null;
+  const index=FIGHT_ABS.findIndex(([k])=>k===ab),score=mon.scores?.[index];
+  const label=ab.toLowerCase(),listed=(mon.saves||[]).filter(x=>typeof x==="string"&&x.trim().slice(0,3).toLowerCase()===label);
+  if(listed.length>1||listed.length&&!/^[a-z]{3}\s+[+-]?\d+$/i.test(listed[0].trim()))return null;
+  const bonus=listed.length?Number(listed[0].trim().split(/\s+/)[1]):Number.isFinite(score)?Math.floor((score-10)/2):NaN;
+  if(!Number.isFinite(bonus))return null;
+  const conds=fightCondList(e,w),on=k=>conds.some(x=>x.k===k),state={adv:[],dis:[],fail:"",pen:0};
+  if(["str","dex"].includes(ab))state.fail=["paralyzed","petrified","stunned","unconscious"].find(on)||"";
+  if(ab==="dex"&&on("restrained"))state.dis.push("restrained");
+  const exhaustion=conds.filter(x=>x.k==="exhaustion").length,ed=normalizeSourceRules(c?.sourceRules)?.edition||"2024";
+  if(ed==="2014"&&exhaustion>=3)state.dis.push("exhaustion");
+  if(ed==="2024")state.pen=-2*exhaustion;
+  return {w,ab,dc,bonus,state,conc:p.type==="conc"};
+}
+function fightSavePreview(spec,chosen="normal",roller=d20){
+  if(!spec)return null;
+  const {state,ab,dc,bonus,w,conc}=spec;
+  if(state.fail)return {ok:false,text:"Automatically fails ("+state.fail+")"};
+  const adv=state.adv.length>0||chosen==="adv",dis=state.dis.length>0||chosen==="dis";
+  const mode=adv===dis?"normal":adv?"adv":"dis",dice=mode==="normal"?[roller()]:[roller(),roller()];
+  const pc=w.pc;
+  if(pc&&(hasHalflingLuck(pc)&&pc.halflingLuck!==false||tomeLineage(pc,"catfolk","Malkin")&&ab==="dex"&&pc.halflingLuck!==false)){
+    const i=dice.indexOf(1);if(i>=0)dice[i]=roller();
+  }
+  const raw=mode==="adv"?Math.max(...dice):mode==="dis"?Math.min(...dice):dice[0];
+  const keep=pc&&conc&&ab==="con"&&starryForm(pc)==="dragon"?Math.max(10,raw):raw;
+  let total=keep+bonus+state.pen;
+  if(pc&&ab==="str"&&edOf(pc)==="2024"&&classFeatureLevel(pc,"Barbarian")>=18)total=Math.max(total,+pc.scores.str||0);
+  return {ok:total>=dc,text:`${ab.toUpperCase()} save: ${dice.join(" / ")} (${mode}), total ${total} vs DC ${dc} — ${total>=dc?"success":"failure"}`};
+}
+
 function fightOnTurn(c, e, prevTurn, prevRound) {
   if (!e.turn) return; /* the same creature again (one left standing) counts as its turn ending, then starting */
   const key = id => e.enemies.some(m => m.id === id) ? "foe:" + id : "pc:" + id;
@@ -377,7 +421,7 @@ function fightRender({ keepAmounts = false } = {}) {
   const all = fightAll(c, e), turnKey = fightTurnKey(c, e);
   if (!all.some(w => w.key === FIGHT.sel)) FIGHT.sel = (all.find(w => w.key === turnKey) || all[0])?.key || null;
   const rolled = e.enemies.some(m => m.init !== "" && m.init !== null);
-  const prompts = e.prompts || [], p0 = prompts[0];
+  const prompts = e.prompts || [], p0 = prompts[0], saveSpec=p0&&fightSaveSpec(c,e,p0);
   const conc = Object.values(e.casts || {});
   const keepSel = FIGHT.formFor === FIGHT.sel, keep = keepSel ? Object.fromEntries(["fcCond", "fcEnds", "fcCaster", "fcSpell", "fcRounds", "fcAb", "fcDC", "fcCause", "fightMixedDamage", "fightDamageContext", "fightBypassType"].map(id => [id, $("#" + id)?.value])) : {}, keepConc = keepSel && $("#fcConc")?.checked;
   const detailsScroll = keepSel ? $("#fightDetails")?.scrollTop : 0;
@@ -396,6 +440,7 @@ function fightRender({ keepAmounts = false } = {}) {
       <button class="btn sm" type="button" data-fclose="1">✕ Close</button></div>
     ${(c.party || []).length && !rolled ? `<div class="pc-init"><span class="muted">Heroes' initiative:</span>${c.party.map(p => `<label>${esc(p.name || "Hero")} <input type="number" data-ef="pcinit" data-eid="${esc(e.id)}" data-pid="${esc(p.id)}" value="${esc((e.pcInit || {})[p.id] ?? "")}"></label>`).join("")}</div>` : ""}
     ${p0 ? `<div class="fight-rem" role="status">⏳ <span>${esc(p0.text)}</span>${prompts.length > 1 ? `<span class="muted">(+${prompts.length - 1} more)</span>` : ""}<span class="sp"></span>
+      ${saveSpec?`<select id="fightSaveMode" aria-label="Additional saving throw advantage or disadvantage"><option value="normal">No additional modifier</option><option value="adv">Advantage</option><option value="dis">Disadvantage</option></select><button class="btn sm" type="button" data-froll="${esc(p0.id)}">Roll save</button><span data-froll-result role="status"></span>`:""}
       <button class="btn sm fight-ok" type="button" data-fp="ok" data-fpid="${esc(p0.id)}">${p0.type === "save" ? "Saved" : "Kept"}</button><button class="btn sm danger" type="button" data-fp="fail" data-fpid="${esc(p0.id)}">${p0.type === "save" ? "Failed" : "Lost"}</button></div>` : ""}
     <div class="fight-cols">
       <div class="card fight-order"><h3>Turn order</h3>${all.map(w => fightRowHTML(c, e, w, turnKey)).join("") || `<p class="muted">No one in this fight yet.</p>`}</div>
@@ -522,12 +567,23 @@ document.addEventListener("click", e => {
     else fightRemoveCond(c, en, w, rm.dataset.frm);
     combatRecord(en, before, `Removed a condition from ${w.name}`); Store.save(c); rerenderEnc(c, en); fightRender(); return;
   }
+  const rollButton=e.target.closest("[data-froll]");
+  if(rollButton){
+    const p=(en.prompts||[])[0];
+    if(!p||p.id!==rollButton.dataset.froll){fightRender();return;}
+    const result=fightSavePreview(fightSaveSpec(c,en,p),$("#fightSaveMode")?.value);
+    if(!result){toast("Save information is incomplete; resolve manually.");return;}
+    const out=$("[data-froll-result]",box);
+    if(out)out.textContent=result.text+". Confirm Saved / Failed (or Kept / Lost).";
+    rollButton.disabled=true;
+    return;
+  }
   const fp = e.target.closest("[data-fp]");
   if (fp) {
     const p = (en.prompts || [])[0]; if (!p||p.id!==fp.dataset.fpid) {fightRender();return;}
     const before = combatSnapshot(en), ok = fp.dataset.fp === "ok", w = fightWho(c, en, p.who);
     if(p.type==="pcconc"&&(!w?.pc||pendingConcentrationChecks(w.pc)[0]?.id!==p.checkId)){fightRender();return;}
-    const concentrationBefore=p.type==="pcconc"?combatConcentrationSnapshot(c,en):null;
+    const concentrationBefore=combatConcentrationSnapshot(c,en);
     en.prompts = en.prompts.slice(1);
     if (p.type === "save" && ok && w) { const cd = fightRemoveCond(c, en, w, p.condId); if (cd) toast(`${w.name} is no longer ${fightCondLabel(cd.k)}.`); }
     if (p.type === "conc" && !ok) fightEndCast(c, en, p.castId, `${w ? w.name : "the caster"} lost concentration`);
