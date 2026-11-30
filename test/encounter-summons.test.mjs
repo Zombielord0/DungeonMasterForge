@@ -84,3 +84,35 @@ test("class companion links use sheet HP, preserve instance identity and do not 
   assert.equal(present(primal,enc(),{party:[]}),false);
  }finally{ctx.PCS.roster.pop();}
 });
+
+
+test("companion link conflict excludes the same record and ignores inactive or ended links",()=>{
+ const link={companion:"wildfire",instance:"instance-a",pcId:"pc"};
+ const m={id:"m",summoned:{...link}},e={id:"e",status:"Active",enemies:[m]},c={id:"c",encounters:[e]};
+ const conflict=(camps,record=m)=>ctx.encounterCompanionLinkConflict(camps,c,e,record,link);
+ assert.equal(conflict([c]),false);
+ assert.equal(conflict([c],null),true);
+ const other={id:"other",status:"Active",enemies:[{id:"m",summoned:{...link}}]},remote={id:"remote",encounters:[other]};
+ assert.equal(conflict([c,remote]),true);
+ other.status="Done";assert.equal(conflict([c,remote]),false);
+ other.status="Active";other.enemies[0].summoned.ended=true;assert.equal(conflict([c,remote]),false);
+ other.enemies[0].summoned={...link,instance:"new-instance"};assert.equal(conflict([c,remote]),false);
+ const stale={id:"c",encounters:[{id:"stale",status:"Active",enemies:[{id:"different",summoned:{...link}}]}]};
+ assert.equal(conflict([stale]),false);
+});
+test("initiative reroll preserves remaining summon rounds and cannot revive expired summons",()=>{
+ const e={round:8,enemies:[
+  {summoned:{endRound:11,ended:false}},
+  {summoned:{endRound:8,ended:false}},
+  {summoned:{endRound:null,ended:false}},
+  {summoned:{companion:"wildfire",endRound:11,ended:false}},
+  {summoned:{endRound:12,ended:true}},
+  {name:"Ordinary monster"}
+ ]};
+ ctx.rebaseSummonExpiry(e,1);
+ assert.equal(e.enemies[0].summoned.endRound,4);
+ assert.equal(e.enemies[1].summoned.ended,true);
+ assert.equal(e.enemies[2].summoned.endRound,null);
+ assert.equal(e.enemies[3].summoned.endRound,11);
+ assert.equal(e.enemies[4].summoned.endRound,12);
+});
