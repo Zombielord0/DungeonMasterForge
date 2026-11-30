@@ -349,9 +349,10 @@ function gestaltSheetHTML(c) {
     ${gestaltStatsHTML(c, v.S)}
     ${gestaltFeaturesHTML(c, v)}
     ${gestaltStackingHTML(c, v)}
+    ${gestaltSpellsHTML(c)}
     ${gestaltFeatsHTML(c, v)}
     <p class="hint">Starting equipment: ${esc(eq)}${b.bgGold50 ? "; 50 gp instead of the background's equipment" : ""}.</p>
-    <p class="hint">Gestalt sheets are in development. Spells, attacks, resources, inventory and level-up arrive in later updates. This character is kept on this device and can't join a campaign yet.</p>
+    <p class="hint">Gestalt sheets are in development. Granted spells, attacks, resources, inventory and level-up arrive in later updates. This character is kept on this device and can't join a campaign yet.</p>
   </div>`;
 }
 

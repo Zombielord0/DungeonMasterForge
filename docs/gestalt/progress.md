@@ -124,29 +124,29 @@ The Forge form in `src/index.html` uses `src/app/07e-generator.js` for quick cre
 
 | Task | Work | Status | Evidence or blocker |
 |---|---|---|---|
-| 5.1 | Identify each class's caster progression. | Pending | – |
-| 5.2 | Support full, half, one-third, Pact and non-casters. | Pending | – |
-| 5.3 | Calculate standard slots using the better progression. | Pending | – |
-| 5.4 | Support separate standard slot pools under Heroic. | Pending | – |
-| 5.5 | Implement the Restrained Pact slot limit. | Pending | – |
-| 5.6 | Track independent spell preparation limits. | Pending | – |
-| 5.7 | Track independent cantrip allowances. | Pending | – |
-| 5.8 | Preserve class-specific spell lists. | Pending | – |
-| 5.9 | Track independent spellcasting abilities. | Pending | – |
-| 5.10 | Calculate separate spell save DCs. | Pending | – |
-| 5.11 | Calculate separate spell attack modifiers. | Pending | – |
+| 5.1 | Identify each class's caster progression. | Verified | `test/gestalt-spells.test.mjs`: Full, Half, One-third (Eldritch Knight, Arcane Trickster) and Pact by class and subclass |
+| 5.2 | Support full, half, one-third, Pact and non-casters. | Verified | `test/gestalt-spells.test.mjs` and `npm run test:gestalt-spells`: full, half (from 1), one-third (from 3), Pact and non-casters, with no Spellcasting section for Fighter/Barbarian |
+| 5.3 | Calculate standard slots using the better progression. | Verified | `test/gestalt-spells.test.mjs`: Fighter/Wizard, Wizard/Cleric, Paladin/Wizard, Ranger/Druid and EK/AT use one pool from the better progression, never the sum |
+| 5.4 | Support separate standard slot pools under Heroic. | Verified | `test/gestalt-spells.test.mjs` and `npm run test:gestalt-spells`: Heroic Wizard/Cleric 5 has two separate 4/3/2 pools |
+| 5.5 | Implement the Restrained Pact slot limit. | Verified | `test/gestalt-spells.test.mjs` and `npm run test:gestalt-spells`: Restrained Warlock/Sorcerer 5 has one Pact slot; a Warlock with a non-caster keeps two |
+| 5.6 | Track independent spell preparation limits. | Verified | `npm run test:gestalt-spells`: PDF §7.2, 9 prepared spells for each of Wizard and Cleric 5; a tenth is refused |
+| 5.7 | Track independent cantrip allowances. | Verified | `npm run test:gestalt-spells`: PDF §7.2, 4 cantrips for each class; Paladin has none |
+| 5.8 | Preserve class-specific spell lists. | Verified | `npm run test:gestalt-spells`: Fireball only for the Wizard, Cure Wounds only for the Cleric; Detect Magic on both |
+| 5.9 | Track independent spellcasting abilities. | Verified | `npm run test:gestalt-spells`: INT for the Wizard, WIS for the Cleric |
+| 5.10 | Calculate separate spell save DCs. | Verified | `npm run test:gestalt-spells`: Wizard DC 14, Cleric DC 13 |
+| 5.11 | Calculate separate spell attack modifiers. | Verified | `npm run test:gestalt-spells`: Wizard +6, Cleric +5 |
 | 5.12 | Apply subclass-granted spells. | Pending | – |
 | 5.13 | Apply always-prepared spells from both classes. | Pending | – |
 | 5.14 | Apply feat, species and magic item spell grants. | Pending | – |
-| 5.15 | Support spells granted by multiple sources. | Pending | – |
-| 5.16 | Allow selection of the casting source. | Pending | – |
-| 5.17 | Enforce class-specific spell level eligibility. | Pending | – |
+| 5.15 | Support spells granted by multiple sources. | Verified | `npm run test:gestalt-spells`: Detect Magic prepared by both classes is listed under each, tagged with the class that casts it |
+| 5.16 | Allow selection of the casting source. | In progress | `npm run test:gestalt-spells`: each copy says which class casts it (§7.3). Choosing the class when casting from the sheet comes with casting and slot use (5.26, Phase 8). |
+| 5.17 | Enforce class-specific spell level eligibility. | Verified | `test/gestalt-spells.test.mjs` and `npm run test:gestalt-spells`: Paladin/Wizard 5, the Paladin prepares up to 2nd level although the shared slots reach 3rd |
 | 5.18 | Support ritual casting and class-specific spellbooks. | Pending | – |
 | 5.19 | Validate spellcasting focuses and components. | Pending | – |
-| 5.20 | Maintain one Concentration effect. | Pending | – |
+| 5.20 | Maintain one Concentration effect. | In progress | `npm run test:gestalt-spells`: the sheet states the one-Concentration rule; tracking it across both classes comes with casting (Phase 8). |
 | 5.21 | Integrate independent spell recovery features. | Pending | – |
-| 5.22 | Implement Pact Magic and standard slot interoperability. | Pending | – |
-| 5.23 | Prevent Pact-to-Sorcery Point conversion and Pact consumption to create standard slots. | Pending | – |
+| 5.22 | Implement Pact Magic and standard slot interoperability. | In progress | `npm run test:gestalt-spells`: the sheet states that either pool may cast either class's prepared spells; using a slot comes with casting (Phase 8). |
+| 5.23 | Prevent Pact-to-Sorcery Point conversion and Pact consumption to create standard slots. | In progress | `npm run test:gestalt-spells`: the sheet states that Pact slots can't become Sorcery Points or standard slots; enforcing it comes with resources (Phase 8). |
 | 5.24 | Support Metamagic across eligible spells. | Pending | – |
 | 5.25 | Integrate Mystic Arcanum. | Pending | – |
 | 5.26 | Test slot expenditures, restoration and casting restrictions. | Pending | – |

@@ -1717,3 +1717,6 @@ html.fight-open{overflow:hidden}
 .gb-feat{padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)}
 .gb-feat select{max-width:100%}
 .gb-note{font-size:14px;color:var(--muted);margin-top:6px}
+.gb-caster{margin-top:10px}
+.gb-caster .tag.over{color:#f2b8ae;border-color:#a33}
+.gb-prep>summary{display:inline-block;margin-top:8px}

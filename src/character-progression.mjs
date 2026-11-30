@@ -338,3 +338,53 @@ export function attacksFromFeature(name) {
   const m = /^Extra Attack(?: \((\d)\))?$/.exec(name);
   return m ? (m[1] ? +m[1] + 1 : 2) : 1;
 }
+
+// ---- Phase 5: spell slots, §§7, 8 and 16 ----
+// 2024 full-caster slots by caster level (index 0 unused).
+export const FULL_CASTER_SLOTS = Object.freeze([null, [2], [3], [4, 2], [4, 3], [4, 3, 2], [4, 3, 3], [4, 3, 3, 1], [4, 3, 3, 2],
+  [4, 3, 3, 3, 1], [4, 3, 3, 3, 2], [4, 3, 3, 3, 2, 1], [4, 3, 3, 3, 2, 1], [4, 3, 3, 3, 2, 1, 1], [4, 3, 3, 3, 2, 1, 1],
+  [4, 3, 3, 3, 2, 1, 1, 1], [4, 3, 3, 3, 2, 1, 1, 1], [4, 3, 3, 3, 2, 1, 1, 1, 1], [4, 3, 3, 3, 3, 1, 1, 1, 1],
+  [4, 3, 3, 3, 3, 2, 1, 1, 1], [4, 3, 3, 3, 3, 2, 2, 1, 1]]);
+// §7.1: Full (Bard, Cleric, Druid, Sorcerer, Wizard), Half (Paladin, Ranger), One-third (Eldritch Knight, Arcane Trickster),
+// Pact (Warlock, a separate pool).
+const CASTER_KIND = { Bard: "full", Cleric: "full", Druid: "full", Sorcerer: "full", Wizard: "full", Paladin: "half", Ranger: "half", Warlock: "pact" };
+const THIRD_CASTER = { Fighter: "Eldritch Knight", Rogue: "Arcane Trickster" };
+export function casterKind(classId, subclassName) {
+  if (CASTER_KIND[classId]) return CASTER_KIND[classId];
+  return THIRD_CASTER[classId] && THIRD_CASTER[classId] === subclassName ? "third" : "";
+}
+// A class's own Spellcasting progression as a full-caster level (2024: half casters from level 1, one-third from 3).
+export function casterLevel(kind, level) {
+  if (kind === "full") return level;
+  if (kind === "half") return Math.ceil(level / 2);
+  if (kind === "third") return level >= 3 ? Math.ceil(level / 3) : 0;
+  return 0;
+}
+export const slotsForCasterLevel = cl => cl > 0 ? [...FULL_CASTER_SLOTS[Math.min(20, cl)]] : [];
+// The highest spell level a class can prepare: its own progression (§7.2), Pact Magic's slot level for a Warlock.
+export function classSpellLevel(kind, level) {
+  if (kind === "pact") return pactSlots(level).level;
+  return slotsForCasterLevel(casterLevel(kind, level)).length;
+}
+export const pactSlots = level => ({ n: level >= 17 ? 4 : level >= 11 ? 3 : level >= 2 ? 2 : 1, level: Math.min(5, Math.ceil(level / 2)) });
+// tracks: [{ classId, subclass (name), level }]. Returns standard pools ({ classes, casterLevel, slots }) and Pact Magic.
+// Restrained and Balanced: one pool, the better progression (§7.1). Heroic: one pool per standard caster (§16).
+// Pact Magic stays separate; Restrained halves it, rounding up, when Spellcasting is also present (§16).
+export function gestaltSpellSlots(variant, tracks) {
+  const casters = tracks.map(t => ({ ...t, kind: casterKind(t.classId, t.subclass) }))
+    .map(t => ({ ...t, cl: casterLevel(t.kind, t.level) })).filter(t => t.kind && t.kind !== "pact" && t.cl > 0);
+  let standard;
+  if (GESTALT_VARIANTS[variant]?.standardSlots === "separate") {
+    standard = casters.map(t => ({ classes: [t.classId], casterLevel: t.cl, slots: slotsForCasterLevel(t.cl) }));
+  } else if (casters.length) {
+    const best = Math.max(...casters.map(t => t.cl));
+    standard = [{ classes: casters.filter(t => t.cl === best).map(t => t.classId), casterLevel: best, slots: slotsForCasterLevel(best) }];
+  } else standard = [];
+  const lock = tracks.find(t => casterKind(t.classId, t.subclass) === "pact");
+  let pact = null;
+  if (lock) {
+    const P = pactSlots(lock.level), halve = GESTALT_VARIANTS[variant]?.pactSlots === "limited-with-spellcasting" && standard.length > 0;
+    pact = { classes: [lock.classId], n: halve ? Math.ceil(P.n / 2) : P.n, level: P.level, halved: halve };
+  }
+  return { standard, pact };
+}

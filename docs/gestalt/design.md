@@ -108,6 +108,14 @@ Not yet: features that change training or saves through a choice (Cleric Divine 
 - **Counted once (§4):** features both classes give (Evasion, Uncanny Dodge…), the same resistance, and Unarmored Defense (one base AC).
 - **Interactions (§§4, 9, 10):** the PDF's notes for the pair, and that the DM adjudicates what the Forge doesn't automate.
 
+## Phase 5 spellcasting (part 1)
+
+`src/character-progression.mjs` works out spell slots (`gestaltSpellSlots`): one pool from the better progression for Restrained and Balanced, one pool per standard caster for Heroic, and Pact Magic always separate, halved (rounding up) under Restrained when Spellcasting is also present. A class's progression is its full-caster level: full casters their level, half casters half (from level 1 in 2024), Eldritch Knight and Arcane Trickster a third (from 3). `classSpellLevel` is the highest spell level a class may prepare by its own progression.
+
+`src/app/07d5-gestalt-spells.js` adds a Spellcasting section to the Gestalt sheet. Each class shows its ability, save DC, spell attack, highest spell level, and cantrip and prepared counts (2024 tables through `revisedSpellAllowance`; Eldritch Knight and Arcane Trickster through `THIRD_KNOWN`). Each class prepares from its own list (`gbSpellPool`), stored as `c.prepared` entries tagged `cls`. A spell prepared by both classes appears under each, tagged with the class that casts it (§7.3). The rules notes cover one Concentration, the class's own focus and components, the Pact Magic restrictions and slot recovery.
+
+Not yet (part 2 and later): spells granted by subclasses, feats, species and items; spellbooks, rituals and focuses; recovery features; Metamagic; Mystic Arcanum; and using slots, casting and Concentration (Phase 8).
+
 ## Rules decisions for later phases
 
 | Decision | Resolve before implementing |
