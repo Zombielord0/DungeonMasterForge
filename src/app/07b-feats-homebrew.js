@@ -102,15 +102,15 @@ const FEATS = {
     ["Weapon Master", "str dex", "", "Choose one type of Simple or Martial weapon with which you are proficient and use its Mastery property. After a Long Rest you may replace that weapon choice with another eligible type.", "g"],
     ["Boon of Combat Prowess", "any", "lv19", "After missing with an attack roll, you may make it hit instead. Regain this benefit at the start of your next turn.", "b"],
     ["Boon of Dimensional Travel", "any", "lv19", "Immediately after taking the Attack or Magic action, you may teleport up to 30 feet to a visible unoccupied space.", "b"],
-    ["Boon of Energy Resistance", "any", "lv19", "Resist two damage types and redirect that damage to a foe.", "b"],
-    ["Boon of Fate", "any", "lv19", "Add or subtract 2d4 from a nearby creature's d20 roll.", "b"],
-    ["Boon of Fortitude", "any", "lv19", "+40 hit points, and extra healing once per turn.", "b"],
-    ["Boon of Irresistible Offense", "any", "lv19", "Your damage ignores resistance, and natural 20s deal extra damage.", "b"],
-    ["Boon of Recovery", "any", "lv19", "Drop to 1 HP instead of 0 once per long rest, and a pool of d10s to heal.", "b"],
-    ["Boon of Skill", "any", "lv19", "Proficiency in every skill, and expertise in one.", "b"],
+    ["Boon of Energy Resistance", "any", "lv19", "Choose resistance to two types from acid, cold, fire, lightning, necrotic, poison, psychic, radiant and thunder; change choices after a long rest. When taking damage of a chosen type, use a Reaction to direct energy at a visible creature within 60 feet not behind total cover. Dexterity save (DC 8 + Constitution modifier + proficiency bonus) or take 2d12 plus Constitution modifier damage of that type.", "b"],
+    ["Boon of Fate", "any", "lv19", "After you or another creature within 60 feet succeeds or fails on a D20 Test, optionally add or subtract 2d4 from that roll. Regain this benefit when you roll initiative or finish a short or long rest.", "b"],
+    ["Boon of Fortitude", "any", "lv19", "Increase maximum HP by 40. When you regain HP, you may regain additional HP equal to your Constitution modifier; once used, this benefit is unavailable until your next turn starts.", "b"],
+    ["Boon of Irresistible Offense", "str dex", "lv19", "Bludgeoning, piercing and slashing damage you deal bypasses resistance, not immunity. On a natural 20 attack roll, optionally deal additional damage of the attack type equal to the ability score increased by this feat.", "b"],
+    ["Boon of Recovery", "any", "lv19", "When you would fall to 0 HP, optionally drop to 1 instead and regain half your maximum HP (round down); once per long rest. As a Bonus Action, expend any number of dice from a pool of ten d10s to heal by the total rolled. All dice return on a long rest.", "b"],
+    ["Boon of Skill", "any", "lv19", "Gain proficiency in every skill. Choose a skill in which you lack Expertise and gain Expertise in it.", "b"],
     ["Boon of Speed", "any", "lv19", "Increase your Speed by 30 feet. As a Bonus Action, take the Disengage action and end the Grappled condition on yourself.", "b"],
-    ["Boon of Spell Recall", "any", "lv19", "Cast a level 1-4 spell without a slot once per long rest.", "b"],
-    ["Boon of the Night Spirit", "any", "lv19", "Turn invisible in dim light or darkness, and resist most damage there.", "b"],
+    ["Boon of Spell Recall", "int wis cha", "lv19", "Requires the Spellcasting feature. Whenever casting with a level 1 through 4 spell slot, roll a d4. If it matches the level of the slot used, retain that slot.", "b"],
+    ["Boon of the Night Spirit", "any", "lv19", "In dim light or darkness, become Invisible as a Bonus Action; the condition ends immediately after taking an action, Bonus Action or Reaction. While in dim light or darkness, resist all damage types except psychic and radiant.", "b"],
     ["Boon of Truesight", "any", "lv19", "Truesight out to 60 ft.", "b"]
   ]
 };

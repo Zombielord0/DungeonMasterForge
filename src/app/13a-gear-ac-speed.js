@@ -99,6 +99,10 @@ function applyGeneralSkillFeats(c){
     if(!s.p){s.p=true;s.generalFeatProf=name;}else if(!s.x){s.x=true;s.generalFeatExpert=name;}
   }
   const expert=chosen("Skill Expert expertise");if(expert&&expert.p&&!expert.x){expert.x=true;expert.generalFeatExpert="Skill Expert";}
+  if(featTaken(c,"Boon of Skill")){
+    for(const s of skills)if(!s.p){s.p=true;s.generalFeatProf="Boon of Skill";}
+    const selected=chosen("Feat: Boon of Skill");if(selected&&!selected.x){selected.x=true;selected.generalFeatExpert="Boon of Skill";}
+  }
 }
 function pcRecompute(c) {
   artificerInfusionCleanup(c);

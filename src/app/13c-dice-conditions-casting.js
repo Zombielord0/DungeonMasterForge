@@ -179,6 +179,7 @@ function rollD20(c, label, bonus, kind, ab, o = {}) {
   if(biteBonus)delete c.rthwBiteBonus;
   if(kind==="init"){
     wowInitiative(c);
+    if(edOf(c)==="2024"&&featTaken(c,"Boon of Fate")){c.used||={};c.used.boonFate=0;}
     if(edOf(c)==="2024"&&featTaken(c,"Alert")&&!c.death?.dead&&!COND_INCAP.some(k=>condOn(c,k)))c.alertSwapReady=true;
   }
   if(wowLineage(c,"troll")==="Zandalari Troll"&&raw===1)c.wowZandalariPending=true;
@@ -804,6 +805,11 @@ function elementalSpellRoll(c,expr,type,roller=n=>rollDice("1d"+n).total){
   const raw=Array.from({length:n},()=>roller(sides)),dice=raw.map(x=>Math.max(2,x)),total=dice.reduce((t,x)=>t+x,0)+flat;
   return {total,text:expr+": "+dice.join(" + ")+(flat?sgn(flat):"")+" = "+total+" (Elemental Adept: "+raw.filter(x=>x===1).length+" one(s) treated as 2)"};
 }
+function boonRecallRoll(c,how,slot,roller=()=>rollDice("1d4").total){
+  if(edOf(c)!=="2024"||!featTaken(c,"Boon of Spell Recall")||!(how==="pact"||/^slot[1-4]$/.test(how))||!Number.isInteger(slot)||slot<1||slot>4||!(+c.used?.[how]>0))return "";
+  const n=roller();if(n===slot)c.used[how]=Math.max(0,+c.used[how]-1);
+  return "Spell Recall: d4 rolled "+n+" against slot level "+slot+(n===slot?"; slot retained.":"; slot expended.");
+}
 function castGo() {
   const c = ACTX.c;
   if (c.armorUntrained) { toast(ARMOR_CASTING_WARNING); return; }
@@ -825,6 +831,7 @@ function castGo() {
   }
   const notes = [`${c.name} casts ${sp.n}${sp.l ? ` at level ${slot}` : ""}${how === "ritual" ? " as a ritual" : ""}.`];
   notes.push(...sourceCastNotes(K,sp),...spellSniperNotes(c,sp,ed));
+  if(ed===edOf(c)){const recall=boonRecallRoll(c,how,slot);if(recall)notes.push(recall);}
   if(how==="featQuickRitual")notes.push("Quick Ritual: normal casting time, no spell slot.");
   if(ed==="2024"&&featTaken(c,"Poisoner")&&String(P.type||"").toLowerCase()==="poison"&&!P.heal)notes.push("Poisoner: this poison damage ignores resistance, not immunity; confirm damage modifiers manually.");
   if(eredarHeroicPresence(c,sp,ed))notes.push("Heroic Presence: gained Heroic Inspiration.");

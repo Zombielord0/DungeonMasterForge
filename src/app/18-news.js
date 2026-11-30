@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-epic-boon-followup", date: "2026-11-29", title: "Epic Boon resources and spell recall", go: "roster", items: [
+    "Spell Recall checks expended slot levels 1–4; Fate and Recovery track their resource pools. Skill grants proficiency and an Expertise choice.",
+    "Energy Resistance, Fortitude, Irresistible Offense and Night Spirit expose conditional controls and guidance. Target and lighting adjudication remains manual."] },
   { id: "2026-11-29-supplemental-ritual-books", date: "2026-11-29", title: "Ritual books and Barbarian rituals", go: "roster", items: [
     "Legacy Ritual Caster and Book of Ancient Secrets can record additional ritual spells after you confirm copying costs and time. Warlock book spells stay ritual-only unless independently learned.",
     "Totem Warrior and Wild Heart Barbarian ritual spells appear at their appropriate class levels."] },

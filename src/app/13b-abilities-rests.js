@@ -1158,6 +1158,8 @@ function pcResources(c) {
   if (has("Arcane Recovery")) add("arcrec", "Arcane Recovery", 1, "long");
   if (has("Stroke of Luck")) add("luck", "Stroke of Luck", 1, "short");
   if (ed === "2024" && featTaken(c, "Ritual Caster")) add("featQuickRitual", "Quick Ritual", 1, "long");
+  if(ed==="2024"&&featTaken(c,"Boon of Fate"))add("boonFate","Improve Fate",1,"short");
+  if(ed==="2024"&&featTaken(c,"Boon of Recovery")){add("boonLastStand","Last Stand",1,"long");add("boonVitality","Recover Vitality dice",10,"long");}
   if (ed === "2024" && featTaken(c, "Mage Slayer")) add("featGuardedMind", "Guarded Mind", 1, "short");
   if (featTaken(c, "Lucky")) add("luckfeat", "Luck points", ed === "2024" ? prof : 3, "long");
   const breath=characterDragonBreath(c);
@@ -1588,6 +1590,25 @@ function pcAbilities(c) {
       else add("Reset Peerless Aim","Start of your next turn","Confirm the start of your own next turn.",null,"Epic Boon");
     } else if(ed==="2024"&&feat==="Boon of Dimensional Travel"&&able)add("Blink Steps","After Attack or Magic action","Teleport up to 30 ft to a visible unoccupied space. Confirm the action and destination.",null,"Epic Boon");
     else if(ed==="2024"&&feat==="Boon of Speed"&&able)add("Escape Artist","Bonus action","Disengage and end Grappled on yourself.",null,"Epic Boon");
+    else if(ed==="2024"&&feat==="Boon of Fate"&&able)add("Improve Fate","After a D20 Test","Confirm a completed D20 Test by you or another creature within 60 ft. Add or subtract 2d4; adjudicate the revised outcome. Regain use on initiative or either rest.","boonFate","Epic Boon");
+    else if(ed==="2024"&&feat==="Boon of Recovery"){
+      if(!c.death?.dead)add("Last Stand","When you would drop to 0 HP","Confirm BEFORE applying the zero-HP result. Drop to 1 HP instead and regain half maximum HP. Record final HP manually; use does not reverse effects already applied.","boonLastStand","Epic Boon");
+      if(able&&+c.hpCur<+c.hp&&!darakhulHungerBlocked(c))add("Recover Vitality","Bonus action","Spend up to ten available d10s and heal by their total.","boonVitality","Epic Boon");
+    }
+    else if(ed==="2024"&&feat==="Boon of Fortitude"&&able){
+      if(!c.boonFortitudeUsed&&m.con>0&&+c.hpCur<+c.hp)add("Fortitude healing","After regaining HP","Confirm you just regained HP; regain up to "+m.con+" additional HP. Once before your next turn.",null,"Epic Boon");
+      if(c.boonFortitudeUsed)add("Reset Fortitude healing","Start of your next turn","Confirm your own next turn began.",null,"Epic Boon");
+    }
+    else if(ed==="2024"&&feat==="Boon of Energy Resistance"){
+      const types=boonEnergyTypes(c);
+      if(types.length)add("Energy Resistances","Passive","Resist "+types.join(", ")+". Apply incoming damage resistance manually.",null,"Epic Boon");
+      if(able&&types.length)add("Energy Redirection","Reaction after taking selected damage","Confirm chosen damage type and visible target within 60 ft not behind total cover; DEX save DC "+(8+m.con+prof)+" or take 2d12 plus Constitution modifier damage.",null,"Epic Boon");
+    }
+    else if(ed==="2024"&&feat==="Boon of Irresistible Offense"&&able)add("Overwhelming Strike","On a natural 20 attack roll","Deal additional damage equal to the increased ability score, of the attack's type. Physical damage bypasses resistance; immunity still applies.",null,"Epic Boon");
+    else if(ed==="2024"&&feat==="Boon of the Night Spirit"){
+      add("Shadowy Form","While in dim light or darkness","Resist all damage except Psychic and Radiant while in qualifying lighting. Confirm lighting and damage manually.",null,"Epic Boon");
+      if(able)add("Merge with Shadows","Bonus action","Confirm dim light or darkness; become Invisible until immediately after taking an action, Bonus Action or Reaction. Track duration manually.",null,"Epic Boon");
+    }
     else if(ed==="2024"&&feat==="Boon of Truesight")add("Truesight","Passive","Truesight 60 ft; adjudicate sight, illusions and transformations at the table.",null,"Epic Boon");
     else if (feat === "Telekinetic") {
       const dc = 8 + prof + m[featCastingAbility(c, feat)];
@@ -2671,7 +2692,28 @@ function escapeArtistUse(c){
   if(edOf(c)!=="2024"||!featTaken(c,"Boon of Speed")||c.death?.dead||COND_INCAP.some(k=>condOn(c,k)))return "Escape Artist unavailable.";
   if(c.conds)delete c.conds.grappled;return "Disengage taken as a Bonus Action; Grappled ended.";
 }
+function boonIncreasedAbility(c,name,allowed){
+  const b=(c.bonusFeats||[]).find(x=>x.n===name),p=Object.entries(c.asiPicks||{}).find(([lv,x])=>+lv<=c.level&&x?.feat===name)?.[1],ab=b?.a||allowed.find(a=>p?.[a]);
+  return allowed.includes(ab)?ab:null;
+}
+function boonFortitudeHeal(c){
+  if(edOf(c)!=="2024"||!featTaken(c,"Boon of Fortitude")||c.boonFortitudeUsed||c.death?.dead||darakhulHungerBlocked(c)||+c.hpCur>=+c.hp||!(c.mods.con>0))return "Fortitude healing unavailable.";
+  const n=healSelf(c,c.mods.con);if(n>0)c.boonFortitudeUsed=true;return "Fortitude: "+n+" additional HP regained.";
+}
+function boonRecoveryChoices(c){
+  const res=pcResources(c).find(x=>x.key==="boonVitality");
+  const n=res?Math.max(0,Math.min(10,Math.floor(resLeft(c,res)))):0;
+  return Array.from({length:n},(_,i)=>[String(i+1),"Spend "+(i+1)+"d10"]);
+}
 const ACT = {
+  "Improve Fate":{kind:"instant",choices:[["plus","Confirm completed test; add 2d4"],["minus","Confirm completed test; subtract 2d4"]],use:(c,ch)=>"Improve Fate: "+(ch==="minus"?"−":"+")+rollDice("2d4").total+" to the confirmed roll; reassess outcome manually."},
+  "Last Stand":{kind:"instant",choices:[["confirm","Confirm would drop to 0 HP; choose Last Stand before applying damage"]],use:c=>"Set HP to 1, then regain "+Math.floor(c.hp/2)+" HP (maximum "+c.hp+"). Apply manually before any zero-HP effects."},
+  "Recover Vitality":{kind:"instant",choices:boonRecoveryChoices,cost:(c,ch)=>+ch,use:(c,ch)=>"Recover Vitality: regained "+healSelf(c,rollDice(ch+"d10").total)+" HP."},
+  "Fortitude healing":{kind:"instant",choices:[["confirm","Confirm HP just regained and unused allowance"]],use:boonFortitudeHeal},
+  "Reset Fortitude healing":{kind:"instant",choices:[["confirm","Confirm own next turn"]],use:c=>{delete c.boonFortitudeUsed;return "Fortitude healing ready.";}},
+  "Energy Redirection":{kind:"instant",choices:c=>boonEnergyTypes(c).map(t=>[t,"Confirm "+t+" damage, visible target and reaction"]),use:(c,t)=>"DEX save DC "+(8+c.mods.con+c.prof)+"; on failure "+Math.max(0,rollDice("2d12").total+c.mods.con)+" "+t+" damage. Apply to confirmed target manually."},
+  "Overwhelming Strike":{kind:"instant",choices:[["confirm","Confirm natural 20 and attack damage type"]],use:c=>{const ab=boonIncreasedAbility(c,"Boon of Irresistible Offense",["str","dex"]);return ab?"Add "+c.scores[ab]+" damage of the attack's type; not doubled.":"Verify the feat's original STR/DEX increase first.";}},
+  "Merge with Shadows":{kind:"instant",choices:[["confirm","Confirm dim light or darkness and available Bonus Action"]],use:()=>"Invisible until immediately after your next action, Bonus Action or Reaction. Track expiration manually."},
   "Interception":{kind:"instant",choices:[["confirm","Confirm hit on another creature within 5 ft and available reaction"]],use:c=>"Reduce the confirmed damage by "+(rollDice("1d10").total+c.prof)+" (minimum zero). Apply to the target manually."},
   "Protection":{kind:"instant",choices:[["confirm","Confirm shield, eligible target and reaction"]],use:c=>edOf(c)==="2024"?"Impose disadvantage on the triggering attack and subsequent attacks against that target until your next turn while within 5 ft.":"Impose disadvantage on the triggering attack."},
   "Grappled creature damage":{kind:"instant",choices:[["confirm","Confirm start of your turn and creature grappled by you"]],use:()=>rollDice("1d4").total+" bludgeoning damage. Apply to the selected creature manually."},

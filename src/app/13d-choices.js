@@ -180,6 +180,12 @@ const CHOICES = {
   "Feat: Musician": { label: "Instruments", n: c => edOf(c)==="2024"&&activeCharacterFeats(c).includes("Musician")?3:0, opts: () => opt3(INSTRUMENTS) }
 };
 const choiceOf = (c, k) => ((c.choices || {})[k]) || [];
+const BOON_ENERGY_TYPES=["acid","cold","fire","lightning","necrotic","poison","psychic","radiant","thunder"];
+function boonEnergyTypes(c){
+  return edOf(c)==="2024"&&featTaken(c,"Boon of Energy Resistance")?[...new Set(choiceOf(c,"Feat: Boon of Energy Resistance"))].filter(x=>BOON_ENERGY_TYPES.includes(x)).slice(0,2):[];
+}
+CHOICES["Feat: Boon of Energy Resistance"]={label:"Energy resistance types",n:c=>edOf(c)==="2024"&&featTaken(c,"Boon of Energy Resistance")?2:0,opts:()=>opt3(BOON_ENERGY_TYPES)};
+CHOICES["Feat: Boon of Skill"]={label:"Choose Expertise",n:c=>edOf(c)==="2024"&&featTaken(c,"Boon of Skill")?1:0,opts:c=>opt3((c.skills||[]).filter(s=>!s.x||s.generalFeatExpert==="Boon of Skill").map(s=>s.s))};
 const GENERAL_SKILL_FEAT_OPTIONS={"Keen Mind":["Arcana","History","Investigation","Nature","Religion"],"Observant":["Insight","Investigation","Perception"]};
 for(const [name,skills] of Object.entries(GENERAL_SKILL_FEAT_OPTIONS)){
   CHOICES["Feat: "+name]={label:"Choose skill proficiency or Expertise",n:c=>edOf(c)==="2024"&&featTaken(c,name)?1:0,opts:c=>opt3((c.skills||[]).filter(s=>skills.includes(s.s)&&(!s.x||s.generalFeatExpert===name)).map(s=>s.s))};
@@ -969,7 +975,7 @@ function characterReadiness(c) {
         if (can.length < 2) checks.push(["Magic Initiate · Choose cantrips", '[data-mi="c"]']);
         if (!one.length) checks.push(["Magic Initiate · Choose a 1st-level spell", '[data-mi="s"]']);
       }
-    } else if(feat==="Elemental Adept"||feat==="Weapon Master")addChoice(feat,"Feat: "+feat);
+    } else if(feat==="Elemental Adept"||feat==="Weapon Master"||feat==="Boon of Energy Resistance"||feat==="Boon of Skill")addChoice(feat,"Feat: "+feat);
     else if(edOf(c)==="2024"&&["Crafter","Musician","Keen Mind","Observant","Skill Expert"].includes(feat)){
       addChoice(feat,"Feat: "+feat);if(feat==="Skill Expert")addChoice(feat,"Skill Expert expertise");
     }
@@ -1072,7 +1078,7 @@ function pcRest(c, kind) {
     if(edOf(c)==="2024"&&classFeatureLevel(c,"Ranger")>=10){c.exh=exhOf(c)-1;back.push("one Exhaustion level removed (Ranger)");}
     if(exhOf(c)>0&&tomeSpeciesTrait(c,"darakhul","Undead Resilience")&&c.tomeHunger?.fed){c.exh=exhOf(c)-1;back.push("one Exhaustion level removed (Undead Resilience)");}
   }
-  delete c.luckyNext;delete c.alertSwapReady;delete c.savageAttackerUsed;delete c.shieldBashUsed;delete c.poisonerCoated;delete c.boonPeerlessUsed;
+  delete c.luckyNext;delete c.alertSwapReady;delete c.savageAttackerUsed;delete c.shieldBashUsed;delete c.poisonerCoated;delete c.boonPeerlessUsed;delete c.boonFortitudeUsed;
   for(const key of ["crusherPushUsed","slasherSlowUsed","piercerUsed","chargerUsed","grapplerUsed"])delete c[key];
   delete c.apotheosisUsedThisTurn;
   if(c.artificerStored)delete c.artificerStored.usedThisTurn;

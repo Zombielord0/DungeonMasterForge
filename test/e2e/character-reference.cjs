@@ -2552,6 +2552,25 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(phase4StyleBoonAudit))assert.ok(value,"Phase 4 fighting style and boon "+key);
     console.log("PASS Phase 4 fighting style and first epic boon controls");
+    const phase4BoonFollowup=await page.evaluate(()=>{
+      const c=pcEnsure(generateCharacter({seed:"PHASE4-BOON-FOLLOWUP",ed:"2024",race:"Human",sub:"none",cls:"Wizard",bg:"Sage",level:19,subclass:"none",bonus:"fixed"}));
+      c.feats.push(...["Boon of Fate","Boon of Recovery","Boon of Fortitude","Boon of Energy Resistance","Boon of Skill","Boon of Spell Recall"].map(n=>({f:"Feat: "+n})));
+      c.used={slot1:2,slot2:1,slot5:1,boonFate:1,boonVitality:3};
+      const refund=boonRecallRoll(c,"slot1",1,()=>1).includes("retained")&&c.used.slot1===1;
+      const spend=boonRecallRoll(c,"slot2",2,()=>3).includes("expended")&&c.used.slot2===1&&!boonRecallRoll(c,"slot5",5,()=>{throw Error("should not roll");});
+      const pool=boonRecoveryChoices(c).length===7;
+      const chosenSkill=c.skills.find(s=>!s.x&&!s.p);
+      c.choices={...c.choices,"Feat: Boon of Skill":[chosenSkill.s],"Feat: Boon of Energy Resistance":["fire","cold","fire","invalid"]};pcRecompute(c);
+      const skill=c.skills.every(s=>s.p)&&c.skills.find(s=>s.s===chosenSkill.s).x;
+      const types=boonEnergyTypes(c).join(",")==="fire,cold";
+      pcRest(c,"short");const short=!c.used.boonFate&&c.used.boonVitality===3;
+      pcRest(c,"long");const long=!c.used.boonVitality;
+      c.feats=c.feats.filter(x=>!["Feat: Boon of Skill","Feat: Boon of Energy Resistance","Feat: Boon of Spell Recall"].includes(x.f));pcRecompute(c);
+      const removed=!c.skills.find(s=>s.s===chosenSkill.s).p&&!boonEnergyTypes(c).length&&!boonRecallRoll(c,"slot1",1,()=>1);
+      return {refund,spend,pool,skill,types,short,long,removed};
+    });
+    for(const [key,value] of Object.entries(phase4BoonFollowup))assert.ok(value,"Phase 4 Epic Boon "+key);
+    console.log("PASS Phase 4 Epic Boon resources, slot refund, and skill ownership");
     const phase4SourcePrerequisiteAudit=await page.evaluate(()=>{
       const build=(cls,ed="2024")=>pcEnsure(generateCharacter({seed:"PHASE4-SOURCE-PREREQ",ed,race:"Human",sub:"none",cls,bg:ed==="2024"?"Soldier":"Soldier",level:4,subclass:"none",bonus:"fixed"}));
       const fighter=build("Fighter"),wizard=build("Wizard"),warlock=build("Warlock"),legacy=build("Fighter","2014");
