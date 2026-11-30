@@ -374,6 +374,7 @@ for (const level of [6, 7, 8, 9]) {
   CHOICES["Arcane Mastery " + level] = { label: "Level " + level + " wizard spell", n: c => expansionSubclassLevel(c,"Cleric","Arcana Domain","2014") >= 17 ? 1 : 0, opts: c => choiceSpellOptions(c, s => s.l === level && s.c.includes("Wizard") && !s.hb && !s.ref && !s.referenceOnly && !s.rulesSummary && !s.shadow) };
 }
 CHOICES["Species Spellcasting"] = choiceList("Species spellcasting ability", ["Intelligence", "Wisdom", "Charisma"]);
+CHOICES["Eredar Lineage"]={label:"Eredar Lineage · ancestry",n:c=>azerothSpecies(c,"draenei")?1:0,opts:c=>azerothSpecies(c,"draenei")?Object.keys(EREDAR_LINEAGES).map(n=>[n,n]):[]};
 CHOICES["Strange Endurance"]={label:"Strange Endurance · damage resistance",n:c=>revisedRavenloftSpecies(c,"reborn")?1:0,opts:c=>revisedRavenloftSpecies(c,"reborn")?[["cold","Cold"],["necrotic","Necrotic"],["poison","Poison"]]:[]};
 CHOICES[REVISED_HIGH_ELF_CANTRIP] = { label: "High Elf cantrip (change after a long rest)", n: () => 1,
   opts: c => choiceSpellOptions(c, s => s.l === 0 && s.c.includes("Wizard") && !s.hb && !s.ref && !s.referenceOnly && !s.rulesSummary && !s.shadow) };
@@ -750,6 +751,7 @@ function characterReadiness(c) {
     }
   };
   if(revisedRavenloftSpecies(c,"reborn"))addChoice("Reborn","Strange Endurance");
+  if(azerothSpecies(c,"draenei")){if(!eredarLineage(c))addChoice("Draenei","Eredar Lineage");else addChoice("Draenei","Species Spellcasting");}
   for(const q of backgroundSelectionRules(c)) if(backgroundSelectionValues(c,q).length<q.count)
     checks.push(["Background · "+q.label,'[data-bgchoice="'+CSS.escape(q.key)+'"]']);
   if(humanSpeciesFeatEligible(edOf(c),c.race,c.sub)&&!humanSpeciesFeat(c))checks.push(["Human · Choose starting feat","[data-human-feat]"]);

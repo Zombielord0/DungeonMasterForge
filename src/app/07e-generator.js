@@ -293,10 +293,20 @@ function syncRebornEndurance(c){
   if(choice){if(!base.has(choice)||previous===choice)c.rthwEnduranceGranted=choice;base.add(choice);}
   c.res=[...base].sort();
 }
+function syncEredarResistance(c){
+  const choice=EREDAR_LINEAGES[eredarLineage(c)]?.res,previous=c.wowEredarGranted;
+  const independent=[...traitRes(c.traits,c.ancestry,edOf(c)),...tomeSpeciesResistances(c)];
+  const base=new Set([...(c.res||[]),...independent]);
+  if(previous&&previous!==choice&&!independent.includes(previous))base.delete(previous);
+  delete c.wowEredarGranted;
+  if(choice){if(!base.has(choice)||previous===choice)c.wowEredarGranted=choice;base.add(choice);}
+  c.res=[...base].sort();
+}
 const withTraitRes = c => {
   if (c && Array.isArray(c.traits)) {
     c.res = [...new Set([...(c.res || []), ...traitRes(c.traits, c.ancestry, edOf(c)),...tomeSpeciesResistances(c)])].sort();
     if(revisedRavenloftSpecies(c,"reborn")||c.rthwEnduranceGranted)syncRebornEndurance(c);
+    if(azerothSpecies(c,"draenei")||c.wowEredarGranted)syncEredarResistance(c);
     c.sadv = [...new Set([...(c.sadv || []), ...traitSadv(c.traits)])];
   }
   return c;

@@ -294,6 +294,18 @@ function azerothSpecies(c,id){
   const entry=PC_RACES[edOf(c)]?.[c.race]?.catalogEntry;
   return edOf(c)==="2024"&&entry?.book===true&&entry.src==="wow"&&entry.id==="reference-wow-species-"+id;
 }
+const EREDAR_LINEAGES={
+  "Draenei":{res:"necrotic",track:{1:["Spare the Dying"],3:["Healing Word"],5:["Prayer of Healing"]}},
+  "Krokul":{res:"poison",track:{1:["Poison Spray"],3:["Ray of Sickness"],5:["Hold Person"]}},
+  "Lightforged":{res:"radiant",track:{1:["Sacred Flame"],3:["Guiding Bolt"],5:["Aid"]}},
+  "Man’ari":{res:"fire",track:{1:["Fire Bolt"],3:["Hellish Rebuke"],5:["Darkness"]}}
+};
+function eredarLineage(c){
+  if(!azerothSpecies(c,"draenei"))return "";
+  const raw=choiceOf(c,"Eredar Lineage")[0]||c.sub;
+  const name=String(raw||"").replace(/'/g,"’");
+  return Object.hasOwn(EREDAR_LINEAGES,name)?name:"";
+}
 function dracthyrNatural(c){return azerothSpecies(c,"dracthyr")&&c.wowVisage!==true;}
 function dracthyrGlide(c,feet){
   if(!dracthyrNatural(c)||c.death?.dead||COND_INCAP.some(key=>condOn(c,key))||!Number.isFinite(feet)||feet<0)return null;

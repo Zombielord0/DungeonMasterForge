@@ -90,6 +90,7 @@ function pcRecompute(c) {
   syncDragonbornBreath(c);
   syncSpeciesForm(c);
   if(revisedRavenloftSpecies(c,"reborn")||c.rthwEnduranceGranted)syncRebornEndurance(c);
+  if(azerothSpecies(c,"draenei")||c.wowEredarGranted)syncEredarResistance(c);
   if(c.active?.["Symbiotic Entity"]&&!sporesActive(c))endSymbioticEntity(c);
   if(c.active?.["Fighting Spirit"]&&(c.death?.dead||xgeFighterLevel(c,"Samurai")<3))delete c.active["Fighting Spirit"];
   if(c.samuraiDeathTurn&&(c.death?.dead||xgeFighterLevel(c,"Samurai")<18))endSamuraiDeathTurn(c);
