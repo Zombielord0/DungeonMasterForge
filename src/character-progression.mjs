@@ -157,8 +157,10 @@ export function gestaltBuildError(character) {
   const build = character.gestaltBuild;
   if (!isRecord(build)) return "A Gestalt build needs its choices.";
   const [classA, classB] = ["A", "B"].map(id => character.classTracks.find(t => t.id === id).classes[0].classId);
-  const abilities = build.abilities, method = ABILITY_METHODS[abilities?.method];
-  if (!method || character.gestaltOptions?.abilityScoreMethod !== abilities.method) return "Choose an ability score method.";
+  const abilities = build.abilities;
+  if (!isRecord(abilities) || !Object.hasOwn(ABILITY_METHODS, abilities.method) ||
+      character.gestaltOptions?.abilityScoreMethod !== abilities.method) return "Choose an ability score method.";
+  const method = ABILITY_METHODS[abilities.method];
   const base = abilities.base, bonus = abilities.bonus;
   if (!isRecord(base) || !isRecord(bonus) || !ABILITIES.every(a => Number.isInteger(base[a]) && Number.isInteger(bonus[a]))) {
     return "Assign every ability score.";
@@ -167,6 +169,15 @@ export function gestaltBuildError(character) {
   if (method.array && !sameValues(values, method.array)) return "Use each array score once.";
   if (method.budget && pointBuyCost(base) > method.budget) return `Spend no more than ${method.budget} points (scores 8 to 15).`;
   if (abilities.method === "rolled" && !values.every(v => v >= 3 && v <= 18)) return "Rolled scores are 3 to 18.";
+  // Kept dice: six rolls of four d6, whose three highest make the six scores.
+  if (abilities.rolls !== undefined) {
+    const rolls = abilities.rolls, die = d => Number.isInteger(d) && d >= 1 && d <= 6;
+    if (abilities.method !== "rolled" || !Array.isArray(rolls) || rolls.length !== 6 ||
+        !rolls.every(r => Array.isArray(r) && r.length === 4 && r.every(die)) ||
+        !sameValues(rolls.map(r => [...r].sort((x, y) => y - x).slice(0, 3).reduce((s, d) => s + d, 0)), values)) {
+      return "The rolled dice don't match the scores.";
+    }
+  }
   const ups = ABILITIES.map(a => bonus[a]).filter(v => v !== 0).sort();
   if (!ABILITIES.every(a => bonus[a] >= 0 && bonus[a] <= 2) || !(sameValues(ups, [1, 2]) || sameValues(ups, [1, 1, 1]))) {
     return "Background increases are +2 and +1, or +1 to three scores.";

@@ -6,8 +6,13 @@ const CB = { on: false, step: 0, ed: "2024", race: "", sub: "", cls: "", bg: "",
   gestalt: false, variant: "balanced", clsB: "", subA: "", subB: "", gPick: "A", gMethod: "point-buy-32", gSaves: [], equip: "A", pb: null, editId: null };
 const CB_STEPS = ["Race", "Class", "Background", "Abilities", "Skills", "Details"];
 const cbSteps = () => CB.gestalt ? GB_STEPS : CB_STEPS;
+/* Standard and Gestalt use different score pools (the enhanced array, point buy): never carry one into the other. */
+function cbPoolMode() {
+  const mode = CB.gestalt ? "gestalt" : "standard";
+  if (CB.poolMode !== mode) { CB.pool = null; CB.assignIdx = {}; CB.rolls = null; CB.poolMode = mode; }
+}
 function cbStart() { CB.on = true; CB.step = 0; CB.ed = currentSourceRules()?.edition || CB.ed; CB.editId = null;
-  gbStart(CB.gestalt && CB.ed === "2024"); if (CB.gestalt) gbReset();
+  gbStart(CB.gestalt && CB.ed === "2024"); if (CB.gestalt) gbReset(); cbPoolMode();
   if (!campaignRaceChoices(CB.ed).includes(CB.race)) { CB.race = ""; CB.sub = ""; }
   else if (!campaignLineageChoices(CB.ed, CB.race).includes(CB.sub)) CB.sub = "";
   if (!campaignClassChoices(CB.ed).includes(CB.cls)) CB.cls = "";
@@ -251,8 +256,8 @@ function cbCreate() {
   out.addEventListener("change", e => {
     if (!CB.on) return; const t = e.target;
     if (CB.gestalt && gbChange(t)) return;
-    if (t.hasAttribute("data-gbon")) { gbStart(t.checked); if (CB.gestalt) gbReset(); CB.step = 0; renderCB(); return; }
-    if (t.name === "cbEd") { CB.ed = currentSourceRules()?.edition || t.value; if (CB.ed !== "2024") gbStart(false); if (!campaignRaceChoices(CB.ed).includes(CB.race)) { CB.race = ""; CB.sub = ""; } else { if (!campaignLineageChoices(CB.ed, CB.race).includes(CB.sub)) CB.sub = campaignLineageChoices(CB.ed, CB.race)[0] || ""; } if (CB.ed === "2024") CB.bonus = "flex"; renderCB(); }
+    if (t.hasAttribute("data-gbon")) { gbStart(t.checked); if (CB.gestalt) gbReset(); cbPoolMode(); CB.step = 0; renderCB(); return; }
+    if (t.name === "cbEd") { CB.ed = currentSourceRules()?.edition || t.value; if (CB.ed !== "2024") { gbStart(false); cbPoolMode(); } if (!campaignRaceChoices(CB.ed).includes(CB.race)) { CB.race = ""; CB.sub = ""; } else { if (!campaignLineageChoices(CB.ed, CB.race).includes(CB.sub)) CB.sub = campaignLineageChoices(CB.ed, CB.race)[0] || ""; } if (CB.ed === "2024") CB.bonus = "flex"; renderCB(); }
     else if (t.name === "cbMethod") { CB.method = t.value; if (CB.method === "array") { CB.pool = [15, 14, 13, 12, 10, 8]; CB.assignIdx = {}; CB.rolls = null; } else if (CB.method === "roll") { CB.pool = null; CB.assignIdx = {}; CB.rolls = null; } renderCB(); }
     else if (t.name === "cbBonus") { CB.bonus = t.value; renderCB(); }
     else if (t.name === "cbSpread") { CB.bgSpread = t.value; renderCB(); }

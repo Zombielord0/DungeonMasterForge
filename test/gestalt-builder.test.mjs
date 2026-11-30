@@ -93,6 +93,24 @@ test("a legal build passes; tampered builds are rejected", () => {
   })), "");
 });
 
+test("rolled dice and method names can't be smuggled in (security review, 2026-11-30)", () => {
+  const rolled = c => {
+    c.gestaltOptions.abilityScoreMethod = c.gestaltBuild.abilities.method = "rolled";
+    c.gestaltBuild.abilities.base = { str: 15, dex: 12, con: 14, int: 15, wis: 10, cha: 8 };
+  };
+  const dice = [[6, 5, 4, 1], [4, 4, 4, 2], [5, 5, 4, 3], [6, 6, 3, 1], [4, 3, 3, 3], [3, 3, 2, 1]]; // 15, 12, 14, 15, 10, 8
+  assert.equal(gestaltRecordError(withBuild(c => { rolled(c); c.gestaltBuild.abilities.rolls = dice; })), "");
+  assert.equal(gestaltRecordError(withBuild(rolled)), "");
+  for (const rolls of [[["<img src=x onerror=alert(1)>"]], dice.slice(0, 5), [...dice.slice(0, 5), [7, 6, 6, 6]], [...dice.slice(0, 5), [6, 6, 6, 6]], "4d6"]) {
+    assert.notEqual(gestaltRecordError(withBuild(c => { rolled(c); c.gestaltBuild.abilities.rolls = rolls; })), "", JSON.stringify(rolls));
+  }
+  assert.notEqual(gestaltRecordError(withBuild(c => { c.gestaltBuild.abilities.rolls = dice; })), "", "dice only belong to rolled scores");
+  assert.notEqual(gestaltRecordError(withBuild(c => {
+    c.gestaltOptions.abilityScoreMethod = c.gestaltBuild.abilities.method = "constructor";
+    c.gestaltBuild.abilities.base = { str: 30, dex: 30, con: 30, int: 30, wis: 30, cha: 30 };
+  })), "");
+});
+
 test("Phase 1 records without a build stay valid", () => {
   assert.equal(gestaltRecordError(fixture), "");
 });

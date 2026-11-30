@@ -132,6 +132,9 @@ const server = http.createServer((req, res) => {
   await p.click('label.opt:has(input[name=pcMode][value="custom"])');
   await p.click("#pcForgeBtn");
   check("with Gestalt off, Custom step by step is the old six-step builder", (await steps()).join() === "Race,Class,Background,Abilities,Skills,Details", (await steps()).join());
+  // code review 2026-11-30: the Gestalt build above used the enhanced array; Standard must still get the standard array
+  const pool = await p.evaluate(() => { Object.assign(CB, { race: "Dwarf", cls: "Fighter", bg: "Sage", method: "array" }); CB.step = 3; cbEnter(); renderCB(); return { pool: CB.pool, assigned: Object.keys(CB.assignIdx).length, rolls: CB.rolls }; });
+  check("the Standard builder doesn't inherit the Gestalt build's scores", JSON.stringify(pool.pool) === "[15,14,13,12,10,8]" && pool.assigned === 0 && !pool.rolls, JSON.stringify(pool));
   await out("[data-cbquit]").click();
 
   // phones: no sideways scrolling on the busiest steps

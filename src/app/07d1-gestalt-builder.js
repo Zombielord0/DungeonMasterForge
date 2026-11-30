@@ -114,7 +114,7 @@ function gbRecord() {
     classTracks: [track("A"), track("B")],
     gestaltOptions: { allowMulticlassing: false, abilityScoreMethod: CB.gMethod, startingEquipmentTrack: CB.equip },
     gestaltBuild: {
-      abilities: { method: CB.gMethod, base: gbBase(), bonus: gbBonus(), ...(CB.rolls ? { rolls: CB.rolls.map(x => x.d) } : {}) },
+      abilities: { method: CB.gMethod, base: gbBase(), bonus: gbBonus(), ...(CB.gMethod === "rolled" && CB.rolls ? { rolls: CB.rolls.map(x => x.d) } : {}) },
       saves: gbSaves(), skills: [...CB.skills], speciesSkill: cbSpeciesSkill() || undefined, bgGold50: !!CB.bgGold50 || undefined,
     },
   };
@@ -179,7 +179,7 @@ function gbBodyAbilities() {
     body = `<div class="cb-abil">${AB.map(a => `<label class="lbl">${AB_FULL[a]}<input type="number" min="8" max="15" data-gbpb="${a}" value="${base[a]}"></label>`).join("")}</div>
       <p class="hint">Points spent: <span class="cb-count ${spent > m.budget ? "over" : ""}" data-gbspent>${spent} / ${m.budget}</span>. Scores 8 to 15 before background increases; 14 costs 7 and 15 costs 9.</p>`;
   } else {
-    if (CB.gMethod === "rolled") body += `<div class="row" style="margin-bottom:10px"><button class="btn" type="button" data-cbroll style="flex:0 0 auto">🎲 Roll 4d6, drop lowest</button>${CB.rolls ? `<span class="hint" style="margin:0">${CB.rolls.map(x => `[${x.d.join(",")}]→${x.t}`).join("  ")}</span>` : `<span class="hint" style="margin:0">Roll a pool of six scores, then assign them.</span>`}</div>`;
+    if (CB.gMethod === "rolled") body += `<div class="row" style="margin-bottom:10px"><button class="btn" type="button" data-cbroll style="flex:0 0 auto">🎲 Roll 4d6, drop lowest</button>${CB.rolls ? `<span class="hint" style="margin:0">${esc(CB.rolls.map(x => `[${x.d.join(",")}]→${x.t}`).join("  "))}</span>` : `<span class="hint" style="margin:0">Roll a pool of six scores, then assign them.</span>`}</div>`;
     if (CB.pool) body += `<div class="cb-abil">${AB.map(a => `<label class="lbl">${AB_FULL[a]}<select data-cbassign="${a}"><option value="">—</option>${CB.pool.map((v, i) => `<option value="${i}" ${CB.assignIdx[a] === i ? "selected" : ""} ${CB.assignIdx[a] !== i && Object.entries(CB.assignIdx).some(([k, j]) => k !== a && j === i) ? "disabled" : ""}>${v}</option>`).join("")}</select></label>`).join("")}</div>
       <div class="row" style="margin-top:10px"><button class="btn sm" type="button" data-gbauto style="flex:0 0 auto">Auto-assign for ${esc(CB.cls)} / ${esc(CB.clsB)}</button><button class="btn sm" type="button" data-cbclear style="flex:0 0 auto">Clear</button></div>`;
   }
@@ -255,12 +255,13 @@ function gbEdit(c) {
     cls: A.classId, clsB: B.classId, subA: gbSubclassName(A.subclassId), subB: gbSubclassName(B.subclassId), gPick: "A",
     gMethod: ab.method, gSaves: b.saves.length === 2 ? [...b.saves] : [], skills: new Set(b.skills), speciesSkill: b.speciesSkill,
     equip: c.gestaltOptions.startingEquipmentTrack, bgGold50: !!b.bgGold50, name: c.name || "", gender: c.gender || "male", align: c.align || "True neutral",
-    bonus: "flex", assignIdx: {}, rolls: null, pool: null, pb: { ...ab.base } });
+    bonus: "flex", assignIdx: {}, rolls: null, pool: null, poolMode: "gestalt", pb: { ...ab.base } });
   const m = GP.ABILITY_METHODS[ab.method];
   if (m.array || ab.method === "rolled") {
     CB.pool = AB.map(a => ab.base[a]);
     AB.forEach((a, i) => CB.assignIdx[a] = i);
-    if (ab.method === "rolled" && Array.isArray(ab.rolls)) CB.rolls = ab.rolls.map(d => ({ d, t: [...d].sort((x, y) => y - x).slice(0, 3).reduce((s, v) => s + v, 0) }));
+    /* the record check has verified the dice; Number() keeps anything else out of the page regardless */
+    if (ab.method === "rolled" && Array.isArray(ab.rolls)) CB.rolls = ab.rolls.map(r => { const d = r.map(Number); return { d, t: [...d].sort((x, y) => y - x).slice(0, 3).reduce((s, v) => s + v, 0) }; });
   }
   const ups = AB.filter(a => ab.bonus[a]);
   if (ups.length === 3) CB.bgSpread = "111"; else { CB.bgSpread = "21"; CB.plus2 = ups.find(a => ab.bonus[a] === 2); CB.plus1 = ups.find(a => ab.bonus[a] === 1); }
