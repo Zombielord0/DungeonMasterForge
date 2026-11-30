@@ -1005,28 +1005,46 @@ function compRule(c, kind, ed) {
     : { test: m => m.type === "beast" && m.cr === 0, text: "Find Familiar (2024): any beast of challenge rating 0." };
   return { test: m => STEEDS_2014.includes(m.n), text: "Find Steed: warhorse, pony, camel, elk or mastiff." };
 }
-function compFind(x) { bsLoad(); return (BS.data[x.ed] || []).find(m => m.n === x.n) || null; }
+// New companions retain the complete printing identity; ambiguous legacy names are not substituted.
+function compResolve(x,pool) {
+  const matches=pool.filter(m=>m.n===x.n&&
+    (x.monsterRef?bsPrintingRef(m,x.ed)===x.monsterRef:
+      x.src!==undefined?(m.src||"")===(x.src||""):true));
+  return matches.length===1?matches[0]:null;
+}
+function compFind(x) { bsLoad(); return compResolve(x,BS.data[x.ed]||[]); }
+function compMatches(x,m,ed,pool) {
+  return x.ed===ed&&compResolve(x,pool)===m;
+}
+function compSubtitle(x,m) {
+  return [x.n,(x.ed==="custom"?"custom":x.ed)+" rules",m?.src?dmBook(m.src).name:m?"SRD":"",m?"CR "+crLabel(m.cr):"",m?"AC "+m.ac:"",m?.speed].filter(Boolean).join(" · ");
+}
+function compStatHTML(x,m) {
+  return m?`<details class="comp-sb"><summary>Stat block</summary>${bsSbHTML(m,x.ed)}</details>`:
+    '<p class="hint" data-comp-stat>Exact stat block unavailable or ambiguous. Existing HP and notes are preserved; check the source before choosing a replacement.</p>';
+}
 function compSectionHTML(c) {
   const kinds = compKinds(c), list = c.companions || [];
   if (!kinds.length && !list.length) return "";
   const card = x => {
     const m = compFind(x);
-    if (!m && !extraMonstersReady) dmLoadExtraMonsters().then(loaded => {
+    if (!extraMonstersReady && (!m || !x.monsterRef)) dmLoadExtraMonsters().then(loaded => {
       if (!loaded || rosterCur()?.id !== c.id) return;
       const row = $(`[data-comp-card="${CSS.escape(x.id)}"]`);
       const monster = compFind(x);
-      const placeholder = row?.querySelector("[data-comp-stat]");
-      if (!placeholder || !monster) return;
-      $(".comp-sub", row).append(` · CR ${crLabel(monster.cr)} · AC ${monster.ac} · ${monster.speed}`);
-      placeholder.outerHTML = `<details class="comp-sb"><summary>Stat block</summary>${bsSbHTML(monster, x.ed)}</details>`;
+      if (!row) return;
+      const placeholder = row.querySelector("[data-comp-stat], .comp-sb");
+      if (!placeholder) return;
+      $(".comp-sub",row).textContent=compSubtitle(x,monster);
+      placeholder.outerHTML=compStatHTML(x,monster);
     });
     return `<div class="comp-card" data-comp-card="${esc(x.id)}">
       <div class="comp-top"><input type="text" class="comp-nick" data-comp="nick" data-cid="${esc(x.id)}" value="${esc(x.nick || "")}" placeholder="${esc(x.n)}" aria-label="Name for this ${esc(COMP_KIND[x.kind] || "companion")}">
         <span class="tag">${esc(COMP_KIND[x.kind] || "Companion")}</span><button class="icon-btn" type="button" data-cdel="${esc(x.id)}" title="Remove ${esc(x.nick || x.n)}">✕</button></div>
-      <div class="muted comp-sub">${esc(x.n)} · ${x.ed === "custom" ? "custom" : x.ed} rules${m ? ` · CR ${crLabel(m.cr)} · AC ${m.ac} · ${esc(m.speed)}` : ""}</div>
+      <div class="muted comp-sub">${esc(compSubtitle(x,m))}</div>
       <div class="row comp-hp"><label>HP <input type="number" min="0" data-comp="hp" data-cid="${esc(x.id)}" value="${esc(x.hp)}" aria-label="Current hit points"></label><span class="muted">/ ${esc(x.max)}</span>
         <input type="text" data-comp="notes" data-cid="${esc(x.id)}" value="${esc(x.notes || "")}" placeholder="Notes: tricks, conditions, where it is…" aria-label="Notes"></div>
-      ${m ? `<details class="comp-sb"><summary>Stat block</summary>${bsSbHTML(m, x.ed)}</details>` : `<p class="hint" data-comp-stat>This creature's stat block isn't in the Forge's data.</p>`}
+      ${compStatHTML(x,m)}
     </div>`;
   };
   return `<div class="sec" id="rcComp"><div class="sec-h"><h3>Companions &amp; Wild Shape</h3><span class="sp"></span>${kinds.length ? `<button class="btn sm" type="button" data-ra="comp">✦ Find a beast</button>` : ""}</div>
@@ -1047,9 +1065,9 @@ function renderCompList(c) {
   const rule = compRule(c, kind, ed), q = $("#rcCompQ").value.trim().toLowerCase();
   $("#rcCompRule").textContent = rule.text;
   const list = (BS.data[ed] || []).filter(m => !monsterReferenceOnly(m) && (all ? m.type === "beast" : rule.test(m)) && (!q || m.n.toLowerCase().includes(q))).sort((a, b) => a.cr - b.cr || a.n.localeCompare(b.n));
-  const have = new Set((c.companions || []).filter(x => x.kind === kind && x.ed === ed).map(x => x.n));
-  box.innerHTML = list.length ? list.slice(0, 120).map(m => `<div class="prep-row"><details><summary><b>${esc(m.n)}</b> <span class="muted">CR ${crLabel(m.cr)} · ${esc(cap1(m.size))} · AC ${m.ac} · ${m.hp} HP · ${esc(m.speed)}</span></summary>${bsSbHTML(m, ed)}</details>
-      <button type="button" class="btn sm ${have.has(m.n) ? "" : "primary"}" data-cadd="${esc(m.n)}" style="flex:0 0 auto">${have.has(m.n) ? "✓ Added" : "+ Add"}</button></div>`).join("")
+  const pool=BS.data[ed]||[], have=new Set((c.companions||[]).filter(x=>x.kind===kind&&x.ed===ed).map(x=>compResolve(x,pool)).filter(Boolean).map(m=>bsPrintingRef(m,ed)));
+  box.innerHTML = list.length ? list.slice(0, 120).map(m => `<div class="prep-row"><details><summary><b>${esc(m.n)}</b> <span class="muted">CR ${crLabel(m.cr)} · ${esc(cap1(m.size))} · AC ${m.ac} · ${m.hp} HP · ${esc(m.speed)} · ${esc(m.src?dmBook(m.src).name:"SRD")}${m.page!=null?" · p. "+esc(m.page):""}</span></summary>${bsSbHTML(m, ed)}</details>
+      <button type="button" class="btn sm ${have.has(bsPrintingRef(m,ed)) ? "" : "primary"}" data-cadd="${esc(m.n)}" data-comp-printing="${esc(bsPrintingRef(m,ed))}" style="flex:0 0 auto">${have.has(bsPrintingRef(m,ed)) ? "✓ Added" : "+ Add"}</button></div>`).join("")
     + (list.length > 120 ? `<p class="hint">Showing 120 of ${list.length}. Narrow the search to see more.</p>` : "")
     : `<p class="muted" style="margin:8px 0">No beasts match. Try the other rules edition or clear the search.</p>`;
 }
@@ -1078,11 +1096,14 @@ function renderCompList(c) {
     }
     const add = e.target.closest("[data-cadd]");
     if (add) {
-      const kind = $("#rcCompKind").value, ed = $("#rcCompEd").value, m = (BS.data[ed] || []).find(x => x.n === add.dataset.cadd && !monsterReferenceOnly(x)); if (!m) return;
+      const kind = $("#rcCompKind").value, ed = $("#rcCompEd").value, pool=BS.data[ed]||[], m=compResolve({n:add.dataset.cadd,ed,monsterRef:add.dataset.compPrinting},pool);
+      if (!m || monsterReferenceOnly(m)) return;
+      if (!$("#rcCompAll").checked && !compRule(c,kind,ed).test(m)) return;
+      if ($("#rcCompAll").checked && m.type!=="beast") return;
       c.companions = c.companions || [];
-      const same = c.companions.findIndex(x => x.kind === kind && x.ed === ed && x.n === m.n);
+      const same = c.companions.findIndex(x => x.kind === kind && compMatches(x,m,ed,pool));
       if (same >= 0) c.companions.splice(same, 1);
-      else c.companions.push({ id: uid("cmp"), kind, ed, n: m.n, nick: "", hp: m.hp, max: m.hp, notes: "" });
+      else c.companions.push({ id: uid("cmp"), kind, ed, n: m.n, src:m.src||"", monsterRef:bsPrintingRef(m,ed), nick: "", hp: m.hp, max: m.hp, notes: "" });
       pcPersist();
       const keep = { q: $("#rcCompQ").value, kind, ed, all: $("#rcCompAll").checked };
       renderRosterMain();
