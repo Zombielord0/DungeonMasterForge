@@ -356,6 +356,7 @@ spFiltersSync();
       const key=comp.dataset.companionKey,op=comp.dataset.companionOp;if(!Object.hasOwn(SUB_COMPANIONS,key))return;
       let msg="";
       if(op==="summon")msg=companionSummon(c,key,$('[data-companion-form="'+key+'"]',main)?.value,$('[data-companion-pay="'+key+'"]',main)?.value);
+      else if(op==="confirmPrinting"&&key==="beast14")msg=companionConfirmLegacyForm(c,$('[data-companion-form="beast14"]',main)?.value);
       else if(op==="revive")msg=companionRevive(c,key,$('[data-companion-revive="'+key+'"]',main)?.value,$('[data-companion-recent="'+key+'"]',main)?.checked);
       else if(op==="finish")msg=companionFinishRevive(c,key);
       else if(op==="dismiss"&&["drake","wildfire"].includes(key)&&c.subCompanions){delete c.subCompanions[key];msg="Summon ended.";}
