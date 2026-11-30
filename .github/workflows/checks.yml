@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 concurrency:
   group: checks-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   checks:
     runs-on: ubuntu-latest

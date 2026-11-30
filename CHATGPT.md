@@ -10,6 +10,10 @@
 - Preserve concurrent changes, user data, homebrew, permissions, encounter behavior, offline support, and saved-character compatibility. Never force-push.
 - Add a unique player-facing NEWS entry in src/app/18-news.js when shipping user-visible behavior changes. Owner uses Windows; provide PowerShell-compatible commands.
 
+## Serial cumulative regression gate (owner decision: November 30, 2026)
+
+Before any push to the active PR that triggers the cumulative Checks workflow, inspect all recent PR Checks runs, not only the current head. If any run is queued, pending, waiting or in progress, do not update the branch, rerun jobs or dispatch another cumulative check. Continue isolated review, targeted local tests or prepare an unpublished candidate; publish one coherent corrective batch only once the previous run has completed. Recheck the branch and workflow state immediately before a non-forced push. Treat unavailable status as a blocker. Never cancel an active run to make room for a new one. Coordinate this gate across all development sessions and regression automation. A failed completed run allows a corrective batch; passing results are still required for certification. GitHub workflow concurrency must not cancel in-progress checks.
+
 ## ChatGPT quality gates
 
 1. Self-review the actual changes before pushing: correctness, edition and printing identity, dependencies, persistence, migration, edge cases, and regressions. For security-sensitive changes, inspect authorization, injection, exposure, storage, and failure paths. Do not label self-review independent review.

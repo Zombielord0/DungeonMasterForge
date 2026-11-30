@@ -521,10 +521,10 @@ function openInventoryDetails(c, i, trigger) {
     refresh();if(result)toast("Staff destroyed. Retributive Strike recorded with "+result.charges+" charges.");
   });
   $("[data-item-daily-init]",dialog)?.addEventListener("click",()=>{
-    const used=$("[data-item-daily-start]",dialog).filter(x=>x.checked).map(x=>x.dataset.itemDailyStart);
+    const used=$$("[data-item-daily-start]",dialog).filter(x=>x.checked).map(x=>x.dataset.itemDailyStart);
     if(itemDailyInitialize(i,resourceItem(),used))refresh();
   });
-  $("[data-item-daily-use]",dialog).forEach(b=>b.addEventListener("click",async()=>{
+  $$("[data-item-daily-use]",dialog).forEach(b=>b.addEventListener("click",async()=>{
     const ref=resourceItem(),q=itemDailyContract(ref),s=itemDailyState(i,ref),id=b.dataset.itemDailyUse,label=q?.abilities.find(([k])=>k===id)?.[1];
     if(!s||!label||s.used.includes(id)||!inventoryEffectActive(i,ref))return;
     if(!await confirmItem("Record daily item ability?",label+" — confirm its trigger and resolve the effect at the table. Only this property's daily use is spent.","Record use"))return;
@@ -572,7 +572,7 @@ function openInventoryDetails(c, i, trigger) {
     pcRecompute(live);pcPersist();
     renderRosterMain();
     const fresh=rosterCur(),freshItem=fresh?.inv?.find(x=>x.id===i.id);
-    const nextTrigger = $("[data-item-details]", $("#rosterMain")).find(b => b.dataset.itemDetails === i.id);
+    const nextTrigger = $$("[data-item-details]", $("#rosterMain")).find(b => b.dataset.itemDetails === i.id);
     if(fresh?.id===live.id&&freshItem)openInventoryDetails(fresh,freshItem,nextTrigger);
     $("[data-item-base]", dialog)?.focus();
   });
