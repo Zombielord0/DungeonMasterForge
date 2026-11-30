@@ -468,7 +468,7 @@ function ritualCastingSources(c,sp,ed,quick=false){
   if(!sp?.ri||!sp.l||ed!==edOf(c)||sp.referenceOnly||sp.pend)return [];
   if(quick&&ed!=="2024")return [];
   const grants=spellPreparationSources(c,sp.n,ed), classes=pcCastClasses(c), sources=[];
-  const classRitual=k=>ed==="2024"||LEGACY_RITUAL_CLASSES.has(baseClassOf(k.cls));
+  const classRitual=k=>ed==="2024"||LEGACY_RITUAL_CLASSES.has(baseClassOf(k.cls))||(baseClassOf(k.cls)==="Warlock"&&ancientSecretsActive(c));
   const eligible=k=>k.max>=sp.l&&spellClassListEligible(c,sp,ed,k);
   const manual=(c.prepared||[]).some(p=>!p.bookGrant&&!p.src&&p.ed===ed&&p.n===sp.n);
   const add=g=>{if(!sources.some(x=>x.kind===g.kind&&x.name===g.name&&x.cls===g.cls&&x.feature===g.feature))sources.push(g);};
@@ -516,11 +516,15 @@ function spellCaster(c, sp, how, ed = edOf(c), selected) {
   const source = sources.find(g => how && g.free === how) || options.find(o=>o.key===selected)?.source
     || eligible.find(g => own.some(x => x.cls === g.cls))
     || eligible.find(g => g.kind === "feat" && !g.ritualOnly && !g.slotClass) || eligible[0];
+  if(how==="ritual"&&source?.ritualBook&&source.kind==="class"){
+    const ab=source.ab||"cha";
+    return {cls:source.cls||source.name,ab,dc:8+c.prof+c.mods[ab],atk:c.prof+c.mods[ab],ritualBook:true};
+  }
   if (source?.kind === "species" || source?.kind === "feat" || source?.kind==="subclass"&&source.innate&&source.ab) {
     const ab = source.ab || (source.name === "Aasimar" ? "cha" : speciesSpellAbility(c));
     const traitCast=source.free&&how===source.free;
     const usePsionics=source.psionic&&(traitCast||sp.l===0&&how==="free");
-    return { cls: source.name, ab, dc: 8 + c.prof + c.mods[ab], atk: c.prof + c.mods[ab],
+    return { cls: source.name, ab, dc: 8 + c.prof + c.mods[ab], atk: c.prof + c.mods[ab], ...(how==="ritual"&&source.ritualBook?{ritualBook:true}:{}), ...(source.legacyRitualAbilityUnspecified?{legacyRitualAbilityUnspecified:true}:{}),
       ...(source.kind==="feat"&&source.name==="Telekinetic"&&sp.n==="Mage Hand"?{telekineticHand:true,telekineticRange:ed==="2024"?60:30}:{}),
       ...(source.kind==="feat"&&source.name==="Telepathic"&&sp.n==="Detect Thoughts"&&traitCast?{telepathicFree:true}:{}),
       ...(source.kind==="species"&&source.book==="lfl"&&source.feature==="Cold Fire Magic"&&sp.n==="Flame Blade"?{coldFireBlade:true}:{}),
@@ -663,6 +667,8 @@ function startColdFireBlade(c,caster,slot){
 }
 function sourceCastNotes(caster,sp){
   const notes=[];
+  if(caster.ritualBook)notes.push("Confirm the appropriate ritual book is in hand; normal components and ritual casting time apply.");
+  if(caster.legacyRitualAbilityUnspecified)notes.push("Legacy subclass feature does not specify a spellcasting ability; resolve any ability-dependent effect with the DM.");
   if(caster.telekineticHand)notes.push("Telekinetic Mage Hand: no verbal or somatic components; optionally invisible. "+(caster.telekineticRange===60?"Range and maximum distance 60 ft.":"Confirm any legacy additional range at the table."));
   if(caster.telepathicFree)notes.push("Telepathic free Detect Thoughts: no spell components required.");
   if(caster.psionic){
