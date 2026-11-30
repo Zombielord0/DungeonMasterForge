@@ -1119,11 +1119,18 @@ function encOrder(c, e) {
     .map(m=>({key:m.id,name:m.name,init:row.init,foe:true,ally:true,down:m.hp<=0}))]);
 }
 function campaignBestiaryEntryAllowed(c, b) {
+  if (monsterReferenceOnly(b) || monsterReferenceOnly(b.statBlock)) return false;
   const rules = normalizeSourceRules(c.sourceRules);
-  if (!rules) return true;
-  if (b.ed === "custom" || !b.ed) return rules.homebrew;
-  const source = b.src || dmData("monsterData")[b.ed]?.find(m => m.n === b.name || b.name === `${m.n} (${b.ed})`)?.src;
-  return rules.edition === b.ed && sourceAllowed(rules, source, false);
+  if (b.ed === "custom" || !b.ed) return !rules || rules.homebrew;
+  const pool=dmData("monsterData")[b.ed]||[];
+  const resolved=bsSavedPrinting(b,pool,b.ed);
+  if(monsterReferenceOnly(resolved)) return false;
+  // Old campaign copies may predate content-status metadata. A summary source
+  // must resolve to an approved printing before it can be added again.
+  const source=b.src||resolved?.src;
+  if(source&&dmBook(source)?.lic==="reference"&&!resolved?.recoveryId) return false;
+  if(b.monsterRef&&!resolved&&source&&extraMonstersReady) return false;
+  return !rules || rules.edition===b.ed&&sourceAllowed(rules,source,false);
 }
 function encounterCatalog(c) {
   const rules = normalizeSourceRules(c.sourceRules);
@@ -1134,7 +1141,7 @@ function encCard(c, e) {
   const M = encMath(c, e), order = encOrder(c, e);
   const hpPct = m => Math.max(0, Math.min(100, Math.round(m.hp / (m.max || 1) * 100)));
   const catalog = encounterCatalog(c);
-  const opts = MON.map(m => m[0]).concat(VSTAT.map(v => v[0])).filter((n, i, a) => a.indexOf(n) === i && (!catalog || catalog.has(n))).sort((a, b) => monCR(a) - monCR(b) || a.localeCompare(b));
+  const opts = MON.map(m => m[0]).concat(VSTAT.map(v => v[0])).filter((n, i, a) => a.indexOf(n) === i && (!catalog || catalog.has(n)) && !(c.bestiary||[]).some(b=>b.name===n&&!campaignBestiaryEntryAllowed(c,b))).sort((a, b) => monCR(a) - monCR(b) || a.localeCompare(b));
   const mine = (c.bestiary || []).filter(b => campaignBestiaryEntryAllowed(c, b));
   const guide = encGuide(c, e);
   const fighting = e.status === "Active" && (e.round || 0) > 0 && e.enemies.some(m => m.init !== "" && m.init !== null);
@@ -1538,6 +1545,7 @@ async function encClick(ev) {
     const catalog = encounterCatalog(c), entry = campaignCreature(c, nm);
     const stored = entry && campaignBestiaryEntryAllowed(c, entry) ? entry : null;
     const monster = catalog?.get(nm);
+    if (entry && !stored) { toast("That saved creature is outside the current source or completeness rules. Choose a verified printing."); return; }
     if (!stored && (catalog ? !monster : ![...MON, ...VSTAT].some(m => m[0] === nm))) return;
     const have = e.enemies.filter(x => x.stat === nm && !x.boss).length;
     const rows = makeEnemies([{ name: nm, stat: nm, cr: monster?.cr ?? monCR(nm), count: n, boss: false }], stored ? c : undefined);
