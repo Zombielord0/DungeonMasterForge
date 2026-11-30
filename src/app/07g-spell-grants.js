@@ -409,17 +409,29 @@ function recordSpellGrant(grants, ed, spell, catalogSpell, source, details = {})
   }
 }
 
+// Use only the declared spell level/source for verified grant tracks; incomplete
+// matching records stay references, and conflicting printings require review.
+function constrainedGrantSpell(ed,name,level,book){
+  spLoad();
+  const norm=x=>String(x).toLowerCase().replaceAll("’","'");
+  const matches=(SP.data[ed]||[]).filter(s=>!s.hb&&!s.pend&&!s.shadow&&!s.srdSpell&&
+    (!s.ed||s.ed==="both"||s.ed===ed)&&s.l===level&&(!book||(s.src||"srd")===book)&&
+    [s.n,...(s.aliases||[])].some(n=>norm(n)===norm(name)));
+  return matches.length===1?matches[0]:null;
+}
+
 function syncGrantedSpells(c) {
   const ed = edOf(c), grants = new Map();
   if(c.highElfCantripSwap&&!isRevisedHighElf(c))delete c.highElfCantripSwap;
   if(!revisedEberronSpecies(c,"khoravar"))delete c.efotaFeyGiftSwap;
-  const add = (track, level, source, details = () => ({}), referenceLevel, lookup = spellOf) => {
+  const add = (track, level, source, details = () => ({}), referenceLevel, lookup = spellOf, referenceBook) => {
     for (const [minimum, names] of Object.entries(track || {})) {
       if (!Array.isArray(names) || +minimum > level) continue;
       for (const name of names) {
-        const catalogSpell = lookup(ed, name);
-        const spell = catalogSpell || SPELL_GRANT_REFERENCES[name.toLowerCase()] ||
-          (Number.isInteger(referenceLevel)?{n:name,l:referenceLevel}:null);
+        const constrained = Number.isInteger(referenceLevel);
+        const candidate = constrained ? constrainedGrantSpell(ed,name,referenceLevel,referenceBook) : lookup(ed,name);
+        const catalogSpell = constrained && lookup !== spellOf && candidate && lookup(ed,name) !== candidate ? null : candidate;
+        const spell = catalogSpell || (constrained ? {n:name,l:referenceLevel} : SPELL_GRANT_REFERENCES[name.toLowerCase()]);
         if (!spell) continue;
         recordSpellGrant(grants, ed, spell, catalogSpell, source, details(spell));
       }
@@ -470,7 +482,7 @@ function syncGrantedSpells(c) {
       const key="Mystic Arcanum "+level,choice=CHOICES[key];
       if(lv>=2*level-1&&choice.n(c)){
         const selected=choiceOf(c,key).filter(n=>choice.opts(c).some(([id])=>id===n)).slice(0,1);
-        add({[2*level-1]:selected},lv,{...classSource,feature:"Mystic Arcanum"},()=>({free:"arcanum"+level,uses:1,recharge:"long",known:true,innate:true}));
+        add({[2*level-1]:selected},lv,{...classSource,feature:"Mystic Arcanum"},()=>({free:"arcanum"+level,uses:1,recharge:"long",known:true,innate:true}),level);
       }
     }
     if (baseClassOf(cls) === "Wizard") {
@@ -478,9 +490,10 @@ function syncGrantedSpells(c) {
         if (lv < level || !choiceOf(c, choice).length || (feature === "Spell Mastery" && ed !== "2024"&&!wizardBookActive(c))) continue;
         const candidates = CHOICES[choice].opts(c);
         const names = choiceOf(c, choice).filter(name => candidates.some(([id]) => id === name)).filter(name=>!(feature==="Spell Mastery"&&ed==="2014")||(c.prepared||[]).some(p=>p.ed===ed&&p.n===name&&!p.src)).slice(0, CHOICES[choice].n(c));
+        const spellLevel=feature==="Signature Spells"?3:choice.includes("1st level")?1:choice.includes("2nd level")?2:undefined;
         add({ [level]: names }, lv, { ...classSource, feature }, spell => ({
           free: "wizardSpell:" + encodeURIComponent(feature + "|" + spell.n), uses, recharge,
-        }));
+        }),spellLevel);
       }
     }
     const data = classData(ed, cls)?.hbx;
@@ -531,7 +544,7 @@ function syncGrantedSpells(c) {
     if (cls === "Cleric" && subclass === "Arcana Domain" && legacy && lv>=17) {
       for(const level of [6,7,8,9]){
         const key="Arcane Mastery "+level,rule=CHOICES[key],selected=choiceOf(c,key)[0];
-        if(rule.n(c)&&rule.opts(c).some(([id])=>id===selected))add({17:[selected]},lv,{...source,feature:"Arcane Mastery"});
+        if(rule.n(c)&&rule.opts(c).some(([id])=>id===selected))add({17:[selected]},lv,{...source,feature:"Arcane Mastery"},undefined,level);
       }
     }
     if(cls==="Fighter"&&subclass==="Arcane Archer"){
