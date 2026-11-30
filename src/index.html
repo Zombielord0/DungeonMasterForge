@@ -123,6 +123,13 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 <div id="fightBar" class="fight-bar" role="region" aria-label="Fight under way" hidden></div>
 <div id="mobileNav" class="mobile-nav" role="navigation" aria-label="Quick navigation">
   <div id="mobileNavLinks"></div>
+  <div id="sheetTableTabs" role="tablist" aria-label="Character sheet" hidden>
+    <button id="sheet-tab-play" class="btn" type="button" role="tab" data-sheet-tab="play" aria-controls="sheet-panel-play" aria-selected="true" tabindex="0">Play</button>
+    <button id="sheet-tab-spells" class="btn" type="button" role="tab" data-sheet-tab="spells" aria-controls="sheet-panel-spells" aria-selected="false" tabindex="-1">Spells</button>
+    <button id="sheet-tab-skills" class="btn" type="button" role="tab" data-sheet-tab="skills" aria-controls="sheet-panel-skills" aria-selected="false" tabindex="-1">Skills</button>
+    <button id="sheet-tab-gear" class="btn" type="button" role="tab" data-sheet-tab="gear" aria-controls="sheet-panel-gear" aria-selected="false" tabindex="-1">Gear</button>
+    <button id="sheet-tab-more" class="btn" type="button" role="tab" data-sheet-tab="more" aria-controls="sheet-panel-more" aria-selected="false" tabindex="-1">More</button>
+  </div>
   <button class="btn" type="button" id="mobileMore" aria-controls="fside">More</button>
 </div>
 
@@ -656,6 +663,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 <section class="view" id="view-roster">
   <div class="layout">
     <div class="card side" id="pcSide">
+      <button id="sheetToolsClose" class="btn sm" type="button" aria-label="Close character switcher" hidden>Close</button>
       <details id="rosterBox" name="character-tools" open>
         <summary>Your characters</summary>
         <div id="rosterList"></div>

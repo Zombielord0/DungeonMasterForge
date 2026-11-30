@@ -312,7 +312,7 @@ const server = http.createServer((req, res) => {
       const nav = await ph.evaluate(() => {
         document.body.classList.add("portal-dm"); // the DM's shortcuts include Compendium, the longest word
         mobileNavSync("roster");
-        return [...document.querySelectorAll("#mobileNav a, #mobileNav .btn")].map(a => { const r = document.createRange(); r.selectNodeContents(a); return { t: a.textContent.trim(), lines: new Set([...r.getClientRects()].map(x => Math.round(x.top))).size, over: a.scrollWidth > a.clientWidth }; });
+        return [...document.querySelectorAll("#mobileNav a, #mobileNav .btn")].filter(a => a.getClientRects().length).map(a => { const r = document.createRange(); r.selectNodeContents(a); return { t: a.textContent.trim(), lines: new Set([...r.getClientRects()].map(x => Math.round(x.top))).size, over: a.scrollWidth > a.clientWidth }; });
       });
       if (width === 390) {
         // UI review, phones: the sheet comes first; buttons are 44 px; the campaign comes before the list; the fight bar
@@ -332,7 +332,9 @@ const server = http.createServer((req, res) => {
         check("UI phone: the fight bar's Next turn moves to the next creature", moved.turn === 1 && /Goblin 2/.test(moved.bar), JSON.stringify(moved));
         await ph.goto(URL + "#roster"); await ph.waitForTimeout(200);
         const barGone = await ph.evaluate(() => document.querySelector("#fightBar").hidden);
-        await ph.click('#mobileNavLinks a[href="#tracker"]').catch(() => {}); await ph.waitForTimeout(400);
+        await ph.getByRole("button", { name: "Forge tools menu" }).tap();
+        await ph.locator("#fside").getByRole("link", { name: "Compendium" }).tap();
+        await ph.click('#mobileNavLinks a[href="#tracker"]'); await ph.waitForTimeout(400);
         const inView = await ph.evaluate(() => { const r = document.querySelector("#view-tracker .encard.live"); if (!r) return "none"; const b = r.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; });
         check("UI phone: the fight bar hides on other tabs, and the Encounter shortcut jumps to the fight", barGone && inView === true, JSON.stringify([barGone, inView]));
         // two Active encounters: the bar and its jump follow the one with a turn under way
@@ -346,10 +348,14 @@ const server = http.createServer((req, res) => {
         const jumped = await ph.evaluate(id => { const r = document.getElementById("enc-" + id).getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }, two);
         check("UI phone: with two Active encounters, the bar jumps to the fight it shows", jumped);
         await ph.evaluate(() => { const c = curCamp(); c.encounters = []; Store.save(c); });
-        // a character list the player opened stays open when they come back to the tab
-        await ph.goto(URL + "#roster"); await ph.waitForTimeout(200); if (!(await ph.evaluate(() => $("#rosterBox").open))) await ph.click("#rosterBox > summary"); /* the player opens the list */
-        await ph.evaluate(() => { location.hash = "#tracker"; }); await ph.waitForTimeout(200); await ph.evaluate(() => { location.hash = "#roster"; }); await ph.waitForTimeout(250); /* tab changes, as the app makes them */
-        check("UI phone: a character list the player opened stays open", await ph.evaluate(() => $("#rosterBox").open));
+        await ph.goto(URL + "#roster");
+        await ph.getByRole("button", { name: "Switch character" }).tap();
+        check("UI phone: the switcher opens the saved character list", await ph.locator("#rosterList").isVisible());
+        await ph.evaluate(() => { location.hash = "#tracker"; });
+        await ph.waitForSelector("#view-tracker.active");
+        await ph.evaluate(() => { location.hash = "#roster"; });
+        await ph.getByRole("button", { name: "Switch character" }).tap();
+        check("UI phone: the saved list is reachable after returning to the sheet", await ph.locator("#rosterList").isVisible());
       }
       // QA-7: the Tracker's encounter boxes are labelled, and the campaign name gets its own line
       await ph.goto(URL + "#tracker"); await ph.waitForFunction(() => typeof newEncounter === "function");

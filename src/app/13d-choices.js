@@ -853,7 +853,7 @@ function readinessHTML(c) {
   const checks = characterReadiness(c);
   const imported = Array.isArray(c.importReview) ? c.importReview.filter(value => typeof value === "string") : [];
   if (!checks.length && !imported.length) return "";
-  return `<section class="sec"><div class="sec-h"><h3>Character readiness</h3></div>
+  return `<section class="sec" data-table-readiness><div class="sec-h"><h3>Character readiness</h3></div>
     ${checks.length ? `<ul class="plain">${checks.map(([label, selector]) => `<li><button class="btn sm" type="button" data-readiness="${esc(selector)}">${esc(label)}</button></li>`).join("")}</ul>` : ""}
     ${imported.length ? `<details><summary>Review import differences</summary><ul>${imported.map(value => `<li>${esc(value)}</li>`).join("")}</ul><button class="btn sm" type="button" data-readiness-reviewed>Mark import reviewed</button></details>` : ""}</section>`;
 }

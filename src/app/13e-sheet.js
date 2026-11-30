@@ -11,7 +11,11 @@ function renderRoster() {
 function renderRosterTab() { renderRoster(); renderRosterMain(); }
 function renderRosterMain() {
   const c = rosterCur(), main = $("#rosterMain"), jumps = $("#sheetJumpLinks");
-  if (!c) { jumps.replaceChildren(); main.innerHTML = `<div class="card empty"><h2>A hero steps from the dark</h2><p>Forge a character: leave anything on Random, or lock in a race, class and level, and get a full 5e sheet. Or build one step by step, or import one from another app.</p><button class="btn primary" type="button" data-draft="forge">⚒ Forge a new character</button></div>`; return; }
+  restoreSheetFightReturn();
+  const tableState = sheetTableState(main, c);
+  const previousTable = $("#sheetTablePanels", main);
+  if (previousTable && previousTable.dataset.character !== c?.id) setSheetSwitcher(false, false);
+  if (!c) { jumps.replaceChildren(); main.innerHTML = `<div class="card empty"><h2>A hero steps from the dark</h2><p>Forge a character: leave anything on Random, or lock in a race, class and level, and get a full 5e sheet. Or build one step by step, or import one from another app.</p><button class="btn primary" type="button" data-draft="forge">⚒ Forge a new character</button></div>`; syncSheetTableNav(); return; }
   RC.id = c.id; if (!pcIsDraft(c)) rcRemember(c.id); pcEnsure(c);
   c.inv = c.inv || []; c.coins = c.coins || { cp: 0, sp: 0, ep: 0, gp: 0, pp: 0 }; if (c.hpCur === undefined) c.hpCur = c.hp;
   if (c.bgV === 1 && CLASS_DATA[c.cls]) { const cur = c.hpCur; pcLevelTo(c, c.level); c.bgV = 2; if (cur !== undefined && cur !== "") c.hpCur = Math.min(+cur, c.hp); pcPersist(); }
@@ -26,7 +30,9 @@ function renderRosterMain() {
   c.attacks = pcAttacks(c);
   if (moved || synced || nums || repairedAttunement) pcPersist();
   jumps.innerHTML = sheetJumpLinksHTML(c);
-  main.innerHTML = (pcIsDraft(c) ? draftBarHTML(c) : "") + rosterHTML(c); sheetBoxesApply(main); renderCampList(); $$("textarea", main).forEach(autoGrow);
+  main.innerHTML = (pcIsDraft(c) ? draftBarHTML(c) : "") + rosterHTML(c); sheetBoxesApply(main);
+  if (hdrPhone.matches) applySheetTable(c, main, tableState);
+  syncSheetTableNav(); renderCampList(); growSheetTextareas(main);
 }
 /* A newly forged character is a draft until saved: everything on the sheet works, and this bar keeps, rerolls or discards it.
    Save the draft to Characters first, then add it to a campaign party from the sheet. */
@@ -52,33 +58,42 @@ function inventoryAttunementCount(c) {
   const count=artificerAttunedCount(c),limit=artificerAttunementLimit(c);
   return `<b id="rcAttunementCount" class="${count > limit ? "over" : ""}">${count} / ${limit}</b>`;
 }
-function quickSheetActions(c) {
-  const attackIndex = c.attacks.findIndex(a => !a.save);
-  const attack = c.attacks[attackIndex];
-  return `
-    <button type="button" class="btn sm" data-quick-roll="init">Initiative</button>
-    ${edOf(c)==="2024"&&classFeatureLevel(c,"Sorcerer")>=20?`<button type="button" class="btn sm" data-core-turn>Begin your turn</button>`:""}
-    ${attack ? `<button type="button" class="btn sm" data-quick-roll="atk:${attackIndex}">Roll ${esc(attack.name)}</button>` : ""}
-    <button type="button" class="btn sm" data-jump="attacks">Attacks</button>
-    ${hasSheetSpells(c) ? '<button type="button" class="btn sm" data-jump="spells">Spells</button>' : ""}
-    <button type="button" class="btn sm" data-jump="conditions">Conditions</button>`;
-}
 const hasSheetSpells = c => !!c.spell || (c.prepared || []).some(p => p.src) ||
   (edOf(c) === "2014" && c.race === "Elf" && c.sub === "High Elf");
 function quickSheetHTML(c) {
   const conditions = CONDS.filter(([key]) => condOn(c, key)).map(([, label]) => label);
-  if (exhOf(c)) conditions.push(`Exhaustion ${exhOf(c)}`);
-  return `<section class="card mobile-sheet-quick" aria-label="Character quick controls">
-    <h3>${esc(c.name)}</h3>
-    <div class="mobile-vitals">
-      <label>Current HP <input type="number" inputmode="numeric" min="0" max="${esc(c.hp)}" data-quick-hp value="${esc(c.hpCur)}"></label>
-      <span>Max HP <b data-quick-vital="hp">${esc(c.hp)}</b></span>
-      <span>Temp HP <b data-quick-vital="hpTemp">${esc(c.hpTemp || 0)}</b></span>
-      <span>AC <b data-quick-vital="ac">${esc(c.ac)}</b></span>
+  if (exhOf(c)) conditions.push("Exhaustion " + exhOf(c));
+  const status = conditions.join(" · "), concentration = c.conc?.spell || "";
+  return `<section class="mobile-sheet-quick" aria-label="Character vitals">
+    <div class="table-strip-heading">
+      <h3>${esc(c.name)}</h3>
+      <div class="table-strip-actions"><button class="btn sm" type="button" data-sheet-switch aria-expanded="false" aria-controls="pcSide" aria-label="Switch character">Switch</button></div>
     </div>
-    ${conditions.length ? `<p>${esc(conditions.join(" · "))}</p>` : ""}
-    <div class="mobile-quick-actions">${quickSheetActions(c)}</div>
+    <div class="table-vital-row">
+      <div class="table-hp">
+        <button class="btn sm" type="button" data-table-hp="-1" aria-label="Decrease current HP" ${+c.hpCur > 0 ? "" : "disabled"}>−</button>
+        <label>HP / <b data-quick-vital="hp">${esc(c.hp)}</b><input type="number" inputmode="numeric" aria-label="Current HP" min="0" max="${esc(c.hp)}" data-quick-hp value="${esc(c.hpCur)}"></label>
+        <button class="btn sm" type="button" data-table-hp="1" aria-label="Increase current HP" ${+c.hpCur < +c.hp ? "" : "disabled"}>+</button>
+      </div>
+      <dl class="table-stats">
+        <div><dt>Temp HP</dt><dd data-quick-vital="hpTemp">${esc(c.hpTemp || 0)}</dd></div>
+        <div><dt>AC</dt><dd data-quick-vital="ac">${esc(c.ac)}</dd></div>
+        <div><dt>Speed</dt><dd><span data-quick-vital="speed">${esc(c.speed)}</span> ft</dd></div>
+      </dl>
+    </div>
+    <div class="table-strip-status">
+      <button class="btn sm" type="button" data-jump="conditions" title="${esc(status || "No conditions")}">${esc(status || "Conditions")}</button>
+      <button class="btn sm" type="button" data-jump="concentration" title="${esc(concentration || "Not concentrating")}">${esc(concentration || "Concentration")}${c.concCheck ? " · Save" : ""}</button>
+    </div>
   </section>`;
+}
+
+function commitSheetHP(c, previous, current) {
+  const notes = previous === null || current === previous ? []
+    : current < previous ? pcDamaged(c, previous - current, previous === 0)
+    : pcHealed(c, previous === 0);
+  if (notes.length) toast(notes.map(cap1).join(". ") + ".");
+  pcRecompute(c); pcPersist(); renderRosterMain();
 }
 
 const armorCastingWarningHTML = c => `<div id="rcArmorCastingWarning" class="enc" style="margin-top:10px" ${c.armorUntrained ? "" : "hidden"}>${esc(ARMOR_CASTING_WARNING)}</div>`;
@@ -111,7 +126,7 @@ function rosterHTML(c) {
   const D = c.hookDetail || { story: "", questions: [], use: "" };
   const wt = c.inv.reduce((s, i) => s + (+i.w || 0) * (+i.qty || 0), 0);
   const L = c.spell ? spellLimits(c) : null;
-  return `${quickSheetHTML(c)}<div class="card">
+  return `${quickSheetHTML(c)}<div class="card" data-table-more="setup">
     <div class="row" style="align-items:flex-start;flex-wrap:wrap"><input class="title-input" type="text" data-rf="name" value="${esc(c.name)}" aria-label="Character name" style="flex:1 1 260px">
       <div style="flex:0 1 auto;min-width:0;display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" type="button" data-ra="sheet">⎙ Export character sheet</button><button class="btn sm" type="button" data-ra="cards" title="Printable cards for this character's prepared spells">🃏 Spell cards</button><button class="btn sm" type="button" data-ra="copy">Copy as text</button><button class="btn sm danger" type="button" data-ra="del">✕ Delete</button></div></div>
     <div class="gen-sub"><span class="tag gold">${esc(raceLabel(c))} ${esc((c.multi || []).length ? classLine(c) : c.cls)}</span>${(c.multi || []).length ? `<span class="tag">Level ${totalLv(c)}</span>` : ""}<span class="tag">${esc(edOf(c))} rules</span><span class="tag">${esc(c.bg)}</span>${c.custom ? `<span class="tag">Custom build</span>` : ""}</div>
@@ -135,39 +150,39 @@ function rosterHTML(c) {
     ${characterPartyActions(c)}
   </div>
   ${readinessHTML(c)}
-  <div class="card"><div class="sec-h"><h3>Ability Scores & Vitals</h3><span class="sp"></span><div class="rest-btns"><button class="btn primary" type="button" data-rest="short" title="One hour: spend hit dice to heal and regain short-rest abilities">☾ Short rest</button><button class="btn primary" type="button" data-rest="long" title="${coreElfTrance(c)?"Trance: confirm "+coreLongRestHours(c)+" game hours of meditation and other rest requirements":everlastingSpecies(c)?"Everlasting: confirm four hours inactive, motionless and conscious":(revisedEberronSpecies(c,"warforged")||azerothSpecies(c,"mechagnome"))?"Sentry’s Rest: confirm six hours motionless and conscious":tomeDormancyEligible(c)?"Confirm six hours of dormancy and other long-rest requirements":"Eight hours: confirm the usual rest requirements"}">✦ Long rest${coreElfTrance(c)?" (4h Trance)":everlastingSpecies(c)?" (4h Everlasting)":(revisedEberronSpecies(c,"warforged")||azerothSpecies(c,"mechagnome"))?" (6h Sentry’s Rest)":tomeDormancyEligible(c)?" (6h dormancy)":""}</button></div></div>
-    <p class="hint" style="margin:-4px 0 10px">Edit a score and everything that uses it updates.</p>
+  <div class="card" data-table-group="play" data-table-vitals><div class="sec-h"><h3>Ability Scores & Vitals</h3><span class="sp"></span><div class="rest-btns"><button class="btn primary" type="button" data-rest="short" title="One hour: spend hit dice to heal and regain short-rest abilities">☾ Short rest</button><button class="btn primary" type="button" data-rest="long" title="${coreElfTrance(c)?"Trance: confirm "+coreLongRestHours(c)+" game hours of meditation and other rest requirements":everlastingSpecies(c)?"Everlasting: confirm four hours inactive, motionless and conscious":(revisedEberronSpecies(c,"warforged")||azerothSpecies(c,"mechagnome"))?"Sentry’s Rest: confirm six hours motionless and conscious":tomeDormancyEligible(c)?"Confirm six hours of dormancy and other long-rest requirements":"Eight hours: confirm the usual rest requirements"}">✦ Long rest${coreElfTrance(c)?" (4h Trance)":everlastingSpecies(c)?" (4h Everlasting)":(revisedEberronSpecies(c,"warforged")||azerothSpecies(c,"mechagnome"))?" (6h Sentry’s Rest)":tomeDormancyEligible(c)?" (6h dormancy)":""}</button></div></div>
+    <p class="hint" data-table-desktop-help style="margin:-4px 0 10px">Edit a score and everything that uses it updates.</p>
     <div class="abil">${AB.map(a => `<div class="ab"><div class="n">${AB_NAME[a]}</div><button type="button" class="m roll-b" data-roll="check:${a}" title="Roll a ${AB_FULL[a]} check">${rollMark(c, "check", a)}${sgn(c.mods[a])}</button><input type="number" min="1" max="30" class="ab-in" data-rs="${a}" value="${c.scores[a]}" aria-label="${AB_FULL[a]} score"><button type="button" class="sv roll-b ${c.saves.includes(a) ? "p" : ""}" data-roll="save:${a}" title="Roll a ${AB_FULL[a]} saving throw">save ${sgn(sv(a))}${c.saves.includes(a) ? " ●" : ""}${rollMark(c, "save", a)}</button></div>`).join("")}</div>
     <div class="vitals" id="sec-hp">
       ${[["hp", "Max HP"], ["hpCur", "Current HP"], ["hpTemp", "Temp HP"], ["ac", "Armor class"], ["speed", "Speed (ft)"]].map(([k, l]) => `<div class="vit"><input type="number" data-rf="${k}" value="${esc(c[k] ?? "")}" aria-label="${l}"><span>${l}</span></div>`).join("")}
-      <div class="vit"><button type="button" class="roll-b vit-roll" data-roll="init" title="Roll initiative">${rollMark(c, "init", "dex")}${sgn(c.init)}</button><span>Initiative</span></div><div class="vit"><b>${sgn(c.prof)}</b><span>Proficiency</span></div><div class="vit"><b>${c.passive}</b><span>Passive Perc.</span></div><div class="vit">${resCtr(c, pcResources(c).find(r => r.key === "hd"))}<span>Hit dice (d${c.hd})</span></div>
+      <div class="vit"><button type="button" class="roll-b vit-roll" data-roll="init" title="Roll initiative">${rollMark(c, "init", "dex")}${sgn(c.init)}</button><span>Initiative</span></div><div class="vit"><b>${sgn(c.prof)}</b><span>Proficiency</span></div><div class="vit" data-table-passive><b>${c.passive}</b><span>Passive Perc.</span></div><div class="vit">${resCtr(c, pcResources(c).find(r => r.key === "hd"))}<span>Hit dice (d${c.hd})</span></div>
     </div><div id="rcSpeedLine">${rcSpeedLine(c)}</div>${defHTML(c)}${choiceHTML(c,"Strange Endurance")}${choiceHTML(c,"Eredar Lineage")}<div id="sec-conditions">${rcStatusHTML(c)}</div></div>
   <div class="grid2 rc-two" style="margin-top:0">
-    <div class="sec"><div class="sec-h"><h3>Skills</h3><span class="sp"></span><span class="muted" style="font-size:13px">Click a name to cycle none → ● → ★; click a number to roll</span></div>
+    <div class="sec" data-table-group="skills"><div class="sec-h"><h3>Skills</h3><span class="sp"></span><span class="muted" data-table-desktop-help style="font-size:13px">Click a name to cycle none → ● → ★; click a number to roll</span></div>
       <div class="skills">${c.skills.map((s, i) => `<div class="${s.p ? "p" : ""} ${s.x ? "x" : ""} rc-sk"><button type="button" class="sk-name" data-rsk="${i}" title="Change proficiency">${s.p ? "● " : ""}${esc(s.s)} <span class="muted" style="font-size:12px">${AB_NAME[s.ab]}</span></button><button type="button" class="sk-roll roll-b" data-roll="skill:${i}" title="Roll ${esc(s.s)}">${rollMark(c, "check", s.ab, { skill: s.s })}${sgn(s.v)}</button></div>`).join("")}</div></div>
-    <div class="sec" id="sec-attacks"><div class="sec-h"><h3>Attacks</h3></div>
+    <div class="sec" id="sec-attacks" data-table-group="play"><div class="sec-h"><h3>Attacks</h3></div>
       <div id="rcAtk">${rcAttacksHTML(c)}</div>
-      <p class="hint" style="margin:4px 0 0">${pcFx(c).form ? "From your beast form. End Wild Shape under Abilities to go back." : "From your equipped weapons. Tick <b>Equip</b> in the inventory to change them."}</p>
+      <p class="hint" data-table-desktop-help style="margin:4px 0 0">${pcFx(c).form ? "From your beast form. End Wild Shape under Abilities to go back." : "From your equipped weapons. Tick <b>Equip</b> in the inventory to change them."}</p>
       ${fightSlots(c) ? `<div class="field" style="margin:10px 0 0"><label>Fighting style${fightSlots(c) > 1 ? "s" : ""}</label><div class="row" style="flex-wrap:wrap">${[...Array(fightSlots(c)).keys()].map(n => `<select data-fstyle="${n}" aria-label="Fighting style ${n + 1}"><option value="">Choose…</option>${fightStyleOptions(c).filter(o => o === (c.fightStyles || [])[n] || !(c.fightStyles || []).includes(o)).map(o => `<option ${(c.fightStyles || [])[n] === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`).join("")}</div>${(c.fightStyles || []).slice(0, fightSlots(c)).filter(Boolean).map(o => `<p class="hint" style="margin:4px 0 0"><b>${esc(o)}:</b> ${esc(FIGHT_STYLES[o])}</p>`).join("")}</div>` : ""}
       ${(c.extras || []).length ? `<ul class="plain" style="margin-top:10px">${c.extras.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
     </div>
   </div>
-  <div class="sec"><div class="sec-h"><h3>Abilities</h3><span class="sp"></span><span class="muted" style="font-size:13px">Actions, reactions and boosts from your features · − spends a use, + gives one back</span></div><div id="rcAbl">${rcAbilitiesHTML(c)}</div></div>
-  <div class="sec inventory-effects" id="sec-magic-items"><div class="sec-h"><h3>Magic Item Abilities</h3></div><div id="rcItemFeatures">${inventoryEffectsHTML(c)}</div></div>
-  ${c.spell ? `<div class="sec" id="sec-spells"><div class="sec-h"><h3>Spells</h3><span class="sp"></span><button class="btn sm" type="button" data-ra="prep">✦ Prepare spells</button></div>
+  <div class="sec" data-table-group="play" data-table-abilities><div class="sec-h"><h3>Abilities</h3><span class="sp"></span><span class="muted" data-table-desktop-help style="font-size:13px">Actions, reactions and boosts from your features · − spends a use, + gives one back</span></div><div id="rcAbl">${rcAbilitiesHTML(c)}</div></div>
+  <div class="sec inventory-effects" id="sec-magic-items" data-table-group="gear"><div class="sec-h"><h3>Magic Item Abilities</h3></div><div id="rcItemFeatures">${inventoryEffectsHTML(c)}</div></div>
+  ${c.spell ? `<div class="sec" id="sec-spells" data-table-group="spells"><div class="sec-h"><h3>Spells</h3><span class="sp"></span><button class="btn sm" type="button" data-ra="prep">✦ Prepare spells</button></div>
     <div class="spell-top">${armorCastingWarningHTML(c)}<p style="margin:0 0 4px"><b>Spell save DC ${esc(c.spell.dc)}</b> · spell attack ${esc(sgn(c.spell.atk))} · ability ${AB_NAME[c.spell.ab]}${(c.spell.others || []).length ? ` <span class="muted">(${esc(c.spell.cls || c.cls)})</span>` : ""}</p>${(c.spell.others || []).map(o => `<p style="margin:0 0 4px"><b>${esc(o.cls)}: DC ${esc(o.dc)}</b> · spell attack ${esc(sgn(o.atk))} · ${AB_NAME[o.ab]}</p>`).join("")}
         ${rcSlotsHTML(c)}
         <button class="btn sm" type="button" style="margin-top:10px" data-spells="${esc(c.spell.list || c.spell.cls || c.cls)}|${esc(c.spell.max)}|${c.spell.cantrips ? 1 : 0}">✦ Browse ${esc(c.spell.list || c.spell.cls || c.cls)} spells</button>
         ${pcCastClasses(c).some(k=>k.third?.id)?'<button type="button" class="btn sm" data-jump="features">Choose subclass spells</button>':""}</div>
     ${speciesSpellChoicesHTML(c)}${wizardSpellChoicesHTML(c)}
     <div class="prep-h">${L.word === "known" ? "Spells known" : "Prepared spells"}</div>
-    <div id="rcPrepared">${preparedHTML(c, true)}</div>${prepPanelHTML(c, "rc")}</div>` : hasSheetSpells(c) ? `<div class="sec" id="sec-spells"><div class="sec-h"><h3>Spells</h3><span class="sp"></span></div>${armorCastingWarningHTML(c)}${speciesSpellChoicesHTML(c)}<div id="rcPrepared">${preparedHTML(c, true)}</div></div>` : ""}
+    <div id="rcPrepared">${preparedHTML(c, true)}</div>${prepPanelHTML(c, "rc")}</div>` : hasSheetSpells(c) ? `<div class="sec" id="sec-spells" data-table-group="spells"><div class="sec-h"><h3>Spells</h3><span class="sp"></span></div>${armorCastingWarningHTML(c)}${speciesSpellChoicesHTML(c)}<div id="rcPrepared">${preparedHTML(c, true)}</div></div>` : ""}
   ${invocationsSecHTML(c)}
   ${profSecHTML(c)}
   ${backgroundSelectionsHTML(c)}
   ${featsSecHTML(c)}
   ${compSectionHTML(c)}
-  <div class="sec" id="sec-gear"><div class="sec-h"><h3>Inventory</h3><span class="sp"></span><a class="btn sm" href="#items" data-ra="browse" style="text-decoration:none">Browse items</a><button class="btn sm primary" type="button" data-ra="addInv">+ Add item</button></div>
+  <div class="sec" id="sec-gear" data-table-group="gear"><div class="sec-h"><h3>Inventory</h3><span class="sp"></span><a class="btn sm" href="#items" data-ra="browse" style="text-decoration:none">Browse items</a><button class="btn sm primary" type="button" data-ra="addInv">+ Add item</button></div>
     <div class="row rc-coins">${["cp", "sp", "ep", "gp", "pp"].map(k => `<label>${k.toUpperCase()}<input type="number" min="0" data-rcoin="${k}" value="${+c.coins[k] || 0}"></label>`).join("")}</div>
     ${c.inv.length ? `<table class="foes rc-inv"><thead><tr><th>Qty</th><th>Item</th><th>Notes</th><th>Equip</th><th>Attuned</th><th></th></tr></thead><tbody>${c.inv.map((i, ix) => `<tr>
       <td><input type="number" min="0" data-rinv="qty" data-iid="${esc(i.id)}" value="${esc(i.qty)}" style="width:64px" aria-label="Quantity"></td>
@@ -181,9 +196,9 @@ function rosterHTML(c) {
   <div class="grid2 rc-two" style="margin-top:0">
     <div class="sec" id="sec-features"><div class="sec-h"><h3>Features & Traits</h3></div>${featuresListHTML(c, true)}
       <textarea data-rf="featNotes" placeholder="Extra features, feats, boons…" style="margin-top:8px">${esc(c.featNotes || "")}</textarea></div>
-    <div class="sec"><div class="sec-h"><h3>Equipped Items</h3></div><div id="rcEquipped">${rcEquippedHTML(c)}</div><div id="rcACLine">${rcACLine(c)}</div></div>
+    <div class="sec" data-table-group="gear" data-table-equipped><div class="sec-h"><h3>Equipped Items</h3></div><div id="rcEquipped">${rcEquippedHTML(c)}</div><div id="rcACLine">${rcACLine(c)}</div></div>
   </div>
-  <div class="sec" id="sec-notes"><div class="sec-h"><h3>Personality & Backstory</h3></div>
+  <div class="sec" id="sec-notes" data-table-more="notes"><div class="sec-h"><h3>Personality & Backstory</h3></div>
     <div class="rc-grid2">${[["trait", "Personality trait"], ["ideal", "Ideal"], ["bond", "Bond"], ["flaw", "Flaw"]].map(([k, l]) => `<label>${l}<input type="text" data-rf="${k}" value="${esc(c[k] || "")}"></label>`).join("")}</div>
     <label class="lbl" style="margin-top:12px">Hook</label><input type="text" data-rf="hook" value="${esc(c.hook || "")}">
     <label class="lbl" style="margin-top:12px">Backstory</label><textarea data-rf="hd.story" style="min-height:100px">${esc(D.story)}</textarea>
@@ -193,11 +208,11 @@ function rosterHTML(c) {
     <label class="lbl" style="margin-top:12px">Notes</label><textarea data-rf="notes" placeholder="Allies, rivals, session notes…">${esc(c.notes || "")}</textarea>
   </div>${rollDockHTML(c)}`;
 }
-/* Phones: a bar of shortcuts to the parts of the sheet you need mid-fight. It stays under the header (or at the very top
-   while the header is away); the sections' scroll-margin keeps them clear of both. */
+/* Section shortcuts reveal the associated phone tab before scrolling. */
 const sheetJumpLinksHTML = c => [["hp", "❤ HP"], ["attacks", "⚔ Attacks"], ...(hasSheetSpells(c) ? [["spells", "✦ Spells"]] : []), ["magic-items", "Magic Items"], ...(hasInvocations(c) ? [["invocations", "✧ Invocations"]] : []), ["gear", "🎒 Gear"], ["notes", "📝 Notes"]].map(([k, l]) => `<a role="button" tabindex="0" data-jump="${k}">${l}</a>`).join("");
 function sheetJump(k) {
-  const t = document.getElementById("sec-" + k); if (!t) return; foldOpen(t);
+  const t = document.getElementById("sec-" + k); if (!t) return;
+  revealSheetTableTarget(t); foldOpen(t);
   t.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block: "start" });
 }
 document.addEventListener("click", e => { const a = e.target.closest("[data-jump]"); if (a) { e.preventDefault(); sheetJump(a.dataset.jump); } });
@@ -213,17 +228,33 @@ document.getElementById("spFiltersBtn").addEventListener("click", () => { docume
 ["change", "click", "input"].forEach(ev => document.getElementById("spForm").addEventListener(ev, () => setTimeout(spFiltersSync)));
 spFiltersSync();
 (function initRoster() {
-  $("#rosterList").addEventListener("click", e => { const b = e.target.closest("[data-rc]"); if (b) { RC.id = b.dataset.rc; CB.on = false; pcShow("sheet"); renderRosterTab(); rosterFoldPhone(); showResult("#rosterMain"); } });
+  $("#rosterList").addEventListener("click", e => { const b = e.target.closest("[data-rc]"); if (b) { RC.id = b.dataset.rc; CB.on = false; pcShow("sheet"); renderRosterTab(); rosterFoldPhone();
+    if (document.body.classList.contains("phone-table")) {
+      setSheetSwitcher(false, false);
+      window.scrollTo(0, 0);
+      $("[data-sheet-switch]")?.focus({ preventScroll: true });
+    }
+    else showResult("#rosterMain"); } });
   const main = $("#rosterMain");
   const resSet = (c, key, left) => { const r = pcResources(c).find(x => x.key === key); if (!r || r.max === Infinity) return; c.used = c.used || {}; c.used[key] = r.max - clamp(left, 0, r.max); pcPersist(); renderRosterMain(); };
   main.addEventListener("click", async e => {
     const c = rosterCur(); if (!c) return;
+    const hp = e.target.closest("[data-table-hp]");
+    if (hp) {
+      const previous = +c.hpCur || 0;
+      c.hpCur = clamp(previous + Number(hp.dataset.tableHp), 0, +c.hp || 0);
+      commitSheetHP(c, previous, c.hpCur);
+      const next = main.querySelector('[data-table-hp="' + hp.dataset.tableHp + '"]:not(:disabled)') || $("[data-table-hp]:not(:disabled)", main);
+      next?.focus({ preventScroll: true });
+      return;
+    }
     const review = e.target.closest("[data-readiness], [data-readiness-reviewed]");
     if (review) {
       if (review.hasAttribute("data-readiness-reviewed")) {
         delete c.importReview; pcPersist(); renderRosterMain();
       } else {
         const target = main.querySelector(review.dataset.readiness);
+        revealSheetTableTarget(target);
         const fold = target?.closest(".folded");
         fold?.querySelector(".fold-btn")?.click();
         target?.focus();
@@ -397,9 +428,7 @@ spFiltersSync();
       const now = quick ? clamp(Math.trunc(t.valueAsNumber), 0, +c.hp || 0) : +t.value || 0;
       if (quick) c.hpCur = now;
       t.dataset.prev = t.value;
-      if (prev !== null && now < prev) { const n = pcDamaged(c, prev - now, prev === 0); if (n.length) toast(n.map(cap1).join(". ") + "."); }
-      else if (prev !== null && now > prev) { const n = pcHealed(c, prev === 0); if (n.length) toast(n.join(". ") + "."); }
-      pcRecompute(c); pcPersist(); renderRosterMain();
+      commitSheetHP(c, prev, now);
     }
     else if (t.dataset.rf==="hpTemp") { pcRecompute(c);pcPersist();renderRosterMain(); }
     else if (t.dataset.formhp) { c.formHp = Math.max(0, parseInt(t.value) || 0); pcPersist(); renderRosterMain(); }
@@ -425,7 +454,7 @@ spFiltersSync();
       }
       pcPersist(); return;
     }
-    if (t.dataset.rcoin) { c.coins[t.dataset.rcoin] = Math.max(0, +t.value || 0); pcACApply(c); const sl = $("#rcSpeedLine"); if (sl) sl.innerHTML = rcSpeedLine(c); const sp = $('[data-rf="speed"]', main); if (sp && !c.speedManual) sp.value = c.speed; pcPersist(); return; }
+    if (t.dataset.rcoin) { c.coins[t.dataset.rcoin] = Math.max(0, +t.value || 0); pcACApply(c); const sl = $("#rcSpeedLine"); if (sl) sl.innerHTML = rcSpeedLine(c); const sp = $('[data-rf="speed"]', main); if (sp && !c.speedManual) sp.value = c.speed; $("[data-quick-vital=speed]", main).textContent = c.speed; pcPersist(); return; }
     if (t.dataset.rinv) {
       const i = c.inv.find(x => x.id === t.dataset.iid); if (!i) return; const f = t.dataset.rinv;
       if(gearIntegratedItem(c,i.id)&&["qty","n"].includes(f)){t.value=i[f];toast("Remove the integrated weapon using Always Armed before editing this item.");return;}
@@ -455,7 +484,7 @@ spFiltersSync();
           $(`[data-roll="save:${a}"]`, main).innerHTML = `save ${sgn(bonus)}${trained ? " ●" : ""}${rollMark(c, "save", a)}`;
         });
         $("[data-quick-vital=ac]", main).textContent = c.ac;
-        $(".mobile-quick-actions", main).innerHTML = quickSheetActions(c);
+        $("[data-quick-vital=speed]", main).textContent = c.speed;
         $("#rcItemFeatures").innerHTML = inventoryEffectsHTML(c); $("#rcAtk").innerHTML = rcAttacksHTML(c); $("#rcEquipped").innerHTML = rcEquippedHTML(c); $("#rcACLine").innerHTML = rcACLine(c); $("#rcSpeedLine").innerHTML = rcSpeedLine(c); const a = $('[data-rf="ac"]', main); if (a && !c.acManual) a.value = c.ac; const sp = $('[data-rf="speed"]', main); if (sp && !c.speedManual) sp.value = c.speed;
       }
     }

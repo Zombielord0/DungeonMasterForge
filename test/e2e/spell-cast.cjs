@@ -83,9 +83,9 @@ const server = http.createServer((req, res) => {
     const { ctx, p } = await open(375, 812, true);
     await p.goto(URL + "#roster"); await p.waitForTimeout(400);
     await setup(p); await p.evaluate(() => renderRosterTab()); await p.waitForTimeout(300);
+    await p.getByRole("tab", { name: "Spells", exact: true }).tap();
     const h = await p.evaluate(s => Math.round(document.querySelector(s).getBoundingClientRect().height), bubble("Cure Wounds"));
     check("phone: bubbles are at least 44px tall", h >= 44, `${h}px`);
-    await p.locator('.mobile-sheet-quick [data-jump="spells"]').tap();
     await p.locator(bubble("Cure Wounds")).tap();
     await p.waitForSelector("#actModal.open");
     check("phone: the spell window fits the screen width", await p.evaluate(() => { const b = document.querySelector("#actModal.open .box"); return !!b && b.getBoundingClientRect().right <= innerWidth + 1 && document.documentElement.scrollWidth <= innerWidth; }));

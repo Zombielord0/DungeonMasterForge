@@ -151,6 +151,8 @@ const EMOJI = /\p{Extended_Pictographic}/u;
     check("phone: Forge Character brings the sheet into view", ct >= -5 && ct < 250, `${Math.round(ct)}px`);
     const small = await p.evaluate(() => [...document.querySelectorAll("#rosterMain > .card:nth-child(-n+3) button, #rosterMain > .card:nth-child(-n+3) select")].filter(b => b.offsetParent).map(b => ({ t: b.textContent.trim().slice(0, 20), h: Math.round(b.getBoundingClientRect().height) })).filter(b => b.h < 44));
     check("phone: the sheet's buttons are at least 44px tall", !small.length, JSON.stringify(small));
+    await p.getByRole("tab", { name: "More", exact: true }).tap();
+    await p.locator('details[data-table-details="setup"] > summary').tap();
     const over = await p.evaluate(() => { const card = document.querySelector("#rosterMain .pc-actions").closest(".card").getBoundingClientRect(); return [...document.querySelectorAll("#rosterMain .pc-actions > *, #rosterMain .pc-actions .pc-camp > *")].filter(x => x.getBoundingClientRect().right > card.right + 1).map(x => x.textContent.trim().slice(0, 20) || x.tagName); });
     check("phone: the sheet's actions stay inside the card", !over.length, JSON.stringify(over));
     await p.goto(URL + "#items"); await p.waitForTimeout(400);

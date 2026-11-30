@@ -70,6 +70,7 @@ function mobileNavSync(view) {
   quickLinks.innerHTML = available.map(([key, label]) => link(key, label, true)).join("");
   if (focused) [...quickLinks.children].find(a => a.getAttribute("href") === focused)?.focus({ preventScroll: true });
   mobileMore.classList.toggle("on", !available.some(([key]) => key === view));
+  syncSheetTableNav();
 }
 mobileMore.addEventListener("click", () => sideOpen()); /* More opens the side menu as a panel (2026-11-24) */
 function mobileNavigate(e) {
@@ -131,6 +132,10 @@ function route() {
   if (window.sideReady) sideSync(v); /* the side menu (21-sidebar.js) starts after the first route() */
 }
 window.addEventListener("hashchange", route);
+hdrPhone.addEventListener("change", () => {
+  if ($("#view-roster").classList.contains("active") && !$("#rosterMain").hidden) renderRosterMain();
+  else syncSheetTableNav();
+});
 
 /* ======================= Boot ======================= */
 hbLoadLocal(); // the campaign's homebrew replaces this once signed in

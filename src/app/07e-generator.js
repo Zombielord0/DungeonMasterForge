@@ -339,6 +339,7 @@ function pcShow(which) {
   out.hidden = !building;
   $("#rosterMain").hidden = building;
   if (building !== wasBuilding && !$("#forgeBox").open) $("#rosterBox").open = !building;
+  syncSheetTableNav();
 }
 function forgeOpen(on = true) { $("#forgeBox").open = on; }
 $("#forgeBox").addEventListener("toggle", event => {

@@ -746,7 +746,7 @@ function profInfo(c) {
 }
 function profSecHTML(c) {
   const P = profInfo(c), row = (k, v) => `<div class="prof-row"><b>${k}</b><span>${v}</span></div>`;
-  return `<div class="sec"><div class="sec-h"><h3>Proficiencies & Languages</h3></div>
+  return `<div class="sec" data-table-group="skills" data-table-proficiency><div class="sec-h"><h3>Proficiencies & Languages</h3></div>
     ${row("Armor", P.armor.length ? esc(P.armor.join(", ")) : "None")}
     ${row("Weapons", esc(P.weapons.join("; ") || "None"))}
     ${row("Tools", esc(P.tools.join("; ") || "None"))}

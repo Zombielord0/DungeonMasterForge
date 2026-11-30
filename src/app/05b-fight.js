@@ -333,7 +333,7 @@ function fightOpenSheet(c, pc) {
   history.replaceState(history.state, "", "#roster");
   route();
   window.scrollTo({ top: 0, behavior: "instant" });
-  showResult("#sheetJump");
+  if (!document.body.classList.contains("phone-table")) showResult("#sheetJump");
   back.focus({ preventScroll: true });
 }
 function fightReturnToEncounter() {

@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-phone-table-view", date: "2026-11-29", title: "A table view for phone character sheets", go: "roster", items: [
+    "Keep HP, armor class, speed and conditions in view while moving between Play, Spells, Skills, Gear and More.",
+    "Tap Switch to open your other characters or reach Forge and Import. Each sheet remembers its last tab."] },
   { id: "2026-11-29-forge-reload", date: "2026-11-29", title: "Reload when an update is ready", go: "roster", items: [
     "When a new Forge version is available, Reload waits for your current character and campaign saves before opening it."] },
   { id: "2026-11-29-equipped-custom-item-mechanics", date: "2026-11-29", title: "Equipped magic items on your character sheet", go: "roster", items: [

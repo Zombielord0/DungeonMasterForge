@@ -45,6 +45,10 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     check("the DM's saved character stays out of the party", !/Oliver/.test(await dm.textContent("#partyCards")) &&
       await dm.evaluate(() => PCS.roster.some(c => c.name === "Oliver the Cleric") && !Store.get(Portal.linkedTrackerId()).party.length));
     const pl = await mk("player", true);
+    const openPartySettings = async () => {
+      await pl.getByRole("tab", { name: "More", exact: true }).tap();
+      await pl.locator('details[data-table-details="setup"]:not([open]) > summary').tap();
+    };
     await signUp(pl, "Pia", "pia@example.com"); await pl.waitForSelector("#jCode");
     await pl.fill("#jCode", code); await pl.fill("#jName", "Pia"); await pl.click("#joinForm button[type=submit]");
     await save(pl, "Pia Wren", "Rogue");
@@ -54,6 +58,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     });
     check("saving while signed in keeps the player's sheet private", !(await visibleToDM(dm)).includes("Pia Wren") &&
       (await visibleToDM(pl)).includes("Pia Wren"));
+    await openPartySettings();
     await pl.locator('[data-ra="joinParty"]').click();
     await dm.waitForFunction(() => Store.list().some(c => c.name === "Velmor" && (c.party || []).some(p => p.name === "Pia Wren")), null, { timeout: 20000 });
     check("the player joins the party only after explicitly adding their sheet", /Pia Wren/.test(await dm.textContent("#partyCards")) &&
@@ -193,6 +198,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await pl.waitForFunction(id => rosterCur()?.inv?.some(i => i.id === id), giftId, { timeout: 20000 });
     const playerAC = () => pl.evaluate(() => rosterCur().ac);
     const beforeGift = await playerAC();
+    await pl.getByRole("tab", { name: "Gear", exact: true }).tap();
     await pl.locator(`[data-rinv="eq"][data-iid="${giftId}"]`).check();
     check("the player sees the given cloak's rules while it awaits attunement", await playerAC() === beforeGift &&
       /Shared Ward Cloak.*Requires attunement/s.test(await pl.locator("#sec-magic-items").innerText()));
@@ -200,13 +206,15 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     check("a player's sheet applies the given custom cloak after attunement", await playerAC() === beforeGift + 2);
 
     // 3. shared rolls
-    await pl.goto(URL + "#roster"); await pl.waitForSelector("[data-roll]");
-    await pl.locator("[data-roll]").first().click(); await pl.waitForTimeout(1200);
+    await pl.goto(URL + "#roster");
+    await pl.getByRole("tab", { name: "Play", exact: true }).tap();
+    const initiative = pl.locator('#sheet-panel-play [data-roll="init"]');
+    await initiative.click(); await pl.waitForTimeout(1200);
     check("rolls stay private until the player ticks the box", !(await activity(dm)).some(s => /🎲/.test(s)));
     await pl.click("[data-rdtoggle]"); await pl.waitForSelector("[data-rdshare]");
     check("the roll dock offers 'Share my rolls with the DM', off at first", !(await pl.isChecked("[data-rdshare]")));
     await pl.check("[data-rdshare]");
-    await pl.locator("[data-roll]").first().click(); await pl.waitForTimeout(1200);
+    await initiative.click(); await pl.waitForTimeout(1200);
     const feed = await activity(dm);
     check("a shared roll shows in the DM's activity feed", feed.some(s => /^🎲 .+: \d+/.test(s)), feed.join(" | "));
     check("the DM's own sheets have no share box", !(await dm.evaluate(() => rollShareHTML())));
@@ -241,6 +249,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await save(pl, "Pia's backup", "Cleric");
     await dm.goto(URL + "#party");
     check("an additional player character stays out of an established party", !(await visibleToDM(dm)).includes("Pia's backup"));
+    await openPartySettings();
     await pl.locator('[data-ra="joinParty"]').click();
     await dm.waitForFunction(() => document.querySelector("#partyCards")?.textContent.includes("Pia's backup"));
     await dm.locator("#partyCards .party-card", { hasText: "Pia's backup" }).click();
