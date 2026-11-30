@@ -60,9 +60,28 @@ Owner: Phase 8 development session. Historical implementation: phases 8.2–8.7 
 - Validation: 3 source syntax checks and 11 isolated assertions with actual shared helpers and mocked dependencies; Node test added; complete Node/browser suite not run locally. Obtain published SHA and matching run from GitHub history.
 - Next: typed AoE damage, Evasion, area Legendary Resistance and save resources, action economy, spell-dialog undo, multiplayer verification, 2014 Lucky. No certification or production deployment.
 
-## Other phases
+## Remaining content phase review
 
-Each active development session should add or refresh its own section here using verified repository evidence. Do not overwrite Phase 4 or other phase records. Existing detailed plans and checklists remain the source of detailed coverage.
+Baseline reviewed at `b8f13fe`. [Checks 46510235788](https://github.com/Zombielord0/DungeonMasterForge/actions/runs/46510235788) passed all 56 suites on that commit.
+
+| Phase | Evidence and outstanding work |
+|---|---|
+| 1–2 · Classes and subclasses | The class and subclass implementation is documented in [recovered content](docs/features/recovered-content.md). Exact supplemental printings, source review and full runtime coverage remain open. |
+| 3 · Species and lineages | The [checklist](docs/phase-3-trait-checklist.json) records partial browser coverage for all 404 traits. Exact-source reconciliation, saved-sheet and picker coverage, and imports without a printing ID remain open. |
+| 4 · Backgrounds and feats | See the detailed Phase 4 section above. The latest recorded implementation addresses the first three standard Greater marks. Additional Greater marks, Potent and Siberys, and supplemental feats remain open. |
+| 5 · Spellcasting | The [plan](docs/phase-5-spellcasting-plan.md) records fixed printing contracts and choice validation. Dynamic grants, explicitly selected printing IDs, independent resource ownership and exact import migration remain open. |
+| 6 · Monsters and companions | The [audit](docs/phase-6-monster-audit.md) documents reference-only printings and supported stat blocks. Exact source recovery, supplemental edition compatibility and additional summon and companion mechanics remain open. |
+| 7 · Items and equipment | Existing item audit and staff/rod tests cover selected contracts. Source-qualified attunement prerequisites, remaining passive and activated effects, and catalog-wide review remain open. |
+| 8 · Combat automation | See the detailed Phase 8 section above for remaining mechanics and runtime verification. |
+| 9 · Certification | See the dependency audit and private reconciliation work below. |
+
+Update the relevant detailed plan or checklist with per-printing evidence as work is verified.
+
+## Phase 9 — Compendium certification
+
+- Added transitive dependency verification to the private metadata audit. Records with cyclic or unverified prerequisites remain blocked, including when every row in a cycle is individually approved. Independent qualified records still count toward verified coverage.
+- Added four synthetic cases to the standard Node test suite. Executed those cases and the 12 existing synthetic assertions in isolation before publishing. GitHub Checks supplies package-level and cumulative validation. No catalog content was promoted.
+- Located the private working master exports and the archived reconciliation summary. The archived summary records 7,243 entries and zero release approvals at that snapshot. The current full exports, separate Warcraft inventory, exact printing adapters and per-record evidence still need reconciliation. See [Phase 9 plan](docs/phase-9-compendium-certification.md).
 
 ## Regression maintenance — November 30, 2026
 

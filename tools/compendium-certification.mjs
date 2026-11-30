@@ -27,6 +27,7 @@ export function certify(input) {
  // Every record in the private master receives exactly one ledger disposition.
  for(const [id,l] of maps.ledger)if(!maps.master.has(id))errors.push({id,code:"ORPHAN_LEDGER"});
  const aliasOwners=new Map();
+ const candidates=new Map();
  for(const [id,c] of maps.catalog){
   if(typeof c.homebrew!=="boolean"||typeof c.playable!=="boolean"||!Array.isArray(c.aliases)||!c.aliases.every(str))fail("Invalid catalog metadata");
   const m=maps.master.get(id),l=maps.ledger.get(id);
@@ -62,8 +63,39 @@ export function certify(input) {
   if(l.disposition!=="approved"&&!str(l.blocker))errors.push({id,code:"MISSING_BLOCKER"});
   if(l.disposition==="missing")counts.missing++;
   else if(l.disposition!=="approved"||!approved||!integrated||!runtime||!depOK)counts.blocked++;
-  else counts.playableVerified++;
+  else candidates.set(id,l.dependencies);
  }
+
+ // A catalog dependency must itself satisfy every gate, including its own
+ // dependencies. Start with ready leaves and resolve dependents iteratively.
+ const dependents=new Map(), remaining=new Map(), verified=[];
+ for(const [id,deps] of candidates){
+  remaining.set(id,deps.length);
+  if(!deps.length)verified.push(id);
+  for(const dep of deps){
+   if(!dependents.has(dep))dependents.set(dep,[]);
+   dependents.get(dep).push(id);
+  }
+ }
+ for(let i=0;i<verified.length;i++){
+  for(const dependent of dependents.get(verified[i])||[]){
+   const count=remaining.get(dependent)-1;
+   remaining.set(dependent,count);
+   if(count===0)verified.push(dependent);
+  }
+ }
+ const verifiedIds=new Set(verified);
+ counts.playableVerified=verifiedIds.size;
+ // Remaining edges lead to an unverified prerequisite or a dependency cycle.
+ for(const [id,deps] of candidates){
+  if(verifiedIds.has(id))continue;
+  counts.blocked++;
+  errors.push({id,code:"APPROVAL_GATE_FAILED"});
+  for(const dependency of deps){
+   if(!verifiedIds.has(dependency))errors.push({id,code:"DEPENDENCY_NOT_VERIFIED",dependency});
+  }
+ }
+
  errors.sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b),"en"));
  return {version:1,catalogCommit:input.catalogCommit,counts,byEdition,errors,gate:errors.length===0&&counts.playableVerified===counts.recovered?"PASS":"BLOCKED"};
 }
