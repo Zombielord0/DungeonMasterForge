@@ -144,3 +144,40 @@ function companionEncounterApply(){
   if(!m)return toast("Unable to link the selected companion.");
   pcPersist();choice.e.enemies.push(m);Store.save(choice.c);actClose();rerenderEnc(choice.c,choice.e);toast(m.name+" linked without spending a resource.");
 }
+
+
+// Use explicit runtime contracts only. PHB summary spirits are not complete
+// stat blocks; a missing defense/save must not be treated as proof of absence.
+function encounterAllyRules(m,c){
+  const s=m?.summoned;if(!s||s.ended)return null;
+  if(!s.companion){
+    if(s.edition!=="2024"||s.source!==""||s.spell!=="Summon Dragon"||s.stats?.form!=="Dragon"||!Number.isInteger(s.slot)||s.slot<5||s.slot>9)return null;
+    return {scores:[19,14,17,10,14,14],saveBonuses:[4,2,3,0,2,2],imm:[],res:["acid","cold","fire","lightning","poison"],vul:[],conditionImm:["charmed","frightened","poisoned"],edition:"2024"};
+  }
+  const link=encounterCompanionState(m,c);if(!link)return null;
+  const {pc,stats,key}=link,p=pc.prof;
+  const scores=stats.scores;
+  if(!Array.isArray(scores)||scores.length!==6||!scores.every(Number.isFinite)||!Number.isInteger(p))return null;
+  const base=scores.map(v=>Math.floor((v-10)/2));
+  const profile={scores,edition:s.edition,saveBonuses:null,conditionImm:[]};
+  if(["primal","primal14","steel24"].includes(key))profile.saveBonuses=base.map(v=>v+p);
+  if(key==="steel")profile.saveBonuses=base.map((v,i)=>v+([1,2].includes(i)?p:0));
+  if(key==="homunculus")profile.saveBonuses=base.map((v,i)=>v+(i===1?p:0));
+  if(["steel","steel24","homunculus"].includes(key)){
+    Object.assign(profile,{imm:["poison"],res:[],vul:[],conditionImm:key==="homunculus"?["exhaustion","poisoned"]:["charmed","exhaustion","poisoned"]});
+  }else if(key==="wildfire"){
+    Object.assign(profile,{imm:["fire"],res:[],vul:[],conditionImm:["charmed","frightened","grappled","prone","restrained"]});
+  }else if(key==="drake"&&["acid","cold","fire","lightning","poison"].includes(String(stats.form).toLowerCase())){
+    // Higher-level reaction-based resistance is conditional; leave nonimmune damage manual.
+    profile.knownImmunity=[String(stats.form).toLowerCase()];
+  }
+  return profile;
+}
+function encounterAllySaveBonus(m,c,ab){
+  const r=encounterAllyRules(m,c),i=["str","dex","con","int","wis","cha"].indexOf(ab);
+  const bonus=r?.saveBonuses?.[i];return Number.isFinite(bonus)?bonus:null;
+}
+function encounterAllyDamageProfile(m,c){
+  const r=encounterAllyRules(m,c);
+  return r&&Array.isArray(r.imm)&&Array.isArray(r.res)&&Array.isArray(r.vul)?r:null;
+}
