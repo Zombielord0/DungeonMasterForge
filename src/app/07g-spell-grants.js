@@ -394,6 +394,21 @@ function speciesSpellChoicesHTML(c) {
   return `<p class="hint">Species spellcasting ability · ${esc(current)}</p>${choiceHTML(c, "Species Spellcasting")}${cantripChoice}`;
 }
 
+// Group derived grants by resolved printing, never by spell name alone.
+// Unresolved references must not merge with a playable printing.
+function recordSpellGrant(grants, ed, spell, catalogSpell, source, details = {}) {
+  const catalogKey = catalogSpell && !catalogSpell.hb ? spellCatalogKey(catalogSpell) : null;
+  const key = JSON.stringify([ed, catalogKey ? "published" : catalogSpell ? "homebrew" : "reference", catalogKey || spell.n, spell.l]);
+  if (!grants.has(key)) grants.set(key, {
+    n: spell.n, l: spell.l, ed, src: source.name, bookGrant: true, sources: [],
+    ...(catalogKey ? { catalogKey } : {}), ...(!catalogSpell ? { reference: true } : {}),
+  });
+  const sources = grants.get(key).sources;
+  if (!sources.some(item => item.kind === source.kind && item.name === source.name && item.feature === source.feature && item.cls === source.cls && item.book === source.book)) {
+    sources.push({ ...source, ...details });
+  }
+}
+
 function syncGrantedSpells(c) {
   const ed = edOf(c), grants = new Map();
   if(c.highElfCantripSwap&&!isRevisedHighElf(c))delete c.highElfCantripSwap;
@@ -406,14 +421,7 @@ function syncGrantedSpells(c) {
         const spell = catalogSpell || SPELL_GRANT_REFERENCES[name.toLowerCase()] ||
           (Number.isInteger(referenceLevel)?{n:name,l:referenceLevel}:null);
         if (!spell) continue;
-        const key = spellKey(ed, spell.n);
-        if (!grants.has(key)) grants.set(key, {
-          n: spell.n, l: spell.l, ed, src: source.name, bookGrant: true, sources: [], ...(!catalogSpell ? { reference: true } : {}),
-        });
-        const sources = grants.get(key).sources;
-        if (!sources.some(item => item.kind === source.kind && item.name === source.name && item.feature === source.feature && item.cls === source.cls)) {
-          sources.push({ ...source, ...details(spell) });
-        }
+        recordSpellGrant(grants, ed, spell, catalogSpell, source, details(spell));
       }
     }
   };
