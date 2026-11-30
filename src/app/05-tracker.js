@@ -1115,7 +1115,7 @@ function encOrder(c, e) {
   (c.party || []).forEach(p => { const v = e.pcInit && e.pcInit[p.id]; if (v !== undefined && v !== "") rows.push({ key: p.id, name: p.name || "Hero", init: +v, foe: false, down: false, dex: 99 }); });
   rows.sort((a, b) => b.init - a.init || b.dex - a.dex);
   const allies=e.enemies.filter(m=>encounterAlly(m)&&encounterCreaturePresent(m,e,c));
-  return rows.flatMap(row=>row.foe?[row]:[row,...allies.filter(m=>encounterAllyOwner(m)===row.key)
+  return rows.flatMap(row=>row.foe?[row]:[row,...allies.filter(m=>encounterAllyOwner(m)===row.key&&!m.summoned?.duringOwner)
     .map(m=>({key:m.id,name:m.name,init:row.init,foe:true,ally:true,down:m.hp<=0}))]);
 }
 function campaignBestiaryEntryAllowed(c, b) {
@@ -1178,7 +1178,7 @@ function encCard(c, e) {
         <td><b>${m.ac}</b></td>
         <td style="min-width:110px"><div class="row" style="gap:4px;align-items:center"><input type="number" data-ef="hp" data-eid="${e.id}" data-mid="${m.id}" value="${m.hp}" style="width:64px" aria-label="Current HP"><span class="muted">/ ${m.max}</span></div><div class="hpbar"><i style="width:${hpPct(m)}%;background:${hpPct(m) > 50 ? "var(--green)" : hpPct(m) > 0 ? "var(--gold)" : "var(--red)"}"></i></div></td>
         <td><div class="row" style="gap:4px"><input type="number" min="0" data-amt="${m.id}" placeholder="0" style="width:58px" aria-label="Amount"><button class="btn sm danger" data-ea="dmg" data-eid="${e.id}" data-mid="${m.id}" title="Apply damage">−</button><button class="btn sm" data-ea="heal" data-eid="${e.id}" data-mid="${m.id}" title="Heal">+</button></div></td>
-        <td>${encounterAlly(m)?"After owner":`<input type="number" data-ef="init" data-eid="${e.id}" data-mid="${m.id}" value="${m.init}" style="width:56px" aria-label="Initiative">`}</td>
+        <td>${m.summoned?.duringOwner?"Owner’s turn":encounterAlly(m)?"After owner":`<input type="number" data-ef="init" data-eid="${e.id}" data-mid="${m.id}" value="${m.init}" style="width:56px" aria-label="Initiative">`}</td>
         <td>${(m.conds || []).length || m.conc ? `<div class="enc-conds">${m.conc ? `<span class="fight-chip conc">◎ ${esc(m.conc.spell)}</span>` : ""}${(m.conds || []).map(cd => `<span class="fight-chip">${esc(fightCondLabel(cd.k))}</span>`).join("")}</div>` : ""}<input type="text" data-ef="cond" data-eid="${e.id}" data-mid="${m.id}" value="${esc(m.cond)}" placeholder="prone, poisoned…" aria-label="Conditions"></td>
         <td><button class="icon-btn" data-ea="delMon" data-eid="${e.id}" data-mid="${m.id}" title="Remove">✕</button></td></tr>`).join("") || `<tr><td colspan="7" class="muted">No enemies yet. Add some below.</td></tr>`}
     </tbody></table>
@@ -1518,7 +1518,7 @@ async function encClick(ev) {
   }
   const m = e.enemies.find(x => x.id === b.dataset.mid);
   let before = ["dmg", "heal", "roll", "next", "summonEnd"].includes(a) ? combatSnapshot(e) : null;
-  const damageBefore=a==="dmg"?combatConcentrationSnapshot(c,e):null;
+  const damageBefore=["dmg","heal"].includes(a)?combatConcentrationSnapshot(c,e,m?.summoned?.companion?m.summoned.pcId:null):null;
   if (a === "undo") { combatUndo(c, e); Store.save(c); rerenderEnc(c, e); return; }
   if(a==="summonRoll"){
     if(!m?.summoned||!encounterCreaturePresent(m,e,c))return;
@@ -1539,7 +1539,10 @@ async function encClick(ev) {
   }
   if (a === "dmg" || a === "heal") {
     const inp = (b.closest("#fightWin") || document).querySelector(`[data-amt="${b.dataset.mid}"]`); const v = Math.abs(parseInt(inp && inp.value) || 0); if (!m || !v || !encounterCreaturePresent(m,e,c)) return;
-    if (a === "dmg") {
+    if(m.summoned?.companion){
+      if(a==="dmg"&&b.closest(".fight-row")?.querySelector("[data-fdamage-type]")?.value){toast("Use final adjusted damage for a class companion.");return;}
+      if(!encounterCompanionHP(m,c,a==="dmg"?m.hp-v:m.hp+v))return;
+    }else if (a === "dmg") {
       const type=b.closest(".fight-row")?.querySelector("[data-fdamage-type]")?.value||"";
       const amount=fightTypedFoeDamage(type?fightMonster(m,c)?.mon:null,v,type);
       if(amount===null){toast("Defense or damage type needs DM adjudication. Select Final damage (manual) and enter the adjusted amount.");return;}
@@ -1612,6 +1615,7 @@ function onEncField(ev, commit) {
   const tracked = ["status", "pcinit", "init", "hp", "cond"].includes(f);
   if (tracked && !commit) return;
   const before = tracked ? combatSnapshot(e) : null;
+  const companionBefore=f==="hp"&&m?.summoned?.companion?combatConcentrationSnapshot(c,e,m.summoned.pcId):null;
   if (f === "groupInit") e.groupInit = t.checked;
   else if (f === "name" || f === "notes") e[f] = t.value;
   else if (f === "status") e.status = t.value;
@@ -1622,7 +1626,7 @@ function onEncField(ev, commit) {
     if (f === "mname") m.name = t.value;
     else if (f === "cond") m.cond = t.value;
     else if (f === "init") m.init = t.value === "" ? "" : +t.value;
-    else if (f === "hp") m.hp = clamp(parseInt(t.value) || 0, 0, encounterAlly(m)?m.max:9999);
+    else if (f === "hp") {if(m.summoned?.companion){if(!encounterCompanionHP(m,c,Number(t.value)))return;}else m.hp = clamp(parseInt(t.value) || 0, 0, encounterAlly(m)?m.max:9999);}
   }
   if (before) {
     const hero = (c.party || []).find(p => p.id === t.dataset.pid);
@@ -1630,7 +1634,7 @@ function onEncField(ev, commit) {
       : f === "pcinit" ? `Changed initiative for ${hero?.name || "hero"}`
       : f === "init" ? `Changed initiative for ${m?.name || "enemy"}`
       : f === "hp" ? `Set ${m?.name || "enemy"} HP to ${m?.hp}` : `Changed conditions for ${m?.name || "enemy"}`;
-    combatRecord(e, before, label);
+    combatRecord(e, before, label,companionBefore,c);
   }
   Store.save(c);
   if (commit && (tracked || f === "level" || f === "map")) rerenderEnc(c, e);
