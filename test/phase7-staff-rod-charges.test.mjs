@@ -111,3 +111,28 @@ test("legacy high-charge staff contracts, multi-dice recharge and final-charge o
  const rr=[20,12];assert.equal(ctx.itemChargeUse(z,m,web,()=>rr.shift()).left,13);
  let calls=0;assert.equal(ctx.itemChargeDawn(z,m,d=>{assert.equal(d,6);calls++;return 6;}).left,39);assert.equal(calls,4);
 });
+
+
+test("staff absorption and strike respect physical inventory, source and charge limits",()=>{
+ const source=readFileSync(new URL("../src/app/13f-item-details.js",import.meta.url),"utf8");
+ const ctx={itemRulesIncomplete:x=>!!x?.referenceOnly,console};
+ runInNewContext(source.slice(0,source.indexOf('$("#rosterMain").addEventListener'))+
+ "\nObject.assign(globalThis,{itemChargeInitialize,itemChargeAbsorb,itemChargeStrike,itemChargeState});",ctx);
+ for(const ed of ["2014","2024"]){
+  const magi={...get(ed,"Staff of the Magi"),id:ed+"-magi",ed},power={...get(ed,"Staff of Power"),id:ed+"-power",ed};
+  const make=(ref,left)=>{const i={qty:1,eq:true,attuned:true};ctx.itemChargeInitialize(i,ref,left);return i;};
+  const i=make(magi,44);
+  assert.equal(ctx.itemChargeAbsorb(i,magi,0).left,44);
+  assert.equal(ctx.itemChargeAbsorb(i,magi,6).left,50);
+  assert.equal(ctx.itemChargeAbsorb(i,magi,10),null);
+  assert.equal(ctx.itemChargeAbsorb(i,magi,1).destroyed,true);
+  assert.equal(i.qty,0);assert.equal(i.eq,false);assert.equal(i.attuned,false);
+  assert.equal(ctx.itemChargeAbsorb(i,magi,1),null);
+  const p=make(power,5);assert.equal(ctx.itemChargeAbsorb(p,power,1),null);
+  p.attuned=false;assert.equal(ctx.itemChargeStrike(p,power),null);p.attuned=true;
+  assert.equal(ctx.itemChargeStrike(p,power).charges,5);assert.equal(p.qty,0);
+  const zero=make(magi,0);assert.equal(ctx.itemChargeStrike(zero,magi).charges,0);
+  const other=make(magi,12);assert.equal(ctx.itemChargeAbsorb(other,{...magi,id:"other"},1),null);
+  other.qty=2;assert.equal(ctx.itemChargeStrike(other,magi),null);
+ }
+});

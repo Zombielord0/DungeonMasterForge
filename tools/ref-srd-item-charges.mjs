@@ -105,8 +105,8 @@ function revisedPowerfulStaffDescription(name,spec){
 const staffRodSpecs=ed=>({
 
  ...{
- "Staff of Power":{cat:"Staff",maxCharges:20,dice:8,count:2,add:4,lastChargePlusTwo:true,lastChargeRecovery:{dice:8,add:2},...(ed==="2014"?{chargeActions:{"Power Strike (confirmed melee hit: extra 1d6 force)":1}}:{}),spellChargeCosts:{"Cone of Cold":5,"Fireball (level 5)":5,"Globe of Invulnerability":6,"Hold Monster":5,Levitate:2,"Lightning Bolt (level 5)":5,"Magic Missile":1,"Ray of Enfeeblement":1,"Wall of Force":5}},
- "Staff of the Magi":{cat:"Staff",maxCharges:50,dice:6,count:4,add:2,lastChargeRecovery:{dice:12,add:1},spellChargeCosts:{"Conjure Elemental":7,"Dispel Magic":3,"Fireball (level 7)":7,"Flaming Sphere":2,"Ice Storm":4,Invisibility:2,Knock:2,"Lightning Bolt (level 7)":7,Passwall:5,"Plane Shift":7,Telekinesis:5,"Wall of Fire":4,Web:2,"Arcane Lock":0,"Detect Magic":0,"Enlarge/Reduce":0,Light:0,"Mage Hand":0,"Protection from Evil and Good":0}}
+ "Staff of Power":{cat:"Staff",chargeRetributiveStrike:true,maxCharges:20,dice:8,count:2,add:4,lastChargePlusTwo:true,lastChargeRecovery:{dice:8,add:2},...(ed==="2014"?{chargeActions:{"Power Strike (confirmed melee hit: extra 1d6 force)":1}}:{}),spellChargeCosts:{"Cone of Cold":5,"Fireball (level 5)":5,"Globe of Invulnerability":6,"Hold Monster":5,Levitate:2,"Lightning Bolt (level 5)":5,"Magic Missile":1,"Ray of Enfeeblement":1,"Wall of Force":5}},
+ "Staff of the Magi":{cat:"Staff",chargeRetributiveStrike:true,chargeAbsorption:true,maxCharges:50,dice:6,count:4,add:2,lastChargeRecovery:{dice:12,add:1},spellChargeCosts:{"Conjure Elemental":7,"Dispel Magic":3,"Fireball (level 7)":7,"Flaming Sphere":2,"Ice Storm":4,Invisibility:2,Knock:2,"Lightning Bolt (level 7)":7,Passwall:5,"Plane Shift":7,Telekinesis:5,"Wall of Fire":4,Web:2,"Arcane Lock":0,"Detect Magic":0,"Enlarge/Reduce":0,Light:0,"Mage Hand":0,"Protection from Evil and Good":0}}
  },
 
 

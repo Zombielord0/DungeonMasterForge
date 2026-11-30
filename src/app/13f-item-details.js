@@ -155,7 +155,7 @@ function itemChargeContract(ref){
  const actions=[...Object.entries(ref.chargeActions||{}).map(([name,cost])=>({name,cost,kind:"action"})),...Object.entries(ref.spellChargeCosts||{}).map(([name,cost])=>({name,cost,kind:"spell"}))];
  if(typeof ref.chargeDailyAction==="string"&&ref.chargeDailyAction.trim())actions.push({name:ref.chargeDailyAction,cost:0,kind:"daily"});
  if(!actions.length||actions.some(a=>!a.name||!Number.isSafeInteger(a.cost)||a.cost<0||a.cost>ref.maxCharges))return null;
- return {key:JSON.stringify([ref.id,ref.ed,ref.src,ref.n,ref.maxCharges]),max:ref.maxCharges,recharge,actions,vanish:ref.lastChargeVanish===true,quarterstaff:ref.lastChargeQuarterstaff===true,plusTwo:ref.lastChargePlusTwo===true,recovery,count,dc:ref.spellSaveDC};
+ return {key:JSON.stringify([ref.id,ref.ed,ref.src,ref.n,ref.maxCharges]),max:ref.maxCharges,recharge,actions,vanish:ref.lastChargeVanish===true,quarterstaff:ref.lastChargeQuarterstaff===true,plusTwo:ref.lastChargePlusTwo===true,recovery,count,strike:ref.chargeRetributiveStrike===true,absorb:ref.chargeAbsorption===true,dc:ref.spellSaveDC};
 }
 function itemChargeState(i,ref){
  const q=itemChargeContract(ref);
@@ -222,6 +222,28 @@ function itemChargeDawn(i,ref,roll){
  const dailyReset=!!s.dailyUsed;delete s.dailyUsed;
  return {gained,left:s.left,dailyReset};
 }
+
+// Effects on creatures are intentionally DM-resolved; these functions commit only
+// the physical item's resource and destruction state after confirmation.
+function itemChargeStrike(i,ref){
+ const q=itemChargeContract(ref),s=itemChargeState(i,ref);
+ if(!q?.strike||!s||!inventoryEffectActive(i,ref))return null;
+ const charges=s.left;
+ s.left=0;i.qty=0;i.eq=false;i.attuned=false;
+ return {destroyed:true,charges,ed:ref.ed};
+}
+function itemChargeAbsorb(i,ref,level){
+ const q=itemChargeContract(ref),s=itemChargeState(i,ref);
+ if(!q?.absorb||!s||!inventoryEffectActive(i,ref)||!Number.isSafeInteger(level)||level<0||level>9)return null;
+ const total=s.left+level;
+ if(total>q.max){
+  s.left=0;i.qty=0;i.eq=false;i.attuned=false;
+  return {destroyed:true,charges:total,previous:total-level,absorbed:level,left:0};
+ }
+ s.left=total;
+ return {destroyed:false,absorbed:level,left:s.left};
+}
+
 function itemConsumableReady(i,ref){
  // Exclude scroll families, ammunition and other uncertain uses: player must resolve
  // exact single-use potion or level-specific scroll rules before recording consumption.
@@ -239,6 +261,11 @@ function inventoryItemResourceHTML(i,ref){
   if(+i.qty!==1)html='<p class="hint">Charge tracking requires one physical item per inventory row. Separate multiple copies before tracking charges.</p>';
   else if(!s)html='<div class="actions"><label>Current charges (confirm with DM)<input type="number" min="0" max="'+q.max+'" step="1" data-item-charge-start value="'+q.max+'"></label><button class="btn sm" type="button" data-item-init>Set current charges</button></div>';
   else html='<div><p><b>Charges: '+s.left+' / '+q.max+'</b></p><p class="hint">Resolve the effect using the item rules. These controls track charges only, not spell slots, targeting, concentration, or duration. Dawn is a campaign event, not a long rest.</p><div class="actions">'+q.actions.map((a,k)=>'<button class="btn sm" type="button" data-item-use="'+k+'" '+(itemChargeAvailable(i,ref,s,a)?'':'disabled')+'>'+esc(a.name)+' ('+(a.kind==="daily"?(s.dailyUsed?"used until dawn":"once per dawn"):a.cost+' charges')+')</button>').join("")+'<button class="btn sm" type="button" data-item-dawn '+(s.left===q.max&&!s.dailyUsed?'disabled':'')+'>Record dawn recharge</button></div></div>';
+ }
+ if(s&&(q.strike||q.absorb)){
+  const disabled=inventoryEffectActive(i,ref)?"":"disabled";
+  if(q.absorb)html+='<p class="hint">Spell Absorption: confirm the spell targets only you, the Reaction is available, and the spell is canceled. Overflow destroys the staff; resolve the blast using the printed rules.</p><div class="actions"><label>Absorbed spell level (0–9)<input type="number" min="0" max="9" step="1" data-item-absorb-level value="1"></label><button class="btn sm" type="button" data-item-absorb '+disabled+'>Record spell absorption</button></div>';
+  if(q.strike)html+='<p class="hint">Retributive Strike destroys the staff. Resolve planar travel, saving throws and blast damage using its edition-specific rules; no creature HP changes automatically.</p><button class="btn sm" type="button" data-item-strike '+disabled+'>Record Retributive Strike</button>';
  }
  if(itemConsumableReady(i,ref))html+='<p class="hint">Resolve the potion or scroll manually first. Record consumption only when the rules expend it.</p><button class="btn sm" type="button" data-item-consume>Record one consumed</button>';
  return html;
@@ -378,6 +405,25 @@ function openInventoryDetails(c, i, trigger) {
   $("[data-item-dawn]",dialog)?.addEventListener("click",async()=>{
     if(!await confirmItem("Record dawn recharge?","Confirm that a new dawn has occurred in the campaign and this item has not already recharged for that dawn.","Recharge"))return;
     const r=itemChargeDawn(i,resourceItem(),roll);refresh();if(r)toast(r.gained+" charges regained."+(r.dailyReset?" Daily ability restored.":""));
+  });
+  $("[data-item-absorb]",dialog)?.addEventListener("click",async()=>{
+    const current=resourceItem(),q=itemChargeContract(current),s=itemChargeState(i,current),input=$("[data-item-absorb-level]",dialog)?.value;
+    const level=Number(input);
+    if(!q?.absorb||!s||!inventoryEffectActive(i,current)||!input?.trim()||!Number.isSafeInteger(level)||level<0||level>9)return;
+    const before=s.left,overflow=before+level>q.max;
+    if(!await confirmItem("Record spell absorption?", "Confirm a valid Reaction and a spell targeting only you. "+(overflow?"This exceeds the charge limit and destroys the staff. Resolve the explosion manually before confirming.":"Cancel the spell and add "+level+" charges."),"Record absorption"))return;
+    const now=resourceItem(),live=itemChargeState(i,now);
+    const result=itemChargeContract(now)?.key===q.key&&live?.left===before?itemChargeAbsorb(i,now,level):null;
+    refresh();if(result)toast(result.destroyed?"Staff destroyed by overflow ("+result.previous+" + "+result.absorbed+" charges). Resolve the printed Retributive Strike rules.":"Absorbed spell: "+result.left+" charges remaining.");
+  });
+  $("[data-item-strike]",dialog)?.addEventListener("click",async()=>{
+    const current=resourceItem(),q=itemChargeContract(current),s=itemChargeState(i,current);
+    if(!q?.strike||!s||!inventoryEffectActive(i,current))return;
+    const before=s.left;
+    if(!await confirmItem("Destroy staff with Retributive Strike?", "Confirm the staff is broken and resolve the edition-specific explosion using its "+before+" remaining charges. This permanently removes the staff's magical effects.","Record strike"))return;
+    const now=resourceItem(),live=itemChargeState(i,now);
+    const result=itemChargeContract(now)?.key===q.key&&live?.left===before?itemChargeStrike(i,now):null;
+    refresh();if(result)toast("Staff destroyed. Retributive Strike recorded with "+result.charges+" charges.");
   });
   $("[data-item-consume]",dialog)?.addEventListener("click",async()=>{
     if(!await confirmItem("Record consumption?","Confirm this item was expended under its rules. No spell slot, healing, or other effect is applied automatically.","Consume one"))return;
