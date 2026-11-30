@@ -179,6 +179,28 @@ const server = http.createServer((req, res) => {
     check("same-name same-level ambiguous legacy entry is not resolved automatically",printings.ambiguous);
     check("independent printings can be prepared, counted and removed separately",printings.distinct&&printings.both&&printings.manual&&printings.remaining,JSON.stringify(printings));
     check("feature sources are isolated by exact spell printing",printings.sources);
+    const derivedGrants=await p.evaluate(()=>{
+      const a={n:"Grant identity test",l:1,src:"test-a",page:10},b={...a,src:"test-b"};
+      const first={kind:"feat",name:"Test grant",book:"test-a"},second={...first,book:"test-b"};
+      const grants=new Map();
+      recordSpellGrant(grants,"2014",a,a,first,{free:"first"});
+      recordSpellGrant(grants,"2014",a,a,first,{free:"first"});
+      recordSpellGrant(grants,"2014",a,a,second,{free:"second"});
+      recordSpellGrant(grants,"2014",b,b,second);
+      recordSpellGrant(grants,"2014",a,null,first);
+      const entries=JSON.parse(JSON.stringify([...grants.values()]));
+      const c={prepared:entries};
+      const aa=entries.find(e=>e.catalogKey===spellCatalogKey(a));
+      const bb=entries.find(e=>e.catalogKey===spellCatalogKey(b));
+      const ref=entries.find(e=>e.reference);
+      return {distinct:entries.length===3&&!!aa&&!!bb&&!!ref,
+        independent:aa?.sources.length===2&&bb?.sources.length===1,
+        resources:aa?.sources.map(s=>s.free).join(",")==="first,second",
+        filtered:spellPreparationSources(c,a.n,"2014",a).length===2&&spellPreparationSources(c,b.n,"2014",b).length===1,
+        reference:!!ref&&!ref.catalogKey&&savedSpellRecord(ref)===null};
+    });
+    check("derived grant entries separate same-name spell printings and unresolved references",derivedGrants.distinct&&derivedGrants.reference,JSON.stringify(derivedGrants));
+    check("derived grant owners and free resources survive serialization without duplicate sources",derivedGrants.independent&&derivedGrants.resources&&derivedGrants.filtered,JSON.stringify(derivedGrants));
     const sec = await p.evaluate(() => { const s = document.querySelector("#sec-spells"), a = document.querySelector("#sec-attacks"); return { slots: !!(s && s.querySelector(".slots [data-use]")), dc: !!(s && /Spell save DC/.test(s.textContent)), browse: !!(s && s.querySelector("[data-spells]")), atkSlots: !!(a && a.querySelector(".slots")), atkTitle: a && a.querySelector("h3").textContent }; });
     check("the slot tracker, spell DC and Browse are in the Spells box", sec.slots && sec.dc && sec.browse, JSON.stringify(sec));
     check("the Attacks box keeps just attacks", !sec.atkSlots && sec.atkTitle === "Attacks", JSON.stringify(sec));
