@@ -186,6 +186,29 @@ const server = http.createServer((req, res) => {
       ];
     });
     check("companion printings, old reference copies and foe saves preserve source boundaries",remainingBoundaries.every(Boolean),JSON.stringify(remainingBoundaries));
+    const formChecks=await p.evaluate(()=>{
+      bsLoad();
+      const wolf=BS.data["2014"].find(m=>m.n==="Wolf"&&!m.src), ref=bsPrintingRef(wolf,"2014");
+      const oldId=Object.keys(LEGACY_BEAST_FORM_REFS).find(k=>LEGACY_BEAST_FORM_REFS[k]===ref);
+      const moved={...wolf,id:"2014-90000"}, other={...wolf,src:"fixture",id:wolf.id};
+      const pool={"2014":[other,moved],"2024":[]};
+      const druid=generateCharacter({seed:"FORM-PRINTING",ed:"2014",cls:"Druid",level:4});
+      const choices=ACT["Wild Shape"].choices(druid);
+      const result=actRun(druid,"Wild Shape",ref);
+      return [
+        !!oldId&&beastFormRef(oldId)===ref,
+        beastFormRecord(ref,pool)===moved,
+        beastFormRecord(oldId,pool)===moved,
+        beastFormRecord(ref,{"2014":[other]})===null,
+        beastFormRecord(ref,{"2014":[moved,{...moved}]})===null,
+        beastFormRecord(ref,{"2014":[{...moved,monsterContentStatus:"reference_only"}]})===null,
+        beastFormRef("2014-999999")===null,
+        choices.some(x=>x[0]===ref)&&choices.every(x=>x[0].startsWith("[")),
+        typeof result==="string"&&druid.active?.["Wild Shape"]===ref&&pcFx(druid).form?.name==="Wolf",
+        companionForms("beast14").some(x=>x[0]===ref)
+      ];
+    });
+    check("Wild Shape and legacy companion identities are stable across catalog reordering",formChecks.every(Boolean),JSON.stringify(formChecks));
     check("no page errors", !errs.length, errs.join(" | "));
     await ctx.close();
   } catch (e) { console.error(e); fails++; }
