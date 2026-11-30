@@ -118,6 +118,8 @@ function gestaltStats(c) {
   });
   const pick = opts.find(o => o.key === b.acBase && o.usable) || opts.filter(o => o.usable).sort((x, y) => y.total - x.total)[0];
   const acParts = [[pick.label, pick.ac], ...(pick.shield ? [[`${shield.n}`, pick.shield]] : [])];
+  /* Defense Fighting Style: +1 while wearing armor (§4.5: either class's style) */
+  if (pick.key === "armor" && gbStyles(c).includes("Defense")) acParts.push(["Defense (Fighting Style)", 1]);
 
   /* speed, initiative and defences */
   const heavy = pick.key === "armor" && armorKind(pick.armor) === "heavy", noArmor = pick.key !== "armor" && !pick.shield;
@@ -138,7 +140,7 @@ function gestaltStats(c) {
   return {
     level: L, prof, scores: sc, mods: m, hitDie: die, hitDice: `${L}d${die}`,
     hp: { max: hpMax, parts: hpParts }, saves, skills, training,
-    ac: { value: pick.total, key: pick.key, parts: acParts, options: opts, untrained: pick.key === "armor" && !pick.trained },
+    ac: { value: acParts.reduce((n, [, x]) => n + x, 0), key: pick.key, parts: acParts, options: opts, untrained: pick.key === "armor" && !pick.trained },
     speed: { value: spParts.reduce((n, [, v]) => n + v, 0), parts: spParts },
     init: { value: initParts.reduce((n, [, v]) => n + v, 0), parts: initParts },
     passive: 10 + skills.find(s => s.s === "Perception").v, res,

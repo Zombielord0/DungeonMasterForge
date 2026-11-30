@@ -1716,3 +1716,4 @@ html.fight-open{overflow:hidden}
 .gb-group{font-family:Cinzel,serif;color:var(--gold2);margin:14px 0 4px;font-size:15px}
 .gb-feat{padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)}
 .gb-feat select{max-width:100%}
+.gb-note{font-size:14px;color:var(--muted);margin-top:6px}

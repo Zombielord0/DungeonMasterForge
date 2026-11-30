@@ -97,6 +97,17 @@ Not yet: features that change training or saves through a choice (Cleric Divine 
 - **Capstones (§6):** both classes' level 20 features. Barbarian and Monk capstones raise their scores by 4, to 25 (`coreCapstoneScores` for each track).
 - **Orders:** Divine Order (Protector: heavy armor, martial weapons; Thaumaturge: + WIS to Arcana and Religion) and Primal Order (Warden: medium armor, martial weapons; Magician: + WIS to Arcana and Nature).
 
+### What doesn't stack (Phase 4, part 2)
+
+`src/app/07d4-gestalt-stacking.js` adds a Shared and non-stacking section to the Gestalt sheet. The counts are in `src/character-progression.mjs`.
+
+- **Extra Attack (§4.2):** attacks per Attack action from the strongest feature (`attacksFromFeature`). Features that replace attacks are listed with the one-per-Attack-action rule; enforcing it in an Attack action waits for actions (Phase 8).
+- **Weapon Mastery (§4.4):** one choice list, `CHOICES["Weapon Mastery: Gestalt"]`, of the greater count (`masteryCount`), from weapons either class can use. The per-class lists are off for Gestalt characters. `eqProficient` uses `gbWeaponProficient` for them.
+- **Fighting Styles (§4.5):** one slot per Fighting Style feature (Fighter, Paladin, Ranger) and Additional Fighting Style; `c.fightStyles` by slot, never the same style twice. Defense adds +1 AC in armor.
+- **Channel Divinity (§4.6):** one pool of the greater count (`sharedChannelDivinity`): Cleric 2, 3, 4 at 2, 6, 18; Paladin 2, 3 at 3, 11. On a tie the player chooses whose recovery (`gestaltBuild.channelDivinity`). Tracking uses waits for resources (Phase 8).
+- **Counted once (§4):** features both classes give (Evasion, Uncanny Dodge…), the same resistance, and Unarmored Defense (one base AC).
+- **Interactions (§§4, 9, 10):** the PDF's notes for the pair, and that the DM adjudicates what the Forge doesn't automate.
+
 ## Rules decisions for later phases
 
 | Decision | Resolve before implementing |

@@ -345,6 +345,7 @@ function gestaltSheetHTML(c) {
     <div class="sec"><div class="sec-h"><h3>Class tracks</h3></div>${tracks.map((t, i) => `<p><b>Class ${"AB"[i]}:</b> ${esc(t.classId)} ${t.level}${t.subclassId ? ` · ${esc(gbSubclassName(t.subclassId))}` : ""}</p>`).join("")}</div>
     ${gestaltStatsHTML(c, v.S)}
     ${gestaltFeaturesHTML(c, v)}
+    ${gestaltStackingHTML(c, v)}
     ${gestaltFeatsHTML(c, v)}
     <p class="hint">Starting equipment: ${esc(eq)}${b.bgGold50 ? "; 50 gp instead of the background's equipment" : ""}.</p>
     <p class="hint">Gestalt sheets are in development. Spells, attacks, resources, inventory and level-up arrive in later updates. This character is kept on this device and can't join a campaign yet.</p>

@@ -164,6 +164,7 @@ function eqWeaponOf(i, ed) {
 /* subclasses that give martial weapon proficiency (2014 Tempest and War Domains, the College of Valor) (owner's Tempest cleric, 2026-11-26) */
 const SUB_MARTIAL = [["Tempest Domain", 1], ["War Domain", 1], ["College of Valor", 3]];
 function eqProficient(c, w) {
+  if (CharacterProgression.isGestalt(c)) return gbWeaponProficient(c, w); /* both classes combined (07d4) */
   if (/^Simple/.test(w.cat) || w.cat === "Arcane Foci") return true;
   if(/Martial/.test(w.cat)&&(revisedOrder(c,"Cleric")==="Protector"||revisedOrder(c,"Druid")==="Warden"))return true;
   if(/Martial/.test(w.cat)&&battleSmithLevel(c)>=3)return true;

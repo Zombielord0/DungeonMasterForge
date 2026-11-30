@@ -64,3 +64,30 @@ test("a feat other than an Ability Score Improvement gives at most +1 (code revi
   assert.notEqual(gestaltRecordError(at(4, [{ ...p, feat: "Athlete", abilities: { str: 1, dex: 1 } }])), "");
   assert.equal(gestaltRecordError(at(4, [{ ...p, feat: "Athlete", abilities: { dex: 1 } }])), "");
 });
+
+// ---- Phase 4, part 2: what doesn't stack (§4) ----
+import { attacksFromFeature, channelDivinityUses, masteryCount, sharedChannelDivinity } from "../src/character-progression.mjs";
+
+test("§4.4 Weapon Mastery: the greater count, a level 1 Fighter/Rogue has 3, not 5", () => {
+  assert.equal(Math.max(masteryCount("Fighter", 1), masteryCount("Rogue", 1)), 3);
+  assert.deepEqual([1, 4, 10, 16].map(l => masteryCount("Fighter", l)), [3, 4, 5, 6]);
+  assert.deepEqual([1, 4, 10].map(l => masteryCount("Barbarian", l)), [2, 3, 4]);
+  assert.equal(masteryCount("Wizard", 20), 0);
+});
+
+test("§4.2 Extra Attack: the named feature's attacks, never added", () => {
+  assert.deepEqual(["Extra Attack", "Extra Attack (2)", "Extra Attack (3)", "Evasion"].map(attacksFromFeature), [2, 3, 4, 1]);
+});
+
+test("§4.6 Channel Divinity: one pool of the greater count; a tie lets the player choose", () => {
+  assert.deepEqual(sharedChannelDivinity([{ classId: "Cleric", level: 2 }, { classId: "Paladin", level: 2 }]), { uses: 2, suppliers: ["Cleric"] });
+  assert.deepEqual(sharedChannelDivinity([{ classId: "Cleric", level: 3 }, { classId: "Paladin", level: 3 }]), { uses: 2, suppliers: ["Cleric", "Paladin"] });
+  assert.deepEqual(sharedChannelDivinity([{ classId: "Cleric", level: 6 }, { classId: "Paladin", level: 6 }]), { uses: 3, suppliers: ["Cleric"] });
+  assert.deepEqual(sharedChannelDivinity([{ classId: "Cleric", level: 11 }, { classId: "Paladin", level: 11 }]), { uses: 3, suppliers: ["Cleric", "Paladin"] });
+  assert.equal(channelDivinityUses("Cleric", 18), 4);
+  assert.deepEqual(sharedChannelDivinity([{ classId: "Fighter", level: 20 }, { classId: "Wizard", level: 20 }]), { uses: 0, suppliers: [] });
+  // the stored choice must name a class that gives Channel Divinity
+  const c = at(6, undefined);
+  c.gestaltBuild.channelDivinity = "Fighter";
+  assert.notEqual(gestaltRecordError(c), "");
+});

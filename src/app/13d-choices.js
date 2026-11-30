@@ -328,7 +328,10 @@ function wizardSpellChoicesHTML(c) {
   return wizardBookHTML(c)+(choices ? `<p class="hint">Choose these spells from your spellbook.</p>${choices}`:"");
 }
 
-for(const cls of MASTERY_CLASSES)CHOICES[masteryKey(cls)]={label:cls+" weapon mastery",n:c=>masteryLimit(edOf(c),cls,clsLv(c,cls)),opts:c=>masteryOptions(c,cls)};
+for(const cls of MASTERY_CLASSES)CHOICES[masteryKey(cls)]={label:cls+" weapon mastery",n:c=>CharacterProgression.isGestalt(c)?0:masteryLimit(edOf(c),cls,clsLv(c,cls)),opts:c=>masteryOptions(c,cls)};
+/* Gestalt §4.4: one set of mastery choices, the greater of the two classes' counts (never their sum) */
+CHOICES["Weapon Mastery: Gestalt"]={label:"Weapon mastery (the greater count of your classes)",n:c=>CharacterProgression.isGestalt(c)?gbMasteryCount(c):0,
+  opts:c=>{const out=new Map();for(const cls of MASTERY_CLASSES)for(const o of masteryOptions(c,cls))if(!out.has(o[0]))out.set(o[0],o);return [...out.values()];}};
 const additionalFeatureChoices = {
   "Expanded Spell List (Animal Lords)": ["Animal Lord Affinity"],
   "Bonus Proficiencies":["Lore Bonus Proficiencies","Order Bonus Proficiency"],
@@ -337,7 +340,7 @@ const additionalFeatureChoices = {
  "Battle Ready":["Battle Ready Ability"],
   "Pact Boon":["Pact Weapon","Pact Tome Cantrips"],
   "Eldritch Invocations":["Pact Weapon","Pact Weapon Ability","Pact Weapon Damage","Pact Tome Cantrips","Pact Tome Rituals","Chain Master Movement"],
-  "Weapon Mastery":MASTERY_CLASSES.map(masteryKey),
+  "Weapon Mastery":[...MASTERY_CLASSES.map(masteryKey),"Weapon Mastery: Gestalt"],
   "Mystic Arcanum":[6,7,8,9].map(l=>"Mystic Arcanum "+l),
   "Divine Order":["Divine Order Cantrip"],
   "Primal Order":["Primal Order Cantrip"],

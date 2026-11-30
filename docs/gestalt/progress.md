@@ -99,24 +99,24 @@ The Forge form in `src/index.html` uses `src/app/07e-generator.js` for quick cre
 | 4.2 | Grant both subclasses at level 3. | Verified | `npm run test:gestalt-features`: Battle Master and Thief features (Combat Superiority, Fast Hands) at their levels |
 | 4.3 | Track the source of every feature. | Verified | `npm run test:gestalt-features`: each feature tagged with its class or subclass and level, grouped by Class A, Class B, species and background |
 | 4.4 | Support independent class feature choices. | Verified | `npm run test:gestalt-features`: Divine Order and Primal Order chosen and removed on the sheet; Protector adds heavy armor and martial weapons, Magician adds WIS to Arcana; Battle Master 3 knows 3 maneuvers |
-| 4.5 | Support both classes' Fighting Styles. | Pending | – |
-| 4.6 | Prevent duplicate Fighting Style feats where prohibited. | Pending | – |
-| 4.7 | Resolve Extra Attack using the strongest feature. | Pending | – |
-| 4.8 | Restrict attack replacements to one class feature per Attack action. | Pending | – |
-| 4.9 | Resolve Weapon Mastery using the greater selection allowance. | Pending | – |
-| 4.10 | Preserve class-specific Weapon Mastery enhancements. | Pending | – |
-| 4.11 | Prevent duplicate Evasion benefits. | Pending | – |
-| 4.12 | Prevent duplicate resistance benefits. | Pending | – |
-| 4.13 | Support multiple alternative AC calculations. | Pending | – |
-| 4.14 | Implement shared Channel Divinity. | Pending | – |
+| 4.5 | Support both classes' Fighting Styles. | Verified | `npm run test:gestalt-stacking`: Fighter 1 and Paladin 2 each give a Fighting Style; Champion 7 adds a third; Defense adds +1 AC in armor |
+| 4.6 | Prevent duplicate Fighting Style feats where prohibited. | Verified | `npm run test:gestalt-stacking`: a style taken in one slot isn't offered in another; a hand-edited repeat is ignored |
+| 4.7 | Resolve Extra Attack using the strongest feature. | Verified | `test/gestalt-feats.test.mjs` and `npm run test:gestalt-stacking`: PDF §4.2 Fighter/Paladin, 1, 2, 3 and 4 attacks at 1–4, 5–10, 11–19 and 20 |
+| 4.8 | Restrict attack replacements to one class feature per Attack action. | In progress | `npm run test:gestalt-stacking`: the sheet lists the features that replace attacks (War Magic, Bladesinger and Valor Extra Attack, Breath Weapon) and the one-per-Attack-action rule. Enforcing it in an Attack action belongs with actions (Phase 8). |
+| 4.9 | Resolve Weapon Mastery using the greater selection allowance. | Verified | `test/gestalt-feats.test.mjs` and `npm run test:gestalt-stacking`: PDF §4.4, one set of 3 masteries for Fighter/Rogue 1, from either class's weapons |
+| 4.10 | Preserve class-specific Weapon Mastery enhancements. | Verified | `npm run test:gestalt-stacking`: Tactical Master and other class mastery features stay listed under their class |
+| 4.11 | Prevent duplicate Evasion benefits. | Verified | `npm run test:gestalt-stacking`: Evasion from Monk 7 and Rogue 7 shown as counted once |
+| 4.12 | Prevent duplicate resistance benefits. | Verified | Resistances are a set (a type from two sources counts once) and shown with that rule; Phase 3 Dwarven Resilience check |
+| 4.13 | Support multiple alternative AC calculations. | Verified | Phase 3 `npm run test:gestalt-stats`: one chosen base AC (armor, either Unarmored Defense, Draconic Resilience); Defense +1 in this phase |
+| 4.14 | Implement shared Channel Divinity. | Verified | `test/gestalt-feats.test.mjs` and `npm run test:gestalt-stacking`: Cleric/Paladin pool is the greater count; a tie (levels 3–5, 11–17) asks whose recovery; Cleric supplies at 6 |
 | 4.15 | Merge feat and ASI eligibility schedules. | Verified | `test/gestalt-feats.test.mjs`: Fighter (6, 14) and Rogue (10) schedules merged with the standard 4, 8, 12, 16, 19 |
 | 4.16 | Prevent overlapping feat grants in Balanced and Restrained. | Verified | `test/gestalt-feats.test.mjs` and `npm run test:gestalt-features`: PDF §6, eight opportunities for a Balanced or Restrained Fighter/Rogue |
 | 4.17 | Allow both feat grants under Heroic. | Verified | `test/gestalt-feats.test.mjs` and `npm run test:gestalt-features`: Heroic takes both where the classes overlap (13 picks for Fighter/Rogue 20) |
 | 4.18 | Apply feat prerequisites across both classes. | Verified | `npm run test:gestalt-features`: a Spellcasting feat is open to Fighter/Wizard but not Fighter/Barbarian; Actor needs CHA 13; feats aren't taken twice |
 | 4.19 | Implement Epic Boon eligibility. | Verified | `npm run test:gestalt-features`: Epic Boons are offered only at 19; Boon of Fortitude +40 HP, Boon of Speed +30 ft; scores up to 30 |
 | 4.20 | Grant both level 20 capstones. | Verified | `npm run test:gestalt-features`: Extra Attack (3) and Stroke of Luck both at 20; Barbarian and Monk capstones raise STR, CON, DEX and WIS by 4 (max 25) |
-| 4.21 | Validate potentially conflicting feature interactions. | Pending | – |
-| 4.22 | Add DM adjudication for unsupported interactions. | Pending | – |
+| 4.21 | Validate potentially conflicting feature interactions. | Verified | `npm run test:gestalt-stacking`: the PDF's interactions shown for the pair (Rage and casting, Rage and Flurry, Sneak Attack and Smite, Monk limits, Metamagic, Action Surge, Pact slots) |
+| 4.22 | Add DM adjudication for unsupported interactions. | In progress | `npm run test:gestalt-stacking`: the sheet says the DM adjudicates unintended interactions and resource loops, which the Forge doesn't automate. A DM ruling record joins with DM approvals (10.8). |
 
 ## Phase 5 — Spellcasting engine
 

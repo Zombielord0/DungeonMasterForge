@@ -78,7 +78,7 @@ function gestaltFeaturesHTML(c, v) {
   return `<div class="sec"><div class="sec-h"><h3>Features</h3></div>${tracks}
     <h4 class="gb-group">${esc(raceLabel(v))}</h4><ul class="plain">${species.map(f => featLi(f.f, featTagOf(v, f), v, true, f)).join("")}${v.traits.map(t => featLi(t, esc(raceLabel(v)), v, true)).join("")}</ul>
     ${bg.length ? `<h4 class="gb-group">Background: ${esc(c.bg)}</h4>${list(bg)}` : ""}
-    <p class="hint">Both classes' features at their levels, and both subclasses' (§§4–5). Identical benefits don't stack: Extra Attack, Weapon Mastery, Channel Divinity and Evasion are resolved in a later update.</p></div>`;
+    <p class="hint">Both classes' features at their levels, and both subclasses' (§§4–5). What the two classes share or don't stack is under Shared and non-stacking.</p></div>`;
 }
 
 /* ---- events: feature choices and feats on the Gestalt sheet ---- */

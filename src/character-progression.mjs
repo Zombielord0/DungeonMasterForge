@@ -217,6 +217,9 @@ export function gestaltBuildError(character) {
     }
   }
   if (build.acBase !== undefined && !AC_BASES.includes(build.acBase)) return "Choose a base AC calculation.";
+  // §4.6: on a Channel Divinity tie, the class whose recovery the shared pool uses.
+  if (build.channelDivinity !== undefined && (![classA, classB].includes(build.channelDivinity) ||
+      !channelDivinityUses(build.channelDivinity, character.characterLevel))) return "Choose a class that gives Channel Divinity.";
   return featPicksError(character, classA, classB);
 }
 
@@ -310,4 +313,26 @@ function featPicksError(character, classA, classB) {
     if (p.feat === "Ability Score Improvement" ? total !== 2 : total > 1) return "An Ability Score Improvement is +2 to one score or +1 to two; other feats give at most +1.";
   }
   return "";
+}
+
+// ---- Phase 4, part 2: features that don't stack, §4 ----
+// §4.4: Weapon Mastery uses the greater number of selections, never the sum ([class level, count]).
+export const WEAPON_MASTERY = Object.freeze({
+  Barbarian: [[1, 2], [4, 3], [10, 4]], Fighter: [[1, 3], [4, 4], [10, 5], [16, 6]], Paladin: [[1, 2]], Ranger: [[1, 2]], Rogue: [[1, 2]],
+});
+const byLevel = (table, level) => (table || []).reduce((n, [lv, k]) => level >= lv ? k : n, 0);
+export const masteryCount = (classId, level) => byLevel(WEAPON_MASTERY[classId], level);
+// §4.6: Channel Divinity is one pool, the greater number of uses, recovered as the supplying class does.
+export const CHANNEL_DIVINITY = Object.freeze({ Cleric: [[2, 2], [6, 3], [18, 4]], Paladin: [[3, 2], [11, 3]] });
+export const channelDivinityUses = (classId, level) => byLevel(CHANNEL_DIVINITY[classId], level);
+// [{ classId, level }, …] → { uses, suppliers } (more than one supplier is a tie: the player chooses)
+export function sharedChannelDivinity(tracks) {
+  const rows = tracks.map(t => ({ classId: t.classId, uses: channelDivinityUses(t.classId, t.level) })).filter(r => r.uses);
+  const uses = Math.max(0, ...rows.map(r => r.uses));
+  return { uses, suppliers: rows.filter(r => r.uses === uses).map(r => r.classId) };
+}
+// §4.2: the strongest Extra Attack, by feature name ("Extra Attack" 2 attacks, "Extra Attack (2)" 3, "Extra Attack (3)" 4).
+export function attacksFromFeature(name) {
+  const m = /^Extra Attack(?: \((\d)\))?$/.exec(name);
+  return m ? (m[1] ? +m[1] + 1 : 2) : 1;
 }
