@@ -1215,7 +1215,7 @@ function pcAbilities(c) {
   if(lorwynSpecies(c,"lorwyn-changeling")){
     add("Shape Self (status)","Passive","Current form: "+(lorwynShape(c)==="beast"?"four-legged beast shape. Confirm equipment fit; humanoid clothing and armor are not assumed to fit.":"two-legged humanoid shape.")+" Your identity remains recognizable, and size, creature type and other statistics do not change.",null,"Lorwyn Changeling");
     if(!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key)))add("Shape Self","Action","Switch between bipedal humanoid and quadrupedal beast appearances. Confirm appropriate equipment at the table.",null,"Lorwyn Changeling");
-    add("Unpredictable Movement","On initiative","When rolling initiative without disadvantage, immediately move up to "+Math.floor(pcSpeed(c).speed/2)+" ft. Use the current speed; apply the movement on the encounter map manually.",null,"Lorwyn Changeling");
+    add("Unpredictable Movement","On initiative","When rolling initiative without disadvantage, immediately move up to half your current speed. The sheet initiative roll calculates the distance; apply movement on the encounter map manually.",null,"Lorwyn Changeling");
   }
   if(revisedRavenloftSpecies(c,"hexblood")){
     const token=c.rthwEerieToken,canAct=!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key));

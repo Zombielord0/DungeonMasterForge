@@ -2124,6 +2124,7 @@ const { chromium } = require("playwright");
       const retained=lorwynShape(copy)==="beast"&&JSON.stringify(copy.scores)===base&&characterSpeciesSize(copy)===size;
       pcRest(copy,"long");const rest=lorwynShape(copy)==="beast";actRun(copy,"Shape Self","humanoid");
       const returned=lorwynShape(copy)==="humanoid";
+      copy.active={...copy.active,"Unrelated test marker":true};
       const speed=pcSpeed(copy).speed,normal=lorwynInitiativeMovement(copy,"normal")===Math.floor(speed/2),dis=lorwynInitiativeMovement(copy,"dis")===0;
       const roll=rollD20(copy,"Lorwyn initiative",copy.init,"init","dex");
       const logged=roll.mode==="dis"?!roll.lorwynMove:roll.lorwynMove===Math.floor(speed/2)&&copy.rollLog[0].note.includes("Unpredictable Movement");
