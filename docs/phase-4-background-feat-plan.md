@@ -33,3 +33,7 @@ Shared capped ASI allocation now repairs invalid pairs, preserves legal triples 
 ## Remediation batch 3
 
 Added source-qualified prerequisite matching (Eberron and Forgotten Realms source aliases, core edition identity), class-feature predicate enforcement, and source-resolved Dragonmark category checks. Same-name homebrew is not accepted as a required official printing. Existing name-only saves still cannot distinguish multiple same-name official printings; a persisted ID migration is a separate task. Campaign requirements are still displayed for DM adjudication; no new campaign-setting field or automatic setting gate is introduced. Added positive/negative browser tests. Full regression not yet run.
+
+## Remediation batch 4
+
+Core 2024 selected-tool packages now defer the one-time background grant until a valid source-bound choice is made; the 50 gp alternative bypasses the package. Wayfarer gaming equipment is separate from proficiency. Existing and imported characters receive no retroactive entitlement. Genie Touched now declares Magic Initiate (Wizard), cross-checked against D&D Beyond's background index. Ravenloft Dark Gift choice and tool selection are outstanding. Browser assertions added; full regression pending. Sources: https://www.dndbeyond.com/backgrounds and https://roll20.net/compendium/dnd5e/Backgrounds%3ASoldier .

@@ -661,6 +661,11 @@ function coreBackgroundSelectionRules(c){
     if(/^one musical instrument$/i.test(tool))add("instrument","Musical instrument proficiency",1,INSTRUMENTS,"tool","Choose one instrument.");
     if(/^one gaming set$/i.test(tool))add("gaming","Gaming set proficiency",1,["Dice Set","Dragonchess Set","Playing Card Set","Three-Dragon Ante Set"],"tool","Choose one gaming set.");
   }
+  const kit=coreBackgroundKitSpec(ed,c.bg);
+  if(kit&&c.backgroundEquipmentOrigin===kit.origin&&!c.bgGold50){
+    if(kit.choice==="kit-gaming")add("kit-gaming","Starting gaming set (equipment only)",1,["Dice Set","Dragonchess Set","Playing Card Set","Three-Dragon Ante Set"],"detail","Choose the gaming set in your starting package; this does not grant proficiency.");
+    const q=rules.find(q=>q.id===kit.choice);if(q)q.kitLinked=true;
+  }
   const lang=/^(one|two) languages? of your choice$/i.exec(B.lang||"");
   if(ed==="2014"&&lang){
     const fixed=new Set([...fixedLegacyLanguages(c),...recordedOriginLanguages(c,"Legacy extra language")]);
@@ -702,7 +707,7 @@ function backgroundSelectionValues(c,q) {
 function backgroundSelectionChange(c,key,value,remove=false) {
   const q=backgroundSelectionRules(c).find(x=>x.key===key);
   if(!q)return false;
-  if((q.equipment||q.coverChoice)&&c.backgroundEquipmentClaimed)return false;
+  if((q.equipment||q.coverChoice||q.kitLinked)&&c.backgroundEquipmentClaimed)return false;
   value=backgroundSelectionValue(q,value);if(!value)return false;
   const have=backgroundSelectionValues(c,q), same=x=>x.toLowerCase()===value.toLowerCase();
   if(!remove&&(have.some(same)||have.length>=q.count))return false;
@@ -718,7 +723,14 @@ function backgroundSelectionEffects(c) {
 // A newly forged character gets a single source-bound starting-equipment entitlement.
 // Never grant retroactively to imported or preexisting characters; never regrant on level changes.
 function backgroundEquipmentPlan(c) {
-  const bg=HB_BG[c.bg],ed=edOf(c);
+  const bg=HB_BG[c.bg],ed=edOf(c),core=coreBackgroundKitSpec(ed,c.bg);
+  if(core){
+    if(c.backgroundEquipmentOrigin!==core.origin||c.importedFrom||c.backgroundEquipmentClaimed||c.bgGold50)return null;
+    const q=backgroundSelectionRules(c).find(q=>q.id===core.choice),selected=q&&backgroundSelectionValues(c,q);
+    if(!selected||selected.length!==1)return {ready:false};
+    const B=BG_DATA[ed][c.bg];
+    return {ready:true,gear:B.gear.map(line=>line===core.item?selected[0]:line),coins:{cp:0,sp:0,ep:0,gp:B.gp||0,pp:0},origin:core.origin};
+  }
   if(!bg?.book||bg.pend||bg.ed!==ed||!bg.recoveryId||!bg.deferStartingEquipment)return null;
   const origin=JSON.stringify([ed,bg.src,bg.recoveryId]);
   if(c.backgroundEquipmentOrigin!==origin||c.importedFrom||c.backgroundEquipmentClaimed)return null;
@@ -753,7 +765,7 @@ function backgroundEquipmentHTML(c) {
 function backgroundSelectionsHTML(c) {
   const rules=backgroundSelectionRules(c),claim=backgroundEquipmentHTML(c);if(!rules.length&&!claim)return "";
   return '<div class="sec"><div class="sec-h"><h3>Background choices</h3></div>'+rules.map(q=>{
-    const have=backgroundSelectionValues(c,q), key=esc(q.key),locked=!!((q.equipment||q.coverChoice)&&c.backgroundEquipmentClaimed);
+    const have=backgroundSelectionValues(c,q), key=esc(q.key),locked=!!((q.equipment||q.coverChoice||q.kitLinked)&&c.backgroundEquipmentClaimed);
     return '<div class="choice"><span class="lbl">'+esc(q.label)+' ('+have.length+'/'+q.count+')</span><p class="hint">'+esc(q.rules)+'</p>'+
       have.map(v=>'<span class="tag gold">'+esc(v)+(locked?'':'<button type="button" class="icon-btn" data-bgchoice-remove="'+key+'" data-bgchoice-value="'+esc(v)+'" aria-label="Remove '+esc(v)+'">✕</button>')+'</span>').join("")+
       (!locked&&have.length<q.count?(q.open?'<input type="text" maxlength="80" data-bgchoice="'+key+'" aria-label="'+esc(q.label)+'" placeholder="Enter a campaign-approved language">':'<select data-bgchoice="'+key+'" aria-label="'+esc(q.label)+'"><option value="">Choose…</option>'+q.options.filter(v=>!have.includes(v)).map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join("")+'</select>'):'')+'</div>';

@@ -87,6 +87,7 @@ function generateCharacter(o) {
   // 2024: the background's Origin feat
   const BGI = bgInfo(ed, bg), bgFeat = ed === "2024" && BGI && BGI.feat ? BGI.feat : "";
   const bgGold50 = ed === "2024" && BGI && !BGI.hb && Boolean(o.bgGold50 || o.custom?.bgGold50);
+  const coreKit=!bgGold50&&coreBackgroundKitSpec(ed,bg),deferKit=!!(BGI?.deferStartingEquipment||coreKit);
   bonusFeats.forEach(b => { if (AB.includes(b.a)) sc[b.a] = Math.max(sc[b.a], Math.min(b.max || 20, sc[b.a] + 1)); });
   // homebrew effects (see hbEffects); ability scores first, since everything else reads them
   const fx = hbEffects(ed,race,sub,bg,cls,subclass,lv,[...asiLv.map(L=>asiPicks[L]).filter(pk=>pk&&pk.feat).map(pk=>pk.feat),...bonusFeats.map(b=>b.n),...(bgFeat?[bgFeat]:[])],subclassPrints[cls]);
@@ -252,7 +253,7 @@ function generateCharacter(o) {
     init: m.dex + initBonus + SB.init + (SB.athlete ? Math.ceil(prof / 2) : 0) + (jack && ed === "2014" ? Math.floor(prof / 2) : 0) /* 2014 Jack of All Trades counts on initiative, a Dexterity check */, initBonus, atkBonus, hbAc, hbSpeed: fxSum("speed"), hbSig: fx.length ? JSON.stringify(fx) : "",
     ...Object.fromEntries(["res", "imm", "vul", "cimm"].map(t => [t, [...new Set([...fx.filter(e => e.t === t).map(e => e.a), ...(t === "res" ? [...traitRes(R.traits, anc, ed),...tomeSpeciesResistances({ed,race,sub})] : [])])].sort()])),
     sadv: [...new Set([...traitSadv(R.traits), ...fx.filter(e => e.t === "sadv").map(e => e.a)])], passive: 10 + skillVals.find(s => s.s === "Perception").v, subHp: SB.hp, subSpd: SB.speed, subSaveGrants,
-    attacks, spell, feats, extras, traits: R.traits.filter(t => !RL.hidden.has(t)), kit: [...C.kit, ...((BGI && BGI.gear && !bgGold50 && !BGI.deferStartingEquipment) ? BGI.gear : [])], startGold: BGI?.deferStartingEquipment ? 0 : bgGold50 ? 50 : (BGI && BGI.gp) || 0, ...(BGI?.deferStartingEquipment?{backgroundEquipmentOrigin:BGI.equipmentOrigin}:{}), bgGold50: bgGold50 || undefined, bgV: 2, skilled, expertOrder, multi: MC.length ? MC : undefined, totalLevel: TL, mcSkills, hdList: [C.hd, ...MC.map(x => classData(ed, x.cls).hd)], bgAsiLegacy: o.bgAsiLegacy || undefined, hd: C.hd,
+    attacks, spell, feats, extras, traits: R.traits.filter(t => !RL.hidden.has(t)), kit: [...C.kit, ...((BGI && BGI.gear && !bgGold50 && !deferKit) ? BGI.gear : [])], startGold: deferKit ? 0 : bgGold50 ? 50 : (BGI && BGI.gp) || 0, ...(deferKit?{backgroundEquipmentOrigin:coreKit?.origin||BGI.equipmentOrigin}:{}), bgGold50: bgGold50 || undefined, bgV: 2, skilled, expertOrder, multi: MC.length ? MC : undefined, totalLevel: TL, mcSkills, hdList: [C.hd, ...MC.map(x => classData(ed, x.cls).hd)], bgAsiLegacy: o.bgAsiLegacy || undefined, hd: C.hd,
     trait: r.pick(PC_TRAITS), ideal: r.pick(IDEALS), bond: r.pick(BONDS), flaw: r.pick(FLAWS), hook: hk.hook, hookDetail: hk.hookDetail
   };
 }

@@ -2277,6 +2277,23 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(phase4BackgroundAudit))assert.ok(value,"Phase 4 background "+key);
     console.log("PASS Phase 4 background allocation, tool and language choices, and origin feat persistence");
+    const phase4EquipmentAudit=await page.evaluate(()=>{
+      const build=(bg,gold=false)=>pcEnsure(generateCharacter({seed:"PHASE4-KIT",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg,level:1,subclass:"none",bonus:"fixed",bgGold50:gold}));
+      const a=build("Artisan"),q=backgroundSelectionRules(a).find(q=>q.id==="artisan");
+      const initial=backgroundEquipmentPlan(a)?.ready===false&&!a.inv.some(i=>i.n==="Artisan's Tools");
+      backgroundSelectionChange(a,q.key,"Smith's tools");const plan=backgroundEquipmentPlan(a),correct=plan.ready&&plan.gear.includes("Smith's tools")&&!plan.gear.includes("Artisan's Tools")&&plan.coins.gp===32;
+      const before=+a.coins?.gp||0,claim=backgroundEquipmentClaim(a),once=claim&&+a.coins.gp===before+32&&!backgroundEquipmentClaim(a)&&!backgroundSelectionChange(a,q.key,"Smith's tools",true);
+      const copy=pcEnsure(JSON.parse(JSON.stringify(a)));pcLevelTo(copy,2);
+      const persistence=!backgroundEquipmentClaim(copy)&&copy.coins.gp===before+32;
+      const gold=build("Artisan",true),cash=gold.bgGold50&&gold.startGold===50&&!backgroundEquipmentPlan(gold)&&!gold.backgroundEquipmentOrigin;
+      const w=build("Wayfarer"),wq=backgroundSelectionRules(w).find(q=>q.id==="kit-gaming");backgroundSelectionChange(w,wq.key,"Dice Set");
+      const separate=backgroundEquipmentPlan(w).gear.includes("Dice Set")&&!backgroundSelectionEffects(w).tool.includes("Dice Set");
+      const imp=build("Soldier");imp.importedFrom="test";const importSafe=!backgroundEquipmentPlan(imp)&&!backgroundEquipmentClaim(imp);
+      const genie=build("Genie Touched"),fixed=genie.feats.some(f=>f.bgFeat&&f.f==="Feat: Magic Initiate"&&f.note==="Wizard");
+      return {initial,correct,once,persistence,cash,separate,importSafe,fixed};
+    });
+    for(const [key,value] of Object.entries(phase4EquipmentAudit))assert.ok(value,"Phase 4 equipment "+key);
+    console.log("PASS Phase 4 selected background equipment and fixed Genie Touched feat");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

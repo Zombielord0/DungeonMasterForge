@@ -14604,10 +14604,11 @@
       "Persuasion"
     ],
     "tools": "Glassblower's Tools",
-    "feat": "",
+    "feat": "Magic Initiate",
     "gear": "Light Hammer, Glassblower's Tools, Fine Clothes, Lamp, Oil (3 flasks), Waterskin",
     "gp": 2,
-    "desc": "Background proficiencies, starting equipment, and Origin feat. See the sourcebook for complete rules."
+    "desc": "Background proficiencies, starting equipment, and Origin feat. See the sourcebook for complete rules.",
+    "fnote": "Wizard"
   },
   {
     "id": "reference-hof-background-harper",
@@ -16967,7 +16968,9 @@
       }
     ],
     "baseSubclass": "Draconic Sorcery",
-    "replacesBaseFeatures": ["Draconic Spells"],
+    "replacesBaseFeatures": [
+      "Draconic Spells"
+    ],
     "spellTracks": {
       "All": {
         "3": [

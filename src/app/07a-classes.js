@@ -80,11 +80,18 @@ function bgInfo(ed, name) {
     return { sk: BACKGROUNDS[name] || [], tools: revisedBook ? H.tools || "" : "", lang: "",
       gear: H.gear ? String(H.gear).split(/,\s*/).filter(Boolean) : [], gp: revisedBook ? +H.gp || 0 : 0,
       feat: ed === "2024" && H.feat && featInfo("2024", H.feat) ? H.feat : "",
+      fnote: revisedBook && H.feat==="Magic Initiate" && ["Cleric","Druid","Wizard"].includes(H.fnote) ? H.fnote : "",
       ab: revisedBook && H.ab?.length === 3 ? H.ab : null, hb: !revisedBook };
   }
   const L = BG_DATA[ed === "2014" ? "2024" : "2014"][name]; return L ? { ...L, other: true } : null; // a background from the other rule set, on an older character
 }
 const bgSkills = (ed, name) => (bgInfo(ed, name) || {}).sk || (HB_BG[name]&&!hbEdOk(HB_BG[name],ed)?[]:BACKGROUNDS[name]) || [];
+// Core 2024 packages containing a player-selected tool cannot be finalized until that choice is known.
+const CORE_BG_KIT_CHOICES={Artisan:["Artisan's Tools","artisan"],Entertainer:["Musical Instrument","instrument"],Guard:["Gaming Set","gaming"],Noble:["Gaming Set","gaming"],Soldier:["Gaming Set","gaming"],Wayfarer:["Gaming Set","kit-gaming"]};
+function coreBackgroundKitSpec(ed,name){
+  const pair=ed==="2024"&&CORE_BG_KIT_CHOICES[name],B=pair&&BG_DATA[ed]?.[name];
+  return B?{item:pair[0],choice:pair[1],origin:JSON.stringify([ed,"phb-2024",name,"selected-kit"])}:null;
+}
 const bgFeatLabel = B => B && B.feat ? `${B.feat}${B.fnote ? ` (${B.fnote})` : ""}` : "";
 // everything a background gives, as short lines
 function bgLines(ed, name) {
