@@ -32,3 +32,39 @@ export function addSrdWandChargeContracts(items){
  }
  return out;
 }
+
+
+// Phase 7: edition-specific open SRD archive charge contracts. No new source
+// text, spell slots, or automatic target effects. Preserve catalog identities.
+const ramActions=Object.fromEntries([1,2,3].flatMap(cost=>[
+ ["Ram attack (+7 to hit; "+(2*cost)+"d10 force; push "+(5*cost)+" ft)",cost],
+ ["Break eligible object (Strength check +"+(5*cost)+")",cost]
+]));
+const accessorySpecs=ed=>({
+ "Eyes of Charming":{cat:"Wondrous Item",all:true,spellSaveDC:13,spellChargeCosts:ed==="2014"?{"Charm Person":1}:spellLevels("Charm Person",1,3)},
+ "Gem of Seeing":{cat:"Wondrous Item",chargeActions:{"Truesight through gem (120 ft, 10 minutes)":1}},
+ "Helm of Teleportation":{cat:"Wondrous Item",spellChargeCosts:{Teleport:1}},
+ "Mace of Terror":{cat:"Weapon",chargeActions:{"Wave of terror (Wisdom DC 15; 1 minute)":1}},
+ "Pipes of Haunting":{cat:"Wondrous Item",chargeActions:{[ed==="2014"?"Haunting tune (confirm wind instrument proficiency; Wisdom DC 15)":"Haunting tune (Wisdom DC 15)"]:1}},
+ "Ring of Animal Influence":{cat:"Ring",spellSaveDC:13,spellChargeCosts:{"Animal Friendship":1,[ed==="2014"?"Fear (Beasts with Intelligence 3 or lower)":"Fear (Beasts only)"]:1,"Speak with Animals":1}},
+ "Ring of the Ram":{cat:"Ring",chargeActions:ramActions}
+});
+export function addSrdAccessoryChargeContracts(items){
+ const out={...items};
+ for(const ed of ["2014","2024"]){
+  const specs=accessorySpecs(ed),rows=items[ed].mi;
+  for(const [name,spec] of Object.entries(specs)){
+   const found=rows.filter(x=>x.n===name&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary);
+   const rules=found[0]?.d||"";
+   const recharge=spec.all?/regains? all expended charges daily at dawn/i:/regains? 1d3\s+expended charges daily at dawn/i;
+   if(found.length!==1||found[0].cat!==spec.cat||!/\b3 charges\b/.test(rules)||!recharge.test(rules))
+    throw Error("SRD accessory charge source mismatch: "+ed+" "+name);
+  }
+  out[ed]={...items[ed],mi:rows.map(x=>{
+   if(x.src||!Object.hasOwn(specs,x.n))return x;
+   const {cat,all,...contract}=specs[x.n];
+   return {...x,...contract,maxCharges:3,chargeRecharge:{at:"dawn",dice:all?0:3,add:all?3:0},lastChargeVanish:false};
+  })};
+ }
+ return out;
+}

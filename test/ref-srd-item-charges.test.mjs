@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
-import {addSrdWandChargeContracts} from "../tools/ref-srd-item-charges.mjs";
+import {addSrdWandChargeContracts,addSrdAccessoryChargeContracts} from "../tools/ref-srd-item-charges.mjs";
 const raw=JSON.parse(readFileSync(new URL("../data/items.json",import.meta.url),"utf8"));
 const data=addSrdWandChargeContracts(raw);
 const get=(ed,n)=>data[ed].mi.find(x=>x.n===n&&!x.src);
@@ -43,4 +43,48 @@ test("actual inventory charge functions enforce initialization, attunement, cons
  assert.equal(ctx.itemChargeContract({...wand,referenceOnly:true}),null);
  const potion={cat:"Potion",cons:true},p={qty:1,eq:true};assert.equal(ctx.itemConsume(p,potion),true);assert.equal(p.qty,0);
  assert.equal(ctx.itemConsumableReady({qty:1},{cat:"Scroll",cons:true,n:"Spell Scroll (Level 1) (unknown)"}),false);
+});
+
+
+test("Phase 7 accessory contracts preserve inventory identity and edition-specific choices",()=>{
+ const corrected=addSrdAccessoryChargeContracts(raw);
+ const get=(ed,name)=>corrected[ed].mi.find(x=>x.n===name&&!x.src);
+ for(const ed of ["2014","2024"]){
+  assert.equal(corrected[ed].mi.length,raw[ed].mi.length);
+  assert.equal(corrected[ed].eq,raw[ed].eq);
+  assert.equal(corrected[ed].mi.filter(x=>x.chargeRecharge).length,7);
+  raw[ed].mi.forEach((x,i)=>{const y=corrected[ed].mi[i];assert.equal(y.n,x.n);assert.equal(y.k,x.k);assert.equal(y.src,x.src);assert.equal(y.d,x.d);});
+  assert.deepEqual(get(ed,"Eyes of Charming").chargeRecharge,{at:"dawn",dice:0,add:3});
+  assert.deepEqual(get(ed,"Ring of the Ram").chargeRecharge,{at:"dawn",dice:3,add:0});
+  assert.deepEqual(Object.values(get(ed,"Ring of the Ram").chargeActions),[1,1,2,2,3,3]);
+  assert.equal(get(ed,"Ring of the Ram").lastChargeVanish,false);
+  assert.equal(get(ed,"Helm of Teleportation").spellChargeCosts.Teleport,1);
+ }
+ assert.deepEqual(get("2014","Eyes of Charming").spellChargeCosts,{"Charm Person":1});
+ assert.equal(get("2024","Eyes of Charming").spellChargeCosts["Charm Person (level 3)"],3);
+ assert.ok(Object.keys(get("2014","Pipes of Haunting").chargeActions)[0].includes("proficiency"));
+ assert.equal(get("2014","Ring of Animal Influence").spellChargeCosts["Fear (Beasts with Intelligence 3 or lower)"],1);
+ assert.equal(get("2024","Ring of Animal Influence").spellChargeCosts["Fear (Beasts only)"],1);
+ const broken=structuredClone(raw);broken["2024"].mi.find(x=>x.n==="Gem of Seeing"&&!x.src).d="3 charges";
+ assert.throws(()=>addSrdAccessoryChargeContracts(broken),/accessory charge source mismatch/);
+});
+test("Phase 7 accessory spending and dawn recovery use real inventory functions",()=>{
+ const source=readFileSync(new URL("../src/app/13f-item-details.js",import.meta.url),"utf8");
+ const ctx={itemRulesIncomplete:x=>!!x?.referenceOnly,console};
+ runInNewContext(source.slice(0,source.indexOf('$("#rosterMain").addEventListener'))+
+ "\nObject.assign(globalThis,{itemChargeInitialize,itemChargeUse,itemChargeDawn});",ctx);
+ const items=addSrdAccessoryChargeContracts(raw)["2024"].mi;
+ const eyes={...items.find(x=>x.n==="Eyes of Charming"&&!x.src),id:"2024-eyes",ed:"2024"};
+ const i={qty:1,eq:true,attuned:true};
+ assert.equal(ctx.itemChargeInitialize(i,eyes,3),true);
+ assert.equal(ctx.itemChargeUse(i,eyes,2,()=>{throw Error("No destruction roll");}).left,0);
+ assert.equal(ctx.itemChargeUse(i,eyes,0,()=>1),null);
+ assert.equal(i.qty,1);
+ assert.equal(ctx.itemChargeDawn(i,eyes,()=>{throw Error("No recharge die");}).left,3);
+ i.eq=false;assert.equal(ctx.itemChargeUse(i,eyes,0,()=>1),null);
+ const ring={...items.find(x=>x.n==="Ring of the Ram"&&!x.src),id:"2024-ram",ed:"2024"};
+ const j={qty:1,eq:true,attuned:true};ctx.itemChargeInitialize(j,ring,2);
+ assert.equal(ctx.itemChargeUse(j,ring,4,()=>1),null);
+ assert.equal(ctx.itemChargeUse(j,ring,2,()=>1).left,0);
+ assert.equal(ctx.itemChargeDawn(j,ring,()=>2).left,2);
 });
