@@ -133,9 +133,24 @@ const server = http.createServer((req, res) => {
       return [m.hp, m.hd];
     }).catch(e => ["error", String(e).slice(0, 80)]);
     check("QA3: the monster builder uses the average when hit points are 0 or less", built[0] === 32 && built[1] === "5d8+10", JSON.stringify(built));
-    // QA-6: book-reference beasts have their attacks
-    const refs = await p.evaluate(() => { bsLoad(); return ["Pandarian Dragon Turtle", "Swarm of Infesting Insects"].map(n => { const m = Object.values(BS.data).flat().find(x => x.n === n); return m ? beastForm(m.id).attacks.map(a => `${a.name} +${a.hit} ${a.die}${a.mod ? "+" + a.mod : ""} ${a.type}`).join() : "missing"; }); });
-    check("QA3: book-reference beasts read their attacks", refs[0] === "Bite +5 1d8+3 piercing" && refs[1] === "Infestation +4 4d4+2 poison", JSON.stringify(refs));
+    // QA-6: reference printings keep their attacks visible in the compendium but cannot become playable forms.
+    const forms = await p.evaluate(() => {
+      bsLoad();
+      const resolve = (name, source, page) => {
+        const monster = BS.data["2024"].find(m => m.n === name && (m.src || "") === source && (m.page ?? null) === page);
+        if (!monster) return null;
+        const form = beastForm(bsPrintingRef(monster, "2024"));
+        return { actions: monster.actions, reference: monsterReferenceOnly(monster), attacks: form?.attacks ?? null };
+      };
+      return [resolve("Pandarian Dragon Turtle", "wow", 104), resolve("Swarm of Infesting Insects", "rthw", 271), resolve("Wolf", "", null)];
+    });
+    check("QA3: book-reference beasts show source attacks but stay out of playable forms",
+      forms[0]?.reference === true && forms[0].attacks === null && forms[0].actions.some(([name, text]) => name === "Bite" && /1d8/.test(text)) &&
+      forms[1]?.reference === true && forms[1].attacks === null && forms[1].actions.some(([name, text]) => name === "Infestation" && /4d4/.test(text)),
+      JSON.stringify(forms.slice(0, 2)));
+    check("QA3: a complete SRD beast still resolves its exact form and attack",
+      forms[2]?.reference === false && forms[2].attacks?.some(attack => attack.name === "Bite" && attack.hit === 4 && attack.die === "1d6"),
+      JSON.stringify(forms[2]));
     // shop prices under 1 gp show exact silver and copper
     const gp = await p.evaluate(() => [fmtGp(0.85), fmtGp(0.5), fmtGp(0.05), fmtGp(2)]);
     check("QA3: prices under 1 gp show exact silver and copper", gp.join("|") === "8 sp 5 cp|5 sp|5 cp|2 gp", gp.join("|"));

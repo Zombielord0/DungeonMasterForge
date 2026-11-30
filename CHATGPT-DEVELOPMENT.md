@@ -58,6 +58,12 @@ Owner: Phase 8 development session. Historical implementation: phases 8.2–8.7 
 
 Each active development session should add or refresh its own section here using verified repository evidence. Do not overwrite Phase 4 or other phase records. Existing detailed plans and checklists remain the source of detailed coverage.
 
+## Regression maintenance — November 30, 2026
+
+- Parent inspected: `8f0c534f105ff32bac5f54a5d34bff8904976b4d`. [Checks 46504392759](https://github.com/Zombielord0/DungeonMasterForge/actions/runs/46504392759) finished with the same five failures as the preceding run and 51/56 suites passing. All 281 branch runs were terminal when inspected. The character-reference log showed a difference at the end of the Genasi spell list. Local reproduction confirmed that Levitate retained its expected species casting option and the stale expectation was for Shape Water.
+- Reconciled the spell-reference test against the four PHB printing links in `b32f15b` and verified each mapping. Exercised review reports for incomplete Companion App and PDF spell imports and retained a positive third-level PDF import check. Verified Shape Water's Xanathar reference, the exclusion of two reference-only beasts from playable forms, and a positive exact-printing Wolf attack control.
+- Local verification on Node 22: build passed, all 149 Node tests passed, and the four affected browser suites passed with Chromium 158. GitHub's cumulative Checks result for the remediation commit remains the certification evidence.
+
 ## Regression automation
 
 Existing hourly DMForge regression monitoring/autofix is a coordinating worker, not an exception to the gate. Its normal repair cadence is subordinate to the single-flight rule. Use the current repository and workflow evidence, preserve its separate remediation history, and avoid duplicated or overlapping writes.

@@ -3050,7 +3050,7 @@ const { chromium } = require("playwright");
         ghostwise:speciesSenses(ghostwise),drow,darkvision,genasi,
         search:search.filter(row=>row.name==="Water Genasi"&&row.group==="Genasi").map(row=>row.source),
         sourceIssues:characterSourceIssues(water,{edition:"2014",books:["eepc"],homebrew:false}),
-        waterProgress:waterProgression[2],shapeWater:{text:shapeWater.d,manual:shapeWater.manualEffects}};
+        waterProgress:waterProgression[2],shapeWater:{text:shapeWater.d,manual:shapeWater.manualEffects,source:shapeWater.src,incomplete:spellRulesIncomplete(shapeWater)}};
     });
     assert.deepEqual(legacySpecies.duergar.senses,["Darkvision 120 ft"]);
     assert.deepEqual(legacySpecies.duergar.langs,["Common","Dwarvish","Undercommon"]);
@@ -3076,7 +3076,7 @@ const { chromium } = require("playwright");
     assert.deepEqual(legacySpecies.genasi.flatMap(g=>g.spells),[
       ["Levitate","con",true,2,["speciesSpell"]],["Pass Without Trace","con",true,2,["speciesSpell"]],
       ["Burning Hands","con",false,1,["speciesSpell"]],["Produce Flame","con",false,0,["free"]],
-      ["Create or Destroy Water","con",false,2,["speciesSpell"]],["Shape Water","con",false,0,["free"]]
+      ["Create or Destroy Water","con",false,2,["speciesSpell"]],["Shape Water","con",false,0,[]]
     ]);
     assert.deepEqual(legacySpecies.genasi.map(g=>g.asi),[{con:2,dex:1},{con:2,str:1},{con:2,int:1},{con:2,wis:1}]);
     assert.deepEqual(legacySpecies.genasi.map(g=>g.resistance),[[],[],["fire"],["acid"]]);
@@ -3090,6 +3090,8 @@ const { chromium } = require("playwright");
     assert.deepEqual(legacySpecies.search.sort(),["Elemental Evil Player’s Companion","Mordenkainen Presents: Monsters of the Multiverse"].sort());
     assert.ok(!legacySpecies.sourceIssues.includes("Shape Water"));
     assert.equal(legacySpecies.waterProgress[0][0],"Create or Destroy Water");
+    assert.equal(legacySpecies.shapeWater.source,"xge");
+    assert.equal(legacySpecies.shapeWater.incomplete,true);
     assert.equal(legacySpecies.shapeWater.manual,true);
     assert.match(legacySpecies.shapeWater.text,/5-foot cube[\s\S]*5 feet[\s\S]*for an hour[\s\S]*no creatures[\s\S]*two.*effects/i);
 
