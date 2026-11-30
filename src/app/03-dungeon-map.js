@@ -543,7 +543,7 @@ function mapRunEncounter(i) {
   /* started straight away: the monsters' initiative rolled, round 1, so the turn order is filled in */
   if (!e.enemies.some(m => m.init !== "" && m.init !== null)) {
     const group = {}, key = x => x.boss ? x.id : x.stat || x.name;
-    e.enemies.forEach(x => { if (e.groupInit && group[key(x)] !== undefined) { x.init = group[key(x)]; return; } x.init = group[key(x)] = 1 + Math.floor(Math.random() * 20) + foeInit(x.stat, c, x.statEdition); });
+    e.enemies.forEach(x => { if (e.groupInit && group[key(x)] !== undefined) { x.init = group[key(x)]; return; } x.init = group[key(x)] = 1 + Math.floor(Math.random() * 20) + foeInit(x.stat, c, x.statEdition, x.statRef); });
     e.round = 1; e.status = "Active"; const order = encOrder(c, e).filter(x => !x.down); e.turn = order.length ? order[0].key : null; fightOnTurn(c, e, null, 0);
   }
   Store.save(c);
