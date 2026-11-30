@@ -161,6 +161,31 @@ const server = http.createServer((req, res) => {
       ];
     });
     check("source-verified zero-XP creatures and incomplete sourcebooks remain distinct", zeroXp.every(Boolean), JSON.stringify(zeroXp));
+    const remainingBoundaries=await p.evaluate(()=>{
+      const a={n:"Twin Beast",src:"book-a",page:1,id:"2014-10"}, b={...a,src:"book-b",id:"2014-11"};
+      const saved={n:a.n,ed:"2014",src:a.src,monsterRef:bsPrintingRef(a,"2014")};
+      const moved={...a,id:"2014-80"};
+      const legacy={n:a.n,ed:"2014"};
+      const owl=dmData("monsterData")["2014"].find(m=>m.n==="Owlbear"&&!m.src);
+      const ref=dmData("monsterData")["2024"].find(m=>m.src==="mm-2025");
+      const old={name:ref.n,ed:"2024",src:ref.src,monsterRef:bsPrintingRef(ref,"2024")};
+      const custom={name:"Private beast",ed:"custom"};
+      return [
+        compResolve(saved,[b,moved])===moved,
+        compResolve(saved,[b])===null,
+        compResolve(legacy,[a,b])===null,
+        compResolve(legacy,[a])===a,
+        !compMatches(saved,b,"2014",[a,b]),
+        !compMatches(saved,a,"2024",[a,b]),
+        !campaignBestiaryEntryAllowed({},old),
+        !campaignBestiaryEntryAllowed({sourceRules:{edition:"2024",books:["mm-2025"],homebrew:true}},old),
+        campaignBestiaryEntryAllowed({},custom),
+        foeSaveBonus({stat:owl.n,statEdition:"2014",statRef:bsPrintingRef(owl,"2014")},"str","2024",{})===mod(owl.scores[0]),
+        foeSaveBonus({stat:ref.n,statEdition:"2024",statRef:bsPrintingRef(ref,"2024")},"str","2014",{})===null,
+        foeSaveBonus({stat:owl.n,statEdition:"2014",statRef:"missing"},"str","2024",{})===null
+      ];
+    });
+    check("companion printings, old reference copies and foe saves preserve source boundaries",remainingBoundaries.every(Boolean),JSON.stringify(remainingBoundaries));
     check("no page errors", !errs.length, errs.join(" | "));
     await ctx.close();
   } catch (e) { console.error(e); fails++; }
