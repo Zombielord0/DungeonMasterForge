@@ -121,6 +121,26 @@ const server = http.createServer((req, res) => {
       ];
     });
     check("campaign membership is edition-, source- and printing-specific", identity.every(Boolean), JSON.stringify(identity));
+    const printing = await p.evaluate(() => {
+      const a = { n: "Printing Test", src: "book-a", page: 10, id: "2014-10" };
+      const b = { ...a, src: "book-b", id: "2014-11" };
+      const saved = { name: a.n, ed: "2014", src: a.src, srd: a.id, monsterRef: bsPrintingRef(a, "2014"), monsterName: a.n };
+      const moved = { ...a, id: "2014-20" };
+      const core = dmData("monsterData")["2014"].find(m => m.n === "Owlbear");
+      const campaign = { bestiary: [{ name: "Owlbear", ed: "2014", src: "missing-book", monsterRef: "missing", text: "Saved printing text" }] };
+      return [
+        bsCampaignMatch(saved, moved, "2014"),
+        !bsCampaignMatch(saved, b, "2014"),
+        bsSavedPrinting(saved, [b, moved], "2014") === moved,
+        bsSavedPrinting(saved, [b], "2014") === null,
+        bsSavedPrinting(saved, [moved, {...moved}], "2014") === null,
+        bsSavedPrinting({...saved, monsterRef: undefined}, [b, moved], "2014") === moved,
+        fightMonster({stat: "Owlbear"}, campaign)?.text === "Saved printing text",
+        fightMonster({stat: "Owlbear", statEdition: "2014", statRef: bsPrintingRef(core, "2014")}, campaign)?.mon === core,
+        !fightMonster({stat: "Owlbear", statEdition: "2014", statRef: "missing"}, campaign)
+      ];
+    });
+    check("saved monster printings survive reordering and never substitute another source", printing.every(Boolean), JSON.stringify(printing));
     check("no page errors", !errs.length, errs.join(" | "));
     await ctx.close();
   } catch (e) { console.error(e); fails++; }
