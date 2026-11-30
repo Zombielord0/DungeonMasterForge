@@ -2571,6 +2571,20 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(phase4BoonFollowup))assert.ok(value,"Phase 4 Epic Boon "+key);
     console.log("PASS Phase 4 Epic Boon resources, slot refund, and skill ownership");
+    const phase4LegacySupplementBackgroundAudit=await page.evaluate(()=>{
+      const make=bg=>({ed:"2014",bg,race:"Human",sub:"none",cls:"Fighter",choices:{}});
+      const court=make("Court Servant"),rules=legacySupplementRules(court),tool=rules.find(q=>q.id==="artisan"),language=rules.find(q=>q.id==="language");
+      const applied=!!tool&&!!language&&backgroundSelectionChange(court,tool.key,tool.options[0])&&backgroundSelectionChange(court,language.key,language.options[0])&&backgroundSelectionEffects(court).tool[0]===tool.options[0]&&backgroundSelectionEffects(court).language[0]===language.options[0];
+      const duplicate=!backgroundSelectionChange(court,tool.key,tool.options[0])&&!backgroundSelectionChange(court,tool.key,"not a tool");
+      const isolation=backgroundSelectionRules({...court,bg:"Diplomat"}).every(q=>q.key!==tool.key)&&!legacySupplementBackground("2024","Court Servant");
+      const fixed=fixedLegacyLanguages(make("Forest Dweller")).includes("Sylvan")&&fixedLegacyLanguages(make("Crime Syndicate Member")).includes("Thieves' Cant")&&bgInfo("2014","Freebooter").tools.includes("Water vehicles");
+      const mixed=legacySupplementRules(make("Mysterious Origins"))[0],con=legacySupplementRules(make("Con Artist"))[0];
+      const choices=mixed.options.includes(ARTISAN[0])&&mixed.options.includes(INSTRUMENTS[0])&&mixed.count===1&&con.count===2;
+      const fate=!bgList("2014").includes("Fate-Touched")&&!bgList("2024").includes("Fate-Touched");
+      return {applied,duplicate,isolation,fixed,choices,fate};
+    });
+    for(const [key,value] of Object.entries(phase4LegacySupplementBackgroundAudit))assert.ok(value,"Phase 4 legacy supplemental background "+key);
+    console.log("PASS Phase 4 supplemental background tool and language grants");
     const phase4SourcePrerequisiteAudit=await page.evaluate(()=>{
       const build=(cls,ed="2024")=>pcEnsure(generateCharacter({seed:"PHASE4-SOURCE-PREREQ",ed,race:"Human",sub:"none",cls,bg:ed==="2024"?"Soldier":"Soldier",level:4,subclass:"none",bonus:"fixed"}));
       const fighter=build("Fighter"),wizard=build("Wizard"),warlock=build("Warlock"),legacy=build("Fighter","2014");

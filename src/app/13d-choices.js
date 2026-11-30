@@ -789,6 +789,46 @@ function featSpellChoicesHTML(c, name) {
 }
 // Only reviewed legacy backgrounds expose these structured controls. Choice storage is
 // namespaced to source, edition, record identity and choice ID, not the displayed name.
+// Explicit grants transcribed from the existing bundled legacy background records, not inferred from names.
+const LEGACY_SUPPLEMENT_BG={
+  "toh_court-servant":{choices:[["artisan",1]],languages:1},
+  "toh_desert-runner":{tools:["Herbalism Kit"],languages:1},
+  "toh_destined":{languages:1},
+  "toh_diplomat":{languages:2},
+  "toh_forest-dweller":{tools:["Woodcarver's tools","Herbalism Kit"],fixedLang:["Sylvan"]},
+  "toh_former-adventurer":{languages:1},
+  "toh_freebooter":{tools:["Navigator's tools","Water vehicles"]},
+  "toh_gamekeeper":{tools:["Leatherworker's tools"],languages:1},
+  "toh_innkeeper":{languages:2},
+  "toh_mercenary-company-scion":{choices:[["gaming",1],["instrument",1]],languages:1},
+  "toh_mercenary-recruit":{choices:[["gaming",1]]},
+  "toh_monstrous-adoptee":{languages:1},
+  "toh_mysterious-origins":{choices:[["artisanOrInstrument",1]],languages:1},
+  "toh_northern-minstrel":{choices:[["instrument",1]],languages:1},
+  "toh_occultist":{tools:["Thieves' tools"],languages:2},
+  "toh_parfumier":{tools:["Alchemist's supplies","Herbalism Kit"]},
+  "toh_scoundrel":{tools:["Thieves' tools"],choices:[["gaming",1]]},
+  "toh_sentry":{choices:[["gaming",1]],languages:1},
+  "toh_trophy-hunter":{tools:["Leatherworker's tools","Land vehicles"]},
+  "tdcs_crime-syndicate-member":{choices:[["syndicate",1]],fixedLang:["Thieves' Cant"]},
+  "tdcs_elemental-warden":{tools:["Herbalism Kit"],languages:1},
+  "tdcs_lyceum-student":{languages:2},
+  "tdcs_recovered-cultist":{languages:1},
+  "open5e_con-artist":{choices:[["anyTool",2]]}
+};
+function legacySupplementBackground(ed,bg){
+  const H=HB_BG[bg];
+  if(ed!=="2014"||!H?.book||H.pend||H.recoveryId||H.ed!=="both"||!["toh","tdcs","open5e"].includes(H.src)||typeof H.id!=="string"||!H.id.startsWith("book-"+H.src+"_"))return null;
+  const id=H.id.slice(5);return Object.hasOwn(LEGACY_SUPPLEMENT_BG,id)?LEGACY_SUPPLEMENT_BG[id]:null;
+}
+function legacySupplementRules(c){
+  const ed=edOf(c),B=legacySupplementBackground(ed,c.bg);if(!B)return null;
+  const H=HB_BG[c.bg],rules=[],add=(id,label,count,options,effect)=>rules.push({id,label,count,options:[...new Set(options)],effect,rules:"Select the source-defined "+label.toLowerCase()+". Campaign-specific alternatives require DM review.",key:JSON.stringify(["background",ed,H.src,H.id,id])});
+  const groups={artisan:["Artisan’s tool proficiency",ARTISAN],instrument:["Musical instrument proficiency",INSTRUMENTS],gaming:["Gaming set proficiency",["Dice Set","Dragonchess Set","Playing Card Set","Three-Dragon Ante Set"]],artisanOrInstrument:["Artisan’s tool or musical instrument proficiency",[...ARTISAN,...INSTRUMENTS]],syndicate:["Syndicate tool proficiency",["Thieves' tools","Forgery Kit","Disguise Kit"]],anyTool:["Tool proficiency",LEGACY_GITH_TOOLS]};
+  for(const [id,count] of B.choices||[]){const [label,options]=groups[id];add(id,label,count,options,"tool");}
+  if(B.languages){const fixed=new Set([...fixedLegacyLanguages(c),...recordedOriginLanguages(c,"Legacy extra language"),...(B.fixedLang||[])]);add("language","Background language",B.languages,FEATURE_CHOICE_LANGUAGES.filter(n=>!fixed.has(n)),"language");}
+  return rules;
+}
 function backgroundStructuredRecord(ed,bg){
   if(BG_DATA[ed]?.[bg])return {source:"phb-"+ed,id:bg};
   const H=HB_BG[bg];
@@ -832,6 +872,7 @@ function coreBackgroundFixedTools(B){
 function backgroundSelectionRules(c) {
   const ed=edOf(c), bg=HB_BG[c.bg];
   if(backgroundStructuredRecord(ed,c.bg))return coreBackgroundSelectionRules(c);
+  const legacy=legacySupplementRules(c);if(legacy)return legacy;
   if(!bg?.book||!bg.recoveryId||bg.pend||bg.ed!==ed||ed!=="2014") return [];
   const own=(bg.choices||[]).filter(q=>q.selection).map(q=>({...q,...q.selection,coverChoice:q.id===bg.coverGuildChoice,key:JSON.stringify(["background",ed,bg.src,bg.recoveryId,q.id])}));
   const selected=own.find(q=>q.coverChoice), cover=selected&&backgroundCoverGuild(c,bg,backgroundSelectionValues(c,selected)[0]);

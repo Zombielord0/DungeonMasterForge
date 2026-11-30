@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-supplemental-background-training", date: "2026-11-29", title: "Legacy supplemental background training", go: "roster", items: [
+    "24 legacy book backgrounds now have explicit source-bound tool and language grants where listed in their existing rules.",
+    "Fate-Touched is excluded from normal background selection because its source identifies it as a DM-awarded overlay. Existing character data remains intact."] },
   { id: "2026-11-29-epic-boon-followup", date: "2026-11-29", title: "Epic Boon resources and spell recall", go: "roster", items: [
     "Spell Recall checks expended slot levels 1–4; Fate and Recovery track their resource pools. Skill grants proficiency and an Expertise choice.",
     "Energy Resistance, Fortitude, Irresistible Offense and Night Spirit expose conditional controls and guidance. Target and lighting adjudication remains manual."] },

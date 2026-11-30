@@ -687,8 +687,9 @@ function legacyLanguageCount(c){
 function fixedLegacyLanguages(c){
   const species=PC_RACES["2014"]?.[c.race];
   const lineage=species?.subs?.[c.sub];
-  if(Array.isArray(lineage?.languagesOverride))return [...new Set(lineage.languagesOverride)];
-  return [...new Set(["Common",...(RACE_LANG[c.race]||[]),...(species?.languages||[]),...(lineage?.languages||[])])];
+  const bgLanguages=legacySupplementBackground("2014",c.bg)?.fixedLang||[];
+  if(Array.isArray(lineage?.languagesOverride))return [...new Set([...lineage.languagesOverride,...bgLanguages])];
+  return [...new Set(["Common",...(RACE_LANG[c.race]||[]),...(species?.languages||[]),...(lineage?.languages||[]),...bgLanguages])];
 }
 function recordedOriginLanguages(c,key){
   const rule=CHOICES[key], raw=choiceOf(c,key);
@@ -749,7 +750,7 @@ function profInfo(c) {
     if(!langs.includes("Giant"))langs.push("Giant");
     if(!tools.some(tool=>/^smith['’]s tools\b/i.test(tool)))tools.push("Smith's tools (Rune Knight)");
   }
-  if (B.lang && !bgRules.some(q=>q.effect==="language")) picks.push(`${B.lang.toLowerCase()} (background)`);
+  if (B.lang && !legacySupplementBackground(ed,c.bg) && !bgRules.some(q=>q.effect==="language")) picks.push(`${B.lang.toLowerCase()} (background)`);
   for(const q of bgRules.filter(q=>q.effect==="language"||q.effect==="tool")){
     const left=q.count-backgroundSelectionValues(c,q).length;
     if(left>0){const text=left+" outstanding "+q.label.toLowerCase()+" (background)";if(q.effect==="language")picks.push(text);else tools.push(text);}
