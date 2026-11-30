@@ -1553,12 +1553,11 @@ async function encClick(ev) {
   }
   if (a === "dmg" || a === "heal") {
     const inp = (b.closest("#fightWin") || document).querySelector(`[data-amt="${b.dataset.mid}"]`); const v = Math.abs(parseInt(inp && inp.value) || 0); if (!m || !v || !encounterCreaturePresent(m,e,c)) return;
-    if(m.summoned?.companion){
-      if(a==="dmg"&&b.closest(".fight-row")?.querySelector("[data-fdamage-type]")?.value){toast("Use final adjusted damage for a class companion.");return;}
-      if(!encounterCompanionHP(m,c,a==="dmg"?m.hp-v:m.hp+v))return;
+    if(a==="heal"&&m.summoned?.companion){
+      if(!encounterCompanionHP(m,c,m.hp+v))return;
     }else if (a === "dmg") {
       const type=b.closest(".fight-row")?.querySelector("[data-fdamage-type]")?.value||"";
-      const amount=fightTypedFoeDamage(type?fightMonster(m,c)?.mon:null,v,type);
+      const amount=fightTypedFoeDamage(type?fightCreatureDamageProfile(m,c):null,v,type);
       if(amount===null){toast("Defense or damage type needs DM adjudication. Select Final damage (manual) and enter the adjusted amount.");return;}
       if(amount===0){toast(m.name+" takes no damage after defenses.");return;}
       fightApplyFoeDamage(c,e,m,amount);
