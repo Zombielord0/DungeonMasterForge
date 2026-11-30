@@ -142,6 +142,35 @@ function fightTypedFoeDamage(mon, amount, type) {
   if(vulnerability.has(type))n*=2;
   return Number.isSafeInteger(n)?n:null;
 }
+// Combine identical types before rounding resistance; the first occurrence fixes ward allocation order.
+function fightDamageParts(parts) {
+  if(!Array.isArray(parts)||!parts.length||parts.length>13)return null;
+  const grouped=new Map();let total=0;
+  for(const p of parts){
+    if(!p||!FIGHT_DAMAGE_TYPES.includes(p.type)||!Number.isSafeInteger(p.amount)||p.amount<=0)return null;
+    total+=p.amount;if(!Number.isSafeInteger(total)||total>Math.floor(Number.MAX_SAFE_INTEGER/2))return null;
+    grouped.set(p.type,(grouped.get(p.type)||0)+p.amount);
+  }
+  return [...grouped].map(([type,amount])=>({type,amount}));
+}
+function fightParseDamageParts(input) {
+  if(typeof input!=="string"||input.length>300)return null;
+  const parts=input.toLowerCase().split("+").map(s=>{
+    const m=s.trim().match(/^(\d+)\s+([a-z]+)$/);
+    return m?{amount:Number(m[1]),type:m[2]}:null;
+  });
+  return fightDamageParts(parts);
+}
+function fightMixedFoeDamage(mon,parts) {
+  const grouped=fightDamageParts(parts);if(!grouped)return null;
+  let total=0;
+  for(const p of grouped){
+    const adjusted=fightTypedFoeDamage(mon,p.amount,p.type);
+    if(adjusted===null)return null;total+=adjusted;
+  }
+  return total;
+}
+
 // All encounter foe damage, including spell/ability dialogs, uses the same encounter hooks.
 function fightApplyFoeDamage(c,e,m,amount) {
   if(!Number.isSafeInteger(amount)||amount<=0)return false;
@@ -315,6 +344,7 @@ function fightNowHTML(c, e, w) {
   else body = `<p class="muted">${esc(w.name)} has no saved character sheet.</p>`;
   const casters = fightAll(c, e);
   return `<h3 tabindex="-1">${esc(w.name)}</h3>${body}
+    ${w.t==="foe"||w.pc?`<div class="fight-add"><h3>Mixed damage (one hit)</h3><label>Damage components<input id="fightMixedDamage" type="text" maxlength="300" placeholder="12 slashing + 6 fire" autocomplete="off"></label><p class="hint">Use one amount and type per component. Defenses apply separately; ward absorption follows entered type order. For conditional defenses or a special reduction, use the manual final-damage entry.</p><button class="btn sm danger" type="button" data-fmix="${esc(w.key)}">Apply mixed damage</button></div>`:""}
     <div class="fight-add"><h3>Add a condition to ${esc(w.name)}</h3>
       <div class="fight-form">
         <label>Condition<select id="fcCond">${fightConds().map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></label>
@@ -349,7 +379,7 @@ function fightRender({ keepAmounts = false } = {}) {
   const rolled = e.enemies.some(m => m.init !== "" && m.init !== null);
   const prompts = e.prompts || [], p0 = prompts[0];
   const conc = Object.values(e.casts || {});
-  const keepSel = FIGHT.formFor === FIGHT.sel, keep = keepSel ? Object.fromEntries(["fcCond", "fcEnds", "fcCaster", "fcSpell", "fcRounds", "fcAb", "fcDC", "fcCause"].map(id => [id, $("#" + id)?.value])) : {}, keepConc = keepSel && $("#fcConc")?.checked;
+  const keepSel = FIGHT.formFor === FIGHT.sel, keep = keepSel ? Object.fromEntries(["fcCond", "fcEnds", "fcCaster", "fcSpell", "fcRounds", "fcAb", "fcDC", "fcCause", "fightMixedDamage"].map(id => [id, $("#" + id)?.value])) : {}, keepConc = keepSel && $("#fcConc")?.checked;
   const detailsScroll = keepSel ? $("#fightDetails")?.scrollTop : 0;
   const featuresOpen = keepSel && $("#fightDetails .fight-features")?.open;
   const amountKey = input => input.dataset.amt ? "foe:" + input.dataset.amt : "pc:" + input.dataset.pgamt;
@@ -460,6 +490,27 @@ document.addEventListener("click", e => {
     const w = fightWho(c, en, FIGHT.sel);
     if (w?.pc) fightOpenSheet(c, w.pc);
     return;
+  }
+  const mixed=e.target.closest("[data-fmix]");
+  if(mixed){
+    const w=fightWho(c,en,mixed.dataset.fmix);
+    if(!w||w.key!==FIGHT.sel)return;
+    const input=$("#fightMixedDamage"),parts=fightParseDamageParts(input?.value);
+    if(!parts){toast("Enter positive whole damage components, such as 12 slashing + 6 fire.");return;}
+    if(w.t==="pc"){
+      if(!w.pc)return;
+      const plan=pcMixedDamagePlan(w.pc,parts);
+      if(!plan){toast("Conditional defenses need DM adjudication. Use Final damage (manual).");return;}
+      input.value="";
+      toast(actApply("pc:"+w.pc.id,0,"damage",{damageParts:parts}));
+      fightRender();renderTracker();return;
+    }
+    const amount=fightMixedFoeDamage(fightMonster(w.m,c)?.mon,parts);
+    if(amount===null){toast("Conditional or missing monster defenses need DM adjudication. Use Final damage (manual).");return;}
+    input.value="";
+    const before=combatSnapshot(en),concentrationBefore=combatConcentrationSnapshot(c,en);
+    if(fightApplyFoeDamage(c,en,w.m,amount))combatRecord(en,before,w.name+" took "+amount+" mixed damage",concentrationBefore,c);
+    Store.save(c);toast(w.name+" takes "+amount+" mixed damage after defenses.");rerenderEnc(c,en);fightRender();return;
   }
   const rm = e.target.closest("[data-frm]");
   if (rm) {

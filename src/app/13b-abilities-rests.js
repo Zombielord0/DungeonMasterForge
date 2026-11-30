@@ -3487,6 +3487,20 @@ function pcDamageThroughWard(amount,defense,edition,absorb){
   return {absorbed:ward.absorbed,left};
 }
 
+function pcMixedDamagePlan(c,parts){
+  const grouped=fightDamageParts(parts);if(!grouped)return null;
+  const plan=grouped.map(p=>({...p,defense:pcTypedDamageDefenses(c,p.type)}));
+  return plan.every(p=>p.defense)?plan:null;
+}
+function pcMixedDamageThroughWard(plan,edition,absorb){
+  let absorbed=0,left=0;
+  for(const p of plan){
+    const result=pcDamageThroughWard(p.amount,p.defense,edition,absorb);
+    absorbed+=result.absorbed;left+=result.left;
+  }
+  return {absorbed,left};
+}
+
 function actApply(targetId, amount, kind, options={}) {
   const [t, a, b, d] = targetId.split(":");
   if (t === "pc") {
@@ -3495,15 +3509,17 @@ function actApply(targetId, amount, kind, options={}) {
     if (kind === "heal") { if(darakhulHungerBlocked(p))return p.name+" cannot regain hit points until the Hunger for Flesh recovery meal."; p.hpCur = Math.max(cur,Math.min(options.halfHpCap?Math.floor(max/2):max,cur+Math.max(0,amount))); const hn = pcHealed(p, cur === 0&&p.hpCur>0); pcPersist(); return `${p.name} regains ${p.hpCur - cur} hit points (${p.hpCur}/${max}).${hn.length ? " " + hn.join(". ") + "." : ""}`; }
     if (kind === "temp") { const gained=giveTemp(p,amount);pcPersist();return gained?`${p.name} has ${amount} temporary hit points.`:`${p.name} keeps their ${+p.hpTemp||0} temporary hit points (they don't stack).`; }
     if(!Number.isSafeInteger(amount)||amount<0)return "Enter nonnegative whole damage.";
-    const typed=!!options.damageType,defense=typed?pcTypedDamageDefenses(p,options.damageType):null;
-    if(typed&&!defense)return "Damage defenses need DM adjudication. Select Final damage (manual) and enter the adjusted amount.";
-    if(typed&&defense.vulnerable&&amount>Math.floor(Number.MAX_SAFE_INTEGER/2))return "Damage amount is too large.";
-    const ward=typed?pcDamageThroughWard(amount,defense,edOf(p),n=>arcaneWardAbsorb(p,n)):arcaneWardAbsorb(p,amount);
+    const isMixed=options.damageParts!==undefined,plan=isMixed?pcMixedDamagePlan(p,options.damageParts):null;
+    const typed=isMixed||!!options.damageType,defense=!isMixed&&typed?pcTypedDamageDefenses(p,options.damageType):null;
+    if((isMixed&&!plan)||(!isMixed&&typed&&!defense))return "Damage defenses need DM adjudication. Select Final damage (manual) and enter the adjusted amount.";
+    if(!isMixed&&typed&&defense.vulnerable&&amount>Math.floor(Number.MAX_SAFE_INTEGER/2))return "Damage amount is too large.";
+    const absorb=n=>arcaneWardAbsorb(p,n);
+    const ward=isMixed?pcMixedDamageThroughWard(plan,edOf(p),absorb):typed?pcDamageThroughWard(amount,defense,edOf(p),absorb):absorb(amount);
     const blessing=!typed&&options.rolledDamage&&ward.left>0&&ravenQueenBlessingActive(p);
     const damage=ward.left>0?wowNoseDamage(p,blessing?Math.floor(ward.left/2):ward.left):0;
     let left = damage; const tmp = +p.hpTemp || 0; if (tmp) { const use = Math.min(tmp, left); p.hpTemp = tmp - use || ""; left -= use; }
     if(damage>0&&!+p.hpTemp)endSymbioticEntity(p);
-    p.hpCur = Math.max(0, cur - left); const dn = pcDamaged(p, damage, cur === 0, Math.max(0,left-cur)); pcPersist(); return `${p.name} takes ${damage} damage${typed?" "+options.damageType+" after recorded defenses":blessing?" after Raven Queen resistance":""}${ward.absorbed?` (${ward.absorbed} absorbed by Arcane Ward)`:""} (${p.hpCur}/${max}${+p.hpTemp ? `, ${p.hpTemp} temp left` : ""}).${dn.length ? " " + dn.map(cap1).join(". ") + "." : ""}`;
+    p.hpCur = Math.max(0, cur - left); const dn = pcDamaged(p, damage, cur === 0, Math.max(0,left-cur)); pcPersist(); return `${p.name} takes ${damage} damage${typed?" "+(isMixed?"(mixed types)":options.damageType)+" after recorded defenses":blessing?" after Raven Queen resistance":""}${ward.absorbed?` (${ward.absorbed} absorbed by Arcane Ward)`:""} (${p.hpCur}/${max}${+p.hpTemp ? `, ${p.hpTemp} temp left` : ""}).${dn.length ? " " + dn.map(cap1).join(". ") + "." : ""}`;
   }
   const k = Store.get(a), e = k && (k.encounters || []).find(x => x.id === b), m = e && e.enemies.find(x => x.id === d);
   if (!m||!fungalZombiePresent(m,e)) return "That creature is gone.";
