@@ -74,9 +74,9 @@ function bossResourceSeed(mon, ed) {
       const lr=/^Legendary Resistance\s*\((\d+)\s*\/\s*Day(?:,\s*or\s*\d+\s*\/\s*Day in Lair)?\)$/i.exec(name);
       if(lr){resistance=+lr[1];continue;}
       const daily=/\((\d+)\s*\/\s*Day\)$/i.exec(name);
-      const recharge=/\(Recharge\s+([2-6])(?:\s*[-–—]\s*6)?\)$/i.exec(name);
+      const recharge=/\(Recharge\s+(?:([2-5])\s*[-–—]\s*6|(6))\)$/i.exec(name);
       if(daily)add(name,text,+daily[1]);
-      if(recharge)add(name,text,1,+recharge[1]);
+      if(recharge)add(name,text,1,+(recharge[1]||recharge[2]));
       if(/^(?:Innate\s+)?Spellcasting\b/i.test(name)){
         for(const line of text.split("\n")){
           const l=line.replace(/^\s*[-•]\s*/,"").trim();
@@ -107,20 +107,21 @@ function bossSeed(c, e, ownerId) {
   const f=m&&fightMonster(m,c), mon=f?.mon;
   const entry=m&&!m.statRef&&campaignCreature(c,m.stat);
   const stored=entry&&(!m.statEdition||entry.ed===m.statEdition)?entry:null;
-  const lair=mon?.lair||stored?.lair||[], kit=mon?.bossKit||stored?.bossKit;
+  const kit=mon?.bossKit||stored?.bossKit;
   if(kit) return bossConfig({...kit,owner:m.id});
   const incomplete=mon&&(mon.ref||mon.referenceOnly||mon.referenceSummary||mon.rulesSummary||mon.pend||(mon.src&&dmBook(mon.src)?.lic==="reference"));
+  const lair=incomplete?[]:mon?.lair||stored?.lair||[];
   const resources=bossResourceSeed(incomplete?null:mon,f?.ed);
   return bossConfig({name:mon?.n||stored?.name||"Encounter mechanics",owner:m?.id||"",...resources,actions:lair.map((a,i)=>({name:Array.isArray(a)?a[0]:"Lair action "+(i+1),text:Array.isArray(a)?a[1]:a})),objects:[],clocks:[],phases:[],regional:!incomplete&&typeof mon?.regional==="string"?mon.regional:""});
 }
 function bossLegendaryWindow(e){return (e.round||0)+":"+String(e.turn||"");}
 function bossLegendaryAvailable(e,p){
   const b=e.bossKit;
-  return !!b&&!!p&&e.round>0&&!!e.turn&&e.turn!==b.config.owner&&bossCanAct(e)&&b.state.legendary>=p.cost&&b.state.legendaryWindow!==bossLegendaryWindow(e);
+  return !!b&&!!p&&!!b.config.owner&&e.round>0&&!!e.turn&&e.turn!==b.config.owner&&bossCanAct(e)&&b.state.legendary>=p.cost&&b.state.legendaryWindow!==bossLegendaryWindow(e);
 }
 function bossTryRecharge(e,p,roll){
   const b=e.bossKit;
-  if(!b||!p||!p.recharge||!b.config.owner||e.turn!==b.config.owner||!(e.round>0)||!bossCanAct(e)||b.state.powers[p.id]!==0||!Number.isInteger(roll)||roll<1||roll>6)return false;
+  if(!b||!p||!p.recharge||!b.config.owner||e.turn!==b.config.owner||!(e.round>0)||!(bossOwner(e)?.hp>0)||b.state.powers[p.id]!==0||!Number.isInteger(roll)||roll<1||roll>6)return false;
   const key=bossLegendaryWindow(e),log=b.state.rechargeRolls||={};
   if(log[p.id]===key)return false;
   log[p.id]=key;
@@ -145,7 +146,7 @@ function bossPanel(c,e) {
   }
   if(cfg.resistance)h+=row('Legendary resistance '+s.resistance+'/'+cfg.resistance,btn("resist","Use","",!s.resistance||!m||m.hp<=0));
   cfg.slots.forEach((n,i)=>{if(n)h+=row('Spell level '+(i+1)+' · '+s.slots[i]+'/'+n,btn("slot","Spend",String(i),!s.slots[i]||!bossCanAct(e))+btn("slotBack","Restore",String(i),s.slots[i]>=n));});
-  for(const p of cfg.powers)h+='<details><summary>'+esc(p.name)+' · '+s.powers[p.id]+'/'+p.max+'</summary>'+txt(p.text)+btn("power","Spend",p.id,!s.powers[p.id]||!bossCanAct(e))+btn("powerBack","Restore",p.id,s.powers[p.id]>=p.max)+(p.recharge?btn("recharge","Roll recharge d6",p.id,s.powers[p.id]!==0||!cfg.owner||e.turn!==cfg.owner||!e.round||!bossCanAct(e)||s.rechargeRolls?.[p.id]===bossLegendaryWindow(e)):"")+'</details>';
+  for(const p of cfg.powers)h+='<details><summary>'+esc(p.name)+' · '+s.powers[p.id]+'/'+p.max+'</summary>'+txt(p.text)+btn("power","Spend",p.id,!s.powers[p.id]||!bossCanAct(e))+btn("powerBack","Restore",p.id,s.powers[p.id]>=p.max)+(p.recharge?btn("recharge","Roll recharge d6",p.id,s.powers[p.id]!==0||!cfg.owner||e.turn!==cfg.owner||!e.round||!(m?.hp>0)||s.rechargeRolls?.[p.id]===bossLegendaryWindow(e)):"")+'</details>';
   if(cfg.objects.length)h+='<h4>Environmental objects</h4>';
   for(const o of cfg.objects){const v=s.objects[o.id];h+='<details><summary>'+esc(o.name)+' · '+(v.hp===0?'Destroyed':v.disabled?'Disabled':v.hp+'/'+o.hp+' HP')+'</summary>'+txt('AC '+o.ac+' · damage threshold '+o.threshold+(o.dc?' · sabotage DC '+o.dc:'')+(o.immunities?' · immune: '+o.immunities:'')+'\n'+o.text)+'<label>Damage <input type="number" min="0" max="9999" data-boss-damage="'+esc(o.id)+'" value="10"></label>'+btn("damage","Damage",o.id,!v.hp)+btn("disable",v.disabled?'Re-enable':'Disable',o.id,!v.hp)+'</details>';}
   if(cfg.clocks.length)h+='<h4>Objectives &amp; clocks</h4>';
