@@ -267,6 +267,30 @@ const server = http.createServer((req, res) => {
     check("fixed track metadata matches the emitted catalog by edition, source and level",fixedTracks.missing.length===0,JSON.stringify(fixedTracks.missing));
     check("generated Light Domain grants ignore a same-name supplemental spell in both editions",fixedTracks.results.every(x=>x.exact),JSON.stringify(fixedTracks.results));
     check("legacy and revised spell aliases retain their canonical printing contracts",fixedTracks.aliases);
+    const grantChoices=await p.evaluate(()=>{
+      spLoad();
+      const rows=SP.data["2024"],core=constrainedGrantSpell("2024","Cure Wounds",1,"srd");
+      const a={...core,n:"Choice isolation test",c:["Cleric"],src:"test-choice-a"},
+        b={...a,c:["Wizard"],src:"test-choice-b"},
+        wrong={...a,l:0,src:"test-choice-c"},pending={...a,pend:true,src:"test-choice-d"},
+        custom={...a,n:"Unique custom choice",hb:true,src:"test-choice-e"};
+      const injected=[a,b,wrong,pending,custom];rows.unshift(...injected);
+      try{
+        const cleric=s=>(s.c||[]).includes("Cleric");
+        const wizard=s=>(s.c||[]).includes("Wizard");
+        const exact=eligibleGrantChoice("2024",a.n,1,cleric)===a&&eligibleGrantChoice("2024",a.n,1,wizard)===b;
+        const ambiguous=eligibleGrantChoice("2024",a.n,1,()=>true)===null;
+        const levels=eligibleGrantChoice("2024",a.n,0,cleric)===wrong&&eligibleGrantChoice("2024",a.n,2,cleric)===null;
+        const customChoice=eligibleGrantChoice("2024",custom.n,1,cleric)===custom;
+        const c=pcEnsure(generateCharacter({seed:"CHOICE-SAFE-MI",ed:"2024",cls:"Fighter",level:4,race:"Dwarf",bg:"Acolyte",subclass:"none",bonusFeats:[{n:"Magic Initiate",a:"wis"}]}));
+        // The helper must remain source/level safe even when a same-name record is earlier in the catalog.
+        const noCross=eligibleGrantChoice("2014",a.n,1,cleric)===null;
+        return {exact,ambiguous,levels,customChoice,noCross,character:!!c,prayer:fixedTrackContract("2024","Prayer of Healing")?.[1]===2};
+      }finally{rows.splice(0,injected.length);}
+    });
+    check("choice grants resolve only a unique eligible list and spell level",grantChoices.exact&&grantChoices.ambiguous&&grantChoices.levels&&grantChoices.noCross,JSON.stringify(grantChoices));
+    check("unique approved homebrew choices and revised Prayer of Healing contract remain supported",grantChoices.customChoice&&grantChoices.prayer);
+
 
 
 
