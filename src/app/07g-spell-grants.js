@@ -656,6 +656,8 @@ function syncGrantedSpells(c) {
     add({1:["True Strike"]},level,{...source,feature:"Calculating Insanity (bonus action)"},()=>({free:"tomeCalculatingInsanity",uses:"charisma",castingTime:"Bonus action",sharedResource:"Calculating Insanity · True Strike (bonus action)"}),0,publishedGenasiSpell);
   }
   if(lorwynSpecies(c,"rimekin"))add({1:["Ray of Frost"],3:["Ice Knife"],5:["Flame Blade"]},level,{...species,book:"lfl",feature:"Cold Fire Magic"},spell=>freeCast(spell,1,"Cold Fire Magic"));
+  const eredar=eredarLineage(c);
+  if(eredar)add(EREDAR_LINEAGES[eredar].track,level,{...species,book:"wow",feature:"Eredar Lineage"},spell=>freeCast(spell,1,"Eredar Lineage "+eredar));
   if(revisedRavenloftSpecies(c,"hexblood"))add({1:["Disguise Self","Hex"]},level,{...species,book:"rthw",feature:"Hex Magic"},spell=>freeCast(spell,1,"Hex Magic"));
   if(revisedEberronSpecies(c,"khoravar"))add({1:[feyGiftCantrip(c)]},level,{...species,feature:"Fey Gift"},()=>({}),0);
   else add(race?.alwaysPrepared, level, species);

@@ -596,6 +596,13 @@ function castDialog(c, ed, name, o = {}) {
   actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3>${preparation}${rules}${cast}`);
   const m = $("#actBox"); if (m) m.classList.add("spell-box");
 }
+function eredarHeroicPresence(c,sp,ed=edOf(c)){
+  if(!azerothSpecies(c,"draenei")||ed!==edOf(c)||c.heroicInspiration||c.death?.dead)return false;
+  if(!spellPreparationSources(c,sp.n,ed).some(x=>x.kind==="species"&&x.book==="wow"&&x.feature==="Eredar Lineage"))return false;
+  const r=pcResources(c).find(x=>x.key==="wowHeroicPresence");
+  if(!r||!resLeft(c,r))return false;
+  c.used||={};c.used[r.key]=(+c.used[r.key]||0)+1;c.heroicInspiration=true;return true;
+}
 function castGo() {
   const c = ACTX.c;
   if (c.armorUntrained) { toast(ARMOR_CASTING_WARNING); return; }
@@ -617,6 +624,7 @@ function castGo() {
   }
   const notes = [`${c.name} casts ${sp.n}${sp.l ? ` at level ${slot}` : ""}${how === "ritual" ? " as a ritual" : ""}.`];
   notes.push(...sourceCastNotes(K,sp));
+  if(eredarHeroicPresence(c,sp,ed))notes.push("Heroic Presence: gained Heroic Inspiration.");
   if(selected)notes.push(`Cast as ${K.cls} using ${K.ab.toUpperCase()} (save DC ${K.dc}, attack ${sgn(K.atk)}).`);
   if(how==="soulFragment"){
     const fragment=demonFragmentCast(c,sp,ed);

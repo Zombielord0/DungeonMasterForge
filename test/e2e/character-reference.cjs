@@ -2191,6 +2191,30 @@ const { chromium } = require("playwright");
     assert.deepEqual(earthenForsakenAudit.dice,["1d10","2d10","3d10","4d10"]);
     for(const [key,value] of Object.entries(earthenForsakenAudit))if(key!=="dice")assert.ok(value,key);
     console.log("PASS Earthen and Forsaken species traits");
+    const draeneiAudit=await page.evaluate(()=>{
+      const build=(id,level)=>{const ed="2024",race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id===id);return pcEnsure(generateCharacter({seed:"WOW-DRAENEI",ed,race,sub:"none",level,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      const all=Object.entries(EREDAR_LINEAGES).map(([lineage,def])=>{
+        const c=build("reference-wow-species-draenei",1),ready=characterReadiness(c).some(([label])=>label.includes("Eredar Lineage"));
+        c.choices={...c.choices,"Eredar Lineage":[lineage],"Species Spellcasting":["Wisdom"]};pcRecompute(c);
+        const names=pc=>pc.prepared.filter(p=>p.sources?.some(g=>g.book==="wow"&&g.feature==="Eredar Lineage")).map(p=>p.n).sort();
+        const early=names(c).join()===def.track[1].join()&&c.res.includes(def.res);
+        pcLevelTo(c,3);const mid=names(c).join()===[...def.track[1],...def.track[3]].sort().join();
+        pcLevelTo(c,5);const copy=pcEnsure(JSON.parse(JSON.stringify(c)));pcRecompute(copy);
+        const spells=names(copy).join()===Object.values(def.track).flat().sort().join()&&copy.res.includes(def.res);
+        const sources=copy.prepared.filter(p=>p.l>0&&p.sources?.some(g=>g.feature==="Eredar Lineage")).map(p=>p.sources.find(g=>g.feature==="Eredar Lineage"));
+        const free=sources.length===2&&sources[0].free!==sources[1].free&&sources.every(g=>pcResources(copy).some(r=>r.key===g.free&&r.max===1&&r.recharge==="long"));
+        const cantrip=spellOf("2024",def.track[1][0]),caster=spellCaster(copy,cantrip,"free","2024"),ability=caster.ab==="wis";
+        copy.heroicInspiration=true;const existing=!eredarHeroicPresence(copy,cantrip)&&!copy.used?.wowHeroicPresence;
+        delete copy.heroicInspiration;const gained=eredarHeroicPresence(copy,cantrip)&&copy.heroicInspiration&&copy.used.wowHeroicPresence===1;
+        delete copy.heroicInspiration;const locked=!eredarHeroicPresence(copy,cantrip);
+        pcRest(copy,"short");delete copy.heroicInspiration;const recovered=eredarHeroicPresence(copy,cantrip);
+        copy.choices["Eredar Lineage"]=[];pcRecompute(copy);const removed=!copy.res.includes(def.res)&&names(copy).length===0;
+        return {lineage,ready,early,mid,spells,free,ability,existing,gained,locked,recovered,removed};
+      });
+      const other=build("reference-wow-species-earthen",5);return {all,isolated:!eredarHeroicPresence(other,{n:"Fire Bolt"})&&!CHOICES["Eredar Lineage"].n(other)};
+    });
+    for(const row of draeneiAudit.all)for(const [key,value] of Object.entries(row))if(key!=="lineage")assert.ok(value,row.lineage+" "+key);
+    assert.ok(draeneiAudit.isolated);console.log("PASS Warcraft Draenei four lineages, spell progression, resistances and Heroic Presence");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

@@ -1083,6 +1083,7 @@ function pcResources(c) {
   const ed = edOf(c), lv = c.level, m = c.mods, prof = c.prof, has = n => (c.feats || []).some(f => f.f === n), tr = n => (c.traits || []).includes(n); const CLV = k => classFeatureLevel(c, k), TLV = totalLv(c);
   const R = [], add = (key, name, max, recharge) => R.push({ key, name, max, recharge });
   if(tomeSpeciesTrait(c,"minotaur","Charge"))add("tomeCharge","Charge",Math.max(1,m.con),"long");
+  if(azerothSpecies(c,"draenei"))add("wowHeroicPresence","Heroic Presence",1,"short");
   if(azerothSpecies(c,"earthen"))add("wowAzerite","Azerite Surge",prof,"long");
   if(azerothSpecies(c,"forsaken"))add("wowGrave","Touch of the Grave",1,"long");
   if(revisedRavenloftSpecies(c,"reborn"))add("rthwPastLife","Knowledge from a Past Life",prof,"long");
@@ -1218,6 +1219,7 @@ function pcAbilities(c) {
   const ed = edOf(c), lv = c.level, m = c.mods, prof = c.prof, has = n => (c.feats || []).some(f => f.f === n), tr = n => (c.traits || []).includes(n); const CLV = k => classFeatureLevel(c, k), TLV = totalLv(c);
   const A = [], add = (name, when, text, res, src) => A.push({ name, when, text, res, src });
   runeKnightActions(c,add);
+  if(azerothSpecies(c,"draenei"))add("Heroic Presence","When casting an Eredar spell","Gain Heroic Inspiration if you do not have it when casting a spell from your lineage. Once per short or long rest; an existing Inspiration does not consume the use.","wowHeroicPresence","Draenei");
   if(azerothSpecies(c,"earthen")){
     add("Earthen Resilience","Passive","Poison resistance and advantage on saves to avoid or end Poisoned.",null,"Earthen");
     add("Ingest Minerals","Passive","Malnutrition cannot cause exhaustion; dehydration and suffocation remain applicable.",null,"Earthen");
