@@ -1366,6 +1366,13 @@ function combatUndo(c, e) {
       current && JSON.stringify(current[key]) === JSON.stringify(after);
   });
   const targets=action.concentration?combatConcentrationUndoTargets(c,e,action.concentration):[];
+  const restoredStatus=action.changes.find(x=>x.id===null&&x.key==="status")?.before??e.status;
+  const linkConflict=restoredStatus==="Active"&&e.enemies.some(m=>{
+    const restored=action.changes.find(x=>x.id===m.id&&x.key==="summoned");
+    const link=restored?restored.before:m.summoned;
+    return link?.companion&&!link.ended&&(restored||e.status!=="Active")&&encounterCompanionLinkConflict(Store.list(),c,e,m,link);
+  });
+  if(linkConflict){toast("Companion is linked to another active encounter. Unlink it there before undoing.");return;}
   if (!valid||!targets) { toast("Combat or character state changed since that action. Undo is unavailable."); return; }
   for (const { id, key, before } of action.changes) {
     const record = id === null ? e : e.enemies.find(m => m.id === id);
@@ -1574,6 +1581,7 @@ async function encClick(ev) {
     e.enemies.push(...rows);
   } else if (a === "roll") {
     /* re-rolling a fight already under way starts it again at round 1, so ask first (2026-11-24) */
+    if(e.enemies.some(m=>m.summoned?.companion&&!m.summoned.ended&&encounterCompanionLinkConflict(Store.list(),c,e,m,m.summoned))){toast("Unlink the companion from its other active encounter before starting this fight.");return;}
     if (e.status === "Active" && (e.round || 0) > 1 && !(await confirmBox("Re-roll initiative?", `This fight is in round ${e.round}. Re-rolling starts it again at round 1. HP and conditions stay as they are.`, "Re-roll"))) return;
     /* Group initiative: one roll for each kind of monster, as the rules suggest for big fights (2026-11-24) */
     before = combatSnapshot(e); /* after the question, so Undo restores what was there */
@@ -1583,6 +1591,7 @@ async function encClick(ev) {
       x.init = group[key(x)] = 1 + Math.floor(Math.random() * 20) + foeInit(x.stat, c, x.statEdition, x.statRef);
     });
     if (e.bossKit) { e.bossKit.state.pending=0; e.bossKit.state.resolved=0; e.bossKit.state.lastRound=0; e.bossKit.state.last=""; e.bossKit.state.rechargeRolls={}; e.bossKit.state.legendaryWindow=""; }
+    rebaseSummonExpiry(e,1);
     e.round = 1; e.status = "Active"; const o = encOrder(c, e).filter(x => !x.down); e.turn = o.length ? o[0].key : null;
     fightOnTurn(c, e, null, 0); /* the first creature's start-of-turn saves */
   } else if (a === "next") {
@@ -1625,7 +1634,11 @@ function onEncField(ev, commit) {
   const companionBefore=f==="hp"&&m?.summoned?.companion?combatConcentrationSnapshot(c,e,m.summoned.pcId):null;
   if (f === "groupInit") e.groupInit = t.checked;
   else if (f === "name" || f === "notes") e[f] = t.value;
-  else if (f === "status") e.status = t.value;
+  else if (f === "status") {
+    if(t.value==="Active"&&e.enemies.some(m=>m.summoned?.companion&&!m.summoned.ended&&encounterCompanionLinkConflict(Store.list(),c,e,m,m.summoned))){t.value=e.status;toast("A companion is linked to another active encounter.");return;}
+    e.status=t.value;
+    if(["Done","Complete","Completed"].includes(e.status))for(const m of e.enemies)if(m.summoned)m.summoned.ended=true;
+  }
   else if (f === "map") e.mapId = (c.maps || []).find(m => m.id === t.value)?.id || "";
   else if (f === "level") e.level = clamp(parseInt(t.value) || 1, 1, 20);
   else if (f === "pcinit") { e.pcInit = e.pcInit || {}; e.pcInit[t.dataset.pid] = t.value === "" ? "" : +t.value; }
@@ -1633,7 +1646,7 @@ function onEncField(ev, commit) {
     if (f === "mname") m.name = t.value;
     else if (f === "cond") m.cond = t.value;
     else if (f === "init") m.init = t.value === "" ? "" : +t.value;
-    else if (f === "hp") {if(m.summoned?.companion){if(!encounterCompanionHP(m,c,Number(t.value)))return;}else m.hp = clamp(parseInt(t.value) || 0, 0, encounterAlly(m)?m.max:9999);}
+    else if (f === "hp") {if(m.summoned&&!encounterCreaturePresent(m,e,c)){t.value=m.hp;return;}if(m.summoned?.companion){if(!encounterCompanionHP(m,c,Number(t.value)))return;}else m.hp = clamp(parseInt(t.value) || 0, 0, encounterAlly(m)?m.max:9999);}
   }
   if (before) {
     const hero = (c.party || []).find(p => p.id === t.dataset.pid);
