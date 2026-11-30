@@ -1,0 +1,130 @@
+// Gestalt Phase 7: the character sheet (header, features by source, resources, printable sheet, spell cards and windows, phones).
+// Run with:  npm run test:gestalt-sheet
+const http = require("http"), fs = require("fs"), path = require("path");
+const { chromium } = require("playwright");
+const ROOT = path.join(__dirname, "..", "..", "public");
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".png": "image/png", ".webp": "image/webp" };
+let fails = 0;
+const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") + name + (ok || !extra ? "" : "  -> " + extra)); if (!ok) fails++; };
+const server = http.createServer((req, res) => {
+  const u = new URL(req.url, "http://x"), f = path.join(ROOT, u.pathname === "/" ? "index.html" : decodeURIComponent(u.pathname));
+  if (!f.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
+  fs.readFile(f, (e, b) => { if (e) { res.writeHead(404); return res.end(); } res.writeHead(200, { "content-type": TYPES[path.extname(f)] || "application/octet-stream" }); res.end(b); });
+});
+const AB = ["str", "dex", "con", "int", "wis", "cha"];
+function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base, bonus, saves, skills, feats, variant = "balanced", fightStyles, expertise, hp }) {
+  const track = (tid, cls, s) => ({ id: tid, classes: [{ classId: cls, level, ...(level >= 3 ? { subclassId: `2024|phb-2024|${cls}|${s}` } : {}) }] });
+  return {
+    id, name: id, ed: "2024", ruleset: "gestalt", rulesVersion: 1, gestaltVariant: variant, characterLevel: level, race, bg, align: "True neutral",
+    classTracks: [track("A", A, subA), track("B", B, subB)],
+    gestaltOptions: { allowMulticlassing: false, abilityScoreMethod: "point-buy-32", startingEquipmentTrack: "A" },
+    gestaltBuild: { abilities: { method: "point-buy-32", base, bonus: { ...Object.fromEntries(AB.map(a => [a, 0])), ...bonus } }, saves, skills, hp: hp || { method: "fixed" }, ...(feats ? { feats } : {}), ...(expertise ? { expertise } : {}) },
+    ...(fightStyles ? { fightStyles } : {}),
+  };
+}
+
+(async () => {
+  await new Promise(r => server.listen(0, r));
+  const URL = `http://localhost:${server.address().port}/`;
+  const browser = await chromium.launch();
+  const errs = [];
+  const openPage = async viewport => {
+    const ctx = await browser.newContext({ viewport, serviceWorkers: "block" });
+    await ctx.addInitScript(() => localStorage.setItem("dmforge.offline", "1"));
+    const p = await ctx.newPage(); p.on("pageerror", e => errs.push(e.message));
+    await p.goto(URL + "#character");
+    await p.waitForFunction(() => typeof renderRosterTab === "function" && document.querySelector("#view-roster.active"), null, { timeout: 15000 });
+    return p;
+  };
+  const p = await openPage({ width: 1300, height: 900 });
+  const save = (p, r) => p.evaluate(r => { const err = CharacterProgression.gestaltRecordError(r); if (err) return err; PCS.roster = PCS.roster.filter(x => x.id !== r.id); PCS.roster.unshift(r); currentPC = null; RC.id = r.id; forgeOpen(false); pcShow("sheet"); pcPersist(); renderRosterTab(); return ""; }, r);
+  const txt = (sel, pg = p) => pg.evaluate(sel => document.querySelector(`#rosterMain ${sel}`)?.textContent.replace(/\s+/g, " ").trim() || "", sel);
+
+  // Cleric/Paladin 6, Balanced: one spell slot pool, one Channel Divinity pool, the Paladin's own Lay on Hands
+  const cp = rec({ id: "Brann", A: "Cleric", B: "Paladin", level: 6, subA: "Life Domain", subB: "Oath of Devotion", bg: "Acolyte",
+    base: { str: 15, dex: 10, con: 14, int: 8, wis: 15, cha: 13 }, bonus: { wis: 2, cha: 1 }, saves: ["wis", "cha"], skills: ["Medicine", "Persuasion", "Athletics"] });
+  check("Cleric/Paladin 6 is valid", (await save(p, cp)) === "");
+  const head = await txt("[data-gbhead]"), tags = await txt("[data-gbtags]");
+  check("7.1 the header shows both classes and subclasses", /Level 6 Cleric \/ Paladin • Life Domain \/ Oath of Devotion/.test(head) && /Cleric 6 · Life Domain/.test(tags) && /Paladin 6 · Oath of Devotion/.test(tags), head + " | " + tags);
+  check("7.2 the variant and the rules version show", /Gestalt · Balanced/.test(tags) && /Gestalt rules v1/.test(tags) && /^Balanced: Two starting saves/.test(await txt("[data-gbvarianttext]")), tags);
+  check("7.3 features grouped by class, then by subclass", /Class A: Cleric 6/.test(await txt("[data-gbfeatures=A] h4")) && /Life Domain \(Cleric subclass, from level 3\)/.test(await txt("[data-gbsubfeatures=A]")) && /Oath of Devotion \(Paladin subclass/.test(await txt("[data-gbsubfeatures=B]")));
+  const lists = await p.evaluate(() => ["A", "B"].map(id => { const box = document.querySelector(`#rosterMain [data-gbfeatures=${id}]`), sub = box.querySelector("[data-gbsubfeatures]");
+    const before = [], after = []; let seen = false; for (const el of box.children) { if (el === sub) seen = true; else if (el.matches("ul")) (seen ? after : before).push(...[...el.querySelectorAll(":scope > li")].map(li => li.textContent.replace(/\s+/g, " ").trim())); } return { before, after }; }));
+  check("…class features above, subclass features below", lists[0].before.some(t => /^Divine Order/.test(t)) && !lists[0].before.some(t => /Disciple of Life/.test(t)) && lists[0].after.some(t => /^Disciple of Life/.test(t)) && lists[1].after.some(t => /^Sacred Weapon/.test(t)), JSON.stringify(lists).slice(0, 400));
+  const tagsOK = await p.evaluate(() => [...document.querySelectorAll("#rosterMain [data-gbfeatures] ul > li")].map(li => li.querySelector(":scope > b, :scope summary > b")?.nextElementSibling?.textContent || ""));
+  check("7.4 every class and subclass feature has its source label", tagsOK.length > 20 && tagsOK.every(t => /^\((Cleric|Paladin|Life Domain, Cleric|Oath of Devotion, Paladin) lv \d+\)$/.test(t)), tagsOK.filter(t => !/lv \d/.test(t)).join(" | "));
+  check("…and so do species and background features", /\(Dwarf/.test(await txt("#sec-features")) && /Background: Acolyte/.test(await txt("#sec-features")));
+  const noDesc = await p.evaluate(() => [...document.querySelectorAll("#rosterMain #sec-features ul > li")].filter(li => !li.querySelector(".ft-desc")).map(li => li.textContent.trim().slice(0, 40)));
+  check("7.5 every feature has its description", !noDesc.length, noDesc.join(" | "));
+  const full = await p.evaluate(() => { const d = document.querySelector("#rosterMain #sec-features details"); if (!d) return ""; d.open = true; return d.querySelector(".ft-full")?.textContent || ""; });
+  check("…with the full text a tap away", full.length > 100, full.slice(0, 80));
+  const shared = await txt("[data-gbresgroup=shared]"), pal = await txt("[data-gbresgroup=Paladin]"), cler = await txt("[data-gbresgroup=Cleric]");
+  check("7.7 shared resources: one Hit Dice pool, one Channel Divinity pool, one spell slot pool, one Concentration", /Hit Dice \(d10\): 6/.test(shared) && /Channel Divinity: 3/.test(shared) && /Spell slots: 1st 4 · 2nd 3 · 3rd 3/.test(shared) && /from Cleric's progression/.test(shared) && /Concentration: one effect/.test(shared), shared);
+  check("…independent resources under each class: the Paladin's Lay on Hands 30", /Lay on Hands pool: 30/.test(pal) && !/Channel Divinity|Spell slots/.test(pal) && !/Channel Divinity|Spell slots/.test(cler), pal + " | " + cler);
+  check("…species resources: Stonecunning", /Stonecunning: 3/.test(await txt("[data-gbresgroup=other]")));
+  check("7.8 AC shows its source", /AC 16 = Scale Mail.*14 \+ Shield 2/i.test(await txt("[data-gbacsrc]")) && /Shield 2/.test(await p.getAttribute("#rosterMain [data-gbstat=ac]", "title")), await txt("[data-gbacsrc]"));
+  check("7.9 non-stacking explained: Channel Divinity shared from both classes", /one pool of the greater number of uses \(§4\.6\)/.test(await txt("[data-gbstack=cd]")));
+  check("7.10 combined proficiencies with sources, and languages", /Heavy \(Paladin\)/.test(await txt("")) && /Common, Dwarvish/.test(await txt("[data-gblangs]")));
+
+  await p.click("#rosterMain [data-gbgranted=Cleric] [data-gbspellref='Bless']");
+  await p.waitForSelector("#characterReference[open]");
+  const gref = await p.evaluate(() => document.querySelector("#characterReference").textContent.replace(/\s+/g, " "));
+  check("7.14 a granted spell opens its rules with its source", /Bless/.test(gref) && /As Cleric: save DC 14/.test(gref) && /Life Domain/.test(gref), gref.slice(0, 300));
+  await p.evaluate(() => document.querySelector("#characterReference").close());
+
+  // Fighter/Wizard 5, Heroic: separate pools; prepared, granted and spellbook spells; the rules window; cards; the printable sheet
+  const fw = { ...rec({ id: "Aldric", A: "Fighter", B: "Wizard", level: 5, subA: "Champion", subB: "Evoker", bg: "Sage", variant: "heroic",
+    base: { str: 15, dex: 14, con: 13, int: 15, wis: 10, cha: 8 }, bonus: { int: 2, con: 1 }, saves: ["str", "con", "int", "wis"], skills: ["Athletics", "Perception", "Investigation", "Medicine"] }),
+    spellbook: [{ n: "Magic Missile", l: 1 }, { n: "Shield", l: 1 }, { n: "Fireball", l: 3 }],
+    prepared: [{ n: "Fire Bolt", ed: "2024", l: 0, cls: "Wizard" }, { n: "Fireball", ed: "2024", l: 3, cls: "Wizard" }, { n: "Shield", ed: "2024", l: 1, cls: "Wizard" }] };
+  const fwErr = await save(p, fw);
+  check("Fighter/Wizard 5 (Heroic) is valid", fwErr === "", fwErr);
+  check("7.6 spellcasting by source: the Wizard's own block with its DC", /Save DC 14/.test(await txt("[data-gbcaster=Wizard]")));
+  const wiz = await txt("[data-gbresgroup=Wizard]"), fig = await txt("[data-gbresgroup=Fighter]");
+  check("7.7 Heroic: the Wizard's own slot pool and Arcane Recovery; the Fighter's Second Wind and Action Surge", /Spell slots: 1st 4 · 2nd 3 · 3rd 2/.test(wiz) && /Arcane Recovery: 1/.test(wiz) && /Second Wind: 3/.test(fig) && /Action Surge: 1/.test(fig) && !/Spell slots/.test(await txt("[data-gbresgroup=shared]")), wiz + " | " + fig);
+  await p.click("#rosterMain [data-gbspellref='Fireball']");
+  await p.waitForSelector("#characterReference[open]");
+  const ref = await p.evaluate(() => document.querySelector("#characterReference").textContent.replace(/\s+/g, " "));
+  check("7.14 a prepared spell opens its rules, cast as the Wizard", /Fireball/.test(ref) && /As Wizard: save DC 14, spell attack \+6/.test(ref) && /20-foot-radius/i.test(ref), ref.slice(0, 300));
+  await p.evaluate(() => document.querySelector("#characterReference").close());
+  await p.click("#rosterMain [data-gbact=cards]");
+  await p.waitForSelector("#sheetOverlay .icards");
+  const cards = await p.evaluate(() => [...document.querySelectorAll("#sheetOverlay .icard")].map(x => x.textContent));
+  check("7.14 spell cards: one per spell on the sheet", cards.length >= 3 && ["Fire Bolt", "Fireball", "Shield"].every(n => cards.some(t => t.includes(n))), cards.length + "");
+  await p.keyboard.press("Escape"); await p.evaluate(() => { const o = document.querySelector("#sheetOverlay"); if (o) o.remove(); });
+  await p.click("#rosterMain [data-gbact=sheet]");
+  await p.waitForSelector("#sheetOverlay .dsheet");
+  const doc = await p.evaluate(() => document.querySelector("#sheetOverlay .dsheet").textContent.replace(/\s+/g, " "));
+  check("7.13 the printable sheet: both classes, subclasses, variant and rules version", /Fighter 5 \/ Wizard 5/.test(doc) && /Champion \/ Evoker/.test(doc) && /Gestalt · Heroic · level 5/.test(doc) && /rules v1/.test(doc), doc.slice(0, 300));
+  check("…with features by class and subclass, resources and each class's spellcasting", /Class A: Fighter 5/.test(doc) && /Evoker \(Wizard\)/.test(doc) && /Second Wind: 3/.test(doc) && /Wizard spellcasting/.test(doc) && /Fireball/.test(doc) && /Save DC|Spell save DC/i.test(doc), "");
+  await p.evaluate(() => document.querySelector("#sheetOverlay")?.remove());
+
+  // Warlock/Sorcerer 5, Restrained: Pact Magic stays the Warlock's own, halved
+  const ws = rec({ id: "Vex", A: "Warlock", B: "Sorcerer", level: 5, subA: "Fiend Patron", subB: "Draconic Sorcery", race: "Human", bg: "Noble", variant: "restrained",
+    base: { str: 8, dex: 14, con: 14, int: 10, wis: 10, cha: 15 }, bonus: { cha: 2, int: 1 }, saves: ["con", "cha"], skills: ["Arcana", "Deception", "Intimidation"] });
+  const wsErr = await save(p, ws);
+  check("Warlock/Sorcerer 5 (Restrained) is valid", wsErr === "", wsErr);
+  const lock = await txt("[data-gbresgroup=Warlock]"), sorc = await txt("[data-gbresgroup=Sorcerer]");
+  check("7.7 Pact Magic is the Warlock's own, halved; Sorcery Points the Sorcerer's", /Pact Magic slots: 1 of 3rd level/.test(lock) && /halved/.test(lock) && /Sorcery points: 5/.test(sorc) && /Spell slots/.test(sorc), lock + " | " + sorc);
+
+  // 7.15 phones and tablets: nothing wider than the screen, the jump bar works
+  for (const [name, vp] of [["phone", { width: 390, height: 844 }], ["tablet", { width: 820, height: 1180 }]]) {
+    const q = await openPage(vp);
+    await save(q, cp);
+    await q.waitForTimeout(200);
+    const wide = await q.evaluate(() => { const W = document.documentElement.clientWidth; return [document.documentElement.scrollWidth > W, [...document.querySelectorAll("#rosterMain *")].filter(el => { const r = el.getBoundingClientRect(); return r.width && r.right > W + 1 && !el.closest(".sheet-jump"); }).map(el => el.tagName + "." + el.className).slice(0, 5)]; });
+    check(`7.15 ${name}: nothing wider than the screen`, !wide[0] && !wide[1].length, JSON.stringify(wide));
+    if (name === "phone") {
+      check("…the jump bar shows on phones", await q.isVisible("#rosterMain .sheet-jump [data-jump=gbres]"));
+      await q.click("#rosterMain .sheet-jump [data-jump=gbres]"); await q.waitForTimeout(700);
+      const top = await q.evaluate(() => document.querySelector("#sec-gbres").getBoundingClientRect().top);
+      check("…and jumps to Resources", top >= 0 && top < 300, top + "");
+    }
+    await q.context().close();
+  }
+
+  check("no page errors", !errs.length, errs.join(" | "));
+  await browser.close(); server.close();
+  console.log(fails ? `\n${fails} check(s) failed` : "\nAll Gestalt sheet checks passed");
+  process.exit(fails ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

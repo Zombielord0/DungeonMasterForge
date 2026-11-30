@@ -153,20 +153,20 @@ function gestaltStatsHTML(c, S) {
   const srcList = src => src.length ? `<small class="muted"> · ${esc(src.join("; "))}</small>` : "";
   const acChoices = S.ac.options.filter(o => o.usable).map(o => `<option value="${o.key}" ${o.key === S.ac.key ? "selected" : ""}>${esc(o.label)}: ${o.total}${o.shield ? ` with shield` : ""}</option>`).join("");
   const train = (label, rows) => `<p><b>${label}:</b> ${rows.length ? rows.map(([t, from]) => `${esc(t)} <small class="muted">(${esc(from.join(" / "))})</small>`).join(", ") : "none"}</p>`;
-  return `<div class="sec"><div class="sec-h"><h3>Combat</h3></div>
+  return `<div class="sec" id="sec-gbcombat"><div class="sec-h"><h3>Combat</h3></div>
     <div class="chips">
       <span class="tag gold" data-gbstat="hp">HP ${S.hp.max}</span><span class="tag" data-gbstat="hd">Hit Dice ${S.hitDice}</span>
-      <span class="tag gold" data-gbstat="ac">AC ${S.ac.value}</span><span class="tag" data-gbstat="speed">Speed ${S.speed.value} ft</span>
+      <span class="tag gold" data-gbstat="ac" title="${esc(S.ac.parts.map(([l, x]) => `${l} ${x}`).join(" + "))}">AC ${S.ac.value}</span><span class="tag" data-gbstat="speed">Speed ${S.speed.value} ft</span>
       <span class="tag" data-gbstat="init">Initiative ${sgn(S.init.value)}</span><span class="tag" data-gbstat="prof">Proficiency ${sgn(S.prof)}</span>
       <span class="tag">Passive Perception ${S.passive}</span></div>
     <p class="hint">HP: ${gbSum(S.hp.parts)}. One Hit Die per level, the larger class's (§2).</p>
     <label class="lbl" style="max-width:520px">Base AC calculation (§4.3: choose one)<select data-gbac>${acChoices}</select></label>
-    <p class="hint">AC: ${gbSum(S.ac.parts)}. Speed: ${gbSum(S.speed.parts)}. Initiative: ${gbSum(S.init.parts)}.${S.res.length ? ` Resistances: ${esc(S.res.join(", "))}.` : ""}</p>
+    <p class="hint" data-gbacsrc><b>AC ${S.ac.value}</b> = ${gbSum(S.ac.parts)}.</p><p class="hint">Speed: ${gbSum(S.speed.parts)}. Initiative: ${gbSum(S.init.parts)}.${S.res.length ? ` Resistances: ${esc(S.res.join(", "))}.` : ""}</p>
     <p class="hint">Equipment counted: the starting equipment chosen when building, worn.</p></div>
   <div class="sec"><div class="sec-h"><h3>Saving throws</h3></div><div class="gb-rows">${S.saves.map(s => `<div class="${s.p ? "on" : ""}" data-gbsave="${s.a}"><b>${AB_NAME[s.a]} ${sgn(s.v)}</b>${srcList(s.src)}</div>`).join("")}</div></div>
   <div class="sec"><div class="sec-h"><h3>Skills</h3></div><div class="gb-rows">${S.skills.map(s => `<div class="${s.p ? "on" : ""}" data-gbskill="${esc(s.s)}"><b>${esc(s.s)} ${sgn(s.v)}${s.x ? " ★" : ""}</b> <small>${AB_NAME[s.ab]}</small>${srcList(s.src)}</div>`).join("")}</div>
     <p class="hint">★ Expertise: proficiency counted twice, never more (§3.4).</p></div>
-  <div class="sec"><div class="sec-h"><h3>Training</h3></div>${train("Armor", S.training.armor)}${train("Weapons", S.training.weapons)}${train("Tools", S.training.tools)}
+  <div class="sec"><div class="sec-h"><h3>Training</h3></div>${train("Armor", S.training.armor)}${train("Weapons", S.training.weapons)}${train("Tools", S.training.tools)}<p data-gblangs><b>Languages:</b> ${esc(RACE_LANGS[c.race] || "Common")} <small class="muted">(${esc(c.race)})</small></p>
     <p class="hint">Both classes' starting training combines; duplicates give nothing extra (§3.1).</p></div>`;
 }
 /* the base AC choice on the sheet */

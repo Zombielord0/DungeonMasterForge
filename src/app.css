@@ -1721,3 +1721,15 @@ html.fight-open{overflow:hidden}
 .gb-caster .tag.over{color:#f2b8ae;border-color:#a33}
 .gb-prep>summary{display:inline-block;margin-top:8px}
 .gb-levelup{margin-top:10px;border:1px solid #7a4415}
+/* Gestalt sheet frame (07d7-gestalt-sheet.js, Phase 7) */
+.gb-acts{flex:0 1 auto;min-width:0;display:flex;gap:6px;flex-wrap:wrap}
+.gb-subgroup{font-family:Cinzel,serif;color:#d8c9a3;margin:10px 0 4px 12px;font-size:13.5px;font-weight:normal;border-left:2px solid var(--gold2);padding-left:8px}
+.gb-sheet .gen-sub{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.gb-sheet .gen-sub .tag{max-width:100%;overflow-wrap:anywhere}
+.gb-sheet label.lbl,.gb-sheet select{max-width:100%}
+@media (max-width:760px){
+  .gb-acts{width:100%}.gb-acts .btn{flex:1 1 auto;min-height:40px}
+  .gb-rows{grid-template-columns:minmax(0,1fr)}
+  .gb-subgroup{margin-left:0}
+  .gb-sheet .prep-row{flex-wrap:wrap}
+}

@@ -117,8 +117,39 @@ async function run() {
     await dm.locator(`#partyCards [data-open="${record.id}"]`).click();
     assert.match(await dm.locator("#rosterMain").innerText(), /Gestalt · Lv 5 Fighter \/ Wizard/);
     assert.equal(await dm.locator("#rosterMain [data-lvup]").count(), 0);
-    assert.deepEqual(errors, []);
     console.log("PASS signed-in player save and reload, DM sync, and read-only presentation");
+
+    // Phase 7 (7.16): a full Gestalt sheet opens for its player and for the DM, with the same sections
+    const built = {
+      id: "pc-gestalt-brann", name: "Brann", ed: "2024", ruleset: "gestalt", rulesVersion: 1, gestaltVariant: "balanced", characterLevel: 6,
+      race: "Dwarf", bg: "Acolyte", align: "Lawful good",
+      classTracks: [["A", "Cleric", "Life Domain"], ["B", "Paladin", "Oath of Devotion"]].map(([id, classId, s]) => ({ id, classes: [{ classId, level: 6, subclassId: `2024|phb-2024|${classId}|${s}` }] })),
+      gestaltOptions: { allowMulticlassing: false, abilityScoreMethod: "point-buy-32", startingEquipmentTrack: "A" },
+      gestaltBuild: { abilities: { method: "point-buy-32", base: { str: 15, dex: 10, con: 14, int: 8, wis: 15, cha: 13 }, bonus: { str: 0, dex: 0, con: 0, int: 0, wis: 2, cha: 1 } },
+        saves: ["wis", "cha"], skills: ["Medicine", "Persuasion", "Athletics"], hp: { method: "fixed" } },
+    };
+    await player.bringToFront();
+    const [savedBuilt] = await Promise.all([
+      player.waitForResponse(response => response.request().method() === "POST" && new URL(response.url()).pathname.endsWith("/characters")),
+      player.evaluate(data => { currentPC = data; keepPC(); }, built),
+    ]);
+    assert.equal(savedBuilt.status(), 201);
+    const sheetParts = page => page.evaluate(() => {
+      const t = s => document.querySelector(`#rosterMain ${s}`)?.textContent.replace(/\s+/g, " ").trim() || "";
+      return [t("[data-gbhead]"), t("[data-gbresgroup=shared] li"), !!document.querySelector("#rosterMain [data-gbsubfeatures=B]"), !!document.querySelector("#rosterMain #sec-spells")];
+    });
+    await player.evaluate(id => { RC.id = id; pcShow("sheet"); renderRosterTab(); }, built.id);
+    const mine = await sheetParts(player);
+    assert.match(mine[0], /Level 6 Cleric \/ Paladin • Life Domain \/ Oath of Devotion • Gestalt \(Balanced\)/);
+    assert.match(mine[1], /Hit Dice \(d10\): 6/);
+    assert.ok(mine[2] && mine[3]);
+    await dm.bringToFront();
+    await dm.waitForFunction(id => PCS.roster.some(c => c.id === id), built.id, { timeout: 15000 });
+    await dm.goto(url + "#party");
+    await dm.locator(`#partyCards [data-open="${built.id}"]`).click();
+    assert.deepEqual(await sheetParts(dm), mine);
+    assert.deepEqual(errors, []);
+    console.log("PASS a full Gestalt sheet for its player and the DM");
   } finally {
     await browser?.close();
     server.kill();

@@ -128,6 +128,21 @@ Not yet: magic item spells (Phase 9); using slots, casting, Concentration and re
 
 `src/app/07d6-gestalt-level.js` adds Level and experience to the Gestalt sheet: experience against `XP_LEVELS` by the one character level, Level up with a summary first (hit points, Hit Dice, proficiency, slots, each class's spell limits, spellbook, new feat level, both classes' new features; subclass, Hit Die and new Expertise choices required before confirming), and Level down with a confirmation listing what it removes. Current hit points move with the maximum, so damage taken is kept. Changing a saved character's classes through Change build asks whether the DM approved retraining (§1.1) and records it.
 
+## Phase 7 sheet
+
+`src/app/07d7-gestalt-sheet.js` frames the Gestalt sheet. The other Phase 7 changes are in the existing Gestalt modules.
+
+- **Header (7.1, 7.2):** the name, the headline (`[data-gbhead]`, `gbHeadLine`), a tag for each class track with its level and subclass, the character level, the variant (its rules in a line below) and `Gestalt rules v<rulesVersion>`. The old Class tracks section is gone; the header carries it.
+- **Features (7.3–7.5, 7.11):** each class track lists its class features, then its subclass's under their own heading (rows with `sub`, and the `Subclass:` row). Every row keeps its source tag and description (`featLi`); species traits, the background and feats follow.
+- **Resources (7.7):** `gestaltResources(c)` runs the Standard sheet's `pcResources` on unsaved stand-ins: each class at its track level with only its own feature rows and granted spells, and one for species and feats at the character level (`cls: ""`). Their Hit Dice and Channel Divinity entries are dropped and replaced by the Gestalt ones. Shared: one Hit Dice pool of the larger die, Channel Divinity when both classes give it (§4.6), the standard spell slot pool under Restrained and Balanced when two classes have Spellcasting (§7.1), and one Concentration (§7.4). Each class's own: its resources, its slot pool under Heroic, the Warlock's Pact Magic. Counts only; marking uses and rests come with Phase 8.
+- **AC, non-stacking, proficiencies (7.8–7.10):** the AC line reads `AC n = parts` and the AC tag's tooltip repeats it; Shared and non-stacking is unchanged; Training adds Languages (`RACE_LANGS`, as the Standard printable sheet).
+- **Spells (7.6, 7.14):** prepared and granted spell names open `gbSpellRef`, the rules window (`characterReference`) with each class's DC and attack for that spell and its grant source. 🃏 Spell cards prints every prepared and granted spell (`spellCardHTML`).
+- **Printable sheet (7.13):** ⎙ Export character sheet opens `gestaltSheetDoc` in the Standard overlay (`openOverlay`, `SHEET_CSS`): page 1 numbers with their sources, resources and non-stacking rules (`gbStackingLines`); page 2 features by class, subclass, species and background; page 3 each class's spellcasting and the slot pools.
+- **Phones (7.15):** a jump bar (Combat, Resources, Features, Spells, Feats), one column of saves and skills, full-width buttons. `npm run test:gestalt-sheet` checks phone and tablet widths.
+- **Access (7.16):** the same sheet renders for its player and for the DM from the Party tab (`test:gestalt-foundation`, test server only until Phase 10).
+
+Not yet: magic item abilities (7.12) wait for the inventory (Phase 9).
+
 ## Rules decisions for later phases
 
 | Decision | Resolve before implementing |

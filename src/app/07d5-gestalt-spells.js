@@ -48,7 +48,7 @@ function gestaltSpellsHTML(c) {
   const blocks = classes.map(k => {
     const P = gbPrepared(c, k.cls), can = P.filter(p => p.l === 0), lev = P.filter(p => p.l > 0);
     const other = new Set((c.prepared || []).filter(p => p && p.cls && p.cls !== k.cls).map(p => p.n));
-    const chip = p => { const s = spellOf("2024", p.n) || {}; return `<span class="prep-chip"><span class="prep-b">${esc(p.n)}${s.co ? `<span class="prep-mk" title="Concentration">C</span>` : ""}${s.ri ? `<span class="prep-mk" title="Ritual">R</span>` : ""}${other.has(p.n) ? ` <small class="muted" title="Also prepared by your other class: choose which class casts it (§7.3)">· as ${esc(k.cls)}</small>` : ""}</span><button type="button" class="icon-btn" data-gbspellrm="${esc(k.cls + "|" + p.n)}" aria-label="Remove ${esc(p.n)}">✕</button></span>`; };
+    const chip = p => { const s = spellOf("2024", p.n) || {}; return `<span class="prep-chip"><button type="button" class="prep-b" data-gbspellref="${esc(p.n)}" title="Open ${esc(p.n)}">${esc(p.n)}${s.co ? `<span class="prep-mk" title="Concentration">C</span>` : ""}${s.ri ? `<span class="prep-mk" title="Ritual">R</span>` : ""}${other.has(p.n) ? ` <small class="muted" title="Also prepared by your other class: choose which class casts it (§7.3)">· as ${esc(k.cls)}</small>` : ""}</button><button type="button" class="icon-btn" data-gbspellrm="${esc(k.cls + "|" + p.n)}" aria-label="Remove ${esc(p.n)}">✕</button></span>`; };
     return `<div class="gb-caster" data-gbcaster="${esc(k.cls)}"><h4 class="gb-group">${esc(k.cls)}${k.kind === "third" ? ` · ${esc(k.sub)}` : ""}: ${esc(AB_FULL[k.ab])}</h4>
       <div class="chips"><span class="tag gold">Save DC ${k.dc}</span><span class="tag gold">Spell attack ${sgn(k.atk)}</span><span class="tag">Up to ${esc(gbOrdinal(k.maxLevel))}</span>
         ${k.cantrips ? `<span class="tag ${can.length > k.cantrips ? "over" : ""}" data-gbcount="cantrips">Cantrips ${can.length} / ${k.cantrips}</span>` : ""}<span class="tag ${lev.length > k.prepared ? "over" : ""}" data-gbcount="prepared">Prepared ${lev.length} / ${k.prepared}</span></div>
@@ -60,7 +60,7 @@ function gestaltSpellsHTML(c) {
         <div class="prep-res" data-gbspellres="${esc(k.cls)}">${gbSpellResults(c, k, "", "")}</div></details>
       ${gestaltSpellExtrasHTML(c, k, granted)}</div>`;
   }).join("");
-  return `<div class="sec"><div class="sec-h"><h3>Spellcasting</h3></div>${pools}${pact}${blocks}${gestaltOtherGrantsHTML(granted)}
+  return `<div class="sec" id="sec-spells"><div class="sec-h"><h3>Spellcasting</h3></div>${pools}${pact}${blocks}${gestaltOtherGrantsHTML(granted)}
     <ul class="plain">
       <li class="gb-note">Each class prepares from its own list, up to its own highest spell level, with its own ability, save DC and attack. A spell prepared by both classes is cast as one or the other: choose before resolving it (§§7.2–7.3).</li>
       <li class="gb-note">One Concentration effect at a time. Use the focus and components of the class casting the spell: a Holy Symbol isn't an Arcane Focus (§7.4).</li>
@@ -137,7 +137,7 @@ const gbBookMinimum = level => 6 + 2 * (level - 1);
 const gbBook = c => Array.isArray(c.spellbook) ? c.spellbook.filter(s => s && typeof s.n === "string") : [];
 function gestaltSpellExtrasHTML(c, k, granted) {
   const mine = granted.filter(p => p.sources.some(s => s.cls === k.cls));
-  const grantLi = p => `<li><b>${esc(p.n)}</b> <small class="muted">${esc(gbOrdinal(p.l))}</small> ${preparedGrantBadge({ ...p, sources: p.sources.filter(s => s.cls === k.cls) })}</li>`;
+  const grantLi = p => `<li><button type="button" class="linkish" data-gbspellref="${esc(p.n)}"><b>${esc(p.n)}</b></button> <small class="muted">${esc(gbOrdinal(p.l))}</small> ${preparedGrantBadge({ ...p, sources: p.sources.filter(s => s.cls === k.cls) })}</li>`;
   const rows = [];
   if (mine.length) rows.push(`<div data-gbgranted="${esc(k.cls)}"><b>Always prepared and granted</b> <small class="muted">· don't count against your ${esc(k.cls)} limits</small><ul class="plain">${mine.sort((a, b) => a.l - b.l || a.n.localeCompare(b.n)).map(grantLi).join("")}</ul></div>`);
   if (k.cls === "Wizard") {
@@ -169,7 +169,7 @@ function gbBookResults(c, k, q) {
 function gestaltOtherGrantsHTML(granted) {
   const other = granted.filter(p => p.sources.every(s => s.kind !== "class" && s.kind !== "subclass"));
   if (!other.length) return "";
-  return `<div data-gbgranted="other"><h4 class="gb-group">Species and feat spells</h4><ul class="plain">${other.sort((a, b) => a.l - b.l || a.n.localeCompare(b.n)).map(p => `<li><b>${esc(p.n)}</b> <small class="muted">${esc(gbOrdinal(p.l))}</small> ${preparedGrantBadge(p)}</li>`).join("")}</ul>
+  return `<div data-gbgranted="other"><h4 class="gb-group">Species and feat spells</h4><ul class="plain">${other.sort((a, b) => a.l - b.l || a.n.localeCompare(b.n)).map(p => `<li><button type="button" class="linkish" data-gbspellref="${esc(p.n)}"><b>${esc(p.n)}</b></button> <small class="muted">${esc(gbOrdinal(p.l))}</small> ${preparedGrantBadge(p)}</li>`).join("")}</ul>
     <p class="hint">Spells from magic items join with the inventory (Phase 9).</p></div>`;
 }
 (function initGestaltSpellbook() {

@@ -344,23 +344,21 @@ function gestaltSheetHTML(c) {
   const error = GP.gestaltRecordError(c);
   const head = `<h2>${esc(c.name || "Gestalt character")}</h2><p>${esc(classLine(c))}</p>`;
   if (error || !c.gestaltBuild) return `<div class="card">${head}<p>${esc(error || "Gestalt sheet controls are in development.")}</p></div>`;
-  const tracks = ["A", "B"].map(id => c.classTracks.find(t => t.id === id).classes[0]), b = c.gestaltBuild, v = gestaltView(c), sc = v.scores;
+  const tracks = gbTracks(c), b = c.gestaltBuild, v = gestaltView(c), sc = v.scores;
   const eq =tracks[c.gestaltOptions.startingEquipmentTrack === "B" ? 1 : 0].classId;
-  return `<div class="card gb-sheet">
-    <div class="row" style="align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:0"><div class="sheet-h">${esc(c.name)}</div>
-      <p class="muted" data-gbhead style="margin:4px 0 0">Level ${c.characterLevel} ${tracks.map(t => esc(t.classId)).join(" / ")}${c.characterLevel >= 3 ? ` • ${tracks.map(t => esc(gbSubclassName(t.subclassId))).join(" / ")}` : ""} • Gestalt (${gbVariantName(c.gestaltVariant)}) • 2024</p></div>
-      <button class="btn sm" type="button" data-gbedit style="flex:0 0 auto">✎ Change build</button></div>
-    <p class="hint">${esc(subLabel("2024", c.race, c.sub))} · ${esc(c.bg)} · ${esc(c.align || "")} · proficiency bonus ${sgn(GP.proficiencyBonus(c.characterLevel))}</p>
+  return `${gestaltJumpHTML(c)}<div class="card gb-sheet">
+    ${gestaltHeaderHTML(c)}
+    <p class="hint">${esc(c.align || "")}${c.align ? " · " : ""}proficiency bonus ${sgn(GP.proficiencyBonus(c.characterLevel))} from the character level</p>
     <div class="chips">${AB.map(a => `<span class="tag">${AB_NAME[a]} ${sc[a]} (${sgn(mod(sc[a]))})</span>`).join("")}</div>
     ${gestaltLevelHTML(c)}
-    <div class="sec"><div class="sec-h"><h3>Class tracks</h3></div>${tracks.map((t, i) => `<p><b>Class ${"AB"[i]}:</b> ${esc(t.classId)} ${t.level}${t.subclassId ? ` · ${esc(gbSubclassName(t.subclassId))}` : ""}</p>`).join("")}</div>
     ${gestaltStatsHTML(c, v.S)}
+    ${gestaltResourcesHTML(c)}
     ${gestaltFeaturesHTML(c, v)}
     ${gestaltStackingHTML(c, v)}
     ${gestaltSpellsHTML(c)}
     ${gestaltFeatsHTML(c, v)}
     <p class="hint">Starting equipment: ${esc(eq)}${b.bgGold50 ? "; 50 gp instead of the background's equipment" : ""}.</p>
-    <p class="hint">Gestalt sheets are in development. Attacks, resources, casting from the sheet, inventory and level-up arrive in later updates. This character is kept on this device and can't join a campaign yet.</p>
+    <p class="hint">Still to come on Gestalt sheets: attacks, marking resource uses, casting from the sheet, the inventory and magic items. This character is kept on this device and can't join a campaign yet.</p>
   </div>`;
 }
 

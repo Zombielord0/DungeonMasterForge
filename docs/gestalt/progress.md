@@ -181,22 +181,22 @@ The Forge form in `src/index.html` uses `src/app/07e-generator.js` for quick cre
 
 | Task | Work | Status | Evidence or blocker |
 |---|---|---|---|
-| 7.1 | Display both classes and subclasses in the header. | Pending | – |
-| 7.2 | Display Gestalt variant and rules version. | Pending | – |
-| 7.3 | Group features by class and subclass. | Pending | – |
-| 7.4 | Add source labels to abilities. | Pending | – |
-| 7.5 | Display complete feature descriptions. | Pending | – |
-| 7.6 | Separate spellcasting sources. | Pending | – |
-| 7.7 | Display shared and independent resources. | Pending | – |
-| 7.8 | Display the source of AC calculations. | Pending | – |
-| 7.9 | Add explanations for non-stacking features. | Pending | – |
-| 7.10 | Display combined proficiencies. | Pending | – |
-| 7.11 | Integrate feats, species and background features. | Pending | – |
-| 7.12 | Integrate magic item abilities. | Pending | – |
-| 7.13 | Update printable character sheets. | Pending | – |
-| 7.14 | Update spell cards and reference dialogs. | Pending | – |
-| 7.15 | Optimize for phone and tablet use. | Pending | – |
-| 7.16 | Verify player and DM character sheet access. | Pending | – |
+| 7.1 | Display both classes and subclasses in the header. | Verified | `npm run test:gestalt-sheet`: the header and its tags show Cleric 6 · Life Domain and Paladin 6 · Oath of Devotion |
+| 7.2 | Display Gestalt variant and rules version. | Verified | `npm run test:gestalt-sheet`: Gestalt · Balanced, Gestalt rules v1 and the variant's rules line |
+| 7.3 | Group features by class and subclass. | Verified | `npm run test:gestalt-sheet`: each class's features, then its subclass's under their own heading |
+| 7.4 | Add source labels to abilities. | Verified | `npm run test:gestalt-sheet`: every class and subclass feature tagged with its class or subclass and level; species and background too |
+| 7.5 | Display complete feature descriptions. | Verified | `npm run test:gestalt-sheet`: every feature has its description, the full text a tap away |
+| 7.6 | Separate spellcasting sources. | Verified | Phase 5 sections; `npm run test:gestalt-sheet`: each class's own block, DC and attack, and the spell window per class |
+| 7.7 | Display shared and independent resources. | Verified | `npm run test:gestalt-sheet`: shared Hit Dice, Channel Divinity, slot pool and Concentration; each class's own (Lay on Hands, Second Wind, Arcane Recovery, Heroic pools, halved Pact Magic); species. Tracking uses is 8.15 |
+| 7.8 | Display the source of AC calculations. | Verified | `npm run test:gestalt-sheet`: "AC 16 = Scale Mail … 14 + Shield 2", also on the AC tag |
+| 7.9 | Add explanations for non-stacking features. | Verified | Phase 4 part 2 section; `npm run test:gestalt-sheet` and the printable sheet's non-stacking box |
+| 7.10 | Display combined proficiencies. | Verified | `npm run test:gestalt-sheet`: armor, weapons and tools with their classes, and languages |
+| 7.11 | Integrate feats, species and background features. | Verified | `npm run test:gestalt-sheet`: species traits, background and feats among the features, with sources |
+| 7.12 | Integrate magic item abilities. | Pending | Waits for the inventory and magic items (Phase 9) |
+| 7.13 | Update printable character sheets. | Verified | `npm run test:gestalt-sheet`: ⎙ Export character sheet with both classes, subclasses, variant, rules version, features by source, resources and each class's spellcasting |
+| 7.14 | Update spell cards and reference dialogs. | Verified | `npm run test:gestalt-sheet`: prepared and granted spells open their rules with the casting class's DC; 🃏 Spell cards prints them all |
+| 7.15 | Optimize for phone and tablet use. | Verified | `npm run test:gestalt-sheet`: nothing wider than a 390 px phone or 820 px tablet; the phone jump bar reaches Resources |
+| 7.16 | Verify player and DM character sheet access. | Verified | `npm run test:gestalt-foundation`: the player and the DM (Party tab) see the same full sheet; campaign joining itself waits for Phase 10 |
 
 ## Phase 8 — Combat, actions and class resources
 

@@ -62,7 +62,7 @@ function gestaltFeatsHTML(c, v) {
     return `<div class="gb-feat" data-gbfeatrow="${key}"><b>${esc(label)}</b><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:4px">${select}${abHTML}</div>${desc ? `<p class="hint">${esc(desc)}</p>` : ""}${stale ? `<p class="hint enc">${esc(!F ? "This feat is no longer available: removed homebrew, or not in the campaign's books." : featBlock(F, v, gbScoresBefore(c, o.level, slot), o.level) || "You already have this feat.")}</p>` : ""}</div>`;
   }));
   const rule = GP.GESTALT_VARIANTS[c.gestaltVariant].overlappingFeats === "both" ? "Heroic: when both classes give a feat at the same level, take both." : "When both classes give a feat at the same level, take one; feats at different levels are all kept.";
-  return `<div class="sec"><div class="sec-h"><h3>Feats</h3></div>
+  return `<div class="sec" id="sec-gbfeats"><div class="sec-h"><h3>Feats</h3></div>
     ${BG.feat ? `<p><b>Origin feat:</b> ${esc(BG.feat)} <small class="muted">(Background: ${esc(c.bg)})</small></p>` : ""}
     ${rows.length ? rows.join("") : `<p class="muted">No feat levels yet: the first is level 4.</p>`}
     <p class="hint">${esc(rule)} Normal prerequisites apply, and either class can meet them (§6). Level 20 brings both capstones.</p></div>`;
@@ -72,14 +72,15 @@ function gestaltFeatsHTML(c, v) {
 function gestaltFeaturesHTML(c, v) {
   const list = rows => `<ul class="plain">${rows.map(f => featLi(f.f, featTagOf(v, f), v, true, f)).join("")}</ul>`;
   const tracks = gbTracks(c).map(t => {
-    const rows = v.feats.filter(f => f.track === t.id), name = gbSubclassName(t.subclassId);
-    return `<h4 class="gb-group">Class ${t.id}: ${esc(t.classId)} ${t.level}${name ? ` · ${esc(name)}` : ""}</h4>${list(rows)}`;
+    const rows = v.feats.filter(f => f.track === t.id), name = gbSubclassName(t.subclassId), subRows = rows.filter(f => f.sub || /^Subclass: /.test(f.f));
+    return `<div data-gbfeatures="${t.id}"><h4 class="gb-group">Class ${t.id}: ${esc(t.classId)} ${t.level}${name ? ` · ${esc(name)}` : ""}</h4>${list(rows.filter(f => !subRows.includes(f)))}
+      ${subRows.length ? `<h5 class="gb-subgroup" data-gbsubfeatures="${t.id}">${name ? `${esc(name)} (${esc(t.classId)} subclass, from level ${subclassLevel("2024", t.classId)})` : `${esc(t.classId)} subclass`}</h5>${list(subRows)}` : ""}</div>`;
   }).join("");
   const species = v.feats.filter(f => f.track === "species"), bg = v.feats.filter(f => f.track === "bg");
-  return `<div class="sec"><div class="sec-h"><h3>Features</h3></div>${tracks}
+  return `<div class="sec" id="sec-features"><div class="sec-h"><h3>Features</h3></div>${tracks}
     <h4 class="gb-group">${esc(raceLabel(v))}</h4><ul class="plain">${species.map(f => featLi(f.f, featTagOf(v, f), v, true, f)).join("")}${v.traits.map(t => featLi(t, esc(raceLabel(v)), v, true)).join("")}</ul>
     ${bg.length ? `<h4 class="gb-group">Background: ${esc(c.bg)}</h4>${list(bg)}` : ""}
-    <p class="hint">Both classes' features at their levels, and both subclasses' (§§4–5). What the two classes share or don't stack is under Shared and non-stacking.</p></div>`;
+    <p class="hint">Both classes' features at their levels, then each subclass's, each tagged with its source (§§4–5). Tap ▸ for a feature's full text. What the two classes share or don't stack is under Shared and non-stacking.</p></div>`;
 }
 
 /* ---- events: feature choices and feats on the Gestalt sheet ---- */

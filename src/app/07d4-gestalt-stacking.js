@@ -92,6 +92,17 @@ function gestaltStackingHTML(c, v) {
     <p class="hint">The DM adjudicates unintended interactions and infinite resource loops (§4); the Forge doesn't automate those.</p></div>`;
 }
 
+/* the same rules as plain sentences, for the printable sheet */
+function gbStackingLines(c, v) {
+  const ea = v.feats.filter(f => /^Extra Attack/.test(f.f)).map(f => GP.attacksFromFeature(f.f)), out = [`Attacks per Attack action: ${Math.max(1, ...ea)}${ea.length > 1 ? " (the strongest Extra Attack only)" : ""}.`];
+  if (gbMasteryCount(c)) out.push(`Weapon masteries: ${gbMasteryCount(c)} (the greater count, not the sum).`);
+  const styles = gbStyles(c).filter(Boolean); if (styles.length) out.push(`Fighting Styles: ${styles.join(", ")} (never the same one twice).`);
+  const cd = GP.sharedChannelDivinity(gbTracks(c)); if (cd.uses) out.push(`Channel Divinity: ${cd.uses} uses${gbTracks(c).filter(t => GP.channelDivinityUses(t.classId, t.level)).length > 1 ? ", one shared pool" : ""}.`);
+  if (gbReplacers(v).length) out.push("Only one class feature may replace attacks in a given Attack action.");
+  out.push("One base AC calculation; identical benefits and resistances count once.");
+  return [...out, ...gbInteractions(c)];
+}
+
 (function initGestaltStacking() {
   $("#rosterMain").addEventListener("change", e => {
     const t = e.target, c = rosterCur(); if (!CharacterProgression.isGestalt(c) || !c.gestaltBuild) return;
