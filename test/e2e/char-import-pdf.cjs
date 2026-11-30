@@ -27,8 +27,9 @@ module.exports = async (p, { URL, check, FIX }) => {
   const bs = r.homebrew.find(x => x.kind === "spell" && x.name === "Bone Shard"), mm = r.homebrew.find(x => x.kind === "spell" && /Melf/.test(x.name));
   check("PDF: an unknown spell becomes a name-only homebrew spell at its line's level", bs && bs.l === 2 && bs.desc === "" && prep.includes("Bone Shard"), JSON.stringify(bs));
   check("PDF: an incomplete book spell is flagged for review without preparing it or creating homebrew",
-    !mm && !prep.some(n => /Melf/.test(n)) && r.report.dropped.some(line => /Melf.*complete rules required/i.test(line)),
-    JSON.stringify({ mm, prep, dropped: r.report.dropped }));
+    !mm && !prep.some(n => /Melf/.test(n)) && r.report.dropped.some(line => /Melf.*complete rules required.*saved in notes/i.test(line)) &&
+    /Spell to review: Melf.*\(2014 rules, level 3\)/.test(c.notes),
+    JSON.stringify({ mm, prep, dropped: r.report.dropped, notes: c.notes }));
   check("PDF: a custom spell in the same third-level column retains level 3", r.thirdLevel?.l === 3, JSON.stringify(r.thirdLevel));
   check("PDF: the first line under level 2 is a level 2 spell", c.prepared.find(s => s.n === "Mirror Image").l === 2);
   check("PDF: a missing subclass is pointed out", r.report.differ.some(t => /Wizard subclass/.test(t)), JSON.stringify(r.report.differ));

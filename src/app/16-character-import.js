@@ -261,6 +261,16 @@ function impSpellBlocked(ed, name) {
   // only one has complete rules. Keep the name for review instead.
   return named.length>1||named.some(s=>!impSpellAvailable(s));
 }
+function impKeepSpellForReview(D, notes, name, ed, level) {
+  const number = Number(level);
+  const knownLevel = (typeof level === "number" || (typeof level === "string" && level.trim())) &&
+    Number.isInteger(number) && number >= 0 && number <= 9;
+  const detail = knownLevel ? (number === 0 ? ", cantrip" : `, level ${number}`) : "";
+  const entry = `Spell to review: ${name} (${ed} rules${detail})`;
+  if (!notes.includes(entry)) notes.push(entry);
+  const report = `${name} (reference only; complete rules required before preparation; saved in notes)`;
+  if (!D.report.dropped.includes(report)) D.report.dropped.push(report);
+}
 function spellMatch(ed, name) {
   if (impSpellBlocked(ed, name)) return null;
   const m = spellMatch1(ed, name); if (m) return m;
@@ -404,7 +414,7 @@ function compImport(j, ed) {
     const m = spellMatch(ed, sp.name);
     if (m) { if (!prepared.some(x => x.n === m.s.n)) prepared.push({ n: m.s.n, l: m.s.l, ed: m.ed }); impSpellSaid(D, sp.name, m); return; }
     const nm = impCut(sp.name, 60); if (!nm) return;
-    if (impSpellBlocked(ed, nm) && !String(sp.description || "").trim()) { D.report.dropped.push(`${nm} (reference only; complete rules required before preparation)`); return; }
+    if (impSpellBlocked(ed, nm) && !String(sp.description || "").trim()) { impKeepSpellForReview(D, notes, nm, ed, sp.level); return; }
     const have = impHave("spell", nm) || D.homebrew.find(x => x.kind === "spell" && impSame(x.name, nm));
     if (!have) {
       const comp = String(sp.components || ""), mat = comp.match(/M\s*\(([^)]*)\)/);
@@ -731,7 +741,7 @@ function pdfImport(F, ed) {
     const raw = get(k), l = pdfSpellLevel(k, pos), m = spellMatch(ed, raw);
     if (m) { if (!prepared.some(x => x.n === m.s.n)) prepared.push({ n: m.s.n, l: m.s.l, ed: m.ed }); if (m.fuzzy) D.report.matched.push(`${raw} → ${m.s.n}`); return; }
     const nm = impCut(raw.replace(/\s*\([^)]*\)\s*/g, " ").trim(), 60); if (!nm) return;
-    if (impSpellBlocked(ed, nm)) { D.report.dropped.push(`${nm} (reference only; complete rules required before preparation)`); return; }
+    if (impSpellBlocked(ed, nm)) { impKeepSpellForReview(D, notes, nm, ed, l); return; }
     const have = impHave("spell", nm) || D.homebrew.find(x => x.kind === "spell" && impSame(x.name, nm));
     if (!have) { D.homebrew.push({ id: uid("hb"), kind: "spell", src: PDF_SRC, ed, name: nm, desc: "", l, s: "Evocation", c: [main.cls], t: "", r: "", cp: "", m: "", du: "", co: false, ri: false, h: "" }); D.report.made.push(`${nm} (${l ? `level ${l} spell` : "cantrip"}, name only)`); }
     if (!prepared.some(x => x.n === (have ? have.name : nm))) prepared.push({ n: have ? have.name : nm, l: have ? +have.l || l : l, ed });

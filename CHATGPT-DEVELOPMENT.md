@@ -77,10 +77,15 @@ Baseline reviewed at `b8f13fe`. [Checks 46510235788](https://github.com/Zombielo
 
 Update the relevant detailed plan or checklist with per-printing evidence as work is verified.
 
+## Phase 5 — Unresolved imported spells
+
+- PDF and Companion App imports now retain the unresolved spell name, selected rules edition and available level in character notes. The import report points to the saved entry. The existing completeness gate still blocks automatic preparation and automatic homebrew for these name-only references.
+- Added focused checks for the notes and existing preparation/homebrew safeguards in the PDF and Companion App browser suites. Exact printing selection and migration remain open. See [Phase 5 plan](docs/phase-5-spellcasting-plan.md).
+
 ## Phase 9 — Compendium certification
 
 - Added transitive dependency verification to the private metadata audit. Records with cyclic or unverified prerequisites remain blocked, including when every row in a cycle is individually approved. Independent qualified records still count toward verified coverage.
-- Added four synthetic cases to the standard Node test suite. Executed those cases and the 12 existing synthetic assertions in isolation before publishing. GitHub Checks supplies package-level and cumulative validation. No catalog content was promoted.
+- Added four synthetic cases to the standard Node test suite. Executed those cases and the 12 existing synthetic assertions in isolation. [Checks 46511967347](https://github.com/Zombielord0/DungeonMasterForge/actions/runs/46511967347) passed 56/56 on `29d8e62`; Atlas passed on retry. The matching Netlify preview succeeded. No catalog content was promoted.
 - Located the private working master exports and the archived reconciliation summary. The archived summary records 7,243 entries and zero release approvals at that snapshot. The current full exports, separate Warcraft inventory, exact printing adapters and per-record evidence still need reconciliation. See [Phase 9 plan](docs/phase-9-compendium-certification.md).
 
 ## Regression maintenance — November 30, 2026
