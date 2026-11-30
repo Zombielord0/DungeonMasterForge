@@ -340,8 +340,8 @@ const grantedSpellStatus = (level, sources) => !level ? "Granted cantrip"
   : sources.some(g => !g.innate && !g.known) ? "Always prepared"
   : sources.every(g => g.ritualOnly) ? "Ritual spell" : sources.some(g => g.known) ? "Granted spell" : "Innate spell";
 const spellKey = (ed, name) => ed + "|" + name;
-function spellPreparationSources(c, name, ed = edOf(c)) {
-  return c.prepared?.find(p => p.bookGrant && p.n === name && p.ed === ed)?.sources || [];
+function spellPreparationSources(c, name, ed = edOf(c), sp) {
+  return (c.prepared||[]).filter(p=>p.bookGrant&&p.ed===ed&&(sp?preparedMatchesSpell(p,sp,ed):p.n===name)).flatMap(p=>p.sources||[]);
 }
 function spellGrantLabel(source) {
   const type = { class: "Class", subclass: "Subclass", species: "Species", feat: "Feat" }[source.kind];
