@@ -2619,7 +2619,7 @@ const { chromium } = require("playwright");
     console.log("PASS Phase 4 supplemental background tool and language grants");
     const phase4SupplementKitAudit=await page.evaluate(()=>{
       const make=bg=>{const c=pcEnsure(generateCharacter({seed:"PHASE4-LEGACY-KIT",ed:"2014",race:"Human",sub:"none",cls:"Fighter",bg,level:1,bonus:"fixed"}));pcInvUpgrade(c);return c;};
-      const c=make("Innkeeper"),origin=backgroundKitOrigin("2014",c.bg),before=c.coins.gp||0;
+      const c=make("Innkeeper"),origin=backgroundKitOrigin("2014",c.bg),before=+c.coins?.gp||0;
       const pending=c.backgroundEquipmentOrigin===origin&&backgroundEquipmentPlan(c)?.ready===false;
       const rules=backgroundSelectionRules(c),tool=rules.find(q=>q.id==="kit-utensils"),weapon=rules.find(q=>q.id==="kit-weapon");
       const selected=backgroundSelectionChange(c,tool.key,"Cook's utensils")&&backgroundSelectionChange(c,weapon.key,"Dagger");

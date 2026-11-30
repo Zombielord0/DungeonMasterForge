@@ -1,0 +1,51 @@
+# DungeonMasterForge — ChatGPT development handoff
+
+Last reviewed: 2026-11-30. Repository: Zombielord0/DungeonMasterForge. Development target: PR #30, `feature/lair-boss-encounters` → `main`.
+
+This is the shared, cross-phase progress and coordination file. Read it alongside `CHATGPT.md` (operating instructions) and the relevant phase plan/checklist before beginning work. Keep `CLAUDE.md` and `.claude/` unchanged. Live GitHub evidence supersedes historical counts and SHA references below.
+
+## Mandatory single-flight cumulative regression gate — owner directive
+
+**One cumulative regression at a time across all phase chats, Work sessions, and regression automation.** Never push a new cumulative test run until the previous one is finished.
+
+1. At the start of a task, verify the active PR, its head branch and exact SHA. Inspect ALL cumulative/Checks workflow runs on that PR branch, including earlier SHAs and attempts, not only the latest commit. Page through the run listing or use exhaustive status-filtered queries. Do not assume that an empty current-SHA result means idle.
+2. Any nonterminal status (including queued, requested, waiting, pending, in_progress, or unknown) blocks branch updates, pushes, workflow dispatches and reruns. Unknown/unavailable/incomplete status also blocks publication. Do not cancel an active run to make room for another. Read-only investigation, local targeted tests, and unpublished patch preparation may continue.
+3. When every relevant run is terminal, inspect the latest result and actual failure logs. A failed completed run permits a coherent corrective batch. A cancelled/skipped run is not a pass. An unvalidated newly published SHA with no run yet is awaiting validation, not an idle gate.
+4. Coordinate with other phase sessions and the regression autofix automation. Consolidate related changes and update this handoff in the same safe batch; do not create documentation-only pushes during validation. Preserve other sessions' edits, existing test assertions, permissions, edition/source identities, and saved data.
+5. Immediately before publication, recheck ALL branch regression runs and the expected PR head. If a run started, head moved, or state cannot be established, stop; reconcile against the new head and repeat the gate. Publish one non-force fast-forward batch only when safe.
+6. After publication, verify the actual new head and matching run identity. Stop further publication/dispatch for this batch; allow validation to finish. Do not rerun or cancel a passing, active, or unchanged run blindly. Record the exact SHA, run URL, and status. Only a complete successful cumulative run for the current head plus appropriate source/runtime evidence permits certification.
+7. This is a shared operating requirement, not an atomic repository lock. Independent writers must obey it. Do not alter workflow concurrency, branch protection, production, or merge behavior without explicit owner authorization. If another session violates the gate, report it and preserve its changes; do not force-push or cancel its regression.
+
+## Shared development record format
+
+Each phase owns its own section. Append meaningful evidence in its section; preserve other phase sections. Include parent and published commit IDs, changed files, source provenance, actual test evidence versus pending checks, limitations and next action. Use the detailed phase plan/checklist for per-record coverage. Do not equate implementation or syntax checks with certification.
+
+## Phase 4 — backgrounds, feats, origin choices, Fighting Styles and Epic Boons
+
+Owner: Phase 4 development session. Detailed ledger: `docs/phase-4-background-feat-plan.md`; inventory: `docs/phase-4-background-feat-checklist.json`; main browser suite: `test/e2e/character-reference.cjs`.
+
+### Implementation addressed (not certified)
+
+- Historical inventory: 105 backgrounds and 251 feats; 171 incomplete supplemental descriptions at audit baseline. Re-read the checklist for live counts.
+- Core background allocations and choices, origin feats, 42 general feats reviewed/addressed, Fighting Styles partially integrated, 12 core Epic Boons addressed.
+- Legacy supplements: 24 ordinary background proficiency/language, equipment and feature integrations; Fate-Touched DM overlay and shared legacy Lucky pool. Remaining narrative adjudication, environment, companion management, downtime, 2024 adaptations and source review.
+- Eberron: 17 backgrounds audited, five tool/equipment choice corrections; 12 standard base Dragonmarks plus Aberrant Dragonmark and Greater Aberrant Mark addressed. Remaining standard Greater marks (12), Potent Dragonmark and Boon of Siberys. Optional intuition dice, setting eligibility, imports, target/reaction timing, multiclass Hit Dice and printing/source verification remain open.
+- Historical implementation anchors: `2b14bb6abf1bae5ebc868314c5572d63466b96cf` (standard marks), `78677e47c8879914a471e1614257d71a96f8208e` (Aberrant marks), `f2a99e1b84a65affa2784b38b96c86b4fc607824` (readiness, gear alias, concentration regression fixture).
+
+### Latest verified regression checkpoint
+
+- Inspected parent SHA: `7e2c80345f3f5f0247d142a62a84e6af5b1f9ac0`.
+- [Checks run 46497679792](https://github.com/Zombielord0/DungeonMasterForge/actions/runs/46497679792): completed, failure; **51/56 suites passed**. Failed suites: `test`, `test:import`, `test:qafix`, `test:character-reference`, `test:qabrowser`.
+- Phase 4 failure: `test/e2e/character-reference.cjs:2622`, Innkeeper fixture reads `c.coins.gp` before its wallet exists. A zero initial balance is valid. The corrective batch changes only the pre-claim baseline to `+c.coins?.gp||0`. Post-claim amount, repeat rejection, import/older-character gating, linked selections and level-up assertions remain intact. Syntax validation and three isolated wallet cases passed. Full browser and cumulative results remain pending.
+- Other failures observed: legacy spell reference unit assertion; imported PDF spell level; Silvery Barbs reference import; reference beast lookup. Do not infer they are fixed or weaken tests. Coordinate with the relevant phase and regression automation.
+- All 279 branch workflow runs were inspected at the recorded parent head with no active runs. Recheck the live gate before any subsequent publication. The new batch's SHA and run identity must be obtained from GitHub/PR history; do not infer them from this file.
+- Next exact action: review completed validation for the correction batch and repair any remaining Phase 4 failure before expanding Greater Dragonmarks. Then tackle remaining Greater/Potent/Siberys feats, Forgotten Realms, Ravenloft Dark Gifts, Lorwyn, supplemental feat mechanics, edition reconciliation and final certification.
+- No phase certification or production deployment authorized.
+
+## Other phases
+
+Each active development session should add or refresh its own section here using verified repository evidence. Do not overwrite Phase 4 or other phase records. Existing detailed plans and checklists remain the source of detailed coverage.
+
+## Regression automation
+
+Existing hourly DMForge regression monitoring/autofix is a coordinating worker, not an exception to the gate. Its normal repair cadence is subordinate to the single-flight rule. Use the current repository and workflow evidence, preserve its separate remediation history, and avoid duplicated or overlapping writes.
