@@ -262,9 +262,9 @@ function armorTraining(c) {
   (c.multi || []).forEach(x => (MC_ARMOR[baseClassOf(x.cls)] || "").split(" ").filter(Boolean).forEach(k => T.add(k)));
   if(revisedOrder(c,"Cleric")==="Protector")T.add("heavy");
   if(revisedOrder(c,"Druid")==="Warden")T.add("medium");
-  if (f("Lightly Armored")) T.add("light");
-  if (f("Moderately Armored")) { T.add("light"); T.add("medium"); T.add("shield"); }
-  if (f("Heavily Armored")) { T.add("light"); T.add("medium"); T.add("heavy"); }
+  if (f("Lightly Armored")) {T.add("light");if(ed==="2024")T.add("shield");}
+  if (f("Moderately Armored")) {T.add("medium");if(ed==="2014")T.add("shield");}
+  if (f("Heavily Armored")) T.add("heavy");
   return T;
 }
 const armorKind = a => a.cat === "Shield" ? "shield" : a.cat.split(" ")[0].toLowerCase();

@@ -656,8 +656,27 @@ function featSpellChoicesHTML(c, name) {
 }
 // Only reviewed legacy backgrounds expose these structured controls. Choice storage is
 // namespaced to source, edition, record identity and choice ID, not the displayed name.
+function coreBackgroundSelectionRules(c){
+  const ed=edOf(c),B=BG_DATA[ed]?.[c.bg];if(!B)return [];
+  const rules=[],add=(id,label,count,options,effect,description)=>rules.push({id,label,count,options,effect,rules:description,key:JSON.stringify(["background",ed,"phb-"+ed,c.bg,id])});
+  for(const tool of String(B.tools||"").split(/,\s*/)){
+    if(/^one type of artisan's tools$/i.test(tool))add("artisan","Artisan’s tool proficiency",1,ARTISAN,"tool","Choose one artisan’s tool.");
+    if(/^one musical instrument$/i.test(tool))add("instrument","Musical instrument proficiency",1,INSTRUMENTS,"tool","Choose one instrument.");
+    if(/^one gaming set$/i.test(tool))add("gaming","Gaming set proficiency",1,["Dice Set","Dragonchess Set","Playing Card Set","Three-Dragon Ante Set"],"tool","Choose one gaming set.");
+  }
+  const lang=/^(one|two) languages? of your choice$/i.exec(B.lang||"");
+  if(ed==="2014"&&lang){
+    const fixed=new Set([...fixedLegacyLanguages(c),...recordedOriginLanguages(c,"Legacy extra language")]);
+    add("language","Background language"+(lang[1].toLowerCase()==="two"?"s":""),lang[1].toLowerCase()==="two"?2:1,FEATURE_CHOICE_LANGUAGES.filter(n=>!fixed.has(n)),"language","Choose languages not already granted by species. Exotic languages require DM permission.");
+  }
+  return rules;
+}
+function coreBackgroundFixedTools(B){
+  return String(B?.tools||"").split(/,\s*/).filter(n=>n&&!/^one (?:type of artisan's tools|musical instrument|gaming set)$/i.test(n)).join(", ");
+}
 function backgroundSelectionRules(c) {
   const ed=edOf(c), bg=HB_BG[c.bg];
+  if(BG_DATA[ed]?.[c.bg])return coreBackgroundSelectionRules(c);
   if(!bg?.book||!bg.recoveryId||bg.pend||bg.ed!==ed||ed!=="2014") return [];
   const own=(bg.choices||[]).filter(q=>q.selection).map(q=>({...q,...q.selection,coverChoice:q.id===bg.coverGuildChoice,key:JSON.stringify(["background",ed,bg.src,bg.recoveryId,q.id])}));
   const selected=own.find(q=>q.coverChoice), cover=selected&&backgroundCoverGuild(c,bg,backgroundSelectionValues(c,selected)[0]);

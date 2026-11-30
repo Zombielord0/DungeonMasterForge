@@ -2253,6 +2253,48 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(wowFinalSpeciesAudit))assert.ok(value,key);
     console.log("PASS final Warcraft species Goblin Haranir Mechagnome Pandaren Tauren Troll Vulpera Worgen");
+    const phase4PrerequisiteAudit=await page.evaluate(()=>{
+      const build=(ed,cls,bg,level)=>pcEnsure(generateCharacter({seed:"PHASE4-PREREQ",ed,race:"Human",sub:"none",cls,bg,level,subclass:"none",bonus:"fixed"}));
+      const fighter=build("2024","Fighter","Soldier",4),wizard=build("2024","Wizard","Soldier",4),scribe=build("2024","Wizard","Scribe",4);
+      const block=(c,n,lv=totalLv(c))=>featBlock(featInfo(edOf(c),n),c,c.scores,lv);
+      const general=!block(fighter,"Durable",4)&&!!block(fighter,"Durable",3),origin=!block(fighter,"Tough",1);
+      const heavy=!!block(wizard,"Heavily Armored")&&!block(fighter,"Heavily Armored"),shield=!!block(wizard,"Shield Master")&&!block(fighter,"Shield Master");
+      const ins=!!block(wizard,"Inscription Adept")&&!block(scribe,"Inscription Adept")&&!!block(scribe,"Inscription Adept",3);
+      const commandant=!block(fighter,"Purple Dragon Commandant",4)&&!!block(fighter,"Purple Dragon Commandant",3)&&!!block(wizard,"Purple Dragon Commandant",4);
+      wizard.choices={...wizard.choices,"Feat: Crafter":["Calligrapher's supplies"]};const stale=!!block(wizard,"Inscription Adept");
+      wizard.feats=[...wizard.feats,{f:"Feat: Crafter"}];const trained=!block(wizard,"Inscription Adept");wizard.feats=wizard.feats.filter(f=>f.f!=="Feat: Crafter");
+      wizard.feats.push({f:"Feat: Lightly Armored"});const light=armorTraining(wizard).has("light")&&armorTraining(wizard).has("shield")&&!armorTraining(wizard).has("medium");
+      wizard.feats=wizard.feats.filter(f=>f.f!=="Feat: Lightly Armored");wizard.feats.push({f:"Feat: Moderately Armored"});const med=armorTraining(wizard).has("medium")&&!armorTraining(wizard).has("shield")&&!armorTraining(wizard).has("light");
+      const legacy=build("2014","Wizard","Sage",4);legacy.feats.push({f:"Feat: Moderately Armored"});const legacyMed=armorTraining(legacy).has("medium")&&armorTraining(legacy).has("shield");
+      const name="Phase 4 edition isolation fixture";HB_BG[name]={name,ed:"2024",book:true,skills:["Arcana"],ab:["int","wis","cha"]};BACKGROUNDS[name]=["Arcana"];
+      let edition;try{edition=bgInfo("2014",name)===null&&bgSkills("2014",name).length===0&&!bgList("2014").includes(name)&&bgList("2024").includes(name);}finally{delete HB_BG[name];delete BACKGROUNDS[name];}
+      return {general,origin,heavy,shield,ins,commandant,stale,trained,light,med,legacyMed,edition};
+    });
+    for(const [key,value] of Object.entries(phase4PrerequisiteAudit))assert.ok(value,"Phase 4 "+key);
+    console.log("PASS Phase 4 prerequisite, armor training and background edition isolation");
+    const phase4BackgroundAudit=await page.evaluate(()=>{
+      const build=(ed,bg,cls="Fighter")=>pcEnsure(generateCharacter({seed:"PHASE4-BACKGROUND",ed,race:ed==="2014"?"Dwarf":"Human",sub:ed==="2014"?"Hill Dwarf":"none",cls,bg,level:1,subclass:"none",bonus:"fixed"}));
+      const base=Object.fromEntries(AB.map(a=>[a,15])),sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
+      const allowed=bgAbilityPlan(base,"2024","Soldier",AB,{plus2:"str",plus1:"dex"});
+      const repaired=bgAbilityPlan(base,"2024","Soldier",AB,{plus2:"str",plus1:"int"});
+      const triple=bgAbilityPlan(base,"2024","Soldier",AB,{tri:true});
+      const capped=bgAbilityPlan({...base,str:20,dex:19,con:18},"2024","Soldier",AB,{plus2:"str",plus1:"dex"});
+      const impossible=bgAbilityPlan({...base,str:20,dex:20,con:20},"2024","Soldier",AB,{plus2:"str",plus1:"dex"});
+      const oldTriple=bgAbilityPlan(base,"2024","Outlander",AB,{tri:true,triAbilities:["int","wis","cha"]});
+      const a=build("2024","Artisan"),q=backgroundSelectionRules(a).find(x=>x.id==="artisan");
+      const missing=characterReadiness(a).some(([label])=>label.includes("Artisan’s tool proficiency"));
+      const rejects=!backgroundSelectionChange(a,q.key,"invalid")&&backgroundSelectionChange(a,q.key,"Smith's tools")&&!backgroundSelectionChange(a,q.key,"Brewer's supplies");
+      const copy=pcEnsure(JSON.parse(JSON.stringify(a)));pcLevelTo(copy,2);
+      const persists=backgroundSelectionEffects(copy).tool.includes("Smith's tools")&&profInfo(copy).tools.includes("Smith's tools (background)");
+      const sourceBound=!backgroundSelectionChange({...copy,bg:"Soldier"},q.key,"Smith's tools");
+      const remove=backgroundSelectionChange(copy,q.key,"Smith's tools",true)&&!backgroundSelectionEffects(copy).tool.length;
+      const l=build("2014","Acolyte"),language=backgroundSelectionRules(l).find(x=>x.id==="language");
+      const langs=!language.options.includes("Common")&&!language.options.includes("Dwarvish")&&language.count===2&&backgroundSelectionChange(l,language.key,"Elvish")&&!backgroundSelectionChange(l,language.key,"elvish")&&backgroundSelectionChange(l,language.key,"Giant")&&profInfo(l).langs.includes("Giant");
+      const origin=build("2024","Sage","Wizard");const originFeat=origin.feats.filter(x=>x.bgFeat&&x.f==="Feat: Magic Initiate"&&x.note==="Wizard").length===1;pcLevelTo(origin,3);
+      return {allowed:allowed.str===2&&allowed.dex===1,repaired:sum(repaired)===3&&!repaired.int,triple:sum(triple)===3&&Object.values(triple).every(x=>x===1),capped:capped.con===2&&capped.dex===1,impossible:impossible===null,oldTriple:oldTriple.int===1&&oldTriple.wis===1&&oldTriple.cha===1,missing,rejects,persists,sourceBound,remove,langs,originFeat:originFeat&&origin.feats.filter(x=>x.bgFeat&&x.f==="Feat: Magic Initiate").length===1};
+    });
+    for(const [key,value] of Object.entries(phase4BackgroundAudit))assert.ok(value,"Phase 4 background "+key);
+    console.log("PASS Phase 4 background allocation, tool and language choices, and origin feat persistence");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"
