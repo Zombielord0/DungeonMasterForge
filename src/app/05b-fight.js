@@ -143,8 +143,11 @@ function fightMonster(m, c) {
   for (const ed of editions) {
     if (ed !== "2014" && ed !== "2024") continue;
     const pool = dmData("monsterData")[ed] || [];
-    const mon = (stored?.srd && pool.find(x => (x.key || x.id) === stored.srd)) || pool.find(x => x.n === m.stat);
-    if (mon) return { mon, ed };
+    // Saved campaign entries must not resolve to an unrelated positional row or book.
+    const mon = stored?.ed ? bsSavedPrinting(stored, pool, ed) :
+      m.statRef ? pool.filter(x => bsPrintingRef(x, ed) === m.statRef) : pool.find(x => x.n === m.stat);
+    const resolved = Array.isArray(mon) ? (mon.length === 1 ? mon[0] : null) : mon;
+    if (resolved) return { mon: resolved, ed };
   }
   if (stored?.text) return { text: stored.text, ed: stored.ed };
   return null;
