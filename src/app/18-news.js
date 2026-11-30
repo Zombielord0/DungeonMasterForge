@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-mobility-skill-feats", date: "2026-11-29", title: "Mobility, recovery and skill feat controls", go: "roster", items: [
+    "Athlete grants a climb speed and Speedy explains Dash and opportunity attack benefits. Durable adds death-save advantage and bonus-action Hit Die recovery.",
+    "Keen Mind, Observant and Skill Expert offer validated skill choices; feat-owned skills are removed on rebuild rather than becoming permanent base proficiencies."] },
   { id: "2026-11-29-general-typed-hit-feats", date: "2026-11-29", title: "Damage-type and movement feat controls", go: "roster", items: [
     "Piercer adds a confirmed base-die reroll and extra critical die; Charger offers additional damage or a push with a shared turn allowance.",
     "Crusher, Slasher and Grappler provide contextual actions and separate turn reset controls. Target effects remain table-confirmed."] },

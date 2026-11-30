@@ -160,6 +160,13 @@ const CHOICES = {
   "Feat: Musician": { label: "Instruments", n: c => edOf(c)==="2024"&&activeCharacterFeats(c).includes("Musician")?3:0, opts: () => opt3(INSTRUMENTS) }
 };
 const choiceOf = (c, k) => ((c.choices || {})[k]) || [];
+const GENERAL_SKILL_FEAT_OPTIONS={"Keen Mind":["Arcana","History","Investigation","Nature","Religion"],"Observant":["Insight","Investigation","Perception"]};
+for(const [name,skills] of Object.entries(GENERAL_SKILL_FEAT_OPTIONS)){
+  CHOICES["Feat: "+name]={label:"Choose skill proficiency or Expertise",n:c=>edOf(c)==="2024"&&featTaken(c,name)?1:0,opts:c=>opt3((c.skills||[]).filter(s=>skills.includes(s.s)&&(!s.x||s.generalFeatExpert===name)).map(s=>s.s))};
+}
+CHOICES["Feat: Skill Expert"]={label:"Choose skill proficiency",n:c=>edOf(c)==="2024"&&featTaken(c,"Skill Expert")?1:0,opts:c=>opt3((c.skills||[]).filter(s=>!s.p||s.generalFeatProf==="Skill Expert").map(s=>s.s))};
+CHOICES["Skill Expert expertise"]={label:"Choose Expertise",n:c=>edOf(c)==="2024"&&featTaken(c,"Skill Expert")?1:0,opts:c=>opt3((c.skills||[]).filter(s=>(s.p||choiceOf(c,"Feat: Skill Expert").includes(s.s))&&(!s.x||s.generalFeatExpert==="Skill Expert")).map(s=>s.s))};
+function generalSkillFeatExtraHTML(c,name){return name==="Skill Expert"?choiceHTML(c,"Skill Expert expertise"):"";}
 function revisedOrder(c,cls){
   if(edOf(c)!=="2024"||classFeatureLevel(c,cls)<1)return "";
   const key=cls==="Cleric"?"Divine Order":cls==="Druid"?"Primal Order":"";
@@ -905,7 +912,9 @@ function characterReadiness(c) {
         if (can.length < 2) checks.push(["Magic Initiate · Choose cantrips", '[data-mi="c"]']);
         if (!one.length) checks.push(["Magic Initiate · Choose a 1st-level spell", '[data-mi="s"]']);
       }
-    } else if(edOf(c)==="2024"&&["Crafter","Musician"].includes(feat))addChoice(feat,"Feat: "+feat);
+    } else if(edOf(c)==="2024"&&["Crafter","Musician","Keen Mind","Observant","Skill Expert"].includes(feat)){
+      addChoice(feat,"Feat: "+feat);if(feat==="Skill Expert")addChoice(feat,"Skill Expert expertise");
+    }
     else for (const key of featSpellChoiceKeys(c, feat)) addChoice(feat, key);
   }
   return checks;

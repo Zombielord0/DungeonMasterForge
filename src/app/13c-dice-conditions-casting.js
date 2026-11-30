@@ -78,6 +78,7 @@ function rollState(c, kind, ab, o = {}) {
   if(kind==="check"&&ab==="dex"&&o.skill==="Sleight of Hand"&&o.speciesCheck==="integratedConceal"&&Object.keys(gearIntegratedArms(c)).length)S.adv.push("Always Armed");
   if(kind==="save"&&o.deathSave&&tomeLineage(c,"drow","Fever-Bit"))S.adv.push("Deathly Resilience");
   if(kind==="save"&&o.deathSave&&revisedRavenloftSpecies(c,"reborn"))S.adv.push("Escaped Death");
+  if(kind==="save"&&o.deathSave&&ed==="2024"&&featTaken(c,"Durable"))S.adv.push("Durable");
   if (kind === "init") {
     const has = f => (c.feats || []).some(x => x.f === f);
     if (has("Feral Instinct")) S.adv.push("Feral Instinct");

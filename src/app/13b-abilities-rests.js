@@ -1620,6 +1620,11 @@ function pcAbilities(c) {
       if((feat==="Charger"&&c.chargerUsed)||(feat==="Grappler"&&c.grapplerUsed)){
         if(!A.some(a=>a.name==="Reset own-turn feats"))add("Reset own-turn feats","Start of your next turn","Confirm your own next turn starts; reset Charger and Grappler.",null,"Combat feats");
       }
+    } else if(ed==="2024"&&feat==="Durable"&&able){
+      if(durableRecoveryDie(c))add("Speedy Recovery","Bonus action","Expend one Hit Point Die and regain HP equal to its roll, without Constitution.",null,"Feat · Durable");
+      else if(new Set(c.hdList||[c.hd]).size>1)add("Speedy Recovery (manual)","Bonus action","Mixed Hit Dice: confirm an available die of your choice and heal equal to its roll; record expenditure and healing manually.",null,"Feat · Durable");
+    } else if(ed==="2024"&&able&&["Keen Mind","Observant"].includes(feat)){
+      add(feat==="Keen Mind"?"Quick Study":"Quick Search","Bonus action","Choose an appropriate skill for the "+(feat==="Keen Mind"?"Study":"Search")+" action. Roll it using your current modifier; confirm the task and DC with the DM.",null,"Feat · "+feat);
     } else if (feat === "Mage Slayer" && ed === "2024") {
       add("Guarded Mind", "On a failed save", "Turn a failed Intelligence, Wisdom, or Charisma saving throw into a success.", "featGuardedMind", "Feat · Mage Slayer");
     }
@@ -2545,7 +2550,31 @@ function generalHitFeatUse(c,name){
   if(!f||edOf(c)!=="2024"||!featTaken(c,f.feat)||c[f.key]||c.death?.dead||COND_INCAP.some(k=>condOn(c,k)))return "Feat action unavailable.";
   c[f.key]=true;return f.message+(name==="Punch and Grab"?" Standard DC "+(8+c.mods.str+c.prof)+"; apply any feature that changes your grapple DC.":"");
 }
+function durableRecoveryDie(c){
+  if(edOf(c)!=="2024"||!featTaken(c,"Durable")||c.death?.dead||COND_INCAP.some(k=>condOn(c,k))||darakhulHungerBlocked(c)||+c.hpCur>=+c.hp)return 0;
+  const dice=[...new Set(c.hdList||[c.hd])],hd=pcResources(c).find(r=>r.key==="hd");
+  return dice.length===1&&[6,8,10,12].includes(+dice[0])&&hd&&resLeft(c,hd)>0?+dice[0]:0;
+}
+function durableRecoveryUse(c,roller=n=>rollDice("1d"+n).total){
+  const sides=durableRecoveryDie(c);if(!sides)return "Speedy Recovery unavailable.";
+  const roll=roller(sides);if(!Number.isInteger(roll)||roll<1||roll>sides)return "Invalid Hit Die roll.";
+  c.used||={};c.used.hd=(+c.used.hd||0)+1;
+  return "Speedy Recovery: d"+sides+" rolled "+roll+"; healed "+healSelf(c,roll)+" HP, one Hit Die spent.";
+}
+function quickSkillFeatChoices(c,name){
+  if(edOf(c)!=="2024"||!featTaken(c,name)||c.death?.dead||COND_INCAP.some(k=>condOn(c,k)))return [];
+  const skills=name==="Keen Mind"?["Arcana","History","Investigation","Nature","Religion"]:["Insight","Medicine","Perception","Survival"];
+  return (c.skills||[]).filter(s=>skills.includes(s.s)).map(s=>[s.s,s.s+" ("+sgn(s.v)+")"]);
+}
+function quickSkillFeatUse(c,name,choice){
+  if(!quickSkillFeatChoices(c,name).some(([id])=>id===choice))return "Skill unavailable.";
+  const s=c.skills.find(x=>x.s===choice),r=rollD20(c,(name==="Keen Mind"?"Study":"Search")+" · "+s.s,s.v,"check",s.ab,{skill:s.s});
+  return r.fail?"Check automatically fails.":"Check total "+r.total+". Confirm the result with the DM.";
+}
 const ACT = {
+  "Speedy Recovery":{kind:"instant",choices:[["confirm","Confirm available Bonus Action and spend one Hit Die"]],use:c=>durableRecoveryUse(c)},
+  "Quick Study":{kind:"instant",choices:c=>quickSkillFeatChoices(c,"Keen Mind"),use:(c,ch)=>quickSkillFeatUse(c,"Keen Mind",ch)},
+  "Quick Search":{kind:"instant",choices:c=>quickSkillFeatChoices(c,"Observant"),use:(c,ch)=>quickSkillFeatUse(c,"Observant",ch)},
   "Crusher Push":{kind:"instant",choices:[["confirm","Confirm bludgeoning hit, eligible size and empty space"]],use:c=>generalHitFeatUse(c,"Crusher Push")},
   "Hamstring":{kind:"instant",choices:[["confirm","Confirm slashing hit and unused allowance"]],use:c=>generalHitFeatUse(c,"Hamstring")},
   "Charge Push":{kind:"instant",choices:[["confirm","Confirm straight movement, melee hit and eligible size"]],use:c=>generalHitFeatUse(c,"Charge Push")},

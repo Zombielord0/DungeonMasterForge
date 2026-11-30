@@ -28,6 +28,8 @@ function applyCoreSkillChoices(c){
     if(s.decadentGranted){s.p=false;s.x=false;delete s.decadentGranted;}
     if(s.humanSkilledGranted){s.p=false;s.x=false;delete s.humanSkilledGranted;}
     if(s.repeatSkilledGranted){s.p=false;s.x=false;delete s.repeatSkilledGranted;}
+    if(s.generalFeatExpert){s.x=false;delete s.generalFeatExpert;}
+    if(s.generalFeatProf){s.p=false;s.x=false;delete s.generalFeatProf;}
     if(s.tomeChoiceGranted){s.p=false;s.x=false;delete s.tomeChoiceGranted;}
     if(s.efotaVersatilityGranted){s.p=false;s.x=false;delete s.efotaVersatilityGranted;}
     if(s.gearAcumenExpert){s.x=false;delete s.gearAcumenExpert;}
@@ -84,6 +86,19 @@ function applyCoreSkillChoices(c){
   for(const skill of humanSkilledValues(c))if(ALL_SKILLS.includes(skill))choose(skill,"humanSkilledGranted");
   for(const g of repeatFeatEntries(c,"Skilled"))for(const skill of repeatSkilledValues(c,g))if(ALL_SKILLS.includes(skill))choose(skill,"repeatSkilledGranted");
   apply("Scholar","scholarGranted","x","Wizard",2,s=>s.p&&!s.x&&["Arcana","History","Investigation","Medicine","Nature","Religion"].includes(s.s));
+  applyGeneralSkillFeats(c);
+}
+function applyGeneralSkillFeats(c){
+  if(edOf(c)!=="2024")return;
+  const skills=c.skills||[];
+  const chosen=(key)=>{const rule=CHOICES[key],id=choiceOf(c,key)[0];return rule.n(c)&&rule.opts(c).some(([x])=>x===id)?skills.find(s=>s.s===id):null;};
+  const trained=chosen("Feat: Skill Expert");
+  if(trained&&!trained.p){trained.p=true;trained.generalFeatProf="Skill Expert";}
+  for(const name of ["Keen Mind","Observant"]){
+    const s=chosen("Feat: "+name);if(!s)continue;
+    if(!s.p){s.p=true;s.generalFeatProf=name;}else if(!s.x){s.x=true;s.generalFeatExpert=name;}
+  }
+  const expert=chosen("Skill Expert expertise");if(expert&&expert.p&&!expert.x){expert.x=true;expert.generalFeatExpert="Skill Expert";}
 }
 function pcRecompute(c) {
   artificerInfusionCleanup(c);
@@ -107,7 +122,7 @@ function pcRecompute(c) {
   applyCoreSkillChoices(c);
   const courtierBonus=xgeFighterLevel(c,"Samurai")>=7?m.wis:0;
   c.skills.forEach(s => s.v = m[s.ab] + (s.x ? c.prof * 2 : s.p ? c.prof : jack ? Math.floor(c.prof / 2) : 0) + athleteBonus(SB, s, c.prof) + orderCheckBonus(c,s.s) + (s.ab==="cha"&&characterSubclassLevel(c,"Ranger","Fey Wanderer")>=3?Math.max(1,m.wis):0) + (s.s==="Persuasion"?courtierBonus:0));
-  const per = c.skills.find(s => s.s === "Perception"); c.passive = 10 + (per ? per.v : m.wis);
+  const per = c.skills.find(s => s.s === "Perception"); c.passive = 10 + (per ? per.v : m.wis) + (edOf(c)==="2014"&&featTaken(c,"Observant")?5:0);
   const C = CLASS_DATA[c.cls];
   if (c.kitMoved) c.attacks = pcAttacks(c);
   else if (C) {
@@ -440,7 +455,10 @@ function pcSpeed(c, A) {
   const fly = Math.max(fx.fly ? 60 : 0, F.fly != null ? mv(F.fly) || 0 : 0);
   if (fly) other.push(`Fly ${fly} ft`);
   const spider=revisedRavenloftSpecies(c,"dhampir");
-  if (F.climb != null || roving || spider) other.push(`Climb ${stop?0:Math.max(roving||spider?sp:0,F.climb!=null?mv(F.climb):0)} ft`);
+  const athlete=ed==="2024"&&featTaken(c,"Athlete");
+  if (F.climb != null || roving || spider || athlete) other.push(`Climb ${stop?0:Math.max(roving||spider||athlete?sp:0,F.climb!=null?mv(F.climb):0)} ft`);
+  if(featTaken(c,"Athlete"))other.push("Athlete: stand from Prone for 5 ft; running jumps need 5 ft of prior movement"+(ed==="2014"?"; climbing costs no extra movement":""));
+  if(ed==="2024"&&featTaken(c,"Speedy"))other.push("Speedy: Dash removes extra Difficult Terrain costs for the rest of your turn; incoming Opportunity Attacks have disadvantage");
   if(spider&&totalLv(c)>=3)other.push("Spider Climb: hands-free movement on walls and ceilings");
   const depths=hasChoice(c,"Eldritch Invocations","depths");
   const seaDruid=characterSubclassLevel(c,"Druid","Circle of the Sea")>=6;
