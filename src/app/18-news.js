@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-summon-stat-transfer", date: "2026-11-29", title: "Summon form stat transfer", go: "tracker", items: [
+    "Choose the summon form after a supported cast to transfer its calculated AC, maximum HP, attack modifier and save DC into the encounter.",
+    "Roll spell attacks and supported dragon damage from the fight window. Expired summons are excluded from encounter-linked map tokens. Resolve damage application and conditional effects manually."] },
   {id:"2026-11-29-additional-base-dragonmarks",date:"2026-11-29",title:"Four more revised Dragonmarks",go:"roster",items:["Finding, Handling, Healing and Hospitality add source-bound spell grants, expanded spell lists and intuition checks. Handling includes level-3 Monstrous Connections casting guidance."]},
   { id: "2026-11-29-encounter-summoned-allies", date: "2026-11-29", title: "Track summoned allies in encounters", go: "tracker", items: [
     "After supported summon spell casts, the DM can record the chosen form's AC and HP and add it to an active encounter linked to the caster without spending a second casting resource.",
