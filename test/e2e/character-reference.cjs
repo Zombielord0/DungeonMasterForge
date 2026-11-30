@@ -2272,6 +2272,38 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(phase4PrerequisiteAudit))assert.ok(value,"Phase 4 "+key);
     console.log("PASS Phase 4 prerequisite, armor training and background edition isolation");
+    const phase4OriginRuntimeAudit=await page.evaluate(()=>{
+      const build=(ed,cls,bg)=>pcEnsure(generateCharacter({seed:"PHASE4-ORIGIN",ed,race:"Human",sub:"none",cls,bg,level:4,subclass:"none",bonus:"fixed"}));
+      const modern=build("2024","Fighter","Soldier"),legacy=build("2014","Fighter","Soldier"),monk=build("2024","Monk","Soldier");
+      for(const c of [modern,legacy,monk]){
+        const d=eqGear(edOf(c),"Dagger");
+        c.inv=[{id:"origin-dagger",ref:d.id,n:d.n,qty:1,eq:true}];
+        c.feats.push({f:"Feat: Tavern Brawler"});
+      }
+      const a=pcAttacks(modern),b=pcAttacks(legacy),m=pcAttacks(monk).find(x=>x.name==="Unarmed strike");
+      const modernStrike=a.find(x=>x.name==="Unarmed strike"),legacyStrike=b.find(x=>x.name==="Unarmed strike");
+      const equipped=a.some(x=>x.iid==="origin-dagger")&&modernStrike?.die==="1d4"&&modernStrike.mod===modern.mods.str&&modernStrike.tavernBrawlerReroll===true;
+      const legacyRules=legacyStrike?.die==="1d4"&&!legacyStrike.tavernBrawlerReroll&&legacyStrike.altNote.includes("grapple");
+      const monkDie=!!m&&m.die==="1d"+maDie(monk);
+      let sequence=[1,1,3];const reroll=tavernBrawlerDamageDice(2,4,()=>sequence.shift());
+      const once=reroll.total===4&&reroll.rerolls.length===1&&sequence.length===0;
+      modern.feats=modern.feats.filter(f=>f.f!=="Feat: Tavern Brawler");
+      const removed=!pcAttacks(modern).some(x=>x.tavernBrawlerReroll);
+      const choiceTests={};
+      for(const [name,options] of [["Crafter",ARTISAN],["Musician",INSTRUMENTS]]){
+        const key="Feat: "+name,missing=()=>characterReadiness(modern).some(([label])=>label.startsWith(name+" ·"));
+        modern.choices={...modern.choices,[key]:[options[0],options[0],"Unavailable tool"]};
+        modern.feats.push({f:key});
+        choiceTests[name+" invalid"]=missing();
+        modern.choices[key]=options.slice(0,3);
+        choiceTests[name+" complete"]=!missing();
+        modern.feats=modern.feats.filter(f=>f.f!==key);
+        choiceTests[name+" removed"]=!missing()&&CHOICES[key].n(modern)===0;
+      }
+      return {equipped,legacyRules,monkDie,once,removed,...choiceTests};
+    });
+    for(const [key,value] of Object.entries(phase4OriginRuntimeAudit))assert.ok(value,"Phase 4 origin runtime "+key);
+    console.log("PASS Phase 4 Tavern Brawler and origin tool readiness");
     const phase4SourcePrerequisiteAudit=await page.evaluate(()=>{
       const build=(cls,ed="2024")=>pcEnsure(generateCharacter({seed:"PHASE4-SOURCE-PREREQ",ed,race:"Human",sub:"none",cls,bg:ed==="2024"?"Soldier":"Soldier",level:4,subclass:"none",bonus:"fixed"}));
       const fighter=build("Fighter"),wizard=build("Wizard"),warlock=build("Warlock"),legacy=build("Fighter","2014");

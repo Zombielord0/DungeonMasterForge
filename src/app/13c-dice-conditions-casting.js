@@ -171,10 +171,34 @@ function rollD20(c, label, bonus, kind, ab, o = {}) {
   return { total, keep, crit, fumble, mode, ...(lorwynMove?{lorwynMove}:{}) };
 }
 // damage: "1d8+3", "4", plus extra dice like "1d6 force vs marked"; a critical hit doubles every die
+// One reroll per qualifying die. The replacement is kept, including another 1.
+// Supply the roller for deterministic regression coverage.
+function tavernBrawlerDamageDice(count,sides,roll){
+  const rolls=[],rerolls=[];
+  for(let i=0;i<count;i++){
+    const first=roll(sides);
+    if(first===1){const second=roll(sides);rolls.push(second);rerolls.push(second);}
+    else rolls.push(first);
+  }
+  return {total:rolls.reduce((sum,n)=>sum+n,0),rolls,rerolls};
+}
 function rollDamage(c, label, a, crit) {
   const parts = [String(a.dmg), ...(a.extra || []).map(x => (String(x).match(/^\+?\s*(\d+d\d+|\d+)/) || [])[1]).filter(Boolean)];
   let total = 0; const txt = [];
-  parts.forEach(p => { const mm = p.replace(/\s+/g, "").match(/^(\d*)d(\d+)([+-]\d+)?$/); if (mm) { const r = rollDice(`${(+mm[1] || 1) * (crit ? 2 : 1)}d${mm[2]}${mm[3] || ""}`); total += r.total; txt.push(r.text.split(": ").slice(1).join(": ") || r.text); } else if (+p) { total += +p; txt.push(String(+p)); } });
+  parts.forEach((p,index) => {
+    const mm=p.replace(/\s+/g,"").match(/^(\d*)d(\d+)([+-]\d+)?$/);
+    if(mm){
+      const count=(+mm[1]||1)*(crit?2:1),sides=+mm[2],mod=+(mm[3]||0);
+      if(index===0&&a.tavernBrawlerReroll&&edOf(c)==="2024"&&featTaken(c,"Tavern Brawler")){
+        const r=tavernBrawlerDamageDice(count,sides,n=>rollDice("1d"+n).total);
+        total+=r.total+mod;
+        txt.push(r.rolls.join("+")+(mod?sgn(mod):"")+(r.rerolls.length?" (Tavern Brawler: rerolled "+r.rerolls.length+" one(s))":""));
+      }else{
+        const r=rollDice(`${count}d${sides}${mm[3]||""}`);
+        total+=r.total;txt.push(r.text.split(": ").slice(1).join(": ")||r.text);
+      }
+    }else if(+p){total+=+p;txt.push(String(+p));}
+  });
   const savage=crit&&edOf(c)==="2014"&&c.race==="Half-Orc"&&a.iid&&a.melee&&c.traits?.includes("Savage Attacks")
     &&String(a.dmg).match(/^\d*d(\d+)/);
   if(savage){

@@ -519,8 +519,20 @@ function pcAttacks(c) {
     out.push({name:"Arcane Propulsion gauntlet",iid:propulsion.id,hit:m[ab]+c.prof,die:"1d8",mod:m[ab],type:"force",prof:true,melee:true,thrown:true,ab,altNote:"Requires an empty hand. Thrown 20/60 ft, returns after the attack."});
   }
   if (c.cls === "Monk") { const wm = Math.max(m.str, m.dex); out.push({ name: "Unarmed strike", hit: wm + c.prof, die: "1d" + maDie(c), mod: wm, type: "bludgeoning", prof: true, melee: true, unarmed: true, ab: m.dex > m.str ? "dex" : "str" }); }
-  else if (!out.length||revisedRavenloftSpecies(c,"lupin")) out.push({ name: "Unarmed strike", hit: m.str + c.prof, die: "", mod: 1 + m.str, type: "bludgeoning", prof: true, melee: true, unarmed: true, ab: "str" });
+  else if (!out.length||revisedRavenloftSpecies(c,"lupin")||featTaken(c,"Tavern Brawler")) out.push({ name: "Unarmed strike", hit: m.str + c.prof, die: "", mod: 1 + m.str, type: "bludgeoning", prof: true, melee: true, unarmed: true, ab: "str" });
+  if(featTaken(c,"Tavern Brawler")){
+    const strike=out.find(a=>a.unarmed&&a.name==="Unarmed strike");
+    if(strike){
+      // Preserve a larger Martial Arts die and the attack's existing ability modifier.
+      if(!strike.die){strike.die="1d4";strike.mod=m.str;}
+      if(ed==="2024")strike.tavernBrawlerReroll=true;
+    }
+  }
   if(revisedRavenloftSpecies(c,"lupin"))for(const strike of out.filter(x=>x.unarmed)){strike.type="slashing";strike.altNote="Feral Pounce: once per turn on an Attack-action hit, damage and Shove.";}
+  if(featTaken(c,"Tavern Brawler"))for(const strike of out.filter(a=>a.unarmed&&a.name==="Unarmed strike")){
+    const note=ed==="2024"?"Tavern Brawler: reroll damage dice showing 1 once; on an Attack-action hit, optionally push the target 5 ft once per turn.":"Tavern Brawler: after hitting on your turn, you may attempt a grapple as a bonus action.";
+    strike.altNote=[strike.altNote,note].filter(Boolean).join(" ");
+  }
   if(revisedRavenloftSpecies(c,"dhampir")){
     const ab=c.cls==="Monk"&&m.dex>m.str?"dex":"str";
     out.push({name:"Vampiric Bite",hit:m[ab]+c.prof,die:"1d4",mod:m.con,type:"piercing",prof:true,melee:true,unarmed:true,ab,altNote:"Unarmed Strike damage option; Constitution replaces the normal damage modifier. Empowerment requires actual piercing damage to a creature other than a Construct or Undead."});

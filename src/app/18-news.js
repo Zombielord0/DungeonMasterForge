@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-origin-feat-readiness", date: "2026-11-29", title: "Origin feat choices and unarmed strikes", go: "roster", items: [
+    "Tavern Brawler shows an unarmed attack even when you carry an equipped weapon. Its revised damage roll rerolls ones once, and the sheet explains the edition-specific follow-up.",
+    "Crafter and Musician now flag missing tool or instrument selections in Character readiness."] },
   { id: "2026-11-29-phone-table-view", date: "2026-11-29", title: "A table view for phone character sheets", go: "roster", items: [
     "Keep HP, armor class, speed and conditions in view while moving between Play, Spells, Skills, Gear and More.",
     "Tap Switch to open your other characters or reach Forge and Import. Each sheet remembers its last tab."] },

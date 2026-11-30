@@ -33,3 +33,7 @@ Shared capped ASI allocation now repairs invalid pairs, preserves legal triples 
 ## Remediation batch 3
 
 Corrected three missing background feat declarations, added source-bound Dark Gift choice and rebuild handling, and deferred generic tool equipment until a new character selects the exact item. The equipment claim is one-time and separate from the 50 GP alternative; no retroactive grants. Full Dark Gift mechanics and source certification remain pending. Added browser assertions for equipment, selection and persistence.
+
+## Remediation — origin feat runtime follow-up
+
+Candidate changes: Tavern Brawler exposes a standard unarmed attack even alongside equipped weapons, preserves Monk Martial Arts dice, uses a d4 for an ordinary strike, and rerolls base damage dice showing 1 once in the 2024 roller (including critical dice; bonus damage dice excluded). The push/grapple and improvised weapon adjudication remain manual; alternate species strike dice, other feat combat mechanics, and full source certification remain open. Crafter and Musician readiness now checks three distinct valid tool choices while the feat is active. Updated guidance for Healer, Musician, Tavern Brawler and Lucky based on the publisher's [origin feat overview](https://www.dndbeyond.com/posts/1785-the-backgrounds-and-origin-feats-in-the-2024). This does not certify full source descriptions or mechanics. Added focused browser assertions. Local full suite unavailable; exact-head CI and preview pending. No checklist verification credit yet.

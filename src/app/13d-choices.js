@@ -145,8 +145,8 @@ const CHOICES = {
   "Circle of the Land Spells": { label: "Your land (change after a long rest)", n: () => 1, opts: () => opt3(["Arid", "Polar", "Temperate", "Tropical"]) },
   "Dragon Ancestor": { label: "Dragon ancestor", n: () => 1, opts: () => DRAGONS.map(d => [d, `${d} (${DRAGON_ANCESTRY[d] ? DRAGON_ANCESTRY[d].type : ""})`, ""]) },
   "Pact Boon": { label: "Pact boon", n: c => edOf(c) === "2014" && clsLv(c,"Warlock")>=3 ? 1 : 0, opts: () => opt3([["chain", "Pact of the Chain", "Find Familiar with special forms."], ["blade", "Pact of the Blade", "Conjure a pact weapon."], ["tome", "Pact of the Tome", "A Book of Shadows with three cantrips."]]) },
-  "Feat: Crafter": { label: "Artisan's tools", n: () => 3, opts: () => opt3(ARTISAN) },
-  "Feat: Musician": { label: "Instruments", n: () => 3, opts: () => opt3(INSTRUMENTS) }
+  "Feat: Crafter": { label: "Artisan's tools", n: c => edOf(c)==="2024"&&activeCharacterFeats(c).includes("Crafter")?3:0, opts: () => opt3(ARTISAN) },
+  "Feat: Musician": { label: "Instruments", n: c => edOf(c)==="2024"&&activeCharacterFeats(c).includes("Musician")?3:0, opts: () => opt3(INSTRUMENTS) }
 };
 const choiceOf = (c, k) => ((c.choices || {})[k]) || [];
 function revisedOrder(c,cls){
@@ -841,7 +841,8 @@ function characterReadiness(c) {
         if (can.length < 2) checks.push(["Magic Initiate · Choose cantrips", '[data-mi="c"]']);
         if (!one.length) checks.push(["Magic Initiate · Choose a 1st-level spell", '[data-mi="s"]']);
       }
-    } else for (const key of featSpellChoiceKeys(c, feat)) addChoice(feat, key);
+    } else if(edOf(c)==="2024"&&["Crafter","Musician"].includes(feat))addChoice(feat,"Feat: "+feat);
+    else for (const key of featSpellChoiceKeys(c, feat)) addChoice(feat, key);
   }
   return checks;
 }
