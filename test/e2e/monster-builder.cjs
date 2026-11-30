@@ -141,6 +141,26 @@ const server = http.createServer((req, res) => {
       ];
     });
     check("saved monster printings survive reordering and never substitute another source", printing.every(Boolean), JSON.stringify(printing));
+    const zeroXp = await p.evaluate(() => {
+      bsLoad();
+      const frog=BS.data["2014"].find(m=>m.n==="Frog"&&!m.src);
+      const shrieker=BS.data["2024"].find(m=>m.n==="Shrieker Fungus"&&!m.src);
+      const cat=BS.data["2014"].find(m=>m.n==="Cat"&&!m.src);
+      const partial=BS.data["2024"].find(m=>m.src==="mm-2025");
+      const c={bestiary:[bsEntry(frog,"2014",frog.n)]};
+      const foe=makeEnemies([{name:frog.n,stat:frog.n,cr:0,count:1}],c)[0];
+      const e={level:1,enemies:[foe,{name:"Fixture",stat:"Fixture",cr:1,hp:20}]};
+      const rules={sourceRules:{edition:"2024",books:["mm-2025"],homebrew:false}};
+      return [
+        frog.xp===0&&shrieker.xp===0&&monsterXP(cat)===10,
+        bsText(frog,"2014").includes("0 XP"),
+        bsSbHTML(shrieker,"2024").includes("0 XP"),
+        foe.xp===0&&encMath(c,e).raw===200&&encMath(c,e).adj===200,
+        monsterReferenceOnly(partial)&&bsSbHTML(partial,"2024").includes("Reference only"),
+        !encounterCatalog(rules).has(partial.n)||!monsterReferenceOnly(encounterCatalog(rules).get(partial.n))
+      ];
+    });
+    check("source-verified zero-XP creatures and incomplete sourcebooks remain distinct", zeroXp.every(Boolean), JSON.stringify(zeroXp));
     check("no page errors", !errs.length, errs.join(" | "));
     await ctx.close();
   } catch (e) { console.error(e); fails++; }
