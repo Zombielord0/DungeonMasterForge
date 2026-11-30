@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-stable-beast-forms", date: "2026-11-29", title: "Persistent beast form selections", go: "roster", items: [
+    "New Wild Shape and legacy Beast Master choices retain their exact source printing across catalog updates.",
+    "Older companion IDs can be confirmed against the chosen printing without replacing the companion or resetting its hit points. Legacy Wild Shape IDs are flagged for manual confirmation."] },
   { id: "2026-11-29-source-aware-prepared-spells", date: "2026-11-29", title: "Source-aware spell selections", go: "roster", items: [
     "New published spell selections retain their exact source and printing through preparation and casting. Same-name spells can be removed independently.",
     "Older prepared entries with ambiguous or unavailable rules are preserved; select the correct source to restore casting. Spell-grant and import source identity improvements remain in development."] },
