@@ -424,6 +424,42 @@ function constrainedGrantSpell(ed,name,level,book,allowHomebrew=false){
   return custom.length===1?custom[0]:null;
 }
 
+// Fixed grants backed by the exact core SRD catalog in each supported edition.
+// These levels are spell levels, not character-level unlock gates.
+const FIXED_CORE_GRANT_LEVELS = Object.freeze({
+  "Mending": 0,
+  "Power Word Heal": 9,
+  "Power Word Kill": 9,
+  "Speak with Animals": 1,
+  "Contact Other Plane": 5,
+  "Hunter's Mark": 1,
+  "Divine Smite": 1,
+  "Find Steed": 2,
+  "Find Familiar": 1,
+  "Water Breathing": 3,
+  "Disguise Self": 1,
+  "Silent Image": 1,
+  "Speak with Dead": 3,
+  "Arcane Eye": 4,
+  "Detect Magic": 1,
+  "Alter Self": 2,
+  "Mage Armor": 1,
+  "False Life": 1,
+  "Levitate": 2,
+  "Jump": 1,
+  "Invisibility": 2,
+  "Shocking Grasp": 0,
+  "Feather Fall": 1,
+  "Pass without Trace": 2,
+  "Produce Flame": 0,
+  "Burning Hands": 1,
+  "Flame Blade": 2,
+  "Acid Splash": 0,
+  "Create or Destroy Water": 1,
+  "Water Walk": 3,
+  "True Strike": 0
+});
+
 function syncGrantedSpells(c) {
   const ed = edOf(c), grants = new Map();
   if(c.highElfCantripSwap&&!isRevisedHighElf(c))delete c.highElfCantripSwap;
@@ -442,11 +478,20 @@ function syncGrantedSpells(c) {
     }
   };
 
+  const addFixedCore = (track, level, source, details) => {
+    for(const [gate,names] of Object.entries(track||{})){
+      for(const name of names){
+        if(!Object.hasOwn(FIXED_CORE_GRANT_LEVELS,name))continue;
+        add({[gate]:[name]},level,source,details,FIXED_CORE_GRANT_LEVELS[name],spellOf,"srd");
+      }
+    }
+  };
+
   for (const { cls, lv, subclass } of [{ cls: c.cls, lv: c.level, subclass: c.subclass }, ...(c.multi || [])]) {
     const classSource = { kind: "class", name: cls, cls };
     if (ed === "2024" && Object.hasOwn(CLASS_SPELL_GRANTS, cls)) {
       for (const [level, feature, spell, free] of CLASS_SPELL_GRANTS[cls]) {
-        add({ [level]: [spell] }, lv, { ...classSource, feature }, () => free ? { free } : {});
+        addFixedCore({ [level]: [spell] }, lv, { ...classSource, feature }, () => free ? { free } : {});
       }
     }
     if(ed==="2024"&&["Cleric","Druid"].includes(baseClassOf(cls))){
@@ -458,13 +503,12 @@ function syncGrantedSpells(c) {
     }
     if(cls==="Warlock"){
       if(warlockPact(c,"chain")){
-        const familiar=spellOf(ed,"Find Familiar");
-        if(familiar&&!familiar.ref&&!familiar.referenceOnly&&!familiar.rulesSummary&&!familiar.pend&&!familiar.shadow)
-          add({1:["Find Familiar"]},lv,{...classSource,feature:"Pact of the Chain"},()=>ed==="2024"?{free:"pactChainFamiliar",uses:"atWill",innate:true}:{innate:true,ritualOnly:true,known:true});
+        addFixedCore({1:["Find Familiar"]},lv,{...classSource,feature:"Pact of the Chain"},()=>ed==="2024"?{free:"pactChainFamiliar",uses:"atWill",innate:true}:{innate:true,ritualOnly:true,known:true});
       }
       if(warlockPact(c,"tome")){
         const cantrips=pactTomeSelections(c,0),rituals=ed==="2024"?pactTomeSelections(c,1):[];
-        add({1:[...cantrips,...rituals]},lv,{...classSource,feature:"Pact of the Tome"},()=>({known:ed==="2014"}));
+        add({1:cantrips},lv,{...classSource,feature:"Pact of the Tome"},()=>({known:ed==="2014"}),0,spellOf,undefined,true);
+        add({1:rituals},lv,{...classSource,feature:"Pact of the Tome"},()=>({known:ed==="2014"}),1,spellOf,undefined,true);
       }
       if(ancientSecretsActive(c)){
         const rituals=[...ritualBookSelections(c,"ancient"),...ritualBookSelections(c,"ancient",true)];
@@ -473,13 +517,10 @@ function syncGrantedSpells(c) {
       // At-will spells without self-target or special-use caveats. Others remain manual.
       const atWill={mask:"Disguise Self",misty:"Silent Image",grave:"Speak with Dead",visions:"Arcane Eye",sight:"Detect Magic",beast:"Speak with Animals",myriad:"Alter Self",armor:"Mage Armor",vigor:"False Life",ascend:"Levitate",leap:"Jump",...(ed==="2024"?{shadows:"Invisibility"}:{})};
       if(hasChoice(c,"Eldritch Invocations","depths")){
-        const sp=spellOf(ed,"Water Breathing");
-        if(sp&&!sp.ref&&!sp.referenceOnly&&!sp.pend&&!sp.rulesSummary&&!sp.shadow&&!sp.hb)add({1:[sp.n]},lv,{...classSource,feature:"Gift of the Depths"},()=>({free:"invocation:depths",uses:1}));
+        addFixedCore({1:["Water Breathing"]},lv,{...classSource,feature:"Gift of the Depths"},()=>({free:"invocation:depths",uses:1}));
       }
       for(const [id,name] of Object.entries(atWill))if(hasChoice(c,"Eldritch Invocations",id)){
-        const sp=spellOf(ed,name);
-        if(sp&&!sp.ref&&!sp.referenceOnly&&!sp.pend&&!sp.rulesSummary&&!sp.shadow&&!sp.hb)
-          add({1:[name]},lv,{...classSource,feature:INVOCATIONS.find(v=>v[0]===id)[1]},()=>({free:"invocation:"+id,uses:"atWill",innate:true}));
+        addFixedCore({1:[name]},lv,{...classSource,feature:INVOCATIONS.find(v=>v[0]===id)[1]},()=>({free:"invocation:"+id,uses:"atWill",innate:true}));
       }
     }
     if(cls==="Warlock")for(const level of [6,7,8,9]){
@@ -655,7 +696,7 @@ function syncGrantedSpells(c) {
   if (isMultiverseGenasi(c) && Object.hasOwn(GENASI_SPELL_GRANTS, c.sub)) {
     const ability=choiceOf(c,c.sub)[0], {feature,track,noMaterial}=GENASI_SPELL_GRANTS[c.sub];
     const source={...subSpecies,feature,ab:ability==="Wisdom"?"wis":ability==="Charisma"?"cha":"int"};
-    add(track,level,source,spell=>({...freeCast(spell),noMaterial:noMaterial.some(name=>name.toLowerCase()===spell.n.toLowerCase())}),undefined,publishedGenasiSpell);
+    addFixedCore(track,level,source,spell=>({...freeCast(spell),noMaterial:noMaterial.some(name=>name.toLowerCase()===spell.n.toLowerCase())}));
     if(c.sub==="Earth Genasi")add({1:["Blade Ward"]},level,source,()=>({
       free:GENASI_BLADE_WARD_BONUS,uses:"proficiency",castingTime:"Bonus action",sharedResource:"Merge with Stone · Blade Ward (bonus action)"
     }),0,(edition,name)=>{
@@ -672,7 +713,7 @@ function syncGrantedSpells(c) {
         // The repository indexes the equivalent legacy Shape Water printing in XGE.
         // Retain its reference if complete rules are absent; never substitute a homonym.
         if(name==="Shape Water")add({[gate]:[name]},level,source,()=>({restriction:"Legacy Shape Water · Xanathar’s catalog printing"}),0,spellOf,"xge");
-        else add({[gate]:[name]},level,source,details,undefined,publishedGenasiSpell);
+        else addFixedCore({[gate]:[name]},level,source,details);
       }
     }
   }
@@ -692,8 +733,8 @@ function syncGrantedSpells(c) {
   }
   if(ed==="2014"&&tomeLineage(c,"darakhul","Derro Heritage")){
     const source={...subSpecies,book:"toh",feature:"Calculating Insanity",ab:"cha",innate:true};
-    add({1:["True Strike"]},level,source,()=>({}),0,publishedGenasiSpell);
-    add({1:["True Strike"]},level,{...source,feature:"Calculating Insanity (bonus action)"},()=>({free:"tomeCalculatingInsanity",uses:"charisma",castingTime:"Bonus action",sharedResource:"Calculating Insanity · True Strike (bonus action)"}),0,publishedGenasiSpell);
+    addFixedCore({1:["True Strike"]},level,source,()=>({}));
+    addFixedCore({1:["True Strike"]},level,{...source,feature:"Calculating Insanity (bonus action)"},()=>({free:"tomeCalculatingInsanity",uses:"charisma",castingTime:"Bonus action",sharedResource:"Calculating Insanity · True Strike (bonus action)"}));
   }
   if(lorwynSpecies(c,"rimekin"))add({1:["Ray of Frost"],3:["Ice Knife"],5:["Flame Blade"]},level,{...species,book:"lfl",feature:"Cold Fire Magic"},spell=>freeCast(spell,1,"Cold Fire Magic"));
   if(azerothSpecies(c,"haranir"))add({1:["Druidcraft","Thorn Whip"],3:["Entangle"],5:["Spike Growth"]},level,{...species,book:"wow",feature:"Haranir Magic"},spell=>freeCast(spell,1,"Haranir Magic"));
