@@ -3756,13 +3756,15 @@
           "name": "Eredar Lineage",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46332712991 (b89477b), 54/54 including character-reference: Draenei lineage selection, resistance, level-gated spell grants, free casting resources, casting ability, Heroic Presence and short-rest recovery; primary source verification outstanding."
         },
         {
           "name": "Heroic Presence",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46332712991 (b89477b), 54/54 including character-reference: Draenei lineage selection, resistance, level-gated spell grants, free casting resources, casting ability, Heroic Presence and short-rest recovery; primary source verification outstanding."
         }
       ]
     },
@@ -3777,7 +3779,8 @@
           "name": "Draenei",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46332712991 (b89477b), 54/54 including character-reference: Draenei lineage selection, resistance, level-gated spell grants, free casting resources, casting ability, Heroic Presence and short-rest recovery; primary source verification outstanding."
         }
       ]
     },
@@ -3792,7 +3795,8 @@
           "name": "Krokul",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46332712991 (b89477b), 54/54 including character-reference: Draenei lineage selection, resistance, level-gated spell grants, free casting resources, casting ability, Heroic Presence and short-rest recovery; primary source verification outstanding."
         }
       ]
     },
@@ -3807,7 +3811,8 @@
           "name": "Lightforged",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46332712991 (b89477b), 54/54 including character-reference: Draenei lineage selection, resistance, level-gated spell grants, free casting resources, casting ability, Heroic Presence and short-rest recovery; primary source verification outstanding."
         }
       ]
     },
@@ -3822,7 +3827,8 @@
           "name": "Man’ari",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46332712991 (b89477b), 54/54 including character-reference: Draenei lineage selection, resistance, level-gated spell grants, free casting resources, casting ability, Heroic Presence and short-rest recovery; primary source verification outstanding."
         }
       ]
     },
