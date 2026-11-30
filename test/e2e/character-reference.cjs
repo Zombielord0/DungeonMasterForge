@@ -2085,6 +2085,19 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(ravenloftHexbloodAudit))assert.ok(value,key);
     console.log("PASS revised Hexblood token lifecycle and Hex Magic");
+    const ravenloftBiteAudit=await page.evaluate(()=>{
+      const build=id=>{const ed="2024",race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="reference-rthw-species-"+id);return pcEnsure(generateCharacter({seed:"RTHW-BITE",ed,race,sub:"none",level:5,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      const dh=build("dhampir"),other=build("reborn"),bite=pcAttacks(dh).find(a=>a.name==="Vampiric Bite");
+      const attack=bite?.die==="1d4"&&bite.type==="piercing"&&bite.hit===dh.mods.str+dh.prof&&bite.mod===dh.mods.con;
+      dh.hpCur=1;const invalid=rthwBiteEmpower(dh,4,"drain",false).startsWith("Confirm")&&!dh.used?.rthwBiteEmpower;
+      const before=dh.hpCur;rthwBiteEmpower(dh,4,"drain",true);const drain=dh.hpCur===before+4;
+      rthwBiteEmpower(dh,3,"strengthen",true);const saved=pcEnsure(JSON.parse(JSON.stringify(dh)));rollD20(saved,"Bite save test",0,"save","wis");const saveRetains=saved.rthwBiteBonus===3;
+      rollD20(saved,"Bite check test",0,"check","wis");const consumed=!saved.rthwBiteBonus&&saved.rollLog[0].note.includes("Vampiric Bite: +3");
+      const max=pcResources(saved).find(x=>x.key==="rthwBiteEmpower").max;pcRest(saved,"short");const short=saved.used.rthwBiteEmpower;pcRest(saved,"long");
+      return {attack,invalid,drain,saveRetains,consumed,max:max===saved.prof,recovery:short===2&&saved.used.rthwBiteEmpower===0,isolated:!pcAttacks(other).some(a=>a.name==="Vampiric Bite")};
+    });
+    for(const [key,value] of Object.entries(ravenloftBiteAudit))assert.ok(value,key);
+    console.log("PASS revised Dhampir bite damage and empowerment");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

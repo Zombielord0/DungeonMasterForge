@@ -155,11 +155,13 @@ function rollD20(c, label, bonus, kind, ab, o = {}) {
   const mark=kind==="check"?legacyMarkChecks(c):null;
   const markSkill=mark?.skills.includes(o.skill)&&SKILLS[o.skill]===ab;
   const markBonus=mark&&(markSkill||mark.tools.includes(o.markTool))?rollDice("1d4").total:0;
-  const ordinary=keep+bonus+S.pen+markBonus;
+  const biteBonus=revisedRavenloftSpecies(c,"dhampir")&&["check","attack","init"].includes(kind)?Math.max(0,+c.rthwBiteBonus||0):0;
+  if(biteBonus)delete c.rthwBiteBonus;
+  const ordinary=keep+bonus+S.pen+markBonus+biteBonus;
   const indomitable=classFeatureLevel(c,"Barbarian")>=18&&ab==="str"&&(kind==="check"||edOf(c)==="2024"&&kind==="save");
   const total=indomitable?Math.max(ordinary,+c.scores.str||0):ordinary, crit = raw >= (o.crit || 20), fumble = raw === 1;
-  const why = [...S.adv.map(x => "adv: " + x), ...S.dis.map(x => "dis: " + x), ...(lucky!=null?[`${curiosity?"Charmed Curiosity":"Halfling Luck"}: rerolled 1 to ${lucky}`]:[]), ...(keep!==raw?[`${starFloor?"Starry Form (Dragon)":"Reliable Talent"}: ${raw} treated as ${keep}`]:[]),...(markBonus?[mark.feature+": +"+markBonus+" (1d4)"]:[]),...(total!==ordinary?["Indomitable Might: total raised to Strength score"]:[])].join(", ");
-  rollLog(c, { label, d: dice, keep, bonus: bonus + S.pen + markBonus, total, mode, crit: kind === "attack" && crit, fumble: kind === "attack" && fumble, nat20: keep === 20, note: why });
+  const why = [...S.adv.map(x => "adv: " + x), ...S.dis.map(x => "dis: " + x), ...(lucky!=null?[`${curiosity?"Charmed Curiosity":"Halfling Luck"}: rerolled 1 to ${lucky}`]:[]), ...(keep!==raw?[`${starFloor?"Starry Form (Dragon)":"Reliable Talent"}: ${raw} treated as ${keep}`]:[]),...(markBonus?[mark.feature+": +"+markBonus+" (1d4)"]:[]),...(biteBonus?["Vampiric Bite: +"+biteBonus]:[]),...(total!==ordinary?["Indomitable Might: total raised to Strength score"]:[])].join(", ");
+  rollLog(c, { label, d: dice, keep, bonus: bonus + S.pen + markBonus + biteBonus, total, mode, crit: kind === "attack" && crit, fumble: kind === "attack" && fumble, nat20: keep === 20, note: why });
   toast(`${label}: ${total}${dice.length > 1 ? ` (${dice.join(" / ")}${mode === "adv" ? ", advantage" : ", disadvantage"})` : ` (d20 ${keep})`}${kind === "attack" && crit ? " — critical hit!" : kind === "attack" && fumble ? " — miss" : ""}`);
   return { total, keep, crit, fumble, mode };
 }

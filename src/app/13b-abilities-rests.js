@@ -876,6 +876,7 @@ function gearRemoveIntegration(c,arm){
   delete arms[arm];c.tomeIntegratedArms=arms;pcRecompute(c);return "Integrated weapon removed using an action; it remains in your inventory.";
 }
 function syncSpeciesForm(c){
+  if(!revisedRavenloftSpecies(c,"dhampir")||c.death?.dead)delete c.rthwBiteBonus;
   if(!revisedRavenloftSpecies(c,"hexblood")||c.rthwEerieToken?.viewing&&(c.death?.dead||COND_INCAP.some(key=>condOn(c,key))))delete c.rthwEerieToken;
   if(!revisedRavenloftSpecies(c,"lupin"))delete c.rthwPounceTurn;
   if(!tomeLineage(c,"mushroomfolk","Morel"))delete c.tomeCamouflage;
@@ -1079,6 +1080,7 @@ function pcResources(c) {
   if(tomeSpeciesTrait(c,"minotaur","Charge"))add("tomeCharge","Charge",Math.max(1,m.con),"long");
   if(revisedRavenloftSpecies(c,"reborn"))add("rthwPastLife","Knowledge from a Past Life",prof,"long");
   if(revisedRavenloftSpecies(c,"hexblood"))add("rthwEerieToken","Eerie Token",1,"long");
+  if(revisedRavenloftSpecies(c,"dhampir"))add("rthwBiteEmpower","Vampiric Bite empowerment",prof,"long");
   if(revisedRavenloftSpecies(c,"lupin"))add("rthwHowl","Howl",prof,"long");
   if(tomeSpeciesTrait(c,"satarre","Carrier of Rot"))add("tomeRot","Carrier of Rot",1,"short");
   if(tomeLineage(c,"mushroomfolk","Acid Cap"))add("tomeAcidSpores","Acid Spores",Math.max(1,m.con),"long");
@@ -1220,7 +1222,13 @@ function pcAbilities(c) {
       add("Record token destroyed","Game-time record","Confirm destruction of the token; creation remains unavailable until a long rest.",null,"Hexblood");
     }
   }
-  if(revisedRavenloftSpecies(c,"dhampir"))add("Spider Climb","Passive","Climbing speed equals your speed. "+(TLV>=3?"You can move along walls and ceilings without using your hands.":"Hands-free wall and ceiling movement unlocks at level 3."),null,"Dhampir");
+  if(revisedRavenloftSpecies(c,"dhampir")){
+    add("Spider Climb","Passive","Climbing speed equals your speed. "+(TLV>=3?"You can move along walls and ceilings without using your hands.":"Hands-free wall and ceiling movement unlocks at level 3."),null,"Dhampir");
+    if(!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key))){
+      add("Empower Vampiric Bite","On bite damage","After dealing piercing damage with your bite to an eligible creature (not a Construct or Undead), record actual damage after defenses; choose healing or a bonus to your next attack or ability check within one minute.","rthwBiteEmpower","Dhampir");
+      if(c.rthwBiteBonus)add("Expire Vampiric Bite bonus","Game-time record","Pending bonus +"+c.rthwBiteBonus+" to the next attack or ability check. Clear after one minute of game time if unused.",null,"Dhampir");
+    }
+  }
   if(revisedRavenloftSpecies(c,"lupin")){
     add("Feral Pounce (passive)","Passive","Unarmed strikes deal slashing rather than bludgeoning damage.",null,"Lupin");
     if(!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key))){
@@ -2319,6 +2327,8 @@ const ACT = {
     return "Treat the confirmed save as successful. Recover after "+c.efotaLethargyRests+" long rest(s).";
   }},
 
+  "Empower Vampiric Bite":{kind:"instant",dialog:c=>rthwBiteDialog(c)},
+  "Expire Vampiric Bite bonus":{kind:"instant",choices:[["expire","Confirm one minute elapsed"]],use:c=>{delete c.rthwBiteBonus;return "Vampiric Bite bonus expired.";}},
   "Create Eerie Token":{kind:"instant",choices:[["create","Confirm creation using a bonus action"]],use:c=>{c.rthwEerieToken={viewing:false};return "Eerie Token created.";}},
   "Distant Message":{kind:"instant",choices:[["confirm","Confirm token carrier within 10 miles and message of at most 25 words"]],use:()=> "Deliver the confirmed telepathic message at the table. The token remains active."},
   "Remote Viewing":{kind:"instant",choices:[["confirm","Confirm token within 10 miles"]],use:c=>{c.rthwEerieToken.viewing=true;return "Remote viewing started. Confirm game time; end after one minute, voluntarily, or when incapacitated. Your normal senses remain available.";}},
@@ -2987,7 +2997,21 @@ function actResultDialog(c, R) {
     : `<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn primary" type="button" data-actclose style="flex:0 0 auto" autofocus>OK</button></div>`}`);
   const s = $("#actTarget"); if (s) s.value = (wantFoe && T.foes.find(f=>!f.ally)?.id) || "pc:" + c.id;
 }
+function rthwBiteEmpower(c,amount,mode,eligible){
+  if(!revisedRavenloftSpecies(c,"dhampir")||c.death?.dead||!eligible||!Number.isSafeInteger(amount)||amount<=0||!["drain","strengthen"].includes(mode))return "Confirm eligible target and positive actual piercing damage.";
+  const r=pcResources(c).find(x=>x.key==="rthwBiteEmpower");if(!r||resLeft(c,r)<1)return "No Vampiric Bite empowerment uses remain.";
+  c.used||={};c.used[r.key]=(+c.used[r.key]||0)+1;
+  if(mode==="drain")return "Vampiric Bite: restored "+healSelf(c,amount)+" HP.";
+  c.rthwBiteBonus=amount;return "Vampiric Bite: +"+amount+" to your next attack roll or ability check within one minute.";
+}
+function rthwBiteDialog(c){
+  ACTX.c=c;
+  actDialog(`<h3 id="actTitle">Vampiric Bite empowerment</h3><p class="hint">Record actual piercing damage dealt after resistance or immunity. Confirm that the target is neither a Construct nor Undead.</p><label>Actual piercing damage<input id="rthwBiteDamage" type="number" min="1" step="1" value="1"></label><label><input id="rthwBiteEligible" type="checkbox"> Eligible target damaged by bite</label><label>Empowerment<select id="rthwBiteMode"><option value="drain">Drain · restore HP</option><option value="strengthen">Strengthen · next attack or ability check</option></select></label><div class="row"><button class="btn" type="button" data-actclose>Cancel</button><button class="btn primary" type="button" data-rthw-bite-apply>Confirm empowerment</button></div>`);
+}
 function actDialogClick(e) {
+  if(e.target.closest("[data-rthw-bite-apply]")){
+    const c=ACTX.c,msg=rthwBiteEmpower(c,Number($("#rthwBiteDamage").value),$("#rthwBiteMode").value,$("#rthwBiteEligible").checked);pcPersist();actClose();toast(msg);return;
+  }
   const ap = e.target.closest("[data-actapply]");
   if (ap && ACTX.r) {
     const R = ACTX.r, k = R.kind === "either" ? (($("input[name=actKind]:checked") || {}).value || "damage") : R.kind, n = ap.dataset.actapply === "half" ? (R.halfAmount??Math.floor(R.amount / 2)) : R.amount;

@@ -514,6 +514,10 @@ function pcAttacks(c) {
   if (c.cls === "Monk") { const wm = Math.max(m.str, m.dex); out.push({ name: "Unarmed strike", hit: wm + c.prof, die: "1d" + maDie(c), mod: wm, type: "bludgeoning", prof: true, melee: true, unarmed: true, ab: m.dex > m.str ? "dex" : "str" }); }
   else if (!out.length||revisedRavenloftSpecies(c,"lupin")) out.push({ name: "Unarmed strike", hit: m.str + c.prof, die: "", mod: 1 + m.str, type: "bludgeoning", prof: true, melee: true, unarmed: true, ab: "str" });
   if(revisedRavenloftSpecies(c,"lupin"))for(const strike of out.filter(x=>x.unarmed)){strike.type="slashing";strike.altNote="Feral Pounce: once per turn on an Attack-action hit, damage and Shove.";}
+  if(revisedRavenloftSpecies(c,"dhampir")){
+    const ab=c.cls==="Monk"&&m.dex>m.str?"dex":"str";
+    out.push({name:"Vampiric Bite",hit:m[ab]+c.prof,die:"1d4",mod:m.con,type:"piercing",prof:true,melee:true,unarmed:true,ab,altNote:"Unarmed Strike damage option; Constitution replaces the normal damage modifier. Empowerment requires actual piercing damage to a creature other than a Construct or Undead."});
+  }
   const natural=tomeNaturalStrike(c);
   if(natural)out.push(natural);
   if (characterSubclassLevel(c,"Rogue","Soulknife")>=3) {
