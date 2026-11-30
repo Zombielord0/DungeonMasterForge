@@ -26,6 +26,7 @@ import { joinSummaries, joinSrdItems } from "./ref-summaries.mjs";
 import { appendReferenceSpells, validateRecoveryManifest, applyRecoveredContent, validateRecoveredBackgroundDependencies, applyRecoveredCoreItems, applyRecoveredCoreSpells, applyRecoveredCoreMonsters, validateRecoveredCatalogDependencies } from "./recovered-content.mjs";
 import { validateSrdSpellLinks, fillSrdSpellReferences, joinSrdSpellReferences, correctLegacySpellMetadata } from "./ref-srd-spells.mjs";
 import { recoveryCoverage } from "./recovery-coverage.mjs";
+import { monsterContentAudit } from "./monster-content-audit.mjs";
 import {recoverSubclassPointers} from "./ref-subclass-pointers.mjs";
 import {recoverOpenSubclasses} from "./ref-open-subclasses.mjs";
 import {verifyLegacyItemArchive,correctLegacyItemMetadata,verifyAndAnnotateLegacyItemLinks} from "./ref-srd-items.mjs";
@@ -148,6 +149,7 @@ for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"],
 validateRecoveredCatalogDependencies(approvedRecovery,emittedCatalogs);
 // Coverage report contains only existing public reference metadata, never private recovery payloads.
 writeFileSync(at("public/compendium-coverage.json"), JSON.stringify(recoveryCoverage(emittedCatalogs["book-references"], emittedCatalogs), null, 2));
+writeFileSync(at("public/monster-content-audit.json"), JSON.stringify(monsterContentAudit(emittedCatalogs), null, 2));
 // the credits page for the extra books (each book's notice and licence, and the Open Game License text)
 {
   const { books, ogl } = JSON.parse(read("data/extra-books.json"));
