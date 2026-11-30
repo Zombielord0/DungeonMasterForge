@@ -950,6 +950,79 @@ function eligibleGrantChoice(ed,name,level,predicate){
   return matches.length===1?matches[0]:null;
 }
 
+// Source/level identities of the revised Warcraft class and specialization tracks.
+// Verified against the repository's current core and supplemental spell metadata.
+// Unlock gate and spell level are separate; no new rules or completeness claims.
+const WOW_DYNAMIC_GRANT_PRINTINGS = Object.freeze({
+  "arcane eye":["Arcane Eye",4,"srd"],
+  "azure strike":["Azure Strike",1,"wow"],
+  "banishment":["Banishment",4,"srd"],
+  "bestow curse":["Bestow Curse",3,"srd"],
+  "blight":["Blight",4,"srd"],
+  "blink":["Blink",3,"srd"],
+  "blistering scales":["Blistering Scales",3,"wow"],
+  "bonestorm":["Bonestorm",5,"wow"],
+  "breath of eons":["Breath of Eons",4,"wow"],
+  "chains of ice":["Chains of Ice",1,"wow"],
+  "chaos nova":["Chaos Nova",4,"wow"],
+  "chromatic orb":["Chromatic Orb",1,"srd"],
+  "circle of power":["Circle of Power",5,"phb-2024"],
+  "collapsing star":["Collapsing Star",4,"wow"],
+  "cone of cold":["Cone of Cold",5,"srd"],
+  "conjure volley":["Conjure Volley",5,"phb-2024"],
+  "consume soul":["Consume Soul",1,"wow"],
+  "contagion":["Contagion",5,"srd"],
+  "death grip":["Death Grip",1,"wow"],
+  "death and decay":["Death and Decay",2,"wow"],
+  "demon spikes":["Demon Spikes",3,"wow"],
+  "destructive wave":["Destructive Wave",5,"phb-2024"],
+  "dragon's breath":["Dragon's Breath",2,"srd"],
+  "dream breath":["Dream Breath",2,"wow"],
+  "dream flight":["Dream Flight",5,"wow"],
+  "ebon might":["Ebon Might",1,"wow"],
+  "emberstorm":["Emberstorm",4,"wow"],
+  "emerald blossom":["Emerald Blossom",3,"wow"],
+  "eruption":["Eruption",2,"wow"],
+  "evard's black tentacles":["Black Tentacles",4,"srd"],
+  "eye beam":["Eye Beam",2,"wow"],
+  "fel rush":["Fel Rush",1,"wow"],
+  "fiery brand":["Fiery Brand",2,"wow"],
+  "find steed":["Find Steed",2,"srd"],
+  "fire shield":["Fire Shield",4,"srd"],
+  "fireball":["Fireball",3,"srd"],
+  "fly":["Fly",3,"srd"],
+  "freedom of movement":["Freedom of Movement",4,"srd"],
+  "frostscythe":["Frostscythe",2,"wow"],
+  "ice storm":["Ice Storm",4,"srd"],
+  "infernal strike":["Infernal Strike",1,"wow"],
+  "leeching strike":["Leeching Strike",3,"wow"],
+  "living flame":["Living Flame",1,"wow"],
+  "metamorphosis":["Metamorphosis",3,"wow"],
+  "misty step":["Misty Step",2,"srd"],
+  "ray of enfeeblement":["Ray of Enfeeblement",2,"srd"],
+  "remorseless winter":["Remorseless Winter",3,"wow"],
+  "rune strike":["Rune Strike",1,"wow"],
+  "scorching ray":["Scorching Ray",2,"srd"],
+  "scourge strike":["Scourge Strike",1,"wow"],
+  "shattering star":["Shattering Star",5,"wow"],
+  "sigil of chains":["Sigil of Chains",5,"wow"],
+  "sigil of flame":["Sigil of Flame",2,"wow"],
+  "soul reap":["Soul Reap",3,"wow"],
+  "spiritual weapon":["Spiritual Weapon",2,"srd"],
+  "steel wind strike":["Steel Wind Strike",5,"phb-2024"],
+  "summon dragon":["Summon Dragon",5,"srd"],
+  "summon undead":["Summon Undead",3,"phb-2024"],
+  "throw glaive":["Throw Glaive",1,"wow"],
+  "time dilation":["Time Dilation",4,"wow"],
+  "upheaval":["Upheaval",4,"wow"],
+  "vampiric blood":["Vampiric Blood",1,"wow"]
+});
+function dynamicGrantContract(ed,ownerBook,name){
+  if(ed!=="2024"||ownerBook!=="wow")return null;
+  const key=String(name).toLowerCase().replaceAll("’","'");
+  return Object.hasOwn(WOW_DYNAMIC_GRANT_PRINTINGS,key)?WOW_DYNAMIC_GRANT_PRINTINGS[key]:null;
+}
+
 function syncGrantedSpells(c) {
   const ed = edOf(c), grants = new Map();
   if(c.highElfCantripSwap&&!isRevisedHighElf(c))delete c.highElfCantripSwap;
@@ -994,6 +1067,24 @@ function syncGrantedSpells(c) {
       const matches=(SP.data[ed]||[]).filter(sp=>sp.n===name&&!sp.pend&&!sp.shadow&&!sp.srdSpell&&!spellRulesIncomplete(sp)&&(!sp.ed||sp.ed==="both"||sp.ed===ed)&&sp.l>=1&&sp.l<=maximum&&eligible(sp));
       const levels=[...new Set(matches.map(sp=>sp.l))];
       if(levels.length===1)addChoice([name],levels[0],source,details,eligible);
+    }
+  };
+
+  const addDynamicTrack = (track,level,source,details) => {
+    for(const [gate,names] of Object.entries(track||{})){
+      if(!Array.isArray(names)||+gate>level)continue;
+      for(const name of names){
+        const contract=dynamicGrantContract(ed,source.book,name);
+        if(contract){
+          const [canonical,spellLevel,book]=contract;
+          add({[gate]:[canonical]},level,source,details,spellLevel,spellOf,book);
+        }else if(ed!=="2024"||source.book!=="wow"){
+          // Other published and homebrew definitions are not yet migrated.
+          add({[gate]:[name]},level,source,details);
+        }
+        // Unindexed Warcraft grants require a new explicit contract, not a
+        // name-only substitution from unrelated sources.
+      }
     }
   };
 
@@ -1081,7 +1172,7 @@ function syncGrantedSpells(c) {
       }
     }
     const data = classData(ed, cls)?.hbx;
-    add(data?.alwaysPrepared, lv, { ...classSource, book: data?.src });
+    addDynamicTrack(data?.alwaysPrepared, lv, { ...classSource, book: data?.src });
     if (!subclass || lv < subclassLevel(ed, cls)) continue;
     const entry = subclassEntry(ed,cls,subclass,true,characterSubclassPrinting(c,cls));
     const source = { kind: "subclass", name: subclass, cls, book: entry?.src };
@@ -1141,9 +1232,9 @@ function syncGrantedSpells(c) {
     }
     if (entry?.spellTracks) {
       const spellsSource=entry.spellTrackChoice==="Evoker specialization"?{...source,feature:"Evoker Spells"}:source;
-      add(entry.spellTracks.All, lv, spellsSource);
+      addDynamicTrack(entry.spellTracks.All, lv, spellsSource);
       const choice = choiceOf(c, entry.spellTrackChoice)[0];
-      if (choice && choice !== "All" && Object.hasOwn(entry.spellTracks, choice)) add(entry.spellTracks[choice], lv, {...spellsSource, feature: choice});
+      if (choice && choice !== "All" && Object.hasOwn(entry.spellTracks, choice)) addDynamicTrack(entry.spellTracks[choice], lv, {...spellsSource, feature: choice});
     }
     if(entry?.src==="wow"&&demonHunterOwner(c)?.cls===cls){
       addBoundTrack({3:["Feather Fall","Jump"]},lv,{...source,feature:"Double Jump",ab:"wis",innate:true,known:true});

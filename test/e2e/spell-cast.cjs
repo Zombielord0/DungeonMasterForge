@@ -267,6 +267,26 @@ const server = http.createServer((req, res) => {
     check("fixed track metadata matches the emitted catalog by edition, source and level",fixedTracks.missing.length===0,JSON.stringify(fixedTracks.missing));
     check("generated Light Domain grants ignore a same-name supplemental spell in both editions",fixedTracks.results.every(x=>x.exact),JSON.stringify(fixedTracks.results));
     check("legacy and revised spell aliases retain their canonical printing contracts",fixedTracks.aliases);
+    const wowDynamicGrants=await p.evaluate(()=>{
+      spLoad();
+      const missing=Object.entries(WOW_DYNAMIC_GRANT_PRINTINGS).filter(([name,[canonical,level,book]])=>{
+        const row=constrainedGrantSpell("2024",canonical,level,book);
+        return !row||row.hb||(row.src||"srd")!==book||row.l!==level;
+      }).map(([name])=>name);
+      const rows=SP.data["2024"],native=constrainedGrantSpell("2024","Rune Strike",1,"wow");
+      const injected=[{...native,src:"test-unrelated"},{...native,l:3,src:"test-wrong-level"}];
+      rows.unshift(...injected);
+      try{
+        const c=dynamicGrantContract("2024","wow","Rune Strike");
+        return {missing,count:Object.keys(WOW_DYNAMIC_GRANT_PRINTINGS).length,
+          native:c&&constrainedGrantSpell("2024",...c)===native,
+          unbound:dynamicGrantContract("2014","wow","Rune Strike")===null&&dynamicGrantContract("2024","unrelated","Rune Strike")===null&&dynamicGrantContract("2024","wow","Unknown spell")===null,
+          nonGate:dynamicGrantContract("2024","wow","Breath of Eons")?.[1]===4};
+      }finally{rows.splice(0,injected.length);}
+    });
+    check("Warcraft dynamic grant contracts match revised catalog sources and spell levels",wowDynamicGrants.count===62&&wowDynamicGrants.missing.length===0,JSON.stringify(wowDynamicGrants));
+    check("Warcraft dynamic grants exclude foreign names and preserve actual spell levels",wowDynamicGrants.native&&wowDynamicGrants.unbound&&wowDynamicGrants.nonGate,JSON.stringify(wowDynamicGrants));
+
     const grantChoices=await p.evaluate(()=>{
       spLoad();
       const rows=SP.data["2024"],core=constrainedGrantSpell("2024","Cure Wounds",1,"srd");

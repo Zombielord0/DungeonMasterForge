@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-30-wow-dynamic-spell-printings", date: "2026-11-30", title: "Warcraft spell grant source identity", go: "roster", items: [
+    "Death Knight, Demon Hunter and Evoker spell tracks now bind their existing spells to verified catalog sources and spell levels instead of picking unrelated same-name spells.",
+    "Unindexed grants require review; existing incomplete spell rules remain non-playable."] },
   { id: "2026-11-30-wizard-book-printings", date: "2026-11-30", title: "Wizard spellbooks keep exact printings", go: "roster", items: ["Spellbook entries show the source. If an older entry could refer to more than one printing, the sheet asks you to review it before casting from the book."] },
   { id: "2026-11-30-import-spell-printings", date: "2026-11-30", title: "Imported spells remember their printing", go: "roster", items: ["When an imported spell matches a published printing, the character keeps that exact version even if another printing with the same name is added later."] },
   { id: "2026-11-30-import-spell-review-notes", date: "2026-11-30", title: "Unresolved spells stay in import notes", go: "roster", items: ["If a PDF or Companion App spell needs review, its name, the selected rules edition, and any imported level stay in the character’s notes."] },

@@ -110,3 +110,9 @@ Update the relevant detailed plan or checklist with per-printing evidence as wor
 ## Regression automation
 
 Existing hourly DMForge regression monitoring/autofix is a coordinating worker, not an exception to the gate. Its normal repair cadence is subordinate to the single-flight rule. Use the current repository and workflow evidence, preserve its separate remediation history, and avoid duplicated or overlapping writes.
+
+## Phase 5 — Batch 11A: Warcraft dynamic spell grants
+
+- Parent `ccbef80892a4b257b65955ea5f39cb9ce2ef5ffb`: [Checks 46522722610](https://github.com/Zombielord0/DungeonMasterForge/actions/runs/46522722610) passed all 56 suites. 62 distinct class/specialization spell names matched the revised catalog metadata; added explicit source/level contracts to the class and specialization paths. No source rules text changed. Browser candidate assertions added; full local execution unavailable. Review exact-head CI and preview before certification.
+- Remaining Batch 11: dynamic subclass, species and lineage data, homebrew grants and unresolved diagnostics. Then persistent selection IDs, independent resource ownership, progression, components, concentration, effects and targeting, catalog reconciliation and import migration. See [Phase 5 plan](docs/phase-5-spellcasting-plan.md).
+- Observe mandatory single-flight gate before any publication, including documentation updates. No production or CLAUDE.md changes.
