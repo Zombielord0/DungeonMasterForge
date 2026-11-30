@@ -70,6 +70,8 @@ function rollState(c, kind, ab, o = {}) {
     if (o.skill === "Stealth" && c.acStealthDis) S.dis.push("armor (Stealth)");
     if (ab === "str" && isActive(c, "Rage")) S.adv.push("Rage");
   }
+  if(ed==="2024"&&kind==="check"&&ab==="cha"&&o.featContext==="Actor"&&["Deception","Performance"].includes(o.skill)&&featTaken(c,"Actor"))S.adv.push("Actor");
+  if(ed==="2024"&&kind==="check"&&ab==="dex"&&o.featContext==="Skulker"&&o.skill==="Stealth"&&featTaken(c,"Skulker"))S.adv.push("Skulker");
   if(kind==="check"&&o.skill==="Perception"&&o.speciesCheck==="sunlitSight"&&sunlightSensitive(c))S.dis.push("Sunlight Sensitivity");
   if(kind==="check"&&o.skill==="Stealth"&&ab==="dex"&&o.speciesCheck==="rockyStealth"&&isScagLineage(c,"Gnome","Deep Gnome"))S.adv.push("Stone Camouflage");
   if(kind==="check"&&ab==="int"&&o.skill==="Arcana"&&o.speciesCheck==="planarArcana"&&tomeSpeciesTrait(c,"satarre","Keeper of Secrets"))S.adv.push("Keeper of Secrets");
@@ -602,6 +604,11 @@ function sourceCastNotes(caster,sp){
   if(caster.restriction)notes.push(caster.restriction+".");
   return notes;
 }
+function spellSniperNotes(c,sp,ed=edOf(c)){
+  if(ed!==edOf(c)||ed!=="2024"||!featTaken(c,"Spell Sniper")||!(sp.at||spellPlan(sp).attack))return [];
+  const m=String(sp.r||"").trim().match(/^(\d+)\s*(?:feet|foot|ft\.?|ft)$/i);
+  return ["Spell Sniper: spell attacks ignore Half and Three-Quarters Cover and nearby-enemy disadvantage.",...(m&&+m[1]>=10?["Optional range "+(+m[1]+60)+" ft."]:[])];
+}
 function castPreview(c, sp, how, ed = edOf(c), selected) {
   const P = spellTweak(c, sp, spellPlan(sp)), K = spellCaster(c, sp, how, ed, selected), slot = castSlotLevel(c, sp, how, ed), up = Math.max(0, slot - sp.l);
   if(K.coldFireBlade)return `At ${ordinal(slot)}: conjure a cold blade with a bonus action. On a later Magic action, melee spell attack ${sgn(K.atk)}; ${slot+1}d6${c.mods[K.ab]?sgn(c.mods[K.ab]):""} cold on a hit. Concentration up to 10 minutes; confirm a free hand.`;
@@ -609,6 +616,7 @@ function castPreview(c, sp, how, ed = edOf(c), selected) {
   const subclassCast=summonSubclassCast(c,sp,ed);
   if(spirit&&!spellManualResolution(sp))return `At ${ordinal(slot)}: summon ${spirit.name}; resolve its stat block and attacks after casting${subclassCast?" · no material component; optional one-minute non-concentration cast":sp.co?" · needs concentration":""}.`;
   const count = P.count + (P.countPer ? up : 0), parts = sourceCastNotes(K,sp);
+  parts.push(...spellSniperNotes(c,sp,ed));
   if(["majestyStart","majestyRepeat"].includes(how))parts.push("Command as a Bonus Action; a creature Charmed by you automatically fails its save. Confirm timing and target.");
   if(arcaneWardCastEligible(c,sp,how,slot,ed))parts.push(arcaneWardExists(c)?"Restore up to "+2*slot+" Ward HP":"Optionally create an Arcane Ward ("+arcaneWardMax(c)+" HP)");
   if (spellManualResolution(sp) && sp.sv) parts.push(`${sp.sv.toUpperCase()} save DC ${K.dc}`);
@@ -737,7 +745,8 @@ function castGo() {
     if (grant.max !== Infinity) c.used[how] = (+c.used[how] || 0) + 1;
   }
   const notes = [`${c.name} casts ${sp.n}${sp.l ? ` at level ${slot}` : ""}${how === "ritual" ? " as a ritual" : ""}.`];
-  notes.push(...sourceCastNotes(K,sp));
+  notes.push(...sourceCastNotes(K,sp),...spellSniperNotes(c,sp,ed));
+  if(ed==="2024"&&featTaken(c,"Poisoner")&&String(P.type||"").toLowerCase()==="poison"&&!P.heal)notes.push("Poisoner: this poison damage ignores resistance, not immunity; confirm damage modifiers manually.");
   if(eredarHeroicPresence(c,sp,ed))notes.push("Heroic Presence: gained Heroic Inspiration.");
   if(selected)notes.push(`Cast as ${K.cls} using ${K.ab.toUpperCase()} (save DC ${K.dc}, attack ${sgn(K.atk)}).`);
   if(how==="soulFragment"){

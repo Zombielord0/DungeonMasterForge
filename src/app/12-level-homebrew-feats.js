@@ -752,6 +752,7 @@ function profInfo(c) {
     const left=q.count-backgroundSelectionValues(c,q).length;
     if(left>0){const text=left+" outstanding "+q.label.toLowerCase()+" (background)";if(q.effect==="language")picks.push(text);else tools.push(text);}
   }
+  if(ed==="2024"&&activeFeats.has("Poisoner")&&!tools.some(t=>String(t).toLowerCase().replaceAll("’","'").includes("poisoner's kit")))tools.push("Poisoner's Kit (Poisoner)");
   if(ed==="2024"&&activeFeats.has("Chef")&&!tools.some(t=>String(t).toLowerCase().replaceAll("’","'").includes("cook's utensils")))tools.push("Cook's utensils (Chef)");
   if(activeFeats.has("Skilled"))tools.push(...choiceOf(c,"Feat: Skilled").filter(n=>LEGACY_GITH_TOOLS.includes(String(n).replace(/^tool:/,""))));
   for(const value of humanSkilledValues(c))if(value.startsWith("tool:"))tools.push(value.slice(5)+" (Human Skilled)");

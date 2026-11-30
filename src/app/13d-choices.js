@@ -1028,7 +1028,7 @@ function pcRest(c, kind) {
     if(edOf(c)==="2024"&&classFeatureLevel(c,"Ranger")>=10){c.exh=exhOf(c)-1;back.push("one Exhaustion level removed (Ranger)");}
     if(exhOf(c)>0&&tomeSpeciesTrait(c,"darakhul","Undead Resilience")&&c.tomeHunger?.fed){c.exh=exhOf(c)-1;back.push("one Exhaustion level removed (Undead Resilience)");}
   }
-  delete c.luckyNext;delete c.alertSwapReady;delete c.savageAttackerUsed;delete c.shieldBashUsed;
+  delete c.luckyNext;delete c.alertSwapReady;delete c.savageAttackerUsed;delete c.shieldBashUsed;delete c.poisonerCoated;
   for(const key of ["crusherPushUsed","slasherSlowUsed","piercerUsed","chargerUsed","grapplerUsed"])delete c[key];
   delete c.apotheosisUsedThisTurn;
   if(c.artificerStored)delete c.artificerStored.usedThisTurn;

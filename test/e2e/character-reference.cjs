@@ -2502,6 +2502,23 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(phase4SupportFeatAudit))assert.ok(value,"Phase 4 support feats "+key);
     console.log("PASS Phase 4 Chef, Inspiring Leader, Resilient and Elemental Adept controls");
+    const phase4ContextFeatAudit=await page.evaluate(()=>{
+      const c=pcEnsure(generateCharacter({seed:"PHASE4-CONTEXT",ed:"2024",race:"Human",sub:"none",cls:"Wizard",bg:"Soldier",level:4,subclass:"none",bonus:"fixed"}));
+      c.bonusFeats=[{n:"Poisoner",l:4,a:"int"},{n:"Actor",l:4,a:"cha"},{n:"Skulker",l:4,a:"dex"},{n:"Mounted Combatant",l:4,a:"wis"},{n:"Mage Slayer",l:4,a:"str"},{n:"Spell Sniper",l:4,a:"int"}];pcLevelTo(c,4);pcRecompute(c);
+      const actor=rollState(c,"check","cha",{skill:"Deception",featContext:"Actor"}).adv.includes("Actor")&&!rollState(c,"check","cha",{skill:"Deception"}).adv.includes("Actor");
+      const skulker=rollState(c,"check","dex",{skill:"Stealth",featContext:"Skulker"}).adv.includes("Skulker")&&!rollState(c,"check","dex",{skill:"Stealth"}).adv.includes("Skulker");
+      const sniper=spellSniperNotes(c,{at:"ranged",r:"120 ft"}).some(s=>s.includes("180 ft"))&&spellSniperNotes(c,{at:"melee",r:"5 ft"}).length===1;
+      const gear=eqGear("2024","Dagger");c.inv=[{id:"test-dagger",n:gear.n,ref:gear.id,qty:1,eq:true},{id:"test-kit",n:"Poisoner's Kit",qty:1}];c.coins={gp:100};
+      const dc=poisonerDC(c)===8+c.prof+c.mods.int,tool=featTrainingTool(c,"Poisoner's Kit");
+      const brewed=poisonerBrew(c).includes("Brewed")&&c.coins.gp===50&&poisonerDoseCount(c)===c.prof;
+      const applied=poisonerApply(c,"test-dagger").includes("Dose applied")&&poisonerDoseCount(c)===c.prof-1&&poisonerApply(c,"test-dagger")==="Coating unavailable.";
+      const resolved=poisonerResolve(c,"test-dagger",false,()=>4).includes("8 poison damage")&&poisonerCoatings(c).length===0;
+      c.used={};const guarded=actRun(c,"Guarded Mind","wis").includes("succeeds")&&c.used.featGuardedMind===1;
+      pcRest(c,"short");const recharge=!c.used.featGuardedMind;
+      return {actor,skulker,sniper,dc,tool,brewed,applied,resolved,guarded,recharge};
+    });
+    for(const [key,value] of Object.entries(phase4ContextFeatAudit))assert.ok(value,"Phase 4 contextual feat "+key);
+    console.log("PASS Phase 4 Poisoner, Actor, Skulker, Mage Slayer and Spell Sniper controls");
     const phase4SourcePrerequisiteAudit=await page.evaluate(()=>{
       const build=(cls,ed="2024")=>pcEnsure(generateCharacter({seed:"PHASE4-SOURCE-PREREQ",ed,race:"Human",sub:"none",cls,bg:ed==="2024"?"Soldier":"Soldier",level:4,subclass:"none",bonus:"fixed"}));
       const fighter=build("Fighter"),wizard=build("Wizard"),warlock=build("Warlock"),legacy=build("Fighter","2014");

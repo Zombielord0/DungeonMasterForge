@@ -1632,8 +1632,22 @@ function pcAbilities(c) {
     } else if(feat==="Inspiring Leader"&&able){
       const amount=inspiringLeaderAmount(c);
       if(amount!==null&&(ed==="2014"||c.inspiringRestReady))add("Bolstering Performance",ed==="2024"?"End of short or long rest":"Ten-minute speech","Confirm up to six eligible allies within 30 ft who witness the performance. Each receives "+amount+" temporary HP; other recipients record their own HP. "+(ed==="2014"?"Each recipient must have finished a short or long rest since last benefiting.":"One performance per completed rest."),null,"Feat · Inspiring Leader");
+    } else if(ed==="2024"&&feat==="Actor"&&able){
+      add("Impersonation Check","While disguised as a person","Confirm you are trying to convince someone you are the impersonated person. Roll Deception or Performance with advantage.",null,"Feat · Actor");
+      add("Mimicry","Social interaction","Listeners can detect an imitation with Wisdom (Insight) DC "+(8+m.cha+prof)+". Confirm the imitation and listener at the table.",null,"Feat · Actor");
+    } else if(ed==="2024"&&feat==="Skulker"&&able){
+      add("Fog of War","Hide action during combat","Roll Dexterity (Stealth) with advantage only when taking the Hide action in combat.",null,"Feat · Skulker");
+      add("Blindsight / Sniper","Passive","Blindsight 10 ft. A missed attack while hidden does not reveal your location; adjudicate concealment at the table.",null,"Feat · Skulker");
+    } else if(ed==="2024"&&feat==="Poisoner"&&able){
+      if(hasPoisonersKit(c)&&poisonerDC(c)!==null)add("Brew Poison","One hour of work","Confirm kit and ingredients; spend 50 gp from your wallet for "+prof+" fictional poison doses.",null,"Feat · Poisoner");
+      if(poisonerDC(c)!==null&&poisonerDoseCount(c)>0&&generalFeatHeldWeapons(c).length)add("Apply Poison Dose","Bonus action","Select a held weapon; one dose lasts for a minute or until it deals damage, whichever happens first. Ammunition is handled at the table.",null,"Feat · Poisoner");
+      if(poisonerCoatings(c).length){add("Resolve Poison Dose","On confirmed damage","Choose the coated weapon that just dealt damage. Target CON save DC "+poisonerDC(c)+" or take 2d8 poison damage and be Poisoned until your next turn ends.",null,"Feat · Poisoner");add("Expire Poison Dose","After one minute","Remove an expired coating without rolling damage.",null,"Feat · Poisoner");}
+    } else if(ed==="2024"&&feat==="Mounted Combatant"&&able){
+      add("Mounted Strike","While mounted","For an unmounted target within 5 ft of your mount and at least one size smaller than it, choose advantage for the qualifying attack only.",null,"Feat · Mounted Combatant");
+      add("Leap Aside / Veer","While mounted","Resolve the mount's qualifying Dexterity save or redirect a confirmed attack hit to yourself. Do not automatically change either sheet.",null,"Feat · Mounted Combatant");
     } else if (feat === "Mage Slayer" && ed === "2024") {
-      add("Guarded Mind", "On a failed save", "Turn a failed Intelligence, Wisdom, or Charisma saving throw into a success.", "featGuardedMind", "Feat · Mage Slayer");
+      add("Concentration Breaker","On damage","A concentrating target you damage has disadvantage on its resulting concentration save.",null,"Feat · Mage Slayer");
+      add("Guarded Mind", "On a failed save", "Confirm a failed Intelligence, Wisdom, or Charisma saving throw; convert it into a success.", "featGuardedMind", "Feat · Mage Slayer");
     }
     const text = featDesc("Feat: " + feat, c);
     if (text) add(feat === "Lucky" ? "Lucky (feat)" : feat, feat === "Lucky" ? "On a roll" : "Feat", text, feat === "Lucky" ? "luckfeat" : null);
@@ -2608,7 +2622,46 @@ function chefTreatUse(c,id,mode){
   c.chefTreats=chefTreatBatches(c);
   return mode==="self"?"Consumed one treat; "+b.amount+" temporary HP offered.":"Transferred one treat; recipient records "+b.amount+" temporary HP only when they eat it before expiry.";
 }
+function poisonerDC(c){
+  if(edOf(c)!=="2024"||!featTaken(c,"Poisoner"))return null;
+  const b=(c.bonusFeats||[]).find(x=>x.n==="Poisoner"),p=Object.entries(c.asiPicks||{}).find(([lv,x])=>+lv<=c.level&&x?.feat==="Poisoner")?.[1],ab=b?.a||["dex","int"].find(x=>p?.[x]);
+  return ["dex","int"].includes(ab)?8+c.prof+c.mods[ab]:null;
+}
+function poisonerDoseCount(c){return poisonerDC(c)===null?0:Math.max(0,Math.trunc(+c.poisonerDoses||0));}
+function poisonerCoatings(c){return poisonerDC(c)===null?[]:(Array.isArray(c.poisonerCoated)?c.poisonerCoated:[]).filter(x=>typeof x==="string"&&(c.inv||[]).some(i=>i.id===x&&+i.qty>0));}
+function poisonerBrew(c){
+  if(poisonerDC(c)===null||!hasPoisonersKit(c)||c.death?.dead||COND_INCAP.some(k=>condOn(c,k)))return "Poison brewing unavailable.";
+  if(!payCoins(c,50))return "Not enough coins for 50 gp of materials.";
+  c.poisonerDoses=poisonerDoseCount(c)+c.prof;return "Brewed "+c.prof+" doses; 50 gp spent.";
+}
+function poisonerApply(c,id){
+  if(!poisonerDoseCount(c)||c.death?.dead||COND_INCAP.some(k=>condOn(c,k))||!generalFeatHeldWeapons(c).some(a=>a.iid===id)||poisonerCoatings(c).includes(id))return "Coating unavailable.";
+  c.poisonerDoses=poisonerDoseCount(c)-1;c.poisonerCoated=[...poisonerCoatings(c),id];return "Dose applied; confirm its one-minute expiry or first damage.";
+}
+function poisonerResolve(c,id,expire=false,roller=n=>rollDice("1d"+n).total){
+  if(!poisonerCoatings(c).includes(id))return "No active coating.";
+  c.poisonerCoated=poisonerCoatings(c).filter(x=>x!==id);
+  if(expire)return "Expired coating removed.";
+  const n=roller(8)+roller(8);return "CON save DC "+poisonerDC(c)+": on failure, "+n+" poison damage (ignores resistance, not immunity) and Poisoned until your next turn ends. On success, neither effect. Apply manually.";
+}
+function contextualFeatCheck(c,feat,skill){
+  const allowed=feat==="Actor"?["Deception","Performance"]:["Stealth"];
+  if(edOf(c)!=="2024"||!featTaken(c,feat)||!allowed.includes(skill)||c.death?.dead||COND_INCAP.some(k=>condOn(c,k)))return "Check unavailable.";
+  const s=(c.skills||[]).find(x=>x.s===skill);if(!s)return "Skill unavailable.";
+  const r=rollD20(c,feat+" · "+skill,s.v,"check",s.ab,{skill,featContext:feat});
+  return r.fail?"Check automatically fails.":"Check total "+r.total+". Confirm the result with the DM.";
+}
 const ACT = {
+  "Impersonation Check":{kind:"instant",choices:[["Deception","Confirm impersonation: Deception"],["Performance","Confirm impersonation: Performance"]],use:(c,ch)=>contextualFeatCheck(c,"Actor",ch)},
+  "Mimicry":{kind:"instant",choices:[["confirm","Confirm imitation and listener"]],use:c=>"Listener Wisdom (Insight) check DC "+(8+c.mods.cha+c.prof)+". Resolve at the table."},
+  "Fog of War":{kind:"instant",choices:[["Stealth","Confirm Hide action during combat"]],use:(c,ch)=>contextualFeatCheck(c,"Skulker",ch)},
+  "Brew Poison":{kind:"instant",choices:[["confirm","Confirm one hour and spend 50 gp materials"]],use:poisonerBrew},
+  "Apply Poison Dose":{kind:"instant",choices:c=>generalFeatHeldWeapons(c).filter(a=>!poisonerCoatings(c).includes(a.iid)).map(a=>[a.iid,a.weaponName]),use:poisonerApply},
+  "Resolve Poison Dose":{kind:"instant",choices:c=>poisonerCoatings(c).map(id=>[id,"Confirm damage by "+c.inv.find(i=>i.id===id).n]),use:(c,id)=>poisonerResolve(c,id)},
+  "Expire Poison Dose":{kind:"instant",choices:c=>poisonerCoatings(c).map(id=>[id,"Confirm expiry: "+c.inv.find(i=>i.id===id).n]),use:(c,id)=>poisonerResolve(c,id,true)},
+  "Mounted Strike":{kind:"instant",choices:[["confirm","Confirm mounted and target eligibility"]],use:()=>"Select Advantage for the next qualifying attack only. Do not use it on an unrelated target."},
+  "Leap Aside / Veer":{kind:"instant",choices:[["save","Confirm qualifying mount DEX save and both able"],["hit","Confirm hit on mount and rider able"]],use:(c,ch)=>ch==="save"?"Mount takes no damage on success, half on failure.":"Apply the confirmed hit to the rider instead; do not apply it to the mount."},
+  "Guarded Mind":{kind:"instant",choices:[["int","Confirm failed INT save"],["wis","Confirm failed WIS save"],["cha","Confirm failed CHA save"]],use:(c,ch)=>"Guarded Mind: confirmed "+ch.toUpperCase()+" save succeeds instead. Use restored on short or long rest."},
   "Replenishing Meal":{kind:"instant",choices:[["confirm","Confirm ingredients, utensils and eligible diners"]],use:c=>"Prepare a meal for up to "+(4+c.prof)+" creatures; each eligible diner selects the meal in their short-rest dialog after spending a Hit Die to heal."},
   "Make Bolstering Treats":{kind:"instant",choices:c=>[["hour","Confirm one hour of work, ingredients and utensils"],...(c.chefTreatRestReady?[["rest","Confirm long rest finished, ingredients and utensils"]]:[])],use:chefTreatMake},
   "Use Bolstering Treat":{kind:"instant",choices:c=>chefTreatBatches(c).flatMap((b,i)=>[["self|"+b.id,"Batch "+(i+1)+" ("+b.count+"): eat one (confirm not expired)"],["transfer|"+b.id,"Batch "+(i+1)+": transfer one (confirm not expired)"]]),use:(c,ch)=>{const [mode,id]=ch.split("|");return chefTreatUse(c,id,mode);}},
