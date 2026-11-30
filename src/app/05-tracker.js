@@ -1520,6 +1520,12 @@ async function encClick(ev) {
   let before = ["dmg", "heal", "roll", "next", "summonEnd"].includes(a) ? combatSnapshot(e) : null;
   const damageBefore=a==="dmg"?combatConcentrationSnapshot(c,e):null;
   if (a === "undo") { combatUndo(c, e); Store.save(c); rerenderEnc(c, e); return; }
+  if(a==="summonRoll"){
+    if(!m?.summoned||!encounterCreaturePresent(m,e,c))return;
+    const result=summonEncounterRoll(m,b.dataset.summonRoll);
+    if(result)toast(m.name+": "+result.text+" = "+result.total+" (resolve manually)");
+    return;
+  }
   if(a==="summonEnd"){
     if(!m?.summoned||!encounterCreaturePresent(m,e,c))return;
     m.summoned.ended=true;combatRecord(e,before,"Ended summon "+m.name);Store.save(c);rerenderEnc(c,e);return;
