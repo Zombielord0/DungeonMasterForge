@@ -59,8 +59,9 @@ function companionLevel(c,key){
 function legacyBeastOptions(){
   bsLoad();return (BS.data["2014"]||[]).filter(m=>m.type==="beast"&&Number.isFinite(m.cr)&&m.cr<=0.25&&/^(tiny|small|medium)$/i.test(m.size||"")&&!monsterReferenceOnly(m)&&m.ac>0&&m.hp>0).sort((a,b)=>a.n.localeCompare(b.n));
 }
-function companionForms(key){return key==="beast14"?legacyBeastOptions().map(m=>[m.id,m.n+" (CR "+m.cr+")"]):SUB_COMPANIONS[key].forms.map(x=>[x,x]);}
+function companionForms(key){return key==="beast14"?legacyBeastOptions().map(m=>[bsPrintingRef(m,"2014"),beastFormLabel(m)]):SUB_COMPANIONS[key].forms.map(x=>[x,x]);}
 function companionStats(c,key,form){
+  if(key==="beast14")form=beastFormRef(form);
   const d=SUB_COMPANIONS[key],l=companionLevel(c,key);if(!d||l<d.lv||!companionForms(key).some(x=>x[0]===form))return null;
   const p=c.prof,w=c.mods.wis,i=c.mods.int,dc=8+p+w;
   if(key==="homunculus")return {name:"Homunculus Servant",hp:Math.max(1,1+i+l),ac:13,hd:l+"d4",speed:"20 ft; fly 30 ft",size:"Tiny",scores:[4,15,12,10,10,7],hit:p+i,damage:"1d4"+sgn(p),type:"force",attacks:1,notes:[
@@ -93,20 +94,21 @@ function companionState(c,key){
   if(c.death?.dead&&key!=="beast14"&&key!=="steel")return null;
   const hp=c.death?.dead&&key==="steel"?0:Math.max(0,Math.min(s.hp,Number.isFinite(+x.hp)?Math.trunc(+x.hp):s.hp));
   if(!hp&&FADING_COMPANIONS.includes(key))return null;
-  return {...s,form:x.form,current:hp,pending:!!x.pending,revivalClosed:!!x.revivalClosed};
+  return {...s,form:key==="beast14"?beastFormRef(x.form):x.form,current:hp,pending:!!x.pending,revivalClosed:!!x.revivalClosed};
 }
 function companionSlots(c,minimum=1){return pcResources(c).filter(r=>{
   const level=r.key==="pact"?Number(r.name.match(/level (\d+)/i)?.[1]):/^slot[1-9]$/.test(r.key)?Number(r.key.slice(4)):0;
   return level>=minimum&&resLeft(c,r)>0;
 });}
 function companionSummon(c,key,form,pay){
+  if(key==="beast14")form=beastFormRef(form);
   if(c.death?.dead)return "The companion’s owner must be alive.";
   if(key==="homunculus")return "Infuse an eligible heart to create the servant.";
   const s=companionStats(c,key,form);if(!s)return "Companion unavailable.";
   c.used=c.used||{};c.subCompanions=c.subCompanions||{};c.companionRest=c.companionRest||{};
   const existing=companionState(c,key);
   if(key==="beast14"){
-    if(existing&&existing.current>0)return "An existing living companion is already bonded.";
+    if(existing&&existing.current>0||!existing&&c.subCompanions.beast14&&+c.subCompanions.beast14.hp>0)return "An existing living companion is already bonded.";
     if(pay!=="bond")return "Confirm initial choice or eight hours bonding with a nonhostile replacement beast.";
   }else if(REST_COMPANIONS.includes(key)){
     if(existing&& !c.companionRest[key])return "Replacement requires a completed Long Rest (or the applicable revival procedure).";
@@ -123,6 +125,14 @@ function companionSummon(c,key,form,pay){
     c.used[slot.key]=(+c.used[slot.key]||0)+1;
   }
   c.subCompanions[key]={form,hp:s.hp};return s.name+" created at full HP."+ (key==="wildfire"?" Resolve summoning burst and 1-hour expiry manually.":" Confirm required action and placement.");
+}
+function companionConfirmLegacyForm(c,form){
+  const old=c.subCompanions?.beast14;
+  if(!old||!isLegacyBeastForm(old.form))return "No legacy companion printing to confirm.";
+  const ref=beastFormRef(form),s=companionStats(c,"beast14",ref);
+  if(!s)return "Choose an eligible exact printing.";
+  old.form=ref;
+  return "Saved companion printing confirmed. Existing HP retained.";
 }
 function companionSetHP(c,key,hp){
   const s=companionState(c,key);if(!s||s.pending||!Number.isFinite(+hp))return false;
@@ -220,7 +230,7 @@ function rcCompanionsHTML(c){
     const forms=companionForms(key).map(([f,label])=>`<option value="${esc(f)}" ${s?.form===f?"selected":""}>${esc(label)}</option>`).join("");
     const pay=key==="beast14"?'<option value="bond">Confirm initial bond or 8 hours for replacement</option>':key==="wildfire"?'<option value="wild">Wild Shape</option>':key==="drake"?
       ((c.used?.drakeSummon?"":'<option value="free">Free summon</option>')+slotOptions):'<option value="free">Create / replace</option>';
-    let card="<p>No companion recorded.</p>";
+    let card=c.subCompanions?.[key]?"<p>Saved companion stat block unavailable. HP and saved data retained.</p>":"<p>No companion recorded.</p>";
     if(s){
       const attacks=key==="beast14"?s.attackOptions.map((a,i)=>btn("attack:"+i,esc(a.name)+" attack")+btn("damage:"+i,esc(a.name)+" damage")).join(""):btn("attack","Roll attack")+btn("damage","Roll damage");
       const actions=steel?btn("repair","Repair self ("+Math.max(0,3-(+c.used?.steelRepair||0))+")")+btn("repairOther","Repair adjacent Construct or object")+btn("deflect","Deflect Attack")+(key==="steel"?btn("mending","Mending"):""):
@@ -237,7 +247,8 @@ function rcCompanionsHTML(c){
     }
     const creation=key==="homunculus"?(s?"":"<p>The servant has vanished. Its heart remains in the inventory.</p>"):
       `<div class="row" style="flex-wrap:wrap"><select aria-label="Companion form" data-companion-form="${key}">${forms}</select><select aria-label="Creation resource" data-companion-pay="${key}">${pay}</select>${btn("summon","Create / summon")}</div>`;
-    return `<div class="abl"><div class="abl-h"><b>${esc(d.sub)} companion</b></div><div class="ft-desc">${card}${creation}<p class="hint">Confirm commands, distances, and combat timing at the table.</p></div></div>`;
+    const migration=key==="beast14"&&isLegacyBeastForm(c.subCompanions?.beast14?.form)?`<p class="hint">Legacy ID: check the original printing, choose it above and confirm without replacing the companion.</p>${btn("confirmPrinting","Confirm saved printing")}`:"";
+    return `<div class="abl"><div class="abl-h"><b>${esc(d.sub)} companion</b></div><div class="ft-desc">${card}${creation}${migration}<p class="hint">Confirm commands, distances, and combat timing at the table.</p></div></div>`;
   }).join("");
   return variant+cards;
 }
@@ -3121,11 +3132,11 @@ const ACT = {
   "Channel Divinity: Read Thoughts": { kind: "instant", use: c => `Read Thoughts: a creature within 60 ft makes a WIS save (DC ${8 + c.prof + c.mods.wis}).` },
   "Blessing of the Trickster": { kind: "instant", use: () => "Blessing of the Trickster: advantage on Stealth checks for the target." },
   // ---------- Druid
-  "Wild Shape": { kind: "toggle", choices: c => wildBeasts(c).map(m => [m.id, `${m.n} (CR ${crText(m.cr)})`]),
-    fx: (c, ch) => { const B = beastForm(ch), moon = druidSub(c) === "Circle of the Moon", ed = edOf(c); if (!B) return { notes: ["Wild Shape: use the beast's stat block"] };
+  "Wild Shape": { kind: "toggle", choices: c => wildBeasts(c).map(m => [bsPrintingRef(m,edOf(c)),beastFormLabel(m)]),
+    fx: (c, ch) => { const B = beastForm(ch), moon = druidSub(c) === "Circle of the Moon", ed = edOf(c); if (!B) return { notes: ["Wild Shape: exact stat block unavailable; verify manually. Saved form HP retained."] };
       const ac = ed === "2024" && moon ? Math.max(B.m.ac, 13 + c.mods.wis) : B.m.ac;
       return { form: { name: B.m.n, ac, acNote: ed === "2024" && moon && ac > B.m.ac ? "Circle Forms" : B.m.acd || "", sp: B.sp, attacks: B.attacks, scores: B.m.scores.slice(0, 3), hp: B.m.hp, traits: (B.m.traits || []).map(t => t[0]), senses: B.m.senses, size: B.m.size, magic: moon && clsLv(c,"Druid") >= 6 },
-        notes: [`You keep your INT, WIS and CHA, features, proficiencies and hit points${ed === "2014" ? " (the beast's hit points come first)" : ""}. ${ed === "2014" ? "You can't cast spells in beast form." : "You can't cast spells, but you can keep concentrating on one."}`] }; },
+        notes: [...(isLegacyBeastForm(ch)?["Legacy Wild Shape ID: verify baseline printing against the original selection. New activations save exact source identity."]:[]), `You keep your INT, WIS and CHA, features, proficiencies and hit points${ed === "2014" ? " (the beast's hit points come first)" : ""}. ${ed === "2014" ? "You can't cast spells in beast form." : "You can't cast spells, but you can keep concentrating on one."}`] }; },
     start: (c, ch) => { const ed = edOf(c), moon = druidSub(c) === "Circle of the Moon", B = beastForm(ch), t = ed === "2024" ? (moon ? 3 * clsLv(c,"Druid") : clsLv(c,"Druid")) : 0, got = t && giveTemp(c, t); if (ed === "2014" && B) c.formHp = B.m.hp; return `${c.name} becomes ${B ? (/^[aeiou]/i.test(B.m.n) ? "an " : "a ") + B.m.n : "a beast"}.${got ? ` ${t} temporary hit points.` : ""}${ed === "2014" && B ? ` Beast hit points: ${B.m.hp}.` : ""}`; } },
   "Combat Wild Shape": { kind: "none" }, "Circle Forms": { kind: "none" },
   "Starry Form":{kind:"toggle",choices:c=>c.death?.dead||COND_INCAP.some(key=>condOn(c,key))?[]:STAR_FORMS,
@@ -3725,8 +3736,20 @@ function wildBeasts(c) {
   bsLoad(); const L = wildShapeLimit(c);
   return BS.data[edOf(c) === "2014" ? "2014" : "2024"].filter(m => !monsterReferenceOnly(m) && m.type === "beast" && m.cr <= L.cr && !(L.noFly && /fly/i.test(m.speed)) && !(L.noSwim && /swim/i.test(m.speed))).sort((a, b) => a.cr - b.cr || a.n.localeCompare(b.n));
 }
+function isLegacyBeastForm(id){return typeof id==="string"&&/^(?:2014|2024)-\d+$/.test(id);}
+function beastFormRef(id){
+  if(isLegacyBeastForm(id))return LEGACY_BEAST_FORM_REFS[id]||null;
+  if(typeof id!=="string")return null;
+  try{const x=JSON.parse(id);return Array.isArray(x)&&x.length===4&&["2014","2024"].includes(x[0])&&typeof x[1]==="string"&&typeof x[2]==="string"&&(x[3]===null||Number.isFinite(x[3]))?JSON.stringify(x):null;}catch{return null;}
+}
+function beastFormLabel(m){return m.n+" (CR "+crText(m.cr)+") · "+(m.src?dmBook(m.src).short:"SRD")+(m.page!=null?" · p. "+m.page:"");}
+function beastFormRecord(id,pool){
+  const ref=beastFormRef(id);if(!ref)return null;
+  const ed=JSON.parse(ref)[0],matches=(pool[ed]||[]).filter(x=>x.type==="beast"&&bsPrintingRef(x,ed)===ref);
+  return matches.length===1&&!monsterReferenceOnly(matches[0])?matches[0]:null;
+}
 function beastForm(id) {
-  bsLoad(); const m = Object.values(BS.data).flat().find(x => x.id === id); if (!m) return null;
+  bsLoad(); const m=beastFormRecord(id,BS.data);if(!m)return null;
   const sp = {}; String(m.speed).split(",").forEach(p => { const mm = p.trim().match(/^(?:(fly|swim|climb|burrow)\s+)?(\d+)\s*ft/i); if (mm) sp[(mm[1] || "walk").toLowerCase()] = +mm[2]; });
   const attacks = (m.actions || []).map(([n, t0]) => {
     const t = String(t0 || "").replace(/[_*]/g, ""); /* Black Flag marks "_Melee Weapon Attack:_" in italics (QA-2, 2026-11-24) */
