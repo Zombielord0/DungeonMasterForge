@@ -470,7 +470,12 @@ function ritualCastingSources(c,sp,ed,quick=false){
     // Innate/at-will and free-only invocation casts are not prepared rituals.
     if(g.innate||g.free==="invocation:depths")continue;
     if(g.slotClass&&!classes.some(k=>k.cls===g.slotClass&&classRitual(k)&&eligible(k)))continue;
-    if(ed==="2024"){if(!g.known)add(g);continue;}
+    if(ed==="2024"){
+      // Revised Eldritch Knight/Arcane Trickster selections use the historical "known" storage flag.
+      const thirdPrepared=g.kind==="subclass"&&String(g.feature||"").startsWith("Spellcasting (")&&classes.some(k=>k.cls===g.cls&&k.third?.id&&k.max>=sp.l);
+      if(!g.known||thirdPrepared)add(g);
+      continue;
+    }
     const owner=g.cls||g.slotClass;
     if(owner&&classes.some(k=>k.cls===owner&&classRitual(k)&&k.max>=sp.l))add(g);
   }
