@@ -297,6 +297,25 @@ function concentrationDamageDC(ed,dmg){
   const dc=Math.max(10,Math.floor(dmg/2));
   return ed==="2024"?Math.min(30,dc):dc;
 }
+// Keep the legacy scalar as the next DC for older saved sheets and existing UI.
+function pendingConcentrationChecks(c){
+  if(!c.conc||!c.concCheck)return [];
+  if(Array.isArray(c.conc.checks)&&c.conc.checks.length)return c.conc.checks;
+  return [{id:"legacy:"+String(c.conc.since||0)+":"+c.conc.spell+":"+c.concCheck,dc:c.concCheck}];
+}
+function enqueueConcentrationCheck(c,dc){
+  if(!c.conc)return;
+  c.conc.checks=[...pendingConcentrationChecks(c),{id:uid("conc"),dc}];
+  c.concCheck=c.conc.checks[0].dc;
+}
+function resolveConcentrationCheck(c,id,ok){
+  const checks=pendingConcentrationChecks(c);
+  if(!checks.length||checks[0].id!==id)return false;
+  if(!ok){delete c.conc;delete c.concCheck;}
+  else if(checks.length>1){c.conc.checks=checks.slice(1);c.concCheck=c.conc.checks[0].dc;}
+  else {delete c.conc.checks;delete c.concCheck;}
+  return true;
+}
 function pcDamaged(c, dmg, wasZero, excess=0) {
   const notes = [];
   if (!dmg) return notes;
@@ -321,7 +340,7 @@ function pcDamaged(c, dmg, wasZero, excess=0) {
   }
   if(c.conc&&(+c.hpCur>0||c.samuraiDeathTurn)){
     if(edOf(c)==="2024"&&classFeatureLevel(c,"Ranger")>=13&&String(c.conc.spell).replaceAll("’","\x27").toLowerCase()==="hunter\x27s mark")notes.push("Relentless Hunter: damage cannot break Concentration on Hunter’s Mark");
-    else {const dc=concentrationDamageDC(edOf(c),dmg);c.concCheck=dc;notes.push(`concentration save needed (CON, DC ${dc})`);}
+    else {const dc=concentrationDamageDC(edOf(c),dmg);enqueueConcentrationCheck(c,dc);notes.push(`concentration save needed (CON, DC ${dc})`);}
   }
   return notes;
 }
@@ -341,9 +360,12 @@ function deathSave(c) {
   if (c.death.f >= 3) { c.death.dead = true; delete c.samuraiDeathTurn;delete c.conc;delete c.concCheck;artificerRecordDeath(c); companionOnOwnerDeath(c); toast(`${c.name} has died.`); }
 }
 function concSave(c) {
-  const dc = c.concCheck || 10, bonus = c.mods.con + (c.saves.includes("con") ? c.prof : 0) + itemSaveBonus(c);
-  const r = rollD20(c, `Concentration (DC ${dc})`, bonus, "save", "con", { conc: true }); delete c.concCheck;
-  if (r.fail || r.total < dc) { toast(`Concentration broken: ${c.conc ? c.conc.spell : "the spell"} ends.`); delete c.conc; }
+  const check=pendingConcentrationChecks(c)[0];if(!check)return;
+  const dc = check.dc, spell=c.conc.spell, bonus = c.mods.con + (c.saves.includes("con") ? c.prof : 0) + itemSaveBonus(c);
+  const r = rollD20(c, `Concentration (DC ${dc})`, bonus, "save", "con", { conc: true });
+  const ok=!r.fail&&r.total>=dc;
+  if(!resolveConcentrationCheck(c,check.id,ok))return;
+  if (!ok) toast(`Concentration broken: ${spell} ends.`);
   else toast(`Concentration holds (${r.total} vs DC ${dc}).`);
 }
 function concStart(c, spell) { const old = c.conc && c.conc.spell; c.conc = { spell, since: Date.now() }; delete c.concCheck; return old && old !== spell ? `Concentration on ${old} ends.` : ""; }
@@ -359,7 +381,7 @@ function rcStatusHTML(c) {
     ${everlastingSpecies(c)?'<p class="hint">Everlasting: no sleep required; complete a long rest with four hours of conscious, motionless inactivity. Dehydration, malnutrition and suffocation do not cause exhaustion. Confirm elapsed game time at the table.</p>':""}
     ${tomeDormancyEligible(c)?`<label class="check"><input type="checkbox" data-tome-dormancy ${tomeDormant(c)?"checked":""} ${c.death?.dead?"disabled":""}><span>Dormant (semiconscious, disadvantage on Wisdom (Perception) checks)</span></label>`:""}
     ${sunlightSensitive(c)?`<label class="field">Direct sunlight<select data-species-sunlight><option value="">Neither character nor target</option>${Object.entries(SUNLIGHT_EXPOSURE).map(([key,label])=>`<option value="${key}" ${c.speciesSunlight===key?"selected":""}>${label}</option>`).join("")}</select></label>`:""}
-    <div class="conc-row" id="sec-concentration"><span class="lbl" style="margin:0">Concentration</span>${c.conc ? `<span class="tag gold">${esc(c.conc.spell)}</span><button type="button" class="icon-btn" data-concend title="Stop concentrating" aria-label="Stop concentrating">✕</button>${c.concCheck ? `<button type="button" class="btn sm primary" data-concsave>🎲 CON save (DC ${c.concCheck})</button>` : ""}` : `<input type="text" data-concset placeholder="Not concentrating — type a spell to start" aria-label="Concentrating on" style="max-width:280px">`}</div>
+    <div class="conc-row" id="sec-concentration"><span class="lbl" style="margin:0">Concentration</span>${c.conc ? `<span class="tag gold">${esc(c.conc.spell)}</span><button type="button" class="icon-btn" data-concend title="Stop concentrating" aria-label="Stop concentrating">✕</button>${c.concCheck ? `<button type="button" class="btn sm primary" data-concsave>🎲 CON save (DC ${c.concCheck})${pendingConcentrationChecks(c).length>1?` · ${pendingConcentrationChecks(c).length} pending`:""}</button>` : ""}` : `<input type="text" data-concset placeholder="Not concentrating — type a spell to start" aria-label="Concentrating on" style="max-width:280px">`}</div>
     ${D.dead ? `<div class="dying dead"><b>☠ ${esc(c.name)} has died.</b> <button type="button" class="btn sm" data-revive>Revive with 1 HP</button></div>`
       : c.samuraiDeathTurn==="pending"?`<div class="dying"><b>Strength before Death is available.</b> Use or decline it under Abilities.</div>`
       : zero || D.s || D.f ? `<div class="dying"><b>${c.samuraiDeathTurn==="active"?"Strength before Death extra turn":D.stable ? "Stable at 0 HP" : "Dying"}</b><span class="dsr">Successes ${dots("s", D.s)}</span><span class="dsr">Failures ${dots("f", D.f)}</span>${D.stable ? "" : `<button type="button" class="btn sm primary" data-deathsave>🎲 Death save</button><button type="button" class="btn sm" data-stabilize>Stabilize</button>`}</div>` : ""}
