@@ -2173,6 +2173,24 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(dracthyrAudit))assert.ok(value,key);
     console.log("PASS Warcraft Dracthyr visage, gliding, natural shove and flight");
+    const earthenForsakenAudit=await page.evaluate(()=>{
+      const build=(id,level)=>{const ed="2024",race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="reference-wow-species-"+id);return pcEnsure(generateCharacter({seed:"WOW-EARTHEN-FORSAKEN",ed,race,sub:"none",level,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      const a=build("earthen",1),z=build("forsaken",5),other=build("dracthyr",5);
+      const dice=[azeriteDice(a)];for(const lv of [5,11,17]){pcLevelTo(a,lv);dice.push(azeriteDice(a));}
+      const poison=a.res.includes("poison")&&speciesSaveSources(a,"con","poisoned").includes("Earthen Resilience")&&!speciesSaveSources(a,"con","poison").includes("Earthen Resilience");
+      const hunger=!!speciesConditionProtection(a,"exhaustion","malnutrition")&&!speciesConditionProtection(a,"exhaustion","dehydration")&&!speciesConditionProtection(a,"exhaustion","suffocation");
+      const surge=actRun(a,"Azerite Surge","confirm").includes("DC "+(8+a.mods.con+a.prof))&&a.used.wowAzerite===1&&pcResources(a).find(r=>r.key==="wowAzerite").max===a.prof;
+      pcRest(a,"short");const short=a.used.wowAzerite===1;pcRest(a,"long");const long=a.used.wowAzerite===0;
+      const saves=["charmed","frightened"].every(k=>speciesSaveSources(z,"wis",k).includes("Will of the Forsaken"));
+      const eternal=coreLongRestHours(z)===4&&["dehydration","malnutrition","suffocation"].every(k=>!!speciesConditionProtection(z,"exhaustion",k))&&!speciesConditionProtection(z,"exhaustion","other")&&!!speciesConditionProtection(z,"unconscious","magicalSleep")&&!speciesConditionProtection(z,"unconscious","other");
+      z.hpCur=1;actRun(z,"Touch of the Grave","damage");const pending=z.wowGravePending,copy=pcEnsure(JSON.parse(JSON.stringify(z)));
+      const grave=pending>=z.prof&&pending<=4*z.prof&&copy.wowGravePending===pending&&resolveGraveHealing(copy,pending+1)===0&&resolveGraveHealing(copy,Math.min(2,pending))===Math.min(2,pending)&&!copy.wowGravePending;
+      pcRest(copy,"short");const locked=copy.used.wowGrave===1;pcRest(copy,"long");
+      return {dice,poison,hunger,surge,short,long,saves,eternal,grave,locked,recovered:copy.used.wowGrave===0,necrotic:z.res.includes("necrotic"),quiet:quietContemplationBonus(a,3)===3&&quietContemplationBonus(z,3)===0,isolated:!pcResources(other).some(r=>["wowAzerite","wowGrave"].includes(r.key))&&!speciesConditionProtection(other,"exhaustion","malnutrition")};
+    });
+    assert.deepEqual(earthenForsakenAudit.dice,["1d10","2d10","3d10","4d10"]);
+    for(const [key,value] of Object.entries(earthenForsakenAudit))if(key!=="dice")assert.ok(value,key);
+    console.log("PASS Earthen and Forsaken species traits");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

@@ -236,7 +236,7 @@ function fightNowHTML(c, e, w) {
     <div class="fight-add"><h3>Add a condition to ${esc(w.name)}</h3>
       <div class="fight-form">
         <label>Condition<select id="fcCond">${fightConds().map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></label>
-        ${w.pc&&speciesMagicalSleepProtection(w.pc)?`<label>Condition cause<select id="fcCause">${[...(speciesExhaustionProtection(w.pc)?WARFORGED_EXHAUSTION_CAUSES:WARFORGED_UNCONSCIOUS_CAUSES.slice(0,1)),...WARFORGED_UNCONSCIOUS_CAUSES.slice(1)].map(([key,label])=>`<option value="${key}">${key==="other"?"Other / unspecified":esc(label)}</option>`).join("")}</select></label>`:""}
+        ${w.pc&&(speciesMagicalSleepProtection(w.pc)||speciesExhaustionProtection(w.pc))?`<label>Condition cause<select id="fcCause">${[...(speciesExhaustionProtection(w.pc)?WARFORGED_EXHAUSTION_CAUSES:WARFORGED_UNCONSCIOUS_CAUSES.slice(0,1)),...WARFORGED_UNCONSCIOUS_CAUSES.slice(1)].map(([key,label])=>`<option value="${key}">${key==="other"?"Other / unspecified":esc(label)}</option>`).join("")}</select></label>`:""}
         <label>Caster<select id="fcCaster"><option value="">Other / none</option>${casters.map(x => `<option value="${esc(x.key)}">${esc(x.name)}</option>`).join("")}</select></label>
         <label>Spell<input type="text" id="fcSpell" list="fcSpellList" placeholder="e.g. Hold Person" autocomplete="off"></label>
         <label>Ends<select id="fcEnds">${FIGHT_ENDS.map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></label>

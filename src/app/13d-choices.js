@@ -861,6 +861,7 @@ function pcRest(c, kind) {
   delete c.tomeChargeTurn;
   delete c.rthwPounceTurn;
   delete c.rthwBiteBonus;
+  delete c.wowGravePending;
   if(c.conc?.spell==="Flame Blade"&&c.conc.coldFireBlade){delete c.conc;delete c.concCheck;}
   delete c.arcaneShotUsedThisTurn;
   delete c.soulCleaveThisTurn;

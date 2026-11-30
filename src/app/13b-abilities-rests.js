@@ -878,6 +878,7 @@ function gearRemoveIntegration(c,arm){
   delete arms[arm];c.tomeIntegratedArms=arms;pcRecompute(c);return "Integrated weapon removed using an action; it remains in your inventory.";
 }
 function syncSpeciesForm(c){
+  if(!azerothSpecies(c,"forsaken")||c.death?.dead)delete c.wowGravePending;
   if(!azerothSpecies(c,"dracthyr")||c.wowVisage!==true)delete c.wowVisage;
   if(!lorwynSpecies(c,"lorwyn-changeling")||!["humanoid","beast"].includes(c.lflShape))delete c.lflShape;
   if(!revisedRavenloftSpecies(c,"dhampir")||c.death?.dead)delete c.rthwBiteBonus;
@@ -1082,6 +1083,8 @@ function pcResources(c) {
   const ed = edOf(c), lv = c.level, m = c.mods, prof = c.prof, has = n => (c.feats || []).some(f => f.f === n), tr = n => (c.traits || []).includes(n); const CLV = k => classFeatureLevel(c, k), TLV = totalLv(c);
   const R = [], add = (key, name, max, recharge) => R.push({ key, name, max, recharge });
   if(tomeSpeciesTrait(c,"minotaur","Charge"))add("tomeCharge","Charge",Math.max(1,m.con),"long");
+  if(azerothSpecies(c,"earthen"))add("wowAzerite","Azerite Surge",prof,"long");
+  if(azerothSpecies(c,"forsaken"))add("wowGrave","Touch of the Grave",1,"long");
   if(revisedRavenloftSpecies(c,"reborn"))add("rthwPastLife","Knowledge from a Past Life",prof,"long");
   if(revisedRavenloftSpecies(c,"hexblood"))add("rthwEerieToken","Eerie Token",1,"long");
   if(revisedRavenloftSpecies(c,"dhampir"))add("rthwBiteEmpower","Vampiric Bite empowerment",prof,"long");
@@ -1215,6 +1218,19 @@ function pcAbilities(c) {
   const ed = edOf(c), lv = c.level, m = c.mods, prof = c.prof, has = n => (c.feats || []).some(f => f.f === n), tr = n => (c.traits || []).includes(n); const CLV = k => classFeatureLevel(c, k), TLV = totalLv(c);
   const A = [], add = (name, when, text, res, src) => A.push({ name, when, text, res, src });
   runeKnightActions(c,add);
+  if(azerothSpecies(c,"earthen")){
+    add("Earthen Resilience","Passive","Poison resistance and advantage on saves to avoid or end Poisoned.",null,"Earthen");
+    add("Ingest Minerals","Passive","Malnutrition cannot cause exhaustion; dehydration and suffocation remain applicable.",null,"Earthen");
+    add("Quiet Contemplation","Short rest","Regain one additional HP per Hit Die spent.",null,"Earthen");
+    if(!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key)))add("Azerite Surge","Replace one attack","15-foot cone. Choose creatures to heal; all others make Dexterity saves, DC "+(8+m.con+prof)+". Heal or deal "+azeriteDice(c)+" radiant damage (half damage on success). Confirm cone and distribute effects at the table.","wowAzerite","Earthen");
+  }
+  if(azerothSpecies(c,"forsaken")){
+    add("Deathly Endurance","Passive","Resistance to necrotic damage.",null,"Forsaken");
+    add("Will of the Forsaken","Passive","Advantage on saves against Charmed or Frightened.",null,"Forsaken");
+    add("Everlasting (Forsaken)","Passive","Four-hour conscious, motionless long rest. No magical sleep or exhaustion from dehydration, malnutrition or suffocation.",null,"Forsaken");
+    if(!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key))&&!c.wowGravePending)add("Touch of the Grave","On damage","Confirm damage dealt to a creature; roll "+prof+"d4 extra necrotic damage, then record actual extra damage to regain that many HP.","wowGrave","Forsaken");
+    if(c.wowGravePending)add("Resolve Touch of the Grave","After defenses","Confirm actual extra necrotic damage dealt (up to "+c.wowGravePending+").",null,"Forsaken");
+  }
   if(azerothSpecies(c,"dracthyr")){
     add("Visage (status)","Passive",dracthyrNatural(c)?"Natural draconic appearance.":"Humanoid visage. Your creature type and statistics are unchanged; equipment remains the same.",null,"Dracthyr");
     if(!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key))){
@@ -2333,6 +2349,15 @@ function tomeBiteAttack(c,label){
 }
 const ACT = {
   [REVISED_SHIFT]:{kind:"toggle",start:revisedShift,fx:revisedShiftEffects},
+  "Azerite Surge":{kind:"instant",choices:[["confirm","Confirm replacing one attack on your turn"]],use:c=>{
+    const heal=rollDice(azeriteDice(c)).total,damage=rollDice(azeriteDice(c)).total,dc=8+c.prof+c.mods.con;
+    rollLog(c,{label:"Azerite Surge",total:damage,note:"Radiant damage; healing "+heal+"; DEX DC "+dc});
+    return "15-foot cone: chosen creatures each regain "+heal+" HP. Other creatures make DEX DC "+dc+" saves, taking "+damage+" radiant damage on failure or "+Math.floor(damage/2)+" on success, before defenses. Resolve targets manually.";
+  }},
+  "Touch of the Grave":{kind:"instant",choices:[["damage","Confirm damage dealt to a creature"]],use:c=>{
+    const n=rollDice(c.prof+"d4").total;c.wowGravePending=n;rollLog(c,{label:"Touch of the Grave",total:n,note:"Extra necrotic damage before defenses"});return "Extra necrotic damage "+n+". Resolve defenses, then use Resolve Touch of the Grave.";
+  }},
+  "Resolve Touch of the Grave":{kind:"instant",choices:c=>Array.from({length:(c.wowGravePending||0)+1},(_,i)=>[String(i),i+" actual necrotic damage"]),use:(c,ch)=>"Touch of the Grave: restored "+resolveGraveHealing(c,Number(ch))+" HP."},
   "Visage":{kind:"instant",choices:c=>dracthyrNatural(c)?[["visage","Assume humanoid visage"]]:[["natural","Return to natural form"]],use:(c,ch)=>{
     if(ch==="visage")c.wowVisage=true;else delete c.wowVisage;
     syncSpeciesForm(c);return dracthyrNatural(c)?"Natural form restored.":"Humanoid visage assumed; wing-based abilities are unavailable.";
@@ -3109,6 +3134,12 @@ function shortRestDialog(c) {
     ${edOf(c)==="2024"&&classFeatureLevel(c,"Sorcerer")>=5&&resLeft(c,pcResources(c).find(r=>r.key==="sorcerousRestore"))>0?`<label class="check"><input type="checkbox" id="srSorcerousRestoration"><span>Use Sorcerous Restoration (regain up to ${Math.floor(classFeatureLevel(c,"Sorcerer")/2)} Sorcery Points)</span></label>`:""}
     <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" type="button" data-actclose style="flex:0 0 auto">Cancel</button><button class="btn primary" type="button" data-restfinish style="flex:0 0 auto" autofocus>Finish short rest</button></div>`);
 }
+function azeriteDice(c){const lv=totalLv(c);return (1+(lv>=5)+(lv>=11)+(lv>=17))+"d10";}
+function quietContemplationBonus(c,n){return azerothSpecies(c,"earthen")?Math.max(0,Math.trunc(n)||0):0;}
+function resolveGraveHealing(c,n){
+  if(!azerothSpecies(c,"forsaken")||!Number.isInteger(n)||n<0||!c.wowGravePending||n>c.wowGravePending)return 0;
+  delete c.wowGravePending;return healSelf(c,n);
+}
 function mushroomRestfulSelf(c,hitDiceHealing){
   if(!tomeLineage(c,"mushroomfolk","Favored")||c.tomeRestfulSporesUsed||hitDiceHealing<=0)return 0;
   c.tomeRestfulSporesUsed=true;
@@ -3118,9 +3149,9 @@ function shortRestRoll() {
   if(darakhulHungerBlocked(ACTX.c)){toast("Hunger for Flesh prevents healing. Record the recovery meal first.");return;}
   const c = ACTX.c, hd = pcResources(c).find(r => r.key === "hd"), n = clamp(parseInt($("#srN").value) || 0, 0, resLeft(c, hd)); if (!n) return;
   c.used = c.used || {}; c.used.hd = (+c.used.hd || 0) + n;
-  const rolls = Array.from({ length: n }, () => Math.max(0, 1 + Math.floor(Math.random() * c.hd) + c.mods.con)), tot = rolls.reduce((s, x) => s + x, 0), got = healSelf(c, tot);
+  const rolls = Array.from({ length: n }, () => Math.max(0, 1 + Math.floor(Math.random() * c.hd) + c.mods.con)), tot = rolls.reduce((s, x) => s + x, 0), bonus=quietContemplationBonus(c,n), got = healSelf(c, tot+bonus);
   const spores=mushroomRestfulSelf(c,got);
-  ACTX.log.push(`${n}d${c.hd}${c.mods.con ? ` ${sgn(c.mods.con)} each` : ""}: ${rolls.join(" + ")} = ${tot}, healed ${got}${spores?`, Restful Spores +${spores}`:""}`);
+  ACTX.log.push(`${n}d${c.hd}${c.mods.con ? ` ${sgn(c.mods.con)} each` : ""}: ${rolls.join(" + ")} = ${tot}${bonus?` + ${bonus} Quiet Contemplation`:""}, healed ${got}${spores?`, Restful Spores +${spores}`:""}`);
   pcPersist();
   const left = resLeft(c, hd);
   $("#srHp").textContent = `${c.hpCur}/${c.hp}`; $("#srHd").textContent = `${left}/${hd.max}`; $("#srLog").innerHTML = ACTX.log.map(esc).join("<br>");

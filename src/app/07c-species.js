@@ -223,7 +223,8 @@ function coreElfTrance(c){
 }
 function tomeDormancyEligible(c){return tomeSpeciesTrait(c,"darakhul","Undead Vitality")||tomeSpeciesTrait(c,"gearforged","Construct Vitality");}
 function tomeDormant(c){return tomeDormancyEligible(c)&&!!c.tomeDormant&&!c.death?.dead;}
-function coreLongRestHours(c){return coreElfTrance(c)||revisedRavenloftSpecies(c,"reborn")?4:revisedEberronSpecies(c,"warforged")||tomeDormancyEligible(c)?6:8;}
+function everlastingSpecies(c){return revisedRavenloftSpecies(c,"reborn")||azerothSpecies(c,"forsaken");}
+function coreLongRestHours(c){return coreElfTrance(c)||everlastingSpecies(c)?4:revisedEberronSpecies(c,"warforged")||tomeDormancyEligible(c)?6:8;}
 const LEGACY_MARK_CHECKS={
   "Mark of Warding":{feature:"Warder’s Intuition",skills:["Investigation"],tools:["Thieves' tools"]},
   "Mark of Shadow":{feature:"Cunning Intuition",skills:["Performance","Stealth"],tools:[]},
@@ -402,6 +403,8 @@ const SPECIES_SAVE_CONTEXTS={
 function speciesSaveSources(c,ab,context,traits=raceInfo(edOf(c),c.race,c.sub).traits){
   const ed=edOf(c),sources=[];
   if(context==="charmed"&&traits.includes("Fey Ancestry"))sources.push("Fey Ancestry");
+  if(context==="poisoned"&&azerothSpecies(c,"earthen"))sources.push("Earthen Resilience");
+  if(["charmed","frightened"].includes(context)&&azerothSpecies(c,"forsaken"))sources.push("Will of the Forsaken");
   if(context==="frightened"&&traits.includes("Brave"))sources.push("Brave");
   if(["charmed","frightened"].includes(context)&&isLegacyGith(c,"Githzerai"))sources.push("Mental Discipline");
   if(["charmed","illusion","paralyzed"].includes(context)&&isScagLineage(c,"Dwarf","Duergar"))sources.push("Duergar Resilience");
