@@ -17,7 +17,7 @@ export function monsterContentAudit(catalogs) {
     }
     if (!Array.isArray(m.scores) || m.scores.length !== 6 || !m.scores.every(v => Number.isInteger(v) && v >= 0 && v <= 30)) flags.push("invalid_scores");
     if (ed === "2024" && !Number.isFinite(m.init)) flags.push("missing_revised_initiative");
-    if (!Array.isArray(m.actions) || !m.actions.length) flags.push("no_actions_review");
+    if (!Array.isArray(m.actions) || (!m.actions.length&&!m.noPrintedActions)) flags.push("no_actions_review");
     if (!Array.isArray(m.traits)) flags.push("missing_traits_array");
     for (const section of sections) {
       const v = m[section];
@@ -25,10 +25,10 @@ export function monsterContentAudit(catalogs) {
       const regionalText = section === "regional" && typeof v === "string" && textOk(v);
       if (!regionalText && (!Array.isArray(v) || v.some(f => !Array.isArray(f) || !textOk(f[0]) || !textOk(f[1])))) flags.push("incomplete_" + section);
     }
-    if (["ref","referenceOnly","referenceSummary","rulesSummary","pend","shadow","hb"].some(k => m[k])) flags.push("reference_or_unapproved");
+    if (m.monsterContentStatus==="reference_only"||["ref","referenceOnly","referenceSummary","rulesSummary","pend","shadow","hb"].some(k => m[k])) flags.push("reference_or_unapproved");
     if (origin === "supplemental" && !m.ed && ed === "2024") flags.push("shared_legacy_edition_review");
     if (m.ed && m.ed !== "both" && m.ed !== ed) flags.push("explicit_edition_mismatch");
-    const entry = {edition:ed,source,name,page,origin,flags,mechanicalStatus:"unverified"};
+    const entry = {edition:ed,source,name,page,origin,flags,mechanicalStatus:"unverified",...(m.noPrintedActions?{noPrintedActions:m.noPrintedActions,xp:m.xp}:{}),...(m.monsterContentStatus?{contentStatus:m.monsterContentStatus}:{})};
     const pk = JSON.stringify([ed,source,name,page]);
     const nk = nameKey(ed,source,name);
     for (const [map,key] of [[byPrinting,pk],[byName,nk]]) {
