@@ -209,6 +209,26 @@ const server = http.createServer((req, res) => {
       ];
     });
     check("Wild Shape and legacy companion identities are stable across catalog reordering",formChecks.every(Boolean),JSON.stringify(formChecks));
+    const summonChecks=await p.evaluate(()=>{
+      const c={party:[{id:"caster",pcId:"fixture-summon-pc",name:"Caster"}],currentLevel:5};
+      const e={id:"fixture-enc",status:"Active",round:1,turn:"caster",pcInit:{caster:16},level:5,enemies:[{id:"enemy",name:"Owlbear",stat:"Owlbear",cr:3,ac:13,hp:59,max:59,init:10}]};
+      const cast={id:"fixture-cast",pcId:"fixture-summon-pc",spell:"Fixture Summon",edition:"2024",slot:4,concentration:null};
+      const m=summonTrackRecord(c,e,c.party[0],cast,{name:"Owlbear",ac:15,hp:40,rounds:10,confirm:true});
+      e.enemies.push(m);
+      const order=encOrder(c,e),math=encMath(c,e),before=combatSnapshot(e);
+      m.summoned.ended=true;
+      const ended=encOrder(c,e).every(x=>x.key!==m.id);
+      combatRecord(e,before,"Dismiss fixture summon");combatUndo(c,e);
+      return [
+        order.map(x=>x.key).join(",")==="caster,"+m.id+",enemy",
+        order[1].ally===true,
+        math.raw===xpOf(3)&&math.adj===xpOf(3),
+        fightMonster(m,c)===null,
+        ended,
+        !m.summoned.ended&&encOrder(c,e).some(x=>x.key===m.id)
+      ];
+    });
+    check("summon ally initiative, XP exclusion, no static substitution and dismissal undo",summonChecks.every(Boolean),JSON.stringify(summonChecks));
     check("no page errors", !errs.length, errs.join(" | "));
     await ctx.close();
   } catch (e) { console.error(e); fails++; }
