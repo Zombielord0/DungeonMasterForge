@@ -57,3 +57,30 @@ test("actual structured spell previews transfer exact form and casting statistic
  assert.equal(ctx.summonEncounterRoll({...d,hp:0},"attack"),null);
  assert.equal(ctx.summonEncounterRoll(m,"rend"),null);
 });
+
+
+test("class companion links use sheet HP, preserve instance identity and do not spend resources",()=>{
+ const hero={id:"companion-pc",used:{wild:1},subCompanions:{wildfire:{form:"fire",hp:12}}};
+ const party={id:"owner",pcId:hero.id},camp={party:[party]},e=enc();
+ ctx.PCS.roster.push(hero);
+ ctx.edOf=()=>"2014";
+ ctx.companionState=(c,key)=>c.subCompanions[key]?{name:"Wildfire Spirit",current:c.subCompanions[key].hp,hp:20,ac:13,pending:false}:null;
+ ctx.companionSetHP=(c,key,hp)=>{const s=c.subCompanions[key];if(!s)return false;s.hp=Math.max(0,Math.min(20,hp));if(!s.hp)delete c.subCompanions[key];return true;};
+ ctx.pcPersist=()=>{};
+ try{
+  const m=ctx.encounterCompanionRecord(camp,e,party,hero,"wildfire");
+  assert.equal(m.hp,12);assert.equal(m.max,20);assert.equal(m.ac,13);assert.equal(m.summoned.duringOwner,false);
+  assert.equal(hero.used.wild,1);assert.ok(hero.subCompanions.wildfire.encounterInstance);
+  e.enemies.push(m);assert.equal(ctx.encounterCompanionRecord(camp,e,party,hero,"wildfire"),null);
+  assert.equal(present(m,e,camp),true);
+  hero.subCompanions.wildfire.hp=9;assert.equal(present(m,e,camp),true);assert.equal(m.hp,9);
+  assert.equal(ctx.encounterCompanionHP(m,camp,4),true);assert.equal(hero.subCompanions.wildfire.hp,4);assert.equal(m.hp,4);
+  assert.equal(ctx.encounterCompanionHP(m,camp,0),true);assert.equal(present(m,e,camp),false);
+  hero.subCompanions.wildfire={form:"fire",hp:20};assert.equal(present(m,e,camp),false);
+  assert.equal(ctx.encounterCompanionHP(m,camp,10),false);
+  hero.subCompanions.primal={form:"land",hp:12};
+  const primal=ctx.encounterCompanionRecord(camp,enc(),party,hero,"primal");
+  assert.equal(primal.summoned.duringOwner,true);
+  assert.equal(present(primal,enc(),{party:[]}),false);
+ }finally{ctx.PCS.roster.pop();}
+});
