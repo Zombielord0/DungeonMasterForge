@@ -223,7 +223,7 @@ function coreElfTrance(c){
 }
 function tomeDormancyEligible(c){return tomeSpeciesTrait(c,"darakhul","Undead Vitality")||tomeSpeciesTrait(c,"gearforged","Construct Vitality");}
 function tomeDormant(c){return tomeDormancyEligible(c)&&!!c.tomeDormant&&!c.death?.dead;}
-function coreLongRestHours(c){return coreElfTrance(c)?4:revisedEberronSpecies(c,"warforged")||tomeDormancyEligible(c)?6:8;}
+function coreLongRestHours(c){return coreElfTrance(c)||revisedRavenloftSpecies(c,"reborn")?4:revisedEberronSpecies(c,"warforged")||tomeDormancyEligible(c)?6:8;}
 const LEGACY_MARK_CHECKS={
   "Mark of Warding":{feature:"Warder’s Intuition",skills:["Investigation"],tools:["Thieves' tools"]},
   "Mark of Shadow":{feature:"Cunning Intuition",skills:["Performance","Stealth"],tools:[]},

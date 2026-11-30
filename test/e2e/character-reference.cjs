@@ -2052,6 +2052,21 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(ravenloftMovementAudit))assert.ok(value,key);
     console.log("PASS revised Ravenloft Spider Climb, Feral Pounce and Howl");
+    const ravenloftEverlastingAudit=await page.evaluate(()=>{
+      const build=(id)=>{const ed="2024",race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="reference-rthw-species-"+id);return pcEnsure(generateCharacter({seed:"RTHW-EVERLASTING",ed,race,sub:"none",level:5,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      const r=build("reborn"),d=build("dhampir"),copy=pcEnsure(JSON.parse(JSON.stringify(r)));pcInvUpgrade(copy);copy.coins||={cp:0,sp:0,ep:0,gp:0,pp:0};
+      pcLevelTo(copy,6);
+      const causes=["dehydration","malnutrition","suffocation","other"].map(cause=>!!speciesConditionProtection(copy,"exhaustion",cause));
+      const sleep=["magicalSleep","other"].map(cause=>!!speciesConditionProtection(copy,"unconscious",cause));
+      const e={},who={t:"pc",id:"reborn-audit",pc:copy};
+      const blocked=fightAddCond({},e,who,{k:"exhaustion",cause:"suffocation"})===null&&fightAddCond({},e,who,{k:"unconscious",cause:"magicalSleep"})===null&&!e.pcConds;
+      return {hours:coreLongRestHours(copy),ordinary:coreLongRestHours(d),hint:rosterHTML(copy).includes("4h Everlasting"),causes,sleep,blocked,isolated:!speciesConditionProtection(d,"exhaustion","suffocation")&&!speciesConditionProtection(d,"unconscious","magicalSleep")};
+    });
+    assert.deepEqual(ravenloftEverlastingAudit.causes,[true,true,true,false]);
+    assert.deepEqual(ravenloftEverlastingAudit.sleep,[true,false]);
+    assert.deepEqual([ravenloftEverlastingAudit.hours,ravenloftEverlastingAudit.ordinary],[4,8]);
+    assert.ok(ravenloftEverlastingAudit.hint&&ravenloftEverlastingAudit.blocked&&ravenloftEverlastingAudit.isolated);
+    console.log("PASS revised Ravenloft Everlasting rest and cause-specific protections");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

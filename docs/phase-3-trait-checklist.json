@@ -3670,7 +3670,8 @@
           "name": "Spider Climb",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46325228041 (1dadce7), 54/54; ravenloftMovementAudit: climb speed equals current speed, Longstrider scaling and level-3 hands-free movement guidance; primary source verification outstanding."
         },
         {
           "name": "Trace of Undeath",
@@ -4107,13 +4108,15 @@
           "name": "Feral Pounce",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46325228041 (1dadce7), 54/54; ravenloftMovementAudit: slashing unarmed strike, species isolation, saved once-per-turn lockout and explicit next-turn reset; Shove resolution manual; primary source verification outstanding."
         },
         {
           "name": "Howl",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46325228041 (1dadce7), 54/54; ravenloftMovementAudit: Constitution and proficiency based DC, resource maximum and short/long rest recovery; targets and saving throws manual; primary source verification outstanding."
         },
         {
           "name": "Werewolf Instincts",
