@@ -57,7 +57,7 @@ function companionLevel(c,key){
   return level;
 }
 function legacyBeastOptions(){
-  bsLoad();return (BS.data["2014"]||[]).filter(m=>m.type==="beast"&&Number.isFinite(m.cr)&&m.cr<=0.25&&/^(tiny|small|medium)$/i.test(m.size||"")&&!m.referenceOnly&&!m.rulesSummary&&!m.pend&&m.ac>0&&m.hp>0).sort((a,b)=>a.n.localeCompare(b.n));
+  bsLoad();return (BS.data["2014"]||[]).filter(m=>m.type==="beast"&&Number.isFinite(m.cr)&&m.cr<=0.25&&/^(tiny|small|medium)$/i.test(m.size||"")&&!monsterReferenceOnly(m)&&m.ac>0&&m.hp>0).sort((a,b)=>a.n.localeCompare(b.n));
 }
 function companionForms(key){return key==="beast14"?legacyBeastOptions().map(m=>[m.id,m.n+" (CR "+m.cr+")"]):SUB_COMPANIONS[key].forms.map(x=>[x,x]);}
 function companionStats(c,key,form){
@@ -3723,7 +3723,7 @@ let wildExtraWait = false;
 function wildBeasts(c) {
   if (!extraMonstersReady && !wildExtraWait) { wildExtraWait = true; dmLoadExtraMonsters().then(ok => { wildExtraWait = false; if (ok && location.hash === "#roster" && rosterCur()) renderRosterMain(); }); }
   bsLoad(); const L = wildShapeLimit(c);
-  return BS.data[edOf(c) === "2014" ? "2014" : "2024"].filter(m => m.type === "beast" && m.cr <= L.cr && !(L.noFly && /fly/i.test(m.speed)) && !(L.noSwim && /swim/i.test(m.speed))).sort((a, b) => a.cr - b.cr || a.n.localeCompare(b.n));
+  return BS.data[edOf(c) === "2014" ? "2014" : "2024"].filter(m => !monsterReferenceOnly(m) && m.type === "beast" && m.cr <= L.cr && !(L.noFly && /fly/i.test(m.speed)) && !(L.noSwim && /swim/i.test(m.speed))).sort((a, b) => a.cr - b.cr || a.n.localeCompare(b.n));
 }
 function beastForm(id) {
   bsLoad(); const m = Object.values(BS.data).flat().find(x => x.id === id); if (!m) return null;
@@ -3745,21 +3745,29 @@ function beastForm(id) {
 /* ---- area effects: pick every creature caught in it; each gets its own damage roll and its own saving throw ---- */
 const AB_KEY = { str: "Str", dex: "Dex", con: "Con", int: "Int", wis: "Wis", cha: "Cha" };
 // a monster's saving throw bonus from its stat block (by its stat name), or null when the app doesn't know it
-function foeSaveBonus(m, ab, ed) {
+function foeSaveBonus(m, ab, ed, campaign) {
   bsLoad();
-  const want = String(m.stat || m.name || "").replace(/\s+\d+$/, "").toLowerCase(), base = String(m.name || "").replace(/\s+\d+$/, "").toLowerCase();
-  const find = L => L.find(x => x.n.toLowerCase() === want) || L.find(x => x.n.toLowerCase() === base);
-  const sb = find(BS.data[ed === "2014" ? "2014" : "2024"]) || find(BS.data[ed === "2014" ? "2024" : "2014"]); if (!sb) return null;
-  const listed = (sb.saves || []).find(x => x.startsWith(AB_KEY[ab] + " "));
-  if (listed) return +listed.split(" ")[1];
-  return mod(sb.scores[["str", "dex", "con", "int", "wis", "cha"].indexOf(ab)]);
+  const edition=m.statEdition||ed;
+  let sb;
+  if(campaign||m.statRef){
+    sb=fightMonster(m,campaign)?.mon;
+  }else{
+    const name=String(m.stat||m.name||"").replace(/\s+\d+$/,"").toLowerCase();
+    const matches=(BS.data[edition]||[]).filter(x=>x.n.toLowerCase()===name);
+    sb=matches.length===1?matches[0]:null;
+  }
+  if(!sb||monsterReferenceOnly(sb))return null;
+  const listed=(sb.saves||[]).find(x=>x.startsWith(AB_KEY[ab]+" "));
+  if(listed){const value=Number(listed.split(" ")[1]);return Number.isFinite(value)?value:null;}
+  const score=sb.scores?.[["str","dex","con","int","wis","cha"].indexOf(ab)];
+  return Number.isFinite(score)?mod(score):null;
 }
 function pcSaveBonus(p, ab) { return (p.mods || {})[ab] + ((p.saves || []).includes(ab) ? p.prof : 0) + itemSaveBonus(p); }
 // remembered between uses: separate rolls (default) or one shared roll
 const aoeShared = () => { try { return localStorage.getItem("dmforge.aoeShared") === "1"; } catch { return false; } };
 function aoeTargets(c, ed, includeSelf=false) {
   const T = actTargets(c), out = [];
-  T.foes.forEach(f => { const [, k, e, id] = f.id.split(":"), camp = Store.get(k), enc = camp && camp.encounters.find(x => x.id === e), m = enc && enc.enemies.find(x => x.id === id); if (m) out.push({ id: f.id, label: f.label, group: f.group, foe: m, ally: f.ally }); });
+  T.foes.forEach(f => { const [, k, e, id] = f.id.split(":"), camp = Store.get(k), enc = camp && camp.encounters.find(x => x.id === e), m = enc && enc.enemies.find(x => x.id === id); if (m) out.push({ id: f.id, label: f.label, group: f.group, foe: m, campaign:camp, ally: f.ally }); });
   T.pcs.filter(x => includeSelf||!x.self).forEach(x => out.push({ id: x.id, label: x.label, group: "Characters", pc: x.self?c:PCS.roster.find(p => "pc:" + p.id === x.id) }));
   return out;
 }
@@ -3783,7 +3791,7 @@ function aoeRoll() {
     const t = L.find(x => x.id === id), dmg = one || damageRoll();
     let save = null;
     if (R.save) {
-      const bonus = t.foe ? foeSaveBonus(t.foe, R.save, ed) : pcSaveBonus(t.pc, R.save), d20 = 1 + Math.floor(Math.random() * 20);
+      const bonus = t.foe ? foeSaveBonus(t.foe, R.save, ed, t.campaign) : pcSaveBonus(t.pc, R.save), d20 = 1 + Math.floor(Math.random() * 20);
       save = bonus === null ? { d20, bonus: null, ok: false, text: `${R.save.toUpperCase()} save: unknown bonus, d20 ${d20}` } : { d20, bonus, ok: d20 + bonus >= R.dc, text: `${R.save.toUpperCase()} save: ${d20} ${bonus < 0 ? "−" : "+"} ${Math.abs(bonus)} = ${d20 + bonus} vs DC ${R.dc}` };
     }
     return { id, name: t.foe ? t.foe.name : t.pc.name, dmg, save };
