@@ -132,7 +132,7 @@ function fightReset(c, e) {
 /* ---- what's filled in for you: the caster's DC and spells, and the spell's save, condition, timing and concentration ---- */
 function fightMonster(m, c) {
   const entry = campaignCreature(c, m.stat);
-  const stored = m.statEdition && entry?.ed !== m.statEdition ? null : entry;
+  const stored = m.statRef || (m.statEdition && entry?.ed !== m.statEdition) ? null : entry;
   if (stored && (!stored.ed || stored.ed === "custom")) {
     if (stored.statBlock) return { mon: stored.statBlock, ed: "custom" };
     if (stored.text) return { text: stored.text, ed: "custom" };
