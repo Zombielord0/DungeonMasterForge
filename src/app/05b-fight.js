@@ -236,6 +236,7 @@ function fightTypedFoeDamage(mon, amount, type, options={}) {
   if(!Number.isSafeInteger(amount)||amount<0)return null;
   if(!type)return amount; // existing manual entry is already adjusted
   if(!mon||!FIGHT_DAMAGE_TYPES.includes(type))return null;
+  if(mon.knownImmunity)return mon.knownImmunity.includes(type)?0:null;
   const immunity=fightDefenseTypes(mon.imm),resistance=fightDefenseTypes(mon.res),vulnerability=fightDefenseTypes(mon.vul);
   if(!immunity||!resistance||!vulnerability)return null;
   if(immunity.has(type))return 0;
@@ -691,6 +692,7 @@ document.addEventListener("click", e => {
     const k = $("#fcCond").value, ends = $("#fcEnds").value, ab = $("#fcAb").value, dc = parseInt($("#fcDC").value) || null, casterKey = $("#fcCaster").value, spell = $("#fcSpell").value.trim(), concOn = $("#fcConc").checked;
     const cause=$("#fcCause")?.value||"other",protection=w.t==="pc"&&speciesConditionProtection(w.pc,k,cause);
     if(protection){toast(protection);return;}
+    if(w.t==="foe"&&w.m.summoned&&encounterAllyRules(w.m,c)?.conditionImm.includes(k)){toast(w.name+" is immune to "+fightCondLabel(k)+".");return;}
     const caster = casterKey ? fightWho(c, en, casterKey) : null;
     const before = combatSnapshot(en), concentrationBefore = combatConcentrationSnapshot(c,en);
     let castId = null;
