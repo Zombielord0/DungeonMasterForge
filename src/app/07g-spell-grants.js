@@ -341,7 +341,10 @@ const grantedSpellStatus = (level, sources) => !level ? "Granted cantrip"
   : sources.every(g => g.ritualOnly) ? "Ritual spell" : sources.some(g => g.known) ? "Granted spell" : "Innate spell";
 const spellKey = (ed, name) => ed + "|" + name;
 function spellPreparationSources(c, name, ed = edOf(c), sp) {
-  return (c.prepared||[]).filter(p=>p.bookGrant&&p.ed===ed&&(sp?preparedMatchesSpell(p,sp,ed):p.n===name)).flatMap(p=>p.sources||[]);
+  // Legacy feature callers use display names, including SRD capitalization variants.
+  // Casting callers supply the actual printing and remain strictly identity-filtered.
+  const norm=n=>String(n).toLowerCase().replaceAll("’","'");
+  return (c.prepared||[]).filter(p=>p.bookGrant&&p.ed===ed&&(sp?preparedMatchesSpell(p,sp,ed):norm(p.n)===norm(name))).flatMap(p=>p.sources||[]);
 }
 function spellGrantLabel(source) {
   const type = { class: "Class", subclass: "Subclass", species: "Species", feat: "Feat" }[source.kind];
