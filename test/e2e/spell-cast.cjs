@@ -147,6 +147,38 @@ const server = http.createServer((req, res) => {
     check("reference shells blocked while explicit SRD links resolve",gates.refBlocked&&gates.canonical);
     check("lookup never silently substitutes another edition",gates.onlyEdition);
     check("normal spell and owning pending homebrew still work; others are blocked",gates.normalPlayable&&gates.rejected&&gates.owned);
+    const printings=await p.evaluate(()=>{
+      spLoad();
+      const c=pcEnsure(generateCharacter({seed:"PRINTING-TEST",ed:"2014",cls:"Wizard",level:15,race:"Human",bg:"Sage",subclass:"none"}));
+      const official=SP.data["2014"].find(s=>s.n==="Catapult"&&s.src==="xge");
+      const third=SP.data["2014"].find(s=>s.n==="Catapult"&&s.src==="deepm");
+      const legacy={ed:"2014",n:"Catapult",l:1};
+      const oldRecord=savedSpellRecord(legacy);
+      const sourceMatch=oldRecord===official&&spellCastBlocked(c,oldRecord,"2014");
+      const selected=togglePrep(c,third,"2014");
+      const entry=c.prepared.find(p=>p.n==="Catapult"&&!p.src);
+      const identity=entry?.catalogKey===spellCatalogKey(third)&&savedSpellRecord(entry)===third;
+      const copy=JSON.parse(JSON.stringify(entry));
+      const reload=savedSpellRecord(copy)===third;
+      const wrong={...third,src:"test-other-source"};
+      SP.data["2014"].push(wrong);
+      try{
+        const ambiguous=savedSpellRecord({ed:"2014",n:"Catapult",l:6})===null;
+        const distinct=togglePrep(c,wrong,"2014");
+        const both=c.prepared.filter(p=>p.n==="Catapult"&&!p.src).length===2;
+        c.prepared.push({ed:"2014",n:"Catapult",l:6,src:"Example grant",bookGrant:true,catalogKey:spellCatalogKey(wrong),sources:[{kind:"feat",name:"Example grant"}]});
+        const sources=spellPreparationSources(c,"Catapult","2014",third).length===0&&spellPreparationSources(c,"Catapult","2014",wrong).length===1;
+        const manual=manualPreparedSpells(c).some(p=>p.catalogKey===spellCatalogKey(third));
+        removePreparedEntry(c,preparedEntryKey(entry));
+        const remaining=c.prepared.some(p=>p.catalogKey===spellCatalogKey(wrong)&&!p.src)&&!c.prepared.some(p=>p.catalogKey===spellCatalogKey(third)&&!p.src);
+        return {sourceMatch,selected,identity,reload,ambiguous,distinct,both,sources,manual,remaining};
+      }finally{SP.data["2014"].pop();}
+    });
+    check("legacy spell level cannot silently select a same-name different-level printing",printings.sourceMatch,JSON.stringify(printings));
+    check("new published spell selection persists exact printing identity",printings.selected&&printings.identity&&printings.reload,JSON.stringify(printings));
+    check("same-name same-level ambiguous legacy entry is not resolved automatically",printings.ambiguous);
+    check("independent printings can be prepared, counted and removed separately",printings.distinct&&printings.both&&printings.manual&&printings.remaining,JSON.stringify(printings));
+    check("feature sources are isolated by exact spell printing",printings.sources);
     const sec = await p.evaluate(() => { const s = document.querySelector("#sec-spells"), a = document.querySelector("#sec-attacks"); return { slots: !!(s && s.querySelector(".slots [data-use]")), dc: !!(s && /Spell save DC/.test(s.textContent)), browse: !!(s && s.querySelector("[data-spells]")), atkSlots: !!(a && a.querySelector(".slots")), atkTitle: a && a.querySelector("h3").textContent }; });
     check("the slot tracker, spell DC and Browse are in the Spells box", sec.slots && sec.dc && sec.browse, JSON.stringify(sec));
     check("the Attacks box keeps just attacks", !sec.atkSlots && sec.atkTitle === "Attacks", JSON.stringify(sec));
