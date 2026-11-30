@@ -242,6 +242,32 @@ const server = http.createServer((req, res) => {
     });
     check("fixed core grant contracts resolve every supported edition printing",fixedCore.missing.length===0,JSON.stringify(fixedCore.missing));
     check("fixed grant core binding ignores earlier homonyms from homebrew and supplemental catalogs",fixedCore.stable);
+    const fixedTracks=await p.evaluate(()=>{
+      spLoad();
+      const missing=[];
+      for(const [ed,table] of Object.entries(FIXED_TRACK_PRINTINGS))for(const [name,[canonical,level,book]] of Object.entries(table)){
+        const row=constrainedGrantSpell(ed,canonical,level,book);
+        if(!row||row.hb||row.l!==level||(row.src||"srd")!==book)missing.push({ed,name,canonical,level,book});
+      }
+      const results=[];
+      for(const ed of ["2014","2024"]){
+        const rows=SP.data[ed],core=constrainedGrantSpell(ed,"Fireball",3,"srd");
+        const fake={...core,src:"test-foreign-fireball"};
+        rows.unshift(fake);
+        try{
+          const c=pcEnsure(generateCharacter({seed:"FIXED-DOMAIN-"+ed,ed,cls:"Cleric",subclass:"Light Domain",level:5,race:"Human",bg:"Acolyte"}));
+          syncGrantedSpells(c);
+          const grant=c.prepared.find(p=>p.bookGrant&&p.n==="Fireball"&&p.sources?.some(s=>s.name==="Light Domain"));
+          results.push({ed,exact:!!grant&&grant.catalogKey===spellCatalogKey(core)&&savedSpellRecord(grant)===core});
+        }finally{rows.shift();}
+      }
+      const aliases=fixedTrackContract("2014","Nystul's Magic Aura")?.[0]==="Arcanist's Magic Aura"&&fixedTrackContract("2024","Branding Smite")?.[0]==="Shining Smite";
+      return {missing,results,aliases};
+    });
+    check("fixed track metadata matches the emitted catalog by edition, source and level",fixedTracks.missing.length===0,JSON.stringify(fixedTracks.missing));
+    check("generated Light Domain grants ignore a same-name supplemental spell in both editions",fixedTracks.results.every(x=>x.exact),JSON.stringify(fixedTracks.results));
+    check("legacy and revised spell aliases retain their canonical printing contracts",fixedTracks.aliases);
+
 
 
     const sec = await p.evaluate(() => { const s = document.querySelector("#sec-spells"), a = document.querySelector("#sec-attacks"); return { slots: !!(s && s.querySelector(".slots [data-use]")), dc: !!(s && /Spell save DC/.test(s.textContent)), browse: !!(s && s.querySelector("[data-spells]")), atkSlots: !!(a && a.querySelector(".slots")), atkTitle: a && a.querySelector("h3").textContent }; });
