@@ -68,3 +68,37 @@ export function addSrdAccessoryChargeContracts(items){
  }
  return out;
 }
+
+
+// Phase 7: only intact edition-specific SRD archive records.
+// A once-per-dawn ability uses a single-use pool; at-will spells cost zero.
+const staffRodSpecs=ed=>({
+ "Staff of Withering":{cat:"Staff",maxCharges:3,dice:3,add:0,chargeActions:{"Confirmed quarterstaff hit: extra 2d10 necrotic; Constitution DC 15":1}},
+ "Rod of Alertness":{cat:"Rod",maxCharges:1,dice:0,add:1,chargeActions:{"Protective Aura (10 minutes)":1},spellChargeCosts:{"Detect Evil and Good":0,"Detect Magic":0,"Detect Poison and Disease":0,"See Invisibility":0}},
+ "Rod of Rulership":{cat:"Rod",maxCharges:1,dice:0,add:1,chargeActions:{"Command obedience (Wisdom DC 15; up to 8 hours)":1}},
+ ...(ed==="2014"?{
+  "Staff of Fire":{cat:"Staff",maxCharges:10,dice:6,add:4,lastChargeVanish:true,spellChargeCosts:{"Burning Hands":1,Fireball:3,"Wall of Fire":4}},
+  "Staff of Frost":{cat:"Staff",maxCharges:10,dice:6,add:4,lastChargeVanish:true,spellChargeCosts:{"Cone of Cold":5,"Fog Cloud":1,"Ice Storm":4,"Wall of Ice":4}},
+  "Staff of Healing":{cat:"Staff",maxCharges:10,dice:6,add:4,lastChargeVanish:true,spellChargeCosts:{...spellLevels("Cure Wounds",1,4),"Lesser Restoration":2,"Mass Cure Wounds":5}},
+  "Staff of Swarming Insects":{cat:"Staff",maxCharges:10,dice:6,add:4,lastChargeVanish:true,spellChargeCosts:{"Giant Insect":4,"Insect Plague":5},chargeActions:{"Insect Cloud (10 minutes)":1}}
+ }:{})
+});
+export function addSrdStaffRodChargeContracts(items){
+ const out={...items};
+ for(const ed of ["2014","2024"]){
+  const specs=staffRodSpecs(ed),rows=items[ed].mi;
+  for(const [name,spec] of Object.entries(specs)){
+   const found=rows.filter(x=>x.n===name&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary),rules=found[0]?.d||"";
+   const valid=spec.maxCharges===1?/again until the next dawn/i.test(rules):
+    new RegExp("\\b"+spec.maxCharges+" charges\\b","i").test(rules)&&new RegExp("regains? 1d"+spec.dice+(spec.add?"\\s*\\+\\s*"+spec.add:"")+"\\s+expended charges daily at dawn","i").test(rules);
+   if(found.length!==1||!new RegExp("^"+spec.cat+"\\b","i").test(found[0].type)||!valid||
+      (spec.lastChargeVanish&&!/last charge[\s\S]*?on a 1,[\s\S]*?(destroy|vanish)/i.test(rules)))throw Error("SRD staff/rod charge source mismatch: "+ed+" "+name);
+  }
+  out[ed]={...items[ed],mi:rows.map(x=>{
+   if(x.src||!Object.hasOwn(specs,x.n))return x;
+   const {cat,dice,add,...contract}=specs[x.n];
+   return {...x,cat,...contract,chargeRecharge:{at:"dawn",dice,add}};
+  })};
+ }
+ return out;
+}
