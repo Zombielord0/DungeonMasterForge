@@ -87,6 +87,42 @@ const server = http.createServer((req, res) => {
     check("revised prepared feat ritual uses its own ability and is eligible for Quick Ritual",
       ritualCases.revisedOpts.includes("ritual")&&ritualCases.revisedAbility==="cha"&&ritualCases.quickPrepared===1,JSON.stringify(ritualCases));
     check("innate-only grant does not confer ritual entitlement",!ritualCases.innateOpts.includes("ritual"));
+    const books=await p.evaluate(()=>{
+      const make=(ed,cls,level,subclass="none")=>pcEnsure(generateCharacter({seed:"BOOK-"+ed+cls+level,ed,cls,level,subclass,race:"Human",bg:"Sage"}));
+      const barb=["2014","2024"].flatMap(ed=>[3,9,10].map(level=>{
+        const c=make(ed,"Barbarian",level,ed==="2014"?"Path of the Totem Warrior":"Path of the Wild Heart");
+        syncGrantedSpells(c);
+        const names=["Beast Sense","Speak with Animals","Commune with Nature"];
+        return {ed,level,grants:names.map(n=>spellPreparationSources(c,n,ed).some(g=>g.ritualOnly)),options:castOpts(c,spellOf(ed,"Speak with Animals"),ed).map(o=>o[0])};
+      }));
+      const w=make("2014","Warlock",5);w.choices={...(w.choices||{}),"Pact Boon":["tome"],"Eldritch Invocations":["book"]};
+      w.prepared=[];
+      const initial=ritualBookOptions(w,"ancient").map(o=>o[0]);
+      w.choices["Ancient Secrets Initial"]=["Detect Magic","Find Familiar","Comprehend Languages"];
+      const copy=ritualBookOptions(w,"ancient",true);
+      w.choices["Ancient Secrets Copies"]=["Water Breathing","Commune with Nature","Detect Magic"];
+      syncGrantedSpells(w);
+      const granted=w.prepared.filter(p=>p.sources?.some(g=>g.feature==="Book of Ancient Secrets")).map(p=>p.n);
+      const ritual=castOpts(w,spellOf("2014","Find Familiar"),"2014").map(o=>o[0]);
+      const caster=spellCaster(w,spellOf("2014","Find Familiar"),"ritual","2014");
+      w.choices["Eldritch Invocations"]=[];syncGrantedSpells(w);
+      const removed=!w.prepared.some(p=>p.sources?.some(g=>g.feature==="Book of Ancient Secrets"));
+      const f=make("2014","Fighter",5);
+      f.feats=[...(f.feats||[]),{f:"Feat: Ritual Caster"}];
+      f.choices={...(f.choices||{}),"Feat spell list: Ritual Caster":["Wizard"],"Feat spells: Ritual Caster":["Detect Magic","Find Familiar"],"Ritual Caster Copies":["Water Breathing","Commune with Nature"]};
+      syncGrantedSpells(f);
+      const feat=spellPreparationSources(f,"Water Breathing","2014").some(g=>g.ritualOnly&&g.ritualBook);
+      const invalidFeat=!ritualBookSelections(f,"feat",true).includes("Commune with Nature");
+      return {barb,initial,copy,granted,ritual,caster,removed,feat,invalidFeat};
+    });
+    check("both Barbarian ritual subclasses grant spells at their own class levels",
+      books.barb.every(x=>x.grants[0]&&x.grants[1]&&x.grants[2]===(x.level>=10)&&x.options.join(",")==="ritual"),JSON.stringify(books.barb));
+    check("Ancient Secrets has two initial rituals and level-capped optional copies",
+      books.initial.includes("Find Familiar")&&books.granted.includes("Detect Magic")&&books.granted.includes("Find Familiar")&&books.granted.includes("Water Breathing")&&!books.granted.includes("Comprehend Languages")&&!books.granted.includes("Commune with Nature"),JSON.stringify(books));
+    check("copied ritual displays transcription expense and time",books.copy.some(o=>o[0]==="Water Breathing"&&o[1].includes("150 GP")&&o[1].includes("6 h")));
+    check("Ancient Secrets ritual-only casting uses Charisma and book guidance",books.ritual.join(",")==="ritual"&&books.caster.ab==="cha"&&books.caster.ritualBook);
+    check("removing invocation removes its spells",books.removed);
+    check("legacy Ritual Caster copies respect selected class and level",books.feat&&books.invalidFeat,JSON.stringify(books));
     const sec = await p.evaluate(() => { const s = document.querySelector("#sec-spells"), a = document.querySelector("#sec-attacks"); return { slots: !!(s && s.querySelector(".slots [data-use]")), dc: !!(s && /Spell save DC/.test(s.textContent)), browse: !!(s && s.querySelector("[data-spells]")), atkSlots: !!(a && a.querySelector(".slots")), atkTitle: a && a.querySelector("h3").textContent }; });
     check("the slot tracker, spell DC and Browse are in the Spells box", sec.slots && sec.dc && sec.browse, JSON.stringify(sec));
     check("the Attacks box keeps just attacks", !sec.atkSlots && sec.atkTitle === "Attacks", JSON.stringify(sec));
