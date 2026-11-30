@@ -116,3 +116,36 @@ test("initiative reroll preserves remaining summon rounds and cannot revive expi
  assert.equal(e.enemies[3].summoned.endRound,11);
  assert.equal(e.enemies[4].summoned.endRound,12);
 });
+
+
+test("SRD dragon saves and defenses are edition- and source-specific",()=>{
+ const m={hp:50,summoned:{edition:"2024",source:"",spell:"Summon Dragon",slot:5,stats:{form:"Dragon"}}};
+ assert.equal(ctx.encounterAllySaveBonus(m,null,"str"),4);
+ assert.equal(ctx.encounterAllySaveBonus(m,null,"con"),3);
+ assert.equal(ctx.encounterAllySaveBonus(m,null,"int"),0);
+ assert.equal(ctx.encounterAllySaveBonus(m,null,"invalid"),null);
+ const profile=ctx.encounterAllyDamageProfile(m,null);
+ assert.deepEqual(Array.from(profile.res),["acid","cold","fire","lightning","poison"]);
+ assert.deepEqual(Array.from(profile.conditionImm),["charmed","frightened","poisoned"]);
+ for(const change of [{edition:"2014"},{source:"phb-2024"},{slot:4},{spell:"Summon Beast"},{ended:true},{stats:null}]){
+  const bad={...m,summoned:{...m.summoned,...change}};
+  assert.equal(ctx.encounterAllyDamageProfile(bad,null),null);
+  assert.equal(ctx.encounterAllySaveBonus(bad,null,"str"),null);
+ }
+});
+test("sheet-linked companion saves use owner proficiency only where the contract grants it",()=>{
+ const original=ctx.encounterCompanionState;
+ const m={summoned:{companion:"primal",edition:"2024"}};
+ const mock=(key,form="land")=>ctx.encounterCompanionState=()=>({key,pc:{prof:3},stats:{scores:[14,14,15,8,14,11],form}});
+ try{
+  mock("primal");assert.equal(ctx.encounterAllySaveBonus(m,null,"str"),5);assert.equal(ctx.encounterAllySaveBonus(m,null,"int"),2);
+  mock("steel");assert.equal(ctx.encounterAllySaveBonus(m,null,"str"),2);assert.equal(ctx.encounterAllySaveBonus(m,null,"dex"),5);
+  mock("steel24");assert.equal(ctx.encounterAllySaveBonus(m,null,"cha"),3);
+  assert.deepEqual(Array.from(ctx.encounterAllyDamageProfile(m,null).imm),["poison"]);
+  mock("homunculus");assert.equal(ctx.encounterAllySaveBonus(m,null,"dex"),5);assert.equal(ctx.encounterAllySaveBonus(m,null,"con"),2);
+  mock("wildfire");assert.equal(ctx.encounterAllySaveBonus(m,null,"dex"),null);assert.deepEqual(Array.from(ctx.encounterAllyDamageProfile(m,null).imm),["fire"]);
+  mock("drake","cold");assert.deepEqual(Array.from(ctx.encounterAllyDamageProfile(m,null).knownImmunity),["cold"]);
+  mock("beast14");assert.equal(ctx.encounterAllyDamageProfile(m,null),null);assert.equal(ctx.encounterAllySaveBonus(m,null,"str"),null);
+  ctx.encounterCompanionState=()=>null;assert.equal(ctx.encounterAllyRules(m,null),null);
+ }finally{ctx.encounterCompanionState=original;}
+});
