@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-11-30-open-subclass-spell-printings", date:"2026-11-30", title:"Supplemental subclass spell grant identity", go:"roster", items:[
+    "Reviewed supplemental spell tables now bind granted spells to the catalog source and declared spell level, rather than substituting unrelated same-name spells.",
+    "Unresolved spells remain non-playable references; spell unlocks and existing feature restrictions are preserved."] },
   { id: "2026-11-30-wow-dynamic-spell-printings", date: "2026-11-30", title: "Warcraft spell grant source identity", go: "roster", items: [
     "Death Knight, Demon Hunter and Evoker spell tracks now bind their existing spells to verified catalog sources and spell levels instead of picking unrelated same-name spells.",
     "Unindexed grants require review; existing incomplete spell rules remain non-playable."] },

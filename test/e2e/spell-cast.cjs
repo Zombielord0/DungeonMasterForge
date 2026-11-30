@@ -267,6 +267,24 @@ const server = http.createServer((req, res) => {
     check("fixed track metadata matches the emitted catalog by edition, source and level",fixedTracks.missing.length===0,JSON.stringify(fixedTracks.missing));
     check("generated Light Domain grants ignore a same-name supplemental spell in both editions",fixedTracks.results.every(x=>x.exact),JSON.stringify(fixedTracks.results));
     check("legacy and revised spell aliases retain their canonical printing contracts",fixedTracks.aliases);
+    const openGrantAudit=await p.evaluate(()=>{
+      spLoad();const missing=[];let checked=0,unresolved=0;
+      for(const ed of ["2014","2024"])for(const [key,contract] of Object.entries(OPEN_SUBCLASS_GRANT_PRINTINGS[ed])){
+        if(!contract){unresolved++;continue;}
+        checked++;
+        const row=constrainedGrantSpell(ed,...contract);
+        if(!row||row.hb||(row.src||"srd")!==contract[2]||row.l!==contract[1])missing.push([ed,key,contract]);
+      }
+      const alias=openSubclassGrantContract("2024","toh","Branding Smite",2);
+      const native=alias&&constrainedGrantSpell("2024",...alias);
+      const rows=SP.data["2024"];if(!native)return {missing,checked,unresolved,alias:false,isolation:false};
+      rows.unshift({...native,src:"test-open-grant-homonym"});
+      try{return {missing,checked,unresolved,alias:alias[0]==="Shining Smite",bloodbound:openSubclassGrantContract("2014","toh","Bloodbound",1)===null,isolation:constrainedGrantSpell("2024",...alias)===native};}
+      finally{rows.shift();}
+    });
+    check("supplemental subclass grant printings match the emitted edition and spell level",openGrantAudit.checked===364&&openGrantAudit.unresolved===2&&openGrantAudit.missing.length===0&&openGrantAudit.alias&&openGrantAudit.bloodbound,JSON.stringify(openGrantAudit));
+    check("supplemental subclass spell printing excludes injected unrelated homonym",openGrantAudit.isolation);
+
     const wowDynamicGrants=await p.evaluate(()=>{
       spLoad();
       const missing=Object.entries(WOW_DYNAMIC_GRANT_PRINTINGS).filter(([name,[canonical,level,book]])=>{
