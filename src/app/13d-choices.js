@@ -861,6 +861,7 @@ function pcRest(c, kind) {
   delete c.tomeChargeTurn;
   delete c.rthwPounceTurn;
   delete c.rthwBiteBonus;
+  if(c.conc?.spell==="Flame Blade"&&c.conc.coldFireBlade){delete c.conc;delete c.concCheck;}
   delete c.arcaneShotUsedThisTurn;
   delete c.soulCleaveThisTurn;
   delete c.psiPending; // an unresolved check or attack cannot carry across a rest

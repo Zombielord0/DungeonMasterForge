@@ -3684,7 +3684,8 @@
           "name": "Vampiric Bite",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46328632701 (3da0905), 54/54 including test:character-reference on first attempt; ravenloftBite audit: attack damage and ability, eligible-target confirmation, healing, bonus consumption on checks not saves, isolation and long-rest recharge; target defenses and one-minute expiry manual; primary sourcebook verification outstanding."
         },
         {
           "name": "Damage resistances",
@@ -4040,7 +4041,8 @@
           "name": "Eerie Token",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46328632701 (3da0905), 54/54 including test:character-reference on first attempt; Hexblood audit: independent spell grants and resources, token creation, persistence, messaging, viewing, destruction, incapacitation and long-rest recovery; range and elapsed game time manual; primary sourcebook verification outstanding."
         }
       ]
     },
@@ -4243,7 +4245,8 @@
           "name": "Strange Endurance",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46328632701 (3da0905), 54/54 including test:character-reference on first attempt; Reborn endurance audit: eligible resistance choice, readiness, persistence, change/removal, independent resistance and species isolation; primary sourcebook verification outstanding."
         }
       ]
     },
