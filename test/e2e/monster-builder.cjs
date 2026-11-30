@@ -245,6 +245,26 @@ const server = http.createServer((req, res) => {
       ];
     });
     check("TV displays shared-turn allies without extra turns or private HP",allyTV.every(Boolean),JSON.stringify(allyTV));
+    const allyDefenseChecks=await p.evaluate(()=>{
+      const c={party:[{id:"owner",pcId:"fixture-dragon",name:"Owner"}]},e={status:"Active",round:1,turn:"dragon",enemies:[]};
+      const m={id:"dragon",name:"Draconic Spirit",hp:50,max:50,statEdition:"2024",summoned:{ownerId:"owner",pcId:"fixture-dragon",edition:"2024",source:"",spell:"Summon Dragon",slot:5,stats:{form:"Dragon"}}};
+      e.enemies.push(m);const w=fightWho(c,e,"foe:dragon"),profile=fightCreatureDamageProfile(m,c);
+      const blocked=fightAddCond(c,e,w,{k:"frightened",ends:"removed"});
+      const allowed=fightAddCond(c,e,w,{k:"restrained",ends:"saveEnd",save:{ab:"dex",dc:15}});
+      const spec=fightSaveSpec(c,e,{who:w.key,type:"save",condId:allowed.id});
+      return [
+        fightTypedFoeDamage(profile,9,"fire")===4,
+        fightTypedFoeDamage(profile,9,"force")===9,
+        fightMixedFoeDamage(profile,[{type:"fire",amount:9},{type:"force",amount:5}])===9,
+        fightTypedFoeDamage({knownImmunity:["cold"]},10,"cold")===0,
+        fightTypedFoeDamage({knownImmunity:["cold"]},10,"fire")===null,
+        blocked===null&&e.enemies[0].conds.every(x=>x.k!=="frightened"),
+        allowed.k==="restrained"&&spec.bonus===2&&spec.state.dis.includes("restrained"),
+        foeSaveBonus(m,"con","2014",c)===3,
+        fightCreatureDamageProfile({...m,summoned:{...m.summoned,spell:"Summon Beast"}},c)===null
+      ];
+    });
+    check("supported ally damage and saves fail closed for unverified mechanics",allyDefenseChecks.every(Boolean),JSON.stringify(allyDefenseChecks));
     check("no page errors", !errs.length, errs.join(" | "));
     await ctx.close();
   } catch (e) { console.error(e); fails++; }
