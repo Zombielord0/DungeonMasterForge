@@ -2272,6 +2272,26 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(phase4PrerequisiteAudit))assert.ok(value,"Phase 4 "+key);
     console.log("PASS Phase 4 prerequisite, armor training and background edition isolation");
+    const phase4SourcePrerequisiteAudit=await page.evaluate(()=>{
+      const build=(cls,ed="2024")=>pcEnsure(generateCharacter({seed:"PHASE4-SOURCE-PREREQ",ed,race:"Human",sub:"none",cls,bg:ed==="2024"?"Soldier":"Soldier",level:4,subclass:"none",bonus:"fixed"}));
+      const fighter=build("Fighter"),wizard=build("Wizard"),warlock=build("Warlock"),legacy=build("Fighter","2014");
+      const block=(c,n)=>featBlock(featInfo(edOf(c),n),c,c.scores,totalLv(c));
+      const featureGate=!!block(fighter,"Spellfire Adept")&&!block(wizard,"Spellfire Adept")&&!block(warlock,"Spellfire Adept");
+      fighter.bonusFeats=[...fighter.bonusFeats||[],{n:"Spellfire Spark"}];
+      const alternateFeat=!block(fighter,"Spellfire Adept");
+      fighter.bonusFeats=[{n:"Magic Initiate"}];
+      const coreSource=!block(fighter,"Magic Connoisseur")&&featOwnedRequirement(fighter,new Set(["magic initiate"]),"magic initiate|xphb")&&!featOwnedRequirement(legacy,new Set(["magic initiate"]),"magic initiate|xphb");
+      fighter.bonusFeats=[{n:"Mark of Healing"}];
+      const aliases=!block(fighter,"Greater Mark of Healing")&&!block(fighter,"Potent Dragonmark")&&!!block(fighter,"Mark of Detection");
+      const collision={kind:"feat",name:"Mark of Healing",ed:"2024",group:"o",desc:"Test-only same-name homebrew"};
+      HB.list.push(collision);
+      let isolated;
+      try{isolated=!!block(fighter,"Greater Mark of Healing")&&!!block(fighter,"Potent Dragonmark")&&!block(fighter,"Mark of Detection");}
+      finally{HB.list.splice(HB.list.indexOf(collision),1);}
+      return {featureGate,alternateFeat,coreSource,aliases,isolated};
+    });
+    for(const [key,value] of Object.entries(phase4SourcePrerequisiteAudit))assert.ok(value,"Phase 4 source prerequisite "+key);
+    console.log("PASS Phase 4 source-qualified feat and class-feature prerequisites");
     const phase4BackgroundAudit=await page.evaluate(()=>{
       const build=(ed,bg,cls="Fighter")=>pcEnsure(generateCharacter({seed:"PHASE4-BACKGROUND",ed,race:ed==="2014"?"Dwarf":"Human",sub:ed==="2014"?"Hill Dwarf":"none",cls,bg,level:1,subclass:"none",bonus:"fixed"}));
       const base=Object.fromEntries(AB.map(a=>[a,15])),sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
