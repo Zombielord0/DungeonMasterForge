@@ -2,6 +2,7 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  {id:"2026-11-29-six-standard-dragonmarks",date:"2026-11-29",title:"All twelve standard Dragonmarks addressed",go:"roster",items:["Making, Passage, Scribing, Sentinel, Shadow and Warding gain source-bound spell grants, intuition checks and expanded class lists. Passage adds Speed; Sentinel tracks protective reactions."]},
   { id: "2026-11-29-summon-stat-transfer", date: "2026-11-29", title: "Summon form stat transfer", go: "tracker", items: [
     "Choose the summon form after a supported cast to transfer its calculated AC, maximum HP, attack modifier and save DC into the encounter.",
     "Roll spell attacks and supported dragon damage from the fight window. Expired summons are excluded from encounter-linked map tokens. Resolve damage application and conditional effects manually."] },

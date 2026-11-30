@@ -161,7 +161,7 @@ function luckyApplyNext(c,kind,S){
 function revisedDragonmarkCheck(c,kind,ab,o={}){
  if(kind!=="check")return null;
  for(const n of Object.keys(REVISED_DRAGONMARKS)){const mark=revisedDragonmarkDefinition(c,n);if(!mark)continue;
-   if(mark.skills.includes(o.skill)&&SKILLS[o.skill]===ab||mark.tools.some(t=>String(t).toLowerCase()===String(o.markTool||"").toLowerCase()))return mark;
+   if(mark.skills.includes(o.skill)&&SKILLS[o.skill]===ab||mark.tools.some(t=>featTrainingName(t)===featTrainingName(o.markTool))||mark.artisanTools&&ARTISAN.some(t=>featTrainingName(t)===featTrainingName(o.markTool)))return mark;
  }
  return null;
 }

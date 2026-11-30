@@ -447,6 +447,7 @@ function pcSpeed(c, A) {
   if (+c.hbSpeed) add("homebrew", +c.hbSpeed);
   if (featTaken(c, "Mobile")) add("Mobile", 10);
   if (featTaken(c, "Speedy")) add("Speedy", 10);
+  if(revisedDragonmarkDefinition(c,"Mark of Passage"))add("Courier's Speed",5);
   if (ed==="2024"&&featTaken(c, "Boon of Speed")) add("Boon of Speed", 30);
   add("Aura of Alacrity", subBonusOf(c).speed);
   if (A.speedPen) add("heavy armor without the Strength", -A.speedPen);

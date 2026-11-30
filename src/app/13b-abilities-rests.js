@@ -1178,6 +1178,7 @@ function pcResources(c) {
   if (tr("Healing Hands")||tr("Healing Hands (2014)")) add("hhands", "Healing Hands", 1, "long");
   if (tr("Relentless Endurance")) add("relent", "Relentless Endurance", 1, "long");
   if(legacyMarkChecks(c)&&c.sub==="Mark of Sentinel")add("vigilantGuardian","Vigilant Guardian",1,"long");
+  if(revisedDragonmarkDefinition(c,"Mark of Sentinel"))add("vigilantGuardian","Vigilant Guardian",prof,"long");
   if(isTomeElf(c,"Eladrin"))add("eladrinFeyStep","Fey Step",1,"short");
   if(isTomeElf(c,"Shadar-kai"))add("ravenQueenBlessing",RAVEN_QUEEN_BLESSING,1,"long");
   for(const [name,spec] of Object.entries(SPECIES_FORMS))if(speciesFormAvailable(c,name))add(spec.resource,name,spec.uses?.(c)??1,spec.recharge||"long");
@@ -1242,8 +1243,10 @@ function pcAbilities(c) {
   const able=!c.death?.dead&&!COND_INCAP.some(k=>condOn(c,k));
   for(const name of Object.keys(REVISED_DRAGONMARKS)){
     const mark=revisedDragonmarkDefinition(c,name);if(!mark)continue;
-    add(mark.feature,"On qualifying check","Add 1d4 to "+mark.skills.join(" or ")+(mark.tools.length?" or "+mark.tools.join(", ")+" checks":" checks")+". Matching skill rolls apply the bonus automatically; tool checks require the corresponding tool context.",null,"Feat · "+name);
+    add(mark.feature,"On qualifying check","Add 1d4 to "+mark.skills.join(" or ")+(mark.artisanTools?" or artisan's tools checks":mark.tools.length?" or "+mark.tools.join(", ")+" checks":" checks")+". Matching skill rolls apply the bonus automatically; tool checks require the corresponding tool context.",null,"Feat · "+name);
     if(mark.resistance)add("Storm's Boon","Passive","Resistance to lightning damage.",null,"Feat · "+name);
+    if(mark.speed)add("Courier's Speed","Passive","Speed increases by 5 feet.",null,"Feat · "+name);
+    if(mark.guardian&&able)add("Vigilant Guardian","Reaction","Confirm a visible creature within 5 feet was hit by an attack roll and your reaction is available. Exchange positions and take the hit yourself; resolve damage manually.", "vigilantGuardian","Feat · "+name);
     if(name==="Mark of Handling"&&TLV>=3)add("Monstrous Connections","When casting Animal Friendship or Speak with Animals","Monstrosities with Intelligence 3 or lower are also eligible targets. Confirm eligibility with the DM.",null,"Feat · "+name);
     if(!revisedDragonmarkAbility(c,name))add(name+" spellcasting","Character creation","Select Intelligence, Wisdom or Charisma in Features to enable the mark's spell grants.",null,"Feat · "+name);
   }

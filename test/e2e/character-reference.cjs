@@ -2660,6 +2660,36 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(phase4AdditionalDragonmarkAudit))assert.ok(value,"Phase 4 additional Dragonmark "+key);
     console.log("PASS Phase 4 Finding, Handling, Healing and Hospitality");
+    const phase4StandardDragonmarkAudit=await page.evaluate(()=>{
+      const make=(bg,level=1)=>pcEnsure(generateCharacter({seed:"PHASE4-OTHER-MARKS",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg,level,bonus:"fixed"}));
+      const cases=[
+        ["House Cannith Heir","Mark of Making","Magic Weapon","Mending",null,"Arcana","int","Identify",1],
+        ["House Orien Heir","Mark of Passage","Misty Step",null,null,"Athletics","str","Jump",1],
+        ["House Sivis Heir","Mark of Scribing","Comprehend Languages","Message","Magic Mouth","History","int","Sending",3],
+        ["House Deneith Heir","Mark of Sentinel","Shield",null,null,"Insight","wis","Warding Bond",2],
+        ["House Phiarlan Heir","Mark of Shadow","Invisibility","Minor Illusion",null,"Stealth","dex","Darkness",2],
+        ["House Kundarak Heir","Mark of Warding","Alarm",null,"Arcane Lock","Investigation","int","Sanctuary",1]
+      ];
+      const results={};for(const [bg,name,first,can,later,skill,ab,expanded,l] of cases){
+        const c=make(bg),own=(p)=>p.sources?.some(s=>s.name===name&&s.ab==="wis");
+        c.choices={...c.choices,["Feat casting ability: "+name]:["wis"]};syncGrantedSpells(c);
+        const spell=c.prepared.find(p=>p.n===first&&own(p)),key=spell?.sources?.find(s=>s.name===name)?.free;
+        const grant=!!key&&pcResources(c).some(r=>r.key===key&&r.max===1)&&(!can||c.prepared.some(p=>p.n===can&&own(p)))&&(!later||!c.prepared.some(p=>p.n===later&&own(p)));
+        const check=!!revisedDragonmarkCheck(c,"check",ab,{skill})&&!revisedDragonmarkCheck(c,"save",ab,{skill});
+        const ext=revisedDragonmarkListEligible(c,{n:expanded,l},"2024")&&!c.prepared.some(p=>p.n===expanded&&p.bookGrant);
+        const h=make(bg,3);h.choices={...h.choices,["Feat casting ability: "+name]:["wis"]};syncGrantedSpells(h);
+        const unlocked=!later||h.prepared.some(p=>p.n===later&&own(p)&&p.sources.some(s=>s.free));
+        results[name]=grant&&check&&ext&&unlocked;
+      }
+      const making=make("House Cannith Heir"),passage=make("House Orien Heir"),sentinel=make("House Deneith Heir",5);
+      results.artisan=!!revisedDragonmarkCheck(making,"check","dex",{markTool:"Smith’s Tools"})&&!revisedDragonmarkCheck(making,"check","dex",{markTool:"Disguise Kit"});
+      const withMark=pcSpeed(passage).speed;passage.feats=passage.feats.filter(x=>!x.f.startsWith("Feat: Mark of Passage"));results.speed=withMark-pcSpeed(passage).speed===5;
+      const resource=pcResources(sentinel).find(x=>x.key==="vigilantGuardian");const used=actRun(sentinel,"Vigilant Guardian","confirm");results.guardian=resource?.max===sentinel.prof&&!!used&&sentinel.used.vigilantGuardian===1;
+      pcRest(sentinel,"short");const short=sentinel.used.vigilantGuardian===1;pcRest(sentinel,"long");results.guardianRest=short&&!sentinel.used.vigilantGuardian;
+      return results;
+    });
+    for(const [key,value] of Object.entries(phase4StandardDragonmarkAudit))assert.ok(value,"Phase 4 standard Dragonmark "+key);
+    console.log("PASS Phase 4 remaining six standard Dragonmarks");
     const phase4SourcePrerequisiteAudit=await page.evaluate(()=>{
       const build=(cls,ed="2024")=>pcEnsure(generateCharacter({seed:"PHASE4-SOURCE-PREREQ",ed,race:"Human",sub:"none",cls,bg:ed==="2024"?"Soldier":"Soldier",level:4,subclass:"none",bonus:"fixed"}));
       const fighter=build("Fighter"),wizard=build("Wizard"),warlock=build("Warlock"),legacy=build("Fighter","2014");
