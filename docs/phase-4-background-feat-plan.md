@@ -37,3 +37,7 @@ Corrected three missing background feat declarations, added source-bound Dark Gi
 ## Remediation batch 4
 
 Implemented Tavern Brawler unarmed damage and revised reroll/confirmed push, Savage Attacker optional weapon damage reroll with a manual turn reset, and revised Lucky queued advantage or incoming disadvantage with expenditure and long-rest recovery. Existing legacy Lucky remains manually adjudicated. Full browser regression is pending. Lower damage roll selection, improvised weapons, noninventory weapon support, and exact turn tracking remain open.
+
+## Remediation batch 5
+
+2024 Healer: Battle Medic uses a recorded healer’s kit charge and a willing single-class character's Hit Die, plus the healer's proficiency bonus; rerolls original 1s once for supported spell healing and Battle Medic. Mixed-class Hit Dice and non-PC targets remain manual. Musician: recorded rests enable distinct ally Heroic Inspiration grants capped by proficiency; timing, hearing and instrument proficiency confirmed manually. Fourteen isolated helper checks passed before adding the multiclass guard, and browser assertions are written. No new claims of full rules verification.

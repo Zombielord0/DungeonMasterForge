@@ -2328,7 +2328,16 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "o"
+      "declaredFeature": "o",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "actions_resources",
+          "passive_effects",
+          "persistence"
+        ],
+        "evidence": "Phase 4 support audit written; 14 isolated helper assertions passed before adding multiclass guard. Full browser regression and per-printing verification pending."
+      }
     },
     {
       "id": "core:2024:feat:Lucky",
@@ -2362,7 +2371,7 @@
           "passive_effects",
           "persistence"
         ],
-        "evidence": "Origin combat patch: damage dice and turn limits, queued Luck point spending, explicit incoming attack confirmation. Browser assertions pending. Legacy Lucky additional die, target displacement, improvised weapons, noninventory weapons and exact choice of lower Savage Attacker roll remain manual or incomplete."
+        "evidence": "Origin combat implementation candidate; cumulative browser validation pending."
       }
     },
     {
@@ -2419,11 +2428,11 @@
       "remediation": {
         "status": "candidate_implementation",
         "checks": [
-          "prerequisites",
+          "actions_resources",
           "passive_effects",
-          "choices"
+          "persistence"
         ],
-        "evidence": "Phase 4 prerequisite/armor/edition browser audit added; execution pending. Full feat rules and other mechanisms remain unreviewed."
+        "evidence": "Phase 4 support audit written; 14 isolated helper assertions passed before adding multiclass guard. Full browser regression and per-printing verification pending."
       }
     },
     {
@@ -2458,7 +2467,7 @@
           "passive_effects",
           "persistence"
         ],
-        "evidence": "Origin combat patch: damage dice and turn limits, queued Luck point spending, explicit incoming attack confirmation. Browser assertions pending. Legacy Lucky additional die, target displacement, improvised weapons, noninventory weapons and exact choice of lower Savage Attacker roll remain manual or incomplete."
+        "evidence": "Origin combat implementation candidate; cumulative browser validation pending."
       }
     },
     {
@@ -2528,7 +2537,7 @@
           "passive_effects",
           "persistence"
         ],
-        "evidence": "Origin combat patch: damage dice and turn limits, queued Luck point spending, explicit incoming attack confirmation. Browser assertions pending. Legacy Lucky additional die, target displacement, improvised weapons, noninventory weapons and exact choice of lower Savage Attacker roll remain manual or incomplete."
+        "evidence": "Origin combat implementation candidate; cumulative browser validation pending."
       }
     },
     {
@@ -9874,6 +9883,13 @@
       "browserVerification": "pending",
       "source": "https://www.dndbeyond.com/sources/dnd/br-2024/feats",
       "limitations": "No automatic target positioning. Savage Attacker shows both damage rolls, selects higher by default; lower requires DM adjudication. Noninventory weapons excluded. 2014 Lucky additional die manual."
+    },
+    "originSupportBatch": {
+      "status": "candidate_implementation",
+      "isolatedChecks": "14/14 before multiclass guard; additional guard browser assertion written",
+      "browserVerification": "pending",
+      "source": "https://www.dndbeyond.com/posts/1785-the-backgrounds-and-origin-feats-in-the-2024",
+      "limitations": "Only 2024 feats. Battle Medic targets recorded single-class PCs; multiclass and monsters manual. Healing spell rerolls automatically opt in. Musician requires confirmation of timing, hearing, and proficient instrument."
     }
   }
 }

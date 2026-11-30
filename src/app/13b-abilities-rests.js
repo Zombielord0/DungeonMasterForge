@@ -3200,6 +3200,7 @@ function originSpendKit(i){
 }
 function originBattleMedic(c,target,kitId,confirmed,rng=Math.random){
   if(!confirmed||!originSupportEligible(c,"Healer")||!target||target.death?.dead||darakhulHungerBlocked(target))return {ok:false,msg:"Confirm an eligible willing touched creature and your Utilize action."};
+  if(target.multi?.length)return {ok:false,msg:"Mixed-class Hit Dice require manual selection; resolve Battle Medic at the table without spending app resources."};
   const kit=originHealerKits(c).find(i=>i.id===kitId),hd=pcResources(target).find(r=>r.key==="hd");
   if(!kit||!hd||resLeft(target,hd)<1||![6,8,10,12].includes(+target.hd))return {ok:false,msg:"A healer’s kit charge and an available target Hit Die are required."};
   const roll=originDamageDice("1d"+target.hd,true,rng);
@@ -3221,7 +3222,7 @@ function originSupportDialog(c,mode){
   ACTX.c=c;ACTX.originSupportMode=mode;
   const targets=actTargets(c).pcs.filter(p=>mode==="medic"||!p.self);
   const kits=originHealerKits(c);
-  actDialog(`<h3 id="actTitle">${mode==="medic"?"Battle Medic":"Encouraging Song"}</h3><label>Target<select id="originSupportTarget">${targets.map(p=>`<option value="${esc(p.id)}">${esc(p.label)}</option>`).join("")}</select></label>${mode==="medic"?`<label>Healer’s kit<select id="originSupportKit">${kits.map(i=>`<option value="${esc(i.id)}">${esc(i.n)} · ${originKitCharges(i)} uses</option>`).join("")}</select></label>`:""}<label><input type="checkbox" id="originSupportConfirm"> ${mode==="medic"?"Confirm willing creature within reach and Utilize action":"Confirm an ally hears your performance on a proficient instrument at the end of this rest"}</label><p class="hint">${mode==="medic"?"Uses the target’s recorded Hit Die size; for mixed-class dice, confirm the die before applying or resolve manually.":"Grant inspiration only to eligible allies in the current party. Already inspired allies do not consume a selection."}</p><button class="btn" type="button" data-actclose>Close</button> <button class="btn primary" type="button" data-origin-support>Apply</button><p role="status" id="originSupportResult"></p>`);
+  actDialog(`<h3 id="actTitle">${mode==="medic"?"Battle Medic":"Encouraging Song"}</h3><label>Target<select id="originSupportTarget">${targets.map(p=>`<option value="${esc(p.id)}">${esc(p.label)}</option>`).join("")}</select></label>${mode==="medic"?`<label>Healer’s kit<select id="originSupportKit">${kits.map(i=>`<option value="${esc(i.id)}">${esc(i.n)} · ${originKitCharges(i)} uses</option>`).join("")}</select></label>`:""}<label><input type="checkbox" id="originSupportConfirm"> ${mode==="medic"?"Confirm willing creature within reach and Utilize action":"Confirm an ally hears your performance on a proficient instrument at the end of this rest"}</label><p class="hint">${mode==="medic"?"Uses the target’s recorded Hit Die size. Multiclass Hit Dice must be resolved manually; no app resources are consumed.":"Grant inspiration only to eligible allies in the current party. Already inspired allies do not consume a selection."}</p><button class="btn" type="button" data-actclose>Close</button> <button class="btn primary" type="button" data-origin-support>Apply</button><p role="status" id="originSupportResult"></p>`);
 }
 function actDialogClick(e) {
   if(e.target.closest("[data-origin-support]")){
