@@ -262,7 +262,7 @@ function shopRender() {
     </div>
     ${s.stock.length ? `<table class="shop-tbl"><thead><tr><th>Item</th><th>Price</th><th>In stock</th><th></th></tr></thead><tbody>${s.stock.map((x, i) => `<tr class="${x.qty ? "" : "sold"}"><td>${esc(x.n)}${x.kind === "magic" ? ` <span class="tag">${esc(rarName(x))}</span>` : ""}</td><td>${shopRowPrice(s, x, i)}</td><td>${x.qty}</td><td><button class="btn sm" type="button" data-shopbuy="${i}" ${x.qty && itemAcquirable(x) ? "" : "disabled"}>Buy</button></td></tr>`).join("")}</tbody></table>`
       : `<p class="muted">Nothing on the shelves today. Press Restock, or make a shop with more stock in the World builder.</p>`}
-    <p class="hint" style="margin:8px 0 0">Buy pays from the coins of the character chosen in “Give items to” below, and puts the item in their inventory. Type in a price to set your own; empty it to go back to the markup price.</p>`;
+    <p class="hint" style="margin:8px 0 0">Buy pays from the coins of the character chosen in “Give items to” below, and puts the item in their inventory. Type in a price to set your own; empty it to go back to the markup price. Eligible revised Crafter characters pay 20% less for catalog nonmagical gear, rounded to the nearest copper piece; shared prices are unchanged.</p>`;
 }
 $("#itShopBtn").addEventListener("click", () => { wbStart("shop"); W.mode = "build"; location.hash = "world"; });
 $("#itShop").addEventListener("input", e => {
@@ -326,14 +326,22 @@ function payCoins(c, gp) {
   return true;
 }
 const coinText = c => ["pp", "gp", "ep", "sp", "cp"].filter(k => +c.coins[k]).map(k => `${c.coins[k]} ${k}`).join(", ") || "no coins";
+// Apply buyer-specific pricing without changing shared stock or base catalog prices.
+// Unclassified custom items need DM adjudication, not a presumed mundane discount.
+function crafterPurchasePrice(c,x,canonical){
+  const price=+x.gp;
+  const eligible=edOf(c)==="2024"&&featTaken(c,"Crafter")&&x.kind==="gear"&&canonical?.kind==="gear"&&canonical.id===x.id;
+  return eligible?Math.round(price*80)/100:price;
+}
 function itBuy(x) {
   if(!itemAcquisitionAllowed(x))return false;
   const c = PCS.roster.find(r => r.id === $("#itTarget").value);
   if (!c) { toast("Save a character on the Characters tab first"); return; }
-  const price = x.gp;
-  if (price === null || price === undefined || !Number.isFinite(+price) || +price<0) { toast(`${x.n} has no set price. Give it instead, and take the coins off by hand.`); return; }
-  if (!payCoins(c, +price)) { toast(`${c.name} can't afford ${x.n} (${fmtGp(+price)}); they have ${coinText(c)}.`); return; }
-  itGive(x, true); toast(`${c.name} bought ${x.n} for ${fmtGp(+price)} and has ${coinText(c)} left.`); return true;
+  const base = x.gp;
+  if (base === null || base === undefined || !Number.isFinite(+base) || +base<0) { toast(`${x.n} has no set price. Give it instead, and take the coins off by hand.`); return; }
+  const price=crafterPurchasePrice(c,x,x.id?itFind(x.id):null),discount=price<+base?" (Crafter discount)":"";
+  if (!payCoins(c, price)) { toast(`${c.name} can't afford ${x.n} (${fmtGp(price)}${discount}); they have ${coinText(c)}.`); return; }
+  itGive(x, true); toast(`${c.name} bought ${x.n} for ${fmtGp(price)}${discount} and has ${coinText(c)} left.`); return true;
 }
 function itGive(x, quiet) {
   if(!itemAcquisitionAllowed(x))return false;

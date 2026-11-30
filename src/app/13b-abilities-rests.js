@@ -1584,6 +1584,11 @@ function pcAbilities(c) {
       add("Telekinetic Shove", "Bonus action", `Choose a creature you can see within 30 ft. It makes a Strength save (DC ${dc}) or moves 5 ft toward or away from you. It can choose to fail.`, null, "Feat · Telekinetic");
     } else if(feat==="Healer"&&ed==="2024"&&!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key))){
       add("Battle Medic","Utilize action","Confirm one available healer's kit use and a willing recipient within 5 ft. The recipient expends a Hit Die; healing equals its roll plus your proficiency bonus, without Constitution. Self-use records a Hit Die on single-die sheets. For another creature or mixed Hit Dice, resolve expenditure and apply healing manually. Kit charges are recorded at the table.",null,"Feat · Healer");
+    } else if(feat==="Musician"&&ed==="2024"){
+      if(c.musicianRestReady&&!c.death?.dead)add("Encouraging Song","End of short or long rest","Confirm a proficient instrument and the number of distinct allies who can hear the song (up to "+prof+"). Record the recipients' Heroic Inspiration on their own sheets; do not stack it. One performance per completed rest.",null,"Feat · Musician");
+    } else if(feat==="Crafter"&&ed==="2024"){
+      if(c.crafterRestReady&&!c.death?.dead)add("Fast Crafting","End of long rest","Confirm you possess the proficient tool set and choose one listed piece of gear. The temporary item is recorded here, not as permanent or saleable inventory, and expires at the next long rest.",null,"Feat · Crafter");
+      if(c.crafterCrafted)add("Fast Crafting item","Until next long rest",String(c.crafterCrafted.item)+" — temporary gear; use its normal item rules at the table.",null,"Feat · Crafter");
     } else if (feat === "Mage Slayer" && ed === "2024") {
       add("Guarded Mind", "On a failed save", "Turn a failed Intelligence, Wisdom, or Charisma saving throw into a success.", "featGuardedMind", "Feat · Mage Slayer");
     }
@@ -2432,7 +2437,28 @@ function battleMedicUse(c,choice,roller=n=>rollDice("1d"+n).total){
   c.used||={};c.used.hd=(+c.used.hd||0)+1;
   return "Battle Medic: "+detail+" Restored "+healSelf(c,amount)+" HP; one Hit Die spent. Record the kit charge manually.";
 }
+function musicianSongChoices(c){
+  if(edOf(c)!=="2024"||!featTaken(c,"Musician")||!c.musicianRestReady||c.death?.dead)return [];
+  const limit=Math.max(0,Math.min(6,Math.trunc(+c.prof||0)));
+  return INSTRUMENTS.filter(n=>featTrainingTool(c,n)).flatMap(n=>Array.from({length:limit},(_,i)=>[n+"|"+(i+1),"Confirm "+n+" and "+(i+1)+" eligible "+(i?"allies":"ally")]));
+}
+function musicianSongUse(c,choice){
+  if(!musicianSongChoices(c).some(([id])=>id===choice))return "No eligible performance; check the rest and instrument proficiency.";
+  const [instrument,n]=choice.split("|");delete c.musicianRestReady;
+  return "Encouraging Song ("+instrument+"): confirm Heroic Inspiration for "+n+" distinct allies who heard the song. Record it on their own sheets; Inspiration does not stack. No other sheet changed.";
+}
+function crafterFastChoices(c){
+  if(edOf(c)!=="2024"||!featTaken(c,"Crafter")||!c.crafterRestReady||c.crafterCrafted||c.death?.dead)return [];
+  return Object.entries(CRAFTER_FAST_TABLE).filter(([tool])=>featTrainingTool(c,tool)).flatMap(([tool,items])=>items.map(item=>[tool+"|"+item,"Confirm "+tool+": "+item]));
+}
+function crafterFastUse(c,choice){
+  if(!crafterFastChoices(c).some(([id])=>id===choice))return "No eligible Fast Crafting choice; finish a long rest and confirm the required tools.";
+  const [tool,item]=choice.split("|");c.crafterCrafted={tool,item};delete c.crafterRestReady;
+  return "Fast Crafting: "+item+" recorded as temporary gear in Abilities. It expires at your next long rest. Resolve its use at the table.";
+}
 const ACT = {
+  "Encouraging Song":{kind:"instant",choices:musicianSongChoices,use:(c,ch)=>musicianSongUse(c,ch)},
+  "Fast Crafting":{kind:"instant",choices:crafterFastChoices,use:(c,ch)=>crafterFastUse(c,ch)},
   "Battle Medic":{kind:"instant",choices:battleMedicChoices,use:(c,ch)=>battleMedicUse(c,ch)},
   "Bouncy":{kind:"instant",dialog:c=>wowDamageDialog(c,"fall")},
 

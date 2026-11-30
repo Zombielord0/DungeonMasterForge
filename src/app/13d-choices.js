@@ -45,6 +45,17 @@ const INVOCATIONS = [
 const METAMAGIC = [["careful", "Careful Spell"], ["distant", "Distant Spell"], ["empowered", "Empowered Spell"], ["extended", "Extended Spell"], ["heightened", "Heightened Spell"], ["quickened", "Quickened Spell"], ["seeking", "Seeking Spell", "2024"], ["subtle", "Subtle Spell"], ["transmuted", "Transmuted Spell", "2024"], ["twinned", "Twinned Spell"]];
 const DRAGONS = ["Black", "Blue", "Brass", "Bronze", "Copper", "Gold", "Green", "Red", "Silver", "White"];
 const ARTISAN = ["Alchemist's supplies", "Brewer's supplies", "Calligrapher's supplies", "Carpenter's tools", "Cartographer's tools", "Cobbler's tools", "Cook's utensils", "Glassblower's tools", "Jeweler's tools", "Leatherworker's tools", "Mason's tools", "Painter's supplies", "Potter's tools", "Smith's tools", "Tinker's tools", "Weaver's tools", "Woodcarver's tools"];
+// The allowed Crafter training choices are the tool sets in its fast-crafting table.
+const CRAFTER_FAST_TABLE = {
+  "Carpenter's tools":["Ladder","Torch"],
+  "Leatherworker's tools":["Map Case","Scroll Case","Pouch"],
+  "Mason's tools":["Block and Tackle"],
+  "Potter's tools":["Jug","Lamp"],
+  "Smith's tools":["Ball Bearings","Bucket","Caltrops","Grappling Hook","Iron Pot"],
+  "Tinker's tools":["Bell","Shovel","Tinderbox"],
+  "Weaver's tools":["Basket","Rope","Net","Tent"],
+  "Woodcarver's tools":["Club","Greatclub","Quarterstaff"]
+};
 const INSTRUMENTS = ["Bagpipes", "Drum", "Dulcimer", "Flute", "Horn", "Lute", "Lyre", "Pan flute", "Shawm", "Viol"];
 const byEd = (c, L) => L.filter(x => !x[3] || typeof x[3] !== "string" || x[3] === edOf(c));
 const opt3 = L => L.map(x => typeof x === "string" ? [x, x, ""] : [x[0], x[1], x[2] || ""]);
@@ -145,7 +156,7 @@ const CHOICES = {
   "Circle of the Land Spells": { label: "Your land (change after a long rest)", n: () => 1, opts: () => opt3(["Arid", "Polar", "Temperate", "Tropical"]) },
   "Dragon Ancestor": { label: "Dragon ancestor", n: () => 1, opts: () => DRAGONS.map(d => [d, `${d} (${DRAGON_ANCESTRY[d] ? DRAGON_ANCESTRY[d].type : ""})`, ""]) },
   "Pact Boon": { label: "Pact boon", n: c => edOf(c) === "2014" && clsLv(c,"Warlock")>=3 ? 1 : 0, opts: () => opt3([["chain", "Pact of the Chain", "Find Familiar with special forms."], ["blade", "Pact of the Blade", "Conjure a pact weapon."], ["tome", "Pact of the Tome", "A Book of Shadows with three cantrips."]]) },
-  "Feat: Crafter": { label: "Artisan's tools", n: c => edOf(c)==="2024"&&activeCharacterFeats(c).includes("Crafter")?3:0, opts: () => opt3(ARTISAN) },
+  "Feat: Crafter": { label: "Fast Crafting tool proficiencies", n: c => edOf(c)==="2024"&&activeCharacterFeats(c).includes("Crafter")?3:0, opts: () => opt3(Object.keys(CRAFTER_FAST_TABLE)) },
   "Feat: Musician": { label: "Instruments", n: c => edOf(c)==="2024"&&activeCharacterFeats(c).includes("Musician")?3:0, opts: () => opt3(INSTRUMENTS) }
 };
 const choiceOf = (c, k) => ((c.choices || {})[k]) || [];
@@ -912,6 +923,15 @@ function pcRest(c, kind) {
   delete c.ravenQueenBlessing;
   if(kind==="long")delete c.runeKnightInscriptions;
   const back = [];
+  if(kind==="short"||kind==="long"){
+    delete c.musicianRestReady;
+    if(edOf(c)==="2024"&&featTaken(c,"Musician")&&!c.death?.dead){c.musicianRestReady=true;back.push("Encouraging Song available");}
+    if(kind==="long"){
+      if(c.crafterCrafted){delete c.crafterCrafted;back.push("Fast Crafting item expired");}
+      delete c.crafterRestReady;
+      if(edOf(c)==="2024"&&featTaken(c,"Crafter")&&!c.death?.dead){c.crafterRestReady=true;back.push("Fast Crafting available");}
+    }
+  }
   pcResources(c).forEach(r => {
     if(r.recharge==="never")return; // Stored item uses do not refill automatically.
     const u = Math.min(r.max, +c.used[r.key] || 0); if (!u) return;

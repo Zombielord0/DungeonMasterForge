@@ -2261,8 +2261,8 @@ const { chromium } = require("playwright");
       const heavy=!!block(wizard,"Heavily Armored")&&!block(fighter,"Heavily Armored"),shield=!!block(wizard,"Shield Master")&&!block(fighter,"Shield Master");
       const ins=!!block(wizard,"Inscription Adept")&&!block(scribe,"Inscription Adept")&&!!block(scribe,"Inscription Adept",3);
       const commandant=!block(fighter,"Purple Dragon Commandant",4)&&!!block(fighter,"Purple Dragon Commandant",3)&&!!block(wizard,"Purple Dragon Commandant",4);
-      wizard.choices={...wizard.choices,"Feat: Crafter":["Calligrapher's supplies"]};const stale=!!block(wizard,"Inscription Adept");
-      wizard.feats=[...wizard.feats,{f:"Feat: Crafter"}];const trained=!block(wizard,"Inscription Adept");wizard.feats=wizard.feats.filter(f=>f.f!=="Feat: Crafter");
+      wizard.choices={...wizard.choices,"Feat: Crafter":["Calligrapher's supplies","Smith's tools"]};const stale=!!block(wizard,"Inscription Adept")&&!featTrainingTool(wizard,"Smith's tools");
+      wizard.feats=[...wizard.feats,{f:"Feat: Crafter"}];const trained=!!block(wizard,"Inscription Adept")&&featTrainingTool(wizard,"Smith's tools")&&!featTrainingTool(wizard,"Calligrapher's supplies");wizard.feats=wizard.feats.filter(f=>f.f!=="Feat: Crafter");
       wizard.feats.push({f:"Feat: Lightly Armored"});const light=armorTraining(wizard).has("light")&&armorTraining(wizard).has("shield")&&!armorTraining(wizard).has("medium");
       wizard.feats=wizard.feats.filter(f=>f.f!=="Feat: Lightly Armored");wizard.feats.push({f:"Feat: Moderately Armored"});const med=armorTraining(wizard).has("medium")&&!armorTraining(wizard).has("shield")&&!armorTraining(wizard).has("light");
       const legacy=build("2014","Wizard","Sage",4);legacy.feats.push({f:"Feat: Moderately Armored"});const legacyMed=armorTraining(legacy).has("medium")&&armorTraining(legacy).has("shield");
@@ -2290,7 +2290,7 @@ const { chromium } = require("playwright");
       modern.feats=modern.feats.filter(f=>f.f!=="Feat: Tavern Brawler");
       const removed=!pcAttacks(modern).some(x=>x.tavernBrawlerReroll);
       const choiceTests={};
-      for(const [name,options] of [["Crafter",ARTISAN],["Musician",INSTRUMENTS]]){
+      for(const [name,options] of [["Crafter",Object.keys(CRAFTER_FAST_TABLE)],["Musician",INSTRUMENTS]]){
         const key="Feat: "+name,missing=()=>characterReadiness(modern).some(([label])=>label.startsWith(name+" ·"));
         modern.choices={...modern.choices,[key]:[options[0],options[0],"Unavailable tool"]};
         modern.feats.push({f:key});
@@ -2327,6 +2327,32 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(phase4HealerAudit))assert.ok(value,"Phase 4 Healer "+key);
     console.log("PASS Phase 4 revised Healer healing rerolls and Battle Medic");
+    const phase4CrafterMusicianAudit=await page.evaluate(()=>{
+      const build=ed=>pcEnsure(generateCharacter({seed:"PHASE4-CRAFT-SONG",ed,race:"Human",sub:"none",cls:"Fighter",bg:"Soldier",level:4,subclass:"none",bonus:"fixed"}));
+      const c=build("2024"),legacy=build("2014");
+      for(const pc of [c,legacy]){pc.feats.push({f:"Feat: Crafter"},{f:"Feat: Musician"});pc.choices={...pc.choices,"Feat: Crafter":["Smith's tools","Carpenter's tools","Tinker's tools"],"Feat: Musician":["Lute","Flute","Drum"]};}
+      const gear={id:"test-gear",kind:"gear",gp:10},magic={id:"test-magic",kind:"magic",gp:10};
+      const price=crafterPurchasePrice(c,gear,gear),discount=price===8&&crafterPurchasePrice(legacy,gear,gear)===10&&crafterPurchasePrice(c,magic,magic)===10&&crafterPurchasePrice(c,gear,magic)===10;
+      const cash={coins:{gp:10}};const wallet=payCoins(cash,price)&&cash.coins.gp===2;
+      const choices=CHOICES["Feat: Crafter"].opts(c).length===8&&!CHOICES["Feat: Crafter"].opts(c).some(([id])=>id==="Calligrapher's supplies");
+      const before=!crafterFastChoices(c).length&&!musicianSongChoices(c).length;
+      pcRest(c,"short");
+      const song=musicianSongChoices(c),songLimit=song.some(([id])=>id==="Lute|"+c.prof)&&!song.some(([id])=>id==="Lute|"+(c.prof+1))&&!song.some(([id])=>id.startsWith("Viol|"));
+      musicianSongUse(c,"Lute|"+c.prof);
+      const onceSong=!musicianSongChoices(c).length&&!crafterFastChoices(c).length;
+      pcRest(c,"long");
+      const fast=crafterFastChoices(c),toolGate=fast.some(([id])=>id==="Smith's tools|Bucket")&&!fast.some(([id])=>id==="Mason's tools|Block and Tackle");
+      crafterFastUse(c,"Smith's tools|Bucket");
+      const onceCraft=c.crafterCrafted?.item==="Bucket"&&!crafterFastChoices(c).length;
+      pcRest(c,"short");const shortKeeps=c.crafterCrafted?.item==="Bucket"&&!!musicianSongChoices(c).length;
+      pcRest(c,"long");const expiry=!c.crafterCrafted&&!!crafterFastChoices(c).length;
+      c.feats=c.feats.filter(f=>!["Feat: Crafter","Feat: Musician"].includes(f.f));
+      const removed=!crafterFastChoices(c).length&&!musicianSongChoices(c).length&&crafterPurchasePrice(c,gear,gear)===10;
+      pcRest(legacy,"long");const edition=!crafterFastChoices(legacy).length&&!musicianSongChoices(legacy).length;
+      return {discount,wallet,choices,before,songLimit,onceSong,toolGate,onceCraft,shortKeeps,expiry,removed,edition};
+    });
+    for(const [key,value] of Object.entries(phase4CrafterMusicianAudit))assert.ok(value,"Phase 4 Crafter/Musician "+key);
+    console.log("PASS Phase 4 Crafter purchase pricing, Fast Crafting and Musician rest limits");
     const phase4SourcePrerequisiteAudit=await page.evaluate(()=>{
       const build=(cls,ed="2024")=>pcEnsure(generateCharacter({seed:"PHASE4-SOURCE-PREREQ",ed,race:"Human",sub:"none",cls,bg:ed==="2024"?"Soldier":"Soldier",level:4,subclass:"none",bonus:"fixed"}));
       const fighter=build("Fighter"),wizard=build("Wizard"),warlock=build("Warlock"),legacy=build("Fighter","2014");

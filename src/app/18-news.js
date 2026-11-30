@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-crafter-musician-rest", date: "2026-11-29", title: "Crafter discounts and rest abilities", go: "roster", items: [
+    "Revised Crafter pays 20% less for ordinary catalog gear. Choose a Fast Crafting tool and record one temporary item after a long rest.",
+    "Musician's Encouraging Song becomes available after either rest, with a proficiency-based limit. Confirm eligible allies and record their Inspiration at the table."] },
   { id: "2026-11-29-healer-battle-medic", date: "2026-11-29", title: "Healer feat: healing dice and Battle Medic", go: "roster", items: [
     "Revised Healer rerolls ones on supported healing spell rolls. Supreme Healing still uses maximum dice.",
     "Use Battle Medic in Abilities to calculate healing or spend a Hit Die to heal yourself. Confirm kit charges and other recipients at the table."] },
