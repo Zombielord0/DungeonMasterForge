@@ -27,6 +27,7 @@ import { appendReferenceSpells, validateRecoveryManifest, applyRecoveredContent,
 import { validateSrdSpellLinks, fillSrdSpellReferences, joinSrdSpellReferences, correctLegacySpellMetadata } from "./ref-srd-spells.mjs";
 import { recoveryCoverage } from "./recovery-coverage.mjs";
 import { monsterContentAudit } from "./monster-content-audit.mjs";
+import { annotateMonsterContent } from "./monster-content-metadata.mjs";
 import { spellContentAudit } from "./spell-content-audit.mjs";
 import {recoverSubclassPointers} from "./ref-subclass-pointers.mjs";
 import {recoverOpenSubclasses} from "./ref-open-subclasses.mjs";
@@ -90,7 +91,10 @@ for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"],
   // stored as text, so the app turns it into objects only when a tab needs it (dmData in src/app/01-core.js)
   let data = JSON.parse(read(`data/${name}.json`));
   if (name === "items") data = correctedItems;
-  if (name === "monsters") data=applyRecoveredCoreMonsters(data,approvedRecovery);
+  if (name === "monsters") {
+    data=applyRecoveredCoreMonsters(data,approvedRecovery);
+    for(const ed of ["2014","2024"])data[ed]=annotateMonsterContent(data[ed],ed,sourceBooks);
+  }
   if (name === "spells") {
     data = correctLegacySpellMetadata(data);
     data["2014"].push(...spellGrants.legacySpells);
@@ -106,6 +110,7 @@ for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"],
   }
   if (["extra-spells", "extra-items", "extra-monsters", "extra-options"].includes(name)) {
     data = applyRecoveredContent(name, data, approvedRecovery, bookReferences);
+    if(name==="extra-monsters")data=annotateMonsterContent(data,null,sourceBooks);
   }
   if (name === "extra-options") {
     data=recoverSubclassPointers(data);
