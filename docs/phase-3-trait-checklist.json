@@ -3999,19 +3999,22 @@
           "name": "Fey Ancestry",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: contextual Charmed save advantage. Primary source and exhaustive picker/import verification outstanding."
         },
         {
           "name": "Fury of the Small",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: resource consumption, once-per-turn lockout, explicit reset and long-rest recovery; damage eligibility manual. Primary source and exhaustive picker/import verification outstanding."
         },
         {
           "name": "Nimble Escape",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: bonus-action choice and confirmation; movement and hiding manual. Primary source and exhaustive picker/import verification outstanding."
         }
       ]
     },
@@ -4032,13 +4035,15 @@
           "name": "Gift of the World Tree",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: Nature and Survival proficiency. Primary source and exhaustive picker/import verification outstanding."
         },
         {
           "name": "Haranir Magic",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: level 1/3/5 spell grants. Primary source and exhaustive picker/import verification outstanding."
         }
       ]
     },
@@ -4160,31 +4165,36 @@
           "name": "Built for Success",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: d4 action and resource consumption. Primary source and exhaustive picker/import verification outstanding."
         },
         {
           "name": "Emergency Fail-Safe",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: Bloodied reaction, hit die spending, healing and short-rest recovery; trigger confirmation manual. Primary source and exhaustive picker/import verification outstanding."
         },
         {
           "name": "Mechanical Nature",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: poison resistance, contextual saves and cause-specific exhaustion protection. Primary source and exhaustive picker/import verification outstanding."
         },
         {
           "name": "Sentry's Rest",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: six-hour rest calculation; rest activity manual. Primary source and exhaustive picker/import verification outstanding."
         },
         {
           "name": "Specialized Design",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: two tool choices and saved proficiency display. Primary source and exhaustive picker/import verification outstanding."
         },
         {
           "name": "Damage resistances",
@@ -4212,7 +4222,8 @@
           "name": "Bouncy",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: fall damage halving and species isolation; fall cause manual. Primary source and exhaustive picker/import verification outstanding."
         },
         {
           "name": "Darkvision",
@@ -4225,13 +4236,15 @@
           "name": "Inner Peace",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: extra short-rest healing per die. Primary source and exhaustive picker/import verification outstanding."
         },
         {
           "name": "Quaking Palm",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: eligible-hit confirmation and opportunity attack restriction guidance; target tracking manual. Primary source and exhaustive picker/import verification outstanding."
         }
       ]
     },
@@ -4317,25 +4330,29 @@
           "name": "Horns",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: piercing natural strike and Strength modifier. Primary source and exhaustive picker/import verification outstanding."
         },
         {
           "name": "Goring Rush",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: Dash and movement confirmation, bonus-action unarmed strike guidance. Primary source and exhaustive picker/import verification outstanding."
         },
         {
           "name": "Hammering Horns",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: push distance and save guidance; target resolution manual. Primary source and exhaustive picker/import verification outstanding."
         },
         {
           "name": "Tauren Lineage",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: all three lineage choices, Taunka AC/resistance, Mulgore DC, Highmountain action; targets manual. Primary source and exhaustive picker/import verification outstanding."
         }
       ]
     },
@@ -4349,7 +4366,8 @@
           "name": "Bloodied Frenzy",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: conditional attack advantage. Primary source and exhaustive picker/import verification outstanding."
         },
         {
           "name": "Darkvision",
@@ -4362,13 +4380,15 @@
           "name": "Troll Healing",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: maximum Hit Die healing. Primary source and exhaustive picker/import verification outstanding."
         },
         {
           "name": "Troll Lineage",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: Amani hit die recovery, Darkspear terrain guidance, Zandalari inspiration resolution; terrain and turn confirmation manual. Primary source and exhaustive picker/import verification outstanding."
         }
       ]
     },
@@ -4396,13 +4416,15 @@
           "name": "Nose for Trouble",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: first incoming damage reduction, initiative reset, one-use consumption. Primary source and exhaustive picker/import verification outstanding."
         },
         {
           "name": "Vulpera Nimbleness",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: movement rule visible; path and creature size manual. Primary source and exhaustive picker/import verification outstanding."
         },
         {
           "name": "Damage resistances",
@@ -4423,7 +4445,8 @@
           "name": "Darkflight",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: transformation, temporary HP, movement, resistance, persistence, reversion and rest recovery. Primary source and exhaustive picker/import verification outstanding."
         },
         {
           "name": "Darkvision",
@@ -4436,7 +4459,8 @@
           "name": "Instinctual Shift",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: initiative trigger and activation. Primary source and exhaustive picker/import verification outstanding."
         }
       ]
     },
@@ -4575,7 +4599,9 @@
       "Reconcile legacy and supplemental printings against edition-specific primary rules and confirm distribution clearance where required.",
       "Verify source-qualified selection across legacy and supplemental book printings as complete source-backed records become available. Verify import formats that do not supply an explicit printing.",
       "Verify every trait in the saved-sheet and picker matrix, including level changes, migration and imports."
-    ]
+    ],
+    "runtimeMilestone": "404/404 traits with partial browser coverage; not complete rules certification.",
+    "runtimeEvidence": "GitHub Actions 46334178358, 54/54; map retry."
   },
   "buildMatrix": {
     "builds": 2960,
