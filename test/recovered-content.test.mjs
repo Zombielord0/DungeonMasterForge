@@ -99,6 +99,7 @@ test("exact declared dependencies fail closed for wrong edition, source, level, 
  validateRecoveredCatalogDependencies(accepted,{monsters:{"2014":[beast]},items:{"2014":{mi:[potion]}}});
  assert.throws(()=>validateRecoveredCatalogDependencies(accepted,{monsters:{"2014":[{...beast,actions:[["Bite","Loading"]]}]},items:{"2014":{mi:[potion]}}}));
  assert.throws(()=>validateRecoveredCatalogDependencies(accepted,{monsters:{"2014":[beast]},items:{"2014":{mi:[{...potion,referenceOnly:true}]}}}));
+ assert.throws(()=>validateRecoveredCatalogDependencies(accepted,{monsters:{"2014":[{...beast,monsterContentStatus:"reference_only"}]},items:{"2014":{mi:[potion]}}}));
 });
 
 test("core monster replacement preserves source slot; all feature sections are dependency-gated",()=>{
