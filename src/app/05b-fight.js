@@ -169,6 +169,37 @@ function fightSavePreview(spec,chosen="normal",roller=d20){
   return {ok:total>=dc,text:`${ab.toUpperCase()} save: ${dice.join(" / ")} (${mode}), total ${total} vs DC ${dc} — ${total>=dc?"success":"failure"}`};
 }
 
+// Save roll results live on the prompt, so redraws and sync cannot offer a free reroll.
+function fightSaveResource(spec,p,kind){
+  const pc=spec?.w.pc;
+  if(!pc||spec.state.fail||pc.death?.dead)return null;
+  if(kind==="lucky"){
+    if(p.saveRoll||edOf(pc)!=="2024")return null;
+    const r=revisedLuckyResource(pc);
+    return r&&resLeft(pc,r)>0?r:null;
+  }
+  if(kind==="indom"){
+    if(!p.saveRoll||p.saveRoll.ok!==false||p.saveRoll.indom||!classFeatureLevel(pc,"Fighter"))return null;
+    const r=pcResources(pc).find(x=>x.key==="indom");
+    return r&&resLeft(pc,r)>0?r:null;
+  }
+  return null;
+}
+function fightResourceSave(spec,p,kind,chosen="normal",roller=d20){
+  const r=fightSaveResource(spec,p,kind);
+  if(!r)return null;
+  const pc=spec.w.pc;
+  const mode=kind==="indom"?p.saveRoll.chosen:chosen;
+  const state={...spec.state,adv:[...spec.state.adv],dis:[...spec.state.dis]};
+  if(kind==="lucky"||kind==="indom"&&p.saveRoll.lucky)state.adv.push("Lucky feat");
+  const extra=kind==="indom"&&edOf(pc)==="2024"?classFeatureLevel(pc,"Fighter"):0;
+  const result=fightSavePreview({...spec,state,bonus:spec.bonus+extra},mode,roller);
+  if(!result)return null;
+  pc.used||={};pc.used[r.key]=Math.max(0,+pc.used[r.key]||0)+1;
+  if(kind==="lucky")delete pc.luckyNext;
+  return {...result,chosen:mode,indom:kind==="indom",lucky:kind==="lucky"||!!p.saveRoll?.lucky,text:(kind==="indom"?"Indomitable"+(extra?" (+"+extra+")":""):"Lucky")+": "+result.text};
+}
+
 function fightOnTurn(c, e, prevTurn, prevRound) {
   if (!e.turn) return; /* the same creature again (one left standing) counts as its turn ending, then starting */
   const key = id => e.enemies.some(m => m.id === id) ? "foe:" + id : "pc:" + id;
@@ -448,6 +479,7 @@ function fightRender({ keepAmounts = false } = {}) {
   const rolled = e.enemies.some(m => m.init !== "" && m.init !== null);
   const prompts = e.prompts || [], p0 = prompts[0], saveSpec=p0&&fightSaveSpec(c,e,p0);
   const lr=p0&&["save","conc"].includes(p0.type)?fightLegendaryResistance(c,e,fightWho(c,e,p0.who)):null;
+  const lucky=saveSpec&&fightSaveResource(saveSpec,p0,"lucky"),indom=saveSpec&&fightSaveResource(saveSpec,p0,"indom");
   const conc = Object.values(e.casts || {});
   const keepSel = FIGHT.formFor === FIGHT.sel, keep = keepSel ? Object.fromEntries(["fcCond", "fcEnds", "fcCaster", "fcSpell", "fcRounds", "fcAb", "fcDC", "fcCause", "fightMixedDamage", "fightDamageContext", "fightBypassType"].map(id => [id, $("#" + id)?.value])) : {}, keepConc = keepSel && $("#fcConc")?.checked;
   const detailsScroll = keepSel ? $("#fightDetails")?.scrollTop : 0;
@@ -466,8 +498,8 @@ function fightRender({ keepAmounts = false } = {}) {
       <button class="btn sm" type="button" data-fclose="1">✕ Close</button></div>
     ${(c.party || []).length && !rolled ? `<div class="pc-init"><span class="muted">Heroes' initiative:</span>${c.party.map(p => `<label>${esc(p.name || "Hero")} <input type="number" data-ef="pcinit" data-eid="${esc(e.id)}" data-pid="${esc(p.id)}" value="${esc((e.pcInit || {})[p.id] ?? "")}"></label>`).join("")}</div>` : ""}
     ${p0 ? `<div class="fight-rem" role="status">⏳ <span>${esc(p0.text)}</span>${prompts.length > 1 ? `<span class="muted">(+${prompts.length - 1} more)</span>` : ""}<span class="sp"></span>
-      ${saveSpec?`<select id="fightSaveMode" aria-label="Additional saving throw advantage or disadvantage"><option value="normal">No additional modifier</option><option value="adv">Advantage</option><option value="dis">Disadvantage</option></select><button class="btn sm" type="button" data-froll="${esc(p0.id)}">Roll save</button><span data-froll-result role="status"></span>`:""}
-${lr?`<button class="btn sm" type="button" data-fp="resist" data-fpid="${esc(p0.id)}" ${lr.left?"":"disabled"} title="Confirm this save failed and expend one use to succeed instead">Failed → Legendary Resistance (${lr.left}/${lr.max})</button>`:""}
+      ${saveSpec?`<select id="fightSaveMode" aria-label="Additional saving throw advantage or disadvantage"><option value="normal">No additional modifier</option><option value="adv">Advantage</option><option value="dis">Disadvantage</option></select><button class="btn sm" type="button" data-froll="${esc(p0.id)}" ${p0.saveRoll?"disabled":""}>Roll save</button>${lucky?`<button class="btn sm" type="button" data-fresource="lucky" data-fpid="${esc(p0.id)}">Roll with Lucky (${resLeft(saveSpec.w.pc,lucky)} left)</button>`:""}${indom?`<button class="btn sm" type="button" data-fresource="indom" data-fpid="${esc(p0.id)}">Indomitable reroll (${resLeft(saveSpec.w.pc,indom)} left)</button>`:""}<span data-froll-result role="status">${p0.saveRoll?esc(p0.saveRoll.text)+". Confirm outcome.":""}</span>`:""}
+${lr?`<button class="btn sm" type="button" data-fp="resist" data-fpid="${esc(p0.id)}" ${lr.left&&p0.saveRoll?.ok!==true?"":"disabled"} title="Confirm this save failed and expend one use to succeed instead">Failed → Legendary Resistance (${lr.left}/${lr.max})</button>`:""}
       <button class="btn sm fight-ok" type="button" data-fp="ok" data-fpid="${esc(p0.id)}">${p0.type === "save" ? "Saved" : "Kept"}</button><button class="btn sm danger" type="button" data-fp="fail" data-fpid="${esc(p0.id)}">${p0.type === "save" ? "Failed" : "Lost"}</button></div>` : ""}
     <div class="fight-cols">
       <div class="card fight-order"><h3>Turn order</h3>${all.map(w => fightRowHTML(c, e, w, turnKey)).join("") || `<p class="muted">No one in this fight yet.</p>`}</div>
@@ -597,14 +629,27 @@ document.addEventListener("click", e => {
   const rollButton=e.target.closest("[data-froll]");
   if(rollButton){
     const p=(en.prompts||[])[0];
-    if(!p||p.id!==rollButton.dataset.froll){fightRender();return;}
-    const result=fightSavePreview(fightSaveSpec(c,en,p),$("#fightSaveMode")?.value);
+    if(!p||p.id!==rollButton.dataset.froll||p.saveRoll){fightRender();return;}
+    const chosen=$("#fightSaveMode")?.value||"normal";
+    const result=fightSavePreview(fightSaveSpec(c,en,p),chosen);
     if(!result){toast("Save information is incomplete; resolve manually.");return;}
-    const out=$("[data-froll-result]",box);
-    if(out)out.textContent=result.text+". Confirm Saved / Failed (or Kept / Lost).";
-    rollButton.disabled=true;
-    const resistButton=box.querySelector('[data-fp="resist"]');if(resistButton&&result.ok)resistButton.disabled=true;
-    return;
+    const before=combatSnapshot(en);
+    p.saveRoll={...result,chosen};
+    combatRecord(en,before,"Rolled save: "+result.text);
+    Store.save(c);rerenderEnc(c,en);fightRender();return;
+  }
+  const resourceButton=e.target.closest("[data-fresource]");
+  if(resourceButton){
+    const p=(en.prompts||[])[0];
+    if(!p||p.id!==resourceButton.dataset.fpid){fightRender();return;}
+    const spec=fightSaveSpec(c,en,p),pc=spec?.w.pc;
+    if(!pc||p.type==="pcconc"&&pendingConcentrationChecks(pc)[0]?.id!==p.checkId){fightRender();return;}
+    const before=combatSnapshot(en),concentrationBefore=combatConcentrationSnapshot(c,en,pc.id);
+    const result=fightResourceSave(spec,p,resourceButton.dataset.fresource,$("#fightSaveMode")?.value||"normal");
+    if(!result){toast("That saving throw resource is unavailable.");return;}
+    p.saveRoll=result;
+    pcPersist();combatRecord(en,before,pc.name+": "+result.text,concentrationBefore,c);
+    Store.save(c);rerenderEnc(c,en);fightRender();return;
   }
   const fp = e.target.closest("[data-fp]");
   if (fp) {
@@ -612,7 +657,7 @@ document.addEventListener("click", e => {
     const before = combatSnapshot(en), resist=fp.dataset.fp==="resist", ok = fp.dataset.fp === "ok"||resist, w = fightWho(c, en, p.who);
     if(p.type==="pcconc"&&(!w?.pc||pendingConcentrationChecks(w.pc)[0]?.id!==p.checkId)){fightRender();return;}
     const concentrationBefore=combatConcentrationSnapshot(c,en);
-    if(resist&&(!["save","conc"].includes(p.type)||!fightSpendLegendaryResistance(c,en,w))){toast("Legendary Resistance is unavailable.");return;}
+    if(resist&&(p.saveRoll?.ok===true||!["save","conc"].includes(p.type)||!fightSpendLegendaryResistance(c,en,w))){toast("Legendary Resistance is unavailable.");return;}
     en.prompts = en.prompts.slice(1);
     if (p.type === "save" && ok && w) { const cd = fightRemoveCond(c, en, w, p.condId); if (cd) toast(`${w.name} is no longer ${fightCondLabel(cd.k)}.`); }
     if (p.type === "conc" && !ok) fightEndCast(c, en, p.castId, `${w ? w.name : "the caster"} lost concentration`);

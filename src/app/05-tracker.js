@@ -1255,7 +1255,7 @@ function combatHistory(e) {
   return Array.isArray(e.combatHistory) ? e.combatHistory.filter(row => row && typeof row.label === "string" && Array.isArray(row.changes)) : [];
 }
 // Scoped to encounter actions, not general sheet undo.
-const COMBAT_PC_DAMAGE_FIELDS=["hpCur","hpTemp","death","condAuto","arcaneWard","active","starryFormUntil","samuraiDeathTurn","wowNoseReady","wowShiftInitiative","wowZandalariPending","wowFuryTurn","wowGravePending","wowVisage","lflShape","rthwBiteBonus","rthwEerieToken","rthwPounceTurn","tomeCamouflage","tomeRestfulSporesUsed","tomeIntegratedArms","tomeHunger","revelationTurn","speciesFormUntil","ravenQueenBlessing","eladrinSeasonSwap","speciesSunlight","subCompanions","inv","used"];
+const COMBAT_PC_DAMAGE_FIELDS=["hpCur","hpTemp","death","condAuto","arcaneWard","active","starryFormUntil","samuraiDeathTurn","wowNoseReady","wowShiftInitiative","wowZandalariPending","wowFuryTurn","wowGravePending","wowVisage","lflShape","rthwBiteBonus","rthwEerieToken","rthwPounceTurn","tomeCamouflage","tomeRestfulSporesUsed","tomeIntegratedArms","tomeHunger","revelationTurn","speciesFormUntil","ravenQueenBlessing","eladrinSeasonSwap","speciesSunlight","subCompanions","inv","used","luckyNext"];
 const COMBAT_PC_DAMAGE_GUARDS=["hp","hpCur","hpTemp","death","conc","concCheck","arcaneWard"];
 function combatDamagePCState(pc){
   const fields=Object.fromEntries(COMBAT_PC_DAMAGE_FIELDS.map(k=>[k,combatCopy(pc[k])]));
