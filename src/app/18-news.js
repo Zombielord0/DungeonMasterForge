@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-dynamic-monster-reference", date: "2026-11-29", title: "Summoned creature stat previews", go: "compendium", items: [
+    "Twenty legacy summoned-creature and companion references now offer a scaling calculator for armor class, maximum HP and listed Hit Dice.",
+    "Choose the applicable spell or class level and required form or modifier. These are reference calculations, not complete playable stat blocks."] },
   { id: "2026-11-29-fighting-styles-epic-boons", date: "2026-11-29", title: "Fighting styles and first epic boon controls", go: "roster", items: [
     "Great Weapon Fighting adjusts two-handed weapon dice, Unarmed Fighting adds its damage option, and defensive fighting styles expose reaction controls.",
     "Combat Prowess, Dimensional Travel, Speed and Truesight boons add contextual actions and usage tracking."] },
