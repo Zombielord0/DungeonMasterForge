@@ -272,6 +272,7 @@ const TOME_SKILL_CHOICES=[
   ["Bestial Instincts",c=>revisedEberronSpecies(c,"shifter"),1,["Acrobatics","Athletics","Intimidation","Survival"]],
   ["Knowledge from a Past Life",c=>revisedRavenloftSpecies(c,"reborn"),1,ALL_SKILLS],
   ["Werewolf Instincts",c=>revisedRavenloftSpecies(c,"lupin"),1,["Perception","Stealth","Survival"]],
+  ["Delightful Imitator",c=>lorwynSpecies(c,"lorwyn-changeling"),1,["Deception","Performance"]],
   ["Specialized Design skill",c=>revisedEberronSpecies(c,"warforged"),1,ALL_SKILLS]
 ];
 for(const [key,eligible,count,skills] of TOME_SKILL_CHOICES){

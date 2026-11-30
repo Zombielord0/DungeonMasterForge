@@ -289,6 +289,14 @@ function catalogSpeciesDarkvision(entry){
   }));
 }
 // Revised Ravenloft traits only; do not apply to a homebrew namesake or 2021 printing.
+function lorwynSpecies(c,id){
+  const entry=PC_RACES[edOf(c)]?.[c.race]?.catalogEntry;
+  return edOf(c)==="2024"&&entry?.book===true&&entry.src==="lfl"&&entry.id==="reference-lfl-species-"+id;
+}
+function lorwynShape(c){return lorwynSpecies(c,"lorwyn-changeling")&&c.lflShape==="beast"?"beast":"humanoid";}
+function lorwynInitiativeMovement(c,mode){
+  return lorwynSpecies(c,"lorwyn-changeling")&&mode!=="dis"?Math.floor(pcSpeed(c).speed/2):0;
+}
 function revisedRavenloftSpecies(c,id){
   const entry=PC_RACES[edOf(c)]?.[c.race]?.catalogEntry;
   return edOf(c)==="2024"&&entry?.book===true&&entry.src==="rthw"&&entry.id==="reference-rthw-species-"+id;

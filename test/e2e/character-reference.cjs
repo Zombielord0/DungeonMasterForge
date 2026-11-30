@@ -2114,6 +2114,24 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(ravenloftEnduranceAudit))assert.ok(value,key);
     console.log("PASS revised Reborn Strange Endurance selectable resistance");
+    const lorwynChangelingAudit=await page.evaluate(()=>{
+      const build=(id)=>{const ed="2024",race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id===id);return pcEnsure(generateCharacter({seed:"LFL-CHANGELING",ed,race,sub:"none",level:5,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      const c=build("reference-lfl-species-lorwyn-changeling"),r=build("reference-lfl-species-rimekin"),base=JSON.stringify(c.scores),size=characterSpeciesSize(c);
+      const skill=CHOICES["Delightful Imitator"].opts(c)[0][0];
+      c.choices={...c.choices,"Delightful Imitator":[skill]};pcRecompute(c);
+      const trained=c.skills.some(s=>s.s===skill&&s.p);
+      actRun(c,"Shape Self","beast");const copy=pcEnsure(JSON.parse(JSON.stringify(c)));
+      const retained=lorwynShape(copy)==="beast"&&JSON.stringify(copy.scores)===base&&characterSpeciesSize(copy)===size;
+      pcRest(copy,"long");const rest=lorwynShape(copy)==="beast";actRun(copy,"Shape Self","humanoid");
+      const returned=lorwynShape(copy)==="humanoid";
+      const speed=pcSpeed(copy).speed,normal=lorwynInitiativeMovement(copy,"normal")===Math.floor(speed/2),dis=lorwynInitiativeMovement(copy,"dis")===0;
+      const roll=rollD20(copy,"Lorwyn initiative",copy.init,"init","dex");
+      const logged=roll.mode==="dis"?!roll.lorwynMove:roll.lorwynMove===Math.floor(speed/2)&&copy.rollLog[0].note.includes("Unpredictable Movement");
+      copy.choices["Delightful Imitator"]=[];pcRecompute(copy);
+      return {trained,retained,rest,returned,normal,dis,logged,removed:!copy.skills.some(s=>s.s===skill&&s.p),isolated:!CHOICES["Delightful Imitator"].n(r)&&!pcAbilities(r).some(a=>a.name==="Shape Self")&&lorwynInitiativeMovement(r,"normal")===0};
+    });
+    for(const [key,value] of Object.entries(lorwynChangelingAudit))assert.ok(value,key);
+    console.log("PASS Lorwyn Changeling shape, proficiency and initiative movement");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

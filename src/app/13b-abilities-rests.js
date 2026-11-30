@@ -876,6 +876,7 @@ function gearRemoveIntegration(c,arm){
   delete arms[arm];c.tomeIntegratedArms=arms;pcRecompute(c);return "Integrated weapon removed using an action; it remains in your inventory.";
 }
 function syncSpeciesForm(c){
+  if(!lorwynSpecies(c,"lorwyn-changeling")||!["humanoid","beast"].includes(c.lflShape))delete c.lflShape;
   if(!revisedRavenloftSpecies(c,"dhampir")||c.death?.dead)delete c.rthwBiteBonus;
   if(!revisedRavenloftSpecies(c,"hexblood")||c.rthwEerieToken?.viewing&&(c.death?.dead||COND_INCAP.some(key=>condOn(c,key))))delete c.rthwEerieToken;
   if(!revisedRavenloftSpecies(c,"lupin"))delete c.rthwPounceTurn;
@@ -1211,6 +1212,11 @@ function pcAbilities(c) {
   const ed = edOf(c), lv = c.level, m = c.mods, prof = c.prof, has = n => (c.feats || []).some(f => f.f === n), tr = n => (c.traits || []).includes(n); const CLV = k => classFeatureLevel(c, k), TLV = totalLv(c);
   const A = [], add = (name, when, text, res, src) => A.push({ name, when, text, res, src });
   runeKnightActions(c,add);
+  if(lorwynSpecies(c,"lorwyn-changeling")){
+    add("Shape Self (status)","Passive","Current form: "+(lorwynShape(c)==="beast"?"four-legged beast shape. Confirm equipment fit; humanoid clothing and armor are not assumed to fit.":"two-legged humanoid shape.")+" Your identity remains recognizable, and size, creature type and other statistics do not change.",null,"Lorwyn Changeling");
+    if(!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key)))add("Shape Self","Action","Switch between bipedal humanoid and quadrupedal beast appearances. Confirm appropriate equipment at the table.",null,"Lorwyn Changeling");
+    add("Unpredictable Movement","On initiative","When rolling initiative without disadvantage, immediately move up to "+Math.floor(pcSpeed(c).speed/2)+" ft. Use the current speed; apply the movement on the encounter map manually.",null,"Lorwyn Changeling");
+  }
   if(revisedRavenloftSpecies(c,"hexblood")){
     const token=c.rthwEerieToken,canAct=!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key));
     add("Eerie Token (status)","Passive",token?(token.viewing?"Remote viewing active; confirm the one-minute game duration. Ending it destroys the token.":"Token exists until the next long rest or destruction."):"No active token. Creation recharges on a long rest.",null,"Hexblood");
@@ -2310,6 +2316,9 @@ function tomeBiteAttack(c,label){
 }
 const ACT = {
   [REVISED_SHIFT]:{kind:"toggle",start:revisedShift,fx:revisedShiftEffects},
+  "Shape Self":{kind:"instant",choices:c=>lorwynShape(c)==="beast"?[["humanoid","Assume two-legged humanoid shape"]]:[["beast","Assume four-legged beast shape"]],use:(c,ch)=>{
+    c.lflShape=ch;return ch==="beast"?"Beast shape assumed. Confirm armor and clothing fit; other statistics remain unchanged.":"Humanoid shape assumed. Your identity remains recognizable.";
+  }},
   "Shape-Shifter":{kind:"instant",choices:[["Small","Assume Small appearance"],["Medium","Assume Medium appearance"],["original","Restore original appearance"]],use:(c,ch)=>{
     if(ch==="original")delete c.efotaShape;else c.efotaShape=ch;
     return ch==="original"?"Original appearance restored.":"Transformed: "+ch+" size and advantage on Charisma checks.";
