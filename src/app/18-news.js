@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-encounter-summoned-allies", date: "2026-11-29", title: "Track summoned allies in encounters", go: "tracker", items: [
+    "After supported summon spell casts, the DM can record the chosen form's AC and HP and add it to an active encounter linked to the caster without spending a second casting resource.",
+    "Tracked summons follow their owner, are excluded from enemy XP and templates, and stop appearing when their recorded duration or concentration ends, they reach 0 HP, or the DM dismisses them. Resolve attacks and other stat-block mechanics manually."] },
   { id: "2026-11-29-derived-spell-printings", date: "2026-11-29", title: "Independent spell grant printings", go: "roster", items: [
     "Automatically granted published spells now retain the resolved source printing and keep different printings separate. Multiple grants for one printing retain independent source labels.",
     "Name-only grant lookup, imported spell identities and ambiguous source choices still require further review."] },
