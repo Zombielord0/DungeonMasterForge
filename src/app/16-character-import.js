@@ -251,12 +251,15 @@ function impSpellSaid(D, raw, m) {
 }
 /* Source aliases resolve to their canonical spell before fuzzy matching. A known incomplete
    reference must not silently import an opposite-edition spell or another similar name. */
-function impSpellAvailable(s) { return !s.pend && !s.shadow && !s.referenceOnly; }
+function impSpellAvailable(s) { return !s.pend && !s.shadow && !spellRulesIncomplete(s); }
 function impSpellNamed(s, k) { return impLetters(s.n) === k || (s.aliases || []).some(n => impLetters(n) === k); }
 function impSpellBlocked(ed, name) {
   spLoad(); const k = impLetters(name), rows = SP.data[ed] || [];
-  return !!k && rows.some(s => s.referenceOnly && !s.srdSpell && !s.shadow && impLetters(s.n) === k) &&
-    !rows.some(s => impSpellAvailable(s) && impSpellNamed(s, k));
+  if(!k)return false;
+  const named=rows.filter(s=>!s.shadow&&!s.srdSpell&&impSpellNamed(s,k));
+  // A name-only import cannot choose between different printings, even when
+  // only one has complete rules. Keep the name for review instead.
+  return named.length>1||named.some(s=>!impSpellAvailable(s));
 }
 function spellMatch(ed, name) {
   if (impSpellBlocked(ed, name)) return null;
@@ -270,8 +273,9 @@ function spellMatch1(ed, name) {
   const eds = [ed, ed === "2014" ? "2024" : "2014"], fuzzy = s => s.n.toLowerCase() !== String(name).trim().toLowerCase();
   for (const e of eds) {
     const rows = SP.data[e] || [];
-    const exact = rows.find(s => impSpellAvailable(s) && impLetters(s.n) === k);
-    if (exact) return { s: exact, ed: e, fuzzy: fuzzy(exact) };
+    const exact = rows.filter(s => impSpellAvailable(s) && impLetters(s.n) === k);
+    if (exact.length===1) return { s: exact[0], ed: e, fuzzy: fuzzy(exact[0]) };
+    if(exact.length>1)return null;
     // Explicit, validated source alias; do not select the reference shell.
     const linked = rows.find(s => s.srdSpell && !s.shadow && impLetters(s.n) === k);
     const canonical = linked && rows.find(s => impSpellAvailable(s) && !s.src && !s.ref && !s.hb && s.n === linked.srdSpell);
