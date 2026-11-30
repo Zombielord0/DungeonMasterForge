@@ -36,7 +36,18 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "Shelter of the Faithful"
+      "declaredFeature": "Shelter of the Faithful",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "ability_scores",
+          "tool_proficiencies",
+          "languages",
+          "origin_feat_or_feature",
+          "persistence"
+        ],
+        "evidence": "Shared capped background allocation; structured core tool/language choices and representative browser tests written. Full per-printing validation, equipment selection and primary text review pending."
+      }
     },
     {
       "id": "core:2014:background:Charlatan",
@@ -62,7 +73,18 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "False Identity"
+      "declaredFeature": "False Identity",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "ability_scores",
+          "tool_proficiencies",
+          "languages",
+          "origin_feat_or_feature",
+          "persistence"
+        ],
+        "evidence": "Shared capped background allocation; structured core tool/language choices and representative browser tests written. Full per-printing validation, equipment selection and primary text review pending."
+      }
     },
     {
       "id": "core:2014:background:Criminal",
@@ -88,7 +110,18 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "Criminal Contact"
+      "declaredFeature": "Criminal Contact",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "ability_scores",
+          "tool_proficiencies",
+          "languages",
+          "origin_feat_or_feature",
+          "persistence"
+        ],
+        "evidence": "Shared capped background allocation; structured core tool/language choices and representative browser tests written. Full per-printing validation, equipment selection and primary text review pending."
+      }
     },
     {
       "id": "core:2014:background:Entertainer",
@@ -114,7 +147,18 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "By Popular Demand"
+      "declaredFeature": "By Popular Demand",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "ability_scores",
+          "tool_proficiencies",
+          "languages",
+          "origin_feat_or_feature",
+          "persistence"
+        ],
+        "evidence": "Shared capped background allocation; structured core tool/language choices and representative browser tests written. Full per-printing validation, equipment selection and primary text review pending."
+      }
     },
     {
       "id": "core:2014:background:Folk Hero",
@@ -140,7 +184,18 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "Rustic Hospitality"
+      "declaredFeature": "Rustic Hospitality",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "ability_scores",
+          "tool_proficiencies",
+          "languages",
+          "origin_feat_or_feature",
+          "persistence"
+        ],
+        "evidence": "Shared capped background allocation; structured core tool/language choices and representative browser tests written. Full per-printing validation, equipment selection and primary text review pending."
+      }
     },
     {
       "id": "core:2014:background:Guild Artisan",
@@ -166,7 +221,18 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "Guild Membership"
+      "declaredFeature": "Guild Membership",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "ability_scores",
+          "tool_proficiencies",
+          "languages",
+          "origin_feat_or_feature",
+          "persistence"
+        ],
+        "evidence": "Shared capped background allocation; structured core tool/language choices and representative browser tests written. Full per-printing validation, equipment selection and primary text review pending."
+      }
     },
     {
       "id": "core:2014:background:Hermit",
@@ -192,7 +258,18 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "Discovery"
+      "declaredFeature": "Discovery",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "ability_scores",
+          "tool_proficiencies",
+          "languages",
+          "origin_feat_or_feature",
+          "persistence"
+        ],
+        "evidence": "Shared capped background allocation; structured core tool/language choices and representative browser tests written. Full per-printing validation, equipment selection and primary text review pending."
+      }
     },
     {
       "id": "core:2014:background:Noble",
@@ -218,7 +295,18 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "Position of Privilege"
+      "declaredFeature": "Position of Privilege",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "ability_scores",
+          "tool_proficiencies",
+          "languages",
+          "origin_feat_or_feature",
+          "persistence"
+        ],
+        "evidence": "Shared capped background allocation; structured core tool/language choices and representative browser tests written. Full per-printing validation, equipment selection and primary text review pending."
+      }
     },
     {
       "id": "core:2014:background:Outlander",
@@ -244,7 +332,18 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "Wanderer"
+      "declaredFeature": "Wanderer",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "ability_scores",
+          "tool_proficiencies",
+          "languages",
+          "origin_feat_or_feature",
+          "persistence"
+        ],
+        "evidence": "Shared capped background allocation; structured core tool/language choices and representative browser tests written. Full per-printing validation, equipment selection and primary text review pending."
+      }
     },
     {
       "id": "core:2014:background:Sage",
@@ -270,7 +369,18 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "Researcher"
+      "declaredFeature": "Researcher",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "ability_scores",
+          "tool_proficiencies",
+          "languages",
+          "origin_feat_or_feature",
+          "persistence"
+        ],
+        "evidence": "Shared capped background allocation; structured core tool/language choices and representative browser tests written. Full per-printing validation, equipment selection and primary text review pending."
+      }
     },
     {
       "id": "core:2014:background:Sailor",
@@ -296,7 +406,18 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "Ship's Passage"
+      "declaredFeature": "Ship's Passage",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "ability_scores",
+          "tool_proficiencies",
+          "languages",
+          "origin_feat_or_feature",
+          "persistence"
+        ],
+        "evidence": "Shared capped background allocation; structured core tool/language choices and representative browser tests written. Full per-printing validation, equipment selection and primary text review pending."
+      }
     },
     {
       "id": "core:2014:background:Soldier",
@@ -322,7 +443,18 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "Military Rank"
+      "declaredFeature": "Military Rank",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "ability_scores",
+          "tool_proficiencies",
+          "languages",
+          "origin_feat_or_feature",
+          "persistence"
+        ],
+        "evidence": "Shared capped background allocation; structured core tool/language choices and representative browser tests written. Full per-printing validation, equipment selection and primary text review pending."
+      }
     },
     {
       "id": "core:2014:background:Urchin",
@@ -348,7 +480,18 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "City Secrets"
+      "declaredFeature": "City Secrets",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "ability_scores",
+          "tool_proficiencies",
+          "languages",
+          "origin_feat_or_feature",
+          "persistence"
+        ],
+        "evidence": "Shared capped background allocation; structured core tool/language choices and representative browser tests written. Full per-printing validation, equipment selection and primary text review pending."
+      }
     },
     {
       "id": "core:2024:background:Acolyte",
@@ -374,7 +517,18 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "Magic Initiate"
+      "declaredFeature": "Magic Initiate",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "ability_scores",
+          "tool_proficiencies",
+          "languages",
+          "origin_feat_or_feature",
+          "persistence"
+        ],
+        "evidence": "Shared capped background allocation; structured core tool/language choices and representative browser tests written. Full per-printing validation, equipment selection and primary text review pending."
+      }
     },
     {
       "id": "core:2024:background:Artisan",
@@ -400,7 +554,18 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "Crafter"
+      "declaredFeature": "Crafter",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "ability_scores",
+          "tool_proficiencies",
+          "languages",
+          "origin_feat_or_feature",
+          "persistence"
+        ],
+        "evidence": "Shared capped background allocation; structured core tool/language choices and representative browser tests written. Full per-printing validation, equipment selection and primary text review pending."
+      }
     },
     {
       "id": "core:2024:background:Charlatan",
@@ -426,7 +591,18 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "Skilled"
+      "declaredFeature": "Skilled",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "ability_scores",
+          "tool_proficiencies",
+          "languages",
+          "origin_feat_or_feature",
+          "persistence"
+        ],
+        "evidence": "Shared capped background allocation; structured core tool/language choices and representative browser tests written. Full per-printing validation, equipment selection and primary text review pending."
+      }
     },
     {
       "id": "core:2024:background:Criminal",
@@ -452,7 +628,18 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "Alert"
+      "declaredFeature": "Alert",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "ability_scores",
+          "tool_proficiencies",
+          "languages",
+          "origin_feat_or_feature",
+          "persistence"
+        ],
+        "evidence": "Shared capped background allocation; structured core tool/language choices and representative browser tests written. Full per-printing validation, equipment selection and primary text review pending."
+      }
     },
     {
       "id": "core:2024:background:Entertainer",
@@ -478,7 +665,18 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "Musician"
+      "declaredFeature": "Musician",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "ability_scores",
+          "tool_proficiencies",
+          "languages",
+          "origin_feat_or_feature",
+          "persistence"
+        ],
+        "evidence": "Shared capped background allocation; structured core tool/language choices and representative browser tests written. Full per-printing validation, equipment selection and primary text review pending."
+      }
     },
     {
       "id": "core:2024:background:Farmer",
@@ -504,7 +702,18 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "Tough"
+      "declaredFeature": "Tough",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "ability_scores",
+          "tool_proficiencies",
+          "languages",
+          "origin_feat_or_feature",
+          "persistence"
+        ],
+        "evidence": "Shared capped background allocation; structured core tool/language choices and representative browser tests written. Full per-printing validation, equipment selection and primary text review pending."
+      }
     },
     {
       "id": "core:2024:background:Guard",
@@ -530,7 +739,18 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "Alert"
+      "declaredFeature": "Alert",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "ability_scores",
+          "tool_proficiencies",
+          "languages",
+          "origin_feat_or_feature",
+          "persistence"
+        ],
+        "evidence": "Shared capped background allocation; structured core tool/language choices and representative browser tests written. Full per-printing validation, equipment selection and primary text review pending."
+      }
     },
     {
       "id": "core:2024:background:Guide",
@@ -556,7 +776,18 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "Magic Initiate"
+      "declaredFeature": "Magic Initiate",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "ability_scores",
+          "tool_proficiencies",
+          "languages",
+          "origin_feat_or_feature",
+          "persistence"
+        ],
+        "evidence": "Shared capped background allocation; structured core tool/language choices and representative browser tests written. Full per-printing validation, equipment selection and primary text review pending."
+      }
     },
     {
       "id": "core:2024:background:Hermit",
@@ -582,7 +813,18 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "Healer"
+      "declaredFeature": "Healer",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "ability_scores",
+          "tool_proficiencies",
+          "languages",
+          "origin_feat_or_feature",
+          "persistence"
+        ],
+        "evidence": "Shared capped background allocation; structured core tool/language choices and representative browser tests written. Full per-printing validation, equipment selection and primary text review pending."
+      }
     },
     {
       "id": "core:2024:background:Merchant",
@@ -608,7 +850,18 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "Lucky"
+      "declaredFeature": "Lucky",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "ability_scores",
+          "tool_proficiencies",
+          "languages",
+          "origin_feat_or_feature",
+          "persistence"
+        ],
+        "evidence": "Shared capped background allocation; structured core tool/language choices and representative browser tests written. Full per-printing validation, equipment selection and primary text review pending."
+      }
     },
     {
       "id": "core:2024:background:Noble",
@@ -634,7 +887,18 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "Skilled"
+      "declaredFeature": "Skilled",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "ability_scores",
+          "tool_proficiencies",
+          "languages",
+          "origin_feat_or_feature",
+          "persistence"
+        ],
+        "evidence": "Shared capped background allocation; structured core tool/language choices and representative browser tests written. Full per-printing validation, equipment selection and primary text review pending."
+      }
     },
     {
       "id": "core:2024:background:Sage",
@@ -660,7 +924,18 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "Magic Initiate"
+      "declaredFeature": "Magic Initiate",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "ability_scores",
+          "tool_proficiencies",
+          "languages",
+          "origin_feat_or_feature",
+          "persistence"
+        ],
+        "evidence": "Shared capped background allocation; structured core tool/language choices and representative browser tests written. Full per-printing validation, equipment selection and primary text review pending."
+      }
     },
     {
       "id": "core:2024:background:Sailor",
@@ -686,7 +961,18 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "Tavern Brawler"
+      "declaredFeature": "Tavern Brawler",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "ability_scores",
+          "tool_proficiencies",
+          "languages",
+          "origin_feat_or_feature",
+          "persistence"
+        ],
+        "evidence": "Shared capped background allocation; structured core tool/language choices and representative browser tests written. Full per-printing validation, equipment selection and primary text review pending."
+      }
     },
     {
       "id": "core:2024:background:Scribe",
@@ -712,7 +998,18 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "Skilled"
+      "declaredFeature": "Skilled",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "ability_scores",
+          "tool_proficiencies",
+          "languages",
+          "origin_feat_or_feature",
+          "persistence"
+        ],
+        "evidence": "Shared capped background allocation; structured core tool/language choices and representative browser tests written. Full per-printing validation, equipment selection and primary text review pending."
+      }
     },
     {
       "id": "core:2024:background:Soldier",
@@ -738,7 +1035,18 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "Savage Attacker"
+      "declaredFeature": "Savage Attacker",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "ability_scores",
+          "tool_proficiencies",
+          "languages",
+          "origin_feat_or_feature",
+          "persistence"
+        ],
+        "evidence": "Shared capped background allocation; structured core tool/language choices and representative browser tests written. Full per-printing validation, equipment selection and primary text review pending."
+      }
     },
     {
       "id": "core:2024:background:Wayfarer",
@@ -764,7 +1072,18 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "Lucky"
+      "declaredFeature": "Lucky",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "ability_scores",
+          "tool_proficiencies",
+          "languages",
+          "origin_feat_or_feature",
+          "persistence"
+        ],
+        "evidence": "Shared capped background allocation; structured core tool/language choices and representative browser tests written. Full per-printing validation, equipment selection and primary text review pending."
+      }
     },
     {
       "id": "core:2014:feat:Actor",
@@ -9448,6 +9767,12 @@
     "candidateCommit": "1dda8406329eb269b5518e098732e3e92c43ce54",
     "scope": "Level and training prerequisites, edition-specific armor training, stale feat tool choices, wrong-edition supplemental background isolation.",
     "browserVerification": "pending",
-    "sourceIdentity": "Name-only feat/background collisions and campaign prerequisite context still require migration; no claim of complete source identity."
+    "sourceIdentity": "Name-only feat/background collisions and campaign prerequisite context still require migration; no claim of complete source identity.",
+    "backgroundBatch": {
+      "status": "candidate_implementation",
+      "source": "https://www.dndbeyond.com/sources/dnd/br-2024/creating-a-character",
+      "browserVerification": "pending",
+      "limitations": "Core choice rules use existing catalog declarations. Equipment placeholders and missing origin feat choices are not resolved."
+    }
   }
 }

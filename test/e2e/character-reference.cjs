@@ -2234,6 +2234,29 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(phase4PrerequisiteAudit))assert.ok(value,"Phase 4 "+key);
     console.log("PASS Phase 4 prerequisite, armor training and background edition isolation");
+    const phase4BackgroundAudit=await page.evaluate(()=>{
+      const build=(ed,bg,cls="Fighter")=>pcEnsure(generateCharacter({seed:"PHASE4-BACKGROUND",ed,race:ed==="2014"?"Dwarf":"Human",sub:ed==="2014"?"Hill Dwarf":"none",cls,bg,level:1,subclass:"none",bonus:"fixed"}));
+      const base=Object.fromEntries(AB.map(a=>[a,15])),sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
+      const allowed=bgAbilityPlan(base,"2024","Soldier",AB,{plus2:"str",plus1:"dex"});
+      const repaired=bgAbilityPlan(base,"2024","Soldier",AB,{plus2:"str",plus1:"int"});
+      const triple=bgAbilityPlan(base,"2024","Soldier",AB,{tri:true});
+      const capped=bgAbilityPlan({...base,str:20,dex:19,con:18},"2024","Soldier",AB,{plus2:"str",plus1:"dex"});
+      const impossible=bgAbilityPlan({...base,str:20,dex:20,con:20},"2024","Soldier",AB,{plus2:"str",plus1:"dex"});
+      const oldTriple=bgAbilityPlan(base,"2024","Outlander",AB,{tri:true,triAbilities:["int","wis","cha"]});
+      const a=build("2024","Artisan"),q=backgroundSelectionRules(a).find(x=>x.id==="artisan");
+      const missing=characterReadiness(a).some(([label])=>label.includes("Artisan’s tool proficiency"));
+      const rejects=!backgroundSelectionChange(a,q.key,"invalid")&&backgroundSelectionChange(a,q.key,"Smith's tools")&&!backgroundSelectionChange(a,q.key,"Brewer's supplies");
+      const copy=pcEnsure(JSON.parse(JSON.stringify(a)));pcLevelTo(copy,2);
+      const persists=backgroundSelectionEffects(copy).tool.includes("Smith's tools")&&profInfo(copy).tools.includes("Smith's tools (background)");
+      const sourceBound=!backgroundSelectionChange({...copy,bg:"Soldier"},q.key,"Smith's tools");
+      const remove=backgroundSelectionChange(copy,q.key,"Smith's tools",true)&&!backgroundSelectionEffects(copy).tool.length;
+      const l=build("2014","Acolyte"),language=backgroundSelectionRules(l).find(x=>x.id==="language");
+      const langs=!language.options.includes("Common")&&!language.options.includes("Dwarvish")&&language.count===2&&backgroundSelectionChange(l,language.key,"Elvish")&&!backgroundSelectionChange(l,language.key,"elvish")&&backgroundSelectionChange(l,language.key,"Giant")&&profInfo(l).langs.includes("Giant");
+      const origin=build("2024","Sage","Wizard");const originFeat=origin.feats.filter(x=>x.bgFeat&&x.f==="Feat: Magic Initiate"&&x.note==="Wizard").length===1;pcLevelTo(origin,3);
+      return {allowed:allowed.str===2&&allowed.dex===1,repaired:sum(repaired)===3&&!repaired.int,triple:sum(triple)===3&&Object.values(triple).every(x=>x===1),capped:capped.con===2&&capped.dex===1,impossible:impossible===null,oldTriple:oldTriple.int===1&&oldTriple.wis===1&&oldTriple.cha===1,missing,rejects,persists,sourceBound,remove,langs,originFeat:originFeat&&origin.feats.filter(x=>x.bgFeat&&x.f==="Feat: Magic Initiate").length===1};
+    });
+    for(const [key,value] of Object.entries(phase4BackgroundAudit))assert.ok(value,"Phase 4 background "+key);
+    console.log("PASS Phase 4 background allocation, tool and language choices, and origin feat persistence");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"
