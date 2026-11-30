@@ -122,12 +122,30 @@ const featList = ed => { const L = [...(FEATS[ed] || FEATS["2014"]), ...hbOf("fe
   return L; };
 const featInfo = (ed, name) => featList(ed).find(f => f[0] === name) || null;
 const featAbs = F => !F || !F[1] ? [] : F[1] === "any" ? [...AB] : F[1].split(" ");
+// Exact matching avoids treating a generic tool choice, or a carried tool, as proficiency.
+function featTrainingName(value){return String(value||"").toLowerCase().replace(/[’‘]/g,"'").trim();}
+function featTrainingTool(c,name){
+  const want=featTrainingName(name);
+  return profInfo(c).tools.some(v=>String(v).split(",").some(part=>featTrainingName(part.replace(/\s*\([^)]*\)\s*$/,"").replace(/^tool:/i,""))===want));
+}
+function featTrainingMartial(c){
+  const full=/(?:^|\b)martial weapons(?:\s*\(multiclass\))?$/i;
+  return profInfo(c).weapons.some(v=>full.test(String(v).trim()))||activeCharacterFeats(c).some(n=>["Martial Weapon Training","Weapon Master (Martial)"].includes(n));
+}
+function featTrainingOption(c,p){
+  if(p.armor&&!armorTraining(c).has(String(p.armor).toLowerCase()))return false;
+  if(p.tool?.length&&!p.tool.every(n=>featTrainingTool(c,n)))return false;
+  if(p.weaponGroup&&!(p.weaponGroup==="martial"&&featTrainingMartial(c)))return false;
+  if(p.weapon?.length)return false; // individual-weapon metadata needs its own verified matcher
+  return !!(p.armor||p.tool?.length||p.weaponGroup);
+}
 // Why a character can't take a feat right now ("" if they can). scores are their scores before this level's points.
 function featBlock(F, c, scores, lv) {
   if (F[4] === "f") return "Choose this through a Fighting Style class feature";
   if(F[4]==="d"&&F[6]==="efota"&&lv<4)return "At level 1, choose an Eberron heir background that grants this Dragonmark; otherwise take it at an unrestricted feat choice";
 
-  if (F[4] === "g" && F[6] === "phb-2024" && lv < 4) return "Requires level 4";
+  if (edOf(c)==="2024"&&!F[5]&&F[4]==="g"&&lv<4) return "Requires level 4";
+  if (edOf(c)==="2024"&&!F[5]&&F[4]==="b"&&lv<19) return "Requires level 19";
   if (F[7]?.length) {
     const owned = new Set(pcFeatNames(c).map(name => name.toLowerCase()));
     const passes = row => {
@@ -135,8 +153,7 @@ function featBlock(F, c, scores, lv) {
       if (row.spellcasting2020 && !c.spell) return false;
       if (row.ability?.length && !row.ability.some(set => Object.entries(set).every(([ab, min]) => (+scores[ab] || 0) >= min))) return false;
       if (row.feat?.length && !row.feat.some(name => owned.has(name.split("|")[0].toLowerCase()))) return false;
-      const armor = (row.proficiency || []).filter(p => p.armor && !p.tool && !p.weapon && !p.weaponGroup);
-      if (armor.length && armor.length === row.proficiency.length && !armor.some(p => armorTraining(c).has(p.armor))) return false;
+      if(row.proficiency?.length&&!row.proficiency.some(p=>featTrainingOption(c,p)))return false;
       if (row.race?.length && !row.race.some(r => r.name?.toLowerCase() === String(c.race).toLowerCase())) return false;
       if (row.featCategory?.length && !hbBook("feat").some(x => owned.has(x.name.toLowerCase()) && row.featCategory.includes(x.rulesCategory))) return false;
       if (row.exclusiveFeatCategory?.length && hbBook("feat").some(x => owned.has(x.name.toLowerCase()) && row.exclusiveFeatCategory.includes(x.rulesCategory))) return false;
@@ -144,7 +161,8 @@ function featBlock(F, c, scores, lv) {
     };
     return F[7].some(passes) ? "" : "Requires " + featReqText(F);
   }
-  const req = F[2]; if (!req || req[0] === "@") return "";
+  const req = F[2]; if (!req) return "";
+  if(req[0]==="@"){const kind=({"@Light armor training":"light","@Medium armor training":"medium","@Heavy armor training":"heavy","@Shield training":"shield"})[req];return kind&&!armorTraining(c).has(kind)?"Requires "+req.slice(1):"";}
   const ok = req.split("|").some(t => t === "cast" ? !!c.spell : t === "lv19" ? lv >= 19 : (scores[t.slice(0, 3)] || 0) >= +t.slice(3));
   if (ok) return "";
   return req === "cast" ? "Requires spellcasting" : req === "lv19" ? "Requires level 19" : "Requires " + req.split("|").map(t => `${AB_NAME[t.slice(0, 3)]} ${t.slice(3)}`).join(" or ");
