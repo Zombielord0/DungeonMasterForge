@@ -979,6 +979,21 @@ function syncGrantedSpells(c) {
     addChoice(spells,1,source,details,eligible);
   };
 
+  // Copy selections are still stored by name; resolve only a unique eligible
+  // ritual. If eligible printings disagree on level, retain the saved choice
+  // without creating an incorrectly leveled grant.
+  const addLegacyRitualBook = (kind,source,details) => {
+    const list=kind==="ancient"?null:choiceOf(c,"Feat spell list: Ritual Caster")[0];
+    const maximum=Math.ceil((kind==="ancient"?clsLv(c,"Warlock"):totalLv(c))/2);
+    const eligible=sp=>!sp.hb&&!!sp.ri&&(sp.c||[]).length>0&&(!list||sp.c.includes(list));
+    addChoice(ritualBookSelections(c,kind),1,source,details,eligible);
+    for(const name of ritualBookSelections(c,kind,true)){
+      const matches=(SP.data[ed]||[]).filter(sp=>sp.n===name&&!sp.pend&&!sp.shadow&&!sp.srdSpell&&!spellRulesIncomplete(sp)&&(!sp.ed||sp.ed==="both"||sp.ed===ed)&&sp.l>=1&&sp.l<=maximum&&eligible(sp));
+      const levels=[...new Set(matches.map(sp=>sp.l))];
+      if(levels.length===1)addChoice([name],levels[0],source,details,eligible);
+    }
+  };
+
   const addFixedCore = (track, level, source, details) => {
     for(const [gate,names] of Object.entries(track||{})){
       for(const name of names){
@@ -1025,8 +1040,7 @@ function syncGrantedSpells(c) {
         addChoice(rituals,1,{...classSource,feature:"Pact of the Tome"},()=>({known:ed==="2014"}),sp=>!sp.hb&&sp.ri&&(sp.c||[]).length>0);
       }
       if(ancientSecretsActive(c)){
-        const rituals=[...ritualBookSelections(c,"ancient"),...ritualBookSelections(c,"ancient",true)];
-        add({1:rituals},lv,{...classSource,feature:"Book of Ancient Secrets"},()=>({innate:true,ritualOnly:true,known:true,ab:"cha",ritualBook:true}));
+        addLegacyRitualBook("ancient",{...classSource,feature:"Book of Ancient Secrets"},()=>({innate:true,ritualOnly:true,known:true,ab:"cha",ritualBook:true}));
       }
       // At-will spells without self-target or special-use caveats. Others remain manual.
       const atWill={mask:"Disguise Self",misty:"Silent Image",grave:"Speak with Dead",visions:"Arcane Eye",sight:"Detect Magic",beast:"Speak with Animals",myriad:"Alter Self",armor:"Mage Armor",vigor:"False Life",ascend:"Levitate",leap:"Jump",...(ed==="2024"?{shadows:"Invisibility"}:{})};
@@ -1318,6 +1332,7 @@ function syncGrantedSpells(c) {
     if(key==="Spell Sniper")addChoice(selected,0,featSource,featDetails,sp=>!!sp.at&&(sp.c||[]).includes(list));
     else if(FEAT_SPELLS[key].schools)addChoice(selected,1,featSource,featDetails,sp=>FEAT_SPELLS[key].schools.includes(sp.s));
     else if(key==="Ritual Caster"&&!legacyRitual)addChoice(selected,1,featSource,featDetails,sp=>!!sp.ri);
+    else if(legacyRitual)addLegacyRitualBook("feat",featSource,featDetails);
     else add({1:selected},1,featSource,featDetails);
   }
   c.prepared = c.prepared.filter(p => !p.bookGrant && p.src !== "Magic Initiate").concat([...grants.values()]);
