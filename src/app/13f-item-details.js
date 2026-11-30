@@ -54,11 +54,13 @@ function customItemCombat(ref) {
   if (ref?.kind !== "custom" || ref.cons || itemRulesIncomplete(ref) || ref.manualEffects) return {};
   const saved = ref.combat || {};
   const bonus = value => Number.isInteger(value) && value >= 0 && value <= 3 ? value : undefined;
-  const rules = String(ref.d || "").replace(/[*_]/g, "");
+  const rules = String(ref.d || "").replace(/[*_]/g, "")
+    // Older item cards sometimes use a period instead of a colon after the stat heading.
+    .replace(/(^|[\r\n])([ \t]*(?:[-#]+[ \t]+)?(?:base[ \t]+)?(?:armou?r class|AC)(?:[ \t]*\((?:AC|base)\))?)\.[ \t]*(?=\d)/gi, "$1$2: ");
   // Read complete passive declarations on items saved before the builder had combat fields.
   const name = String(ref.n || "").trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const subject = `(?:it|(?:this|the) (?:item|armou?r|cloak(?:[- ]dress)?|dress|ring|rod|staff|weapon|shield)${name ? `|(?:the )?${name}` : ""})`;
-  const wear = `(?:while (?:worn|held|equipped${ref.att ? "|attuned" : ""})|while (?:wearing|holding|wielding|you wear(?: or carry)?|you hold|you wield) ${subject})`;
+  const wear = `(?:while (?:worn|held|equipped${ref.att ? "|attuned" : ""})|while (?:wearing|holding|wielding|you wear(?: or carry)?|you hold|you wield|you are wearing|you are holding|you are wielding) ${subject})`;
   const equippedClause = new RegExp(`^${wear},\\s*|\\s+${wear}$`, "gi");
   const clauses = rules.split(/[\r\n]+|[.!?](?:\s+|$)/).map(s => s.trim().replace(/^[-#]+\s+/, ""));
   let baseAC = itemArmorClassFormula(saved.baseAC), armorBonus = bonus(saved.armorBonus), saveBonus = bonus(saved.saveBonus);
@@ -67,9 +69,9 @@ function customItemCombat(ref) {
     if (!baseAC && customItemBaseArmorType(ref.cat)) {
       const baseRule = clause.replace(/\s+without armou?r$/i, "").replace(equippedClause, "");
       const statHeader = index === 0 || (index <= 3 && /^(?:armou?r|wondrous item)\b/i.test(clauses[index - 1] || ""));
-      const ac = baseRule.match(/^your (?:base )?(?:armou?r class|AC) (?:is|equals|becomes) (.+)$/i)
-        || baseRule.match(/^you (?:have|gain) (?:a )?(?:base )?(?:armou?r class|AC) of (.+)$/i)
-        || (statHeader || baseRule !== clause ? baseRule.match(/^(?:base\s+)?(?:armou?r class|AC)(?:\s*\(base\))?(?:\s*[:=]\s*|\s+)(.+)$/i) : null);
+      const ac = baseRule.match(/^your (?:base )?(?:armou?r class|AC)(?:\s*\(AC\))? (?:is equal to|is|equals|becomes) (.+)$/i)
+        || baseRule.match(/^you (?:have|gain) (?:a )?(?:base )?(?:armou?r class|AC)(?:\s*\(AC\))? of (.+)$/i)
+        || (statHeader || baseRule !== clause ? baseRule.match(/^(?:base\s+)?(?:armou?r class|AC)(?:\s*\((?:base|AC)\))?(?:\s*[:=]\s*|\s+)(.+)$/i) : null);
       baseAC = itemArmorClassFormula(ac?.[1]);
     }
     const protection = passive.match(/^(?:you (?:have|gain|get) (?:a )?)?\+([1-3]) (?:bonus )?to (?:armou?r class|AC)( and (?:saving throws|saves))?$/i)

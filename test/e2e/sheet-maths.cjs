@@ -176,6 +176,32 @@ const server = http.createServer((req, res) => {
   assert.deepEqual(mechanics, [[2, 2], [2, 2], [16, "medium"], null, "Quarterstaff", [2, 2], [2, 2], [16, "medium"], null, "Quarterstaff"]);
   console.log("PASS item armor, saving throws, staff exceptions and temporary rules in both editions");
 
+  // Legacy homebrew cards need not use the builder's canonical stat wording.
+  const legacyArmor = await p.evaluate(() => {
+    const result = [];
+    for (const ed of ["2014", "2024"]) {
+      const c = pcEnsure(generateCharacter({ seed: "LEGACY AC " + ed, race: "Human", cls: "Fighter", ed, level: 1 }));
+      c.mods.dex = 3;
+      for (const d of [
+        "Wondrous item, rare\n**Armor Class (AC):** 13 + Dexterity modifier",
+        "Wondrous item, rare\n**Armor Class.** 13 + Dexterity modifier",
+        "While you are wearing this cloak, your Armor Class is equal to 13 + your Dexterity modifier.",
+        "As an action, summon a creature.\nArmor Class (AC): 19",
+        "As a reaction, your Armor Class is equal to 19 until your next turn."
+      ]) {
+        const i = { n: "Legacy cloak", qty: 1, eq: true, attuned: true, itemRules: { kind: "custom", cat: "Wondrous Item", att: "Required", d } };
+        c.inv = [i];
+        const active = pcAC(c).ac;
+        i.attuned = false; const unattuned = pcAC(c).ac;
+        i.attuned = true; i.eq = false; const unequipped = pcAC(c).ac;
+        result.push([active, unattuned, unequipped]);
+      }
+    }
+    return result;
+  });
+  assert.deepEqual(legacyArmor, [[16,13,13],[16,13,13],[16,13,13],[13,13,13],[13,13,13],[16,13,13],[16,13,13],[16,13,13],[13,13,13],[13,13,13]]);
+  console.log("PASS legacy armor headings, passive wearer wording and conditional effect exclusions");
+
   // Build, give, equip, then edit a linked custom item through the normal UI.
   await p.goto(URL + "#items");
   await p.locator("#itNew").click();
