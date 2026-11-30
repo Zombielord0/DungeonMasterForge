@@ -238,7 +238,7 @@ function hbBook(kind) {
 const hbAny = kind => [...hbOf(kind), ...HB.pend.filter(x => x.kind === kind), ...hbBook(kind)];
 function hbPendSync() {
   const have = new Set(HB.list.map(pendKey)), by = new Map();
-  for (const c of PCS.roster) for (const e of (c.hbPending || [])) {
+  for (const c of standardRoster()) for (const e of (c.hbPending || [])) {
     if (!e || !HB_KINDS[e.kind] || !e.name) continue;
     if (e.rejected && !["species", "background"].includes(e.kind)) continue; // rejected subclasses, feats and spells were taken off the character
     const k = pendKey(e); if (have.has(k)) continue;
@@ -254,14 +254,14 @@ const hbClean = x => { const { from, pend, rejected, ...y } = x; return y; };
 async function hbApprove(key) {
   const x = HB.pend.find(e => pendKey(e) === key); if (!x) return;
   if (!(await hbPut(hbClean(x)))) return;
-  PCS.roster.forEach(c => { if ((c.hbPending || []).some(e => pendKey(e) === key)) { c.hbPending = c.hbPending.filter(e => pendKey(e) !== key); if (!c.hbPending.length) delete c.hbPending; } });
+  standardRoster().forEach(c => { if ((c.hbPending || []).some(e => pendKey(e) === key)) { c.hbPending = c.hbPending.filter(e => pendKey(e) !== key); if (!c.hbPending.length) delete c.hbPending; } });
   pcPersist(); hbPendSync(); renderHomebrew(); toast(`${x.name} added to your homebrew`);
 }
 async function hbReject(key) {
   const x = HB.pend.find(e => pendKey(e) === key); if (!x) return;
   const keeps = ["species", "background", "class"].includes(x.kind);
   if (!(await confirmBox(`Don't approve ${x.name}?`, keeps ? `${x.from.map(f => f.name).join(", ")} keep${x.from.length > 1 ? "" : "s"} it so the sheet still works, with a note to choose another ${x.kind} with you.` : `It is taken off ${x.from.map(f => f.name).join(", ")}${x.kind === "subclass" ? ", who will be asked to choose another subclass" : ""}.`, "Don't approve"))) return;
-  PCS.roster.forEach(c => {
+  standardRoster().forEach(c => {
     const e = (c.hbPending || []).find(y => pendKey(y) === key); if (!e) return;
     e.rejected = true;
     if (x.kind === "subclass") { let ch = false; if (c.subclass === x.name && c.cls === x.cls) { c.subclass = null; ch = true; } (c.multi || []).forEach(m => { if (m.subclass === x.name && m.cls === x.cls) { m.subclass = null; ch = true; } }); if (ch) pcRebuild(c); }

@@ -160,7 +160,7 @@ function itText(x) {
   return `${x.n}\n${itTypeLine(x)}\n${itStats(x).map(([k, v]) => `${k}: ${v}`).join("\n")}\n\n${String(x.d || "").replace(/\*\*/g, "")}`;
 }
 function renderItTargets() {
-  const row = $("#itTargetRow"), chars = PCS.roster;
+  const row = $("#itTargetRow"), chars = standardRoster();
   if (IT.target === undefined || !chars.some(c => c.id === IT.target)) IT.target = chars[0] ? chars[0].id : "";
   row.innerHTML = `${chars.length ? "" : `<span class="hint" style="flex-basis:100%;margin:0">No characters to give items to yet. <a href="#character">Forge one on the Characters tab</a> and save it.</span>`}<span>Give items to</span><select id="itTarget" aria-label="Character">${chars.length ? chars.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("") : `<option value="">No saved characters yet</option>`}</select><span>Loot for</span><select id="itCamp" class="campSelect" aria-label="Campaign"></select>`;
   $("#itTarget").value = IT.target || "";
@@ -218,7 +218,7 @@ function shopMagicMix(srd, extra, key) {
   while (i < srd.length || j < X.length) out.push(j < X.length && (i >= srd.length || rx.f() < share) ? X[j++] : srd[i++]);
   return out;
 }
-function shopLevelGuess() { const lv = PCS.roster.map(c => totalLv(c)).filter(Boolean); return lv.length ? Math.max(...lv) : 3; }
+function shopLevelGuess() { const lv = standardRoster().map(c => totalLv(c)).filter(Boolean); return lv.length ? Math.max(...lv) : 3; }
 /* Saved shops (2026-11-17): a World place keeps the whole shop in p.shop, with stock, markup and the DM's own prices.
    IT.shop is that same object while it's open; IT.shopPlace is the place's id. */
 function shopPrice(s, x) { return x.own > 0 ? x.own : shopNiceGp(x.gp * (1 + (+s.markup || 0) / 100)); }
@@ -284,7 +284,7 @@ $("#itShop").addEventListener("click", async e => {
   if (e.target.id === "shopWorld") { W.sel = IT.shopPlace; W.mode = "place"; location.hash = "world"; return; }
   if (e.target.id === "shopRestock") { if (!(await confirmBox("Restock?", "Sold-out items come back and the stock is rolled again.", "Restock"))) return; shopRestock(IT.shop); shopSave(); shopRender(); return; }
   const b = e.target.closest("[data-shopbuy]"); if (!b) return;
-  const s = IT.shop, x = s.stock[+b.dataset.shopbuy], c = PCS.roster.find(r => r.id === ($("#itTarget") || {}).value); if (!x || !x.qty) return;
+  const s = IT.shop, x = s.stock[+b.dataset.shopbuy], c = standardPCById(($("#itTarget") || {}).value); if (!x || !x.qty) return;
   if (c && itBuy({ ...x, gp: shopPrice(s, x) })) { x.qty--; shopSave(); shopRender(); }
 });
 /* Phones fold the Items filters behind a Filters button, as the Spells tab does. */
@@ -328,7 +328,7 @@ function payCoins(c, gp) {
 const coinText = c => ["pp", "gp", "ep", "sp", "cp"].filter(k => +c.coins[k]).map(k => `${c.coins[k]} ${k}`).join(", ") || "no coins";
 function itBuy(x) {
   if(!itemAcquisitionAllowed(x))return false;
-  const c = PCS.roster.find(r => r.id === $("#itTarget").value);
+  const c = standardPCById($("#itTarget").value);
   if (!c) { toast("Save a character on the Characters tab first"); return; }
   const price = x.gp;
   if (price === null || price === undefined || !Number.isFinite(+price) || +price<0) { toast(`${x.n} has no set price. Give it instead, and take the coins off by hand.`); return; }
@@ -337,7 +337,7 @@ function itBuy(x) {
 }
 function itGive(x, quiet) {
   if(!itemAcquisitionAllowed(x))return false;
-  const c = PCS.roster.find(r => r.id === $("#itTarget").value);
+  const c = standardPCById($("#itTarget").value);
   if (!c) { toast("Save a character on the Characters tab first"); return; }
   c.inv = c.inv || [];
   const canonical=x.kind==="gear"&&x.id?itFind(x.id):null;

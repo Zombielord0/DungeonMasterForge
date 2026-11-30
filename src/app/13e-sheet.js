@@ -4,15 +4,27 @@ function renderRoster() {
   hbPendSync();
   const list = $("#rosterList"), cur = rosterCur();
   const draft = pcIsDraft(currentPC) ? currentPC : null;
-  const item = c => `<button class="camp-item ${cur && c.id === cur.id ? "on" : ""}" data-rc="${esc(c.id)}"><b>${esc(c.name)}${window.Portal ? Portal.ownerTag(c) : ""}</b><small>${(c.multi || []).length ? `${esc(c.race)} ${esc(classLine(c))}` : `Lv ${c.level} ${esc(c.race)} ${esc(c.cls)}`}</small></button>`;
-  if (list) list.innerHTML = (draft ? `<button class="camp-item pc-draft ${cur === draft ? "on" : ""}" data-rc="${esc(draft.id)}"><b>${esc(draft.name)} <span class="tag">New · not saved</span></b><small>Lv ${draft.level} ${esc(draft.race)} ${esc(draft.cls)}</small></button>` : "")
+  const label = (c, isDraft = false) => {
+    if (CharacterProgression.isGestalt(c)) return esc(classLine(c));
+    if (!isDraft && (c.multi || []).length) return `${esc(c.race)} ${esc(classLine(c))}`;
+    return `Lv ${c.level} ${esc(c.race)} ${esc(c.cls)}`;
+  };
+  const item = c => `<button class="camp-item ${cur && c.id === cur.id ? "on" : ""}" data-rc="${esc(c.id)}"><b>${esc(c.name)}${window.Portal ? Portal.ownerTag(c) : ""}</b><small>${label(c)}</small></button>`;
+  if (list) list.innerHTML = (draft ? `<button class="camp-item pc-draft ${cur === draft ? "on" : ""}" data-rc="${esc(draft.id)}"><b>${esc(draft.name)} <span class="tag">New · not saved</span></b><small>${label(draft, true)}</small></button>` : "")
     + (PCS.roster.length ? PCS.roster.map(item).join("") : draft ? "" : `<p class="muted" style="font-size:15px">No characters yet. Press “⚒ Forge a new character” below, or import one.</p>`);
 }
 function renderRosterTab() { renderRoster(); renderRosterMain(); }
 function renderRosterMain() {
   const c = rosterCur(), main = $("#rosterMain");
   if (!c) { main.innerHTML = `<div class="card empty"><h2>A hero steps from the dark</h2><p>Forge a character: leave anything on Random, or lock in a race, class and level, and get a full 5e sheet. Or build one step by step, or import one from another app.</p><button class="btn primary" type="button" data-draft="forge">⚒ Forge a new character</button></div>`; return; }
-  RC.id = c.id; if (!pcIsDraft(c)) rcRemember(c.id); pcEnsure(c);
+  RC.id = c.id; if (!pcIsDraft(c)) rcRemember(c.id);
+  // Foundational records can round-trip before the Gestalt sheet and rules engine are playable.
+  if (CharacterProgression.isGestalt(c)) {
+    const message = CharacterProgression.gestaltRecordError(c) || "Gestalt sheet controls are in development.";
+    main.innerHTML = `<div class="card"><h2>${esc(c.name || "Gestalt character")}</h2><p>${esc(classLine(c))}</p><p>${esc(message)}</p></div>`;
+    return;
+  }
+  pcEnsure(c);
   c.inv = c.inv || []; c.coins = c.coins || { cp: 0, sp: 0, ep: 0, gp: 0, pp: 0 }; if (c.hpCur === undefined) c.hpCur = c.hp;
   if (c.bgV === 1 && CLASS_DATA[c.cls]) { const cur = c.hpCur; pcLevelTo(c, c.level); c.bgV = 2; if (cur !== undefined && cur !== "") c.hpCur = Math.min(+cur, c.hp); pcPersist(); }
   /* saved before 2026-11-19, when Eldritch Knights and Arcane Tricksters had no spellcasting: rebuild to add it, keeping current HP */
@@ -201,7 +213,7 @@ spFiltersSync();
   const main = $("#rosterMain");
   const resSet = (c, key, left) => { const r = pcResources(c).find(x => x.key === key); if (!r || r.max === Infinity) return; c.used = c.used || {}; c.used[key] = r.max - clamp(left, 0, r.max); pcPersist(); renderRosterMain(); };
   main.addEventListener("click", async e => {
-    const c = rosterCur(); if (!c) return;
+    const c = rosterCur(); if (!pcUsesStandardRules(c)) return;
     const review = e.target.closest("[data-readiness], [data-readiness-reviewed]");
     if (review) {
       if (review.hasAttribute("data-readiness-reviewed")) {
@@ -290,7 +302,7 @@ spFiltersSync();
     }
   });
   main.addEventListener("change", e => {
-    const t = e.target, c = rosterCur(); if (!c) return;
+    const t = e.target, c = rosterCur(); if (!pcUsesStandardRules(c)) return;
     if(t.dataset.fungalHp){
       const zombie=(c.fungalZombies||[]).find(row=>row.id===t.dataset.fungalHp);
       if(zombie&&fungalZombiePresent(zombie)&&Number.isFinite(t.valueAsNumber)){
@@ -341,7 +353,7 @@ spFiltersSync();
     else if (t.dataset.acbonus) { c.acBonus = clamp(parseInt(t.value) || 0, -10, 20); pcACApply(c); pcPersist(); renderRosterMain(); }
   });
   main.addEventListener("input", e => {
-    const c = rosterCur(); if (!c) return; const t = e.target;
+    const c = rosterCur(); if (!pcUsesStandardRules(c)) return; const t = e.target;
     if (["rcPrepQ", "rcPrepLv", "rcPrepEd"].includes(t.id)) { renderPrepList(c, "rc"); return; }
     if (t.dataset.rf) {
       const k = t.dataset.rf, v = t.value;
@@ -393,7 +405,7 @@ spFiltersSync();
     }
   });
   main.addEventListener("change", e => {
-    const c = rosterCur(); if (!c) return; const t = e.target;
+    const c = rosterCur(); if (!pcUsesStandardRules(c)) return; const t = e.target;
     if (t.dataset.rinv === "n") {
       const item = c.inv.find(i => i.id === t.dataset.iid);
       if (clearUnsupportedAttunement(item, edOf(c))) pcPersist();
@@ -411,7 +423,7 @@ spFiltersSync();
   main.addEventListener("click", async e => {
     const dr = e.target.closest("[data-draft]");
     if (dr) { const k = dr.dataset.draft; if (k === "forge") forgeOpen(); else if (k === "keep") keepPC(); else if (k === "reroll" && window.pcReroll) pcReroll(); else if (k === "discard") discardPC(); return; }
-    const c = rosterCur(); if (!c) return; const t = e.target;
+    const c = rosterCur(); if (!pcUsesStandardRules(c)) return; const t = e.target;
     const sk = t.closest("[data-rsk]");
     if (sk) { const s = c.skills[+sk.dataset.rsk]; if(s.primalGranted||s.scholarGranted||s.loreGranted||s.orderGranted||s.envoyGranted||s.envoyExpert||s.peaceGranted||s.glamourGranted||s.archerGranted||s.xgeTrainingGranted){toast("Change the feature choice in Features instead.");return;} if (s.x) { s.x = false; s.p = false; } else if (s.p) s.x = true; else s.p = true; pcRecompute(c); pcPersist(); renderRosterMain(); return; }
     const a = t.closest("[data-ra]");

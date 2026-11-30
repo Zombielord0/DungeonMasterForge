@@ -2,6 +2,7 @@
 // against a plain Postgres: `db` only needs `query(text, params) -> { rows }`, and
 // `user` is the signed-in Identity user ({ id, email, name }) or null.
 import { describeChange } from "./diff.mjs";
+import { gestaltRecordError, isGestalt } from "../../src/character-progression.mjs";
 
 const MAX_SHEET_BYTES = 300_000;
 const MAX_WHISPER = 2000;
@@ -148,6 +149,11 @@ function sharedClean(id, d) {
 function sheet(data) {
   if (!data || typeof data !== "object" || Array.isArray(data)) throw new HttpError(400, "Character data is missing");
   if (JSON.stringify(data).length > MAX_SHEET_BYTES) throw new HttpError(413, "This character sheet is too large to save");
+  if (isGestalt(data)) {
+    if (process.env.DMFORGE_GESTALT_FOUNDATION !== "1") throw new HttpError(403, "Gestalt character saving is disabled.");
+    const error = gestaltRecordError(data);
+    if (error) throw new HttpError(400, error);
+  }
   return data;
 }
 
@@ -358,6 +364,7 @@ export async function handle(req, user, db) {
       const data = sheet(p.data);
       const charId = clean(p.id || data.id, 64);
       if (!charId) throw new HttpError(400, "Character id is missing");
+      if (isGestalt(data) && data.id !== charId) throw new HttpError(400, "Gestalt character id does not match.");
       const existing = await getChar(db, cid, charId);
       if (existing && !existing.deleted_at) throw new HttpError(409, "That character already exists", { current: charRow(existing) });
       if (existing) { // re-creating a deleted id: only its owner or the DM
@@ -392,6 +399,8 @@ export async function handle(req, user, db) {
 
       const p = await body(req);
       const data = sheet(p.data);
+      if (isGestalt(data) !== isGestalt(cur.data)) throw new HttpError(400, "Changing a character's ruleset is unavailable.");
+      if (isGestalt(data) && data.id !== id) throw new HttpError(400, "Gestalt character id does not match.");
       // Someone else saved since this copy was loaded: hand back their version
       // unless the caller has already seen the warning and chosen to overwrite.
       // "Keep mine" in the clash dialog sends force without a baseVersion; NaN must never reach the integer column

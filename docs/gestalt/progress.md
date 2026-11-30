@@ -1,0 +1,391 @@
+# Gestalt implementation progress
+
+The checklist follows `DungeonMasterForge_Gestalt_Implementation_Handoff.md`. See the [implementation specification](design.md) for the rules source, Phase 1 data contract and level audit.
+
+| Foundation checkpoint | Evidence |
+|---|---|
+| Base | `main` at `4670949e39493c9171f3fffb6cf76c25b34c3094` |
+| Branch | `feature/gestalt-character-rules` |
+| Other active work | PR #30 remains open. Its `851b39263b5b71f76ce9f78696b28ca047886832` snapshot overlaps the character, campaign and build paths. GitHub Actions run [46345507674](https://github.com/Zombielord0/DungeonMasterForge/actions/runs/46345507674) was in progress when checked. |
+| Baseline verification | `npm run build` and `npm test` passed on `main` with 80 tests. |
+| Phase 1 implementation | In review. Record the source commit and exact test evidence below. |
+| Release | GitHub Actions and Netlify preview required before release. The project's one-open-PR workflow applies. |
+
+## Verification log
+
+| Commit | Scope | Evidence |
+|---|---|---|
+| Pending | Phase 1 | Review and verify the foundation and Standard regressions |
+
+## Phase 1 — Core rules engine and data structure
+
+| Task | Work | Status | Evidence or blocker |
+|---|---|---|---|
+| 1.1 | Audit existing character level calculations throughout the application. | In review | Level audit in the specification |
+| 1.2 | Introduce Standard and Gestalt progression modes. | In review | Standard and Gestalt level readers |
+| 1.3 | Introduce versioned Gestalt rule configurations. | In review | Version 1 variant definitions |
+| 1.4 | Support two independent class progression tracks. | In review | Two track identifiers and independent class levels |
+| 1.5 | Establish one authoritative character level. | In review | One authoritative character level |
+| 1.6 | Implement class and subclass source tracking. | In review | Class keys and source-qualified subclass IDs stored in both tracks |
+| 1.7 | Create ruleset-specific calculation functions. | In review | Character-level and class-level calculations |
+| 1.8 | Update existing character migration logic. | In review | Standard is inferred for pre-feature saves |
+| 1.9 | Add save and load validation. | In review | Local save and restore, API save and campaign sync |
+| 1.10 | Preserve compatibility with existing 2014 and 2024 characters. | In review | Legacy, revised and ordinary multiclass regression coverage |
+| 1.11 | Establish feature flags for controlled deployment. | In review | Server flag disabled by default and no creation controls |
+| 1.12 | Create foundational automated tests. | In review | Rules, API and browser tests |
+
+## Phase 2 — Character creation builder
+
+| Task | Work | Status | Evidence or blocker |
+|---|---|---|---|
+| 2.1 | Add Gestalt Rules checkbox. | Pending | – |
+| 2.2 | Add variant selection. | Pending | – |
+| 2.3 | Display rules descriptions and tooltips. | Pending | – |
+| 2.4 | Add Class A and Class B selectors. | Pending | – |
+| 2.5 | Prevent selection of the same class twice. | Pending | – |
+| 2.6 | Validate ability prerequisites for both classes. | Pending | – |
+| 2.7 | Integrate approved homebrew classes. | Pending | – |
+| 2.8 | Add dual subclass selection. | Pending | – |
+| 2.9 | Display both class progression tables. | Pending | – |
+| 2.10 | Support starting characters at levels 1–20. | Pending | – |
+| 2.11 | Add 32-point-buy support. | Pending | – |
+| 2.12 | Add enhanced standard array. | Pending | – |
+| 2.13 | Retain standard array, 27-point buy and rolled scores. | Pending | – |
+| 2.14 | Restrict starting equipment to one class. | Pending | – |
+| 2.15 | Add combined character review screen. | Pending | – |
+| 2.16 | Validate incomplete and conflicting selections. | Pending | – |
+| 2.17 | Support mobile and desktop layouts. | Pending | – |
+| 2.18 | Test draft saving, cancellation and character generation. | Pending | – |
+
+## Phase 3 — Character statistics and proficiencies
+
+| Task | Work | Status | Evidence or blocker |
+|---|---|---|---|
+| 3.1 | Calculate proficiency bonus from character level. | Pending | – |
+| 3.2 | Identify the larger class Hit Die. | Pending | – |
+| 3.3 | Calculate starting HP using the larger Hit Die. | Pending | – |
+| 3.4 | Support fixed and rolled HP advancement. | Pending | – |
+| 3.5 | Apply Constitution once per character level. | Pending | – |
+| 3.6 | Grant one Hit Die per level. | Pending | – |
+| 3.7 | Apply Tough, subclass features and other HP modifiers. | Pending | – |
+| 3.8 | Combine armor training. | Pending | – |
+| 3.9 | Combine weapon proficiencies. | Pending | – |
+| 3.10 | Combine tool proficiencies. | Pending | – |
+| 3.11 | Implement saving throw selection rules. | Pending | – |
+| 3.12 | Calculate class skill selection allowances. | Pending | – |
+| 3.13 | Handle overlapping skill proficiencies. | Pending | – |
+| 3.14 | Apply Expertise from both classes. | Pending | – |
+| 3.15 | Prevent duplicate proficiency multipliers. | Pending | – |
+| 3.16 | Calculate valid alternative AC formulas. | Pending | – |
+| 3.17 | Recalculate equipment, movement and defenses. | Pending | – |
+| 3.18 | Add source attribution for derived statistics. | Pending | – |
+
+## Phase 4 — Class features, subclasses and feats
+
+| Task | Work | Status | Evidence or blocker |
+|---|---|---|---|
+| 4.1 | Grant features from both classes at the appropriate levels. | Pending | – |
+| 4.2 | Grant both subclasses at level 3. | Pending | – |
+| 4.3 | Track the source of every feature. | Pending | – |
+| 4.4 | Support independent class feature choices. | Pending | – |
+| 4.5 | Support both classes' Fighting Styles. | Pending | – |
+| 4.6 | Prevent duplicate Fighting Style feats where prohibited. | Pending | – |
+| 4.7 | Resolve Extra Attack using the strongest feature. | Pending | – |
+| 4.8 | Restrict attack replacements to one class feature per Attack action. | Pending | – |
+| 4.9 | Resolve Weapon Mastery using the greater selection allowance. | Pending | – |
+| 4.10 | Preserve class-specific Weapon Mastery enhancements. | Pending | – |
+| 4.11 | Prevent duplicate Evasion benefits. | Pending | – |
+| 4.12 | Prevent duplicate resistance benefits. | Pending | – |
+| 4.13 | Support multiple alternative AC calculations. | Pending | – |
+| 4.14 | Implement shared Channel Divinity. | Pending | – |
+| 4.15 | Merge feat and ASI eligibility schedules. | Pending | – |
+| 4.16 | Prevent overlapping feat grants in Balanced and Restrained. | Pending | – |
+| 4.17 | Allow both feat grants under Heroic. | Pending | – |
+| 4.18 | Apply feat prerequisites across both classes. | Pending | – |
+| 4.19 | Implement Epic Boon eligibility. | Pending | – |
+| 4.20 | Grant both level 20 capstones. | Pending | – |
+| 4.21 | Validate potentially conflicting feature interactions. | Pending | – |
+| 4.22 | Add DM adjudication for unsupported interactions. | Pending | – |
+
+## Phase 5 — Spellcasting engine
+
+| Task | Work | Status | Evidence or blocker |
+|---|---|---|---|
+| 5.1 | Identify each class's caster progression. | Pending | – |
+| 5.2 | Support full, half, one-third, Pact and non-casters. | Pending | – |
+| 5.3 | Calculate standard slots using the better progression. | Pending | – |
+| 5.4 | Support separate standard slot pools under Heroic. | Pending | – |
+| 5.5 | Implement the Restrained Pact slot limit. | Pending | – |
+| 5.6 | Track independent spell preparation limits. | Pending | – |
+| 5.7 | Track independent cantrip allowances. | Pending | – |
+| 5.8 | Preserve class-specific spell lists. | Pending | – |
+| 5.9 | Track independent spellcasting abilities. | Pending | – |
+| 5.10 | Calculate separate spell save DCs. | Pending | – |
+| 5.11 | Calculate separate spell attack modifiers. | Pending | – |
+| 5.12 | Apply subclass-granted spells. | Pending | – |
+| 5.13 | Apply always-prepared spells from both classes. | Pending | – |
+| 5.14 | Apply feat, species and magic item spell grants. | Pending | – |
+| 5.15 | Support spells granted by multiple sources. | Pending | – |
+| 5.16 | Allow selection of the casting source. | Pending | – |
+| 5.17 | Enforce class-specific spell level eligibility. | Pending | – |
+| 5.18 | Support ritual casting and class-specific spellbooks. | Pending | – |
+| 5.19 | Validate spellcasting focuses and components. | Pending | – |
+| 5.20 | Maintain one Concentration effect. | Pending | – |
+| 5.21 | Integrate independent spell recovery features. | Pending | – |
+| 5.22 | Implement Pact Magic and standard slot interoperability. | Pending | – |
+| 5.23 | Prevent Pact-to-Sorcery Point conversion and Pact consumption to create standard slots. | Pending | – |
+| 5.24 | Support Metamagic across eligible spells. | Pending | – |
+| 5.25 | Integrate Mystic Arcanum. | Pending | – |
+| 5.26 | Test slot expenditures, restoration and casting restrictions. | Pending | – |
+
+## Phase 6 — Leveling and character advancement
+
+| Task | Work | Status | Evidence or blocker |
+|---|---|---|---|
+| 6.1 | Modify level-up workflow to advance both classes. | Pending | – |
+| 6.2 | Maintain a maximum character level of 20. | Pending | – |
+| 6.3 | Calculate newly unlocked features for both classes. | Pending | – |
+| 6.4 | Identify new subclass choices. | Pending | – |
+| 6.5 | Resolve feat and ASI eligibility. | Pending | – |
+| 6.6 | Update spell slots and preparation limits. | Pending | – |
+| 6.7 | Update maximum HP and Hit Dice. | Pending | – |
+| 6.8 | Update class resources. | Pending | – |
+| 6.9 | Update Extra Attack and Weapon Mastery. | Pending | – |
+| 6.10 | Preserve existing ability scores and choices. | Pending | – |
+| 6.11 | Preserve inventory, equipment and attunement. | Pending | – |
+| 6.12 | Preserve spent resources and existing damage appropriately. | Pending | – |
+| 6.13 | Support experience-based advancement. | Pending | – |
+| 6.14 | Support milestone advancement. | Pending | – |
+| 6.15 | Support level reduction and rebuilding. | Pending | – |
+| 6.16 | Support DM-authorized retraining. | Pending | – |
+| 6.17 | Prevent unauthorized multiclassing. | Pending | – |
+| 6.18 | Present a combined level-up summary before saving. | Pending | – |
+
+## Phase 7 — Character sheet redesign
+
+| Task | Work | Status | Evidence or blocker |
+|---|---|---|---|
+| 7.1 | Display both classes and subclasses in the header. | Pending | – |
+| 7.2 | Display Gestalt variant and rules version. | Pending | – |
+| 7.3 | Group features by class and subclass. | Pending | – |
+| 7.4 | Add source labels to abilities. | Pending | – |
+| 7.5 | Display complete feature descriptions. | Pending | – |
+| 7.6 | Separate spellcasting sources. | Pending | – |
+| 7.7 | Display shared and independent resources. | Pending | – |
+| 7.8 | Display the source of AC calculations. | Pending | – |
+| 7.9 | Add explanations for non-stacking features. | Pending | – |
+| 7.10 | Display combined proficiencies. | Pending | – |
+| 7.11 | Integrate feats, species and background features. | Pending | – |
+| 7.12 | Integrate magic item abilities. | Pending | – |
+| 7.13 | Update printable character sheets. | Pending | – |
+| 7.14 | Update spell cards and reference dialogs. | Pending | – |
+| 7.15 | Optimize for phone and tablet use. | Pending | – |
+| 7.16 | Verify player and DM character sheet access. | Pending | – |
+
+## Phase 8 — Combat, actions and class resources
+
+| Task | Work | Status | Evidence or blocker |
+|---|---|---|---|
+| 8.1 | Maintain a single normal Action. | Pending | – |
+| 8.2 | Maintain a single normal Bonus Action. | Pending | – |
+| 8.3 | Maintain a single Reaction until refreshed. | Pending | – |
+| 8.4 | Maintain one movement allowance with applicable bonuses. | Pending | – |
+| 8.5 | Implement eligible additional actions. | Pending | – |
+| 8.6 | Restrict Action Surge from using the Magic action. | Pending | – |
+| 8.7 | Enforce the one-spell-slot-per-turn casting rule. | Pending | – |
+| 8.8 | Track Concentration globally per character. | Pending | – |
+| 8.9 | Apply Rage restrictions on spellcasting. | Pending | – |
+| 8.10 | Apply Rage restrictions on Concentration. | Pending | – |
+| 8.11 | Validate Monk equipment restrictions. | Pending | – |
+| 8.12 | Validate Sneak Attack eligibility. | Pending | – |
+| 8.13 | Apply Divine Smite casting and resource requirements. | Pending | – |
+| 8.14 | Integrate eligible Metamagic interactions. | Pending | – |
+| 8.15 | Support independent resource pools. | Pending | – |
+| 8.16 | Prevent shared-resource duplication. | Pending | – |
+| 8.17 | Update short-rest recovery. | Pending | – |
+| 8.18 | Update long-rest recovery. | Pending | – |
+| 8.19 | Support recovery through individual class features. | Pending | – |
+| 8.20 | Integrate the Run It encounter system. | Pending | – |
+
+## Phase 9 — Equipment and magic items
+
+| Task | Work | Status | Evidence or blocker |
+|---|---|---|---|
+| 9.1 | Combine armor and weapon training. | Pending | – |
+| 9.2 | Validate armor-based spellcasting restrictions. | Pending | – |
+| 9.3 | Evaluate magic item class prerequisites against both classes. | Pending | – |
+| 9.4 | Maintain one inventory. | Pending | – |
+| 9.5 | Maintain one equipment loadout. | Pending | – |
+| 9.6 | Implement variant-specific attunement limits. | Pending | – |
+| 9.7 | Apply features that modify attunement capacity. | Pending | – |
+| 9.8 | Prevent duplicate item bonuses. | Pending | – |
+| 9.9 | Integrate class-specific weapon and item abilities. | Pending | – |
+| 9.10 | Support homebrew item bonuses. | Pending | – |
+| 9.11 | Recalculate AC when items are equipped or removed. | Pending | – |
+| 9.12 | Integrate magic weapon attacks and damage. | Pending | – |
+| 9.13 | Display magic item-granted spells and abilities. | Pending | – |
+| 9.14 | Calculate carrying capacity normally. | Pending | – |
+
+## Phase 10 — Campaign configuration and DM controls
+
+| Task | Work | Status | Evidence or blocker |
+|---|---|---|---|
+| 10.1 | Store campaign-level Gestalt policies. | Pending | – |
+| 10.2 | Restrict campaign rules editing to the DM. | Pending | – |
+| 10.3 | Enforce applicable settings during character creation and joining a campaign. | Pending | – |
+| 10.4 | Allow mixed standard and Gestalt parties when authorized. | Pending | – |
+| 10.5 | Support standalone Gestalt characters outside campaigns. | Pending | – |
+| 10.6 | Prevent characters appearing in unrelated campaigns. | Pending | – |
+| 10.7 | Validate imported characters against campaign policies. | Pending | – |
+| 10.8 | Add DM override and approval workflows. | Pending | – |
+| 10.9 | Add character ruleset and variant indicators to party trays. | Pending | – |
+| 10.10 | Synchronize Gestalt character data to the DM. | Pending | – |
+| 10.11 | Support gritty resting. | Pending | – |
+| 10.12 | Record ruleset changes and overrides. | Pending | – |
+| 10.13 | Handle existing characters if campaign rules change. | Pending | – |
+| 10.14 | Update campaign backups and restoration. | Pending | – |
+
+## Phase 11 — Encounter balancing
+
+| Task | Work | Status | Evidence or blocker |
+|---|---|---|---|
+| 11.1 | Detect Gestalt characters in the selected campaign. | Pending | – |
+| 11.2 | Use actual character levels for difficulty calculations. | Pending | – |
+| 11.3 | Implement Gestalt XP budget multipliers. | Pending | – |
+| 11.4 | Calculate mixed-party encounter budgets. | Pending | – |
+| 11.5 | Support parties with different character levels. | Pending | – |
+| 11.6 | Allow DM-adjustable encounter multipliers. | Pending | – |
+| 11.7 | Display both standard and adjusted difficulty. | Pending | – |
+| 11.8 | Suggest monster HP adjustments. | Pending | – |
+| 11.9 | Suggest cautious damage adjustments. | Pending | – |
+| 11.10 | Suggest additional enemy counts. | Pending | – |
+| 11.11 | Integrate boss, lair and legendary action management. | Pending | – |
+| 11.12 | Integrate environmental hazards and tactical objectives. | Pending | – |
+| 11.13 | Preserve standard XP rewards. | Pending | – |
+| 11.14 | Integrate encounter results and campaign progression. | Pending | – |
+
+## Phase 12 — Homebrew and compendium compatibility
+
+| Task | Work | Status | Evidence or blocker |
+|---|---|---|---|
+| 12.1 | Audit existing 2024 class data. | Pending | – |
+| 12.2 | Audit existing subclass progression data. | Pending | – |
+| 12.3 | Ensure class prerequisites are structured and machine-readable. | Pending | – |
+| 12.4 | Validate Hit Dice and proficiency data. | Pending | – |
+| 12.5 | Validate spellcasting progression data. | Pending | – |
+| 12.6 | Validate feature activation types. | Pending | – |
+| 12.7 | Add feature stacking classifications. | Pending | – |
+| 12.8 | Add resource recovery classifications. | Pending | – |
+| 12.9 | Support homebrew class features. | Pending | – |
+| 12.10 | Support homebrew subclasses. | Pending | – |
+| 12.11 | Support homebrew feats. | Pending | – |
+| 12.12 | Support homebrew spellcasting progressions. | Pending | – |
+| 12.13 | Add DM approval for legacy classes and subclasses. | Pending | – |
+| 12.14 | Support approved additional classes, including Artificer. | Pending | – |
+| 12.15 | Add Gestalt rules to the reference compendium. | Pending | – |
+| 12.16 | Flag incomplete or unsupported feature mechanics. | Pending | – |
+
+## Phase 13 — Optional Gestalt multiclassing
+
+| Task | Work | Status | Evidence or blocker |
+|---|---|---|---|
+| 13.1 | Enable multiclassing through DM authorization. | Pending | – |
+| 13.2 | Allow multiple classes within each track. | Pending | – |
+| 13.3 | Validate new class prerequisites. | Pending | – |
+| 13.4 | Prevent a class from appearing on both tracks. | Pending | – |
+| 13.5 | Add a class advancement selection for each track. | Pending | – |
+| 13.6 | Calculate subclass eligibility from individual class levels. | Pending | – |
+| 13.7 | Apply multiclass proficiency rules within tracks. | Pending | – |
+| 13.8 | Track historical Hit Die choices per character level. | Pending | – |
+| 13.9 | Calculate spellcasting progression within each track. | Pending | – |
+| 13.10 | Resolve spell slots between tracks. | Pending | – |
+| 13.11 | Resolve overlapping feat opportunities. | Pending | – |
+| 13.12 | Preserve per-class feature progression. | Pending | – |
+| 13.13 | Support retraining and rebuilding. | Pending | – |
+| 13.14 | Test advanced multiclass combinations. | Pending | – |
+
+## Phase 14 — Gestalt NPCs and villains
+
+| Task | Work | Status | Evidence or blocker |
+|---|---|---|---|
+| 14.1 | Add an optional Gestalt NPC template. | Pending | – |
+| 14.2 | Allow selection of two class inspirations. | Pending | – |
+| 14.3 | Import selected class abilities into the monster builder. | Pending | – |
+| 14.4 | Preserve monster-specific actions and reactions. | Pending | – |
+| 14.5 | Support independent or shared resource pools. | Pending | – |
+| 14.6 | Calculate CR from final combat statistics. | Pending | – |
+| 14.7 | Integrate legendary and lair actions. | Pending | – |
+| 14.8 | Support multi-phase bosses. | Pending | – |
+| 14.9 | Integrate the Run It encounter interface. | Pending | – |
+| 14.10 | Support NPC and monster export. | Pending | – |
+
+## Phase 15 — Character import, export and existing character conversion
+
+| Task | Work | Status | Evidence or blocker |
+|---|---|---|---|
+| 15.1 | Extend the character JSON export schema. | Pending | – |
+| 15.2 | Export both class tracks and subclasses. | Pending | – |
+| 15.3 | Export ruleset and variant information. | Pending | – |
+| 15.4 | Export feature choices and spellcasting sources. | Pending | – |
+| 15.5 | Export current resource states. | Pending | – |
+| 15.6 | Implement native Gestalt JSON import. | Pending | – |
+| 15.7 | Support explicit Gestalt mapping of compatible third-party imports. | Pending | – |
+| 15.8 | Add class name and subclass resolution. | Pending | – |
+| 15.9 | Distinguish ordinary multiclass imports from Gestalt imports. | Pending | – |
+| 15.10 | Prevent silent character level miscalculations. | Pending | – |
+| 15.11 | Add optional standard-to-Gestalt conversion. | Pending | – |
+| 15.12 | Add a conversion preview and backup. | Pending | – |
+| 15.13 | Support DM authorization for campaign conversions. | Pending | – |
+| 15.14 | Verify export/import round-trip accuracy. | Pending | – |
+
+## Phase 16 — Testing and regression validation
+
+| Task | Work | Status | Evidence or blocker |
+|---|---|---|---|
+| 16.1 | Test all core class combinations. | Pending | – |
+| 16.2 | Test levels 1–20. | Pending | – |
+| 16.3 | Test all three Gestalt variants. | Pending | – |
+| 16.4 | Test subclass progression boundaries. | Pending | – |
+| 16.5 | Test class prerequisites. | Pending | – |
+| 16.6 | Test HP and Hit Dice. | Pending | – |
+| 16.7 | Test saves, skills and Expertise. | Pending | – |
+| 16.8 | Test proficiency bonus and cantrip scaling. | Pending | – |
+| 16.9 | Test AC and equipment calculations. | Pending | – |
+| 16.10 | Test Extra Attack and attack replacements. | Pending | – |
+| 16.11 | Test Weapon Mastery. | Pending | – |
+| 16.12 | Test feats and ASI schedules. | Pending | – |
+| 16.13 | Test spell slot progression combinations. | Pending | – |
+| 16.14 | Test class-specific spell preparation. | Pending | – |
+| 16.15 | Test always-prepared and granted spells. | Pending | – |
+| 16.16 | Test independent spellcasting modifiers. | Pending | – |
+| 16.17 | Test Pact Magic restrictions. | Pending | – |
+| 16.18 | Test action economy. | Pending | – |
+| 16.19 | Test Concentration. | Pending | – |
+| 16.20 | Test resource recovery and shared pools. | Pending | – |
+| 16.21 | Test level-up and level-down behavior. | Pending | – |
+| 16.22 | Test homebrew class and item support. | Pending | – |
+| 16.23 | Test character synchronization. | Pending | – |
+| 16.24 | Test campaign isolation and permissions. | Pending | – |
+| 16.25 | Test encounter difficulty calculations. | Pending | – |
+| 16.26 | Test imports, exports and backups. | Pending | – |
+| 16.27 | Test mobile and desktop interfaces. | Pending | – |
+| 16.28 | Regression-test existing 2014 characters. | Pending | – |
+| 16.29 | Regression-test existing 2024 characters. | Pending | – |
+| 16.30 | Regression-test ordinary multiclassing. | Pending | – |
+
+## Phase 17 — Integration, review and production release
+
+| Task | Work | Status | Evidence or blocker |
+|---|---|---|---|
+| 17.1 | Create a dedicated Gestalt development branch. | In progress | – |
+| 17.2 | Reconcile the branch with other active development work. | Pending | – |
+| 17.3 | Create a Gestalt implementation specification in the repository. | In progress | – |
+| 17.4 | Create a persistent task completion checklist. | In progress | – |
+| 17.5 | Commit completed phases individually. | Pending | – |
+| 17.6 | Conduct code self-review after each phase. | Pending | – |
+| 17.7 | Run automated tests after each phase. | Pending | – |
+| 17.8 | Use GitHub Actions when local testing is unavailable. | Pending | – |
+| 17.9 | Create a Netlify preview build. | Pending | – |
+| 17.10 | Complete browser-based acceptance testing. | Pending | – |
+| 17.11 | Document Gestalt rules and user workflows. | Pending | – |
+| 17.12 | Release to production after approval. | Pending | – |

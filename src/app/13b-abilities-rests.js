@@ -2360,7 +2360,7 @@ const area = (title, expr, save, dc, dtype, desc, extra) => ({ aoe: true, title,
 const roll = (title, expr, kind, tail, half) => { const r = rollDice(expr); return { title, msg: `${title}: ${r.text}${tail ? ". " + tail : ""}`, amount: r.total, kind, half: !!half }; };
 // who a heal, temporary hit points or damage can go to: you, your other characters, and monsters in your campaigns' encounters
 function actTargets(c) {
-  const pcs = PCS.roster.map(p => ({ id: "pc:" + p.id, label: `${p.name}${p.id === c.id ? " (you)" : ""} · ${p.hpCur ?? p.hp}/${p.hp} HP${+p.hpTemp ? ` +${p.hpTemp} temp` : ""}`, self: p.id === c.id }));
+  const pcs = standardRoster().map(p => ({ id: "pc:" + p.id, label: `${p.name}${p.id === c.id ? " (you)" : ""} · ${p.hpCur ?? p.hp}/${p.hp} HP${+p.hpTemp ? ` +${p.hpTemp} temp` : ""}`, self: p.id === c.id }));
   let camps = Store.list().filter(k => (k.party || []).some(x => x.pcId === c.id)); if (!camps.length) camps = Store.list();
   const foes = [];
   camps.forEach(k => (k.encounters || []).filter(e => e.status !== "Done" && e.status !== "Completed").forEach(e => (e.enemies || []).filter(m => m.hp > 0&&fungalZombiePresent(m,e)).forEach(m => foes.push({
@@ -2372,7 +2372,7 @@ function actTargets(c) {
 function actApply(targetId, amount, kind, options={}) {
   const [t, a, b, d] = targetId.split(":");
   if (t === "pc") {
-    const p = PCS.roster.find(x => x.id === a); if (!p) return "That character is gone.";
+    const p = standardPCById(a); if (!p) return "That character is gone.";
     const cur = +(p.hpCur ?? p.hp) || 0, max = +p.hp || 0;
     if (kind === "heal") { p.hpCur = Math.max(cur,Math.min(options.halfHpCap?Math.floor(max/2):max,cur+Math.max(0,amount))); const hn = pcHealed(p, cur === 0&&p.hpCur>0); pcPersist(); return `${p.name} regains ${p.hpCur - cur} hit points (${p.hpCur}/${max}).${hn.length ? " " + hn.join(". ") + "." : ""}`; }
     if (kind === "temp") { const gained=giveTemp(p,amount);pcPersist();return gained?`${p.name} has ${amount} temporary hit points.`:`${p.name} keeps their ${+p.hpTemp||0} temporary hit points (they don't stack).`; }
@@ -2532,7 +2532,7 @@ const aoeShared = () => { try { return localStorage.getItem("dmforge.aoeShared")
 function aoeTargets(c, ed, includeSelf=false) {
   const T = actTargets(c), out = [];
   T.foes.forEach(f => { const [, k, e, id] = f.id.split(":"), camp = Store.get(k), enc = camp && camp.encounters.find(x => x.id === e), m = enc && enc.enemies.find(x => x.id === id); if (m) out.push({ id: f.id, label: f.label, group: f.group, foe: m, ally: f.ally }); });
-  T.pcs.filter(x => includeSelf||!x.self).forEach(x => out.push({ id: x.id, label: x.label, group: "Characters", pc: x.self?c:PCS.roster.find(p => "pc:" + p.id === x.id) }));
+  T.pcs.filter(x => includeSelf||!x.self).forEach(x => out.push({ id: x.id, label: x.label, group: "Characters", pc: x.self ? c : standardPCById(x.id.slice(3)) }));
   return out;
 }
 function actAoeDialog(c, R) {

@@ -1,5 +1,6 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { NetlifyDB } from "@netlify/database-dev";
 import pg from "pg";
 import { handle } from "../netlify/lib/api.mjs";
@@ -27,6 +28,49 @@ async function call(user, method, path, body) {
 }
 
 const thorin = { id: "pc-thorin", name: "Thorin", level: 5, hpCur: 44, hp: 44, ac: 18, inv: [], prepared: [] };
+
+test("campaign sync validates and preserves both Gestalt tracks behind the server flag", async t => {
+  const flag = "DMFORGE_GESTALT_FOUNDATION";
+  const previous = process.env[flag];
+  t.after(() => { if (previous === undefined) delete process.env[flag]; else process.env[flag] = previous; });
+  delete process.env[flag];
+  const record = JSON.parse(readFileSync(new URL("./e2e/fixtures/gestalt-fighter-wizard.json", import.meta.url)));
+  const made = await call(DM, "POST", "campaigns", { name: "Gestalt Foundation", displayName: "DM" });
+  for (const player of [AVA, BEN]) {
+    assert.equal((await call(player, "POST", "join", { code: made.body.code, displayName: player.id })).status, 200);
+  }
+  const path = `campaigns/${made.body.id}/characters`;
+  const putPath = `${path}/${record.id}`;
+  assert.equal((await call(AVA, "POST", path, { data: record })).status, 403);
+  assert.equal((await call(AVA, "POST", path, { data: thorin })).status, 201);
+
+  process.env[flag] = "1";
+  assert.equal((await call(AVA, "POST", path, { data: { ...record, characterLevel: 10 } })).status, 400);
+  assert.equal((await call(AVA, "POST", path, { id: thorin.id, data: record })).status, 400);
+  const saved = await call(AVA, "POST", path, { data: record });
+  assert.equal(saved.status, 201);
+  assert.equal(saved.body.ownerId, AVA.id);
+  assert.deepEqual(saved.body.data, record);
+
+  const updated = { ...record, notes: "Campaign sync keeps this edit and both class tracks." };
+  assert.deepEqual(await call(AVA, "PUT", putPath, { data: updated, baseVersion: 1 }), {
+    status: 200, body: { version: 2 },
+  });
+  assert.equal((await call(DM, "PUT", putPath, { data: { ...updated, rulesVersion: 2 }, baseVersion: 2 })).status, 400);
+  assert.equal((await call(AVA, "PUT", putPath, { data: { ...thorin, id: record.id }, force: true })).status, 400);
+  assert.equal((await call(BEN, "PUT", putPath, { data: updated, baseVersion: 2 })).status, 403);
+  assert.deepEqual((await call(BEN, "GET", path)).body.characters, []);
+  const stale = await call(DM, "PUT", putPath, { data: record, baseVersion: 1 });
+  assert.equal(stale.status, 409);
+  assert.deepEqual(stale.body.current.data, updated);
+
+  const other = await call(DM, "POST", "campaigns", { name: "Separate Campaign", displayName: "DM" });
+  assert.deepEqual((await call(DM, "GET", `campaigns/${other.body.id}/characters`)).body.characters, []);
+  delete process.env[flag];
+  const loaded = (await call(DM, "GET", path)).body.characters.find(c => c.id === record.id);
+  assert.equal(loaded.version, 2);
+  assert.deepEqual(loaded.data, updated);
+});
 
 test("describeChange summarises the edits a DM cares about", () => {
   assert.equal(describeChange(thorin, { ...thorin, hpCur: 31 }), "HP 44 → 31");

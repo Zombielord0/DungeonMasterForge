@@ -1,0 +1,65 @@
+# Gestalt character rules
+
+The rules source is the supplied 11-page `Gestalt_Campaign_Rules_2024.pdf`. The implementation roadmap and acceptance criteria are in `DungeonMasterForge_Gestalt_Implementation_Handoff.md`. The [progress ledger](progress.md) has one row for each of the 288 handoff tasks.
+
+## Player workflow
+
+Forge Character will offer **Enable Gestalt Rules** for 2024 builds. Standard is the default. With Gestalt enabled, choose two distinct classes, their subclasses from level 3, and one species, background, Origin feat, ability score set and starting class equipment package. Balanced is the default Gestalt variant. The character sheet will show both class tracks and spell sources. Every level-up advances both tracks while keeping one character level.
+
+| Rules source | Implementation contract |
+|---|---|
+| §§1–3, pp. 2–3 | Use the character level for proficiency and XP. Use the higher Hit Die once per level. Combine starting training and apply the variant's save and skill rules. Both starting classes require their normal multiclass ability prerequisites. |
+| §§4–6, pp. 4–5 | Grant both classes' features and subclasses. Use the strongest Extra Attack and the greater Weapon Mastery allowance. Resolve overlapping feat opportunities by variant. Choose one base AC and share the greater Channel Divinity pool on qualifying pairs. |
+| §§7–10, pp. 5–7 | Track spell preparation, casting abilities and resources by source. Balanced and Restrained use the better standard slot progression. Heroic uses separate standard slot pools. Pact Magic stays separate with the stated conversion restrictions. Track one Concentration effect, normal actions and the spell-slot-per-turn rule. |
+| §§12–15, pp. 8–9 | Apply optional encounter-budget guidance by actual level. Award normal XP. Use normal rest and equipment rules with explicit variant overrides. Use monster stat blocks for NPCs with selected Gestalt class features. |
+| §16, pp. 9–10 | Support Restrained, Balanced and Heroic. Defer within-track multiclassing to the DM-authorized workflow. |
+
+## Phase 1 record
+
+`src/character-progression.mjs` defines the shared browser and API contract. Use the app's existing `ed` field and an explicit `ruleset: "gestalt"` marker. Older characters infer Standard when the marker is absent.
+
+- `rulesVersion: 1` pins the rules interpretation. `gestaltVariant` stores the selected variant.
+- `characterLevel` is the authoritative integer from 1 through 20. If compatibility fields `level` or `totalLevel` are supplied, they must agree. Ordinary `multi` entries are incompatible with the Gestalt record.
+- `classTracks` contains A and B in either stored order. Each track contains one of the 12 core classes at the character level. Class keys match the Forge catalog. Persist a source-qualified `subclassId` at level 3 and above. Validate fulfillment of class prerequisites and resolution of subclass source entries when implementing the builder.
+- `classes` is an array within each track to accommodate a future rules version with DM-authorized multiclassing. Version 1 rejects multiple classes per track and any enabled multiclassing option.
+- Other sheet data such as inventory, notes and spent resources travels with the character in the existing JSON payload. Keep ownership, campaign scoping and optimistic version checks in the existing character endpoints. This phase needs no database migration.
+
+The campaign API accepts Gestalt writes only when `DMFORGE_GESTALT_FOUNDATION=1` is set in the test environment. The browser preserves staged or unsupported Gestalt records and shows their status without running Standard calculations on them. Keep the Forge checkbox and playable controls gated until their rules and regression checks are ready.
+
+| Variant | Starting saves | Class skills | Overlapping scheduled feats | Standard slots | Pact slots | Base attunement |
+|---|---|---|---|---|---|---:|
+| Restrained | Two | Higher count | One | Better pool | Half rounded up if Spellcasting is present | 3 |
+| Balanced | Two | Higher count + 1 | One | Better pool | Normal separate pool | 3 |
+| Heroic | Combined | Combined | Both | Separate pools | Normal separate pool | 4 |
+
+## Phase 1 level audit
+
+Use the character-level accessor for whole-character thresholds. A use of the individual class level in Standard may remain correct for class feature scaling. Review its class and source when porting it to Gestalt.
+
+| Consumer | Existing path | Gestalt work |
+|---|---|---|
+| Forge and progression previews | `07d-builder.js` and `07f-progression.js` | Feed two source-aware class selections to the builder and keep previews per track. |
+| Generation and derived totals | `generateCharacter` in `07e-generator.js` calculates total level from `level` + `multi` for proficiency, HP, features, ASIs and casting. | Keep the Standard calculation and implement Gestalt generation against the shared character level. |
+| Saved sheet and class access | `totalLv`, `clsLv`, `classFeatureLevel`, `pcKeep`, `pcEnsure`, `pcIncoming` and `pcRestore` in `09-character-sheets.js` | Phase 1 reads both level forms and preserves persisted track data. Carry track selections through rebuilds when advancement is implemented. |
+| Class and species features | `07a-classes.js`, `07b-feats-homebrew.js`, `07c-species.js`, `07g-spell-grants.js` and `13d-choices.js` | Replace primary-class assumptions in source-specific feature use. Keep feat, species and grant level gates on their existing semantic levels. |
+| XP, multiclass and rebuild | `12-level-homebrew-feats.js` and `pcLevelTo` in `13a-gear-ac-speed.js` | XP uses the whole character. Class level controls class unlocks. Guard the Standard rebuild until a Gestalt rebuild can preserve choices, conditions and equipment. |
+| Spellcasting and combat | `08-spells.js`, `09-character-sheets.js`, `13b-abilities-rests.js` and `13c-dice-conditions-casting.js` | Use character level for cantrip scaling, and the track's class level for spell access and resources. Normalize rests, concentration and action tracking when those features are implemented. |
+| Equipment and descriptions | `11-items-shops.js`, `13a-gear-ac-speed.js`, `13e-sheet.js`, `13f-item-details.js` and `21-sidebar.js` | Show both tracks. Reuse the inventory and equipment engine with combined training and source-aware prerequisites. |
+| Campaign and encounters | `05-tracker.js`, `05b-fight.js`, `03-dungeon-map.js`, `13h-campaign-sharing.js` and `src/portal.js` | Treat one record as one party member and turn. Level-based encounter advice uses `totalLv`. Add explicit campaign policy and keep early records out of Standard-only combat actions. |
+| Import and persistence | `04-storage.js`, `16-character-import.js`, `17-mythweaver.js`, `src/portal.js`, `netlify/lib/api.mjs` and `netlify/lib/diff.mjs` | Local and server persistence keep the versioned JSON. Add native import and round-trip validation later, preserving ordinary multiclass mapping. |
+
+## ChatGPT development workflow
+
+Use `feature/gestalt-character-rules` for this work. Review the current PRs and overlapping files before each integration. Follow the repository's one-open-PR workflow. PR #30 carries the shared `CHATGPT.md` instructions and continues its own development. Use repository guidance for architecture and preserve `CLAUDE.md` unchanged.
+
+Self-review each batch. Run `npm run build`, `npm test`, targeted suites and `npm run test:all`. The foundation suite is `npm run test:gestalt-foundation` and uses an isolated local campaign and database. Record pass counts, retries and the tested SHA in the [progress ledger](progress.md). Review GitHub Actions and the Netlify preview for the exact release SHA when the Gestalt PR is eligible to open. Obtain explicit approval for production.
+
+## Rules decisions for later phases
+
+| Decision | Resolve before implementing |
+|---|---|
+| Starting prerequisites | When background increases and rolled scores are applied to the prerequisite check. |
+| Heroic | Whether eligible spells and recovery can use either standard pool, and how to handle overlapping combined skill lists. |
+| Optional track multiclassing | How to record Hit Die history and handle retraining. |
+| Encounter budgets | Rounding for mixed-level Standard and Gestalt parties. |
+| Homebrew | How the DM approves additional classes, legacy adaptations and mechanics that require adjudication. |

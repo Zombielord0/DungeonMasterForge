@@ -25,7 +25,7 @@ document.addEventListener("click", e => {
   const cur = c.hpCur; pcLevelTo(c, c.level); if (cur !== undefined && cur !== "") c.hpCur = Math.min(+cur, c.hp);
   pcRefresh(c); toast(`${c.name}'s sheet now matches the homebrew`);
 });
-const pcById = id => (currentPC && currentPC.id === id ? currentPC : PCS.roster.find(x => x.id === id)) || null;
+const pcById = id => (pcUsesStandardRules(currentPC) && currentPC.id === id ? currentPC : standardPCById(id)) || null;
 function pcRefresh(c) {
   if (currentPC && currentPC.id === c.id) renderPC();
   pcPersist(); renderRoster();
@@ -592,7 +592,7 @@ function choiceBox(title, msg, opts, yes = "OK") {
   });
 }
 const FT = { ed: "2024", q: "", grp: "", ok: false, target: undefined };
-function ftTargets() { const l = []; if (currentPC) l.push(currentPC); PCS.roster.forEach(c => { if (!l.some(x => x.id === c.id)) l.push(c); }); return l; }
+function ftTargets() { const l = []; if (pcUsesStandardRules(currentPC)) l.push(currentPC); standardRoster().forEach(c => { if (!l.some(x => x.id === c.id)) l.push(c); }); return l; }
 const ftTarget = () => ftTargets().find(c => c.id === FT.target) || null;
 const pcFeatNames = c => [...Object.values(c.asiPicks || {}).filter(v => v && v.feat).map(v => v.feat), ...(c.bonusFeats || []).map(b => b.n), ...(c.feats || []).filter(f => f.bgFeat).map(f => f.f.slice(6))];
 function pcRebuild(c) { const cur = c.hpCur; pcLevelTo(c, c.level); if (cur !== undefined && cur !== "") c.hpCur = Math.min(+cur, c.hp); pcRefresh(c); }

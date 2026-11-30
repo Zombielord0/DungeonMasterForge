@@ -207,13 +207,13 @@ function renderSub(c) {
 }
 // hand a loot item to one of your characters: party members first, then anyone on My Characters
 function lootGiveHTML(camp, it) {
-  const inParty = new Set((camp.party || []).map(p => p.pcId).filter(Boolean)), L = [...PCS.roster].sort((a, b) => inParty.has(b.id) - inParty.has(a.id));
+  const inParty = new Set((camp.party || []).map(p => p.pcId).filter(Boolean)), L = standardRoster().sort((a, b) => inParty.has(b.id) - inParty.has(a.id));
   if (!L.length) return "";
   return `<select class="loot-give" data-lootgive="${esc(it.id)}" aria-label="Give ${esc(it.item || "item")} to a character"><option value="">${it.givenTo ? `Given to ${esc(it.givenTo)}` : "Give to…"}</option>${L.map(p => `<option value="${esc(p.id)}">${esc(p.name)}${inParty.has(p.id) ? "" : " (not in party)"}</option>`).join("")}</select>`;
 }
 document.addEventListener("change", e => {
   const t = e.target; if (!t.dataset || !t.dataset.lootgive || !t.value) return;
-  const camp = Store.get(activeId), it = camp && (camp.loot || []).find(x => x.id === t.dataset.lootgive), p = PCS.roster.find(x => x.id === t.value);
+  const camp = Store.get(activeId), it = camp && (camp.loot || []).find(x => x.id === t.dataset.lootgive), p = standardPCById(t.value);
   if (!it || !p) return;
   itLoad(); const ref = (it.ref && itFind(it.ref)) || [...itCustomList(), ...IT.data[edOf(p)]].find(x => x.n.toLowerCase() === String(it.item || "").toLowerCase());
   p.inv = p.inv || [];
@@ -1157,7 +1157,7 @@ function encCard(c, e) {
 /* the party during play: AC, hit points, conditions, concentration, passive Perception, with damage and healing */
 const XP_LEVELS = [0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000, 85000, 100000, 120000, 140000, 165000, 195000, 225000, 265000, 305000, 355000];
 const xpNext = c => { const L = totalLv(c); return L >= 20 ? null : XP_LEVELS[L]; };
-const partyChars = camp => (camp.party || []).map(pt => ({ pt, pc: pt.pcId ? PCS.roster.find(x => x.id === pt.pcId) : null }));
+const partyChars = camp => (camp.party || []).map(pt => ({ pt, pc: pt.pcId ? standardPCById(pt.pcId) : null }));
 function partyGlanceHTML(camp) {
   const P = partyChars(camp); if (!P.length) return "";
   const row = ({ pt, pc }) => {

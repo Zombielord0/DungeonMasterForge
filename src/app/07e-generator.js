@@ -13,6 +13,7 @@ function coreCapstoneScores(ed, cls, lv, sc) {
   for(const a of abilities)sc[a]=Math.max(sc[a],Math.min(cap,sc[a]+4));
 }
 function generateCharacter(o) {
+  if (CharacterProgression.isGestalt(o)) throw new Error("Gestalt character generation is unavailable.");
   const r = makeRng("pc", o.seed);
   const ed = o.ed === "2024" ? "2024" : "2014";
   // random picks stay with the built-in rules; homebrew is chosen on purpose

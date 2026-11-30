@@ -642,6 +642,12 @@ async function loadParty() {
 
 function partyCard(c) {
   const o = S.owners.get(c.id) || {};
+  if (CharacterProgression.isGestalt(c)) {
+    return `<button class="party-card" type="button" data-open="${esc(c.id)}">
+      <b>${esc(c.name)}</b> <small class="muted">${esc(o.id === S.user.id ? "DM" : o.name || "")}</small>
+      <span class="pc-line">${esc(classLine(c))}</span>
+    </button>`;
+  }
   const last = S.activity.find(x => x.characterId === c.id);
   const hp = c.hpCur ?? c.hp;
   const low = c.hp && hp / c.hp <= 0.35;
@@ -751,7 +757,7 @@ function trackerId() {
 
 function syncTracker() {
   if (!isDM() || !Portal.cloud) return;
-  const players = PCS.roster.filter(c => { const o = S.owners.get(c.id); return o && o.id !== S.user.id; });
+  const players = standardRoster().filter(c => { const o = S.owners.get(c.id); return o && o.id !== S.user.id; });
   let id = trackerId(), t = id && Store.get(id);
   if (!t) {
     /* The DM's campaign gets its Tracker campaign straight away, not only when a player joins, so the Tracker and

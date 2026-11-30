@@ -1,0 +1,25 @@
+{
+  "id": "pc-gestalt-fighter-wizard",
+  "name": "Aldric",
+  "ed": "2024",
+  "ruleset": "gestalt",
+  "rulesVersion": 1,
+  "gestaltVariant": "balanced",
+  "characterLevel": 5,
+  "classTracks": [
+    {
+      "id": "A",
+      "classes": [{ "classId": "Fighter", "subclassId": "2024|phb-2024|Fighter|Eldritch Knight", "level": 5 }]
+    },
+    {
+      "id": "B",
+      "classes": [{ "classId": "Wizard", "subclassId": "2024|phb-2024|Wizard|Evoker", "level": 5 }]
+    }
+  ],
+  "gestaltOptions": {
+    "allowMulticlassing": false
+  },
+  "inv": [{ "id": "i-ward", "n": "Practice ward", "qty": 1 }],
+  "used": { "secondWind": 1 },
+  "notes": "The two class tracks belong to one character."
+}
