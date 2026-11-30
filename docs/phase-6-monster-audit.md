@@ -41,3 +41,19 @@ The recovery manifest and dependency validator reject malformed lair, mythic and
 - Confirm build, unit/browser regression and the matching preview for the exact head.
 
 No source recovery is claimed in this batch. Do not promote restricted material, change CLAUDE.md, merge, or deploy production without explicit approval.
+
+
+## Batch 7 — source-specific remediation
+
+Verified directly against the official SRD PDF pages:
+- SRD 5.1, p. 372: Frog; p. 389: Sea Horse.
+- SRD 5.2.1, p. 222: Giant Fly; p. 286: Shrieker Fungus.
+- Source URLs: https://media.dndbeyond.com/compendium-images/srd/5.1/SRD-OGL_V5.1.pdf and https://media.dndbeyond.com/compendium-images/srd/5.2/SRD_CC_v5.2.1.pdf
+
+Each has no printed Actions section and is CR 0 (0 XP). The Shrieker Fungus retains its printed reaction. Build-time metadata annotates these exact SRD records without changing their stable catalog identities. Monster display, campaign entries, random encounters, encounter XP totals and template persistence now account for explicit per-monster XP. Zero-XP foes do not increase the encounter's XP multiplier.
+
+All 451 base 2024 records whose source is classified as reference-only lack approved recovery entries. The 444 action-text flags occur within that population. Build metadata now distinguishes these references from playable candidates; the bestiary blocks new direct additions, encounter generation excludes the records and fight spell suggestions do not infer a caster's abilities from the reference. The references remain searchable, and existing campaign data is not removed. This is a release boundary, not recovery of the missing abilities. Source-approved replacements may be promoted through the existing recovery gate.
+
+All 97 missing-hit-dice supplemental rows belong to Black Flag. The publisher's reference system uses fixed monster HP and a different monster stat format; see https://bfrd.net/rules/monsters and https://koboldpress.com/kobold-press-releases-the-black-flag-reference-document-bfrd-in-creative-commons-updated-with-new-material-for-gms/. Do not reverse-engineer Hit Dice or cap unusual scores. Verify the exact version and license for each source before changing individual flags. The Hinn's unusual Constitution remains an open source check. No new book text was published.
+
+The four no-Actions flags are reconciled, not fully certified monster records. The missing 1,008 legacy reference printings, incomplete revised abilities, source distribution review, supplemental compatibility and browser certification remain open.
