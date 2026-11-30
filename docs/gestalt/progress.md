@@ -6,35 +6,41 @@ The checklist follows `DungeonMasterForge_Gestalt_Implementation_Handoff.md`. Se
 |---|---|
 | Base | `main` at `4670949e39493c9171f3fffb6cf76c25b34c3094` |
 | Branch | `feature/gestalt-character-rules` |
-| Other active work | PR #30 remains open. Its `851b39263b5b71f76ce9f78696b28ca047886832` snapshot overlaps the character, campaign and build paths. GitHub Actions run [46345507674](https://github.com/Zombielord0/DungeonMasterForge/actions/runs/46345507674) was in progress when checked. |
+| Other active work | PR #30 remains open. A trial merge against `67fcf9e7f3cebd7d86df7fbe1728f5e5ace107f2` on November 30 surfaced conflicts in eight files. Its GitHub Actions run [46365734318](https://github.com/Zombielord0/DungeonMasterForge/actions/runs/46365734318) was in progress when checked. |
 | Baseline verification | `npm run build` and `npm test` passed on `main` with 80 tests. |
-| Phase 1 implementation | In review. Record the source commit and exact test evidence below. |
+| Phase 1 implementation | All 12 foundation tasks verified locally on November 30. |
 | Release | GitHub Actions and Netlify preview required before release. The project's one-open-PR workflow applies. |
 
 ## Verification log
 
 | Commit | Scope | Evidence |
 |---|---|---|
-| Pending | Phase 1 | Review and verify the foundation and Standard regressions |
+| [`b59c35e`](https://github.com/Zombielord0/DungeonMasterForge/commit/b59c35ed5bb9f3970ea060b29ec1bb49af550c39) | Phase 1 | Self-review, build and 84 Node tests passed. The focused browser check passed offline save and reload, signed-in save and reload, and DM sync. The full suite passed 53 of 54 checks. The atlas pin-menu check timed out in the suite and its automatic retry. The same checkout passed `npm run test:atlas` in a separate run. |
+
+## Integration checkpoint
+
+The trial merge flagged `netlify/lib/api.mjs`, `src/portal.js` and the encounter, sheet, gear and resource modules `05-tracker.js`, `05b-fight.js`, `09-character-sheets.js`, `13a-gear-ac-speed.js`, `13b-abilities-rests.js` and `13e-sheet.js` under `src/app/`. Recheck against the updated main branch before integration. Preserve PR #30's campaign access, combat, item and recovery changes alongside the Gestalt validation and progression paths.
 
 ## Phase 1 — Core rules engine and data structure
 
 | Task | Work | Status | Evidence or blocker |
 |---|---|---|---|
-| 1.1 | Audit existing character level calculations throughout the application. | In review | Level audit in the specification |
-| 1.2 | Introduce Standard and Gestalt progression modes. | In review | Standard and Gestalt level readers |
-| 1.3 | Introduce versioned Gestalt rule configurations. | In review | Version 1 variant definitions |
-| 1.4 | Support two independent class progression tracks. | In review | Two track identifiers and independent class levels |
-| 1.5 | Establish one authoritative character level. | In review | One authoritative character level |
-| 1.6 | Implement class and subclass source tracking. | In review | Class keys and source-qualified subclass IDs stored in both tracks |
-| 1.7 | Create ruleset-specific calculation functions. | In review | Character-level and class-level calculations |
-| 1.8 | Update existing character migration logic. | In review | Standard is inferred for pre-feature saves |
-| 1.9 | Add save and load validation. | In review | Local save and restore, API save and campaign sync |
-| 1.10 | Preserve compatibility with existing 2014 and 2024 characters. | In review | Legacy, revised and ordinary multiclass regression coverage |
-| 1.11 | Establish feature flags for controlled deployment. | In review | Server flag disabled by default and no creation controls |
-| 1.12 | Create foundational automated tests. | In review | Rules, API and browser tests |
+| 1.1 | Audit existing character level calculations throughout the application. | Verified | Level audit in the specification |
+| 1.2 | Introduce Standard and Gestalt progression modes. | Verified | Standard and Gestalt level readers |
+| 1.3 | Introduce versioned Gestalt rule configurations. | Verified | Version 1 variant definitions |
+| 1.4 | Support two independent class progression tracks. | Verified | Two track identifiers and independent class levels |
+| 1.5 | Establish one authoritative character level. | Verified | One authoritative character level |
+| 1.6 | Implement class and subclass source tracking. | Verified | Class keys and source-qualified subclass IDs stored in both tracks |
+| 1.7 | Create ruleset-specific calculation functions. | Verified | Character-level and class-level calculations |
+| 1.8 | Update existing character migration logic. | Verified | Standard is inferred for pre-feature saves |
+| 1.9 | Add save and load validation. | Verified | Local save and restore, API save and campaign sync |
+| 1.10 | Preserve compatibility with existing 2014 and 2024 characters. | Verified | Legacy, revised and ordinary multiclass regression coverage |
+| 1.11 | Establish feature flags for controlled deployment. | Verified | Server flag disabled by default and no creation controls |
+| 1.12 | Create foundational automated tests. | Verified | Rules, API and browser tests |
 
 ## Phase 2 — Character creation builder
+
+The Forge form in `src/index.html` uses `src/app/07e-generator.js` for quick creation and opens the step-by-step builder in `src/app/07d-builder.js` for custom builds. Carry the selected mode across that transition. The existing class list and progression previews can serve both selectors. The builder's ability step supports array, rolled and manual scores today. The point-buy methods and validation against both class prerequisites belong in that step.
 
 | Task | Work | Status | Evidence or blocker |
 |---|---|---|---|
@@ -377,13 +383,13 @@ The checklist follows `DungeonMasterForge_Gestalt_Implementation_Handoff.md`. Se
 
 | Task | Work | Status | Evidence or blocker |
 |---|---|---|---|
-| 17.1 | Create a dedicated Gestalt development branch. | In progress | – |
-| 17.2 | Reconcile the branch with other active development work. | Pending | – |
-| 17.3 | Create a Gestalt implementation specification in the repository. | In progress | – |
-| 17.4 | Create a persistent task completion checklist. | In progress | – |
-| 17.5 | Commit completed phases individually. | Pending | – |
-| 17.6 | Conduct code self-review after each phase. | Pending | – |
-| 17.7 | Run automated tests after each phase. | Pending | – |
+| 17.1 | Create a dedicated Gestalt development branch. | Verified | `feature/gestalt-character-rules`. |
+| 17.2 | Reconcile the branch with other active development work. | In progress | Trial merge identified eight conflicts against PR #30. Recheck after integration. |
+| 17.3 | Create a Gestalt implementation specification in the repository. | Verified | [Implementation specification](design.md). |
+| 17.4 | Create a persistent task completion checklist. | Verified | This ledger covers all 288 handoff tasks. |
+| 17.5 | Commit completed phases individually. | In progress | Phase 1 is committed. |
+| 17.6 | Conduct code self-review after each phase. | In progress | Phase 1 reviewed for validation, persistence, permissions and Standard compatibility. |
+| 17.7 | Run automated tests after each phase. | In progress | Phase 1 build, rules, API and browser evidence is recorded above. |
 | 17.8 | Use GitHub Actions when local testing is unavailable. | Pending | – |
 | 17.9 | Create a Netlify preview build. | Pending | – |
 | 17.10 | Complete browser-based acceptance testing. | Pending | – |
