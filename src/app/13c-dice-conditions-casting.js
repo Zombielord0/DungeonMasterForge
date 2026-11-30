@@ -70,6 +70,7 @@ function rollState(c, kind, ab, o = {}) {
     if (o.skill === "Stealth" && c.acStealthDis) S.dis.push("armor (Stealth)");
     if (ab === "str" && isActive(c, "Rage")) S.adv.push("Rage");
   }
+  if(ed==="2014"&&kind==="check"&&o.bgContext==="wickedAwareness"&&legacyBackgroundIs(c,"tdcs_recovered-cultist"))S.adv.push("Wicked Awareness");
   if(ed==="2024"&&kind==="check"&&ab==="cha"&&o.featContext==="Actor"&&["Deception","Performance"].includes(o.skill)&&featTaken(c,"Actor"))S.adv.push("Actor");
   if(ed==="2024"&&kind==="check"&&ab==="dex"&&o.featContext==="Skulker"&&o.skill==="Stealth"&&featTaken(c,"Skulker"))S.adv.push("Skulker");
   if(kind==="check"&&o.skill==="Perception"&&o.speciesCheck==="sunlitSight"&&sunlightSensitive(c))S.dis.push("Sunlight Sensitivity");

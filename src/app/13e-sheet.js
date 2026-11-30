@@ -261,6 +261,8 @@ spFiltersSync();
       }
       return;
     }
+    const fateAward=e.target.closest("[data-fate-award]");
+    if(fateAward){const enable=fateAward.dataset.fateAward==="add";if(canAwardLegacyFate(c)&&await confirmBox(enable?"Award Fate-Touched?":"Remove Fate-Touched?","DM-only overlay; the current background remains unchanged.",enable?"Award":"Remove")&&setLegacyFate(c,enable)){pcPersist();renderRosterMain();toast(enable?"Fate-Touched awarded.":"Fate-Touched removed.");}return;}
     if(e.target.closest("[data-bgkit]")){if(backgroundEquipmentClaim(c)){pcRecompute(c);pcPersist();renderRosterMain();toast("Background starting equipment added.");}return;}
     const br=e.target.closest("[data-bgchoice-remove]");
     if(br){if(backgroundSelectionChange(c,br.dataset.bgchoiceRemove,br.dataset.bgchoiceValue,true)){pcPersist();renderRosterMain();}return;}

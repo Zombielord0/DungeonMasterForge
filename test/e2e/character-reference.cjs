@@ -2602,6 +2602,21 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(phase4SupplementKitAudit))assert.ok(value,"Phase 4 supplemental equipment "+key);
     console.log("PASS Phase 4 legacy supplemental starting equipment claims");
+    const phase4LegacyFeatureAudit=await page.evaluate(()=>{
+      const make=bg=>pcEnsure(generateCharacter({seed:"PHASE4-LEGACY-FEATURE",ed:"2014",race:"Human",sub:"none",cls:"Fighter",bg,level:1,bonus:"fixed"}));
+      const court=make("Court Servant"),cult=make("Recovered Cultist"),warden=make("Elemental Warden");
+      const count=Object.keys(LEGACY_SUPPLEMENT_FEATURES).length===24&&Object.keys(LEGACY_SUPPLEMENT_BG).every(k=>!!LEGACY_SUPPLEMENT_FEATURES[k]);
+      const dc=pcAbilities(court).some(x=>x.name==="Servant's Invisibility"&&x.text.includes("DC "+(8+court.mods.cha+court.prof)));
+      const contextual=rollState(cult,"check","wis",{bgContext:"wickedAwareness"}).adv.includes("Wicked Awareness")&&!rollState(cult,"check","wis",{}).adv.includes("Wicked Awareness")&&!rollState(court,"check","wis",{bgContext:"wickedAwareness"}).adv.includes("Wicked Awareness");
+      const tribe=backgroundSelectionRules(warden).find(x=>x.id==="elemental-tribe"),element=!!tribe&&backgroundSelectionChange(warden,tribe.key,"Water")&&elementalHarmonyChoice(warden)==="Water"&&pcAbilities(warden).some(x=>x.name==="Elemental Harmony"&&x.text.includes("small glass"));
+      const bg=court.bg;court.fateTouchedAwarded=true;const single=pcResources(court).find(x=>x.key==="luckfeat")?.max===1&&court.bg===bg;
+      court.feats.push({f:"Feat: Lucky"});const shared=pcResources(court).filter(x=>x.key==="luckfeat").length===1&&pcResources(court).find(x=>x.key==="luckfeat").max===4;
+      court.used={luckfeat:2};pcRest(court,"long");const recharge=!court.used.luckfeat;
+      delete court.fateTouchedAwarded;const removed=pcResources(court).find(x=>x.key==="luckfeat").max===3;
+      return {count,dc,contextual,element,single,shared,recharge,removed};
+    });
+    for(const [key,value] of Object.entries(phase4LegacyFeatureAudit))assert.ok(value,"Phase 4 legacy background feature "+key);
+    console.log("PASS Phase 4 legacy background features and Fate-Touched overlay");
     const phase4SourcePrerequisiteAudit=await page.evaluate(()=>{
       const build=(cls,ed="2024")=>pcEnsure(generateCharacter({seed:"PHASE4-SOURCE-PREREQ",ed,race:"Human",sub:"none",cls,bg:ed==="2024"?"Soldier":"Soldier",level:4,subclass:"none",bonus:"fixed"}));
       const fighter=build("Fighter"),wizard=build("Wizard"),warlock=build("Warlock"),legacy=build("Fighter","2014");

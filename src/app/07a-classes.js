@@ -81,7 +81,7 @@ function bgInfo(ed, name) {
     return { sk: BACKGROUNDS[name] || [], tools: revisedBook ? H.tools || "" : legacy?.tools?.join(", ")||"", lang: legacy?.fixedLang?.join(", ")||"",
       gear: legacyKit?[...legacyKit.gear,...(legacyKit.pick||[]).map(([,label])=>label+" (choose)"),...(legacyKit.linked||[]).map(()=> "Equipment matching tool proficiency")]:H.gear ? String(H.gear).split(/,\s*/).filter(Boolean) : [], gp: legacyKit?legacyKit.gp:revisedBook ? +H.gp || 0 : 0,
       feat: ed === "2024" && H.feat && featInfo("2024", H.feat) ? H.feat : "", fnote:revisedBook?H.fnote||"":"", featChoice:revisedBook?H.featChoice||"": "",
-      ab: revisedBook && H.ab?.length === 3 ? H.ab : null, hb: !revisedBook };
+      ab: revisedBook && H.ab?.length === 3 ? H.ab : null, feature:legacySupplementFeature(ed,name), hb: !revisedBook };
   }
   const L = BG_DATA[ed === "2014" ? "2024" : "2014"][name]; return L ? { ...L, other: true } : null; // a background from the other rule set, on an older character
 }

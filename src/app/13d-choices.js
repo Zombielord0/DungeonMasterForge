@@ -866,12 +866,54 @@ function legacyKitOptions(c,type){
  if(type==="formerWeapon"){const w=eqGear("2014","Shortsword");return ["Dagger","Quarterstaff",...(w&&eqProficient(c,w)?["Shortsword"]:[])];}
  return [];
 }
+// Source-bound background feature labels and playable guidance; never grant another background's feature.
+const LEGACY_SUPPLEMENT_FEATURES={
+ "toh_court-servant":["Servant's Invisibility","After 1 minute without visible action, speaking, being addressed or drawing attention, nearby creatures need a Wisdom (Perception) check to notice you. Ends when attention is drawn, you act visibly or speak, or a creature's action would enter or come within 5 ft of your space."],
+ "toh_desert-runner":["Nomad","Naturally adapted to hot climates; minimum water without Constitution saves is 1 gallon in hot conditions or half a gallon otherwise. In desert terrain predict natural weather and temperature 24 hours ahead; magic or unexpected events can invalidate predictions."],
+ "toh_destined":["Reputation of Opportunity","Influential people will briefly meet you about your destiny. Aid, interference, lodging and implied obligations depend on their motives; resolve with the GM."],
+ "toh_diplomat":["A Friend in Every Port","Typically obtain discounted food and lodging; locals may warn of danger or seek your mediation. No fixed discount; GM determines terms."],
+ "toh_forest-dweller":["Forester","Spend 1 hour surveying forest terrain to identify a rest site sheltered from all but extreme weather and nonmagical native beasts, with kindling for a small overnight fire."],
+ "toh_former-adventurer":["Old Friends and Enemies","Past acquaintances may recognize and help or hinder you according to shared history and the GM's judgment."],
+ "toh_freebooter":["A Friendly Face in Every Port","In a port city locate someone familiar with your old ship, captain or crew who offers you and companions a meal and overnight lodging. Their welcome, secrecy and local shipping information depend on your reputation."],
+ "toh_gamekeeper":["Confirmed Guildmember","Train one hunting companion with 30 days of work and at least 2 gp per day. Use owl stats for a raptor or jackal stats for a dog; up to six commands and proficiency bonus other handlers. It stays out of combat and can forage for you and five others daily during overland travel. Record training, costs and companion with the GM."],
+ "toh_innkeeper":["I Know Someone","Spend a couple of hours in a settlement locating a provider of a nonmagical product or service worth at most 250 gp. Know within the first hour if unavailable; GM may relax restrictions or set price and quality."],
+ "toh_mercenary-company-scion":["The Family Name","Mercenary companies recognize your family and offer food, drink and shelter; contacts may arrange access to friendly military sites or influential figures, sometimes for payment or gifts."],
+ "toh_mercenary-recruit":["Theoretical Experience","Tell military legends to earn an evening's food and lodging; your inexperience encourages locals to share rumors and news."],
+ "toh_monstrous-adoptee":["Abnormal Demeanor","In your adoptive parent's terrain find daily food and fresh water for yourself and up to five others. Similar intelligent creatures may listen before fighting if approached appropriately; GM resolves their response."],
+ "toh_mysterious-origins":["Unexpected Acquaintance","Work with the GM to identify someone from your forgotten past whose recognition brings aid, interference or conflicting obligations."],
+ "toh_northern-minstrel":["Northern Historian","Spend at least 1 hour examining northern structures or constructed terrain to identify whether humans, dwarves, elves, goblins, giants, trolls or fey built it and estimate age within 500 years."],
+ "toh_occultist":["Strange Lore","Identify a promising contact or starting point for forbidden knowledge; information may require multiple contacts and is subject to GM adjudication."],
+ "toh_parfumier":["Aromas and Odors and Airs, Oh My","Per week of downtime make five fine perfume samples worth 10 gp each, two acid vials or one parfum toxique worth 50 gp at half normal time and resource costs. In-game parfum toxique: action, improvised ranged attack up to 20 ft; hit deals 1d6 poison and Poisoned until end of target's next turn. Track fictional items and combat effects manually."],
+ "toh_scoundrel":["Urban Explorer","Quickly locate urban lodging, gear and facilities; use familiarity with streets, rooftops and crowds to evade pursuit. GM resolves obstacles and chase outcomes."],
+ "toh_sentry":["Comrades in Arms","Briefly consult local guards or watch to learn routes, vendors, inns, criminal activity and local conflicts."],
+ "toh_trophy-hunter":["Shelter from the Storm","Spend 1 hour searching wilderness to locate a naturally defensible campsite sheltered from the elements, subject to GM judgment."],
+ "tdcs_crime-syndicate-member":["A Favor In Turn","Near syndicate activity, submit a favor request of at most 20 words. The boss determines fulfillment; a proportional debt may be called in later. GM manages approval, repayment and membership consequences."],
+ "tdcs_elemental-warden":["Elemental Harmony","Learn only the chosen tribe's minor Prestidigitation effect: wind, fire, earth or water. No unrestricted cantrip, spell attack or other effect is granted."],
+ "tdcs_lyceum-student":["Student Privilege","Access tool kits on approved lyceum grounds; do not remove them. Dangerous work may require supervision; materials and facilities depend on staff approval. Access is not tool proficiency."],
+ "tdcs_recovered-cultist":["Wicked Awareness","Gain advantage on ability checks made while actively seeking signs of a cult or dark following, including locating or deciphering signs and social signals."],
+ "open5e_con-artist":["Cover Story","Maintain a secondary persona with documents, mannerisms, acquaintances, clothing and disguise accessories. Duplicate or fake documents in-game only after seeing a similar document and having a handwriting sample; GM adjudicates."]
+};
+function legacySupplementFeature(ed,bg){
+ if(!legacySupplementBackground(ed,bg))return null;
+ return LEGACY_SUPPLEMENT_FEATURES[HB_BG[bg].id.slice(5)]||null;
+}
+function legacyBackgroundIs(c,id){return !!legacySupplementBackground(edOf(c),c.bg)&&HB_BG[c.bg].id==="book-"+id;}
+function elementalHarmonyChoice(c){
+ if(!legacyBackgroundIs(c,"tdcs_elemental-warden"))return "";
+ const q=legacySupplementRules(c).find(r=>r.id==="elemental-tribe");
+ return q?backgroundSelectionValues(c,q)[0]||"":"";
+}
+const ELEMENTAL_HARMONY_EFFECTS={Wind:"Brief puff of wind that can scatter papers or ruffle hair.",Fire:"Brief tiny flame can light or extinguish a candle, torch or small campfire.",Earth:"Create a coin-sized pebble in your hand; it turns to dust after 1 minute.",Water:"Create enough hot or cold water to fill a small glass."};
+function legacyFateTouched(c){return edOf(c)==="2014"&&(c.fateTouchedAwarded===true||c.bg==="Fate-Touched"&&HB_BG[c.bg]?.book&&HB_BG[c.bg]?.id==="book-tdcs_fate-touched");}
+function canAwardLegacyFate(c){return edOf(c)==="2014"&&!Store.readOnly&&(!window.Portal?.cloud||Portal.isDM())&&c.bg!=="Fate-Touched";}
+function setLegacyFate(c,enable){if(!canAwardLegacyFate(c)||typeof enable!=="boolean")return false;if(enable)c.fateTouchedAwarded=true;else delete c.fateTouchedAwarded;return true;}
 function legacySupplementRules(c){
   const ed=edOf(c),B=legacySupplementBackground(ed,c.bg);if(!B)return null;
   const H=HB_BG[c.bg],rules=[],add=(id,label,count,options,effect)=>rules.push({id,label,count,options:[...new Set(options)],effect,rules:"Select the source-defined "+label.toLowerCase()+". Campaign-specific alternatives require DM review.",key:JSON.stringify(["background",ed,H.src,H.id,id])});
   const groups={artisan:["Artisan’s tool proficiency",ARTISAN],instrument:["Musical instrument proficiency",INSTRUMENTS],gaming:["Gaming set proficiency",["Dice Set","Dragonchess Set","Playing Card Set","Three-Dragon Ante Set"]],artisanOrInstrument:["Artisan’s tool or musical instrument proficiency",[...ARTISAN,...INSTRUMENTS]],syndicate:["Syndicate tool proficiency",["Thieves' tools","Forgery Kit","Disguise Kit"]],anyTool:["Tool proficiency",LEGACY_GITH_TOOLS]};
   for(const [id,count] of B.choices||[]){const [label,options]=groups[id];add(id,label,count,options,"tool");}
   if(B.languages){const fixed=new Set([...fixedLegacyLanguages(c),...recordedOriginLanguages(c,"Legacy extra language"),...(B.fixedLang||[])]);add("language","Background language",B.languages,FEATURE_CHOICE_LANGUAGES.filter(n=>!fixed.has(n)),"language");}
+  if(legacyBackgroundIs(c,"tdcs_elemental-warden"))add("elemental-tribe","Elemental tribe",1,["Wind","Fire","Earth","Water"],"detail");
   const kit=legacySupplementKit(ed,c.bg);
   if(kit&&legacyKitPending(c)){
     for(const [id,label,type] of kit.pick||[]){
@@ -1042,13 +1084,14 @@ function backgroundEquipmentHTML(c) {
 }
 
 function backgroundSelectionsHTML(c) {
-  const rules=backgroundSelectionRules(c),claim=backgroundEquipmentHTML(c);if(!rules.length&&!claim)return "";
+  const rules=backgroundSelectionRules(c),claim=backgroundEquipmentHTML(c),award=canAwardLegacyFate(c)?'<p class="hint">DM award only: Fate-Touched adds Fortune’s Grace to the existing background.</p><button type="button" class="btn sm" data-fate-award="'+(legacyFateTouched(c)?'remove':'add')+'">'+(legacyFateTouched(c)?'Remove Fate-Touched award':'Award Fate-Touched')+'</button>':"";
+  if(!rules.length&&!claim&&!award)return "";
   return '<div class="sec"><div class="sec-h"><h3>Background choices</h3></div>'+rules.map(q=>{
     const have=backgroundSelectionValues(c,q), key=esc(q.key),locked=backgroundChoiceLocked(c,q);
     return '<div class="choice"><span class="lbl">'+esc(q.label)+' ('+have.length+'/'+q.count+')</span><p class="hint">'+esc(q.rules)+'</p>'+
       have.map(v=>'<span class="tag gold">'+esc(v)+(locked?'':'<button type="button" class="icon-btn" data-bgchoice-remove="'+key+'" data-bgchoice-value="'+esc(v)+'" aria-label="Remove '+esc(v)+'">✕</button>')+'</span>').join("")+
       (!locked&&have.length<q.count?(q.open?'<input type="text" maxlength="80" data-bgchoice="'+key+'" aria-label="'+esc(q.label)+'" placeholder="Enter a campaign-approved language">':'<select data-bgchoice="'+key+'" aria-label="'+esc(q.label)+'"><option value="">Choose…</option>'+q.options.filter(v=>!have.includes(v)).map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join("")+'</select>'):'')+'</div>';
-  }).join("")+claim+'</div>';
+  }).join("")+claim+award+'</div>';
 }
 
 function characterReadiness(c) {

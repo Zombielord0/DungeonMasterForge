@@ -1161,7 +1161,7 @@ function pcResources(c) {
   if(ed==="2024"&&featTaken(c,"Boon of Fate"))add("boonFate","Improve Fate",1,"short");
   if(ed==="2024"&&featTaken(c,"Boon of Recovery")){add("boonLastStand","Last Stand",1,"long");add("boonVitality","Recover Vitality dice",10,"long");}
   if (ed === "2024" && featTaken(c, "Mage Slayer")) add("featGuardedMind", "Guarded Mind", 1, "short");
-  if (featTaken(c, "Lucky")) add("luckfeat", "Luck points", ed === "2024" ? prof : 3, "long");
+  if (featTaken(c, "Lucky")||legacyFateTouched(c)) add("luckfeat", "Luck points", ed === "2024" ? prof : (featTaken(c,"Lucky")?3:0)+(legacyFateTouched(c)?1:0), "long");
   const breath=characterDragonBreath(c);
   if(breath)add("breath","Breath Weapon",breath.max,breath.recharge);
   if (tr("Healing Hands")||tr("Healing Hands (2014)")) add("hhands", "Healing Hands", 1, "long");
@@ -1229,6 +1229,16 @@ function pcAbilities(c) {
   const A = [], add = (name, when, text, res, src) => A.push({ name, when, text, res, src });
   runeKnightActions(c,add);
   const able=!c.death?.dead&&!COND_INCAP.some(k=>condOn(c,k));
+  const background=legacySupplementFeature(ed,c.bg);
+  if(background){
+    let detail=background[1];
+    if(legacyBackgroundIs(c,"toh_court-servant"))detail+=" Perception DC "+(8+m.cha+prof)+". This is not the Invisible condition.";
+    if(legacyBackgroundIs(c,"tdcs_elemental-warden")){const tribe=elementalHarmonyChoice(c);detail+=" "+(tribe?ELEMENTAL_HARMONY_EFFECTS[tribe]:"Choose your elemental tribe under Background choices.");}
+    if(legacyBackgroundIs(c,"tdcs_recovered-cultist")){if(able)add(background[0],"Contextual ability check",detail,null,"Background · "+c.bg);}
+    else add(background[0],"Background feature",detail,null,"Background · "+c.bg);
+  }
+  if(legacyFateTouched(c)&&!featTaken(c,"Lucky"))add("Fortune's Grace","On a roll","One legacy Luck point per long rest. Roll an additional d20 for a qualifying attack, check or save, or an incoming attack; choose the applicable die under 2014 Lucky rules. Timing and die choice are manual.","luckfeat","DM award · Fate-Touched");
+  else if(legacyFateTouched(c))add("Fortune's Grace","Passive","Adds one point to your existing 2014 Lucky resource; use Lucky (feat) to spend it. No separate pool.",null,"DM award · Fate-Touched");
   if(azerothSpecies(c,"pandaren")){
     add("Bouncy","Falling damage","Halve bludgeoning damage from falling. Calculate the damage after resistance, then apply the resulting amount once.",null,"Pandaren");
     add("Inner Peace","Short rest","Each Hit Die spent during a short rest restores one additional HP.",null,"Pandaren");
@@ -2705,7 +2715,19 @@ function boonRecoveryChoices(c){
   const n=res?Math.max(0,Math.min(10,Math.floor(resLeft(c,res)))):0;
   return Array.from({length:n},(_,i)=>[String(i+1),"Spend "+(i+1)+"d10"]);
 }
+function wickedAwarenessChoices(c){
+ if(!legacyBackgroundIs(c,"tdcs_recovered-cultist")||c.death?.dead||COND_INCAP.some(k=>condOn(c,k)))return [];
+ return [...Object.keys(c.mods||{}).filter(a=>["str","dex","con","int","wis","cha"].includes(a)).map(a=>["ability:"+a,AB_FULL[a]+" check"]),...(c.skills||[]).map(s=>["skill:"+s.s,s.s+" check"])];
+}
+function wickedAwarenessUse(c,key){
+ if(!wickedAwarenessChoices(c).some(([id])=>id===key))return "Check unavailable.";
+ const [kind,name]=key.split(":"),s=kind==="skill"?c.skills.find(x=>x.s===name):null,ab=s?.ab||name;
+ const result=rollD20(c,"Wicked Awareness · "+(s?s.s:AB_FULL[ab]),s?s.v:c.mods[ab],"check",ab,{skill:s?.s,bgContext:"wickedAwareness"});
+ return result.fail?"Check automatically fails.":"Check total "+result.total+". Confirm the result with the GM.";
+}
 const ACT = {
+ "Wicked Awareness":{kind:"instant",choices:wickedAwarenessChoices,use:wickedAwarenessUse},
+ "Fortune's Grace":{kind:"instant",choices:[["confirm","Confirm qualifying legacy Lucky use"]],use:()=>"One Luck point spent. Roll the additional d20 and resolve the die choice under the 2014 Lucky rules."},
   "Improve Fate":{kind:"instant",choices:[["plus","Confirm completed test; add 2d4"],["minus","Confirm completed test; subtract 2d4"]],use:(c,ch)=>"Improve Fate: "+(ch==="minus"?"−":"+")+rollDice("2d4").total+" to the confirmed roll; reassess outcome manually."},
   "Last Stand":{kind:"instant",choices:[["confirm","Confirm would drop to 0 HP; choose Last Stand before applying damage"]],use:c=>"Set HP to 1, then regain "+Math.floor(c.hp/2)+" HP (maximum "+c.hp+"). Apply manually before any zero-HP effects."},
   "Recover Vitality":{kind:"instant",choices:boonRecoveryChoices,cost:(c,ch)=>+ch,use:(c,ch)=>"Recover Vitality: regained "+healSelf(c,rollDice(ch+"d10").total)+" HP."},
