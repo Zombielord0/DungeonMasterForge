@@ -531,13 +531,30 @@ function bsName(c, m, ed) {
   for (let i = 2; campaignCreature(c, name); i++) name = base + " " + i;
   return name;
 }
-// A saved reference identifies one printing, not every creature with the same name.
+// UI row IDs are positional; persisted published printing IDs are not.
+const bsPrintingRef = (m, ed) => JSON.stringify([ed, m.src || "", m.n, m.page ?? null]);
+function bsLegacyNameMatches(b, m, ed) {
+  if (b.monsterName) return b.monsterName === m.n;
+  if (b.name === m.n) return true;
+  const suffixes = [ed, m.src ? dmBook(m.src).short : "SRD"].filter(Boolean);
+  return suffixes.some(s => {
+    const alias = `${m.n} (${s})`;
+    return b.name === alias || (b.name?.startsWith(alias + " ") && /^\d+$/.test(b.name.slice(alias.length + 1)));
+  });
+}
 function bsCampaignMatch(b, m, ed) {
-  const ref = m.key || m.id;
-  if (b.srd) return !!ref && b.srd === ref && b.ed === ed && (b.src || "") === (m.src || "");
-  // Legacy entries without a reference may match only the same source and edition.
-  return ed !== "custom" && b.ed === ed && (b.src || "") === (m.src || "") &&
-    (b.name === m.n || b.name === `${m.n} (${ed})`);
+  if (b.ed !== ed || (b.src || "") !== (m.src || "")) return false;
+  if (ed === "custom") return !!m.key && b.srd === m.key;
+  if (b.monsterRef) return b.monsterRef === bsPrintingRef(m, ed);
+  if (!bsLegacyNameMatches(b, m, ed)) return false;
+  return !b.srd || (!!m.id && b.srd === m.id);
+}
+// Resolve a saved printing only if the identity is unambiguous; never substitute a same-name book.
+function bsSavedPrinting(b, pool, ed) {
+  if (b.ed !== ed) return null;
+  const matches = pool.filter(m => (m.src || "") === (b.src || "") &&
+    (b.monsterRef ? bsPrintingRef(m, ed) === b.monsterRef : bsLegacyNameMatches(b, m, ed)));
+  return matches.length === 1 ? matches[0] : null;
 }
 function bsInCamp(m, ed) {
   const c = Store.get($("#bsCamp").value);
@@ -586,14 +603,13 @@ function bsEntry(m, ed, name) {
   const multi = (m.actions.find(a => a[0] === "Multiattack") || [, ""])[1];
   const atk = m.actions.filter(a => a[0] !== "Multiattack").slice(0, 3)
     .map(([n, t]) => { const s = t.replace(/[*_]/g, "").replace(/^(Melee|Ranged|Melee or Ranged) (Weapon |Spell )?Attack( Roll)?:\s*/i, ""); return `${n}: ${s.length > 150 ? s.slice(0, 147) + "…" : s}`; }).join(" ");
-  return { name, cr: m.cr, ed, src: m.src, srd: m.key || m.id, stat: [m.ac, m.hp, m.hd || "", m.init, m.speed, (multi ? multi.replace(/[*_]/g, "") + " " : "") + atk, (m.traits || []).map(t => t[0]).join("; ") || "None", m.role], text: bsText(m, ed), ...(ed === "custom" ? { statBlock: m } : {}), ...(m.bossKit?{bossKit:m.bossKit}:{}), ...(m.lair?.length?{lair:m.lair}:{}), legN:m.legN };
+  return { name, cr: m.cr, ed, src: m.src, srd: m.key || m.id, ...(ed !== "custom" ? { monsterRef: bsPrintingRef(m, ed), monsterName: m.n } : {}), stat: [m.ac, m.hp, m.hd || "", m.init, m.speed, (multi ? multi.replace(/[*_]/g, "") + " " : "") + atk, (m.traits || []).map(t => t[0]).join("; ") || "None", m.role], text: bsText(m, ed), ...(ed === "custom" ? { statBlock: m } : {}), ...(m.bossKit?{bossKit:m.bossKit}:{}), ...(m.lair?.length?{lair:m.lair}:{}), legN:m.legN };
 }
 function addCampaignCreature(c, m, ed) {
   c.bestiary = c.bestiary || [];
-  const ref = m.key || m.id;
-  const existing = c.bestiary.find(b => b.srd === ref);
+  const existing = c.bestiary.find(b => bsCampaignMatch(b, m, ed));
   const entry = bsEntry(m, ed, existing?.name || bsName(c, m, ed));
-  c.bestiary = c.bestiary.filter(b => b.srd !== ref);
+  c.bestiary = c.bestiary.filter(b => b !== existing);
   c.bestiary.push(entry);
   return entry;
 }
