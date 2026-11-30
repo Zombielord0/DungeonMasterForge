@@ -3465,6 +3465,28 @@ function actTargets(c) {
   }))));
   return { pcs: pcs.sort((a, b) => b.self - a.self), foes };
 }
+// Typed amounts are raw damage of one known type; untyped amounts keep the existing workflow.
+function pcTypedDamageDefenses(c,type){
+  if(!FIGHT_DAMAGE_TYPES.includes(type))return null;
+  const fx=pcFx(c),res=fightDefenseTypes(c.res),imm=fightDefenseTypes(c.imm),vul=fightDefenseTypes(c.vul);
+  if(!res||!imm||!vul||fx.form)return null;
+  if(edOf(c)==="2014"&&c.active?.["Fiendish Resilience"]===type&&!res.has(type))return null;
+  for(const value of fx.res)if(FIGHT_DAMAGE_TYPES.includes(value))res.add(value);
+  if(condOn(c,"petrified"))res.add(type);
+  return {resistant:res.has(type),immune:imm.has(type),vulnerable:vul.has(type)};
+}
+function pcDamageThroughWard(amount,defense,edition,absorb){
+  const adjust=n=>{
+    let v=defense.resistant?Math.floor(n/2):n;
+    return defense.vulnerable?v*2:v;
+  };
+  // 2014: ward first, then personal defenses.
+  // 2024: resistance/vulnerability first, then ward, then personal immunity.
+  const ward=absorb(edition==="2024"?adjust(amount):amount);
+  const left=defense.immune?0:edition==="2024"?ward.left:adjust(ward.left);
+  return {absorbed:ward.absorbed,left};
+}
+
 function actApply(targetId, amount, kind, options={}) {
   const [t, a, b, d] = targetId.split(":");
   if (t === "pc") {
@@ -3472,12 +3494,16 @@ function actApply(targetId, amount, kind, options={}) {
     const cur = +(p.hpCur ?? p.hp) || 0, max = +p.hp || 0;
     if (kind === "heal") { if(darakhulHungerBlocked(p))return p.name+" cannot regain hit points until the Hunger for Flesh recovery meal."; p.hpCur = Math.max(cur,Math.min(options.halfHpCap?Math.floor(max/2):max,cur+Math.max(0,amount))); const hn = pcHealed(p, cur === 0&&p.hpCur>0); pcPersist(); return `${p.name} regains ${p.hpCur - cur} hit points (${p.hpCur}/${max}).${hn.length ? " " + hn.join(". ") + "." : ""}`; }
     if (kind === "temp") { const gained=giveTemp(p,amount);pcPersist();return gained?`${p.name} has ${amount} temporary hit points.`:`${p.name} keeps their ${+p.hpTemp||0} temporary hit points (they don't stack).`; }
-    const ward=arcaneWardAbsorb(p,amount);
-    const blessing=options.rolledDamage&&ward.left>0&&ravenQueenBlessingActive(p);
-    const damage=wowNoseDamage(p,blessing?Math.floor(ward.left/2):ward.left);
+    if(!Number.isSafeInteger(amount)||amount<0)return "Enter nonnegative whole damage.";
+    const typed=!!options.damageType,defense=typed?pcTypedDamageDefenses(p,options.damageType):null;
+    if(typed&&!defense)return "Damage defenses need DM adjudication. Select Final damage (manual) and enter the adjusted amount.";
+    if(typed&&defense.vulnerable&&amount>Math.floor(Number.MAX_SAFE_INTEGER/2))return "Damage amount is too large.";
+    const ward=typed?pcDamageThroughWard(amount,defense,edOf(p),n=>arcaneWardAbsorb(p,n)):arcaneWardAbsorb(p,amount);
+    const blessing=!typed&&options.rolledDamage&&ward.left>0&&ravenQueenBlessingActive(p);
+    const damage=ward.left>0?wowNoseDamage(p,blessing?Math.floor(ward.left/2):ward.left):0;
     let left = damage; const tmp = +p.hpTemp || 0; if (tmp) { const use = Math.min(tmp, left); p.hpTemp = tmp - use || ""; left -= use; }
-    if(!+p.hpTemp)endSymbioticEntity(p);
-    p.hpCur = Math.max(0, cur - left); const dn = pcDamaged(p, damage, cur === 0, Math.max(0,left-cur)); pcPersist(); return `${p.name} takes ${damage} damage${blessing?" after Raven Queen resistance":""}${ward.absorbed?` (${ward.absorbed} absorbed by Arcane Ward)`:""} (${p.hpCur}/${max}${+p.hpTemp ? `, ${p.hpTemp} temp left` : ""}).${dn.length ? " " + dn.map(cap1).join(". ") + "." : ""}`;
+    if(damage>0&&!+p.hpTemp)endSymbioticEntity(p);
+    p.hpCur = Math.max(0, cur - left); const dn = pcDamaged(p, damage, cur === 0, Math.max(0,left-cur)); pcPersist(); return `${p.name} takes ${damage} damage${typed?" "+options.damageType+" after recorded defenses":blessing?" after Raven Queen resistance":""}${ward.absorbed?` (${ward.absorbed} absorbed by Arcane Ward)`:""} (${p.hpCur}/${max}${+p.hpTemp ? `, ${p.hpTemp} temp left` : ""}).${dn.length ? " " + dn.map(cap1).join(". ") + "." : ""}`;
   }
   const k = Store.get(a), e = k && (k.encounters || []).find(x => x.id === b), m = e && e.enemies.find(x => x.id === d);
   if (!m||!fungalZombiePresent(m,e)) return "That creature is gone.";

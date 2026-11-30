@@ -1,0 +1,31 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import vm from "node:vm";
+const src=readFileSync(new URL("../src/app/13b-abilities-rests.js",import.meta.url),"utf8");
+const fight=readFileSync(new URL("../src/app/05b-fight.js",import.meta.url),"utf8");
+const a=src.indexOf("function pcTypedDamageDefenses("),b=src.indexOf("\nfunction actApply(",a);
+const x=fight.indexOf("const FIGHT_DAMAGE_TYPES ="),y=fight.indexOf("\nfunction fightTypedFoeDamage(",x);
+assert.ok(a>=0&&b>a&&x>=0&&y>x);
+const ctx=vm.createContext({pcFx:c=>({res:new Set(c.activeRes||[]),form:c.form}),edOf:c=>c.ed,condOn:(c,k)=>!!c.conds?.[k]});
+const defenses=vm.runInContext(fight.slice(x,y)+"\n"+src.slice(a,b)+"\npcTypedDamageDefenses",ctx);
+const through=vm.runInContext("pcDamageThroughWard",ctx);
+test("recorded and active defenses and conservative manual fallback",()=>{
+  const c={ed:"2024",res:["fire"],activeRes:["fire"],imm:["poison"],vul:["cold"]};
+  assert.equal(defenses(c,"fire").resistant,true);
+  assert.equal(defenses(c,"poison").immune,true);
+  assert.equal(defenses(c,"cold").vulnerable,true);
+  assert.equal(defenses({...c,conds:{petrified:true}},"force").resistant,true);
+  assert.equal(defenses({...c,form:{}},"fire"),null);
+  assert.equal(defenses({...c,ed:"2014",active:{"Fiendish Resilience":"cold"}},"cold"),null);
+  assert.equal(defenses({...c,res:["conditional fire"]},"fire"),null);
+});
+test("Arcane Ward uses distinct edition order and immunity after ward",()=>{
+  const ward=n=>({absorbed:Math.min(4,n),left:Math.max(0,n-4)});
+  const c={resistant:true,immune:false,vulnerable:false};
+  assert.equal(through(10,c,"2014",ward).left,3);
+  assert.equal(through(10,c,"2024",ward).left,1);
+  assert.equal(through(10,{...c,immune:true},"2024",ward).left,0);
+  assert.equal(through(10,{...c,immune:true},"2024",ward).absorbed,4);
+  assert.equal(through(9,{...c,vulnerable:true},"2024",ward).left,4);
+});

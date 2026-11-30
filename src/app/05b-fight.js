@@ -261,7 +261,7 @@ function fightRowHTML(c, e, w, turnKey) {
   const pct = max ? Math.max(0, Math.min(100, Math.round(hp / max * 100))) : 0;
   const quick = `<select data-fqk="${esc(w.key)}" aria-label="Add a condition to ${esc(w.name)}"><option value="">+ Condition</option>${fightConds().map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select>`;
   const dmg = w.t === "foe" ? `<select data-fdamage-type="${esc(w.m.id)}" aria-label="Damage type for ${esc(w.name)}" style="max-width:100%"><option value="">Final damage (manual)</option>${FIGHT_DAMAGE_TYPES.map(type=>`<option value="${type}">${cap1(type)}</option>`).join("")}</select><div class="fight-dmg"><input type="number" min="0" data-amt="${esc(w.m.id)}" placeholder="0" aria-label="Amount for ${esc(w.name)}"><button class="btn sm danger" type="button" data-ea="dmg" data-eid="${esc(e.id)}" data-mid="${esc(w.m.id)}" title="Damage">−</button><button class="btn sm" type="button" data-ea="heal" data-eid="${esc(e.id)}" data-mid="${esc(w.m.id)}" title="Heal">+</button></div>`
-    : w.pc ? `<div class="fight-dmg"><input type="number" min="0" data-pgamt="${esc(w.pc.id)}" placeholder="0" aria-label="Amount for ${esc(w.name)}"><button class="btn sm danger" type="button" data-pg="damage" data-pc="${esc(w.pc.id)}" title="Damage">−</button><button class="btn sm" type="button" data-pg="heal" data-pc="${esc(w.pc.id)}" title="Heal">+</button></div>` : "";
+    : w.pc ? `<select data-fpcdamage-type="${esc(w.pc.id)}" aria-label="Damage type for ${esc(w.name)}" style="max-width:100%"><option value="">Final damage (manual)</option>${FIGHT_DAMAGE_TYPES.map(type=>`<option value="${type}">${cap1(type)}</option>`).join("")}</select><div class="fight-dmg"><input type="number" min="0" data-pgamt="${esc(w.pc.id)}" placeholder="0" aria-label="Amount for ${esc(w.name)}"><button class="btn sm danger" type="button" data-pg="damage" data-pc="${esc(w.pc.id)}" title="Damage">−</button><button class="btn sm" type="button" data-pg="heal" data-pc="${esc(w.pc.id)}" title="Heal">+</button></div>` : "";
   return `<div class="fight-row ${w.t} ${turnKey === w.key ? "cur" : ""} ${FIGHT.sel === w.key ? "sel" : ""} ${hp <= 0 && max ? "down" : ""}">
     <div class="fight-init">${w.init === null ? "–" : w.init}</div>
     <div class="fight-main"><button type="button" class="fight-name" data-fsel="${esc(w.key)}" aria-controls="fightDetails" aria-pressed="${FIGHT.sel === w.key}">${esc(w.name)}</button>
@@ -355,7 +355,9 @@ function fightRender({ keepAmounts = false } = {}) {
   const amountKey = input => input.dataset.amt ? "foe:" + input.dataset.amt : "pc:" + input.dataset.pgamt;
   const amountSelector = "input[data-amt], input[data-pgamt]";
   const amounts = keepAmounts ? new Map($(amountSelector, box).map(input => [amountKey(input), input.value])) : null;
-  const damageTypes = keepAmounts ? new Map($("select[data-fdamage-type]",box).map(input=>[input.dataset.fdamageType,input.value])) : null;
+  const damageTypeKey=input=>input.dataset.fdamageType!==undefined?"foe:"+input.dataset.fdamageType:"pc:"+input.dataset.fpcdamageType;
+  const damageTypeSelector="select[data-fdamage-type], select[data-fpcdamage-type]";
+  const damageTypes = keepAmounts ? new Map($$(damageTypeSelector,box).map(input=>[damageTypeKey(input),input.value])) : null;
   box.innerHTML = `<div class="fight-top"><b>⚔ ${esc(e.name)}</b><span class="muted">${e.round ? `Round ${e.round}` : "Not started"}</span><span class="sp"></span>
       ${rolled ? "" : `<button class="btn sm primary" type="button" data-ea="roll" data-eid="${esc(e.id)}">🎲 Roll enemy initiative</button>`}
       <button class="btn sm" type="button" data-ea="tv" data-eid="${esc(e.id)}">${HOST.enc && HOST.enc.eid === e.id ? "📺 Off TV" : "📺 Show on TV"}</button>
@@ -379,7 +381,7 @@ function fightRender({ keepAmounts = false } = {}) {
   if (featuresOpen && $("#fightDetails .fight-features")) $("#fightDetails .fight-features").open = true;
   if (detailsScroll) $("#fightDetails").scrollTop = detailsScroll;
   if (amounts) for (const input of $(amountSelector, box)) input.value = amounts.get(amountKey(input)) ?? "";
-  if(damageTypes)for(const input of $("select[data-fdamage-type]",box))input.value=damageTypes.get(input.dataset.fdamageType)??"";
+  if(damageTypes)for(const input of $$(damageTypeSelector,box))input.value=damageTypes.get(damageTypeKey(input))??"";
 }
 function fightFormUpdate(c, e) {
   const caster = $("#fcCaster")?.value || "", dl = $("#fcSpellList"); if (!dl) return;

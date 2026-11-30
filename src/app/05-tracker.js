@@ -1197,7 +1197,8 @@ document.addEventListener("click", e => {
   const o = e.target.closest("[data-openpc]"); if (o) { RC.id = o.dataset.openpc; location.hash = "roster"; renderRosterTab(); return; }
   const g = e.target.closest("[data-pg]"); if (!g) return;
   const inp = (g.closest("#fightWin") || document).querySelector(`[data-pgamt="${CSS.escape(g.dataset.pc)}"]`), v = Math.abs(parseInt(inp && inp.value) || 0); if (!v) { if (inp) inp.focus(); return; }
-  toast(actApply("pc:" + g.dataset.pc, v, g.dataset.pg)); renderTracker();
+  const damageType=g.dataset.pg==="damage"?(g.closest(".fight-row")?.querySelector("[data-fpcdamage-type]")?.value||""):"";
+  toast(actApply("pc:" + g.dataset.pc, v, g.dataset.pg,{damageType})); renderTracker();
 });
 function encounterTemplatesHTML(c) {
   const templates = Array.isArray(c.encounterTemplates) ? c.encounterTemplates : [];
