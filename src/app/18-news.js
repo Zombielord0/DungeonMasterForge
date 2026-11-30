@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-eligible-grant-choices", date: "2026-11-29", title: "Spell choice eligibility safeguards", go: "roster", items: [
+    "Magic Initiate, Aberrant Dragonmark, selected feat spells and Pact of the Tome now resolve only eligible spell levels and lists. Ambiguous name-only choices no longer silently grant an unrelated spell.",
+    "Eredar and revised Dragonmark fixed grants use source printing contracts. Legacy ritual books check eligible ritual printings and copying level limits; ambiguous copied spell levels need review."] },
   { id: "2026-11-29-phase7-rod-absorption", date: "2026-11-29", title: "Rod of Absorption energy tracking", go: "roster", items: [
     "Both editions track lifetime absorbed spell levels separately from available stored energy, with a permanent 50-level absorption limit.",
     "Spending energy respects the character's spell-slot level limit (maximum 5). Once lifetime capacity and stored energy are exhausted, the rod becomes nonmagical. Spell effects remain table-resolved."] },
