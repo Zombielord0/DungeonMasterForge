@@ -2,6 +2,8 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-phone-rolls-hp", date: "2026-11-29", title: "Phone HP controls stay tappable", go: "roster", items: [
+    "When you scroll the character sheet, Rolls passes behind the HP controls."] },
   { id: "2026-11-29-crafter-musician-rest", date: "2026-11-29", title: "Crafter discounts and rest abilities", go: "roster", items: [
     "Revised Crafter pays 20% less for ordinary catalog gear. Choose a Fast Crafting tool and record one temporary item after a long rest.",
     "Musician's Encouraging Song becomes available after either rest, with a proficiency-based limit. Confirm eligible allies and record their Inspiration at the table."] },

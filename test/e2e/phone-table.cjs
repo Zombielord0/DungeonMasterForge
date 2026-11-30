@@ -75,6 +75,29 @@ const server = http.createServer(async (req, res) => {
 
     await page.locator(".table-play-actions [data-roll=init]").tap();
     assert.ok(await page.evaluate(() => /Initiative/.test(rosterCur().rollLog[0].label)));
+    const rolls = page.locator("#rollDock [data-rdtoggle]");
+    const hpPlus = page.getByRole("button", { name: "Increase current HP" });
+    await page.evaluate(() => scrollTo(0, 0));
+    await rolls.tap();
+    assert.equal(await rolls.getAttribute("aria-expanded"), "true");
+    await page.evaluate(() => { $("#turnBar").hidden = false; scrollTo(0, 170); });
+    await page.waitForFunction(() => scrollY >= 170 && document.documentElement.classList.contains("hdr-away"));
+    const overlap = await hpPlus.evaluate(button => {
+      const hp = button.getBoundingClientRect(), dock = document.getElementById("rollDock").getBoundingClientRect();
+      const left = Math.max(hp.left, dock.left), right = Math.min(hp.right, dock.right);
+      const top = Math.max(hp.top, dock.top), bottom = Math.min(hp.bottom, dock.bottom);
+      if (left >= right || top >= bottom) return null;
+      const x = (left + right) / 2, y = (top + bottom) / 2;
+      return { x, y, hpTakesTap: button.contains(document.elementFromPoint(x, y)) };
+    });
+    assert.ok(overlap, "the open Rolls panel scrolls under the HP button's area");
+    assert.ok(overlap.hpTakesTap, "the sticky HP button stays in front of Rolls");
+    const beforeHP = Number(await page.locator("[data-quick-hp]").inputValue());
+    await page.touchscreen.tap(overlap.x, overlap.y);
+    assert.equal(Number(await page.locator("[data-quick-hp]").inputValue()), beforeHP + 1);
+    await page.evaluate(() => { $("#turnBar").hidden = true; scrollTo(0, 0); });
+    await rolls.tap();
+    console.log("PASS the sticky HP controls stay tappable over the open Rolls panel");
     await page.locator('#sec-attacks [data-roll^="atk:"]').first().tap();
     assert.ok(await page.evaluate(() => /attack/.test(rosterCur().rollLog[0].label)));
     await tab("Skills").tap();
@@ -132,6 +155,7 @@ const server = http.createServer(async (req, res) => {
     await page.waitForFunction(() => !document.body.classList.contains("phone-table"));
     assert.equal(await page.locator("[data-rf=name]").isVisible(), true);
     assert.equal(await page.locator(".sheet-boxes").isVisible(), true);
+    assert.equal(await page.locator("#rollDock").evaluate(dock => getComputedStyle(dock).position), "fixed");
     const cdp = await context.newCDPSession(page);
     for (const width of [600, 320]) {
       await page.setViewportSize({ width, height: 800 });
