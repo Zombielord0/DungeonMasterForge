@@ -140,10 +140,26 @@ function skillCheckD20Floor(c,kind,skill,raw,proficient=false) {
     &&(proficient||(c.skills||[]).some(s=>s.s===skill&&(s.p||s.x)));
   return qualifies?Math.max(10,raw):raw;
 }
+function revisedLuckyResource(c){
+  return edOf(c)==="2024"&&featTaken(c,"Lucky")?pcResources(c).find(r=>r.key==="luckfeat"):null;
+}
+function revisedLuckySpend(c){
+  const r=revisedLuckyResource(c);
+  if(!r||resLeft(c,r)<1)return false;
+  c.used||={};c.used[r.key]=Math.max(0,+c.used[r.key]||0)+1;return true;
+}
+function luckyApplyNext(c,kind,S){
+  if(!c.luckyNext||!["check","save","attack","init"].includes(kind))return false;
+  delete c.luckyNext;
+  if(S.fail||!revisedLuckySpend(c))return false;
+  S.adv.push("Lucky feat");return true;
+}
 function rollD20(c, label, bonus, kind, ab, o = {}) {
   const S = rollState(c, kind, ab, o);
   if (ROLL.mode === "adv") S.adv.push("chosen"); if (ROLL.mode === "dis") S.dis.push("chosen");
   ROLL.mode = "normal";
+  const luckSpent=luckyApplyNext(c,kind,S);
+  delete c.alertSwapReady;
   const mode = S.adv.length && !S.dis.length ? "adv" : S.dis.length && !S.adv.length ? "dis" : "normal";
   if (S.fail) { rollLog(c, { label, total: "Fail", note: `automatically fails (${S.fail})`, fail: true }); toast(`${label}: automatically fails (${S.fail})`); return { fail: true }; }
   const dice = mode === "normal" ? [d20()] : [d20(), d20()];
@@ -158,7 +174,10 @@ function rollD20(c, label, bonus, kind, ab, o = {}) {
   const markBonus=mark&&(markSkill||mark.tools.includes(o.markTool))?rollDice("1d4").total:0;
   const biteBonus=revisedRavenloftSpecies(c,"dhampir")&&["check","attack","init"].includes(kind)?Math.max(0,+c.rthwBiteBonus||0):0;
   if(biteBonus)delete c.rthwBiteBonus;
-  if(kind==="init")wowInitiative(c);
+  if(kind==="init"){
+    wowInitiative(c);
+    if(edOf(c)==="2024"&&featTaken(c,"Alert")&&!c.death?.dead&&!COND_INCAP.some(k=>condOn(c,k)))c.alertSwapReady=true;
+  }
   if(wowLineage(c,"troll")==="Zandalari Troll"&&raw===1)c.wowZandalariPending=true;
   const lorwynMove=kind==="init"?lorwynInitiativeMovement(c,mode):0;
   const ordinary=keep+bonus+S.pen+markBonus+biteBonus;
@@ -168,7 +187,7 @@ function rollD20(c, label, bonus, kind, ab, o = {}) {
   rollLog(c, { label, d: dice, keep, bonus: bonus + S.pen + markBonus + biteBonus, total, mode, crit: kind === "attack" && crit, fumble: kind === "attack" && fumble, nat20: keep === 20, note: [why,lorwynMove?"Unpredictable Movement: immediately move up to "+lorwynMove+" ft":""].filter(Boolean).join(", ") });
   toast(`${label}: ${total}${dice.length > 1 ? ` (${dice.join(" / ")}${mode === "adv" ? ", advantage" : ", disadvantage"})` : ` (d20 ${keep})`}${kind === "attack" && crit ? " — critical hit!" : kind === "attack" && fumble ? " — miss" : ""}`);
   if(lorwynMove)toast("Unpredictable Movement: immediately move up to "+lorwynMove+" ft.");
-  return { total, keep, crit, fumble, mode, ...(lorwynMove?{lorwynMove}:{}) };
+  return { total, keep, crit, fumble, mode, luckSpent, ...(lorwynMove?{lorwynMove}:{}) };
 }
 // damage: "1d8+3", "4", plus extra dice like "1d6 force vs marked"; a critical hit doubles every die
 // One reroll per qualifying die. The replacement is kept, including another 1.
@@ -182,14 +201,29 @@ function tavernBrawlerDamageDice(count,sides,roll){
   }
   return {total:rolls.reduce((sum,n)=>sum+n,0),rolls,rerolls};
 }
-function rollDamage(c, label, a, crit) {
+function savageAttackerEligible(c,a){
+  return featTaken(c,"Savage Attacker")&&!c.savageAttackerUsed&&!!a.iid&&!a.unarmed&&!a.beast&&!a.save
+    &&(edOf(c)==="2024"||a.melee)&&/^\d*d\d+([+-]\d+)?$/.test(String(a.dmg));
+}
+function savageAttackerDice(count,sides,roller){
+  const first=Array.from({length:count},()=>roller(sides)),second=Array.from({length:count},()=>roller(sides));
+  const sum=arr=>arr.reduce((t,n)=>t+n,0);
+  return {first,second,total:Math.max(sum(first),sum(second))};
+}
+function rollDamage(c, label, a, crit, options={}) {
+  const useSavage=options.savage===true&&savageAttackerEligible(c,a);
+  if(options.savage&&!useSavage)return null;
   const parts = [String(a.dmg), ...(a.extra || []).map(x => (String(x).match(/^\+?\s*(\d+d\d+|\d+)/) || [])[1]).filter(Boolean)];
   let total = 0; const txt = [];
   parts.forEach((p,index) => {
     const mm=p.replace(/\s+/g,"").match(/^(\d*)d(\d+)([+-]\d+)?$/);
     if(mm){
       const count=(+mm[1]||1)*(crit?2:1),sides=+mm[2],mod=+(mm[3]||0);
-      if(index===0&&a.tavernBrawlerReroll&&edOf(c)==="2024"&&featTaken(c,"Tavern Brawler")){
+      if(index===0&&useSavage){
+        const r=savageAttackerDice(count,sides,n=>rollDice("1d"+n).total);
+        total+=r.total+mod;c.savageAttackerUsed=true;
+        txt.push("Savage Attacker: ["+r.first.join("+")+"] or ["+r.second.join("+")+"]; higher "+r.total+(mod?sgn(mod):""));
+      }else if(index===0&&a.tavernBrawlerReroll&&edOf(c)==="2024"&&featTaken(c,"Tavern Brawler")){
         const r=tavernBrawlerDamageDice(count,sides,n=>rollDice("1d"+n).total);
         total+=r.total+mod;
         txt.push(r.rolls.join("+")+(mod?sgn(mod):"")+(r.rerolls.length?" (Tavern Brawler: rerolled "+r.rerolls.length+" one(s))":""));
@@ -217,6 +251,7 @@ function rollDockHTML(c) {
     <div class="rd-head"><button type="button" class="btn sm" data-rdtoggle aria-expanded="${ROLL.open}">🎲 Rolls${L.length ? ` · ${esc(String(L[0].total))}` : ""}</button>
       <div class="seg rd-mode" role="radiogroup" aria-label="Next roll">${[["normal", "Normal"], ["adv", "Adv."], ["dis", "Dis."]].map(([v, l]) => `<label class="opt"><input type="radio" name="rollMode" value="${v}" ${ROLL.mode === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</div></div>
     ${ROLL.open ? rollShareHTML() : ""}
+    ${ROLL.open&&revisedLuckyResource(c)?`<label class="check rd-share"><input type="checkbox" data-lucky-next ${c.luckyNext?"checked":""} ${resLeft(c,revisedLuckyResource(c))||c.luckyNext?"":"disabled"}><span>Lucky: spend 1 point on next D20 Test (${resLeft(c,revisedLuckyResource(c))} left)</span></label>`:""}
     ${ROLL.open&&(hasHalflingLuck(c)||tomeLineage(c,"catfolk","Malkin"))?`<label class="check rd-share"><input type="checkbox" data-halfling-luck ${c.halflingLuck!==false?"checked":""}><span>Reroll a natural 1 with ${tomeLineage(c,"catfolk","Malkin")?"Charmed Curiosity (Dexterity checks and saves)":"Halfling Luck"}</span></label>`:""}
     ${ROLL.open ? `<ol class="rd-list">${L.length ? L.map(e => `<li class="${e.crit || e.nat20 ? "crit" : ""} ${e.fumble ? "fumble" : ""}"><span class="rd-t">${new Date(e.t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span> <b>${esc(e.label)}</b> <span class="rd-total">${esc(String(e.total))}</span>${e.d ? `<small>d20 ${esc(e.d.join(" / "))}${e.bonus ? ` ${esc(sgn(e.bonus))}` : ""}${e.mode && e.mode !== "normal" ? (e.mode === "adv" ? " · advantage" : " · disadvantage") : ""}</small>` : ""}${e.note ? `<small>${esc(e.note)}</small>` : ""}</li>`).join("") : `<li class="muted">Click a skill, save, ability, initiative or attack to roll.</li>`}</ol>${L.length ? `<button type="button" class="btn sm" data-rdclear style="margin-top:6px">Clear</button>` : ""}` : ""}</div>`;
 }

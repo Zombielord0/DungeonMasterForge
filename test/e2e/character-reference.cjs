@@ -2353,6 +2353,29 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(phase4CrafterMusicianAudit))assert.ok(value,"Phase 4 Crafter/Musician "+key);
     console.log("PASS Phase 4 Crafter purchase pricing, Fast Crafting and Musician rest limits");
+    const phase4CombatOriginAudit=await page.evaluate(()=>{
+      const build=ed=>pcEnsure(generateCharacter({seed:"PHASE4-COMBAT-ORIGIN",ed,race:"Human",sub:"none",cls:"Fighter",bg:"Soldier",level:4,subclass:"none",bonus:"fixed"}));
+      const c=build("2024"),legacy=build("2014");
+      for(const pc of [c,legacy]){pc.feats.push({f:"Feat: Lucky"},{f:"Feat: Savage Attacker"},{f:"Feat: Alert"});pc.used={};}
+      const max=pcResources(c).find(r=>r.key==="luckfeat").max===c.prof;
+      c.luckyNext=true;const state={adv:[],dis:["test"],fail:""};
+      const spend=luckyApplyNext(c,"save",state)&&state.adv.includes("Lucky feat")&&c.used.luckfeat===1&&!c.luckyNext;
+      c.luckyNext=true;const fail=!luckyApplyNext(c,"save",{adv:[],fail:"automatic"})&&c.used.luckfeat===1;
+      c.used.luckfeat=c.prof;c.luckyNext=true;const depleted=!luckyApplyNext(c,"attack",{adv:[]})&&c.used.luckfeat===c.prof;
+      const legacyGate=!revisedLuckySpend(legacy);
+      const weapon={iid:"test",dmg:"2d6+3",melee:true},ranged={...weapon,melee:false};
+      const gate=savageAttackerEligible(c,ranged)&&!savageAttackerEligible(legacy,ranged)&&savageAttackerEligible(legacy,weapon)&&!savageAttackerEligible(c,{...weapon,unarmed:true});
+      let values=[2,3,6,1];const r=savageAttackerDice(2,6,()=>values.shift());
+      const pair=r.total===7&&r.first.join(",")==="2,3"&&r.second.join(",")==="6,1"&&!values.length;
+      c.savageAttackerUsed=true;const once=!savageAttackerEligible(c,weapon);
+      actRun(c,"Reset Savage Attacker","confirm");const reset=savageAttackerEligible(c,weapon);
+      c.alertSwapReady=true;const alert=pcAbilities(c).some(a=>a.name==="Initiative Swap")&&!pcAbilities(legacy).some(a=>a.name==="Initiative Swap");
+      actRun(c,"Initiative Swap","confirm");const alertOnce=!c.alertSwapReady;
+      pcRest(c,"long");const rest=!c.used.luckfeat&&!c.luckyNext&&!c.savageAttackerUsed;
+      return {max,spend,fail,depleted,legacyGate,gate,pair,once,reset,alert,alertOnce,rest};
+    });
+    for(const [key,value] of Object.entries(phase4CombatOriginAudit))assert.ok(value,"Phase 4 combat origin "+key);
+    console.log("PASS Phase 4 Lucky, Savage Attacker and Alert controls");
     const phase4SourcePrerequisiteAudit=await page.evaluate(()=>{
       const build=(cls,ed="2024")=>pcEnsure(generateCharacter({seed:"PHASE4-SOURCE-PREREQ",ed,race:"Human",sub:"none",cls,bg:ed==="2024"?"Soldier":"Soldier",level:4,subclass:"none",bonus:"fixed"}));
       const fighter=build("Fighter"),wizard=build("Wizard"),warlock=build("Warlock"),legacy=build("Fighter","2014");

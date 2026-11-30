@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-combat-origin-feat-controls", date: "2026-11-29", title: "Lucky, Savage Attacker and Alert controls", go: "roster", items: [
+    "Arm revised Lucky from Rolls or Abilities to spend a point on your next D20 Test. Record incoming attack disadvantage manually.",
+    "Use Savage on a confirmed weapon hit to compare two weapon-dice totals; confirm a new turn to reset. Alert offers a reminder to exchange initiative after rolling."] },
   { id: "2026-11-29-phone-rolls-hp", date: "2026-11-29", title: "Phone HP controls stay tappable", go: "roster", items: [
     "When you scroll the character sheet, Rolls passes behind the HP controls."] },
   { id: "2026-11-29-crafter-musician-rest", date: "2026-11-29", title: "Crafter discounts and rest abilities", go: "roster", items: [

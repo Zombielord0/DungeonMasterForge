@@ -1589,6 +1589,10 @@ function pcAbilities(c) {
     } else if(feat==="Crafter"&&ed==="2024"){
       if(c.crafterRestReady&&!c.death?.dead)add("Fast Crafting","End of long rest","Confirm you possess the proficient tool set and choose one listed piece of gear. The temporary item is recorded here, not as permanent or saleable inventory, and expires at the next long rest.",null,"Feat · Crafter");
       if(c.crafterCrafted)add("Fast Crafting item","Until next long rest",String(c.crafterCrafted.item)+" — temporary gear; use its normal item rules at the table.",null,"Feat · Crafter");
+    } else if(feat==="Alert"&&ed==="2024"&&c.alertSwapReady&&!c.death?.dead&&!COND_INCAP.some(k=>condOn(c,k))){
+      add("Initiative Swap","Immediately after rolling initiative","Confirm a willing ally in the same combat; neither may be incapacitated. Exchange the two initiative values in the encounter tracker. Records your decision but does not modify encounter initiative automatically.",null,"Feat · Alert");
+    } else if(feat==="Savage Attacker"&&c.savageAttackerUsed){
+      add("Reset Savage Attacker","New turn","Confirm that a new creature's turn began before allowing another Savage Attacker damage roll.",null,"Feat · Savage Attacker");
     } else if (feat === "Mage Slayer" && ed === "2024") {
       add("Guarded Mind", "On a failed save", "Turn a failed Intelligence, Wisdom, or Charisma saving throw into a success.", "featGuardedMind", "Feat · Mage Slayer");
     }
@@ -2457,6 +2461,15 @@ function crafterFastUse(c,choice){
   return "Fast Crafting: "+item+" recorded as temporary gear in Abilities. It expires at your next long rest. Resolve its use at the table.";
 }
 const ACT = {
+  "Lucky (feat)":{kind:"instant",noCost:true,choices:c=>edOf(c)==="2024"?[["arm","Arm next D20 Test"],["cancel","Cancel armed roll"],["incoming","Confirm incoming attack; impose disadvantage"]]:[["manual","Record one legacy use"]],use:(c,ch)=>{
+    if(ch==="cancel"){delete c.luckyNext;return "Lucky not armed.";}
+    if(ch==="arm"){const r=revisedLuckyResource(c);if(!r||!resLeft(c,r))return "No Luck Points remain.";c.luckyNext=true;return "Lucky armed for your next D20 Test; no point spent yet.";}
+    if(ch==="incoming"){if(!revisedLuckySpend(c))return "No Luck Points remain.";return "One Luck Point spent. Resolve the incoming attack with disadvantage at the table.";}
+    const r=pcResources(c).find(x=>x.key==="luckfeat");if(edOf(c)!=="2014"||!r||!resLeft(c,r))return "No Luck Points remain.";
+    c.used||={};c.used[r.key]=(+c.used[r.key]||0)+1;return "Legacy Lucky: one point spent. Resolve the extra d20 and die choice at the table.";
+  }},
+  "Initiative Swap":{kind:"instant",choices:[["confirm","Confirm willing ally, same combat, neither incapacitated"]],use:c=>{if(!c.alertSwapReady||edOf(c)!=="2024"||!featTaken(c,"Alert")||COND_INCAP.some(k=>condOn(c,k)))return "Initiative Swap unavailable.";delete c.alertSwapReady;return "Initiative Swap confirmed. Exchange the two initiative totals in the encounter tracker now."}},
+  "Reset Savage Attacker":{kind:"instant",choices:[["confirm","Confirm a new creature's turn"]],use:c=>{delete c.savageAttackerUsed;return "Savage Attacker ready for the new turn."}},
   "Encouraging Song":{kind:"instant",choices:musicianSongChoices,use:(c,ch)=>musicianSongUse(c,ch)},
   "Fast Crafting":{kind:"instant",choices:crafterFastChoices,use:(c,ch)=>crafterFastUse(c,ch)},
   "Battle Medic":{kind:"instant",choices:battleMedicChoices,use:(c,ch)=>battleMedicUse(c,ch)},
