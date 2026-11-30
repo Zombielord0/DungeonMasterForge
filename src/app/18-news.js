@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-spell-reference-gates", date: "2026-11-29", title: "Spell reference and edition safeguards", go: "roster", items: [
+    "Published spells with incomplete rules remain searchable but cannot be newly prepared or cast. Existing manual saved spell entries remain visible and removable.",
+    "Spell lookup no longer substitutes rules from another edition when the selected edition is missing. Explicit SRD aliases and the existing homebrew approval workflow are preserved."] },
   { id: "2026-11-29-legacy-supplement-kits", date: "2026-11-29", title: "Legacy supplemental starting equipment", go: "roster", items: [
     "24 legacy backgrounds have structured kits, starting gold and equipment choices instead of comma-split prose.",
     "New characters claim their background kit once; existing and imported characters are not retroactively given items."] },
