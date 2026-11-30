@@ -130,7 +130,7 @@ function featTrainingTool(c,name){
 }
 function featTrainingMartial(c){
   const full=/(?:^|\b)martial weapons(?:\s*\(multiclass\))?$/i;
-  return profInfo(c).weapons.some(v=>full.test(String(v).trim()))||activeCharacterFeats(c).some(n=>["Martial Weapon Training","Weapon Master (Martial)"].includes(n));
+  return profInfo(c).weapons.some(v=>full.test(String(v).trim()))||activeCharacterFeats(c).includes("Martial Weapon Training");
 }
 function featTrainingOption(c,p){
   if(p.armor&&!armorTraining(c).has(String(p.armor).toLowerCase()))return false;

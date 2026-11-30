@@ -2215,6 +2215,25 @@ const { chromium } = require("playwright");
     });
     for(const row of draeneiAudit.all)for(const [key,value] of Object.entries(row))if(key!=="lineage")assert.ok(value,row.lineage+" "+key);
     assert.ok(draeneiAudit.isolated);console.log("PASS Warcraft Draenei four lineages, spell progression, resistances and Heroic Presence");
+    const phase4PrerequisiteAudit=await page.evaluate(()=>{
+      const build=(ed,cls,bg,level)=>pcEnsure(generateCharacter({seed:"PHASE4-PREREQ",ed,race:"Human",sub:"none",cls,bg,level,subclass:"none",bonus:"fixed"}));
+      const fighter=build("2024","Fighter","Soldier",4),wizard=build("2024","Wizard","Soldier",4),scribe=build("2024","Wizard","Scribe",4);
+      const block=(c,n,lv=totalLv(c))=>featBlock(featInfo(edOf(c),n),c,c.scores,lv);
+      const general=!block(fighter,"Durable",4)&&!!block(fighter,"Durable",3),origin=!block(fighter,"Tough",1);
+      const heavy=!!block(wizard,"Heavily Armored")&&!block(fighter,"Heavily Armored"),shield=!!block(wizard,"Shield Master")&&!block(fighter,"Shield Master");
+      const ins=!!block(wizard,"Inscription Adept")&&!block(scribe,"Inscription Adept")&&!!block(scribe,"Inscription Adept",3);
+      const commandant=!block(fighter,"Purple Dragon Commandant",4)&&!!block(fighter,"Purple Dragon Commandant",3)&&!!block(wizard,"Purple Dragon Commandant",4);
+      wizard.choices={...wizard.choices,"Feat: Crafter":["Calligrapher's supplies"]};const stale=!!block(wizard,"Inscription Adept");
+      wizard.feats=[...wizard.feats,{f:"Feat: Crafter"}];const trained=!block(wizard,"Inscription Adept");wizard.feats=wizard.feats.filter(f=>f.f!=="Feat: Crafter");
+      wizard.feats.push({f:"Feat: Lightly Armored"});const light=armorTraining(wizard).has("light")&&armorTraining(wizard).has("shield")&&!armorTraining(wizard).has("medium");
+      wizard.feats=wizard.feats.filter(f=>f.f!=="Feat: Lightly Armored");wizard.feats.push({f:"Feat: Moderately Armored"});const med=armorTraining(wizard).has("medium")&&!armorTraining(wizard).has("shield")&&!armorTraining(wizard).has("light");
+      const legacy=build("2014","Wizard","Sage",4);legacy.feats.push({f:"Feat: Moderately Armored"});const legacyMed=armorTraining(legacy).has("medium")&&armorTraining(legacy).has("shield");
+      const name="Phase 4 edition isolation fixture";HB_BG[name]={name,ed:"2024",book:true,skills:["Arcana"],ab:["int","wis","cha"]};BACKGROUNDS[name]=["Arcana"];
+      let edition;try{edition=bgInfo("2014",name)===null&&bgSkills("2014",name).length===0&&!bgList("2014").includes(name)&&bgList("2024").includes(name);}finally{delete HB_BG[name];delete BACKGROUNDS[name];}
+      return {general,origin,heavy,shield,ins,commandant,stale,trained,light,med,legacyMed,edition};
+    });
+    for(const [key,value] of Object.entries(phase4PrerequisiteAudit))assert.ok(value,"Phase 4 "+key);
+    console.log("PASS Phase 4 prerequisite, armor training and background edition isolation");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

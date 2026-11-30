@@ -989,6 +989,15 @@
         "spell_grants": "unreviewed",
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
+      },
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "prerequisites",
+          "passive_effects",
+          "choices"
+        ],
+        "evidence": "Phase 4 prerequisite/armor/edition browser audit added; execution pending. Full feat rules and other mechanisms remain unreviewed."
       }
     },
     {
@@ -1114,6 +1123,15 @@
         "spell_grants": "unreviewed",
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
+      },
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "prerequisites",
+          "passive_effects",
+          "choices"
+        ],
+        "evidence": "Phase 4 prerequisite/armor/edition browser audit added; execution pending. Full feat rules and other mechanisms remain unreviewed."
       }
     },
     {
@@ -1139,6 +1157,15 @@
         "spell_grants": "unreviewed",
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
+      },
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "prerequisites",
+          "passive_effects",
+          "choices"
+        ],
+        "evidence": "Phase 4 prerequisite/armor/edition browser audit added; execution pending. Full feat rules and other mechanisms remain unreviewed."
       }
     },
     {
@@ -1214,6 +1241,15 @@
         "spell_grants": "unreviewed",
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
+      },
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "prerequisites",
+          "passive_effects",
+          "choices"
+        ],
+        "evidence": "Phase 4 prerequisite/armor/edition browser audit added; execution pending. Full feat rules and other mechanisms remain unreviewed."
       }
     },
     {
@@ -1364,6 +1400,15 @@
         "spell_grants": "unreviewed",
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
+      },
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "prerequisites",
+          "passive_effects",
+          "choices"
+        ],
+        "evidence": "Phase 4 prerequisite/armor/edition browser audit added; execution pending. Full feat rules and other mechanisms remain unreviewed."
       }
     },
     {
@@ -1414,6 +1459,15 @@
         "spell_grants": "unreviewed",
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
+      },
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "prerequisites",
+          "passive_effects",
+          "choices"
+        ],
+        "evidence": "Phase 4 prerequisite/armor/edition browser audit added; execution pending. Full feat rules and other mechanisms remain unreviewed."
       }
     },
     {
@@ -1639,6 +1693,15 @@
         "spell_grants": "unreviewed",
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
+      },
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "prerequisites",
+          "passive_effects",
+          "choices"
+        ],
+        "evidence": "Phase 4 prerequisite/armor/edition browser audit added; execution pending. Full feat rules and other mechanisms remain unreviewed."
       }
     },
     {
@@ -1664,6 +1727,15 @@
         "spell_grants": "unreviewed",
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
+      },
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "prerequisites",
+          "passive_effects",
+          "choices"
+        ],
+        "evidence": "Phase 4 prerequisite/armor/edition browser audit added; execution pending. Full feat rules and other mechanisms remain unreviewed."
       }
     },
     {
@@ -1764,6 +1836,15 @@
         "spell_grants": "unreviewed",
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
+      },
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "prerequisites",
+          "passive_effects",
+          "choices"
+        ],
+        "evidence": "Phase 4 prerequisite/armor/edition browser audit added; execution pending. Full feat rules and other mechanisms remain unreviewed."
       }
     },
     {
@@ -1866,7 +1947,16 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "o"
+      "declaredFeature": "o",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "prerequisites",
+          "passive_effects",
+          "choices"
+        ],
+        "evidence": "Phase 4 prerequisite/armor/edition browser audit added; execution pending. Full feat rules and other mechanisms remain unreviewed."
+      }
     },
     {
       "id": "core:2024:feat:Healer",
@@ -1970,7 +2060,16 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "o"
+      "declaredFeature": "o",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "prerequisites",
+          "passive_effects",
+          "choices"
+        ],
+        "evidence": "Phase 4 prerequisite/armor/edition browser audit added; execution pending. Full feat rules and other mechanisms remain unreviewed."
+      }
     },
     {
       "id": "core:2024:feat:Savage Attacker",
@@ -2022,7 +2121,16 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "o"
+      "declaredFeature": "o",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "prerequisites",
+          "passive_effects",
+          "choices"
+        ],
+        "evidence": "Phase 4 prerequisite/armor/edition browser audit added; execution pending. Full feat rules and other mechanisms remain unreviewed."
+      }
     },
     {
       "id": "core:2024:feat:Tavern Brawler",
@@ -2074,7 +2182,16 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "o"
+      "declaredFeature": "o",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "prerequisites",
+          "passive_effects",
+          "choices"
+        ],
+        "evidence": "Phase 4 prerequisite/armor/edition browser audit added; execution pending. Full feat rules and other mechanisms remain unreviewed."
+      }
     },
     {
       "id": "core:2024:feat:Actor",
@@ -2308,7 +2425,16 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "g"
+      "declaredFeature": "g",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "prerequisites",
+          "passive_effects",
+          "choices"
+        ],
+        "evidence": "Phase 4 prerequisite/armor/edition browser audit added; execution pending. Full feat rules and other mechanisms remain unreviewed."
+      }
     },
     {
       "id": "core:2024:feat:Elemental Adept",
@@ -2438,7 +2564,16 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "g"
+      "declaredFeature": "g",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "prerequisites",
+          "passive_effects",
+          "choices"
+        ],
+        "evidence": "Phase 4 prerequisite/armor/edition browser audit added; execution pending. Full feat rules and other mechanisms remain unreviewed."
+      }
     },
     {
       "id": "core:2024:feat:Heavy Armor Master",
@@ -2464,7 +2599,16 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "g"
+      "declaredFeature": "g",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "prerequisites",
+          "passive_effects",
+          "choices"
+        ],
+        "evidence": "Phase 4 prerequisite/armor/edition browser audit added; execution pending. Full feat rules and other mechanisms remain unreviewed."
+      }
     },
     {
       "id": "core:2024:feat:Inspiring Leader",
@@ -2542,7 +2686,16 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "g"
+      "declaredFeature": "g",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "prerequisites",
+          "passive_effects",
+          "choices"
+        ],
+        "evidence": "Phase 4 prerequisite/armor/edition browser audit added; execution pending. Full feat rules and other mechanisms remain unreviewed."
+      }
     },
     {
       "id": "core:2024:feat:Mage Slayer",
@@ -2620,7 +2773,16 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "g"
+      "declaredFeature": "g",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "prerequisites",
+          "passive_effects",
+          "choices"
+        ],
+        "evidence": "Phase 4 prerequisite/armor/edition browser audit added; execution pending. Full feat rules and other mechanisms remain unreviewed."
+      }
     },
     {
       "id": "core:2024:feat:Moderately Armored",
@@ -2646,7 +2808,16 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "g"
+      "declaredFeature": "g",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "prerequisites",
+          "passive_effects",
+          "choices"
+        ],
+        "evidence": "Phase 4 prerequisite/armor/edition browser audit added; execution pending. Full feat rules and other mechanisms remain unreviewed."
+      }
     },
     {
       "id": "core:2024:feat:Mounted Combatant",
@@ -2932,7 +3103,16 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "g"
+      "declaredFeature": "g",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "prerequisites",
+          "passive_effects",
+          "choices"
+        ],
+        "evidence": "Phase 4 prerequisite/armor/edition browser audit added; execution pending. Full feat rules and other mechanisms remain unreviewed."
+      }
     },
     {
       "id": "core:2024:feat:Skill Expert",
@@ -6639,7 +6819,16 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "g"
+      "declaredFeature": "g",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "prerequisites",
+          "passive_effects",
+          "choices"
+        ],
+        "evidence": "Phase 4 prerequisite/armor/edition browser audit added; execution pending. Full feat rules and other mechanisms remain unreviewed."
+      }
     },
     {
       "id": "reference-phb-2024-feat-interception",
@@ -7263,7 +7452,16 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "g"
+      "declaredFeature": "g",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "prerequisites",
+          "passive_effects",
+          "choices"
+        ],
+        "evidence": "Phase 4 prerequisite/armor/edition browser audit added; execution pending. Full feat rules and other mechanisms remain unreviewed."
+      }
     },
     {
       "id": "reference-hof-feat-purple-dragon-rook",
@@ -9244,5 +9442,12 @@
       },
       "declaredFeature": "Zhentarim Ruffian"
     }
-  ]
+  ],
+  "remediation": {
+    "status": "in_progress",
+    "candidateCommit": "1dda8406329eb269b5518e098732e3e92c43ce54",
+    "scope": "Level and training prerequisites, edition-specific armor training, stale feat tool choices, wrong-edition supplemental background isolation.",
+    "browserVerification": "pending",
+    "sourceIdentity": "Name-only feat/background collisions and campaign prerequisite context still require migration; no claim of complete source identity."
+  }
 }

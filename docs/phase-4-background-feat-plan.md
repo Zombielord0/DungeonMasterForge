@@ -21,3 +21,7 @@ Baseline: `b89477b7aaf25ad317f1fdfd1105e839e4433c96` (PR #30). This candidate is
 ## Integration gate
 
 Phase 3 remains open. Keep the Phase 4 candidate separate until the current regression gate clears and the final Phase 3 candidate is reconciled. Rebase onto the actual current PR #30 head before applying; do not merge or deploy. Do not change CLAUDE.md.
+
+## Remediation batch 1
+
+Implemented general/epic level gates, known armor prerequisites, structured tool and martial-training prerequisites, edition-specific armor training grants, stale Crafter/Musician/Skilled tool-choice filtering and wrong-edition supplemental background isolation. Added a targeted browser audit. Campaign predicates and source-qualified feat/background identifiers remain pending; sourcebook placeholder entries are not complete. No full regression results yet.
