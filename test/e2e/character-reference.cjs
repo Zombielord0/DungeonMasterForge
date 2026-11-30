@@ -2484,6 +2484,24 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(phase4MobilitySkillAudit))assert.ok(value,"Phase 4 mobility and skill "+key);
     console.log("PASS Phase 4 mobility, Durable, and skill feat grant ownership");
+    const phase4SupportFeatAudit=await page.evaluate(()=>{
+      const c=pcEnsure(generateCharacter({seed:"PHASE4-SUPPORT-FEATS",ed:"2024",race:"Human",sub:"none",cls:"Cleric",bg:"Soldier",level:4,subclass:"none",bonus:"fixed"}));
+      const saves=[...c.saves],F=featInfo("2024","Resilient"),eligible=featAbilityOptions(c,F,c.scores,20),resilient=eligible.length>0&&eligible.every(a=>!saves.includes(a));
+      c.bonusFeats=[{n:"Chef",l:4,a:"wis"},{n:"Inspiring Leader",l:4,a:"cha"},{n:"Resilient",l:4,a:eligible[0]},{n:"Elemental Adept",l:4,a:"wis",repeatId:"element-a"},{n:"Elemental Adept",l:4,a:"wis",repeatId:"element-b"}];pcLevelTo(c,4);pcRecompute(c);
+      const savesApplied=c.saves.includes(eligible[0]),cook=featTrainingTool(c,"Cook's utensils");
+      const [a,b]=repeatFeatEntries(c,"Elemental Adept");c.choices={...c.choices,[repeatFeatKey(a,"element")]:["fire"],[repeatFeatKey(b,"element")]:["cold"]};
+      const distinct=elementalAdeptTypes(c).sort().join(",")==="cold,fire"&&!elementalGrantOptions(c,a).includes("cold");
+      let seq=[1,4];const roll=elementalSpellRoll(c,"2d6+3","fire",()=>seq.shift());const damage=roll.total===9&&!seq.length;
+      pcRest(c,"long");const amount=totalLv(c)+c.mods.cha;c.hpTemp=amount+1;const inspire=inspiringLeaderAmount(c)===amount&&inspiringLeaderUse(c,"self").includes(String(amount))&&!c.inspiringRestReady&&c.hpTemp===amount+1&&inspiringLeaderUse(c,"self")==="Performance unavailable.";
+      chefTreatMake(c,"rest");const batch=chefTreatBatches(c)[0],made=batch?.count===c.prof&&chefTreatMake(c,"rest")==="Treat preparation unavailable.";
+      chefTreatUse(c,batch.id,"self");const ate=chefTreatBatches(c)[0].count===c.prof-1;
+      chefTreatUse(c,batch.id,"expire");const expired=chefTreatBatches(c).length===0;
+      c.bonusFeats=c.bonusFeats.filter(x=>x.repeatId!=="element-a"&&x.n!=="Resilient");pcLevelTo(c,4);pcRecompute(c);
+      const removed=elementalAdeptTypes(c).join(",")==="cold"&&!c.saves.includes(eligible[0]);
+      return {resilient,savesApplied,cook,distinct,damage,inspire,made,ate,expired,removed};
+    });
+    for(const [key,value] of Object.entries(phase4SupportFeatAudit))assert.ok(value,"Phase 4 support feats "+key);
+    console.log("PASS Phase 4 Chef, Inspiring Leader, Resilient and Elemental Adept controls");
     const phase4SourcePrerequisiteAudit=await page.evaluate(()=>{
       const build=(cls,ed="2024")=>pcEnsure(generateCharacter({seed:"PHASE4-SOURCE-PREREQ",ed,race:"Human",sub:"none",cls,bg:ed==="2024"?"Soldier":"Soldier",level:4,subclass:"none",bonus:"fixed"}));
       const fighter=build("Fighter"),wizard=build("Wizard"),warlock=build("Warlock"),legacy=build("Fighter","2014");

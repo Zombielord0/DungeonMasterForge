@@ -556,7 +556,7 @@ function scopedHumanFeat(c,name){
 // New repeatable grants own their choices; older unscoped saves retain the original keys.
 function repeatFeatEntries(c,name){
   if(edOf(c)!=="2024")return [];
-  const allowed=["Magic Initiate","Skilled"],valid=id=>typeof id==="string"&&/^[A-Za-z0-9_-]{1,100}$/.test(id);
+  const allowed=["Magic Initiate","Skilled","Elemental Adept"],valid=id=>typeof id==="string"&&/^[A-Za-z0-9_-]{1,100}$/.test(id);
   const entries=[...Object.entries(c.asiPicks||{}).filter(([lv,p])=>+lv<=c.level&&allowed.includes(p?.feat)&&valid(p.repeatId)).map(([lv,p])=>({id:p.repeatId,name:p.feat,label:"Level "+lv})),...(c.bonusFeats||[]).filter(b=>b.source!=="humanSpecies"&&allowed.includes(b.n)&&valid(b.repeatId)).map(b=>({id:b.repeatId,name:b.n,label:"Bonus feat · level "+(b.l||1)}))];
   return entries.filter((g,i)=>entries.findIndex(x=>x.id===g.id)===i&&(!name||g.name===name));
 }
@@ -594,10 +594,25 @@ function repeatSkilledValues(c,g){
   const allowed=new Set(repeatSkilledOptions(c,g).map(([id])=>id));
   return [...new Set(choiceOf(c,repeatFeatKey(g,"skilled")))].filter(n=>allowed.has(n)).slice(0,3);
 }
+const ELEMENTAL_ADEPT_TYPES=["acid","cold","fire","lightning","thunder"];
+function elementalUnscopedCount(c){
+  if(!featTaken(c,"Elemental Adept"))return 0;
+  return Math.max(0,(c.feats||[]).filter(f=>/^Feat: Elemental Adept(?: \(.*\))?$/.test(f.f)).length-repeatFeatEntries(c,"Elemental Adept").length);
+}
+function elementalScopedRaw(c,except=""){return repeatFeatEntries(c,"Elemental Adept").filter(g=>g.id!==except).map(g=>choiceOf(c,repeatFeatKey(g,"element"))[0]).filter(Boolean);}
+function elementalLegacyOptions(c){return ELEMENTAL_ADEPT_TYPES.filter(t=>!elementalScopedRaw(c).includes(t));}
+function elementalGrantOptions(c,g){return ELEMENTAL_ADEPT_TYPES.filter(t=>!elementalScopedRaw(c,g.id).includes(t)&&!(elementalUnscopedCount(c)&&choiceOf(c,"Feat: Elemental Adept").includes(t)));}
+function elementalAdeptTypes(c){
+  if(!featTaken(c,"Elemental Adept"))return [];
+  const unscoped=[...new Set(choiceOf(c,"Feat: Elemental Adept"))].filter(t=>elementalLegacyOptions(c).includes(t)).slice(0,elementalUnscopedCount(c));
+  return [...new Set([...unscoped,...repeatFeatEntries(c,"Elemental Adept").flatMap(g=>choiceOf(c,repeatFeatKey(g,"element")).filter(t=>elementalGrantOptions(c,g).includes(t)).slice(0,1))])];
+}
+CHOICES["Feat: Elemental Adept"]={label:"Energy Mastery damage type",n:c=>Math.min(5,elementalUnscopedCount(c)),opts:c=>opt3(elementalLegacyOptions(c))};
 function featRepeatChoiceRule(c,k){
   if(!String(k).startsWith("Repeat feat:"))return null;
   const [,id,part]=k.split(":"),g=repeatFeatEntries(c).find(x=>x.id===id);
   if(!g)return null;
+  if(g.name==="Elemental Adept")return part==="element"?{label:"Energy Mastery damage type",n:()=>1,opts:pc=>opt3(elementalGrantOptions(pc,g))}:null;
   if(g.name==="Skilled")return part==="skilled"?{label:"Skill or tool proficiency",n:()=>3,opts:pc=>repeatSkilledOptions(pc,g)}:null;
   if(part==="list")return {label:"Spell list",n:()=>1,opts:pc=>opt3(repeatMILists(pc,g))};
   const list=repeatMIState(c,g).list;
@@ -606,7 +621,7 @@ function featRepeatChoiceRule(c,k){
   if(part==="can"||part==="one")return {label:part==="can"?"Cantrips":"Level 1 spell",n:()=>part==="can"?2:1,opts:pc=>opt3(miSpellOptions(pc,list,part==="can"?0:1).filter(s=>!s.ref&&!s.referenceOnly&&!s.shadow&&!s.rulesSummary).map(s=>s.n).sort())};
   return null;
 }
-function repeatFeatParts(g){return g.name==="Skilled"?["skilled"]:["list","ability","can","one"];}
+function repeatFeatParts(g){return g.name==="Elemental Adept"?["element"]:g.name==="Skilled"?["skilled"]:["list","ability","can","one"];}
 function repeatFeatHTML(c,id){
   const g=repeatFeatEntries(c).find(x=>x.id===id);
   return g?repeatFeatParts(g).map(part=>choiceHTML(c,repeatFeatKey(g,part))).join(""):"";
@@ -912,7 +927,8 @@ function characterReadiness(c) {
         if (can.length < 2) checks.push(["Magic Initiate · Choose cantrips", '[data-mi="c"]']);
         if (!one.length) checks.push(["Magic Initiate · Choose a 1st-level spell", '[data-mi="s"]']);
       }
-    } else if(edOf(c)==="2024"&&["Crafter","Musician","Keen Mind","Observant","Skill Expert"].includes(feat)){
+    } else if(feat==="Elemental Adept")addChoice(feat,"Feat: Elemental Adept");
+    else if(edOf(c)==="2024"&&["Crafter","Musician","Keen Mind","Observant","Skill Expert"].includes(feat)){
       addChoice(feat,"Feat: "+feat);if(feat==="Skill Expert")addChoice(feat,"Skill Expert expertise");
     }
     else for (const key of featSpellChoiceKeys(c, feat)) addChoice(feat, key);
@@ -986,9 +1002,13 @@ function pcRest(c, kind) {
   if(kind==="long")delete c.runeKnightInscriptions;
   const back = [];
   if(kind==="short"||kind==="long"){
+    delete c.inspiringRestReady;
+    if(edOf(c)==="2024"&&featTaken(c,"Inspiring Leader")&&!c.death?.dead){c.inspiringRestReady=true;back.push("Bolstering Performance available");}
     delete c.musicianRestReady;
     if(edOf(c)==="2024"&&featTaken(c,"Musician")&&!c.death?.dead){c.musicianRestReady=true;back.push("Encouraging Song available");}
     if(kind==="long"){
+      delete c.chefTreatRestReady;delete c.chefTreats;
+      if(edOf(c)==="2024"&&featTaken(c,"Chef")&&!c.death?.dead){c.chefTreatRestReady=true;back.push("Bolstering Treats available");}
       if(c.crafterCrafted){delete c.crafterCrafted;back.push("Fast Crafting item expired");}
       delete c.crafterRestReady;
       if(edOf(c)==="2024"&&featTaken(c,"Crafter")&&!c.death?.dead){c.crafterRestReady=true;back.push("Fast Crafting available");}

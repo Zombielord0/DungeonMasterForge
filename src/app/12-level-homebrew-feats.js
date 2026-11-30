@@ -35,12 +35,16 @@ const LV = { c: null, to: 0, pick: "", onlySub: false, change: false, back: null
 const lvBuild = (c, to, picks) => generateCharacter({ seed: c.seed || c.id, name: c.name, race: c.race, ed: edOf(c), sub: c.sub || (c.race === "Dragonborn" && c.ancestry) || "none", ancestry: c.ancestry || undefined, cls: c.cls, bg: c.bg, level: to, subclass: c.subclass || "none", asiPicks: picks, bonusFeats: c.bonusFeats || undefined, bgAsiLegacy: c.bgAsiLegacy || undefined, ...pcKeep(c), method: c.method || "array", bonus: c.bonus || "flex", custom: c.customData || undefined });
 const lvHasAsi = (c, to) => (classData(edOf(c), c.cls).asi || [4, 8, 12, 16, 19]).includes(to);
 // The choice as stored on the character: { str: 2 }, { str: 1, con: 1 } or { feat: "Alert" }; null while incomplete.
+function featAbilityOptions(c,F,scores,max,saves=c.saves||[]){
+  return featAbs(F).filter(a=>(+scores[a]||0)+1<=max&&!(edOf(c)==="2024"&&F?.[0]==="Resilient"&&saves.includes(a)));
+}
 function lvAsiPick() {
   const A = LV.asi; if (!A) return null;
   if (A.mode === "feat") {
     const name = A.feat.trim().slice(0, 80); if (!name) return null;
-    const F = featInfo(edOf(LV.c), name), max = F && F[4] === "b" ? 30 : 20, open = featAbs(F).filter(a => LV.cur[a] + 1 <= max);
+    const F = featInfo(edOf(LV.c), name), max = F && F[4] === "b" ? 30 : 20, open = featAbilityOptions(LV.c,F,LV.cur,max,LV.preFeatSaves||LV.c.saves||[]);
     if (!open.length) {
+      if(edOf(LV.c)==="2024"&&name==="Resilient")return null;
       const prior=LV.c.asiPicks?.[LV.to];
       if(edOf(LV.c)==="2024"&&["Magic Initiate","Skilled"].includes(name)){
         if(prior?.feat===name&&!prior.repeatId)return {feat:name};
@@ -49,7 +53,12 @@ function lvAsiPick() {
       return { feat: name };
     }
     const ab = open.length === 1 ? open[0] : open.includes(A.featAb) ? A.featAb : ""; if (!ab) return null;
-    return max === 30 ? { feat: name, [ab]: 1, max } : { feat: name, [ab]: 1 };
+    const pk=max===30?{feat:name,[ab]:1,max}:{feat:name,[ab]:1};
+    if(edOf(LV.c)==="2024"&&name==="Elemental Adept"){
+      const prior=LV.c.asiPicks?.[LV.to];
+      if(prior?.feat!==name||prior.repeatId)pk.repeatId=prior?.repeatId&&prior.feat===name?prior.repeatId:(A.elementalRepeatId||(A.elementalRepeatId=uid("feat")));
+    }
+    return pk;
   }
   if (A.mode === "one") return A.a ? { [A.a]: 2 } : null;
   return A.a && A.b && A.a !== A.b ? { [A.a]: 1, [A.b]: 1 } : null;
@@ -90,7 +99,7 @@ function lvAsiHTML(c, to) {
 function lvFeatHTML(c) {
   const A = LV.asi;
   if (!A.feat) return `<button class="btn primary" type="button" data-featopen>✦ Choose a feat…</button>`;
-  const F = featInfo(edOf(c), A.feat), max = F && F[4] === "b" ? 30 : 20, abs = featAbs(F), open = abs.filter(a => LV.cur[a] + 1 <= max);
+  const F = featInfo(edOf(c), A.feat), max = F && F[4] === "b" ? 30 : 20, abs = featAbs(F), open = featAbilityOptions(c,F,LV.cur,max,LV.preFeatSaves||c.saves||[]);
   return `<div class="pick on feat-chosen"><b>${esc(A.feat)}</b>${F && F[5] ? ` <span class="tag gold">Homebrew</span>` : F && F[6] ? ` <span class="tag">${esc(dmBook(F[6]).short)}</span>` : F && F[4] ? ` <span class="tag">${FEAT_GROUPS[F[4]]}</span>` : ""}<small>${esc(F ? F[3] : "Your own feat — note its details under Features after levelling up.")}</small></div>
     ${open.length > 1 ? `<label class="lbl" style="margin:0;flex:1 1 220px">+1 from the feat to<select data-lvfeatab><option value="">Choose…</option>${abs.map(a => `<option value="${a}" ${A.featAb === a ? "selected" : ""} ${open.includes(a) ? "" : "disabled"}>${AB_FULL[a]} ${LV.cur[a]} → ${Math.min(max, LV.cur[a] + 1)}${open.includes(a) ? "" : ` (max ${max})`}</option>`).join("")}</select></label>`
       : open.length === 1 ? `<p class="hint" style="margin:0;flex:1 1 220px">Also +1 ${AB_FULL[open[0]]} (${LV.cur[open[0]]} → ${LV.cur[open[0]] + 1}).</p>` : ""}
@@ -204,7 +213,7 @@ function lvOpen(c, onlySub, change) {
   pcEnsure(c);
   const to = onlySub ? c.level : c.level + 1;
   Object.assign(LV, { c, to, pick: change ? c.subclass || "" : "", onlySub: !!onlySub, change: !!change, back: LV.chain ? LV.chain.back : document.activeElement, asi: !onlySub && lvHasAsi(c, to) ? { mode: "one", a: "", b: "", feat: "", featAb: "" } : null });
-  LV.cur = lvBuild(c, to, lvPicks(c, to, { feat: "-" })).scores;
+  const preFeat=lvBuild(c,to,lvPicks(c,to,{feat:"-"}));LV.cur=preFeat.scores;LV.preFeatSaves=preFeat.saves;
   let m = $("#lvModal");
   if (!m) {
     document.body.insertAdjacentHTML("beforeend", `<div id="lvModal" role="dialog" aria-modal="true" aria-labelledby="lvTitle"><div class="box" id="lvBox"></div></div>`);
@@ -635,14 +644,16 @@ async function ftAdd(c, name) {
   if (edOf(c) !== ed && !(await confirmBox("Different rules edition", `${name} is from the ${ed} feat list, but ${c.name} uses the ${edOf(c)} rules. Add it anyway?`, "Add anyway"))) return;
   const block = featBlock(F, c, c.scores, totalLv(c)); /* character level, not the first class's (QA-4, 2026-11-24) */
   if (block && !(await confirmBox("Prerequisite not met", `${block}. ${c.name} doesn't meet it. Add ${name} anyway (for example as a DM's reward)?`, "Add anyway"))) return;
-  const max = F[4] === "b" ? 30 : 20, open = featAbs(F).filter(a => (c.scores[a] || 0) + 1 <= max);
+  const max = F[4] === "b" ? 30 : 20, open = featAbilityOptions(c,F,c.scores,max);
+  if(ed==="2024"&&name==="Resilient"&&!open.length){toast("No eligible untrained saving throw ability.");return;}
   let a = open.length === 1 ? open[0] : "";
   if (open.length > 1) {
     a = await choiceBox(`${name}: raise which score?`, `${name} raises one ability score by 1 (to a maximum of ${max}).`, open.map(x => [x, `${AB_FULL[x]} ${c.scores[x]} → ${c.scores[x] + 1}`]), "Add feat");
     if (a === null) return;
   }
   if(edOf(c)==="2024"&&name==="Magic Initiate"&&pcFeatNames(c).filter(n=>n===name).length>=3){toast("All three Magic Initiate spell lists have been granted.");return;}
-  c.bonusFeats = [...(c.bonusFeats || []), { n: name, l: totalLv(c), ...(edOf(c)==="2024"&&["Magic Initiate","Skilled"].includes(name)?{repeatId:uid("feat")}:{}), ...(a ? { a } : {}), ...(a && max === 30 ? { max } : {}) }];
+  if(name==="Elemental Adept"&&pcFeatNames(c).filter(n=>n===name).length>=5){toast("All five Elemental Adept damage types have been granted.");return;}
+  c.bonusFeats = [...(c.bonusFeats || []), { n: name, l: totalLv(c), ...(edOf(c)==="2024"&&["Magic Initiate","Skilled","Elemental Adept"].includes(name)?{repeatId:uid("feat")}:{}), ...(a ? { a } : {}), ...(a && max === 30 ? { max } : {}) }];
   pcRebuild(c); renderFeats(); toast(`${name} added to ${c.name}`);
 }
 (function initFeats() {
@@ -741,6 +752,7 @@ function profInfo(c) {
     const left=q.count-backgroundSelectionValues(c,q).length;
     if(left>0){const text=left+" outstanding "+q.label.toLowerCase()+" (background)";if(q.effect==="language")picks.push(text);else tools.push(text);}
   }
+  if(ed==="2024"&&activeFeats.has("Chef")&&!tools.some(t=>String(t).toLowerCase().replaceAll("’","'").includes("cook's utensils")))tools.push("Cook's utensils (Chef)");
   if(activeFeats.has("Skilled"))tools.push(...choiceOf(c,"Feat: Skilled").filter(n=>LEGACY_GITH_TOOLS.includes(String(n).replace(/^tool:/,""))));
   for(const value of humanSkilledValues(c))if(value.startsWith("tool:"))tools.push(value.slice(5)+" (Human Skilled)");
   for(const g of repeatFeatEntries(c,"Skilled"))for(const value of repeatSkilledValues(c,g))if(value.startsWith("tool:"))tools.push(value.slice(5)+" (Skilled · "+g.label+")");

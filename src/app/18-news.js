@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-support-elemental-feats", date: "2026-11-29", title: "Rest support and elemental feat controls", go: "roster", items: [
+    "Chef adds meal healing and temporary treat batches; Inspiring Leader tracks performances and non-stacking temporary HP.",
+    "Revised Resilient filters out trained saves. Elemental Adept tracks distinct damage types and adjusts matching spell dice."] },
   { id: "2026-11-29-mobility-skill-feats", date: "2026-11-29", title: "Mobility, recovery and skill feat controls", go: "roster", items: [
     "Athlete grants a climb speed and Speedy explains Dash and opportunity attack benefits. Durable adds death-save advantage and bonus-action Hit Die recovery.",
     "Keen Mind, Observant and Skill Expert offer validated skill choices; feat-owned skills are removed on rebuild rather than becoming permanent base proficiencies."] },

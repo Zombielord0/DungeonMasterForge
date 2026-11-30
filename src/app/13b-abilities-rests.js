@@ -1625,6 +1625,13 @@ function pcAbilities(c) {
       else if(new Set(c.hdList||[c.hd]).size>1)add("Speedy Recovery (manual)","Bonus action","Mixed Hit Dice: confirm an available die of your choice and heal equal to its roll; record expenditure and healing manually.",null,"Feat · Durable");
     } else if(ed==="2024"&&able&&["Keen Mind","Observant"].includes(feat)){
       add(feat==="Keen Mind"?"Quick Study":"Quick Search","Bonus action","Choose an appropriate skill for the "+(feat==="Keen Mind"?"Study":"Search")+" action. Roll it using your current modifier; confirm the task and DC with the DM.",null,"Feat · "+feat);
+    } else if(ed==="2024"&&feat==="Chef"&&able){
+      add("Replenishing Meal","During a short rest","Confirm ingredients and cook's utensils. Feed up to "+(4+prof)+" creatures; eligible diners who spent Hit Dice to heal may select the meal in their own short-rest dialog.",null,"Feat · Chef");
+      add("Make Bolstering Treats","One hour of work or end of long rest","Confirm ingredients and utensils. Create "+prof+" treats, each lasting eight game hours. Record expiry manually.",null,"Feat · Chef");
+      if(chefTreatBatches(c).length){add("Use Bolstering Treat","Bonus action to eat","Select one treat batch; consume one treat yourself or transfer it to a confirmed recipient. Temporary HP does not stack. Confirm it has not expired.",null,"Feat · Chef");add("Expire Bolstering Treats","Eight game hours after cooking","Remove an expired batch.",null,"Feat · Chef");}
+    } else if(feat==="Inspiring Leader"&&able){
+      const amount=inspiringLeaderAmount(c);
+      if(amount!==null&&(ed==="2014"||c.inspiringRestReady))add("Bolstering Performance",ed==="2024"?"End of short or long rest":"Ten-minute speech","Confirm up to six eligible allies within 30 ft who witness the performance. Each receives "+amount+" temporary HP; other recipients record their own HP. "+(ed==="2014"?"Each recipient must have finished a short or long rest since last benefiting.":"One performance per completed rest."),null,"Feat · Inspiring Leader");
     } else if (feat === "Mage Slayer" && ed === "2024") {
       add("Guarded Mind", "On a failed save", "Turn a failed Intelligence, Wisdom, or Charisma saving throw into a success.", "featGuardedMind", "Feat · Mage Slayer");
     }
@@ -2571,7 +2578,42 @@ function quickSkillFeatUse(c,name,choice){
   const s=c.skills.find(x=>x.s===choice),r=rollD20(c,(name==="Keen Mind"?"Study":"Search")+" · "+s.s,s.v,"check",s.ab,{skill:s.s});
   return r.fail?"Check automatically fails.":"Check total "+r.total+". Confirm the result with the DM.";
 }
+function inspiringLeaderAmount(c){
+  if(!featTaken(c,"Inspiring Leader"))return null;
+  if(edOf(c)==="2014")return Math.max(0,totalLv(c)+c.mods.cha);
+  const b=(c.bonusFeats||[]).find(x=>x.n==="Inspiring Leader"),p=Object.entries(c.asiPicks||{}).find(([lv,x])=>+lv<=c.level&&x?.feat==="Inspiring Leader")?.[1],ab=b?.a||["wis","cha"].find(x=>p?.[x]);
+  return ["wis","cha"].includes(ab)?Math.max(0,totalLv(c)+c.mods[ab]):null;
+}
+function inspiringLeaderUse(c,choice){
+  const n=inspiringLeaderAmount(c);
+  if(n===null||c.death?.dead||COND_INCAP.some(k=>condOn(c,k))||edOf(c)==="2024"&&!c.inspiringRestReady||!["self","others"].includes(choice))return "Performance unavailable.";
+  if(edOf(c)==="2024")delete c.inspiringRestReady;
+  if(choice==="self")giveTemp(c,n);
+  return "Bolstering Performance: "+n+" temporary HP per confirmed recipient, up to six total"+(choice==="self"?" including you.":"; no self award.")+" Other sheets unchanged; temporary HP does not stack.";
+}
+function chefTreatBatches(c){
+  if(edOf(c)!=="2024"||!featTaken(c,"Chef"))return [];
+  return (Array.isArray(c.chefTreats)?c.chefTreats:[]).filter(b=>b&&typeof b.id==="string"&&Number.isInteger(b.count)&&b.count>0&&Number.isInteger(b.amount)&&b.amount>0);
+}
+function chefTreatMake(c,choice){
+  if(edOf(c)!=="2024"||!featTaken(c,"Chef")||c.death?.dead||COND_INCAP.some(k=>condOn(c,k))||!["hour","rest"].includes(choice)||choice==="rest"&&!c.chefTreatRestReady)return "Treat preparation unavailable.";
+  if(choice==="rest")delete c.chefTreatRestReady;
+  const n=Math.max(1,Math.trunc(c.prof)),b={id:uid("treat"),count:n,amount:n};
+  c.chefTreats=[...chefTreatBatches(c),b];return "Prepared "+n+" treats. Each grants "+n+" temporary HP when eaten; expire this batch after eight game hours.";
+}
+function chefTreatUse(c,id,mode){
+  const b=chefTreatBatches(c).find(x=>x.id===id);if(!b||c.death?.dead||COND_INCAP.some(k=>condOn(c,k))||!["self","transfer","expire"].includes(mode))return "Treat unavailable.";
+  if(mode==="expire"){c.chefTreats=chefTreatBatches(c).filter(x=>x.id!==id);return "Expired batch removed.";}
+  b.count--;if(mode==="self")giveTemp(c,b.amount);
+  c.chefTreats=chefTreatBatches(c);
+  return mode==="self"?"Consumed one treat; "+b.amount+" temporary HP offered.":"Transferred one treat; recipient records "+b.amount+" temporary HP only when they eat it before expiry.";
+}
 const ACT = {
+  "Replenishing Meal":{kind:"instant",choices:[["confirm","Confirm ingredients, utensils and eligible diners"]],use:c=>"Prepare a meal for up to "+(4+c.prof)+" creatures; each eligible diner selects the meal in their short-rest dialog after spending a Hit Die to heal."},
+  "Make Bolstering Treats":{kind:"instant",choices:c=>[["hour","Confirm one hour of work, ingredients and utensils"],...(c.chefTreatRestReady?[["rest","Confirm long rest finished, ingredients and utensils"]]:[])],use:chefTreatMake},
+  "Use Bolstering Treat":{kind:"instant",choices:c=>chefTreatBatches(c).flatMap((b,i)=>[["self|"+b.id,"Batch "+(i+1)+" ("+b.count+"): eat one (confirm not expired)"],["transfer|"+b.id,"Batch "+(i+1)+": transfer one (confirm not expired)"]]),use:(c,ch)=>{const [mode,id]=ch.split("|");return chefTreatUse(c,id,mode);}},
+  "Expire Bolstering Treats":{kind:"instant",choices:c=>chefTreatBatches(c).map((b,i)=>[b.id,"Expire batch "+(i+1)+" ("+b.count+" remaining)"]),use:(c,ch)=>chefTreatUse(c,ch,"expire")},
+  "Bolstering Performance":{kind:"instant",choices:[["self","Confirm eligible audience including yourself"],["others","Confirm eligible audience excluding yourself"]],use:inspiringLeaderUse},
   "Speedy Recovery":{kind:"instant",choices:[["confirm","Confirm available Bonus Action and spend one Hit Die"]],use:c=>durableRecoveryUse(c)},
   "Quick Study":{kind:"instant",choices:c=>quickSkillFeatChoices(c,"Keen Mind"),use:(c,ch)=>quickSkillFeatUse(c,"Keen Mind",ch)},
   "Quick Search":{kind:"instant",choices:c=>quickSkillFeatChoices(c,"Observant"),use:(c,ch)=>quickSkillFeatUse(c,"Observant",ch)},
@@ -3427,6 +3469,7 @@ function shortRestDialog(c) {
     <p style="margin:0 0 8px"><b>Hit points:</b> <span id="srHp">${c.hpCur}/${c.hp}</span> · <b>Hit dice left:</b> <span id="srHd">${left}/${hd.max}</span></p>
     <div class="row" style="flex-wrap:wrap;gap:8px"><label style="flex:0 0 auto;display:inline-flex;gap:6px;align-items:center">Spend <input type="number" id="srN" min="1" max="${left}" value="${left ? 1 : 0}" style="width:64px" ${left ? "" : "disabled"}> hit dice</label><button class="btn" type="button" data-hdroll style="flex:0 0 auto" ${left ? "" : "disabled"}>Roll and heal</button></div>
     <div id="srLog" class="hint"></div>
+    <label class="check"><input type="checkbox" id="srChefMeal"><span>Confirm I ate a qualifying Chef meal and spent a Hit Die to heal during this rest (extra 1d8 once).</span></label>
     ${edOf(c)==="2024"&&classFeatureLevel(c,"Sorcerer")>=5&&resLeft(c,pcResources(c).find(r=>r.key==="sorcerousRestore"))>0?`<label class="check"><input type="checkbox" id="srSorcerousRestoration"><span>Use Sorcerous Restoration (regain up to ${Math.floor(classFeatureLevel(c,"Sorcerer")/2)} Sorcery Points)</span></label>`:""}
     <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" type="button" data-actclose style="flex:0 0 auto">Cancel</button><button class="btn primary" type="button" data-restfinish style="flex:0 0 auto" autofocus>Finish short rest</button></div>`);
 }
@@ -3456,6 +3499,7 @@ function shortRestRoll() {
 function shortRestFinish() {
   const c = ACTX.c, restoreSorcery=!!$("#srSorcerousRestoration")?.checked, back = pcRest(c, "short"), fxEnded = c.fxEnded; delete c.fxEnded;
   if(restoreSorcery){const n=sorcerousRestoration(c);if(n)back.push(n+" Sorcery Points");}
+  if($("#srChefMeal")?.checked&&ACTX.log.length&&!c.death?.dead&&!darakhulHungerBlocked(c)){const n=healSelf(c,rollDice("1d8").total);back.push("Chef meal: "+n+" HP");}
   pcPersist();
   const healed = ACTX.log.length ? ` Hit points ${c.hpCur}/${c.hp}.` : "";
   toast(`${c.name} takes a short rest${back.length ? `: ${back.join(", ").toLowerCase()} regained` : ""}.${healed}${fxEnded ? " Active abilities ended." : ""}`);
@@ -3533,9 +3577,10 @@ function aoeRoll() {
   const c = ACTX.c, R = ACTX.r, ed = edOf(c), L = aoeTargets(c, ed, R.includeSelf), ids = $$("[data-aoet]").filter(i => i.checked).map(i => i.dataset.aoet);
   if (!ids.length) { toast("Tick at least one creature"); return; }
   const shared = (($("input[name=aoeShare]:checked") || {}).value) === "1"; try { localStorage.setItem("dmforge.aoeShared", shared ? "1" : "0"); } catch { }
-  const one = shared ? rollDice(R.expr) : null;
+  const damageRoll=()=>R.elementalSpell?elementalSpellRoll(c,R.expr,R.dtype):rollDice(R.expr);
+  const one = shared ? damageRoll() : null;
   ACTX.aoe = ids.map(id => {
-    const t = L.find(x => x.id === id), dmg = one || rollDice(R.expr);
+    const t = L.find(x => x.id === id), dmg = one || damageRoll();
     let save = null;
     if (R.save) {
       const bonus = t.foe ? foeSaveBonus(t.foe, R.save, ed) : pcSaveBonus(t.pc, R.save), d20 = 1 + Math.floor(Math.random() * 20);

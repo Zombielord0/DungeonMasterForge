@@ -709,6 +709,14 @@ function eredarHeroicPresence(c,sp,ed=edOf(c)){
   if(!r||!resLeft(c,r))return false;
   c.used||={};c.used[r.key]=(+c.used[r.key]||0)+1;c.heroicInspiration=true;return true;
 }
+function elementalSpellRoll(c,expr,type,roller=n=>rollDice("1d"+n).total){
+  const energy=String(type||"").trim().toLowerCase(),types=elementalAdeptTypes(c);
+  const m=String(expr).replace(/\s+/g,"").match(/^(\d*)d(\d+)([+-]\d+)?$/);
+  if(!types.includes(energy)||!m)return rollDice(expr);
+  const n=+(m[1]||1),sides=+m[2],flat=+(m[3]||0);
+  const raw=Array.from({length:n},()=>roller(sides)),dice=raw.map(x=>Math.max(2,x)),total=dice.reduce((t,x)=>t+x,0)+flat;
+  return {total,text:expr+": "+dice.join(" + ")+(flat?sgn(flat):"")+" = "+total+" (Elemental Adept: "+raw.filter(x=>x===1).length+" one(s) treated as 2)"};
+}
 function castGo() {
   const c = ACTX.c;
   if (c.armorUntrained) { toast(ARMOR_CASTING_WARNING); return; }
@@ -761,6 +769,8 @@ function castGo() {
   pcPersist();
   if(K.coldFireBlade){actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p>${esc(notes.join(" "))}</p><button class="btn" type="button" data-actclose>Close</button>`);return;}
   const dice = spellDice(c, sp, P, slot, K), count = P.count + (P.countPer ? Math.max(0, slot - sp.l) : 0), type = P.type ? ` ${P.type.toLowerCase()}` : "";
+  const elemental=elementalAdeptTypes(c).includes(String(P.type||"").toLowerCase())&&!P.heal&&!spellManualResolution(sp);
+  if(elemental)notes.push("Elemental Adept: treat 1s as 2 for this typed damage; ignore resistance to this type, not immunity. Confirm the target's damage modifiers manually.");
   const summoned = spellManualResolution(sp) ? "" : summonSpiritHTML(sp, ed, slot, K);
   if (summoned) {
     actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p>${esc(notes.join(" "))}</p>${summoned}<button class="btn" type="button" data-actclose>Close</button>`);
@@ -782,7 +792,7 @@ function castGo() {
     for (let i = 0; i < count; i++) {
       const a = rollD20(c, `${sp.n}${count > 1 ? ` ${i + 1}` : ""} attack`, K.atk, "attack", K.ab, K.innateSorcery?{tags:["advantage (Innate Sorcery)"]}:{});
       if (a.fail) { lines.push(`attack ${i + 1}: fails`); continue; }
-      const hit = rollDice(a.crit ? dice.replace(/^(\d+)d/, (m, n) => `${2 * n}d`) : dice);
+      const expr=a.crit?dice.replace(/^(\d+)d/,(m,n)=>`${2*n}d`):dice,hit=elemental?elementalSpellRoll(c,expr,P.type):rollDice(expr);
       lines.push(`${count > 1 ? `${sp.n === "Eldritch Blast" ? "beam" : /dart/i.test(sp.d) ? "dart" : "ray"} ${i + 1}: ` : ""}attack ${a.total}${a.crit ? " (critical)" : a.fumble ? " (natural 1, misses)" : ""}, damage ${hit.total}`);
       if (!a.fumble) tot += hit.total;
     }
@@ -791,10 +801,10 @@ function castGo() {
   }
   if (P.save) {
     const expr = count > 1 ? dice.replace(/^(\d+)d/, (m, n) => `${n * count}d`) : dice;
-    actAoeDialog(c, { aoe: true, title: sp.n, expr, save: P.save, dc: K.dc, dtype: P.type || "", noneOnSave: !P.half, singleTarget: !P.area, note: sp.manualEffects ? sp.d : "", desc: `${notes.join(" ")} ${P.area ? "" : "Tick only the target. "}${P.half ? "Half damage on a successful save." : "No damage on a successful save."}${sp.manualEffects ? " " + sp.d : ""}` });
+    actAoeDialog(c, { aoe: true, title: sp.n, expr, elementalSpell:elemental, save: P.save, dc: K.dc, dtype: P.type || "", noneOnSave: !P.half, singleTarget: !P.area, note: sp.manualEffects ? sp.d : "", desc: `${notes.join(" ")} ${P.area ? "" : "Tick only the target. "}${P.half ? "Half damage on a successful save." : "No damage on a successful save."}${sp.manualEffects ? " " + sp.d : ""}` });
     return;
   }
   // automatic hits such as Magic Missile: every dart rolls
-  const each = []; let tot = 0; for (let i = 0; i < count; i++) { const r = rollDice(dice); tot += r.total; each.push(r.total); }
+  const each = []; let tot = 0; for (let i = 0; i < count; i++) { const r=elemental?elementalSpellRoll(c,dice,P.type):rollDice(dice); tot += r.total; each.push(r.total); }
   actResultDialog(c, { title: sp.n, msg: `${notes.join(" ")} ${count > 1 ? `${count} × ${dice}${type}: ${each.join(" + ")} = ${tot}` : `${dice}${type}: ${tot}`}. Split the darts between targets as you like.`, amount: tot, kind: "damage" });
 }
