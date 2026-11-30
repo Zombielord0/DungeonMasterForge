@@ -142,7 +142,7 @@ for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"],
   }
   emittedCatalogs[name] = data;
   if (name === "extra-monsters") {
-    emitCatalog("monster-index", "monsterIndex", data.map(({ n, src, ed }) => [n, src, ed || null]), name);
+    emitCatalog("monster-index", "monsterIndex", data.map(({ n, src, ed, page }) => [n, src, ed || null, page ?? null]), name);
   }
 }
 validateRecoveredCatalogDependencies(approvedRecovery,emittedCatalogs);
