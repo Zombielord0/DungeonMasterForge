@@ -242,7 +242,7 @@ function rcCompanionsHTML(c){
       card=`<p><b>${esc(s.name)}</b> · ${esc(s.size)} · AC ${s.ac} · ${esc(s.speed)} · HD ${esc(s.hd)}</p>
         <label>HP <input type="number" min="0" max="${s.hp}" value="${s.current}" data-companion-hp="${key}" ${s.pending||!s.current?"disabled":""}> / ${s.hp}</label>
         <p>${esc(s.scores.join(" / "))} (STR / DEX / CON / INT / WIS / CHA)</p><p>Attack ${sgn(s.hit)} · ${esc(s.damage+" "+s.type)} · ${s.attacks} attack(s)</p>
-        <p>${s.notes.filter(Boolean).map(esc).join("<br>")}</p>${s.current>0?attacks+actions:"<p>At 0 HP</p>"+revival}
+        <p>${s.notes.filter(Boolean).map(esc).join("<br>")}</p>${s.current>0?attacks+actions+(!s.pending&&summonTrackChoices(c).length?btn("track","Link to encounter"):""):"<p>At 0 HP</p>"+revival}
         ${key==="wildfire"||key==="drake"?btn("dismiss","End summon"):""}`;
     }
     const creation=key==="homunculus"?(s?"":"<p>The servant has vanished. Its heart remains in the inventory.</p>"):
@@ -3577,6 +3577,13 @@ function actApply(targetId, amount, kind, options={}) {
   }
   const k = Store.get(a), e = k && (k.encounters || []).find(x => x.id === b), m = e && e.enemies.find(x => x.id === d);
   if (!m||!encounterCreaturePresent(m,e,k)) return "That creature is gone.";
+  if(m.summoned?.companion){
+    if(!["damage","heal"].includes(kind)||!Number.isSafeInteger(amount)||amount<0)return "Apply companion HP changes manually on its sheet.";
+    const before=combatSnapshot(e),ownerBefore=combatConcentrationSnapshot(k,e,m.summoned.pcId);
+    const hp=kind==="damage"?m.hp-amount:Math.max(m.hp,Math.min(options.halfHpCap?Math.floor(m.max/2):m.max,m.hp+amount));
+    if(!encounterCompanionHP(m,k,hp))return "Companion HP change unavailable.";
+    combatRecord(e,before,m.name+" "+kind,ownerBefore,k);Store.save(k);rerenderEnc(k,e);return m.name+" · "+m.hp+"/"+m.max+" HP.";
+  }
   if (kind === "damage") {
     if(!Number.isSafeInteger(amount)||amount<0)return "Enter nonnegative whole damage.";
     const before=combatSnapshot(e), concentrationBefore=combatConcentrationSnapshot(k,e);
@@ -3619,6 +3626,7 @@ function wowDamageDialog(c,mode){
   actDialog(`<h3 id="actTitle">${mode==="fall"?"Bouncy":"Nose for Trouble"}</h3><label>Incoming damage<input id="wowDamageAmount" type="number" min="1" step="1" value="10"></label><p class="hint">${mode==="fall"?"Only bludgeoning damage from falling. Calculate before applying damage.":"Only for external damage. Confirming consumes the first-damage reduction."}</p><button class="btn" type="button" data-actclose>Close</button> <button class="btn primary" type="button" data-wow-damage-calc>Calculate</button><p role="status" data-wow-damage-result></p>`);
 }
 function actDialogClick(e) {
+  if(e.target.closest("[data-companion-track]")){companionEncounterApply();return;}
   if(e.target.closest("[data-summon-track]")){summonTrackApply();return;}
   if(e.target.closest("[data-ham-calc]")){
     const input=$("#hamAmount"),n=input.value.trim()===""?NaN:Number(input.value),r=heavyArmorMasterDamage(ACTX.c,n,$("#hamType").value,$("#hamContext").value);
