@@ -2,6 +2,8 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-concentration-dc-editions", date: "2026-11-29", title: "Concentration saves follow your rules edition", go: "roster", items: [
+    "Damage-based concentration saves use a minimum DC of 10; the revised rules cap the DC at 30 while the 2014 rules do not impose a maximum."] },
   { id: "2026-11-29-contextual-general-feats", date: "2026-11-29", title: "Contextual combat and social feat controls", go: "roster", items: [
     "Poisoner tracks fictional doses, costs and weapon coatings. Actor and Skulker use contextual skill rolls; Mage Slayer confirms a failed mental save.",
     "Spell Sniper shows applicable spell range and cover benefits, and Mounted Combatant provides target-confirmed mounted combat guidance."] },
