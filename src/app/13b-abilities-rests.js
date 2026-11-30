@@ -3487,10 +3487,19 @@ function pcDamageThroughWard(amount,defense,edition,absorb){
   return {absorbed:ward.absorbed,left};
 }
 
-function pcMixedDamagePlan(c,parts){
+function pcMixedDamagePlan(c,parts,options={}){
   const grouped=fightDamageParts(parts);if(!grouped)return null;
-  const plan=grouped.map(p=>({...p,defense:pcTypedDamageDefenses(c,p.type)}));
-  return plan.every(p=>p.defense)?plan:null;
+  const plan=[];
+  for(const p of grouped){
+    const defense=pcTypedDamageDefenses(c,p.type);if(!defense)return null;
+    const context=options.context;
+    const qualifying=context==="nonmagicalAttack"||(edOf(c)==="2024"&&context==="attack");
+    const amount=qualifying?heavyArmorMasterDamage(c,p.amount,p.type,context):p.amount;
+    // The ward takes damage instead of the wizard; avoid assuming which reduction applies.
+    if(amount===null||amount!==p.amount&&arcaneWardHP(c)>0)return null;
+    plan.push({...p,amount,defense:{...defense,resistant:defense.resistant&&options.bypassType!==p.type}});
+  }
+  return plan;
 }
 function pcMixedDamageThroughWard(plan,edition,absorb){
   let absorbed=0,left=0;
@@ -3509,7 +3518,7 @@ function actApply(targetId, amount, kind, options={}) {
     if (kind === "heal") { if(darakhulHungerBlocked(p))return p.name+" cannot regain hit points until the Hunger for Flesh recovery meal."; p.hpCur = Math.max(cur,Math.min(options.halfHpCap?Math.floor(max/2):max,cur+Math.max(0,amount))); const hn = pcHealed(p, cur === 0&&p.hpCur>0); pcPersist(); return `${p.name} regains ${p.hpCur - cur} hit points (${p.hpCur}/${max}).${hn.length ? " " + hn.join(". ") + "." : ""}`; }
     if (kind === "temp") { const gained=giveTemp(p,amount);pcPersist();return gained?`${p.name} has ${amount} temporary hit points.`:`${p.name} keeps their ${+p.hpTemp||0} temporary hit points (they don't stack).`; }
     if(!Number.isSafeInteger(amount)||amount<0)return "Enter nonnegative whole damage.";
-    const isMixed=options.damageParts!==undefined,plan=isMixed?pcMixedDamagePlan(p,options.damageParts):null;
+    const isMixed=options.damageParts!==undefined,plan=isMixed?pcMixedDamagePlan(p,options.damageParts,options):null;
     const typed=isMixed||!!options.damageType,defense=!isMixed&&typed?pcTypedDamageDefenses(p,options.damageType):null;
     if((isMixed&&!plan)||(!isMixed&&typed&&!defense))return "Damage defenses need DM adjudication. Select Final damage (manual) and enter the adjusted amount.";
     if(!isMixed&&typed&&defense.vulnerable&&amount>Math.floor(Number.MAX_SAFE_INTEGER/2))return "Damage amount is too large.";

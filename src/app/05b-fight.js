@@ -131,14 +131,14 @@ function fightDefenseTypes(value) {
   const names=parts.flatMap(x=>x.toLowerCase().trim().split(/[,;]|\band\b/)).map(x=>x.trim()).filter(x=>x&&x!=="—"&&x!=="-"&&x!=="none");
   return names.every(x=>FIGHT_DAMAGE_TYPES.includes(x))?new Set(names):null;
 }
-function fightTypedFoeDamage(mon, amount, type) {
+function fightTypedFoeDamage(mon, amount, type, options={}) {
   if(!Number.isSafeInteger(amount)||amount<0)return null;
   if(!type)return amount; // existing manual entry is already adjusted
   if(!mon||!FIGHT_DAMAGE_TYPES.includes(type))return null;
   const immunity=fightDefenseTypes(mon.imm),resistance=fightDefenseTypes(mon.res),vulnerability=fightDefenseTypes(mon.vul);
   if(!immunity||!resistance||!vulnerability)return null;
   if(immunity.has(type))return 0;
-  let n=resistance.has(type)?Math.floor(amount/2):amount;
+  let n=resistance.has(type)&&options.bypassType!==type?Math.floor(amount/2):amount;
   if(vulnerability.has(type))n*=2;
   return Number.isSafeInteger(n)?n:null;
 }
@@ -161,11 +161,11 @@ function fightParseDamageParts(input) {
   });
   return fightDamageParts(parts);
 }
-function fightMixedFoeDamage(mon,parts) {
+function fightMixedFoeDamage(mon,parts,options={}) {
   const grouped=fightDamageParts(parts);if(!grouped)return null;
   let total=0;
   for(const p of grouped){
-    const adjusted=fightTypedFoeDamage(mon,p.amount,p.type);
+    const adjusted=fightTypedFoeDamage(mon,p.amount,p.type,options);
     if(adjusted===null)return null;total+=adjusted;
   }
   return total;
@@ -344,7 +344,7 @@ function fightNowHTML(c, e, w) {
   else body = `<p class="muted">${esc(w.name)} has no saved character sheet.</p>`;
   const casters = fightAll(c, e);
   return `<h3 tabindex="-1">${esc(w.name)}</h3>${body}
-    ${w.t==="foe"||w.pc?`<div class="fight-add"><h3>Mixed damage (one hit)</h3><label>Damage components<input id="fightMixedDamage" type="text" maxlength="300" placeholder="12 slashing + 6 fire" autocomplete="off"></label><p class="hint">Use one amount and type per component. Defenses apply separately; ward absorption follows entered type order. For conditional defenses or a special reduction, use the manual final-damage entry.</p><button class="btn sm danger" type="button" data-fmix="${esc(w.key)}">Apply mixed damage</button></div>`:""}
+    ${w.t==="foe"||w.pc?`<div class="fight-add"><h3>Mixed damage (one hit)</h3><label>Damage components<input id="fightMixedDamage" type="text" maxlength="300" placeholder="12 slashing + 6 fire" autocomplete="off"></label><label>Damage source<select id="fightDamageContext"><option value="other">Other / unconfirmed</option><option value="attack">Confirmed attack hit</option><option value="nonmagicalAttack">Confirmed nonmagical weapon attack hit</option></select></label><label>Confirmed resistance bypass<select id="fightBypassType"><option value="">None</option>${FIGHT_DAMAGE_TYPES.map(type=>`<option value="${type}">${cap1(type)}</option>`).join("")}</select></label><p class="hint">One amount and type per component. Confirm the damage source for Heavy Armor Master. Select a bypass only when an applicable feature (such as Elemental Adept or Poisoner) ignores resistance; immunity still applies. Conditional defenses or uncertain ward interactions require manual resolution.</p><button class="btn sm danger" type="button" data-fmix="${esc(w.key)}">Apply mixed damage</button></div>`:""}
     <div class="fight-add"><h3>Add a condition to ${esc(w.name)}</h3>
       <div class="fight-form">
         <label>Condition<select id="fcCond">${fightConds().map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></label>
@@ -379,12 +379,12 @@ function fightRender({ keepAmounts = false } = {}) {
   const rolled = e.enemies.some(m => m.init !== "" && m.init !== null);
   const prompts = e.prompts || [], p0 = prompts[0];
   const conc = Object.values(e.casts || {});
-  const keepSel = FIGHT.formFor === FIGHT.sel, keep = keepSel ? Object.fromEntries(["fcCond", "fcEnds", "fcCaster", "fcSpell", "fcRounds", "fcAb", "fcDC", "fcCause", "fightMixedDamage"].map(id => [id, $("#" + id)?.value])) : {}, keepConc = keepSel && $("#fcConc")?.checked;
+  const keepSel = FIGHT.formFor === FIGHT.sel, keep = keepSel ? Object.fromEntries(["fcCond", "fcEnds", "fcCaster", "fcSpell", "fcRounds", "fcAb", "fcDC", "fcCause", "fightMixedDamage", "fightDamageContext", "fightBypassType"].map(id => [id, $("#" + id)?.value])) : {}, keepConc = keepSel && $("#fcConc")?.checked;
   const detailsScroll = keepSel ? $("#fightDetails")?.scrollTop : 0;
   const featuresOpen = keepSel && $("#fightDetails .fight-features")?.open;
   const amountKey = input => input.dataset.amt ? "foe:" + input.dataset.amt : "pc:" + input.dataset.pgamt;
   const amountSelector = "input[data-amt], input[data-pgamt]";
-  const amounts = keepAmounts ? new Map($(amountSelector, box).map(input => [amountKey(input), input.value])) : null;
+  const amounts = keepAmounts ? new Map($$(amountSelector, box).map(input => [amountKey(input), input.value])) : null;
   const damageTypeKey=input=>input.dataset.fdamageType!==undefined?"foe:"+input.dataset.fdamageType:"pc:"+input.dataset.fpcdamageType;
   const damageTypeSelector="select[data-fdamage-type], select[data-fpcdamage-type]";
   const damageTypes = keepAmounts ? new Map($$(damageTypeSelector,box).map(input=>[damageTypeKey(input),input.value])) : null;
@@ -410,7 +410,7 @@ function fightRender({ keepAmounts = false } = {}) {
   fightFormUpdate(c, e);
   if (featuresOpen && $("#fightDetails .fight-features")) $("#fightDetails .fight-features").open = true;
   if (detailsScroll) $("#fightDetails").scrollTop = detailsScroll;
-  if (amounts) for (const input of $(amountSelector, box)) input.value = amounts.get(amountKey(input)) ?? "";
+  if (amounts) for (const input of $$(amountSelector, box)) input.value = amounts.get(amountKey(input)) ?? "";
   if(damageTypes)for(const input of $$(damageTypeSelector,box))input.value=damageTypes.get(damageTypeKey(input))??"";
 }
 function fightFormUpdate(c, e) {
@@ -497,17 +497,19 @@ document.addEventListener("click", e => {
     if(!w||w.key!==FIGHT.sel)return;
     const input=$("#fightMixedDamage"),parts=fightParseDamageParts(input?.value);
     if(!parts){toast("Enter positive whole damage components, such as 12 slashing + 6 fire.");return;}
+    const options={context:$("#fightDamageContext")?.value||"other",bypassType:$("#fightBypassType")?.value||""};
+    if(options.bypassType&&!parts.some(p=>p.type===options.bypassType)){toast("The bypass type must match an entered damage component.");return;}
     if(w.t==="pc"){
       if(!w.pc)return;
-      const plan=pcMixedDamagePlan(w.pc,parts);
+      const plan=pcMixedDamagePlan(w.pc,parts,options);
       if(!plan){toast("Conditional defenses need DM adjudication. Use Final damage (manual).");return;}
-      input.value="";
-      toast(actApply("pc:"+w.pc.id,0,"damage",{damageParts:parts}));
+      input.value="";$("#fightDamageContext").value="other";$("#fightBypassType").value="";
+      toast(actApply("pc:"+w.pc.id,0,"damage",{damageParts:parts,...options}));
       fightRender();renderTracker();return;
     }
-    const amount=fightMixedFoeDamage(fightMonster(w.m,c)?.mon,parts);
+    const amount=fightMixedFoeDamage(fightMonster(w.m,c)?.mon,parts,options);
     if(amount===null){toast("Conditional or missing monster defenses need DM adjudication. Use Final damage (manual).");return;}
-    input.value="";
+    input.value="";$("#fightDamageContext").value="other";$("#fightBypassType").value="";
     const before=combatSnapshot(en),concentrationBefore=combatConcentrationSnapshot(c,en);
     if(fightApplyFoeDamage(c,en,w.m,amount))combatRecord(en,before,w.name+" took "+amount+" mixed damage",concentrationBefore,c);
     Store.save(c);toast(w.name+" takes "+amount+" mixed damage after defenses.");rerenderEnc(c,en);fightRender();return;
