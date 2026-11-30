@@ -2,6 +2,7 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-30-import-spell-printings", date: "2026-11-30", title: "Imported spells remember their printing", go: "roster", items: ["When an imported spell matches a published printing, the character keeps that exact version even if another printing with the same name is added later."] },
   { id: "2026-11-30-import-spell-review-notes", date: "2026-11-30", title: "Unresolved spells stay in import notes", go: "roster", items: ["If a PDF or Companion App spell needs review, its name, the selected rules edition, and any imported level stay in the character’s notes."] },
   {id:"2026-11-30-greater-marks-first",date:"2026-11-30",title:"Greater Dragonmarks: Detection, Finding and Healing",go:"roster",items:["Three greater marks upgrade intuition dice and add source-specific casting benefits. Greater Healing tracks proficiency-scaled free Cure Wounds and healing dice minimums."]},
   { id:"2026-11-30-phase8-area-save-consistency",date:"2026-11-30",title:"Consistent area-effect saving throws",go:"tracker",items:["Area effects use the same supported saving throw modifiers and conditions as encounter reminders. If a target’s saving throw cannot be calculated, confirm the result before applying damage."] },

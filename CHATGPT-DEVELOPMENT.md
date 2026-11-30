@@ -82,6 +82,13 @@ Update the relevant detailed plan or checklist with per-printing evidence as wor
 - PDF and Companion App imports now retain the unresolved spell name, selected rules edition and available level in character notes. The import report points to the saved entry. The existing completeness gate still blocks automatic preparation and automatic homebrew for these name-only references.
 - Added focused checks for the notes and existing preparation/homebrew safeguards in the PDF and Companion App browser suites. Exact printing selection and migration remain open. See [Phase 5 plan](docs/phase-5-spellcasting-plan.md).
 
+### C5.2 — Exact printing persistence for matched imports
+
+- Baseline `6cc3ab5` passed all 56 suites in [Checks 46513756087](https://github.com/Zombielord0/DungeonMasterForge/actions/runs/46513756087). The matching Netlify preview succeeded. All 285 branch runs were terminal at inspection.
+- New Companion JSON, Fifth Edition Character Sheet XML and fillable PDF imports retain the matched published spell catalog key and deduplicate exact matches. Regression coverage exercises JSON round-trip with a later homonym, XML printing identity and PDF alias resolution. See [Phase 5 plan](docs/phase-5-spellcasting-plan.md) for open migration and selection work.
+
+- Local Node 22 verification passed the build, 153 unit tests, and the import, cast, sync, QA fixes and character-reference browser suites using Chromium 158.
+
 ## Phase 9 — Compendium certification
 
 - Added transitive dependency verification to the private metadata audit. Records with cyclic or unverified prerequisites remain blocked, including when every row in a cycle is individually approved. Independent qualified records still count toward verified coverage.

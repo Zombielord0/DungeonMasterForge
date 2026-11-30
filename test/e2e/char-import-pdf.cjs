@@ -23,6 +23,9 @@ module.exports = async (p, { URL, check, FIX }) => {
   const prep = c.prepared.map(s => s.n);
   check("PDF: hand-typed spell names match the built-ins", ["Fire Bolt", "Mage Hand", "Detect Magic", "Magic Missile", "Protection from Evil and Good", "Mirror Image", "Haste"].every(n => prep.includes(n)), prep.join(", "));
   check("PDF: a spell named after its wizard matches the free rules' name", prep.includes("Floating Disk") && !r.homebrew.some(x => /Tenser/.test(x.name)), prep.join(", "));
+  check("PDF: an imported spell alias saves the canonical printing key",
+    c.prepared.find(s => s.n === "Floating Disk")?.catalogKey === JSON.stringify(["srd", "Floating Disk", null, 1]),
+    JSON.stringify(c.prepared.find(s => s.n === "Floating Disk")));
   check("PDF: fuzzy matches are listed", r.report.matched.some(t => /Firebolt → Fire Bolt/.test(t)) && r.report.matched.some(t => /Magic Missle → Magic Missile/.test(t)), JSON.stringify(r.report.matched));
   const bs = r.homebrew.find(x => x.kind === "spell" && x.name === "Bone Shard"), mm = r.homebrew.find(x => x.kind === "spell" && /Melf/.test(x.name));
   check("PDF: an unknown spell becomes a name-only homebrew spell at its line's level", bs && bs.l === 2 && bs.desc === "" && prep.includes("Bone Shard"), JSON.stringify(bs));

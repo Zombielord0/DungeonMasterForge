@@ -249,6 +249,12 @@ function impDist(a, b, max) {
 function impSpellSaid(D, raw, m) {
   if (impNorm(impStrip(raw)) !== impNorm(m.s.n)) D.report.differ.push(`Spell: the file says “${impCut(raw, 60)}”, so the Forge used ${m.s.n}. Change it on the sheet if that's wrong`);
 }
+// Persist the resolved published printing just as the preparation picker does.
+function impPrepareMatchedSpell(prepared, { s, ed }) {
+  const entry = { n: s.n, l: s.l, ed, ...(!s.hb ? { catalogKey: spellCatalogKey(s) } : {}) };
+  const key = preparedEntryKey(entry);
+  if (!prepared.some(p => preparedEntryKey(p) === key)) prepared.push(entry);
+}
 /* Source aliases resolve to their canonical spell before fuzzy matching. A known incomplete
    reference must not silently import an opposite-edition spell or another similar name. */
 function impSpellAvailable(s) { return !s.pend && !s.shadow && !spellRulesIncomplete(s); }
@@ -412,7 +418,7 @@ function compImport(j, ed) {
   const prepared = [];
   (j.spells || []).forEach(sp => {
     const m = spellMatch(ed, sp.name);
-    if (m) { if (!prepared.some(x => x.n === m.s.n)) prepared.push({ n: m.s.n, l: m.s.l, ed: m.ed }); impSpellSaid(D, sp.name, m); return; }
+    if (m) { impPrepareMatchedSpell(prepared, m); impSpellSaid(D, sp.name, m); return; }
     const nm = impCut(sp.name, 60); if (!nm) return;
     if (impSpellBlocked(ed, nm) && !String(sp.description || "").trim()) { impKeepSpellForReview(D, notes, nm, ed, sp.level); return; }
     const have = impHave("spell", nm) || D.homebrew.find(x => x.kind === "spell" && impSame(x.name, nm));
@@ -531,7 +537,7 @@ function fecsImport(text, ed) {
     const f = rec.split(FECS_M), nm = String(f[1] || "").trim(); if (!nm) return;
     if (f[7] !== undefined && /^false$/i.test(String(f[7]).trim())) return;
     const m = spellMatch(ed, nm);
-    if (m) { if (!prepared.some(x => x.n === m.s.n)) prepared.push({ n: m.s.n, l: m.s.l, ed: m.ed }); impSpellSaid(D, nm, m); return; }
+    if (m) { impPrepareMatchedSpell(prepared, m); impSpellSaid(D, nm, m); return; }
     notSpells.push(impCut(nm, 80)); D.report.dropped.push(`${impCut(nm, 60)} (not a known spell; saved in notes)`);
   });
   if (notSpells.length) notes.push("From the spell list (not spells in the Forge):\n" + notSpells.map(x => "- " + x).join("\n"));
@@ -739,7 +745,7 @@ function pdfImport(F, ed) {
   const prepared = [];
   Object.keys(fields).filter(k => /^Spells 1\d{3}$/.test(k.trim()) && get(k)).forEach(k => {
     const raw = get(k), l = pdfSpellLevel(k, pos), m = spellMatch(ed, raw);
-    if (m) { if (!prepared.some(x => x.n === m.s.n)) prepared.push({ n: m.s.n, l: m.s.l, ed: m.ed }); if (m.fuzzy) D.report.matched.push(`${raw} → ${m.s.n}`); return; }
+    if (m) { impPrepareMatchedSpell(prepared, m); if (m.fuzzy) D.report.matched.push(`${raw} → ${m.s.n}`); return; }
     const nm = impCut(raw.replace(/\s*\([^)]*\)\s*/g, " ").trim(), 60); if (!nm) return;
     if (impSpellBlocked(ed, nm)) { impKeepSpellForReview(D, notes, nm, ed, l); return; }
     const have = impHave("spell", nm) || D.homebrew.find(x => x.kind === "spell" && impSame(x.name, nm));
