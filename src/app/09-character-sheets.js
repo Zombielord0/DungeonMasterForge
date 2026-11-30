@@ -3,7 +3,7 @@
 /* ======================= Characters: persistence, prepared spells, sheet export ======================= */
 const PC_KEY = "dmforge.pcs.v1";
 const PCS = { cur: null, roster: [], updated: 0 };
-let pcRemote = null, pcTimer = null;
+let pcRemote = null, pcTimer = null, pcWriteTask = null, pcLocalDirty = false, pcRemoteDirty = false;
 /* ---- multiclassing: c.multi = [{ cls, lv, subclass }] beside the main class (c.cls at c.level) ---- */
 const clsLv = (c, k) => !c ? 0 : c.cls === k ? c.level : (((c.multi || []).find(x => x.cls === k)) || {}).lv || 0;
 // Variants use the feature scaling of their parent class while keeping separate character class levels.
@@ -59,11 +59,39 @@ function pcPersist() {
   if (currentPC) { const i = PCS.roster.findIndex(x => x.id === currentPC.id); if (i >= 0) PCS.roster[i] = currentPC; }
   // Signed in to a campaign: save the sheet to the account. Party membership is separate.
   if (window.Portal && Portal.cloud) { Portal.changed(); return; }
-  try { localStorage.setItem(PC_KEY, JSON.stringify(PCS)); } catch { }
+  pcWriteLocal();
+  if (Store.mode !== "db" || !Store.col || Store.readOnly) return;
+  pcRemoteDirty = true;
   clearTimeout(pcTimer);
-  pcTimer = setTimeout(async () => {
-    if (Store.mode === "db" && Store.col && !Store.readOnly) { try { await Store.col.doc("pcs").set(JSON.parse(JSON.stringify(PCS))); } catch { } }
-  }, 700);
+  pcTimer = setTimeout(pcWriteRemote, 700);
+}
+function pcWriteLocal() {
+  try { localStorage.setItem(PC_KEY, JSON.stringify(PCS)); pcLocalDirty = false; }
+  catch { pcLocalDirty = true; }
+}
+function pcWriteRemote() {
+  clearTimeout(pcTimer); pcTimer = null;
+  if (pcWriteTask) return pcWriteTask;
+  if (!pcRemoteDirty) return true;
+  if (Store.mode !== "db" || !Store.col || Store.readOnly) return false;
+  pcRemoteDirty = false;
+  const col = Store.col, copy = JSON.parse(JSON.stringify(PCS));
+  pcWriteTask = Promise.resolve().then(() => col.doc("pcs").set(copy)).then(() => true, () => false).then(ok => {
+    pcWriteTask = null;
+    if (!ok) pcRemoteDirty = true;
+    else if (pcRemoteDirty && !pcTimer) pcWriteRemote();
+    return ok;
+  });
+  return pcWriteTask;
+}
+async function pcFlushForReload() {
+  if (window.Portal?.cloud) return true;
+  if (pcLocalDirty) pcWriteLocal();
+  if (pcLocalDirty) return false;
+  while (pcRemoteDirty || pcWriteTask) {
+    if (!await pcWriteRemote()) return false;
+  }
+  return true;
 }
 function pcRestore() {
   try { const d = JSON.parse(localStorage.getItem(PC_KEY) || "null"); if (d) Object.assign(PCS, { cur: d.cur || null, roster: Array.isArray(d.roster) ? d.roster : [], updated: d.updated || 0 }); } catch { }

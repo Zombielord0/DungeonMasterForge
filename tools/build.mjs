@@ -206,10 +206,14 @@ for (const [src, built] of Object.entries(out)) {
 // the note goes after <!DOCTYPE html>: anything before it puts browsers in quirks mode, which changes the layout
 html = html.replace(/^(<!DOCTYPE html>\n?)/i, "$1<!-- Built by tools/build.mjs from src/index.html. Edit the files in src/, then run npm run build:app. -->\n");
 if (!/^<!DOCTYPE html>/i.test(html)) throw new Error("src/index.html must start with <!DOCTYPE html>");
-writeFileSync(at("public/index.html"), html);
+const swSource = read("src/sw.js");
+const versionInputs = ["src/portal.js", "package-lock.json", "public/player.html", "public/manifest.webmanifest"];
+const build = fp(JSON.stringify([html, out, swSource, ...versionInputs.map(read)]));
+writeFileSync(at("public/index.html"), html.replace("__FORGE_BUILD__", build));
+writeFileSync(at("public/forge-version.json"), JSON.stringify({ build }) + "\n");
 const files = Object.values(out).filter(f => !f.endsWith(".webp"));
 const coreFiles = files.filter(f => !/^\/assets\/(extra-monsters|monster-index|book-references-(2014|2024))\./.test(f));
-const sw = read("src/sw.js").replace(/^const ASSETS = .*$/m, `const ASSETS = ${JSON.stringify(coreFiles)};`)
+const sw = swSource.replace(/^const ASSETS = .*$/m, `const ASSETS = ${JSON.stringify(coreFiles)};`)
   .replace(/^const CACHE = "([\w-]+?)";/m, (_, name) => `const CACHE = "${name}-${fp(files.join())}";`);
 writeFileSync(at("public/sw.js"), "/* Built by tools/build.mjs from src/sw.js. */\n" + sw);
 if (!quiet) console.log("public/index.html and public/sw.js updated");

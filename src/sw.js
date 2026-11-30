@@ -15,6 +15,7 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== location.origin) return;
+  if (url.pathname === "/forge-version.json") return; // always ask the deploy, including while an older build is open
   if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/.netlify/")) return;
   if (url.pathname.startsWith("/icons/") || url.pathname.startsWith("/assets/")) {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => { if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(req, copy))); } return res; })));
@@ -22,7 +23,8 @@ self.addEventListener("fetch", e => {
   }
   // The app is one page, so app navigations share the "/" copy; the TV window (player.html) keeps its own copy.
   const key = req.mode !== "navigate" ? req : url.pathname === "/player.html" ? "/player.html" : "/";
-  e.respondWith(fetch(req).then(res => {
+  const network = req.mode === "navigate" ? fetch(req, { cache: "reload" }) : fetch(req);
+  e.respondWith(network.then(res => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(key, copy)); }
     return res;
   }).catch(() => caches.match(key).then(hit => hit || Response.error())));

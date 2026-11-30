@@ -5,6 +5,7 @@ public/portal.js
 # Built by tools/build.mjs from src/ and data/ (npm run build:app)
 public/index.html
 public/sw.js
+public/forge-version.json
 public/credits.html
 public/compendium-coverage.json
 public/assets/

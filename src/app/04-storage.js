@@ -105,32 +105,54 @@ const Store = {
   get(id) { return this.cache.get(id); },
   save(c) {
     c.updated = Date.now(); this.cache.set(c.id, c);
+    this.dirty[c.id] = true;
     clearTimeout(this.timers[c.id]); this.timers[c.id] = setTimeout(() => this.flush(c.id), 600);
     setBadge("Saving…");
   },
-  async flush(id) {
-    if (this.inflight[id]) { this.dirty[id] = true; return; }
-    this.inflight[id] = true;
-    try { const c = this.cache.get(id); if (c) await this.write(c); setBadge(); }
+  flush(id) {
+    clearTimeout(this.timers[id]); delete this.timers[id];
+    if (this.inflight[id]) return this.inflight[id];
+    delete this.dirty[id];
+    const task = this.flushOne(id).then(ok => {
+      delete this.inflight[id];
+      if (ok && this.dirty[id] && !this.timers[id]) this.flush(id);
+      return ok;
+    });
+    this.inflight[id] = task;
+    return task;
+  },
+  async flushOne(id) {
+    try { const c = this.cache.get(id); if (c) await this.write(c); setBadge(); return true; }
     catch (e) {
+      if (!this.cache.has(id)) return true;
+      this.dirty[id] = true;
       const code = e && e.code;
       if (code === "invalid_argument") { this.readOnly = true; toast("Couldn't save — you may only have view access to this page"); }
       else if (code === "quota_exceeded") toast("Storage is full — delete an old campaign or trim long notes");
-      else if (code === "unavailable") { setTimeout(() => this.flush(id), 1500 + Math.random() * 1000); }
+      else if (code === "unavailable" && !this.timers[id]) this.timers[id] = setTimeout(() => this.flush(id), 1500 + Math.random() * 1000);
       else toast("Couldn't save just now");
       setBadge("Not saved");
-    } finally {
-      this.inflight[id] = false;
-      if (this.dirty[id]) { this.dirty[id] = false; this.flush(id); }
+      return false;
+    }
+  },
+  async flushForReload() {
+    for (;;) {
+      const ids = new Set([...Object.keys(this.dirty), ...Object.keys(this.inflight)]);
+      if (!ids.size) return true;
+      if ((await Promise.all([...ids].map(id => this.flush(id)))).includes(false)) return false;
     }
   },
   async write(c) {
     if (this.mode === "db") await this.col.doc(c.id).set(JSON.parse(JSON.stringify(c)));
-    else if (this.mode === "cloud") { this.lsWrite(); Cloud.touch(c.id); } // this browser's copy first, then the account (a few seconds later)
-    else if (!this.lsWrite()) throw { code: "local" };
+    else {
+      const saved = this.lsWrite();
+      if (this.mode === "cloud") Cloud.touch(c.id);
+      if (!saved) throw { code: "local" };
+    }
   },
   async remove(id) {
-    clearTimeout(this.timers[id]); this.cache.delete(id);
+    clearTimeout(this.timers[id]); delete this.timers[id]; delete this.dirty[id]; this.cache.delete(id);
+    await this.inflight[id];
     try { if (this.mode === "db") await this.col.doc(id).delete(); else { this.lsWrite(); if (this.mode === "cloud") Cloud.remove(id); } } catch { toast("Couldn't delete just now"); }
   },
   reload() { this.cache.clear(); this.lsRead().forEach(c => c && c.id && this.cache.set(c.id, c)); }
@@ -262,7 +284,7 @@ const Cloud = {
     const stash = lsJSON(STASH_KEY) || {};
     for (const [k, raw] of Object.entries(stash)) { try { localStorage.setItem(k, raw); } catch { } }
     localStorage.removeItem(STASH_KEY); localStorage.removeItem(SYNC_KEY);
-    Object.assign(this, { on: false, uid: null, offline: false, meta: { owner: null, v: {}, dirty: {}, gone: {} } });
+    Object.assign(this, { on: false, uid: null, offline: false, timers: {}, busy: {}, again: {}, meta: { owner: null, v: {}, dirty: {}, gone: {} } });
     Store.mode = "local"; this.reloadAll();
   },
   /* set the browser's own data aside (added to anything already set aside) */
@@ -306,30 +328,43 @@ const Cloud = {
     if (this.busy[id]) this.again[id] = true; // an upload is on its way with the older copy: send again after it, and keep this marked unsent
     clearTimeout(this.timers[id]); this.timers[id] = setTimeout(() => this.push(id), 2500);
   },
-  async push(id) {
-    clearTimeout(this.timers[id]);
-    if (!this.on || this.offline) return;
-    if (this.busy[id]) { this.again[id] = true; return; }
+  push(id) {
+    clearTimeout(this.timers[id]); delete this.timers[id];
+    if (!this.on || this.offline) return false;
+    if (this.busy[id]) return this.busy[id];
+    const meta = this.meta;
+    const task = this.pushOne(id, meta).finally(() => {
+      if (this.busy[id] !== task) return;
+      delete this.busy[id];
+      if (this.again[id]) {
+        delete this.again[id];
+        if (this.meta === meta && meta.dirty[id]) this.push(id);
+      }
+    });
+    this.busy[id] = task;
+    return task;
+  },
+  async pushOne(id, meta) {
     const data = this.local(id);
-    if (!data) { delete this.meta.dirty[id]; this.saveMeta(); return; }
-    this.busy[id] = true;
+    if (!data) { delete meta.dirty[id]; this.saveMeta(); return true; }
     let r;
     try { r = await this.api("me/docs/" + id, { method: "PUT", body: { data, baseVersion: this.meta.v[id] || 0 } }); }
     catch { r = { ok: false, status: 0, data: {} }; }
-    this.busy[id] = false;
+    if (this.meta !== meta) return false;
     if (r.ok) {
       this.meta.v[id] = r.data.version;
       if (!this.again[id]) delete this.meta.dirty[id];
-    } else if (r.status === 409 && r.data.current) await this.clash(id, r.data.current);
+    } else if (r.status === 409 && r.data.current) await this.clash(id, r.data.current, meta);
     else if (r.status === 413) toast(r.data.error || "Too large to save to your account");
     else if (r.status === 401 || r.status === 403) { /* signed out elsewhere: kept here until the next sign-in */ }
     else { this.timers[id] = setTimeout(() => this.push(id), 15000); } // offline or a server hiccup: try again
+    if (this.meta !== meta) return false;
     this.saveMeta(); setBadge();
-    if (this.again[id]) { this.again[id] = false; this.push(id); }
+    return r.ok || !meta.dirty[id] || !!this.again[id];
   },
   /* another device saved since this one loaded it */
-  async clash(id, current) {
-    this.meta.v[id] = current.version;
+  async clash(id, current, meta) {
+    meta.v[id] = current.version;
     if (!id.startsWith("c-")) { // lists: keep both devices' entries
       const D = CLOUD_LISTS[id], here = this.local(id); this.setLocal(id, D.make(listUnion(D.items(here), D.items(current.data)), here, current.data));
       try { D.reload(); } catch { }
@@ -338,6 +373,7 @@ const Cloud = {
     const mine = Store.get(id), name = (mine && mine.name) || (current.data && current.data.name) || "This campaign";
     const keep = await confirmBox(`“${name}” was changed on another device`,
       "Keep the version on this device and replace the other one? Cancel loads the other device's version here instead.", "Keep this device's");
+    if (this.meta !== meta) return;
     if (keep) { this.again[id] = true; return; }
     this.setLocal(id, current.data); Store.lsWrite(); delete this.meta.dirty[id];
     if (activeId === id && location.hash === "#tracker") renderTracker(); else renderCampList();
@@ -351,6 +387,15 @@ const Cloud = {
   async flushAll(ms) {
     const ids = Object.keys(this.meta.dirty);
     await Promise.race([Promise.all(ids.map(id => this.push(id))), new Promise(r => setTimeout(r, ms))]);
+  },
+  async flushForReload() {
+    const meta = this.meta;
+    while (this.on && this.meta === meta) {
+      const ids = new Set([...Object.keys(meta.dirty), ...Object.keys(this.busy)]);
+      if (!ids.size) return true;
+      if ((await Promise.all([...ids].map(id => this.push(id)))).includes(false)) return false;
+    }
+    return this.meta === meta;
   },
 };
 /* leaving the page or switching apps: send unsent changes now */

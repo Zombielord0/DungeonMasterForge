@@ -39,6 +39,7 @@ const Portal = window.Portal = {
   views: null,       // null = everything (offline / DM tools only)
   home: "generate",
   changed: () => queueSave(),
+  flushForReload: flushSheetsForReload,
   ownerTag,
   renderParty: () => { renderParty(true); chatKick(); },
   renderWhispers: () => { renderWhispers(); chatKick(); },
@@ -502,7 +503,7 @@ async function pulseTick() {
   P.timer = setTimeout(pulseTick, idle ? PULSE_IDLE_MS : PULSE_MS);
 }
 
-function stopLoops() { pulseStop(); stopChat(); clearTimeout(S.saveTimer); S.hbReqs = []; hbReqAlert(); S.shared = {}; S.published = {}; renderTurnBar(); }
+function stopLoops() { pulseStop(); stopChat(); cancelSheetSave(); S.hbReqs = []; hbReqAlert(); S.shared = {}; S.published = {}; renderTurnBar(); }
 
 /* Every character from the database, yours too (a DM can edit your sheet): fix its numbers and rules edition before
    anything reads or remembers it (pcIncoming, in the app; lossless). Text stays as typed; the page guard and esc() keep
@@ -540,7 +541,7 @@ async function changeParty(c, inParty) {
   try {
     if (!S.synced.has(c.id)) {
       await S.saveTask;
-      if (!S.synced.has(c.id)) { clearTimeout(S.saveTimer); await flush(); }
+      if (!S.synced.has(c.id)) { cancelSheetSave(); await flush(); }
       if (!S.synced.has(c.id)) { toast("Save the character before adding them to the party."); return false; }
     }
     const id = c.id;
@@ -575,8 +576,30 @@ function ownerTag(c) {
 
 function queueSave() {
   if (!Portal.cloud || !S.charactersLoaded) return;
+  scheduleSheetSave(700);
+}
+
+function cancelSheetSave() {
   clearTimeout(S.saveTimer);
-  S.saveTimer = setTimeout(flush, 700);
+  S.saveTimer = null;
+}
+
+function scheduleSheetSave(delay) {
+  cancelSheetSave();
+  S.saveTimer = setTimeout(() => { S.saveTimer = null; flush(); }, delay);
+}
+
+async function flushSheetsForReload() {
+  if (!Portal.cloud) return true;
+  const campaignId = S.camp?.id;
+  if (S.changingParty) return false;
+  while (S.saveTask || S.saveTimer) {
+    if (!Portal.cloud || !S.charactersLoaded || S.camp?.id !== campaignId) return false;
+    let task = S.saveTask;
+    if (S.saveTimer) { cancelSheetSave(); task = flush(); }
+    if (!await task) return false;
+  }
+  return Portal.cloud && S.camp?.id === campaignId && !S.changingParty;
 }
 
 function flush() {
@@ -603,7 +626,7 @@ async function flushSheets() {
       if (s && s.json === json) continue;
       if (!s) {
         const r = await api(path, { method: "POST", body: { id: c.id, data: c } });
-        if (!stillHere()) return;
+        if (!stillHere()) return false;
         if (r.ok) { remember({ ...r.data, data: JSON.parse(json) }); continue; }
         if (r.status === 409) {
           const current = r.data.current;
@@ -617,11 +640,11 @@ async function flushSheets() {
         failed = true; toast(r.data.error || `Couldn't save ${c.name}`); continue;
       }
       const r = await api(path + "/" + encodeURIComponent(c.id), { method: "PUT", body: { data: c, baseVersion: s.v } });
-      if (!stillHere()) return;
+      if (!stillHere()) return false;
       if (r.ok) { S.synced.set(c.id, { v: r.data.version, json }); continue; }
       if (r.status === 409 && r.data.current) {
-        await resolveClash(c, json, r.data.current, campaignId);
-        if (!stillHere()) return;
+        if (!await resolveClash(c, json, r.data.current, campaignId)) failed = true;
+        if (!stillHere()) return false;
         continue;
       }
       if (r.status === 404) { dropLocal(c.id); toast(`${c.name} was deleted by someone else`); continue; }
@@ -636,7 +659,7 @@ async function flushSheets() {
     for (const id of [...S.synced.keys()]) {
       if (ids.has(id)) continue;
       const r = await api(path + "/" + encodeURIComponent(id), { method: "DELETE" });
-      if (!stillHere()) return;
+      if (!stillHere()) return false;
       if (r.ok || r.status === 404) { dropLocal(id); syncTracker(); }
       else if (r.status === 403) {
         toast(r.data.error || "You can't delete that character");
@@ -646,10 +669,11 @@ async function flushSheets() {
       else failed = true;
     }
   } catch { failed = true; }
-  if (!stillHere()) return;
-  if (failed) { setBadgeText("Not saved, retrying…"); clearTimeout(S.saveTimer); S.saveTimer = setTimeout(flush, 5000); }
+  if (!stillHere()) return false;
+  if (failed) { setBadgeText("Not saved, retrying…"); scheduleSheetSave(5000); }
   else setBadgeText("✓ Characters saved", true);
   syncTracker();
+  return !failed;
 }
 
 async function resolveClash(c, mine, current, campaignId) {
@@ -658,17 +682,19 @@ async function resolveClash(c, mine, current, campaignId) {
     `${who} just changed ${current.data.name || "this sheet"}`,
     `${who} saved this sheet ${ago(current.updatedAt)}, while you were editing it. Keep your version and overwrite theirs, or cancel to load theirs instead.`,
     "Keep mine");
-  if (!Portal.cloud || S.camp?.id !== campaignId) return;
+  if (!Portal.cloud || S.camp?.id !== campaignId) return false;
   if (keep) {
     const r = await api(`campaigns/${campaignId}/characters/${encodeURIComponent(c.id)}`, { method: "PUT", body: { data: JSON.parse(mine), force: true } });
-    if (!Portal.cloud || S.camp?.id !== campaignId) return;
+    if (!Portal.cloud || S.camp?.id !== campaignId) return false;
     if (r.ok) S.synced.set(c.id, { v: r.data.version, json: mine });
     else toast(r.data.error || "Couldn't save");
+    return r.ok;
   } else {
     incoming(current); remember(current);
     replaceLocal(current.data);
     rerender(true);
   }
+  return true;
 }
 
 function replaceLocal(data) {

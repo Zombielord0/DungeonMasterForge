@@ -2,6 +2,8 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-forge-reload", date: "2026-11-29", title: "Reload when an update is ready", go: "roster", items: [
+    "When a new Forge version is available, Reload waits for your current character and campaign saves before opening it."] },
   { id: "2026-11-29-equipped-custom-item-mechanics", date: "2026-11-29", title: "Equipped magic items on your character sheet", go: "roster", items: [
     "Custom items can provide a base Armor Class or an AC bonus. Their magic applies when equipped and attuned if required.",
     "Equip a magic staff to roll its quarterstaff attack. Open Magic Item Abilities on the sheet to see each equipped item’s rules."
@@ -638,6 +640,80 @@ newsBadge();
 
 /* ---- install as an app (PWA) ---- */
 if ("serviceWorker" in navigator && location.protocol !== "file:") window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+
+/* Detect a deploy even when an installed app resumes the page it already has open. */
+const FORGE_UPDATE_READY = "A new version of the Forge is ready.";
+const runningForgeBuild = $('meta[name="forge-build"]').content;
+const updateBar = $("#forgeUpdate"), updateStatus = $("#forgeUpdateStatus"), updateReload = $("#forgeReload");
+let checkingForgeUpdate = false;
+async function checkForgeUpdate() {
+  if (checkingForgeUpdate || document.hidden || !navigator.onLine) return;
+  checkingForgeUpdate = true;
+  const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 8000);
+  try {
+    const res = await fetch("/forge-version.json", { cache: "no-store", signal: controller.signal });
+    if (!res.ok) return;
+    const version = await res.json();
+    if (typeof version?.build !== "string" || !/^[0-9a-f]{10}$/.test(version.build)) return;
+    if (updateBar.hidden && version.build !== runningForgeBuild) {
+      updateStatus.textContent = FORGE_UPDATE_READY;
+      document.documentElement.classList.remove("hdr-away");
+    }
+    if (!updateReload.disabled) updateBar.hidden = version.build === runningForgeBuild;
+  } catch { /* An offline or interrupted check will be retried on resume. */ }
+  finally { clearTimeout(timeout); checkingForgeUpdate = false; }
+}
+
+function forgeUpdateBlocker() {
+  if (window.Portal?.cloud && pcIsDraft(currentPC)) return "Save or discard your draft before reloading.";
+  const edit = $("dialog[open], [aria-modal=true].open, #actModal.open, #view-roster.active #forgeBox[open]");
+  const message = $("#view-whispers.active .chat-form textarea")?.value.trim();
+  if (edit || CB.on || message) return "Finish your open edit before reloading.";
+  return "";
+}
+
+async function saveBeforeForgeReload() {
+  if (window.Portal?.flushForReload && !await Portal.flushForReload()) return false;
+  if (!await pcFlushForReload() || !await Store.flushForReload()) return false;
+  return Cloud.flushForReload();
+}
+
+updateReload.addEventListener("click", async () => {
+  if (updateReload.disabled) return;
+  if (!navigator.onLine) { updateStatus.textContent = "Reconnect to reload the new version."; return; }
+  const blocker = forgeUpdateBlocker();
+  if (blocker) { updateStatus.textContent = blocker; return; }
+  updateReload.disabled = true;
+  updateStatus.textContent = "Saving before reloading…";
+  const page = location.href;
+  let edited = false;
+  const noteEdit = e => { if (e.type !== "click" || !e.target.closest("#modal")) edited = true; };
+  document.addEventListener("input", noteEdit, true);
+  document.addEventListener("change", noteEdit, true);
+  document.addEventListener("click", noteEdit, true);
+  let timeout;
+  try {
+    const saved = await Promise.race([saveBeforeForgeReload(), new Promise(resolve => { timeout = setTimeout(() => resolve(false), 10000); })]);
+    if (saved && !edited && page === location.href && !forgeUpdateBlocker() && navigator.onLine) { location.reload(); return; }
+    updateStatus.textContent = saved ? "Reload when you’re ready." : "Some changes are still saving. Try Reload again.";
+  } catch { updateStatus.textContent = "Couldn’t finish saving. Try Reload again."; }
+  finally {
+    clearTimeout(timeout);
+    document.removeEventListener("input", noteEdit, true);
+    document.removeEventListener("change", noteEdit, true);
+    document.removeEventListener("click", noteEdit, true);
+    updateReload.disabled = false;
+  }
+});
+
+if (/^[0-9a-f]{10}$/.test(runningForgeBuild) && /^https?:$/.test(location.protocol)) {
+  window.addEventListener("load", checkForgeUpdate);
+  window.addEventListener("pageshow", e => { if (e.persisted) checkForgeUpdate(); });
+  window.addEventListener("online", checkForgeUpdate);
+  document.addEventListener("visibilitychange", checkForgeUpdate);
+  setInterval(checkForgeUpdate, 30 * 60 * 1000);
+}
+
 let installEv = null;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEv = e; const b = document.getElementById("installBtn"); if (b) b.hidden = false; });
 window.addEventListener("appinstalled", () => { installEv = null; const b = document.getElementById("installBtn"); if (b) b.hidden = true; toast("The Forge is installed. Open it from your home screen or apps list."); });
