@@ -1233,7 +1233,66 @@ function combatSnapshot(e) {
 function combatHistory(e) {
   return Array.isArray(e.combatHistory) ? e.combatHistory.filter(row => row && typeof row.label === "string" && Array.isArray(row.changes)) : [];
 }
-function combatRecord(e, before, label) {
+// Scoped to DM resolution of a linked PC concentration prompt, not general sheet undo.
+function combatConcentrationSnapshot(c,e){
+  const pcs={};
+  for(const pt of c.party||[]){
+    const pc=pt.pcId&&PCS.roster.find(x=>x.id===pt.pcId);
+    if(pc)pcs[pc.id]={conc:combatCopy(pc.conc),concCheck:combatCopy(pc.concCheck),conds:combatCopy(pc.conds||{}),exh:combatCopy(pc.exh)};
+  }
+  return {pcs,pcConds:combatCopy(e.pcConds)};
+}
+function combatConcentrationDelta(before,after){
+  const pcs=[];
+  for(const [id,old] of Object.entries(before.pcs)){
+    const next=after.pcs[id];if(!next)continue;
+    const fields=[];
+    const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+    if(!equal(old.conc,next.conc)||!equal(old.concCheck,next.concCheck)){
+      for(const key of ["conc","concCheck"])fields.push({key,before:old[key],after:next[key]});
+    }
+    if(!equal(old.exh,next.exh))fields.push({key:"exh",before:old.exh,after:next.exh});
+    for(const key of new Set([...Object.keys(old.conds),...Object.keys(next.conds)])){
+      const a=combatCopy(old.conds[key]),b=combatCopy(next.conds[key]);
+      if(!equal(a,b))fields.push({key:"condition",condition:key,before:a,after:b});
+    }
+    if(fields.length)pcs.push({id,fields});
+  }
+  const pcConds=JSON.stringify(before.pcConds)!==JSON.stringify(after.pcConds)?{before:before.pcConds,after:after.pcConds}:null;
+  return pcs.length||pcConds?{pcs,pcConds}:null;
+}
+function combatConcentrationUndoTargets(c,e,delta){
+  if(!delta||!Array.isArray(delta.pcs))return null;
+  if(delta.pcConds&&JSON.stringify(combatCopy(e.pcConds))!==JSON.stringify(delta.pcConds.after))return null;
+  const targets=[];
+  for(const row of delta.pcs){
+    const pc=(c.party||[]).some(pt=>pt.pcId===row.id)&&PCS.roster.find(x=>x.id===row.id);
+    if(!pc||!Array.isArray(row.fields))return null;
+    for(const f of row.fields){
+      if(!["conc","concCheck","exh","condition"].includes(f.key))return null;
+      if(f.key==="condition"&&(!CONDS.some(([k])=>k===f.condition)||f.condition==="__proto__"))return null;
+      const value=f.key==="condition"?pc.conds?.[f.condition]:pc[f.key];
+      if(JSON.stringify(combatCopy(value))!==JSON.stringify(f.after))return null;
+      if(f.key==="conc"&&f.before&&!f.after&&(pc.death?.dead||COND_INCAP.some(k=>condOn(pc,k))))return null;
+    }
+    targets.push({pc,fields:row.fields});
+  }
+  return targets;
+}
+function combatRestoreConcentration(e,delta,targets){
+  if(delta.pcConds){
+    if(delta.pcConds.before===null)delete e.pcConds;else e.pcConds=combatCopy(delta.pcConds.before);
+  }
+  for(const {pc,fields} of targets){
+    for(const f of fields){
+      const dest=f.key==="condition"?(pc.conds={...(pc.conds||{})}):pc;
+      const key=f.key==="condition"?f.condition:f.key;
+      if(f.before===null)delete dest[key];else dest[key]=combatCopy(f.before);
+    }
+  }
+  if(targets.length)pcPersist();
+}
+function combatRecord(e, before, label, concentrationBefore=null, campaign=null) {
   const after = combatSnapshot(e), changes = [];
   const compare = (old, next, keys, id) => {
     for (const key of keys) {
@@ -1245,7 +1304,8 @@ function combatRecord(e, before, label) {
     const next = after.enemies.find(m => m.id === old.id);
     if (next) compare(old, next, COMBAT_FIELDS, old.id);
   }
-  if (changes.length) e.combatHistory = [{ label, changes }, ...combatHistory(e)].slice(0, 25);
+  const concentration=concentrationBefore&&campaign?combatConcentrationDelta(concentrationBefore,combatConcentrationSnapshot(campaign,e)):null;
+  if (changes.length||concentration) e.combatHistory = [{ label, changes, ...(concentration?{concentration}:{}) }, ...combatHistory(e)].slice(0, 25);
 }
 function combatUndo(c, e) {
   const action = combatHistory(e).find(row => !row.undone);
@@ -1256,11 +1316,13 @@ function combatUndo(c, e) {
     return (id === null ? ENCOUNTER_STATE_FIELDS : COMBAT_FIELDS).includes(key) &&
       current && JSON.stringify(current[key]) === JSON.stringify(after);
   });
-  if (!valid) { toast("Combat changed since that action. Undo is unavailable."); return; }
+  const targets=action.concentration?combatConcentrationUndoTargets(c,e,action.concentration):[];
+  if (!valid||!targets) { toast("Combat or character state changed since that action. Undo is unavailable."); return; }
   for (const { id, key, before } of action.changes) {
     const record = id === null ? e : e.enemies.find(m => m.id === id);
     record[key] = key === "pcInit" ? { ...before } : combatCopy(before); /* a copy, so the history entry is never changed later */
   }
+  if(action.concentration)combatRestoreConcentration(e,action.concentration,targets);
   if (e.turn && !encOrder(c, e).some(row => row.key === e.turn)) e.turn = null;
   action.undone = true;
   toast(`Undid ${action.label}`);
