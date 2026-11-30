@@ -2295,6 +2295,30 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(phase4BackgroundAudit))assert.ok(value,"Phase 4 background "+key);
     console.log("PASS Phase 4 background allocation, tool and language choices, and origin feat persistence");
+    const phase4EquipmentOriginAudit=await page.evaluate(()=>{
+      const build=(bg,gold=false)=>pcEnsure(generateCharacter({seed:"PHASE4-EQUIPMENT",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg,level:1,subclass:"none",bonus:"fixed",bgGold50:gold}));
+      const a=build("Artisan");pcInvUpgrade(a);const q=backgroundSelectionRules(a).find(x=>x.id==="artisan");
+      const before=!a.inv.some(i=>i.n==="Artisan's Tools")&&backgroundEquipmentPlan(a)?.ready===false&&(+a.coins?.gp||0)===0;
+      const select=backgroundSelectionChange(a,q.key,"Smith's tools");const plan=backgroundEquipmentPlan(a);
+      const claim=select&&plan.ready&&plan.gear.includes("Smith's tools")&&backgroundEquipmentClaim(a);
+      const copy=pcEnsure(JSON.parse(JSON.stringify(a))),count=copy.inv.length,gp=copy.coins.gp;pcLevelTo(copy,2);
+      const once=claim&&!backgroundEquipmentClaim(copy)&&copy.inv.length===count&&copy.coins.gp===gp&&gp===32&&!backgroundSelectionChange(copy,q.key,"Smith's tools",true);
+      const gold=build("Artisan",true);pcInvUpgrade(gold);
+      const cash=gold.coins.gp===50&&!backgroundEquipmentPlan(gold)&&backgroundSelectionRules(gold).some(r=>r.id==="artisan");
+      const old=build("Artisan");delete old.backgroundEquipmentOrigin;pcInvUpgrade(old);const imported=build("Artisan");imported.importedFrom="fixture";pcInvUpgrade(imported);
+      const noRetro=!backgroundEquipmentPlan(old)&&!backgroundEquipmentPlan(imported);
+      const way=build("Wayfarer");pcInvUpgrade(way);const wg=backgroundSelectionRules(way).find(x=>x.id==="kit-gaming");const equipmentOnly=!!wg&&backgroundSelectionChange(way,wg.key,"Dice Set")&&backgroundEquipmentClaim(way)&&!backgroundSelectionEffects(way).tool.includes("Dice Set");
+      const genie=build("Genie Touched"),genieFeat=genie.feats.some(f=>f.bgFeat&&f.f==="Feat: Magic Initiate"&&f.note==="Wizard");
+      const mist=build("Mist Wanderer"),spirit=build("Spirit Medium"),m=backgroundSelectionRules(mist).find(x=>x.effect==="feat"),s=backgroundSelectionRules(spirit).find(x=>x.effect==="feat");
+      const darkChoices=m?.options.length===9&&s?.options.length===9&&!m.options.includes("Tough")&&m.key!==s.key;
+      const choose=backgroundSelectionChange(mist,m.key,"Mist Walker")&&mist.feats.some(f=>f.bgFeat&&f.f==="Feat: Mist Walker")&&!backgroundSelectionChange(mist,m.key,"Living Shadow");
+      const saved=pcEnsure(JSON.parse(JSON.stringify(mist)));pcLevelTo(saved,2);
+      const persists=saved.feats.filter(f=>f.bgFeat&&f.f==="Feat: Mist Walker").length===1;
+      const removed=backgroundSelectionChange(saved,m.key,"Mist Walker",true)&&!saved.feats.some(f=>f.bgFeat&&f.f==="Feat: Mist Walker");
+      return {before,claim,once,cash,noRetro,equipmentOnly,genieFeat,darkChoices,choose,persists,removed,wrongSource:!backgroundSelectionChange(spirit,m.key,"Mist Walker"),toolOptions:backgroundSelectionRules(mist).some(r=>r.id==="artisan")&&backgroundSelectionRules(spirit).some(r=>r.id==="gaming")};
+    });
+    for(const [key,value] of Object.entries(phase4EquipmentOriginAudit))assert.ok(value,"Phase 4 equipment/origin "+key);
+    console.log("PASS Phase 4 selectable starting kits, one-time claims and source-bound background feats");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

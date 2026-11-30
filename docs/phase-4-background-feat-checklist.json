@@ -8,7 +8,7 @@
     "placeholder": 171,
     "core": 135,
     "supplemental": 221,
-    "unresolvedOriginFeat": 3
+    "unresolvedOriginFeat": 0
   },
   "acceptance": "Each applicable check must be verified with source and runtime evidence or explicitly documented as not applicable/manual; placeholders never count as complete. Do not change verification without evidence.",
   "rows": [
@@ -8807,7 +8807,7 @@
       "runtimeReview": "pending",
       "flags": [
         "incomplete_rules_placeholder",
-        "origin_feat_missing_or_choice_unresolved"
+        "origin_feat_metadata_remediated_runtime_pending"
       ],
       "checks": {
         "selection": "unreviewed",
@@ -8821,6 +8821,16 @@
         "spell_grants": "unreviewed",
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
+      },
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "origin_feat_or_feature",
+          "tool_proficiencies",
+          "equipment",
+          "persistence"
+        ],
+        "evidence": "Corrected fixed Magic Initiate (Wizard) or source-bound Dark Gift choice metadata from secondary references; full Dark Gift mechanics and browser validation pending."
       }
     },
     {
@@ -9406,7 +9416,7 @@
       "runtimeReview": "pending",
       "flags": [
         "incomplete_rules_placeholder",
-        "origin_feat_missing_or_choice_unresolved"
+        "origin_feat_metadata_remediated_runtime_pending"
       ],
       "checks": {
         "selection": "unreviewed",
@@ -9420,6 +9430,16 @@
         "spell_grants": "unreviewed",
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
+      },
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "origin_feat_or_feature",
+          "tool_proficiencies",
+          "equipment",
+          "persistence"
+        ],
+        "evidence": "Corrected fixed Magic Initiate (Wizard) or source-bound Dark Gift choice metadata from secondary references; full Dark Gift mechanics and browser validation pending."
       }
     },
     {
@@ -9693,7 +9713,7 @@
       "runtimeReview": "pending",
       "flags": [
         "incomplete_rules_placeholder",
-        "origin_feat_missing_or_choice_unresolved"
+        "origin_feat_metadata_remediated_runtime_pending"
       ],
       "checks": {
         "selection": "unreviewed",
@@ -9707,6 +9727,16 @@
         "spell_grants": "unreviewed",
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
+      },
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "origin_feat_or_feature",
+          "tool_proficiencies",
+          "equipment",
+          "persistence"
+        ],
+        "evidence": "Corrected fixed Magic Initiate (Wizard) or source-bound Dark Gift choice metadata from secondary references; full Dark Gift mechanics and browser validation pending."
       }
     },
     {
@@ -9773,6 +9803,17 @@
       "source": "https://www.dndbeyond.com/sources/dnd/br-2024/creating-a-character",
       "browserVerification": "pending",
       "limitations": "Core choice rules use existing catalog declarations. Equipment placeholders and missing origin feat choices are not resolved."
+    },
+    "equipmentOriginBatch": {
+      "status": "candidate_implementation",
+      "browserVerification": "pending",
+      "sources": [
+        "https://www.dndbeyond.com/sources/dnd/br-2024/character-origins",
+        "https://dnd2024.wikidot.com/background:genie-touched",
+        "https://dnd2024.wikidot.com/background:mist-wanderer",
+        "https://dnd2024.wikidot.com/background:spirit-medium"
+      ],
+      "limitations": "Deferred selected equipment for core and two exact Ravenloft backgrounds; no retroactive claims. Source descriptions and Dark Gift benefits/drawbacks still incomplete."
     }
   }
 }

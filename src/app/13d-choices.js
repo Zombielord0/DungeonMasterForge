@@ -679,7 +679,7 @@ function coreBackgroundSelectionRules(c){
     if(/^one musical instrument$/i.test(tool))add("instrument","Musical instrument proficiency",1,INSTRUMENTS,"tool","Choose one instrument.");
     if(/^one gaming set$/i.test(tool))add("gaming","Gaming set proficiency",1,["Dice Set","Dragonchess Set","Playing Card Set","Three-Dragon Ante Set"],"tool","Choose one gaming set.");
   }
-  if(backgroundKitOrigin(ed,c.bg)&&!c.bgGold50&&!c.backgroundEquipmentClaimed){
+  if(c.backgroundEquipmentOrigin&&c.backgroundEquipmentOrigin===backgroundKitOrigin(ed,c.bg)&&!c.importedFrom&&!c.bgGold50&&!c.backgroundEquipmentClaimed){
     if((B.gear||[]).some(n=>featTrainingName(n)==="gaming set")&&!rules.some(q=>q.id==="gaming"))add("kit-gaming","Starting gaming set",1,["Dice Set","Dragonchess Set","Playing Card Set","Three-Dragon Ante Set"],"detail","Choose a gaming set as equipment; this does not grant proficiency.");
   }
   const lang=/^(one|two) languages? of your choice$/i.exec(B.lang||"");
