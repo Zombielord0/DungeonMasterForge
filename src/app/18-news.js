@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-grant-level-contracts", date: "2026-11-29", title: "Spell grant level safeguards", go: "roster", items: [
+    "Verified subclass spell tracks, Mystic Arcanum, Arcane Mastery and Wizard mastery/signature spells now check the declared spell level. Ambiguous matches remain references instead of silently granting the wrong spell.",
+    "Legacy Water Genasi Shape Water uses its indexed Xanathar’s cantrip printing. Other name-only grant paths still require source review."] },
   {id:"2026-11-29-six-standard-dragonmarks",date:"2026-11-29",title:"All twelve standard Dragonmarks addressed",go:"roster",items:["Making, Passage, Scribing, Sentinel, Shadow and Warding gain source-bound spell grants, intuition checks and expanded class lists. Passage adds Speed; Sentinel tracks protective reactions."]},
   { id: "2026-11-29-summon-stat-transfer", date: "2026-11-29", title: "Summon form stat transfer", go: "tracker", items: [
     "Choose the summon form after a supported cast to transfer its calculated AC, maximum HP, attack modifier and save DC into the encounter.",
