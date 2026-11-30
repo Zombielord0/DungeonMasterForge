@@ -354,6 +354,7 @@ spFiltersSync();
     const comp=e.target.closest("[data-companion-op]");
     if(comp){
       const key=comp.dataset.companionKey,op=comp.dataset.companionOp;if(!Object.hasOwn(SUB_COMPANIONS,key))return;
+      if(op==="track"){companionEncounterDialog(c,key);return;}
       let msg="";
       if(op==="summon")msg=companionSummon(c,key,$('[data-companion-form="'+key+'"]',main)?.value,$('[data-companion-pay="'+key+'"]',main)?.value);
       else if(op==="confirmPrinting"&&key==="beast14")msg=companionConfirmLegacyForm(c,$('[data-companion-form="beast14"]',main)?.value);
