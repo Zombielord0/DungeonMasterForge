@@ -821,12 +821,64 @@ function legacySupplementBackground(ed,bg){
   if(ed!=="2014"||!H?.book||H.pend||H.recoveryId||H.ed!=="both"||!["toh","tdcs","open5e"].includes(H.src)||typeof H.id!=="string"||!H.id.startsWith("book-"+H.src+"_"))return null;
   const id=H.id.slice(5);return Object.hasOwn(LEGACY_SUPPLEMENT_BG,id)?LEGACY_SUPPLEMENT_BG[id]:null;
 }
+// Equipment is recorded separately from proficiency. Unpriced narrative items remain explicit inventory notes.
+const LEGACY_SUPPLEMENT_KITS={
+ "toh_court-servant":{gp:20,gear:["Unique jewelry","Fine clothes","Handcrafted pipe","Pouch"],pick:[["artisan","Artisan's tool equipment","artisan"]]},
+ "toh_desert-runner":{gp:10,gear:["Traveler's clothes","Herbalism Kit","Waterskin","Pouch"]},
+ "toh_destined":{gp:15,gear:["Traveler's clothes","Memento of your destiny","Pouch"],pick:[["weapon","Starting weapon",["Dagger","Quarterstaff","Spear"]]]},
+ "toh_diplomat":{gp:20,gear:["Fine clothes","Pouch"],pick:[["papers","Diplomatic credentials",["Letter of passage","Diplomatic traveling papers"]]]},
+ "toh_forest-dweller":{gp:5,gear:["Common clothes","Hunting Trap","Wood staff","Whetstone","Explorer's Pack","Pouch"]},
+ "toh_former-adventurer":{gp:15,gear:["Old adventuring souvenir","Traveler's clothes","Hemp rope (50 feet)","Pouch"],pick:[["weapon","Starting weapon","formerWeapon"]]},
+ "toh_freebooter":{gp:10,gear:["Pirate flag","Rope (50 feet)","Traveler's clothes","Pouch"],manual:"Several tattoos are character appearance, not equipment."},
+ "toh_gamekeeper":{gp:10,gear:["Leatherworker's tools","Hunting Trap","Fishing tackle","Traveler's clothes","Pouch"]},
+ "toh_innkeeper":{gp:20,gear:["Traveler's clothes","Pouch"],pick:[["utensils","Starting tools",["Brewer's supplies","Cook's utensils"]],["weapon","Starting weapon",["Dagger","Light Hammer"]]]},
+ "toh_mercenary-company-scion":{gp:20,gear:["Backpack","Family company signet ring","Mess Kit","Traveler's clothes","Pouch"],pick:[["instrument","Starting instrument","instrument"]]},
+ "toh_mercenary-recruit":{gp:10,gear:["Teacher's letter of introduction","Traveler's clothes","Pouch"],pick:[["gaming","Starting gaming set","gaming"]]},
+ "toh_monstrous-adoptee":{gp:5,gear:["Childhood trinket","Traveler's clothes","Collection of natural objects","Pouch"],pick:[["weapon","Starting weapon",["Club","Handaxe","Spear"]]]},
+ "toh_mysterious-origins":{gp:5,gear:["Mysterious trinket","Common clothes","Pouch"],pick:[["tool","Starting tool or instrument","artisanOrInstrument"]]},
+ "toh_northern-minstrel":{gp:10,gear:["Book of songs, poems or stories","Snowshoes","Fur-lined cloak","Pouch"],pick:[["instrument","Starting instrument","instrument"]]},
+ "toh_occultist":{gp:5,gear:["Book of obscure lore","Ink","Quill","Leather-bound journal","Bullseye Lantern","Common clothes","Pouch"]},
+ "toh_parfumier":{gp:10,gear:["Herbalism Kit","Satchel of perfume recipes, notes and samples","Fine clothes","Silk purse"],pick:[["bottles","Perfume bottles (confirm d4 result)","bottles"]]},
+ "toh_scoundrel":{gp:10,gear:["Ball bearings (bag of 1,000)","Common clothes","Pouch"],manual:"Record the pet monkey and its fez separately with the DM; no automatic companion or stat block."},
+ "toh_sentry":{gp:10,gear:["Shield","Common clothes","Hooded Lantern","Signal Whistle","Pouch"],pick:[["gaming","Starting dice or cards",["Dice Set","Playing Card Set"]]],manual:"Record the former employer's emblem on the shield."},
+ "toh_trophy-hunter":{gp:5,gear:["Bit and Bridle","Pouch"],pick:[["mount","Starting animal",["Donkey","Mule"]],["clothing","Starting clothing",["Cold-weather clothes","Warm-weather clothes"]]],manual:"Animal ownership is recorded as gear only; add a mount creature separately if needed."},
+ "tdcs_crime-syndicate-member":{gp:10,gear:["Dark common clothes with hood","Pouch"],linked:["syndicate"]},
+ "tdcs_elemental-warden":{gp:10,gear:["Quarterstaff","Traveler's clothes","Pouch"],pick:[["hunting","Hunting equipment",["Shortbow + 20 arrows","Hunting Trap"]]]},
+ "tdcs_lyceum-student":{gp:10,gear:["Fine clothes","Lyceum uniform","Pouch","Writing kit (quill, ink, parchment and penknife)"]},
+ "tdcs_recovered-cultist":{gp:15,gear:["Vestments","Holy Symbol","Common clothes","Pouch"]},
+ "open5e_con-artist":{gp:15,gear:["Fine clothes","Disguise Kit","Pouch"],pick:[["con","Tools for your typical con",["Colored-water bottles","Weighted dice","Marked cards","Imitation noble seal"]]],manual:"Examples only; agree other con props with the DM."}
+};
+function legacySupplementKit(ed,bg){
+ if(!legacySupplementBackground(ed,bg))return null;
+ return LEGACY_SUPPLEMENT_KITS[HB_BG[bg].id.slice(5)]||null;
+}
+function legacyKitPending(c){
+ const origin=backgroundKitOrigin(edOf(c),c.bg);
+ return !!(origin&&c.backgroundEquipmentOrigin===origin&&!c.importedFrom&&!c.backgroundEquipmentClaimed&&!c.bgGold50);
+}
+function legacyKitOptions(c,type){
+ if(Array.isArray(type))return type;
+ if(type==="artisan")return ARTISAN;
+ if(type==="instrument")return INSTRUMENTS;
+ if(type==="gaming")return ["Dice Set","Dragonchess Set","Playing Card Set","Three-Dragon Ante Set"];
+ if(type==="artisanOrInstrument")return [...ARTISAN,...INSTRUMENTS];
+ if(type==="bottles")return ["1","2","3","4"];
+ if(type==="formerWeapon"){const w=eqGear("2014","Shortsword");return ["Dagger","Quarterstaff",...(w&&eqProficient(c,w)?["Shortsword"]:[])];}
+ return [];
+}
 function legacySupplementRules(c){
   const ed=edOf(c),B=legacySupplementBackground(ed,c.bg);if(!B)return null;
   const H=HB_BG[c.bg],rules=[],add=(id,label,count,options,effect)=>rules.push({id,label,count,options:[...new Set(options)],effect,rules:"Select the source-defined "+label.toLowerCase()+". Campaign-specific alternatives require DM review.",key:JSON.stringify(["background",ed,H.src,H.id,id])});
   const groups={artisan:["Artisan’s tool proficiency",ARTISAN],instrument:["Musical instrument proficiency",INSTRUMENTS],gaming:["Gaming set proficiency",["Dice Set","Dragonchess Set","Playing Card Set","Three-Dragon Ante Set"]],artisanOrInstrument:["Artisan’s tool or musical instrument proficiency",[...ARTISAN,...INSTRUMENTS]],syndicate:["Syndicate tool proficiency",["Thieves' tools","Forgery Kit","Disguise Kit"]],anyTool:["Tool proficiency",LEGACY_GITH_TOOLS]};
   for(const [id,count] of B.choices||[]){const [label,options]=groups[id];add(id,label,count,options,"tool");}
   if(B.languages){const fixed=new Set([...fixedLegacyLanguages(c),...recordedOriginLanguages(c,"Legacy extra language"),...(B.fixedLang||[])]);add("language","Background language",B.languages,FEATURE_CHOICE_LANGUAGES.filter(n=>!fixed.has(n)),"language");}
+  const kit=legacySupplementKit(ed,c.bg);
+  if(kit&&legacyKitPending(c)){
+    for(const [id,label,type] of kit.pick||[]){
+      add("kit-"+id,label,1,legacyKitOptions(c,type),"detail");
+      rules[rules.length-1].rules=type==="bottles"?"Roll one d4 at the table and select the actual result. Confirm bottle material with the DM.":"Choose the starting item; this grants equipment, not proficiency.";
+    }
+  }
   return rules;
 }
 function backgroundStructuredRecord(ed,bg){
@@ -898,10 +950,15 @@ function backgroundSelectionValues(c,q) {
   if(Array.isArray(raw))for(const v of raw){const x=backgroundSelectionValue(q,v),k=x.toLowerCase();if(x&&!seen.has(k)){seen.add(k);values.push(x);}}
   return values.slice(0,q.count);
 }
+function backgroundChoiceLocked(c,q){
+  if(!c.backgroundEquipmentClaimed)return false;
+  const legacy=legacySupplementKit(edOf(c),c.bg);
+  return !!(q.equipment||q.coverChoice||q.id?.startsWith("kit-")||(q.effect==="tool"&&(legacy?(legacy.linked||[]).includes(q.id):backgroundKitOrigin(edOf(c),c.bg))));
+}
 function backgroundSelectionChange(c,key,value,remove=false) {
   const q=backgroundSelectionRules(c).find(x=>x.key===key);
   if(!q)return false;
-  if((q.equipment||q.coverChoice||q.id?.startsWith("kit-")||(q.effect==="tool"&&backgroundKitOrigin(edOf(c),c.bg)))&&c.backgroundEquipmentClaimed)return false;
+  if(backgroundChoiceLocked(c,q))return false;
   value=backgroundSelectionValue(q,value);if(!value)return false;
   const have=backgroundSelectionValues(c,q), same=x=>x.toLowerCase()===value.toLowerCase();
   if(!remove&&(have.some(same)||have.length>=q.count))return false;
@@ -919,6 +976,7 @@ function backgroundSelectionEffects(c) {
 // A newly forged character gets a single source-bound starting-equipment entitlement.
 // Never grant retroactively to imported or preexisting characters; never regrant on level changes.
 function backgroundKitOrigin(ed,bg){
+  if(legacySupplementKit(ed,bg))return JSON.stringify([ed,HB_BG[bg].src,HB_BG[bg].id,"legacy-selected-kit"]);
   const record=backgroundStructuredRecord(ed,bg),B=record&&bgInfo(ed,bg);
   if(!B)return "";
   const patterns=["artisan's tools","musical instrument","gaming set"];
@@ -928,7 +986,20 @@ function backgroundEquipmentPlan(c) {
   const bg=HB_BG[c.bg],ed=edOf(c);
   const selectedOrigin=backgroundKitOrigin(ed,c.bg);
   if(selectedOrigin&&c.backgroundEquipmentOrigin===selectedOrigin&&!c.importedFrom&&!c.backgroundEquipmentClaimed&&!c.bgGold50){
-    const B=bgInfo(ed,c.bg),rules=backgroundSelectionRules(c),gear=[];
+    const legacy=legacySupplementKit(ed,c.bg),rules=backgroundSelectionRules(c);
+    if(legacy){
+      const gear=legacy.gear.slice();
+      for(const id of legacy.linked||[]){
+        const q=rules.find(r=>r.id===id&&r.effect==="tool"),v=q&&backgroundSelectionValues(c,q)[0];if(!v)return {ready:false};
+        gear.push(v);
+      }
+      for(const [id,label,type] of legacy.pick||[]){
+        const q=rules.find(r=>r.id==="kit-"+id),v=q&&backgroundSelectionValues(c,q)[0];if(!v)return {ready:false};
+        gear.push(type==="bottles"?v+" perfume bottles":v);
+      }
+      return {ready:true,gear,coins:{cp:0,sp:0,ep:0,gp:legacy.gp,pp:0},origin:selectedOrigin};
+    }
+    const B=bgInfo(ed,c.bg),gear=[];
     for(const n of B.gear||[]){
       const id=({"artisan's tools":"artisan","musical instrument":"instrument","gaming set":"gaming"})[featTrainingName(n)];
       if(!id){gear.push(n);continue;}
@@ -966,13 +1037,14 @@ function backgroundEquipmentClaim(c) {
 function backgroundEquipmentHTML(c) {
   const plan=backgroundEquipmentPlan(c);
   if(!plan)return "";
-  return plan.ready?'<button type="button" class="btn sm" data-bgkit>Claim background starting equipment (once)</button>':'<p class="hint">Finish the equipment choices before claiming the background starting kit.</p>';
+  const note=legacySupplementKit(edOf(c),c.bg)?.manual;
+  return (plan.ready?'<button type="button" class="btn sm" data-bgkit>Claim background starting equipment (once)</button>':'<p class="hint">Finish the equipment choices before claiming the background starting kit.</p>')+(note?'<p class="hint">'+esc(note)+'</p>':'');
 }
 
 function backgroundSelectionsHTML(c) {
   const rules=backgroundSelectionRules(c),claim=backgroundEquipmentHTML(c);if(!rules.length&&!claim)return "";
   return '<div class="sec"><div class="sec-h"><h3>Background choices</h3></div>'+rules.map(q=>{
-    const have=backgroundSelectionValues(c,q), key=esc(q.key),locked=!!((q.equipment||q.coverChoice||q.id?.startsWith("kit-")||(q.effect==="tool"&&backgroundKitOrigin(edOf(c),c.bg)))&&c.backgroundEquipmentClaimed);
+    const have=backgroundSelectionValues(c,q), key=esc(q.key),locked=backgroundChoiceLocked(c,q);
     return '<div class="choice"><span class="lbl">'+esc(q.label)+' ('+have.length+'/'+q.count+')</span><p class="hint">'+esc(q.rules)+'</p>'+
       have.map(v=>'<span class="tag gold">'+esc(v)+(locked?'':'<button type="button" class="icon-btn" data-bgchoice-remove="'+key+'" data-bgchoice-value="'+esc(v)+'" aria-label="Remove '+esc(v)+'">✕</button>')+'</span>').join("")+
       (!locked&&have.length<q.count?(q.open?'<input type="text" maxlength="80" data-bgchoice="'+key+'" aria-label="'+esc(q.label)+'" placeholder="Enter a campaign-approved language">':'<select data-bgchoice="'+key+'" aria-label="'+esc(q.label)+'"><option value="">Choose…</option>'+q.options.filter(v=>!have.includes(v)).map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join("")+'</select>'):'')+'</div>';

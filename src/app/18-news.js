@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-legacy-supplement-kits", date: "2026-11-29", title: "Legacy supplemental starting equipment", go: "roster", items: [
+    "24 legacy backgrounds have structured kits, starting gold and equipment choices instead of comma-split prose.",
+    "New characters claim their background kit once; existing and imported characters are not retroactively given items."] },
   { id: "2026-11-29-monster-boss-resources", date: "2026-11-29", title: "Monster resource tracking", go: "tracker", items: [
     "Boss configuration can seed explicit spell slots, daily uses, recharge powers and named legendary action costs from resolved monster stat blocks.",
     "Track recharge rolls and legendary action budgets in the fight window; mythic and regional text is retained when present in monster details. Review source-specific exceptions manually."] },

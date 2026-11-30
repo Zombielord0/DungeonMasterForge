@@ -76,10 +76,10 @@ function bgInfo(ed, name) {
       if (ed !== H.ed) return null;
       return {sk:H.skills, tools:H.tools, lang:H.lang, gear:H.gearItems.slice(), gp:H.gp, startingCoins:H.startingCoins, coverGuilds:H.coverGuilds, feature:H.feature, choices:H.choices, spellListExtensions:H.spellListExtensions||[], deferStartingEquipment:H.deferStartingEquipment===true, equipmentOrigin:JSON.stringify([ed,H.src,H.recoveryId]), hb:true};
     }
-    const legacy=legacySupplementBackground(ed,name);
+    const legacy=legacySupplementBackground(ed,name),legacyKit=legacySupplementKit(ed,name);
     const revisedBook = ed === "2024" && H.book && H.ed === "2024";
     return { sk: BACKGROUNDS[name] || [], tools: revisedBook ? H.tools || "" : legacy?.tools?.join(", ")||"", lang: legacy?.fixedLang?.join(", ")||"",
-      gear: H.gear ? String(H.gear).split(/,\s*/).filter(Boolean) : [], gp: revisedBook ? +H.gp || 0 : 0,
+      gear: legacyKit?[...legacyKit.gear,...(legacyKit.pick||[]).map(([,label])=>label+" (choose)"),...(legacyKit.linked||[]).map(()=> "Equipment matching tool proficiency")]:H.gear ? String(H.gear).split(/,\s*/).filter(Boolean) : [], gp: legacyKit?legacyKit.gp:revisedBook ? +H.gp || 0 : 0,
       feat: ed === "2024" && H.feat && featInfo("2024", H.feat) ? H.feat : "", fnote:revisedBook?H.fnote||"":"", featChoice:revisedBook?H.featChoice||"": "",
       ab: revisedBook && H.ab?.length === 3 ? H.ab : null, hb: !revisedBook };
   }

@@ -2585,6 +2585,23 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(phase4LegacySupplementBackgroundAudit))assert.ok(value,"Phase 4 legacy supplemental background "+key);
     console.log("PASS Phase 4 supplemental background tool and language grants");
+    const phase4SupplementKitAudit=await page.evaluate(()=>{
+      const make=bg=>{const c=pcEnsure(generateCharacter({seed:"PHASE4-LEGACY-KIT",ed:"2014",race:"Human",sub:"none",cls:"Fighter",bg,level:1,bonus:"fixed"}));pcInvUpgrade(c);return c;};
+      const c=make("Innkeeper"),origin=backgroundKitOrigin("2014",c.bg),before=c.coins.gp||0;
+      const pending=c.backgroundEquipmentOrigin===origin&&backgroundEquipmentPlan(c)?.ready===false;
+      const rules=backgroundSelectionRules(c),tool=rules.find(q=>q.id==="kit-utensils"),weapon=rules.find(q=>q.id==="kit-weapon");
+      const selected=backgroundSelectionChange(c,tool.key,"Cook's utensils")&&backgroundSelectionChange(c,weapon.key,"Dagger");
+      const plan=backgroundEquipmentPlan(c),exact=plan.ready&&plan.coins.gp===20&&plan.gear.includes("Cook's utensils")&&plan.gear.includes("Dagger");
+      const claimed=backgroundEquipmentClaim(c)&&c.coins.gp===before+20&&!backgroundEquipmentClaim(c)&&!backgroundSelectionChange(c,tool.key,"Cook's utensils",true);
+      const imported=make("Destined");imported.importedFrom="test";const importGate=!backgroundEquipmentPlan(imported);
+      const older=make("Gamekeeper");delete older.backgroundEquipmentOrigin;const olderGate=!backgroundEquipmentPlan(older);
+      const synd=make("Crime Syndicate Member"),q=backgroundSelectionRules(synd).find(r=>r.id==="syndicate");
+      const linked=!backgroundEquipmentPlan(synd).ready&&backgroundSelectionChange(synd,q.key,"Forgery Kit")&&backgroundEquipmentPlan(synd).gear.includes("Forgery Kit")&&backgroundEquipmentClaim(synd)&&!backgroundSelectionChange(synd,q.key,"Forgery Kit",true);
+      const rebuilt=c.backgroundEquipmentClaimed;pcLevelTo(c,2);const persist=c.backgroundEquipmentClaimed===rebuilt&&!backgroundEquipmentClaim(c);
+      return {pending,selected,exact,claimed,importGate,olderGate,linked,persist};
+    });
+    for(const [key,value] of Object.entries(phase4SupplementKitAudit))assert.ok(value,"Phase 4 supplemental equipment "+key);
+    console.log("PASS Phase 4 legacy supplemental starting equipment claims");
     const phase4SourcePrerequisiteAudit=await page.evaluate(()=>{
       const build=(cls,ed="2024")=>pcEnsure(generateCharacter({seed:"PHASE4-SOURCE-PREREQ",ed,race:"Human",sub:"none",cls,bg:ed==="2024"?"Soldier":"Soldier",level:4,subclass:"none",bonus:"fixed"}));
       const fighter=build("Fighter"),wizard=build("Wizard"),warlock=build("Warlock"),legacy=build("Fighter","2014");
