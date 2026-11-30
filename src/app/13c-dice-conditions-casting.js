@@ -292,6 +292,11 @@ function pcFellUnconscious(c){
   if(c.conc){notes.push(`concentration on ${c.conc.spell} ends`);delete c.conc;delete c.concCheck;}
   return notes;
 }
+// 2014 has no damage-based concentration DC ceiling; revised rules cap it at 30.
+function concentrationDamageDC(ed,dmg){
+  const dc=Math.max(10,Math.floor(dmg/2));
+  return ed==="2024"?Math.min(30,dc):dc;
+}
 function pcDamaged(c, dmg, wasZero, excess=0) {
   const notes = [];
   if (!dmg) return notes;
@@ -316,7 +321,7 @@ function pcDamaged(c, dmg, wasZero, excess=0) {
   }
   if(c.conc&&(+c.hpCur>0||c.samuraiDeathTurn)){
     if(edOf(c)==="2024"&&classFeatureLevel(c,"Ranger")>=13&&String(c.conc.spell).replaceAll("’","\x27").toLowerCase()==="hunter\x27s mark")notes.push("Relentless Hunter: damage cannot break Concentration on Hunter’s Mark");
-    else {const dc=Math.min(edOf(c)==="2024"?30:99,Math.max(10,Math.floor(dmg/2)));c.concCheck=dc;notes.push(`concentration save needed (CON, DC ${dc})`);}
+    else {const dc=concentrationDamageDC(edOf(c),dmg);c.concCheck=dc;notes.push(`concentration save needed (CON, DC ${dc})`);}
   }
   return notes;
 }
