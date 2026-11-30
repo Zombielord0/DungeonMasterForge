@@ -201,6 +201,28 @@ const server = http.createServer((req, res) => {
     });
     check("derived grant entries separate same-name spell printings and unresolved references",derivedGrants.distinct&&derivedGrants.reference,JSON.stringify(derivedGrants));
     check("derived grant owners and free resources survive serialization without duplicate sources",derivedGrants.independent&&derivedGrants.resources&&derivedGrants.filtered,JSON.stringify(derivedGrants));
+    const constrainedGrants=await p.evaluate(()=>{
+      spLoad();
+      const names=[["Catapult",1,6],["Frostbite",0,5],["Power Word Pain",7,4],["Thunderclap",0,3]];
+      const actual=names.map(([name,official,third])=>{
+        const row=constrainedGrantSpell("2014",name,official,"xge");
+        const other=constrainedGrantSpell("2014",name,third,"deepm");
+        return {name,official:row?.src==="xge"&&row.l===official,third:other?.src==="deepm"&&other.l===third,wrong:constrainedGrantSpell("2014",name,official,"deepm")===null};
+      });
+      const rows=SP.data["2014"],a={n:"Level contract test",l:2,src:"test-a"},b={...a,src:"test-b"};
+      rows.push(a,b,{...a,hb:true});
+      try{
+        return {actual,ambiguous:constrainedGrantSpell("2014",a.n,2)===null,
+          exact:constrainedGrantSpell("2014",a.n,2,"test-a")===a,
+          absent:constrainedGrantSpell("2014",a.n,1)===null,
+          edition:constrainedGrantSpell("2024",a.n,2)===null,
+          shape:constrainedGrantSpell("2014","Shape Water",0,"xge")?.src==="xge"};
+      }finally{rows.splice(-3);}
+    });
+    check("declared grant source and level disambiguate four actual spell collisions",constrainedGrants.actual.every(x=>x.official&&x.third&&x.wrong),JSON.stringify(constrainedGrants));
+    check("ambiguous, absent and wrong-edition automatic printings are not substituted",constrainedGrants.ambiguous&&constrainedGrants.exact&&constrainedGrants.absent&&constrainedGrants.edition,JSON.stringify(constrainedGrants));
+    check("legacy Shape Water source binding resolves only its indexed cantrip",constrainedGrants.shape);
+
     const sec = await p.evaluate(() => { const s = document.querySelector("#sec-spells"), a = document.querySelector("#sec-attacks"); return { slots: !!(s && s.querySelector(".slots [data-use]")), dc: !!(s && /Spell save DC/.test(s.textContent)), browse: !!(s && s.querySelector("[data-spells]")), atkSlots: !!(a && a.querySelector(".slots")), atkTitle: a && a.querySelector("h3").textContent }; });
     check("the slot tracker, spell DC and Browse are in the Spells box", sec.slots && sec.dc && sec.browse, JSON.stringify(sec));
     check("the Attacks box keeps just attacks", !sec.atkSlots && sec.atkTitle === "Attacks", JSON.stringify(sec));
