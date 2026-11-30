@@ -141,7 +141,7 @@ const W = "#fightWin";
       await st(i=>{const pc=PCS.roster.find(x=>x.id===i.pcId);return !pc.conc&&!pc.concCheck&&!pendingConcentrationChecks(pc).length;})&&!(await enc()).prompts.some(x=>x.type==="pcconc"));
     await p.click(`${W} [data-ea="undo"]`);await p.waitForTimeout(250);
     check("undo a failed concentration save restores the spell and its outstanding check",
-      await st(i=>{const pc=PCS.roster.find(x=>x.id===i.pcId);return pc.conc?.spell==="Bless"&&pendingConcentrationChecks(pc)[0]?.id===queued[2].id;}) &&
+      await p.evaluate(({pcId,expected})=>{const pc=PCS.roster.find(x=>x.id===pcId);return pc.conc?.spell==="Bless"&&pendingConcentrationChecks(pc)[0]?.id===expected;},{pcId:ids.pcId,expected:queued[2].id}) &&
       (await enc()).prompts.some(x=>x.type==="pcconc"&&x.checkId===queued[2].id));
     await p.click(`${W} [data-fp="fail"]`);await p.waitForTimeout(200);
     // A new spell on the sheet must not be overwritten by undoing the previous failure.

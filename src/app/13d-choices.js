@@ -790,7 +790,8 @@ function featSpellChoiceKeys(c, name) {
   }
   const selected = (c.bonusFeats || []).some(f => f.n === name && f.a)
     || Object.entries(c.asiPicks || {}).some(([level, f]) => +level <= c.level && f?.feat === name && ["int", "wis", "cha"].some(a => f[a]));
-  return [...(selected || key === "Spell Sniper" ? [] : ["Feat casting ability: " + key]), "Feat spells: " + key];
+  const abilityKey="Feat casting ability: "+key,spellChoiceKey="Feat spells: "+key;
+  return [...(selected||key==="Spell Sniper"||!CHOICES[abilityKey]?[]:[abilityKey]),...(CHOICES[spellChoiceKey]?[spellChoiceKey]:[])];
 }
 function featSpellChoicesHTML(c, name) {
   return name === "Magic Initiate" ? miHTML(c) : featSpellChoiceKeys(c, name).map(key => choiceHTML(c, key)).join("");
@@ -1119,8 +1120,10 @@ function characterReadiness(c) {
   const checks = [];
   const lineage=tomeRequiredLineage(c);if(lineage&&!lineage.valid)checks.push(["Species · Select a valid "+lineage.label+" (review character creation or import)",""]);
   const addChoice = (feat, key) => {
-    const rule = featRepeatChoiceRule(c,key)||CHOICES[key], options = rule?.opts(c) || [];
-    if (rule&&!rule.optional&&options.length && new Set(choiceOf(c, key).filter(id => options.some(([value]) => id === value))).size < rule.n(c)) {
+    const rule = featRepeatChoiceRule(c,key)||CHOICES[key];
+    if(!rule){checks.push([feat+" · Missing choice definition: "+key,""]);return;}
+    const options=rule.opts(c)||[];
+    if (!rule.optional&&options.length && new Set(choiceOf(c, key).filter(id => options.some(([value]) => id === value))).size < rule.n(c)) {
       checks.push([feat + " · " + rule.label, `[data-choice="${CSS.escape(key)}"]`]);
     }
   };

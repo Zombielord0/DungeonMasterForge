@@ -2519,9 +2519,21 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(phase4ContextFeatAudit))assert.ok(value,"Phase 4 contextual feat "+key);
     console.log("PASS Phase 4 Poisoner, Actor, Skulker, Mage Slayer and Spell Sniper controls");
+    const phase4ReadinessRegression=await page.evaluate(()=>{
+      const c=pcEnsure(generateCharacter({seed:"PHASE4-READINESS-REGRESSION",ed:"2024",race:"Human",cls:"Wizard",bg:"Soldier",level:4,bonus:"fixed"}));
+      c.feats.push({f:"Feat: Telekinetic"},{f:"Feat: Telepathic"});
+      const keys=["Telekinetic","Telepathic"].flatMap(n=>featSpellChoiceKeys(c,n));
+      const choices=keys.every(k=>!!CHOICES[k])&&!keys.some(k=>k.startsWith("Feat spells:"));
+      const readiness=Array.isArray(characterReadiness(c));
+      const armor=["2014","2024"].every(ed=>{const a=eqGear(ed,"Half Plate");return !!a&&armorKind(a)==="medium"&&/half.?plate/i.test(a.n);});
+      const unknown=eqProficient(c,null)===false&&mediumArmorMasterFormula(c,null,{base:15,dex:true,cap:2}).cap===2;
+      return {choices,readiness,armor,unknown};
+    });
+    for(const [key,value] of Object.entries(phase4ReadinessRegression))assert.ok(value,"Phase 4 readiness regression "+key);
     const phase4TrainingFeatAudit=await page.evaluate(()=>{
       const build=ed=>pcEnsure(generateCharacter({seed:"PHASE4-TRAINING",ed,race:"Human",sub:"none",cls:"Wizard",bg:"Soldier",level:4,subclass:"none",bonus:"fixed"}));
       const c=build("2024"),old=build("2014"),sword=eqGear("2024","Longsword"),dagger=eqGear("2024","Dagger"),armor=eqGear("2024","Half Plate");
+      if(!sword||!dagger||!armor)throw Error("Missing training gear fixtures: "+JSON.stringify({sword:!!sword,dagger:!!dagger,armor:!!armor}));
       const baseline=!eqProficient(c,sword);
       c.feats.push(...["Lightly Armored","Moderately Armored","Heavily Armored","Medium Armor Master","Martial Weapon Training","Weapon Master"].map(n=>({f:"Feat: "+n})));
       const training=["light","medium","heavy","shield"].every(k=>armorTraining(c).has(k))&&eqProficient(c,sword)&&profInfo(c).weapons.some(n=>n.includes("Martial weapons (feat)"));

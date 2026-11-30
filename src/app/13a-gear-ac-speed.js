@@ -165,7 +165,7 @@ function eqGear(ed, name) {
   const alias = { "shield wooden": "shield", "bolt": "bolt crossbow", "knive small":"knife small", "knife small":"knife small" };
   const ks2 = eqKey(k.split(" ").map(eqSing2).join(" "));
   // Equivalent gear only. Never silently choose an arbitrary focus or equate a unique trinket.
-  const equivalent = {"pen":["Ink pen"],"costume":["Costume","Clothes, costume"],"clothes common dark":["Common Clothes","Clothes, common"],"hooded iron lantern wrought":["Lantern, hooded"]};
+  const equivalent = {"pen":["Ink pen"],"costume":["Costume","Clothes, costume"],"clothes common dark":["Common Clothes","Clothes, common"],"hooded iron lantern wrought":["Lantern, hooded"],"half plate":["Half Plate Armor","Half-Plate Armor"]};
   return L.find(x => eqKey(x.n) === k) || (equivalent[k]||[]).map(n=>L.find(x=>eqKey(x.n)===eqKey(n))).find(Boolean) || L.find(x => eqKey(x.n) === ks) || L.find(x => eqKey(x.n) === ks2) || L.find(x => eqKey(x.n.split(/\s+/).map(eqSing).join(" ")) === ks)
     || (alias[ks] ? L.find(x => [alias[ks], eqSing(alias[ks])].includes(eqKey(x.n.split(/\s+/).map(eqSing).join(" ")))) : null) || null;
 }
@@ -217,6 +217,7 @@ function eqWeaponOf(i, ed) {
 /* subclasses that give martial weapon proficiency (2014 Tempest and War Domains, the College of Valor) (owner's Tempest cleric, 2026-11-26) */
 const SUB_MARTIAL = [["Tempest Domain", 1], ["War Domain", 1], ["College of Valor", 3]];
 function eqProficient(c, w) {
+  if(!w||typeof w.cat!=="string"||typeof w.n!=="string")return false;
   if (/^Simple/.test(w.cat) || w.cat === "Arcane Foci") return true;
   const name=w.n.toLowerCase()==="crossbow, hand"?"hand crossbow":w.n.toLowerCase();
   if(speciesWeaponTraining(c).some(weapon=>weapon.toLowerCase()===name))return true;
@@ -341,7 +342,7 @@ function eqArmorBonus(i, ed) {
   return named || Object.entries(ARMOR_MAGIC).reduce((v, [k, b]) => t.includes(k) ? b : v, 0);
 }
 function mediumArmorMasterFormula(c,armor,formula){
-  if(formula?.dex&&formula.cap===2&&armorKind(armor)==="medium"&&+c.scores.dex>=16&&featTaken(c,"Medium Armor Master"))return {...formula,cap:3};
+  if(armor&&formula?.dex&&formula.cap===2&&armorKind(armor)==="medium"&&+c.scores.dex>=16&&featTaken(c,"Medium Armor Master"))return {...formula,cap:3};
   return formula;
 }
 function pcAC(c) {
