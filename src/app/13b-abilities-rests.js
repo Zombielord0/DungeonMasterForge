@@ -1589,6 +1589,8 @@ function pcAbilities(c) {
     if(feat==="Tavern Brawler"&&ed==="2024"&&!c.originBrawlerPushUsed)add("Tavern Brawler push","On unarmed hit","Confirm damage from an unarmed strike in your Attack action on your turn; push that target 5 ft. Once per turn.",null,"Feat");
     if(feat==="Tavern Brawler"&&ed==="2024"&&c.originBrawlerPushUsed)add("Reset Tavern Brawler turn","Next turn","Confirm a new turn.",null,"Feat");
     if(feat==="Lucky"&&ed==="2024"&&c.originLuckyNext)add("Cancel Lucky roll","Before roll","Cancel the queued advantage without spending a Luck point.",null,"Feat");
+    if(ed==="2024"&&feat==="Healer"&&!c.death?.dead&&!COND_INCAP.some(k=>condOn(c,k)))add("Battle Medic","Utilize action","Use one healer’s kit charge; a willing touched character spends one Hit Die. Heal the die roll plus your proficiency bonus. Healing Rerolls may reroll a 1 once.",null,"Feat · Healer");
+    if(ed==="2024"&&feat==="Musician"&&originSongRemaining(c)>0&&!c.death?.dead&&!COND_INCAP.some(k=>condOn(c,k)))add("Encouraging Song","After a rest","Grant Heroic Inspiration to up to "+originSongRemaining(c)+" more distinct allies who hear you play an instrument you are proficient with. Confirm performance and hearing.",null,"Feat · Musician");
     const text = featDesc("Feat: " + feat, c);
     if (text) add(feat === "Lucky" ? "Lucky (feat)" : feat, feat === "Lucky" ? "On a roll" : "Feat", text, feat === "Lucky" ? "luckfeat" : null);
   }
@@ -2419,6 +2421,9 @@ function tomeBiteAttack(c,label){
   return "Bite attack: "+(result.fail?"automatic failure":result.total)+". Resolve the attack against the target's AC, then use the Bite damage roll on the sheet.";
 }
 const ACT = {
+  "Battle Medic":{kind:"instant",dialog:c=>originSupportDialog(c,"medic")},
+  "Encouraging Song":{kind:"instant",dialog:c=>originSupportDialog(c,"song")},
+
   "Reset Savage Attacker turn":{kind:"instant",choices:[["confirm","Confirm a new turn"]],use:c=>{delete c.originSavageUsed;return "Savage Attacker reset."}},
   "Tavern Brawler push":{kind:"instant",choices:[["confirm","Confirm qualifying unarmed hit on your turn"]],use:c=>{c.originBrawlerPushUsed=true;return "Push the target 5 feet away; resolve position at the table."}},
   "Reset Tavern Brawler turn":{kind:"instant",choices:[["confirm","Confirm a new turn"]],use:c=>{delete c.originBrawlerPushUsed;return "Tavern Brawler reset."}},
@@ -3177,7 +3182,57 @@ function wowDamageDialog(c,mode){
   ACTX.c=c;ACTX.wowDamageMode=mode;
   actDialog(`<h3 id="actTitle">${mode==="fall"?"Bouncy":"Nose for Trouble"}</h3><label>Incoming damage<input id="wowDamageAmount" type="number" min="1" step="1" value="10"></label><p class="hint">${mode==="fall"?"Only bludgeoning damage from falling. Calculate before applying damage.":"Only for external damage. Confirming consumes the first-damage reduction."}</p><button class="btn" type="button" data-actclose>Close</button> <button class="btn primary" type="button" data-wow-damage-calc>Calculate</button><p role="status" data-wow-damage-result></p>`);
 }
+function originSupportEligible(c,feat){
+  return edOf(c)==="2024"&&featTaken(c,feat)&&!c.death?.dead&&!COND_INCAP.some(k=>condOn(c,k));
+}
+function originHealerKits(c){
+  return (c.inv||[]).filter(i=>/^healer['’]s kit$/i.test(String(i.n||"").trim())&&Number.isSafeInteger(+i.qty)&&+i.qty>0);
+}
+function originKitCharges(i){
+  const used=Number.isSafeInteger(i.healerKitUsed)&&i.healerKitUsed>=0&&i.healerKitUsed<10?i.healerKitUsed:0;
+  return Math.max(0,10*(+i.qty||0)-used);
+}
+function originSpendKit(i){
+  if(originKitCharges(i)<1)return false;
+  i.healerKitUsed=10*(+i.qty)-originKitCharges(i)+1;
+  if(i.healerKitUsed===10){i.qty--;delete i.healerKitUsed;}
+  return true;
+}
+function originBattleMedic(c,target,kitId,confirmed,rng=Math.random){
+  if(!confirmed||!originSupportEligible(c,"Healer")||!target||target.death?.dead||darakhulHungerBlocked(target))return {ok:false,msg:"Confirm an eligible willing touched creature and your Utilize action."};
+  const kit=originHealerKits(c).find(i=>i.id===kitId),hd=pcResources(target).find(r=>r.key==="hd");
+  if(!kit||!hd||resLeft(target,hd)<1||![6,8,10,12].includes(+target.hd))return {ok:false,msg:"A healer’s kit charge and an available target Hit Die are required."};
+  const roll=originDamageDice("1d"+target.hd,true,rng);
+  if(!originSpendKit(kit))return {ok:false,msg:"No healer’s kit charges remain."};
+  target.used||={};target.used.hd=(+target.used.hd||0)+1;
+  const healed=healSelf(target,Math.max(0,roll.total+c.prof));
+  return {ok:true,msg:target.name+" regains "+healed+" HP ("+roll.total+" + "+c.prof+" proficiency bonus); one Hit Die and kit charge spent.",healed};
+}
+function originSongRemaining(c){
+  if(!originSupportEligible(c,"Musician")||!Array.isArray(c.originSongRecipients))return 0;
+  return Math.max(0,c.prof-new Set(c.originSongRecipients).size);
+}
+function originEncouragingSong(c,target,confirmed){
+  if(!confirmed||!originSongRemaining(c)||!target||!target.id||target.id===c.id||target.death?.dead||target.heroicInspiration||c.originSongRecipients.includes(target.id))return {ok:false,msg:"Choose a distinct eligible ally without Heroic Inspiration and confirm they hear the proficient performance."};
+  target.heroicInspiration=true;c.originSongRecipients.push(target.id);
+  return {ok:true,msg:target.name+" gained Heroic Inspiration. "+originSongRemaining(c)+" recipient(s) remaining for this rest."};
+}
+function originSupportDialog(c,mode){
+  ACTX.c=c;ACTX.originSupportMode=mode;
+  const targets=actTargets(c).pcs.filter(p=>mode==="medic"||!p.self);
+  const kits=originHealerKits(c);
+  actDialog(`<h3 id="actTitle">${mode==="medic"?"Battle Medic":"Encouraging Song"}</h3><label>Target<select id="originSupportTarget">${targets.map(p=>`<option value="${esc(p.id)}">${esc(p.label)}</option>`).join("")}</select></label>${mode==="medic"?`<label>Healer’s kit<select id="originSupportKit">${kits.map(i=>`<option value="${esc(i.id)}">${esc(i.n)} · ${originKitCharges(i)} uses</option>`).join("")}</select></label>`:""}<label><input type="checkbox" id="originSupportConfirm"> ${mode==="medic"?"Confirm willing creature within reach and Utilize action":"Confirm an ally hears your performance on a proficient instrument at the end of this rest"}</label><p class="hint">${mode==="medic"?"Uses the target’s recorded Hit Die size; for mixed-class dice, confirm the die before applying or resolve manually.":"Grant inspiration only to eligible allies in the current party. Already inspired allies do not consume a selection."}</p><button class="btn" type="button" data-actclose>Close</button> <button class="btn primary" type="button" data-origin-support>Apply</button><p role="status" id="originSupportResult"></p>`);
+}
 function actDialogClick(e) {
+  if(e.target.closest("[data-origin-support]")){
+    const c=ACTX.c,id=$("#originSupportTarget").value,mode=ACTX.originSupportMode;
+    const allowed=actTargets(c).pcs.some(p=>p.id===id);
+    const target=allowed?(id==="pc:"+c.id?c:PCS.roster.find(p=>"pc:"+p.id===id)):null;
+    const confirmed=$("#originSupportConfirm").checked;
+    const r=mode==="medic"?originBattleMedic(c,target,$("#originSupportKit").value,confirmed):originEncouragingSong(c,target,confirmed);
+    if(r.ok){pcPersist();actClose();toast(r.msg);}else $("#originSupportResult").textContent=r.msg;
+    return;
+  }
   if(e.target.closest("[data-wow-damage-calc]")){
     const n=Number($("#wowDamageAmount").value),c=ACTX.c,fall=ACTX.wowDamageMode==="fall";
     if(!Number.isInteger(n)||n<1||(!fall&&!c.wowNoseReady)){$("[data-wow-damage-result]").textContent="Enter positive damage and confirm the feature is available.";return;}

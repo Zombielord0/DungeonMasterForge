@@ -2342,6 +2342,24 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(phase4OriginCombatAudit))assert.ok(value,"Phase 4 Origin combat "+key);
     console.log("PASS Phase 4 Origin combat feat dice, resource and turn restrictions");
+    const phase4SupportAudit=await page.evaluate(()=>{
+      const build=bg=>pcEnsure(generateCharacter({seed:"PHASE4-SUPPORT",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg,level:5,subclass:"none",bonus:"fixed"}));
+      const healer=build("Hermit"),musician=build("Entertainer"),target=build("Soldier");target.id="support-target";
+      healer.inv=[{id:"kit",n:"Healer's Kit",qty:1}];target.hpCur=1;target.used={hd:0};
+      const deny=!originBattleMedic(healer,target,"kit",false).ok&&target.used.hd===0;
+      const rolls=[0,.5];const result=originBattleMedic(healer,target,"kit",true,()=>rolls.shift());
+      const medic=result.ok&&target.used.hd===1&&result.healed===Math.floor(target.hd/2)+1+healer.prof&&originKitCharges(healer.inv[0])===9;
+      pcRest(healer,"long");const noRefill=originKitCharges(healer.inv[0])===9;
+      healer.inv[0].healerKitUsed=9;originSpendKit(healer.inv[0]);const empty=healer.inv[0].qty===0&&!originBattleMedic(healer,target,"kit",true).ok;
+      const before=originSongRemaining(musician)===0;pcRest(musician,"short");delete target.heroicInspiration;
+      const song=originEncouragingSong(musician,target,true).ok&&target.heroicInspiration&&originSongRemaining(musician)===musician.prof-1;
+      delete target.heroicInspiration;const duplicate=!originEncouragingSong(musician,target,true).ok;
+      const copy=pcEnsure(JSON.parse(JSON.stringify(musician)));const persist=originSongRemaining(copy)===musician.prof-1;
+      pcRest(copy,"long");const recharge=originSongRemaining(copy)===copy.prof;
+      return {deny,medic,noRefill,empty,before,song,duplicate,persist,recharge,isolated:!originBattleMedic(target,healer,"kit",true).ok};
+    });
+    for(const [key,value] of Object.entries(phase4SupportAudit))assert.ok(value,"Phase 4 support "+key);
+    console.log("PASS Phase 4 Healer kit and Hit Dice consumption, Musician rest recipient limits");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

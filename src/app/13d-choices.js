@@ -963,6 +963,8 @@ function pcRest(c, kind) {
   endStarryForm(c);
   delete c.formHp;
   pcACApply(c);
+  if(edOf(c)==="2024"&&featTaken(c,"Musician")&&!c.death?.dead)c.originSongRecipients=[];
+  else delete c.originSongRecipients;
   return back;
 }
 function rcAttacksHTML(c) { const O = orderList(c, "attacks", c.attacks || [], a => a.name); return O.map(([a, key, i], at) => `<div class="enc atk-row" data-orow="attacks" data-okey="${esc(key)}" style="border-color:var(--gold)"><div>${atkLine(a)}</div><div class="atk-btns">${orderBtns("attacks", key, at, O.length)}${a.save ? "" : `<button type="button" class="btn sm" data-roll="atk:${i}" title="Roll to hit">🎲 ${sgn(a.hit)}${rollMark(c, "attack", a.ab, { tags: a.tags })}</button>`}<button type="button" class="btn sm" data-roll="dmg:${i}" title="Roll damage">🎲 ${esc(a.dmg)}</button>${savageAttackerEligible(c,a)?`<button type="button" class="btn sm" data-roll="savage:${i}" title="Confirmed weapon hit: roll weapon dice twice">Savage damage</button>`:""}</div></div>`).join(""); }
