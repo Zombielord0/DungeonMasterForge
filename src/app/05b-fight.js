@@ -114,9 +114,9 @@ function fightOnTurn(c, e, prevTurn, prevRound) {
 }
 /* damage to a foe that's concentrating */
 function fightOnFoeDamage(c, e, m, amount) {
-  if (!m.conc || !amount) return;
+  if (!m.conc || !Number.isFinite(+amount) || +amount <= 0) return;
   if (m.hp <= 0) { fightEndCast(c, e, m.conc.castId, `${m.name} is down`); return; }
-  const dc = Math.max(10, Math.floor(amount / 2));
+  const dc = concentrationDamageDC(normalizeSourceRules(c?.sourceRules)?.edition || "2024", amount);
   (e.prompts = e.prompts || []).push({ id: uid("fp"), type: "conc", who: "foe:" + m.id, castId: m.conc.castId, dc, text: `${m.name}: Concentration save (CON) DC ${dc} to keep ${m.conc.spell}` });
 }
 function fightReset(c, e) {
