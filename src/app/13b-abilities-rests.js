@@ -876,6 +876,7 @@ function gearRemoveIntegration(c,arm){
   delete arms[arm];c.tomeIntegratedArms=arms;pcRecompute(c);return "Integrated weapon removed using an action; it remains in your inventory.";
 }
 function syncSpeciesForm(c){
+  if(!revisedRavenloftSpecies(c,"hexblood")||c.rthwEerieToken?.viewing&&(c.death?.dead||COND_INCAP.some(key=>condOn(c,key))))delete c.rthwEerieToken;
   if(!revisedRavenloftSpecies(c,"lupin"))delete c.rthwPounceTurn;
   if(!tomeLineage(c,"mushroomfolk","Morel"))delete c.tomeCamouflage;
   if(!tomeLineage(c,"mushroomfolk","Favored"))delete c.tomeRestfulSporesUsed;
@@ -1077,6 +1078,7 @@ function pcResources(c) {
   const R = [], add = (key, name, max, recharge) => R.push({ key, name, max, recharge });
   if(tomeSpeciesTrait(c,"minotaur","Charge"))add("tomeCharge","Charge",Math.max(1,m.con),"long");
   if(revisedRavenloftSpecies(c,"reborn"))add("rthwPastLife","Knowledge from a Past Life",prof,"long");
+  if(revisedRavenloftSpecies(c,"hexblood"))add("rthwEerieToken","Eerie Token",1,"long");
   if(revisedRavenloftSpecies(c,"lupin"))add("rthwHowl","Howl",prof,"long");
   if(tomeSpeciesTrait(c,"satarre","Carrier of Rot"))add("tomeRot","Carrier of Rot",1,"short");
   if(tomeLineage(c,"mushroomfolk","Acid Cap"))add("tomeAcidSpores","Acid Spores",Math.max(1,m.con),"long");
@@ -1207,6 +1209,17 @@ function pcAbilities(c) {
   const ed = edOf(c), lv = c.level, m = c.mods, prof = c.prof, has = n => (c.feats || []).some(f => f.f === n), tr = n => (c.traits || []).includes(n); const CLV = k => classFeatureLevel(c, k), TLV = totalLv(c);
   const A = [], add = (name, when, text, res, src) => A.push({ name, when, text, res, src });
   runeKnightActions(c,add);
+  if(revisedRavenloftSpecies(c,"hexblood")){
+    const token=c.rthwEerieToken,canAct=!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key));
+    add("Eerie Token (status)","Passive",token?(token.viewing?"Remote viewing active; confirm the one-minute game duration. Ending it destroys the token.":"Token exists until the next long rest or destruction."):"No active token. Creation recharges on a long rest.",null,"Hexblood");
+    if(canAct&&!token)add("Create Eerie Token","Bonus action","Create one token. It permits distant messages and remote viewing until it is destroyed or you finish a long rest.","rthwEerieToken","Hexblood");
+    if(canAct&&token){
+      add("Distant Message","Magic action","Send up to 25 words telepathically to the token's holder or carrier within 10 miles; confirm range and relay the message at the table.",null,"Hexblood");
+      if(!token.viewing)add("Remote Viewing","Magic action","Within 10 miles, see and hear from the token for up to one minute while retaining your own senses. It ends on incapacitation, voluntary termination or elapsed duration; the token is then destroyed.",null,"Hexblood");
+      else add("End Remote Viewing","No action","Confirm that a minute has passed or end early. The token is destroyed.",null,"Hexblood");
+      add("Record token destroyed","Game-time record","Confirm destruction of the token; creation remains unavailable until a long rest.",null,"Hexblood");
+    }
+  }
   if(revisedRavenloftSpecies(c,"dhampir"))add("Spider Climb","Passive","Climbing speed equals your speed. "+(TLV>=3?"You can move along walls and ceilings without using your hands.":"Hands-free wall and ceiling movement unlocks at level 3."),null,"Dhampir");
   if(revisedRavenloftSpecies(c,"lupin")){
     add("Feral Pounce (passive)","Passive","Unarmed strikes deal slashing rather than bludgeoning damage.",null,"Lupin");
@@ -2306,6 +2319,11 @@ const ACT = {
     return "Treat the confirmed save as successful. Recover after "+c.efotaLethargyRests+" long rest(s).";
   }},
 
+  "Create Eerie Token":{kind:"instant",choices:[["create","Confirm creation using a bonus action"]],use:c=>{c.rthwEerieToken={viewing:false};return "Eerie Token created.";}},
+  "Distant Message":{kind:"instant",choices:[["confirm","Confirm token carrier within 10 miles and message of at most 25 words"]],use:()=> "Deliver the confirmed telepathic message at the table. The token remains active."},
+  "Remote Viewing":{kind:"instant",choices:[["confirm","Confirm token within 10 miles"]],use:c=>{c.rthwEerieToken.viewing=true;return "Remote viewing started. Confirm game time; end after one minute, voluntarily, or when incapacitated. Your normal senses remain available.";}},
+  "End Remote Viewing":{kind:"instant",choices:[["end","Confirm voluntary termination or one minute elapsed"]],use:c=>{delete c.rthwEerieToken;return "Remote viewing ended; the token is destroyed.";}},
+  "Record token destroyed":{kind:"instant",choices:[["destroyed","Confirm token destruction"]],use:c=>{delete c.rthwEerieToken;return "Token destroyed. Creation recharges on a long rest.";}},
   "Feral Pounce":{kind:"instant",choices:[["hit","Confirm qualifying Attack-action unarmed strike hit"]],use:c=>{c.rthwPounceTurn=true;return "Apply the strike damage and resolve a Shove. Feral Pounce is used for this turn.";}},
   "Begin next Feral Pounce turn":{kind:"instant",choices:[["next","Confirm your next turn"]],use:c=>{delete c.rthwPounceTurn;return "Feral Pounce is available again.";}},
   "Howl":{kind:"instant",choices:[["confirm","Confirm bonus action and chosen creatures within 15 ft"]],use:c=>{const dc=8+c.mods.con+c.prof;return "Wisdom save DC "+dc+". On failure, disadvantage on attacks and saves until the start of your next turn. Resolve each chosen creature separately.";}},

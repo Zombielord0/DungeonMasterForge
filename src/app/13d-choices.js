@@ -834,6 +834,7 @@ function pcRest(c, kind) {
   delete c.dragonPresencePending; delete c.dragonFuryPending;
   delete c.shamanTotem; // its one-minute duration cannot survive either rest
   delete c.runeKnightEffects;
+  if(kind==="long"||c.rthwEerieToken?.viewing)delete c.rthwEerieToken;
   delete c.ravenQueenBlessing;
   if(kind==="long")delete c.runeKnightInscriptions;
   const back = [];

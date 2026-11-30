@@ -2067,6 +2067,24 @@ const { chromium } = require("playwright");
     assert.deepEqual([ravenloftEverlastingAudit.hours,ravenloftEverlastingAudit.ordinary],[4,8]);
     assert.ok(ravenloftEverlastingAudit.hint&&ravenloftEverlastingAudit.blocked&&ravenloftEverlastingAudit.isolated);
     console.log("PASS revised Ravenloft Everlasting rest and cause-specific protections");
+    const ravenloftHexbloodAudit=await page.evaluate(()=>{
+      const build=id=>{const ed="2024",race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="reference-rthw-species-"+id);return pcEnsure(generateCharacter({seed:"RTHW-HEXBLOOD",ed,race,sub:"none",level:5,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      const h=build("hexblood"),other=build("reborn");
+      const grants=["Disguise Self","Hex"].map(name=>spellPreparationSources(h,name,"2024").find(s=>s.kind==="species"&&s.feature==="Hex Magic"));
+      const keys=grants.map(g=>g?.free),resources=pcResources(h);
+      const spells=grants.every(g=>g?.book==="rthw")&&keys.every(k=>k&&resources.some(r=>r.key===k&&r.max===1&&r.recharge==="long"))&&keys[0]!==keys[1];
+      h.choices={...h.choices,"Species Spellcasting":["Charisma"]};syncGrantedSpells(h);const casting=speciesSpellAbility(h)==="cha";
+      actRun(h,"Create Eerie Token","create");const saved=pcEnsure(JSON.parse(JSON.stringify(h))),created=!!saved.rthwEerieToken&&saved.used.rthwEerieToken===1;
+      actRun(saved,"Distant Message","confirm");const message=!!saved.rthwEerieToken&&!saved.rthwEerieToken.viewing;
+      pcRest(saved,"short");const retained=!!saved.rthwEerieToken;actRun(saved,"Remote Viewing","confirm");const viewing=saved.rthwEerieToken?.viewing===true;
+      actRun(saved,"End Remote Viewing","end");const destroyed=!saved.rthwEerieToken,locked=/Not enough/.test(actRun(saved,"Create Eerie Token","create"));
+      for(const k of keys)saved.used[k]=1;pcRest(saved,"long");const recovered=saved.used.rthwEerieToken===0&&keys.every(k=>saved.used[k]===0);
+      actRun(saved,"Create Eerie Token","create");actRun(saved,"Remote Viewing","confirm");pcFellUnconscious(saved);const incapacitated=!saved.rthwEerieToken;
+      const isolated=!pcAbilities(other).some(a=>a.name==="Create Eerie Token")&&!spellPreparationSources(other,"Hex","2024").some(g=>g.feature==="Hex Magic");
+      return {spells,casting,created,message,retained,viewing,destroyed,locked,recovered,incapacitated,isolated};
+    });
+    for(const [key,value] of Object.entries(ravenloftHexbloodAudit))assert.ok(value,key);
+    console.log("PASS revised Hexblood token lifecycle and Hex Magic");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"
