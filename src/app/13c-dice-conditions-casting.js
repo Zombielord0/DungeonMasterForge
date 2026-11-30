@@ -407,6 +407,29 @@ function spellRulesIncomplete(sp){
   const d=String(sp.d||"").trim();
   return !d||/^(?:loading\b|placeholder\b|reference only\b)/i.test(d)||/\b(?:not its rules text|rules text (?:is )?(?:unavailable|not included|not reproduced)|see (?:the )?(?:sourcebook|book) for (?:the )?(?:full|complete) rules)\b/i.test(d);
 }
+// Stable identity for published spell selections; never reuse numeric browser indices.
+function spellCatalogKey(sp){
+  return JSON.stringify([sp.hb?"homebrew":sp.src||"srd",sp.n,sp.page??null,sp.l]);
+}
+function spellByCatalogKey(ed,key){
+  spLoad();
+  const matches=(SP.data[ed]||[]).filter(s=>!s.shadow&&spellCatalogKey(s)===key);
+  return matches.length===1?matches[0]:null;
+}
+function savedSpellRecord(p){
+  if(!p||p.reference)return null;
+  if(p.catalogKey)return spellByCatalogKey(p.ed,p.catalogKey);
+  spLoad();
+  const norm=n=>String(n).toLowerCase().replaceAll("’","'");
+  const matches=(SP.data[p.ed]||[]).filter(s=>!s.shadow&&!s.srdSpell&&[s.n,...(s.aliases||[])].some(n=>norm(n)===norm(p.n))&&(p.l==null||s.l===p.l));
+  return matches.length===1?matches[0]:null;
+}
+function preparedMatchesSpell(p,sp,ed){
+  if(!p||!sp||p.ed!==ed)return false;
+  if(p.catalogKey)return p.catalogKey===spellCatalogKey(sp);
+  const record=savedSpellRecord(p);
+  return !!record&&spellCatalogKey(record)===spellCatalogKey(sp);
+}
 function spellOf(ed, name) {
   spLoad();
   const local = SP.data[ed] || [];
@@ -478,10 +501,10 @@ const LEGACY_RITUAL_CLASSES=new Set(["Bard","Cleric","Druid","Wizard","Artificer
 function ritualCastingSources(c,sp,ed,quick=false){
   if(!sp?.ri||!sp.l||ed!==edOf(c)||spellRulesIncomplete(sp)||sp.pend)return [];
   if(quick&&ed!=="2024")return [];
-  const grants=spellPreparationSources(c,sp.n,ed), classes=pcCastClasses(c), sources=[];
+  const grants=spellPreparationSources(c,sp.n,ed,sp), classes=pcCastClasses(c), sources=[];
   const classRitual=k=>ed==="2024"||LEGACY_RITUAL_CLASSES.has(baseClassOf(k.cls))||(baseClassOf(k.cls)==="Warlock"&&ancientSecretsActive(c));
   const eligible=k=>k.max>=sp.l&&spellClassListEligible(c,sp,ed,k);
-  const manual=(c.prepared||[]).some(p=>!p.bookGrant&&!p.src&&p.ed===ed&&p.n===sp.n);
+  const manual=(c.prepared||[]).some(p=>!p.bookGrant&&!p.src&&preparedMatchesSpell(p,sp,ed));
   const add=g=>{if(!sources.some(x=>x.kind===g.kind&&x.name===g.name&&x.cls===g.cls&&x.feature===g.feature))sources.push(g);};
   if(manual)for(const k of classes)if(classRitual(k)&&eligible(k))add({kind:"class",name:k.cls,cls:k.cls});
   for(const g of grants){
@@ -505,11 +528,11 @@ function ritualCastingSources(c,sp,ed,quick=false){
   return sources;
 }
 function spellCastSources(c,sp,how,ed){
-  const grants=spellPreparationSources(c,sp.n,ed);
+  const grants=spellPreparationSources(c,sp.n,ed,sp);
   if(how==="ritual"||how==="featQuickRitual")return ritualCastingSources(c,sp,ed,how==="featQuickRitual").map(g=>({key:JSON.stringify([g.kind,g.name,g.cls,g.feature,g.book,g.ab]),source:g}));
   if(!grants.some(g=>g.kind==="species")||!(sp.l===0&&how==="free"||/^slot[1-9]$/.test(how)||how==="pact"))return [];
   const sources=grants.filter(g=>!g.ritualOnly&&(!sp.l||!g.innate)&&(!g.slotClass||pcCastClasses(c).some(k=>k.cls===g.slotClass)));
-  if(c.prepared?.some(p=>!p.bookGrant&&p.ed===ed&&p.n===sp.n)){
+  if(c.prepared?.some(p=>!p.bookGrant&&preparedMatchesSpell(p,sp,ed))){
     for(const k of pcCastClasses(c)){
       if((sp.l?k.max>=sp.l:k.cantrips)&&spellClassListEligible(c,sp,ed,k)&&!sources.some(g=>g.cls===k.cls)){
         sources.push({kind:"class",name:k.cls,cls:k.cls});
@@ -522,7 +545,7 @@ function spellCaster(c, sp, how, ed = edOf(c), selected) {
   if(sp.n==="Command"&&["majestyStart","majestyRepeat"].includes(how)&&majestyLevel(c)>=6)return {cls:"Bard",ab:"cha",dc:8+c.prof+c.mods.cha,atk:c.prof+c.mods.cha};
   if(how==="soulFragment"&&demonHunterOwner(c))return {cls:demonHunterOwner(c).cls,ab:"wis",dc:8+c.prof+c.mods.wis,atk:c.prof+c.mods.wis};
   const own = [...(c.spell ? [{ cls: c.spell.cls || c.cls, list: c.spell.list, ab: c.spell.ab, dc: c.spell.dc, atk: c.spell.atk }, ...(c.spell.others || [])] : [])];
-  const sources = spellPreparationSources(c, sp.n, ed);
+  const sources = spellPreparationSources(c,sp.n,ed,sp);
   const options=spellCastSources(c,sp,how,ed), eligible=options.length?options.map(o=>o.source):sources;
   const source = sources.find(g => how && g.free === how) || options.find(o=>o.key===selected)?.source
     || eligible.find(g => own.some(x => x.cls === g.cls))
@@ -551,7 +574,7 @@ function spellCaster(c, sp, how, ed = edOf(c), selected) {
    Characters tab, where slots aren't tracked). The picked choice is kept in the hidden #castSlot that castGo reads. */
 const BOOK_FREE_CASTS = { "Rune Strike": "freeRuneStrike", "Find Steed": "freeFindSteed" };
 function freeSpellResources(c, sp, ed, resources) {
-  const keys = spellPreparationSources(c, sp.n, ed).map(g => g.free).filter(Boolean);
+  const keys = spellPreparationSources(c,sp.n,ed,sp).map(g => g.free).filter(Boolean);
   if (BOOK_FREE_CASTS[sp.n]) keys.push(BOOK_FREE_CASTS[sp.n]);
   if (ritualCastingSources(c,sp,ed,true).length) keys.push("featQuickRitual");
   return resources.filter(r => keys.includes(r.key));
@@ -578,7 +601,7 @@ const SUNLIGHT_CAST_UNAVAILABLE = "Unavailable in direct sunlight";
 function castOpts(c, sp, ed = edOf(c)) {
   if (spellCastBlocked(c, sp, ed)) return [];
   const R = pcResources(c), opts = [];
-  const sources = spellPreparationSources(c, sp.n, ed);
+  const sources = spellPreparationSources(c,sp.n,ed,sp);
   const grants = freeSpellResources(c, sp, ed, R).map(r => {
     const sunBlocked=c.speciesSunlight==="self"&&sources.some(source=>source.free===r.key&&source.blockedInSunlight);
     const status=sunBlocked?SUNLIGHT_CAST_UNAVAILABLE:r.max===Infinity?"no slot needed":`${resLeft(c,r)} left per ${r.recharge==="short"?"short or long":"long"} rest`;
@@ -590,7 +613,7 @@ function castOpts(c, sp, ed = edOf(c)) {
     const available=resLeft(c,R.find(r=>r.key==="soulFragments"));
     grants.push(["soulFragment",fragment.feature,`Spend ${fragment.cost} soul fragment${fragment.cost>1?"s":""} · ${available} left`,available<fragment.cost]);
   }
-  const manual = c.prepared?.some(p => !p.bookGrant && p.n === sp.n && p.ed === ed);
+  const manual = c.prepared?.some(p => !p.bookGrant && preparedMatchesSpell(p,sp,ed));
   const ritualEligible=ritualCastingSources(c,sp,ed).length>0;
   if(wizardBookActive(c)&&isWizardBookSpell(c,sp)&&!manual&&!sources.length){return ritualEligible?[["ritual","As a spellbook ritual","no slot, 10 min longer"]]:[];}
   if(sources.length&&sources.every(g=>g.feature==="Mystic Arcanum")&&!manual)return grants;
@@ -619,7 +642,7 @@ function demonFragmentCast(c,sp,ed=edOf(c)){
 function castSlotLevel(c, sp, how, ed = edOf(c)) {
   if (/^slot\d$/.test(how)) return +how.slice(4);
   if (how === "pact") { const r = pcResources(c).find(x => x.key === "pact"); return r ? +(r.name.match(/level (\d)/) || [])[1] || sp.l : sp.l; }
-  return spellPreparationSources(c, sp.n, ed).find(g => g.free === how)?.castLevel || sp.l;
+  return spellPreparationSources(c,sp.n,ed,sp).find(g => g.free === how)?.castLevel || sp.l;
 }
 // Only apply the revised Life Domain modifier to parsed immediate healing.
 function revisedLifeHealing(c,P,slot,how){
@@ -748,7 +771,7 @@ function castSourceHTML(c,sp,how,ed,selected){
   return `<label>Casting source <select id="castSource">${options.map(o=>`<option value="${esc(o.key)}" ${o===active?"selected":""}>${esc(spellGrantLabel(o.source))} · ${esc(spellCaster(c,sp,how,ed,o.key).ab.toUpperCase())}</option>`).join("")}</select></label>`;
 }
 function castPick(how) {
-  const c = ACTX.c, sp = ACTX.cast && spellOf(ACTX.cast.ed, ACTX.cast.name); if (!c || spellCastBlocked(c, sp, ACTX.cast.ed)) return;
+  const c = ACTX.c, sp = ACTX.cast && spellByCatalogKey(ACTX.cast.ed,ACTX.cast.catalogKey); if (!c || spellCastBlocked(c, sp, ACTX.cast.ed)) return;
   const f = $("#castSlot"); if (f) f.value = how;
   $$("#actModal [data-castlv]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.castlv === how)));
   const group=$("#castSourceGroup");
@@ -759,14 +782,15 @@ function castPick(how) {
 }
 const ARMOR_CASTING_WARNING = "You can't cast spells while wearing armor or a shield you aren't trained with.";
 function castDialog(c, ed, name, o = {}) {
-  const reference = c.prepared?.find(p => p.bookGrant && p.ed === ed && p.n === name && p.reference);
+  const reference = o.prepared?.reference?o.prepared:!o.prepared?c.prepared?.find(p => p.bookGrant && p.ed === ed && p.n === name && p.reference):null;
   if (reference) {
     characterReference(name, `<p>${grantedSpellStatus(reference.l,reference.sources)} · ${esc(reference.sources.map(spellGrantLabel).join(" / "))}</p>
       <p>See the sourcebook for the spell rules.</p>`, document.activeElement);
     return;
   }
-  const sp = spellOf(ed, name); if (!sp) { characterReference(name,"<p>Rules are unavailable in this edition. The saved spell entry is preserved; no other edition is substituted.</p>",document.activeElement); return; }
-  ACTX.c = c; ACTX.cast = { ed, name };
+  const sp = o.prepared?savedSpellRecord(o.prepared):o.catalogKey?spellByCatalogKey(ed,o.catalogKey):spellOf(ed,name);
+  if(!sp){characterReference(name,"<p>The saved spell is missing or its printing is ambiguous. The entry is preserved. Remove and select the correct source from the spell list; no other printing or edition is substituted.</p>",document.activeElement);return;}
+  ACTX.c = c; ACTX.cast = { ed, name, catalogKey:spellCatalogKey(sp) };
   const subclassCast=summonSubclassCast(c,sp,ed);
   const components=subclassCast?String(sp.cp||"").replace(/M/g,""):[sp.cp,sp.m?`(${sp.m})`:""].filter(Boolean).join(" ");
   const stats = [["Casting time", sp.t], ["Range", sp.r], ["Components", components], ["Duration", `${sp.co ? "Concentration, " : ""}${sp.du || ""}`]].filter(([, v]) => v);
@@ -793,16 +817,16 @@ function castDialog(c, ed, name, o = {}) {
       <p id="castFx" class="cast-fx">${esc(first ? castPreview(c, sp, first[0], ed) : opts.some(x => !x[3]) ? "No slots left for this spell. Choose another way to cast." : unavailable)}</p></div>
       <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" type="button" data-actclose style="flex:0 0 auto">Close</button><button class="btn primary" type="button" data-castgo style="flex:0 0 auto" ${first ? "" : "disabled"}>✦ Cast</button></div>`;
   }
-  const sources = spellPreparationSources(c, sp.n, ed);
+  const sources = spellPreparationSources(c,sp.n,ed,sp);
   const limits = sources.filter(source=>source.restriction)
     .map(source=>`${source.name} grant: ${source.restriction}.`);
   const preparation = sources.length ? `<p class="hint">${grantedSpellStatus(sp.l, sources)} · ${esc(sources.map(spellGrantLabel).join(" / "))}</p>${limits.length?`<p class="hint">${esc(limits.join(" "))}</p>`:""}` : "";
-  actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3>${preparation}${rules}${cast}`);
+  actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p class="hint">${esc(sp.hb?"Homebrew":sp.src?dmBook(sp.src).name:"SRD "+ed)}</p>${preparation}${rules}${cast}`);
   const m = $("#actBox"); if (m) m.classList.add("spell-box");
 }
 function eredarHeroicPresence(c,sp,ed=edOf(c)){
   if(!azerothSpecies(c,"draenei")||ed!==edOf(c)||c.heroicInspiration||c.death?.dead)return false;
-  if(!spellPreparationSources(c,sp.n,ed).some(x=>x.kind==="species"&&x.book==="wow"&&x.feature==="Eredar Lineage"))return false;
+  if(!spellPreparationSources(c,sp.n,ed,sp).some(x=>x.kind==="species"&&x.book==="wow"&&x.feature==="Eredar Lineage"))return false;
   const r=pcResources(c).find(x=>x.key==="wowHeroicPresence");
   if(!r||!resLeft(c,r))return false;
   c.used||={};c.used[r.key]=(+c.used[r.key]||0)+1;c.heroicInspiration=true;return true;
@@ -824,7 +848,7 @@ function castGo() {
   const c = ACTX.c;
   if (c.armorUntrained) { toast(ARMOR_CASTING_WARNING); return; }
   if (!ACTX.cast) return;
-  const { ed, name } = ACTX.cast, sp = spellOf(ed, name);
+  const { ed, name, catalogKey } = ACTX.cast, sp = spellByCatalogKey(ed,catalogKey);
   if (spellCastBlocked(c, sp, ed)) { toast("Complete spell rules or DM approval are required before casting."); return; }
   const how = $("#castSlot").value, P = spellTweak(c, sp, spellPlan(sp)), R = pcResources(c), selected=$("#castSource")?.value;
   if(selected&&!spellCastSources(c,sp,how,ed).some(o=>o.key===selected)){toast("That casting source is unavailable");return;}
