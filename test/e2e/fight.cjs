@@ -124,6 +124,11 @@ const W = "#fightWin";
     check("fight shows the first pending concentration save", (await enc()).prompts.some(x=>x.type==="pcconc"&&x.checkId===queued[0].id&&x.dc===15));
     await p.click(`${W} [data-fp="ok"]`);await p.waitForTimeout(200);
     check("keeping concentration advances to the next check", (await enc()).prompts.some(x=>x.type==="pcconc"&&x.checkId===queued[1].id&&x.dc===10));
+    await p.click(`${W} [data-ea="undo"]`);await p.waitForTimeout(250);
+    check("undo a successful concentration save restores all three checks and the original prompt",
+      await st(i=>pendingConcentrationChecks(PCS.roster.find(x=>x.id===i.pcId)).length)===3 &&
+      (await enc()).prompts.some(x=>x.type==="pcconc"&&x.checkId===queued[0].id&&x.dc===15));
+    await p.click(`${W} [data-fp="ok"]`);await p.waitForTimeout(200);
     await st(i=>{
       const pc=PCS.roster.find(x=>x.id===i.pcId);
       resolveConcentrationCheck(pc,pendingConcentrationChecks(pc)[0].id,true);
@@ -134,12 +139,36 @@ const W = "#fightWin";
     await p.click(`${W} [data-fp="fail"]`);await p.waitForTimeout(200);
     check("a failed check clears concentration and the queue",
       await st(i=>{const pc=PCS.roster.find(x=>x.id===i.pcId);return !pc.conc&&!pc.concCheck&&!pendingConcentrationChecks(pc).length;})&&!(await enc()).prompts.some(x=>x.type==="pcconc"));
+    await p.click(`${W} [data-ea="undo"]`);await p.waitForTimeout(250);
+    check("undo a failed concentration save restores the spell and its outstanding check",
+      await st(i=>{const pc=PCS.roster.find(x=>x.id===i.pcId);return pc.conc?.spell==="Bless"&&pendingConcentrationChecks(pc)[0]?.id===queued[2].id;}) &&
+      (await enc()).prompts.some(x=>x.type==="pcconc"&&x.checkId===queued[2].id));
+    await p.click(`${W} [data-fp="fail"]`);await p.waitForTimeout(200);
+    // A new spell on the sheet must not be overwritten by undoing the previous failure.
+    await st(i=>{const pc=PCS.roster.find(x=>x.id===i.pcId);concStart(pc,"Detect Magic");pcPersist();fightRender();});
+    await p.click(`${W} [data-ea="undo"]`);await p.waitForTimeout(250);
+    check("undo refuses to overwrite a later concentration spell",
+      await st(i=>PCS.roster.find(x=>x.id===i.pcId).conc?.spell)==="Detect Magic" &&
+      !(await enc()).combatHistory[0].undone);
     await st(i=>{
       const pc=PCS.roster.find(x=>x.id===i.pcId);
       concStart(pc,"Bless");pcDamaged(pc,30,false);pcPersist();fightRender();
       concStart(pc,"Bless");pcPersist();fightRender();
     });
     check("recasting clears unresolved saves for the previous concentration",!(await enc()).prompts.some(x=>x.type==="pcconc"));
+
+    // Undo a failed save for a spell with a tracked encounter target.
+    await p.click(`${W} [data-fsel="${foe(1)}"]`);
+    await p.selectOption("#fcCaster","pc:pt1");await p.fill("#fcSpell","Hold Person");await p.dispatchEvent("#fcSpell","change");await p.click("#fcAdd");await p.waitForTimeout(200);
+    const linked=await enc(), linkedCast=linked.enemies[0].conds.find(x=>x.k==="paralyzed")?.castId;
+    await st(i=>{const pc=PCS.roster.find(x=>x.id===i.pcId);pcDamaged(pc,8,false);pcPersist();fightRender();});
+    await p.click(`${W} [data-fp="fail"]`);await p.waitForTimeout(200);
+    check("losing concentration removes the tracked target condition",!!linkedCast&&!(await enc()).casts[linkedCast]&&!(await enc()).enemies[0].conds.some(x=>x.castId===linkedCast));
+    await p.click(`${W} [data-ea="undo"]`);await p.waitForTimeout(250);
+    const restored=await enc();
+    check("undo restores the linked cast, target condition and sheet concentration",
+      !!restored.casts[linkedCast]&&restored.enemies[0].conds.some(x=>x.castId===linkedCast)&&await st(i=>{const pc=PCS.roster.find(x=>x.id===i.pcId);return pc.conc?.spell==="Hold Person"&&pc.concCheck===10;}));
+    await st(i=>{const pc=PCS.roster.find(x=>x.id===i.pcId);delete pc.conc;delete pc.concCheck;pcPersist();fightRender();});
 
     // a foe concentrating: damage asks for a save, Lost ends its spell on Mira
     await p.click(`${W} [data-fsel="pc:pt1"]`);
