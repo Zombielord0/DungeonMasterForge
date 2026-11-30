@@ -85,7 +85,7 @@ function generateCharacter(o) {
   // feats added outside level-ups (Feats tab / sheet): { n: name, l: level added, a: ability raised by 1, max }
   const bonusFeats = (o.bonusFeats || []).filter(b => b && b.n && (b.source!=="humanSpecies"||humanSpeciesFeatEligible(ed,race,sub)));
   // 2024: the background's Origin feat
-  const BGI = bgInfo(ed, bg), bgFeat = ed === "2024" && BGI && BGI.feat ? BGI.feat : "";
+  const BGI = bgInfo(ed, bg), gift=ravenloftBackgroundGift(ed,bg,o.backgroundGift),bgFeat=gift?.name||(ed==="2024"&&BGI?.feat?BGI.feat:"");
   const bgGold50 = ed === "2024" && BGI && !BGI.hb && Boolean(o.bgGold50 || o.custom?.bgGold50);
   const coreKit=!bgGold50&&coreBackgroundKitSpec(ed,bg),deferKit=!!(BGI?.deferStartingEquipment||coreKit);
   bonusFeats.forEach(b => { if (AB.includes(b.a)) sc[b.a] = Math.max(sc[b.a], Math.min(b.max || 20, sc[b.a] + 1)); });
@@ -217,7 +217,7 @@ function generateCharacter(o) {
   if (HB_BG[bg] && HB_DESC[`${bg} background`]) feats.push({ l: 1, f: `${bg} background` });
   if (BGI && !HB_BG[bg]) feats.push({ l: 1, f: `Background: ${bg}`, bgInfo: true });
   if (ed === "2014" && BGI && BGI.feature) feats.push({ l: 1, f: BGI.feature[0], bgFeature: true });
-  if (bgFeat) feats.push({ l: 1, f: `Feat: ${bgFeat}`, bgFeat: true, note: BGI.fnote || "" });
+  if (bgFeat) feats.push({ l: 1, f: `Feat: ${bgFeat}`, bgFeat: true, note: BGI.fnote || "",...(gift?{sourceId:gift.id}:{}) });
   const RL = raceLevelFeats(ed, race, R.traits, TL); feats.push(...RL.feats);
   // features of added classes, and their subclasses
   MC.forEach(x => {
@@ -248,6 +248,7 @@ function generateCharacter(o) {
   const hk = hookBuild(r.pick(PC_HOOKS), hookCtx(r, pcName.split(" ")[0]));
   return {
     ...(Object.keys(subclassPrints).length?{subclassPrints}:{}),
+    ...(gift?{backgroundGift:{background:ravenloftBackground(ed,bg).id,feat:gift.id}}:{}),
     seed: o.seed, method: o.method, bonus: o.bonus, name: pcName, gender, race, ed, sub, ancestry: anc, subclass, speciesSize:baseSpeciesSize(ed,race,o.speciesSize), speciesSkill: selectedSpeciesSkill || undefined, speciesBonusSkill:speciesBonusSkill||undefined, halfElfSkillChoices:halfElfSkillChoices.length===2?halfElfSkillChoices:undefined, custom: !!o.custom, customData: o.custom || null, cls, bg, level: lv, align: (o.custom && o.custom.align) || r.pick(ALIGN), base, scores: sc, mods: m, rolls,
     prof, saves, skills: skillVals, hp, ac, acSrc, speed: R.speed + fxSum("speed") + SB.speed + (C.f && Object.entries(C.f).some(([l, L]) => +l <= lv && L.includes("Unarmored Movement")) ? unarmoredMove(lv) : 0) + (cls === "Barbarian" && lv >= 5 ? 10 : 0) + (ed==="2024" && (cls==="Ranger" && lv>=6 || MC.some(x=>x.cls==="Ranger"&&x.lv>=6)) ? 10 : 0) + (hasFeat("Mobile") || hasFeat("Speedy") ? 10 : 0) + (hasFeat("Boon of Speed") ? 30 : 0),
     init: m.dex + initBonus + SB.init + (SB.athlete ? Math.ceil(prof / 2) : 0) + (jack && ed === "2014" ? Math.floor(prof / 2) : 0) /* 2014 Jack of All Trades counts on initiative, a Dexterity check */, initBonus, atkBonus, hbAc, hbSpeed: fxSum("speed"), hbSig: fx.length ? JSON.stringify(fx) : "",

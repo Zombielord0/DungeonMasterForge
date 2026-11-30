@@ -87,10 +87,24 @@ function bgInfo(ed, name) {
 }
 const bgSkills = (ed, name) => (bgInfo(ed, name) || {}).sk || (HB_BG[name]&&!hbEdOk(HB_BG[name],ed)?[]:BACKGROUNDS[name]) || [];
 // Core 2024 packages containing a player-selected tool cannot be finalized until that choice is known.
+function ravenloftBackground(ed,name){
+  const H=HB_BG[name];
+  return ed==="2024"&&H?.book&&!H.pend&&H.ed===ed&&H.src==="rthw"&&H.id==="reference-rthw-background-"+name.toLowerCase().replace(/ /g,"-")&&["Haunted One","Investigator","Mist Wanderer","Spirit Medium"].includes(name)?H:null;
+}
+function ravenloftBackgroundGiftOptions(ed,name){
+  const H=ravenloftBackground(ed,name);if(!H)return [];
+  return hbBook("feat").filter(f=>f.book&&f.ed===ed&&f.src==="rthw"&&(f.rulesCategory==="DG"||f.name===H.feat)&&featInfo(ed,f.name)?.[6]==="rthw").sort((a,b)=>a.name.localeCompare(b.name));
+}
+function ravenloftBackgroundGift(ed,name,choice){
+  const H=ravenloftBackground(ed,name);if(!H||choice?.background!==H.id)return null;
+  return ravenloftBackgroundGiftOptions(ed,name).find(f=>f.id===choice.feat)||null;
+}
 const CORE_BG_KIT_CHOICES={Artisan:["Artisan's Tools","artisan"],Entertainer:["Musical Instrument","instrument"],Guard:["Gaming Set","gaming"],Noble:["Gaming Set","gaming"],Soldier:["Gaming Set","gaming"],Wayfarer:["Gaming Set","kit-gaming"]};
 function coreBackgroundKitSpec(ed,name){
   const pair=ed==="2024"&&CORE_BG_KIT_CHOICES[name],B=pair&&BG_DATA[ed]?.[name];
-  return B?{item:pair[0],choice:pair[1],origin:JSON.stringify([ed,"phb-2024",name,"selected-kit"])}:null;
+  if(B)return {item:pair[0],choice:pair[1],origin:JSON.stringify([ed,"phb-2024",name,"selected-kit"])};
+  const H=ravenloftBackground(ed,name),item=H&&({"Haunted One":"Gaming Set","Mist Wanderer":"Artisan’s Tools","Spirit Medium":"Gaming Set"})[name];
+  return item?{item,choice:name==="Mist Wanderer"?"artisan":"gaming",origin:JSON.stringify([ed,H.src,H.id,"selected-kit"])}:null;
 }
 const bgFeatLabel = B => B && B.feat ? `${B.feat}${B.fnote ? ` (${B.fnote})` : ""}` : "";
 // everything a background gives, as short lines
@@ -98,7 +112,8 @@ function bgLines(ed, name) {
   const B = bgInfo(ed, name); if (!B) return [];
   const L = [];
   if (ed === "2024" && B.ab) L.push(["Ability scores", `${B.ab.map(a => AB_FULL[a]).join(", ")}: +2 to one and +1 to another, or +1 to all three`]);
-  if (ed === "2024" && B.feat) { const F = featInfo("2024", B.feat); L.push(["Origin feat", `${bgFeatLabel(B)}${F ? ` — ${F[3]}` : ""}`]); }
+  if(ravenloftBackground(ed,name))L.push(["Background feat",B.feat?B.feat+" or a Dark Gift (DM permission)":"Choose a Dark Gift (DM permission)"]);
+  else if (ed === "2024" && B.feat) { const F = featInfo("2024", B.feat); L.push(["Origin feat", `${bgFeatLabel(B)}${F ? ` — ${F[3]}` : ""}`]); }
   L.push(["Skills", (B.sk || []).join(", ") || "—"]);
   if (B.tools) L.push(["Tools", B.tools]);
   if (B.lang) L.push(["Languages", B.lang]);

@@ -14650,9 +14650,9 @@
       "Arcana",
       "Survival"
     ],
-    "tools": "",
+    "tools": "One gaming set",
     "feat": "Survivor",
-    "gear": "Crowbar, Holy Water (1 flask), Mirror, Oil (2 flasks), Signal Whistle, Tinderbox, Traveler's Clothes, 5 Torches, Waterskin",
+    "gear": "Gaming Set, Crowbar, Holy Water (1 flask), Mirror, Oil (2 flasks), Signal Whistle, Tinderbox, Traveler's Clothes, 5 Torches, Waterskin",
     "gp": 14,
     "desc": "Background proficiencies, starting equipment, and Origin feat. See the sourcebook for complete rules."
   },
@@ -15132,9 +15132,9 @@
       "Survival",
       "Stealth"
     ],
-    "tools": "",
+    "tools": "One type of artisan's tools",
     "feat": "",
-    "gear": "Lamp, Oil (5 flasks), Pouch, Rope, Tinderbox, Traveler's Clothes",
+    "gear": "Artisan’s Tools, Lamp, Oil (5 flasks), Pouch, Rope, Tinderbox, Traveler's Clothes",
     "gp": 30,
     "desc": "Background proficiencies, starting equipment, and Origin feat. See the sourcebook for complete rules."
   },
@@ -15159,7 +15159,8 @@
     "feat": "Magic Initiate",
     "gear": "Quarterstaff, Painter's Supplies, Bedroll, Bell, Pouch, Robe, String, Traveler's Clothes, Waterskin",
     "gp": 38,
-    "desc": "Background proficiencies, starting equipment, and Origin feat. See the sourcebook for complete rules."
+    "desc": "Background proficiencies, starting equipment, and Origin feat. See the sourcebook for complete rules.",
+    "fnote": "Druid"
   },
   {
     "id": "reference-hof-background-mulhorandi-tomb-raider",
@@ -15384,9 +15385,9 @@
       "Insight",
       "Religion"
     ],
-    "tools": "",
+    "tools": "One gaming set",
     "feat": "",
-    "gear": "Dagger, Basket, Bell, 8 Candles, Ink, Ink Pen, Paper (5 sheets), Tinderbox, Traveler's Clothes",
+    "gear": "Gaming Set, Dagger, Basket, Bell, 8 Candles, Ink, Ink Pen, Paper (5 sheets), Tinderbox, Traveler's Clothes",
     "gp": 32,
     "desc": "Background proficiencies, starting equipment, and Origin feat. See the sourcebook for complete rules."
   },
