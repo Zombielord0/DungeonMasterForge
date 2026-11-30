@@ -53,7 +53,7 @@ function compendiumBookDetail(entry) {
     if (spell) return `${spell.ref && !spell.srdSpell ? '<p class="hint">A short summary. See the sourcebook for the full rules.</p>' : ""}${spDetail(spell, { edition: ed, actions: false })}`;
   }
   const hint = entry.sum ? "A short summary. See the sourcebook for the full rules." : "Reference only. See the sourcebook for the full rules.";
-  return `${bookLine(entry)}<p class="hint">${hint}</p>${summary}${details}`;
+  return `${bookLine(entry)}<p class="hint">${hint}</p>${summary}${details}${dynamicMonsterReferenceHTML(entry)}`;
 }
 const compendiumText = value => value.normalize("NFKD").toLowerCase()
   .replace(/[\p{M}'’]/gu, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
