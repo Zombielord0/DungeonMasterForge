@@ -89,6 +89,11 @@ function revisedStaffDescription(name,spec,fix){
 }
 
 const staffRodSpecs=ed=>({
+
+ "Staff of Striking":{cat:"Staff",maxCharges:10,dice:6,add:4,lastChargeQuarterstaff:true,chargeActions:Object.fromEntries([1,2,3].map(x=>["Confirmed melee hit: extra "+x+"d6 force",x]))},
+ "Staff of the Woodlands":{cat:"Staff",maxCharges:ed==="2014"?10:6,dice:6,add:ed==="2014"?4:0,lastChargeQuarterstaff:true,spellChargeCosts:{"Animal Friendship":1,Awaken:5,Barkskin:2,"Locate Animals or Plants":2,"Pass without Trace":ed==="2014"?0:2,"Speak with Animals":1,"Speak with Plants":3,"Wall of Thorns":6},chargeActions:{"Tree Form (confirm eligible ground)":1}},
+ "Staff of Charming":{cat:"Staff",maxCharges:10,dice:8,add:2,lastChargeQuarterstaff:ed==="2014",lastChargeVanish:ed==="2024",chargeDailyAction:"Resist Enchantment (confirm failed eligible save)",chargeActions:{"Reflect Enchantment (confirm successful eligible save; Reaction)":1},spellChargeCosts:{"Charm Person":1,Command:1,"Comprehend Languages":1}},
+
  "Staff of Withering":{cat:"Staff",maxCharges:3,dice:3,add:0,chargeActions:{"Confirmed quarterstaff hit: extra 2d10 necrotic; Constitution DC 15":1}},
  "Rod of Alertness":{cat:"Rod",maxCharges:1,dice:0,add:1,chargeActions:{"Protective Aura (10 minutes)":1},spellChargeCosts:{"Detect Evil and Good":0,"Detect Magic":0,"Detect Poison and Disease":0,"See Invisibility":0}},
  "Rod of Rulership":{cat:"Rod",maxCharges:1,dice:0,add:1,chargeActions:{"Command obedience (Wisdom DC 15; up to 8 hours)":1}},
@@ -108,7 +113,9 @@ export function addSrdStaffRodChargeContracts(items){
    const valid=spec.maxCharges===1?/again until the next dawn/i.test(rules):
     new RegExp("\\b"+spec.maxCharges+" charges\\b","i").test(rules)&&new RegExp("regains? 1d"+spec.dice+(spec.add?"\\s*\\+\\s*"+spec.add:"")+"\\s+expended charges daily at dawn","i").test(rules);
    if(found.length!==1||!new RegExp("^"+spec.cat+"\\b","i").test(found[0].type)||!valid||
-      (spec.lastChargeVanish&&!/last charge[\s\S]*?on a 1,[\s\S]*?(destroy|vanish)/i.test(rules)))throw Error("SRD staff/rod charge source mismatch: "+ed+" "+name);
+      (spec.lastChargeVanish&&!/last charge[\s\S]*?on a 1,[\s\S]*?(destroy|vanish)/i.test(rules))||
+      (spec.lastChargeQuarterstaff&&!/last charge[\s\S]*?on a 1,[\s\S]*?nonmagical quarterstaff/i.test(rules))||
+      (spec.chargeDailyAction&&!/again until the next dawn/i.test(rules)))throw Error("SRD staff/rod charge source mismatch: "+ed+" "+name);
   }
   out[ed]={...items[ed],mi:rows.map(x=>{
    if(x.src||!Object.hasOwn(specs,x.n))return x;
@@ -117,7 +124,7 @@ export function addSrdStaffRodChargeContracts(items){
    if(fix&&!x.d.includes(fix.marker))throw Error("Revised staff archive mismatch: "+x.n);
    return {...x,cat,...contract,chargeRecharge:{at:"dawn",dice,add},...(fix?{
     d:revisedStaffDescription(x.n,contract,fix),att:fix.att,rulesSource:"SRD 5.2.1 (2024 rules)",rulesSourcePage:fix.page
-   }:{})};
+   }:ed==="2024"&&x.n==="Staff of Charming"?{att:"Required by a Bard, Cleric, Druid, Sorcerer, Warlock, or Wizard",rulesSource:"SRD 5.2.1 (2024 rules)",rulesSourcePage:245}:ed==="2024"&&x.n==="Staff of the Woodlands"?{att:"Required by a Druid",rulesSource:"SRD 5.2.1 (2024 rules)",rulesSourcePage:247}:{})};
   })};
  }
  return out;

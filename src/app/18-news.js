@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-phase7-staff-depletion", date: "2026-11-29", title: "Staff depletion and daily abilities", go: "roster", items: [
+    "Staff of Charming, Striking and the Woodlands track charges in both editions, including the separate daily enchantment protection and edition-specific Pass without Trace cost.",
+    "When a staff loses its magic, the inventory retains the physical quarterstaff and recalculates attacks without its magical bonuses. Former item notes remain available."] },
   { id: "2026-11-29-supplemental-background-training", date: "2026-11-29", title: "Legacy supplemental background training", go: "roster", items: [
     "24 legacy book backgrounds now have explicit source-bound tool and language grants where listed in their existing rules.",
     "Fate-Touched is excluded from normal background selection because its source identifies it as a DM-awarded overlay. Existing character data remains intact."] },

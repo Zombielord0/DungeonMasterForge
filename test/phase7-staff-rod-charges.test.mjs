@@ -9,7 +9,7 @@ test("staff and rod charge contracts retain identity and edition",()=>{
  for(const ed of ["2014","2024"]){
   assert.equal(data[ed].mi.length,raw[ed].mi.length);
   raw[ed].mi.forEach((x,i)=>{const y=data[ed].mi[i];assert.equal(y.n,x.n);assert.equal(y.k,x.k);assert.equal(y.src,x.src);if(ed==="2014"||!["Staff of Fire","Staff of Frost","Staff of Healing","Staff of Swarming Insects"].includes(x.n))assert.equal(y.d,x.d);});
-  assert.equal(data[ed].mi.filter(x=>x.chargeRecharge).length,7);
+  assert.equal(data[ed].mi.filter(x=>x.chargeRecharge).length,10);
   assert.equal(get(ed,"Staff of Withering").maxCharges,3);
   assert.equal(get(ed,"Rod of Alertness").cat,"Rod");
   assert.deepEqual(get(ed,"Rod of Alertness").chargeRecharge,{at:"dawn",dice:0,add:1});
@@ -48,4 +48,32 @@ test("actual inventory use: free spells, daily reset, attunement, depletion",()=
  assert.equal(j.qty,0);assert.equal(j.eq,false);assert.equal(j.attuned,false);
  const k={qty:1,eq:true,attuned:true};ctx.itemChargeInitialize(k,staff,1);
  assert.equal(ctx.itemChargeDawn(k,staff,()=>6).left,10);
+});
+
+
+test("staff edition differences, daily protection and physical depletion",()=>{
+ const legacy=get("2014","Staff of the Woodlands"),revised=get("2024","Staff of the Woodlands");
+ assert.equal(legacy.maxCharges,10);assert.equal(revised.maxCharges,6);
+ assert.equal(legacy.spellChargeCosts["Pass without Trace"],0);assert.equal(revised.spellChargeCosts["Pass without Trace"],2);
+ const source=readFileSync(new URL("../src/app/13f-item-details.js",import.meta.url),"utf8");
+ const ctx={itemRulesIncomplete:x=>!!x?.referenceOnly,eqGear:(ed,n)=>({id:ed+"-g-test",kind:"gear",n,w:4,c:"2 gp"}),console};
+ runInNewContext(source.slice(0,source.indexOf('$("#rosterMain").addEventListener'))+
+ "\nObject.assign(globalThis,{itemChargeInitialize,itemChargeUse,itemChargeDawn,itemChargeContract});",ctx);
+ const ref={...get("2014","Staff of Charming"),id:"2014-staff",ed:"2014"};
+ const i={id:"row",ref:ref.id,n:ref.n,qty:1,eq:true,att:true,attuned:true,note:"Old +3 note"};
+ ctx.itemChargeInitialize(i,ref,10);
+ const daily=ctx.itemChargeContract(ref).actions.findIndex(x=>x.kind==="daily"),noRoll=()=>{throw Error("No dice");};
+ assert.equal(ctx.itemChargeUse(i,ref,daily,noRoll).left,10);
+ assert.equal(ctx.itemChargeUse(i,ref,daily,noRoll),null);
+ assert.equal(ctx.itemChargeDawn(i,ref,noRoll).dailyReset,true);
+ assert.equal(ctx.itemChargeUse(i,ref,daily,noRoll).left,10);
+ assert.equal(ctx.itemChargeUse(i,ref,0,noRoll).left,9);
+ assert.equal(ctx.itemChargeDawn(i,ref,d=>{assert.equal(d,8);return 1;}).left,10);
+ const j={...i,itemCharge:undefined};ctx.itemChargeInitialize(j,ref,1);
+ assert.equal(ctx.itemChargeUse(j,ref,0,()=>1).converted,true);
+ assert.equal(j.id,"row");assert.equal(j.qty,1);assert.equal(j.eq,true);assert.equal(j.attuned,false);
+ assert.equal(j.ref,"2014-g-test");assert.equal(j.n,"Quarterstaff");assert.equal(j.itemCharge,undefined);
+ assert.equal(j.note,"");assert.equal(j.depletedFrom.note,"Old +3 note");
+ const k={qty:1,eq:true,attuned:true},newer={...get("2024","Staff of Charming"),id:"2024-staff",ed:"2024"};
+ ctx.itemChargeInitialize(k,newer,1);assert.equal(ctx.itemChargeUse(k,newer,0,()=>1).vanished,true);assert.equal(k.qty,0);
 });

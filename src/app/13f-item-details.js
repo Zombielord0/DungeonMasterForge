@@ -128,10 +128,11 @@ function inventoryEnhancement(i, ref, target) {
 function itemChargeContract(ref){
  if(!ref||itemRulesIncomplete(ref)||!Number.isSafeInteger(ref.maxCharges)||ref.maxCharges<1||ref.maxCharges>100)return null;
  const recharge=ref.chargeRecharge;
- if(!recharge||recharge.at!=="dawn"||![0,3,4,6].includes(recharge.dice)||!Number.isSafeInteger(recharge.add)||recharge.add<0||recharge.add>ref.maxCharges)return null;
+ if(!recharge||recharge.at!=="dawn"||![0,3,4,6,8].includes(recharge.dice)||!Number.isSafeInteger(recharge.add)||recharge.add<0||recharge.add>ref.maxCharges)return null;
  const actions=[...Object.entries(ref.chargeActions||{}).map(([name,cost])=>({name,cost,kind:"action"})),...Object.entries(ref.spellChargeCosts||{}).map(([name,cost])=>({name,cost,kind:"spell"}))];
+ if(typeof ref.chargeDailyAction==="string"&&ref.chargeDailyAction.trim())actions.push({name:ref.chargeDailyAction,cost:0,kind:"daily"});
  if(!actions.length||actions.some(a=>!a.name||!Number.isSafeInteger(a.cost)||a.cost<0||a.cost>ref.maxCharges))return null;
- return {key:JSON.stringify([ref.id,ref.ed,ref.src,ref.n,ref.maxCharges]),max:ref.maxCharges,recharge,actions,vanish:ref.lastChargeVanish===true,dc:ref.spellSaveDC};
+ return {key:JSON.stringify([ref.id,ref.ed,ref.src,ref.n,ref.maxCharges]),max:ref.maxCharges,recharge,actions,vanish:ref.lastChargeVanish===true,quarterstaff:ref.lastChargeQuarterstaff===true,dc:ref.spellSaveDC};
 }
 function itemChargeState(i,ref){
  const q=itemChargeContract(ref);
@@ -144,26 +145,41 @@ function itemChargeInitialize(i,ref,left){
  if(!q||+i.qty!==1||itemChargeState(i,ref)||!Number.isSafeInteger(left)||left<0||left>q.max)return false;
  i.itemCharge={key:q.key,left};return true;
 }
+// Replace the physical inventory object in place, keeping its row identity and historical note.
+function itemChargeOrdinaryStaff(i,ref){
+ const gear=eqGear(ref.ed,"Quarterstaff");
+ if(!gear||gear.kind!=="gear"||!gear.id)return false;
+ const old={name:i.n,note:i.note||"",ref:i.ref};
+ Object.assign(i,{ref:gear.id,n:gear.n,w:gear.w||0,value:gear.c,att:false,attuned:false,note:"",depletedFrom:old});
+ for(const k of ["itemRules","itemCharge","baseWeapon","baseArmor","artificerOrigin","artificerInfusion","artificerTinkering"])delete i[k];
+ return true;
+}
+function itemChargeAvailable(i,ref,s,a){
+ return !!(s&&a&&inventoryEffectActive(i,ref)&&s.left>=a.cost&&(a.kind!=="daily"||!s.dailyUsed));
+}
 function itemChargeUse(i,ref,index,roll){
  const q=itemChargeContract(ref),s=itemChargeState(i,ref),a=q?.actions[index];
- if(!s||!a||!inventoryEffectActive(i,ref)||s.left<a.cost)return null;
- let vanished=false,lastRoll=null;
- if(q.vanish&&a.cost>0&&s.left===a.cost){
+ if(!itemChargeAvailable(i,ref,s,a))return null;
+ let vanished=false,converted=false,lastRoll=null;
+ if((q.vanish||q.quarterstaff)&&a.cost>0&&s.left===a.cost){
   lastRoll=roll(20);
   if(!Number.isSafeInteger(lastRoll)||lastRoll<1||lastRoll>20)return null;
-  vanished=lastRoll===1;
+  vanished=q.vanish&&lastRoll===1;
+  if(q.quarterstaff&&lastRoll===1){if(!itemChargeOrdinaryStaff(i,ref))return null;converted=true;}
  }
  s.left-=a.cost;
+ if(a.kind==="daily")s.dailyUsed=true;
  if(vanished){i.qty=0;i.eq=false;i.attuned=false;}
- return {name:a.name,kind:a.kind,cost:a.cost,left:s.left,vanished,lastRoll,dc:q.dc};
+ return {name:a.name,kind:a.kind,cost:a.cost,left:s.left,vanished,converted,lastRoll,dc:q.dc};
 }
 function itemChargeDawn(i,ref,roll){
  const q=itemChargeContract(ref),s=itemChargeState(i,ref);
- if(!s||s.left>=q.max)return null;
- const r=q.recharge.dice?roll(q.recharge.dice):0;
- if(!Number.isSafeInteger(r)||r<(q.recharge.dice?1:0)||r>q.recharge.dice)return null;
- const gained=Math.min(q.max-s.left,r+q.recharge.add);s.left+=gained;
- return {gained,left:s.left};
+ if(!s||(s.left>=q.max&&!s.dailyUsed))return null;
+ const needsCharges=s.left<q.max,die=needsCharges?q.recharge.dice:0,r=die?roll(die):0;
+ if(!Number.isSafeInteger(r)||r<(die?1:0)||r>die)return null;
+ const gained=needsCharges?Math.min(q.max-s.left,r+q.recharge.add):0;s.left+=gained;
+ const dailyReset=!!s.dailyUsed;delete s.dailyUsed;
+ return {gained,left:s.left,dailyReset};
 }
 function itemConsumableReady(i,ref){
  // Exclude scroll families, ammunition and other uncertain uses: player must resolve
@@ -181,7 +197,7 @@ function inventoryItemResourceHTML(i,ref){
  if(q){
   if(+i.qty!==1)html='<p class="hint">Charge tracking requires one physical item per inventory row. Separate multiple copies before tracking charges.</p>';
   else if(!s)html='<div class="actions"><label>Current charges (confirm with DM)<input type="number" min="0" max="'+q.max+'" step="1" data-item-charge-start value="'+q.max+'"></label><button class="btn sm" type="button" data-item-init>Set current charges</button></div>';
-  else html='<div><p><b>Charges: '+s.left+' / '+q.max+'</b></p><p class="hint">Resolve the effect using the item rules. These controls track charges only, not spell slots, targeting, concentration, or duration. Dawn is a campaign event, not a long rest.</p><div class="actions">'+q.actions.map((a,k)=>'<button class="btn sm" type="button" data-item-use="'+k+'" '+(inventoryEffectActive(i,ref)&&s.left>=a.cost?'':'disabled')+'>'+esc(a.name)+' ('+a.cost+' charges)</button>').join("")+'<button class="btn sm" type="button" data-item-dawn '+(s.left===q.max?'disabled':'')+'>Record dawn recharge</button></div></div>';
+  else html='<div><p><b>Charges: '+s.left+' / '+q.max+'</b></p><p class="hint">Resolve the effect using the item rules. These controls track charges only, not spell slots, targeting, concentration, or duration. Dawn is a campaign event, not a long rest.</p><div class="actions">'+q.actions.map((a,k)=>'<button class="btn sm" type="button" data-item-use="'+k+'" '+(itemChargeAvailable(i,ref,s,a)?'':'disabled')+'>'+esc(a.name)+' ('+(a.kind==="daily"?(s.dailyUsed?"used until dawn":"once per dawn"):a.cost+' charges')+')</button>').join("")+'<button class="btn sm" type="button" data-item-dawn '+(s.left===q.max&&!s.dailyUsed?'disabled':'')+'>Record dawn recharge</button></div></div>';
  }
  if(itemConsumableReady(i,ref))html+='<p class="hint">Resolve the potion or scroll manually first. Record consumption only when the rules expend it.</p><button class="btn sm" type="button" data-item-consume>Record one consumed</button>';
  return html;
@@ -299,8 +315,9 @@ function openInventoryDetails(c, i, trigger) {
     ${i.artificerInfusion?.original?`<p class="hint">Replicate Magic Item · Original object ${esc(i.artificerInfusion.original.n)}</p>`:""}
     ${inventoryItemResourceHTML(i,resourceItem())}
     ${ref?.d ? spFormat(String(ref.d)) : !i.note ? '<p class="hint">No rules description is available for this item.</p>' : ""}
+    ${i.depletedFrom ? `<p class="hint">Former magic item: ${esc(i.depletedFrom.name||"")}</p>${i.depletedFrom.note?`<h3>Previous magic item notes</h3>${spFormat(String(i.depletedFrom.note))}`:""}`:""}
     ${i.note ? `<h3>Inventory notes</h3>${spFormat(String(i.note))}` : ""}`, trigger);
-  const refresh=()=>{pcPersist();renderRosterMain();const next=$$("[data-item-details]",$("#rosterMain")).find(b=>b.dataset.itemDetails===i.id);openInventoryDetails(c,i,next);};
+  const refresh=()=>{pcRecompute(c);pcPersist();renderRosterMain();const next=$$("[data-item-details]",$("#rosterMain")).find(b=>b.dataset.itemDetails===i.id);openInventoryDetails(c,i,next);};
   const roll=s=>1+Math.floor(Math.random()*s);
   // The shared confirmation overlay is outside the modal dialog; close the dialog first.
   // Reopen on cancellation or stale state so keyboard and pointer users can continue.
@@ -311,15 +328,15 @@ function openInventoryDetails(c, i, trigger) {
   });
   $$("[data-item-use]",dialog).forEach(b=>b.addEventListener("click",async()=>{
     const q=itemChargeContract(resourceItem()),a=q?.actions[+b.dataset.itemUse];if(!a)return;
-    if(!await confirmItem("Record item use?",a.name+" — resolve the effect manually and spend "+a.cost+" item charges.","Record use"))return;
+    if(!await confirmItem("Record item use?",a.name+" — resolve the effect manually and "+(a.kind==="daily"?"record the daily use.":"spend "+a.cost+" item charges."),"Record use"))return;
     const current=resourceItem();
     const r=itemChargeContract(current)?.key===q.key?itemChargeUse(i,current,+b.dataset.itemUse,roll):null;
     if(!r){refresh();return;}
-    refresh();toast(r.name+": "+r.left+" charges left"+(r.lastRoll!==null?" · final-charge d20: "+r.lastRoll+(r.vanished?" — item destroyed":""):"")+".");
+    refresh();toast(r.name+": "+r.left+" charges left"+(r.lastRoll!==null?" · final-charge d20: "+r.lastRoll+(r.vanished?" — item destroyed":r.converted?" — now a nonmagical quarterstaff":""):"")+".");
   }));
   $("[data-item-dawn]",dialog)?.addEventListener("click",async()=>{
     if(!await confirmItem("Record dawn recharge?","Confirm that a new dawn has occurred in the campaign and this item has not already recharged for that dawn.","Recharge"))return;
-    const r=itemChargeDawn(i,resourceItem(),roll);refresh();if(r)toast(r.gained+" charges regained.");
+    const r=itemChargeDawn(i,resourceItem(),roll);refresh();if(r)toast(r.gained+" charges regained."+(r.dailyReset?" Daily ability restored.":""));
   });
   $("[data-item-consume]",dialog)?.addEventListener("click",async()=>{
     if(!await confirmItem("Record consumption?","Confirm this item was expended under its rules. No spell slot, healing, or other effect is applied automatically.","Consume one"))return;
