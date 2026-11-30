@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-general-typed-hit-feats", date: "2026-11-29", title: "Damage-type and movement feat controls", go: "roster", items: [
+    "Piercer adds a confirmed base-die reroll and extra critical die; Charger offers additional damage or a push with a shared turn allowance.",
+    "Crusher, Slasher and Grappler provide contextual actions and separate turn reset controls. Target effects remain table-confirmed."] },
   { id: "2026-11-29-general-armor-dual-ranged", date: "2026-11-29", title: "Armor, dual-wielding and ranged feat controls", go: "roster", items: [
     "Heavy Armor Master calculates qualifying damage before resistance. Dual Wielder and Crossbow Expert expose eligible extra attack rows.",
     "Sharpshooter and Crossbow Expert show contextual weapon benefits; War Caster adds reaction guidance and preserves normal spell costs."] },

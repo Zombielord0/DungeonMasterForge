@@ -286,13 +286,15 @@ spFiltersSync();
         if(demonHunterInitiative(c)){pcPersist();renderRosterMain();toast("Soul Shatter restored one soul fragment.");}
       }
       else if (k === "atk") { const a = c.attacks[+v]; if(!a)return;if(a.extraAttack&&!await confirmBox("Confirm extra attack",a.alt,"Roll attack"))return; const r = rollD20(c, `${a.name} attack`, a.hit, "attack", a.ab, { tags: a.tags, crit: a.crit }); ROLL.lastCrit = r && r.crit ? a.name : ""; }
-      else if (k === "dmg"||k==="savage"||k==="heavy") {
+      else if (k === "dmg"||k==="savage"||k==="heavy"||k==="piercer"||k==="charge") {
         const a=c.attacks[+v];if(!a)return;
         if(k==="savage"&&(!savageAttackerEligible(c,a)||!await confirmBox("Use Savage Attacker?","Confirm a weapon hit and that the feat has not been used on this turn. Roll weapon dice twice and keep the higher total.","Roll damage")))return;
         if(k==="heavy"&&(!revisedHeavyMasteryEligible(c,a)||!await confirmBox("Heavy Weapon Mastery?","Confirm this weapon hit during the Attack action on your turn. Bonus-action and reaction attacks do not qualify.","Roll damage + proficiency")))return;
-        rollDamage(c,`${a.name} damage`,a,ROLL.lastCrit===a.name,{savage:k==="savage",heavyMastery:k==="heavy"});ROLL.lastCrit="";
+        if(k==="piercer"&&(!piercerEligible(c,a)||c.piercerUsed||!await confirmBox("Use Piercer?","Confirm a piercing hit and unused allowance. The lowest base damage die will be rerolled once; the replacement is retained even if lower.","Roll damage")))return;
+        if(k==="charge"&&(!chargerDamageEligible(c,a)||!await confirmBox("Charge Attack?","Confirm at least 10 ft straight movement immediately before this melee Attack-action hit on your turn. Select damage instead of push.","Roll damage + d8")))return;
+        rollDamage(c,`${a.name} damage`,a,ROLL.lastCrit===a.name,{savage:k==="savage",heavyMastery:k==="heavy",piercer:k==="piercer",charge:k==="charge"});ROLL.lastCrit="";
       }
-      if(k==="savage"||k==="init"&&c.alertSwapReady||(+c.used?.luckfeat||0)!==luckBefore)renderRosterMain();
+      if(k==="savage"||k==="piercer"||k==="charge"||k==="init"&&c.alertSwapReady||(+c.used?.luckfeat||0)!==luckBefore)renderRosterMain();
       return;
     }
     if (e.target.closest("[data-rdtoggle]")) { ROLL.open = !ROLL.open; $("#rollDock").outerHTML = rollDockHTML(c); const t = $("[data-rdtoggle]"); if (t) t.focus(); return; }

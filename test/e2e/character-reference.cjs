@@ -2441,6 +2441,24 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(phase4ArmorAndDualAudit))assert.ok(value,"Phase 4 armor and dual wield "+key);
     console.log("PASS Phase 4 armor, dual wielding, ranged and War Caster feat controls");
+    const phase4TypedHitAudit=await page.evaluate(()=>{
+      const c=pcEnsure(generateCharacter({seed:"PHASE4-TYPED-HIT",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg:"Soldier",level:4,subclass:"none",bonus:"fixed"}));
+      c.feats.push(...["Crusher","Piercer","Slasher","Charger","Grappler"].map(n=>({f:"Feat: "+n})));
+      const a={iid:"test",type:"piercing",dmg:"2d6+3",melee:true};
+      const gate=piercerEligible(c,a)&&!piercerEligible(c,{...a,type:"slashing"})&&chargerDamageEligible(c,a)&&!chargerDamageEligible(c,{...a,melee:false})&&!chargerDamageEligible(c,{...a,extraAttack:"dual"});
+      const dice=[4,5,1],r=piercerRerollDice(2,6,()=>dice.shift());
+      const reroll=r.old===4&&r.replacement===1&&r.total===6&&!dice.length;
+      const action=["Crusher Push","Hamstring","Punch and Grab","Charge Push"].every(n=>pcAbilities(c).some(a=>a.name===n));
+      const used=["Crusher Push","Hamstring","Punch and Grab","Charge Push"].every(n=>generalHitFeatUse(c,n)!=="Feat action unavailable."&&generalHitFeatUse(c,n)==="Feat action unavailable.");
+      c.piercerUsed=true;const mutual=!chargerDamageEligible(c,a);
+      actRun(c,"Reset hit feats","confirm");
+      const newTurn=!c.crusherPushUsed&&!c.slasherSlowUsed&&!c.piercerUsed&&c.chargerUsed&&c.grapplerUsed;
+      actRun(c,"Reset own-turn feats","confirm");const ownTurn=chargerDamageEligible(c,a)&&!c.grapplerUsed;
+      c.feats=c.feats.filter(f=>f.f!=="Feat: Piercer");const removal=!piercerEligible(c,a);
+      return {gate,reroll,action,used,mutual,newTurn,ownTurn,removal};
+    });
+    for(const [key,value] of Object.entries(phase4TypedHitAudit))assert.ok(value,"Phase 4 typed hit "+key);
+    console.log("PASS Phase 4 Crusher, Piercer, Slasher, Charger and Grappler controls");
     const phase4SourcePrerequisiteAudit=await page.evaluate(()=>{
       const build=(cls,ed="2024")=>pcEnsure(generateCharacter({seed:"PHASE4-SOURCE-PREREQ",ed,race:"Human",sub:"none",cls,bg:ed==="2024"?"Soldier":"Soldier",level:4,subclass:"none",bonus:"fixed"}));
       const fighter=build("Fighter"),wizard=build("Wizard"),warlock=build("Warlock"),legacy=build("Fighter","2014");

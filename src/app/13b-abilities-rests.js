@@ -1609,6 +1609,17 @@ function pcAbilities(c) {
       add("Reactive Spell","Reaction","Confirm a creature provoked an Opportunity Attack by leaving your reach. Cast a spell with one-action casting time that targets only that creature; use the normal spell casting controls. Somatic components can be performed with occupied hands; material components and armor training still matter.",null,"Feat · War Caster");
     } else if(feat==="Heavy Armor Master"&&generalFeatHeavyArmorHeld(c)){
       add("Heavy Armor Master reduction","On qualifying damage",ed==="2024"?"Reduce physical damage from a confirmed attack hit by "+prof+". Calculate the reduction before applying resistance or vulnerability.":"Reduce nonmagical physical damage by 3 while wearing Heavy armor. Calculate before resistance or vulnerability.",null,"Feat · Heavy Armor Master");
+    } else if(ed==="2024"&&able&&["Crusher","Slasher","Charger","Grappler","Piercer"].includes(feat)){
+      if(feat==="Crusher"){if(!c.crusherPushUsed)add("Crusher Push","Once per turn on hit","Confirm bludgeoning damage and target no more than one size larger; move the target 5 ft into an empty space.",null,"Feat · Crusher");add("Crusher Critical","On bludgeoning critical hit","All attack rolls against the creature have advantage until your next turn starts.",null,"Feat · Crusher");}
+      if(feat==="Slasher"){if(!c.slasherSlowUsed)add("Hamstring","Once per turn on hit","Confirm slashing damage; target Speed reduced by 10 ft until your next turn starts.",null,"Feat · Slasher");add("Slasher Critical","On slashing critical hit","Target has disadvantage on attack rolls until your next turn starts.",null,"Feat · Slasher");}
+      if(feat==="Charger"){add("Improved Dash","Dash action","Gain 10 ft of Speed for this Dash action only; do not permanently change base Speed.",null,"Feat · Charger");if(!c.chargerUsed)add("Charge Push","Once on your turn","Confirm at least 10 ft straight movement immediately before a melee Attack-action hit and target at most one size larger. Push up to 10 ft; choose push or damage, not both.",null,"Feat · Charger");}
+      if(feat==="Grappler"){if(!c.grapplerUsed)add("Punch and Grab","Once on your turn","Confirm an Attack-action Unarmed Strike hit. Resolve both damage and the grapple option (save DC "+(8+m.str+prof)+", Strength or Dexterity chosen by target).",null,"Feat · Grappler");add("Grappler Advantage / Movement","While grappling","Use advantage on attacks only against a creature you grapple; moving a grappled creature your size or smaller costs no extra movement.",null,"Feat · Grappler");}
+      if((feat==="Crusher"&&c.crusherPushUsed)||(feat==="Slasher"&&c.slasherSlowUsed)||(feat==="Piercer"&&c.piercerUsed)) {
+        if(!A.some(a=>a.name==="Reset hit feats"))add("Reset hit feats","New creature's turn","Confirm a new creature's turn before resetting Crusher, Slasher and Piercer allowances.",null,"Combat feats");
+      }
+      if((feat==="Charger"&&c.chargerUsed)||(feat==="Grappler"&&c.grapplerUsed)){
+        if(!A.some(a=>a.name==="Reset own-turn feats"))add("Reset own-turn feats","Start of your next turn","Confirm your own next turn starts; reset Charger and Grappler.",null,"Combat feats");
+      }
     } else if (feat === "Mage Slayer" && ed === "2024") {
       add("Guarded Mind", "On a failed save", "Turn a failed Intelligence, Wisdom, or Charisma saving throw into a success.", "featGuardedMind", "Feat · Mage Slayer");
     }
@@ -2523,7 +2534,28 @@ function shieldBashUse(c,choice){
   c.shieldBashUsed=true;
   return "Shield Bash: target makes STR save DC "+(8+c.mods.str+c.prof)+". On failure, "+(choice==="push"?"push it 5 ft away.":"it falls Prone.")+" Apply to the confirmed target at the table.";
 }
+const GENERAL_HIT_FEATS={
+  "Crusher Push":{feat:"Crusher",key:"crusherPushUsed",message:"Move the qualifying creature 5 ft to an empty space. Record movement at the table."},
+  "Hamstring":{feat:"Slasher",key:"slasherSlowUsed",message:"Target Speed decreases by 10 ft until your next turn starts. Record on the target at the table."},
+  "Charge Push":{feat:"Charger",key:"chargerUsed",message:"Push the confirmed eligible target up to 10 ft away. Charge damage option is no longer available this turn."},
+  "Punch and Grab":{feat:"Grappler",key:"grapplerUsed",message:"Resolve the Unarmed Strike's damage and the grapple option. Target chooses STR or DEX save; apply Grappled only on failure."}
+};
+function generalHitFeatUse(c,name){
+  const f=GENERAL_HIT_FEATS[name];
+  if(!f||edOf(c)!=="2024"||!featTaken(c,f.feat)||c[f.key]||c.death?.dead||COND_INCAP.some(k=>condOn(c,k)))return "Feat action unavailable.";
+  c[f.key]=true;return f.message+(name==="Punch and Grab"?" Standard DC "+(8+c.mods.str+c.prof)+"; apply any feature that changes your grapple DC.":"");
+}
 const ACT = {
+  "Crusher Push":{kind:"instant",choices:[["confirm","Confirm bludgeoning hit, eligible size and empty space"]],use:c=>generalHitFeatUse(c,"Crusher Push")},
+  "Hamstring":{kind:"instant",choices:[["confirm","Confirm slashing hit and unused allowance"]],use:c=>generalHitFeatUse(c,"Hamstring")},
+  "Charge Push":{kind:"instant",choices:[["confirm","Confirm straight movement, melee hit and eligible size"]],use:c=>generalHitFeatUse(c,"Charge Push")},
+  "Punch and Grab":{kind:"instant",choices:[["confirm","Confirm Attack-action Unarmed Strike hit on your turn"]],use:c=>generalHitFeatUse(c,"Punch and Grab")},
+  "Crusher Critical":{kind:"instant",choices:[["confirm","Confirm bludgeoning critical hit"]],use:()=> "All attacks against the target have advantage until your next turn begins. Record duration at the table."},
+  "Slasher Critical":{kind:"instant",choices:[["confirm","Confirm slashing critical hit"]],use:()=> "Target attack rolls have disadvantage until your next turn begins. Record duration at the table."},
+  "Improved Dash":{kind:"instant",choices:[["confirm","Confirm Dash action"]],use:c=>"Gain 10 ft Speed for this Dash action only (walking Speed for the action: "+(Math.max(0,+c.speed||0)+10)+" ft)."},
+  "Grappler Advantage / Movement":{kind:"instant",choices:[["attack","Confirm attack against creature grappled by you"],["move","Confirm grappled creature is your size or smaller"]],use:(c,ch)=>ch==="attack"?"Choose Advantage for the next attack against that creature only; do not apply it to other targets.":"Move that creature with no extra movement cost."},
+  "Reset hit feats":{kind:"instant",choices:[["confirm","Confirm new creature's turn"]],use:c=>{delete c.crusherPushUsed;delete c.slasherSlowUsed;delete c.piercerUsed;return "Crusher, Slasher and Piercer ready for the new turn.";}},
+  "Reset own-turn feats":{kind:"instant",choices:[["confirm","Confirm start of your own next turn"]],use:c=>{delete c.chargerUsed;delete c.grapplerUsed;return "Charger and Grappler ready for your turn.";}},
   "Heavy Armor Master reduction":{kind:"instant",dialog:heavyArmorMasterDialog},
   "Reactive Spell":{kind:"instant",choices:[["confirm","Confirm provoking creature and available reaction"]],use:()=> "Choose a one-action spell from your Spells tab targeting only the provoking creature. Spend its normal resources; confirm target and reaction at the table."},
   "Hew":{kind:"instant",choices:c=>generalFeatWeaponChoices(c,"Great Weapon Master"),use:(c,ch)=>generalFeatWeaponRoll(c,"Great Weapon Master",ch)},

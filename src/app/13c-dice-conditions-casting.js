@@ -210,7 +210,21 @@ function savageAttackerDice(count,sides,roller){
   const sum=arr=>arr.reduce((t,n)=>t+n,0);
   return {first,second,total:Math.max(sum(first),sum(second))};
 }
+function piercerEligible(c,a){
+  return edOf(c)==="2024"&&featTaken(c,"Piercer")&&String(a.type).toLowerCase()==="piercing"&&!a.save&&/^\d*d\d+([+-]\d+)?$/.test(String(a.dmg));
+}
+function piercerRerollDice(count,sides,roller){
+  const dice=Array.from({length:count},()=>roller(sides)),old=Math.min(...dice),index=dice.indexOf(old);
+  dice[index]=roller(sides);
+  return {dice,old,replacement:dice[index],total:dice.reduce((sum,n)=>sum+n,0)};
+}
+function chargerDamageEligible(c,a){
+  return edOf(c)==="2024"&&featTaken(c,"Charger")&&!c.chargerUsed&&a.melee&&!a.save&&!a.poleStrike&&!a.extraAttack;
+}
 function rollDamage(c, label, a, crit, options={}) {
+  const piercer=piercerEligible(c,a),usePiercer=options.piercer===true&&piercer&&!c.piercerUsed;
+  const useCharge=options.charge===true&&chargerDamageEligible(c,a);
+  if(options.piercer&&!usePiercer||options.charge&&!useCharge)return null;
   const useSavage=options.savage===true&&savageAttackerEligible(c,a);
   if(options.savage&&!useSavage)return null;
   const useHeavy=options.heavyMastery===true&&revisedHeavyMasteryEligible(c,a);
@@ -225,6 +239,10 @@ function rollDamage(c, label, a, crit, options={}) {
         const r=savageAttackerDice(count,sides,n=>rollDice("1d"+n).total);
         total+=r.total+mod;c.savageAttackerUsed=true;
         txt.push("Savage Attacker: ["+r.first.join("+")+"] or ["+r.second.join("+")+"]; higher "+r.total+(mod?sgn(mod):""));
+      }else if(index===0&&usePiercer){
+        const r=piercerRerollDice(count,sides,n=>rollDice("1d"+n).total);
+        total+=r.total+mod;c.piercerUsed=true;
+        txt.push("Piercer: rerolled "+r.old+" to "+r.replacement+"; ["+r.dice.join("+")+"]"+(mod?sgn(mod):""));
       }else if(index===0&&a.tavernBrawlerReroll&&edOf(c)==="2024"&&featTaken(c,"Tavern Brawler")){
         const r=tavernBrawlerDamageDice(count,sides,n=>rollDice("1d"+n).total);
         total+=r.total+mod;
@@ -236,6 +254,11 @@ function rollDamage(c, label, a, crit, options={}) {
     }else if(+p){total+=+p;txt.push(String(+p));}
   });
   if(useHeavy){total+=c.prof;txt.push("Heavy Weapon Mastery: +"+c.prof);}
+  if(useCharge){const r=rollDice((crit?2:1)+"d8");total+=r.total;c.chargerUsed=true;txt.push("Charger: "+r.text);}
+  if(crit&&piercer&&options.piercerCritical!==false){
+    const sides=String(a.dmg).match(/^\d*d(\d+)/)?.[1],r=rollDice("1d"+sides);
+    total+=r.total;txt.push("Piercer enhanced critical: "+r.text);
+  }
   const savage=crit&&edOf(c)==="2014"&&c.race==="Half-Orc"&&a.iid&&a.melee&&c.traits?.includes("Savage Attacks")
     &&String(a.dmg).match(/^\d*d(\d+)/);
   if(savage){
