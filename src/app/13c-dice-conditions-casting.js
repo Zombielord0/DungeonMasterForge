@@ -454,8 +454,35 @@ function spellDice(c, sp, P, slot, caster = spellCaster(c, sp)) {
   const flat = P.flat + (P.heal && P.mod ? c.mods[caster.ab] : 0);
   return `${count}d${face}${flat ? sgn(flat) : ""}`;
 }
+// Ritual entitlement is separate from the Ritual tag, slot access, and free uses.
+const LEGACY_RITUAL_CLASSES=new Set(["Bard","Cleric","Druid","Wizard","Artificer"]);
+function ritualCastingSources(c,sp,ed,quick=false){
+  if(!sp?.ri||!sp.l||ed!==edOf(c)||sp.referenceOnly||sp.pend)return [];
+  if(quick&&ed!=="2024")return [];
+  const grants=spellPreparationSources(c,sp.n,ed), classes=pcCastClasses(c), sources=[];
+  const classRitual=k=>ed==="2024"||LEGACY_RITUAL_CLASSES.has(baseClassOf(k.cls));
+  const eligible=k=>k.max>=sp.l&&spellClassListEligible(c,sp,ed,k);
+  const manual=(c.prepared||[]).some(p=>!p.bookGrant&&!p.src&&p.ed===ed&&p.n===sp.n);
+  const add=g=>{if(!sources.some(x=>x.kind===g.kind&&x.name===g.name&&x.cls===g.cls&&x.feature===g.feature))sources.push(g);};
+  if(manual)for(const k of classes)if(classRitual(k)&&eligible(k))add({kind:"class",name:k.cls,cls:k.cls});
+  for(const g of grants){
+    if(g.ritualOnly){if(!quick)add(g);continue;}
+    // Innate/at-will and free-only invocation casts are not prepared rituals.
+    if(g.innate||g.free==="invocation:depths")continue;
+    if(g.slotClass&&!classes.some(k=>k.cls===g.slotClass&&classRitual(k)&&eligible(k)))continue;
+    if(ed==="2024"){if(!g.known)add(g);continue;}
+    const owner=g.cls||g.slotClass;
+    if(owner&&classes.some(k=>k.cls===owner&&classRitual(k)&&k.max>=sp.l))add(g);
+  }
+  if(!quick&&wizardBookContains(c,sp.n)&&isWizardBookSpell(c,sp)){
+    const wizard=classes.find(k=>baseClassOf(k.cls)==="Wizard"&&k.max>=sp.l);
+    if(wizard)add({kind:"class",name:wizard.cls,cls:wizard.cls,feature:ed==="2024"?"Ritual Adept":"Ritual Casting"});
+  }
+  return sources;
+}
 function spellCastSources(c,sp,how,ed){
   const grants=spellPreparationSources(c,sp.n,ed);
+  if(how==="ritual"||how==="featQuickRitual")return ritualCastingSources(c,sp,ed,how==="featQuickRitual").map(g=>({key:JSON.stringify([g.kind,g.name,g.cls,g.feature,g.book,g.ab]),source:g}));
   if(!grants.some(g=>g.kind==="species")||!(sp.l===0&&how==="free"||/^slot[1-9]$/.test(how)||how==="pact"))return [];
   const sources=grants.filter(g=>!g.ritualOnly&&(!sp.l||!g.innate)&&(!g.slotClass||pcCastClasses(c).some(k=>k.cls===g.slotClass)));
   if(c.prepared?.some(p=>!p.bookGrant&&p.ed===ed&&p.n===sp.n)){
@@ -498,7 +525,7 @@ const BOOK_FREE_CASTS = { "Rune Strike": "freeRuneStrike", "Find Steed": "freeFi
 function freeSpellResources(c, sp, ed, resources) {
   const keys = spellPreparationSources(c, sp.n, ed).map(g => g.free).filter(Boolean);
   if (BOOK_FREE_CASTS[sp.n]) keys.push(BOOK_FREE_CASTS[sp.n]);
-  if (sp.ri && c.prepared?.some(p => p.ed === ed && p.n === sp.n)) keys.push("featQuickRitual");
+  if (ritualCastingSources(c,sp,ed,true).length) keys.push("featQuickRitual");
   return resources.filter(r => keys.includes(r.key));
 }
 function majestyLevel(c){return characterSubclassLevel(c,"Bard","College of Glamour");}
@@ -536,19 +563,20 @@ function castOpts(c, sp, ed = edOf(c)) {
     grants.push(["soulFragment",fragment.feature,`Spend ${fragment.cost} soul fragment${fragment.cost>1?"s":""} · ${available} left`,available<fragment.cost]);
   }
   const manual = c.prepared?.some(p => !p.bookGrant && p.n === sp.n && p.ed === ed);
-  if(wizardBookActive(c)&&isWizardBookSpell(c,sp)&&!wizardBookOtherClass(c,sp,ed)&&!manual&&!sources.length){return wizardBookContains(c,sp.n)&&sp.ri?[["ritual","As a spellbook ritual","no slot, 10 min longer"]]:[];}
+  const ritualEligible=ritualCastingSources(c,sp,ed).length>0;
+  if(wizardBookActive(c)&&isWizardBookSpell(c,sp)&&!manual&&!sources.length){return ritualEligible?[["ritual","As a spellbook ritual","no slot, 10 min longer"]]:[];}
   if(sources.length&&sources.every(g=>g.feature==="Mystic Arcanum")&&!manual)return grants;
   const featOnly = sources.length > 0 && sources.every(g => g.kind === "feat") && !manual;
   const ritual = ["ritual", "As a ritual", "no slot, 10 min longer"];
   if (!manual && sources.length && sources.every(g => g.innate || (g.slotClass && !pcCastClasses(c).some(k => k.cls === g.slotClass)))) {
-    if (sp.ri && sources.some(g => g.ritualOnly)) grants.push(ritual);
+    if (ritualEligible) grants.push(ritual);
     return grants;
   }
   R.filter(r => /^slot\d$/.test(r.key) && +r.key.slice(4) >= sp.l).forEach(r => { const L = +r.key.slice(4), left = resLeft(c, r); opts.push([r.key, ordinal(L), `${left} left`, !left]); });
   const pact = R.find(r => r.key === "pact"); if (pact) { const L = +(pact.name.match(/level (\d)/) || [])[1]; if (L >= sp.l) opts.push(["pact", `Pact slot (${ordinal(L)})`, `${resLeft(c, pact)} left`, !resLeft(c, pact)]); }
   opts.push(...grants,...majestyCastOptions(c,sp,ed));
-  if (!manual&&sources.length&&sources.every(g=>g.kind==="species"&&g.book==="mpmm"&&g.name==="Genasi"))return opts;
-  if (sp.ri && (!featOnly || ed === "2024" || sources.some(g => g.ritualOnly))) opts.push(ritual);
+  if (!manual&&sources.length&&sources.every(g=>g.kind==="species"&&g.book==="mpmm"&&g.name==="Genasi"))return ritualEligible?[...opts,ritual]:opts;
+  if (ritualEligible) opts.push(ritual);
   if (!featOnly) opts.push(["free", "Without a slot", "a feature or item"]);
   return opts;
 }
