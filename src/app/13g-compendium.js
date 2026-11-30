@@ -121,7 +121,7 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
     const loaded = new Set();
     for (const m of BS.data[ed]) {
       loaded.add(bsPrintingRef(m, ed));
-      add("Monster", m.n, m.src, false, button => monsterDetail(m, button), pageGroup(m.page));
+      add("Monster", m.n, m.src, false, button => monsterDetail(m, button), [monsterReferenceOnly(m)?"Reference only":"",pageGroup(m.page)].filter(Boolean).join(" · "));
     }
     for (const m of BS.data.custom || []) {
       add("Monster", m.n, null, true, button => monsterDetail(m, button));
