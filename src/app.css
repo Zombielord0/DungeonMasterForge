@@ -1713,3 +1713,6 @@ html.fight-open{overflow:hidden}
 .gb-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 14px;font-size:14px}
 .gb-rows>div{color:var(--muted)}
 .gb-rows>div.on b{color:var(--gold2)}
+.gb-group{font-family:Cinzel,serif;color:var(--gold2);margin:14px 0 4px;font-size:15px}
+.gb-feat{padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.gb-feat select{max-width:100%}

@@ -217,7 +217,7 @@ export function gestaltBuildError(character) {
     }
   }
   if (build.acBase !== undefined && !AC_BASES.includes(build.acBase)) return "Choose a base AC calculation.";
-  return "";
+  return featPicksError(character, classA, classB);
 }
 
 // ---- Phase 3: statistics and proficiencies, §§1.2, 2, 3 and 16 ----
@@ -277,3 +277,37 @@ export function featureSaves(classId, level) {
 }
 // §4.3: one base AC calculation, chosen by the player.
 export const AC_BASES = Object.freeze(["unarmored", "armor", "barbarian", "monk", "subclass"]);
+
+// ---- Phase 4: feat opportunities, §6 and §16 ----
+// Levels at which each class grants a feat (Ability Score Improvement or another feat; 19 is the Epic Boon).
+export const GESTALT_FEAT_LEVELS = Object.freeze({ default: [4, 8, 12, 16, 19], Fighter: [4, 6, 8, 12, 14, 16, 19], Rogue: [4, 8, 10, 12, 16, 19] });
+const featLevelsOf = cls => GESTALT_FEAT_LEVELS[cls] || GESTALT_FEAT_LEVELS.default;
+// §6: when both classes grant a feat at the same level, gain one (Restrained, Balanced) or both (Heroic).
+// Distinct levels are all kept. Returns [{ level, slots, classes }] up to the character level.
+export function featOpportunities(variant, classA, classB, level) {
+  const both = GESTALT_VARIANTS[variant]?.overlappingFeats === "both", out = [];
+  for (const lv of [...new Set([...featLevelsOf(classA), ...featLevelsOf(classB)])].sort((x, y) => x - y)) {
+    if (lv > level) continue;
+    const classes = [classA, classB].filter(cls => featLevelsOf(cls).includes(lv));
+    out.push({ level: lv, slots: both ? classes.length : 1, classes });
+  }
+  return out;
+}
+// The structure of feat picks; the Forge's catalog checks names and prerequisites in the browser.
+function featPicksError(character, classA, classB) {
+  const picks = character.gestaltBuild.feats;
+  if (picks === undefined) return "";
+  const opps = featOpportunities(character.gestaltVariant, classA, classB, character.characterLevel), seen = new Set();
+  if (!Array.isArray(picks)) return "Feat choices are malformed.";
+  for (const p of picks) {
+    const opp = isRecord(p) && opps.find(o => o.level === p.level);
+    if (!opp || !Number.isInteger(p.slot) || p.slot < 0 || p.slot >= opp.slots || seen.has(`${p.level}|${p.slot}`)) return "Choose feats only at your feat levels.";
+    seen.add(`${p.level}|${p.slot}`);
+    if (typeof p.feat !== "string" || !p.feat.trim() || p.feat.length > 80) return "Name each feat.";
+    const ups = p.abilities === undefined ? {} : p.abilities;
+    if (!isRecord(ups) || !Object.entries(ups).every(([a, v]) => ABILITIES.includes(a) && (v === 1 || v === 2))) return "Feat ability increases are +1 or +2.";
+    const total = Object.values(ups).reduce((n, v) => n + v, 0);
+    if (total > 2 || (p.feat === "Ability Score Improvement" && total !== 2)) return "An Ability Score Improvement is +2 to one score or +1 to two.";
+  }
+  return "";
+}

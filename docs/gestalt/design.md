@@ -88,6 +88,15 @@ Known and left as the Standard sheet does: heavy armor without its Strength cost
 
 Not yet: features that change training or saves through a choice (Cleric Divine Order, Druid Primal Order, Resilient) wait for feature and feat choices in Phase 4.
 
+## Phase 4 features and feats
+
+`src/app/07d3-gestalt-features.js` shows both classes' and both subclasses' features on the Gestalt sheet, each with its tag (class or subclass and level) and description, using the Standard sheet's `featLi`, `featureChoiceHTML` and `CHOICES`. `gestaltView(c)` gives that shared code the record with its worked-out scores and a feature row for everything: class features to each track's level, subclass features (`subclassCharacterFeatures`), species features by character level, the background and its Origin feat, and feat picks. Feature choices are stored in `c.choices`, as for any character; the Gestalt sheet's own listener checks them against the view (`S.opts`, `S.n`). `characterSubclassLevel` and `armorTraining` read a Gestalt record's tracks; Standard characters take their old path.
+
+- **Feats (§6, §16):** `featOpportunities(variant, A, B, level)` merges the classes' feat levels (standard 4, 8, 12, 16, 19; Fighter adds 6 and 14; Rogue adds 10). One feat where both classes overlap (Restrained, Balanced), both (Heroic). `gestaltBuild.feats` is `[{ level, slot, feat, abilities }]`. Each pick is an Ability Score Improvement (+2 to one or +1 to two) or a feat from the Forge's list that `featBlock` allows with the scores before that pick, where either class meets class requirements. Epic Boons only at 19. Increases stop at 20 (30 for Epic Boons). No feat twice, except Ability Score Improvement.
+- **Feat effects on the numbers:** Tough, Alert, Resilient (save), Speedy, Boon of Fortitude, Boon of Speed, and the armor feats' training.
+- **Capstones (§6):** both classes' level 20 features. Barbarian and Monk capstones raise their scores by 4, to 25 (`coreCapstoneScores` for each track).
+- **Orders:** Divine Order (Protector: heavy armor, martial weapons; Thaumaturge: + WIS to Arcana and Religion) and Primal Order (Warden: medium armor, martial weapons; Magician: + WIS to Arcana and Nature).
+
 ## Rules decisions for later phases
 
 | Decision | Resolve before implementing |

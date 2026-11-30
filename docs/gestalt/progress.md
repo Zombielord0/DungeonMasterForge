@@ -94,10 +94,10 @@ The Forge form in `src/index.html` uses `src/app/07e-generator.js` for quick cre
 
 | Task | Work | Status | Evidence or blocker |
 |---|---|---|---|
-| 4.1 | Grant features from both classes at the appropriate levels. | Pending | – |
-| 4.2 | Grant both subclasses at level 3. | Pending | – |
-| 4.3 | Track the source of every feature. | Pending | – |
-| 4.4 | Support independent class feature choices. | Pending | – |
+| 4.1 | Grant features from both classes at the appropriate levels. | Verified | `npm run test:gestalt-features`: Fighter/Rogue 20 shows Action Surge (Fighter lv 2), Sneak Attack (Rogue lv 1) and every class feature up to each track's level |
+| 4.2 | Grant both subclasses at level 3. | Verified | `npm run test:gestalt-features`: Battle Master and Thief features (Combat Superiority, Fast Hands) at their levels |
+| 4.3 | Track the source of every feature. | Verified | `npm run test:gestalt-features`: each feature tagged with its class or subclass and level, grouped by Class A, Class B, species and background |
+| 4.4 | Support independent class feature choices. | Verified | `npm run test:gestalt-features`: Divine Order and Primal Order chosen and removed on the sheet; Protector adds heavy armor and martial weapons, Magician adds WIS to Arcana; Battle Master 3 knows 3 maneuvers |
 | 4.5 | Support both classes' Fighting Styles. | Pending | – |
 | 4.6 | Prevent duplicate Fighting Style feats where prohibited. | Pending | – |
 | 4.7 | Resolve Extra Attack using the strongest feature. | Pending | – |
@@ -108,12 +108,12 @@ The Forge form in `src/index.html` uses `src/app/07e-generator.js` for quick cre
 | 4.12 | Prevent duplicate resistance benefits. | Pending | – |
 | 4.13 | Support multiple alternative AC calculations. | Pending | – |
 | 4.14 | Implement shared Channel Divinity. | Pending | – |
-| 4.15 | Merge feat and ASI eligibility schedules. | Pending | – |
-| 4.16 | Prevent overlapping feat grants in Balanced and Restrained. | Pending | – |
-| 4.17 | Allow both feat grants under Heroic. | Pending | – |
-| 4.18 | Apply feat prerequisites across both classes. | Pending | – |
-| 4.19 | Implement Epic Boon eligibility. | Pending | – |
-| 4.20 | Grant both level 20 capstones. | Pending | – |
+| 4.15 | Merge feat and ASI eligibility schedules. | Verified | `test/gestalt-feats.test.mjs`: Fighter (6, 14) and Rogue (10) schedules merged with the standard 4, 8, 12, 16, 19 |
+| 4.16 | Prevent overlapping feat grants in Balanced and Restrained. | Verified | `test/gestalt-feats.test.mjs` and `npm run test:gestalt-features`: PDF §6, eight opportunities for a Balanced or Restrained Fighter/Rogue |
+| 4.17 | Allow both feat grants under Heroic. | Verified | `test/gestalt-feats.test.mjs` and `npm run test:gestalt-features`: Heroic takes both where the classes overlap (13 picks for Fighter/Rogue 20) |
+| 4.18 | Apply feat prerequisites across both classes. | Verified | `npm run test:gestalt-features`: a Spellcasting feat is open to Fighter/Wizard but not Fighter/Barbarian; Actor needs CHA 13; feats aren't taken twice |
+| 4.19 | Implement Epic Boon eligibility. | Verified | `npm run test:gestalt-features`: Epic Boons are offered only at 19; Boon of Fortitude +40 HP, Boon of Speed +30 ft; scores up to 30 |
+| 4.20 | Grant both level 20 capstones. | Verified | `npm run test:gestalt-features`: Extra Attack (3) and Stroke of Luck both at 20; Barbarian and Monk capstones raise STR, CON, DEX and WIS by 4 (max 25) |
 | 4.21 | Validate potentially conflicting feature interactions. | Pending | – |
 | 4.22 | Add DM adjudication for unsupported interactions. | Pending | – |
 

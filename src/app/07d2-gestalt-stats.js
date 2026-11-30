@@ -9,18 +9,65 @@ function gbArmorValue(a, m) {
 }
 const gbTracks = c => ["A", "B"].map(id => ({ id, ...c.classTracks.find(t => t.id === id).classes[0] }));
 const gbTrackLevel = (c, cls) => (gbTracks(c).find(t => t.classId === cls) || {}).level || 0;
+/* the level of the track with this class and subclass (0 below the subclass level): characterSubclassLevel for Gestalt */
+function gbSubclassLevel(c, cls, name) {
+  const t = gbTracks(c).find(x => x.classId === cls && gbSubclassName(x.subclassId) === name);
+  return t && t.level >= subclassLevel("2024", cls) ? t.level : 0;
+}
+/* Phase 4: the Cleric's Divine Order and the Druid's Primal Order (level 1 choices) */
+const gbOrder = (c, cls) => gbTrackLevel(c, cls) >= 1 ? (choiceOf(c, cls === "Cleric" ? "Divine Order" : "Primal Order")[0] || "") : "";
+/* every feat the character has: the background's Origin feat, then the picks at feat levels (§6) */
+function gbFeatNames(c) {
+  const BG = bgInfo("2024", c.bg) || {};
+  return [...(BG.feat ? [BG.feat] : []), ...(c.gestaltBuild.feats || []).map(p => p.feat)];
+}
+const gbHasFeat = (c, n) => gbFeatNames(c).includes(n);
+/* ability scores: the starting set, then each feat pick's increase in level order (20 at most, 30 for Epic Boons),
+   then level 20 capstones (Barbarian STR and CON, Monk DEX and WIS: +4, up to 25). before[level|slot] is what that pick's
+   prerequisites see. */
+function gbSheetScores(c) {
+  const sc = GP.finalScores(c.gestaltBuild.abilities), before = {};
+  const picks = [...(c.gestaltBuild.feats || [])].sort((x, y) => x.level - y.level || x.slot - y.slot);
+  for (const p of picks) {
+    before[p.level + "|" + p.slot] = { ...sc };
+    const F = featInfo("2024", p.feat), cap = F && F[4] === "b" ? 30 : 20;
+    for (const [a, v] of Object.entries(p.abilities || {})) if (AB.includes(a)) sc[a] = Math.max(sc[a], Math.min(cap, sc[a] + v));
+  }
+  for (const t of gbTracks(c)) coreCapstoneScores("2024", t.classId, t.level, sc);
+  return { final: sc, before };
+}
+/* armor training for armorTraining(c): both classes, the orders, and armor feats */
+function gbArmorTraining(c) {
+  const t = gestaltTraining(c), keys = { Light: "light", Medium: "medium", Heavy: "heavy", Shields: "shield" };
+  return new Set(t.armor.map(([k]) => keys[k]).filter(Boolean));
+}
+function gestaltTraining(c) {
+  const [A, B] = gbTracks(c).map(t => t.classId), BG = bgInfo("2024", c.bg) || {}, training = GP.combinedTraining(A, B);
+  const add = (kind, name, src) => { const row = training[kind].find(([k]) => k === name); if (row) row[1] = [...row[1], src]; else training[kind].push([name, [src]]); };
+  if (gbOrder(c, "Cleric") === "Protector") { add("armor", "Heavy", "Divine Order (Protector)"); add("weapons", "Martial", "Divine Order (Protector)"); }
+  if (gbOrder(c, "Druid") === "Warden") { add("armor", "Medium", "Primal Order (Warden)"); add("weapons", "Martial", "Primal Order (Warden)"); }
+  if (gbHasFeat(c, "Lightly Armored")) add("armor", "Light", "Lightly Armored");
+  if (gbHasFeat(c, "Moderately Armored")) ["Medium", "Shields"].forEach(k => add("armor", k, "Moderately Armored"));
+  if (gbHasFeat(c, "Heavily Armored")) add("armor", "Heavy", "Heavily Armored");
+  if (training.weapons.some(([k]) => k === "Martial")) training.weapons = training.weapons.filter(([k]) => !k.startsWith("Martial weapons with"));
+  const order = ["Light", "Medium", "Heavy", "Shields"];
+  training.armor.sort((x, y) => order.indexOf(x[0]) - order.indexOf(y[0]));
+  if (BG.tools) training.tools = [...training.tools, [BG.tools, [`Background (${c.bg})`]]];
+  return training;
+}
 
 function gestaltStats(c) {
   const L = c.characterLevel, prof = GP.proficiencyBonus(L), b = c.gestaltBuild, tracks = gbTracks(c), [A, B] = tracks.map(t => t.classId);
-  const sc = GP.finalScores(b.abilities), m = Object.fromEntries(AB.map(a => [a, mod(sc[a])]));
-  const R = raceInfo("2024", c.race, c.sub) || { traits: [], speed: 30 }, BG = bgInfo("2024", c.bg) || {}, origin = BG.feat || "";
+  const sc = gbSheetScores(c).final, m = Object.fromEntries(AB.map(a => [a, mod(sc[a])]));
+  const R = raceInfo("2024", c.race, c.sub) || { traits: [], speed: 30 }, has = n => gbHasFeat(c, n);
   const subs = tracks.filter(t => t.subclassId).map(t => { const name = gbSubclassName(t.subclassId); return { ...t, name, B: subBonuses("2024", name, t.level, m, prof) }; });
 
   /* hit points and Hit Dice (§2): the larger die, CON once per level, then features */
   const die = GP.gestaltHitDie(A, B), rolled = b.hp?.method === "rolled";
   const hpParts = [[`d${die} ${rolled ? "rolled" : "fixed"} + CON ${sgn(m.con)}, ${L} level${L > 1 ? "s" : ""}`, GP.baseHitPoints(die, L, m.con, rolled ? b.hp.rolls : null)]];
   if (R.hpLv) hpParts.push([`${R.traits.includes("Dwarven Toughness") ? "Dwarven Toughness" : c.race} (+${R.hpLv} per level)`, R.hpLv * L]);
-  if (origin === "Tough") hpParts.push(["Tough (+2 per level)", 2 * L]);
+  if (has("Tough")) hpParts.push(["Tough (+2 per level)", 2 * L]);
+  if (has("Boon of Fortitude")) hpParts.push(["Boon of Fortitude", 40]);
   subs.filter(s => s.B.hp).forEach(s => hpParts.push([s.name, s.B.hp]));
   const hpMax = hpParts.reduce((n, [, v]) => n + v, 0);
 
@@ -29,6 +76,7 @@ function gestaltStats(c) {
   b.saves.forEach(a => addSave(a, `Starting save (${[A, B].filter(k => GP.GESTALT_CLASS_SAVES[k].includes(a)).join(" / ")})`));
   tracks.forEach(t => GP.featureSaves(t.classId, t.level).forEach(a => addSave(a, t.classId === "Monk" ? "Disciplined Survivor (Monk 14)" : "Slippery Mind (Rogue 15)")));
   subs.forEach(s => s.B.saves.forEach(a => addSave(a, s.name)));
+  (b.feats || []).filter(p => p.feat === "Resilient").forEach(p => Object.keys(p.abilities || {}).forEach(a => addSave(a, "Resilient")));
   const saves = AB.map(a => ({ a, p: saveSrc.has(a), v: m[a] + (saveSrc.has(a) ? prof : 0), src: [...new Set(saveSrc.get(a) || [])] }));
 
   /* skills (§3.3, §3.4): sources, Expertise from both classes, never doubled twice; Jack of All Trades */
@@ -42,12 +90,14 @@ function gestaltStats(c) {
   const skills = ALL_SKILLS.map(s => {
     const p = skSrc.has(s), x = p && exp.has(s), src = [...new Set(skSrc.get(s) || [])];
     if (x) src.push(`Expertise (${exp.get(s)})`); else if (!p && jack) src.push("Jack of All Trades (Bard)");
-    return { s, ab: SKILLS[s], p, x, v: m[SKILLS[s]] + (x ? 2 * prof : p ? prof : jack ? Math.floor(prof / 2) : 0), src };
+    /* Thaumaturge (Arcana, Religion) and Magician (Arcana, Nature): + WIS modifier (at least +1); distinct features, both apply */
+    const order = (gbOrder(c, "Cleric") === "Thaumaturge" && ["Arcana", "Religion"].includes(s) ? 1 : 0) + (gbOrder(c, "Druid") === "Magician" && ["Arcana", "Nature"].includes(s) ? 1 : 0);
+    if (order) src.push(gbOrder(c, "Cleric") === "Thaumaturge" && ["Arcana", "Religion"].includes(s) ? "Divine Order (Thaumaturge)" : "Primal Order (Magician)");
+    return { s, ab: SKILLS[s], p, x, v: m[SKILLS[s]] + (x ? 2 * prof : p ? prof : jack ? Math.floor(prof / 2) : 0) + order * Math.max(1, m.wis), src };
   });
 
   /* training (§3.1): both classes combined, plus the background's tools */
-  const training = GP.combinedTraining(A, B);
-  if (BG.tools) training.tools = [...training.tools, [BG.tools, [`Background (${c.bg})`]]];
+  const training = gestaltTraining(c);
   const armorOK = kind => training.armor.some(([k]) => k === GB_TRAIN_KEY[kind]);
 
   /* armor class (§4.3): one base calculation, the player's choice; other bonuses apply when they qualify */
@@ -77,10 +127,12 @@ function gestaltStats(c) {
   if (barb >= 5 && !heavy) spParts.push(["Fast Movement (Barbarian)", 10]);
   if (ranger >= 6 && !heavy) spParts.push(["Roving (Ranger)", 10]);
   subs.filter(s => s.B.speed).forEach(s => spParts.push([s.name, s.B.speed]));
+  if (has("Speedy")) spParts.push(["Speedy", 10]);
+  if (has("Boon of Speed")) spParts.push(["Boon of Speed", 30]);
   const strReq = pick.key === "armor" ? +((pick.armor.st.find(([k]) => k === "Strength") || [])[1] || 0) : 0;
   if (strReq && sc.str < strReq && c.race !== "Dwarf") spParts.push([`${pick.armor.n} needs STR ${strReq}`, -10]);
   /* 2024: initiative is a DEX check, so Jack of All Trades adds to it */
-  const initParts = [["DEX", m.dex], ...(origin === "Alert" ? [["Alert", prof]] : []), ...(jack ? [["Jack of All Trades (Bard)", Math.floor(prof / 2)]] : []), ...subs.filter(s => s.B.init).map(s => [s.name, s.B.init])];
+  const initParts = [["DEX", m.dex], ...(has("Alert") ? [["Alert", prof]] : []), ...(jack ? [["Jack of All Trades (Bard)", Math.floor(prof / 2)]] : []), ...subs.filter(s => s.B.init).map(s => [s.name, s.B.init])];
   const res = traitRes(R.traits, c.race === "Dragonborn" ? c.sub : null, "2024");
 
   return {

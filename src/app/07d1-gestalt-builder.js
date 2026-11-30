@@ -329,7 +329,7 @@ function gestaltSheetHTML(c) {
   const error = GP.gestaltRecordError(c);
   const head = `<h2>${esc(c.name || "Gestalt character")}</h2><p>${esc(classLine(c))}</p>`;
   if (error || !c.gestaltBuild) return `<div class="card">${head}<p>${esc(error || "Gestalt sheet controls are in development.")}</p></div>`;
-  const tracks = ["A", "B"].map(id => c.classTracks.find(t => t.id === id).classes[0]), b = c.gestaltBuild, sc = GP.finalScores(b.abilities);
+  const tracks = ["A", "B"].map(id => c.classTracks.find(t => t.id === id).classes[0]), b = c.gestaltBuild, v = gestaltView(c), sc = v.scores;
   const eq =tracks[c.gestaltOptions.startingEquipmentTrack === "B" ? 1 : 0].classId;
   return `<div class="card gb-sheet">
     <div class="row" style="align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:0"><div class="sheet-h">${esc(c.name)}</div>
@@ -338,9 +338,11 @@ function gestaltSheetHTML(c) {
     <p class="hint">${esc(subLabel("2024", c.race, c.sub))} · ${esc(c.bg)} · ${esc(c.align || "")} · proficiency bonus ${sgn(GP.proficiencyBonus(c.characterLevel))}</p>
     <div class="chips">${AB.map(a => `<span class="tag">${AB_NAME[a]} ${sc[a]} (${sgn(mod(sc[a]))})</span>`).join("")}</div>
     <div class="sec"><div class="sec-h"><h3>Class tracks</h3></div>${tracks.map((t, i) => `<p><b>Class ${"AB"[i]}:</b> ${esc(t.classId)} ${t.level}${t.subclassId ? ` · ${esc(gbSubclassName(t.subclassId))}` : ""}</p>`).join("")}</div>
-    ${gestaltStatsHTML(c, gestaltStats(c))}
+    ${gestaltStatsHTML(c, v.S)}
+    ${gestaltFeaturesHTML(c, v)}
+    ${gestaltFeatsHTML(c, v)}
     <p class="hint">Starting equipment: ${esc(eq)}${b.bgGold50 ? "; 50 gp instead of the background's equipment" : ""}.</p>
-    <p class="hint">Gestalt sheets are in development. Features, spells, inventory and level-up arrive in later updates. This character is kept on this device and can't join a campaign yet.</p>
+    <p class="hint">Gestalt sheets are in development. Spells, attacks, resources, inventory and level-up arrive in later updates. This character is kept on this device and can't join a campaign yet.</p>
   </div>`;
 }
 

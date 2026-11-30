@@ -458,6 +458,7 @@ function subclassCharacterFeatures(ed,cls,name,level,secondary=false,printing){
   }));
 }
 function characterSubclassLevel(c,cls,name){
+  if(CharacterProgression.isGestalt(c))return gbSubclassLevel(c,cls,name); /* Gestalt: the track's own level (07d2) */
   const row=[{cls:c.cls,lv:c.level,subclass:c.subclass},...(c.multi||[])].find(x=>x.cls===cls&&x.subclass===name);
   return row&&+row.lv>=subclassLevel(edOf(c),cls)?+row.lv:0;
 }

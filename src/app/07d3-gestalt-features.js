@@ -1,0 +1,121 @@
+/* 07d3-gestalt-features.js: a Gestalt character's features, feature choices and feats (Gestalt Campaign Rules 2024, §§4–6).
+   Both classes' and subclasses' features, with the descriptions and choice controls the Standard sheet uses (featLi,
+   featureChoiceHTML, CHOICES), read through a "view" of the record with its worked-out scores. Choices are stored in
+   c.choices like any character's; feat picks in c.gestaltBuild.feats ([{ level, slot, feat, abilities }]). */
+const GB_ASI = "Ability Score Improvement";
+
+function gestaltFeatureRows(c) {
+  const rows = [];
+  for (const t of gbTracks(c)) {
+    const C = classData("2024", t.classId), name = gbSubclassName(t.subclassId), sl = subclassLevel("2024", t.classId);
+    Object.entries(C.f).forEach(([l, list]) => { if (+l <= t.level) list.forEach(f => rows.push({ l: +l, f, mc: t.classId, track: t.id })); });
+    if (t.level >= sl) rows.push({ l: sl, f: name ? `Subclass: ${name}` : `Subclass: not chosen yet (${t.classId})`, mc: t.classId, track: t.id });
+    if (name) subclassCharacterFeatures("2024", t.classId, name, t.level, true).forEach(r => rows.push({ ...r, track: t.id }));
+  }
+  return rows.sort((x, y) => x.l - y.l);
+}
+const gbAbText = ups => Object.entries(ups || {}).map(([a, v]) => `+${v} ${AB_NAME[a]}`).join(", ");
+/* The record as the shared feature code reads it: worked-out scores, and every feature and feat as a row. */
+function gestaltView(c) {
+  const S = gestaltStats(c), L = c.characterLevel, R = raceInfo("2024", c.race, c.sub) || { traits: [] }, BG = bgInfo("2024", c.bg) || {};
+  const RL = raceLevelFeats("2024", c.race, R.traits, L);
+  const other = [
+    ...(BG && !HB_BG[c.bg] ? [{ l: 1, f: `Background: ${c.bg}`, bgInfo: true, track: "bg" }] : []),
+    ...(BG.feat ? [{ l: 1, f: `Feat: ${BG.feat}`, bgFeat: true, note: BG.fnote || "", track: "bg" }] : []),
+    ...RL.feats.map(f => ({ ...f, track: "species" })),
+    ...(c.gestaltBuild.feats || []).map(p => ({ l: p.level, f: p.feat === GB_ASI ? `${GB_ASI}: ${gbAbText(p.abilities)}` : `Feat: ${p.feat}${p.abilities && Object.keys(p.abilities).length ? ` (${gbAbText(p.abilities)})` : ""}`, track: "feat" })),
+  ];
+  return { ...c, choices: c.choices || {}, mods: S.mods, scores: S.scores, prof: S.prof, level: L, feats: [...gestaltFeatureRows(c), ...other],
+    traits: R.traits.filter(t => !RL.hidden.has(t)), spell: gbCasts(c) ? {} : null, S };
+}
+/* any Spellcasting or Pact Magic yet (for feats that require it) */
+const gbCasts = c => gbTracks(c).some(t => { const k = castOf(t.classId, gbSubclassName(t.subclassId), "2024"); return k && (k[0] !== "third" || t.level >= 3); });
+
+/* ---- feats (§6) ---- */
+function gbScoresBefore(c, level, slot) {
+  const earlier = (c.gestaltBuild.feats || []).filter(p => p.level < level || (p.level === level && p.slot < slot));
+  return gbSheetScores({ ...c, gestaltBuild: { ...c.gestaltBuild, feats: earlier } }).final;
+}
+function gbFeatOptions(c, v, level, slot) {
+  const sc = gbScoresBefore(c, level, slot), mine = (c.gestaltBuild.feats || []).find(p => p.level === level && p.slot === slot);
+  const taken = new Set((c.gestaltBuild.feats || []).filter(p => p !== mine && p.feat !== GB_ASI).map(p => p.feat));
+  const BG = bgInfo("2024", c.bg) || {}; if (BG.feat) taken.add(BG.feat);
+  return featList("2024").filter(F => F[4] !== "f" && (F[4] !== "b" || level >= 19) && !taken.has(F[0]))
+    .map(F => ({ F, block: featBlock(F, v, sc, level) }));
+}
+function gestaltFeatsHTML(c, v) {
+  const [A, B] = gbTracks(c).map(t => t.classId), BG = bgInfo("2024", c.bg) || {};
+  const opps = GP.featOpportunities(c.gestaltVariant, A, B, c.characterLevel), picks = c.gestaltBuild.feats || [];
+  const rows = opps.flatMap(o => Array.from({ length: o.slots }, (_, slot) => {
+    const p = picks.find(x => x.level === o.level && x.slot === slot), key = `${o.level}|${slot}`, opts = gbFeatOptions(c, v, o.level, slot);
+    const ok = opts.filter(x => !x.block), F = p && p.feat !== GB_ASI ? featInfo("2024", p.feat) : null, stale = p && p.feat !== GB_ASI && !ok.some(x => x.F[0] === p.feat);
+    const label = `Level ${o.level}${o.level === 19 ? " (Epic Boon or another feat)" : ""} · ${o.classes.join(" and ")}${o.slots > 1 ? ` · pick ${slot + 1} of ${o.slots}` : ""}`;
+    const select = `<select data-gbfeat="${key}" aria-label="Feat at level ${o.level}"><option value="">Choose…</option><option value="${GB_ASI}" ${p?.feat === GB_ASI ? "selected" : ""}>${GB_ASI}</option>
+      ${stale ? `<option value="${esc(p.feat)}" selected>${esc(p.feat)} (not eligible)</option>` : ""}${ok.map(x => `<option value="${esc(x.F[0])}" ${p?.feat === x.F[0] ? "selected" : ""}>${esc(x.F[0])}${x.F[4] === "b" ? " (Epic Boon)" : x.F[4] === "o" ? " (Origin)" : ""}</option>`).join("")}</select>`;
+    const abs = p ? (p.feat === GB_ASI ? [...AB] : featAbs(F)) : [], ups = Object.entries(p?.abilities || {});
+    const abSel = (i, cur) => `<select data-gbfeatab="${key}|${i}" aria-label="Ability increase ${i + 1}">${abs.map(a => `<option value="${a}" ${a === cur ? "selected" : ""}>${AB_NAME[a]}</option>`).join("")}</select>`;
+    const abHTML = !p || !abs.length ? "" : p.feat === GB_ASI
+      ? `<span class="muted">+1</span>${abSel(0, ups.length === 1 ? ups[0][0] : ups[0]?.[0])}<span class="muted">+1</span>${abSel(1, ups.length === 1 ? ups[0][0] : ups[1]?.[0])}`
+      : `<span class="muted">+1</span>${abSel(0, ups[0]?.[0])}`;
+    const desc = F ? F[3] : p?.feat === GB_ASI ? "+2 to one ability score, or +1 to two (20 at most)." : "";
+    return `<div class="gb-feat" data-gbfeatrow="${key}"><b>${esc(label)}</b><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:4px">${select}${abHTML}</div>${desc ? `<p class="hint">${esc(desc)}</p>` : ""}${stale ? `<p class="hint enc">${esc(featBlock(F || [p.feat], v, gbScoresBefore(c, o.level, slot), o.level) || "You already have this feat.")}</p>` : ""}</div>`;
+  }));
+  const rule = GP.GESTALT_VARIANTS[c.gestaltVariant].overlappingFeats === "both" ? "Heroic: when both classes give a feat at the same level, take both." : "When both classes give a feat at the same level, take one; feats at different levels are all kept.";
+  return `<div class="sec"><div class="sec-h"><h3>Feats</h3></div>
+    ${BG.feat ? `<p><b>Origin feat:</b> ${esc(BG.feat)} <small class="muted">(Background: ${esc(c.bg)})</small></p>` : ""}
+    ${rows.length ? rows.join("") : `<p class="muted">No feat levels yet: the first is level 4.</p>`}
+    <p class="hint">${esc(rule)} Normal prerequisites apply, and either class can meet them (§6). Level 20 brings both capstones.</p></div>`;
+}
+
+/* ---- features (§§4–5) ---- */
+function gestaltFeaturesHTML(c, v) {
+  const list = rows => `<ul class="plain">${rows.map(f => featLi(f.f, featTagOf(v, f), v, true, f)).join("")}</ul>`;
+  const tracks = gbTracks(c).map(t => {
+    const rows = v.feats.filter(f => f.track === t.id), name = gbSubclassName(t.subclassId);
+    return `<h4 class="gb-group">Class ${t.id}: ${esc(t.classId)} ${t.level}${name ? ` · ${esc(name)}` : ""}</h4>${list(rows)}`;
+  }).join("");
+  const species = v.feats.filter(f => f.track === "species"), bg = v.feats.filter(f => f.track === "bg");
+  return `<div class="sec"><div class="sec-h"><h3>Features</h3></div>${tracks}
+    <h4 class="gb-group">${esc(raceLabel(v))}</h4><ul class="plain">${species.map(f => featLi(f.f, featTagOf(v, f), v, true, f)).join("")}${v.traits.map(t => featLi(t, esc(raceLabel(v)), v, true)).join("")}</ul>
+    ${bg.length ? `<h4 class="gb-group">Background: ${esc(c.bg)}</h4>${list(bg)}` : ""}
+    <p class="hint">Both classes' features at their levels, and both subclasses' (§§4–5). Identical benefits don't stack: Extra Attack, Weapon Mastery, Channel Divinity and Evasion are resolved in a later update.</p></div>`;
+}
+
+/* ---- events: feature choices and feats on the Gestalt sheet ---- */
+(function initGestaltFeatures() {
+  const main = $("#rosterMain");
+  const save = c => { pcPersist(); renderRosterMain(); };
+  main.addEventListener("change", e => {
+    const t = e.target, c = rosterCur(); if (!CharacterProgression.isGestalt(c) || !c.gestaltBuild) return;
+    if (t.dataset.choice !== undefined && t.value) {
+      /* the same checks as the Standard sheet's choices, against the Gestalt view */
+      const k = t.dataset.choice, S = CHOICES[k], v = gestaltView(c), opts = S ? S.opts(v) : [];
+      if (!S || !opts.some(([id]) => id === t.value) || choiceOf(c, k).includes(t.value) || choiceOf(c, k).filter(id => opts.some(([x]) => x === id)).length >= S.n(v)) return;
+      c.choices = { ...(c.choices || {}), [k]: [...choiceOf(c, k), t.value] }; save(c); return;
+    }
+    if (t.dataset.gbfeat) {
+      const [level, slot] = t.dataset.gbfeat.split("|").map(Number), picks = (c.gestaltBuild.feats || []).filter(p => !(p.level === level && p.slot === slot));
+      if (t.value) {
+        const F = t.value === GB_ASI ? null : featInfo("2024", t.value), v = gestaltView(c);
+        if (t.value !== GB_ASI && !gbFeatOptions(c, v, level, slot).some(x => !x.block && x.F[0] === t.value)) { renderRosterMain(); return; }
+        const first = t.value === GB_ASI ? classData("2024", gbTracks(c)[0].classId).pri[0] : featAbs(F)[0];
+        picks.push({ level, slot, feat: t.value, ...(first ? { abilities: { [first]: t.value === GB_ASI ? 2 : 1 } } : {}) });
+      }
+      c.gestaltBuild.feats = picks.sort((x, y) => x.level - y.level || x.slot - y.slot); save(c); return;
+    }
+    if (t.dataset.gbfeatab) {
+      const [level, slot, i] = t.dataset.gbfeatab.split("|").map(Number), p = (c.gestaltBuild.feats || []).find(x => x.level === level && x.slot === slot);
+      if (!p || !AB.includes(t.value)) return;
+      if (p.feat === GB_ASI) {
+        const ups = Object.entries(p.abilities || {}), cur = ups.length === 1 ? [ups[0][0], ups[0][0]] : ups.map(([a]) => a);
+        cur[i] = t.value; p.abilities = cur[0] === cur[1] ? { [cur[0]]: 2 } : { [cur[0]]: 1, [cur[1]]: 1 };
+      } else if (featAbs(featInfo("2024", p.feat)).includes(t.value)) p.abilities = { [t.value]: 1 };
+      save(c);
+    }
+  });
+  main.addEventListener("click", e => {
+    const b = e.target.closest("[data-choicerm]"), c = rosterCur(); if (!b || !CharacterProgression.isGestalt(c)) return;
+    const [k, ...rest] = b.dataset.choicerm.split("|"), id = rest.join("|");
+    c.choices = { ...(c.choices || {}), [k]: choiceOf(c, k).filter(x => x !== id) }; save(c);
+  });
+})();
