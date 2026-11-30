@@ -388,3 +388,61 @@ export function gestaltSpellSlots(variant, tracks) {
   }
   return { standard, pact };
 }
+
+// ---- Phase 6: advancement, §§1–2, 5–7 ----
+// One level up or down. Both tracks move together; subclasses at 3 (from opts.subclassIds { A, B }), removed below 3;
+// a rolled Hit Die for each level gained (opts.hpRoll), the last one dropped on the way down; feat picks, Expertise and
+// prepared spells the new level no longer allows are dropped; scores, other choices, equipment and notes are kept.
+// Returns { character } (a new record) or { error }. opts.at stamps the history entry (defaults to now).
+export function gestaltLevelTo(character, level, opts = {}) {
+  const error = gestaltRecordError(character);
+  if (error) return { error };
+  if (!isLevel(level)) return { error: "Choose a level from 1 to 20." };
+  const from = character.characterLevel;
+  if (Math.abs(level - from) !== 1) return { error: "Change one level at a time." };
+  const c = structuredClone(character), up = level > from;
+  c.characterLevel = level;
+  for (const field of ["level", "totalLevel"]) if (c[field] !== undefined) c[field] = level;
+  for (const track of c.classTracks) {
+    const entry = track.classes[0];
+    entry.level = level;
+    if (level < 3) delete entry.subclassId;
+    else if (!entry.subclassId) {
+      const id = opts.subclassIds?.[track.id];
+      if (!isId(id)) return { error: `Choose a ${entry.classId} subclass.` };
+      entry.subclassId = id;
+    }
+  }
+  const [A, B] = ["A", "B"].map(id => c.classTracks.find(t => t.id === id).classes[0]);
+  const build = c.gestaltBuild;
+  if (build) {
+    if (build.hp?.method === "rolled") {
+      if (up) {
+        const die = gestaltHitDie(A.classId, B.classId);
+        if (!Number.isInteger(opts.hpRoll) || opts.hpRoll < 1 || opts.hpRoll > die) return { error: `Roll a d${die} for level ${level}.` };
+        build.hp.rolls = [...build.hp.rolls, opts.hpRoll];
+      } else build.hp.rolls = build.hp.rolls.slice(0, level - 1);
+    }
+    if (Array.isArray(build.feats)) {
+      const opps = featOpportunities(c.gestaltVariant, A.classId, B.classId, level);
+      build.feats = build.feats.filter(p => { const o = opps.find(x => x.level === p.level); return o && p.slot < o.slots; });
+    }
+    if (Array.isArray(build.expertise)) {
+      const kept = { [A.classId]: 0, [B.classId]: 0 };
+      build.expertise = build.expertise.filter(e => ++kept[e.classId] <= expertiseCount(e.classId, level));
+    }
+    if (build.channelDivinity !== undefined) {
+      const cd = sharedChannelDivinity([A, B]);
+      if (!(cd.suppliers.length > 1 && cd.suppliers.includes(build.channelDivinity))) delete build.channelDivinity;
+    }
+  }
+  if (Array.isArray(c.prepared)) {
+    const max = Object.fromEntries([A, B].map(t => [t.classId, classSpellLevel(casterKind(t.classId, (t.subclassId || "").split("|").slice(3).join("|")), level)]));
+    /* above the class's new highest spell level, or everything once a class has no Spellcasting yet (Eldritch Knight 2) */
+    c.prepared = c.prepared.filter(p => !(p && Object.hasOwn(max, p.cls) && Number.isInteger(p.l) && (p.l > max[p.cls] || max[p.cls] === 0)));
+  }
+  const history = Array.isArray(character.gestaltHistory) ? character.gestaltHistory : [];
+  c.gestaltHistory = [...history, { kind: up ? "level-up" : "level-down", from, to: level, at: opts.at || new Date().toISOString() }].slice(-50);
+  const after = gestaltRecordError(c);
+  return after ? { error: after } : { character: c };
+}

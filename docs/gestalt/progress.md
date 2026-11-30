@@ -157,24 +157,24 @@ The Forge form in `src/index.html` uses `src/app/07e-generator.js` for quick cre
 
 | Task | Work | Status | Evidence or blocker |
 |---|---|---|---|
-| 6.1 | Modify level-up workflow to advance both classes. | Pending | – |
-| 6.2 | Maintain a maximum character level of 20. | Pending | – |
-| 6.3 | Calculate newly unlocked features for both classes. | Pending | – |
-| 6.4 | Identify new subclass choices. | Pending | – |
-| 6.5 | Resolve feat and ASI eligibility. | Pending | – |
-| 6.6 | Update spell slots and preparation limits. | Pending | – |
-| 6.7 | Update maximum HP and Hit Dice. | Pending | – |
-| 6.8 | Update class resources. | Pending | – |
-| 6.9 | Update Extra Attack and Weapon Mastery. | Pending | – |
-| 6.10 | Preserve existing ability scores and choices. | Pending | – |
-| 6.11 | Preserve inventory, equipment and attunement. | Pending | – |
-| 6.12 | Preserve spent resources and existing damage appropriately. | Pending | – |
-| 6.13 | Support experience-based advancement. | Pending | – |
-| 6.14 | Support milestone advancement. | Pending | – |
-| 6.15 | Support level reduction and rebuilding. | Pending | – |
-| 6.16 | Support DM-authorized retraining. | Pending | – |
-| 6.17 | Prevent unauthorized multiclassing. | Pending | – |
-| 6.18 | Present a combined level-up summary before saving. | Pending | – |
+| 6.1 | Modify level-up workflow to advance both classes. | Verified | `test/gestalt-level.test.mjs` and `npm run test:gestalt-level`: Fighter/Rogue 4 → 5 moves both tracks to 5, one character level |
+| 6.2 | Maintain a maximum character level of 20. | Verified | `test/gestalt-level.test.mjs` and `npm run test:gestalt-level`: no level above 20 and no Level up button at 20 |
+| 6.3 | Calculate newly unlocked features for both classes. | Verified | `npm run test:gestalt-level`: the summary lists both classes' new features (Extra Attack, Tactical Shift, Cunning Strike, Uncanny Dodge at 5) |
+| 6.4 | Identify new subclass choices. | Verified | `test/gestalt-level.test.mjs` and `npm run test:gestalt-level`: reaching 3 needs both subclasses; their features show before confirming |
+| 6.5 | Resolve feat and ASI eligibility. | Verified | `test/gestalt-level.test.mjs` and `npm run test:gestalt-level`: a new feat level is named in the summary (Fighter 6); feat picks above a lower level are dropped |
+| 6.6 | Update spell slots and preparation limits. | Verified | `npm run test:gestalt-level` and `test/gestalt-level.test.mjs`: slots and each class's cantrip, prepared and spell-level limits before and after; prepared spells above a class's new limit dropped on the way down |
+| 6.7 | Update maximum HP and Hit Dice. | Verified | `test/gestalt-level.test.mjs` and `npm run test:gestalt-level`: hit points and Hit Dice before and after (+9 for a Dwarf Fighter/Rogue 5); a rolled d10 is needed and kept |
+| 6.8 | Update class resources. | In progress | Channel Divinity, Weapon Mastery and other counts recalculate with the level (Phase 4). Tracking uses of class resources comes with resources (Phase 8). |
+| 6.9 | Update Extra Attack and Weapon Mastery. | Verified | `npm run test:gestalt-level`: Extra Attack appears among the new features at 5; attacks per action and the mastery count recalculate from the level (Phase 4 checks) |
+| 6.10 | Preserve existing ability scores and choices. | Verified | `test/gestalt-level.test.mjs` and `npm run test:gestalt-level`: ability scores, Expertise and other choices kept |
+| 6.11 | Preserve inventory, equipment and attunement. | Verified | `test/gestalt-level.test.mjs` and `npm run test:gestalt-level`: inventory and notes kept |
+| 6.12 | Preserve spent resources and existing damage appropriately. | Verified | `test/gestalt-level.test.mjs` and `npm run test:gestalt-level`: damage taken kept (current hit points move with the maximum); spent resources (`used`) kept |
+| 6.13 | Support experience-based advancement. | Verified | `npm run test:gestalt-level`: experience on the sheet, "500 XP to level 5" and "Enough XP for level 5" at 6,500 by the one character level |
+| 6.14 | Support milestone advancement. | Verified | `npm run test:gestalt-level`: Level up works without experience (milestones) |
+| 6.15 | Support level reduction and rebuilding. | Verified | `test/gestalt-level.test.mjs` and `npm run test:gestalt-level`: level down explains and drops subclasses below 3, feat picks, Expertise, prepared spells and the last hit point roll; Change build rebuilds |
+| 6.16 | Support DM-authorized retraining. | In progress | `npm run test:gestalt-level`: changing a saved character's classes asks whether the DM approved retraining and records it. The DM's own approval comes with campaign controls (10.8). |
+| 6.17 | Prevent unauthorized multiclassing. | Verified | `npm run test:gestalt-level`: no Standard level-up (multiclass) control on a Gestalt sheet; a record with an ordinary multiclass entry is refused |
+| 6.18 | Present a combined level-up summary before saving. | Verified | `npm run test:gestalt-level`: the summary before confirming: hit points, Hit Dice, proficiency, slots, spell limits, spellbook, feat and features |
 
 ## Phase 7 — Character sheet redesign
 

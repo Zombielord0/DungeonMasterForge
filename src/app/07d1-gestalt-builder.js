@@ -291,10 +291,16 @@ function gbBody() {
   return [null, gbBodyClasses, null, gbBodyAbilities, gbBodyTraining, gbBodyEquipment, gbBodyReview][CB.step]?.() ?? null;
 }
 
-function gbCreate() {
+async function gbCreate() {
   if (!gbAvailable()) { gbStart(false); cbStart(); toast("Gestalt needs the 2024 rules."); return; }
   const issues = gbIssues(); if (issues.length) { toast(issues[0]); renderCB(); return; }
   const rec = gbRecord(), saved = PCS.roster.find(x => x.id === rec.id), old = saved || (currentPC?.id === rec.id ? currentPC : null);
+  /* §1.1: class choices are permanent unless the DM permits retraining. Changing a saved character's classes asks for that
+     approval and records it in the character's history. */
+  const names = r => r.classTracks.map(t => t.classes[0].classId).join(" / ");
+  const retrain = saved && GP.isGestalt(saved) && saved.classTracks && names(saved) !== names(rec);
+  if (retrain && !(await confirmBox("Retrain classes?", `Gestalt class choices are permanent unless your DM allows retraining (§1.1). Has your DM approved changing ${names(saved)} to ${names(rec)}?`, "DM approved"))) return;
+  if (old) rec.gestaltHistory = [...(Array.isArray(old.gestaltHistory) ? old.gestaltHistory : []), ...(retrain ? [{ kind: "retrain", from: names(saved), to: names(rec), at: new Date().toISOString() }] : [])].slice(-50);
   if (old?.gestaltBuild?.feats) {
     const [A, B] = ["A", "B"].map(id => rec.classTracks.find(t => t.id === id).classes[0].classId);
     const opps = GP.featOpportunities(rec.gestaltVariant, A, B, rec.characterLevel);
@@ -345,6 +351,7 @@ function gestaltSheetHTML(c) {
       <button class="btn sm" type="button" data-gbedit style="flex:0 0 auto">✎ Change build</button></div>
     <p class="hint">${esc(subLabel("2024", c.race, c.sub))} · ${esc(c.bg)} · ${esc(c.align || "")} · proficiency bonus ${sgn(GP.proficiencyBonus(c.characterLevel))}</p>
     <div class="chips">${AB.map(a => `<span class="tag">${AB_NAME[a]} ${sc[a]} (${sgn(mod(sc[a]))})</span>`).join("")}</div>
+    ${gestaltLevelHTML(c)}
     <div class="sec"><div class="sec-h"><h3>Class tracks</h3></div>${tracks.map((t, i) => `<p><b>Class ${"AB"[i]}:</b> ${esc(t.classId)} ${t.level}${t.subclassId ? ` · ${esc(gbSubclassName(t.subclassId))}` : ""}</p>`).join("")}</div>
     ${gestaltStatsHTML(c, v.S)}
     ${gestaltFeaturesHTML(c, v)}

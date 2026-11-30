@@ -122,6 +122,12 @@ Not yet: features that change training or saves through a choice (Cleric Divine 
 
 Not yet: magic item spells (Phase 9); using slots, casting, Concentration and recovery (Phase 8).
 
+## Phase 6 levelling
+
+`gestaltLevelTo(record, level, { subclassIds, hpRoll, at })` in `src/character-progression.mjs` moves a record one level up or down: both tracks to the new level; subclasses chosen at 3 and removed below it; a roll of the larger Hit Die added (rolled hit points) or the last removed; feat picks, Expertise and prepared spells the new level doesn't allow dropped (everything once a class has no Spellcasting yet); a Channel Divinity choice dropped if it's no longer a tie; and a `gestaltHistory` entry. Everything else is kept. The result must pass the record check.
+
+`src/app/07d6-gestalt-level.js` adds Level and experience to the Gestalt sheet: experience against `XP_LEVELS` by the one character level, Level up with a summary first (hit points, Hit Dice, proficiency, slots, each class's spell limits, spellbook, new feat level, both classes' new features; subclass, Hit Die and new Expertise choices required before confirming), and Level down with a confirmation listing what it removes. Current hit points move with the maximum, so damage taken is kept. Changing a saved character's classes through Change build asks whether the DM approved retraining (§1.1) and records it.
+
 ## Rules decisions for later phases
 
 | Decision | Resolve before implementing |
