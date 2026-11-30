@@ -1273,7 +1273,10 @@ function combatConcentrationUndoTargets(c,e,delta){
       if(f.key==="condition"&&(!CONDS.some(([k])=>k===f.condition)||f.condition==="__proto__"))return null;
       const value=f.key==="condition"?pc.conds?.[f.condition]:pc[f.key];
       if(JSON.stringify(combatCopy(value))!==JSON.stringify(f.after))return null;
-      if(f.key==="conc"&&f.before&&!f.after&&(pc.death?.dead||COND_INCAP.some(k=>condOn(pc,k))))return null;
+      if(f.key==="conc"&&f.before&&!f.after&&(pc.death?.dead||COND_INCAP.some(k=>{
+        const restored=row.fields.find(x=>x.key==="condition"&&x.condition===k);
+        return restored?!!restored.before:condOn(pc,k);
+      })))return null;
     }
     targets.push({pc,fields:row.fields});
   }

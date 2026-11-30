@@ -181,6 +181,34 @@ const W = "#fightWin";
     await p.click(`${W} [data-fp="fail"]`); await p.waitForTimeout(300);
     check("Lost ends Hold Person: Mira is free and Goblin 2 stops concentrating", !(await enc()).enemies[1].conc && await st(i => !PCS.roster.find(x => x.id === i.pcId).conds.paralyzed));
 
+    // Incapacitation ends concentration, including linked effects; undo restores both.
+    await p.click(`${W} [data-fsel="${foe(1)}"]`);
+    await p.selectOption("#fcCaster","pc:pt1"); await p.fill("#fcSpell","Hold Person"); await p.dispatchEvent("#fcSpell","change");
+    await p.click("#fcAdd"); await p.waitForTimeout(200);
+    await st(i=>{const pc=PCS.roster.find(x=>x.id===i.pcId);enqueueConcentrationCheck(pc,10);pcPersist();fightRender();});
+    await p.selectOption(`${W} select[data-fqk="pc:pt1"]`,"stunned"); await p.waitForTimeout(200);
+    check("stunning a concentrating hero ends the cast, linked condition and pending save",
+      !(await enc()).enemies[0].conds.some(x=>x.k==="paralyzed") &&
+      !(await enc()).prompts.some(x=>x.type==="pcconc") &&
+      await st(i=>{const pc=PCS.roster.find(x=>x.id===i.pcId);return !pc.conc&&pc.conds.stunned;}));
+    await p.click(`${W} [data-ea="undo"]`); await p.waitForTimeout(200);
+    check("undo of stunning restores concentration, condition and pending save",
+      (await enc()).enemies[0].conds.some(x=>x.k==="paralyzed") &&
+      (await enc()).prompts.some(x=>x.type==="pcconc") &&
+      await st(i=>{const pc=PCS.roster.find(x=>x.id===i.pcId);return pc.conc?.spell==="Hold Person"&&pc.concCheck===10&&!pc.conds.stunned;}));
+    await st(i=>{const pc=PCS.roster.find(x=>x.id===i.pcId);delete pc.conc;delete pc.concCheck;pcPersist();fightRender();});
+    await p.click(`${W} [data-fsel="pc:pt1"]`);
+    await p.selectOption("#fcCaster",foe(2)); await p.fill("#fcSpell","Hold Person"); await p.dispatchEvent("#fcSpell","change");
+    await p.click("#fcAdd"); await p.waitForTimeout(200);
+    await p.selectOption(`${W} select[data-fqk="${foe(2)}"]`,"incapacitated"); await p.waitForTimeout(200);
+    check("incapacitating a foe clears its concentration and frees its target",
+      !(await enc()).enemies[1].conc && await st(i=>!PCS.roster.find(x=>x.id===i.pcId).conds.paralyzed));
+    await p.click(`${W} [data-ea="undo"]`); await p.waitForTimeout(200);
+    check("undo of foe incapacitation restores the cast and linked PC condition",
+      !!(await enc()).enemies[1].conc && await st(i=>!!PCS.roster.find(x=>x.id===i.pcId).conds.paralyzed));
+    await p.selectOption(`${W} select[data-fqk="${foe(2)}"]`,"incapacitated"); await p.waitForTimeout(200);
+    await p.click(`${W} [data-frm][data-fwho="${foe(2)}"]`); await p.waitForTimeout(200);
+
     // rounds run out
     await p.click(`${W} [data-fsel="${foe(1)}"]`);
     await p.selectOption("#fcCond", "blinded"); await p.selectOption("#fcEnds", "rounds"); await p.fill("#fcRounds", "1"); await p.selectOption("#fcCaster", ""); await p.fill("#fcSpell", "");

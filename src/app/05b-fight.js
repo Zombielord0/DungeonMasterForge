@@ -29,12 +29,22 @@ function fightTurnKey(c, e) { if (!e.turn) return null; return e.enemies.some(m 
 function fightCondList(e, w) { if (w.t === "foe") return w.m.conds = Array.isArray(w.m.conds) ? w.m.conds : []; e.pcConds = e.pcConds || {}; return e.pcConds[w.id] = Array.isArray(e.pcConds[w.id]) ? e.pcConds[w.id] : []; }
 
 /* ---- adding and removing conditions; a hero's go on their character sheet too ---- */
+function fightBreakConcentration(c, e, w, condition) {
+  if (!COND_INCAP.includes(condition)) return;
+  const ids = Object.entries(e.casts || {}).filter(([,cast]) => cast.by === w.key).map(([id]) => id);
+  for (const id of ids) fightEndCast(c,e,id,`${w.name} is ${fightCondLabel(condition)}`);
+  if (w.t === "foe" && w.m.conc) { const id=w.m.conc.castId; w.m.conc=null; e.prompts=(e.prompts||[]).filter(p=>p.type!=="conc"||p.castId!==id); }
+  if (w.t === "pc" && w.pc && w.pc.conc) { delete w.pc.conc; delete w.pc.concCheck; pcPersist(); }
+  if (w.t === "pc") e.prompts=(e.prompts||[]).filter(p=>p.type!=="pcconc"||p.who!==w.key);
+}
+
 function fightAddCond(c, e, w, cd) {
   if(w.t==="pc"&&speciesConditionProtection(w.pc,cd.k,cd.cause))return null;
   cd = Object.assign({ id: uid("fc") }, cd);
   if (cd.ends === "rounds") cd.untilRound = (e.round || 1) + Math.max(1, +cd.rounds || 1);
   fightCondList(e, w).push(cd);
   if (w.t === "pc" && w.pc) { if (cd.k === "exhaustion") w.pc.exh = Math.min(6, exhOf(w.pc) + 1); else w.pc.conds = { ...(w.pc.conds || {}), [cd.k]: true }; pcPersist(); }
+  fightBreakConcentration(c,e,w,cd.k);
   return cd;
 }
 function fightRemoveCond(c, e, w, id) {
@@ -453,7 +463,7 @@ document.addEventListener("click", e => {
     const cause=$("#fcCause")?.value||"other",protection=w.t==="pc"&&speciesConditionProtection(w.pc,k,cause);
     if(protection){toast(protection);return;}
     const caster = casterKey ? fightWho(c, en, casterKey) : null;
-    const before = combatSnapshot(en);
+    const before = combatSnapshot(en), concentrationBefore = combatConcentrationSnapshot(c,en);
     let castId = null;
     if (caster && spell && concOn) {
       en.casts = en.casts || {};
@@ -467,7 +477,7 @@ document.addEventListener("click", e => {
       }
     }
     fightAddCond(c, en, w, { k, ends, cause, rounds: parseInt($("#fcRounds").value) || 1, save: ab || dc ? { ab, dc } : null, src: caster || spell ? { by: caster ? caster.key : null, name: caster ? caster.name : "", spell } : null, castId });
-    combatRecord(en, before, `${w.name} is ${fightCondLabel(k)}${spell ? ` (${spell})` : ""}`);
+    combatRecord(en, before, `${w.name} is ${fightCondLabel(k)}${spell ? ` (${spell})` : ""}`,concentrationBefore,c);
     Store.save(c); rerenderEnc(c, en); fightRender(); return;
   }
 });
@@ -476,8 +486,9 @@ document.addEventListener("change", e => {
   const c = curCamp(), en = c && findEnc(c, FIGHT.eid); if (!en) return;
   if (e.target.dataset.fqk) {
     const w = fightWho(c, en, e.target.dataset.fqk), k = e.target.value; if (!w || !k) return;
-    const before = combatSnapshot(en); fightAddCond(c, en, w, { k, ends: "removed" });
-    combatRecord(en, before, `${w.name} is ${fightCondLabel(k)}`); Store.save(c); rerenderEnc(c, en); fightRender(); return;
+    const before = combatSnapshot(en), concentrationBefore = combatConcentrationSnapshot(c,en);
+    if(!fightAddCond(c, en, w, { k, ends: "removed" }))return;
+    combatRecord(en, before, `${w.name} is ${fightCondLabel(k)}`,concentrationBefore,c); Store.save(c); rerenderEnc(c, en); fightRender(); return;
   }
   if (e.target.id === "fcCaster" || e.target.id === "fcSpell") {
     const casterKey = $("#fcCaster").value, caster = casterKey ? fightWho(c, en, casterKey) : null;
