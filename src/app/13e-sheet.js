@@ -274,7 +274,7 @@ spFiltersSync();
     const mr = e.target.closest("[data-mirm]");
     if (mr) { const k = "Feat: Magic Initiate"; c.choices = { ...(c.choices || {}) }; c.choices[k] = choiceOf(c, k).filter(x => x !== mr.dataset.mirm); syncGrantedSpells(c); pcRecompute(c); pcPersist(); renderRosterMain(); return; }
     const cb = e.target.closest("[data-spell]");
-    if (cb && cb.closest("#rcPrepared")) { const [ed, ...n] = cb.dataset.spell.split("|"); castDialog(c, ed, n.join("|")); return; }
+    if (cb && cb.closest("#rcPrepared")) { const [ed,...n]=cb.dataset.spell.split("|"); const key=cb.dataset.preparedKey,p=key&&c.prepared.find(x=>preparedEntryKey(x)===key); if(key&&!p){toast("Spell selection changed; reopen the sheet.");return;} castDialog(c,ed,n.join("|"),p?{prepared:p}:{});return; }
     const rb = e.target.closest("[data-roll], [data-quick-roll]");
     if (rb) {
       const [k, v] = (rb.dataset.roll || rb.dataset.quickRoll).split(":"), xb = itemSaveBonus(c),luckBefore=+c.used?.luckfeat||0;
@@ -564,7 +564,7 @@ spFiltersSync();
     const dl = t.closest("[data-rdel]"); if (dl) { if(gearIntegratedItem(c,dl.dataset.rdel)){toast("Remove the integrated weapon from your arm first.");return;} c.inv = c.inv.filter(i => i.id !== dl.dataset.rdel); renderRosterMain(); pcPersist(); return; }
     const sb = t.closest("[data-spells]"); if (sb) { const [cl, mx, ca] = sb.dataset.spells.split("|"); SP.target = c.id; openSpellsFor(cl, +mx, ca === "1"); return; }
     const pb = t.closest("[data-prep]"); if (pb) { const s = spFind(pb.dataset.prep), on = togglePrep(c, s, pb.dataset.prep.split("-")[0]); pb.textContent = on ? "✓ Prepared" : "+ Prepare"; pb.classList.toggle("primary", !on); pcChanged(c); return; }
-    const ub = t.closest("[data-unprep]"); if (ub) { const [ed, ...rest] = ub.dataset.unprep.split("|"), n = rest.join("|"); c.prepared = c.prepared.filter(x => x.src || x.ed !== ed || x.n !== n); pcChanged(c); renderPrepList(c, "rc"); }
+    const ub = t.closest("[data-unprep]"); if (ub) { const [ed, ...rest] = ub.dataset.unprep.split("|"), n = rest.join("|"); if(ub.dataset.preparedKey)removePreparedEntry(c,ub.dataset.preparedKey);else c.prepared=c.prepared.filter(x=>x.src||x.ed!==ed||x.n!==n); pcChanged(c); renderPrepList(c, "rc"); }
   });
   main.addEventListener("keydown", e => {
     if (e.key === "Enter" && e.target.hasAttribute("data-quick-hp")) e.target.blur();
