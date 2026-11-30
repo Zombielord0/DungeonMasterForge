@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-monster-companion-printings", date: "2026-11-29", title: "Exact creature printings and source safeguards", go: "monsters", items: [
+    "Companion choices retain the exact source printing instead of switching to another creature with the same name.",
+    "New Wild Shape choices and campaign enemy additions exclude incomplete references. Area-effect saving throws use the encounter creature's resolved printing. Existing saved data is retained."] },
   { id:"2026-11-29-legacy-background-features",date:"2026-11-29",title:"Legacy background features and Fate-Touched",go:"roster",items:["24 source-bound legacy background features now appear in character abilities, including contextual Wicked Awareness checks and Elemental Harmony tribe choices.","DM-approved Fate-Touched overlays add one long-rest Luck point without replacing the existing background."] },
   { id: "2026-11-29-spell-printing-references", date: "2026-11-29", title: "More precise spell sourcebook references", go: "roster", items: [
     "Four legacy spell name capitalization differences now resolve to their canonical SRD entries. Additional sourcebook printings have their own reference entries instead of borrowing rules from another book.",
