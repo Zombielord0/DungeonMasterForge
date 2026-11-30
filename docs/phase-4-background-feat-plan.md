@@ -29,3 +29,7 @@ Implemented general/epic level gates, known armor prerequisites, structured tool
 ## Remediation batch 2
 
 Shared capped ASI allocation now repairs invalid pairs, preserves legal triples (including adapted backgrounds), and prevents advancing the builder when no full allocation fits. Core background tool and legacy language selections now use source/edition-bound keys and readiness checks. Added browser tests for choices and origin feat persistence. Equipment kit substitution and missing origin feat choice handling remain open.
+
+## Remediation batch 3
+
+Added source-qualified prerequisite matching (Eberron and Forgotten Realms source aliases, core edition identity), class-feature predicate enforcement, and source-resolved Dragonmark category checks. Same-name homebrew is not accepted as a required official printing. Existing name-only saves still cannot distinguish multiple same-name official printings; a persisted ID migration is a separate task. Campaign requirements are still displayed for DM adjudication; no new campaign-setting field or automatic setting gate is introduced. Added positive/negative browser tests. Full regression not yet run.

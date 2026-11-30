@@ -140,6 +140,32 @@ function featTrainingOption(c,p){
   return !!(p.armor||p.tool?.length||p.weaponGroup);
 }
 // Why a character can't take a feat right now ("" if they can). scores are their scores before this level's points.
+// The external catalog uses alternate book codes for the same printing.
+const FEAT_PREREQ_SOURCE_ALIASES={efa:"efota",frhof:"hof",xphb:"phb-2024",phb:"phb-2014"};
+function featPrereqSource(code){const k=String(code||"").trim().toLowerCase();return FEAT_PREREQ_SOURCE_ALIASES[k]||k;}
+function ownedFeatPrinting(c,name){
+  const ed=edOf(c),key=featTrainingName(name);
+  return featList(ed).find(F=>featTrainingName(F[0])===key)||null;
+}
+function featOwnedRequirement(c,owned,requirement){
+  const [name,source]=String(requirement||"").split("|"),key=featTrainingName(name);
+  if(!owned.has(key))return false;
+  if(!source)return true;
+  const F=ownedFeatPrinting(c,name);
+  if(!F||F[5])return false;
+  return featPrereqSource(F[6]||"phb-"+edOf(c))===featPrereqSource(source);
+}
+function featOwnedCategory(c,owned,categories){
+  return [...owned].some(name=>{const F=ownedFeatPrinting(c,name);return !!F&&!F[5]&&categories.includes(F[8]);});
+}
+function featFeatureRequirement(c,name){
+  const key=featTrainingName(name);
+  // Class spellcasting / Pact Magic is not the same as an innate or feat-granted spell.
+  if(key==="spellcasting"||key==="pact magic"){
+    return !!c.spell&&(c.feats||[]).some(f=>featTrainingName(f.f)===key&&!f.bgFeat&&!f.bgFeature);
+  }
+  return (c.feats||[]).some(f=>featTrainingName(f.f)===key&&!f.bgFeat&&!f.bgFeature);
+}
 function featBlock(F, c, scores, lv) {
   if (F[4] === "f") return "Choose this through a Fighting Style class feature";
   if(F[4]==="d"&&F[6]==="efota"&&lv<4)return "At level 1, choose an Eberron heir background that grants this Dragonmark; otherwise take it at an unrestricted feat choice";
@@ -147,16 +173,17 @@ function featBlock(F, c, scores, lv) {
   if (edOf(c)==="2024"&&!F[5]&&F[4]==="g"&&lv<4) return "Requires level 4";
   if (edOf(c)==="2024"&&!F[5]&&F[4]==="b"&&lv<19) return "Requires level 19";
   if (F[7]?.length) {
-    const owned = new Set(pcFeatNames(c).map(name => name.toLowerCase()));
+    const owned = new Set(pcFeatNames(c).map(featTrainingName));
     const passes = row => {
       if (row.level && lv < row.level) return false;
       if (row.spellcasting2020 && !c.spell) return false;
       if (row.ability?.length && !row.ability.some(set => Object.entries(set).every(([ab, min]) => (+scores[ab] || 0) >= min))) return false;
-      if (row.feat?.length && !row.feat.some(name => owned.has(name.split("|")[0].toLowerCase()))) return false;
+      if (row.feat?.length && !row.feat.some(name => featOwnedRequirement(c,owned,name))) return false;
+      if (row.feature?.length && !row.feature.some(name=>featFeatureRequirement(c,name))) return false;
       if(row.proficiency?.length&&!row.proficiency.some(p=>featTrainingOption(c,p)))return false;
       if (row.race?.length && !row.race.some(r => r.name?.toLowerCase() === String(c.race).toLowerCase())) return false;
-      if (row.featCategory?.length && !hbBook("feat").some(x => owned.has(x.name.toLowerCase()) && row.featCategory.includes(x.rulesCategory))) return false;
-      if (row.exclusiveFeatCategory?.length && hbBook("feat").some(x => owned.has(x.name.toLowerCase()) && row.exclusiveFeatCategory.includes(x.rulesCategory))) return false;
+      if (row.featCategory?.length && !featOwnedCategory(c,owned,row.featCategory)) return false;
+      if (row.exclusiveFeatCategory?.length && featOwnedCategory(c,owned,row.exclusiveFeatCategory)) return false;
       return true;
     };
     return F[7].some(passes) ? "" : "Requires " + featReqText(F);
