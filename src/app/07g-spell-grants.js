@@ -675,6 +675,12 @@ function syncGrantedSpells(c) {
   add(race?.innateSpells, level, { ...species, innate: !race?.spellSlots, ab: race?.spellAbility }, spell => freeCast(spell, 1, ""));
   add(lineage?.innateSpells, level, { ...subSpecies, innate: !lineage?.spellSlots, ab: lineage?.spellAbility }, freeCast);
   for (const name of activeCharacterFeats(c)) {
+    const mark=revisedDragonmarkDefinition(c,name);
+    if(mark){
+      const ab=revisedDragonmarkAbility(c,name);
+      if(ab)add(mark.track,level,{kind:"feat",name,book:"efota",feature:mark.feature,ab},spell=>spell.l?{free:"featSpell:"+encodeURIComponent(name+"|"+spell.n),uses:1}:{});
+      continue;
+    }
     const key = featSpellKey(name);
     if (key !== "Magic Initiate" && !Object.hasOwn(FEAT_SPELLS, key)) continue;
     const source = { kind: "feat", name, book: featInfo(ed, name)?.[6] };

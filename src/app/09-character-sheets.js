@@ -205,7 +205,7 @@ function samePreparedPrinting(a,b){
 }
 // A tracked spellbook is separate from prepared spells. Existing sheets opt in
 // explicitly, so migrating a saved character never silently removes their spells.
-function isWizardBookSpell(c,s){return (s.c||[]).includes("Wizard")||clsLv(c,"Mage")>0&&(s.c||[]).includes("Mage")||legacyMarkSpellList(c,s,edOf(c));}
+function isWizardBookSpell(c,s){return (s.c||[]).includes("Wizard")||clsLv(c,"Mage")>0&&(s.c||[]).includes("Mage")||legacyMarkSpellList(c,s,edOf(c))||revisedDragonmarkListEligible(c,s,edOf(c));}
 function wizardBookActive(c){return classFeatureLevel(c,"Wizard")>0&&c.wizardBook?.edition===edOf(c)&&Array.isArray(c.wizardBook.spells);}
 function wizardBookEligible(c,s,ed=edOf(c)){
   const level=classFeatureLevel(c,"Wizard");
@@ -292,7 +292,7 @@ function spellBackgroundList(c, s, ed) {
     (bg.spellListExtensions || []).some(d => d.name === s.n && d.src === (s.src || "srd") && d.level === s.l));
 }
 function spellClassListEligible(c, s, ed, k) {
-  return (s.c || []).includes(k.cls) || (s.c || []).includes(k.list || clsSpellList(k.cls)) || spellBackgroundList(c, s, ed) || legacySubclassOption(c,ed,k.cls,s) || legacyMarkSpellList(c,s,ed);
+  return (s.c || []).includes(k.cls) || (s.c || []).includes(k.list || clsSpellList(k.cls)) || spellBackgroundList(c, s, ed) || legacySubclassOption(c,ed,k.cls,s) || legacyMarkSpellList(c,s,ed) || revisedDragonmarkListEligible(c,s,ed);
 }
 function spellConditionalEligible(c, s, ed) {
   if (!s.backgroundLists?.length) return true;

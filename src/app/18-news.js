@@ -2,6 +2,7 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  {id:"2026-11-29-eberron-background-marks",date:"2026-11-29",title:"Eberron background choices and initial Dragonmarks",go:"roster",items:["Five revised Eberron backgrounds restore missing selectable tools and matching starting equipment. Mark of Storm and Mark of Detection gain ability choices, level-gated spells, free casts, expanded spell lists and matching check bonuses."]},
   { id: "2026-11-29-stable-beast-forms", date: "2026-11-29", title: "Persistent beast form selections", go: "roster", items: [
     "New Wild Shape and legacy Beast Master choices retain their exact source printing across catalog updates.",
     "Older companion IDs can be confirmed against the chosen printing without replacing the companion or resetting its hit points. Legacy Wild Shape IDs are flagged for manual confirmation."] },

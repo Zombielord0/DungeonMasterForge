@@ -114,11 +114,26 @@ const FEATS = {
     ["Boon of Truesight", "any", "lv19", "Truesight out to 60 ft.", "b"]
   ]
 };
+const REVISED_DRAGONMARKS={
+ "Mark of Storm":{feature:"Windwright's Intuition",skills:["Acrobatics"],tools:["Navigator's tools"],resistance:"lightning",track:{1:["Thunderclap"],3:["Gust of Wind"]},list:{1:["Feather Fall","Fog Cloud"],2:["Levitate","Shatter"],3:["Sleet Storm","Wind Wall"],4:["Conjure Minor Elementals","Control Water"],5:["Conjure Elemental"]},text:"Eberron campaign; no other Dragonmark feat. Add an optional d4 to Dexterity (Acrobatics) or Navigator's Tools checks. Resist lightning damage. Learn Thunderclap; at character level 3 always prepare Gust of Wind, with one free cast per long rest or appropriate slots. Choose Intelligence, Wisdom or Charisma for these spells. With Spellcasting or Pact Magic, add the listed Mark of Storm spells to the class spell list, not automatically prepared."},
+ "Mark of Detection":{feature:"Deductive Intuition",skills:["Investigation","Insight"],tools:[],track:{1:["Detect Magic","Detect Poison and Disease"],3:["See Invisibility"]},list:{1:["Detect Evil and Good","Identify"],2:["Detect Thoughts","Find Traps"],3:["Clairvoyance","Nondetection"],4:["Arcane Eye","Divination"],5:["Legend Lore"]},text:"Eberron campaign; no other Dragonmark feat. Add an optional d4 to Intelligence (Investigation) or Wisdom (Insight) checks. Always prepare Detect Magic and Detect Poison and Disease, plus See Invisibility at character level 3; each can be cast once without a slot per long rest or using appropriate slots. Choose Intelligence, Wisdom or Charisma for these spells. With Spellcasting or Pact Magic, add the listed Mark of Detection spells to the class spell list, not automatically prepared."}
+};
+function revisedDragonmarkDefinition(c,name){
+ const F=featInfo(edOf(c),name);
+ return edOf(c)==="2024"&&Object.hasOwn(REVISED_DRAGONMARKS,name)&&F?.[6]==="efota"&&!F[5]&&featTaken(c,name)?REVISED_DRAGONMARKS[name]:null;
+}
+function revisedDragonmarkAbility(c,name){
+ if(!revisedDragonmarkDefinition(c,name))return "";
+ const a=choiceOf(c,"Feat casting ability: "+name)[0];return ["int","wis","cha"].includes(a)?a:"";
+}
+function revisedDragonmarkListEligible(c,s,ed){
+ return ed==="2024"&&edOf(c)===ed&&!s.ref&&!s.referenceOnly&&!s.pend&&!s.rulesSummary&&!s.shadow&&Object.keys(REVISED_DRAGONMARKS).some(n=>revisedDragonmarkDefinition(c,n)?.list?.[s.l]?.includes(s.n));
+}
 const FEAT_GROUPS = { o: "Origin", g: "General", b: "Epic boon", f: "Fighting style", d:"Dragonmark" };
 const FEAT_REPEAT = new Set(["Elemental Adept", "Magic Initiate", "Skilled"]);
 /* a feat row: [name, abilities, prerequisite, text, 2024 group, homebrew?, book code, source prerequisites, source category] */
 const featList = ed => { const L = [...(FEATS[ed] || FEATS["2014"]), ...hbOf("feat").filter(x => hbEdOk(x, ed)).map(x => [x.name, x.ab || "", x.req || "", (x.desc || "") + fxNote(x.fx), ed === "2024" ? (x.group || "g") : undefined, true])];
-  hbBook("feat").filter(x => hbEdOk(x, ed) && !L.some(F => F[0] === x.name)).forEach(x => L.push([x.name, x.ab || "", x.req || "", (x.desc || "") + fxNote(x.fx), ed === "2024" ? (x.src==="efota"&&x.rulesCategory==="D"?"d":x.group || "g") : undefined, false, x.src, x.prerequisites, x.rulesCategory]));
+  hbBook("feat").filter(x => hbEdOk(x, ed) && !L.some(F => F[0] === x.name)).forEach(x => L.push([x.name, x.ab || "", x.req || "", (ed==="2024"&&x.src==="efota"&&REVISED_DRAGONMARKS[x.name]?REVISED_DRAGONMARKS[x.name].text+" Expanded list: "+Object.entries(REVISED_DRAGONMARKS[x.name].list).map(([l,sp])=>"Level "+l+": "+sp.join(", ")).join("; ")+".":x.desc||"") + fxNote(x.fx), ed === "2024" ? (x.src==="efota"&&x.rulesCategory==="D"?"d":x.group || "g") : undefined, false, x.src, x.prerequisites, x.rulesCategory]));
   return L; };
 const featInfo = (ed, name) => featList(ed).find(f => f[0] === name) || null;
 const featAbs = F => !F || !F[1] ? [] : F[1] === "any" ? [...AB] : F[1].split(" ");
@@ -168,6 +183,7 @@ function featFeatureRequirement(c,name){
 }
 function featBlock(F, c, scores, lv) {
   if (F[4] === "f") return "Choose this through a Fighting Style class feature";
+  if(F[4]==="d"&&F[6]==="efota"&&pcFeatNames(c).some(n=>n!==F[0]&&featInfo("2024",n)?.[4]==="d"&&featInfo("2024",n)?.[6]==="efota"))return "Cannot have another Dragonmark feat";
   if(F[4]==="d"&&F[6]==="efota"&&lv<4)return "At level 1, choose an Eberron heir background that grants this Dragonmark; otherwise take it at an unrestricted feat choice";
 
   if(F[6]==="rthw"&&F[8]==="DG")return "Choose through an eligible background or a DM-authorized Dark Gift";

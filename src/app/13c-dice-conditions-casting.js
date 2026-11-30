@@ -158,6 +158,13 @@ function luckyApplyNext(c,kind,S){
   if(S.fail||!revisedLuckySpend(c))return false;
   S.adv.push("Lucky feat");return true;
 }
+function revisedDragonmarkCheck(c,kind,ab,o={}){
+ if(kind!=="check")return null;
+ for(const n of Object.keys(REVISED_DRAGONMARKS)){const mark=revisedDragonmarkDefinition(c,n);if(!mark)continue;
+   if(mark.skills.includes(o.skill)&&SKILLS[o.skill]===ab||mark.tools.some(t=>String(t).toLowerCase()===String(o.markTool||"").toLowerCase()))return mark;
+ }
+ return null;
+}
 function rollD20(c, label, bonus, kind, ab, o = {}) {
   const S = rollState(c, kind, ab, o);
   if (ROLL.mode === "adv") S.adv.push("chosen"); if (ROLL.mode === "dis") S.dis.push("chosen");
@@ -173,9 +180,10 @@ function rollD20(c, label, bonus, kind, ab, o = {}) {
   const raw = mode === "adv" ? Math.max(...dice) : mode === "dis" ? Math.min(...dice) : dice[0];
   const starFloor=raw<10&&((kind==="check"&&["int","wis"].includes(ab))||(kind==="save"&&ab==="con"&&o.conc))&&starryForm(c)==="dragon";
   const keep=starFloor?10:skillCheckD20Floor(c,kind,o.skill,raw,o.proficient);
-  const mark=kind==="check"?legacyMarkChecks(c):null;
-  const markSkill=mark?.skills.includes(o.skill)&&SKILLS[o.skill]===ab;
-  const markBonus=mark&&(markSkill||mark.tools.includes(o.markTool))?rollDice("1d4").total:0;
+  const legacyMark=kind==="check"?legacyMarkChecks(c):null;
+  const revisedMark=revisedDragonmarkCheck(c,kind,ab,o),mark=revisedMark||legacyMark;
+  const markSkill=legacyMark?.skills.includes(o.skill)&&SKILLS[o.skill]===ab;
+  const markBonus=(revisedMark||legacyMark&&(markSkill||legacyMark.tools.includes(o.markTool)))?rollDice("1d4").total:0;
   const biteBonus=revisedRavenloftSpecies(c,"dhampir")&&["check","attack","init"].includes(kind)?Math.max(0,+c.rthwBiteBonus||0):0;
   if(biteBonus)delete c.rthwBiteBonus;
   if(kind==="init"){

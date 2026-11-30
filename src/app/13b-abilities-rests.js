@@ -1240,6 +1240,12 @@ function pcAbilities(c) {
   const A = [], add = (name, when, text, res, src) => A.push({ name, when, text, res, src });
   runeKnightActions(c,add);
   const able=!c.death?.dead&&!COND_INCAP.some(k=>condOn(c,k));
+  for(const name of Object.keys(REVISED_DRAGONMARKS)){
+    const mark=revisedDragonmarkDefinition(c,name);if(!mark)continue;
+    add(mark.feature,"On qualifying check","Add 1d4 to "+mark.skills.join(" or ")+(mark.tools.length?" or "+mark.tools.join(", ")+" checks":" checks")+". Matching skill rolls apply the bonus automatically; tool checks require the corresponding tool context.",null,"Feat · "+name);
+    if(mark.resistance)add("Storm's Boon","Passive","Resistance to lightning damage.",null,"Feat · "+name);
+    if(!revisedDragonmarkAbility(c,name))add(name+" spellcasting","Character creation","Select Intelligence, Wisdom or Charisma in Features to enable the mark's spell grants.",null,"Feat · "+name);
+  }
   const background=legacySupplementFeature(ed,c.bg);
   if(background){
     let detail=background[1];
@@ -3390,6 +3396,7 @@ const actChoices = (c, S) => typeof S.choices === "function" ? S.choices(c) : S.
 // everything active right now, merged into one set of effects
 function pcFx(c) {
   const F = { ac: [], acMin: null, acUnarm: [], speed: [], mult: 1, fly: null, climb: null, swim: null, res: new Set(), atk: [], attacks: [], notes: [], on: [], form: null };
+  if(revisedDragonmarkDefinition(c,"Mark of Storm"))F.res.add("lightning");
   if(wowLineage(c,"tauren")==="Taunka")F.res.add("cold");
   if(ravenQueenBlessingActive(c)){
     for(const type of [...DMG_LIST,"force"])F.res.add(type);

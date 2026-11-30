@@ -2617,6 +2617,23 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(phase4LegacyFeatureAudit))assert.ok(value,"Phase 4 legacy background feature "+key);
     console.log("PASS Phase 4 legacy background features and Fate-Touched overlay");
+    const phase4EberronBackgroundAudit=await page.evaluate(()=>{
+      const make=(bg,level=1)=>pcEnsure(generateCharacter({seed:"PHASE4-EBERRON",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg,level,bonus:"fixed"}));
+      const fixes=[["House Agent","artisan",20],["House Cannith Heir","artisan",17],["House Deneith Heir","gaming",1],["House Tharashk Heir","gaming",2],["House Thuranni Heir","instrument",13]];
+      const kits=fixes.every(([name,id,gp])=>{const c=make(name),rule=backgroundSelectionRules(c).find(r=>r.id===id);if(!rule||backgroundEquipmentPlan(c)?.ready!==false)return false;const v=rule.options[0];return backgroundSelectionChange(c,rule.key,v)&&backgroundEquipmentPlan(c).gear.includes(v)&&backgroundEquipmentPlan(c).coins.gp===gp;});
+      const c=make("House Lyrandar Heir",3),d=make("House Medani Heir",3);
+      const source=!!revisedDragonmarkDefinition(c,"Mark of Storm")&&!!revisedDragonmarkDefinition(d,"Mark of Detection");
+      c.choices={...c.choices,"Feat casting ability: Mark of Storm":["cha"]};d.choices={...d.choices,"Feat casting ability: Mark of Detection":["wis"]};syncGrantedSpells(c);syncGrantedSpells(d);
+      const storm=c.prepared.some(p=>p.n==="Thunderclap"&&p.sources?.some(s=>s.name==="Mark of Storm"&&s.ab==="cha"))&&c.prepared.some(p=>p.n==="Gust of Wind"&&p.sources?.some(s=>s.free));
+      const detect=["Detect Magic","Detect Poison and Disease","See Invisibility"].every(n=>d.prepared.some(p=>p.n===n&&p.sources?.some(s=>s.name==="Mark of Detection"&&s.ab==="wis"&&s.free)));
+      const check=revisedDragonmarkCheck(c,"check","dex",{skill:"Acrobatics"})?.feature==="Windwright's Intuition"&&!revisedDragonmarkCheck(c,"save","dex",{skill:"Acrobatics"})&&revisedDragonmarkCheck(d,"check","wis",{skill:"Insight"})?.feature==="Deductive Intuition";
+      const res=pcFx(c).res.has("lightning"),list=revisedDragonmarkListEligible(c,{n:"Fog Cloud",l:1},"2024")&&!c.prepared.some(p=>p.n==="Fog Cloud"&&p.bookGrant);
+      c.feats=c.feats.filter(x=>!x.f.startsWith("Feat: Mark of Storm"));syncGrantedSpells(c);
+      const removed=!revisedDragonmarkDefinition(c,"Mark of Storm")&&!pcFx(c).res.has("lightning")&&!c.prepared.some(p=>p.sources?.some(s=>s.name==="Mark of Storm"));
+      return {kits,source,storm,detect,check,res,list,removed};
+    });
+    for(const [key,value] of Object.entries(phase4EberronBackgroundAudit))assert.ok(value,"Phase 4 Eberron background "+key);
+    console.log("PASS Phase 4 revised Eberron background and Dragonmark controls");
     const phase4SourcePrerequisiteAudit=await page.evaluate(()=>{
       const build=(cls,ed="2024")=>pcEnsure(generateCharacter({seed:"PHASE4-SOURCE-PREREQ",ed,race:"Human",sub:"none",cls,bg:ed==="2024"?"Soldier":"Soldier",level:4,subclass:"none",bonus:"fixed"}));
       const fighter=build("Fighter"),wizard=build("Wizard"),warlock=build("Warlock"),legacy=build("Fighter","2014");

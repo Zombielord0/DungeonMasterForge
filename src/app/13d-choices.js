@@ -773,7 +773,9 @@ CHOICES["Feat spells: Spell Sniper"] = {
   label: "Attack cantrip", n: c => edOf(c) === "2014" ? 1 : 0,
   opts: c => choiceSpellOptions(c, s => s.l === 0 && s.at && s.c.includes(choiceOf(c, "Feat spell list: Spell Sniper")[0])),
 };
+for(const name of Object.keys(REVISED_DRAGONMARKS))CHOICES["Feat casting ability: "+name]={label:"Dragonmark spellcasting ability",n:c=>revisedDragonmarkDefinition(c,name)?1:0,opts:()=>opt3(["int","wis","cha"])};
 function featSpellChoiceKeys(c, name) {
+  if(revisedDragonmarkDefinition(c,name))return ["Feat casting ability: "+name];
   const key = featSpellKey(name);
   if (!Object.hasOwn(FEAT_SPELLS, key)) return [];
   const listKey = "Feat spell list: " + key;
@@ -923,8 +925,21 @@ function legacySupplementRules(c){
   }
   return rules;
 }
+const EBERron_BACKGROUND_TOOL_FIXES={
+ "reference-efota-background-house-agent":["One type of artisan's tools","Artisan's Tools"],
+ "reference-efota-background-house-cannith-heir":["One type of artisan's tools","Artisan's Tools"],
+ "reference-efota-background-house-deneith-heir":["One gaming set","Gaming Set"],
+ "reference-efota-background-house-tharashk-heir":["One gaming set","Gaming Set"],
+ "reference-efota-background-house-thuranni-heir":["One musical instrument","Musical Instrument"]
+};
+function revisedEberronBackgroundRecord(ed,bg){
+ const H=HB_BG[bg];
+ return ed==="2024"&&H?.book&&!H.pend&&H.ed===ed&&H.src==="efota"&&(H.id==="reference-efota-house-lyrandar-heir"||/^reference-efota-background-(?:aberrant-heir|archaeologist|house-agent|house-(?:cannith|deneith|ghallanda|jorasco|kundarak|medani|orien|phiarlan|sivis|tharashk|thuranni|vadalis)-heir|inquisitive)$/.test(H.id))?H:null;
+}
+function revisedEberronBackgroundToolFix(ed,bg){const H=revisedEberronBackgroundRecord(ed,bg);return H&&EBERron_BACKGROUND_TOOL_FIXES[H.id]||null;}
 function backgroundStructuredRecord(ed,bg){
   if(BG_DATA[ed]?.[bg])return {source:"phb-"+ed,id:bg};
+  const eberron=revisedEberronBackgroundRecord(ed,bg);if(eberron)return {source:"efota",id:eberron.id};
   const H=HB_BG[bg];
   if(ed==="2024"&&H?.book&&!H.pend&&H.ed===ed&&H.src==="rthw"&&["reference-rthw-background-mist-wanderer","reference-rthw-background-spirit-medium","reference-rthw-background-haunted-one","reference-rthw-background-investigator"].includes(H.id))return {source:H.src,id:H.id};
   return null;
