@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-training-spell-feats", date: "2026-11-29", title: "Armor training, weapon mastery and spell feat details", go: "roster", items: [
+    "Medium Armor Master adjusts eligible armor AC, Martial Weapon Training grants proficiency, and Weapon Master has its own long-rest mastery choice.",
+    "Telekinetic and Telepathic spell benefits and Quick Ritual timing appear in casting controls."] },
   { id: "2026-11-29-phase7-accessory-charges", date: "2026-11-29", title: "More magic item charge tracking", go: "roster", items: [
     "Eyes of Charming, Gem of Seeing, Helm of Teleportation, Mace of Terror, Pipes of Haunting, Ring of Animal Influence and Ring of the Ram now support individual charge tracking in both rules editions.",
     "Confirm current charges, record use and dawn recovery in Item details. Spell effects, targets and eligibility remain table-resolved."] },

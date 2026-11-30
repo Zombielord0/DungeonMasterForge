@@ -2519,6 +2519,23 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(phase4ContextFeatAudit))assert.ok(value,"Phase 4 contextual feat "+key);
     console.log("PASS Phase 4 Poisoner, Actor, Skulker, Mage Slayer and Spell Sniper controls");
+    const phase4TrainingFeatAudit=await page.evaluate(()=>{
+      const build=ed=>pcEnsure(generateCharacter({seed:"PHASE4-TRAINING",ed,race:"Human",sub:"none",cls:"Wizard",bg:"Soldier",level:4,subclass:"none",bonus:"fixed"}));
+      const c=build("2024"),old=build("2014"),sword=eqGear("2024","Longsword"),dagger=eqGear("2024","Dagger"),armor=eqGear("2024","Half Plate");
+      const baseline=!eqProficient(c,sword);
+      c.feats.push(...["Lightly Armored","Moderately Armored","Heavily Armored","Medium Armor Master","Martial Weapon Training","Weapon Master"].map(n=>({f:"Feat: "+n})));
+      const training=["light","medium","heavy","shield"].every(k=>armorTraining(c).has(k))&&eqProficient(c,sword)&&profInfo(c).weapons.some(n=>n.includes("Martial weapons (feat)"));
+      c.scores.dex=16;c.mods.dex=3;const formula={base:15,dex:true,cap:2},raised=mediumArmorMasterFormula(c,armor,formula).cap===3&&formula.cap===2;
+      c.choices={...c.choices,"Feat: Weapon Master":[dagger.n]};const initial=!!activeMastery(c,dagger)&&!activeMastery(c,sword)&&weaponMasterChange(c,sword.n)==="Mastery change unavailable.";
+      pcRest(c,"short");const short=!c.weaponMasterRestReady;pcRest(c,"long");const changed=weaponMasterChange(c,sword.n).includes("changed")&&!!activeMastery(c,sword)&&!activeMastery(c,dagger)&&!c.weaponMasterRestReady;
+      old.feats.push({f:"Feat: Weapon Master"},{f:"Feat: Medium Armor Master"});const oldSword=eqGear("2014","Longsword");old.choices={...old.choices,"Feat: Weapon Master":[oldSword.n]};
+      const legacy=eqProficient(old,oldSword)&&!activeMastery(old,oldSword);
+      c.feats=c.feats.filter(f=>!["Feat: Martial Weapon Training","Feat: Weapon Master","Feat: Medium Armor Master"].includes(f.f));
+      const removed=!eqProficient(c,sword)&&!activeMastery(c,sword)&&mediumArmorMasterFormula(c,armor,formula).cap===2;
+      return {baseline,training,raised,initial,short,changed,legacy,removed};
+    });
+    for(const [key,value] of Object.entries(phase4TrainingFeatAudit))assert.ok(value,"Phase 4 training feats "+key);
+    console.log("PASS Phase 4 armor training and weapon mastery feat controls");
     const phase4SourcePrerequisiteAudit=await page.evaluate(()=>{
       const build=(cls,ed="2024")=>pcEnsure(generateCharacter({seed:"PHASE4-SOURCE-PREREQ",ed,race:"Human",sub:"none",cls,bg:ed==="2024"?"Soldier":"Soldier",level:4,subclass:"none",bonus:"fixed"}));
       const fighter=build("Fighter"),wizard=build("Wizard"),warlock=build("Warlock"),legacy=build("Fighter","2014");

@@ -481,6 +481,8 @@ function spellCaster(c, sp, how, ed = edOf(c), selected) {
     const traitCast=source.free&&how===source.free;
     const usePsionics=source.psionic&&(traitCast||sp.l===0&&how==="free");
     return { cls: source.name, ab, dc: 8 + c.prof + c.mods[ab], atk: c.prof + c.mods[ab],
+      ...(source.kind==="feat"&&source.name==="Telekinetic"&&sp.n==="Mage Hand"?{telekineticHand:true,telekineticRange:ed==="2024"?60:30}:{}),
+      ...(source.kind==="feat"&&source.name==="Telepathic"&&sp.n==="Detect Thoughts"&&traitCast?{telepathicFree:true}:{}),
       ...(source.kind==="species"&&source.book==="lfl"&&source.feature==="Cold Fire Magic"&&sp.n==="Flame Blade"?{coldFireBlade:true}:{}),
       ...(usePsionics?{psionic:true}:{}), ...(traitCast&&source.noMaterial?{noMaterial:true}:{}),
       ...(traitCast&&source.castingTime?{castingTime:source.castingTime}:{}),
@@ -620,6 +622,8 @@ function startColdFireBlade(c,caster,slot){
 }
 function sourceCastNotes(caster,sp){
   const notes=[];
+  if(caster.telekineticHand)notes.push("Telekinetic Mage Hand: no verbal or somatic components; optionally invisible. "+(caster.telekineticRange===60?"Range and maximum distance 60 ft.":"Confirm any legacy additional range at the table."));
+  if(caster.telepathicFree)notes.push("Telepathic free Detect Thoughts: no spell components required.");
   if(caster.psionic){
     notes.push("Psionic casting uses no components.");
     if(sp.n==="Mage Hand")notes.push("The summoned hand is invisible.");
@@ -644,6 +648,7 @@ function castPreview(c, sp, how, ed = edOf(c), selected) {
   if(spirit&&!spellManualResolution(sp))return `At ${ordinal(slot)}: summon ${spirit.name}; resolve its stat block and attacks after casting${subclassCast?" · no material component; optional one-minute non-concentration cast":sp.co?" · needs concentration":""}.`;
   const count = P.count + (P.countPer ? up : 0), parts = sourceCastNotes(K,sp);
   parts.push(...spellSniperNotes(c,sp,ed));
+  if(how==="featQuickRitual")parts.push("Quick Ritual: normal casting time, no spell slot; once per Long Rest.");
   if(["majestyStart","majestyRepeat"].includes(how))parts.push("Command as a Bonus Action; a creature Charmed by you automatically fails its save. Confirm timing and target.");
   if(arcaneWardCastEligible(c,sp,how,slot,ed))parts.push(arcaneWardExists(c)?"Restore up to "+2*slot+" Ward HP":"Optionally create an Arcane Ward ("+arcaneWardMax(c)+" HP)");
   if (spellManualResolution(sp) && sp.sv) parts.push(`${sp.sv.toUpperCase()} save DC ${K.dc}`);
@@ -773,6 +778,7 @@ function castGo() {
   }
   const notes = [`${c.name} casts ${sp.n}${sp.l ? ` at level ${slot}` : ""}${how === "ritual" ? " as a ritual" : ""}.`];
   notes.push(...sourceCastNotes(K,sp),...spellSniperNotes(c,sp,ed));
+  if(how==="featQuickRitual")notes.push("Quick Ritual: normal casting time, no spell slot.");
   if(ed==="2024"&&featTaken(c,"Poisoner")&&String(P.type||"").toLowerCase()==="poison"&&!P.heal)notes.push("Poisoner: this poison damage ignores resistance, not immunity; confirm damage modifiers manually.");
   if(eredarHeroicPresence(c,sp,ed))notes.push("Heroic Presence: gained Heroic Inspiration.");
   if(selected)notes.push(`Cast as ${K.cls} using ${K.ab.toUpperCase()} (save DC ${K.dc}, attack ${sgn(K.atk)}).`);

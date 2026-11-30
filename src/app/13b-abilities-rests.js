@@ -1645,6 +1645,8 @@ function pcAbilities(c) {
     } else if(ed==="2024"&&feat==="Mounted Combatant"&&able){
       add("Mounted Strike","While mounted","For an unmounted target within 5 ft of your mount and at least one size smaller than it, choose advantage for the qualifying attack only.",null,"Feat · Mounted Combatant");
       add("Leap Aside / Veer","While mounted","Resolve the mount's qualifying Dexterity save or redirect a confirmed attack hit to yourself. Do not automatically change either sheet.",null,"Feat · Mounted Combatant");
+    } else if(ed==="2024"&&feat==="Weapon Master"){
+      if(c.weaponMasterRestReady&&weaponMasterSelected(c))add("Change Weapon Master mastery","End of Long Rest","Select another proficient weapon type; replace the feat's choice, not class mastery.",null,"Feat · Weapon Master");
     } else if (feat === "Mage Slayer" && ed === "2024") {
       add("Concentration Breaker","On damage","A concentrating target you damage has disadvantage on its resulting concentration save.",null,"Feat · Mage Slayer");
       add("Guarded Mind", "On a failed save", "Confirm a failed Intelligence, Wisdom, or Charisma saving throw; convert it into a success.", "featGuardedMind", "Feat · Mage Slayer");
@@ -2652,6 +2654,7 @@ function contextualFeatCheck(c,feat,skill){
   return r.fail?"Check automatically fails.":"Check total "+r.total+". Confirm the result with the DM.";
 }
 const ACT = {
+  "Change Weapon Master mastery":{kind:"instant",choices:c=>weaponMasterOptions(c).filter(([n])=>n!==weaponMasterSelected(c)),use:weaponMasterChange},
   "Impersonation Check":{kind:"instant",choices:[["Deception","Confirm impersonation: Deception"],["Performance","Confirm impersonation: Performance"]],use:(c,ch)=>contextualFeatCheck(c,"Actor",ch)},
   "Mimicry":{kind:"instant",choices:[["confirm","Confirm imitation and listener"]],use:c=>"Listener Wisdom (Insight) check DC "+(8+c.mods.cha+c.prof)+". Resolve at the table."},
   "Fog of War":{kind:"instant",choices:[["Stealth","Confirm Hide action during combat"]],use:(c,ch)=>contextualFeatCheck(c,"Skulker",ch)},
@@ -2982,7 +2985,7 @@ const ACT = {
   "Magical Cunning":{kind:"instant",noCost:true,use:c=>{const n=magicalCunningRecovery(c);return n?`Magical Cunning: recovered ${n} Pact Magic slot(s).`:"No eligible expended Pact Magic slots or no use remains."}},
   "Tireless":{kind:"instant",use:c=>{const n=Math.max(1,rollDice("1d8").total+c.mods.wis);const applied=giveTemp(c,n);return `Tireless: rolled ${n} temporary HP${applied?"; applied.":"; existing temporary HP is at least as high."}`;}},
   "Nature’s Veil":{kind:"instant",use:c=>{c.conds={...(c.conds||{}),invisible:true};return "Invisible until the end of your next turn; remove the condition then."; }},
-  "Telekinetic Shove": { kind: "instant", use: c => `Telekinetic Shove: Strength save DC ${8 + c.prof + c.mods[featCastingAbility(c, "Telekinetic")]}. On a failure, pull or push 5 ft.` },
+  "Telekinetic Shove": { kind: "instant", choices:[["toward","Confirm visible creature within 30 ft; pull"],["away","Confirm visible creature within 30 ft; push"]],use: (c,ch) => `Telekinetic Shove: Strength save DC ${8 + c.prof + c.mods[featCastingAbility(c, "Telekinetic")]}. On failure move 5 ft ${ch==="toward"?"toward":"away from"} you. Apply to the confirmed target at the table.` },
   // ---------- Barbarian
   Rage: { kind: "toggle", fx: c => ({ atk: [{ f: edOf(c)==="2024"?"strWeapon":"strMelee", dmg: rageDmg(c), label: `Rage +${rageDmg(c)}` }], res: ["bludgeoning", "piercing", "slashing"], notes: ["Advantage on Strength checks and Strength saving throws", "You can't cast spells or concentrate while raging"] }),
     start: c => { const bl=characterSubclassLevel(c,"Barbarian","Path of the World Tree"),tree=bl>=3&&giveTemp(c,bl); if (c.conc) { toast(`Rage ends your concentration on ${c.conc.spell}.`); delete c.conc; } return `${c.name} rages: +${rageDmg(c)} damage on Strength melee attacks, resistance to bludgeoning, piercing and slashing.${tree ? ` Vitality of the Tree: ${bl} temporary hit points.` : ""}`; } },

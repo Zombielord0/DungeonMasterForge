@@ -96,6 +96,7 @@ function activeMastery(c,w){
   if(edOf(c)!=="2024"||!w||!eqProficient(c,w))return "";
   const property=w.st?.find(([k])=>k==="Mastery")?.[1];
   if(!property)return "";
+  if(featTaken(c,"Weapon Master")&&weaponMasterSelected(c)===w.n)return property;
   for(const cls of MASTERY_CLASSES){
     const limit=masteryLimit(edOf(c),cls,clsLv(c,cls));
     if(!limit||cls==="Barbarian"&&!/Melee/.test(w.cat))continue;
@@ -104,7 +105,26 @@ function activeMastery(c,w){
   }
   return "";
 }
+function featWeaponCatalog(ed){itLoad();return (IT.data[ed]||[]).filter(w=>w.kind==="gear"&&/^(Simple|Martial) (Melee|Ranged) Weapon/.test(w.cat));}
+function legacyWeaponMasterValues(c){
+  if(edOf(c)!=="2014"||!featTaken(c,"Weapon Master"))return [];
+  const valid=new Set(featWeaponCatalog("2014").map(w=>w.n));
+  return [...new Set(choiceOf(c,"Feat: Weapon Master"))].filter(n=>valid.has(n)).slice(0,4);
+}
+function weaponMasterOptions(c){
+  if(edOf(c)!=="2024"||!featTaken(c,"Weapon Master"))return [];
+  return featWeaponCatalog("2024").filter(w=>w.st?.some(([k,v])=>k==="Mastery"&&v)&&eqProficient(c,w)).map(w=>[w.n,w.n+" · "+w.st.find(([k])=>k==="Mastery")[1],w.d||""]);
+}
+function weaponMasterSelected(c){
+  const n=choiceOf(c,"Feat: Weapon Master")[0];return weaponMasterOptions(c).some(([id])=>id===n)?n:"";
+}
+function weaponMasterChange(c,n){
+  if(!c.weaponMasterRestReady||!weaponMasterSelected(c)||!weaponMasterOptions(c).some(([id])=>id===n)||weaponMasterSelected(c)===n)return "Mastery change unavailable.";
+  c.choices={...c.choices,"Feat: Weapon Master":[n]};delete c.weaponMasterRestReady;
+  return "Weapon Master: mastery changed to "+n+".";
+}
 const CHOICES = {
+  "Feat: Weapon Master":{label:"Weapon training",n:c=>featTaken(c,"Weapon Master")?(edOf(c)==="2024"?1:4):0,opts:c=>edOf(c)==="2024"?weaponMasterOptions(c):opt3(featWeaponCatalog("2014").map(w=>w.n))},
   Scholar:{label:"Scholar Expertise",n:c=>edOf(c)==="2024"&&classFeatureLevel(c,"Wizard")>=2?1:0,opts:c=>opt3((c.skills||[]).filter(s=>s.p&&(!s.x||s.scholarGranted)&&["Arcana","History","Investigation","Medicine","Nature","Religion"].includes(s.s)).map(s=>s.s))},
   "Primal Knowledge":{label:"Additional Barbarian proficiency",n:c=>edOf(c)==="2024"&&clsLv(c,"Barbarian")>=3?1:0,opts:c=>opt3((c.skills||[]).filter(s=>(!s.p||s.primalGranted)&&CLASS_DATA.Barbarian.skills[0].includes(s.s)).map(s=>s.s))},
   "Divine Order":{label:"Divine Order",n:c=>edOf(c)==="2024"&&classFeatureLevel(c,"Cleric")>=1?1:0,opts:()=>opt3(["Protector","Thaumaturge"])},
@@ -927,7 +947,7 @@ function characterReadiness(c) {
         if (can.length < 2) checks.push(["Magic Initiate · Choose cantrips", '[data-mi="c"]']);
         if (!one.length) checks.push(["Magic Initiate · Choose a 1st-level spell", '[data-mi="s"]']);
       }
-    } else if(feat==="Elemental Adept")addChoice(feat,"Feat: Elemental Adept");
+    } else if(feat==="Elemental Adept"||feat==="Weapon Master")addChoice(feat,"Feat: "+feat);
     else if(edOf(c)==="2024"&&["Crafter","Musician","Keen Mind","Observant","Skill Expert"].includes(feat)){
       addChoice(feat,"Feat: "+feat);if(feat==="Skill Expert")addChoice(feat,"Skill Expert expertise");
     }
@@ -1007,6 +1027,8 @@ function pcRest(c, kind) {
     delete c.musicianRestReady;
     if(edOf(c)==="2024"&&featTaken(c,"Musician")&&!c.death?.dead){c.musicianRestReady=true;back.push("Encouraging Song available");}
     if(kind==="long"){
+      delete c.weaponMasterRestReady;
+      if(edOf(c)==="2024"&&featTaken(c,"Weapon Master")&&weaponMasterSelected(c)&&!c.death?.dead)c.weaponMasterRestReady=true;
       delete c.chefTreatRestReady;delete c.chefTreats;
       if(edOf(c)==="2024"&&featTaken(c,"Chef")&&!c.death?.dead){c.chefTreatRestReady=true;back.push("Bolstering Treats available");}
       if(c.crafterCrafted){delete c.crafterCrafted;back.push("Fast Crafting item expired");}

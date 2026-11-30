@@ -216,6 +216,8 @@ function eqProficient(c, w) {
   if (/^Simple/.test(w.cat) || w.cat === "Arcane Foci") return true;
   const name=w.n.toLowerCase()==="crossbow, hand"?"hand crossbow":w.n.toLowerCase();
   if(speciesWeaponTraining(c).some(weapon=>weapon.toLowerCase()===name))return true;
+  if(edOf(c)==="2024"&&/Martial/.test(w.cat)&&featTaken(c,"Martial Weapon Training"))return true;
+  if(edOf(c)==="2014"&&legacyWeaponMasterValues(c).some(n=>eqKey(n)===eqKey(w.n)))return true;
   if(/Martial/.test(w.cat)&&(revisedOrder(c,"Cleric")==="Protector"||revisedOrder(c,"Druid")==="Warden"))return true;
   if(/Martial/.test(w.cat)&&battleSmithLevel(c)>=3)return true;
   if (/Martial/.test(w.cat) && [{ cls: c.cls, lv: c.level, subclass: c.subclass }, ...(c.multi || [])].some(x => x && SUB_MARTIAL.some(([s, lv]) => s === x.subclass && (+x.lv || 0) >= lv))) return true;
@@ -332,6 +334,10 @@ function eqArmorBonus(i, ed) {
   const t = (i.n + " " + (i.note || "")).toLowerCase(), named = inventoryEnhancement(i, ref, "armor");
   return named || Object.entries(ARMOR_MAGIC).reduce((v, [k, b]) => t.includes(k) ? b : v, 0);
 }
+function mediumArmorMasterFormula(c,armor,formula){
+  if(formula?.dex&&formula.cap===2&&armorKind(armor)==="medium"&&+c.scores.dex>=16&&featTaken(c,"Medium Armor Master"))return {...formula,cap:3};
+  return formula;
+}
 function pcAC(c) {
   const ed = edOf(c), m = c.mods, eq = (c.inv || []).filter(i => i.eq && (+i.qty || 0) > 0);
   const equipped = eq.map(i => {
@@ -342,7 +348,8 @@ function pcAC(c) {
   const worn = equipped.filter(x => x.a);
   const val = x => {
     const raw = x.a.st.find(([key]) => key === "Armor Class")?.[1];
-    const formula = x.baseAC || itemArmorClassFormula(String(raw || "").replace(/^\+/, ""));
+    let formula = x.baseAC || itemArmorClassFormula(String(raw || "").replace(/^\+/, ""));
+    formula=mediumArmorMasterFormula(c,x.a,formula);
     return formula ? itemArmorClassValue(formula, m.dex) + eqArmorBonus(x.i, ed) + artificerInfusionBonus(c, x.i, "armor") : 0;
   };
   const body = worn.filter(x => x.a.cat !== "Shield").sort((a, b) => val(b) - val(a))[0], shield = worn.filter(x => x.a.cat === "Shield").sort((a, b) => val(b) - val(a))[0];
@@ -353,7 +360,7 @@ function pcAC(c) {
     if (!T.has(armorKind(body.a))) { untrained = true; warn.push(`not trained in ${armorKind(body.a)} armor: disadvantage on STR and DEX checks, saves and attacks, and no spellcasting`); }
     const req = +((body.a.st.find(([k]) => k === "Strength") || [])[1] || 0);
     if (req && (+c.scores.str || 0) < req && !(edOf(c)==="2014"&&c.race==="Dwarf")) { speedPen = 10; warn.push(`STR ${c.scores.str} is below ${body.a.n}'s ${req}: speed −10 ft`); }
-    if ((body.a.st.find(([k]) => k === "Stealth") || [])[1] === "Disadvantage") stealthDis = true;
+    if ((body.a.st.find(([k]) => k === "Stealth") || [])[1] === "Disadvantage") stealthDis = !(ed==="2014"&&armorKind(body.a)==="medium"&&featTaken(c,"Medium Armor Master"));
     if (hasStyle(c, "Defense")) { ac += 1; parts.push("Defense +1"); }
   }
   else {
