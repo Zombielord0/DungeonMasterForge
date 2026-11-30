@@ -531,9 +531,17 @@ function bsName(c, m, ed) {
   for (let i = 2; campaignCreature(c, name); i++) name = base + " " + i;
   return name;
 }
+// A saved reference identifies one printing, not every creature with the same name.
+function bsCampaignMatch(b, m, ed) {
+  const ref = m.key || m.id;
+  if (b.srd) return !!ref && b.srd === ref && b.ed === ed && (b.src || "") === (m.src || "");
+  // Legacy entries without a reference may match only the same source and edition.
+  return ed !== "custom" && b.ed === ed && (b.src || "") === (m.src || "") &&
+    (b.name === m.n || b.name === `${m.n} (${ed})`);
+}
 function bsInCamp(m, ed) {
   const c = Store.get($("#bsCamp").value);
-  return !!(c?.bestiary?.some(b => b.srd === (m.key || m.id) || (ed !== "custom" && b.ed === ed && (b.name === m.n || b.name === `${m.n} (${ed})`))));
+  return !!(c?.bestiary?.some(b => bsCampaignMatch(b, m, ed)));
 }
 function bsSbHTML(m, ed) {
   const line = (k, v) => v ? `<div class="sb-l"><b>${k}</b> ${v}</div>` : "";
