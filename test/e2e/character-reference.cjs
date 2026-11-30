@@ -2132,6 +2132,26 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(lorwynChangelingAudit))assert.ok(value,key);
     console.log("PASS Lorwyn Changeling shape, proficiency and initiative movement");
+    const rimekinMagicAudit=await page.evaluate(()=>{
+      const build=(id,level)=>{const ed="2024",race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id===id);return pcEnsure(generateCharacter({seed:"LFL-RIMEKIN",ed,race,sub:"none",level,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      const c=build("reference-lfl-species-rimekin",1),other=build("reference-lfl-species-lorwyn-changeling",5);
+      const names=pc=>pc.prepared.filter(p=>p.sources?.some(g=>g.book==="lfl"&&g.feature==="Cold Fire Magic")).map(p=>p.n).sort();
+      const stages=[names(c)];pcLevelTo(c,3);stages.push(names(c));pcLevelTo(c,5);stages.push(names(c));
+      c.choices={...c.choices,"Species Spellcasting":["Wisdom"]};pcRecompute(c);
+      const ice=c.prepared.find(p=>p.n==="Ice Knife").sources.find(g=>g.feature==="Cold Fire Magic"),blade=c.prepared.find(p=>p.n==="Flame Blade").sources.find(g=>g.feature==="Cold Fire Magic");
+      const resource=key=>pcResources(c).find(r=>r.key===key);
+      const uses=ice.free!==blade.free&&resource(ice.free)?.max===1&&resource(blade.free)?.max===1;
+      const sp=spellOf("2024","Flame Blade"),K=spellCaster(c,sp,blade.free,"2024");
+      const correct=K.coldFireBlade&&K.ab==="wis"&&K.atk===c.prof+c.mods.wis&&castPreview(c,sp,blade.free,"2024").includes("cold");
+      startColdFireBlade(c,K,3);const copy=pcEnsure(JSON.parse(JSON.stringify(c))),attack=pcAttacks(copy).find(a=>a.name==="Cold Fire Blade");
+      const active=attack?.type==="cold"&&attack.die==="4d6"&&attack.mod===copy.mods.wis&&attack.hit===copy.prof+copy.mods.wis;
+      concStart(copy,"Hex");const ended=!pcAttacks(copy).some(a=>a.name==="Cold Fire Blade");
+      c.used={...c.used,[ice.free]:1,[blade.free]:1};pcRest(c,"short");const short=c.used[ice.free]===1&&c.used[blade.free]===1;pcRest(c,"long");
+      return {stages,uses,correct,active,ended,short,recovered:c.used[ice.free]===0&&c.used[blade.free]===0,isolated:names(other).length===0&&!startColdFireBlade(other,K,2)};
+    });
+    assert.deepEqual(rimekinMagicAudit.stages,[["Ray of Frost"],["Ice Knife","Ray of Frost"],["Flame Blade","Ice Knife","Ray of Frost"]]);
+    for(const [key,value] of Object.entries(rimekinMagicAudit))if(key!=="stages")assert.ok(value,key);
+    console.log("PASS Rimekin Cold Fire Magic level grants, casting source and cold blade attacks");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

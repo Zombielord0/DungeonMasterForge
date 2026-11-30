@@ -363,6 +363,7 @@ function spellCaster(c, sp, how, ed = edOf(c), selected) {
     const traitCast=source.free&&how===source.free;
     const usePsionics=source.psionic&&(traitCast||sp.l===0&&how==="free");
     return { cls: source.name, ab, dc: 8 + c.prof + c.mods[ab], atk: c.prof + c.mods[ab],
+      ...(source.kind==="species"&&source.book==="lfl"&&source.feature==="Cold Fire Magic"&&sp.n==="Flame Blade"?{coldFireBlade:true}:{}),
       ...(usePsionics?{psionic:true}:{}), ...(traitCast&&source.noMaterial?{noMaterial:true}:{}),
       ...(traitCast&&source.castingTime?{castingTime:source.castingTime}:{}),
       ...(traitCast&&source.noConcentration?{noConcentration:true,duration:source.duration}:{}),
@@ -472,12 +473,24 @@ function feyTeleportOptions(c,sp,ed=edOf(c)){
   if(l>=3)out.push("Steps of the Fey: choose Refreshing Step (1d10 temporary HP to yourself or a visible creature within 10 ft) or Taunting Step (near departure, Wisdom save or disadvantage against others until your next turn)."+(l>=6?" You may instead use Disappearing Step (brief invisibility, ends on attack, damage or casting) or Dreadful Step (Wisdom save or 2d10 psychic within 5 ft of departure or arrival). Reaction casting after taking damage is available; confirm timing.":""));
   return out;
 }
+function coldFireBladeAttack(c){
+  const blade=c.conc?.spell==="Flame Blade"&&c.conc.coldFireBlade;
+  if(!lorwynSpecies(c,"rimekin")||!blade||!["int","wis","cha"].includes(blade.ab)||!Number.isInteger(blade.slot)||blade.slot<2||blade.slot>9)return null;
+  const mod=c.mods[blade.ab],die=(blade.slot+1)+"d6";
+  return {name:"Cold Fire Blade",hit:c.prof+mod,die,mod,dmg:die+(mod?sgn(mod):""),type:"cold",prof:true,melee:true,ab:blade.ab,tags:[],extra:[],alt:"Magic action; melee spell attack while concentrating. Confirm blade in hand; restore with a bonus action if dropped."};
+}
+function startColdFireBlade(c,caster,slot){
+  if(!lorwynSpecies(c,"rimekin")||!caster.coldFireBlade||!["int","wis","cha"].includes(caster.ab)||!Number.isInteger(slot)||slot<2||slot>9)return false;
+  if(c.conc?.spell!=="Flame Blade")concStart(c,"Flame Blade");
+  c.conc.coldFireBlade={ab:caster.ab,slot};return true;
+}
 function sourceCastNotes(caster,sp){
   const notes=[];
   if(caster.psionic){
     notes.push("Psionic casting uses no components.");
     if(sp.n==="Mage Hand")notes.push("The summoned hand is invisible.");
   }
+  if(caster.coldFireBlade)notes.push("Cold Fire Magic: this blade deals cold instead of fire damage.");
   if(caster.noMaterial)notes.push("This trait cast requires no material component.");
   if(caster.noConcentration)notes.push("This trait cast does not require concentration; duration "+(caster.duration||"as stated")+".");
   if(caster.castingTime)notes.push(`Use a ${caster.castingTime.toLowerCase()} for this trait cast.`);
@@ -486,6 +499,7 @@ function sourceCastNotes(caster,sp){
 }
 function castPreview(c, sp, how, ed = edOf(c), selected) {
   const P = spellTweak(c, sp, spellPlan(sp)), K = spellCaster(c, sp, how, ed, selected), slot = castSlotLevel(c, sp, how, ed), up = Math.max(0, slot - sp.l);
+  if(K.coldFireBlade)return `At ${ordinal(slot)}: conjure a cold blade with a bonus action. On a later Magic action, melee spell attack ${sgn(K.atk)}; ${slot+1}d6${c.mods[K.ab]?sgn(c.mods[K.ab]):""} cold on a hit. Concentration up to 10 minutes; confirm a free hand.`;
   const spirit=summonSpiritDefinition(sp,ed);
   const subclassCast=summonSubclassCast(c,sp,ed);
   if(spirit&&!spellManualResolution(sp))return `At ${ordinal(slot)}: summon ${spirit.name}; resolve its stat block and attacks after casting${subclassCast?" · no material component; optional one-minute non-concentration cast":sp.co?" · needs concentration":""}.`;
@@ -627,9 +641,11 @@ function castGo() {
   if(K.noConcentration)notes.push("Track this non-concentration effect's expiry manually; existing concentration is preserved.");
   else if(subclassCast&&$("#"+subclassCast.control)?.checked)notes.push("Duration 1 minute without concentration; track expiry manually.");
   else if (sp.co) { const ended = concStart(c, sp.n); if (ended) notes.push(ended); notes.push(`Concentrating on ${sp.n}.`); }
+  if(K.coldFireBlade&&startColdFireBlade(c,K,slot))notes.push("The blade is conjured; use Cold Fire Blade in Attacks on a Magic action. Casting does not make an attack.");
   notes.push(...feyTeleportOptions(c,sp,ed));
   rollLog(c, { label: `Cast ${sp.n}`, total: sp.l ? `L${slot}` : "✦", note: how === "free" ? "no slot" : how === "ritual" ? "ritual" : "" });
   pcPersist();
+  if(K.coldFireBlade){actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p>${esc(notes.join(" "))}</p><button class="btn" type="button" data-actclose>Close</button>`);return;}
   const dice = spellDice(c, sp, P, slot, K), count = P.count + (P.countPer ? Math.max(0, slot - sp.l) : 0), type = P.type ? ` ${P.type.toLowerCase()}` : "";
   const summoned = spellManualResolution(sp) ? "" : summonSpiritHTML(sp, ed, slot, K);
   if (summoned) {

@@ -562,6 +562,7 @@ function pcAttacks(c) {
     if (a.altNote) alts.push(a.altNote);
     a.alt = alts.join(", ");
   });
+  const coldBlade=coldFireBladeAttack(c);if(coldBlade)out.push(coldBlade);
   return out;
 }
 const atkLine = a => `<b>${esc(a.name)}</b>: ${a.save ? esc(a.save) : `${esc(sgn(a.hit))} to hit`}, ${esc(a.dmg)}${a.type ? " " + esc(a.type) : ""} damage${(a.extra || []).length ? ` + ${a.extra.map(esc).join(" + ")}` : ""}${a.alt ? ` <span class="muted">(${esc(a.alt)})</span>` : ""}${(a.tags || []).map(t => ` <span class="tag">${esc(t)}</span>`).join("")}${a.crit ? ` <span class="tag">crit ${esc(a.crit)}–20</span>` : ""}${a.armorDis ? ` <span class="tag">disadvantage: armor</span>` : ""}${a.prof === false ? ` <span class="tag">not proficient</span>` : ""}${a.needsAtt ? ` <span class="tag">${a.magic ? `attune for +${esc(a.magic)}` : "magic requires attunement"}</span>` : ""}`;
