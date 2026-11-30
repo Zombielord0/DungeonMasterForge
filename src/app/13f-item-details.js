@@ -561,11 +561,19 @@ function openInventoryDetails(c, i, trigger) {
     itemConsume(i,inventoryCatalogItem(i,edOf(c)));refresh();
   });
   $("[data-item-base]", dialog)?.addEventListener("change", e => {
-    i[field] = e.target.value;
-    pcPersist();
+    const value=e.target.value,live=rosterCur(),item=live?.inv?.find(x=>x.id===i.id);
+    if(live?.id!==c.id||!item)return;
+    const current=inventoryCatalogItem(item,edOf(live)),eligible=field==="baseWeapon"?inventoryWeaponChoices(current,edOf(live)):inventoryArmorChoices(current,edOf(live));
+    if(value&&!eligible.some(x=>x.n===value))return;
+    item[field]=value;
+    // The selected roster record may differ from currentPC after switching sheets.
+    // Persisting a stale currentPC can otherwise overwrite the edited inventory.
+    if(currentPC?.id===live.id&&currentPC!==live)currentPC=live;
+    pcRecompute(live);pcPersist();
     renderRosterMain();
-    const nextTrigger = $$("[data-item-details]", $("#rosterMain")).find(b => b.dataset.itemDetails === i.id);
-    openInventoryDetails(c, i, nextTrigger);
+    const fresh=rosterCur(),freshItem=fresh?.inv?.find(x=>x.id===i.id);
+    const nextTrigger = $("[data-item-details]", $("#rosterMain")).find(b => b.dataset.itemDetails === i.id);
+    if(fresh?.id===live.id&&freshItem)openInventoryDetails(fresh,freshItem,nextTrigger);
     $("[data-item-base]", dialog)?.focus();
   });
 }
