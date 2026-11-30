@@ -232,7 +232,7 @@ function togglePrep(c, s, ed) {
   if (c.prepared.some(p => p.n === s.n && p.ed === ed && p.src)) return true;
   const i = c.prepared.findIndex(p => p.n === s.n && p.ed === ed);
   if (i >= 0) { c.prepared.splice(i, 1); toast(`${s.n} removed from ${c.name}`); return false; }
-  if (s.referenceOnly || s.pend) { toast("Complete spell rules are required before preparation."); return false; }
+  if (spellRulesIncomplete(s) || s.pend || (s.ed&&s.ed!=="both"&&s.ed!==ed)) { toast("Complete spell rules in the selected edition are required before preparation."); return false; }
   if (!spellConditionalEligible(c,s,ed)) { toast("This spell is not available through this character’s class or background."); return false; }
   const casters=pcCastClasses(c);
   if(casters.some(k=>k.third?.id)&&!casters.some(k=>!k.third?.id&&spellClassListEligible(c,s,ed,k)&&(s.l===0?k.cantrips:s.l<=k.max))){
@@ -292,7 +292,7 @@ function spellConditionalEligible(c, s, ed) {
 function pcSpellPool(c, ed) {
   spLoad();
   const K = pcCastClasses(c); if (!K.length) return [];
-  return SP.data[ed].filter(s => !s.pend && !s.referenceOnly && !s.shadow && K.some(k => spellClassListEligible(c,s,ed,k) && (s.l === 0 ? k.cantrips : s.l <= k.max)));
+  return SP.data[ed].filter(s => !s.pend && !spellRulesIncomplete(s) && K.some(k => spellClassListEligible(c,s,ed,k) && (s.l === 0 ? k.cantrips : s.l <= k.max)));
 }
 function manualPreparedSpells(c) {
   const granted = new Set((c.prepared || []).filter(p => p.src).map(p => spellKey(p.ed, p.n)));
@@ -310,7 +310,7 @@ function preparedGrantBadge(p) {
 /* Prepared spells as bubbles: tap one for the spell window (castDialog). `cast` (My Characters) adds slots left per level. */
 function prepBubble(p, canRemove = true, move = "", key = "") {
   const sp = p.reference ? {} : (spellOf(p.ed, p.n) || {});
-  const marks = `${sp.co ? `<span class="prep-mk" title="Concentration">C</span>` : ""}${sp.ri ? `<span class="prep-mk" title="Ritual">R</span>` : ""}`;
+  const marks = `${spellRulesIncomplete(sp)&&!p.reference?`<span class="prep-mk" title="Complete rules unavailable">Ref</span>`:""}${sp.co ? `<span class="prep-mk" title="Concentration">C</span>` : ""}${sp.ri ? `<span class="prep-mk" title="Ritual">R</span>` : ""}`;
   return `<span class="prep-chip"${key ? ` data-orow="spells" data-okey="${esc(key)}"` : ""}><button type="button" class="prep-b" data-spell="${esc(p.ed + "|" + p.n)}" title="Open ${esc(p.n)}">${esc(p.n)}${marks}${p.ed === "2014" ? ` <span class="muted" style="font-size:11px">2014</span>` : ""}</button>${preparedGrantBadge(p)}${canRemove && !p.src ? `<button type="button" class="prep-x" data-unprep="${esc(p.ed + "|" + p.n)}" title="Remove ${esc(p.n)}" aria-label="Remove ${esc(p.n)}">✕</button>` : ""}${move}</span>`;
 }
 function prepSlotsText(c, l) {
@@ -396,13 +396,13 @@ function renderSpTargets() {
 }
 function spPrepBtn(s) {
   if (s.srdSpell) return `<span class="hint">Prepare the canonical spell ${esc(s.srdSpell)} to avoid a duplicate.</span>`;
-  if (s.referenceOnly) return '<span class="hint">Reference only — rules not yet certified.</span>';
+  if (spellRulesIncomplete(s)) return '<span class="hint">Reference only — complete rules required for preparation.</span>';
   const t = spTargetPC(); if (!t) return "";
   const on = isPrep(t, s.n, SP.ed), locked = t.prepared.some(p => p.n === s.n && p.ed === SP.ed && p.src);
   return `<button class="btn sm ${on ? "" : "primary"}" data-sp="prep" data-id="${s.id}" ${locked ? "disabled" : ""}>${locked ? "✓ Granted" : on ? `✓ Prepared for ${esc(t.name)}` : `✦ Prepare for ${esc(t.name)}`}</button>`;
 }
 function spPrepToggle(s) {
-  if (s.referenceOnly) { toast("This spell is reference only; its full rules have not been certified."); return; }
+  if (spellRulesIncomplete(s)) { toast("This spell is reference only; its full rules have not been certified."); return; }
   const t = spTargetPC(); if (!t) { toast("Pick a character to prepare spells for"); return; }
   if (!isPrep(t, s.n, SP.ed) && !pcCastClasses(t).some(k => spellClassListEligible(t,s,SP.ed,k))) toast(`${s.n} isn't on the ${pcCastNames(t)} list, added anyway`);
   togglePrep(t, s, SP.ed); pcChanged(t);
