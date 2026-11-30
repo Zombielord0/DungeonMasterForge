@@ -79,7 +79,7 @@ function bgInfo(ed, name) {
     const revisedBook = ed === "2024" && H.book && H.ed === "2024";
     return { sk: BACKGROUNDS[name] || [], tools: revisedBook ? H.tools || "" : "", lang: "",
       gear: H.gear ? String(H.gear).split(/,\s*/).filter(Boolean) : [], gp: revisedBook ? +H.gp || 0 : 0,
-      feat: ed === "2024" && H.feat && featInfo("2024", H.feat) ? H.feat : "",
+      feat: ed === "2024" && H.feat && featInfo("2024", H.feat) ? H.feat : "", fnote:revisedBook?H.fnote||"":"", featChoice:revisedBook?H.featChoice||"": "",
       ab: revisedBook && H.ab?.length === 3 ? H.ab : null, hb: !revisedBook };
   }
   const L = BG_DATA[ed === "2014" ? "2024" : "2014"][name]; return L ? { ...L, other: true } : null; // a background from the other rule set, on an older character
@@ -92,6 +92,7 @@ function bgLines(ed, name) {
   const L = [];
   if (ed === "2024" && B.ab) L.push(["Ability scores", `${B.ab.map(a => AB_FULL[a]).join(", ")}: +2 to one and +1 to another, or +1 to all three`]);
   if (ed === "2024" && B.feat) { const F = featInfo("2024", B.feat); L.push(["Origin feat", `${bgFeatLabel(B)}${F ? ` — ${F[3]}` : ""}`]); }
+  if(ed==="2024"&&B.featChoice==="darkGift")L.push(["Background feat","Choose one Ravenloft Dark Gift. Full benefit and drawback rules must be reviewed with the DM."]);
   L.push(["Skills", (B.sk || []).join(", ") || "—"]);
   if (B.tools) L.push(["Tools", B.tools]);
   if (B.lang) L.push(["Languages", B.lang]);

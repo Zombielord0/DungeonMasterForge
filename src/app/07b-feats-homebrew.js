@@ -144,6 +144,7 @@ function featBlock(F, c, scores, lv) {
   if (F[4] === "f") return "Choose this through a Fighting Style class feature";
   if(F[4]==="d"&&F[6]==="efota"&&lv<4)return "At level 1, choose an Eberron heir background that grants this Dragonmark; otherwise take it at an unrestricted feat choice";
 
+  if(F[6]==="rthw"&&F[8]==="DG")return "Choose through an eligible background or a DM-authorized Dark Gift";
   if (edOf(c)==="2024"&&!F[5]&&F[4]==="g"&&lv<4) return "Requires level 4";
   if (edOf(c)==="2024"&&!F[5]&&F[4]==="b"&&lv<19) return "Requires level 19";
   if (F[7]?.length) {

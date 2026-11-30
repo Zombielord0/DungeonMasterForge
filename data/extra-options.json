@@ -14604,10 +14604,12 @@
       "Persuasion"
     ],
     "tools": "Glassblower's Tools",
-    "feat": "",
+    "feat": "Magic Initiate",
     "gear": "Light Hammer, Glassblower's Tools, Fine Clothes, Lamp, Oil (3 flasks), Waterskin",
     "gp": 2,
-    "desc": "Background proficiencies, starting equipment, and Origin feat. See the sourcebook for complete rules."
+    "desc": "Background proficiencies, starting equipment, and Origin feat. See the sourcebook for complete rules.",
+    "fnote": "Wizard",
+    "rulesReviewNote": "Background feat and tool metadata cross-checked against published secondary references; primary source and full rules review pending."
   },
   {
     "id": "reference-hof-background-harper",
@@ -15131,11 +15133,13 @@
       "Survival",
       "Stealth"
     ],
-    "tools": "",
+    "tools": "One type of artisan's tools",
     "feat": "",
-    "gear": "Lamp, Oil (5 flasks), Pouch, Rope, Tinderbox, Traveler's Clothes",
+    "gear": "Artisan's Tools, Lamp, Oil (5 flasks), Pouch, Rope, Tinderbox, Traveler's Clothes",
     "gp": 30,
-    "desc": "Background proficiencies, starting equipment, and Origin feat. See the sourcebook for complete rules."
+    "desc": "Background proficiencies, starting equipment, and Origin feat. See the sourcebook for complete rules.",
+    "featChoice": "darkGift",
+    "rulesReviewNote": "Background feat and tool metadata cross-checked against published secondary references; primary source and full rules review pending."
   },
   {
     "id": "reference-hof-background-moonwell-pilgrim",
@@ -15383,11 +15387,13 @@
       "Insight",
       "Religion"
     ],
-    "tools": "",
+    "tools": "One gaming set",
     "feat": "",
-    "gear": "Dagger, Basket, Bell, 8 Candles, Ink, Ink Pen, Paper (5 sheets), Tinderbox, Traveler's Clothes",
+    "gear": "Gaming Set, Dagger, Basket, Bell, 8 Candles, Ink, Ink Pen, Paper (5 sheets), Tinderbox, Traveler's Clothes",
     "gp": 32,
-    "desc": "Background proficiencies, starting equipment, and Origin feat. See the sourcebook for complete rules."
+    "desc": "Background proficiencies, starting equipment, and Origin feat. See the sourcebook for complete rules.",
+    "featChoice": "darkGift",
+    "rulesReviewNote": "Background feat and tool metadata cross-checked against published secondary references; primary source and full rules review pending."
   },
   {
     "id": "reference-au-background-ward-of-the-sheltering-hands",
@@ -16967,7 +16973,9 @@
       }
     ],
     "baseSubclass": "Draconic Sorcery",
-    "replacesBaseFeatures": ["Draconic Spells"],
+    "replacesBaseFeatures": [
+      "Draconic Spells"
+    ],
     "spellTracks": {
       "All": {
         "3": [
