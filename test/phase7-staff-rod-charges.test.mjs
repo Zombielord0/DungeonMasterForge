@@ -8,8 +8,8 @@ const get=(ed,n)=>data[ed].mi.find(x=>x.n===n&&!x.src);
 test("staff and rod charge contracts retain identity and edition",()=>{
  for(const ed of ["2014","2024"]){
   assert.equal(data[ed].mi.length,raw[ed].mi.length);
-  raw[ed].mi.forEach((x,i)=>{const y=data[ed].mi[i];assert.equal(y.n,x.n);assert.equal(y.k,x.k);assert.equal(y.src,x.src);if(ed==="2014"||!["Staff of Fire","Staff of Frost","Staff of Healing","Staff of Swarming Insects"].includes(x.n))assert.equal(y.d,x.d);});
-  assert.equal(data[ed].mi.filter(x=>x.chargeRecharge).length,ed==="2014"?12:10);
+  raw[ed].mi.forEach((x,i)=>{const y=data[ed].mi[i];assert.equal(y.n,x.n);assert.equal(y.k,x.k);assert.equal(y.src,x.src);if(ed==="2014"||!["Staff of Fire","Staff of Frost","Staff of Healing","Staff of Swarming Insects","Staff of Power","Staff of the Magi"].includes(x.n))assert.equal(y.d,x.d);});
+  assert.equal(data[ed].mi.filter(x=>x.chargeRecharge).length,12);
   assert.equal(get(ed,"Staff of Withering").maxCharges,3);
   assert.equal(get(ed,"Rod of Alertness").cat,"Rod");
   assert.deepEqual(get(ed,"Rod of Alertness").chargeRecharge,{at:"dawn",dice:0,add:1});
@@ -84,7 +84,14 @@ test("legacy high-charge staff contracts, multi-dice recharge and final-charge o
  assert.deepEqual(power.chargeRecharge,{at:"dawn",dice:8,add:4,count:2});
  assert.deepEqual(magi.chargeRecharge,{at:"dawn",dice:6,add:2,count:4});
  assert.equal(magi.spellChargeCosts.Light,0);
- assert.equal(get("2024","Staff of the Magi").maxCharges,undefined);
+ assert.equal(get("2024","Staff of the Magi").maxCharges,50);
+ assert.deepEqual(get("2024","Staff of Power").spellChargeCosts,power.spellChargeCosts);
+ assert.equal(get("2024","Staff of Power").chargeActions,undefined);
+ assert.ok(get("2024","Staff of Power").d.includes("4 times that count"));
+ assert.ok(get("2024","Staff of the Magi").d.includes("6 times that count"));
+ assert.ok(!get("2024","Staff of Power").d.includes("Power Strike"));
+ assert.equal(get("2024","Staff of the Magi").spellChargeCosts["Arcane Lock"],0);
+ assert.equal(get("2024","Staff of Power").att,"Required by a Sorcerer, Warlock, or Wizard");
  const source=readFileSync(new URL("../src/app/13f-item-details.js",import.meta.url),"utf8");
  const ctx={itemRulesIncomplete:x=>!!x?.referenceOnly,eqGear:(ed,n)=>({id:ed+"-g-test",kind:"gear",n,w:4}),itLoad:()=>{},IT:{data:{"2014":[{id:"2014-plus2",kind:"magic",n:"Weapon, +2",c:"rare"}]}},console};
  runInNewContext(source.slice(0,source.indexOf('$("#rosterMain").addEventListener'))+

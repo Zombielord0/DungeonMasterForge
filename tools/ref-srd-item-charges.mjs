@@ -88,12 +88,26 @@ function revisedStaffDescription(name,spec,fix){
  return ["The staff holds 10 charges.",fix.prefix,"**Spells.** While holding it, cast the following spells "+casting+" by spending the listed charges: "+spells+".","**Recovery.** Each dawn restore 1d6 + 4 spent charges, up to 10. When the final charge is spent, roll 1d20; a result of 1 destroys the staff ("+fix.end+")."].filter(Boolean).join("\n\n");
 }
 
+
+// Verified against SRD 5.2.1 pp. 245–247; CC BY 4.0.
+// Revised Staff of Power omits legacy Power Strike. Explosion multipliers
+// differ by printing; do not import the 2014 distance table.
+function revisedPowerfulStaffDescription(name,spec){
+ const magi=name==="Staff of the Magi",spells=Object.entries(spec.spellChargeCosts).map(([s,c])=>s+" — "+c).join("; ");
+ const parts=["The staff holds "+spec.maxCharges+" charges and functions as a magic quarterstaff with a +2 bonus to its attack and damage rolls. While held, it grants "+(magi?"a +2 bonus to spell attack rolls.":"a +2 bonus to Armor Class, saving throws, and spell attack rolls.")];
+ if(magi)parts.push("**Spell Absorption.** While holding the staff, you have Advantage on saves against spells. When another creature casts a spell targeting only you, you can use your Reaction to cancel the spell and add charges equal to its level. If this increases the total above 50, the staff explodes as described under Retributive Strike.");
+ parts.push("**Spells.** While holding the staff, cast a listed spell using your spell save DC and spending its indicated charge cost: "+spells+".");
+ parts.push("**Regaining Charges.** At dawn regain "+(magi?"4d6 + 2":"2d8 + 4")+" spent charges up to the maximum. Spending the final charge calls for a d20 roll. "+(magi?"On a 20 regain 1d12 + 1 charges.":"On a 1 the staff loses every property except its +2 weapon attack and damage bonus. On a 20 regain 1d8 + 2 charges."));
+ parts.push("**Retributive Strike.** As a Magic action, break the staff against your knee or a solid surface. It is destroyed and releases a 30-foot Emanation centered on itself. There is a 50% chance you immediately travel to a random plane and avoid the blast; otherwise take Force damage equal to 16 times the charge count. Every other creature in the area makes a DC 17 Dexterity saving throw, taking Force damage equal to "+(magi?6:4)+" times that count on failure, or half on success.");
+ return parts.join("\n\n");
+}
+
 const staffRodSpecs=ed=>({
 
- ...(ed==="2014"?{
- "Staff of Power":{cat:"Staff",maxCharges:20,dice:8,count:2,add:4,lastChargePlusTwo:true,lastChargeRecovery:{dice:8,add:2},chargeActions:{"Power Strike (confirmed melee hit: extra 1d6 force)":1},spellChargeCosts:{"Cone of Cold":5,"Fireball (level 5)":5,"Globe of Invulnerability":6,"Hold Monster":5,Levitate:2,"Lightning Bolt (level 5)":5,"Magic Missile":1,"Ray of Enfeeblement":1,"Wall of Force":5}},
+ ...{
+ "Staff of Power":{cat:"Staff",maxCharges:20,dice:8,count:2,add:4,lastChargePlusTwo:true,lastChargeRecovery:{dice:8,add:2},...(ed==="2014"?{chargeActions:{"Power Strike (confirmed melee hit: extra 1d6 force)":1}}:{}),spellChargeCosts:{"Cone of Cold":5,"Fireball (level 5)":5,"Globe of Invulnerability":6,"Hold Monster":5,Levitate:2,"Lightning Bolt (level 5)":5,"Magic Missile":1,"Ray of Enfeeblement":1,"Wall of Force":5}},
  "Staff of the Magi":{cat:"Staff",maxCharges:50,dice:6,count:4,add:2,lastChargeRecovery:{dice:12,add:1},spellChargeCosts:{"Conjure Elemental":7,"Dispel Magic":3,"Fireball (level 7)":7,"Flaming Sphere":2,"Ice Storm":4,Invisibility:2,Knock:2,"Lightning Bolt (level 7)":7,Passwall:5,"Plane Shift":7,Telekinesis:5,"Wall of Fire":4,Web:2,"Arcane Lock":0,"Detect Magic":0,"Enlarge/Reduce":0,Light:0,"Mage Hand":0,"Protection from Evil and Good":0}}
- }:{ }),
+ },
 
 
  "Staff of Striking":{cat:"Staff",maxCharges:10,dice:6,add:4,lastChargeQuarterstaff:true,chargeActions:Object.fromEntries([1,2,3].map(x=>["Confirmed melee hit: extra "+x+"d6 force",x]))},
@@ -115,7 +129,10 @@ export function addSrdStaffRodChargeContracts(items){
  for(const ed of ["2014","2024"]){
   const specs=staffRodSpecs(ed),rows=items[ed].mi;
   for(const [name,spec] of Object.entries(specs)){
-   const found=rows.filter(x=>x.n===name&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary),rules=found[0]?.d||"";
+   const found=rows.filter(x=>x.n===name&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary),archive=found[0]?.d||"";
+   const revisedPower=ed==="2024"&&name==="Staff of Power";
+   const validPowerArchive=revisedPower&&/20 charges/.test(archive)&&/retains its \+2 bonus/i.test(archive)&&/on a 20, the staff regains 1d8\s*\+\s*2 charges/i.test(archive)&&/4 times the number of charges/i.test(archive);
+   const rules=validPowerArchive?archive+" The staff regains 2d8 + 4 expended charges daily at dawn.":archive;
    const valid=spec.maxCharges===1?/again until the next dawn/i.test(rules):
     new RegExp("\\b"+spec.maxCharges+" charges\\b","i").test(rules)&&new RegExp("regains? "+(spec.count||1)+"d"+spec.dice+(spec.add?"\\s*\\+\\s*"+spec.add:"")+"\\s+expended charges daily at dawn","i").test(rules);
    if(found.length!==1||!new RegExp("^"+spec.cat+"\\b","i").test(found[0].type)||!valid||
@@ -130,7 +147,9 @@ export function addSrdStaffRodChargeContracts(items){
    const {cat,dice,count,add,...contract}=specs[x.n];
    const fix=ed==="2024"?revisedStaffRules[x.n]:null;
    if(fix&&!x.d.includes(fix.marker))throw Error("Revised staff archive mismatch: "+x.n);
-   return {...x,cat,...contract,chargeRecharge:{at:"dawn",dice,add,...(count?{count}:{})},...(fix?{
+   return {...x,cat,...contract,chargeRecharge:{at:"dawn",dice,add,...(count?{count}:{})},...(ed==="2024"&&["Staff of Power","Staff of the Magi"].includes(x.n)?{
+    d:revisedPowerfulStaffDescription(x.n,contract),att:"Required by a Sorcerer, Warlock, or Wizard",rulesSource:"SRD 5.2.1 (2024 rules)",rulesSourcePage:x.n==="Staff of Power"?245:246
+   }:fix?{
     d:revisedStaffDescription(x.n,contract,fix),att:fix.att,rulesSource:"SRD 5.2.1 (2024 rules)",rulesSourcePage:fix.page
    }:ed==="2024"&&x.n==="Staff of Charming"?{att:"Required by a Bard, Cleric, Druid, Sorcerer, Warlock, or Wizard",rulesSource:"SRD 5.2.1 (2024 rules)",rulesSourcePage:245}:ed==="2024"&&x.n==="Staff of the Woodlands"?{att:"Required by a Druid",rulesSource:"SRD 5.2.1 (2024 rules)",rulesSourcePage:247}:{})};
   })};

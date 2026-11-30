@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-phase7-revised-powerful-staffs", date: "2026-11-29", title: "Revised powerful staff rules", go: "roster", items: [
+    "The 2024 Staff of Power and Staff of the Magi have restored spell tables, multi-dice recharge, attunement requirements and final-charge recovery.",
+    "Revised Retributive Strike descriptions retain their own damage multipliers; legacy Power Strike is not added to the 2024 Staff of Power. Explosion and absorption effects remain table-resolved."] },
   {id:"2026-11-29-aberrant-dragonmark",date:"2026-11-29",title:"Aberrant Dragonmark and Greater Aberrant Mark",go:"roster",items:["Aberrant magic now uses Constitution, Sorcerer spell choices and a short-rest cast. Fortitude, Surge and Greater Mark of Inspiration have contextual actions and tracked resources."]},
   { id: "2026-11-29-class-companion-encounters", date: "2026-11-29", title: "Link class companions to encounters", go: "roster", items: [
     "Link an existing class companion from its character sheet to a linked active encounter without spending another creation resource. HP changes use the character sheet's companion record.",
