@@ -536,6 +536,7 @@ function fightOpen(eid) {
   $("#fightWin [data-ea='next']")?.focus({ preventScroll: true });
   const c = curCamp(), e = c && findEnc(c, eid);
   if (!extraMonstersReady && e?.enemies.some(m => {
+    if(m.summoned)return false;
     const f = fightMonster(m, c);
     return !f || (!f.mon && f.ed !== "custom");
   })) {
