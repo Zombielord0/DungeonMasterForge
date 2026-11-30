@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-derived-spell-printings", date: "2026-11-29", title: "Independent spell grant printings", go: "roster", items: [
+    "Automatically granted published spells now retain the resolved source printing and keep different printings separate. Multiple grants for one printing retain independent source labels.",
+    "Name-only grant lookup, imported spell identities and ambiguous source choices still require further review."] },
   {id:"2026-11-29-eberron-background-marks",date:"2026-11-29",title:"Eberron background choices and initial Dragonmarks",go:"roster",items:["Five revised Eberron backgrounds restore missing selectable tools and matching starting equipment. Mark of Storm and Mark of Detection gain ability choices, level-gated spells, free casts, expanded spell lists and matching check bonuses."]},
   { id: "2026-11-29-stable-beast-forms", date: "2026-11-29", title: "Persistent beast form selections", go: "roster", items: [
     "New Wild Shape and legacy Beast Master choices retain their exact source printing across catalog updates.",
