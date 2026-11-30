@@ -44,7 +44,7 @@ function audit(core, extras) {
         if (x.spellChargeCosts && Object.keys(x.spellChargeCosts).length) counts.spellChargeContracts++;
         if (x.maxCharges != null && !contract) flags.push("invalid-charge-maximum");
         for (const map of [x.chargeActions, x.spellChargeCosts]) {
-          if (map && Object.values(map).some(v => !Number.isInteger(v) || v <= 0 || (contract && v > x.maxCharges)))
+          if (map && Object.values(map).some(v => !Number.isInteger(v) || v < 0 || (contract && v > x.maxCharges)))
             flags.push("invalid-charge-cost");
         }
       }
@@ -69,7 +69,7 @@ function readCatalog(dir, name, key) {
 }
 
 test("Phase 7 audit separates editions, reference records, charge contracts and identity collisions", () => {
-  const a = { n: "Example Wand", k: "wand", d: "Has charges.", att: "Required", maxCharges: 3, spellChargeCosts: { Example: 1 } };
+  const a = { n: "Example Wand", k: "wand", d: "Has charges.", att: "Required", maxCharges: 3, spellChargeCosts: { Example: 1, Free: 0 } };
   const b = { n: "Example Wand", k: "other", d: "Has charges.", src: "fixture" };
   const c = { n: "Incomplete", k: "missing", d: "See the sourcebook for complete rules." };
   const r = audit({
@@ -82,6 +82,7 @@ test("Phase 7 audit separates editions, reference records, charge contracts and 
   assert.equal(r["2014"].counts.chargeReview, 1);
   assert.equal(r["2014"].counts.referenceOnly, 1);
   assert.equal(r["2014"].counts.chargeContracts, 1);
+  assert.ok(!r["2014"].queue.some(x => x.flags.includes("invalid-charge-cost")));
   assert.equal(r["2024"].counts.magicItems, 2);
   assert.equal(r["2024"].counts.duplicateIds, 1);
   assert.equal(r["2024"].counts.emptyDescriptions, 1);

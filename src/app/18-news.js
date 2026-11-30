@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-phase7-accessory-charges", date: "2026-11-29", title: "More magic item charge tracking", go: "roster", items: [
+    "Eyes of Charming, Gem of Seeing, Helm of Teleportation, Mace of Terror, Pipes of Haunting, Ring of Animal Influence and Ring of the Ram now support individual charge tracking in both rules editions.",
+    "Confirm current charges, record use and dawn recovery in Item details. Spell effects, targets and eligibility remain table-resolved."] },
   { id: "2026-11-29-monster-printing-encounters", date: "2026-11-29", title: "Encounter monster printing identity", go: "monsters", items: [
     "Saved published creatures retain their edition, source, name and page identity even when catalog rows move.",
     "Fight stat blocks no longer substitute a different book's creature when the saved printing is unavailable. Encounter templates retain explicit printing selections."] },
