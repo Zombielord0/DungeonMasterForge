@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-repeatable-origin-ownership", date: "2026-11-29", title: "Independent repeatable origin feat choices", go: "roster", items: [
+    "New revised Magic Initiate grants own their spell list, casting ability, spells and free casting use. Lists cannot be repeated.",
+    "New revised Skilled grants have separate skill and tool selections. Existing Human and background choices remain intact."] },
   { id: "2026-11-29-combat-origin-feat-controls", date: "2026-11-29", title: "Lucky, Savage Attacker and Alert controls", go: "roster", items: [
     "Arm revised Lucky from Rolls or Abilities to spend a point on your next D20 Test. Record incoming attack disadvantage manually.",
     "Use Savage on a confirmed weapon hit to compare two weapon-dice totals; confirm a new turn to reset. Alert offers a reminder to exchange initiative after rolling."] },

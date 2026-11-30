@@ -40,7 +40,14 @@ function lvAsiPick() {
   if (A.mode === "feat") {
     const name = A.feat.trim().slice(0, 80); if (!name) return null;
     const F = featInfo(edOf(LV.c), name), max = F && F[4] === "b" ? 30 : 20, open = featAbs(F).filter(a => LV.cur[a] + 1 <= max);
-    if (!open.length) return { feat: name };
+    if (!open.length) {
+      const prior=LV.c.asiPicks?.[LV.to];
+      if(edOf(LV.c)==="2024"&&["Magic Initiate","Skilled"].includes(name)){
+        if(prior?.feat===name&&!prior.repeatId)return {feat:name};
+        return {feat:name,repeatId:prior?.feat===name&&prior.repeatId?prior.repeatId:uid("feat")};
+      }
+      return { feat: name };
+    }
     const ab = open.length === 1 ? open[0] : open.includes(A.featAb) ? A.featAb : ""; if (!ab) return null;
     return max === 30 ? { feat: name, [ab]: 1, max } : { feat: name, [ab]: 1 };
   }
@@ -634,7 +641,8 @@ async function ftAdd(c, name) {
     a = await choiceBox(`${name}: raise which score?`, `${name} raises one ability score by 1 (to a maximum of ${max}).`, open.map(x => [x, `${AB_FULL[x]} ${c.scores[x]} → ${c.scores[x] + 1}`]), "Add feat");
     if (a === null) return;
   }
-  c.bonusFeats = [...(c.bonusFeats || []), { n: name, l: totalLv(c), ...(a ? { a } : {}), ...(a && max === 30 ? { max } : {}) }];
+  if(edOf(c)==="2024"&&name==="Magic Initiate"&&pcFeatNames(c).filter(n=>n===name).length>=3){toast("All three Magic Initiate spell lists have been granted.");return;}
+  c.bonusFeats = [...(c.bonusFeats || []), { n: name, l: totalLv(c), ...(edOf(c)==="2024"&&["Magic Initiate","Skilled"].includes(name)?{repeatId:uid("feat")}:{}), ...(a ? { a } : {}), ...(a && max === 30 ? { max } : {}) }];
   pcRebuild(c); renderFeats(); toast(`${name} added to ${c.name}`);
 }
 (function initFeats() {
@@ -735,6 +743,7 @@ function profInfo(c) {
   }
   if(activeFeats.has("Skilled"))tools.push(...choiceOf(c,"Feat: Skilled").filter(n=>LEGACY_GITH_TOOLS.includes(String(n).replace(/^tool:/,""))));
   for(const value of humanSkilledValues(c))if(value.startsWith("tool:"))tools.push(value.slice(5)+" (Human Skilled)");
+  for(const g of repeatFeatEntries(c,"Skilled"))for(const value of repeatSkilledValues(c,g))if(value.startsWith("tool:"))tools.push(value.slice(5)+" (Skilled · "+g.label+")");
   const instrument=choiceOf(c,"Storied Culture")[0];
   if(CHOICES["Storied Culture"].n(c)&&CHOICES["Storied Culture"].opts(c).some(([id])=>id===instrument))tools.push(instrument+" (Storied Culture)");
   const design=choiceOf(c,"Specialized Design tool")[0];
@@ -838,13 +847,13 @@ function humanSpeciesSkillHTML(c){
   return '<label class="field">Human bonus skill<select data-human-skill aria-label="Human bonus skill">'+opts.map(s=>'<option value="'+esc(s)+'" '+(s===c.speciesBonusSkill?"selected":"")+'>'+esc(s)+'</option>').join("")+'</select></label>';
 }
 function featsSecHTML(c) {
-  const lv = Object.entries(c.asiPicks || {}).filter(([k, v]) => v && v.feat && +k <= c.level).map(([k, v]) => ({ n: v.feat, a: AB.find(x => v[x]), src: `lv ${k} level-up` }));
-  const bonus = (c.bonusFeats || []).map((b, i) => ({ n: b.n, a: b.a, src: b.source==="humanSpecies"?"Human species · level 1":`added at lv ${b.l || 1}`, scoped:b.source==="humanSpecies"&&b.choiceVersion===1, i }));
+  const lv = Object.entries(c.asiPicks || {}).filter(([k, v]) => v && v.feat && +k <= c.level).map(([k, v]) => ({ n: v.feat, a: AB.find(x => v[x]), src: `lv ${k} level-up`, repeatId:v.repeatId }));
+  const bonus = (c.bonusFeats || []).map((b, i) => ({ n: b.n, a: b.a, src: b.source==="humanSpecies"?"Human species · level 1":`added at lv ${b.l || 1}`, scoped:b.source==="humanSpecies"&&b.choiceVersion===1, repeatId:b.repeatId, i }));
   const bgf = (c.feats || []).filter(f => f.bgFeat).map(f => ({ n: f.f.slice(6), src: `${c.bg} background${f.note ? `, ${f.note.toLowerCase()} spells` : ""}` }));
   const all = [...bgf, ...lv, ...bonus];
   return `<div class="sec"><div class="sec-h"><h3>Feats</h3><span class="sp"></span><button class="btn sm primary" type="button" data-ra="addFeat">+ Add feat</button></div>
     ${humanSpeciesFeatHTML(c)}
     ${all.length ? `<ul class="plain">${all.map(x => { const d = featDesc("Feat: " + x.n, c); return `<li><b>${esc(x.n)}</b>${x.a ? ` <span class="tag">+1 ${AB_NAME[x.a]}</span>` : ""} <span class="muted" style="font-size:13px">(${esc(x.src)})</span>
-      ${x.i !== undefined ? `<button class="icon-btn" type="button" data-rmfeat="${x.i}" title="Remove ${esc(x.n)}" aria-label="Remove ${esc(x.n)}">✕</button>` : ""}${d ? `<div class="ft-desc">${esc(d)}</div>` : ""}${x.scoped?humanScopedFeatChoicesHTML(c,x.n):choiceHTML(c, "Feat: " + x.n)+featSpellChoicesHTML(c, x.n)}</li>`; }).join("")}</ul>`
+      ${x.i !== undefined ? `<button class="icon-btn" type="button" data-rmfeat="${x.i}" title="Remove ${esc(x.n)}" aria-label="Remove ${esc(x.n)}">✕</button>` : ""}${d ? `<div class="ft-desc">${esc(d)}</div>` : ""}${x.repeatId?repeatFeatHTML(c,x.repeatId):x.scoped?humanScopedFeatChoicesHTML(c,x.n):choiceHTML(c, "Feat: " + x.n)+featSpellChoicesHTML(c, x.n)}</li>`; }).join("")}</ul>`
       : `<p class="muted" style="margin:6px 0 0">No feats yet. Take one instead of an Ability Score Improvement when levelling up, or add one with + Add feat.</p>`}</div>`;
 }

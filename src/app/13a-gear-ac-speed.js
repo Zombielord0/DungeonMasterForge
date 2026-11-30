@@ -27,6 +27,7 @@ function applyCoreSkillChoices(c){
     if(s.xgeTrainingGranted){s.p=false;s.x=false;delete s.xgeTrainingGranted;}
     if(s.decadentGranted){s.p=false;s.x=false;delete s.decadentGranted;}
     if(s.humanSkilledGranted){s.p=false;s.x=false;delete s.humanSkilledGranted;}
+    if(s.repeatSkilledGranted){s.p=false;s.x=false;delete s.repeatSkilledGranted;}
     if(s.tomeChoiceGranted){s.p=false;s.x=false;delete s.tomeChoiceGranted;}
     if(s.efotaVersatilityGranted){s.p=false;s.x=false;delete s.efotaVersatilityGranted;}
     if(s.gearAcumenExpert){s.x=false;delete s.gearAcumenExpert;}
@@ -81,6 +82,7 @@ function applyCoreSkillChoices(c){
   };
   apply("Primal Knowledge","primalGranted","p","Barbarian",3,s=>!s.p&&CLASS_DATA.Barbarian.skills[0].includes(s.s));
   for(const skill of humanSkilledValues(c))if(ALL_SKILLS.includes(skill))choose(skill,"humanSkilledGranted");
+  for(const g of repeatFeatEntries(c,"Skilled"))for(const skill of repeatSkilledValues(c,g))if(ALL_SKILLS.includes(skill))choose(skill,"repeatSkilledGranted");
   apply("Scholar","scholarGranted","x","Wizard",2,s=>s.p&&!s.x&&["Arcana","History","Investigation","Medicine","Nature","Religion"].includes(s.s));
 }
 function pcRecompute(c) {

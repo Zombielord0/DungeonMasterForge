@@ -675,6 +675,10 @@ function syncGrantedSpells(c) {
         const h=humanMIState(c);
         if(h.list&&h.ab)add({1:[...h.can,...h.one]},1,{...source,feature:h.list+" · Human species",ab:h.ab},spell=>spell.l?{free:"featMagicInitiate:humanSpecies",uses:1}:{});
       }
+      for(const g of repeatFeatEntries(c,"Magic Initiate")){
+        const m=repeatMIState(c,g);
+        if(m.list&&m.ab)add({1:[...m.can,...m.one]},1,{...source,feature:m.list+" · "+g.label+" · "+g.id,ab:m.ab},spell=>spell.l?{free:"featMagicInitiate:"+g.id,uses:1}:{});
+      }
       if(!normalMagicInitiate(c))continue;
       const { list, can, one } = miState(c);
       if (!list) continue;

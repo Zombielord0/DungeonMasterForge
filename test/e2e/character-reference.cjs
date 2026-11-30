@@ -2376,6 +2376,27 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(phase4CombatOriginAudit))assert.ok(value,"Phase 4 combat origin "+key);
     console.log("PASS Phase 4 Lucky, Savage Attacker and Alert controls");
+    const phase4RepeatGrantAudit=await page.evaluate(()=>{
+      const c=pcEnsure(generateCharacter({seed:"PHASE4-REPEAT",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg:"Soldier",level:4,subclass:"none",bonus:"fixed"}));
+      c.bonusFeats=[{n:"Magic Initiate",l:4,repeatId:"mi-a"},{n:"Magic Initiate",l:4,repeatId:"mi-b"},{n:"Skilled",l:4,repeatId:"sk-a"},{n:"Skilled",l:4,repeatId:"sk-b"}];pcLevelTo(c,4);
+      const [a,b]=repeatFeatEntries(c,"Magic Initiate"),[s,t]=repeatFeatEntries(c,"Skilled");
+      c.choices={...c.choices,[repeatFeatKey(a,"list")]:["Cleric"],[repeatFeatKey(a,"ability")]:["wis"],[repeatFeatKey(b,"list")]:["Wizard"],[repeatFeatKey(b,"ability")]:["int"]};
+      const listGate=!repeatMILists(c,a).includes("Wizard")&&!repeatMILists(c,b).includes("Cleric")&&!normalMagicInitiate(c);
+      for(const g of [a,b])for(const part of ["can","one"]){const k=repeatFeatKey(g,part),rule=featRepeatChoiceRule(c,k);c.choices[k]=rule.opts(c).slice(0,rule.n(c)).map(([id])=>id);}
+      syncGrantedSpells(c);
+      const grants=c.prepared.flatMap(p=>p.grants||[]);
+      const independent=["mi-a","mi-b"].every(id=>pcResources(c).some(r=>r.key==="featMagicInitiate:"+id&&r.max===1));
+      const opts=repeatSkilledOptions(c,s).map(([id])=>id),skills=opts.filter(x=>ALL_SKILLS.includes(x)).slice(0,2),tool=opts.find(x=>x.startsWith("tool:"));
+      c.choices[repeatFeatKey(s,"skilled")]=[...skills,tool];pcRecompute(c);
+      const second=repeatSkilledOptions(c,t).map(([id])=>id);
+      const disjoint=[...skills,tool].every(n=>!second.includes(n));
+      const applied=skills.every(n=>c.skills.find(x=>x.s===n)?.p)&&featTrainingTool(c,tool.slice(5));
+      c.used={...c.used,"featMagicInitiate:mi-a":1};c.bonusFeats=c.bonusFeats.filter(g=>g.repeatId!=="mi-a"&&g.repeatId!=="sk-a");pcLevelTo(c,4);pcRecompute(c);syncGrantedSpells(c);
+      const removed=!pcResources(c).some(r=>r.key==="featMagicInitiate:mi-a")&&pcResources(c).some(r=>r.key==="featMagicInitiate:mi-b")&&!featTrainingTool(c,tool.slice(5))&&skills.every(n=>!c.skills.find(x=>x.s===n)?.repeatSkilledGranted);
+      return {listGate,independent,disjoint,applied,removed};
+    });
+    for(const [key,value] of Object.entries(phase4RepeatGrantAudit))assert.ok(value,"Phase 4 repeat grant "+key);
+    console.log("PASS Phase 4 independent repeatable feat grant choices and resources");
     const phase4SourcePrerequisiteAudit=await page.evaluate(()=>{
       const build=(cls,ed="2024")=>pcEnsure(generateCharacter({seed:"PHASE4-SOURCE-PREREQ",ed,race:"Human",sub:"none",cls,bg:ed==="2024"?"Soldier":"Soldier",level:4,subclass:"none",bonus:"fixed"}));
       const fighter=build("Fighter"),wizard=build("Wizard"),warlock=build("Warlock"),legacy=build("Fighter","2014");

@@ -517,7 +517,7 @@ function featureChoiceHTML(c, k) {
   return keys.concat(additionalFeatureChoices[k] || []).map(key => choiceHTML(c, key)).join("");
 }
 function choiceHTML(c, k) {
-  const S = CHOICES[k]; if (!S) return "";
+  const S = featRepeatChoiceRule(c,k)||CHOICES[k]; if (!S) return "";
   const n = S.n(c); if (!n) return "";
   const O = S.opts(c), have = [...new Set(choiceOf(c, k))].filter(id => O.some(o => o[0] === id)), left = n - have.length, kk = esc(k);
   const invalid=choiceOf(c,k).filter(id=>!O.some(o=>o[0]===id));
@@ -546,17 +546,69 @@ function scopedHumanFeat(c,name){
   const b=humanSpeciesFeat(c);
   return !!b&&edOf(c)==="2024"&&b.n===name&&b.choiceVersion===1;
 }
+// New repeatable grants own their choices; older unscoped saves retain the original keys.
+function repeatFeatEntries(c,name){
+  if(edOf(c)!=="2024")return [];
+  const allowed=["Magic Initiate","Skilled"],valid=id=>typeof id==="string"&&/^[A-Za-z0-9_-]{1,100}$/.test(id);
+  const entries=[...Object.entries(c.asiPicks||{}).filter(([lv,p])=>+lv<=c.level&&allowed.includes(p?.feat)&&valid(p.repeatId)).map(([lv,p])=>({id:p.repeatId,name:p.feat,label:"Level "+lv})),...(c.bonusFeats||[]).filter(b=>b.source!=="humanSpecies"&&allowed.includes(b.n)&&valid(b.repeatId)).map(b=>({id:b.repeatId,name:b.n,label:"Bonus feat · level "+(b.l||1)}))];
+  return entries.filter((g,i)=>entries.findIndex(x=>x.id===g.id)===i&&(!name||g.name===name));
+}
+const repeatFeatKey=(g,part)=>"Repeat feat:"+g.id+":"+part;
+function repeatMIRawLists(c,except=""){
+  return repeatFeatEntries(c,"Magic Initiate").filter(g=>g.id!==except).map(g=>choiceOf(c,repeatFeatKey(g,"list"))[0]).filter(Boolean);
+}
 function normalMagicInitiate(c){
-  if(!scopedHumanFeat(c,"Magic Initiate"))return activeCharacterFeats(c).includes("Magic Initiate");
+  if(!scopedHumanFeat(c,"Magic Initiate")&&!repeatFeatEntries(c,"Magic Initiate").length)return activeCharacterFeats(c).includes("Magic Initiate");
   return (c.feats||[]).some(f=>f.bgFeat&&f.f==="Feat: Magic Initiate")||
-    Object.entries(c.asiPicks||{}).some(([lv,v])=>+lv<=c.level&&v?.feat==="Magic Initiate")||
-    (c.bonusFeats||[]).some(b=>b.n==="Magic Initiate"&&b.source!=="humanSpecies");
+    Object.entries(c.asiPicks||{}).some(([lv,v])=>+lv<=c.level&&v?.feat==="Magic Initiate"&&!v.repeatId)||
+    (c.bonusFeats||[]).some(b=>b.n==="Magic Initiate"&&b.source!=="humanSpecies"&&!b.repeatId);
+}
+function repeatMILists(c,g){
+  const fixed=(c.feats||[]).find(f=>f.bgFeat&&f.f==="Feat: Magic Initiate")?.note;
+  const raw=choiceOf(c,"Feat: Magic Initiate").find(x=>x.startsWith("list:"))?.slice(5);
+  const reserved=[...(normalMagicInitiate(c)?[fixed||raw]:[]),...(scopedHumanFeat(c,"Magic Initiate")?[choiceOf(c,HUMAN_MI_LIST)[0]]:[]),...repeatMIRawLists(c,g.id)];
+  return ["Cleric","Druid","Wizard"].filter(n=>!reserved.includes(n));
+}
+function repeatMIState(c,g){
+  const list=choiceOf(c,repeatFeatKey(g,"list"))[0],ab=choiceOf(c,repeatFeatKey(g,"ability"))[0];
+  if(!repeatMILists(c,g).includes(list))return {list:"",ab:"",can:[],one:[]};
+  const select=(part,level,count)=>{const allowed=new Set(miSpellOptions(c,list,level).filter(s=>!s.ref&&!s.referenceOnly&&!s.shadow&&!s.rulesSummary).map(s=>s.n));return [...new Set(choiceOf(c,repeatFeatKey(g,part)))].filter(n=>allowed.has(n)).slice(0,count);};
+  return {list,ab:["int","wis","cha"].includes(ab)?ab:"",can:select("can",0,2),one:select("one",1,1)};
+}
+function repeatSkilledOptions(c,g){
+  const others=repeatFeatEntries(c,"Skilled").filter(x=>x.id!==g.id).flatMap(x=>choiceOf(c,repeatFeatKey(x,"skilled")));
+  const base=[...choiceOf(c,"Feat: Skilled"),...(scopedHumanFeat(c,"Skilled")?choiceOf(c,HUMAN_SKILLED):[])];
+  const norm=s=>String(s||"").toLowerCase().replaceAll("’","'").replace(/^tool:/,"");
+  const reserved=new Set([...others,...base].map(norm));
+  const trained=norm([c.toolsChosen,bgInfo(edOf(c),c.bg)?.tools,CLASS_TOOLS[c.cls],...(c.multi||[]).map(x=>MC_TOOLS[x.cls]),...backgroundSelectionEffects(c).tool,...(activeCharacterFeats(c).includes("Crafter")?choiceOf(c,"Feat: Crafter"):[]),...(activeCharacterFeats(c).includes("Musician")?choiceOf(c,"Feat: Musician"):[])].filter(Boolean).join("; "));
+  return opt3([...(c.skills||[]).filter(s=>(!s.p||s.repeatSkilledGranted)&&!reserved.has(norm(s.s))).map(s=>s.s),...LEGACY_GITH_TOOLS.filter(n=>!reserved.has(norm(n))&&!trained.includes(norm(n))).map(n=>["tool:"+n,n+" (tool)"])]);
+}
+function repeatSkilledValues(c,g){
+  const allowed=new Set(repeatSkilledOptions(c,g).map(([id])=>id));
+  return [...new Set(choiceOf(c,repeatFeatKey(g,"skilled")))].filter(n=>allowed.has(n)).slice(0,3);
+}
+function featRepeatChoiceRule(c,k){
+  if(!String(k).startsWith("Repeat feat:"))return null;
+  const [,id,part]=k.split(":"),g=repeatFeatEntries(c).find(x=>x.id===id);
+  if(!g)return null;
+  if(g.name==="Skilled")return part==="skilled"?{label:"Skill or tool proficiency",n:()=>3,opts:pc=>repeatSkilledOptions(pc,g)}:null;
+  if(part==="list")return {label:"Spell list",n:()=>1,opts:pc=>opt3(repeatMILists(pc,g))};
+  const list=repeatMIState(c,g).list;
+  if(!list)return null;
+  if(part==="ability")return {label:"Spellcasting ability",n:()=>1,opts:()=>opt3(["int","wis","cha"].map(ab=>[ab,AB_FULL[ab]]))};
+  if(part==="can"||part==="one")return {label:part==="can"?"Cantrips":"Level 1 spell",n:()=>part==="can"?2:1,opts:pc=>opt3(miSpellOptions(pc,list,part==="can"?0:1).filter(s=>!s.ref&&!s.referenceOnly&&!s.shadow&&!s.rulesSummary).map(s=>s.n).sort())};
+  return null;
+}
+function repeatFeatParts(g){return g.name==="Skilled"?["skilled"]:["list","ability","can","one"];}
+function repeatFeatHTML(c,id){
+  const g=repeatFeatEntries(c).find(x=>x.id===id);
+  return g?repeatFeatParts(g).map(part=>choiceHTML(c,repeatFeatKey(g,part))).join(""):"";
 }
 function humanMILists(c){
   const fixed=(c.feats||[]).find(f=>f.bgFeat&&f.f==="Feat: Magic Initiate")?.note;
   const raw=choiceOf(c,"Feat: Magic Initiate").find(x=>x.startsWith("list:"))?.slice(5);
   const reserved=normalMagicInitiate(c)?fixed||raw:"";
-  return ["Cleric","Druid","Wizard"].filter(l=>l!==reserved);
+  return ["Cleric","Druid","Wizard"].filter(l=>l!==reserved&&!repeatMIRawLists(c).includes(l));
 }
 function humanMIList(c){
   const chosen=choiceOf(c,HUMAN_MI_LIST)[0];
@@ -567,7 +619,7 @@ function miLists(c) {
   if (bg?.note) return [bg.note];
   const lists=edOf(c)==="2024"?["Cleric","Druid","Wizard"]:LEGACY_FEAT_LISTS;
   const reserved=humanMIList(c);
-  return lists.filter(l=>l!==reserved);
+  return lists.filter(l=>l!==reserved&&!repeatMIRawLists(c).includes(l));
 }
 function humanMIState(c){
   const list=humanMIList(c),ability=choiceOf(c,HUMAN_MI_ABILITY)[0];
@@ -820,7 +872,7 @@ function characterReadiness(c) {
   const checks = [];
   const lineage=tomeRequiredLineage(c);if(lineage&&!lineage.valid)checks.push(["Species · Select a valid "+lineage.label+" (review character creation or import)",""]);
   const addChoice = (feat, key) => {
-    const rule = CHOICES[key], options = rule?.opts(c) || [];
+    const rule = featRepeatChoiceRule(c,key)||CHOICES[key], options = rule?.opts(c) || [];
     if (options.length && new Set(choiceOf(c, key).filter(id => options.some(([value]) => id === value))).size < rule.n(c)) {
       checks.push([feat + " · " + rule.label, `[data-choice="${CSS.escape(key)}"]`]);
     }
@@ -842,6 +894,7 @@ function characterReadiness(c) {
   for(const [name,keys] of [["Magic Initiate",[HUMAN_MI_LIST,HUMAN_MI_ABILITY,HUMAN_MI_CAN,HUMAN_MI_ONE]],["Skilled",[HUMAN_SKILLED]]]){
     if(scopedHumanFeat(c,name))for(const key of keys)addChoice("Human · "+name,key);
   }
+  for(const g of repeatFeatEntries(c))for(const part of repeatFeatParts(g))addChoice(g.name+" · "+g.label,repeatFeatKey(g,part));
   for (const feat of activeCharacterFeats(c)) {
     if (feat === "Magic Initiate") {
       if(!normalMagicInitiate(c))continue;
