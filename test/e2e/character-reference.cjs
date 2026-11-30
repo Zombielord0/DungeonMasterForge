@@ -2372,6 +2372,18 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(phase4CoreFeatCatalogAudit))assert.ok(value,"Phase 4 core catalog "+key);
     console.log("PASS Phase 4 core feat catalog, aliases, and ASI routing");
+    const ravenOriginAudit=await page.evaluate(()=>{
+      const build=bg=>pcEnsure(generateCharacter({seed:"RTHW-ORIGIN",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg,level:1,subclass:"none",bonus:"fixed"}));
+      const a=build("Investigator"),b=build("Haunted One"),other=build("Soldier");
+      const sharp=pcResources(a).find(r=>r.key==="rthwSharpEye"),steel=pcResources(b).find(r=>r.key==="rthwSteel");
+      const failed=actRun(a,"Sharp Eye check","failure").includes("no Sharp Eye use")&&!a.used.rthwSharpEye;
+      const success=actRun(a,"Sharp Eye check","success").includes("one Sharp Eye use")&&a.used.rthwSharpEye===1;
+      const reaction=actRun(b,"Steel Yourself","charmed").includes(String(b.prof))&&b.used.rthwSteel===1;
+      pcRest(a,"short");pcRest(b,"short");const short=a.used.rthwSharpEye===1&&b.used.rthwSteel===1;
+      pcRest(a,"long");pcRest(b,"long");
+      return {sharp:sharp?.max===a.prof,steel:steel?.max===1,failed,success,reaction,short,long:!a.used.rthwSharpEye&&!b.used.rthwSteel,isolated:!pcResources(other).some(r=>["rthwSharpEye","rthwSteel"].includes(r.key)),hyper:pcAbilities(b).some(x=>x.name==="Hypervigilance")};
+    });
+    for(const [key,value] of Object.entries(ravenOriginAudit))assert.ok(value,"Ravenloft origin "+key);
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

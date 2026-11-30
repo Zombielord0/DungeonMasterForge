@@ -1084,9 +1084,14 @@ function deathCoilUse(c,choice,cost){
  return {title:"Death Coil",kind,amount,half:kind==="damage",halfAmount:Math.floor(dice.total/2)+extra,
   msg:"Death Coil: "+dice.text+(extra?" + "+extra+" from Improved Death Coil ("+amount+" total). ":". ")+target};
 }
+function ravenloftOriginFeat(c,name){
+  return edOf(c)==="2024"&&activeCharacterFeats(c).includes(name)&&featInfo("2024",name)?.[6]==="rthw";
+}
 function pcResources(c) {
   const ed = edOf(c), lv = c.level, m = c.mods, prof = c.prof, has = n => (c.feats || []).some(f => f.f === n), tr = n => (c.traits || []).includes(n); const CLV = k => classFeatureLevel(c, k), TLV = totalLv(c);
   const R = [], add = (key, name, max, recharge) => R.push({ key, name, max, recharge });
+  if(ravenloftOriginFeat(c,"Sharp Eye"))add("rthwSharpEye","Sharp Eye",prof,"long");
+  if(ravenloftOriginFeat(c,"Survivor"))add("rthwSteel","Steel Yourself",1,"long");
   if(tomeSpeciesTrait(c,"minotaur","Charge"))add("tomeCharge","Charge",Math.max(1,m.con),"long");
   if(azerothSpecies(c,"goblin"))add("wowFurySmall","Fury of the Small",prof,"long");
   if(azerothSpecies(c,"mechagnome")){add("wowBuiltSuccess","Built for Success",prof,"long");add("wowFailSafe","Emergency Fail-Safe",1,"short");}
@@ -1226,6 +1231,13 @@ function pcAbilities(c) {
   const ed = edOf(c), lv = c.level, m = c.mods, prof = c.prof, has = n => (c.feats || []).some(f => f.f === n), tr = n => (c.traits || []).includes(n); const CLV = k => classFeatureLevel(c, k), TLV = totalLv(c);
   const A = [], add = (name, when, text, res, src) => A.push({ name, when, text, res, src });
   runeKnightActions(c,add);
+  if(ravenloftOriginFeat(c,"Sharp Eye")&&!c.death?.dead&&!COND_INCAP.some(k=>condOn(c,k))){
+    add("Sharp Eye check","Search or Study","Declare advantage before the check. Record the outcome afterward; only a successful check consumes a use.","rthwSharpEye","Feat · Sharp Eye");
+  }
+  if(ravenloftOriginFeat(c,"Survivor")&&!c.death?.dead&&!COND_INCAP.some(k=>condOn(c,k))){
+    add("Hypervigilance","Initiative","If the retained initiative d20 was 9 or less, optionally reroll it and keep the replacement. Confirm the triggering roll at the table.",null,"Feat · Survivor");
+    add("Steel Yourself","Reaction after failed save","Add proficiency bonus to a failed save against Charmed or Frightened. Resolve the revised total against the original DC.","rthwSteel","Feat · Survivor");
+  }
   const able=!c.death?.dead&&!COND_INCAP.some(k=>condOn(c,k));
   if(azerothSpecies(c,"pandaren")){
     add("Bouncy","Falling damage","Halve bludgeoning damage from falling. Calculate the damage after resistance, then apply the resulting amount once.",null,"Pandaren");
@@ -2415,6 +2427,14 @@ function tomeBiteAttack(c,label){
   return "Bite attack: "+(result.fail?"automatic failure":result.total)+". Resolve the attack against the target's AC, then use the Bite damage roll on the sheet.";
 }
 const ACT = {
+  "Sharp Eye check":{kind:"instant",noCost:true,choices:[["success","Search/Study check succeeded with declared advantage"],["failure","Search/Study check failed with declared advantage"]],use:(c,ch)=>{
+    const r=pcResources(c).find(x=>x.key==="rthwSharpEye");if(!r||resLeft(c,r)<1)return "No Sharp Eye uses remain.";
+    if(ch==="failure")return "Failed check: no Sharp Eye use spent.";
+    c.used[r.key]=(+c.used[r.key]||0)+1;return "Successful check: one Sharp Eye use spent.";
+  }},
+  "Hypervigilance":{kind:"instant",choices:[["confirm","Confirm retained initiative d20 was 9 or lower"]],use:c=>{const n=d20();rollLog(c,{label:"Hypervigilance",total:n,note:"Replace the original initiative die with this result; retain original modifiers."});return "Replacement initiative d20: "+n+". Use this result, with original modifiers."}},
+  "Steel Yourself":{kind:"instant",choices:[["charmed","Failed save against Charmed"],["frightened","Failed save against Frightened"]],use:c=>"Add "+c.prof+" to the failed saving throw; compare revised total to original DC."},
+
   "Bouncy":{kind:"instant",dialog:c=>wowDamageDialog(c,"fall")},
 
   "Quaking Palm":{kind:"instant",choices:[["hit","Confirm melee hit on your turn"]],use:()=>"Your movement does not provoke opportunity attacks from that creature until this turn ends."},

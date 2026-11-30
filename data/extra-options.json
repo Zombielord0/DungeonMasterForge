@@ -13875,7 +13875,7 @@
     "group": "o",
     "ab": "",
     "req": "",
-    "desc": "Actions: Search, Study. See the sourcebook for complete rules."
+    "desc": "During Search or Study, you may choose advantage on an associated ability check. Your long-rest allowance equals your proficiency bonus; unsuccessful checks do not reduce it."
   },
   {
     "id": "reference-au-feat-soothing-familiar",
@@ -14029,7 +14029,7 @@
     "group": "o",
     "ab": "",
     "req": "",
-    "desc": "Benefits: Hypervigilance, Steel Yourself. Dice: d20. Conditions: Charmed, Frightened. See the sourcebook for complete rules."
+    "desc": "Hypervigilance: on initiative, you may replace a d20 result of 9 or less with a fresh roll, which you must retain. Steel Yourself: after failing a save to resist or end fear or charm, spend your reaction to increase that save by your proficiency bonus. This reaction refreshes on a long rest."
   },
   {
     "id": "reference-rthw-feat-symbiotic-being",
