@@ -48,3 +48,24 @@ Candidate commits 9dbc3f27a48c2390cc6bfa32a551a88621b83e66 (choice controls), fb
 - Totem Warrior/Wild Heart: Beast Sense and Speak with Animals at Barbarian level 3, Commune with Nature at 10, ritual-only, revised Wisdom ability; legacy ability unspecified and flagged for adjudication (Wisdom fallback for display). Existing spell catalog completeness gates remain in force.
 - Source references: https://www.dndbeyond.com/sources/dnd/basic-rules-2014/classes ; https://roll20.net/compendium/dnd5e/Book%20of%20Ancient%20Secrets ; https://www.aidedd.org/en/barbarian-2024/ ; legacy PHB Ritual Caster and Totem Warrior require full source reconciliation. Publisher and permitted source descriptions only.
 - Twelve isolated assertions executed against exact extracted book-choice helpers using mocked catalog and choice dependencies; modified JS and browser candidate syntax parsed. Full browser/build/preview verification remains pending. Browser cases cover level gates, initial limit, copying cost/time, source ability, removal, and feat restrictions. Actual persisted edits, multiclass combinations, duplicate independent grants, and imports need additional runtime checks. Catalog inventory is the next priority; no certification credit or production deployment.
+
+## Batch 6 — emitted spell catalog inventory
+Audit implementation cd6428eaf0dc04dbda16d70297ccdb4aae60fcae, build integration 54308f3150dfba6157b2ad3f86801458cc6f3610, unit test f36f29a390546da71b1a6b9f266e8a171c8c317a. Build produces public/spell-content-audit.json, a per-row source/edition/printing checklist, flags, pending mechanics/runtime/distribution checks, reference coverage and excluded-edition records. It follows the browser's actual supplemental edition filter. No raw rules or private data emitted. No player-facing functionality changed, so no news entry.
+
+Baseline reconstructed directly from GitHub data and the build's spell-specific transformations at f647ca4642b0e39d38f978a7ded7536d892a986c (not a full repository build). 350 raw 2014 core + 513 raw 2024 core + 920 raw supplemental + 2 legacy grants; recovered manifest has zero entries. Supplemental references and shared edition applicability produce the following emitted totals:
+
+| Status | 2014 | 2024 |
+|---|---:|---:|
+| Core rows | 352 | 513 |
+| Supplemental rows | 1071 | 914 |
+| Total | 1423 | 1427 |
+| Payload candidate | 1149 | 356 |
+| Structural review | 123 | 991 |
+| Summary only | 97 | 80 |
+| Reference only | 37 | 0 |
+| Canonical SRD link shell | 17 | 0 |
+| Certified by this audit | 0 | 0 |
+
+The 468 indexed book references resolve to 315 canonical SRD links, 97 summary-only entries, 37 reference-only entries, 17 missing exact printings and 2 structural-review candidates. These are reference counts, not additional spell rows. A canonical link is not certification of the sourcebook printing. 914 supplemental rows exposed in 2024 have no explicit edition and require compatibility review. Missing material details flagged on 187 legacy and 121 revised rows; some require source verification of component metadata rather than adding new text. Examples of missing exact printings: TCE Booming Blade, XGE Catapult and Chaos Bolt, PHB 2014 Commune with Nature. Some names are present elsewhere; absence of exact printing does not mean no spell with that name exists.
+
+Verification: 19 isolated assertions executed against the actual audit module via a minimal test harness, plus successful reconstruction of actual source data and audit counts. Full Node test runner, build, browser/CI and exact-head preview remain unverified. No completeness certification granted. Next: review source identity/link gaps and gate reference shells with incomplete rules before cast/preparation, including cross-edition fallback; do not invent spell mechanics. Then audit per-printing class lists, components, scaling, targeting and runtime. Exhaustive external sourcebook inventory, hardcoded grants and homebrew remain separate reconciliation passes.
