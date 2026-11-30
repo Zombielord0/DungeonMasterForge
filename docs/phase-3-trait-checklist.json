@@ -3843,7 +3843,8 @@
           "name": "Azerite Surge",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46330759990 (87db882), 54/54 including character-reference: level-scaled dice, DC, resource cap and rest recharge; cone and target effects manual; primary source verification outstanding."
         },
         {
           "name": "Darkvision",
@@ -3856,19 +3857,22 @@
           "name": "Earthen Resilience",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46330759990 (87db882), 54/54 including character-reference: poison resistance and contextual Poisoned save advantage; primary source verification outstanding."
         },
         {
           "name": "Ingest Minerals",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46330759990 (87db882), 54/54 including character-reference: malnutrition-only exhaustion protection; primary source verification outstanding."
         },
         {
           "name": "Quiet Contemplation",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46330759990 (87db882), 54/54 including character-reference: extra HP per Hit Die spent via short-rest healing helper; primary source verification outstanding."
         },
         {
           "name": "Damage resistances",
@@ -3932,25 +3936,29 @@
           "name": "Deathly Endurance",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46330759990 (87db882), 54/54 including character-reference: necrotic resistance; primary source verification outstanding."
         },
         {
           "name": "Everlasting",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46330759990 (87db882), 54/54 including character-reference: four-hour long rest, cause-specific exhaustion and magical sleep immunity; primary source verification outstanding."
         },
         {
           "name": "Touch of the Grave",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46330759990 (87db882), 54/54 including character-reference: proficiency-scaled extra damage, validated actual-damage healing, persistence and recharge; target damage manual; primary source verification outstanding."
         },
         {
           "name": "Will of the Forsaken",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46330759990 (87db882), 54/54 including character-reference: contextual Charmed and Frightened save advantage; primary source verification outstanding."
         },
         {
           "name": "Damage resistances",
