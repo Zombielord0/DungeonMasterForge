@@ -286,10 +286,11 @@ spFiltersSync();
         if(demonHunterInitiative(c)){pcPersist();renderRosterMain();toast("Soul Shatter restored one soul fragment.");}
       }
       else if (k === "atk") { const a = c.attacks[+v]; const r = rollD20(c, `${a.name} attack`, a.hit, "attack", a.ab, { tags: a.tags, crit: a.crit }); ROLL.lastCrit = r && r.crit ? a.name : ""; }
-      else if (k === "dmg"||k==="savage") {
+      else if (k === "dmg"||k==="savage"||k==="heavy") {
         const a=c.attacks[+v];if(!a)return;
         if(k==="savage"&&(!savageAttackerEligible(c,a)||!await confirmBox("Use Savage Attacker?","Confirm a weapon hit and that the feat has not been used on this turn. Roll weapon dice twice and keep the higher total.","Roll damage")))return;
-        rollDamage(c,`${a.name} damage`,a,ROLL.lastCrit===a.name,{savage:k==="savage"});ROLL.lastCrit="";
+        if(k==="heavy"&&(!revisedHeavyMasteryEligible(c,a)||!await confirmBox("Heavy Weapon Mastery?","Confirm this weapon hit during the Attack action on your turn. Bonus-action and reaction attacks do not qualify.","Roll damage + proficiency")))return;
+        rollDamage(c,`${a.name} damage`,a,ROLL.lastCrit===a.name,{savage:k==="savage",heavyMastery:k==="heavy"});ROLL.lastCrit="";
       }
       if(k==="savage"||k==="init"&&c.alertSwapReady||(+c.used?.luckfeat||0)!==luckBefore)renderRosterMain();
       return;

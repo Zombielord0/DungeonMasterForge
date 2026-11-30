@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-general-combat-feats", date: "2026-11-29", title: "General combat feat controls", go: "roster", items: [
+    "Revised Great Weapon Master has a confirmed Attack-action damage option and Hew attack. Polearm Master adds d4 Pole Strike and Reactive Strike.",
+    "Sentinel, Defensive Duelist and Shield Master expose their contextual actions, with shield bash use tracked until the next confirmed turn."] },
   { id: "2026-11-29-repeatable-origin-ownership", date: "2026-11-29", title: "Independent repeatable origin feat choices", go: "roster", items: [
     "New revised Magic Initiate grants own their spell list, casting ability, spells and free casting use. Lists cannot be repeated.",
     "New revised Skilled grants have separate skill and tool selections. Existing Human and background choices remain intact."] },

@@ -999,7 +999,7 @@ function pcRest(c, kind) {
     if(edOf(c)==="2024"&&classFeatureLevel(c,"Ranger")>=10){c.exh=exhOf(c)-1;back.push("one Exhaustion level removed (Ranger)");}
     if(exhOf(c)>0&&tomeSpeciesTrait(c,"darakhul","Undead Resilience")&&c.tomeHunger?.fed){c.exh=exhOf(c)-1;back.push("one Exhaustion level removed (Undead Resilience)");}
   }
-  delete c.luckyNext;delete c.alertSwapReady;delete c.savageAttackerUsed;
+  delete c.luckyNext;delete c.alertSwapReady;delete c.savageAttackerUsed;delete c.shieldBashUsed;
   delete c.apotheosisUsedThisTurn;
   if(c.artificerStored)delete c.artificerStored.usedThisTurn;
   delete c.arcaneJoltThisTurn;
@@ -1044,7 +1044,7 @@ function pcRest(c, kind) {
   pcACApply(c);
   return back;
 }
-function rcAttacksHTML(c) { const O = orderList(c, "attacks", c.attacks || [], a => a.name); return O.map(([a, key, i], at) => `<div class="enc atk-row" data-orow="attacks" data-okey="${esc(key)}" style="border-color:var(--gold)"><div>${atkLine(a)}</div><div class="atk-btns">${orderBtns("attacks", key, at, O.length)}${a.save ? "" : `<button type="button" class="btn sm" data-roll="atk:${i}" title="Roll to hit">🎲 ${sgn(a.hit)}${rollMark(c, "attack", a.ab, { tags: a.tags })}</button>`}<button type="button" class="btn sm" data-roll="dmg:${i}" title="Roll damage">🎲 ${esc(a.dmg)}</button>${savageAttackerEligible(c,a)?`<button type="button" class="btn sm" data-roll="savage:${i}" title="Confirm weapon hit; roll weapon dice twice and keep the higher total">Savage</button>`:""}</div></div>`).join(""); }
+function rcAttacksHTML(c) { const O = orderList(c, "attacks", c.attacks || [], a => a.name); return O.map(([a, key, i], at) => `<div class="enc atk-row" data-orow="attacks" data-okey="${esc(key)}" style="border-color:var(--gold)"><div>${atkLine(a)}</div><div class="atk-btns">${orderBtns("attacks", key, at, O.length)}${a.save ? "" : `<button type="button" class="btn sm" data-roll="atk:${i}" title="Roll to hit">🎲 ${sgn(a.hit)}${rollMark(c, "attack", a.ab, { tags: a.tags })}</button>`}<button type="button" class="btn sm" data-roll="dmg:${i}" title="Roll damage">🎲 ${esc(a.dmg)}</button>${savageAttackerEligible(c,a)?`<button type="button" class="btn sm" data-roll="savage:${i}" title="Confirm weapon hit; roll weapon dice twice and keep the higher total">Savage</button>`:""}${revisedHeavyMasteryEligible(c,a)?`<button type="button" class="btn sm" data-roll="heavy:${i}" title="Confirm an Attack-action hit on your turn">GWM +${c.prof}</button>`:""}</div></div>`).join(""); }
 function rcEquippedHTML(c) {
   const ed = edOf(c), L = (c.inv || []).filter(i => i.eq && (+i.qty || 0) > 0);
   if (!L.length) return `<p class="muted">Nothing equipped. Tick <b>Equip</b> next to an item in the inventory.</p>`;

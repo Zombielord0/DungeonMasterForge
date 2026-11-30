@@ -230,7 +230,7 @@ function eqAttack(c, i, w) {
   const heavy=/\bHeavy\b/i.test(props);
   const penalty=heavy&&(edOf(c)==="2014"?["Tiny","Small"].includes(characterSpeciesSize(c)) : +(c.scores[ranged?"dex":"str"]||0)<13);
   const itemDamage = inventoryEffectActive(i, ref) ? customItemCombat(ref).extraDamage : "";
-  return { name: i.n, iid: i.id, hit, type, pact, two, ab, prof, magic, needsAtt, itemDamage,
+  return { name: i.n, iid: i.id, hit, type, pact, two, ab, prof, magic, needsAtt, itemDamage, weaponName:w.n, heavy, reach:/\bReach\b/i.test(props), finesse:/\bFinesse\b/i.test(props),
     ...(penalty?{weaponDisadvantage:edOf(c)==="2014"?"Heavy weapon on a Small or Tiny creature":`Heavy weapon requires ${ranged?"DEX":"STR"} 13`}:{}), mastery:activeMastery(c,w), melee: !ranged, twoH: /Two-Handed/.test(props), thrown: /Thrown/.test(props), mod, die: dm[1],
     ...(magicArrow?{altNote:"Magic Arrow can overcome resistance and immunity to nonmagical attacks and damage"}:{}) };
 }
@@ -504,6 +504,17 @@ function rcACLine(c) {
     : `<p class="hint" style="margin:10px 0 0">Armor class <b>${c.acAuto}</b>: ${esc(c.acAutoSrc)}.</p>`);
 }
 const ATK_F = { strMelee: a => a.melee && a.ab === "str", strWeapon: a=>a.ab==="str"&&(a.iid||a.unarmed), weapon: a => !!a.iid, meleeWeapon:a=>!!a.iid&&a.melee, melee: a => !!a.melee, ranged: a => !a.melee, unarmed: a => !!a.unarmed, all: () => true };
+function revisedPolearmEligible(c,a){
+  return edOf(c)==="2024"&&featTaken(c,"Polearm Master")&&!!a.iid&&a.melee&&!a.poleStrike&&(["spear","quarterstaff"].includes(String(a.weaponName).toLowerCase())||a.heavy&&a.reach);
+}
+function revisedHeavyMasteryEligible(c,a){
+  return edOf(c)==="2024"&&featTaken(c,"Great Weapon Master")&&!!a.iid&&a.heavy&&!a.poleStrike&&!a.unarmed&&!a.beast&&!a.save;
+}
+function revisedPoleStrike(c,a){
+  if(!revisedPolearmEligible(c,a))return null;
+  const modifier=a.mod+(a.dmgB||0)+(a.duel||0);
+  return {...a,name:a.name+" · Pole Strike",poleStrike:true,heavy:false,reach:a.reach,die:"1d4",type:"bludgeoning",dmg:"1d4"+(modifier?sgn(modifier):""),tags:(a.tags||[]).filter(t=>!t.startsWith("Mastery:")),alt:"Bonus Action only after a qualifying Attack-action attack; confirm timing and weapon in hand."};
+}
 function pcAttacks(c) {
   const ed = edOf(c), out = [], SB = subBonusOf(c), m = c.mods, F = pcFx(c);
   if (F.form) {
@@ -583,6 +594,10 @@ function pcAttacks(c) {
     if (a.altNote) alts.push(a.altNote);
     a.alt = alts.join(", ");
   });
+  for(const a of out.slice()){
+    if(revisedHeavyMasteryEligible(c,a))a.alt=[a.alt,"Heavy Weapon Mastery: +"+c.prof+" damage on a confirmed Attack-action hit on your turn"].filter(Boolean).join(", ");
+    const pole=revisedPoleStrike(c,a);if(pole)out.push(pole);
+  }
   const coldBlade=coldFireBladeAttack(c);if(coldBlade)out.push(coldBlade);
   return out;
 }

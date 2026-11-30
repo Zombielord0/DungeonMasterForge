@@ -213,6 +213,8 @@ function savageAttackerDice(count,sides,roller){
 function rollDamage(c, label, a, crit, options={}) {
   const useSavage=options.savage===true&&savageAttackerEligible(c,a);
   if(options.savage&&!useSavage)return null;
+  const useHeavy=options.heavyMastery===true&&revisedHeavyMasteryEligible(c,a);
+  if(options.heavyMastery&&!useHeavy)return null;
   const parts = [String(a.dmg), ...(a.extra || []).map(x => (String(x).match(/^\+?\s*(\d+d\d+|\d+)/) || [])[1]).filter(Boolean)];
   let total = 0; const txt = [];
   parts.forEach((p,index) => {
@@ -233,6 +235,7 @@ function rollDamage(c, label, a, crit, options={}) {
       }
     }else if(+p){total+=+p;txt.push(String(+p));}
   });
+  if(useHeavy){total+=c.prof;txt.push("Heavy Weapon Mastery: +"+c.prof);}
   const savage=crit&&edOf(c)==="2014"&&c.race==="Half-Orc"&&a.iid&&a.melee&&c.traits?.includes("Savage Attacks")
     &&String(a.dmg).match(/^\d*d(\d+)/);
   if(savage){

@@ -2397,6 +2397,29 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(phase4RepeatGrantAudit))assert.ok(value,"Phase 4 repeat grant "+key);
     console.log("PASS Phase 4 independent repeatable feat grant choices and resources");
+    const phase4GeneralCombatAudit=await page.evaluate(()=>{
+      const build=ed=>pcEnsure(generateCharacter({seed:"PHASE4-GENERAL-COMBAT",ed,race:"Human",sub:"none",cls:"Fighter",bg:"Soldier",level:4,subclass:"none",bonus:"fixed"}));
+      const c=build("2024"),old=build("2014");
+      for(const pc of [c,old]){
+        pc.feats.push(...["Great Weapon Master","Polearm Master","Defensive Duelist","Sentinel","Shield Master"].map(n=>({f:"Feat: "+n})));
+        pc.inv=["Glaive","Longbow","Spear","Rapier","Shield"].map(n=>{const g=eqGear(edOf(pc),n);return {id:"test-"+n,ref:g.id,n:g.n,qty:1,eq:true};});
+      }
+      const attacks=pcAttacks(c),legacy=pcAttacks(old);
+      const glaive=attacks.find(a=>a.iid==="test-Glaive"&&!a.poleStrike),bow=attacks.find(a=>a.iid==="test-Longbow"),spear=attacks.find(a=>a.iid==="test-Spear"&&!a.poleStrike);
+      const heavy=revisedHeavyMasteryEligible(c,glaive)&&revisedHeavyMasteryEligible(c,bow)&&!revisedHeavyMasteryEligible(c,spear)&&!legacy.some(a=>revisedHeavyMasteryEligible(old,a));
+      const poles=attacks.filter(a=>a.poleStrike),pole=poles.length===2&&poles.every(a=>a.die==="1d4"&&a.type==="bludgeoning"&&!revisedHeavyMasteryEligible(c,a))&&!legacy.some(a=>a.poleStrike);
+      const parry=defensiveDuelistAC(c)===pcAC(c).ac+c.prof&&defensiveDuelistAC(old)===null;
+      const action=pcAbilities(c).some(a=>a.name==="Reactive Strike")&&pcAbilities(c).some(a=>a.name==="Hew")&&pcAbilities(c).some(a=>a.name==="Guardian / Halt");
+      const bash=shieldBashUse(c,"push").includes("DC "+(8+c.mods.str+c.prof))&&c.shieldBashUsed&&shieldBashUse(c,"prone")==="Shield Bash unavailable.";
+      actRun(c,"Reset Shield Bash","confirm");const reset=!c.shieldBashUsed;
+      c.inv=c.inv.filter(i=>!["test-Shield","test-Rapier"].includes(i.id));
+      const removed=defensiveDuelistAC(c)===null&&!pcAbilities(c).some(a=>a.name==="Shield Bash"||a.name==="Interpose Shield");
+      c.feats=c.feats.filter(f=>!["Feat: Great Weapon Master","Feat: Polearm Master"].includes(f.f));
+      const featRemoved=!pcAttacks(c).some(a=>a.poleStrike||revisedHeavyMasteryEligible(c,a));
+      return {heavy,pole,parry,action,bash,reset,removed,featRemoved};
+    });
+    for(const [key,value] of Object.entries(phase4GeneralCombatAudit))assert.ok(value,"Phase 4 general combat "+key);
+    console.log("PASS Phase 4 general combat feat weapon and shield eligibility");
     const phase4SourcePrerequisiteAudit=await page.evaluate(()=>{
       const build=(cls,ed="2024")=>pcEnsure(generateCharacter({seed:"PHASE4-SOURCE-PREREQ",ed,race:"Human",sub:"none",cls,bg:ed==="2024"?"Soldier":"Soldier",level:4,subclass:"none",bonus:"fixed"}));
       const fighter=build("Fighter"),wizard=build("Wizard"),warlock=build("Warlock"),legacy=build("Fighter","2014");
