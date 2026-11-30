@@ -3,7 +3,7 @@
 /* ---- step-by-step custom character builder ---- */
 const CB = { on: false, step: 0, ed: "2024", race: "", sub: "", cls: "", bg: "", method: "array", pool: null, rolls: null, assignIdx: {}, manual: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 }, bonus: "flex", plus2: "", plus1: "", skills: new Set(), name: "", level: 1, align: "True neutral",
   /* Gestalt mode (07d1-gestalt-builder.js): CB.cls is Class A */
-  gestalt: false, variant: "balanced", clsB: "", subA: "", subB: "", gPick: "A", gMethod: "point-buy-32", gSaves: [], equip: "A", pb: null, editId: null };
+  gestalt: false, variant: "balanced", clsB: "", subA: "", subB: "", gPick: "A", gMethod: "point-buy-32", gSaves: [], equip: "A", pb: null, editId: null, gExp: {}, hpMethod: "fixed", hpRolls: null, acBase: undefined };
 const CB_STEPS = ["Race", "Class", "Background", "Abilities", "Skills", "Details"];
 const cbSteps = () => CB.gestalt ? GB_STEPS : CB_STEPS;
 /* Standard and Gestalt use different score pools (the enhanced array, point buy): never carry one into the other. */

@@ -198,5 +198,79 @@ export function gestaltBuildError(character) {
     return "Choose your class skills.";
   }
   if (!["A", "B"].includes(character.gestaltOptions?.startingEquipmentTrack)) return "Choose one class's starting equipment.";
+  // Phase 3. Hit points: fixed, or one roll of the larger die for each level after the first (§2).
+  const hp = build.hp, die = gestaltHitDie(classA, classB), level = character.characterLevel;
+  if (hp !== undefined) {
+    if (!isRecord(hp) || !["fixed", "rolled"].includes(hp.method)) return "Choose fixed or rolled hit points.";
+    if (hp.method === "fixed" ? hp.rolls !== undefined
+      : !Array.isArray(hp.rolls) || hp.rolls.length !== level - 1 || !hp.rolls.every(d => Number.isInteger(d) && d >= 1 && d <= die)) {
+      return `Roll a d${die} for each level after the first.`;
+    }
+  }
+  // Expertise from both classes (§3.4): each skill once, no more than each class grants.
+  const expertise = build.expertise;
+  if (expertise !== undefined) {
+    if (!Array.isArray(expertise) || !expertise.every(e => isRecord(e) && SKILLS.includes(e.skill) && [classA, classB].includes(e.classId)) ||
+        new Set(expertise.map(e => e.skill)).size !== expertise.length ||
+        [classA, classB].some(cls => expertise.filter(e => e.classId === cls).length > expertiseCount(cls, level))) {
+      return "Choose Expertise in different skills, as many as each class grants.";
+    }
+  }
+  if (build.acBase !== undefined && !AC_BASES.includes(build.acBase)) return "Choose a base AC calculation.";
   return "";
 }
+
+// ---- Phase 3: statistics and proficiencies, §§1.2, 2, 3 and 16 ----
+// §1.2: proficiency by character level, never the sum of class levels.
+export const proficiencyBonus = level => 2 + Math.floor((Math.max(1, Math.min(20, level)) - 1) / 4);
+// §2 table: Hit Die and fixed hit points by class.
+export const GESTALT_HIT_DIE = Object.freeze({
+  Barbarian: 12, Fighter: 10, Paladin: 10, Ranger: 10, Bard: 8, Cleric: 8, Druid: 8, Monk: 8, Rogue: 8, Warlock: 8,
+  Sorcerer: 6, Wizard: 6,
+});
+export const fixedHitPoints = die => die / 2 + 1;
+export const gestaltHitDie = (classA, classB) => Math.max(GESTALT_HIT_DIE[classA] || 0, GESTALT_HIT_DIE[classB] || 0);
+// §2: the larger die's maximum + CON at level 1; each later level the die's fixed value or a roll, + CON once.
+// Each level adds at least 1 hit point. Features such as Tough are added by the caller.
+export function baseHitPoints(die, level, conMod, rolls) {
+  let hp = Math.max(1, die + conMod);
+  for (let lv = 2; lv <= level; lv++) hp += Math.max(1, (rolls?.[lv - 2] ?? fixedHitPoints(die)) + conMod);
+  return hp;
+}
+// §3.1 and §3.3: starting training of the 2024 classes, combined; duplicates give nothing extra.
+export const GESTALT_TRAINING = Object.freeze({
+  Barbarian: { armor: ["Light", "Medium", "Shields"], weapons: ["Simple", "Martial"], tools: [] },
+  Bard: { armor: ["Light"], weapons: ["Simple"], tools: ["Three musical instruments of your choice"] },
+  Cleric: { armor: ["Light", "Medium", "Shields"], weapons: ["Simple"], tools: [] },
+  Druid: { armor: ["Light", "Shields"], weapons: ["Simple"], tools: ["Herbalism kit"] },
+  Fighter: { armor: ["Light", "Medium", "Heavy", "Shields"], weapons: ["Simple", "Martial"], tools: [] },
+  Monk: { armor: [], weapons: ["Simple", "Martial weapons with the Light property"], tools: ["One artisan's tool or musical instrument of your choice"] },
+  Paladin: { armor: ["Light", "Medium", "Heavy", "Shields"], weapons: ["Simple", "Martial"], tools: [] },
+  Ranger: { armor: ["Light", "Medium", "Shields"], weapons: ["Simple", "Martial"], tools: [] },
+  Rogue: { armor: ["Light"], weapons: ["Simple", "Martial weapons with the Finesse or Light property"], tools: ["Thieves' tools"] },
+  Sorcerer: { armor: [], weapons: ["Simple"], tools: [] },
+  Warlock: { armor: ["Light"], weapons: ["Simple"], tools: [] },
+  Wizard: { armor: [], weapons: ["Simple"], tools: [] },
+});
+// Each entry: [training, [classes that give it]]. Full Martial training covers the narrower Monk and Rogue grants.
+export function combinedTraining(classA, classB) {
+  const out = {};
+  for (const kind of ["armor", "weapons", "tools"]) {
+    const map = new Map();
+    for (const cls of [classA, classB]) for (const t of GESTALT_TRAINING[cls]?.[kind] || []) map.set(t, [...(map.get(t) || []), cls]);
+    if (kind === "weapons" && map.has("Martial")) for (const t of [...map.keys()]) if (t.startsWith("Martial weapons with")) map.delete(t);
+    out[kind] = [...map.entries()];
+  }
+  return out;
+}
+// §3.4: Expertise from both classes, as [class level, skills] grants.
+export const GESTALT_EXPERTISE = Object.freeze({ Bard: [[2, 2], [9, 2]], Ranger: [[2, 1], [9, 2]], Rogue: [[1, 2], [6, 2]] });
+export const expertiseCount = (classId, level) => (GESTALT_EXPERTISE[classId] || []).reduce((n, [lv, k]) => n + (level >= lv ? k : 0), 0);
+// Saving throws later class features add: Rogue Slippery Mind (15), Monk Disciplined Survivor (14).
+export function featureSaves(classId, level) {
+  if (classId === "Monk" && level >= 14) return [...ABILITIES];
+  if (classId === "Rogue" && level >= 15) return ["wis", "cha"];
+  return [];
+}
+// §4.3: one base AC calculation, chosen by the player.
+export const AC_BASES = Object.freeze(["unarmored", "armor", "barbarian", "monk", "subclass"]);

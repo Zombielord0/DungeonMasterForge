@@ -70,24 +70,24 @@ The Forge form in `src/index.html` uses `src/app/07e-generator.js` for quick cre
 
 | Task | Work | Status | Evidence or blocker |
 |---|---|---|---|
-| 3.1 | Calculate proficiency bonus from character level. | Pending | – |
-| 3.2 | Identify the larger class Hit Die. | Pending | – |
-| 3.3 | Calculate starting HP using the larger Hit Die. | Pending | – |
-| 3.4 | Support fixed and rolled HP advancement. | Pending | – |
-| 3.5 | Apply Constitution once per character level. | Pending | – |
-| 3.6 | Grant one Hit Die per level. | Pending | – |
-| 3.7 | Apply Tough, subclass features and other HP modifiers. | Pending | – |
-| 3.8 | Combine armor training. | Pending | – |
-| 3.9 | Combine weapon proficiencies. | Pending | – |
-| 3.10 | Combine tool proficiencies. | Pending | – |
-| 3.11 | Implement saving throw selection rules. | Pending | – |
-| 3.12 | Calculate class skill selection allowances. | Pending | – |
-| 3.13 | Handle overlapping skill proficiencies. | Pending | – |
-| 3.14 | Apply Expertise from both classes. | Pending | – |
-| 3.15 | Prevent duplicate proficiency multipliers. | Pending | – |
-| 3.16 | Calculate valid alternative AC formulas. | Pending | – |
-| 3.17 | Recalculate equipment, movement and defenses. | Pending | – |
-| 3.18 | Add source attribution for derived statistics. | Pending | – |
+| 3.1 | Calculate proficiency bonus from character level. | Verified | `test/gestalt-stats.test.mjs`: +2 to +6 at every boundary (4→5, 8→9, 12→13, 16→17); `npm run test:gestalt-stats`: +3 for a level 5 Barbarian/Wizard, not +4 |
+| 3.2 | Identify the larger class Hit Die. | Verified | `test/gestalt-stats.test.mjs`: §2 table, either track order |
+| 3.3 | Calculate starting HP using the larger Hit Die. | Verified | `test/gestalt-stats.test.mjs` and `npm run test:gestalt-stats`: PDF §2 example, Barbarian/Wizard L5 CON 16 = 55 |
+| 3.4 | Support fixed and rolled HP advancement. | Verified | `npm run test:gestalt-stats`: fixed 55, rolled [1, 12, 6, 3] = 49; the builder rolls one die per level after the first; out-of-range rolls refused |
+| 3.5 | Apply Constitution once per character level. | Verified | `test/gestalt-stats.test.mjs`: CON once per level, at least 1 per level |
+| 3.6 | Grant one Hit Die per level. | Verified | `npm run test:gestalt-stats`: 5d12 for a level 5 Barbarian/Wizard |
+| 3.7 | Apply Tough, subclass features and other HP modifiers. | Verified | `npm run test:gestalt-stats`: Dwarven Toughness, Tough (Farmer) and Draconic Resilience together = 32. Boon of Fortitude and other feats join with feat choices (Phase 4). |
+| 3.8 | Combine armor training. | Verified | `test/gestalt-stats.test.mjs` and `npm run test:gestalt-stats`: Fighter/Wizard gets heavy armor and shields from Fighter. Cleric Protector and Druid Warden armor come with class feature choices (4.4). |
+| 3.9 | Combine weapon proficiencies. | Verified | `test/gestalt-stats.test.mjs`: full Martial covers the Monk and Rogue's narrower grants; Monk + Rogue keep both |
+| 3.10 | Combine tool proficiencies. | Verified | `test/gestalt-stats.test.mjs` and `npm run test:gestalt-stats`: class tools plus the background's tools. Picking the Bard's instruments or the Monk's tool waits for feature choices (4.4). |
+| 3.11 | Implement saving throw selection rules. | Verified | `npm run test:gestalt-stats`: chosen saves proficient; Monk 14 and Rogue 15 add theirs (all six at Monk 15/Rogue 15) |
+| 3.12 | Calculate class skill selection allowances. | Verified | Phase 2 (`test/gestalt-builder.test.mjs`): higher, higher + 1 or combined by variant |
+| 3.13 | Handle overlapping skill proficiencies. | Verified | `npm run test:gestalt-stats`: a skill from the background isn't offered again as a class skill; each skill lists every source |
+| 3.14 | Apply Expertise from both classes. | Verified | `npm run test:gestalt-stats`: Rogue Expertise picked in the builder and shown as Expertise (Rogue); Bard and Ranger counts in `test/gestalt-stats.test.mjs` |
+| 3.15 | Prevent duplicate proficiency multipliers. | Verified | `test/gestalt-stats.test.mjs`: the same skill can't take Expertise twice; `npm run test:gestalt-stats`: Stealth +7 (proficiency doubled once) |
+| 3.16 | Calculate valid alternative AC formulas. | Verified | `npm run test:gestalt-stats`: Barbarian/Monk offers each Unarmored Defense, never CON + WIS together; Draconic Resilience; armor; the player's choice is kept |
+| 3.17 | Recalculate equipment, movement and defenses. | Verified | `npm run test:gestalt-stats`: AC from the chosen starting equipment (chain mail and shield 18), Fast Movement, Unarmored Movement, heavy-armor STR penalty, species resistances. The full inventory joins in Phase 9. |
+| 3.18 | Add source attribution for derived statistics. | Verified | `npm run test:gestalt-stats`: HP, AC, speed, initiative, saves, skills and training each list their sources on the sheet |
 
 ## Phase 4 — Class features, subclasses and feats
 

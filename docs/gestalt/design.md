@@ -73,6 +73,19 @@ Checks shared with the server: method rules and point-buy budgets, background in
 
 Until the full sheet exists, a Gestalt character's sheet shows its build with **Change build**, which reopens the builder on Review and updates the same character. Expertise, Fighting Styles and Weapon Mastery choices move to the sheet with Phase 4. Combined armor, weapon and tool training is calculated in Phase 3.
 
+## Phase 3 statistics
+
+`src/app/07d2-gestalt-stats.js` works out a Gestalt character's numbers with `gestaltStats(c)`, and every number lists its sources on the sheet. The rules live in `src/character-progression.mjs` (`proficiencyBonus`, `GESTALT_HIT_DIE`, `baseHitPoints`, `combinedTraining`, `expertiseCount`, `featureSaves`). The Forge's catalog supplies species, backgrounds, armor (`eqArmorOf`) and subclass bonuses (`subBonuses`, called once per track at that track's level). The Standard sheet code (`pcAC`, `pcSpeed`, `generateCharacter`) is untouched.
+
+- **Hit points (§2):** the larger Hit Die's maximum + CON at level 1, then its fixed value (or a roll) + CON each level, at least 1 per level. Then species (Dwarven Toughness), Tough and subclass hit points. One Hit Die per level of the larger die. `gestaltBuild.hp` is `{ method: "fixed" }` or `{ method: "rolled", rolls: [one roll per level after the first] }`; Phase 2 records without it count as fixed.
+- **Saves:** the build's saves, then Monk 14 (all) and Rogue 15 (WIS, CHA), and subclass saves.
+- **Skills:** background, species and class skills with their sources. `gestaltBuild.expertise` is `[{ skill, classId }]`: each class's own picks, in different proficient skills, no more than that class grants (§3.4). Jack of All Trades from Bard 2.
+- **Training (§3.1):** both classes' starting armor, weapons and tools, plus the background's tools. Full Martial training covers the Monk and Rogue's narrower grants.
+- **AC (§4.3):** one base calculation, chosen on the sheet (`gestaltBuild.acBase`: `unarmored`, `armor`, `barbarian`, `monk` or `subclass`), defaulting to the best one the character can use. Armor counts only with training; a shield adds to any base but the Monk's.
+- **Equipment, speed and defences:** until the inventory engine joins (Phase 9), the chosen class's starting equipment counts as worn. Speed adds Unarmored Movement (no armor or shield), Fast Movement and Roving (not in heavy armor) and subclass speed, less 10 ft for heavy armor without its Strength. Species resistances count once.
+
+Not yet: features that change training or saves through a choice (Cleric Divine Order, Druid Primal Order, Resilient) wait for feature and feat choices in Phase 4.
+
 ## Rules decisions for later phases
 
 | Decision | Resolve before implementing |

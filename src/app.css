@@ -1710,3 +1710,6 @@ html.fight-open{overflow:hidden}
 .gb-prereq,.gb-issues{margin:8px 0 0;padding-left:18px;font-size:14px}
 .gb-prereq .ok{color:var(--gold2)}
 .gb-prereq .bad,.gb-issues li{color:#f2b8ae}
+.gb-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 14px;font-size:14px}
+.gb-rows>div{color:var(--muted)}
+.gb-rows>div.on b{color:var(--gold2)}

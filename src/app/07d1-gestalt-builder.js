@@ -87,6 +87,17 @@ function gbNeed() {
   return Math.min(count + ((R && R.extraSkills) || 0), gbSkillChoices().length);
 }
 
+/* Expertise (§3.4): each class's own picks, in different skills you're proficient in. */
+const gbProficient = () => new Set([...cbLocked(), ...CB.skills]);
+function gbExpNeed() {
+  const P = gbProficient().size, a = Math.min(GP.expertiseCount(CB.cls, CB.level), P);
+  return { [CB.cls]: a, [CB.clsB]: Math.min(GP.expertiseCount(CB.clsB, CB.level), P - a) };
+}
+const gbExp = cls => (CB.gExp && CB.gExp[cls]) || [];
+/* Hit points (§2): fixed, or a roll of the larger die for each level after the first. */
+const gbDie = () => GP.gestaltHitDie(CB.cls, CB.clsB);
+function gbHpValid() { return CB.hpMethod !== "rolled" || (Array.isArray(CB.hpRolls) && CB.hpRolls.length === CB.level - 1 && CB.hpRolls.every(d => d >= 1 && d <= gbDie())); }
+
 /* ---- validation ---- */
 function gbClassIssues() {
   const issues = [];
@@ -102,6 +113,9 @@ function gbTrainingIssues() {
   const issues = [];
   if (gbSaves().some(a => !a)) issues.push("Choose both saving throws.");
   if (CB.skills.size !== gbNeed()) issues.push(`Choose ${gbNeed()} class skills.`);
+  const need = gbExpNeed();
+  for (const cls of [CB.cls, CB.clsB]) if (gbExp(cls).length !== need[cls]) issues.push(`Choose ${need[cls]} ${cls} Expertise skill${need[cls] === 1 ? "" : "s"}.`);
+  if (!gbHpValid()) issues.push(`Roll hit points for levels 2 to ${CB.level}.`);
   return issues;
 }
 function gbRecord() {
@@ -115,7 +129,10 @@ function gbRecord() {
     gestaltOptions: { allowMulticlassing: false, abilityScoreMethod: CB.gMethod, startingEquipmentTrack: CB.equip },
     gestaltBuild: {
       abilities: { method: CB.gMethod, base: gbBase(), bonus: gbBonus(), ...(CB.gMethod === "rolled" && CB.rolls ? { rolls: CB.rolls.map(x => x.d) } : {}) },
-      saves: gbSaves(), skills: [...CB.skills], speciesSkill: cbSpeciesSkill() || undefined, bgGold50: !!CB.bgGold50 || undefined,
+      saves: gbSaves(), skills: [...CB.skills],
+      expertise: [CB.cls, CB.clsB].flatMap(cls => gbExp(cls).map(skill => ({ skill, classId: cls }))),
+      hp: CB.hpMethod === "rolled" ? { method: "rolled", rolls: [...CB.hpRolls] } : { method: "fixed" },
+      ...(CB.acBase ? { acBase: CB.acBase } : {}), speciesSkill: cbSpeciesSkill() || undefined, bgGold50: !!CB.bgGold50 || undefined,
     },
   };
 }
@@ -129,6 +146,15 @@ function gbIssues() {
   return issues;
 }
 
+/* Expertise must stay on proficient skills, within each class's count, and never on the other class's picks. */
+function gbExpPrune() {
+  const P = gbProficient(), need = gbExpNeed(), out = {};
+  for (const cls of [CB.cls, CB.clsB]) {
+    const taken = new Set(Object.entries(out).flatMap(([, v]) => v));
+    out[cls] = gbExp(cls).filter(s => P.has(s) && !taken.has(s)).slice(0, need[cls]);
+  }
+  CB.gExp = out;
+}
 function gbCanNext() {
   if (CB.step === 1) return !gbClassIssues().length;
   if (CB.step === 3) return !gbAbilityIssues().length;
@@ -138,7 +164,11 @@ function gbCanNext() {
 }
 function gbEnter() {
   if (CB.step === 3) { if (!CB.pool && GP.ABILITY_METHODS[CB.gMethod].array) CB.pool = [...GP.ABILITY_METHODS[CB.gMethod].array]; cbFix24(); }
-  if (CB.step === 4) { const ok = new Set(gbSkillChoices()); [...CB.skills].forEach(s => { if (!ok.has(s)) CB.skills.delete(s); }); }
+  if (CB.step === 4) {
+    const ok = new Set(gbSkillChoices()); [...CB.skills].forEach(s => { if (!ok.has(s)) CB.skills.delete(s); });
+    gbExpPrune();
+    if (CB.hpMethod === "rolled" && !gbHpValid()) CB.hpRolls = null;
+  }
   if (CB.step === 5 && !["A", "B"].includes(CB.equip)) CB.equip = "A";
 }
 
@@ -203,7 +233,28 @@ function gbBodyTraining() {
     <p class="hint" style="margin-top:0">Already proficient from your background${R && R.skills ? " and species" : ""}: ${[...lk].join(", ") || "none"}.</p>
     <p style="margin:0 0 8px">Pick <span class="cb-count ${CB.skills.size > need ? "over" : ""}">${CB.skills.size} / ${need}</span>: ${esc(rule)}${R && R.extraSkills ? `, plus ${R.extraSkills} from your species (any skill)` : `, from the ${esc(CB.cls)} and ${esc(CB.clsB)} lists`} (§3.3).</p>
     <div class="cb-skills">${choices.map(s => `<label class="check" style="margin-bottom:4px"><input type="checkbox" data-gbsk="${esc(s)}" ${CB.skills.has(s) ? "checked" : ""}><span><b>${esc(s)}</b> <small>${AB_NAME[SKILLS[s]]}</small></span></label>`).join("")}</div>
-    <p class="hint">Armor, weapon and tool training from both classes combine. Expertise, Fighting Styles and Weapon Mastery are chosen on the Gestalt sheet in a later update.</p></div>`;
+    <p class="hint">Armor, weapon and tool training from both classes combine. Fighting Styles and Weapon Mastery are chosen on the Gestalt sheet in a later update.</p></div>
+    ${gbExpertiseHTML()}${gbHpHTML()}`;
+}
+function gbExpertiseHTML() {
+  const need = gbExpNeed(), P = [...gbProficient()].sort();
+  const blocks = [CB.cls, CB.clsB].filter(cls => GP.expertiseCount(cls, CB.level)).map(cls => {
+    const other = new Set(gbExp(cls === CB.cls ? CB.clsB : CB.cls)), mine = gbExp(cls);
+    return `<p style="margin:10px 0 6px">${esc(cls)} Expertise: pick <span class="cb-count">${mine.length} / ${need[cls]}</span></p>
+      <div class="cb-skills">${P.map(s => `<label class="check" style="margin-bottom:4px"><input type="checkbox" data-gbexp="${esc(cls)}" data-skill="${esc(s)}" ${mine.includes(s) ? "checked" : ""} ${other.has(s) ? "disabled" : ""}><span><b>${esc(s)}</b>${other.has(s) ? ` <small>(${esc(cls === CB.cls ? CB.clsB : CB.cls)} Expertise)</small>` : ""}</span></label>`).join("")}</div>`;
+  });
+  if (!blocks.length) return "";
+  return `<div class="sec"><div class="sec-h"><h3>Expertise</h3></div>${blocks.join("")}
+    <p class="hint">Expertise from both classes, in different skills you're proficient in. Proficiency is never multiplied more than once for a check (§3.4).</p></div>`;
+}
+function gbHpHTML() {
+  const die = gbDie(), fixed = GP.fixedHitPoints(die), con = mod(gbScores().con), rolled = CB.hpMethod === "rolled";
+  const base = GP.baseHitPoints(die, CB.level, con, rolled && gbHpValid() ? CB.hpRolls : null);
+  return `<div class="sec"><div class="sec-h"><h3>Hit points</h3></div>
+    <p class="hint" style="margin-top:0">The larger Hit Die, d${die}: ${die} + CON at level 1, then ${fixed} (fixed) or a d${die} roll + CON each level, CON added once (§2).</p>
+    ${CB.level > 1 ? `<div class="seg" role="radiogroup" aria-label="Hit points"><label class="opt"><input type="radio" name="gbHp" value="fixed" ${rolled ? "" : "checked"}><span>Fixed (${fixed} a level)</span></label><label class="opt"><input type="radio" name="gbHp" value="rolled" ${rolled ? "checked" : ""}><span>Rolled</span></label></div>` : ""}
+    ${rolled && CB.level > 1 ? `<div class="row" style="margin-top:8px"><button class="btn" type="button" data-gbhproll style="flex:0 0 auto">🎲 Roll ${CB.level - 1}d${die}</button><span class="hint" style="margin:0" data-gbhprolls>${gbHpValid() ? esc(CB.hpRolls.join(", ")) : "Roll for levels 2 to " + CB.level + "."}</span></div>` : ""}
+    <p>Hit points before features: <b data-gbhpbase>${gbHpValid() ? base : "—"}</b> (${CB.level}d${die} Hit Dice)</p></div>`;
 }
 function gbBodyEquipment() {
   const B = bgInfo(CB.ed, CB.bg) || {};
@@ -230,7 +281,7 @@ function gbBodyReview() {
     Saves: ${gbSaves().filter(Boolean).map(a => AB_NAME[a]).join(", ")}<br>
     Skills: ${[...cbLocked(), ...CB.skills].join(", ")}<br>
     Equipment: ${esc(gbTrackClass(CB.equip) || "")} starting equipment${CB.bgGold50 ? ", 50 gp from the background" : B.gear ? `, ${esc(CB.bg)} equipment` : ""}</p>
-    ${issues.length ? `<ul class="gb-issues" role="alert">${issues.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="hint">Ready. One character level ${CB.level}: proficiency bonus ${sgn(Math.ceil(CB.level / 4) + 1)}.</p>`}
+    ${issues.length ? `<ul class="gb-issues" role="alert">${issues.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="hint">Ready. One character level ${CB.level}: proficiency bonus ${sgn(GP.proficiencyBonus(CB.level))}.</p>`}
   </div>`;
 }
 function gbBody() {
@@ -254,7 +305,9 @@ function gbEdit(c) {
   Object.assign(CB, { gestalt: true, editId: c.id, ed: "2024", variant: c.gestaltVariant, level: c.characterLevel, race: c.race, sub: c.sub || "", bg: c.bg,
     cls: A.classId, clsB: B.classId, subA: gbSubclassName(A.subclassId), subB: gbSubclassName(B.subclassId), gPick: "A",
     gMethod: ab.method, gSaves: b.saves.length === 2 ? [...b.saves] : [], skills: new Set(b.skills), speciesSkill: b.speciesSkill,
-    equip: c.gestaltOptions.startingEquipmentTrack, bgGold50: !!b.bgGold50, name: c.name || "", gender: c.gender || "male", align: c.align || "True neutral",
+    equip: c.gestaltOptions.startingEquipmentTrack, acBase: b.acBase,
+    gExp: (b.expertise || []).reduce((o, e) => ({ ...o, [e.classId]: [...(o[e.classId] || []), e.skill] }), {}),
+    hpMethod: b.hp?.method === "rolled" ? "rolled" : "fixed", hpRolls: b.hp?.method === "rolled" ? [...b.hp.rolls] : null, bgGold50: !!b.bgGold50, name: c.name || "", gender: c.gender || "male", align: c.align || "True neutral",
     bonus: "flex", assignIdx: {}, rolls: null, pool: null, poolMode: "gestalt", pb: { ...ab.base } });
   const m = GP.ABILITY_METHODS[ab.method];
   if (m.array || ab.method === "rolled") {
@@ -274,17 +327,17 @@ function gestaltSheetHTML(c) {
   const head = `<h2>${esc(c.name || "Gestalt character")}</h2><p>${esc(classLine(c))}</p>`;
   if (error || !c.gestaltBuild) return `<div class="card">${head}<p>${esc(error || "Gestalt sheet controls are in development.")}</p></div>`;
   const tracks = ["A", "B"].map(id => c.classTracks.find(t => t.id === id).classes[0]), b = c.gestaltBuild, sc = GP.finalScores(b.abilities);
-  const R = raceInfo("2024", c.race, c.sub), locked = [...bgSkills("2024", c.bg), ...((R && R.skills) || []), ...(b.speciesSkill ? [b.speciesSkill] : [])];
-  const eq = tracks[c.gestaltOptions.startingEquipmentTrack === "B" ? 1 : 0].classId;
+  const eq =tracks[c.gestaltOptions.startingEquipmentTrack === "B" ? 1 : 0].classId;
   return `<div class="card gb-sheet">
     <div class="row" style="align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:0"><div class="sheet-h">${esc(c.name)}</div>
       <p class="muted" data-gbhead style="margin:4px 0 0">Level ${c.characterLevel} ${tracks.map(t => esc(t.classId)).join(" / ")}${c.characterLevel >= 3 ? ` • ${tracks.map(t => esc(gbSubclassName(t.subclassId))).join(" / ")}` : ""} • Gestalt (${gbVariantName(c.gestaltVariant)}) • 2024</p></div>
       <button class="btn sm" type="button" data-gbedit style="flex:0 0 auto">✎ Change build</button></div>
-    <p class="hint">${esc(subLabel("2024", c.race, c.sub))} · ${esc(c.bg)} · ${esc(c.align || "")} · proficiency bonus ${sgn(Math.ceil(c.characterLevel / 4) + 1)}</p>
+    <p class="hint">${esc(subLabel("2024", c.race, c.sub))} · ${esc(c.bg)} · ${esc(c.align || "")} · proficiency bonus ${sgn(GP.proficiencyBonus(c.characterLevel))}</p>
     <div class="chips">${AB.map(a => `<span class="tag">${AB_NAME[a]} ${sc[a]} (${sgn(mod(sc[a]))})</span>`).join("")}</div>
     <div class="sec"><div class="sec-h"><h3>Class tracks</h3></div>${tracks.map((t, i) => `<p><b>Class ${"AB"[i]}:</b> ${esc(t.classId)} ${t.level}${t.subclassId ? ` · ${esc(gbSubclassName(t.subclassId))}` : ""}</p>`).join("")}</div>
-    <div class="sec"><div class="sec-h"><h3>Training</h3></div><p>Saving throws: ${b.saves.map(a => AB_NAME[a]).join(", ")}<br>Skills: ${esc([...locked, ...b.skills].join(", "))}<br>Starting equipment: ${esc(eq)}${b.bgGold50 ? "; 50 gp instead of the background's equipment" : ""}</p></div>
-    <p class="hint">Gestalt sheets are in development. Hit points, AC, features, spells and level-up arrive in later updates. This character is kept on this device and can't join a campaign yet.</p>
+    ${gestaltStatsHTML(c, gestaltStats(c))}
+    <p class="hint">Starting equipment: ${esc(eq)}${b.bgGold50 ? "; 50 gp instead of the background's equipment" : ""}.</p>
+    <p class="hint">Gestalt sheets are in development. Features, spells, inventory and level-up arrive in later updates. This character is kept on this device and can't join a campaign yet.</p>
   </div>`;
 }
 
@@ -304,6 +357,7 @@ function gbClick(t) {
   if (b = t.closest("[data-gbprog]")) { openProgression("2024", "class", gbTrackClass(b.dataset.gbprog), CB[gbSubKey(b.dataset.gbprog)], b, { campaign: true }); return true; }
   if (t.closest("[data-gbauto]")) { CB.assignIdx = {}; gbAutoOrder().forEach((a, i) => CB.assignIdx[a] = i); renderCB(); return true; }
   if (b = t.closest("[data-gbequip]")) { CB.equip = b.dataset.gbequip; renderCB(); return true; }
+  if (t.closest("[data-gbhproll]")) { const die = gbDie(); CB.hpRolls = Array.from({ length: CB.level - 1 }, () => 1 + Math.floor(Math.random() * die)); renderCB(); return true; }
   return false;
 }
 function gbChange(t) {
@@ -314,10 +368,17 @@ function gbChange(t) {
   if (t.dataset.gbsub) { CB[gbSubKey(t.dataset.gbsub)] = t.value; renderCB(); return true; }
   if (t.dataset.gblevel !== undefined) { CB.level = clamp(parseInt(t.value) || 1, 1, 20); renderCB(); return true; }
   if (t.dataset.gbpb) { CB.pb[t.dataset.gbpb] = clamp(parseInt(t.value) || 8, 8, 15); renderCB(); return true; }
+  if (t.name === "gbHp") { CB.hpMethod = t.value; if (t.value === "fixed") CB.hpRolls = null; renderCB(); return true; }
+  if (t.dataset.gbexp) {
+    const cls = t.dataset.gbexp, mine = [...gbExp(cls)], need = gbExpNeed()[cls];
+    if (t.checked) { if (mine.length >= need) { t.checked = false; toast(`That's all ${need} — untick one first`); return true; } mine.push(t.dataset.skill); }
+    else mine.splice(mine.indexOf(t.dataset.skill), 1);
+    CB.gExp = { ...(CB.gExp || {}), [cls]: mine }; renderCB(); return true;
+  }
   if (t.dataset.gbsk) {
     const s = t.dataset.gbsk;
     if (t.checked) { if (CB.skills.size >= gbNeed()) { t.checked = false; toast(`That's all ${gbNeed()} — untick one first`); return true; } CB.skills.add(s); }
-    else CB.skills.delete(s);
+    else { CB.skills.delete(s); gbExpPrune(); }
     renderCB(); return true;
   }
   return false;
