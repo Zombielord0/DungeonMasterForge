@@ -984,7 +984,7 @@ function makeEnemies(groups, c) {
     const stored = campaignCreature(c, g.stat);
     const cr = stored?.cr ?? g.cr;
     const st = quickFoeStats(g.stat, c) || [12, 10 + Math.round(cr * 15)];
-    for (let k = 1; k <= g.count; k++) rows.push({ id: uid("m"), name: g.count > 1 ? `${g.name} ${k}` : g.name, stat: g.stat, cr, ac: st[0], hp: st[1], max: st[1], init: "", cond: "", boss: !!g.boss });
+    for (let k = 1; k <= g.count; k++) rows.push({ id: uid("m"), name: g.count > 1 ? `${g.name} ${k}` : g.name, stat: g.stat, cr, ...(Number.isFinite(stored?.xp)?{xp:stored.xp}:{}), ac: st[0], hp: st[1], max: st[1], init: "", cond: "", boss: !!g.boss });
   });
   return rows;
 }
@@ -995,7 +995,7 @@ const RAND_HOOKS = ["hunting for food", "fighting among themselves over a kill",
 const RAND_HOOKS_ONE = ["hunting for food", "tearing into a fresh kill", "guarding its lair", "asleep, but a light sleeper", "on the move and in a hurry", "lying in ambush for travellers", "searching for something it lost", "fleeing from something worse", "feeding and distracted", "wounded and angry"];
 const RAND = { env: "forest", diff: "medium" };
 let RAND_MON = null;
-function randMonsters() { if (!RAND_MON) { const d = dmData("monsterData"); RAND_MON = (d["2014"] || []).filter(m => (m.env || []).length && CR_XP[m.cr] !== undefined && m.hp > 0); } return RAND_MON; }
+function randMonsters() { if (!RAND_MON) { const d = dmData("monsterData"); RAND_MON = (d["2014"] || []).filter(m => !monsterReferenceOnly(m) && (m.env || []).length && CR_XP[m.cr] !== undefined && monsterXP(m)>0 && m.hp > 0); } return RAND_MON; }
 function randHook(hook, n) { return n > 1 ? hook : RAND_HOOKS_ONE[RAND_HOOKS.indexOf(hook)]; }
 function randMonster(name) { return randMonsters().find(m => m.n === name) || null; }
 function randomEncounter(r, env, level, party, diff, poolForCampaign = randMonsters()) {
@@ -1003,7 +1003,7 @@ function randomEncounter(r, env, level, party, diff, poolForCampaign = randMonst
   const here = poolForCampaign.filter(m => m.env.includes(env)); if (!here.length) return null;
   let pool = here.filter(m => m.cr >= lo && m.cr <= hi); if (pool.length < 2) pool = here.filter(m => m.cr <= hi); if (!pool.length) pool = here;
   let best = null;
-  for (let a = 0; a < 40; a++) { const m = r.pick(pool); for (let n = 1; n <= 8; n++) { const adj = n * xpOf(m.cr) * mult(n); if (adj > cap) break; const score = Math.abs(adj - target); if (!best || score < best.score) best = { m, n, score }; } }
+  for (let a = 0; a < 40; a++) { const m = r.pick(pool); for (let n = 1; n <= 8; n++) { const adj = n * monsterXP(m) * mult(n); if (adj > cap) break; const score = Math.abs(adj - target); if (!best || score < best.score) best = { m, n, score }; } }
   if (!best) best = { m: pool.reduce((a, b) => (a.cr <= b.cr ? a : b)), n: 1 }; // nothing fits: the weakest thing that lives here
   return { groups: [{ name: best.m.n, stat: best.m.n, cr: best.m.cr, count: best.n, boss: false }], monster: best.m, hook: `${best.n > 1 ? best.n + " × " + best.m.n : "A lone " + best.m.n}, ${randHook(r.pick(RAND_HOOKS), best.n)}.` };
 }
@@ -1013,14 +1013,14 @@ function randRoll(c) {
   if (rules) {
     const raw = dmData("monsterData");
     const habitats = new Map(raw["2014"].filter(m => m.env?.length).map(m => [m.n, m.env]));
-    pool = raw[rules.edition].filter(m => sourceAllowed(rules, m.src, false) && CR_XP[m.cr] !== undefined && m.hp > 0)
+    pool = raw[rules.edition].filter(m => !monsterReferenceOnly(m) && sourceAllowed(rules, m.src, false) && CR_XP[m.cr] !== undefined && monsterXP(m)>0 && m.hp > 0)
       .map(m => m.env?.length ? m : { ...m, env: habitats.get(m.n) || [] });
   }
   const res = randomEncounter(makeRng("rand", Date.now(), Math.random()), RAND.env, lv, partySize(c), RAND.diff, pool);
   if (!res) { toast("No monsters live there in the Monster Manual. Try another place."); return; }
   const g = res.groups[0], label = (RAND_ENVS.find(x => x[0] === RAND.env) || [0, RAND.env])[1];
   const e = newEncounter(null, `Random: ${label} — ${g.count > 1 ? g.count + " × " : ""}${g.name}`, lv, res.groups, { notes: res.hook, kind: "random" });
-  e.enemies.forEach(m => { m.ac = res.monster.ac; m.hp = m.max = res.monster.hp; });
+  e.enemies.forEach(m => { m.ac = res.monster.ac; m.hp = m.max = res.monster.hp; m.statEdition=rules?.edition||"2014"; m.statRef=bsPrintingRef(res.monster,m.statEdition); if(Number.isFinite(res.monster.xp))m.xp=res.monster.xp; });
   c.encounters = c.encounters || []; c.encounters.push(e); Store.save(c); renderTracker();
   const el = document.getElementById("enc-" + e.id); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
   toast(`Rolled: ${res.hook}`);
@@ -1037,7 +1037,17 @@ function newEncounter(chId, name, level, groups, extra = {}, c) {
 function partySize(c) { return (c.gen && c.gen.settings && c.gen.settings.party) || (c.party || []).length || 4; }
 function encMath(c, e) {
   const enemies=e.enemies.filter(m=>!m.fungal);
-  const raw = enemies.reduce((s, m) => s + xpOf(m.cr), 0), n = enemies.length;
+  const xp = m => {
+    if (Number.isFinite(m.xp)) return monsterXP(m);
+    if (m.cr===0) {
+      const saved=campaignCreature(c,m.stat);
+      if (!m.statRef && saved && (!m.statEdition || saved.ed===m.statEdition) && Number.isFinite(saved.xp)) return monsterXP(saved);
+      const mon=fightMonster(m,c)?.mon;
+      if(mon?.cr===0&&Number.isFinite(mon.xp))return monsterXP(mon);
+    }
+    return xpOf(m.cr);
+  };
+  const values=enemies.map(xp),raw=values.reduce((sum,v)=>sum+v,0), n=values.filter(v=>v>0).length;
   const adj = Math.round(raw * mult(n)), lv = clamp(+e.level || c.currentLevel || 1, 1, 20), p = partySize(c);
   return { raw, adj, rating: n ? rateXP(adj, lv, p) : "—", lv, p };
 }
@@ -1118,7 +1128,7 @@ function campaignBestiaryEntryAllowed(c, b) {
 function encounterCatalog(c) {
   const rules = normalizeSourceRules(c.sourceRules);
   if (!rules) return null;
-  return new Map(dmData("monsterData")[rules.edition].filter(m => sourceAllowed(rules, m.src, false)).map(m => [m.n, m]));
+  return new Map(dmData("monsterData")[rules.edition].filter(m => !monsterReferenceOnly(m) && sourceAllowed(rules, m.src, false)).map(m => [m.n, m]));
 }
 function encCard(c, e) {
   const M = encMath(c, e), order = encOrder(c, e);
@@ -1409,7 +1419,7 @@ async function encClick(ev) {
       id: uid("template"), name: name || "Encounter", level, mapId, notes, kind,
       ...(e.bossKit ? {bossConfig:{...e.bossKit.config,owner:""},bossOwnerIndex:enemies.findIndex(m=>m.id===e.bossKit.config.owner)} : {}),
       pcInit: { ...pcInit },
-      enemies: enemies.filter(m=>!m.fungal).map(({ name, stat, cr, ac, max, init, boss, statEdition, statRef }) => ({ name, stat, cr, ac, max, init, boss, statEdition, statRef }))
+      enemies: enemies.filter(m=>!m.fungal).map(({ name, stat, cr, ac, max, init, boss, statEdition, statRef, xp }) => ({ name, stat, cr, ac, max, init, boss, statEdition, statRef, xp }))
     }];
     Store.save(c); renderTracker(); toast("Encounter template saved");
     return;
@@ -1432,7 +1442,7 @@ async function encClick(ev) {
           cr: Number(m.cr) || 0, ac: Number(m.ac) || 10, max, hp: max,
           init: m.init === "" || !Number.isFinite(Number(m.init)) ? "" : Number(m.init), cond: "", boss: !!m.boss,
           ...(["2014", "2024"].includes(m.statEdition) ? { statEdition: m.statEdition } : {}),
-          ...(typeof m.statRef === "string" ? { statRef: m.statRef } : {}) };
+          ...(typeof m.statRef === "string" ? { statRef: m.statRef } : {}), ...(Number.isFinite(m.xp)&&m.xp>=0?{xp:m.xp}:{}) };
       })
     });
     if(template.bossConfig)fight.bossKit=bossFresh(bossConfig({...template.bossConfig,owner:fight.enemies[template.bossOwnerIndex]?.id||""}));
@@ -1503,7 +1513,7 @@ async function encClick(ev) {
     if (!stored && (catalog ? !monster : ![...MON, ...VSTAT].some(m => m[0] === nm))) return;
     const have = e.enemies.filter(x => x.stat === nm && !x.boss).length;
     const rows = makeEnemies([{ name: nm, stat: nm, cr: monster?.cr ?? monCR(nm), count: n, boss: false }], stored ? c : undefined);
-    if (monster && !stored) rows.forEach(row => { row.ac = monster.ac; row.hp = row.max = monster.hp; row.statEdition = c.sourceRules.edition; row.statRef = bsPrintingRef(monster, row.statEdition); });
+    if (monster && !stored) rows.forEach(row => { row.ac = monster.ac; row.hp = row.max = monster.hp; row.statEdition = c.sourceRules.edition; row.statRef = bsPrintingRef(monster, row.statEdition); if(Number.isFinite(monster.xp))row.xp=monster.xp; });
     rows.forEach((r, k) => r.name = (have + n > 1) ? `${nm} ${have + k + 1}` : nm);
     e.enemies.push(...rows);
   } else if (a === "roll") {
