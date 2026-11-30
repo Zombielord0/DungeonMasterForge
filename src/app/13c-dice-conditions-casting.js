@@ -24,7 +24,7 @@ const WARFORGED_EXHAUSTION_CAUSES=[["other","Other exhaustion (spell, effect, et
 const WARFORGED_UNCONSCIOUS_CAUSES=[["other","Other unconsciousness"],["magicalSleep","Magical sleep"]];
 function speciesExhaustionProtection(c){
   if(!c)return "";
-  return revisedEberronSpecies(c,"warforged")?"Tireless":everlastingSpecies(c)?"Everlasting":azerothSpecies(c,"earthen")?"Ingest Minerals":"";
+  return revisedEberronSpecies(c,"warforged")?"Tireless":everlastingSpecies(c)?"Everlasting":azerothSpecies(c,"earthen")?"Ingest Minerals":azerothSpecies(c,"mechagnome")?"Mechanical Nature":"";
 }
 function speciesMagicalSleepProtection(c){
   if(!c)return "";
@@ -56,6 +56,7 @@ function rollState(c, kind, ab, o = {}) {
   if (c.armorUntrained && sd && kind !== "init") S.dis.push("armor you aren't trained with");
   if (c.armorUntrained && kind === "init") S.dis.push("armor you aren't trained with");
   if (kind === "attack") {
+    if(azerothSpecies(c,"troll")&&wowBloodied(c))S.adv.push("Bloodied Frenzy");
     ["blinded", "frightened", "poisoned", "prone", "restrained"].forEach(k => { if (on(k)) S.dis.push(k); });
     if (on("invisible")) S.adv.push("invisible");
     if (ed === "2014" && n >= 3) S.dis.push("exhaustion");
@@ -157,6 +158,8 @@ function rollD20(c, label, bonus, kind, ab, o = {}) {
   const markBonus=mark&&(markSkill||mark.tools.includes(o.markTool))?rollDice("1d4").total:0;
   const biteBonus=revisedRavenloftSpecies(c,"dhampir")&&["check","attack","init"].includes(kind)?Math.max(0,+c.rthwBiteBonus||0):0;
   if(biteBonus)delete c.rthwBiteBonus;
+  if(kind==="init")wowInitiative(c);
+  if(wowLineage(c,"troll")==="Zandalari Troll"&&raw===1)c.wowZandalariPending=true;
   const lorwynMove=kind==="init"?lorwynInitiativeMovement(c,mode):0;
   const ordinary=keep+bonus+S.pen+markBonus+biteBonus;
   const indomitable=classFeatureLevel(c,"Barbarian")>=18&&ab==="str"&&(kind==="check"||edOf(c)==="2024"&&kind==="save");

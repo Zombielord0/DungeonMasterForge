@@ -92,6 +92,8 @@ function fightOnTurn(c, e, prevTurn, prevRound) {
     cd.seenStart = true;
     if (cd.ends === "saveStart") ask(cur, cd, "start");
   }
+  if(cur?.pc&&azerothSpecies(cur.pc,"goblin"))delete cur.pc.wowFuryTurn;
+  if(prev?.pc&&wowLineage(prev.pc,"troll")==="Zandalari Troll"&&prev.pc.wowZandalariPending){delete prev.pc.wowZandalariPending;prev.pc.heroicInspiration=true;notes.push(prev.name+" gains Heroic Inspiration from Zandalari lineage");}
   if(cur?.pc&&endEncounterRavenQueenBlessing(c,e,cur.pc))notes.push(`${cur.name}'s Raven Queen resistance ends`);
   if ((e.round || 0) > (prevRound || 0)) for (const w of fightAll(c, e)) for (const cd of [...fightCondList(e, w)]) if (cd.untilRound && e.round >= cd.untilRound) { fightRemoveCond(c, e, w, cd.id); notes.push(`${w.name}'s ${fightCondLabel(cd.k)} ran out`); }
   bossOnTurn(c,e,prevTurn,prevRound);

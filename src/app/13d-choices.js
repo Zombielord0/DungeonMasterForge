@@ -281,8 +281,8 @@ for(const [key,eligible,count,skills] of TOME_SKILL_CHOICES){
 }
 CHOICES["Storied Culture"]={label:"Storied Culture · musical instrument",n:c=>tomeLineage(c,"minotaur","Boghaid")?1:0,opts:()=>opt3(["Bagpipes","Drum","Horn","Shawm"])};
 CHOICES["Specialized Design tool"]={label:"Specialized Design · tool proficiency",n:c=>revisedEberronSpecies(c,"warforged")?1:0,opts:()=>opt3(LEGACY_GITH_TOOLS)};
-const TOME_TOOL_CHOICES=[["Delver tool",c=>tomeLineage(c,"drow","Delver")],["Darakhul Versatility tool",c=>tomeLineage(c,"darakhul","Human/Half-Elf Heritage")]];
-for(const [key,eligible] of TOME_TOOL_CHOICES)CHOICES[key]={label:key+" proficiency",n:c=>eligible(c)?1:0,opts:()=>opt3(LEGACY_GITH_TOOLS)};
+const TOME_TOOL_CHOICES=[["Mechagnome Specialized Design",c=>azerothSpecies(c,"mechagnome"),2],["Delver tool",c=>tomeLineage(c,"drow","Delver")],["Darakhul Versatility tool",c=>tomeLineage(c,"darakhul","Human/Half-Elf Heritage")]];
+for(const [key,eligible,count=1] of TOME_TOOL_CHOICES)CHOICES[key]={label:key+" proficiency",n:c=>eligible(c)?count:0,opts:()=>opt3(LEGACY_GITH_TOOLS)};
 const TOME_MARTIAL_CHOICES=[["Delver martial proficiency",c=>tomeLineage(c,"drow","Delver"),1],["Remembered Training",c=>tomeLineage(c,"gearforged","Dwarf Chassis"),2]];
 for(const [key,eligible,count] of TOME_MARTIAL_CHOICES)CHOICES[key]={label:key+" · martial weapon proficiency",n:c=>eligible(c)?count:0,opts:c=>{
   itLoad();return opt3([...new Set((IT.data[edOf(c)]||[]).filter(w=>eqIsWeapon(w)&&/^Martial/.test(w.cat)).map(w=>w.n==="Crossbow, hand"?"Hand Crossbow":w.n))].sort());
@@ -374,6 +374,9 @@ for (const level of [6, 7, 8, 9]) {
   CHOICES["Arcane Mastery " + level] = { label: "Level " + level + " wizard spell", n: c => expansionSubclassLevel(c,"Cleric","Arcana Domain","2014") >= 17 ? 1 : 0, opts: c => choiceSpellOptions(c, s => s.l === level && s.c.includes("Wizard") && !s.hb && !s.ref && !s.referenceOnly && !s.rulesSummary && !s.shadow) };
 }
 CHOICES["Species Spellcasting"] = choiceList("Species spellcasting ability", ["Intelligence", "Wisdom", "Charisma"]);
+CHOICES["Tauren Lineage"]={label:"Tauren lineage",n:c=>azerothSpecies(c,"tauren")?1:0,opts:()=>opt3(WOW_TAUREN_LINEAGES)};
+CHOICES["Tauren Lineage Ability"]={label:"Tauren lineage saving throw ability",n:c=>azerothSpecies(c,"tauren")&&wowLineage(c,"tauren")&&wowLineage(c,"tauren")!=="Taunka"?1:0,opts:()=>opt3(["Strength","Constitution","Wisdom"])};
+CHOICES["Troll Lineage"]={label:"Troll lineage",n:c=>azerothSpecies(c,"troll")?1:0,opts:()=>opt3(WOW_TROLL_LINEAGES)};
 CHOICES["Eredar Lineage"]={label:"Eredar Lineage · ancestry",n:c=>azerothSpecies(c,"draenei")?1:0,opts:c=>azerothSpecies(c,"draenei")?Object.keys(EREDAR_LINEAGES).map(n=>[n,n]):[]};
 CHOICES["Strange Endurance"]={label:"Strange Endurance · damage resistance",n:c=>revisedRavenloftSpecies(c,"reborn")?1:0,opts:c=>revisedRavenloftSpecies(c,"reborn")?[["cold","Cold"],["necrotic","Necrotic"],["poison","Poison"]]:[]};
 CHOICES[REVISED_HIGH_ELF_CANTRIP] = { label: "High Elf cantrip (change after a long rest)", n: () => 1,
@@ -752,6 +755,10 @@ function characterReadiness(c) {
   };
   if(revisedRavenloftSpecies(c,"reborn"))addChoice("Reborn","Strange Endurance");
   if(azerothSpecies(c,"draenei")){if(!eredarLineage(c))addChoice("Draenei","Eredar Lineage");else addChoice("Draenei","Species Spellcasting");}
+  if(azerothSpecies(c,"haranir"))addChoice("Haranir","Species Spellcasting");
+  if(azerothSpecies(c,"mechagnome"))addChoice("Mechagnome","Mechagnome Specialized Design");
+  if(azerothSpecies(c,"tauren")){addChoice("Tauren","Tauren Lineage");addChoice("Tauren","Tauren Lineage Ability");}
+  if(azerothSpecies(c,"troll"))addChoice("Troll","Troll Lineage");
   for(const q of backgroundSelectionRules(c)) if(backgroundSelectionValues(c,q).length<q.count)
     checks.push(["Background · "+q.label,'[data-bgchoice="'+CSS.escape(q.key)+'"]']);
   if(humanSpeciesFeatEligible(edOf(c),c.race,c.sub)&&!humanSpeciesFeat(c))checks.push(["Human · Choose starting feat","[data-human-feat]"]);
@@ -864,6 +871,8 @@ function pcRest(c, kind) {
   delete c.rthwPounceTurn;
   delete c.rthwBiteBonus;
   delete c.wowGravePending;
+  delete c.wowFuryTurn;
+  delete c.wowNoseReady;delete c.wowShiftInitiative;delete c.wowZandalariPending;
   if(c.conc?.spell==="Flame Blade"&&c.conc.coldFireBlade){delete c.conc;delete c.concCheck;}
   delete c.arcaneShotUsedThisTurn;
   delete c.soulCleaveThisTurn;

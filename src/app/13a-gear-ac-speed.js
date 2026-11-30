@@ -65,6 +65,7 @@ function applyCoreSkillChoices(c){
     const rule=CHOICES[key],allowed=new Set(rule.opts(c).map(([id])=>id));
     for(const skill of [...new Set(choiceOf(c,key))].filter(id=>allowed.has(id)).slice(0,rule.n(c)))choose(skill,"tomeChoiceGranted");
   }
+  if(azerothSpecies(c,"haranir"))for(const skill of ["Nature","Survival"])choose(skill,"tomeChoiceGranted");
   if(revisedEberronSpecies(c,"kalashtar")&&ALL_SKILLS.includes(c.efotaDreamSkill))choose(c.efotaDreamSkill,"tomeChoiceGranted");
   if(revisedEberronSpecies(c,"khoravar")&&ALL_SKILLS.includes(c.efotaVersatility))choose(c.efotaVersatility,"efotaVersatilityGranted");
   for(const skill of gearAcumenValues(c))if(ALL_SKILLS.includes(skill))choose(skill,"gearAcumenGranted");
@@ -365,6 +366,7 @@ function pcAC(c) {
     else if (p.why) warn.push(`${p.i.n}: ${p.why}`);
   });
   if(revisedEberronSpecies(c,"warforged")){ac+=1;parts.push("Integrated Protection +1");}
+  if(wowLineage(c,"tauren")==="Taunka"){ac+=1;parts.push("Taunka +1");}
   if (+c.hbAc) { ac += +c.hbAc; parts.push(`homebrew ${sgn(+c.hbAc)}`); }
   if (+c.acBonus) { ac += +c.acBonus; parts.push(`Other ${sgn(+c.acBonus)}`); } /* the player's own extra AC (Other AC bonus on the sheet; imported from a file's misc AC) */
   if (fx.shieldOfFaith) { ac += 2; parts.push("Shield of Faith +2"); }
@@ -523,6 +525,7 @@ function pcAttacks(c) {
     const ab=c.cls==="Monk"&&m.dex>m.str?"dex":"str";
     out.push({name:"Vampiric Bite",hit:m[ab]+c.prof,die:"1d4",mod:m.con,type:"piercing",prof:true,melee:true,unarmed:true,ab,altNote:"Unarmed Strike damage option; Constitution replaces the normal damage modifier. Empowerment requires actual piercing damage to a creature other than a Construct or Undead."});
   }
+  if(azerothSpecies(c,"tauren"))out.push({name:"Tauren Horns",hit:m.str+c.prof,die:"1d6",mod:m.str,type:"piercing",prof:true,melee:true,unarmed:true,ab:"str",altNote:"Alternative damage option for an Unarmed Strike."});
   const natural=tomeNaturalStrike(c);
   if(natural)out.push(natural);
   if (characterSubclassLevel(c,"Rogue","Soulknife")>=3) {

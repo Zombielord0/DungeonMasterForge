@@ -821,6 +821,7 @@ const SPECIES_FORMS={
   [REVISED_SHIFT]:{ed:"2024",resource:"efotaShift",level:1,minutes:1,uses:c=>c.prof,eligible:c=>revisedEberronSpecies(c,"shifter")&&["Beasthide","Longtooth","Swiftstride","Wildhunt"].includes(c.sub)},
   "Draconic Flight":{race:"Dragonborn",resource:"dflight",level:5,minutes:10},
   "Draconic Flight (Dracthyr)":{resource:"wowDracthyrFlight",level:5,minutes:10,eligible:c=>azerothSpecies(c,"dracthyr")},
+  "Darkflight":{resource:"wowDarkflight",level:1,minutes:1,uses:c=>c.prof,eligible:c=>azerothSpecies(c,"worgen")},
   "Large Form":{race:"Goliath",resource:"large",level:5,minutes:10},
   "Celestial Revelation":{race:"Aasimar",resource:"crev",level:3,minutes:1},
   Stonecunning:{race:"Dwarf",resource:"stonecunning",level:1,minutes:10,uses:c=>c.prof},
@@ -878,6 +879,10 @@ function gearRemoveIntegration(c,arm){
   delete arms[arm];c.tomeIntegratedArms=arms;pcRecompute(c);return "Integrated weapon removed using an action; it remains in your inventory.";
 }
 function syncSpeciesForm(c){
+  if(!azerothSpecies(c,"vulpera"))delete c.wowNoseReady;
+  if(!azerothSpecies(c,"worgen"))delete c.wowShiftInitiative;
+  if(wowLineage(c,"troll")!=="Zandalari Troll")delete c.wowZandalariPending;
+  if(!azerothSpecies(c,"goblin"))delete c.wowFuryTurn;
   if(!azerothSpecies(c,"forsaken")||c.death?.dead)delete c.wowGravePending;
   if(!azerothSpecies(c,"dracthyr")||c.wowVisage!==true)delete c.wowVisage;
   if(!lorwynSpecies(c,"lorwyn-changeling")||!["humanoid","beast"].includes(c.lflShape))delete c.lflShape;
@@ -1083,6 +1088,8 @@ function pcResources(c) {
   const ed = edOf(c), lv = c.level, m = c.mods, prof = c.prof, has = n => (c.feats || []).some(f => f.f === n), tr = n => (c.traits || []).includes(n); const CLV = k => classFeatureLevel(c, k), TLV = totalLv(c);
   const R = [], add = (key, name, max, recharge) => R.push({ key, name, max, recharge });
   if(tomeSpeciesTrait(c,"minotaur","Charge"))add("tomeCharge","Charge",Math.max(1,m.con),"long");
+  if(azerothSpecies(c,"goblin"))add("wowFurySmall","Fury of the Small",prof,"long");
+  if(azerothSpecies(c,"mechagnome")){add("wowBuiltSuccess","Built for Success",prof,"long");add("wowFailSafe","Emergency Fail-Safe",1,"short");}
   if(azerothSpecies(c,"draenei"))add("wowHeroicPresence","Heroic Presence",1,"short");
   if(azerothSpecies(c,"earthen"))add("wowAzerite","Azerite Surge",prof,"long");
   if(azerothSpecies(c,"forsaken"))add("wowGrave","Touch of the Grave",1,"long");
@@ -1219,6 +1226,60 @@ function pcAbilities(c) {
   const ed = edOf(c), lv = c.level, m = c.mods, prof = c.prof, has = n => (c.feats || []).some(f => f.f === n), tr = n => (c.traits || []).includes(n); const CLV = k => classFeatureLevel(c, k), TLV = totalLv(c);
   const A = [], add = (name, when, text, res, src) => A.push({ name, when, text, res, src });
   runeKnightActions(c,add);
+  const able=!c.death?.dead&&!COND_INCAP.some(k=>condOn(c,k));
+  if(azerothSpecies(c,"pandaren")){
+    add("Bouncy","Falling damage","Halve bludgeoning damage from falling. Calculate the damage after resistance, then apply the resulting amount once.",null,"Pandaren");
+    add("Inner Peace","Short rest","Each Hit Die spent during a short rest restores one additional HP.",null,"Pandaren");
+    if(able)add("Quaking Palm","After a melee hit","Confirm your melee hit on your turn. That creature cannot make opportunity attacks against your movement for the remainder of this turn.",null,"Pandaren");
+  }
+  if(azerothSpecies(c,"tauren")){
+    add("Horns","Passive","Alternative unarmed-strike damage: 1d6 plus Strength modifier piercing.",null,"Tauren");
+    if(able){
+      add("Goring Rush","Bonus action","Confirm you took Dash and moved at least 20 feet on this turn. Make one Unarmed Strike.",null,"Tauren");
+      add("Hammering Horns","Bonus action","Confirm a melee Attack-action hit on a target within 5 feet. Resolve an Unarmed Strike Shove; push up to 10 feet.",null,"Tauren");
+      if(wowLineage(c,"tauren")==="Mulgore Tauren"&&!condOn(c,"prone"))add("War Stomp","Replace one attack","Confirm grounded, not swimming or climbing. Chosen creatures within 5 feet make a Constitution save, DC "+wowTaurenDC(c)+", or are Stunned until your turn ends.",null,"Mulgore Tauren");
+      if(wowLineage(c,"tauren")==="Highmountain Tauren")add("Highmountain Charge","Action","Move up to your Speed through creatures without provoking opportunity attacks. Medium or smaller creatures entered make a Strength save DC "+wowTaurenDC(c)+" or take "+Math.max(0,prof+m.str)+" bludgeoning damage and fall Prone; one damage instance per target per turn.",null,"Highmountain Tauren");
+    }
+    if(wowLineage(c,"tauren")==="Taunka")add("Taunka","Passive","+1 AC and cold resistance.",null,"Taunka");
+  }
+  if(azerothSpecies(c,"troll")){
+    add("Bloodied Frenzy","Passive",wowBloodied(c)?"Bloodied: attack rolls have advantage.":"Advantage on attacks while Bloodied.",null,"Troll");
+    add("Troll Healing","Short rest","Recover the maximum Hit Die result plus Constitution modifier per die spent.",null,"Troll");
+    if(wowLineage(c,"troll")==="Amani Troll")add("Amani Troll","Passive","When you spend Heroic Inspiration, recover one expended Hit Die.",null,"Troll Lineage");
+    if(wowLineage(c,"troll")==="Darkspear Troll"&&able)add("Darkspear Dash","On Dash","Confirm Dash; ice, rubble, snow and undergrowth do not cost additional movement until the turn ends.",null,"Troll Lineage");
+    if(wowLineage(c,"troll")==="Zandalari Troll"){
+      add("Zandalari Troll","Passive","If you roll a natural 1 on a D20 Test, gain Heroic Inspiration at the end of that turn.",null,"Troll Lineage");
+      if(c.wowZandalariPending)add("Resolve Zandalari Inspiration","End of turn","Confirm the end of the turn after a qualifying natural 1.",null,"Troll Lineage");
+    }
+  }
+  if(azerothSpecies(c,"vulpera")){
+    add("Vulpera Nimbleness","Passive","You may pass through spaces of creatures one size larger, but cannot finish movement there.",null,"Vulpera");
+    add("Nose for Trouble","Passive",c.wowNoseReady?"Ready: reduce the first incoming damage after initiative by "+TLV+".":"Roll initiative to ready first-damage reduction.",null,"Vulpera");
+    if(able)add("Record Vulpera initiative","On initiative","Confirm an initiative roll recorded outside the character sheet to ready Nose for Trouble.",null,"Vulpera");
+    if(c.wowNoseReady)add("Record external first damage","First damage after initiative","For damage handled outside the app, calculate the adjusted amount and consume Nose for Trouble. Do not use for damage applied through the tracker.",null,"Vulpera");
+  }
+  if(azerothSpecies(c,"worgen")){
+    add("Instinctual Shift","On initiative","You may activate Darkflight without an action when you roll initiative, spending a normal use.",null,"Worgen");
+    if(able&&c.wowShiftInitiative&&!speciesFormActive(c,"Darkflight"))add("Use Instinctual Shift","On initiative","Confirm transformation immediately after initiative.",null,"Worgen");
+    if(able&&speciesFormActive(c,"Darkflight"))add("Darkflight movement","Reaction","When a creature ends its turn within 5 feet, move up to 10 feet without provoking opportunity attacks.",null,"Worgen");
+  }
+  if(azerothSpecies(c,"goblin")){
+    add("Fey Ancestry","Passive","Advantage on saves against Charmed.",null,"Azeroth Goblin");
+    if(!c.death?.dead&&!COND_INCAP.some(k=>condOn(c,k))){
+      add("Nimble Escape","Bonus action","Choose Hide or Disengage; adjudicate detection and movement at the table.",null,"Azeroth Goblin");
+      if(!c.wowFuryTurn)add("Fury of the Small","On damage, once per turn","Confirm an attack or spell damaged a creature larger than you. Add "+prof+" damage of the same type.","wowFurySmall","Azeroth Goblin");
+      else add("Reset Fury turn","Next turn","Confirm that a new turn has begun.",null,"Azeroth Goblin");
+    }
+  }
+  if(azerothSpecies(c,"haranir"))add("Gift of the World Trees","Passive","Proficiency in Nature and Survival.",null,"Haranir");
+  if(azerothSpecies(c,"mechagnome")){
+    add("Mechanical Nature","Passive","Poison resistance; advantage against Paralyzed and Poisoned; no exhaustion from dehydration, malnutrition or suffocation.",null,"Mechagnome");
+    add("Sentry's Rest (Mechagnome)","Passive","Six-hour long rest while inactive, motionless and conscious. No sleep required.",null,"Mechagnome");
+    if(!c.death?.dead&&!COND_INCAP.some(k=>condOn(c,k))){
+      add("Built for Success","After a D20 Test, before outcome","Confirm the test and roll a d4 to add to its total.","wowBuiltSuccess","Mechagnome");
+      if(+c.hpCur>0&&+c.hpCur<=c.hp/2&&resLeft(c,pcResources(c).find(r=>r.key==="hd"))>0)add("Emergency Fail-Safe","Reaction on becoming Bloodied","Confirm you just became Bloodied; expend one Hit Point Die to regain its roll plus Constitution modifier (at least 1 HP).","wowFailSafe","Mechagnome");
+    }
+  }
   if(azerothSpecies(c,"draenei"))add("Heroic Presence","When casting an Eredar spell","Gain Heroic Inspiration if you do not have it when casting a spell from your lineage. Once per short or long rest; an existing Inspiration does not consume the use.","wowHeroicPresence","Draenei");
   if(azerothSpecies(c,"earthen")){
     add("Earthen Resilience","Passive","Poison resistance and advantage on saves to avoid or end Poisoned.",null,"Earthen");
@@ -1599,6 +1660,10 @@ function pcAbilities(c) {
     }
   }
   for(const [name,spec] of Object.entries(SPECIES_FORMS)){
+    if(name==="Darkflight"){
+      if(speciesFormAvailable(c,name)&&(speciesFormActive(c,name)||!c.death?.dead&&!COND_INCAP.some(k=>condOn(c,k))))add(name,"Bonus action","Bestial form for 1 minute: gain twice proficiency bonus in temporary HP, +10 ft Speed and necrotic resistance. Revert as a bonus action.",spec.resource,"Worgen");
+      continue;
+    }
     if(name==="Draconic Flight (Dracthyr)"){
       if(speciesFormAvailable(c,name)&&dracthyrNatural(c)&&(speciesFormActive(c,name)||!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key))))add(name,"Bonus action","Natural form: gain a Fly Speed equal to your Speed for 10 minutes, once per long rest.",spec.resource,"Dracthyr");
       continue;
@@ -2350,6 +2415,27 @@ function tomeBiteAttack(c,label){
   return "Bite attack: "+(result.fail?"automatic failure":result.total)+". Resolve the attack against the target's AC, then use the Bite damage roll on the sheet.";
 }
 const ACT = {
+  "Bouncy":{kind:"instant",dialog:c=>wowDamageDialog(c,"fall")},
+
+  "Quaking Palm":{kind:"instant",choices:[["hit","Confirm melee hit on your turn"]],use:()=>"Your movement does not provoke opportunity attacks from that creature until this turn ends."},
+  "Goring Rush":{kind:"instant",choices:[["dash","Confirm Dash and 20 ft movement on your turn"]],use:()=>"Make one Unarmed Strike as a bonus action; use the Attacks panel."},
+  "Hammering Horns":{kind:"instant",choices:[["hit","Confirm melee Attack-action hit within 5 ft"]],use:c=>"Resolve Shove (DC "+(8+c.prof+c.mods.str)+"); push up to 10 feet or use the normal prone option."},
+  "War Stomp":{kind:"instant",choices:[["grounded","Confirm eligible Attack action, grounded and not prone"]],use:c=>"Chosen creatures within 5 ft: Constitution save DC "+wowTaurenDC(c)+" or Stunned until end of your turn."},
+  "Highmountain Charge":{kind:"instant",choices:[["charge","Confirm action and movement path"]],use:c=>"Move up to your Speed through creatures without opportunity attacks. Eligible creatures save Strength DC "+wowTaurenDC(c)+" or take "+Math.max(0,c.prof+c.mods.str)+" bludgeoning and fall Prone."},
+  "Darkspear Dash":{kind:"instant",choices:[["dash","Confirm Dash action"]],use:()=>"Ignore extra movement cost from ice, rubble, snow and undergrowth until the end of this turn."},
+  "Resolve Zandalari Inspiration":{kind:"instant",choices:[["end","Confirm end of turn"]],use:c=>{delete c.wowZandalariPending;c.heroicInspiration=true;return "Heroic Inspiration gained (if already held, adjudicate the extra inspiration at the table)."}},
+  "Record external first damage":{kind:"instant",dialog:c=>wowDamageDialog(c,"nose")},
+  "Record Vulpera initiative":{kind:"instant",choices:[["roll","Confirm a new initiative roll"]],use:c=>{wowInitiative(c);return "Nose for Trouble ready for the first incoming damage."}},
+  "Use Instinctual Shift":{kind:"instant",choices:[["confirm","Confirm initiative-triggered transformation"]],use:c=>actRun(c,"Darkflight")},
+  "Darkflight movement":{kind:"instant",choices:[["end","Confirm eligible nearby creature ended its turn"]],use:()=>"Move up to 10 feet without provoking opportunity attacks; confirm movement and reaction at the table."},
+  "Darkflight":{kind:"toggle",start:c=>{delete c.wowShiftInitiative;giveTemp(c,2*c.prof);return startSpeciesForm(c,"Darkflight")+" Temporary HP offered: "+2*c.prof+"."},fx:c=>speciesFormActive(c,"Darkflight")?{speed:[10,"Darkflight"],res:["necrotic"],notes:["Darkflight: reactive movement available."]}:{}},
+
+  "Nimble Escape":{kind:"instant",choices:[["hide","Hide"],["disengage","Disengage"]],use:(c,ch)=>ch==="hide"?"Resolve the Hide action and Stealth check as a bonus action.":"Disengage as a bonus action; adjudicate movement this turn."},
+  "Fury of the Small":{kind:"instant",choices:[["confirm","Confirm damaging a larger creature"]],use:c=>{c.wowFuryTurn=true;return "Add "+c.prof+" damage of the triggering type."}},
+  "Reset Fury turn":{kind:"instant",choices:[["confirm","Confirm new turn"]],use:c=>{delete c.wowFuryTurn;return "Fury of the Small turn restriction reset."}},
+  "Built for Success":{kind:"instant",choices:[["confirm","Confirm D20 Test before outcome"]],use:c=>{const n=rollDice("1d4").total;rollLog(c,{label:"Built for Success",total:n,note:"Add to the triggering D20 Test."});return "Add "+n+" to the triggering test."}},
+  "Emergency Fail-Safe":{kind:"instant",choices:[["confirm","Confirm newly Bloodied and reaction"]],use:c=>{c.used.hd=(+c.used.hd||0)+1;const n=Math.max(1,rollDice("1d"+c.hd).total+c.mods.con);return "Emergency Fail-Safe: healed "+healSelf(c,n)+" HP."}},
+
   [REVISED_SHIFT]:{kind:"toggle",start:revisedShift,fx:revisedShiftEffects},
   "Azerite Surge":{kind:"instant",choices:[["confirm","Confirm replacing one attack on your turn"]],use:c=>{
     const heal=rollDice(azeriteDice(c)).total,damage=rollDice(azeriteDice(c)).total,dc=8+c.prof+c.mods.con;
@@ -2901,7 +2987,7 @@ const ACT = {
   "Adrenaline Rush": { kind: "instant", use: c => { giveTemp(c, c.prof); return `Adrenaline Rush: Dash as a bonus action and gain ${c.prof} temporary hit points.`; } },
   "Giant Ancestry": { kind:"instant",use:giantBoonUse },
   "Stonecunning":{kind:"toggle",start:c=>startSpeciesForm(c,"Stonecunning"),fx:()=>({notes:["Stonecunning: 60 ft Tremorsense whenever you are on or touching natural or worked stone. Confirm surface at the table."]})},
-  "Heroic Inspiration":{kind:"instant",use:c=>{if(!c.heroicInspiration)return "No Heroic Inspiration available.";delete c.heroicInspiration;return "Heroic Inspiration spent: immediately reroll the chosen die and use the new result.";}}
+  "Heroic Inspiration":{kind:"instant",use:c=>{if(!c.heroicInspiration)return "No Heroic Inspiration available.";delete c.heroicInspiration;const recovery=wowLineage(c,"troll")==="Amani Troll"&&(+c.used?.hd||0)>0;if(recovery)c.used.hd--;return "Heroic Inspiration spent: immediately reroll the chosen die and use the new result."+(recovery?" Amani: one Hit Die recovered.":"");}}
 };
 // spend a recovery on the highest spent slots that fit (5th level at most)
 function slotRecover(c, budget, label) {
@@ -2915,6 +3001,7 @@ const actChoices = (c, S) => typeof S.choices === "function" ? S.choices(c) : S.
 // everything active right now, merged into one set of effects
 function pcFx(c) {
   const F = { ac: [], acMin: null, acUnarm: [], speed: [], mult: 1, fly: null, climb: null, swim: null, res: new Set(), atk: [], attacks: [], notes: [], on: [], form: null };
+  if(wowLineage(c,"tauren")==="Taunka")F.res.add("cold");
   if(ravenQueenBlessingActive(c)){
     for(const type of [...DMG_LIST,"force"])F.res.add(type);
     F.notes.push("Blessing of the Raven Queen makes you look ghostly and grants resistance to all damage until your next turn starts.");
@@ -3031,7 +3118,7 @@ function actApply(targetId, amount, kind, options={}) {
     if (kind === "temp") { const gained=giveTemp(p,amount);pcPersist();return gained?`${p.name} has ${amount} temporary hit points.`:`${p.name} keeps their ${+p.hpTemp||0} temporary hit points (they don't stack).`; }
     const ward=arcaneWardAbsorb(p,amount);
     const blessing=options.rolledDamage&&ward.left>0&&ravenQueenBlessingActive(p);
-    const damage=blessing?Math.floor(ward.left/2):ward.left;
+    const damage=wowNoseDamage(p,blessing?Math.floor(ward.left/2):ward.left);
     let left = damage; const tmp = +p.hpTemp || 0; if (tmp) { const use = Math.min(tmp, left); p.hpTemp = tmp - use || ""; left -= use; }
     if(!+p.hpTemp)endSymbioticEntity(p);
     p.hpCur = Math.max(0, cur - left); const dn = pcDamaged(p, damage, cur === 0, Math.max(0,left-cur)); pcPersist(); return `${p.name} takes ${damage} damage${blessing?" after Raven Queen resistance":""}${ward.absorbed?` (${ward.absorbed} absorbed by Arcane Ward)`:""} (${p.hpCur}/${max}${+p.hpTemp ? `, ${p.hpTemp} temp left` : ""}).${dn.length ? " " + dn.map(cap1).join(". ") + "." : ""}`;
@@ -3071,7 +3158,19 @@ function rthwBiteDialog(c){
 function dracthyrGlideDialog(c){
   ACTX.c=c;actDialog(`<h3 id="actTitle">Gliding Wings</h3><label>Fall distance in feet<input id="wowFallFeet" type="number" min="0" step="any" value="30"></label><p class="hint">Confirm fall distance, natural form and ability to act. This calculates movement and effective distance only.</p><div class="row"><button class="btn" type="button" data-actclose>Close</button><button class="btn primary" type="button" data-wow-glide>Calculate</button></div><p role="status" data-wow-glide-result></p>`);
 }
+function wowDamageDialog(c,mode){
+  ACTX.c=c;ACTX.wowDamageMode=mode;
+  actDialog(`<h3 id="actTitle">${mode==="fall"?"Bouncy":"Nose for Trouble"}</h3><label>Incoming damage<input id="wowDamageAmount" type="number" min="1" step="1" value="10"></label><p class="hint">${mode==="fall"?"Only bludgeoning damage from falling. Calculate before applying damage.":"Only for external damage. Confirming consumes the first-damage reduction."}</p><button class="btn" type="button" data-actclose>Close</button> <button class="btn primary" type="button" data-wow-damage-calc>Calculate</button><p role="status" data-wow-damage-result></p>`);
+}
 function actDialogClick(e) {
+  if(e.target.closest("[data-wow-damage-calc]")){
+    const n=Number($("#wowDamageAmount").value),c=ACTX.c,fall=ACTX.wowDamageMode==="fall";
+    if(!Number.isInteger(n)||n<1||(!fall&&!c.wowNoseReady)){$("[data-wow-damage-result]").textContent="Enter positive damage and confirm the feature is available.";return;}
+    const adjusted=fall?wowFallDamage(c,n):wowNoseDamage(c,n);
+    $("[data-wow-damage-result]").textContent="Apply "+adjusted+" damage after the feature.";
+    if(!fall){pcPersist();e.target.closest("[data-wow-damage-calc]").disabled=true;}
+    return;
+  }
   if(e.target.closest("[data-wow-glide]")){
     const field=$("#wowFallFeet"),r=field.value.trim()===""?null:dracthyrGlide(ACTX.c,Number(field.value));
     $("[data-wow-glide-result]").textContent=r?"Effective fall for damage: "+r.effectiveFall+" ft. Maximum horizontal movement: "+r.horizontal+" ft.":"Gliding is unavailable or the distance is invalid.";return;
@@ -3137,7 +3236,7 @@ function shortRestDialog(c) {
     <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" type="button" data-actclose style="flex:0 0 auto">Cancel</button><button class="btn primary" type="button" data-restfinish style="flex:0 0 auto" autofocus>Finish short rest</button></div>`);
 }
 function azeriteDice(c){const lv=totalLv(c);return (1+(lv>=5)+(lv>=11)+(lv>=17))+"d10";}
-function quietContemplationBonus(c,n){return azerothSpecies(c,"earthen")?Math.max(0,Math.trunc(n)||0):0;}
+function quietContemplationBonus(c,n){return azerothSpecies(c,"earthen")||azerothSpecies(c,"pandaren")?Math.max(0,Math.trunc(n)||0):0;}
 function resolveGraveHealing(c,n){
   if(!azerothSpecies(c,"forsaken")||!Number.isInteger(n)||n<0||!c.wowGravePending||n>c.wowGravePending)return 0;
   delete c.wowGravePending;return healSelf(c,n);
@@ -3151,9 +3250,9 @@ function shortRestRoll() {
   if(darakhulHungerBlocked(ACTX.c)){toast("Hunger for Flesh prevents healing. Record the recovery meal first.");return;}
   const c = ACTX.c, hd = pcResources(c).find(r => r.key === "hd"), n = clamp(parseInt($("#srN").value) || 0, 0, resLeft(c, hd)); if (!n) return;
   c.used = c.used || {}; c.used.hd = (+c.used.hd || 0) + n;
-  const rolls = Array.from({ length: n }, () => Math.max(0, 1 + Math.floor(Math.random() * c.hd) + c.mods.con)), tot = rolls.reduce((s, x) => s + x, 0), bonus=quietContemplationBonus(c,n), got = healSelf(c, tot+bonus);
+  const rolls = Array.from({ length: n }, () => wowRestDie(c,1+Math.floor(Math.random()*c.hd))), tot = rolls.reduce((s, x) => s + x, 0), bonus=quietContemplationBonus(c,n), got = healSelf(c, tot+bonus);
   const spores=mushroomRestfulSelf(c,got);
-  ACTX.log.push(`${n}d${c.hd}${c.mods.con ? ` ${sgn(c.mods.con)} each` : ""}: ${rolls.join(" + ")} = ${tot}${bonus?` + ${bonus} Quiet Contemplation`:""}, healed ${got}${spores?`, Restful Spores +${spores}`:""}`);
+  ACTX.log.push(`${n}d${c.hd}${c.mods.con ? ` ${sgn(c.mods.con)} each` : ""}: ${rolls.join(" + ")} = ${tot}${bonus?` + ${bonus} ${azerothSpecies(c,"pandaren")?"Inner Peace":"Quiet Contemplation"}`:""}, healed ${got}${spores?`, Restful Spores +${spores}`:""}`);
   pcPersist();
   const left = resLeft(c, hd);
   $("#srHp").textContent = `${c.hpCur}/${c.hp}`; $("#srHd").textContent = `${left}/${hd.max}`; $("#srLog").innerHTML = ACTX.log.map(esc).join("<br>");

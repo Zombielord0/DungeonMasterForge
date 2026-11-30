@@ -2215,6 +2215,44 @@ const { chromium } = require("playwright");
     });
     for(const row of draeneiAudit.all)for(const [key,value] of Object.entries(row))if(key!=="lineage")assert.ok(value,row.lineage+" "+key);
     assert.ok(draeneiAudit.isolated);console.log("PASS Warcraft Draenei four lineages, spell progression, resistances and Heroic Presence");
+    const wowFinalSpeciesAudit=await page.evaluate(()=>{
+      const build=(id,level=5)=>{const ed="2024",race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="reference-wow-species-"+id);return pcEnsure(generateCharacter({seed:"WOW-FINAL-SPECIES",ed,race,sub:"none",level,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      const gob=build("goblin"),h=build("haranir",1),m=build("mechagnome");
+      const fey=speciesSaveSources(gob,"wis","charmed").includes("Fey Ancestry"),nimble=actRun(gob,"Nimble Escape","disengage").includes("bonus action");
+      const fury=actRun(gob,"Fury of the Small","confirm").includes(String(gob.prof))&&gob.used.wowFurySmall===1&&!pcAbilities(gob).some(a=>a.name==="Fury of the Small");
+      actRun(gob,"Reset Fury turn","confirm");const reset=pcAbilities(gob).some(a=>a.name==="Fury of the Small");pcRest(gob,"long");
+      const skills=["Nature","Survival"].every(n=>h.skills.some(s=>s.s===n&&s.p));
+      const names=pc=>pc.prepared.filter(p=>p.sources?.some(g=>g.feature==="Haranir Magic")).map(p=>p.n).sort().join(",");
+      const magicEarly=names(h)==="Druidcraft,Thorn Whip";pcLevelTo(h,3);const magicMid=names(h)==="Druidcraft,Entangle,Thorn Whip";pcLevelTo(h,5);const magic=names(h)==="Druidcraft,Entangle,Spike Growth,Thorn Whip";
+      const mechanical=speciesSaveSources(m,"con","paralyzed").includes("Mechanical Nature")&&speciesSaveSources(m,"con","poisoned").includes("Mechanical Nature")&&!!speciesConditionProtection(m,"exhaustion","suffocation")&&!speciesConditionProtection(m,"exhaustion","other")&&m.res.includes("poison");
+      const tools=CHOICES["Mechagnome Specialized Design"].opts(m).slice(0,2).map(x=>x[0]);m.choices={...m.choices,"Mechagnome Specialized Design":tools};pcRecompute(m);
+      const copy=pcEnsure(JSON.parse(JSON.stringify(m)));const tool=tools.length===2&&tools.every(n=>profInfo(copy).tools.includes(n+" (Mechagnome Specialized Design)"));
+      const built=actRun(copy,"Built for Success","confirm").includes("Add ")&&copy.used.wowBuiltSuccess===1;
+      copy.hpCur=1;const emergency=actRun(copy,"Emergency Fail-Safe","confirm").includes("healed")&&copy.used.hd===1&&copy.used.wowFailSafe===1&&copy.hpCur>1;
+      pcRest(copy,"short");const mechRest=coreLongRestHours(copy)===6&&copy.used.wowFailSafe===0&&copy.used.wowBuiltSuccess===1;
+      const pan=build("pandaren"),taur=build("tauren"),tr=build("troll"),v=build("vulpera"),w=build("worgen");
+      const panRules=wowFallDamage(pan,11)===5&&wowFallDamage(gob,11)===11&&quietContemplationBonus(pan,3)===3&&actRun(pan,"Quaking Palm","hit").includes("until this turn ends");
+      const horns=pcAttacks(taur).some(a=>a.name==="Tauren Horns"&&a.die==="1d6"&&a.mod===taur.mods.str&&a.type==="piercing");
+      const rush=actRun(taur,"Goring Rush","dash").includes("bonus action")&&actRun(taur,"Hammering Horns","hit").includes("10 feet");
+      const ac=pcAC(taur).ac;taur.choices={...taur.choices,"Tauren Lineage":["Taunka"]};pcRecompute(taur);
+      const taunka=pcAC(taur).ac===ac+1&&pcFx(taur).res.has("cold");
+      taur.choices["Tauren Lineage"]=["Mulgore Tauren"];taur.choices["Tauren Lineage Ability"]=["Wisdom"];pcRecompute(taur);
+      const mulgore=actRun(taur,"War Stomp","grounded").includes("DC "+(8+taur.prof+taur.mods.wis))&&!pcFx(taur).res.has("cold");
+      taur.choices["Tauren Lineage"]=["Highmountain Tauren"];pcRecompute(taur);const high=actRun(taur,"Highmountain Charge","charge").includes("Prone");
+      tr.hpCur=Math.floor(tr.hp/2);const frenzy=rollState(tr,"attack","str").adv.includes("Bloodied Frenzy");tr.hpCur=tr.hp;
+      const trollHeal=wowRestDie(tr,1)===Math.max(0,tr.hd+tr.mods.con)&&!rollState(tr,"attack","str").adv.includes("Bloodied Frenzy");
+      tr.choices={...tr.choices,"Troll Lineage":["Amani Troll"]};tr.heroicInspiration=true;tr.used={...tr.used,hd:2};actRun(tr,"Heroic Inspiration");const amani=tr.used.hd===1&&!tr.heroicInspiration;
+      tr.choices["Troll Lineage"]=["Darkspear Troll"];const darkspear=actRun(tr,"Darkspear Dash","dash").includes("undergrowth");
+      tr.choices["Troll Lineage"]=["Zandalari Troll"];tr.wowZandalariPending=true;actRun(tr,"Resolve Zandalari Inspiration","end");const zandalari=tr.heroicInspiration&&!tr.wowZandalariPending;
+      wowInitiative(v);const nose=wowNoseDamage(v,8)===3&&wowNoseDamage(v,8)===8&&pcAbilities(v).some(a=>a.name==="Vulpera Nimbleness");
+      const speed=pcSpeed(w).speed;wowInitiative(w);const pending=w.wowShiftInitiative;actRun(w,"Use Instinctual Shift","confirm");
+      const shifted=speciesFormActive(w,"Darkflight")&&w.used.wowDarkflight===1&&+w.hpTemp===2*w.prof&&pcSpeed(w).speed===speed+10&&pcFx(w).res.has("necrotic");
+      const saved=pcEnsure(JSON.parse(JSON.stringify(w))),persist=speciesFormActive(saved,"Darkflight")&&pcAbilities(saved).some(a=>a.name==="Darkflight movement");
+      actRun(saved,"Darkflight");const reverted=!speciesFormActive(saved,"Darkflight")&&!pcFx(saved).res.has("necrotic");pcRest(saved,"long");
+      return {fey,nimble,fury,reset,furyRest:gob.used.wowFurySmall===0,skills,magicEarly,magicMid,magic,mechanical,tool,built,emergency,mechRest,panRules,horns,rush,taunka,mulgore,high,frenzy,trollHeal,amani,darkspear,zandalari,nose,pending,shifted,persist,reverted,worgenRest:saved.used.wowDarkflight===0};
+    });
+    for(const [key,value] of Object.entries(wowFinalSpeciesAudit))assert.ok(value,key);
+    console.log("PASS final Warcraft species Goblin Haranir Mechagnome Pandaren Tauren Troll Vulpera Worgen");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

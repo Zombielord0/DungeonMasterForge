@@ -224,7 +224,7 @@ function coreElfTrance(c){
 function tomeDormancyEligible(c){return tomeSpeciesTrait(c,"darakhul","Undead Vitality")||tomeSpeciesTrait(c,"gearforged","Construct Vitality");}
 function tomeDormant(c){return tomeDormancyEligible(c)&&!!c.tomeDormant&&!c.death?.dead;}
 function everlastingSpecies(c){return revisedRavenloftSpecies(c,"reborn")||azerothSpecies(c,"forsaken");}
-function coreLongRestHours(c){return coreElfTrance(c)||everlastingSpecies(c)?4:revisedEberronSpecies(c,"warforged")||tomeDormancyEligible(c)?6:8;}
+function coreLongRestHours(c){return coreElfTrance(c)||everlastingSpecies(c)?4:revisedEberronSpecies(c,"warforged")||azerothSpecies(c,"mechagnome")||tomeDormancyEligible(c)?6:8;}
 const LEGACY_MARK_CHECKS={
   "Mark of Warding":{feature:"Warder’s Intuition",skills:["Investigation"],tools:["Thieves' tools"]},
   "Mark of Shadow":{feature:"Cunning Intuition",skills:["Performance","Stealth"],tools:[]},
@@ -293,6 +293,34 @@ function catalogSpeciesDarkvision(entry){
 function azerothSpecies(c,id){
   const entry=PC_RACES[edOf(c)]?.[c.race]?.catalogEntry;
   return edOf(c)==="2024"&&entry?.book===true&&entry.src==="wow"&&entry.id==="reference-wow-species-"+id;
+}
+const WOW_TAUREN_LINEAGES=["Mulgore Tauren","Highmountain Tauren","Taunka"];
+const WOW_TROLL_LINEAGES=["Amani Troll","Darkspear Troll","Zandalari Troll"];
+function wowLineage(c,id){
+  const key=id==="tauren"?"Tauren Lineage":id==="troll"?"Troll Lineage":"",options=id==="tauren"?WOW_TAUREN_LINEAGES:WOW_TROLL_LINEAGES;
+  if(!key||!azerothSpecies(c,id))return "";
+  const choice=choiceOf(c,key)[0];return options.includes(choice)?choice:"";
+}
+function wowTaurenDC(c){
+  const ab=({Strength:"str",Constitution:"con",Wisdom:"wis"})[choiceOf(c,"Tauren Lineage Ability")[0]]||"str";
+  return 8+c.prof+c.mods[ab];
+}
+function wowBloodied(c){return Number(c.hpCur)>0&&Number(c.hpCur)<=Number(c.hp)/2;}
+function wowFallDamage(c,amount){
+  const n=Math.max(0,Math.trunc(Number(amount)||0));return azerothSpecies(c,"pandaren")?Math.floor(n/2):n;
+}
+function wowRestDie(c,raw){return Math.max(0,(azerothSpecies(c,"troll")?c.hd:raw)+c.mods.con);}
+function wowNoseDamage(c,amount){
+  const n=Math.max(0,Math.trunc(Number(amount)||0));
+  if(!azerothSpecies(c,"vulpera")||!c.wowNoseReady||!n)return n;
+  delete c.wowNoseReady;return Math.max(0,n-totalLv(c));
+}
+function wowInitiative(c){
+  if(azerothSpecies(c,"vulpera"))c.wowNoseReady=true;
+  if(azerothSpecies(c,"worgen"))delete c.wowShiftInitiative;
+  if(azerothSpecies(c,"worgen")&&!speciesFormActive(c,"Darkflight")){
+    const r=pcResources(c).find(x=>x.key==="wowDarkflight");if(r&&resLeft(c,r)>0)c.wowShiftInitiative=true;
+  }
 }
 const EREDAR_LINEAGES={
   "Draenei":{res:"necrotic",track:{1:["Spare the Dying"],3:["Healing Word"],5:["Prayer of Healing"]}},
@@ -416,6 +444,8 @@ function speciesSaveSources(c,ab,context,traits=raceInfo(edOf(c),c.race,c.sub).t
   const ed=edOf(c),sources=[];
   if(context==="charmed"&&traits.includes("Fey Ancestry"))sources.push("Fey Ancestry");
   if(context==="poisoned"&&azerothSpecies(c,"earthen"))sources.push("Earthen Resilience");
+  if(["poisoned","paralyzed"].includes(context)&&azerothSpecies(c,"mechagnome"))sources.push("Mechanical Nature");
+  if(context==="charmed"&&azerothSpecies(c,"goblin")&&!sources.includes("Fey Ancestry"))sources.push("Fey Ancestry");
   if(["charmed","frightened"].includes(context)&&azerothSpecies(c,"forsaken"))sources.push("Will of the Forsaken");
   if(context==="frightened"&&traits.includes("Brave"))sources.push("Brave");
   if(["charmed","frightened"].includes(context)&&isLegacyGith(c,"Githzerai"))sources.push("Mental Discipline");
