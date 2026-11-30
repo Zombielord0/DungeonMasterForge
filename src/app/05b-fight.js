@@ -123,6 +123,34 @@ function fightOnTurn(c, e, prevTurn, prevRound) {
   if (notes.length) toast(notes.join(". ") + ".");
 }
 /* damage to a foe that's concentrating */
+const FIGHT_DAMAGE_TYPES = ["acid","bludgeoning","cold","fire","force","lightning","necrotic","piercing","poison","psychic","radiant","slashing","thunder"];
+// Only unqualified stat-block lists are machine-resolved. Anything else needs the DM's final amount.
+function fightDefenseTypes(value) {
+  const parts=Array.isArray(value)?value:[value??""];
+  if(parts.some(x=>typeof x!=="string"))return null;
+  const names=parts.flatMap(x=>x.toLowerCase().trim().split(/[,;]|\band\b/)).map(x=>x.trim()).filter(x=>x&&x!=="—"&&x!=="-"&&x!=="none");
+  return names.every(x=>FIGHT_DAMAGE_TYPES.includes(x))?new Set(names):null;
+}
+function fightTypedFoeDamage(mon, amount, type) {
+  if(!Number.isSafeInteger(amount)||amount<0)return null;
+  if(!type)return amount; // existing manual entry is already adjusted
+  if(!mon||!FIGHT_DAMAGE_TYPES.includes(type))return null;
+  const immunity=fightDefenseTypes(mon.imm),resistance=fightDefenseTypes(mon.res),vulnerability=fightDefenseTypes(mon.vul);
+  if(!immunity||!resistance||!vulnerability)return null;
+  if(immunity.has(type))return 0;
+  let n=resistance.has(type)?Math.floor(amount/2):amount;
+  if(vulnerability.has(type))n*=2;
+  return Number.isSafeInteger(n)?n:null;
+}
+// All encounter foe damage, including spell/ability dialogs, uses the same encounter hooks.
+function fightApplyFoeDamage(c,e,m,amount) {
+  if(!Number.isSafeInteger(amount)||amount<=0)return false;
+  m.hp=Math.max(0,m.hp-amount);
+  bossPhase(e);
+  fightOnFoeDamage(c,e,m,amount);
+  return true;
+}
+
 function fightOnFoeDamage(c, e, m, amount) {
   if (!m.conc || !Number.isFinite(+amount) || +amount <= 0) return;
   if (m.hp <= 0) { fightEndCast(c, e, m.conc.castId, `${m.name} is down`); return; }
@@ -232,7 +260,7 @@ function fightRowHTML(c, e, w, turnKey) {
   else if (w.pc) { max = +w.pc.hp || 0; hp = fightCharacterHP(w.pc); ac = w.pc.ac; conc = w.pc.conc && w.pc.conc.spell; const D = w.pc.death || {}; if (hp === 0) extra = `<span class="fight-chip down">${D.dead ? "Dead" : D.stable ? "Stable" : `Dying ${+D.s || 0}✓ ${+D.f || 0}✗`}</span>`; }
   const pct = max ? Math.max(0, Math.min(100, Math.round(hp / max * 100))) : 0;
   const quick = `<select data-fqk="${esc(w.key)}" aria-label="Add a condition to ${esc(w.name)}"><option value="">+ Condition</option>${fightConds().map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select>`;
-  const dmg = w.t === "foe" ? `<div class="fight-dmg"><input type="number" min="0" data-amt="${esc(w.m.id)}" placeholder="0" aria-label="Amount for ${esc(w.name)}"><button class="btn sm danger" type="button" data-ea="dmg" data-eid="${esc(e.id)}" data-mid="${esc(w.m.id)}" title="Damage">−</button><button class="btn sm" type="button" data-ea="heal" data-eid="${esc(e.id)}" data-mid="${esc(w.m.id)}" title="Heal">+</button></div>`
+  const dmg = w.t === "foe" ? `<select data-fdamage-type="${esc(w.m.id)}" aria-label="Damage type for ${esc(w.name)}" style="max-width:100%"><option value="">Final damage (manual)</option>${FIGHT_DAMAGE_TYPES.map(type=>`<option value="${type}">${cap1(type)}</option>`).join("")}</select><div class="fight-dmg"><input type="number" min="0" data-amt="${esc(w.m.id)}" placeholder="0" aria-label="Amount for ${esc(w.name)}"><button class="btn sm danger" type="button" data-ea="dmg" data-eid="${esc(e.id)}" data-mid="${esc(w.m.id)}" title="Damage">−</button><button class="btn sm" type="button" data-ea="heal" data-eid="${esc(e.id)}" data-mid="${esc(w.m.id)}" title="Heal">+</button></div>`
     : w.pc ? `<div class="fight-dmg"><input type="number" min="0" data-pgamt="${esc(w.pc.id)}" placeholder="0" aria-label="Amount for ${esc(w.name)}"><button class="btn sm danger" type="button" data-pg="damage" data-pc="${esc(w.pc.id)}" title="Damage">−</button><button class="btn sm" type="button" data-pg="heal" data-pc="${esc(w.pc.id)}" title="Heal">+</button></div>` : "";
   return `<div class="fight-row ${w.t} ${turnKey === w.key ? "cur" : ""} ${FIGHT.sel === w.key ? "sel" : ""} ${hp <= 0 && max ? "down" : ""}">
     <div class="fight-init">${w.init === null ? "–" : w.init}</div>
@@ -326,7 +354,8 @@ function fightRender({ keepAmounts = false } = {}) {
   const featuresOpen = keepSel && $("#fightDetails .fight-features")?.open;
   const amountKey = input => input.dataset.amt ? "foe:" + input.dataset.amt : "pc:" + input.dataset.pgamt;
   const amountSelector = "input[data-amt], input[data-pgamt]";
-  const amounts = keepAmounts ? new Map($$(amountSelector, box).map(input => [amountKey(input), input.value])) : null;
+  const amounts = keepAmounts ? new Map($(amountSelector, box).map(input => [amountKey(input), input.value])) : null;
+  const damageTypes = keepAmounts ? new Map($("select[data-fdamage-type]",box).map(input=>[input.dataset.fdamageType,input.value])) : null;
   box.innerHTML = `<div class="fight-top"><b>⚔ ${esc(e.name)}</b><span class="muted">${e.round ? `Round ${e.round}` : "Not started"}</span><span class="sp"></span>
       ${rolled ? "" : `<button class="btn sm primary" type="button" data-ea="roll" data-eid="${esc(e.id)}">🎲 Roll enemy initiative</button>`}
       <button class="btn sm" type="button" data-ea="tv" data-eid="${esc(e.id)}">${HOST.enc && HOST.enc.eid === e.id ? "📺 Off TV" : "📺 Show on TV"}</button>
@@ -349,7 +378,8 @@ function fightRender({ keepAmounts = false } = {}) {
   fightFormUpdate(c, e);
   if (featuresOpen && $("#fightDetails .fight-features")) $("#fightDetails .fight-features").open = true;
   if (detailsScroll) $("#fightDetails").scrollTop = detailsScroll;
-  if (amounts) for (const input of $$(amountSelector, box)) input.value = amounts.get(amountKey(input)) ?? "";
+  if (amounts) for (const input of $(amountSelector, box)) input.value = amounts.get(amountKey(input)) ?? "";
+  if(damageTypes)for(const input of $("select[data-fdamage-type]",box))input.value=damageTypes.get(input.dataset.fdamageType)??"";
 }
 function fightFormUpdate(c, e) {
   const caster = $("#fcCaster")?.value || "", dl = $("#fcSpellList"); if (!dl) return;

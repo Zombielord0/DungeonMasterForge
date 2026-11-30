@@ -3439,7 +3439,11 @@ function actApply(targetId, amount, kind, options={}) {
   }
   const k = Store.get(a), e = k && (k.encounters || []).find(x => x.id === b), m = e && e.enemies.find(x => x.id === d);
   if (!m||!fungalZombiePresent(m,e)) return "That creature is gone.";
-  if (kind === "damage") m.hp = Math.max(0, m.hp - amount); else m.hp=Math.max(m.hp,Math.min(options.halfHpCap?Math.floor(m.max/2):m.max,m.hp+Math.max(0,amount)));
+  if (kind === "damage") {
+    if(!Number.isSafeInteger(amount)||amount<0)return "Enter nonnegative whole damage.";
+    const before=combatSnapshot(e), concentrationBefore=combatConcentrationSnapshot(k,e);
+    if(fightApplyFoeDamage(k,e,m,amount))combatRecord(e,before,m.name+" took "+amount+" damage",concentrationBefore,k);
+  } else m.hp=Math.max(m.hp,Math.min(options.halfHpCap?Math.floor(m.max/2):m.max,m.hp+Math.max(0,amount)));
   Store.save(k);
   return kind === "damage" ? `${m.name} takes ${amount} damage (${m.hp}/${m.max}).${m.hp === 0 ? ` ${m.name} is down.` : ""}` : `${m.name} regains hit points (${m.hp}/${m.max}).`;
 }

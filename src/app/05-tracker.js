@@ -1472,6 +1472,7 @@ async function encClick(ev) {
   }
   const m = e.enemies.find(x => x.id === b.dataset.mid);
   let before = ["dmg", "heal", "roll", "next"].includes(a) ? combatSnapshot(e) : null;
+  const damageBefore=a==="dmg"?combatConcentrationSnapshot(c,e):null;
   if (a === "undo") { combatUndo(c, e); Store.save(c); rerenderEnc(c, e); return; }
   if (a === "fungalSlam" || a === "fungalDamage") {
     if(m?.fungal&&fungalZombiePresent(m,e)){
@@ -1482,9 +1483,15 @@ async function encClick(ev) {
   }
   if (a === "dmg" || a === "heal") {
     const inp = (b.closest("#fightWin") || document).querySelector(`[data-amt="${b.dataset.mid}"]`); const v = Math.abs(parseInt(inp && inp.value) || 0); if (!m || !v) return;
-    m.hp = a === "dmg" ? Math.max(0, m.hp - v) : Math.min(m.max, m.hp + v);
-    if (a === "dmg" && m.hp === 0) toast(`${m.name} is down${m.fungal?". Check Undead Fortitude if the damage qualifies.":""}`);
-    if (a === "dmg") { bossPhase(e); fightOnFoeDamage(c, e, m, v); }
+    if (a === "dmg") {
+      const type=b.closest(".fight-row")?.querySelector("[data-fdamage-type]")?.value||"";
+      const amount=fightTypedFoeDamage(type?fightMonster(m,c)?.mon:null,v,type);
+      if(amount===null){toast("Defense or damage type needs DM adjudication. Select Final damage (manual) and enter the adjusted amount.");return;}
+      if(amount===0){toast(m.name+" takes no damage after defenses.");return;}
+      fightApplyFoeDamage(c,e,m,amount);
+      if(amount!==v)toast(m.name+" takes "+amount+" "+type+" damage after defenses ("+v+" before).");
+      if(m.hp===0)toast(`${m.name} is down${m.fungal?". Check Undead Fortitude if the damage qualifies.":""}`);
+    } else m.hp=Math.min(m.max,m.hp+v);
   } else if (a === "delMon") { e.enemies = e.enemies.filter(x => x !== m); if (e.turn === b.dataset.mid) e.turn = null; refreshHostedTokens(); }
   else if (a === "addMon") {
     const nm = document.querySelector(`[data-addsel="${e.id}"]`).value, n = clamp(parseInt(document.querySelector(`[data-addn="${e.id}"]`).value) || 1, 1, 20);
@@ -1535,7 +1542,7 @@ async function encClick(ev) {
     const label = a === "dmg" ? `${m.name} took ${hpBefore - m.hp} damage`
       : a === "heal" ? `${m.name} regained ${m.hp - hpBefore} HP`
       : a === "roll" ? "Rolled enemy initiative" : a === "next" ? `Advanced turn · Round ${e.round}` : "Reset encounter";
-    combatRecord(e, before, label);
+    combatRecord(e, before, label,damageBefore,c);
   }
   Store.save(c); rerenderEnc(c, e);
 }
