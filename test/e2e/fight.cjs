@@ -263,6 +263,32 @@ const W = "#fightWin";
     check("Raven Queen resistance ends at the Shadar-kai’s next initiative turn",!await wardActive());
     await p.click(W+' [data-ea="undo"]');
     check("Undo restores resistance when it restores the previous turn",await wardActive());
+    const editionChecks = await p.evaluate(() => {
+      spLoad();
+      const old = SP.data["2014"], revised = SP.data["2024"];
+      const name = "Phase Six Test Spell";
+      const spell = { n: name, d: "The target makes a Wisdom saving throw.", sv: "wis", du: "1 minute", co: 1 };
+      const legacyFoe = { t: "foe", m: { stat: "Owlbear", statEdition: "2014" } };
+      const c = { sourceRules: { edition: "2024", books: [], homebrew: false } };
+      try {
+        old.push(spell, { ...spell, n: "Phase Six Pending", pend: true }, { ...spell, n: "Phase Six Book", src: "test-book" });
+        const valid = fightSpellInfo(name, "2014", null);
+        const checks = [
+          fightCasterEdition(c, legacyFoe) === "2014",
+          valid?.ab === "wis" && valid.rounds === 10 && valid.conc,
+          fightSpellInfo(name, "2024", null) === null,
+          fightSpellInfo("Phase Six Pending", "2014", null) === null,
+          fightSpellInfo("Phase Six Book", "2014", normalizeSourceRules(c.sourceRules)) === null,
+          !fightSpellsAll("2024", null).includes(name)
+        ];
+        old.push({ ...spell, src: "test-book" });
+        checks.push(fightSpellInfo(name, "2014", null) === null);
+        return checks;
+      } finally {
+        for (let i = old.length - 1; i >= 0; i--) if (old[i].n.startsWith("Phase Six ")) old.splice(i, 1);
+      }
+    });
+    check("monster spell lookup respects caster edition, eligibility and ambiguous printings", editionChecks.every(Boolean), JSON.stringify(editionChecks));
     check("no page errors", !errs.length, errs.join(" | "));
     await ctx.close();
 
