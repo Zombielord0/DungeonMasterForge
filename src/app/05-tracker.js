@@ -1520,6 +1520,13 @@ async function encClick(ev) {
   let before = ["dmg", "heal", "roll", "next", "summonEnd"].includes(a) ? combatSnapshot(e) : null;
   const damageBefore=["dmg","heal"].includes(a)?combatConcentrationSnapshot(c,e,m?.summoned?.companion?m.summoned.pcId:null):null;
   if (a === "undo") { combatUndo(c, e); Store.save(c); rerenderEnc(c, e); return; }
+  if(a==="companionFightRoll"){
+    if(!m?.summoned?.companion||!encounterCreaturePresent(m,e,c))return;
+    const link=encounterCompanionState(m,c),op=b.dataset.companionRoll;
+    if(!link||!(/^(attack|damage)(:\d+)?$/.test(op)))return;
+    const result=companionRoll(link.pc,link.key,op);
+    toast(typeof result==="string"?result:result?.msg||"Resolve the roll manually.");return;
+  }
   if(a==="summonRoll"){
     if(!m?.summoned||!encounterCreaturePresent(m,e,c))return;
     const result=summonEncounterRoll(m,b.dataset.summonRoll);
@@ -1528,7 +1535,7 @@ async function encClick(ev) {
   }
   if(a==="summonEnd"){
     if(!m?.summoned||!encounterCreaturePresent(m,e,c))return;
-    m.summoned.ended=true;combatRecord(e,before,"Ended summon "+m.name);Store.save(c);rerenderEnc(c,e);return;
+    m.summoned.ended=true;combatRecord(e,before,(m.summoned.companion?"Unlinked companion ":"Ended summon ")+m.name);Store.save(c);rerenderEnc(c,e);return;
   }
   if (a === "fungalSlam" || a === "fungalDamage") {
     if(m?.fungal&&fungalZombiePresent(m,e)){
