@@ -50,7 +50,9 @@ function dynamicMonsterStats(contract, inputs={}) {
   }
   if (contract.kind!=="class" || !integer(inputs.classLevel,1,20) ||
       (contract.pb&&!integer(inputs.pb,2,6)) || (contract.int&&!integer(inputs.intMod,-5,10))) return null;
-  return {ac:contract.ac+(contract.pb?inputs.pb:0),hp:Math.max(1,contract.hp+contract.scale*inputs.classLevel+(contract.int?inputs.intMod:0)),hd:contract.hd?inputs.classLevel+"d"+contract.hd:null};
+  const hp=contract.hp+contract.scale*inputs.classLevel+(contract.int?inputs.intMod:0);
+  if(hp<1)return null; // Do not invent a minimum that the source metadata does not specify.
+  return {ac:contract.ac+(contract.pb?inputs.pb:0),hp,hd:contract.hd?inputs.classLevel+"d"+contract.hd:null};
 }
 function dynamicMonsterReferenceHTML(entry) {
   const c=dynamicMonsterReference(entry); if(!c) return "";
