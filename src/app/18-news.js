@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-fixed-track-spells", date: "2026-11-29", title: "More precise fixed spell grants", go: "roster", items: [
+    "Fixed subclass, Circle of the Land, Artificer specialist, lineage and selected feat spell grants now retain indexed spell source and level where verified.",
+    "Incomplete indexed spells remain subject to the existing rules-completeness gate. Choice-dependent and unresolved source bindings remain under review."] },
   { id: "2026-11-29-phase7-revised-powerful-staffs", date: "2026-11-29", title: "Revised powerful staff rules", go: "roster", items: [
     "The 2024 Staff of Power and Staff of the Magi have restored spell tables, multi-dice recharge, attunement requirements and final-charge recovery.",
     "Revised Retributive Strike descriptions retain their own damage multipliers; legacy Power Strike is not added to the 2024 Staff of Power. Explosion and absorption effects remain table-resolved."] },
