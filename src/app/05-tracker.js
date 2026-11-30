@@ -1242,13 +1242,13 @@ function renderEncounters(c) {
   if (orphans.length || !c.chapters.length) h += group(null, orphans, 0) + (c.chapters.length ? "" : `<button class="btn sm" data-ea="addEnc" data-ch="">+ Add encounter</button>`);
   return h;
 }
-const COMBAT_FIELDS = ["hp", "init", "cond", "conds", "conc", "fungal"];
+const COMBAT_FIELDS = ["hp", "init", "cond", "conds", "conc", "fungal", "legendaryResistanceUsed"];
 const ENCOUNTER_STATE_FIELDS = ["status", "round", "turn", "pcInit", "prompts", "casts", "bossKit", "shadarBlessingEnds"];
 const combatCopy = v => v === undefined ? null : JSON.parse(JSON.stringify(v));
 function combatSnapshot(e) {
   return {
     state: Object.fromEntries(ENCOUNTER_STATE_FIELDS.map(key => [key, key === "pcInit" ? { ...e.pcInit } : combatCopy(e[key])])),
-    enemies: e.enemies.map(m => ({ id: m.id, hp: m.hp, init: m.init ?? "", cond: m.cond ?? "", conds: combatCopy(m.conds || []), conc: combatCopy(m.conc), fungal: combatCopy(m.fungal) }))
+    enemies: e.enemies.map(m => ({ id: m.id, hp: m.hp, init: m.init ?? "", cond: m.cond ?? "", conds: combatCopy(m.conds || []), conc: combatCopy(m.conc), fungal: combatCopy(m.fungal), legendaryResistanceUsed:combatCopy(m.legendaryResistanceUsed) }))
   };
 }
 function combatHistory(e) {

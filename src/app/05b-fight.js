@@ -100,6 +100,31 @@ function fightSync(c, e) {
 }
 
 /* ---- Next turn: end-of-turn and start-of-turn saves, conditions that end by themselves ---- */
+// A configured boss owns exactly one resistance pool. Other foes use their exact stat printing.
+function fightLegendaryResistance(c,e,w){
+  if(w?.t!=="foe"||!(w.m.hp>0))return null;
+  const boss=e.bossKit;
+  if(boss?.config?.owner&&boss.config.owner===w.m.id){
+    const max=boss.config.resistance,left=boss.state?.resistance;
+    return Number.isSafeInteger(max)&&max>0&&Number.isSafeInteger(left)&&left>=0&&left<=max?{max,left,boss:true}:null;
+  }
+  const mon=fightMonster(w.m,c)?.mon;
+  if(!mon||monsterReferenceOnly(mon))return null;
+  const traits=(mon.traits||[]).filter(x=>Array.isArray(x)&&typeof x[0]==="string"&&/^Legendary Resistance\b/i.test(x[0]));
+  if(traits.length!==1)return null;
+  const match=/^Legendary Resistance\s*\((\d+)\s*\/\s*Day(?:,\s*or\s*\d+\s*\/\s*Day in Lair)?\)\.?$/i.exec(traits[0][0].trim());
+  const max=match?Number(match[1]):0,used=w.m.legendaryResistanceUsed??0;
+  if(!Number.isSafeInteger(max)||max<1||max>20||!Number.isSafeInteger(used)||used<0||used>max)return null;
+  return {max,left:max-used,boss:false};
+}
+function fightSpendLegendaryResistance(c,e,w){
+  const pool=fightLegendaryResistance(c,e,w);
+  if(!pool||pool.left<=0)return false;
+  if(pool.boss)e.bossKit.state.resistance--;
+  else w.m.legendaryResistanceUsed=pool.max-pool.left+1;
+  return true;
+}
+
 // Previewing a save does not spend resources or alter character sheets. DM confirms the outcome.
 function fightSaveSpec(c,e,p){
   const w=fightWho(c,e,p.who);if(!w)return null;
@@ -236,7 +261,7 @@ function fightReset(c, e) {
     for (const cd of [...fightCondList(e, w)]) fightRemoveCond(c, e, w, cd.id);
     if(w.pc)endEncounterRavenQueenBlessing(c,e,w.pc);
   }
-  e.enemies.forEach(m => { m.conds = []; m.conc = null; }); e.prompts = []; e.casts = {};
+  e.enemies.forEach(m => { m.conds = []; m.conc = null; delete m.legendaryResistanceUsed; }); e.prompts = []; e.casts = {};
   if(e.bossKit)e.bossKit=bossFresh(e.bossKit.config);
 }
 
@@ -422,6 +447,7 @@ function fightRender({ keepAmounts = false } = {}) {
   if (!all.some(w => w.key === FIGHT.sel)) FIGHT.sel = (all.find(w => w.key === turnKey) || all[0])?.key || null;
   const rolled = e.enemies.some(m => m.init !== "" && m.init !== null);
   const prompts = e.prompts || [], p0 = prompts[0], saveSpec=p0&&fightSaveSpec(c,e,p0);
+  const lr=p0&&["save","conc"].includes(p0.type)?fightLegendaryResistance(c,e,fightWho(c,e,p0.who)):null;
   const conc = Object.values(e.casts || {});
   const keepSel = FIGHT.formFor === FIGHT.sel, keep = keepSel ? Object.fromEntries(["fcCond", "fcEnds", "fcCaster", "fcSpell", "fcRounds", "fcAb", "fcDC", "fcCause", "fightMixedDamage", "fightDamageContext", "fightBypassType"].map(id => [id, $("#" + id)?.value])) : {}, keepConc = keepSel && $("#fcConc")?.checked;
   const detailsScroll = keepSel ? $("#fightDetails")?.scrollTop : 0;
@@ -441,6 +467,7 @@ function fightRender({ keepAmounts = false } = {}) {
     ${(c.party || []).length && !rolled ? `<div class="pc-init"><span class="muted">Heroes' initiative:</span>${c.party.map(p => `<label>${esc(p.name || "Hero")} <input type="number" data-ef="pcinit" data-eid="${esc(e.id)}" data-pid="${esc(p.id)}" value="${esc((e.pcInit || {})[p.id] ?? "")}"></label>`).join("")}</div>` : ""}
     ${p0 ? `<div class="fight-rem" role="status">⏳ <span>${esc(p0.text)}</span>${prompts.length > 1 ? `<span class="muted">(+${prompts.length - 1} more)</span>` : ""}<span class="sp"></span>
       ${saveSpec?`<select id="fightSaveMode" aria-label="Additional saving throw advantage or disadvantage"><option value="normal">No additional modifier</option><option value="adv">Advantage</option><option value="dis">Disadvantage</option></select><button class="btn sm" type="button" data-froll="${esc(p0.id)}">Roll save</button><span data-froll-result role="status"></span>`:""}
+${lr?`<button class="btn sm" type="button" data-fp="resist" data-fpid="${esc(p0.id)}" ${lr.left?"":"disabled"} title="Confirm this save failed and expend one use to succeed instead">Failed → Legendary Resistance (${lr.left}/${lr.max})</button>`:""}
       <button class="btn sm fight-ok" type="button" data-fp="ok" data-fpid="${esc(p0.id)}">${p0.type === "save" ? "Saved" : "Kept"}</button><button class="btn sm danger" type="button" data-fp="fail" data-fpid="${esc(p0.id)}">${p0.type === "save" ? "Failed" : "Lost"}</button></div>` : ""}
     <div class="fight-cols">
       <div class="card fight-order"><h3>Turn order</h3>${all.map(w => fightRowHTML(c, e, w, turnKey)).join("") || `<p class="muted">No one in this fight yet.</p>`}</div>
@@ -576,14 +603,16 @@ document.addEventListener("click", e => {
     const out=$("[data-froll-result]",box);
     if(out)out.textContent=result.text+". Confirm Saved / Failed (or Kept / Lost).";
     rollButton.disabled=true;
+    const resistButton=box.querySelector('[data-fp="resist"]');if(resistButton&&result.ok)resistButton.disabled=true;
     return;
   }
   const fp = e.target.closest("[data-fp]");
   if (fp) {
     const p = (en.prompts || [])[0]; if (!p||p.id!==fp.dataset.fpid) {fightRender();return;}
-    const before = combatSnapshot(en), ok = fp.dataset.fp === "ok", w = fightWho(c, en, p.who);
+    const before = combatSnapshot(en), resist=fp.dataset.fp==="resist", ok = fp.dataset.fp === "ok"||resist, w = fightWho(c, en, p.who);
     if(p.type==="pcconc"&&(!w?.pc||pendingConcentrationChecks(w.pc)[0]?.id!==p.checkId)){fightRender();return;}
     const concentrationBefore=combatConcentrationSnapshot(c,en);
+    if(resist&&(!["save","conc"].includes(p.type)||!fightSpendLegendaryResistance(c,en,w))){toast("Legendary Resistance is unavailable.");return;}
     en.prompts = en.prompts.slice(1);
     if (p.type === "save" && ok && w) { const cd = fightRemoveCond(c, en, w, p.condId); if (cd) toast(`${w.name} is no longer ${fightCondLabel(cd.k)}.`); }
     if (p.type === "conc" && !ok) fightEndCast(c, en, p.castId, `${w ? w.name : "the caster"} lost concentration`);
@@ -595,7 +624,7 @@ document.addEventListener("click", e => {
       }
       fightSync(c,en);
     }
-    combatRecord(en, before, `${w ? w.name : "Someone"}: ${p.type === "save" ? (ok ? "saved" : "failed the save") : ok ? "kept concentration" : "lost concentration"}`,concentrationBefore,c);
+    combatRecord(en, before, `${w ? w.name : "Someone"}: ${resist?"used Legendary Resistance to succeed":p.type === "save" ? (ok ? "saved" : "failed the save") : ok ? "kept concentration" : "lost concentration"}`,concentrationBefore,c);
     Store.save(c); rerenderEnc(c, en); fightRender(); return;
   }
   if (e.target.id === "fcAdd") {
