@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-phase7-revised-staff-tables", date: "2026-11-29", title: "Corrected revised staff spell tables", go: "roster", items: [
+    "Revised Staff of Fire, Frost, Healing and Swarming Insects now show corrected spell lists, class attunement requirements and charge costs from the official SRD.",
+    "Record charge use, dawn recovery and final-charge destruction in Item details. Spell effects remain table-resolved."] },
   { id: "2026-11-29-dynamic-monster-reference", date: "2026-11-29", title: "Summoned creature stat previews", go: "compendium", items: [
     "Twenty legacy summoned-creature and companion references now offer a scaling calculator for armor class, maximum HP and listed Hit Dice.",
     "Choose the applicable spell or class level and required form or modifier. These are reference calculations, not complete playable stat blocks."] },

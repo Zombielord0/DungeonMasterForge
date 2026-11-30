@@ -72,16 +72,32 @@ export function addSrdAccessoryChargeContracts(items){
 
 // Phase 7: only intact edition-specific SRD archive records.
 // A once-per-dawn ability uses a single-use pool; at-will spells cost zero.
+
+// SRD 5.2.1, pp. 245–246, Wizards of the Coast LLC (CC BY 4.0).
+// https://media.dndbeyond.com/compendium-images/srd/5.2/SRD_CC_v5.2.1.pdf
+// Restore cross-column OCR errors in canonical revised records; preserve catalog IDs.
+const revisedStaffRules={
+ "Staff of Fire":{att:"Required by a Druid, Sorcerer, Warlock, or Wizard",page:245,marker:"Resistance to Fire",prefix:"Holding the staff grants Resistance to Fire damage.",end:"it crumbles to cinders"},
+ "Staff of Frost":{att:"Required by a Druid, Sorcerer, Warlock, or Wizard",page:245,marker:"Resistance to Cold",prefix:"Holding the staff grants Resistance to Cold damage.",end:"it turns to water"},
+ "Staff of Healing":{att:"Required by a Bard, Cleric, or Druid",page:245,marker:"Lesser Restoration",prefix:"",end:"it disappears in a flash of light"},
+ "Staff of Swarming Insects":{att:"Required by a Bard, Cleric, Druid, Sorcerer, Warlock, or Wizard",page:246,marker:"Insect Plague",prefix:"**Insect Cloud.** Holding the staff, take a Magic action and spend one charge to surround yourself with harmless flying insects in a 30-foot Emanation. For 10 minutes this region is Heavily Obscured to everyone except you. Strong wind, such as Gust of Wind, scatters the cloud and terminates the effect.",end:"a swarm of insects consumes it and disperses"}
+};
+function revisedStaffDescription(name,spec,fix){
+ const spells=Object.entries(spec.spellChargeCosts).map(([s,c])=>s+" — "+c).join("; ");
+ const casting=name==="Staff of Healing"?"using your spellcasting ability modifier":name==="Staff of Swarming Insects"?"using your spell save DC and spell attack modifier":"using your spell save DC";
+ return ["The staff holds 10 charges.",fix.prefix,"**Spells.** While holding it, cast the following spells "+casting+" by spending the listed charges: "+spells+".","**Recovery.** Each dawn restore 1d6 + 4 spent charges, up to 10. When the final charge is spent, roll 1d20; a result of 1 destroys the staff ("+fix.end+")."].filter(Boolean).join("\n\n");
+}
+
 const staffRodSpecs=ed=>({
  "Staff of Withering":{cat:"Staff",maxCharges:3,dice:3,add:0,chargeActions:{"Confirmed quarterstaff hit: extra 2d10 necrotic; Constitution DC 15":1}},
  "Rod of Alertness":{cat:"Rod",maxCharges:1,dice:0,add:1,chargeActions:{"Protective Aura (10 minutes)":1},spellChargeCosts:{"Detect Evil and Good":0,"Detect Magic":0,"Detect Poison and Disease":0,"See Invisibility":0}},
  "Rod of Rulership":{cat:"Rod",maxCharges:1,dice:0,add:1,chargeActions:{"Command obedience (Wisdom DC 15; up to 8 hours)":1}},
- ...(ed==="2014"?{
+ ...{
   "Staff of Fire":{cat:"Staff",maxCharges:10,dice:6,add:4,lastChargeVanish:true,spellChargeCosts:{"Burning Hands":1,Fireball:3,"Wall of Fire":4}},
   "Staff of Frost":{cat:"Staff",maxCharges:10,dice:6,add:4,lastChargeVanish:true,spellChargeCosts:{"Cone of Cold":5,"Fog Cloud":1,"Ice Storm":4,"Wall of Ice":4}},
   "Staff of Healing":{cat:"Staff",maxCharges:10,dice:6,add:4,lastChargeVanish:true,spellChargeCosts:{...spellLevels("Cure Wounds",1,4),"Lesser Restoration":2,"Mass Cure Wounds":5}},
   "Staff of Swarming Insects":{cat:"Staff",maxCharges:10,dice:6,add:4,lastChargeVanish:true,spellChargeCosts:{"Giant Insect":4,"Insect Plague":5},chargeActions:{"Insect Cloud (10 minutes)":1}}
- }:{})
+ }
 });
 export function addSrdStaffRodChargeContracts(items){
  const out={...items};
@@ -97,7 +113,11 @@ export function addSrdStaffRodChargeContracts(items){
   out[ed]={...items[ed],mi:rows.map(x=>{
    if(x.src||!Object.hasOwn(specs,x.n))return x;
    const {cat,dice,add,...contract}=specs[x.n];
-   return {...x,cat,...contract,chargeRecharge:{at:"dawn",dice,add}};
+   const fix=ed==="2024"?revisedStaffRules[x.n]:null;
+   if(fix&&!x.d.includes(fix.marker))throw Error("Revised staff archive mismatch: "+x.n);
+   return {...x,cat,...contract,chargeRecharge:{at:"dawn",dice,add},...(fix?{
+    d:revisedStaffDescription(x.n,contract,fix),att:fix.att,rulesSource:"SRD 5.2.1 (2024 rules)",rulesSourcePage:fix.page
+   }:{})};
   })};
  }
  return out;
