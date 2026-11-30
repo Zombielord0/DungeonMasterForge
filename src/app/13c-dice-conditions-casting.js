@@ -398,25 +398,34 @@ function rcStatusHTML(c) {
 }
 /* ---- casting spells from the sheet: pick a slot, spend it, then roll what the spell does ---- */
 const AB_WORD = { strength: "str", dexterity: "dex", constitution: "con", intelligence: "int", wisdom: "wis", charisma: "cha" };
+// Published summaries and index shells remain searchable, never playable rules.
+function spellRulesIncomplete(sp){
+  if(!sp)return true;
+  if(sp.ref||sp.referenceOnly||sp.referenceSummary||sp.rulesSummary||sp.shadow)return true;
+  if(sp.hb)return false;
+  const d=String(sp.d||"").trim();
+  return !d||/^(?:loading\b|placeholder\b|reference only\b)/i.test(d)||/\b(?:not its rules text|rules text (?:is )?(?:unavailable|not included|not reproduced)|see (?:the )?(?:sourcebook|book) for (?:the )?(?:full|complete) rules)\b/i.test(d);
+}
 function spellOf(ed, name) {
   spLoad();
   const local = SP.data[ed] || [];
   const normalized = String(name).toLowerCase().replaceAll("’", "'");
   const match = x => !x.shadow && !x.pend && [x.n, ...(x.aliases || [])].some(n => n.toLowerCase().replaceAll("’", "'") === normalized);
-  const exact = local.find(x => match(x) && x.n === name && !x.referenceOnly);
+  const playable=x=>match(x)&&!spellRulesIncomplete(x);
+  const exact = local.find(x => playable(x) && x.n === name);
   if (exact) return exact;
   const linked = local.find(x => match(x) && x.srdSpell);
-  const canonical = linked && local.find(x => !x.src && !x.ref && !x.hb && !x.pend && !x.shadow && !x.referenceOnly && x.n === linked.srdSpell);
+  const canonical = linked && local.find(x => !x.src && !x.hb && !x.pend && !spellRulesIncomplete(x) && x.n === linked.srdSpell);
   if (canonical) return canonical;
-  // An explicit local shell takes priority over another edition. It is displayable, not castable.
-  return local.find(x => match(x) && !x.referenceOnly) || local.find(match)
+  // Never borrow an unrequested edition, even for a saved character's missing spell.
+  return local.find(playable) || local.find(match)
     || local.find(x => x.hb && x.pend && !x.shadow && String(x.n).toLowerCase().replaceAll("’", "'") === normalized)
-    || Object.values(SP.data).flat().find(x => match(x) && !x.referenceOnly) || null;
+    || null;
 }
 // Pending user homebrew is distinct from an incomplete published reference. Keep it usable
 // only for its owning character, and do not expose it through public preparation pickers.
 function spellCastBlocked(c, sp, ed) {
-  if (!sp || sp.referenceOnly || !spellConditionalEligible(c,sp,ed)||isActive(c,"Rage")) return true;
+  if (spellRulesIncomplete(sp) || (sp.ed&&sp.ed!=="both"&&sp.ed!==ed) || !spellConditionalEligible(c,sp,ed)||isActive(c,"Rage")) return true;
   if (!sp.pend) return false;
   if (!sp.hb || !String(sp.d || "").trim()) return true;
   return !(c?.hbPending || []).some(e => e.kind === "spell" && !e.rejected &&
@@ -466,7 +475,7 @@ function spellDice(c, sp, P, slot, caster = spellCaster(c, sp)) {
 // Ritual entitlement is separate from the Ritual tag, slot access, and free uses.
 const LEGACY_RITUAL_CLASSES=new Set(["Bard","Cleric","Druid","Wizard","Artificer"]);
 function ritualCastingSources(c,sp,ed,quick=false){
-  if(!sp?.ri||!sp.l||ed!==edOf(c)||sp.referenceOnly||sp.pend)return [];
+  if(!sp?.ri||!sp.l||ed!==edOf(c)||spellRulesIncomplete(sp)||sp.pend)return [];
   if(quick&&ed!=="2024")return [];
   const grants=spellPreparationSources(c,sp.n,ed), classes=pcCastClasses(c), sources=[];
   const classRitual=k=>ed==="2024"||LEGACY_RITUAL_CLASSES.has(baseClassOf(k.cls))||(baseClassOf(k.cls)==="Warlock"&&ancientSecretsActive(c));
@@ -755,7 +764,7 @@ function castDialog(c, ed, name, o = {}) {
       <p>See the sourcebook for the spell rules.</p>`, document.activeElement);
     return;
   }
-  const sp = spellOf(ed, name); if (!sp) { toast("That spell isn't in the spell list"); return; }
+  const sp = spellOf(ed, name); if (!sp) { characterReference(name,"<p>Rules are unavailable in this edition. The saved spell entry is preserved; no other edition is substituted.</p>",document.activeElement); return; }
   ACTX.c = c; ACTX.cast = { ed, name };
   const subclassCast=summonSubclassCast(c,sp,ed);
   const components=subclassCast?String(sp.cp||"").replace(/M/g,""):[sp.cp,sp.m?`(${sp.m})`:""].filter(Boolean).join(" ");
