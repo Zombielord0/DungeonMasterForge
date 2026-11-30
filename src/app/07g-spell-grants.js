@@ -696,6 +696,7 @@ const FIXED_TRACK_PRINTINGS = Object.freeze({
     "zone of truth":["Zone of Truth",2,"srd"]
   }),
   "2024": Object.freeze({
+    "prayer of healing":["Prayer of Healing",2,"srd"],
     "acid arrow":["Acid Arrow",2,"srd"],
     "acid splash":["Acid Splash",0,"srd"],
     "aid":["Aid",2,"srd"],
@@ -938,6 +939,14 @@ function fixedTrackContract(ed,name){
   return table&&Object.hasOwn(table,key)?table[key]:null;
 }
 
+// A saved name-only choice may resolve only among records eligible for that feature.
+// Never grant an ineligible homonym; ambiguous choices remain non-playable references.
+function eligibleGrantChoice(ed,name,level,predicate){
+  spLoad();
+  const matches=(SP.data[ed]||[]).filter(s=>s.n===name&&!s.pend&&!s.shadow&&!s.srdSpell&&!spellRulesIncomplete(s)&&(!s.ed||s.ed==="both"||s.ed===ed)&&s.l===level&&predicate(s));
+  return matches.length===1?matches[0]:null;
+}
+
 function syncGrantedSpells(c) {
   const ed = edOf(c), grants = new Map();
   if(c.highElfCantripSwap&&!isRevisedHighElf(c))delete c.highElfCantripSwap;
@@ -954,6 +963,20 @@ function syncGrantedSpells(c) {
         recordSpellGrant(grants, ed, spell, catalogSpell, source, details(spell));
       }
     }
+  };
+
+  const addChoice = (names, spellLevel, source, details=()=>({}), predicate=()=>true) => {
+    for(const name of names||[]){
+      if(!name)continue;
+      const row=eligibleGrantChoice(ed,name,spellLevel,predicate);
+      const spell=row||{n:name,l:spellLevel};
+      recordSpellGrant(grants,ed,spell,row,source,details(spell));
+    }
+  };
+  const addInitiate = (cantrips, spells, list, source, details) => {
+    const eligible=sp=>(sp.c||[]).includes(list);
+    addChoice(cantrips,0,source,details,eligible);
+    addChoice(spells,1,source,details,eligible);
   };
 
   const addFixedCore = (track, level, source, details) => {
@@ -989,7 +1012,7 @@ function syncGrantedSpells(c) {
       const feature=baseClassOf(cls)==="Cleric"?"Divine Order":"Primal Order",key=feature+" Cantrip",choice=CHOICES[key];
       if(choice.n(c)>0){
         const selected=choiceOf(c,key).filter(name=>choice.opts(c).some(([id])=>id===name)).slice(0,1);
-        add({1:selected},lv,{...classSource,feature},()=>({known:true}));
+        addChoice(selected,0,{...classSource,feature},()=>({known:true}),sp=>(sp.c||[]).includes(baseClassOf(cls)));
       }
     }
     if(cls==="Warlock"){
@@ -998,8 +1021,8 @@ function syncGrantedSpells(c) {
       }
       if(warlockPact(c,"tome")){
         const cantrips=pactTomeSelections(c,0),rituals=ed==="2024"?pactTomeSelections(c,1):[];
-        add({1:cantrips},lv,{...classSource,feature:"Pact of the Tome"},()=>({known:ed==="2014"}),0,spellOf,undefined,true);
-        add({1:rituals},lv,{...classSource,feature:"Pact of the Tome"},()=>({known:ed==="2014"}),1,spellOf,undefined,true);
+        addChoice(cantrips,0,{...classSource,feature:"Pact of the Tome"},()=>({known:ed==="2014"}),sp=>!sp.hb&&(sp.c||[]).length>0);
+        addChoice(rituals,1,{...classSource,feature:"Pact of the Tome"},()=>({known:ed==="2014"}),sp=>!sp.hb&&sp.ri&&(sp.c||[]).length>0);
       }
       if(ancientSecretsActive(c)){
         const rituals=[...ritualBookSelections(c,"ancient"),...ritualBookSelections(c,"ancient",true)];
@@ -1236,7 +1259,7 @@ function syncGrantedSpells(c) {
   if(lorwynSpecies(c,"rimekin"))addBoundTrack({1:["Ray of Frost"],3:["Ice Knife"],5:["Flame Blade"]},level,{...species,book:"lfl",feature:"Cold Fire Magic"},spell=>freeCast(spell,1,"Cold Fire Magic"));
   if(azerothSpecies(c,"haranir"))addBoundTrack({1:["Druidcraft","Thorn Whip"],3:["Entangle"],5:["Spike Growth"]},level,{...species,book:"wow",feature:"Haranir Magic"},spell=>freeCast(spell,1,"Haranir Magic"));
   const eredar=eredarLineage(c);
-  if(eredar)add(EREDAR_LINEAGES[eredar].track,level,{...species,book:"wow",feature:"Eredar Lineage"},spell=>freeCast(spell,1,"Eredar Lineage "+eredar));
+  if(eredar)addBoundTrack(EREDAR_LINEAGES[eredar].track,level,{...species,book:"wow",feature:"Eredar Lineage"},spell=>freeCast(spell,1,"Eredar Lineage "+eredar));
   if(revisedRavenloftSpecies(c,"hexblood"))addBoundTrack({1:["Disguise Self","Hex"]},level,{...species,book:"rthw",feature:"Hex Magic"},spell=>freeCast(spell,1,"Hex Magic"));
   if(revisedEberronSpecies(c,"khoravar"))add({1:[feyGiftCantrip(c)]},level,{...species,feature:"Fey Gift"},()=>({}),0);
   else add(race?.alwaysPrepared, level, species);
@@ -1246,13 +1269,15 @@ function syncGrantedSpells(c) {
   for (const name of activeCharacterFeats(c)) {
     if(name==="Aberrant Dragonmark"&&revisedAberrantMark(c)){
       const can=aberrantSpellChoice(c,0),one=aberrantSpellChoice(c,1);
-      add({1:[can,one].filter(Boolean)},level,{kind:"feat",name,book:"efota",feature:"Aberrant Magic",ab:"con"},spell=>spell.l?{free:"aberrantMagic",uses:1,recharge:"short"}:{});
+      const source={kind:"feat",name,book:"efota",feature:"Aberrant Magic",ab:"con"};
+      const details=spell=>spell.l?{free:"aberrantMagic",uses:1,recharge:"short"}:{};
+      addInitiate([can],[one],"Sorcerer",source,details);
       continue;
     }
     const mark=revisedDragonmarkDefinition(c,name);
     if(mark){
       const ab=revisedDragonmarkAbility(c,name);
-      if(ab)add(mark.track,level,{kind:"feat",name,book:"efota",feature:mark.feature,ab},spell=>spell.l?{free:"featSpell:"+encodeURIComponent(name+"|"+spell.n),uses:1}:{});
+      if(ab)addBoundTrack(mark.track,level,{kind:"feat",name,book:"efota",feature:mark.feature,ab},spell=>spell.l?{free:"featSpell:"+encodeURIComponent(name+"|"+spell.n),uses:1}:{});
       continue;
     }
     const key = featSpellKey(name);
@@ -1262,17 +1287,17 @@ function syncGrantedSpells(c) {
     if (key === "Magic Initiate") {
       if(scopedHumanFeat(c,"Magic Initiate")){
         const h=humanMIState(c);
-        if(h.list&&h.ab)add({1:[...h.can,...h.one]},1,{...source,feature:h.list+" · Human species",ab:h.ab},spell=>spell.l?{free:"featMagicInitiate:humanSpecies",uses:1}:{});
+        if(h.list&&h.ab)addInitiate(h.can,h.one,h.list,{...source,feature:h.list+" · Human species",ab:h.ab},spell=>spell.l?{free:"featMagicInitiate:humanSpecies",uses:1}:{});
       }
       for(const g of repeatFeatEntries(c,"Magic Initiate")){
         const m=repeatMIState(c,g);
-        if(m.list&&m.ab)add({1:[...m.can,...m.one]},1,{...source,feature:m.list+" · "+g.label+" · "+g.id,ab:m.ab},spell=>spell.l?{free:"featMagicInitiate:"+g.id,uses:1}:{});
+        if(m.list&&m.ab)addInitiate(m.can,m.one,m.list,{...source,feature:m.list+" · "+g.label+" · "+g.id,ab:m.ab},spell=>spell.l?{free:"featMagicInitiate:"+g.id,uses:1}:{});
       }
       if(!normalMagicInitiate(c))continue;
       const { list, can, one } = miState(c);
       if (!list) continue;
       const ability = miCastingAbility(c, list);
-      add({ 1: [...can.slice(0, 2), ...one.slice(0, 1)] }, 1, { ...source, feature: list, ab: ability,
+      addInitiate(can.slice(0,2),one.slice(0,1),list,{ ...source, feature: list, ab: ability,
         ...(ed === "2014" ? { known: true, slotClass: list } : {}),
       }, spell => spell.l ? { free: "featMagicInitiate", uses: 1 } : {});
       continue;
@@ -1290,7 +1315,10 @@ function syncGrantedSpells(c) {
     };
     const featDetails=key === "Ritual Caster" ? undefined : free;
     addBoundTrack({1:fixed},1,featSource,featDetails);
-    add({1:selected},1,featSource,featDetails);
+    if(key==="Spell Sniper")addChoice(selected,0,featSource,featDetails,sp=>!!sp.at&&(sp.c||[]).includes(list));
+    else if(FEAT_SPELLS[key].schools)addChoice(selected,1,featSource,featDetails,sp=>FEAT_SPELLS[key].schools.includes(sp.s));
+    else if(key==="Ritual Caster"&&!legacyRitual)addChoice(selected,1,featSource,featDetails,sp=>!!sp.ri);
+    else add({1:selected},1,featSource,featDetails);
   }
   c.prepared = c.prepared.filter(p => !p.bookGrant && p.src !== "Magic Initiate").concat([...grants.values()]);
 }
