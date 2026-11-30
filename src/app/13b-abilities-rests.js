@@ -3500,9 +3500,9 @@ function actTargets(c) {
   }
   const pcs = PCS.roster.filter(p => ids.has(p.id)).map(p => ({ id: "pc:" + p.id, label: `${p.name}${p.id === c.id ? " (you)" : ""} · ${p.hpCur ?? p.hp}/${p.hp} HP${+p.hpTemp ? ` +${p.hpTemp} temp` : ""}`, self: p.id === c.id }));
   const foes = [];
-  camps.forEach(k => (k.encounters || []).filter(e => (!openFight || e === openFight) && e.status !== "Done" && e.status !== "Completed").forEach(e => (e.enemies || []).filter(m => m.hp > 0&&fungalZombiePresent(m,e)).forEach(m => foes.push({
+  camps.forEach(k => (k.encounters || []).filter(e => (!openFight || e === openFight) && e.status !== "Done" && e.status !== "Completed").forEach(e => (e.enemies || []).filter(m => m.hp > 0&&encounterCreaturePresent(m,e,k)).forEach(m => foes.push({
     id: `foe:${k.id}:${e.id}:${m.id}`, label: `${m.name} · ${m.hp}/${m.max} HP`,
-    group: `${k.name} — ${e.name}${m.fungal?" · Allies":""}`, ally:!!m.fungal
+    group: `${k.name} — ${e.name}${encounterAlly(m)?" · Allies":""}`, ally:encounterAlly(m)
   }))));
   return { pcs: pcs.sort((a, b) => b.self - a.self), foes };
 }
@@ -3572,7 +3572,7 @@ function actApply(targetId, amount, kind, options={}) {
     p.hpCur = Math.max(0, cur - left); const dn = pcDamaged(p, damage, cur === 0, Math.max(0,left-cur)); pcPersist(); return `${p.name} takes ${damage} damage${typed?" "+(isMixed?"(mixed types)":options.damageType)+" after recorded defenses":blessing?" after Raven Queen resistance":""}${ward.absorbed?` (${ward.absorbed} absorbed by Arcane Ward)`:""} (${p.hpCur}/${max}${+p.hpTemp ? `, ${p.hpTemp} temp left` : ""}).${dn.length ? " " + dn.map(cap1).join(". ") + "." : ""}`;
   }
   const k = Store.get(a), e = k && (k.encounters || []).find(x => x.id === b), m = e && e.enemies.find(x => x.id === d);
-  if (!m||!fungalZombiePresent(m,e)) return "That creature is gone.";
+  if (!m||!encounterCreaturePresent(m,e,k)) return "That creature is gone.";
   if (kind === "damage") {
     if(!Number.isSafeInteger(amount)||amount<0)return "Enter nonnegative whole damage.";
     const before=combatSnapshot(e), concentrationBefore=combatConcentrationSnapshot(k,e);
@@ -3615,6 +3615,7 @@ function wowDamageDialog(c,mode){
   actDialog(`<h3 id="actTitle">${mode==="fall"?"Bouncy":"Nose for Trouble"}</h3><label>Incoming damage<input id="wowDamageAmount" type="number" min="1" step="1" value="10"></label><p class="hint">${mode==="fall"?"Only bludgeoning damage from falling. Calculate before applying damage.":"Only for external damage. Confirming consumes the first-damage reduction."}</p><button class="btn" type="button" data-actclose>Close</button> <button class="btn primary" type="button" data-wow-damage-calc>Calculate</button><p role="status" data-wow-damage-result></p>`);
 }
 function actDialogClick(e) {
+  if(e.target.closest("[data-summon-track]")){summonTrackApply();return;}
   if(e.target.closest("[data-ham-calc]")){
     const input=$("#hamAmount"),n=input.value.trim()===""?NaN:Number(input.value),r=heavyArmorMasterDamage(ACTX.c,n,$("#hamType").value,$("#hamContext").value);
     $("[data-ham-result]").textContent=r===null?"Enter a nonnegative whole damage amount.":"Apply "+r+" damage before resistance/vulnerability (reduction "+(n-r)+").";return;
