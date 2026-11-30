@@ -21,21 +21,24 @@ function gestaltCasting(c) {
   return { classes, slots };
 }
 const gbPrepared = (c, cls) => (c.prepared || []).filter(p => p && p.cls === cls && p.ed === "2024");
-/* spells a class may prepare: its own list, cantrips if it has them, up to its own highest spell level (§7.2) */
-function gbSpellPool(k) {
+/* spells a class may prepare: its own list, cantrips if it has them, up to its own highest spell level (§7.2).
+   With the character given, a Wizard prepares levelled spells from its spellbook, and an always-known cantrip
+   (Arcane Trickster's Mage Hand) isn't one of the counted picks. */
+function gbSpellPool(k, c) {
   spLoad();
-  return (SP.data["2024"] || []).filter(s => !s.pend && !s.referenceOnly && !s.shadow && (s.c || []).includes(k.list) && (s.l === 0 ? k.cantrips > 0 : s.l <= k.maxLevel));
+  const book = c && k.cls === "Wizard" ? new Set(gbBook(c).map(s => s.n)) : null;
+  return (SP.data["2024"] || []).filter(s => !s.pend && !s.referenceOnly && !s.shadow && (s.c || []).includes(k.list) && (s.l === 0 ? k.cantrips > 0 && s.n !== k.fixed : s.l <= k.maxLevel && (!book || book.has(s.n))));
 }
 function gbSpellResults(c, k, q, lv) {
   const have = new Set(gbPrepared(c, k.cls).map(p => p.n)), words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const list = gbSpellPool(k).filter(s => !have.has(s.n) && (lv === "" || s.l === +lv) && words.every(w => s.n.toLowerCase().includes(w))).sort((a, b) => a.l - b.l || a.n.localeCompare(b.n)).slice(0, 40);
+  const list = gbSpellPool(k, c).filter(s => !have.has(s.n) && (lv === "" || s.l === +lv) && words.every(w => s.n.toLowerCase().includes(w))).sort((a, b) => a.l - b.l || a.n.localeCompare(b.n)).slice(0, 40);
   return list.length ? list.map(s => `<button type="button" class="btn sm" data-gbspelladd="${esc(k.cls + "|" + s.n)}">${esc(s.n)} <small class="muted">${esc(gbOrdinal(s.l))}${s.co ? " · C" : ""}${s.ri ? " · R" : ""}</small></button>`).join("")
     : `<p class="muted" style="margin:4px 0">No matching ${esc(k.cls)} spells.</p>`;
 }
 
 function gestaltSpellsHTML(c) {
-  const { classes, slots } = gestaltCasting(c);
-  if (!classes.length && !slots.pact) return "";
+  const { classes, slots } = gestaltCasting(c), granted = gbGrantedSpells(c);
+  if (!classes.length && !slots.pact && !granted.length) return "";
   const lvText = s => s.map((n, i) => `${gbOrdinal(i + 1).replace(" level", "")} ${n}`).join(" · ");
   const pools = slots.standard.map(p => `<p data-gbslots="${esc(p.classes.join("|"))}"><b>Spell slots${slots.standard.length > 1 ? ` (${esc(p.classes.join(" / "))})` : ""}:</b> ${lvText(p.slots)}
     <small class="muted">· ${slots.standard.length > 1 ? "a separate pool for this class (Heroic, §16)" : p.classes.length > 1 ? "the same progression from both classes" : `${esc(p.classes[0])}'s progression, the better one (§7.1)`}</small></p>`).join("");
@@ -52,9 +55,10 @@ function gestaltSpellsHTML(c) {
       <details class="gb-prep"><summary class="btn sm">Prepare ${esc(k.cls)} spells</summary>
         <div class="row" style="flex-wrap:wrap;margin-top:6px"><input type="search" data-gbspellq="${esc(k.cls)}" placeholder="Search ${esc(k.list)} spells" aria-label="Search ${esc(k.cls)} spells" style="flex:2 1 180px">
           <select data-gbspelllv="${esc(k.cls)}" aria-label="Spell level" style="flex:1 1 110px"><option value="">All levels</option>${k.cantrips ? `<option value="0">Cantrips</option>` : ""}${Array.from({ length: k.maxLevel }, (_, i) => `<option value="${i + 1}">${gbOrdinal(i + 1)}</option>`).join("")}</select></div>
-        <div class="prep-res" data-gbspellres="${esc(k.cls)}">${gbSpellResults(c, k, "", "")}</div></details></div>`;
+        <div class="prep-res" data-gbspellres="${esc(k.cls)}">${gbSpellResults(c, k, "", "")}</div></details>
+      ${gestaltSpellExtrasHTML(c, k, granted)}</div>`;
   }).join("");
-  return `<div class="sec"><div class="sec-h"><h3>Spellcasting</h3></div>${pools}${pact}${blocks}
+  return `<div class="sec"><div class="sec-h"><h3>Spellcasting</h3></div>${pools}${pact}${blocks}${gestaltOtherGrantsHTML(granted)}
     <ul class="plain">
       <li class="gb-note">Each class prepares from its own list, up to its own highest spell level, with its own ability, save DC and attack. A spell prepared by both classes is cast as one or the other: choose before resolving it (§§7.2–7.3).</li>
       <li class="gb-note">One Concentration effect at a time. Use the focus and components of the class casting the spell: a Holy Symbol isn't an Arcane Focus (§7.4).</li>
@@ -83,7 +87,7 @@ function gestaltSpellsHTML(c) {
     const add = e.target.closest("[data-gbspelladd]"), rm = e.target.closest("[data-gbspellrm]");
     if (add) {
       const [cls, ...rest] = add.dataset.gbspelladd.split("|"), name = rest.join("|"), k = caster(c, cls);
-      const s = k && gbSpellPool(k).find(x => x.n === name); if (!s) return;
+      const s = k && gbSpellPool(k, c).find(x => x.n === name); if (!s) return;
       const P = gbPrepared(c, cls), full = s.l === 0 ? P.filter(p => p.l === 0).length >= k.cantrips : P.filter(p => p.l > 0).length >= k.prepared;
       if (full) { toast(`That's all your ${cls} ${s.l === 0 ? "cantrips" : "prepared spells"}; remove one first`); return; }
       if (P.some(p => p.n === name)) return;
@@ -97,5 +101,92 @@ function gestaltSpellsHTML(c) {
       c.prepared = (c.prepared || []).filter(p => !(p && p.cls === cls && p.n === name));
       pcPersist(); renderRosterMain();
     }
+  });
+})();
+
+/* ---- part 2: granted spells, the Wizard's spellbook, rituals, focuses, recovery, Metamagic, Mystic Arcanum ---- */
+/* Granted spells through the Standard grant tables (syncGrantedSpells), run on two stand-ins so each grant sees the
+   right level: both classes at their track levels for class and subclass grants, and the one character level for
+   species and feat grants. Neither stand-in is saved. Returns granted entries with their sources. */
+function gbGrantedSpells(c) {
+  const v = gestaltView(c), [A, B] = gbTracks(c), sub = t => gbSubclassName(t.subclassId) || null;
+  const base = { ed: "2024", race: c.race, sub: c.sub, bg: c.bg, choices: c.choices || {}, mods: v.mods, scores: v.scores, prof: v.prof,
+    feats: v.feats, traits: v.traits, bonusFeats: v.bonusFeats, asiPicks: {}, spell: {} };
+  const classes = { ...base, cls: A.classId, level: A.level, subclass: sub(A), multi: [{ cls: B.classId, lv: B.level, subclass: sub(B) }], prepared: [] };
+  const character = { ...base, cls: A.classId, level: c.characterLevel, subclass: null, multi: [], prepared: [] };
+  try { syncGrantedSpells(classes); syncGrantedSpells(character); } catch { return []; }
+  const keep = (list, ok) => list.filter(p => p.bookGrant).map(p => ({ ...p, sources: p.sources.filter(ok) })).filter(p => p.sources.length);
+  const isClass = s => s.kind === "class" || s.kind === "subclass";
+  return [...keep(classes.prepared, isClass), ...keep(character.prepared, s => !isClass(s))];
+}
+/* Spellcasting focus by class (2024); a feature's spells use the focus of the class supplying them (§7.4) */
+const GB_FOCUS = { Bard: "a Musical Instrument", Cleric: "a Holy Symbol", Druid: "a Druidic Focus", Paladin: "a Holy Symbol", Ranger: "a Druidic Focus",
+  Sorcerer: "an Arcane Focus", Warlock: "an Arcane Focus", Wizard: "an Arcane Focus or your spellbook", Fighter: "an Arcane Focus", Rogue: "an Arcane Focus" };
+/* Slot and point recovery features, by the feature row's name; they restore the shared pool up to its maximum (§7.4) */
+const GB_RECOVERY = {
+  "Arcane Recovery": "Once per Long Rest, after a Short Rest: recover expended spell slots of combined level up to half your Wizard level (rounded up), none of 6th level or higher. Restores the shared pool, never above its maximum.",
+  "Magical Cunning": "Once per Long Rest, a 1-minute rite: recover expended Pact Magic slots, up to half your maximum (rounded up). Pact slots only.",
+  "Natural Recovery": "Once per Long Rest, after a Short Rest: recover expended spell slots of combined level up to half your Druid level (rounded up), none of 6th level or higher. Restores the shared pool, never above its maximum.",
+  "Font of Magic": "Spend Sorcery Points to create spell slots, which vanish at a Long Rest: a feature that explicitly creates slots, so these may go above the pool's maximum. Pact slots can't be turned into Sorcery Points (§8).",
+  "Sorcerous Restoration": "Once per Long Rest, after a Short Rest: regain Sorcery Points up to half your Sorcerer level. Points, not slots.",
+};
+/* the Wizard's spellbook: 6 spells at level 1, 2 more each Wizard level (copying more is up to the DM) */
+const gbBookMinimum = level => 6 + 2 * (level - 1);
+const gbBook = c => Array.isArray(c.spellbook) ? c.spellbook.filter(s => s && typeof s.n === "string") : [];
+function gestaltSpellExtrasHTML(c, k, granted) {
+  const mine = granted.filter(p => p.sources.some(s => s.cls === k.cls));
+  const grantLi = p => `<li><b>${esc(p.n)}</b> <small class="muted">${esc(gbOrdinal(p.l))}</small> ${preparedGrantBadge({ ...p, sources: p.sources.filter(s => s.cls === k.cls) })}</li>`;
+  const rows = [];
+  if (mine.length) rows.push(`<div data-gbgranted="${esc(k.cls)}"><b>Always prepared and granted</b> <small class="muted">· don't count against your ${esc(k.cls)} limits</small><ul class="plain">${mine.sort((a, b) => a.l - b.l || a.n.localeCompare(b.n)).map(grantLi).join("")}</ul></div>`);
+  if (k.cls === "Wizard") {
+    const book = gbBook(c), need = gbBookMinimum(k.level), rituals = book.filter(s => spellOf("2024", s.n)?.ri);
+    const notInBook = gbPrepared(c, "Wizard").filter(p => p.l > 0 && !book.some(s => s.n === p.n));
+    rows.push(`<div data-gbbook><b>Spellbook:</b> <span class="tag ${book.length < need ? "" : "gold"}">${book.length} spell${book.length === 1 ? "" : "s"}</span> <small class="muted">· at least ${need} by Wizard ${k.level}: 6, and 2 more each level. Your Wizard prepares from it.</small>
+      ${book.length ? `<div class="prep-row" style="margin-top:6px">${book.slice().sort((a, b) => a.l - b.l || a.n.localeCompare(b.n)).map(s => `<span class="prep-chip"><span class="prep-b">${esc(s.n)} <small class="muted">${esc(gbOrdinal(s.l).replace(" level", ""))}</small></span><button type="button" class="icon-btn" data-gbbookrm="${esc(s.n)}" aria-label="Remove ${esc(s.n)} from your spellbook">✕</button></span>`).join("")}</div>` : ""}
+      ${rituals.length ? `<p class="hint">Ritual Adept: cast ${esc(rituals.map(s => s.n).join(", "))} as rituals from your spellbook without preparing them.</p>` : ""}
+      ${notInBook.length ? `<p class="hint enc">Not in your spellbook: ${esc(notInBook.map(p => p.n).join(", "))}. Add them, or prepare others.</p>` : ""}
+      <details class="gb-prep"><summary class="btn sm">Add to spellbook</summary><div class="row" style="margin-top:6px"><input type="search" data-gbbookq placeholder="Search Wizard spells" aria-label="Search Wizard spells for your spellbook"></div><div class="prep-res" data-gbbookres>${gbBookResults(c, k, "")}</div></details></div>`);
+  }
+  const rec = gestaltFeatureRows(c).filter(f => f.mc === k.cls && Object.hasOwn(GB_RECOVERY, f.f));
+  rec.forEach(f => rows.push(`<p class="hint" data-gbrecovery="${esc(f.f)}"><b>${esc(f.f)}:</b> ${esc(GB_RECOVERY[f.f])}</p>`));
+  if (k.cls === "Sorcerer" && gestaltFeatureRows(c).some(f => f.f === "Metamagic")) {
+    const others = gestaltCasting(c).classes.filter(x => x.cls !== "Sorcerer").map(x => x.cls);
+    if (others.length) rows.push(`<p class="hint" data-gbmetamagic><b>Metamagic:</b> eligible Metamagic options can change your ${esc(others.join(" and "))} spells too (§10).</p>`);
+  }
+  rows.push(`<p class="hint">Focus: ${esc(GB_FOCUS[k.cls] || "the class's focus")}. Rituals: a prepared spell with the Ritual tag can be cast as a ritual.</p>`);
+  return rows.join("");
+}
+function gbBookResults(c, k, q) {
+  const have = new Set(gbBook(c).map(s => s.n)), words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  spLoad();
+  const list = (SP.data["2024"] || []).filter(s => !s.pend && !s.referenceOnly && !s.shadow && (s.c || []).includes("Wizard") && s.l >= 1 && s.l <= k.maxLevel && !have.has(s.n) && words.every(w => s.n.toLowerCase().includes(w)))
+    .sort((a, b) => a.l - b.l || a.n.localeCompare(b.n)).slice(0, 40);
+  return list.length ? list.map(s => `<button type="button" class="btn sm" data-gbbookadd="${esc(s.n)}">${esc(s.n)} <small class="muted">${esc(gbOrdinal(s.l))}${s.ri ? " · R" : ""}</small></button>`).join("") : `<p class="muted" style="margin:4px 0">No matching Wizard spells.</p>`;
+}
+/* Species and feat spells: their own list, with the ability their feature names */
+function gestaltOtherGrantsHTML(granted) {
+  const other = granted.filter(p => p.sources.every(s => s.kind !== "class" && s.kind !== "subclass"));
+  if (!other.length) return "";
+  return `<div data-gbgranted="other"><h4 class="gb-group">Species and feat spells</h4><ul class="plain">${other.sort((a, b) => a.l - b.l || a.n.localeCompare(b.n)).map(p => `<li><b>${esc(p.n)}</b> <small class="muted">${esc(gbOrdinal(p.l))}</small> ${preparedGrantBadge(p)}</li>`).join("")}</ul>
+    <p class="hint">Spells from magic items join with the inventory (Phase 9).</p></div>`;
+}
+(function initGestaltSpellbook() {
+  const main = $("#rosterMain");
+  main.addEventListener("input", e => {
+    const t = e.target, c = rosterCur(); if (!CharacterProgression.isGestalt(c) || !c.gestaltBuild || !t.matches("[data-gbbookq]")) return;
+    const k = gestaltCasting(c).classes.find(x => x.cls === "Wizard"), box = $("[data-gbbookres]", main); if (k && box) box.innerHTML = gbBookResults(c, k, t.value);
+  });
+  main.addEventListener("click", e => {
+    const c = rosterCur(); if (!CharacterProgression.isGestalt(c) || !c.gestaltBuild) return;
+    const add = e.target.closest("[data-gbbookadd]"), rm = e.target.closest("[data-gbbookrm]");
+    if (add) {
+      const k = gestaltCasting(c).classes.find(x => x.cls === "Wizard"); spLoad();
+      const s = k && (SP.data["2024"] || []).find(x => x.n === add.dataset.gbbookadd && (x.c || []).includes("Wizard") && x.l >= 1 && x.l <= k.maxLevel);
+      if (!s || gbBook(c).some(x => x.n === s.n)) return;
+      c.spellbook = [...gbBook(c), { n: s.n, l: s.l }]; pcPersist(); renderRosterMain();
+      const det = $("[data-gbbook] details.gb-prep", main); if (det) det.open = true;
+      return;
+    }
+    if (rm) { c.spellbook = gbBook(c).filter(x => x.n !== rm.dataset.gbbookrm); pcPersist(); renderRosterMain(); }
   });
 })();

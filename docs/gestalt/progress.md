@@ -136,20 +136,20 @@ The Forge form in `src/index.html` uses `src/app/07e-generator.js` for quick cre
 | 5.9 | Track independent spellcasting abilities. | Verified | `npm run test:gestalt-spells`: INT for the Wizard, WIS for the Cleric |
 | 5.10 | Calculate separate spell save DCs. | Verified | `npm run test:gestalt-spells`: Wizard DC 14, Cleric DC 13 |
 | 5.11 | Calculate separate spell attack modifiers. | Verified | `npm run test:gestalt-spells`: Wizard +6, Cleric +5 |
-| 5.12 | Apply subclass-granted spells. | Pending | – |
-| 5.13 | Apply always-prepared spells from both classes. | Pending | – |
-| 5.14 | Apply feat, species and magic item spell grants. | Pending | – |
+| 5.12 | Apply subclass-granted spells. | Verified | `npm run test:gestalt-spells`: Life Domain 5's six spells always prepared under the Cleric; Arcane Trickster's Mage Hand under the Rogue |
+| 5.13 | Apply always-prepared spells from both classes. | Verified | `npm run test:gestalt-spells`: always-prepared spells listed per class and not counted against that class's prepared limit |
+| 5.14 | Apply feat, species and magic item spell grants. | In progress | `npm run test:gestalt-spells`: species spells by character level (Infernal Tiefling 3 has Hellish Rebuke, not Darkness) and feat spells (Fey Touched, Misty Step). Magic item spells join with the inventory (Phase 9). |
 | 5.15 | Support spells granted by multiple sources. | Verified | `npm run test:gestalt-spells`: Detect Magic prepared by both classes is listed under each, tagged with the class that casts it |
 | 5.16 | Allow selection of the casting source. | In progress | `npm run test:gestalt-spells`: each copy says which class casts it (§7.3). Choosing the class when casting from the sheet comes with casting and slot use (5.26, Phase 8). |
 | 5.17 | Enforce class-specific spell level eligibility. | Verified | `test/gestalt-spells.test.mjs` and `npm run test:gestalt-spells`: Paladin/Wizard 5, the Paladin prepares up to 2nd level although the shared slots reach 3rd |
-| 5.18 | Support ritual casting and class-specific spellbooks. | Pending | – |
-| 5.19 | Validate spellcasting focuses and components. | Pending | – |
+| 5.18 | Support ritual casting and class-specific spellbooks. | Verified | `npm run test:gestalt-spells`: a Wizard spellbook (at least 6 + 2 per Wizard level), the Wizard prepares levelled spells only from it, Ritual Adept for its rituals, and prepared spells outside it are flagged |
+| 5.19 | Validate spellcasting focuses and components. | In progress | `npm run test:gestalt-spells`: each class shows its focus (Cleric: a Holy Symbol) and the rule that a spell uses its class's focus and components. Checking the focus is in the inventory comes with equipment (Phase 9). |
 | 5.20 | Maintain one Concentration effect. | In progress | `npm run test:gestalt-spells`: the sheet states the one-Concentration rule; tracking it across both classes comes with casting (Phase 8). |
-| 5.21 | Integrate independent spell recovery features. | Pending | – |
+| 5.21 | Integrate independent spell recovery features. | In progress | `npm run test:gestalt-spells`: Arcane Recovery, Natural Recovery, Magical Cunning, Font of Magic and Sorcerous Restoration explained with the shared-pool limit. Using them comes with resources and rests (Phase 8). |
 | 5.22 | Implement Pact Magic and standard slot interoperability. | In progress | `npm run test:gestalt-spells`: the sheet states that either pool may cast either class's prepared spells; using a slot comes with casting (Phase 8). |
 | 5.23 | Prevent Pact-to-Sorcery Point conversion and Pact consumption to create standard slots. | In progress | `npm run test:gestalt-spells`: the sheet states that Pact slots can't become Sorcery Points or standard slots; enforcing it comes with resources (Phase 8). |
-| 5.24 | Support Metamagic across eligible spells. | Pending | – |
-| 5.25 | Integrate Mystic Arcanum. | Pending | – |
+| 5.24 | Support Metamagic across eligible spells. | In progress | `npm run test:gestalt-spells`: a Sorcerer is told Metamagic works on the other class's spells (§10). Applying Metamagic when casting comes with casting (Phase 8). |
+| 5.25 | Integrate Mystic Arcanum. | Verified | `npm run test:gestalt-spells`: a Warlock 11's chosen 6th-level Mystic Arcanum (Eyebite) is granted, once per Long Rest, separate from the slot pools |
 | 5.26 | Test slot expenditures, restoration and casting restrictions. | Pending | – |
 
 ## Phase 6 — Leveling and character advancement

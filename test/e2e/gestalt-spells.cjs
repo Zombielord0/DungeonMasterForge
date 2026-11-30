@@ -52,6 +52,7 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   const wiz = await results("Wizard"), cle = await results("Cleric");
   check("each class prepares from its own list: Fireball for the Wizard, Cure Wounds for the Cleric", wiz.includes("Fireball") && !wiz.includes("Cure Wounds") && cle.includes("Cure Wounds") && !cle.includes("Fireball"));
   check("a spell on both lists is offered to both (Detect Magic)", wiz.includes("Detect Magic") && cle.includes("Detect Magic"));
+  await p.evaluate(() => { currentPC.spellbook = [{ n: "Detect Magic", l: 1 }]; renderRosterMain(); }); // the Wizard prepares from the spellbook (part 2)
   check("adding Detect Magic as a Wizard", await add("Wizard", "Detect Magic"));
   check("adding Detect Magic as a Cleric", await add("Cleric", "Detect Magic"));
   const dup = await p.evaluate(() => [...document.querySelectorAll("#rosterMain [data-gbcaster]")].map(b => b.dataset.gbcaster + ":" + (b.textContent.match(/Detect Magic[^✕]*/) || [""])[0].replace(/\s+/g, " ").trim()));
@@ -97,6 +98,50 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   await open(rec({ id: "fb", A: "Fighter", B: "Barbarian", level: 5, subA: "Champion", subB: "Path of the Berserker",
     base: { str: 15, dex: 13, con: 15, int: 8, wis: 10, cha: 8 }, bonus: { str: 2, con: 1 }, saves: ["con", "str"], skills: ["Athletics", "Survival", "Perception"] }));
   check("Fighter/Barbarian: no Spellcasting section", !/Spellcasting/.test(await p.evaluate(() => [...document.querySelectorAll("#rosterMain .sec-h h3")].map(h => h.textContent).join())));
+
+  // ---- part 2 ----
+  const granted = key => p.evaluate(key => document.querySelector(`#rosterMain [data-gbgranted="${key}"]`)?.textContent.replace(/\s+/g, " ") || "", key);
+  // 7. Life Domain 5: Aid, Bless, Cure Wounds, Lesser Restoration (3), Mass Healing Word, Revivify (5), always prepared, uncounted
+  await open(rec(wc));
+  const life = await granted("Cleric");
+  check("Life Domain 5's spells are always prepared, under the Cleric", ["Aid", "Bless", "Cure Wounds", "Lesser Restoration", "Mass Healing Word", "Revivify"].every(n => life.includes(n)) && /Always prepared/.test(life), life);
+  check("…and don't count against the Cleric's 9", /Prepared 0 \/ 9/.test(await txt('[data-gbcaster="Cleric"]')));
+  check("the Cleric's focus is a Holy Symbol", /Focus: a Holy Symbol/.test(await txt('[data-gbcaster="Cleric"]')));
+  // 8. the Wizard's spellbook: 14 by Wizard 5; the Wizard prepares levelled spells only from it; Ritual Adept
+  check("spellbook: at least 14 by Wizard 5", /at least 14 by Wizard 5/.test(await txt("[data-gbbook]")), await txt("[data-gbbook]"));
+  check("with an empty spellbook the Wizard can prepare cantrips but no levelled spells", await p.evaluate(() => { const k = gestaltCasting(currentPC).classes.find(x => x.cls === "Wizard"); const P = gbSpellPool(k, currentPC); return P.some(s => s.l === 0) && !P.some(s => s.l > 0); }));
+  await p.evaluate(() => { document.querySelector("#rosterMain [data-gbbook] details").open = true; });
+  for (const n of ["Find Familiar", "Magic Missile"]) { await p.fill("#rosterMain [data-gbbookq]", n); await p.evaluate(n => [...document.querySelectorAll("#rosterMain [data-gbbookadd]")].find(b => b.dataset.gbbookadd === n)?.click(), n); }
+  check("spells are added to the spellbook", await p.evaluate(() => currentPC.spellbook.map(s => s.n).sort().join() === "Find Familiar,Magic Missile"));
+  check("now the Wizard can prepare exactly those", JSON.stringify(await p.evaluate(() => { const k = gestaltCasting(currentPC).classes.find(x => x.cls === "Wizard"); return gbSpellPool(k, currentPC).filter(s => s.l > 0).map(s => s.n).sort(); })) === '["Find Familiar","Magic Missile"]');
+  check("Ritual Adept: Find Familiar from the spellbook", /Ritual Adept: cast Find Familiar/.test(await txt("[data-gbbook]")));
+  await p.evaluate(() => { currentPC.prepared = [{ n: "Shield", ed: "2024", l: 1, cls: "Wizard" }]; renderRosterMain(); });
+  check("a prepared Wizard spell not in the spellbook is flagged", /Not in your spellbook: Shield/.test(await txt("[data-gbbook]")));
+  check("Arcane Recovery restores the shared pool up to its maximum", /Arcane Recovery:.*never above its maximum/.test(await txt('[data-gbcaster="Wizard"]')));
+  // 9. Warlock/Sorcerer: recovery features and Metamagic on the Warlock's spells
+  await open(ws("balanced"));
+  const wsText = await txt(".gb-sheet");
+  check("Magical Cunning, Font of Magic and Sorcerous Restoration are explained", /Magical Cunning:.*Pact slots only/.test(wsText) && /Font of Magic:.*explicitly creates slots/.test(wsText) && /Sorcerous Restoration:.*Points, not slots/.test(wsText));
+  check("Metamagic can change the Warlock's spells too", /Metamagic: eligible Metamagic options can change your Warlock spells/.test(await txt("[data-gbmetamagic]")));
+  // 10. Mystic Arcanum (Warlock 11): a chosen 6th-level spell, once per Long Rest
+  const arc = { ...ws("balanced"), id: "ws11", characterLevel: 11, choices: { "Mystic Arcanum 6": ["Eyebite"] } };
+  arc.classTracks = arc.classTracks.map(t => ({ ...t, classes: [{ ...t.classes[0], level: 11 }] }));
+  check("Warlock/Sorcerer 11 is valid", (await open(arc)) === "");
+  check("Mystic Arcanum: Eyebite, granted to the Warlock", /Eyebite.*Mystic Arcanum/.test(await granted("Warlock")), await granted("Warlock"));
+  // 11. species spells use the one character level: Infernal Tiefling 3 has Hellish Rebuke, not Darkness (5)
+  const tf = level => rec({ id: "tf" + level, A: "Fighter", B: "Wizard", level, subA: "Champion", subB: "Evoker", race: "Tiefling", bg: "Sage",
+    base: { str: 15, dex: 12, con: 14, int: 15, wis: 10, cha: 8 }, bonus: { int: 2, con: 1 }, saves: ["con", "int"], skills: ["Athletics", "Insight", "Investigation"] });
+  await open({ ...tf(3), sub: "Infernal" });
+  const t3 = await granted("other");
+  check("Infernal Tiefling 3: Thaumaturgy, Fire Bolt, Hellish Rebuke, but not Darkness", ["Thaumaturgy", "Fire Bolt", "Hellish Rebuke"].every(n => t3.includes(n)) && !t3.includes("Darkness"), t3);
+  await open({ ...tf(5), sub: "Infernal" });
+  check("…and Darkness at character level 5", (await granted("other")).includes("Darkness"));
+  // 12. feat spells: Fey Touched at 4 grants Misty Step
+  await open({ ...tf(5), sub: "Infernal", gestaltBuild: { ...tf(5).gestaltBuild, feats: [{ level: 4, slot: 0, feat: "Fey Touched", abilities: { int: 1 } }] } });
+  check("Fey Touched (feat at 4): Misty Step", /Misty Step.*Fey Touched/.test(await granted("other")), await granted("other"));
+  // 13. Arcane Trickster: Mage Hand is always known and isn't one of the counted cantrip picks
+  await open(ekat(5));
+  check("Mage Hand is granted to the Arcane Trickster and not offered as a counted cantrip", (await granted("Rogue")).includes("Mage Hand") && !(await p.evaluate(() => gbSpellPool(gestaltCasting(currentPC).classes.find(x => x.cls === "Rogue"), currentPC).some(s => s.n === "Mage Hand"))));
 
   check("no page errors", !errs.length, errs.join(" | "));
   await browser.close(); server.close();

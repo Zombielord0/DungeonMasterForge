@@ -114,7 +114,13 @@ Not yet: features that change training or saves through a choice (Cleric Divine 
 
 `src/app/07d5-gestalt-spells.js` adds a Spellcasting section to the Gestalt sheet. Each class shows its ability, save DC, spell attack, highest spell level, and cantrip and prepared counts (2024 tables through `revisedSpellAllowance`; Eldritch Knight and Arcane Trickster through `THIRD_KNOWN`). Each class prepares from its own list (`gbSpellPool`), stored as `c.prepared` entries tagged `cls`. A spell prepared by both classes appears under each, tagged with the class that casts it (§7.3). The rules notes cover one Concentration, the class's own focus and components, the Pact Magic restrictions and slot recovery.
 
-Not yet (part 2 and later): spells granted by subclasses, feats, species and items; spellbooks, rituals and focuses; recovery features; Metamagic; Mystic Arcanum; and using slots, casting and Concentration (Phase 8).
+### Part 2
+
+- **Granted spells:** `gbGrantedSpells` runs the Standard grant tables (`syncGrantedSpells`) on two unsaved stand-ins: both classes at their track levels for class and subclass grants (subclass spells, Mystic Arcanum, Divine Order cantrips, the Arcane Trickster's Mage Hand…), and the one character level for species and feat grants (Tiefling legacies, Fey Touched…). Each class lists its always-prepared and granted spells, which don't count against its limits; species and feat spells have their own list.
+- **Spellbook:** `c.spellbook` (`[{ n, l }]`) for a Wizard: at least 6 + 2 per Wizard level after 1st; the Wizard prepares levelled spells only from it; Ritual Adept names its rituals; prepared spells outside it are flagged.
+- **Focus, recovery, Metamagic:** each class's focus; Arcane Recovery, Natural Recovery, Magical Cunning, Font of Magic and Sorcerous Restoration explained with the shared-pool limit; a Sorcerer told Metamagic works on the other class's spells.
+
+Not yet: magic item spells (Phase 9); using slots, casting, Concentration and recovery (Phase 8).
 
 ## Rules decisions for later phases
 

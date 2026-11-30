@@ -26,7 +26,7 @@ function gestaltView(c) {
     ...(c.gestaltBuild.feats || []).map(p => ({ l: p.level, f: p.feat === GB_ASI ? `${GB_ASI}: ${gbAbText(p.abilities)}` : `Feat: ${p.feat}${p.abilities && Object.keys(p.abilities).length ? ` (${gbAbText(p.abilities)})` : ""}`, track: "feat" })),
   ];
   /* bonusFeats: picked feats, so featBlock (pcFeatNames) counts them for later prerequisites */
-  return { ...c, choices: c.choices || {}, bonusFeats: (c.gestaltBuild.feats || []).filter(p => p.feat !== GB_ASI).map(p => ({ n: p.feat })), mods: S.mods, scores: S.scores, prof: S.prof, level: L, feats: [...gestaltFeatureRows(c), ...other],
+  return { ...c, choices: c.choices || {}, bonusFeats: (c.gestaltBuild.feats || []).filter(p => p.feat !== GB_ASI).map(p => ({ n: p.feat, ...(Object.keys(p.abilities || {})[0] ? { a: Object.keys(p.abilities)[0] } : {}) })), mods: S.mods, scores: S.scores, prof: S.prof, level: L, feats: [...gestaltFeatureRows(c), ...other],
     traits: R.traits.filter(t => !RL.hidden.has(t)), spell: gbCasts(c) ? {} : null, S };
 }
 /* any Spellcasting or Pact Magic yet (for feats that require it) */
