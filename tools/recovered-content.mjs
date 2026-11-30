@@ -73,7 +73,10 @@ export function validateRecoveryManifest(m,books) {
    if(!["cat","type","r"].every(k=>typeof p[k]==="string"&&p[k].trim())||(e.catalog!=="core-items"&&!okText(p.k))||(e.catalog==="core-items"&&((p.k!==undefined&&!okText(p.k))||!validItemLocator(e,p)))||!Number.isFinite(p.rk)||typeof p.att!=="string"||typeof p.cons!=="boolean"||typeof p.base!=="boolean"||!okText(p.d)) fail("incomplete item: "+e.name);
   } else {
    if(!["type","size","al","speed","hd","senses","lang"].every(k=>typeof p[k]==="string"&&p[k].trim())||![p.cr,p.ac,p.hp].every(Number.isFinite)||p.hp<0||p.ac<0||!Array.isArray(p.scores)||p.scores.length!==6||!p.scores.every(Number.isFinite)||!Array.isArray(p.actions)||(!p.actions.length&&!okText(e.review.noPrintedActionsEvidence))||!Array.isArray(p.traits)) fail("incomplete or unsupported dynamic monster: "+e.name);
-   for(const s of ["traits","actions","bonus","reacts","legend"]) if(p[s]!==undefined&&(!Array.isArray(p[s])||!p[s].every(a=>Array.isArray(a)&&typeof a[0]==="string"&&a[0].trim()&&okText(a[1])))) fail("incomplete monster feature: "+e.name);
+   for(const s of ["traits","actions","bonus","reacts","legend","lair","mythic"]) if(p[s]!==undefined&&(!Array.isArray(p[s])||!p[s].every(a=>Array.isArray(a)&&okText(a[0])&&okText(a[1])))) fail("incomplete monster feature: "+e.name+" / "+s);
+   if(p.regional!==undefined&&!completeRegional(p.regional)) fail("incomplete monster regional effects: "+e.name);
+   if(p.legN!==undefined&&(!Number.isInteger(p.legN)||p.legN<0)) fail("invalid monster legendary budget: "+e.name);
+   if(p.legLair!==undefined&&(!Number.isInteger(p.legLair)||p.legLair<0)) fail("invalid monster lair legendary budget: "+e.name);
   }
  }
  return m.entries;
@@ -207,10 +210,15 @@ export function applyRecoveredCoreMonsters(original,entries){
  }
  return result;
 }
+function completeRegional(v){
+ return okText(v)||(Array.isArray(v)&&v.every(a=>Array.isArray(a)&&okText(a[0])&&okText(a[1])));
+}
 function completeMonsterDependency(x){
  return [x.ac,x.hp,x.cr].every(Number.isFinite)&&x.ac>=0&&x.hp>=0&&Array.isArray(x.scores)&&x.scores.length===6&&x.scores.every(Number.isFinite)&&
   ["type","size","al","speed","hd","senses","lang"].every(k=>okText(x[k]))&&Array.isArray(x.actions)&&Array.isArray(x.traits)&&
-  ["traits","actions","bonus","reacts","legend"].every(k=>x[k]===undefined||(Array.isArray(x[k])&&x[k].every(a=>Array.isArray(a)&&okText(a[0])&&okText(a[1]))));
+  ["traits","actions","bonus","reacts","legend","lair","mythic"].every(k=>x[k]===undefined||(Array.isArray(x[k])&&x[k].every(a=>Array.isArray(a)&&okText(a[0])&&okText(a[1]))))&&
+  (x.regional===undefined||completeRegional(x.regional))&&
+  ["legN","legLair"].every(k=>x[k]===undefined||(Number.isInteger(x[k])&&x[k]>=0));
 }
 // Exact structural dependency checks on the final emitted catalogs. This is not
 // semantic certification: explicit reviewer approval and source evidence still apply.
