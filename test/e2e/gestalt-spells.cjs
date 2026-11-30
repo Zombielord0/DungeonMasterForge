@@ -109,6 +109,7 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   check("the Cleric's focus is a Holy Symbol", /Focus: a Holy Symbol/.test(await txt('[data-gbcaster="Cleric"]')));
   // 8. the Wizard's spellbook: 14 by Wizard 5; the Wizard prepares levelled spells only from it; Ritual Adept
   check("spellbook: at least 14 by Wizard 5", /at least 14 by Wizard 5/.test(await txt("[data-gbbook]")), await txt("[data-gbbook]"));
+  check("with an empty spellbook, the Wizard's levelled search says to fill the spellbook first", await p.evaluate(() => { const k = gestaltCasting(currentPC).classes.find(x => x.cls === "Wizard"); return /Add spells to your spellbook first/.test(gbSpellResults(currentPC, k, "", "1")); }));
   check("with an empty spellbook the Wizard can prepare cantrips but no levelled spells", await p.evaluate(() => { const k = gestaltCasting(currentPC).classes.find(x => x.cls === "Wizard"); const P = gbSpellPool(k, currentPC); return P.some(s => s.l === 0) && !P.some(s => s.l > 0); }));
   await p.evaluate(() => { document.querySelector("#rosterMain [data-gbbook] details").open = true; });
   for (const n of ["Find Familiar", "Magic Missile"]) { await p.fill("#rosterMain [data-gbbookq]", n); await p.evaluate(n => [...document.querySelectorAll("#rosterMain [data-gbbookadd]")].find(b => b.dataset.gbbookadd === n)?.click(), n); }

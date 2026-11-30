@@ -32,6 +32,8 @@ function gbSpellPool(k, c) {
 function gbSpellResults(c, k, q, lv) {
   const have = new Set(gbPrepared(c, k.cls).map(p => p.n)), words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const list = gbSpellPool(k, c).filter(s => !have.has(s.n) && (lv === "" || s.l === +lv) && words.every(w => s.n.toLowerCase().includes(w))).sort((a, b) => a.l - b.l || a.n.localeCompare(b.n)).slice(0, 40);
+  /* a Wizard with an empty spellbook can only take cantrips: say so instead of "no matching spells" */
+  if (!list.length && k.cls === "Wizard" && !gbBook(c).length && lv !== "0") return `<p class="muted" style="margin:4px 0">Add spells to your spellbook first (below): your Wizard prepares levelled spells from it.</p>`;
   return list.length ? list.map(s => `<button type="button" class="btn sm" data-gbspelladd="${esc(k.cls + "|" + s.n)}">${esc(s.n)} <small class="muted">${esc(gbOrdinal(s.l))}${s.co ? " · C" : ""}${s.ri ? " · R" : ""}</small></button>`).join("")
     : `<p class="muted" style="margin:4px 0">No matching ${esc(k.cls)} spells.</p>`;
 }
@@ -114,7 +116,7 @@ function gbGrantedSpells(c) {
     feats: v.feats, traits: v.traits, bonusFeats: v.bonusFeats, asiPicks: {}, spell: {} };
   const classes = { ...base, cls: A.classId, level: A.level, subclass: sub(A), multi: [{ cls: B.classId, lv: B.level, subclass: sub(B) }], prepared: [] };
   const character = { ...base, cls: A.classId, level: c.characterLevel, subclass: null, multi: [], prepared: [] };
-  try { syncGrantedSpells(classes); syncGrantedSpells(character); } catch { return []; }
+  try { syncGrantedSpells(classes); syncGrantedSpells(character); } catch (e) { console.warn("Gestalt granted spells:", e); return []; }
   const keep = (list, ok) => list.filter(p => p.bookGrant).map(p => ({ ...p, sources: p.sources.filter(ok) })).filter(p => p.sources.length);
   const isClass = s => s.kind === "class" || s.kind === "subclass";
   return [...keep(classes.prepared, isClass), ...keep(character.prepared, s => !isClass(s))];
