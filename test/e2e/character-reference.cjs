@@ -2319,6 +2319,29 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(phase4EquipmentOriginAudit))assert.ok(value,"Phase 4 equipment/origin "+key);
     console.log("PASS Phase 4 selectable starting kits, one-time claims and source-bound background feats");
+    const phase4OriginCombatAudit=await page.evaluate(()=>{
+      const build=(bg,ed="2024")=>pcEnsure(generateCharacter({seed:"PHASE4-ORIGIN",ed,race:"Human",sub:"none",cls:"Fighter",bg,level:1,subclass:"none",bonus:"fixed"}));
+      const tavern=build("Sailor");pcInvUpgrade(tavern);const unarmed=pcAttacks(tavern).find(x=>x.name==="Unarmed strike");
+      const basic=unarmed?.die==="1d4"&&unarmed.mod===tavern.mods.str;
+      const push=actRun(tavern,"Tavern Brawler push","confirm").includes("5 feet")&&!pcAbilities(tavern).some(a=>a.name==="Tavern Brawler push");
+      actRun(tavern,"Reset Tavern Brawler turn","confirm");const pushReset=pcAbilities(tavern).some(a=>a.name==="Tavern Brawler push");
+      let i=0;const seq=[0,0.75,0];const reroll=originDamageDice("2d4+2",true,()=>seq[i++]);
+      const soldier=build("Soldier");pcInvUpgrade(soldier);const weapon=pcAttacks(soldier).find(a=>a.iid&&!a.unarmed&&/^\d*d\d+/.test(a.dmg));
+      const eligible=!!weapon&&savageAttackerEligible(soldier,weapon)&&!savageAttackerEligible(soldier,{unarmed:true,iid:"x",dmg:"1d4"});
+      i=0;const alt=originSavageRoll("1d8+2",()=>[0,0.875][i++]);
+      rollDamage(soldier,"Savage test",weapon,false,true);const used=soldier.originSavageUsed&&!savageAttackerEligible(soldier,weapon);
+      const saved=pcEnsure(JSON.parse(JSON.stringify(soldier)));actRun(saved,"Reset Savage Attacker turn","confirm");const reset=savageAttackerEligible(saved,weapon);
+      const lucky=build("Merchant"),res=()=>pcResources(lucky).find(r=>r.key==="luckfeat");
+      const initial=res().max===lucky.prof;actRun(lucky,"Lucky (feat)","next");const queued=lucky.originLuckyNext&&resLeft(lucky,res())===lucky.prof;
+      const spent=originLuckySpend(lucky,"check")&&!lucky.originLuckyNext&&resLeft(lucky,res())===lucky.prof-1;
+      actRun(lucky,"Lucky (feat)","incoming");const incoming=resLeft(lucky,res())===lucky.prof-2;
+      const exhausted=actRun(lucky,"Lucky (feat)","next").includes("No Luck points")&&!lucky.originLuckyNext;
+      pcRest(lucky,"short");const short=resLeft(lucky,res())===0;pcRest(lucky,"long");const long=resLeft(lucky,res())===lucky.prof;
+      actRun(lucky,"Lucky (feat)","next");actRun(lucky,"Cancel Lucky roll");const canceled=!lucky.originLuckyNext&&resLeft(lucky,res())===lucky.prof;
+      return {basic,push,pushReset,reroll:reroll.total===7,eligible,alternative:alt.first.total===3&&alt.second.total===10&&alt.total===10,used,reset,initial,queued,spent,incoming,exhausted,short,long,canceled};
+    });
+    for(const [key,value] of Object.entries(phase4OriginCombatAudit))assert.ok(value,"Phase 4 Origin combat "+key);
+    console.log("PASS Phase 4 Origin combat feat dice, resource and turn restrictions");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

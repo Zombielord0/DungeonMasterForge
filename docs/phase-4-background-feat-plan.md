@@ -33,3 +33,7 @@ Shared capped ASI allocation now repairs invalid pairs, preserves legal triples 
 ## Remediation batch 3
 
 Corrected three missing background feat declarations, added source-bound Dark Gift choice and rebuild handling, and deferred generic tool equipment until a new character selects the exact item. The equipment claim is one-time and separate from the 50 GP alternative; no retroactive grants. Full Dark Gift mechanics and source certification remain pending. Added browser assertions for equipment, selection and persistence.
+
+## Remediation batch 4
+
+Implemented Tavern Brawler unarmed damage and revised reroll/confirmed push, Savage Attacker optional weapon damage reroll with a manual turn reset, and revised Lucky queued advantage or incoming disadvantage with expenditure and long-rest recovery. Existing legacy Lucky remains manually adjudicated. Full browser regression is pending. Lower damage roll selection, improvised weapons, noninventory weapon support, and exact turn tracking remain open.

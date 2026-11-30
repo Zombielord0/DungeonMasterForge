@@ -1619,6 +1619,15 @@
         "spell_grants": "unreviewed",
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
+      },
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "actions_resources",
+          "passive_effects",
+          "persistence"
+        ],
+        "evidence": "Origin combat patch: damage dice and turn limits, queued Luck point spending, explicit incoming attack confirmation. Browser assertions pending. Legacy Lucky additional die, target displacement, improvised weapons, noninventory weapons and exact choice of lower Savage Attacker roll remain manual or incomplete."
       }
     },
     {
@@ -1937,6 +1946,15 @@
         "spell_grants": "unreviewed",
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
+      },
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "actions_resources",
+          "passive_effects",
+          "persistence"
+        ],
+        "evidence": "Origin combat patch: damage dice and turn limits, queued Luck point spending, explicit incoming attack confirmation. Browser assertions pending. Legacy Lucky additional die, target displacement, improvised weapons, noninventory weapons and exact choice of lower Savage Attacker roll remain manual or incomplete."
       }
     },
     {
@@ -2130,6 +2148,15 @@
         "spell_grants": "unreviewed",
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
+      },
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "actions_resources",
+          "passive_effects",
+          "persistence"
+        ],
+        "evidence": "Origin combat patch: damage dice and turn limits, queued Luck point spending, explicit incoming attack confirmation. Browser assertions pending. Legacy Lucky additional die, target displacement, improvised weapons, noninventory weapons and exact choice of lower Savage Attacker roll remain manual or incomplete."
       }
     },
     {
@@ -2327,7 +2354,16 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "o"
+      "declaredFeature": "o",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "actions_resources",
+          "passive_effects",
+          "persistence"
+        ],
+        "evidence": "Origin combat patch: damage dice and turn limits, queued Luck point spending, explicit incoming attack confirmation. Browser assertions pending. Legacy Lucky additional die, target displacement, improvised weapons, noninventory weapons and exact choice of lower Savage Attacker roll remain manual or incomplete."
+      }
     },
     {
       "id": "core:2024:feat:Magic Initiate",
@@ -2414,7 +2450,16 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "o"
+      "declaredFeature": "o",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "actions_resources",
+          "passive_effects",
+          "persistence"
+        ],
+        "evidence": "Origin combat patch: damage dice and turn limits, queued Luck point spending, explicit incoming attack confirmation. Browser assertions pending. Legacy Lucky additional die, target displacement, improvised weapons, noninventory weapons and exact choice of lower Savage Attacker roll remain manual or incomplete."
+      }
     },
     {
       "id": "core:2024:feat:Skilled",
@@ -2475,7 +2520,16 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "o"
+      "declaredFeature": "o",
+      "remediation": {
+        "status": "candidate_implementation",
+        "checks": [
+          "actions_resources",
+          "passive_effects",
+          "persistence"
+        ],
+        "evidence": "Origin combat patch: damage dice and turn limits, queued Luck point spending, explicit incoming attack confirmation. Browser assertions pending. Legacy Lucky additional die, target displacement, improvised weapons, noninventory weapons and exact choice of lower Savage Attacker roll remain manual or incomplete."
+      }
     },
     {
       "id": "core:2024:feat:Tough",
@@ -9814,6 +9868,12 @@
         "https://dnd2024.wikidot.com/background:spirit-medium"
       ],
       "limitations": "Deferred selected equipment for core and two exact Ravenloft backgrounds; no retroactive claims. Source descriptions and Dark Gift benefits/drawbacks still incomplete."
+    },
+    "originCombatBatch": {
+      "status": "candidate_implementation",
+      "browserVerification": "pending",
+      "source": "https://www.dndbeyond.com/sources/dnd/br-2024/feats",
+      "limitations": "No automatic target positioning. Savage Attacker shows both damage rolls, selects higher by default; lower requires DM adjudication. Noninventory weapons excluded. 2014 Lucky additional die manual."
     }
   }
 }
