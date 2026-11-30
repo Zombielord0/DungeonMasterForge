@@ -103,3 +103,7 @@ test("class levels come from the tracks alone, without re-checking the whole bui
   const broken = at(6, []); broken.classTracks[1].classes[0].classId = "Fighter";
   assert.equal(classLevel(broken, "Fighter"), 0, "invalid tracks still count as no levels");
 });
+
+test("a non-Gestalt record with a stray gestaltBuild is still not checked as Gestalt (code review)", () => {
+  assert.equal(gestaltRecordError({ ed: "2024", cls: "Fighter", level: 3, gestaltBuild: {} }), "");
+});

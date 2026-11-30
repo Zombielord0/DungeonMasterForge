@@ -28,7 +28,7 @@ const isId = value => typeof value === "string" && value.length > 0 && value ===
 export const isGestalt = character => character?.ruleset === "gestalt";
 
 export function gestaltRecordError(character) {
-  return gestaltTracksError(character) || (character.gestaltBuild !== undefined ? gestaltBuildError(character) : "");
+  return gestaltTracksError(character) || (isGestalt(character) && character.gestaltBuild !== undefined ? gestaltBuildError(character) : "");
 }
 // The record's identity, level and class tracks, without the build: what class levels depend on.
 export function gestaltTracksError(character) {
