@@ -68,6 +68,22 @@ function rec({ id, A, B, level, subA, subB, race = "Human", bg = "Soldier", base
   check("a feat already taken isn't offered again", !(await featOptions("8|0")).includes("Tough"));
   check("the picks are saved on the record and it stays valid", await p.evaluate(() => CharacterProgression.gestaltRecordError(currentPC) === "" && currentPC.gestaltBuild.feats.length === 2));
 
+  // code review: Change build keeps the feat picks that still fit, and drops those above a lower level
+  const kept = await p.evaluate(() => {
+    const c = currentPC; c.race = "Dwarf"; /* Humans need one more skill in the builder */
+    c.gestaltBuild.expertise = ["Acrobatics", "Insight", "Perception", "Stealth"].map(skill => ({ skill, classId: "Rogue" })); PCS.roster.unshift(c); currentPC = null; RC.id = c.id; pcPersist(); renderRosterTab();
+    gbEdit(c); const issues = gbIssues(); if (issues.length) return { same: "builder refused: " + issues.join("; ") };
+    gbCreate();
+    const same = (PCS.roster.find(x => x.id === c.id).gestaltBuild.feats || []).map(p => p.level + ":" + p.feat).join();
+    gbEdit(PCS.roster.find(x => x.id === c.id)); CB.level = 5; CB.step = 4; cbEnter(); /* Training trims Expertise to Rogue 5's two */
+    const issues5 = gbIssues(); if (issues5.length) return { same, lower: "builder refused: " + issues5.join("; ") };
+    gbCreate();
+    const after = PCS.roster.find(x => x.id === c.id);
+    return { same, lower: (after.gestaltBuild.feats || []).map(p => p.level + ":" + p.feat).join(), err: CharacterProgression.gestaltRecordError(after) };
+  });
+  check("Change build keeps the feat picks", kept.same === "4:Ability Score Improvement,6:Tough", kept.same);
+  check("…and at level 5 keeps only the level 4 pick, still a valid record", kept.lower === "4:Ability Score Improvement" && kept.err === "", JSON.stringify(kept));
+
   // 2. Heroic: both feats where the classes overlap (13 picks by 20)
   await open(rec({ ...fr, id: "fr-heroic", variant: "heroic", saves: ["str", "dex", "con", "int"], skills: ["Acrobatics", "Insight", "Perception", "Stealth", "Investigation", "Athletics"] }));
   const hrows = await p.evaluate(() => document.querySelectorAll("#rosterMain [data-gbfeatrow]").length);
@@ -109,6 +125,21 @@ function rec({ id, A, B, level, subA, subB, race = "Human", bg = "Soldier", base
   await open(rec({ ...fw, id: "bm3", level: 3, subA: "Battle Master" }));
   text = await sheet();
   check("Battle Master 3 (Class A of a Gestalt): Maneuvers 0/3", /Maneuvers\s*0\/3/.test(text), (text.match(/Maneuvers[^A-Z]{0,10}/) || [""])[0]);
+
+  // security review: a homebrew feat's ability list is the DM's free text; only the six abilities may reach the page
+  const abs = await p.evaluate(() => featAbs(["Forge Blessing", 'str "></select><meta/http-equiv="refresh"content="0;url=https://evil.example"> dex']));
+  check("a homebrew feat's ability list keeps only real abilities", JSON.stringify(abs) === '["str","dex"]', JSON.stringify(abs));
+  // and the Gestalt feat menu for such a feat holds no markup from it
+  const injected = await p.evaluate(() => {
+    const name = "Forge Blessing (test)";
+    FEATS["2024"].push([name, 'str "><b/data-x>hi</b> dex', "", "A test feat.", "g"]);
+    try {
+      const c = currentPC; c.gestaltBuild.feats = [{ level: 4, slot: 0, feat: name, abilities: { str: 1 } }]; c.characterLevel = 4;
+      c.classTracks.forEach(t => t.classes[0].level = 4); renderRosterMain();
+      return document.querySelectorAll("#rosterMain b[data-x]").length + document.querySelectorAll('#rosterMain [data-gbfeatab] option').length * 0;
+    } finally { FEATS["2024"].pop(); }
+  });
+  check("…so the Gestalt feat menu can't carry markup from it", injected === 0, injected);
 
   check("no page errors", !errs.length, errs.join(" | "));
   await browser.close(); server.close();

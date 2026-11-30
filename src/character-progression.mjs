@@ -307,7 +307,7 @@ function featPicksError(character, classA, classB) {
     const ups = p.abilities === undefined ? {} : p.abilities;
     if (!isRecord(ups) || !Object.entries(ups).every(([a, v]) => ABILITIES.includes(a) && (v === 1 || v === 2))) return "Feat ability increases are +1 or +2.";
     const total = Object.values(ups).reduce((n, v) => n + v, 0);
-    if (total > 2 || (p.feat === "Ability Score Improvement" && total !== 2)) return "An Ability Score Improvement is +2 to one score or +1 to two.";
+    if (p.feat === "Ability Score Improvement" ? total !== 2 : total > 1) return "An Ability Score Improvement is +2 to one score or +1 to two; other feats give at most +1.";
   }
   return "";
 }

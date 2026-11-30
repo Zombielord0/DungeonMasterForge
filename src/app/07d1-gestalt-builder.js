@@ -295,6 +295,11 @@ function gbCreate() {
   if (!gbAvailable()) { gbStart(false); cbStart(); toast("Gestalt needs the 2024 rules."); return; }
   const issues = gbIssues(); if (issues.length) { toast(issues[0]); renderCB(); return; }
   const rec = gbRecord(), saved = PCS.roster.find(x => x.id === rec.id), old = saved || (currentPC?.id === rec.id ? currentPC : null);
+  if (old?.gestaltBuild?.feats) {
+    const [A, B] = ["A", "B"].map(id => rec.classTracks.find(t => t.id === id).classes[0].classId);
+    const opps = GP.featOpportunities(rec.gestaltVariant, A, B, rec.characterLevel);
+    rec.gestaltBuild.feats = old.gestaltBuild.feats.filter(p => { const o = opps.find(x => x.level === p.level); return o && p.slot < o.slots; });
+  }
   const c = old ? Object.assign(old, rec) : rec;
   CB.on = false; CB.editId = null;
   if (saved) { RC.id = c.id; pcPersist(); pcShow("sheet"); renderRosterTab(); toast(`${c.name}'s build updated`); return; }

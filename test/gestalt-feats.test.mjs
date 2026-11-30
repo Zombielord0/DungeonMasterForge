@@ -57,3 +57,10 @@ test("feat picks: only at feat levels, one per slot, +1/+2 increases", () => {
   // Heroic: Fighter and Wizard both grant a feat at 4, so slot 1 exists
   assert.equal(gestaltRecordError(at(4, [asi, { ...asi, slot: 1, feat: "Tough", abilities: undefined }], "heroic")), "");
 });
+
+test("a feat other than an Ability Score Improvement gives at most +1 (code review)", () => {
+  const p = { level: 4, slot: 0 };
+  assert.notEqual(gestaltRecordError(at(4, [{ ...p, feat: "Tough", abilities: { str: 2 } }])), "");
+  assert.notEqual(gestaltRecordError(at(4, [{ ...p, feat: "Athlete", abilities: { str: 1, dex: 1 } }])), "");
+  assert.equal(gestaltRecordError(at(4, [{ ...p, feat: "Athlete", abilities: { dex: 1 } }])), "");
+});

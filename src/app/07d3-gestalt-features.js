@@ -53,7 +53,7 @@ function gestaltFeatsHTML(c, v) {
     const select = `<select data-gbfeat="${key}" aria-label="Feat at level ${o.level}"><option value="">Choose…</option><option value="${GB_ASI}" ${p?.feat === GB_ASI ? "selected" : ""}>${GB_ASI}</option>
       ${stale ? `<option value="${esc(p.feat)}" selected>${esc(p.feat)} (not eligible)</option>` : ""}${ok.map(x => `<option value="${esc(x.F[0])}" ${p?.feat === x.F[0] ? "selected" : ""}>${esc(x.F[0])}${x.F[4] === "b" ? " (Epic Boon)" : x.F[4] === "o" ? " (Origin)" : ""}</option>`).join("")}</select>`;
     const abs = p ? (p.feat === GB_ASI ? [...AB] : featAbs(F)) : [], ups = Object.entries(p?.abilities || {});
-    const abSel = (i, cur) => `<select data-gbfeatab="${key}|${i}" aria-label="Ability increase ${i + 1}">${abs.map(a => `<option value="${a}" ${a === cur ? "selected" : ""}>${AB_NAME[a]}</option>`).join("")}</select>`;
+    const abSel = (i, cur) => `<select data-gbfeatab="${key}|${i}" aria-label="Ability increase ${i + 1}">${abs.map(a => `<option value="${esc(a)}" ${a === cur ? "selected" : ""}>${esc(AB_NAME[a] || a)}</option>`).join("")}</select>`;
     const abHTML = !p || !abs.length ? "" : p.feat === GB_ASI
       ? `<span class="muted">+1</span>${abSel(0, ups.length === 1 ? ups[0][0] : ups[0]?.[0])}<span class="muted">+1</span>${abSel(1, ups.length === 1 ? ups[0][0] : ups[1]?.[0])}`
       : `<span class="muted">+1</span>${abSel(0, ups[0]?.[0])}`;
