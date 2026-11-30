@@ -1208,7 +1208,10 @@ document.addEventListener("click", e => {
   const g = e.target.closest("[data-pg]"); if (!g) return;
   const inp = (g.closest("#fightWin") || document).querySelector(`[data-pgamt="${CSS.escape(g.dataset.pc)}"]`), v = Math.abs(parseInt(inp && inp.value) || 0); if (!v) { if (inp) inp.focus(); return; }
   const damageType=g.dataset.pg==="damage"?(g.closest(".fight-row")?.querySelector("[data-fpcdamage-type]")?.value||""):"";
-  toast(actApply("pc:" + g.dataset.pc, v, g.dataset.pg,{damageType})); renderTracker();
+  const campaign=g.closest("#fightWin")&&g.dataset.pg==="damage"?curCamp():null;
+  const encounter=campaign&&findEnc(campaign,FIGHT.eid);
+  const pc=encounter&&PCS.roster.find(x=>x.id===g.dataset.pc);
+  toast(encounter?combatApplyPCDamage(campaign,encounter,pc,v,{damageType}):actApply("pc:" + g.dataset.pc, v, g.dataset.pg,{damageType})); renderTracker();
 });
 function encounterTemplatesHTML(c) {
   const templates = Array.isArray(c.encounterTemplates) ? c.encounterTemplates : [];
@@ -1244,17 +1247,26 @@ function combatSnapshot(e) {
 function combatHistory(e) {
   return Array.isArray(e.combatHistory) ? e.combatHistory.filter(row => row && typeof row.label === "string" && Array.isArray(row.changes)) : [];
 }
-// Scoped to DM resolution of a linked PC concentration prompt, not general sheet undo.
-function combatConcentrationSnapshot(c,e){
+// Scoped to encounter actions, not general sheet undo.
+const COMBAT_PC_DAMAGE_FIELDS=["hpCur","hpTemp","death","condAuto","arcaneWard","active","starryFormUntil","samuraiDeathTurn","wowNoseReady","wowShiftInitiative","wowZandalariPending","wowFuryTurn","wowGravePending","wowVisage","lflShape","rthwBiteBonus","rthwEerieToken","rthwPounceTurn","tomeCamouflage","tomeRestfulSporesUsed","tomeIntegratedArms","tomeHunger","revelationTurn","speciesFormUntil","ravenQueenBlessing","eladrinSeasonSwap","speciesSunlight","subCompanions","inv","used"];
+const COMBAT_PC_DAMAGE_GUARDS=["hp","hpCur","hpTemp","death","conc","concCheck","arcaneWard"];
+function combatDamagePCState(pc){
+  const fields=Object.fromEntries(COMBAT_PC_DAMAGE_FIELDS.map(k=>[k,combatCopy(pc[k])]));
+  const known=new Set([...COMBAT_PC_DAMAGE_FIELDS,"conc","concCheck","conds","exh"]);
+  const other=Object.fromEntries(Object.keys(pc).filter(k=>!known.has(k)).map(k=>[k,combatCopy(pc[k])]));
+  const guards=Object.fromEntries(COMBAT_PC_DAMAGE_GUARDS.map(k=>[k,combatCopy(pc[k])]));
+  return {fields,other,guards};
+}
+function combatConcentrationSnapshot(c,e,damageTarget=null){
   const pcs={};
   for(const pt of c.party||[]){
     const pc=pt.pcId&&PCS.roster.find(x=>x.id===pt.pcId);
-    if(pc)pcs[pc.id]={conc:combatCopy(pc.conc),concCheck:combatCopy(pc.concCheck),conds:combatCopy(pc.conds||{}),exh:combatCopy(pc.exh)};
+    if(pc)pcs[pc.id]={conc:combatCopy(pc.conc),concCheck:combatCopy(pc.concCheck),conds:combatCopy(pc.conds||{}),exh:combatCopy(pc.exh),...(pc.id===damageTarget?{damage:combatDamagePCState(pc)}:{})};
   }
-  return {pcs,pcConds:combatCopy(e.pcConds)};
+  return {pcs,pcConds:combatCopy(e.pcConds),...(damageTarget?{damageTarget}:{})};
 }
 function combatConcentrationDelta(before,after){
-  const pcs=[];
+  const pcs=[];let blocked=false;
   for(const [id,old] of Object.entries(before.pcs)){
     const next=after.pcs[id];if(!next)continue;
     const fields=[];
@@ -1267,24 +1279,29 @@ function combatConcentrationDelta(before,after){
       const a=combatCopy(old.conds[key]),b=combatCopy(next.conds[key]);
       if(!equal(a,b))fields.push({key:"condition",condition:key,before:a,after:b});
     }
-    if(fields.length)pcs.push({id,fields});
+    if(old.damage){
+      if(!next.damage||!equal(old.damage.other,next.damage.other))blocked=true;
+      if(next.damage)for(const key of Object.keys(old.damage.fields))if(!equal(old.damage.fields[key],next.damage.fields[key]))fields.push({key,before:old.damage.fields[key],after:next.damage.fields[key]});
+    }
+    if(fields.length)pcs.push({id,fields,...(next.damage?{guards:next.damage.guards}:{})});
   }
   const pcConds=JSON.stringify(before.pcConds)!==JSON.stringify(after.pcConds)?{before:before.pcConds,after:after.pcConds}:null;
-  return pcs.length||pcConds?{pcs,pcConds}:null;
+  return pcs.length||pcConds||blocked?{pcs,pcConds,...(blocked?{blocked:true}:{})}:null;
 }
 function combatConcentrationUndoTargets(c,e,delta){
-  if(!delta||!Array.isArray(delta.pcs))return null;
+  if(!delta||delta.blocked||!Array.isArray(delta.pcs))return null;
   if(delta.pcConds&&JSON.stringify(combatCopy(e.pcConds))!==JSON.stringify(delta.pcConds.after))return null;
   const targets=[];
   for(const row of delta.pcs){
     const pc=(c.party||[]).some(pt=>pt.pcId===row.id)&&PCS.roster.find(x=>x.id===row.id);
     if(!pc||!Array.isArray(row.fields))return null;
+    if(row.guards&&Object.entries(row.guards).some(([k,v])=>!COMBAT_PC_DAMAGE_GUARDS.includes(k)||JSON.stringify(combatCopy(pc[k]))!==JSON.stringify(v)))return null;
     for(const f of row.fields){
-      if(!["conc","concCheck","exh","condition"].includes(f.key))return null;
+      if(!["conc","concCheck","exh","condition"].includes(f.key)&&!(row.guards&&COMBAT_PC_DAMAGE_FIELDS.includes(f.key)))return null;
       if(f.key==="condition"&&(!CONDS.some(([k])=>k===f.condition)||f.condition==="__proto__"))return null;
       const value=f.key==="condition"?pc.conds?.[f.condition]:pc[f.key];
       if(JSON.stringify(combatCopy(value))!==JSON.stringify(f.after))return null;
-      if(f.key==="conc"&&f.before&&!f.after&&(pc.death?.dead||COND_INCAP.some(k=>{
+      if(f.key==="conc"&&f.before&&!f.after&&((row.fields.find(x=>x.key==="death")?.before??pc.death)?.dead||COND_INCAP.some(k=>{
         const restored=row.fields.find(x=>x.key==="condition"&&x.condition===k);
         return restored?!!restored.before:condOn(pc,k);
       })))return null;
@@ -1318,9 +1335,20 @@ function combatRecord(e, before, label, concentrationBefore=null, campaign=null)
     const next = after.enemies.find(m => m.id === old.id);
     if (next) compare(old, next, COMBAT_FIELDS, old.id);
   }
-  const concentration=concentrationBefore&&campaign?combatConcentrationDelta(concentrationBefore,combatConcentrationSnapshot(campaign,e)):null;
+  const concentration=concentrationBefore&&campaign?combatConcentrationDelta(concentrationBefore,combatConcentrationSnapshot(campaign,e,concentrationBefore.damageTarget)):null;
   if (changes.length||concentration) e.combatHistory = [{ label, changes, ...(concentration?{concentration}:{}) }, ...combatHistory(e)].slice(0, 25);
 }
+// Record the entire DM damage transaction, including any linked effects removed by fightSync.
+function combatApplyPCDamage(c,e,pc,amount,options={}){
+  if(!pc||!(c.party||[]).some(pt=>pt.pcId===pc.id))return "That character is not in this campaign.";
+  const before=combatSnapshot(e),concentrationBefore=combatConcentrationSnapshot(c,e,pc.id);
+  const message=actApply("pc:"+pc.id,amount,"damage",options);
+  fightSync(c,e);
+  combatRecord(e,before,pc.name+" damage",concentrationBefore,c);
+  Store.save(c);
+  return message;
+}
+
 function combatUndo(c, e) {
   const action = combatHistory(e).find(row => !row.undone);
   if (!action) return;

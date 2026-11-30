@@ -504,7 +504,7 @@ document.addEventListener("click", e => {
       const plan=pcMixedDamagePlan(w.pc,parts,options);
       if(!plan){toast("Conditional defenses need DM adjudication. Use Final damage (manual).");return;}
       input.value="";$("#fightDamageContext").value="other";$("#fightBypassType").value="";
-      toast(actApply("pc:"+w.pc.id,0,"damage",{damageParts:parts,...options}));
+      toast(combatApplyPCDamage(c,en,w.pc,0,{damageParts:parts,...options}));
       fightRender();renderTracker();return;
     }
     const amount=fightMixedFoeDamage(fightMonster(w.m,c)?.mon,parts,options);
