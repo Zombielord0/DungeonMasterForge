@@ -2,6 +2,8 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-concentration-undo", date: "2026-11-29", title: "Undo concentration saves in encounters", go: "tracker", items: [
+    "Undo a DM-recorded concentration save to restore the previous pending checks and linked spell effects. Undo is refused if the affected combat or character state has since changed."] },
   { id: "2026-11-29-training-spell-feats", date: "2026-11-29", title: "Armor training, weapon mastery and spell feat details", go: "roster", items: [
     "Medium Armor Master adjusts eligible armor AC, Martial Weapon Training grants proficiency, and Weapon Master has its own long-rest mastery choice.",
     "Telekinetic and Telepathic spell benefits and Quick Ritual timing appear in casting controls."] },
