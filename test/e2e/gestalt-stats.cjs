@@ -111,6 +111,11 @@ function rec({ id, A, B, level, subA, subB, race = "Human", sub, bg = "Soldier",
   r = await open(rec(bdw));
   // INT 15 + 2 = 17 → +3: Nature 3 + 1 = 4
   check("Jack of All Trades (Bard 2) adds half proficiency to unproficient skills", r.err === "" && r.S.skills.Nature[0] === 4 && /Jack of All Trades/.test(r.S.skills.Nature[3]), JSON.stringify(r.S.skills.Nature) + r.err);
+  // code review: initiative is a DEX check in 2024, so Jack of All Trades adds to it: DEX 14 (+2) + 1 = +3
+  check("Jack of All Trades also adds to Initiative: +3", r.S.init === 3, r.S.init);
+  // code review: Wizard 2 Scholar gives one more Expertise, from its six skills. Bard/Wizard L2: Bard 2 + Wizard 1.
+  r = await open(rec({ ...bdw, id: "bdw-scholar", expertise: [...bdw.expertise, { skill: "Medicine", classId: "Wizard" }] }));
+  check("Scholar (Wizard 2): Expertise in Medicine counts, +2 × 2", r.err === "" && r.S.skills.Medicine[2] && /Expertise \(Wizard\)/.test(r.S.skills.Medicine[3]), JSON.stringify(r.S?.skills.Medicine) + r.err);
 
   // 7. Monk/Rogue L15: Disciplined Survivor (Monk 14) makes every save proficient; proficiency +5.
   const mr = { id: "mr", A: "Monk", B: "Rogue", level: 15, subA: "Warrior of the Open Hand", subB: "Thief", bg: "Soldier", base: { str: 8, dex: 15, con: 14, int: 8, wis: 15, cha: 8 }, bonus: { dex: 2, con: 1 },
@@ -152,6 +157,16 @@ function rec({ id, A, B, level, subA, subB, race = "Human", sub, bg = "Soldier",
   check("all Training choices made: Next is enabled", await p.locator("#pcOut [data-cbnext]").isEnabled());
   const made = await p.evaluate(() => { CB.step = 6; renderCB(); document.querySelector("#pcOut [data-cbcreate]").click(); return { err: CharacterProgression.gestaltRecordError(currentPC), b: currentPC.gestaltBuild }; });
   check("the created record keeps the Expertise and the rolls", made.err === "" && made.b.expertise.map(e => `${e.skill}:${e.classId}`).join() === "Stealth:Rogue,Athletics:Rogue" && made.b.hp.method === "rolled" && made.b.hp.rolls.join() === rolls.join(), JSON.stringify(made));
+
+  // the builder offers Scholar's one pick, only from its six skills (Rogue/Wizard L2, Sage: Arcana and History)
+  const scholar = await p.evaluate(() => {
+    CB.gestalt = true; CB.ed = "2024"; cbStart();
+    Object.assign(CB, { race: "Dwarf", sub: "", cls: "Rogue", clsB: "Wizard", bg: "Sage", level: 2, gMethod: "point-buy-32",
+      pb: { str: 8, dex: 15, con: 14, int: 15, wis: 10, cha: 8 }, gSaves: ["dex", "int"], skills: new Set(["Stealth", "Perception", "Acrobatics", "Insight", "Investigation"]) });
+    CB.step = 4; cbEnter(); renderCB();
+    return { offered: [...document.querySelectorAll('#pcOut [data-gbexp="Wizard"]')].map(x => x.dataset.skill), need: gbExpNeed() };
+  });
+  check("Scholar offers one Wizard Expertise, from Arcana, History, Investigation, Medicine, Nature or Religion only", scholar.need.Wizard === 1 && scholar.offered.length && scholar.offered.every(s => ["Arcana", "History", "Investigation", "Medicine", "Nature", "Religion"].includes(s)) && scholar.offered.includes("Investigation") && !scholar.offered.includes("Stealth"), JSON.stringify(scholar));
 
   check("no page errors", !errs.length, errs.join(" | "));
   await browser.close(); server.close();

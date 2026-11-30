@@ -73,8 +73,10 @@ test("hit point, Expertise and AC choices are checked", () => {
   for (const hp of [{ method: "rolled", rolls: [1, 10, 5] }, { method: "rolled", rolls: [1, 11, 5, 7] }, { method: "rolled", rolls: [1, 2.5, 5, 7] }, { method: "fixed", rolls: [1, 1, 1, 1] }, { method: "max" }]) {
     assert.notEqual(gestaltRecordError(build(c => { c.gestaltBuild.hp = hp; })), "", JSON.stringify(hp));
   }
-  // Neither Fighter nor Wizard grants Expertise.
-  assert.notEqual(gestaltRecordError(build(c => { c.gestaltBuild.expertise = [{ skill: "Arcana", classId: "Wizard" }]; })), "");
+  // Fighter grants no Expertise; Wizard 5 has one Scholar pick from its six skills.
+  assert.notEqual(gestaltRecordError(build(c => { c.gestaltBuild.expertise = [{ skill: "Athletics", classId: "Fighter" }]; })), "");
+  assert.equal(gestaltRecordError(build(c => { c.gestaltBuild.expertise = [{ skill: "Arcana", classId: "Wizard" }]; })), "");
+  assert.notEqual(gestaltRecordError(build(c => { c.gestaltBuild.expertise = [{ skill: "Arcana", classId: "Wizard" }, { skill: "History", classId: "Wizard" }]; })), "");
   assert.equal(gestaltRecordError(build(c => { c.gestaltBuild.expertise = []; })), "");
   assert.equal(gestaltRecordError(build(c => { c.gestaltBuild.acBase = "barbarian"; })), "");
   assert.notEqual(gestaltRecordError(build(c => { c.gestaltBuild.acBase = "barbarian+monk"; })), "");
@@ -97,4 +99,17 @@ test("Rogue Expertise: two at level 1, different skills, not from a class withou
   assert.notEqual(gestaltRecordError(rogue(c => { c.gestaltBuild.expertise = [{ skill: "Stealth", classId: "Rogue" }, { skill: "Stealth", classId: "Rogue" }]; })), "");
   assert.notEqual(gestaltRecordError(rogue(c => { c.gestaltBuild.expertise = ["Stealth", "Athletics", "Insight"].map(skill => ({ skill, classId: "Rogue" })); })), "");
   assert.notEqual(gestaltRecordError(rogue(c => { c.gestaltBuild.expertise = [{ skill: "Stealth", classId: "Fighter" }]; })), "");
+});
+
+test("Wizard Scholar (level 2): one Expertise in Arcana, History, Investigation, Medicine, Nature or Religion (code review)", () => {
+  assert.equal(expertiseCount("Wizard", 1), 0);
+  assert.equal(expertiseCount("Wizard", 2), 1);
+  const wiz = (skill, level = 2) => build(c => {
+    c.characterLevel = level;
+    for (const t of c.classTracks) { t.classes[0].level = level; if (level < 3) delete t.classes[0].subclassId; }
+    c.gestaltBuild.expertise = [{ skill, classId: "Wizard" }];
+  });
+  assert.equal(gestaltRecordError(wiz("History")), "");
+  assert.notEqual(gestaltRecordError(wiz("Athletics")), "", "Scholar's list only");
+  assert.notEqual(gestaltRecordError(wiz("History", 1)), "", "not before Wizard 2");
 });

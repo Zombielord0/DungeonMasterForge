@@ -79,7 +79,8 @@ function gestaltStats(c) {
   subs.filter(s => s.B.speed).forEach(s => spParts.push([s.name, s.B.speed]));
   const strReq = pick.key === "armor" ? +((pick.armor.st.find(([k]) => k === "Strength") || [])[1] || 0) : 0;
   if (strReq && sc.str < strReq && c.race !== "Dwarf") spParts.push([`${pick.armor.n} needs STR ${strReq}`, -10]);
-  const initParts = [["DEX", m.dex], ...(origin === "Alert" ? [["Alert", prof]] : []), ...subs.filter(s => s.B.init).map(s => [s.name, s.B.init])];
+  /* 2024: initiative is a DEX check, so Jack of All Trades adds to it */
+  const initParts = [["DEX", m.dex], ...(origin === "Alert" ? [["Alert", prof]] : []), ...(jack ? [["Jack of All Trades (Bard)", Math.floor(prof / 2)]] : []), ...subs.filter(s => s.B.init).map(s => [s.name, s.B.init])];
   const res = traitRes(R.traits, c.race === "Dragonborn" ? c.sub : null, "2024");
 
   return {

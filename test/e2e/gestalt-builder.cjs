@@ -82,12 +82,15 @@ const server = http.createServer((req, res) => {
   check("Fighter/Wizard saves: CON or WIS, and STR or INT", JSON.stringify(saveGroups) === '[["con","wis"],["str","int"]]', JSON.stringify(saveGroups));
   await p.click('label.opt:has(input[name=gbSave0][value="con"])');
   await p.click('label.opt:has(input[name=gbSave1][value="int"])');
-  check("Balanced class skills: higher of 2 and 2, plus one = 3", /0 \/ 3/.test(await out(".cb-count").textContent()));
+  check("Balanced class skills: higher of 2 and 2, plus one = 3", /0 \/ 3/.test(await out(".cb-count").first().textContent()));
   const skillBoxes = out("[data-gbsk]");
   for (let i = 0; i < 3; i++) await skillBoxes.nth(i).check();
   await skillBoxes.nth(3).click();
   check("a fourth class skill is refused", !(await skillBoxes.nth(3).isChecked()));
-  check("saves and 3 skills chosen: Next is enabled", await nextOn());
+  // Wizard 5 has Scholar: one Expertise (Phase 3). Sage gives Arcana and History.
+  check("Wizard 5 asks for its Scholar Expertise before Next", !(await nextOn()) && (await out('[data-gbexp="Wizard"]').count()) > 0);
+  await out('[data-gbexp="Wizard"][data-skill="History"]').check();
+  check("saves, 3 skills and Scholar chosen: Next is enabled", await nextOn());
   await next();
   // 6. equipment: one class only
   check("two equipment packages are offered, Class A by default", (await out("[data-gbequip]").count()) === 2 && /on/.test(await out('[data-gbequip="A"]').getAttribute("class")));

@@ -210,7 +210,7 @@ export function gestaltBuildError(character) {
   // Expertise from both classes (§3.4): each skill once, no more than each class grants.
   const expertise = build.expertise;
   if (expertise !== undefined) {
-    if (!Array.isArray(expertise) || !expertise.every(e => isRecord(e) && SKILLS.includes(e.skill) && [classA, classB].includes(e.classId)) ||
+    if (!Array.isArray(expertise) || !expertise.every(e => isRecord(e) && SKILLS.includes(e.skill) && [classA, classB].includes(e.classId) && expertiseAllowed(e.classId, e.skill)) ||
         new Set(expertise.map(e => e.skill)).size !== expertise.length ||
         [classA, classB].some(cls => expertise.filter(e => e.classId === cls).length > expertiseCount(cls, level))) {
       return "Choose Expertise in different skills, as many as each class grants.";
@@ -264,7 +264,10 @@ export function combinedTraining(classA, classB) {
   return out;
 }
 // §3.4: Expertise from both classes, as [class level, skills] grants.
-export const GESTALT_EXPERTISE = Object.freeze({ Bard: [[2, 2], [9, 2]], Ranger: [[2, 1], [9, 2]], Rogue: [[1, 2], [6, 2]] });
+// Wizard Scholar (2): one Expertise, from its own six skills.
+export const GESTALT_EXPERTISE = Object.freeze({ Bard: [[2, 2], [9, 2]], Ranger: [[2, 1], [9, 2]], Rogue: [[1, 2], [6, 2]], Wizard: [[2, 1]] });
+export const EXPERTISE_SKILLS = Object.freeze({ Wizard: Object.freeze(["Arcana", "History", "Investigation", "Medicine", "Nature", "Religion"]) });
+export const expertiseAllowed = (classId, skill) => !EXPERTISE_SKILLS[classId] || EXPERTISE_SKILLS[classId].includes(skill);
 export const expertiseCount = (classId, level) => (GESTALT_EXPERTISE[classId] || []).reduce((n, [lv, k]) => n + (level >= lv ? k : 0), 0);
 // Saving throws later class features add: Rogue Slippery Mind (15), Monk Disciplined Survivor (14).
 export function featureSaves(classId, level) {

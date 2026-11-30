@@ -89,9 +89,12 @@ function gbNeed() {
 
 /* Expertise (§3.4): each class's own picks, in different skills you're proficient in. */
 const gbProficient = () => new Set([...cbLocked(), ...CB.skills]);
+/* the proficient skills a class's Expertise may go on (Wizard Scholar: its six skills) */
+const gbExpPool = cls => [...gbProficient()].filter(s => GP.expertiseAllowed(cls, s)).sort();
 function gbExpNeed() {
-  const P = gbProficient().size, a = Math.min(GP.expertiseCount(CB.cls, CB.level), P);
-  return { [CB.cls]: a, [CB.clsB]: Math.min(GP.expertiseCount(CB.clsB, CB.level), P - a) };
+  const EA = gbExpPool(CB.cls), EB = gbExpPool(CB.clsB), both = new Set([...EA, ...EB]).size;
+  const a = Math.min(GP.expertiseCount(CB.cls, CB.level), EA.length);
+  return { [CB.cls]: a, [CB.clsB]: Math.min(GP.expertiseCount(CB.clsB, CB.level), EB.length, both - a) };
 }
 const gbExp = cls => (CB.gExp && CB.gExp[cls]) || [];
 /* Hit points (§2): fixed, or a roll of the larger die for each level after the first. */
@@ -151,7 +154,7 @@ function gbExpPrune() {
   const P = gbProficient(), need = gbExpNeed(), out = {};
   for (const cls of [CB.cls, CB.clsB]) {
     const taken = new Set(Object.entries(out).flatMap(([, v]) => v));
-    out[cls] = gbExp(cls).filter(s => P.has(s) && !taken.has(s)).slice(0, need[cls]);
+    out[cls] = gbExp(cls).filter(s => P.has(s) && GP.expertiseAllowed(cls, s) && !taken.has(s)).slice(0, need[cls]);
   }
   CB.gExp = out;
 }
@@ -237,11 +240,11 @@ function gbBodyTraining() {
     ${gbExpertiseHTML()}${gbHpHTML()}`;
 }
 function gbExpertiseHTML() {
-  const need = gbExpNeed(), P = [...gbProficient()].sort();
+  const need = gbExpNeed();
   const blocks = [CB.cls, CB.clsB].filter(cls => GP.expertiseCount(cls, CB.level)).map(cls => {
     const other = new Set(gbExp(cls === CB.cls ? CB.clsB : CB.cls)), mine = gbExp(cls);
     return `<p style="margin:10px 0 6px">${esc(cls)} Expertise: pick <span class="cb-count">${mine.length} / ${need[cls]}</span></p>
-      <div class="cb-skills">${P.map(s => `<label class="check" style="margin-bottom:4px"><input type="checkbox" data-gbexp="${esc(cls)}" data-skill="${esc(s)}" ${mine.includes(s) ? "checked" : ""} ${other.has(s) ? "disabled" : ""}><span><b>${esc(s)}</b>${other.has(s) ? ` <small>(${esc(cls === CB.cls ? CB.clsB : CB.cls)} Expertise)</small>` : ""}</span></label>`).join("")}</div>`;
+      <div class="cb-skills">${gbExpPool(cls).map(s => `<label class="check" style="margin-bottom:4px"><input type="checkbox" data-gbexp="${esc(cls)}" data-skill="${esc(s)}" ${mine.includes(s) ? "checked" : ""} ${other.has(s) ? "disabled" : ""}><span><b>${esc(s)}</b>${other.has(s) ? ` <small>(${esc(cls === CB.cls ? CB.clsB : CB.cls)} Expertise)</small>` : ""}</span></label>`).join("")}</div>`;
   });
   if (!blocks.length) return "";
   return `<div class="sec"><div class="sec-h"><h3>Expertise</h3></div>${blocks.join("")}
