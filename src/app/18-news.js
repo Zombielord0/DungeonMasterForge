@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-spell-import-regression", date: "2026-11-29", title: "Spell grant and import safeguards", go: "roster", items: [
+    "Legacy ritual feature lookup handles spell name capitalization without changing exact casting identity. Character readiness tolerates missing optional choice definitions.",
+    "Name-only imports no longer automatically choose between conflicting same-edition spell printings or treat incomplete summaries as playable. Review ambiguous names before selecting a printing."] },
   { id: "2026-11-29-phase7-independent-daily-items", date: "2026-11-29", title: "Independent daily magic item abilities", go: "roster", items: [
     "Staff of Thunder and Lightning and Rod of Lordly Might track each property separately, with explicit dawn recovery in both editions.",
     "The staff's combined property spends only its own use; its trigger differs by edition. The rod's Paralyze save also retains its edition-specific ability. Effects and rod transformations remain table-resolved."] },
