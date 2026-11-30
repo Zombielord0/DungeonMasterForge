@@ -91,3 +91,15 @@ test("§4.6 Channel Divinity: one pool of the greater count; a tie lets the play
   c.gestaltBuild.channelDivinity = "Fighter";
   assert.notEqual(gestaltRecordError(c), "");
 });
+
+// ---- branch review, 2026-11-30 ----
+import { classLevel, characterLevel } from "../src/character-progression.mjs";
+
+test("class levels come from the tracks alone, without re-checking the whole build each time", () => {
+  const c = at(6, [{ level: 4, slot: 0, feat: "Ability Score Improvement", abilities: { str: 1 } }]); // an unfinished ASI
+  assert.notEqual(gestaltRecordError(c), "");
+  assert.equal(classLevel(c, "Fighter"), 6);
+  assert.equal(characterLevel(c), 6);
+  const broken = at(6, []); broken.classTracks[1].classes[0].classId = "Fighter";
+  assert.equal(classLevel(broken, "Fighter"), 0, "invalid tracks still count as no levels");
+});

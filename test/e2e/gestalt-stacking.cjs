@@ -104,6 +104,50 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   check("War Magic is listed as an attack replacement, one per Attack action", /War Magic \(Eldritch Knight\).*only one class feature/.test(await stack("replace")), await stack("replace"));
   check("the DM adjudicates what the Forge doesn't automate", await p.evaluate(() => /The DM adjudicates unintended interactions/.test(document.querySelector("#rosterMain .gb-sheet").textContent)));
 
+  // ---- branch review, 2026-11-30 ----
+  // 1. Change build keeps the Channel Divinity tie choice
+  const cdKept = await p.evaluate(rec => {
+    PCS.roster.unshift(rec); currentPC = null; RC.id = rec.id; pcPersist(); renderRosterTab();
+    gbEdit(rec); const issues = gbIssues(); if (issues.length) return "builder refused: " + issues.join("; ");
+    gbCreate(); return PCS.roster.find(x => x.id === rec.id).gestaltBuild.channelDivinity || "lost";
+  }, { ...cp(3), gestaltBuild: { ...cp(3).gestaltBuild, channelDivinity: "Paladin" } });
+  check("Change build keeps the Channel Divinity choice", cdKept === "Paladin", cdKept);
+  // 2. a feat picked earlier counts for a later feat's "requires feat" prerequisite
+  await open({ ...fp(8), id: "fp8", gestaltBuild: { ...fp(8).gestaltBuild, feats: [{ level: 4, slot: 0, feat: "Athlete", abilities: { str: 1 } }] } });
+  const prereq = await p.evaluate(() => {
+    const F = ["Test Feat", "", "", "Needs Athlete.", "g", false, "test-book", [{ feat: ["athlete|test"] }]];
+    return featBlock(F, gestaltView(currentPC), gestaltStats(currentPC).scores, 8);
+  });
+  check("a feat picked at 4 meets a later feat's prerequisite", prereq === "", prereq);
+  // 3. Expertise can't deadlock: the Wizard's Scholar pick never waits on skills the Rogue already took
+  const deadlock = await p.evaluate(() => {
+    CB.gestalt = true; CB.ed = "2024"; cbStart();
+    Object.assign(CB, { race: "Dwarf", sub: "", cls: "Rogue", clsB: "Wizard", bg: "Sage", level: 2, gMethod: "point-buy-32",
+      pb: { str: 8, dex: 15, con: 14, int: 15, wis: 10, cha: 8 }, gSaves: ["dex", "int"], skills: new Set(["Stealth", "Perception", "Acrobatics", "Insight", "Investigation"]),
+      gExp: { Rogue: ["Arcana", "History"] } });
+    CB.step = 4; cbEnter(); renderCB();
+    const free = [...document.querySelectorAll('#pcOut [data-gbexp="Wizard"]:not(:disabled)')].map(x => x.dataset.skill);
+    return { need: gbExpNeed().Wizard, free };
+  });
+  check("with Arcana and History taken by the Rogue, the Wizard can still pick Investigation", deadlock.need === 1 && deadlock.free.includes("Investigation"), JSON.stringify(deadlock));
+  const deadlock2 = await p.evaluate(() => { CB.skills.delete("Investigation"); gbExpPrune(); renderCB(); return { need: gbExpNeed().Wizard, issues: gbTrainingIssues().filter(x => /Wizard/.test(x)) }; });
+  check("…and with no Scholar skill left, the Wizard isn't asked for one", deadlock2.need === 0 && !deadlock2.issues.length, JSON.stringify(deadlock2));
+  // 4. Defense: the default base AC is never lower than the best choice (armor + Defense can at most tie)
+  // Barbarian/Fighter with Defense: chain mail 16 + shield 2 + Defense 1 = 19; Unarmored Defense 10 + DEX 3 + CON 3 + shield 2 = 18.
+  await open({ ...rec({ id: "bf", A: "Barbarian", B: "Fighter", level: 1, base: { str: 13, dex: 15, con: 15, int: 8, wis: 10, cha: 8 }, bonus: { dex: 1, con: 2 },
+    saves: ["con", "str"], skills: ["Athletics", "Survival", "Perception"] }), fightStyles: ["Defense"], gestaltOptions: { allowMulticlassing: false, abilityScoreMethod: "point-buy-32", startingEquipmentTrack: "B" } });
+  const def = await p.evaluate(() => { const S = gestaltStats(currentPC); return { ac: S.ac.value, key: S.ac.key, best: Math.max(...S.ac.options.filter(o => o.usable).map(o => o.total + (o.key === "armor" ? 1 : 0))) }; });
+  check("the default base AC is the best one, counting Defense: 19 in chain mail", def.ac === 19 && def.key === "armor" && def.ac === def.best, JSON.stringify(def));
+  // 5. a picked feat that no longer exists says so
+  await open({ ...fp(4), id: "gone", gestaltBuild: { ...fp(4).gestaltBuild, feats: [{ level: 4, slot: 0, feat: "Vanished Homebrew Feat" }] } });
+  check("a feat that no longer exists is explained as unavailable", /no longer available/i.test(await p.evaluate(() => document.querySelector('#rosterMain [data-gbfeatrow="4|0"]').textContent)));
+  // 7. Paladin and Ranger can take their Fighting Style alternatives
+  await open(fp(2));
+  const slotOpts = await p.evaluate(() => [0, 1].map(i => [...document.querySelectorAll(`#rosterMain [data-gbstyle="${i}"] option`)].map(o => o.value)));
+  check("the Paladin's slot offers Blessed Warrior; the Fighter's doesn't", slotOpts[1].includes("Blessed Warrior") && !slotOpts[0].includes("Blessed Warrior"), JSON.stringify(slotOpts));
+  await p.selectOption('#rosterMain [data-gbstyle="1"]', "Blessed Warrior"); await p.waitForTimeout(50);
+  check("Blessed Warrior is kept and described", await p.evaluate(() => gbStyles(currentPC)[1] === "Blessed Warrior" && /Cleric cantrips/.test(document.querySelector('#rosterMain [data-gbstack="styles"]').textContent)));
+
   check("no page errors", !errs.length, errs.join(" | "));
   await browser.close(); server.close();
   console.log(fails ? `\n${fails} check(s) failed` : "\nAll Gestalt stacking checks passed");

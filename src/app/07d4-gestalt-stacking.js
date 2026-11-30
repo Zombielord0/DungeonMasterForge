@@ -19,10 +19,17 @@ const gbMasteryCount = c => Math.max(0, ...gbTracks(c).map(t => GP.masteryCount(
 function gbStyleSlots(c) {
   return gestaltFeatureRows(c).filter(f => f.f === "Fighting Style" || f.f === "Additional Fighting Style").map(f => ({ cls: f.mc, label: f.f === "Fighting Style" ? `${f.mc} Fighting Style` : `Additional Fighting Style (${f.mcsub || f.mc})` }));
 }
+/* 2024: instead of a Fighting Style feat, the Paladin's slot may take Blessed Warrior and the Ranger's Druidic Warrior */
+const GB_STYLE_ALTS = {
+  Paladin: ["Blessed Warrior", "Instead of a Fighting Style feat: two Cleric cantrips of your choice, counted as Paladin spells with Charisma as your spellcasting ability. Each time you gain a Paladin level you may swap one for another Cleric cantrip. (Choose the cantrips with your spells.)"],
+  Ranger: ["Druidic Warrior", "Instead of a Fighting Style feat: two Druid cantrips of your choice, counted as Ranger spells with Wisdom as your spellcasting ability. Each time you gain a Ranger level you may swap one for another Druid cantrip. (Choose the cantrips with your spells.)"],
+};
+const gbStyleOptions = slot => [...Object.keys(FIGHT_STYLES), ...(slot && GB_STYLE_ALTS[slot.cls] && slot.label === slot.cls + " Fighting Style" ? [GB_STYLE_ALTS[slot.cls][0]] : [])];
+const gbStyleText = k => Object.hasOwn(FIGHT_STYLES, k) ? FIGHT_STYLES[k] : (Object.values(GB_STYLE_ALTS).find(([n]) => n === k) || [])[1] || "";
 /* the chosen styles, one per slot, never the same twice (§4.5) */
 function gbStyles(c) {
-  const n = gbStyleSlots(c).length, seen = new Set();
-  return (c.fightStyles || []).slice(0, n).map(s => Object.hasOwn(FIGHT_STYLES, s) && !seen.has(s) ? (seen.add(s), s) : "");
+  const slots = gbStyleSlots(c), seen = new Set();
+  return (c.fightStyles || []).slice(0, slots.length).map((s, i) => gbStyleOptions(slots[i]).includes(s) && !seen.has(s) ? (seen.add(s), s) : "");
 }
 
 /* Interactions the PDF names (§4 table, §§9–10), shown when the pair has them */
@@ -60,8 +67,8 @@ function gestaltStackingHTML(c, v) {
   if (wm.length) out.push(`<li data-gbstack="mastery"><b>Weapon masteries: ${gbMasteryCount(c)}</b> <small class="muted">· ${esc(wm.map(([k, n]) => `${k} ${n}`).join(", "))}</small>${wm.length > 1 ? `<div class="ft-desc">The greater number, not the sum (§4.4). Choose them under Weapon Mastery above; class enhancements such as Tactical Master still apply.</div>` : ""}</li>`);
   /* Fighting Styles (§4.5) */
   const slots = gbStyleSlots(c), chosen = gbStyles(c);
-  if (slots.length) out.push(`<li data-gbstack="styles"><b>Fighting Styles</b><div class="row" style="flex-wrap:wrap;gap:8px;margin-top:6px">${slots.map((s, i) => `<label class="lbl" style="margin:0">${esc(s.label)}<select data-gbstyle="${i}"><option value="">Choose…</option>${Object.keys(FIGHT_STYLES).filter(k => k === chosen[i] || !chosen.includes(k)).map(k => `<option value="${esc(k)}" ${k === chosen[i] ? "selected" : ""}>${esc(k)}</option>`).join("")}</select></label>`).join("")}</div>
-    ${chosen.filter(Boolean).map(k => `<div class="ft-desc"><b>${esc(k)}:</b> ${esc(FIGHT_STYLES[k])}</div>`).join("")}<div class="ft-desc">A different Fighting Style from each class; the same one can't be taken twice (§4.5).</div></li>`);
+  if (slots.length) out.push(`<li data-gbstack="styles"><b>Fighting Styles</b><div class="row" style="flex-wrap:wrap;gap:8px;margin-top:6px">${slots.map((s, i) => `<label class="lbl" style="margin:0">${esc(s.label)}<select data-gbstyle="${i}"><option value="">Choose…</option>${gbStyleOptions(s).filter(k => k === chosen[i] || !chosen.includes(k)).map(k => `<option value="${esc(k)}" ${k === chosen[i] ? "selected" : ""}>${esc(k)}</option>`).join("")}</select></label>`).join("")}</div>
+    ${chosen.filter(Boolean).map(k => `<div class="ft-desc"><b>${esc(k)}:</b> ${esc(gbStyleText(k))}</div>`).join("")}<div class="ft-desc">A different Fighting Style from each class; the same one can't be taken twice (§4.5).</div></li>`);
   /* Channel Divinity (§4.6): one pool */
   const cd = GP.sharedChannelDivinity(tracks);
   if (cd.uses) {
@@ -90,7 +97,7 @@ function gestaltStackingHTML(c, v) {
     const t = e.target, c = rosterCur(); if (!CharacterProgression.isGestalt(c) || !c.gestaltBuild) return;
     if (t.dataset.gbstyle !== undefined) {
       const i = +t.dataset.gbstyle, styles = gbStyles(c);
-      if (t.value && (!Object.hasOwn(FIGHT_STYLES, t.value) || styles.some((s, j) => j !== i && s === t.value))) { renderRosterMain(); return; }
+      if (t.value && (!gbStyleOptions(gbStyleSlots(c)[i]).includes(t.value) || styles.some((s, j) => j !== i && s === t.value))) { renderRosterMain(); return; }
       styles[i] = t.value; c.fightStyles = styles; pcPersist(); renderRosterMain(); return;
     }
     if (t.matches("[data-gbcd]")) {

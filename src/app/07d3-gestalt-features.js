@@ -25,7 +25,8 @@ function gestaltView(c) {
     ...RL.feats.map(f => ({ ...f, track: "species" })),
     ...(c.gestaltBuild.feats || []).map(p => ({ l: p.level, f: p.feat === GB_ASI ? `${GB_ASI}: ${gbAbText(p.abilities)}` : `Feat: ${p.feat}${p.abilities && Object.keys(p.abilities).length ? ` (${gbAbText(p.abilities)})` : ""}`, track: "feat" })),
   ];
-  return { ...c, choices: c.choices || {}, mods: S.mods, scores: S.scores, prof: S.prof, level: L, feats: [...gestaltFeatureRows(c), ...other],
+  /* bonusFeats: picked feats, so featBlock (pcFeatNames) counts them for later prerequisites */
+  return { ...c, choices: c.choices || {}, bonusFeats: (c.gestaltBuild.feats || []).filter(p => p.feat !== GB_ASI).map(p => ({ n: p.feat })), mods: S.mods, scores: S.scores, prof: S.prof, level: L, feats: [...gestaltFeatureRows(c), ...other],
     traits: R.traits.filter(t => !RL.hidden.has(t)), spell: gbCasts(c) ? {} : null, S };
 }
 /* any Spellcasting or Pact Magic yet (for feats that require it) */
@@ -58,7 +59,7 @@ function gestaltFeatsHTML(c, v) {
       ? `<span class="muted">+1</span>${abSel(0, ups.length === 1 ? ups[0][0] : ups[0]?.[0])}<span class="muted">+1</span>${abSel(1, ups.length === 1 ? ups[0][0] : ups[1]?.[0])}`
       : `<span class="muted">+1</span>${abSel(0, ups[0]?.[0])}`;
     const desc = F ? F[3] : p?.feat === GB_ASI ? "+2 to one ability score, or +1 to two (20 at most)." : "";
-    return `<div class="gb-feat" data-gbfeatrow="${key}"><b>${esc(label)}</b><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:4px">${select}${abHTML}</div>${desc ? `<p class="hint">${esc(desc)}</p>` : ""}${stale ? `<p class="hint enc">${esc(featBlock(F || [p.feat], v, gbScoresBefore(c, o.level, slot), o.level) || "You already have this feat.")}</p>` : ""}</div>`;
+    return `<div class="gb-feat" data-gbfeatrow="${key}"><b>${esc(label)}</b><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:4px">${select}${abHTML}</div>${desc ? `<p class="hint">${esc(desc)}</p>` : ""}${stale ? `<p class="hint enc">${esc(!F ? "This feat is no longer available: removed homebrew, or not in the campaign's books." : featBlock(F, v, gbScoresBefore(c, o.level, slot), o.level) || "You already have this feat.")}</p>` : ""}</div>`;
   }));
   const rule = GP.GESTALT_VARIANTS[c.gestaltVariant].overlappingFeats === "both" ? "Heroic: when both classes give a feat at the same level, take both." : "When both classes give a feat at the same level, take one; feats at different levels are all kept.";
   return `<div class="sec"><div class="sec-h"><h3>Feats</h3></div>

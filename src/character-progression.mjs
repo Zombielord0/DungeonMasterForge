@@ -28,6 +28,10 @@ const isId = value => typeof value === "string" && value.length > 0 && value ===
 export const isGestalt = character => character?.ruleset === "gestalt";
 
 export function gestaltRecordError(character) {
+  return gestaltTracksError(character) || (character.gestaltBuild !== undefined ? gestaltBuildError(character) : "");
+}
+// The record's identity, level and class tracks, without the build: what class levels depend on.
+export function gestaltTracksError(character) {
   if (!isGestalt(character)) return "";
   if (character.ed !== "2024") return "Gestalt requires the 2024 rules.";
   if (character.rulesVersion !== GESTALT_RULES_VERSION) return "This Gestalt rules version is unsupported.";
@@ -69,14 +73,12 @@ export function gestaltRecordError(character) {
     }
     selected.add(classId);
   }
-  // Phase 1 records carry no build; anything made in Forge Character must be a legal one.
-  if (character.gestaltBuild !== undefined) return gestaltBuildError(character);
   return "";
 }
 
 export function characterLevel(character) {
   if (isGestalt(character)) {
-    return gestaltRecordError(character) ? 0 : character.characterLevel;
+    return gestaltTracksError(character) ? 0 : character.characterLevel;
   }
   return (character.level || 0) + (character.multi || []).reduce((sum, entry) => sum + (+entry.lv || 0), 0);
 }
@@ -84,7 +86,7 @@ export function characterLevel(character) {
 export function classLevel(character, classId) {
   if (!character) return 0;
   if (isGestalt(character)) {
-    if (gestaltRecordError(character)) return 0;
+    if (gestaltTracksError(character)) return 0;
     const track = character.classTracks.find(track => track.classes[0].classId === classId);
     return track?.classes[0].level ?? 0;
   }

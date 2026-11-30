@@ -92,9 +92,9 @@ const gbProficient = () => new Set([...cbLocked(), ...CB.skills]);
 /* the proficient skills a class's Expertise may go on (Wizard Scholar: its six skills) */
 const gbExpPool = cls => [...gbProficient()].filter(s => GP.expertiseAllowed(cls, s)).sort();
 function gbExpNeed() {
-  const EA = gbExpPool(CB.cls), EB = gbExpPool(CB.clsB), both = new Set([...EA, ...EB]).size;
-  const a = Math.min(GP.expertiseCount(CB.cls, CB.level), EA.length);
-  return { [CB.cls]: a, [CB.clsB]: Math.min(GP.expertiseCount(CB.clsB, CB.level), EB.length, both - a) };
+  const free = (cls, other) => gbExpPool(cls).filter(s => !gbExp(other).includes(s)).length;
+  return { [CB.cls]: Math.min(GP.expertiseCount(CB.cls, CB.level), free(CB.cls, CB.clsB)),
+    [CB.clsB]: Math.min(GP.expertiseCount(CB.clsB, CB.level), free(CB.clsB, CB.cls)) };
 }
 const gbExp = cls => (CB.gExp && CB.gExp[cls]) || [];
 /* Hit points (§2): fixed, or a roll of the larger die for each level after the first. */
@@ -300,6 +300,9 @@ function gbCreate() {
     const opps = GP.featOpportunities(rec.gestaltVariant, A, B, rec.characterLevel);
     rec.gestaltBuild.feats = old.gestaltBuild.feats.filter(p => { const o = opps.find(x => x.level === p.level); return o && p.slot < o.slots; });
   }
+  const tie = old?.gestaltBuild?.channelDivinity;
+  if (tie && GP.sharedChannelDivinity(rec.classTracks.map(t => t.classes[0])).suppliers.length > 1 &&
+      GP.sharedChannelDivinity(rec.classTracks.map(t => t.classes[0])).suppliers.includes(tie)) rec.gestaltBuild.channelDivinity = tie;
   const c = old ? Object.assign(old, rec) : rec;
   CB.on = false; CB.editId = null;
   if (saved) { RC.id = c.id; pcPersist(); pcShow("sheet"); renderRosterTab(); toast(`${c.name}'s build updated`); return; }
