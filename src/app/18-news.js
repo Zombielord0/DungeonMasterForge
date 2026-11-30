@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-monster-printing-encounters", date: "2026-11-29", title: "Encounter monster printing identity", go: "monsters", items: [
+    "Saved published creatures retain their edition, source, name and page identity even when catalog rows move.",
+    "Fight stat blocks no longer substitute a different book's creature when the saved printing is unavailable. Encounter templates retain explicit printing selections."] },
   { id: "2026-11-29-concentration-save-queue", date: "2026-11-29", title: "Separate concentration saves", go: "roster", items: [
     "Separate damage events keep their own concentration saves, including repeated DCs. Resolve them from your sheet or the encounter window without losing the next check.",
     "Failing a save or starting a new concentration effect clears outstanding checks."] },
