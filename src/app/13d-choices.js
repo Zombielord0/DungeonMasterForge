@@ -1120,7 +1120,7 @@ function characterReadiness(c) {
   const lineage=tomeRequiredLineage(c);if(lineage&&!lineage.valid)checks.push(["Species · Select a valid "+lineage.label+" (review character creation or import)",""]);
   const addChoice = (feat, key) => {
     const rule = featRepeatChoiceRule(c,key)||CHOICES[key], options = rule?.opts(c) || [];
-    if (!rule.optional&&options.length && new Set(choiceOf(c, key).filter(id => options.some(([value]) => id === value))).size < rule.n(c)) {
+    if (rule&&!rule.optional&&options.length && new Set(choiceOf(c, key).filter(id => options.some(([value]) => id === value))).size < rule.n(c)) {
       checks.push([feat + " · " + rule.label, `[data-choice="${CSS.escape(key)}"]`]);
     }
   };
