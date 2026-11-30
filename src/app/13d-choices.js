@@ -679,6 +679,12 @@ function coreBackgroundFixedTools(B){
 function backgroundSelectionRules(c) {
   const ed=edOf(c), bg=HB_BG[c.bg];
   if(BG_DATA[ed]?.[c.bg])return coreBackgroundSelectionRules(c);
+  const raven=ravenloftBackground(ed,c.bg),kit=coreBackgroundKitSpec(ed,c.bg);
+  if(raven){
+    if(!kit)return [];
+    const artisan=kit.choice==="artisan";
+    return [{id:kit.choice,label:artisan?"Artisan’s tool proficiency":"Gaming set proficiency",count:1,options:artisan?ARTISAN:["Dice Set","Dragonchess Set","Playing Card Set","Three-Dragon Ante Set"],effect:"tool",rules:"Choose one tool of this category.",key:JSON.stringify(["background",ed,raven.src,raven.id,kit.choice]),kitLinked:c.backgroundEquipmentOrigin===kit.origin&&!c.bgGold50}];
+  }
   if(!bg?.book||!bg.recoveryId||bg.pend||bg.ed!==ed||ed!=="2014") return [];
   const own=(bg.choices||[]).filter(q=>q.selection).map(q=>({...q,...q.selection,coverChoice:q.id===bg.coverGuildChoice,key:JSON.stringify(["background",ed,bg.src,bg.recoveryId,q.id])}));
   const selected=own.find(q=>q.coverChoice), cover=selected&&backgroundCoverGuild(c,bg,backgroundSelectionValues(c,selected)[0]);
@@ -728,7 +734,7 @@ function backgroundEquipmentPlan(c) {
     if(c.backgroundEquipmentOrigin!==core.origin||c.importedFrom||c.backgroundEquipmentClaimed||c.bgGold50)return null;
     const q=backgroundSelectionRules(c).find(q=>q.id===core.choice),selected=q&&backgroundSelectionValues(c,q);
     if(!selected||selected.length!==1)return {ready:false};
-    const B=BG_DATA[ed][c.bg];
+    const B=bgInfo(ed,c.bg);
     return {ready:true,gear:B.gear.map(line=>line===core.item?selected[0]:line),coins:{cp:0,sp:0,ep:0,gp:B.gp||0,pp:0},origin:core.origin};
   }
   if(!bg?.book||bg.pend||bg.ed!==ed||!bg.recoveryId||!bg.deferStartingEquipment)return null;
@@ -762,18 +768,35 @@ function backgroundEquipmentHTML(c) {
   return plan.ready?'<button type="button" class="btn sm" data-bgkit>Claim background starting equipment (once)</button>':'<p class="hint">Finish the equipment choices before claiming the background starting kit.</p>';
 }
 
+function backgroundGiftSet(c,id){
+  const H=ravenloftBackground(edOf(c),c.bg),f=H&&ravenloftBackgroundGiftOptions(edOf(c),c.bg).find(x=>x.id===id);
+  if(!f)return false;
+  const other=(c.feats||[]).some(x=>!x.bgFeat&&x.f?.startsWith("Feat: ")&&x.f.slice(6).replace(/ \(\+.*\)$/,"")===f.name);
+  if(other)return false;
+  c.backgroundGift={background:H.id,feat:f.id};
+  c.feats=(c.feats||[]).filter(x=>!x.bgFeat);
+  c.feats.push({l:1,f:"Feat: "+f.name,bgFeat:true,sourceId:f.id});
+  if(Array.isArray(c.prepared))syncGrantedSpells(c);
+  return true;
+}
+function backgroundGiftHTML(c){
+  const H=ravenloftBackground(edOf(c),c.bg);if(!H)return "";
+  const f=ravenloftBackgroundGift(edOf(c),c.bg,c.backgroundGift),options=ravenloftBackgroundGiftOptions(edOf(c),c.bg);
+  return '<label class="lbl">Background feat<select data-bg-gift><option value="">Choose…</option>'+options.map(x=>'<option value="'+esc(x.id)+'" '+((f?.id===x.id||!f&&H.feat===x.name)?'selected':'')+'>'+esc(x.name)+'</option>').join("")+'</select></label><p class="hint">Dark Gifts require DM permission. Catalog rules and automated effects remain under review; consult the sourcebook.</p>';
+}
 function backgroundSelectionsHTML(c) {
-  const rules=backgroundSelectionRules(c),claim=backgroundEquipmentHTML(c);if(!rules.length&&!claim)return "";
+  const rules=backgroundSelectionRules(c),claim=backgroundEquipmentHTML(c),gift=backgroundGiftHTML(c);if(!rules.length&&!claim&&!gift)return "";
   return '<div class="sec"><div class="sec-h"><h3>Background choices</h3></div>'+rules.map(q=>{
     const have=backgroundSelectionValues(c,q), key=esc(q.key),locked=!!((q.equipment||q.coverChoice||q.kitLinked)&&c.backgroundEquipmentClaimed);
     return '<div class="choice"><span class="lbl">'+esc(q.label)+' ('+have.length+'/'+q.count+')</span><p class="hint">'+esc(q.rules)+'</p>'+
       have.map(v=>'<span class="tag gold">'+esc(v)+(locked?'':'<button type="button" class="icon-btn" data-bgchoice-remove="'+key+'" data-bgchoice-value="'+esc(v)+'" aria-label="Remove '+esc(v)+'">✕</button>')+'</span>').join("")+
       (!locked&&have.length<q.count?(q.open?'<input type="text" maxlength="80" data-bgchoice="'+key+'" aria-label="'+esc(q.label)+'" placeholder="Enter a campaign-approved language">':'<select data-bgchoice="'+key+'" aria-label="'+esc(q.label)+'"><option value="">Choose…</option>'+q.options.filter(v=>!have.includes(v)).map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join("")+'</select>'):'')+'</div>';
-  }).join("")+claim+'</div>';
+  }).join("")+gift+claim+'</div>';
 }
 
 function characterReadiness(c) {
   const checks = [];
+  const rb=ravenloftBackground(edOf(c),c.bg);if(rb&&!rb.feat&&!ravenloftBackgroundGift(edOf(c),c.bg,c.backgroundGift))checks.push(["Background · Choose a Dark Gift","[data-bg-gift]"]);
   const lineage=tomeRequiredLineage(c);if(lineage&&!lineage.valid)checks.push(["Species · Select a valid "+lineage.label+" (review character creation or import)",""]);
   const addChoice = (feat, key) => {
     const rule = CHOICES[key], options = rule?.opts(c) || [];

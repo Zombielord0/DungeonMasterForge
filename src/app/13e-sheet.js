@@ -366,6 +366,7 @@ spFiltersSync();
     }
     else if (t.name === "rollMode") { ROLL.mode = t.value; }
     else if (t.dataset.varenc !== undefined) { c.varEnc = t.checked; pcRecompute(c); pcPersist(); renderRosterMain(); }
+    else if(t.hasAttribute("data-bg-gift")){if(t.value&&backgroundGiftSet(c,t.value)){pcRecompute(c);pcPersist();renderRosterMain();}}
     else if (t.dataset.bgchoice) { if(t.value&&backgroundSelectionChange(c,t.dataset.bgchoice,t.value)){pcPersist();renderRosterMain();} }
     else if(t.hasAttribute("data-high-elf-cantrip")){if(t.value&&highElfCantripChange(c,t.value)){pcPersist();renderRosterMain();}}
     else if(t.hasAttribute("data-fey-gift-cantrip")){if(t.value&&feyGiftCantripChange(c,t.value)){pcPersist();renderRosterMain();}}

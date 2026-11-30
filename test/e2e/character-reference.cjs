@@ -2294,6 +2294,24 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(phase4EquipmentAudit))assert.ok(value,"Phase 4 equipment "+key);
     console.log("PASS Phase 4 selected background equipment and fixed Genie Touched feat");
+    const phase4RavenloftAudit=await page.evaluate(()=>{
+      const build=(bg,gold=false)=>pcEnsure(generateCharacter({seed:"PHASE4-RAVENLOFT",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg,level:1,subclass:"none",bonus:"fixed",bgGold50:gold}));
+      const a=build("Mist Wanderer"),id="reference-rthw-feat-mist-walker";
+      const choices=ravenloftBackgroundGiftOptions("2024",a.bg).length===9&&ravenloftBackgroundGiftOptions("2014",a.bg).length===0;
+      const required=characterReadiness(a).some(([s])=>s.includes("Choose a Dark Gift"));
+      const selected=backgroundGiftSet(a,id)&&!backgroundGiftSet(a,"invalid")&&a.feats.filter(f=>f.bgFeat&&f.sourceId===id).length===1;
+      const q=backgroundSelectionRules(a).find(x=>x.id==="artisan");backgroundSelectionChange(a,q.key,"Smith's tools");
+      const kit=backgroundEquipmentPlan(a),tool=kit?.ready&&kit.gear.includes("Smith's tools")&&profInfo(a).tools.includes("Smith's tools (background)");
+      const claim=backgroundEquipmentClaim(a)&&!backgroundEquipmentClaim(a);
+      const copy=pcEnsure(JSON.parse(JSON.stringify(a)));pcLevelTo(copy,2);
+      const persist=copy.feats.some(f=>f.bgFeat&&f.sourceId===id)&&!backgroundEquipmentClaim(copy);
+      const haunted=build("Haunted One");const optional=ravenloftBackgroundGiftOptions("2024",haunted.bg).length===10&&backgroundGiftSet(haunted,id)&&!haunted.feats.some(f=>f.bgFeat&&f.f==="Feat: Survivor");
+      const spirit=build("Spirit Medium",true);const cash=spirit.startGold===50&&!backgroundEquipmentPlan(spirit)&&backgroundSelectionRules(spirit).some(q=>q.id==="gaming");
+      const moon=build("Moonwell Pilgrim"),fixed=moon.feats.some(f=>f.bgFeat&&f.f==="Feat: Magic Initiate"&&f.note==="Druid");
+      return {choices,required,selected,tool,claim,persist,optional,cash,fixed};
+    });
+    for(const [key,value] of Object.entries(phase4RavenloftAudit))assert.ok(value,"Phase 4 Ravenloft "+key);
+    console.log("PASS Phase 4 Ravenloft background gift and equipment selection");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

@@ -37,3 +37,7 @@ Added source-qualified prerequisite matching (Eberron and Forgotten Realms sourc
 ## Remediation batch 4
 
 Core 2024 selected-tool packages now defer the one-time background grant until a valid source-bound choice is made; the 50 gp alternative bypasses the package. Wayfarer gaming equipment is separate from proficiency. Existing and imported characters receive no retroactive entitlement. Genie Touched now declares Magic Initiate (Wizard), cross-checked against D&D Beyond's background index. Ravenloft Dark Gift choice and tool selection are outstanding. Browser assertions added; full regression pending. Sources: https://www.dndbeyond.com/backgrounds and https://roll20.net/compendium/dnd5e/Backgrounds%3ASoldier .
+
+## Remediation batch 5
+
+Added revised Ravenloft background feat selection with book-record IDs, one background grant, persistence on level-up, and tool/package choices for Haunted One, Mist Wanderer and Spirit Medium. Haunted One and Investigator retain their fixed default and may select a Dark Gift instead; the other two require a choice. Fixed Moonwell Pilgrim spell list to Druid. Choice UI is on the sheet; Dark Gift mechanics remain incomplete catalog entries and require source review, not certified automation. Sources: https://www.dndbeyond.com/backgrounds and https://www.dndbeyond.com/posts/2193-a-feat-most-foul-a-look-at-dark-gifts-from . PR #30's latest run 46336373837 failed test:qafix (53/54), so integration remains gated.
