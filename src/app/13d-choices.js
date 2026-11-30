@@ -656,13 +656,31 @@ function featSpellChoicesHTML(c, name) {
 }
 // Only reviewed legacy backgrounds expose these structured controls. Choice storage is
 // namespaced to source, edition, record identity and choice ID, not the displayed name.
+function backgroundStructuredRecord(ed,bg){
+  if(BG_DATA[ed]?.[bg])return {source:"phb-"+ed,id:bg};
+  const H=HB_BG[bg];
+  if(ed==="2024"&&H?.book&&!H.pend&&H.ed===ed&&H.src==="rthw"&&["reference-rthw-background-mist-wanderer","reference-rthw-background-spirit-medium"].includes(H.id))return {source:H.src,id:H.id};
+  return null;
+}
+function backgroundDarkGiftOptions(c){
+  if(edOf(c)!=="2024"||bgInfo("2024",c.bg)?.featChoice!=="darkGift"||backgroundStructuredRecord("2024",c.bg)?.source!=="rthw")return [];
+  return hbBook("feat").filter(x=>x.src==="rthw"&&x.rulesCategory==="DG"&&hbEdOk(x,"2024")&&featInfo("2024",x.name)?.[6]==="rthw").map(x=>x.name).sort();
+}
+function backgroundChosenFeat(c){
+  const q=backgroundSelectionRules(c).find(x=>x.effect==="feat");
+  return q?backgroundSelectionValues(c,q)[0]||"":"";
+}
 function coreBackgroundSelectionRules(c){
-  const ed=edOf(c),B=BG_DATA[ed]?.[c.bg];if(!B)return [];
-  const rules=[],add=(id,label,count,options,effect,description)=>rules.push({id,label,count,options,effect,rules:description,key:JSON.stringify(["background",ed,"phb-"+ed,c.bg,id])});
+  const ed=edOf(c),record=backgroundStructuredRecord(ed,c.bg),B=record&&bgInfo(ed,c.bg);if(!B)return [];
+  const rules=[],add=(id,label,count,options,effect,description)=>rules.push({id,label,count,options,effect,rules:description,key:JSON.stringify(["background",ed,record.source,record.id,id])});
+  if(B.featChoice==="darkGift")add("darkGift","Dark Gift feat",1,backgroundDarkGiftOptions(c),"feat","Select one Dark Gift granted by this background. Full benefit and drawback automation is pending; review the source with the DM.");
   for(const tool of String(B.tools||"").split(/,\s*/)){
     if(/^one type of artisan's tools$/i.test(tool))add("artisan","Artisan’s tool proficiency",1,ARTISAN,"tool","Choose one artisan’s tool.");
     if(/^one musical instrument$/i.test(tool))add("instrument","Musical instrument proficiency",1,INSTRUMENTS,"tool","Choose one instrument.");
     if(/^one gaming set$/i.test(tool))add("gaming","Gaming set proficiency",1,["Dice Set","Dragonchess Set","Playing Card Set","Three-Dragon Ante Set"],"tool","Choose one gaming set.");
+  }
+  if(backgroundKitOrigin(ed,c.bg)&&!c.bgGold50&&!c.backgroundEquipmentClaimed){
+    if((B.gear||[]).some(n=>featTrainingName(n)==="gaming set")&&!rules.some(q=>q.id==="gaming"))add("kit-gaming","Starting gaming set",1,["Dice Set","Dragonchess Set","Playing Card Set","Three-Dragon Ante Set"],"detail","Choose a gaming set as equipment; this does not grant proficiency.");
   }
   const lang=/^(one|two) languages? of your choice$/i.exec(B.lang||"");
   if(ed==="2014"&&lang){
@@ -676,7 +694,7 @@ function coreBackgroundFixedTools(B){
 }
 function backgroundSelectionRules(c) {
   const ed=edOf(c), bg=HB_BG[c.bg];
-  if(BG_DATA[ed]?.[c.bg])return coreBackgroundSelectionRules(c);
+  if(backgroundStructuredRecord(ed,c.bg))return coreBackgroundSelectionRules(c);
   if(!bg?.book||!bg.recoveryId||bg.pend||bg.ed!==ed||ed!=="2014") return [];
   const own=(bg.choices||[]).filter(q=>q.selection).map(q=>({...q,...q.selection,coverChoice:q.id===bg.coverGuildChoice,key:JSON.stringify(["background",ed,bg.src,bg.recoveryId,q.id])}));
   const selected=own.find(q=>q.coverChoice), cover=selected&&backgroundCoverGuild(c,bg,backgroundSelectionValues(c,selected)[0]);
@@ -705,23 +723,42 @@ function backgroundSelectionValues(c,q) {
 function backgroundSelectionChange(c,key,value,remove=false) {
   const q=backgroundSelectionRules(c).find(x=>x.key===key);
   if(!q)return false;
-  if((q.equipment||q.coverChoice)&&c.backgroundEquipmentClaimed)return false;
+  if((q.equipment||q.coverChoice||q.id?.startsWith("kit-")||(q.effect==="tool"&&backgroundKitOrigin(edOf(c),c.bg)))&&c.backgroundEquipmentClaimed)return false;
   value=backgroundSelectionValue(q,value);if(!value)return false;
   const have=backgroundSelectionValues(c,q), same=x=>x.toLowerCase()===value.toLowerCase();
   if(!remove&&(have.some(same)||have.length>=q.count))return false;
   if(remove&&!have.some(same))return false;
   c.choices={...(c.choices||{}),[key]:remove?have.filter(x=>!same(x)):[...have,value]};
+  if(q.effect==="feat"){const hp=c.hpCur;pcLevelTo(c,c.level);if(hp!==undefined&&hp!=="")c.hpCur=Math.min(+hp,c.hp);}
   return true;
 }
 function backgroundSelectionEffects(c) {
-  const result={language:[],tool:[],detail:[]};
+  const result={language:[],tool:[],detail:[],feat:[]};
   for(const q of backgroundSelectionRules(c))result[q.effect].push(...backgroundSelectionValues(c,q));
   return result;
 }
 // A newly forged character gets a single source-bound starting-equipment entitlement.
 // Never grant retroactively to imported or preexisting characters; never regrant on level changes.
+function backgroundKitOrigin(ed,bg){
+  const record=backgroundStructuredRecord(ed,bg),B=record&&bgInfo(ed,bg);
+  if(!B)return "";
+  const patterns=["artisan's tools","musical instrument","gaming set"];
+  return (B.gear||[]).some(n=>patterns.includes(featTrainingName(n)))?JSON.stringify([ed,record.source,record.id,"selected-kit"]):"";
+}
 function backgroundEquipmentPlan(c) {
   const bg=HB_BG[c.bg],ed=edOf(c);
+  const selectedOrigin=backgroundKitOrigin(ed,c.bg);
+  if(selectedOrigin&&c.backgroundEquipmentOrigin===selectedOrigin&&!c.importedFrom&&!c.backgroundEquipmentClaimed&&!c.bgGold50){
+    const B=bgInfo(ed,c.bg),rules=backgroundSelectionRules(c),gear=[];
+    for(const n of B.gear||[]){
+      const id=({"artisan's tools":"artisan","musical instrument":"instrument","gaming set":"gaming"})[featTrainingName(n)];
+      if(!id){gear.push(n);continue;}
+      const q=rules.find(r=>r.id===id&&r.effect==="tool")||rules.find(r=>r.id==="kit-"+id);
+      const v=q&&backgroundSelectionValues(c,q)[0];if(!v)return {ready:false};
+      gear.push(v);
+    }
+    return {ready:true,gear,coins:{cp:0,sp:0,ep:0,gp:+B.gp||0,pp:0},origin:selectedOrigin};
+  }
   if(!bg?.book||bg.pend||bg.ed!==ed||!bg.recoveryId||!bg.deferStartingEquipment)return null;
   const origin=JSON.stringify([ed,bg.src,bg.recoveryId]);
   if(c.backgroundEquipmentOrigin!==origin||c.importedFrom||c.backgroundEquipmentClaimed)return null;
@@ -756,7 +793,7 @@ function backgroundEquipmentHTML(c) {
 function backgroundSelectionsHTML(c) {
   const rules=backgroundSelectionRules(c),claim=backgroundEquipmentHTML(c);if(!rules.length&&!claim)return "";
   return '<div class="sec"><div class="sec-h"><h3>Background choices</h3></div>'+rules.map(q=>{
-    const have=backgroundSelectionValues(c,q), key=esc(q.key),locked=!!((q.equipment||q.coverChoice)&&c.backgroundEquipmentClaimed);
+    const have=backgroundSelectionValues(c,q), key=esc(q.key),locked=!!((q.equipment||q.coverChoice||q.id?.startsWith("kit-")||(q.effect==="tool"&&backgroundKitOrigin(edOf(c),c.bg)))&&c.backgroundEquipmentClaimed);
     return '<div class="choice"><span class="lbl">'+esc(q.label)+' ('+have.length+'/'+q.count+')</span><p class="hint">'+esc(q.rules)+'</p>'+
       have.map(v=>'<span class="tag gold">'+esc(v)+(locked?'':'<button type="button" class="icon-btn" data-bgchoice-remove="'+key+'" data-bgchoice-value="'+esc(v)+'" aria-label="Remove '+esc(v)+'">✕</button>')+'</span>').join("")+
       (!locked&&have.length<q.count?(q.open?'<input type="text" maxlength="80" data-bgchoice="'+key+'" aria-label="'+esc(q.label)+'" placeholder="Enter a campaign-approved language">':'<select data-bgchoice="'+key+'" aria-label="'+esc(q.label)+'"><option value="">Choose…</option>'+q.options.filter(v=>!have.includes(v)).map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join("")+'</select>'):'')+'</div>';
