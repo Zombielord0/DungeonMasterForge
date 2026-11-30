@@ -4229,7 +4229,8 @@
           "name": "Everlasting",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46327660550 (e189417), 54/54; ravenloftEverlastingAudit verifies four-hour long-rest display, cause-specific exhaustion and magical sleep protections, encounter rejection, saved character leveling and nonmatching species isolation; elapsed game time and primary source review remain outstanding."
         },
         {
           "name": "Knowledge from a Past Life",
