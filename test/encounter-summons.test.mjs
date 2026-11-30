@@ -35,3 +35,25 @@ test("summons stop appearing after concentration loss, expiry, zero HP, dismissa
  assert.equal(present(nonConc,e,campaign),true);
  pc.death={dead:true};assert.equal(present(nonConc,e,campaign),false);delete pc.death;pc.conc={spell:cast.spell,since:123};
 });
+
+
+test("actual structured spell previews transfer exact form and casting statistics",()=>{
+ vm.runInContext(readFileSync(new URL("../src/app/08a-summons.js",import.meta.url),"utf8"),ctx);
+ const forms=ctx.summonTrackingForms({n:"Summon Beast",src:"phb-2024",l:2},"2024",4,{atk:7,dc:15});
+ const air=forms.find(f=>f.form==="Air"),land=forms.find(f=>f.form==="Land");
+ assert.equal(air.ac,15);assert.equal(air.hp,30);assert.equal(land.hp,40);
+ assert.equal(air.attacks,2);assert.equal(air.attackBonus,7);assert.equal(air.dc,15);
+ const m=record(campaign,enc(),owner,{...cast,forms},{...inputs,form:"Air",ac:99,hp:999});
+ assert.equal(m.ac,15);assert.equal(m.hp,30);assert.equal(m.summoned.stats.form,"Air");
+ assert.equal(record(campaign,enc(),owner,{...cast,forms},{...inputs,form:"Invalid"}),null);
+ assert.equal(ctx.summonTrackingForms({n:"Summon Beast",src:"phb-2024",l:2,referenceOnly:true},"2024",4,{atk:7,dc:15}).length,0);
+ const dragon=ctx.summonTrackingForms({n:"Summon Dragon",l:5},"2024",7,{atk:9,dc:17})[0];
+ assert.equal(dragon.ac,21);assert.equal(dragon.hp,70);assert.equal(dragon.rendDamage,"1d6+11");assert.equal(dragon.breathDamage,"2d6");
+ ctx.sgn=n=>n>=0?"+"+n:String(n);ctx.rollDice=expr=>({expr,total:1});
+ const d=record(campaign,enc(),owner,{...cast,forms:[dragon]},{...inputs,form:"Dragon"});
+ assert.equal(ctx.summonEncounterRoll(d,"attack").expr,"1d20+9");
+ assert.equal(ctx.summonEncounterRoll(d,"rend").expr,"1d6+11");
+ assert.equal(ctx.summonEncounterRoll(d,"breath").expr,"2d6");
+ assert.equal(ctx.summonEncounterRoll({...d,hp:0},"attack"),null);
+ assert.equal(ctx.summonEncounterRoll(m,"rend"),null);
+});
