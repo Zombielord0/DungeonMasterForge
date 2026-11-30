@@ -33,3 +33,7 @@ Shared capped ASI allocation now repairs invalid pairs, preserves legal triples 
 ## Remediation batch 3
 
 Corrected three missing background feat declarations, added source-bound Dark Gift choice and rebuild handling, and deferred generic tool equipment until a new character selects the exact item. The equipment claim is one-time and separate from the 50 GP alternative; no retroactive grants. Full Dark Gift mechanics and source certification remain pending. Added browser assertions for equipment, selection and persistence.
+
+## Remediation batch 4 (reconciled branch)
+
+Reconciled source-qualified feat prerequisites and optional Ravenloft gifts on PR #30 at `fb50fbdb`; baseline regression 46338822150 passed 54/54 (TV and sidebar retries). New regression 46339889855 remains active. Prepared 15 revised PHB feat description replacements, canonical lookup for hyphenated Touched feats, background-feat duplicate checks in level-up, and dedicated ASI routing. Source: https://www.dndbeyond.com/sources/dnd/br-2024/feats and https://www.aidedd.org/feat/ . Catalog prose correction is not runtime or license certification; Blessed/Druidic Warrior selection, situational styles, and existing dual-alias saved states remain under review. Do not advance candidate during active regression.

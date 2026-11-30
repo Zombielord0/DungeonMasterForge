@@ -5,7 +5,7 @@
     "total": 356,
     "backgrounds": 105,
     "feats": 251,
-    "placeholder": 171,
+    "placeholder": 156,
     "core": 135,
     "supplemental": 221,
     "unresolvedOriginFeat": 0
@@ -5354,7 +5354,7 @@
       "sourceReview": "pending",
       "runtimeReview": "pending",
       "flags": [
-        "incomplete_rules_placeholder"
+        "description_rewritten_runtime_review_pending"
       ],
       "checks": {
         "selection": "unreviewed",
@@ -5369,7 +5369,14 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "g"
+      "declaredFeature": "g",
+      "descriptionEvidence": {
+        "commit": "fe066ede476bf8c8379c4eedc3560d66f0deccd3",
+        "source": "2024 PHB and published rules descriptions; original paraphrase",
+        "status": "description_remediated",
+        "runtime": "pending",
+        "note": "Fighting styles may require further runtime implementation; ASI routed to level-up; alias ownership normalized for touched feats."
+      }
     },
     {
       "id": "reference-au-feat-abjuration-adept",
@@ -5458,7 +5465,7 @@
       "sourceReview": "pending",
       "runtimeReview": "pending",
       "flags": [
-        "incomplete_rules_placeholder"
+        "description_rewritten_runtime_review_pending"
       ],
       "checks": {
         "selection": "unreviewed",
@@ -5473,7 +5480,14 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "f"
+      "declaredFeature": "f",
+      "descriptionEvidence": {
+        "commit": "fe066ede476bf8c8379c4eedc3560d66f0deccd3",
+        "source": "2024 PHB and published rules descriptions; original paraphrase",
+        "status": "description_remediated",
+        "runtime": "pending",
+        "note": "Fighting styles may require further runtime implementation; ASI routed to level-up; alias ownership normalized for touched feats."
+      }
     },
     {
       "id": "reference-phb-2024-feat-blessed-warrior",
@@ -5484,7 +5498,7 @@
       "sourceReview": "pending",
       "runtimeReview": "pending",
       "flags": [
-        "incomplete_rules_placeholder"
+        "description_rewritten_runtime_review_pending"
       ],
       "checks": {
         "selection": "unreviewed",
@@ -5499,7 +5513,14 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "f"
+      "declaredFeature": "f",
+      "descriptionEvidence": {
+        "commit": "fe066ede476bf8c8379c4eedc3560d66f0deccd3",
+        "source": "2024 PHB and published rules descriptions; original paraphrase",
+        "status": "description_remediated",
+        "runtime": "pending",
+        "note": "Fighting styles may require further runtime implementation; ASI routed to level-up; alias ownership normalized for touched feats."
+      }
     },
     {
       "id": "reference-phb-2024-feat-blind-fighting",
@@ -5510,7 +5531,7 @@
       "sourceReview": "pending",
       "runtimeReview": "pending",
       "flags": [
-        "incomplete_rules_placeholder"
+        "description_rewritten_runtime_review_pending"
       ],
       "checks": {
         "selection": "unreviewed",
@@ -5525,7 +5546,14 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "f"
+      "declaredFeature": "f",
+      "descriptionEvidence": {
+        "commit": "fe066ede476bf8c8379c4eedc3560d66f0deccd3",
+        "source": "2024 PHB and published rules descriptions; original paraphrase",
+        "status": "description_remediated",
+        "runtime": "pending",
+        "note": "Fighting styles may require further runtime implementation; ASI routed to level-up; alias ownership normalized for touched feats."
+      }
     },
     {
       "id": "reference-hof-feat-boon-of-bloodshed",
@@ -6135,7 +6163,7 @@
       "sourceReview": "pending",
       "runtimeReview": "pending",
       "flags": [
-        "incomplete_rules_placeholder"
+        "description_rewritten_runtime_review_pending"
       ],
       "checks": {
         "selection": "unreviewed",
@@ -6150,7 +6178,14 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "f"
+      "declaredFeature": "f",
+      "descriptionEvidence": {
+        "commit": "fe066ede476bf8c8379c4eedc3560d66f0deccd3",
+        "source": "2024 PHB and published rules descriptions; original paraphrase",
+        "status": "description_remediated",
+        "runtime": "pending",
+        "note": "Fighting styles may require further runtime implementation; ASI routed to level-up; alias ownership normalized for touched feats."
+      }
     },
     {
       "id": "reference-au-feat-divination-adept",
@@ -6213,7 +6248,7 @@
       "sourceReview": "pending",
       "runtimeReview": "pending",
       "flags": [
-        "incomplete_rules_placeholder"
+        "description_rewritten_runtime_review_pending"
       ],
       "checks": {
         "selection": "unreviewed",
@@ -6228,7 +6263,14 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "f"
+      "declaredFeature": "f",
+      "descriptionEvidence": {
+        "commit": "fe066ede476bf8c8379c4eedc3560d66f0deccd3",
+        "source": "2024 PHB and published rules descriptions; original paraphrase",
+        "status": "description_remediated",
+        "runtime": "pending",
+        "note": "Fighting styles may require further runtime implementation; ASI routed to level-up; alias ownership normalized for touched feats."
+      }
     },
     {
       "id": "reference-phb-2024-feat-dueling",
@@ -6239,7 +6281,7 @@
       "sourceReview": "pending",
       "runtimeReview": "pending",
       "flags": [
-        "incomplete_rules_placeholder"
+        "description_rewritten_runtime_review_pending"
       ],
       "checks": {
         "selection": "unreviewed",
@@ -6254,7 +6296,14 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "f"
+      "declaredFeature": "f",
+      "descriptionEvidence": {
+        "commit": "fe066ede476bf8c8379c4eedc3560d66f0deccd3",
+        "source": "2024 PHB and published rules descriptions; original paraphrase",
+        "status": "description_remediated",
+        "runtime": "pending",
+        "note": "Fighting styles may require further runtime implementation; ASI routed to level-up; alias ownership normalized for touched feats."
+      }
     },
     {
       "id": "reference-rthw-feat-echoing-soul",
@@ -6525,7 +6574,7 @@
       "sourceReview": "pending",
       "runtimeReview": "pending",
       "flags": [
-        "incomplete_rules_placeholder"
+        "description_rewritten_runtime_review_pending"
       ],
       "checks": {
         "selection": "unreviewed",
@@ -6540,7 +6589,14 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "g"
+      "declaredFeature": "g",
+      "descriptionEvidence": {
+        "commit": "fe066ede476bf8c8379c4eedc3560d66f0deccd3",
+        "source": "2024 PHB and published rules descriptions; original paraphrase",
+        "status": "description_remediated",
+        "runtime": "pending",
+        "note": "Fighting styles may require further runtime implementation; ASI routed to level-up; alias ownership normalized for touched feats."
+      }
     },
     {
       "id": "reference-wow-feat-fingers-of-frost",
@@ -6655,7 +6711,7 @@
       "sourceReview": "pending",
       "runtimeReview": "pending",
       "flags": [
-        "incomplete_rules_placeholder"
+        "description_rewritten_runtime_review_pending"
       ],
       "checks": {
         "selection": "unreviewed",
@@ -6670,7 +6726,14 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "f"
+      "declaredFeature": "f",
+      "descriptionEvidence": {
+        "commit": "fe066ede476bf8c8379c4eedc3560d66f0deccd3",
+        "source": "2024 PHB and published rules descriptions; original paraphrase",
+        "status": "description_remediated",
+        "runtime": "pending",
+        "note": "Fighting styles may require further runtime implementation; ASI routed to level-up; alias ownership normalized for touched feats."
+      }
     },
     {
       "id": "reference-efota-feat-greater-aberrant-mark",
@@ -7158,7 +7221,7 @@
       "sourceReview": "pending",
       "runtimeReview": "pending",
       "flags": [
-        "incomplete_rules_placeholder"
+        "description_rewritten_runtime_review_pending"
       ],
       "checks": {
         "selection": "unreviewed",
@@ -7173,7 +7236,14 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "f"
+      "declaredFeature": "f",
+      "descriptionEvidence": {
+        "commit": "fe066ede476bf8c8379c4eedc3560d66f0deccd3",
+        "source": "2024 PHB and published rules descriptions; original paraphrase",
+        "status": "description_remediated",
+        "runtime": "pending",
+        "note": "Fighting styles may require further runtime implementation; ASI routed to level-up; alias ownership normalized for touched feats."
+      }
     },
     {
       "id": "reference-rthw-feat-living-shadow",
@@ -7730,7 +7800,7 @@
       "sourceReview": "pending",
       "runtimeReview": "pending",
       "flags": [
-        "incomplete_rules_placeholder"
+        "description_rewritten_runtime_review_pending"
       ],
       "checks": {
         "selection": "unreviewed",
@@ -7745,7 +7815,14 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "f"
+      "declaredFeature": "f",
+      "descriptionEvidence": {
+        "commit": "fe066ede476bf8c8379c4eedc3560d66f0deccd3",
+        "source": "2024 PHB and published rules descriptions; original paraphrase",
+        "status": "description_remediated",
+        "runtime": "pending",
+        "note": "Fighting styles may require further runtime implementation; ASI routed to level-up; alias ownership normalized for touched feats."
+      }
     },
     {
       "id": "reference-hof-feat-purple-dragon-commandant",
@@ -7843,7 +7920,7 @@
       "sourceReview": "pending",
       "runtimeReview": "pending",
       "flags": [
-        "incomplete_rules_placeholder"
+        "description_rewritten_runtime_review_pending"
       ],
       "checks": {
         "selection": "unreviewed",
@@ -7858,7 +7935,14 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "g"
+      "declaredFeature": "g",
+      "descriptionEvidence": {
+        "commit": "fe066ede476bf8c8379c4eedc3560d66f0deccd3",
+        "source": "2024 PHB and published rules descriptions; original paraphrase",
+        "status": "description_remediated",
+        "runtime": "pending",
+        "note": "Fighting styles may require further runtime implementation; ASI routed to level-up; alias ownership normalized for touched feats."
+      }
     },
     {
       "id": "reference-lfl-feat-shadowmoor-hexer",
@@ -8156,7 +8240,7 @@
       "sourceReview": "pending",
       "runtimeReview": "pending",
       "flags": [
-        "incomplete_rules_placeholder"
+        "description_rewritten_runtime_review_pending"
       ],
       "checks": {
         "selection": "unreviewed",
@@ -8171,7 +8255,14 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "f"
+      "declaredFeature": "f",
+      "descriptionEvidence": {
+        "commit": "fe066ede476bf8c8379c4eedc3560d66f0deccd3",
+        "source": "2024 PHB and published rules descriptions; original paraphrase",
+        "status": "description_remediated",
+        "runtime": "pending",
+        "note": "Fighting styles may require further runtime implementation; ASI routed to level-up; alias ownership normalized for touched feats."
+      }
     },
     {
       "id": "reference-rthw-feat-touch-of-death",
@@ -8234,7 +8325,7 @@
       "sourceReview": "pending",
       "runtimeReview": "pending",
       "flags": [
-        "incomplete_rules_placeholder"
+        "description_rewritten_runtime_review_pending"
       ],
       "checks": {
         "selection": "unreviewed",
@@ -8249,7 +8340,14 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "f"
+      "declaredFeature": "f",
+      "descriptionEvidence": {
+        "commit": "fe066ede476bf8c8379c4eedc3560d66f0deccd3",
+        "source": "2024 PHB and published rules descriptions; original paraphrase",
+        "status": "description_remediated",
+        "runtime": "pending",
+        "note": "Fighting styles may require further runtime implementation; ASI routed to level-up; alias ownership normalized for touched feats."
+      }
     },
     {
       "id": "reference-hof-feat-tyro-of-the-gauntlet",
@@ -8286,7 +8384,7 @@
       "sourceReview": "pending",
       "runtimeReview": "pending",
       "flags": [
-        "incomplete_rules_placeholder"
+        "description_rewritten_runtime_review_pending"
       ],
       "checks": {
         "selection": "unreviewed",
@@ -8301,7 +8399,14 @@
         "persistence": "unreviewed",
         "homebrew_isolation": "unreviewed"
       },
-      "declaredFeature": "f"
+      "declaredFeature": "f",
+      "descriptionEvidence": {
+        "commit": "fe066ede476bf8c8379c4eedc3560d66f0deccd3",
+        "source": "2024 PHB and published rules descriptions; original paraphrase",
+        "status": "description_remediated",
+        "runtime": "pending",
+        "note": "Fighting styles may require further runtime implementation; ASI routed to level-up; alias ownership normalized for touched feats."
+      }
     },
     {
       "id": "reference-wow-feat-void-warrior",
