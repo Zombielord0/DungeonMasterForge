@@ -659,11 +659,11 @@ function featSpellChoicesHTML(c, name) {
 function backgroundStructuredRecord(ed,bg){
   if(BG_DATA[ed]?.[bg])return {source:"phb-"+ed,id:bg};
   const H=HB_BG[bg];
-  if(ed==="2024"&&H?.book&&!H.pend&&H.ed===ed&&H.src==="rthw"&&["reference-rthw-background-mist-wanderer","reference-rthw-background-spirit-medium"].includes(H.id))return {source:H.src,id:H.id};
+  if(ed==="2024"&&H?.book&&!H.pend&&H.ed===ed&&H.src==="rthw"&&["reference-rthw-background-mist-wanderer","reference-rthw-background-spirit-medium","reference-rthw-background-haunted-one","reference-rthw-background-investigator"].includes(H.id))return {source:H.src,id:H.id};
   return null;
 }
 function backgroundDarkGiftOptions(c){
-  if(edOf(c)!=="2024"||bgInfo("2024",c.bg)?.featChoice!=="darkGift"||backgroundStructuredRecord("2024",c.bg)?.source!=="rthw")return [];
+  if(edOf(c)!=="2024"||!["darkGift","optionalDarkGift"].includes(bgInfo("2024",c.bg)?.featChoice)||backgroundStructuredRecord("2024",c.bg)?.source!=="rthw")return [];
   return hbBook("feat").filter(x=>x.src==="rthw"&&x.rulesCategory==="DG"&&hbEdOk(x,"2024")&&featInfo("2024",x.name)?.[6]==="rthw").map(x=>x.name).sort();
 }
 function backgroundChosenFeat(c){
@@ -673,7 +673,11 @@ function backgroundChosenFeat(c){
 function coreBackgroundSelectionRules(c){
   const ed=edOf(c),record=backgroundStructuredRecord(ed,c.bg),B=record&&bgInfo(ed,c.bg);if(!B)return [];
   const rules=[],add=(id,label,count,options,effect,description)=>rules.push({id,label,count,options,effect,rules:description,key:JSON.stringify(["background",ed,record.source,record.id,id])});
-  if(B.featChoice==="darkGift")add("darkGift","Dark Gift feat",1,backgroundDarkGiftOptions(c),"feat","Select one Dark Gift granted by this background. Full benefit and drawback automation is pending; review the source with the DM.");
+  if(["darkGift","optionalDarkGift"].includes(B.featChoice)){
+    const optional=B.featChoice==="optionalDarkGift";
+    add("darkGift",optional?"Optional Dark Gift (replaces "+B.feat+")":"Dark Gift feat",1,backgroundDarkGiftOptions(c),"feat",optional?"Leave this blank to keep "+B.feat+". A Dark Gift replaces that feat and requires DM permission. Full mechanics are pending.":"Select one Dark Gift with DM permission. Full benefit and drawback automation is pending; review the source with the DM.");
+    rules[rules.length-1].optional=optional;
+  }
   for(const tool of String(B.tools||"").split(/,\s*/)){
     if(/^one type of artisan's tools$/i.test(tool))add("artisan","Artisan’s tool proficiency",1,ARTISAN,"tool","Choose one artisan’s tool.");
     if(/^one musical instrument$/i.test(tool))add("instrument","Musical instrument proficiency",1,INSTRUMENTS,"tool","Choose one instrument.");
@@ -727,6 +731,7 @@ function backgroundSelectionChange(c,key,value,remove=false) {
   value=backgroundSelectionValue(q,value);if(!value)return false;
   const have=backgroundSelectionValues(c,q), same=x=>x.toLowerCase()===value.toLowerCase();
   if(!remove&&(have.some(same)||have.length>=q.count))return false;
+  if(!remove&&q.effect==="feat"&&(c.feats||[]).some(f=>!f.bgFeat&&f.f?.startsWith("Feat: ")&&f.f.slice(6).replace(/ \(\+.*\)$/,"")===value))return false;
   if(remove&&!have.some(same))return false;
   c.choices={...(c.choices||{}),[key]:remove?have.filter(x=>!same(x)):[...have,value]};
   if(q.effect==="feat"){const hp=c.hpCur;pcLevelTo(c,c.level);if(hp!==undefined&&hp!=="")c.hpCur=Math.min(+hp,c.hp);}
@@ -815,7 +820,7 @@ function characterReadiness(c) {
   if(azerothSpecies(c,"mechagnome"))addChoice("Mechagnome","Mechagnome Specialized Design");
   if(azerothSpecies(c,"tauren")){addChoice("Tauren","Tauren Lineage");addChoice("Tauren","Tauren Lineage Ability");}
   if(azerothSpecies(c,"troll"))addChoice("Troll","Troll Lineage");
-  for(const q of backgroundSelectionRules(c)) if(backgroundSelectionValues(c,q).length<q.count)
+  for(const q of backgroundSelectionRules(c)) if(!q.optional&&backgroundSelectionValues(c,q).length<q.count)
     checks.push(["Background · "+q.label,'[data-bgchoice="'+CSS.escape(q.key)+'"]']);
   if(humanSpeciesFeatEligible(edOf(c),c.race,c.sub)&&!humanSpeciesFeat(c))checks.push(["Human · Choose starting feat","[data-human-feat]"]);
   if (needsSubclass(c)) checks.push(["Choose a subclass", "[data-subpick]"]);

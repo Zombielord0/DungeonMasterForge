@@ -85,7 +85,7 @@ function generateCharacter(o) {
   // feats added outside level-ups (Feats tab / sheet): { n: name, l: level added, a: ability raised by 1, max }
   const bonusFeats = (o.bonusFeats || []).filter(b => b && b.n && (b.source!=="humanSpecies"||humanSpeciesFeatEligible(ed,race,sub)));
   // 2024: the background's Origin feat
-  const BGI = bgInfo(ed, bg), bgFeat = ed === "2024" && BGI ? BGI.feat || backgroundChosenFeat({ed,bg,choices:o.backgroundChoices}) : "";
+  const BGI = bgInfo(ed, bg), bgFeat = ed === "2024" && BGI ? backgroundChosenFeat({ed,bg,choices:o.backgroundChoices}) || BGI.feat : "";
   const bgGold50 = ed === "2024" && BGI && !BGI.hb && Boolean(o.bgGold50 || o.custom?.bgGold50);
   const selectedKitOrigin=!bgGold50&&backgroundKitOrigin(ed,bg),deferBgKit=!!(BGI?.deferStartingEquipment||selectedKitOrigin);
   bonusFeats.forEach(b => { if (AB.includes(b.a)) sc[b.a] = Math.max(sc[b.a], Math.min(b.max || 20, sc[b.a] + 1)); });

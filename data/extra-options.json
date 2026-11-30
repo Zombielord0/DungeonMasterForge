@@ -14651,11 +14651,12 @@
       "Arcana",
       "Survival"
     ],
-    "tools": "",
+    "tools": "One gaming set",
     "feat": "Survivor",
-    "gear": "Crowbar, Holy Water (1 flask), Mirror, Oil (2 flasks), Signal Whistle, Tinderbox, Traveler's Clothes, 5 Torches, Waterskin",
+    "gear": "Gaming Set, Crowbar, Holy Water (1 flask), Mirror, Oil (2 flasks), Signal Whistle, Tinderbox, Traveler's Clothes, 5 Torches, Waterskin",
     "gp": 14,
-    "desc": "Background proficiencies, starting equipment, and Origin feat. See the sourcebook for complete rules."
+    "desc": "Background proficiencies, starting equipment, and Origin feat. See the sourcebook for complete rules.",
+    "featChoice": "optionalDarkGift"
   },
   {
     "id": "reference-au-background-horizon-weaver-initiate",
@@ -15046,7 +15047,8 @@
     "feat": "Sharp Eye",
     "gear": "Disguise Kit, Manacles, Shovel, Traveler's Clothes, 3 Vials",
     "gp": 16,
-    "desc": "Background proficiencies, starting equipment, and Origin feat. See the sourcebook for complete rules."
+    "desc": "Background proficiencies, starting equipment, and Origin feat. See the sourcebook for complete rules.",
+    "featChoice": "optionalDarkGift"
   },
   {
     "id": "reference-hof-background-knight-of-the-gauntlet",
@@ -15162,7 +15164,8 @@
     "feat": "Magic Initiate",
     "gear": "Quarterstaff, Painter's Supplies, Bedroll, Bell, Pouch, Robe, String, Traveler's Clothes, Waterskin",
     "gp": 38,
-    "desc": "Background proficiencies, starting equipment, and Origin feat. See the sourcebook for complete rules."
+    "desc": "Background proficiencies, starting equipment, and Origin feat. See the sourcebook for complete rules.",
+    "fnote": "Druid"
   },
   {
     "id": "reference-hof-background-mulhorandi-tomb-raider",

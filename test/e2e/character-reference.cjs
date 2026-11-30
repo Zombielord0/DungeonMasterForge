@@ -2339,6 +2339,23 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(phase4EquipmentOriginAudit))assert.ok(value,"Phase 4 equipment/origin "+key);
     console.log("PASS Phase 4 selectable starting kits, one-time claims and source-bound background feats");
+    const phase4OptionalGiftAudit=await page.evaluate(()=>{
+      const build=bg=>pcEnsure(generateCharacter({seed:"PHASE4-OPTIONAL-GIFT",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg,level:1,subclass:"none",bonus:"fixed"}));
+      const out={};
+      for(const [bg,defaultFeat] of [["Haunted One","Survivor"],["Investigator","Sharp Eye"]]){
+        const c=build(bg),q=backgroundSelectionRules(c).find(r=>r.effect==="feat");
+        out[bg+" default"]=q?.optional&&c.feats.some(f=>f.bgFeat&&f.f==="Feat: "+defaultFeat)&&!characterReadiness(c).some(([label])=>label.includes("Optional Dark Gift"));
+        out[bg+" replacement"]=backgroundSelectionChange(c,q.key,"Mist Walker")&&c.feats.filter(f=>f.bgFeat).length===1&&c.feats.some(f=>f.bgFeat&&f.f==="Feat: Mist Walker");
+        const copy=pcEnsure(JSON.parse(JSON.stringify(c)));pcLevelTo(copy,2);
+        out[bg+" persistence"]=copy.feats.some(f=>f.bgFeat&&f.f==="Feat: Mist Walker");
+        out[bg+" restore"]=backgroundSelectionChange(copy,q.key,"Mist Walker",true)&&copy.feats.filter(f=>f.bgFeat).length===1&&copy.feats.some(f=>f.bgFeat&&f.f==="Feat: "+defaultFeat);
+      }
+      const h=build("Haunted One");pcInvUpgrade(h);const tool=backgroundSelectionRules(h).find(q=>q.id==="gaming");out.kit=!!tool&&backgroundSelectionChange(h,tool.key,"Dice Set")&&backgroundEquipmentPlan(h)?.gear.includes("Dice Set")&&backgroundEquipmentClaim(h)&&!backgroundEquipmentClaim(h);
+      out.moonwell=build("Moonwell Pilgrim").feats.some(f=>f.bgFeat&&f.f==="Feat: Magic Initiate"&&f.note==="Druid");
+      return out;
+    });
+    for(const [key,value] of Object.entries(phase4OptionalGiftAudit))assert.ok(value,"Phase 4 optional gift "+key);
+    console.log("PASS Phase 4 optional Ravenloft Dark Gifts and Moonwell spell list");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"
