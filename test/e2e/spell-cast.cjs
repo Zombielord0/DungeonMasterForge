@@ -225,6 +225,24 @@ const server = http.createServer((req, res) => {
     check("ambiguous, absent and wrong-edition automatic printings are not substituted",constrainedGrants.ambiguous&&constrainedGrants.exact&&constrainedGrants.absent&&constrainedGrants.edition,JSON.stringify(constrainedGrants));
     check("legacy Shape Water source binding resolves only its indexed cantrip",constrainedGrants.shape);
     check("unique approved homebrew remains eligible for explicit player choices, not fixed published grants",constrainedGrants.homebrew);
+    const fixedCore=await p.evaluate(()=>{
+      spLoad();
+      const missing=[];
+      for(const [name,level] of Object.entries(FIXED_CORE_GRANT_LEVELS))for(const ed of ["2014","2024"]){
+        if(ed==="2014"&&["Power Word Heal","Divine Smite"].includes(name))continue;
+        const row=constrainedGrantSpell(ed,name,level,"srd");
+        if(!row||row.hb||row.src||row.l!==level)missing.push({name,ed,level});
+      }
+      const rows=SP.data["2024"],core=constrainedGrantSpell("2024","Mending",0,"srd");
+      const copies=[{...core,src:"test-supplement"},{...core,hb:true,src:"test-homebrew"},{...core,l:3,src:"test-wrong-level"}];
+      rows.unshift(...copies);
+      try{
+        return {missing,stable:constrainedGrantSpell("2024","Mending",0,"srd")===core};
+      }finally{rows.splice(0,copies.length);}
+    });
+    check("fixed core grant contracts resolve every supported edition printing",fixedCore.missing.length===0,JSON.stringify(fixedCore.missing));
+    check("fixed grant core binding ignores earlier homonyms from homebrew and supplemental catalogs",fixedCore.stable);
+
 
     const sec = await p.evaluate(() => { const s = document.querySelector("#sec-spells"), a = document.querySelector("#sec-attacks"); return { slots: !!(s && s.querySelector(".slots [data-use]")), dc: !!(s && /Spell save DC/.test(s.textContent)), browse: !!(s && s.querySelector("[data-spells]")), atkSlots: !!(a && a.querySelector(".slots")), atkTitle: a && a.querySelector("h3").textContent }; });
     check("the slot tracker, spell DC and Browse are in the Spells box", sec.slots && sec.dc && sec.browse, JSON.stringify(sec));
