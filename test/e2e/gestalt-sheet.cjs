@@ -107,6 +107,18 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   const lock = await txt("[data-gbresgroup=Warlock]"), sorc = await txt("[data-gbresgroup=Sorcerer]");
   check("7.7 Pact Magic is the Warlock's own, halved; Sorcery Points the Sorcerer's", /Pact Magic slots: 1 of 3rd level/.test(lock) && /halved/.test(lock) && /Sorcery points: 5/.test(sorc) && /Spell slots/.test(sorc), lock + " | " + sorc);
 
+  // security: a track id or a prepared spell's level from another player's record never becomes markup
+  const evil = { ...rec({ id: "Evil", A: "Fighter", B: "Wizard", level: 5, subA: "Champion", subB: "Evoker", bg: "Sage", variant: "heroic",
+    base: { str: 15, dex: 14, con: 13, int: 15, wis: 10, cha: 8 }, bonus: { int: 2, con: 1 }, saves: ["str", "con", "int", "wis"], skills: ["Athletics", "Perception", "Investigation", "Medicine"] }),
+    prepared: [{ n: "Fire Bolt", ed: "2024", l: '<i class="pwn-l">x</i>', cls: "Wizard" }] };
+  evil.classTracks[0].classes[0].id = '"><i class="pwn-id">x</i>';
+  check("the tampered record still passes the record check (the sheet must cope)", (await save(p, evil)) === "");
+  check("…a tampered track id doesn't become markup on the sheet", await p.evaluate(() => !document.querySelector("#rosterMain .pwn-id") && !!document.querySelector("#rosterMain [data-gbfeatures=A]")));
+  await p.click("#rosterMain [data-gbact=sheet]");
+  await p.waitForSelector("#sheetOverlay .dsheet");
+  check("…nor a tampered spell level on the printable sheet", await p.evaluate(() => !document.querySelector("#sheetOverlay .pwn-l, #sheetOverlay .pwn-id")));
+  await p.evaluate(() => document.querySelector("#sheetOverlay")?.remove());
+
   // 7.15 phones and tablets: nothing wider than the screen, the jump bar works
   for (const [name, vp] of [["phone", { width: 390, height: 844 }], ["tablet", { width: 820, height: 1180 }]]) {
     const q = await openPage(vp);
@@ -116,8 +128,8 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
     check(`7.15 ${name}: nothing wider than the screen`, !wide[0] && !wide[1].length, JSON.stringify(wide));
     if (name === "phone") {
       check("…the jump bar shows on phones", await q.isVisible("#rosterMain .sheet-jump [data-jump=gbres]"));
-      await q.click("#rosterMain .sheet-jump [data-jump=gbres]"); await q.waitForTimeout(700);
-      const top = await q.evaluate(() => document.querySelector("#sec-gbres").getBoundingClientRect().top);
+      await q.click("#rosterMain .sheet-jump [data-jump=gbres]");
+      const top = await q.waitForFunction(() => { const y = document.querySelector("#sec-gbres").getBoundingClientRect().top; return y >= 0 && y < 300 && y; }, null, { timeout: 5000 }).then(h => h.jsonValue()).catch(() => q.evaluate(() => document.querySelector("#sec-gbres").getBoundingClientRect().top));
       check("…and jumps to Resources", top >= 0 && top < 300, top + "");
     }
     await q.context().close();

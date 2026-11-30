@@ -10,7 +10,7 @@ const gbHeadLine = c => { const t = gbTracks(c); return `Level ${c.characterLeve
 
 function gestaltHeaderHTML(c) {
   const tracks = gbTracks(c);
-  const trackTag = t => { const name = gbSubclassName(t.subclassId); return `<span class="tag gold" data-gbtrack="${t.id}" title="Class ${t.id}">${esc(t.classId)} ${t.level}${name ? ` · ${esc(name)}` : t.level >= subclassLevel("2024", t.classId) ? " · subclass not chosen" : ""}</span>`; };
+  const trackTag = t => { const name = gbSubclassName(t.subclassId); return `<span class="tag gold" data-gbtrack="${esc(t.id)}" title="Class ${esc(t.id)}">${esc(t.classId)} ${t.level}${name ? ` · ${esc(name)}` : t.level >= subclassLevel("2024", t.classId) ? " · subclass not chosen" : ""}</span>`; };
   const variantText = (GB_VARIANT_TEXT[c.gestaltVariant] || "").replace(/<[^>]*>/g, "");
   return `<div class="row" style="align-items:flex-start;flex-wrap:wrap;gap:8px"><div style="flex:1 1 240px;min-width:0"><div class="sheet-h">${esc(c.name)}</div>
       <p class="muted" data-gbhead style="margin:4px 0 0">${esc(gbHeadLine(c))}</p></div>
@@ -121,8 +121,8 @@ function gestaltSheetDoc(c) {
   const pool = slots.standard.map(p => `<div><b>Spell slots${slots.standard.length > 1 ? ` (${esc(p.classes.join(" / "))})` : ""}:</b> ${p.slots.map((n, i) => n ? `${i + 1}: ${n}` : "").filter(Boolean).join(" · ")} <span class="lab">Expended ____</span></div>`).join("") + (slots.pact ? `<div><b>Pact Magic:</b> ${slots.pact.n} × ${esc(gbOrdinal(slots.pact.level))} <span class="lab">Expended ____</span></div>` : "");
   const block = k => { const P = gbPrepared(c, k.cls).slice().sort((a, b) => a.l - b.l || a.n.localeCompare(b.n)), G = granted.filter(p => p.sources.some(s => s.cls === k.cls));
     return `<div class="box"><div class="hgrid" style="border:0;padding:0;margin-bottom:6px">${field(AB_FULL[k.ab], "Spellcasting ability")}${field(k.dc, "Spell save DC")}${field(sgn(k.atk), "Spell attack bonus")}</div>
-      <table><tr><th>Spell</th><th>Level</th><th>Notes</th></tr>${P.map(p => { const s = spellOf("2024", p.n) || {}; return `<tr><td>${esc(p.n)}</td><td>${p.l || "Cantrip"}</td><td>${s.co ? "Concentration " : ""}${s.ri ? "Ritual" : ""}</td></tr>`; }).join("")}
-      ${G.map(p => `<tr><td>${esc(p.n)}</td><td>${p.l || "Cantrip"}</td><td>Always prepared</td></tr>`).join("")}<tr><td>&nbsp;</td><td></td><td></td></tr></table>
+      <table><tr><th>Spell</th><th>Level</th><th>Notes</th></tr>${P.map(p => { const s = spellOf("2024", p.n) || {}; return `<tr><td>${esc(p.n)}</td><td>${+p.l || "Cantrip"}</td><td>${s.co ? "Concentration " : ""}${s.ri ? "Ritual" : ""}</td></tr>`; }).join("")}
+      ${G.map(p => `<tr><td>${esc(p.n)}</td><td>${+p.l || "Cantrip"}</td><td>Always prepared</td></tr>`).join("")}<tr><td>&nbsp;</td><td></td><td></td></tr></table>
       <div class="boxt">${esc(k.cls)}${k.kind === "third" ? ` (${esc(k.sub)})` : ""} spellcasting · up to ${esc(gbOrdinal(k.maxLevel))} · cantrips ${k.cantrips} · prepared ${k.prepared}</div></div>`; };
   const other = granted.filter(p => p.sources.every(s => s.kind !== "class" && s.kind !== "subclass"));
   const p3 = `<div class="page"><div class="shdr"><div class="namebox" style="border:2px solid #111;border-radius:10px 0 0 10px;padding:8px 10px"><div class="v" style="font-size:16px;font-weight:bold;border-bottom:1px solid #999">${esc(casters.map(k => k.cls).join(" / ") || "Granted spells")}</div><div class="lab">Spellcasting, by class</div></div>

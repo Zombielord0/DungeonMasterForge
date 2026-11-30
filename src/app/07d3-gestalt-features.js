@@ -73,8 +73,8 @@ function gestaltFeaturesHTML(c, v) {
   const list = rows => `<ul class="plain">${rows.map(f => featLi(f.f, featTagOf(v, f), v, true, f)).join("")}</ul>`;
   const tracks = gbTracks(c).map(t => {
     const rows = v.feats.filter(f => f.track === t.id), name = gbSubclassName(t.subclassId), subRows = rows.filter(f => f.sub || /^Subclass: /.test(f.f));
-    return `<div data-gbfeatures="${t.id}"><h4 class="gb-group">Class ${t.id}: ${esc(t.classId)} ${t.level}${name ? ` · ${esc(name)}` : ""}</h4>${list(rows.filter(f => !subRows.includes(f)))}
-      ${subRows.length ? `<h5 class="gb-subgroup" data-gbsubfeatures="${t.id}">${name ? `${esc(name)} (${esc(t.classId)} subclass, from level ${subclassLevel("2024", t.classId)})` : `${esc(t.classId)} subclass`}</h5>${list(subRows)}` : ""}</div>`;
+    return `<div data-gbfeatures="${esc(t.id)}"><h4 class="gb-group">Class ${esc(t.id)}: ${esc(t.classId)} ${t.level}${name ? ` · ${esc(name)}` : ""}</h4>${list(rows.filter(f => !subRows.includes(f)))}
+      ${subRows.length ? `<h5 class="gb-subgroup" data-gbsubfeatures="${esc(t.id)}">${name ? `${esc(name)} (${esc(t.classId)} subclass, from level ${subclassLevel("2024", t.classId)})` : `${esc(t.classId)} subclass`}</h5>${list(subRows)}` : ""}</div>`;
   }).join("");
   const species = v.feats.filter(f => f.track === "species"), bg = v.feats.filter(f => f.track === "bg");
   return `<div class="sec" id="sec-features"><div class="sec-h"><h3>Features</h3></div>${tracks}

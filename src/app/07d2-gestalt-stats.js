@@ -7,7 +7,8 @@ function gbArmorValue(a, m) {
   const t = (a.st.find(([k]) => k === "Armor Class") || [])[1] || "", mm = t.match(/^\+?(\d+)(\s*\+\s*Dex modifier)?(\s*\(max 2\))?/);
   return mm ? +mm[1] + (mm[2] ? (mm[3] ? Math.min(m.dex, 2) : m.dex) : 0) : 0;
 }
-const gbTracks = c => ["A", "B"].map(id => ({ id, ...c.classTracks.find(t => t.id === id).classes[0] }));
+/* id last: a stray id inside the class entry can never replace "A" or "B" (it reaches markup) */
+const gbTracks = c => ["A", "B"].map(id => ({ ...c.classTracks.find(t => t.id === id).classes[0], id }));
 const gbTrackLevel = (c, cls) => (gbTracks(c).find(t => t.classId === cls) || {}).level || 0;
 /* the level of the track with this class and subclass (0 below the subclass level): characterSubclassLevel for Gestalt */
 function gbSubclassLevel(c, cls, name) {
