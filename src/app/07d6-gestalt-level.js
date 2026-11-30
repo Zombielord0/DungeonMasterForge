@@ -46,7 +46,7 @@ function gestaltLevelSummaryHTML(c) {
   return `<div class="card gb-levelup" data-gblevelup>
     <h3 class="gb-group" style="margin-top:0">Level ${L}: ${gbTracks(n).map(t => `${esc(t.classId)} ${t.level}`).join(" / ")}</h3>
     ${subSel ? `<div class="row" style="flex-wrap:wrap;gap:8px">${subSel}</div><p class="hint">Level 3: one subclass for each class (§5).</p>` : ""}
-    ${rolled ? `<div class="row" style="margin:6px 0"><button class="btn sm" type="button" data-gblvroll style="flex:0 0 auto">🎲 Roll d${P.die}</button><span class="hint" style="margin:0" data-gblvrolled>${GL.roll ? `Rolled ${GL.roll}` : `Roll your larger Hit Die for level ${L}.`}</span></div>` : ""}
+    ${rolled ? `<div class="row" style="margin:6px 0">${GL.roll ? `<span class="tag gold" data-gblvrolled>Rolled ${GL.roll} on the d${P.die}</span>` : `<button class="btn sm" type="button" data-gblvroll style="flex:0 0 auto">🎲 Roll d${P.die}</button><span class="hint" style="margin:0">Roll your larger Hit Die for level ${L}: one roll.</span>`}</div>` : ""}
     ${expHTML}
     <ul class="plain" data-gblvchanges>
       ${row("Hit points", S0.hp.max, S1.hp.max)}${row("Hit Dice", S0.hitDice, S1.hitDice)}${row("Proficiency bonus", sgn(S0.prof), sgn(S1.prof))}
@@ -91,7 +91,7 @@ function gbApplyLevel(c, next) {
     const t = e.target;
     if (t.closest("[data-gblvup]")) { Object.assign(GL, { id: c.id, subs: {}, roll: null, exp: {} }); renderRosterMain(); $("[data-gblevelup]", main)?.scrollIntoView({ block: "nearest" }); return; }
     if (t.closest("[data-gblvcancel]")) { GL.id = null; renderRosterMain(); return; }
-    if (t.closest("[data-gblvroll]")) { const P = gbLevelPreview(c); GL.roll = 1 + Math.floor(Math.random() * P.die); renderRosterMain(); return; }
+    if (t.closest("[data-gblvroll]")) { if (GL.roll) return; const P = gbLevelPreview(c); GL.roll = 1 + Math.floor(Math.random() * P.die); renderRosterMain(); return; }
     if (t.closest("[data-gblvok]")) {
       const P = gbLevelPreview(c); if (P.error || P.missing.length || P.needRoll) return;
       const exp = gbNewExpertise(c, P.L);
@@ -112,7 +112,12 @@ function gbApplyLevel(c, next) {
       if (spells.length) lost.push(`prepared spells: ${spells.map(p => p.n).join(", ")}`);
       const exp = (c.gestaltBuild.expertise || []).length - (n.gestaltBuild.expertise || []).length;
       if (exp > 0) lost.push(`${exp} Expertise`);
-      if (!(await confirmBox(`Level down to ${n.characterLevel}?`, `Both classes go down a level.${lost.length ? ` This removes ${lost.join("; ")}.` : ""} Scores, equipment and notes are kept.`, "Level down"))) return;
+      const rolls = c.gestaltBuild.hp?.method === "rolled" ? c.gestaltBuild.hp.rolls : null;
+      if (rolls?.length) lost.push(`the level ${c.characterLevel} hit point roll (${rolls.at(-1)})`);
+      if (c.gestaltBuild.channelDivinity && !n.gestaltBuild.channelDivinity) lost.push("the Channel Divinity choice");
+      const over = gestaltCasting(n).classes.map(k => [k.cls, (n.prepared || []).filter(p => p && p.cls === k.cls && p.l > 0).length - k.prepared]).filter(([, x]) => x > 0);
+      const overText = over.map(([cls, x]) => ` You'll have ${x} prepared ${cls} spell${x === 1 ? "" : "s"} over the new limit: remove ${x === 1 ? "it" : "them"} on the sheet.`).join("");
+      if (!(await confirmBox(`Level down to ${n.characterLevel}?`, `Both classes go down a level.${lost.length ? ` This removes ${lost.join("; ")}.` : ""}${overText} Scores, equipment and notes are kept.`, "Level down"))) return;
       GL.id = null; gbApplyLevel(c, n); toast(`${c.name} is now level ${c.characterLevel}`);
     }
   });

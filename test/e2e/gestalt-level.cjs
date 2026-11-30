@@ -94,9 +94,15 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   await click("[data-gblvup]");
   check("rolled hit points: a d10 roll is needed", !(await okOn()) && /Roll d10/.test(await txt("[data-gblevelup]")));
   await click("[data-gblvroll]");
+  check("the Hit Die is rolled once: no re-roll button afterwards (code review)", (await p.locator("#rosterMain [data-gblvroll]").count()) === 0 && /Rolled \d+/.test(await txt("[data-gblevelup]")));
   await click("[data-gblvok]");
   c = await cur();
   check("…and is kept for level 2", c.characterLevel === 2 && c.gestaltBuild.hp.rolls.length === 1 && c.gestaltBuild.hp.rolls[0] >= 1 && c.gestaltBuild.hp.rolls[0] <= 10, JSON.stringify(c.gestaltBuild.hp));
+
+  // code review: level down names the dropped hit point roll and prepared spells over the new limit
+  await click("[data-gblvdown]");
+  check("level down names the level 2 hit point roll it drops", /level 2 hit point roll/.test(await p.evaluate(() => document.querySelector("#modal")?.textContent || "")));
+  await p.click("#modalNo"); await p.waitForTimeout(60);
 
   // 6.2 level 20 is the maximum
   await save({ ...fr(20), gestaltBuild: { ...fr(20).gestaltBuild, expertise: ["Stealth", "Acrobatics", "Perception", "Insight"].map(skill => ({ skill, classId: "Rogue" })) } });
@@ -106,8 +112,13 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   check("no Standard level-up control on a Gestalt sheet", (await p.locator("#rosterMain [data-lvup]").count()) === 0);
   check("a record with an ordinary multiclass entry is refused", /multi|tracks/i.test(await p.evaluate(() => CharacterProgression.gestaltRecordError({ ...rosterCur(), multi: [{ cls: "Wizard", lv: 1 }] }))));
 
-  // 6.16 retraining: changing a saved character's classes asks for the DM's approval and records it
+  // code review: swapping Class A and Class B isn't retraining
   await save(fr(4));
+  const swapped = await p.evaluate(() => { gbEdit(rosterCur()); [CB.cls, CB.clsB] = [CB.clsB, CB.cls]; [CB.subA, CB.subB] = [CB.subB, CB.subA]; const issues = gbIssues(); if (issues.length) return "refused: " + issues.join("; "); gbCreate(); return document.querySelector("#modal.open") ? "asked" : rosterCur().classTracks.map(t => t.classes[0].classId).join(); });
+  check("swapping Class A and Class B doesn't ask for retraining", swapped === "Rogue,Fighter", swapped);
+
+  // 6.16 retraining: changing a saved character's classes asks for the DM's approval and records it
+  await save({ ...fr(4), prepared: [{ n: "Guidance", ed: "2024", l: 0, cls: "Rogue" }] });
   const retrain = async yes => {
     await p.evaluate(() => { gbEdit(rosterCur()); CB.clsB = "Wizard"; CB.subB = ""; CB.gExp = { Wizard: ["Arcana"] }; CB.skills = new Set(["Acrobatics", "History", "Arcana"]); CB.gSaves = ["con", "int"]; CB.pb = { str: 15, dex: 15, con: 14, int: 13, wis: 8, cha: 8 }; CB.gMethod = "point-buy-32"; CB.pool = null; CB.assignIdx = {}; CB.level = 2; });
     const issues = await p.evaluate(() => gbIssues()); if (issues.length) return "builder refused: " + issues.join("; ");
@@ -123,6 +134,7 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   await retrain(true);
   c = await cur();
   check("…approving makes it Fighter / Wizard and records the retraining", c.classTracks.map(t => t.classes[0].classId).join() === "Fighter,Wizard" && c.gestaltHistory.at(-1).kind === "retrain" && /Fighter \/ Rogue/.test(c.gestaltHistory.at(-1).from), JSON.stringify(c.gestaltHistory));
+  check("…and drops the old class's prepared spells", !(c.prepared || []).some(p => p.cls === "Rogue"), JSON.stringify(c.prepared));
 
   check("no page errors", !errs.length, errs.join(" | "));
   await browser.close(); server.close();

@@ -297,9 +297,10 @@ async function gbCreate() {
   const rec = gbRecord(), saved = PCS.roster.find(x => x.id === rec.id), old = saved || (currentPC?.id === rec.id ? currentPC : null);
   /* §1.1: class choices are permanent unless the DM permits retraining. Changing a saved character's classes asks for that
      approval and records it in the character's history. */
-  const names = r => r.classTracks.map(t => t.classes[0].classId).join(" / ");
-  const retrain = saved && GP.isGestalt(saved) && saved.classTracks && names(saved) !== names(rec);
+  const names = r => r.classTracks.map(t => t.classes[0].classId).join(" / "), set = r => r.classTracks.map(t => t.classes[0].classId).sort().join();
+  const retrain = saved && GP.isGestalt(saved) && saved.classTracks && set(saved) !== set(rec);
   if (retrain && !(await confirmBox("Retrain classes?", `Gestalt class choices are permanent unless your DM allows retraining (§1.1). Has your DM approved changing ${names(saved)} to ${names(rec)}?`, "DM approved"))) return;
+  if (retrain && Array.isArray(old.prepared)) { const keep = new Set(rec.classTracks.map(t => t.classes[0].classId)); rec.prepared = old.prepared.filter(p => !p || !p.cls || keep.has(p.cls)); }
   if (old) rec.gestaltHistory = [...(Array.isArray(old.gestaltHistory) ? old.gestaltHistory : []), ...(retrain ? [{ kind: "retrain", from: names(saved), to: names(rec), at: new Date().toISOString() }] : [])].slice(-50);
   if (old?.gestaltBuild?.feats) {
     const [A, B] = ["A", "B"].map(id => rec.classTracks.find(t => t.id === id).classes[0].classId);
