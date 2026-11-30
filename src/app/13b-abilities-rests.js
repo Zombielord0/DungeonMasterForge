@@ -1578,8 +1578,18 @@ function pcAbilities(c) {
     }
   }
   if (has("Arcane Recovery")) add("Arcane Recovery", "Short rest", `Recover spell slots with a combined level up to ${Math.ceil(CLV("Wizard") / 2)} (none above 5th).`, "arcrec");
+  if(able&&hasStyle(c,"Interception")&&(generalFeatShieldHeld(c)||generalFeatHeldWeapons(c).length))add("Interception","Reaction","Confirm a visible attacker hit another creature within 5 ft. Reduce that hit's damage by 1d10 + proficiency, minimum zero. Resolve on the target manually.",null,"Fighting Style");
+  if(able&&hasStyle(c,"Protection")&&generalFeatShieldHeld(c))add("Protection","Reaction",ed==="2024"?"Confirm a visible attacker attacks another target within 5 ft. Impose disadvantage on that attack and subsequent attacks against the target until your next turn starts while you remain within 5 ft.":"Confirm a visible attacker attacks another target within 5 ft; impose disadvantage on that attack.",null,"Fighting Style");
+  if(hasStyle(c,"Blind Fighting"))add("Blind Fighting","Passive","Blindsight 10 ft; adjudicate sight and total cover at the table.",null,"Fighting Style");
+  if(able&&hasStyle(c,"Unarmed Fighting"))add("Grappled creature damage","Start of your turn","Confirm one creature grappled by you; deal 1d4 bludgeoning damage. Apply manually.",null,"Fighting Style");
   for (const feat of activeCharacterFeats(c)) {
-    if (feat === "Telekinetic") {
+    if(ed==="2024"&&feat==="Boon of Combat Prowess"&&able){
+      if(!c.boonPeerlessUsed)add("Peerless Aim","After a missed attack","Confirm your attack missed; make it hit instead. Does not make it a critical hit. Ready at start of your next turn.",null,"Epic Boon");
+      else add("Reset Peerless Aim","Start of your next turn","Confirm the start of your own next turn.",null,"Epic Boon");
+    } else if(ed==="2024"&&feat==="Boon of Dimensional Travel"&&able)add("Blink Steps","After Attack or Magic action","Teleport up to 30 ft to a visible unoccupied space. Confirm the action and destination.",null,"Epic Boon");
+    else if(ed==="2024"&&feat==="Boon of Speed"&&able)add("Escape Artist","Bonus action","Disengage and end Grappled on yourself.",null,"Epic Boon");
+    else if(ed==="2024"&&feat==="Boon of Truesight")add("Truesight","Passive","Truesight 60 ft; adjudicate sight, illusions and transformations at the table.",null,"Epic Boon");
+    else if (feat === "Telekinetic") {
       const dc = 8 + prof + m[featCastingAbility(c, feat)];
       add("Telekinetic Shove", "Bonus action", `Choose a creature you can see within 30 ft. It makes a Strength save (DC ${dc}) or moves 5 ft toward or away from you. It can choose to fail.`, null, "Feat · Telekinetic");
     } else if(feat==="Healer"&&ed==="2024"&&!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key))){
@@ -2653,7 +2663,22 @@ function contextualFeatCheck(c,feat,skill){
   const r=rollD20(c,feat+" · "+skill,s.v,"check",s.ab,{skill,featContext:feat});
   return r.fail?"Check automatically fails.":"Check total "+r.total+". Confirm the result with the DM.";
 }
+function peerlessAimUse(c){
+  if(edOf(c)!=="2024"||!featTaken(c,"Boon of Combat Prowess")||c.boonPeerlessUsed||c.death?.dead||COND_INCAP.some(k=>condOn(c,k)))return "Peerless Aim unavailable.";
+  c.boonPeerlessUsed=true;return "Confirmed missed attack becomes a hit, not a critical hit. Resolve ordinary damage.";
+}
+function escapeArtistUse(c){
+  if(edOf(c)!=="2024"||!featTaken(c,"Boon of Speed")||c.death?.dead||COND_INCAP.some(k=>condOn(c,k)))return "Escape Artist unavailable.";
+  if(c.conds)delete c.conds.grappled;return "Disengage taken as a Bonus Action; Grappled ended.";
+}
 const ACT = {
+  "Interception":{kind:"instant",choices:[["confirm","Confirm hit on another creature within 5 ft and available reaction"]],use:c=>"Reduce the confirmed damage by "+(rollDice("1d10").total+c.prof)+" (minimum zero). Apply to the target manually."},
+  "Protection":{kind:"instant",choices:[["confirm","Confirm shield, eligible target and reaction"]],use:c=>edOf(c)==="2024"?"Impose disadvantage on the triggering attack and subsequent attacks against that target until your next turn while within 5 ft.":"Impose disadvantage on the triggering attack."},
+  "Grappled creature damage":{kind:"instant",choices:[["confirm","Confirm start of your turn and creature grappled by you"]],use:()=>rollDice("1d4").total+" bludgeoning damage. Apply to the selected creature manually."},
+  "Peerless Aim":{kind:"instant",choices:[["confirm","Confirm missed attack and unused allowance"]],use:peerlessAimUse},
+  "Reset Peerless Aim":{kind:"instant",choices:[["confirm","Confirm start of own next turn"]],use:c=>{delete c.boonPeerlessUsed;return "Peerless Aim ready.";}},
+  "Blink Steps":{kind:"instant",choices:[["confirm","Confirm Attack or Magic action and visible empty destination"]],use:()=>"Teleport up to 30 feet immediately after that action; update position manually."},
+  "Escape Artist":{kind:"instant",choices:[["confirm","Confirm available Bonus Action"]],use:escapeArtistUse},
   "Change Weapon Master mastery":{kind:"instant",choices:c=>weaponMasterOptions(c).filter(([n])=>n!==weaponMasterSelected(c)),use:weaponMasterChange},
   "Impersonation Check":{kind:"instant",choices:[["Deception","Confirm impersonation: Deception"],["Performance","Confirm impersonation: Performance"]],use:(c,ch)=>contextualFeatCheck(c,"Actor",ch)},
   "Mimicry":{kind:"instant",choices:[["confirm","Confirm imitation and listener"]],use:c=>"Listener Wisdom (Insight) check DC "+(8+c.mods.cha+c.prof)+". Resolve at the table."},

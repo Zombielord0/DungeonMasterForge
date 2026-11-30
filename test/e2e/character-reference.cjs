@@ -2536,6 +2536,22 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(phase4TrainingFeatAudit))assert.ok(value,"Phase 4 training feats "+key);
     console.log("PASS Phase 4 armor training and weapon mastery feat controls");
+    const phase4StyleBoonAudit=await page.evaluate(()=>{
+      const c=pcEnsure(generateCharacter({seed:"PHASE4-STYLE-BOON",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg:"Soldier",level:19,subclass:"none",bonus:"fixed"}));
+      c.feats.push(...["Boon of Combat Prowess","Boon of Speed","Boon of Dimensional Travel","Boon of Truesight"].map(n=>({f:"Feat: "+n})));
+      const speed=pcSpeed(c).speed;c.feats=c.feats.filter(f=>f.f!=="Feat: Boon of Speed");const speedBonus=speed===pcSpeed(c).speed+30;c.feats.push({f:"Feat: Boon of Speed"});
+      c.conds={grappled:true,poisoned:true};const escape=escapeArtistUse(c).includes("Grappled ended")&&!condOn(c,"grappled")&&condOn(c,"poisoned");
+      const peerless=peerlessAimUse(c).includes("becomes a hit")&&peerlessAimUse(c)==="Peerless Aim unavailable.";
+      actRun(c,"Reset Peerless Aim","confirm");const reset=!c.boonPeerlessUsed;
+      const actions=["Blink Steps","Truesight","Escape Artist"].every(n=>pcAbilities(c).some(a=>a.name===n));
+      c.fightStyles=["Great Weapon Fighting"];const gate=greatWeaponStyleEligible(c,{iid:"w",melee:true,twoH:true})&&!greatWeaponStyleEligible(c,{iid:"w",melee:true,twoH:false});
+      let seq=[1,2];const revised=greatWeaponStyleDie("2024",6,()=>seq.shift())===3&&seq.length===1;
+      seq=[1,2];const legacy=greatWeaponStyleDie("2014",6,()=>seq.shift())===2&&seq.length===0;
+      c.inv=[];c.fightStyles=["Unarmed Fighting"];const unarmed=pcAttacks(c).find(a=>a.name==="Unarmed strike")?.die==="1d8";
+      return {speedBonus,escape,peerless,reset,actions,gate,revised,legacy,unarmed};
+    });
+    for(const [key,value] of Object.entries(phase4StyleBoonAudit))assert.ok(value,"Phase 4 fighting style and boon "+key);
+    console.log("PASS Phase 4 fighting style and first epic boon controls");
     const phase4SourcePrerequisiteAudit=await page.evaluate(()=>{
       const build=(cls,ed="2024")=>pcEnsure(generateCharacter({seed:"PHASE4-SOURCE-PREREQ",ed,race:"Human",sub:"none",cls,bg:ed==="2024"?"Soldier":"Soldier",level:4,subclass:"none",bonus:"fixed"}));
       const fighter=build("Fighter"),wizard=build("Wizard"),warlock=build("Warlock"),legacy=build("Fighter","2014");

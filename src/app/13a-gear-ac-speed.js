@@ -441,7 +441,7 @@ function pcSpeed(c, A) {
   if (+c.hbSpeed) add("homebrew", +c.hbSpeed);
   if (featTaken(c, "Mobile")) add("Mobile", 10);
   if (featTaken(c, "Speedy")) add("Speedy", 10);
-  if (featTaken(c, "Boon of Speed")) add("Boon of Speed", 30);
+  if (ed==="2024"&&featTaken(c, "Boon of Speed")) add("Boon of Speed", 30);
   add("Aura of Alacrity", subBonusOf(c).speed);
   if (A.speedPen) add("heavy armor without the Strength", -A.speedPen);
   if (fx.longstrider) add("Longstrider", 10);
@@ -559,6 +559,12 @@ function rangedFeatNotes(c,a){
   if(featTaken(c,"Crossbow Expert")&&a.crossbow)notes.push("Crossbow Expert: ignore Loading, load without a free hand, and ignore nearby-enemy disadvantage");
   return notes;
 }
+function unarmedStyleDie(c,attacks){
+  return attacks.some(a=>a.iid&&!a.unarmed)||generalFeatShieldHeld(c)?6:8;
+}
+function greatWeaponStyleEligible(c,a){
+  return hasStyle(c,"Great Weapon Fighting")&&!!a.iid&&a.melee&&a.twoH&&!a.poleStrike&&!a.extraAttack;
+}
 function pcAttacks(c) {
   const ed = edOf(c), out = [], SB = subBonusOf(c), m = c.mods, F = pcFx(c);
   if (F.form) {
@@ -576,7 +582,7 @@ function pcAttacks(c) {
     out.push({name:"Arcane Propulsion gauntlet",iid:propulsion.id,hit:m[ab]+c.prof,die:"1d8",mod:m[ab],type:"force",prof:true,melee:true,thrown:true,ab,altNote:"Requires an empty hand. Thrown 20/60 ft, returns after the attack."});
   }
   if (c.cls === "Monk") { const wm = Math.max(m.str, m.dex); out.push({ name: "Unarmed strike", hit: wm + c.prof, die: "1d" + maDie(c), mod: wm, type: "bludgeoning", prof: true, melee: true, unarmed: true, ab: m.dex > m.str ? "dex" : "str" }); }
-  else if (!out.length||revisedRavenloftSpecies(c,"lupin")||featTaken(c,"Tavern Brawler")) out.push({ name: "Unarmed strike", hit: m.str + c.prof, die: "", mod: 1 + m.str, type: "bludgeoning", prof: true, melee: true, unarmed: true, ab: "str" });
+  else if (!out.length||revisedRavenloftSpecies(c,"lupin")||featTaken(c,"Tavern Brawler")||hasStyle(c,"Unarmed Fighting")) out.push({ name: "Unarmed strike", hit: m.str + c.prof, die: "", mod: 1 + m.str, type: "bludgeoning", prof: true, melee: true, unarmed: true, ab: "str" });
   if(featTaken(c,"Tavern Brawler")){
     const strike=out.find(a=>a.unarmed&&a.name==="Unarmed strike");
     if(strike){
@@ -584,6 +590,10 @@ function pcAttacks(c) {
       if(!strike.die){strike.die="1d4";strike.mod=m.str;}
       if(ed==="2024")strike.tavernBrawlerReroll=true;
     }
+  }
+  if(hasStyle(c,"Unarmed Fighting")){
+    const strike=out.find(a=>a.unarmed&&a.name==="Unarmed strike"),die=unarmedStyleDie(c,out);
+    if(strike&&(!strike.die||+(strike.die.match(/d(\d+)/)?.[1]||0)<die)){strike.die="1d"+die;strike.mod=m.str;strike.hit=m.str+c.prof;strike.ab="str";}
   }
   if(revisedRavenloftSpecies(c,"lupin"))for(const strike of out.filter(x=>x.unarmed)){strike.type="slashing";strike.altNote="Feral Pounce: once per turn on an Attack-action hit, damage and Shove.";}
   if(featTaken(c,"Tavern Brawler"))for(const strike of out.filter(a=>a.unarmed&&a.name==="Unarmed strike")){
@@ -609,7 +619,7 @@ function pcAttacks(c) {
   if (SB.crit < 20) out.forEach(a => { if (a.iid || a.unarmed) a.crit = SB.crit; });
   // fighting styles
   const melee = out.filter(a => a.iid && a.melee);
-  if (hasStyle(c, "Dueling") && melee.length === 1 && !melee[0].twoH) { melee[0].duel = 2; melee[0].tags.push("Dueling +2"); }
+  if (hasStyle(c, "Dueling") && melee.length === 1 && out.filter(a=>a.iid).length===1 && !melee[0].twoH) { melee[0].duel = 2; melee[0].tags.push("Dueling +2"); }
   if (hasStyle(c, "Archery")) out.filter(a => a.iid && !a.melee).forEach(a => { a.hit += 2; a.tags.push("Archery +2"); });
   if (hasStyle(c, "Thrown Weapon Fighting")) out.filter(a => a.thrown).forEach(a => { a.thrownB = 2; a.tags.push("Thrown Weapon Fighting +2"); });
   if (hasChoice(c, "Hunter's Prey", "colossus")) out.filter(a => a.iid).forEach(a => a.extra.push("1d8 vs wounded, once per turn"));

@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-fighting-styles-epic-boons", date: "2026-11-29", title: "Fighting styles and first epic boon controls", go: "roster", items: [
+    "Great Weapon Fighting adjusts two-handed weapon dice, Unarmed Fighting adds its damage option, and defensive fighting styles expose reaction controls.",
+    "Combat Prowess, Dimensional Travel, Speed and Truesight boons add contextual actions and usage tracking."] },
   { id: "2026-11-29-phase7-staff-rod-charges", date: "2026-11-29", title: "Staff and rod item resources", go: "roster", items: [
     "Staff of Withering, Rod of Alertness and Rod of Rulership support individual item uses and dawn recovery in both rules editions.",
     "Legacy Staff of Fire, Frost, Healing and Swarming Insects support spell charge costs, recovery and final-charge destruction. Effects are resolved at the table."] },

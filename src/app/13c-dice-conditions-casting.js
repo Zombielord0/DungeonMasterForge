@@ -224,6 +224,11 @@ function piercerRerollDice(count,sides,roller){
 function chargerDamageEligible(c,a){
   return edOf(c)==="2024"&&featTaken(c,"Charger")&&!c.chargerUsed&&a.melee&&!a.save&&!a.poleStrike&&!a.extraAttack;
 }
+function greatWeaponStyleDie(ed,sides,roller){
+  const first=roller(sides);
+  if(first>2)return first;
+  return ed==="2024"?3:roller(sides);
+}
 function rollDamage(c, label, a, crit, options={}) {
   const piercer=piercerEligible(c,a),usePiercer=options.piercer===true&&piercer&&!c.piercerUsed;
   const useCharge=options.charge===true&&chargerDamageEligible(c,a);
@@ -246,6 +251,9 @@ function rollDamage(c, label, a, crit, options={}) {
         const r=piercerRerollDice(count,sides,n=>rollDice("1d"+n).total);
         total+=r.total+mod;c.piercerUsed=true;
         txt.push("Piercer: rerolled "+r.old+" to "+r.replacement+"; ["+r.dice.join("+")+"]"+(mod?sgn(mod):""));
+      }else if(index===0&&greatWeaponStyleEligible(c,a)){
+        const dice=Array.from({length:count},()=>greatWeaponStyleDie(edOf(c),sides,n=>rollDice("1d"+n).total));
+        total+=dice.reduce((sum,n)=>sum+n,0)+mod;txt.push("Great Weapon Fighting: "+dice.join("+")+(mod?sgn(mod):""));
       }else if(index===0&&a.tavernBrawlerReroll&&edOf(c)==="2024"&&featTaken(c,"Tavern Brawler")){
         const r=tavernBrawlerDamageDice(count,sides,n=>rollDice("1d"+n).total);
         total+=r.total+mod;
