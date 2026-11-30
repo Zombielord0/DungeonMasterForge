@@ -16,6 +16,7 @@ The checklist follows `DungeonMasterForge_Gestalt_Implementation_Handoff.md`. Se
 | Commit | Scope | Evidence |
 |---|---|---|
 | [`b59c35e`](https://github.com/Zombielord0/DungeonMasterForge/commit/b59c35ed5bb9f3970ea060b29ec1bb49af550c39) | Phase 1 | Self-review, build and 84 Node tests passed. The focused browser check passed offline save and reload, signed-in save and reload, and DM sync. The full suite passed 53 of 54 checks. The atlas pin-menu check timed out in the suite and its automatic retry. The same checkout passed `npm run test:atlas` in a separate run. |
+| [`d37c1a4`](https://github.com/Zombielord0/DungeonMasterForge/commit/d37c1a40da7773097967f94501aee55c286e1e69) and [`4faeabb`](https://github.com/Zombielord0/DungeonMasterForge/commit/4faeabba83f3da95217ad184e388cb12873834e6) | Phase 2 | Tested on `4faeabb`: build, 91 Node tests, `test:gestalt-builder` (44 browser checks, desktop and phone), `test:gestalt-foundation`, `test:chartab`; `npm run test:all` 55 of 55, with `test:backup` and `test:npcpic` passing on the automatic retry (`test:backup` passed first time on `d37c1a4`). Code review: one Important finding on `d37c1a4` (Gestalt score pool carried into the Standard builder), fixed in `4faeabb` with a regression check; PASS on the fix. Security review: PASS; its below-bar finding (unchecked rolled dice, inherited method names) fixed in `4faeabb`; PASS on the fix. GitHub Actions and Netlify preview pending (no pull request). |
 
 ## Integration checkpoint
 
