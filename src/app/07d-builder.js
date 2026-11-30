@@ -36,12 +36,16 @@ function cbFix24() {
   if (!L.includes(CB.plus2)) CB.plus2 = order[0];
   if (!L.includes(CB.plus1) || CB.plus1 === CB.plus2) CB.plus1 = order.find(a => a !== CB.plus2);
   if (!(B && B.ab)) CB.bgSpread = "21";
+  const base=cbBase();if(!AB.every(a=>base[a]!=null))return;
+  const plan=bgAbilityPlan(base,CB.ed,CB.bg,order,{tri:CB.bgSpread==="111",plus2:CB.plus2,plus1:CB.plus1});
+  if(plan){const entries=Object.entries(plan),two=entries.find(([,n])=>n===2),one=entries.find(([,n])=>n===1);if(two){CB.bgSpread="21";CB.plus2=two[0];CB.plus1=one[0];}else if(B?.ab)CB.bgSpread="111";}
 }
 function cbBonus24() {
   cbFix24();
   const B = bgInfo(CB.ed, CB.bg), L = B && B.ab ? B.ab : AB, tri = CB.bgSpread === "111" && B && B.ab;
   return `<div class="field" style="margin:14px 0 0"><label>Background ability scores (${esc(CB.bg)}: ${L.map(a => AB_FULL[a]).join(", ")})</label>
     ${B && B.ab ? `<div class="seg"><label class="opt"><input type="radio" name="cbSpread" value="21" ${tri ? "" : "checked"}><span>+2 to one, +1 to another</span></label><label class="opt"><input type="radio" name="cbSpread" value="111" ${tri ? "checked" : ""}><span>+1 to all three</span></label></div>` : ""}
+    ${!AB.every(a=>cbBase()[a]!=null)||bgAbilityPlan(cbBase(),CB.ed,CB.bg,classData(CB.ed,CB.cls)?.pri||AB,{tri,plus2:CB.plus2,plus1:CB.plus1})?"":`<p class="hint">No legal background allocation: lower an eligible base score so all three points fit within 20.</p>`}
     ${tri ? `<p class="hint">+1 to ${L.map(a => AB_FULL[a]).join(", ")}.</p>` : `<div class="row" style="margin-top:8px"><label class="lbl" style="margin:0">+2 to<select data-cbplus="plus2">${L.map(a => `<option value="${a}" ${CB.plus2 === a ? "selected" : ""}>${AB_NAME[a]}</option>`).join("")}</select></label><label class="lbl" style="margin:0">+1 to<select data-cbplus="plus1">${L.filter(a => a !== CB.plus2).map(a => `<option value="${a}" ${CB.plus1 === a ? "selected" : ""}>${AB_NAME[a]}</option>`).join("")}</select></label></div>`}</div>`;
 }
 function cbMarkPlus1(){
@@ -58,7 +62,7 @@ function cbMarkPlus1HTML(){
 }
 function cbFinal(base) {
   const s = { ...base }, R = cbR();
-  if (CB.ed === "2024") { const B = bgInfo(CB.ed, CB.bg); cbFix24(); if (CB.bgSpread === "111" && B && B.ab) B.ab.forEach(a => s[a] += 1); else { if (CB.plus2) s[CB.plus2] += 2; if (CB.plus1) s[CB.plus1] += 1; } }
+  if (CB.ed === "2024") { cbFix24(); bgAbilityBonus(s,CB.ed,CB.bg,classData(CB.ed,CB.cls)?.pri||AB,{tri:CB.bgSpread==="111",plus2:CB.plus2,plus1:CB.plus1}); }
   else if (CB.bonus === "flex") { if (CB.plus2) s[CB.plus2] += 2; if (CB.plus1) s[CB.plus1] += 1; }
   else if (R) { Object.entries(R.asi).forEach(([a, v]) => s[a] += v); if (R.plus1) { const C = classData(CB.ed, CB.cls); [...C.pri, ...["con", "dex", "wis", "str", "int", "cha"].filter(a => !C.pri.includes(a))].filter(a => R.plus1Any || a !== "cha").slice(0, R.plus1).forEach(a => s[a] += 1); } }
   const markPlus1=cbMarkPlus1();if(markPlus1)s[markPlus1]++;
@@ -68,7 +72,7 @@ function cbCanNext() {
   if (CB.step === 0) { const B = PC_RACES[CB.ed][CB.race]; return !!B && (!B.subs || campaignLineageChoices(CB.ed, CB.race).includes(CB.sub)); }
   if (CB.step === 1) return !!CB.cls;
   if (CB.step === 2) return !!CB.bg;
-  if (CB.step === 3) return CB.method === "manual" || (CB.pool && AB.every(a => CB.assignIdx[a] != null));
+  if (CB.step === 3) {const assigned=CB.method==="manual"||(CB.pool&&AB.every(a=>CB.assignIdx[a]!=null));return !!assigned&&(CB.ed!=="2024"||!!bgAbilityPlan(cbBase(),CB.ed,CB.bg,classData(CB.ed,CB.cls)?.pri||AB,{tri:CB.bgSpread==="111",plus2:CB.plus2,plus1:CB.plus1}));}
   if (CB.step === 4) {
     const C=classData(CB.ed,CB.cls),locked=cbLocked(),available=CB.skills.size===cbNeed()&&[...CB.skills].every(s=>cbAllowed().has(s)&&!locked.has(s));
     return available&&[...CB.skills].filter(s=>C.skills[0].includes(s)).length>=C.skills[1];
