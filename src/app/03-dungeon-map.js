@@ -949,10 +949,13 @@ function hostEnc() { if (!HOST.enc) return null; const c = Store.get(HOST.enc.ci
    o.conds (the TV only, owner 2026-11-25): each creature's condition names too, from the fight window;
    players' phones (turnsNow) don't get them. A foe's free-text note is never shown. */
 function tvInitRows(c, e, o = {}) {
-  return encOrder(c, e).map(row => {
+  // Shared-turn companions are displayed with the owner without adding an initiative step.
+  const rows=encOrder(c,e).flatMap(row=>row.foe?[row]:[row,...e.enemies.filter(m=>m.summoned?.duringOwner&&encounterAllyOwner(m)===row.key&&encounterCreaturePresent(m,e,c))
+    .map(m=>({key:m.id,name:m.name,foe:true,ally:true,ownerTurn:row.key}))]);
+  return rows.map(row => {
     const m = row.foe ? e.enemies.find(x => x.id === row.key) : null;
     const state = !m ? "" : m.hp <= 0 ? "Down" : m.hp <= m.max / 2 ? "Bloodied" : "";
-    const r = { name: row.name, foe: !!row.foe && !row.ally, cur: e.turn === row.key, state };
+    const r = { name: row.name, foe: !!row.foe && !row.ally, cur: e.turn === row.key || !!row.ownerTurn && e.turn === row.ownerTurn, state };
     if (o.conds) {
       const pt = !row.foe ? (c.party || []).find(p => p.id === row.key) : null, pc = pt && pt.pcId ? PCS.roster.find(x => x.id === pt.pcId) : null;
       const ks = m ? (m.conds || []).map(cd => cd.k) : [...((e.pcConds || {})[row.key] || []).map(cd => cd.k), ...(pc ? CONDS.filter(([k]) => condOn(pc, k)).map(([k]) => k) : [])];
