@@ -40,6 +40,7 @@ function fightBreakConcentration(c, e, w, condition) {
 
 function fightAddCond(c, e, w, cd) {
   if(w.t==="pc"&&speciesConditionProtection(w.pc,cd.k,cd.cause))return null;
+  if(w.t==="foe"&&w.m.summoned&&encounterAllyRules(w.m,c)?.conditionImm.includes(cd.k)){toast(w.name+" is immune to "+fightCondLabel(cd.k)+".");return null;}
   cd = Object.assign({ id: uid("fc") }, cd);
   if (cd.ends === "rounds") cd.untilRound = (e.round || 1) + Math.max(1, +cd.rounds || 1);
   fightCondList(e, w).push(cd);
@@ -137,17 +138,17 @@ function fightSaveSpec(c,e,p){
     if(!Number.isFinite(bonus)||!Number.isFinite(state.pen))return null;
     return {w,ab,dc,bonus,state,conc:p.type==="pcconc"};
   }
-  const f=fightMonster(w.m,c),mon=f?.mon;
+  const f=fightMonster(w.m,c),mon=w.m.summoned?encounterAllyRules(w.m,c):f?.mon;
   if(!mon||monsterReferenceOnly(mon))return null;
   const index=FIGHT_ABS.findIndex(([k])=>k===ab),score=mon.scores?.[index];
   const label=ab.toLowerCase(),listed=(mon.saves||[]).filter(x=>typeof x==="string"&&x.trim().slice(0,3).toLowerCase()===label);
   if(listed.length>1||listed.length&&!/^[a-z]{3}\s+[+-]?\d+$/i.test(listed[0].trim()))return null;
-  const bonus=listed.length?Number(listed[0].trim().split(/\s+/)[1]):Number.isFinite(score)?Math.floor((score-10)/2):NaN;
+  const bonus=w.m.summoned?encounterAllySaveBonus(w.m,c,ab):listed.length?Number(listed[0].trim().split(/\s+/)[1]):Number.isFinite(score)?Math.floor((score-10)/2):NaN;
   if(!Number.isFinite(bonus))return null;
   const conds=fightCondList(e,w),on=k=>conds.some(x=>x.k===k),state={adv:[],dis:[],fail:"",pen:0};
   if(["str","dex"].includes(ab))state.fail=["paralyzed","petrified","stunned","unconscious"].find(on)||"";
   if(ab==="dex"&&on("restrained"))state.dis.push("restrained");
-  const exhaustion=conds.filter(x=>x.k==="exhaustion").length,ed=normalizeSourceRules(c?.sourceRules)?.edition||"2024";
+  const exhaustion=conds.filter(x=>x.k==="exhaustion").length,ed=w.m.statEdition||f?.ed||normalizeSourceRules(c?.sourceRules)?.edition||"2024";
   if(ed==="2014"&&exhaustion>=3)state.dis.push("exhaustion");
   if(ed==="2024")state.pen=-2*exhaustion;
   return {w,ab,dc,bonus,state,conc:p.type==="conc"};
@@ -243,6 +244,7 @@ function fightTypedFoeDamage(mon, amount, type, options={}) {
   return Number.isSafeInteger(n)?n:null;
 }
 // Combine identical types before rounding resistance; the first occurrence fixes ward allocation order.
+function fightCreatureDamageProfile(m,c){return m.summoned?encounterAllyDamageProfile(m,c):fightMonster(m,c)?.mon;}
 function fightDamageParts(parts) {
   if(!Array.isArray(parts)||!parts.length||parts.length>13)return null;
   const grouped=new Map();let total=0;
@@ -623,11 +625,10 @@ document.addEventListener("click", e => {
       toast(combatApplyPCDamage(c,en,w.pc,0,{damageParts:parts,...options}));
       fightRender();renderTracker();return;
     }
-    if(w.m.summoned?.companion){toast("Use final adjusted damage for a class companion.");return;}
-    const amount=fightMixedFoeDamage(fightMonster(w.m,c)?.mon,parts,options);
+    const amount=fightMixedFoeDamage(fightCreatureDamageProfile(w.m,c),parts,options);
     if(amount===null){toast("Conditional or missing monster defenses need DM adjudication. Use Final damage (manual).");return;}
     input.value="";$("#fightDamageContext").value="other";$("#fightBypassType").value="";
-    const before=combatSnapshot(en),concentrationBefore=combatConcentrationSnapshot(c,en);
+    const before=combatSnapshot(en),concentrationBefore=combatConcentrationSnapshot(c,en,w.m.summoned?.companion?w.m.summoned.pcId:null);
     if(fightApplyFoeDamage(c,en,w.m,amount))combatRecord(en,before,w.name+" took "+amount+" mixed damage",concentrationBefore,c);
     Store.save(c);toast(w.name+" takes "+amount+" mixed damage after defenses.");rerenderEnc(c,en);fightRender();return;
   }
