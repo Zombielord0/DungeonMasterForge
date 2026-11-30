@@ -14,13 +14,13 @@ const fightEd = () => (currentSourceRules() || {}).edition || "2024";
 /* ---- who is in the fight: foes (foe:<enemy id>) and heroes (pc:<party id>) ---- */
 function fightWho(c, e, key) {
   const [t, id] = String(key || "").split(":");
-  if (t === "foe") { const m = e.enemies.find(x => x.id === id); return m ? { t, id, key, m, name: m.name } : null; }
+  if (t === "foe") { const m = e.enemies.find(x => x.id === id); return m && encounterCreaturePresent(m,e,c) ? { t, id, key, m, name: m.name } : null; }
   if (t === "pc") { const pt = (c.party || []).find(x => x.id === id); if (!pt) return null; const pc = pt.pcId ? PCS.roster.find(x => x.id === pt.pcId) : null; return { t, id, key, pt, pc, name: pc ? pc.name : pt.name || "Hero" }; }
   return null;
 }
 function fightAll(c, e) {
   const init = new Map(encOrder(c, e).map(o => [(o.foe ? "foe:" : "pc:") + o.key, o.init]));
-  const rows = [...e.enemies.filter(m=>fungalZombiePresent(m,e)).map(m => "foe:" + m.id), ...(c.party || []).map(p => "pc:" + p.id)].map(k => fightWho(c, e, k)).filter(Boolean);
+  const rows = [...e.enemies.filter(m=>encounterCreaturePresent(m,e,c)).map(m => "foe:" + m.id), ...(c.party || []).map(p => "pc:" + p.id)].map(k => fightWho(c, e, k)).filter(Boolean);
   rows.forEach(r => r.init = init.has(r.key) ? init.get(r.key) : null);
   const order = encOrder(c, e).map(o => (o.foe ? "foe:" : "pc:") + o.key);
   return rows.sort((a, b) => (a.init === null) - (b.init === null) || order.indexOf(a.key) - order.indexOf(b.key));
@@ -298,6 +298,7 @@ function fightReset(c, e) {
 
 /* ---- what's filled in for you: the caster's DC and spells, and the spell's save, condition, timing and concentration ---- */
 function fightMonster(m, c) {
+  if(m.summoned)return null; // Confirmed encounter stats are not a published static creature.
   const entry = campaignCreature(c, m.stat);
   const stored = m.statRef || (m.statEdition && entry?.ed !== m.statEdition) ? null : entry;
   if (stored && (!stored.ed || stored.ed === "custom")) {
@@ -385,7 +386,7 @@ function fightCharacterHP(pc) {
 function fightRowHTML(c, e, w, turnKey) {
   const conds = fightCondList(e, w);
   let hp, max, ac, extra = "", conc = null;
-  if (w.t === "foe") { hp = w.m.hp; max = w.m.max; ac = w.m.ac; conc = w.m.conc && w.m.conc.spell; if(w.m.fungal)extra='<span class="fight-chip">Fungal Infestation ally</span>'; }
+  if (w.t === "foe") { hp = w.m.hp; max = w.m.max; ac = w.m.ac; conc = w.m.conc && w.m.conc.spell; if(w.m.summoned)extra='<span class="fight-chip">Summoned ally</span>';else if(w.m.fungal)extra='<span class="fight-chip">Fungal Infestation ally</span>'; }
   else if (w.pc) { max = +w.pc.hp || 0; hp = fightCharacterHP(w.pc); ac = w.pc.ac; conc = w.pc.conc && w.pc.conc.spell; const D = w.pc.death || {}; if (hp === 0) extra = `<span class="fight-chip down">${D.dead ? "Dead" : D.stable ? "Stable" : `Dying ${+D.s || 0}✓ ${+D.f || 0}✗`}</span>`; }
   const pct = max ? Math.max(0, Math.min(100, Math.round(hp / max * 100))) : 0;
   const quick = `<select data-fqk="${esc(w.key)}" aria-label="Add a condition to ${esc(w.name)}"><option value="">+ Condition</option>${fightConds().map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select>`;
@@ -431,14 +432,17 @@ function fightNowHTML(c, e, w) {
   let body = "";
   if (w.t === "foe") {
     const f = fightMonster(w.m, c);
-    if(w.m.fungal){
+    if(w.m.summoned){
+      const s=w.m.summoned;
+      body=`<p>${esc(s.spell)} · ${esc(s.edition)} rules · slot ${esc(s.slot)} · AC ${esc(w.m.ac)} · HP ${esc(w.m.hp)}/${esc(w.m.max)}. Acts after its owner. Resolve the complete spell stat block and attack/defense rules manually.</p><button type="button" class="btn sm" data-ea="summonEnd" data-eid="${esc(e.id)}" data-mid="${esc(w.id)}">End summon</button>`;
+    }else if(w.m.fungal){
       const button=(action,label)=>`<button type="button" class="btn sm" data-ea="${action}" data-eid="${esc(e.id)}" data-mid="${esc(w.id)}">${label}</button>`;
       body=`<p>Follows its owner’s turn. It obeys mental commands and can only take the Attack action to make one melee attack. If eligible, resolve Undead Fortitude and adjust HP after the save.</p>
         ${w.m.hp>0?button("fungalSlam","Roll Slam")+button("fungalDamage","Roll damage"):""}`;
     }
     if (f?.mon) body += bsSbHTML(f.mon, f.ed === "custom" ? normalizeSourceRules(c.sourceRules)?.edition || "2024" : f.ed);
     else if (f?.text) body += `<div class="statblock"><p>${esc(f.text).replace(/\n/g, "<br>")}</p></div>`;
-    else body += `<p class="muted">No stat block found for ${esc(w.m.stat || w.name)}.</p>`;
+    else if(!w.m.summoned)body += `<p class="muted">No stat block found for ${esc(w.m.stat || w.name)}.</p>`;
   }
   else if (w.pc) body = fightCharacterHTML(w.pc);
   else body = `<p class="muted">${esc(w.name)} has no saved character sheet.</p>`;
