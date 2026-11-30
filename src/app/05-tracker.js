@@ -1517,7 +1517,7 @@ async function encClick(ev) {
     c.encounters = c.encounters.filter(x => x !== e); Store.save(c); refreshHostedTokens(); renderTracker(); return;
   }
   const m = e.enemies.find(x => x.id === b.dataset.mid);
-  let before = ["dmg", "heal", "roll", "next"].includes(a) ? combatSnapshot(e) : null;
+  let before = ["dmg", "heal", "roll", "next", "summonEnd"].includes(a) ? combatSnapshot(e) : null;
   const damageBefore=a==="dmg"?combatConcentrationSnapshot(c,e):null;
   if (a === "undo") { combatUndo(c, e); Store.save(c); rerenderEnc(c, e); return; }
   if(a==="summonEnd"){
@@ -1532,7 +1532,7 @@ async function encClick(ev) {
     return;
   }
   if (a === "dmg" || a === "heal") {
-    const inp = (b.closest("#fightWin") || document).querySelector(`[data-amt="${b.dataset.mid}"]`); const v = Math.abs(parseInt(inp && inp.value) || 0); if (!m || !v) return;
+    const inp = (b.closest("#fightWin") || document).querySelector(`[data-amt="${b.dataset.mid}"]`); const v = Math.abs(parseInt(inp && inp.value) || 0); if (!m || !v || !encounterCreaturePresent(m,e,c)) return;
     if (a === "dmg") {
       const type=b.closest(".fight-row")?.querySelector("[data-fdamage-type]")?.value||"";
       const amount=fightTypedFoeDamage(type?fightMonster(m,c)?.mon:null,v,type);
