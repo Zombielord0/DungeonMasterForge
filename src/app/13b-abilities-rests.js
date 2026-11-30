@@ -1605,6 +1605,10 @@ function pcAbilities(c) {
       if(!c.shieldBashUsed)add("Shield Bash","On your Attack-action hit","Against a creature within 5 ft, STR save DC "+(8+m.str+prof)+" or choose Prone or push 5 ft away. Confirm hit and timing; once per your turn.",null,"Feat · Shield Master");
       else add("Reset Shield Bash","Start of your next turn","Confirm your next turn began before making another shield bash.",null,"Feat · Shield Master");
       add("Interpose Shield","Reaction on successful DEX save","If the effect would deal half damage on a successful Dexterity save, take no damage instead. Confirm shield held and reaction available.",null,"Feat · Shield Master");
+    } else if(feat==="War Caster"&&able){
+      add("Reactive Spell","Reaction","Confirm a creature provoked an Opportunity Attack by leaving your reach. Cast a spell with one-action casting time that targets only that creature; use the normal spell casting controls. Somatic components can be performed with occupied hands; material components and armor training still matter.",null,"Feat · War Caster");
+    } else if(feat==="Heavy Armor Master"&&generalFeatHeavyArmorHeld(c)){
+      add("Heavy Armor Master reduction","On qualifying damage",ed==="2024"?"Reduce physical damage from a confirmed attack hit by "+prof+". Calculate the reduction before applying resistance or vulnerability.":"Reduce nonmagical physical damage by 3 while wearing Heavy armor. Calculate before resistance or vulnerability.",null,"Feat · Heavy Armor Master");
     } else if (feat === "Mage Slayer" && ed === "2024") {
       add("Guarded Mind", "On a failed save", "Turn a failed Intelligence, Wisdom, or Charisma saving throw into a success.", "featGuardedMind", "Feat · Mage Slayer");
     }
@@ -2484,6 +2488,19 @@ function generalFeatHeldWeapons(c){
 function generalFeatShieldHeld(c){
   const ed=edOf(c);return (c.inv||[]).some(i=>i.eq&&+i.qty>0&&eqArmorOf(i,ed)?.cat==="Shield");
 }
+function generalFeatHeavyArmorHeld(c){
+  const ed=edOf(c);return (c.inv||[]).some(i=>i.eq&&+i.qty>0&&eqArmorOf(i,ed)&&armorKind(eqArmorOf(i,ed))==="heavy");
+}
+function heavyArmorMasterDamage(c,amount,type,context){
+  if(!Number.isSafeInteger(amount)||amount<0)return null;
+  if(!featTaken(c,"Heavy Armor Master")||!generalFeatHeavyArmorHeld(c)||!["bludgeoning","piercing","slashing"].includes(type))return amount;
+  const qualifying=edOf(c)==="2024"?context==="attack"||context==="nonmagicalAttack":context==="nonmagicalAttack"||context==="nonmagicalOther";
+  return qualifying?Math.max(0,amount-(edOf(c)==="2024"?c.prof:3)):amount;
+}
+function heavyArmorMasterDialog(c){
+  ACTX.c=c;
+  actDialog(`<h3 id="actTitle">Heavy Armor Master</h3><label>Incoming damage of one type<input id="hamAmount" type="number" min="0" step="1" value="10"></label><label>Damage type<select id="hamType"><option value="bludgeoning">Bludgeoning</option><option value="piercing">Piercing</option><option value="slashing">Slashing</option><option value="other">Other</option></select></label><label>Damage source<select id="hamContext"><option value="other">Other / unconfirmed</option><option value="attack">Confirmed attack hit (magical or unspecified)</option><option value="nonmagicalAttack">Confirmed nonmagical attack hit</option><option value="nonmagicalOther">Nonmagical damage from another source</option></select></label><p class="hint">Calculate one damage type at a time. Apply resistance/vulnerability afterward, then record the adjusted damage once; this does not change HP.</p><button class="btn" type="button" data-actclose>Close</button> <button class="btn primary" type="button" data-ham-calc>Calculate</button><p role="status" data-ham-result></p>`);
+}
 function defensiveDuelistAC(c){
   if(edOf(c)!=="2024"||!featTaken(c,"Defensive Duelist")||c.death?.dead||COND_INCAP.some(k=>condOn(c,k)))return null;
   if(!generalFeatHeldWeapons(c).some(a=>a.finesse))return null;
@@ -2507,6 +2524,8 @@ function shieldBashUse(c,choice){
   return "Shield Bash: target makes STR save DC "+(8+c.mods.str+c.prof)+". On failure, "+(choice==="push"?"push it 5 ft away.":"it falls Prone.")+" Apply to the confirmed target at the table.";
 }
 const ACT = {
+  "Heavy Armor Master reduction":{kind:"instant",dialog:heavyArmorMasterDialog},
+  "Reactive Spell":{kind:"instant",choices:[["confirm","Confirm provoking creature and available reaction"]],use:()=> "Choose a one-action spell from your Spells tab targeting only the provoking creature. Spend its normal resources; confirm target and reaction at the table."},
   "Hew":{kind:"instant",choices:c=>generalFeatWeaponChoices(c,"Great Weapon Master"),use:(c,ch)=>generalFeatWeaponRoll(c,"Great Weapon Master",ch)},
   "Reactive Strike":{kind:"instant",choices:c=>generalFeatWeaponChoices(c,"Polearm Master"),use:(c,ch)=>generalFeatWeaponRoll(c,"Polearm Master",ch)},
   "Guardian / Halt":{kind:"instant",choices:[["guardian","Confirm Guardian trigger within 5 ft"],["halt","Confirm Opportunity Attack hit"]],use:(c,ch)=>ch==="guardian"?"Make an Opportunity Attack against the triggering creature; use the weapon attack on your sheet.":"Target Speed is 0 until the current turn ends; record on the target or adjudicate at the table."},
@@ -3274,6 +3293,10 @@ function wowDamageDialog(c,mode){
   actDialog(`<h3 id="actTitle">${mode==="fall"?"Bouncy":"Nose for Trouble"}</h3><label>Incoming damage<input id="wowDamageAmount" type="number" min="1" step="1" value="10"></label><p class="hint">${mode==="fall"?"Only bludgeoning damage from falling. Calculate before applying damage.":"Only for external damage. Confirming consumes the first-damage reduction."}</p><button class="btn" type="button" data-actclose>Close</button> <button class="btn primary" type="button" data-wow-damage-calc>Calculate</button><p role="status" data-wow-damage-result></p>`);
 }
 function actDialogClick(e) {
+  if(e.target.closest("[data-ham-calc]")){
+    const input=$("#hamAmount"),n=input.value.trim()===""?NaN:Number(input.value),r=heavyArmorMasterDamage(ACTX.c,n,$("#hamType").value,$("#hamContext").value);
+    $("[data-ham-result]").textContent=r===null?"Enter a nonnegative whole damage amount.":"Apply "+r+" damage before resistance/vulnerability (reduction "+(n-r)+").";return;
+  }
   if(e.target.closest("[data-wow-damage-calc]")){
     const n=Number($("#wowDamageAmount").value),c=ACTX.c,fall=ACTX.wowDamageMode==="fall";
     if(!Number.isInteger(n)||n<1||(!fall&&!c.wowNoseReady)){$("[data-wow-damage-result]").textContent="Enter positive damage and confirm the feature is available.";return;}

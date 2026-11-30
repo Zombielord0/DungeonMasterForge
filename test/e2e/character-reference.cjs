@@ -2420,6 +2420,27 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(phase4GeneralCombatAudit))assert.ok(value,"Phase 4 general combat "+key);
     console.log("PASS Phase 4 general combat feat weapon and shield eligibility");
+    const phase4ArmorAndDualAudit=await page.evaluate(()=>{
+      const build=ed=>pcEnsure(generateCharacter({seed:"PHASE4-ARMOR-DUAL",ed,race:"Human",sub:"none",cls:"Fighter",bg:"Soldier",level:4,subclass:"none",bonus:"fixed"}));
+      const c=build("2024"),old=build("2014");
+      for(const pc of [c,old]){
+        pc.feats.push(...["Heavy Armor Master","Dual Wielder","Crossbow Expert","Sharpshooter","War Caster"].map(n=>({f:"Feat: "+n})));
+        pc.inv=["Chain Mail","Dagger","Rapier","Greatsword","Hand Crossbow","Longbow"].map(n=>{const g=eqGear(edOf(pc),n);return {id:"test-"+n,ref:g.id,n:g.n,qty:1,eq:true};});
+      }
+      const reduced=heavyArmorMasterDamage(c,10,"slashing","attack")===10-c.prof&&heavyArmorMasterDamage(c,1,"piercing","attack")===0&&heavyArmorMasterDamage(c,10,"other","attack")===10&&heavyArmorMasterDamage(c,10,"bludgeoning","nonmagicalOther")===10;
+      const legacy=heavyArmorMasterDamage(old,10,"slashing","attack")===10&&heavyArmorMasterDamage(old,10,"slashing","nonmagicalAttack")===7;
+      const attacks=pcAttacks(c),dual=attacks.filter(a=>a.extraAttack==="dual"),cross=attacks.filter(a=>a.extraAttack==="crossbow");
+      const eligible=dual.some(a=>a.weaponName.toLowerCase()==="rapier")&&!dual.some(a=>a.twoH||!a.melee)&&cross.length===1&&cross[0].crossbow;
+      const base=attacks.find(a=>a.iid==="test-Rapier"&&!a.extraAttack),extra=dual.find(a=>a.iid===base.iid),expected=base.mod+(base.dmgB||0)+(base.duel||0)-(hasStyle(c,"Two-Weapon Fighting")?0:Math.max(0,base.abilityMod));
+      const damage=extra.dmg===base.die+(expected?sgn(expected):"");
+      const notes=attacks.find(a=>a.iid==="test-Hand Crossbow"&&!a.extraAttack).alt.includes("ignore Loading")&&attacks.find(a=>a.iid==="test-Longbow").alt.includes("long-range");
+      const casting=rollState(c,"save","con",{conc:true}).adv.includes("War Caster")&&!rollState(c,"save","wis",{conc:true}).adv.includes("War Caster")&&pcAbilities(c).some(a=>a.name==="Reactive Spell");
+      c.inv=c.inv.filter(i=>i.id!=="test-Chain Mail");
+      const removed=heavyArmorMasterDamage(c,10,"piercing","attack")===10&&!pcAbilities(c).some(a=>a.name==="Heavy Armor Master reduction");
+      return {reduced,legacy,eligible,damage,notes,casting,removed};
+    });
+    for(const [key,value] of Object.entries(phase4ArmorAndDualAudit))assert.ok(value,"Phase 4 armor and dual wield "+key);
+    console.log("PASS Phase 4 armor, dual wielding, ranged and War Caster feat controls");
     const phase4SourcePrerequisiteAudit=await page.evaluate(()=>{
       const build=(cls,ed="2024")=>pcEnsure(generateCharacter({seed:"PHASE4-SOURCE-PREREQ",ed,race:"Human",sub:"none",cls,bg:ed==="2024"?"Soldier":"Soldier",level:4,subclass:"none",bonus:"fixed"}));
       const fighter=build("Fighter"),wizard=build("Wizard"),warlock=build("Warlock"),legacy=build("Fighter","2014");

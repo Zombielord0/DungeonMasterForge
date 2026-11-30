@@ -230,7 +230,7 @@ function eqAttack(c, i, w) {
   const heavy=/\bHeavy\b/i.test(props);
   const penalty=heavy&&(edOf(c)==="2014"?["Tiny","Small"].includes(characterSpeciesSize(c)) : +(c.scores[ranged?"dex":"str"]||0)<13);
   const itemDamage = inventoryEffectActive(i, ref) ? customItemCombat(ref).extraDamage : "";
-  return { name: i.n, iid: i.id, hit, type, pact, two, ab, prof, magic, needsAtt, itemDamage, weaponName:w.n, heavy, reach:/\bReach\b/i.test(props), finesse:/\bFinesse\b/i.test(props),
+  return { name: i.n, iid: i.id, hit, type, pact, two, ab, prof, magic, needsAtt, itemDamage, weaponName:w.n, abilityMod:m[ab], light:/\bLight\b/i.test(props), crossbow:/^(Hand|Light|Heavy) Crossbow$/i.test(w.n), heavy, reach:/\bReach\b/i.test(props), finesse:/\bFinesse\b/i.test(props),
     ...(penalty?{weaponDisadvantage:edOf(c)==="2014"?"Heavy weapon on a Small or Tiny creature":`Heavy weapon requires ${ranged?"DEX":"STR"} 13`}:{}), mastery:activeMastery(c,w), melee: !ranged, twoH: /Two-Handed/.test(props), thrown: /Thrown/.test(props), mod, die: dm[1],
     ...(magicArrow?{altNote:"Magic Arrow can overcome resistance and immunity to nonmagical attacks and damage"}:{}) };
 }
@@ -515,6 +515,25 @@ function revisedPoleStrike(c,a){
   const modifier=a.mod+(a.dmgB||0)+(a.duel||0);
   return {...a,name:a.name+" · Pole Strike",poleStrike:true,heavy:false,reach:a.reach,die:"1d4",type:"bludgeoning",dmg:"1d4"+(modifier?sgn(modifier):""),tags:(a.tags||[]).filter(t=>!t.startsWith("Mastery:")),alt:"Bonus Action only after a qualifying Attack-action attack; confirm timing and weapon in hand."};
 }
+function revisedDualWieldAttack(c,a,weapons,kind){
+  if(edOf(c)!=="2024"||!a.iid||a.poleStrike||a.extraAttack||!a.die||!Number.isFinite(a.abilityMod))return null;
+  const trigger=weapons.some(b=>b.iid&&b.iid!==a.iid&&b.light&&!b.poleStrike&&!b.extraAttack);
+  if(!trigger)return null;
+  const dual=kind==="dual"&&featTaken(c,"Dual Wielder")&&a.melee&&!a.twoH;
+  const cross=kind==="crossbow"&&featTaken(c,"Crossbow Expert")&&a.crossbow&&a.light;
+  if(!dual&&!cross)return null;
+  // Remove only the positive ability modifier, not enchantment or other independent flat damage.
+  const omit=dual&&!hasStyle(c,"Two-Weapon Fighting")?Math.max(0,a.abilityMod):0;
+  const mod=a.mod+(a.dmgB||0)+(a.duel||0)-omit;
+  return {...a,name:a.name+(dual?" · Dual Wielder":" · Light extra attack"),extraAttack:kind,heavy:false,dmg:/^\d*d\d+$/.test(a.die)?a.die+(mod?sgn(mod):""):String(Math.max(0,+a.die+mod)),alt:dual?"Confirm a different Light weapon Attack-action attack on your turn and an available Bonus Action.":"Confirm a different Light weapon Attack-action attack and its Light extra attack; apply Nick/Bonus Action timing at the table.",tags:(a.tags||[]).filter(t=>!t.startsWith("Mastery:"))};
+}
+function rangedFeatNotes(c,a){
+  if(edOf(c)!=="2024"||!a.iid)return [];
+  const notes=[];
+  if(featTaken(c,"Sharpshooter")){notes.push("Sharpshooter: ranged weapon attacks ignore Half and Three-Quarters Cover");if(!a.melee)notes.push("no long-range or nearby-enemy disadvantage");}
+  if(featTaken(c,"Crossbow Expert")&&a.crossbow)notes.push("Crossbow Expert: ignore Loading, load without a free hand, and ignore nearby-enemy disadvantage");
+  return notes;
+}
 function pcAttacks(c) {
   const ed = edOf(c), out = [], SB = subBonusOf(c), m = c.mods, F = pcFx(c);
   if (F.form) {
@@ -595,9 +614,12 @@ function pcAttacks(c) {
     a.alt = alts.join(", ");
   });
   for(const a of out.slice()){
+    const notes=rangedFeatNotes(c,a);if(notes.length)a.alt=[a.alt,...notes].filter(Boolean).join(", ");
     if(revisedHeavyMasteryEligible(c,a))a.alt=[a.alt,"Heavy Weapon Mastery: +"+c.prof+" damage on a confirmed Attack-action hit on your turn"].filter(Boolean).join(", ");
     const pole=revisedPoleStrike(c,a);if(pole)out.push(pole);
   }
+  const ordinary=out.filter(a=>a.iid&&!a.poleStrike&&!a.extraAttack);
+  for(const a of ordinary)for(const kind of ["dual","crossbow"]){const extra=revisedDualWieldAttack(c,a,ordinary,kind);if(extra)out.push(extra);}
   const coldBlade=coldFireBladeAttack(c);if(coldBlade)out.push(coldBlade);
   return out;
 }

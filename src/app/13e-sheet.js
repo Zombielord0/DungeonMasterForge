@@ -285,7 +285,7 @@ spFiltersSync();
         if(samuraiInitiative(c)){pcPersist();renderRosterMain();toast("Tireless Spirit restored one Fighting Spirit use.");}
         if(demonHunterInitiative(c)){pcPersist();renderRosterMain();toast("Soul Shatter restored one soul fragment.");}
       }
-      else if (k === "atk") { const a = c.attacks[+v]; const r = rollD20(c, `${a.name} attack`, a.hit, "attack", a.ab, { tags: a.tags, crit: a.crit }); ROLL.lastCrit = r && r.crit ? a.name : ""; }
+      else if (k === "atk") { const a = c.attacks[+v]; if(!a)return;if(a.extraAttack&&!await confirmBox("Confirm extra attack",a.alt,"Roll attack"))return; const r = rollD20(c, `${a.name} attack`, a.hit, "attack", a.ab, { tags: a.tags, crit: a.crit }); ROLL.lastCrit = r && r.crit ? a.name : ""; }
       else if (k === "dmg"||k==="savage"||k==="heavy") {
         const a=c.attacks[+v];if(!a)return;
         if(k==="savage"&&(!savageAttackerEligible(c,a)||!await confirmBox("Use Savage Attacker?","Confirm a weapon hit and that the feat has not been used on this turn. Roll weapon dice twice and keep the higher total.","Roll damage")))return;

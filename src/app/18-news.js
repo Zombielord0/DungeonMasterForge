@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-general-armor-dual-ranged", date: "2026-11-29", title: "Armor, dual-wielding and ranged feat controls", go: "roster", items: [
+    "Heavy Armor Master calculates qualifying damage before resistance. Dual Wielder and Crossbow Expert expose eligible extra attack rows.",
+    "Sharpshooter and Crossbow Expert show contextual weapon benefits; War Caster adds reaction guidance and preserves normal spell costs."] },
   { id: "2026-11-29-general-combat-feats", date: "2026-11-29", title: "General combat feat controls", go: "roster", items: [
     "Revised Great Weapon Master has a confirmed Attack-action damage option and Hew attack. Polearm Master adds d4 Pole Strike and Reactive Strike.",
     "Sentinel, Defensive Duelist and Shield Master expose their contextual actions, with shield bash use tracked until the next confirmed turn."] },

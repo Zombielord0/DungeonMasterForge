@@ -91,7 +91,7 @@ function rollState(c, kind, ab, o = {}) {
     if (ab === "dex" && on("restrained")) S.dis.push("restrained");
     if (ed === "2014" && n >= 3) S.dis.push("exhaustion");
     if (ab === "str" && isActive(c, "Rage")) S.adv.push("Rage");
-    if (o.conc && featTaken(c, "War Caster")) S.adv.push("War Caster");
+    if (o.conc && ab==="con" && featTaken(c, "War Caster")) S.adv.push("War Caster");
     if(o.conc&&ab==="con"&&hasChoice(c,"Eldritch Invocations","mind"))S.adv.push("Eldritch Mind");
     if(o.speciesSaveContext)S.adv.push(...speciesSaveSources(c,ab,o.speciesSaveContext));
     if(revisedEberronSpecies(c,"kalashtar")&&["wis","cha"].includes(ab))S.adv.push("Dual Mind");
