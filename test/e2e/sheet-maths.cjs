@@ -202,6 +202,39 @@ const server = http.createServer((req, res) => {
   assert.deepEqual(legacyArmor, [[16,13,13],[16,13,13],[16,13,13],[13,13,13],[13,13,13],[16,13,13],[16,13,13],[16,13,13],[13,13,13],[13,13,13]]);
   console.log("PASS legacy armor headings, passive wearer wording and conditional effect exclusions");
 
+  // Reproduce the actual reported card layout: description, named armor heading, then AC.
+  const whisperweave = await p.evaluate(() => {
+    const result = [];
+    const description = [
+      "A rare studded-leather armor woven from phase spider silk.",
+      "**Description.** Woven from phase spider silk harvested under a new moon, this armor appears as a long, hooded cloak-dress. It fits like studded leather — close, silent, made for someone who needs to disappear.",
+      "**Whisperweave Cloak-Dress. Armor (studded leather), rare**",
+      "**Armor Class:** 12 + Dexterity modifier",
+      "**Stealth.** The wearer has advantage on Dexterity (Stealth) checks while wearing this armor.",
+      "**Silken Gift 1/day.** As a bonus action, the wearer teleports to a visible destination within 60 feet. The property cannot be used again until the next dusk."
+    ].join("\n\n");
+    for (const ed of ["2014", "2024"]) for (const cat of ["Armor", "Wondrous Item"]) {
+      const c = pcEnsure(generateCharacter({ seed: "WHISPERWEAVE " + ed, race: "Human", cls: "Fighter", ed, level: 1 }));
+      c.mods.dex = 1;
+      const i = { n: "Whisperweave Cloak-Dress", qty: 1, eq: true, itemRules: { kind: "custom", cat, type: cat, d: description } };
+      c.inv = [i];
+      const active = pcAC(c);
+      const armor = eqArmorOf(i, ed);
+      const formula = customItemCombat(inventoryCatalogItem(i, ed)).baseAC;
+      i.eq = false;
+      result.push([active.ac, active.bodyKind, armor?.n, formula?.base, pcAC(c).ac]);
+    }
+    return result;
+  });
+  for (const row of whisperweave) {
+    assert.equal(row[0], 13);
+    assert.equal(row[1], "light");
+    assert.match(row[2], /^Studded Leather(?: Armor)?$/i);
+    assert.equal(row[3], 12);
+    assert.equal(row[4], 11);
+  }
+  console.log("PASS actual Whisperweave card layout, legacy category recovery and equipment AC");
+
   // Build, give, equip, then edit a linked custom item through the normal UI.
   await p.goto(URL + "#items");
   await p.locator("#itNew").click();

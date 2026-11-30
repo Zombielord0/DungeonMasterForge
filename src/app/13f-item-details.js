@@ -50,6 +50,19 @@ function itemArmorClassValue(formula, dex) {
   return formula.base + (formula.dex ? Math.min(dex, formula.cap ?? Infinity) : 0);
 }
 const customItemBaseArmorType = type => type === "Armor" || type === "Wondrous Item";
+// Older Lore cards can place their typed armor header after several flavor paragraphs.
+function customItemArmorHeading(ref) {
+  if (ref?.kind !== "custom" || !customItemBaseArmorType(ref.cat) || itemRulesIncomplete(ref)) return null;
+  const name = String(ref.n || "").trim();
+  const lines = String(ref.d || "").replace(/[*_]/g, "").split(/\r?\n/);
+  for (let line of lines) {
+    line = line.trim().replace(/^[-#]+\s+/, "");
+    if (name && line.toLowerCase().startsWith(name.toLowerCase() + ".")) line = line.slice(name.length + 1).trim();
+    const heading = line.match(/^armou?r\s*\(([^)]+)\)\s*,\s*(?:common|uncommon|rare|very rare|legendary|artifact)\b/i);
+    if (heading) return "Armor (" + heading[1] + ")";
+  }
+  return null;
+}
 function customItemCombat(ref) {
   if (ref?.kind !== "custom" || ref.cons || itemRulesIncomplete(ref) || ref.manualEffects) return {};
   const saved = ref.combat || {};
@@ -62,13 +75,16 @@ function customItemCombat(ref) {
   const subject = `(?:it|(?:this|the) (?:item|armou?r|cloak(?:[- ]dress)?|dress|ring|rod|staff|weapon|shield)${name ? `|(?:the )?${name}` : ""})`;
   const wear = `(?:while (?:worn|held|equipped${ref.att ? "|attuned" : ""})|while (?:wearing|holding|wielding|you wear(?: or carry)?|you hold|you wield|you are wearing|you are holding|you are wielding) ${subject})`;
   const equippedClause = new RegExp(`^${wear},\\s*|\\s+${wear}$`, "gi");
-  const clauses = rules.split(/[\r\n]+|[.!?](?:\s+|$)/).map(s => s.trim().replace(/^[-#]+\s+/, ""));
+  const clauses = rules.split(/[\r\n]+|[.!?](?:\s+|$)/).map(s => s.trim().replace(/^[-#]+\s+/, "")).filter(Boolean);
   let baseAC = itemArmorClassFormula(saved.baseAC), armorBonus = bonus(saved.armorBonus), saveBonus = bonus(saved.saveBonus);
   for (const [index, clause] of clauses.entries()) {
     const passive = clause.replace(equippedClause, "");
     if (!baseAC && customItemBaseArmorType(ref.cat)) {
       const baseRule = clause.replace(/\s+without armou?r$/i, "").replace(equippedClause, "");
-      const statHeader = index === 0 || (index <= 3 && /^(?:armou?r|wondrous item)\b/i.test(clauses[index - 1] || ""));
+      const previous = clauses[index - 1] || "";
+      const typedArmorHeader = customItemArmorHeading(ref);
+      const statHeader = index === 0 || (index <= 3 && /^(?:armou?r|wondrous item)\b/i.test(previous))
+        || (typedArmorHeader && /^armou?r\s*\([^)]+\)\s*,\s*(?:common|uncommon|rare|very rare|legendary|artifact)\b/i.test(previous));
       const ac = baseRule.match(/^your (?:base )?(?:armou?r class|AC)(?:\s*\(AC\))? (?:is equal to|is|equals|becomes) (.+)$/i)
         || baseRule.match(/^you (?:have|gain) (?:a )?(?:base )?(?:armou?r class|AC)(?:\s*\(AC\))? of (.+)$/i)
         || (statHeader || baseRule !== clause ? baseRule.match(/^(?:base\s+)?(?:armou?r class|AC)(?:\s*\((?:base|AC)\))?(?:\s*[:=]\s*|\s+)(.+)$/i) : null);

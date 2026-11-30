@@ -317,8 +317,10 @@ const ARMOR_MAGIC = { "dwarven plate": 2, "dragon scale mail": 1, "elven chain":
 // the standard armor (or shield) an inventory item is: its Items-tab entry, else armor named in its name, notes or magic type
 function eqArmorOf(i, ed, ref = inventoryCatalogItem(i, ed)) {
   itLoad();
-  if (ref?.kind === "custom" && ref.cat && !/(^| )Armor$|^Shield$/.test(ref.cat)) return null;
-  const choices = inventoryArmorChoices(ref, ed);
+  const legacyArmor = customItemArmorHeading(ref);
+  if (ref?.kind === "custom" && ref.cat && !/(^| )Armor$|^Shield$/.test(ref.cat) && !legacyArmor) return null;
+  const catalogChoices = inventoryArmorChoices(ref, ed);
+  const choices = catalogChoices.length || !legacyArmor ? catalogChoices : inventoryArmorChoices({ type: legacyArmor }, ed);
   const L = choices.length ? choices : IT.data[ed].filter(eqIsArmor);
   const forms = x => { const n = x.n.toLowerCase(); return [n, n.replace(/ armor$/, "")]; };
   const hits = t => { t = String(t || "").toLowerCase(); return L.filter(x => forms(x).some(f => new RegExp(`\\b${f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(t))); };
