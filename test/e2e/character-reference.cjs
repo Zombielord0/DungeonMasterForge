@@ -2356,6 +2356,22 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(phase4OptionalGiftAudit))assert.ok(value,"Phase 4 optional gift "+key);
     console.log("PASS Phase 4 optional Ravenloft Dark Gifts and Moonwell spell list");
+    const phase4CoreFeatCatalogAudit=await page.evaluate(()=>{
+      const build=()=>pcEnsure(generateCharacter({seed:"PHASE4-CORE-FEATS",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg:"Soldier",level:4,subclass:"none",bonus:"fixed"}));
+      const c=build(),rows=featList("2024"),out={};
+      for(const name of ["Fey Touched","Shadow Touched"]){
+        const alias=name.replace(" Touched","-Touched");
+        out[name+" alias"]=featInfo("2024",alias)?.[0]===name&&rows.filter(f=>coreFeatAlias("2024",f[0])===name).length===1;
+        c.bonusFeats=[{n:alias,l:4,a:"wis"}];
+        out[name+" old ownership"]=pcFeatNames(c).includes(name);
+        out[name+" details"]=/Long Rest/.test(featInfo("2024",name)[3])&&featAbs(featInfo("2024",name)).includes("wis");
+      }
+      const asi=featInfo("2024","Ability Score Improvement");out.asi=!!asi&&/allocation controls/.test(featBlock(asi,c,c.scores,4));
+      const styles=rows.filter(f=>f[4]==="f"&&f[6]==="phb-2024");out.styles=styles.length===12&&styles.every(f=>f[3].length>15&&!/see the sourcebook/i.test(f[3])&&!!featBlock(f,c,c.scores,4));
+      return out;
+    });
+    for(const [key,value] of Object.entries(phase4CoreFeatCatalogAudit))assert.ok(value,"Phase 4 core catalog "+key);
+    console.log("PASS Phase 4 core feat catalog, aliases, and ASI routing");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"

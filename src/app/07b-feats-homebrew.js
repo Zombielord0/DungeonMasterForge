@@ -68,7 +68,7 @@ const FEATS = {
     ["Dual Wielder", "str dex", "str13|dex13", "Extra off-hand attack with non-light weapons, and draw two weapons at once.", "g"],
     ["Durable", "con", "", "Advantage on death saves, and heal with a Hit Die as a bonus action.", "g"],
     ["Elemental Adept", "int wis cha", "cast", "Your spells ignore resistance to one element, and 1s on its damage become 2s.", "g"],
-    ["Fey Touched", "int wis cha", "", "Learn Misty Step and one level 1 divination or enchantment spell.", "g"],
+    ["Fey Touched", "int wis cha", "", "Increase Intelligence, Wisdom or Charisma by 1 (maximum 20). Select a level 1 Divination or Enchantment spell. It and Misty Step remain prepared, each with one slot-free casting per Long Rest; appropriate spell slots also work. Both use the increased ability.", "g"],
     ["Grappler", "str dex", "str13|dex13", "Grapple as part of a hit, advantage against creatures you grapple, drag them at full speed.", "g"],
     ["Great Weapon Master", "str", "str13", "Heavy weapon hits add your proficiency bonus to damage; bonus attack after a crit or kill.", "g"],
     ["Heavily Armored", "str con", "@Medium armor training", "Heavy armor training.", "g"],
@@ -88,7 +88,7 @@ const FEATS = {
     ["Resilient", "any", "", "Proficiency in saving throws for the ability you raise.", "g"],
     ["Ritual Caster", "int wis cha", "int13|wis13|cha13", "Learn ritual spells, and cast one quickly without the extra time.", "g"],
     ["Sentinel", "str dex", "str13|dex13", "Opportunity attacks stop movement and ignore Disengage; protect your allies.", "g"],
-    ["Shadow Touched", "int wis cha", "", "Learn Invisibility and one level 1 illusion or necromancy spell.", "g"],
+    ["Shadow Touched", "int wis cha", "", "Increase Intelligence, Wisdom or Charisma by 1 (maximum 20). Select a level 1 Illusion or Necromancy spell. It and Invisibility remain prepared, each with one slot-free casting per Long Rest; appropriate spell slots also work. Both use the increased ability.", "g"],
     ["Sharpshooter", "dex", "dex13", "Ignore partial cover, no disadvantage at long range or in melee.", "g"],
     ["Shield Master", "str", "@Shield training", "Shield-bash to push or knock prone, and take no damage on a successful DEX save.", "g"],
     ["Skill Expert", "any", "", "Proficiency in one skill and expertise in another.", "g"],
@@ -117,10 +117,14 @@ const FEATS = {
 const FEAT_GROUPS = { o: "Origin", g: "General", b: "Epic boon", f: "Fighting style", d:"Dragonmark" };
 const FEAT_REPEAT = new Set(["Elemental Adept", "Magic Initiate", "Skilled"]);
 /* a feat row: [name, abilities, prerequisite, text, 2024 group, homebrew?, book code, source prerequisites, source category] */
+// The 2024 hyphenated printing is the same core feat as the existing saved name.
+function coreFeatAlias(ed,name){
+  return ed==="2024"&&/^(Fey|Shadow)-Touched$/.test(name)?name.replace("-Touched"," Touched"):name;
+}
 const featList = ed => { const L = [...(FEATS[ed] || FEATS["2014"]), ...hbOf("feat").filter(x => hbEdOk(x, ed)).map(x => [x.name, x.ab || "", x.req || "", (x.desc || "") + fxNote(x.fx), ed === "2024" ? (x.group || "g") : undefined, true])];
-  hbBook("feat").filter(x => hbEdOk(x, ed) && !L.some(F => F[0] === x.name)).forEach(x => L.push([x.name, x.ab || "", x.req || "", (x.desc || "") + fxNote(x.fx), ed === "2024" ? (x.src==="efota"&&x.rulesCategory==="D"?"d":x.group || "g") : undefined, false, x.src, x.prerequisites, x.rulesCategory]));
+  hbBook("feat").filter(x => hbEdOk(x, ed) && !L.some(F => F[0] === (x.src==="phb-2024"?coreFeatAlias(ed,x.name):x.name))).forEach(x => L.push([x.name, x.ab || "", x.req || "", (x.desc || "") + fxNote(x.fx), ed === "2024" ? (x.src==="efota"&&x.rulesCategory==="D"?"d":x.group || "g") : undefined, false, x.src, x.prerequisites, x.rulesCategory]));
   return L; };
-const featInfo = (ed, name) => featList(ed).find(f => f[0] === name) || null;
+const featInfo = (ed, name) => featList(ed).find(f => f[0] === name) || featList(ed).find(f=>f[0]===coreFeatAlias(ed,name)) || null;
 const featAbs = F => !F || !F[1] ? [] : F[1] === "any" ? [...AB] : F[1].split(" ");
 // Exact matching avoids treating a generic tool choice, or a carried tool, as proficiency.
 function featTrainingName(value){return String(value||"").toLowerCase().replace(/[’‘]/g,"'").trim();}
@@ -167,6 +171,7 @@ function featFeatureRequirement(c,name){
   return (c.feats||[]).some(f=>featTrainingName(f.f)===key&&!f.bgFeat&&!f.bgFeature);
 }
 function featBlock(F, c, scores, lv) {
+  if(F[0]==="Ability Score Improvement"&&F[6]==="phb-2024")return "Use the level-up ability score allocation controls";
   if (F[4] === "f") return "Choose this through a Fighting Style class feature";
   if(F[4]==="d"&&F[6]==="efota"&&lv<4)return "At level 1, choose an Eberron heir background that grants this Dragonmark; otherwise take it at an unrestricted feat choice";
 

@@ -11930,7 +11930,7 @@
     "group": "g",
     "ab": "str dex con int wis cha",
     "req": "",
-    "desc": "Benefits: Repeatable. See the sourcebook for complete rules.",
+    "desc": "Repeatable; level 4 or higher. Allocate two points to ability scores: either both to one or one each to two different scores, never exceeding 20. Use the level-up ability allocation controls.",
     "prerequisites": [
       {
         "level": 4
@@ -12012,7 +12012,7 @@
     "group": "f",
     "ab": "",
     "req": "",
-    "desc": "See the sourcebook for complete rules.",
+    "desc": "Ranged weapon attack rolls receive a +2 bonus.",
     "prerequisites": [
       {
         "feature": [
@@ -12032,7 +12032,7 @@
     "group": "f",
     "ab": "",
     "req": "",
-    "desc": "Spells: Guidance, Sacred Flame. See the sourcebook for complete rules.",
+    "desc": "Paladin level 2 Fighting Style option. Learn two Cleric cantrips of your choice; they count as Paladin spells and use Charisma. At each new Paladin level, you may exchange one for another Cleric cantrip.",
     "prerequisites": [
       {
         "otherSummary": {
@@ -12053,7 +12053,7 @@
     "group": "f",
     "ab": "",
     "req": "",
-    "desc": "Distances: 10 feet. See the sourcebook for complete rules.",
+    "desc": "Gain Blindsight to a range of 10 feet.",
     "prerequisites": [
       {
         "feature": [
@@ -12490,7 +12490,7 @@
     "group": "f",
     "ab": "",
     "req": "",
-    "desc": "See the sourcebook for complete rules.",
+    "desc": "Add 1 to AC when wearing light, medium, or heavy armor.",
     "prerequisites": [
       {
         "feature": [
@@ -12550,7 +12550,7 @@
     "group": "f",
     "ab": "",
     "req": "",
-    "desc": "Spells: Guidance, Starry Wisp. See the sourcebook for complete rules.",
+    "desc": "Ranger level 2 Fighting Style option. Learn two Druid cantrips of your choice; they count as Ranger spells and use Wisdom. At each new Ranger level, you may exchange one for another Druid cantrip.",
     "prerequisites": [
       {
         "otherSummary": {
@@ -12571,7 +12571,7 @@
     "group": "f",
     "ab": "",
     "req": "",
-    "desc": "See the sourcebook for complete rules.",
+    "desc": "Deal 2 extra damage with a melee weapon wielded in one hand while wielding no other weapon.",
     "prerequisites": [
       {
         "feature": [
@@ -12784,7 +12784,7 @@
     "group": "g",
     "ab": "int wis cha",
     "req": "",
-    "desc": "Benefits: Fey Magic. Spells: Misty Step. See the sourcebook for complete rules.",
+    "desc": "Increase Intelligence, Wisdom or Charisma by 1 (maximum 20). Select a level 1 Divination or Enchantment spell. It and Misty Step remain prepared, each with one slot-free casting per Long Rest; appropriate spell slots also work. Both use the increased ability.",
     "prerequisites": [
       {
         "level": 4
@@ -12883,7 +12883,7 @@
     "group": "f",
     "ab": "",
     "req": "",
-    "desc": "See the sourcebook for complete rules.",
+    "desc": "For damage from a melee weapon held in two hands with the Two-Handed or Versatile property, count any damage die showing 1 or 2 as 3.",
     "prerequisites": [
       {
         "feature": [
@@ -13282,7 +13282,7 @@
     "group": "f",
     "ab": "",
     "req": "",
-    "desc": "Dice: 1d10. Distances: 5 feet. See the sourcebook for complete rules.",
+    "desc": "When a visible creature hits another creature no farther than 5 feet from you with an attack roll, spend a Reaction to reduce the damage by 1d10 plus your proficiency bonus. You must hold a shield or a simple or martial weapon.",
     "prerequisites": [
       {
         "feature": [
@@ -13763,7 +13763,7 @@
     "group": "f",
     "ab": "",
     "req": "",
-    "desc": "Distances: 5 feet. See the sourcebook for complete rules.",
+    "desc": "While holding a shield, react when a visible creature attacks someone else within 5 feet of you. The attack has disadvantage, as do further attacks against that target until your next turn begins provided you stay within 5 feet of the target.",
     "prerequisites": [
       {
         "feature": [
@@ -13845,7 +13845,7 @@
     "group": "g",
     "ab": "int wis cha",
     "req": "",
-    "desc": "Benefits: Shadow Magic. Spells: Invisibility. See the sourcebook for complete rules.",
+    "desc": "Increase Intelligence, Wisdom or Charisma by 1 (maximum 20). Select a level 1 Illusion or Necromancy spell. It and Invisibility remain prepared, each with one slot-free casting per Long Rest; appropriate spell slots also work. Both use the increased ability.",
     "prerequisites": [
       {
         "level": 4
@@ -14063,7 +14063,7 @@
     "group": "f",
     "ab": "",
     "req": "",
-    "desc": "See the sourcebook for complete rules.",
+    "desc": "A ranged hit made with a weapon using its Thrown property deals 2 additional damage.",
     "prerequisites": [
       {
         "feature": [
@@ -14123,7 +14123,7 @@
     "group": "f",
     "ab": "",
     "req": "",
-    "desc": "See the sourcebook for complete rules.",
+    "desc": "When the Light weapon property provides an extra attack, include your ability modifier in its damage if the modifier is not already included.",
     "prerequisites": [
       {
         "feature": [
@@ -14156,7 +14156,7 @@
     "group": "f",
     "ab": "",
     "req": "",
-    "desc": "Dice: 1d6, d6, d8, 1d4. Conditions: Grappled. See the sourcebook for complete rules.",
+    "desc": "An Unarmed Strike that deals damage may instead inflict bludgeoning damage of 1d6 + Strength modifier, or 1d8 + Strength modifier if you hold neither weapons nor a shield at the attack roll. At the beginning of each turn, you may inflict 1d4 bludgeoning damage on one creature you have Grappled.",
     "prerequisites": [
       {
         "feature": [
