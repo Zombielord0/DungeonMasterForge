@@ -144,6 +144,23 @@ function revisedDragonmarkDefinition(c,name){
  const F=featInfo(edOf(c),name);
  return edOf(c)==="2024"&&Object.hasOwn(REVISED_DRAGONMARKS,name)&&F?.[6]==="efota"&&!F[5]&&featTaken(c,name)?REVISED_DRAGONMARKS[name]:null;
 }
+const GREATER_MARK_TEXT={
+ "Greater Mark of Detection":"At level 4 or higher with Mark of Detection, increase one ability score by 1 (maximum 20). Deductive Intuition may use a d6 in place of a d4. When using the mark's slot-free See Invisibility, optionally share its effect for the spell's duration with one visible creature within 30 feet.",
+ "Greater Mark of Finding":"At level 4 or higher with Mark of Finding, increase one ability score by 1 (maximum 20). Hunter's Intuition may use a d6 rather than a d4. The mark's slot-free Hunter's Mark has twice its normal range and may deny the marked creature benefits of Invisible for the spell's duration.",
+ "Greater Mark of Healing":"At level 4 or higher with Mark of Healing, increase one ability score by 1 (maximum 20). Medical Intuition may use a d6 instead of a d4. The mark's free Cure Wounds uses equal your proficiency bonus per long rest. Whenever you cast Cure Wounds, you may count healing dice showing 1 or 2 as 3."
+};
+function revisedGreaterMark(c,base){
+ const name="Greater "+base;
+ if(!Object.hasOwn(GREATER_MARK_TEXT,name)||!revisedDragonmarkDefinition(c,base)||totalLv(c)<4)return false;
+ const F=featInfo(edOf(c),name);
+ return !!(F?.[6]==="efota"&&!F[5]&&featTaken(c,name));
+}
+function revisedMarkIntuitionDie(c,mark){
+ return Object.keys(REVISED_DRAGONMARKS).some(n=>REVISED_DRAGONMARKS[n]===mark&&revisedGreaterMark(c,n))?6:4;
+}
+function revisedMarkFreeUses(c,name,spell){
+ return name==="Mark of Healing"&&spell==="Cure Wounds"&&revisedGreaterMark(c,name)?"proficiency":1;
+}
 function revisedDragonmarkAbility(c,name){
  if(!revisedDragonmarkDefinition(c,name))return "";
  const a=choiceOf(c,"Feat casting ability: "+name)[0];return ["int","wis","cha"].includes(a)?a:"";
@@ -155,7 +172,7 @@ const FEAT_GROUPS = { o: "Origin", g: "General", b: "Epic boon", f: "Fighting st
 const FEAT_REPEAT = new Set(["Elemental Adept", "Magic Initiate", "Skilled"]);
 /* a feat row: [name, abilities, prerequisite, text, 2024 group, homebrew?, book code, source prerequisites, source category] */
 const featList = ed => { const L = [...(FEATS[ed] || FEATS["2014"]), ...hbOf("feat").filter(x => hbEdOk(x, ed)).map(x => [x.name, x.ab || "", x.req || "", (x.desc || "") + fxNote(x.fx), ed === "2024" ? (x.group || "g") : undefined, true])];
-  hbBook("feat").filter(x => hbEdOk(x, ed) && !L.some(F => F[0] === x.name)).forEach(x => L.push([x.name, x.ab || "", x.req || "", (ed==="2024"&&x.src==="efota"&&REVISED_DRAGONMARKS[x.name]?REVISED_DRAGONMARKS[x.name].text+" Expanded list: "+Object.entries(REVISED_DRAGONMARKS[x.name].list).map(([l,sp])=>"Level "+l+": "+sp.join(", ")).join("; ")+".":ed==="2024"&&x.src==="efota"&&ABERRANT_MARK_TEXT[x.name]?ABERRANT_MARK_TEXT[x.name]:x.desc||"") + fxNote(x.fx), ed === "2024" ? (x.src==="efota"&&x.rulesCategory==="D"?"d":x.group || "g") : undefined, false, x.src, x.prerequisites, x.rulesCategory]));
+  hbBook("feat").filter(x => hbEdOk(x, ed) && !L.some(F => F[0] === x.name)).forEach(x => L.push([x.name, x.ab || "", x.req || "", (ed==="2024"&&x.src==="efota"&&REVISED_DRAGONMARKS[x.name]?REVISED_DRAGONMARKS[x.name].text+" Expanded list: "+Object.entries(REVISED_DRAGONMARKS[x.name].list).map(([l,sp])=>"Level "+l+": "+sp.join(", ")).join("; ")+".":ed==="2024"&&x.src==="efota"&&ABERRANT_MARK_TEXT[x.name]?ABERRANT_MARK_TEXT[x.name]:ed==="2024"&&x.src==="efota"&&GREATER_MARK_TEXT[x.name]?GREATER_MARK_TEXT[x.name]:x.desc||"") + fxNote(x.fx), ed === "2024" ? (x.src==="efota"&&x.rulesCategory==="D"?"d":x.group || "g") : undefined, false, x.src, x.prerequisites, x.rulesCategory]));
   return L; };
 const featInfo = (ed, name) => featList(ed).find(f => f[0] === name) || null;
 const featAbs = F => !F || !F[1] ? [] : F[1] === "any" ? [...AB] : F[1].split(" ");

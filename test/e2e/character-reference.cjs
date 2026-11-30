@@ -2722,6 +2722,27 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(phase4StandardDragonmarkAudit))assert.ok(value,"Phase 4 standard Dragonmark "+key);
     console.log("PASS Phase 4 remaining six standard Dragonmarks");
+    const phase4GreaterMarkAudit=await page.evaluate(()=>{
+      const make=(bg,name,lv=4)=>{const c=pcEnsure(generateCharacter({seed:"PHASE4-GREATER",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg,level:lv,bonus:"fixed"}));c.feats.push({f:"Feat: Greater "+name});c.choices={...c.choices,["Feat casting ability: "+name]:["wis"]};syncGrantedSpells(c);return c;};
+      const h=make("House Jorasco Heir","Mark of Healing"),d=make("House Medani Heir","Mark of Detection"),f=make("House Tharashk Heir","Mark of Finding");
+      const mark=REVISED_DRAGONMARKS["Mark of Healing"],key=spellPreparationSources(h,"Cure Wounds").find(g=>g.name==="Mark of Healing")?.free;
+      const before=!!key&&pcResources(h).find(r=>r.key===key)?.max===h.prof;
+      const less=spellPreparationSources(h,"Lesser Restoration").find(g=>g.name==="Mark of Healing")?.free;
+      const independent=!!less&&pcResources(h).find(r=>r.key===less)?.max===1;
+      const low=make("House Jorasco Heir","Mark of Healing",3);
+      const gates=revisedMarkIntuitionDie(h,mark)===6&&revisedMarkIntuitionDie(low,mark)===4&&!revisedGreaterMark(low,"Mark of Healing");
+      let dice=[1,2];const cure=spellOf("2024","Cure Wounds");
+      const floor=greaterMarkHealingFloor(h,cure)&&rollLifeHealing("2d8+2",{bonus:0,maximum:false},h,()=>dice.shift(),true).total===8;
+      const dSpell=spellOf("2024","See Invisibility"),fSpell=spellOf("2024","Hunter's Mark");
+      const dKey=spellPreparationSources(d,dSpell.n).find(g=>g.name==="Mark of Detection")?.free,fKey=spellPreparationSources(f,fSpell.n).find(g=>g.name==="Mark of Finding")?.free;
+      const castNotes=!!dKey&&!!fKey&&greaterMarkCastNote(d,dSpell,dKey).includes("30 ft")&&greaterMarkCastNote(f,fSpell,fKey).includes("Invisible")&&!greaterMarkCastNote(d,dSpell,"slot2")&&!greaterMarkCastNote(f,fSpell,"slot1");
+      h.used={...h.used,[key]:1};pcRest(h,"short");const short=h.used[key]===1;pcRest(h,"long");const rest=short&&!h.used[key];
+      h.feats=h.feats.filter(x=>x.f!=="Feat: Greater Mark of Healing");syncGrantedSpells(h);
+      const removed=revisedMarkIntuitionDie(h,mark)===4&&!greaterMarkHealingFloor(h,cure)&&pcResources(h).find(r=>r.key===key)?.max===1;
+      return {before,independent,gates,floor,castNotes,rest,removed};
+    });
+    for(const [key,value] of Object.entries(phase4GreaterMarkAudit))assert.ok(value,"Phase 4 greater Dragonmark "+key);
+    console.log("PASS Phase 4 greater Detection Finding and Healing");
     const phase4AberrantAudit=await page.evaluate(()=>{
       const c=pcEnsure(generateCharacter({seed:"PHASE4-ABERRANT",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg:"Aberrant Heir",level:4,bonus:"fixed"}));
       const source=!!revisedAberrantMark(c),can=CHOICES["Aberrant cantrip"].opts(c)[0]?.[0],one=CHOICES["Aberrant spell"].opts(c)[0]?.[0];

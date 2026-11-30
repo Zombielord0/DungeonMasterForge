@@ -42,6 +42,12 @@ Owner: Phase 4 development session. Detailed ledger: `docs/phase-4-background-fe
 - Next exact action: review completed validation for the correction batch and repair any remaining Phase 4 failure before expanding Greater Dragonmarks. Then tackle remaining Greater/Potent/Siberys feats, Forgotten Realms, Ravenloft Dark Gifts, Lorwyn, supplemental feat mechanics, edition reconciliation and final certification.
 - No phase certification or production deployment authorized.
 
+### Follow-up — first three standard Greater Dragonmarks
+
+- Parent `67d8696f2cb920dde927c0b7fef6c8dd7ca46eae`: [Checks 46506042096](https://github.com/Zombielord0/DungeonMasterForge/actions/runs/46506042096) completed successfully, 56/56. All 282 branch runs terminal at inspection. Regression maintenance already corrected the earlier Shape Water reference assertion; no duplicate changes.
+- Added Greater Detection, Finding and Healing (level 4, matching source-bound base mark), d6 intuition, mark-free-cast notes and Healing's proficiency-bonus Cure Wounds resource and minimum healing dice. Changed feat catalog, spell grants, abilities, casting, character-reference tests and NEWS. Source URLs and limitations in Phase 4 plan. Greater marks addressed: 4/13 including Greater Aberrant. Not certified. Target effects, optional intuition controls and source release review remain manual/outstanding.
+- New browser assertions added; syntax and isolated helper tests only locally. Check exact-head regression before next push. Next: remaining nine standard Greater Dragonmarks, then Potent and Siberys. Preserve other phase and automation changes.
+
 ## Phase 8 — combat automation, saving throws and resources
 
 Owner: Phase 8 development session. Historical implementation: phases 8.2–8.7 concentration and damage; PC damage undo `fdf3238f0c8053a94874770c70ef65dae2906313`; save previews `8128e0bd3b39558055f3caa85f166995412e6063`; Legendary Resistance `203351181cb54537d7b421d535dc1cc253c85e43`; save resources `1aab0e639f6b70b9bf86e425bb4524e6e080d993`. Implementation is not certification.

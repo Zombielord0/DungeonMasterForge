@@ -1245,7 +1245,12 @@ function pcAbilities(c) {
   const able=!c.death?.dead&&!COND_INCAP.some(k=>condOn(c,k));
   for(const name of Object.keys(REVISED_DRAGONMARKS)){
     const mark=revisedDragonmarkDefinition(c,name);if(!mark)continue;
-    add(mark.feature,"On qualifying check","Add 1d4 to "+mark.skills.join(" or ")+(mark.artisanTools?" or artisan's tools checks":mark.tools.length?" or "+mark.tools.join(", ")+" checks":" checks")+". Matching skill rolls apply the bonus automatically; tool checks require the corresponding tool context.",null,"Feat · "+name);
+    add(mark.feature,"On qualifying check","Add 1d"+revisedMarkIntuitionDie(c,mark)+" to "+mark.skills.join(" or ")+(mark.artisanTools?" or artisan's tools checks":mark.tools.length?" or "+mark.tools.join(", ")+" checks":" checks")+". Matching skill rolls apply the bonus automatically; tool checks require the corresponding tool context.",null,"Feat · "+name);
+    if(revisedGreaterMark(c,name)){
+      if(name==="Mark of Detection")add("Shared Detection","Mark's free See Invisibility","Choose one visible creature within 30 ft to optionally share the spell's effect for its duration. Track target and expiry manually.",null,"Feat · Greater Mark of Detection");
+      if(name==="Mark of Finding")add("Improved Finding","Mark's free Hunter's Mark","Double range; optionally deny the target benefits of Invisible during the spell. Confirm target and effect manually.",null,"Feat · Greater Mark of Finding");
+      if(name==="Mark of Healing")add("Improved Healing","Cure Wounds","Free mark casts equal proficiency bonus per long rest. Treat healing dice of 1 or 2 as 3 when casting Cure Wounds.",null,"Feat · Greater Mark of Healing");
+    }
     if(mark.resistance)add("Storm's Boon","Passive","Resistance to lightning damage.",null,"Feat · "+name);
     if(mark.speed)add("Courier's Speed","Passive","Speed increases by 5 feet.",null,"Feat · "+name);
     if(mark.guardian&&able)add("Vigilant Guardian","Reaction","Confirm a visible creature within 5 feet was hit by an attack roll and your reaction is available. Exchange positions and take the hit yourself; resolve damage manually.", "vigilantGuardian","Feat · "+name);

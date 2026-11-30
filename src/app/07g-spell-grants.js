@@ -1294,7 +1294,7 @@ function syncGrantedSpells(c) {
     const mark=revisedDragonmarkDefinition(c,name);
     if(mark){
       const ab=revisedDragonmarkAbility(c,name);
-      if(ab)addBoundTrack(mark.track,level,{kind:"feat",name,book:"efota",feature:mark.feature,ab},spell=>spell.l?{free:"featSpell:"+encodeURIComponent(name+"|"+spell.n),uses:1}:{});
+      if(ab)addBoundTrack(mark.track,level,{kind:"feat",name,book:"efota",feature:mark.feature,ab},spell=>spell.l?{free:"featSpell:"+encodeURIComponent(name+"|"+spell.n),uses:revisedMarkFreeUses(c,name,spell.n)}:{});
       continue;
     }
     const key = featSpellKey(name);

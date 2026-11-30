@@ -183,7 +183,8 @@ function rollD20(c, label, bonus, kind, ab, o = {}) {
   const legacyMark=kind==="check"?legacyMarkChecks(c):null;
   const revisedMark=revisedDragonmarkCheck(c,kind,ab,o),mark=revisedMark||legacyMark;
   const markSkill=legacyMark?.skills.includes(o.skill)&&SKILLS[o.skill]===ab;
-  const markBonus=(revisedMark||legacyMark&&(markSkill||legacyMark.tools.includes(o.markTool)))?rollDice("1d4").total:0;
+  const markSides=revisedMark?revisedMarkIntuitionDie(c,revisedMark):4;
+  const markBonus=(revisedMark||legacyMark&&(markSkill||legacyMark.tools.includes(o.markTool)))?rollDice("1d"+markSides).total:0;
   const biteBonus=revisedRavenloftSpecies(c,"dhampir")&&["check","attack","init"].includes(kind)?Math.max(0,+c.rthwBiteBonus||0):0;
   if(biteBonus)delete c.rthwBiteBonus;
   if(kind==="init"){
@@ -196,7 +197,7 @@ function rollD20(c, label, bonus, kind, ab, o = {}) {
   const ordinary=keep+bonus+S.pen+markBonus+biteBonus;
   const indomitable=classFeatureLevel(c,"Barbarian")>=18&&ab==="str"&&(kind==="check"||edOf(c)==="2024"&&kind==="save");
   const total=indomitable?Math.max(ordinary,+c.scores.str||0):ordinary, crit = raw >= (o.crit || 20), fumble = raw === 1;
-  const why = [...S.adv.map(x => "adv: " + x), ...S.dis.map(x => "dis: " + x), ...(lucky!=null?[`${curiosity?"Charmed Curiosity":"Halfling Luck"}: rerolled 1 to ${lucky}`]:[]), ...(keep!==raw?[`${starFloor?"Starry Form (Dragon)":"Reliable Talent"}: ${raw} treated as ${keep}`]:[]),...(markBonus?[mark.feature+": +"+markBonus+" (1d4)"]:[]),...(biteBonus?["Vampiric Bite: +"+biteBonus]:[]),...(total!==ordinary?["Indomitable Might: total raised to Strength score"]:[])].join(", ");
+  const why = [...S.adv.map(x => "adv: " + x), ...S.dis.map(x => "dis: " + x), ...(lucky!=null?[`${curiosity?"Charmed Curiosity":"Halfling Luck"}: rerolled 1 to ${lucky}`]:[]), ...(keep!==raw?[`${starFloor?"Starry Form (Dragon)":"Reliable Talent"}: ${raw} treated as ${keep}`]:[]),...(markBonus?[mark.feature+": +"+markBonus+" (1d"+markSides+")"]:[]),...(biteBonus?["Vampiric Bite: +"+biteBonus]:[]),...(total!==ordinary?["Indomitable Might: total raised to Strength score"]:[])].join(", ");
   rollLog(c, { label, d: dice, keep, bonus: bonus + S.pen + markBonus + biteBonus, total, mode, crit: kind === "attack" && crit, fumble: kind === "attack" && fumble, nat20: keep === 20, note: [why,lorwynMove?"Unpredictable Movement: immediately move up to "+lorwynMove+" ft":""].filter(Boolean).join(", ") });
   toast(`${label}: ${total}${dice.length > 1 ? ` (${dice.join(" / ")}${mode === "adv" ? ", advantage" : ", disadvantage"})` : ` (d20 ${keep})`}${kind === "attack" && crit ? " — critical hit!" : kind === "attack" && fumble ? " — miss" : ""}`);
   if(lorwynMove)toast("Unpredictable Movement: immediately move up to "+lorwynMove+" ft.");
@@ -670,13 +671,18 @@ function healerHealingDice(count,sides,roller){
  return {total:dice.reduce((a,b)=>a+b,0),dice,rerolls};
 }
 function revisedHealer(c){return !!c&&edOf(c)==="2024"&&featTaken(c,"Healer");}
-function rollLifeHealing(expr,life,c=null,roller=n=>rollDice("1d"+n).total){
+function greaterMarkHealingFloor(c,sp,ed=edOf(c)){
+ return !!(c&&ed==="2024"&&ed===edOf(c)&&sp?.n==="Cure Wounds"&&!spellRulesIncomplete(sp)&&revisedGreaterMark(c,"Mark of Healing"));
+}
+function rollLifeHealing(expr,life,c=null,roller=n=>rollDice("1d"+n).total,markFloor=false){
  const m=String(expr).match(/^(\d+)d(\d+)([+-]\d+)?$/);
  let rr;
  if(life.maximum&&m)rr={total:+m[1]*+m[2]+ +(m[3]||0),text:expr+" (maximum dice)"};
- else if(revisedHealer(c)&&m){
-  const r=healerHealingDice(+m[1],+m[2],roller),mod=+(m[3]||0);
-  rr={total:r.total+mod,text:r.dice.join("+")+(mod?sgn(mod):"")+(r.rerolls?" (Healer: rerolled "+r.rerolls+" one(s))":"")};
+ else if((revisedHealer(c)||markFloor)&&m){
+  const count=+m[1],sides=+m[2],mod=+(m[3]||0);
+  const r=revisedHealer(c)?healerHealingDice(count,sides,roller):{dice:Array.from({length:count},()=>roller(sides)),rerolls:0};
+  const dice=markFloor?r.dice.map(n=>Math.max(Math.min(3,sides),n)):r.dice;
+  rr={total:dice.reduce((a,b)=>a+b,0)+mod,text:dice.join("+")+(mod?sgn(mod):"")+(r.rerolls?" (Healer: rerolled "+r.rerolls+" one(s))":"")+(markFloor?" (Improved Healing: minimum 3 per die)":"")};
  }else rr=rollDice(expr);
  return {total:Math.max(0,rr.total+life.bonus),text:rr.text+(life.bonus?" + "+life.bonus+" (Disciple of Life)":"")};
 }
@@ -710,6 +716,16 @@ function startColdFireBlade(c,caster,slot){
 function revisedDragonmarkCastNote(c,sp){
   return totalLv(c)>=3&&revisedDragonmarkDefinition(c,"Mark of Handling")&&["Animal Friendship","Speak with Animals"].includes(sp.n)?"Monstrous Connections: may also target a Monstrosity with Intelligence 3 or lower; confirm target eligibility.":"";
 }
+function greaterMarkCastNote(c,sp,how,ed=edOf(c)){
+ if(ed!=="2024"||ed!==edOf(c)||!sp||spellRulesIncomplete(sp))return "";
+ const base=sp.n==="See Invisibility"?"Mark of Detection":sp.n==="Hunter's Mark"?"Mark of Finding":"";
+ if(!base||!revisedGreaterMark(c,base)||!how)return "";
+ const source=spellPreparationSources(c,sp.n,ed,sp).find(g=>g.kind==="feat"&&g.book==="efota"&&g.name===base&&g.free===how);
+ if(!source)return "";
+ if(base==="Mark of Detection")return "Shared Detection: optionally share the effect with one visible creature within 30 ft for the spell's duration.";
+ const range=String(sp.r||"").match(/^(\d+)\s*(?:feet|foot|ft\.?|ft)$/i);
+ return "Improved Finding: "+(range?"range "+(2*+range[1])+" ft":"double the normal range")+"; optionally deny the marked target benefits of Invisible until the spell ends. Confirm target and duration manually.";
+}
 function sourceCastNotes(caster,sp){
   const notes=[];
   if(caster.ritualBook)notes.push("Confirm the appropriate ritual book is in hand; normal components and ritual casting time apply.");
@@ -740,6 +756,7 @@ function castPreview(c, sp, how, ed = edOf(c), selected) {
   if(spirit&&!spellManualResolution(sp))return `At ${ordinal(slot)}: summon ${spirit.name}; resolve its stat block and attacks after casting${subclassCast?" · no material component; optional one-minute non-concentration cast":sp.co?" · needs concentration":""}.`;
   const count = P.count + (P.countPer ? up : 0), parts = sourceCastNotes(K,sp);
   parts.push(...spellSniperNotes(c,sp,ed));
+  const greaterNote=greaterMarkCastNote(c,sp,how,ed);if(greaterNote)parts.push(greaterNote);
   if(ed===edOf(c)){const markNote=revisedDragonmarkCastNote(c,sp);if(markNote)parts.push(markNote);}
   if(how==="featQuickRitual")parts.push("Quick Ritual: normal casting time, no spell slot; once per Long Rest.");
   if(["majestyStart","majestyRepeat"].includes(how))parts.push("Command as a Bonus Action; a creature Charmed by you automatically fails its save. Confirm timing and target.");
@@ -759,6 +776,7 @@ function castPreview(c, sp, how, ed = edOf(c), selected) {
   if(life.bonus)parts.push("Disciple of Life +"+life.bonus+" HP on casting turn");
   if(life.maximum)parts.push("Supreme Healing: maximum healing dice");
   else if(P.heal&&!P.manual&&P.dice&&revisedHealer(c))parts.push("Healer: reroll healing dice showing 1 once");
+  if(P.heal&&!P.manual&&P.dice&&greaterMarkHealingFloor(c,sp,ed))parts.push("Improved Healing: minimum 3 per healing die");
   if(life.blessed)parts.push("Blessed Healer: regain "+life.blessed+" HP if another creature is healed");
   if (sp.l && up && (P.per || P.countPer)) parts.push(`upcast +${up} level${up === 1 ? "" : "s"}`);
   if (sp.rulesSummary) parts.push("Resolve the spell’s effects using its sourcebook");
@@ -884,6 +902,7 @@ function castGo() {
   }
   const notes = [`${c.name} casts ${sp.n}${sp.l ? ` at level ${slot}` : ""}${how === "ritual" ? " as a ritual" : ""}.`];
   notes.push(...sourceCastNotes(K,sp),...spellSniperNotes(c,sp,ed));
+  const greaterNote=greaterMarkCastNote(c,sp,how,ed);if(greaterNote)notes.push(greaterNote);
   const aberrantNote=recordAberrantCast(c,sp,K,ed);if(aberrantNote)notes.push(aberrantNote);
   if(ed===edOf(c)){const markNote=revisedDragonmarkCastNote(c,sp);if(markNote)notes.push(markNote);}
   if(ed===edOf(c)){const recall=boonRecallRoll(c,how,slot);if(recall)notes.push(recall);}
@@ -938,7 +957,7 @@ function castGo() {
     return;
   }
   if (!dice) { if(feyTeleportOptions(c,sp,ed).length||how.startsWith("majesty")||wardNote||recovered||c.spellBreakerPending){actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p>${esc(notes.join(" "))}</p><button class="btn" type="button" data-actclose>Close</button>`);return;} actClose(); toast(notes.join(" ")); return; }
-  if (P.heal) { const life=revisedLifeHealing(c,P,slot,how),r=rollLifeHealing(dice,life,c); actResultDialog(c,{title:sp.n,msg:`${notes.join(" ")} Healing ${r.text}. Total ${r.total} HP.${life.blessed?" If you restore HP to another creature, regain "+life.blessed+" HP yourself (apply manually).":""}`,amount:r.total,kind:"heal"});return; }
+  if (P.heal) { const life=revisedLifeHealing(c,P,slot,how),r=rollLifeHealing(dice,life,c,undefined,greaterMarkHealingFloor(c,sp,ed)); actResultDialog(c,{title:sp.n,msg:`${notes.join(" ")} Healing ${r.text}. Total ${r.total} HP.${life.blessed?" If you restore HP to another creature, regain "+life.blessed+" HP yourself (apply manually).":""}`,amount:r.total,kind:"heal"});return; }
   if (P.attack) {
     const lines = []; let tot = 0;
     for (let i = 0; i < count; i++) {
