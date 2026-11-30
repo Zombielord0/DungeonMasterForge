@@ -657,12 +657,17 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
       <details class="forge-box" id="forgeBox" name="character-tools">
         <summary class="btn wide">⚒ Forge a new character</summary>
         <form id="pcForm" autocomplete="off">
-          <div class="field"><label>Creation mode</label>
+          <div class="field" id="pcModeWrap"><label>Creation mode</label>
             <div class="seg"><label class="opt"><input type="radio" name="pcMode" value="random" checked><span>Random forge</span></label><label class="opt"><input type="radio" name="pcMode" value="custom"><span>Custom, step by step</span></label></div>
           </div>
           <div class="field"><label>Rules edition</label>
             <div class="seg"><label class="opt"><input type="radio" name="pcEd" value="2024" checked><span>2024 (5.5e)</span></label><label class="opt"><input type="radio" name="pcEd" value="2014"><span>2014 (5e)</span></label></div>
             <p class="hint" id="pcEdHint" style="margin:6px 0 0"></p>
+          </div>
+          <div class="field gb-box" id="pcGestaltWrap">
+            <label class="check"><input type="checkbox" id="pcGestalt"><span><b>Enable Gestalt Rules</b> <span class="tag">In development</span></span></label>
+            <div class="seg hidden" id="pcGestaltVariant" role="radiogroup" aria-label="Gestalt variant" style="margin-top:8px"><label class="opt"><input type="radio" name="pcGestaltVar" value="restrained"><span>Restrained</span></label><label class="opt"><input type="radio" name="pcGestaltVar" value="balanced" checked><span>Balanced</span></label><label class="opt"><input type="radio" name="pcGestaltVar" value="heroic"><span>Heroic</span></label></div>
+            <p class="hint" id="pcGestaltHint" style="margin:6px 0 0">Two classes at once, one character level (homebrew rules, 2024 only).</p>
           </div>
           <div class="field row rnd-only">
             <div><label>Name</label><input type="text" id="pcName" placeholder="Random"></div>

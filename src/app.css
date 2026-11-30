@@ -1705,3 +1705,8 @@ html.fight-open{overflow:hidden}
 /* the sheet's Other AC bonus (2026-11-26) */
 .ac-other{display:flex;align-items:center;gap:8px;margin:10px 0 0;text-transform:none;letter-spacing:0;font-family:inherit;font-size:14px}
 .ac-other input{width:70px}
+/* Gestalt builder (07d1-gestalt-builder.js) */
+.gb-box .check{margin:0}
+.gb-prereq,.gb-issues{margin:8px 0 0;padding-left:18px;font-size:14px}
+.gb-prereq .ok{color:var(--gold2)}
+.gb-prereq .bad,.gb-issues li{color:#f2b8ae}

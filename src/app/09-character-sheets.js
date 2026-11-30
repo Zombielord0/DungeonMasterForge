@@ -98,6 +98,9 @@ function keepPC() {
   const c = currentPC; if (!c) return;
   const error = CharacterProgression.gestaltRecordError(c);
   if (error) { toast(error); return; }
+  /* The campaign server doesn't take Gestalt characters yet (Phase 10); keep them on this device.
+     The server enforces this (DMFORGE_GESTALT_FOUNDATION); dmforge.gestaltCampaign lets its test copy try campaign saves. */
+  if (CharacterProgression.isGestalt(c) && window.Portal && Portal.cloud && localStorage.getItem("dmforge.gestaltCampaign") !== "1") { toast("Gestalt characters can't join a campaign yet. Try them with “Use without an account”."); return; }
   if (!PCS.roster.some(x => x.id === c.id)) PCS.roster.unshift(c);
   currentPC = null; RC.id = c.id; forgeOpen(false); pcPersist(); renderRosterTab();
   toast(`${c.name} saved to your characters`);

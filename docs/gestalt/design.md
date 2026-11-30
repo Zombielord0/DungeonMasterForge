@@ -54,12 +54,31 @@ Use `feature/gestalt-character-rules` for this work. Review the current PRs and 
 
 Self-review each batch. Run `npm run build`, `npm test`, targeted suites and `npm run test:all`. The foundation suite is `npm run test:gestalt-foundation` and uses an isolated local campaign and database. Record pass counts, retries and the tested SHA in the [progress ledger](progress.md). Review GitHub Actions and the Netlify preview for the exact release SHA when the Gestalt PR is eligible to open. Obtain explicit approval for production.
 
+## Phase 2 builder
+
+Forge Character shows **Enable Gestalt Rules** (marked "In development") for 2024 rules, with Restrained, Balanced (default) and Heroic. Ticking it always opens the step-by-step builder; the random forge stays Standard. `src/app/07d1-gestalt-builder.js` adds Gestalt mode to the builder in `07d-builder.js`: `CB.gestalt` switches the steps to Species, Classes, Background, Abilities, Training, Equipment and Review. `CB.cls` is Class A and `CB.clsB` is Class B, so the species, background and background-increase steps are the Standard builder's own. Standard mode is unchanged.
+
+The saved record adds the build to the version 1 record. `gestaltRecordError` checks it whenever `gestaltBuild` is present, so the browser and the campaign API apply the same rules. Phase 1 records without a build remain valid.
+
+| Field | Contents |
+|---|---|
+| `race`, `sub`, `bg`, `name`, `gender`, `align` | One species, lineage and background (§1.4) |
+| `gestaltOptions.abilityScoreMethod` | `standard-array`, `enhanced-array`, `point-buy-27`, `point-buy-32` or `rolled` (§1.3) |
+| `gestaltOptions.startingEquipmentTrack` | `A` or `B`: one class's starting equipment (§1.5) |
+| `gestaltBuild.abilities` | `method`, `base` scores, background `bonus` (+2/+1 or +1/+1/+1) and, when rolled, the dice |
+| `gestaltBuild.saves` | Balanced and Restrained: one of DEX/CON/WIS and one of STR/INT/CHA from the classes' saves. Heroic: both classes' saves (§3.2, §16) |
+| `gestaltBuild.skills`, `speciesSkill`, `bgGold50` | Class skills (§3.3), a species skill choice, and 50 gp instead of background equipment |
+
+Checks shared with the server: method rules and point-buy budgets, background increases, both classes' prerequisites on the final scores, the variant's saves, known and unique skill names, and one equipment track. The browser also checks the catalog: background abilities, the combined class skill lists and the count (higher, higher + 1 or both by variant, plus species extras, capped at the skills left after background and species), and that subclass ids resolve to the campaign's allowed subclasses. Subclass ids are `2024|<source>|<class>|<subclass>`, with `phb-2024` for built-ins and `homebrew` for homebrew subclasses.
+
+Until the full sheet exists, a Gestalt character's sheet shows its build with **Change build**, which reopens the builder on Review and updates the same character. Expertise, Fighting Styles and Weapon Mastery choices move to the sheet with Phase 4. Combined armor, weapon and tool training is calculated in Phase 3.
+
 ## Rules decisions for later phases
 
 | Decision | Resolve before implementing |
 |---|---|
-| Starting prerequisites | When background increases and rolled scores are applied to the prerequisite check. |
-| Heroic | Whether eligible spells and recovery can use either standard pool, and how to handle overlapping combined skill lists. |
+| Starting prerequisites | Decided 2026-11-30: checked on the final starting scores, after background increases. Still open: whether a later drop in a score affects an established class. |
+| Heroic | Decided 2026-11-30: class skills add both counts over the combined list, capped by the skills left. Still open: whether eligible spells and recovery can use either standard pool. |
 | Optional track multiclassing | How to record Hit Die history and handle retraining. |
 | Encounter budgets | Rounding for mixed-level Standard and Gestalt parties. |
 | Homebrew | How the DM approves additional classes, legacy adaptations and mechanics that require adjudication. |

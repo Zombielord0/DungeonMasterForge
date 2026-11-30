@@ -22,6 +22,7 @@
     "test:recap": "node tools/build.mjs --quiet && node test/e2e/recap.cjs",
     "test:sheet": "node tools/build.mjs --quiet && node test/e2e/sheet-maths.cjs",
     "test:gestalt-foundation": "node tools/build.mjs --quiet && node test/e2e/gestalt-foundation.cjs",
+    "test:gestalt-builder": "node tools/build.mjs --quiet && node test/e2e/gestalt-builder.cjs",
     "test:tokens": "node tools/build.mjs --quiet && node test/e2e/tokens.cjs",
     "test:npcpic": "node tools/build.mjs --quiet && node test/e2e/npc-pictures.cjs",
     "test:hbspell": "node tools/build.mjs --quiet && node test/e2e/homebrew-spells.cjs",

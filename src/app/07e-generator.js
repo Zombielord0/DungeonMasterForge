@@ -368,17 +368,33 @@ function setForgeLineage(value) {
     if (event.target.value) openBackgroundReference(curEd(), event.target.value, event.target, { onNext: () => focusForgeField("background") });
   });
   fillBgs();
-  $$("input[name=pcMode]").forEach(rd => rd.addEventListener("change", () => {
-    const cust = ($("input[name=pcMode]:checked") || {}).value === "custom";
+  /* Gestalt (2024 only) always builds step by step: the quick form's random fields don't apply. */
+  const gestaltOn = () => curEd() === "2024" && $("#pcGestalt").checked;
+  const syncMode = () => {
+    const g = gestaltOn(), cust = g || ($("input[name=pcMode]:checked") || {}).value === "custom";
+    $("#pcGestaltWrap").classList.toggle("ed-hide", curEd() !== "2024");
+    $("#pcGestaltVariant").classList.toggle("hidden", !g);
+    $("#pcModeWrap").classList.toggle("hidden", g);
+    $("#pcGestaltHint").textContent = g ? GB_VARIANT_TEXT[($("input[name=pcGestaltVar]:checked") || {}).value || "balanced"] : "Two classes at once, one character level (homebrew rules, 2024 only).";
     $$("#pcForm .rnd-only").forEach(d => d.classList.toggle("hidden", cust));
-    $("#pcForgeBtn").textContent = cust ? "Build step by step" : "Forge Character";
+    $("#pcForgeBtn").textContent = g ? "Build a Gestalt character" : cust ? "Build step by step" : "Forge Character";
     if (!cust) syncRace();
-  }));
+  };
+  $$("input[name=pcMode], input[name=pcGestaltVar], #pcGestalt").forEach(rd => rd.addEventListener("change", syncMode));
+  $$("input[name=pcEd]").forEach(rd => rd.addEventListener("change", syncMode));
+  const refresh = window.pcSelectsRefresh;
+  window.pcSelectsRefresh = () => { refresh(); syncMode(); };
+  syncMode();
   const run = () => {
     const lv = clamp(parseInt($("#pcLevel").value) || 1, 1, 20); $("#pcLevel").value = lv;
     currentPC = pcEnsure(generateCharacter({ seed: newSeed(), campaign: true, name: $("#pcName").value.trim().slice(0, 60), gender: $("#pcGender").value || undefined, bgGold50: curEd() === "2024" && $("#pcGold50").checked, race: $("#pcRace").value, ed: curEd(), sub: $("#pcAncWrap").classList.contains("hidden") ? undefined : ($("#pcAnc").value || undefined), cls: $("#pcClass").value, bg: $("#pcBg").value, level: lv, method: $("input[name=pcMethod]:checked").value, bonus: $("input[name=pcBonus]:checked").value }));
     renderPC(); pcPersist(); showResult("#rosterMain");
   };
   window.pcReroll = run; /* the draft bar's ↻ Reroll forges again from the same form */
-  $("#pcForm").addEventListener("submit", e => { e.preventDefault(); if (($("input[name=pcMode]:checked") || {}).value === "custom") { CB.ed = curEd(); cbStart(); } else { CB.on = false; run(); } });
+  $("#pcForm").addEventListener("submit", e => {
+    e.preventDefault();
+    CB.gestalt = gestaltOn();
+    if (CB.gestalt) CB.variant = ($("input[name=pcGestaltVar]:checked") || {}).value || "balanced";
+    if (CB.gestalt || ($("input[name=pcMode]:checked") || {}).value === "custom") { CB.ed = curEd(); cbStart(); } else { CB.on = false; run(); }
+  });
 })();

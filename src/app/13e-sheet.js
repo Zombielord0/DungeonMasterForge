@@ -18,10 +18,9 @@ function renderRosterMain() {
   const c = rosterCur(), main = $("#rosterMain");
   if (!c) { main.innerHTML = `<div class="card empty"><h2>A hero steps from the dark</h2><p>Forge a character: leave anything on Random, or lock in a race, class and level, and get a full 5e sheet. Or build one step by step, or import one from another app.</p><button class="btn primary" type="button" data-draft="forge">⚒ Forge a new character</button></div>`; return; }
   RC.id = c.id; if (!pcIsDraft(c)) rcRemember(c.id);
-  // Foundational records can round-trip before the Gestalt sheet and rules engine are playable.
+  // Gestalt characters show their build until the Gestalt sheet and rules engine are playable.
   if (CharacterProgression.isGestalt(c)) {
-    const message = CharacterProgression.gestaltRecordError(c) || "Gestalt sheet controls are in development.";
-    main.innerHTML = `<div class="card"><h2>${esc(c.name || "Gestalt character")}</h2><p>${esc(classLine(c))}</p><p>${esc(message)}</p></div>`;
+    main.innerHTML = (pcIsDraft(c) ? draftBarHTML(c) : "") + gestaltSheetHTML(c);
     return;
   }
   pcEnsure(c);
@@ -42,7 +41,7 @@ function renderRosterMain() {
 /* A newly forged character is a draft until saved: everything on the sheet works, and this bar keeps, rerolls or discards it.
    Drafts stay in this browser (currentPC, PCS.cur); only saved characters (PCS.roster) go to a signed-in campaign. */
 const draftBarHTML = c => `<div class="card draft-bar"><div><b>New character, not saved yet.</b> <span class="muted">Change anything below, then save ${esc(c.name)} to keep them.</span></div>
-  <div class="draft-acts"><button class="btn primary sm" type="button" data-draft="keep">☆ Save character</button>${c.custom ? "" : `<button class="btn sm" type="button" data-draft="reroll" title="Forge again with the same choices">↻ Reroll</button>`}<button class="btn sm danger" type="button" data-draft="discard">✕ Discard</button></div></div>`;
+  <div class="draft-acts"><button class="btn primary sm" type="button" data-draft="keep">☆ Save character</button>${c.custom || CharacterProgression.isGestalt(c) ? "" : `<button class="btn sm" type="button" data-draft="reroll" title="Forge again with the same choices">↻ Reroll</button>`}<button class="btn sm danger" type="button" data-draft="discard">✕ Discard</button></div></div>`;
 function clearUnsupportedAttunement(item, edition) {
   if (!item?.attuned || inventoryNeedsAttunement(item, inventoryCatalogItem(item, edition))) return false;
   item.attuned = false;
@@ -423,6 +422,7 @@ spFiltersSync();
   main.addEventListener("click", async e => {
     const dr = e.target.closest("[data-draft]");
     if (dr) { const k = dr.dataset.draft; if (k === "forge") forgeOpen(); else if (k === "keep") keepPC(); else if (k === "reroll" && window.pcReroll) pcReroll(); else if (k === "discard") discardPC(); return; }
+    if (e.target.closest("[data-gbedit]")) { const g = rosterCur(); if (CharacterProgression.isGestalt(g)) gbEdit(g); return; }
     const c = rosterCur(); if (!pcUsesStandardRules(c)) return; const t = e.target;
     const sk = t.closest("[data-rsk]");
     if (sk) { const s = c.skills[+sk.dataset.rsk]; if(s.primalGranted||s.scholarGranted||s.loreGranted||s.orderGranted||s.envoyGranted||s.envoyExpert||s.peaceGranted||s.glamourGranted||s.archerGranted||s.xgeTrainingGranted){toast("Change the feature choice in Features instead.");return;} if (s.x) { s.x = false; s.p = false; } else if (s.p) s.x = true; else s.p = true; pcRecompute(c); pcPersist(); renderRosterMain(); return; }

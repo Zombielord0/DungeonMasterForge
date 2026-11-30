@@ -44,24 +44,26 @@ The Forge form in `src/index.html` uses `src/app/07e-generator.js` for quick cre
 
 | Task | Work | Status | Evidence or blocker |
 |---|---|---|---|
-| 2.1 | Add Gestalt Rules checkbox. | Pending | – |
-| 2.2 | Add variant selection. | Pending | – |
-| 2.3 | Display rules descriptions and tooltips. | Pending | – |
-| 2.4 | Add Class A and Class B selectors. | Pending | – |
-| 2.5 | Prevent selection of the same class twice. | Pending | – |
-| 2.6 | Validate ability prerequisites for both classes. | Pending | – |
-| 2.7 | Integrate approved homebrew classes. | Pending | – |
-| 2.8 | Add dual subclass selection. | Pending | – |
-| 2.9 | Display both class progression tables. | Pending | – |
-| 2.10 | Support starting characters at levels 1–20. | Pending | – |
-| 2.11 | Add 32-point-buy support. | Pending | – |
-| 2.12 | Add enhanced standard array. | Pending | – |
-| 2.13 | Retain standard array, 27-point buy and rolled scores. | Pending | – |
-| 2.14 | Restrict starting equipment to one class. | Pending | – |
-| 2.15 | Add combined character review screen. | Pending | – |
-| 2.16 | Validate incomplete and conflicting selections. | Pending | – |
-| 2.17 | Support mobile and desktop layouts. | Pending | – |
-| 2.18 | Test draft saving, cancellation and character generation. | Pending | – |
+| 2.1 | Add Gestalt Rules checkbox. | Verified | `npm run test:gestalt-builder`: offered for 2024 only, unticked by default, hidden for 2014 |
+| 2.2 | Add variant selection. | Verified | `npm run test:gestalt-builder`: Restrained, Balanced (default) and Heroic in the Forge form and builder |
+| 2.3 | Display rules descriptions and tooltips. | Verified | Variant summaries and tooltips from PDF §16; rule references (§1.1, §3.2, §3.3, §5) on each step |
+| 2.4 | Add Class A and Class B selectors. | Verified | `npm run test:gestalt-builder`: Class A and Class B chosen from one class list |
+| 2.5 | Prevent selection of the same class twice. | Verified | `npm run test:gestalt-builder`: the other track's class is disabled; `test/gestalt-builder.test.mjs` and the record check refuse duplicates |
+| 2.6 | Validate ability prerequisites for both classes. | Verified | `npm run test:gestalt-builder` and `test/gestalt-builder.test.mjs`: STR/DEX 13 and INT 13 for Fighter/Wizard, counting background increases; API test refuses a hand-made illegal build |
+| 2.7 | Integrate approved homebrew classes. | Blocked | PDF §5: additional classes need DM approval and 2024 adaptation. The builder offers the 12 core classes, filtered by campaign sourcebooks. Homebrew and book classes wait for the approval workflow (12.13, 12.14). |
+| 2.8 | Add dual subclass selection. | Verified | `npm run test:gestalt-builder`: both source-qualified subclasses required from level 3, none below |
+| 2.9 | Display both class progression tables. | Verified | Each class pick opens its progression table; both tables stay one click away on the Classes step |
+| 2.10 | Support starting characters at levels 1–20. | Verified | `npm run test:gestalt-builder`: levels 1 to 20 recorded on both tracks. HP, features and slots by level are Phase 3 to 6. |
+| 2.11 | Add 32-point-buy support. | Verified | `npm run test:gestalt-builder` and `test/gestalt-builder.test.mjs`: 32-point buy is the default, overspending refused |
+| 2.12 | Add enhanced standard array. | Verified | `npm run test:gestalt-builder` and `test/gestalt-builder.test.mjs`: 16, 15, 14, 13, 10, 8, each score once |
+| 2.13 | Retain standard array, 27-point buy and rolled scores. | Verified | `test/gestalt-builder.test.mjs`: standard array, 27-point buy and rolled scores (3 to 18) validated; rolls kept in the build |
+| 2.14 | Restrict starting equipment to one class. | Verified | `npm run test:gestalt-builder`: Class A or Class B equipment, never both. Class starting wealth instead of equipment isn't offered: the Forge has no 2024 class wealth data yet. |
+| 2.15 | Add combined character review screen. | Verified | `npm run test:gestalt-builder`: Review shows the headline, scores, saves, skills, equipment and any problems |
+| 2.16 | Validate incomplete and conflicting selections. | Verified | `npm run test:gestalt-builder` and `test/gestalt-builder.test.mjs`: Next and Create stay disabled until each step is legal; the API applies the same checks |
+| 2.17 | Support mobile and desktop layouts. | Verified | `npm run test:gestalt-builder`: every step fits a 390 px phone; desktop screenshots reviewed |
+| 2.18 | Test draft saving, cancellation and character generation. | Verified | `npm run test:gestalt-builder`: cancel leaves nothing, a draft survives reload, saving and reloading keep the build, Change build updates the same character |
+
+**Phase 2 decisions (owner, 2026-11-30):** prerequisites count the background's ability increases; Heroic class skills add both classes' counts; the Forge shows **Enable Gestalt Rules** to everyone, marked "In development". Gestalt characters stay on the device until campaign policy (Phase 10): the browser explains this to signed-in players, and the server still refuses Gestalt saves without `DMFORGE_GESTALT_FOUNDATION=1`.
 
 ## Phase 3 — Character statistics and proficiencies
 

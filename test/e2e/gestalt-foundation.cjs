@@ -56,7 +56,7 @@ async function run() {
     await local.locator(`[data-rc="${record.id}"]`).click();
     assert.match(await local.locator("#rosterMain").innerText(), /Gestalt · Lv 5 Fighter \/ Wizard/);
     assert.equal(await local.locator("#rosterMain [data-lvup]").count(), 0);
-    assert.equal(await local.getByLabel("Enable Gestalt Rules").count(), 0);
+    assert.equal(await local.locator("#rosterMain [data-gbedit]").count(), 0); // a Phase 1 record has no build to change
     assert.deepEqual(await local.evaluate(id => PCS.roster.find(c => c.id === id), record.id), record);
 
     await local.evaluate(data => {
@@ -89,6 +89,8 @@ async function run() {
     const code = await dm.evaluate(async () => (await (await fetch("/api/me")).json()).campaigns[0].code);
 
     const player = await open();
+    // This test server accepts Gestalt saves (DMFORGE_GESTALT_FOUNDATION), so lift the browser's "not in campaigns yet" guard.
+    await player.addInitScript(() => localStorage.setItem("dmforge.gestaltCampaign", "1"));
     await signUp(player, "Aldric");
     await player.fill("#jCode", code);
     await player.fill("#jName", "Aldric");

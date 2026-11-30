@@ -46,6 +46,18 @@ test("campaign sync validates and preserves both Gestalt tracks behind the serve
 
   process.env[flag] = "1";
   assert.equal((await call(AVA, "POST", path, { data: { ...record, characterLevel: 10 } })).status, 400);
+  // Phase 2: a build that breaks the rules (here a Wizard with INT 8) is refused, even when sent by hand.
+  const illegalBuild = {
+    ...record, id: "pc-gestalt-illegal",
+    gestaltOptions: { allowMulticlassing: false, abilityScoreMethod: "standard-array", startingEquipmentTrack: "A" },
+    gestaltBuild: {
+      abilities: { method: "standard-array", base: { str: 15, dex: 14, con: 13, int: 8, wis: 12, cha: 10 }, bonus: { str: 2, dex: 0, con: 1, int: 0, wis: 0, cha: 0 } },
+      saves: ["con", "int"], skills: ["Athletics"],
+    },
+  };
+  const refused = await call(AVA, "POST", path, { data: illegalBuild });
+  assert.equal(refused.status, 400);
+  assert.match(refused.body.error, /Wizard needs INT 13/);
   assert.equal((await call(AVA, "POST", path, { id: thorin.id, data: record })).status, 400);
   const saved = await call(AVA, "POST", path, { data: record });
   assert.equal(saved.status, 201);
