@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-fixed-core-grants", date: "2026-11-29", title: "Fixed spell grants use core printings", go: "roster", items: [
+    "Fixed class spell grants, supported Warlock invocations and Genasi spells now bind the correct core spell printing and level instead of matching the first spell with that name.",
+    "Pact of the Tome checks cantrip and first-level ritual selections separately. Other supplemental and choice-dependent grant paths remain under review."] },
   { id: "2026-11-29-grant-level-contracts", date: "2026-11-29", title: "Spell grant level safeguards", go: "roster", items: [
     "Verified subclass spell tracks, Mystic Arcanum, Arcane Mastery and Wizard mastery/signature spells now check the declared spell level. Ambiguous matches remain references instead of silently granting the wrong spell.",
     "Legacy Water Genasi Shape Water uses its indexed Xanathar’s cantrip printing. Other name-only grant paths still require source review."] },
