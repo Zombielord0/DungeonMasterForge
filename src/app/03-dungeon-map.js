@@ -1036,7 +1036,7 @@ function mapCampaignTokens(tokens = HOST.tokens, c = curCampForMap()) {
     }
     if (t.campaignId !== campaignId) return false;
     if (t.partyId) return party.some(p => p.id === t.partyId);
-    if (t.encounterId) return !!findEnc(c, t.encounterId)?.enemies.some(m => m.id === t.foeId);
+    if (t.encounterId) { const e=findEnc(c,t.encounterId);return !!e?.enemies.some(m=>m.id===t.foeId&&encounterCreaturePresent(m,e,c)); }
     return true;
   });
 }
@@ -1093,7 +1093,7 @@ $("#tokParty").addEventListener("click", () => {
 $("#tokFight").addEventListener("click", () => {
   const f = hostEnc(); if (!f) { toast("Put a fight on the TV first: 📺 Show on TV in Encounters, or ⚔ Run this fight in the Room Key."); return; }
   const tokens = mapCampaignTokens();
-  const add = f.e.enemies.filter(m => fungalZombiePresent(m, f.e) && !tokens.some(t => t.kind === "foe" && (t.foeId ? t.foeId === m.id : t.name === m.name || tokBase(t.name) === m.name)));
+  const add = f.e.enemies.filter(m => encounterCreaturePresent(m, f.e, curCampForMap()) && !tokens.some(t => t.kind === "foe" && (t.foeId ? t.foeId === m.id : t.name === m.name || tokBase(t.name) === m.name)));
   add.forEach(m => tokAdd(m.name, "foe", f.e.room, { encounterId: f.e.id, foeId: m.id })); tokChanged();
 });
 $("#tokAdd").addEventListener("click", () => { const n = $("#tokName").value.trim(); if (!n) { toast("Type a name for the token"); return; } tokAdd(n, $("#tokKind").value); $("#tokName").value = ""; tokChanged(); });
