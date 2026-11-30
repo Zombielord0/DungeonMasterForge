@@ -24,3 +24,21 @@ test("audit flags identity collisions, invalid fields and broken same-edition li
  assert.equal(a.referenceCounts.broken_canonical_link,1);
  assert.ok(a.rows.some(r=>r.edition==="2024"&&r.flags.includes("shared_legacy_edition_review")));
 });
+
+import {appendExactSpellReferences} from "../tools/recovered-content.mjs";
+test("missing printings stay distinct from same-name rules and never borrow text",()=>{
+ const core={"2014":[],"2024":[]};
+ const other={n:"Catapult",src:"deepm",l:6,d:"Different spell."};
+ const ref={kind:"Spell",name:"Catapult",src:"xge",page:150,details:[["Level","1"],["School","Transmutation"],["Components","S"]]};
+ const result=appendExactSpellReferences([other],core,[],[ref,ref],[],{xge:{name:"Example book"}});
+ assert.equal(result.data[0],other);
+ assert.equal(result.added.length,1);
+ assert.equal(result.added[0].l,1);
+ assert.equal(result.added[0].src,"xge");
+ assert.equal(result.added[0].referenceOnly,true);
+ assert.equal(result.added[0].referenceSummary,false);
+ assert.deepEqual(result.added[0].c,[]);
+ assert.ok(!result.added[0].d.includes(other.d));
+ assert.equal(appendExactSpellReferences(result.data,core,[],[ref],[],{}).added.length,0);
+ assert.equal(appendExactSpellReferences([],core,[],[ref],[{entry:{ed:"2014",src:"xge",name:"Catapult"},reference:ref}],{}).added.length,0);
+});
