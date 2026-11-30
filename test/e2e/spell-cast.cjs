@@ -52,6 +52,41 @@ const server = http.createServer((req, res) => {
       JSON.stringify(concentrationDCs[0]) === JSON.stringify([10,10,10,12,29,30,40,99,100,100]), JSON.stringify(concentrationDCs[0]));
     check("2024 concentration DC floors at 10 and caps at 30",
       JSON.stringify(concentrationDCs[1]) === JSON.stringify([10,10,10,12,29,30,30,30,30,30]), JSON.stringify(concentrationDCs[1]));
+    const ritualCases=await p.evaluate(()=>{
+      const make=(ed,cls)=>pcEnsure(generateCharacter({seed:"RITUAL-"+ed+cls,cls,level:5,ed}));
+      const spell=(ed)=>spellOf(ed,"Detect Magic");
+      const opts=(c,sp,ed)=>castOpts(c,sp,ed).map(x=>x[0]);
+      const prepared=(c,sp,ed)=>{c.prepared=[{n:sp.n,l:sp.l,ed}];return c;};
+      const classCases=["2014","2024"].flatMap(ed=>["Cleric","Wizard","Sorcerer","Ranger","Paladin","Fighter"].map(cls=>{
+        const sp=spell(ed),c=prepared(make(ed,cls),sp,ed);
+        return {ed,cls,ritual:opts(c,sp,ed).includes("ritual")};
+      }));
+      const wiz=make("2024","Wizard"),wsp=spell("2024");
+      wiz.prepared=[];wiz.wizardBook={edition:"2024",spells:[wsp.n]};
+      const wizardBook=opts(wiz,wsp,"2024");
+      const quickBook=ritualCastingSources(wiz,wsp,"2024",true).length;
+      wiz.wizardBook.spells=[];
+      const notInBook=opts(wiz,wsp,"2024");
+      const legacy=make("2014","Fighter"),lsp=spell("2014");
+      legacy.prepared=[{n:lsp.n,l:lsp.l,ed:"2014",bookGrant:true,src:"Ritual Caster",sources:[{kind:"feat",name:"Ritual Caster",innate:true,ritualOnly:true,ab:"wis"}]}];
+      const legacyOpts=opts(legacy,lsp,"2014"),legacyAbility=spellCaster(legacy,lsp,"ritual","2014").ab;
+      const revised=make("2024","Fighter");
+      revised.prepared=[{n:wsp.n,l:wsp.l,ed:"2024",bookGrant:true,src:"Ritual Caster",sources:[{kind:"feat",name:"Ritual Caster",ab:"cha"}]}];
+      const revisedOpts=opts(revised,wsp,"2024"),revisedAbility=spellCaster(revised,wsp,"ritual","2024").ab;
+      const quickPrepared=ritualCastingSources(revised,wsp,"2024",true).length;
+      revised.prepared[0].sources=[{kind:"species",name:"Test innate",innate:true}];
+      const innateOpts=opts(revised,wsp,"2024");
+      return {classCases,wizardBook,quickBook,notInBook,legacyOpts,legacyAbility,revisedOpts,revisedAbility,quickPrepared,innateOpts};
+    });
+    check("legacy rituals require a qualifying class while revised prepared spells allow rituals",
+      ritualCases.classCases.every(x=>x.ritual===(x.ed==="2014"?["Cleric","Wizard"].includes(x.cls):x.cls!=="Fighter")),JSON.stringify(ritualCases.classCases));
+    check("unprepared wizard book ritual works without slots or Quick Ritual",
+      ritualCases.wizardBook.join(",")==="ritual"&&ritualCases.quickBook===0&&!ritualCases.notInBook.length,JSON.stringify(ritualCases));
+    check("2014 ritual-only feat grant keeps its casting ability and cannot use normal slots",
+      ritualCases.legacyOpts.join(",")==="ritual"&&ritualCases.legacyAbility==="wis",JSON.stringify(ritualCases));
+    check("revised prepared feat ritual uses its own ability and is eligible for Quick Ritual",
+      ritualCases.revisedOpts.includes("ritual")&&ritualCases.revisedAbility==="cha"&&ritualCases.quickPrepared===1,JSON.stringify(ritualCases));
+    check("innate-only grant does not confer ritual entitlement",!ritualCases.innateOpts.includes("ritual"));
     const sec = await p.evaluate(() => { const s = document.querySelector("#sec-spells"), a = document.querySelector("#sec-attacks"); return { slots: !!(s && s.querySelector(".slots [data-use]")), dc: !!(s && /Spell save DC/.test(s.textContent)), browse: !!(s && s.querySelector("[data-spells]")), atkSlots: !!(a && a.querySelector(".slots")), atkTitle: a && a.querySelector("h3").textContent }; });
     check("the slot tracker, spell DC and Browse are in the Spells box", sec.slots && sec.dc && sec.browse, JSON.stringify(sec));
     check("the Attacks box keeps just attacks", !sec.atkSlots && sec.atkTitle === "Attacks", JSON.stringify(sec));
