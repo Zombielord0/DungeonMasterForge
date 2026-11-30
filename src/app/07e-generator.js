@@ -280,9 +280,23 @@ function traitRes(traits, ancestry, ed) {
 const TRAIT_SADV = { "Fey Ancestry": ["charmed"], "Brave": ["frightened"], "Dwarven Resilience": ["poisoned"], "Stout Resilience": ["poisoned"],
   "Gnome Cunning": ["INT, WIS and CHA saves against magic"], "Gnomish Cunning": ["INT, WIS and CHA saves"] };
 const traitSadv = traits => [...new Set((traits || []).flatMap(t => TRAIT_SADV[t] || []))];
+function rebornEnduranceChoice(c){
+  const pick=choiceOf(c,"Strange Endurance")[0];
+  return revisedRavenloftSpecies(c,"reborn")&&["cold","necrotic","poison"].includes(pick)?pick:"";
+}
+function syncRebornEndurance(c){
+  const choice=rebornEnduranceChoice(c),previous=c.rthwEnduranceGranted;
+  const base=new Set([...(c.res||[]),...traitRes(c.traits,c.ancestry,edOf(c)),...tomeSpeciesResistances(c)]);
+  // Only remove a resistance that this feature added, never a separately known species resistance.
+  if(previous&&previous!==choice&&!traitRes(c.traits,c.ancestry,edOf(c)).includes(previous)&&!tomeSpeciesResistances(c).includes(previous))base.delete(previous);
+  delete c.rthwEnduranceGranted;
+  if(choice){if(!base.has(choice)||previous===choice)c.rthwEnduranceGranted=choice;base.add(choice);}
+  c.res=[...base].sort();
+}
 const withTraitRes = c => {
   if (c && Array.isArray(c.traits)) {
     c.res = [...new Set([...(c.res || []), ...traitRes(c.traits, c.ancestry, edOf(c)),...tomeSpeciesResistances(c)])].sort();
+    if(revisedRavenloftSpecies(c,"reborn")||c.rthwEnduranceGranted)syncRebornEndurance(c);
     c.sadv = [...new Set([...(c.sadv || []), ...traitSadv(c.traits)])];
   }
   return c;

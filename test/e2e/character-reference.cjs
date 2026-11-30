@@ -2098,6 +2098,22 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(ravenloftBiteAudit))assert.ok(value,key);
     console.log("PASS revised Dhampir bite damage and empowerment");
+    const ravenloftEnduranceAudit=await page.evaluate(()=>{
+      const build=id=>{const ed="2024",race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="reference-rthw-species-"+id);return pcEnsure(generateCharacter({seed:"RTHW-ENDURANCE",ed,race,sub:"none",level:5,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      const r=build("reborn"),d=build("dhampir"),choices=CHOICES["Strange Endurance"].opts(r).map(([id])=>id);
+      const readiness=characterReadiness(r).some(([label])=>label.includes("Strange Endurance"));
+      r.res=["fire","poison"];r.choices={...r.choices,"Strange Endurance":["cold"]};pcRecompute(r);
+      const selected=r.res.includes("cold")&&r.res.includes("fire")&&r.res.includes("poison");
+      const saved=pcEnsure(JSON.parse(JSON.stringify(r)));pcLevelTo(saved,6);pcRecompute(saved);const persisted=saved.res.includes("cold")&&rebornEnduranceChoice(saved)==="cold";
+      saved.choices["Strange Endurance"]=["necrotic"];pcRecompute(saved);const changed=saved.res.includes("necrotic")&&!saved.res.includes("cold");
+      const display=defList(saved).find(([label])=>label==="Resistant")?.[1].includes("necrotic");
+      saved.choices["Strange Endurance"]=[];pcRecompute(saved);const removed=!saved.res.includes("necrotic");
+      r.choices["Strange Endurance"]=["poison"];pcRecompute(r);r.choices["Strange Endurance"]=[];pcRecompute(r);const independent=r.res.includes("poison")&&r.res.includes("fire")&&!r.res.includes("cold");
+      d.choices={...d.choices,"Strange Endurance":["cold"]};pcRecompute(d);const isolated=!d.res.includes("cold")&&d.res.includes("necrotic");
+      return {options:choices.join(",")==="cold,necrotic,poison",readiness,selected,persisted,changed,display,removed,independent,isolated};
+    });
+    for(const [key,value] of Object.entries(ravenloftEnduranceAudit))assert.ok(value,key);
+    console.log("PASS revised Reborn Strange Endurance selectable resistance");
     const elvesAndGenasi=await page.evaluate(()=>{
       const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
         seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"
