@@ -179,5 +179,5 @@ function encounterAllySaveBonus(m,c,ab){
 }
 function encounterAllyDamageProfile(m,c){
   const r=encounterAllyRules(m,c);
-  return r&&Array.isArray(r.imm)&&Array.isArray(r.res)&&Array.isArray(r.vul)?r:null;
+  return r&&(Array.isArray(r.knownImmunity)||Array.isArray(r.imm)&&Array.isArray(r.res)&&Array.isArray(r.vul))?r:null;
 }
