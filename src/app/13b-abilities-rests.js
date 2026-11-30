@@ -57,7 +57,7 @@ function companionLevel(c,key){
   return level;
 }
 function legacyBeastOptions(){
-  bsLoad();return (BS.data["2014"]||[]).filter(m=>m.type==="beast"&&Number.isFinite(m.cr)&&m.cr<=0.25&&/^(tiny|small|medium)$/i.test(m.size||"")&&!monsterReferenceOnly(m)&&m.ac>0&&m.hp>0).sort((a,b)=>a.n.localeCompare(b.n));
+  bsLoad();return (BS.data["2014"]||[]).filter(m=>m.type==="beast"&&Number.isFinite(m.cr)&&m.cr<=0.25&&/^(tiny|small|medium)$/i.test(m.size||"")&&!monsterReferenceOnly(m)&&m.ac>0&&m.hp>0&&beastFormRecord(bsPrintingRef(m,"2014"),BS.data)===m).sort((a,b)=>a.n.localeCompare(b.n));
 }
 function companionForms(key){return key==="beast14"?legacyBeastOptions().map(m=>[bsPrintingRef(m,"2014"),beastFormLabel(m)]):SUB_COMPANIONS[key].forms.map(x=>[x,x]);}
 function companionStats(c,key,form){
@@ -3439,7 +3439,8 @@ function pcFx(c) {
 }
 function actControls(c, a, R) {
   const S = actSpec(a); if (!S || S.kind === "none") return "";
-  const on = Object.hasOwn(SPECIES_FORMS,a.name)?speciesFormActive(c,a.name)&&(c.active||{})[a.name]:(c.active||{})[a.name];
+  const rawOn = Object.hasOwn(SPECIES_FORMS,a.name)?speciesFormActive(c,a.name)&&(c.active||{})[a.name]:(c.active||{})[a.name];
+  const on=a.name==="Wild Shape"&&rawOn?(beastFormRef(rawOn)||rawOn):rawOn;
   const ch = actChoices(c, S), k = esc(a.name);
   if((a.name==="Rune Carver inscriptions"||a.name==="Great Stature")&&!ch.length)return "";
   const sel = cur => ch.length ? `<select class="act-sel" data-actsel="${k}" aria-label="${k} option"${S.kind === "persist" ? ` data-actpersist="${k}"` : ""}>${S.kind === "persist" ? `<option value="">Choose…</option>` : ""}${ch.map(([id, l]) => `<option value="${esc(id)}" ${cur === id ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>` : "";
@@ -3454,7 +3455,7 @@ function rcActiveHTML(c) {
   const runic=["might","Hill","Frost","Storm"].filter(name=>runeKnightEffect(c,name));
   const blessing=ravenQueenBlessingActive(c);
   if (!list.length&&!runic.length&&!blessing) return "";
-  const lab = ([n, v]) => { const ch = actChoices(c, ACT[n]).find(x => x[0] === v); return ch ? `${n}: ${ch[1]}` : n; };
+  const lab = ([n, v]) => { const ch = actChoices(c, ACT[n]).find(x => x[0] === (n==="Wild Shape"?beastFormRef(v):v)); return ch ? `${n}: ${ch[1]}` : n; };
   const res = [...F.res], move = pcSpeed(c).other;
   return `<div class="active-fx"><div class="row" style="flex-wrap:wrap;gap:6px;align-items:center"><b style="flex:0 0 auto">Active</b>${blessing?`<span class="tag act-on">${RAVEN_QUEEN_BLESSING}</span>`:""}${runic.map(name=>`<span class="tag act-on">${name==="might"?"Giant’s Might":`${name} Rune`}</span>`).join("")}${list.map(e => `<span class="tag act-on">${esc(lab(e))}${ACT[e[0]].kind === "toggle" ? ` <button type="button" class="icon-btn" data-act="${esc(e[0])}" title="End ${esc(e[0])}" aria-label="End ${esc(e[0])}">✕</button>` : ""}</span>`).join("")}</div>
     ${F.form ? `<div class="beast"><b>${esc(F.form.name)}</b> <span class="muted">${esc(cap1(F.form.size || ""))} beast</span> · AC ${F.form.ac} · STR ${F.form.scores[0]} (${sgn(mod(F.form.scores[0]))}) · DEX ${F.form.scores[1]} (${sgn(mod(F.form.scores[1]))}) · CON ${F.form.scores[2]} (${sgn(mod(F.form.scores[2]))})${F.form.senses ? ` · ${esc(F.form.senses)}` : ""}${F.form.traits.length ? `<br><span class="muted">Traits: ${F.form.traits.map(esc).join(", ")}</span>` : ""}
@@ -3734,7 +3735,7 @@ let wildExtraWait = false;
 function wildBeasts(c) {
   if (!extraMonstersReady && !wildExtraWait) { wildExtraWait = true; dmLoadExtraMonsters().then(ok => { wildExtraWait = false; if (ok && location.hash === "#roster" && rosterCur()) renderRosterMain(); }); }
   bsLoad(); const L = wildShapeLimit(c);
-  return BS.data[edOf(c) === "2014" ? "2014" : "2024"].filter(m => !monsterReferenceOnly(m) && m.type === "beast" && m.cr <= L.cr && !(L.noFly && /fly/i.test(m.speed)) && !(L.noSwim && /swim/i.test(m.speed))).sort((a, b) => a.cr - b.cr || a.n.localeCompare(b.n));
+  return BS.data[edOf(c) === "2014" ? "2014" : "2024"].filter(m => !monsterReferenceOnly(m) && m.type === "beast" && beastFormRecord(bsPrintingRef(m,edOf(c)),BS.data)===m && m.cr <= L.cr && !(L.noFly && /fly/i.test(m.speed)) && !(L.noSwim && /swim/i.test(m.speed))).sort((a, b) => a.cr - b.cr || a.n.localeCompare(b.n));
 }
 function isLegacyBeastForm(id){return typeof id==="string"&&/^(?:2014|2024)-\d+$/.test(id);}
 function beastFormRef(id){
