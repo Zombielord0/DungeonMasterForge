@@ -152,23 +152,49 @@ function fightMonster(m, c) {
   if (stored?.text) return { text: stored.text, ed: stored.ed };
   return null;
 }
-const fightMonText = f => f.mon ? [...(f.mon.traits || []), ...(f.mon.actions || []), ...(f.mon.legend || [])].map(([n, t]) => `${n} ${t}`).join("\n") : f.text;
+const fightMonText = f => f.mon ? [...(f.mon.traits || []), ...(f.mon.actions || []), ...(f.mon.bonus || []), ...(f.mon.reacts || []), ...(f.mon.legend || [])].map(([n, t]) => `${n} ${t}`).join("\n") : f.text;
 function fightCasterDC(c, e, key) {
   const w = fightWho(c, e, key); if (!w) return null;
   if (w.t === "pc") return w.pc && w.pc.spell ? +w.pc.spell.dc || null : null;
   const f = fightMonster(w.m, c); if (!f) return null; const t = fightMonText(f);
-  const r = /spell save DC (\d+)/i.exec(t) || /DC (\d+)/.exec(t); return r ? +r[1] : null;
+  const r = /spell save DC\s*(\d+)/i.exec(t); return r ? +r[1] : null;
 }
-function fightSpellsAll() { spLoad(); const seen = new Set(), out = []; for (const ed of ["2024", "2014"]) for (const s of SP.data[ed] || []) if (!seen.has(s.n.toLowerCase())) { seen.add(s.n.toLowerCase()); out.push(s.n); } return out.sort(); }
+function fightCasterEdition(c, w) {
+  if (w?.pc) return edOf(w.pc);
+  if (w?.t === "foe") {
+    const ed = w.m.statEdition || fightMonster(w.m, c)?.ed;
+    if (ed === "2014" || ed === "2024") return ed;
+  }
+  return normalizeSourceRules(c?.sourceRules)?.edition || "2024";
+}
+function fightSpellCatalog(ed, rules) {
+  spLoad();
+  return (SP.data[ed] || []).filter(s => !s.pend && !s.ref && !s.referenceOnly && sourceAllowed(rules, s.src, s.hb));
+}
+function fightSpellsAll(ed, rules) {
+  return [...new Set(fightSpellCatalog(ed, rules).map(s => s.n))].sort();
+}
 function fightCasterSpells(c, e, key) {
   const w = fightWho(c, e, key); if (!w) return [];
   if (w.t === "pc") return w.pc ? (w.pc.prepared || []).map(p => p.n).filter(Boolean) : [];
   const f = fightMonster(w.m, c); if (!f) return []; const t = fightMonText(f).toLowerCase();
-  return fightSpellsAll().filter(n => n.length > 3 && t.includes(n.toLowerCase()));
+  return fightSpellsAll(fightCasterEdition(c, w), normalizeSourceRules(c?.sourceRules)).filter(n => {
+    const i = t.indexOf(n.toLowerCase());
+    if (i < 0) return false;
+    // A spell name must be a whole phrase, not a substring of another word.
+    const phrase = n.toLowerCase();
+    let start = i;
+    while (start >= 0) {
+      if (!/[a-z0-9]/.test(t[start - 1] || "") && !/[a-z0-9]/.test(t[start + phrase.length] || "")) return true;
+      start = t.indexOf(phrase, start + 1);
+    }
+    return false;
+  });
 }
-function fightSpellInfo(name, ed) {
-  spLoad(); name = String(name || "").trim().toLowerCase(); if (!name) return null;
-  const s = (SP.data[ed] || []).find(x => x.n.toLowerCase() === name) || (SP.data[ed === "2014" ? "2024" : "2014"] || []).find(x => x.n.toLowerCase() === name);
+function fightSpellInfo(name, ed, rules) {
+  name = String(name || "").trim().toLowerCase(); if (!name) return null;
+  const matches = fightSpellCatalog(ed, rules).filter(x => x.n.toLowerCase() === name);
+  const s = matches.length === 1 ? matches[0] : null;
   if (!s) return null;
   const text = String(s.d || ""), sv = String(s.sv || "").toLowerCase();
   const abName = /(strength|dexterity|constitution|intelligence|wisdom|charisma) saving throw/i.exec(text);
@@ -318,7 +344,9 @@ function fightRender({ keepAmounts = false } = {}) {
 function fightFormUpdate(c, e) {
   const caster = $("#fcCaster")?.value || "", dl = $("#fcSpellList"); if (!dl) return;
   const mine = caster ? fightCasterSpells(c, e, caster) : [];
-  dl.innerHTML = [...mine, ...fightSpellsAll().filter(n => !mine.includes(n))].slice(0, 2000).map(n => `<option value="${esc(n)}">`).join("");
+  const ed = fightCasterEdition(c, caster ? fightWho(c, e, caster) : null);
+  const all = fightSpellsAll(ed, normalizeSourceRules(c?.sourceRules));
+  dl.innerHTML = [...mine, ...all.filter(n => !mine.includes(n))].slice(0, 2000).map(n => `<option value="${esc(n)}">`).join("");
   $("#fcRounds").closest("label").hidden = $("#fcEnds").value !== "rounds";
 }
 function fightOpen(eid) {
@@ -326,6 +354,16 @@ function fightOpen(eid) {
   FIGHT.eid = eid; FIGHT.sel = null; FIGHT.formFor = null;
   fightRender();
   $("#fightWin [data-ea='next']")?.focus({ preventScroll: true });
+  const c = curCamp(), e = c && findEnc(c, eid);
+  if (!extraMonstersReady && e?.enemies.some(m => {
+    const f = fightMonster(m, c);
+    return !f || (!f.mon && f.ed !== "custom");
+  })) {
+    const cid = c.id;
+    dmLoadExtraMonsters().then(ok => {
+      if (ok && FIGHT.eid === eid && curCamp()?.id === cid && !FIGHT.sheet) fightRender({ keepAmounts: true });
+    });
+  }
 }
 function fightClose() {
   FIGHT.eid = null; FIGHT.sheet = null;
@@ -444,13 +482,16 @@ document.addEventListener("change", e => {
   if (e.target.id === "fcCaster" || e.target.id === "fcSpell") {
     const casterKey = $("#fcCaster").value, caster = casterKey ? fightWho(c, en, casterKey) : null;
     if (e.target.id === "fcCaster") { const dc = fightCasterDC(c, en, casterKey); if (dc) $("#fcDC").value = dc; fightFormUpdate(c, en); }
-    const info = fightSpellInfo($("#fcSpell").value, caster && caster.pc ? edOf(caster.pc) : fightEd());
+    const ed = fightCasterEdition(c, caster);
+    const info = fightSpellInfo($("#fcSpell").value, ed, normalizeSourceRules(c.sourceRules));
     if (info) {
       if (info.ab) $("#fcAb").value = info.ab; if (info.cond) $("#fcCond").value = info.cond;
       $("#fcEnds").value = info.ends === "removed" && info.rounds ? "rounds" : info.ends; if (info.rounds) $("#fcRounds").value = info.rounds;
       $("#fcConc").checked = info.conc;
       const dc = fightCasterDC(c, en, casterKey); if (dc) $("#fcDC").value = dc;
-      $("#fcHint").textContent = `Filled in from ${info.n}${caster ? ` and ${caster.name}` : ""}. Change anything before Add.`;
+      $("#fcHint").textContent = `Filled in from ${info.n} (${ed})${caster ? ` and ${caster.name}` : ""}. Change anything before Add.`;
+    } else {
+      $("#fcHint").textContent = $("#fcSpell").value.trim() ? `No unique complete spell found for ${ed}. Enter the effect manually.` : "";
     }
     fightFormUpdate(c, en); return;
   }
