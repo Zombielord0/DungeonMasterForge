@@ -829,11 +829,15 @@ campMain.addEventListener("input", onEdit);
 // SRD 5.1 quick stats: [AC, HP, hit dice, initiative mod, speed, attacks, traits, role]
 /* a foe's initiative bonus: the hand-written table first, then its stat block in the rules data (QA-1, 2026-11-24: random
    encounters and most monsters got +0) */
-function foeInit(stat, c, edition) {
+function foeInit(stat, c, edition, ref) {
   const official = edition === "2014" || edition === "2024";
-  const t = official ? null : quickFoeStats(stat, c);
+  const stored = campaignCreature(c, stat);
+  const t = !ref && (!official || stored?.ed === edition) ? quickFoeStats(stat, c) : null;
   if (t) return +t[3] || 0;
-  const d = dmData("monsterData"), m = d[official ? edition : "2014"].find(x => x.n === stat) ||
+  const d = dmData("monsterData");
+  const matches = ref && official ? d[edition].filter(x => bsPrintingRef(x, edition) === ref) : null;
+  const m = matches ? (matches.length === 1 ? matches[0] : null) :
+    d[official ? edition : "2014"].find(x => x.n === stat) ||
     (!official && d["2024"].find(x => x.n === stat));
   return !m ? 0 : m.init !== undefined && m.init !== null && m.init !== "" ? +m.init || 0 : mod(+(m.scores || [])[1] || 10);
 }
@@ -1097,7 +1101,7 @@ function encGuide(c, e) {
 }
 const openGuides = new Set();
 function encOrder(c, e) {
-  const rows = e.enemies.filter(m => !m.fungal && m.init !== "" && m.init !== null).map(m => ({ key: m.id, name: m.name, init: +m.init, foe: true, down: m.hp <= 0, dex: foeInit(m.stat, c, m.statEdition) }));
+  const rows = e.enemies.filter(m => !m.fungal && m.init !== "" && m.init !== null).map(m => ({ key: m.id, name: m.name, init: +m.init, foe: true, down: m.hp <= 0, dex: foeInit(m.stat, c, m.statEdition, m.statRef) }));
   (c.party || []).forEach(p => { const v = e.pcInit && e.pcInit[p.id]; if (v !== undefined && v !== "") rows.push({ key: p.id, name: p.name || "Hero", init: +v, foe: false, down: false, dex: 99 }); });
   rows.sort((a, b) => b.init - a.init || b.dex - a.dex);
   const allies=e.enemies.filter(m=>m.fungal&&fungalZombiePresent(m,e));
@@ -1339,7 +1343,7 @@ async function encClick(ev) {
       id: uid("template"), name: name || "Encounter", level, mapId, notes, kind,
       ...(e.bossKit ? {bossConfig:{...e.bossKit.config,owner:""},bossOwnerIndex:enemies.findIndex(m=>m.id===e.bossKit.config.owner)} : {}),
       pcInit: { ...pcInit },
-      enemies: enemies.filter(m=>!m.fungal).map(({ name, stat, cr, ac, max, init, boss, statEdition }) => ({ name, stat, cr, ac, max, init, boss, statEdition }))
+      enemies: enemies.filter(m=>!m.fungal).map(({ name, stat, cr, ac, max, init, boss, statEdition, statRef }) => ({ name, stat, cr, ac, max, init, boss, statEdition, statRef }))
     }];
     Store.save(c); renderTracker(); toast("Encounter template saved");
     return;
@@ -1360,7 +1364,9 @@ async function encClick(ev) {
         const max = Math.max(1, Number(m.max) || 1);
         return { id: uid("m"), name: String(m.name || "Enemy"), stat: String(m.stat || ""),
           cr: Number(m.cr) || 0, ac: Number(m.ac) || 10, max, hp: max,
-          init: m.init === "" || !Number.isFinite(Number(m.init)) ? "" : Number(m.init), cond: "", boss: !!m.boss };
+          init: m.init === "" || !Number.isFinite(Number(m.init)) ? "" : Number(m.init), cond: "", boss: !!m.boss,
+          ...(["2014", "2024"].includes(m.statEdition) ? { statEdition: m.statEdition } : {}),
+          ...(typeof m.statRef === "string" ? { statRef: m.statRef } : {}) };
       })
     });
     if(template.bossConfig)fight.bossKit=bossFresh(bossConfig({...template.bossConfig,owner:fight.enemies[template.bossOwnerIndex]?.id||""}));
@@ -1424,7 +1430,7 @@ async function encClick(ev) {
     if (!stored && (catalog ? !monster : ![...MON, ...VSTAT].some(m => m[0] === nm))) return;
     const have = e.enemies.filter(x => x.stat === nm && !x.boss).length;
     const rows = makeEnemies([{ name: nm, stat: nm, cr: monster?.cr ?? monCR(nm), count: n, boss: false }], stored ? c : undefined);
-    if (monster && !stored) rows.forEach(row => { row.ac = monster.ac; row.hp = row.max = monster.hp; row.statEdition = c.sourceRules.edition; });
+    if (monster && !stored) rows.forEach(row => { row.ac = monster.ac; row.hp = row.max = monster.hp; row.statEdition = c.sourceRules.edition; row.statRef = bsPrintingRef(monster, row.statEdition); });
     rows.forEach((r, k) => r.name = (have + n > 1) ? `${nm} ${have + k + 1}` : nm);
     e.enemies.push(...rows);
   } else if (a === "roll") {
@@ -1435,7 +1441,7 @@ async function encClick(ev) {
     const group = {}, key = x => x.boss ? x.id : x.stat || x.name; /* a boss rolls alone; creatures with no stat block group by name */
     e.enemies.filter(x=>!x.fungal).forEach(x => {
       if (e.groupInit && group[key(x)] !== undefined) { x.init = group[key(x)]; return; }
-      x.init = group[key(x)] = 1 + Math.floor(Math.random() * 20) + foeInit(x.stat, c, x.statEdition);
+      x.init = group[key(x)] = 1 + Math.floor(Math.random() * 20) + foeInit(x.stat, c, x.statEdition, x.statRef);
     });
     if (e.bossKit) { e.bossKit.state.pending=0; e.bossKit.state.resolved=0; e.bossKit.state.lastRound=0; e.bossKit.state.last=""; }
     e.round = 1; e.status = "Active"; const o = encOrder(c, e).filter(x => !x.down); e.turn = o.length ? o[0].key : null;
