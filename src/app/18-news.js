@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-ritual-casting-eligibility", date: "2026-11-29", title: "Ritual casting follows your rules edition", go: "roster", items: [
+    "2014 rituals require a qualifying casting feature; revised prepared ritual spells can be cast without a slot. Wizard spellbook rituals remain available without preparation.",
+    "Quick Ritual requires a prepared spell, not an unprepared spellbook entry. Ritual-only grants keep their casting source."] },
   { id: "2026-11-29-monster-caster-edition", date: "2026-11-29", title: "Monster spells and supplemental stat blocks", go: "monsters", items: [
     "Opening a fight requests missing supplemental stat blocks. Spell suggestions and condition autofill use the caster's edition and allowed sourcebooks.",
     "Monster compendium results retain the source page when available; ambiguous printings require manual selection instead of silently substituting another record."] },
