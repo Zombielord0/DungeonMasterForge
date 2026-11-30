@@ -223,7 +223,7 @@ const fightMonText = f => f.mon ? [...(f.mon.traits || []), ...(f.mon.actions ||
 function fightCasterDC(c, e, key) {
   const w = fightWho(c, e, key); if (!w) return null;
   if (w.t === "pc") return w.pc && w.pc.spell ? +w.pc.spell.dc || null : null;
-  const f = fightMonster(w.m, c); if (!f) return null; const t = fightMonText(f);
+  const f = fightMonster(w.m, c); if (!f || monsterReferenceOnly(f.mon) || /reference only — incomplete or unapproved rules/i.test(f.text||"")) return null; const t = fightMonText(f);
   const r = /spell save DC\s*(\d+)/i.exec(t); return r ? +r[1] : null;
 }
 function fightCasterEdition(c, w) {
@@ -244,7 +244,7 @@ function fightSpellsAll(ed, rules) {
 function fightCasterSpells(c, e, key) {
   const w = fightWho(c, e, key); if (!w) return [];
   if (w.t === "pc") return w.pc ? (w.pc.prepared || []).map(p => p.n).filter(Boolean) : [];
-  const f = fightMonster(w.m, c); if (!f) return []; const t = fightMonText(f).toLowerCase();
+  const f = fightMonster(w.m, c); if (!f || monsterReferenceOnly(f.mon) || /reference only — incomplete or unapproved rules/i.test(f.text||"")) return []; const t = fightMonText(f).toLowerCase();
   return fightSpellsAll(fightCasterEdition(c, w), normalizeSourceRules(c?.sourceRules)).filter(n => {
     const i = t.indexOf(n.toLowerCase());
     if (i < 0) return false;
