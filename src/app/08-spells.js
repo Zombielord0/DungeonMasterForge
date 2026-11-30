@@ -130,7 +130,7 @@ function spRow(s) {
       <span class="sp-meta">${esc(s.s)}</span>
       <span class="sp-meta hide-sm">${esc(s.ts.length > 22 ? s.tc + "*" : s.ts)}</span>
       <span class="sp-meta hide-sm">${esc(s.r)}</span>
-      <span class="sp-tags">${s.hb ? `<span class="tag gold" title="Homebrew spell">Homebrew</span>` : ""}${bookTag(s)}${spellRulesIncomplete(s)&&!s.srdSpell?`<span class="tag" title="Complete rules unavailable">Reference</span>`:""}${s.co ? `<span class="tag" title="Concentration">C</span>` : ""}${s.ri ? `<span class="tag" title="Ritual">R</span>` : ""}${s.dt ? `<span class="tag hide-sm">${esc(s.dt)}</span>` : ""}${spTargetPC() && isPrep(spTargetPC(), s.n, SP.ed) ? `<span class="tag gold" title="Prepared for ${esc(spTargetPC().name)}">✦</span>` : ""}</span>
+      <span class="sp-tags">${s.hb ? `<span class="tag gold" title="Homebrew spell">Homebrew</span>` : ""}${bookTag(s)}${spellRulesIncomplete(s)&&!s.srdSpell?`<span class="tag" title="Complete rules unavailable">Reference</span>`:""}${s.co ? `<span class="tag" title="Concentration">C</span>` : ""}${s.ri ? `<span class="tag" title="Ritual">R</span>` : ""}${s.dt ? `<span class="tag hide-sm">${esc(s.dt)}</span>` : ""}${spTargetPC() && isPrep(spTargetPC(),s.n,SP.ed,s) ? `<span class="tag gold" title="Prepared for ${esc(spTargetPC().name)}">✦</span>` : ""}</span>
     </div>
     ${open ? spDetail(s) : ""}
   </div>`;
