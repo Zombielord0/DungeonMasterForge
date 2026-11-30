@@ -391,7 +391,7 @@ CHOICES["Decadent Mastery language"]={
 };
 const choiceSpellOptions = (c, filter) => {
   spLoad();
-  return opt3([...new Set((SP.data[edOf(c)] || []).filter(s => !s.pend && filter(s)).map(s => s.n))].sort());
+  return opt3([...new Set((SP.data[edOf(c)] || []).filter(s => !s.pend && !spellRulesIncomplete(s) && filter(s)).map(s => s.n))].sort());
 };
 Object.assign(CHOICES, {
  "Battle Ready Ability":{label:"Magic weapon attack ability",n:c=>battleSmithLevel(c)>=3?1:0,opts:()=>opt3(["Intelligence","Normal weapon ability"])},
@@ -751,7 +751,7 @@ function miCastingAbility(c, list) {
 }
 function miSpellOptions(c, list, level) {
   spLoad();
-  return (SP.data[edOf(c)] || []).filter(s => !s.pend && s.l === level && s.c.includes(list));
+  return (SP.data[edOf(c)] || []).filter(s => !s.pend && !spellRulesIncomplete(s) && s.l === level && s.c.includes(list));
 }
 for (const name of ["Magic Initiate", ...Object.keys(FEAT_SPELLS)]) {
   CHOICES["Feat casting ability: " + name] = choiceList("Spellcasting ability", ["int", "wis", "cha"].map(ab => [ab, AB_FULL[ab], ""]));
