@@ -460,6 +460,484 @@ const FIXED_CORE_GRANT_LEVELS = Object.freeze({
   "True Strike": 0
 });
 
+// Fixed track identity contracts derived from the repository core and book indexes.
+// A reference-only record keeps its source/level and cannot be used to cast.
+const FIXED_TRACK_PRINTINGS = Object.freeze({
+  "2014": Object.freeze({
+    "acid arrow":["Acid Arrow",2,"srd"],
+    "acid splash":["Acid Splash",0,"srd"],
+    "aid":["Aid",2,"srd"],
+    "alarm":["Alarm",1,"srd"],
+    "alter self":["Alter Self",2,"srd"],
+    "animal friendship":["Animal Friendship",1,"srd"],
+    "animate dead":["Animate Dead",3,"srd"],
+    "animate objects":["Animate Objects",5,"srd"],
+    "antilife shell":["Antilife Shell",5,"srd"],
+    "arcane eye":["Arcane Eye",4,"srd"],
+    "arcane lock":["Arcane Lock",2,"srd"],
+    "armor of agathys":["Armor of Agathys",1,"phb-2014"],
+    "arms of hadar":["Arms of Hadar",1,"phb-2014"],
+    "augury":["Augury",2,"srd"],
+    "aura of life":["Aura of Life",4,"phb-2014"],
+    "aura of purity":["Aura of Purity",4,"phb-2014"],
+    "aura of vitality":["Aura of Vitality",3,"phb-2014"],
+    "bane":["Bane",1,"srd"],
+    "banishing smite":["Banishing Smite",5,"phb-2014"],
+    "banishment":["Banishment",4,"srd"],
+    "barkskin":["Barkskin",2,"srd"],
+    "beacon of hope":["Beacon of Hope",3,"srd"],
+    "beast sense":["Beast Sense",2,"phb-2014"],
+    "bestow curse":["Bestow Curse",3,"srd"],
+    "black tentacles":["Black Tentacles",4,"srd"],
+    "bless":["Bless",1,"srd"],
+    "blight":["Blight",4,"srd"],
+    "blindness/deafness":["Blindness/Deafness",2,"srd"],
+    "blink":["Blink",3,"srd"],
+    "blur":["Blur",2,"srd"],
+    "branding smite":["Branding Smite",2,"srd"],
+    "burning hands":["Burning Hands",1,"srd"],
+    "call lightning":["Call Lightning",3,"srd"],
+    "calm emotions":["Calm Emotions",2,"srd"],
+    "charm monster":["Charm Monster",4,"xge"],
+    "charm person":["Charm Person",1,"srd"],
+    "chill touch":["Chill Touch",0,"srd"],
+    "chromatic orb":["Chromatic Orb",1,"phb-2014"],
+    "circle of power":["Circle of Power",5,"phb-2014"],
+    "clairvoyance":["Clairvoyance",3,"srd"],
+    "cloudkill":["Cloudkill",5,"srd"],
+    "command":["Command",1,"srd"],
+    "commune":["Commune",5,"srd"],
+    "commune with nature":["Commune With Nature",5,"srd"],
+    "compelled duel":["Compelled Duel",1,"phb-2014"],
+    "comprehend languages":["Comprehend Languages",1,"srd"],
+    "compulsion":["Compulsion",4,"srd"],
+    "cone of cold":["Cone of Cold",5,"srd"],
+    "confusion":["Confusion",4,"srd"],
+    "conjure animals":["Conjure Animals",3,"srd"],
+    "conjure barrage":["Conjure Barrage",3,"phb-2014"],
+    "conjure elemental":["Conjure Elemental",5,"srd"],
+    "contagion":["Contagion",5,"srd"],
+    "control water":["Control Water",4,"srd"],
+    "counterspell":["Counterspell",3,"srd"],
+    "create food and water":["Create Food and Water",3,"srd"],
+    "creation":["Creation",5,"srd"],
+    "crusader's mantle":["Crusader's Mantle",3,"phb-2014"],
+    "cure wounds":["Cure Wounds",1,"srd"],
+    "dancing lights":["Dancing Lights",0,"srd"],
+    "darkness":["Darkness",2,"srd"],
+    "daylight":["Daylight",3,"srd"],
+    "death ward":["Death Ward",4,"srd"],
+    "destructive wave":["Destructive Wave",5,"phb-2014"],
+    "detect magic":["Detect Magic",1,"srd"],
+    "detect poison and disease":["Detect Poison and Disease",1,"srd"],
+    "detect thoughts":["Detect Thoughts",2,"srd"],
+    "dimension door":["Dimension Door",4,"srd"],
+    "disguise self":["Disguise Self",1,"srd"],
+    "dispel magic":["Dispel Magic",3,"srd"],
+    "dissonant whispers":["Dissonant Whispers",1,"phb-2014"],
+    "divination":["Divination",4,"srd"],
+    "divine favor":["Divine Favor",1,"srd"],
+    "dominate beast":["Dominate Beast",4,"srd"],
+    "dominate person":["Dominate Person",5,"srd"],
+    "dragon's breath":["Dragon's Breath",2,"xge"],
+    "dream":["Dream",5,"srd"],
+    "druidcraft":["Druidcraft",0,"srd"],
+    "elemental weapon":["Elemental Weapon",3,"phb-2014"],
+    "enhance ability":["Enhance Ability",2,"srd"],
+    "enlarge/reduce":["Enlarge/Reduce",2,"srd"],
+    "ensnaring strike":["Ensnaring Strike",1,"phb-2014"],
+    "entangle":["Entangle",1,"srd"],
+    "enthrall":["Enthrall",2,"srd"],
+    "fabricate":["Fabricate",4,"srd"],
+    "faerie fire":["Faerie Fire",1,"srd"],
+    "false life":["False Life",1,"srd"],
+    "fear":["Fear",3,"srd"],
+    "feather fall":["Feather Fall",1,"srd"],
+    "fire bolt":["Fire Bolt",0,"srd"],
+    "fire shield":["Fire Shield",4,"srd"],
+    "fireball":["Fireball",3,"srd"],
+    "flame blade":["Flame Blade",2,"srd"],
+    "flame strike":["Flame Strike",5,"srd"],
+    "flaming sphere":["Flaming Sphere",2,"srd"],
+    "fly":["Fly",3,"srd"],
+    "fog cloud":["Fog Cloud",1,"srd"],
+    "freedom of movement":["Freedom of Movement",4,"srd"],
+    "gaseous form":["Gaseous Form",3,"srd"],
+    "geas":["Geas",5,"srd"],
+    "gentle repose":["Gentle Repose",2,"srd"],
+    "grasping vine":["Grasping Vine",4,"phb-2014"],
+    "greater invisibility":["Greater Invisibility",4,"srd"],
+    "greater restoration":["Greater Restoration",5,"srd"],
+    "guardian of faith":["Guardian of Faith",4,"srd"],
+    "guidance":["Guidance",0,"srd"],
+    "guiding bolt":["Guiding Bolt",1,"srd"],
+    "gust":["Gust",0,"xge"],
+    "gust of wind":["Gust of Wind",2,"srd"],
+    "hallucinatory terrain":["Hallucinatory Terrain",4,"srd"],
+    "haste":["Haste",3,"srd"],
+    "healing word":["Healing Word",1,"srd"],
+    "heat metal":["Heat Metal",2,"srd"],
+    "hellish rebuke":["Hellish Rebuke",1,"srd"],
+    "heroism":["Heroism",1,"srd"],
+    "hex":["Hex",1,"phb-2014"],
+    "hideous laughter":["Hideous Laughter",1,"srd"],
+    "hold monster":["Hold Monster",5,"srd"],
+    "hold person":["Hold Person",2,"srd"],
+    "hunger of hadar":["Hunger of Hadar",3,"phb-2014"],
+    "hunter's mark":["Hunter's Mark",1,"srd"],
+    "hypnotic pattern":["Hypnotic Pattern",3,"srd"],
+    "ice knife":["Ice Knife",1,"xge"],
+    "ice storm":["Ice Storm",4,"srd"],
+    "identify":["Identify",1,"srd"],
+    "insect plague":["Insect Plague",5,"srd"],
+    "invisibility":["Invisibility",2,"srd"],
+    "jump":["Jump",1,"srd"],
+    "legend lore":["Legend Lore",5,"srd"],
+    "leomund's secret chest":["Secret Chest",4,"srd"],
+    "leomund's tiny hut":["Tiny Hut",3,"srd"],
+    "lesser restoration":["Lesser Restoration",2,"srd"],
+    "light":["Light",0,"srd"],
+    "lightning bolt":["Lightning Bolt",3,"srd"],
+    "locate creature":["Locate Creature",4,"srd"],
+    "locate object":["Locate Object",2,"srd"],
+    "longstrider":["Longstrider",1,"srd"],
+    "mage armor":["Mage Armor",1,"srd"],
+    "mage hand":["Mage Hand",0,"srd"],
+    "magic circle":["Magic Circle",3,"srd"],
+    "magic missile":["Magic Missile",1,"srd"],
+    "magic mouth":["Magic Mouth",2,"srd"],
+    "magic weapon":["Magic Weapon",2,"srd"],
+    "mass cure wounds":["Mass Cure Wounds",5,"srd"],
+    "mass healing word":["Mass Healing Word",3,"srd"],
+    "meld into stone":["Meld Into Stone",3,"srd"],
+    "mending":["Mending",0,"srd"],
+    "message":["Message",0,"srd"],
+    "mind sliver":["Mind Sliver",0,"tce"],
+    "mind spike":["Mind Spike",2,"xge"],
+    "minor illusion":["Minor Illusion",0,"srd"],
+    "mirror image":["Mirror Image",2,"srd"],
+    "mislead":["Mislead",5,"srd"],
+    "misty step":["Misty Step",2,"srd"],
+    "modify memory":["Modify Memory",5,"srd"],
+    "moonbeam":["Moonbeam",2,"srd"],
+    "nondetection":["Nondetection",3,"srd"],
+    "nystul's magic aura":["Arcanist's Magic Aura",2,"srd"],
+    "otiluke's resilient sphere":["Resilient Sphere",4,"srd"],
+    "pass without trace":["Pass Without Trace",2,"srd"],
+    "passwall":["Passwall",5,"srd"],
+    "phantasmal force":["Phantasmal Force",2,"phb-2014"],
+    "planar binding":["Planar Binding",5,"srd"],
+    "plant growth":["Plant Growth",3,"srd"],
+    "poison spray":["Poison Spray",0,"srd"],
+    "polymorph":["Polymorph",4,"srd"],
+    "prestidigitation":["Prestidigitation",0,"srd"],
+    "protection from energy":["Protection From Energy",3,"srd"],
+    "protection from evil and good":["Protection from Evil and Good",1,"srd"],
+    "purify food and drink":["Purify Food and Drink",1,"srd"],
+    "raise dead":["Raise Dead",5,"srd"],
+    "rary's telepathic bond":["Telepathic Bond",5,"srd"],
+    "ray of enfeeblement":["Ray of Enfeeblement",2,"srd"],
+    "ray of frost":["Ray of Frost",0,"srd"],
+    "ray of sickness":["Ray of Sickness",1,"phb-2014"],
+    "revivify":["Revivify",3,"srd"],
+    "rope trick":["Rope Trick",2,"srd"],
+    "sacred flame":["Sacred Flame",0,"srd"],
+    "sanctuary":["Sanctuary",1,"srd"],
+    "scorching ray":["Scorching Ray",2,"srd"],
+    "scrying":["Scrying",5,"srd"],
+    "searing smite":["Searing Smite",1,"phb-2014"],
+    "see invisibility":["See Invisibility",2,"srd"],
+    "seeming":["Seeming",5,"srd"],
+    "sending":["Sending",3,"srd"],
+    "shatter":["Shatter",2,"srd"],
+    "shield":["Shield",1,"srd"],
+    "shield of faith":["Shield of Faith",1,"srd"],
+    "shocking grasp":["Shocking Grasp",0,"srd"],
+    "silence":["Silence",2,"srd"],
+    "sleep":["Sleep",1,"srd"],
+    "sleet storm":["Sleet Storm",3,"srd"],
+    "slow":["Slow",3,"srd"],
+    "spare the dying":["Spare the Dying",0,"srd"],
+    "speak with animals":["Speak with Animals",1,"srd"],
+    "speak with dead":["Speak with Dead",3,"srd"],
+    "spider climb":["Spider Climb",2,"srd"],
+    "spike growth":["Spike Growth",2,"srd"],
+    "spirit guardians":["Spirit Guardians",3,"srd"],
+    "spiritual weapon":["Spiritual Weapon",2,"srd"],
+    "steel wind strike":["Steel Wind Strike",5,"xge"],
+    "stinking cloud":["Stinking Cloud",3,"srd"],
+    "stone shape":["Stone Shape",4,"srd"],
+    "stoneskin":["Stoneskin",4,"srd"],
+    "suggestion":["Suggestion",2,"srd"],
+    "summon aberration":["Summon Aberration",4,"tce"],
+    "summon celestial":["Summon Celestial",5,"tce"],
+    "summon construct":["Summon Construct",4,"tce"],
+    "summon fey":["Summon Fey",3,"tce"],
+    "telekinesis":["Telekinesis",5,"srd"],
+    "telepathic bond":["Telepathic Bond",5,"srd"],
+    "teleportation circle":["Teleportation Circle",5,"srd"],
+    "thaumaturgy":["Thaumaturgy",0,"srd"],
+    "thorn whip":["Thorn Whip",0,"phb-2014"],
+    "thunderwave":["Thunderwave",1,"srd"],
+    "tongues":["Tongues",3,"srd"],
+    "tree stride":["Tree Stride",5,"srd"],
+    "unseen servant":["Unseen Servant",1,"srd"],
+    "vampiric touch":["Vampiric Touch",3,"srd"],
+    "vicious mockery":["Vicious Mockery",0,"srd"],
+    "vitriolic sphere":["Vitriolic Sphere",4,"xge"],
+    "wall of fire":["Wall of Fire",4,"srd"],
+    "wall of force":["Wall of Force",5,"srd"],
+    "wall of stone":["Wall of Stone",5,"srd"],
+    "warding bond":["Warding Bond",2,"srd"],
+    "water breathing":["Water Breathing",3,"srd"],
+    "water walk":["Water Walk",3,"srd"],
+    "web":["Web",2,"srd"],
+    "wind wall":["Wind Wall",3,"srd"],
+    "zone of truth":["Zone of Truth",2,"srd"]
+  }),
+  "2024": Object.freeze({
+    "acid arrow":["Acid Arrow",2,"srd"],
+    "acid splash":["Acid Splash",0,"srd"],
+    "aid":["Aid",2,"srd"],
+    "alarm":["Alarm",1,"srd"],
+    "alter self":["Alter Self",2,"srd"],
+    "animal friendship":["Animal Friendship",1,"srd"],
+    "animate dead":["Animate Dead",3,"srd"],
+    "animate objects":["Animate Objects",5,"srd"],
+    "antilife shell":["Antilife Shell",5,"srd"],
+    "arcane eye":["Arcane Eye",4,"srd"],
+    "arcane lock":["Arcane Lock",2,"srd"],
+    "armor of agathys":["Armor of Agathys",1,"phb-2024"],
+    "arms of hadar":["Arms of Hadar",1,"phb-2024"],
+    "augury":["Augury",2,"srd"],
+    "aura of life":["Aura of Life",4,"srd"],
+    "aura of purity":["Aura of Purity",4,"phb-2024"],
+    "aura of vitality":["Aura of Vitality",3,"phb-2024"],
+    "bane":["Bane",1,"srd"],
+    "banishing smite":["Banishing Smite",5,"phb-2024"],
+    "banishment":["Banishment",4,"srd"],
+    "barkskin":["Barkskin",2,"srd"],
+    "beacon of hope":["Beacon of Hope",3,"srd"],
+    "beast sense":["Beast Sense",2,"phb-2024"],
+    "bestow curse":["Bestow Curse",3,"srd"],
+    "black tentacles":["Black Tentacles",4,"srd"],
+    "bless":["Bless",1,"srd"],
+    "blight":["Blight",4,"srd"],
+    "blindness/deafness":["Blindness/Deafness",2,"srd"],
+    "blink":["Blink",3,"srd"],
+    "blur":["Blur",2,"srd"],
+    "branding smite":["Shining Smite",2,"srd"],
+    "burning hands":["Burning Hands",1,"srd"],
+    "call lightning":["Call Lightning",3,"srd"],
+    "calm emotions":["Calm Emotions",2,"srd"],
+    "charm monster":["Charm Monster",4,"srd"],
+    "charm person":["Charm Person",1,"srd"],
+    "chill touch":["Chill Touch",0,"srd"],
+    "chromatic orb":["Chromatic Orb",1,"srd"],
+    "circle of power":["Circle of Power",5,"phb-2024"],
+    "clairvoyance":["Clairvoyance",3,"srd"],
+    "cloudkill":["Cloudkill",5,"srd"],
+    "command":["Command",1,"srd"],
+    "commune":["Commune",5,"srd"],
+    "commune with nature":["Commune with Nature",5,"srd"],
+    "compelled duel":["Compelled Duel",1,"phb-2024"],
+    "comprehend languages":["Comprehend Languages",1,"srd"],
+    "compulsion":["Compulsion",4,"srd"],
+    "cone of cold":["Cone of Cold",5,"srd"],
+    "confusion":["Confusion",4,"srd"],
+    "conjure animals":["Conjure Animals",3,"srd"],
+    "conjure barrage":["Conjure Barrage",3,"phb-2024"],
+    "conjure elemental":["Conjure Elemental",5,"srd"],
+    "contagion":["Contagion",5,"srd"],
+    "control water":["Control Water",4,"srd"],
+    "counterspell":["Counterspell",3,"srd"],
+    "create food and water":["Create Food and Water",3,"srd"],
+    "creation":["Creation",5,"srd"],
+    "crusader's mantle":["Crusader's Mantle",3,"phb-2024"],
+    "cure wounds":["Cure Wounds",1,"srd"],
+    "dancing lights":["Dancing Lights",0,"srd"],
+    "darkness":["Darkness",2,"srd"],
+    "daylight":["Daylight",3,"srd"],
+    "death ward":["Death Ward",4,"srd"],
+    "destructive wave":["Destructive Wave",5,"phb-2024"],
+    "detect magic":["Detect Magic",1,"srd"],
+    "detect poison and disease":["Detect Poison and Disease",1,"srd"],
+    "detect thoughts":["Detect Thoughts",2,"srd"],
+    "dimension door":["Dimension Door",4,"srd"],
+    "disguise self":["Disguise Self",1,"srd"],
+    "dispel magic":["Dispel Magic",3,"srd"],
+    "dissonant whispers":["Dissonant Whispers",1,"srd"],
+    "divination":["Divination",4,"srd"],
+    "divine favor":["Divine Favor",1,"srd"],
+    "dominate beast":["Dominate Beast",4,"srd"],
+    "dominate person":["Dominate Person",5,"srd"],
+    "dragon's breath":["Dragon's Breath",2,"srd"],
+    "dream":["Dream",5,"srd"],
+    "druidcraft":["Druidcraft",0,"srd"],
+    "elemental weapon":["Elemental Weapon",3,"phb-2024"],
+    "enhance ability":["Enhance Ability",2,"srd"],
+    "enlarge/reduce":["Enlarge/Reduce",2,"srd"],
+    "ensnaring strike":["Ensnaring Strike",1,"srd"],
+    "entangle":["Entangle",1,"srd"],
+    "enthrall":["Enthrall",2,"srd"],
+    "fabricate":["Fabricate",4,"srd"],
+    "faerie fire":["Faerie Fire",1,"srd"],
+    "false life":["False Life",1,"srd"],
+    "fear":["Fear",3,"srd"],
+    "feather fall":["Feather Fall",1,"srd"],
+    "fire bolt":["Fire Bolt",0,"srd"],
+    "fire shield":["Fire Shield",4,"srd"],
+    "fireball":["Fireball",3,"srd"],
+    "flame blade":["Flame Blade",2,"srd"],
+    "flame strike":["Flame Strike",5,"srd"],
+    "flaming sphere":["Flaming Sphere",2,"srd"],
+    "fly":["Fly",3,"srd"],
+    "fog cloud":["Fog Cloud",1,"srd"],
+    "fount of moonlight":["Fount of Moonlight",4,"phb-2024"],
+    "freedom of movement":["Freedom of Movement",4,"srd"],
+    "gaseous form":["Gaseous Form",3,"srd"],
+    "geas":["Geas",5,"srd"],
+    "gentle repose":["Gentle Repose",2,"srd"],
+    "grasping vine":["Grasping Vine",4,"phb-2024"],
+    "greater invisibility":["Greater Invisibility",4,"srd"],
+    "greater restoration":["Greater Restoration",5,"srd"],
+    "guardian of faith":["Guardian of Faith",4,"srd"],
+    "guidance":["Guidance",0,"srd"],
+    "guiding bolt":["Guiding Bolt",1,"srd"],
+    "gust of wind":["Gust of Wind",2,"srd"],
+    "hallucinatory terrain":["Hallucinatory Terrain",4,"srd"],
+    "haste":["Haste",3,"srd"],
+    "healing word":["Healing Word",1,"srd"],
+    "heat metal":["Heat Metal",2,"srd"],
+    "hellish rebuke":["Hellish Rebuke",1,"srd"],
+    "heroism":["Heroism",1,"srd"],
+    "hex":["Hex",1,"srd"],
+    "hideous laughter":["Hideous Laughter",1,"srd"],
+    "hold monster":["Hold Monster",5,"srd"],
+    "hold person":["Hold Person",2,"srd"],
+    "hunger of hadar":["Hunger of Hadar",3,"phb-2024"],
+    "hunter's mark":["Hunter's Mark",1,"srd"],
+    "hypnotic pattern":["Hypnotic Pattern",3,"srd"],
+    "ice knife":["Ice Knife",1,"srd"],
+    "ice storm":["Ice Storm",4,"srd"],
+    "identify":["Identify",1,"srd"],
+    "insect plague":["Insect Plague",5,"srd"],
+    "invisibility":["Invisibility",2,"srd"],
+    "jump":["Jump",1,"srd"],
+    "legend lore":["Legend Lore",5,"srd"],
+    "leomund's secret chest":["Secret Chest",4,"srd"],
+    "leomund's tiny hut":["Tiny Hut",3,"srd"],
+    "lesser restoration":["Lesser Restoration",2,"srd"],
+    "light":["Light",0,"srd"],
+    "lightning bolt":["Lightning Bolt",3,"srd"],
+    "locate creature":["Locate Creature",4,"srd"],
+    "locate object":["Locate Object",2,"srd"],
+    "longstrider":["Longstrider",1,"srd"],
+    "mage armor":["Mage Armor",1,"srd"],
+    "mage hand":["Mage Hand",0,"srd"],
+    "magic circle":["Magic Circle",3,"srd"],
+    "magic missile":["Magic Missile",1,"srd"],
+    "magic mouth":["Magic Mouth",2,"srd"],
+    "magic weapon":["Magic Weapon",2,"srd"],
+    "mass cure wounds":["Mass Cure Wounds",5,"srd"],
+    "mass healing word":["Mass Healing Word",3,"srd"],
+    "meld into stone":["Meld into Stone",3,"srd"],
+    "mending":["Mending",0,"srd"],
+    "message":["Message",0,"srd"],
+    "mind sliver":["Mind Sliver",0,"phb-2024"],
+    "mind spike":["Mind Spike",2,"srd"],
+    "minor illusion":["Minor Illusion",0,"srd"],
+    "mirror image":["Mirror Image",2,"srd"],
+    "mislead":["Mislead",5,"srd"],
+    "misty step":["Misty Step",2,"srd"],
+    "modify memory":["Modify Memory",5,"srd"],
+    "moonbeam":["Moonbeam",2,"srd"],
+    "nondetection":["Nondetection",3,"srd"],
+    "nystul's magic aura":["Arcanist's Magic Aura",2,"srd"],
+    "otiluke's resilient sphere":["Resilient Sphere",4,"srd"],
+    "pass without trace":["Pass without Trace",2,"srd"],
+    "passwall":["Passwall",5,"srd"],
+    "phantasmal force":["Phantasmal Force",2,"srd"],
+    "planar binding":["Planar Binding",5,"srd"],
+    "plant growth":["Plant Growth",3,"srd"],
+    "poison spray":["Poison Spray",0,"srd"],
+    "polymorph":["Polymorph",4,"srd"],
+    "prestidigitation":["Prestidigitation",0,"srd"],
+    "protection from energy":["Protection from Energy",3,"srd"],
+    "protection from evil and good":["Protection from Evil and Good",1,"srd"],
+    "purify food and drink":["Purify Food and Drink",1,"srd"],
+    "raise dead":["Raise Dead",5,"srd"],
+    "rary's telepathic bond":["Telepathic Bond",5,"srd"],
+    "ray of enfeeblement":["Ray of Enfeeblement",2,"srd"],
+    "ray of frost":["Ray of Frost",0,"srd"],
+    "ray of sickness":["Ray of Sickness",1,"srd"],
+    "revivify":["Revivify",3,"srd"],
+    "rope trick":["Rope Trick",2,"srd"],
+    "sacred flame":["Sacred Flame",0,"srd"],
+    "sanctuary":["Sanctuary",1,"srd"],
+    "scorching ray":["Scorching Ray",2,"srd"],
+    "scrying":["Scrying",5,"srd"],
+    "searing smite":["Searing Smite",1,"srd"],
+    "see invisibility":["See Invisibility",2,"srd"],
+    "seeming":["Seeming",5,"srd"],
+    "sending":["Sending",3,"srd"],
+    "shatter":["Shatter",2,"srd"],
+    "shield":["Shield",1,"srd"],
+    "shield of faith":["Shield of Faith",1,"srd"],
+    "shining smite":["Shining Smite",2,"srd"],
+    "shocking grasp":["Shocking Grasp",0,"srd"],
+    "silence":["Silence",2,"srd"],
+    "sleep":["Sleep",1,"srd"],
+    "sleet storm":["Sleet Storm",3,"srd"],
+    "slow":["Slow",3,"srd"],
+    "spare the dying":["Spare the Dying",0,"srd"],
+    "speak with animals":["Speak with Animals",1,"srd"],
+    "speak with dead":["Speak with Dead",3,"srd"],
+    "spider climb":["Spider Climb",2,"srd"],
+    "spike growth":["Spike Growth",2,"srd"],
+    "spirit guardians":["Spirit Guardians",3,"srd"],
+    "spiritual weapon":["Spiritual Weapon",2,"srd"],
+    "starry wisp":["Starry Wisp",0,"srd"],
+    "steel wind strike":["Steel Wind Strike",5,"phb-2024"],
+    "stinking cloud":["Stinking Cloud",3,"srd"],
+    "stone shape":["Stone Shape",4,"srd"],
+    "stoneskin":["Stoneskin",4,"srd"],
+    "suggestion":["Suggestion",2,"srd"],
+    "summon aberration":["Summon Aberration",4,"phb-2024"],
+    "summon celestial":["Summon Celestial",5,"phb-2024"],
+    "summon construct":["Summon Construct",4,"phb-2024"],
+    "summon dragon":["Summon Dragon",5,"srd"],
+    "summon fey":["Summon Fey",3,"phb-2024"],
+    "telekinesis":["Telekinesis",5,"srd"],
+    "telepathic bond":["Telepathic Bond",5,"srd"],
+    "teleportation circle":["Teleportation Circle",5,"srd"],
+    "thaumaturgy":["Thaumaturgy",0,"srd"],
+    "thorn whip":["Thorn Whip",0,"phb-2024"],
+    "thunderwave":["Thunderwave",1,"srd"],
+    "tongues":["Tongues",3,"srd"],
+    "tree stride":["Tree Stride",5,"srd"],
+    "unseen servant":["Unseen Servant",1,"srd"],
+    "vampiric touch":["Vampiric Touch",3,"srd"],
+    "vicious mockery":["Vicious Mockery",0,"srd"],
+    "vitriolic sphere":["Vitriolic Sphere",4,"srd"],
+    "wall of fire":["Wall of Fire",4,"srd"],
+    "wall of force":["Wall of Force",5,"srd"],
+    "wall of stone":["Wall of Stone",5,"srd"],
+    "warding bond":["Warding Bond",2,"srd"],
+    "water breathing":["Water Breathing",3,"srd"],
+    "water walk":["Water Walk",3,"srd"],
+    "web":["Web",2,"srd"],
+    "wind wall":["Wind Wall",3,"srd"],
+    "yolande's regal presence":["Yolande's Regal Presence",5,"phb-2024"],
+    "zone of truth":["Zone of Truth",2,"srd"]
+  })
+});
+function fixedTrackContract(ed,name){
+  const key=String(name).toLowerCase().replaceAll("’","'");
+  const table=FIXED_TRACK_PRINTINGS[ed];
+  return table&&Object.hasOwn(table,key)?table[key]:null;
+}
+
 function syncGrantedSpells(c) {
   const ed = edOf(c), grants = new Map();
   if(c.highElfCantripSwap&&!isRevisedHighElf(c))delete c.highElfCantripSwap;
@@ -483,6 +961,19 @@ function syncGrantedSpells(c) {
       for(const name of names){
         if(!Object.hasOwn(FIXED_CORE_GRANT_LEVELS,name))continue;
         add({[gate]:[name]},level,source,details,FIXED_CORE_GRANT_LEVELS[name],spellOf,"srd");
+      }
+    }
+  };
+
+  const addBoundTrack = (track, level, source, details) => {
+    for(const [gate,names] of Object.entries(track||{})){
+      if(!Array.isArray(names)||+gate>level)continue;
+      for(const name of names){
+        const contract=fixedTrackContract(ed,name);
+        if(contract){
+          const [canonical,spellLevel,book]=contract;
+          add({[gate]:[canonical]},level,source,details,spellLevel,spellOf,book);
+        }else add({[gate]:[name]},level,source,details);
       }
     }
   };
@@ -551,16 +1042,16 @@ function syncGrantedSpells(c) {
     const track=SUBCLASS_SPELL_GRANTS[legacy?"2014":ed]?.[key];
     if(cls==="Barbarian"&&((legacy&&subclass==="Path of the Totem Warrior")||(!legacy&&subclass==="Path of the Wild Heart"))){
       const details=()=>({innate:true,ritualOnly:true,ab:"wis",...(legacy?{legacyRitualAbilityUnspecified:true}:{})});
-      add({3:["Beast Sense","Speak with Animals"]},lv,{...source,feature:legacy?"Spirit Seeker":"Animal Speaker"},details);
-      add({10:["Commune with Nature"]},lv,{...source,feature:legacy?"Spirit Walker":"Nature Speaker"},details);
+      addBoundTrack({3:["Beast Sense","Speak with Animals"]},lv,{...source,feature:legacy?"Spirit Seeker":"Animal Speaker"},details);
+      addBoundTrack({10:["Commune with Nature"]},lv,{...source,feature:legacy?"Spirit Walker":"Nature Speaker"},details);
     }
-    const normalize=t=>Object.fromEntries(Object.entries(t||{}).map(([l,names])=>[Math.max(+l,subclassLevel(ed,cls)),names.map(n=>subclassSpellName(ed,n))]).reduce((rows,[l,names])=>{const x=rows.find(y=>y[0]===l);if(x)x[1].push(...names);else rows.push([l,names]);return rows;},[]));
-    add(normalize(track),lv,source);
+    const normalize=t=>Object.fromEntries(Object.entries(t||{}).map(([l,names])=>[Math.max(+l,subclassLevel(ed,cls)),names.map(n=>fixedTrackContract(ed,n)?n:subclassSpellName(ed,n))]).reduce((rows,[l,names])=>{const x=rows.find(y=>y[0]===l);if(x)x[1].push(...names);else rows.push([l,names]);return rows;},[]));
+    addBoundTrack(normalize(track),lv,source);
     if(legacy){
-      add(normalize(LEGACY_EXTRA_KNOWN[key]),lv,{...source,known:true});
-      add(normalize(LEGACY_ADDITIONAL_PREPARED[key]),lv,source);
+      addBoundTrack(normalize(LEGACY_EXTRA_KNOWN[key]),lv,{...source,known:true});
+      addBoundTrack(normalize(LEGACY_ADDITIONAL_PREPARED[key]),lv,source);
     }
-    if (cls === "Artificer" && Object.hasOwn(artificer, subclass)) add(artificer[subclass], lv, source);
+    if (cls === "Artificer" && Object.hasOwn(artificer, subclass)) addBoundTrack(artificer[subclass], lv, source);
     const openTracks=entry?.openSpellTracks||[];
     const verified=new Set(openTracks.filter(track=>track.mode!=="expanded").flatMap(track=>
       track.spells.map(spell=>subclassSpellName(ed,spell.name).toLowerCase())));
@@ -607,40 +1098,40 @@ function syncGrantedSpells(c) {
       if (choice && choice !== "All" && Object.hasOwn(entry.spellTracks, choice)) add(entry.spellTracks[choice], lv, {...spellsSource, feature: choice});
     }
     if(entry?.src==="wow"&&demonHunterOwner(c)?.cls===cls){
-      add({3:["Feather Fall","Jump"]},lv,{...source,feature:"Double Jump",ab:"wis",innate:true,known:true});
-      add({11:["Counterspell"]},lv,{...source,feature:"Disrupt",ab:"wis",innate:true,known:true});
+      addBoundTrack({3:["Feather Fall","Jump"]},lv,{...source,feature:"Double Jump",ab:"wis",innate:true,known:true});
+      addBoundTrack({11:["Counterspell"]},lv,{...source,feature:"Disrupt",ab:"wis",innate:true,known:true});
     }
     if(entry?.src==="wow"&&spiritualGuardianOwner(c)?.cls===cls){
-      add({10:["Augury","Clairvoyance"]},lv,{...source,feature:"Consult the Spirits",ab:"wis",innate:true,known:true},
+      addBoundTrack({10:["Augury","Clairvoyance"]},lv,{...source,feature:"Consult the Spirits",ab:"wis",innate:true,known:true},
         ()=>({free:"consultSpirits",uses:1,recharge:"short",sharedResource:"Consult the Spirits"}));
     }
     if(cls==="Ranger"&&subclass==="Fey Wanderer"){
-      if(lv>=11)add({11:["Summon Fey"]},lv,{...source,feature:"Fey Reinforcements",known:legacy},()=>({free:subAblKey("Fey Reinforcements"),uses:1}));
-      if(lv>=15)add({15:["Misty Step"]},lv,{...source,feature:"Misty Wanderer",known:legacy},()=>({free:subAblKey("Misty Wanderer"),uses:"wisdom"}));
+      if(lv>=11)addBoundTrack({11:["Summon Fey"]},lv,{...source,feature:"Fey Reinforcements",known:legacy},()=>({free:subAblKey("Fey Reinforcements"),uses:1}));
+      if(lv>=15)addBoundTrack({15:["Misty Step"]},lv,{...source,feature:"Misty Wanderer",known:legacy},()=>({free:subAblKey("Misty Wanderer"),uses:"wisdom"}));
     }
     if(ed==="2024"&&!legacy&&cls==="Warlock"&&subclass==="Archfey Patron"){
-      add({3:["Misty Step"]},lv,{...source,feature:"Steps of the Fey"},()=>({free:subAblKey("Steps of the Fey"),uses:"charisma"}));
+      addBoundTrack({3:["Misty Step"]},lv,{...source,feature:"Steps of the Fey"},()=>({free:subAblKey("Steps of the Fey"),uses:"charisma"}));
     }
     if (cls === "Druid" && starDruidLevel(c)) {
       const unlock=subclassLevel(ed,cls);
-      add({[unlock]:["Guidance","Guiding Bolt"]},lv,{...source,feature:"Star Map",ab:"wis"},
+      addBoundTrack({[unlock]:["Guidance","Guiding Bolt"]},lv,{...source,feature:"Star Map",ab:"wis"},
         spell=>spell.l?{free:"starMapGuidingBolt",uses:ed==="2014"?"proficiency":"wisdom"}:{known:ed==="2014"});
     }
     if (cls === "Wizard" && ["School of Illusion", "Illusionist"].includes(subclass)) {
-      add({ [subclassLevel(ed, cls)]: ["Minor Illusion"] }, lv, { ...source, feature: "Improved Illusions" });
+      addBoundTrack({ [subclassLevel(ed, cls)]: ["Minor Illusion"] }, lv, { ...source, feature: "Improved Illusions" });
     }
-    if(cls==="Fighter"&&subclass==="Psi Warrior"&&lv>=18)add({18:["Telekinesis"]},lv,{...source,feature:"Telekinetic Master",ab:"int",innate:true},()=>({free:"psiMaster",uses:1}));
-    if(cls==="Ranger"&&subclass==="Drakewarden")add({3:["Thaumaturgy"]},lv,{...source,feature:"Draconic Gift",ab:"wis",innate:true,known:true});
+    if(cls==="Fighter"&&subclass==="Psi Warrior"&&lv>=18)addBoundTrack({18:["Telekinesis"]},lv,{...source,feature:"Telekinetic Master",ab:"int",innate:true},()=>({free:"psiMaster",uses:1}));
+    if(cls==="Ranger"&&subclass==="Drakewarden")addBoundTrack({3:["Thaumaturgy"]},lv,{...source,feature:"Draconic Gift",ab:"wis",innate:true,known:true});
     if(cls==="Barbarian"&&subclass==="Path of the Giant"){
       const selected=choiceOf(c,"Giant Power")[0];
       if(["Thaumaturgy","Druidcraft"].includes(selected))add({3:[selected]},lv,{...source,feature:"Giant Power",ab:"wis",innate:true,known:true});
     }
     if(ed==="2024"&&!legacy&&cls==="Bard"&&subclass==="College of Glamour"){
-      add({3:["Charm Person","Mirror Image"]},lv,{...source,feature:"Beguiling Magic"});
-      add({6:["Command"]},lv,{...source,feature:"Mantle of Majesty"});
+      addBoundTrack({3:["Charm Person","Mirror Image"]},lv,{...source,feature:"Beguiling Magic"});
+      addBoundTrack({6:["Command"]},lv,{...source,feature:"Mantle of Majesty"});
     }
     if(ed==="2024"&&!legacy&&cls==="Wizard"&&subclass==="Abjurer"&&lv>=10){
-      add({10:["Counterspell","Dispel Magic"]},lv,{...source,feature:"Spell Breaker"});
+      addBoundTrack({10:["Counterspell","Dispel Magic"]},lv,{...source,feature:"Spell Breaker"});
     }
     if(ed==="2024"&&cls==="Bard"&&subclass==="College of Lore"&&lv>=6){
       const eligible=new Set(CHOICES["Magical Discoveries"].opts(c).map(x=>x[0]));
@@ -648,14 +1139,14 @@ function syncGrantedSpells(c) {
       add({6:chosen},lv,{...source,feature:"Magical Discoveries"});
     }
     if(lv>=18&&draconicSorceryOwner(c)?.cls===cls){
-      add({18:["Summon Dragon"]},lv,{...source,feature:"Dragon Companion"},()=>({free:"dragonCompanion",uses:1}));
+      addBoundTrack({18:["Summon Dragon"]},lv,{...source,feature:"Dragon Companion"},()=>({free:"dragonCompanion",uses:1}));
     }
     if (cls === "Druid" && subclass === "Circle of the Land") {
       const tracks = ed === "2024" ? LAND_SPELL_GRANTS : LEGACY_LAND_SPELL_GRANTS;
       const land = choiceOf(c, ed === "2024" ? "Circle of the Land Spells" : "Circle Spells")[0];
       if(land&&Object.hasOwn(tracks,land)){
-        add(tracks[land],lv,{...source,feature:land});
-        if(ed==="2024"&&lv>=6)add(tracks[land],lv,{...source,feature:"Natural Recovery"},spell=>spell.l>0?{free:"landFreeCast",uses:1,sharedResource:"Natural Recovery · free circle spell"}:{});
+        addBoundTrack(tracks[land],lv,{...source,feature:land});
+        if(ed==="2024"&&lv>=6)addBoundTrack(tracks[land],lv,{...source,feature:"Natural Recovery"},spell=>spell.l>0?{free:"landFreeCast",uses:1,sharedResource:"Natural Recovery · free circle spell"}:{});
       }
     }
   }
@@ -675,7 +1166,7 @@ function syncGrantedSpells(c) {
       const [feature, ab, track] = legacy;
       const cantrip = key === "Elf|High Elf" && choiceOf(c, "High Elf Cantrip")[0];
       const spells = cantrip && CHOICES["High Elf Cantrip"].opts(c).some(([id]) => id === cantrip) ? { 1: [cantrip] } : track;
-      add(spells, level, { ...source, feature, ab, innate: true, ...(c.race==="Gith"?{psionic:true}:{}) }, spell => {
+      const legacyDetails=spell => {
         if (c.race === "Tiefling" && spell.l) return { free: "speciesSpell:2014:" + encodeURIComponent(spell.n), uses: 1, castLevel: 2 };
         if(legacyMarkChecks(c)){
           if(["Dwarf|Mark of Warding","Half-Elf|Mark of Detection"].includes(key))return {...freeCast(spell),noMaterial:true};
@@ -685,13 +1176,19 @@ function syncGrantedSpells(c) {
         if (key === "Dwarf|Duergar") return { ...freeCast(spell), noMaterial: true, blockedInSunlight: true,
           restriction: spell.n === "Enlarge/Reduce" ? "Target yourself and use Enlarge" : "Target yourself" };
         return freeCast(spell);
-      });
+      };
+      const legacySource={ ...source, feature, ab, innate: true, ...(c.race==="Gith"?{psionic:true}:{}) };
+      if(key==="Elf|High Elf")add(spells,level,legacySource,legacyDetails,0,spellOf,undefined,true);
+      else addBoundTrack(spells,level,legacySource,legacyDetails);
     }
   } else {
     const baseFeature = c.race === "Tiefling" ? "Otherworldly Presence" : c.race === "Aasimar" ? "Light Bearer" : undefined;
-    add(SPECIES_SPELL_GRANTS[c.race], level, baseFeature ? { ...species, feature: baseFeature } : species);
+    addBoundTrack(SPECIES_SPELL_GRANTS[c.race], level, baseFeature ? { ...species, feature: baseFeature } : species);
     const track = lineage && SPECIES_SPELL_GRANTS[c.race + "|" + c.sub];
-    add(isRevisedHighElf(c) ? { ...track, 1: [highElfCantrip(c)] } : track, level, subSpecies, spell => freeCast(spell, c.race === "Gnome" ? "proficiency" : 1));
+    if(isRevisedHighElf(c)){
+      add({1:[highElfCantrip(c)]},level,subSpecies,spell=>freeCast(spell),0,spellOf,undefined,true);
+      addBoundTrack({...track,1:[]},level,subSpecies,spell=>freeCast(spell));
+    }else addBoundTrack(track,level,subSpecies,spell=>freeCast(spell,c.race==="Gnome"?"proficiency":1));
   }
   if (isMultiverseGenasi(c) && Object.hasOwn(GENASI_SPELL_GRANTS, c.sub)) {
     const ability=choiceOf(c,c.sub)[0], {feature,track,noMaterial}=GENASI_SPELL_GRANTS[c.sub];
@@ -724,7 +1221,7 @@ function syncGrantedSpells(c) {
     ["mushroomfolk","Favored","Blessed Help","cha",{1:["Spare the Dying"],3:["Bless"]}]
   ]){
     if(!tomeLineage(c,id,sub))continue;
-    add(track,level,{...subSpecies,book:"toh",feature,ab,innate:true},spell=>{
+    addBoundTrack(track,level,{...subSpecies,book:"toh",feature,ab,innate:true},spell=>{
       if(!spell.l)return {};
       // Mad Fervor's restriction is shared across its non-cantrip spells.
       if(id==="derro")return {free:"tomeMadFervor",uses:1,recharge:"long",sharedResource:"Mad Fervor"};
@@ -736,11 +1233,11 @@ function syncGrantedSpells(c) {
     addFixedCore({1:["True Strike"]},level,source,()=>({}));
     addFixedCore({1:["True Strike"]},level,{...source,feature:"Calculating Insanity (bonus action)"},()=>({free:"tomeCalculatingInsanity",uses:"charisma",castingTime:"Bonus action",sharedResource:"Calculating Insanity · True Strike (bonus action)"}));
   }
-  if(lorwynSpecies(c,"rimekin"))add({1:["Ray of Frost"],3:["Ice Knife"],5:["Flame Blade"]},level,{...species,book:"lfl",feature:"Cold Fire Magic"},spell=>freeCast(spell,1,"Cold Fire Magic"));
-  if(azerothSpecies(c,"haranir"))add({1:["Druidcraft","Thorn Whip"],3:["Entangle"],5:["Spike Growth"]},level,{...species,book:"wow",feature:"Haranir Magic"},spell=>freeCast(spell,1,"Haranir Magic"));
+  if(lorwynSpecies(c,"rimekin"))addBoundTrack({1:["Ray of Frost"],3:["Ice Knife"],5:["Flame Blade"]},level,{...species,book:"lfl",feature:"Cold Fire Magic"},spell=>freeCast(spell,1,"Cold Fire Magic"));
+  if(azerothSpecies(c,"haranir"))addBoundTrack({1:["Druidcraft","Thorn Whip"],3:["Entangle"],5:["Spike Growth"]},level,{...species,book:"wow",feature:"Haranir Magic"},spell=>freeCast(spell,1,"Haranir Magic"));
   const eredar=eredarLineage(c);
   if(eredar)add(EREDAR_LINEAGES[eredar].track,level,{...species,book:"wow",feature:"Eredar Lineage"},spell=>freeCast(spell,1,"Eredar Lineage "+eredar));
-  if(revisedRavenloftSpecies(c,"hexblood"))add({1:["Disguise Self","Hex"]},level,{...species,book:"rthw",feature:"Hex Magic"},spell=>freeCast(spell,1,"Hex Magic"));
+  if(revisedRavenloftSpecies(c,"hexblood"))addBoundTrack({1:["Disguise Self","Hex"]},level,{...species,book:"rthw",feature:"Hex Magic"},spell=>freeCast(spell,1,"Hex Magic"));
   if(revisedEberronSpecies(c,"khoravar"))add({1:[feyGiftCantrip(c)]},level,{...species,feature:"Fey Gift"},()=>({}),0);
   else add(race?.alwaysPrepared, level, species);
   add(lineage?.alwaysPrepared, level, subSpecies);
@@ -788,9 +1285,12 @@ function syncGrantedSpells(c) {
     const legacyRitual = key === "Ritual Caster" && ed === "2014";
     const innate = legacyRitual || (key === "Telepathic" && ed === "2014");
     const list = choiceOf(c, "Feat spell list: " + key)[0];
-    add({ 1: [...fixed, ...selected] }, 1, { ...source, innate, ritualOnly: legacyRitual,
+    const featSource={ ...source, innate, ritualOnly: legacyRitual,
       ab: ed === "2014" && list ? featListAbility(list) : featCastingAbility(c, name), ...(legacyRitual?{ritualBook:true}:{}),
-    }, key === "Ritual Caster" ? undefined : free);
+    };
+    const featDetails=key === "Ritual Caster" ? undefined : free;
+    addBoundTrack({1:fixed},1,featSource,featDetails);
+    add({1:selected},1,featSource,featDetails);
   }
   c.prepared = c.prepared.filter(p => !p.bookGrant && p.src !== "Magic Initiate").concat([...grants.values()]);
 }
