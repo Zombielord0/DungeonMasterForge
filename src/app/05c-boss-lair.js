@@ -15,12 +15,13 @@ function bossConfig(raw) {
   for (const a of actions) if (a.requires && !objects.some(o=>o.id===a.requires)) throw Error("Unknown required object: "+a.requires);
   for(const k of clocks){for(const id of k.stopOnObjects)if(!objects.some(o=>o.id===id))throw Error("Unknown stop object: "+id);for(const id of k.stopOnClocks)if(id===k.id||!clocks.some(c=>c.id===id))throw Error("Invalid stop clock: "+id);}
   const phases = list(raw.phases, 12, (p,i) => ({id:id(p.id,i,"phase"),name:bossText(p.name,120)||"Phase",hp:bossInt(p.hp,1,99999,1),text:bossText(p.text)})).sort((a,b)=>b.hp-a.hp);
-  const powers = list(raw.powers, 30, (p,i) => ({id:id(p.id,i,"power"),name:bossText(p.name,120)||"Power",text:bossText(p.text),max:bossInt(p.max,1,99,1),reset:["turn","round","manual"].includes(p.reset)?p.reset:"manual"}));
+  const powers = list(raw.powers, 60, (p,i) => ({id:id(p.id,i,"power"),name:bossText(p.name,120)||"Power",text:bossText(p.text),max:bossInt(p.max,1,99,1),reset:["turn","round","manual"].includes(p.reset)?p.reset:"manual",recharge:p.recharge==null||p.recharge===""?0:bossInt(p.recharge,0,6,0)}));
+  const legendaryActions=list(raw.legendaryActions,40,(p,i)=>({id:id(p.id,i,"legend"),name:bossText(p.name,120)||"Legendary action",text:bossText(p.text),cost:bossInt(p.cost,1,20,1)}));
   const slots = Array.from({length:9},(_,i)=>bossInt((raw.slots||[])[i],0,30,0));
-  return { app:BOSS_SCHEMA,v:1, name:bossText(raw.name,120)||"Boss & lair", initiative:bossInt(raw.initiative,-50,100,20), repeat:raw.repeat===true, owner:bossText(raw.owner,120), mapKey:bossText(raw.mapKey,300), legendary:bossInt(raw.legendary,0,20,0), resistance:bossInt(raw.resistance,0,20,0), slots, actions, objects, clocks, phases, powers, regional:bossText(raw.regional,12000) };
+  return { app:BOSS_SCHEMA,v:1, name:bossText(raw.name,120)||"Boss & lair", initiative:bossInt(raw.initiative,-50,100,20), repeat:raw.repeat===true, owner:bossText(raw.owner,120), mapKey:bossText(raw.mapKey,300), legendary:bossInt(raw.legendary,0,20,0), resistance:bossInt(raw.resistance,0,20,0), slots, actions, objects, clocks, phases, powers, legendaryActions, regional:bossText(raw.regional,12000) };
 }
 function bossFresh(config) {
-  return {config, state:{resolved:0,pending:0,last:"",lastRound:0,used:{},effects:[],objects:Object.fromEntries(config.objects.map(o=>[o.id,{hp:o.hp,disabled:false}])),clocks:Object.fromEntries(config.clocks.map(o=>[o.id,{value:0,stopped:false}])),phases:[],powers:Object.fromEntries(config.powers.map(p=>[p.id,p.max])),legendary:config.legendary,resistance:config.resistance,slots:config.slots.slice()}};
+  return {config, state:{resolved:0,pending:0,last:"",lastRound:0,used:{},effects:[],objects:Object.fromEntries(config.objects.map(o=>[o.id,{hp:o.hp,disabled:false}])),clocks:Object.fromEntries(config.clocks.map(o=>[o.id,{value:0,stopped:false}])),phases:[],powers:Object.fromEntries(config.powers.map(p=>[p.id,p.max])),legendary:config.legendary,resistance:config.resistance,slots:config.slots.slice(),rechargeRolls:{},legendaryWindow:""}};
 }
 function bossOwner(e) { const id=e.bossKit?.config.owner; return id ? e.enemies.find(m=>m.id===id) : null; }
 function bossCanAct(e) { const b=e.bossKit, m=bossOwner(e); return !b.config.owner || !!m && m.hp>0 && !(m.conds||[]).some(c=>["incapacitated","unconscious","paralyzed","petrified","stunned"].includes(c.k)); }
@@ -55,16 +56,76 @@ function bossResolve(e,a) {
   if(a){if(!bossAvailable(e,a))throw Error("This action is unavailable.");s.used[a.id]=(s.used[a.id]||0)+1;s.last=a.id;s.lastRound=s.pending;const m=bossOwner(e);if(a.heal&&m&&m.hp>0)m.hp=Math.min(m.max,m.hp+a.heal);if(a.delay||a.duration)(s.effects||=([])).push({id:a.id,due:s.pending+(a.delay||0),end:s.pending+(a.delay||0)+(a.duration||0)});}
   s.resolved=s.pending;s.pending=0;
 }
+// Seed only explicit resource declarations; missing or summary-only mechanics are manual.
+function bossResourceSeed(mon, ed) {
+  const slots=Array(9).fill(0),powers=[],legendaryActions=[];
+  let resistance=0,legendary=0;
+  if(!mon)return {slots,powers,legendaryActions,resistance,legendary};
+  const valid=t=>typeof t==="string"&&t.trim()&&!/\b(?:placeholder|rules text (?:is )?(?:unavailable|not included|not reproduced)|see (?:the )?(?:sourcebook|book) for (?:the )?(?:full|complete) rules)\b/i.test(t);
+  const clean=t=>t.replace(/[*_]/g,"").trim();
+  const add=(name,text,max,recharge=0)=>{
+    if(!Number.isInteger(max)||max<1||max>99||powers.length>=60)return;
+    powers.push({id:"seedpower"+(powers.length+1),name,text,max,reset:"manual",recharge});
+  };
+  for(const section of ["traits","actions","bonus","reacts","legend"]){
+    for(const row of mon[section]||[]){
+      if(!Array.isArray(row)||!valid(row[0])||!valid(row[1]))continue;
+      const name=clean(row[0]),text=clean(row[1]);
+      const lr=/^Legendary Resistance\s*\((\d+)\s*\/\s*Day(?:,\s*or\s*\d+\s*\/\s*Day in Lair)?\)$/i.exec(name);
+      if(lr){resistance=+lr[1];continue;}
+      const daily=/\((\d+)\s*\/\s*Day\)$/i.exec(name);
+      const recharge=/\(Recharge\s+([2-6])(?:\s*[-–—]\s*6)?\)$/i.exec(name);
+      if(daily)add(name,text,+daily[1]);
+      if(recharge)add(name,text,1,+recharge[1]);
+      if(/^(?:Innate\s+)?Spellcasting\b/i.test(name)){
+        for(const line of text.split("\n")){
+          const l=line.replace(/^\s*[-•]\s*/,"").trim();
+          const slot=/^([1-9])(?:st|nd|rd|th)\s+level\s*\((\d+)\s+slots?\)\s*:/i.exec(l);
+          if(slot){slots[+slot[1]-1]=Math.max(slots[+slot[1]-1],Math.min(30,+slot[2]));continue;}
+          const uses=/^(\d+)\s*\/\s*day(\s+each)?\s*:\s*(.+)$/i.exec(l);
+          if(!uses)continue;
+          const spells=uses[3].split(",").map(x=>x.trim());
+          if(uses[2]){
+            // Parenthesized or otherwise ambiguous names remain for manual setup.
+            if(spells.every(x=>/^[\p{L}\p{N}][\p{L}\p{N} '’\-]*$/u.test(x)))for(const spell of spells)add(spell+" ("+uses[1]+"/day)",name+" — "+l,+uses[1]);
+          }else add(name+" ("+uses[1]+"/day pool)",l,+uses[1]);
+        }
+      }
+      if(section==="legend"){
+        const printed=/\(Costs?\s+(\d+)\s+Actions?\)$/i.exec(name);
+        if(/\bcosts?\b/i.test(name)&&!printed)continue;
+        const cost=printed?+printed[1]:1;
+        if(cost>=1&&cost<=20)legendaryActions.push({id:"seedlegend"+(legendaryActions.length+1),name,text,cost});
+      }
+    }
+  }
+  if(legendaryActions.length)legendary=Number.isInteger(mon.legN)&&mon.legN>=0?mon.legN:3;
+  return {slots,powers,legendaryActions,resistance,legendary};
+}
 function bossSeed(c, e, ownerId) {
   const m=e.enemies.find(x=>x.id===ownerId)||e.enemies.find(x=>x.boss)||e.enemies[0];
-  const f=m&&fightMonster(m,c), mon=f?.mon, stored=m&&campaignCreature(c,m.stat);
+  const f=m&&fightMonster(m,c), mon=f?.mon;
+  const entry=m&&!m.statRef&&campaignCreature(c,m.stat);
+  const stored=entry&&(!m.statEdition||entry.ed===m.statEdition)?entry:null;
   const lair=mon?.lair||stored?.lair||[], kit=mon?.bossKit||stored?.bossKit;
   if(kit) return bossConfig({...kit,owner:m.id});
-  const rules=f?.text||(mon?.traits||[]).map(x=>x.join(" ")).join("\n");
-  const slots=Array(9).fill(0); for(const match of rules.matchAll(/\b([1-9])(?:st|nd|rd|th)\s+level\s*\((\d+)\s+slots?\)/gi)) slots[+match[1]-1]=+match[2];
-  const lr=rules.match(/Legendary Resistance\s*\((\d+)\s*\/\s*Day\)/i);
-  const legendary=mon?.legend?.length||/^LEGENDARY ACTIONS$/m.test(f?.text||"") ? mon?.legN||stored?.legN||3 : 0;
-  return bossConfig({name:mon?.n||stored?.name||"Encounter mechanics",owner:m?.id||"",legendary,resistance:lr?+lr[1]:0,slots,actions:lair.map((a,i)=>({name:Array.isArray(a)?a[0]:"Lair action "+(i+1),text:Array.isArray(a)?a[1]:a})),powers:[],objects:[],clocks:[],phases:[]});
+  const incomplete=mon&&(mon.ref||mon.referenceOnly||mon.referenceSummary||mon.rulesSummary||mon.pend||(mon.src&&dmBook(mon.src)?.lic==="reference"));
+  const resources=bossResourceSeed(incomplete?null:mon,f?.ed);
+  return bossConfig({name:mon?.n||stored?.name||"Encounter mechanics",owner:m?.id||"",...resources,actions:lair.map((a,i)=>({name:Array.isArray(a)?a[0]:"Lair action "+(i+1),text:Array.isArray(a)?a[1]:a})),objects:[],clocks:[],phases:[],regional:!incomplete&&typeof mon?.regional==="string"?mon.regional:""});
+}
+function bossLegendaryWindow(e){return (e.round||0)+":"+String(e.turn||"");}
+function bossLegendaryAvailable(e,p){
+  const b=e.bossKit;
+  return !!b&&!!p&&e.round>0&&!!e.turn&&e.turn!==b.config.owner&&bossCanAct(e)&&b.state.legendary>=p.cost&&b.state.legendaryWindow!==bossLegendaryWindow(e);
+}
+function bossTryRecharge(e,p,roll){
+  const b=e.bossKit;
+  if(!b||!p||!p.recharge||!b.config.owner||e.turn!==b.config.owner||!(e.round>0)||!bossCanAct(e)||b.state.powers[p.id]!==0||!Number.isInteger(roll)||roll<1||roll>6)return false;
+  const key=bossLegendaryWindow(e),log=b.state.rechargeRolls||={};
+  if(log[p.id]===key)return false;
+  log[p.id]=key;
+  if(roll>=p.recharge)b.state.powers[p.id]=p.max;
+  return true;
 }
 function bossButton(action,label,id="",disabled=false) { return '<button type="button" class="btn sm" data-boss="'+esc(action)+'" data-bid="'+esc(id)+'" '+(disabled?'disabled':'')+'>'+esc(label)+'</button>'; }
 function bossPanel(c,e) {
@@ -77,10 +138,14 @@ function bossPanel(c,e) {
   for(const a of cfg.actions) h+='<details><summary>'+esc(a.name)+(bossAvailable(e,a)?'':' · unavailable')+'</summary>'+txt(a.text)+btn("action","Use",a.id,!s.pending||!bossAvailable(e,a))+'</details>';
   if(s.pending)h+=btn("skip","Skip lair turn");
   if(cfg.legendary||cfg.resistance||cfg.slots.some(Boolean)||cfg.powers.length) h+='<h4>Boss resources</h4>';
-  if(cfg.legendary)h+=row('Legendary actions '+s.legendary+'/'+cfg.legendary,btn("legend","Spend 1","",!s.legendary||!bossCanAct(e)||e.turn===cfg.owner)+btn("legend2","Spend 2","",s.legendary<2||!bossCanAct(e)||e.turn===cfg.owner));
+  if(cfg.legendary){
+    const named=cfg.legendaryActions||[];
+    h+=row('Legendary actions '+s.legendary+'/'+cfg.legendary,named.length?"":btn("legend","Spend 1","",!s.legendary||!bossCanAct(e)||e.turn===cfg.owner)+btn("legend2","Spend 2","",s.legendary<2||!bossCanAct(e)||e.turn===cfg.owner));
+    for(const p of named)h+='<details><summary>'+esc(p.name)+' · cost '+p.cost+'</summary>'+txt(p.text)+btn("legendNamed","Use at end of another turn",p.id,!bossLegendaryAvailable(e,p))+'</details>';
+  }
   if(cfg.resistance)h+=row('Legendary resistance '+s.resistance+'/'+cfg.resistance,btn("resist","Use","",!s.resistance||!m||m.hp<=0));
   cfg.slots.forEach((n,i)=>{if(n)h+=row('Spell level '+(i+1)+' · '+s.slots[i]+'/'+n,btn("slot","Spend",String(i),!s.slots[i]||!bossCanAct(e))+btn("slotBack","Restore",String(i),s.slots[i]>=n));});
-  for(const p of cfg.powers)h+='<details><summary>'+esc(p.name)+' · '+s.powers[p.id]+'/'+p.max+'</summary>'+txt(p.text)+btn("power","Spend",p.id,!s.powers[p.id]||!bossCanAct(e))+btn("powerBack","Restore",p.id,s.powers[p.id]>=p.max)+'</details>';
+  for(const p of cfg.powers)h+='<details><summary>'+esc(p.name)+' · '+s.powers[p.id]+'/'+p.max+'</summary>'+txt(p.text)+btn("power","Spend",p.id,!s.powers[p.id]||!bossCanAct(e))+btn("powerBack","Restore",p.id,s.powers[p.id]>=p.max)+(p.recharge?btn("recharge","Roll recharge d6",p.id,s.powers[p.id]!==0||!cfg.owner||e.turn!==cfg.owner||!e.round||!bossCanAct(e)||s.rechargeRolls?.[p.id]===bossLegendaryWindow(e)):"")+'</details>';
   if(cfg.objects.length)h+='<h4>Environmental objects</h4>';
   for(const o of cfg.objects){const v=s.objects[o.id];h+='<details><summary>'+esc(o.name)+' · '+(v.hp===0?'Destroyed':v.disabled?'Disabled':v.hp+'/'+o.hp+' HP')+'</summary>'+txt('AC '+o.ac+' · damage threshold '+o.threshold+(o.dc?' · sabotage DC '+o.dc:'')+(o.immunities?' · immune: '+o.immunities:'')+'\n'+o.text)+'<label>Damage <input type="number" min="0" max="9999" data-boss-damage="'+esc(o.id)+'" value="10"></label>'+btn("damage","Damage",o.id,!v.hp)+btn("disable",v.disabled?'Re-enable':'Disable',o.id,!v.hp)+'</details>';}
   if(cfg.clocks.length)h+='<h4>Objectives &amp; clocks</h4>';
@@ -96,7 +161,8 @@ const BOSS_EDIT_FIELDS={
   objects:[["id","ID"],["name","Name"],["ac","AC","number"],["hp","HP","number"],["threshold","Damage threshold","number"],["dc","Sabotage DC","number"],["immunities","Damage immunities"],["text","Rules / location","long"],["x","Marker column (0-based)","number"],["y","Marker row (0-based)","number"],["visible","Show marker to players","check"],["publicLabel","Player label"]],
   clocks:[["id","ID"],["name","Name"],["max","Steps","number"],["auto","Advance at round end","check"],["stopOnObjects","Stop if object disabled/destroyed (comma-separated IDs)","array"],["stopOnClocks","Stop if clock completes (comma-separated IDs)","array"],["text","Outcome / rules","long"],["visible","Show clock to players","check"],["publicLabel","Player label"]],
   phases:[["id","ID"],["name","Name"],["hp","Trigger HP","number"],["text","Phase rules","long"]],
-  powers:[["id","ID"],["name","Name"],["max","Uses","number"],["reset","Reset: turn, round or manual"],["text","Rules / recharge","long"]]
+  powers:[["id","ID"],["name","Name"],["max","Uses","number"],["reset","Reset: turn, round or manual"],["recharge","Recharge d6 threshold (0 = manual)","number"],["text","Rules / recharge","long"]],
+  legendaryActions:[["id","ID"],["name","Name"],["cost","Action cost","number"],["text","Rules","long"]]
 };
 function bossEditField(key,label,type,value){
   const attr=' data-boss-field="'+esc(key)+'"';
@@ -107,9 +173,9 @@ function bossEditHTML(cfg){
   const field=(key,label,type)=>bossEditField(key,label,type,cfg[key]);
   let h='<div class="boss-edit-grid">'+field("name","Encounter name")+field("initiative","Lair initiative","number")+field("repeat","Allow consecutive repeat","check")+field("legendary","Legendary actions","number")+field("resistance","Legendary resistance","number")+'</div><details><summary>Spell slots</summary><div class="boss-edit-grid">'+cfg.slots.map((n,i)=>bossEditField("slots."+i,"Level "+(i+1),"number",n)).join("")+'</div></details>';
   for(const [list,fields] of Object.entries(BOSS_EDIT_FIELDS)){
-    h+='<details open><summary>'+esc(list[0].toUpperCase()+list.slice(1))+' ('+cfg[list].length+')</summary>';
-    cfg[list].forEach((x,i)=>{h+='<details><summary>'+esc(x.name||"New entry")+'</summary><div class="boss-edit-grid">'+fields.map(([k,label,type])=>bossEditField(list+"."+i+"."+k,label,type,x[k])).join("")+'</div>'+bossButton("delEntry","Remove",list+"."+i)+'</details>';});
-    h+=bossButton("addEntry","Add "+({actions:"action",objects:"object",clocks:"clock",phases:"phase",powers:"power"}[list]),list)+'</details>';
+    h+='<details open><summary>'+esc(list[0].toUpperCase()+list.slice(1))+' ('+(cfg[list]||[]).length+')</summary>';
+    (cfg[list]||[]).forEach((x,i)=>{h+='<details><summary>'+esc(x.name||"New entry")+'</summary><div class="boss-edit-grid">'+fields.map(([k,label,type])=>bossEditField(list+"."+i+"."+k,label,type,x[k])).join("")+'</div>'+bossButton("delEntry","Remove",list+"."+i)+'</details>';});
+    h+=bossButton("addEntry","Add "+({actions:"action",objects:"object",clocks:"clock",phases:"phase",powers:"power",legendaryActions:"legendary action"}[list]),list)+'</details>';
   }
   return h+field("regional","Regional effects / notes","long");
 }
@@ -126,7 +192,7 @@ function bossEditor(c,e,ownerId) {
     try{
       if(a==="cancelConfig"){d.close();return;}
       if(a==="applyJSON"){apply(JSON.parse(json.value));return;}
-      if(a==="addEntry"&&BOSS_EDIT_FIELDS[id]){const k=uid("boss");const defaults={actions:{id:k,name:"New action",text:"",requires:"",uses:0,heal:0,delay:0,duration:0,x:null,y:null,radius:0,visible:false,publicLabel:""},objects:{id:k,name:"New object",ac:15,hp:30,threshold:0,dc:0,immunities:"",text:"",x:null,y:null,radius:0,visible:false,publicLabel:""},clocks:{id:k,name:"New clock",max:6,auto:true,stopOnObjects:[],stopOnClocks:[],text:"",visible:false,publicLabel:""},phases:{id:k,name:"New phase",hp:50,text:""},powers:{id:k,name:"New power",max:1,reset:"manual",text:""}};draft[id].push(defaults[id]);refresh();return;}
+      if(a==="addEntry"&&BOSS_EDIT_FIELDS[id]){const k=uid("boss");const defaults={actions:{id:k,name:"New action",text:"",requires:"",uses:0,heal:0,delay:0,duration:0,x:null,y:null,radius:0,visible:false,publicLabel:""},objects:{id:k,name:"New object",ac:15,hp:30,threshold:0,dc:0,immunities:"",text:"",x:null,y:null,radius:0,visible:false,publicLabel:""},clocks:{id:k,name:"New clock",max:6,auto:true,stopOnObjects:[],stopOnClocks:[],text:"",visible:false,publicLabel:""},phases:{id:k,name:"New phase",hp:50,text:""},powers:{id:k,name:"New power",max:1,reset:"manual",recharge:0,text:""},legendaryActions:{id:k,name:"New legendary action",cost:1,text:""}};draft[id].push(defaults[id]);refresh();return;}
       if(a==="delEntry"){const [list,i]=id.split(".");if(BOSS_EDIT_FIELDS[list]){draft[list].splice(+i,1);refresh();}return;}
       if(a!=="saveConfig")return;
       if(curCamp()?.id!==c.id||findEnc(c,e.id)!==e)throw Error("Encounter changed; reopen the editor.");
@@ -147,7 +213,9 @@ document.addEventListener("click",ev=>{
   try{
     if(a==="action"){const act=cfg.actions.find(x=>x.id===id);if(!act)return;bossResolve(e,act);}
     else if(a==="skip")bossResolve(e,null);
-    else if(a==="legend"||a==="legend2"){const n=a==="legend"?1:2;if(!bossCanAct(e)||s.legendary<n||e.turn===cfg.owner)return;s.legendary-=n;}
+    else if(a==="legend"||a==="legend2"){const n=a==="legend"?1:2;if((cfg.legendaryActions||[]).length||!bossCanAct(e)||s.legendary<n||e.turn===cfg.owner)return;s.legendary-=n;}
+    else if(a==="legendNamed"){const act=(cfg.legendaryActions||[]).find(x=>x.id===id);if(!bossLegendaryAvailable(e,act))return;s.legendary-=act.cost;s.legendaryWindow=bossLegendaryWindow(e);}
+    else if(a==="recharge"){const roll=1+Math.floor(Math.random()*6);if(!bossTryRecharge(e,p,roll))return;toast(p.name+": rolled "+roll+(roll>=p.recharge?" — recharged":" — unavailable"));}
     else if(a==="resist"&&s.resistance>0)s.resistance--;
     else if(a==="slot"&&s.slots[+id]>0&&bossCanAct(e))s.slots[+id]--;
     else if(a==="slotBack"&&s.slots[+id]<cfg.slots[+id])s.slots[+id]++;
@@ -159,7 +227,7 @@ document.addEventListener("click",ev=>{
     else if(a==="clockMinus"&&k)cl.value=Math.max(0,cl.value-1);
     else if(a==="clockStop"&&k)cl.stopped=!cl.stopped;
     else return;
-    bossDependencies(e);combatRecord(e,before,"Boss: "+(cfg.actions.find(x=>x.id===id)?.name||o?.name||k?.name||p?.name||a));Store.save(c);rerenderEnc(c,e);
+    bossDependencies(e);combatRecord(e,before,"Boss: "+(cfg.actions.find(x=>x.id===id)?.name||o?.name||k?.name||p?.name||(cfg.legendaryActions||[]).find(x=>x.id===id)?.name||a));Store.save(c);rerenderEnc(c,e);
   }catch(err){toast(err.message);}
 });
 
