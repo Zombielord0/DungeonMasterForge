@@ -898,6 +898,7 @@ function castGo() {
   if(how==="freeContactPatron"&&sp.n==="Contact Other Plane")notes.push("Contact your patron; the spell’s saving throw automatically succeeds.");
   const subclassCast=summonSubclassCast(c,sp,ed);
   if(subclassCast)notes.push(`${subclassCast.feature}: no material component required.`);
+  const tracksConcentration=!!sp.co&&!K.noConcentration&&!(subclassCast&&$("#"+subclassCast.control)?.checked);
   if(K.noConcentration)notes.push("Track this non-concentration effect's expiry manually; existing concentration is preserved.");
   else if(subclassCast&&$("#"+subclassCast.control)?.checked)notes.push("Duration 1 minute without concentration; track expiry manually.");
   else if (sp.co) { const ended = concStart(c, sp.n); if (ended) notes.push(ended); notes.push(`Concentrating on ${sp.n}.`); }
@@ -911,7 +912,7 @@ function castGo() {
   if(elemental)notes.push("Elemental Adept: treat 1s as 2 for this typed damage; ignore resistance to this type, not immunity. Confirm the target's damage modifiers manually.");
   const summoned = spellManualResolution(sp) ? "" : summonSpiritHTML(sp, ed, slot, K);
   if (summoned) {
-    actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p>${esc(notes.join(" "))}</p>${summoned}<button class="btn" type="button" data-actclose>Close</button>`);
+    actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p>${esc(notes.join(" "))}</p>${summoned}${summonTrackHTML(c,sp,ed,slot,tracksConcentration?c.conc?.since:null)}<button class="btn" type="button" data-actclose>Close</button>`);
     return;
   }
   if (spellManualResolution(sp) || K.restriction) {
