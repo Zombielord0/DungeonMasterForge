@@ -3713,25 +3713,29 @@
           "name": "Gliding Wings",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46329794658 (14a0ea7), 54/54; browser regression audits: fall distance calculation and eligibility; table adjudication and primary source verification outstanding."
         },
         {
           "name": "Natural Weaponry",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46329794658 (14a0ea7), 54/54; browser regression audits: Shove DC and natural-form availability; table adjudication and primary source verification outstanding."
         },
         {
           "name": "Visage",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46329794658 (14a0ea7), 54/54; browser regression audits: form persistence and unchanged size and scores; table adjudication and primary source verification outstanding."
         },
         {
           "name": "Draconic Flight",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46329794658 (14a0ea7), 54/54; browser regression audits: level gate, scaling, expiration, rest recovery and form restrictions; table adjudication and primary source verification outstanding."
         }
       ]
     },
@@ -4070,7 +4074,8 @@
           "name": "Shape Self",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46329794658 (14a0ea7), 54/54; browser regression audits: form transition, save/load and unchanged scores/size; table adjudication and primary source verification outstanding."
         },
         {
           "name": "Darkvision",
@@ -4083,13 +4088,15 @@
           "name": "Delightful Imitator",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46329794658 (14a0ea7), 54/54; browser regression audits: skill choice, proficiency and removal; table adjudication and primary source verification outstanding."
         },
         {
           "name": "Unpredictable Movement",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46329794658 (14a0ea7), 54/54; browser regression audits: half-speed initiative movement and disadvantage exclusion; table adjudication and primary source verification outstanding."
         }
       ]
     },
@@ -4260,7 +4267,8 @@
           "name": "Cold Fire Magic",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46329794658 (14a0ea7), 54/54; browser regression audits: level-based spell grants, separate resources, chosen casting ability, cold blade damage, concentration and rest cleanup; table adjudication and primary source verification outstanding."
         },
         {
           "name": "Cold Resistance",
