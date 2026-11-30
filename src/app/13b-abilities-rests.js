@@ -3831,6 +3831,7 @@ function beastForm(id) {
 const AB_KEY = { str: "Str", dex: "Dex", con: "Con", int: "Int", wis: "Wis", cha: "Cha" };
 // a monster's saving throw bonus from its stat block (by its stat name), or null when the app doesn't know it
 function foeSaveBonus(m, ab, ed, campaign) {
+  if(m.summoned)return encounterAllySaveBonus(m,campaign,ab);
   bsLoad();
   const edition=m.statEdition||ed;
   let sb;
