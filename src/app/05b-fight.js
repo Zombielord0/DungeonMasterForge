@@ -433,8 +433,9 @@ function fightNowHTML(c, e, w) {
   if (w.t === "foe") {
     const f = fightMonster(w.m, c);
     if(w.m.summoned){
-      const s=w.m.summoned;
-      body=`<p>${esc(s.spell)} · ${esc(s.edition)} rules · slot ${esc(s.slot)} · AC ${esc(w.m.ac)} · HP ${esc(w.m.hp)}/${esc(w.m.max)}. Acts after its owner. Resolve the complete spell stat block and attack/defense rules manually.</p><button type="button" class="btn sm" data-ea="summonEnd" data-eid="${esc(e.id)}" data-mid="${esc(w.id)}">End summon</button>`;
+      const s=w.m.summoned, stats=s.stats;
+      const rollBtn=(kind,label)=>`<button type="button" class="btn sm" data-ea="summonRoll" data-summon-roll="${kind}" data-eid="${esc(e.id)}" data-mid="${esc(w.id)}">${label}</button>`;
+      body=`<p>${esc(s.spell)} · ${esc(s.edition)} rules · slot ${esc(s.slot)} · AC ${esc(w.m.ac)} · HP ${esc(w.m.hp)}/${esc(w.m.max)}. Acts after its owner. Resolve the complete spell stat block and conditional effects manually.</p>${stats?`<p>Multiattack: ${esc(stats.attacks)} · Spell attack ${stats.attackBonus==null?"—":sgn(stats.attackBonus)} · Save DC ${stats.dc??"—"}</p>${stats.attackBonus!=null?rollBtn("attack","Roll spell attack"):""}${stats.rendDamage?rollBtn("rend","Roll Rend damage"):""}${stats.breathDamage?rollBtn("breath","Roll Breath damage"):""}<p class="hint">Rolls only. Confirm action availability, targets, damage type, saves and effects manually.</p>`:""}<button type="button" class="btn sm" data-ea="summonEnd" data-eid="${esc(e.id)}" data-mid="${esc(w.id)}">End summon</button>`;
     }else if(w.m.fungal){
       const button=(action,label)=>`<button type="button" class="btn sm" data-ea="${action}" data-eid="${esc(e.id)}" data-mid="${esc(w.id)}">${label}</button>`;
       body=`<p>Follows its owner’s turn. It obeys mental commands and can only take the Attack action to make one melee attack. If eligible, resolve Undead Fortitude and adjust HP after the save.</p>
