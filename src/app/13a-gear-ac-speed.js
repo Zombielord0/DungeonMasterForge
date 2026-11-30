@@ -519,7 +519,10 @@ function pcAttacks(c) {
     out.push({name:"Arcane Propulsion gauntlet",iid:propulsion.id,hit:m[ab]+c.prof,die:"1d8",mod:m[ab],type:"force",prof:true,melee:true,thrown:true,ab,altNote:"Requires an empty hand. Thrown 20/60 ft, returns after the attack."});
   }
   if (c.cls === "Monk") { const wm = Math.max(m.str, m.dex); out.push({ name: "Unarmed strike", hit: wm + c.prof, die: "1d" + maDie(c), mod: wm, type: "bludgeoning", prof: true, melee: true, unarmed: true, ab: m.dex > m.str ? "dex" : "str" }); }
-  else if (!out.length||revisedRavenloftSpecies(c,"lupin")) out.push({ name: "Unarmed strike", hit: m.str + c.prof, die: "", mod: 1 + m.str, type: "bludgeoning", prof: true, melee: true, unarmed: true, ab: "str" });
+  else if (!out.length||revisedRavenloftSpecies(c,"lupin")||featTaken(c,"Tavern Brawler")) {
+    const brawler=featTaken(c,"Tavern Brawler");
+    out.push({ name:"Unarmed strike",hit:m.str+c.prof,die:brawler?"1d4":"",mod:brawler?m.str:1+m.str,type:"bludgeoning",prof:true,melee:true,unarmed:true,ab:"str" });
+  }
   if(revisedRavenloftSpecies(c,"lupin"))for(const strike of out.filter(x=>x.unarmed)){strike.type="slashing";strike.altNote="Feral Pounce: once per turn on an Attack-action hit, damage and Shove.";}
   if(revisedRavenloftSpecies(c,"dhampir")){
     const ab=c.cls==="Monk"&&m.dex>m.str?"dex":"str";

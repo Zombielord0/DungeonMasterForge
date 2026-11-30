@@ -1585,6 +1585,10 @@ function pcAbilities(c) {
     } else if (feat === "Mage Slayer" && ed === "2024") {
       add("Guarded Mind", "On a failed save", "Turn a failed Intelligence, Wisdom, or Charisma saving throw into a success.", "featGuardedMind", "Feat · Mage Slayer");
     }
+    if(feat==="Savage Attacker"&&c.originSavageUsed)add("Reset Savage Attacker turn","Next turn","Confirm a new turn to reset the once-per-turn limit.",null,"Feat");
+    if(feat==="Tavern Brawler"&&ed==="2024"&&!c.originBrawlerPushUsed)add("Tavern Brawler push","On unarmed hit","Confirm damage from an unarmed strike in your Attack action on your turn; push that target 5 ft. Once per turn.",null,"Feat");
+    if(feat==="Tavern Brawler"&&ed==="2024"&&c.originBrawlerPushUsed)add("Reset Tavern Brawler turn","Next turn","Confirm a new turn.",null,"Feat");
+    if(feat==="Lucky"&&ed==="2024"&&c.originLuckyNext)add("Cancel Lucky roll","Before roll","Cancel the queued advantage without spending a Luck point.",null,"Feat");
     const text = featDesc("Feat: " + feat, c);
     if (text) add(feat === "Lucky" ? "Lucky (feat)" : feat, feat === "Lucky" ? "On a roll" : "Feat", text, feat === "Lucky" ? "luckfeat" : null);
   }
@@ -2415,6 +2419,17 @@ function tomeBiteAttack(c,label){
   return "Bite attack: "+(result.fail?"automatic failure":result.total)+". Resolve the attack against the target's AC, then use the Bite damage roll on the sheet.";
 }
 const ACT = {
+  "Reset Savage Attacker turn":{kind:"instant",choices:[["confirm","Confirm a new turn"]],use:c=>{delete c.originSavageUsed;return "Savage Attacker reset."}},
+  "Tavern Brawler push":{kind:"instant",choices:[["confirm","Confirm qualifying unarmed hit on your turn"]],use:c=>{c.originBrawlerPushUsed=true;return "Push the target 5 feet away; resolve position at the table."}},
+  "Reset Tavern Brawler turn":{kind:"instant",choices:[["confirm","Confirm a new turn"]],use:c=>{delete c.originBrawlerPushUsed;return "Tavern Brawler reset."}},
+  "Lucky (feat)":{kind:"instant",noCost:true,choices:c=>edOf(c)==="2024"?[["next","Queue advantage on your next D20 Test"],["incoming","Impose disadvantage on an incoming attack"]]:[["legacy","Spend a 2014 luck point (resolve additional d20 manually)"]],use:(c,ch)=>{
+    const r=pcResources(c).find(r=>r.key==="luckfeat");if(!r||resLeft(c,r)<1)return "No Luck points remaining.";
+    if(ch==="next"){c.originLuckyNext=true;return "Lucky queued; one point will be spent on the next eligible roll.";}
+    c.used||={};c.used[r.key]=(+c.used[r.key]||0)+1;
+    return ch==="incoming"?"Luck point spent; resolve incoming attack with disadvantage.":"Luck point spent; roll the additional d20 and choose the applicable result at the table.";
+  }},
+  "Cancel Lucky roll":{kind:"instant",use:c=>{delete c.originLuckyNext;return "Queued Lucky cancelled."}},
+
   "Bouncy":{kind:"instant",dialog:c=>wowDamageDialog(c,"fall")},
 
   "Quaking Palm":{kind:"instant",choices:[["hit","Confirm melee hit on your turn"]],use:()=>"Your movement does not provoke opportunity attacks from that creature until this turn ends."},

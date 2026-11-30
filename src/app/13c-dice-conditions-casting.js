@@ -140,10 +140,17 @@ function skillCheckD20Floor(c,kind,skill,raw,proficient=false) {
     &&(proficient||(c.skills||[]).some(s=>s.s===skill&&(s.p||s.x)));
   return qualifies?Math.max(10,raw):raw;
 }
+function originLuckySpend(c,kind){
+  if(edOf(c)!=="2024"||!featTaken(c,"Lucky")||!c.originLuckyNext||!["attack","check","save","init"].includes(kind))return false;
+  delete c.originLuckyNext;const r=pcResources(c).find(r=>r.key==="luckfeat");
+  if(!r||resLeft(c,r)<1)return false;
+  c.used||={};c.used[r.key]=(+c.used[r.key]||0)+1;return true;
+}
 function rollD20(c, label, bonus, kind, ab, o = {}) {
   const S = rollState(c, kind, ab, o);
   if (ROLL.mode === "adv") S.adv.push("chosen"); if (ROLL.mode === "dis") S.dis.push("chosen");
   ROLL.mode = "normal";
+  if(!S.fail&&originLuckySpend(c,kind)){S.adv.push("Lucky (feat)");}
   const mode = S.adv.length && !S.dis.length ? "adv" : S.dis.length && !S.adv.length ? "dis" : "normal";
   if (S.fail) { rollLog(c, { label, total: "Fail", note: `automatically fails (${S.fail})`, fail: true }); toast(`${label}: automatically fails (${S.fail})`); return { fail: true }; }
   const dice = mode === "normal" ? [d20()] : [d20(), d20()];
@@ -171,10 +178,29 @@ function rollD20(c, label, bonus, kind, ab, o = {}) {
   return { total, keep, crit, fumble, mode, ...(lorwynMove?{lorwynMove}:{}) };
 }
 // damage: "1d8+3", "4", plus extra dice like "1d6 force vs marked"; a critical hit doubles every die
-function rollDamage(c, label, a, crit) {
+function savageAttackerEligible(c,a){
+  return featTaken(c,"Savage Attacker")&&!c.originSavageUsed&&!a.unarmed&&!a.save&&!!a.iid&&/^\d*d\d+/.test(a.dmg||"")&&(edOf(c)==="2024"||a.melee);
+}
+function originDamageDice(expr,rerollOne=false,rng=Math.random){
+  const m=String(expr).match(/^(\d*)d(\d+)([+-]\d+)?$/);
+  if(!m)return {total:+expr||0,text:String(expr)};
+  const n=+(m[1]||1),sides=+m[2],modifier=+(m[3]||0);
+  const original=Array.from({length:n},()=>1+Math.floor(rng()*sides)),dice=original.map(v=>rerollOne&&v===1?1+Math.floor(rng()*sides):v);
+  return {total:dice.reduce((sum,v)=>sum+v,modifier),text:expr+": "+dice.join(" + ")+(modifier?" "+sgn(modifier):"")+(rerollOne&&original.includes(1)?" (rerolled original 1s once)":"")};
+}
+function originSavageRoll(expr,rng=Math.random){
+  const first=originDamageDice(expr,false,rng),second=originDamageDice(expr,false,rng);
+  return {first,second,total:Math.max(first.total,second.total)};
+}
+function rollDamage(c, label, a, crit, useSavage=false) {
   const parts = [String(a.dmg), ...(a.extra || []).map(x => (String(x).match(/^\+?\s*(\d+d\d+|\d+)/) || [])[1]).filter(Boolean)];
   let total = 0; const txt = [];
-  parts.forEach(p => { const mm = p.replace(/\s+/g, "").match(/^(\d*)d(\d+)([+-]\d+)?$/); if (mm) { const r = rollDice(`${(+mm[1] || 1) * (crit ? 2 : 1)}d${mm[2]}${mm[3] || ""}`); total += r.total; txt.push(r.text.split(": ").slice(1).join(": ") || r.text); } else if (+p) { total += +p; txt.push(String(+p)); } });
+  if(useSavage&&!savageAttackerEligible(c,a)){toast("Savage Attacker is unavailable for this damage roll.");return null;}
+  parts.forEach((p,index) => { const mm=p.replace(/\s+/g,"").match(/^(\d*)d(\d+)([+-]\d+)?$/);if(mm){
+    const expr=`${(+mm[1]||1)*(crit?2:1)}d${mm[2]}${mm[3]||""}`;
+    if(index===0&&useSavage){const r=originSavageRoll(expr);c.originSavageUsed=true;total+=r.total;txt.push("Savage Attacker: "+r.first.total+" or "+r.second.total+" (higher selected; choose lower at table if desired)");}
+    else {const r=index===0&&edOf(c)==="2024"&&featTaken(c,"Tavern Brawler")&&a.unarmed?originDamageDice(expr,true):rollDice(expr);total+=r.total;txt.push(r.text.split(": ").slice(1).join(": ")||r.text);}
+  }else if(+p){total+=+p;txt.push(String(+p));}});
   const savage=crit&&edOf(c)==="2014"&&c.race==="Half-Orc"&&a.iid&&a.melee&&c.traits?.includes("Savage Attacks")
     &&String(a.dmg).match(/^\d*d(\d+)/);
   if(savage){
