@@ -338,7 +338,7 @@ function featCastingAbility(c, name) {
 
 const grantedSpellStatus = (level, sources) => !level ? "Granted cantrip"
   : sources.some(g => !g.innate && !g.known) ? "Always prepared"
-  : sources.some(g => g.known) ? "Granted spell" : sources.every(g => g.ritualOnly) ? "Ritual spell" : "Innate spell";
+  : sources.every(g => g.ritualOnly) ? "Ritual spell" : sources.some(g => g.known) ? "Granted spell" : "Innate spell";
 const spellKey = (ed, name) => ed + "|" + name;
 function spellPreparationSources(c, name, ed = edOf(c)) {
   return c.prepared?.find(p => p.bookGrant && p.n === name && p.ed === ed)?.sources || [];
@@ -442,6 +442,10 @@ function syncGrantedSpells(c) {
         const cantrips=pactTomeSelections(c,0),rituals=ed==="2024"?pactTomeSelections(c,1):[];
         add({1:[...cantrips,...rituals]},lv,{...classSource,feature:"Pact of the Tome"},()=>({known:ed==="2014"}));
       }
+      if(ancientSecretsActive(c)){
+        const rituals=[...ritualBookSelections(c,"ancient"),...ritualBookSelections(c,"ancient",true)];
+        add({1:rituals},lv,{...classSource,feature:"Book of Ancient Secrets"},()=>({innate:true,ritualOnly:true,known:true,ab:"cha",ritualBook:true}));
+      }
       // At-will spells without self-target or special-use caveats. Others remain manual.
       const atWill={mask:"Disguise Self",misty:"Silent Image",grave:"Speak with Dead",visions:"Arcane Eye",sight:"Detect Magic",beast:"Speak with Animals",myriad:"Alter Self",armor:"Mage Armor",vigor:"False Life",ascend:"Levitate",leap:"Jump",...(ed==="2024"?{shadows:"Invisibility"}:{})};
       if(hasChoice(c,"Eldritch Invocations","depths")){
@@ -479,6 +483,11 @@ function syncGrantedSpells(c) {
     const artificer = ed === "2024" ? REVISED_ARTIFICER_SPELL_GRANTS : ARTIFICER_SPELL_GRANTS;
     const legacy=ed==="2014"||entry?.compatibility===true,key=cls+"|"+subclass;
     const track=SUBCLASS_SPELL_GRANTS[legacy?"2014":ed]?.[key];
+    if(cls==="Barbarian"&&((legacy&&subclass==="Path of the Totem Warrior")||(!legacy&&subclass==="Path of the Wild Heart"))){
+      const details=()=>({innate:true,ritualOnly:true,ab:"wis",...(legacy?{legacyRitualAbilityUnspecified:true}:{})});
+      add({3:["Beast Sense","Speak with Animals"]},lv,{...source,feature:legacy?"Spirit Seeker":"Animal Speaker"},details);
+      add({10:["Commune with Nature"]},lv,{...source,feature:legacy?"Spirit Walker":"Nature Speaker"},details);
+    }
     const normalize=t=>Object.fromEntries(Object.entries(t||{}).map(([l,names])=>[Math.max(+l,subclassLevel(ed,cls)),names.map(n=>subclassSpellName(ed,n))]).reduce((rows,[l,names])=>{const x=rows.find(y=>y[0]===l);if(x)x[1].push(...names);else rows.push([l,names]);return rows;},[]));
     add(normalize(track),lv,source);
     if(legacy){
@@ -692,12 +701,12 @@ function syncGrantedSpells(c) {
     const choice = "Feat spells: " + key;
     const rule = CHOICES[choice];
     const candidates = rule ? rule.opts(c) : [];
-    const selected = choiceOf(c, choice).filter(n => candidates.some(([id]) => id === n)).slice(0, rule?.n(c) || 0);
+    const selected = key==="Ritual Caster"&&ed==="2014"?[...ritualBookSelections(c,"feat"),...ritualBookSelections(c,"feat",true)]:choiceOf(c, choice).filter(n => candidates.some(([id]) => id === n)).slice(0, rule?.n(c) || 0);
     const legacyRitual = key === "Ritual Caster" && ed === "2014";
     const innate = legacyRitual || (key === "Telepathic" && ed === "2014");
     const list = choiceOf(c, "Feat spell list: " + key)[0];
     add({ 1: [...fixed, ...selected] }, 1, { ...source, innate, ritualOnly: legacyRitual,
-      ab: ed === "2014" && list ? featListAbility(list) : featCastingAbility(c, name),
+      ab: ed === "2014" && list ? featListAbility(list) : featCastingAbility(c, name), ...(legacyRitual?{ritualBook:true}:{}),
     }, key === "Ritual Caster" ? undefined : free);
   }
   c.prepared = c.prepared.filter(p => !p.bookGrant && p.src !== "Magic Initiate").concat([...grants.values()]);
