@@ -107,6 +107,15 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   const lock = await txt("[data-gbresgroup=Warlock]"), sorc = await txt("[data-gbresgroup=Sorcerer]");
   check("7.7 Pact Magic is the Warlock's own, halved; Sorcery Points the Sorcerer's", /Pact Magic slots: 1 of 3rd level/.test(lock) && /halved/.test(lock) && /Sorcery points: 5/.test(sorc) && /Spell slots/.test(sorc), lock + " | " + sorc);
 
+  // a species resource (Draconic Flight) is listed once, under Species and feats, not again under each class
+  const db = rec({ id: "Kesh", A: "Fighter", B: "Barbarian", level: 6, subA: "Champion", subB: "Path of the Berserker", race: "Dragonborn", bg: "Soldier",
+    base: { str: 15, dex: 14, con: 13, int: 8, wis: 10, cha: 10 }, bonus: { str: 2, con: 1 }, saves: ["con", "str"], skills: ["Perception", "Survival", "Animal Handling"] });
+  db.sub = "Red";
+  const dbErr = await save(p, db);
+  check("Dragonborn Fighter/Barbarian 6 is valid", dbErr === "", dbErr);
+  const flights = await p.evaluate(() => [...document.querySelectorAll("#rosterMain [data-gbres]")].filter(li => /Draconic Flight|Breath Weapon/.test(li.textContent)).map(li => li.closest("[data-gbresgroup]").dataset.gbresgroup + ":" + li.dataset.gbres));
+  check("…Draconic Flight and Breath Weapon once each, under Species and feats", flights.length === 2 && flights.every(x => x.startsWith("other:")), flights.join(", "));
+
   // security: a track id or a prepared spell's level from another player's record never becomes markup
   const evil = { ...rec({ id: "Evil", A: "Fighter", B: "Wizard", level: 5, subA: "Champion", subB: "Evoker", bg: "Sage", variant: "heroic",
     base: { str: 15, dex: 14, con: 13, int: 15, wis: 10, cha: 8 }, bonus: { int: 2, con: 1 }, saves: ["str", "con", "int", "wis"], skills: ["Athletics", "Perception", "Investigation", "Medicine"] }),

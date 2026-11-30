@@ -38,7 +38,8 @@ function gestaltResources(c) {
   if (sharedPool) shared.push({ key: "slots", name: "Spell slots", text: slotText(slots.standard[0].slots), recharge: "long", note: `One pool for ${slotCasters.join(" and ")} spells, from ${slots.standard[0].classes.join(" and ")}'s progression, the better one (§7.1).` });
   if (casters.length > 1) shared.push({ key: "conc", name: "Concentration", text: "one effect", note: "One Concentration effect at a time, whichever class cast it (§7.4)." });
   const classes = tracks.map(t => {
-    const sub = gbSubclassName(t.subclassId) || null, list = run(standIn({ cls: t.classId, level: t.level, subclass: sub, feats: v.feats.filter(f => f.track === t.id), traits: [], bonusFeats: [],
+    /* no species on a class stand-in: species resources (Breath Weapon, Draconic Flight…) belong to the species list only */
+    const sub = gbSubclassName(t.subclassId) || null, list = run(standIn({ cls: t.classId, level: t.level, subclass: sub, race: "", sub: "", feats: v.feats.filter(f => f.track === t.id), traits: [], bonusFeats: [],
       prepared: granted.filter(p => p.sources.some(s => s.cls === t.classId)).map(p => ({ ...p, sources: p.sources.filter(s => s.cls === t.classId) })) }));
     if (cdFrom.length === 1 && cdFrom[0] === t.classId) list.unshift({ key: "channel", name: "Channel Divinity", max: cd.uses, recharge: "short1" });
     const own = !sharedPool && slots.standard.find(p => p.classes.includes(t.classId));
@@ -69,7 +70,7 @@ function gbSpellRef(c, name, trigger) {
   const casters = gestaltCasting(c).classes.filter(k => by.includes(k.cls) || grant?.sources.some(s => s.cls === k.cls));
   characterReference(name, `<div class="spell-rules"><p class="muted" style="margin:2px 0 8px">${sp.l ? ordinal(sp.l) : "Cantrip"} · ${esc(String(sp.s || "").toLowerCase())}${sp.ri ? " · ritual" : ""}</p>
     ${casters.length ? `<p data-gbspellas>${casters.map(k => `<b>As ${esc(k.cls)}:</b> save DC ${k.dc}, spell attack ${sgn(k.atk)} (${esc(AB_FULL[k.ab])})`).join("<br>")}</p>` : ""}
-    ${grant ? `<p class="hint">${preparedGrantBadge(grant)}</p>` : ""}
+    ${grant ? `<p class="hint">${preparedGrantBadge(grant)}</p>` : ""}${!casters.length && grant ? `<p class="hint">Cast with the spellcasting ability its species trait or feat names.</p>` : ""}
     <div class="sp-stats">${stats.map(([k, x]) => `<div><span>${esc(k)}</span>${esc(x)}</div>`).join("")}</div>
     <div class="spell-desc">${spFormat(sp.d || "")}</div>${casters.length > 1 ? `<p class="hint">Prepared by both classes: choose which one casts it before resolving it (§7.3).</p>` : ""}</div>`, trigger);
 }
@@ -114,7 +115,7 @@ function gestaltSheetDoc(c) {
     <div class="box"><ul>${gbStackingLines(c, v).map(x => `<li>${esc(x)}</li>`).join("")}</ul><div class="boxt">Shared and non-stacking</div></div></div></div>${foot(1)}</div>`;
   const featGroup = (title, rows) => rows.length ? `<div class="box"><ul>${rows.map(f => { const d = featDesc(f.f, v, f); return `<li><b>${esc(f.f)}</b> <span class="lab">(${featTagOf(v, f)})</span>${d ? ` ${esc(d)}` : ""}</li>`; }).join("")}</ul><div class="boxt">${esc(title)}</div></div>` : "";
   const p2 = `<div class="page">${hdr([[tracks.map(t => `${t.classId} ${t.level}`).join(" / "), "Classes & levels"], [c.bg, "Background"], [subLabel("2024", c.race, c.sub), "Species"]])}
-    ${tracks.map(t => featGroup(`Class ${t.id}: ${t.classId} ${t.level}`, v.feats.filter(f => f.track === t.id && !f.sub)) + featGroup(`${gbSubclassName(t.subclassId) || "Subclass"} (${t.classId})`, v.feats.filter(f => f.track === t.id && f.sub))).join("")}
+    ${tracks.map(t => featGroup(`Class ${t.id}: ${t.classId} ${t.level}`, v.feats.filter(f => f.track === t.id && !gbIsSubRow(f))) + featGroup(`${gbSubclassName(t.subclassId) || "Subclass"} (${t.classId})`, v.feats.filter(f => f.track === t.id && gbIsSubRow(f)))).join("")}
     ${featGroup(`Species: ${raceLabel(v)}`, [...v.feats.filter(f => f.track === "species"), ...v.traits.map(t => ({ l: 1, f: t, race: true }))])}
     ${featGroup("Background and feats", v.feats.filter(f => f.track === "bg" || f.track === "feat"))}${foot(2)}</div>`;
   if (!casters.length && !slots.pact && !granted.length) return p1 + p2;
