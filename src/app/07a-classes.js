@@ -71,6 +71,7 @@ function bgInfo(ed, name) {
   const B = BG_DATA[ed === "2014" ? "2014" : "2024"][name]; if (B) return B;
   const H = HB_BG[name];
   if (H) {
+    if(!hbEdOk(H,ed))return null;
     if (H.book && H.recoveryId && H.ed === "2014") {
       if (ed !== H.ed) return null;
       return {sk:H.skills, tools:H.tools, lang:H.lang, gear:H.gearItems.slice(), gp:H.gp, startingCoins:H.startingCoins, coverGuilds:H.coverGuilds, feature:H.feature, choices:H.choices, spellListExtensions:H.spellListExtensions||[], deferStartingEquipment:H.deferStartingEquipment===true, equipmentOrigin:JSON.stringify([ed,H.src,H.recoveryId]), hb:true};
@@ -83,7 +84,7 @@ function bgInfo(ed, name) {
   }
   const L = BG_DATA[ed === "2014" ? "2024" : "2014"][name]; return L ? { ...L, other: true } : null; // a background from the other rule set, on an older character
 }
-const bgSkills = (ed, name) => (bgInfo(ed, name) || {}).sk || BACKGROUNDS[name] || [];
+const bgSkills = (ed, name) => (bgInfo(ed, name) || {}).sk || (HB_BG[name]&&!hbEdOk(HB_BG[name],ed)?[]:BACKGROUNDS[name]) || [];
 const bgFeatLabel = B => B && B.feat ? `${B.feat}${B.fnote ? ` (${B.fnote})` : ""}` : "";
 // everything a background gives, as short lines
 function bgLines(ed, name) {
@@ -104,13 +105,25 @@ function bgLines(ed, name) {
 }
 const bgSummary = (ed, name) => bgLines(ed, name).map(([k, v]) => `${k}: ${v}.`).join(" ");
 // the 2024 background ability increase: +2 / +1 to the class's best of the three, or the player's choice
+// A shared allocator keeps the builder preview and generated character identical.
+function bgAbilityPlan(sc,ed,name,order,custom){
+  if(ed!=="2024")return null;
+  const B=bgInfo(ed,name),list=B?.ab?.length===3&&new Set(B.ab).size===3&&B.ab.every(a=>AB.includes(a))?B.ab:AB;
+  const eligible=[...new Set([...(order||[]),...AB])].filter(a=>list.includes(a));
+  const room=(a,n)=>eligible.includes(a)&&Number.isFinite(+sc[a])&&+sc[a]+n<=20;
+  const pair=(a,b)=>a!==b&&room(a,2)&&room(b,1)?{[a]:2,[b]:1}:null;
+  const triple=xs=>Array.isArray(xs)&&xs.length===3&&new Set(xs).size===3&&xs.every(a=>room(a,1))?Object.fromEntries(xs.map(a=>[a,1])):null;
+  if(custom?.tri){const chosen=triple(list.length===3?list:custom.triAbilities);if(chosen)return chosen;}
+  const explicit=pair(custom?.plus2,custom?.plus1);if(explicit)return explicit;
+  const first=[...new Set([custom?.plus2,...eligible])],second=[...new Set([custom?.plus1,...eligible])];
+  for(const a of first)for(const b of second){const plan=pair(a,b);if(plan)return plan;}
+  return triple(eligible.filter(a=>room(a,1)).slice(0,3));
+}
 function bgAbilityBonus(sc, ed, name, order, custom) {
-  const B = bgInfo(ed, name), list = B && B.ab ? B.ab : AB;
-  if (custom && custom.tri && B && B.ab) { B.ab.forEach(a => sc[a] += 1); return; }
-  const ok = a => a && list.includes(a);
-  if (custom && ok(custom.plus2)) { sc[custom.plus2] += 2; if (ok(custom.plus1) && custom.plus1 !== custom.plus2) sc[custom.plus1] += 1; return; }
-  const best = order.filter(a => list.includes(a));
-  sc[best[0]] += 2; if (best[1]) sc[best[1]] += 1;
+  const plan=bgAbilityPlan(sc,ed,name,order,custom);
+  if(!plan)return false;
+  for(const [a,n] of Object.entries(plan))sc[a]=+sc[a]+n;
+  return true;
 }
 Object.entries(BG_DATA["2024"]).forEach(([n, B]) => { if (!BACKGROUNDS[n]) BACKGROUNDS[n] = B.sk; });
 const ALL_SKILLS = Object.keys(SKILLS);
