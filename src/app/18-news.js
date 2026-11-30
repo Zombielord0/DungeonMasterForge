@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-class-companion-encounters", date: "2026-11-29", title: "Link class companions to encounters", go: "roster", items: [
+    "Link an existing class companion from its character sheet to a linked active encounter without spending another creation resource. HP changes use the character sheet's companion record.",
+    "Companions retain their instance identity and owner-turn timing. Use the fight window for basic attack and damage rolls, and the character sheet for recovery and special actions."] },
   { id: "2026-11-29-fixed-core-grants", date: "2026-11-29", title: "Fixed spell grants use core printings", go: "roster", items: [
     "Fixed class spell grants, supported Warlock invocations and Genasi spells now bind the correct core spell printing and level instead of matching the first spell with that name.",
     "Pact of the Tome checks cantrip and first-level ritual selections separately. Other supplemental and choice-dependent grant paths remain under review."] },
