@@ -917,7 +917,7 @@ function castGo() {
   if(elemental)notes.push("Elemental Adept: treat 1s as 2 for this typed damage; ignore resistance to this type, not immunity. Confirm the target's damage modifiers manually.");
   const summoned = spellManualResolution(sp) ? "" : summonSpiritHTML(sp, ed, slot, K);
   if (summoned) {
-    actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p>${esc(notes.join(" "))}</p>${summoned}${summonTrackHTML(c,sp,ed,slot,tracksConcentration?c.conc?.since:null)}<button class="btn" type="button" data-actclose>Close</button>`);
+    actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p>${esc(notes.join(" "))}</p>${summoned}${summonTrackHTML(c,sp,ed,slot,tracksConcentration?c.conc?.since:null,K)}<button class="btn" type="button" data-actclose>Close</button>`);
     return;
   }
   if (spellManualResolution(sp) || K.restriction) {
