@@ -117,18 +117,29 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
   if (showMonsters) {
     bsLoad();
     const monsterDetail = (m, button) => reference(m.n, bsSbHTML(m, ed) + bookLine(m), button);
-    for (const m of [...BS.data[ed], ...(BS.data.custom || [])]) {
-      add("Monster", m.n, m.src, !!m.key, button => monsterDetail(m, button));
+    const pageGroup = page => page == null ? "" : "Page " + page;
+    const loaded = new Set();
+    for (const m of BS.data[ed]) {
+      loaded.add(bsPrintingRef(m, ed));
+      add("Monster", m.n, m.src, false, button => monsterDetail(m, button), pageGroup(m.page));
+    }
+    for (const m of BS.data.custom || []) {
+      add("Monster", m.n, null, true, button => monsterDetail(m, button));
     }
     if (!extraMonstersReady) {
-      for (const [name, src, monsterEdition] of monsterIndex || []) {
+      for (const [name, src, monsterEdition, page] of monsterIndex || []) {
         if (monsterEdition && monsterEdition !== ed) continue;
+        if (loaded.has(bsPrintingRef({ n: name, src, page }, ed))) continue;
         add("Monster", name, src, false, async button => {
           if (!(await dmLoadExtraMonsters())) { toast("Monster details are unavailable. Try again when online."); return; }
           if (!button.isConnected) return; /* the Compendium list or the side menu's results */
-          const m = BS.data[ed].find(row => row.n === name && row.src === src);
-          if (m) monsterDetail(m, button);
-        });
+          const active = currentSourceRules();
+          if (active && (active.edition !== ed || !sourceAllowed(active, src, false))) return;
+          const rows = BS.data[ed].filter(row => row.n === name && (row.src || "") === (src || "") &&
+            (page === undefined || (row.page ?? null) === page));
+          if (rows.length === 1) monsterDetail(rows[0], button);
+          else toast("Monster printing unavailable or ambiguous. Check its source in the Monster Manual.");
+        }, pageGroup(page));
       }
     }
   }
