@@ -36,6 +36,22 @@ const server = http.createServer((req, res) => {
     check("spells show as bubbles, without the old ✦ button", await p.locator(bubble("Cure Wounds")).count() === 1 && await p.locator("#rcPrepared [data-cast]").count() === 0);
     check("bubbles look like bubbles (rounded, bordered, readable text)", await p.evaluate(s => { const cs = getComputedStyle(document.querySelector(s)); return parseFloat(cs.borderRadius) >= 12 && parseFloat(cs.borderTopWidth) >= 1 && parseFloat(cs.fontSize) >= 14; }, bubble("Cure Wounds")));
     check("a concentration spell's bubble is marked C", await p.locator(bubble("Bless") + " .prep-mk").textContent() === "C");
+    const concentrationDCs = await p.evaluate(() => {
+      const damage = [1, 19, 20, 25, 59, 60, 80, 198, 200, 201];
+      return ["2014", "2024"].map(ed => {
+        const c = pcEnsure(generateCharacter({ seed: "CONC-DC-" + ed, cls: "Cleric", level: 5, ed }));
+        c.hp = c.hpCur = 1000;
+        return damage.map(n => {
+          concStart(c, "Bless");
+          pcDamaged(c, n, false);
+          return c.concCheck;
+        });
+      });
+    });
+    check("2014 concentration DC floors at 10 and has no artificial maximum",
+      JSON.stringify(concentrationDCs[0]) === JSON.stringify([10,10,10,12,29,30,40,99,100,100]), JSON.stringify(concentrationDCs[0]));
+    check("2024 concentration DC floors at 10 and caps at 30",
+      JSON.stringify(concentrationDCs[1]) === JSON.stringify([10,10,10,12,29,30,30,30,30,30]), JSON.stringify(concentrationDCs[1]));
     const sec = await p.evaluate(() => { const s = document.querySelector("#sec-spells"), a = document.querySelector("#sec-attacks"); return { slots: !!(s && s.querySelector(".slots [data-use]")), dc: !!(s && /Spell save DC/.test(s.textContent)), browse: !!(s && s.querySelector("[data-spells]")), atkSlots: !!(a && a.querySelector(".slots")), atkTitle: a && a.querySelector("h3").textContent }; });
     check("the slot tracker, spell DC and Browse are in the Spells box", sec.slots && sec.dc && sec.browse, JSON.stringify(sec));
     check("the Attacks box keeps just attacks", !sec.atkSlots && sec.atkTitle === "Attacks", JSON.stringify(sec));
