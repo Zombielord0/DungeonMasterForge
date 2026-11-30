@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-monster-source-boundaries", date: "2026-11-29", title: "Monster source verification and XP", go: "monsters", items: [
+    "Four source-verified SRD creatures without printed Actions now award zero XP. Encounter templates retain their specific XP value.",
+    "Incomplete sourcebook monsters remain searchable as references, but new direct additions and random encounter generation exclude them until complete rules are approved. Existing saved encounters remain intact."] },
   { id: "2026-11-29-spell-reference-gates", date: "2026-11-29", title: "Spell reference and edition safeguards", go: "roster", items: [
     "Published spells with incomplete rules remain searchable but cannot be newly prepared or cast. Existing manual saved spell entries remain visible and removable.",
     "Spell lookup no longer substitutes rules from another edition when the selected edition is missing. Explicit SRD aliases and the existing homebrew approval workflow are preserved."] },
