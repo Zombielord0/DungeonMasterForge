@@ -4,6 +4,10 @@ function encounterAlly(m){return !!(m?.fungal||m?.summoned);}
 function encounterAllyOwner(m){return m.fungal?.ownerId||m.summoned?.ownerId;}
 function summonEncounterPresent(m,e,c){
   const s=m.summoned;if(!s)return true;
+  if(s.companion){
+    if(s.ended||["Done","Complete","Completed"].includes(e?.status))return false;
+    return !!encounterCompanionState(m,c);
+  }
   if(s.ended||m.hp<=0||["Done","Complete","Completed"].includes(e?.status))return false;
   if(s.endRound!=null&&(+e.round||1)>=s.endRound)return false;
   const owner=c?.party?.find(p=>p.id===s.ownerId&&p.pcId===s.pcId);
@@ -78,4 +82,48 @@ function summonEncounterRoll(m,kind){
   if(kind==="rend"&&/^1d6\+\d+$/.test(s.rendDamage||""))return rollDice(s.rendDamage);
   if(kind==="breath"&&s.breathDamage==="2d6")return rollDice("2d6");
   return null;
+}
+
+
+// Sheet-owned companions use an instance key so a new summon cannot inherit a stale encounter link.
+function encounterCompanionState(m,c){
+  const s=m?.summoned;if(!s?.companion||s.ended)return null;
+  if(c&&!c.party?.some(p=>p.id===s.ownerId&&p.pcId===s.pcId))return null;
+  const pc=PCS.roster.find(p=>p.id===s.pcId),saved=pc?.subCompanions?.[s.companion];
+  if(!saved||saved.encounterInstance!==s.instance)return null;
+  const stats=companionState(pc,s.companion);
+  if(!stats||stats.pending||stats.current<=0)return null;
+  m.hp=stats.current;m.max=stats.hp;m.ac=stats.ac;
+  return {pc,stats,key:s.companion};
+}
+function encounterCompanionHP(m,c,hp){
+  const link=encounterCompanionState(m,c);
+  if(!link||!companionSetHP(link.pc,link.key,hp))return false;
+  const saved=link.pc.subCompanions?.[link.key];
+  m.hp=saved?Math.max(0,Math.min(m.max,+saved.hp||0)):0;
+  pcPersist();return true;
+}
+function encounterCompanionRecord(c,e,owner,pc,key){
+  const saved=pc?.subCompanions?.[key],stats=saved&&companionState(pc,key);
+  if(!stats||stats.pending||stats.current<=0||e.status!=="Active"||owner?.pcId!==pc.id||!c.party?.some(p=>p.id===owner.id&&p.pcId===pc.id))return null;
+  if(!saved.encounterInstance)saved.encounterInstance=uid("companionInstance");
+  if(e.enemies.some(m=>!m.summoned?.ended&&m.summoned?.pcId===pc.id&&m.summoned?.instance===saved.encounterInstance))return null;
+  return {id:uid("companionAlly"),name:stats.name,stat:"",statEdition:edOf(pc),cr:0,xp:0,ac:stats.ac,hp:stats.current,max:stats.hp,init:"",cond:"",boss:false,
+    summoned:{companion:key,instance:saved.encounterInstance,ownerId:owner.id,pcId:pc.id,spell:stats.name,edition:edOf(pc),duringOwner:["primal","primal14","steel24","beast14"].includes(key),ended:false}};
+}
+function companionEncounterDialog(pc,key){
+  const choices=summonTrackChoices(pc),stats=companionState(pc,key);
+  if(!stats||stats.pending||stats.current<=0||!choices.length){toast("A living companion and linked active encounter are required.");return;}
+  ACTX.c=pc;ACTX.companionTracking=key;
+  actDialog(`<h3 id="actTitle">Track ${esc(stats.name)}</h3><p class="hint">Links the existing companion; HP and recovery remain on its owner's sheet. No summoning resource is spent. Confirm placement and command timing manually.</p><label>Encounter<select id="companionTrackEncounter">${choices.map(({c,e})=>`<option value="${esc(JSON.stringify([c.id,e.id]))}">${esc(c.name+" — "+e.name)}</option>`).join("")}</select></label><button class="btn primary" type="button" data-companion-track>Link existing companion</button><button class="btn" type="button" data-actclose>Cancel</button>`);
+}
+function companionEncounterApply(){
+  const pc=ACTX.c,key=ACTX.companionTracking,saved=pc?.subCompanions?.[key];
+  let ids;try{ids=JSON.parse($("#companionTrackEncounter").value);}catch{return;}
+  const choice=summonTrackChoices(pc).find(({c,e})=>c.id===ids[0]&&e.id===ids[1]);
+  if(!choice||!saved)return toast("Companion or linked encounter unavailable.");
+  if(saved.encounterInstance&&Store.list().some(c=>(c.encounters||[]).some(e=>e.status==="Active"&&e.enemies.some(m=>!m.summoned?.ended&&m.summoned?.pcId===pc.id&&m.summoned?.instance===saved.encounterInstance))))return toast("This companion is already linked to an active encounter.");
+  const m=encounterCompanionRecord(choice.c,choice.e,choice.owner,pc,key);
+  if(!m)return toast("Unable to link the selected companion.");
+  pcPersist();choice.e.enemies.push(m);Store.save(choice.c);actClose();rerenderEnc(choice.c,choice.e);toast(m.name+" linked without spending a resource.");
 }
