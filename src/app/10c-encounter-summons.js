@@ -103,6 +103,23 @@ function encounterCompanionHP(m,c,hp){
   m.hp=saved?Math.max(0,Math.min(m.max,+saved.hp||0)):0;
   pcPersist();return true;
 }
+// Compare against authoritative current campaign state plus other campaigns.
+function encounterCompanionLinkConflict(campaigns,c,e,record,s){
+  if(!s?.companion||!s.instance||!s.pcId)return false;
+  const current=campaigns.filter(k=>k.id!==c.id).concat(c);
+  return current.some(k=>(k.encounters||[]).some(en=>en.status==="Active"&&
+    (en.enemies||[]).some(m=>!(k.id===c.id&&en.id===e.id&&m.id===record?.id)&&
+      !m.summoned?.ended&&m.summoned?.pcId===s.pcId&&m.summoned?.instance===s.instance)));
+}
+// Re-rolling initiative changes the round numbering, not the time remaining.
+function rebaseSummonExpiry(e,newRound){
+  const oldRound=+e.round||1;
+  for(const m of e.enemies||[]){
+    const s=m.summoned;if(!s||s.companion||s.ended||s.endRound==null)continue;
+    if(s.endRound<=oldRound)s.ended=true;
+    else s.endRound=newRound+(s.endRound-oldRound);
+  }
+}
 function encounterCompanionRecord(c,e,owner,pc,key){
   const saved=pc?.subCompanions?.[key],stats=saved&&companionState(pc,key);
   if(!stats||stats.pending||stats.current<=0||e.status!=="Active"||owner?.pcId!==pc.id||!c.party?.some(p=>p.id===owner.id&&p.pcId===pc.id))return null;
@@ -122,7 +139,7 @@ function companionEncounterApply(){
   let ids;try{ids=JSON.parse($("#companionTrackEncounter").value);}catch{return;}
   const choice=summonTrackChoices(pc).find(({c,e})=>c.id===ids[0]&&e.id===ids[1]);
   if(!choice||!saved)return toast("Companion or linked encounter unavailable.");
-  if(saved.encounterInstance&&Store.list().some(c=>(c.encounters||[]).some(e=>e.status==="Active"&&e.enemies.some(m=>!m.summoned?.ended&&m.summoned?.pcId===pc.id&&m.summoned?.instance===saved.encounterInstance))))return toast("This companion is already linked to an active encounter.");
+  if(saved.encounterInstance&&encounterCompanionLinkConflict(Store.list(),choice.c,choice.e,null,{companion:key,pcId:pc.id,instance:saved.encounterInstance}))return toast("This companion is already linked to an active encounter.");
   const m=encounterCompanionRecord(choice.c,choice.e,choice.owner,pc,key);
   if(!m)return toast("Unable to link the selected companion.");
   pcPersist();choice.e.enemies.push(m);Store.save(choice.c);actClose();rerenderEnc(choice.c,choice.e);toast(m.name+" linked without spending a resource.");
