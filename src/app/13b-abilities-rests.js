@@ -1582,6 +1582,8 @@ function pcAbilities(c) {
     if (feat === "Telekinetic") {
       const dc = 8 + prof + m[featCastingAbility(c, feat)];
       add("Telekinetic Shove", "Bonus action", `Choose a creature you can see within 30 ft. It makes a Strength save (DC ${dc}) or moves 5 ft toward or away from you. It can choose to fail.`, null, "Feat · Telekinetic");
+    } else if(feat==="Healer"&&ed==="2024"&&!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key))){
+      add("Battle Medic","Utilize action","Confirm one available healer's kit use and a willing recipient within 5 ft. The recipient expends a Hit Die; healing equals its roll plus your proficiency bonus, without Constitution. Self-use records a Hit Die on single-die sheets. For another creature or mixed Hit Dice, resolve expenditure and apply healing manually. Kit charges are recorded at the table.",null,"Feat · Healer");
     } else if (feat === "Mage Slayer" && ed === "2024") {
       add("Guarded Mind", "On a failed save", "Turn a failed Intelligence, Wisdom, or Charisma saving throw into a success.", "featGuardedMind", "Feat · Mage Slayer");
     }
@@ -2414,7 +2416,24 @@ function tomeBiteAttack(c,label){
   const result=rollD20(c,label+" attack",hit,"attack",ab);
   return "Bite attack: "+(result.fail?"automatic failure":result.total)+". Resolve the attack against the target's AC, then use the Bite damage roll on the sheet.";
 }
+function battleMedicChoices(c){
+  if(edOf(c)!=="2024"||!featTaken(c,"Healer")||c.death?.dead||COND_INCAP.some(k=>condOn(c,k)))return [];
+  const hd=pcResources(c).find(r=>r.key==="hd"),dice=[...new Set(c.hdList||[c.hd])];
+  const self=hd&&resLeft(c,hd)>0&&dice.length===1&&[6,8,10,12].includes(+dice[0])&&!darakhulHungerBlocked(c)&&+c.hpCur<c.hp;
+  return [["manual","Confirm kit use; calculate for a recipient manually"],...(self?[["self","Confirm kit use; spend my Hit Die and heal myself"]]:[]),...[6,8,10,12].map(d=>["d"+d,"Confirm kit use and recipient spent a d"+d+" Hit Die"])];
+}
+function battleMedicUse(c,choice,roller=n=>rollDice("1d"+n).total){
+  if(!battleMedicChoices(c).some(([id])=>id===choice))return "Battle Medic unavailable; check feat, conditions and remaining Hit Dice.";
+  if(choice==="manual")return "Expend one healer's kit use, then have the willing recipient spend a Hit Die. Select its die size to calculate healing, or resolve the roll at the table. No resources changed.";
+  const self=choice==="self",sides=self?+(c.hdList||[c.hd])[0]:+choice.slice(1);
+  const r=healerHealingDice(1,sides,roller),amount=r.total+c.prof;
+  const detail="d"+sides+" result "+r.total+(r.rerolls?" (rerolled 1)":"")+" + "+c.prof+" proficiency = "+amount+" HP.";
+  if(!self)return "Battle Medic: "+detail+" Apply to the confirmed recipient and record kit charge and their Hit Die manually. No other sheet was changed.";
+  c.used||={};c.used.hd=(+c.used.hd||0)+1;
+  return "Battle Medic: "+detail+" Restored "+healSelf(c,amount)+" HP; one Hit Die spent. Record the kit charge manually.";
+}
 const ACT = {
+  "Battle Medic":{kind:"instant",choices:battleMedicChoices,use:(c,ch)=>battleMedicUse(c,ch)},
   "Bouncy":{kind:"instant",dialog:c=>wowDamageDialog(c,"fall")},
 
   "Quaking Palm":{kind:"instant",choices:[["hit","Confirm melee hit on your turn"]],use:()=>"Your movement does not provoke opportunity attacks from that creature until this turn ends."},

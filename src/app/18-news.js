@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-29-healer-battle-medic", date: "2026-11-29", title: "Healer feat: healing dice and Battle Medic", go: "roster", items: [
+    "Revised Healer rerolls ones on supported healing spell rolls. Supreme Healing still uses maximum dice.",
+    "Use Battle Medic in Abilities to calculate healing or spend a Hit Die to heal yourself. Confirm kit charges and other recipients at the table."] },
   { id: "2026-11-29-origin-feat-readiness", date: "2026-11-29", title: "Origin feat choices and unarmed strikes", go: "roster", items: [
     "Tavern Brawler shows an unarmed attack even when you carry an equipped weapon. Its revised damage roll rerolls ones once, and the sheet explains the edition-specific follow-up.",
     "Crafter and Musician now flag missing tool or instrument selections in Character readiness."] },

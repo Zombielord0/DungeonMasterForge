@@ -479,9 +479,25 @@ function revisedLifeHealing(c,P,slot,how){
  const paid=(/^slot[1-9]$/.test(how)||how==="pact")&&slot>=1&&slot<=9;
  return {bonus:paid?2+slot:0,maximum:level>=17,blessed:paid&&level>=6?2+slot:0};
 }
-function rollLifeHealing(expr,life){
+// Healer's revised healing rerolls apply to healing dice, not ordinary rest or damage dice.
+function healerHealingDice(count,sides,roller){
+ const dice=[];let rerolls=0;
+ for(let i=0;i<count;i++){
+  const first=roller(sides);
+  if(first===1){dice.push(roller(sides));rerolls++;}
+  else dice.push(first);
+ }
+ return {total:dice.reduce((a,b)=>a+b,0),dice,rerolls};
+}
+function revisedHealer(c){return !!c&&edOf(c)==="2024"&&featTaken(c,"Healer");}
+function rollLifeHealing(expr,life,c=null,roller=n=>rollDice("1d"+n).total){
  const m=String(expr).match(/^(\d+)d(\d+)([+-]\d+)?$/);
- const rr=life.maximum&&m?{total:+m[1]*+m[2]+ +(m[3]||0),text:expr+" (maximum dice)"}:rollDice(expr);
+ let rr;
+ if(life.maximum&&m)rr={total:+m[1]*+m[2]+ +(m[3]||0),text:expr+" (maximum dice)"};
+ else if(revisedHealer(c)&&m){
+  const r=healerHealingDice(+m[1],+m[2],roller),mod=+(m[3]||0);
+  rr={total:r.total+mod,text:r.dice.join("+")+(mod?sgn(mod):"")+(r.rerolls?" (Healer: rerolled "+r.rerolls+" one(s))":"")};
+ }else rr=rollDice(expr);
  return {total:Math.max(0,rr.total+life.bonus),text:rr.text+(life.bonus?" + "+life.bonus+" (Disciple of Life)":"")};
 }
 function feySummonOption(c,sp,ed=edOf(c)){
@@ -547,6 +563,7 @@ function castPreview(c, sp, how, ed = edOf(c), selected) {
   const life=revisedLifeHealing(c,P,slot,how);
   if(life.bonus)parts.push("Disciple of Life +"+life.bonus+" HP on casting turn");
   if(life.maximum)parts.push("Supreme Healing: maximum healing dice");
+  else if(P.heal&&!P.manual&&P.dice&&revisedHealer(c))parts.push("Healer: reroll healing dice showing 1 once");
   if(life.blessed)parts.push("Blessed Healer: regain "+life.blessed+" HP if another creature is healed");
   if (sp.l && up && (P.per || P.countPer)) parts.push(`upcast +${up} level${up === 1 ? "" : "s"}`);
   if (sp.rulesSummary) parts.push("Resolve the spell’s effects using its sourcebook");
@@ -697,7 +714,7 @@ function castGo() {
     return;
   }
   if (!dice) { if(feyTeleportOptions(c,sp,ed).length||how.startsWith("majesty")||wardNote||recovered||c.spellBreakerPending){actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p>${esc(notes.join(" "))}</p><button class="btn" type="button" data-actclose>Close</button>`);return;} actClose(); toast(notes.join(" ")); return; }
-  if (P.heal) { const life=revisedLifeHealing(c,P,slot,how),r=rollLifeHealing(dice,life); actResultDialog(c,{title:sp.n,msg:`${notes.join(" ")} Healing ${r.text}. Total ${r.total} HP.${life.blessed?" If you restore HP to another creature, regain "+life.blessed+" HP yourself (apply manually).":""}`,amount:r.total,kind:"heal"});return; }
+  if (P.heal) { const life=revisedLifeHealing(c,P,slot,how),r=rollLifeHealing(dice,life,c); actResultDialog(c,{title:sp.n,msg:`${notes.join(" ")} Healing ${r.text}. Total ${r.total} HP.${life.blessed?" If you restore HP to another creature, regain "+life.blessed+" HP yourself (apply manually).":""}`,amount:r.total,kind:"heal"});return; }
   if (P.attack) {
     const lines = []; let tot = 0;
     for (let i = 0; i < count; i++) {
