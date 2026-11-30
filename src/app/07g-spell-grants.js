@@ -661,10 +661,16 @@ function syncGrantedSpells(c) {
   }
   if (ed === "2014" && c.race === ELEMENTAL_EVIL_GENASI && Object.hasOwn(ELEMENTAL_EVIL_SPELL_GRANTS, c.sub)) {
     const { feature, track, noMaterial, castLevel } = ELEMENTAL_EVIL_SPELL_GRANTS[c.sub];
-    add(track, level, { ...subSpecies, name: "Genasi", feature, ab: "con", innate: true }, spell => {
-      if (spell.n === "Shape Water") return { restriction: "The Elemental Evil and Xanathar’s printings use the same rules" };
-      return { ...freeCast(spell), ...(spell.l && noMaterial ? { noMaterial } : {}), ...(spell.l && castLevel ? { castLevel } : {}) };
-    }, undefined, publishedGenasiSpell);
+    const source={ ...subSpecies, name: "Genasi", feature, ab: "con", innate: true };
+    const details=spell=>({ ...freeCast(spell), ...(spell.l && noMaterial ? { noMaterial } : {}), ...(spell.l && castLevel ? { castLevel } : {}) });
+    for(const [gate,names] of Object.entries(track)){
+      for(const name of names){
+        // The repository indexes the equivalent legacy Shape Water printing in XGE.
+        // Retain its reference if complete rules are absent; never substitute a homonym.
+        if(name==="Shape Water")add({[gate]:[name]},level,source,()=>({restriction:"Legacy Shape Water · Xanathar’s catalog printing"}),0,spellOf,"xge");
+        else add({[gate]:[name]},level,source,details,undefined,publishedGenasiSpell);
+      }
+    }
   }
   // Use the exact catalog printing, not a coincidentally named homebrew lineage.
   for(const [id,sub,feature,ab,track] of [
