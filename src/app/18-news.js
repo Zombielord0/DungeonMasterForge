@@ -2,6 +2,15 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-30-legacy-beast-homunculus-evasion", date: "2026-11-30", title: "Legacy beast attacks and Homunculus Evasion", go: "tracker", items: [
+    "Exact supported 2014 SRD beast companions track confirmed owner commands and individual attack attempts. Printed Multiattack sequences are still resolved manually.",
+    "The active legacy Homunculus Servant applies Evasion to qualifying area Dexterity saves when not incapacitated. Damage types and target effects remain subject to the existing manual resolution rules."] },
+  { id: "2026-11-30-class-companion-action-tracking", date: "2026-11-30", title: "Companion action and reaction tracking", go: "tracker", items: [
+    "Supported class companions now track confirmed commands, attack attempts and reactions in the encounter. Steel Defender Repair uses the existing character-sheet resource counter and updates linked HP when healing itself.",
+    "Owner action payment, targets, special effects and printed Beast Master Multiattack sequences remain manual. Avoid repeating the same action on the sheet."] },
+  { id: "2026-11-30-srd-dragon-action-tracking", date: "2026-11-30", title: "Draconic Spirit action tracking", go: "tracker", items: [
+    "For the revised SRD Summon Dragon, confirm the spirit's action and track each Rend attempt and Breath Weapon use during its turn. Critical damage and manually rolled attacks are supported. Combat undo restores the recorded budget; a new round renews it.",
+    "Other summon summaries remain manual. Confirm targets, commands, attack modifiers, damage type and applicable effects at the table."] },
   {id:"2026-11-30-greater-handling-passage",date:"2026-11-30",title:"Greater Dragonmarks: Handling and Passage",go:"roster",items:["Greater Handling adds a mounted-hit reminder and tracks uses of Subdue Animal with a Wisdom-based save DC. Greater Passage shows the extra teleport option when you use the mark's free Misty Step. Targets, movement and reactions remain table-resolved."]},
   { id:"2026-11-30-open-subclass-spell-printings", date:"2026-11-30", title:"Supplemental subclass spell grant identity", go:"roster", items:[
     "Reviewed supplemental spell tables now bind granted spells to the catalog source and declared spell level, rather than substituting unrelated same-name spells.",

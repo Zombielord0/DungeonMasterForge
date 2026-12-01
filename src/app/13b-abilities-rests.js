@@ -3890,6 +3890,7 @@ function aoeSavePreview(target,ability,dc,roller=d20){
 function aoeSaveDamage(row,noneOnSave){
   if(!row.save)return row.dmg.total;
   if(typeof row.saveOk!=="boolean")return null;
+  if(row.evasion&&!noneOnSave)return companionEvasionDamage(row.dmg.total,row.saveOk);
   return row.saveOk?(noneOnSave?0:Math.floor(row.dmg.total/2)):row.dmg.total;
 }
 
@@ -3906,11 +3907,11 @@ function aoeRoll() {
     if (R.save) {
       save=aoeSavePreview(t,R.save,R.dc)||{ok:null,text:"Saving throw unresolved; confirm success or failure manually."};
     }
-    return { id, name: t.foe ? t.foe.name : t.pc.name, dmg, save };
+    return { id, name: t.foe ? t.foe.name : t.pc.name, dmg, save, evasion:!!save&&companionAreaEvasion(t,R.save,R.noneOnSave) };
   });
   const amt = r => aoeSaveDamage(r,R.noneOnSave);
   ACTX.aoe.forEach(r => r.saveOk = r.save ? r.save.ok : false);
-  const row = (r, i) => `<tr><td><b>${esc(r.name)}</b></td><td>${one ? (i ? `<span class="muted">same roll</span>` : esc(r.dmg.text)) : esc(r.dmg.text)}</td><td>${r.save ? `${esc(r.save.text)}<br><select data-aoeok="${i}" aria-label="${esc(r.name)} save result">${r.saveOk===null?`<option value="" selected>Confirm manually</option>`:""}<option value="0" ${r.saveOk===false?"selected":""}>Failed: full damage</option><option value="1" ${r.saveOk===true ? "selected" : ""}>Saved: ${R.noneOnSave ? "no damage" : "half damage"}</option></select>` : "No save"}</td><td class="aoe-amt" data-aoeamt="${i}">${amt(r)??"Pending"}</td></tr>`;
+  const row = (r, i) => `<tr><td><b>${esc(r.name)}</b></td><td>${one ? (i ? `<span class="muted">same roll</span>` : esc(r.dmg.text)) : esc(r.dmg.text)}</td><td>${r.save ? `${esc(r.save.text)}<br><select data-aoeok="${i}" aria-label="${esc(r.name)} save result">${r.saveOk===null?`<option value="" selected>Confirm manually</option>`:""}<option value="0" ${r.saveOk===false?"selected":""}>Failed: ${r.evasion?"half damage (Evasion)":"full damage"}</option><option value="1" ${r.saveOk===true ? "selected" : ""}>Saved: ${r.evasion?"no damage (Evasion)":R.noneOnSave ? "no damage" : "half damage"}</option></select>` : "No save"}</td><td class="aoe-amt" data-aoeamt="${i}">${amt(r)??"Pending"}</td></tr>`;
   ACTX.aoeAmt = amt;
   $("#actBox").innerHTML = `<h3 id="actTitle">${esc(R.title)}</h3>${R.note ? `<p class="hint" style="margin:8px 0 0">${esc(R.note)}</p>` : ""}
     ${one ? `<p style="margin:8px 0 0"><b>Shared damage roll:</b> ${esc(one.text)}</p>` : ""}<div style="overflow-x:auto;margin-top:10px"><table class="foes aoe-res"><thead><tr><th>Target</th><th>Damage roll${one ? " (shared)" : ""}</th><th>Saving throw</th><th>${esc(R.dtype || "")} damage</th></tr></thead><tbody>${ACTX.aoe.map(row).join("")}</tbody></table></div>
@@ -3919,6 +3920,11 @@ function aoeRoll() {
 }
 function aoeApply() {
   if(!ACTX.aoe||ACTX.aoe.some(r=>ACTX.aoeAmt(r)===null)){toast("Confirm all unresolved saving throws before applying damage.");return;}
+  const current=aoeTargets(ACTX.c,edOf(ACTX.c),ACTX.r.includeSelf);
+  if(ACTX.aoe.some(r=>{
+    const target=current.find(t=>t.id===r.id);
+    return !!r.evasion!== (!!r.save&&companionAreaEvasion(target,ACTX.r.save,ACTX.r.noneOnSave));
+  })){toast("Evasion eligibility changed. Reopen the area effect to resolve it safely.");return;}
   const msgs = ACTX.aoe.map(r => { const n = ACTX.aoeAmt(r); return n ? actApply(r.id, n, "damage",{rolledDamage:true}) : `${r.name} takes no damage.`; });
   const R = ACTX.r, c = ACTX.c;
   if(R.healPerFailedTarget){

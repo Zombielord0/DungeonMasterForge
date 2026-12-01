@@ -1527,15 +1527,36 @@ async function encClick(ev) {
   let before = ["dmg", "heal", "roll", "next", "summonEnd"].includes(a) ? combatSnapshot(e) : null;
   const damageBefore=["dmg","heal"].includes(a)?combatConcentrationSnapshot(c,e,m?.summoned?.companion?m.summoned.pcId:null):null;
   if (a === "undo") { combatUndo(c, e); Store.save(c); rerenderEnc(c, e); return; }
+  if(a==="companionAction"){
+    if(Store.readOnly||window.Portal?.cloud&&!Portal.isDM())return;
+    if(!m?.summoned?.companion)return;
+    const snapshot=combatSnapshot(e), op=b.dataset.companionAction;
+    const sheetBefore=["repairSelf","repairOther"].includes(op)?combatConcentrationSnapshot(c,e,m.summoned.pcId):null;
+    const outcome=companionActionApply(m,e,c,op);
+    if(!outcome.ok){toast(outcome.message);return;}
+    if(outcome.sheetChanged)pcPersist();
+    combatRecord(e,snapshot,m.name+": "+outcome.message,sheetBefore,c);
+    Store.save(c);rerenderEnc(c,e);toast(outcome.message+(outcome.result?" "+outcome.result.text:""));return;
+  }
   if(a==="companionFightRoll"){
+    if(Store.readOnly||window.Portal?.cloud&&!Portal.isDM())return;
     if(!m?.summoned?.companion||!encounterCreaturePresent(m,e,c))return;
+    if(["primal","primal14","steel","steel24","drake","wildfire","homunculus"].includes(m.summoned.companion)||legacyCompanionAttackContract(encounterCompanionState(m,c))){toast("Use the companion action controls or resolve manually.");return;}
     const link=encounterCompanionState(m,c),op=b.dataset.companionRoll;
     if(!link||!(/^(attack|damage)(:\d+)?$/.test(op)))return;
     const result=companionRoll(link.pc,link.key,op);
     toast(typeof result==="string"?result:result?.msg||"Resolve the roll manually.");return;
   }
   if(a==="summonRoll"){
+    if(Store.readOnly||window.Portal?.cloud&&!Portal.isDM())return;
     if(!m?.summoned||!encounterCreaturePresent(m,e,c))return;
+    if(summonDragonIdentity(m)){
+      const snapshot=combatSnapshot(e), outcome=summonDragonAction(m,e,c,b.dataset.summonRoll);
+      if(!outcome.ok){toast(outcome.message);return;}
+      combatRecord(e,snapshot,m.name+": "+outcome.message);
+      Store.save(c);rerenderEnc(c,e);
+      toast(outcome.message+(outcome.result?" "+outcome.result.text:""));return;
+    }
     const result=summonEncounterRoll(m,b.dataset.summonRoll);
     if(result)toast(m.name+": "+result.text+" = "+result.total+" (resolve manually)");
     return;
@@ -1590,7 +1611,7 @@ async function encClick(ev) {
       x.init = group[key(x)] = 1 + Math.floor(Math.random() * 20) + foeInit(x.stat, c, x.statEdition, x.statRef);
     });
     if (e.bossKit) { e.bossKit.state.pending=0; e.bossKit.state.resolved=0; e.bossKit.state.lastRound=0; e.bossKit.state.last=""; e.bossKit.state.rechargeRolls={}; e.bossKit.state.legendaryWindow=""; }
-    rebaseSummonExpiry(e,1);
+    rebaseCompanionActions(e,1,c);rebaseSummonExpiry(e,1);rebaseSummonActions(e,1);
     e.round = 1; e.status = "Active"; const o = encOrder(c, e).filter(x => !x.down); e.turn = o.length ? o[0].key : null;
     fightOnTurn(c, e, null, 0); /* the first creature's start-of-turn saves */
   } else if (a === "next") {

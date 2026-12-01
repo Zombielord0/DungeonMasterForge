@@ -317,6 +317,39 @@ const W = "#fightWin";
       }
     });
     check("monster spell lookup respects caster edition, eligibility and ambiguous printings", editionChecks.every(Boolean), JSON.stringify(editionChecks));
+    const dragon = await p.evaluate(() => {
+      const pc = pcEnsure(generateCharacter({ seed: "DRAGON-ACTION", name: "Dragon Caster", cls: "Wizard", level: 9, ed: "2024" }));
+      PCS.roster = [pc]; pcPersist();
+      const c = blankCampaign("Dragon action test");
+      const owner = { id: "dragon-owner", pcId: pc.id, name: pc.name };
+      c.party = [owner];
+      const e = newEncounter(null, "Dragon action test", 1, []);
+      e.status = "Active"; e.round = 1;
+      const spell = spellOf("2024", "Summon Dragon");
+      const stats = summonSpiritStats(spell, "2024", 5, "Dragon");
+      const cast = { id: "dragon-cast", pcId: pc.id, spell: "Summon Dragon", source: "", edition: "2024", slot: 5,
+        forms: [{ form: "Dragon", name: "Draconic Spirit", ...stats, attackBonus: 8, dc: 16 }] };
+      const m = summonTrackRecord(c, e, owner, cast, { form: "Dragon", rounds: null, confirm: true });
+      e.enemies.push(m); e.pcInit = { [owner.id]: 20 }; e.turn = m.id; c.encounters = [e];
+      Store.save(c); activeId = c.id; subTab = "encounters"; renderTracker(); fightOpen(e.id);
+      return { eid: e.id, mid: m.id };
+    });
+    check("exact Draconic Spirit offers tracked actions", await p.locator(`${W} [data-summon-roll="multiattack"]`).isVisible());
+    await p.click(`${W} [data-summon-roll="multiattack"]`);
+    await p.locator(`${W} [data-summon-roll="rendAttack"]`).waitFor();
+    check("Multiattack records its action and one attack choice", await p.evaluate(({ eid, mid }) => {
+      const m = findEnc(curCamp(), eid).enemies.find(x => x.id === mid);
+      return m.summoned.actionEconomy.action === "multiattack" &&
+        !!document.querySelector('#fightWin [data-summon-roll="rendAttack"]') &&
+        !document.querySelector('#fightWin [data-summon-roll="singleBreath"]');
+    }, dragon));
+    await p.click(`${W} [data-ea="undo"]`);
+    await p.waitForTimeout(100);
+    const dragonUndo = await p.evaluate(({ eid, mid }) => {
+      const m = findEnc(curCamp(), eid).enemies.find(x => x.id === mid);
+      return { state: m.summoned.actionEconomy, button: !!document.querySelector('#fightWin [data-summon-roll="multiattack"]'), history: findEnc(curCamp(), eid).combatHistory };
+    }, dragon);
+    check("Undo restores the summon action budget", !dragonUndo.state && dragonUndo.button, JSON.stringify(dragonUndo));
     check("no page errors", !errs.length, errs.join(" | "));
     await ctx.close();
 
