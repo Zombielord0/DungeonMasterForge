@@ -115,6 +115,45 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   await p.click("#characterReference [data-gbcast=Wizard]"); await p.waitForTimeout(80);
   check("9.2 casting is refused in armor you aren't trained with", /can't cast spells while wearing armor you aren't trained with/.test(await lastToast()) && !(await used())["slot:std:1"], await lastToast());
 
+  // review fixes: a Monk with a shield, an untrained shield, carrying too much, seeding once and alongside an existing inventory
+  const mf = { ...rec({ id: "Lin", A: "Fighter", B: "Monk", level: 5, subA: "Champion", subB: "Warrior of the Open Hand", bg: "Soldier",
+    base: { str: 14, dex: 15, con: 13, int: 8, wis: 15, cha: 8 }, bonus: { dex: 2, wis: 1 }, saves: ["dex", "str"], skills: ["Acrobatics", "Insight", "Perception"] }),
+    inv: [{ id: "i-ward", n: "Practice ward", qty: 1, w: 1, eq: false, att: false, attuned: false, note: "kept" }] };
+  check("Fighter/Monk 5 with an existing item is valid", (await save(mf)) === "");
+  I = await inv();
+  check("seeding keeps an inventory the character already had", I.some(i => i.id === "i-ward" && i.note === "kept") && I.some(i => i.n === "Chain Mail"));
+  const before = I.length;
+  await p.reload(); await p.waitForFunction(() => typeof renderRosterTab === "function" && document.querySelector("#view-roster.active"), null, { timeout: 15000 });
+  await p.evaluate(() => { const t = window.toast; window.toast = m => { window.__toast(String(m)); return t(m); }; RC.id = "Lin"; pcShow("sheet"); renderRosterTab(); });
+  check("…and happens once: a reload adds nothing", (await inv()).length === before, `${(await inv()).length} vs ${before}`);
+  await toggle("Chain Mail", "eq", false);
+  const monkOpts = await p.evaluate(() => gestaltStats(rosterCur()).ac.options.map(o => o.key).join());
+  const sp = await p.evaluate(() => gestaltStats(rosterCur()).speed.parts.map(([l]) => l).join("; "));
+  check("a Monk holding a shield gets no Unarmored Defense, no Unarmored Movement and no Martial Arts", !/monk/.test(monkOpts) && !/Unarmored Movement/.test(sp) && await p.isDisabled('#rosterMain [data-gbturn="martial"]'), monkOpts + " | " + sp);
+  await toggle("Shield", "eq", false);
+  check("…without it, all three come back", /monk/.test(await p.evaluate(() => gestaltStats(rosterCur()).ac.options.map(o => o.key).join())) && /Unarmored Movement/.test(await p.evaluate(() => gestaltStats(rosterCur()).speed.parts.map(([l]) => l).join())) && await p.isEnabled('#rosterMain [data-gbturn="martial"]'));
+  await p.evaluate(() => { const c = rosterCur(); c.inv.push({ id: "i-anvil", n: "Anvil", qty: 1, w: 500, eq: false, att: false, attuned: false, note: "" }); pcPersist(); renderRosterMain(); });
+  check("carrying more than the capacity: speed 5 ft", (await p.evaluate(() => gestaltStats(rosterCur()).speed.value)) === 5);
+  // a Wizard/Sorcerer with a shield: no AC from it, and no casting
+  check("Wizard/Sorcerer 5 again", (await save({ ...ws, id: "Mira2" })) === "");
+  const ac0 = await ac();
+  await p.evaluate(() => { const c = rosterCur(); c.inv.push({ id: "i-sh", n: "Shield", ref: "2024-g146", qty: 1, w: 6, eq: true, att: false, attuned: false, note: "" }); pcPersist(); renderRosterMain(); });
+  check("an untrained shield gives no AC and is flagged", (await ac()) === ac0 && /Not trained with your shield/.test(await txt("#sec-gbcombat")));
+  await p.evaluate(() => gbSpellRef(rosterCur(), "Magic Missile", document.body));
+  await p.waitForSelector("#characterReference[open] [data-gbcast=Wizard]");
+  await p.click("#characterReference [data-gbcast=Wizard]"); await p.waitForTimeout(80);
+  check("…and stops spellcasting", /while wearing a shield you aren't trained with/.test(await lastToast()), await lastToast());
+  await p.evaluate(() => document.querySelector("#characterReference")?.close());
+  // 50 gp instead of the background's gear
+  const gold = rec({ id: "Gilt", A: "Fighter", B: "Wizard", level: 5, subA: "Champion", subB: "Evoker", bg: "Sage",
+    base: { str: 15, dex: 14, con: 13, int: 15, wis: 10, cha: 8 }, bonus: { int: 2, con: 1 }, saves: ["con", "int"], skills: ["Athletics", "Perception", "Investigation"] });
+  gold.gestaltBuild.bgGold50 = true;
+  check("a Sage taking 50 gp is valid", (await save(gold)) === "");
+  const g = await p.evaluate(() => ({ gp: rosterCur().coins.gp, staff: rosterCur().inv.some(i => /Quarterstaff/.test(i.n)) }));
+  check("…gets 50 gp and not the Sage's gear", g.gp === 50 && !g.staff, JSON.stringify(g));
+  // an item handed over from the Tracker's loot ("give to") keeps the record valid
+  check("a Standard-shaped item from the Tracker passes the record check", await p.evaluate(() => { const c = { ...rosterCur(), inv: [...rosterCur().inv, { id: "i-loot", ref: "2024-g96", n: "Longsword", qty: "1", w: "3", value: "15 gp", att: false, attuned: false, eq: false, note: "From the hoard", itemRules: { kind: "custom", st: [] } }] }; return CharacterProgression.gestaltRecordError(c) === ""; }));
+
   check("no page errors", !errs.length, errs.join(" | "));
   await browser.close(); server.close();
   console.log(fails ? `\n${fails} check(s) failed` : "\nAll Gestalt gear checks passed");

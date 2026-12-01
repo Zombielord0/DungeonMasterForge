@@ -13,7 +13,7 @@ const gbExh = c => Number.isInteger(c.exh) ? Math.max(0, Math.min(6, c.exh)) : 0
 /* the Monk's Martial Arts (§10): no armor, no shield */
 function gbMonkError(c, S = gestaltStats(c)) {
   if (gbTrackLevel(c, "Monk") < 1) return "";
-  return S.ac.key === "armor" || S.ac.parts.some(([l]) => /shield/i.test(l)) ? "Martial Arts needs no armor and no shield: your base AC uses armor or a shield (§10)." : "";
+  return S.ac.key === "armor" || S.ac.wearsArmor || S.ac.wearsShield || S.ac.parts.some(([l]) => /shield/i.test(l)) ? "Martial Arts needs no armor and no shield: you're wearing armor or holding a shield (§10)." : "";
 }
 function gestaltTurnHTML(c, S) {
   const T = gbTurn(c), speed = S.speed.value, pools = gbPools(c), left = id => { const p = pools.find(x => x.id === id); return p ? p.max - gbSpent(c, p.id, p.max) : 0; };

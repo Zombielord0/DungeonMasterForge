@@ -21,8 +21,12 @@ function gbInvEnsure(c) {
   });
   (classData("2024", gbTrackClass2(c)).kit || []).forEach(add);
   const BG = bgInfo("2024", c.bg) || {}, coins = { cp: 0, sp: 0, ep: 0, gp: 0, pp: 0, ...(c.coins || {}) };
+  /* as the Standard forge: 50 gp, or the background's gear (unless the book defers it) and its coins */
   if (c.gestaltBuild.bgGold50) coins.gp = (+coins.gp || 0) + 50;
-  else { (BG.gear || []).forEach(add); if (+BG.gp) coins.gp = (+coins.gp || 0) + +BG.gp; }
+  else {
+    if (!BG.deferStartingEquipment) (BG.gear || []).forEach(add);
+    for (const k of Object.keys(coins)) coins[k] = (+coins[k] || 0) + (+(BG.startingCoins?.[k] ?? (k === "gp" ? BG.gp : 0)) || 0);
+  }
   c.inv = inv; c.coins = coins; c.gbKitMoved = true;
   return true;
 }
@@ -57,7 +61,7 @@ function gestaltGearHTML(c) {
     ${inv.length ? `<div style="overflow-x:auto"><table class="foes rc-inv gb-inv"><thead><tr><th>Qty</th><th>Item</th><th>Notes</th><th>Equip</th><th>Attuned</th><th></th></tr></thead><tbody>${inv.map(row).join("")}</tbody></table></div>` : `<p class="muted">Nothing carried yet.</p>`}
     <details class="gb-prep" data-gbinvaddbox><summary class="btn sm">+ Add item</summary><div class="row" style="flex-wrap:wrap;margin-top:6px"><input type="search" data-gbinvq placeholder="Search equipment and magic items" aria-label="Search items" style="flex:2 1 200px"><button type="button" class="btn sm" data-gbinvcustom>Add as a custom item</button></div><div class="prep-res" data-gbinvres></div></details>
     <p class="hint" data-gbattune>Attuned to <b class="${n > lim ? "over" : ""}">${n} / ${lim}</b> magic items: ${esc(gbVariantName(c.gestaltVariant))} allows ${GP.GESTALT_VARIANTS[c.gestaltVariant].baseAttunement}${lim > GP.GESTALT_VARIANTS[c.gestaltVariant].baseAttunement ? `, raised by your features` : ""} (§16). An item that needs a class may use either of yours (§12).</p>
-    <p class="hint" data-gbload>Carrying <b class="${LD.lb > LD.cap ? "over" : ""}">${LD.lb} lb</b> of ${LD.cap} lb (STR × 15${LD.cap > (+gestaltStats(c).scores.str || 10) * 15 ? ", doubled" : ""})${LD.lb > LD.cap ? ": over your carrying capacity, speed drops to 5 ft" : ""}.</p></div>`;
+    <p class="hint" data-gbload>Carrying <b class="${LD.lb > LD.cap ? "over" : ""}">${LD.lb} lb</b> of ${LD.cap} lb (STR × 15${LD.cap > (+gestaltStats(c).scores.str || 10) * 15 ? ", doubled" : ""})${LD.lb > LD.cap ? ": over your carrying capacity, so your speed is 5 ft" : ""}.</p></div>`;
 }
 function gbItemResults(q) {
   itLoad(); const words = String(q || "").trim().toLowerCase().split(/\s+/).filter(Boolean); if (!words.length) return "";

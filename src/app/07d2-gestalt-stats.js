@@ -4,7 +4,7 @@
    Equipment is the chosen class's starting kit for now; the inventory engine joins in Phase 9. */
 const GB_TRAIN_KEY = { light: "Light", medium: "Medium", heavy: "Heavy", shield: "Shields" };
 function gbArmorValue(a, m) {
-  const t = (a.st.find(([k]) => k === "Armor Class") || [])[1] || "", mm = t.match(/^\+?(\d+)(\s*\+\s*Dex modifier)?(\s*\(max 2\))?/);
+  const t = String((a.st.find(([k]) => k === "Armor Class") || [])[1] || ""), mm = t.match(/^\+?(\d+)(\s*\+\s*Dex modifier)?(\s*\(max 2\))?/);
   return mm ? +mm[1] + (mm[2] ? (mm[3] ? Math.min(m.dex, 2) : m.dex) : 0) : 0;
 }
 /* id last: a stray id inside the class entry can never replace "A" or "B" (it reaches markup) */
@@ -118,7 +118,8 @@ function gestaltStats(c) {
   if (!body || !fromInv) {
     opts.push({ key: "unarmored", ac: 10 + m.dex, label: "No armor (10 + DEX)", src: "Base rules" });
     if (A === "Barbarian" || B === "Barbarian") opts.push({ key: "barbarian", ac: 10 + m.dex + m.con, label: "Unarmored Defense (10 + DEX + CON)", src: "Barbarian" });
-    if (A === "Monk" || B === "Monk") opts.push({ key: "monk", ac: 10 + m.dex + m.wis, label: "Unarmored Defense (10 + DEX + WIS)", src: "Monk", noShield: true });
+    /* the Monk's Unarmored Defense: no armor and no shield, even an untrained one */
+    if ((A === "Monk" || B === "Monk") && !(fromInv && shield)) opts.push({ key: "monk", ac: 10 + m.dex + m.wis, label: "Unarmored Defense (10 + DEX + WIS)", src: "Monk", noShield: true });
     const subAc = subs.filter(s => s.B.ac).sort((x, y) => y.B.ac[0] - x.B.ac[0])[0];
     if (subAc) opts.push({ key: "subclass", ac: subAc.B.ac[0], label: subAc.B.ac[1], src: subAc.name });
   }
@@ -130,14 +131,14 @@ function gestaltStats(c) {
   const pick = opts.find(o => o.key === b.acBase && o.usable) || opts.filter(o => o.usable).sort((x, y) => y.total - x.total)[0];
   const acParts = [[pick.label, pick.ac], ...(pick.shield ? [[`${shield.n}`, pick.shield]] : [])];
   /* protective items (Ring and Cloak of Protection…), each counted once (9.8) */
-  const prot = fromInv ? gbProtItems(c, pick.key === "armor" || !!pick.shield) : [];
+  const prot = fromInv ? gbProtItems(c, !!body || !!shield) : []; /* Bracers of Defense: off with any armor or shield worn */
   prot.filter(p => p.ac).forEach(p => acParts.push([String(p.i.n), p.ac]));
   const untrainedArmor = pick.key === "armor" && !pick.trained, untrainedShield = fromInv && !!shield && !armorOK("shield") && !pick.noShield;
   /* Defense Fighting Style: +1 while wearing armor (§4.5: either class's style) */
   if (pick.key === "armor" && gbStyles(c).includes("Defense")) acParts.push(["Defense (Fighting Style)", 1]);
 
   /* speed, initiative and defences */
-  const heavy = pick.key === "armor" && armorKind(pick.armor) === "heavy", noArmor = pick.key !== "armor" && !pick.shield;
+  const heavy = pick.key === "armor" && armorKind(pick.armor) === "heavy", noArmor = pick.key !== "armor" && !pick.shield && !(fromInv && shield);
   const spParts = [[`${raceLabel({ ed: "2024", race: c.race, sub: c.sub })}`, R.speed || 30]];
   const monk = gbTrackLevel(c, "Monk"), barb = gbTrackLevel(c, "Barbarian"), ranger = gbTrackLevel(c, "Ranger");
   if (monk >= 2 && noArmor) spParts.push(["Unarmored Movement (Monk)", unarmoredMove(monk)]);
@@ -148,6 +149,8 @@ function gestaltStats(c) {
   if (has("Boon of Speed")) spParts.push(["Boon of Speed", 30]);
   const strReq = pick.key === "armor" ? +((pick.armor.st.find(([k]) => k === "Strength") || [])[1] || 0) : 0;
   if (strReq && sc.str < strReq && c.race !== "Dwarf") spParts.push([`${pick.armor.n} needs STR ${strReq}`, -10]);
+  /* carrying more than the capacity (STR × 15, doubled for Powerful Build): speed 5 ft (2024) */
+  if (fromInv) { const LD = pcLoad({ ed: "2024", scores: sc, traits: R.traits || [], inv: Array.isArray(c.inv) ? c.inv : [], coins: c.coins || {} }); if (LD.lb > LD.cap) { spParts.length = 0; spParts.push([`Carrying ${LD.lb} lb, over ${LD.cap} lb`, 5]); } }
   /* 2024: initiative is a DEX check, so Jack of All Trades adds to it */
   const initParts = [["DEX", m.dex], ...(has("Alert") ? [["Alert", prof]] : []), ...(jack ? [["Jack of All Trades (Bard)", Math.floor(prof / 2)]] : []), ...subs.filter(s => s.B.init).map(s => [s.name, s.B.init])];
   const res = traitRes(R.traits, c.race === "Dragonborn" ? c.sub : null, "2024");
@@ -155,7 +158,7 @@ function gestaltStats(c) {
   return {
     level: L, prof, scores: sc, mods: m, hitDie: die, hitDice: `${L}d${die}`,
     hp: { max: hpMax, parts: hpParts }, saves, skills, training,
-    ac: { value: acParts.reduce((n, [, x]) => n + x, 0), key: pick.key, parts: acParts, options: opts, untrained: untrainedArmor || untrainedShield, untrainedShield },
+    ac: { value: acParts.reduce((n, [, x]) => n + x, 0), key: pick.key, parts: acParts, options: opts, untrained: untrainedArmor || untrainedShield, untrainedShield, wearsArmor: !!body, wearsShield: !!shield },
     speed: { value: spParts.reduce((n, [, v]) => n + v, 0), parts: spParts },
     init: { value: initParts.reduce((n, [, v]) => n + v, 0), parts: initParts },
     passive: 10 + skills.find(s => s.s === "Perception").v, res,
