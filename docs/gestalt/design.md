@@ -200,6 +200,17 @@ A DM sets each campaign's **Gestalt rules** on the Tracker's Sources tab (`campa
 - **Party (10.9, 10.10):** players' Gestalt characters sync to the DM and into the Tracker party (`gbPartyFields`); Party cards show the ruleset, variant and state.
 - **Worth knowing:** approval is matched on the id a character is stored under, never the id written in its sheet. "Waiting for approval" is a label: the character plays as usual until the DM approves or removes it. The rules and their server log live in the journal record, so unlinking the Tracker campaign (which removes the journal) returns the campaign to Standard only until a Tracker campaign is linked again; characters already saved keep saving. A save the campaign refuses is reported once and not sent again until the sheet changes. The DM's own Forge form and saves aren't limited by the rules.
 
+## Phase 11 encounters
+
+The Tracker's own rating (the encounter's level × party size) is unchanged for every party. When the party has a Gestalt character (`src/app/07dc-gestalt-encounter.js`):
+
+- **Both ratings (11.7):** the encounter card adds a line: the rating for this party, the Standard rating and the budget. `encounterThresholds` (shared rules) adds each character's threshold at its own level (`totalLv`; a hero without a saved sheet counts at the encounter's level), a Gestalt character times its variant's weight.
+- **Weights (11.3, 11.6):** `GESTALT_ENCOUNTER_WEIGHTS`, changed per campaign on the Sources tab (`c.gestaltEncounter`, 1 to 3 in steps of 0.05, `normalizeEncounterWeights`). They stay in the DM's Tracker campaign and aren't sent to players.
+- **Suggestions (11.8–11.10):** when the party makes a fight easier than its Standard rating, `encounterSuggestions` says what restores it: more of the main monster, more hit points (at most +50%), or cautiously more damage (at most +25%). The card shows the first two; How to run this encounter shows all three.
+- **Bosses, hazards and goals (11.11, 11.12):** advice in How to run this encounter. Legendary actions in a stat block are found in either edition's Monster Manual (`gbHasLegend`).
+- **Random encounters (11.4):** sized for the party (`gbEncPartySize`: the Gestalt budget as a number of normal characters).
+- **XP (11.13, 11.14):** awards are the monsters' own XP, split as before; Gestalt characters receive their share and level up from the sheet.
+
 ## Rules decisions for later phases
 
 | Decision | Resolve before implementing |
@@ -209,5 +220,5 @@ A DM sets each campaign's **Gestalt rules** on the Tracker's Sources tab (`campa
 | Starting prerequisites | Decided 2026-11-30: checked on the final starting scores, after background increases. Still open: whether a later drop in a score affects an established class. |
 | Heroic | Decided 2026-11-30: class skills add both counts over the combined list, capped by the skills left. Still open: whether eligible spells and recovery can use either standard pool. |
 | Optional track multiclassing | How to record Hit Die history and handle retraining. |
-| Encounter budgets | Rounding for mixed-level Standard and Gestalt parties. |
+| Encounter budgets | Decided 2026-12-01: each character adds the DMG threshold for its own level, a Gestalt one times its variant's weight; the sum is rounded to the nearest XP once. Starting weights Restrained ×1.25, Balanced ×1.5, Heroic ×2 (owner may change; the DM sets them per campaign). |
 | Homebrew | How the DM approves additional classes, legacy adaptations and mechanics that require adjudication. |

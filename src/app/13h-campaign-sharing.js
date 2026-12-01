@@ -101,6 +101,7 @@ function campaignGestaltHTML(c) {
     <fieldset><legend>Gestalt variants allowed</legend>${Object.keys(CharacterProgression.GESTALT_VARIANTS).map(v => `<label class="check"><input type="checkbox" name="gvariant" value="${v}" ${R.variants.includes(v) ? "checked" : ""}> ${esc(gbVariantName(v))}</label>`).join("")}</fieldset>
     <label class="check"><input type="checkbox" name="gapproval" ${R.approval ? "checked" : ""}> New Gestalt characters need my approval (I can also approve one outside these rules)</label>
     <label class="check"><input type="checkbox" name="ggritty" ${R.gritty ? "checked" : ""}> Gritty resting: a Short Rest is 8 hours, a Long Rest 7 days</label>
+    ${gbEncWeightsHTML(c)}
     <button class="btn primary sm" type="submit">Save Gestalt rules</button>
     <p class="hint">Players' characters are checked against these when they're saved to the shared campaign. Characters made before a change keep working; you can always save any character yourself.</p>
     ${party.length ? `<h4>Gestalt characters in the party</h4><ul>${party.map(({ pc }) => { const st = CharacterProgression.gestaltPending(R, pc); return `<li data-gbrule="${esc(pc.id)}">${esc(pc.name)} · ${esc(gbVariantName(pc.gestaltVariant))}${st ? ` · <b>${st === "outside" ? "outside these rules" : "waiting for approval"}</b> <button class="btn sm" type="button" data-gbapprove="${esc(pc.id)}">Approve</button>` : R.approved.includes(pc.id) ? ` · approved <button class="btn sm" type="button" data-gbunapprove="${esc(pc.id)}">Withdraw</button>` : ""}</li>`; }).join("")}</ul>` : ""}
@@ -123,7 +124,12 @@ $("#campMain").addEventListener("submit", event => {
   const d = new FormData(event.target), R = CharacterProgression.normalizeGestaltRules(c.gestaltRules);
   const variants = d.getAll("gvariant");
   if (!variants.length) { toast("Allow at least one Gestalt variant."); return; }
-  const lines = gestaltRulesSet(c, { ...R, mode: d.get("gmode"), variants, approval: d.has("gapproval"), gritty: d.has("ggritty") });
+  /* Phase 11: the DM's encounter weights (kept in the Tracker campaign only; players never see them) */
+  const W0 = CharacterProgression.normalizeEncounterWeights(c.gestaltEncounter), W = CharacterProgression.normalizeEncounterWeights(Object.fromEntries(Object.keys(W0).map(k => [k, d.get("gweight-" + k)])));
+  const wl = Object.keys(W).some(k => W[k] !== W0[k]) ? [`Encounter weights: ${Object.entries(W).map(([k, v]) => `${gbVariantName(k)} ×${v}`).join(", ")}`] : [];
+  c.gestaltEncounter = W;
+  const lines = [...gestaltRulesSet(c, { ...R, mode: d.get("gmode"), variants, approval: d.has("gapproval"), gritty: d.has("ggritty") }), ...wl];
+  if (wl.length) { c.gestaltRulesLog = [...(Array.isArray(c.gestaltRulesLog) ? c.gestaltRulesLog : []), { at: new Date().toISOString(), text: wl[0] }].slice(-50); Store.save(c); }
   renderTracker(); pcSelectsRefresh();
   toast(lines.length ? `Gestalt rules saved: ${lines.join("; ")}.` : "No changes.");
 });

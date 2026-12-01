@@ -998,7 +998,7 @@ function randRoll(c) {
     pool = raw[rules.edition].filter(m => sourceAllowed(rules, m.src, false) && CR_XP[m.cr] !== undefined && m.hp > 0)
       .map(m => m.env?.length ? m : { ...m, env: habitats.get(m.n) || [] });
   }
-  const res = randomEncounter(makeRng("rand", Date.now(), Math.random()), RAND.env, lv, partySize(c), RAND.diff, pool);
+  const res = randomEncounter(makeRng("rand", Date.now(), Math.random()), RAND.env, lv, gbEncPartySize(c, lv, RAND.diff), RAND.diff, pool);
   if (!res) { toast("No monsters live there in the Monster Manual. Try another place."); return; }
   const g = res.groups[0], label = (RAND_ENVS.find(x => x[0] === RAND.env) || [0, RAND.env])[1];
   const e = newEncounter(null, `Random: ${label} — ${g.count > 1 ? g.count + " × " : ""}${g.name}`, lv, res.groups, { notes: res.hook, kind: "random" });
@@ -1078,6 +1078,7 @@ function encGuide(c, e) {
     : `Enemies try to flee or surrender when ${boss ? `${boss.name} falls, or ` : ""}half their number are down. A captured survivor is a great source of information for the next chapter.`]);
   const base = types.filter(t => !t.boss).sort((a, b) => b.n - a.n)[0];
   P.push(["Scaling", `Rated ${M.rating} for ${M.p} heroes of level ${M.lv} (adjusted XP ${M.adj.toLocaleString()}). Too easy? ${base ? `Add 1–2 more enemies of the ${base.name} type, or ` : ""}give the enemies maximum HP and a terrain advantage. Too hard? ${base && base.n > 1 ? `Remove one ${base.name}, ` : ""}have one enemy hold back or flee early, or let an ally NPC arrive in round 3.`]);
+  const gb = gbEncGuide(c, e, M); if (gb) P.push(gb); /* Phase 11: a party with Gestalt characters */
   P.push(["Rewards", `${M.raw.toLocaleString()} XP total (${Math.floor(M.raw / M.p).toLocaleString()} each for ${M.p} heroes). Add a clue, a key, or a coin pouch worth about ${Math.max(5, Math.round(M.raw / 10 / 5) * 5)} gp on the bodies.`]);
   return P;
 }
@@ -1119,6 +1120,7 @@ function encCard(c, e) {
       <button class="icon-btn" data-ea="delEnc" data-eid="${e.id}" title="Delete encounter">✕</button>
     </div>
     <div class="enc-meta"><span class="r ${M.rating}">${M.rating}</span> <span>Adjusted XP <b>${M.adj.toLocaleString()}</b> · ${M.raw.toLocaleString()} XP to award</span> <span class="lvl-in">Level <input type="number" min="1" max="20" data-ef="level" data-eid="${e.id}" value="${M.lv}"></span>${e.kind ? `<span class="tag">${e.kind === "boss" ? "Boss" : e.kind === "skirmish" ? "Skirmish" : "Main"}</span>` : ""}</div>
+    ${gbEncMetaHTML(c, e, M)}
     <div class="enc-bar">
       ${(c.maps || []).length ? `<label>Encounter map <select data-ef="map" data-eid="${esc(e.id)}">
         <option value="">No map</option>${(c.maps || []).map(m => `<option value="${esc(m.id)}" ${m.id === e.mapId ? "selected" : ""}>${esc(m.name)}</option>`).join("")}

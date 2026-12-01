@@ -687,3 +687,58 @@ export function gestaltRulesChanges(beforeValue, afterValue, names = {}) {
   for (const id of a.approved.filter(x => !b.approved.includes(x))) out.push(`Approval withdrawn: ${names[id] || id}`);
   return out;
 }
+
+// ---- Phase 11: encounter balancing (§§12–13) ----
+// How much of a normal character's encounter budget one Gestalt character counts as, by variant. The rules PDF gives
+// guidance only; these are the Forge's starting values (owner may change them), and the DM sets their own per campaign.
+export const GESTALT_ENCOUNTER_WEIGHTS = Object.freeze({ restrained: 1.25, balanced: 1.5, heroic: 2 });
+// The DM's weights: 1 to 3 in steps of 0.05; anything else falls back to the starting value.
+export function normalizeEncounterWeights(value) {
+  const v = isRecord(value) ? value : {}, out = {};
+  for (const [k, d] of Object.entries(GESTALT_ENCOUNTER_WEIGHTS)) {
+    const n = Number(v[k]);
+    out[k] = Number.isFinite(n) && n >= 1 && n <= 3 ? Math.round(n * 20) / 20 : d;
+  }
+  return out;
+}
+const ENC_DIFFS = ["easy", "medium", "hard", "deadly"];
+// The party's XP thresholds. members: [{ level, gestalt, variant }]; thresholds: { easy: [20 numbers], … } (the DMG table).
+// Each character adds the threshold for its own level (11.5), a Gestalt character times its variant's weight (11.3, 11.4).
+// Rounding (decided 2026-12-01): the sum is rounded to the nearest whole XP once, at the end.
+export function encounterThresholds(members, thresholds, weightsValue) {
+  const w = normalizeEncounterWeights(weightsValue), out = {};
+  for (const d of ENC_DIFFS) {
+    let sum = 0;
+    for (const m of Array.isArray(members) ? members : []) {
+      const lv = Math.min(20, Math.max(1, Math.trunc(Number(m?.level)) || 1));
+      sum += thresholds[d][lv - 1] * (m?.gestalt ? (Object.hasOwn(w, m.variant) ? w[m.variant] : w.balanced) : 1);
+    }
+    out[d] = Math.round(sum);
+  }
+  return out;
+}
+// A difficulty from adjusted XP and the party's thresholds.
+export function encounterRating(adjustedXP, thr) {
+  const x = Number(adjustedXP) || 0;
+  return x >= thr.deadly ? "Deadly" : x >= thr.hard ? "Hard" : x >= thr.medium ? "Medium" : x >= thr.easy ? "Easy" : "Trivial";
+}
+// What brings an encounter back to the difficulty it has for a Standard party, against a Gestalt party (11.8–11.10).
+// target: "Easy" … "Deadly"; thr: the Gestalt-adjusted thresholds; raw: the monsters' XP; count: how many;
+// each: XP of one more of the main monster; mult: the DMG count multiplier (n → ×).
+// Hit points carry most of it (at most +50%); damage moves cautiously (at most +25%, half the shortfall), because
+// damage is what drops characters. Extra enemies: the fewest of the main monster that reach the target.
+export function encounterSuggestions({ target, thr, raw, count, each, mult }) {
+  const key = String(target || "").toLowerCase();
+  if (!ENC_DIFFS.includes(key) || !(count > 0)) return null;
+  const needed = thr[key], adj = Math.round(raw * mult(count));
+  if (!(adj > 0) || adj >= needed) return null;
+  const ratio = needed / adj;
+  let extra = 0;
+  if (each > 0) for (let k = 1; k <= 12; k++) if (Math.round((raw + k * each) * mult(count + k)) >= needed) { extra = k; break; }
+  return {
+    needed, adj, ratio,
+    hpPct: Math.min(50, Math.ceil((ratio - 1) * 100 / 5) * 5),
+    dmgPct: Math.min(25, Math.ceil((ratio - 1) * 50 / 5) * 5),
+    extra,
+  };
+}

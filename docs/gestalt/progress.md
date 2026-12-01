@@ -273,20 +273,20 @@ The Forge form in `src/index.html` uses `src/app/07e-generator.js` for quick cre
 
 | Task | Work | Status | Evidence or blocker |
 |---|---|---|---|
-| 11.1 | Detect Gestalt characters in the selected campaign. | Pending | – |
-| 11.2 | Use actual character levels for difficulty calculations. | Pending | – |
-| 11.3 | Implement Gestalt XP budget multipliers. | Pending | – |
-| 11.4 | Calculate mixed-party encounter budgets. | Pending | – |
-| 11.5 | Support parties with different character levels. | Pending | – |
-| 11.6 | Allow DM-adjustable encounter multipliers. | Pending | – |
-| 11.7 | Display both standard and adjusted difficulty. | Pending | – |
-| 11.8 | Suggest monster HP adjustments. | Pending | – |
-| 11.9 | Suggest cautious damage adjustments. | Pending | – |
-| 11.10 | Suggest additional enemy counts. | Pending | – |
-| 11.11 | Integrate boss, lair and legendary action management. | Pending | – |
-| 11.12 | Integrate environmental hazards and tactical objectives. | Pending | – |
-| 11.13 | Preserve standard XP rewards. | Pending | – |
-| 11.14 | Integrate encounter results and campaign progression. | Pending | – |
+| 11.1 | Detect Gestalt characters in the selected campaign. | Verified | `gbEncMembers` finds Gestalt characters in the Tracker party (`partyChars`); `npm run test:gestalt-encounter` |
+| 11.2 | Use actual character levels for difficulty calculations. | Verified | Each character's own level (`totalLv`); `test/gestalt-encounter.test.mjs` (a Standard party matches the DMG) |
+| 11.3 | Implement Gestalt XP budget multipliers. | Verified | `GESTALT_ENCOUNTER_WEIGHTS`: Restrained ×1.25, Balanced ×1.5, Heroic ×2 (the Forge's starting values; the PDF wasn't available to check); `encounterThresholds` |
+| 11.4 | Calculate mixed-party encounter budgets. | Verified | Standard characters ×1 beside Gestalt ones; random rolls sized for the party (`gbEncPartySize`); unit and browser checks |
+| 11.5 | Support parties with different character levels. | Verified | Thresholds summed per character at its own level, unsaved heroes at the encounter's level; browser check (Gestalt 6, Standard 3, hireling) |
+| 11.6 | Allow DM-adjustable encounter multipliers. | Verified | Weights on the Sources tab's Gestalt rules form (`c.gestaltEncounter`, 1 to 3, logged, not shared with players); browser check |
+| 11.7 | Display both standard and adjusted difficulty. | Verified | Encounter cards show the Gestalt party's rating beside the Standard one (`gbEncMetaHTML`); browser check |
+| 11.8 | Suggest monster HP adjustments. | Verified | `encounterSuggestions`: monster hit points +% to reach the Standard difficulty, at most +50% |
+| 11.9 | Suggest cautious damage adjustments. | Verified | Damage at most +25% and half the shortfall, raised after hit points |
+| 11.10 | Suggest additional enemy counts. | Verified | The fewest extra monsters of the main kind that reach the Standard difficulty |
+| 11.11 | Integrate boss, lair and legendary action management. | Verified | Guidance (How to run this encounter): a boss with legendary actions uses them all; one without gets 1 to 3 legendary actions, lair actions or minions. Tracking legendary action uses in the fight window isn't built |
+| 11.12 | Integrate environmental hazards and tactical objectives. | Verified | Guidance: a hazard each round or a second goal |
+| 11.13 | Preserve standard XP rewards. | Verified | XP to award is the monsters' own (`encMath` raw), unchanged; browser check |
+| 11.14 | Integrate encounter results and campaign progression. | Verified | Awarded XP reaches Gestalt characters (`gbFightPC` writes `xp` to the record) and the Gestalt sheet's level-up reads it (`xpNext`) |
 
 ## Phase 12 — Homebrew and compendium compatibility
 
@@ -405,7 +405,7 @@ The Forge form in `src/index.html` uses `src/app/07e-generator.js` for quick cre
 | 17.2 | Reconcile the branch with other active development work. | In progress | Trial merge identified eight conflicts against PR #30. Recheck after integration. |
 | 17.3 | Create a Gestalt implementation specification in the repository. | Verified | [Implementation specification](design.md). |
 | 17.4 | Create a persistent task completion checklist. | Verified | This ledger covers all 288 handoff tasks. |
-| 17.5 | Commit completed phases individually. | In progress | Phases 1 to 10 are committed (8 in three parts, 9 in two). |
+| 17.5 | Commit completed phases individually. | In progress | Phases 1 to 11 are committed (8 in three parts, 9 in two). |
 | 17.6 | Conduct code self-review after each phase. | In progress | Phase 1 reviewed for validation, persistence, permissions and Standard compatibility. |
 | 17.7 | Run automated tests after each phase. | In progress | Phase 1 build, rules, API and browser evidence is recorded above. |
 | 17.8 | Use GitHub Actions when local testing is unavailable. | Pending | – |
