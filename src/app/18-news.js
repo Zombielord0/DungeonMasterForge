@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-30-class-attunement-requirements", date: "2026-11-30", title: "Class requirements for item attunement", go: "roster", items: [
+    "Published magic items with a class attunement requirement now check the character’s classes, including multiclass levels, before attunement. A saved attunement flag is cleared when the character no longer qualifies.",
+    "Other requirements, such as spellcasting, ancestry, alignment and circumstances, still need table confirmation."] },
   { id: "2026-11-30-wildfire-encounter-teleport", date: "2026-11-30", title: "Wildfire Spirit teleport in encounters", go: "tracker", items: [
     "After confirming the owner’s Bonus Action command, a linked Wildfire Spirit can record Fiery Teleportation as its action and roll its Fire damage. The encounter tracks the spent action and supports Undo.",
     "Confirm willing travelers, destinations, affected creatures and Dexterity saves at the table. Avoid resolving the same teleport again from the character sheet."] },

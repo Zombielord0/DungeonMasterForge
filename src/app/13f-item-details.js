@@ -112,6 +112,16 @@ function inventoryNeedsAttunement(i, ref) {
   return Boolean(i.att || ref?.att || (i.artificerInfusion && LEGACY_INFUSION_CONTRACTS[i.artificerInfusion.name]?.att));
 }
 
+function inventoryAttunementIssue(c, ref) {
+  if (!c || ref?.kind !== "magic" || itemRulesIncomplete(ref)) return "";
+  const requirement = String(ref.att || "").trim().match(/^(?:Required )?by (?:a |an )?(.+)$/i)?.[1];
+  if (!requirement || /\b(?:creature|spellcaster|alignment|worshiper|creator)\b/i.test(requirement)) return "";
+  const names = requirement.split(/,|\bor\b/i).map(name => name.trim().replace(/^(?:a|an)\s+/i, "")).filter(Boolean);
+  const classes = names.map(name => Object.keys(CLASS_DATA).find(cls => cls.toLowerCase() === name.toLowerCase()));
+  if (!classes.length || classes.some(cls => !cls)) return "";
+  return classes.some(cls => clsLv(c, cls) > 0) ? "" : `Requires a ${classes.join(", ").replace(/, ([^,]+)$/, " or $1")} class level.`;
+}
+
 function inventoryAttunementControl(i, ed) {
   return inventoryNeedsAttunement(i, inventoryCatalogItem(i, ed))
     ? `<input type="checkbox" data-rinv="attuned" data-iid="${esc(i.id)}" ${i.attuned ? "checked" : ""} aria-label="Attuned">`

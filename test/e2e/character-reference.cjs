@@ -165,6 +165,46 @@ const { chromium } = require("playwright");
     await page.locator('[data-rdel="test-ring"]').click();
     assert.doesNotMatch(await page.locator("#rcSpeedLine").textContent(), /Difficult terrain/);
     assert.doesNotMatch(await page.locator("#rcItemFeatures").textContent(), /Ring of Free Action/);
+    const attunementPrerequisites = await page.evaluate(() => {
+      const c = rosterCur();
+      const legacy = IT.data["2014"].find(x => x.n === "Staff of Healing" && !x.src);
+      const revised = IT.data["2024"].find(x => x.n === "Hat of Many Spells");
+      const old = inventoryAttunementIssue(c, legacy);
+      const newRule = inventoryAttunementIssue(c, revised);
+      c.multi = [{ cls: "Cleric", lv: 1 }];
+      const cleric = inventoryAttunementIssue(c, legacy);
+      const wizardMissing = inventoryAttunementIssue(c, revised);
+      c.multi.push({ cls: "Wizard", lv: 1 });
+      const wizard = inventoryAttunementIssue(c, revised);
+      c.multi = [];
+      return { old, newRule, cleric, wizardMissing, wizard };
+    });
+    assert.match(attunementPrerequisites.old, /Cleric/);
+    assert.match(attunementPrerequisites.newRule, /Wizard/);
+    assert.equal(attunementPrerequisites.cleric, "");
+    assert.match(attunementPrerequisites.wizardMissing, /Wizard/);
+    assert.equal(attunementPrerequisites.wizard, "");
+    await page.evaluate(() => {
+      const c = rosterCur(), hat = IT.data["2024"].find(x => x.n === "Hat of Many Spells");
+      c.inv.push({ id: "test-prerequisite", ref: hat.id, n: hat.n, qty: 1, eq: true, attuned: false });
+      renderRosterMain();
+    });
+    await page.locator('[data-rinv="attuned"][data-iid="test-prerequisite"]').click();
+    assert.equal(await page.evaluate(() => rosterCur().inv.find(i => i.id === "test-prerequisite").attuned), false);
+    await page.evaluate(() => {
+      const c = rosterCur();
+      c.multi = [{ cls: "Wizard", lv: 1 }];
+      renderRosterMain();
+    });
+    await page.locator('[data-rinv="attuned"][data-iid="test-prerequisite"]').check();
+    assert.equal(await page.evaluate(() => rosterCur().inv.find(i => i.id === "test-prerequisite").attuned), true);
+    await page.evaluate(() => {
+      const c = rosterCur();
+      c.multi = [];
+      renderRosterMain();
+    });
+    assert.equal(await page.evaluate(() => rosterCur().inv.find(i => i.id === "test-prerequisite").attuned), false);
+    await page.locator('[data-rdel="test-prerequisite"]').click();
     await page.locator('[data-ra="addInv"]').click();
     const manual = page.locator('.rc-inv tbody tr').last();
     await manual.locator('[data-rinv="n"]').fill("Ring of Free Action");

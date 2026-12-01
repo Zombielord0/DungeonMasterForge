@@ -24,7 +24,7 @@ function renderRosterMain() {
   const moved = pcInvUpgrade(c), synced = pcSubSync(c), nums = pcSubNumbers(c);
   let repairedAttunement = false;
   for (const item of c.inv) {
-    if (clearUnsupportedAttunement(item, edOf(c))) repairedAttunement = true;
+    if (clearUnsupportedAttunement(c, item)) repairedAttunement = true;
   }
   pcRecompute(c);
   c.attacks = pcAttacks(c);
@@ -38,8 +38,9 @@ function renderRosterMain() {
    Save the draft to Characters first, then add it to a campaign party from the sheet. */
 const draftBarHTML = c => `<div class="card draft-bar"><div><b>New character, not saved yet.</b> <span class="muted">Change anything below, then save ${esc(c.name)} to keep them.</span></div>
   <div class="draft-acts"><button class="btn primary sm" type="button" data-draft="keep">☆ Save character</button>${c.custom ? "" : `<button class="btn sm" type="button" data-draft="reroll" title="Forge again with the same choices">↻ Reroll</button>`}<button class="btn sm danger" type="button" data-draft="discard">✕ Discard</button></div></div>`;
-function clearUnsupportedAttunement(item, edition) {
-  if (!item?.attuned || inventoryNeedsAttunement(item, inventoryCatalogItem(item, edition))) return false;
+function clearUnsupportedAttunement(c, item) {
+  const ref = inventoryCatalogItem(item, edOf(c));
+  if (!item?.attuned || inventoryNeedsAttunement(item, ref) && !inventoryAttunementIssue(c, ref)) return false;
   item.attuned = false;
   return true;
 }
@@ -474,6 +475,7 @@ spFiltersSync();
       const i = c.inv.find(x => x.id === t.dataset.iid); if (!i) return; const f = t.dataset.rinv;
       if(gearIntegratedItem(c,i.id)&&["qty","n"].includes(f)){t.value=i[f];toast("Remove the integrated weapon using Always Armed before editing this item.");return;}
       if((i.artificerOrigin||i.artificerInfusion)&&["qty","n"].includes(f)){t.value=i[f];toast("Artificer-created and infused items are individual objects. Use the class feature to change them.");return;}
+      if(f==="attuned"&&t.checked){const issue=inventoryAttunementIssue(c,inventoryCatalogItem(i,edOf(c)));if(issue){t.checked=false;toast(issue);return;}}
       if(f==="attuned"&&t.checked&&!i.attuned&&artificerAttunedCount(c)>=artificerAttunementLimit(c)){t.checked=false;toast("Attunement limit reached.");return;}
       i[f] = f === "attuned" || f === "eq" ? t.checked : f === "qty" ? Math.max(0, +t.value || 0) : t.value;
       c.attacks = pcAttacks(c); pcACApply(c); pcPersist();
@@ -508,7 +510,7 @@ spFiltersSync();
     const c = rosterCur(); if (!c) return; const t = e.target;
     if (t.dataset.rinv === "n") {
       const item = c.inv.find(i => i.id === t.dataset.iid);
-      if (clearUnsupportedAttunement(item, edOf(c))) pcPersist();
+      if (clearUnsupportedAttunement(c, item)) pcPersist();
       return;
     }
     if (t.dataset.rs) { c.scores[t.dataset.rs] = clamp(parseInt(t.value) || 10, 1, 30); pcRecompute(c); pcPersist(); renderRosterMain(); }
