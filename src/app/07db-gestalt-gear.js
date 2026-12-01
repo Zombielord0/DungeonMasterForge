@@ -118,21 +118,24 @@ function gestaltAttacks(c) {
   let list = [];
   try { list = pcAttacks(s); } catch (e) { console.warn("Gestalt attacks:", e); list = []; }
   const mastery = [...new Set(choiceOf(c, "Weapon Mastery: Gestalt"))].slice(0, gbMasteryCount(c)), rogue = gbTrackLevel(c, "Rogue");
+  /* the best critical range from either subclass (Champion's Improved Critical), whichever track the engine ran as */
+  const crit = Math.min(20, ...T.filter(t => t.subclassId && t.level >= subclassLevel("2024", t.classId)).map(t => +subBonuses("2024", gbSubclassName(t.subclassId), t.level, S.mods, S.prof).crit || 20));
+  const tactical = gbTrackLevel(c, "Fighter") >= 9 ? " (Tactical Master: Push, Sap or Slow may replace)" : "";
   return list.map(a => {
     const i = a.iid && (c.inv || []).find(x => x.id === a.iid), w = i && eqWeaponOf(i, "2024"), tags = (a.tags || []).filter(t => !/^Mastery:/.test(t));
     const prop = w && (w.st.find(([k]) => k === "Mastery") || [])[1];
-    if (prop && mastery.includes(w.n) && gbWeaponProficient(c, w)) tags.push(`Mastery: ${prop}`);
+    if (prop && mastery.includes(w.n) && gbWeaponProficient(c, w)) tags.push(`Mastery: ${prop}${tactical}`);
     const props = w ? ((w.st.find(([k]) => k === "Properties") || [])[1] || "") : "";
     if (rogue && w && (/Finesse/.test(props) || /Ranged/.test(w.cat))) tags.push(`Sneak Attack ${GP.sneakAttackDice(rogue)}d6 once a turn`);
-    return { ...a, tags, armorDis: S.ac.untrained && ["str", "dex"].includes(a.ab) };
+    return { ...a, tags, ...(crit < 20 && (a.iid || a.unarmed) ? { crit } : {}), armorDis: S.ac.untrained && ["str", "dex"].includes(a.ab) };
   });
 }
 function gestaltAttacksHTML(c) {
   const A = gestaltAttacks(c), rows = gestaltView(c).feats, ea = rows.filter(f => /^Extra Attack/.test(f.f)).map(f => GP.attacksFromFeature(f.f));
   const n = Math.max(1, ...ea);
   return `<div class="sec" id="sec-gbatk"><div class="sec-h"><h3>Attacks</h3><span class="sp"></span><span class="tag" data-gbatkcount>${n} attack${n > 1 ? "s" : ""} per Attack action</span></div>
-    ${A.length ? `<ul class="plain">${A.map((a, k) => `<li class="gb-atk" data-gbatk="${k}"><div>${atkLine(a)}${a.armorDis ? ` <span class="tag over" title="Armor or shield without training">Disadvantage</span>` : ""}${a.tags.length ? `<div class="ft-desc">${esc(a.tags.join(" · "))}</div>` : ""}</div>
-      ${a.save ? "" : `<div class="atk-btns"><button type="button" class="btn sm" data-gbatkroll="${k}">Roll to hit</button>${a.dmg ? `<button type="button" class="btn sm" data-gbdmgroll="${k}">Roll damage</button>` : ""}</div>`}</li>`).join("")}</ul>` : `<p class="muted">Equip a weapon under Equipment to attack with it.</p>`}
+    ${A.length ? `<ul class="plain">${A.map((a, k) => `<li class="gb-atk" data-gbatk="${k}"><div>${atkLine(a)}</div>
+      ${a.save ? "" : `<div class="atk-btns"><button type="button" class="btn sm" data-gbatkroll="${k}">Roll to hit</button>${a.dmg ? `<button type="button" class="btn sm" data-gbdmgroll="${k}">Roll damage</button><button type="button" class="btn sm" data-gbcritroll="${k}" title="A critical hit: the damage dice twice">Critical</button>` : ""}</div>`}</li>`).join("")}</ul>` : `<p class="muted">Equip a weapon under Equipment to attack with it.</p>`}
     <p class="hint">Weapons from what is equipped, with either class's training (§3.1); one Weapon Mastery list of the greater count (§4.4); the strongest Extra Attack (§4.2).</p></div>`;
 }
 /* spells an equipped, active magic item lets you cast: charged spells from its data, and "the X spell" in its rules */
@@ -141,20 +144,21 @@ function gbItemSpells(c) {
   for (const i of gbEquipped(c)) {
     const ref = inventoryCatalogItem(i, "2024"); if (!ref || ref.kind === "gear" || !inventoryEffectActive(i, ref)) continue;
     const names = new Set(Object.keys(ref.spellChargeCosts || {}));
-    const text = String(ref.d || "").replace(/[*_]/g, "");
+    /* capped, and each word bounded below, so long text without spaces can't make the patterns slow */
+    const text = String(ref.d || "").slice(0, 20000).replace(/[*_]/g, "");
     /* "… the Fireball spell": the longest name ending at "spell" */
-    for (const m of text.matchAll(/([A-Z][\w'’]*(?:\s(?:[A-Z][\w'’]*|of|the|and|from|with|to)){0,5})\s+spell/g)) {
+    for (const m of text.matchAll(/([A-Z][\w'’]{0,30}(?:\s(?:[A-Z][\w'’]{0,30}|of|the|and|from|with|to)){0,5})\s+spell/g)) {
       const words = m[1].trim().split(/\s+/);
       for (let k = 0; k < words.length; k++) { const n = words.slice(k).join(" "); if (spellOf("2024", n)) { names.add(spellOf("2024", n).n); break; } }
     }
     /* "cast Magic Missile", "cast the Light cantrip": the longest name starting after "cast" */
-    for (const m of text.matchAll(/\bcast (?:the |a |an )?([A-Z][\w'’]*(?:\s(?:[A-Z][\w'’]*|of|the|and|from|with|to)){0,5})/g)) {
+    for (const m of text.matchAll(/\bcast (?:the |a |an )?([A-Z][\w'’]{0,30}(?:\s(?:[A-Z][\w'’]{0,30}|of|the|and|from|with|to)){0,5})/g)) {
       const words = m[1].trim().split(/\s+/);
       for (let k = words.length; k > 0; k--) { const n = words.slice(0, k).join(" "); if (spellOf("2024", n)) { names.add(spellOf("2024", n).n); break; } }
     }
     /* a spell table flattened to text ("Burning Hands  1    Wall of Fire  4"): a name, two or more spaces, its charge cost */
     const costs = { ...(ref.spellChargeCosts || {}) };
-    for (const m of text.matchAll(/([A-Z][\w'’]*(?:\s(?:[A-Z][\w'’]*|of|the|and|from|with|to)){0,5})\s{2,}(\d{1,2})\b/g)) {
+    for (const m of text.matchAll(/([A-Z][\w'’]{0,30}(?:\s(?:[A-Z][\w'’]{0,30}|of|the|and|from|with|to)){0,5})\s{2,}(\d{1,2})\b/g)) {
       const words = m[1].trim().split(/\s+/);
       for (let k = 0; k < words.length; k++) { const sp = spellOf("2024", words.slice(k).join(" ")); if (sp) { names.add(sp.n); if (!Number.isInteger(costs[sp.n])) costs[sp.n] = +m[2]; break; } }
     }
@@ -171,17 +175,17 @@ function gestaltItemEffectsHTML(c) {
 }
 (function initGestaltAttacks() {
   $("#rosterMain").addEventListener("click", e => {
-    const b = e.target.closest("[data-gbatkroll], [data-gbdmgroll]"); if (!b) return;
+    const b = e.target.closest("[data-gbatkroll], [data-gbdmgroll], [data-gbcritroll]"); if (!b) return;
     const c = rosterCur(); if (!CharacterProgression.isGestalt(c) || !c.gestaltBuild || GP.gestaltRecordError(c)) return;
-    const a = gestaltAttacks(c)[+(b.dataset.gbatkroll ?? b.dataset.gbdmgroll)]; if (!a) return;
+    const crit = b.dataset.gbcritroll !== undefined, a = gestaltAttacks(c)[+(b.dataset.gbatkroll ?? b.dataset.gbdmgroll ?? b.dataset.gbcritroll)]; if (!a) return;
     if (b.dataset.gbatkroll !== undefined) {
       const d = gbRoll(a.armorDis ? 2 : 1, 20), r = a.armorDis ? Math.min(...d) : d[0];
       toast(`${a.name}: d20 ${a.armorDis ? `(${d.join(", ")}, disadvantage) ` : ""}${r} ${a.hit < 0 ? "−" : "+"} ${Math.abs(a.hit)} = ${r + a.hit}${r === 20 ? " — critical hit!" : r === 1 ? " — a miss" : ""}.`);
     } else {
       const m = String(a.dmg).match(/^(\d+)d(\d+)([+-]\d+)?$/);
       if (!m) { toast(`${a.name}: ${a.dmg} ${a.type || ""} damage.`); return; }
-      const d = gbRoll(+m[1], +m[2]), t = d.reduce((x, y) => x + y, 0) + (+m[3] || 0);
-      toast(`${a.name}: ${d.join(" + ")}${m[3] ? ` ${+m[3] < 0 ? "−" : "+"} ${Math.abs(+m[3])}` : ""} = ${t} ${a.type || ""} damage.`);
+      const d = gbRoll(+m[1] * (crit ? 2 : 1), +m[2]), t = d.reduce((x, y) => x + y, 0) + (+m[3] || 0);
+      toast(`${a.name}${crit ? " (critical hit, dice doubled)" : ""}: ${d.join(" + ")}${m[3] ? ` ${+m[3] < 0 ? "−" : "+"} ${Math.abs(+m[3])}` : ""} = ${t} ${a.type || ""} damage${(a.extra || []).length ? `, plus ${a.extra.join(", ")}` : ""}.`);
     }
   });
 })();

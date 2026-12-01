@@ -205,6 +205,25 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   const rap = await atk("Rapier");
   check("…a Rapier carries the Rogue's Sneak Attack note (3d6)", rap && rap.tags.some(t => /Sneak Attack 3d6/.test(t)), JSON.stringify(rap && rap.tags));
 
+  // review fixes: a Champion's 19–20 on the other track; tags once; critical damage; Tactical Master
+  check("Fighter/Monk again, no armor", (await save({ ...mf, id: "Lin3", inv: undefined })) === "");
+  for (const id of await p.evaluate(() => rosterCur().inv.filter(i => i.eq && eqArmorOf(i, "2024")).map(i => i.id))) { await p.uncheck(`#rosterMain [data-gbinv="eq"][data-iid="${id}"]`); await p.waitForTimeout(60); }
+  const crits = await p.evaluate(() => gestaltAttacks(rosterCur()).map(a => a.crit));
+  check("the Fighter's Champion (Improved Critical 19–20) counts while the Monk's Martial Arts is used", crits.length && crits.every(x => x === 19), JSON.stringify(crits));
+  const tagCount = await p.evaluate(() => { const li = document.querySelector('#rosterMain [data-gbatk="0"]'); return li ? (li.textContent.match(/crit 19/g) || []).length : -1; });
+  check("…each tag is shown once", tagCount === 1, String(tagCount));
+  await p.click('#rosterMain [data-gbcritroll="0"]');
+  check("Roll critical damage doubles the dice", /critical hit, dice doubled/.test(await lastToast()), await lastToast());
+  const f9 = rec({ id: "Tac", A: "Fighter", B: "Wizard", level: 9, subA: "Champion", subB: "Evoker", bg: "Sage",
+    base: { str: 15, dex: 14, con: 13, int: 15, wis: 10, cha: 8 }, bonus: { int: 2, con: 1 }, saves: ["con", "int"], skills: ["Athletics", "Perception", "Investigation"] });
+  f9.choices = { "Weapon Mastery: Gestalt": ["Longsword"] };
+  check("Fighter/Wizard 9 is valid", (await save(f9)) === "");
+  check("a Fighter 9's mastery mentions Tactical Master", (await p.evaluate(() => gestaltAttacks(rosterCur()).find(a => a.name === "Longsword").tags.join())).includes("Tactical Master"));
+
+  // security: a huge item description with no spaces can't freeze the spell search
+  const ms = await p.evaluate(() => { const r = { inv: [{ id: "i-big", n: "Odd", qty: 1, eq: true, attuned: false, itemRules: { kind: "custom", cat: "Wondrous item", d: "A".repeat(100000) } }] }; const t = performance.now(); gbItemSpells(r); return performance.now() - t; });
+  check("a 100,000-character item description is searched quickly", ms < 300, `${Math.round(ms)} ms`);
+
   check("no page errors", !errs.length, errs.join(" | "));
   await browser.close(); server.close();
   console.log(fails ? `\n${fails} check(s) failed` : "\nAll Gestalt gear checks passed");
