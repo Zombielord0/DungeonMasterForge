@@ -480,7 +480,7 @@ export function gestaltPlayError(character) {
   if (turn !== undefined) {
     if (!isRecord(turn)) return "The turn tracker must be a record.";
     for (const k of ["action", "bonus", "reaction", "slot", "sneak", "surged", "leveled", "quickened"]) if (turn[k] !== undefined && typeof turn[k] !== "boolean") return "The turn tracker must be a record.";
-    for (const k of ["moved", "dash", "extra", "extraUsed", "round"]) if (turn[k] !== undefined && (!Number.isInteger(turn[k]) || turn[k] < 0 || turn[k] > 9999)) return "The turn tracker must be a record.";
+    for (const k of ["moved", "dash", "extra", "extraUsed", "round", "attacks", "replaced"]) if (turn[k] !== undefined && (!Number.isInteger(turn[k]) || turn[k] < 0 || turn[k] > 9999)) return "The turn tracker must be a record.";
   }
   if (character.concCheck !== undefined && character.concCheck !== "" && (!Number.isInteger(character.concCheck) || character.concCheck < 10 || character.concCheck > 99)) return "The Concentration save reminder must be a DC.";
   const conds = character.conds;
@@ -490,6 +490,9 @@ export function gestaltPlayError(character) {
   if (death !== undefined && (!isRecord(death) || ["s", "f"].some(k => death[k] !== undefined && (!Number.isInteger(death[k]) || death[k] < 0 || death[k] > 3)) ||
       ["dead", "stable"].some(k => death[k] !== undefined && typeof death[k] !== "boolean"))) return "Death saves must be counts from 0 to 3.";
   const invError = gestaltInventoryError(character); if (invError) return invError;
+  /* 5.14: charges spent per item (keyed by the item's id) */
+  const spent = character.gbItemSpent;
+  if (spent !== undefined && (!isRecord(spent) || Object.keys(spent).length > 200 || Object.entries(spent).some(([id, n]) => !USED_ID.test(id) || BAD_KEYS.has(id) || !Number.isInteger(n) || n < 0 || n > 999))) return "Item charges must be whole numbers.";
   const made = character.gestaltCreated;
   if (made !== undefined && (!isRecord(made) || Object.entries(made).some(([l, n]) => !/^[1-5]$/.test(l) || !Number.isInteger(n) || n < 0 || n > 20))) return "Created spell slots must be counts of 1st to 5th level.";
   return "";
@@ -828,7 +831,8 @@ export function spellComponentCheck(spell, classId, inventory) {
 // ---- Phase 5, 5.14: spells a magic item grants, cast with its charges (§12) ----
 // An item's charges, from its text ("This wand has 7 charges"); null when the text gives none.
 export function itemChargesMax(text) {
-  const m = String(text || "").slice(0, 20000).match(/\b(\d{1,3}) charges?\b/i);
+  const t = String(text || "").slice(0, 20000);
+  const m = t.match(/\bhas (\d{1,3}) charges\b/i) || t.match(/\b(\d{1,3}) charges\b/i);
   return m ? +m[1] : null;
 }
 // Casting one of the item's spells spends its charge cost. Returns { error, spent }; with no recorded maximum or cost,

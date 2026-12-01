@@ -163,6 +163,11 @@ function gbItemSpells(c) {
       const words = m[1].trim().split(/\s+/);
       for (let k = 0; k < words.length; k++) { const sp = spellOf("2024", words.slice(k).join(" ")); if (sp) { names.add(sp.n); if (!Number.isInteger(costs[sp.n])) costs[sp.n] = +m[2]; break; } }
     }
+    /* "expend 1 charge to cast Web" (a wand): the cost of the spell named after it */
+    for (const m of text.matchAll(/\bexpend (\d{1,2}) charges? to cast ([A-Z][\w'’]{0,30}(?:\s(?:[A-Z][\w'’]{0,30}|of|the)){0,4})/g)) {
+      const words = m[2].trim().split(/\s+/);
+      for (let k = words.length; k > 0; k--) { const sp = spellOf("2024", words.slice(0, k).join(" ")); if (sp) { if (!Number.isInteger(costs[sp.n])) costs[sp.n] = +m[1]; break; } }
+    }
     /* "For 1 charge, you cast the level 1 version of the spell" (a wand): the charge cost of the spell it names */
     const base = text.match(/\bFor (\d{1,2}) charges?, you cast the level \d+ version of the spell/);
     if (base) for (const n of names) if (!Number.isInteger(costs[n])) costs[n] = +base[1];
@@ -186,7 +191,7 @@ function gbCastItem(c, itemId, spell) {
   if (tr.error) return tr.error;
   if (Number.isInteger(x.max)) c.gbItemSpent = { ...(c.gbItemSpent || {}), [x.id]: ch.spent };
   if (T) c.gestaltTurn = { ...tr.turn, leveled: tr.turn.leveled || sp.l >= 1 };
-  if (sp.co) { c.conc = { spell, cls: x.item }; delete c.concCheck; }
+  if (sp.co) { c.conc = { spell }; delete c.concCheck; } /* no class: the record allows only the classes here */
   return `Cast ${spell} from ${x.item}${Number.isInteger(x.cost) && x.cost > 0 ? ` (${x.cost} charge${x.cost === 1 ? "" : "s"})` : ""}.`;
 }
 /* charges that come back in full at dawn (their text says so) are cleared on a Long Rest; those that regain a roll stay as spent */
@@ -204,10 +209,17 @@ function gestaltItemEffectsHTML(c) {
   const fx = inventoryEffectsHTML(gbItemView(c)), sp = gbItemSpells(c);
   if (!fx && !sp.length) return "";
   return `<div class="sec" id="sec-gbitems"><div class="sec-h"><h3>Magic items</h3></div>
-    ${sp.length ? `<div data-gbitemspells><b>Spells from items:</b> ${sp.map(x => `<button type="button" class="linkish" data-gbspellref="${esc(x.spell)}">${esc(x.spell)}</button> <small class="muted">(${esc(x.item)}${Number.isInteger(x.cost) ? `, ${x.cost} charge${x.cost === 1 ? "" : "s"}` : ""}${Number.isInteger(x.max) ? `; ${gbItemLeft(c, x)} of ${x.max} left` : ""})</small> <button type="button" class="btn sm" data-gbitemcast="${esc(x.id)}" data-gbitemspell="${esc(x.spell)}">Cast</button>`).join("<br>")}</div>` : ""}
+    ${sp.length ? `<div data-gbitemspells><b>Spells from items:</b> ${sp.map(x => `<button type="button" class="linkish" data-gbspellref="${esc(x.spell)}">${esc(x.spell)}</button> <small class="muted">(${esc(x.item)}${Number.isInteger(x.cost) ? `, ${x.cost} charge${x.cost === 1 ? "" : "s"}` : ""}${Number.isInteger(x.max) ? `; ${gbItemLeft(c, x)} of ${x.max} left` : ""})</small> <button type="button" class="btn sm" data-gbitemcast="${esc(x.id)}" data-gbitemspell="${esc(x.spell)}">Cast</button>${Number.isInteger(x.max) ? ` <label class="gb-mini">left <input type="number" min="0" max="${esc(x.max)}" value="${esc(gbItemLeft(c, x))}" data-gbitemleft="${esc(x.id)}" data-gbitemmax="${esc(x.max)}" aria-label="Charges left on ${esc(x.item)}"></label>` : ""}`).join("<br>")}</div>` : ""}
     ${fx}<p class="hint">Only equipped items count, and items that need attunement once you're attuned (§12).</p></div>`;
 }
 (function initGestaltItemCasts() {
+  /* the charges left, set by hand (after a dawn roll, or when the sheet is out of step) */
+  $("#rosterMain").addEventListener("change", e => {
+    const t = e.target.closest("[data-gbitemleft]"); if (!t) return;
+    const c = rosterCur(); if (!CharacterProgression.isGestalt(c) || !c.gestaltBuild || GP.gestaltRecordError(c)) return;
+    const max = +t.dataset.gbitemmax, left = Math.max(0, Math.min(max, Math.trunc(+t.value) || 0)), id = t.dataset.gbitemleft;
+    c.gbItemSpent = { ...(c.gbItemSpent || {}), [id]: max - left }; pcPersist(); renderRosterMain(); toast(`Charges left set to ${left} of ${max}.`);
+  });
   $("#rosterMain").addEventListener("click", e => {
     const b = e.target.closest("[data-gbitemcast]"); if (!b) return;
     const c = rosterCur(); if (!CharacterProgression.isGestalt(c) || !c.gestaltBuild || GP.gestaltRecordError(c)) return;

@@ -177,6 +177,17 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   await click("[data-gbturnend]"); await click("[data-gbturnstart]");
   await click('[data-gbitemcast="wm1"]');
   check("…with no charges left it's refused", /Not enough charges: 0 left/.test(await lastToast()));
+  // review fix: a Concentration spell cast from an item keeps the record valid (the item's name is never a class)
+  const ww = { ...fw, id: "Webby", inv: [{ id: "ww1", n: "Wand of Web", qty: 1, eq: true, att: true, attuned: true }] };
+  check("Webby (Fighter/Wizard 5) with the Wand of Web is valid", (await save(ww)) === "");
+  await click("[data-gbturnstart]");
+  await click('[data-gbitemcast="ww1"]');
+  const after = await p.evaluate(() => ({ err: CharacterProgression.gestaltRecordError(rosterCur()), conc: rosterCur().conc, spent: rosterCur().gbItemSpent?.ww1 || 0 }));
+  check("review fix: casting Web from the wand (Concentration) keeps the character valid and on screen", after.err === "" && after.conc && after.conc.spell === "Web" && after.conc.cls === undefined && after.spent > 0, JSON.stringify(after));
+  // review fix: the charges left can be set by hand after a dawn roll
+  await p.evaluate(() => { rosterCur().gbItemSpent = { ww1: 5 }; pcPersist(); renderRosterMain(); });
+  await p.fill('#rosterMain [data-gbitemleft="ww1"]', "7"); await p.dispatchEvent('#rosterMain [data-gbitemleft="ww1"]', "change");
+  check("…the charges left are set by hand (7 of 7)", (await p.evaluate(() => rosterCur().gbItemSpent?.ww1 || 0)) === 0 && /7 of 7 left/.test(await txt("[data-gbitemspells]")), await txt("[data-gbitemspells]"));
   check("no page errors", !errs.length, errs.join(" | "));
   await browser.close(); server.close();
   console.log(fails ? `\n${fails} check(s) failed` : "\nAll Gestalt turn checks passed");

@@ -21,3 +21,25 @@ test("5.14 a free cast (no charge cost) spends nothing; a cost not recorded spen
 test("5.14 an item with no recorded charges can still cast; nothing is tracked", () => {
   assert.deepEqual(itemSpellCharge(null, 0, 2), { error: "", spent: 0 });
 });
+import { gestaltPlayError } from "../src/character-progression.mjs";
+
+test("5.14 the maximum is the one an item says it has, not a cost before it", () => {
+  assert.equal(itemChargesMax("This wand has 7 charges. While holding it, you can expend 1 charge to cast Web"), 7);
+  assert.equal(itemChargesMax("You can expend 2 charges each day. The staff has 10 charges."), 10);
+});
+test("5.14 the record keeps item charges as whole numbers (a shared record can't inject text)", () => {
+  assert.equal(gestaltPlayError({ gbItemSpent: { wm1: 3 } }), "");
+  assert.notEqual(gestaltPlayError({ gbItemSpent: { wm1: "3" } }), "");
+  assert.notEqual(gestaltPlayError({ gbItemSpent: { wm1: -1 } }), "");
+  assert.notEqual(gestaltPlayError({ gbItemSpent: { "a<b": 1 } }), "");
+  assert.notEqual(gestaltPlayError({ gbItemSpent: "3" }), "");
+});
+test("5.14 a Concentration effect from an item names only the spell, not the item", () => {
+  assert.equal(gestaltPlayError({ conc: { spell: "Web" } }), "");
+  assert.notEqual(gestaltPlayError({ conc: { spell: "Web", cls: "Wand of Web" } }), "");
+});
+test("4.8 the replacement counters are whole numbers", () => {
+  assert.equal(gestaltPlayError({ gestaltTurn: { attacks: 1, replaced: 1 } }), "");
+  assert.notEqual(gestaltPlayError({ gestaltTurn: { attacks: "1", replaced: 0 } }), "");
+  assert.notEqual(gestaltPlayError({ gestaltTurn: { attacks: 1, replaced: "0" } }), "");
+});
