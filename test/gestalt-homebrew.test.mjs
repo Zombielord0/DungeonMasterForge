@@ -132,3 +132,14 @@ test("security review: a homebrew class entry gives the same Gestalt rules on ev
   assert.equal(classDefFromHomebrew({ ...hb, book: true }), null);
   assert.deepEqual(classDefFromHomebrew({ kind: "class" }), { hd: 8, saves: [], prereq: [["str"]], caster: "none", training: { armor: [], weapons: [], tools: [] }, featLevels: [4, 8, 12, 16, 19] });
 });
+
+test("security re-review: a subclass id must name its own track's class (no 2014 subclass under another class)", () => {
+  const legacy = structuredClone(base);
+  for (const id of ["2024|phb-2024|Wizard|Samurai", "2024|phb-2024||Samurai", "2014|phb-2024|Fighter|Samurai", "2024||Fighter|Samurai", "2024|phb-2024|Fighter|", "Samurai"]) {
+    legacy.classTracks[0].classes[0].subclassId = id;
+    assert.match(gestaltRecordError(legacy), /belong to its track's class/, id);
+  }
+  legacy.classTracks[0].classes[0].subclassId = "2024|phb-2024|Fighter|Samurai";
+  assert.equal(gestaltRecordError(legacy), "");
+  assert.match(gestaltCampaignError({ mode: "mixed", legacy: false }, legacy), /2014 subclasses \(Samurai\)/);
+});

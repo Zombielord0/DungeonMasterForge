@@ -145,6 +145,11 @@ function tracksError(character) {
     }
     selected.add(classId);
   }
+  /* edition | source | class | name: the class must be the track's own (the sheet finds a subclass by the track's class
+     and its name, so a different class here would slip past the DM's rules; security review) */
+  for (const { classes: [{ classId, level, subclassId }] } of tracks) {
+    if (level >= 3) { const [ed, src, cls, ...name] = subclassId.split("|"); if (ed !== "2024" || !src || cls !== classId || !name.join("|")) return "A Gestalt subclass must belong to its track's class."; }
+  }
   const defsError = gestaltClassesError(character);
   if (defsError) return defsError;
   if ([...selected].filter(k => casterKind(k) === "pact").length > 1) return "Two Pact Magic classes can't be combined.";
