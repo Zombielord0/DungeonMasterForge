@@ -2,6 +2,7 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  {id:"2026-11-30-greater-handling-passage",date:"2026-11-30",title:"Greater Dragonmarks: Handling and Passage",go:"roster",items:["Greater Handling adds a mounted-hit reminder and tracks uses of Subdue Animal with a Wisdom-based save DC. Greater Passage shows the extra teleport option when you use the mark's free Misty Step. Targets, movement and reactions remain table-resolved."]},
   { id:"2026-11-30-open-subclass-spell-printings", date:"2026-11-30", title:"Supplemental subclass spell grant identity", go:"roster", items:[
     "Reviewed supplemental spell tables now bind granted spells to the catalog source and declared spell level, rather than substituting unrelated same-name spells.",
     "Unresolved spells remain non-playable references; spell unlocks and existing feature restrictions are preserved."] },

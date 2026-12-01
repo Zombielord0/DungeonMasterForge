@@ -2773,6 +2773,24 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(phase4GreaterMarkAudit))assert.ok(value,"Phase 4 greater Dragonmark "+key);
     console.log("PASS Phase 4 greater Detection Finding and Healing");
+    const phase4GreaterHandlingPassageAudit=await page.evaluate(()=>{
+      const make=(bg,name,lv=4)=>{const c=pcEnsure(generateCharacter({seed:"PHASE4-GREATER-HP",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg,level:lv,bonus:"fixed"}));c.feats.push({f:"Feat: Greater "+name});c.choices={...c.choices,["Feat casting ability: "+name]:["cha"]};syncGrantedSpells(c);return c;};
+      const h=make("House Vadalis Heir","Mark of Handling"),p=make("House Orien Heir","Mark of Passage"),low=make("House Vadalis Heir","Mark of Handling",3);
+      const r=()=>pcResources(h).find(x=>x.key==="greaterHandlingSubdue"),ability=()=>pcAbilities(h).find(a=>a.name==="Subdue Animal");
+      const gates=revisedGreaterMark(h,"Mark of Handling")&&revisedGreaterMark(p,"Mark of Passage")&&!revisedGreaterMark(low,"Mark of Handling")&&!pcResources(low).some(x=>x.key==="greaterHandlingSubdue");
+      const dice=revisedMarkIntuitionDie(h,REVISED_DRAGONMARKS["Mark of Handling"])===6&&revisedMarkIntuitionDie(p,REVISED_DRAGONMARKS["Mark of Passage"])===6;
+      const resource=r()?.max===h.prof&&r()?.recharge==="long"&&ability()?.text.includes("DC "+(8+h.mods.wis+h.prof));
+      actRun(h,"Subdue Animal","confirm");const spent=h.used.greaterHandlingSubdue===1;
+      pcRest(h,"short");const short=h.used.greaterHandlingSubdue===1;pcRest(h,"long");const reset=!h.used.greaterHandlingSubdue;
+      for(let i=0;i<h.prof;i++)actRun(h,"Subdue Animal","confirm");const cap=h.used.greaterHandlingSubdue===h.prof;actRun(h,"Subdue Animal","confirm");const capped=cap&&h.used.greaterHandlingSubdue===h.prof;
+      const spell=spellOf("2024","Misty Step"),key=spellPreparationSources(p,spell.n).find(g=>g.name==="Mark of Passage")?.free;
+      const free=!!key&&greaterMarkCastNote(p,spell,key).includes("Inspired Passage")&&!greaterMarkCastNote(p,spell,"slot2")&&!greaterMarkCastNote(p,spell,key,"2014");
+      h.feats=h.feats.filter(x=>x.f!=="Feat: Greater Mark of Handling");p.feats=p.feats.filter(x=>x.f!=="Feat: Greater Mark of Passage");syncGrantedSpells(h);syncGrantedSpells(p);
+      const removed=!r()&&!ability()&&!greaterMarkCastNote(p,spell,key)&&revisedMarkIntuitionDie(h,REVISED_DRAGONMARKS["Mark of Handling"])===4;
+      return {gates,dice,resource,spent,short,reset,capped,free,removed};
+    });
+    for(const [key,value] of Object.entries(phase4GreaterHandlingPassageAudit))assert.ok(value,"Phase 4 greater Handling/Passage "+key);
+    console.log("PASS Phase 4 greater Handling and Passage");
     const phase4AberrantAudit=await page.evaluate(()=>{
       const c=pcEnsure(generateCharacter({seed:"PHASE4-ABERRANT",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg:"Aberrant Heir",level:4,bonus:"fixed"}));
       const source=!!revisedAberrantMark(c),can=CHOICES["Aberrant cantrip"].opts(c)[0]?.[0],one=CHOICES["Aberrant spell"].opts(c)[0]?.[0];

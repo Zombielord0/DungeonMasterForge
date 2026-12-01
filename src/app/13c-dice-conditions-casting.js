@@ -718,11 +718,12 @@ function revisedDragonmarkCastNote(c,sp){
 }
 function greaterMarkCastNote(c,sp,how,ed=edOf(c)){
  if(ed!=="2024"||ed!==edOf(c)||!sp||spellRulesIncomplete(sp))return "";
- const base=sp.n==="See Invisibility"?"Mark of Detection":sp.n==="Hunter's Mark"?"Mark of Finding":"";
+ const base=sp.n==="See Invisibility"?"Mark of Detection":sp.n==="Hunter's Mark"?"Mark of Finding":sp.n==="Misty Step"?"Mark of Passage":"";
  if(!base||!revisedGreaterMark(c,base)||!how)return "";
  const source=spellPreparationSources(c,sp.n,ed,sp).find(g=>g.kind==="feat"&&g.book==="efota"&&g.name===base&&g.free===how);
  if(!source)return "";
  if(base==="Mark of Detection")return "Shared Detection: optionally share the effect with one visible creature within 30 ft for the spell's duration.";
+ if(base==="Mark of Passage")return "Inspired Passage: before teleporting, choose up to two willing visible creatures within 30 ft. Each may spend its Reaction to teleport up to 30 ft to a visible vacant space. Confirm targets and destinations manually.";
  const range=String(sp.r||"").match(/^(\d+)\s*(?:feet|foot|ft\.?|ft)$/i);
  return "Improved Finding: "+(range?"range "+(2*+range[1])+" ft":"double the normal range")+"; optionally deny the marked target benefits of Invisible until the spell ends. Confirm target and duration manually.";
 }

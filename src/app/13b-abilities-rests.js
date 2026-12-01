@@ -1181,6 +1181,7 @@ function pcResources(c) {
   if(greaterAberrantMark(c))add("aberrantInspiration","Mark of Inspiration",prof,"long");
   if(legacyMarkChecks(c)&&c.sub==="Mark of Sentinel")add("vigilantGuardian","Vigilant Guardian",1,"long");
   if(revisedDragonmarkDefinition(c,"Mark of Sentinel"))add("vigilantGuardian","Vigilant Guardian",prof,"long");
+  if(revisedGreaterMark(c,"Mark of Handling"))add("greaterHandlingSubdue","Subdue Animal",prof,"long");
   if(isTomeElf(c,"Eladrin"))add("eladrinFeyStep","Fey Step",1,"short");
   if(isTomeElf(c,"Shadar-kai"))add("ravenQueenBlessing",RAVEN_QUEEN_BLESSING,1,"long");
   for(const [name,spec] of Object.entries(SPECIES_FORMS))if(speciesFormAvailable(c,name))add(spec.resource,name,spec.uses?.(c)??1,spec.recharge||"long");
@@ -1250,6 +1251,11 @@ function pcAbilities(c) {
       if(name==="Mark of Detection")add("Shared Detection","Mark's free See Invisibility","Choose one visible creature within 30 ft to optionally share the spell's effect for its duration. Track target and expiry manually.",null,"Feat · Greater Mark of Detection");
       if(name==="Mark of Finding")add("Improved Finding","Mark's free Hunter's Mark","Double range; optionally deny the target benefits of Invisible during the spell. Confirm target and effect manually.",null,"Feat · Greater Mark of Finding");
       if(name==="Mark of Healing")add("Improved Healing","Cure Wounds","Free mark casts equal proficiency bonus per long rest. Treat healing dice of 1 or 2 as 3 when casting Cure Wounds.",null,"Feat · Greater Mark of Healing");
+      if(name==="Mark of Handling"&&able){
+        add("Improved Handling","Immediately after a qualifying mounted melee hit","Confirm you are mounted and the hit target is within 5 ft of your mount. The mount, not the rider, spends its Reaction to move up to its Speed or make one attack using the Attack action. Resolve the mount's action manually.",null,"Feat · Greater Mark of Handling");
+        add("Subdue Animal","Magic action","Visible Beast or Monstrosity within 30 ft: WIS save DC "+(8+m.wis+prof)+". On failure, Frightened until your next turn starts. Confirm the target, outcome and expiry manually.","greaterHandlingSubdue","Feat · Greater Mark of Handling");
+      }
+      if(name==="Mark of Passage")add("Inspired Passage","Mark's free Misty Step","Before teleporting, choose up to two willing visible creatures within 30 ft. Each may spend its own Reaction to teleport up to 30 ft to a visible vacant space. Resolve destinations and reactions manually.",null,"Feat · Greater Mark of Passage");
     }
     if(mark.resistance)add("Storm's Boon","Passive","Resistance to lightning damage.",null,"Feat · "+name);
     if(mark.speed)add("Courier's Speed","Passive","Speed increases by 5 feet.",null,"Feat · "+name);
@@ -2790,6 +2796,8 @@ function aberrantInspirationUse(c,choice,roller=n=>rollDice("1d"+n).total){
  return "Mark of Inspiration: "+temp+" temporary HP offered; "+n+" Force damage to the confirmed creature. Apply damage manually.";
 }
 const ACT = {
+ "Improved Handling":{kind:"instant",choices:[["move","Confirm mounted melee hit, target within 5 ft of mount, and mount's Reaction: move"],["attack","Confirm mounted melee hit, target within 5 ft of mount, and mount's Reaction: one attack"]],use:(c,ch)=>ch==="move"?"Mount spends its Reaction to move up to its Speed. Resolve manually.":"Mount spends its Reaction to take the Attack action for one attack. Resolve manually."},
+ "Subdue Animal":{kind:"instant",choices:[["confirm","Confirm Magic action and a visible Beast or Monstrosity within 30 ft"]],use:c=>"WIS save DC "+(8+c.mods.wis+c.prof)+". On failure, apply Frightened until the start of your next turn. Resolve target, save and duration manually."},
  "Aberrant Fortitude":{kind:"instant",choices:aberrantFortitudeChoices,use:(c,ch)=>"Add "+rollDice("1d"+ch).total+" to the confirmed failed Constitution save. Reassess success manually."},
  "Aberrant Surge":{kind:"instant",choices:aberrantSurgeChoices,use:(c,ch)=>aberrantSurgeUse(c,ch)},
  "Mark of Inspiration":{kind:"instant",choices:aberrantInspirationChoices,use:(c,ch)=>aberrantInspirationUse(c,ch)},
