@@ -1,0 +1,23 @@
+// Gestalt Phase 9–5, 5.14: spells a magic item grants, cast with its charges (§12).
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { itemChargesMax, itemSpellCharge } from "../src/character-progression.mjs";
+
+test("5.14 a charged item's maximum, from its text", () => {
+  assert.equal(itemChargesMax("This wand has 7 charges. While holding it, you can expend no more than 3 charges"), 7);
+  assert.equal(itemChargesMax("Spells. The staff has 10 charges. While holding"), 10);
+  assert.equal(itemChargesMax("You have Resistance to Fire damage."), null);
+  assert.equal(itemChargesMax(""), null);
+});
+test("5.14 casting spends the spell's charge cost; it's refused when the item has too few", () => {
+  assert.deepEqual(itemSpellCharge(7, 0, 3), { error: "", spent: 3 });
+  assert.deepEqual(itemSpellCharge(7, 5, 3), { error: "Not enough charges: 2 left.", spent: 5 });
+  assert.deepEqual(itemSpellCharge(7, 4, 3), { error: "", spent: 7 });
+});
+test("5.14 a free cast (no charge cost) spends nothing; a cost not recorded spends nothing", () => {
+  assert.deepEqual(itemSpellCharge(7, 2, 0), { error: "", spent: 2 });
+  assert.deepEqual(itemSpellCharge(7, 2, undefined), { error: "", spent: 2 });
+});
+test("5.14 an item with no recorded charges can still cast; nothing is tracked", () => {
+  assert.deepEqual(itemSpellCharge(null, 0, 2), { error: "", spent: 0 });
+});

@@ -183,7 +183,7 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   const isp = await txt("[data-gbitemspells]");
   check("9.13 spells from equipped items: Magic Missile (wand); the Staff of Fire's spells wait for attunement", /Magic Missile/.test(isp) && !/Burning Hands/.test(isp), isp);
   await toggle("Staff of Fire", "attuned", true);
-  check("…attuned, the staff adds Burning Hands (1 charge), Wall of Fire (4) and Fireball (3), and its effects show", /Burning Hands \(Staff of Fire, 1 charge\)/.test(await txt("[data-gbitemspells]")) && /Wall of Fire/.test(await txt("[data-gbitemspells]")) && /Staff of Fire/.test(await txt("#sec-gbitems .inventory-effects")), await txt("[data-gbitemspells]"));
+  check("…attuned, the staff adds Burning Hands (1 charge), Wall of Fire (4) and Fireball (3), and its effects show", /Burning Hands \(Staff of Fire, 1 charge; 10 of 10 left\)/.test(await txt("[data-gbitemspells]")) && /Wall of Fire/.test(await txt("[data-gbitemspells]")) && /Staff of Fire/.test(await txt("#sec-gbitems .inventory-effects")), await txt("[data-gbitemspells]"));
   await p.click("#rosterMain [data-gbitemspells] [data-gbspellref='Fireball']"); await p.waitForSelector("#characterReference[open]");
   check("…and each opens its rules", /Fireball/.test(await p.textContent("#characterReference")));
   await p.evaluate(() => document.querySelector("#characterReference").close());

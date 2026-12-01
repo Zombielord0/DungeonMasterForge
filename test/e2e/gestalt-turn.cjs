@@ -57,6 +57,7 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   const fw = { ...rec({ id: "Aldric", A: "Fighter", B: "Wizard", level: 5, subA: "Champion", subB: "Evoker", bg: "Sage",
     base: { str: 15, dex: 14, con: 13, int: 15, wis: 10, cha: 8 }, bonus: { int: 2, con: 1 }, saves: ["con", "int"], skills: ["Athletics", "Perception", "Investigation"] }),
     spellbook: [{ n: "Magic Missile", l: 1 }, { n: "Shield", l: 1 }, { n: "Fireball", l: 3 }],
+    inv: [{ id: "rod", n: "Rod", qty: 1 }], /* Fireball has a material component: the Arcane Focus replaces it (5.19) */
     prepared: [{ n: "Magic Missile", ed: "2024", l: 1, cls: "Wizard" }, { n: "Shield", ed: "2024", l: 1, cls: "Wizard" }, { n: "Fireball", ed: "2024", l: 3, cls: "Wizard" }] };
   check("Fighter/Wizard 5 is valid", (await save(fw)) === "");
   await click("[data-gbturnstart]");
@@ -149,6 +150,33 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   check("…next turn with a 2nd-level slot: 3d8, and the slot counts as this turn's one", /3d8/.test(msg) && (await used())["slot:std:2"] === 1 && (await turn()).slot, msg);
   check("the record with a turn and Rage still passes the record check", await p.evaluate(() => PCS.roster.every(c => CharacterProgression.gestaltRecordError(c) === "")));
 
+  // 4.8: a Dragonborn's Breath Weapon replaces an attack, once per Attack action
+  const dr = { ...fw, id: "Drago", race: "Dragonborn", sub: "Red" };
+  check("Dragonborn Fighter/Wizard 5 is valid", (await save(dr)) === "");
+  await click("[data-gbturnstart]");
+  check("4.8 Replace an attack is offered for a Breath Weapon, and is refused without an Attack action", /Replace an attack \(0 left\)/.test(await txt("[data-gbturn=\"replace\"]")) && /Attack action/.test(await (async () => { await click('[data-gbturn="replace"]'); return lastToast(); })()));
+  await click('[data-gbturn="attack"]');
+  await click('[data-gbturn="replace"]');
+  check("…with an Attack action, one replacement is taken", (await turn()).replaced === 1 && (await txt('[data-gbturn="replace"]')).includes("(0 left)"));
+  await click('[data-gbturn="replace"]');
+  check("…a second in the same Attack action is refused", /one attack-replacing feature per Attack action/.test(await lastToast()));
+  await click('[data-gbturn="attack"]');
+  check("…and a second Attack action needs the action again (refused without Action Surge)", /used your action/.test(await lastToast()) && (await turn()).attacks === 1);
+  // 5.14: a Wand of Magic Missiles casts from its charges, not a slot; the action is used; charges are spent
+  const wm = { ...fw, id: "Wandy", inv: [{ id: "wm1", n: "Wand of Magic Missiles", qty: 1, eq: true }] };
+  check("Wandy (Fighter/Wizard 5) with the wand is valid", (await save(wm)) === "");
+  await click("[data-gbturnstart]");
+  check("5.14 the wand's spell is offered with its charges left", (await p.locator('#rosterMain [data-gbitemcast="wm1"]').count()) === 1 && /7 of 7 left/.test(await txt("[data-gbitemspells]")), await txt("[data-gbitemspells]"));
+  await click('[data-gbitemcast="wm1"]');
+  const spent = await p.evaluate(() => rosterCur().gbItemSpent?.wm1 || 0);
+  check("…casting spends the charges and uses the Action, not a slot", spent > 0 && (await turn()).action === true && !(await used())["slot:std:1"], `spent ${spent} ${JSON.stringify(await turn())}`);
+  check("…the sheet shows what's left", new RegExp(`${7 - spent} of 7 left`).test(await txt("[data-gbitemspells]")), await txt("[data-gbitemspells]"));
+  await click('[data-gbitemcast="wm1"]');
+  check("…a second cast in the same turn needs a second Action", /used your action/.test(await lastToast()));
+  await p.evaluate(() => { rosterCur().gbItemSpent = { wm1: 7 }; pcPersist(); renderRosterMain(); });
+  await click("[data-gbturnend]"); await click("[data-gbturnstart]");
+  await click('[data-gbitemcast="wm1"]');
+  check("…with no charges left it's refused", /Not enough charges: 0 left/.test(await lastToast()));
   check("no page errors", !errs.length, errs.join(" | "));
   await browser.close(); server.close();
   console.log(fails ? `\n${fails} check(s) failed` : "\nAll Gestalt turn checks passed");

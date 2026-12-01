@@ -535,14 +535,25 @@ export const sorcerousRestorationPoints = sorcererLevel => Math.floor(sorcererLe
 // A turn: { action, bonus, reaction, slot, sneak, surged: booleans; moved, dash, extra, extraUsed, round: counts }.
 // One Action, one Bonus Action, one Reaction (back at the start of your turn), one movement allowance (Dash adds your speed),
 // Action Surge adds one action that can't be the Magic action, and one spell slot per turn whatever pool it comes from.
-export const newTurn = (prev = {}) => ({ round: (Number.isInteger(prev.round) ? prev.round : 0) + 1, action: false, bonus: false, reaction: false, slot: false, sneak: false, surged: false, leveled: false, quickened: false, moved: 0, dash: 0, extra: 0, extraUsed: 0 });
+export const newTurn = (prev = {}) => ({ round: (Number.isInteger(prev.round) ? prev.round : 0) + 1, action: false, bonus: false, reaction: false, slot: false, sneak: false, surged: false, leveled: false, quickened: false, moved: 0, dash: 0, extra: 0, extraUsed: 0, attacks: 0, replaced: 0 });
 export function castingTime(text) {
   const t = String(text || "").trim();
   return /^(1\s+)?action\b/i.test(t) ? "action" : /^(1\s+)?bonus\b/i.test(t) ? "bonus" : /^(1\s+)?reaction\b/i.test(t) ? "reaction" : "long";
 }
-// what: "action" | "magic" (the Magic action) | "bonus" | "reaction" | "slot" | "sneak" | "surge" | "dash"; returns { turn } or { error }
+// what: "action" | "attack" (an Attack action: an action that counts for attack replacements) | "replace" (one class feature
+// that replaces an attack, §4.2: once per Attack action) | "magic" (the Magic action) | "bonus" | "reaction" | "slot" | "sneak" | "surge" | "dash"; returns { turn } or { error }
 export function turnUse(turn, what) {
   const t = { ...newTurn(), ...turn };
+  if (what === "attack") {
+    const r = turnUse(t, "action");
+    if (r.error) return r;
+    return { turn: { ...r.turn, attacks: (r.turn.attacks || 0) + 1 } };
+  }
+  if (what === "replace") {
+    if (!t.attacks) return { error: "An attack can be replaced only as part of an Attack action (§4.2)." };
+    if (t.replaced >= t.attacks) return { error: "Only one attack-replacing feature per Attack action (§4.2)." };
+    return { turn: { ...t, replaced: (t.replaced || 0) + 1 } };
+  }
   if (what === "action" || what === "magic") {
     /* an Attack (or other non-Magic) action uses Action Surge's extra action first, keeping the normal one for Magic */
     if (what !== "magic" && t.extraUsed < t.extra) t.extraUsed += 1;
@@ -779,3 +790,53 @@ export function featureRecovery(text) {
 // A feature with limited uses that come back on a rest or at dawn: the sheet should count them (12.16).
 export const featureHasUses = text => ["short", "long", "dawn"].includes(featureRecovery(text)) &&
   /\b(?:once|twice|uses?|number of times|expended|regain)\b/i.test(String(text || "").slice(0, 20000));
+
+// ---- Phase 5, 5.19: spellcasting focuses and components (§7.4) ----
+// The focus a class casts with, by 2024 name. A focus is the class's kind only: a Holy Symbol doesn't serve a Wizard.
+const FOCUS_KIND = { Artificer: "tools", Bard: "instrument", Cleric: "holy", Paladin: "holy", Druid: "druid", Ranger: "druid" };
+const FOCUS_LABEL = { tools: "Thieves' Tools or Artisan's Tools", instrument: "a Musical Instrument", holy: "a Holy Symbol", druid: "a Druidic Focus",
+  arcane: "an Arcane Focus", spellbook: "an Arcane Focus or your spellbook" };
+const FOCUS_NAMES = {
+  holy: /^(Amulet|Emblem|Reliquary|Holy Symbol)$/i,
+  druid: /^(Sprig of Mistletoe|Totem|Wooden Staff|Yew Wand|Druidic Focus)$/i,
+  instrument: /^(Bagpipes|Drum|Dulcimer|Flute|Horn|Lute|Lyre|Pan Flute|Shawm|Viol|Harp)$|Instrument of the Bards/i,
+  tools: /^(Thieves' Tools|Tinker's Tools|Artisan's Tools)$/i,
+  arcane: /\b(Crystal|Orb|Rod|Staff|Wand)\b/i,
+};
+export const GESTALT_FOCUS_KEYWORDS = Object.freeze(Object.fromEntries(Object.entries(FOCUS_KIND).map(([k, v]) => [k, v])));
+// Whether an inventory item name is a focus for this class (a Crystal Ball is not an arcane focus).
+export function focusMatches(classId, itemName) {
+  const name = String(itemName || "");
+  if (!Object.hasOwn(FOCUS_KIND, classId) && !["Sorcerer", "Warlock", "Wizard", "Fighter", "Rogue"].includes(classId)) return false;
+  const kind = Object.hasOwn(FOCUS_KIND, classId) ? FOCUS_KIND[classId] : "arcane";
+  if (kind === "arcane") return FOCUS_NAMES.arcane.test(name) && !/Crystal Ball/i.test(name) || (classId === "Wizard" && /^Spellbook$/i.test(name));
+  return FOCUS_NAMES[kind].test(name);
+}
+// A spell's material component, by the casting class. A focus of the right kind replaces a material component with no cost;
+// a costed one must be the component itself, which the Forge can't check, so it's noted. Returns { error, note } (§7.4).
+export function spellComponentCheck(spell, classId, inventory) {
+  const none = { error: "", note: "" };
+  if (!/M/.test(String(spell?.cp || ""))) return none;
+  const material = String(spell.m || ""), costed = /\b(gp|worth|consumes?|consumed)\b/i.test(material);
+  if (costed) return { error: "", note: `${spell.n}'s material component has a cost (${material}), so a focus can't stand in for it: you need the component itself.` };
+  const hasFocus = (inventory || []).some(i => i && +i.qty > 0 && focusMatches(classId, i.n));
+  if (hasFocus) return none;
+  const label = FOCUS_LABEL[Object.hasOwn(FOCUS_KIND, classId) ? FOCUS_KIND[classId] : "arcane"] || FOCUS_LABEL.arcane;
+  return { error: `${spell.n} needs its material component${material ? ` (${material})` : ""} or ${label} in your inventory.`, note: "" };
+}
+
+// ---- Phase 5, 5.14: spells a magic item grants, cast with its charges (§12) ----
+// An item's charges, from its text ("This wand has 7 charges"); null when the text gives none.
+export function itemChargesMax(text) {
+  const m = String(text || "").slice(0, 20000).match(/\b(\d{1,3}) charges?\b/i);
+  return m ? +m[1] : null;
+}
+// Casting one of the item's spells spends its charge cost. Returns { error, spent }; with no recorded maximum or cost,
+// nothing is tracked (the item still casts). Too few charges is refused, with what's left.
+export function itemSpellCharge(maxCharges, spent, cost) {
+  const used = Number.isInteger(spent) && spent > 0 ? spent : 0;
+  if (!Number.isInteger(cost) || cost <= 0 || !Number.isInteger(maxCharges)) return { error: "", spent: used };
+  const left = maxCharges - used;
+  if (cost > left) return { error: `Not enough charges: ${Math.max(0, left)} left.`, spent: used };
+  return { error: "", spent: used + cost };
+}

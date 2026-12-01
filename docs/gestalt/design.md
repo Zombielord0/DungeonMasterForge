@@ -217,6 +217,12 @@ The Tracker's own rating (the encounter's level × party size) is unchanged for 
 - **Feature tags (12.6, 12.7, 12.16):** each feature on a Gestalt sheet shows how it's used (`featureActivation`: Action, Bonus Action, Reaction, Magic action), how it combines when both classes give it (`featureStacking`), and "count its uses by hand" when its text gives limited uses (`featureHasUses`) and the sheet has no counter for it. They're read from the feature's text, so homebrew features get them too.
 - **Recovery (12.8):** `featureRecovery` reads Short Rest, Long Rest, dawn or per turn from a feature's text; resource pools use the sheet's recharge kinds (`GB_RECHARGE`).
 
+## Phase 4–5 completion (attacks, item spells, components)
+
+- **Attack replacements (4.8):** an Attack action (the turn's “Attack action” button, which uses the action like “Use Action”) counts as one Attack action. “Replace an attack” takes one attack-replacing feature per Attack action (`turnUse` “replace”, with `attacks` and `replaced` on the turn). Action Surge's extra action is another Attack action.
+- **Focuses and components (5.19):** `spellComponentCheck` runs before a Gestalt spell is cast and in the spell window. A material component with no cost needs a focus of the casting class's kind (`focusMatches`); a costed one is noted, because the Forge can't check the item.
+- **Spells from items (5.14):** an equipped, active item's spell is cast with the “Cast” button: no slot, the turn's action economy and Concentration apply, and its charges are spent (`gbCastItem`, `itemSpellCharge`). Maximum charges come from the item's text (`itemChargesMax`). A Long Rest clears spent charges only for items whose text says they regain all their charges.
+
 ## Rules decisions for later phases
 
 | Decision | Resolve before implementing |

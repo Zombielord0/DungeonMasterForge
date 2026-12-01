@@ -111,7 +111,9 @@ function gbCastHTML(c, sp, casters) {
       ${meta.length ? `<select data-gbcastmeta="${esc(k.cls)}" aria-label="Metamagic for ${esc(sp.n)}"><option value="">No Metamagic</option>${meta.map(([id, l, cost]) => `<option value="${esc(id)}" ${cost > ptsLeft ? "disabled" : ""}>${esc(l)} (${cost} point${cost > 1 ? "s" : ""})</option>`).join("")}</select>` : ""}
       <button type="button" class="btn sm primary" data-gbcast="${esc(k.cls)}">Cast</button>` : `<span class="muted">No slot of ${esc(gbOrdinal(sp.l))} or higher left.</span>`}</div>`; }).join("")}
     <p class="hint">${esc(({ action: "Takes your Action (the Magic action)", bonus: "Takes your Bonus Action", reaction: "Takes your Reaction", long: "Not cast in a single action" })[GP.castingTime(sp.t)])}. Only one spell slot a turn, from any pool (§9).</p>
-    ${sp.co ? `<p class="hint">Concentration${c.conc ? `: casting this ends ${esc(c.conc.spell)}` : ""}. One effect at a time, whichever class cast it (§7.4).</p>` : ""}</div>`;
+    ${sp.co ? `<p class="hint">Concentration${c.conc ? `: casting this ends ${esc(c.conc.spell)}` : ""}. One effect at a time, whichever class cast it (§7.4).</p>` : ""}
+    ${casters.map(k => { const m = /M/.test(String(sp.cp || "")) ? GP.spellComponentCheck(sp, k.cls, c.inv || []) : { error: "", note: "" };
+      return /M/.test(String(sp.cp || "")) ? `<p class="hint ${m.error ? "enc" : ""}" data-gbcomp="${esc(k.cls)}">${esc(m.error || m.note || `${k.cls}: its focus or the material component.`)}</p>` : ""; }).join("")}</div>`;
 }
 const gbRoll = (n, die) => Array.from({ length: n }, () => 1 + Math.floor(Math.random() * die));
 function gbCast(c, name, cls, how, meta = "") {
@@ -119,6 +121,9 @@ function gbCast(c, name, cls, how, meta = "") {
   if (!sp || !k) return "That class can't cast this spell.";
   const known = (c.prepared || []).some(p => p && p.n === name && p.cls === cls) || gbGrantedSpells(c).some(p => p.n === name && p.sources.some(s => s.cls === cls));
   if (!known) return `Prepare ${name} as ${cls} first.`;
+  /* 5.19: a material component (or the class's focus, which replaces it when it has no cost) */
+  const comp = GP.spellComponentCheck(sp, cls, c.inv || []);
+  if (comp.error) return comp.error;
   if (!gbCastOptions(c, cls, sp).some(([v]) => v === how)) return "That slot isn't available.";
   const M = meta ? gbMetamagic(c).find(([id]) => id === meta) : null, pts = gbSorcPool(c);
   if (meta && !M) return "Choose one of your Metamagic options.";
@@ -145,7 +150,7 @@ function gbCast(c, name, cls, how, meta = "") {
   if (sp.co) { c.conc = { spell: name, cls }; delete c.concCheck; }
   let extra = "";
   if (name === "Divine Smite") { const d = gbRoll(1 + level, 8); extra = ` Radiant damage ${d.join(" + ")} = ${d.reduce((a, b) => a + b, 0)} (${1 + level}d8; one more d8 against a Fiend or Undead).`; }
-  return `Cast ${name} as ${cls}${how === "ritual" ? " as a ritual" : how === "cantrip" ? "" : how === "free:smite" ? " with Paladin's Smite (no slot)" : how === "pact" ? " with a Pact Magic slot" : ` with a ${gbOrdinal(level)} slot`}${M ? `, ${M[1]}` : ""}.${extra}${ended ? ` Concentration on ${ended} ends.` : ""}`;
+  return `Cast ${name} as ${cls}${how === "ritual" ? " as a ritual" : how === "cantrip" ? "" : how === "free:smite" ? " with Paladin's Smite (no slot)" : how === "pact" ? " with a Pact Magic slot" : ` with a ${gbOrdinal(level)} slot`}${M ? `, ${M[1]}` : ""}.${comp.note ? ` ${comp.note}` : ""}${extra}${ended ? ` Concentration on ${ended} ends.` : ""}`;
 }
 
 /* ---- rests (§11): normal rest rules for every pool ---- */
@@ -155,6 +160,7 @@ function gbRest(c, kind) {
   if (kind === "long") {
     c.hpCur = gbHpMax(c); c.hpTemp = ""; if (c.conc) { names.push(`Concentration on ${c.conc.spell} ended`); delete c.conc; delete c.concCheck; } delete c.gestaltAfterShort;
     if (Object.keys(gbCreated(c)).length) names.push("created spell slots vanished"); delete c.gestaltCreated; delete c.gestaltRage; delete c.gestaltTurn;
+    gbItemsAfterLongRest(c);
   }
   else { c.gestaltAfterShort = true; if (c.gestaltRage) { delete c.gestaltRage; names.push("Rage ended"); } }
   return `${kind === "long" ? "Long Rest" : "Short Rest"} finished${kind === "long" ? ": hit points full" : ""}.${names.length ? ` Back: ${[...new Set(names)].join(", ")}.` : ""}${kind === "short" ? " Spend Hit Dice to heal; recovery features that follow a Short Rest are ready." : ""}`;

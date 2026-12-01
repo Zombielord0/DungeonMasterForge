@@ -98,3 +98,25 @@ test("play state: the Concentration save reminder is a DC number", () => {
   assert.match(gestaltRecordError({ ...base, conc: { spell: "Bless" }, concCheck: "<img src=x>" }), /save reminder/);
   assert.match(gestaltRecordError({ ...base, concCheck: 0 }), /save reminder/);
 });
+
+// Gestalt Phase 9–10 follow-up: 4.8, attack replacements. One Attack action allows one class feature that replaces an attack (§4.2).
+test("4.8 an Attack action can be replaced by one feature only; each Attack action allows one", () => {
+  // replacing without an Attack action is refused
+  assert.match(use(newTurn(), "replace").error, /Attack action/);
+  // an Attack action, then one replacement
+  const a = use(newTurn(), "attack", "replace");
+  assert.equal(a.error, undefined);
+  assert.equal(a.turn.replaced, 1);
+  // a second replacement in the same Attack action is refused
+  assert.match(use(a.turn, "replace").error ?? "", /one attack-replacing feature/i);
+  // a generic action is not an Attack action
+  assert.match(use(newTurn(), "action", "replace").error ?? "", /Attack action/);
+  // Action Surge's extra action is another Attack action, so a second replacement is allowed then
+  const s = use(newTurn({ extra: 1 }), "surge", "attack", "replace", "attack", "replace");
+  assert.equal(s.error, undefined);
+  assert.equal(s.turn.replaced, 2);
+  // a new turn starts with no Attack action and no replacement
+  const n = newTurn(a.turn);
+  assert.equal(n.attacks, 0);
+  assert.equal(n.replaced, 0);
+});

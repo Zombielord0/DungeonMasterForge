@@ -25,7 +25,9 @@ function gestaltTurnHTML(c, S) {
     const moveLeft = speed * (1 + T.dash) - T.moved, extraLeft = T.extra - T.extraUsed;
     rows.push(`<div class="chips" data-gbturnstate>${chip(T.action, "Action", "action")}${extraLeft ? `<span class="tag gold">Action Surge: ${extraLeft} extra action (not Magic)</span>` : ""}${chip(T.bonus, "Bonus Action", "bonus")}${chip(T.reaction, "Reaction", "reaction")}
       <span class="tag ${moveLeft > 0 ? "gold" : ""}" data-gbmoveleft>Movement: ${Math.max(0, moveLeft)} of ${speed * (1 + T.dash)} ft left</span>${chip(T.slot, "Spell slot this turn", "slot")}</div>`);
-    rows.push(`<div class="row gb-acts2">${btn(`data-gbturn="action"`, "Use Action", "Attack, Dash, Disengage, Dodge, Help, Hide, Ready, Search, Utilize")}${btn(`data-gbturn="dash"`, "Dash (Action)")}${btn(`data-gbturn="bonus"`, "Use Bonus Action")}${btn(`data-gbturn="reaction"`, "Use Reaction")}
+    /* 4.8: an Attack action can take one attack-replacing feature (Breath Weapon, War Magic, a Bladesinger or Valor cantrip) */
+    const replacers = gbReplacers(gestaltView(c)).length, repLeft = (T.attacks || 0) - (T.replaced || 0);
+    rows.push(`<div class="row gb-acts2">${btn(`data-gbturn="action"`, "Use Action", "Attack, Dash, Disengage, Dodge, Help, Hide, Ready, Search, Utilize")}${btn(`data-gbturn="attack"`, "Attack action", "The Attack action: counts for an attack-replacing feature (§4.2)")}${replacers ? btn(`data-gbturn="replace"`, `Replace an attack (${Math.max(0, repLeft)} left)`, "One per Attack action (§4.2)") : ""}${btn(`data-gbturn="dash"`, "Dash (Action)")}${btn(`data-gbturn="bonus"`, "Use Bonus Action")}${btn(`data-gbturn="reaction"`, "Use Reaction")}
       <label class="gb-mini">Move<input type="number" min="5" step="5" data-gbmove aria-label="Feet moved" placeholder="ft"></label>${btn("data-gbmovego", "Move")}</div>`);
   }
   const extras = [];

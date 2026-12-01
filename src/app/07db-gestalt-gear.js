@@ -156,23 +156,65 @@ function gbItemSpells(c) {
       const words = m[1].trim().split(/\s+/);
       for (let k = words.length; k > 0; k--) { const n = words.slice(0, k).join(" "); if (spellOf("2024", n)) { names.add(spellOf("2024", n).n); break; } }
     }
+
     /* a spell table flattened to text ("Burning Hands  1    Wall of Fire  4"): a name, two or more spaces, its charge cost */
     const costs = { ...(ref.spellChargeCosts || {}) };
     for (const m of text.matchAll(/([A-Z][\w'’]{0,30}(?:\s(?:[A-Z][\w'’]{0,30}|of|the|and|from|with|to)){0,5})\s{2,}(\d{1,2})\b/g)) {
       const words = m[1].trim().split(/\s+/);
       for (let k = 0; k < words.length; k++) { const sp = spellOf("2024", words.slice(k).join(" ")); if (sp) { names.add(sp.n); if (!Number.isInteger(costs[sp.n])) costs[sp.n] = +m[2]; break; } }
     }
-    for (const n of names) if (spellOf("2024", n)) out.push({ item: String(i.n), spell: spellOf("2024", n).n, cost: costs[n] });
+    /* "For 1 charge, you cast the level 1 version of the spell" (a wand): the charge cost of the spell it names */
+    const base = text.match(/\bFor (\d{1,2}) charges?, you cast the level \d+ version of the spell/);
+    if (base) for (const n of names) if (!Number.isInteger(costs[n])) costs[n] = +base[1];
+    for (const n of names) if (spellOf("2024", n)) out.push({ id: String(i.id), item: String(i.n), spell: spellOf("2024", n).n, cost: costs[n], max: GP.itemChargesMax(ref.d) });
   }
   return out;
+}
+/* 5.14: charges an item's spell has left (its maximum from the item's text, less what's been spent on it) */
+function gbItemLeft(c, x) { const spent = (c.gbItemSpent || {})[x.id]; return Math.max(0, x.max - (Number.isInteger(spent) ? spent : 0)); }
+/* casting a spell an equipped, active item grants: no spell slot, but the turn's action economy and Concentration apply,
+   and the item's charges are spent. Returns the message to show. */
+function gbCastItem(c, itemId, spell) {
+  const x = gbItemSpells(c).find(e => e.id === String(itemId) && e.spell === spell);
+  if (!x) return "That item doesn't grant that spell, or it isn't equipped and active.";
+  const sp = spellOf("2024", spell); if (!sp) return "That spell isn't in the spell list.";
+  if (c.gestaltRage) return "You can't cast spells while raging (§10).";
+  const ACS = gestaltStats(c).ac; if (ACS.untrained) return `You can't cast spells while wearing ${ACS.untrainedShield ? "a shield" : "armor"} you aren't trained with.`;
+  const spentNow = Number.isInteger((c.gbItemSpent || {})[x.id]) ? c.gbItemSpent[x.id] : 0;
+  const ch = GP.itemSpellCharge(x.max, spentNow, x.cost); if (ch.error) return ch.error;
+  const T = gbTurn(c), tr = GP.castTurnError(T || undefined, { time: GP.castingTime(sp.t), slot: false, raging: false });
+  if (tr.error) return tr.error;
+  if (Number.isInteger(x.max)) c.gbItemSpent = { ...(c.gbItemSpent || {}), [x.id]: ch.spent };
+  if (T) c.gestaltTurn = { ...tr.turn, leveled: tr.turn.leveled || sp.l >= 1 };
+  if (sp.co) { c.conc = { spell, cls: x.item }; delete c.concCheck; }
+  return `Cast ${spell} from ${x.item}${Number.isInteger(x.cost) && x.cost > 0 ? ` (${x.cost} charge${x.cost === 1 ? "" : "s"})` : ""}.`;
+}
+/* charges that come back in full at dawn (their text says so) are cleared on a Long Rest; those that regain a roll stay as spent */
+function gbItemsAfterLongRest(c) {
+  if (!c.gbItemSpent) return;
+  const keep = {};
+  for (const [id, n] of Object.entries(c.gbItemSpent)) {
+    const i = (Array.isArray(c.inv) ? c.inv : []).find(x => x && String(x.id) === id), ref = i && inventoryCatalogItem(i, "2024");
+    const full = !!ref && /regains? all (of )?(its|the) charges|regains? all .* at dawn/i.test(String(ref.d || "").slice(0, 20000));
+    if (i && !full) keep[id] = n;
+  }
+  if (Object.keys(keep).length) c.gbItemSpent = keep; else delete c.gbItemSpent;
 }
 function gestaltItemEffectsHTML(c) {
   const fx = inventoryEffectsHTML(gbItemView(c)), sp = gbItemSpells(c);
   if (!fx && !sp.length) return "";
   return `<div class="sec" id="sec-gbitems"><div class="sec-h"><h3>Magic items</h3></div>
-    ${sp.length ? `<div data-gbitemspells><b>Spells from items:</b> ${sp.map(x => `<button type="button" class="linkish" data-gbspellref="${esc(x.spell)}">${esc(x.spell)}</button> <small class="muted">(${esc(x.item)}${Number.isInteger(x.cost) ? `, ${x.cost} charge${x.cost === 1 ? "" : "s"}` : ""})</small>`).join(", ")}<p class="hint">Cast with the item's own rules (its save DC, charges or once-a-day use); the spell window shows each spell's rules.</p></div>` : ""}
+    ${sp.length ? `<div data-gbitemspells><b>Spells from items:</b> ${sp.map(x => `<button type="button" class="linkish" data-gbspellref="${esc(x.spell)}">${esc(x.spell)}</button> <small class="muted">(${esc(x.item)}${Number.isInteger(x.cost) ? `, ${x.cost} charge${x.cost === 1 ? "" : "s"}` : ""}${Number.isInteger(x.max) ? `; ${gbItemLeft(c, x)} of ${x.max} left` : ""})</small> <button type="button" class="btn sm" data-gbitemcast="${esc(x.id)}" data-gbitemspell="${esc(x.spell)}">Cast</button>`).join("<br>")}</div>` : ""}
     ${fx}<p class="hint">Only equipped items count, and items that need attunement once you're attuned (§12).</p></div>`;
 }
+(function initGestaltItemCasts() {
+  $("#rosterMain").addEventListener("click", e => {
+    const b = e.target.closest("[data-gbitemcast]"); if (!b) return;
+    const c = rosterCur(); if (!CharacterProgression.isGestalt(c) || !c.gestaltBuild || GP.gestaltRecordError(c)) return;
+    const msg = gbCastItem(c, b.dataset.gbitemcast, b.dataset.gbitemspell); toast(msg);
+    if (msg.startsWith("Cast ")) { pcPersist(); renderRosterMain(); }
+  });
+})();
 (function initGestaltAttacks() {
   $("#rosterMain").addEventListener("click", e => {
     const b = e.target.closest("[data-gbatkroll], [data-gbdmgroll], [data-gbcritroll]"); if (!b) return;

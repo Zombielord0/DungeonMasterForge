@@ -144,6 +144,17 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   await open(ekat(5));
   check("Mage Hand is granted to the Arcane Trickster and not offered as a counted cantrip", (await granted("Rogue")).includes("Mage Hand") && !(await p.evaluate(() => gbSpellPool(gestaltCasting(currentPC).classes.find(x => x.cls === "Rogue"), currentPC).some(s => s.n === "Mage Hand"))));
 
+  // 5.19: a spellcasting focus or the material component, by the casting class
+  await open(rec(wc));
+  const compHint = async cls => p.evaluate(cls => { const pc = rosterCur(); pc.prepared = [{ n: "Animate Dead", ed: "2024", l: 3, cls: "Cleric" }]; gbSpellRef(pc, "Animate Dead"); return document.querySelector(`#characterReference [data-gbcomp="${cls}"]`)?.textContent || ""; }, cls);
+  const bare = await compHint("Cleric");
+  check("5.19 Animate Dead (no cost) with no focus: the material component or a Holy Symbol is needed", /needs its material component/.test(bare) && /Holy Symbol/.test(bare), bare);
+  await p.evaluate(() => { currentPC.inv = [{ id: "amu", n: "Amulet", qty: 1 }]; });
+  const withFocus = await compHint("Cleric");
+  check("…with a Holy Symbol (Amulet) in the inventory, the focus replaces it", !/needs/.test(withFocus) && /its focus or the material component/.test(withFocus), withFocus);
+  await p.evaluate(() => { currentPC.inv = [{ id: "wnd", n: "Wand", qty: 1 }]; });
+  check("…a Wand doesn't serve a Cleric", /needs its material component/.test(await compHint("Cleric")));
+  await p.evaluate(() => { document.querySelector("#characterReference")?.close?.(); });
   check("no page errors", !errs.length, errs.join(" | "));
   await browser.close(); server.close();
   console.log(fails ? `\n${fails} check(s) failed` : "\nAll Gestalt spellcasting checks passed");
