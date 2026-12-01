@@ -469,6 +469,15 @@ export function gestaltPlayError(character) {
     if (v !== undefined && v !== "" && v !== null && (!Number.isInteger(v) || v < -9999 || v > 9999)) return "Hit points must be whole numbers.";
   }
   if (character.gestaltAfterShort !== undefined && typeof character.gestaltAfterShort !== "boolean") return "The rest marker must be true or false.";
+  if (character.gestaltRage !== undefined && typeof character.gestaltRage !== "boolean") return "Rage must be on or off.";
+  const turn = character.gestaltTurn;
+  if (turn !== undefined) {
+    if (!isRecord(turn)) return "The turn tracker must be a record.";
+    for (const k of ["action", "bonus", "reaction", "slot", "sneak", "surged"]) if (turn[k] !== undefined && typeof turn[k] !== "boolean") return "The turn tracker must be a record.";
+    for (const k of ["moved", "dash", "extra", "extraUsed", "round"]) if (turn[k] !== undefined && (!Number.isInteger(turn[k]) || turn[k] < 0 || turn[k] > 9999)) return "The turn tracker must be a record.";
+  }
+  const made = character.gestaltCreated;
+  if (made !== undefined && (!isRecord(made) || Object.entries(made).some(([l, n]) => !/^[1-5]$/.test(l) || !Number.isInteger(n) || n < 0 || n > 20))) return "Created spell slots must be counts of 1st to 5th level.";
   return "";
 }
 // One rest for a list of pools [{ id, max, recharge }]: "long" all back (2024: every Hit Die too), "short" all back on a
@@ -507,3 +516,63 @@ export function slotRecoveryError(spent, picks, cap) {
 // Magical Cunning: up to half the Pact slots (rounded up). Sorcerous Restoration: up to half the Sorcerer level (rounded down).
 export const magicalCunningSlots = pactMax => Math.ceil(pactMax / 2);
 export const sorcerousRestorationPoints = sorcererLevel => Math.floor(sorcererLevel / 2);
+
+// ---- Phase 8, part 2: one turn's action economy (§9), Rage (§10), Sneak Attack (§10), Font of Magic (§8) ----
+// A turn: { action, bonus, reaction, slot, sneak, surged: booleans; moved, dash, extra, extraUsed, round: counts }.
+// One Action, one Bonus Action, one Reaction (back at the start of your turn), one movement allowance (Dash adds your speed),
+// Action Surge adds one action that can't be the Magic action, and one spell slot per turn whatever pool it comes from.
+export const newTurn = (prev = {}) => ({ round: (Number.isInteger(prev.round) ? prev.round : 0) + 1, action: false, bonus: false, reaction: false, slot: false, sneak: false, surged: false, moved: 0, dash: 0, extra: 0, extraUsed: 0 });
+export function castingTime(text) {
+  const t = String(text || "").trim();
+  return /^(1\s+)?action\b/i.test(t) ? "action" : /^(1\s+)?bonus\b/i.test(t) ? "bonus" : /^(1\s+)?reaction\b/i.test(t) ? "reaction" : "long";
+}
+// what: "action" | "magic" (the Magic action) | "bonus" | "reaction" | "slot" | "sneak" | "surge" | "dash"; returns { turn } or { error }
+export function turnUse(turn, what) {
+  const t = { ...newTurn(), ...turn };
+  if (what === "action" || what === "magic") {
+    if (!t.action) t.action = true;
+    else if (t.extraUsed < t.extra && what !== "magic") t.extraUsed += 1;
+    else return { error: t.extraUsed < t.extra ? "Action Surge's extra action can't be used for the Magic action (§9)." : "You've used your action this turn." };
+  } else if (what === "bonus") { if (t.bonus) return { error: "You've used your Bonus Action this turn." }; t.bonus = true; }
+  else if (what === "reaction") { if (t.reaction) return { error: "Your Reaction is used until the start of your next turn." }; t.reaction = true; }
+  else if (what === "slot") { if (t.slot) return { error: "Only one spell slot per turn, from any pool (§9)." }; t.slot = true; }
+  else if (what === "sneak") { if (t.sneak) return { error: "Sneak Attack is once per turn." }; t.sneak = true; }
+  else if (what === "surge") { if (t.surged) return { error: "Action Surge only once on the same turn." }; t.surged = true; t.extra += 1; }
+  else if (what === "dash") t.dash += 1;
+  else return { error: "Unknown action." };
+  return { turn: t };
+}
+export function moveError(turn, feet, speed) {
+  if (!Number.isInteger(feet) || feet <= 0) return "Enter the feet you moved.";
+  const left = speed * (1 + ((turn && turn.dash) || 0)) - ((turn && turn.moved) || 0);
+  return feet > left ? `Only ${Math.max(0, left)} ft of movement left this turn.` : "";
+}
+// a spell cast during a tracked turn: { turn } or { error }. Rage forbids casting (and so Concentration).
+export function castTurnError(turn, { time, slot, raging }) {
+  if (raging) return { error: "You can't cast spells while raging (§10)." };
+  if (!turn) return { turn };
+  let t = turn;
+  for (const what of [...(time === "action" ? ["magic"] : time === "bonus" ? ["bonus"] : time === "reaction" ? ["reaction"] : []), ...(slot ? ["slot"] : [])]) {
+    const r = turnUse(t, what); if (r.error) return r; t = r.turn;
+  }
+  return { turn: t };
+}
+// Sneak Attack (2024): a Finesse or Ranged weapon, and Advantage, or an ally within 5 ft of the target without Disadvantage.
+export function sneakAttackError({ finesseOrRanged, advantage, allyAdjacent, disadvantage }) {
+  if (!finesseOrRanged) return "Sneak Attack needs a Finesse or Ranged weapon, even for a Strength attack (§10).";
+  if (advantage && !disadvantage) return "";
+  if (allyAdjacent && !disadvantage) return "";
+  return disadvantage && !advantage ? "Not with Disadvantage." : "You need Advantage, or an ally within 5 ft of the target (and no Disadvantage).";
+}
+export const sneakAttackDice = rogueLevel => Math.ceil(rogueLevel / 2);
+// Font of Magic (2024): a slot level and its cost; the Sorcerer level it needs. Pact Magic slots never convert (§8).
+export const FONT_SLOT_COST = Object.freeze({ 1: [2, 2], 2: [3, 3], 3: [5, 5], 4: [6, 7], 5: [7, 9] });
+export function fontCreateError(level, sorcererLevel, points) {
+  const row = FONT_SLOT_COST[level];
+  if (!row) return "Create slots of 1st to 5th level.";
+  if (sorcererLevel < row[1]) return `A ${level}-level slot needs Sorcerer level ${row[1]}.`;
+  if (points < row[0]) return `It costs ${row[0]} Sorcery Points.`;
+  return "";
+}
+export const METAMAGIC_COST = Object.freeze({ quickened: 2, heightened: 2 });
+export const metamagicCost = id => METAMAGIC_COST[id] || 1;

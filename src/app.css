@@ -1744,3 +1744,5 @@ html.fight-open{overflow:hidden}
 .gb-pool .icon-btn{border:1px solid #4a4a5e;border-radius:6px;min-width:32px;min-height:32px;margin-left:2px;color:#e3dbcb}
 .gb-pool .icon-btn:disabled{opacity:.35}
 @media (max-width:760px){.gb-pool .icon-btn{min-width:40px;min-height:40px}}
+.gb-acts2{flex-wrap:wrap;gap:6px;margin:8px 0}
+#sec-gbturn .check{margin:0}

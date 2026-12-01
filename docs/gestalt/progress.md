@@ -144,17 +144,17 @@ The Forge form in `src/index.html` uses `src/app/07e-generator.js` for quick cre
 | 5.13 | Apply always-prepared spells from both classes. | Verified | `npm run test:gestalt-spells`: always-prepared spells listed per class and not counted against that class's prepared limit |
 | 5.14 | Apply feat, species and magic item spell grants. | In progress | `npm run test:gestalt-spells`: species spells by character level (Infernal Tiefling 3 has Hellish Rebuke, not Darkness) and feat spells (Fey Touched, Misty Step). Magic item spells join with the inventory (Phase 9). |
 | 5.15 | Support spells granted by multiple sources. | Verified | `npm run test:gestalt-spells`: Detect Magic prepared by both classes is listed under each, tagged with the class that casts it |
-| 5.16 | Allow selection of the casting source. | In progress | `npm run test:gestalt-spells`: each copy says which class casts it (§7.3). Choosing the class when casting from the sheet comes with casting and slot use (5.26, Phase 8). |
+| 5.16 | Allow selection of the casting source. | Verified | `npm run test:gestalt-play`: Cast as <class> in the spell window, each class with its own DC and attack |
 | 5.17 | Enforce class-specific spell level eligibility. | Verified | `test/gestalt-spells.test.mjs` and `npm run test:gestalt-spells`: Paladin/Wizard 5, the Paladin prepares up to 2nd level although the shared slots reach 3rd |
 | 5.18 | Support ritual casting and class-specific spellbooks. | Verified | `npm run test:gestalt-spells`: a Wizard spellbook (at least 6 + 2 per Wizard level), the Wizard prepares levelled spells only from it, Ritual Adept for its rituals, and prepared spells outside it are flagged |
 | 5.19 | Validate spellcasting focuses and components. | In progress | `npm run test:gestalt-spells`: each class shows its focus (Cleric: a Holy Symbol) and the rule that a spell uses its class's focus and components. Checking the focus is in the inventory comes with equipment (Phase 9). |
-| 5.20 | Maintain one Concentration effect. | In progress | `npm run test:gestalt-spells`: the sheet states the one-Concentration rule; tracking it across both classes comes with casting (Phase 8). |
-| 5.21 | Integrate independent spell recovery features. | In progress | `npm run test:gestalt-spells`: Arcane Recovery, Natural Recovery, Magical Cunning, Font of Magic and Sorcerous Restoration explained with the shared-pool limit. Using them comes with resources and rests (Phase 8). |
-| 5.22 | Implement Pact Magic and standard slot interoperability. | In progress | `npm run test:gestalt-spells`: the sheet states that either pool may cast either class's prepared spells; using a slot comes with casting (Phase 8). |
-| 5.23 | Prevent Pact-to-Sorcery Point conversion and Pact consumption to create standard slots. | In progress | `npm run test:gestalt-spells`: the sheet states that Pact slots can't become Sorcery Points or standard slots; enforcing it comes with resources (Phase 8). |
-| 5.24 | Support Metamagic across eligible spells. | In progress | `npm run test:gestalt-spells`: a Sorcerer is told Metamagic works on the other class's spells (§10). Applying Metamagic when casting comes with casting (Phase 8). |
+| 5.20 | Maintain one Concentration effect. | Verified | `npm run test:gestalt-play`: one Concentration for the character (8.8) |
+| 5.21 | Integrate independent spell recovery features. | Verified | `npm run test:gestalt-play`: Arcane Recovery, Natural Recovery, Magical Cunning and Sorcerous Restoration restore the right pool (8.19); Font of Magic in `npm run test:gestalt-turn` |
+| 5.22 | Implement Pact Magic and standard slot interoperability. | Verified | `npm run test:gestalt-play`: either class casts with a Pact Magic slot, and the Warlock with the shared standard pool (Restrained, Balanced) |
+| 5.23 | Prevent Pact-to-Sorcery Point conversion and Pact consumption to create standard slots. | Verified | `npm run test:gestalt-turn`: Font of Magic only offers standard slots and states the Pact rule |
+| 5.24 | Support Metamagic across eligible spells. | Verified | `npm run test:gestalt-turn`: Metamagic on the other class's spell (8.14) |
 | 5.25 | Integrate Mystic Arcanum. | Verified | `npm run test:gestalt-spells`: a Warlock 11's chosen 6th-level Mystic Arcanum (Eyebite) is granted, once per Long Rest, separate from the slot pools |
-| 5.26 | Test slot expenditures, restoration and casting restrictions. | Pending | – |
+| 5.26 | Test slot expenditures, restoration and casting restrictions. | Verified | `npm run test:gestalt-play`, `npm run test:gestalt-turn` and `test/gestalt-rest.test.mjs`: slots spent, restored by rests and features, one a turn, none while raging |
 
 ## Phase 6 — Leveling and character advancement
 
@@ -204,20 +204,20 @@ The Forge form in `src/index.html` uses `src/app/07e-generator.js` for quick cre
 
 | Task | Work | Status | Evidence or blocker |
 |---|---|---|---|
-| 8.1 | Maintain a single normal Action. | Pending | – |
-| 8.2 | Maintain a single normal Bonus Action. | Pending | – |
-| 8.3 | Maintain a single Reaction until refreshed. | Pending | – |
-| 8.4 | Maintain one movement allowance with applicable bonuses. | Pending | – |
-| 8.5 | Implement eligible additional actions. | Pending | – |
-| 8.6 | Restrict Action Surge from using the Magic action. | Pending | – |
-| 8.7 | Enforce the one-spell-slot-per-turn casting rule. | Pending | – |
+| 8.1 | Maintain a single normal Action. | Verified | `npm run test:gestalt-turn` and `test/gestalt-turn.test.mjs`: one Action a turn; a third use is refused |
+| 8.2 | Maintain a single normal Bonus Action. | Verified | `npm run test:gestalt-turn` and `test/gestalt-turn.test.mjs`: one Bonus Action (Rage, Martial Arts, Cunning Action, Quickened Spell and Divine Smite all use it) |
+| 8.3 | Maintain a single Reaction until refreshed. | Verified | `npm run test:gestalt-turn` and `test/gestalt-turn.test.mjs`: one Reaction until the start of your next turn (Next turn) |
+| 8.4 | Maintain one movement allowance with applicable bonuses. | Verified | `npm run test:gestalt-turn` and `test/gestalt-turn.test.mjs`: one movement allowance from the combined speed; Dash adds the speed again |
+| 8.5 | Implement eligible additional actions. | Verified | `npm run test:gestalt-turn`: Action Surge's extra action, the Rogue's Cunning Action Dash, the Monk's Martial Arts Bonus Action |
+| 8.6 | Restrict Action Surge from using the Magic action. | Verified | `npm run test:gestalt-turn` and `test/gestalt-turn.test.mjs`: Fireball with Action Surge's extra action is refused; the extra action can Attack |
+| 8.7 | Enforce the one-spell-slot-per-turn casting rule. | Verified | `npm run test:gestalt-turn` and `test/gestalt-turn.test.mjs`: Magic Missile, then Shield the same turn is refused; any pool, created slots included |
 | 8.8 | Track Concentration globally per character. | Verified | `npm run test:gestalt-play`: one `conc` for the character; casting Shield of Faith as Paladin ends Bless cast as Cleric; damage asks for the Constitution save; a Long Rest ends it |
-| 8.9 | Apply Rage restrictions on spellcasting. | Pending | – |
-| 8.10 | Apply Rage restrictions on Concentration. | Pending | – |
-| 8.11 | Validate Monk equipment restrictions. | Pending | – |
-| 8.12 | Validate Sneak Attack eligibility. | Pending | – |
-| 8.13 | Apply Divine Smite casting and resource requirements. | Pending | – |
-| 8.14 | Integrate eligible Metamagic interactions. | Pending | – |
+| 8.9 | Apply Rage restrictions on spellcasting. | Verified | `npm run test:gestalt-turn` and `test/gestalt-turn.test.mjs`: no spells while raging |
+| 8.10 | Apply Rage restrictions on Concentration. | Verified | `npm run test:gestalt-turn`: Rage ends Concentration on Bless |
+| 8.11 | Validate Monk equipment restrictions. | Verified | `npm run test:gestalt-turn`: Martial Arts off, with the reason, while the base AC uses armor or a shield |
+| 8.12 | Validate Sneak Attack eligibility. | Verified | `npm run test:gestalt-turn` and `test/gestalt-turn.test.mjs`: a Finesse or Ranged weapon and Advantage or an adjacent ally, never Disadvantage alone; 3d6 at Rogue 5; once a turn |
+| 8.13 | Apply Divine Smite casting and resource requirements. | Verified | `npm run test:gestalt-turn`: Divine Smite as a Bonus Action with Paladin's Smite (no slot) or a slot (counts as the turn's one); 2d8 + 1d8 a slot level |
+| 8.14 | Integrate eligible Metamagic interactions. | Verified | `npm run test:gestalt-turn` and `test/gestalt-turn.test.mjs`: Quickened Spell on the Wizard's Magic Missile spends 2 Sorcery Points and makes it a Bonus Action |
 | 8.15 | Support independent resource pools. | Verified | `npm run test:gestalt-play`: each class's resources stored under its own name (`Paladin:loh`), species and feats under `other:` |
 | 8.16 | Prevent shared-resource duplication. | Verified | `npm run test:gestalt-play`: one Channel Divinity pool, one Hit Dice pool and one standard slot pool, each stored once |
 | 8.17 | Update short-rest recovery. | Verified | `npm run test:gestalt-play` and `test/gestalt-rest.test.mjs`: Short Rest brings back short-rest pools, one use of one-a-Short-Rest pools (Channel Divinity, Second Wind) and Pact Magic; Hit Dice spent to heal |

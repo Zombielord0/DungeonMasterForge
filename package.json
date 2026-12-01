@@ -30,6 +30,7 @@
     "test:gestalt-level": "node tools/build.mjs --quiet && node test/e2e/gestalt-level.cjs",
     "test:gestalt-sheet": "node tools/build.mjs --quiet && node test/e2e/gestalt-sheet.cjs",
     "test:gestalt-play": "node tools/build.mjs --quiet && node test/e2e/gestalt-play.cjs",
+    "test:gestalt-turn": "node tools/build.mjs --quiet && node test/e2e/gestalt-turn.cjs",
     "test:tokens": "node tools/build.mjs --quiet && node test/e2e/tokens.cjs",
     "test:npcpic": "node tools/build.mjs --quiet && node test/e2e/npc-pictures.cjs",
     "test:hbspell": "node tools/build.mjs --quiet && node test/e2e/homebrew-spells.cjs",

@@ -54,7 +54,7 @@ function gbResControls(c, r) {
   if (r.id === "hd") return `<div class="gb-ctl">${pm("hd", r.max, "Hit Die")}<button type="button" class="btn sm" data-gbhd ${gbSpent(c, "hd", r.max) < r.max ? "" : "disabled"}>Spend a Hit Die to heal</button></div>`;
   const left = r.max - gbSpent(c, r.id, r.max);
   const ctl = r.max > 10 ? `<label class="gb-mini">Left <input type="number" min="0" max="${r.max}" value="${left}" data-gbleft="${esc(r.id)}" aria-label="${esc(r.name)} left"></label> <span class="muted">of ${r.max}</span>` : pm(r.id, r.max, r.name);
-  return `<div class="gb-ctl">${ctl}</div>${GB_RECOVERY_IDS.has(r.id) ? gbRecoveryHTML(c, r) : ""}`;
+  return `<div class="gb-ctl">${ctl}</div>${GB_RECOVERY_IDS.has(r.id) ? gbRecoveryHTML(c, r) : ""}${r.id === "Sorcerer:sorc" ? gbFontHTML(c) : ""}`;
 }
 
 /* current and temporary hit points (Combat section) */
@@ -69,35 +69,71 @@ const GB_RITUAL_CLASSES = new Set(["Bard", "Cleric", "Druid", "Wizard"]);
 function gbCastOptions(c, cls, sp) {
   if (sp.l === 0) return [["cantrip", "Cantrip (no slot)"]];
   const R = gestaltResources(c), row = gbSlotRow(c, cls, R), pact = gbPactRow(c, R), out = [];
+  /* Divine Smite: the Paladin's free casting once per Long Rest, no slot (Paladin's Smite) */
+  const free = sp.n === "Divine Smite" && cls === "Paladin" ? gbPools(c, R).find(p => p.id === "Paladin:freeDivineSmite") : null;
+  if (free && gbSpent(c, free.id, free.max) < free.max) out.push(["free:smite", "Paladin's Smite (free, no slot)"]);
   if (row) row.slots.forEach((n, i) => { const l = i + 1, id = `slot:${row.pool}:${l}`; if (n && l >= sp.l && gbSpent(c, id, n) < n) out.push([id, `${gbOrdinal(l)} slot${row.pool === "std" ? "" : ` (${row.pool})`} · ${n - gbSpent(c, id, n)} left`]); });
   if (pact && pact.level >= sp.l && gbSpent(c, "pact", pact.max) < pact.max) out.push(["pact", `Pact Magic slot (${gbOrdinal(pact.level)}) · ${pact.max - gbSpent(c, "pact", pact.max)} left`]);
+  Object.entries(gbCreated(c)).forEach(([l, n]) => { if (n && +l >= sp.l) out.push([`created:${l}`, `Created ${gbOrdinal(+l)} slot (Font of Magic) · ${n} left`]); });
   /* 2024 ritual casting: Bard, Cleric, Druid and Wizard (a Warlock needs Pact of the Tome: the DM's call) */
   if (sp.ri && GB_RITUAL_CLASSES.has(cls)) out.push(["ritual", "As a ritual (no slot, 10 minutes longer)"]);
   return out;
 }
+const gbCreated = c => c.gestaltCreated && typeof c.gestaltCreated === "object" && !Array.isArray(c.gestaltCreated) ? Object.fromEntries(Object.entries(c.gestaltCreated).filter(([l, n]) => /^[1-5]$/.test(l) && Number.isInteger(n) && n > 0)) : {};
+/* Metamagic (§10): the Sorcerer's chosen options, on either class's spells; [id, label, cost] */
+function gbMetamagic(c) {
+  if (gbTrackLevel(c, "Sorcerer") < 2) return [];
+  const mine = choiceOf(c, "Metamagic");
+  return METAMAGIC.filter(([id, , ed]) => mine.includes(id) && (!ed || ed === "2024")).map(([id, label]) => [id, label, GP.metamagicCost(id)]);
+}
+const gbSorcPool = c => gbPools(c).find(p => p.id === "Sorcerer:sorc");
 function gbCastHTML(c, sp, casters) {
   if (!casters.length) return "";
-  return `<div class="gb-cast" data-gbcastspell="${esc(sp.n)}">${casters.map(k => { const o = gbCastOptions(c, k.cls, sp);
-    return `<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px"><b>Cast as ${esc(k.cls)}</b>${o.length ? `<select data-gbcastslot="${esc(k.cls)}" aria-label="Slot for ${esc(sp.n)} as ${esc(k.cls)}">${o.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("")}</select><button type="button" class="btn sm primary" data-gbcast="${esc(k.cls)}">Cast</button>` : `<span class="muted">No slot of ${esc(gbOrdinal(sp.l))} or higher left.</span>`}</div>`; }).join("")}
+  const meta = gbMetamagic(c), pts = gbSorcPool(c), ptsLeft = pts ? pts.max - gbSpent(c, pts.id, pts.max) : 0;
+  return `<div class="gb-cast" data-gbcastspell="${esc(sp.n)}">${c.gestaltRage ? `<p class="hint enc">You can't cast spells while raging (§10).</p>` : ""}${casters.map(k => { const o = gbCastOptions(c, k.cls, sp);
+    return `<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px"><b>Cast as ${esc(k.cls)}</b>${o.length ? `<select data-gbcastslot="${esc(k.cls)}" aria-label="Slot for ${esc(sp.n)} as ${esc(k.cls)}">${o.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("")}</select>
+      ${meta.length ? `<select data-gbcastmeta="${esc(k.cls)}" aria-label="Metamagic for ${esc(sp.n)}"><option value="">No Metamagic</option>${meta.map(([id, l, cost]) => `<option value="${esc(id)}" ${cost > ptsLeft ? "disabled" : ""}>${esc(l)} (${cost} point${cost > 1 ? "s" : ""})</option>`).join("")}</select>` : ""}
+      <button type="button" class="btn sm primary" data-gbcast="${esc(k.cls)}">Cast</button>` : `<span class="muted">No slot of ${esc(gbOrdinal(sp.l))} or higher left.</span>`}</div>`; }).join("")}
+    <p class="hint">${esc(({ action: "Takes your Action (the Magic action)", bonus: "Takes your Bonus Action", reaction: "Takes your Reaction", long: "Not cast in a single action" })[GP.castingTime(sp.t)])}. Only one spell slot a turn, from any pool (§9).</p>
     ${sp.co ? `<p class="hint">Concentration${c.conc ? `: casting this ends ${esc(c.conc.spell)}` : ""}. One effect at a time, whichever class cast it (§7.4).</p>` : ""}</div>`;
 }
-function gbCast(c, name, cls, how) {
+const gbRoll = (n, die) => Array.from({ length: n }, () => 1 + Math.floor(Math.random() * die));
+function gbCast(c, name, cls, how, meta = "") {
   const sp = spellOf("2024", name), k = gestaltCasting(c).classes.find(x => x.cls === cls);
   if (!sp || !k) return "That class can't cast this spell.";
   const known = (c.prepared || []).some(p => p && p.n === name && p.cls === cls) || gbGrantedSpells(c).some(p => p.n === name && p.sources.some(s => s.cls === cls));
   if (!known) return `Prepare ${name} as ${cls} first.`;
   if (!gbCastOptions(c, cls, sp).some(([v]) => v === how)) return "That slot isn't available.";
-  if (how.startsWith("slot:") || how === "pact") { const p = gbPools(c).find(x => x.id === how); if (!p) return "That slot isn't available."; gbSetUsed(c, how, gbSpent(c, how, p.max) + 1); }
+  const M = meta ? gbMetamagic(c).find(([id]) => id === meta) : null, pts = gbSorcPool(c);
+  if (meta && !M) return "Choose one of your Metamagic options.";
+  if (M && (!pts || pts.max - gbSpent(c, pts.id, pts.max) < M[2])) return `${M[1]} costs ${M[2]} Sorcery Point${M[2] > 1 ? "s" : ""}.`;
+  /* the turn (§9) and Rage (§10): Quickened Spell makes an Action spell a Bonus Action */
+  const usesSlot = how.startsWith("slot:") || how === "pact" || how.startsWith("created:");
+  let time = GP.castingTime(sp.t); if (meta === "quickened" && time === "action") time = "bonus";
+  if (how === "ritual") time = "long";
+  const tr = GP.castTurnError(c.gestaltTurn, { time, slot: usesSlot, raging: c.gestaltRage === true });
+  if (tr.error) return tr.error;
+  let level = sp.l;
+  if (how.startsWith("slot:") || how === "pact") { const p = gbPools(c).find(x => x.id === how); if (!p) return "That slot isn't available."; gbSetUsed(c, how, gbSpent(c, how, p.max) + 1); level = how === "pact" ? gbPactRow(c).level : +how.split(":").pop(); }
+  else if (how.startsWith("created:")) { const l = how.split(":")[1], made = gbCreated(c); made[l] -= 1; if (!made[l]) delete made[l]; if (Object.keys(made).length) c.gestaltCreated = made; else delete c.gestaltCreated; level = +l; }
+  else if (how === "free:smite") gbSetUsed(c, "Paladin:freeDivineSmite", 1);
+  if (M) gbSetUsed(c, pts.id, gbSpent(c, pts.id, pts.max) + M[2]);
+  if (c.gestaltTurn) c.gestaltTurn = tr.turn;
   const ended = sp.co && c.conc && c.conc.spell !== name ? c.conc.spell : "";
   if (sp.co) c.conc = { spell: name, cls };
-  return `Cast ${name} as ${cls}${how === "ritual" ? " as a ritual" : how === "cantrip" ? "" : how === "pact" ? " with a Pact Magic slot" : ` with a ${gbOrdinal(+how.split(":").pop())} slot`}.${ended ? ` Concentration on ${ended} ends.` : ""}`;
+  let extra = "";
+  if (name === "Divine Smite") { const d = gbRoll(1 + level, 8); extra = ` Radiant damage ${d.join(" + ")} = ${d.reduce((a, b) => a + b, 0)} (${1 + level}d8; one more d8 against a Fiend or Undead).`; }
+  return `Cast ${name} as ${cls}${how === "ritual" ? " as a ritual" : how === "cantrip" ? "" : how === "free:smite" ? " with Paladin's Smite (no slot)" : how === "pact" ? " with a Pact Magic slot" : ` with a ${gbOrdinal(level)} slot`}${M ? `, ${M[1]}` : ""}.${extra}${ended ? ` Concentration on ${ended} ends.` : ""}`;
 }
 
 /* ---- rests (§11): normal rest rules for every pool ---- */
 function gbRest(c, kind) {
   const pools = gbPools(c), { used, back } = GP.restRecovery(pools, gbUsed(c), kind), names = back.map(id => (pools.find(p => p.id === id) || {}).name).filter(Boolean);
   c.gestaltUsed = used;
-  if (kind === "long") { c.hpCur = gbHpMax(c); c.hpTemp = ""; if (c.conc) { names.push(`Concentration on ${c.conc.spell} ended`); delete c.conc; } delete c.gestaltAfterShort; }
+  if (kind === "long") {
+    c.hpCur = gbHpMax(c); c.hpTemp = ""; if (c.conc) { names.push(`Concentration on ${c.conc.spell} ended`); delete c.conc; } delete c.gestaltAfterShort;
+    if (Object.keys(gbCreated(c)).length) names.push("created spell slots vanished"); delete c.gestaltCreated; delete c.gestaltRage; delete c.gestaltTurn;
+  }
   else c.gestaltAfterShort = true;
   return `${kind === "long" ? "Long Rest" : "Short Rest"} finished${kind === "long" ? ": hit points full" : ""}.${names.length ? ` Back: ${[...new Set(names)].join(", ")}.` : ""}${kind === "short" ? " Spend Hit Dice to heal; recovery features that follow a Short Rest are ready." : ""}`;
 }
@@ -156,7 +192,8 @@ function gbRecover(c, id, form) {
   document.addEventListener("click", e => {
     const b = e.target.closest("#characterReference [data-gbcast]"); if (!b) return;
     const c = cur(), box = b.closest("[data-gbcastspell]"); if (!c || !box) return;
-    const sel = box.querySelector(`[data-gbcastslot="${CSS.escape(b.dataset.gbcast)}"]`), msg = gbCast(c, box.dataset.gbcastspell, b.dataset.gbcast, sel ? sel.value : "");
+    const q = a => box.querySelector(`[${a}="${CSS.escape(b.dataset.gbcast)}"]`), sel = q("data-gbcastslot"), mm = q("data-gbcastmeta");
+    const msg = gbCast(c, box.dataset.gbcastspell, b.dataset.gbcast, sel ? sel.value : "", mm ? mm.value : "");
     if (/^Cast /.test(msg)) { $("#characterReference").close(); done(c, msg); } else toast(msg);
   });
 })();

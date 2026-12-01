@@ -152,6 +152,18 @@ Not yet: magic item abilities (7.12) wait for the inventory (Phase 9).
 - **Recovery features (§7.4):** Arcane Recovery and Natural Recovery after a Short Rest (`gestaltAfterShort`), up to half the class level in slot levels, none of 6th level or higher, in the class's own pool or the shared one (`slotRecoveryError`); Magical Cunning (half the Pact slots, rounded up); Sorcerous Restoration after a Short Rest (half the Sorcerer level). Each is once per Long Rest.
 - **Casting:** the spell window's Cast as <class> spends a slot of the spell's level or higher from the class's pool, or a Pact Magic slot (§8: either pool casts either class's eligible spells; Heroic's other standard pool stays an open decision), or none for cantrips and rituals. A Concentration spell replaces `c.conc = { spell, cls }`, one for the character; lowering current hit points while concentrating names the Constitution save.
 
+### Part 2: the turn
+
+`src/app/07d9-gestalt-turn.js` adds a Turn section; the rules are in `src/character-progression.mjs` (`newTurn`, `turnUse`, `castTurnError`, `moveError`, `sneakAttackError`, `fontCreateError`).
+
+- **Turn tracking is optional:** Start turn tracking, Next turn, End. `c.gestaltTurn` holds one Action, one Bonus Action, one Reaction (back on Next turn), movement against the combined speed (Dash adds it again), Action Surge's extra action (once a turn; not for the Magic action) and the one spell slot a turn, from any pool (§9). Without tracking, casting checks only Rage.
+- **Casting:** an Action spell takes the Magic action, a Bonus Action spell the Bonus Action, a Reaction spell the Reaction (`castingTime`); a slot, Pact slot or created slot counts as the turn's one. Quickened Spell makes an Action spell a Bonus Action.
+- **Rage (§10):** Rage spends a use and the Bonus Action, ends Concentration, and no spells until it ends (`c.gestaltRage`; a Long Rest ends it).
+- **Monk (§10):** Martial Arts' Bonus Action Unarmed Strike is off, with the reason, while the base AC uses armor or a shield.
+- **Sneak Attack (§10):** a checklist (Finesse or Ranged weapon; Advantage, or an ally within 5 ft without Disadvantage) rolls ceil(Rogue level / 2)d6, once a turn.
+- **Divine Smite (§10):** cast as a Bonus Action with Paladin's Smite (no slot, once per Long Rest) or a slot; it rolls (1 + slot level)d8 radiant.
+- **Metamagic and Font of Magic (§§8, 10):** the Sorcerer's chosen Metamagic on either class's spells (Quickened and Heightened 2 points, others 1). Font of Magic turns standard slots, never Pact Magic slots, into points, and creates 1st–5th level slots (2/3/5/6/7 points, Sorcerer 2/3/5/7/9) as a Bonus Action (`c.gestaltCreated`, gone at a Long Rest).
+
 ## Rules decisions for later phases
 
 | Decision | Resolve before implementing |

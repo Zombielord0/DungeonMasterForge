@@ -352,6 +352,7 @@ function gestaltSheetHTML(c) {
     <div class="chips">${AB.map(a => `<span class="tag">${AB_NAME[a]} ${sc[a]} (${sgn(mod(sc[a]))})</span>`).join("")}</div>
     ${gestaltLevelHTML(c)}
     ${gestaltStatsHTML(c, v.S)}
+    ${gestaltTurnHTML(c, v.S)}
     ${gestaltResourcesHTML(c)}
     ${gestaltFeaturesHTML(c, v)}
     ${gestaltStackingHTML(c, v)}
