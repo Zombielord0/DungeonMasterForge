@@ -199,7 +199,7 @@ function gbCampaignRulesHint() {
 /* ---- the step bodies ---- */
 function gbToggleHTML() {
   if (CB.ed !== "2024" || !gbAvailable()) return "";
-  return `<div class="field gb-box"><label class="check"><input type="checkbox" data-gbon ${CB.gestalt ? "checked" : ""}><span><b>Enable Gestalt Rules</b> <span class="tag">In development</span></span></label>
+  return `<div class="field gb-box"><label class="check"><input type="checkbox" data-gbon ${CB.gestalt ? "checked" : ""}><span><b>Enable Gestalt Rules</b> <span class="tag">House rules</span></span></label>
     ${CB.gestalt ? `<div class="seg" role="radiogroup" aria-label="Gestalt variant" style="margin-top:8px">${Object.keys(GP.GESTALT_VARIANTS).map(v => `<label class="opt" title="${esc(GB_VARIANT_TEXT[v])}"><input type="radio" name="gbVariant" value="${v}" ${CB.variant === v ? "checked" : ""} ${gbVariantAllowed(v) ? "" : "disabled"}><span>${gbVariantName(v)}</span></label>`).join("")}</div>
     <p class="hint">Two classes advance together at every level, and you stay one character level: a level 5 Fighter/Wizard is a level 5 character with both classes' level 5 features. <b>${gbVariantName(CB.variant)}:</b> ${esc(GB_VARIANT_TEXT[CB.variant])}</p>
     ${gbCampaignRulesHint()}${gbConvertNote()}`
@@ -368,7 +368,7 @@ function gbEdit(c) {
 function gestaltSheetHTML(c) {
   const error = GP.gestaltRecordError(c);
   const head = `<h2>${esc(c.name || "Gestalt character")}</h2><p>${esc(classLine(c))}</p>`;
-  if (error || !c.gestaltBuild) return `<div class="card">${head}<p>${esc(error || "Gestalt sheet controls are in development.")}</p></div>`;
+  if (error || !c.gestaltBuild) return `<div class="card">${head}<p>${esc(error || "This Gestalt character has no build saved, so its sheet can't be shown. Make it again with the Gestalt builder.")}</p></div>`;
   const missing = gbMissingClass(c);
   if (missing) return `<div class="card" data-gbmissing>${head}<p>This character uses the homebrew class ${esc(missing)}, which isn't on this device. Ask your DM to share it (Homebrew tab), then open the sheet again.</p></div>`;
   const tracks = gbTracks(c), b = c.gestaltBuild, v = gestaltView(c), sc = v.scores;

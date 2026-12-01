@@ -85,6 +85,16 @@ The tabs are in a menu on the left, in groups. Tabs with sections (Campaign Trac
 
 The Forge works on phones as well as computers. On a phone the bottom bar has quick links, and **More** opens the menu from the left. The header is one slim line that slides out of the way while you scroll or type and comes back when you scroll up (tap **▾ Show toolbar** for the full header). On **My Characters** a jump bar takes you straight to HP, Attacks, Spells, Gear or Notes. On **Spells**, tap **Filters** to narrow the list. Buttons are bigger on touch screens, and pop-up windows always keep their buttons in view.
 
+## Gestalt characters
+
+Gestalt is a house rule for the 2024 rules: a character advances in two classes at once and stays one character level (a level 5 Fighter/Wizard has both classes' level 5 features).
+
+- **Make one:** Characters → build step by step → tick **Enable Gestalt Rules**, pick a variant (Restrained, Balanced or Heroic; Balanced is recommended), then Class A and Class B. The builder explains what each variant changes.
+- **Play:** the sheet shows both classes, each class's spells and resources, one Concentration, a turn tracker (one action, one spell slot a turn) and attacks from your gear. Level up from the sheet; both classes move together.
+- **DMs:** Tracker → Sources → **Gestalt rules** sets who may play Gestalt characters, which variants, whether new ones need your approval, which homebrew classes count, whether 2014 subclasses are allowed, and how much a Gestalt character counts for encounter difficulty.
+- **Move and convert:** ⬇ Save as file on any sheet, then Import character (here or on another device). ⇄ Convert to Gestalt on a 2024 sheet makes a Gestalt version and keeps the original.
+- **Rules:** Compendium → Other rules → the "Gestalt …" entries.
+
 ## Importing characters
 
 On the **Characters** tab, press **⬆ Import character** and choose a character file from the **5e Companion App** (in the app, open the character and use Export or Share) or a **fillable PDF character sheet** (one you can still type into, like the official 5e sheet). Pick the 2014 or 2024 rules. You'll see what matched, what becomes homebrew and anything that couldn't come across, then press **Import**. The Forge keeps the character's ability scores, skills, gear, coins, spells and story, and works out the rest itself, so levelling up, rests and dice all work.

@@ -2,6 +2,13 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-12-01-gestalt", date: "2026-12-01", title: "Gestalt characters: two classes at once", go: "roster", items: [
+    "A new house-rules option for the 2024 rules: a Gestalt character advances in two classes at once and stays one character level. Build one step by step and tick “Enable Gestalt Rules”.",
+    "The Gestalt sheet shows both classes' features, spells and resources, keeps track of your turn, and levels both classes together.",
+    "DMs choose on the Tracker's Sources tab whether the campaign allows Gestalt characters, which variants, whether new ones need approval, and which homebrew classes count. Encounter cards show the difficulty for a Gestalt party.",
+    "Any character can now be saved as a file (⬇ Save as file) and imported again, and a 2024 character can be converted to Gestalt while the original is kept.",
+    "The Compendium has the Gestalt rules under Other rules."
+  ] },
   { id: "2026-11-27-pdf-feats-items", date: "2026-11-27", title: "PDF imports bring in feats and magic items", go: "roster", items: [
     "Importing a PDF character sheet now reads the feats written in Features and Traits (one per line, like “Alert” or “Feat: War Caster”), from the rulebooks and the extra books, and adds them to the sheet.",
     "Magic items in the equipment box, like a Bag of Holding or a Wand of Magic Missiles, come in as the real item with its rules, including the extra books' items.",
