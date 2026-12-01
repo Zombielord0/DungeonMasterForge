@@ -224,7 +224,7 @@ The Forge form in `src/index.html` uses `src/app/07e-generator.js` for quick cre
 | 8.17 | Update short-rest recovery. | Verified | `npm run test:gestalt-play` and `test/gestalt-rest.test.mjs`: Short Rest brings back short-rest pools, one use of one-a-Short-Rest pools (Channel Divinity, Second Wind) and Pact Magic; Hit Dice spent to heal |
 | 8.18 | Update long-rest recovery. | Verified | `npm run test:gestalt-play` and `test/gestalt-rest.test.mjs`: Long Rest brings back every pool and all Hit Dice, full hit points, ends Concentration |
 | 8.19 | Support recovery through individual class features. | Verified | `npm run test:gestalt-play` and `test/gestalt-rest.test.mjs`: Arcane Recovery and Natural Recovery after a Short Rest (half the class level in slot levels, none of 6th), Magical Cunning, Sorcerous Restoration |
-| 8.20 | Integrate the Run It encounter system. | Pending | – |
+| 8.20 | Integrate the Run It encounter system. | Verified | `npm run test:gestalt-fight`: a Gestalt character joins a Tracker party from its sheet; the Party glance and the fight window show its AC, hit points and Concentration; damage (temporary hit points first, the Concentration save, 0 hit points, death saves), healing, conditions and the caster's spell save DC work. Server campaigns wait for Phase 10 |
 
 ## Phase 9 — Equipment and magic items
 

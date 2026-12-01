@@ -49,7 +49,7 @@ test("§10 Sneak Attack: Finesse or Ranged, with Advantage or an adjacent ally, 
   assert.equal(sneakAttackError({ finesseOrRanged: true, allyAdjacent: true }), "");
   assert.match(sneakAttackError({ finesseOrRanged: false, advantage: true }), /Finesse or Ranged/);
   assert.match(sneakAttackError({ finesseOrRanged: true, allyAdjacent: true, disadvantage: true }), /Disadvantage/);
-  assert.match(sneakAttackError({ finesseOrRanged: true }), /Advantage, or an ally/);
+  assert.match(sneakAttackError({ finesseOrRanged: true }), /Advantage, or another enemy/);
   assert.equal(sneakAttackDice(5), 3);
   assert.match(turnUse({ ...newTurn(), sneak: true }, "sneak").error, /once per turn/);
 });
@@ -71,4 +71,22 @@ test("play state: the turn, Rage and created slots are checked", () => {
   assert.match(gestaltRecordError({ ...base, gestaltTurn: { moved: -5 } }), /turn tracker/);
   assert.match(gestaltRecordError({ ...base, gestaltRage: 1 }), /Rage/);
   assert.match(gestaltRecordError({ ...base, gestaltCreated: { 6: 1 } }), /1st to 5th/);
+});
+
+test("review fixes: an Attack uses Action Surge's extra action first; a partial turn; Advantage and Disadvantage cancel", () => {
+  const r = use(newTurn(), "surge", "action", "magic");
+  assert.ok(!r.error, "Attack with the extra action, then the Magic action");
+  assert.ok(!sneakAttackError({ finesseOrRanged: true, advantage: true, disadvantage: true, allyAdjacent: true }), "both cancel: an ally is enough");
+  assert.match(sneakAttackError({ finesseOrRanged: true, advantage: true, disadvantage: true }), /Advantage, or another enemy/);
+  assert.equal(newTurn().leveled, false);
+});
+
+test("play state: conditions, exhaustion and death saves are checked", () => {
+  const base = { id: "t", ed: "2024", ruleset: "gestalt", rulesVersion: 1, gestaltVariant: "balanced", characterLevel: 5,
+    classTracks: [{ id: "A", classes: [{ classId: "Rogue", level: 5, subclassId: "2024|phb-2024|Rogue|Thief" }] }, { id: "B", classes: [{ classId: "Fighter", level: 5, subclassId: "2024|phb-2024|Fighter|Champion" }] }] };
+  assert.equal(gestaltRecordError({ ...base, conds: { prone: true, poisoned: false }, exh: 2, death: { s: 1, f: 2, stable: false } }), "");
+  assert.match(gestaltRecordError({ ...base, conds: { "<b>": true } }), /Conditions/);
+  assert.match(gestaltRecordError({ ...base, exh: 7 }), /Exhaustion/);
+  assert.match(gestaltRecordError({ ...base, death: { s: 4 } }), /Death saves/);
+  assert.match(gestaltRecordError({ ...base, gestaltTurn: { quickened: "x" } }), /turn tracker/);
 });

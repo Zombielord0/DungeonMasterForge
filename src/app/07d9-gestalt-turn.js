@@ -4,7 +4,12 @@
    rule (GP.turnUse, GP.castTurnError). Rage (c.gestaltRage) forbids casting and ends Concentration; the Monk's Martial Arts
    needs no armor and no shield; Sneak Attack checks its conditions once a turn; Font of Magic turns standard slots, never
    Pact Magic slots, into Sorcery Points and back (c.gestaltCreated: created slots, gone at a Long Rest). */
-const gbTurn = c => c.gestaltTurn && typeof c.gestaltTurn === "object" && !Array.isArray(c.gestaltTurn) ? c.gestaltTurn : null;
+const gbTurn = c => c.gestaltTurn && typeof c.gestaltTurn === "object" && !Array.isArray(c.gestaltTurn) ? { ...GP.newTurn(), round: 1, ...c.gestaltTurn } : null;
+/* Rage (2024): not while wearing Heavy armor */
+const gbHeavy = S => { const o = S.ac.options.find(x => x.key === S.ac.key); return S.ac.key === "armor" && !!o?.armor && armorKind(o.armor) === "heavy"; };
+/* conditions and exhaustion (the fight window writes them too) */
+const gbConds = c => c.conds && typeof c.conds === "object" && !Array.isArray(c.conds) ? Object.keys(c.conds).filter(k => c.conds[k] === true && CONDS.some(([x]) => x === k)) : [];
+const gbExh = c => Number.isInteger(c.exh) ? Math.max(0, Math.min(6, c.exh)) : 0;
 /* the Monk's Martial Arts (§10): no armor, no shield */
 function gbMonkError(c, S = gestaltStats(c)) {
   if (gbTrackLevel(c, "Monk") < 1) return "";
@@ -26,14 +31,19 @@ function gestaltTurnHTML(c, S) {
   const extras = [];
   if (fighter) extras.push(btn(`data-gbturn="surge"`, `Action Surge (${left("Fighter:surge")} left)`, "One extra action this turn; not for the Magic action"));
   if (rogue >= 2) extras.push(btn(`data-gbturn="cunning"`, "Cunning Action: Dash (Bonus Action)"));
-  if (barb) extras.push(c.gestaltRage ? btn("data-gbrageend", "End Rage") : btn("data-gbrage", `Rage (${left("Barbarian:rage")} left)`, "Bonus Action; ends Concentration, and no spells while raging"));
-  if (monk) { const e = gbMonkError(c, S); extras.push(`<button type="button" class="btn sm" data-gbturn="martial" ${e ? `disabled title="${esc(e)}"` : ""}>Martial Arts: Unarmed Strike (Bonus Action)</button>`); }
+  if (barb) extras.push(c.gestaltRage ? btn("data-gbrageend", "End Rage") : `<button type="button" class="btn sm" data-gbrage ${gbHeavy(S) ? `disabled title="Not while wearing Heavy armor"` : `title="Bonus Action; ends Concentration, and no spells while raging"`}>Rage (${left("Barbarian:rage")} left)</button>`);
+  if (monk) { const e = gbMonkError(c, S); extras.push(`<button type="button" class="btn sm" data-gbturn="martial" ${e ? `disabled title="${esc(e)}"` : `title="After you take the Attack action with an Unarmed Strike or a Monk weapon"`}>Martial Arts: Unarmed Strike (Bonus Action)</button>`); }
   const notes = [];
   if (c.gestaltRage) notes.push(`<p class="hint enc" data-gbraging>Raging: no spells and no Concentration (§10).</p>`);
   const me = gbMonkError(c, S); if (me) notes.push(`<p class="hint enc" data-gbmonk>${esc(me)}</p>`);
+  if (barb && !c.gestaltRage && gbHeavy(S)) notes.push(`<p class="hint enc" data-gbrageheavy>No Rage while wearing Heavy armor.</p>`);
+  const conds = gbConds(c), exh = gbExh(c);
+  notes.push(`<div class="gb-ctl" data-gbconds><b>Conditions:</b>${conds.length ? conds.map(k => `<span class="tag">${esc((CONDS.find(([x]) => x === k) || [k, k])[1])}<button type="button" class="icon-btn" data-gbcondrm="${esc(k)}" aria-label="Remove ${esc(k)}">✕</button></span>`).join("") : `<span class="muted">none</span>`}
+    <select data-gbcondadd aria-label="Add a condition"><option value="">+ Condition</option>${CONDS.filter(([k]) => !conds.includes(k)).map(([k, l]) => `<option value="${esc(k)}">${esc(l)}</option>`).join("")}</select>
+    <span class="gb-pool">Exhaustion <b>${exh}</b><button type="button" class="icon-btn" data-gbexh="-1" ${exh ? "" : "disabled"} aria-label="One less exhaustion level">−</button><button type="button" class="icon-btn" data-gbexh="1" ${exh < 6 ? "" : "disabled"} aria-label="One more exhaustion level">+</button></span></div>`);
   const sneak = rogue ? `<details class="gb-prep" data-gbsneak><summary class="btn sm">Sneak Attack (${GP.sneakAttackDice(rogue)}d6)</summary><div class="gb-ctl">
       <label class="check"><input type="checkbox" data-gbsa="finesseOrRanged"><span>Finesse or Ranged weapon</span></label><label class="check"><input type="checkbox" data-gbsa="advantage"><span>Advantage</span></label>
-      <label class="check"><input type="checkbox" data-gbsa="allyAdjacent"><span>An ally within 5 ft of the target</span></label><label class="check"><input type="checkbox" data-gbsa="disadvantage"><span>Disadvantage</span></label>
+      <label class="check"><input type="checkbox" data-gbsa="allyAdjacent"><span>Another enemy of the target within 5 ft of it (not Incapacitated)</span></label><label class="check"><input type="checkbox" data-gbsa="disadvantage"><span>Disadvantage</span></label>
       <button type="button" class="btn sm primary" data-gbsneakroll>Roll Sneak Attack</button></div></details>` : "";
   return `<div class="sec" id="sec-gbturn"><div class="sec-h"><h3>Turn${T ? ` · round ${T.round}` : ""}</h3><span class="sp"></span>${T ? `${btn("data-gbturnnext", "Next turn")}${btn("data-gbturnend", "End")}` : btn("data-gbturnstart", "Start turn tracking")}</div>
     ${rows.join("")}${extras.length ? `<div class="row gb-acts2">${extras.join("")}</div>` : ""}${sneak}${notes.join("")}
@@ -56,6 +66,11 @@ function gbFontHTML(c) {
 
 (function initGestaltTurn() {
   const main = $("#rosterMain");
+  main.addEventListener("change", e => {
+    const t = e.target; if (!t.matches("[data-gbcondadd]") || !t.value) return;
+    const c = rosterCur(); if (!CharacterProgression.isGestalt(c) || !c.gestaltBuild || GP.gestaltRecordError(c) || !CONDS.some(([k]) => k === t.value)) return;
+    c.conds = { ...(c.conds || {}), [t.value]: true }; pcPersist(); renderRosterMain();
+  });
   const cur = () => { const c = rosterCur(); return CharacterProgression.isGestalt(c) && c.gestaltBuild && !GP.gestaltRecordError(c) ? c : null; };
   const done = (c, msg) => { pcPersist(); renderRosterMain(); if (msg) toast(msg); };
   /* use part of the turn if turns are tracked; returns an error or "" */
@@ -80,7 +95,10 @@ function gbFontHTML(c) {
       const err = GP.moveError(T, feet, gestaltStats(c).speed.value); if (err) { toast(err); return; }
       c.gestaltTurn = { ...T, moved: T.moved + feet }; done(c); return;
     }
+    if (b = e.target.closest("[data-gbcondrm]")) { const cs = { ...(c.conds || {}) }; delete cs[b.dataset.gbcondrm]; c.conds = cs; done(c); return; }
+    if (b = e.target.closest("[data-gbexh]")) { c.exh = Math.max(0, Math.min(6, gbExh(c) + (+b.dataset.gbexh > 0 ? 1 : -1))); done(c, c.exh === 6 ? "Exhaustion 6: the character dies." : ""); return; }
     if (e.target.closest("[data-gbrage]")) {
+      if (gbHeavy(gestaltStats(c))) { toast("No Rage while wearing Heavy armor."); return; }
       if (gbTurn(c)?.bonus) { toast("You've used your Bonus Action this turn."); return; }
       if (!spend(c, "Barbarian:rage")) { toast("No Rages left: one comes back on a Short Rest, all on a Long Rest."); return; }
       take(c, "bonus");
@@ -97,6 +115,7 @@ function gbFontHTML(c) {
     if (e.target.closest("[data-gbfontin]")) {
       const l = +($("[data-gbfontslot]", main) || {}).value, row = gbSlotRow(c, "Sorcerer"), pts = gbSorcPool(c);
       if (!row || !pts || !(l >= 1 && l <= 9) || !row.slots[l - 1]) return;
+      if (!gbSpent(c, pts.id, pts.max)) { toast("Your Sorcery Points are full."); return; }
       const id = `slot:${row.pool}:${l}`; if (gbSpent(c, id, row.slots[l - 1]) >= row.slots[l - 1]) { toast("No slot of that level left."); return; }
       gbSetUsed(c, id, gbSpent(c, id, row.slots[l - 1]) + 1); gbSetUsed(c, pts.id, Math.max(0, gbSpent(c, pts.id, pts.max) - l));
       done(c, `Font of Magic: a ${gbOrdinal(l)} slot became ${l} Sorcery Point${l > 1 ? "s" : ""} (never above your maximum).`); return;

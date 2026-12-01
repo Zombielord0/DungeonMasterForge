@@ -61,7 +61,23 @@ function gbResControls(c, r) {
 function gbHpNowHTML(c, S) {
   const cur = gbHpCur(c), temp = Number.isInteger(c.hpTemp) ? c.hpTemp : "";
   return `<div class="row gb-hp" style="flex-wrap:wrap;gap:10px;margin:8px 0"><label class="lbl" style="margin:0">Current HP<input type="number" min="0" max="${S.hp.max}" value="${cur}" data-gbhpcur aria-label="Current hit points"></label><span class="muted" style="align-self:end">of ${S.hp.max}</span>
-    <label class="lbl" style="margin:0">Temporary HP<input type="number" min="0" value="${temp}" data-gbhptemp aria-label="Temporary hit points"></label>${cur === 0 ? `<span class="tag over" style="align-self:end">Down</span>` : ""}</div>`;
+    <label class="lbl" style="margin:0">Temporary HP<input type="number" min="0" value="${temp}" data-gbhptemp aria-label="Temporary hit points"></label>${cur === 0 ? gbDeathHTML(c) : ""}</div>`;
+}
+
+/* death saves at 0 hit points: three successes stabilise, three failures kill */
+const gbDeath = c => { const d = c.death && typeof c.death === "object" ? c.death : {}; return { s: Number.isInteger(d.s) ? d.s : 0, f: Number.isInteger(d.f) ? d.f : 0, dead: d.dead === true, stable: d.stable === true }; };
+function gbDeathHTML(c) {
+  const d = gbDeath(c);
+  if (d.dead) return `<span class="tag over" style="align-self:end" data-gbdeathstate>Dead</span>`;
+  if (d.stable) return `<span class="tag" style="align-self:end" data-gbdeathstate>Down, stable</span>`;
+  return `<span class="gb-ctl" style="align-self:end" data-gbdeathstate><span class="tag over">Down</span> Death saves: ✓ ${d.s}/3 ✗ ${d.f}/3 <button type="button" class="btn sm" data-gbdeath="s">Success</button><button type="button" class="btn sm" data-gbdeath="f">Failure</button></span>`;
+}
+/* hit points hitting 0: Concentration and Rage end (Incapacitated); healing from 0 clears death saves */
+function gbHpChanged(c, before, after) {
+  const notes = [];
+  if (after === 0 && before > 0) { if (c.conc) { notes.push(`Concentration on ${c.conc.spell} ends`); delete c.conc; } if (c.gestaltRage) { delete c.gestaltRage; notes.push("Rage ends"); } c.death = { s: 0, f: 0 }; notes.push("Down: make death saves"); }
+  if (after > 0 && before === 0) { delete c.death; notes.push("Back up"); }
+  return notes;
 }
 
 /* ---- casting from the spell window: a slot from the casting class's pool, or Pact Magic (§8); one Concentration ---- */
@@ -83,7 +99,7 @@ const gbCreated = c => c.gestaltCreated && typeof c.gestaltCreated === "object" 
 /* Metamagic (§10): the Sorcerer's chosen options, on either class's spells; [id, label, cost] */
 function gbMetamagic(c) {
   if (gbTrackLevel(c, "Sorcerer") < 2) return [];
-  const mine = choiceOf(c, "Metamagic");
+  const mine = Array.isArray(choiceOf(c, "Metamagic")) ? choiceOf(c, "Metamagic") : [];
   return METAMAGIC.filter(([id, , ed]) => mine.includes(id) && (!ed || ed === "2024")).map(([id, label]) => [id, label, GP.metamagicCost(id)]);
 }
 const gbSorcPool = c => gbPools(c).find(p => p.id === "Sorcerer:sorc");
@@ -111,14 +127,18 @@ function gbCast(c, name, cls, how, meta = "") {
   const usesSlot = how.startsWith("slot:") || how === "pact" || how.startsWith("created:");
   let time = GP.castingTime(sp.t); if (meta === "quickened" && time === "action") time = "bonus";
   if (how === "ritual") time = "long";
-  const tr = GP.castTurnError(c.gestaltTurn, { time, slot: usesSlot, raging: c.gestaltRage === true });
+  const T = typeof gbTurn === "function" ? gbTurn(c) : null;
+  /* Quickened Spell (2024): not after a level 1+ spell this turn, and no level 1+ spell after it */
+  if (T && meta === "quickened" && T.leveled) return "You can't Quicken a spell after casting a level 1+ spell this turn.";
+  if (T && sp.l >= 1 && T.quickened) return "No level 1+ spell after a Quickened Spell this turn.";
+  const tr = GP.castTurnError(T || undefined, { time, slot: usesSlot, raging: c.gestaltRage === true });
   if (tr.error) return tr.error;
   let level = sp.l;
   if (how.startsWith("slot:") || how === "pact") { const p = gbPools(c).find(x => x.id === how); if (!p) return "That slot isn't available."; gbSetUsed(c, how, gbSpent(c, how, p.max) + 1); level = how === "pact" ? gbPactRow(c).level : +how.split(":").pop(); }
   else if (how.startsWith("created:")) { const l = how.split(":")[1], made = gbCreated(c); made[l] -= 1; if (!made[l]) delete made[l]; if (Object.keys(made).length) c.gestaltCreated = made; else delete c.gestaltCreated; level = +l; }
   else if (how === "free:smite") gbSetUsed(c, "Paladin:freeDivineSmite", 1);
   if (M) gbSetUsed(c, pts.id, gbSpent(c, pts.id, pts.max) + M[2]);
-  if (c.gestaltTurn) c.gestaltTurn = tr.turn;
+  if (T) c.gestaltTurn = { ...tr.turn, leveled: tr.turn.leveled || sp.l >= 1, quickened: tr.turn.quickened || meta === "quickened" };
   const ended = sp.co && c.conc && c.conc.spell !== name ? c.conc.spell : "";
   if (sp.co) c.conc = { spell: name, cls };
   let extra = "";
@@ -134,7 +154,7 @@ function gbRest(c, kind) {
     c.hpCur = gbHpMax(c); c.hpTemp = ""; if (c.conc) { names.push(`Concentration on ${c.conc.spell} ended`); delete c.conc; } delete c.gestaltAfterShort;
     if (Object.keys(gbCreated(c)).length) names.push("created spell slots vanished"); delete c.gestaltCreated; delete c.gestaltRage; delete c.gestaltTurn;
   }
-  else c.gestaltAfterShort = true;
+  else { c.gestaltAfterShort = true; if (c.gestaltRage) { delete c.gestaltRage; names.push("Rage ended"); } }
   return `${kind === "long" ? "Long Rest" : "Short Rest"} finished${kind === "long" ? ": hit points full" : ""}.${names.length ? ` Back: ${[...new Set(names)].join(", ")}.` : ""}${kind === "short" ? " Spend Hit Dice to heal; recovery features that follow a Short Rest are ready." : ""}`;
 }
 function gbRecover(c, id, form) {
@@ -169,6 +189,12 @@ function gbRecover(c, id, form) {
     const c = cur(); if (!c) return; let b;
     if (b = e.target.closest("[data-gbspend]")) { const p = gbPools(c).find(x => x.id === b.dataset.gbspend); if (p && gbSpent(c, p.id, p.max) < p.max) { gbSetUsed(c, p.id, gbSpent(c, p.id, p.max) + 1); done(c); } return; }
     if (b = e.target.closest("[data-gbregain]")) { const p = gbPools(c).find(x => x.id === b.dataset.gbregain); if (p && gbSpent(c, p.id, p.max) > 0) { gbSetUsed(c, p.id, gbSpent(c, p.id, p.max) - 1); done(c); } return; }
+    if (b = e.target.closest("[data-gbdeath]")) {
+      const d = gbDeath(c); if (d.dead || d.stable || gbHpCur(c) > 0) return;
+      if (b.dataset.gbdeath === "s") d.s = Math.min(3, d.s + 1); else d.f = Math.min(3, d.f + 1);
+      if (d.s >= 3) d.stable = true; if (d.f >= 3) d.dead = true;
+      c.death = d; done(c, d.dead ? `${c.name} has died.` : d.stable ? `${c.name} is stable.` : ""); return;
+    }
     if (e.target.closest("[data-gbconcend]")) { if (c.conc) { const s = c.conc.spell; delete c.conc; done(c, `Concentration on ${s} ended.`); } return; }
     if (e.target.closest("[data-gbhd]")) {
       const S = gestaltStats(c), p = gbPools(c).find(x => x.id === "hd"); if (!p || gbSpent(c, "hd", p.max) >= p.max) return;
@@ -184,7 +210,8 @@ function gbRecover(c, id, form) {
     if (t.dataset.gbleft !== undefined) { const p = gbPools(c).find(x => x.id === t.dataset.gbleft); if (p) { gbSetUsed(c, p.id, p.max - clamp(Math.trunc(+t.value || 0), 0, p.max)); done(c); } return; }
     if (t.matches("[data-gbhpcur]")) {
       const max = gbHpMax(c), before = gbHpCur(c), v = clamp(Math.trunc(+t.value || 0), 0, max); c.hpCur = v;
-      const dmg = before - v; done(c, dmg > 0 && c.conc ? `Concentration save for ${c.conc.spell}: Constitution DC ${Math.min(30, Math.max(10, Math.floor(dmg / 2)))}.` : ""); return;
+      const dmg = before - v, save = dmg > 0 && v > 0 && c.conc ? `Concentration save for ${c.conc.spell}: Constitution DC ${Math.min(30, Math.max(10, Math.floor(dmg / 2)))}.` : "", notes = gbHpChanged(c, before, v);
+      done(c, [save, notes.length ? notes.join(". ") + "." : ""].filter(Boolean).join(" ")); return;
     }
     if (t.matches("[data-gbhptemp]")) { const v = Math.trunc(+t.value); c.hpTemp = t.value === "" || !(v > 0) ? "" : Math.min(9999, v); done(c); }
   });

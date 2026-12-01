@@ -15,7 +15,7 @@ const fightEd = () => (currentSourceRules() || {}).edition || "2024";
 function fightWho(c, e, key) {
   const [t, id] = String(key || "").split(":");
   if (t === "foe") { const m = e.enemies.find(x => x.id === id); return m ? { t, id, key, m, name: m.name } : null; }
-  if (t === "pc") { const pt = (c.party || []).find(x => x.id === id); if (!pt) return null; const pc = pt.pcId ? standardPCById(pt.pcId) : null; return { t, id, key, pt, pc, name: pc ? pc.name : pt.name || "Hero" }; }
+  if (t === "pc") { const pt = (c.party || []).find(x => x.id === id); if (!pt) return null; const pc = pt.pcId ? partyPCById(pt.pcId) : null; return { t, id, key, pt, pc, name: pc ? pc.name : pt.name || "Hero" }; }
   return null;
 }
 function fightAll(c, e) {

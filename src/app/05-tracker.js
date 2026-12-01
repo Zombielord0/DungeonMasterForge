@@ -1157,15 +1157,15 @@ function encCard(c, e) {
 /* the party during play: AC, hit points, conditions, concentration, passive Perception, with damage and healing */
 const XP_LEVELS = [0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000, 85000, 100000, 120000, 140000, 165000, 195000, 225000, 265000, 305000, 355000];
 const xpNext = c => { const L = totalLv(c); return L >= 20 ? null : XP_LEVELS[L]; };
-const partyChars = camp => (camp.party || []).map(pt => ({ pt, pc: pt.pcId ? standardPCById(pt.pcId) : null }));
+const partyChars = camp => (camp.party || []).map(pt => ({ pt, pc: pt.pcId ? partyPCById(pt.pcId) : null })); /* Gestalt too (07da) */
 function partyGlanceHTML(camp) {
   const P = partyChars(camp); if (!P.length) return "";
   const row = ({ pt, pc }) => {
     if (!pc) return `<tr><td><b>${esc(pt.name || "Hero")}</b><br><span class="muted" style="font-size:13px">${esc(pt.cls || "")} · no saved sheet</span></td><td colspan="6" class="muted">Save the character on the Characters tab to see it here.</td></tr>`;
-    pcEnsure(pc);
+    if (!CharacterProgression.isGestalt(pc)) pcEnsure(pc);
     const conds = CONDS.filter(([k]) => condOn(pc, k)).map(([, l]) => l), D = pc.death || {}, max = +pc.hp || 0, hp = pc.hpCur === undefined || pc.hpCur === "" || isNaN(+pc.hpCur) ? max : +pc.hpCur, pct = max ? Math.max(0, Math.min(100, Math.round(hp / max * 100))) : 0;
     const state = D.dead ? "☠ Dead" : hp === 0 ? (D.stable ? "Stable" : `Dying (${D.s || 0}✓ ${D.f || 0}✗)`) : "";
-    return `<tr class="${hp === 0 ? "down" : ""}"><td><button type="button" class="link-b" data-openpc="${esc(pc.id)}" title="Open ${esc(pc.name)}'s sheet"><b>${esc(pc.name)}</b></button><br><span class="muted" style="font-size:13px">${esc((pc.multi || []).length ? classLine(pc) : `${pc.cls} ${pc.level}`)}${pt.player ? ` · ${esc(pt.player)}` : ""}</span></td>
+    return `<tr class="${hp === 0 ? "down" : ""}"><td><button type="button" class="link-b" data-openpc="${esc(pc.id)}" title="Open ${esc(pc.name)}'s sheet"><b>${esc(pc.name)}</b></button><br><span class="muted" style="font-size:13px">${esc((pc.multi || []).length || CharacterProgression.isGestalt(pc) ? classLine(pc) : `${pc.cls} ${pc.level}`)}${pt.player ? ` · ${esc(pt.player)}` : ""}</span></td>
       <td><b>${esc(pc.ac)}</b></td>
       <td><div class="hpbar"><span style="width:${pct}%"></span></div>${hp}/${max}${+pc.hpTemp ? ` <span class="muted">+${pc.hpTemp}</span>` : ""}${state ? `<br><span class="warn">${state}</span>` : ""}</td>
       <td>${pc.passive}</td><td>${sgn(pc.init)}</td>

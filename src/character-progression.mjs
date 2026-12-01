@@ -473,9 +473,15 @@ export function gestaltPlayError(character) {
   const turn = character.gestaltTurn;
   if (turn !== undefined) {
     if (!isRecord(turn)) return "The turn tracker must be a record.";
-    for (const k of ["action", "bonus", "reaction", "slot", "sneak", "surged"]) if (turn[k] !== undefined && typeof turn[k] !== "boolean") return "The turn tracker must be a record.";
+    for (const k of ["action", "bonus", "reaction", "slot", "sneak", "surged", "leveled", "quickened"]) if (turn[k] !== undefined && typeof turn[k] !== "boolean") return "The turn tracker must be a record.";
     for (const k of ["moved", "dash", "extra", "extraUsed", "round"]) if (turn[k] !== undefined && (!Number.isInteger(turn[k]) || turn[k] < 0 || turn[k] > 9999)) return "The turn tracker must be a record.";
   }
+  const conds = character.conds;
+  if (conds !== undefined && (!isRecord(conds) || Object.entries(conds).some(([k, v]) => !/^[a-z]{1,24}$/.test(k) || typeof v !== "boolean"))) return "Conditions must be a list of names.";
+  if (character.exh !== undefined && character.exh !== "" && (!Number.isInteger(character.exh) || character.exh < 0 || character.exh > 6)) return "Exhaustion must be a level from 0 to 6.";
+  const death = character.death;
+  if (death !== undefined && (!isRecord(death) || ["s", "f"].some(k => death[k] !== undefined && (!Number.isInteger(death[k]) || death[k] < 0 || death[k] > 3)) ||
+      ["dead", "stable"].some(k => death[k] !== undefined && typeof death[k] !== "boolean"))) return "Death saves must be counts from 0 to 3.";
   const made = character.gestaltCreated;
   if (made !== undefined && (!isRecord(made) || Object.entries(made).some(([l, n]) => !/^[1-5]$/.test(l) || !Number.isInteger(n) || n < 0 || n > 20))) return "Created spell slots must be counts of 1st to 5th level.";
   return "";
@@ -521,7 +527,7 @@ export const sorcerousRestorationPoints = sorcererLevel => Math.floor(sorcererLe
 // A turn: { action, bonus, reaction, slot, sneak, surged: booleans; moved, dash, extra, extraUsed, round: counts }.
 // One Action, one Bonus Action, one Reaction (back at the start of your turn), one movement allowance (Dash adds your speed),
 // Action Surge adds one action that can't be the Magic action, and one spell slot per turn whatever pool it comes from.
-export const newTurn = (prev = {}) => ({ round: (Number.isInteger(prev.round) ? prev.round : 0) + 1, action: false, bonus: false, reaction: false, slot: false, sneak: false, surged: false, moved: 0, dash: 0, extra: 0, extraUsed: 0 });
+export const newTurn = (prev = {}) => ({ round: (Number.isInteger(prev.round) ? prev.round : 0) + 1, action: false, bonus: false, reaction: false, slot: false, sneak: false, surged: false, leveled: false, quickened: false, moved: 0, dash: 0, extra: 0, extraUsed: 0 });
 export function castingTime(text) {
   const t = String(text || "").trim();
   return /^(1\s+)?action\b/i.test(t) ? "action" : /^(1\s+)?bonus\b/i.test(t) ? "bonus" : /^(1\s+)?reaction\b/i.test(t) ? "reaction" : "long";
@@ -530,8 +536,9 @@ export function castingTime(text) {
 export function turnUse(turn, what) {
   const t = { ...newTurn(), ...turn };
   if (what === "action" || what === "magic") {
-    if (!t.action) t.action = true;
-    else if (t.extraUsed < t.extra && what !== "magic") t.extraUsed += 1;
+    /* an Attack (or other non-Magic) action uses Action Surge's extra action first, keeping the normal one for Magic */
+    if (what !== "magic" && t.extraUsed < t.extra) t.extraUsed += 1;
+    else if (!t.action) t.action = true;
     else return { error: t.extraUsed < t.extra ? "Action Surge's extra action can't be used for the Magic action (§9)." : "You've used your action this turn." };
   } else if (what === "bonus") { if (t.bonus) return { error: "You've used your Bonus Action this turn." }; t.bonus = true; }
   else if (what === "reaction") { if (t.reaction) return { error: "Your Reaction is used until the start of your next turn." }; t.reaction = true; }
@@ -557,12 +564,13 @@ export function castTurnError(turn, { time, slot, raging }) {
   }
   return { turn: t };
 }
-// Sneak Attack (2024): a Finesse or Ranged weapon, and Advantage, or an ally within 5 ft of the target without Disadvantage.
+// Sneak Attack (2024): a Finesse or Ranged weapon, and Advantage on the roll, or another enemy of the target within 5 ft of it
+// (not Incapacitated) without Disadvantage. Advantage and Disadvantage together cancel out to a plain roll.
 export function sneakAttackError({ finesseOrRanged, advantage, allyAdjacent, disadvantage }) {
   if (!finesseOrRanged) return "Sneak Attack needs a Finesse or Ranged weapon, even for a Strength attack (§10).";
-  if (advantage && !disadvantage) return "";
-  if (allyAdjacent && !disadvantage) return "";
-  return disadvantage && !advantage ? "Not with Disadvantage." : "You need Advantage, or an ally within 5 ft of the target (and no Disadvantage).";
+  const net = advantage && !disadvantage ? 1 : disadvantage && !advantage ? -1 : 0;
+  if (net > 0 || (net === 0 && allyAdjacent)) return "";
+  return net < 0 ? "Not with Disadvantage." : "You need Advantage, or another enemy of the target within 5 ft of it (and no Disadvantage).";
 }
 export const sneakAttackDice = rogueLevel => Math.ceil(rogueLevel / 2);
 // Font of Magic (2024): a slot level and its cost; the Sorcerer level it needs. Pact Magic slots never convert (§8).

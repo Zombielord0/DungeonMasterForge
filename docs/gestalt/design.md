@@ -164,6 +164,12 @@ Not yet: magic item abilities (7.12) wait for the inventory (Phase 9).
 - **Divine Smite (§10):** cast as a Bonus Action with Paladin's Smite (no slot, once per Long Rest) or a slot; it rolls (1 + slot level)d8 radiant.
 - **Metamagic and Font of Magic (§§8, 10):** the Sorcerer's chosen Metamagic on either class's spells (Quickened and Heightened 2 points, others 1). Font of Magic turns standard slots, never Pact Magic slots, into points, and creates 1st–5th level slots (2/3/5/6/7 points, Sorcerer 2/3/5/7/9) as a Bonus Action (`c.gestaltCreated`, gone at a Long Rest).
 
+### Part 3: the fight window
+
+`src/app/07da-gestalt-fight.js` lets a Gestalt character join a party in the Campaign Tracker on this device (Add to campaign party on its sheet; `addPCToCampaign`), and shows it in the Party glance, the fight window (Run It) and the TV's turn order. `partyPCById(id)` returns a Standard sheet or `gbFightPC(record)`, a Proxy that reads `hp`, `ac`, `passive`, `init`, `hpCur`, `level` and `spell.dc` (the higher class DC) from `gestaltStats` and passes everything else, and every write (conditions, exhaustion, Concentration, XP), to the record. `actApply` sends a Gestalt character's damage and healing to `gbActApply`: temporary hit points first, the Concentration save (DC 10 or half the damage), at 0 hit points Concentration and Rage end and death saves start (damage at 0 is a failed save; massive damage kills), and healing from 0 clears them. The Gestalt sheet shows conditions, exhaustion and death saves (`conds`, `exh`, `death`, checked by `gestaltPlayError`). Shared campaigns on the server still refuse Gestalt characters until Phase 10.
+
+Review fixes from part 2: an Attack uses Action Surge's extra action first, keeping the normal one for the Magic action; Quickened Spell's 2024 limit (no level 1+ spell before or after it in the turn: `leveled`, `quickened`); Advantage and Disadvantage cancel for Sneak Attack, and the condition is another enemy of the target within 5 ft; no Rage in Heavy armor, and a Short Rest ends it; Font of Magic refuses to turn a slot into points when they're full.
+
 ## Rules decisions for later phases
 
 | Decision | Resolve before implementing |

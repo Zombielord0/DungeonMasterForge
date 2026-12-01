@@ -107,9 +107,17 @@ function keepPC() {
 }
 function addPCToCampaign(id, p = currentPC) {
   if (!p) { toast("Forge a character first"); return; }
-  if (!pcUsesStandardRules(p)) { toast("Gestalt campaign play is unavailable."); return; }
   const c = Store.get(id); if (!c) { toast("Create a campaign first (Campaign Tracker)"); return; }
   c.party = c.party || [];
+  /* a Gestalt character joins this device's Tracker party (07da); campaign play on the server comes with Phase 10 */
+  if (CharacterProgression.isGestalt(p)) {
+    if (GP.gestaltRecordError(p) || !p.gestaltBuild || pcIsDraft(p)) { toast("Save the character first."); return; }
+    const f = gbPartyFields(p), gx = c.party.find(x => x.pcId === p.id);
+    if (gx) Object.assign(gx, f); else c.party.unshift({ id: uid("p"), pcId: p.id, player: "", ...f });
+    Store.save(c); toast(gx ? `Updated ${p.name} in “${c.name}”` : `${p.name} joined the party in “${c.name}”`);
+    if (activeId === id && location.hash === "#tracker") renderTracker();
+    return;
+  }
   const notes = sheetText(p).split("\n").slice(1).join("\n"), ex = c.party.find(x => x.pcId === p.id);
   if (ex) Object.assign(ex, { name: p.name, cls: `${p.race} ${p.cls}`, level: p.level, notes });
   else c.party.unshift({ id: uid("p"), pcId: p.id, name: p.name, cls: `${p.race} ${p.cls}`, level: p.level, player: "", notes });

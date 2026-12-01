@@ -2372,6 +2372,7 @@ function actTargets(c) {
 function actApply(targetId, amount, kind, options={}) {
   const [t, a, b, d] = targetId.split(":");
   if (t === "pc") {
+    const g = PCS.roster.find(c => c.id === a && CharacterProgression.isGestalt(c)); if (g) return GP.gestaltRecordError(g) || !g.gestaltBuild ? "That character can't be changed here." : gbActApply(g, amount, kind); /* 07da */
     const p = standardPCById(a); if (!p) return "That character is gone.";
     const cur = +(p.hpCur ?? p.hp) || 0, max = +p.hp || 0;
     if (kind === "heal") { p.hpCur = Math.max(cur,Math.min(options.halfHpCap?Math.floor(max/2):max,cur+Math.max(0,amount))); const hn = pcHealed(p, cur === 0&&p.hpCur>0); pcPersist(); return `${p.name} regains ${p.hpCur - cur} hit points (${p.hpCur}/${max}).${hn.length ? " " + hn.join(". ") + "." : ""}`; }

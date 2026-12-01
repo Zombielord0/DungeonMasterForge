@@ -358,8 +358,9 @@ function gestaltSheetHTML(c) {
     ${gestaltStackingHTML(c, v)}
     ${gestaltSpellsHTML(c)}
     ${gestaltFeatsHTML(c, v)}
+    ${pcIsDraft(c) ? "" : gestaltPartyHTML(c)}
     <p class="hint">Starting equipment: ${esc(eq)}${b.bgGold50 ? "; 50 gp instead of the background's equipment" : ""}.</p>
-    <p class="hint">Still to come on Gestalt sheets: attacks, marking resource uses, casting from the sheet, the inventory and magic items. This character is kept on this device and can't join a campaign yet.</p>
+    <p class="hint">Still to come on Gestalt sheets: attacks, marking resource uses, casting from the sheet, the inventory and magic items. It can join a party in your Campaign Tracker on this device; shared campaigns come later.</p>
   </div>`;
 }
 
