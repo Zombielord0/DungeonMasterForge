@@ -98,6 +98,17 @@ const server = http.createServer((req, res) => {
   check("12.7 Extra Attack says the stronger one counts", /stronger one counts/.test(tags.extra), tags.extra);
   check("12.16 features the sheet counts (Second Wind, Action Surge) aren't marked for counting by hand", tags.wind && tags.surge && !/by hand/.test(tags.wind + tags.surge), `${tags.wind} | ${tags.surge}`);
   await p.setViewportSize({ width: 390, height: 844 }); await p.evaluate(() => renderRosterTab());
+  // the sheet counts these under other names: never "count its uses by hand"
+  const counted = await p.evaluate(() => {
+    const mk = (A, sA, B, sB, L) => ({ id: "cnt", name: "Counted", ed: "2024", ruleset: "gestalt", rulesVersion: 1, gestaltVariant: "balanced", characterLevel: L, race: "Dwarf", bg: "Soldier", align: "True neutral",
+      classTracks: [["A", A, sA], ["B", B, sB]].map(([id, k, s]) => ({ id, classes: [{ classId: k, level: L, subclassId: gbSubclassId(k, s) }] })),
+      gestaltOptions: { allowMulticlassing: false, abilityScoreMethod: "manual", startingEquipmentTrack: "A" },
+      gestaltBuild: { abilities: { method: "manual", base: { str: 14, dex: 14, con: 14, int: 14, wis: 14, cha: 14 }, bonus: { str: 2, dex: 1, con: 0, int: 0, wis: 0, cha: 0 } }, saves: GP.saveOptions("balanced", A, B).groups.map(g => g[0]), skills: ["Perception"], hp: { method: "fixed" } } });
+    const hand = r => { const box = document.createElement("div"); box.innerHTML = gestaltSheetHTML(r); return [...box.querySelectorAll("[data-gbhand]")].map(t => t.closest("li")?.querySelector("b")?.textContent); };
+    return [...hand(mk("Monk", "Warrior of the Open Hand", "Paladin", "Oath of Devotion", 6)), ...hand(mk("Fighter", "Battle Master", "Wizard", "Diviner", 6)), ...hand(mk("Sorcerer", "Draconic Sorcery", "Cleric", "Life Domain", 6))];
+  });
+  const wrong = counted.filter(n => ["Monk's Focus", "Divine Sense", "Spellcasting", "Combat Superiority", "Font of Magic", "Channel Divinity", "Lay on Hands"].includes(n));
+  check("12.16 features counted under another name (Monk's Focus, Divine Sense, Spellcasting, Combat Superiority…) aren't marked by hand (Portent is: the Gestalt sheet doesn't keep its dice)", !wrong.length, wrong.join(", "));
   check("on a phone the tags fit the screen", await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
 
   check("no page errors", !errs.length, errs.join(" | "));

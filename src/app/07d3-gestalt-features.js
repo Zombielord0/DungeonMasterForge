@@ -74,14 +74,21 @@ const gbIsSubRow = f => !!f.sub || /^Subclass: /.test(f.f);
 /* Phase 12 (12.6, 12.7, 12.16): each feature's use (Action, Bonus Action…), how it combines when both classes give it,
    and a note when its uses come back on a rest but the sheet has no counter for them */
 const GB_ACT_LABEL = { action: "Action", bonus: "Bonus Action", reaction: "Reaction", magic: "Magic action" };
-function gbFeatureTagger(c, v) {
-  let pools = [];
-  try { const R = gestaltResources(c); pools = [...R.shared, ...R.classes.flatMap(k => k.list), ...R.other].map(r => String(r.name || "").toLowerCase().replace(/ \(.*\)$/, "")).filter(Boolean); } catch (e) { console.warn("Gestalt feature tags:", e); }
+/* features whose counter on the sheet has another name: the pool keys that count them */
+const GB_FEATURE_POOLS = { "Monk's Focus": ["ki"], "Focus": ["ki"], "Ki": ["ki"], "Divine Sense": ["dsense", "channel", "channelPaladin"], "Channel Divinity": ["channel", "channelCleric", "channelPaladin"],
+  "Font of Magic": ["sorc"], "Sorcery Points": ["sorc"], "Pact Magic": ["pact"], "Lay on Hands": ["loh"], "Arcane Recovery": ["arcrec"], "Favored Enemy": ["hmark"] };
+function gbFeatureTagger(c, v, R) {
+  const keys = new Set(), names = new Set();
+  try { R = R || gestaltResources(c); [...R.shared, ...R.classes.flatMap(k => k.list), ...R.other].forEach(r => { keys.add(r.key); if (r.kind) keys.add(r.kind); names.add(String(r.name || "").toLowerCase().replace(/ \(.*\)$/, "")); }); } catch (e) { console.warn("Gestalt feature tags:", e); }
+  /* counted on the sheet: a pool keyed by the feature (subclass abilities), named for it, or one of its known pools; spellcasting by the slots */
+  const counted = (name, low) => keys.has(subAblKey(name)) || names.has(low) || names.has(low + "s") || [...names].some(n => n.startsWith(low + " ")) ||
+    (Object.hasOwn(GB_FEATURE_POOLS, name) && GB_FEATURE_POOLS[name].some(k => keys.has(k))) ||
+    (/^(Spellcasting|Spell Slots|Pact Magic)\b/.test(name) && (keys.has("slots") || keys.has("pact")));
   return f => {
     const name = String(f.f), text = `${featDesc(name, v, f)} ${FEAT_FULL[name] || ""}`, out = [], low = name.toLowerCase();
     const a = GP.featureActivation(text); if (a !== "passive") out.push(`<span class="gb-ftag" data-gbact="${a}">${GB_ACT_LABEL[a]}</span>`);
     const s = GP.featureStacking(name); if (s !== "separate") out.push(`<span class="gb-ftag" data-gbstack="${s}">${esc(GP.STACKING_TEXT[s])}</span>`);
-    if (GP.featureHasUses(text) && !pools.some(n => n.includes(low) || low.includes(n))) out.push(`<span class="gb-ftag hand" data-gbhand>count its uses by hand</span>`);
+    if (GP.featureHasUses(text) && !counted(name, low)) out.push(`<span class="gb-ftag hand" data-gbhand>count its uses by hand</span>`);
     return out.length ? ` · ${out.join(" ")}` : "";
   };
 }
