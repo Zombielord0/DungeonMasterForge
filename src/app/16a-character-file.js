@@ -42,7 +42,10 @@ function pcFileRead(j) {
   if (j.v !== PC_FILE_V || !j.character || typeof j.character !== "object" || Array.isArray(j.character)) return { error: "This Forge character file is from a newer Forge, or it's damaged." };
   const c = JSON.parse(JSON.stringify(j.character)), report = { matched: [], made: [], differ: [], dropped: [] };
   const hb = (Array.isArray(j.homebrew) ? j.homebrew : []).filter(x => x && typeof x === "object" && !Array.isArray(x) && PC_FILE_KINDS.includes(x.kind) && typeof x.name === "string" && x.name.trim()).slice(0, 100);
-  const fresh = hb.filter(x => !hbAny(x.kind).some(y => pendKey(y) === pendKey(x)));
+  /* never the file's own ids or status flags: a new id each, so an entry can't replace one the campaign already has
+     (security review); hbPut and the DM's approval check the rest as for any homebrew */
+  const fresh = hb.filter(x => !hbAny(x.kind).some(y => pendKey(y) === pendKey(x)))
+    .map(({ id, pend, from, rejected, book, ...x }) => ({ ...JSON.parse(JSON.stringify(x)), id: uid("hb") }));
   const G = CharacterProgression.isGestalt(c);
   if ((j.ruleset === "gestalt") !== G) return { error: "This file's ruleset doesn't match its character." };
   if (G) {
@@ -67,7 +70,7 @@ function pcFileRead(j) {
     if (c.gestaltUsed || c.hpCur !== undefined || c.conc) report.matched.push("Hit points, resource uses and Concentration as saved");
   } else {
     if (typeof c.cls !== "string" || !c.scores || typeof c.scores !== "object") return { error: "That file has no character in it." };
-    pcNums(c);
+    pcIncoming(c); /* numbers, and the edition (2014 or 2024), as for any character from elsewhere */
     report.matched.push(`${classLine(c)}, character level ${totalLv(c)}`);
   }
   for (const k of ["id", "version", "hbPending", "importReview", "mwId"]) delete c[k];

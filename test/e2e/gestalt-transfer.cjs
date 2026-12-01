@@ -137,6 +137,19 @@ const until = async (p, fn, arg, ms = 8000) => { const t = Date.now(); while (Da
   await p.click("[data-cbquit]");
   const leak = await p.evaluate(() => { const vex = PCS.roster.find(x => x.id === "pc-vex"); gbEdit(vex); const out = { note: gbConvertNote(), from: gbRecord().gestaltConvertedFrom || null }; CB.on = false; CB.editId = null; return out; });
   check("a cancelled conversion leaves no note or origin on Change build of another character", leak.note === "" && leak.from === null, JSON.stringify(leak));
+  // security review: a file can't carry a damaged edition, or overwrite the campaign's homebrew by reusing its id
+  const sec = await p.evaluate(() => {
+    const s = PCS.roster.find(x => x.name === "Mira"), f = JSON.parse(JSON.stringify(pcFileMake(s)));
+    f.character.ed = "</select><b data-pwn>x</b>";
+    const D = pcFileRead(f);
+    const mine = HB.list.find(x => x.kind === "class" && x.name === "Blood Hunter") || HB.list[0];
+    const g = JSON.parse(JSON.stringify(pcFileMake(s)));
+    g.homebrew = [{ ...JSON.parse(JSON.stringify(mine)), name: mine.name + "\u200b", desc: "replaced", pend: true, book: true, from: ["x"], rejected: true }];
+    const H = pcFileRead(g), x = H.homebrew[0] || {};
+    return { ed: D.c?.ed, mineId: mine.id, newId: x.id, flags: ["pend", "book", "from", "rejected"].filter(k => k in x) };
+  });
+  check("security review: a damaged edition in a file becomes 2014", sec.ed === "2014", String(sec.ed));
+  check("security review: a file's homebrew gets new ids and loses status flags, so it can't overwrite the campaign's", sec.newId && sec.newId !== sec.mineId && sec.flags.length === 0, JSON.stringify(sec));
   check("no page errors", errs.length === 0, errs.join(" | "));
   await browser.close(); server.close(); fs.rmSync(tmp, { recursive: true, force: true });
   console.log(fails ? `\n${fails} FAILED` : "\nALL PASS"); process.exit(fails ? 1 : 0);
