@@ -24,7 +24,7 @@ Forge Character will offer **Enable Gestalt Rules** for 2024 builds. Standard is
 - `classes` is an array within each track to accommodate a future rules version with DM-authorized multiclassing. Version 1 rejects multiple classes per track and any enabled multiclassing option.
 - Other sheet data such as inventory, notes and spent resources travels with the character in the existing JSON payload. Keep ownership, campaign scoping and optimistic version checks in the existing character endpoints. This phase needs no database migration.
 
-The campaign API accepts Gestalt writes only when `DMFORGE_GESTALT_FOUNDATION=1` is set in the test environment. The browser preserves staged or unsupported Gestalt records and shows their status without running Standard calculations on them. Keep the Forge checkbox and playable controls gated until their rules and regression checks are ready.
+Phase 1 to 9 kept the campaign API closed to Gestalt writes behind a test-only `DMFORGE_GESTALT_FOUNDATION` setting; Phase 10 replaced it with each campaign's own Gestalt rules. The browser preserves staged or unsupported Gestalt records and shows their status without running Standard calculations on them. Keep the Forge checkbox and playable controls gated until their rules and regression checks are ready.
 
 | Variant | Starting saves | Class skills | Overlapping scheduled feats | Standard slots | Pact slots | Base attunement |
 |---|---|---|---|---|---|---:|
@@ -188,6 +188,16 @@ Review fixes from part 2: an Attack uses Action Surge's extra action first, keep
 - **Attacks (9.12, 9.9):** `gestaltAttacks` runs the Standard `pcAttacks` on a view of the record: the Monk class while Martial Arts is usable (no armor, no shield), Rage active while raging (its damage on Strength weapons), both classes' Fighting Styles. On top: Weapon Mastery from the one Gestalt list (`Weapon Mastery: Gestalt`, the greater count, §4.4), a Sneak Attack note on Finesse and ranged weapons, Disadvantage in untrained armor. Magic and homebrew weapon bonuses come from the item (`inventoryEnhancement`), once attuned where needed. The section shows the strongest Extra Attack's attacks per Attack action and rolls to hit and damage; the printable sheet lists the attacks.
 - **Magic items (9.13):** equipped, active items' effects (`inventoryEffectsHTML`) and the spells they let you cast: charged spells from the item data, and names read from its rules ("cast Magic Missile", "the Fireball spell", a spell table's "Burning Hands  1"), each checked against the spell list and opening its rules.
 - The inventory's phone cards now say Item, Notes, Equip and Attuned on both sheets (the Standard sheet showed the party table's AC and HP labels).
+
+## Phase 10 campaigns
+
+A DM sets each campaign's **Gestalt rules** on the Tracker's Sources tab (`campaignGestaltHTML` in `src/app/13h-campaign-sharing.js`): Standard characters only (the default), Standard and Gestalt, or Gestalt only; the variants allowed; whether new Gestalt characters need the DM's approval; and gritty resting. They are kept in the Tracker campaign (`c.gestaltRules`, with `c.gestaltRulesLog`, so offline play and backups have them) and, for a shared campaign, published in the journal record (`journalFor`, `sharedClean`).
+
+- **Checked on every save (10.3, 10.4, 10.13):** the campaign API (`netlify/lib/api.mjs`) reads the journal's rules (`campaignRules`) and runs `gestaltCampaignError` on each character a player creates or saves: the mode and the variant for a new character; a character made before a change keeps saving unless it switches ruleset or moves to a variant the rules don't allow. The DM can always save. No journal yet means Standard only.
+- **Approval (10.8):** with approval on, a player's new Gestalt character, even one outside the rules, is accepted and waits (`gestaltPending`: "pending" or "outside"). The DM approves it from its Party card or the Sources tab; an approved character id in `approved` also overrides the rules. The player's sheet says when it waits.
+- **The log (10.12):** the server writes `gestaltLog` in the journal record from the previous record and the change (`gestaltRulesChanges`, approvals with the character's name), never from the request; the DM's Tracker campaign keeps its own `gestaltRulesLog`.
+- **The browser (10.3, 10.5):** `gbCampaignRules` reads the shared campaign's rules (`Portal.gestaltRules`); the Forge form and the builder offer only what they allow; on a device without an account there are no limits. `gbRulesFor(c)` finds the rules for a saved character (gritty rest labels).
+- **Party (10.9, 10.10):** players' Gestalt characters sync to the DM and into the Tracker party (`gbPartyFields`); Party cards show the ruleset, variant and state.
 
 ## Rules decisions for later phases
 

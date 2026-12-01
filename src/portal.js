@@ -49,6 +49,8 @@ const Portal = window.Portal = {
   renderJournal: () => renderJournal(),
   linkedTrackerId: () => Portal.cloud && isDM() ? trackerId() : null,
   sourceRules: () => isDM() ? Store.get(trackerId())?.sourceRules : S.shared.journal?.data?.sourceRules,
+  /* the campaign's Gestalt rules (Phase 10): the DM's Tracker campaign, or what the DM shared */
+  gestaltRules: () => isDM() ? Store.get(trackerId())?.gestaltRules : S.shared.journal?.data?.gestaltRules,
   rolled: (c, e) => shareRoll(c, e),
   api: (path, opts) => api(path, opts),        // the Requests tab (20-requests.js) talks to the server through this
   signedIn: () => !!S.user,
@@ -643,10 +645,13 @@ async function loadParty() {
 function partyCard(c) {
   const o = S.owners.get(c.id) || {};
   if (CharacterProgression.isGestalt(c)) {
-    return `<button class="party-card" type="button" data-open="${esc(c.id)}">
+    /* Phase 10 (10.9): the ruleset and variant, and whether it waits for the DM under the campaign's rules */
+    const st = CharacterProgression.gestaltPending(Store.get(trackerId())?.gestaltRules, c);
+    return `<div class="party-card-wrap"><button class="party-card" type="button" data-open="${esc(c.id)}">
       <b>${esc(c.name)}</b> <small class="muted">${esc(o.id === S.user.id ? "DM" : o.name || "")}</small>
       <span class="pc-line">${esc(classLine(c))}</span>
-    </button>`;
+      <span class="pc-stats"><span class="tag">Gestalt · ${esc(gbVariantName(c.gestaltVariant))}</span>${st ? `<span class="tag gold" data-gbpartystate>${st === "outside" ? "Outside your rules" : "Waiting for approval"}</span>` : ""}</span>
+    </button>${st && trackerId() ? `<button class="btn sm" type="button" data-gbapprove-party="${esc(c.id)}">Approve ${esc(c.name)}</button>` : ""}</div>`;
   }
   const last = S.activity.find(x => x.characterId === c.id);
   const hp = c.hpCur ?? c.hp;
@@ -658,6 +663,16 @@ function partyCard(c) {
     ${last ? `<small class="muted">● edited ${esc(ago(last.at))}</small>` : ""}
   </button>`;
 }
+
+/* the DM approves a waiting Gestalt character from its party card: the approval goes into the Tracker campaign's rules */
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-gbapprove-party]"); if (!b || !isDM()) return;
+  const t = Store.get(trackerId()); if (!t) { toast("Link a Tracker campaign on the Party tab first."); return; }
+  const id = b.dataset.gbapproveParty, c = PCS.roster.find(x => x.id === id), R = CharacterProgression.normalizeGestaltRules(t.gestaltRules);
+  if (R.approved.includes(id)) return;
+  gestaltRulesSet(t, { ...R, approved: [...R.approved, id] }, { [id]: c ? c.name : id });
+  publishShared(); renderParty(); toast(`${c ? c.name : "Character"} approved.`);
+});
 
 function renderParty(fetch) {
   const host = $("#partyMain"); if (!host || !isDM()) return;
@@ -757,7 +772,8 @@ function trackerId() {
 
 function syncTracker() {
   if (!isDM() || !Portal.cloud) return;
-  const players = standardRoster().filter(c => { const o = S.owners.get(c.id); return o && o.id !== S.user.id; });
+  /* players' Standard characters, and their playable Gestalt ones (Phase 10, 10.10) */
+  const players = PCS.roster.filter(c => (pcUsesStandardRules(c) || (CharacterProgression.isGestalt(c) && c.gestaltBuild && !CharacterProgression.gestaltRecordError(c))) && (() => { const o = S.owners.get(c.id); return o && o.id !== S.user.id; })());
   let id = trackerId(), t = id && Store.get(id);
   if (!t) {
     /* The DM's campaign gets its Tracker campaign straight away, not only when a player joins, so the Tracker and
@@ -772,7 +788,8 @@ function syncTracker() {
   t.party = t.party || [];
   let touched = false;
   for (const c of players) {
-    const fresh = {
+    /* a Gestalt character has no Standard sheet text: its classes and variant instead (07da) */
+    const fresh = CharacterProgression.isGestalt(c) ? { ...gbPartyFields(c), player: (S.owners.get(c.id) || {}).name || "" } : {
       name: c.name, cls: `${c.race} ${c.cls}`, level: c.level, player: (S.owners.get(c.id) || {}).name || "",
       notes: sheetText(c).split("\n").slice(1).join("\n"),
     };

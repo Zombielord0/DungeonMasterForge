@@ -630,3 +630,59 @@ export function attunementRequirementError(att, classes, isSpellcaster) {
   const ok = words.some(w => w === "spellcaster" ? isSpellcaster : classes.some(k => k.toLowerCase() === w));
   return ok ? "" : `Attunement needs ${words.map(w => w === "spellcaster" ? "a spellcaster" : `a ${w[0].toUpperCase()}${w.slice(1)}`).join(" or ")}.`;
 }
+
+// ---- Phase 10: campaign Gestalt rules (§§1, 11, 16; handoff 10.1–10.13) ----
+// Kept in the DM's Tracker campaign (c.gestaltRules), shared to players in the journal record, and checked by the campaign
+// API on every save. mode: "standard" (no Gestalt characters, the default), "mixed" (both), "gestalt" (Gestalt only).
+// variants: the Gestalt variants allowed. approval: new Gestalt characters wait for the DM. gritty: gritty resting (a Short
+// Rest of 8 hours, a Long Rest of 7 days). approved: character ids the DM has approved, which also overrides the rules.
+export const GESTALT_MODES = Object.freeze(["standard", "mixed", "gestalt"]);
+export function normalizeGestaltRules(value) {
+  const v = isRecord(value) ? value : {};
+  const variants = Array.isArray(v.variants) ? [...new Set(v.variants.filter(x => typeof x === "string" && Object.hasOwn(GESTALT_VARIANTS, x)))] : [];
+  return {
+    mode: GESTALT_MODES.includes(v.mode) ? v.mode : "standard",
+    variants: variants.length ? Object.keys(GESTALT_VARIANTS).filter(x => variants.includes(x)) : Object.keys(GESTALT_VARIANTS),
+    approval: v.approval === true, gritty: v.gritty === true,
+    approved: Array.isArray(v.approved) ? [...new Set(v.approved.filter(x => typeof x === "string" && /^[\w-]{1,64}$/.test(x)))].slice(0, 500) : [],
+  };
+}
+// Whether a character may be saved in a campaign with these rules. existing: the stored character before this save, if any.
+// The DM may always save (their override); an approved character may too. Characters made before the rules changed keep
+// saving as long as they don't change ruleset or move to a variant the rules don't allow. With approval on, a new Gestalt
+// character outside the rules is accepted and waits for the DM, who approves or removes it.
+export function gestaltCampaignError(rulesValue, character, { existing = null, isDM = false } = {}) {
+  if (isDM) return "";
+  const rules = normalizeGestaltRules(rulesValue), gestalt = isGestalt(character);
+  if (rules.approved.includes(character?.id)) return "";
+  const outside = gestalt
+    ? (rules.mode === "standard" ? "This campaign doesn't allow Gestalt characters." : !rules.variants.includes(character.gestaltVariant) ? `This campaign doesn't allow the ${character.gestaltVariant} Gestalt variant.` : "")
+    : (rules.mode === "gestalt" ? "This campaign is for Gestalt characters only." : "");
+  if (!outside) return "";
+  if (existing) {
+    if (isGestalt(existing) !== gestalt) return outside;
+    if (gestalt && existing.gestaltVariant !== character.gestaltVariant) return outside;
+    return ""; /* made before the rules changed: it keeps saving (10.13) */
+  }
+  return gestalt && rules.approval ? "" : outside;
+}
+// A Gestalt character in this campaign that waits for the DM: approval is on and it isn't approved, or it's outside the rules.
+export function gestaltPending(rulesValue, character) {
+  if (!isGestalt(character)) return "";
+  const rules = normalizeGestaltRules(rulesValue);
+  if (rules.approved.includes(character.id)) return "";
+  if (rules.mode === "standard" || !rules.variants.includes(character.gestaltVariant)) return "outside";
+  return rules.approval ? "pending" : "";
+}
+// One line for each change, for the campaign's rules log (10.12).
+export function gestaltRulesChanges(beforeValue, afterValue, names = {}) {
+  const a = normalizeGestaltRules(beforeValue), b = normalizeGestaltRules(afterValue), out = [];
+  const label = { standard: "Standard characters only", mixed: "Standard and Gestalt characters", gestalt: "Gestalt characters only" };
+  if (a.mode !== b.mode) out.push(`Characters: ${label[b.mode]}`);
+  if (a.variants.join() !== b.variants.join()) out.push(`Gestalt variants: ${b.variants.join(", ")}`);
+  if (a.approval !== b.approval) out.push(b.approval ? "New Gestalt characters need the DM's approval" : "No approval needed for new Gestalt characters");
+  if (a.gritty !== b.gritty) out.push(b.gritty ? "Gritty resting: a Short Rest is 8 hours, a Long Rest 7 days" : "Normal resting");
+  for (const id of b.approved.filter(x => !a.approved.includes(x))) out.push(`Approved ${names[id] || id}`);
+  for (const id of a.approved.filter(x => !b.approved.includes(x))) out.push(`Approval withdrawn: ${names[id] || id}`);
+  return out;
+}

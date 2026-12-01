@@ -90,6 +90,51 @@ $("#campMain").addEventListener("submit", event => {
   toast("Campaign sourcebooks saved");
 });
 
+/* ---- Gestalt campaign rules (Phase 10): kept in the Tracker campaign, shared with the journal, checked by the campaign API ---- */
+function campaignGestaltHTML(c) {
+  const R = CharacterProgression.normalizeGestaltRules(c.gestaltRules), log = Array.isArray(c.gestaltRulesLog) ? c.gestaltRulesLog.slice(-20).reverse() : [];
+  const party = partyChars(c).filter(({ pc }) => pc && CharacterProgression.isGestalt(pc));
+  const modes = [["standard", "Standard characters only"], ["mixed", "Standard and Gestalt characters"], ["gestalt", "Gestalt characters only"]];
+  return `<form id="campaignGestalt" class="sec" style="margin-top:14px">
+    <h3>Gestalt rules</h3>
+    <fieldset><legend>Characters in this campaign</legend>${modes.map(([v, l]) => `<label class="check"><input type="radio" name="gmode" value="${v}" ${R.mode === v ? "checked" : ""}> ${l}</label>`).join("")}</fieldset>
+    <fieldset><legend>Gestalt variants allowed</legend>${Object.keys(CharacterProgression.GESTALT_VARIANTS).map(v => `<label class="check"><input type="checkbox" name="gvariant" value="${v}" ${R.variants.includes(v) ? "checked" : ""}> ${esc(gbVariantName(v))}</label>`).join("")}</fieldset>
+    <label class="check"><input type="checkbox" name="gapproval" ${R.approval ? "checked" : ""}> New Gestalt characters need my approval (I can also approve one outside these rules)</label>
+    <label class="check"><input type="checkbox" name="ggritty" ${R.gritty ? "checked" : ""}> Gritty resting: a Short Rest is 8 hours, a Long Rest 7 days</label>
+    <button class="btn primary sm" type="submit">Save Gestalt rules</button>
+    <p class="hint">Players' characters are checked against these when they're saved to the shared campaign. Characters made before a change keep working; you can always save any character yourself.</p>
+    ${party.length ? `<h4>Gestalt characters in the party</h4><ul>${party.map(({ pc }) => { const st = CharacterProgression.gestaltPending(R, pc); return `<li data-gbrule="${esc(pc.id)}">${esc(pc.name)} · ${esc(gbVariantName(pc.gestaltVariant))}${st ? ` · <b>${st === "outside" ? "outside these rules" : "waiting for approval"}</b> <button class="btn sm" type="button" data-gbapprove="${esc(pc.id)}">Approve</button>` : R.approved.includes(pc.id) ? ` · approved <button class="btn sm" type="button" data-gbunapprove="${esc(pc.id)}">Withdraw</button>` : ""}</li>`; }).join("")}</ul>` : ""}
+    ${log.length ? `<details><summary>Rules changes</summary><ul>${log.map(x => `<li><small class="muted">${esc(new Date(x.at).toLocaleString())}</small> ${esc(x.text)}</li>`).join("")}</ul></details>` : ""}
+  </form>`;
+}
+/* save the rules (and log what changed) in the Tracker campaign; signed in as the DM, the journal sends them to the server */
+function gestaltRulesSet(c, next, names = {}) {
+  const before = CharacterProgression.normalizeGestaltRules(c.gestaltRules), after = CharacterProgression.normalizeGestaltRules(next);
+  const lines = CharacterProgression.gestaltRulesChanges(before, after, names), at = new Date().toISOString();
+  c.gestaltRules = after;
+  if (lines.length) c.gestaltRulesLog = [...(Array.isArray(c.gestaltRulesLog) ? c.gestaltRulesLog : []), ...lines.map(text => ({ at, text }))].slice(-50);
+  Store.save(c);
+  return lines;
+}
+$("#campMain").addEventListener("submit", event => {
+  if (event.target.id !== "campaignGestalt") return;
+  event.preventDefault();
+  const c = curCamp(); if (!c) return;
+  const d = new FormData(event.target), R = CharacterProgression.normalizeGestaltRules(c.gestaltRules);
+  const variants = d.getAll("gvariant");
+  if (!variants.length) { toast("Allow at least one Gestalt variant."); return; }
+  const lines = gestaltRulesSet(c, { ...R, mode: d.get("gmode"), variants, approval: d.has("gapproval"), gritty: d.has("ggritty") });
+  renderTracker(); pcSelectsRefresh();
+  toast(lines.length ? `Gestalt rules saved: ${lines.join("; ")}.` : "No changes.");
+});
+$("#campMain").addEventListener("click", event => {
+  const b = event.target.closest("[data-gbapprove], [data-gbunapprove]"); if (!b) return;
+  const c = curCamp(); if (!c) return;
+  const R = CharacterProgression.normalizeGestaltRules(c.gestaltRules), id = b.dataset.gbapprove || b.dataset.gbunapprove, pc = partyPCById(id);
+  gestaltRulesSet(c, { ...R, approved: b.dataset.gbapprove ? [...R.approved, id] : R.approved.filter(x => x !== id) }, { [id]: pc ? pc.name : id });
+  renderTracker(); toast(b.dataset.gbapprove ? `${pc ? pc.name : "Character"} approved.` : "Approval withdrawn.");
+});
+
 /* Handouts carry only material explicitly revealed by the DM. */
 const JOURNAL_IMAGE_MAX = 95000;
 const JOURNAL_HANDOUT_MAX = 6;

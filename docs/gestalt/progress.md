@@ -180,7 +180,7 @@ The Forge form in `src/index.html` uses `src/app/07e-generator.js` for quick cre
 | 6.13 | Support experience-based advancement. | Verified | `npm run test:gestalt-level`: experience on the sheet, "500 XP to level 5" and "Enough XP for level 5" at 6,500 by the one character level |
 | 6.14 | Support milestone advancement. | Verified | `npm run test:gestalt-level`: Level up works without experience (milestones) |
 | 6.15 | Support level reduction and rebuilding. | Verified | `test/gestalt-level.test.mjs` and `npm run test:gestalt-level`: level down explains and drops subclasses below 3, feat picks, Expertise, prepared spells and the last hit point roll; Change build rebuilds |
-| 6.16 | Support DM-authorized retraining. | In progress | `npm run test:gestalt-level`: changing a saved character's classes asks whether the DM approved retraining and records it. The DM's own approval comes with campaign controls (10.8). |
+| 6.16 | Support DM-authorized retraining. | Verified | `npm run test:gestalt-level`: changing a saved character's classes asks whether the DM approved and records it; in a shared campaign the DM's approval (10.8) covers characters outside the rules |
 | 6.17 | Prevent unauthorized multiclassing. | Verified | `npm run test:gestalt-level`: no Standard level-up (multiclass) control on a Gestalt sheet; a record with an ordinary multiclass entry is refused |
 | 6.18 | Present a combined level-up summary before saving. | Verified | `npm run test:gestalt-level`: the summary before confirming: hit points, Hit Dice, proficiency, slots, spell limits, spellbook, feat and features |
 
@@ -253,20 +253,20 @@ The Forge form in `src/index.html` uses `src/app/07e-generator.js` for quick cre
 
 | Task | Work | Status | Evidence or blocker |
 |---|---|---|---|
-| 10.1 | Store campaign-level Gestalt policies. | Pending | – |
-| 10.2 | Restrict campaign rules editing to the DM. | Pending | – |
-| 10.3 | Enforce applicable settings during character creation and joining a campaign. | Pending | – |
-| 10.4 | Allow mixed standard and Gestalt parties when authorized. | Pending | – |
-| 10.5 | Support standalone Gestalt characters outside campaigns. | Pending | – |
-| 10.6 | Prevent characters appearing in unrelated campaigns. | Pending | – |
-| 10.7 | Validate imported characters against campaign policies. | Pending | – |
-| 10.8 | Add DM override and approval workflows. | Pending | – |
-| 10.9 | Add character ruleset and variant indicators to party trays. | Pending | – |
-| 10.10 | Synchronize Gestalt character data to the DM. | Pending | – |
-| 10.11 | Support gritty resting. | Pending | – |
-| 10.12 | Record ruleset changes and overrides. | Pending | – |
-| 10.13 | Handle existing characters if campaign rules change. | Pending | – |
-| 10.14 | Update campaign backups and restoration. | Pending | – |
+| 10.1 | Store campaign-level Gestalt policies. | Verified | `npm run test:gestalt-campaign`, `test/gestalt-campaign.test.mjs` and `test/api.test.mjs`: the DM's Gestalt rules (mode, variants, approval, gritty resting, approvals) kept in the Tracker campaign and shared with the journal |
+| 10.2 | Restrict campaign rules editing to the DM. | Verified | `npm run test:gestalt-campaign` and `test/api.test.mjs`: only the DM can write the rules (403 for a player) |
+| 10.3 | Enforce applicable settings during character creation and joining a campaign. | Verified | `npm run test:gestalt-campaign` and `test/api.test.mjs`: the API checks every save; the Forge form hides Gestalt (Standard only), ticks it (Gestalt only) and turns off variants the DM didn't allow; saving outside the rules is refused with the reason |
+| 10.4 | Allow mixed standard and Gestalt parties when authorized. | Verified | `npm run test:gestalt-campaign` and `test/api.test.mjs`: Standard and Gestalt characters together in a mixed campaign |
+| 10.5 | Support standalone Gestalt characters outside campaigns. | Verified | `npm run test:gestalt-campaign`: without an account, Gestalt characters with every variant |
+| 10.6 | Prevent characters appearing in unrelated campaigns. | Verified | `test/api.test.mjs`: characters are stored per campaign; another member of another campaign sees none (Phase 1 check kept) |
+| 10.7 | Validate imported characters against campaign policies. | Verified | `test/api.test.mjs`: imports are saved through the same checked endpoint, so a Standard import into a Gestalt-only campaign is refused. Native Gestalt import is Phase 15 |
+| 10.8 | Add DM override and approval workflows. | Verified | `npm run test:gestalt-campaign`, `test/gestalt-campaign.test.mjs` and `test/api.test.mjs`: with approval on, new Gestalt characters (and ones outside the rules) wait; the DM approves from the Party card or the Sources tab, which also overrides the rules; the DM can save any character |
+| 10.9 | Add character ruleset and variant indicators to party trays. | Verified | `npm run test:gestalt-campaign`: party cards show Gestalt · variant, and Waiting for approval or Outside your rules, with Approve |
+| 10.10 | Synchronize Gestalt character data to the DM. | Verified | `npm run test:gestalt-campaign` and `npm run test:gestalt-foundation`: a player's Gestalt character syncs to the DM and the DM's Tracker party with its classes; the test-only server switch is gone |
+| 10.11 | Support gritty resting. | Verified | `npm run test:gestalt-campaign`: gritty resting labels the rests Short Rest (8 hours) and Long Rest (7 days) |
+| 10.12 | Record ruleset changes and overrides. | Verified | `npm run test:gestalt-campaign`, `test/gestalt-campaign.test.mjs` and `test/api.test.mjs`: each change, approvals with the character's name, logged by the server (a forged log is ignored) and in the Tracker campaign |
+| 10.13 | Handle existing characters if campaign rules change. | Verified | `npm run test:gestalt-campaign`, `test/gestalt-campaign.test.mjs` and `test/api.test.mjs`: characters made before a change keep saving; they can't switch ruleset or move to a variant the rules don't allow; the Sources tab lists Gestalt characters outside the rules |
+| 10.14 | Update campaign backups and restoration. | Verified | `npm run test:gestalt-campaign`: the DM's backup carries the campaign's Gestalt rules and their log |
 
 ## Phase 11 — Encounter balancing
 

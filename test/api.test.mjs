@@ -29,7 +29,7 @@ async function call(user, method, path, body) {
 
 const thorin = { id: "pc-thorin", name: "Thorin", level: 5, hpCur: 44, hp: 44, ac: 18, inv: [], prepared: [] };
 
-test("campaign sync validates and preserves both Gestalt tracks behind the server flag", async t => {
+test("campaign sync validates and preserves both Gestalt tracks once the campaign allows them", async t => {
   const flag = "DMFORGE_GESTALT_FOUNDATION";
   const previous = process.env[flag];
   t.after(() => { if (previous === undefined) delete process.env[flag]; else process.env[flag] = previous; });
@@ -44,7 +44,8 @@ test("campaign sync validates and preserves both Gestalt tracks behind the serve
   assert.equal((await call(AVA, "POST", path, { data: record })).status, 403);
   assert.equal((await call(AVA, "POST", path, { data: thorin })).status, 201);
 
-  process.env[flag] = "1";
+  /* Phase 10: the DM's campaign rules allow Gestalt characters (the old server flag is gone) */
+  assert.equal((await call(DM, "PUT", `campaigns/${made.body.id}/shared/journal`, { data: { name: "Gestalt Foundation", gestaltRules: { mode: "mixed" } } })).status, 200);
   assert.equal((await call(AVA, "POST", path, { data: { ...record, characterLevel: 10 } })).status, 400);
   // Phase 2: a build that breaks the rules (here a Wizard with INT 8) is refused, even when sent by hand.
   const illegalBuild = {
@@ -550,4 +551,44 @@ test("chat: DM ↔ player both ways, and a party chat the DM never sees", async 
   await call(DM, "DELETE", `campaigns/${cid}/members/${BEN.id}`);
   assert.equal((await get(BEN)).status, 403);
   assert.equal((await get(AVA)).body.find(w => w.body === "I'll take it.").fromName, "A former player");
+});
+
+test("Phase 10: campaign Gestalt rules are checked on every save, with a server-kept log", async () => {
+  const record = JSON.parse(readFileSync(new URL("./e2e/fixtures/gestalt-fighter-wizard.json", import.meta.url)));
+  const made = await call(DM, "POST", "campaigns", { name: "Gestalt Rules", displayName: "DM" });
+  const cid = made.body.id, path = `campaigns/${cid}/characters`, journal = `campaigns/${cid}/shared/journal`;
+  assert.equal((await call(AVA, "POST", "join", { code: made.body.code, displayName: "Ava" })).status, 200);
+  const rules = r => call(DM, "PUT", journal, { data: { name: "Gestalt Rules", gestaltRules: r } });
+  // 10.1/10.3: no rules yet: Standard only, Gestalt refused with the reason
+  let res = await call(AVA, "POST", path, { data: { ...record, id: "g-a" } });
+  assert.equal(res.status, 403); assert.match(res.body.error, /doesn't allow Gestalt/);
+  // 10.2: players can't write the rules
+  assert.equal((await call(AVA, "PUT", journal, { data: { name: "x", gestaltRules: { mode: "mixed" } } })).status, 403);
+  // 10.4: mixed, Balanced only
+  assert.equal((await rules({ mode: "mixed", variants: ["balanced"] })).status, 200);
+  assert.equal((await call(AVA, "POST", path, { data: { ...record, id: "g-a" } })).status, 201);
+  res = await call(AVA, "POST", path, { data: { ...record, id: "g-h", gestaltVariant: "heroic" } });
+  assert.equal(res.status, 403); assert.match(res.body.error, /heroic/);
+  assert.equal((await call(AVA, "POST", path, { data: { ...thorin, id: "s-a" } })).status, 201);
+  // 10.13: Gestalt only now: the Standard character made before keeps saving, a new one is refused
+  assert.equal((await rules({ mode: "gestalt", variants: ["balanced"] })).status, 200);
+  assert.equal((await call(AVA, "PUT", `${path}/s-a`, { data: { ...thorin, id: "s-a", notes: "still here" }, force: true })).status, 200);
+  res = await call(AVA, "POST", path, { data: { ...thorin, id: "s-b" } });
+  assert.equal(res.status, 403); assert.match(res.body.error, /Gestalt characters only/);
+  // …and an existing Gestalt character can't move to a variant the rules don't allow
+  assert.equal((await call(AVA, "PUT", `${path}/g-a`, { data: { ...record, id: "g-a", gestaltVariant: "heroic" }, force: true })).status, 403);
+  // 10.8: with approval on, a character outside the rules is accepted to wait; the DM approves (an override) or saves anything
+  assert.equal((await rules({ mode: "gestalt", variants: ["balanced"], approval: true })).status, 200);
+  assert.equal((await call(AVA, "POST", path, { data: { ...record, id: "g-h", gestaltVariant: "heroic" } })).status, 201);
+  assert.equal((await rules({ mode: "gestalt", variants: ["balanced"], approval: false, approved: ["g-h"] })).status, 200);
+  assert.equal((await call(AVA, "PUT", `${path}/g-h`, { data: { ...record, id: "g-h", gestaltVariant: "heroic", notes: "approved" }, force: true })).status, 200);
+  assert.equal((await call(DM, "POST", path, { data: { ...thorin, id: "s-dm" } })).status, 201);
+  // 10.12: the log is written by the server, with names, and a forged log is ignored
+  assert.equal((await call(DM, "PUT", journal, { data: { name: "Gestalt Rules", gestaltRules: { mode: "gestalt", variants: ["balanced"], approved: ["g-h"] }, gestaltLog: [{ at: "x", text: "forged" }] } })).status, 200);
+  const shared = (await call(AVA, "GET", `campaigns/${cid}/shared`)).body.journal.data;
+  const lines = shared.gestaltLog.map(x => x.text);
+  assert.ok(lines.includes("Characters: Standard and Gestalt characters") && lines.includes("Gestalt variants: balanced") && lines.includes("Characters: Gestalt characters only"), lines.join(" | "));
+  assert.ok(lines.includes("Approved Aldric"), lines.join(" | "));
+  assert.ok(!lines.includes("forged"));
+  assert.deepEqual(shared.gestaltRules, { mode: "gestalt", variants: ["balanced"], approval: false, gritty: false, approved: ["g-h"] });
 });

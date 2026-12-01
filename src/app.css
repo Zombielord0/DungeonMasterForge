@@ -1753,3 +1753,5 @@ html.fight-open{overflow:hidden}
   .foes.rc-inv td:nth-child(4)::before{content:"Equip"}.foes.rc-inv td:nth-child(5)::before{content:"Attuned"}
   .foes.rc-inv td:nth-child(6)::before{content:none}
 }
+/* a Gestalt party card with the DM's Approve button (Phase 10) */
+.party-card-wrap{display:flex;flex-direction:column;gap:4px}.party-card-wrap>.party-card{flex:1}

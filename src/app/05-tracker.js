@@ -174,7 +174,7 @@ function sessionDashboardHTML(c) {
   </div>`;
 }
 function renderSub(c) {
-  if (subTab === "sources") return campaignSourcesHTML(c);
+  if (subTab === "sources") return campaignSourcesHTML(c) + campaignGestaltHTML(c);
   if (subTab === "handouts") return campaignHandoutsHTML(c);
   if (subTab === "session") return sessionDashboardHTML(c);
   if (subTab === "encounters") return renderEncounters(c);
@@ -1499,7 +1499,7 @@ function journalFor(c) {
   const seen = x => x && x.players !== "No";
   const cal = c.cal && c.cal.weather ? { day: c.cal.day, season: cap1(calSeason(c.cal)), weather: c.cal.weather.text || "" } : null;
   return {
-    name: c.name || "", cal, sourceRules: normalizeSourceRules(c.sourceRules),
+    name: c.name || "", cal, sourceRules: normalizeSourceRules(c.sourceRules), gestaltRules: CharacterProgression.normalizeGestaltRules(c.gestaltRules),
     handouts: journalHandouts(c).filter(x => x.revealed === true).map(x => ({
       id: x.id, title: x.title.slice(0, 100), notes: String(x.notes || "").slice(0, 4000),
       picture: journalPictureOK(x.picture) ? x.picture : undefined, url: npcUrlOk(x.url) ? x.url : undefined,

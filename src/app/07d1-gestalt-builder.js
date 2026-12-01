@@ -10,7 +10,16 @@ const GB_VARIANT_TEXT = {
 };
 const gbVariantName = v => v[0].toUpperCase() + v.slice(1);
 /* Gestalt is 2024 only (§ title page) and off when the campaign uses 2014 rules. */
-const gbAvailable = () => (currentSourceRules()?.edition || "2024") === "2024";
+/* Phase 10: the campaign's Gestalt rules while signed in to a shared campaign (null on this device alone: no limits) */
+const gbCampaignRules = () => window.Portal?.cloud && typeof Portal.gestaltRules === "function" ? GP.normalizeGestaltRules(Portal.gestaltRules()) : null;
+/* the rules that apply to a saved character: the shared campaign's, or the Tracker campaign on this device whose party has it */
+function gbRulesFor(c) {
+  if (window.Portal?.cloud) return gbCampaignRules();
+  const k = Store.list().find(x => (x.party || []).some(p => p.pcId === c.id));
+  return k ? GP.normalizeGestaltRules(k.gestaltRules) : null;
+}
+const gbVariantAllowed = v => { const R = gbCampaignRules(); return !R || R.approval || R.variants.includes(v); };
+const gbAvailable = () => (currentSourceRules()?.edition || "2024") === "2024" && (() => { const R = gbCampaignRules(); return !R || R.mode !== "standard" || R.approval; })();
 const gbClassChoices = () => campaignClassChoices("2024").filter(k => GP.GESTALT_CORE_CLASSES.includes(k));
 const gbTrackClass = id => id === "A" ? CB.cls : CB.clsB;
 const gbSubKey = id => id === "A" ? "subA" : "subB";
@@ -25,6 +34,7 @@ const gbSubclassName = id => typeof id === "string" ? id.split("|").slice(3).joi
 
 function gbStart(on) {
   CB.gestalt = !!on && gbAvailable();
+  if (CB.gestalt && !gbVariantAllowed(CB.variant)) CB.variant = Object.keys(GP.GESTALT_VARIANTS).find(gbVariantAllowed) || "balanced";
   if (CB.gestalt) { CB.ed = "2024"; CB.bonus = "flex"; if (!GP.GESTALT_VARIANTS[CB.variant]) CB.variant = GP.DEFAULT_GESTALT_VARIANT; }
   if (!CB.gestalt) CB.editId = null;
 }
@@ -177,13 +187,20 @@ function gbEnter() {
   if (CB.step === 5 && !["A", "B"].includes(CB.equip)) CB.equip = "A";
 }
 
+/* what the shared campaign's rules allow, said in the builder */
+function gbCampaignRulesHint() {
+  const R = gbCampaignRules(); if (!R) return "";
+  const parts = [R.mode === "gestalt" ? "This campaign is for Gestalt characters only." : R.mode === "mixed" ? "This campaign allows Standard and Gestalt characters." : "This campaign is Standard only: a Gestalt character waits for your DM's approval.",
+    `Variants: ${R.variants.map(gbVariantName).join(", ")}.`, R.approval ? "New Gestalt characters wait for your DM's approval." : ""];
+  return `<p class="hint" data-gbrulesnote>${esc(parts.filter(Boolean).join(" "))}</p>`;
+}
 /* ---- the step bodies ---- */
 function gbToggleHTML() {
   if (CB.ed !== "2024" || !gbAvailable()) return "";
   return `<div class="field gb-box"><label class="check"><input type="checkbox" data-gbon ${CB.gestalt ? "checked" : ""}><span><b>Enable Gestalt Rules</b> <span class="tag">In development</span></span></label>
-    ${CB.gestalt ? `<div class="seg" role="radiogroup" aria-label="Gestalt variant" style="margin-top:8px">${Object.keys(GP.GESTALT_VARIANTS).map(v => `<label class="opt" title="${esc(GB_VARIANT_TEXT[v])}"><input type="radio" name="gbVariant" value="${v}" ${CB.variant === v ? "checked" : ""}><span>${gbVariantName(v)}</span></label>`).join("")}</div>
+    ${CB.gestalt ? `<div class="seg" role="radiogroup" aria-label="Gestalt variant" style="margin-top:8px">${Object.keys(GP.GESTALT_VARIANTS).map(v => `<label class="opt" title="${esc(GB_VARIANT_TEXT[v])}"><input type="radio" name="gbVariant" value="${v}" ${CB.variant === v ? "checked" : ""} ${gbVariantAllowed(v) ? "" : "disabled"}><span>${gbVariantName(v)}</span></label>`).join("")}</div>
     <p class="hint">Two classes advance together at every level, and you stay one character level: a level 5 Fighter/Wizard is a level 5 character with both classes' level 5 features. <b>${gbVariantName(CB.variant)}:</b> ${esc(GB_VARIANT_TEXT[CB.variant])}</p>
-    <p class="hint">Gestalt sheets are still being built. Hit points, AC, features and spells come in a later update; until then a Gestalt character shows its build and is kept on this device.</p>`
+    ${gbCampaignRulesHint()}`
     : `<p class="hint" style="margin-bottom:0">Gestalt: two classes at once, one character level (homebrew rules, 2024 only).</p>`}</div>`;
 }
 function gbClassCard(k) {
@@ -353,6 +370,7 @@ function gestaltSheetHTML(c) {
   const eq =tracks[c.gestaltOptions.startingEquipmentTrack === "B" ? 1 : 0].classId;
   return `${gestaltJumpHTML(c)}<div class="card gb-sheet">
     ${gestaltHeaderHTML(c)}
+    ${(() => { const R = window.Portal?.cloud ? gbCampaignRules() : null, st = R && !pcIsDraft(c) ? GP.gestaltPending(R, c) : ""; return st ? `<p class="hint enc" data-gbpending>${st === "outside" ? "Outside this campaign's current Gestalt rules: waiting for your DM's approval." : "Waiting for your DM's approval."}</p>` : ""; })()}
     <p class="hint">${esc(c.align || "")}${c.align ? " · " : ""}proficiency bonus ${sgn(GP.proficiencyBonus(c.characterLevel))} from the character level</p>
     <div class="chips">${AB.map(a => `<span class="tag">${AB_NAME[a]} ${sc[a]} (${sgn(mod(sc[a]))})</span>`).join("")}</div>
     ${gestaltLevelHTML(c)}
@@ -392,7 +410,7 @@ function gbClick(t) {
   return false;
 }
 function gbChange(t) {
-  if (t.name === "gbVariant") { CB.variant = t.value; renderCB(); return true; }
+  if (t.name === "gbVariant") { if (gbVariantAllowed(t.value)) CB.variant = t.value; renderCB(); return true; }
   if (t.name === "gbPick") { CB.gPick = t.value; renderCB(); return true; }
   if (t.name === "gbMethod") { gbSetMethod(t.value); renderCB(); return true; }
   if (t.name === "gbSave0" || t.name === "gbSave1") { CB.gSaves = [...(CB.gSaves || [])]; CB.gSaves[+t.name.slice(-1)] = t.value; renderCB(); return true; }

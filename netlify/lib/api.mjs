@@ -2,7 +2,7 @@
 // against a plain Postgres: `db` only needs `query(text, params) -> { rows }`, and
 // `user` is the signed-in Identity user ({ id, email, name }) or null.
 import { describeChange } from "./diff.mjs";
-import { gestaltRecordError, isGestalt } from "../../src/character-progression.mjs";
+import { gestaltRecordError, isGestalt, normalizeGestaltRules, gestaltCampaignError, gestaltRulesChanges } from "../../src/character-progression.mjs";
 
 const MAX_SHEET_BYTES = 300_000;
 const MAX_WHISPER = 2000;
@@ -126,6 +126,8 @@ function sharedClean(id, d) {
   const cal = d.cal && typeof d.cal === "object" ? { day: num(d.cal.day), season: str(d.cal.season, 20), weather: str(d.cal.weather, 300) } : null;
   return {
     name: str(d.name, 120), cal,
+    /* the campaign's Gestalt rules (Phase 10); its change log is kept by the server, never taken from the request */
+    gestaltRules: normalizeGestaltRules(d.gestaltRules),
     sourceRules: ["2014", "2024"].includes(d.sourceRules?.edition) ? {
       edition: d.sourceRules.edition, homebrew: d.sourceRules.homebrew === true,
       books: Array.isArray(d.sourceRules.books) ? [...new Set(d.sourceRules.books.filter(x => typeof x === "string" && /^[a-z0-9-]{1,40}$/.test(x)))].slice(0, 100) : [],
@@ -146,11 +148,17 @@ function sharedClean(id, d) {
   };
 }
 
+/* the campaign's Gestalt rules, from the DM's journal record (no record: Standard characters only) */
+async function campaignRules(db, cid) {
+  const { rows } = await db.query("SELECT data FROM campaign_shared WHERE campaign_id = $1 AND id = 'journal'", [cid]);
+  return normalizeGestaltRules(rows[0]?.data?.gestaltRules);
+}
+
 function sheet(data) {
   if (!data || typeof data !== "object" || Array.isArray(data)) throw new HttpError(400, "Character data is missing");
   if (JSON.stringify(data).length > MAX_SHEET_BYTES) throw new HttpError(413, "This character sheet is too large to save");
   if (isGestalt(data)) {
-    if (process.env.DMFORGE_GESTALT_FOUNDATION !== "1") throw new HttpError(403, "Gestalt character saving is disabled.");
+    /* whether this campaign allows it is checked by gestaltCampaignError at the save (Phase 10) */
     const error = gestaltRecordError(data);
     if (error) throw new HttpError(400, error);
   }
@@ -365,6 +373,8 @@ export async function handle(req, user, db) {
       const charId = clean(p.id || data.id, 64);
       if (!charId) throw new HttpError(400, "Character id is missing");
       if (isGestalt(data) && data.id !== charId) throw new HttpError(400, "Gestalt character id does not match.");
+      const rulesError = gestaltCampaignError(await campaignRules(db, cid), data, { isDM });
+      if (rulesError) throw new HttpError(403, rulesError);
       const existing = await getChar(db, cid, charId);
       if (existing && !existing.deleted_at) throw new HttpError(409, "That character already exists", { current: charRow(existing) });
       if (existing) { // re-creating a deleted id: only its owner or the DM
@@ -401,6 +411,8 @@ export async function handle(req, user, db) {
       const data = sheet(p.data);
       if (isGestalt(data) !== isGestalt(cur.data)) throw new HttpError(400, "Changing a character's ruleset is unavailable.");
       if (isGestalt(data) && data.id !== id) throw new HttpError(400, "Gestalt character id does not match.");
+      const rulesError = gestaltCampaignError(await campaignRules(db, cid), data, { existing: cur.data, isDM });
+      if (rulesError) throw new HttpError(403, rulesError);
       // Someone else saved since this copy was loaded: hand back their version
       // unless the caller has already seen the warning and chosen to overwrite.
       // "Keep mine" in the clash dialog sends force without a baseVersion; NaN must never reach the integer column
@@ -494,7 +506,18 @@ export async function handle(req, user, db) {
       const p = await body(req);
       if (!p.data || typeof p.data !== "object" || Array.isArray(p.data)) throw new HttpError(400, "Nothing to share");
       if (JSON.stringify(p.data).length > MAX_SHARED_BYTES) throw new HttpError(413, "Too much to share with the players at once");
-      const text = JSON.stringify(sharedClean(id, p.data));
+      const clean = sharedClean(id, p.data);
+      if (id === "journal") {
+        /* the Gestalt rules log (10.12): the previous log, and a line for each change, written here */
+        const { rows: prev } = await db.query("SELECT data FROM campaign_shared WHERE campaign_id = $1 AND id = 'journal'", [cid]);
+        const before = prev[0]?.data, log = Array.isArray(before?.gestaltLog) ? before.gestaltLog.slice(-50) : [];
+        const ids = clean.gestaltRules.approved.concat(normalizeGestaltRules(before?.gestaltRules).approved);
+        const { rows: named } = ids.length ? await db.query("SELECT id, data->>'name' AS name FROM characters WHERE campaign_id = $1 AND id = ANY($2)", [cid, ids]) : { rows: [] };
+        const names = Object.fromEntries(named.map(r => [r.id, String(r.name || "").slice(0, 80)]));
+        const at = new Date().toISOString(), lines = before ? gestaltRulesChanges(before.gestaltRules, clean.gestaltRules, names) : gestaltRulesChanges(undefined, clean.gestaltRules, names);
+        clean.gestaltLog = [...log, ...lines.map(text => ({ at, text: text.slice(0, 200) }))].slice(-50);
+      }
+      const text = JSON.stringify(clean);
       await db.query(
         `INSERT INTO campaign_shared (campaign_id, id, data) VALUES ($1, $2, $3::jsonb)
          ON CONFLICT (campaign_id, id) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`, [cid, id, text]);

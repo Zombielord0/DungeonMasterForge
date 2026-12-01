@@ -371,11 +371,17 @@ function setForgeLineage(value) {
   /* Gestalt (2024 only) always builds step by step: the quick form's random fields don't apply. */
   const gestaltOn = () => curEd() === "2024" && $("#pcGestalt").checked;
   const syncMode = () => {
+    /* Phase 10: in a shared campaign, its Gestalt rules: Gestalt only ticks the box; variants the DM didn't allow are off */
+    const R = typeof gbCampaignRules === "function" ? gbCampaignRules() : null, vars = Array.from(document.querySelectorAll("input[name=pcGestaltVar]"));
+    if (R && R.mode === "gestalt" && curEd() === "2024") $("#pcGestalt").checked = true;
+    $("#pcGestalt").disabled = !!(R && R.mode === "gestalt");
+    vars.forEach(x => { x.disabled = !gbVariantAllowed(x.value); });
+    if (vars.some(x => x.checked && x.disabled)) { const ok = vars.find(y => !y.disabled); vars.forEach(x => { x.checked = x === ok; }); }
     const g = gestaltOn(), cust = g || ($("input[name=pcMode]:checked") || {}).value === "custom";
-    $("#pcGestaltWrap").classList.toggle("ed-hide", curEd() !== "2024");
+    $("#pcGestaltWrap").classList.toggle("ed-hide", curEd() !== "2024" || !gbAvailable());
     $("#pcGestaltVariant").classList.toggle("hidden", !g);
     $("#pcModeWrap").classList.toggle("hidden", g);
-    $("#pcGestaltHint").textContent = g ? GB_VARIANT_TEXT[($("input[name=pcGestaltVar]:checked") || {}).value || "balanced"] : "Two classes at once, one character level (homebrew rules, 2024 only).";
+    $("#pcGestaltHint").textContent = (g ? GB_VARIANT_TEXT[($("input[name=pcGestaltVar]:checked") || {}).value || "balanced"] : "Two classes at once, one character level (homebrew rules, 2024 only).") + (R ? (R.mode === "gestalt" ? " This campaign is for Gestalt characters only." : R.mode === "mixed" ? " This campaign allows Gestalt characters." : "") : "");
     $$("#pcForm .rnd-only").forEach(d => d.classList.toggle("hidden", cust));
     $("#pcForgeBtn").textContent = g ? "Build a Gestalt character" : cust ? "Build step by step" : "Forge Character";
     if (!cust) syncRace();

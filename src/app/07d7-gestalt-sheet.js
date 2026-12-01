@@ -56,7 +56,7 @@ function gestaltResourcesHTML(c) {
   const R = gestaltResources(c);
   const li = r => `<li data-gbres="${esc(r.key)}"><b>${esc(r.name)}: ${r.text ? esc(r.text) : r.max === Infinity ? "unlimited" : +r.max}</b>${GB_RECHARGE[r.recharge] ? ` <small class="muted">· ${esc(GB_RECHARGE[r.recharge])}</small>` : ""}${r.note ? `<div class="ft-desc">${esc(r.note)}</div>` : ""}${gbResControls(c, r)}</li>`;
   const group = (title, list, attr) => list.length ? `<div ${attr}><h4 class="gb-group">${esc(title)}</h4><ul class="plain">${list.map(li).join("")}</ul></div>` : "";
-  return `<div class="sec" id="sec-gbres"><div class="sec-h"><h3>Resources</h3><span class="sp"></span><button class="btn sm" type="button" data-gbrest="short">☕ Short Rest</button><button class="btn sm" type="button" data-gbrest="long">⛺ Long Rest</button></div>
+  return `<div class="sec" id="sec-gbres"><div class="sec-h"><h3>Resources</h3><span class="sp"></span><button class="btn sm" type="button" data-gbrest="short">☕ Short Rest${gbRulesFor(c)?.gritty ? " (8 hours)" : ""}</button><button class="btn sm" type="button" data-gbrest="long">⛺ Long Rest${gbRulesFor(c)?.gritty ? " (7 days)" : ""}</button></div>
     ${group("Shared by both classes", R.shared, `data-gbresgroup="shared"`)}
     ${R.classes.map(k => group(`${k.cls} ${k.level}${k.sub ? ` · ${k.sub}` : ""}: its own`, k.list, `data-gbresgroup="${esc(k.cls)}"`) || `<div data-gbresgroup="${esc(k.cls)}"><h4 class="gb-group">${esc(k.cls)} ${k.level}: its own</h4><p class="muted">No limited-use resources yet.</p></div>`).join("")}
     ${group("Species and feats", R.other, `data-gbresgroup="other"`)}

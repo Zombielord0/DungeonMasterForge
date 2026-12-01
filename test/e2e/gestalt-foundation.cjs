@@ -3,6 +3,8 @@ const { spawn } = require("node:child_process");
 const { once } = require("node:events");
 const path = require("node:path");
 const { chromium } = require("playwright");
+/* poll a page with an async check until it's true (waitForFunction treats an async check's Promise as already true) */
+const until = async (page, fn, arg = null, timeout = 30000) => { const end = Date.now() + timeout; while (Date.now() < end) { if (await page.evaluate(fn, arg).catch(() => false)) return true; await new Promise(r => setTimeout(r, 1000)); } throw new Error("timed out waiting"); };
 const { buildSync } = require("esbuild");
 const record = require("./fixtures/gestalt-fighter-wizard.json");
 
@@ -29,7 +31,7 @@ async function run() {
     alias: { "@netlify/identity": "./test/e2e/fake-identity.js" }, outfile: bundle, logLevel: "warning",
   });
   const server = spawn(process.execPath, ["test/e2e/server.mjs", bundle, port], {
-    cwd: root, stdio: ["ignore", "pipe", "inherit"], env: { ...process.env, DMFORGE_GESTALT_FOUNDATION: "1" },
+    cwd: root, stdio: ["ignore", "pipe", "inherit"],
   });
   let browser;
   try {
@@ -89,13 +91,22 @@ async function run() {
     const code = await dm.evaluate(async () => (await (await fetch("/api/me")).json()).campaigns[0].code);
 
     const player = await open();
-    // This test server accepts Gestalt saves (DMFORGE_GESTALT_FOUNDATION), so lift the browser's "not in campaigns yet" guard.
-    await player.addInitScript(() => localStorage.setItem("dmforge.gestaltCampaign", "1"));
     await signUp(player, "Aldric");
     await player.fill("#jCode", code);
     await player.fill("#jName", "Aldric");
     await player.click("#joinForm button[type=submit]");
     await cloudReady(player);
+    // Phase 10: a Standard character first (it makes the DM's Tracker campaign), then the DM allows Gestalt characters
+    await player.evaluate(() => { currentPC = pcEnsure(generateCharacter({ seed: "FND", name: "Pia", ed: "2024", cls: "Rogue" })); keepPC(); });
+    await dm.bringToFront();
+    await dm.waitForFunction(() => Store.list().some(c => (c.party || []).some(p => p.name === "Pia")), null, { timeout: 20000 });
+    await dm.evaluate(() => { const t = Store.list().find(c => (c.party || []).some(p => p.name === "Pia")); t.gestaltRules = { mode: "mixed" }; Store.save(t); });
+    /* the change reaches the DM's account copy too, so a reload of the DM's page keeps it */
+    await until(dm, async () => /"gestaltRules":\{"mode":"mixed"/.test(JSON.stringify(await (await fetch("/api/me/docs")).json())), null, 20000);
+    await until(player, async () => { const me = await (await fetch("/api/me")).json(); const sh = await (await fetch(`/api/campaigns/${me.campaigns[0].id}/shared`)).json(); return sh.journal?.data?.gestaltRules?.mode === "mixed"; }, null, 30000);
+    await player.reload(); await cloudReady(player);
+    await player.waitForFunction(() => Portal.gestaltRules?.()?.mode === "mixed", null, { timeout: 35000, polling: 1000 });
+    await player.bringToFront();
     const [saved] = await Promise.all([
       player.waitForResponse(response => response.request().method() === "POST" &&
         new URL(response.url()).pathname.endsWith("/characters")),
