@@ -141,7 +141,7 @@ function bossPanel(c,e) {
   const b=e.bossKit, selected=FIGHT.sel?.startsWith("foe:")?FIGHT.sel.slice(4):"";
   if(!b) return '<section class="boss-panel"><h3>Boss &amp; lair</h3><p class="muted">Configure initiative actions, resources, objects and objectives for this encounter.</p>'+bossButton("setup","Configure",selected)+'</section>';
   const cfg=b.config,s=b.state,m=bossOwner(e), lairNote=bossLairNote(cfg,m&&typeof fightMonster==="function"?fightMonster(m,c)?.mon:null), btn=bossButton, txt=t=>'<p style="white-space:pre-wrap">'+esc(t)+'</p>', row=(t,buttons)=>'<div class="boss-row"><span>'+t+'</span><div>'+buttons+'</div></div>';
-  let h='<section class="boss-panel"><h3>'+esc(cfg.name)+'</h3>'+row(esc(m?.name||"Environmental encounter"),btn("edit","Edit / import")+btn("export","Export")+btn("remove","Remove kit"))+row(cfg.mapKey?"Map linked":"Map not linked",btn("bindMap","Link open map","",!currentMap)+btn("unbindMap","Unlink","",!cfg.mapKey))+
+  let h='<section class="boss-panel"><h3>'+esc(cfg.name)+'</h3>'+row(esc(m?.name||"Environmental encounter"),btn("edit","Edit / import")+btn("export","Export")+btn("remove","Remove kit"))+row(cfg.mapKey?"Map linked":"Map not linked",btn("bindMap","Link open map","",!currentMap)+btn("unbindMap","Unlink","",!cfg.mapKey))+row("What players see",btn("preview","👁 Preview TV"))+
   '<h4>Lair · initiative '+cfg.initiative+'</h4>'+(lairNote?'<p class="hint boss-lair-note">'+esc(lairNote)+'</p>':'<p role="status">'+(s.pending?'Resolve round '+s.pending+' before advancing.':s.resolved===e.round&&e.round?'Resolved this round.':'Waiting for initiative.')+'</p>');
   for(const f of (s.effects||[])){const a=cfg.actions.find(x=>x.id===f.id);if(!a)continue;h+='<p class="boss-effect"><b>'+esc(a.name)+'</b> · '+(s.pending&&f.due===s.pending?'Resolve effect now':s.pending&&f.end<=s.pending?'Effect expires now':f.due>(e.round||0)?'Scheduled for round '+f.due:'Active until round '+f.end)+'</p>';}
   for(const a of cfg.actions) h+='<details><summary>'+esc(a.name)+(bossAvailable(e,a)?'':' · unavailable')+'</summary>'+txt(a.text)+btn("action","Use",a.id,!s.pending||!bossAvailable(e,a))+'</details>';
@@ -210,11 +210,33 @@ function bossEditor(c,e,ownerId) {
   });
   d.addEventListener("close",()=>d.remove());d.showModal();
 }
+/* IDEA-3 (2026-12-01): Preview TV shows the DM the TV's picture for this fight and lists what in the kit is public,
+   so nothing private goes out by mistake. Built from the same public lists the TV uses (bossPublicClocks, bossMapMarkers). */
+function bossTvPreview(c,e){
+  const b=e.bossKit;if(!b)return;document.getElementById("bossTvPreview")?.remove();
+  const d=document.createElement("dialog");d.id="bossTvPreview";d.className="boss-editor";
+  const cfg=b.config,map=currentMap&&cfg.mapKey===fogKey(currentMap.params)?currentMap:null;
+  const clocks=bossPublicClocks(e),marks=map?bossMapMarkers(map,e,true):[];
+  const hiddenClocks=cfg.clocks.length-clocks.length,hiddenMarks=map?bossMapMarkers(map,e,false).length-marks.length:0;
+  const li=t=>'<li>'+esc(t)+'</li>';
+  let src="";try{src=tvPreviewCanvas(c,e).toDataURL("image/png");}catch{}
+  d.innerHTML='<h3>Preview TV</h3><p class="hint">What the player screen would show for this fight right now. Tokens aren\'t drawn here.</p>'+
+    (src?'<img alt="Preview of the player screen" style="display:block;width:100%;max-height:55vh;object-fit:contain;background:#0b0a09;border:1px solid var(--line);border-radius:4px">':'<p class="muted">The picture couldn\'t be drawn.</p>')+
+    '<h4>Shown to players</h4><ul class="plain">'+
+    (clocks.length?clocks.map(k=>li("Clock: "+k.label+" · "+k.value+"/"+k.max)).join(""):li("No clocks"))+
+    (cfg.mapKey?map?(marks.length?marks.map(m=>li("Map marker: "+m.label)).join(""):li("No map markers")):li("Map markers: open the linked map to preview them"):li("No map linked"))+
+    '</ul><p class="hint">Kept from players: '+(hiddenClocks?hiddenClocks+' hidden clock'+(hiddenClocks>1?'s':'')+', ':'')+(hiddenMarks?hiddenMarks+' hidden marker'+(hiddenMarks>1?'s':'')+', ':'')+'rules text, DCs, HP and names you didn\'t make public.</p>'+
+    '<div class="row"><button type="button" class="btn sm" data-preview-close>Close</button></div>';
+  if(src)d.querySelector("img").src=src;
+  d.addEventListener("click",ev=>{if(ev.target.closest("[data-preview-close]"))d.close();});
+  d.addEventListener("close",()=>d.remove());document.body.append(d);d.showModal();
+}
 document.addEventListener("click",ev=>{
   const el=ev.target.closest("#fightWin [data-boss]");if(!el)return;
   const c=curCamp(),e=c&&findEnc(c,FIGHT.eid);if(!e)return;
   const a=el.dataset.boss,id=el.dataset.bid,b=e.bossKit;
   if(a==="setup"||a==="edit"){bossEditor(c,e,id);return;}if(!b)return;
+  if(a==="preview"){bossTvPreview(c,e);return;}
   if(a==="remove"){const before=combatSnapshot(e);e.bossKit=null;combatRecord(e,before,"Removed boss mechanics");Store.save(c);rerenderEnc(c,e);return;}
   if(a==="bindMap"||a==="unbindMap"){if(a==="bindMap"&&!currentMap)return;const before=combatSnapshot(e);b.config.mapKey=a==="bindMap"?fogKey(currentMap.params):"";combatRecord(e,before,a==="bindMap"?"Linked encounter map":"Unlinked encounter map");Store.save(c);rerenderEnc(c,e);return;}
   if(a==="export"){saveFile("boss-kit.json",new Blob([JSON.stringify({...b.config,owner:"",mapKey:""},null,2)],{type:"application/json"}));return;}

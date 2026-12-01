@@ -264,6 +264,35 @@ const W = "#fightWin";
     await st(() => { FIGHT.eid = null; }); await p.evaluate(id => fightOpen(id), drag); await p.waitForTimeout(200);
     const lairNote = await p.evaluate(s => (document.querySelector(`${s} .boss-lair-note`) || {}).textContent || "", W);
     check("IDEA-2: a dragon with no lair actions shows why, and how to add them", /free rules/.test(lairNote) && /Edit \/ import/.test(lairNote), lairNote);
+    /* IDEA-3 (2026-12-01): Preview TV shows what the TV would get from this kit: public clock labels only */
+    await p.evaluate(id => {
+      const c = curCamp(), e = findEnc(c, id);
+      e.bossKit = bossFresh(bossConfig({ ...e.bossKit.config, clocks: [
+        { id: "ritual", name: "Ritual of Ash", publicLabel: "The ritual", visible: true, max: 4, text: "DC 18 to disrupt" },
+        { id: "secret", name: "Secret countdown", visible: false, max: 3, text: "only the DM knows" }] }));
+      Store.save(c); FIGHT.eid = null;
+    }, drag);
+    await p.evaluate(id => fightOpen(id), drag); await p.waitForTimeout(200);
+    await p.click(`${W} [data-boss="preview"]`); await p.waitForTimeout(200);
+    const prev = await p.evaluate(() => { const d = document.querySelector("#bossTvPreview"); if (!d || !d.open) return null; const img = d.querySelector("img"); return { text: d.textContent, img: !!img && img.naturalWidth > 0 }; });
+    check("IDEA-3: Preview TV opens a picture of the TV and lists only public clock labels",
+      !!prev && prev.img && /The ritual/.test(prev.text) && !/Secret countdown|Ritual of Ash|DC 18|only the DM knows/.test(prev.text) && /1 hidden clock/.test(prev.text), JSON.stringify(prev));
+    await p.evaluate(() => document.querySelector("#bossTvPreview").close());
+    /* with the linked map open: public markers by their public label, hidden ones counted only */
+    await p.evaluate(id => {
+      $("#mapSeed").value = "PREV1"; $("#mapRooms").value = 6; renderMap();
+      const c = curCamp(), e = findEnc(c, id), r = currentMap.rooms[0];
+      e.bossKit = bossFresh(bossConfig({ ...e.bossKit.config, mapKey: fogKey(currentMap.params), objects: [
+        { id: "pillar", name: "Soul pillar", publicLabel: "Glowing pillar", visible: true, x: r.cx, y: r.cy, hp: 20, ac: 15 },
+        { id: "trap", name: "Hidden glyph", visible: false, x: r.cx, y: r.cy, hp: 5, ac: 10 }] }));
+      Store.save(c); FIGHT.eid = null;
+    }, drag);
+    await p.evaluate(id => fightOpen(id), drag); await p.waitForTimeout(200);
+    await p.click(`${W} [data-boss="preview"]`); await p.waitForTimeout(300);
+    const prevMap = await p.evaluate(() => { const d = document.querySelector("#bossTvPreview"); if (!d || !d.open) return null; const img = d.querySelector("img"); return { text: d.textContent, img: !!img && img.naturalWidth > 0 }; });
+    check("IDEA-3: with the linked map open, the preview lists public markers by their public label only",
+      !!prevMap && prevMap.img && /Map marker: Glowing pillar/.test(prevMap.text) && !/Soul pillar|Hidden glyph/.test(prevMap.text) && /1 hidden marker/.test(prevMap.text), JSON.stringify(prevMap));
+    await p.evaluate(() => document.querySelector("#bossTvPreview").close());
     await st(() => { FIGHT.eid = null; }); await p.evaluate(i => fightOpen(i.eid), ids); await p.waitForTimeout(200);
     /* security review (2026-11-25): a player's death-save counters are numbers, never page code */
     const bad = await st(i => {

@@ -943,6 +943,20 @@ function hostFrameCanvas() {
   if (!cv) { cv = document.createElement("canvas"); cv.width = 1920; cv.height = 1080; const g = cv.getContext("2d"); g.fillStyle = "#0b0a09"; g.fillRect(0, 0, 1920, 1080); } // nothing to show yet: a dark screen
   return cv;
 }
+/* IDEA-3 (2026-12-01): the picture the TV would get for this fight, for the boss panel's Preview TV. The same drawing as
+   hostFrameCanvas (player view, the map's own fog, public boss markers and clocks, the turn order), without needing the
+   TV on; tokens aren't drawn. The linked map is used only while it's the open map. */
+function tvPreviewCanvas(c, e) {
+  let cv = null; const d = currentMap, key = d && fogKey(d.params);
+  if (d && e.bossKit?.config.mapKey === key) {
+    const fog = HOST.key === key && HOST.fog ? { fog: HOST.fog, found: HOST.found } : fogLoadLocal(key) || { fog: fogNew(d), found: new Set() };
+    cv = document.createElement("canvas");
+    drawDungeon(cv, d, $("#mapGrid").checked, { player: true, fog: fog.fog, found: fog.found, numbers: HOST.numbers, scale: 2, tokens: [], bossMarkers: bossMapMarkers(d, e, true) });
+  }
+  const rows = tvInitRows(c, e, { conds: true }); if (cv) tvDrawInitStrip(cv, rows, e.round); else cv = tvInitBoard(rows, e.round);
+  bossDrawClocks(cv, e);
+  return cv;
+}
 function hostEnc() { if (!HOST.enc) return null; const c = Store.get(HOST.enc.cid), e = c && findEnc(c, HOST.enc.eid); return e ? { c, e } : null; }
 // what the TV may know about a fight: names, whose turn, Bloodied/Down. Never HP numbers.
 /* the turn order for the TV and players' phones: names, whose turn, Bloodied or Down (never HP).

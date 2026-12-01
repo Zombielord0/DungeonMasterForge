@@ -5,6 +5,10 @@ const NEWS = [
   { id: "2026-12-01-party-back", date: "2026-12-01", title: "Party sheets are back for DMs", go: "roster", items: [
     "After the last update, DMs couldn't see their players' characters. Every sheet that was in a campaign before then is back in its party.",
     "Feature names and their descriptions on the sheet no longer squash into narrow columns."] },
+  { id: "2026-12-01-boss-preview", date: "2026-12-01", title: "Boss fights: preview the TV", go: "tracker", items: [
+    "In a fight's Boss & lair panel, 👁 Preview TV shows the picture the player screen would get, and lists which clocks and map markers players can see. Hidden ones are only counted.",
+    "When a monster's lair actions aren't in the free rules (dragons, liches and others), the Lair section says so and how to add your own, instead of sitting empty.",
+    "In the fight window on laptops, the damage-type choice now fits inside each row. Its blank choice is now called Final (manual)."] },
   { id: "2026-12-01-dwarf-item-attunement", date: "2026-12-01", title: "Dwarven item attunement", go: "roster", items: [
     "The legacy Dwarven Thrower now requires a Dwarf character to attune. The 2014 Talismans of Pure Good and Ultimate Evil check the recorded alignment. Saved attunement clears when the character no longer qualifies.",
     "The incomplete legacy Whelm summary remains available as a reference while its full rules are reviewed."] },
