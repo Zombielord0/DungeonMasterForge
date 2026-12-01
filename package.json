@@ -37,6 +37,7 @@
     "test:gestalt-encounter": "node tools/build.mjs --quiet && node test/e2e/gestalt-encounter.cjs",
     "test:gestalt-data": "node tools/build.mjs --quiet && node test/e2e/gestalt-data.cjs",
     "test:gestalt-homebrew": "node tools/build.mjs --quiet && node test/e2e/gestalt-homebrew.cjs",
+    "test:gestalt-transfer": "node tools/build.mjs --quiet && node test/e2e/gestalt-transfer.cjs",
     "test:tokens": "node tools/build.mjs --quiet && node test/e2e/tokens.cjs",
     "test:npcpic": "node tools/build.mjs --quiet && node test/e2e/npc-pictures.cjs",
     "test:hbspell": "node tools/build.mjs --quiet && node test/e2e/homebrew-spells.cjs",

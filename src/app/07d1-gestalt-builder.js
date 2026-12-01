@@ -142,7 +142,7 @@ function gbRecord() {
     id: CB.editId || uid("pc"), name: CB.name.trim().slice(0, 60) || fullName(makeRng("nm", newSeed()), CB.gender), gender: CB.gender,
     ed: "2024", ruleset: "gestalt", rulesVersion: GP.GESTALT_RULES_VERSION, gestaltVariant: CB.variant, characterLevel: level,
     race: CB.race, sub: CB.sub || undefined, bg: CB.bg, align: CB.align,
-    classTracks: [track("A"), track("B")], gestaltClasses: gbRecordDefs([CB.cls, CB.clsB]),
+    classTracks: [track("A"), track("B")], gestaltClasses: gbRecordDefs([CB.cls, CB.clsB]), gestaltConvertedFrom: gbConvertedFrom(),
     gestaltOptions: { allowMulticlassing: false, abilityScoreMethod: CB.gMethod, startingEquipmentTrack: CB.equip },
     gestaltBuild: {
       abilities: { method: CB.gMethod, base: gbBase(), bonus: gbBonus(), ...(CB.gMethod === "rolled" && CB.rolls ? { rolls: CB.rolls.map(x => x.d) } : {}) },
@@ -202,7 +202,7 @@ function gbToggleHTML() {
   return `<div class="field gb-box"><label class="check"><input type="checkbox" data-gbon ${CB.gestalt ? "checked" : ""}><span><b>Enable Gestalt Rules</b> <span class="tag">In development</span></span></label>
     ${CB.gestalt ? `<div class="seg" role="radiogroup" aria-label="Gestalt variant" style="margin-top:8px">${Object.keys(GP.GESTALT_VARIANTS).map(v => `<label class="opt" title="${esc(GB_VARIANT_TEXT[v])}"><input type="radio" name="gbVariant" value="${v}" ${CB.variant === v ? "checked" : ""} ${gbVariantAllowed(v) ? "" : "disabled"}><span>${gbVariantName(v)}</span></label>`).join("")}</div>
     <p class="hint">Two classes advance together at every level, and you stay one character level: a level 5 Fighter/Wizard is a level 5 character with both classes' level 5 features. <b>${gbVariantName(CB.variant)}:</b> ${esc(GB_VARIANT_TEXT[CB.variant])}</p>
-    ${gbCampaignRulesHint()}`
+    ${gbCampaignRulesHint()}${gbConvertNote()}`
     : `<p class="hint" style="margin-bottom:0">Gestalt: two classes at once, one character level (homebrew rules, 2024 only).</p>`}</div>`;
 }
 function gbClassCard(k) {
@@ -298,7 +298,7 @@ function gbHeadline() {
 function gbBodyReview() {
   if (!CB.gender) CB.gender = "male";
   const issues = gbIssues(), ok = AB.every(a => gbBase()[a] != null), fin = ok ? gbScores() : null, B = bgInfo(CB.ed, CB.bg) || {};
-  return `<div class="field"><label>Gender</label><div class="seg" role="radiogroup" aria-label="Gender">${GENDERS.map(([v, l]) => `<label class="opt"><input type="radio" name="cbGender" value="${v}" ${CB.gender === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</div></div>
+  return `${gbConvertNote()}<div class="field"><label>Gender</label><div class="seg" role="radiogroup" aria-label="Gender">${GENDERS.map(([v, l]) => `<label class="opt"><input type="radio" name="cbGender" value="${v}" ${CB.gender === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</div></div>
   <div class="field"><label>Name</label><div class="row"><input type="text" data-cbname value="${esc(CB.name)}" placeholder="Random"><button class="btn" type="button" data-cbnamerand style="flex:0 0 auto" title="Random name">🎲</button></div></div>
   <div class="field"><label>Alignment</label><select data-cbalign>${ALIGN.map(a => `<option ${CB.align === a ? "selected" : ""}>${a}</option>`).join("")}</select></div>
   <div class="sec"><div class="sec-h"><h3>Summary</h3></div>
@@ -334,8 +334,9 @@ async function gbCreate() {
   const tie = old?.gestaltBuild?.channelDivinity;
   if (tie && GP.sharedChannelDivinity(rec.classTracks.map(t => t.classes[0])).suppliers.length > 1 &&
       GP.sharedChannelDivinity(rec.classTracks.map(t => t.classes[0])).suppliers.includes(tie)) rec.gestaltBuild.channelDivinity = tie;
+  if (old && old.gestaltConvertedFrom && !rec.gestaltConvertedFrom) rec.gestaltConvertedFrom = old.gestaltConvertedFrom;
   const c = old ? Object.assign(old, rec) : rec;
-  CB.on = false; CB.editId = null;
+  CB.on = false; CB.editId = null; CB.convertFrom = null;
   if (saved) { RC.id = c.id; pcPersist(); pcShow("sheet"); renderRosterTab(); toast(`${c.name}'s build updated`); return; }
   currentPC = c; renderPC(); pcPersist();
   toast(`${c.name}'s Gestalt build is ready to save`);
@@ -375,6 +376,7 @@ function gestaltSheetHTML(c) {
   return `${gestaltJumpHTML(c)}<div class="card gb-sheet">
     ${gestaltHeaderHTML(c)}
     ${(() => { const R = window.Portal?.cloud ? gbCampaignRules() : null, st = R && !pcIsDraft(c) ? GP.gestaltPending(R, c) : ""; return st ? `<p class="hint enc" data-gbpending>${st === "outside" ? "Outside this campaign's current Gestalt rules: waiting for your DM's approval." : "Waiting for your DM's approval."}</p>` : ""; })()}
+    ${c.gestaltConvertedFrom && typeof c.gestaltConvertedFrom === "object" ? `<p class="hint" data-gbconverted>Converted from ${esc(String(c.gestaltConvertedFrom.name || "a character"))}${c.gestaltConvertedFrom.was ? ` (${esc(String(c.gestaltConvertedFrom.was))})` : ""}${c.gestaltConvertedFrom.file ? ", from a file" : ""}.</p>` : ""}
     <p class="hint">${esc(c.align || "")}${c.align ? " · " : ""}proficiency bonus ${sgn(GP.proficiencyBonus(c.characterLevel))} from the character level</p>
     <div class="chips">${AB.map(a => `<span class="tag">${AB_NAME[a]} ${sc[a]} (${sgn(mod(sc[a]))})</span>`).join("")}</div>
     ${gestaltLevelHTML(c)}

@@ -359,20 +359,20 @@ The Forge form in `src/index.html` uses `src/app/07e-generator.js` for quick cre
 
 | Task | Work | Status | Evidence or blocker |
 |---|---|---|---|
-| 15.1 | Extend the character JSON export schema. | Pending | – |
-| 15.2 | Export both class tracks and subclasses. | Pending | – |
-| 15.3 | Export ruleset and variant information. | Pending | – |
-| 15.4 | Export feature choices and spellcasting sources. | Pending | – |
-| 15.5 | Export current resource states. | Pending | – |
-| 15.6 | Implement native Gestalt JSON import. | Pending | – |
-| 15.7 | Support explicit Gestalt mapping of compatible third-party imports. | Pending | – |
-| 15.8 | Add class name and subclass resolution. | Pending | – |
-| 15.9 | Distinguish ordinary multiclass imports from Gestalt imports. | Pending | – |
-| 15.10 | Prevent silent character level miscalculations. | Pending | – |
-| 15.11 | Add optional standard-to-Gestalt conversion. | Pending | – |
-| 15.12 | Add a conversion preview and backup. | Pending | – |
-| 15.13 | Support DM authorization for campaign conversions. | Pending | – |
-| 15.14 | Verify export/import round-trip accuracy. | Pending | – |
+| 15.1 | Extend the character JSON export schema. | Verified | ⬇ Save as file on every sheet writes a Forge character file (`pcFileMake`: `app: "dmforge-character"`, `v: 1`, the whole record, the homebrew it uses, and a readable summary); `npm run test:gestalt-transfer` |
+| 15.2 | Export both class tracks and subclasses. | Verified | `gestalt.tracks`: track, class, level, subclass name and id for A and B |
+| 15.3 | Export ruleset and variant information. | Verified | `ruleset`, and `gestalt.variant`, `rulesVersion`, `characterLevel` |
+| 15.4 | Export feature choices and spellcasting sources. | Verified | The record keeps every choice (feats, Expertise, saves, skills, prepared spells by class); `gestalt.spellSources` lists each casting class's ability, DC and attack |
+| 15.5 | Export current resource states. | Verified | `gestalt.resources`: hit points, temporary hit points, resource uses, Concentration, item charges, created slots |
+| 15.6 | Implement native Gestalt JSON import. | Verified | Import character reads a Forge character file as a new character (`pcFileRead`), checks the record with the shared rules, and brings the homebrew it carries |
+| 15.7 | Support explicit Gestalt mapping of compatible third-party imports. | Verified | A 2024 file from another app with two classes at the same level offers Import as Gestalt (`pcGestaltPair`), which opens the Gestalt builder filled in |
+| 15.8 | Add class name and subclass resolution. | Verified | Core class names in any letter case are resolved; a homebrew class or subclass the device doesn't have is reported (the file normally carries it) |
+| 15.9 | Distinguish ordinary multiclass imports from Gestalt imports. | Verified | The import window shows both readings: multiclass character level 6, or Gestalt character level 3; ordinary multiclass stays the default |
+| 15.10 | Prevent silent character level miscalculations. | Verified | A file whose summary and record disagree on levels is refused, never imported at a changed level; a record that doesn't check out is refused with the reason |
+| 15.11 | Add optional standard-to-Gestalt conversion. | Verified | ⇄ Convert to Gestalt on a Standard 2024 sheet opens the Gestalt builder filled in (`gbConvertStart`); finishing makes a new Gestalt character with `gestaltConvertedFrom` |
+| 15.12 | Add a conversion preview and backup. | Verified | The builder's Review step is the preview; the note says the original stays as it is and offers ⬇ Save as file for it |
+| 15.13 | Support DM authorization for campaign conversions. | Verified | In a shared campaign, conversion is offered only where the DM's rules allow Gestalt, and the new character goes through their rules and approval; the DM's Gestalt rules list marks converted characters |
+| 15.14 | Verify export/import round-trip accuracy. | Verified | Export → import keeps the whole record except the new id and the import note, for Gestalt (with homebrew) and Standard characters |
 
 ## Phase 16 — Testing and regression validation
 

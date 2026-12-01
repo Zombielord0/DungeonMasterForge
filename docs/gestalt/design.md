@@ -230,6 +230,13 @@ The Tracker's own rating (the encounter's level × party size) is unchanged for 
 - **Worth knowing:** approval is by the class's name; the character's copy of its rules is checked for shape, not compared with the DM's homebrew (homebrew is trusted campaign content). The copy is made when the build is made or changed (Change build refreshes it), not when the homebrew is edited later. Saving the rules form drops an approved class that can no longer be adapted or was deleted, and logs it.
 - **The Compendium (12.15):** Other rules, with the 2024 rules: five Gestalt rules entries in the Forge's own words (`gbCompendiumEntries`).
 
+## Phase 15 character files and conversion
+
+- **Character files (15.1–15.5):** ⬇ Save as file on every sheet (`src/app/16a-character-file.js`, `pcFileMake`) writes `{ app: "dmforge-character", v: 1, made, ruleset, character, homebrew, gestalt | standard }`. `character` is the whole record; `homebrew` is the homebrew it uses (classes, subclasses, feats, species, background, spells); `gestalt` is a readable summary: variant, rules version, level, both tracks, spell sources and current resources.
+- **Import (15.6, 15.8, 15.10):** Import character reads the file as a new character with a new id (`pcFileRead`): the shared rules check a Gestalt record, the summary must agree with its levels, core class names are matched in any letter case, and the homebrew it carries joins the campaign (a player's waits for the DM, as other imports do).
+- **Other apps' files (15.7, 15.9):** a 2024 character with two classes at the same level is still imported as a multiclass character, but the window says both readings and offers Import as Gestalt, which brings the homebrew and opens the Gestalt builder filled in.
+- **Converting (15.11–15.13):** ⇄ Convert to Gestalt on a Standard 2024 sheet opens the Gestalt builder filled in (class, subclass, level, species, background, base scores; `gbConvertStart`). Finishing makes a new Gestalt character (`gestaltConvertedFrom`); the original stays as it is (the backup), and the builder offers to save it as a file. In a shared campaign the DM's Gestalt rules and approval apply; the server never changes a character's ruleset in place.
+
 ## Rules decisions for later phases
 
 | Decision | Resolve before implementing |

@@ -11,7 +11,7 @@ function cbPoolMode() {
   const mode = CB.gestalt ? "gestalt" : "standard";
   if (CB.poolMode !== mode) { CB.pool = null; CB.assignIdx = {}; CB.rolls = null; CB.poolMode = mode; }
 }
-function cbStart() { CB.on = true; CB.step = 0; CB.ed = currentSourceRules()?.edition || CB.ed; CB.editId = null;
+function cbStart() { CB.on = true; CB.step = 0; CB.ed = currentSourceRules()?.edition || CB.ed; CB.editId = null; CB.convertFrom = null;
   gbStart(CB.gestalt && CB.ed === "2024"); if (CB.gestalt) gbReset(); cbPoolMode();
   if (!campaignRaceChoices(CB.ed).includes(CB.race)) { CB.race = ""; CB.sub = ""; }
   else if (!campaignLineageChoices(CB.ed, CB.race).includes(CB.sub)) CB.sub = "";
