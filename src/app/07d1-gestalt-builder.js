@@ -345,7 +345,7 @@ async function gbCreate() {
 function gbEdit(c) {
   if (GP.gestaltRecordError(c) || !c.gestaltBuild) { toast("This Gestalt character has no build to change."); return; }
   const [A, B] = ["A", "B"].map(id => c.classTracks.find(t => t.id === id).classes[0]), b = c.gestaltBuild, ab = b.abilities;
-  Object.assign(CB, { gestalt: true, editId: c.id, ed: "2024", variant: c.gestaltVariant, level: c.characterLevel, race: c.race, sub: c.sub || "", bg: c.bg,
+  Object.assign(CB, { gestalt: true, editId: c.id, convertFrom: null, ed: "2024", variant: c.gestaltVariant, level: c.characterLevel, race: c.race, sub: c.sub || "", bg: c.bg,
     cls: A.classId, clsB: B.classId, subA: gbSubclassName(A.subclassId), subB: gbSubclassName(B.subclassId), gPick: "A",
     gMethod: ab.method, gSaves: b.saves.length === 2 ? [...b.saves] : [], skills: new Set(b.skills), speciesSkill: b.speciesSkill,
     equip: c.gestaltOptions.startingEquipmentTrack, acBase: b.acBase,

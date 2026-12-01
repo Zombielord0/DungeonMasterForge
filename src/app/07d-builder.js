@@ -203,7 +203,7 @@ function cbCreate() {
   const out = $("#pcOut");
   out.addEventListener("click", e => {
     if (!CB.on) return; const t = e.target; let b;
-    if (b = t.closest("[data-cbquit]")) { CB.on = false; CB.editId = null; pcShow("sheet"); renderRosterTab(); return; }
+    if (b = t.closest("[data-cbquit]")) { CB.on = false; CB.editId = null; CB.convertFrom = null; pcShow("sheet"); renderRosterTab(); return; }
     if (CB.gestalt && gbClick(t)) return;
     if (b = t.closest("[data-cbgo]")) { CB.step = +b.dataset.cbgo; renderCB(); return; }
     if (b = t.closest("[data-cbback]")) { CB.step--; renderCB(); return; }

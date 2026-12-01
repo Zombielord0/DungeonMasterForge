@@ -132,6 +132,11 @@ const until = async (p, fn, arg, ms = 8000) => { const t = Date.now(); while (Da
   check("15.13 in a Standard-only campaign a player can't convert", camp.std === false);
   check("…where Gestalt is allowed, conversion goes through the DM's rules and approval", camp.mixed === true && /DM's Gestalt rules and approval apply/.test(camp.note));
   check("the DM sees a converted character marked in the Gestalt rules", await p.evaluate(() => { const g = currentPC; PCS.roster.push(g); const c = blankCampaign("Conv"); c.party = [{ id: "x", pcId: g.id, name: g.name }]; Store.save(c); const html = campaignGestaltHTML(c); PCS.roster.pop(); return /converted from Mira/.test(html); }));
+  // code review: a conversion that's cancelled doesn't follow into Change build on another Gestalt character
+  await p.evaluate(() => { const mira = PCS.roster.find(x => x.name === "Mira"); RC.id = mira.id; pcShow("sheet"); renderRosterTab(); gbConvertStart(mira); });
+  await p.click("[data-cbquit]");
+  const leak = await p.evaluate(() => { const vex = PCS.roster.find(x => x.id === "pc-vex"); gbEdit(vex); const out = { note: gbConvertNote(), from: gbRecord().gestaltConvertedFrom || null }; CB.on = false; CB.editId = null; return out; });
+  check("a cancelled conversion leaves no note or origin on Change build of another character", leak.note === "" && leak.from === null, JSON.stringify(leak));
   check("no page errors", errs.length === 0, errs.join(" | "));
   await browser.close(); server.close(); fs.rmSync(tmp, { recursive: true, force: true });
   console.log(fails ? `\n${fails} FAILED` : "\nALL PASS"); process.exit(fails ? 1 : 0);
