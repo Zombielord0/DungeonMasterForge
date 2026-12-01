@@ -184,6 +184,27 @@ const { chromium } = require("playwright");
     assert.equal(attunementPrerequisites.cleric, "");
     assert.match(attunementPrerequisites.wizardMissing, /Wizard/);
     assert.equal(attunementPrerequisites.wizard, "");
+    const spellcasterPrerequisites = await page.evaluate(() => {
+      const wand = IT.data["2014"].find(x => x.n === "Wand of the War Mage, +1" && !x.src);
+      const revisedWand = IT.data["2024"].find(x => x.n === "+1 Wand of the War Mage" && x.src === "dmg-2024");
+      const make = (seed, cls, level, race = "Human", sub = "none") => pcEnsure(generateCharacter({
+        seed, ed: "2014", cls, level, race, sub, bg: "Sage"
+      }));
+      const fighter = make("WAND-FIGHTER", "Fighter", 1);
+      const paladin = make("WAND-PALADIN", "Paladin", 1);
+      const caster = make("WAND-WIZARD", "Wizard", 1);
+      const elf = pcEnsure(generateCharacter({ seed: "WAND-ELF", ed: "2024", cls: "Fighter", level: 1, race: "Elf", sub: "High Elf", bg: "Sage" }));
+      return {
+        fighter: inventoryAttunementIssue(fighter, wand),
+        paladin: inventoryAttunementIssue(paladin, wand),
+        caster: inventoryAttunementIssue(caster, wand),
+        elf: inventoryAttunementIssue(elf, revisedWand)
+      };
+    });
+    assert.match(spellcasterPrerequisites.fighter, /cast a spell/);
+    assert.match(spellcasterPrerequisites.paladin, /cast a spell/);
+    assert.equal(spellcasterPrerequisites.caster, "");
+    assert.equal(spellcasterPrerequisites.elf, "");
     await page.evaluate(() => {
       const c = rosterCur(), hat = IT.data["2024"].find(x => x.n === "Hat of Many Spells");
       c.inv.push({ id: "test-prerequisite", ref: hat.id, n: hat.n, qty: 1, eq: true, attuned: false });

@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-12-01-spellcaster-attunement-requirements", date: "2026-12-01", title: "Spellcaster item attunement", go: "roster", items: [
+    "Items requiring a spellcaster now check for an available class spell or a resolved spell granted by a character trait or feature before attunement.",
+    "Spellcasting supplied only by a magic item does not meet this requirement."] },
   { id: "2026-11-30-class-attunement-requirements", date: "2026-11-30", title: "Class requirements for item attunement", go: "roster", items: [
     "Published magic items with a class attunement requirement now check the character’s classes, including multiclass levels, before attunement. A saved attunement flag is cleared when the character no longer qualifies.",
     "Other requirements, such as spellcasting, ancestry, alignment and circumstances, still need table confirmation."] },

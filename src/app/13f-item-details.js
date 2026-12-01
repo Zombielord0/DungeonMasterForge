@@ -115,7 +115,17 @@ function inventoryNeedsAttunement(i, ref) {
 function inventoryAttunementIssue(c, ref) {
   if (!c || ref?.kind !== "magic" || itemRulesIncomplete(ref)) return "";
   const requirement = String(ref.att || "").trim().match(/^(?:Required )?by (?:a |an )?(.+)$/i)?.[1];
-  if (!requirement || /\b(?:creature|spellcaster|alignment|worshiper|creator)\b/i.test(requirement)) return "";
+  if (!requirement) return "";
+  if (/^spellcaster$/i.test(requirement)) {
+    const classSpell = pcCastClasses(c).some(cls => cls.cantrips || cls.max > 0);
+    const featureSpell = (c.prepared || []).some(prepared => {
+      if (!prepared.bookGrant || prepared.reference || prepared.ed !== edOf(c)) return false;
+      if (!(prepared.sources || []).some(source => ["class", "subclass", "species", "feat"].includes(source.kind))) return false;
+      return !spellRulesIncomplete(savedSpellRecord(prepared));
+    });
+    return classSpell || featureSpell ? "" : "Requires the ability to cast a spell from a trait or feature.";
+  }
+  if (/\b(?:creature|alignment|worshiper|creator)\b/i.test(requirement)) return "";
   const names = requirement.split(/,|\bor\b/i).map(name => name.trim().replace(/^(?:a|an)\s+/i, "")).filter(Boolean);
   const classes = names.map(name => Object.keys(CLASS_DATA).find(cls => cls.toLowerCase() === name.toLowerCase()));
   if (!classes.length || classes.some(cls => !cls)) return "";
