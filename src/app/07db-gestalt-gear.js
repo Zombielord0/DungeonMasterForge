@@ -2,7 +2,7 @@
    handoff Phase 9). One inventory and one purse (c.inv, c.coins, the Standard sheet's shapes), so the Items tab, item
    details and the inventory helpers (eqArmorOf, eqArmorBonus, inventoryNeedsAttunement, protItems, pcLoad) work on it.
    The chosen class's starting kit becomes real inventory once (c.gbKitMoved), with the background's gear and gold or
-   50 gp. Attunement: the variant's limit plus features that raise it (GP.gestaltAttunementLimit), and "Required by a
+   50 gp. Attunement: the larger of the variant's limit and the feature's (GP.gestaltAttunementLimit), and "Required by a
    Wizard" or "a spellcaster" checked against both classes (GP.attunementRequirementError). AC comes from what is equipped
    (07d2). Checks: npm run test:gestalt-gear. */
 

@@ -111,7 +111,7 @@ export const GESTALT_CLASS_SAVES = Object.freeze({
   Fighter: ["str", "con"], Monk: ["str", "dex"], Paladin: ["wis", "cha"], Ranger: ["str", "dex"],
   Rogue: ["dex", "int"], Sorcerer: ["con", "cha"], Warlock: ["wis", "cha"], Wizard: ["int", "wis"],
 });
-// §3.2: one save from each group (owner, 2026-12-01: any of the three in each group, not only the classes' own).
+// §3.2: one save from each group, only from the two classes' own saves (owner, 2026-12-01).
 export const SAVE_GROUPS = Object.freeze([Object.freeze(["dex", "con", "wis"]), Object.freeze(["str", "int", "cha"])]);
 // §1.3: one shared set of scores.
 export const ABILITY_METHODS = Object.freeze({
