@@ -47,7 +47,7 @@ function rec({ id, A, B, level, subA, subB, race = "Human", bg = "Soldier", base
   check("both classes' features: Action Surge (Fighter), Sneak Attack (Rogue)", /Action Surge\s*\(Fighter lv 2\)/.test(text) && /Sneak Attack\s*\(Rogue lv 1\)/.test(text), text.slice(0, 300));
   check("both subclasses' features: Combat Superiority (Battle Master), Fast Hands (Thief)", /Combat Superiority\s*\(Battle Master, Fighter lv 3\)/.test(text) && /Fast Hands\s*\(Thief, Rogue lv 3\)/.test(text));
   check("both level 20 capstones: Extra Attack (3) and Stroke of Luck", /Extra Attack \(3\)\s*\(Fighter lv 20\)/.test(text) && /Stroke of Luck\s*\(Rogue lv 20\)/.test(text));
-  check("features carry their descriptions", await p.evaluate(() => [...document.querySelectorAll("#rosterMain .gb-sheet li:not(.gb-note)")].filter(li => /^Action Surge/.test(li.textContent)).every(li => (li.querySelector(".ft-desc")?.textContent || "").length > 20)));
+  check("features carry their descriptions", await p.evaluate(() => [...document.querySelectorAll("#rosterMain #sec-features li:not(.gb-note)")].filter(li => /^Action Surge/.test(li.textContent)).every(li => (li.querySelector(".ft-desc")?.textContent || "").length > 20)));
   check("features are grouped by Class A and Class B", /Class A: Fighter 20 · Battle Master/.test(text) && /Class B: Rogue 20 · Thief/.test(text));
   const rows = await p.evaluate(() => [...document.querySelectorAll("#rosterMain [data-gbfeatrow]")].map(x => x.dataset.gbfeatrow));
   check("PDF §6: eight feat opportunities at 4, 6, 8, 10, 12, 14, 16 and 19", rows.join() === "4|0,6|0,8|0,10|0,12|0,14|0,16|0,19|0", rows.join());
