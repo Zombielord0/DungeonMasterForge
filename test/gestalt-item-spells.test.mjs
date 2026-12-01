@@ -27,6 +27,9 @@ test("5.14 the maximum is the one an item says it has, not a cost before it", ()
   assert.equal(itemChargesMax("This wand has 7 charges. While holding it, you can expend 1 charge to cast Web"), 7);
   assert.equal(itemChargesMax("You can expend 2 charges each day. The staff has 10 charges."), 10);
 });
+test("5.14 a single charge is still a maximum", () => {
+  assert.equal(itemChargesMax("This wand has 1 charge."), 1);
+});
 test("5.14 the record keeps item charges as whole numbers (a shared record can't inject text)", () => {
   assert.equal(gestaltPlayError({ gbItemSpent: { wm1: 3 } }), "");
   assert.notEqual(gestaltPlayError({ gbItemSpent: { wm1: "3" } }), "");

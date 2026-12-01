@@ -832,7 +832,7 @@ export function spellComponentCheck(spell, classId, inventory) {
 // An item's charges, from its text ("This wand has 7 charges"); null when the text gives none.
 export function itemChargesMax(text) {
   const t = String(text || "").slice(0, 20000);
-  const m = t.match(/\bhas (\d{1,3}) charges\b/i) || t.match(/\b(\d{1,3}) charges\b/i);
+  const m = t.match(/\bhas (\d{1,3}) charges?\b/i) || t.match(/\b(\d{1,3}) charges?\b/i);
   return m ? +m[1] : null;
 }
 // Casting one of the item's spells spends its charge cost. Returns { error, spent }; with no recorded maximum or cost,
