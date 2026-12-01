@@ -25,7 +25,13 @@ const server = http.createServer((req, res) => {
   const M = await p.evaluate(() => {
     const K = GP.GESTALT_CORE_CLASSES, bad = [], seen = { n: 0 };
     /* Extra Attack from the base classes (2024): Fighter 5/11/20, the other martial classes 5 */
-    const EA = (k, L) => k === "Fighter" ? (L >= 20 ? 4 : L >= 11 ? 3 : L >= 5 ? 2 : 1) : ["Barbarian", "Monk", "Paladin", "Ranger"].includes(k) && L >= 5 ? 2 : 1;
+    /* expected values from the 2024 rules, not the code: Extra Attack (Fighter 5/11/20, the other martial classes 5, and
+       subclasses that give it at 3 or 6), casting abilities, and hit point bonuses from a subclass */
+    const subOf = k => subclassList("2024", k)[0][0];
+    const SUB_EA = { "College of Valor": 6, "College of Swords": 6, "Armorer": 5, "Battle Smith": 5, "Bladesinger": 6 };
+    const EA = (k, L) => k === "Fighter" ? (L >= 20 ? 4 : L >= 11 ? 3 : L >= 5 ? 2 : 1) : (["Barbarian", "Monk", "Paladin", "Ranger"].includes(k) && L >= 5) || (SUB_EA[subOf(k)] && L >= SUB_EA[subOf(k)]) ? 2 : 1;
+    const CAST_AB = { Artificer: "int", Wizard: "int", Fighter: "int", Rogue: "int", Cleric: "wis", Druid: "wis", Ranger: "wis", Bard: "cha", Sorcerer: "cha", Warlock: "cha", Paladin: "cha" };
+    const HPX = { "Draconic Sorcery": 1 };
     const rec = (A, B, L, v) => {
       const sub = k => L >= 3 ? { subclassId: gbSubclassId(k, subclassList("2024", k)[0][0]) } : {}, o = GP.saveOptions(v, A, B);
       return { id: `mx-${A}-${B}-${L}-${v}`, name: "Matrix", ed: "2024", ruleset: "gestalt", rulesVersion: GP.GESTALT_RULES_VERSION, gestaltVariant: v, characterLevel: L,
@@ -43,16 +49,16 @@ const server = http.createServer((req, res) => {
         const e = GP.gestaltRecordError(r); if (e) { bad.push(`${who}: ${e}`); continue; }
         try {
           const S = gestaltStats(r), mods = S.mods, die = GP.gestaltHitDie(A, B);
-          /* 16.6 */ const hp = GP.baseHitPoints(die, L, mods.con); if (S.hp.max < hp) bad.push(`${who}: hp ${S.hp.max} < ${hp}`);
+          /* 16.6 */ const hp = GP.baseHitPoints(die, L, mods.con) + (HPX[subOf(A)] || 0) * L + (HPX[subOf(B)] || 0) * L; if (S.hp.max !== hp) bad.push(`${who}: hp ${S.hp.max}, expected ${hp}`);
           /* 16.8 */ if (S.prof !== GP.proficiencyBonus(L)) bad.push(`${who}: proficiency ${S.prof}`);
           /* 16.9 */ if (!(S.ac.value >= 10 && S.ac.value <= 30)) bad.push(`${who}: AC ${S.ac.value}`);
           /* 16.10 */ const box = document.createElement("div"); box.innerHTML = gestaltAttacksHTML(r);
-          const n = +(box.querySelector("[data-gbatkcount]")?.textContent.match(/\d+/) || [0])[0], want = Math.max(EA(A, L), EA(B, L));
-          if (n < want || n > 4 || (want > 1 && n > Math.max(want, 2) && ![A, B].some(k => ["Bard", "Warlock", "Artificer"].includes(k)))) bad.push(`${who}: ${n} attacks, expected ${want}`);
+          const tag = box.querySelector("[data-gbatkcount]"), n = tag ? +(tag.textContent.match(/\d+/) || [0])[0] : -1, want = Math.max(EA(A, L), EA(B, L));
+          if (n !== want) bad.push(`${who}: ${n} attacks, expected ${want}`);
           /* 16.11 */ if (gbMasteryCount(r) !== Math.max(GP.masteryCount(A, L), GP.masteryCount(B, L))) bad.push(`${who}: mastery ${gbMasteryCount(r)}`);
           /* 16.13, 16.14, 16.16: each casting class its own ability, DC and list; slots as the rules */
           const C = gestaltCasting(r);
-          for (const k of C.classes) { const ab = k.ab; if (k.dc !== 8 + S.prof + mods[ab] || k.atk !== S.prof + mods[ab]) bad.push(`${who}: ${k.cls} DC ${k.dc}`); if (k.maxLevel > 9 || k.prepared < 0) bad.push(`${who}: ${k.cls} prep`); }
+          for (const k of C.classes) { const ab = k.ab; if (ab !== CAST_AB[k.cls]) bad.push(`${who}: ${k.cls} casts with ${ab}, expected ${CAST_AB[k.cls]}`); if (k.dc !== 8 + S.prof + mods[ab] || k.atk !== S.prof + mods[ab]) bad.push(`${who}: ${k.cls} DC ${k.dc}`); if (k.maxLevel > 9 || k.prepared < 0) bad.push(`${who}: ${k.cls} prep`); }
           const G = GP.gestaltSpellSlots(v, gbTracks(r).map(t => ({ classId: t.classId, subclass: gbSubclassName(t.subclassId), level: t.level })));
           if (JSON.stringify(G) !== JSON.stringify(C.slots)) bad.push(`${who}: slots differ`);
           /* the whole sheet renders, with no undefined or NaN */

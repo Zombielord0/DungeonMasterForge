@@ -56,6 +56,9 @@ test("16.4: subclasses start at level 3 on both tracks, and level changes add or
 });
 
 test("16.5: each class needs its multiclass prerequisite (13), with or-groups", () => {
+  /* the 2024 multiclass prerequisites, written out: only the Fighter's is "or" (STR or DEX) */
+  const RULES = { Artificer: "int", Barbarian: "str", Bard: "cha", Cleric: "wis", Druid: "wis", Fighter: "str|dex", Monk: "dex wis", Paladin: "str cha", Ranger: "dex wis", Rogue: "dex", Sorcerer: "cha", Warlock: "cha", Wizard: "int" };
+  for (const k of K) assert.equal(GP.GESTALT_PREREQUISITES[k].map(g => g.join("|")).join(" "), RULES[k], k);
   const base = Object.fromEntries(GP.ABILITIES.map(a => [a, 13]));
   for (const cls of K) {
     assert.equal(GP.meetsPrerequisites(cls, base), true, cls);
@@ -100,6 +103,11 @@ test("16.7: saves by variant, class skill counts and Expertise", () => {
     const hr = record(A, B, 1, "heroic"); hr.gestaltBuild.saves = own.slice(0, 2);
     if (own.length > 2) assert.match(GP.gestaltRecordError(hr), /keep both classes' saves/);
   }
+  for (const [a, b] of [[2, 4], [4, 2], [3, 3], [2, 2]]) {
+    assert.equal(GP.classSkillCount("restrained", a, b), Math.max(a, b));
+    assert.equal(GP.classSkillCount("balanced", a, b), Math.max(a, b) + 1);
+    assert.equal(GP.classSkillCount("heroic", a, b), a + b);
+  }
   assert.equal(GP.classSkillCount("restrained", 2, 4), 4);
   assert.equal(GP.classSkillCount("balanced", 2, 4), 5);
   assert.equal(GP.classSkillCount("heroic", 2, 4), 6);
@@ -122,7 +130,10 @@ test("16.10, 16.11: Extra Attack and Weapon Mastery use the better class, never 
     assert.ok(m <= 6 && m >= 0);
     if (["Fighter", "Barbarian"].includes(A) || ["Fighter", "Barbarian"].includes(B)) assert.ok(m >= 2);
   }
-  assert.equal(GP.masteryCount("Fighter", 16), 6); assert.equal(GP.masteryCount("Barbarian", 10), 4);
+  /* the 2024 class tables */
+  const M = { Fighter: { 1: 3, 4: 4, 10: 5, 16: 6 }, Barbarian: { 1: 2, 4: 3, 10: 4 }, Rogue: { 1: 2, 20: 2 }, Paladin: { 1: 2, 20: 2 }, Ranger: { 1: 2, 20: 2 }, Wizard: { 20: 0 }, Monk: { 20: 0 } };
+  for (const [k, t] of Object.entries(M)) for (const [L, n] of Object.entries(t)) assert.equal(GP.masteryCount(k, +L), n, `${k} ${L}`);
+  assert.equal(Math.max(GP.masteryCount("Fighter", 10), GP.masteryCount("Barbarian", 10)), 5, "Fighter/Barbarian 10: 5, not 9");
 });
 
 test("16.12: feat levels by variant: one feat when both classes give one at the same level (two in Heroic)", () => {
@@ -135,6 +146,18 @@ test("16.12: feat levels by variant: one feat when both classes give one at the 
     }
     assert.deepEqual(GP.featOpportunities(v, A, B, 3), []);
   }
+});
+
+test("16.13, 16.17: the slot tables are the 2024 rules' own", () => {
+  assert.deepEqual(GP.FULL_CASTER_SLOTS[1], [2]); assert.deepEqual(GP.FULL_CASTER_SLOTS[5], [4, 3, 2]);
+  assert.deepEqual(GP.FULL_CASTER_SLOTS[20], [4, 3, 3, 3, 3, 2, 2, 1, 1]);
+  for (const [L, n, lv] of [[1, 1, 1], [2, 2, 1], [5, 2, 3], [10, 2, 5], [11, 3, 5], [16, 3, 5], [17, 4, 5], [20, 4, 5]]) assert.deepEqual(GP.pactSlots(L), { n, level: lv }, `Pact ${L}`);
+  /* hand-worked: Paladin/Wizard 5 Balanced: one pool at caster level 5 (4/3/2); Paladin/Ranger 5: caster level 3 (4/2) */
+  assert.deepEqual(GP.gestaltSpellSlots("balanced", [{ classId: "Paladin", level: 5 }, { classId: "Wizard", level: 5 }]).standard[0].slots, [4, 3, 2]);
+  assert.deepEqual(GP.gestaltSpellSlots("balanced", [{ classId: "Paladin", level: 5 }, { classId: "Ranger", level: 5 }]).standard[0].slots, [4, 2]);
+  /* Warlock/Wizard 5 Restrained: Pact halved to 1 of 3rd level; Heroic Cleric/Wizard 5: two 4/3/2 pools */
+  assert.deepEqual(GP.gestaltSpellSlots("restrained", [{ classId: "Warlock", level: 5 }, { classId: "Wizard", level: 5 }]).pact, { classes: ["Warlock"], n: 1, level: 3, halved: true });
+  assert.equal(GP.gestaltSpellSlots("heroic", [{ classId: "Cleric", level: 5 }, { classId: "Wizard", level: 5 }]).standard.length, 2);
 });
 
 test("16.13, 16.17: spell slots for every pair: the better progression, Heroic pools, Pact Magic apart", () => {
@@ -170,7 +193,7 @@ test("16.18–16.20: one action economy, one Concentration, rests restore the ri
   assert.match(GP.castTurnError(GP.newTurn({}), { time: "action", raging: true }).error, /raging/);
   const r = record("Cleric", "Wizard", 5); r.conc = { spell: "Bless" };
   assert.equal(GP.gestaltRecordError(r), "");
-  r.conc = { spell: "Bless", cls: "Rogue" }; assert.equal(GP.gestaltRecordError(r), "", "any Gestalt class name is accepted");
+  r.conc = { spell: "Bless", cls: "Cleric" }; assert.equal(GP.gestaltRecordError(r), "");
   r.conc = [{ spell: "Bless" }, { spell: "Haste" }]; assert.match(GP.gestaltRecordError(r), /Concentration/);
   const pools = [{ id: "a", max: 2, recharge: "short" }, { id: "b", max: 3, recharge: "long" }, { id: "c", max: 4, recharge: "short1" }];
   const spent = u => Object.fromEntries(Object.entries(u).filter(([, n]) => n > 0)); /* a pool with nothing spent may be left out */
