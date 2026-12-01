@@ -180,7 +180,7 @@ Review fixes from part 2: an Attack uses Action Surge's extra action first, keep
 
 - **AC (§4.3, 9.11):** from what is equipped: the best body armor (with its magic bonus once attuned, `eqArmorBonus`) is the base while worn, so Unarmored Defense and other no-armor calculations are offered only without body armor; the best shield adds to any base but the Monk's, and only with shield training (2024). Protective items (Ring and Cloak of Protection, Bracers of Defense) add to AC and saves, the same item counting once (`gbProtItems`).
 - **Training (9.1, 9.2):** both classes' training combined (Phase 3). Armor without training still gives its AC but stops spellcasting; an untrained shield gives no AC.
-- **Attunement (§16, §12):** `gestaltAttunementLimit`: 3 (Restrained, Balanced) or 4 (Heroic), raised by features: the Artificer +1, +2, +3 at 10, 14, 18 and the 2024 Thief +1 at Rogue 13, the larger increase counting (our reading: a feature's increase over the base 3 is added to the variant's limit). `attunementRequirementError`: "Required by a Wizard", "a druid or warlock", "a Spellcaster" against either class; requirements the Forge can't check are the DM's.
+- **Attunement (§16, §12):** `gestaltAttunementLimit`: 3 (Restrained, Balanced) or 4 (Heroic), raised by features: the Artificer +1, +2, +3 at 10, 14, 18 and the 2024 Thief +1 at Rogue 13, the larger increase counting. The limit is the larger of the variant's limit and the feature's (3 plus its increase); they don't add (owner, 2026-12-01), so a Heroic Artificer 10 has 4, at 18 has 6. `attunementRequirementError`: "Required by a Wizard", "a druid or warlock", "a Spellcaster" against either class; requirements the Forge can't check are the DM's.
 - **Carrying (9.14):** the Standard `pcLoad`: STR × 15, doubled for Powerful Build.
 
 ### Part 2: attacks and magic items
@@ -215,10 +215,10 @@ The Tracker's own rating (the encounter's level × party size) is unchanged for 
 
 | Decision | Resolve before implementing |
 |---|---|
-| Saving throws | Decided 2026-12-01 (owner): Restrained and Balanced choose any one of DEX, CON or WIS and any one of STR, INT or CHA, not only the classes' own saves; the builder shows which classes normally give each. |
+| Saving throws | Decided 2026-12-01 (owner, revised the same day): Restrained and Balanced choose one save from DEX, CON or WIS and one from STR, INT or CHA, only from the saves the two classes give (every 2024 class gives one in each group); the builder shows which class gives each. |
 | Ability scores | Decided 2026-12-01 (owner): Enter manually (3 to 20 before background increases) joins the standard and enhanced arrays, point buys and rolled scores. |
 | Starting prerequisites | Decided 2026-11-30: checked on the final starting scores, after background increases. Still open: whether a later drop in a score affects an established class. |
 | Heroic | Decided 2026-11-30: class skills add both counts over the combined list, capped by the skills left. Still open: whether eligible spells and recovery can use either standard pool. |
 | Optional track multiclassing | How to record Hit Die history and handle retraining. |
-| Encounter budgets | Decided 2026-12-01: each character adds the DMG threshold for its own level, a Gestalt one times its variant's weight; the sum is rounded to the nearest XP once. Starting weights Restrained ×1.25, Balanced ×1.5, Heroic ×2 (owner may change; the DM sets them per campaign). |
+| Encounter budgets | Decided 2026-12-01: each character adds the DMG threshold for its own level, a Gestalt one times its variant's weight; the sum is rounded to the nearest XP once. Weights Restrained ×1.25, Balanced ×1.5, Heroic ×2, confirmed by the owner 2026-12-01; the DM can change them per campaign. |
 | Homebrew | How the DM approves additional classes, legacy adaptations and mechanics that require adjudication. |

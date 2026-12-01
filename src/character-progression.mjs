@@ -141,7 +141,8 @@ export const prerequisiteText = classId =>
 export function saveOptions(variant, classA, classB) {
   const combined = [...new Set([...(GESTALT_CLASS_SAVES[classA] || []), ...(GESTALT_CLASS_SAVES[classB] || [])])];
   if (GESTALT_VARIANTS[variant]?.startingSaves === "combined") return { combined: ABILITIES.filter(a => combined.includes(a)) };
-  return { groups: SAVE_GROUPS.map(group => [...group]) };
+  /* Restrained and Balanced: one save from each group, only from the saves the two classes give (owner, 2026-12-01) */
+  return { groups: SAVE_GROUPS.map(group => group.filter(a => combined.includes(a))) };
 }
 // §3.3 and §16: the number of class skills (not counting background or species skills).
 export function classSkillCount(variant, countA, countB) {
@@ -197,7 +198,7 @@ export function gestaltBuildError(character) {
   if (options.combined) {
     if (!sameValues(saves.map(a => ABILITIES.indexOf(a)), options.combined.map(a => ABILITIES.indexOf(a)))) return "Heroic characters keep both classes' saves.";
   } else if (saves.length !== 2 || !options.groups.every(group => saves.filter(a => group.includes(a)).length === 1)) {
-    return "Choose one save from DEX, CON or WIS and one from STR, INT or CHA.";
+    return "Choose one save from DEX, CON or WIS and one from STR, INT or CHA, from the saves your classes give.";
   }
   const skills = build.skills;
   if (!Array.isArray(skills) || new Set(skills).size !== skills.length || !skills.every(s => SKILLS.includes(s))) {
@@ -617,7 +618,8 @@ export function gestaltInventoryError(character) {
 export function gestaltAttunementLimit(variant, { artificer = 0, thief = 0 } = {}) {
   const base = GESTALT_VARIANTS[variant]?.baseAttunement || 3;
   const art = artificer >= 18 ? 3 : artificer >= 14 ? 2 : artificer >= 10 ? 1 : 0, rogue = thief >= 13 ? 1 : 0;
-  return base + Math.max(art, rogue);
+  /* the larger of the variant's limit and the feature's (3 plus its increase); they don't add (owner, 2026-12-01) */
+  return Math.max(base, 3 + Math.max(art, rogue));
 }
 // "Required by a Wizard", "by a druid or warlock", "by a Sorcerer, Warlock, or Wizard", "by a Spellcaster": either class counts (§12).
 // Requirements the Forge can't check (a Humanoid, a dwarf, its creator) are left to the DM. Returns "" or what's missing.

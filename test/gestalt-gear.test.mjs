@@ -24,7 +24,10 @@ test("9.6 attunement by variant, 9.7 features that raise it", () => {
   assert.equal(gestaltAttunementLimit("balanced"), 3);
   assert.equal(gestaltAttunementLimit("heroic"), 4);
   assert.equal(gestaltAttunementLimit("balanced", { artificer: 10 }), 4);
-  assert.equal(gestaltAttunementLimit("heroic", { artificer: 18 }), 7);
+  /* the larger of the variant's limit and the feature's (owner, 2026-12-01): they don't add */
+  assert.equal(gestaltAttunementLimit("heroic", { artificer: 10 }), 4);
+  assert.equal(gestaltAttunementLimit("heroic", { artificer: 14 }), 5);
+  assert.equal(gestaltAttunementLimit("heroic", { artificer: 18 }), 6);
   assert.equal(gestaltAttunementLimit("balanced", { thief: 13 }), 4);
   assert.equal(gestaltAttunementLimit("balanced", { artificer: 14, thief: 13 }), 5, "the larger increase counts");
 });

@@ -131,9 +131,7 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   const dc = rec({ id: "Odd", A: "Fighter", B: "Wizard", level: 5, subA: "Champion", subB: "Evoker", bg: "Sage",
     base: { str: 15, dex: 14, con: 13, int: 15, wis: 10, cha: 8 }, bonus: { int: 2, con: 1 }, saves: ["dex", "cha"], skills: ["Athletics", "Perception", "Investigation"] });
   const dcErr = await save(p, dc);
-  check("Fighter/Wizard with DEX and CHA saves is valid", dcErr === "", dcErr);
-  const dexSave = await txt('[data-gbsave="dex"]');
-  check("…the DEX save says it was chosen (§3.2)", /Starting save \(chosen, §3\.2\)/.test(dexSave) && !/\(\)/.test(dexSave), dexSave);
+  check("Fighter/Wizard can't take DEX and CHA saves: neither class gives them (owner, 2026-12-01)", /saves your classes give/.test(dcErr), dcErr);
 
   // security: a track id or a prepared spell's level from another player's record never becomes markup
   const evil = { ...rec({ id: "Evil", A: "Fighter", B: "Wizard", level: 5, subA: "Champion", subB: "Evoker", bg: "Sage", variant: "heroic",

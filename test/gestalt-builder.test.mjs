@@ -52,12 +52,15 @@ test("§1.1 both classes need their multiclass prerequisites", () => {
 });
 
 test("§3.2 and §16 saving throws by variant", () => {
-  // Fighter (STR, CON) / Wizard (INT, WIS). Restrained and Balanced: any of the three in each group (owner, 2026-12-01).
-  assert.deepEqual(saveOptions("balanced", "Fighter", "Wizard"), { groups: [["dex", "con", "wis"], ["str", "int", "cha"]] });
-  assert.deepEqual(saveOptions("restrained", "Wizard", "Fighter"), { groups: [["dex", "con", "wis"], ["str", "int", "cha"]] });
+  // Fighter (STR, CON) / Wizard (INT, WIS). Restrained and Balanced: one from each group, from the classes' own saves.
+  /* only saves the two classes give (owner, 2026-12-01): Fighter STR CON, Wizard INT WIS */
+  assert.deepEqual(saveOptions("balanced", "Fighter", "Wizard"), { groups: [["con", "wis"], ["str", "int"]] });
+  assert.deepEqual(saveOptions("restrained", "Wizard", "Fighter"), { groups: [["con", "wis"], ["str", "int"]] });
+  assert.deepEqual(saveOptions("balanced", "Cleric", "Paladin"), { groups: [["wis"], ["cha"]] });
   assert.deepEqual(saveOptions("heroic", "Fighter", "Wizard"), { combined: ["str", "con", "int", "wis"] });
   assert.equal(gestaltRecordError(withBuild(c => { c.gestaltBuild.saves = ["con", "wis"]; })).length > 0, true, "two from one group");
-  assert.equal(gestaltRecordError(withBuild(c => { c.gestaltBuild.saves = ["dex", "cha"]; })), "", "Dexterity and Charisma, though neither class has them");
+  assert.match(gestaltRecordError(withBuild(c => { c.gestaltBuild.saves = ["dex", "cha"]; })), /saves your classes give/, "Dexterity and Charisma: neither class has them");
+  assert.equal(gestaltRecordError(withBuild(c => { c.gestaltBuild.saves = ["wis", "str"]; })), "", "Wizard's Wisdom and Fighter's Strength");
   assert.equal(gestaltRecordError(withBuild(c => { c.gestaltVariant = "heroic"; c.gestaltBuild.saves = ["str", "con", "int", "wis"]; })), "");
   assert.match(gestaltRecordError(withBuild(c => { c.gestaltVariant = "heroic"; })), /Heroic/);
 });

@@ -87,7 +87,7 @@ const server = http.createServer((req, res) => {
   await next();
   // 5. training: Balanced saves and skills
   const saveGroups = await p.evaluate(() => [0, 1].map(i => [...document.querySelectorAll(`input[name=gbSave${i}]`)].map(x => x.value)));
-  check("Balanced saves: all three in each group (owner, 2026-12-01)", JSON.stringify(saveGroups) === '[["dex","con","wis"],["str","int","cha"]]', JSON.stringify(saveGroups));
+  check("Balanced saves: only the classes' own, one from each group (owner, 2026-12-01)", JSON.stringify(saveGroups) === '[["con","wis"],["str","int"]]', JSON.stringify(saveGroups));
   check("…each shows the classes that normally give it", /Constitution \(Fighter\)/.test(await out('label.opt:has(input[name=gbSave0][value="con"])').textContent()) && /Wisdom \(Wizard\)/.test(await out('label.opt:has(input[name=gbSave0][value="wis"])').textContent()));
   await p.click('label.opt:has(input[name=gbSave0][value="con"])');
   await p.click('label.opt:has(input[name=gbSave1][value="int"])');
