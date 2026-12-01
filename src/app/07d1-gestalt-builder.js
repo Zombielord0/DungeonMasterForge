@@ -12,7 +12,7 @@ const gbVariantName = v => v[0].toUpperCase() + v.slice(1);
 /* Gestalt is 2024 only (§ title page) and off when the campaign uses 2014 rules. */
 /* Phase 10: the campaign's Gestalt rules while signed in to a shared campaign (null on this device alone: no limits) */
 /* the DM isn't limited by their own rules: they may make and save any character */
-const gbCampaignRules = () => window.Portal?.cloud && typeof Portal.gestaltRules === "function" && !Portal.isDM() ? GP.normalizeGestaltRules(Portal.gestaltRules()) : null;
+const gbCampaignRules = () => { if (!window.Portal?.cloud || typeof Portal.gestaltRules !== "function" || Portal.isDM()) return null; const v = Portal.gestaltRules(); return v === null ? null : GP.normalizeGestaltRules(v); };
 /* the rules that apply to a saved character: the shared campaign's, or the Tracker campaign on this device whose party has it */
 function gbRulesFor(c) {
   if (window.Portal?.cloud) return typeof Portal.gestaltRules === "function" ? GP.normalizeGestaltRules(Portal.gestaltRules()) : null;

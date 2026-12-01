@@ -30,6 +30,7 @@ const S = {
   members: [], activity: [], renderPending: false,
   chat: { msgs: [], open: null, drafts: {}, timer: null, gen: 0, stopped: true, stick: false },
   shared: {},          // what the DM shares: { journal: {data, updatedAt}, turns: {data, updatedAt} }
+  sharedLoaded: false, // whether that has arrived since the campaign opened (until then its Gestalt rules aren't known)
   published: {},       // DM: the JSON last sent for each, so only changes are sent
   sharedTimer: null,
   hbReqs: [],          // homebrew waiting for the DM: a player's own, or (DM) everyone's
@@ -51,7 +52,8 @@ const Portal = window.Portal = {
   linkedTrackerId: () => Portal.cloud && isDM() ? trackerId() : null,
   sourceRules: () => isDM() ? Store.get(trackerId())?.sourceRules : S.shared.journal?.data?.sourceRules,
   /* the campaign's Gestalt rules (Phase 10): the DM's Tracker campaign, or what the DM shared */
-  gestaltRules: () => isDM() ? Store.get(trackerId())?.gestaltRules : S.shared.journal?.data?.gestaltRules,
+  /* null while a player's page hasn't heard the rules yet: the server, which checks every save, decides meanwhile */
+  gestaltRules: () => isDM() ? Store.get(trackerId())?.gestaltRules : S.sharedLoaded ? S.shared.journal?.data?.gestaltRules : null,
   rolled: (c, e) => shareRoll(c, e),
   api: (path, opts) => api(path, opts),        // the Requests tab (20-requests.js) talks to the server through this
   signedIn: () => !!S.user,
@@ -419,7 +421,7 @@ async function startCloud() {
   else { syncTracker(); loadParty(); }
 }
 
-function stopLoops() { clearTimeout(S.pollTimer); stopChat(); clearInterval(S.hbTimer); clearTimeout(S.saveTimer); clearTimeout(S.sharedTimer); S.hbReqs = []; hbReqAlert(); S.shared = {}; S.published = {}; renderTurnBar(); }
+function stopLoops() { clearTimeout(S.pollTimer); stopChat(); clearInterval(S.hbTimer); clearTimeout(S.saveTimer); clearTimeout(S.sharedTimer); S.hbReqs = []; hbReqAlert(); S.shared = {}; S.sharedLoaded = false; S.published = {}; renderTurnBar(); }
 
 /* Every character from the database, yours too (a DM can edit your sheet): fix its numbers and rules edition before
    anything reads or remembers it (pcIncoming, in the app; lossless). Text stays as typed; the page guard and esc() keep
@@ -839,10 +841,11 @@ async function loadShared() {
     if (campaignId !== S.camp?.id || !Portal.cloud || isDM()) return;
     if (r.ok) {
       const before = S.shared, after = r.data || {};
-      S.shared = after;
+      S.shared = after; S.sharedLoaded = true;
       if (before.journal?.updatedAt !== after.journal?.updatedAt) {
-        const oldRules = before.journal?.data?.sourceRules, rules = after.journal?.data?.sourceRules;
-        if (JSON.stringify(oldRules) !== JSON.stringify(rules)) {
+        /* the source rules or the Gestalt rules changed (or just arrived): the Forge form follows them */
+        const pick = j => JSON.stringify([j?.data?.sourceRules, j?.data?.gestaltRules]);
+        if (pick(before.journal) !== pick(after.journal)) {
           pcSelectsRefresh();
           if (location.hash === "#compendium") compendiumSearch();
         }

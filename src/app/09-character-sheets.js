@@ -99,7 +99,8 @@ function keepPC() {
   const error = CharacterProgression.gestaltRecordError(c);
   if (error) { toast(error); return; }
   /* Phase 10: in a shared campaign, its rules (the server checks them too); the DM may save anything */
-  if (window.Portal && Portal.cloud && !Portal.isDM() && typeof gbCampaignRules === "function") {
+  /* before the campaign's rules have arrived (just after a page load), the server decides alone */
+  if (window.Portal && Portal.cloud && !Portal.isDM() && typeof gbCampaignRules === "function" && gbCampaignRules()) {
     const R = gbCampaignRules(), err = CharacterProgression.gestaltCampaignError(R, c, {});
     if (err) { toast(err); return; }
     if (CharacterProgression.gestaltPending(R, c)) toast(`${c.name} is saved and waits for your DM's approval.`);

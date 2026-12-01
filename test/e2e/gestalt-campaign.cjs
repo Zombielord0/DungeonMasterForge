@@ -127,6 +127,16 @@ const gestalt = (id, variant = "balanced") => ({
     await pl.evaluate(g => { currentPC = g; keepPC(); }, gestalt("g-heroic", "heroic"));
     check("10.4 a variant the DM didn't allow is refused", /heroic Gestalt variant/.test(await lastToast(pl)), await lastToast(pl));
 
+    // before the campaign's rules arrive after a page load, a Gestalt save isn't refused on the page: the server decides (it checks every save)
+    await pl.route("**/shared", r => r.fulfill({ status: 503, contentType: "application/json", body: "{}" }));
+    await pl.reload(); await ready(pl); await pl.waitForFunction(() => Portal.cloud && PCS.roster.some(c => c.id === "g-bal"), null, { timeout: 30000 }); await hook(pl);
+    const n1 = (pl.__toasts || []).length;
+    const unknown = await pl.evaluate(() => Portal.gestaltRules() === null);
+    await pl.evaluate(g => { currentPC = g; keepPC(); }, gestalt("g-early2"));
+    const onServer = await until(pl, async () => { const me = await (await fetch("/api/me")).json(); const l = await (await fetch(`/api/campaigns/${me.campaigns[0].id}/characters`)).json(); return (l.characters || l).some(x => x.id === "g-early2"); }, null, 30000).catch(() => false);
+    check("before the rules arrive, a Gestalt save goes to the server to decide (not refused on the page)", unknown && onServer && !/doesn't allow/.test(await toastSince(pl, n1)), `${unknown} ${onServer} ${await toastSince(pl, n1)}`);
+    await pl.unroute("**/shared");
+
     // 10.11 gritty resting
     await setRules({ mode: "gestalt", variants: ["balanced"], gritty: true }, "j.gritty === true");
     await pl.bringToFront(); await pl.goto(URL + "#character"); await ready(pl);
