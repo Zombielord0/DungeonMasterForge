@@ -601,3 +601,21 @@ test("pulse: a campaign id in capitals bumps the same counter the pages read", a
   assert.equal((await call3("PUT", `campaigns/${cid.toUpperCase()}`, { name: "Caps 2" })).status, 200);
   assert.notEqual((await call3("GET", `campaigns/${cid}/pulse`)).body.v, before);
 });
+
+test("sheets hidden by the party migration come back to the DM (2026-12-01)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const camp = (await call(DM, "POST", "campaigns", { name: "Before Parties" })).body;
+  await call(AVA, "POST", "join", { code: camp.code, displayName: "Ava" });
+  const chars = `campaigns/${camp.id}/characters`;
+  for (const id of ["pc-old1", "pc-old2", "pc-left"]) await call(AVA, "POST", chars, { data: { id, name: id, hp: 9 }, inParty: true });
+  /* what 20261129193000_character_party did to sheets made before it: one shared stamp, earlier than anything else */
+  await pool.query("UPDATE characters SET in_party = false, party_left_at = '2000-01-01T00:00:00Z' WHERE campaign_id = $1", [camp.id]);
+  /* a player took this one out of the party afterwards: their choice stays */
+  await pool.query("UPDATE characters SET party_left_at = '2000-01-02T00:00:00Z' WHERE campaign_id = $1 AND id = 'pc-left'", [camp.id]);
+  assert.deepEqual((await call(DM, "GET", chars)).body.characters, []);
+  await pool.query(readFileSync("./netlify/database/migrations/20261201120000_restore_party.sql", "utf8"));
+  const seen = (await call(DM, "GET", chars)).body;
+  assert.deepEqual(seen.characters.map(c => c.id).sort(), ["pc-old1", "pc-old2"]);
+  assert.ok(seen.characters.every(c => c.inParty));
+  assert.deepEqual(seen.withdrawn, ["pc-left"]);
+});

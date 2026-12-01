@@ -295,6 +295,14 @@ const server = http.createServer((req, res) => {
     lists.featureDrag = f1.indexOf(f0[0]) === 2 && f1[0] === f0[1];
     const keptOrder = await p.evaluate(() => { const c = rosterCur(); pcLevelTo(c, 6); renderRosterMain(); return { order: !!(c.order && c.order.abilities && c.order.features && c.order.spells), first: document.querySelector('#rosterMain [data-orow="features"]').dataset.okey === c.order.features[0] }; });
     check("REQ: ↑ ↓ move abilities, features, attacks and prepared spells, saved on the character and kept after a level-up", Object.values(lists).every(v => v === true || v === "too few") && lists.abilities === true && lists.features === true && lists.spells === true && lists.featureDrag === true && keptOrder.order && keptOrder.first, JSON.stringify({ lists, keptOrder }));
+    /* a plain feature (no full text to open) keeps its name, tag and description in one block, not side-by-side columns (owner, 2026-12-01) */
+    const plainRow = await p.evaluate(() => {
+      const li = [...document.querySelectorAll('#rosterMain #sec-features li[data-orow="features"]')].find(x => !x.classList.contains("ft-li") && x.querySelector(".ft-desc"));
+      if (!li) return { none: true };
+      const b = li.querySelector("b").getBoundingClientRect(), d = li.querySelector(".ft-desc").getBoundingClientRect();
+      return { below: d.top >= b.bottom - 1, sameLeft: Math.abs(d.left - b.left) < 2 };
+    });
+    check("FIX: a feature without full text reads as one block (description under its name)", plainRow.below && plainRow.sameLeft, JSON.stringify(plainRow));
     await p.evaluate(() => localStorage.removeItem("dmforge.sheetLayout.v1"));
 
     // UI review (2026-11-24), laptop: Saved / Backup / bell share the title's row; Skip to content; Next turn leads a fight
