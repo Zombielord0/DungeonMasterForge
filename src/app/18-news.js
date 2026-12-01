@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-12-01-dwarf-item-attunement", date: "2026-12-01", title: "Dwarven item attunement", go: "roster", items: [
+    "The legacy Dwarven Thrower now requires a Dwarf character to attune. The 2014 Talismans of Pure Good and Ultimate Evil check the recorded alignment. Saved attunement clears when the character no longer qualifies.",
+    "The incomplete legacy Whelm summary remains available as a reference while its full rules are reviewed."] },
   { id: "2026-12-01-spellcaster-attunement-requirements", date: "2026-12-01", title: "Spellcaster item attunement", go: "roster", items: [
     "Items requiring a spellcaster now check for an available class spell or a resolved spell granted by a character trait or feature before attunement.",
     "Spellcasting supplied only by a magic item does not meet this requirement."] },

@@ -205,6 +205,45 @@ const { chromium } = require("playwright");
     assert.match(spellcasterPrerequisites.paladin, /cast a spell/);
     assert.equal(spellcasterPrerequisites.caster, "");
     assert.equal(spellcasterPrerequisites.elf, "");
+    const dwarfPrerequisites = await page.evaluate(() => {
+      const legacyThrower = IT.data["2014"].find(x => x.n === "Dwarven Thrower" && !x.src);
+      const legacyWhelm = IT.data["2014"].find(x => x.n === "Whelm" && x.src === "dmg-2014");
+      const revisedWhelm = IT.data["2024"].find(x => x.n === "Whelm" && x.src === "dmg-2024");
+      const old = pcEnsure(generateCharacter({ seed: "WHELM-LEGACY", ed: "2014", cls: "Fighter", race: "Human", level: 1 }));
+      const oldBlocked = inventoryAttunementIssue(old, legacyThrower);
+      old.inv = [{ ref: legacyThrower.id, n: legacyThrower.n, qty: 1, attuned: true }];
+      const cleared = clearUnsupportedAttunement(old, old.inv[0]) && !old.inv[0].attuned;
+      old.race = "Dwarf";
+      return { oldBlocked, cleared, dwarfQualified: inventoryAttunementIssue(old, legacyThrower),
+        legacyIncomplete: itemRulesIncomplete(legacyWhelm), legacyAcquirable: itemAcquirable(legacyWhelm),
+        revisedIncomplete: itemRulesIncomplete(revisedWhelm) };
+    });
+    assert.match(dwarfPrerequisites.oldBlocked, /Dwarf/);
+    assert.equal(dwarfPrerequisites.cleared, true);
+    assert.equal(dwarfPrerequisites.dwarfQualified, "");
+    assert.equal(dwarfPrerequisites.legacyIncomplete, true);
+    assert.equal(dwarfPrerequisites.legacyAcquirable, false);
+    assert.equal(dwarfPrerequisites.revisedIncomplete, true);
+    const alignmentPrerequisites = await page.evaluate(() => {
+      const good = IT.data["2014"].find(x => x.n === "Talisman of Pure Good" && !x.src);
+      const evil = IT.data["2014"].find(x => x.n === "Talisman of Ultimate Evil" && !x.src);
+      const c = pcEnsure(generateCharacter({ seed: "TALISMAN", ed: "2014", cls: "Fighter", race: "Human", level: 1 }));
+      c.align = "Neutral Good";
+      const goodEligible = inventoryAttunementIssue(c, good);
+      const evilBlocked = inventoryAttunementIssue(c, evil);
+      c.align = "CE";
+      const evilEligible = inventoryAttunementIssue(c, evil);
+      c.inv = [{ ref: evil.id, n: evil.n, qty: 1, attuned: true }];
+      c.align = "Neutral";
+      const cleared = clearUnsupportedAttunement(c, c.inv[0]) && !c.inv[0].attuned;
+      c.align = "not good";
+      return { goodEligible, evilBlocked, evilEligible, cleared, ambiguous: inventoryAttunementIssue(c, good) };
+    });
+    assert.equal(alignmentPrerequisites.goodEligible, "");
+    assert.match(alignmentPrerequisites.evilBlocked, /evil alignment/);
+    assert.equal(alignmentPrerequisites.evilEligible, "");
+    assert.equal(alignmentPrerequisites.cleared, true);
+    assert.match(alignmentPrerequisites.ambiguous, /good alignment/);
     await page.evaluate(() => {
       const c = rosterCur(), hat = IT.data["2024"].find(x => x.n === "Hat of Many Spells");
       c.inv.push({ id: "test-prerequisite", ref: hat.id, n: hat.n, qty: 1, eq: true, attuned: false });

@@ -125,6 +125,15 @@ function inventoryAttunementIssue(c, ref) {
     });
     return classSpell || featureSpell ? "" : "Requires the ability to cast a spell from a trait or feature.";
   }
+  if (/^dwarf$/i.test(requirement)) return c.race === "Dwarf" ? "" : "Requires a Dwarf character.";
+  const alignmentRequirement = requirement.match(/^creature of (good|evil) alignment$/i);
+  if (alignmentRequirement) {
+    const alignment = String(c.align || "").trim().toLowerCase().replace(/\s+/g, " ");
+    const moral = alignmentRequirement[1].toLowerCase();
+    const suffix = moral === "good" ? "g" : "e";
+    const eligible = new RegExp(`^(?:lawful|neutral|chaotic) ${moral}$|^[lnc]${suffix}$`).test(alignment);
+    return eligible ? "" : `Requires a character of ${moral} alignment.`;
+  }
   if (/\b(?:creature|alignment|worshiper|creator)\b/i.test(requirement)) return "";
   const names = requirement.split(/,|\bor\b/i).map(name => name.trim().replace(/^(?:a|an)\s+/i, "")).filter(Boolean);
   const classes = names.map(name => Object.keys(CLASS_DATA).find(cls => cls.toLowerCase() === name.toLowerCase()));

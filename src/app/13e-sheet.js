@@ -508,6 +508,7 @@ spFiltersSync();
   });
   main.addEventListener("change", e => {
     const c = rosterCur(); if (!c) return; const t = e.target;
+    if (t.dataset.rf === "align") { renderRosterMain(); return; }
     if (t.dataset.rinv === "n") {
       const item = c.inv.find(i => i.id === t.dataset.iid);
       if (clearUnsupportedAttunement(c, item)) pcPersist();
