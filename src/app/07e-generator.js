@@ -375,6 +375,7 @@ function setForgeLineage(value) {
     const R = typeof gbCampaignRules === "function" ? gbCampaignRules() : null, vars = Array.from(document.querySelectorAll("input[name=pcGestaltVar]"));
     if (R && R.mode === "gestalt" && curEd() === "2024") $("#pcGestalt").checked = true;
     $("#pcGestalt").disabled = !!(R && R.mode === "gestalt");
+    if (!gbAvailable()) $("#pcGestalt").checked = false; /* hidden by the rules: not ticked behind the scenes */
     vars.forEach(x => { x.disabled = !gbVariantAllowed(x.value); });
     if (vars.some(x => x.checked && x.disabled)) { const ok = vars.find(y => !y.disabled); vars.forEach(x => { x.checked = x === ok; }); }
     const g = gestaltOn(), cust = g || ($("input[name=pcMode]:checked") || {}).value === "custom";

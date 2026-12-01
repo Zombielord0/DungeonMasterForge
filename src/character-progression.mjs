@@ -651,10 +651,11 @@ export function normalizeGestaltRules(value) {
 // The DM may always save (their override); an approved character may too. Characters made before the rules changed keep
 // saving as long as they don't change ruleset or move to a variant the rules don't allow. With approval on, a new Gestalt
 // character outside the rules is accepted and waits for the DM, who approves or removes it.
-export function gestaltCampaignError(rulesValue, character, { existing = null, isDM = false } = {}) {
+// id: the id the character is stored under (the API's own, never the sheet's), so a copied approved id unlocks nothing.
+export function gestaltCampaignError(rulesValue, character, { existing = null, isDM = false, id = character?.id } = {}) {
   if (isDM) return "";
   const rules = normalizeGestaltRules(rulesValue), gestalt = isGestalt(character);
-  if (rules.approved.includes(character?.id)) return "";
+  if (rules.approved.includes(id)) return "";
   const outside = gestalt
     ? (rules.mode === "standard" ? "This campaign doesn't allow Gestalt characters." : !rules.variants.includes(character.gestaltVariant) ? `This campaign doesn't allow the ${character.gestaltVariant} Gestalt variant.` : "")
     : (rules.mode === "gestalt" ? "This campaign is for Gestalt characters only." : "");

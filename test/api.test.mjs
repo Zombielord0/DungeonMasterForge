@@ -583,6 +583,10 @@ test("Phase 10: campaign Gestalt rules are checked on every save, with a server-
   assert.equal((await rules({ mode: "gestalt", variants: ["balanced"], approval: false, approved: ["g-h"] })).status, 200);
   assert.equal((await call(AVA, "PUT", `${path}/g-h`, { data: { ...record, id: "g-h", gestaltVariant: "heroic", notes: "approved" }, force: true })).status, 200);
   assert.equal((await call(DM, "POST", path, { data: { ...thorin, id: "s-dm" } })).status, 201);
+  // security: an approved id copied into another character's sheet unlocks nothing; the stored id is what counts
+  res = await call(AVA, "POST", path, { id: "pc-sneak", data: { ...thorin, id: "g-h" } });
+  assert.equal(res.status, 403, "a Standard sheet claiming an approved id is still refused");
+  assert.equal((await call(AVA, "POST", path, { id: "pc-sneak2", data: { ...thorin, id: "pc-sneak2" } })).status, 403);
   // 10.12: the log is written by the server, with names, and a forged log is ignored
   assert.equal((await call(DM, "PUT", journal, { data: { name: "Gestalt Rules", gestaltRules: { mode: "gestalt", variants: ["balanced"], approved: ["g-h"] }, gestaltLog: [{ at: "x", text: "forged" }] } })).status, 200);
   const shared = (await call(AVA, "GET", `campaigns/${cid}/shared`)).body.journal.data;

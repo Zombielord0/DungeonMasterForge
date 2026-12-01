@@ -24,6 +24,7 @@ const POLL_DM = 4000, POLL_PLAYER = 10000, POLL_WHISPERS = 8000, POLL_HOMEBREW =
 const S = {
   user: null, campaigns: [], camp: null,
   synced: new Map(),   // character id -> { v: version, json: last saved JSON }
+  refused: new Map(),  // character id -> the JSON the campaign refused (Phase 10): not sent again until it changes
   owners: new Map(),   // character id -> { id, name }
   since: null, saveTimer: null, busy: false, again: false, pollTimer: null,
   members: [], activity: [], renderPending: false,
@@ -457,9 +458,12 @@ async function flush() {
       const json = JSON.stringify(c), s = S.synced.get(c.id);
       if (s && s.json === json) continue;
       if (!s) {
+        /* refused by the campaign's rules (Phase 10): said once, and not tried again until the sheet changes */
+        if (S.refused.get(c.id) === json) continue;
         const r = await api(campPath("characters"), { method: "POST", body: { id: c.id, data: c } });
         if (r.ok) { remember({ ...r.data, data: JSON.parse(json) }); continue; }
         if (r.status === 409 && r.data.current) { c.id = c.id + "-" + Math.random().toString(36).slice(2, 6); S.again = true; continue; }
+        if (r.status === 403) { S.refused.set(c.id, json); toast(`${r.data.error || "The campaign refused it."} ${c.name} isn't saved to the campaign.`); continue; }
         failed = true; toast(r.data.error || `Couldn't save ${c.name}`); continue;
       }
       const r = await api(campPath("characters/" + encodeURIComponent(c.id)), { method: "PUT", body: { data: c, baseVersion: s.v } });
@@ -646,7 +650,7 @@ function partyCard(c) {
   const o = S.owners.get(c.id) || {};
   if (CharacterProgression.isGestalt(c)) {
     /* Phase 10 (10.9): the ruleset and variant, and whether it waits for the DM under the campaign's rules */
-    const st = CharacterProgression.gestaltPending(Store.get(trackerId())?.gestaltRules, c);
+    const st = o.id === S.user.id ? "" : CharacterProgression.gestaltPending(Store.get(trackerId())?.gestaltRules, c); /* the DM's own: never waits */
     return `<div class="party-card-wrap"><button class="party-card" type="button" data-open="${esc(c.id)}">
       <b>${esc(c.name)}</b> <small class="muted">${esc(o.id === S.user.id ? "DM" : o.name || "")}</small>
       <span class="pc-line">${esc(classLine(c))}</span>

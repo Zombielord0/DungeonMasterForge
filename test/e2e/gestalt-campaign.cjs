@@ -67,6 +67,20 @@ const gestalt = (id, variant = "balanced") => ({
     await pl.evaluate(g => { currentPC = g; keepPC(); }, gestalt("g-early"));
     check("…and saving a Gestalt character is refused, with the reason", /doesn't allow Gestalt/.test(await lastToast(pl)) && !(await pl.evaluate(() => PCS.roster.some(c => c.id === "g-early"))), await lastToast(pl));
 
+    // review fixes: a character the campaign refuses (here one that skipped the Forge check) is reported once, not retried forever
+    const nRef = (pl.__toasts || []).length;
+    await pl.evaluate(g => { PCS.roster.push(g); pcPersist(); }, gestalt("g-sneaky"));
+    await pl.waitForTimeout(13000);
+    /* once per version of the sheet: showing it adds its starting kit (an edit), which gets one more try; then it stops */
+    const refusals = (pl.__toasts || []).slice(nRef).filter(t => /isn't saved to the campaign/.test(t)).length;
+    await pl.waitForTimeout(12000);
+    const later = (pl.__toasts || []).slice(nRef).filter(t => /isn't saved to the campaign/.test(t)).length;
+    check("a refused new character is reported, then not retried every few seconds", refusals >= 1 && refusals <= 2 && later === refusals && !/retrying/i.test(await pl.textContent("#storeBadge")), `${refusals} then ${later} · ${await pl.textContent("#storeBadge")}`);
+    await pl.evaluate(() => { PCS.roster = PCS.roster.filter(c => c.id !== "g-sneaky"); pcPersist(); });
+    // the DM isn't limited by their own rules: the Forge form offers Gestalt, and their own Gestalt character never waits
+    await dm.bringToFront(); await dm.goto(URL + "#character"); await ready(dm);
+    check("a DM sees Gestalt in the Forge form under the default rules", await dm.evaluate(() => { pcSelectsRefresh(); return !document.getElementById("pcGestaltWrap").classList.contains("ed-hide"); }));
+
     // 10.1/10.2/10.4 the DM allows Standard and Gestalt, Balanced only, approval on
     await setRules({ mode: "mixed", variants: ["balanced"], approval: true }, "j.mode === 'mixed' && j.approval === true");
     const sh = await shared(pl);
@@ -94,6 +108,12 @@ const gestalt = (id, variant = "balanced") => ({
     check("10.8 the DM approves it", await dm.evaluate(() => Store.list().some(c => (c.gestaltRules?.approved || []).includes("g-bal"))));
     await until(pl, async () => { const me = await (await fetch("/api/me")).json(); return ((await (await fetch(`/api/campaigns/${me.campaigns[0].id}/shared`)).json()).journal?.data?.gestaltRules?.approved || []).includes("g-bal"); }, null, 30000);
     check("10.12 …and the approval is logged with the character's name", ((await shared(pl)).gestaltLog || []).some(x => x.text === "Approved g-bal"), JSON.stringify((await shared(pl)).gestaltLog));
+
+    await dm.evaluate(g => { currentPC = g; keepPC(); }, gestalt("g-dm"));
+    await dm.goto(URL + "#party"); await ready(dm);
+    await dm.waitForSelector('#partyCards [data-open="g-dm"]', { timeout: 30000 }).catch(() => {});
+    const dmCard = await dm.evaluate(() => document.querySelector('#partyCards [data-open="g-dm"]')?.closest(".party-card-wrap")?.textContent.replace(/\s+/g, " ") || "");
+    check("the DM's own Gestalt character is saved and never shows as waiting", /Gestalt · Balanced/.test(dmCard) && !/Waiting|Outside/.test(dmCard), dmCard);
 
     // 10.13 Gestalt only, approval off: the Standard character made before keeps saving; a new Standard one is refused
     await setRules({ mode: "gestalt", variants: ["balanced"] }, "j.mode === 'gestalt' && j.approval === false");

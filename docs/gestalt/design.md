@@ -198,6 +198,7 @@ A DM sets each campaign's **Gestalt rules** on the Tracker's Sources tab (`campa
 - **The log (10.12):** the server writes `gestaltLog` in the journal record from the previous record and the change (`gestaltRulesChanges`, approvals with the character's name), never from the request; the DM's Tracker campaign keeps its own `gestaltRulesLog`.
 - **The browser (10.3, 10.5):** `gbCampaignRules` reads the shared campaign's rules (`Portal.gestaltRules`); the Forge form and the builder offer only what they allow; on a device without an account there are no limits. `gbRulesFor(c)` finds the rules for a saved character (gritty rest labels).
 - **Party (10.9, 10.10):** players' Gestalt characters sync to the DM and into the Tracker party (`gbPartyFields`); Party cards show the ruleset, variant and state.
+- **Worth knowing:** approval is matched on the id a character is stored under, never the id written in its sheet. "Waiting for approval" is a label: the character plays as usual until the DM approves or removes it. The rules and their server log live in the journal record, so unlinking the Tracker campaign (which removes the journal) returns the campaign to Standard only until a Tracker campaign is linked again; characters already saved keep saving. A save the campaign refuses is reported once and not sent again until the sheet changes. The DM's own Forge form and saves aren't limited by the rules.
 
 ## Rules decisions for later phases
 

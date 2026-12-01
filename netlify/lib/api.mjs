@@ -373,7 +373,7 @@ export async function handle(req, user, db) {
       const charId = clean(p.id || data.id, 64);
       if (!charId) throw new HttpError(400, "Character id is missing");
       if (isGestalt(data) && data.id !== charId) throw new HttpError(400, "Gestalt character id does not match.");
-      const rulesError = gestaltCampaignError(await campaignRules(db, cid), data, { isDM });
+      const rulesError = gestaltCampaignError(await campaignRules(db, cid), data, { isDM, id: charId });
       if (rulesError) throw new HttpError(403, rulesError);
       const existing = await getChar(db, cid, charId);
       if (existing && !existing.deleted_at) throw new HttpError(409, "That character already exists", { current: charRow(existing) });
@@ -411,7 +411,7 @@ export async function handle(req, user, db) {
       const data = sheet(p.data);
       if (isGestalt(data) !== isGestalt(cur.data)) throw new HttpError(400, "Changing a character's ruleset is unavailable.");
       if (isGestalt(data) && data.id !== id) throw new HttpError(400, "Gestalt character id does not match.");
-      const rulesError = gestaltCampaignError(await campaignRules(db, cid), data, { existing: cur.data, isDM });
+      const rulesError = gestaltCampaignError(await campaignRules(db, cid), data, { existing: cur.data, isDM, id });
       if (rulesError) throw new HttpError(403, rulesError);
       // Someone else saved since this copy was loaded: hand back their version
       // unless the caller has already seen the warning and chosen to overwrite.
