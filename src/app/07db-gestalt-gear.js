@@ -106,3 +106,82 @@ function gbItemResults(q) {
     }
   });
 })();
+
+/* ---- part 2: attacks (9.12, 9.9), item effects and item spells (9.13) ---- */
+/* The Standard attack engine (pcAttacks) on a view of the record: the Monk class when Martial Arts is usable (no armor, no
+   shield), Rage while raging, both classes' Fighting Styles; then the Gestalt rules on top: one Weapon Mastery list of the
+   greater count (§4.4), armor without training (§11), Sneak Attack (§10). */
+function gestaltAttacks(c) {
+  const v = gbItemView(c), S = v.S, T = gbTracks(c), monkOk = !gbMonkError(c, S);
+  const main = (monkOk && T.find(t => t.classId === "Monk")) || T.find(t => t.classId !== "Monk") || T[0];
+  const s = { ...v, cls: main.classId, level: main.level, subclass: gbSubclassName(main.subclassId) || null, multi: [], fightStyles: gbStyles(c), fx: {}, active: c.gestaltRage ? { Rage: true } : {}, attacks: [], hbAc: 0, atkBonus: 0 };
+  let list = [];
+  try { list = pcAttacks(s); } catch (e) { console.warn("Gestalt attacks:", e); list = []; }
+  const mastery = [...new Set(choiceOf(c, "Weapon Mastery: Gestalt"))].slice(0, gbMasteryCount(c)), rogue = gbTrackLevel(c, "Rogue");
+  return list.map(a => {
+    const i = a.iid && (c.inv || []).find(x => x.id === a.iid), w = i && eqWeaponOf(i, "2024"), tags = (a.tags || []).filter(t => !/^Mastery:/.test(t));
+    const prop = w && (w.st.find(([k]) => k === "Mastery") || [])[1];
+    if (prop && mastery.includes(w.n) && gbWeaponProficient(c, w)) tags.push(`Mastery: ${prop}`);
+    const props = w ? ((w.st.find(([k]) => k === "Properties") || [])[1] || "") : "";
+    if (rogue && w && (/Finesse/.test(props) || /Ranged/.test(w.cat))) tags.push(`Sneak Attack ${GP.sneakAttackDice(rogue)}d6 once a turn`);
+    return { ...a, tags, armorDis: S.ac.untrained && ["str", "dex"].includes(a.ab) };
+  });
+}
+function gestaltAttacksHTML(c) {
+  const A = gestaltAttacks(c), rows = gestaltView(c).feats, ea = rows.filter(f => /^Extra Attack/.test(f.f)).map(f => GP.attacksFromFeature(f.f));
+  const n = Math.max(1, ...ea);
+  return `<div class="sec" id="sec-gbatk"><div class="sec-h"><h3>Attacks</h3><span class="sp"></span><span class="tag" data-gbatkcount>${n} attack${n > 1 ? "s" : ""} per Attack action</span></div>
+    ${A.length ? `<ul class="plain">${A.map((a, k) => `<li class="gb-atk" data-gbatk="${k}"><div>${atkLine(a)}${a.armorDis ? ` <span class="tag over" title="Armor or shield without training">Disadvantage</span>` : ""}${a.tags.length ? `<div class="ft-desc">${esc(a.tags.join(" · "))}</div>` : ""}</div>
+      ${a.save ? "" : `<div class="atk-btns"><button type="button" class="btn sm" data-gbatkroll="${k}">Roll to hit</button>${a.dmg ? `<button type="button" class="btn sm" data-gbdmgroll="${k}">Roll damage</button>` : ""}</div>`}</li>`).join("")}</ul>` : `<p class="muted">Equip a weapon under Equipment to attack with it.</p>`}
+    <p class="hint">Weapons from what is equipped, with either class's training (§3.1); one Weapon Mastery list of the greater count (§4.4); the strongest Extra Attack (§4.2).</p></div>`;
+}
+/* spells an equipped, active magic item lets you cast: charged spells from its data, and "the X spell" in its rules */
+function gbItemSpells(c) {
+  const out = [];
+  for (const i of gbEquipped(c)) {
+    const ref = inventoryCatalogItem(i, "2024"); if (!ref || ref.kind === "gear" || !inventoryEffectActive(i, ref)) continue;
+    const names = new Set(Object.keys(ref.spellChargeCosts || {}));
+    const text = String(ref.d || "").replace(/[*_]/g, "");
+    /* "… the Fireball spell": the longest name ending at "spell" */
+    for (const m of text.matchAll(/([A-Z][\w'’]*(?:\s(?:[A-Z][\w'’]*|of|the|and|from|with|to)){0,5})\s+spell/g)) {
+      const words = m[1].trim().split(/\s+/);
+      for (let k = 0; k < words.length; k++) { const n = words.slice(k).join(" "); if (spellOf("2024", n)) { names.add(spellOf("2024", n).n); break; } }
+    }
+    /* "cast Magic Missile", "cast the Light cantrip": the longest name starting after "cast" */
+    for (const m of text.matchAll(/\bcast (?:the |a |an )?([A-Z][\w'’]*(?:\s(?:[A-Z][\w'’]*|of|the|and|from|with|to)){0,5})/g)) {
+      const words = m[1].trim().split(/\s+/);
+      for (let k = words.length; k > 0; k--) { const n = words.slice(0, k).join(" "); if (spellOf("2024", n)) { names.add(spellOf("2024", n).n); break; } }
+    }
+    /* a spell table flattened to text ("Burning Hands  1    Wall of Fire  4"): a name, two or more spaces, its charge cost */
+    const costs = { ...(ref.spellChargeCosts || {}) };
+    for (const m of text.matchAll(/([A-Z][\w'’]*(?:\s(?:[A-Z][\w'’]*|of|the|and|from|with|to)){0,5})\s{2,}(\d{1,2})\b/g)) {
+      const words = m[1].trim().split(/\s+/);
+      for (let k = 0; k < words.length; k++) { const sp = spellOf("2024", words.slice(k).join(" ")); if (sp) { names.add(sp.n); if (!Number.isInteger(costs[sp.n])) costs[sp.n] = +m[2]; break; } }
+    }
+    for (const n of names) if (spellOf("2024", n)) out.push({ item: String(i.n), spell: spellOf("2024", n).n, cost: costs[n] });
+  }
+  return out;
+}
+function gestaltItemEffectsHTML(c) {
+  const fx = inventoryEffectsHTML(gbItemView(c)), sp = gbItemSpells(c);
+  if (!fx && !sp.length) return "";
+  return `<div class="sec" id="sec-gbitems"><div class="sec-h"><h3>Magic items</h3></div>
+    ${sp.length ? `<div data-gbitemspells><b>Spells from items:</b> ${sp.map(x => `<button type="button" class="linkish" data-gbspellref="${esc(x.spell)}">${esc(x.spell)}</button> <small class="muted">(${esc(x.item)}${Number.isInteger(x.cost) ? `, ${x.cost} charge${x.cost === 1 ? "" : "s"}` : ""})</small>`).join(", ")}<p class="hint">Cast with the item's own rules (its save DC, charges or once-a-day use); the spell window shows each spell's rules.</p></div>` : ""}
+    ${fx}<p class="hint">Only equipped items count, and items that need attunement once you're attuned (§12).</p></div>`;
+}
+(function initGestaltAttacks() {
+  $("#rosterMain").addEventListener("click", e => {
+    const b = e.target.closest("[data-gbatkroll], [data-gbdmgroll]"); if (!b) return;
+    const c = rosterCur(); if (!CharacterProgression.isGestalt(c) || !c.gestaltBuild || GP.gestaltRecordError(c)) return;
+    const a = gestaltAttacks(c)[+(b.dataset.gbatkroll ?? b.dataset.gbdmgroll)]; if (!a) return;
+    if (b.dataset.gbatkroll !== undefined) {
+      const d = gbRoll(a.armorDis ? 2 : 1, 20), r = a.armorDis ? Math.min(...d) : d[0];
+      toast(`${a.name}: d20 ${a.armorDis ? `(${d.join(", ")}, disadvantage) ` : ""}${r} ${a.hit < 0 ? "−" : "+"} ${Math.abs(a.hit)} = ${r + a.hit}${r === 20 ? " — critical hit!" : r === 1 ? " — a miss" : ""}.`);
+    } else {
+      const m = String(a.dmg).match(/^(\d+)d(\d+)([+-]\d+)?$/);
+      if (!m) { toast(`${a.name}: ${a.dmg} ${a.type || ""} damage.`); return; }
+      const d = gbRoll(+m[1], +m[2]), t = d.reduce((x, y) => x + y, 0) + (+m[3] || 0);
+      toast(`${a.name}: ${d.join(" + ")}${m[3] ? ` ${+m[3] < 0 ? "−" : "+"} ${Math.abs(+m[3])}` : ""} = ${t} ${a.type || ""} damage.`);
+    }
+  });
+})();

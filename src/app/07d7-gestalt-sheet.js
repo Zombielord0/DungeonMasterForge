@@ -20,7 +20,7 @@ function gestaltHeaderHTML(c) {
       <span class="tag">2024 rules</span><span class="tag">${esc(subLabel("2024", c.race, c.sub))}</span><span class="tag">${esc(c.bg)}</span></div>
     <p class="hint" data-gbvarianttext>${esc(gbVariantName(c.gestaltVariant))}: ${esc(variantText)}</p>`;
 }
-const GB_JUMP = [["gbcombat", "❤ Combat"], ["gbturn", "⚔ Turn"], ["gbres", "⚡ Resources"], ["gbgear", "🎒 Gear"], ["features", "📜 Features"], ["spells", "✦ Spells"], ["gbfeats", "★ Feats"]];
+const GB_JUMP = [["gbcombat", "❤ Combat"], ["gbatk", "🗡 Attacks"], ["gbturn", "⚔ Turn"], ["gbres", "⚡ Resources"], ["gbgear", "🎒 Gear"], ["features", "📜 Features"], ["spells", "✦ Spells"], ["gbfeats", "★ Feats"]];
 const gestaltJumpHTML = c => `<div class="sheet-jump" role="navigation" aria-label="Jump to part of the sheet">${GB_JUMP.filter(([k]) => k !== "spells" || gbHasSpells(c)).map(([k, l]) => `<a role="button" tabindex="0" data-jump="${k}">${l}</a>`).join("")}</div>`;
 const gbHasSpells = c => { const { classes, slots } = gestaltCasting(c); return !!(classes.length || slots.pact || gbGrantedSpells(c).length); };
 
@@ -111,6 +111,7 @@ function gestaltSheetDoc(c) {
     <div class="box"><div><b>AC:</b> ${esc(parts(S.ac.parts))}</div><div><b>Speed:</b> ${esc(parts(S.speed.parts))}</div><div><b>Initiative:</b> ${esc(parts(S.init.parts))}</div>${S.res.length ? `<div><b>Resistances:</b> ${esc(S.res.join(", "))}</div>` : ""}<div class="boxt">Where the numbers come from</div></div>
     <div class="box"><div class="lab">Hit point maximum <b style="font-size:11px;color:#111">${S.hp.max}</b></div><div class="hpv"></div><div class="boxt">Current hit points</div></div>
     <div class="box"><div style="font-size:9.5px">${esc(parts(S.hp.parts))}</div><div class="boxt">Hit points</div></div>
+    <div class="box"><table><tr><th>Attack</th><th>Hit</th><th>Damage</th></tr>${gestaltAttacks(c).map(a => `<tr><td>${esc(a.name)}</td><td>${a.save ? "save" : esc(sgn(a.hit))}</td><td>${esc(a.dmg || "")} ${esc(a.type || "")}</td></tr>`).join("")}<tr><td>&nbsp;</td><td></td><td></td></tr></table><div class="boxt">Attacks (equipped weapons)</div></div>
     <div class="box"><ul>${R.shared.map(resLi).join("")}</ul><div class="boxt">Shared resources</div></div></div>
   <div>${R.classes.map(k => `<div class="box">${k.list.length ? `<ul>${k.list.map(resLi).join("")}</ul>` : `<div class="lab">None yet</div>`}<div class="boxt">${esc(k.cls)} resources</div></div>`).join("")}
     ${R.other.length ? `<div class="box"><ul>${R.other.map(resLi).join("")}</ul><div class="boxt">Species and feat resources</div></div>` : ""}

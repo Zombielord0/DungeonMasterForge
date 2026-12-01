@@ -198,7 +198,7 @@ The Forge form in `src/index.html` uses `src/app/07e-generator.js` for quick cre
 | 7.9 | Add explanations for non-stacking features. | Verified | Phase 4 part 2 section; `npm run test:gestalt-sheet` and the printable sheet's non-stacking box |
 | 7.10 | Display combined proficiencies. | Verified | `npm run test:gestalt-sheet`: armor, weapons and tools with their classes, and languages |
 | 7.11 | Integrate feats, species and background features. | Verified | `npm run test:gestalt-sheet`: species traits, background and feats among the features, with sources |
-| 7.12 | Integrate magic item abilities. | Pending | Waits for the inventory and magic items (Phase 9) |
+| 7.12 | Integrate magic item abilities. | Verified | `npm run test:gestalt-gear`: Magic items section with equipped items' effects and spells (Phase 9) |
 | 7.13 | Update printable character sheets. | Verified | `npm run test:gestalt-sheet`: ⎙ Export character sheet with both classes, subclasses, variant, rules version, features by source, resources and each class's spellcasting |
 | 7.14 | Update spell cards and reference dialogs. | Verified | `npm run test:gestalt-sheet`: prepared and granted spells open their rules with the casting class's DC; 🃏 Spell cards prints them all |
 | 7.15 | Optimize for phone and tablet use. | Verified | `npm run test:gestalt-sheet`: nothing wider than a 390 px phone or 820 px tablet; the phone jump bar reaches Resources |
@@ -240,12 +240,12 @@ The Forge form in `src/index.html` uses `src/app/07e-generator.js` for quick cre
 | 9.5 | Maintain one equipment loadout. | Verified | `npm run test:gestalt-gear`: one set of equipped items; equipping and unequipping change AC |
 | 9.6 | Implement variant-specific attunement limits. | Verified | `npm run test:gestalt-gear` and `test/gestalt-gear.test.mjs`: Balanced 3 (a 4th refused), Heroic 4 |
 | 9.7 | Apply features that modify attunement capacity. | Verified | `npm run test:gestalt-gear` and `test/gestalt-gear.test.mjs`: Artificer 10 raises the limit by 1 (+2 at 14, +3 at 18), Thief 13 by 1; the larger increase counts |
-| 9.8 | Prevent duplicate item bonuses. | In progress | `npm run test:gestalt-gear`: two Rings of Protection give +1 AC and saves once. Attack and damage bonuses with part 2 |
-| 9.9 | Integrate class-specific weapon and item abilities. | Pending | – |
-| 9.10 | Support homebrew item bonuses. | Pending | – |
+| 9.8 | Prevent duplicate item bonuses. | Verified | `npm run test:gestalt-gear`: two Rings of Protection give +1 AC and saves once; each weapon's own bonus applies only to that weapon |
+| 9.9 | Integrate class-specific weapon and item abilities. | Verified | `npm run test:gestalt-gear`: Weapon Mastery from the one Gestalt list (Longsword: Sap), the Monk's Martial Arts only without armor or shield, Rage damage on Strength weapons, the Rogue's Sneak Attack on Finesse and ranged weapons, Fighting Styles and Pact weapons through the Standard engine |
+| 9.10 | Support homebrew item bonuses. | Verified | `npm run test:gestalt-gear`: a homebrew item's +2 to attack and damage applies once attuned |
 | 9.11 | Recalculate AC when items are equipped or removed. | Verified | `npm run test:gestalt-gear`: Chain Mail 16 + Shield 2 = 18; off, 16; armor off, 12 with the no-armor options back; Chain Mail +1 gives 17 |
-| 9.12 | Integrate magic weapon attacks and damage. | Pending | – |
-| 9.13 | Display magic item-granted spells and abilities. | Pending | – |
+| 9.12 | Integrate magic weapon attacks and damage. | Verified | `npm run test:gestalt-gear`: attacks from equipped weapons (+5, 1d8+2 for a STR 15 Fighter/Wizard 5); Longsword +1 gives +6, 1d8+3; attack and damage rolls; the printable sheet lists them |
+| 9.13 | Display magic item-granted spells and abilities. | Verified | `npm run test:gestalt-gear`: spells from equipped, active items (the Wand of Magic Missiles; the Staff of Fire's Burning Hands, Wall of Fire and Fireball with charges once attuned) open their rules; item effects listed |
 | 9.14 | Calculate carrying capacity normally. | Verified | `npm run test:gestalt-gear`: carrying load against STR × 15 (doubled for Powerful Build), and the over-capacity note |
 
 ## Phase 10 — Campaign configuration and DM controls

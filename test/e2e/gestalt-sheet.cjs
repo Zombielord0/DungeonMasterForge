@@ -155,6 +155,8 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
     const wide = await q.evaluate(() => { const W = document.documentElement.clientWidth; return [document.documentElement.scrollWidth > W, [...document.querySelectorAll("#rosterMain *")].filter(el => { const r = el.getBoundingClientRect(); return r.width && r.right > W + 1 && !el.closest(".sheet-jump"); }).map(el => el.tagName + "." + el.className).slice(0, 5)]; });
     check(`7.15 ${name}: nothing wider than the screen`, !wide[0] && !wide[1].length, JSON.stringify(wide));
     if (name === "phone") {
+      const labels = await q.evaluate(() => { const td = document.querySelector("#rosterMain .rc-inv tbody td:nth-child(2)"); return td ? getComputedStyle(td, "::before").content : ""; });
+      check("…the inventory's phone cards say Item, not the party table's AC", labels === '"Item"', labels);
       check("…the jump bar shows on phones", await q.isVisible("#rosterMain .sheet-jump [data-jump=gbres]"));
       await q.click("#rosterMain .sheet-jump [data-jump=gbres]");
       const top = await q.waitForFunction(() => { const y = document.querySelector("#sec-gbres").getBoundingClientRect().top; return y >= 0 && y < 300 && y; }, null, { timeout: 5000 }).then(h => h.jsonValue()).catch(() => q.evaluate(() => document.querySelector("#sec-gbres").getBoundingClientRect().top));

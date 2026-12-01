@@ -1746,3 +1746,10 @@ html.fight-open{overflow:hidden}
 @media (max-width:760px){.gb-pool .icon-btn{min-width:40px;min-height:40px}}
 .gb-acts2{flex-wrap:wrap;gap:6px;margin:8px 0}
 #sec-gbturn .check{margin:0}
+/* inventory tables on phones (Standard and Gestalt sheets): their own labels, not the party table's (2026-12-01);
+   the same width as the .foes card layout above */
+@media (max-width:700px){
+  .foes.rc-inv td:nth-child(2)::before{content:"Item"}.foes.rc-inv td:nth-child(3)::before{content:"Notes"}
+  .foes.rc-inv td:nth-child(4)::before{content:"Equip"}.foes.rc-inv td:nth-child(5)::before{content:"Attuned"}
+  .foes.rc-inv td:nth-child(6)::before{content:none}
+}

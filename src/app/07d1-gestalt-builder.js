@@ -357,16 +357,18 @@ function gestaltSheetHTML(c) {
     <div class="chips">${AB.map(a => `<span class="tag">${AB_NAME[a]} ${sc[a]} (${sgn(mod(sc[a]))})</span>`).join("")}</div>
     ${gestaltLevelHTML(c)}
     ${gestaltStatsHTML(c, v.S)}
+    ${gestaltAttacksHTML(c)}
     ${gestaltTurnHTML(c, v.S)}
     ${gestaltResourcesHTML(c)}
     ${gestaltGearHTML(c)}
+    ${gestaltItemEffectsHTML(c)}
     ${gestaltFeaturesHTML(c, v)}
     ${gestaltStackingHTML(c, v)}
     ${gestaltSpellsHTML(c)}
     ${gestaltFeatsHTML(c, v)}
     ${pcIsDraft(c) ? "" : gestaltPartyHTML(c)}
     <p class="hint">Starting equipment: ${esc(eq)}${b.bgGold50 ? "; 50 gp instead of the background's equipment" : ""}.</p>
-    <p class="hint">Still to come on Gestalt sheets: attacks, marking resource uses, casting from the sheet, the inventory and magic items. It can join a party in your Campaign Tracker on this device; shared campaigns come later.</p>
+    <p class="hint">It can join a party in your Campaign Tracker on this device; shared campaigns come later.</p>
   </div>`;
 }
 

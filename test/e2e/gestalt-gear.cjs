@@ -154,6 +154,57 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   // an item handed over from the Tracker's loot ("give to") keeps the record valid
   check("a Standard-shaped item from the Tracker passes the record check", await p.evaluate(() => { const c = { ...rosterCur(), inv: [...rosterCur().inv, { id: "i-loot", ref: "2024-g96", n: "Longsword", qty: "1", w: "3", value: "15 gp", att: false, attuned: false, eq: false, note: "From the hoard", itemRules: { kind: "custom", st: [] } }] }; return CharacterProgression.gestaltRecordError(c) === ""; }));
 
+  // part 2: attacks from equipped weapons (9.12), class weapon features (9.9), homebrew item bonuses (9.10), item spells (9.13)
+  const fw2 = rec({ id: "Bran", A: "Fighter", B: "Wizard", level: 5, subA: "Champion", subB: "Evoker", bg: "Sage",
+    base: { str: 15, dex: 14, con: 13, int: 15, wis: 10, cha: 8 }, bonus: { int: 2, con: 1 }, saves: ["con", "int"], skills: ["Athletics", "Perception", "Investigation"] });
+  fw2.choices = { "Weapon Mastery: Gestalt": ["Longsword"] };
+  check("Fighter/Wizard 5 for attacks is valid", (await save(fw2)) === "");
+  const atk = n => p.evaluate(n => gestaltAttacks(rosterCur()).find(a => a.name === n), n);
+  let ls = await atk("Longsword");
+  check("9.12 the equipped Longsword: STR 15 (+2) + proficiency 3 = +5 to hit, 1d8+2 slashing", ls && ls.hit === 5 && ls.dmg === "1d8+2" && ls.type === "slashing", JSON.stringify(ls));
+  check("9.9 its Weapon Mastery from the one Gestalt list (§4.4): Sap", ls.tags.some(t => t === "Mastery: Sap"), ls.tags.join());
+  check("…the Attacks section shows 2 attacks per Attack action (Extra Attack)", /2 attacks per Attack action/.test(await txt("[data-gbatkcount]")));
+  await p.evaluate(() => { const c = rosterCur(); c.inv.push({ id: "i-ls1", n: "Longsword +1", qty: 1, w: 3, eq: true, att: false, attuned: false, note: "" },
+    { id: "i-moon", n: "Moon Longsword", qty: 1, w: 3, eq: true, att: true, attuned: false, note: "", itemRules: { kind: "custom", cat: "Weapon", type: "Weapon (longsword)", att: true, attackBonus: 2, damageBonus: 2, st: [], d: "A homebrew blade." } }); pcPersist(); renderRosterMain(); });
+  ls = await atk("Longsword +1");
+  check("9.12 a magic weapon: Longsword +1 is +6 to hit and 1d8+3", ls && ls.hit === 6 && ls.dmg === "1d8+3", JSON.stringify(ls));
+  let moon = await atk("Moon Longsword");
+  check("9.10 a homebrew item's +2 waits for attunement", moon && moon.hit === 5, JSON.stringify(moon));
+  await p.check(`#rosterMain [data-gbinv="attuned"][data-iid="i-moon"]`); await p.waitForTimeout(80);
+  moon = await atk("Moon Longsword");
+  check("…and applies once attuned: +7, 1d8+4", moon && moon.hit === 7 && moon.dmg === "1d8+4", JSON.stringify(moon));
+  await p.click('#rosterMain [data-gbatkroll="0"]');
+  check("Roll to hit shows a d20 roll", /: d20 .*= \d+/.test(await lastToast()), await lastToast());
+  await p.click('#rosterMain [data-gbdmgroll="0"]');
+  check("Roll damage shows the dice", /slashing damage/.test(await lastToast()), await lastToast());
+  // item spells and effects (9.13)
+  await addItem("Wand of Magic Missiles"); await toggle("Wand of Magic Missiles", "eq", true);
+  await addItem("Staff of Fire"); await toggle("Staff of Fire", "eq", true);
+  const isp = await txt("[data-gbitemspells]");
+  check("9.13 spells from equipped items: Magic Missile (wand); the Staff of Fire's spells wait for attunement", /Magic Missile/.test(isp) && !/Burning Hands/.test(isp), isp);
+  await toggle("Staff of Fire", "attuned", true);
+  check("…attuned, the staff adds Burning Hands (1 charge), Wall of Fire (4) and Fireball (3), and its effects show", /Burning Hands \(Staff of Fire, 1 charge\)/.test(await txt("[data-gbitemspells]")) && /Wall of Fire/.test(await txt("[data-gbitemspells]")) && /Staff of Fire/.test(await txt("#sec-gbitems .inventory-effects")), await txt("[data-gbitemspells]"));
+  await p.click("#rosterMain [data-gbitemspells] [data-gbspellref='Fireball']"); await p.waitForSelector("#characterReference[open]");
+  check("…and each opens its rules", /Fireball/.test(await p.textContent("#characterReference")));
+  await p.evaluate(() => document.querySelector("#characterReference").close());
+  // the Monk's Martial Arts only without armor or shield; Rage damage; Sneak Attack
+  check("Fighter/Monk again", (await save({ ...mf, id: "Lin2", inv: undefined })) === "");
+  let un = await atk("Unarmed strike");
+  check("9.9 in armor there's no Martial Arts Unarmed Strike", !un || !/d/.test(un.dmg), JSON.stringify(un));
+  for (const id of await p.evaluate(() => rosterCur().inv.filter(i => i.eq && eqArmorOf(i, "2024")).map(i => i.id))) { await p.uncheck(`#rosterMain [data-gbinv="eq"][data-iid="${id}"]`); await p.waitForTimeout(60); }
+  un = await atk("Unarmed strike");
+  check("…without armor or shield, Martial Arts: 1d8 + DEX", un && /^1d8\+/.test(un.dmg), JSON.stringify(un));
+  const bf = rec({ id: "Gor", A: "Barbarian", B: "Rogue", level: 5, subA: "Path of the Berserker", subB: "Thief", bg: "Soldier",
+    base: { str: 15, dex: 15, con: 14, int: 8, wis: 10, cha: 8 }, bonus: { str: 2, con: 1 }, saves: ["str", "dex"], skills: ["Athletics", "Survival", "Stealth", "Acrobatics"] });
+  const bfErr = await save(bf); check("Barbarian/Rogue 5 is valid", bfErr === "", bfErr);
+  const axe = (await p.evaluate(() => gestaltAttacks(rosterCur()).find(a => /Greataxe/.test(a.name))));
+  await p.evaluate(() => { rosterCur().gestaltRage = true; renderRosterMain(); });
+  const raging = await p.evaluate(() => gestaltAttacks(rosterCur()).find(a => /Greataxe/.test(a.name)));
+  check("9.9 Rage adds +2 damage to a Strength weapon", axe && raging && raging.dmg === "1d12+5" && axe.dmg === "1d12+3", `${axe && axe.dmg} → ${raging && raging.dmg}`);
+  await p.evaluate(() => { const c = rosterCur(); c.inv.push({ id: "i-rap", n: "Rapier", ref: "2024-g137", qty: 1, w: 2, eq: true, att: false, attuned: false, note: "" }); delete c.gestaltRage; pcPersist(); renderRosterMain(); });
+  const rap = await atk("Rapier");
+  check("…a Rapier carries the Rogue's Sneak Attack note (3d6)", rap && rap.tags.some(t => /Sneak Attack 3d6/.test(t)), JSON.stringify(rap && rap.tags));
+
   check("no page errors", !errs.length, errs.join(" | "));
   await browser.close(); server.close();
   console.log(fails ? `\n${fails} check(s) failed` : "\nAll Gestalt gear checks passed");

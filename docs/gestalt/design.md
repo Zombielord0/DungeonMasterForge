@@ -183,7 +183,11 @@ Review fixes from part 2: an Attack uses Action Surge's extra action first, keep
 - **Attunement (§16, §12):** `gestaltAttunementLimit`: 3 (Restrained, Balanced) or 4 (Heroic), raised by features: the Artificer +1, +2, +3 at 10, 14, 18 and the 2024 Thief +1 at Rogue 13, the larger increase counting (our reading: a feature's increase over the base 3 is added to the variant's limit). `attunementRequirementError`: "Required by a Wizard", "a druid or warlock", "a Spellcaster" against either class; requirements the Forge can't check are the DM's.
 - **Carrying (9.14):** the Standard `pcLoad`: STR × 15, doubled for Powerful Build.
 
-Part 2: weapon attacks and damage with magic weapons, class weapon features, homebrew item bonuses, and item spells and abilities.
+### Part 2: attacks and magic items
+
+- **Attacks (9.12, 9.9):** `gestaltAttacks` runs the Standard `pcAttacks` on a view of the record: the Monk class while Martial Arts is usable (no armor, no shield), Rage active while raging (its damage on Strength weapons), both classes' Fighting Styles. On top: Weapon Mastery from the one Gestalt list (`Weapon Mastery: Gestalt`, the greater count, §4.4), a Sneak Attack note on Finesse and ranged weapons, Disadvantage in untrained armor. Magic and homebrew weapon bonuses come from the item (`inventoryEnhancement`), once attuned where needed. The section shows the strongest Extra Attack's attacks per Attack action and rolls to hit and damage; the printable sheet lists the attacks.
+- **Magic items (9.13):** equipped, active items' effects (`inventoryEffectsHTML`) and the spells they let you cast: charged spells from the item data, and names read from its rules ("cast Magic Missile", "the Fireball spell", a spell table's "Burning Hands  1"), each checked against the spell list and opening its rules.
+- The inventory's phone cards now say Item, Notes, Equip and Attuned on both sheets (the Standard sheet showed the party table's AC and HP labels).
 
 ## Rules decisions for later phases
 
