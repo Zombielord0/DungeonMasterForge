@@ -112,6 +112,7 @@ const server = http.createServer((req, res) => {
   check("12.15 the Compendium lists five Gestalt rules entries with the 2024 rules", comp.names.length === 5 && comp.names.includes("Gestalt variants") && comp.source === "Gestalt Campaign Rules", JSON.stringify(comp.names));
   check("…not with the 2014 rules", comp.r14 === 0);
   check("…and they use the Forge's own numbers (encounter weights, variants)", /×1\.5 \(Balanced\)/.test(comp.html) && /Heroic/.test(comp.html) && !/undefined/.test(comp.html));
+  check("security review: the shared list of 2014 subclass names matches the Forge's own", await p.evaluate(() => GP.GESTALT_CORE_CLASSES.every(k => JSON.stringify([...new Set(legacySubclassEntries(k).map(x => x.name))].sort()) === JSON.stringify(GP.LEGACY_SUBCLASS_NAMES[k] || []))));
   check("no page errors", errs.length === 0, errs.join(" | "));
   await browser.close(); server.close();
   console.log(fails ? `\n${fails} FAILED` : "\nALL PASS"); process.exit(fails ? 1 : 0);

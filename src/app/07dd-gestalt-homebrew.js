@@ -4,20 +4,13 @@
    devices check it without the homebrew list (GP.withClassDefs). Its features, subclasses and spells come from the
    homebrew itself, as on a Standard sheet. A player in a shared campaign may pick one only when the DM approved it on the
    Sources tab (gestaltRules.classes); the DM can also allow or refuse 2014 subclasses (gestaltRules.legacy). */
-const GB_ARMOR = { light: "Light", medium: "Medium", heavy: "Heavy", shield: "Shields" };
-const gbTextList = (text, n) => String(text || "").split(/[,;]/).map(t => t.replace(/[\u0000-\u001f<>"`|]/g, "").trim().slice(0, 80)).filter(Boolean).slice(0, n);
-/* a homebrew class's Gestalt rules, or null for core, book and pending classes */
+/* a homebrew class's Gestalt rules, or null for core, book and pending classes. The shared rules derive them
+   (GP.classDefFromHomebrew), so the campaign server can compare a player's copy with the DM's class. */
 function gbClassDef(name) {
   if (GP.isCoreClass(name)) return null;
   const d = CLASS_DATA[name];
   if (!d?.hb || d.pend || d.hbx?.book) return null;
-  const cast = d.cast?.[0];
-  return {
-    hd: d.hd, saves: (d.saves || []).slice(0, 2), prereq: mcPrereq(name),
-    caster: cast === "artificer" ? "half" : ["full", "half", "pact"].includes(cast) ? cast : "none",
-    training: { armor: String(d.armorT || "").split(" ").map(k => GB_ARMOR[k]).filter(Boolean), weapons: gbTextList(d.weapons, 4), tools: gbTextList(d.tools, 6) },
-    featLevels: [...new Set(d.asi || [])].filter(l => Number.isInteger(l) && l >= 1 && l <= 20).sort((a, b) => a - b).slice(0, 10),
-  };
+  return GP.classDefFromHomebrew(d.hbx);
 }
 /* why a class can't be a Gestalt class ("" when it can) */
 function gbClassDefIssue(name) {
@@ -48,7 +41,7 @@ function gbRecordDefs(classes) {
 /* a class's subclasses for this player: without 2014 subclasses when the DM turned them off */
 function gbSubclassChoices(cls) {
   const R = gbCampaignRules(), refuse = !!R && !R.approval && !R.legacy;
-  return campaignSubclassChoices("2024", cls).filter(e => !(refuse && GP.LEGACY_SUBCLASS_SOURCES.includes(e[3])));
+  return campaignSubclassChoices("2024", cls).filter(e => !(refuse && GP.isLegacySubclassId(["2024", e[3] || (e[2] ? "homebrew" : "phb-2024"), cls, e[0]].join("|"))));
 }
 /* the DM's part of the Gestalt rules form: homebrew classes and 2014 subclasses */
 function gbHomebrewRulesHTML(R) {

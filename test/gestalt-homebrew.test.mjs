@@ -5,7 +5,7 @@ import {
   gestaltRecordError, gestaltTracksError, classDefError, registerClassDefs, withClassDefs, isTrackClass,
   gestaltHitDie, saveOptions, meetsPrerequisites, combinedTraining, featOpportunities, casterKind, gestaltSpellSlots,
   gestaltLevelTo, gestaltCampaignError, gestaltPending, gestaltRulesChanges, normalizeGestaltRules, isLegacySubclassId,
-  characterLevel, classLevel,
+  characterLevel, classLevel, classDefFromHomebrew, sameClassDef, LEGACY_SUBCLASS_NAMES,
 } from "../src/character-progression.mjs";
 
 const base = JSON.parse(readFileSync(new URL("./e2e/fixtures/gestalt-fighter-wizard.json", import.meta.url)));
@@ -110,4 +110,25 @@ test("12.13, 12.14: the DM approves homebrew classes and 2014 subclasses for a c
   assert.deepEqual(gestaltRulesChanges(mixed, { ...mixed, classes: ["Blood Hunter"], legacy: false }),
     ["Gestalt class approved: Blood Hunter", "No 2014 subclasses for Gestalt characters"]);
   assert.deepEqual(gestaltRulesChanges({ ...mixed, classes: ["Blood Hunter"] }, mixed), ["Gestalt class no longer approved: Blood Hunter"]);
+});
+
+test("security review: legacy subclasses are known by name, whatever source an id claims; odd class names are refused", () => {
+  assert.equal(isLegacySubclassId("2024|phb-2024|Fighter|Samurai"), true);
+  assert.equal(isLegacySubclassId("2024|homebrew|Fighter|Samurai"), true);
+  assert.equal(isLegacySubclassId("2024|phb-2024|Wizard|Samurai"), false);
+  assert.equal(isLegacySubclassId("2024|phb-2024|Fighter|Eldritch Knight"), false);
+  assert.ok(LEGACY_SUBCLASS_NAMES.Fighter.includes("Samurai"));
+  for (const name of ["toString", "constructor", "__proto__", "hasOwnProperty", "default"]) assert.match(classDefError(name, HUNTER), /plain name/, name);
+  withClassDefs({}, () => { assert.equal(gestaltHitDie("toString", "Wizard"), 6); assert.equal(casterKind("toString"), ""); assert.equal(meetsPrerequisites("valueOf", {}), true); });
+});
+
+test("security review: a homebrew class entry gives the same Gestalt rules on every device", () => {
+  const hb = { kind: "class", name: "Blood Hunter", hd: 10, pri: ["dex", "int"], saves: ["dex", "int", "con"], armor: ["light", "medium", "plate"], weapons: "Simple, Martial; <b>Bombs</b>", tools: "", cast: "pact", asi: [8, 4, 4, 30] };
+  const def = classDefFromHomebrew(hb);
+  assert.deepEqual(def, { hd: 10, saves: ["dex", "int"], prereq: [["dex"]], caster: "pact", training: { armor: ["Light", "Medium"], weapons: ["Simple", "Martial", "bBombs/b"], tools: [] }, featLevels: [4, 8] });
+  assert.equal(classDefError("Blood Hunter", def), "");
+  assert.equal(sameClassDef(def, structuredClone(def)), true);
+  assert.equal(sameClassDef(def, { ...def, hd: 12 }), false);
+  assert.equal(classDefFromHomebrew({ ...hb, book: true }), null);
+  assert.deepEqual(classDefFromHomebrew({ kind: "class" }), { hd: 8, saves: [], prereq: [["str"]], caster: "none", training: { armor: [], weapons: [], tools: [] }, featLevels: [4, 8, 12, 16, 19] });
 });

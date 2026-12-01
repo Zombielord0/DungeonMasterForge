@@ -9,6 +9,7 @@ const gbNum = v => v < 0 ? "−" + Math.abs(v) : String(v);
 /* the record one level up with the choices made so far; placeholders stand in for missing ones so the summary can show
    the new numbers (placeholders = true then, and Confirm stays off) */
 function gbLevelPreview(c) {
+  gbRegisterDefs(c);
   const L = c.characterLevel + 1, tracks = gbTracks(c), die = GP.gestaltHitDie(...tracks.map(t => t.classId));
   const subs = {}, missing = [];
   for (const t of tracks) {

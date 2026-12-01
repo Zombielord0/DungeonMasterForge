@@ -42,7 +42,7 @@ export function withClassDefs(character, fn) {
 }
 const strList = (v, n) => Array.isArray(v) && v.length <= n && v.every(t => typeof t === "string" && t.length <= 80 && CLASS_NAME.test(t));
 export function classDefError(name, def) {
-  if (typeof name !== "string" || !CLASS_NAME.test(name) || name !== name.trim() || coreClasses.has(name) || ["__proto__", "constructor", "prototype"].includes(name)) return "A homebrew class needs a plain name.";
+  if (typeof name !== "string" || !CLASS_NAME.test(name) || name !== name.trim() || coreClasses.has(name) || name in Object.prototype || name === "__proto__" || name === "default") return "A homebrew class needs a plain name.";
   if (!isRecord(def)) return `${name}'s Gestalt rules are missing.`;
   if (![6, 8, 10, 12].includes(def.hd)) return `${name}'s Hit Die must be a d6, d8, d10 or d12.`;
   if (!Array.isArray(def.saves) || def.saves.length !== 2 || new Set(def.saves).size !== 2 || !def.saves.every(a => ABILITIES.includes(a))) return `${name} needs two different saving throws.`;
@@ -53,6 +53,26 @@ export function classDefError(name, def) {
   if (!Array.isArray(def.featLevels) || def.featLevels.length > 10 || new Set(def.featLevels).size !== def.featLevels.length || !def.featLevels.every(isLevel)) return `${name}'s feat levels are malformed.`;
   return "";
 }
+// A homebrew class entry (the Homebrew tab's record, as stored in the campaign) -> its Gestalt rules. The browser and
+// the campaign server both use it, so a player's copy can be compared with the DM's class (Phase 12 security review).
+const ARMOR_NAMES = { light: "Light", medium: "Medium", heavy: "Heavy", shield: "Shields" };
+const textList = (text, n) => String(text || "").slice(0, 300).split(/[,;]/).map(t => t.replace(/[\u0000-\u001f<>"`|]/g, "").trim().slice(0, 80)).filter(Boolean).slice(0, n);
+export function classDefFromHomebrew(x) {
+  if (!isRecord(x) || x.kind !== "class" || x.book) return null;
+  const ab = a => ABILITIES.includes(a);
+  const pri = Array.isArray(x.pri) ? x.pri.filter(ab) : [];
+  const asi = (Array.isArray(x.asi) ? x.asi : [4, 8, 12, 16, 19]).map(Number).filter(l => Number.isInteger(l) && l >= 1 && l <= 20);
+  return {
+    hd: [6, 8, 10, 12].includes(+x.hd) ? +x.hd : 8,
+    saves: (Array.isArray(x.saves) ? x.saves.filter(ab) : []).slice(0, 2),
+    prereq: [[pri[0] || "str"]],
+    caster: ["full", "half", "pact"].includes(x.cast) ? x.cast : "none",
+    training: { armor: [...new Set((Array.isArray(x.armor) ? x.armor : []).map(k => ARMOR_NAMES[k]).filter(Boolean))].slice(0, 4), weapons: textList(x.weapons, 4), tools: textList(x.tools, 6) },
+    featLevels: [...new Set(asi)].sort((a, b) => a - b).slice(0, 10),
+  };
+}
+const canonDef = d => JSON.stringify([d?.hd, d?.saves, d?.prereq, d?.caster, d?.training?.armor, d?.training?.weapons, d?.training?.tools, d?.featLevels]);
+export const sameClassDef = (a, b) => canonDef(a) === canonDef(b);
 // Only well-formed entries are kept.
 export function registerClassDefs(map) {
   registeredDefs = Object.fromEntries(Object.entries(isRecord(map) ? map : {}).filter(([k, v]) => !classDefError(k, v)));
@@ -184,8 +204,9 @@ export const SKILLS = Object.freeze([
 
 export const pointBuyCost = base => ABILITIES.reduce((sum, a) => sum + (POINT_COST[base?.[a]] ?? Infinity), 0);
 
-const prereqOf = cls => GESTALT_PREREQUISITES[cls] || defOf(cls)?.prereq || [];
-export const classSavesOf = cls => GESTALT_CLASS_SAVES[cls] || defOf(cls)?.saves || [];
+const own = (table, k) => Object.hasOwn(table, k) ? table[k] : undefined;
+const prereqOf = cls => own(GESTALT_PREREQUISITES, cls) || defOf(cls)?.prereq || [];
+export const classSavesOf = cls => own(GESTALT_CLASS_SAVES, cls) || defOf(cls)?.saves || [];
 export function meetsPrerequisites(classId, scores) {
   return prereqOf(classId).every(group => group.some(a => (scores?.[a] ?? 0) >= 13));
 }
@@ -295,7 +316,7 @@ export const GESTALT_HIT_DIE = Object.freeze({
   Sorcerer: 6, Wizard: 6,
 });
 export const fixedHitPoints = die => die / 2 + 1;
-export const hitDieOf = cls => GESTALT_HIT_DIE[cls] || defOf(cls)?.hd || 0;
+export const hitDieOf = cls => own(GESTALT_HIT_DIE, cls) || defOf(cls)?.hd || 0;
 export const gestaltHitDie = (classA, classB) => Math.max(hitDieOf(classA), hitDieOf(classB));
 // §2: the larger die's maximum + CON at level 1; each later level the die's fixed value or a roll, + CON once.
 // Each level adds at least 1 hit point. Features such as Tough are added by the caller.
@@ -325,7 +346,7 @@ export function combinedTraining(classA, classB) {
   const out = {};
   for (const kind of ["armor", "weapons", "tools"]) {
     const map = new Map();
-    for (const cls of [classA, classB]) for (const t of (GESTALT_TRAINING[cls] || defOf(cls)?.training)?.[kind] || []) map.set(t, [...(map.get(t) || []), cls]);
+    for (const cls of [classA, classB]) for (const t of (own(GESTALT_TRAINING, cls) || defOf(cls)?.training)?.[kind] || []) map.set(t, [...(map.get(t) || []), cls]);
     if (kind === "weapons" && map.has("Martial")) for (const t of [...map.keys()]) if (t.startsWith("Martial weapons with")) map.delete(t);
     out[kind] = [...map.entries()];
   }
@@ -349,7 +370,7 @@ export const AC_BASES = Object.freeze(["unarmored", "armor", "barbarian", "monk"
 // ---- Phase 4: feat opportunities, §6 and §16 ----
 // Levels at which each class grants a feat (Ability Score Improvement or another feat; 19 is the Epic Boon).
 export const GESTALT_FEAT_LEVELS = Object.freeze({ default: [4, 8, 12, 16, 19], Fighter: [4, 6, 8, 12, 14, 16, 19], Rogue: [4, 8, 10, 12, 16, 19] });
-const featLevelsOf = cls => GESTALT_FEAT_LEVELS[cls] || defOf(cls)?.featLevels || GESTALT_FEAT_LEVELS.default;
+const featLevelsOf = cls => (cls !== "default" && own(GESTALT_FEAT_LEVELS, cls)) || defOf(cls)?.featLevels || GESTALT_FEAT_LEVELS.default;
 // §6: when both classes grant a feat at the same level, gain one (Restrained, Balanced) or both (Heroic).
 // Distinct levels are all kept. Returns [{ level, slots, classes }] up to the character level.
 export function featOpportunities(variant, classA, classB, level) {
@@ -414,7 +435,7 @@ export const FULL_CASTER_SLOTS = Object.freeze([null, [2], [3], [4, 2], [4, 3], 
 const CASTER_KIND = { Artificer: "half", Bard: "full", Cleric: "full", Druid: "full", Sorcerer: "full", Wizard: "full", Paladin: "half", Ranger: "half", Warlock: "pact" };
 const THIRD_CASTER = { Fighter: "Eldritch Knight", Rogue: "Arcane Trickster" };
 export function casterKind(classId, subclassName) {
-  if (CASTER_KIND[classId]) return CASTER_KIND[classId];
+  if (Object.hasOwn(CASTER_KIND, classId)) return CASTER_KIND[classId];
   const def = !coreClasses.has(classId) && defOf(classId);
   if (def) return def.caster === "none" ? "" : def.caster;
   return THIRD_CASTER[classId] && THIRD_CASTER[classId] === subclassName ? "third" : "";
@@ -730,7 +751,27 @@ export function normalizeGestaltRules(value) {
 }
 // 2014 subclasses offered with the 2024 rules ("2014 subclass compatibility"): their sources in a subclass id.
 export const LEGACY_SUBCLASS_SOURCES = Object.freeze(["phb-2014", "tce", "xge", "scag", "vrgr", "dmg-2014", "bgg", "ftd", "ggr", "mot"]);
-export const isLegacySubclassId = id => typeof id === "string" && LEGACY_SUBCLASS_SOURCES.includes(id.split("|")[1]);
+// …and their names, by class, whatever source an id claims (the sheet finds a subclass by its name). The Forge's
+// legacySubclassEntries; test:gestalt-homebrew checks the two agree.
+export const LEGACY_SUBCLASS_NAMES = Object.freeze({
+  Barbarian: ["Path of Wild Magic", "Path of the Ancestral Guardian", "Path of the Battlerager", "Path of the Beast", "Path of the Giant", "Path of the Storm Herald"],
+  Bard: ["College of Creation", "College of Eloquence", "College of Swords", "College of Whispers"],
+  Cleric: ["Death Domain", "Forge Domain", "Nature Domain", "Order Domain", "Peace Domain", "Tempest Domain", "Twilight Domain"],
+  Druid: ["Circle of Dreams", "Circle of Spores", "Circle of Stars", "Circle of Wildfire", "Circle of the Shepherd"],
+  Fighter: ["Cavalier", "Rune Knight", "Samurai"],
+  Monk: ["Way of the Ascendant Dragon", "Way of the Astral Self", "Way of the Drunken Master", "Way of the Kensei", "Way of the Long Death", "Way of the Sun Soul"],
+  Paladin: ["Oath of Conquest", "Oath of Redemption", "Oath of the Crown", "Oath of the Watchers", "Oathbreaker"],
+  Ranger: ["Drakewarden", "Horizon Walker", "Monster Slayer", "Swarmkeeper"],
+  Rogue: ["Inquisitive", "Mastermind", "Scout"],
+  Sorcerer: ["Divine Soul", "Storm Sorcery"],
+  Warlock: ["The Fathomless", "The Genie", "The Hexblade", "The Undying"],
+  Wizard: ["Order of Scribes", "War Magic"],
+});
+export const isLegacySubclassId = id => {
+  if (typeof id !== "string") return false;
+  const [, src, cls, ...name] = id.split("|");
+  return LEGACY_SUBCLASS_SOURCES.includes(src) || (Object.hasOwn(LEGACY_SUBCLASS_NAMES, cls) && LEGACY_SUBCLASS_NAMES[cls].includes(name.join("|")));
+};
 // What in a character these rules don't allow, one message each.
 function gestaltRuleProblems(rules, character) {
   const gestalt = isGestalt(character), out = [];

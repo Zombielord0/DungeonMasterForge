@@ -2,7 +2,7 @@
 // against a plain Postgres: `db` only needs `query(text, params) -> { rows }`, and
 // `user` is the signed-in Identity user ({ id, email, name }) or null.
 import { describeChange } from "./diff.mjs";
-import { gestaltRecordError, isGestalt, normalizeGestaltRules, gestaltCampaignError, gestaltRulesChanges } from "../../src/character-progression.mjs";
+import { gestaltRecordError, isGestalt, normalizeGestaltRules, gestaltCampaignError, gestaltRulesChanges, classDefFromHomebrew, sameClassDef } from "../../src/character-progression.mjs";
 
 const MAX_SHEET_BYTES = 300_000;
 const MAX_WHISPER = 2000;
@@ -152,6 +152,20 @@ function sharedClean(id, d) {
 async function campaignRules(db, cid) {
   const { rows } = await db.query("SELECT data FROM campaign_shared WHERE campaign_id = $1 AND id = 'journal'", [cid]);
   return normalizeGestaltRules(rows[0]?.data?.gestaltRules);
+}
+
+/* Phase 12: a player's Gestalt character carries a copy of each homebrew class's rules (gestaltClasses). It must be the
+   rules of this campaign's homebrew class of that name, or the copy the stored character already had (made before the
+   DM edited the class). The DM may save anything. */
+async function gestaltHomebrewError(db, cid, data, { existing = null, isDM = false } = {}) {
+  if (isDM || !isGestalt(data) || !data.gestaltClasses) return "";
+  for (const [name, def] of Object.entries(data.gestaltClasses)) {
+    if (existing?.gestaltClasses && Object.hasOwn(existing.gestaltClasses, name) && sameClassDef(existing.gestaltClasses[name], def)) continue;
+    const { rows } = await db.query("SELECT data FROM homebrew WHERE campaign_id = $1 AND data->>'kind' = 'class' AND data->>'name' = $2", [cid, name]);
+    if (!rows.length) return `${name} isn't one of this campaign's homebrew classes.`;
+    if (!rows.some(r => sameClassDef(classDefFromHomebrew(r.data), def))) return `${name}'s Gestalt rules don't match this campaign's homebrew class. Open Change build to bring them up to date.`;
+  }
+  return "";
 }
 
 function sheet(data) {
@@ -375,6 +389,8 @@ export async function handle(req, user, db) {
       if (isGestalt(data) && data.id !== charId) throw new HttpError(400, "Gestalt character id does not match.");
       const rulesError = gestaltCampaignError(await campaignRules(db, cid), data, { isDM, id: charId });
       if (rulesError) throw new HttpError(403, rulesError);
+      const hbError = await gestaltHomebrewError(db, cid, data, { isDM });
+      if (hbError) throw new HttpError(403, hbError);
       const existing = await getChar(db, cid, charId);
       if (existing && !existing.deleted_at) throw new HttpError(409, "That character already exists", { current: charRow(existing) });
       if (existing) { // re-creating a deleted id: only its owner or the DM
@@ -413,6 +429,8 @@ export async function handle(req, user, db) {
       if (isGestalt(data) && data.id !== id) throw new HttpError(400, "Gestalt character id does not match.");
       const rulesError = gestaltCampaignError(await campaignRules(db, cid), data, { existing: cur.data, isDM, id });
       if (rulesError) throw new HttpError(403, rulesError);
+      const hbError = await gestaltHomebrewError(db, cid, data, { existing: cur.data, isDM });
+      if (hbError) throw new HttpError(403, hbError);
       // Someone else saved since this copy was loaded: hand back their version
       // unless the caller has already seen the warning and chosen to overwrite.
       // "Keep mine" in the clash dialog sends force without a baseVersion; NaN must never reach the integer column

@@ -9,6 +9,7 @@ const gbOrdinal = l => l === 0 ? "Cantrip" : ["", "1st", "2nd", "3rd", "4th", "5
 
 /* the spellcasting classes, each with its own numbers */
 function gestaltCasting(c) {
+  gbRegisterDefs(c);
   const S = gestaltStats(c), prof = S.prof, m = S.mods;
   const classes = gbTracks(c).map(t => {
     const sub = gbSubclassName(t.subclassId), kind = GP.casterKind(t.classId, sub);

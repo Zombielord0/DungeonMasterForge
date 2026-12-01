@@ -597,9 +597,11 @@ test("Phase 10: campaign Gestalt rules are checked on every save, with a server-
   assert.deepEqual(shared.gestaltRules, { mode: "gestalt", variants: ["balanced"], approval: false, gritty: false, approved: ["g-h"], classes: [], legacy: true });
 });
 test("Phase 12: a homebrew Gestalt class saves only once the DM approves it, and carries its own rules", async () => {
+  const { classDefFromHomebrew } = await import("../src/character-progression.mjs");
   const record = JSON.parse(readFileSync(new URL("./e2e/fixtures/gestalt-fighter-wizard.json", import.meta.url)));
+  const hb = { id: "hb-bh", kind: "class", name: "Blood Hunter", ed: "both", hd: 10, pri: ["dex"], saves: ["dex", "int"], armor: ["light"], weapons: "Simple", tools: "", cast: "pact", castAb: "int", subName: "Order", subLv: 3, features: [] };
   record.classTracks[1].classes[0] = { classId: "Blood Hunter", subclassId: "2024|homebrew|Blood Hunter|Order of the Lycan", level: 5 };
-  record.gestaltClasses = { "Blood Hunter": { hd: 10, saves: ["dex", "int"], prereq: [["dex"]], caster: "pact", featLevels: [4, 8, 12, 16, 19], training: { armor: ["Light"], weapons: ["Simple"], tools: [] } } };
+  record.gestaltClasses = { "Blood Hunter": classDefFromHomebrew(hb) };
   const made = await call(DM, "POST", "campaigns", { name: "Hunters", displayName: "DM" });
   const cid = made.body.id, path = `campaigns/${cid}/characters`, journal = `campaigns/${cid}/shared/journal`;
   assert.equal((await call(AVA, "POST", "join", { code: made.body.code, displayName: "Ava" })).status, 200);
@@ -612,13 +614,32 @@ test("Phase 12: a homebrew Gestalt class saves only once the DM approves it, and
   assert.equal((await call(DM, "POST", path, { data: bare })).status, 400);
   assert.equal((await call(DM, "POST", path, { data: { ...record, id: "bh-2", gestaltClasses: { "Blood Hunter": { ...record.gestaltClasses["Blood Hunter"], hd: 20 } } } })).status, 400);
   assert.equal((await rules({ mode: "mixed", classes: ["Blood Hunter"] })).status, 200);
+  /* approved, but the campaign has no such homebrew class yet */
+  res = await call(AVA, "POST", path, { data: { ...record, id: "bh-1" } });
+  assert.equal(res.status, 403); assert.match(res.body.error, /isn't one of this campaign's homebrew classes/);
+  assert.equal((await call(DM, "PUT", `campaigns/${cid}/homebrew/hb-bh`, { data: hb })).status, 200);
   assert.equal((await call(AVA, "POST", path, { data: { ...record, id: "bh-1" } })).status, 201);
+  /* security review: a player's copy can't claim better rules than the DM's class (d12, full caster, heavy armor) */
+  const inflated = { ...record.gestaltClasses["Blood Hunter"], hd: 12, caster: "full", training: { armor: ["Light", "Medium", "Heavy", "Shields"], weapons: [], tools: [] } };
+  res = await call(AVA, "POST", path, { data: { ...record, id: "bh-5", gestaltClasses: { "Blood Hunter": inflated } } });
+  assert.equal(res.status, 403); assert.match(res.body.error, /don't match this campaign's homebrew class/);
+  res = await call(AVA, "PUT", `${path}/bh-1`, { data: { ...record, id: "bh-1", gestaltClasses: { "Blood Hunter": inflated } }, force: true });
+  assert.equal(res.status, 403);
+  assert.equal((await call(DM, "POST", path, { data: { ...record, id: "bh-dm", gestaltClasses: { "Blood Hunter": inflated } } })).status, 201, "the DM may save anything");
+  /* the DM edits the class later: the character made before keeps saving with its copy */
+  assert.equal((await call(DM, "PUT", `campaigns/${cid}/homebrew/hb-bh`, { data: { ...hb, hd: 12 } })).status, 200);
+  assert.equal((await call(AVA, "PUT", `${path}/bh-1`, { data: { ...record, id: "bh-1", notes: "kept" }, force: true })).status, 200);
   /* 2014 subclasses turned off: a new legacy subclass is refused, the existing character keeps saving */
   const legacy = structuredClone(record); legacy.classTracks[0].classes[0].subclassId = "2024|phb-2014|Fighter|Purple Dragon Knight";
+  legacy.gestaltClasses = { "Blood Hunter": classDefFromHomebrew({ ...hb, hd: 12 }) };
   assert.equal((await call(AVA, "POST", path, { data: { ...legacy, id: "bh-3" } })).status, 201);
   assert.equal((await rules({ mode: "mixed", classes: ["Blood Hunter"], legacy: false })).status, 200);
   res = await call(AVA, "POST", path, { data: { ...legacy, id: "bh-4" } });
   assert.equal(res.status, 403); assert.match(res.body.error, /2014 subclasses/);
+  /* security review: claiming a 2024 source for a 2014 subclass's name doesn't get past it */
+  const disguised = structuredClone(legacy); disguised.classTracks[0].classes[0].subclassId = "2024|phb-2024|Fighter|Samurai";
+  res = await call(AVA, "POST", path, { data: { ...disguised, id: "bh-6" } });
+  assert.equal(res.status, 403); assert.match(res.body.error, /2014 subclasses \(Samurai\)/);
   assert.equal((await call(AVA, "PUT", `${path}/bh-3`, { data: { ...legacy, id: "bh-3", notes: "kept" }, force: true })).status, 200);
   const lines = (await call(AVA, "GET", `campaigns/${cid}/shared`)).body.journal.data.gestaltLog.map(x => x.text);
   assert.ok(lines.includes("Gestalt class approved: Blood Hunter") && lines.includes("No 2014 subclasses for Gestalt characters"), lines.join(" | "));
