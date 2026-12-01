@@ -74,7 +74,8 @@ function gestaltStats(c) {
 
   /* saving throws (§3.2): the build's two (or Heroic's combined), then later features */
   const saveSrc = new Map(), addSave = (a, src) => saveSrc.set(a, [...(saveSrc.get(a) || []), src]);
-  b.saves.forEach(a => addSave(a, `Starting save (${[A, B].filter(k => GP.GESTALT_CLASS_SAVES[k].includes(a)).join(" / ")})`));
+  /* any of the three in each group may be chosen (2026-12-01): name the classes that give it, or say it was chosen */
+  b.saves.forEach(a => { const from = [A, B].filter(k => GP.GESTALT_CLASS_SAVES[k].includes(a)); addSave(a, `Starting save (${from.length ? from.join(" / ") : "chosen, §3.2"})`); });
   tracks.forEach(t => GP.featureSaves(t.classId, t.level).forEach(a => addSave(a, t.classId === "Monk" ? "Disciplined Survivor (Monk 14)" : "Slippery Mind (Rogue 15)")));
   subs.forEach(s => s.B.saves.forEach(a => addSave(a, s.name)));
   (b.feats || []).filter(p => p.feat === "Resilient").forEach(p => Object.keys(p.abilities || {}).forEach(a => addSave(a, "Resilient")));

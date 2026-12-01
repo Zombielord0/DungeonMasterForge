@@ -127,6 +127,14 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   check("…both classes share the Wizard's better slot pool", /Spell slots: 1st 4 · 2nd 3 · 3rd 2/.test(await txt("[data-gbresgroup=shared]")));
   check("…and the Artificer keeps its own Tinker's Magic", /Tinker's Magic/.test(await txt("[data-gbresgroup=Artificer]")), await txt("[data-gbresgroup=Artificer]"));
 
+  // a save neither class normally gives (allowed since 2026-12-01) says it was chosen, not "()"
+  const dc = rec({ id: "Odd", A: "Fighter", B: "Wizard", level: 5, subA: "Champion", subB: "Evoker", bg: "Sage",
+    base: { str: 15, dex: 14, con: 13, int: 15, wis: 10, cha: 8 }, bonus: { int: 2, con: 1 }, saves: ["dex", "cha"], skills: ["Athletics", "Perception", "Investigation"] });
+  const dcErr = await save(p, dc);
+  check("Fighter/Wizard with DEX and CHA saves is valid", dcErr === "", dcErr);
+  const dexSave = await txt('[data-gbsave="dex"]');
+  check("…the DEX save says it was chosen (§3.2)", /Starting save \(chosen, §3\.2\)/.test(dexSave) && !/\(\)/.test(dexSave), dexSave);
+
   // security: a track id or a prepared spell's level from another player's record never becomes markup
   const evil = { ...rec({ id: "Evil", A: "Fighter", B: "Wizard", level: 5, subA: "Champion", subB: "Evoker", bg: "Sage", variant: "heroic",
     base: { str: 15, dex: 14, con: 13, int: 15, wis: 10, cha: 8 }, bonus: { int: 2, con: 1 }, saves: ["str", "con", "int", "wis"], skills: ["Athletics", "Perception", "Investigation", "Medicine"] }),
