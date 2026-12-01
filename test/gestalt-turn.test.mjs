@@ -90,3 +90,11 @@ test("play state: conditions, exhaustion and death saves are checked", () => {
   assert.match(gestaltRecordError({ ...base, death: { s: 4 } }), /Death saves/);
   assert.match(gestaltRecordError({ ...base, gestaltTurn: { quickened: "x" } }), /turn tracker/);
 });
+
+test("play state: the Concentration save reminder is a DC number", () => {
+  const base = { id: "t", ed: "2024", ruleset: "gestalt", rulesVersion: 1, gestaltVariant: "balanced", characterLevel: 5,
+    classTracks: [{ id: "A", classes: [{ classId: "Rogue", level: 5, subclassId: "2024|phb-2024|Rogue|Thief" }] }, { id: "B", classes: [{ classId: "Fighter", level: 5, subclassId: "2024|phb-2024|Fighter|Champion" }] }] };
+  assert.equal(gestaltRecordError({ ...base, conc: { spell: "Bless" }, concCheck: 12 }), "");
+  assert.match(gestaltRecordError({ ...base, conc: { spell: "Bless" }, concCheck: "<img src=x>" }), /save reminder/);
+  assert.match(gestaltRecordError({ ...base, concCheck: 0 }), /save reminder/);
+});

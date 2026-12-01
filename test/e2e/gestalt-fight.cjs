@@ -60,6 +60,14 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   await p.evaluate(i => { activeId = i.cid; subTab = "encounters"; renderTracker(); }, ids);
   const glance = await p.evaluate(() => document.querySelector(".pg-table tbody tr")?.textContent.replace(/\s+/g, " ") || "");
   check("the Party glance shows Brann's AC, hit points and passive Perception", glance.includes(`Brann`) && glance.includes(`${ids.max}/${ids.max}`) && !/no saved sheet/.test(glance) && glance.includes(String(ids.ac)), glance + " expected " + JSON.stringify(ids));
+  // security: a party member's Concentration save reminder is shown as text, never markup (Standard sheets too)
+  await p.evaluate(i => {
+    const pc = generateCharacter({ seed: "cc1", name: "Mira", cls: "Cleric", level: 5, ed: "2024" }); pcEnsure(pc);
+    pc.conc = { spell: "Bless", since: 1 }; pc.concCheck = '<i class="pwn-cc">x</i>'; PCS.roster.push(pc);
+    const c = Store.get(i.cid); c.party.push({ id: "pt-mira", pcId: pc.id, name: "Mira" }); Store.save(c); renderTracker();
+  }, ids);
+  check("a tampered Concentration save reminder isn't markup in the Party glance", await p.evaluate(() => !document.querySelector(".pg-table .pwn-cc")));
+  await p.evaluate(i => { PCS.roster = PCS.roster.filter(x => x.name !== "Mira"); const c = Store.get(i.cid); c.party = c.party.filter(x => x.id !== "pt-mira"); Store.save(c); renderTracker(); }, ids);
   // the fight window
   await p.evaluate(() => { subTab = "encounters"; renderTracker(); });
   await p.click(`[data-fopen="${ids.eid}"]`); await p.waitForSelector(W);
@@ -72,6 +80,7 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   await p.fill(`${W} [data-pgamt="Brann"]`, "12"); await p.click(`${W} [data-pg="damage"][data-pc="Brann"]`);
   let t = await lastToast(), r = await rec_();
   check("damage: temporary hit points first, then the Concentration save", r.hpCur === ids.max - 7 && r.hpTemp === "" && /Concentration save for Bless: Constitution DC 10/.test(t), `${r.hpCur} ${t}`);
+  check("…and the fight window's save prompt (concCheck) is set", r.concCheck === 10);
   await p.fill(`${W} [data-pgamt="Brann"]`, String(ids.max)); await p.click(`${W} [data-pg="damage"][data-pc="Brann"]`);
   t = await lastToast(); r = await rec_();
   check("…down to 0: Concentration ends, death saves start", r.hpCur === 0 && !r.conc && r.death?.f === 0 && /Down/.test(t), t);

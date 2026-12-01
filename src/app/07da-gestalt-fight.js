@@ -43,7 +43,11 @@ function gbActApply(c, amount, kind) {
   } else {
     const v = Math.max(0, cur - left); c.hpCur = v;
     if (v === 0 && left - cur >= max) { c.death = { s: 0, f: 3, dead: true }; notes.push("Massive damage: dies outright"); }
-    else { if (v > 0 && c.conc && n > 0) notes.push(`Concentration save for ${c.conc.spell}: Constitution DC ${Math.min(30, Math.max(10, Math.floor(n / 2)))}`); notes.push(...gbHpChanged(c, cur, v)); }
+    else {
+      /* the fight window prompts for the save from concCheck, as for any character; temporary hit points still count as damage taken */
+      if (v > 0 && c.conc && n > 0) { c.concCheck = Math.min(30, Math.max(10, Math.floor(n / 2))); notes.push(`Concentration save for ${c.conc.spell}: Constitution DC ${c.concCheck}`); }
+      notes.push(...gbHpChanged(c, cur, v));
+    }
   }
   pcPersist();
   return `${c.name} takes ${n} damage (${gbHpCur(c)}/${max}${Number.isInteger(c.hpTemp) && c.hpTemp ? `, ${c.hpTemp} temp left` : ""}).${notes.length ? " " + notes.join(". ") + "." : ""}`;

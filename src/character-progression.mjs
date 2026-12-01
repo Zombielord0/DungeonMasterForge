@@ -476,6 +476,7 @@ export function gestaltPlayError(character) {
     for (const k of ["action", "bonus", "reaction", "slot", "sneak", "surged", "leveled", "quickened"]) if (turn[k] !== undefined && typeof turn[k] !== "boolean") return "The turn tracker must be a record.";
     for (const k of ["moved", "dash", "extra", "extraUsed", "round"]) if (turn[k] !== undefined && (!Number.isInteger(turn[k]) || turn[k] < 0 || turn[k] > 9999)) return "The turn tracker must be a record.";
   }
+  if (character.concCheck !== undefined && character.concCheck !== "" && (!Number.isInteger(character.concCheck) || character.concCheck < 10 || character.concCheck > 99)) return "The Concentration save reminder must be a DC.";
   const conds = character.conds;
   if (conds !== undefined && (!isRecord(conds) || Object.entries(conds).some(([k, v]) => !/^[a-z]{1,24}$/.test(k) || typeof v !== "boolean"))) return "Conditions must be a list of names.";
   if (character.exh !== undefined && character.exh !== "" && (!Number.isInteger(character.exh) || character.exh < 0 || character.exh > 6)) return "Exhaustion must be a level from 0 to 6.";

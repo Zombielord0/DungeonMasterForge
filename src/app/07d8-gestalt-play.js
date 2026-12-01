@@ -75,7 +75,7 @@ function gbDeathHTML(c) {
 /* hit points hitting 0: Concentration and Rage end (Incapacitated); healing from 0 clears death saves */
 function gbHpChanged(c, before, after) {
   const notes = [];
-  if (after === 0 && before > 0) { if (c.conc) { notes.push(`Concentration on ${c.conc.spell} ends`); delete c.conc; } if (c.gestaltRage) { delete c.gestaltRage; notes.push("Rage ends"); } c.death = { s: 0, f: 0 }; notes.push("Down: make death saves"); }
+  if (after === 0 && before > 0) { if (c.conc) { notes.push(`Concentration on ${c.conc.spell} ends`); delete c.conc; delete c.concCheck; } if (c.gestaltRage) { delete c.gestaltRage; notes.push("Rage ends"); } c.death = { s: 0, f: 0 }; notes.push("Down: make death saves"); }
   if (after > 0 && before === 0) { delete c.death; notes.push("Back up"); }
   return notes;
 }
@@ -140,7 +140,7 @@ function gbCast(c, name, cls, how, meta = "") {
   if (M) gbSetUsed(c, pts.id, gbSpent(c, pts.id, pts.max) + M[2]);
   if (T) c.gestaltTurn = { ...tr.turn, leveled: tr.turn.leveled || sp.l >= 1, quickened: tr.turn.quickened || meta === "quickened" };
   const ended = sp.co && c.conc && c.conc.spell !== name ? c.conc.spell : "";
-  if (sp.co) c.conc = { spell: name, cls };
+  if (sp.co) { c.conc = { spell: name, cls }; delete c.concCheck; }
   let extra = "";
   if (name === "Divine Smite") { const d = gbRoll(1 + level, 8); extra = ` Radiant damage ${d.join(" + ")} = ${d.reduce((a, b) => a + b, 0)} (${1 + level}d8; one more d8 against a Fiend or Undead).`; }
   return `Cast ${name} as ${cls}${how === "ritual" ? " as a ritual" : how === "cantrip" ? "" : how === "free:smite" ? " with Paladin's Smite (no slot)" : how === "pact" ? " with a Pact Magic slot" : ` with a ${gbOrdinal(level)} slot`}${M ? `, ${M[1]}` : ""}.${extra}${ended ? ` Concentration on ${ended} ends.` : ""}`;
@@ -151,7 +151,7 @@ function gbRest(c, kind) {
   const pools = gbPools(c), { used, back } = GP.restRecovery(pools, gbUsed(c), kind), names = back.map(id => (pools.find(p => p.id === id) || {}).name).filter(Boolean);
   c.gestaltUsed = used;
   if (kind === "long") {
-    c.hpCur = gbHpMax(c); c.hpTemp = ""; if (c.conc) { names.push(`Concentration on ${c.conc.spell} ended`); delete c.conc; } delete c.gestaltAfterShort;
+    c.hpCur = gbHpMax(c); c.hpTemp = ""; if (c.conc) { names.push(`Concentration on ${c.conc.spell} ended`); delete c.conc; delete c.concCheck; } delete c.gestaltAfterShort;
     if (Object.keys(gbCreated(c)).length) names.push("created spell slots vanished"); delete c.gestaltCreated; delete c.gestaltRage; delete c.gestaltTurn;
   }
   else { c.gestaltAfterShort = true; if (c.gestaltRage) { delete c.gestaltRage; names.push("Rage ended"); } }
@@ -195,7 +195,7 @@ function gbRecover(c, id, form) {
       if (d.s >= 3) d.stable = true; if (d.f >= 3) d.dead = true;
       c.death = d; done(c, d.dead ? `${c.name} has died.` : d.stable ? `${c.name} is stable.` : ""); return;
     }
-    if (e.target.closest("[data-gbconcend]")) { if (c.conc) { const s = c.conc.spell; delete c.conc; done(c, `Concentration on ${s} ended.`); } return; }
+    if (e.target.closest("[data-gbconcend]")) { if (c.conc) { const s = c.conc.spell; delete c.conc; delete c.concCheck; done(c, `Concentration on ${s} ended.`); } return; }
     if (e.target.closest("[data-gbhd]")) {
       const S = gestaltStats(c), p = gbPools(c).find(x => x.id === "hd"); if (!p || gbSpent(c, "hd", p.max) >= p.max) return;
       const roll = 1 + Math.floor(Math.random() * S.hitDie), heal = Math.max(0, roll + S.mods.con), before = gbHpCur(c);

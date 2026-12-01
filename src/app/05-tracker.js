@@ -1169,7 +1169,7 @@ function partyGlanceHTML(camp) {
       <td><b>${esc(pc.ac)}</b></td>
       <td><div class="hpbar"><span style="width:${pct}%"></span></div>${hp}/${max}${+pc.hpTemp ? ` <span class="muted">+${pc.hpTemp}</span>` : ""}${state ? `<br><span class="warn">${state}</span>` : ""}</td>
       <td>${pc.passive}</td><td>${sgn(pc.init)}</td>
-      <td>${conds.length || exhOf(pc) ? `<span class="warn">${esc([...conds, ...(exhOf(pc) ? [`Exhaustion ${exhOf(pc)}`] : [])].join(", "))}</span>` : `<span class="muted">—</span>`}${pc.conc ? `<br><span class="tag gold">◎ ${esc(pc.conc.spell)}</span>${pc.concCheck ? ` <span class="warn">save DC ${pc.concCheck}</span>` : ""}` : ""}</td>
+      <td>${conds.length || exhOf(pc) ? `<span class="warn">${esc([...conds, ...(exhOf(pc) ? [`Exhaustion ${exhOf(pc)}`] : [])].join(", "))}</span>` : `<span class="muted">—</span>`}${pc.conc ? `<br><span class="tag gold">◎ ${esc(pc.conc.spell)}</span>${+pc.concCheck ? ` <span class="warn">save DC ${esc(+pc.concCheck)}</span>` : ""}` : ""}</td>
       <td><div class="row" style="gap:4px;flex-wrap:nowrap"><input type="number" min="0" data-pgamt="${esc(pc.id)}" placeholder="0" style="width:58px" aria-label="Amount for ${esc(pc.name)}"><button class="btn sm danger" type="button" data-pg="damage" data-pc="${esc(pc.id)}" title="Damage ${esc(pc.name)}">−</button><button class="btn sm" type="button" data-pg="heal" data-pc="${esc(pc.id)}" title="Heal ${esc(pc.name)}">+</button></div></td></tr>`;
   };
   return `<div class="party-glance sec"><div class="sec-h"><h3>Party</h3><span class="sp"></span><span class="muted" style="font-size:13px">Live from each character's sheet · damage applies to temp HP first and asks for concentration saves</span></div>

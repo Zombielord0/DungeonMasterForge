@@ -102,7 +102,7 @@ function gbFontHTML(c) {
       if (gbTurn(c)?.bonus) { toast("You've used your Bonus Action this turn."); return; }
       if (!spend(c, "Barbarian:rage")) { toast("No Rages left: one comes back on a Short Rest, all on a Long Rest."); return; }
       take(c, "bonus");
-      const ended = c.conc ? c.conc.spell : ""; delete c.conc; c.gestaltRage = true;
+      const ended = c.conc ? c.conc.spell : ""; delete c.conc; delete c.concCheck; c.gestaltRage = true;
       done(c, `Raging.${ended ? ` Concentration on ${ended} ends (§10).` : ""} No spells while raging.`); return;
     }
     if (e.target.closest("[data-gbrageend]")) { delete c.gestaltRage; done(c, "Rage ended."); return; }
