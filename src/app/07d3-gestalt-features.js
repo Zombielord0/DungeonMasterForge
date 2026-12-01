@@ -89,12 +89,14 @@ function gbFeatureTagger(c, v, R) {
     const a = GP.featureActivation(text); if (a !== "passive") out.push(`<span class="gb-ftag" data-gbact="${a}">${GB_ACT_LABEL[a]}</span>`);
     const s = GP.featureStacking(name); if (s !== "separate") out.push(`<span class="gb-ftag" data-gbstack="${s}">${esc(GP.STACKING_TEXT[s])}</span>`);
     if (GP.featureHasUses(text) && !counted(name, low)) out.push(`<span class="gb-ftag hand" data-gbhand>count its uses by hand</span>`);
-    return out.length ? ` · ${out.join(" ")}` : "";
+    return out.length ? ` <span class="gb-ftags">${out.join(" ")}</span>` : "";
   };
 }
 function gestaltFeaturesHTML(c, v) {
   const tags = gbFeatureTagger(c, v);
-  const list = rows => `<ul class="plain">${rows.map(f => featLi(f.f, featTagOf(v, f) + tags(f), v, true, f)).join("")}</ul>`;
+  /* the tags go just after the source label "(Fighter lv 2)", which is featLi's first span */
+  const li = f => { const h = featLi(f.f, featTagOf(v, f), v, true, f), t = tags(f); return t ? h.replace("</span>", `</span>${t}`) : h; };
+  const list = rows => `<ul class="plain">${rows.map(li).join("")}</ul>`;
   const tracks = gbTracks(c).map(t => {
     const rows = v.feats.filter(f => f.track === t.id), name = gbSubclassName(t.subclassId), subRows = rows.filter(gbIsSubRow);
     return `<div data-gbfeatures="${esc(t.id)}"><h4 class="gb-group">Class ${esc(t.id)}: ${esc(t.classId)} ${t.level}${name ? ` · ${esc(name)}` : ""}</h4>${list(rows.filter(f => !subRows.includes(f)))}
