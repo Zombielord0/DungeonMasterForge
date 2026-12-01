@@ -28,7 +28,8 @@ const isId = value => typeof value === "string" && value.length > 0 && value ===
 export const isGestalt = character => character?.ruleset === "gestalt";
 
 export function gestaltRecordError(character) {
-  return gestaltTracksError(character) || (isGestalt(character) && character.gestaltBuild !== undefined ? gestaltBuildError(character) : "");
+  return gestaltTracksError(character) || (isGestalt(character) && character.gestaltBuild !== undefined ? gestaltBuildError(character) : "") ||
+    (isGestalt(character) ? gestaltPlayError(character) : "");
 }
 // The record's identity, level and class tracks, without the build: what class levels depend on.
 export function gestaltTracksError(character) {
@@ -446,3 +447,60 @@ export function gestaltLevelTo(character, level, opts = {}) {
   const after = gestaltRecordError(c);
   return after ? { error: after } : { character: c };
 }
+
+// ---- Phase 8: play state, resources and rests (§§2, 4.6, 7.4, 8, 11) ----
+// gestaltUsed: { id: uses spent }. Ids name one pool each, so the same resource can't be counted twice:
+//   "hd" Hit Dice, "channel" Channel Divinity, "slot:std:<level>" the standard pool (Restrained, Balanced),
+//   "slot:<Class>:<level>" a class's own pool (Heroic), "pact" Pact Magic, "<Class>:<key>" a class's own resource,
+//   "other:<key>" species and feats. conc: { spell, cls } — one Concentration effect for the whole character.
+const USED_ID = /^[A-Za-z0-9 :'\u2019_-]{1,80}$/;
+export function gestaltPlayError(character) {
+  const used = character.gestaltUsed;
+  if (used !== undefined) {
+    if (!isRecord(used) || Object.keys(used).length > 200) return "Resource uses must be a list of counts.";
+    for (const [id, n] of Object.entries(used)) if (!USED_ID.test(id) || !Number.isInteger(n) || n < 0 || n > 999) return "Resource uses must be whole numbers from 0.";
+  }
+  const conc = character.conc;
+  if (conc !== undefined && (!isRecord(conc) || typeof conc.spell !== "string" || !conc.spell.trim() || conc.spell.length > 120 ||
+      (conc.cls !== undefined && !coreClasses.has(conc.cls)))) return "Concentration must name one spell.";
+  for (const field of ["hpCur", "hpTemp"]) {
+    const v = character[field];
+    if (v !== undefined && v !== "" && v !== null && (!Number.isInteger(v) || v < -9999 || v > 9999)) return "Hit points must be whole numbers.";
+  }
+  if (character.gestaltAfterShort !== undefined && typeof character.gestaltAfterShort !== "boolean") return "The rest marker must be true or false.";
+  return "";
+}
+// One rest for a list of pools [{ id, max, recharge }]: "long" all back (2024: every Hit Die too), "short" all back on a
+// Short Rest, "short1" one back on a Short Rest, "never" stays spent. Returns { used, back: [ids that recovered] }.
+export function restRecovery(pools, used, kind) {
+  const next = { ...(isRecord(used) ? used : {}) }, back = [];
+  for (const p of pools) {
+    const u = Math.min(p.max, Math.max(0, +next[p.id] || 0));
+    if (!u || p.recharge === "never") continue;
+    const nu = kind === "long" ? 0 : p.recharge === "short" ? 0 : p.recharge === "short1" ? u - 1 : u;
+    if (nu !== u) { next[p.id] = nu; back.push(p.id); }
+  }
+  for (const id of Object.keys(next)) if (!next[id]) delete next[id];
+  return { used: next, back };
+}
+// Arcane Recovery and Natural Recovery (§7.4): expended slots of combined level up to half the class level (rounded up),
+// none of 6th level or higher, never above the pool's maximum. spent: { level: expended }, picks: { level: count }.
+export const slotRecoveryCap = classLevel => Math.ceil(classLevel / 2);
+export function slotRecoveryError(spent, picks, cap) {
+  let total = 0;
+  for (const [l, n] of Object.entries(picks || {})) {
+    const level = +l;
+    if (!Number.isInteger(n) || n < 0) return "Choose whole numbers of slots.";
+    if (!n) continue;
+    if (!Number.isInteger(level) || level < 1 || level > 9) return "Choose slot levels from 1 to 9.";
+    if (level >= 6) return "No slots of 6th level or higher.";
+    if (n > (spent?.[level] || 0)) return `Only ${spent?.[level] || 0} expended ${level}-level slot(s) to recover.`;
+    total += level * n;
+  }
+  if (!total) return "Choose at least one slot.";
+  if (total > cap) return `Up to ${cap} combined slot levels.`;
+  return "";
+}
+// Magical Cunning: up to half the Pact slots (rounded up). Sorcerous Restoration: up to half the Sorcerer level (rounded down).
+export const magicalCunningSlots = pactMax => Math.ceil(pactMax / 2);
+export const sorcerousRestorationPoints = sorcererLevel => Math.floor(sorcererLevel / 2);

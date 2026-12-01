@@ -166,7 +166,7 @@ The Forge form in `src/index.html` uses `src/app/07e-generator.js` for quick cre
 | 6.5 | Resolve feat and ASI eligibility. | Verified | `test/gestalt-level.test.mjs` and `npm run test:gestalt-level`: a new feat level is named in the summary (Fighter 6); feat picks above a lower level are dropped |
 | 6.6 | Update spell slots and preparation limits. | Verified | `npm run test:gestalt-level` and `test/gestalt-level.test.mjs`: slots and each class's cantrip, prepared and spell-level limits before and after; prepared spells above a class's new limit dropped on the way down |
 | 6.7 | Update maximum HP and Hit Dice. | Verified | `test/gestalt-level.test.mjs` and `npm run test:gestalt-level`: hit points and Hit Dice before and after (+9 for a Dwarf Fighter/Rogue 5); a rolled d10 is needed and kept |
-| 6.8 | Update class resources. | In progress | Channel Divinity, Weapon Mastery and other counts recalculate with the level (Phase 4). Tracking uses of class resources comes with resources (Phase 8). |
+| 6.8 | Update class resources. | Verified | Counts recalculate with the level (Phase 4); uses are tracked per pool from Phase 8 (`npm run test:gestalt-play`) |
 | 6.9 | Update Extra Attack and Weapon Mastery. | Verified | `npm run test:gestalt-level`: Extra Attack appears among the new features at 5; attacks per action and the mastery count recalculate from the level (Phase 4 checks) |
 | 6.10 | Preserve existing ability scores and choices. | Verified | `test/gestalt-level.test.mjs` and `npm run test:gestalt-level`: ability scores, Expertise and other choices kept |
 | 6.11 | Preserve inventory, equipment and attunement. | Verified | `test/gestalt-level.test.mjs` and `npm run test:gestalt-level`: inventory and notes kept |
@@ -210,18 +210,18 @@ The Forge form in `src/index.html` uses `src/app/07e-generator.js` for quick cre
 | 8.5 | Implement eligible additional actions. | Pending | – |
 | 8.6 | Restrict Action Surge from using the Magic action. | Pending | – |
 | 8.7 | Enforce the one-spell-slot-per-turn casting rule. | Pending | – |
-| 8.8 | Track Concentration globally per character. | Pending | – |
+| 8.8 | Track Concentration globally per character. | Verified | `npm run test:gestalt-play`: one `conc` for the character; casting Shield of Faith as Paladin ends Bless cast as Cleric; damage asks for the Constitution save; a Long Rest ends it |
 | 8.9 | Apply Rage restrictions on spellcasting. | Pending | – |
 | 8.10 | Apply Rage restrictions on Concentration. | Pending | – |
 | 8.11 | Validate Monk equipment restrictions. | Pending | – |
 | 8.12 | Validate Sneak Attack eligibility. | Pending | – |
 | 8.13 | Apply Divine Smite casting and resource requirements. | Pending | – |
 | 8.14 | Integrate eligible Metamagic interactions. | Pending | – |
-| 8.15 | Support independent resource pools. | Pending | – |
-| 8.16 | Prevent shared-resource duplication. | Pending | – |
-| 8.17 | Update short-rest recovery. | Pending | – |
-| 8.18 | Update long-rest recovery. | Pending | – |
-| 8.19 | Support recovery through individual class features. | Pending | – |
+| 8.15 | Support independent resource pools. | Verified | `npm run test:gestalt-play`: each class's resources stored under its own name (`Paladin:loh`), species and feats under `other:` |
+| 8.16 | Prevent shared-resource duplication. | Verified | `npm run test:gestalt-play`: one Channel Divinity pool, one Hit Dice pool and one standard slot pool, each stored once |
+| 8.17 | Update short-rest recovery. | Verified | `npm run test:gestalt-play` and `test/gestalt-rest.test.mjs`: Short Rest brings back short-rest pools, one use of one-a-Short-Rest pools (Channel Divinity, Second Wind) and Pact Magic; Hit Dice spent to heal |
+| 8.18 | Update long-rest recovery. | Verified | `npm run test:gestalt-play` and `test/gestalt-rest.test.mjs`: Long Rest brings back every pool and all Hit Dice, full hit points, ends Concentration |
+| 8.19 | Support recovery through individual class features. | Verified | `npm run test:gestalt-play` and `test/gestalt-rest.test.mjs`: Arcane Recovery and Natural Recovery after a Short Rest (half the class level in slot levels, none of 6th), Magical Cunning, Sorcerous Restoration |
 | 8.20 | Integrate the Run It encounter system. | Pending | – |
 
 ## Phase 9 — Equipment and magic items

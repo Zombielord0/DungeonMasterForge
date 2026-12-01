@@ -1733,3 +1733,14 @@ html.fight-open{overflow:hidden}
   .gb-subgroup{margin-left:0}
   .gb-sheet .prep-row{flex-wrap:wrap}
 }
+/* Gestalt play controls (07d8-gestalt-play.js, Phase 8) */
+.gb-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:4px 0 2px;font-size:14px}
+.gb-pool{display:inline-flex;align-items:center;gap:4px}
+.gb-pool b{color:var(--gold2);min-width:1.2em;text-align:right}
+.gb-mini{display:inline-flex;align-items:center;gap:5px;font-size:14px;color:var(--muted)}
+.gb-mini input{width:64px}
+.gb-hp input{width:90px}
+.gb-cast{border-top:1px solid var(--line);margin-top:10px;padding-top:6px}
+.gb-pool .icon-btn{border:1px solid #4a4a5e;border-radius:6px;min-width:32px;min-height:32px;margin-left:2px;color:#e3dbcb}
+.gb-pool .icon-btn:disabled{opacity:.35}
+@media (max-width:760px){.gb-pool .icon-btn{min-width:40px;min-height:40px}}

@@ -160,6 +160,7 @@ function gestaltStatsHTML(c, S) {
       <span class="tag gold" data-gbstat="ac" title="${esc(S.ac.parts.map(([l, x]) => `${l} ${x}`).join(" + "))}">AC ${S.ac.value}</span><span class="tag" data-gbstat="speed">Speed ${S.speed.value} ft</span>
       <span class="tag" data-gbstat="init">Initiative ${sgn(S.init.value)}</span><span class="tag" data-gbstat="prof">Proficiency ${sgn(S.prof)}</span>
       <span class="tag">Passive Perception ${S.passive}</span></div>
+    ${gbHpNowHTML(c, S)}
     <p class="hint">HP: ${gbSum(S.hp.parts)}. One Hit Die per level, the larger class's (§2).</p>
     <label class="lbl" style="max-width:520px">Base AC calculation (§4.3: choose one)<select data-gbac>${acChoices}</select></label>
     <p class="hint" data-gbacsrc><b>AC ${S.ac.value}</b> = ${gbSum(S.ac.parts)}.</p><p class="hint">Speed: ${gbSum(S.speed.parts)}. Initiative: ${gbSum(S.init.parts)}.${S.res.length ? ` Resistances: ${esc(S.res.join(", "))}.` : ""}</p>

@@ -31,34 +31,36 @@ function gestaltResources(c) {
   const standIn = o => ({ ed: "2024", multi: [], subclass: null, choices: c.choices || {}, mods: v.mods, scores: v.scores, prof: v.prof, inv: [], race: c.race, sub: c.sub, bg: c.bg, spell: null, hd: v.S.hitDie, asiPicks: {}, used: {}, ...o });
   const cd = GP.sharedChannelDivinity(tracks), cdFrom = tracks.filter(t => GP.channelDivinityUses(t.classId, t.level)).map(t => t.classId);
   const { classes: casters, slots } = gestaltCasting(c), slotText = s => s.map((n, i) => n ? `${gbOrdinal(i + 1).replace(" level", "")} ${n}` : "").filter(Boolean).join(" · ");
-  const shared = [{ key: "hd", name: `Hit Dice (d${v.S.hitDie})`, max: c.characterLevel, recharge: "hd", note: "One pool: one Hit Die per character level, of the larger die (§2)." }];
-  if (cdFrom.length > 1) shared.push({ key: "channel", name: "Channel Divinity", max: cd.uses, recharge: "short1", note: "One pool for both classes' options, the greater number of uses (§4.6)." });
+  const shared = [{ key: "hd", id: "hd", name: `Hit Dice (d${v.S.hitDie})`, max: c.characterLevel, recharge: "hd", note: "One pool: one Hit Die per character level, of the larger die (§2)." }];
+  if (cdFrom.length > 1) shared.push({ key: "channel", id: "channel", name: "Channel Divinity", max: cd.uses, recharge: "short1", note: "One pool for both classes' options, the greater number of uses (§4.6)." });
   /* Restrained and Balanced: one standard pool for every class with Spellcasting (Pact Magic stays apart) */
   const slotCasters = casters.filter(k => k.kind !== "pact").map(k => k.cls), sharedPool = slots.standard.length === 1 && slotCasters.length > 1;
-  if (sharedPool) shared.push({ key: "slots", name: "Spell slots", text: slotText(slots.standard[0].slots), recharge: "long", note: `One pool for ${slotCasters.join(" and ")} spells, from ${slots.standard[0].classes.join(" and ")}'s progression, the better one (§7.1).` });
-  if (casters.length > 1) shared.push({ key: "conc", name: "Concentration", text: "one effect", note: "One Concentration effect at a time, whichever class cast it (§7.4)." });
+  if (sharedPool) shared.push({ key: "slots", kind: "slots", pool: "std", slots: slots.standard[0].slots, name: "Spell slots", text: slotText(slots.standard[0].slots), recharge: "long", note: `One pool for ${slotCasters.join(" and ")} spells, from ${slots.standard[0].classes.join(" and ")}'s progression, the better one (§7.1).` });
+  if (casters.length > 1) shared.push({ key: "conc", kind: "conc", name: "Concentration", text: "one effect", note: "One Concentration effect at a time, whichever class cast it (§7.4)." });
   const classes = tracks.map(t => {
     /* no species on a class stand-in: species resources (Breath Weapon, Draconic Flight…) belong to the species list only */
     const sub = gbSubclassName(t.subclassId) || null, list = run(standIn({ cls: t.classId, level: t.level, subclass: sub, race: "", sub: "", feats: v.feats.filter(f => f.track === t.id), traits: [], bonusFeats: [],
       prepared: granted.filter(p => p.sources.some(s => s.cls === t.classId)).map(p => ({ ...p, sources: p.sources.filter(s => s.cls === t.classId) })) }));
-    if (cdFrom.length === 1 && cdFrom[0] === t.classId) list.unshift({ key: "channel", name: "Channel Divinity", max: cd.uses, recharge: "short1" });
+    if (cdFrom.length === 1 && cdFrom[0] === t.classId) list.unshift({ key: "channel", id: "channel", name: "Channel Divinity", max: cd.uses, recharge: "short1" });
     const own = !sharedPool && slots.standard.find(p => p.classes.includes(t.classId));
-    if (own) list.unshift({ key: "slots", name: "Spell slots", text: slotText(own.slots), recharge: "long", note: slots.standard.length > 1 ? "A separate pool for this class (Heroic, §16)." : "" });
-    if (slots.pact && t.classId === "Warlock") list.unshift({ key: "pact", name: "Pact Magic slots", text: `${slots.pact.n} of ${gbOrdinal(slots.pact.level)}`, recharge: "short", note: `A separate pool${slots.pact.halved ? ", halved (Restrained, §16)" : ""}: it can't become Sorcery Points or standard slots (§8).` });
+    if (own) list.unshift({ key: "slots", kind: "slots", pool: slots.standard.length > 1 ? t.classId : "std", slots: own.slots, name: "Spell slots", text: slotText(own.slots), recharge: "long", note: slots.standard.length > 1 ? "A separate pool for this class (Heroic, §16)." : "" });
+    if (slots.pact && t.classId === "Warlock") list.unshift({ key: "pact", id: "pact", kind: "pact", max: slots.pact.n, level: slots.pact.level, name: "Pact Magic slots", text: `${slots.pact.n} of ${gbOrdinal(slots.pact.level)}`, recharge: "short", note: `A separate pool${slots.pact.halved ? ", halved (Restrained, §16)" : ""}: it can't become Sorcery Points or standard slots (§8).` });
+    list.forEach(r => { if (!r.id && !r.kind) r.id = `${t.classId}:${r.key}`; r.cls = t.classId; });
     return { id: t.id, cls: t.classId, level: t.level, sub, list };
   });
   const other = run(standIn({ cls: "", level: c.characterLevel, feats: v.feats.filter(f => ["species", "bg", "feat"].includes(f.track)), traits: v.traits, bonusFeats: v.bonusFeats, prepared: granted.filter(p => p.sources.every(s => !isClass(s))) }));
+  other.forEach(r => { r.id = `other:${r.key}`; });
   return { shared, classes, other };
 }
 function gestaltResourcesHTML(c) {
   const R = gestaltResources(c);
-  const li = r => `<li data-gbres="${esc(r.key)}"><b>${esc(r.name)}: ${r.text ? esc(r.text) : r.max === Infinity ? "unlimited" : +r.max}</b>${GB_RECHARGE[r.recharge] ? ` <small class="muted">· ${esc(GB_RECHARGE[r.recharge])}</small>` : ""}${r.note ? `<div class="ft-desc">${esc(r.note)}</div>` : ""}</li>`;
+  const li = r => `<li data-gbres="${esc(r.key)}"><b>${esc(r.name)}: ${r.text ? esc(r.text) : r.max === Infinity ? "unlimited" : +r.max}</b>${GB_RECHARGE[r.recharge] ? ` <small class="muted">· ${esc(GB_RECHARGE[r.recharge])}</small>` : ""}${r.note ? `<div class="ft-desc">${esc(r.note)}</div>` : ""}${gbResControls(c, r)}</li>`;
   const group = (title, list, attr) => list.length ? `<div ${attr}><h4 class="gb-group">${esc(title)}</h4><ul class="plain">${list.map(li).join("")}</ul></div>` : "";
-  return `<div class="sec" id="sec-gbres"><div class="sec-h"><h3>Resources</h3></div>
+  return `<div class="sec" id="sec-gbres"><div class="sec-h"><h3>Resources</h3><span class="sp"></span><button class="btn sm" type="button" data-gbrest="short">☕ Short Rest</button><button class="btn sm" type="button" data-gbrest="long">⛺ Long Rest</button></div>
     ${group("Shared by both classes", R.shared, `data-gbresgroup="shared"`)}
     ${R.classes.map(k => group(`${k.cls} ${k.level}${k.sub ? ` · ${k.sub}` : ""}: its own`, k.list, `data-gbresgroup="${esc(k.cls)}"`) || `<div data-gbresgroup="${esc(k.cls)}"><h4 class="gb-group">${esc(k.cls)} ${k.level}: its own</h4><p class="muted">No limited-use resources yet.</p></div>`).join("")}
     ${group("Species and feats", R.other, `data-gbresgroup="other"`)}
-    <p class="hint">Each class keeps its own resources and recovers them by its own rules; a pool both classes share is counted once (§§4.6, 7, 8). Marking uses and resting arrive with the combat update.</p></div>`;
+    <p class="hint">Each class keeps its own resources and recovers them by its own rules; a pool both classes share is counted once (§§4.6, 7, 8). Rests follow the normal rules (§11).</p></div>`;
 }
 
 /* ---- the spell rules window (7.14): prepared and granted spells ---- */
@@ -72,7 +74,7 @@ function gbSpellRef(c, name, trigger) {
     ${casters.length ? `<p data-gbspellas>${casters.map(k => `<b>As ${esc(k.cls)}:</b> save DC ${k.dc}, spell attack ${sgn(k.atk)} (${esc(AB_FULL[k.ab])})`).join("<br>")}</p>` : ""}
     ${grant ? `<p class="hint">${preparedGrantBadge(grant)}</p>` : ""}${!casters.length && grant ? `<p class="hint">Cast with the spellcasting ability its species trait or feat names.</p>` : ""}
     <div class="sp-stats">${stats.map(([k, x]) => `<div><span>${esc(k)}</span>${esc(x)}</div>`).join("")}</div>
-    <div class="spell-desc">${spFormat(sp.d || "")}</div>${casters.length > 1 ? `<p class="hint">Prepared by both classes: choose which one casts it before resolving it (§7.3).</p>` : ""}</div>`, trigger);
+    <div class="spell-desc">${spFormat(sp.d || "")}</div>${casters.length > 1 ? `<p class="hint">Prepared by both classes: choose which one casts it before resolving it (§7.3).</p>` : ""}${gbCastHTML(c, sp, casters)}</div>`, trigger);
 }
 /* every spell on the sheet, prepared and granted, for the spell cards */
 function gbSheetSpells(c) {

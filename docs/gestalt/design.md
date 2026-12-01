@@ -143,6 +143,15 @@ Not yet: magic item spells (Phase 9); using slots, casting, Concentration and re
 
 Not yet: magic item abilities (7.12) wait for the inventory (Phase 9).
 
+## Phase 8 play (part 1)
+
+`src/app/07d8-gestalt-play.js` makes the Resources section playable; the rules are in `src/character-progression.mjs`.
+
+- **Uses:** `c.gestaltUsed` is `{ id: uses spent }`, one id per pool so nothing is counted twice: `hd`, `channel`, `slot:std:<level>` (the Restrained and Balanced pool, or the only caster's), `slot:<Class>:<level>` (Heroic), `pact`, `<Class>:<key>` (a class's own resource, `<key>` from `pcResources`), `other:<key>` (species and feats). `gestaltPlayError` checks it, with `conc`, `hpCur`, `hpTemp` and `gestaltAfterShort`, for the browser and the campaign API.
+- **Rests (§11):** `restRecovery(pools, used, kind)`: a Long Rest brings everything back (2024: all Hit Dice) and full hit points, and ends Concentration; a Short Rest brings back Short Rest pools, Pact Magic, and one use of one-a-Short-Rest pools. Hit Dice are spent to heal (larger die + CON) at any time.
+- **Recovery features (§7.4):** Arcane Recovery and Natural Recovery after a Short Rest (`gestaltAfterShort`), up to half the class level in slot levels, none of 6th level or higher, in the class's own pool or the shared one (`slotRecoveryError`); Magical Cunning (half the Pact slots, rounded up); Sorcerous Restoration after a Short Rest (half the Sorcerer level). Each is once per Long Rest.
+- **Casting:** the spell window's Cast as <class> spends a slot of the spell's level or higher from the class's pool, or a Pact Magic slot (§8: either pool casts either class's eligible spells; Heroic's other standard pool stays an open decision), or none for cantrips and rituals. A Concentration spell replaces `c.conc = { spell, cls }`, one for the character; lowering current hit points while concentrating names the Constitution save.
+
 ## Rules decisions for later phases
 
 | Decision | Resolve before implementing |
