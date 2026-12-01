@@ -84,73 +84,410 @@ const PC_RACES = {
 };
 Object.assign(RACE_DESC, { Aasimar: "Touched by the heavens: healing hands and a radiant transformation.", Goliath: "Giant-blooded: a giant's boon, and grows Large in battle.", Orc: "Relentless and tireless: bursts of speed, hard to put down." });
 // 2014 sourcebook lineages. Keep a separate trait description for each lineage.
+const ELEMENTAL_EVIL_GENASI = "species-print:book-eepc-genasi";
 const BOOK_LINEAGES_2014 = {
   Dwarf: [
-    ["Duergar", "scag", { str: 1 }, "120 ft darkvision, advantage against illusions and against being charmed or paralyzed, and sunlight sensitivity. Gain Enlarge on yourself at level 3 and Invisibility on yourself at level 5."],
-    ["Mark of Warding", "erlw", { int: 1 }, "Add 1d4 to Investigation checks and thieves’ tools checks. Gain Alarm and Mage Armor, and Arcane Lock at level 3. The mark expands your class spell list if you can cast spells."]
+    ["Duergar", "scag", { str: 1 }, "See in the dark out to 120 ft and speak Undercommon in addition to Common and Dwarvish. Resist poison damage and roll saving throws with advantage against poison, illusions, charm, and paralysis. At level 3, cast Enlarge/Reduce on yourself using Enlarge. At level 5, cast Invisibility on yourself. Each cast uses Intelligence, waives materials, and recovers after a long rest. Direct sunlight prevents you from starting either cast. Attacks and visual Perception checks have disadvantage if you or what you are targeting is in direct sunlight.", { languages: ["Undercommon"] }],
+    ["Mark of Warding", "erlw", { int: 1 }, "Add 1d4 to Investigation checks and thieves’ tools checks. Cast Alarm and Mage Armor once each per long rest; at character level 3 add Arcane Lock with its own use. Intelligence governs these innate casts, which require no material components. Spells of the Mark expands each Spellcasting or Pact Magic class list, not automatically prepared spells."]
   ],
   Elf: [
-    ["Eladrin", "mtf", { cha: 1 }, "Fey Step teleports you up to 30 ft as a bonus action once per short or long rest. Choose a season. Starting at level 3, your season determines an additional effect."],
-    ["Sea Elf", "mtf", { con: 1 }, "Swim 30 ft, breathe air and water, and communicate simple ideas to creatures with a swimming speed. Gain Aquan and training with spear, trident, light crossbow, and net."],
-    ["Shadar-kai", "mtf", { con: 1 }, "Resist necrotic damage. Teleport 30 ft as a bonus action once per long rest. From level 3, gain resistance to all damage briefly after teleporting."],
-    ["Mark of Shadow", "erlw", { cha: 1 }, "Add 1d4 to Performance and Stealth checks. Learn Minor Illusion and gain Invisibility at level 3. The mark expands your class spell list if you can cast spells."]
+    ["Eladrin", "mtf", { cha: 1 }, "Use Fey Step as a bonus action to teleport up to 30 ft to a visible vacant space once per short or long rest. Choose an initial season and optionally change it after a long rest. Starting at level 3, Autumn can charm up to two visible creatures within 10 ft of arrival. Winter can frighten one visible creature within 5 ft of departure. Both use a Wisdom save against 8 + proficiency bonus + Charisma modifier. Autumn lasts 1 minute or until you or an ally damages the creature. Winter lasts through the end of your next turn. Spring can send a willing creature you touch within 5 ft in your place. Summer deals fire damage equal to your Charisma modifier (minimum 1) to chosen visible creatures within 5 ft of arrival."],
+    ["Sea Elf", "mtf", { con: 1 }, "Child of the Sea gives you a 30 ft swimming speed and lets you breathe air or water. With Friend of the Sea, you can use sounds and gestures to convey simple ideas to beasts with an innate swimming speed. You know Aquan and are proficient with spears, tridents, light crossbows, and nets."],
+    ["Shadar-kai", "mtf", { con: 1 }, "You resist necrotic damage. Use Blessing of the Raven Queen as a bonus action to teleport up to 30 ft to a visible vacant space once per long rest. From level 3, the teleport makes you look ghostly and grants resistance to every damage type until your next turn begins."],
+    ["Mark of Shadow", "erlw", { cha: 1 }, "Add 1d4 to Performance and Stealth checks. Know Minor Illusion; from character level 3, cast Invisibility once per long rest. Charisma governs these innate spells. Spells of the Mark adds options to each Spellcasting or Pact Magic class list."]
   ],
   Gnome: [
-    ["Deep Gnome", "scag", { dex: 1 }, "See in darkness out to 120 ft. Gain advantage on Dexterity (Stealth) checks to hide in rocky terrain and learn Undercommon."],
-    ["Mark of Scribing", "erlw", { cha: 1 }, "Add 1d4 to History checks and calligrapher’s supplies checks. Gain Message, Comprehend Languages, and Magic Mouth at level 3. The mark expands your class spell list if you can cast spells."]
+    ["Deep Gnome", "scag", { dex: 1 }, "Your darkvision reaches 120 ft. Stone Camouflage grants advantage on Dexterity (Stealth) checks to hide in rocky terrain. You know Undercommon alongside Common and Gnomish.", { languages: ["Undercommon"] }],
+    ["Mark of Scribing", "erlw", { cha: 1 }, "Add 1d4 to History checks and calligrapher’s supplies checks. Know Message and cast Comprehend Languages once per long rest. At character level 3, add one Magic Mouth cast per long rest. Intelligence governs the innate spells. Spells of the Mark adds options to each Spellcasting or Pact Magic class list."]
   ],
   Halfling: [
-    ["Ghostwise Halfling", "scag", { wis: 1 }, "Speak telepathically to one creature within 30 ft at a time if it shares a language with you."],
-    ["Mark of Healing", "erlw", { wis: 1 }, "Add 1d4 to Medicine and herbalism kit checks. Gain Cure Wounds and gain Lesser Restoration at level 3. The mark expands your class spell list if you can cast spells."],
-    ["Mark of Hospitality", "erlw", { cha: 1 }, "Add 1d4 to Persuasion, brewer’s supplies, and cook’s utensils checks. Gain Prestidigitation, Purify Food and Drink, and Unseen Servant. The mark expands your class spell list if you can cast spells."]
+    ["Ghostwise Halfling", "scag", { wis: 1 }, "Silent Speech lets you speak telepathically to one creature within 30 ft at a time. The creature understands your message if you share a language."],
+    ["Mark of Healing", "erlw", { wis: 1 }, "Add 1d4 to Medicine and herbalism kit checks. Cast Cure Wounds once per long rest; at character level 3 add a separate Lesser Restoration cast per long rest. Wisdom governs these innate spells. Spells of the Mark expands each Spellcasting or Pact Magic class list."],
+    ["Mark of Hospitality", "erlw", { cha: 1 }, "Add 1d4 to Persuasion, brewer’s supplies, and cook’s utensils checks. Know Prestidigitation and cast Purify Food and Drink and Unseen Servant once each per long rest. Charisma governs the innate spells. Spells of the Mark expands each Spellcasting or Pact Magic class list."]
   ]
 };
 Object.assign(PC_RACES["2014"], {
-  Aasimar: { src: "vgm", asi: { cha: 2 }, speed: 30, term: "Subrace", subs: {}, traits: ["Darkvision 60 ft", "Celestial Resistance (2014)", "Healing Hands (2014)", "Light Bearer (2014)"] },
-  Gith: { src: "mtf", asi: { int: 1 }, speed: 30, term: "Subrace", subs: {}, traits: [] },
+  Aasimar: { src: "vgm", asi: { cha: 2 }, speed: 30, term: "Subrace", subs: {}, languages:["Celestial"], traits: ["Darkvision 60 ft", "Celestial Resistance (2014)", "Healing Hands (2014)", "Light Bearer (2014)"] },
+  Gith: { src: "mtf", asi: { int: 1 }, speed: 30, term: "Subrace", subs: {}, traits: [], languages:["Gith"] },
   Genasi: { src: "mpmm", asi: {}, speed: 30, term: "Elemental lineage", subs: {}, traits: ["Darkvision 60 ft"] },
+  [ELEMENTAL_EVIL_GENASI]: { name: "Genasi", printingLabel: "Genasi (Elemental Evil)", src: "eepc", asi: { con: 2 },
+    speed: 30, sizes: ["Medium"], term: "Elemental lineage", subs: {}, languages: ["Primordial"], traits: ["Genasi lifespan and alignment"] },
   Shifter: { src: "erlw", asi: {}, speed: 30, term: "Subrace", subs: {}, traits: ["Darkvision 60 ft", "Shifting (Eberron)"] }
 });
 Object.assign(BOOK_LINEAGES_2014, {
   Aasimar: [
-    ["Protector Aasimar", "vgm", { wis: 1 }, "From level 3, use an action once per long rest to fly for 1 minute and deal extra radiant damage equal to your level once per turn."],
-    ["Scourge Aasimar", "vgm", { con: 1 }, "From level 3, use an action once per long rest to radiate damaging light for 1 minute. Nearby creatures and you take radiant damage, and you can add radiant damage to a target once per turn."],
-    ["Fallen Aasimar", "vgm", { str: 1 }, "From level 3, use an action once per long rest to manifest a frightening shroud for 1 minute and deal extra necrotic damage once per turn."]
+    ["Protector Aasimar", "vgm", { wis: 1 }, "From level 3, use an action once per long rest to gain a 30 ft flying speed for 1 minute and deal extra radiant damage equal to your level once on each of your turns. End it early as a bonus action."],
+    ["Scourge Aasimar", "vgm", { con: 1 }, "From level 3, use an action once per long rest to radiate damaging light for 1 minute. At the end of each of your turns, you and creatures within 10 ft take radiant damage equal to half your level rounded up. Once on each of your turns, add radiant damage equal to your level to a target damaged by your attack or spell. End it early as a bonus action."],
+    ["Fallen Aasimar", "vgm", { str: 1 }, "From level 3, use an action once per long rest to transform for 1 minute. Other creatures within 10 ft that can see you make a Charisma save against DC 8 + proficiency bonus + Charisma modifier or become frightened of you until your next turn ends. Once on each of your turns, add necrotic damage equal to your level to a target damaged by your attack or spell. End it early as a bonus action."]
   ],
   Gith: [
-    ["Githyanki", "mtf", { str: 2 }, "Gain light and medium armor and training with shortswords, longswords, and greatswords. Choose one skill or tool and a language. Gain invisible Mage Hand, Jump at level 3, and Misty Step at level 5."],
-    ["Githzerai", "mtf", { wis: 2 }, "Gain advantage against being charmed or frightened. Gain invisible Mage Hand, Shield at level 3, and Detect Thoughts at level 5."]
+    ["Githyanki", "mtf", { str: 2 }, "Gain light and medium armor and training with shortswords, longswords, and greatswords. Choose one skill or tool and a language. Cast invisible Mage Hand with Intelligence. From levels 3 and 5, you can respectively cast Jump and Misty Step once each per long rest. These psionics require no components."],
+    ["Githzerai", "mtf", { wis: 2 }, "Gain advantage against being charmed or frightened. Cast invisible Mage Hand with Wisdom. From levels 3 and 5, you can respectively cast Shield and Detect Thoughts once each per long rest. These psionics require no components."]
   ],
   Genasi: [
-    ["Air Genasi", "mpmm", {}, "Choose Intelligence, Wisdom, or Charisma as your innate spellcasting ability. Walk 35 ft, resist lightning, and hold your breath indefinitely while conscious. Learn Shocking Grasp. Gain Feather Fall at level 3 and Levitate at level 5."],
-    ["Earth Genasi", "mpmm", {}, "Choose Intelligence, Wisdom, or Charisma as your innate spellcasting ability. Ignore difficult terrain from ground or floors. Learn Blade Ward and cast it as a bonus action a limited number of times. Gain Pass without Trace at level 5."],
-    ["Fire Genasi", "mpmm", {}, "Choose Intelligence, Wisdom, or Charisma as your innate spellcasting ability. Resist fire and learn Produce Flame. Gain Burning Hands at level 3 and Flame Blade at level 5."],
-    ["Water Genasi", "mpmm", {}, "Choose Intelligence, Wisdom, or Charisma as your innate spellcasting ability. Swim at walking speed, breathe air and water, and resist acid. Learn Acid Splash. Gain Create or Destroy Water at level 3 and Water Walk at level 5."]
+    ["Air Genasi", "mpmm", {}, "Walk 35 ft, resist lightning, and hold your breath indefinitely while you aren't incapacitated. Mingle with the Wind gives Shocking Grasp and unlocks Feather Fall at level 3 and Levitate at level 5. Each unlocked spell is free once per long rest without its material component, and can also use spell slots. Choose Intelligence, Wisdom, or Charisma for these spells."],
+    ["Earth Genasi", "mpmm", {}, "Earth Walk lets you use walking speed across difficult terrain on the ground or a floor at normal movement cost. Merge with Stone teaches Blade Ward, with proficiency-bonus uses of bonus-action casting per long rest in addition to normal casting. At level 5 you can cast Pass without Trace once per long rest without a slot or material component, or spend a spell slot of level 2 or higher. Choose Intelligence, Wisdom, or Charisma for these spells."],
+    ["Fire Genasi", "mpmm", {}, "You resist fire. Reach to the Blaze teaches Produce Flame and unlocks Burning Hands at level 3 and Flame Blade at level 5. Cast each unlocked spell once per long rest without a slot, or use spell slots. The free Flame Blade cast waives its material component. Choose Intelligence, Wisdom, or Charisma for these spells."],
+    ["Water Genasi", "mpmm", {}, "Your swim speed equals your walking speed. You can breathe air or water and resist acid. Call to the Wave teaches Acid Splash and unlocks Create or Destroy Water at level 3 and Water Walk at level 5. Cast each unlocked spell once per long rest without a slot, or use spell slots. The free Water Walk cast waives its material component. Choose Intelligence, Wisdom, or Charisma for these spells."]
+  ],
+  [ELEMENTAL_EVIL_GENASI]: [
+    ["Air Genasi", "eepc", { dex: 1 }, "Unending Breath lets you hold your breath indefinitely while you aren't incapacitated. Mingle with the Wind lets you use Constitution to cast Levitate once per long rest, with its material component waived.", { traits: ["Mingle with the Wind"] }],
+    ["Earth Genasi", "eepc", { str: 1 }, "Earth Walk removes the extra movement cost of difficult terrain made of earth or stone. Merge with Stone lets you use Constitution to cast Pass without Trace once per long rest, with its material component waived.", { traits: ["Merge with Stone"] }],
+    ["Fire Genasi", "eepc", { int: 1 }, "You resist fire damage and have 60 ft of darkvision that shows darkness in red tones. Reach to the Blaze teaches Produce Flame. At level 3, you can cast Burning Hands as a 1st-level spell once per long rest. Both spells use Constitution.", { traits: ["Fire Genasi", "Darkvision 60 ft"], darkvisionTint: "red tones" }],
+    ["Water Genasi", "eepc", { wis: 1 }, "You resist acid damage, breathe air or water, and have a 30 ft swimming speed. Call to the Wave teaches Shape Water. At level 3, you can cast Create or Destroy Water as a 2nd-level spell once per long rest. Both spells use Constitution.", { swim: 30 }]
   ],
   Shifter: [
     ["Beasthide Shifter", "erlw", { con: 2, str: 1 }, "Gain Athletics proficiency. While shifted, gain an extra 1d6 temporary HP and +1 AC."],
     ["Longtooth Shifter", "erlw", { str: 2, dex: 1 }, "Gain Intimidation proficiency. While shifted, you can bite as a bonus action for 1d6 + Strength modifier piercing damage."],
-    ["Swiftstride Shifter", "erlw", { dex: 2, cha: 1 }, "Gain Acrobatics proficiency. While shifted, gain 10 ft speed and can use your reaction to move away without opportunity attacks when an enemy ends its turn nearby."],
-    ["Wildhunt Shifter", "erlw", { wis: 2, dex: 1 }, "Gain Survival proficiency. While shifted, gain advantage on Wisdom checks and prevent nearby creatures from making attacks against you with advantage unless you are incapacitated."]
+    ["Swiftstride Shifter", "erlw", { dex: 2, cha: 1 }, "Gain Acrobatics proficiency. While shifted, gain 10 ft speed and can use your reaction to move away without opportunity attacks when any creature ends its turn within 5 ft. You can move up to 10 ft."],
+    ["Wildhunt Shifter", "erlw", { wis: 2, dex: 1 }, "Gain Survival proficiency. While shifted, gain advantage on Wisdom checks and prevent creatures within 30 ft from gaining advantage on attacks against you unless you are incapacitated."]
   ]
 });
+const EBERRON_SHIFTING = "Shifting (Eberron)";
+const EBERRON_SHIFTER_SKILLS = {
+  "Beasthide Shifter":"Athletics", "Longtooth Shifter":"Intimidation",
+  "Swiftstride Shifter":"Acrobatics", "Wildhunt Shifter":"Survival"
+};
+const ELADRIN_SEASONS = ["Autumn", "Winter", "Spring", "Summer"];
+const RAVEN_QUEEN_BLESSING = "Blessing of the Raven Queen";
 const BOOK_LINEAGE_TRAITS = {
+  "Genasi lifespan and alignment": "Genasi reach adulthood in their late teens and can live up to 120 years. They often favor a neutral alignment.",
+  "Dwarven Combat Training":"You are proficient with the battleaxe, handaxe, light hammer, and warhammer.",
+  "Dwarven Tool Proficiency":"Choose proficiency with one of smith's tools, brewer's supplies, or mason's tools.",
   "Celestial Resistance (2014)": "You resist necrotic and radiant damage.",
   "Healing Hands (2014)": "As an action once per long rest, touch a creature and restore hit points equal to your level.",
   "Light Bearer (2014)": "You know the Light cantrip. Charisma is your spellcasting ability for it.",
-  "Shifting (Eberron)": "Once per short or long rest, use a bonus action to shift for up to one minute and gain temporary hit points equal to your level plus Constitution modifier."
+  "Shifting (Eberron)": "Once per short or long rest, use a bonus action to shift for up to one minute and gain temporary hit points equal to your level plus your Constitution modifier (minimum 1). End early as a bonus action."
 };
+const darkvisionRange=trait=>+(/\bdarkvision (\d+) ft\b/i.exec(trait)?.[1]||0);
 for (const [race, lineages] of Object.entries(BOOK_LINEAGES_2014)) {
-  for (const [name, src, asi, d] of lineages) {
+  for (const [name, src, asi, d, options] of lineages) {
     PC_RACES["2014"][race].subs[name] = {
       src, asi, d, traits: [name],
-      ...(name === "Air Genasi" ? { speed: 35 } : {}),
+      ...(race === "Genasi" && name === "Air Genasi" ? { speed: 35 } : {}),
+      ...(name === "Sea Elf" ? { swim: 30, languages: ["Aquan"] } : {}),
+      ...(race === "Genasi" && name === "Water Genasi" ? { swim: "speed" } : {}),
       ...(race === "Genasi" ? { flexible: true } : {}),
-      ...(["Duergar", "Deep Gnome"].includes(name) ? { replace: { "Darkvision 60 ft": "Superior Darkvision 120 ft" } } : {})
+      ...(["Duergar", "Deep Gnome"].includes(name) ? { replace: { "Darkvision 60 ft": "Superior Darkvision 120 ft" } } : {}),
+      ...options
     };
   }
 }
+// ERLW (2019), dragonmark variants replace the specified base traits rather than stack with them.
+const FINDING_VARIANT={src:"erlw",asiOverride:{wis:2,con:1},plus1Override:0,extraSkillsOverride:0,skillsOverride:[],
+  traitsOverride:["Darkvision 60 ft"],traits:["Mark of Finding"],languagesOverride:["Common","Goblin"],languagePicks:0,
+  d:"Perception and Survival checks gain 1d4. Cast Hunter's Mark once per long rest; from character level 3, also cast Locate Object with its own daily use. These innate spells use Wisdom. Learn Common and Goblin. The mark extends spellcasting class lists."};
+Object.assign(PC_RACES["2014"].Human.subs,{
+  "Mark of Finding":{...FINDING_VARIANT},
+  "Mark of Sentinel":{src:"erlw",asiOverride:{con:2,wis:1},plus1Override:0,traitsOverride:[],traits:["Mark of Sentinel"],languagePicks:1,
+    d:"Insight and Perception checks gain 1d4. Cast Shield using Wisdom once per long rest. Vigilant Guardian uses your reaction when a visible creature within 5 ft is hit: exchange positions and take the hit instead; once per long rest. The mark extends spellcasting class lists."}
+});
+PC_RACES["2014"]["Half-Orc"].term="Variant";
+PC_RACES["2014"]["Half-Orc"].subs={
+  "Standard Half-Orc":{label:"Half-Orc",d:"Original Player's Handbook traits."},
+  "Mark of Finding":{...FINDING_VARIANT}
+};
+PC_RACES["2014"]["Half-Elf"].term="Variant";
+PC_RACES["2014"]["Half-Elf"].subs={
+  "Standard Half-Elf":{label:"Half-Elf",d:"Original Player's Handbook traits."},
+  "Mark of Storm":{src:"erlw",asiOverride:{cha:2,dex:1},plus1Override:0,extraSkillsOverride:0,
+    traitsOverride:["Darkvision 60 ft","Fey Ancestry"],traits:["Mark of Storm"],
+    d:"Acrobatics and navigator's tools checks gain 1d4. Resist lightning damage. Know Gust; from character level 3, cast Gust of Wind once per long rest using Charisma. Keep normal half-elf languages, darkvision and Fey Ancestry. The mark extends spellcasting class lists."}
+};
+// Legacy dragonmarks with a fixed +2 and a player-selected +1 to a different score.
+function legacyMarkVariant(ability,d,extra={}){
+  return {src:"erlw",asiOverride:{[ability]:2},plus1Override:0,extraSkillsOverride:0,markPlus1:ability,traitsOverride:[],languagePicks:1,d,...extra};
+}
+Object.assign(PC_RACES["2014"].Human.subs,{
+  "Mark of Handling":legacyMarkVariant("wis","Add 1d4 to Animal Handling and Nature checks with their normal abilities. Cast Animal Friendship and Speak with Animals using Wisdom, each once per long rest without materials. From level 3 the two spells can also affect monstrosities with Intelligence 3 or less; confirm eligible targets. Expand your class spell lists.",{traits:["Mark of Handling"]}),
+  "Mark of Making":legacyMarkVariant("int","Add 1d4 to Intelligence (Arcana) and checks using artisan's tools. Choose one artisan's tool proficiency. Learn Mending; cast Magic Weapon with Intelligence once per long rest, lasting 1 hour without concentration for that cast. Expand your class spell lists.",{traits:["Mark of Making"]}),
+  "Mark of Passage":legacyMarkVariant("dex","Walking speed is 35 ft. Add 1d4 to Dexterity (Acrobatics) and checks operating or maintaining land vehicles. Cast Misty Step using Dexterity once per long rest. Expand your class spell lists.",{speed:35,traits:["Mark of Passage"]})
+});
+PC_RACES["2014"]["Half-Elf"].subs["Mark of Detection"]=legacyMarkVariant("wis","Keep half-elf darkvision, Fey Ancestry and languages, replacing Skill Versatility. Add 1d4 to Intelligence (Investigation) and Wisdom (Insight). Cast Detect Magic and Detect Poison and Disease, adding See Invisibility at level 3; each has one use per long rest, using Wisdom and requiring no materials. Expand your class spell lists.",{traitsOverride:["Darkvision 60 ft","Fey Ancestry"],traits:["Mark of Detection"]});
+function legacyMarkPlus1(ed,race,sub){
+  return ed==="2014"?PC_RACES[ed]?.[race]?.subs?.[sub]?.markPlus1||"":"";
+}
 const edOf = c => (c && c.ed) || "2014";
+const isLegacyGith=(c,lineage)=>edOf(c)==="2014"&&c.race==="Gith"&&c.sub===lineage;
+const isTomeElf=(c,lineage)=>edOf(c)==="2014"&&c.race==="Elf"&&c.sub===lineage&&PC_RACES["2014"].Elf.subs[lineage]?.src==="mtf";
+const isMultiverseGenasi=c=>edOf(c)==="2014"&&c.race==="Genasi"&&PC_RACES["2014"].Genasi.subs[c.sub]?.src==="mpmm";
+const isScagLineage=(c,race,sub)=>edOf(c)==="2014"&&c.race===race&&c.sub===sub&&PC_RACES["2014"][race]?.subs?.[sub]?.src==="scag";
+const humanSpeciesFeatEligible=(ed,race,sub)=>race==="Human"&&(ed==="2024"||ed==="2014"&&sub==="Variant Human");
+const humanSpeciesSkillEligible=humanSpeciesFeatEligible;
+function legacyHalfElfSkillsEligible(ed,race,sub){
+  return ed==="2014"&&race==="Half-Elf"&&raceInfo(ed,race,sub).traits.includes("Skill Versatility")&&raceInfo(ed,race,sub).extraSkills===2;
+}
+// Only core elf printings use this shortened-rest label. Other printings may have distinct rules.
+function coreElfTrance(c){
+  return ["2014","2024"].includes(edOf(c))&&c.race==="Elf"&&[null,undefined,"","none","High Elf","Wood Elf","Drow"].includes(c.sub)&&raceInfo(edOf(c),c.race,c.sub).traits.includes("Trance");
+}
+function tomeDormancyEligible(c){return tomeSpeciesTrait(c,"darakhul","Undead Vitality")||tomeSpeciesTrait(c,"gearforged","Construct Vitality");}
+function tomeDormant(c){return tomeDormancyEligible(c)&&!!c.tomeDormant&&!c.death?.dead;}
+function everlastingSpecies(c){return revisedRavenloftSpecies(c,"reborn")||azerothSpecies(c,"forsaken");}
+function coreLongRestHours(c){return coreElfTrance(c)||everlastingSpecies(c)?4:revisedEberronSpecies(c,"warforged")||azerothSpecies(c,"mechagnome")||tomeDormancyEligible(c)?6:8;}
+const LEGACY_MARK_CHECKS={
+  "Mark of Warding":{feature:"Warder’s Intuition",skills:["Investigation"],tools:["Thieves' tools"]},
+  "Mark of Shadow":{feature:"Cunning Intuition",skills:["Performance","Stealth"],tools:[]},
+  "Mark of Scribing":{feature:"Gifted Scribe",skills:["History"],tools:["Calligrapher's supplies"]},
+  "Mark of Healing":{feature:"Medical Intuition",skills:["Medicine"],tools:["Herbalism kit"]},
+  "Mark of Hospitality":{feature:"Ever Hospitable",skills:["Persuasion"],tools:["Brewer's supplies","Cook's utensils"]},
+  "Mark of Finding":{feature:"Hunter's Intuition",skills:["Perception","Survival"],tools:[]},
+  "Mark of Sentinel":{feature:"Sentinel's Intuition",skills:["Insight","Perception"],tools:[]},
+  "Mark of Storm":{feature:"Windwright's Intuition",skills:["Acrobatics"],tools:["Navigator's tools"]},
+  "Mark of Detection":{feature:"Deductive Intuition",skills:["Investigation","Insight"],tools:[]},
+  "Mark of Handling":{feature:"Wild Intuition",skills:["Animal Handling","Nature"],tools:[]},
+  "Mark of Making":{feature:"Artisan's Intuition",skills:["Arcana"],get tools(){return ARTISAN;}},
+  "Mark of Passage":{feature:"Intuitive Motion",skills:["Acrobatics"],tools:["Land vehicles"]}
+};
+function legacyMarkChecks(c){
+  return edOf(c)==="2014"&&PC_RACES["2014"][c.race]?.subs?.[c.sub]?.src==="erlw"&&Object.hasOwn(LEGACY_MARK_CHECKS,c.sub)?LEGACY_MARK_CHECKS[c.sub]:null;
+}
+// ERLW 2019: expanded lists are class selection eligibility, never innate grants.
+const LEGACY_MARK_SPELLS={
+  "Mark of Warding":[["Alarm","Armor of Agathys"],["Arcane Lock","Knock"],["Glyph of Warding","Magic Circle"],["Leomund's Secret Chest","Mordenkainen's Faithful Hound"],["Antilife Shell"]],
+  "Mark of Shadow":[["Disguise Self","Silent Image"],["Darkness","Pass without Trace"],["Clairvoyance","Major Image"],["Greater Invisibility","Hallucinatory Terrain"],["Mislead"]],
+  "Mark of Scribing":[["Comprehend Languages","Illusory Script"],["Animal Messenger","Silence"],["Sending","Tongues"],["Arcane Eye","Divination"],["Dream"]],
+  "Mark of Healing":[["Cure Wounds","Healing Word"],["Lesser Restoration","Prayer of Healing"],["Aura of Vitality","Mass Healing Word"],["Aura of Purity","Aura of Life"],["Greater Restoration"]],
+  "Mark of Hospitality":[["Goodberry","Sleep"],["Aid","Calm Emotions"],["Create Food and Water","Leomund's Tiny Hut"],["Aura of Purity","Mordenkainen's Private Sanctum"],["Hallow"]],
+  "Mark of Finding":[["Faerie Fire","Longstrider"],["Locate Animals or Plants","Locate Object"],["Clairvoyance","Speak with Plants"],["Divination","Locate Creature"],["Commune with Nature"]],
+  "Mark of Sentinel":[["Compelled Duel","Shield of Faith"],["Warding Bond","Zone of Truth"],["Counterspell","Protection from Energy"],["Death Ward","Guardian of Faith"],["Bigby's Hand"]],
+  "Mark of Storm":[["Feather Fall","Fog Cloud"],["Gust of Wind","Levitate"],["Sleet Storm","Wind Wall"],["Conjure Minor Elementals","Control Water"],["Conjure Elemental"]],
+  "Mark of Detection":[["Detect Evil and Good","Detect Poison and Disease"],["Detect Thoughts","Find Traps"],["Clairvoyance","Nondetection"],["Arcane Eye","Divination"],["Legend Lore"]],
+  "Mark of Handling":[["Animal Friendship","Speak with Animals"],["Beast Sense","Calm Emotions"],["Beacon of Hope","Conjure Animals"],["Aura of Life","Dominate Beast"],["Awaken"]],
+  "Mark of Making":[["Identify","Tenser's Floating Disk"],["Continual Flame","Magic Weapon"],["Conjure Barrage","Elemental Weapon"],["Fabricate","Stone Shape"],["Creation"]],
+  "Mark of Passage":[["Expeditious Retreat","Jump"],["Misty Step","Pass without Trace"],["Blink","Phantom Steed"],["Dimension Door","Freedom of Movement"],["Teleportation Circle"]]
+};
+function legacyMarkSpellList(c,s,ed){
+  if(ed!=="2014"||!legacyMarkChecks(c)||!s||s.hb||s.ref||s.referenceOnly||s.pend||s.shadow||s.rulesSummary||(s.ed&&s.ed!==ed))return false;
+  const normalize=name=>String(name||"").toLowerCase().replaceAll("’","'").trim();
+  return (LEGACY_MARK_SPELLS[c.sub]?.[s.l-1]||[]).some(name=>[s.n,...(s.aliases||[])].some(n=>normalize(n)===normalize(name)));
+}
+const legacyRockGnome=c=>edOf(c)==="2014"&&c.race==="Gnome"&&c.sub==="Rock Gnome";
+// Source-qualified mechanical adapters only apply to the catalog printing, not a same-named homebrew.
+function tomeSpeciesTrait(c,id,trait){
+  const entry=PC_RACES[edOf(c)]?.[c.race]?.catalogEntry;
+  return entry?.book===true&&entry.src==="toh"&&entry.id==="book-toh_"+id&&
+    (entry.traits||[]).some(t=>t.n===trait);
+}
+function tomeLineage(c,id,lineage){
+  const entry=PC_RACES[edOf(c)]?.[c.race]?.catalogEntry;
+  return entry?.book===true&&entry.src==="toh"&&entry.id==="book-toh_"+id&&c.sub===lineage&&(entry.subs||[]).some(t=>t.n===lineage);
+}
+function tomeRequiredLineage(c){
+  const entry=PC_RACES[edOf(c)]?.[c.race]?.catalogEntry;
+  if(!entry?.book||entry.src!=="toh")return null;
+  const label={"book-toh_darakhul":"Heritage Subrace","book-toh_gearforged":"Race Chassis","book-toh_mushroomfolk":"Subrace"}[entry.id];
+  return label?{label,options:(entry.subs||[]).map(s=>s.n),valid:(entry.subs||[]).some(s=>s.n===c.sub)}:null;
+}
+const tomeSunlight=c=>["darakhul","derro","drow"].some(id=>tomeSpeciesTrait(c,id,"Sunlight Sensitivity"));
+const sunlightSensitive=c=>tomeSunlight(c)||edOf(c)==="2014"&&(isScagLineage(c,"Dwarf","Duergar")||c.race==="Elf"&&c.sub==="Drow");
+function catalogSpeciesDarkvision(entry){
+  if(!entry?.book||!["toh","wow","efota","lfl","rthw"].includes(entry.src))return 0;
+  // A range already recorded for this exact printing is usable even if the full trait is awaiting source review.
+  return Math.max(0,...(entry.traits||[]).filter(t=>/^(?:Superior )?Darkvision$/i.test(t.n)).map(t=>{
+    const match=String(t.d||"").match(/(?:dim light within|Distances:)\s*(60|120)\s+feet\b/i);
+    return match?Number(match[1]):0;
+  }));
+}
+// Revised Ravenloft traits only; do not apply to a homebrew namesake or 2021 printing.
+function azerothSpecies(c,id){
+  const entry=PC_RACES[edOf(c)]?.[c.race]?.catalogEntry;
+  return edOf(c)==="2024"&&entry?.book===true&&entry.src==="wow"&&entry.id==="reference-wow-species-"+id;
+}
+const WOW_TAUREN_LINEAGES=["Mulgore Tauren","Highmountain Tauren","Taunka"];
+const WOW_TROLL_LINEAGES=["Amani Troll","Darkspear Troll","Zandalari Troll"];
+function wowLineage(c,id){
+  const key=id==="tauren"?"Tauren Lineage":id==="troll"?"Troll Lineage":"",options=id==="tauren"?WOW_TAUREN_LINEAGES:WOW_TROLL_LINEAGES;
+  if(!key||!azerothSpecies(c,id))return "";
+  const choice=choiceOf(c,key)[0];return options.includes(choice)?choice:"";
+}
+function wowTaurenDC(c){
+  const ab=({Strength:"str",Constitution:"con",Wisdom:"wis"})[choiceOf(c,"Tauren Lineage Ability")[0]]||"str";
+  return 8+c.prof+c.mods[ab];
+}
+function wowBloodied(c){return Number(c.hpCur)>0&&Number(c.hpCur)<=Number(c.hp)/2;}
+function wowFallDamage(c,amount){
+  const n=Math.max(0,Math.trunc(Number(amount)||0));return azerothSpecies(c,"pandaren")?Math.floor(n/2):n;
+}
+function wowRestDie(c,raw){return Math.max(0,(azerothSpecies(c,"troll")?c.hd:raw)+c.mods.con);}
+function wowNoseDamage(c,amount){
+  const n=Math.max(0,Math.trunc(Number(amount)||0));
+  if(!azerothSpecies(c,"vulpera")||!c.wowNoseReady||!n)return n;
+  delete c.wowNoseReady;return Math.max(0,n-totalLv(c));
+}
+function wowInitiative(c){
+  if(azerothSpecies(c,"vulpera"))c.wowNoseReady=true;
+  if(azerothSpecies(c,"worgen"))delete c.wowShiftInitiative;
+  if(azerothSpecies(c,"worgen")&&!speciesFormActive(c,"Darkflight")){
+    const r=pcResources(c).find(x=>x.key==="wowDarkflight");if(r&&resLeft(c,r)>0)c.wowShiftInitiative=true;
+  }
+}
+const EREDAR_LINEAGES={
+  "Draenei":{res:"necrotic",track:{1:["Spare the Dying"],3:["Healing Word"],5:["Prayer of Healing"]}},
+  "Krokul":{res:"poison",track:{1:["Poison Spray"],3:["Ray of Sickness"],5:["Hold Person"]}},
+  "Lightforged":{res:"radiant",track:{1:["Sacred Flame"],3:["Guiding Bolt"],5:["Aid"]}},
+  "Man’ari":{res:"fire",track:{1:["Fire Bolt"],3:["Hellish Rebuke"],5:["Darkness"]}}
+};
+function eredarLineage(c){
+  if(!azerothSpecies(c,"draenei"))return "";
+  const raw=choiceOf(c,"Eredar Lineage")[0]||c.sub;
+  const name=String(raw||"").replace(/'/g,"’");
+  return Object.hasOwn(EREDAR_LINEAGES,name)?name:"";
+}
+function dracthyrNatural(c){return azerothSpecies(c,"dracthyr")&&c.wowVisage!==true;}
+function dracthyrGlide(c,feet){
+  if(!dracthyrNatural(c)||c.death?.dead||COND_INCAP.some(key=>condOn(c,key))||!Number.isFinite(feet)||feet<0)return null;
+  return {effectiveFall:Math.max(0,feet-100),horizontal:2*feet};
+}
+function lorwynSpecies(c,id){
+  const entry=PC_RACES[edOf(c)]?.[c.race]?.catalogEntry;
+  return edOf(c)==="2024"&&entry?.book===true&&entry.src==="lfl"&&entry.id==="reference-lfl-species-"+id;
+}
+function lorwynShape(c){return lorwynSpecies(c,"lorwyn-changeling")&&c.lflShape==="beast"?"beast":"humanoid";}
+function lorwynInitiativeMovement(c,mode){
+  return lorwynSpecies(c,"lorwyn-changeling")&&mode!=="dis"?Math.floor(pcSpeed(c).speed/2):0;
+}
+function revisedRavenloftSpecies(c,id){
+  const entry=PC_RACES[edOf(c)]?.[c.race]?.catalogEntry;
+  return edOf(c)==="2024"&&entry?.book===true&&entry.src==="rthw"&&entry.id==="reference-rthw-species-"+id;
+}
+function revisedEberronSpecies(c,id){
+  const entry=PC_RACES[edOf(c)]?.[c.race]?.catalogEntry;
+  return edOf(c)==="2024"&&entry?.book===true&&entry.src==="efota"&&entry.id==="reference-efota-"+id;
+}
+function catalogRecordedResistances(c){
+  const entry=PC_RACES[edOf(c)]?.[c.race]?.catalogEntry;
+  if(!entry?.book||!["wow","rthw","lfl"].includes(entry.src))return [];
+  const types=new Set(["acid","bludgeoning","cold","fire","force","lightning","necrotic","piercing","poison","psychic","radiant","slashing","thunder"]);
+  return [...new Set((entry.traits||[]).filter(t=>t.n==="Damage resistances").flatMap(t=>String(t.d||"").toLowerCase().split(/[,;\s]+/)).filter(t=>types.has(t)))];
+}
+function tomeSpeciesResistances(c){
+  return [...(tomeSpeciesTrait(c,"darakhul","Undead Resilience")?["necrotic","poison"]:[]),
+    ...(tomeSpeciesTrait(c,"erina","Hardy")?["poison"]:[]),
+    ...(tomeLineage(c,"derro","Uncorrupted")?["psychic"]:[]),
+    ...(tomeLineage(c,"drow","Fever-Bit")?["necrotic"]:[]),
+    ...(tomeLineage(c,"mushroomfolk","Acid Cap")?["acid"]:[]),
+    ...(tomeSpeciesTrait(c,"satarre","A Friend to Death")?["necrotic"]:[]),
+    ...(tomeSpeciesTrait(c,"gearforged","Construct Resilience")?["poison"]:[]),
+    ...(revisedEberronSpecies(c,"kalashtar")?["psychic"]:[]),
+    ...(revisedEberronSpecies(c,"warforged")?["poison"]:[]),...catalogRecordedResistances(c)];
+}
+function tomeNaturalStrike(c){
+  const spec=tomeSpeciesTrait(c,"catfolk","Cat's Claws")?["Claws",4,"slashing"]:
+    tomeSpeciesTrait(c,"darakhul","Powerful Jaw")?["Bite",4,"piercing"]:
+    tomeSpeciesTrait(c,"minotaur","Natural Attacks")?["Horns",6,"piercing"]:null;
+  if(!spec)return null;
+  const [name,base,type]=spec,monk=clsLv(c,"Monk")>0,ab=monk&&c.mods.dex>c.mods.str?"dex":"str";
+  const sides=monk?Math.max(base,maDie(c)):base;
+  return {name,hit:c.mods[ab]+c.prof,die:"1d"+sides,mod:c.mods[ab],type,prof:true,melee:true,unarmed:true,ab,altNote:"Species natural weapon; unarmed strike"};
+}
+const SUNLIGHT_EXPOSURE={self:"Your character is in direct sunlight",target:"Only the attack target is in direct sunlight"};
+function speciesCheckOptions(c){
+  const options=[];
+  if(isScagLineage(c,"Gnome","Deep Gnome"))options.push(["rockyStealth","Stealth while hiding in rocky terrain"]);
+  if(tomeSpeciesTrait(c,"satarre","Keeper of Secrets"))options.push(["planarArcana","Arcana about planes or planar travel"]);
+  if(tomeLineage(c,"mushroomfolk","Morel")&&c.tomeCamouflage)options.push(["morelCamouflage","Stealth in the environment matching active Adaptable Camouflage"]);
+
+  if(sunlightSensitive(c))options.push(["sunlitSight","Perception by sight when you or the subject is in direct sunlight"]);
+  if(!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key))){
+    const traits=raceInfo(edOf(c),c.race,c.sub).traits;
+    if(edOf(c)==="2014"&&c.race==="Elf"&&c.sub==="Wood Elf"&&traits.includes("Mask of the Wild"))
+      options.push(["naturalCoverHide","Mask of the Wild · confirm light natural obscurity"]);
+    if(c.race==="Halfling"&&traits.includes("Naturally Stealthy")&&(edOf(c)==="2024"||c.sub==="Lightfoot Halfling"))
+      options.push(["creatureCoverHide","Naturally Stealthy · confirm obscurity from a larger creature"]);
+  }
+  return options;
+}
+function eladrinSeason(c){
+  const season=choiceOf(c,"Eladrin")[0];
+  return isTomeElf(c,"Eladrin")&&ELADRIN_SEASONS.includes(season)?season:"";
+}
+function changeEladrinSeason(c,season){
+  const current=eladrinSeason(c);
+  if(!isTomeElf(c,"Eladrin")||!ELADRIN_SEASONS.includes(season)||season===current||(current&&!c.eladrinSeasonSwap))return false;
+  c.choices={...c.choices,Eladrin:[season]};
+  delete c.eladrinSeasonSwap;
+  return true;
+}
+const SPECIES_SIZES={
+  "2014":{
+    Aasimar:["Medium"],Dragonborn:["Medium"],Dwarf:["Medium"],Elf:["Medium"],Genasi:["Medium","Small"],
+    Gith:["Medium"],Gnome:["Small"],"Half-Elf":["Medium"],"Half-Orc":["Medium"],Halfling:["Small"],
+    Human:["Medium"],Shifter:["Medium"],Tiefling:["Medium"]
+  },
+  "2024":{
+    Aasimar:["Medium","Small"],Dragonborn:["Medium"],Dwarf:["Medium"],Elf:["Medium"],Gnome:["Small"],
+    Goliath:["Medium"],Halfling:["Small"],Human:["Medium","Small"],Orc:["Medium"],Tiefling:["Medium","Small"]
+  }
+};
+function speciesSizeOptions(ed,race){return PC_RACES[ed]?.[race]?.sizes||SPECIES_SIZES[ed]?.[race]||[];}
+function baseSpeciesSize(ed,race,choice){
+  const allowed=speciesSizeOptions(ed,race);
+  return allowed.includes(choice)?choice:allowed[0];
+}
+function characterSpeciesSize(c){
+  if(revisedEberronSpecies(c,"changeling")&&["Small","Medium"].includes(c.efotaShape))return c.efotaShape;
+  return speciesFormActive(c,"Large Form")?"Large":baseSpeciesSize(edOf(c),c.race,c.speciesSize);
+}
+function speciesSizeHTML(ed,race,selected,attribute){
+  const sizes=speciesSizeOptions(ed,race);
+  if(sizes.length<2)return sizes.length?`<span class="tag">Size: ${sizes[0]}</span>`:"";
+  const size=baseSpeciesSize(ed,race,selected);
+  return `<label>Species size<select ${attribute}>${sizes.map(n=>`<option ${size===n?"selected":""}>${n}</option>`).join("")}</select></label>`;
+}
+const SPECIES_SAVE_CONTEXTS={
+  charmed:"against being charmed",frightened:"against being frightened",
+  poisoned:"against being poisoned",poison:"against poison",magic:"against magic",spell:"against a spell",
+  illusion:"against an illusion",paralyzed:"against being paralyzed",coldDamage:"against an effect dealing cold damage",insanity:"against an effect inflicting insanity"
+};
+function speciesSaveSources(c,ab,context,traits=raceInfo(edOf(c),c.race,c.sub).traits){
+  const ed=edOf(c),sources=[];
+  if(context==="charmed"&&traits.includes("Fey Ancestry"))sources.push("Fey Ancestry");
+  if(context==="poisoned"&&azerothSpecies(c,"earthen"))sources.push("Earthen Resilience");
+  if(["poisoned","paralyzed"].includes(context)&&azerothSpecies(c,"mechagnome"))sources.push("Mechanical Nature");
+  if(context==="charmed"&&azerothSpecies(c,"goblin")&&!sources.includes("Fey Ancestry"))sources.push("Fey Ancestry");
+  if(["charmed","frightened"].includes(context)&&azerothSpecies(c,"forsaken"))sources.push("Will of the Forsaken");
+  if(context==="frightened"&&traits.includes("Brave"))sources.push("Brave");
+  if(["charmed","frightened"].includes(context)&&isLegacyGith(c,"Githzerai"))sources.push("Mental Discipline");
+  if(["charmed","illusion","paralyzed"].includes(context)&&isScagLineage(c,"Dwarf","Duergar"))sources.push("Duergar Resilience");
+  if(context==="poisoned"||context==="poison"&&ed==="2014"){
+    for(const trait of ["Dwarven Resilience","Stout Resilience"])if(traits.includes(trait))sources.push(trait);
+  }
+  if(["magic","spell"].includes(context)&&ed==="2014"&&["int","wis","cha"].includes(ab)&&traits.includes("Gnome Cunning"))sources.push("Gnome Cunning");
+  if(context==="spell"){
+    if(ab==="con"&&tomeSpeciesTrait(c,"derro","Eldritch Resilience"))sources.push("Eldritch Resilience");
+    if(["int","wis","cha"].includes(ab)&&tomeSpeciesTrait(c,"drow","Mind of Steel"))sources.push("Mind of Steel");
+  }
+  if(["charmed","poisoned"].includes(context)&&tomeSpeciesTrait(c,"darakhul","Undead Resilience"))sources.push("Undead Resilience");
+  if(["poisoned","poison"].includes(context)){
+    if(tomeSpeciesTrait(c,"erina","Hardy"))sources.push("Hardy");
+    if(tomeSpeciesTrait(c,"mushroomfolk","Fungoid Form"))sources.push("Fungoid Form");
+  }
+  if(context==="poisoned"&&(tomeSpeciesTrait(c,"gearforged","Construct Resilience")||revisedEberronSpecies(c,"warforged")))sources.push("Construct Resilience");
+  if(context==="coldDamage"&&tomeLineage(c,"minotaur","Boghaid"))sources.push("Wooly");
+  if(["charmed","frightened"].includes(context)&&tomeLineage(c,"derro","Far-Touched"))sources.push("Insanity");
+  if(context==="frightened"&&tomeLineage(c,"drow","Fever-Bit"))sources.push("Near-Death Experience");
+  if(context==="insanity"&&tomeLineage(c,"derro","Uncorrupted"))sources.push("Psychic Barrier");
+  if(["magic","spell"].includes(context)&&tomeLineage(c,"gearforged","Gnome Chassis")&&["int","wis","cha"].includes(ab)&&choiceOf(c,"Mental Fortitude")[0]===ab)sources.push("Mental Fortitude");
+  return sources;
+}
+function speciesSaveOptions(c){
+  const traits=raceInfo(edOf(c),c.race,c.sub).traits;
+  return Object.entries(SPECIES_SAVE_CONTEXTS).flatMap(([context,label])=>
+    AB.filter(ab=>speciesSaveSources(c,ab,context,traits).length).map(ab=>[`${ab}:${context}`,`${AB_FULL[ab]} ${label}`]));
+}
+const giantBuild=c=>edOf(c)==="2024"&&c.race==="Goliath"&&c.traits?.includes("Powerful Build");
+function speciesWeaponTraining(c){
+  const chosen=tomeMartialProficiencies(c);if(chosen.length)return chosen;
+  if(tomeSpeciesTrait(c,"alseid","Alseid Weapon Training"))return ["Spear","Shortbow"];
+  if(edOf(c)!=="2014")return [];
+  if(isLegacyGith(c,"Githyanki"))return ["Shortsword","Longsword","Greatsword"];
+  if(c.race==="Dwarf")return ["Battleaxe","Handaxe","Light Hammer","Warhammer"];
+  if(c.race==="Elf"&&["High Elf","Wood Elf"].includes(c.sub))return ["Longsword","Shortsword","Shortbow","Longbow"];
+  if(c.race==="Elf"&&c.sub==="Drow")return ["Rapier","Shortsword","Hand Crossbow"];
+  if(isTomeElf(c,"Sea Elf"))return ["Spear","Trident","Light Crossbow","Net"];
+  return [];
+}
 const raceList = ed => { const R = PC_RACES[ed] || PC_RACES["2014"]; return Object.keys(R).filter(x => !R[x].pend); };
 function raceInfo(ed, race, sub) {
   const B = (PC_RACES[ed] || PC_RACES["2014"])[race] || RACE_DATA[race] || { asi: {}, speed: 30, traits: [] };
@@ -159,10 +496,14 @@ function raceInfo(ed, race, sub) {
   if (S) {
     if (S.asiOverride) R.asi = { ...S.asiOverride };
     Object.entries(S.asi || {}).forEach(([a, v]) => R.asi[a] = (R.asi[a] || 0) + v);
+    if (Number.isInteger(S.plus1Override))R.plus1=S.plus1Override;
+    if (Number.isInteger(S.extraSkillsOverride))R.extraSkills=S.extraSkillsOverride;
+    if (Array.isArray(S.skillsOverride))R.skills=[...S.skillsOverride];
     if (S.plus1) { R.plus1 = S.plus1; R.plus1Any = !!S.plus1Any; }
     if (S.speed) R.speed = S.speed;
+    if (S.swim) R.swim = S.swim;
     if (S.flexible) R.flexible = true;
-    const shifterSkill = { "Beasthide Shifter": "Athletics", "Longtooth Shifter": "Intimidation", "Swiftstride Shifter": "Acrobatics", "Wildhunt Shifter": "Survival" }[sub];
+    const shifterSkill = ed==="2014"&&race==="Shifter"&&EBERRON_SHIFTER_SKILLS[sub];
     if (shifterSkill) R.skills.push(shifterSkill);
     if (S.extraSkills) R.extraSkills += S.extraSkills;
     if (S.hpLv) R.hpLv += S.hpLv;
@@ -170,7 +511,35 @@ function raceInfo(ed, race, sub) {
     if (S.replace) R.traits = R.traits.map(t => S.replace[t] || t);
     R.traits.push(...(S.traits || []));
   }
+  if(tomeLineage({ed,race,sub},"minotaur","Bhain Kwai"))R.swim=25;
+  if(tomeLineage({ed,race,sub},"minotaur","Boghaid"))R.skills=[...new Set([...R.skills,"Performance"])];
+  for(const [id,lineage,skill] of [["catfolk","Malkin","Investigation"],["derro","Mutated","Athletics"],["derro","Uncorrupted","Insight"],["mushroomfolk","Acid Cap","Athletics"],["mushroomfolk","Favored","Persuasion"],["mushroomfolk","Morel","Stealth"],["darakhul","Elf/Shadow Fey Heritage","Perception"]]){
+    if(tomeLineage({ed,race,sub},id,lineage))R.skills=[...new Set([...R.skills,skill])];
+  }
+  if(tomeLineage({ed,race,sub},"darakhul","Dwarf Heritage")){
+    if(ed==="2014")R.asi.wis=2;
+    R.hpLv+=1;
+  }
+  R.darkvision = Math.max(catalogSpeciesDarkvision(B.catalogEntry), ...R.traits.map(darkvisionRange));
+  if (S?.darkvisionTint) R.darkvisionTint = S.darkvisionTint;
   return R;
+}
+const SPECIES_SIZE_ORDER=["Tiny","Small","Medium","Large","Huge","Gargantuan"];
+function halflingPassThrough(c,targetSize){
+  if(c.race!=="Halfling"||!raceInfo(edOf(c),c.race,c.sub).traits.includes("Halfling Nimbleness"))return false;
+  const own=SPECIES_SIZE_ORDER.indexOf(characterSpeciesSize(c)),target=SPECIES_SIZE_ORDER.indexOf(targetSize);
+  return own>=0&&target>own;
+}
+function speciesBreathesAirWater(c){
+  return isTomeElf(c,"Sea Elf")||
+    (isMultiverseGenasi(c)||edOf(c)==="2014"&&c.race===ELEMENTAL_EVIL_GENASI)&&c.sub==="Water Genasi";
+}
+function speciesSenses(c){
+  const R=raceInfo(edOf(c),c.race,c.sub);
+  const darkvision=R.darkvision?"Darkvision "+R.darkvision+" ft"+(R.darkvisionTint?" ("+R.darkvisionTint+")":""):"";
+  const telepathy=isScagLineage(c,"Halfling","Ghostwise Halfling")?"Silent Speech 30 ft (one creature sharing a language)":"";
+  const mindLink=revisedEberronSpecies(c,"kalashtar")?"Mind Link "+(10*totalLv(c))+" ft (temporary reply channel; confirm at table)":"";
+  return [darkvision,telepathy,mindLink].filter(Boolean);
 }
 // SRD 5.2.1 p.84: Keen Senses is one of Insight, Perception or Survival.
 function speciesSkillChoice(R, locked, requested, existing = []) {
@@ -178,10 +547,16 @@ function speciesSkillChoice(R, locked, requested, existing = []) {
   if (choices.includes(requested)) return requested;
   return choices.find(s => existing.includes(s)) || choices[0] || "";
 }
+function speciesName(ed,race){
+  const definition=PC_RACES[ed]?.[race];
+  return definition?.printingLabel||definition?.catalogEntry?.name||definition?.name||race;
+}
 function subLabel(ed, race, sub) {
   const B = (PC_RACES[ed] || PC_RACES["2014"])[race], S = B && B.subs && sub && B.subs[sub];
-  if (!S) return race;
-  return S.label || (sub.includes(race) ? sub : `${sub} ${race}`);
+  if (!S) return speciesName(ed,race);
+  const base=B.catalogEntry?.name||B.name||race;
+  const label=S.label||(sub.includes(base)?sub:`${sub} ${base}`);
+  return B.printingLabel?`${label} · ${B.printingLabel}`:label;
 }
 const raceLabel = c => subLabel(edOf(c), c.race, c.sub || (c.race === "Dragonborn" ? c.ancestry : null));
 const FEAT_DESC_2024 = {
@@ -225,6 +600,9 @@ const FEAT_DESC_2024 = {
   "Memorize Spell":"After a Short Rest, study your spellbook and replace one prepared level 1+ Wizard spell with another level 1+ Wizard spell from your spellbook.",
   Stonecunning: "Bonus Action: gain 60-foot tremorsense for 10 minutes, usable only while touching natural or worked stone. Uses equal your proficiency bonus and recover on a long rest.",
   "Keen Senses": "Choose proficiency in Insight, Perception, or Survival.",
+  "Dwarven Resilience": "Resist poison damage. Roll saves with advantage when preventing or ending the Poisoned condition.",
+  "Fey Ancestry": "Roll saves with advantage when preventing or ending the Charmed condition.",
+  Brave: "Roll saves with advantage when preventing or ending the Frightened condition.",
   "Primal Champion": "Increase Strength and Constitution by 4 each, to a maximum of 25.",
   "Body and Mind": "Increase Dexterity and Wisdom by 4 each, to a maximum of 25.",
   "Weapon Mastery": "Choose eligible proficient weapon types per class. Fighter: 3 initially, 4 at level 4, 5 at level 10, 6 at level 16. Barbarian: melee weapons only, 2 initially, 3 at level 4, 4 at level 10. Paladin, Ranger and Rogue: 2. Change choices after a Long Rest as allowed by the class. The attack displays the selected mastery; adjudicate its target-specific effects manually.",
@@ -250,30 +628,31 @@ const FEAT_DESC_2024 = {
 
   "Words of Creation": "Power Word Heal and Power Word Kill are always prepared. When you cast either spell, you may also target a second creature within 10 feet of the first target.",
   "Reliable Talent": "On an ability check using a skill or tool proficiency, you can treat a d20 result of 9 or lower as 10. Proficient skill rolls on the sheet apply this minimum; resolve tool checks manually.",
-  "Infernal Legacy": "Fire resistance; Fire Bolt cantrip, Hellish Rebuke at 3rd level, Darkness at 5th.",
-  Trance: "You don't need sleep; a 4-hour trance gives you a long rest."
+  "Infernal Legacy": "Resist fire damage and know Fire Bolt. At character level 3, gain Hellish Rebuke; at level 5, gain Darkness. Keep unlocked leveled spells prepared; each has a free cast recovered on a long rest, or can be cast with suitable slots. Choose Intelligence, Wisdom, or Charisma for your legacy spells.",
+  "Halfling Nimbleness": "Pass through a creature's occupied space if it is at least one size larger than you; you cannot stop in that space. Apply other movement rules and confirm the path with the DM.",
+  Trance: "You need no sleep and magic cannot put you to sleep. Finish a long rest by spending 4 hours in meditation while conscious. Track elapsed time at the table."
 };
 Object.assign(FEAT_DESC, {
-  "Dwarven Toughness": "+1 hit point per level (already included).", "Dwarven Armor Training": "Proficiency with light and medium armor.",
+  "Dwarven Toughness": "Increase your maximum hit points by 1 at character level 1 and by another 1 whenever you gain a character level, including multiclass levels. Included in maximum HP.", "Dwarven Armor Training": "Proficiency with light and medium armor.",
   "Elf Weapon Training": "Proficiency with longswords, shortswords, shortbows and longbows.", "High Elf Cantrip": "One wizard cantrip of your choice, cast with INT.",
-  "Fleet of Foot": "Base walking speed of 35 ft (included).", "Mask of the Wild": "Hide when only lightly obscured by foliage, rain, snow or mist.",
+  "Fleet of Foot": "Base walking speed of 35 ft (included).", "Mask of the Wild": "You may attempt to hide in light natural obscurity, including foliage, heavy rain, falling snow or mist. Confirm the surroundings and resolve the Hide attempt at the table.",
   "Superior Darkvision 120 ft": "See 120 ft in dim light as if bright, and in darkness in shades of grey.",
   "Sunlight Sensitivity": "Disadvantage on attacks and sight-based Perception in direct sunlight.",
-  "Drow Magic": "Dancing Lights cantrip; Faerie Fire at 3rd level and Darkness at 5th, once per long rest each.",
+  "Drow Magic": "Know Dancing Lights. At character level 3 gain one innate Faerie Fire cast, and at level 5 gain one innate Darkness cast. Recover each after a long rest; Charisma is the spellcasting ability.",
   "Drow Weapon Training": "Proficiency with rapiers, shortswords and hand crossbows.",
-  "Naturally Stealthy": "Hide even when only obscured by a creature larger than you.",
+  "Naturally Stealthy": "You may attempt to hide when the only obscurity is a creature at least one size larger than you. Confirm the situation and resolve the Hide attempt with the DM.",
   "Stout Resilience": "Advantage on saves against poison; resistance to poison damage.",
-  "Natural Illusionist": "Minor Illusion cantrip, cast with INT.", "Speak with Small Beasts": "Communicate simple ideas with Small or smaller beasts.",
-  "Artificer's Lore": "Double proficiency on History checks about magic items, alchemy and technology.",
-  Tinker: "Build tiny clockwork toys, fire starters and music boxes.",
-  "Variant: Bonus Skill": "Proficiency in one skill of your choice (included above).", "Variant: Feat": "One feat of your choice at level 1 — note it under Features on the sheet.",
-  "Celestial Resistance": "Resistance to necrotic and radiant damage.", "Healing Hands": "Magic action: heal proficiency-bonus d4s, once per long rest.",
+  "Natural Illusionist": "Minor Illusion cantrip, cast with INT.", "Speak with Small Beasts": "Use sounds and gestures to communicate simple ideas to beasts of Small size or smaller. Resolve their understanding and reactions with the DM; this does not grant a spell.",
+  "Artificer's Lore": "For an Intelligence (History) check concerning a magical item, alchemical object or technological device, use twice your proficiency bonus in place of the normal proficiency contribution. Use the dedicated History action on the sheet.",
+  Tinker: "Gain proficiency with tinker's tools. Spend an hour using them and materials valued at 10 gp to make a Tiny device (AC 5, 1 HP), with no more than three functioning at once. A toy travels 5 feet in a random direction each of your turns while on the ground and makes suitable noises; a fire starter uses an action to light a candle, torch or campfire; a music box plays one tune until finished or closed. A device stops after 24 hours unless maintained for an hour, or if you dismantle it using an action. Recover the materials when it stops or is dismantled. Advance elapsed game hours on the sheet and record maintenance; confirm materials and physical effects at the table.",
+  "Variant: Bonus Skill": "Choose proficiency in one skill in addition to class and background skills.", "Variant: Feat": "With the DM's permission to use Variant Human, select one feat for which you qualify at character level 1. Choose it in the Feats section; it is separate from level-up feats.",
+  "Celestial Resistance": "Resistance to necrotic and radiant damage.", "Healing Hands": "As a Magic action, touch a creature and restore hit points equal to a roll of as many d4s as your proficiency bonus. Recover this use after a long rest.",
   "Light Bearer": "Light cantrip, cast with CHA.", "Celestial Revelation": "From level 3, transform for a minute as a bonus action: spectral wings, searing radiance or a necrotic shroud.",
   "Draconic Flight": "At character level 5, use a bonus action to sprout spectral wings and gain a Fly Speed equal to your Speed. The wings last 10 minutes, until you dismiss them with no action, or until you are incapacitated. Once per long rest.",
   "Darkvision 120 ft": "See 120 ft in dim light as if bright, and in darkness in shades of grey.",
-  "Drow Lineage": "Darkvision 120 ft; Dancing Lights cantrip, Faerie Fire at 3rd level, Darkness at 5th.",
+  "Drow Lineage": "Darkvision extends to 120 feet; know Dancing Lights. At character level 3, gain Faerie Fire; at level 5, gain Darkness. Keep unlocked leveled spells prepared; each has a free cast recovered after a long rest, or can be cast with suitable slots. Choose Intelligence, Wisdom, or Charisma for these spells.",
   "High Elf Lineage": "Prestidigitation (swap for another wizard cantrip each long rest); Detect Magic at 3rd, Misty Step at 5th.",
-  "Wood Elf Lineage": "Speed 35 ft; Druidcraft cantrip, Longstrider at 3rd level, Pass without Trace at 5th.",
+  "Wood Elf Lineage": "Walking speed is 35 feet; know Druidcraft. At character level 3, gain Longstrider; at level 5, gain Pass without Trace. Keep unlocked leveled spells prepared; each has a free cast recovered after a long rest, or can be cast with suitable slots. Choose Intelligence, Wisdom, or Charisma for these spells.",
   "Gnomish Cunning": "Advantage on INT, WIS and CHA saving throws.",
   "Forest Gnome Lineage": "Minor Illusion cantrip; Speak with Animals proficiency-bonus times per long rest.",
   "Rock Gnome Lineage": "Mending and Prestidigitation cantrips; build tiny clockwork devices.",
@@ -283,13 +662,15 @@ Object.assign(FEAT_DESC, {
   "Stone's Endurance": "Reaction when damaged: reduce the damage by 1d12 + CON.", "Storm's Thunder": "Reaction when a creature within 60 ft damages you: deal it 1d8 thunder damage.",
   "Large Form": "At character level 5, use a bonus action to become Large if there is room. Gain advantage on Strength checks and increase your Speed by 10 feet. The form lasts up to 10 minutes and can be ended without an action. Once per long rest.",
   "Powerful Build": "Advantage to end being grappled; count as one size larger for carrying capacity.",
-  Luck: "When you roll a 1 on a d20 Test, reroll it and use the new roll.",
-  Resourceful: "Gain Heroic Inspiration whenever you finish a long rest.", Skillful: "Proficiency in one skill of your choice (included above).",
-  Versatile: "Gain an Origin feat of your choice, such as Alert, Skilled or Tough.",
+  Luck: "When you roll a natural 1 on a D20 Test, you may reroll that die once and keep the new roll.",
+  "Halfling Nimbleness":"You can move through a larger creature’s space and must end your movement elsewhere.",
+  "Naturally Stealthy":"A creature at least one size larger than you can provide enough obscurity for you to try to Hide.",
+  Resourceful: "Gain Heroic Inspiration whenever you finish a long rest.", Skillful: "Choose one skill proficiency in addition to your class and background training.",
+  Versatile: "Choose an Origin feat in addition to the feat supplied by your background. Select it in the Feats section. It is a level-1 species grant, not an Ability Score Improvement.",
   "Adrenaline Rush": "Dash as a Bonus Action and gain temporary HP equal to your proficiency bonus. Uses equal your proficiency bonus and recover on either a short or long rest.",
-  "Otherworldly Presence": "Thaumaturgy cantrip.",
-  "Abyssal Legacy": "Poison resistance; Poison Spray cantrip, Ray of Sickness at 3rd level, Hold Person at 5th.",
-  "Chthonic Legacy": "Necrotic resistance; Chill Touch cantrip, False Life at 3rd level, Ray of Enfeeblement at 5th."
+  "Otherworldly Presence": "Know Thaumaturgy, using the same Intelligence, Wisdom, or Charisma ability chosen for your fiendish legacy.",
+  "Abyssal Legacy": "Resist poison damage and know Poison Spray. At character level 3, gain Ray of Sickness; at level 5, gain Hold Person. Keep unlocked leveled spells prepared; each has a free cast recovered after a long rest, or can be cast with suitable slots. Choose Intelligence, Wisdom, or Charisma for these spells.",
+  "Chthonic Legacy": "Resist necrotic damage and know Chill Touch. At character level 3, gain False Life; at level 5, gain Ray of Enfeeblement. Keep unlocked leveled spells prepared; each has a free cast recovered after a long rest, or can be cast with suitable slots. Choose Intelligence, Wisdom, or Charisma for these spells."
 });
 /* Full rules text for class features, opened by clicking a feature on a character sheet.
    Written to cover both rule sets; where the 2024 rules differ the text says so. */
@@ -423,7 +804,7 @@ Object.entries(RACE_LV["2024"]).forEach(([t, l]) => l.forEach(([, sp]) => { if (
 function raceLevelFeats(ed, race, traits, lv) {
   const feats = [], hidden = new Set(), M = RACE_LV[ed] || {};
   (traits || []).forEach(t => (M[t] || []).forEach(([l, sp]) => { if (!sp) hidden.add(t); if (lv >= l) feats.push({ l, f: sp ? `${sp} (${t})` : t, race: true }); }));
-  const hb = PC_RACES[ed] && PC_RACES[ed][race] && PC_RACES[ed][race].hb && hbAny("species").find(x => x.name === race);
+  const hb = speciesCatalogEntry(ed,race);
   if (hb) (hb.traits || []).filter(t => t.n && (+t.l || 1) > 1).forEach(t => { hidden.add(t.n); if (lv >= +t.l) feats.push({ l: +t.l, f: t.n, race: true }); });
   return { feats, hidden };
 }
@@ -454,6 +835,8 @@ function featDesc(f, c, feature) {
   const sd = subFeatDesc(f, c, feature); if (sd) return sd;
   const td = hbTraitDesc(f, c); if (td) return td;
   const lineage = c && PC_RACES[edOf(c)]?.[c.race]?.subs?.[c.sub || c.ancestry];
+  const range=darkvisionRange(f);
+  if(range)return "Within "+range+" ft, treat dim light as bright light and darkness as dim light. In darkness you see only in "+(lineage?.darkvisionTint||"shades of gray")+".";
   if (lineage?.src && lineage.traits.includes(f)) return lineage.d;
   if (Object.hasOwn(BOOK_LINEAGE_TRAITS, f)) return BOOK_LINEAGE_TRAITS[f];
   if (edOf(c) === "2024" && FEAT_DESC_2024[f]) return FEAT_DESC_2024[f];
@@ -466,10 +849,15 @@ function featDesc(f, c, feature) {
 const featTagOf = (c, f) => { const l = +f.l || 1; /* a number, never markup: sheets can come from another player */ return f.mcsub ? `${esc(f.mcsub)}, ${esc(f.mc)} lv ${l}` : (f.sub || f.bookSub) ? `${esc(c.subclass)}, lv ${l}` : f.mc ? `${esc(f.mc)} lv ${l}` : (f.race ? esc(raceLabel(c)) + ", " : "") + "lv " + l; };
 function featuresListHTML(c, edit) {
   const feats = (c.feats || []).filter(f => !edit || !String(f.f).startsWith("Feat: "));
-  return `<ul class="plain">${feats.map(f => featLi(f.f, featTagOf(c, f), c, edit || undefined, f)).join("")}${(c.traits || []).map(t => featLi(t, esc(raceLabel(c)), c, edit)).join("")}</ul>`;
+  const items = [...feats.map(f => [f.f, () => featTagOf(c, f), f]), ...(c.traits || []).map(t => [t, () => esc(raceLabel(c)), undefined])];
+  /* on the editable sheet the entries can be moved (c.order.features; request, 2026-11-29) */
+  if (!edit) return `<ul class="plain">${items.map(([f, tag, feature]) => featLi(f, tag(), c, undefined, feature)).join("")}</ul>`;
+  const O = orderList(c, "features", items, x => x[0]);
+  return `<ul class="plain">${O.map(([[f, tag, feature], key], at) => featLi(f, tag(), c, true, feature, orderBtns("features", key, at, O.length), key)).join("")}</ul>`;
 }
-function featLi(f, tag, c, edit, feature) {
+function featLi(f, tag, c, edit, feature, move = "", key = "") {
   const d = featDesc(f, c, feature), full = subFeatDesc(f, c) || chosenSubclassFeature(f, c, feature) ? "" : FEAT_FULL[f];
   const head = `<b>${esc(f)}</b> <span class="muted" style="font-size:13px">(${tag})</span>${d ? `<div class="ft-desc">${esc(d)}</div>` : ""}${edit ? featureChoiceHTML(c, f) : ""}`;
-  return full ? `<li class="ft-li"><details><summary title="Show the full description">${head}</summary><div class="ft-full">${esc(full)}</div></details></li>` : `<li>${head}</li>`;
+  const row = key ? ` data-orow="features" data-okey="${esc(key)}"` : "";
+  return full ? `<li class="ft-li"${row}>${move}<details><summary title="Show the full description">${head}</summary><div class="ft-full">${esc(full)}</div></details></li>` : `<li${row}>${move}${head}</li>`;
 }

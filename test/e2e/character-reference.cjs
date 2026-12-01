@@ -165,6 +165,106 @@ const { chromium } = require("playwright");
     await page.locator('[data-rdel="test-ring"]').click();
     assert.doesNotMatch(await page.locator("#rcSpeedLine").textContent(), /Difficult terrain/);
     assert.doesNotMatch(await page.locator("#rcItemFeatures").textContent(), /Ring of Free Action/);
+    const attunementPrerequisites = await page.evaluate(() => {
+      const c = rosterCur();
+      const legacy = IT.data["2014"].find(x => x.n === "Staff of Healing" && !x.src);
+      const revised = IT.data["2024"].find(x => x.n === "Hat of Many Spells");
+      const old = inventoryAttunementIssue(c, legacy);
+      const newRule = inventoryAttunementIssue(c, revised);
+      c.multi = [{ cls: "Cleric", lv: 1 }];
+      const cleric = inventoryAttunementIssue(c, legacy);
+      const wizardMissing = inventoryAttunementIssue(c, revised);
+      c.multi.push({ cls: "Wizard", lv: 1 });
+      const wizard = inventoryAttunementIssue(c, revised);
+      c.multi = [];
+      return { old, newRule, cleric, wizardMissing, wizard };
+    });
+    assert.match(attunementPrerequisites.old, /Cleric/);
+    assert.match(attunementPrerequisites.newRule, /Wizard/);
+    assert.equal(attunementPrerequisites.cleric, "");
+    assert.match(attunementPrerequisites.wizardMissing, /Wizard/);
+    assert.equal(attunementPrerequisites.wizard, "");
+    const spellcasterPrerequisites = await page.evaluate(() => {
+      const wand = IT.data["2014"].find(x => x.n === "Wand of the War Mage, +1" && !x.src);
+      const revisedWand = IT.data["2024"].find(x => x.n === "+1 Wand of the War Mage" && x.src === "dmg-2024");
+      const make = (seed, cls, level, race = "Human", sub = "none") => pcEnsure(generateCharacter({
+        seed, ed: "2014", cls, level, race, sub, bg: "Sage"
+      }));
+      const fighter = make("WAND-FIGHTER", "Fighter", 1);
+      const paladin = make("WAND-PALADIN", "Paladin", 1);
+      const caster = make("WAND-WIZARD", "Wizard", 1);
+      const elf = pcEnsure(generateCharacter({ seed: "WAND-ELF", ed: "2024", cls: "Fighter", level: 1, race: "Elf", sub: "High Elf", bg: "Sage" }));
+      return {
+        fighter: inventoryAttunementIssue(fighter, wand),
+        paladin: inventoryAttunementIssue(paladin, wand),
+        caster: inventoryAttunementIssue(caster, wand),
+        elf: inventoryAttunementIssue(elf, revisedWand)
+      };
+    });
+    assert.match(spellcasterPrerequisites.fighter, /cast a spell/);
+    assert.match(spellcasterPrerequisites.paladin, /cast a spell/);
+    assert.equal(spellcasterPrerequisites.caster, "");
+    assert.equal(spellcasterPrerequisites.elf, "");
+    const dwarfPrerequisites = await page.evaluate(() => {
+      const legacyThrower = IT.data["2014"].find(x => x.n === "Dwarven Thrower" && !x.src);
+      const legacyWhelm = IT.data["2014"].find(x => x.n === "Whelm" && x.src === "dmg-2014");
+      const revisedWhelm = IT.data["2024"].find(x => x.n === "Whelm" && x.src === "dmg-2024");
+      const old = pcEnsure(generateCharacter({ seed: "WHELM-LEGACY", ed: "2014", cls: "Fighter", race: "Human", level: 1 }));
+      const oldBlocked = inventoryAttunementIssue(old, legacyThrower);
+      old.inv = [{ ref: legacyThrower.id, n: legacyThrower.n, qty: 1, attuned: true }];
+      const cleared = clearUnsupportedAttunement(old, old.inv[0]) && !old.inv[0].attuned;
+      old.race = "Dwarf";
+      return { oldBlocked, cleared, dwarfQualified: inventoryAttunementIssue(old, legacyThrower),
+        legacyIncomplete: itemRulesIncomplete(legacyWhelm), legacyAcquirable: itemAcquirable(legacyWhelm),
+        revisedIncomplete: itemRulesIncomplete(revisedWhelm) };
+    });
+    assert.match(dwarfPrerequisites.oldBlocked, /Dwarf/);
+    assert.equal(dwarfPrerequisites.cleared, true);
+    assert.equal(dwarfPrerequisites.dwarfQualified, "");
+    assert.equal(dwarfPrerequisites.legacyIncomplete, true);
+    assert.equal(dwarfPrerequisites.legacyAcquirable, false);
+    assert.equal(dwarfPrerequisites.revisedIncomplete, true);
+    const alignmentPrerequisites = await page.evaluate(() => {
+      const good = IT.data["2014"].find(x => x.n === "Talisman of Pure Good" && !x.src);
+      const evil = IT.data["2014"].find(x => x.n === "Talisman of Ultimate Evil" && !x.src);
+      const c = pcEnsure(generateCharacter({ seed: "TALISMAN", ed: "2014", cls: "Fighter", race: "Human", level: 1 }));
+      c.align = "Neutral Good";
+      const goodEligible = inventoryAttunementIssue(c, good);
+      const evilBlocked = inventoryAttunementIssue(c, evil);
+      c.align = "CE";
+      const evilEligible = inventoryAttunementIssue(c, evil);
+      c.inv = [{ ref: evil.id, n: evil.n, qty: 1, attuned: true }];
+      c.align = "Neutral";
+      const cleared = clearUnsupportedAttunement(c, c.inv[0]) && !c.inv[0].attuned;
+      c.align = "not good";
+      return { goodEligible, evilBlocked, evilEligible, cleared, ambiguous: inventoryAttunementIssue(c, good) };
+    });
+    assert.equal(alignmentPrerequisites.goodEligible, "");
+    assert.match(alignmentPrerequisites.evilBlocked, /evil alignment/);
+    assert.equal(alignmentPrerequisites.evilEligible, "");
+    assert.equal(alignmentPrerequisites.cleared, true);
+    assert.match(alignmentPrerequisites.ambiguous, /good alignment/);
+    await page.evaluate(() => {
+      const c = rosterCur(), hat = IT.data["2024"].find(x => x.n === "Hat of Many Spells");
+      c.inv.push({ id: "test-prerequisite", ref: hat.id, n: hat.n, qty: 1, eq: true, attuned: false });
+      renderRosterMain();
+    });
+    await page.locator('[data-rinv="attuned"][data-iid="test-prerequisite"]').click();
+    assert.equal(await page.evaluate(() => rosterCur().inv.find(i => i.id === "test-prerequisite").attuned), false);
+    await page.evaluate(() => {
+      const c = rosterCur();
+      c.multi = [{ cls: "Wizard", lv: 1 }];
+      renderRosterMain();
+    });
+    await page.locator('[data-rinv="attuned"][data-iid="test-prerequisite"]').check();
+    assert.equal(await page.evaluate(() => rosterCur().inv.find(i => i.id === "test-prerequisite").attuned), true);
+    await page.evaluate(() => {
+      const c = rosterCur();
+      c.multi = [];
+      renderRosterMain();
+    });
+    assert.equal(await page.evaluate(() => rosterCur().inv.find(i => i.id === "test-prerequisite").attuned), false);
+    await page.locator('[data-rdel="test-prerequisite"]').click();
     await page.locator('[data-ra="addInv"]').click();
     const manual = page.locator('.rc-inv tbody tr').last();
     await manual.locator('[data-rinv="n"]').fill("Ring of Free Action");
@@ -198,6 +298,26 @@ const { chromium } = require("playwright");
     await page.locator("#modalYes").click();
     assert.match(await dialog.textContent(), /Charges: 2 \/ 7/);
     await dialog.getByRole("button",{name:"Close"}).click();
+    await page.evaluate(() => {
+      const c=rosterCur(),staff=IT.data["2024"].find(x=>x.n==="Staff of Thunder and Lightning"&&!x.src);
+      c.inv.push({id:"test-daily-staff",ref:staff.id,n:staff.n,qty:1,eq:true,att:true,attuned:true});
+      renderRosterMain();
+    });
+    await page.locator('#sec-gear [data-item-details="test-daily-staff"]').click();
+    await dialog.locator('[data-item-daily-start="lightning"]').check();
+    await dialog.locator("[data-item-daily-init]").click();
+    assert.equal(await dialog.locator('[data-item-daily-use="lightning"]').isDisabled(),true);
+    assert.equal(await dialog.locator('[data-item-daily-use="combined"]').isEnabled(),true);
+    await dialog.locator('[data-item-daily-use="combined"]').click();
+    await page.locator("#modalYes").click();
+    assert.equal(await dialog.locator('[data-item-daily-use="combined"]').isDisabled(),true);
+    assert.equal(await dialog.locator('[data-item-daily-use="thunder"]').isEnabled(),true);
+    await dialog.locator("[data-item-daily-dawn]").click();
+    await page.locator("#modalYes").click();
+    assert.equal(await dialog.locator('[data-item-daily-use="lightning"]').isEnabled(),true);
+    assert.equal(await dialog.locator('[data-item-daily-use="combined"]').isEnabled(),true);
+    await dialog.getByRole("button",{name:"Close"}).click();
+    await page.evaluate(()=>{const c=rosterCur();c.inv=c.inv.filter(x=>x.id!=="test-daily-staff");renderRosterMain();});
     await page.locator('#sec-gear [data-item-details="test-custom"]').click();
     assert.match(await dialog.textContent(), /<strong>Shared rules<\/strong>/);
     assert.equal(await dialog.locator("strong").count(), 0);
@@ -492,6 +612,36 @@ const { chromium } = require("playwright");
     });
     assert.deepEqual([wizardBookAudit.start,wizardBookAudit.seeded,wizardBookAudit.rejected,wizardBookAudit.added,wizardBookAudit.notRecorded,wizardBookAudit.blockedRemoval,wizardBookAudit.enabled],[true,true,false,true,true,true,true]);
     assert.deepEqual(wizardBookAudit.options,["ritual"]);assert.ok(!wizardBookAudit.candidates.includes("Fireball"));
+    const bookPrintings=await page.evaluate(()=>{
+      const c=pcEnsure(generateCharacter({seed:"WIZ-PRINT",ed:"2024",cls:"Wizard",level:20,race:"Human",bg:"Sage",subclass:"none"}));
+      const original=spellOf("2024","Detect Magic"),rival={...original,src:"fixture",page:42};
+      const fireball=spellOf("2024","Fireball"),otherFireball={...fireball,src:"fixture",page:43};
+      c.wizardBook={edition:"2024",spells:["Detect Magic","Fireball"]};
+      wizardBookUpgrade(c);
+      SP.data["2024"].push(rival,otherFireball);
+      try {
+        const restored=pcEnsure(JSON.parse(JSON.stringify(c)));
+        const initial=restored.wizardBook.spells.map(entry=>entry.catalogKey);
+        const old={...restored,wizardBook:{edition:"2024",spells:["Detect Magic"]}};
+        wizardBookUpgrade(old);
+        const ambiguous=old.wizardBook.spells[0].n==="Detect Magic"&&wizardBookHTML(old).includes("Review printing");
+        SP.data["2024"].splice(-2,1);
+        wizardBookUpgrade(old);
+        const staysUnresolved=!wizardBookContains(old,original);
+        SP.data["2024"].splice(-1,0,rival);
+        const cast=[original,rival].map(spell=>castOpts(restored,spell).map(option=>option[0]));
+        restored.choices={"Signature Spells":["Fireball"]};
+        syncGrantedSpells(restored);
+        const grant=restored.prepared.find(p=>p.sources?.some(x=>x.feature==="Signature Spells"));
+        const feature=grant?.catalogKey===spellCatalogKey(fireball);
+        const added=wizardBookAdd(restored,spellCatalogKey(otherFireball));
+        syncGrantedSpells(restored);
+        return {preserved:initial[0]===spellCatalogKey(original),ambiguous,staysUnresolved,cast,feature,added,
+          ambiguousFeature:!restored.prepared.some(p=>p.sources?.some(x=>x.feature==="Signature Spells")),
+          preventsRetarget:!wizardBookRemove(restored,spellCatalogKey(fireball))};
+      }finally{SP.data["2024"].splice(-2);}
+    });
+    assert.deepEqual(bookPrintings,{preserved:true,ambiguous:true,staysUnresolved:true,cast:[["ritual"],[]],feature:true,added:true,ambiguousFeature:true,preventsRetarget:true});
     const conditionalAudit=await page.evaluate(()=>{
       const plan=(l,ids,kit=true,crit=false)=>cunningStrikePlan(l,ids,kit,crit);
       const c=pcEnsure(generateCharacter({seed:"APOTHEOSIS",ed:"2024",cls:"Sorcerer",level:20,race:"Human",bg:"Sage",subclass:"none"}));
@@ -992,6 +1142,2179 @@ const { chromium } = require("playwright");
     assert.deepEqual([openSubclassAudit.restrict,openSubclassAudit.known,openSubclassAudit.dragonOption,openSubclassAudit.dragonPrepared],["snakes only",true,true,false]);
     assert.deepEqual([openSubclassAudit.before,openSubclassAudit.after],[[true,false,false],[true,false,true]]);
     assert.ok(openSubclassAudit.huntList.some(([name,lv])=>/bloodbound/i.test(name)&&lv===1));
+    const speciesTraits=await page.evaluate(()=>{
+      const build=(ed,race,sub,level=1)=>pcEnsure(generateCharacter({
+        seed:"SPECIES-TRAITS",ed,race,sub,level,cls:"Fighter",bg:"Sage",subclass:"none"
+      }));
+      const shifts=[];
+      for(const [sub,skill] of Object.entries(EBERRON_SHIFTER_SKILLS)){
+        const c=build("2014","Shifter",sub,3);
+        c.scores.con=2;pcRecompute(c);
+        const activation=actRun(c,EBERRON_SHIFTING);
+        const effects=pcFx(c), temp=c.hpTemp;
+        const skillGranted=c.skills.some(s=>s.s===skill&&s.p);
+        const advantage=rollState(c,"check","wis").adv.includes("Wildhunt Shifting");
+        const use=c.used.eberronShift;
+        const ended=actRun(c,EBERRON_SHIFTING);
+        const unavailable=actRun(c,EBERRON_SHIFTING);
+        pcRest(c,"short");
+        const recovered=actRun(c,EBERRON_SHIFTING);
+        c.speciesFormUntil=Date.now()-1;
+        syncSpeciesForm(c);
+        shifts.push({sub,activation,temp,skillGranted,advantage,use,ended,unavailable,recovered,
+          expired:!c.active[EBERRON_SHIFTING],ac:effects.ac,speed:effects.speed,bite:effects.attacks[0]?.die||null});
+      }
+      const rock=build("2024","Gnome","Rock Gnome");
+      const legalSaves=["int","wis","cha"].every(ab=>rollState(rock,"save",ab).adv.includes("Gnomish Cunning"));
+      const strength=rollState(rock,"save","str").adv.includes("Gnomish Cunning");
+      const legacy=build("2014","Gnome","Rock Gnome");
+      const legacySave=rollState(legacy,"save","int").adv.includes("Gnomish Cunning");
+      const first=actRun(rock,"Build a clockwork device","ignite");
+      actRun(rock,"Build a clockwork device","extinguish");
+      actRun(rock,"Build a clockwork device","image");
+      const cap=actRun(rock,"Build a clockwork device","clean");
+      const reload=pcEnsure(JSON.parse(JSON.stringify(rock)));
+      const [a,b,d]=clockworkDevices(reload);
+      const effects=[a,b,d].map(device=>actRun(reload,"Activate a clockwork device",device.id));
+      const expires=Math.round((a.until-Date.now())/3600000);
+      actRun(reload,"Remove a clockwork device",b.id);
+      reload.rockGnomeDevices[0].until=Date.now()-1;
+      syncClockworkDevices(reload);
+      pcRest(reload,"short");
+      const short=clockworkDevices(reload).length;
+      pcRest(reload,"long");
+      const long=clockworkDevices(reload).length;
+      rock.sub="Forest Gnome";
+      syncClockworkDevices(rock);
+      const dropped=!rock.rockGnomeDevices;
+      const speedPen=["2014","2024"].map(ed=>{
+        const c=build(ed,"Dwarf",ed==="2014"?"Hill Dwarf":null);
+        c.scores.str=8;c.inv=[{id:"armor",n:"Plate Armor",qty:1,eq:true}];pcRecompute(c);
+        return pcAC(c).speedPen;
+      });
+      return {shifts,legalSaves,strength,legacySave,first,cap,effects,expires,short,long,dropped,speedPen};
+    });
+    for(const shift of speciesTraits.shifts){
+      assert.match(shift.activation,/active for 1 minute/);
+      assert.equal(shift.use,1);
+      assert.ok(shift.skillGranted);
+      assert.equal(shift.advantage,shift.sub==="Wildhunt Shifter");
+      if(shift.sub==="Beasthide Shifter")assert.ok(shift.temp>=2&&shift.temp<=7);
+      else assert.equal(shift.temp,1);
+      assert.match(shift.ended,/ended/);
+      assert.match(shift.unavailable,/Not enough/);
+      assert.match(shift.recovered,/active for 1 minute/);
+      assert.equal(shift.expired,true);
+    }
+    assert.deepEqual(speciesTraits.shifts[0].ac,[[1,"Beasthide"]]);
+    assert.equal(speciesTraits.shifts[1].bite,"1d6");
+    assert.deepEqual(speciesTraits.shifts[2].speed,[[10,"Swiftstride"]]);
+    assert.deepEqual([speciesTraits.legalSaves,speciesTraits.strength,speciesTraits.legacySave],[true,false,false]);
+    assert.match(speciesTraits.first,/AC 5, 1 HP/);
+    assert.equal(speciesTraits.cap,"");
+    assert.match(speciesTraits.effects[0],/Light a candle/);
+    assert.match(speciesTraits.effects[1],/Put out a candle/);
+    assert.match(speciesTraits.effects[2],/illusory image/);
+    assert.deepEqual([speciesTraits.expires,speciesTraits.short,speciesTraits.long,speciesTraits.dropped],[8,1,0,true]);
+    assert.deepEqual(speciesTraits.speedPen,[0,10]);
+    const training=await page.evaluate(()=>{
+      const build=(race,sub,ed="2014",cls="Wizard",level=5,opts={})=>pcEnsure(generateCharacter({
+        seed:"SPECIES-TRAINING",race,sub,ed,cls,level,bg:"Sage",subclass:"none",...opts
+      }));
+      const yanki=build("Gith","Githyanki");
+      const profession=yanki.skills.find(skill=>!skill.p).s;
+      yanki.choices={"Decadent Mastery proficiency":[profession],"Decadent Mastery language":["Dwarvish"]};
+      pcRecompute(yanki);
+      const earned=yanki.skills.find(skill=>skill.s===profession);
+      const notClass=earned.p&&earned.decadentGranted&&!pcKeep(yanki).keepSkills.includes(profession);
+      const languages=profInfo(yanki).langs;
+      const longsword=eqProficient(yanki,{cat:"Martial Melee",n:"Longsword",st:[]});
+      const armor=[...armorTraining(yanki)];
+      const jump=spellOf("2014","Jump"),jumpSource=spellPreparationSources(yanki,jump.n).find(x=>x.kind==="species");
+      const jumpPreview=castPreview(yanki,jump,jumpSource.free);
+      const hand=spellOf("2014","Mage Hand");
+      yanki.prepared.push({ed:"2014",n:hand.n,l:0});syncGrantedSpells(yanki);
+      const casting=spellCastSources(yanki,hand,"free","2014").map(({source,key})=>
+        [source.kind,castPreview(yanki,hand,"free","2014",key).includes("invisible")]);
+      yanki.sub="Githzerai";
+      syncGrantedSpells(yanki);pcRecompute(yanki);
+      const psionicGates=["Githyanki","Githzerai"].map(sub=>[1,3,5].map(level=>{
+        const c=build("Gith",sub,"2014","Wizard",level);
+        return c.prepared.filter(p=>p.sources?.some(g=>g.kind==="species")).map(p=>p.n);
+      }));
+      const removed=!yanki.skills.find(skill=>skill.s===profession).p&&!armorTraining(yanki).size&&!eqProficient(yanki,{cat:"Martial Melee",n:"Longsword",st:[]});
+      const mental=rollState(yanki,"save","wis",{speciesSaveContext:"frightened"}).adv.includes("Mental Discipline");
+      const mentalGeneric=rollState(yanki,"save","wis").adv.includes("Mental Discipline");
+      const shield=spellOf("2014","Shield"),shieldSource=spellPreparationSources(yanki,shield.n).find(x=>x.kind==="species");
+      yanki.used={[shieldSource.free]:1};
+      pcRest(yanki,"short");const usedShort=yanki.used[shieldSource.free];
+      pcRest(yanki,"long");const usedLong=yanki.used[shieldSource.free];
+      const dwarf=build("Dwarf","Hill Dwarf");
+      dwarf.choices={"Dwarven tool proficiency":["Mason's tools"]};
+      const tool=profInfo(dwarf).tools.includes("Mason's tools (species)");
+      const warhammer=eqProficient(dwarf,{cat:"Martial Melee",n:"Warhammer",st:[]});
+      actRun(dwarf,"Stonework History check","stone");const stone=dwarf.rollLog[0].bonus===dwarf.mods.int+2*dwarf.prof;
+      const goliath=build("Goliath","Cloud Giant","2024","Fighter",5);
+      goliath.conds={grappled:true};
+      actRun(goliath,"Escape a grapple","Acrobatics");
+      const grapple=goliath.rollLog[0].mode==="adv";
+      const strGoliath=rollState(goliath,"check","dex",{skill:"Acrobatics"}).adv.includes("Powerful Build");
+      const size=build("Human",null,"2024","Fighter",1,{speciesSize:"Small"});
+      const sizeChecks=[
+        ["Aasimar",null,"2024","Small","Small"],["Human",null,"2024","Small","Small"],["Tiefling","Infernal","2024","Small","Small"],
+        ["Elf","High Elf","2024","Small","Medium"],["Gnome","Forest Gnome","2024","Medium","Small"],
+        ["Goliath","Cloud Giant","2024","Small","Medium"],["Orc",null,"2024","Small","Medium"],
+        ["Aasimar","Protector Aasimar","2014","Small","Medium"],["Halfling","Lightfoot Halfling","2014","Medium","Small"]
+      ].every(([race,sub,ed,requested,expected])=>
+        characterSpeciesSize(build(race,sub,ed,"Fighter",1,{speciesSize:requested}))===expected);
+      const stored=pcEnsure(JSON.parse(JSON.stringify(size)));
+      pcLevelTo(stored,2);
+      const legacyHalfling=build("Halfling","Lightfoot Halfling","2014","Fighter");
+      const modernHalfling=build("Halfling",null,"2024","Fighter");
+      const heavy=c=>{
+        c.scores.str=16;c.inv=[{id:"heavy",n:"Greatsword",qty:1,eq:true}];pcRecompute(c);
+        return pcAttacks(c).find(a=>a.iid==="heavy").weaponDisadvantage||null;
+      };
+      const heavyReasons=[heavy(legacyHalfling),heavy(modernHalfling)];
+      const original=Math.random;
+      let luck,legacyLuck,declined,savage;
+      try{
+        const rolls=[0,.4,0,.2];
+        Math.random=()=>rolls.shift()??0;
+        luck=rollD20(modernHalfling,"Luck test",0,"check","int").keep;
+        legacyLuck=rollD20(legacyHalfling,"Legacy Luck test",0,"check","int").keep;
+        modernHalfling.halflingLuck=false;
+        declined=rollD20(modernHalfling,"Decline luck",0,"check","int").keep;
+        const orc=build("Half-Orc",null,"2014","Fighter");
+        rollDamage(orc,"Critical test",{iid:"axe",melee:true,dmg:"2d6+2"},true);
+        savage=orc.rollLog[0].total;
+      }finally{Math.random=original;}
+      return {notClass,languages,longsword,armor,jumpPreview,casting,removed,mental,mentalGeneric,usedShort,usedLong,
+        githzeraiAbility:spellCaster(yanki,shield,shieldSource.free).ab,psionicGates,
+        tool,warhammer,stone,grapple,strGoliath,sizeChecks,size:characterSpeciesSize(stored),heavyReasons,luck,legacyLuck,declined,savage};
+    });
+    assert.ok(training.notClass&&training.longsword&&training.removed);
+    assert.deepEqual(training.languages,["Common","Gith","Dwarvish"]);
+    assert.deepEqual(training.armor,["light","medium"]);
+    assert.match(training.jumpPreview,/no components/);
+    assert.deepEqual(training.casting,[["species",true],["class",false]]);
+    assert.deepEqual(training.psionicGates,[
+      [["Mage Hand"],["Mage Hand","Jump"],["Mage Hand","Jump","Misty Step"]],
+      [["Mage Hand"],["Mage Hand","Shield"],["Mage Hand","Shield","Detect Thoughts"]]
+    ]);
+    assert.deepEqual([training.mental,training.mentalGeneric,training.usedShort,training.usedLong,training.githzeraiAbility],[true,false,1,0,"wis"]);
+    assert.ok(training.tool&&training.warhammer&&training.stone&&training.grapple&&!training.strGoliath);
+    assert.equal(training.size,"Small");
+    assert.equal(training.sizeChecks,true);
+    assert.match(training.heavyReasons[0],/Small or Tiny/);
+    assert.equal(training.heavyReasons[1],null);
+    assert.deepEqual([training.luck,training.legacyLuck,training.declined,training.savage],[9,5,1,7]);
+    console.log("PASS Shifter and Gnome devices, Gith training and psionics, species saves, size and weapon rules");
+    // Core species regression: conditional saves, spell gates and source ownership.
+    const coreSpecies=await page.evaluate(()=>{
+      const build=(ed,race,sub,level=5,cls="Fighter")=>pcEnsure(generateCharacter({
+        seed:"CORE-SPECIES-REVIEW",ed,race,sub,level,cls,bg:"Sage",subclass:"none"
+      }));
+      const save=(c,context)=>speciesSaveSources(c,"wis",context);
+      const dwarves=[build("2014","Dwarf","Hill Dwarf"),build("2024","Dwarf",null)].map(c=>[
+        save(c,"poison"),save(c,"poisoned"),save(c,undefined),c.res.includes("poison"),raceInfo(c.ed,c.race,c.sub).hpLv
+      ]);
+      const mountain=build("2014","Dwarf","Mountain Dwarf",5,"Wizard");
+      const elves=[build("2014","Elf","High Elf"),build("2024","Elf","Wood Elf")].map(c=>[
+        save(c,"charmed"),save(c,undefined),featDesc("Fey Ancestry",c),featDesc("Trance",c)
+      ]);
+      const track=(ed,race,sub,level)=>{
+        const c=build(ed,race,sub,level);syncGrantedSpells(c);
+        return c.prepared.filter(p=>p.sources?.some(g=>g.kind==="species")).map(p=>p.n).sort();
+      };
+      const legacy=build("2014","Tiefling",null),revised=build("2024","Tiefling","Infernal");
+      syncGrantedSpells(legacy);
+      revised.choices={...revised.choices,"Species Spellcasting":["Wisdom"]};syncGrantedSpells(revised);
+      const spellInfo=(c,name)=>{
+        const sp=spellOf(c.ed,name),source=spellPreparationSources(c,name,c.ed).find(g=>g.kind==="species");
+        return [source.feature,spellCaster(c,sp,source.free||"free",c.ed).ab,castSlotLevel(c,sp,source.free||"free",c.ed),!!source.innate];
+      };
+      const source=spellPreparationSources(revised,"Hellish Rebuke","2024").find(g=>g.kind==="species");
+      revised.used={...revised.used,[source.free]:1};pcRest(revised,"short");const short=revised.used[source.free];
+      pcRest(revised,"long");const long=revised.used[source.free]||0;
+      const reload=pcEnsure(JSON.parse(JSON.stringify(revised)));syncGrantedSpells(reload);
+      const aasimar=build("2024","Aasimar",null);syncGrantedSpells(aasimar);
+      return {dwarves,mountain:[...armorTraining(mountain)].sort(),elves,
+        tracks:[1,3,5].map(level=>track("2014","Tiefling",null,level)),
+        modernTracks:["Abyssal","Chthonic","Infernal"].map(sub=>[1,3,5].map(level=>track("2024","Tiefling",sub,level))),
+        elfTracks:["Drow","Wood Elf"].map(sub=>[1,3,5].map(level=>track("2024","Elf",sub,level))),
+        legacyRebuke:spellInfo(legacy,"Hellish Rebuke"),modernRebuke:spellInfo(revised,"Hellish Rebuke"),
+        presence:spellInfo(reload,"Thaumaturgy"),light:spellInfo(aasimar,"Light"),rest:[short,long],
+        legacyDescription:featDesc("Infernal Legacy",legacy),revisedDescription:featDesc("Infernal Legacy",revised)};
+    });
+    assert.deepEqual(coreSpecies.dwarves,[
+      [["Dwarven Resilience"],["Dwarven Resilience"],[],true,1],[[],["Dwarven Resilience"],[],true,1]
+    ]);
+    assert.deepEqual(coreSpecies.mountain,["light","medium"]);
+    for(const elf of coreSpecies.elves){assert.deepEqual(elf[0],["Fey Ancestry"]);assert.deepEqual(elf[1],[]);}
+    assert.match(coreSpecies.elves[0][2],/magic cannot/);
+    assert.match(coreSpecies.elves[0][3],/semiconscious/);
+    assert.match(coreSpecies.elves[1][3],/while conscious/);
+    assert.deepEqual(coreSpecies.tracks,[["Thaumaturgy"],["Hellish Rebuke","Thaumaturgy"],["Darkness","Hellish Rebuke","Thaumaturgy"]]);
+    assert.deepEqual(coreSpecies.modernTracks,[
+      [["Poison Spray","Thaumaturgy"],["Poison Spray","Ray of Sickness","Thaumaturgy"],["Hold Person","Poison Spray","Ray of Sickness","Thaumaturgy"]],
+      [["Chill Touch","Thaumaturgy"],["Chill Touch","False Life","Thaumaturgy"],["Chill Touch","False Life","Ray of Enfeeblement","Thaumaturgy"]],
+      [["Fire Bolt","Thaumaturgy"],["Fire Bolt","Hellish Rebuke","Thaumaturgy"],["Darkness","Fire Bolt","Hellish Rebuke","Thaumaturgy"]]
+    ]);
+    assert.deepEqual(coreSpecies.elfTracks,[
+      [["Dancing Lights"],["Dancing Lights","Faerie Fire"],["Dancing Lights","Darkness","Faerie Fire"]],
+      [["Druidcraft"],["Druidcraft","Longstrider"],["Druidcraft","Longstrider","Pass without Trace"]]
+    ]);
+    assert.deepEqual(coreSpecies.legacyRebuke.slice(1),["cha",2,true]);
+    assert.deepEqual(coreSpecies.modernRebuke.slice(1),["wis",1,false]);
+    assert.deepEqual(coreSpecies.presence.slice(0,2),["Otherworldly Presence","wis"]);
+    assert.deepEqual(coreSpecies.light.slice(0,2),["Light Bearer","cha"]);
+    assert.deepEqual(coreSpecies.rest,[1,0]);
+    assert.match(coreSpecies.legacyDescription,/spell level 2/);
+    assert.match(coreSpecies.revisedDescription,/suitable slots/);
+    console.log("PASS core species edition-specific saves, descriptions and innate spell grants");
+    const legacyTinkerAudit=await page.evaluate(()=>{
+      const build=(ed,sub)=>pcEnsure(generateCharacter({
+        seed:"ROCK-GNOME-LEGACY",ed,race:"Gnome",sub,level:5,cls:"Fighter",bg:"Sage",subclass:"none"
+      }));
+      const c=build("2014","Rock Gnome");
+      const historyBefore=c.skills.find(x=>x.s==="History").v;
+      const oldMode=ROLL.mode;ROLL.mode="normal";
+      actRun(c,"Artificer's Lore History check","lore");ROLL.mode=oldMode;
+      const lore=[c.rollLog[0].bonus,c.mods.int+2*c.prof,c.skills.find(x=>x.s==="History").v,historyBefore];
+      const tool=profInfo(c).tools.includes("Tinker's tools (species)");
+      const saves=["int","wis","cha","str"].map(ab=>speciesSaveSources(c,ab,"magic").includes("Gnome Cunning"));
+      const generic=speciesSaveSources(c,"int",undefined);
+      const buildName="Build a legacy Tinker device";
+      for(const type of ["toy","fire","music"])actRun(c,buildName,type);
+      actRun(c,buildName,"toy");
+      const reload=pcEnsure(JSON.parse(JSON.stringify(c)));
+      const types=legacyTinkerDevices(reload).map(d=>d.type);
+      const [toy,fire,music]=legacyTinkerDevices(reload);
+      const effects=[toy,fire,music].map(d=>actRun(reload,"Use a legacy Tinker device",d.id));
+      actRun(reload,"Advance legacy Tinker time","12");
+      const maintain=actRun(reload,"Maintain a legacy Tinker device",toy.id);
+      const ages=legacyTinkerDevices(reload).map(d=>legacyTinkerAge(d));
+      pcRest(reload,"short");pcRest(reload,"long");
+      const afterRest=legacyTinkerDevices(reload).length;
+      actRun(reload,"Dismantle a legacy Tinker device",fire.id);
+      actRun(reload,"Record legacy Tinker device expiry",music.id);
+      const remaining=legacyTinkerDevices(reload).map(d=>d.type);
+      actRun(reload,"Advance legacy Tinker time","23");
+      const beforeExpiry=legacyTinkerDevices(reload).length;
+      actRun(reload,"Advance legacy Tinker time","1");
+      const expired=legacyTinkerDevices(reload).length;
+      const revised=build("2024","Rock Gnome"),forest=build("2014","Forest Gnome");
+      revised.legacyTinkerDevices=c.legacyTinkerDevices;forest.legacyTinkerDevices=c.legacyTinkerDevices;
+      const other=[revised,forest].map(x=>[legacyTinkerDevices(x).length,pcAbilities(x).some(a=>a.name===buildName)]);
+      return {lore,tool,saves,generic,types,effects,maintain,afterRest,remaining,other,ages,beforeExpiry,expired};
+    });
+    assert.equal(legacyTinkerAudit.lore[0],legacyTinkerAudit.lore[1]);
+    assert.equal(legacyTinkerAudit.lore[2],legacyTinkerAudit.lore[3]);
+    assert.equal(legacyTinkerAudit.tool,true);
+    assert.deepEqual(legacyTinkerAudit.saves,[true,true,true,false]);
+    assert.deepEqual(legacyTinkerAudit.generic,[]);
+    assert.deepEqual(legacyTinkerAudit.types,["toy","fire","music"]);
+    assert.match(legacyTinkerAudit.effects[0],/5 ft/);
+    assert.match(legacyTinkerAudit.effects[1],/action/);
+    assert.match(legacyTinkerAudit.effects[2],/single tune/);
+    assert.match(legacyTinkerAudit.maintain,/one hour/);
+    assert.deepEqual(legacyTinkerAudit.ages,[0,12,12]);
+    assert.equal(legacyTinkerAudit.afterRest,3);
+    assert.deepEqual([legacyTinkerAudit.beforeExpiry,legacyTinkerAudit.expired],[1,0]);
+    assert.deepEqual(legacyTinkerAudit.remaining,["toy"]);
+    assert.deepEqual(legacyTinkerAudit.other,[[0,false],[0,false]]);
+    console.log("PASS 2014 Rock Gnome lore, tool proficiency and device lifecycle");
+    const originLanguages=await page.evaluate(()=>{
+      const build=(ed,race,sub)=>pcEnsure(generateCharacter({
+        seed:"LANGUAGE-ORIGIN",ed,race,sub:sub||"none",level:1,cls:"Fighter",bg:"Sage",subclass:"none"
+      }));
+      const old=[build("2014","Human","Standard Human"),build("2014","Human","Variant Human"),build("2014","Elf","High Elf"),build("2014","Half-Elf"),build("2014","Elf","Wood Elf")];
+      const oldCounts=old.map(c=>CHOICES["Legacy extra language"].n(c));
+      old.forEach(c=>c.choices={...c.choices,"Legacy extra language":["Dwarvish","Dwarvish","Goblin","Common"]});
+      const known=old.map(c=>recordedOriginLanguages(c,"Legacy extra language"));
+      const high=old[2], allowed=CHOICES["Legacy extra language"].opts(high).map(x=>x[0]);
+      const c=build("2024","Human");
+      c.langs="Celestial (imported)";
+      c.choices={...c.choices,"Origin languages":["Common","Common Sign Language","Common Sign Language","Draconic","Dwarvish","Abyssal"]};
+      const selected=recordedOriginLanguages(c,"Origin languages"), options=CHOICES["Origin languages"].opts(c).map(x=>x[0]);
+      const reload=pcEnsure(JSON.parse(JSON.stringify(c)));pcLevelTo(reload,2);
+      const text=sheetText(reload), html=profSecHTML(reload);
+      const choicesVisible=profSecHTML(build("2024","Elf","Drow")).includes('data-choice="Origin languages"');
+      return {oldCounts,known,high:profInfo(high).langs,allowed,selected,options,modern:profInfo(reload).langs,
+        text,html,choicesVisible,oldChoicesVisible:profSecHTML(build("2014","Human","Standard Human")).includes('data-choice="Legacy extra language"')};
+    });
+    assert.deepEqual(originLanguages.oldCounts,[1,1,1,1,0]);
+    assert.deepEqual(originLanguages.known,[["Dwarvish"],["Dwarvish"],["Dwarvish"],["Dwarvish"],[]]);
+    assert.deepEqual(originLanguages.high.slice(0,3),["Common","Elvish","Dwarvish"]);
+    assert.ok(!originLanguages.allowed.includes("Common")&&!originLanguages.allowed.includes("Elvish"));
+    assert.deepEqual(originLanguages.selected,["Common Sign Language","Draconic"]);
+    assert.ok(originLanguages.options.includes("Common Sign Language")&&!originLanguages.options.includes("Abyssal")&&!originLanguages.options.includes("Common"));
+    assert.deepEqual(originLanguages.modern.slice(0,3),["Common","Common Sign Language","Draconic"]);
+    assert.match(originLanguages.text,/Languages: Common, Common Sign Language, Draconic, Celestial \(imported\)/);
+    assert.match(originLanguages.html,/Celestial \(imported\)/);
+    assert.ok(originLanguages.choicesVisible&&originLanguages.oldChoicesVisible);
+    console.log("PASS edition-aware language choices, caps, export and level reload");
+    const humanAndMarks=await page.evaluate(()=>{
+      const build=(ed,race,sub,bg="Sage",cls="Fighter",level=1)=>pcEnsure(generateCharacter({seed:"HUMAN-MARK-AUDIT",ed,race,sub:sub||"none",cls,bg,level,subclass:"none",bonus:"fixed"}));
+      const modern=build("2024","Human",null),legacy=build("2014","Human","Variant Human"),standard=build("2014","Human","Standard Human");
+      const options=humanSpeciesFeatOptions(modern),before=modern.hp;
+      const applied=humanSpeciesFeatApply(modern,"Tough"),rejected=humanSpeciesFeatApply(modern,"Alert");
+      const reload=pcEnsure(JSON.parse(JSON.stringify(modern)));pcLevelTo(reload,3);
+      const tough=build("2024","Human",null,"Sage","Fighter",3);
+      const oldApplied=humanSpeciesFeatApply(legacy,"Alert"),initiative=legacy.init-legacy.mods.dex;
+      const oldSkill=modern.speciesBonusSkill,oldCount=modern.skills.filter(s=>s.p).length,newSkill=humanSpeciesSkillOptions(modern).find(s=>s!==oldSkill);
+      const swapped=humanSpeciesSkillChange(modern,newSkill),skillCount=modern.skills.filter(s=>s.p).length;
+      const marks=[["Dwarf","Mark of Warding","Investigation"],["Elf","Mark of Shadow","Stealth"],["Gnome","Mark of Scribing","History"],["Halfling","Mark of Healing","Medicine"],["Halfling","Mark of Hospitality","Persuasion"]].map(([race,sub,skill])=>{
+        const c=build("2014",race,sub),entry=c.skills.find(s=>s.s===skill);
+        rollD20(c,skill,entry.v,"check",entry.ab,{skill});
+        const last=c.rollLog[0],ordinary=c.skills.find(s=>s.s==="Athletics");rollD20(c,"Athletics",ordinary.v,"check",ordinary.ab,{skill:"Athletics"});
+        const tool=legacyMarkChecks(c).tools[0];
+        if(tool)actRun(c,"Roll a dragonmark tool check",JSON.stringify([tool,"int",1]));
+        return {bonus:last.bonus-entry.v,note:last.note,normal:c.rollLog[tool?1:0].bonus-ordinary.v,tool:tool?c.rollLog[0].bonus-c.mods.int-c.prof:null};
+      });
+      const normal=build("2014","Dwarf","Hill Dwarf");return {allowed:options.every(f=>f[4]==="o"&&f[8]!=="D"),applied,rejected,delta:modern.hp-before,leveled:reload.hp-tough.hp,
+        source:humanSpeciesFeat(reload)?.source,legacy:oldApplied,initiative,standard:humanSpeciesFeatOptions(standard).length,
+        oldSkill,swapped,skillCount,oldCount,newSkill:modern.speciesBonusSkill,expected:newSkill,marks,normal:legacyMarkChecks(normal)};
+    });
+    assert.equal(humanAndMarks.allowed,true);
+    assert.equal(humanAndMarks.applied,true);assert.equal(humanAndMarks.rejected,false);
+    assert.deepEqual([humanAndMarks.delta,humanAndMarks.leveled],[2,6]);
+    assert.equal(humanAndMarks.source,"humanSpecies");
+    assert.equal(humanAndMarks.legacy,true);assert.equal(humanAndMarks.initiative,5);
+    assert.equal(humanAndMarks.standard,0);
+    assert.ok(humanAndMarks.oldSkill&&humanAndMarks.swapped);
+    assert.equal(humanAndMarks.skillCount,humanAndMarks.oldCount);
+    assert.equal(humanAndMarks.newSkill,humanAndMarks.expected);
+    for(const m of humanAndMarks.marks){assert.ok(m.bonus>=1&&m.bonus<=4);assert.match(m.note,/1d4/);assert.equal(m.normal,0);if(m.tool!==null)assert.ok(m.tool>=1&&m.tool<=4);}
+    assert.equal(humanAndMarks.normal,null);
+    console.log("PASS Human starting feat/skill ownership and legacy dragonmark skill/tool rolls");
+    const markSpellAudit=await page.evaluate(()=>{
+      const build=(race,sub,cls="Wizard",level=1,ed="2014")=>pcEnsure(generateCharacter({seed:"MARK-SPELL-LIST",ed,race,sub:sub||"none",cls,bg:"Sage",level,subclass:"none",bonus:"fixed"}));
+      const cases=[["Dwarf","Mark of Warding","Armor of Agathys"],["Elf","Mark of Shadow","Pass without Trace"],["Gnome","Mark of Scribing","Animal Messenger"],["Halfling","Mark of Healing","Healing Word"],["Halfling","Mark of Hospitality","Goodberry"]];
+      const table=cases.map(([race,sub,spell])=>{
+        const c=build(race,sub,"Wizard",9),s=spellOf("2014",spell);
+        const k=pcCastClasses(c)[0],fighter=build(race,sub,"Fighter",9);
+        return [sub,legacyMarkSpellList(c,s,"2014"),spellClassListEligible(c,s,"2014",k),isWizardBookSpell(c,s),
+          pcSpellPool(c,"2014").some(x=>x.n===s.n),spellPreparationSources(c,s.n,"2014").length,
+          pcSpellPool(fighter,"2014").length,legacyMarkSpellList(c,{...s,hb:true},"2014"),legacyMarkSpellList(c,s,"2024")];
+      });
+      const ward=build("Dwarf","Mark of Warding","Wizard",3),alarm=spellOf("2014","Alarm"),lock=spellOf("2014","Arcane Lock");
+      const grants=[alarm,lock].map(s=>spellPreparationSources(ward,s.n,"2014").find(g=>g.kind==="species"));
+      const material=grants.map(g=>[g.noMaterial,g.ab,g.innate]);
+      const first=build("Dwarf","Mark of Warding","Wizard",1);
+      const levelGate=spellPreparationSources(first,"Arcane Lock","2014").length;
+      const healer=build("Halfling","Mark of Healing","Wizard",1),spell=spellOf("2014","Healing Word");
+      const available=pcSpellPool(healer,"2014").some(s=>s.n===spell.n);
+      const prepared=togglePrep(healer,spell,"2014");
+      const reloaded=pcEnsure(JSON.parse(JSON.stringify(healer)));
+      const caster=spellCaster(reloaded,spell,"slot1","2014").ab;
+      reloaded.sub="Lightfoot Halfling";syncGrantedSpells(reloaded);
+      const removed=legacyMarkSpellList(reloaded,spell,"2014");
+      const normal=build("Dwarf","Hill Dwarf","Wizard",9);
+      return {table,material,levelGate,available,prepared,caster,removed,normal:legacyMarkSpellList(normal,alarm,"2014"),
+        revised:legacyMarkSpellList(build("Dwarf",null,"Wizard",9,"2024"),alarm,"2024")};
+    });
+    for(const entry of markSpellAudit.table)assert.deepEqual(entry.slice(1),[true,true,true,true,0,0,false,false],entry[0]);
+    assert.deepEqual(markSpellAudit.material,[[true,"int",true],[true,"int",true]]);
+    assert.equal(markSpellAudit.levelGate,0);
+    assert.deepEqual([markSpellAudit.available,markSpellAudit.prepared,markSpellAudit.caster,markSpellAudit.removed,markSpellAudit.normal,markSpellAudit.revised],[true,true,"int",false,false,false]);
+    console.log("PASS legacy dragonmark expanded class lists, innate material rules and edition isolation");
+    const coreSituationalSpeciesAudit=await page.evaluate(()=>{
+      const build=(ed,race,sub,level=5)=>pcEnsure(generateCharacter({seed:"CORE-SITUATIONAL-SPECIES",ed,race,sub:sub||"none",level,cls:"Fighter",bg:"Sage",subclass:"none",bonus:"fixed"}));
+      const hideCases=[build("2014","Elf","Wood Elf"),build("2014","Halfling","Lightfoot Halfling"),build("2024","Halfling",null)];
+      const hides=hideCases.map((c,i)=>{
+        const key=i===0?"naturalCoverHide":"creatureCoverHide";
+        const eligible=speciesCheckOptions(c).some(x=>x[0]===key);
+        const skill=c.skills.find(s=>s.s==="Stealth");ROLL.mode="normal";
+        const message=actRun(c,"Roll a conditional species check",key),last=c.rollLog?.[0];
+        return {eligible,message,bonus:last?.bonus,expected:skill.v,mode:last?.mode,hidden:!!c.conds?.invisible};
+      });
+      const excluded=[build("2014","Elf","High Elf"),build("2014","Halfling","Stout Halfling"),build("2024","Elf","Wood Elf")].map(c=>speciesCheckOptions(c).some(x=>["naturalCoverHide","creatureCoverHide"].includes(x[0])));
+      const halflings=[build("2014","Halfling","Stout Halfling"),build("2024","Halfling",null)];
+      const saves=halflings.map(c=>[speciesSaveSources(c,"wis","frightened"),speciesSaveSources(c,"wis",undefined),speciesSaveSources(c,"con","poison"),c.res.includes("poison")]);
+      const forest=build("2014","Gnome","Forest Gnome");
+      const communication=actRun(forest,"Speak with Small Beasts","confirm");
+      const illusion=spellPreparationSources(forest,"Minor Illusion","2014").find(g=>g.kind==="species");
+      const noCommunication=pcAbilities(build("2024","Gnome","Forest Gnome")).some(a=>a.name==="Speak with Small Beasts");
+      const tough= ["2014","2024"].map(ed=>{
+        const c=build(ed,"Dwarf",ed==="2014"?"Hill Dwarf":null,1);
+        const expected=x=>10+x.mods.con+(x.level-1)*(6+x.mods.con)+x.level;
+        const first=[c.hp,expected(c)];pcLevelTo(c,5);
+        return [first,[c.hp,expected(c)]];
+      });
+      const ancestry=["2014","2024"].flatMap(ed=>Object.entries(DRAGON_ANCESTRY).map(([name,rule])=>{
+        const c=build(ed,"Dragonborn",name);return [ed,name,c.ancestry===name,c.res.includes(rule.type)];
+      }));
+      const weapons=[["High Elf",["Longsword","Shortsword","Shortbow","Longbow"]],["Wood Elf",["Longsword","Shortsword","Shortbow","Longbow"]],["Drow",["Rapier","Shortsword","Hand Crossbow"]]].map(([sub,expected])=>[speciesWeaponTraining(build("2014","Elf",sub)),expected]);
+      return {hides,excluded,saves,communication,illusion:[illusion?.feature,illusion?.ab],noCommunication,tough,ancestry,weapons,
+        speed:raceInfo("2014","Elf","Wood Elf").speed,tiefling:build("2014","Tiefling",null).res.includes("fire")};
+    });
+    for(const h of coreSituationalSpeciesAudit.hides){assert.equal(h.eligible,true);assert.equal(h.bonus,h.expected);assert.equal(h.mode,"normal");assert.equal(h.hidden,false);assert.match(h.message,/DM|table/);}
+    assert.deepEqual(coreSituationalSpeciesAudit.excluded,[false,false,false]);
+    assert.deepEqual(coreSituationalSpeciesAudit.saves,[[["Brave"],[],["Stout Resilience"],true],[["Brave"],[],[],false]]);
+    assert.match(coreSituationalSpeciesAudit.communication,/No spell or resource/);
+    assert.deepEqual(coreSituationalSpeciesAudit.illusion,["Natural Illusionist","int"]);
+    assert.equal(coreSituationalSpeciesAudit.noCommunication,false);
+    for(const pair of coreSituationalSpeciesAudit.tough)for(const [actual,expected] of pair)assert.equal(actual,expected);
+    for(const row of coreSituationalSpeciesAudit.ancestry)assert.deepEqual(row.slice(2),[true,true],row.slice(0,2).join(" "));
+    for(const [actual,expected] of coreSituationalSpeciesAudit.weapons)assert.deepEqual(actual,expected);
+    assert.equal(coreSituationalSpeciesAudit.speed,35);assert.equal(coreSituationalSpeciesAudit.tiefling,true);
+    console.log("PASS core species situational actions, resistance, HP progression, weapon training and ancestry");
+    const moreLegacyMarks=await page.evaluate(()=>{
+      const build=(race,sub,level=1,cls="Wizard")=>pcEnsure(generateCharacter({seed:"ERLW-VARIANT-AUDIT",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none",bonus:"fixed"}));
+      const finding=["Human","Half-Orc"].map(race=>{
+        const c=build(race,"Mark of Finding",3),base=build(race,"Mark of Finding",1),normal=raceInfo("2014",race,"Mark of Finding");
+        const grants=["Hunter's Mark","Locate Object"].map(n=>spellPreparationSources(c,n,"2014").find(g=>g.kind==="species"));
+        const r=grants[0]?.free,uses=pcResources(c).find(x=>x.key===r);
+        c.used={...c.used,[r]:1};pcRest(c,"short");const short=c.used[r];pcRest(c,"long");
+        const reload=pcEnsure(JSON.parse(JSON.stringify(c)));
+        return {race,asi:normal.asi,skills:normal.skills,extra:normal.extraSkills,traits:normal.traits,langs:fixedLegacyLanguages(c),picks:legacyLanguageCount(c),
+          spells:grants.map(g=>[g?.ab,g?.innate]),levelGate:spellPreparationSources(base,"Locate Object","2014").length,
+          use:uses?.max,short,long:c.used[r]||0,sub:reload.sub,feat:humanSpeciesFeatEligible("2014",race,c.sub),pool:pcSpellPool(c,"2014").some(s=>s.n==="Longstrider")};
+      });
+      const sentinel=build("Human","Mark of Sentinel"),before=pcResources(sentinel).find(r=>r.key==="vigilantGuardian");
+      const msg=actRun(sentinel,"Vigilant Guardian","confirm");pcRest(sentinel,"short");const short=sentinel.used.vigilantGuardian;
+      const spent=actRun(sentinel,"Vigilant Guardian","confirm");pcRest(sentinel,"long");const recovered=sentinel.used.vigilantGuardian||0;
+      const shield=spellPreparationSources(sentinel,"Shield","2014").find(g=>g.kind==="species");
+      const storm=build("Half-Elf","Mark of Storm",3),stormInfo=raceInfo("2014","Half-Elf","Mark of Storm");
+      const headwind=spellPreparationSources(storm,"Gust of Wind","2014").find(g=>g.kind==="species");
+      const stormLow=build("Half-Elf","Mark of Storm",1);
+      return {finding,sentinel:{asi:raceInfo("2014","Human","Mark of Sentinel").asi,resource:before?.max,msg,short,spent,recovered,shield:[shield?.ab,shield?.innate],feat:humanSpeciesFeatOptions(sentinel).length},
+        storm:{asi:stormInfo.asi,plus1:stormInfo.plus1,extra:stormInfo.extraSkills,traits:stormInfo.traits,res:storm.res.includes("lightning"),headwind:[headwind?.ab,headwind?.innate],
+          early:spellPreparationSources(stormLow,"Gust of Wind","2014").length,tool:legacyMarkChecks(storm)?.tools,langs:fixedLegacyLanguages(storm),picks:legacyLanguageCount(storm)},
+        normal:raceInfo("2014","Half-Orc","Standard Half-Orc").traits.includes("Relentless Endurance")};
+    });
+    for(const m of moreLegacyMarks.finding){
+      assert.deepEqual(m.asi,{wis:2,con:1});assert.deepEqual(m.skills,[]);assert.equal(m.extra,0);
+      assert.deepEqual(m.traits,["Darkvision 60 ft","Mark of Finding"]);assert.deepEqual(m.langs,["Common","Goblin"]);assert.equal(m.picks,0);
+      assert.deepEqual(m.spells,[["wis",true],["wis",true]]);assert.equal(m.levelGate,0);
+      assert.deepEqual([m.use,m.short,m.long,m.sub,m.feat,m.pool],[1,1,0,"Mark of Finding",false,true]);
+    }
+    assert.deepEqual(moreLegacyMarks.sentinel.asi,{con:2,wis:1});assert.equal(moreLegacyMarks.sentinel.resource,1);
+    assert.match(moreLegacyMarks.sentinel.msg,/damage/);assert.equal(moreLegacyMarks.sentinel.short,1);
+    assert.match(moreLegacyMarks.sentinel.spent,/Not enough/);assert.equal(moreLegacyMarks.sentinel.recovered,0);
+    assert.deepEqual(moreLegacyMarks.sentinel.shield,["wis",true]);assert.equal(moreLegacyMarks.sentinel.feat,0);
+    assert.deepEqual(moreLegacyMarks.storm.asi,{cha:2,dex:1});assert.deepEqual([moreLegacyMarks.storm.plus1,moreLegacyMarks.storm.extra],[0,0]);
+    assert.deepEqual(moreLegacyMarks.storm.traits,["Darkvision 60 ft","Fey Ancestry","Mark of Storm"]);assert.equal(moreLegacyMarks.storm.res,true);
+    assert.deepEqual(moreLegacyMarks.storm.headwind,["cha",true]);assert.equal(moreLegacyMarks.storm.early,0);
+    assert.deepEqual(moreLegacyMarks.storm.tool,["Navigator's tools"]);assert.deepEqual(moreLegacyMarks.storm.langs,["Common","Elvish"]);
+    assert.equal(moreLegacyMarks.storm.picks,1);assert.equal(moreLegacyMarks.normal,true);
+    console.log("PASS additional legacy dragonmark replacement traits, spell grants and reaction recovery");
+    const finalLegacyMarks=await page.evaluate(()=>{
+      const build=(race,sub,level=1,cls="Wizard",markPlus1="str")=>pcEnsure(generateCharacter({seed:"FINAL-LEGACY-MARKS",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none",bonus:"fixed",custom:{base:Object.fromEntries(AB.map(a=>[a,10])),markPlus1}}));
+      const cases=[["Half-Elf","Mark of Detection","wis","Detect Magic","Detect Thoughts"],["Human","Mark of Handling","wis","Animal Friendship","Calm Emotions"],["Human","Mark of Making","int","Magic Weapon","Identify"],["Human","Mark of Passage","dex","Misty Step","Jump"]];
+      const marks=cases.map(([race,sub,ab,innate,extra])=>{
+        const c=build(race,sub,3),sp=spellOf("2014",innate),source=spellPreparationSources(c,innate,"2014").find(g=>g.kind==="species");
+        const K=spellCaster(c,sp,source.free,"2014"),S=spellOf("2014",extra),r=pcResources(c).find(r=>r.key===source.free);
+        const first=build(race,sub),saved=pcEnsure(JSON.parse(JSON.stringify(c)));pcLevelTo(saved,4);
+        const scores=[first.scores[ab],first.scores.str,AB.reduce((sum,a)=>sum+first.scores[a]-10,0)];
+        c.used={...c.used,[r.key]:1};pcRest(c,"short");const short=c.used[r.key];pcRest(c,"long");
+        return {sub,ab:K.ab,innate:source.innate,free:r.max,short,long:c.used[r.key]||0,expanded:legacyMarkSpellList(c,S,"2014"),scores,chosen:saved.customData?.markPlus1,
+          skill:legacyMarkChecks(c).skills[0],noMaterial:!!K.noMaterial,restriction:K.restriction||"",noConcentration:!!K.noConcentration,duration:K.duration||"",speed:raceInfo("2014",race,sub).speed,
+          invalid:humanSpeciesFeatOptions(c).length};
+      });
+      const detection=build("Half-Elf","Mark of Detection",1),d3=build("Half-Elf","Mark of Detection",3);
+      const see=spellPreparationSources(d3,"See Invisibility","2014").find(g=>g.kind==="species");
+      const handling=build("Human","Mark of Handling"),hs=spellPreparationSources(handling,"Animal Friendship","2014").find(g=>g.kind==="species");
+      const making=build("Human","Mark of Making",3);
+      making.choices={...making.choices,"Artisan's Gift":["Smith's tools"]};
+      const tool=profInfo(making).tools.includes("Smith's tools (Artisan's Gift)");
+      const selected=CHOICES["Artisan's Gift"].n(making);
+      const magic=spellOf("2014","Magic Weapon"),grant=spellPreparationSources(making,"Magic Weapon","2014").find(g=>g.kind==="species");
+      const regular=spellCaster(making,magic,"slot2","2014");
+      making.sub="Standard Human";syncGrantedSpells(making);
+      const normal=profInfo(making).tools.includes("Smith's tools (Artisan's Gift)");
+      const defaultHumans=Array.from({length:25},(_,i)=>generateCharacter({seed:"UNMARKED-"+i,ed:"2014",race:"Human",level:1,cls:"Fighter",bg:"Sage",subclass:"none"}).sub);
+      const elemental=spellOf("2014","Elemental Weapon");
+      const summary={listed:LEGACY_MARK_SPELLS["Mark of Making"][2].includes("Elemental Weapon"),blocked:!legacyMarkSpellList(build("Human","Mark of Making",5),{n:"Elemental Weapon",l:3,rulesSummary:true},"2014"),actualSummary:!!elemental?.rulesSummary};
+      return {defaultHumans,summary,marks,early:spellPreparationSources(detection,"See Invisibility","2014").length,see:[see?.ab,see?.noMaterial],handling:hs?.restriction,tool,selected,normal,slotOverride:!!regular.noConcentration,
+        makingOverride:grant?.noConcentration,oldElfSkills:raceInfo("2014","Half-Elf","Mark of Detection").extraSkills};
+    });
+    for(const [i,m] of finalLegacyMarks.marks.entries()){
+      assert.deepEqual([m.ab,m.innate,m.free,m.short,m.long,m.expanded,m.chosen,m.invalid],[["wis","wis","int","dex"][i],true,1,1,0,true,"str",0]);
+      assert.deepEqual(m.scores,[12,11,3]);
+    }
+    assert.deepEqual(finalLegacyMarks.marks.map(m=>m.noMaterial),[true,true,false,false]);
+    assert.match(finalLegacyMarks.marks[1].restriction,/monstrosity/i);
+    assert.deepEqual([finalLegacyMarks.marks[2].noConcentration,finalLegacyMarks.marks[2].duration,finalLegacyMarks.slotOverride,finalLegacyMarks.makingOverride],[true,"1 hour",false,true]);
+    assert.equal(finalLegacyMarks.marks[3].speed,35);assert.equal(finalLegacyMarks.early,0);
+    assert.ok(finalLegacyMarks.defaultHumans.every(s=>["Standard Human","Variant Human"].includes(s)));
+    assert.ok(finalLegacyMarks.summary.listed&&finalLegacyMarks.summary.blocked);
+    assert.deepEqual(finalLegacyMarks.see,["wis",true]);assert.match(finalLegacyMarks.handling,/normal spell targeting/);
+    assert.deepEqual([finalLegacyMarks.tool,finalLegacyMarks.selected,finalLegacyMarks.normal,finalLegacyMarks.oldElfSkills],[true,1,false,0]);
+    console.log("PASS remaining legacy dragonmark variants, selected ASI, tools and cast exceptions");
+    const humanRepeatableAudit=await page.evaluate(()=>{
+      const build=bg=>pcEnsure(generateCharacter({seed:"HUMAN-REPEATABLE-ORIGIN",ed:"2024",race:"Human",sub:"none",level:1,cls:"Fighter",bg,subclass:"none"}));
+      const mi=build("Sage"),base=miLists(mi)[0];
+      const baseCan=miSpellOptions(mi,base,0)[0].n,baseOne=miSpellOptions(mi,base,1)[0].n;
+      mi.choices={...mi.choices,"Feat: Magic Initiate":["c:"+baseCan,"s:"+baseOne],"Feat casting ability: Magic Initiate":["int"]};
+      syncGrantedSpells(mi);
+      const offered=humanSpeciesFeatOptions(mi).some(f=>f[0]==="Magic Initiate"),applied=humanSpeciesFeatApply(mi,"Magic Initiate");
+      const lists=humanMILists(mi),list=lists[0];
+      mi.choices[HUMAN_MI_LIST]=[list];mi.choices[HUMAN_MI_ABILITY]=["wis"];
+      const can=humanMISpellOptions(mi,0).slice(0,2).map(s=>s.n),one=humanMISpellOptions(mi,1).find(s=>s.n!==baseOne).n;
+      mi.choices[HUMAN_MI_CAN]=can;mi.choices[HUMAN_MI_ONE]=[one];syncGrantedSpells(mi);
+      const grants=[baseOne,one].map(name=>spellPreparationSources(mi,name,"2024").find(g=>g.kind==="feat"));
+      const resources=pcResources(mi).filter(r=>r.key.startsWith("featMagicInitiate")).map(r=>[r.key,r.max]).sort();
+      mi.used={...mi.used,featMagicInitiate:1};const independent=resLeft(mi,pcResources(mi).find(r=>r.key==="featMagicInitiate:humanSpecies"));
+      const reloaded=pcEnsure(JSON.parse(JSON.stringify(mi)));pcLevelTo(reloaded,2);
+      const survived=humanMIState(reloaded).one;
+      reloaded.bonusFeats=reloaded.bonusFeats.filter(b=>b.source!=="humanSpecies");pcLevelTo(reloaded,2);pcRecompute(reloaded);
+      const removed=spellPreparationSources(reloaded,one,"2024").every(g=>g.feature!==list+" · Human species");
+      const backgroundKept=spellPreparationSources(reloaded,baseOne,"2024").some(g=>g.free==="featMagicInitiate");
+      const skilled=build("Sage"),before=skilled.skills.filter(s=>s.p).length;
+      const picked=humanSpeciesFeatApply(skilled,"Skilled"),skillNames=humanSkilledOptions(skilled).filter(([id])=>ALL_SKILLS.includes(id)).slice(0,2).map(([id])=>id);
+      skilled.choices[HUMAN_SKILLED]=[...skillNames,"tool:Smith's tools"];pcRecompute(skilled);
+      const count=skilled.skills.filter(s=>s.p).length,tool=profInfo(skilled).tools.includes("Smith's tools (Human Skilled)");
+      pcLevelTo(skilled,2);pcRecompute(skilled);
+      const kept=skillNames.every(name=>skilled.skills.find(s=>s.s===name)?.humanSkilledGranted);
+      skilled.bonusFeats=skilled.bonusFeats.filter(b=>b.source!=="humanSpecies");pcLevelTo(skilled,2);pcRecompute(skilled);
+      return {offered,applied,lists,base,grants:grants.map(g=>[g?.ab,g?.free]),resources,independent,survived,one,removed,backgroundKept,
+        picked,before,count,tool,kept,after:skilled.skills.filter(s=>s.p).length,removedTool:!profInfo(skilled).tools.includes("Smith's tools (Human Skilled)")};
+    });
+    assert.ok(humanRepeatableAudit.offered&&humanRepeatableAudit.applied&&!humanRepeatableAudit.lists.includes(humanRepeatableAudit.base));
+    assert.deepEqual(humanRepeatableAudit.grants,[["int","featMagicInitiate"],["wis","featMagicInitiate:humanSpecies"]]);
+    assert.deepEqual(humanRepeatableAudit.resources,[["featMagicInitiate",1],["featMagicInitiate:humanSpecies",1]]);
+    assert.equal(humanRepeatableAudit.independent,1);assert.deepEqual(humanRepeatableAudit.survived,[humanRepeatableAudit.one]);
+    assert.ok(humanRepeatableAudit.removed&&humanRepeatableAudit.backgroundKept);
+    assert.ok(humanRepeatableAudit.picked&&humanRepeatableAudit.tool&&humanRepeatableAudit.kept&&humanRepeatableAudit.removedTool);
+    assert.equal(humanRepeatableAudit.count,humanRepeatableAudit.before+2);assert.equal(humanRepeatableAudit.after,humanRepeatableAudit.before);
+    console.log("PASS independent Human Magic Initiate and Skilled choices and removal");
+    const revisedMarkCategoryAudit=await page.evaluate(()=>{
+      const c=pcEnsure(generateCharacter({seed:"EFOTA-CATEGORY",ed:"2024",race:"Human",level:1,cls:"Fighter",bg:"Sage",subclass:"none"}));
+      const list=featList("2024").filter(f=>f[6]==="efota"&&f[8]==="D");
+      return {count:list.length,groups:list.map(f=>f[4]),blocked:list.map(f=>featBlock(f,c,c.scores,1)),
+        human:humanSpeciesFeatOptions(c).filter(f=>f[8]==="D").length,greater:featInfo("2024","Greater Mark of Storm")?.[4]};
+    });
+    assert.ok(revisedMarkCategoryAudit.count>=12);
+    assert.ok(revisedMarkCategoryAudit.groups.every(g=>g==="d"));
+    assert.ok(revisedMarkCategoryAudit.blocked.every(s=>s.includes("heir background")));
+    assert.equal(revisedMarkCategoryAudit.human,0);
+    assert.equal(revisedMarkCategoryAudit.greater,"g");
+    console.log("PASS revised dragonmark category and level-one eligibility");
+    const coreCloseoutAudit=await page.evaluate(()=>{
+      const build=(ed,race,sub,level=1,cls="Fighter",options={})=>{
+        const c=pcEnsure(generateCharacter({seed:"CORE-CLOSEOUT",ed,race,sub:sub||"none",level,cls,bg:"Sage",bonus:"fixed",subclass:"none",...options}));
+        // Fresh generated characters do not yet have saved-sheet resource state.
+        c.used=c.used||{};c.active=c.active||{};c.hpCur=c.hpCur??c.hp;
+        return c;
+      };
+      const elf=build("2014","Half-Elf",null),before=elf.skills.filter(s=>s.p).length,initial=[...halfElfOwnedSkills(elf)];
+      const selected=halfElfSkillOptions(elf,0).find(s=>s!==initial[0]);
+      const swapped=halfElfSkillChange(elf,0,selected),sameCount=elf.skills.filter(s=>s.p).length===before;
+      const duplicate=halfElfSkillChange(elf,1,selected);
+      const restored=pcEnsure(JSON.parse(JSON.stringify(elf)));pcLevelTo(restored,3);pcRecompute(restored);
+      const after=halfElfOwnedSkills(restored);
+      const owned=after.every(name=>restored.skills.find(s=>s.s===name)?.p);
+      const protectedSkill=restored.skills.find(s=>s.s===after[1]);protectedSkill.x=true;
+      const protectedChoice=halfElfSkillOptions(restored,1).length;
+      const noSource=pcEnsure(JSON.parse(JSON.stringify(elf)));delete noSource.halfElfSkillChoices;pcLevelTo(noSource,2);
+      const noInference=halfElfOwnedSkills(noSource).length;
+      const classSkills=classData("2014","Fighter").skills[0].filter(s=>!bgSkills("2014","Sage").includes(s)).slice(0,2);
+      const extra=ALL_SKILLS.filter(s=>!classData("2014","Fighter").skills[0].includes(s)&&!bgSkills("2014","Sage").includes(s)).slice(0,2);
+      const custom=build("2014","Half-Elf","Standard Half-Elf",1,"Fighter",{custom:{base:Object.fromEntries(AB.map(a=>[a,10])),skills:[...classSkills,...extra]}});
+      const variant=build("2014","Human","Variant Human"),variantOwned=variant.speciesBonusSkill;
+      const variantNext=humanSpeciesSkillOptions(variant).find(s=>s!==variantOwned);
+      const variantChange=humanSpeciesSkillChange(variant,variantNext);
+      const marked=["Mark of Detection","Mark of Storm"].map(sub=>halfElfOwnedSkills(build("2014","Half-Elf",sub)).length);
+      const saves=[speciesSaveSources(elf,"wis","charmed"),speciesSaveSources(elf,"wis",undefined)];
+      const trance=["2014","2024"].map(ed=>{
+        const c=build(ed,"Elf","High Elf",5,"Wizard");c.used={slot1:1};c.hpCur=1;
+        // Match renderRosterMain initialization before invoking its pure sheet renderer.
+        c.coins=c.coins||{cp:0,sp:0,ep:0,gp:0,pp:0};
+        pcInvUpgrade(c);pcSubSync(c);pcSubNumbers(c);pcRecompute(c);c.attacks=pcAttacks(c);
+        const hours=coreLongRestHours(c),html=rosterHTML(c).includes("4h Trance");
+        pcRest(c,"long");return [hours,html,c.hpCur===c.hp,c.used.slot1||0];
+      });
+      const ordinary=[build("2014","Half-Elf",null),build("2024","Human",null)].map(c=>[coreLongRestHours(c),coreElfTrance(c)]);
+      const high=build("2014","Elf","High Elf");
+      high.choices={"High Elf Cantrip":["Mage Hand"]};syncGrantedSpells(high);
+      const selectedCantrip=spellPreparationSources(high,"Mage Hand","2014").find(g=>g.kind==="species");
+      high.choices["High Elf Cantrip"]=["Healing Word"];syncGrantedSpells(high);
+      const invalidCantrip=high.prepared.filter(p=>p.sources?.some(g=>g.kind==="species")).map(p=>p.n);
+      const drow=[1,3,5].map(level=>{
+        const c=build("2014","Elf","Drow",level);
+        const sources=c.prepared.filter(p=>p.sources?.some(g=>g.kind==="species")).map(p=>[p.n,p.sources.find(g=>g.kind==="species").ab]).sort((a,b)=>a[0].localeCompare(b[0]));
+        const resources=pcResources(c).filter(r=>r.key.startsWith("speciesSpell:"));
+        for(const r of resources)c.used[r.key]=1;
+        pcRest(c,"short");const short=resources.map(r=>c.used[r.key]);pcRest(c,"long");
+        return {sources,max:resources.map(r=>r.max),short,long:resources.map(r=>c.used[r.key]||0)};
+      });
+      const orc=build("2014","Half-Orc",null);orc.hpCur=0;orc.death={s:0,f:0};orc.conds={unconscious:true};orc.condAuto=true;
+      actRun(orc,"Relentless Endurance","confirm");const endurance=[orc.hpCur,orc.used.relent,!orc.conds.unconscious];pcRest(orc,"short");endurance.push(orc.used.relent);pcRest(orc,"long");endurance.push(orc.used.relent||0);
+      const killed=build("2014","Half-Orc",null);killed.hpCur=0;killed.death={dead:true,s:0,f:3};
+      actRun(killed,"Relentless Endurance","confirm");const dead=[killed.hpCur,killed.used.relent||0];
+      const aasimar=build("2024","Aasimar",null,5),heal=actRun(aasimar,"Healing Hands");pcRest(aasimar,"short");const healShort=aasimar.used.hhands;pcRest(aasimar,"long");
+      const giants=Object.keys(GIANT_BOONS).map(sub=>{
+        const c=build("2024","Goliath",sub,5),r=pcResources(c).find(x=>x.key==="giant");actRun(c,"Giant Ancestry");pcRest(c,"short");const short=c.used.giant;pcRest(c,"long");
+        return [r.max,r.recharge,short,c.used.giant||0];
+      });
+      return {initial,selected,swapped,sameCount,duplicate,after,owned,protectedChoice,noInference,custom:halfElfOwnedSkills(custom),extra,marked,saves,
+        variantOwned,variantNext,variantChange,variantFinal:variant.speciesBonusSkill,trance,ordinary,selectedCantrip:selectedCantrip?.ab,invalidCantrip,drow,endurance,dead,
+        heal:[heal.kind,heal.amount,aasimar.prof,healShort,aasimar.used.hhands||0,aasimar.res.includes("radiant"),aasimar.res.includes("necrotic")],giants};
+    });
+    assert.equal(coreCloseoutAudit.initial.length,2);
+    assert.ok(coreCloseoutAudit.swapped&&coreCloseoutAudit.sameCount&&coreCloseoutAudit.owned);
+    assert.equal(coreCloseoutAudit.duplicate,false);assert.deepEqual(coreCloseoutAudit.after,[coreCloseoutAudit.selected,coreCloseoutAudit.initial[1]]);
+    assert.equal(coreCloseoutAudit.protectedChoice,0);assert.equal(coreCloseoutAudit.noInference,0);
+    assert.deepEqual(coreCloseoutAudit.custom,coreCloseoutAudit.extra);assert.deepEqual(coreCloseoutAudit.marked,[0,0]);
+    assert.deepEqual(coreCloseoutAudit.saves,[["Fey Ancestry"],[]]);assert.ok(coreCloseoutAudit.variantOwned&&coreCloseoutAudit.variantChange);
+    assert.equal(coreCloseoutAudit.variantFinal,coreCloseoutAudit.variantNext);
+    assert.deepEqual(coreCloseoutAudit.trance,[[4,true,true,0],[4,true,true,0]]);
+    assert.deepEqual(coreCloseoutAudit.ordinary,[[8,false],[8,false]]);
+    assert.equal(coreCloseoutAudit.selectedCantrip,"int");assert.deepEqual(coreCloseoutAudit.invalidCantrip,[]);
+    assert.deepEqual(coreCloseoutAudit.drow.map(x=>x.sources),[[["Dancing Lights","cha"]],[["Dancing Lights","cha"],["Faerie Fire","cha"]],[["Dancing Lights","cha"],["Darkness","cha"],["Faerie Fire","cha"]]]);
+    for(const [i,x] of coreCloseoutAudit.drow.entries()){assert.deepEqual(x.max,Array(i).fill(1));assert.deepEqual(x.short,Array(i).fill(1));assert.deepEqual(x.long,Array(i).fill(0));}
+    assert.deepEqual(coreCloseoutAudit.endurance,[1,1,true,1,0]);assert.deepEqual(coreCloseoutAudit.dead,[0,0]);
+    assert.equal(coreCloseoutAudit.heal[0],"heal");assert.ok(coreCloseoutAudit.heal[1]>=coreCloseoutAudit.heal[2]&&coreCloseoutAudit.heal[1]<=4*coreCloseoutAudit.heal[2]);
+    assert.deepEqual(coreCloseoutAudit.heal.slice(3),[1,0,true,true]);
+    for(const g of coreCloseoutAudit.giants)assert.deepEqual(g,[3,"long",1,0]);
+    console.log("PASS remaining core skill choices, Trance, legacy spell grants, endurance, healing and giant recovery");
+    const officialMovementAudit=await page.evaluate(()=>{
+      const build=(ed,race,sub)=>pcEnsure(generateCharacter({seed:"OFFICIAL-MOVEMENT",ed,race,sub:sub||"none",level:1,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));
+      const halflings=["2014","2024"].map(ed=>{
+        const c=build(ed,"Halfling",ed==="2014"?"Lightfoot Halfling":null);
+        return {size:characterSpeciesSize(c),pass:["Tiny","Small","Medium","Large","Huge","Gargantuan","invalid"].map(size=>halflingPassThrough(c,size)),hint:pcSpeed(c).other.some(x=>x.includes("Halfling Nimbleness"))};
+      });
+      const air=build("2014","Genasi","Air Genasi"),earth=build("2014","Genasi","Earth Genasi"),water=build("2014","Genasi","Water Genasi");
+      const airBefore=pcSpeed(air).other.some(x=>x.includes("Unending Breath"));air.conds={incapacitated:true};
+      const airAfter=pcSpeed(air).other.some(x=>x.includes("Unending Breath"));
+      const earthNow=pcSpeed(earth).other.find(x=>x.includes("Earth Walk"));
+      const oldEarth=pcSpeed(build("2014",ELEMENTAL_EVIL_GENASI,"Earth Genasi")).other.find(x=>x.includes("Earth Walk"));
+      const sea=build("2014","Elf","Sea Elf"),seaAction=pcAbilities(sea).find(a=>a.name==="Friend of the Sea"),seaResult=actRun(sea,"Friend of the Sea","confirm");
+      sea.conds={incapacitated:true};const blocked=!pcAbilities(sea).some(a=>a.name==="Friend of the Sea");
+      const aasimar=build("2014","Aasimar","Protector Aasimar");
+      const light=spellPreparationSources(aasimar,"Light","2014").find(g=>g.kind==="species");
+      const scag=[["Dwarf","Duergar"],["Halfling","Ghostwise Halfling"],["Gnome","Deep Gnome"]].map(([race,sub])=>{
+        const c=build("2014",race,sub),delta=Object.fromEntries(AB.filter(a=>c.scores[a]!==c.base[a]).map(a=>[a,c.scores[a]-c.base[a]]));
+        const reload=pcEnsure(JSON.parse(JSON.stringify(c)));pcLevelTo(reload,2);
+        return [delta,Object.fromEntries(AB.filter(a=>reload.scores[a]!==reload.base[a]).map(a=>[a,reload.scores[a]-reload.base[a]]))];
+      });
+      return {halflings,airBefore,airAfter,earthNow,oldEarth,water:pcSpeed(water).other,sea:!!seaAction,seaResult,blocked,light:[light?.book,light?.ab,!!light?.innate],
+        scag,age:featDesc("Genasi lifespan and alignment",build("2014",ELEMENTAL_EVIL_GENASI,"Air Genasi")),
+        ordinary:halflingPassThrough(build("2014","Human","Standard Human"),"Large")};
+    });
+    for(const h of officialMovementAudit.halflings){assert.equal(h.size,"Small");assert.deepEqual(h.pass,[false,false,true,true,true,true,false]);assert.equal(h.hint,true);}
+    assert.equal(officialMovementAudit.ordinary,false);
+    assert.deepEqual([officialMovementAudit.airBefore,officialMovementAudit.airAfter],[true,false]);
+    assert.match(officialMovementAudit.earthNow,/ground or a floor/);
+    assert.match(officialMovementAudit.oldEarth,/Earth or stone/);
+    assert.ok(officialMovementAudit.water.includes("Breathe air and water (species)"));
+    assert.ok(officialMovementAudit.sea&&officialMovementAudit.blocked);
+    assert.match(officialMovementAudit.seaResult,/simple idea/);
+    assert.deepEqual(officialMovementAudit.light,["vgm","cha",true]);
+    for(const [actual,expected] of officialMovementAudit.scag.map((v,i)=>[v,[{con:2,str:1},{dex:2,wis:1},{int:2,dex:1}][i]])){assert.deepEqual(actual[0],expected);assert.deepEqual(actual[1],expected);}
+    assert.match(officialMovementAudit.age,/120 years/);
+    console.log("PASS official supplemental movement, communication, ability increases and legacy Light");
+    const supplementalSpeciesAudit=await page.evaluate(()=>{
+      const build=(id,ed,cls="Fighter")=>{
+        const race=Object.keys(PC_RACES[ed]).find(key=>PC_RACES[ed][key]?.catalogEntry?.id===id&&PC_RACES[ed][key]?.catalogEntry?.book);
+        if(!race)throw Error("Missing catalog species "+id+" "+ed);
+        const sub=Object.keys(PC_RACES[ed][race].subs||{})[0]||"none";
+        return pcEnsure(generateCharacter({seed:"SUPPLEMENTAL-SENSES",ed,race,sub,level:1,cls,bg:"Sage",bonus:"fixed",subclass:"none"}));
+      };
+      const tome=[["alseid",60],["catfolk",60],["darakhul",60],["derro",120],["drow",120],["erina",60],["minotaur",60],["mushroomfolk",60],["satarre",60]];
+      const other=[["reference-efota-khoravar",60],["reference-efota-shifter",60],["reference-rthw-species-dhampir",60],["reference-rthw-species-hexblood",60],["reference-rthw-species-lupin",60],
+        ["reference-lfl-species-lorwyn-changeling",120],["reference-lfl-species-rimekin",60],["reference-wow-species-dracthyr",60],["reference-wow-species-draenei",60],["reference-wow-species-earthen",120],["reference-wow-species-forsaken",60],["reference-wow-species-goblin",60],["reference-wow-species-haranir",120],["reference-wow-species-pandaren",60],["reference-wow-species-troll",60],["reference-wow-species-vulpera",60],["reference-wow-species-worgen",60]];
+      const senses=[...tome.flatMap(([id,n])=>["2014","2024"].map(ed=>["book-toh_"+id,n,ed])),...other.map(([id,n])=>[id,n,"2024"])].map(([id,range,ed])=>{
+        const c=build(id,ed),reload=pcEnsure(JSON.parse(JSON.stringify(c)));pcLevelTo(reload,3);
+        return {id,ed,expected:"Darkvision "+range+" ft",senses:speciesSenses(c),reload:speciesSenses(reload),exported:sheetText(reload)};
+      });
+      const mechanic=["2014","2024"].map(ed=>{
+        const alseid=build("book-toh_alseid",ed),cat=build("book-toh_catfolk",ed),dar=build("book-toh_darakhul",ed),derro=build("book-toh_derro",ed),drow=build("book-toh_drow",ed),erina=build("book-toh_erina",ed),mino=build("book-toh_minotaur",ed),mush=build("book-toh_mushroomfolk",ed),gear=build("book-toh_gearforged",ed);
+        const attack=(c,name)=>{const a=pcAttacks(c).find(x=>x.name===name);return [a?.die,a?.type,a?.hit===c.mods.str+c.prof];};
+        const sunlight=[dar,derro,drow].map(c=>{c.speciesSunlight="target";return [rollState(c,"attack","str").dis.includes("Sunlight Sensitivity"),rollState(c,"check","wis",{skill:"Perception",speciesCheck:"sunlitSight"}).dis.includes("Sunlight Sensitivity"),rollState(c,"check","wis",{skill:"Perception"}).dis.includes("Sunlight Sensitivity")];});
+        const erinaMove=pcSpeed(erina).other;erina.conds={grappled:true};const stopped=pcSpeed(erina).other;
+        return {weapon:speciesWeaponTraining(alseid),alseidStealth:alseid.skills.find(s=>s.s==="Stealth").p,catSkills:["Perception","Stealth"].every(n=>cat.skills.find(s=>s.s===n).p),
+          moves:pcSpeed(alseid).other,attacks:[attack(cat,"Claws"),attack(dar,"Bite"),attack(mino,"Horns")],sunlight,
+          derro:[speciesSaveSources(derro,"con","spell"),speciesSaveSources(derro,"con","magic")],
+          drow:["int","wis","cha","con"].map(ab=>speciesSaveSources(drow,ab,"spell")),dar:[speciesSaveSources(dar,"wis","charmed"),speciesSaveSources(dar,"con","poisoned"),dar.res],
+          erina:[speciesSaveSources(erina,"con","poison"),erina.res,erinaMove,stopped],
+          mush:[speciesSaveSources(mush,"con","poison"),mush.skills.find(s=>s.s==="Survival").p],gear:speciesSaveSources(gear,"con","poisoned")};
+      });
+      return {senses,mechanic};
+    });
+    for(const x of supplementalSpeciesAudit.senses){assert.ok(x.senses.includes(x.expected),x.id+" "+x.ed+" initial");assert.ok(x.reload.includes(x.expected),x.id+" reload");assert.ok(x.exported.includes(x.expected),x.id+" export");}
+    for(const x of supplementalSpeciesAudit.mechanic){
+      assert.deepEqual(x.weapon,["Spear","Shortbow"]);assert.ok(x.alseidStealth&&x.catSkills);
+      assert.ok(x.moves.some(s=>s.includes("Quadruped"))&&x.moves.some(s=>s.includes("Woodfriend")));
+      assert.deepEqual(x.attacks,[["1d4","slashing",true],["1d4","piercing",true],["1d6","piercing",true]]);
+      assert.deepEqual(x.sunlight,Array.from({length:3},()=>[true,true,false]));
+      assert.deepEqual(x.derro,[["Eldritch Resilience"],[]]);assert.deepEqual(x.drow,[["Mind of Steel"],["Mind of Steel"],["Mind of Steel"],[]]);
+      assert.ok(x.dar[0].includes("Undead Resilience")&&x.dar[1].includes("Undead Resilience")&&x.dar[2].includes("necrotic")&&x.dar[2].includes("poison"));
+      assert.deepEqual(x.erina[0],["Hardy"]);assert.ok(x.erina[1].includes("poison")&&x.erina[2].some(s=>s.startsWith("Burrow 20 ft"))&&x.erina[3].some(s=>s.startsWith("Burrow 0 ft")));
+      assert.deepEqual(x.mush,[["Fungoid Form"],true]);assert.deepEqual(x.gear,["Construct Resilience"]);
+    }
+    console.log("PASS supplemental catalog senses, natural strikes, training and contextual saves");
+    const tomeActiveAudit=await page.evaluate(()=>{
+      const build=(id,ed,sub,level=1)=>{const race=Object.keys(PC_RACES[ed]).find(key=>PC_RACES[ed][key]?.catalogEntry?.id==="book-toh_"+id);const c=pcEnsure(generateCharacter({seed:"TOME-ACTIVE",ed,race,sub:sub||"none",level,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));c.used={};c.active={};return c;};
+      return ["2014","2024"].map(ed=>{
+        const m=build("minotaur",ed,"Bhain Kwai",11),charge=actRun(m,"Charge (Tome of Heroes)","hit"),blocked=!pcAbilities(m).some(a=>a.name==="Charge (Tome of Heroes)"),r=pcResources(m).find(r=>r.key==="tomeCharge");
+        actRun(m,"Begin next Charge turn","next");const ready=pcAbilities(m).some(a=>a.name==="Charge (Tome of Heroes)");
+        pcRest(m,"short");const short=m.used.tomeCharge;pcRest(m,"long");const long=m.used.tomeCharge;
+        const erina=build("erina",ed),spines=actRun(erina,"Spines (Erina)","grapple");
+        const rot=[1,6,11,16].map(level=>{const c=build("satarre",ed,null,level),initial=actRun(c,"Carrier of Rot","target"),ongoing=actRun(c,"Carrier of Rot ongoing damage","rot"),spent=c.used.tomeRot,blocked=actRun(c,"Carrier of Rot","target");pcRest(c,"short");return {expr:initial.expr,dc:initial.dc,expectedDC:8+c.prof+c.mods.con,ongoing:ongoing.amount,spent,blocked,recovered:c.used.tomeRot};});
+        const bog=build("minotaur",ed,"Boghaid");
+        return {charge,blocked,ready,max:r.max,expectedMax:Math.max(1,m.mods.con),short,long,spines,rot,load:pcLoad(m).cap/(m.scores.str||10),swim:pcSpeed(m).other.includes("Swim 25 ft"),breath:speciesBreathesAirWater(m),bog:bog.skills.find(s=>s.s==="Performance").p,cold:speciesSaveSources(bog,"con","coldDamage")};
+      });
+    });
+    for(const x of tomeActiveAudit){
+      assert.ok(x.charge.amount>=1&&x.charge.amount<=6);assert.match(x.charge.msg,/10 ft/);assert.ok(x.blocked&&x.ready);assert.equal(x.max,x.expectedMax);assert.deepEqual([x.short,x.long],[1,0]);
+      assert.ok(x.spines.amount>=1&&x.spines.amount<=4);
+      assert.deepEqual([x.load,x.swim,x.breath],[20,true,false]);assert.ok(x.bog);assert.deepEqual(x.cold,["Wooly"]);
+      for(const [i,r] of x.rot.entries()){assert.equal(r.expr,(i+1)+"d4");assert.equal(r.dc,r.expectedDC);assert.ok(r.ongoing>=i+1&&r.ongoing<=(i+1)*4);assert.equal(r.spent,1);assert.match(r.blocked,/Not enough/);assert.equal(r.recovered,0);}
+    }
+    console.log("PASS Tome of Heroes Charge, Spines and Carrier of Rot");
+    const tomeLineageAudit=await page.evaluate(()=>{
+      const build=(id,ed,sub,level=1)=>{const race=Object.keys(PC_RACES[ed]).find(key=>PC_RACES[ed][key]?.catalogEntry?.id==="book-toh_"+id);const c=pcEnsure(generateCharacter({seed:"TOME-LINEAGES",ed,race,sub:sub||"none",level,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));c.used={};c.active={};return c;};
+      return ["2014","2024"].map(ed=>{
+        const fixed=[["catfolk","Malkin","Investigation"],["derro","Mutated","Athletics"],["derro","Uncorrupted","Insight"],["mushroomfolk","Acid Cap","Athletics"],["mushroomfolk","Favored","Persuasion"],["mushroomfolk","Morel","Stealth"],["darakhul","Elf/Shadow Fey Heritage","Perception"]].map(([id,sub,skill])=>build(id,ed,sub).skills.find(s=>s.s===skill).p);
+        const choices=[["satarre",null,"Keeper of Secrets"],["catfolk","Pantheran","One With the Wilds"],["drow","Purified","Born Leader"]].map(([id,sub,key])=>{
+          const c=build(id,ed,sub),rule=CHOICES[key],chosen=rule.opts(c).slice(0,rule.n(c)).map(x=>x[0]);c.choices={...c.choices,[key]:chosen};pcRecompute(c);
+          const initial=chosen.every(n=>c.skills.find(s=>s.s===n).tomeChoiceGranted),copy=pcEnsure(JSON.parse(JSON.stringify(c)));pcLevelTo(copy,2);pcRecompute(copy);
+          const saved=chosen.every(n=>copy.skills.find(s=>s.s===n).p);copy.choices[key]=[];pcRecompute(copy);
+          return {count:chosen.length,expected:rule.n(c),initial,saved,removed:chosen.every(n=>!copy.skills.find(s=>s.s===n).p)};
+        });
+        const bog=build("minotaur",ed,"Boghaid");bog.choices={...bog.choices,"Storied Culture":["Shawm"]};
+        const d=build("derro",ed,"Uncorrupted"),far=build("derro",ed,"Far-Touched"),fever=build("drow",ed,"Fever-Bit"),acid=build("mushroomfolk",ed,"Acid Cap",7),sat=build("satarre",ed),dwarf=build("darakhul",ed,"Dwarf Heritage");
+        const damage=actRun(acid,"Acid Spores (Mushroomfolk)","hit");pcRest(acid,"short");const short=acid.used.tomeAcidSpores;pcRest(acid,"long");const long=acid.used.tomeAcidSpores;
+        const instrument=profInfo(bog).tools.includes("Shawm (Storied Culture)"),planar=rollState(sat,"check","int",{skill:"Arcana",speciesCheck:"planarArcana"}).adv;
+        return {fixed,choices,instrument,planar,ordinary:rollState(sat,"check","int",{skill:"Arcana"}).adv,psychic:d.res.includes("psychic"),insanity:speciesSaveSources(d,"wis","insanity"),fear:speciesSaveSources(far,"wis","frightened"),charm:speciesSaveSources(far,"wis","charmed"),necrotic:fever.res.includes("necrotic"),death:rollState(fever,"save","",{deathSave:true}).adv,feverFear:speciesSaveSources(fever,"wis","frightened"),acid:acid.res.includes("acid"),damage:damage.amount,short,long,dwarfHP:raceInfo(ed,dwarf.race,dwarf.sub).hpLv};
+      });
+    });
+    for(const x of tomeLineageAudit){
+      assert.ok(x.fixed.every(Boolean));for(const q of x.choices){assert.equal(q.count,q.expected);assert.ok(q.initial&&q.saved&&q.removed);}
+      assert.ok(x.instrument&&x.planar.includes("Keeper of Secrets")&&!x.ordinary.includes("Keeper of Secrets"));
+      assert.ok(x.psychic&&x.necrotic&&x.acid);assert.deepEqual(x.insanity,["Psychic Barrier"]);assert.deepEqual(x.fear,["Insanity"]);assert.deepEqual(x.charm,["Insanity"]);assert.ok(x.death.includes("Deathly Resilience"));assert.deepEqual(x.feverFear,["Near-Death Experience"]);
+      assert.deepEqual([x.damage,x.short,x.long,x.dwarfHP],[4,1,0,1]);
+    }
+    console.log("PASS Tome lineage proficiencies, resistances, saves and Acid Spores");
+    const tomeSpellsReactions=await page.evaluate(()=>{
+      const build=(id,ed,sub,level=1)=>{const race=Object.keys(PC_RACES[ed]).find(key=>PC_RACES[ed][key]?.catalogEntry?.id==="book-toh_"+id);const c=pcEnsure(generateCharacter({seed:"TOME-SPELLS",ed,race,sub,level,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));c.used={};c.active={};syncGrantedSpells(c);return c;};
+      return ["2014","2024"].map(ed=>{
+        const spells=[["derro","Far-Touched","cha","Vicious Mockery","Enthrall","Fear"],["drow","Purified","int","Poison Spray","Suggestion","Tongues"],["mushroomfolk","Favored","cha","Spare the Dying","Bless"]].map(([id,sub,ab,...names])=>{
+          const low=build(id,ed,sub,1),high=build(id,ed,sub,5);
+          const sources=names.map(name=>spellPreparationSources(high,name,ed).find(s=>s.kind==="species"&&s.book==="toh"));
+          const resources=pcResources(high),keys=sources.slice(1).map(s=>s?.free);
+          for(const key of keys)if(key)high.used[key]=1;
+          pcRest(high,"short");const short=keys.map(key=>high.used[key]);pcRest(high,"long");const long=keys.map(key=>high.used[key]);
+          return {ab,known:sources.map(s=>[s?.ab,s?.innate]),early:names.slice(1).every(name=>!spellPreparationSources(low,name,ed).some(s=>s.kind==="species"&&s.book==="toh")),keys,short,long,resources:keys.every(key=>resources.some(r=>r.key===key&&r.max===1&&r.recharge==="long"))};
+        });
+        const drow=build("darakhul",ed,"Drow Heritage",11),bite=actRun(drow,"Poison Bite (Darakhul)","critical"),blocked=actRun(drow,"Poison Bite (Darakhul)","hit");pcRest(drow,"short");
+        const kobold=build("darakhul",ed,"Kobold Heritage"),devious=actRun(kobold,"Devious Bite","hit");
+        const gnome=build("darakhul",ed,"Gnome Heritage");actRun(gnome,"Magical Hunger","spell");const temp=gnome.hpTemp;pcRest(gnome,"short");gnome.hpTemp=20;actRun(gnome,"Magical Hunger","spell");
+        const tiefling=build("darakhul",ed,"Tiefling Heritage"),rebuke=actRun(tiefling,"Necrotic Rebuke","hit");pcRest(tiefling,"short");const short=tiefling.used.tomeNecroticRebuke;pcRest(tiefling,"long");const long=tiefling.used.tomeNecroticRebuke;
+        return {spells,bite:bite.amount,blocked,recovered:drow.used.tomePoisonBite,devious:devious.amount,temp,expectedTemp:Math.max(1,gnome.mods.con),kept:gnome.hpTemp,rebuke:rebuke.amount,expectedRebuke:Math.max(1,tiefling.mods.cha),short,long};
+      });
+    });
+    for(const x of tomeSpellsReactions){
+      for(const s of x.spells){assert.ok(s.known.every(([ab,innate])=>ab===s.ab&&innate));assert.ok(s.early&&s.resources);assert.ok(s.short.every(v=>v===1)&&s.long.every(v=>v===0));}
+      assert.equal(x.spells[0].keys[0],x.spells[0].keys[1]);assert.notEqual(x.spells[1].keys[0],x.spells[1].keys[1]);
+      assert.ok(x.bite>=6&&x.bite<=36);assert.match(x.blocked,/Not enough/);assert.equal(x.recovered,0);assert.ok(x.devious>=1&&x.devious<=4);
+      assert.equal(x.temp,x.expectedTemp);assert.equal(x.kept,20);assert.equal(x.rebuke,x.expectedRebuke);assert.deepEqual([x.short,x.long],[1,0]);
+    }
+    console.log("PASS Tome lineage spell grants and Darakhul reactions");
+    const tomeHeritageAudit=await page.evaluate(()=>{
+      const build=(id,ed,sub,level=5)=>{const race=Object.keys(PC_RACES[ed]).find(key=>PC_RACES[ed][key]?.catalogEntry?.id==="book-toh_"+id);const c=pcEnsure(generateCharacter({seed:"TOME-HERITAGE",ed,race,sub,level,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));c.used={};c.active={};return c;};
+      return ["2014","2024"].map(ed=>{
+        const g=build("gearforged",ed,"Gnome Chassis");g.choices={...g.choices,"Mental Fortitude":["wis"]};g.hpCur=Math.ceil(g.hp/2);const unavailable=!pcAbilities(g).some(a=>a.name==="Quick Fix");
+        g.hpCur=Math.ceil(g.hp/2)-1;actRun(g,"Quick Fix");const temp=g.hpTemp,spent=g.used.tomeQuickFix;pcRest(g,"short");const recovered=g.used.tomeQuickFix;
+        const copy=pcEnsure(JSON.parse(JSON.stringify(g)));pcLevelTo(copy,6);const magic=speciesSaveSources(copy,"wis","magic"),other=speciesSaveSources(copy,"int","magic");copy.choices["Mental Fortitude"]=[];
+        const kobold=build("gearforged",ed,"Kobold Chassis"),clutch=actRun(kobold,"Clutch Aide","help");
+        const dr=build("darakhul",ed,"Dragonborn Heritage"),corrupt=actRun(dr,"Corrupted Bite","attack"),blocked=actRun(dr,"Corrupted Bite","attack");pcRest(dr,"short");const short=dr.used.tomeCorruptedBite;pcRest(dr,"long");const long=dr.used.tomeCorruptedBite;
+        const tr=build("darakhul",ed,"Trollkin Heritage"),regen=actRun(tr,"Regenerative Bite","attack"),raven=build("darakhul",ed,"Ravenfolk"),flight=actRun(raven,"Sudden Bite and Flight","attack");
+        return {unavailable,temp,expected:g.prof,spent,recovered,magic,other,removed:speciesSaveSources(copy,"wis","magic"),clutch,corrupt,blocked,short,long,regen,regenSpent:tr.used.tomeRegenerativeBite,flight};
+      });
+    });
+    for(const x of tomeHeritageAudit){
+      assert.ok(x.unavailable);assert.deepEqual([x.temp,x.spent,x.recovered],[x.expected,1,0]);assert.deepEqual(x.magic,["Mental Fortitude"]);assert.deepEqual(x.other,[]);assert.deepEqual(x.removed,[]);
+      assert.match(x.clutch,/bonus action/);assert.match(x.corrupt,/5 necrotic damage/);assert.match(x.blocked,/Not enough/);assert.deepEqual([x.short,x.long],[1,0]);assert.match(x.regen,/half the actual damage/);assert.equal(x.regenSpent,1);assert.match(x.flight,/Dodge as a reaction/);
+    }
+    console.log("PASS Tome Gearforged and Darakhul heritage actions");
+    const revisedDefenseAudit=await page.evaluate(()=>{
+      const build=(id,level=5)=>{const ed="2024",race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id===id);if(!race)throw Error("Missing species "+id);const sub=Object.keys(PC_RACES[ed][race].subs||{})[0]||"none";return pcEnsure(generateCharacter({seed:"SUPPLEMENTAL-DEFENSE",ed,race,sub,level,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      const defenses=[["reference-rthw-species-dhampir","necrotic"],["reference-wow-species-earthen","poison"],["reference-lfl-species-flamekin","fire"],["reference-wow-species-forsaken","necrotic"],["reference-wow-species-mechagnome","poison"],["reference-lfl-species-rimekin","cold"],["reference-wow-species-vulpera","fire"],["reference-efota-kalashtar","psychic"],["reference-efota-warforged","poison"],["book-toh_satarre","necrotic"],["book-toh_gearforged","poison"]].map(([id,type])=>{const c=build(id);const copy=pcEnsure(JSON.parse(JSON.stringify(c)));pcLevelTo(copy,6);return [id,c.res.includes(type),copy.res.includes(type)];});
+      const k=build("reference-efota-kalashtar"),w=build("reference-efota-warforged");
+      const dual=["wis","cha","int"].map(ab=>rollState(k,"save",ab).adv.includes("Dual Mind"));
+      const telepathy=speciesSenses(k).some(s=>s.includes("Mind Link 50 ft"));
+      const protection=pcAC(w).src.includes("Integrated Protection +1"),poison=speciesSaveSources(w,"con","poisoned");
+      const picks=[["reference-efota-changeling","Changeling Instincts"],["reference-efota-shifter","Bestial Instincts"],["reference-efota-warforged","Specialized Design skill"]].map(([id,key])=>{
+        const c=build(id),rule=CHOICES[key],names=rule.opts(c).slice(0,rule.n(c)).map(x=>x[0]);c.choices={...c.choices,[key]:names};pcRecompute(c);
+        const owned=names.every(n=>c.skills.find(s=>s.s===n)?.tomeChoiceGranted),copy=pcEnsure(JSON.parse(JSON.stringify(c)));pcLevelTo(copy,6);pcRecompute(copy);
+        const retained=names.every(n=>copy.skills.find(s=>s.s===n)?.p);copy.choices[key]=[];pcRecompute(copy);
+        return [key,names.length,rule.n(c),owned,retained,names.every(n=>!copy.skills.find(s=>s.s===n)?.p)];
+      });
+      w.choices={...w.choices,"Specialized Design tool":["Smith's tools"]};
+      const tool=CHOICES["Specialized Design tool"].opts(w)[0][0];w.choices["Specialized Design tool"]=[tool];
+      return {defenses,dual,telepathy,protection,poison,picks,tool:profInfo(w).tools.includes(tool+" (Specialized Design)")};
+    });
+    for(const [id,initial,reload] of revisedDefenseAudit.defenses)assert.ok(initial&&reload,id+" resistance");
+    assert.deepEqual(revisedDefenseAudit.dual,[true,true,false]);assert.ok(revisedDefenseAudit.telepathy&&revisedDefenseAudit.protection&&revisedDefenseAudit.tool);assert.deepEqual(revisedDefenseAudit.poison,["Construct Resilience"]);
+    for(const [key,count,expected,owned,retained,removed] of revisedDefenseAudit.picks){assert.equal(count,expected,key);assert.ok(owned&&retained&&removed,key);}
+    console.log("PASS revised Eberron choices, saves, armor and supplemental damage resistances");
+    const revisedTransformAudit=await page.evaluate(()=>{
+      const build=(id,sub)=>{const ed="2024",race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="reference-efota-"+id);if(!race)throw Error("Missing species "+id);const c=pcEnsure(generateCharacter({seed:"EFOTA-FORMS",ed,race,sub:sub||"none",level:5,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));c.used={};c.active={};c.hpCur=c.hp;return c;};
+      const shifts=["Beasthide","Longtooth","Swiftstride","Wildhunt"].map(sub=>{
+        const c=build("shifter",sub),resource=pcResources(c).find(r=>r.key==="efotaShift"),baseAC=pcAC(c).ac,baseSpeed=pcSpeed(c).speed;
+        actRun(c,REVISED_SHIFT);const active=speciesFormActive(c,REVISED_SHIFT),temp=c.hpTemp,spent=c.used.efotaShift,notes=pcFx(c).notes.some(n=>n.includes(sub)),wis=rollState(c,"check","wis").adv.includes("Wildhunt Shifting");
+        const fx=pcFx(c),ac=pcAC(c).ac-baseAC,speed=pcSpeed(c).speed-baseSpeed,bite=fx.attacks.find(a=>a.name.startsWith("Longtooth fangs"));
+        const saved=pcEnsure(JSON.parse(JSON.stringify(c)));const reloaded=speciesFormActive(saved,REVISED_SHIFT),reloadedAC=pcAC(saved).ac-baseAC,reloadedSpeed=pcSpeed(saved).speed-baseSpeed; saved.speciesFormUntil=Date.now()-1000;syncSpeciesForm(saved);
+        const cleared=pcAC(saved).ac===baseAC&&pcSpeed(saved).speed===baseSpeed&&!pcFx(saved).attacks.some(a=>a.name.startsWith("Longtooth fangs"));
+        pcRest(c,"short");const short=c.used.efotaShift,ended=!speciesFormActive(c,REVISED_SHIFT);pcRest(c,"long");
+        return {sub,max:resource.max,prof:c.prof,temp,spent,active,notes,wis,reloaded,expired:!speciesFormActive(saved,REVISED_SHIFT),short,ended,long:c.used.efotaShift,ac,speed,reloadedAC,reloadedSpeed,cleared,bite:bite?[bite.die,bite.type,bite.hit,bite.mod]:null,str:c.mods.str};
+      });
+      const ch=build("changeling"),stats=JSON.stringify(ch.scores);actRun(ch,"Shape-Shifter","Small");const small=characterSpeciesSize(ch),adv=rollState(ch,"check","cha").adv.includes("Shape-Shifter"),save=rollState(ch,"save","cha").adv.includes("Shape-Shifter");
+      pcRest(ch,"long");const persisted=characterSpeciesSize(ch);actRun(ch,"Shape-Shifter","Medium");const medium=characterSpeciesSize(ch);actRun(ch,"Shape-Shifter","original");
+      const k=build("kalashtar"),before=pcAbilities(k).some(a=>a.name==="Select dream skill");pcRest(k,"long");const option=k.skills.find(s=>!s.p).s;actRun(k,"Select dream skill",option);
+      const gained=k.skills.find(s=>s.s===option).p,locked=!pcAbilities(k).some(a=>a.name==="Select dream skill");pcRest(k,"short");const shortSkill=k.skills.find(s=>s.s===option).p;pcRest(k,"long");
+      const kh=build("khoravar");actRun(kh,"Lethargy Resilience","failed");const cooldown=kh.efotaLethargyRests;pcRest(kh,"short");const unchanged=kh.efotaLethargyRests===cooldown,blocked=!pcAbilities(kh).some(a=>a.name==="Lethargy Resilience");
+      for(let i=0;i<cooldown;i++)pcRest(kh,"long");
+      const w=build("warforged");
+      return {shifts,shape:[small,adv,save,persisted,medium,!ch.efotaShape,JSON.stringify(ch.scores)===stats],dream:[before,gained,locked,shortSkill,!k.skills.find(s=>s.s===option).p,pcAbilities(k).some(a=>a.name==="Select dream skill")],lethargy:[cooldown,unchanged,blocked,kh.efotaLethargyRests,pcAbilities(kh).some(a=>a.name==="Lethargy Resilience")],hours:coreLongRestHours(w),warforgedHints:pcAbilities(w).some(a=>a.name==="Sentry’s Rest")&&pcAbilities(w).some(a=>a.name==="Tireless (Warforged)"),ac:pcAC(w).src.includes("Integrated Protection +1")};
+    });
+    for(const x of revisedTransformAudit.shifts){
+      assert.equal(x.max,x.prof);assert.equal(x.spent,1);assert.ok(x.active&&x.notes&&x.reloaded&&x.expired&&x.ended&&x.cleared);
+      if(x.sub==="Beasthide")assert.ok(x.temp>=2*x.prof+1&&x.temp<=2*x.prof+6);else assert.equal(x.temp,2*x.prof);
+      assert.deepEqual([x.ac,x.reloadedAC],[x.sub==="Beasthide"?1:0,x.sub==="Beasthide"?1:0]);
+      assert.deepEqual([x.speed,x.reloadedSpeed],[x.sub==="Swiftstride"?10:0,x.sub==="Swiftstride"?10:0]);
+      assert.deepEqual(x.bite,x.sub==="Longtooth"?["1d6","piercing",x.str+x.prof,x.str]:null);
+      assert.equal(x.wis,x.sub==="Wildhunt");assert.deepEqual([x.short,x.long],[1,0]);
+    }
+    assert.deepEqual(revisedTransformAudit.shape,["Small",true,false,"Small","Medium",true,true]);
+    assert.deepEqual(revisedTransformAudit.dream,[false,true,true,true,true,true]);
+    assert.ok(revisedTransformAudit.lethargy[0]>=1&&revisedTransformAudit.lethargy[0]<=4);assert.deepEqual(revisedTransformAudit.lethargy.slice(1),[true,true,0,true]);
+    assert.equal(revisedTransformAudit.hours,6);assert.ok(revisedTransformAudit.warforgedHints&&revisedTransformAudit.ac);
+    console.log("PASS revised Eberron transformations and rest-dependent features");
+    const khoravarGiftAudit=await page.evaluate(()=>{
+      const ed="2024",race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="reference-efota-khoravar");
+      const c=pcEnsure(generateCharacter({seed:"KHORAVAR",ed,race,sub:"none",level:5,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));
+      const grants=pc=>pc.prepared.filter(p=>p.sources?.some(s=>s.kind==="species"&&s.feature==="Fey Gift")).map(p=>p.n);
+      const starting=grants(c),alternate=CHOICES["Fey Gift Cantrip"].opts(c).find(([id])=>id!=="Friends")[0];
+      const early=feyGiftCantripChange(c,alternate);
+      pcRest(c,"short");const shortLocked=!c.efotaFeyGiftSwap;
+      pcRest(c,"long");const swapped=feyGiftCantripChange(c,alternate),again=feyGiftCantripChange(c,"Friends");
+      const saved=pcEnsure(JSON.parse(JSON.stringify(c)));
+      return {starting,early,shortLocked,swapped,again,alternate,granted:grants(saved),
+        fey:speciesSaveSources(c,"wis","charmed").includes("Fey Ancestry")&&!speciesSaveSources(c,"wis","frightened").includes("Fey Ancestry")};
+    });
+    assert.deepEqual(khoravarGiftAudit.starting,["Friends"]);assert.deepEqual(khoravarGiftAudit.granted,[khoravarGiftAudit.alternate]);
+    assert.equal(khoravarGiftAudit.early,false);assert.equal(khoravarGiftAudit.again,false);
+    assert.ok(khoravarGiftAudit.shortLocked&&khoravarGiftAudit.swapped&&khoravarGiftAudit.fey);
+    console.log("PASS Khoravar rest-gated cantrip and Fey Ancestry");
+    const khoravarSkillAudit=await page.evaluate(()=>{
+      const ed="2024",race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="reference-efota-khoravar");
+      const c=pcEnsure(generateCharacter({seed:"KHORAVAR-SKILL",ed,race,sub:"none",level:5,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));
+      const initialSkill=c.skills.find(s=>!s.p).s,base=c.skills.filter(s=>s.p).map(s=>s.s);
+      actRun(c,"Choose Skill Versatility",initialSkill);
+      const initial=c.skills.find(s=>s.s===initialSkill).p,locked=!pcAbilities(c).some(a=>a.name==="Choose Skill Versatility");
+      pcRest(c,"short");const shortLocked=!c.efotaVersatilitySwap;
+      pcRest(c,"long");const tool=khoravarVersatilityOptions(c).find(([id])=>id.startsWith("tool:"))[0];
+      actRun(c,"Choose Skill Versatility",tool);
+      const saved=pcEnsure(JSON.parse(JSON.stringify(c)));
+      return {initial,locked,shortLocked,skillRemoved:!saved.skills.find(s=>s.s===initialSkill).p,
+        basePreserved:base.every(name=>saved.skills.find(s=>s.s===name).p),toolOwned:profInfo(saved).tools.includes(tool.slice(5)+" (Skill Versatility)"),
+        toolLocked:!pcAbilities(saved).some(a=>a.name==="Choose Skill Versatility")};
+    });
+    for(const [key,ok] of Object.entries(khoravarSkillAudit))assert.ok(ok,key);
+    console.log("PASS Khoravar rest-gated skill/tool proficiency replacement");
+    const warforgedProtectionAudit=await page.evaluate(()=>{
+      const build=(id,cls="Fighter")=>{const ed="2024",race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="reference-efota-"+id);return pcEnsure(generateCharacter({seed:"WARFORGED-PROTECTION",ed,race,sub:"none",level:10,cls,bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      const w=build("warforged","Ranger"),kh=build("khoravar"),saved=pcEnsure(JSON.parse(JSON.stringify(w)));
+      const causes=["dehydration","malnutrition","suffocation","other"].map(cause=>!!speciesConditionProtection(saved,"exhaustion",cause));
+      const sleep=[!!speciesConditionProtection(saved,"unconscious","magicalSleep"),!!speciesConditionProtection(saved,"unconscious","other"),!!speciesConditionProtection(kh,"unconscious","magicalSleep")];
+      const armor=[speciesArmorRemovalProtection(saved,true),speciesArmorRemovalProtection(saved,false)];saved.death={dead:true};armor.push(speciesArmorRemovalProtection(saved,true));
+      const passive=pcAbilities(w).find(a=>a.name==="Tireless (Warforged)"),ranger=pcAbilities(w).find(a=>a.name==="Tireless");
+      const e={},who={t:"pc",id:"warforged-protection-test",pc:w};
+      const blocked=[fightAddCond({},e,who,{k:"exhaustion",cause:"suffocation"}),fightAddCond({},e,who,{k:"unconscious",cause:"magicalSleep"})];
+      return {causes,sleep,armor,fightBlocked:blocked.every(v=>v===null)&&!e.pcConds,collision:!!passive&&!actSpec(passive)&&!!ranger&&ranger.res==="rangerTireless"&&!!actSpec(ranger)};
+    });
+    assert.deepEqual(warforgedProtectionAudit.causes,[true,true,true,false]);
+    assert.deepEqual(warforgedProtectionAudit.sleep,[true,false,false]);
+    assert.deepEqual(warforgedProtectionAudit.armor,[true,false,false]);
+    assert.ok(warforgedProtectionAudit.collision&&warforgedProtectionAudit.fightBlocked);
+    console.log("PASS Warforged cause-specific protections and Ranger Tireless separation");
+    const tomeVitalityAudit=await page.evaluate(()=>{
+      const build=(ed,id,sub)=>{const race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="book-toh_"+id);return pcEnsure(generateCharacter({seed:"TOME-VITALITY",ed,race,sub:sub||"none",level:5,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      return ["2014","2024"].map(ed=>{
+        const states=[build(ed,"darakhul","Derro Heritage"),build(ed,"gearforged","Gnome Chassis")].map(c=>{
+          pcInvUpgrade(c);
+          c.coins ||= {cp:0,sp:0,ep:0,gp:0,pp:0};
+          const hours=coreLongRestHours(c),hint=rosterHTML(c).includes("6h dormancy");
+          const normal=rollState(c,"check","wis",{skill:"Perception"}).dis.includes("Dormant state");
+          c.tomeDormant=true;
+          const saved=pcEnsure(JSON.parse(JSON.stringify(c))),dormant=tomeDormant(saved);
+          const perception=rollState(saved,"check","wis",{skill:"Perception"}).dis.includes("Dormant state");
+          const other=rollState(saved,"check","wis",{skill:"Insight"}).dis.includes("Dormant state");
+          pcRest(saved,"long");return [hours,hint,normal,dormant,perception,other,!tomeDormant(saved)];
+        });
+        const erina=build(ed,"erina"),mino=build(ed,"minotaur","Bhain Kwai");
+        const erinaCopy=pcEnsure(JSON.parse(JSON.stringify(erina)));pcLevelTo(erinaCopy,6);
+        return {ed,states,keen:[erina,erinaCopy].every(c=>c.skills.some(s=>s.s==="Perception"&&s.p)),labyrinth:pcSpeed(mino).other.some(s=>s.includes("Labyrinth Sense")&&s.includes("without a check"))};
+      });
+    });
+    for(const x of tomeVitalityAudit){for(const state of x.states)assert.deepEqual(state,[6,true,false,true,true,false,true]);assert.ok(x.keen&&x.labyrinth,x.ed);}
+    console.log("PASS Tome of Heroes dormancy, Erina skill and Minotaur navigation");
+    const tomeFeyAudit=await page.evaluate(()=>{
+      const build=(ed,id,sub)=>{const race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="book-toh_"+id);return pcEnsure(generateCharacter({seed:"TOME-FEY",ed,race,sub,level:5,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      return ["2014","2024"].map(ed=>{
+        const d=build(ed,"drow","Delver"),h=build(ed,"darakhul","Halfling Heritage"),other=build(ed,"darakhul","Derro Heritage"),e={};
+        const saved=pcEnsure(JSON.parse(JSON.stringify(d)));
+        const blocked=fightAddCond({},e,{t:"pc",id:"drow-test",pc:saved},{k:"unconscious",cause:"magicalSleep"})===null&&!e.pcConds;
+        const action=pcAbilities(h).find(a=>a.name==="Ill Fortune"),damage=actRun(h,"Ill Fortune","miss");
+        return {ed,save:speciesSaveSources(saved,"wis","charmed").includes("Fey Ancestry"),sleep:!!speciesConditionProtection(saved,"unconscious","magicalSleep"),normal:!speciesConditionProtection(saved,"unconscious","other"),blocked,other:!speciesConditionProtection(other,"unconscious","magicalSleep"),fortune:!!action&&damage.amount===Math.max(2,2*h.mods.con)&&!pcAbilities(other).some(a=>a.name==="Ill Fortune")};
+      });
+    });
+    for(const x of tomeFeyAudit)for(const [key,value] of Object.entries(x))if(key!=="ed")assert.ok(value,x.ed+" "+key);
+    console.log("PASS Tome of Heroes Drow Fey Ancestry and Halfling Heritage Ill Fortune");
+    const calculatingInsanityAudit=await page.evaluate(()=>{
+      const build=(ed,sub)=>{const race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="book-toh_darakhul");return pcEnsure(generateCharacter({seed:"CALCULATING-INSANITY",ed,race,sub,level:5,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      const legacy=build("2014","Derro Heritage"),modern=build("2024","Derro Heritage"),other=build("2014","Halfling Heritage");
+      const spell=legacy.prepared.find(p=>p.n==="True Strike"),grant=spell?.sources?.find(s=>s.free==="tomeCalculatingInsanity"),res=c=>pcResources(c).find(r=>r.key==="tomeCalculatingInsanity");
+      const max=res(modern).max,hasAction=pcAbilities(modern).some(a=>a.name==="Record Calculating Insanity");actRun(modern,"Record Calculating Insanity","cast");
+      const saved=pcEnsure(JSON.parse(JSON.stringify(modern))),used=saved.used.tomeCalculatingInsanity;pcRest(saved,"short");const short=saved.used.tomeCalculatingInsanity;pcRest(saved,"long");
+      return {grant:!!grant&&grant.ab==="cha"&&grant.castingTime==="Bonus action",legacyMax:res(legacy).max===Math.max(1,legacy.mods.cha),max:max===Math.max(1,modern.mods.cha),hasAction,used,short,long:saved.used.tomeCalculatingInsanity,isolated:!res(other)};
+    });
+    assert.ok(calculatingInsanityAudit.grant&&calculatingInsanityAudit.legacyMax&&calculatingInsanityAudit.max&&calculatingInsanityAudit.hasAction&&calculatingInsanityAudit.isolated);
+    assert.deepEqual([calculatingInsanityAudit.used,calculatingInsanityAudit.short,calculatingInsanityAudit.long],[1,1,0]);
+    console.log("PASS Darakhul Calculating Insanity, legacy grant and rest recovery");
+    const darakhulHungerAudit=await page.evaluate(()=>{
+      const build=(ed,id,sub)=>{const race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="book-toh_"+id);return pcEnsure(generateCharacter({seed:"TOME-HUNGER",ed,race,sub,level:5,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      return ["2014","2024"].map(ed=>{
+        const c=build(ed,"darakhul","Halfling Heritage"),gear=build(ed,"gearforged","Gnome Chassis");
+        c.hpCur=Math.max(1,c.hp-5);const hp=c.hpCur;
+        actRun(c,"Record Hunger for Flesh","missed");
+        const saved=pcEnsure(JSON.parse(JSON.stringify(c)));
+        const blocked=darakhulHungerBlocked(saved)&&exhOf(saved)===1&&healSelf(saved,5)===0;
+        pcRest(saved,"long");const restBlocked=saved.hpCur===hp&&exhOf(saved)===1;
+        actRun(saved,"Record Hunger for Flesh","fed");const normalMealBlocked=darakhulHungerBlocked(saved);
+        actRun(saved,"Record Hunger for Flesh","feast");const mealUnlocked=!darakhulHungerBlocked(saved)&&exhOf(saved)===1;
+        const healing=healSelf(saved,5)>0;pcRest(saved,"short");
+        return {ed,blocked,restBlocked,normalMealBlocked,mealUnlocked,healing,shortRecovery:exhOf(saved)===0,undead:pcAbilities(saved).some(a=>a.name==="Imperfect Undeath"),construct:pcAbilities(gear).some(a=>a.name==="Living Construct")&&!darakhulHungerBlocked(gear)};
+      });
+    });
+    for(const row of darakhulHungerAudit)for(const [key,value] of Object.entries(row))if(key!=="ed")assert.ok(value,row.ed+" "+key);
+    console.log("PASS Darakhul hunger and recovery, undead and construct targeting guidance");
+    const tomeProficiencyAudit=await page.evaluate(()=>{
+      const build=(ed,id,sub)=>{const race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="book-toh_"+id);return pcEnsure(generateCharacter({seed:"TOME-PROF",ed,race,sub,level:5,cls:"Wizard",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      return ["2014","2024"].flatMap(ed=>[["drow","Delver","Delver training","Delver tool",1],["darakhul","Human/Half-Elf Heritage","Darakhul Versatility","Darakhul Versatility tool",2]].map(([id,sub,skillKey,toolKey,count])=>{
+        const c=build(ed,id,sub),skills=CHOICES[skillKey].opts(c).slice(0,count).map(x=>x[0]),tool=CHOICES[toolKey].opts(c)[0][0],baseline=c.skills.filter(s=>s.p).map(s=>s.s);
+        c.choices={...c.choices,[skillKey]:skills,[toolKey]:[tool]};pcRecompute(c);
+        const saved=pcEnsure(JSON.parse(JSON.stringify(c))),gained=skills.length===count&&skills.every(n=>saved.skills.find(s=>s.s===n).p),toolOwned=profInfo(saved).tools.includes(tool+" ("+toolKey+")");
+        saved.choices[skillKey]=[];saved.choices[toolKey]=[];pcRecompute(saved);
+        return {ed,id,gained,toolOwned,removed:skills.every(n=>!saved.skills.find(s=>s.s===n).p)&&!profInfo(saved).tools.includes(tool+" ("+toolKey+")"),preserved:baseline.every(n=>saved.skills.find(s=>s.s===n).p)};
+      }));
+    });
+    for(const r of tomeProficiencyAudit)assert.ok(r.gained&&r.toolOwned&&r.removed&&r.preserved,r.ed+" "+r.id);
+    console.log("PASS Tome of Heroes lineage skill and tool proficiency");
+    const tomeMartialAudit=await page.evaluate(()=>{
+      const build=(ed,id,sub)=>{const race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="book-toh_"+id);return pcEnsure(generateCharacter({seed:"TOME-MARTIAL",ed,race,sub,level:5,cls:"Wizard",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      return ["2014","2024"].flatMap(ed=>[["drow","Delver","Delver martial proficiency",1],["gearforged","Dwarf Chassis","Remembered Training",2]].map(([id,sub,key,count])=>{
+        const c=build(ed,id,sub),choices=CHOICES[key].opts(c).slice(0,count).map(x=>x[0]);
+        c.choices={...c.choices,[key]:choices};pcRecompute(c);
+        const saved=pcEnsure(JSON.parse(JSON.stringify(c))),armor=armorTraining(saved);
+        const selected=choices.length===count&&choices.every(n=>speciesWeaponTraining(saved).includes(n)&&eqProficient(saved,{n,cat:"Martial Melee",st:[]}));
+        saved.choices[key]=[];pcRecompute(saved);
+        return {ed,id,selected,removed:choices.every(n=>!speciesWeaponTraining(saved).includes(n)),armor:armor.has("light")&&armor.has("medium")===(id==="gearforged")};
+      }));
+    });
+    for(const r of tomeMartialAudit)assert.ok(r.selected&&r.removed&&r.armor,r.ed+" "+r.id);
+    console.log("PASS Tome of Heroes martial and armor training");
+    const gearAcumenAudit=await page.evaluate(()=>{
+      return ["2014","2024"].map(ed=>{
+        const race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="book-toh_gearforged");
+        const c=pcEnsure(generateCharacter({seed:"ACUMEN",ed,race,sub:"Human Chassis",level:5,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));
+        const opts=gearAcumenOptions(c),skill=opts.find(([id])=>ALL_SKILLS.includes(id))[0],tool=opts.find(([id])=>id.startsWith("tool:"))[0];
+        c.choices={...c.choices,"Adaptable Acumen":[skill,tool],"Adaptable Acumen expertise":[skill]};pcRecompute(c);
+        const saved=pcEnsure(JSON.parse(JSON.stringify(c))),trained=saved.skills.find(s=>s.s===skill),skillExpert=trained.p&&trained.x&&trained.v===saved.mods[trained.ab]+2*saved.prof;
+        const toolOwned=profInfo(saved).tools.includes(tool.slice(5)+" (Adaptable Acumen)");
+        saved.choices["Adaptable Acumen expertise"]=[tool];pcRecompute(saved);
+        const toolExpert=gearAcumenExpertise(saved)===tool&&pcAbilities(saved).some(a=>a.name==="Adaptable Acumen tool check")&&!saved.skills.find(s=>s.s===skill).x;
+        const bad=actRun(saved,"Inspired Ingenuity","10"),good=actRun(saved,"Inspired Ingenuity","4"),used=saved.used.tomeInspiredIngenuity;pcRest(saved,"short");
+        return {ed,skillExpert,toolOwned,toolExpert,invalid:bad==="That option is unavailable.",reaction:good.includes("by 6")&&used===1&&saved.used.tomeInspiredIngenuity===0};
+      });
+    });
+    for(const r of gearAcumenAudit)for(const [k,v] of Object.entries(r))if(k!=="ed")assert.ok(v,r.ed+" "+k);
+    console.log("PASS Gearforged Human Chassis skill/tool expertise and Inspired Ingenuity");
+    const gearAlwaysArmedAudit=await page.evaluate(()=>{
+      return ["2014","2024"].map(ed=>{
+        const race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="book-toh_gearforged");
+        const c=pcEnsure(generateCharacter({seed:"ALWAYS-ARMED",ed,race,sub:"Dwarf Chassis",level:5,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));pcInvUpgrade(c);
+        c.inv=[{id:"arm-a",n:"Dagger",qty:1,eq:true},{id:"arm-b",n:"Longsword",qty:1,eq:true},{id:"arm-c",n:"Greatsword",qty:1,eq:true},{id:"arm-stack",n:"Dagger",qty:2,eq:false}];
+        const pick=(arm,id)=>JSON.stringify([arm,id]);
+        const options=gearIntegrationChoices(c),filtered=!options.some(([id])=>id.includes("arm-c")||id.includes("arm-stack"));
+        actRun(c,"Integrate weapon",pick("left","arm-a"));actRun(c,"Integrate weapon",pick("right","arm-b"));
+        const copy=pcEnsure(JSON.parse(JSON.stringify(c))),arms=gearIntegratedArms(copy),persisted=arms.left==="arm-a"&&arms.right==="arm-b"&&gearIntegratedItem(copy,"arm-a");
+        const adv=rollState(copy,"check","dex",{skill:"Sleight of Hand",speciesCheck:"integratedConceal"}).adv.includes("Always Armed");
+        const normal=!rollState(copy,"check","dex",{skill:"Sleight of Hand"}).adv.includes("Always Armed");
+        pcRest(copy,"short");const retained=gearIntegratedItem(copy,"arm-b");actRun(copy,"Remove integrated weapon","left");
+        const removed=!gearIntegratedItem(copy,"arm-a")&&copy.inv.some(i=>i.id==="arm-a");
+        return {ed,filtered,persisted,adv,normal,retained,removed};
+      });
+    });
+    for(const r of gearAlwaysArmedAudit)for(const [k,v] of Object.entries(r))if(k!=="ed")assert.ok(v,r.ed+" "+k);
+    console.log("PASS Gearforged Always Armed integrated inventory and concealment");
+    const tomeRequiredLineageAudit=await page.evaluate(()=>{
+      const build=(ed,id,sub)=>{const race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="book-toh_"+id);return pcEnsure(generateCharacter({seed:"TOME-LINEAGE-RECONCILE",ed,race,sub,level:5,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      return ["2014","2024"].map(ed=>{
+        const all=[["darakhul","Derro Heritage",12],["gearforged","Dwarf Chassis",4],["mushroomfolk","Morel",3]].map(([id,sub,count])=>{
+          const c=build(ed,id,sub),info=tomeRequiredLineage(c),valid=info.valid&&info.options.length===count&&info.options.every(name=>tomeRequiredLineage(build(ed,id,name)).valid);
+          const saved=pcEnsure(JSON.parse(JSON.stringify(c)));pcLevelTo(saved,6);const retained=tomeRequiredLineage(saved).valid&&saved.sub===sub;
+          saved.sub="invalid-import-lineage";return valid&&retained&&!tomeRequiredLineage(saved).valid&&characterReadiness(saved).some(([label])=>label.includes(info.label));
+        });
+        const morel=build(ed,"mushroomfolk","Morel"),favored=build(ed,"mushroomfolk","Favored"),context={skill:"Stealth",speciesCheck:"morelCamouflage"};
+        const before=!rollState(morel,"check","dex",context).adv.includes("Adaptable Camouflage");actRun(morel,"Adaptable Camouflage","adapt");
+        const saved=pcEnsure(JSON.parse(JSON.stringify(morel))),active=rollState(saved,"check","dex",context).adv.includes("Adaptable Camouflage"),ordinary=!rollState(saved,"check","dex",{skill:"Stealth"}).adv.includes("Adaptable Camouflage");
+        actRun(saved,"End Adaptable Camouflage");const ended=!rollState(saved,"check","dex",context).adv.includes("Adaptable Camouflage");
+        favored.hpCur=1;const noHeal=mushroomRestfulSelf(favored,0)===0,extra=mushroomRestfulSelf(favored,1)===favored.prof,once=mushroomRestfulSelf(favored,1)===0;
+        pcRest(favored,"short");const shortLocked=mushroomRestfulSelf(favored,1)===0;pcRest(favored,"long");favored.hpCur=1;const reset=mushroomRestfulSelf(favored,1)===favored.prof;
+        return {ed,all:all.every(Boolean),before,active,ordinary,ended,noHeal,extra,once,shortLocked,reset};
+      });
+    });
+    for(const r of tomeRequiredLineageAudit)for(const [key,value] of Object.entries(r))if(key!=="ed")assert.ok(value,r.ed+" "+key);
+    console.log("PASS Tome required lineages, Morel camouflage and Favored self-rest healing");
+    const ravenloftKnowledgeAudit=await page.evaluate(()=>{
+      const build=id=>{const ed="2024",race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="reference-rthw-species-"+id);return pcEnsure(generateCharacter({seed:"RTHW-KNOWLEDGE",ed,race,sub:"none",level:5,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      const r=build("reborn"),l=build("lupin"),d=build("dhampir"),choices=[[r,"Knowledge from a Past Life"],[l,"Werewolf Instincts"]].map(([pc,key])=>{
+        const skill=CHOICES[key].opts(pc)[0][0];pc.choices={...pc.choices,[key]:[skill]};pcRecompute(pc);const copy=pcEnsure(JSON.parse(JSON.stringify(pc)));pcLevelTo(copy,6);pcRecompute(copy);
+        const gained=copy.skills.find(s=>s.s===skill).p;copy.choices[key]=[];pcRecompute(copy);return gained&&!copy.skills.find(s=>s.s===skill).p;
+      });
+      const death=rollState(r,"save","",{deathSave:true}).adv.includes("Escaped Death"),normal=!rollState(r,"save","wis").adv.includes("Escaped Death"),isolated=!rollState(d,"save","",{deathSave:true}).adv.includes("Escaped Death");
+      const max=pcResources(r).find(x=>x.key==="rthwPastLife").max;
+      const invalid=actRun(r,"Recall a Past Life","success");const good=actRun(r,"Recall a Past Life","failed"),bonus=r.rollLog[0].total,spent=r.used.rthwPastLife;
+      pcRest(r,"short");const short=r.used.rthwPastLife;pcRest(r,"long");
+      return {choices:choices.every(Boolean),death,normal,isolated,max:max===r.prof,invalid:invalid==="That option is unavailable.",bonus:bonus>=1&&bonus<=6&&good.includes("Add "+bonus),recharge:spent===1&&short===1&&r.used.rthwPastLife===0};
+    });
+    for(const [key,value] of Object.entries(ravenloftKnowledgeAudit))assert.ok(value,key);
+    console.log("PASS revised Ravenloft skill choices, death saves and Past Life resource");
+    const ravenloftMovementAudit=await page.evaluate(()=>{
+      const build=(id,level)=>{const ed="2024",race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="reference-rthw-species-"+id);return pcEnsure(generateCharacter({seed:"RTHW-MOVEMENT",ed,race,sub:"none",level,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      const dh=build("dhampir",1),l=build("lupin",5),r=build("reborn",5);
+      const sp=pcSpeed(dh),early=sp.other.includes("Climb "+sp.speed+" ft")&&!sp.other.some(x=>x.includes("hands-free"));
+      pcLevelTo(dh,3);const later=pcSpeed(dh).other.some(x=>x.includes("hands-free"));
+      dh.fx={...dh.fx,longstrider:true};const faster=pcSpeed(dh),tracks=faster.other.includes("Climb "+faster.speed+" ft");
+      pcInvUpgrade(l);const attacks=pcAttacks(l),slash=attacks.some(a=>a.unarmed&&a.type==="slashing"),notOther=!pcAttacks(r).some(a=>a.unarmed&&a.type==="slashing");
+      actRun(l,"Feral Pounce","hit");const saved=pcEnsure(JSON.parse(JSON.stringify(l))),locked=!pcAbilities(saved).some(a=>a.name==="Feral Pounce");
+      actRun(saved,"Begin next Feral Pounce turn","next");const again=pcAbilities(saved).some(a=>a.name==="Feral Pounce");
+      const max=pcResources(saved).find(x=>x.key==="rthwHowl").max,howl=actRun(saved,"Howl","confirm"),dc=8+saved.mods.con+saved.prof;
+      pcRest(saved,"short");const short=saved.used.rthwHowl;pcRest(saved,"long");
+      return {early,later,tracks,slash,notOther,locked,again,howl:howl.includes("DC "+dc)&&max===saved.prof&&short===1&&saved.used.rthwHowl===0};
+    });
+    for(const [key,value] of Object.entries(ravenloftMovementAudit))assert.ok(value,key);
+    console.log("PASS revised Ravenloft Spider Climb, Feral Pounce and Howl");
+    const ravenloftEverlastingAudit=await page.evaluate(()=>{
+      const build=(id)=>{const ed="2024",race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="reference-rthw-species-"+id);return pcEnsure(generateCharacter({seed:"RTHW-EVERLASTING",ed,race,sub:"none",level:5,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      const r=build("reborn"),d=build("dhampir"),copy=pcEnsure(JSON.parse(JSON.stringify(r)));pcInvUpgrade(copy);copy.coins||={cp:0,sp:0,ep:0,gp:0,pp:0};
+      pcLevelTo(copy,6);
+      const causes=["dehydration","malnutrition","suffocation","other"].map(cause=>!!speciesConditionProtection(copy,"exhaustion",cause));
+      const sleep=["magicalSleep","other"].map(cause=>!!speciesConditionProtection(copy,"unconscious",cause));
+      const e={},who={t:"pc",id:"reborn-audit",pc:copy};
+      const blocked=fightAddCond({},e,who,{k:"exhaustion",cause:"suffocation"})===null&&fightAddCond({},e,who,{k:"unconscious",cause:"magicalSleep"})===null&&!e.pcConds;
+      return {hours:coreLongRestHours(copy),ordinary:coreLongRestHours(d),hint:rosterHTML(copy).includes("4h Everlasting"),causes,sleep,blocked,isolated:!speciesConditionProtection(d,"exhaustion","suffocation")&&!speciesConditionProtection(d,"unconscious","magicalSleep")};
+    });
+    assert.deepEqual(ravenloftEverlastingAudit.causes,[true,true,true,false]);
+    assert.deepEqual(ravenloftEverlastingAudit.sleep,[true,false]);
+    assert.deepEqual([ravenloftEverlastingAudit.hours,ravenloftEverlastingAudit.ordinary],[4,8]);
+    assert.ok(ravenloftEverlastingAudit.hint&&ravenloftEverlastingAudit.blocked&&ravenloftEverlastingAudit.isolated);
+    console.log("PASS revised Ravenloft Everlasting rest and cause-specific protections");
+    const ravenloftHexbloodAudit=await page.evaluate(()=>{
+      const build=id=>{const ed="2024",race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="reference-rthw-species-"+id);return pcEnsure(generateCharacter({seed:"RTHW-HEXBLOOD",ed,race,sub:"none",level:5,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      const h=build("hexblood"),other=build("reborn");
+      const grants=["Disguise Self","Hex"].map(name=>spellPreparationSources(h,name,"2024").find(s=>s.kind==="species"&&s.feature==="Hex Magic"));
+      const keys=grants.map(g=>g?.free),resources=pcResources(h);
+      const spells=grants.every(g=>g?.book==="rthw")&&keys.every(k=>k&&resources.some(r=>r.key===k&&r.max===1&&r.recharge==="long"))&&keys[0]!==keys[1];
+      h.choices={...h.choices,"Species Spellcasting":["Charisma"]};syncGrantedSpells(h);const casting=speciesSpellAbility(h)==="cha";
+      actRun(h,"Create Eerie Token","create");const saved=pcEnsure(JSON.parse(JSON.stringify(h))),created=!!saved.rthwEerieToken&&saved.used.rthwEerieToken===1;
+      actRun(saved,"Distant Message","confirm");const message=!!saved.rthwEerieToken&&!saved.rthwEerieToken.viewing;
+      pcRest(saved,"short");const retained=!!saved.rthwEerieToken;actRun(saved,"Remote Viewing","confirm");const viewing=saved.rthwEerieToken?.viewing===true;
+      actRun(saved,"End Remote Viewing","end");const destroyed=!saved.rthwEerieToken,locked=/Not enough/.test(actRun(saved,"Create Eerie Token","create"));
+      for(const k of keys)saved.used[k]=1;pcRest(saved,"long");const recovered=saved.used.rthwEerieToken===0&&keys.every(k=>saved.used[k]===0);
+      actRun(saved,"Create Eerie Token","create");actRun(saved,"Remote Viewing","confirm");pcFellUnconscious(saved);const incapacitated=!saved.rthwEerieToken;
+      const isolated=!pcAbilities(other).some(a=>a.name==="Create Eerie Token")&&!spellPreparationSources(other,"Hex","2024").some(g=>g.feature==="Hex Magic");
+      return {spells,casting,created,message,retained,viewing,destroyed,locked,recovered,incapacitated,isolated};
+    });
+    for(const [key,value] of Object.entries(ravenloftHexbloodAudit))assert.ok(value,key);
+    console.log("PASS revised Hexblood token lifecycle and Hex Magic");
+    const ravenloftBiteAudit=await page.evaluate(()=>{
+      const build=id=>{const ed="2024",race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="reference-rthw-species-"+id);return pcEnsure(generateCharacter({seed:"RTHW-BITE",ed,race,sub:"none",level:5,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      const dh=build("dhampir"),other=build("reborn"),bite=pcAttacks(dh).find(a=>a.name==="Vampiric Bite");
+      const attack=bite?.die==="1d4"&&bite.type==="piercing"&&bite.hit===dh.mods.str+dh.prof&&bite.mod===dh.mods.con;
+      dh.hpCur=1;const invalid=rthwBiteEmpower(dh,4,"drain",false).startsWith("Confirm")&&!dh.used?.rthwBiteEmpower;
+      const before=dh.hpCur;rthwBiteEmpower(dh,4,"drain",true);const drain=dh.hpCur===before+4;
+      rthwBiteEmpower(dh,3,"strengthen",true);const saved=pcEnsure(JSON.parse(JSON.stringify(dh)));rollD20(saved,"Bite save test",0,"save","wis");const saveRetains=saved.rthwBiteBonus===3;
+      rollD20(saved,"Bite check test",0,"check","wis");const consumed=!saved.rthwBiteBonus&&saved.rollLog[0].note.includes("Vampiric Bite: +3");
+      const max=pcResources(saved).find(x=>x.key==="rthwBiteEmpower").max;pcRest(saved,"short");const short=saved.used.rthwBiteEmpower;pcRest(saved,"long");
+      return {attack,invalid,drain,saveRetains,consumed,max:max===saved.prof,recovery:short===2&&saved.used.rthwBiteEmpower===0,isolated:!pcAttacks(other).some(a=>a.name==="Vampiric Bite")};
+    });
+    for(const [key,value] of Object.entries(ravenloftBiteAudit))assert.ok(value,key);
+    console.log("PASS revised Dhampir bite damage and empowerment");
+    const ravenloftEnduranceAudit=await page.evaluate(()=>{
+      const build=id=>{const ed="2024",race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="reference-rthw-species-"+id);return pcEnsure(generateCharacter({seed:"RTHW-ENDURANCE",ed,race,sub:"none",level:5,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      const r=build("reborn"),d=build("dhampir"),choices=CHOICES["Strange Endurance"].opts(r).map(([id])=>id);
+      const readiness=characterReadiness(r).some(([label])=>label.includes("Strange Endurance"));
+      r.res=["fire","poison"];r.choices={...r.choices,"Strange Endurance":["cold"]};pcRecompute(r);
+      const selected=r.res.includes("cold")&&r.res.includes("fire")&&r.res.includes("poison");
+      const saved=pcEnsure(JSON.parse(JSON.stringify(r)));pcLevelTo(saved,6);pcRecompute(saved);const persisted=saved.res.includes("cold")&&rebornEnduranceChoice(saved)==="cold";
+      saved.choices["Strange Endurance"]=["necrotic"];pcRecompute(saved);const changed=saved.res.includes("necrotic")&&!saved.res.includes("cold");
+      const display=defList(saved).find(([label])=>label==="Resistant")?.[1].includes("necrotic");
+      saved.choices["Strange Endurance"]=[];pcRecompute(saved);const removed=!saved.res.includes("necrotic");
+      r.choices["Strange Endurance"]=["poison"];pcRecompute(r);r.choices["Strange Endurance"]=[];pcRecompute(r);const independent=r.res.includes("poison")&&r.res.includes("fire")&&!r.res.includes("cold");
+      d.choices={...d.choices,"Strange Endurance":["cold"]};pcRecompute(d);const isolated=!d.res.includes("cold")&&d.res.includes("necrotic");
+      return {options:choices.join(",")==="cold,necrotic,poison",readiness,selected,persisted,changed,display,removed,independent,isolated};
+    });
+    for(const [key,value] of Object.entries(ravenloftEnduranceAudit))assert.ok(value,key);
+    console.log("PASS revised Reborn Strange Endurance selectable resistance");
+    const lorwynChangelingAudit=await page.evaluate(()=>{
+      const build=(id)=>{const ed="2024",race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id===id);return pcEnsure(generateCharacter({seed:"LFL-CHANGELING",ed,race,sub:"none",level:5,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      const c=build("reference-lfl-species-lorwyn-changeling"),r=build("reference-lfl-species-rimekin"),base=JSON.stringify(c.scores),size=characterSpeciesSize(c);
+      const skill=CHOICES["Delightful Imitator"].opts(c)[0][0];
+      c.choices={...c.choices,"Delightful Imitator":[skill]};pcRecompute(c);
+      const trained=c.skills.some(s=>s.s===skill&&s.p);
+      actRun(c,"Shape Self","beast");const copy=pcEnsure(JSON.parse(JSON.stringify(c)));
+      const retained=lorwynShape(copy)==="beast"&&JSON.stringify(copy.scores)===base&&characterSpeciesSize(copy)===size;
+      pcRest(copy,"long");const rest=lorwynShape(copy)==="beast";actRun(copy,"Shape Self","humanoid");
+      const returned=lorwynShape(copy)==="humanoid";
+      copy.active={...copy.active,"Unrelated test marker":true};
+      const speed=pcSpeed(copy).speed,normal=lorwynInitiativeMovement(copy,"normal")===Math.floor(speed/2),dis=lorwynInitiativeMovement(copy,"dis")===0;
+      const roll=rollD20(copy,"Lorwyn initiative",copy.init,"init","dex");
+      const logged=roll.mode==="dis"?!roll.lorwynMove:roll.lorwynMove===Math.floor(speed/2)&&copy.rollLog[0].note.includes("Unpredictable Movement");
+      copy.choices["Delightful Imitator"]=[];pcRecompute(copy);
+      return {trained,retained,rest,returned,normal,dis,logged,removed:!copy.skills.some(s=>s.s===skill&&s.p),isolated:!CHOICES["Delightful Imitator"].n(r)&&!pcAbilities(r).some(a=>a.name==="Shape Self")&&lorwynInitiativeMovement(r,"normal")===0};
+    });
+    for(const [key,value] of Object.entries(lorwynChangelingAudit))assert.ok(value,key);
+    console.log("PASS Lorwyn Changeling shape, proficiency and initiative movement");
+    const rimekinMagicAudit=await page.evaluate(()=>{
+      const build=(id,level)=>{const ed="2024",race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id===id);return pcEnsure(generateCharacter({seed:"LFL-RIMEKIN",ed,race,sub:"none",level,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      const c=build("reference-lfl-species-rimekin",1),other=build("reference-lfl-species-lorwyn-changeling",5);
+      const names=pc=>pc.prepared.filter(p=>p.sources?.some(g=>g.book==="lfl"&&g.feature==="Cold Fire Magic")).map(p=>p.n).sort();
+      const stages=[names(c)];pcLevelTo(c,3);stages.push(names(c));pcLevelTo(c,5);stages.push(names(c));
+      c.choices={...c.choices,"Species Spellcasting":["Wisdom"]};pcRecompute(c);
+      const ice=c.prepared.find(p=>p.n==="Ice Knife").sources.find(g=>g.feature==="Cold Fire Magic"),blade=c.prepared.find(p=>p.n==="Flame Blade").sources.find(g=>g.feature==="Cold Fire Magic");
+      const resource=key=>pcResources(c).find(r=>r.key===key);
+      const uses=ice.free!==blade.free&&resource(ice.free)?.max===1&&resource(blade.free)?.max===1;
+      const sp=spellOf("2024","Flame Blade"),K=spellCaster(c,sp,blade.free,"2024");
+      const correct=K.coldFireBlade&&K.ab==="wis"&&K.atk===c.prof+c.mods.wis&&castPreview(c,sp,blade.free,"2024").includes("cold");
+      startColdFireBlade(c,K,3);const copy=pcEnsure(JSON.parse(JSON.stringify(c))),attack=pcAttacks(copy).find(a=>a.name==="Cold Fire Blade");
+      const active=attack?.type==="cold"&&attack.die==="4d6"&&attack.mod===copy.mods.wis&&attack.hit===copy.prof+copy.mods.wis;
+      concStart(copy,"Hex");const ended=!pcAttacks(copy).some(a=>a.name==="Cold Fire Blade");
+      startColdFireBlade(copy,K,2);pcRest(copy,"short");const restEnds=!pcAttacks(copy).some(a=>a.name==="Cold Fire Blade");
+      c.used={...c.used,[ice.free]:1,[blade.free]:1};pcRest(c,"short");const short=c.used[ice.free]===1&&c.used[blade.free]===1;pcRest(c,"long");
+      return {stages,uses,correct,active,ended,restEnds,short,recovered:c.used[ice.free]===0&&c.used[blade.free]===0,isolated:names(other).length===0&&!startColdFireBlade(other,K,2)};
+    });
+    assert.deepEqual(rimekinMagicAudit.stages,[["Ray of Frost"],["Ice Knife","Ray of Frost"],["Flame Blade","Ice Knife","Ray of Frost"]]);
+    for(const [key,value] of Object.entries(rimekinMagicAudit))if(key!=="stages")assert.ok(value,key);
+    console.log("PASS Rimekin Cold Fire Magic level grants, casting source and cold blade attacks");
+    const dracthyrAudit=await page.evaluate(()=>{
+      const build=(id,level)=>{const ed="2024",race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id===id);return pcEnsure(generateCharacter({seed:"WOW-DRACTHYR",ed,race,sub:"none",level,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      const c=build("reference-wow-species-dracthyr",1),other=build("reference-lfl-species-rimekin",5),name="Draconic Flight (Dracthyr)",base=JSON.stringify(c.scores),size=characterSpeciesSize(c);
+      const noEarly=!pcResources(c).some(r=>r.key==="wowDracthyrFlight"),g=dracthyrGlide(c,130),shortGlide=dracthyrGlide(c,30);
+      const shove=actRun(c,"Natural Weaponry","shove").includes("DC "+(8+c.prof+c.mods.str));
+      actRun(c,"Visage","visage");const copy=pcEnsure(JSON.parse(JSON.stringify(c)));
+      const visage=!dracthyrNatural(copy)&&!dracthyrGlide(copy,130)&&!pcAbilities(copy).some(a=>a.name==="Natural Weaponry")&&JSON.stringify(copy.scores)===base&&characterSpeciesSize(copy)===size;
+      pcLevelTo(copy,5);const res=pcResources(copy).find(r=>r.key==="wowDracthyrFlight"),notVisageFlight=!pcAbilities(copy).some(a=>a.name===name);
+      actRun(copy,"Visage","natural");actRun(copy,name);
+      const speed=pcSpeed(copy),flight=speciesFormActive(copy,name)&&speed.other.includes("Fly "+speed.speed+" ft")&&copy.used.wowDracthyrFlight===1;
+      const saved=pcEnsure(JSON.parse(JSON.stringify(copy))),persisted=speciesFormActive(saved,name);
+      saved.speciesFormUntil=Date.now()-1000;syncSpeciesForm(saved);const expired=!speciesFormActive(saved,name);
+      pcRest(saved,"short");const short=saved.used.wowDracthyrFlight===1;pcRest(saved,"long");const recovered=saved.used.wowDracthyrFlight===0;
+      actRun(saved,name);actRun(saved,"Visage","visage");const ended=!speciesFormActive(saved,name)&&saved.used.wowDracthyrFlight===1;
+      actRun(saved,"Visage","natural");saved.conds={...saved.conds,incapacitated:true};const incap=!dracthyrGlide(saved,30)&&!pcAbilities(saved).some(a=>a.name==="Natural Weaponry");
+      return {noEarly,glide:g.effectiveFall===30&&g.horizontal===260&&shortGlide.effectiveFall===0,shove,visage,notVisageFlight,resource:res.max===1&&res.recharge==="long",flight,persisted,expired,short,recovered,ended,incap,isolated:!dracthyrGlide(other,30)&&!pcResources(other).some(r=>r.key==="wowDracthyrFlight")};
+    });
+    for(const [key,value] of Object.entries(dracthyrAudit))assert.ok(value,key);
+    console.log("PASS Warcraft Dracthyr visage, gliding, natural shove and flight");
+    const earthenForsakenAudit=await page.evaluate(()=>{
+      const build=(id,level)=>{const ed="2024",race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="reference-wow-species-"+id);return pcEnsure(generateCharacter({seed:"WOW-EARTHEN-FORSAKEN",ed,race,sub:"none",level,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      const a=build("earthen",1),z=build("forsaken",5),other=build("dracthyr",5);
+      const dice=[azeriteDice(a)];for(const lv of [5,11,17]){pcLevelTo(a,lv);dice.push(azeriteDice(a));}
+      const poison=a.res.includes("poison")&&speciesSaveSources(a,"con","poisoned").includes("Earthen Resilience")&&!speciesSaveSources(a,"con","poison").includes("Earthen Resilience");
+      const hunger=!!speciesConditionProtection(a,"exhaustion","malnutrition")&&!speciesConditionProtection(a,"exhaustion","dehydration")&&!speciesConditionProtection(a,"exhaustion","suffocation");
+      const surge=actRun(a,"Azerite Surge","confirm").includes("DC "+(8+a.mods.con+a.prof))&&a.used.wowAzerite===1&&pcResources(a).find(r=>r.key==="wowAzerite").max===a.prof;
+      pcRest(a,"short");const short=a.used.wowAzerite===1;pcRest(a,"long");const long=a.used.wowAzerite===0;
+      const saves=["charmed","frightened"].every(k=>speciesSaveSources(z,"wis",k).includes("Will of the Forsaken"));
+      const eternal=coreLongRestHours(z)===4&&["dehydration","malnutrition","suffocation"].every(k=>!!speciesConditionProtection(z,"exhaustion",k))&&!speciesConditionProtection(z,"exhaustion","other")&&!!speciesConditionProtection(z,"unconscious","magicalSleep")&&!speciesConditionProtection(z,"unconscious","other");
+      z.hpCur=1;actRun(z,"Touch of the Grave","damage");const pending=z.wowGravePending,copy=pcEnsure(JSON.parse(JSON.stringify(z)));
+      const grave=pending>=z.prof&&pending<=4*z.prof&&copy.wowGravePending===pending&&resolveGraveHealing(copy,pending+1)===0&&resolveGraveHealing(copy,Math.min(2,pending))===Math.min(2,pending)&&!copy.wowGravePending;
+      pcRest(copy,"short");const locked=copy.used.wowGrave===1;pcRest(copy,"long");
+      return {dice,poison,hunger,surge,short,long,saves,eternal,grave,locked,recovered:copy.used.wowGrave===0,necrotic:z.res.includes("necrotic"),quiet:quietContemplationBonus(a,3)===3&&quietContemplationBonus(z,3)===0,isolated:!pcResources(other).some(r=>["wowAzerite","wowGrave"].includes(r.key))&&!speciesConditionProtection(other,"exhaustion","malnutrition")};
+    });
+    assert.deepEqual(earthenForsakenAudit.dice,["1d10","2d10","3d10","4d10"]);
+    for(const [key,value] of Object.entries(earthenForsakenAudit))if(key!=="dice")assert.ok(value,key);
+    console.log("PASS Earthen and Forsaken species traits");
+    const draeneiAudit=await page.evaluate(()=>{
+      const build=(id,level)=>{const ed="2024",race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id===id);return pcEnsure(generateCharacter({seed:"WOW-DRAENEI",ed,race,sub:"none",level,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      const all=Object.entries(EREDAR_LINEAGES).map(([lineage,def])=>{
+        const c=build("reference-wow-species-draenei",1),ready=characterReadiness(c).some(([label])=>label.includes("Eredar Lineage"));
+        c.choices={...c.choices,"Eredar Lineage":[lineage],"Species Spellcasting":["Wisdom"]};pcRecompute(c);
+        const names=pc=>pc.prepared.filter(p=>p.sources?.some(g=>g.book==="wow"&&g.feature==="Eredar Lineage")).map(p=>p.n).sort();
+        const early=names(c).join()===def.track[1].join()&&c.res.includes(def.res);
+        pcLevelTo(c,3);const mid=names(c).join()===[...def.track[1],...def.track[3]].sort().join();
+        pcLevelTo(c,5);const copy=pcEnsure(JSON.parse(JSON.stringify(c)));pcRecompute(copy);
+        const spells=names(copy).join()===Object.values(def.track).flat().sort().join()&&copy.res.includes(def.res);
+        const sources=copy.prepared.filter(p=>p.l>0&&p.sources?.some(g=>g.feature==="Eredar Lineage")).map(p=>p.sources.find(g=>g.feature==="Eredar Lineage"));
+        const free=sources.length===2&&sources[0].free!==sources[1].free&&sources.every(g=>pcResources(copy).some(r=>r.key===g.free&&r.max===1&&r.recharge==="long"));
+        const cantrip=spellOf("2024",def.track[1][0]),caster=spellCaster(copy,cantrip,"free","2024"),ability=caster.ab==="wis";
+        copy.heroicInspiration=true;const existing=!eredarHeroicPresence(copy,cantrip)&&!copy.used?.wowHeroicPresence;
+        delete copy.heroicInspiration;const gained=eredarHeroicPresence(copy,cantrip)&&copy.heroicInspiration&&copy.used.wowHeroicPresence===1;
+        delete copy.heroicInspiration;const locked=!eredarHeroicPresence(copy,cantrip);
+        pcRest(copy,"short");delete copy.heroicInspiration;const recovered=eredarHeroicPresence(copy,cantrip);
+        copy.choices["Eredar Lineage"]=[];pcRecompute(copy);const removed=!copy.res.includes(def.res)&&names(copy).length===0;
+        return {lineage,ready,early,mid,spells,free,ability,existing,gained,locked,recovered,removed};
+      });
+      const other=build("reference-wow-species-earthen",5);return {all,isolated:!eredarHeroicPresence(other,{n:"Fire Bolt"})&&!CHOICES["Eredar Lineage"].n(other)};
+    });
+    for(const row of draeneiAudit.all)for(const [key,value] of Object.entries(row))if(key!=="lineage")assert.ok(value,row.lineage+" "+key);
+    assert.ok(draeneiAudit.isolated);console.log("PASS Warcraft Draenei four lineages, spell progression, resistances and Heroic Presence");
+    const wowFinalSpeciesAudit=await page.evaluate(()=>{
+      const build=(id,level=5)=>{const ed="2024",race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="reference-wow-species-"+id);return pcEnsure(generateCharacter({seed:"WOW-FINAL-SPECIES",ed,race,sub:"none",level,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
+      const gob=build("goblin"),h=build("haranir",1),m=build("mechagnome");
+      const fey=speciesSaveSources(gob,"wis","charmed").includes("Fey Ancestry"),nimble=actRun(gob,"Nimble Escape","disengage").includes("bonus action");
+      const fury=actRun(gob,"Fury of the Small","confirm").includes(String(gob.prof))&&gob.used.wowFurySmall===1&&!pcAbilities(gob).some(a=>a.name==="Fury of the Small");
+      actRun(gob,"Reset Fury turn","confirm");const reset=pcAbilities(gob).some(a=>a.name==="Fury of the Small");pcRest(gob,"long");
+      const skills=["Nature","Survival"].every(n=>h.skills.some(s=>s.s===n&&s.p));
+      const names=pc=>pc.prepared.filter(p=>p.sources?.some(g=>g.feature==="Haranir Magic")).map(p=>p.n).sort().join(",");
+      const magicEarly=names(h)==="Druidcraft,Thorn Whip";pcLevelTo(h,3);const magicMid=names(h)==="Druidcraft,Entangle,Thorn Whip";pcLevelTo(h,5);const magic=names(h)==="Druidcraft,Entangle,Spike Growth,Thorn Whip";
+      const mechanical=speciesSaveSources(m,"con","paralyzed").includes("Mechanical Nature")&&speciesSaveSources(m,"con","poisoned").includes("Mechanical Nature")&&!!speciesConditionProtection(m,"exhaustion","suffocation")&&!speciesConditionProtection(m,"exhaustion","other")&&m.res.includes("poison");
+      const tools=CHOICES["Mechagnome Specialized Design"].opts(m).slice(0,2).map(x=>x[0]);m.choices={...m.choices,"Mechagnome Specialized Design":tools};pcRecompute(m);
+      const copy=pcEnsure(JSON.parse(JSON.stringify(m)));const tool=tools.length===2&&tools.every(n=>profInfo(copy).tools.includes(n+" (Mechagnome Specialized Design)"));
+      const built=actRun(copy,"Built for Success","confirm").includes("Add ")&&copy.used.wowBuiltSuccess===1;
+      copy.hpCur=1;const emergency=actRun(copy,"Emergency Fail-Safe","confirm").includes("healed")&&copy.used.hd===1&&copy.used.wowFailSafe===1&&copy.hpCur>1;
+      pcRest(copy,"short");const mechRest=coreLongRestHours(copy)===6&&copy.used.wowFailSafe===0&&copy.used.wowBuiltSuccess===1;
+      const pan=build("pandaren"),taur=build("tauren"),tr=build("troll"),v=build("vulpera"),w=build("worgen");
+      const panRules=wowFallDamage(pan,11)===5&&wowFallDamage(gob,11)===11&&quietContemplationBonus(pan,3)===3&&actRun(pan,"Quaking Palm","hit").includes("until this turn ends");
+      const horns=pcAttacks(taur).some(a=>a.name==="Tauren Horns"&&a.die==="1d6"&&a.mod===taur.mods.str&&a.type==="piercing");
+      const rush=actRun(taur,"Goring Rush","dash").includes("bonus action")&&actRun(taur,"Hammering Horns","hit").includes("10 feet");
+      const ac=pcAC(taur).ac;taur.choices={...taur.choices,"Tauren Lineage":["Taunka"]};pcRecompute(taur);
+      const taunka=pcAC(taur).ac===ac+1&&pcFx(taur).res.has("cold");
+      taur.choices["Tauren Lineage"]=["Mulgore Tauren"];taur.choices["Tauren Lineage Ability"]=["Wisdom"];pcRecompute(taur);
+      const mulgore=actRun(taur,"War Stomp","grounded").includes("DC "+(8+taur.prof+taur.mods.wis))&&!pcFx(taur).res.has("cold");
+      taur.choices["Tauren Lineage"]=["Highmountain Tauren"];pcRecompute(taur);const high=actRun(taur,"Highmountain Charge","charge").includes("Prone");
+      tr.hpCur=Math.floor(tr.hp/2);const frenzy=rollState(tr,"attack","str").adv.includes("Bloodied Frenzy");tr.hpCur=tr.hp;
+      const trollHeal=wowRestDie(tr,1)===Math.max(0,tr.hd+tr.mods.con)&&!rollState(tr,"attack","str").adv.includes("Bloodied Frenzy");
+      tr.choices={...tr.choices,"Troll Lineage":["Amani Troll"]};tr.heroicInspiration=true;tr.used={...tr.used,hd:2};actRun(tr,"Heroic Inspiration");const amani=tr.used.hd===1&&!tr.heroicInspiration;
+      tr.choices["Troll Lineage"]=["Darkspear Troll"];const darkspear=actRun(tr,"Darkspear Dash","dash").includes("undergrowth");
+      tr.choices["Troll Lineage"]=["Zandalari Troll"];tr.wowZandalariPending=true;actRun(tr,"Resolve Zandalari Inspiration","end");const zandalari=tr.heroicInspiration&&!tr.wowZandalariPending;
+      wowInitiative(v);const nose=wowNoseDamage(v,8)===3&&wowNoseDamage(v,8)===8&&pcAbilities(v).some(a=>a.name==="Vulpera Nimbleness");
+      const speed=pcSpeed(w).speed;wowInitiative(w);const pending=w.wowShiftInitiative;actRun(w,"Use Instinctual Shift","confirm");
+      const shifted=speciesFormActive(w,"Darkflight")&&w.used.wowDarkflight===1&&+w.hpTemp===2*w.prof&&pcSpeed(w).speed===speed+10&&pcFx(w).res.has("necrotic");
+      const saved=pcEnsure(JSON.parse(JSON.stringify(w))),persist=speciesFormActive(saved,"Darkflight")&&pcAbilities(saved).some(a=>a.name==="Darkflight movement");
+      actRun(saved,"Darkflight");const reverted=!speciesFormActive(saved,"Darkflight")&&!pcFx(saved).res.has("necrotic");pcRest(saved,"long");
+      return {fey,nimble,fury,reset,furyRest:gob.used.wowFurySmall===0,skills,magicEarly,magicMid,magic,mechanical,tool,built,emergency,mechRest,panRules,horns,rush,taunka,mulgore,high,frenzy,trollHeal,amani,darkspear,zandalari,nose,pending,shifted,persist,reverted,worgenRest:saved.used.wowDarkflight===0};
+    });
+    for(const [key,value] of Object.entries(wowFinalSpeciesAudit))assert.ok(value,key);
+    console.log("PASS final Warcraft species Goblin Haranir Mechagnome Pandaren Tauren Troll Vulpera Worgen");
+    const phase4PrerequisiteAudit=await page.evaluate(()=>{
+      const build=(ed,cls,bg,level)=>pcEnsure(generateCharacter({seed:"PHASE4-PREREQ",ed,race:"Human",sub:"none",cls,bg,level,subclass:"none",bonus:"fixed"}));
+      const fighter=build("2024","Fighter","Soldier",4),wizard=build("2024","Wizard","Soldier",4),scribe=build("2024","Wizard","Scribe",4);
+      const block=(c,n,lv=totalLv(c))=>featBlock(featInfo(edOf(c),n),c,c.scores,lv);
+      const general=!block(fighter,"Durable",4)&&!!block(fighter,"Durable",3),origin=!block(fighter,"Tough",1);
+      const heavy=!!block(wizard,"Heavily Armored")&&!block(fighter,"Heavily Armored"),shield=!!block(wizard,"Shield Master")&&!block(fighter,"Shield Master");
+      const ins=!!block(wizard,"Inscription Adept")&&!block(scribe,"Inscription Adept")&&!!block(scribe,"Inscription Adept",3);
+      const commandant=!block(fighter,"Purple Dragon Commandant",4)&&!!block(fighter,"Purple Dragon Commandant",3)&&!!block(wizard,"Purple Dragon Commandant",4);
+      wizard.choices={...wizard.choices,"Feat: Crafter":["Calligrapher's supplies","Smith's tools"]};const stale=!!block(wizard,"Inscription Adept")&&!featTrainingTool(wizard,"Smith's tools");
+      wizard.feats=[...wizard.feats,{f:"Feat: Crafter"}];const trained=!!block(wizard,"Inscription Adept")&&featTrainingTool(wizard,"Smith's tools")&&!featTrainingTool(wizard,"Calligrapher's supplies");wizard.feats=wizard.feats.filter(f=>f.f!=="Feat: Crafter");
+      wizard.feats.push({f:"Feat: Lightly Armored"});const light=armorTraining(wizard).has("light")&&armorTraining(wizard).has("shield")&&!armorTraining(wizard).has("medium");
+      wizard.feats=wizard.feats.filter(f=>f.f!=="Feat: Lightly Armored");wizard.feats.push({f:"Feat: Moderately Armored"});const med=armorTraining(wizard).has("medium")&&!armorTraining(wizard).has("shield")&&!armorTraining(wizard).has("light");
+      const legacy=build("2014","Wizard","Sage",4);legacy.feats.push({f:"Feat: Moderately Armored"});const legacyMed=armorTraining(legacy).has("medium")&&armorTraining(legacy).has("shield");
+      const name="Phase 4 edition isolation fixture";HB_BG[name]={name,ed:"2024",book:true,skills:["Arcana"],ab:["int","wis","cha"]};BACKGROUNDS[name]=["Arcana"];
+      let edition;try{edition=bgInfo("2014",name)===null&&bgSkills("2014",name).length===0&&!bgList("2014").includes(name)&&bgList("2024").includes(name);}finally{delete HB_BG[name];delete BACKGROUNDS[name];}
+      return {general,origin,heavy,shield,ins,commandant,stale,trained,light,med,legacyMed,edition};
+    });
+    for(const [key,value] of Object.entries(phase4PrerequisiteAudit))assert.ok(value,"Phase 4 "+key);
+    console.log("PASS Phase 4 prerequisite, armor training and background edition isolation");
+    const phase4OriginRuntimeAudit=await page.evaluate(()=>{
+      const build=(ed,cls,bg)=>pcEnsure(generateCharacter({seed:"PHASE4-ORIGIN",ed,race:"Human",sub:"none",cls,bg,level:4,subclass:"none",bonus:"fixed"}));
+      const modern=build("2024","Fighter","Soldier"),legacy=build("2014","Fighter","Soldier"),monk=build("2024","Monk","Soldier");
+      for(const c of [modern,legacy,monk]){
+        const d=eqGear(edOf(c),"Dagger");
+        c.inv=[{id:"origin-dagger",ref:d.id,n:d.n,qty:1,eq:true}];
+        c.feats.push({f:"Feat: Tavern Brawler"});
+      }
+      const a=pcAttacks(modern),b=pcAttacks(legacy),m=pcAttacks(monk).find(x=>x.name==="Unarmed strike");
+      const modernStrike=a.find(x=>x.name==="Unarmed strike"),legacyStrike=b.find(x=>x.name==="Unarmed strike");
+      const equipped=a.some(x=>x.iid==="origin-dagger")&&modernStrike?.die==="1d4"&&modernStrike.mod===modern.mods.str&&modernStrike.tavernBrawlerReroll===true;
+      const legacyRules=legacyStrike?.die==="1d4"&&!legacyStrike.tavernBrawlerReroll&&legacyStrike.altNote.includes("grapple");
+      const monkDie=!!m&&m.die==="1d"+maDie(monk);
+      let sequence=[1,1,3];const reroll=tavernBrawlerDamageDice(2,4,()=>sequence.shift());
+      const once=reroll.total===4&&reroll.rerolls.length===1&&sequence.length===0;
+      modern.feats=modern.feats.filter(f=>f.f!=="Feat: Tavern Brawler");
+      const removed=!pcAttacks(modern).some(x=>x.tavernBrawlerReroll);
+      const choiceTests={};
+      for(const [name,options] of [["Crafter",Object.keys(CRAFTER_FAST_TABLE)],["Musician",INSTRUMENTS]]){
+        const key="Feat: "+name,missing=()=>characterReadiness(modern).some(([label])=>label.startsWith(name+" ·"));
+        modern.choices={...modern.choices,[key]:[options[0],options[0],"Unavailable tool"]};
+        modern.feats.push({f:key});
+        choiceTests[name+" invalid"]=missing();
+        modern.choices[key]=options.slice(0,3);
+        choiceTests[name+" complete"]=!missing();
+        modern.feats=modern.feats.filter(f=>f.f!==key);
+        choiceTests[name+" removed"]=!missing()&&CHOICES[key].n(modern)===0;
+      }
+      return {equipped,legacyRules,monkDie,once,removed,...choiceTests};
+    });
+    for(const [key,value] of Object.entries(phase4OriginRuntimeAudit))assert.ok(value,"Phase 4 origin runtime "+key);
+    console.log("PASS Phase 4 Tavern Brawler and origin tool readiness");
+    const phase4HealerAudit=await page.evaluate(()=>{
+      const build=ed=>pcEnsure(generateCharacter({seed:"PHASE4-HEALER",ed,race:"Human",sub:"none",cls:"Cleric",bg:ed==="2024"?"Soldier":"Acolyte",level:4,subclass:"none",bonus:"fixed"}));
+      const c=build("2024"),legacy=build("2014");
+      c.feats.push({f:"Feat: Healer"});legacy.feats.push({f:"Feat: Healer"});
+      const rolls=[1,1,4],r=rollLifeHealing("2d8+2",{bonus:3,maximum:false},c,()=>rolls.shift());
+      const reroll=r.total===10&&rolls.length===0&&r.text.includes("Healer");
+      const maximum=rollLifeHealing("2d8+2",{bonus:3,maximum:true},c,()=>{throw Error("maximum must not roll");}).total===21;
+      const visible=pcAbilities(c).some(a=>a.name==="Battle Medic")&&!pcAbilities(legacy).some(a=>a.name==="Battle Medic");
+      c.used={};c.hpCur=1;c.hp=Math.max(c.hp,20);c.hdList=[8,8,8,8];c.hd=8;
+      const before=c.hpCur,seq=[1,1],msg=battleMedicUse(c,"self",()=>seq.shift());
+      const self=c.used.hd===1&&c.hpCur===before+1+c.prof&&seq.length===0&&msg.includes("kit charge");
+      const otherBefore=c.hpCur,otherUsed=c.used.hd;
+      const external=battleMedicUse(c,"d10",()=>6).includes(String(6+c.prof)+" HP")&&c.hpCur===otherBefore&&c.used.hd===otherUsed;
+      c.used.hd=totalLv(c);
+      const depleted=!battleMedicChoices(c).some(([id])=>id==="self");
+      c.used.hd=0;c.hdList=[8,10];
+      const mixed=!battleMedicChoices(c).some(([id])=>id==="self");
+      c.feats=c.feats.filter(f=>f.f!=="Feat: Healer");
+      const removed=!revisedHealer(c)&&!battleMedicChoices(c).length&&!pcAbilities(c).some(a=>a.name==="Battle Medic");
+      return {reroll,maximum,visible,self,external,depleted,mixed,removed,legacy:!revisedHealer(legacy)};
+    });
+    for(const [key,value] of Object.entries(phase4HealerAudit))assert.ok(value,"Phase 4 Healer "+key);
+    console.log("PASS Phase 4 revised Healer healing rerolls and Battle Medic");
+    const phase4CrafterMusicianAudit=await page.evaluate(()=>{
+      const build=ed=>pcEnsure(generateCharacter({seed:"PHASE4-CRAFT-SONG",ed,race:"Human",sub:"none",cls:"Fighter",bg:"Soldier",level:4,subclass:"none",bonus:"fixed"}));
+      const c=build("2024"),legacy=build("2014");
+      for(const pc of [c,legacy]){pc.feats.push({f:"Feat: Crafter"},{f:"Feat: Musician"});pc.choices={...pc.choices,"Feat: Crafter":["Smith's tools","Carpenter's tools","Tinker's tools"],"Feat: Musician":["Lute","Flute","Drum"]};}
+      const gear={id:"test-gear",kind:"gear",gp:10},magic={id:"test-magic",kind:"magic",gp:10};
+      const price=crafterPurchasePrice(c,gear,gear),discount=price===8&&crafterPurchasePrice(legacy,gear,gear)===10&&crafterPurchasePrice(c,magic,magic)===10&&crafterPurchasePrice(c,gear,magic)===10;
+      const cash={coins:{gp:10}};const wallet=payCoins(cash,price)&&cash.coins.gp===2;
+      const choices=CHOICES["Feat: Crafter"].opts(c).length===8&&!CHOICES["Feat: Crafter"].opts(c).some(([id])=>id==="Calligrapher's supplies");
+      const before=!crafterFastChoices(c).length&&!musicianSongChoices(c).length;
+      pcRest(c,"short");
+      const song=musicianSongChoices(c),songLimit=song.some(([id])=>id==="Lute|"+c.prof)&&!song.some(([id])=>id==="Lute|"+(c.prof+1))&&!song.some(([id])=>id.startsWith("Viol|"));
+      musicianSongUse(c,"Lute|"+c.prof);
+      const onceSong=!musicianSongChoices(c).length&&!crafterFastChoices(c).length;
+      pcRest(c,"long");
+      const fast=crafterFastChoices(c),toolGate=fast.some(([id])=>id==="Smith's tools|Bucket")&&!fast.some(([id])=>id==="Mason's tools|Block and Tackle");
+      crafterFastUse(c,"Smith's tools|Bucket");
+      const onceCraft=c.crafterCrafted?.item==="Bucket"&&!crafterFastChoices(c).length;
+      pcRest(c,"short");const shortKeeps=c.crafterCrafted?.item==="Bucket"&&!!musicianSongChoices(c).length;
+      pcRest(c,"long");const expiry=!c.crafterCrafted&&!!crafterFastChoices(c).length;
+      c.feats=c.feats.filter(f=>!["Feat: Crafter","Feat: Musician"].includes(f.f));
+      const removed=!crafterFastChoices(c).length&&!musicianSongChoices(c).length&&crafterPurchasePrice(c,gear,gear)===10;
+      pcRest(legacy,"long");const edition=!crafterFastChoices(legacy).length&&!musicianSongChoices(legacy).length;
+      return {discount,wallet,choices,before,songLimit,onceSong,toolGate,onceCraft,shortKeeps,expiry,removed,edition};
+    });
+    for(const [key,value] of Object.entries(phase4CrafterMusicianAudit))assert.ok(value,"Phase 4 Crafter/Musician "+key);
+    console.log("PASS Phase 4 Crafter purchase pricing, Fast Crafting and Musician rest limits");
+    const phase4CombatOriginAudit=await page.evaluate(()=>{
+      const build=ed=>pcEnsure(generateCharacter({seed:"PHASE4-COMBAT-ORIGIN",ed,race:"Human",sub:"none",cls:"Fighter",bg:"Soldier",level:4,subclass:"none",bonus:"fixed"}));
+      const c=build("2024"),legacy=build("2014");
+      for(const pc of [c,legacy]){pc.feats.push({f:"Feat: Lucky"},{f:"Feat: Savage Attacker"},{f:"Feat: Alert"});pc.used={};}
+      const max=pcResources(c).find(r=>r.key==="luckfeat").max===c.prof;
+      c.luckyNext=true;const state={adv:[],dis:["test"],fail:""};
+      const spend=luckyApplyNext(c,"save",state)&&state.adv.includes("Lucky feat")&&c.used.luckfeat===1&&!c.luckyNext;
+      c.luckyNext=true;const fail=!luckyApplyNext(c,"save",{adv:[],fail:"automatic"})&&c.used.luckfeat===1;
+      c.used.luckfeat=c.prof;c.luckyNext=true;const depleted=!luckyApplyNext(c,"attack",{adv:[]})&&c.used.luckfeat===c.prof;
+      const legacyGate=!revisedLuckySpend(legacy);
+      const weapon={iid:"test",dmg:"2d6+3",melee:true},ranged={...weapon,melee:false};
+      const gate=savageAttackerEligible(c,ranged)&&!savageAttackerEligible(legacy,ranged)&&savageAttackerEligible(legacy,weapon)&&!savageAttackerEligible(c,{...weapon,unarmed:true});
+      let values=[2,3,6,1];const r=savageAttackerDice(2,6,()=>values.shift());
+      const pair=r.total===7&&r.first.join(",")==="2,3"&&r.second.join(",")==="6,1"&&!values.length;
+      c.savageAttackerUsed=true;const once=!savageAttackerEligible(c,weapon);
+      actRun(c,"Reset Savage Attacker","confirm");const reset=savageAttackerEligible(c,weapon);
+      c.alertSwapReady=true;const alert=pcAbilities(c).some(a=>a.name==="Initiative Swap")&&!pcAbilities(legacy).some(a=>a.name==="Initiative Swap");
+      actRun(c,"Initiative Swap","confirm");const alertOnce=!c.alertSwapReady;
+      pcRest(c,"long");const rest=!c.used.luckfeat&&!c.luckyNext&&!c.savageAttackerUsed;
+      return {max,spend,fail,depleted,legacyGate,gate,pair,once,reset,alert,alertOnce,rest};
+    });
+    for(const [key,value] of Object.entries(phase4CombatOriginAudit))assert.ok(value,"Phase 4 combat origin "+key);
+    console.log("PASS Phase 4 Lucky, Savage Attacker and Alert controls");
+    const phase4RepeatGrantAudit=await page.evaluate(()=>{
+      const c=pcEnsure(generateCharacter({seed:"PHASE4-REPEAT",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg:"Soldier",level:4,subclass:"none",bonus:"fixed"}));
+      c.bonusFeats=[{n:"Magic Initiate",l:4,repeatId:"mi-a"},{n:"Magic Initiate",l:4,repeatId:"mi-b"},{n:"Skilled",l:4,repeatId:"sk-a"},{n:"Skilled",l:4,repeatId:"sk-b"}];pcLevelTo(c,4);
+      const [a,b]=repeatFeatEntries(c,"Magic Initiate"),[s,t]=repeatFeatEntries(c,"Skilled");
+      c.choices={...c.choices,[repeatFeatKey(a,"list")]:["Cleric"],[repeatFeatKey(a,"ability")]:["wis"],[repeatFeatKey(b,"list")]:["Wizard"],[repeatFeatKey(b,"ability")]:["int"]};
+      const listGate=!repeatMILists(c,a).includes("Wizard")&&!repeatMILists(c,b).includes("Cleric")&&!normalMagicInitiate(c);
+      for(const g of [a,b])for(const part of ["can","one"]){const k=repeatFeatKey(g,part),rule=featRepeatChoiceRule(c,k);c.choices[k]=rule.opts(c).slice(0,rule.n(c)).map(([id])=>id);}
+      syncGrantedSpells(c);
+      const grants=c.prepared.flatMap(p=>p.grants||[]);
+      const independent=["mi-a","mi-b"].every(id=>pcResources(c).some(r=>r.key==="featMagicInitiate:"+id&&r.max===1));
+      const opts=repeatSkilledOptions(c,s).map(([id])=>id),skills=opts.filter(x=>ALL_SKILLS.includes(x)).slice(0,2),tool=opts.find(x=>x.startsWith("tool:"));
+      c.choices[repeatFeatKey(s,"skilled")]=[...skills,tool];pcRecompute(c);
+      const second=repeatSkilledOptions(c,t).map(([id])=>id);
+      const disjoint=[...skills,tool].every(n=>!second.includes(n));
+      const applied=skills.every(n=>c.skills.find(x=>x.s===n)?.p)&&featTrainingTool(c,tool.slice(5));
+      c.used={...c.used,"featMagicInitiate:mi-a":1};c.bonusFeats=c.bonusFeats.filter(g=>g.repeatId!=="mi-a"&&g.repeatId!=="sk-a");pcLevelTo(c,4);pcRecompute(c);syncGrantedSpells(c);
+      const removed=!pcResources(c).some(r=>r.key==="featMagicInitiate:mi-a")&&pcResources(c).some(r=>r.key==="featMagicInitiate:mi-b")&&!featTrainingTool(c,tool.slice(5))&&skills.every(n=>!c.skills.find(x=>x.s===n)?.repeatSkilledGranted);
+      return {listGate,independent,disjoint,applied,removed};
+    });
+    for(const [key,value] of Object.entries(phase4RepeatGrantAudit))assert.ok(value,"Phase 4 repeat grant "+key);
+    console.log("PASS Phase 4 independent repeatable feat grant choices and resources");
+    const phase4GeneralCombatAudit=await page.evaluate(()=>{
+      const build=ed=>pcEnsure(generateCharacter({seed:"PHASE4-GENERAL-COMBAT",ed,race:"Human",sub:"none",cls:"Fighter",bg:"Soldier",level:4,subclass:"none",bonus:"fixed"}));
+      const c=build("2024"),old=build("2014");
+      for(const pc of [c,old]){
+        pc.feats.push(...["Great Weapon Master","Polearm Master","Defensive Duelist","Sentinel","Shield Master"].map(n=>({f:"Feat: "+n})));
+        pc.inv=["Glaive","Longbow","Spear","Rapier","Shield"].map(n=>{const g=eqGear(edOf(pc),n);return {id:"test-"+n,ref:g.id,n:g.n,qty:1,eq:true};});
+      }
+      const attacks=pcAttacks(c),legacy=pcAttacks(old);
+      const glaive=attacks.find(a=>a.iid==="test-Glaive"&&!a.poleStrike),bow=attacks.find(a=>a.iid==="test-Longbow"),spear=attacks.find(a=>a.iid==="test-Spear"&&!a.poleStrike);
+      const heavy=revisedHeavyMasteryEligible(c,glaive)&&revisedHeavyMasteryEligible(c,bow)&&!revisedHeavyMasteryEligible(c,spear)&&!legacy.some(a=>revisedHeavyMasteryEligible(old,a));
+      const poles=attacks.filter(a=>a.poleStrike),pole=poles.length===2&&poles.every(a=>a.die==="1d4"&&a.type==="bludgeoning"&&!revisedHeavyMasteryEligible(c,a))&&!legacy.some(a=>a.poleStrike);
+      const parry=defensiveDuelistAC(c)===pcAC(c).ac+c.prof&&defensiveDuelistAC(old)===null;
+      const action=pcAbilities(c).some(a=>a.name==="Reactive Strike")&&pcAbilities(c).some(a=>a.name==="Hew")&&pcAbilities(c).some(a=>a.name==="Guardian / Halt");
+      const bash=shieldBashUse(c,"push").includes("DC "+(8+c.mods.str+c.prof))&&c.shieldBashUsed&&shieldBashUse(c,"prone")==="Shield Bash unavailable.";
+      actRun(c,"Reset Shield Bash","confirm");const reset=!c.shieldBashUsed;
+      c.inv=c.inv.filter(i=>!["test-Shield","test-Rapier"].includes(i.id));
+      const removed=defensiveDuelistAC(c)===null&&!pcAbilities(c).some(a=>a.name==="Shield Bash"||a.name==="Interpose Shield");
+      c.feats=c.feats.filter(f=>!["Feat: Great Weapon Master","Feat: Polearm Master"].includes(f.f));
+      const featRemoved=!pcAttacks(c).some(a=>a.poleStrike||revisedHeavyMasteryEligible(c,a));
+      return {heavy,pole,parry,action,bash,reset,removed,featRemoved};
+    });
+    for(const [key,value] of Object.entries(phase4GeneralCombatAudit))assert.ok(value,"Phase 4 general combat "+key);
+    console.log("PASS Phase 4 general combat feat weapon and shield eligibility");
+    const phase4ArmorAndDualAudit=await page.evaluate(()=>{
+      const build=ed=>pcEnsure(generateCharacter({seed:"PHASE4-ARMOR-DUAL",ed,race:"Human",sub:"none",cls:"Fighter",bg:"Soldier",level:4,subclass:"none",bonus:"fixed"}));
+      const c=build("2024"),old=build("2014");
+      for(const pc of [c,old]){
+        pc.feats.push(...["Heavy Armor Master","Dual Wielder","Crossbow Expert","Sharpshooter","War Caster"].map(n=>({f:"Feat: "+n})));
+        pc.inv=["Chain Mail","Dagger","Rapier","Greatsword","Hand Crossbow","Longbow"].map(n=>{const g=eqGear(edOf(pc),n);return {id:"test-"+n,ref:g.id,n:g.n,qty:1,eq:true};});
+      }
+      const reduced=heavyArmorMasterDamage(c,10,"slashing","attack")===10-c.prof&&heavyArmorMasterDamage(c,1,"piercing","attack")===0&&heavyArmorMasterDamage(c,10,"other","attack")===10&&heavyArmorMasterDamage(c,10,"bludgeoning","nonmagicalOther")===10;
+      const legacy=heavyArmorMasterDamage(old,10,"slashing","attack")===10&&heavyArmorMasterDamage(old,10,"slashing","nonmagicalAttack")===7;
+      const attacks=pcAttacks(c),dual=attacks.filter(a=>a.extraAttack==="dual"),cross=attacks.filter(a=>a.extraAttack==="crossbow");
+      const eligible=dual.some(a=>a.weaponName.toLowerCase()==="rapier")&&!dual.some(a=>a.twoH||!a.melee)&&cross.length===1&&cross[0].crossbow;
+      const base=attacks.find(a=>a.iid==="test-Rapier"&&!a.extraAttack),extra=dual.find(a=>a.iid===base.iid),expected=base.mod+(base.dmgB||0)+(base.duel||0)-(hasStyle(c,"Two-Weapon Fighting")?0:Math.max(0,base.abilityMod));
+      const damage=extra.dmg===base.die+(expected?sgn(expected):"");
+      const notes=attacks.find(a=>a.iid==="test-Hand Crossbow"&&!a.extraAttack).alt.includes("ignore Loading")&&attacks.find(a=>a.iid==="test-Longbow").alt.includes("long-range");
+      const casting=rollState(c,"save","con",{conc:true}).adv.includes("War Caster")&&!rollState(c,"save","wis",{conc:true}).adv.includes("War Caster")&&pcAbilities(c).some(a=>a.name==="Reactive Spell");
+      c.inv=c.inv.filter(i=>i.id!=="test-Chain Mail");
+      const removed=heavyArmorMasterDamage(c,10,"piercing","attack")===10&&!pcAbilities(c).some(a=>a.name==="Heavy Armor Master reduction");
+      return {reduced,legacy,eligible,damage,notes,casting,removed};
+    });
+    for(const [key,value] of Object.entries(phase4ArmorAndDualAudit))assert.ok(value,"Phase 4 armor and dual wield "+key);
+    console.log("PASS Phase 4 armor, dual wielding, ranged and War Caster feat controls");
+    const phase4TypedHitAudit=await page.evaluate(()=>{
+      const c=pcEnsure(generateCharacter({seed:"PHASE4-TYPED-HIT",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg:"Soldier",level:4,subclass:"none",bonus:"fixed"}));
+      c.feats.push(...["Crusher","Piercer","Slasher","Charger","Grappler"].map(n=>({f:"Feat: "+n})));
+      const a={iid:"test",type:"piercing",dmg:"2d6+3",melee:true};
+      const gate=piercerEligible(c,a)&&!piercerEligible(c,{...a,type:"slashing"})&&chargerDamageEligible(c,a)&&!chargerDamageEligible(c,{...a,melee:false})&&!chargerDamageEligible(c,{...a,extraAttack:"dual"});
+      const dice=[4,5,1],r=piercerRerollDice(2,6,()=>dice.shift());
+      const reroll=r.old===4&&r.replacement===1&&r.total===6&&!dice.length;
+      const action=["Crusher Push","Hamstring","Punch and Grab","Charge Push"].every(n=>pcAbilities(c).some(a=>a.name===n));
+      const used=["Crusher Push","Hamstring","Punch and Grab","Charge Push"].every(n=>generalHitFeatUse(c,n)!=="Feat action unavailable."&&generalHitFeatUse(c,n)==="Feat action unavailable.");
+      c.piercerUsed=true;const mutual=!chargerDamageEligible(c,a);
+      actRun(c,"Reset hit feats","confirm");
+      const newTurn=!c.crusherPushUsed&&!c.slasherSlowUsed&&!c.piercerUsed&&c.chargerUsed&&c.grapplerUsed;
+      actRun(c,"Reset own-turn feats","confirm");const ownTurn=chargerDamageEligible(c,a)&&!c.grapplerUsed;
+      c.feats=c.feats.filter(f=>f.f!=="Feat: Piercer");const removal=!piercerEligible(c,a);
+      return {gate,reroll,action,used,mutual,newTurn,ownTurn,removal};
+    });
+    for(const [key,value] of Object.entries(phase4TypedHitAudit))assert.ok(value,"Phase 4 typed hit "+key);
+    console.log("PASS Phase 4 Crusher, Piercer, Slasher, Charger and Grappler controls");
+    const phase4MobilitySkillAudit=await page.evaluate(()=>{
+      const build=ed=>pcEnsure(generateCharacter({seed:"PHASE4-MOBILITY-SKILL",ed,race:"Human",sub:"none",cls:"Fighter",bg:"Soldier",level:4,subclass:"none",bonus:"fixed"}));
+      const c=build("2024"),old=build("2014");
+      const baseline=pcSpeed(c).speed;old.feats.push({f:"Feat: Observant"});
+      const oldPer=old.skills.find(s=>s.s==="Perception");pcRecompute(old);
+      const legacy=old.passive===15+oldPer.v;
+      c.bonusFeats=["Athlete","Speedy","Durable","Keen Mind","Observant","Skill Expert"].map(n=>({n,l:4}));pcLevelTo(c,4);pcRecompute(c);
+      const mobility=pcSpeed(c).speed===baseline+10&&pcSpeed(c).other.some(x=>x==="Climb "+(baseline+10)+" ft");
+      const opts=key=>CHOICES[key].opts(c).map(x=>x[0]);
+      const trained=opts("Feat: Skill Expert").find(n=>!["Arcana","History","Investigation","Nature","Religion","Insight","Perception"].includes(n));
+      const keen=opts("Feat: Keen Mind")[0],observant=opts("Feat: Observant").find(n=>n!==keen);
+      const kWas=c.skills.find(s=>s.s===keen).p,oWas=c.skills.find(s=>s.s===observant).p;
+      c.choices={...c.choices,"Feat: Skill Expert":[trained],"Skill Expert expertise":[trained],"Feat: Keen Mind":[keen],"Feat: Observant":[observant]};
+      pcRecompute(c);
+      const skill=c.skills.find(s=>s.s===trained),k=c.skills.find(s=>s.s===keen),o=c.skills.find(s=>s.s===observant);
+      const applied=skill.p&&skill.x&&k.p&&k.x===kWas&&o.p&&o.x===oWas;
+      const death=rollState(c,"save","",{deathSave:true}).adv.includes("Durable")&&!rollState(c,"save","con",{}).adv.includes("Durable");
+      c.hpCur=c.hp-5;c.used={};const ready=durableRecoveryDie(c)>0;
+      const before=c.hpCur;durableRecoveryUse(c,()=>3);const recovered=ready&&c.hpCur===before+3&&c.used.hd===1;
+      c.bonusFeats=c.bonusFeats.filter(b=>!["Skill Expert","Keen Mind","Observant","Athlete","Speedy","Durable"].includes(b.n));pcLevelTo(c,4);pcRecompute(c);
+      const removed=!c.skills.find(s=>s.s===trained).p&&!c.skills.find(s=>s.s===trained).x&&!durableRecoveryDie(c)&&pcSpeed(c).speed===baseline;
+      return {legacy,mobility,applied,death,recovered,removed};
+    });
+    for(const [key,value] of Object.entries(phase4MobilitySkillAudit))assert.ok(value,"Phase 4 mobility and skill "+key);
+    console.log("PASS Phase 4 mobility, Durable, and skill feat grant ownership");
+    const phase4SupportFeatAudit=await page.evaluate(()=>{
+      const c=pcEnsure(generateCharacter({seed:"PHASE4-SUPPORT-FEATS",ed:"2024",race:"Human",sub:"none",cls:"Cleric",bg:"Soldier",level:4,subclass:"none",bonus:"fixed"}));
+      const saves=[...c.saves],F=featInfo("2024","Resilient"),eligible=featAbilityOptions(c,F,c.scores,20),resilient=eligible.length>0&&eligible.every(a=>!saves.includes(a));
+      c.bonusFeats=[{n:"Chef",l:4,a:"wis"},{n:"Inspiring Leader",l:4,a:"cha"},{n:"Resilient",l:4,a:eligible[0]},{n:"Elemental Adept",l:4,a:"wis",repeatId:"element-a"},{n:"Elemental Adept",l:4,a:"wis",repeatId:"element-b"}];pcLevelTo(c,4);pcRecompute(c);
+      const savesApplied=c.saves.includes(eligible[0]),cook=featTrainingTool(c,"Cook's utensils");
+      const [a,b]=repeatFeatEntries(c,"Elemental Adept");c.choices={...c.choices,[repeatFeatKey(a,"element")]:["fire"],[repeatFeatKey(b,"element")]:["cold"]};
+      const distinct=elementalAdeptTypes(c).sort().join(",")==="cold,fire"&&!elementalGrantOptions(c,a).includes("cold");
+      let seq=[1,4];const roll=elementalSpellRoll(c,"2d6+3","fire",()=>seq.shift());const damage=roll.total===9&&!seq.length;
+      pcRest(c,"long");const amount=totalLv(c)+c.mods.cha;c.hpTemp=amount+1;const inspire=inspiringLeaderAmount(c)===amount&&inspiringLeaderUse(c,"self").includes(String(amount))&&!c.inspiringRestReady&&c.hpTemp===amount+1&&inspiringLeaderUse(c,"self")==="Performance unavailable.";
+      chefTreatMake(c,"rest");const batch=chefTreatBatches(c)[0],made=batch?.count===c.prof&&chefTreatMake(c,"rest")==="Treat preparation unavailable.";
+      chefTreatUse(c,batch.id,"self");const ate=chefTreatBatches(c)[0].count===c.prof-1;
+      chefTreatUse(c,batch.id,"expire");const expired=chefTreatBatches(c).length===0;
+      c.bonusFeats=c.bonusFeats.filter(x=>x.repeatId!=="element-a"&&x.n!=="Resilient");pcLevelTo(c,4);pcRecompute(c);
+      const removed=elementalAdeptTypes(c).join(",")==="cold"&&!c.saves.includes(eligible[0]);
+      return {resilient,savesApplied,cook,distinct,damage,inspire,made,ate,expired,removed};
+    });
+    for(const [key,value] of Object.entries(phase4SupportFeatAudit))assert.ok(value,"Phase 4 support feats "+key);
+    console.log("PASS Phase 4 Chef, Inspiring Leader, Resilient and Elemental Adept controls");
+    const phase4ContextFeatAudit=await page.evaluate(()=>{
+      const c=pcEnsure(generateCharacter({seed:"PHASE4-CONTEXT",ed:"2024",race:"Human",sub:"none",cls:"Wizard",bg:"Soldier",level:4,subclass:"none",bonus:"fixed"}));
+      c.bonusFeats=[{n:"Poisoner",l:4,a:"int"},{n:"Actor",l:4,a:"cha"},{n:"Skulker",l:4,a:"dex"},{n:"Mounted Combatant",l:4,a:"wis"},{n:"Mage Slayer",l:4,a:"str"},{n:"Spell Sniper",l:4,a:"int"}];pcLevelTo(c,4);pcRecompute(c);
+      const actor=rollState(c,"check","cha",{skill:"Deception",featContext:"Actor"}).adv.includes("Actor")&&!rollState(c,"check","cha",{skill:"Deception"}).adv.includes("Actor");
+      const skulker=rollState(c,"check","dex",{skill:"Stealth",featContext:"Skulker"}).adv.includes("Skulker")&&!rollState(c,"check","dex",{skill:"Stealth"}).adv.includes("Skulker");
+      const sniper=spellSniperNotes(c,{at:"ranged",r:"120 ft"}).some(s=>s.includes("180 ft"))&&spellSniperNotes(c,{at:"melee",r:"5 ft"}).length===1;
+      const gear=eqGear("2024","Dagger");c.inv=[{id:"test-dagger",n:gear.n,ref:gear.id,qty:1,eq:true},{id:"test-kit",n:"Poisoner's Kit",qty:1}];c.coins={gp:100};
+      const dc=poisonerDC(c)===8+c.prof+c.mods.int,tool=featTrainingTool(c,"Poisoner's Kit");
+      const brewed=poisonerBrew(c).includes("Brewed")&&c.coins.gp===50&&poisonerDoseCount(c)===c.prof;
+      const applied=poisonerApply(c,"test-dagger").includes("Dose applied")&&poisonerDoseCount(c)===c.prof-1&&poisonerApply(c,"test-dagger")==="Coating unavailable.";
+      const resolved=poisonerResolve(c,"test-dagger",false,()=>4).includes("8 poison damage")&&poisonerCoatings(c).length===0;
+      c.used={};const guarded=actRun(c,"Guarded Mind","wis").includes("succeeds")&&c.used.featGuardedMind===1;
+      pcRest(c,"short");const recharge=!c.used.featGuardedMind;
+      return {actor,skulker,sniper,dc,tool,brewed,applied,resolved,guarded,recharge};
+    });
+    for(const [key,value] of Object.entries(phase4ContextFeatAudit))assert.ok(value,"Phase 4 contextual feat "+key);
+    console.log("PASS Phase 4 Poisoner, Actor, Skulker, Mage Slayer and Spell Sniper controls");
+    const phase4ReadinessRegression=await page.evaluate(()=>{
+      const c=pcEnsure(generateCharacter({seed:"PHASE4-READINESS-REGRESSION",ed:"2024",race:"Human",cls:"Wizard",bg:"Soldier",level:4,bonus:"fixed"}));
+      c.feats.push({f:"Feat: Telekinetic"},{f:"Feat: Telepathic"});
+      const keys=["Telekinetic","Telepathic"].flatMap(n=>featSpellChoiceKeys(c,n));
+      const choices=keys.every(k=>!!CHOICES[k])&&!keys.some(k=>k.startsWith("Feat spells:"));
+      const readiness=Array.isArray(characterReadiness(c));
+      const armor=["2014","2024"].every(ed=>{const a=eqGear(ed,"Half Plate");return !!a&&armorKind(a)==="medium"&&/half.?plate/i.test(a.n);});
+      const unknown=eqProficient(c,null)===false&&mediumArmorMasterFormula(c,null,{base:15,dex:true,cap:2}).cap===2;
+      return {choices,readiness,armor,unknown};
+    });
+    for(const [key,value] of Object.entries(phase4ReadinessRegression))assert.ok(value,"Phase 4 readiness regression "+key);
+    const phase4TrainingFeatAudit=await page.evaluate(()=>{
+      const build=ed=>pcEnsure(generateCharacter({seed:"PHASE4-TRAINING",ed,race:"Human",sub:"none",cls:"Wizard",bg:"Soldier",level:4,subclass:"none",bonus:"fixed"}));
+      const c=build("2024"),old=build("2014"),sword=eqGear("2024","Longsword"),dagger=eqGear("2024","Dagger"),armor=eqGear("2024","Half Plate");
+      if(!sword||!dagger||!armor)throw Error("Missing training gear fixtures: "+JSON.stringify({sword:!!sword,dagger:!!dagger,armor:!!armor}));
+      const baseline=!eqProficient(c,sword);
+      c.feats.push(...["Lightly Armored","Moderately Armored","Heavily Armored","Medium Armor Master","Martial Weapon Training","Weapon Master"].map(n=>({f:"Feat: "+n})));
+      const training=["light","medium","heavy","shield"].every(k=>armorTraining(c).has(k))&&eqProficient(c,sword)&&profInfo(c).weapons.some(n=>n.includes("Martial weapons (feat)"));
+      c.scores.dex=16;c.mods.dex=3;const formula={base:15,dex:true,cap:2},raised=mediumArmorMasterFormula(c,armor,formula).cap===3&&formula.cap===2;
+      c.choices={...c.choices,"Feat: Weapon Master":[dagger.n]};const initial=!!activeMastery(c,dagger)&&!activeMastery(c,sword)&&weaponMasterChange(c,sword.n)==="Mastery change unavailable.";
+      pcRest(c,"short");const short=!c.weaponMasterRestReady;pcRest(c,"long");const changed=weaponMasterChange(c,sword.n).includes("changed")&&!!activeMastery(c,sword)&&!activeMastery(c,dagger)&&!c.weaponMasterRestReady;
+      old.feats.push({f:"Feat: Weapon Master"},{f:"Feat: Medium Armor Master"});const oldSword=eqGear("2014","Longsword");old.choices={...old.choices,"Feat: Weapon Master":[oldSword.n]};
+      const legacy=eqProficient(old,oldSword)&&!activeMastery(old,oldSword);
+      c.feats=c.feats.filter(f=>!["Feat: Martial Weapon Training","Feat: Weapon Master","Feat: Medium Armor Master"].includes(f.f));
+      const removed=!eqProficient(c,sword)&&!activeMastery(c,sword)&&mediumArmorMasterFormula(c,armor,formula).cap===2;
+      return {baseline,training,raised,initial,short,changed,legacy,removed};
+    });
+    for(const [key,value] of Object.entries(phase4TrainingFeatAudit))assert.ok(value,"Phase 4 training feats "+key);
+    console.log("PASS Phase 4 armor training and weapon mastery feat controls");
+    const phase4StyleBoonAudit=await page.evaluate(()=>{
+      const c=pcEnsure(generateCharacter({seed:"PHASE4-STYLE-BOON",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg:"Soldier",level:19,subclass:"none",bonus:"fixed"}));
+      c.feats.push(...["Boon of Combat Prowess","Boon of Speed","Boon of Dimensional Travel","Boon of Truesight"].map(n=>({f:"Feat: "+n})));
+      const speed=pcSpeed(c).speed;c.feats=c.feats.filter(f=>f.f!=="Feat: Boon of Speed");const speedBonus=speed===pcSpeed(c).speed+30;c.feats.push({f:"Feat: Boon of Speed"});
+      c.conds={grappled:true,poisoned:true};const escape=escapeArtistUse(c).includes("Grappled ended")&&!condOn(c,"grappled")&&condOn(c,"poisoned");
+      const peerless=peerlessAimUse(c).includes("becomes a hit")&&peerlessAimUse(c)==="Peerless Aim unavailable.";
+      actRun(c,"Reset Peerless Aim","confirm");const reset=!c.boonPeerlessUsed;
+      const actions=["Blink Steps","Truesight","Escape Artist"].every(n=>pcAbilities(c).some(a=>a.name===n));
+      c.fightStyles=["Great Weapon Fighting"];const gate=greatWeaponStyleEligible(c,{iid:"w",melee:true,twoH:true})&&!greatWeaponStyleEligible(c,{iid:"w",melee:true,twoH:false});
+      let seq=[1,2];const revised=greatWeaponStyleDie("2024",6,()=>seq.shift())===3&&seq.length===1;
+      seq=[1,2];const legacy=greatWeaponStyleDie("2014",6,()=>seq.shift())===2&&seq.length===0;
+      c.inv=[];c.fightStyles=["Unarmed Fighting"];const unarmed=pcAttacks(c).find(a=>a.name==="Unarmed strike")?.die==="1d8";
+      return {speedBonus,escape,peerless,reset,actions,gate,revised,legacy,unarmed};
+    });
+    for(const [key,value] of Object.entries(phase4StyleBoonAudit))assert.ok(value,"Phase 4 fighting style and boon "+key);
+    console.log("PASS Phase 4 fighting style and first epic boon controls");
+    const phase4BoonFollowup=await page.evaluate(()=>{
+      const c=pcEnsure(generateCharacter({seed:"PHASE4-BOON-FOLLOWUP",ed:"2024",race:"Human",sub:"none",cls:"Wizard",bg:"Sage",level:19,subclass:"none",bonus:"fixed"}));
+      c.feats.push(...["Boon of Fate","Boon of Recovery","Boon of Fortitude","Boon of Energy Resistance","Boon of Skill","Boon of Spell Recall"].map(n=>({f:"Feat: "+n})));
+      c.used={slot1:2,slot2:1,slot5:1,boonFate:1,boonVitality:3};
+      const refund=boonRecallRoll(c,"slot1",1,()=>1).includes("retained")&&c.used.slot1===1;
+      const spend=boonRecallRoll(c,"slot2",2,()=>3).includes("expended")&&c.used.slot2===1&&!boonRecallRoll(c,"slot5",5,()=>{throw Error("should not roll");});
+      const pool=boonRecoveryChoices(c).length===7;
+      const chosenSkill=c.skills.find(s=>!s.x&&!s.p);
+      c.choices={...c.choices,"Feat: Boon of Skill":[chosenSkill.s],"Feat: Boon of Energy Resistance":["fire","cold","fire","invalid"]};pcRecompute(c);
+      const skill=c.skills.every(s=>s.p)&&c.skills.find(s=>s.s===chosenSkill.s).x;
+      const types=boonEnergyTypes(c).join(",")==="fire,cold";
+      pcRest(c,"short");const short=!c.used.boonFate&&c.used.boonVitality===3;
+      pcRest(c,"long");const long=!c.used.boonVitality;
+      c.feats=c.feats.filter(x=>!["Feat: Boon of Skill","Feat: Boon of Energy Resistance","Feat: Boon of Spell Recall"].includes(x.f));pcRecompute(c);
+      const removed=!c.skills.find(s=>s.s===chosenSkill.s).p&&!boonEnergyTypes(c).length&&!boonRecallRoll(c,"slot1",1,()=>1);
+      return {refund,spend,pool,skill,types,short,long,removed};
+    });
+    for(const [key,value] of Object.entries(phase4BoonFollowup))assert.ok(value,"Phase 4 Epic Boon "+key);
+    console.log("PASS Phase 4 Epic Boon resources, slot refund, and skill ownership");
+    const phase4LegacySupplementBackgroundAudit=await page.evaluate(()=>{
+      const make=bg=>({ed:"2014",bg,race:"Human",sub:"none",cls:"Fighter",choices:{}});
+      const court=make("Court Servant"),rules=legacySupplementRules(court),tool=rules.find(q=>q.id==="artisan"),language=rules.find(q=>q.id==="language");
+      const applied=!!tool&&!!language&&backgroundSelectionChange(court,tool.key,tool.options[0])&&backgroundSelectionChange(court,language.key,language.options[0])&&backgroundSelectionEffects(court).tool[0]===tool.options[0]&&backgroundSelectionEffects(court).language[0]===language.options[0];
+      const duplicate=!backgroundSelectionChange(court,tool.key,tool.options[0])&&!backgroundSelectionChange(court,tool.key,"not a tool");
+      const isolation=backgroundSelectionRules({...court,bg:"Diplomat"}).every(q=>q.key!==tool.key)&&!legacySupplementBackground("2024","Court Servant");
+      const fixed=fixedLegacyLanguages(make("Forest Dweller")).includes("Sylvan")&&fixedLegacyLanguages(make("Crime Syndicate Member")).includes("Thieves' Cant")&&bgInfo("2014","Freebooter").tools.includes("Water vehicles");
+      const mixed=legacySupplementRules(make("Mysterious Origins"))[0],con=legacySupplementRules(make("Con Artist"))[0];
+      const choices=mixed.options.includes(ARTISAN[0])&&mixed.options.includes(INSTRUMENTS[0])&&mixed.count===1&&con.count===2;
+      const fate=!bgList("2014").includes("Fate-Touched")&&!bgList("2024").includes("Fate-Touched");
+      return {applied,duplicate,isolation,fixed,choices,fate};
+    });
+    for(const [key,value] of Object.entries(phase4LegacySupplementBackgroundAudit))assert.ok(value,"Phase 4 legacy supplemental background "+key);
+    console.log("PASS Phase 4 supplemental background tool and language grants");
+    const phase4SupplementKitAudit=await page.evaluate(()=>{
+      const make=bg=>{const c=pcEnsure(generateCharacter({seed:"PHASE4-LEGACY-KIT",ed:"2014",race:"Human",sub:"none",cls:"Fighter",bg,level:1,bonus:"fixed"}));pcInvUpgrade(c);return c;};
+      const c=make("Innkeeper"),origin=backgroundKitOrigin("2014",c.bg),before=+c.coins?.gp||0;
+      const pending=c.backgroundEquipmentOrigin===origin&&backgroundEquipmentPlan(c)?.ready===false;
+      const rules=backgroundSelectionRules(c),tool=rules.find(q=>q.id==="kit-utensils"),weapon=rules.find(q=>q.id==="kit-weapon");
+      const selected=backgroundSelectionChange(c,tool.key,"Cook's utensils")&&backgroundSelectionChange(c,weapon.key,"Dagger");
+      const plan=backgroundEquipmentPlan(c),exact=plan.ready&&plan.coins.gp===20&&plan.gear.includes("Cook's utensils")&&plan.gear.includes("Dagger");
+      const claimed=backgroundEquipmentClaim(c)&&c.coins.gp===before+20&&!backgroundEquipmentClaim(c)&&!backgroundSelectionChange(c,tool.key,"Cook's utensils",true);
+      const imported=make("Destined");imported.importedFrom="test";const importGate=!backgroundEquipmentPlan(imported);
+      const older=make("Gamekeeper");delete older.backgroundEquipmentOrigin;const olderGate=!backgroundEquipmentPlan(older);
+      const synd=make("Crime Syndicate Member"),q=backgroundSelectionRules(synd).find(r=>r.id==="syndicate");
+      const linked=!backgroundEquipmentPlan(synd).ready&&backgroundSelectionChange(synd,q.key,"Forgery Kit")&&backgroundEquipmentPlan(synd).gear.includes("Forgery Kit")&&backgroundEquipmentClaim(synd)&&!backgroundSelectionChange(synd,q.key,"Forgery Kit",true);
+      const rebuilt=c.backgroundEquipmentClaimed;pcLevelTo(c,2);const persist=c.backgroundEquipmentClaimed===rebuilt&&!backgroundEquipmentClaim(c);
+      return {pending,selected,exact,claimed,importGate,olderGate,linked,persist};
+    });
+    for(const [key,value] of Object.entries(phase4SupplementKitAudit))assert.ok(value,"Phase 4 supplemental equipment "+key);
+    console.log("PASS Phase 4 legacy supplemental starting equipment claims");
+    const phase4LegacyFeatureAudit=await page.evaluate(()=>{
+      const make=bg=>pcEnsure(generateCharacter({seed:"PHASE4-LEGACY-FEATURE",ed:"2014",race:"Human",sub:"none",cls:"Fighter",bg,level:1,bonus:"fixed"}));
+      const court=make("Court Servant"),cult=make("Recovered Cultist"),warden=make("Elemental Warden");
+      const count=Object.keys(LEGACY_SUPPLEMENT_FEATURES).length===24&&Object.keys(LEGACY_SUPPLEMENT_BG).every(k=>!!LEGACY_SUPPLEMENT_FEATURES[k]);
+      const dc=pcAbilities(court).some(x=>x.name==="Servant's Invisibility"&&x.text.includes("DC "+(8+court.mods.cha+court.prof)));
+      const contextual=rollState(cult,"check","wis",{bgContext:"wickedAwareness"}).adv.includes("Wicked Awareness")&&!rollState(cult,"check","wis",{}).adv.includes("Wicked Awareness")&&!rollState(court,"check","wis",{bgContext:"wickedAwareness"}).adv.includes("Wicked Awareness");
+      const tribe=backgroundSelectionRules(warden).find(x=>x.id==="elemental-tribe"),element=!!tribe&&backgroundSelectionChange(warden,tribe.key,"Water")&&elementalHarmonyChoice(warden)==="Water"&&pcAbilities(warden).some(x=>x.name==="Elemental Harmony"&&x.text.includes("small glass"));
+      const bg=court.bg;court.fateTouchedAwarded=true;const single=pcResources(court).find(x=>x.key==="luckfeat")?.max===1&&court.bg===bg;
+      court.feats.push({f:"Feat: Lucky"});const shared=pcResources(court).filter(x=>x.key==="luckfeat").length===1&&pcResources(court).find(x=>x.key==="luckfeat").max===4;
+      court.used={luckfeat:2};pcRest(court,"long");const recharge=!court.used.luckfeat;
+      delete court.fateTouchedAwarded;const removed=pcResources(court).find(x=>x.key==="luckfeat").max===3;
+      return {count,dc,contextual,element,single,shared,recharge,removed};
+    });
+    for(const [key,value] of Object.entries(phase4LegacyFeatureAudit))assert.ok(value,"Phase 4 legacy background feature "+key);
+    console.log("PASS Phase 4 legacy background features and Fate-Touched overlay");
+    const phase4EberronBackgroundAudit=await page.evaluate(()=>{
+      const make=(bg,level=1)=>pcEnsure(generateCharacter({seed:"PHASE4-EBERRON",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg,level,bonus:"fixed"}));
+      const fixes=[["House Agent","artisan",20],["House Cannith Heir","artisan",17],["House Deneith Heir","gaming",1],["House Tharashk Heir","gaming",2],["House Thuranni Heir","instrument",13]];
+      const kits=fixes.every(([name,id,gp])=>{const c=make(name),rule=backgroundSelectionRules(c).find(r=>r.id===id);if(!rule||backgroundEquipmentPlan(c)?.ready!==false)return false;const v=rule.options[0];return backgroundSelectionChange(c,rule.key,v)&&backgroundEquipmentPlan(c).gear.includes(v)&&backgroundEquipmentPlan(c).coins.gp===gp;});
+      const c=make("House Lyrandar Heir",3),d=make("House Medani Heir",3);
+      const source=!!revisedDragonmarkDefinition(c,"Mark of Storm")&&!!revisedDragonmarkDefinition(d,"Mark of Detection");
+      c.choices={...c.choices,"Feat casting ability: Mark of Storm":["cha"]};d.choices={...d.choices,"Feat casting ability: Mark of Detection":["wis"]};syncGrantedSpells(c);syncGrantedSpells(d);
+      const storm=c.prepared.some(p=>p.n==="Thunderclap"&&p.sources?.some(s=>s.name==="Mark of Storm"&&s.ab==="cha"))&&c.prepared.some(p=>p.n==="Gust of Wind"&&p.sources?.some(s=>s.free));
+      const detect=["Detect Magic","Detect Poison and Disease","See Invisibility"].every(n=>d.prepared.some(p=>p.n===n&&p.sources?.some(s=>s.name==="Mark of Detection"&&s.ab==="wis"&&s.free)));
+      const check=revisedDragonmarkCheck(c,"check","dex",{skill:"Acrobatics"})?.feature==="Windwright's Intuition"&&!revisedDragonmarkCheck(c,"save","dex",{skill:"Acrobatics"})&&revisedDragonmarkCheck(d,"check","wis",{skill:"Insight"})?.feature==="Deductive Intuition";
+      const res=pcFx(c).res.has("lightning"),list=revisedDragonmarkListEligible(c,{n:"Fog Cloud",l:1},"2024")&&!c.prepared.some(p=>p.n==="Fog Cloud"&&p.bookGrant);
+      c.feats=c.feats.filter(x=>!x.f.startsWith("Feat: Mark of Storm"));syncGrantedSpells(c);
+      const removed=!revisedDragonmarkDefinition(c,"Mark of Storm")&&!pcFx(c).res.has("lightning")&&!c.prepared.some(p=>p.sources?.some(s=>s.name==="Mark of Storm"));
+      return {kits,source,storm,detect,check,res,list,removed};
+    });
+    for(const [key,value] of Object.entries(phase4EberronBackgroundAudit))assert.ok(value,"Phase 4 Eberron background "+key);
+    console.log("PASS Phase 4 revised Eberron background and Dragonmark controls");
+    const phase4AdditionalDragonmarkAudit=await page.evaluate(()=>{
+      const cases=[
+        ["House Tharashk Heir","Mark of Finding","Hunter's Mark","Locate Object","Perception","wis","Faerie Fire",1],
+        ["House Vadalis Heir","Mark of Handling","Animal Friendship",null,"Nature","int","Find Familiar",1],
+        ["House Jorasco Heir","Mark of Healing","Cure Wounds","Lesser Restoration","Medicine","wis","Healing Word",1],
+        ["House Ghallanda Heir","Mark of Hospitality","Unseen Servant","Calm Emotions","Persuasion","cha","Goodberry",1]
+      ];
+      const make=(bg,lv)=>pcEnsure(generateCharacter({seed:"PHASE4-MARKS",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg,level:lv,bonus:"fixed"}));
+      const run=(row)=>{const [bg,name,first,later,skill,ab,expanded,l]=row,c=make(bg,1);
+        c.choices={...c.choices,["Feat casting ability: "+name]:[ab]};syncGrantedSpells(c);
+        const owns=(n)=>c.prepared.some(p=>p.n===n&&p.sources?.some(s=>s.name===name&&s.ab===ab&&s.free));
+        const initial=owns(first)&&(!later||!owns(later));
+        const key=c.prepared.find(p=>p.n===first)?.sources?.find(s=>s.name===name)?.free;
+        const res=pcResources(c).find(x=>x.key===key),available=!!res&&res.max===1;
+        if(key)c.used={...c.used,[key]:1};pcRest(c,"long");const recharged=!!key&&!c.used[key];
+        const check=!!revisedDragonmarkCheck(c,"check",ab,{skill})&&!revisedDragonmarkCheck(c,"save",ab,{skill});
+        const extension=revisedDragonmarkListEligible(c,{n:expanded,l},"2024")&&!c.prepared.some(p=>p.n===expanded&&p.bookGrant);
+        const higher=make(bg,3);higher.choices={...higher.choices,["Feat casting ability: "+name]:[ab]};syncGrantedSpells(higher);
+        const unlock=!later||higher.prepared.some(p=>p.n===later&&p.sources?.some(s=>s.name===name&&s.free));
+        return initial&&available&&recharged&&check&&extension&&unlock;
+      };
+      const h=make("House Vadalis Heir",3),low=make("House Vadalis Heir",1);
+      return {finding:run(cases[0]),handling:run(cases[1]),healing:run(cases[2]),hospitality:run(cases[3]),handlingContext:!!revisedDragonmarkCastNote(h,{n:"Speak with Animals"}).includes("Monstrosity")&&!revisedDragonmarkCastNote(low,{n:"Speak with Animals"})&&!revisedDragonmarkCastNote(h,{n:"Cure Wounds"})};
+    });
+    for(const [key,value] of Object.entries(phase4AdditionalDragonmarkAudit))assert.ok(value,"Phase 4 additional Dragonmark "+key);
+    console.log("PASS Phase 4 Finding, Handling, Healing and Hospitality");
+    const phase4StandardDragonmarkAudit=await page.evaluate(()=>{
+      const make=(bg,level=1)=>pcEnsure(generateCharacter({seed:"PHASE4-OTHER-MARKS",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg,level,bonus:"fixed"}));
+      const cases=[
+        ["House Cannith Heir","Mark of Making","Magic Weapon","Mending",null,"Arcana","int","Identify",1],
+        ["House Orien Heir","Mark of Passage","Misty Step",null,null,"Athletics","str","Jump",1],
+        ["House Sivis Heir","Mark of Scribing","Comprehend Languages","Message","Magic Mouth","History","int","Sending",3],
+        ["House Deneith Heir","Mark of Sentinel","Shield",null,null,"Insight","wis","Warding Bond",2],
+        ["House Phiarlan Heir","Mark of Shadow","Invisibility","Minor Illusion",null,"Stealth","dex","Darkness",2],
+        ["House Kundarak Heir","Mark of Warding","Alarm",null,"Arcane Lock","Investigation","int","Sanctuary",1]
+      ];
+      const results={};for(const [bg,name,first,can,later,skill,ab,expanded,l] of cases){
+        const c=make(bg),own=(p)=>p.sources?.some(s=>s.name===name&&s.ab==="wis");
+        c.choices={...c.choices,["Feat casting ability: "+name]:["wis"]};syncGrantedSpells(c);
+        const spell=c.prepared.find(p=>p.n===first&&own(p)),key=spell?.sources?.find(s=>s.name===name)?.free;
+        const grant=!!key&&pcResources(c).some(r=>r.key===key&&r.max===1)&&(!can||c.prepared.some(p=>p.n===can&&own(p)))&&(!later||!c.prepared.some(p=>p.n===later&&own(p)));
+        const check=!!revisedDragonmarkCheck(c,"check",ab,{skill})&&!revisedDragonmarkCheck(c,"save",ab,{skill});
+        const ext=revisedDragonmarkListEligible(c,{n:expanded,l},"2024")&&!c.prepared.some(p=>p.n===expanded&&p.bookGrant);
+        const h=make(bg,3);h.choices={...h.choices,["Feat casting ability: "+name]:["wis"]};syncGrantedSpells(h);
+        const unlocked=!later||h.prepared.some(p=>p.n===later&&own(p)&&p.sources.some(s=>s.free));
+        results[name]=grant&&check&&ext&&unlocked;
+      }
+      const making=make("House Cannith Heir"),passage=make("House Orien Heir"),sentinel=make("House Deneith Heir",5);
+      results.artisan=!!revisedDragonmarkCheck(making,"check","dex",{markTool:"Smith’s Tools"})&&!revisedDragonmarkCheck(making,"check","dex",{markTool:"Disguise Kit"});
+      const withMark=pcSpeed(passage).speed;passage.feats=passage.feats.filter(x=>!x.f.startsWith("Feat: Mark of Passage"));results.speed=withMark-pcSpeed(passage).speed===5;
+      const resource=pcResources(sentinel).find(x=>x.key==="vigilantGuardian");const used=actRun(sentinel,"Vigilant Guardian","confirm");results.guardian=resource?.max===sentinel.prof&&!!used&&sentinel.used.vigilantGuardian===1;
+      pcRest(sentinel,"short");const short=sentinel.used.vigilantGuardian===1;pcRest(sentinel,"long");results.guardianRest=short&&!sentinel.used.vigilantGuardian;
+      return results;
+    });
+    for(const [key,value] of Object.entries(phase4StandardDragonmarkAudit))assert.ok(value,"Phase 4 standard Dragonmark "+key);
+    console.log("PASS Phase 4 remaining six standard Dragonmarks");
+    const phase4GreaterMarkAudit=await page.evaluate(()=>{
+      const make=(bg,name,lv=4)=>{const c=pcEnsure(generateCharacter({seed:"PHASE4-GREATER",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg,level:lv,bonus:"fixed"}));c.feats.push({f:"Feat: Greater "+name});c.choices={...c.choices,["Feat casting ability: "+name]:["wis"]};syncGrantedSpells(c);return c;};
+      const h=make("House Jorasco Heir","Mark of Healing"),d=make("House Medani Heir","Mark of Detection"),f=make("House Tharashk Heir","Mark of Finding");
+      const mark=REVISED_DRAGONMARKS["Mark of Healing"],key=spellPreparationSources(h,"Cure Wounds").find(g=>g.name==="Mark of Healing")?.free;
+      const before=!!key&&pcResources(h).find(r=>r.key===key)?.max===h.prof;
+      const less=spellPreparationSources(h,"Lesser Restoration").find(g=>g.name==="Mark of Healing")?.free;
+      const independent=!!less&&pcResources(h).find(r=>r.key===less)?.max===1;
+      const low=make("House Jorasco Heir","Mark of Healing",3);
+      const gates=revisedMarkIntuitionDie(h,mark)===6&&revisedMarkIntuitionDie(low,mark)===4&&!revisedGreaterMark(low,"Mark of Healing");
+      let dice=[1,2];const cure=spellOf("2024","Cure Wounds");
+      const floor=greaterMarkHealingFloor(h,cure)&&rollLifeHealing("2d8+2",{bonus:0,maximum:false},h,()=>dice.shift(),true).total===8;
+      const dSpell=spellOf("2024","See Invisibility"),fSpell=spellOf("2024","Hunter's Mark");
+      const dKey=spellPreparationSources(d,dSpell.n).find(g=>g.name==="Mark of Detection")?.free,fKey=spellPreparationSources(f,fSpell.n).find(g=>g.name==="Mark of Finding")?.free;
+      const castNotes=!!dKey&&!!fKey&&greaterMarkCastNote(d,dSpell,dKey).includes("30 ft")&&greaterMarkCastNote(f,fSpell,fKey).includes("Invisible")&&!greaterMarkCastNote(d,dSpell,"slot2")&&!greaterMarkCastNote(f,fSpell,"slot1");
+      h.used={...h.used,[key]:1};pcRest(h,"short");const short=h.used[key]===1;pcRest(h,"long");const rest=short&&!h.used[key];
+      h.feats=h.feats.filter(x=>x.f!=="Feat: Greater Mark of Healing");syncGrantedSpells(h);
+      const removed=revisedMarkIntuitionDie(h,mark)===4&&!greaterMarkHealingFloor(h,cure)&&pcResources(h).find(r=>r.key===key)?.max===1;
+      return {before,independent,gates,floor,castNotes,rest,removed};
+    });
+    for(const [key,value] of Object.entries(phase4GreaterMarkAudit))assert.ok(value,"Phase 4 greater Dragonmark "+key);
+    console.log("PASS Phase 4 greater Detection Finding and Healing");
+    const phase4GreaterHandlingPassageAudit=await page.evaluate(()=>{
+      const make=(bg,name,lv=4)=>{const c=pcEnsure(generateCharacter({seed:"PHASE4-GREATER-HP",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg,level:lv,bonus:"fixed"}));c.feats.push({f:"Feat: Greater "+name});c.choices={...c.choices,["Feat casting ability: "+name]:["cha"]};syncGrantedSpells(c);return c;};
+      const h=make("House Vadalis Heir","Mark of Handling"),p=make("House Orien Heir","Mark of Passage"),low=make("House Vadalis Heir","Mark of Handling",3);
+      const r=()=>pcResources(h).find(x=>x.key==="greaterHandlingSubdue"),ability=()=>pcAbilities(h).find(a=>a.name==="Subdue Animal");
+      const gates=revisedGreaterMark(h,"Mark of Handling")&&revisedGreaterMark(p,"Mark of Passage")&&!revisedGreaterMark(low,"Mark of Handling")&&!pcResources(low).some(x=>x.key==="greaterHandlingSubdue");
+      const dice=revisedMarkIntuitionDie(h,REVISED_DRAGONMARKS["Mark of Handling"])===6&&revisedMarkIntuitionDie(p,REVISED_DRAGONMARKS["Mark of Passage"])===6;
+      const resource=r()?.max===h.prof&&r()?.recharge==="long"&&ability()?.text.includes("DC "+(8+h.mods.wis+h.prof));
+      actRun(h,"Subdue Animal","confirm");const spent=h.used.greaterHandlingSubdue===1;
+      pcRest(h,"short");const short=h.used.greaterHandlingSubdue===1;pcRest(h,"long");const reset=!h.used.greaterHandlingSubdue;
+      for(let i=0;i<h.prof;i++)actRun(h,"Subdue Animal","confirm");const cap=h.used.greaterHandlingSubdue===h.prof;actRun(h,"Subdue Animal","confirm");const capped=cap&&h.used.greaterHandlingSubdue===h.prof;
+      const spell=spellOf("2024","Misty Step"),key=spellPreparationSources(p,spell.n).find(g=>g.name==="Mark of Passage")?.free;
+      const free=!!key&&greaterMarkCastNote(p,spell,key).includes("Inspired Passage")&&!greaterMarkCastNote(p,spell,"slot2")&&!greaterMarkCastNote(p,spell,key,"2014");
+      h.feats=h.feats.filter(x=>x.f!=="Feat: Greater Mark of Handling");p.feats=p.feats.filter(x=>x.f!=="Feat: Greater Mark of Passage");syncGrantedSpells(h);syncGrantedSpells(p);
+      const removed=!r()&&!ability()&&!greaterMarkCastNote(p,spell,key)&&revisedMarkIntuitionDie(h,REVISED_DRAGONMARKS["Mark of Handling"])===4;
+      return {gates,dice,resource,spent,short,reset,capped,free,removed};
+    });
+    for(const [key,value] of Object.entries(phase4GreaterHandlingPassageAudit))assert.ok(value,"Phase 4 greater Handling/Passage "+key);
+    console.log("PASS Phase 4 greater Handling and Passage");
+    const phase4AberrantAudit=await page.evaluate(()=>{
+      const c=pcEnsure(generateCharacter({seed:"PHASE4-ABERRANT",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg:"Aberrant Heir",level:4,bonus:"fixed"}));
+      const source=!!revisedAberrantMark(c),can=CHOICES["Aberrant cantrip"].opts(c)[0]?.[0],one=CHOICES["Aberrant spell"].opts(c)[0]?.[0];
+      c.choices={...c.choices,"Aberrant cantrip":[can],"Aberrant spell":[one]};syncGrantedSpells(c);
+      const granted=c.prepared.some(p=>p.n===can&&p.sources?.some(s=>s.name==="Aberrant Dragonmark"&&s.ab==="con"))&&c.prepared.some(p=>p.n===one&&p.sources?.some(s=>s.free==="aberrantMagic"&&s.ab==="con"&&s.recharge==="short"));
+      const base=pcResources(c).find(r=>r.key==="aberrantFortitude")?.recharge==="long"&&aberrantFortitudeChoices(c).length===1;
+      c.used={aberrantMagic:1,aberrantFortitude:1};pcRest(c,"short");const short=!c.used.aberrantMagic&&c.used.aberrantFortitude===1;
+      const triggered=!!recordAberrantCast(c,{n:one,l:1},{cls:"Aberrant Dragonmark"},"2024");
+      const even=aberrantSurgeUse(c,"target",()=>4).includes("4 temporary HP")&&c.used.hd===1&&c.hpTemp>=4&&!c.aberrantSurgeReady;
+      const noDouble=aberrantSurgeUse(c,"target",()=>4)==="Aberrant Surge unavailable.";
+      c.feats.push({f:"Feat: Greater Aberrant Mark"});const greater=greaterAberrantMark(c)&&aberrantFortitudeChoices(c).length===2&&pcResources(c).find(r=>r.key==="aberrantFortitude")?.recharge==="short";
+      pcRest(c,"short");const refresh=!c.used.aberrantFortitude;
+      recordAberrantCast(c,{n:can,l:0},{cls:"Aberrant Dragonmark"},"2024");
+      const before=c.used.hd||0,inspire=aberrantInspirationUse(c,"2",()=>3).includes("6 Force damage")&&c.used.hd===before+2&&!c.aberrantInspirationReady;
+      const resource=pcResources(c).find(r=>r.key==="aberrantInspiration")?.max===c.prof;
+      return {source,granted,base,short,triggered,even,noDouble,greater,refresh,inspire,resource};
+    });
+    for(const [key,value] of Object.entries(phase4AberrantAudit))assert.ok(value,"Phase 4 Aberrant Dragonmark "+key);
+    console.log("PASS Phase 4 Aberrant Dragonmark and Greater Aberrant Mark");
+    const phase4SourcePrerequisiteAudit=await page.evaluate(()=>{
+      const build=(cls,ed="2024")=>pcEnsure(generateCharacter({seed:"PHASE4-SOURCE-PREREQ",ed,race:"Human",sub:"none",cls,bg:ed==="2024"?"Soldier":"Soldier",level:4,subclass:"none",bonus:"fixed"}));
+      const fighter=build("Fighter"),wizard=build("Wizard"),warlock=build("Warlock"),legacy=build("Fighter","2014");
+      const block=(c,n)=>featBlock(featInfo(edOf(c),n),c,c.scores,totalLv(c));
+      const featureGate=!!block(fighter,"Spellfire Adept")&&!block(wizard,"Spellfire Adept")&&!block(warlock,"Spellfire Adept");
+      fighter.bonusFeats=[...fighter.bonusFeats||[],{n:"Spellfire Spark"}];
+      const alternateFeat=!block(fighter,"Spellfire Adept");
+      fighter.bonusFeats=[{n:"Magic Initiate"}];
+      const coreSource=!block(fighter,"Magic Connoisseur")&&featOwnedRequirement(fighter,new Set(["magic initiate"]),"magic initiate|xphb")&&!featOwnedRequirement(legacy,new Set(["magic initiate"]),"magic initiate|xphb");
+      fighter.bonusFeats=[{n:"Mark of Healing"}];
+      const aliases=!block(fighter,"Greater Mark of Healing")&&!block(fighter,"Potent Dragonmark")&&!!block(fighter,"Mark of Detection");
+      const collision={kind:"feat",name:"Mark of Healing",ed:"2024",group:"o",desc:"Test-only same-name homebrew"};
+      HB.list.push(collision);
+      let isolated;
+      try{isolated=!!block(fighter,"Greater Mark of Healing")&&!!block(fighter,"Potent Dragonmark")&&!block(fighter,"Mark of Detection");}
+      finally{HB.list.splice(HB.list.indexOf(collision),1);}
+      return {featureGate,alternateFeat,coreSource,aliases,isolated};
+    });
+    for(const [key,value] of Object.entries(phase4SourcePrerequisiteAudit))assert.ok(value,"Phase 4 source prerequisite "+key);
+    console.log("PASS Phase 4 source-qualified feat and class-feature prerequisites");
+    const phase4BackgroundAudit=await page.evaluate(()=>{
+      const build=(ed,bg,cls="Fighter")=>pcEnsure(generateCharacter({seed:"PHASE4-BACKGROUND",ed,race:ed==="2014"?"Dwarf":"Human",sub:ed==="2014"?"Hill Dwarf":"none",cls,bg,level:1,subclass:"none",bonus:"fixed"}));
+      const base=Object.fromEntries(AB.map(a=>[a,15])),sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
+      const allowed=bgAbilityPlan(base,"2024","Soldier",AB,{plus2:"str",plus1:"dex"});
+      const repaired=bgAbilityPlan(base,"2024","Soldier",AB,{plus2:"str",plus1:"int"});
+      const triple=bgAbilityPlan(base,"2024","Soldier",AB,{tri:true});
+      const capped=bgAbilityPlan({...base,str:20,dex:19,con:18},"2024","Soldier",AB,{plus2:"str",plus1:"dex"});
+      const impossible=bgAbilityPlan({...base,str:20,dex:20,con:20},"2024","Soldier",AB,{plus2:"str",plus1:"dex"});
+      const oldTriple=bgAbilityPlan(base,"2024","Outlander",AB,{tri:true,triAbilities:["int","wis","cha"]});
+      const a=build("2024","Artisan"),q=backgroundSelectionRules(a).find(x=>x.id==="artisan");
+      const missing=characterReadiness(a).some(([label])=>label.includes("Artisan’s tool proficiency"));
+      const rejects=!backgroundSelectionChange(a,q.key,"invalid")&&backgroundSelectionChange(a,q.key,"Smith's tools")&&!backgroundSelectionChange(a,q.key,"Brewer's supplies");
+      const copy=pcEnsure(JSON.parse(JSON.stringify(a)));pcLevelTo(copy,2);
+      const persists=backgroundSelectionEffects(copy).tool.includes("Smith's tools")&&profInfo(copy).tools.includes("Smith's tools (background)");
+      const sourceBound=!backgroundSelectionChange({...copy,bg:"Soldier"},q.key,"Smith's tools");
+      const remove=backgroundSelectionChange(copy,q.key,"Smith's tools",true)&&!backgroundSelectionEffects(copy).tool.length;
+      const l=build("2014","Acolyte"),language=backgroundSelectionRules(l).find(x=>x.id==="language");
+      const langs=!language.options.includes("Common")&&!language.options.includes("Dwarvish")&&language.count===2&&backgroundSelectionChange(l,language.key,"Elvish")&&!backgroundSelectionChange(l,language.key,"elvish")&&backgroundSelectionChange(l,language.key,"Giant")&&profInfo(l).langs.includes("Giant");
+      const origin=build("2024","Sage","Wizard");const originFeat=origin.feats.filter(x=>x.bgFeat&&x.f==="Feat: Magic Initiate"&&x.note==="Wizard").length===1;pcLevelTo(origin,3);
+      return {allowed:allowed.str===2&&allowed.dex===1,repaired:sum(repaired)===3&&!repaired.int,triple:sum(triple)===3&&Object.values(triple).every(x=>x===1),capped:capped.con===2&&capped.dex===1,impossible:impossible===null,oldTriple:oldTriple.int===1&&oldTriple.wis===1&&oldTriple.cha===1,missing,rejects,persists,sourceBound,remove,langs,originFeat:originFeat&&origin.feats.filter(x=>x.bgFeat&&x.f==="Feat: Magic Initiate").length===1};
+    });
+    for(const [key,value] of Object.entries(phase4BackgroundAudit))assert.ok(value,"Phase 4 background "+key);
+    console.log("PASS Phase 4 background allocation, tool and language choices, and origin feat persistence");
+    const phase4EquipmentOriginAudit=await page.evaluate(()=>{
+      const build=(bg,gold=false)=>pcEnsure(generateCharacter({seed:"PHASE4-EQUIPMENT",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg,level:1,subclass:"none",bonus:"fixed",bgGold50:gold}));
+      const a=build("Artisan");pcInvUpgrade(a);const q=backgroundSelectionRules(a).find(x=>x.id==="artisan");
+      const before=!a.inv.some(i=>i.n==="Artisan's Tools")&&backgroundEquipmentPlan(a)?.ready===false&&(+a.coins?.gp||0)===0;
+      const select=backgroundSelectionChange(a,q.key,"Smith's tools");const plan=backgroundEquipmentPlan(a);
+      const claim=select&&plan.ready&&plan.gear.includes("Smith's tools")&&backgroundEquipmentClaim(a);
+      const copy=pcEnsure(JSON.parse(JSON.stringify(a))),count=copy.inv.length,gp=copy.coins.gp;pcLevelTo(copy,2);
+      const once=claim&&!backgroundEquipmentClaim(copy)&&copy.inv.length===count&&copy.coins.gp===gp&&gp===32&&!backgroundSelectionChange(copy,q.key,"Smith's tools",true);
+      const gold=build("Artisan",true);pcInvUpgrade(gold);
+      const cash=gold.coins.gp===50&&!backgroundEquipmentPlan(gold)&&backgroundSelectionRules(gold).some(r=>r.id==="artisan");
+      const old=build("Artisan");delete old.backgroundEquipmentOrigin;pcInvUpgrade(old);const imported=build("Artisan");imported.importedFrom="fixture";pcInvUpgrade(imported);
+      const noRetro=!backgroundEquipmentPlan(old)&&!backgroundEquipmentPlan(imported);
+      const way=build("Wayfarer");pcInvUpgrade(way);const wg=backgroundSelectionRules(way).find(x=>x.id==="kit-gaming");const equipmentOnly=!!wg&&backgroundSelectionChange(way,wg.key,"Dice Set")&&backgroundEquipmentClaim(way)&&!backgroundSelectionEffects(way).tool.includes("Dice Set");
+      const genie=build("Genie Touched"),genieFeat=genie.feats.some(f=>f.bgFeat&&f.f==="Feat: Magic Initiate"&&f.note==="Wizard");
+      const mist=build("Mist Wanderer"),spirit=build("Spirit Medium"),m=backgroundSelectionRules(mist).find(x=>x.effect==="feat"),s=backgroundSelectionRules(spirit).find(x=>x.effect==="feat");
+      const darkChoices=m?.options.length===9&&s?.options.length===9&&!m.options.includes("Tough")&&m.key!==s.key;
+      const choose=backgroundSelectionChange(mist,m.key,"Mist Walker")&&mist.feats.some(f=>f.bgFeat&&f.f==="Feat: Mist Walker")&&!backgroundSelectionChange(mist,m.key,"Living Shadow");
+      const saved=pcEnsure(JSON.parse(JSON.stringify(mist)));pcLevelTo(saved,2);
+      const persists=saved.feats.filter(f=>f.bgFeat&&f.f==="Feat: Mist Walker").length===1;
+      const removed=backgroundSelectionChange(saved,m.key,"Mist Walker",true)&&!saved.feats.some(f=>f.bgFeat&&f.f==="Feat: Mist Walker");
+      return {before,claim,once,cash,noRetro,equipmentOnly,genieFeat,darkChoices,choose,persists,removed,wrongSource:!backgroundSelectionChange(spirit,m.key,"Mist Walker"),toolOptions:backgroundSelectionRules(mist).some(r=>r.id==="artisan")&&backgroundSelectionRules(spirit).some(r=>r.id==="gaming")};
+    });
+    for(const [key,value] of Object.entries(phase4EquipmentOriginAudit))assert.ok(value,"Phase 4 equipment/origin "+key);
+    console.log("PASS Phase 4 selectable starting kits, one-time claims and source-bound background feats");
+    const phase4OptionalGiftAudit=await page.evaluate(()=>{
+      const build=bg=>pcEnsure(generateCharacter({seed:"PHASE4-OPTIONAL-GIFT",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg,level:1,subclass:"none",bonus:"fixed"}));
+      const out={};
+      for(const [bg,defaultFeat] of [["Haunted One","Survivor"],["Investigator","Sharp Eye"]]){
+        const c=build(bg),q=backgroundSelectionRules(c).find(r=>r.effect==="feat");
+        out[bg+" default"]=q?.optional&&c.feats.some(f=>f.bgFeat&&f.f==="Feat: "+defaultFeat)&&!characterReadiness(c).some(([label])=>label.includes("Optional Dark Gift"));
+        out[bg+" replacement"]=backgroundSelectionChange(c,q.key,"Mist Walker")&&c.feats.filter(f=>f.bgFeat).length===1&&c.feats.some(f=>f.bgFeat&&f.f==="Feat: Mist Walker");
+        const copy=pcEnsure(JSON.parse(JSON.stringify(c)));pcLevelTo(copy,2);
+        out[bg+" persistence"]=copy.feats.some(f=>f.bgFeat&&f.f==="Feat: Mist Walker");
+        out[bg+" restore"]=backgroundSelectionChange(copy,q.key,"Mist Walker",true)&&copy.feats.filter(f=>f.bgFeat).length===1&&copy.feats.some(f=>f.bgFeat&&f.f==="Feat: "+defaultFeat);
+      }
+      const h=build("Haunted One");pcInvUpgrade(h);const tool=backgroundSelectionRules(h).find(q=>q.id==="gaming");out.kit=!!tool&&backgroundSelectionChange(h,tool.key,"Dice Set")&&backgroundEquipmentPlan(h)?.gear.includes("Dice Set")&&backgroundEquipmentClaim(h)&&!backgroundEquipmentClaim(h);
+      out.moonwell=build("Moonwell Pilgrim").feats.some(f=>f.bgFeat&&f.f==="Feat: Magic Initiate"&&f.note==="Druid");
+      return out;
+    });
+    for(const [key,value] of Object.entries(phase4OptionalGiftAudit))assert.ok(value,"Phase 4 optional gift "+key);
+    console.log("PASS Phase 4 optional Ravenloft Dark Gifts and Moonwell spell list");
+    const elvesAndGenasi=await page.evaluate(()=>{
+      const build=(race,sub,level=5,cls="Wizard")=>pcEnsure(generateCharacter({
+        seed:"ELF-GENASI",ed:"2014",race,sub,level,cls,bg:"Sage",subclass:"none"
+      }));
+      const eladrin=build("Elf","Eladrin",3);
+      eladrin.scores.cha=4;
+      pcRecompute(eladrin);
+      const firstSeason=changeEladrinSeason(eladrin,"Summer");
+      const directChange=changeEladrinSeason(eladrin,"Winter");
+      const summer=actRun(eladrin,"Fey Step","self");
+      const spent=actRun(eladrin,"Fey Step","self");
+      pcRest(eladrin,"short");
+      const shortChange=changeEladrinSeason(eladrin,"Winter");
+      const afterShort=actRun(eladrin,"Fey Step","self");
+      const otherSeasons={};
+      for(const season of ["Autumn","Winter","Spring"]){
+        pcRest(eladrin,"long");
+        if(!changeEladrinSeason(eladrin,season))throw new Error("Eladrin season unavailable after a long rest");
+        otherSeasons[season]=actRun(eladrin,"Fey Step",season==="Spring"?"ally":"self");
+      }
+      const lowEladrin=build("Elf","Eladrin",2);
+      changeEladrinSeason(lowEladrin,"Spring");
+      const lowAlly=actRun(lowEladrin,"Fey Step","ally");
+      const lowSelf=actRun(lowEladrin,"Fey Step","self");
+      const seaElf=build("Elf","Sea Elf");
+      const sea={speed:pcSpeed(seaElf).other, languages:profInfo(seaElf).langs,
+        trained:["Trident","Net","Longsword"].map(n=>eqProficient(seaElf,{cat:"Martial",n,st:[]}))};
+      seaElf.conds={grappled:true};
+      sea.grappled=pcSpeed(seaElf).other;
+      const shadar=build("Elf","Shadar-kai",3);
+      actRun(shadar,RAVEN_QUEEN_BLESSING,"confirm");
+      const shadarReload=pcEnsure(JSON.parse(JSON.stringify(shadar)));
+      const ward=[...pcFx(shadarReload).res];
+      actRun(shadarReload,"End Raven Queen resistance","turn");
+      pcRest(shadarReload,"short");
+      const shadarShort=actRun(shadarReload,RAVEN_QUEEN_BLESSING,"confirm");
+      pcRest(shadarReload,"long");
+      const shadarLong=actRun(shadarReload,RAVEN_QUEEN_BLESSING,"confirm");
+      const lowShadar=build("Elf","Shadar-kai",2);
+      actRun(lowShadar,RAVEN_QUEEN_BLESSING,"confirm");
+      const shadarGates=[shadar.res,ward.includes("force"),ward.length,pcFx(lowShadar).res.size];
+
+      const genasi=["Air Genasi","Earth Genasi","Fire Genasi","Water Genasi"].map(sub=>{
+        const tracks=[1,3,5].map(level=>build("Genasi",sub,level).prepared
+          .filter(spell=>spell.sources?.some(source=>source.book==="mpmm")).map(spell=>spell.n).sort());
+        const c=build("Genasi",sub);
+        c.choices={...c.choices,[sub]:["Wisdom"],"Genasi language":["Primordial"]};
+        syncGrantedSpells(c);
+        const spells=c.prepared.filter(p=>p.l>0).map(p=>{
+          const sp=spellOf("2014",p.n), grant=p.sources.find(g=>g.book==="mpmm");
+          const slot="slot"+sp.l;
+          return [sp.n,spellCaster(c,sp,grant.free).ab,
+            !!spellCaster(c,sp,grant.free).noMaterial,!!spellCaster(c,sp,slot).noMaterial,
+            castOpts(c,sp).some(([key])=>key===slot),
+            castOpts(c,sp).some(([key])=>key==="free"||key==="ritual")];
+        });
+        if(sub==="Water Genasi")c.fx={longstrider:true};
+        return {tracks,spells,defense:c.res,walk:pcSpeed(c).speed,movement:pcSpeed(c).other,language:profInfo(c).langs};
+      });
+      const earth=build("Genasi","Earth Genasi",5,"Fighter");
+      const wardRef=earth.prepared.find(p=>p.n==="Blade Ward");
+      for(let i=0;i<earth.prof;i++)actRun(earth,"Record a bonus-action Blade Ward","cast");
+      const wardSpent=actRun(earth,"Record a bonus-action Blade Ward","cast");
+      pcRest(earth,"short");
+      const wardShort=earth.used[GENASI_BLADE_WARD_BONUS];
+      pcRest(earth,"long");
+      const wardLong=earth.used[GENASI_BLADE_WARD_BONUS];
+      earth.sub="Air Genasi";
+      syncGrantedSpells(earth);
+      const cleaned=!earth.prepared.some(p=>p.n==="Blade Ward")&&!pcResources(earth).some(r=>r.key===GENASI_BLADE_WARD_BONUS);
+      const sample=(name,source)=>compImport({jsonType:"character",name:"Imported",jobs:[{jobId:"wizard",level:5}],
+        requiredRace:JSON.stringify({name,source}),
+        ...Object.fromEntries(Object.keys(AB_WORD).map(ability=>[ability,{score:10}]))},"2014");
+      const imported=[sample("Sea Elf","MToF"),sample("Water Genasi [MPMM]",undefined),sample("Water Genasi","Unknown printing"),
+        sample("Water Genasi","EEPC"),sample("Fire Genasi [EEPC]",undefined)]
+        .map(d=>[d.opts.race,d.opts.sub,d.report.matched.some(item=>item.startsWith("Species printing:")),d.report.differ.some(item=>item.startsWith("Species source"))]);
+      const noPrinting=sample("Earth Genasi",undefined);
+      const reviewPrinting=noPrinting.opts.race==="Genasi"&&noPrinting.report.differ.some(item=>item.startsWith("Species printing needs review."));
+      return {firstSeason,directChange,summer,spent,shortChange,afterShort,otherSeasons,lowAlly,lowSelf,sea,wardRef:wardRef?.reference,
+        shadarShort,shadarLong,shadarGates,genasi,wardSpent,wardShort,wardLong,cleaned,imported,reviewPrinting};
+    });
+    assert.equal(elvesAndGenasi.firstSeason,true);
+    assert.equal(elvesAndGenasi.directChange,false);
+    assert.match(elvesAndGenasi.summer,/1 fire damage/);
+    assert.match(elvesAndGenasi.spent,/Not enough/);
+    assert.equal(elvesAndGenasi.shortChange,false);
+    assert.match(elvesAndGenasi.afterShort,/1 fire damage/);
+    assert.match(elvesAndGenasi.otherSeasons.Autumn,/two chosen creatures.*DC 7 Wisdom.*1 minute/);
+    assert.match(elvesAndGenasi.otherSeasons.Winter,/5 ft of departure.*DC 7 Wisdom.*end of your next turn/);
+    assert.match(elvesAndGenasi.otherSeasons.Spring,/you stay in place/);
+    assert.match(elvesAndGenasi.lowAlly,/unavailable/);
+    assert.doesNotMatch(elvesAndGenasi.lowSelf,/Spring/);
+    assert.deepEqual(elvesAndGenasi.sea,{speed:["Swim 30 ft","Breathe air and water (species)"],
+      languages:["Common","Elvish","Aquan"],trained:[true,true,false],grappled:["Swim 0 ft","Breathe air and water (species)"]});
+    assert.deepEqual(elvesAndGenasi.shadarGates,[["necrotic"],true,13,0]);
+    assert.match(elvesAndGenasi.shadarShort,/Not enough/);
+    assert.match(elvesAndGenasi.shadarLong,/until your next turn starts/);
+    const [air,earth,fire,water]=elvesAndGenasi.genasi;
+    assert.deepEqual(air.tracks,[["Shocking Grasp"],["Feather Fall","Shocking Grasp"],["Feather Fall","Levitate","Shocking Grasp"]]);
+    assert.deepEqual(earth.tracks,[["Blade Ward"],["Blade Ward"],["Blade Ward","Pass Without Trace"]]);
+    assert.deepEqual(fire.tracks,[["Produce Flame"],["Burning Hands","Produce Flame"],["Burning Hands","Flame Blade","Produce Flame"]]);
+    assert.deepEqual(water.tracks,[["Acid Splash"],["Acid Splash","Create or Destroy Water"],["Acid Splash","Create or Destroy Water","Water Walk"]]);
+    const exceptionRows=[...air.spells,...earth.spells,...fire.spells,...water.spells];
+    assert.ok(exceptionRows.every(([,ab, ,slotWaiver,hasSlot,bypass])=>ab==="wis"&&!slotWaiver&&hasSlot&&!bypass));
+    assert.deepEqual(exceptionRows.filter(([, ,waiver])=>waiver).map(([name])=>name),
+      ["Feather Fall","Levitate","Pass Without Trace","Flame Blade","Water Walk"]);
+    assert.deepEqual([air.defense,earth.defense,fire.defense,water.defense],[["lightning"],[],["fire"],["acid"]]);
+    assert.equal(air.walk,35);
+    assert.ok(water.movement.includes("Swim 40 ft"));
+    assert.deepEqual(water.language,["Common","Primordial"]);
+    assert.equal(elvesAndGenasi.wardRef,true);
+    assert.match(elvesAndGenasi.wardSpent,/Not enough/);
+    assert.deepEqual([elvesAndGenasi.wardShort,elvesAndGenasi.wardLong,elvesAndGenasi.cleaned],[3,0,true]);
+    assert.deepEqual(elvesAndGenasi.imported,[["Elf","Sea Elf",true,false],["Genasi","Water Genasi",true,false],
+      ["Genasi","Water Genasi",false,true],["species-print:book-eepc-genasi","Water Genasi",true,false],
+      ["species-print:book-eepc-genasi","Fire Genasi",true,false]]);
+    assert.equal(elvesAndGenasi.reviewPrinting,true);
+
+    await page.evaluate(()=>{
+      const c=pcEnsure(generateCharacter({seed:"SEASON-SHEET",ed:"2014",race:"Elf",sub:"Eladrin",level:3,cls:"Fighter",bg:"Sage"}));
+      PCS.roster.push(c);
+      RC.id=c.id;
+      renderRosterMain();
+    });
+    const seasonPicker=page.getByLabel("Eladrin season");
+    await seasonPicker.selectOption("Spring");
+    assert.equal(await seasonPicker.count(),0);
+    await page.locator('[data-actsel="Fey Step"]').selectOption("ally");
+    await page.locator('[data-act="Fey Step"]').click();
+    assert.equal(await page.evaluate(()=>rosterCur().used.eladrinFeyStep),1);
+    await page.evaluate(()=>{
+      const c=pcEnsure(generateCharacter({seed:"GENASI-CAST",ed:"2014",race:"Genasi",sub:"Air Genasi",level:5,cls:"Druid",bg:"Sage"}));
+      PCS.roster.push(c);
+      RC.id=c.id;
+      renderRosterMain();
+    });
+    await page.locator('#rcPrepared [data-spell="2014|Levitate"]').click();
+    const freeLevitate=page.locator('#actModal [data-castlv^="speciesSpell:"]');
+    const freeLevitateKey=await freeLevitate.getAttribute("data-castlv");
+    await freeLevitate.click();
+    assert.match(await page.locator("#castFx").textContent(),/no material component/);
+    await page.locator("#actModal [data-castgo]").click();
+    const recorded=await page.evaluate(key=>{
+      const c=rosterCur(), result=[c.used[key],c.conc?.spell];
+      pcRest(c,"short");
+      result.push(c.used[key]);
+      pcRest(c,"long");
+      result.push(c.used[key]);
+      return result;
+    },freeLevitateKey);
+    assert.deepEqual(recorded,[1,"Levitate",1,0]);
+    console.log("PASS Tome of Foes elf actions and Multiverse Genasi movement, casting and recovery");
+
+    const legacySpecies=await page.evaluate(async()=>{
+      const build=(race,sub,level=5,ed="2014",cls="Fighter")=>pcEnsure(generateCharacter({
+        seed:"LEGACY-SPECIES",ed,race,sub,level,cls,bg:"Sage",subclass:"none"
+      }));
+      const grants=(c,book)=>c.prepared
+        .filter(p=>p.sources?.some(g=>g.book===book)).map(p=>p.n).sort();
+      const duergar=build("Dwarf","Duergar",5,"2014","Wizard");
+      const enlarge=spellOf("2014","Enlarge/Reduce");
+      const grant=spellPreparationSources(duergar,enlarge.n,"2014").find(g=>g.book==="scag");
+      const racialOption=()=>castOpts(duergar,enlarge).find(x=>x[0]===grant.free);
+      const exposures=["","target","self"].map(exposure=>{
+        duergar.speciesSunlight=exposure;
+        return [rollState(duergar,"attack","str").dis,!!racialOption()[3]];
+      });
+      duergar.prepared.push({n:enlarge.n,ed:"2014",l:2});
+      syncGrantedSpells(duergar);
+      const classCast=castOpts(duergar,enlarge).some(([key,,,disabled])=>key==="slot2"&&!disabled);
+      const classWaiver=!!spellCaster(duergar,enlarge,"slot2").noMaterial;
+      const conditionalSave=["poison","illusion","charmed","paralyzed","magic"].map(speciesSaveContext=>
+        rollState(duergar,"save","wis",{speciesSaveContext}).adv);
+      const perception=[{}, {speciesCheck:"sunlitSight"}].map(o=>rollState(duergar,"check","wis",{skill:"Perception",...o}).dis);
+      const deepGnome=build("Gnome","Deep Gnome");
+      const ghostwise=build("Halfling","Ghostwise Halfling");
+      const stealth=[{}, {speciesCheck:"rockyStealth"}].map(o=>rollState(deepGnome,"check","dex",{skill:"Stealth",...o}).adv);
+      ROLL.mode="normal";
+      actRun(deepGnome,"Roll a conditional species check","rockyStealth");
+      const deepGnomeRoll=deepGnome.rollLog[0];
+      const drow=["2014","2024"].map(ed=>{
+        const c=build("Elf","Drow",1,ed);
+        c.speciesSunlight="target";
+        return [rollState(c,"attack","dex").dis,speciesCheckOptions(c).length];
+      });
+      const darkvision=[
+        ["2014","Dwarf","Hill Dwarf",60],["2014","Elf","Wood Elf",60],["2014","Elf","Drow",120],
+        ["2014","Gnome","Forest Gnome",60],["2014","Half-Elf",null,60],["2014","Half-Orc",null,60],
+        ["2014","Tiefling",null,60],["2014","Aasimar","Protector Aasimar",60],
+        ["2014","Genasi","Water Genasi",60],["2014","Shifter","Beasthide Shifter",60],
+        ["2024","Aasimar",null,60],["2024","Dragonborn",null,60],["2024","Dwarf",null,120],
+        ["2024","Elf","High Elf",60],["2024","Elf","Drow",120],["2024","Gnome","Rock Gnome",60],
+        ["2024","Orc",null,120],["2024","Tiefling","Infernal",60]
+      ].map(([ed,race,sub,range])=>{
+        const c=pcEnsure(JSON.parse(JSON.stringify(build(race,sub,1,ed))));
+        return {who:[ed,race,sub],actual:speciesSenses(c),expected:"Darkvision "+range+" ft",text:sheetText(c)};
+      });
+      const genasi=["Air Genasi","Earth Genasi","Fire Genasi","Water Genasi"].map(sub=>{
+        const c=build(ELEMENTAL_EVIL_GENASI,sub,5,"2014","Wizard");
+        c.hbSpeed=10;
+        const {speed,other}=pcSpeed(c), info=raceInfo(c.ed,c.race,sub);
+        c.conds={incapacitated:true};
+        const incapacitated=pcSpeed(c).other;
+        c.conds={};
+        const spells=grants(c,"eepc").map(name=>{
+          const sp=spellOf("2014",name),g=spellPreparationSources(c,name).find(s=>s.book==="eepc");
+          const method=g.free||"free", caster=spellCaster(c,sp,method);
+          return [name,caster.ab,!!caster.noMaterial,castSlotLevel(c,sp,method),castOpts(c,sp).map(o=>o[0].split(":")[0])];
+        });
+        return {tracks:[1,3,5].map(level=>grants(build(ELEMENTAL_EVIL_GENASI,sub,level),"eepc")),
+          spells, speed, other, incapacitated, asi:info.asi, resistance:c.res,senses:speciesSenses(c),
+          languages:profInfo(c).langs, sizes:speciesSizeOptions(c.ed,c.race),castChoice:CHOICES[sub].n(c)};
+      });
+      const water=build(ELEMENTAL_EVIL_GENASI,"Water Genasi");
+      const {rows:search}=await compendiumMatches({query:"Water Genasi",ed:"2014",type:"Species"});
+      const shapeWater=spellOf("2014","Shape Water");
+      const duergarProgression=progressionRows("2014","species","Dwarf","Duergar");
+      const waterProgression=progressionRows("2014","species",ELEMENTAL_EVIL_GENASI,"Water Genasi");
+      return {duergar:{senses:speciesSenses(duergar),langs:profInfo(duergar).langs,resistance:duergar.res,
+          tracks:[1,3,5].map(level=>grants(build("Dwarf","Duergar",level),"scag")),
+          exposures,classCast,classWaiver,conditionalSave,perception,progress:[duergarProgression[2],duergarProgression[4]]},
+        deepGnome:{senses:speciesSenses(deepGnome),langs:profInfo(deepGnome).langs,stealth,roll:deepGnomeRoll.mode},
+        ghostwise:speciesSenses(ghostwise),drow,darkvision,genasi,
+        search:search.filter(row=>row.name==="Water Genasi"&&row.group==="Genasi").map(row=>row.source),
+        sourceIssues:characterSourceIssues(water,{edition:"2014",books:["eepc"],homebrew:false}),
+        waterProgress:waterProgression[2],shapeWater:{text:shapeWater.d,manual:shapeWater.manualEffects,source:shapeWater.src,incomplete:spellRulesIncomplete(shapeWater)}};
+    });
+    assert.deepEqual(legacySpecies.duergar.senses,["Darkvision 120 ft"]);
+    assert.deepEqual(legacySpecies.duergar.langs,["Common","Dwarvish","Undercommon"]);
+    assert.deepEqual(legacySpecies.duergar.resistance,["poison"]);
+    assert.deepEqual(legacySpecies.duergar.tracks,[[],["Enlarge/Reduce"],["Enlarge/Reduce","Invisibility"]]);
+    assert.deepEqual(legacySpecies.duergar.exposures,[[[],false],[["Sunlight Sensitivity"],false],[["Sunlight Sensitivity"],true]]);
+    assert.deepEqual([legacySpecies.duergar.classCast,legacySpecies.duergar.classWaiver],[true,false]);
+    assert.deepEqual(legacySpecies.duergar.conditionalSave,[["Dwarven Resilience"],["Duergar Resilience"],["Duergar Resilience"],["Duergar Resilience"],[]]);
+    assert.deepEqual(legacySpecies.duergar.perception,[[],["Sunlight Sensitivity"]]);
+    assert.deepEqual(legacySpecies.duergar.progress.map(features=>features[0][0]),["Enlarge/Reduce","Invisibility"]);
+    assert.deepEqual(legacySpecies.deepGnome,{senses:["Darkvision 120 ft"],langs:["Common","Gnomish","Undercommon"],stealth:[[],["Stone Camouflage"]],roll:"adv"});
+    assert.deepEqual(legacySpecies.ghostwise,["Silent Speech 30 ft (one creature sharing a language)"]);
+    assert.deepEqual(legacySpecies.drow,[[["Sunlight Sensitivity"],1],[[],0]]);
+    for(const {who,actual,expected,text} of legacySpecies.darkvision){
+      assert.deepEqual(actual,[expected],who.join(" "));
+      assert.ok(text.includes(expected),who.join(" ")+" sheet text");
+    }
+    const [originalAir,originalEarth,originalFire,originalWater]=legacySpecies.genasi;
+    assert.deepEqual(originalAir.tracks,[["Levitate"],["Levitate"],["Levitate"]]);
+    assert.deepEqual(originalEarth.tracks,[["Pass Without Trace"],["Pass Without Trace"],["Pass Without Trace"]]);
+    assert.deepEqual(originalFire.tracks,[["Produce Flame"],["Burning Hands","Produce Flame"],["Burning Hands","Produce Flame"]]);
+    assert.deepEqual(originalWater.tracks,[["Shape Water"],["Create or Destroy Water","Shape Water"],["Create or Destroy Water","Shape Water"]]);
+    assert.deepEqual(legacySpecies.genasi.flatMap(g=>g.spells),[
+      ["Levitate","con",true,2,["speciesSpell"]],["Pass Without Trace","con",true,2,["speciesSpell"]],
+      ["Burning Hands","con",false,1,["speciesSpell"]],["Produce Flame","con",false,0,["free"]],
+      ["Create or Destroy Water","con",false,2,["speciesSpell"]],["Shape Water","con",false,0,[]]
+    ]);
+    assert.deepEqual(legacySpecies.genasi.map(g=>g.asi),[{con:2,dex:1},{con:2,str:1},{con:2,int:1},{con:2,wis:1}]);
+    assert.deepEqual(legacySpecies.genasi.map(g=>g.resistance),[[],[],["fire"],["acid"]]);
+    assert.deepEqual(legacySpecies.genasi.map(g=>g.senses),[[],[],["Darkvision 60 ft (red tones)"],[]]);
+    assert.ok(legacySpecies.genasi.every(g=>g.speed===40&&!g.castChoice&&g.sizes.length===1&&g.sizes[0]==="Medium"));
+    assert.ok(legacySpecies.genasi.every(g=>g.languages.join(",")==="Common,Primordial"));
+    assert.deepEqual(originalAir.other,["Hold your breath indefinitely (Unending Breath)"]);
+    assert.deepEqual(originalAir.incapacitated,[]);
+    assert.deepEqual(originalEarth.other,["Earth or stone difficult terrain costs no extra movement (Earth Walk)"]);
+    assert.deepEqual(originalWater.other,["Swim 30 ft","Breathe air and water (species)"]);
+    assert.deepEqual(legacySpecies.search.sort(),["Elemental Evil Player’s Companion","Mordenkainen Presents: Monsters of the Multiverse"].sort());
+    assert.ok(!legacySpecies.sourceIssues.includes("Shape Water"));
+    assert.equal(legacySpecies.waterProgress[0][0],"Create or Destroy Water");
+    assert.equal(legacySpecies.shapeWater.source,"xge");
+    assert.equal(legacySpecies.shapeWater.incomplete,true);
+    assert.equal(legacySpecies.shapeWater.manual,true);
+    assert.match(legacySpecies.shapeWater.text,/5-foot cube[\s\S]*5 feet[\s\S]*for an hour[\s\S]*no creatures[\s\S]*two.*effects/i);
+
+    await page.evaluate(()=>{
+      actClose();
+      const c=pcEnsure(generateCharacter({seed:"DUERGAR-CAST",ed:"2014",race:"Dwarf",sub:"Duergar",level:5,cls:"Fighter",bg:"Sage"}));
+      PCS.roster.push(c);
+      RC.id=c.id;
+      renderRosterMain();
+    });
+    const sunlight=page.getByLabel("Direct sunlight");
+    const enlargeChip=page.locator('#rcPrepared [data-spell="2014|Enlarge/Reduce"]');
+    const innateEnlarge=page.locator('#actModal [data-castlv^="speciesSpell:"]');
+    await sunlight.selectOption("self");
+    await enlargeChip.click();
+    assert.equal(await innateEnlarge.isDisabled(),true);
+    assert.match(await innateEnlarge.textContent(),/Unavailable in direct sunlight/);
+    await page.locator("#actModal [data-actclose]").first().click();
+    await sunlight.selectOption("target");
+    await enlargeChip.click();
+    await innateEnlarge.click();
+    const enlargeKey=await innateEnlarge.getAttribute("data-castlv");
+    assert.match(await page.locator("#castFx").textContent(),/no material component.*Target yourself and use Enlarge/);
+    await page.locator("#actModal [data-castgo]").click();
+    assert.match(await page.locator("#actModal").textContent(),/Target yourself and use Enlarge/);
+    await page.locator("#actModal [data-actclose]").first().click();
+    await sunlight.selectOption("self");
+    const persistentEnlarge=await page.evaluate(key=>{
+      const saved=pcEnsure(JSON.parse(JSON.stringify(rosterCur())));
+      const counts=[saved.used[key]];
+      pcRest(saved,"short");counts.push(saved.used[key]);
+      pcRest(saved,"long");counts.push(saved.used[key]);
+      return {sun:rosterCur().speciesSunlight,conc:rosterCur().conc?.spell,counts};
+    },enlargeKey);
+    assert.deepEqual(persistentEnlarge,{sun:"self",conc:"Enlarge/Reduce",counts:[1,1,0]});
+    await page.evaluate(()=>{
+      const c=pcEnsure(generateCharacter({seed:"EEPC-CAST",ed:"2014",race:ELEMENTAL_EVIL_GENASI,sub:"Water Genasi",level:3,cls:"Fighter",bg:"Sage"}));
+      PCS.roster.push(c);
+      RC.id=c.id;
+      renderRosterMain();
+    });
+    await page.locator('#rcPrepared [data-spell="2014|Create or Destroy Water"]').click();
+    const createWater=page.locator('#actModal [data-castlv^="speciesSpell:"]');
+    const createWaterKey=await createWater.getAttribute("data-castlv");
+    await createWater.click();
+    await page.locator("#actModal [data-castgo]").click();
+    assert.deepEqual(await page.evaluate(key=>{
+      const c=rosterCur(), result=[c.used[key],c.rollLog[0].total];
+      pcRest(c,"long");result.push(c.used[key]);
+      return result;
+    },createWaterKey),[1,"L2",0]);
+    await page.evaluate(()=>actClose());
+    console.log("PASS legacy Genasi and Sword Coast traits, senses, sunlight restrictions, and source-specific Compendium results");
+
     const sporesSpawn=await page.evaluate(()=>{
       const c=pcEnsure(generateCharacter({seed:"SPORES-CORPSES",ed:"2014",cls:"Druid",level:6,subclass:"Circle of Spores",race:"Human",bg:"Sage"}));
       c.scores.wis=16;pcRecompute(c);PCS.roster.push(c);RC.id=c.id;renderRosterMain();
@@ -1390,7 +3713,11 @@ const { chromium } = require("playwright");
       const make=(race,sub,level=5,ed="2024")=>pcEnsure(generateCharacter({seed:"SPECIES-P3",ed,cls:"Fighter",level,race,sub,bg:"Sage"}));
       const orc=make("Orc",null),adren=pcResources(orc).find(r=>r.key==="adren");orc.used={adren:1};pcRest(orc,"short");const orcRest=orc.used.adren;
       orc.hpCur=orc.hp;const rejected=actRun(orc,"Relentless Endurance","confirm");const spentBefore=orc.used.relent||0;orc.hpCur=0;orc.death={s:0,f:0};orc.conds={unconscious:true};orc.condAuto=true;actRun(orc,"Relentless Endurance","confirm");
-      const dwarf=make("Dwarf",null);dwarf.used={};actRun(dwarf,"Stonecunning","stone");const stone=[dwarf.used.stonecunning,!!dwarf.active.Stonecunning];pcRest(dwarf,"short");stone.push(dwarf.used.stonecunning,!dwarf.active.Stonecunning);pcRest(dwarf,"long");stone.push(dwarf.used.stonecunning);
+      const dwarf=make("Dwarf",null);dwarf.used={};actRun(dwarf,"Stonecunning");const stone=[dwarf.used.stonecunning,!!dwarf.active.Stonecunning];pcRest(dwarf,"short");stone.push(dwarf.used.stonecunning,!dwarf.active.Stonecunning);pcRest(dwarf,"long");stone.push(dwarf.used.stonecunning);
+      actRun(dwarf,"Stonecunning");
+      if(!speciesFormActive(dwarf,"Stonecunning")||!pcFx(dwarf).notes.some(n=>n.includes("60 ft Tremorsense")))throw Error("Stonecunning did not activate");
+      dwarf.speciesFormUntil=Date.now()-1;syncSpeciesForm(dwarf);
+      if(dwarf.active.Stonecunning||dwarf.used.stonecunning!==1)throw Error("Stonecunning did not expire or refunded the charge");
       const giants=Object.keys(GIANT_BOONS).map(sub=>{const c=make("Goliath",sub);c.used={};const b=giantBoon(c);const result=actRun(c,"Giant Ancestry");return [b?.name,c.used.giant,typeof result==="object"?result.kind:!!result];});
       const human=make("Human",null);pcRest(human,"long");const h1=human.heroicInspiration;actRun(human,"Heroic Inspiration");const h2=!!human.heroicInspiration;pcRest(human,"short");const h3=!!human.heroicInspiration;pcRest(human,"long");
       return {adren:[adren?.max,adren?.recharge,orcRest],relent:[!!rejected,spentBefore,orc.hpCur,orc.used.relent,!orc.conds.unconscious],stone,giants,human:[h1,h2,h3,human.heroicInspiration]};
@@ -1779,6 +4106,171 @@ const { chromium } = require("playwright");
     assert.equal(await elfCantrip.count(),1);
     await elfCantrip.selectOption("Ray of Frost");
     assert.equal(await elfCantrip.count(),0);
+    const speciesMatrix = await page.evaluate(() => {
+      const failures=[];
+      let builds=0;
+      for(const ed of ["2014","2024"]){
+        for(const race of raceList(ed)){
+          const definition=PC_RACES[ed][race];
+          const lineages=definition.subs?Object.keys(definition.subs):[null];
+          for(const sub of lineages){
+            for(const level of [1,2,3,4,5,9,17,20]){
+              for(const cls of ["Fighter","Wizard"]){
+                builds++;
+                const c=pcEnsure(generateCharacter({ed,race,sub,level,cls,seed:"SPECIES-MATRIX",subclass:"none"}));
+                const saved=pcEnsure(JSON.parse(JSON.stringify(c)));
+                const problems=[];
+                if(saved.ed!==ed||saved.race!==race||saved.sub!==sub||totalLv(saved)!==level)problems.push("identity");
+                if(!Number.isFinite(saved.speed)||saved.speed<0||!Number.isFinite(saved.hp))problems.push("sheet numbers");
+                if(saved.feats.some(f=>f.race&&+f.l>level))problems.push("early species feature");
+                for(const kind of ["short","long"]){
+                  pcRest(saved,kind);
+                  if(saved.race!==race||saved.sub!==sub)problems.push(kind+" rest changed lineage");
+                }
+                if(problems.length)failures.push({ed,race,sub,level,cls,problems});
+              }
+            }
+          }
+        }
+      }
+      return {builds,failures};
+    });
+    assert.deepEqual(speciesMatrix.failures,[]);
+    assert.ok(speciesMatrix.builds>=2000,`species matrix checked only ${speciesMatrix.builds} builds`);
+    console.log(`PASS ${speciesMatrix.builds} species and lineage builds, saved-state round trips, and short/long rests`);
+    const printings=await page.evaluate(()=>{
+      const original=HB.list;
+      const custom={id:"species-test-elf",name:"Elf",kind:"species",ed:"2024",speed:25,
+        traits:[{n:"Test Heritage",d:"A custom trait for this test.",l:1,fx:[{t:"res",a:"cold"}]}]};
+      try{
+        HB.list=[...original,custom];hbApply();
+        const key=campaignRaceChoices("2024").find(k=>speciesCatalogEntry("2024",k)?.id===custom.id);
+        const opts={seed:"SPECIES-PRINT",ed:"2024",cls:"Fighter",level:1};
+        const saved=pcEnsure(JSON.parse(JSON.stringify(generateCharacter({...opts,race:key}))));
+        const phb=pcEnsure(generateCharacter({...opts,race:"Elf",sub:"High Elf"}));
+        const draft=compImport({jsonType:"character",jobs:[{jobId:"fighter",level:1}],
+          requiredRace:JSON.stringify({name:"Elf",source:custom.id}),
+          ...Object.fromEntries(["strength","dexterity","constitution","intelligence","wisdom","charisma"].map(a=>[a,{score:10}]))},"2024");
+        const unresolved={report:{matched:[],differ:[]}};
+        const lorwyn=impSpeciesPrinting("2024","Elf","lfl",unresolved);
+        return {key,name:raceLabel(saved),speed:saved.speed,cold:saved.res.includes("cold"),
+          description:hbTraitDesc("Test Heritage",saved),borrowed:saved.traits.includes("Trance"),
+          phb:phb.traits.includes("Trance"),imported:draft.opts.race,lorwyn,review:unresolved.report.differ.length,
+          wrongEdition:campaignRaceChoices("2014").includes(key)};
+      }finally{
+        HB.list=original;hbApply();
+      }
+    });
+    assert.deepEqual(printings,{key:"species-print:species-test-elf",name:"Elf (Homebrew)",speed:25,cold:true,
+      description:"A custom trait for this test. [On the sheet: cold resistance.]",borrowed:false,phb:true,
+      imported:"species-print:species-test-elf",lorwyn:null,review:1,wrongEdition:false});
+    const legacyAasimar=await page.evaluate(()=>{
+      const c=pcEnsure(generateCharacter({ed:"2014",race:"Aasimar",cls:"Fighter",level:2,multi:[{cls:"Wizard",lv:3}],seed:"LEGACY-AASIMAR"}));
+      const restored=actRun(c,"Healing Hands (2014)");
+      pcRest(c,"short");
+      const afterShort=actRun(c,"Healing Hands (2014)");
+      pcRest(c,"long");
+      return {restored,afterShort,afterLong:actRun(c,"Healing Hands (2014)"),res:c.res};
+    });
+    assert.match(legacyAasimar.restored,/Restore 5 hit points/);
+    assert.match(legacyAasimar.afterShort,/Not enough/);
+    assert.equal(legacyAasimar.afterLong,legacyAasimar.restored);
+    assert.ok(legacyAasimar.res.includes("radiant")&&legacyAasimar.res.includes("necrotic"));
+    const legacyForms=await page.evaluate(()=>{
+      const result=[];
+      for(const [name,{lineage,mode}] of Object.entries(LEGACY_AASIMAR_FORMS)){
+        const opts={ed:"2014",race:"Aasimar",sub:lineage,cls:"Fighter",seed:lineage};
+        const low=pcEnsure(generateCharacter({...opts,level:2}));
+        const c=pcEnsure(generateCharacter({...opts,level:2,multi:[{cls:"Wizard",lv:3}]}));
+        const started=actRun(c,name);
+        const flying=pcFx(c).fly||0;
+        const rider=actRun(c,"Revelation damage","damage");
+        const duplicate=actRun(c,"Revelation damage","damage");
+        const aura=actRun(c,"Radiant Consumption damage","end");
+        actRun(c,"Begin Revelation turn","turn");
+        if(actRun(c,"Revelation damage","damage")!==rider)throw Error("A new turn must restore the damage choice");
+        c.speciesFormUntil=Date.now()-1;syncSpeciesForm(c);
+        const expired=!c.active[name]&&!c.revelationTurn;
+        pcRest(c,"short");
+        const short=actRun(c,name);
+        pcRest(c,"long");
+        const long=actRun(c,name);
+        const end=pcAbilities(c).find(a=>a.name===name)?.when;
+        result.push({mode,early:pcAbilities(low).some(a=>a.name===name),started,flying,rider,duplicate,aura,expired,short,long,end});
+      }
+      return result;
+    });
+    for(const form of legacyForms){
+      assert.equal(form.early,false);
+      assert.match(form.started,/1 minute/);
+      assert.equal(form.flying,form.mode==="wings"?30:0);
+      assert.match(form.rider,form.mode==="shroud"?/5 necrotic/:/5 radiant/);
+      assert.equal(form.duplicate,"");
+      if(form.mode==="radiance")assert.match(form.aura,/You and every creature within 10 feet take 3 radiant/);
+      else assert.equal(form.aura,"");
+      if(form.mode==="shroud")assert.match(form.started,/creature within 10 feet that can see you.*Charisma save/);
+      assert.equal(form.expired,true);
+      assert.match(form.short,/Not enough/);
+      assert.equal(form.long,form.started);
+      assert.equal(form.end,"End as a bonus action");
+    }
+    const revelation = await page.evaluate(() => {
+      const c=pcEnsure(generateCharacter({seed:"REVELATION",ed:"2024",cls:"Fighter",level:3,race:"Aasimar"}));
+      const first=actRun(c,"Celestial Revelation","wings");
+      const flying=pcFx(c).fly;
+      const damage=actRun(c,"Revelation damage","damage");
+      const duplicate=actRun(c,"Revelation damage","damage");
+      actRun(c,"Begin Revelation turn","turn");
+      const next=actRun(c,"Revelation damage","damage");
+      pcRest(c,"short");
+      const short=actRun(c,"Celestial Revelation","radiance");
+      pcRest(c,"long");
+      actRun(c,"Celestial Revelation","radiance");
+      const aura=actRun(c,"Inner Radiance","end");
+      c.speciesFormUntil=Date.now()-1;
+      syncSpeciesForm(c);
+      const expired=!c.active["Celestial Revelation"];
+      pcRest(c,"long");
+      const fear=actRun(c,"Celestial Revelation","shroud");
+      const necrotic=actRun(c,"Revelation damage","damage");
+      const shared=pcEnsure(generateCharacter({seed:"SHARED",ed:"2024",cls:"Druid",level:3,race:"Gnome",sub:"Forest Gnome"}));
+      shared.choices={...shared.choices,"Species Spellcasting":["Charisma"]};
+      shared.prepared.push({n:"Speak with Animals",ed:"2024",l:1});
+      syncGrantedSpells(shared);
+      const spell=spellOf("2024","Speak with Animals");
+      const choices=spellCastSources(shared,spell,"slot1","2024");
+      return {first,flying,damage,duplicate,next,short,aura,expired,fear,necrotic,
+        abilities:choices.map(o=>spellCaster(shared,spell,"slot1","2024",o.key).ab).sort()};
+    });
+    assert.match(revelation.first,/1 minute/);
+    assert.ok(revelation.flying);
+    assert.match(revelation.damage,/2 radiant/);
+    assert.equal(revelation.duplicate,"");
+    assert.equal(revelation.damage,revelation.next);
+    assert.match(revelation.short,/Not enough/);
+    assert.match(revelation.aura,/including allies/);
+    assert.ok(revelation.expired);
+    assert.match(revelation.fear,/Charisma save/);
+    assert.match(revelation.necrotic,/2 necrotic/);
+    assert.deepEqual(revelation.abilities,["cha","wis"]);
+    await page.evaluate(() => {
+      const shared=pcEnsure(generateCharacter({seed:"SHARED-CAST-DIALOG",ed:"2024",cls:"Wizard",level:3,race:"Tiefling",sub:"Infernal"}));
+      shared.choices={...shared.choices,"Species Spellcasting":["Charisma"]};
+      shared.prepared.push({n:"Fire Bolt",ed:"2024",l:0});
+      syncGrantedSpells(shared);
+      castDialog(shared,"2024","Fire Bolt");
+    });
+    const castingSource=page.locator("#castSource");
+    const sourceOptions=await castingSource.locator("option").evaluateAll(options=>options.map(o=>[o.value,o.textContent]));
+    const innateFireBolt=sourceOptions.find(([,label])=>label.includes("Species"));
+    assert.ok(innateFireBolt?.[1].includes("CHA"));
+    assert.ok(sourceOptions.some(([,label])=>label.includes("Wizard")&&label.includes("INT")));
+    const attackPreview=await page.locator("#castFx").textContent();
+    await castingSource.selectOption(innateFireBolt[0]);
+    assert.notEqual(await page.locator("#castFx").textContent(),attackPreview);
+    await page.locator("#actModal [data-castgo]").click();
+    assert.match(await page.locator("#actModal").textContent(),/Cast as Tiefling using CHA/);
+    await page.evaluate(()=>actClose());
     const swapped=await page.evaluate(()=>{
       const c=rosterCur(),names=()=>c.prepared.filter(p=>p.sources?.some(s=>s.kind==="species")).map(p=>p.n);
       pcRest(c,"short");const blocked=!highElfCantripChange(c,"Mage Hand"),legitimate=names();
@@ -1819,7 +4311,7 @@ const { chromium } = require("playwright");
     const rollMarks = page.locator('#rosterMain [data-roll] .dis[title*="armor you aren"]');
     assert.equal(await armorWarning.isVisible(), true);
     assert.ok(await rollMarks.count() > 0);
-    await spellChip("Hellish Rebuke").getByRole("button").click();
+    await spellChip("Hellish Rebuke").locator("[data-spell]").click(); /* the bubble also has move arrows (2026-11-29) */
     assert.match(await page.locator("#actModal.open").textContent(), /can't cast spells while wearing armor/);
     assert.equal(await page.locator("#actModal [data-castgo]").count(), 0);
     await page.locator("#actModal.open [data-actclose]").click();
@@ -1839,7 +4331,7 @@ const { chromium } = require("playwright");
     assert.equal(await armorWarning.isVisible(), false);
     assert.equal(await rollMarks.count(), 0);
 
-    await spellChip("Hellish Rebuke").getByRole("button").click();
+    await spellChip("Hellish Rebuke").locator("[data-spell]").click(); /* the bubble also has move arrows (2026-11-29) */
     assert.match(await page.locator('#actModal [data-castlv^="speciesSpell:"]').textContent(), /Infernal.*1 left per long rest/s);
     assert.equal(await page.locator("#actModal [data-castgo]").isEnabled(), true);
     const expandedGrants = await page.evaluate(() => {

@@ -67,7 +67,7 @@ function mwPlanCamp(R, i, existing) {
   // encounters also become fights on the Encounters tab, with the monsters their text names
   const encL = loreL.filter(l => l.type === "encounter");
   if (encL.length) {
-    const idx = mwMonsterIndex(lore.filter(x => mwLore(x).type === "monster").map(mwMonster));
+    const idx = mwMonsterIndex(camp);
     encL.forEach(l => { const e = mwEncounter(l, camp, idx), had = camp.encounters.find(y => y.mwId && y.mwId === e.mwId);
       if (had) { had.name = e.name; had.notes = e.notes; if (!(had.enemies || []).length) had.enemies = e.enemies; } else camp.encounters.push(e); });
   }
@@ -143,6 +143,7 @@ function loreMonster(L) {
   ["blind", "tremor", "true"].forEach(k => { const m = plain.match(new RegExp(`${k}(?:sight|sense)\\s*(\\d+)`, "i")); if (m) f.senses[k] = +m[1]; });
   const lang = num(/\blanguages\s*:?\s*([^\n]+)/i); if (lang) f.lang = impCut(lang[1], 120);
   [["res", /damage resistances\s*:?\s*([^\n]+)/i], ["imm", /damage immunities\s*:?\s*([^\n]+)/i], ["vul", /damage vulnerabilities\s*:?\s*([^\n]+)/i], ["ci", /condition immunities\s*:?\s*([^\n]+)/i]].forEach(([k, re]) => { const m = plain.match(re); if (m) f[k] = impCut(m[1], 160); });
+  const budget=plain.match(/(?:can take|has)\s+(\d+|one|two|three|four|five)\s+legendary actions/i); if(budget)f.legN=+(budget[1])||({one:1,two:2,three:3,four:4,five:5}[budget[1].toLowerCase()]);
   f.needsStats = !(ac && hp && scores);
   if (!f.needsStats) {
     // "Name. What it does." lines, filed under the heading above them (Actions, Bonus Actions, Reactions, Legendary Actions; traits before any of those)
@@ -150,9 +151,10 @@ function loreMonster(L) {
     for (const raw of text.split("\n")) {
       const line = raw.trim(), head = line.replace(/^#+\s*|\*\*|__|:$/g, "").trim().toLowerCase();
       if (/^(actions?)$/.test(head)) { list = "actions"; continue; } if (/^bonus actions?$/.test(head)) { list = "bonus"; continue; }
-      if (/^reactions?$/.test(head)) { list = "reacts"; continue; } if (/^legendary actions?$/.test(head)) { list = "legend"; continue; }
+      if (/^reactions?$/.test(head)) { list = "reacts"; continue; } if (/^legendary actions?(?:\s*\([^)]*\))?$/.test(head)) { list = "legend"; const n=head.match(/(\d+)\s*(?:per|\/|actions)/); if(n)f.legN=+n[1]; continue; } if (/^lair actions?(?:\s*\([^)]*\))?$/.test(head)) { list = "lair"; continue; }
       const m = line.replace(/\*+|__/g, "").match(/^-?\s*([A-Z][^.\n]{1,58}?)\.\s+(.{3,})$/);
       if (!m || m[1].trim().split(/\s+/).length > 6 || /^(armou?r class|hit points|speed|str|dex|con|int|wis|cha|saving throws|skills|senses|languages|challenge|damage|condition)\b/i.test(m[1])) continue;
+      if(list==="legend"&&/^legendary action budget$/i.test(m[1].trim()))continue;
       f[list].push({ n: impCut(m[1].trim(), 60), t: impCut(m[2], 1000) });
     }
   }
@@ -167,10 +169,21 @@ function mwNpcPlace(x, places) {
     const txt = mwPlain(mwText(sec.text).split("\n")[0]).toLowerCase(); const h = places.find(p => txt.includes(p.toLowerCase())); if (h) return h; }
   return "";
 }
-/* Every monster an encounter's text might name: the Monster Manual (both rule sets), My monsters and the ones in this import. Longest names first. */
-function mwMonsterIndex(extra) {
-  const seen = new Map(), add = (n, cr, ac, hp) => { const k = String(n || "").toLowerCase(); if (k.length >= 3 && !seen.has(k)) seen.set(k, { n, cr: +cr || 0, ac: +ac || 12, hp: +hp || 10 }); };
-  [...MB.lib, ...(extra || [])].forEach(f => { try { const m = mbCompile(f, "x"); add(m.n, m.cr, m.ac, m.hp); } catch { } });
+/* Recognize creatures from this campaign's bestiary, Lore and the published catalog. */
+function mwMonsterIndex(camp) {
+  const seen = new Map(), add = (n, cr, ac, hp, mon) => {
+    const k = String(n || "").toLowerCase();
+    if (k.length >= 3 && !seen.has(k)) seen.set(k, { n, cr: +cr || 0, ac: +ac || 12, hp: +hp || 10, mon });
+  };
+  for (const b of camp?.bestiary || []) add(b.name, b.cr, b.stat?.[0], b.stat?.[1]);
+  for (const lore of camp?.lore || []) {
+    if (lore.type !== "monster") continue;
+    const f = loreMonster(lore);
+    if (f.needsStats) continue;
+    const mon = mbCompile(f);
+    mon.key = lore.id;
+    add(mon.n, mon.cr, mon.ac, mon.hp, mon);
+  }
   try { const d = dmData("monsterData"); ["2014", "2024"].forEach(ed => (d[ed] || []).forEach(m => add(m.n, m.cr, m.ac, m.hp))); } catch { }
   return [...seen.values()].sort((a, b) => b.n.length - a.n.length);
 }
@@ -193,10 +206,12 @@ function mwFoes(text, idx) {
 }
 function mwEncounter(l, camp, idx, from = "Imported from MythWeaver") {
   const text = [l.desc, ...l.sections.map(t => (t.t ? `${t.t}${t.dm ? " (DM only)" : ""}: ` : "") + t.x)].filter(Boolean).join("\n\n");
-  const foes = mwFoes([l.name, text].join("\n"), idx);
-  const e = newEncounter(null, l.name, camp.currentLevel || 1, foes.map(f => ({ name: f.n, stat: f.n, cr: f.cr, count: f.count, boss: false })),
+  const foes = mwFoes([l.name, text].join("\n"), idx).map(f => ({
+    ...f, name: f.n, stat: f.mon ? addCampaignCreature(camp, f.mon, "custom").name : f.n,
+  }));
+  const e = newEncounter(null, l.name, camp.currentLevel || 1, foes,
     { kind: "import", ...(l.mwId ? { mwId: l.mwId } : {}), notes: impCut(text, 4000) + `\n\n(${from}.${foes.length ? " Monsters were read from the text: check them." : " No monsters were found in its text: add them here."})` });
-  e.enemies.forEach(m => { const f = foes.find(x => x.n === m.stat); if (f) { m.ac = f.ac; m.hp = m.max = f.hp; } });
+  e.enemies.forEach(m => { const f = foes.find(x => x.stat === m.stat); if (f) { m.ac = f.ac; m.hp = m.max = f.hp; } });
   return e;
 }
 // a MythWeaver character -> a Draft for importBuild (its scores are starting scores, before the species bonus)

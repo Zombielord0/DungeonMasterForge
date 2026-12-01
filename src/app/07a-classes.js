@@ -5,7 +5,7 @@ const AB = ["str", "dex", "con", "int", "wis", "cha"];
 const AB_NAME = { str: "STR", dex: "DEX", con: "CON", int: "INT", wis: "WIS", cha: "CHA" };
 const SKILLS = { Acrobatics: "dex", "Animal Handling": "wis", Arcana: "int", Athletics: "str", Deception: "cha", History: "int", Insight: "wis", Intimidation: "cha", Investigation: "int", Medicine: "wis", Nature: "int", Perception: "wis", Performance: "cha", Persuasion: "cha", Religion: "int", "Sleight of Hand": "dex", Stealth: "dex", Survival: "wis" };
 const RACE_DATA = {
-  Dwarf: { asi: { con: 2 }, speed: 25, traits: ["Darkvision 60 ft", "Dwarven Resilience", "Stonecunning"] },
+  Dwarf: { asi: { con: 2 }, speed: 25, traits: ["Darkvision 60 ft", "Dwarven Resilience", "Dwarven Combat Training", "Dwarven Tool Proficiency", "Stonecunning"] },
   Elf: { asi: { dex: 2 }, speed: 30, traits: ["Darkvision 60 ft", "Keen Senses", "Fey Ancestry", "Trance"], skills: ["Perception"] },
   Halfling: { asi: { dex: 2 }, speed: 25, traits: ["Lucky", "Brave", "Halfling Nimbleness"] },
   Human: { asi: { str: 1, dex: 1, con: 1, int: 1, wis: 1, cha: 1 }, speed: 30, traits: ["Extra language"] },
@@ -65,25 +65,27 @@ const BG_DESC_2024 = {
   Soldier: "Trained for war, you know weapons, drills and the hardships of battle.", Wayfarer: "You grew up on the streets and roads, getting by on wits and luck."
 };
 // the backgrounds offered for a rule set: its own, plus homebrew that fits it
-const bgList = ed => [...Object.keys(BG_DATA[ed === "2014" ? "2014" : "2024"]), ...Object.keys(HB_BG).filter(n => { const x = HB_BG[n]; return !x.pend && (!x.ed || x.ed === "both" || x.ed === ed); })];
+const bgList = ed => [...Object.keys(BG_DATA[ed === "2014" ? "2014" : "2024"]), ...Object.keys(HB_BG).filter(n => { const x = HB_BG[n]; return !x.pend && !(x.book&&x.src==="tdcs"&&x.id==="book-tdcs_fate-touched") && (!x.ed || x.ed === "both" || x.ed === ed); })];
 // a background's rules for a rule set (built-in, or homebrew shaped the same way)
 function bgInfo(ed, name) {
   const B = BG_DATA[ed === "2014" ? "2014" : "2024"][name]; if (B) return B;
   const H = HB_BG[name];
   if (H) {
+    if(!hbEdOk(H,ed))return null;
     if (H.book && H.recoveryId && H.ed === "2014") {
       if (ed !== H.ed) return null;
       return {sk:H.skills, tools:H.tools, lang:H.lang, gear:H.gearItems.slice(), gp:H.gp, startingCoins:H.startingCoins, coverGuilds:H.coverGuilds, feature:H.feature, choices:H.choices, spellListExtensions:H.spellListExtensions||[], deferStartingEquipment:H.deferStartingEquipment===true, equipmentOrigin:JSON.stringify([ed,H.src,H.recoveryId]), hb:true};
     }
-    const revisedBook = ed === "2024" && H.book && H.ed === "2024";
-    return { sk: BACKGROUNDS[name] || [], tools: revisedBook ? H.tools || "" : "", lang: "",
-      gear: H.gear ? String(H.gear).split(/,\s*/).filter(Boolean) : [], gp: revisedBook ? +H.gp || 0 : 0,
-      feat: ed === "2024" && H.feat && featInfo("2024", H.feat) ? H.feat : "",
-      ab: revisedBook && H.ab?.length === 3 ? H.ab : null, hb: !revisedBook };
+    const legacy=legacySupplementBackground(ed,name),legacyKit=legacySupplementKit(ed,name);
+    const revisedBook = ed === "2024" && H.book && H.ed === "2024",eberronTool=revisedEberronBackgroundToolFix(ed,name);
+    return { sk: BACKGROUNDS[name] || [], tools: revisedBook ? eberronTool?.[0]||H.tools||"" : legacy?.tools?.join(", ")||"", lang: legacy?.fixedLang?.join(", ")||"",
+      gear: legacyKit?[...legacyKit.gear,...(legacyKit.pick||[]).map(([,label])=>label+" (choose)"),...(legacyKit.linked||[]).map(()=> "Equipment matching tool proficiency")]:H.gear ? [...(eberronTool?[eberronTool[1]]:[]),...String(H.gear).split(/,\s*/).filter(Boolean)] : [], gp: legacyKit?legacyKit.gp:revisedBook ? +H.gp || 0 : 0,
+      feat: ed === "2024" && H.feat && featInfo("2024", H.feat) ? H.feat : "", fnote:revisedBook?H.fnote||"":"", featChoice:revisedBook?H.featChoice||"": "",
+      ab: revisedBook && H.ab?.length === 3 ? H.ab : null, feature:legacySupplementFeature(ed,name), hb: !revisedBook };
   }
   const L = BG_DATA[ed === "2014" ? "2024" : "2014"][name]; return L ? { ...L, other: true } : null; // a background from the other rule set, on an older character
 }
-const bgSkills = (ed, name) => (bgInfo(ed, name) || {}).sk || BACKGROUNDS[name] || [];
+const bgSkills = (ed, name) => (bgInfo(ed, name) || {}).sk || (HB_BG[name]&&!hbEdOk(HB_BG[name],ed)?[]:BACKGROUNDS[name]) || [];
 const bgFeatLabel = B => B && B.feat ? `${B.feat}${B.fnote ? ` (${B.fnote})` : ""}` : "";
 // everything a background gives, as short lines
 function bgLines(ed, name) {
@@ -91,6 +93,7 @@ function bgLines(ed, name) {
   const L = [];
   if (ed === "2024" && B.ab) L.push(["Ability scores", `${B.ab.map(a => AB_FULL[a]).join(", ")}: +2 to one and +1 to another, or +1 to all three`]);
   if (ed === "2024" && B.feat) { const F = featInfo("2024", B.feat); L.push(["Origin feat", `${bgFeatLabel(B)}${F ? ` — ${F[3]}` : ""}`]); }
+  if(ed==="2024"&&["darkGift","optionalDarkGift"].includes(B.featChoice))L.push(["Background feat",B.featChoice==="optionalDarkGift"?"Keep "+B.feat+" or, with DM permission, choose one Ravenloft Dark Gift instead.":"Choose one Ravenloft Dark Gift with DM permission. Full benefit and drawback rules must be reviewed with the DM."]);
   L.push(["Skills", (B.sk || []).join(", ") || "—"]);
   if (B.tools) L.push(["Tools", B.tools]);
   if (B.lang) L.push(["Languages", B.lang]);
@@ -104,13 +107,25 @@ function bgLines(ed, name) {
 }
 const bgSummary = (ed, name) => bgLines(ed, name).map(([k, v]) => `${k}: ${v}.`).join(" ");
 // the 2024 background ability increase: +2 / +1 to the class's best of the three, or the player's choice
+// A shared allocator keeps the builder preview and generated character identical.
+function bgAbilityPlan(sc,ed,name,order,custom){
+  if(ed!=="2024")return null;
+  const B=bgInfo(ed,name),list=B?.ab?.length===3&&new Set(B.ab).size===3&&B.ab.every(a=>AB.includes(a))?B.ab:AB;
+  const eligible=[...new Set([...(order||[]),...AB])].filter(a=>list.includes(a));
+  const room=(a,n)=>eligible.includes(a)&&Number.isFinite(+sc[a])&&+sc[a]+n<=20;
+  const pair=(a,b)=>a!==b&&room(a,2)&&room(b,1)?{[a]:2,[b]:1}:null;
+  const triple=xs=>Array.isArray(xs)&&xs.length===3&&new Set(xs).size===3&&xs.every(a=>room(a,1))?Object.fromEntries(xs.map(a=>[a,1])):null;
+  if(custom?.tri){const chosen=triple(list.length===3?list:custom.triAbilities);if(chosen)return chosen;}
+  const explicit=pair(custom?.plus2,custom?.plus1);if(explicit)return explicit;
+  const first=[...new Set([custom?.plus2,...eligible])],second=[...new Set([custom?.plus1,...eligible])];
+  for(const a of first)for(const b of second){const plan=pair(a,b);if(plan)return plan;}
+  return triple(eligible.filter(a=>room(a,1)).slice(0,3));
+}
 function bgAbilityBonus(sc, ed, name, order, custom) {
-  const B = bgInfo(ed, name), list = B && B.ab ? B.ab : AB;
-  if (custom && custom.tri && B && B.ab) { B.ab.forEach(a => sc[a] += 1); return; }
-  const ok = a => a && list.includes(a);
-  if (custom && ok(custom.plus2)) { sc[custom.plus2] += 2; if (ok(custom.plus1) && custom.plus1 !== custom.plus2) sc[custom.plus1] += 1; return; }
-  const best = order.filter(a => list.includes(a));
-  sc[best[0]] += 2; if (best[1]) sc[best[1]] += 1;
+  const plan=bgAbilityPlan(sc,ed,name,order,custom);
+  if(!plan)return false;
+  for(const [a,n] of Object.entries(plan))sc[a]=+sc[a]+n;
+  return true;
 }
 Object.entries(BG_DATA["2024"]).forEach(([n, B]) => { if (!BACKGROUNDS[n]) BACKGROUNDS[n] = B.sk; });
 const ALL_SKILLS = Object.keys(SKILLS);
@@ -282,12 +297,12 @@ const FEAT_DESC = {
   "Darkvision 60 ft": "See 60 ft in dim light as if bright, and in darkness in shades of grey.",
   "Dwarven Resilience": "Advantage on saves against poison; resistance to poison damage.",
   Stonecunning: "Double proficiency on History checks about stonework.", "Keen Senses": "Proficiency in Perception.",
-  "Fey Ancestry": "Advantage against charm; magic can't put you to sleep.", Trance: "Meditate 4 hours instead of sleeping 8.",
+  "Fey Ancestry": "Roll saves against being charmed with advantage; magic cannot put you to sleep.", Trance: "Meditate for four hours in a semiconscious state instead of sleeping. Under the official 2014 Sage Advice clarification, this completes a long rest in four hours; all other long-rest requirements still apply. Confirm elapsed game time with the DM.",
   Lucky: "Reroll natural 1s on attacks, checks and saves.", Brave: "Advantage on saves against being frightened.",
-  "Halfling Nimbleness": "Move through the space of any larger creature.", "Extra language": "Speak, read and write one extra language of your choice.",
-  "Gnome Cunning": "Advantage on INT, WIS and CHA saves against magic.", "Skill Versatility": "Proficiency in two skills of your choice.",
-  "Relentless Endurance": "Drop to 1 HP instead of 0, once per long rest.", "Savage Attacks": "Roll an extra weapon die on melee critical hits.",
-  "Hellish Resistance": "Resistance to fire damage.", "Infernal Legacy": "Thaumaturgy cantrip; later Hellish Rebuke and Darkness."
+  "Halfling Nimbleness": "You may pass through a larger creature's occupied space. Apply normal movement costs and occupied-space restrictions; confirm the path with the DM.", "Extra language": "Speak, read and write one extra language of your choice.",
+  "Gnome Cunning": "Advantage on INT, WIS and CHA saves against magic.", "Skill Versatility": "Choose two distinct skill proficiencies in addition to your class and background training. The character sheet records these species-owned choices for new builds.",
+  "Relentless Endurance": "If damage reduces you to zero hit points without killing you outright, you may remain at 1 HP. After using this trait, finish a long rest before using it again.", "Savage Attacks": "Roll an extra weapon die on melee critical hits.",
+  "Hellish Resistance": "Resistance to fire damage.", "Infernal Legacy": "Know Thaumaturgy. From character level 3, cast Hellish Rebuke at spell level 2; from level 5, cast Darkness. Each leveled spell has one innate cast, recovered after a long rest. Charisma governs these spells."
 };
 const SUB_DESC = {
   "Path of the Berserker": "Frenzy grants a bonus-action attack every turn while raging, at the cost of exhaustion.",

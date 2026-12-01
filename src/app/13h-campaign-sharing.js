@@ -37,7 +37,7 @@ function characterSourceIssues(pc, rules) {
   const ed = edOf(pc), issues = ed === rules.edition ? [] : [ed + " rules"];
   const check = (name, src, hb) => { if (name && !sourceAllowed(rules, src, hb)) issues.push(name); };
   const species = PC_RACES[ed]?.[pc.race], background = HB_BG[pc.bg];
-  check(pc.race, species?.src, species?.hb);
+  check(speciesName(ed,pc.race), species?.src, species?.hb);
   const lineage = species?.subs?.[pc.sub];
   if (lineage?.src && lineage.src !== species?.src) check(pc.sub, lineage.src, false);
   check(pc.bg, background?.src, !!background);
@@ -55,7 +55,8 @@ function characterSourceIssues(pc, rules) {
     spLoad();
     for (const entry of pc.prepared) {
       const spell = SP.data[entry.ed || ed]?.find(s => s.n === entry.n);
-      if (spell) check(spell.n, spell.src, spell.hb);
+      const elementalEvilShapeWater=ed==="2014"&&pc.race===ELEMENTAL_EVIL_GENASI&&pc.sub==="Water Genasi"&&entry.bookGrant&&entry.n==="Shape Water";
+      if (spell) check(spell.n, elementalEvilShapeWater?"eepc":spell.src, spell.hb);
     }
   }
   for (const entry of pc.inv || []) {

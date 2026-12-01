@@ -41,7 +41,8 @@
    "dt": "Acid"
   },
   "Shape Water": {
-   "d": "You manipulate water in a 5-foot cube, choosing an effect such as moving it, changing its flow, forming simple shapes, changing its color or opacity, or freezing it if no creatures are in it. You can have up to two non-instantaneous effects active at once, and the spell cannot create water or freeze creatures.\n\nDamage: No direct damage. This spell's effects are control, utility, summoning, or defense rather than a damage roll."
+   "d": "Pick a visible portion of water no larger than a 5-foot cube within 30 feet. Choose one effect.\n\n- Move the water or redirect its flow by up to 5 feet. This happens immediately and cannot cause damage.\n- Form simple shapes in the water and animate them as you direct for an hour.\n- Change the color or opacity of the entire portion uniformly for an hour.\n- Freeze the water if it contains no creatures. It thaws after an hour.\n\nYou can maintain up to two effects that last an hour across your castings. Use an action to dismiss either of those effects early.",
+   "manualEffects": true
   },
   "Sword Burst": {
    "d": "You create a momentary circle of spectral blades around yourself. Each other creature within 5 feet must make a Dexterity save or take force damage. The damage increases at higher character levels.\n\nDamage: 1d6 force to each other creature within 5 feet that fails its Dexterity save. Cantrip scaling: 2d6 at character level 5, 3d6 at 11, 4d6 at 17.",

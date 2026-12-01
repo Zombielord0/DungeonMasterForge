@@ -456,6 +456,7 @@ function drawImageMap(cv, d, showGrid, o) {
     g.beginPath(); g.arc(X, Y, 10, 0, Math.PI * 2); g.fillStyle = "#2a2018"; g.fill(); g.strokeStyle = "#fdfaf2"; g.lineWidth = 1.5; g.stroke();
     g.fillStyle = "#fdfaf2"; g.font = "bold 11px Cinzel, Georgia, serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(r.num), X, Y + .5);
   });
+  bossDrawMarkers(g, o.bossMarkers);
   mapDrawTokens(g, o.tokens);
   if (fog) { g.fillStyle = player ? FOG_PLAYER : FOG_DM; g.beginPath(); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!fog[y * W + x]) g.rect(x * CS, y * CS, CS, CS); g.fill(); }
   g.restore();
@@ -492,6 +493,7 @@ function drawDungeon(cv, d, showGrid, o = {}) {
     if (st.dark) { g.strokeStyle = "#c9b48a"; g.lineWidth = 1; g.stroke(); }
     g.fillStyle = "#fdfaf2"; g.font = "bold 11px Cinzel, Georgia, serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(r.num), X, Y + .5);
   });
+  bossDrawMarkers(g, o.bossMarkers);
   mapDrawTokens(g, o.tokens); // under the fog, so tokens in fogged squares stay hidden from players
   if (fog) {
     g.fillStyle = player ? FOG_PLAYER : FOG_DM; g.beginPath();
@@ -515,6 +517,17 @@ function drawDungeon(cv, d, showGrid, o = {}) {
 // a map room's fight -> the campaign chosen under "Save to campaign" (and, while hosting, onto the TV)
 function mapRunBtn(i) { return `<div><button class="btn sm" type="button" data-runenc="${i}" style="margin-top:6px" title="Add this fight to the campaign chosen under Save to campaign. While the TV is on, it also reveals the room and shows the turn order.">⚔ Run this fight</button></div>`; }
 function curCampForMap() { return Store.get($("#mapCampaign").value) || null; }
+function selectMapCampaign(id) {
+  const select = $("#mapCampaign");
+  if (!Store.get(id) || select.value === id) return;
+  select.value = id;
+  mapCampaignChanged();
+}
+function mapCampaignChanged() {
+  if (HOST.enc && HOST.enc.cid !== curCampForMap()?.id) HOST.enc = null;
+  refreshHostedTokens();
+}
+$("#mapCampaign").addEventListener("change", mapCampaignChanged);
 function mapRunEncounter(i) {
   const d = currentMap, o = d && d.rooms[i]; if (!o || !o.enc) return;
   const c = curCampForMap(); if (!c) { toast("Create a campaign first (Campaign Tracker), then pick it under Save to campaign."); return; }
@@ -524,13 +537,13 @@ function mapRunEncounter(i) {
   const name = `${d.params.name} · Room ${o.num}: ${o.type || o.name || "Room"}`;
   let e = c.encounters.find(x => x.kind === "map" && x.room === o.num && x.name === name && x.status !== "Done"), added = false;
   if (!e) {
-    e = newEncounter(null, name, d.params.level || c.currentLevel || 1, groups, { kind: "map", room: o.num, notes: `From the map “${d.params.name}”, room ${o.num}.` });
+    e = newEncounter(null, name, d.params.level || c.currentLevel || 1, groups, { kind: "map", room: o.num, notes: `From the map “${d.params.name}”, room ${o.num}.` }, c);
     c.encounters.push(e); added = true;
   }
   /* started straight away: the monsters' initiative rolled, round 1, so the turn order is filled in */
   if (!e.enemies.some(m => m.init !== "" && m.init !== null)) {
     const group = {}, key = x => x.boss ? x.id : x.stat || x.name;
-    e.enemies.forEach(x => { if (e.groupInit && group[key(x)] !== undefined) { x.init = group[key(x)]; return; } x.init = group[key(x)] = 1 + Math.floor(Math.random() * 20) + foeInit(x.stat); });
+    e.enemies.forEach(x => { if (e.groupInit && group[key(x)] !== undefined) { x.init = group[key(x)]; return; } x.init = group[key(x)] = 1 + Math.floor(Math.random() * 20) + foeInit(x.stat, c, x.statEdition, x.statRef); });
     e.round = 1; e.status = "Active"; const order = encOrder(c, e).filter(x => !x.down); e.turn = order.length ? order[0].key : null; fightOnTurn(c, e, null, 0);
   }
   Store.save(c);
@@ -561,7 +574,15 @@ function readMapForm() {
   };
 }
 // open a map saved in a campaign; its saved fog (if any) replaces the copy kept on this computer
-function mapOpenSaved(m) {
+function mapOpenSaved(m, campaignId) {
+  if (campaignId) {
+    selectMapCampaign(campaignId);
+    // A saved map belongs to the campaign it was opened from, including
+    // when a campaign was imported under a new id.
+    if (m.tokens?.some(t => t.campaignId && t.campaignId !== campaignId)) {
+      m = { ...m, tokens: m.tokens.map(t => t.campaignId ? { ...t, campaignId } : t) };
+    }
+  }
   mapShowBuild(); /* the tab's mode (03e-map-modes.js): a map opened from a card, the Tracker or the World shows in Build */
   if (m.kind === "image") return imgOpenSaved(m);
   if (m.kind === "drawn") { medStop(); if (m.fog) fogStorePut(fogKey(m), m.fog, m.found || [], m.tokens); medOpen(m); return; }
@@ -599,17 +620,18 @@ $("#mapDownloadPlayer").addEventListener("click", () => {
   cv.toBlob(blob => saveFile(mapFileName() + "-players.png", blob), "image/png");
 });
 /* the map on screen as a saved entry (generated: its settings; imported: imgRecord, no picture), with its fog and tokens */
-function mapEntryNow() {
+function mapEntryNow(c = curCampForMap()) {
   if (!currentMap) return null;
   const rec = currentMap.kind === "image" ? imgRecord(currentMap) : currentMap.kind === "drawn" ? drawnRecord(currentMap) : { ...currentMap.params };
   const fogPart = HOST.fog && HOST.key === fogKey(rec) ? { fog: fogEncode(HOST.fog), found: [...HOST.found], tokens: HOST.tokens } : (e => e ? { fog: e.f, found: e.s || [], tokens: e.k } : {})(fogStoreRead()[fogKey(rec)]);
+  if (fogPart.tokens) fogPart.tokens = mapCampaignTokens(fogPart.tokens, c);
   return { ...rec, id: uid("m"), saved: Date.now(), ...fogPart };
 }
 $("#mapSave").addEventListener("click", () => {
   const id = $("#mapCampaign").value; const c = Store.get(id);
   if (!c || !currentMap) { toast("Create a campaign first"); return; }
   c.maps = c.maps || [];
-  c.maps.unshift(mapEntryNow());
+  c.maps.unshift(mapEntryNow(c));
   Store.save(c); toast(`Map saved to “${c.name}”`); if (activeId === id) renderTracker();
 });
 /* World places: which place the map on screen belongs to (set when it's opened from the World tab) */
@@ -818,7 +840,8 @@ function drawMapDM() {
   // draw at the size it's shown, so zooming in stays sharp
   const shown = Math.max(300, ($("#mapWrap").clientWidth - 20) * MAPUI.zoom) * (window.devicePixelRatio || 1);
   const scale = Math.min(4, Math.max(1, Math.ceil((shown / (d.W * CS)) * 4) / 4));
-  drawDungeon(cv, d, $("#mapGrid").checked, { fog: HOST.on ? HOST.fog : null, found: HOST.found, scale, tokens: HOST.on ? tokenView() : [] });
+  const f=hostEnc();
+  drawDungeon(cv, d, $("#mapGrid").checked, { fog: HOST.on ? HOST.fog : null, found: HOST.found, scale, tokens: HOST.on ? tokenView() : [], bossMarkers:bossMapMarkers(d,f?.e,false) });
   mapOverlayDraw(); fogKeyButtons();
 }
 /* ---- reading the map: hover a room <-> its key entry, click to jump, zoom and drag ---- */
@@ -914,9 +937,9 @@ function hostFrameCanvas() {
     cv = atlasTvCanvas();
     if (cv) { const f = hostEnc(); if (f) tvDrawInitStrip(cv, tvInitRows(f.c, f.e, { conds: true }), f.e.round); return cv; }
   }
-  if (currentMap) { cv = document.createElement("canvas"); drawDungeon(cv, currentMap, $("#mapGrid").checked, { player: true, fog: HOST.fog, found: HOST.found, numbers: HOST.numbers, scale: 2, tokens: tokenView() }); }
   const f = hostEnc();
-  if (f) { const rows = tvInitRows(f.c, f.e, { conds: true }); if (cv) tvDrawInitStrip(cv, rows, f.e.round); else cv = tvInitBoard(rows, f.e.round); }
+  if (currentMap) { cv = document.createElement("canvas"); drawDungeon(cv, currentMap, $("#mapGrid").checked, { player: true, fog: HOST.fog, found: HOST.found, numbers: HOST.numbers, scale: 2, tokens: tokenView(), bossMarkers:bossMapMarkers(currentMap,f?.e,true) }); }
+  if (f) { const rows = tvInitRows(f.c, f.e, { conds: true }); if (cv) tvDrawInitStrip(cv, rows, f.e.round); else cv = tvInitBoard(rows, f.e.round); bossDrawClocks(cv,f.e); }
   if (!cv) { cv = document.createElement("canvas"); cv.width = 1920; cv.height = 1080; const g = cv.getContext("2d"); g.fillStyle = "#0b0a09"; g.fillRect(0, 0, 1920, 1080); } // nothing to show yet: a dark screen
   return cv;
 }
@@ -926,10 +949,13 @@ function hostEnc() { if (!HOST.enc) return null; const c = Store.get(HOST.enc.ci
    o.conds (the TV only, owner 2026-11-25): each creature's condition names too, from the fight window;
    players' phones (turnsNow) don't get them. A foe's free-text note is never shown. */
 function tvInitRows(c, e, o = {}) {
-  return encOrder(c, e).map(row => {
+  // Shared-turn companions are displayed with the owner without adding an initiative step.
+  const rows=encOrder(c,e).flatMap(row=>row.foe?[row]:[row,...e.enemies.filter(m=>m.summoned?.duringOwner&&encounterAllyOwner(m)===row.key&&encounterCreaturePresent(m,e,c))
+    .map(m=>({key:m.id,name:m.name,foe:true,ally:true,ownerTurn:row.key}))]);
+  return rows.map(row => {
     const m = row.foe ? e.enemies.find(x => x.id === row.key) : null;
     const state = !m ? "" : m.hp <= 0 ? "Down" : m.hp <= m.max / 2 ? "Bloodied" : "";
-    const r = { name: row.name, foe: !!row.foe && !row.ally, cur: e.turn === row.key, state };
+    const r = { name: row.name, foe: !!row.foe && !row.ally, cur: e.turn === row.key || !!row.ownerTurn && e.turn === row.ownerTurn, state };
     if (o.conds) {
       const pt = !row.foe ? (c.party || []).find(p => p.id === row.key) : null, pc = pt && pt.pcId ? PCS.roster.find(x => x.id === pt.pcId) : null;
       const ks = m ? (m.conds || []).map(cd => cd.k) : [...((e.pcConds || {})[row.key] || []).map(cd => cd.k), ...(pc ? CONDS.filter(([k]) => condOn(pc, k)).map(([k]) => k) : [])];
@@ -999,28 +1025,56 @@ function handoutWriting(title, text) {
 function handoutShow(cv) { HOST.handout = cv; HOST.show = "handout"; handoutUI(); hostSend(); }
 function handoutUI() { $("#handoutBack").hidden = HOST.show !== "handout" && HOST.show !== "atlas"; hostStatus(); }
 /* ---- tokens ---- */
+function mapCampaignTokens(tokens = HOST.tokens, c = curCampForMap()) {
+  const campaignId = c?.id || null, party = c?.party || [];
+  return tokens.filter(t => {
+    if (t.campaignId === undefined) {
+      // Older tokens had no campaign id. Only show them where their name matches
+      // an entry in the selected campaign, or on a map with no campaign selected.
+      if (!c) return true;
+      const matches = entry => entry.name === t.name || entry.name === tokBase(t.name);
+      if (t.kind === "pc") return party.some(matches);
+      if (t.kind === "npc") return c.npcs?.some(matches);
+      return c.bestiary?.some(matches) || c.encounters?.some(e => e.enemies?.some(matches));
+    }
+    if (t.campaignId !== campaignId) return false;
+    if (t.partyId) return party.some(p => p.id === t.partyId);
+    if (t.encounterId) { const e=findEnc(c,t.encounterId);return !!e?.enemies.some(m=>m.id===t.foeId&&encounterCreaturePresent(m,e,c)); }
+    return true;
+  });
+}
+function refreshHostedTokens() {
+  tokListRender();
+  if (HOST.on) { drawMapDM(); hostSend(); }
+}
 function tokenView() { // tokens with the fight-on-TV state (Bloodied/Down) for monsters
-  const f = hostEnc(), st = {}; if (f) f.e.enemies.forEach(m => { st[m.name] = m.hp <= 0 ? "Down" : m.hp <= m.max / 2 ? "Bloodied" : ""; }); // same words as the TV's turn order, never HP
-  return HOST.tokens.map(t => ({ ...t, state: t.kind === "foe" ? st[t.name] || st[tokBase(t.name)] || "" : "" })); /* a numbered "Goblin 2" still matches the enemy "Goblin" */
+  const f = hostEnc(), enemies = f?.e.enemies || [];
+  return mapCampaignTokens().map(t => {
+    const foe = t.kind !== "foe" ? null : t.foeId
+      ? (t.encounterId === f?.e.id && enemies.find(m => m.id === t.foeId))
+      : enemies.find(m => m.name === t.name) || enemies.find(m => m.name === tokBase(t.name));
+    const state = !foe ? "" : foe.hp <= 0 ? "Down" : foe.hp <= foe.max / 2 ? "Bloodied" : "";
+    return { ...t, state };
+  });
 }
 function tokFree(tx, ty) { // the nearest floor square to (tx,ty) without a token
-  const d = currentMap, seen = new Set([ty * d.W + tx]), q = [[tx, ty]];
+  const d = currentMap, seen = new Set([ty * d.W + tx]), q = [[tx, ty]], tokens = mapCampaignTokens();
   while (q.length) {
     const [x, y] = q.shift(), k = y * d.W + x;
-    if (d.grid[k] > 0 && !HOST.tokens.some(t => t.x === x && t.y === y) && !d.rooms.some(r => r.cx === x && r.cy === y)) return [x, y];
+    if (d.grid[k] > 0 && !tokens.some(t => t.x === x && t.y === y) && !d.rooms.some(r => r.cx === x && r.cy === y)) return [x, y];
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, j = ny * d.W + nx; if (nx >= 0 && ny >= 0 && nx < d.W && ny < d.H && !seen.has(j)) { seen.add(j); q.push([nx, ny]); } }
   }
   return [tx, ty];
 }
-function tokAdd(name, kind, room) {
+function tokAdd(name, kind, room, source = {}) {
   const d = currentMap; if (!d || !name) return;
   const o = (room && d.rooms.find(r => r.num === room)) || d.rooms[0], [x, y] = o ? tokFree(o.cx, o.cy) : tokFree(d.W >> 1, d.H >> 1);
-  HOST.tokens.push({ id: uid("t"), name: tokName(String(name).slice(0, 36)), kind, x, y });
+  HOST.tokens.push({ id: uid("t"), name: tokName(String(name).slice(0, 36)), kind, x, y, campaignId: curCampForMap()?.id || null, ...source });
 }
 /* a name already on the map gets numbered: the first "Goblin" becomes "Goblin 1", the next is "Goblin 2" (2026-11-24) */
 const tokBase = n => String(n).replace(/ \d+$/, "");
 function tokName(base) {
-  const re = new RegExp("^" + base.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?: (\\d+))?$"), same = HOST.tokens.filter(t => re.test(t.name));
+  const re = new RegExp("^" + base.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?: (\\d+))?$"), same = mapCampaignTokens().filter(t => re.test(t.name));
   if (!same.length) return base;
   const plain = same.find(t => t.name === base); if (plain) plain.name = base + " 1";
   const top = Math.max(1, ...same.map(t => +(t.name.match(re) || [])[1] || 1));
@@ -1028,19 +1082,22 @@ function tokName(base) {
 }
 function tokListRender() {
   const el = $("#tokList"); if (!el) return;
-  el.innerHTML = HOST.tokens.map(t => `<span class="tok-chip"><i style="background:${TOKEN_COLORS[t.kind]}"></i>${esc(t.name)}<button type="button" data-tokdel="${t.id}" title="Remove ${esc(t.name)}" aria-label="Remove ${esc(t.name)}">✕</button></span>`).join("");
+  el.innerHTML = mapCampaignTokens().map(t => `<span class="tok-chip"><i style="background:${TOKEN_COLORS[t.kind]}"></i>${esc(t.name)}<button type="button" data-tokdel="${esc(t.id)}" title="Remove ${esc(t.name)}" aria-label="Remove ${esc(t.name)}">✕</button></span>`).join("");
 }
 function tokChanged() { tokListRender(); fogChanged(); }
 $("#tokParty").addEventListener("click", () => {
-  const c = curCampForMap(), names = c && c.party && c.party.length ? c.party.map(p => p.name).filter(Boolean) : PCS.roster.map(p => p.name);
-  const add = names.filter(n => !HOST.tokens.some(t => t.name === n || tokBase(t.name) === n));
-  if (!add.length) { toast(names.length ? "The party's tokens are already on the map." : "No heroes yet: add them to the campaign's Party, or save characters on the Characters tab."); return; }
-  add.forEach(n => tokAdd(n, "pc")); tokChanged();
+  const c = curCampForMap();
+  if (!c) { toast("Choose a campaign under Save to campaign."); return; }
+  const party = (c.party || []).filter(p => p.name), tokens = mapCampaignTokens();
+  const add = party.filter(p => !tokens.some(t => t.kind === "pc" && (t.partyId ? t.partyId === p.id : t.campaignId === undefined && (t.name === p.name || tokBase(t.name) === p.name))));
+  if (!add.length) { toast(party.length ? "The party's tokens are already on the map." : "Add heroes to this campaign's party first."); return; }
+  add.forEach(p => tokAdd(p.name, "pc", null, { partyId: p.id })); tokChanged();
 });
 $("#tokFight").addEventListener("click", () => {
   const f = hostEnc(); if (!f) { toast("Put a fight on the TV first: 📺 Show on TV in Encounters, or ⚔ Run this fight in the Room Key."); return; }
-  const add = [...new Set(f.e.enemies.map(m => m.name))].filter(n => !HOST.tokens.some(t => t.name === n || tokBase(t.name) === n));
-  add.forEach(n => tokAdd(n, "foe", f.e.room)); tokChanged();
+  const tokens = mapCampaignTokens();
+  const add = f.e.enemies.filter(m => encounterCreaturePresent(m, f.e, f.c) && !tokens.some(t => t.kind === "foe" && (t.foeId ? t.foeId === m.id : t.name === m.name || tokBase(t.name) === m.name)));
+  add.forEach(m => tokAdd(m.name, "foe", f.e.room, { encounterId: f.e.id, foeId: m.id })); tokChanged();
 });
 $("#tokAdd").addEventListener("click", () => { const n = $("#tokName").value.trim(); if (!n) { toast("Type a name for the token"); return; } tokAdd(n, $("#tokKind").value); $("#tokName").value = ""; tokChanged(); });
 $("#tokList").addEventListener("click", e => { const b = e.target.closest("[data-tokdel]"); if (!b) return; HOST.tokens = HOST.tokens.filter(t => t.id !== b.dataset.tokdel); tokChanged(); });
@@ -1109,7 +1166,7 @@ $("#mapCanvas").addEventListener("pointerdown", e => {
     fogSnap(); const k = dr.x + "," + dr.y; HOST.found.has(k) ? HOST.found.delete(k) : HOST.found.add(k); fogChanged();
     toast(HOST.found.has(k) ? "Secret door found: now shown on the TV" : "Secret door hidden again");
   } else if (t === "token") {
-    const tk = HOST.tokens.find(k => k.x === c.x && k.y === c.y); if (!tk) { toast("Press on a token and drag it. Add tokens under Tokens below."); return; }
+    const tk = mapCampaignTokens().find(k => k.x === c.x && k.y === c.y); if (!tk) { toast("Press on a token and drag it. Add tokens under Tokens below."); return; }
     HOST.tokDrag = tk; e.target.setPointerCapture(e.pointerId);
   } else {
     fogSnap(); fogDrag = { t, v, x: c.x, y: c.y, cx: c.x, cy: c.y }; e.target.setPointerCapture(e.pointerId);
@@ -1117,7 +1174,7 @@ $("#mapCanvas").addEventListener("pointerdown", e => {
   }
 });
 $("#mapCanvas").addEventListener("pointermove", e => {
-  if (HOST.tokDrag) { const c = canvasCell(e), k = HOST.tokDrag; if (c && c.inGrid && (c.x !== k.x || c.y !== k.y) && !HOST.tokens.some(o => o !== k && o.x === c.x && o.y === c.y)) { k.x = c.x; k.y = c.y; drawMapDM(); } return; }
+  if (HOST.tokDrag) { const c = canvasCell(e), k = HOST.tokDrag; if (c && c.inGrid && (c.x !== k.x || c.y !== k.y) && !mapCampaignTokens().some(o => o !== k && o.x === c.x && o.y === c.y)) { k.x = c.x; k.y = c.y; drawMapDM(); } return; }
   if (!fogDrag) return; const c = canvasCell(e); if (!c) return;
   const x = Math.max(0, Math.min(currentMap.W - 1, c.x)), y = Math.max(0, Math.min(currentMap.H - 1, c.y));
   if (x === fogDrag.cx && y === fogDrag.cy) return; fogDrag.cx = x; fogDrag.cy = y;

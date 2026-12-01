@@ -23,11 +23,14 @@ const W = "#fightWin";
     const p = await ctx.newPage(), errs = []; p.on("pageerror", e => errs.push(e.message));
     await p.goto(URL + "#tracker"); await p.waitForFunction(() => typeof renderTracker === "function");
     const ids = await p.evaluate(() => {
-      const pc = generateCharacter({ seed: "fight1", name: "Mira", cls: "Cleric", level: 5, ed: "2014" }); pcEnsure(pc); PCS.roster = [pc]; pcPersist();
+      const pc = pcEnsure(generateCharacter({ seed: "fight1", name: "Mira", cls: "Cleric", level: 5, ed: "2014" }));
+      pc.hpCur = pc.hp - 3; pc.hpTemp = 2;
+      pc.prepared.push({ n: "Hold Person", l: 2, ed: "2014" });
+      PCS.roster = [pc]; pcPersist();
       const c = blankCampaign("Ashfall"); c.party = [{ id: "pt1", name: "Mira", pcId: pc.id }];
       const e = newEncounter(null, "Goblin ambush", 3, [{ name: "Goblin", stat: "Goblin", cr: monCR("Goblin"), count: 2, boss: false }]);
       c.encounters = [e]; Store.save(c); activeId = c.id; subTab = "encounters"; renderTracker();
-      return { eid: e.id, g1: e.enemies[0].id, g2: e.enemies[1].id, pcId: pc.id, dc: pc.spell && pc.spell.dc };
+      return { eid: e.id, g1: e.enemies[0].id, g2: e.enemies[1].id, pcId: pc.id, hp: pc.hp, dc: pc.spell.dc, save: sgn(pcSaveBonus(pc, "wis")), attack: pc.attacks[0].name };
     });
     const foe = n => `foe:${n === 1 ? ids.g1 : ids.g2}`;
     const st = fn => p.evaluate(fn, ids);
@@ -39,6 +42,31 @@ const W = "#fightWin";
     await p.click(`${W} [data-ea="roll"]`); await p.waitForTimeout(300);
     const order = await p.evaluate(s => [...document.querySelectorAll(`${s} [data-fsel]`)].map(r => r.dataset.fsel), W);
     check("the turn order lists the goblins and Mira", order.length === 3 && order.includes("pc:pt1"), order.join());
+
+    await p.click(`${W} [data-fsel="pc:pt1"]`);
+    const hero = p.locator("#fightDetails .fight-character");
+    const details = await hero.innerText();
+    check("selecting Mira shows her current HP, saves, attacks and prepared spells in the fight",
+      details.includes(`HP ${ids.hp - 3}/${ids.hp} (+2 temp)`) && details.includes(ids.attack) &&
+      details.includes(`Spell save DC ${ids.dc}`) && details.includes("Hold Person") &&
+      (await hero.locator(".ab").nth(4).locator(".sv").innerText()) === `Save ${ids.save}`, details);
+    await p.click(`${W} [data-fsel="${foe(1)}"]`);
+    check("selecting a Goblin still opens its enemy stat block", await p.locator("#fightDetails .statblock .sb-name").innerText() === "Goblin");
+    await p.click(`${W} [data-fsel="pc:pt1"]`);
+    const beforeSheet = await enc();
+    await p.fill("#fcDC", "17");
+    await p.click("#fightDetails [data-fsheet]");
+    const sheet = p.locator('#view-roster.active #rosterMain [data-rf="name"]');
+    check("Run Fight opens the visible editable sheet for the selected hero",
+      await sheet.isVisible() && await sheet.inputValue() === "Mira" && !await p.locator(W).isVisible());
+    await p.fill('#rosterMain [data-rf="hpCur"]', String(ids.hp - 6));
+    await p.click("#fightSheetReturn");
+    const afterSheet = await enc();
+    check("returning from the sheet keeps the encounter, turn, selected hero and condition draft",
+      await hero.isVisible() && await p.locator(`${W} [data-fsel="pc:pt1"]`).getAttribute("aria-pressed") === "true" &&
+      await p.locator("#fcDC").inputValue() === "17" && await p.evaluate(() => location.hash === "#tracker") &&
+      afterSheet.id === beforeSheet.id && afterSheet.round === beforeSheet.round && afterSheet.turn === beforeSheet.turn);
+    check("HP edits on the full sheet show in the fight", (await hero.innerText()).includes(`HP ${ids.hp - 6}/${ids.hp}`));
 
     // quick conditions
     await p.selectOption(`${W} select[data-fqk="${foe(2)}"]`, "prone"); await p.waitForTimeout(250);
@@ -81,6 +109,67 @@ const W = "#fightWin";
     await p.waitForTimeout(250);
     check("when Mira's concentration ends on her sheet, Goblin 1 is freed", !(await enc()).enemies[0].conds.some(x => x.k === "paralyzed"));
 
+    // Each separate damage event must remain pending until its own save is resolved.
+    await st(i => {
+      const pc=PCS.roster.find(x=>x.id===i.pcId);
+      concStart(pc,"Bless");
+      pcDamaged(pc,30,false);
+      pcDamaged(pc,8,false);
+      pcDamaged(pc,8,false);
+      pcPersist();fightRender();
+    });
+    const queued=await st(i=>pendingConcentrationChecks(PCS.roster.find(x=>x.id===i.pcId)));
+    check("three separate damage events preserve their DCs and unique IDs",
+      queued.map(x=>x.dc).join(",")==="15,10,10"&&new Set(queued.map(x=>x.id)).size===3,JSON.stringify(queued));
+    check("fight shows the first pending concentration save", (await enc()).prompts.some(x=>x.type==="pcconc"&&x.checkId===queued[0].id&&x.dc===15));
+    await p.click(`${W} [data-fp="ok"]`);await p.waitForTimeout(200);
+    check("keeping concentration advances to the next check", (await enc()).prompts.some(x=>x.type==="pcconc"&&x.checkId===queued[1].id&&x.dc===10));
+    await p.click(`${W} [data-ea="undo"]`);await p.waitForTimeout(250);
+    check("undo a successful concentration save restores all three checks and the original prompt",
+      await st(i=>pendingConcentrationChecks(PCS.roster.find(x=>x.id===i.pcId)).length)===3 &&
+      (await enc()).prompts.some(x=>x.type==="pcconc"&&x.checkId===queued[0].id&&x.dc===15));
+    await p.click(`${W} [data-fp="ok"]`);await p.waitForTimeout(200);
+    await st(i=>{
+      const pc=PCS.roster.find(x=>x.id===i.pcId);
+      resolveConcentrationCheck(pc,pendingConcentrationChecks(pc)[0].id,true);
+      pcPersist();fightRender();
+    });
+    check("a sheet-side resolution replaces the stale fight prompt with the third check",
+      (await enc()).prompts.some(x=>x.type==="pcconc"&&x.checkId===queued[2].id));
+    await p.click(`${W} [data-fp="fail"]`);await p.waitForTimeout(200);
+    check("a failed check clears concentration and the queue",
+      await st(i=>{const pc=PCS.roster.find(x=>x.id===i.pcId);return !pc.conc&&!pc.concCheck&&!pendingConcentrationChecks(pc).length;})&&!(await enc()).prompts.some(x=>x.type==="pcconc"));
+    await p.click(`${W} [data-ea="undo"]`);await p.waitForTimeout(250);
+    check("undo a failed concentration save restores the spell and its outstanding check",
+      await p.evaluate(({pcId,expected})=>{const pc=PCS.roster.find(x=>x.id===pcId);return pc.conc?.spell==="Bless"&&pendingConcentrationChecks(pc)[0]?.id===expected;},{pcId:ids.pcId,expected:queued[2].id}) &&
+      (await enc()).prompts.some(x=>x.type==="pcconc"&&x.checkId===queued[2].id));
+    await p.click(`${W} [data-fp="fail"]`);await p.waitForTimeout(200);
+    // A new spell on the sheet must not be overwritten by undoing the previous failure.
+    await st(i=>{const pc=PCS.roster.find(x=>x.id===i.pcId);concStart(pc,"Detect Magic");pcPersist();fightRender();});
+    await p.click(`${W} [data-ea="undo"]`);await p.waitForTimeout(250);
+    check("undo refuses to overwrite a later concentration spell",
+      await st(i=>PCS.roster.find(x=>x.id===i.pcId).conc?.spell)==="Detect Magic" &&
+      !(await enc()).combatHistory[0].undone);
+    await st(i=>{
+      const pc=PCS.roster.find(x=>x.id===i.pcId);
+      concStart(pc,"Bless");pcDamaged(pc,30,false);pcPersist();fightRender();
+      concStart(pc,"Bless");pcPersist();fightRender();
+    });
+    check("recasting clears unresolved saves for the previous concentration",!(await enc()).prompts.some(x=>x.type==="pcconc"));
+
+    // Undo a failed save for a spell with a tracked encounter target.
+    await p.click(`${W} [data-fsel="${foe(1)}"]`);
+    await p.selectOption("#fcCaster","pc:pt1");await p.fill("#fcSpell","Hold Person");await p.dispatchEvent("#fcSpell","change");await p.click("#fcAdd");await p.waitForTimeout(200);
+    const linked=await enc(), linkedCast=linked.enemies[0].conds.find(x=>x.k==="paralyzed")?.castId;
+    await st(i=>{const pc=PCS.roster.find(x=>x.id===i.pcId);pcDamaged(pc,8,false);pcPersist();fightRender();});
+    await p.click(`${W} [data-fp="fail"]`);await p.waitForTimeout(200);
+    check("losing concentration removes the tracked target condition",!!linkedCast&&!(await enc()).casts[linkedCast]&&!(await enc()).enemies[0].conds.some(x=>x.castId===linkedCast));
+    await p.click(`${W} [data-ea="undo"]`);await p.waitForTimeout(250);
+    const restored=await enc();
+    check("undo restores the linked cast, target condition and sheet concentration",
+      !!restored.casts[linkedCast]&&restored.enemies[0].conds.some(x=>x.castId===linkedCast)&&await st(i=>{const pc=PCS.roster.find(x=>x.id===i.pcId);return pc.conc?.spell==="Hold Person"&&pc.concCheck===10;}));
+    await st(i=>{const pc=PCS.roster.find(x=>x.id===i.pcId);delete pc.conc;delete pc.concCheck;pcPersist();fightRender();});
+
     // a foe concentrating: damage asks for a save, Lost ends its spell on Mira
     await p.click(`${W} [data-fsel="pc:pt1"]`);
     await p.selectOption("#fcCaster", foe(2)); await p.fill("#fcSpell", "Hold Person"); await p.dispatchEvent("#fcSpell", "change");
@@ -91,6 +180,34 @@ const W = "#fightWin";
     check("damage to a concentrating foe asks for a CON save DC 10", /Goblin 2/.test(crem) && /Concentration/i.test(crem) && /DC\s*10/.test(crem), crem);
     await p.click(`${W} [data-fp="fail"]`); await p.waitForTimeout(300);
     check("Lost ends Hold Person: Mira is free and Goblin 2 stops concentrating", !(await enc()).enemies[1].conc && await st(i => !PCS.roster.find(x => x.id === i.pcId).conds.paralyzed));
+
+    // Incapacitation ends concentration, including linked effects; undo restores both.
+    await p.click(`${W} [data-fsel="${foe(1)}"]`);
+    await p.selectOption("#fcCaster","pc:pt1"); await p.fill("#fcSpell","Hold Person"); await p.dispatchEvent("#fcSpell","change");
+    await p.click("#fcAdd"); await p.waitForTimeout(200);
+    await st(i=>{const pc=PCS.roster.find(x=>x.id===i.pcId);enqueueConcentrationCheck(pc,10);pcPersist();fightRender();});
+    await p.selectOption(`${W} select[data-fqk="pc:pt1"]`,"stunned"); await p.waitForTimeout(200);
+    check("stunning a concentrating hero ends the cast, linked condition and pending save",
+      !(await enc()).enemies[0].conds.some(x=>x.k==="paralyzed") &&
+      !(await enc()).prompts.some(x=>x.type==="pcconc") &&
+      await st(i=>{const pc=PCS.roster.find(x=>x.id===i.pcId);return !pc.conc&&pc.conds.stunned;}));
+    await p.click(`${W} [data-ea="undo"]`); await p.waitForTimeout(200);
+    check("undo of stunning restores concentration, condition and pending save",
+      (await enc()).enemies[0].conds.some(x=>x.k==="paralyzed") &&
+      (await enc()).prompts.some(x=>x.type==="pcconc") &&
+      await st(i=>{const pc=PCS.roster.find(x=>x.id===i.pcId);return pc.conc?.spell==="Hold Person"&&pc.concCheck===10&&!pc.conds.stunned;}));
+    await st(i=>{const pc=PCS.roster.find(x=>x.id===i.pcId);delete pc.conc;delete pc.concCheck;pcPersist();fightRender();});
+    await p.click(`${W} [data-fsel="pc:pt1"]`);
+    await p.selectOption("#fcCaster",foe(2)); await p.fill("#fcSpell","Hold Person"); await p.dispatchEvent("#fcSpell","change");
+    await p.click("#fcAdd"); await p.waitForTimeout(200);
+    await p.selectOption(`${W} select[data-fqk="${foe(2)}"]`,"incapacitated"); await p.waitForTimeout(200);
+    check("incapacitating a foe clears its concentration and frees its target",
+      !(await enc()).enemies[1].conc && await st(i=>!PCS.roster.find(x=>x.id===i.pcId).conds.paralyzed));
+    await p.click(`${W} [data-ea="undo"]`); await p.waitForTimeout(200);
+    check("undo of foe incapacitation restores the cast and linked PC condition",
+      !!(await enc()).enemies[1].conc && await st(i=>!!PCS.roster.find(x=>x.id===i.pcId).conds.paralyzed));
+    await p.selectOption(`${W} select[data-fqk="${foe(2)}"]`,"incapacitated"); await p.waitForTimeout(200);
+    await p.click(`${W} [data-frm][data-fwho="${foe(2)}"]`); await p.waitForTimeout(200);
 
     // rounds run out
     await p.click(`${W} [data-fsel="${foe(1)}"]`);
@@ -110,6 +227,10 @@ const W = "#fightWin";
     check("names show as text, never as HTML", await p.evaluate(s => window.__x === undefined && !document.querySelector(`${s} img[src="x"]`), W));
     /* code review (2026-11-25): a hero with no saved sheet can still concentrate */
     await st(i => { const c = curCamp(); c.party.push({ id: "pt9", name: "Nobody" }); Store.save(c); fightRender(); });
+    await p.click(`${W} [data-fsel="pc:pt9"]`);
+    check("an unlinked party member can be selected and still has condition controls",
+      /has no saved character sheet/.test(await p.innerText("#fightDetails")) &&
+      await p.locator("#fcAdd").isVisible() && !await p.locator("#fightDetails [data-fsheet]").count());
     await p.click(`${W} [data-fsel="${foe(2)}"]`);
     await p.selectOption("#fcCaster", "pc:pt9"); await p.fill("#fcSpell", "Hold Person"); await p.dispatchEvent("#fcSpell", "change"); await p.fill("#fcDC", "12");
     await p.click("#fcAdd"); await p.waitForTimeout(300); await st(() => fightRender()); await p.waitForTimeout(200);
@@ -138,6 +259,132 @@ const W = "#fightWin";
     check("death-save counters show as numbers in the fight window, never as HTML", await p.evaluate(s => !document.querySelector("#fightInj, #fightInj2") && /Dying 0✓ 0✗/.test(document.querySelector(s).textContent), W));
     await p.click(`${W} [data-fclose]`); await p.waitForTimeout(200);
     check("✕ Close goes back to the Tracker", await p.evaluate(s => !document.querySelector(s), W));
+
+    const raven=await p.evaluate(()=>{
+      const pc=pcEnsure(generateCharacter({seed:"RAVEN-FIGHT",ed:"2014",race:"Elf",sub:"Shadar-kai",level:3,cls:"Fighter",bg:"Sage"}));
+      PCS.roster.push(pc);
+      const c=blankCampaign("Raven Queen test");
+      c.party=[{id:"shadar",pcId:pc.id}];
+      const e=newEncounter(null,"Raven Queen test",1,[{name:"Goblin",stat:"Goblin",cr:monCR("Goblin"),count:1}]);
+      e.status="Active";
+      e.round=1;
+      e.turn="shadar";
+      e.pcInit={shadar:19};
+      e.enemies[0].init=10;
+      c.encounters=[e];
+      Store.save(c);
+      activeId=c.id;
+      actRun(pc,RAVEN_QUEEN_BLESSING,"confirm");
+      const target="pc:"+pc.id, hp=pc.hp;
+      actApply(target,7,"damage",{rolledDamage:true});
+      const resisted=hp-pc.hpCur;
+      actApply(target,2,"damage");
+      const entered=hp-pc.hpCur-resisted;
+      fightOpen(e.id);
+      return {pcId:pc.id,resisted,entered};
+    });
+    const wardActive=()=>p.evaluate(id=>ravenQueenBlessingActive(PCS.roster.find(pc=>pc.id===id)),raven.pcId);
+    check("Raven Queen resistance reduces applied rolls and leaves entered HP damage as entered",raven.resisted===3&&raven.entered===2);
+    await p.click(W+' [data-ea="next"]');
+    check("Raven Queen resistance stays active on another creature’s turn",await wardActive());
+    await p.click(W+' [data-ea="next"]');
+    check("Raven Queen resistance ends at the Shadar-kai’s next initiative turn",!await wardActive());
+    await p.click(W+' [data-ea="undo"]');
+    check("Undo restores resistance when it restores the previous turn",await wardActive());
+    const editionChecks = await p.evaluate(() => {
+      spLoad();
+      const old = SP.data["2014"], revised = SP.data["2024"];
+      const name = "Phase Six Test Spell";
+      const spell = { n: name, d: "The target makes a Wisdom saving throw.", sv: "wis", du: "1 minute", co: 1 };
+      const legacyFoe = { t: "foe", m: { stat: "Owlbear", statEdition: "2014" } };
+      const c = { sourceRules: { edition: "2024", books: [], homebrew: false } };
+      try {
+        old.push(spell, { ...spell, n: "Phase Six Pending", pend: true }, { ...spell, n: "Phase Six Book", src: "test-book" });
+        const valid = fightSpellInfo(name, "2014", null);
+        const checks = [
+          fightCasterEdition(c, legacyFoe) === "2014",
+          valid?.ab === "wis" && valid.rounds === 10 && valid.conc,
+          fightSpellInfo(name, "2024", null) === null,
+          fightSpellInfo("Phase Six Pending", "2014", null) === null,
+          fightSpellInfo("Phase Six Book", "2014", normalizeSourceRules(c.sourceRules)) === null,
+          !fightSpellsAll("2024", null).includes(name)
+        ];
+        old.push({ ...spell, src: "test-book" });
+        checks.push(fightSpellInfo(name, "2014", null) === null);
+        return checks;
+      } finally {
+        for (let i = old.length - 1; i >= 0; i--) if (old[i].n.startsWith("Phase Six ")) old.splice(i, 1);
+      }
+    });
+    check("monster spell lookup respects caster edition, eligibility and ambiguous printings", editionChecks.every(Boolean), JSON.stringify(editionChecks));
+    const dragon = await p.evaluate(() => {
+      const pc = pcEnsure(generateCharacter({ seed: "DRAGON-ACTION", name: "Dragon Caster", cls: "Wizard", level: 9, ed: "2024" }));
+      PCS.roster = [pc]; pcPersist();
+      const c = blankCampaign("Dragon action test");
+      const owner = { id: "dragon-owner", pcId: pc.id, name: pc.name };
+      c.party = [owner];
+      const e = newEncounter(null, "Dragon action test", 1, []);
+      e.status = "Active"; e.round = 1;
+      const spell = spellOf("2024", "Summon Dragon");
+      const stats = summonSpiritStats(spell, "2024", 5, "Dragon");
+      const cast = { id: "dragon-cast", pcId: pc.id, spell: "Summon Dragon", source: "", edition: "2024", slot: 5,
+        forms: [{ form: "Dragon", name: "Draconic Spirit", ...stats, attackBonus: 8, dc: 16 }] };
+      const m = summonTrackRecord(c, e, owner, cast, { form: "Dragon", rounds: null, confirm: true });
+      e.enemies.push(m); e.pcInit = { [owner.id]: 20 }; e.turn = m.id; c.encounters = [e];
+      Store.save(c); activeId = c.id; subTab = "encounters"; renderTracker(); fightOpen(e.id);
+      return { eid: e.id, mid: m.id };
+    });
+    check("exact Draconic Spirit offers tracked actions", await p.locator(`${W} [data-summon-roll="multiattack"]`).isVisible());
+    await p.click(`${W} [data-summon-roll="multiattack"]`);
+    await p.locator(`${W} [data-summon-roll="rendAttack"]`).waitFor();
+    check("Multiattack records its action and one attack choice", await p.evaluate(({ eid, mid }) => {
+      const m = findEnc(curCamp(), eid).enemies.find(x => x.id === mid);
+      return m.summoned.actionEconomy.action === "multiattack" &&
+        !!document.querySelector('#fightWin [data-summon-roll="rendAttack"]') &&
+        !document.querySelector('#fightWin [data-summon-roll="singleBreath"]');
+    }, dragon));
+    await p.click(`${W} [data-ea="undo"]`);
+    await p.waitForTimeout(100);
+    const dragonUndo = await p.evaluate(({ eid, mid }) => {
+      const m = findEnc(curCamp(), eid).enemies.find(x => x.id === mid);
+      return { state: m.summoned.actionEconomy, button: !!document.querySelector('#fightWin [data-summon-roll="multiattack"]'), history: findEnc(curCamp(), eid).combatHistory };
+    }, dragon);
+    check("Undo restores the summon action budget", !dragonUndo.state && dragonUndo.button, JSON.stringify(dragonUndo));
+    const wildfire = await p.evaluate(() => {
+      const pc = pcEnsure(generateCharacter({ seed: "WILDFIRE-ACTION", name: "Wildfire Druid", cls: "Druid",
+        subclass: "Circle of Wildfire", level: 5, ed: "2014", bg: "Sage" }));
+      pc.subCompanions = { wildfire: { form: "fire", hp: 30 } };
+      PCS.roster = [pc]; pcPersist();
+      const c = blankCampaign("Wildfire action test");
+      const owner = { id: "wildfire-owner", pcId: pc.id, name: pc.name };
+      c.party = [owner];
+      const e = newEncounter(null, "Wildfire action test", 1, []);
+      e.status = "Active"; e.round = 1; e.pcInit = { [owner.id]: 20 };
+      const m = encounterCompanionRecord(c, e, owner, pc, "wildfire");
+      if (!m) return { error: "Wildfire companion contract unavailable", level: companionLevel(pc, "wildfire") };
+      e.enemies.push(m); e.turn = m.id; c.encounters = [e];
+      Store.save(c); activeId = c.id; subTab = "encounters"; renderTracker(); fightOpen(e.id);
+      return { eid: e.id, mid: m.id };
+    });
+    check("Wildfire companion has an exact encounter contract", !!wildfire.mid, JSON.stringify(wildfire));
+    if (wildfire.mid) {
+      await p.click(`${W} [data-companion-action="commandBonus"]`);
+      await p.locator(`${W} [data-companion-action="fieryTeleport"]`).waitFor();
+      await p.click(`${W} [data-companion-action="fieryTeleport"]`);
+      await p.locator(`${W} [data-companion-action="fieryTeleport"]`).waitFor({ state: "detached" });
+      check("Fiery Teleportation consumes the spirit action and records the fire roll", await p.evaluate(({ eid, mid }) => {
+        const e = findEnc(curCamp(), eid), m = e.enemies.find(x => x.id === mid);
+        return m.summoned.companionActions.action === "other" &&
+          e.combatHistory[0].label.includes("Fiery Teleportation") &&
+          !document.querySelector('#fightWin [data-companion-action="attackAction"]');
+      }, wildfire));
+      await p.click(`${W} [data-ea="undo"]`);
+      await p.locator(`${W} [data-companion-action="fieryTeleport"]`).waitFor();
+      check("Undo restores Fiery Teleportation availability", await p.evaluate(({ eid, mid }) => {
+        const m = findEnc(curCamp(), eid).enemies.find(x => x.id === mid);
+        return m.summoned.companionActions.action === null;
+      }, wildfire));
+    }
     check("no page errors", !errs.length, errs.join(" | "));
     await ctx.close();
 
@@ -145,10 +392,27 @@ const W = "#fightWin";
     const ph = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: "block" });
     await ph.addInitScript(() => localStorage.setItem("dmforge.offline", "1"));
     const q = await ph.newPage(); await q.goto(URL + "#tracker"); await q.waitForFunction(() => typeof renderTracker === "function");
-    const eid = await q.evaluate(() => { const c = blankCampaign("P"); const e = newEncounter(null, "Fight", 2, [{ name: "Goblin", stat: "Goblin", cr: monCR("Goblin"), count: 2, boss: false }]); c.encounters = [e]; Store.save(c); activeId = c.id; subTab = "encounters"; renderTracker(); return e.id; });
+    const eid = await q.evaluate(() => {
+      const pc = pcEnsure(generateCharacter({ seed: "phone-fight", name: "Robin", cls: "Fighter", level: 2, ed: "2024" }));
+      PCS.roster = [pc]; pcPersist();
+      const c = blankCampaign("P"); c.party = [{ id: "robin", name: pc.name, pcId: pc.id }];
+      const e = newEncounter(null, "Fight", 2, [{ name: "Goblin", stat: "Goblin", cr: monCR("Goblin"), count: 2, boss: false }]);
+      c.encounters = [e]; Store.save(c); activeId = c.id; subTab = "encounters"; renderTracker(); return e.id;
+    });
     await q.click(`[data-fopen="${eid}"]`); await q.waitForTimeout(300);
     const lay = await q.evaluate(() => { const a = document.querySelector("#fightWin .fight-order").getBoundingClientRect(), b = document.querySelector("#fightWin .fight-now").getBoundingClientRect(); return { stacked: b.top >= a.bottom - 1, sw: document.documentElement.scrollWidth, w: Math.round(a.width) }; });
     check("phone: turn order first, the rest under it, nothing wider than the screen", lay.stacked && lay.sw <= 391 && lay.w >= 340, JSON.stringify(lay));
+    await q.click(`${W} [data-fsel="pc:robin"]`);
+    check("phone: selecting the hero brings their details into view without horizontal overflow", await q.evaluate(() => {
+      const panel = $("#fightDetails"), heading = panel.querySelector("h3").getBoundingClientRect(), fight = $("#fightWin");
+      return panel.querySelector("h3").textContent === "Robin" && heading.top >= 0 && heading.bottom < 170 &&
+        fight.scrollWidth <= fight.clientWidth + 1;
+    }));
+    await q.click("#fightDetails [data-fsheet]");
+    check("phone: opens the character sheet with a visible return control",
+      await q.locator("#fightSheetReturn").isVisible() && await q.locator("#rosterMain .mobile-sheet-quick h3").innerText() === "Robin");
+    await q.click("#fightSheetReturn");
+    check("phone: returning reopens the hero's details", await q.locator("#fightDetails .fight-character").isVisible());
     await ph.close();
   } catch (e) { console.error(e); fails++; }
   await browser.close(); server.close();

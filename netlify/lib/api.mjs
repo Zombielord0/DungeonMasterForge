@@ -76,9 +76,11 @@ async function roleIn(db, cid, uid) {
 function charRow(r) {
   return {
     id: r.id, ownerId: r.owner_id, ownerName: r.owner_name, data: r.data, version: r.version,
-    updatedAt: r.updated_at, updatedByName: r.updated_by_name,
+    updatedAt: r.updated_at, updatedByName: r.updated_by_name, inParty: r.in_party,
   };
 }
+
+const canReadSheet = (r, user, isDM) => r.owner_id === user.id || (isDM && r.in_party);
 
 async function logActivity(db, cid, charId, actorId, before, after) {
   // Fold rapid edits by the same person to the same sheet into one line, as long
@@ -160,7 +162,38 @@ function homebrewItem(id, data) {
   return { ...data, id };
 }
 
-export async function handle(req, user, db) {
+/* ---- the change counter (2026-11-29, docs/superpowers/specs/2026-11-29-live-pulse-design.md) ----
+   Pages ask GET /api/campaigns/:id/pulse every few seconds instead of asking the database. `pulse` stores one small record
+   per campaign ({ v, t: { chars, chat, hb, shared, members } }) in Netlify Blobs; every successful write bumps the topics it
+   touched, and v. Reading it never touches the database. A failed bump never fails the write. */
+const PULSE_TOPIC = { characters: "chars", activity: "chars", rolls: "chars", whispers: "chat", homebrew: "hb", hbrequests: "hb", shared: "shared", members: "members" };
+const stamp = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+async function bump(pulse, cid, topic) {
+  try {
+    const s = stamp(); /* pulse.update retries on a clash, so two saves at once can't hide each other (netlify/lib/pulse.mjs) */
+    await pulse.update(cid.toLowerCase(), cur => ({ v: s, t: { ...((cur && cur.t) || {}), [topic]: s } }));
+  } catch (e) { console.error("pulse bump failed", e && e.message); }
+}
+export async function handle(req, user, db, pulse) {
+  const url = new URL(req.url), m = req.method;
+  const [a, cid, b, id] = url.pathname.replace(/^\/api\/?/, "").replace(/\/$/, "").split("/").filter(Boolean);
+  if (a === "campaigns" && cid && b === "pulse" && !id && m === "GET") {
+    if (!user) return json({ error: "Please sign in" }, 401);
+    if (!/^[0-9a-f-]{36}$/i.test(cid)) return json({ error: "Campaign not found" }, 404);
+    if (!pulse) return json({ error: "Live updates aren't available" }, 503);
+    try { const p = await pulse.read(cid.toLowerCase()); return json({ v: (p && p.v) || "", t: (p && p.t) || {} }); }
+    catch { return json({ error: "Live updates aren't available" }, 503); }
+  }
+  const res = await route(req, user, db);
+  if (pulse && m !== "GET" && res.status < 300) {
+    if (a === "join") { try { const k = await res.clone().json(); if (k && k.id) await bump(pulse, k.id, "members"); } catch { } }
+    else if (a === "campaigns" && cid && /^[0-9a-f-]{36}$/i.test(cid) && !(b === "whispers" && id === "read")) {
+      const topic = b ? PULSE_TOPIC[b] : "members"; if (topic) await bump(pulse, cid, topic);
+    }
+  }
+  return res;
+}
+async function route(req, user, db) {
   try {
     if (!user) throw new HttpError(401, "Please sign in");
     const url = new URL(req.url);
@@ -336,20 +369,22 @@ export async function handle(req, user, db) {
     // ---- characters ----
     if (b === "characters" && !id && m === "GET") {
       const since = url.searchParams.get("since");
-      const params = [cid];
-      let where = "c.campaign_id = $1";
-      if (!isDM) { params.push(user.id); where += ` AND c.owner_id = $${params.length}`; }
+      const params = since ? [cid, user.id, since] : [cid, user.id];
       // a small overlap so a save landing at the same instant is never missed
-      if (since) { params.push(since); where += ` AND c.updated_at > $${params.length}::timestamptz - interval '3 seconds'`; }
-      else where += " AND c.deleted_at IS NULL";
+      const cutoff = "$3::timestamptz - interval '3 seconds'";
+      const changed = since ? `c.updated_at > ${cutoff}` : "c.deleted_at IS NULL";
+      const visible = `(c.owner_id = $2${isDM ? " OR c.in_party" : ""}) AND ${changed}`;
+      const withdrawn = isDM ? `OR (c.owner_id <> $2 AND NOT c.in_party AND c.party_left_at ${since ? "> " + cutoff : "IS NOT NULL"})` : "";
       const [{ rows }, { rows: [{ now }] }] = await Promise.all([
-        db.query(`${SELECT_CHAR} WHERE ${where} ORDER BY c.updated_at`, params),
+        db.query(`${SELECT_CHAR} WHERE c.campaign_id = $1 AND ((${visible}) ${withdrawn}) ORDER BY c.updated_at`, params),
         db.query("SELECT now() AS now"),
       ]);
+      const readable = rows.filter(r => canReadSheet(r, user, isDM));
       return json({
         now,
-        characters: rows.filter(r => !r.deleted_at).map(charRow),
-        deleted: rows.filter(r => r.deleted_at).map(r => r.id),
+        characters: readable.filter(r => !r.deleted_at).map(charRow),
+        deleted: readable.filter(r => r.deleted_at).map(r => r.id),
+        withdrawn: rows.filter(r => !canReadSheet(r, user, isDM)).map(r => r.id),
       });
     }
 
@@ -358,40 +393,62 @@ export async function handle(req, user, db) {
       const data = sheet(p.data);
       const charId = clean(p.id || data.id, 64);
       if (!charId) throw new HttpError(400, "Character id is missing");
+      data.id = charId;
       const existing = await getChar(db, cid, charId);
-      if (existing && !existing.deleted_at) throw new HttpError(409, "That character already exists", { current: charRow(existing) });
-      if (existing) { // re-creating a deleted id: only its owner or the DM
-        if (existing.owner_id !== user.id && !isDM) throw new HttpError(403, "That character belongs to someone else");
-        await db.query("DELETE FROM characters WHERE campaign_id = $1 AND id = $2", [cid, charId]);
-      }
-      try {
-        await db.query(
-          "INSERT INTO characters (campaign_id, id, owner_id, data, updated_by) VALUES ($1, $2, $3, $4, $3)",
-          [cid, charId, user.id, data]);
-      } catch (e) { // made at the same moment by another save: hand that one back, as above
-        if (e.code !== "23505") throw e;
+      const inParty = p.inParty === true;
+      // Create or restore a deleted id atomically. Restores retain their owner
+      // and advance the version so a client polling for changes sees them.
+      const canRestore = !!existing?.deleted_at && canReadSheet(existing, user, isDM);
+      const { rows } = await db.query(
+        `INSERT INTO characters (campaign_id, id, owner_id, data, updated_by, in_party)
+         VALUES ($1, $2, $3, $4, $3, $5)
+         ON CONFLICT (campaign_id, id) DO UPDATE
+           SET data = EXCLUDED.data, updated_by = EXCLUDED.updated_by, in_party = EXCLUDED.in_party,
+               deleted_at = NULL, updated_at = now(), version = characters.version + 1,
+               party_left_at = CASE WHEN EXCLUDED.in_party THEN NULL WHEN characters.in_party THEN now() ELSE characters.party_left_at END
+         WHERE $6 AND characters.deleted_at IS NOT NULL AND characters.version = $7
+         RETURNING id`, [cid, charId, user.id, data, inParty, canRestore, existing?.version ?? 0]);
+      if (!rows.length) {
         const now = await getChar(db, cid, charId);
-        throw new HttpError(409, "That character already exists", now ? { current: charRow(now) } : undefined);
+        throw new HttpError(409, "That character already exists", now && canReadSheet(now, user, isDM) ? { current: charRow(now) } : undefined);
       }
-      await logActivity(db, cid, charId, user.id, null, data);
+      if (inParty) await logActivity(db, cid, charId, user.id, null, data);
       return json(charRow(await getChar(db, cid, charId)), 201);
+    }
+
+    if (b === "characters" && id && c === "party" && m === "PUT") {
+      const p = await body(req);
+      if (typeof p?.inParty !== "boolean") throw new HttpError(400, "Choose whether this character is in the party");
+      const { rows } = await db.query(
+        `UPDATE characters
+            SET in_party = $3,
+                party_left_at = CASE WHEN $3 THEN NULL WHEN in_party THEN now() ELSE party_left_at END,
+                updated_at = CASE WHEN in_party <> $3 THEN now() ELSE updated_at END
+          WHERE campaign_id = $1 AND id = $2 AND deleted_at IS NULL
+            AND (owner_id = $4 OR ($5 AND in_party AND NOT $3))
+          RETURNING id`, [cid, id, p.inParty, user.id, isDM]);
+      if (!rows.length) throw new HttpError(403, "You can add your own characters or remove a character from a party you run.");
+      return json({ inParty: p.inParty });
     }
 
     if (b === "characters" && id && !c && (m === "PUT" || m === "DELETE")) {
       const cur = await getChar(db, cid, id);
       if (!cur || cur.deleted_at) throw new HttpError(404, "That character no longer exists");
-      if (cur.owner_id !== user.id && !isDM) throw new HttpError(403, "That character belongs to someone else");
+      if (!canReadSheet(cur, user, isDM)) throw new HttpError(403, "That character belongs to someone else");
 
       if (m === "DELETE") {
-        await db.query(
-          "UPDATE characters SET deleted_at = now(), updated_at = now(), updated_by = $3, version = version + 1 WHERE campaign_id = $1 AND id = $2",
-          [cid, id, user.id]);
-        await logActivity(db, cid, id, user.id, cur.data, null);
+        const { rows } = await db.query(
+          `UPDATE characters SET deleted_at = now(), updated_at = now(), updated_by = $3, version = version + 1
+            WHERE campaign_id = $1 AND id = $2 AND deleted_at IS NULL AND (owner_id = $3 OR ($4 AND in_party))
+            RETURNING in_party`, [cid, id, user.id, isDM]);
+        if (!rows.length) throw new HttpError(403, "That character is no longer available");
+        if (rows[0].in_party) await logActivity(db, cid, id, user.id, cur.data, null);
         return json({ ok: true });
       }
 
       const p = await body(req);
       const data = sheet(p.data);
+      data.id = id;
       // Someone else saved since this copy was loaded: hand back their version
       // unless the caller has already seen the warning and chosen to overwrite.
       // "Keep mine" in the clash dialog sends force without a baseVersion; NaN must never reach the integer column
@@ -403,14 +460,16 @@ export async function handle(req, user, db) {
       // the second finds the version already moved on and is handed the winning sheet.
       const { rows } = await db.query(
         `UPDATE characters SET data = $3, version = version + 1, updated_at = now(), updated_by = $4
-          WHERE campaign_id = $1 AND id = $2 AND deleted_at IS NULL AND ($5 OR version = $6) RETURNING version`,
-        [cid, id, data, user.id, !!p.force, base]);
+          WHERE campaign_id = $1 AND id = $2 AND deleted_at IS NULL AND ($5 OR version = $6)
+            AND (owner_id = $4 OR ($7 AND in_party)) RETURNING version, in_party`,
+        [cid, id, data, user.id, !!p.force, base, isDM]);
       if (!rows.length) {
         const now = await getChar(db, cid, id);
         if (!now || now.deleted_at) throw new HttpError(404, "That character no longer exists");
+        if (!canReadSheet(now, user, isDM)) throw new HttpError(403, "That character is no longer available");
         throw new HttpError(409, "Someone else changed this sheet", { current: charRow(now) });
       }
-      await logActivity(db, cid, id, user.id, cur.data, data);
+      if (rows[0].in_party) await logActivity(db, cid, id, user.id, cur.data, data);
       return json({ version: rows[0].version });
     }
 
@@ -500,6 +559,7 @@ export async function handle(req, user, db) {
       const ch = await getChar(db, cid, clean(p.characterId, 64));
       if (!ch || ch.deleted_at) throw new HttpError(404, "That character no longer exists");
       if (ch.owner_id !== user.id && !isDM) throw new HttpError(403, "That character belongs to someone else");
+      if (!ch.in_party) throw new HttpError(403, "Add this character to the party to share rolls.");
       await db.query(
         "INSERT INTO activity (campaign_id, character_id, actor_id, summary) VALUES ($1, $2, $3, $4)",
         [cid, ch.id, user.id, "🎲 " + text]);
@@ -515,7 +575,7 @@ export async function handle(req, user, db) {
            FROM activity a
            LEFT JOIN members m ON m.campaign_id = a.campaign_id AND m.user_id = a.actor_id
            LEFT JOIN characters ch ON ch.campaign_id = a.campaign_id AND ch.id = a.character_id
-          WHERE a.campaign_id = $1 ORDER BY a.updated_at DESC LIMIT 60`, [cid]);
+          WHERE a.campaign_id = $1 AND ch.in_party ORDER BY a.updated_at DESC LIMIT 60`, [cid]);
       return json(rows.map(r => ({
         id: r.id, characterId: r.character_id, characterName: r.character_name || "A character",
         actor: r.actor_name || "Someone", byDM: r.actor_role === "dm", summary: r.summary, at: r.updated_at,

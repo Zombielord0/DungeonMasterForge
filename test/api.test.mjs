@@ -4,6 +4,7 @@ import { NetlifyDB } from "@netlify/database-dev";
 import pg from "pg";
 import { handle } from "../netlify/lib/api.mjs";
 import { describeChange } from "../netlify/lib/diff.mjs";
+import { pulseFrom, memoryStore } from "../netlify/lib/pulse.mjs";
 
 let ndb, pool;
 before(async () => {
@@ -62,9 +63,9 @@ test("full campaign flow", async (t) => {
     assert.equal(me.body.campaigns[0].code, undefined, "players never see the join code");
   });
 
-  await t.test("players only see their own characters, the DM sees all", async () => {
-    assert.equal((await call(AVA, "POST", `campaigns/${cid}/characters`, { data: thorin })).status, 201);
-    await call(BEN, "POST", `campaigns/${cid}/characters`, { data: { id: "pc-lyra", name: "Lyra", hpCur: 22 } });
+  await t.test("players see their own characters, the DM sees the ones added to the party", async () => {
+    assert.equal((await call(AVA, "POST", `campaigns/${cid}/characters`, { data: thorin, inParty: true })).status, 201);
+    await call(BEN, "POST", `campaigns/${cid}/characters`, { data: { id: "pc-lyra", name: "Lyra", hpCur: 22 }, inParty: true });
     const ben = await call(BEN, "GET", `campaigns/${cid}/characters`);
     assert.deepEqual(ben.body.characters.map(c => c.name ?? c.data.name), ["Lyra"]);
     const dm = await call(DM, "GET", `campaigns/${cid}/characters`);
@@ -216,13 +217,60 @@ test("full campaign flow", async (t) => {
   });
 });
 
+test("party assignment is explicit, campaign-scoped and reversible", async () => {
+  const first = (await call(DM, "POST", "campaigns", { name: "Undead Titan" })).body;
+  const second = (await call(DM, "POST", "campaigns", { name: "Other Campaign" })).body;
+  await call(AVA, "POST", "join", { code: first.code, displayName: "Ava" });
+  await call(AVA, "POST", "join", { code: second.code, displayName: "Ava" });
+  await call(BEN, "POST", "join", { code: first.code, displayName: "Ben" });
+  const base = `campaigns/${first.id}`, chars = base + "/characters";
+  const oliver = { id: "pc-oliver", name: "Oliver", hp: 9 };
+  const alt = { id: "pc-alt", name: "Side Character", hp: 20, hpCur: 11 };
+  assert.equal((await call(DM, "POST", chars, { data: oliver })).body.inParty, false);
+  assert.equal((await call(AVA, "POST", chars, { data: alt })).body.inParty, false);
+  const dmInitial = (await call(DM, "GET", chars)).body;
+  assert.deepEqual(dmInitial.characters.map(c => c.data.name), ["Oliver"]);
+  assert.deepEqual(dmInitial.withdrawn, []);
+  assert.deepEqual((await call(AVA, "GET", chars)).body.characters.map(c => c.data.name), ["Side Character"]);
+  assert.deepEqual((await call(DM, "GET", base + "/activity")).body, []);
+  const char = chars + "/" + alt.id;
+  const duplicate = await call(DM, "POST", chars, { data: alt });
+  assert.equal(duplicate.status, 409);
+  assert.equal(duplicate.body.current, undefined);
+  assert.equal((await call(DM, "PUT", char, { data: alt, force: true })).status, 403);
+  assert.equal((await call(DM, "DELETE", char)).status, 403);
+  assert.equal((await call(DM, "PUT", char + "/party", { inParty: true })).status, 403);
+  assert.equal((await call(AVA, "POST", base + "/rolls", { characterId: alt.id, text: "Perception: 17" })).status, 403);
+
+  const add = await call(AVA, "PUT", char + "/party", { inParty: true });
+  assert.deepEqual(add, { status: 200, body: { inParty: true } });
+  const shared = (await call(DM, "GET", chars + "?since=" + encodeURIComponent(dmInitial.now))).body;
+  assert.equal(shared.characters.find(c => c.id === alt.id)?.inParty, true);
+  assert.equal((await call(BEN, "PUT", char + "/party", { inParty: false })).status, 403);
+  assert.deepEqual((await call(DM, "GET", `campaigns/${second.id}/characters`)).body.characters, []);
+  assert.equal((await call(DM, "PUT", char, { data: { ...alt, hpCur: 17 }, baseVersion: 1 })).status, 200);
+  assert.equal((await call(DM, "GET", base + "/activity")).body.some(a => a.characterId === alt.id), true);
+
+  assert.equal((await call(DM, "PUT", char + "/party", { inParty: false })).status, 200);
+  const withdrawn = (await call(DM, "GET", chars + "?since=" + encodeURIComponent(shared.now))).body;
+  assert.deepEqual(withdrawn.withdrawn, [alt.id]);
+  assert.equal(withdrawn.characters.some(c => c.id === alt.id), false);
+  assert.deepEqual((await call(DM, "GET", base + "/activity")).body, []);
+  const mine = (await call(AVA, "GET", chars)).body.characters[0];
+  assert.equal(mine.inParty, false);
+  assert.equal(mine.data.hpCur, 17);
+  assert.equal((await call(AVA, "PUT", char + "/party", { inParty: true })).status, 200);
+  assert.deepEqual((await call(DM, "GET", chars)).body.withdrawn, []);
+  assert.equal((await call(DM, "GET", chars)).body.characters.some(c => c.id === alt.id && c.inParty), true);
+});
+
 test("Keep mine in the clash dialog (force, no baseVersion) saves instead of crashing", async () => {
   const kit = { id: "u-kit2", email: "kit2@example.com" }, rue = { id: "u-rue2", email: "rue2@example.com" };
   const made = await call(kit, "POST", "campaigns", { name: "Keep Test", displayName: "Kit" });
   const cid = made.body.id;
   await call(rue, "POST", "join", { code: made.body.code, displayName: "Rue" });
   const pc = { id: "pc-keep", name: "Pip", hpCur: 10 };
-  await call(rue, "POST", `campaigns/${cid}/characters`, { data: pc });
+  await call(rue, "POST", `campaigns/${cid}/characters`, { data: pc, inParty: true });
   await call(rue, "PUT", `campaigns/${cid}/characters/pc-keep`, { data: { ...pc, hpCur: 4 }, baseVersion: 1 });
   const keepMine = await call(kit, "PUT", `campaigns/${cid}/characters/pc-keep`, { data: { ...pc, hpCur: 15 }, force: true });
   assert.equal(keepMine.status, 200);
@@ -239,8 +287,8 @@ test("two saves of one sheet at the same moment: one wins, the other is asked", 
   const pc = { id: "pc-race", name: "Pip", hpCur: 10 };
   // creating the same character twice at once: one is made, the other is told it exists (not a server error)
   const [c1, c2] = await Promise.all([
-    call(rue, "POST", `campaigns/${cid}/characters`, { data: pc }),
-    call(rue, "POST", `campaigns/${cid}/characters`, { data: pc }),
+    call(rue, "POST", `campaigns/${cid}/characters`, { data: pc, inParty: true }),
+    call(rue, "POST", `campaigns/${cid}/characters`, { data: pc, inParty: true }),
   ]);
   assert.deepEqual([c1.status, c2.status].sort(), [201, 409]);
   // the player and the DM both save from version 1 at once
@@ -282,7 +330,7 @@ test("the DM shares the Journal and turn order; players share their rolls", asyn
   await call(dm, "DELETE", `campaigns/${cid}/shared/turns`);
   assert.equal((await call(pl, "GET", `campaigns/${cid}/shared`)).body.turns, undefined, "the fight ended");
   // rolls
-  await call(pl, "POST", `campaigns/${cid}/characters`, { data: { id: "pc-pia", name: "Pia", hpCur: 9 } });
+  await call(pl, "POST", `campaigns/${cid}/characters`, { data: { id: "pc-pia", name: "Pia", hpCur: 9 }, inParty: true });
   await call(dm, "POST", `campaigns/${cid}/characters`, { data: { id: "pc-npc", name: "Guard", hpCur: 9 } });
   assert.equal((await call(pl, "POST", `campaigns/${cid}/rolls`, { characterId: "pc-pia", text: "Perception: 17" })).status, 201);
   assert.equal((await call(pl, "POST", `campaigns/${cid}/rolls`, { characterId: "pc-npc", text: "Stealth: 20" })).status, 403, "only for your own character");
@@ -494,4 +542,62 @@ test("chat: DM ↔ player both ways, and a party chat the DM never sees", async 
   await call(DM, "DELETE", `campaigns/${cid}/members/${BEN.id}`);
   assert.equal((await get(BEN)).status, 403);
   assert.equal((await get(AVA)).body.find(w => w.body === "I'll take it.").fromName, "A former player");
+});
+
+// ---- the change counter (2026-11-29): pages ask it every few seconds instead of the database ----
+test("pulse: a cheap change counter, bumped by every write, read without the database", async () => {
+  const pulse = pulseFrom(memoryStore());
+  const call2 = async (user, method, path, body, db = pool) => {
+    const req = new Request("https://forge.test/api/" + path, { method, headers: { "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+    const res = await handle(req, user, db, pulse);
+    return { status: res.status, body: await res.json() };
+  };
+  const PDM = { id: "u-pdm", email: "pdm@example.com" }, PP = { id: "u-pp", email: "pp@example.com" };
+  const made = await call2(PDM, "POST", "campaigns", { name: "Pulse", displayName: "Pat" });
+  const cid = made.body.id;
+  const noDb = { query: () => { throw new Error("the pulse must not touch the database"); } };
+  const read = async (u = PDM) => (await call2(u, "GET", `campaigns/${cid}/pulse`, null, noDb));
+  // signed out, or a bad id: refused; signed in: answered without the database
+  assert.equal((await call2(null, "GET", `campaigns/${cid}/pulse`, null, noDb)).status, 401);
+  assert.equal((await call2(PDM, "GET", "campaigns/not-a-uuid/pulse", null, noDb)).status, 404);
+  const p0 = await read();
+  assert.equal(p0.status, 200);
+  // joining bumps members
+  await call2(PP, "POST", "join", { code: made.body.code, displayName: "Pip" });
+  const p1 = (await read(PP)).body;
+  assert.ok(p1.v && p1.t.members, "joining bumps v and members");
+  const changed = (a, b) => Object.keys({ ...a.t, ...b.t }).filter(k => a.t[k] !== b.t[k]).sort();
+  const after = async (fn) => { const before = (await read()).body; await fn(); const now = (await read()).body; assert.notEqual(now.v, before.v, "v changes on every write"); return changed(before, now); };
+  assert.deepEqual(await after(() => call2(PP, "POST", `campaigns/${cid}/characters`, { id: "pc-p1", data: { id: "pc-p1", name: "Pip" } })), ["chars"]);
+  assert.deepEqual(await after(() => call2(PP, "POST", `campaigns/${cid}/whispers`, { to: "dm", body: "hi" })), ["chat"]);
+  assert.deepEqual(await after(() => call2(PDM, "PUT", `campaigns/${cid}/homebrew/hb-x`, { data: { kind: "feat", name: "Grit", ed: "both" } })), ["hb"]);
+  assert.deepEqual(await after(() => call2(PP, "PUT", `campaigns/${cid}/hbrequests/hb-y`, { data: { kind: "feat", name: "Nerve", ed: "both" } })), ["hb"]);
+  assert.deepEqual(await after(() => call2(PDM, "PUT", `campaigns/${cid}/shared/journal`, { data: { name: "J", quests: [], sessions: [], lore: [] } })), ["shared"]);
+  assert.deepEqual(await after(() => call2(PDM, "PUT", `campaigns/${cid}`, { name: "Pulse 2" })), ["members"]);
+  // a refused write, a read and a chat read-mark don't bump
+  const quiet = (await read()).body;
+  await call2(PP, "PUT", `campaigns/${cid}/homebrew/hb-z`, { data: { kind: "feat", name: "No", ed: "both" } }); // 403
+  await call2(PP, "GET", `campaigns/${cid}/characters`);
+  await call2(PDM, "POST", `campaigns/${cid}/whispers/read`, { thread: PP.id });
+  assert.equal((await read()).body.v, quiet.v);
+  // a broken counter never breaks a save
+  const broken = { read: async () => { throw new Error("blobs down"); }, update: async () => { throw new Error("blobs down"); } };
+  const req = new Request(`https://forge.test/api/campaigns/${cid}/characters/pc-p1`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ data: { id: "pc-p1", name: "Pip 2" }, baseVersion: 1 }) });
+  assert.equal((await handle(req, PP, pool, broken)).status, 200);
+});
+
+test("pulse: two saves at the same moment both show (code review, 2026-11-29)", async () => {
+  const pulse = pulseFrom(memoryStore(5)), cid = "0b5c7a7e-1111-4222-8333-944455556666";
+  const bumpAt = topic => pulse.update(cid, cur => ({ v: topic + Math.random(), t: { ...((cur && cur.t) || {}), [topic]: topic } }));
+  await Promise.all([bumpAt("chars"), bumpAt("chat"), bumpAt("hb")]);
+  const p = await pulse.read(cid);
+  assert.deepEqual(Object.keys(p.t).sort(), ["chars", "chat", "hb"]);
+});
+test("pulse: a campaign id in capitals bumps the same counter the pages read", async () => {
+  const pulse = pulseFrom(memoryStore()), PDM = { id: "u-cap", email: "cap@example.com" };
+  const call3 = async (method, path, body) => { const res = await handle(new Request("https://forge.test/api/" + path, { method, headers: { "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined }), PDM, pool, pulse); return { status: res.status, body: await res.json() }; };
+  const cid = (await call3("POST", "campaigns", { name: "Caps", displayName: "C" })).body.id;
+  const before = (await call3("GET", `campaigns/${cid}/pulse`)).body.v;
+  assert.equal((await call3("PUT", `campaigns/${cid.toUpperCase()}`, { name: "Caps 2" })).status, 200);
+  assert.notEqual((await call3("GET", `campaigns/${cid}/pulse`)).body.v, before);
 });

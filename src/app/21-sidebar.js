@@ -243,6 +243,7 @@ function sideReveal(root, words) {
       best = el; break;
     }
     if (!best) return;
+    if (r.id === "rosterMain") { revealSheetTableTarget(best); foldOpen(best); }
     for (let d = best.closest("details:not([open])"); d; d = d.parentElement && d.parentElement.closest("details:not([open])")) d.open = true;
     best.scrollIntoView({ block: "center" });
     best.classList.add("side-flash"); setTimeout(() => best.classList.remove("side-flash"), 3000);

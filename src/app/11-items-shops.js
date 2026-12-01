@@ -52,7 +52,7 @@ function itLoad() {
   for (const ed of Object.keys(raw)) {
     const L = [];
     raw[ed].eq.forEach((e, i) => L.push({ id: `${ed}-g${i}`, kind: "gear", n: e.n, cat: e.cat, g: e.g, c: e.c, gp: e.gp, w: e.w, st: e.st, d: e.d, packQty: e.packQty, weightBasis:e.weightBasis, contents:e.contents, rk: -2 }));
-    raw[ed].mi.forEach((m, i) => { const p = magicPrice(m); L.push({ id: m.k ? `${ed}-${m.k}` : `${ed}-m${i}`, src: m.src, page: m.page, kind: "magic", ed, recoveryId:m.recoveryId, rulesSource:m.rulesSource, rulesSourcePage:m.rulesSourcePage, rulesSourceLines:m.rulesSourceLines, manualEffects:m.manualEffects, referenceOnly:m.referenceOnly, rulesSummary:m.rulesSummary, attackBonus:m.attackBonus, damageBonus:m.damageBonus, armorBonus:m.armorBonus, maxCharges:m.maxCharges, chargeRecharge:m.chargeRecharge, chargeActions:m.chargeActions, spellChargeCosts:m.spellChargeCosts, spellSaveDC:m.spellSaveDC, lastChargeVanish:m.lastChargeVanish, n: m.n, cat: m.cat, type: m.type, r: m.r, rk: m.rk, att: m.att, cons: m.cons, base: m.base, c: p.text, gp: p.gp, st: [], d: m.d }); });
+    raw[ed].mi.forEach((m, i) => { const p = magicPrice(m); L.push({ id: m.k ? `${ed}-${m.k}` : `${ed}-m${i}`, src: m.src, page: m.page, kind: "magic", ed, recoveryId:m.recoveryId, rulesSource:m.rulesSource, rulesSourcePage:m.rulesSourcePage, rulesSourceLines:m.rulesSourceLines, manualEffects:m.manualEffects, referenceOnly:m.referenceOnly, rulesSummary:m.rulesSummary, attackBonus:m.attackBonus, damageBonus:m.damageBonus, armorBonus:m.armorBonus, maxCharges:m.maxCharges, chargeRecharge:m.chargeRecharge, chargeActions:m.chargeActions, spellChargeCosts:m.spellChargeCosts, spellSaveDC:m.spellSaveDC, lastChargeVanish:m.lastChargeVanish,lastChargeQuarterstaff:m.lastChargeQuarterstaff,lastChargePlusTwo:m.lastChargePlusTwo,lastChargeRecovery:m.lastChargeRecovery,chargeAbsorption:m.chargeAbsorption,lifetimeAbsorption:m.lifetimeAbsorption,dailyAbilities:m.dailyAbilities,chargeRetributiveStrike:m.chargeRetributiveStrike,chargeDailyAction:m.chargeDailyAction, n: m.n, cat: m.cat, type: m.type, r: m.r, rk: m.rk, att: m.att, cons: m.cons, base: m.base, c: p.text, gp: p.gp, st: [], d: m.d }); });
     L.forEach(x => { x.hay = x.n.toLowerCase(); x.hayD = (x.n + " " + x.cat + " " + (x.type || "") + " " + x.d).toLowerCase(); });
     IT.data[ed] = L;
   }
@@ -262,7 +262,7 @@ function shopRender() {
     </div>
     ${s.stock.length ? `<table class="shop-tbl"><thead><tr><th>Item</th><th>Price</th><th>In stock</th><th></th></tr></thead><tbody>${s.stock.map((x, i) => `<tr class="${x.qty ? "" : "sold"}"><td>${esc(x.n)}${x.kind === "magic" ? ` <span class="tag">${esc(rarName(x))}</span>` : ""}</td><td>${shopRowPrice(s, x, i)}</td><td>${x.qty}</td><td><button class="btn sm" type="button" data-shopbuy="${i}" ${x.qty && itemAcquirable(x) ? "" : "disabled"}>Buy</button></td></tr>`).join("")}</tbody></table>`
       : `<p class="muted">Nothing on the shelves today. Press Restock, or make a shop with more stock in the World builder.</p>`}
-    <p class="hint" style="margin:8px 0 0">Buy pays from the coins of the character chosen in “Give items to” below, and puts the item in their inventory. Type in a price to set your own; empty it to go back to the markup price.</p>`;
+    <p class="hint" style="margin:8px 0 0">Buy pays from the coins of the character chosen in “Give items to” below, and puts the item in their inventory. Type in a price to set your own; empty it to go back to the markup price. Eligible revised Crafter characters pay 20% less for catalog nonmagical gear, rounded to the nearest copper piece; shared prices are unchanged.</p>`;
 }
 $("#itShopBtn").addEventListener("click", () => { wbStart("shop"); W.mode = "build"; location.hash = "world"; });
 $("#itShop").addEventListener("input", e => {
@@ -326,14 +326,22 @@ function payCoins(c, gp) {
   return true;
 }
 const coinText = c => ["pp", "gp", "ep", "sp", "cp"].filter(k => +c.coins[k]).map(k => `${c.coins[k]} ${k}`).join(", ") || "no coins";
+// Apply buyer-specific pricing without changing shared stock or base catalog prices.
+// Unclassified custom items need DM adjudication, not a presumed mundane discount.
+function crafterPurchasePrice(c,x,canonical){
+  const price=+x.gp;
+  const eligible=edOf(c)==="2024"&&featTaken(c,"Crafter")&&x.kind==="gear"&&canonical?.kind==="gear"&&canonical.id===x.id;
+  return eligible?Math.round(price*80)/100:price;
+}
 function itBuy(x) {
   if(!itemAcquisitionAllowed(x))return false;
   const c = PCS.roster.find(r => r.id === $("#itTarget").value);
   if (!c) { toast("Save a character on the Characters tab first"); return; }
-  const price = x.gp;
-  if (price === null || price === undefined || !Number.isFinite(+price) || +price<0) { toast(`${x.n} has no set price. Give it instead, and take the coins off by hand.`); return; }
-  if (!payCoins(c, +price)) { toast(`${c.name} can't afford ${x.n} (${fmtGp(+price)}); they have ${coinText(c)}.`); return; }
-  itGive(x, true); toast(`${c.name} bought ${x.n} for ${fmtGp(+price)} and has ${coinText(c)} left.`); return true;
+  const base = x.gp;
+  if (base === null || base === undefined || !Number.isFinite(+base) || +base<0) { toast(`${x.n} has no set price. Give it instead, and take the coins off by hand.`); return; }
+  const price=crafterPurchasePrice(c,x,x.id?itFind(x.id):null),discount=price<+base?" (Crafter discount)":"";
+  if (!payCoins(c, price)) { toast(`${c.name} can't afford ${x.n} (${fmtGp(price)}${discount}); they have ${coinText(c)}.`); return; }
+  itGive(x, true); toast(`${c.name} bought ${x.n} for ${fmtGp(price)}${discount} and has ${coinText(c)} left.`); return true;
 }
 function itGive(x, quiet) {
   if(!itemAcquisitionAllowed(x))return false;
@@ -391,13 +399,13 @@ function ciWhile(d) {
 }
 const ALL = () => true;
 const CI_PROPS = [
-  { k: "atk", label: "Attack and damage bonus", for: t => t === "Weapon" || t === "Ammunition", opts: [["+1", 1], ["+2", 2], ["+3", 3]],
+  { k: "atk", label: "Attack and damage bonus", for: t => ["Weapon", "Ammunition", "Staff"].includes(t), opts: [["+1", 1], ["+2", 2], ["+3", 3]],
     text: (v, d) => d.type === "Ammunition" ? `You have a ${v} bonus to attack and damage rolls made with this piece of magic ammunition. Once it hits a target, the ammunition is no longer magical.` : `You have a ${v} bonus to attack and damage rolls made with this magic weapon.` },
-  { k: "ac", label: "Armor Class bonus", for: t => t === "Armor" || t === "Shield", opts: t => t === "Shield" ? [["+1", 1], ["+2", 2], ["+3", 3]] : [["+1", 2], ["+2", 3], ["+3", 4]],
+  { k: "ac", label: "Armor Class bonus", for: t => !CI_CONS.includes(t), opts: t => t === "Shield" ? [["+1", 1], ["+2", 2], ["+3", 3]] : [["+1", 2], ["+2", 3], ["+3", 4]],
     text: (v, d) => `You have a ${v} bonus to Armor Class ${ciWhile(d)}.` },
   { k: "prot", label: "Bonus to AC and saving throws", for: t => ["Wondrous Item", "Ring", "Rod", "Staff"].includes(t), opts: [["+1", 2], ["+2", 3], ["+3", 4]],
     text: (v, d) => `You have a ${v} bonus to Armor Class and saving throws ${ciWhile(d)}.` },
-  { k: "dmg", label: "Extra damage on a hit", for: t => t === "Weapon" || t === "Ammunition", opts: [["1d4", 1], ["1d6", 1], ["2d6", 2], ["3d6", 3], ["4d6", 4]], sub: ["dmgType"],
+  { k: "dmg", label: "Extra damage on a hit", for: t => ["Weapon", "Ammunition", "Staff"].includes(t), opts: [["1d4", 1], ["1d6", 1], ["2d6", 2], ["3d6", 3], ["4d6", 4]], sub: ["dmgType"],
     text: (v, d) => `${d.type === "Ammunition" ? "This ammunition" : "This weapon"} deals an extra ${v} ${d.sub.dmgType || "fire"} damage to any target it hits.` },
   { k: "res", label: "Damage resistance", kind: "check", tier: 2, for: ALL, sub: ["resType"], text: (v, d) => `You have resistance to ${d.sub.resType || "fire"} damage ${ciWhile(d)}.` },
   { k: "imm", label: "Damage immunity", kind: "check", tier: 3, for: ALL, sub: ["immType"], text: (v, d) => `You have immunity to ${d.sub.immType || "poison"} damage ${ciWhile(d)}.` },
@@ -436,7 +444,7 @@ const CI_PROPS = [
 const ciOpts = (p, type) => typeof p.opts === "function" ? p.opts(type) : p.opts;
 function ciNew(base) {
   const type = !base ? "Wondrous Item" : base.cat === "Shield" ? "Shield" : base.cat === "Ammunition" ? "Ammunition" : base.g === "Armor" ? "Armor" : "Weapon";
-  return { id: null, n: "", type, base: base ? base.n : "", flavor: "", att: "auto", single: false, rarOverride: "", w: "", props: {},
+  return { id: null, n: "", type, base: base ? base.n : "", baseAC: "", staffWeapon: true, flavor: "", att: "auto", single: false, rarOverride: "", w: "", props: {},
     sub: { dmgType: "fire", resType: "fire", immType: "poison", setAb: "str", incAb: "str", skill: "Stealth", spellName: "", spellUses: "7 charges, regains 1d6 + 1 at dawn", minorText: "", curseText: "" } };
 }
 function ciBaseList(type) {
@@ -461,11 +469,13 @@ function ciEval(d) {
   const baseIt = d.base ? ciBaseList(d.type).find(x => x.n === d.base) : null, baseGp = baseIt ? baseIt.gp : 0;
   const value = R_VALUE[rk] / (cons ? 2 : 1);
   const attRec = !cons && rows.some(r => ["set", "prot", "res", "imm", "magres", "invis", "sense", "move"].includes(r.p.k) || (r.t !== null && r.t >= 2));
-  return { rk, rows, cons, value, gp: value + baseGp, baseGp, baseIt, attRec, manual };
+  const baseAC = !cons && customItemBaseArmorType(d.type) ? itemArmorClassFormula(d.baseAC) : null;
+  return { rk, rows, cons, value, gp: value + baseGp, baseGp, baseIt, baseAC, attRec, manual };
 }
 function ciText(d, ev) {
   const P = [];
   if (d.flavor.trim()) P.push(d.flavor.trim());
+  if (ev.baseAC) P.push(`**Base Armor Class.** Your base AC equals ${itemArmorClassText(ev.baseAC)} ${d.type === "Armor" ? "while wearing this armor" : "while wearing this item without armor"}.`);
   ev.rows.filter(r => r.p.k !== "curse").forEach(r => P.push(r.p.text(r.v, d, r.t ?? 0)));
   ev.rows.filter(r => r.p.k === "curse").forEach(r => P.push(r.p.text(r.v, d, 0)));
   if (!P.length) P.push("A finely made item with no magical properties yet.");
@@ -474,8 +484,17 @@ function ciText(d, ev) {
 function ciRecord(d, ev = ciEval(d)) {
   const att = d.att === "yes" || (d.att === "auto" && ev.attRec) ? "Required" : "";
   const typeLine = d.type + (ev.baseIt ? ` (${ev.baseIt.n})` : d.base === "" && ["Weapon", "Armor", "Shield", "Ammunition"].includes(d.type) ? ` (any ${d.type === "Armor" ? "armor" : d.type === "Weapon" ? "weapon" : d.type.toLowerCase()})` : "");
+  const props = Object.fromEntries(ev.rows.map(({ p, v }) => [p.k, v]));
+  const combat = {
+    baseAC: ev.baseAC ? itemArmorClassText(ev.baseAC) : undefined,
+    armorBonus: Math.max(+props.ac || 0, +props.prot || 0) || undefined,
+    saveBonus: +props.prot || undefined,
+    weaponBonus: +props.atk || undefined,
+    extraDamage: props.dmg ? `${props.dmg} ${d.sub.dmgType || "fire"}` : undefined,
+    staffWeapon: d.type === "Staff" && d.staffWeapon === false ? false : undefined
+  };
   return { id: d.id || uid("ci"), kind: "custom", n: d.n.trim() || "Unnamed item", cat: d.type, type: typeLine, r: RARITY[ev.rk], rk: ev.rk, att, cons: ev.cons, base: !!ev.baseIt,
-    c: fmtGp(ev.gp), gp: ev.gp, w: ev.baseIt ? ev.baseIt.w : (+d.w || 0), st: ev.baseIt ? ev.baseIt.st.slice() : [], d: ciText(d, ev), draft: JSON.parse(JSON.stringify(d)) };
+    c: fmtGp(ev.gp), gp: ev.gp, w: ev.baseIt ? ev.baseIt.w : (+d.w || 0), st: ev.baseIt ? ev.baseIt.st.slice() : [], d: ciText(d, ev), combat, draft: JSON.parse(JSON.stringify(d)) };
 }
 function ciSubHTML(s, d) {
   const [l, kind, opts] = CI_SUB[s], v = d.sub[s] ?? "";
@@ -497,6 +516,8 @@ function ciHTML(d) {
     <div class="field"><label>Name</label><input type="text" data-ci="n" value="${esc(d.n)}" placeholder="e.g. Emberfang"></div>
     <div class="field row"><div><label>Item type</label><select data-ci="type">${CI_TYPES.map(t => `<option ${t === d.type ? "selected" : ""}>${t}</option>`).join("")}</select></div>
       ${baseList.length ? `<div><label>Base item</label><select data-ci="base"><option value="">Any ${esc(d.type.toLowerCase())}</option>${baseList.map(x => `<option value="${esc(x.n)}" ${x.n === d.base ? "selected" : ""}>${esc(x.n)} (${esc(x.c)})</option>`).join("")}</select></div>` : `<div><label>Weight (lb)</label><input type="number" min="0" step="0.5" data-ci="w" value="${esc(d.w)}"></div>`}</div>
+    ${customItemBaseArmorType(d.type) && !ciCons(d) ? `<label class="field">Base Armor Class<input type="text" data-ci="baseAC" maxlength="52" value="${esc(d.baseAC)}" placeholder="e.g. 13 + Dex modifier"><small class="hint">Optional. Enter a fixed AC or add Dex modifier. Use (max 2) to cap the modifier.</small></label>` : ""}
+    ${d.type === "Staff" ? `<label class="check"><input type="checkbox" data-ci="staffWeapon" ${d.staffWeapon === false ? "" : "checked"}><span>Use as a quarterstaff</span></label>` : ""}
     <div class="field"><label>Magic properties</label>${CI_PROPS.filter(p => p.for(d.type)).map(p => ciPropHTML(p, d)).join("")}</div>
     <div class="field"><label>Description and lore</label><textarea data-ci="flavor" placeholder="What it looks like, who made it, rumors about it…">${esc(d.flavor)}</textarea></div>
     <div class="field row"><div><label>Attunement</label><select data-ci="att"><option value="auto" ${d.att === "auto" ? "selected" : ""}>Use the recommendation</option><option value="yes" ${d.att === "yes" ? "selected" : ""}>Requires attunement</option><option value="no" ${d.att === "no" ? "selected" : ""}>No attunement</option></select></div>
@@ -613,10 +634,18 @@ function ciRerender() { const y = window.scrollY; $("#itBuilder").innerHTML = ci
 function ciSave(card) {
   const d = IT.draft; if (!d) return;
   if (!d.n.trim()) { toast("Give the item a name first"); const i = $('[data-ci="n"]'); if (i) i.focus(); return; }
+  if (customItemBaseArmorType(d.type) && !ciCons(d) && String(d.baseAC || "").trim() && !itemArmorClassFormula(d.baseAC)) {
+    toast("Enter a base AC such as 16 or 13 + Dex modifier.");
+    $('[data-ci="baseAC"]')?.focus();
+    return;
+  }
   const rec = ciRecord(d); d.id = rec.id; rec.draft.id = rec.id;
   const i = IT.custom.findIndex(x => x.id === rec.id);
   if (i >= 0 && IT.custom[i].loreId) { rec.loreId = IT.custom[i].loreId; rec.loreOff = true; } /* made from Lore, now changed here: Lore saves leave it alone */
-  if (i >= 0) IT.custom[i] = rec; else IT.custom.unshift(rec);
+  if (i >= 0) {
+    IT.custom[i] = rec;
+    updateCustomItemCopies(rec);
+  } else IT.custom.unshift(rec);
   itPersist(); ciClose(); IT.open.add(rec.id); renderItems(); foldReveal($(`#itList .it-row[data-id="${CSS.escape(rec.id)}"]`)); toast(`${rec.n} saved to your custom items`);
   if (card) itOpenCard(rec);
 }

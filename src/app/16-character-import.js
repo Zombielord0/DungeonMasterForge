@@ -86,10 +86,38 @@ function impSubclass(ed, cls, name, arch, D) {
 }
 /* species, background and feat names, with spelling mistakes allowed (built-in and book names before homebrew) */
 function impSpeciesMatch(ed, name, D) {
-  const R = PC_RACES[ed], L = Object.keys(R).filter(k => !R[k].pend), hb = n => hbAny("species").find(x => x.name === n);
+  const R = PC_RACES[ed], L = raceList(ed).filter(k => !R[k].printingLabel), hb = n => speciesCatalogEntry(ed,n);
   const m = impFuzzyFirst([L.filter(n => !hb(n)), L.filter(n => hb(n) && hb(n).book), L.filter(n => hb(n) && !hb(n).book && !hbFromImport(hb(n)))], L.filter(n => hbFromImport(hb(n))), name, false);
   if (m) impReport(D, "Species", m, name);
   return m ? m.name : null;
+}
+function impSpeciesPrinting(ed,name,source,D){
+  if(typeof source!=="string"||!source.trim())return null;
+  const sourceKey=impLetters(source);
+  const wanted=({mtof:"mtf",motm:"mpmm"})[sourceKey]||sourceKey;
+  const matches=(src,id)=>{
+    const book=src&&dmBook(src);
+    return [id,src,book?.short,book?.name].some(label=>label&&impLetters(label)===wanted);
+  };
+  const candidates=raceList(ed).flatMap(key=>{
+    const def=PC_RACES[ed][key], entry=def.catalogEntry;
+    const found=[];
+    if(impSame(entry?.name||def.name||key,name)&&matches(def.src||(!entry?`phb-${ed}`:null),entry?.id))found.push({race:key,sub:"none"});
+    for(const [sub,variant] of Object.entries(def.subs||{})){
+      // Standard aliases and the base species identify the same unmarked printing.
+      if(found.some(x=>x.sub==="none")&&!variant.src&&sub.startsWith("Standard ")&&impSame(variant.label,name))continue;
+      if((impSame(sub,name)||impSame(variant.label,name)||impSame(subLabel(ed,key,sub),name))&&matches(variant.src||def.src||(!entry?`phb-${ed}`:null),entry?.id))
+        found.push({race:key,sub});
+    }
+    return found;
+  });
+  if(candidates.length===1){
+    const {race,sub}=candidates[0];
+    D.report.matched.push(`Species printing: ${sub==="none"?speciesName(ed,race):subLabel(ed,race,sub)} · ${impCut(source,60)}`);
+    return {race,sub};
+  }
+  D.report.differ.push(`Species source “${impCut(source,60)}” could not be matched to one playable ${ed} printing. Review the imported species.`);
+  return null;
 }
 function impListMatch(what, list, name, D) {
   const m = impFuzzy([list], name, false); if (!m) return null;
@@ -221,14 +249,33 @@ function impDist(a, b, max) {
 function impSpellSaid(D, raw, m) {
   if (impNorm(impStrip(raw)) !== impNorm(m.s.n)) D.report.differ.push(`Spell: the file says “${impCut(raw, 60)}”, so the Forge used ${m.s.n}. Change it on the sheet if that's wrong`);
 }
+// Persist the resolved published printing just as the preparation picker does.
+function impPrepareMatchedSpell(prepared, { s, ed }) {
+  const entry = { n: s.n, l: s.l, ed, ...(!s.hb ? { catalogKey: spellCatalogKey(s) } : {}) };
+  const key = preparedEntryKey(entry);
+  if (!prepared.some(p => preparedEntryKey(p) === key)) prepared.push(entry);
+}
 /* Source aliases resolve to their canonical spell before fuzzy matching. A known incomplete
    reference must not silently import an opposite-edition spell or another similar name. */
-function impSpellAvailable(s) { return !s.pend && !s.shadow && !s.referenceOnly; }
+function impSpellAvailable(s) { return !s.pend && !s.shadow && !spellRulesIncomplete(s); }
 function impSpellNamed(s, k) { return impLetters(s.n) === k || (s.aliases || []).some(n => impLetters(n) === k); }
 function impSpellBlocked(ed, name) {
   spLoad(); const k = impLetters(name), rows = SP.data[ed] || [];
-  return !!k && rows.some(s => s.referenceOnly && !s.srdSpell && !s.shadow && impLetters(s.n) === k) &&
-    !rows.some(s => impSpellAvailable(s) && impSpellNamed(s, k));
+  if(!k)return false;
+  const named=rows.filter(s=>!s.shadow&&!s.srdSpell&&impSpellNamed(s,k));
+  // A name-only import cannot choose between different printings, even when
+  // only one has complete rules. Keep the name for review instead.
+  return named.length>1||named.some(s=>!impSpellAvailable(s));
+}
+function impKeepSpellForReview(D, notes, name, ed, level) {
+  const number = Number(level);
+  const knownLevel = (typeof level === "number" || (typeof level === "string" && level.trim())) &&
+    Number.isInteger(number) && number >= 0 && number <= 9;
+  const detail = knownLevel ? (number === 0 ? ", cantrip" : `, level ${number}`) : "";
+  const entry = `Spell to review: ${name} (${ed} rules${detail})`;
+  if (!notes.includes(entry)) notes.push(entry);
+  const report = `${name} (reference only; complete rules required before preparation; saved in notes)`;
+  if (!D.report.dropped.includes(report)) D.report.dropped.push(report);
 }
 function spellMatch(ed, name) {
   if (impSpellBlocked(ed, name)) return null;
@@ -242,8 +289,9 @@ function spellMatch1(ed, name) {
   const eds = [ed, ed === "2014" ? "2024" : "2014"], fuzzy = s => s.n.toLowerCase() !== String(name).trim().toLowerCase();
   for (const e of eds) {
     const rows = SP.data[e] || [];
-    const exact = rows.find(s => impSpellAvailable(s) && impLetters(s.n) === k);
-    if (exact) return { s: exact, ed: e, fuzzy: fuzzy(exact) };
+    const exact = rows.filter(s => impSpellAvailable(s) && impLetters(s.n) === k);
+    if (exact.length===1) return { s: exact[0], ed: e, fuzzy: fuzzy(exact[0]) };
+    if(exact.length>1)return null;
     // Explicit, validated source alias; do not select the reference shell.
     const linked = rows.find(s => s.srdSpell && !s.shadow && impLetters(s.n) === k);
     const canonical = linked && rows.find(s => impSpellAvailable(s) && !s.src && !s.ref && !s.hb && s.n === linked.srdSpell);
@@ -312,12 +360,17 @@ function compImport(j, ed) {
   const [main, ...more] = classes;
   D.report.matched.push(classes.map(x => `${x.cls} ${x.lv}`).join(" / "));
   // species
-  const rr = impJSON(j.requiredRace) || {}, rName = impStrip(rr.name || impTitle(j.race && j.race.raceId));
-  let race = null, sub = "none";
-  const R = PC_RACES[ed];
-  race = Object.keys(R).find(k => !R[k].pend && impSame(k, rName)) || null;
+  const rr=impJSON(j.requiredRace)||{}, rawRaceName=rr.name||impTitle(j.race&&j.race.raceId), rName=impStrip(rawRaceName);
+  const printing=impSpeciesPrinting(ed,rName,rr.source||rr.src||rr.sourceBook||String(rawRaceName).match(/\[([^\]]+)\]\s*$/)?.[1],D);
+  const R=PC_RACES[ed];
+  let race=printing?.race||Object.keys(R).find(k=>!R[k].pend&&impSame(k,rName))||null, sub=printing?.sub||"none";
   if (!race) for (const k of Object.keys(R)) { const subs = R[k].subs || {}; const sk = Object.keys(subs).find(s => impSame(s, rName) || impSame(subs[s].label, rName)); if (sk) { race = k; sub = sk; break; } }
-  if (race) D.report.matched.push(`Species: ${sub !== "none" ? sub : race}`);
+  if (race) {
+    D.report.matched.push(`Species: ${sub !== "none" ? sub : speciesName(ed,race)}`);
+    if (!printing && ed === "2014" && race === "Genasi" && !D.report.differ.some(value=>value.startsWith("Species source "))) {
+      D.report.differ.push("Species printing needs review. The Forge chose Genasi from Monsters of the Multiverse. Choose Genasi (Elemental Evil) if that is the character’s source.");
+    }
+  }
   else race = impSpeciesMatch(ed, rName, D);
   if (!race) {
     const have = impHave("species", rName) || null;
@@ -331,6 +384,11 @@ function compImport(j, ed) {
       D.report.made.push(`${race} (species)`);
     }
   }
+  const importedSize=j.size||j.race?.size||rr.size;
+  const sizeText=typeof importedSize==="string"?cap1(importedSize.trim().toLowerCase()):"";
+  const speciesSize=speciesSizeOptions(ed,race).includes(sizeText)?sizeText:undefined;
+  if(sizeText&&!speciesSize&&speciesSizeOptions(ed,race).length)
+    D.report.differ.push(`Species size “${impCut(sizeText,25)}” isn’t available for this ${ed} printing.`);
   // background
   const bb = impJSON(j.requiredBackground) || {}, bName = impStrip(bb.name || impTitle(j.background && j.background.backgroundId));
   let bg = impListMatch("Background", bgList(ed), bName, D) || (impHave("background", bName) || {}).name || null;
@@ -360,9 +418,9 @@ function compImport(j, ed) {
   const prepared = [];
   (j.spells || []).forEach(sp => {
     const m = spellMatch(ed, sp.name);
-    if (m) { if (!prepared.some(x => x.n === m.s.n)) prepared.push({ n: m.s.n, l: m.s.l, ed: m.ed }); impSpellSaid(D, sp.name, m); return; }
+    if (m) { impPrepareMatchedSpell(prepared, m); impSpellSaid(D, sp.name, m); return; }
     const nm = impCut(sp.name, 60); if (!nm) return;
-    if (impSpellBlocked(ed, nm) && !String(sp.description || "").trim()) { D.report.dropped.push(`${nm} (reference only; complete rules required before preparation)`); return; }
+    if (impSpellBlocked(ed, nm) && !String(sp.description || "").trim()) { impKeepSpellForReview(D, notes, nm, ed, sp.level); return; }
     const have = impHave("spell", nm) || D.homebrew.find(x => x.kind === "spell" && impSame(x.name, nm));
     if (!have) {
       const comp = String(sp.components || ""), mat = comp.match(/M\s*\(([^)]*)\)/);
@@ -389,7 +447,7 @@ function compImport(j, ed) {
   const profs = j.proficiencies || [], langs = profs.filter(p => p.typeName === "LANGUAGE").map(p => p.name), tools = profs.filter(p => p.typeName === "TOOL").map(p => p.name);
   if (j.about) notes.unshift(String(j.about));
   (j.notes || []).map(n => n && n.text).filter(t => t && !/Swipe this message to dismiss/i.test(t)).forEach(t => notes.push(t));
-  D.opts = { ...D.opts,seed: String(j.id || uid("imp")), name: impCut(j.name, 80) || "Imported character", ed, bonus: "fixed", method: "array", cls: main.cls, level: main.lv, subclass: main.subclass || "none", race, sub, bg: bg || undefined,
+  D.opts = { ...D.opts,seed: String(j.id || uid("imp")), name: impCut(j.name, 80) || "Imported character", ed, bonus: "fixed", method: "array", cls: main.cls, level: main.lv, subclass: main.subclass || "none", race, sub, speciesSize, bg: bg || undefined,
     multi: more.length ? more.map(x => ({ cls: x.cls, lv: x.lv, subclass: x.subclass })) : undefined, keepSkills, keepExpert, bonusFeats: bonusFeats.length ? bonusFeats : undefined };
   impGenderSet(D, impGender({ preferences: j.preferences, player: j.player, gender: j.gender, pronouns: j.pronouns, sex: j.sex },
     [j.about, j.personalityTraits, j.ideals, j.bonds, j.flaws, ...(j.notes || []).map(n => n && n.text)]));
@@ -479,7 +537,7 @@ function fecsImport(text, ed) {
     const f = rec.split(FECS_M), nm = String(f[1] || "").trim(); if (!nm) return;
     if (f[7] !== undefined && /^false$/i.test(String(f[7]).trim())) return;
     const m = spellMatch(ed, nm);
-    if (m) { if (!prepared.some(x => x.n === m.s.n)) prepared.push({ n: m.s.n, l: m.s.l, ed: m.ed }); impSpellSaid(D, nm, m); return; }
+    if (m) { impPrepareMatchedSpell(prepared, m); impSpellSaid(D, nm, m); return; }
     notSpells.push(impCut(nm, 80)); D.report.dropped.push(`${impCut(nm, 60)} (not a known spell; saved in notes)`);
   });
   if (notSpells.length) notes.push("From the spell list (not spells in the Forge):\n" + notSpells.map(x => "- " + x).join("\n"));
@@ -687,9 +745,9 @@ function pdfImport(F, ed) {
   const prepared = [];
   Object.keys(fields).filter(k => /^Spells 1\d{3}$/.test(k.trim()) && get(k)).forEach(k => {
     const raw = get(k), l = pdfSpellLevel(k, pos), m = spellMatch(ed, raw);
-    if (m) { if (!prepared.some(x => x.n === m.s.n)) prepared.push({ n: m.s.n, l: m.s.l, ed: m.ed }); if (m.fuzzy) D.report.matched.push(`${raw} → ${m.s.n}`); return; }
+    if (m) { impPrepareMatchedSpell(prepared, m); if (m.fuzzy) D.report.matched.push(`${raw} → ${m.s.n}`); return; }
     const nm = impCut(raw.replace(/\s*\([^)]*\)\s*/g, " ").trim(), 60); if (!nm) return;
-    if (impSpellBlocked(ed, nm)) { D.report.dropped.push(`${nm} (reference only; complete rules required before preparation)`); return; }
+    if (impSpellBlocked(ed, nm)) { impKeepSpellForReview(D, notes, nm, ed, l); return; }
     const have = impHave("spell", nm) || D.homebrew.find(x => x.kind === "spell" && impSame(x.name, nm));
     if (!have) { D.homebrew.push({ id: uid("hb"), kind: "spell", src: PDF_SRC, ed, name: nm, desc: "", l, s: "Evocation", c: [main.cls], t: "", r: "", cp: "", m: "", du: "", co: false, ri: false, h: "" }); D.report.made.push(`${nm} (${l ? `level ${l} spell` : "cantrip"}, name only)`); }
     if (!prepared.some(x => x.n === (have ? have.name : nm))) prepared.push({ n: have ? have.name : nm, l: have ? +have.l || l : l, ed });

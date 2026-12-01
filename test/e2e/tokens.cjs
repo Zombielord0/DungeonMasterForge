@@ -19,7 +19,14 @@ const server = http.createServer((req, res) => {
   const errs = [];
   const p = await ctx.newPage(); p.on("pageerror", e => errs.push(e.message));
   await p.goto(URL + "#tracker"); await p.waitForFunction(() => typeof renderMap === "function");
-  await p.click("#newCamp"); await p.evaluate(() => { const c = curCamp(); c.party = [{ id: "p1", name: "Ava Thorn" }, { id: "p2", name: "Brom" }]; Store.save(c); });
+  await p.click("#newCamp");
+  const camps = await p.evaluate(() => {
+    const c = curCamp(); c.party = [{ id: "p1", name: "Ava Thorn" }, { id: "p2", name: "Brom" }]; Store.save(c);
+    const empty = blankCampaign("Undead Titan"); Store.save(empty); renderCampList();
+    const oliver = pcEnsure(generateCharacter({ seed: "OLIVER", name: "Oliver the Cleric", cls: "Cleric", ed: "2024", level: 1 }));
+    PCS.roster.push(oliver); pcPersist();
+    return { withParty: c.id, empty: empty.id };
+  });
   await p.goto(URL + "#map"); await p.waitForTimeout(200);
   await p.evaluate(() => { $("#mapSeed").value = "FOG5"; $("#mapTheme").value = "crypt"; $("#mapSize").value = "medium"; $("#mapRooms").value = 10; renderMap(); });
   const [tv] = await Promise.all([ctx.waitForEvent("page"), p.evaluate(() => mapMode("run")).then(() => p.click("#hostStart"))]); await tv.waitForSelector("#tv"); await p.bringToFront();
@@ -28,12 +35,25 @@ const server = http.createServer((req, res) => {
   const isFog = px => Math.abs(px[0] - 0x0b) <= 8 && Math.abs(px[1] - 0x0a) <= 8 && Math.abs(px[2] - 0x09) <= 8;
   const greenish = px => px[1] > px[0] + 20 && px[1] > px[2];
 
+  await p.evaluate(id => {
+    selectMapCampaign(id);
+    const { cx: x, cy: y } = currentMap.rooms[0];
+    HOST.tokens.push({ id: "legacy-pc", name: "Oliver the Cleric", kind: "pc", x, y });
+    refreshHostedTokens();
+  }, camps.empty);
+  await p.click("#tokParty");
+  check("hosting an empty campaign ignores saved characters and old unassigned party tokens",
+    await p.evaluate(() => tokenView().length === 0 && !$("#tokList").textContent.includes("Oliver") && HOST.tokens.length === 1));
+  await p.evaluate(id => { HOST.tokens = []; selectMapCampaign(id); }, camps.withParty);
   await frame(() => p.click("#tokParty"));
   const toks = await p.evaluate(() => HOST.tokens.map(t => ({ ...t })));
   check("+ Party adds a token for each hero", toks.length === 2 && toks.map(t => t.name).join() === "Ava Thorn,Brom", JSON.stringify(toks.map(t => t.name)));
   const ent = await p.evaluate(() => { const o = currentMap.rooms[0], rid = currentMap.rid[o.cy * currentMap.W + o.cx]; return HOST.tokens.every(t => currentMap.rid[t.y * currentMap.W + t.x] === rid); });
   check("party tokens start in the entrance room", ent);
   check("tokens never share a square", new Set(toks.map(t => t.x + "," + t.y)).size === toks.length);
+  await p.evaluate(id => selectMapCampaign(id), camps.empty);
+  check("switching campaign on the same hosted map hides the previous party", await p.evaluate(() => tokenView().length === 0 && !$("#tokList").textContent.includes("Ava Thorn")));
+  await p.evaluate(id => selectMapCampaign(id), camps.withParty);
   let seen = false; for (let i = 0; i < 30 && !seen; i++) { seen = greenish(await tvPx(toks[0].x, toks[0].y)); if (!seen) await tv.waitForTimeout(200); }
   check("a hero token in revealed space shows on the TV", seen, JSON.stringify(await tvPx(toks[0].x, toks[0].y)));
 

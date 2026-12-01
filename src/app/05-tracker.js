@@ -32,8 +32,10 @@ function renderCampList() {
   }).join("") : `<p class="muted" style="font-size:15px">No campaigns yet. Forge one in the Generator, or start blank.</p>`;
   $$(".campSelect").forEach(sel => {
     const keep = sel.value;
-    sel.innerHTML = list.length ? list.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join("") : `<option value="">No campaigns yet</option>`;
-    if (list.some(c => c.id === keep)) sel.value = keep; else if (activeId && list.some(c => c.id === activeId)) sel.value = activeId;
+    const choices = sel.dataset.excludeCamp ? list.filter(c => c.id !== sel.dataset.excludeCamp) : list;
+    sel.innerHTML = choices.length ? choices.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join("") : `<option value="">No campaigns yet</option>`;
+    if (choices.some(c => c.id === keep)) sel.value = keep; else if (activeId && choices.some(c => c.id === activeId)) sel.value = activeId;
+    if (sel.id === "mapCampaign" && sel.value !== keep) mapCampaignChanged();
   });
 }
 /* the Tracker, and the fight window over it when one is open (05b-fight.js) */
@@ -57,7 +59,6 @@ function renderTrackerMain() {
     if (changed) Store.save(c);
   }
   if (seedEncounters(c)) Store.save(c);
-  registerBestiary(c);
   const done = c.chapters.filter(x => x.done).length, tot = c.chapters.length, pct = tot ? Math.round(done / tot * 100) : 0;
   const active = c.quests.filter(q => q.status === "Active").length;
   const tabs = [["overview", "Overview"], ["session", "Open Session"], ["encounters", "Encounters", (c.encounters || []).length], ["sessions", "Sessions", c.sessions.length], ["party", "Party", c.party.length], ["npcs", "NPCs", c.npcs.length], ["lore", "Lore", (c.lore = c.lore || []).length], ["quests", "Quests", c.quests.length], ["loot", "Loot", c.loot.length], ["notes", "Notes"], ["maps", "Maps", (c.maps || []).length], ["calendar", "Calendar"], ["sources", "Sourcebooks"], ["handouts", "Handouts"]];
@@ -128,7 +129,7 @@ function openSessionEntry(c, entry) {
   }
   const linked = sessionEntries(c, entry.type).find(x => x.id === entry.ref);
   if (!linked) return;
-  if (entry.type === "maps") { mapOpenSaved(linked); return; }
+  if (entry.type === "maps") { mapOpenSaved(linked, c.id); return; }
   if (entry.type === "npcs") {
     worldAdopt();
     TN.tab = npcPlaceTabs(c.npcs, linked.placeId).cur;
@@ -205,16 +206,16 @@ function renderSub(c) {
         ${areas.map(f => fieldHTML(subTab, it, f)).join("")}`;
     })() + (subTab === "npcs" ? `</div>` : "") + `</div>`).join("") : `<p class="muted">Nothing here yet.</p>`);
 }
-// hand a loot item to one of your characters: party members first, then anyone on My Characters
+// Hand campaign loot to a member with a saved sheet.
 function lootGiveHTML(camp, it) {
-  const inParty = new Set((camp.party || []).map(p => p.pcId).filter(Boolean)), L = [...PCS.roster].sort((a, b) => inParty.has(b.id) - inParty.has(a.id));
+  const inParty = new Set((camp.party || []).map(p => p.pcId)), L = PCS.roster.filter(p => inParty.has(p.id));
   if (!L.length) return "";
-  return `<select class="loot-give" data-lootgive="${esc(it.id)}" aria-label="Give ${esc(it.item || "item")} to a character"><option value="">${it.givenTo ? `Given to ${esc(it.givenTo)}` : "Give to…"}</option>${L.map(p => `<option value="${esc(p.id)}">${esc(p.name)}${inParty.has(p.id) ? "" : " (not in party)"}</option>`).join("")}</select>`;
+  return `<select class="loot-give" data-lootgive="${esc(it.id)}" aria-label="Give ${esc(it.item || "item")} to a character"><option value="">${it.givenTo ? `Given to ${esc(it.givenTo)}` : "Give to…"}</option>${L.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select>`;
 }
 document.addEventListener("change", e => {
   const t = e.target; if (!t.dataset || !t.dataset.lootgive || !t.value) return;
   const camp = Store.get(activeId), it = camp && (camp.loot || []).find(x => x.id === t.dataset.lootgive), p = PCS.roster.find(x => x.id === t.value);
-  if (!it || !p) return;
+  if (!it || !p || !camp.party?.some(entry => entry.pcId === p.id)) return;
   itLoad(); const ref = (it.ref && itFind(it.ref)) || [...itCustomList(), ...IT.data[edOf(p)]].find(x => x.n.toLowerCase() === String(it.item || "").toLowerCase());
   p.inv = p.inv || [];
   const ex = p.inv.find(i => i.n.toLowerCase() === String(it.item || "").toLowerCase());
@@ -341,7 +342,8 @@ function campaignPictureRefs(c) {
 async function exportCampaign(c, button) {
   button.disabled = true;
   try {
-    const snapshot = JSON.parse(JSON.stringify({ ...c, extras: campExtras(c) }));
+    const { inactiveParty, ...campaign } = c;
+    const snapshot = JSON.parse(JSON.stringify({ ...campaign, extras: campExtras(c) }));
     const keys = new Set(campaignPictureRefs(snapshot).map(ref => ref.key));
     const pictures = Object.create(null);
     let missing = 0;
@@ -527,7 +529,7 @@ function loreLink(c, l) {
       }
     } else if (l.type === "encounter") {
       c.encounters = c.encounters || [];
-      const e = mwEncounter(l, c, mwMonsterIndex(), "Made from the Lore entry"), had = c.encounters.find(y => y.loreId === l.id);
+      const e = mwEncounter(l, c, mwMonsterIndex(c), "Made from the Lore entry"), had = c.encounters.find(y => y.loreId === l.id);
       if (had) {
         const before = JSON.stringify(had); had.name = e.name; had.notes = e.notes; if (!(had.enemies || []).length) had.enemies = e.enemies;
         if (JSON.stringify(had) !== before) { Store.save(c); out.push(`Updated “${e.name}” on the Encounters tab`); }
@@ -776,8 +778,14 @@ campMain.addEventListener("click", async e => {
     const k = dl.dataset.del, id = dl.dataset.id;
     const it = (c[k] || []).find(x => x.id === id);
     const label = it && (it.name || it.title || it.item) ? `“${it.name || it.title || it.item}”` : "this entry";
+    const sheet = k === "party" && it?.pcId && window.Portal?.changeParty && Portal.linkedTrackerId?.() === c.id && PCS.roster.find(p => p.id === it.pcId);
+    if (sheet) {
+      if (await confirmBox("Remove from party?", `Remove ${label} from this campaign's party? The sheet stays saved in Characters.`, "Remove")) await Portal.changeParty(sheet, false);
+      return;
+    }
     if (!(await confirmBox("Delete entry?", `Remove ${label}? This can't be undone.`))) return;
     c[k] = c[k].filter(x => x.id !== id); Store.save(c);
+    if (k === "party") refreshHostedTokens();
     if (k === "npcs" && it && it.img && !npcImgUsed(it.img)) { try { await MAPIMG.del(it.img); } catch { } }
     renderTracker(); return;
   }
@@ -789,7 +797,7 @@ campMain.addEventListener("click", async e => {
     return;
   }
   const om = t.closest("[data-openmap]");
-  if (om) { const m = (c.maps || []).find(x => x.id === om.dataset.openmap); if (m) mapOpenSaved(m); return; }
+  if (om) { const m = (c.maps || []).find(x => x.id === om.dataset.openmap); if (m) mapOpenSaved(m, c.id); return; }
   const mk = t.closest("[data-mkmap]");
   if (mk && c.gen) { openMapForLocation(c.gen, +mk.dataset.mkmap); return; }
   if (t.id === "delCamp") {
@@ -821,9 +829,16 @@ campMain.addEventListener("input", onEdit);
 // SRD 5.1 quick stats: [AC, HP, hit dice, initiative mod, speed, attacks, traits, role]
 /* a foe's initiative bonus: the hand-written table first, then its stat block in the rules data (QA-1, 2026-11-24: random
    encounters and most monsters got +0) */
-function foeInit(stat) {
-  const t = MSTAT[stat]; if (t) return +t[3] || 0;
-  const d = dmData("monsterData"), m = (d["2014"] || []).find(x => x.n === stat) || (d["2024"] || []).find(x => x.n === stat);
+function foeInit(stat, c, edition, ref) {
+  const official = edition === "2014" || edition === "2024";
+  const stored = campaignCreature(c, stat);
+  const t = !ref && (!official || stored?.ed === edition) ? quickFoeStats(stat, c) : null;
+  if (t) return +t[3] || 0;
+  const d = dmData("monsterData");
+  const matches = ref && official ? d[edition].filter(x => bsPrintingRef(x, edition) === ref) : null;
+  const m = matches ? (matches.length === 1 ? matches[0] : null) :
+    d[official ? edition : "2014"].find(x => x.n === stat) ||
+    (!official && d["2024"].find(x => x.n === stat));
   return !m ? 0 : m.init !== undefined && m.init !== null && m.init !== "" ? +m.init || 0 : mod(+(m.scores || [])[1] || 10);
 }
 const MSTAT = {
@@ -952,8 +967,9 @@ const TERRAIN = {
   open: ["A low wall, wagon or hedge for half cover", "High ground: a rise, rooftop or tree", "Difficult terrain such as mud, brush or rubble", "Something that can catch fire or collapse"]
 };
 const crNum = s => s === "1/8" ? .125 : s === "1/4" ? .25 : s === "1/2" ? .5 : +s;
-const CUSTOM_CR = {};
-const monCR = name => { if (CUSTOM_CR[name] !== undefined) return CUSTOM_CR[name]; const m = MON.find(x => x[0] === name); return m ? m[1] : (VSTAT.find(v => v[0] === name) || [0, 0])[1]; };
+const campaignCreature = (c, name) => c?.bestiary?.find(b => b.name === name);
+const quickFoeStats = (name, c) => campaignCreature(c, name)?.stat || (Object.hasOwn(MSTAT, name) ? MSTAT[name] : null);
+const monCR = name => (MON.find(x => x[0] === name) || VSTAT.find(v => v[0] === name) || [0, 0])[1];
 function parseEncText(text) {
   const out = []; if (!text) return out;
   const vm = text.match(/^(.+?) \(use the (.+?) stat block, CR ([\d/]+)\)/);
@@ -962,11 +978,13 @@ function parseEncText(text) {
   while ((m = re.exec(text))) out.push({ name: m[2], stat: m[2], cr: crNum(m[3]), count: +m[1], boss: false });
   return out;
 }
-function makeEnemies(groups) {
+function makeEnemies(groups, c) {
   const rows = [];
   groups.forEach(g => {
-    const st = MSTAT[g.stat] || [12, 10 + Math.round(g.cr * 15), "", 0, "30 ft", "", "", "brute"];
-    for (let k = 1; k <= g.count; k++) rows.push({ id: uid("m"), name: g.count > 1 ? `${g.name} ${k}` : g.name, stat: g.stat, cr: g.cr, ac: st[0], hp: st[1], max: st[1], init: "", cond: "", boss: !!g.boss });
+    const stored = campaignCreature(c, g.stat);
+    const cr = stored?.cr ?? g.cr;
+    const st = quickFoeStats(g.stat, c) || [12, 10 + Math.round(cr * 15)];
+    for (let k = 1; k <= g.count; k++) rows.push({ id: uid("m"), name: g.count > 1 ? `${g.name} ${k}` : g.name, stat: g.stat, cr, ...(Number.isFinite(stored?.xp)?{xp:stored.xp}:{}), ac: st[0], hp: st[1], max: st[1], init: "", cond: "", boss: !!g.boss });
   });
   return rows;
 }
@@ -977,7 +995,7 @@ const RAND_HOOKS = ["hunting for food", "fighting among themselves over a kill",
 const RAND_HOOKS_ONE = ["hunting for food", "tearing into a fresh kill", "guarding its lair", "asleep, but a light sleeper", "on the move and in a hurry", "lying in ambush for travellers", "searching for something it lost", "fleeing from something worse", "feeding and distracted", "wounded and angry"];
 const RAND = { env: "forest", diff: "medium" };
 let RAND_MON = null;
-function randMonsters() { if (!RAND_MON) { const d = dmData("monsterData"); RAND_MON = (d["2014"] || []).filter(m => (m.env || []).length && CR_XP[m.cr] !== undefined && m.hp > 0); } return RAND_MON; }
+function randMonsters() { if (!RAND_MON) { const d = dmData("monsterData"); RAND_MON = (d["2014"] || []).filter(m => !monsterReferenceOnly(m) && (m.env || []).length && CR_XP[m.cr] !== undefined && monsterXP(m)>0 && m.hp > 0); } return RAND_MON; }
 function randHook(hook, n) { return n > 1 ? hook : RAND_HOOKS_ONE[RAND_HOOKS.indexOf(hook)]; }
 function randMonster(name) { return randMonsters().find(m => m.n === name) || null; }
 function randomEncounter(r, env, level, party, diff, poolForCampaign = randMonsters()) {
@@ -985,7 +1003,7 @@ function randomEncounter(r, env, level, party, diff, poolForCampaign = randMonst
   const here = poolForCampaign.filter(m => m.env.includes(env)); if (!here.length) return null;
   let pool = here.filter(m => m.cr >= lo && m.cr <= hi); if (pool.length < 2) pool = here.filter(m => m.cr <= hi); if (!pool.length) pool = here;
   let best = null;
-  for (let a = 0; a < 40; a++) { const m = r.pick(pool); for (let n = 1; n <= 8; n++) { const adj = n * xpOf(m.cr) * mult(n); if (adj > cap) break; const score = Math.abs(adj - target); if (!best || score < best.score) best = { m, n, score }; } }
+  for (let a = 0; a < 40; a++) { const m = r.pick(pool); for (let n = 1; n <= 8; n++) { const adj = n * monsterXP(m) * mult(n); if (adj > cap) break; const score = Math.abs(adj - target); if (!best || score < best.score) best = { m, n, score }; } }
   if (!best) best = { m: pool.reduce((a, b) => (a.cr <= b.cr ? a : b)), n: 1 }; // nothing fits: the weakest thing that lives here
   return { groups: [{ name: best.m.n, stat: best.m.n, cr: best.m.cr, count: best.n, boss: false }], monster: best.m, hook: `${best.n > 1 ? best.n + " × " + best.m.n : "A lone " + best.m.n}, ${randHook(r.pick(RAND_HOOKS), best.n)}.` };
 }
@@ -995,14 +1013,14 @@ function randRoll(c) {
   if (rules) {
     const raw = dmData("monsterData");
     const habitats = new Map(raw["2014"].filter(m => m.env?.length).map(m => [m.n, m.env]));
-    pool = raw[rules.edition].filter(m => sourceAllowed(rules, m.src, false) && CR_XP[m.cr] !== undefined && m.hp > 0)
+    pool = raw[rules.edition].filter(m => !monsterReferenceOnly(m) && sourceAllowed(rules, m.src, false) && CR_XP[m.cr] !== undefined && monsterXP(m)>0 && m.hp > 0)
       .map(m => m.env?.length ? m : { ...m, env: habitats.get(m.n) || [] });
   }
   const res = randomEncounter(makeRng("rand", Date.now(), Math.random()), RAND.env, lv, partySize(c), RAND.diff, pool);
   if (!res) { toast("No monsters live there in the Monster Manual. Try another place."); return; }
   const g = res.groups[0], label = (RAND_ENVS.find(x => x[0] === RAND.env) || [0, RAND.env])[1];
   const e = newEncounter(null, `Random: ${label} — ${g.count > 1 ? g.count + " × " : ""}${g.name}`, lv, res.groups, { notes: res.hook, kind: "random" });
-  e.enemies.forEach(m => { m.ac = res.monster.ac; m.hp = m.max = res.monster.hp; });
+  e.enemies.forEach(m => { m.ac = res.monster.ac; m.hp = m.max = res.monster.hp; m.statEdition=rules?.edition||"2014"; m.statRef=bsPrintingRef(res.monster,m.statEdition); if(Number.isFinite(res.monster.xp))m.xp=res.monster.xp; });
   c.encounters = c.encounters || []; c.encounters.push(e); Store.save(c); renderTracker();
   const el = document.getElementById("enc-" + e.id); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
   toast(`Rolled: ${res.hook}`);
@@ -1013,13 +1031,23 @@ function randHTML() {
     <select id="randDiff" aria-label="Difficulty" style="width:auto;flex:0 0 auto">${["easy", "medium", "hard", "deadly"].map(k => `<option value="${k}" ${k === RAND.diff ? "selected" : ""}>${k[0].toUpperCase() + k.slice(1)}</option>`).join("")}</select>
     <button class="btn sm primary" type="button" id="randRoll" style="flex:0 0 auto">Roll</button><span class="muted" style="font-size:14px">Monsters that live there, sized for your party's level. It's added below.</span></div></div>`;
 }
-function newEncounter(chId, name, level, groups, extra = {}) {
-  return Object.assign({ id: uid("e"), chId, name, status: "Planned", level, enemies: makeEnemies(groups), round: 0, turn: null, pcInit: {}, notes: "" }, extra);
+function newEncounter(chId, name, level, groups, extra = {}, c) {
+  return Object.assign({ id: uid("e"), chId, name, status: "Planned", level, enemies: makeEnemies(groups, c), round: 0, turn: null, pcInit: {}, notes: "" }, extra);
 }
 function partySize(c) { return (c.gen && c.gen.settings && c.gen.settings.party) || (c.party || []).length || 4; }
 function encMath(c, e) {
-  const enemies=e.enemies.filter(m=>!m.fungal);
-  const raw = enemies.reduce((s, m) => s + xpOf(m.cr), 0), n = enemies.length;
+  const enemies=e.enemies.filter(m=>!encounterAlly(m));
+  const xp = m => {
+    if (Number.isFinite(m.xp)) return monsterXP(m);
+    if (m.cr===0) {
+      const saved=campaignCreature(c,m.stat);
+      if (!m.statRef && saved && (!m.statEdition || saved.ed===m.statEdition) && Number.isFinite(saved.xp)) return monsterXP(saved);
+      const mon=fightMonster(m,c)?.mon;
+      if(mon?.cr===0&&Number.isFinite(mon.xp))return monsterXP(mon);
+    }
+    return xpOf(m.cr);
+  };
+  const values=enemies.map(xp),raw=values.reduce((sum,v)=>sum+v,0), n=values.filter(v=>v>0).length;
   const adj = Math.round(raw * mult(n)), lv = clamp(+e.level || c.currentLevel || 1, 1, 20), p = partySize(c);
   return { raw, adj, rating: n ? rateXP(adj, lv, p) : "—", lv, p };
 }
@@ -1047,8 +1075,8 @@ function seedEncounters(c) {
 }
 function encGuide(c, e) {
   const g = c.gen, loc = g && e.loc !== undefined ? g.locations[e.loc] : null;
-  const types = []; e.enemies.filter(m=>!m.fungal).forEach(m => { let t = types.find(x => x.stat === m.stat && x.boss === m.boss); if (!t) types.push(t = { stat: m.stat, boss: m.boss, name: m.boss ? m.name : m.stat, n: 0, cr: m.cr }); t.n++; });
-  const roles = types.map(t => (MSTAT[t.stat] || [])[7] || "brute");
+  const types = []; e.enemies.filter(m=>!encounterAlly(m)).forEach(m => { let t = types.find(x => x.stat === m.stat && x.boss === m.boss); if (!t) types.push(t = { stat: m.stat, boss: m.boss, name: m.boss ? m.name : m.stat, n: 0, cr: m.cr }); t.n++; });
+  const roles = types.map(t => quickFoeStats(t.stat, c)?.[7] || "brute");
   const M = encMath(c, e), boss = types.find(t => t.boss);
   const P = [];
   const where = loc ? `${loc.name} (${loc.type}, ${loc.desc})` : "the chapter's main location";
@@ -1063,7 +1091,7 @@ function encGuide(c, e) {
   if (e.kind === "boss" && boss) setup += `${boss.name} should be visible from the start, ideally talking, so the heroes know exactly who they are fighting.`;
   P.push(["Setup", setup]);
   P.push(["Enemies and tactics", types.map((t, i) => {
-    const s = MSTAT[t.stat];
+    const s = quickFoeStats(t.stat, c);
     const head = `${t.boss ? `${t.name} (uses the ${t.stat} stat block)` : t.name} ×${t.n}, CR ${crLabel(t.cr)}`;
     return s ? `${head}: AC ${s[0]}, HP ${s[1]} (${s[2]}), speed ${s[4]}, init ${s[3] >= 0 ? "+" : ""}${s[3]}. Attacks: ${s[5]}. Traits: ${s[6]}. How it fights: ${ROLE_TAC[s[7]]}` : `${head}. Use the stat block from the Monster Manual or SRD.`;
   })]);
@@ -1083,31 +1111,38 @@ function encGuide(c, e) {
 }
 const openGuides = new Set();
 function encOrder(c, e) {
-  const rows = e.enemies.filter(m => !m.fungal && m.init !== "" && m.init !== null).map(m => ({ key: m.id, name: m.name, init: +m.init, foe: true, down: m.hp <= 0, dex: foeInit(m.stat) }));
+  const rows = e.enemies.filter(m => !encounterAlly(m) && m.init !== "" && m.init !== null).map(m => ({ key: m.id, name: m.name, init: +m.init, foe: true, down: m.hp <= 0, dex: foeInit(m.stat, c, m.statEdition, m.statRef) }));
   (c.party || []).forEach(p => { const v = e.pcInit && e.pcInit[p.id]; if (v !== undefined && v !== "") rows.push({ key: p.id, name: p.name || "Hero", init: +v, foe: false, down: false, dex: 99 }); });
   rows.sort((a, b) => b.init - a.init || b.dex - a.dex);
-  const allies=e.enemies.filter(m=>m.fungal&&fungalZombiePresent(m,e));
-  return rows.flatMap(row=>row.foe?[row]:[row,...allies.filter(m=>m.fungal.ownerId===row.key)
+  const allies=e.enemies.filter(m=>encounterAlly(m)&&encounterCreaturePresent(m,e,c));
+  return rows.flatMap(row=>row.foe?[row]:[row,...allies.filter(m=>encounterAllyOwner(m)===row.key&&!m.summoned?.duringOwner)
     .map(m=>({key:m.id,name:m.name,init:row.init,foe:true,ally:true,down:m.hp<=0}))]);
 }
 function campaignBestiaryEntryAllowed(c, b) {
+  if (monsterReferenceOnly(b) || monsterReferenceOnly(b.statBlock)) return false;
   const rules = normalizeSourceRules(c.sourceRules);
-  if (!rules) return true;
-  if (b.ed === "custom" || !b.ed) return rules.homebrew;
-  const source = b.src || dmData("monsterData")[b.ed]?.find(m => m.n === b.name || b.name === `${m.n} (${b.ed})`)?.src;
-  return rules.edition === b.ed && sourceAllowed(rules, source, false);
+  if (b.ed === "custom" || !b.ed) return !rules || rules.homebrew;
+  const pool=dmData("monsterData")[b.ed]||[];
+  const resolved=bsSavedPrinting(b,pool,b.ed);
+  if(monsterReferenceOnly(resolved)) return false;
+  // Old campaign copies may predate content-status metadata. A summary source
+  // must resolve to an approved printing before it can be added again.
+  const source=b.src||resolved?.src;
+  if(source&&dmBook(source)?.lic==="reference"&&!resolved?.recoveryId) return false;
+  if(b.monsterRef&&!resolved&&source&&extraMonstersReady) return false;
+  return !rules || rules.edition===b.ed&&sourceAllowed(rules,source,false);
 }
 function encounterCatalog(c) {
   const rules = normalizeSourceRules(c.sourceRules);
   if (!rules) return null;
-  return new Map(dmData("monsterData")[rules.edition].filter(m => sourceAllowed(rules, m.src, false)).map(m => [m.n, m]));
+  return new Map(dmData("monsterData")[rules.edition].filter(m => !monsterReferenceOnly(m) && sourceAllowed(rules, m.src, false)).map(m => [m.n, m]));
 }
 function encCard(c, e) {
   const M = encMath(c, e), order = encOrder(c, e);
   const hpPct = m => Math.max(0, Math.min(100, Math.round(m.hp / (m.max || 1) * 100)));
   const catalog = encounterCatalog(c);
-  const opts = MON.map(m => m[0]).concat(VSTAT.map(v => v[0])).filter((n, i, a) => a.indexOf(n) === i && (!catalog || catalog.has(n))).sort((a, b) => monCR(a) - monCR(b) || a.localeCompare(b));
-  const mine = (c.bestiary || []).filter(b => campaignBestiaryEntryAllowed(c, b)).map(b => b.name);
+  const opts = MON.map(m => m[0]).concat(VSTAT.map(v => v[0])).filter((n, i, a) => a.indexOf(n) === i && (!catalog || catalog.has(n)) && !(c.bestiary||[]).some(b=>b.name===n&&!campaignBestiaryEntryAllowed(c,b))).sort((a, b) => monCR(a) - monCR(b) || a.localeCompare(b));
+  const mine = (c.bestiary || []).filter(b => campaignBestiaryEntryAllowed(c, b));
   const guide = encGuide(c, e);
   const fighting = e.status === "Active" && (e.round || 0) > 0 && e.enemies.some(m => m.init !== "" && m.init !== null);
   return `<div class="encard ${e.status === "Done" ? "done" : ""} ${e.status === "Active" ? "live" : ""}" id="enc-${e.id}">
@@ -1137,18 +1172,18 @@ function encCard(c, e) {
     </div>
     ${order.length ? `<div class="init-strip">${order.map(o => `<span class="init-chip ${o.foe && !o.ally ? "foe" : "pc"} ${o.down ? "down" : ""} ${e.turn === o.key ? "cur" : ""}">${e.turn === o.key ? "▶ " : ""}${esc(o.name)} <b>${o.init}</b></span>`).join("")}</div>` : ""}
     ${combatHistoryHTML(e)}
-    <table class="foes"><thead><tr><th>${e.enemies.some(m=>m.fungal&&fungalZombiePresent(m,e))?"Creature":"Enemy"}</th><th>AC</th><th>HP</th><th>Damage / heal</th><th>Init</th><th>Conditions</th><th></th></tr></thead><tbody>
-      ${e.enemies.filter(m=>fungalZombiePresent(m,e)).map(m => `<tr class="${m.hp <= 0 ? "down" : ""} ${e.turn === m.id ? "cur" : ""}">
-        <td><input type="text" data-ef="mname" data-eid="${e.id}" data-mid="${m.id}" value="${esc(m.name)}" aria-label="${m.fungal?"Ally":"Enemy"} name">${m.fungal?`<div class="k">Fungal Infestation ally</div>`:m.boss ? `<div class="k">${esc(m.stat)} stat block · CR ${crLabel(m.cr)}</div>` : `<div class="k">CR ${crLabel(m.cr)}</div>`}</td>
+    <table class="foes"><thead><tr><th>${e.enemies.some(m=>encounterAlly(m)&&encounterCreaturePresent(m,e,c))?"Creature":"Enemy"}</th><th>AC</th><th>HP</th><th>Damage / heal</th><th>Init</th><th>Conditions</th><th></th></tr></thead><tbody>
+      ${e.enemies.filter(m=>encounterCreaturePresent(m,e,c)).map(m => `<tr class="${m.hp <= 0 ? "down" : ""} ${e.turn === m.id ? "cur" : ""}">
+        <td><input type="text" data-ef="mname" data-eid="${e.id}" data-mid="${m.id}" value="${esc(m.name)}" aria-label="${encounterAlly(m)?"Ally":"Enemy"} name">${m.summoned?`<div class="k">Summoned ally · ${esc(m.summoned.spell)}</div>`:m.fungal?`<div class="k">Fungal Infestation ally</div>`:m.boss ? `<div class="k">${esc(m.stat)} stat block · CR ${crLabel(m.cr)}</div>` : `<div class="k">CR ${crLabel(m.cr)}</div>`}</td>
         <td><b>${m.ac}</b></td>
         <td style="min-width:110px"><div class="row" style="gap:4px;align-items:center"><input type="number" data-ef="hp" data-eid="${e.id}" data-mid="${m.id}" value="${m.hp}" style="width:64px" aria-label="Current HP"><span class="muted">/ ${m.max}</span></div><div class="hpbar"><i style="width:${hpPct(m)}%;background:${hpPct(m) > 50 ? "var(--green)" : hpPct(m) > 0 ? "var(--gold)" : "var(--red)"}"></i></div></td>
         <td><div class="row" style="gap:4px"><input type="number" min="0" data-amt="${m.id}" placeholder="0" style="width:58px" aria-label="Amount"><button class="btn sm danger" data-ea="dmg" data-eid="${e.id}" data-mid="${m.id}" title="Apply damage">−</button><button class="btn sm" data-ea="heal" data-eid="${e.id}" data-mid="${m.id}" title="Heal">+</button></div></td>
-        <td>${m.fungal?"After owner":`<input type="number" data-ef="init" data-eid="${e.id}" data-mid="${m.id}" value="${m.init}" style="width:56px" aria-label="Initiative">`}</td>
+        <td>${m.summoned?.duringOwner?"Owner’s turn":encounterAlly(m)?"After owner":`<input type="number" data-ef="init" data-eid="${e.id}" data-mid="${m.id}" value="${m.init}" style="width:56px" aria-label="Initiative">`}</td>
         <td>${(m.conds || []).length || m.conc ? `<div class="enc-conds">${m.conc ? `<span class="fight-chip conc">◎ ${esc(m.conc.spell)}</span>` : ""}${(m.conds || []).map(cd => `<span class="fight-chip">${esc(fightCondLabel(cd.k))}</span>`).join("")}</div>` : ""}<input type="text" data-ef="cond" data-eid="${e.id}" data-mid="${m.id}" value="${esc(m.cond)}" placeholder="prone, poisoned…" aria-label="Conditions"></td>
         <td><button class="icon-btn" data-ea="delMon" data-eid="${e.id}" data-mid="${m.id}" title="Remove">✕</button></td></tr>`).join("") || `<tr><td colspan="7" class="muted">No enemies yet. Add some below.</td></tr>`}
     </tbody></table>
     ${(c.party || []).length ? `<div class="pc-init"><span class="muted" style="font-size:14px">Hero initiative:</span>${c.party.map(p => `<label>${esc(p.name || "Hero")} <input type="number" data-ef="pcinit" data-eid="${e.id}" data-pid="${p.id}" value="${e.pcInit && e.pcInit[p.id] !== undefined ? e.pcInit[p.id] : ""}" style="width:56px"></label>`).join("")}</div>` : `<p class="hint" style="margin:6px 0 0">Add heroes on the Party tab to track their initiative here too.</p>`}
-    <div class="row add-foe"><select data-addsel="${e.id}" aria-label="Monster">${mine.length ? `<optgroup label="Your creatures">${mine.map(n => `<option value="${esc(n)}">${esc(n)} (CR ${crLabel(monCR(n))})</option>`).join("")}</optgroup><optgroup label="Monster list">` : ""}${opts.map(n => `<option value="${esc(n)}">${esc(n)} (CR ${crLabel(monCR(n))})</option>`).join("")}${mine.length ? "</optgroup>" : ""}</select><input type="number" min="1" max="20" value="1" data-addn="${e.id}" style="width:70px;flex:0 0 70px" aria-label="Count"><button class="btn sm" data-ea="addMon" data-eid="${e.id}">+ Add enemy</button></div>
+    <div class="row add-foe"><select data-addsel="${e.id}" aria-label="Monster">${mine.length ? `<optgroup label="Campaign creatures">${mine.map(b => `<option value="${esc(b.name)}">${esc(b.name)} (CR ${crLabel(b.cr)})</option>`).join("")}</optgroup><optgroup label="Monster list">` : ""}${opts.map(n => `<option value="${esc(n)}">${esc(n)} (CR ${crLabel(monCR(n))})</option>`).join("")}${mine.length ? "</optgroup>" : ""}</select><input type="number" min="1" max="20" value="1" data-addn="${e.id}" style="width:70px;flex:0 0 70px" aria-label="Count"><button class="btn sm" data-ea="addMon" data-eid="${e.id}">+ Add enemy</button></div>
     <details class="brief guide" data-guide="${e.id}" ${openGuides.has(e.id) ? "open" : ""}><summary>How to run this encounter</summary><div>${guide.map(([h, b]) => Array.isArray(b) ? `<p><b>${h}:</b></p><ul class="plain tac">${b.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p><b>${h}:</b> ${esc(b)}</p>`).join("")}</div></details>
     ${e.treasure ? `<div class="enc-treasure">💰 <b>Treasure</b> (on the Loot tab): ${esc(e.treasure).replace(/\n/g, "<br>")}</div>` : ""}
     <textarea data-ef="notes" data-eid="${e.id}" placeholder="Encounter notes: what happened, loot dropped, who fled…" style="min-height:44px;margin-top:8px">${esc(e.notes)}</textarea>
@@ -1179,7 +1214,11 @@ document.addEventListener("click", e => {
   const o = e.target.closest("[data-openpc]"); if (o) { RC.id = o.dataset.openpc; location.hash = "roster"; renderRosterTab(); return; }
   const g = e.target.closest("[data-pg]"); if (!g) return;
   const inp = (g.closest("#fightWin") || document).querySelector(`[data-pgamt="${CSS.escape(g.dataset.pc)}"]`), v = Math.abs(parseInt(inp && inp.value) || 0); if (!v) { if (inp) inp.focus(); return; }
-  toast(actApply("pc:" + g.dataset.pc, v, g.dataset.pg)); renderTracker();
+  const damageType=g.dataset.pg==="damage"?(g.closest(".fight-row")?.querySelector("[data-fpcdamage-type]")?.value||""):"";
+  const campaign=g.closest("#fightWin")&&g.dataset.pg==="damage"?curCamp():null;
+  const encounter=campaign&&findEnc(campaign,FIGHT.eid);
+  const pc=encounter&&PCS.roster.find(x=>x.id===g.dataset.pc);
+  toast(encounter?combatApplyPCDamage(campaign,encounter,pc,v,{damageType}):actApply("pc:" + g.dataset.pc, v, g.dataset.pg,{damageType})); renderTracker();
 });
 function encounterTemplatesHTML(c) {
   const templates = Array.isArray(c.encounterTemplates) ? c.encounterTemplates : [];
@@ -1203,19 +1242,95 @@ function renderEncounters(c) {
   if (orphans.length || !c.chapters.length) h += group(null, orphans, 0) + (c.chapters.length ? "" : `<button class="btn sm" data-ea="addEnc" data-ch="">+ Add encounter</button>`);
   return h;
 }
-const COMBAT_FIELDS = ["hp", "init", "cond", "conds", "conc", "fungal"];
-const ENCOUNTER_STATE_FIELDS = ["status", "round", "turn", "pcInit", "prompts", "casts"]; /* conds, conc, prompts, casts: the fight window (2026-11-25) */
+const COMBAT_FIELDS = ["hp", "init", "cond", "conds", "conc", "fungal", "summoned", "legendaryResistanceUsed"];
+const ENCOUNTER_STATE_FIELDS = ["status", "round", "turn", "pcInit", "prompts", "casts", "bossKit", "shadarBlessingEnds"];
 const combatCopy = v => v === undefined ? null : JSON.parse(JSON.stringify(v));
 function combatSnapshot(e) {
   return {
     state: Object.fromEntries(ENCOUNTER_STATE_FIELDS.map(key => [key, key === "pcInit" ? { ...e.pcInit } : combatCopy(e[key])])),
-    enemies: e.enemies.map(m => ({ id: m.id, hp: m.hp, init: m.init ?? "", cond: m.cond ?? "", conds: combatCopy(m.conds || []), conc: combatCopy(m.conc), fungal: combatCopy(m.fungal) }))
+    enemies: e.enemies.map(m => ({ id: m.id, hp: m.hp, init: m.init ?? "", cond: m.cond ?? "", conds: combatCopy(m.conds || []), conc: combatCopy(m.conc), fungal: combatCopy(m.fungal), summoned:combatCopy(m.summoned), legendaryResistanceUsed:combatCopy(m.legendaryResistanceUsed) }))
   };
 }
 function combatHistory(e) {
   return Array.isArray(e.combatHistory) ? e.combatHistory.filter(row => row && typeof row.label === "string" && Array.isArray(row.changes)) : [];
 }
-function combatRecord(e, before, label) {
+// Scoped to encounter actions, not general sheet undo.
+const COMBAT_PC_DAMAGE_FIELDS=["hpCur","hpTemp","death","condAuto","arcaneWard","active","starryFormUntil","samuraiDeathTurn","wowNoseReady","wowShiftInitiative","wowZandalariPending","wowFuryTurn","wowGravePending","wowVisage","lflShape","rthwBiteBonus","rthwEerieToken","rthwPounceTurn","tomeCamouflage","tomeRestfulSporesUsed","tomeIntegratedArms","tomeHunger","revelationTurn","speciesFormUntil","ravenQueenBlessing","eladrinSeasonSwap","speciesSunlight","subCompanions","inv","used","luckyNext"];
+const COMBAT_PC_DAMAGE_GUARDS=["hp","hpCur","hpTemp","death","conc","concCheck","arcaneWard"];
+function combatDamagePCState(pc){
+  const fields=Object.fromEntries(COMBAT_PC_DAMAGE_FIELDS.map(k=>[k,combatCopy(pc[k])]));
+  const known=new Set([...COMBAT_PC_DAMAGE_FIELDS,"conc","concCheck","conds","exh"]);
+  const other=Object.fromEntries(Object.keys(pc).filter(k=>!known.has(k)).map(k=>[k,combatCopy(pc[k])]));
+  const guards=Object.fromEntries(COMBAT_PC_DAMAGE_GUARDS.map(k=>[k,combatCopy(pc[k])]));
+  return {fields,other,guards};
+}
+function combatConcentrationSnapshot(c,e,damageTarget=null){
+  const pcs={};
+  for(const pt of c.party||[]){
+    const pc=pt.pcId&&PCS.roster.find(x=>x.id===pt.pcId);
+    if(pc)pcs[pc.id]={conc:combatCopy(pc.conc),concCheck:combatCopy(pc.concCheck),conds:combatCopy(pc.conds||{}),exh:combatCopy(pc.exh),...(pc.id===damageTarget?{damage:combatDamagePCState(pc)}:{})};
+  }
+  return {pcs,pcConds:combatCopy(e.pcConds),...(damageTarget?{damageTarget}:{})};
+}
+function combatConcentrationDelta(before,after){
+  const pcs=[];let blocked=false;
+  for(const [id,old] of Object.entries(before.pcs)){
+    const next=after.pcs[id];if(!next)continue;
+    const fields=[];
+    const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+    if(!equal(old.conc,next.conc)||!equal(old.concCheck,next.concCheck)){
+      for(const key of ["conc","concCheck"])fields.push({key,before:old[key],after:next[key]});
+    }
+    if(!equal(old.exh,next.exh))fields.push({key:"exh",before:old.exh,after:next.exh});
+    for(const key of new Set([...Object.keys(old.conds),...Object.keys(next.conds)])){
+      const a=combatCopy(old.conds[key]),b=combatCopy(next.conds[key]);
+      if(!equal(a,b))fields.push({key:"condition",condition:key,before:a,after:b});
+    }
+    if(old.damage){
+      if(!next.damage||!equal(old.damage.other,next.damage.other))blocked=true;
+      if(next.damage)for(const key of Object.keys(old.damage.fields))if(!equal(old.damage.fields[key],next.damage.fields[key]))fields.push({key,before:old.damage.fields[key],after:next.damage.fields[key]});
+    }
+    if(fields.length)pcs.push({id,fields,...(next.damage?{guards:next.damage.guards}:{})});
+  }
+  const pcConds=JSON.stringify(before.pcConds)!==JSON.stringify(after.pcConds)?{before:before.pcConds,after:after.pcConds}:null;
+  return pcs.length||pcConds||blocked?{pcs,pcConds,...(blocked?{blocked:true}:{})}:null;
+}
+function combatConcentrationUndoTargets(c,e,delta){
+  if(!delta||delta.blocked||!Array.isArray(delta.pcs))return null;
+  if(delta.pcConds&&JSON.stringify(combatCopy(e.pcConds))!==JSON.stringify(delta.pcConds.after))return null;
+  const targets=[];
+  for(const row of delta.pcs){
+    const pc=(c.party||[]).some(pt=>pt.pcId===row.id)&&PCS.roster.find(x=>x.id===row.id);
+    if(!pc||!Array.isArray(row.fields))return null;
+    if(row.guards&&Object.entries(row.guards).some(([k,v])=>!COMBAT_PC_DAMAGE_GUARDS.includes(k)||JSON.stringify(combatCopy(pc[k]))!==JSON.stringify(v)))return null;
+    for(const f of row.fields){
+      if(!["conc","concCheck","exh","condition"].includes(f.key)&&!(row.guards&&COMBAT_PC_DAMAGE_FIELDS.includes(f.key)))return null;
+      if(f.key==="condition"&&(!CONDS.some(([k])=>k===f.condition)||f.condition==="__proto__"))return null;
+      const value=f.key==="condition"?pc.conds?.[f.condition]:pc[f.key];
+      if(JSON.stringify(combatCopy(value))!==JSON.stringify(f.after))return null;
+      if(f.key==="conc"&&f.before&&!f.after&&((row.fields.find(x=>x.key==="death")?.before??pc.death)?.dead||COND_INCAP.some(k=>{
+        const restored=row.fields.find(x=>x.key==="condition"&&x.condition===k);
+        return restored?!!restored.before:condOn(pc,k);
+      })))return null;
+    }
+    targets.push({pc,fields:row.fields});
+  }
+  return targets;
+}
+function combatRestoreConcentration(e,delta,targets){
+  if(delta.pcConds){
+    if(delta.pcConds.before===null)delete e.pcConds;else e.pcConds=combatCopy(delta.pcConds.before);
+  }
+  for(const {pc,fields} of targets){
+    for(const f of fields){
+      const dest=f.key==="condition"?(pc.conds={...(pc.conds||{})}):pc;
+      const key=f.key==="condition"?f.condition:f.key;
+      if(f.before===null)delete dest[key];else dest[key]=combatCopy(f.before);
+    }
+  }
+  if(targets.length)pcPersist();
+}
+function combatRecord(e, before, label, concentrationBefore=null, campaign=null) {
   const after = combatSnapshot(e), changes = [];
   const compare = (old, next, keys, id) => {
     for (const key of keys) {
@@ -1227,8 +1342,20 @@ function combatRecord(e, before, label) {
     const next = after.enemies.find(m => m.id === old.id);
     if (next) compare(old, next, COMBAT_FIELDS, old.id);
   }
-  if (changes.length) e.combatHistory = [{ label, changes }, ...combatHistory(e)].slice(0, 25);
+  const concentration=concentrationBefore&&campaign?combatConcentrationDelta(concentrationBefore,combatConcentrationSnapshot(campaign,e,concentrationBefore.damageTarget)):null;
+  if (changes.length||concentration) e.combatHistory = [{ label, changes, ...(concentration?{concentration}:{}) }, ...combatHistory(e)].slice(0, 25);
 }
+// Record the entire DM damage transaction, including any linked effects removed by fightSync.
+function combatApplyPCDamage(c,e,pc,amount,options={}){
+  if(!pc||!(c.party||[]).some(pt=>pt.pcId===pc.id))return "That character is not in this campaign.";
+  const before=combatSnapshot(e),concentrationBefore=combatConcentrationSnapshot(c,e,pc.id);
+  const message=actApply("pc:"+pc.id,amount,"damage",options);
+  fightSync(c,e);
+  combatRecord(e,before,pc.name+" damage",concentrationBefore,c);
+  Store.save(c);
+  return message;
+}
+
 function combatUndo(c, e) {
   const action = combatHistory(e).find(row => !row.undone);
   if (!action) return;
@@ -1238,11 +1365,20 @@ function combatUndo(c, e) {
     return (id === null ? ENCOUNTER_STATE_FIELDS : COMBAT_FIELDS).includes(key) &&
       current && JSON.stringify(current[key]) === JSON.stringify(after);
   });
-  if (!valid) { toast("Combat changed since that action. Undo is unavailable."); return; }
+  const targets=action.concentration?combatConcentrationUndoTargets(c,e,action.concentration):[];
+  const restoredStatus=action.changes.find(x=>x.id===null&&x.key==="status")?.before??e.status;
+  const linkConflict=restoredStatus==="Active"&&e.enemies.some(m=>{
+    const restored=action.changes.find(x=>x.id===m.id&&x.key==="summoned");
+    const link=restored?restored.before:m.summoned;
+    return link?.companion&&!link.ended&&(restored||e.status!=="Active")&&encounterCompanionLinkConflict(Store.list(),c,e,m,link);
+  });
+  if(linkConflict){toast("Companion is linked to another active encounter. Unlink it there before undoing.");return;}
+  if (!valid||!targets) { toast("Combat or character state changed since that action. Undo is unavailable."); return; }
   for (const { id, key, before } of action.changes) {
     const record = id === null ? e : e.enemies.find(m => m.id === id);
     record[key] = key === "pcInit" ? { ...before } : combatCopy(before); /* a copy, so the history entry is never changed later */
   }
+  if(action.concentration)combatRestoreConcentration(e,action.concentration,targets);
   if (e.turn && !encOrder(c, e).some(row => row.key === e.turn)) e.turn = null;
   action.undone = true;
   toast(`Undid ${action.label}`);
@@ -1263,7 +1399,7 @@ function rerenderEnc(c, e) {
   if (encPending.has(e.id)) return; encPending.add(e.id);
   setTimeout(() => { encPending.delete(e.id); const el = document.getElementById("enc-" + e.id); const cc = curCamp(); const ee = cc && findEnc(cc, e.id); if (el && ee) el.outerHTML = encCard(cc, ee); fightBarSync(); if (FIGHT.eid === e.id) fightRender(); }, 0);
 }
-function findEnc(c, id) { return (c.encounters || []).find(x => x.id === id); }
+function findEnc(c, id) { return c?.encounters?.find(x => x.id === id); }
 /* ---- the fight bar: on phones, while a fight is under way, a bar above the bottom navigation shows the round, whose
    turn it is and who's next, with Next turn (2026-11-24). It presses the encounter's own Next turn button. */
 function liveFight(c) { return c ? (c.encounters || []).find(e => e.status === "Active" && e.turn && encOrder(c, e).length) : null; }
@@ -1294,6 +1430,7 @@ $("#fightBar").addEventListener("click", ev => {
     if (!cardFor(id)) { /* the fight's card isn't on screen: take the turn without changing the section */
       const c = curCamp(), e = c && findEnc(c, id); if (!e) return;
       const before = combatSnapshot(e), o = encOrder(c, e).filter(x => !x.down); if (!o.length) return;
+      if (bossGate(c,e)) { combatRecord(e,before,"Lair initiative"); Store.save(c); fightOpen(e.id); return; }
       const i = o.findIndex(x => x.key === e.turn), prevTurn = e.turn, prevRound = e.round || 0;
       if (i === -1) e.turn = o[0].key; else if (i + 1 >= o.length) { e.turn = o[0].key; e.round = (e.round || 1) + 1; } else e.turn = o[i + 1].key;
       fightOnTurn(c, e, prevTurn, prevRound);
@@ -1322,8 +1459,9 @@ async function encClick(ev) {
     const { name, level, mapId, notes, kind, pcInit, enemies } = e;
     c.encounterTemplates = [...templates, {
       id: uid("template"), name: name || "Encounter", level, mapId, notes, kind,
+      ...(e.bossKit ? {bossConfig:{...e.bossKit.config,owner:""},bossOwnerIndex:enemies.findIndex(m=>m.id===e.bossKit.config.owner)} : {}),
       pcInit: { ...pcInit },
-      enemies: enemies.filter(m=>!m.fungal).map(({ name, stat, cr, ac, max, init, boss }) => ({ name, stat, cr, ac, max, init, boss }))
+      enemies: enemies.filter(m=>!encounterAlly(m)).map(({ name, stat, cr, ac, max, init, boss, statEdition, statRef, xp }) => ({ name, stat, cr, ac, max, init, boss, statEdition, statRef, xp }))
     }];
     Store.save(c); renderTracker(); toast("Encounter template saved");
     return;
@@ -1344,9 +1482,12 @@ async function encClick(ev) {
         const max = Math.max(1, Number(m.max) || 1);
         return { id: uid("m"), name: String(m.name || "Enemy"), stat: String(m.stat || ""),
           cr: Number(m.cr) || 0, ac: Number(m.ac) || 10, max, hp: max,
-          init: m.init === "" || !Number.isFinite(Number(m.init)) ? "" : Number(m.init), cond: "", boss: !!m.boss };
+          init: m.init === "" || !Number.isFinite(Number(m.init)) ? "" : Number(m.init), cond: "", boss: !!m.boss,
+          ...(["2014", "2024"].includes(m.statEdition) ? { statEdition: m.statEdition } : {}),
+          ...(typeof m.statRef === "string" ? { statRef: m.statRef } : {}), ...(Number.isFinite(m.xp)&&m.xp>=0?{xp:m.xp}:{}) };
       })
     });
+    if(template.bossConfig)fight.bossKit=bossFresh(bossConfig({...template.bossConfig,owner:fight.enemies[template.bossOwnerIndex]?.id||""}));
     c.encounters.push(fight);
     Store.save(c); renderTracker();
     document.getElementById("enc-" + fight.id)?.scrollIntoView({ block: "start" });
@@ -1359,7 +1500,7 @@ async function encClick(ev) {
   }
   if (a === "tv" && e) {
     if (HOST.enc && HOST.enc.eid === e.id) { HOST.enc = null; toast("Turn order taken off the TV"); }
-    else { HOST.enc = { cid: c.id, eid: e.id }; if (HOST.show === "handout") { HOST.show = "map"; handoutUI(); } hostEnsure(); toast("Turn order is on the TV"); }
+    else { selectMapCampaign(c.id); HOST.enc = { cid: c.id, eid: e.id }; if (HOST.show === "handout") { HOST.show = "map"; handoutUI(); } hostEnsure(); toast("Turn order is on the TV"); }
     hostSend(); renderTracker(); return;
   }
   if (a === "addEnc") {
@@ -1380,11 +1521,50 @@ async function encClick(ev) {
   }
   if (a === "delEnc") {
     if (!(await confirmBox("Delete encounter?", `Remove “${e.name}” and its enemies?`))) return;
-    c.encounters = c.encounters.filter(x => x !== e); Store.save(c); renderTracker(); return;
+    c.encounters = c.encounters.filter(x => x !== e); Store.save(c); refreshHostedTokens(); renderTracker(); return;
   }
   const m = e.enemies.find(x => x.id === b.dataset.mid);
-  let before = ["dmg", "heal", "roll", "next"].includes(a) ? combatSnapshot(e) : null;
+  let before = ["dmg", "heal", "roll", "next", "summonEnd"].includes(a) ? combatSnapshot(e) : null;
+  const damageBefore=["dmg","heal"].includes(a)?combatConcentrationSnapshot(c,e,m?.summoned?.companion?m.summoned.pcId:null):null;
   if (a === "undo") { combatUndo(c, e); Store.save(c); rerenderEnc(c, e); return; }
+  if(a==="companionAction"){
+    if(Store.readOnly||window.Portal?.cloud&&!Portal.isDM())return;
+    if(!m?.summoned?.companion)return;
+    const snapshot=combatSnapshot(e), op=b.dataset.companionAction;
+    const sheetBefore=["repairSelf","repairOther"].includes(op)?combatConcentrationSnapshot(c,e,m.summoned.pcId):null;
+    const outcome=companionActionApply(m,e,c,op);
+    if(!outcome.ok){toast(outcome.message);return;}
+    if(outcome.sheetChanged)pcPersist();
+    combatRecord(e,snapshot,m.name+": "+outcome.message,sheetBefore,c);
+    Store.save(c);rerenderEnc(c,e);toast(outcome.message+(outcome.result?" "+outcome.result.text:""));return;
+  }
+  if(a==="companionFightRoll"){
+    if(Store.readOnly||window.Portal?.cloud&&!Portal.isDM())return;
+    if(!m?.summoned?.companion||!encounterCreaturePresent(m,e,c))return;
+    if(["primal","primal14","steel","steel24","drake","wildfire","homunculus"].includes(m.summoned.companion)||legacyCompanionAttackContract(encounterCompanionState(m,c))){toast("Use the companion action controls or resolve manually.");return;}
+    const link=encounterCompanionState(m,c),op=b.dataset.companionRoll;
+    if(!link||!(/^(attack|damage)(:\d+)?$/.test(op)))return;
+    const result=companionRoll(link.pc,link.key,op);
+    toast(typeof result==="string"?result:result?.msg||"Resolve the roll manually.");return;
+  }
+  if(a==="summonRoll"){
+    if(Store.readOnly||window.Portal?.cloud&&!Portal.isDM())return;
+    if(!m?.summoned||!encounterCreaturePresent(m,e,c))return;
+    if(summonDragonIdentity(m)){
+      const snapshot=combatSnapshot(e), outcome=summonDragonAction(m,e,c,b.dataset.summonRoll);
+      if(!outcome.ok){toast(outcome.message);return;}
+      combatRecord(e,snapshot,m.name+": "+outcome.message);
+      Store.save(c);rerenderEnc(c,e);
+      toast(outcome.message+(outcome.result?" "+outcome.result.text:""));return;
+    }
+    const result=summonEncounterRoll(m,b.dataset.summonRoll);
+    if(result)toast(m.name+": "+result.text+" = "+result.total+" (resolve manually)");
+    return;
+  }
+  if(a==="summonEnd"){
+    if(!m?.summoned||!encounterCreaturePresent(m,e,c))return;
+    m.summoned.ended=true;combatRecord(e,before,(m.summoned.companion?"Unlinked companion ":"Ended summon ")+m.name);Store.save(c);rerenderEnc(c,e);return;
+  }
   if (a === "fungalSlam" || a === "fungalDamage") {
     if(m?.fungal&&fungalZombiePresent(m,e)){
       const result=fungalZombieSlam(m,a==="fungalSlam"?"hit":"damage");
@@ -1393,36 +1573,50 @@ async function encClick(ev) {
     return;
   }
   if (a === "dmg" || a === "heal") {
-    const inp = (b.closest("#fightWin") || document).querySelector(`[data-amt="${b.dataset.mid}"]`); const v = Math.abs(parseInt(inp && inp.value) || 0); if (!m || !v) return;
-    m.hp = a === "dmg" ? Math.max(0, m.hp - v) : Math.min(m.max, m.hp + v);
-    if (a === "dmg" && m.hp === 0) toast(`${m.name} is down${m.fungal?". Check Undead Fortitude if the damage qualifies.":""}`);
-    if (a === "dmg") fightOnFoeDamage(c, e, m, v); /* a foe concentrating: save reminder, or its spell ends at 0 HP */
-  } else if (a === "delMon") { e.enemies = e.enemies.filter(x => x !== m); if (e.turn === b.dataset.mid) e.turn = null; }
+    const inp = (b.closest("#fightWin") || document).querySelector(`[data-amt="${b.dataset.mid}"]`); const v = Math.abs(parseInt(inp && inp.value) || 0); if (!m || !v || !encounterCreaturePresent(m,e,c)) return;
+    if(a==="heal"&&m.summoned?.companion){
+      if(!encounterCompanionHP(m,c,m.hp+v))return;
+    }else if (a === "dmg") {
+      const type=b.closest(".fight-row")?.querySelector("[data-fdamage-type]")?.value||"";
+      const amount=fightTypedFoeDamage(type?fightCreatureDamageProfile(m,c):null,v,type);
+      if(amount===null){toast("Defense or damage type needs DM adjudication. Select Final damage (manual) and enter the adjusted amount.");return;}
+      if(amount===0){toast(m.name+" takes no damage after defenses.");return;}
+      fightApplyFoeDamage(c,e,m,amount);
+      if(amount!==v)toast(m.name+" takes "+amount+" "+type+" damage after defenses ("+v+" before).");
+      if(m.hp===0)toast(`${m.name} is down${m.fungal?". Check Undead Fortitude if the damage qualifies.":""}`);
+    } else m.hp=Math.min(m.max,m.hp+v);
+  } else if (a === "delMon") { e.enemies = e.enemies.filter(x => x !== m); if (e.turn === b.dataset.mid) e.turn = null; refreshHostedTokens(); }
   else if (a === "addMon") {
     const nm = document.querySelector(`[data-addsel="${e.id}"]`).value, n = clamp(parseInt(document.querySelector(`[data-addn="${e.id}"]`).value) || 1, 1, 20);
     if (!nm) return;
-    const catalog = encounterCatalog(c), stored = (c.bestiary || []).find(m => m.name === nm && campaignBestiaryEntryAllowed(c, m));
+    const catalog = encounterCatalog(c), entry = campaignCreature(c, nm);
+    const stored = entry && campaignBestiaryEntryAllowed(c, entry) ? entry : null;
     const monster = catalog?.get(nm);
-    if (catalog && !monster && !stored) return;
+    if (entry && !stored) { toast("That saved creature is outside the current source or completeness rules. Choose a verified printing."); return; }
+    if (!stored && (catalog ? !monster : ![...MON, ...VSTAT].some(m => m[0] === nm))) return;
     const have = e.enemies.filter(x => x.stat === nm && !x.boss).length;
-    const rows = makeEnemies([{ name: nm, stat: nm, cr: stored?.cr ?? monster?.cr ?? monCR(nm), count: n, boss: false }]);
-    if (monster && !stored) rows.forEach(row => { row.ac = monster.ac; row.hp = row.max = monster.hp; });
+    const rows = makeEnemies([{ name: nm, stat: nm, cr: monster?.cr ?? monCR(nm), count: n, boss: false }], stored ? c : undefined);
+    if (monster && !stored) rows.forEach(row => { row.ac = monster.ac; row.hp = row.max = monster.hp; row.statEdition = c.sourceRules.edition; row.statRef = bsPrintingRef(monster, row.statEdition); if(Number.isFinite(monster.xp))row.xp=monster.xp; });
     rows.forEach((r, k) => r.name = (have + n > 1) ? `${nm} ${have + k + 1}` : nm);
     e.enemies.push(...rows);
   } else if (a === "roll") {
     /* re-rolling a fight already under way starts it again at round 1, so ask first (2026-11-24) */
+    if(e.enemies.some(m=>m.summoned?.companion&&!m.summoned.ended&&encounterCompanionLinkConflict(Store.list(),c,e,m,m.summoned))){toast("Unlink the companion from its other active encounter before starting this fight.");return;}
     if (e.status === "Active" && (e.round || 0) > 1 && !(await confirmBox("Re-roll initiative?", `This fight is in round ${e.round}. Re-rolling starts it again at round 1. HP and conditions stay as they are.`, "Re-roll"))) return;
     /* Group initiative: one roll for each kind of monster, as the rules suggest for big fights (2026-11-24) */
     before = combatSnapshot(e); /* after the question, so Undo restores what was there */
     const group = {}, key = x => x.boss ? x.id : x.stat || x.name; /* a boss rolls alone; creatures with no stat block group by name */
-    e.enemies.filter(x=>!x.fungal).forEach(x => {
+    e.enemies.filter(x=>!encounterAlly(x)).forEach(x => {
       if (e.groupInit && group[key(x)] !== undefined) { x.init = group[key(x)]; return; }
-      x.init = group[key(x)] = 1 + Math.floor(Math.random() * 20) + foeInit(x.stat);
+      x.init = group[key(x)] = 1 + Math.floor(Math.random() * 20) + foeInit(x.stat, c, x.statEdition, x.statRef);
     });
+    if (e.bossKit) { e.bossKit.state.pending=0; e.bossKit.state.resolved=0; e.bossKit.state.lastRound=0; e.bossKit.state.last=""; e.bossKit.state.rechargeRolls={}; e.bossKit.state.legendaryWindow=""; }
+    rebaseCompanionActions(e,1,c);rebaseSummonExpiry(e,1);rebaseSummonActions(e,1);
     e.round = 1; e.status = "Active"; const o = encOrder(c, e).filter(x => !x.down); e.turn = o.length ? o[0].key : null;
     fightOnTurn(c, e, null, 0); /* the first creature's start-of-turn saves */
   } else if (a === "next") {
     const o = encOrder(c, e).filter(x => !x.down); if (!o.length) return;
+    if (bossGate(c,e)) { combatRecord(e,before,"Lair initiative"); Store.save(c); rerenderEnc(c,e); fightOpen(e.id); return; }
     let i = o.findIndex(x => x.key === e.turn); const prevTurn = e.turn, prevRound = e.round || 0;
     if (i === -1) { e.turn = o[0].key; e.round = e.round || 1; }
     else if (i + 1 >= o.length) { e.turn = o[0].key; e.round = (e.round || 1) + 1; }
@@ -1435,8 +1629,9 @@ async function encClick(ev) {
     before = combatSnapshot(e);
     fightReset(c, e); /* conditions, concentration and reminders from the fight window (heroes' come off their sheets) */
     e.enemies.forEach(x => {
-      x.hp=x.fungal?0:x.max;x.init="";x.cond="";
+      x.hp=encounterAlly(x)?0:x.max;x.init="";x.cond="";
       if(x.fungal)x.fungal.endRound=0;
+      if(x.summoned)x.summoned.ended=true;
     }); e.round = 0; e.turn = null; e.pcInit = {}; e.status = "Planned";
   }
   if (before) {
@@ -1444,7 +1639,7 @@ async function encClick(ev) {
     const label = a === "dmg" ? `${m.name} took ${hpBefore - m.hp} damage`
       : a === "heal" ? `${m.name} regained ${m.hp - hpBefore} HP`
       : a === "roll" ? "Rolled enemy initiative" : a === "next" ? `Advanced turn · Round ${e.round}` : "Reset encounter";
-    combatRecord(e, before, label);
+    combatRecord(e, before, label,damageBefore,c);
   }
   Store.save(c); rerenderEnc(c, e);
 }
@@ -1456,9 +1651,14 @@ function onEncField(ev, commit) {
   const tracked = ["status", "pcinit", "init", "hp", "cond"].includes(f);
   if (tracked && !commit) return;
   const before = tracked ? combatSnapshot(e) : null;
+  const companionBefore=f==="hp"&&m?.summoned?.companion?combatConcentrationSnapshot(c,e,m.summoned.pcId):null;
   if (f === "groupInit") e.groupInit = t.checked;
   else if (f === "name" || f === "notes") e[f] = t.value;
-  else if (f === "status") e.status = t.value;
+  else if (f === "status") {
+    if(t.value==="Active"&&e.enemies.some(m=>m.summoned?.companion&&!m.summoned.ended&&encounterCompanionLinkConflict(Store.list(),c,e,m,m.summoned))){t.value=e.status;toast("A companion is linked to another active encounter.");return;}
+    e.status=t.value;
+    if(["Done","Complete","Completed"].includes(e.status))for(const m of e.enemies)if(m.summoned)m.summoned.ended=true;
+  }
   else if (f === "map") e.mapId = (c.maps || []).find(m => m.id === t.value)?.id || "";
   else if (f === "level") e.level = clamp(parseInt(t.value) || 1, 1, 20);
   else if (f === "pcinit") { e.pcInit = e.pcInit || {}; e.pcInit[t.dataset.pid] = t.value === "" ? "" : +t.value; }
@@ -1466,7 +1666,7 @@ function onEncField(ev, commit) {
     if (f === "mname") m.name = t.value;
     else if (f === "cond") m.cond = t.value;
     else if (f === "init") m.init = t.value === "" ? "" : +t.value;
-    else if (f === "hp") m.hp = clamp(parseInt(t.value) || 0, 0, m.fungal?m.max:9999);
+    else if (f === "hp") {if(m.summoned&&!encounterCreaturePresent(m,e,c)){t.value=m.hp;return;}if(m.summoned?.companion){if(!encounterCompanionHP(m,c,Number(t.value)))return;}else m.hp = clamp(parseInt(t.value) || 0, 0, encounterAlly(m)?m.max:9999);}
   }
   if (before) {
     const hero = (c.party || []).find(p => p.id === t.dataset.pid);
@@ -1474,7 +1674,7 @@ function onEncField(ev, commit) {
       : f === "pcinit" ? `Changed initiative for ${hero?.name || "hero"}`
       : f === "init" ? `Changed initiative for ${m?.name || "enemy"}`
       : f === "hp" ? `Set ${m?.name || "enemy"} HP to ${m?.hp}` : `Changed conditions for ${m?.name || "enemy"}`;
-    combatRecord(e, before, label);
+    combatRecord(e, before, label,companionBefore,c);
   }
   Store.save(c);
   if (commit && (tracked || f === "level" || f === "map")) rerenderEnc(c, e);

@@ -35,11 +35,27 @@ const INVOCATIONS = [
   ["lifedrinker", "Lifedrinker", "Your pact weapon deals extra necrotic damage equal to your CHA modifier (2024: 1d6, and you can heal).", 12],
   ["chains", "Chains of Carceri", "Cast Hold Monster at will on celestials, fiends or elementals.", 15, "2014"], ["myriad", "Master of Myriad Forms", "Cast Alter Self at will.", 15],
   ["visions", "Visions of Distant Realms", "Cast Arcane Eye at will.", 15], ["witch", "Witch Sight", "See the true form of shapechangers and illusions within 30 ft.", 15],
-  ["devouring", "Devouring Blade", "Thirsting Blade gives three attacks.", 12, "2024"], ["gift", "Gift of the Protectors", "Allies whose names are in your Book of Shadows drop to 1 hit point instead of 0, once per long rest.", 9, "2024"]
+  ["devouring", "Devouring Blade", "Thirsting Blade gives three attacks.", 12, "2024"], ["gift", "Gift of the Protectors", "Allies whose names are in your Book of Shadows drop to 1 hit point instead of 0, once per long rest.", 9, "2024"],
+  /* missing from the lists until 2026-11-29 (request: "the eldritch invocations list seems to be missing entries") */
+  ["book", "Book of Ancient Secrets", "Your Book of Shadows holds rituals: start with two 1st-level ritual spells from any class's list, cast them as rituals while holding the book, and copy in more rituals you find (spell level up to half your warlock level, rounded up).", 2, "2014"],
+  ["voice", "Voice of the Chain Master", "Talk telepathically with your familiar and see or hear through its senses at any distance on the same plane, and speak in your own voice through it.", 2, "2014"],
+  ["minions", "Minions of Chaos", "Cast Conjure Elemental once per long rest using a warlock spell slot.", 9, "2014"],
+  ["lessons", "Lessons of the First Ones", "Gain one Origin feat of your choice. Add it to your sheet on the Feats tab.", 2, "2024"]
 ];
 const METAMAGIC = [["careful", "Careful Spell"], ["distant", "Distant Spell"], ["empowered", "Empowered Spell"], ["extended", "Extended Spell"], ["heightened", "Heightened Spell"], ["quickened", "Quickened Spell"], ["seeking", "Seeking Spell", "2024"], ["subtle", "Subtle Spell"], ["transmuted", "Transmuted Spell", "2024"], ["twinned", "Twinned Spell"]];
 const DRAGONS = ["Black", "Blue", "Brass", "Bronze", "Copper", "Gold", "Green", "Red", "Silver", "White"];
 const ARTISAN = ["Alchemist's supplies", "Brewer's supplies", "Calligrapher's supplies", "Carpenter's tools", "Cartographer's tools", "Cobbler's tools", "Cook's utensils", "Glassblower's tools", "Jeweler's tools", "Leatherworker's tools", "Mason's tools", "Painter's supplies", "Potter's tools", "Smith's tools", "Tinker's tools", "Weaver's tools", "Woodcarver's tools"];
+// The allowed Crafter training choices are the tool sets in its fast-crafting table.
+const CRAFTER_FAST_TABLE = {
+  "Carpenter's tools":["Ladder","Torch"],
+  "Leatherworker's tools":["Map Case","Scroll Case","Pouch"],
+  "Mason's tools":["Block and Tackle"],
+  "Potter's tools":["Jug","Lamp"],
+  "Smith's tools":["Ball Bearings","Bucket","Caltrops","Grappling Hook","Iron Pot"],
+  "Tinker's tools":["Bell","Shovel","Tinderbox"],
+  "Weaver's tools":["Basket","Rope","Net","Tent"],
+  "Woodcarver's tools":["Club","Greatclub","Quarterstaff"]
+};
 const INSTRUMENTS = ["Bagpipes", "Drum", "Dulcimer", "Flute", "Horn", "Lute", "Lyre", "Pan flute", "Shawm", "Viol"];
 const byEd = (c, L) => L.filter(x => !x[3] || typeof x[3] !== "string" || x[3] === edOf(c));
 const opt3 = L => L.map(x => typeof x === "string" ? [x, x, ""] : [x[0], x[1], x[2] || ""]);
@@ -80,6 +96,7 @@ function activeMastery(c,w){
   if(edOf(c)!=="2024"||!w||!eqProficient(c,w))return "";
   const property=w.st?.find(([k])=>k==="Mastery")?.[1];
   if(!property)return "";
+  if(featTaken(c,"Weapon Master")&&weaponMasterSelected(c)===w.n)return property;
   for(const cls of MASTERY_CLASSES){
     const limit=masteryLimit(edOf(c),cls,clsLv(c,cls));
     if(!limit||cls==="Barbarian"&&!/Melee/.test(w.cat))continue;
@@ -88,7 +105,26 @@ function activeMastery(c,w){
   }
   return "";
 }
+function featWeaponCatalog(ed){itLoad();return (IT.data[ed]||[]).filter(w=>w.kind==="gear"&&/^(Simple|Martial) (Melee|Ranged) Weapon/.test(w.cat));}
+function legacyWeaponMasterValues(c){
+  if(edOf(c)!=="2014"||!featTaken(c,"Weapon Master"))return [];
+  const valid=new Set(featWeaponCatalog("2014").map(w=>w.n));
+  return [...new Set(choiceOf(c,"Feat: Weapon Master"))].filter(n=>valid.has(n)).slice(0,4);
+}
+function weaponMasterOptions(c){
+  if(edOf(c)!=="2024"||!featTaken(c,"Weapon Master"))return [];
+  return featWeaponCatalog("2024").filter(w=>w.st?.some(([k,v])=>k==="Mastery"&&v)&&eqProficient(c,w)).map(w=>[w.n,w.n+" · "+w.st.find(([k])=>k==="Mastery")[1],w.d||""]);
+}
+function weaponMasterSelected(c){
+  const n=choiceOf(c,"Feat: Weapon Master")[0];return weaponMasterOptions(c).some(([id])=>id===n)?n:"";
+}
+function weaponMasterChange(c,n){
+  if(!c.weaponMasterRestReady||!weaponMasterSelected(c)||!weaponMasterOptions(c).some(([id])=>id===n)||weaponMasterSelected(c)===n)return "Mastery change unavailable.";
+  c.choices={...c.choices,"Feat: Weapon Master":[n]};delete c.weaponMasterRestReady;
+  return "Weapon Master: mastery changed to "+n+".";
+}
 const CHOICES = {
+  "Feat: Weapon Master":{label:"Weapon training",n:c=>featTaken(c,"Weapon Master")?(edOf(c)==="2024"?1:4):0,opts:c=>edOf(c)==="2024"?weaponMasterOptions(c):opt3(featWeaponCatalog("2014").map(w=>w.n))},
   Scholar:{label:"Scholar Expertise",n:c=>edOf(c)==="2024"&&classFeatureLevel(c,"Wizard")>=2?1:0,opts:c=>opt3((c.skills||[]).filter(s=>s.p&&(!s.x||s.scholarGranted)&&["Arcana","History","Investigation","Medicine","Nature","Religion"].includes(s.s)).map(s=>s.s))},
   "Primal Knowledge":{label:"Additional Barbarian proficiency",n:c=>edOf(c)==="2024"&&clsLv(c,"Barbarian")>=3?1:0,opts:c=>opt3((c.skills||[]).filter(s=>(!s.p||s.primalGranted)&&CLASS_DATA.Barbarian.skills[0].includes(s.s)).map(s=>s.s))},
   "Divine Order":{label:"Divine Order",n:c=>edOf(c)==="2024"&&classFeatureLevel(c,"Cleric")>=1?1:0,opts:()=>opt3(["Protector","Thaumaturge"])},
@@ -140,10 +176,23 @@ const CHOICES = {
   "Circle of the Land Spells": { label: "Your land (change after a long rest)", n: () => 1, opts: () => opt3(["Arid", "Polar", "Temperate", "Tropical"]) },
   "Dragon Ancestor": { label: "Dragon ancestor", n: () => 1, opts: () => DRAGONS.map(d => [d, `${d} (${DRAGON_ANCESTRY[d] ? DRAGON_ANCESTRY[d].type : ""})`, ""]) },
   "Pact Boon": { label: "Pact boon", n: c => edOf(c) === "2014" && clsLv(c,"Warlock")>=3 ? 1 : 0, opts: () => opt3([["chain", "Pact of the Chain", "Find Familiar with special forms."], ["blade", "Pact of the Blade", "Conjure a pact weapon."], ["tome", "Pact of the Tome", "A Book of Shadows with three cantrips."]]) },
-  "Feat: Crafter": { label: "Artisan's tools", n: () => 3, opts: () => opt3(ARTISAN) },
-  "Feat: Musician": { label: "Instruments", n: () => 3, opts: () => opt3(INSTRUMENTS) }
+  "Feat: Crafter": { label: "Fast Crafting tool proficiencies", n: c => edOf(c)==="2024"&&activeCharacterFeats(c).includes("Crafter")?3:0, opts: () => opt3(Object.keys(CRAFTER_FAST_TABLE)) },
+  "Feat: Musician": { label: "Instruments", n: c => edOf(c)==="2024"&&activeCharacterFeats(c).includes("Musician")?3:0, opts: () => opt3(INSTRUMENTS) }
 };
 const choiceOf = (c, k) => ((c.choices || {})[k]) || [];
+const BOON_ENERGY_TYPES=["acid","cold","fire","lightning","necrotic","poison","psychic","radiant","thunder"];
+function boonEnergyTypes(c){
+  return edOf(c)==="2024"&&featTaken(c,"Boon of Energy Resistance")?[...new Set(choiceOf(c,"Feat: Boon of Energy Resistance"))].filter(x=>BOON_ENERGY_TYPES.includes(x)).slice(0,2):[];
+}
+CHOICES["Feat: Boon of Energy Resistance"]={label:"Energy resistance types",n:c=>edOf(c)==="2024"&&featTaken(c,"Boon of Energy Resistance")?2:0,opts:()=>opt3(BOON_ENERGY_TYPES)};
+CHOICES["Feat: Boon of Skill"]={label:"Choose Expertise",n:c=>edOf(c)==="2024"&&featTaken(c,"Boon of Skill")?1:0,opts:c=>opt3((c.skills||[]).filter(s=>!s.x||s.generalFeatExpert==="Boon of Skill").map(s=>s.s))};
+const GENERAL_SKILL_FEAT_OPTIONS={"Keen Mind":["Arcana","History","Investigation","Nature","Religion"],"Observant":["Insight","Investigation","Perception"]};
+for(const [name,skills] of Object.entries(GENERAL_SKILL_FEAT_OPTIONS)){
+  CHOICES["Feat: "+name]={label:"Choose skill proficiency or Expertise",n:c=>edOf(c)==="2024"&&featTaken(c,name)?1:0,opts:c=>opt3((c.skills||[]).filter(s=>skills.includes(s.s)&&(!s.x||s.generalFeatExpert===name)).map(s=>s.s))};
+}
+CHOICES["Feat: Skill Expert"]={label:"Choose skill proficiency",n:c=>edOf(c)==="2024"&&featTaken(c,"Skill Expert")?1:0,opts:c=>opt3((c.skills||[]).filter(s=>!s.p||s.generalFeatProf==="Skill Expert").map(s=>s.s))};
+CHOICES["Skill Expert expertise"]={label:"Choose Expertise",n:c=>edOf(c)==="2024"&&featTaken(c,"Skill Expert")?1:0,opts:c=>opt3((c.skills||[]).filter(s=>(s.p||choiceOf(c,"Feat: Skill Expert").includes(s.s))&&(!s.x||s.generalFeatExpert==="Skill Expert")).map(s=>s.s))};
+function generalSkillFeatExtraHTML(c,name){return name==="Skill Expert"?choiceHTML(c,"Skill Expert expertise"):"";}
 function revisedOrder(c,cls){
   if(edOf(c)!=="2024"||classFeatureLevel(c,cls)<1)return "";
   const key=cls==="Cleric"?"Divine Order":cls==="Druid"?"Primal Order":"";
@@ -215,6 +264,8 @@ function invocationEligible(c,id,seen=new Set()){
     const boon=choiceOf(c,"Pact Boon")[0];
     if(["thirst","lifedrinker"].includes(id)&&boon!=="blade")return false;
     if(id==="chains"&&boon!=="chain")return false;
+    if(id==="book"&&boon!=="tome")return false;
+    if(id==="voice"&&boon!=="chain")return false;
   }
   return true;
 }
@@ -245,6 +296,25 @@ function pactTomeSelections(c,level){
   return [...new Set(choiceOf(c,key))].filter(n=>allowed.has(n)).slice(0,level===0?3:2);
 }
 
+// Legacy ritual books have two initial inscriptions and optional additional copies.
+function ancientSecretsActive(c){return edOf(c)==="2014"&&warlockPact(c,"tome")&&hasChoice(c,"Eldritch Invocations","book");}
+function ritualBookOptions(c,kind,copied=false){
+  const active=kind==="ancient"?ancientSecretsActive(c):edOf(c)==="2014"&&activeCharacterFeats(c).some(n=>featSpellKey(n)==="Ritual Caster");
+  if(!active)return [];
+  const list=kind==="ancient"?null:choiceOf(c,"Feat spell list: Ritual Caster")[0];
+  if(kind!=="ancient"&&!list)return [];
+  const initialKey=kind==="ancient"?"Ancient Secrets Initial":"Feat spells: Ritual Caster";
+  const maximum=copied?Math.ceil((kind==="ancient"?clsLv(c,"Warlock"):totalLv(c))/2):1;
+  spLoad();
+  const spells=(SP.data["2014"]||[]).filter(s=>s.ri&&s.l>=1&&s.l<=maximum&&(copied||s.l===1)&&!s.hb&&!s.ref&&!s.referenceOnly&&!s.pend&&!s.rulesSummary&&!s.shadow&&(s.c||[]).length&&(!list||s.c.includes(list))&&(!copied||!choiceOf(c,initialKey).includes(s.n)));
+  return [...new Map(spells.map(s=>[s.n,[s.n,s.n+(copied?" · "+(50*s.l)+" GP, "+(2*s.l)+" h":""),copied?"Record only after finding a written spell and paying the copying cost and time.":""]])).values()].sort((a,b)=>a[0].localeCompare(b[0]));
+}
+function ritualBookSelections(c,kind,copied=false){
+  const key=kind==="ancient"?(copied?"Ancient Secrets Copies":"Ancient Secrets Initial"):(copied?"Ritual Caster Copies":"Feat spells: Ritual Caster");
+  const allowed=new Set(ritualBookOptions(c,kind,copied).map(o=>o[0]));
+  const selected=[...new Set(choiceOf(c,key))].filter(n=>allowed.has(n));
+  return copied?selected:selected.slice(0,2);
+}
 const DRAGON_FEATURE_ELEMENTS = ["Acid", "Cold", "Fire", "Lightning", "Poison"];
 const FEATURE_CHOICE_LANGUAGES = ["Common", "Dwarvish", "Elvish", "Giant", "Gnomish", "Goblin", "Halfling", "Orc", "Abyssal", "Celestial", "Draconic", "Deep Speech", "Infernal", "Primordial", "Sylvan", "Undercommon"];
 function xgeFighterTrainingOptions(c){
@@ -253,9 +323,75 @@ function xgeFighterTrainingOptions(c){
   return [...opt3(skills),...FEATURE_CHOICE_LANGUAGES.map(name=>["language:"+name,name+" (language)"])];
 }
 const choiceList = (label, options, n = 1) => ({ label, n: () => n, opts: () => opt3(options) });
+const STANDARD_LANGUAGES_2014=["Dwarvish","Elvish","Giant","Gnomish","Goblin","Halfling","Orc"];
+const STANDARD_LANGUAGES_2024=["Common Sign Language","Draconic",...STANDARD_LANGUAGES_2014];
+const TOME_SKILL_CHOICES=[
+  ["Keeper of Secrets",c=>tomeSpeciesTrait(c,"satarre","Keeper of Secrets"),1,["History","Insight","Religion"]],
+  ["One With the Wilds",c=>tomeLineage(c,"catfolk","Pantheran"),1,["Insight","Medicine","Nature","Survival"]],
+  ["Born Leader",c=>tomeLineage(c,"drow","Purified"),2,["History","Insight","Performance","Persuasion"]],
+  ["Delver training",c=>tomeLineage(c,"drow","Delver"),1,ALL_SKILLS],
+  ["Darakhul Versatility",c=>tomeLineage(c,"darakhul","Human/Half-Elf Heritage"),2,ALL_SKILLS],
+  ["Changeling Instincts",c=>revisedEberronSpecies(c,"changeling"),2,["Deception","Insight","Intimidation","Performance","Persuasion"]],
+  ["Bestial Instincts",c=>revisedEberronSpecies(c,"shifter"),1,["Acrobatics","Athletics","Intimidation","Survival"]],
+  ["Knowledge from a Past Life",c=>revisedRavenloftSpecies(c,"reborn"),1,ALL_SKILLS],
+  ["Werewolf Instincts",c=>revisedRavenloftSpecies(c,"lupin"),1,["Perception","Stealth","Survival"]],
+  ["Delightful Imitator",c=>lorwynSpecies(c,"lorwyn-changeling"),1,["Deception","Performance"]],
+  ["Specialized Design skill",c=>revisedEberronSpecies(c,"warforged"),1,ALL_SKILLS]
+];
+for(const [key,eligible,count,skills] of TOME_SKILL_CHOICES){
+  CHOICES[key]={label:key+" · skill proficiency",n:c=>eligible(c)?count:0,
+    opts:c=>opt3(skills.filter(name=>!c.skills?.find(s=>s.s===name&&s.p&&!s.tomeChoiceGranted)))};
+}
+CHOICES["Storied Culture"]={label:"Storied Culture · musical instrument",n:c=>tomeLineage(c,"minotaur","Boghaid")?1:0,opts:()=>opt3(["Bagpipes","Drum","Horn","Shawm"])};
+CHOICES["Specialized Design tool"]={label:"Specialized Design · tool proficiency",n:c=>revisedEberronSpecies(c,"warforged")?1:0,opts:()=>opt3(LEGACY_GITH_TOOLS)};
+const TOME_TOOL_CHOICES=[["Mechagnome Specialized Design",c=>azerothSpecies(c,"mechagnome"),2],["Delver tool",c=>tomeLineage(c,"drow","Delver")],["Darakhul Versatility tool",c=>tomeLineage(c,"darakhul","Human/Half-Elf Heritage")]];
+for(const [key,eligible,count=1] of TOME_TOOL_CHOICES)CHOICES[key]={label:key+" proficiency",n:c=>eligible(c)?count:0,opts:()=>opt3(LEGACY_GITH_TOOLS)};
+const TOME_MARTIAL_CHOICES=[["Delver martial proficiency",c=>tomeLineage(c,"drow","Delver"),1],["Remembered Training",c=>tomeLineage(c,"gearforged","Dwarf Chassis"),2]];
+for(const [key,eligible,count] of TOME_MARTIAL_CHOICES)CHOICES[key]={label:key+" · martial weapon proficiency",n:c=>eligible(c)?count:0,opts:c=>{
+  itLoad();return opt3([...new Set((IT.data[edOf(c)]||[]).filter(w=>eqIsWeapon(w)&&/^Martial/.test(w.cat)).map(w=>w.n==="Crossbow, hand"?"Hand Crossbow":w.n))].sort());
+}};
+function tomeMartialProficiencies(c){
+  return [...new Set(TOME_MARTIAL_CHOICES.flatMap(([key])=>{
+    const rule=CHOICES[key];if(!rule.n(c))return [];
+    const allowed=new Set(rule.opts(c).map(([id])=>id));
+    return [...new Set(choiceOf(c,key))].filter(id=>allowed.has(id)).slice(0,rule.n(c));
+  }))];
+}
+CHOICES["Mental Fortitude"]={label:"Mental Fortitude · magical saving throws",n:c=>tomeLineage(c,"gearforged","Gnome Chassis")?1:0,opts:()=>opt3([["int","Intelligence"],["wis","Wisdom"],["cha","Charisma"]])};
+CHOICES["Origin languages"]={label:"Standard languages (2024 origin)",n:c=>edOf(c)==="2024"?2:0,
+  opts:()=>opt3(STANDARD_LANGUAGES_2024)};
+CHOICES["Legacy extra language"]={label:"Extra species language (2014)",n:legacyLanguageCount,
+  opts:c=>{
+    const known=new Set(fixedLegacyLanguages(c));
+    return opt3([...STANDARD_LANGUAGES_2014,...FEATURE_CHOICE_LANGUAGES.filter(x=>x!=="Common"&&!STANDARD_LANGUAGES_2014.includes(x)).map(x=>[x,x+" (DM permission)","Confirm permission to choose an exotic language."])].filter(x=>!known.has(Array.isArray(x)?x[0]:x)));
+  }};
+
+CHOICES["Artisan's Gift"]={label:"Artisan's Gift · tool proficiency",n:c=>legacyMarkChecks(c)&&c.sub==="Mark of Making"?1:0,opts:()=>opt3(ARTISAN)};
+CHOICES["Dwarven tool proficiency"]={
+  label:"Dwarven tool proficiency",n:c=>edOf(c)==="2014"&&c.race==="Dwarf"?1:0,
+  opts:()=>opt3(["Smith's tools","Brewer's supplies","Mason's tools"])
+};
+const LEGACY_GITH_TOOLS=[...ARTISAN,...INSTRUMENTS,"Disguise Kit","Forgery Kit","Herbalism Kit","Navigator's tools","Poisoner's Kit","Thieves' tools",
+  "Dice Set","Dragonchess Set","Playing Card Set","Three-Dragon Ante Set","Land vehicles","Water vehicles"];
+function khoravarVersatilityOptions(c){
+  const norm=s=>String(s||"").toLowerCase().replaceAll("’","'");
+  const known=norm(profInfo(c).tools.filter(v=>!v.endsWith(" (Skill Versatility)")).join("; "));
+  return [...(c.skills||[]).filter(s=>!s.p||s.efotaVersatilityGranted).map(s=>[s.s,s.s]),
+    ...LEGACY_GITH_TOOLS.filter(tool=>!known.includes(norm(tool))).map(tool=>["tool:"+tool,tool+" (tool)"])]
+    .filter(([id])=>id!==c.efotaVersatility);
+}
+function decadentMasteryOptions(c){
+  const skills=(c.skills||[]).filter(s=>!s.p||s.decadentGranted).map(s=>s.s);
+  return opt3([...skills,...LEGACY_GITH_TOOLS.map(tool=>["tool:"+tool,tool+" (tool)"])]);
+}
+CHOICES["Decadent Mastery proficiency"]={label:"One skill or tool from Decadent Mastery",n:c=>isLegacyGith(c,"Githyanki")?1:0,opts:decadentMasteryOptions};
+CHOICES["Decadent Mastery language"]={
+  label:"Language from Decadent Mastery",n:c=>isLegacyGith(c,"Githyanki")?1:0,
+  opts:()=>opt3(FEATURE_CHOICE_LANGUAGES.filter(language=>language!=="Common"))
+};
 const choiceSpellOptions = (c, filter) => {
   spLoad();
-  return opt3([...new Set((SP.data[edOf(c)] || []).filter(s => !s.pend && filter(s)).map(s => s.n))].sort());
+  return opt3([...new Set((SP.data[edOf(c)] || []).filter(s => !s.pend && !spellRulesIncomplete(s) && filter(s)).map(s => s.n))].sort());
 };
 Object.assign(CHOICES, {
  "Battle Ready Ability":{label:"Magic weapon attack ability",n:c=>battleSmithLevel(c)>=3?1:0,opts:()=>opt3(["Intelligence","Normal weapon ability"])},
@@ -271,6 +407,8 @@ Object.assign(CHOICES, {
   "Pact Weapon Damage":{label:"Pact weapon damage type",n:c=>edOf(c)==="2024"&&warlockPact(c,"blade")?1:0,opts:()=>opt3(["Normal","Necrotic","Psychic","Radiant"])},
   "Pact Tome Cantrips":{label:"Book of Shadows cantrips",n:c=>warlockPact(c,"tome")?3:0,opts:c=>pactTomeOptions(c,0)},
   "Pact Tome Rituals":{label:"Book of Shadows rituals",n:c=>edOf(c)==="2024"&&warlockPact(c,"tome")?2:0,opts:c=>pactTomeOptions(c,1)},
+  "Ancient Secrets Initial":{label:"Book of Ancient Secrets · initial rituals",n:c=>ancientSecretsActive(c)?2:0,opts:c=>ritualBookOptions(c,"ancient")},
+  "Ancient Secrets Copies":{label:"Book of Ancient Secrets · record completed copies",optional:true,n:c=>ritualBookOptions(c,"ancient",true).length,opts:c=>ritualBookOptions(c,"ancient",true)},
   "Divine Order Cantrip":{label:"Extra Cleric cantrip",n:c=>revisedOrder(c,"Cleric")==="Thaumaturge"?1:0,opts:c=>choiceSpellOptions(c,s=>s.l===0&&s.c.includes("Cleric")&&!s.referenceOnly&&!s.rulesSummary)},
   "Primal Order Cantrip":{label:"Extra Druid cantrip",n:c=>revisedOrder(c,"Druid")==="Magician"?1:0,opts:c=>choiceSpellOptions(c,s=>s.l===0&&s.c.includes("Druid")&&!s.referenceOnly&&!s.rulesSummary)},
   "Giant Power":{label:"Giant Power cantrip",n:c=>characterSubclassLevel(c,"Barbarian","Path of the Giant")>=3?1:0,opts:()=>opt3(["Thaumaturgy","Druidcraft"])},
@@ -290,24 +428,27 @@ Object.assign(CHOICES, {
   "Arcane Initiate": { label: "Wizard cantrips", n: () => 2, opts: c => choiceSpellOptions(c, s => s.l === 0 && s.c.includes("Wizard")) },
   "Spirit Session": { label: "Session spell", n: () => 1, opts: c => choiceSpellOptions(c, s => s.l > 0 && s.l <= Math.min(c.prof, Math.ceil(clsLv(c, "Bard") / 2)) && ["Divination", "Necromancy"].includes(s.s)) },
   "Training in War and Song (Bladesinging)": choiceList("One-handed melee weapon proficiency", ["Club", "Dagger", "Handaxe", "Javelin", "Light Hammer", "Mace", "Sickle", "Spear", "Battleaxe", "Flail", "Longsword", "Morningstar", "Rapier", "Scimitar", "Shortsword", "Trident", "War Pick", "Warhammer", "Whip"]),
-  Eladrin: choiceList("Season", [
-    ["Autumn", "Autumn", "Your Fey Step can charm up to two nearby creatures."],
-    ["Winter", "Winter", "Your Fey Step can frighten a creature near your starting point."],
-    ["Spring", "Spring", "You can teleport a willing creature instead of yourself."],
-    ["Summer", "Summer", "Your Fey Step deals fire damage to chosen creatures near your destination."]]),
 });
+CHOICES["Genasi language"] = { label: "Genasi language", n: c => isMultiverseGenasi(c)?1:0,
+  opts: () => opt3(FEATURE_CHOICE_LANGUAGES.filter(language=>language!=="Common")) };
 for (const lineage of ["Air Genasi", "Earth Genasi", "Fire Genasi", "Water Genasi"]) {
-  CHOICES[lineage] = choiceList("Innate spellcasting ability", ["Intelligence", "Wisdom", "Charisma"]);
+  CHOICES[lineage] = { label: "Innate spellcasting ability", n: c => isMultiverseGenasi(c)&&c.sub===lineage?1:0,
+    opts: () => opt3(["Intelligence", "Wisdom", "Charisma"]) };
 }
 for (const level of [6, 7, 8, 9]) {
   CHOICES["Arcane Mastery " + level] = { label: "Level " + level + " wizard spell", n: c => expansionSubclassLevel(c,"Cleric","Arcana Domain","2014") >= 17 ? 1 : 0, opts: c => choiceSpellOptions(c, s => s.l === level && s.c.includes("Wizard") && !s.hb && !s.ref && !s.referenceOnly && !s.rulesSummary && !s.shadow) };
 }
 CHOICES["Species Spellcasting"] = choiceList("Species spellcasting ability", ["Intelligence", "Wisdom", "Charisma"]);
+CHOICES["Tauren Lineage"]={label:"Tauren lineage",n:c=>azerothSpecies(c,"tauren")?1:0,opts:()=>opt3(WOW_TAUREN_LINEAGES)};
+CHOICES["Tauren Lineage Ability"]={label:"Tauren lineage saving throw ability",n:c=>azerothSpecies(c,"tauren")&&wowLineage(c,"tauren")&&wowLineage(c,"tauren")!=="Taunka"?1:0,opts:()=>opt3(["Strength","Constitution","Wisdom"])};
+CHOICES["Troll Lineage"]={label:"Troll lineage",n:c=>azerothSpecies(c,"troll")?1:0,opts:()=>opt3(WOW_TROLL_LINEAGES)};
+CHOICES["Eredar Lineage"]={label:"Eredar Lineage · ancestry",n:c=>azerothSpecies(c,"draenei")?1:0,opts:c=>azerothSpecies(c,"draenei")?Object.keys(EREDAR_LINEAGES).map(n=>[n,n]):[]};
+CHOICES["Strange Endurance"]={label:"Strange Endurance · damage resistance",n:c=>revisedRavenloftSpecies(c,"reborn")?1:0,opts:c=>revisedRavenloftSpecies(c,"reborn")?[["cold","Cold"],["necrotic","Necrotic"],["poison","Poison"]]:[]};
 CHOICES[REVISED_HIGH_ELF_CANTRIP] = { label: "High Elf cantrip (change after a long rest)", n: () => 1,
   opts: c => choiceSpellOptions(c, s => s.l === 0 && s.c.includes("Wizard") && !s.hb && !s.ref && !s.referenceOnly && !s.rulesSummary && !s.shadow) };
 
-CHOICES["Fey Gift Cantrip"] = { label: "Fey Gift cantrip (change after a long rest)", n: () => 1,
-  opts: c => choiceSpellOptions(c, s => s.l === 0 && ["Cleric", "Druid", "Wizard"].some(cls => s.c.includes(cls))) };
+CHOICES["Fey Gift Cantrip"] = { label: "Fey Gift cantrip (change after a long rest)", n: c => revisedEberronSpecies(c,"khoravar")?1:0,
+  opts: c => choiceSpellOptions(c, s => s.l === 0 && ["Cleric", "Druid", "Wizard"].some(cls => s.c.includes(cls)) && !s.hb && !s.ref && !s.referenceOnly && !s.rulesSummary && !s.shadow) };
 CHOICES["High Elf Cantrip"] = { label: "High Elf wizard cantrip", n: () => 1,
   opts: c => choiceSpellOptions(c, s => s.l === 0 && s.c.includes("Wizard")) };
 for (const [index, { choice, feature, level }] of WIZARD_SPELL_CHOICES.entries()) {
@@ -315,7 +456,7 @@ for (const [index, { choice, feature, level }] of WIZARD_SPELL_CHOICES.entries()
   CHOICES[choice] = {
     label: choice,
     n: c => classFeatureLevel(c, "Wizard") >= level && (!mastery || edOf(c) === "2024" || wizardBookActive(c)) ? (mastery ? 1 : 2) : 0,
-    opts: c => choiceSpellOptions(c, s => s.l === index + 1 && isWizardBookSpell(c,s) && (!wizardBookActive(c)||wizardBookContains(c,s.n)) && (!mastery || edOf(c)==="2014" || /^(?:1 )?action$/i.test(s.t))),
+    opts: c => choiceSpellOptions(c, s => s.l === index + 1 && isWizardBookSpell(c,s) && (!wizardBookActive(c)||wizardBookFeatureSpell(c,s.n)===s) && (!mastery || edOf(c)==="2014" || /^(?:1 )?action$/i.test(s.t))),
   };
 }
 for(const level of [6,7,8,9])CHOICES["Mystic Arcanum "+level]={
@@ -336,7 +477,7 @@ const additionalFeatureChoices = {
   "Spell-Storing Item":["Spell-Storing Item Object"],
  "Battle Ready":["Battle Ready Ability"],
   "Pact Boon":["Pact Weapon","Pact Tome Cantrips"],
-  "Eldritch Invocations":["Pact Weapon","Pact Weapon Ability","Pact Weapon Damage","Pact Tome Cantrips","Pact Tome Rituals","Chain Master Movement"],
+  "Eldritch Invocations":["Pact Weapon","Pact Weapon Ability","Pact Weapon Damage","Pact Tome Cantrips","Pact Tome Rituals","Chain Master Movement","Ancient Secrets Initial","Ancient Secrets Copies"],
   "Weapon Mastery":MASTERY_CLASSES.map(masteryKey),
   "Mystic Arcanum":[6,7,8,9].map(l=>"Mystic Arcanum "+l),
   "Divine Order":["Divine Order Cantrip"],
@@ -389,16 +530,52 @@ function openThirdKnownSpells(c,subclass){
     return [...new Set(choiceOf(c,key))].filter(id=>options.has(id)).slice(0,rule.n(c));
   });
 }
+/* ---- Eldritch Invocations in a section of their own (request, 2026-11-29): the picker, the chosen ones with what they
+   do, and the ones the character can't take yet with the reason ---- */
+const PACT_NAME = { blade: "Pact of the Blade", chain: "Pact of the Chain", tome: "Pact of the Tome" };
+const hasInvocations = c => clsLv(c, "Warlock") > 0 && CHOICES["Eldritch Invocations"].n(c) > 0;
+function invocationWhyNot(c, row) {
+  const ed = edOf(c), id = row[0], level = clsLv(c, "Warlock"), why = [];
+  if ((row[4] && row[4] !== ed) || (ed === "2024" && ["sight", "rune"].includes(id))) return ""; /* not in these rules */
+  const min = invocationMinLevel(ed, row); if (level < min) why.push("warlock level " + min);
+  if (ed === "2014") {
+    const boon = choiceOf(c, "Pact Boon")[0], need = { thirst: "blade", lifedrinker: "blade", chains: "chain", book: "tome", voice: "chain" }[id];
+    if (need && boon !== need) why.push(PACT_NAME[need]);
+    if (SPELL_INVOCATIONS.has(id) && !knownWarlockCantrips(c).includes("Eldritch Blast")) why.push("the Eldritch Blast cantrip");
+  } else {
+    const need = { thirst: "blade", lifedrinker: "blade", devouring: "thirst", gift: "tome", smite: "blade", investment: "chain" }[id];
+    if (need && !choiceOf(c, "Eldritch Invocations").includes(need)) why.push(INVOCATIONS.find(v => v[0] === need)[1]);
+    if (SPELL_INVOCATIONS.has(id) && !knownWarlockCantrips(c).some(n => invocationCantripEligible(c, id, n))) why.push("a Warlock cantrip that deals damage");
+  }
+  return why.join(" and ");
+}
+function invocationsSecHTML(c) {
+  if (!hasInvocations(c)) return "";
+  const S = CHOICES["Eldritch Invocations"], n = S.n(c), O = S.opts(c);
+  const have = [...new Set(choiceOf(c, "Eldritch Invocations"))].filter(id => O.some(o => o[0] === id));
+  const offered = new Set(O.map(o => o[0].split(":")[0])), taken = new Set(have.map(h => h.split(":")[0]));
+  const later = INVOCATIONS.map(r => [r, invocationWhyNot(c, r)]).filter(([r, w]) => w && !offered.has(r[0]) && !taken.has(r[0]));
+  return `<div class="sec" id="sec-invocations"><div class="sec-h"><h3>Eldritch Invocations</h3><span class="sp"></span><span class="inv-count muted">${have.length} / ${n}</span></div>
+    ${choiceHTML(c, "Eldritch Invocations")}
+    ${later.length ? `<details class="inv-later"><summary>Not available yet (${later.length})</summary><ul class="plain">${later.map(([r, w]) => `<li><b>${esc(r[1])}</b>: needs ${esc(w)}. <span class="muted">${esc(r[2])}</span></li>`).join("")}</ul></details>` : ""}</div>`;
+}
 function featureChoiceHTML(c, k) {
+  if (k === "Eldritch Invocations" && hasInvocations(c)) return `<p class="hint" style="margin:4px 0 0">Choose them in <a role="button" tabindex="0" data-jump="invocations">Eldritch Invocations</a>.</p>` + (additionalFeatureChoices[k] || []).map(key => choiceHTML(c, key)).join("");
+  if(k==="Eladrin"&&isTomeElf(c,"Eladrin")){
+    const season=eladrinSeason(c);
+    const picker=!season||c.eladrinSeasonSwap?`<select data-eladrin-season aria-label="Eladrin season"><option value="">Choose a season…</option>${ELADRIN_SEASONS.filter(value=>value!==season).map(value=>`<option>${value}</option>`).join("")}</select>`:"";
+    return `<div class="choice">${season?`<span class="tag gold">${season}</span>`:""}${picker}<p class="hint">Change your season after a long rest.</p></div>`;
+  }
   const keys = CHOICES[k] ? [k] : [];
+  if(k===c.sub&&isMultiverseGenasi(c))keys.push("Genasi language");
   return keys.concat(additionalFeatureChoices[k] || []).map(key => choiceHTML(c, key)).join("");
 }
 function choiceHTML(c, k) {
-  const S = CHOICES[k]; if (!S) return "";
+  const S = featRepeatChoiceRule(c,k)||CHOICES[k]; if (!S) return "";
   const n = S.n(c); if (!n) return "";
   const O = S.opts(c), have = [...new Set(choiceOf(c, k))].filter(id => O.some(o => o[0] === id)), left = n - have.length, kk = esc(k);
   const invalid=choiceOf(c,k).filter(id=>!O.some(o=>o[0]===id));
-  return `<div class="choice"><span class="lbl" style="margin:0">${esc(S.label)} <span class="muted">${have.length}/${n}</span></span>
+  return `<div class="choice"><span class="lbl" style="margin:0">${esc(S.label)} <span class="muted">${S.optional?have.length+" recorded (optional)":have.length+"/"+n}</span></span>
     ${invalid.map(id=>`<span class="tag">Unavailable: ${esc(id)} <button type="button" class="icon-btn" data-choicerm="${kk}|${esc(id)}" aria-label="Remove unavailable ${esc(id)}">✕</button></span>`).join("")}
     ${have.map(id => { const o = O.find(x => x[0] === id); return `<span class="tag gold" title="${esc(o[2])}">${esc(o[1])}<button type="button" class="icon-btn" data-choicerm="${kk}|${esc(id)}" aria-label="Remove ${esc(o[1])}">✕</button></span>`; }).join("")}
     ${left > 0 ? `<select data-choice="${kk}" aria-label="Choose ${esc(S.label)}"><option value="">${have.length ? "Add another…" : "Choose…"}</option>${O.filter(o => !have.includes(o[0])).map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join("")}</select>` : ""}
@@ -418,10 +595,155 @@ function miState(c) {
 }
 const LEGACY_FEAT_LISTS = ["Bard", "Cleric", "Druid", "Sorcerer", "Warlock", "Wizard"];
 const featListAbility = list => ["Cleric", "Druid"].includes(list) ? "wis" : list === "Wizard" ? "int" : "cha";
+const HUMAN_MI_LIST="Human Magic Initiate list",HUMAN_MI_ABILITY="Human Magic Initiate ability",HUMAN_MI_CAN="Human Magic Initiate cantrips",HUMAN_MI_ONE="Human Magic Initiate spell",HUMAN_SKILLED="Human Skilled proficiencies";
+function scopedHumanFeat(c,name){
+  const b=humanSpeciesFeat(c);
+  return !!b&&edOf(c)==="2024"&&b.n===name&&b.choiceVersion===1;
+}
+// New repeatable grants own their choices; older unscoped saves retain the original keys.
+function repeatFeatEntries(c,name){
+  if(edOf(c)!=="2024")return [];
+  const allowed=["Magic Initiate","Skilled","Elemental Adept"],valid=id=>typeof id==="string"&&/^[A-Za-z0-9_-]{1,100}$/.test(id);
+  const entries=[...Object.entries(c.asiPicks||{}).filter(([lv,p])=>+lv<=c.level&&allowed.includes(p?.feat)&&valid(p.repeatId)).map(([lv,p])=>({id:p.repeatId,name:p.feat,label:"Level "+lv})),...(c.bonusFeats||[]).filter(b=>b.source!=="humanSpecies"&&allowed.includes(b.n)&&valid(b.repeatId)).map(b=>({id:b.repeatId,name:b.n,label:"Bonus feat · level "+(b.l||1)}))];
+  return entries.filter((g,i)=>entries.findIndex(x=>x.id===g.id)===i&&(!name||g.name===name));
+}
+const repeatFeatKey=(g,part)=>"Repeat feat:"+g.id+":"+part;
+function repeatMIRawLists(c,except=""){
+  return repeatFeatEntries(c,"Magic Initiate").filter(g=>g.id!==except).map(g=>choiceOf(c,repeatFeatKey(g,"list"))[0]).filter(Boolean);
+}
+function normalMagicInitiate(c){
+  if(!scopedHumanFeat(c,"Magic Initiate")&&!repeatFeatEntries(c,"Magic Initiate").length)return activeCharacterFeats(c).includes("Magic Initiate");
+  return (c.feats||[]).some(f=>f.bgFeat&&f.f==="Feat: Magic Initiate")||
+    Object.entries(c.asiPicks||{}).some(([lv,v])=>+lv<=c.level&&v?.feat==="Magic Initiate"&&!v.repeatId)||
+    (c.bonusFeats||[]).some(b=>b.n==="Magic Initiate"&&b.source!=="humanSpecies"&&!b.repeatId);
+}
+function repeatMILists(c,g){
+  const fixed=(c.feats||[]).find(f=>f.bgFeat&&f.f==="Feat: Magic Initiate")?.note;
+  const raw=choiceOf(c,"Feat: Magic Initiate").find(x=>x.startsWith("list:"))?.slice(5);
+  const reserved=[...(normalMagicInitiate(c)?[fixed||raw]:[]),...(scopedHumanFeat(c,"Magic Initiate")?[choiceOf(c,HUMAN_MI_LIST)[0]]:[]),...repeatMIRawLists(c,g.id)];
+  return ["Cleric","Druid","Wizard"].filter(n=>!reserved.includes(n));
+}
+function repeatMIState(c,g){
+  const list=choiceOf(c,repeatFeatKey(g,"list"))[0],ab=choiceOf(c,repeatFeatKey(g,"ability"))[0];
+  if(!repeatMILists(c,g).includes(list))return {list:"",ab:"",can:[],one:[]};
+  const select=(part,level,count)=>{const allowed=new Set(miSpellOptions(c,list,level).filter(s=>!s.ref&&!s.referenceOnly&&!s.shadow&&!s.rulesSummary).map(s=>s.n));return [...new Set(choiceOf(c,repeatFeatKey(g,part)))].filter(n=>allowed.has(n)).slice(0,count);};
+  return {list,ab:["int","wis","cha"].includes(ab)?ab:"",can:select("can",0,2),one:select("one",1,1)};
+}
+function repeatSkilledOptions(c,g){
+  const others=repeatFeatEntries(c,"Skilled").filter(x=>x.id!==g.id).flatMap(x=>choiceOf(c,repeatFeatKey(x,"skilled")));
+  const base=[...choiceOf(c,"Feat: Skilled"),...(scopedHumanFeat(c,"Skilled")?choiceOf(c,HUMAN_SKILLED):[])];
+  const norm=s=>String(s||"").toLowerCase().replaceAll("’","'").replace(/^tool:/,"");
+  const reserved=new Set([...others,...base].map(norm));
+  const trained=norm([c.toolsChosen,bgInfo(edOf(c),c.bg)?.tools,CLASS_TOOLS[c.cls],...(c.multi||[]).map(x=>MC_TOOLS[x.cls]),...backgroundSelectionEffects(c).tool,...(activeCharacterFeats(c).includes("Crafter")?choiceOf(c,"Feat: Crafter"):[]),...(activeCharacterFeats(c).includes("Musician")?choiceOf(c,"Feat: Musician"):[])].filter(Boolean).join("; "));
+  return opt3([...(c.skills||[]).filter(s=>(!s.p||s.repeatSkilledGranted)&&!reserved.has(norm(s.s))).map(s=>s.s),...LEGACY_GITH_TOOLS.filter(n=>!reserved.has(norm(n))&&!trained.includes(norm(n))).map(n=>["tool:"+n,n+" (tool)"])]);
+}
+function repeatSkilledValues(c,g){
+  const allowed=new Set(repeatSkilledOptions(c,g).map(([id])=>id));
+  return [...new Set(choiceOf(c,repeatFeatKey(g,"skilled")))].filter(n=>allowed.has(n)).slice(0,3);
+}
+const ELEMENTAL_ADEPT_TYPES=["acid","cold","fire","lightning","thunder"];
+function elementalUnscopedCount(c){
+  if(!featTaken(c,"Elemental Adept"))return 0;
+  return Math.max(0,(c.feats||[]).filter(f=>/^Feat: Elemental Adept(?: \(.*\))?$/.test(f.f)).length-repeatFeatEntries(c,"Elemental Adept").length);
+}
+function elementalScopedRaw(c,except=""){return repeatFeatEntries(c,"Elemental Adept").filter(g=>g.id!==except).map(g=>choiceOf(c,repeatFeatKey(g,"element"))[0]).filter(Boolean);}
+function elementalLegacyOptions(c){return ELEMENTAL_ADEPT_TYPES.filter(t=>!elementalScopedRaw(c).includes(t));}
+function elementalGrantOptions(c,g){return ELEMENTAL_ADEPT_TYPES.filter(t=>!elementalScopedRaw(c,g.id).includes(t)&&!(elementalUnscopedCount(c)&&choiceOf(c,"Feat: Elemental Adept").includes(t)));}
+function elementalAdeptTypes(c){
+  if(!featTaken(c,"Elemental Adept"))return [];
+  const unscoped=[...new Set(choiceOf(c,"Feat: Elemental Adept"))].filter(t=>elementalLegacyOptions(c).includes(t)).slice(0,elementalUnscopedCount(c));
+  return [...new Set([...unscoped,...repeatFeatEntries(c,"Elemental Adept").flatMap(g=>choiceOf(c,repeatFeatKey(g,"element")).filter(t=>elementalGrantOptions(c,g).includes(t)).slice(0,1))])];
+}
+CHOICES["Feat: Elemental Adept"]={label:"Energy Mastery damage type",n:c=>Math.min(5,elementalUnscopedCount(c)),opts:c=>opt3(elementalLegacyOptions(c))};
+function featRepeatChoiceRule(c,k){
+  if(!String(k).startsWith("Repeat feat:"))return null;
+  const [,id,part]=k.split(":"),g=repeatFeatEntries(c).find(x=>x.id===id);
+  if(!g)return null;
+  if(g.name==="Elemental Adept")return part==="element"?{label:"Energy Mastery damage type",n:()=>1,opts:pc=>opt3(elementalGrantOptions(pc,g))}:null;
+  if(g.name==="Skilled")return part==="skilled"?{label:"Skill or tool proficiency",n:()=>3,opts:pc=>repeatSkilledOptions(pc,g)}:null;
+  if(part==="list")return {label:"Spell list",n:()=>1,opts:pc=>opt3(repeatMILists(pc,g))};
+  const list=repeatMIState(c,g).list;
+  if(!list)return null;
+  if(part==="ability")return {label:"Spellcasting ability",n:()=>1,opts:()=>opt3(["int","wis","cha"].map(ab=>[ab,AB_FULL[ab]]))};
+  if(part==="can"||part==="one")return {label:part==="can"?"Cantrips":"Level 1 spell",n:()=>part==="can"?2:1,opts:pc=>opt3(miSpellOptions(pc,list,part==="can"?0:1).filter(s=>!s.ref&&!s.referenceOnly&&!s.shadow&&!s.rulesSummary).map(s=>s.n).sort())};
+  return null;
+}
+function repeatFeatParts(g){return g.name==="Elemental Adept"?["element"]:g.name==="Skilled"?["skilled"]:["list","ability","can","one"];}
+function repeatFeatHTML(c,id){
+  const g=repeatFeatEntries(c).find(x=>x.id===id);
+  return g?repeatFeatParts(g).map(part=>choiceHTML(c,repeatFeatKey(g,part))).join(""):"";
+}
+function humanMILists(c){
+  const fixed=(c.feats||[]).find(f=>f.bgFeat&&f.f==="Feat: Magic Initiate")?.note;
+  const raw=choiceOf(c,"Feat: Magic Initiate").find(x=>x.startsWith("list:"))?.slice(5);
+  const reserved=normalMagicInitiate(c)?fixed||raw:"";
+  return ["Cleric","Druid","Wizard"].filter(l=>l!==reserved&&!repeatMIRawLists(c).includes(l));
+}
+function humanMIList(c){
+  const chosen=choiceOf(c,HUMAN_MI_LIST)[0];
+  return scopedHumanFeat(c,"Magic Initiate")&&humanMILists(c).includes(chosen)?chosen:"";
+}
 function miLists(c) {
   const bg = (c.feats || []).find(f => f.bgFeat && f.f === "Feat: Magic Initiate");
   if (bg?.note) return [bg.note];
-  return edOf(c) === "2024" ? ["Cleric", "Druid", "Wizard"] : LEGACY_FEAT_LISTS;
+  const lists=edOf(c)==="2024"?["Cleric","Druid","Wizard"]:LEGACY_FEAT_LISTS;
+  const reserved=humanMIList(c);
+  return lists.filter(l=>l!==reserved&&!repeatMIRawLists(c).includes(l));
+}
+function humanMIState(c){
+  const list=humanMIList(c),ability=choiceOf(c,HUMAN_MI_ABILITY)[0];
+  const selected=(key,level,limit)=>{
+    const allowed=new Set(humanMISpellOptions(c,level).map(s=>s.n));
+    return [...new Set(choiceOf(c,key))].filter(n=>allowed.has(n)).slice(0,limit);
+  };
+  return {list,ab:["int","wis","cha"].includes(ability)?ability:"",can:selected(HUMAN_MI_CAN,0,2),one:selected(HUMAN_MI_ONE,1,1)};
+}
+function humanMISpellOptions(c,level){
+  const list=humanMIList(c);
+  return list?miSpellOptions(c,list,level).filter(s=>!s.ref&&!s.referenceOnly&&!s.shadow&&!s.rulesSummary):[];
+}
+function humanSkilledOptions(c){
+  const normalize=s=>String(s||"").toLowerCase().replaceAll("’","'");
+  const known=normalize([c.toolsChosen, bgInfo(edOf(c),c.bg)?.tools, CLASS_TOOLS[c.cls], ...(c.multi||[]).map(x=>MC_TOOLS[x.cls]),
+    ...choiceOf(c,"Feat: Crafter"),...choiceOf(c,"Feat: Musician"),...choiceOf(c,"Feat: Skilled"),...backgroundSelectionEffects(c).tool].filter(Boolean).join("; "));
+  return opt3([...(c.skills||[]).filter(s=>!s.p||s.humanSkilledGranted).map(s=>s.s),...LEGACY_GITH_TOOLS.filter(tool=>!known.includes(normalize(tool))).map(tool=>["tool:"+tool,tool+" (tool)"])]);
+}
+function gearAcumenOptions(c){
+  const norm=s=>String(s||"").toLowerCase().replaceAll("’","'");
+  const known=norm([c.toolsChosen,bgInfo(edOf(c),c.bg)?.tools,CLASS_TOOLS[c.cls],...(c.multi||[]).map(x=>MC_TOOLS[x.cls]),...choiceOf(c,"Feat: Crafter"),...choiceOf(c,"Feat: Musician"),...choiceOf(c,"Feat: Skilled"),...backgroundSelectionEffects(c).tool].filter(Boolean).join("; "));
+  return opt3([...(c.skills||[]).filter(s=>!s.p||s.gearAcumenGranted).map(s=>s.s),...LEGACY_GITH_TOOLS.filter(tool=>!known.includes(norm(tool))).map(tool=>["tool:"+tool,tool+" (tool)"])]);
+}
+function gearAcumenValues(c){
+  if(!tomeLineage(c,"gearforged","Human Chassis"))return [];
+  const allowed=new Set(gearAcumenOptions(c).map(x=>x[0]));
+  return [...new Set(choiceOf(c,"Adaptable Acumen"))].filter(x=>allowed.has(x)).slice(0,2);
+}
+function gearAcumenExpertiseOptions(c){
+  const norm=s=>String(s||"").toLowerCase().replaceAll("’","'");
+  const known=norm([c.toolsChosen,...profInfo(c).tools].join("; "));
+  return opt3([...(c.skills||[]).filter(s=>s.p&&!s.x||s.gearAcumenExpert).map(s=>s.s),...LEGACY_GITH_TOOLS.filter(tool=>known.includes(norm(tool))).map(tool=>["tool:"+tool,tool+" (tool)"])]);
+}
+function gearAcumenExpertise(c){
+  if(!tomeLineage(c,"gearforged","Human Chassis"))return "";
+  const pick=choiceOf(c,"Adaptable Acumen expertise")[0];
+  return gearAcumenExpertiseOptions(c).some(([id])=>id===pick)?pick:"";
+}
+CHOICES["Adaptable Acumen"]={label:"Adaptable Acumen · two skills or tools",n:c=>tomeLineage(c,"gearforged","Human Chassis")?2:0,opts:gearAcumenOptions};
+CHOICES["Adaptable Acumen expertise"]={label:"Adaptable Acumen · double proficiency",n:c=>tomeLineage(c,"gearforged","Human Chassis")?1:0,opts:gearAcumenExpertiseOptions};
+function humanSkilledValues(c){
+  if(!scopedHumanFeat(c,"Skilled"))return [];
+  const allowed=new Set(humanSkilledOptions(c).map(o=>o[0]));
+  return [...new Set(choiceOf(c,HUMAN_SKILLED))].filter(x=>allowed.has(x)).slice(0,3);
+}
+CHOICES[HUMAN_MI_LIST]={label:"Species feat spell list",n:c=>scopedHumanFeat(c,"Magic Initiate")?1:0,opts:c=>opt3(humanMILists(c))};
+CHOICES[HUMAN_MI_ABILITY]={label:"Species feat casting ability",n:c=>humanMIList(c)?1:0,opts:()=>opt3(["int","wis","cha"].map(ab=>[ab,AB_FULL[ab]]))};
+for(const [key,level,n,label] of [[HUMAN_MI_CAN,0,2,"Species feat cantrips"],[HUMAN_MI_ONE,1,1,"Species feat level 1 spell"]]){
+  CHOICES[key]={label,n:c=>humanMIList(c)?n:0,opts:c=>opt3(humanMISpellOptions(c,level).map(s=>s.n).sort())};
+}
+CHOICES[HUMAN_SKILLED]={label:"Species feat skill/tool proficiencies",n:c=>scopedHumanFeat(c,"Skilled")?3:0,opts:humanSkilledOptions};
+function humanScopedFeatChoicesHTML(c,name){
+  const keys=name==="Magic Initiate"?[HUMAN_MI_LIST,HUMAN_MI_ABILITY,HUMAN_MI_CAN,HUMAN_MI_ONE]:name==="Skilled"?[HUMAN_SKILLED]:[];
+  return keys.map(k=>choiceHTML(c,k)).join("");
 }
 function miCastingAbility(c, list) {
   const selected = choiceOf(c, "Feat casting ability: Magic Initiate")[0];
@@ -429,7 +751,7 @@ function miCastingAbility(c, list) {
 }
 function miSpellOptions(c, list, level) {
   spLoad();
-  return (SP.data[edOf(c)] || []).filter(s => !s.pend && s.l === level && s.c.includes(list));
+  return (SP.data[edOf(c)] || []).filter(s => !s.pend && !spellRulesIncomplete(s) && s.l === level && s.c.includes(list));
 }
 for (const name of ["Magic Initiate", ...Object.keys(FEAT_SPELLS)]) {
   CHOICES["Feat casting ability: " + name] = choiceList("Spellcasting ability", ["int", "wis", "cha"].map(ab => [ab, AB_FULL[ab], ""]));
@@ -446,28 +768,227 @@ CHOICES["Feat spells: Ritual Caster"] = {
   label: "1st-level ritual spells", n: c => edOf(c) === "2014" ? 2 : c.prof,
   opts: c => choiceSpellOptions(c, s => s.l === 1 && s.ri && (edOf(c) === "2024" || s.c.includes(choiceOf(c, "Feat spell list: Ritual Caster")[0]))),
 };
+CHOICES["Ritual Caster Copies"]={label:"Ritual Caster · record completed copies",optional:true,n:c=>ritualBookOptions(c,"feat",true).length,opts:c=>ritualBookOptions(c,"feat",true)};
 CHOICES["Feat spells: Spell Sniper"] = {
   label: "Attack cantrip", n: c => edOf(c) === "2014" ? 1 : 0,
   opts: c => choiceSpellOptions(c, s => s.l === 0 && s.at && s.c.includes(choiceOf(c, "Feat spell list: Spell Sniper")[0])),
 };
+for(const name of Object.keys(REVISED_DRAGONMARKS))CHOICES["Feat casting ability: "+name]={label:"Dragonmark spellcasting ability",n:c=>revisedDragonmarkDefinition(c,name)?1:0,opts:()=>opt3(["int","wis","cha"])};
+for(const [key,lv] of [["Aberrant cantrip",0],["Aberrant spell",1]])CHOICES[key]={label:lv?"Choose a level 1 Sorcerer spell":"Choose a Sorcerer cantrip",n:c=>revisedAberrantMark(c)?1:0,opts:c=>choiceSpellOptions(c,s=>s.l===lv&&s.c.includes("Sorcerer")&&!spellRulesIncomplete(s))};
+function aberrantSpellChoice(c,lv){
+ const key=lv?"Aberrant spell":"Aberrant cantrip",n=choiceOf(c,key)[0];
+ return revisedAberrantMark(c)&&CHOICES[key].opts(c).some(([id])=>id===n)?n:"";
+}
 function featSpellChoiceKeys(c, name) {
+  if(name==="Aberrant Dragonmark"&&revisedAberrantMark(c))return ["Aberrant cantrip","Aberrant spell"];
+  if(revisedDragonmarkDefinition(c,name))return ["Feat casting ability: "+name];
   const key = featSpellKey(name);
   if (!Object.hasOwn(FEAT_SPELLS, key)) return [];
   const listKey = "Feat spell list: " + key;
   if (edOf(c) === "2014" && CHOICES[listKey]) {
-    return [listKey, ...(choiceOf(c, listKey).length ? ["Feat spells: " + key] : [])];
+    return [listKey, ...(choiceOf(c, listKey).length ? ["Feat spells: " + key,...(key==="Ritual Caster"?["Ritual Caster Copies"]:[])] : [])];
   }
   const selected = (c.bonusFeats || []).some(f => f.n === name && f.a)
     || Object.entries(c.asiPicks || {}).some(([level, f]) => +level <= c.level && f?.feat === name && ["int", "wis", "cha"].some(a => f[a]));
-  return [...(selected || key === "Spell Sniper" ? [] : ["Feat casting ability: " + key]), "Feat spells: " + key];
+  const abilityKey="Feat casting ability: "+key,spellChoiceKey="Feat spells: "+key;
+  return [...(selected||key==="Spell Sniper"||!CHOICES[abilityKey]?[]:[abilityKey]),...(CHOICES[spellChoiceKey]?[spellChoiceKey]:[])];
 }
 function featSpellChoicesHTML(c, name) {
   return name === "Magic Initiate" ? miHTML(c) : featSpellChoiceKeys(c, name).map(key => choiceHTML(c, key)).join("");
 }
 // Only reviewed legacy backgrounds expose these structured controls. Choice storage is
 // namespaced to source, edition, record identity and choice ID, not the displayed name.
+// Explicit grants transcribed from the existing bundled legacy background records, not inferred from names.
+const LEGACY_SUPPLEMENT_BG={
+  "toh_court-servant":{choices:[["artisan",1]],languages:1},
+  "toh_desert-runner":{tools:["Herbalism Kit"],languages:1},
+  "toh_destined":{languages:1},
+  "toh_diplomat":{languages:2},
+  "toh_forest-dweller":{tools:["Woodcarver's tools","Herbalism Kit"],fixedLang:["Sylvan"]},
+  "toh_former-adventurer":{languages:1},
+  "toh_freebooter":{tools:["Navigator's tools","Water vehicles"]},
+  "toh_gamekeeper":{tools:["Leatherworker's tools"],languages:1},
+  "toh_innkeeper":{languages:2},
+  "toh_mercenary-company-scion":{choices:[["gaming",1],["instrument",1]],languages:1},
+  "toh_mercenary-recruit":{choices:[["gaming",1]]},
+  "toh_monstrous-adoptee":{languages:1},
+  "toh_mysterious-origins":{choices:[["artisanOrInstrument",1]],languages:1},
+  "toh_northern-minstrel":{choices:[["instrument",1]],languages:1},
+  "toh_occultist":{tools:["Thieves' tools"],languages:2},
+  "toh_parfumier":{tools:["Alchemist's supplies","Herbalism Kit"]},
+  "toh_scoundrel":{tools:["Thieves' tools"],choices:[["gaming",1]]},
+  "toh_sentry":{choices:[["gaming",1]],languages:1},
+  "toh_trophy-hunter":{tools:["Leatherworker's tools","Land vehicles"]},
+  "tdcs_crime-syndicate-member":{choices:[["syndicate",1]],fixedLang:["Thieves' Cant"]},
+  "tdcs_elemental-warden":{tools:["Herbalism Kit"],languages:1},
+  "tdcs_lyceum-student":{languages:2},
+  "tdcs_recovered-cultist":{languages:1},
+  "open5e_con-artist":{choices:[["anyTool",2]]}
+};
+function legacySupplementBackground(ed,bg){
+  const H=HB_BG[bg];
+  if(ed!=="2014"||!H?.book||H.pend||H.recoveryId||H.ed!=="both"||!["toh","tdcs","open5e"].includes(H.src)||typeof H.id!=="string"||!H.id.startsWith("book-"+H.src+"_"))return null;
+  const id=H.id.slice(5);return Object.hasOwn(LEGACY_SUPPLEMENT_BG,id)?LEGACY_SUPPLEMENT_BG[id]:null;
+}
+// Equipment is recorded separately from proficiency. Unpriced narrative items remain explicit inventory notes.
+const LEGACY_SUPPLEMENT_KITS={
+ "toh_court-servant":{gp:20,gear:["Unique jewelry","Fine clothes","Handcrafted pipe","Pouch"],pick:[["artisan","Artisan's tool equipment","artisan"]]},
+ "toh_desert-runner":{gp:10,gear:["Traveler's clothes","Herbalism Kit","Waterskin","Pouch"]},
+ "toh_destined":{gp:15,gear:["Traveler's clothes","Memento of your destiny","Pouch"],pick:[["weapon","Starting weapon",["Dagger","Quarterstaff","Spear"]]]},
+ "toh_diplomat":{gp:20,gear:["Fine clothes","Pouch"],pick:[["papers","Diplomatic credentials",["Letter of passage","Diplomatic traveling papers"]]]},
+ "toh_forest-dweller":{gp:5,gear:["Common clothes","Hunting Trap","Wood staff","Whetstone","Explorer's Pack","Pouch"]},
+ "toh_former-adventurer":{gp:15,gear:["Old adventuring souvenir","Traveler's clothes","Hemp rope (50 feet)","Pouch"],pick:[["weapon","Starting weapon","formerWeapon"]]},
+ "toh_freebooter":{gp:10,gear:["Pirate flag","Rope (50 feet)","Traveler's clothes","Pouch"],manual:"Several tattoos are character appearance, not equipment."},
+ "toh_gamekeeper":{gp:10,gear:["Leatherworker's tools","Hunting Trap","Fishing tackle","Traveler's clothes","Pouch"]},
+ "toh_innkeeper":{gp:20,gear:["Traveler's clothes","Pouch"],pick:[["utensils","Starting tools",["Brewer's supplies","Cook's utensils"]],["weapon","Starting weapon",["Dagger","Light Hammer"]]]},
+ "toh_mercenary-company-scion":{gp:20,gear:["Backpack","Family company signet ring","Mess Kit","Traveler's clothes","Pouch"],pick:[["instrument","Starting instrument","instrument"]]},
+ "toh_mercenary-recruit":{gp:10,gear:["Teacher's letter of introduction","Traveler's clothes","Pouch"],pick:[["gaming","Starting gaming set","gaming"]]},
+ "toh_monstrous-adoptee":{gp:5,gear:["Childhood trinket","Traveler's clothes","Collection of natural objects","Pouch"],pick:[["weapon","Starting weapon",["Club","Handaxe","Spear"]]]},
+ "toh_mysterious-origins":{gp:5,gear:["Mysterious trinket","Common clothes","Pouch"],pick:[["tool","Starting tool or instrument","artisanOrInstrument"]]},
+ "toh_northern-minstrel":{gp:10,gear:["Book of songs, poems or stories","Snowshoes","Fur-lined cloak","Pouch"],pick:[["instrument","Starting instrument","instrument"]]},
+ "toh_occultist":{gp:5,gear:["Book of obscure lore","Ink","Quill","Leather-bound journal","Bullseye Lantern","Common clothes","Pouch"]},
+ "toh_parfumier":{gp:10,gear:["Herbalism Kit","Satchel of perfume recipes, notes and samples","Fine clothes","Silk purse"],pick:[["bottles","Perfume bottles (confirm d4 result)","bottles"]]},
+ "toh_scoundrel":{gp:10,gear:["Ball bearings (bag of 1,000)","Common clothes","Pouch"],manual:"Record the pet monkey and its fez separately with the DM; no automatic companion or stat block."},
+ "toh_sentry":{gp:10,gear:["Shield","Common clothes","Hooded Lantern","Signal Whistle","Pouch"],pick:[["gaming","Starting dice or cards",["Dice Set","Playing Card Set"]]],manual:"Record the former employer's emblem on the shield."},
+ "toh_trophy-hunter":{gp:5,gear:["Bit and Bridle","Pouch"],pick:[["mount","Starting animal",["Donkey","Mule"]],["clothing","Starting clothing",["Cold-weather clothes","Warm-weather clothes"]]],manual:"Animal ownership is recorded as gear only; add a mount creature separately if needed."},
+ "tdcs_crime-syndicate-member":{gp:10,gear:["Dark common clothes with hood","Pouch"],linked:["syndicate"]},
+ "tdcs_elemental-warden":{gp:10,gear:["Quarterstaff","Traveler's clothes","Pouch"],pick:[["hunting","Hunting equipment",["Shortbow + 20 arrows","Hunting Trap"]]]},
+ "tdcs_lyceum-student":{gp:10,gear:["Fine clothes","Lyceum uniform","Pouch","Writing kit (quill, ink, parchment and penknife)"]},
+ "tdcs_recovered-cultist":{gp:15,gear:["Vestments","Holy Symbol","Common clothes","Pouch"]},
+ "open5e_con-artist":{gp:15,gear:["Fine clothes","Disguise Kit","Pouch"],pick:[["con","Tools for your typical con",["Colored-water bottles","Weighted dice","Marked cards","Imitation noble seal"]]],manual:"Examples only; agree other con props with the DM."}
+};
+function legacySupplementKit(ed,bg){
+ if(!legacySupplementBackground(ed,bg))return null;
+ return LEGACY_SUPPLEMENT_KITS[HB_BG[bg].id.slice(5)]||null;
+}
+function legacyKitPending(c){
+ const origin=backgroundKitOrigin(edOf(c),c.bg);
+ return !!(origin&&c.backgroundEquipmentOrigin===origin&&!c.importedFrom&&!c.backgroundEquipmentClaimed&&!c.bgGold50);
+}
+function legacyKitOptions(c,type){
+ if(Array.isArray(type))return type;
+ if(type==="artisan")return ARTISAN;
+ if(type==="instrument")return INSTRUMENTS;
+ if(type==="gaming")return ["Dice Set","Dragonchess Set","Playing Card Set","Three-Dragon Ante Set"];
+ if(type==="artisanOrInstrument")return [...ARTISAN,...INSTRUMENTS];
+ if(type==="bottles")return ["1","2","3","4"];
+ if(type==="formerWeapon"){const w=eqGear("2014","Shortsword");return ["Dagger","Quarterstaff",...(w&&eqProficient(c,w)?["Shortsword"]:[])];}
+ return [];
+}
+// Source-bound background feature labels and playable guidance; never grant another background's feature.
+const LEGACY_SUPPLEMENT_FEATURES={
+ "toh_court-servant":["Servant's Invisibility","After 1 minute without visible action, speaking, being addressed or drawing attention, nearby creatures need a Wisdom (Perception) check to notice you. Ends when attention is drawn, you act visibly or speak, or a creature's action would enter or come within 5 ft of your space."],
+ "toh_desert-runner":["Nomad","Naturally adapted to hot climates; minimum water without Constitution saves is 1 gallon in hot conditions or half a gallon otherwise. In desert terrain predict natural weather and temperature 24 hours ahead; magic or unexpected events can invalidate predictions."],
+ "toh_destined":["Reputation of Opportunity","Influential people will briefly meet you about your destiny. Aid, interference, lodging and implied obligations depend on their motives; resolve with the GM."],
+ "toh_diplomat":["A Friend in Every Port","Typically obtain discounted food and lodging; locals may warn of danger or seek your mediation. No fixed discount; GM determines terms."],
+ "toh_forest-dweller":["Forester","Spend 1 hour surveying forest terrain to identify a rest site sheltered from all but extreme weather and nonmagical native beasts, with kindling for a small overnight fire."],
+ "toh_former-adventurer":["Old Friends and Enemies","Past acquaintances may recognize and help or hinder you according to shared history and the GM's judgment."],
+ "toh_freebooter":["A Friendly Face in Every Port","In a port city locate someone familiar with your old ship, captain or crew who offers you and companions a meal and overnight lodging. Their welcome, secrecy and local shipping information depend on your reputation."],
+ "toh_gamekeeper":["Confirmed Guildmember","Train one hunting companion with 30 days of work and at least 2 gp per day. Use owl stats for a raptor or jackal stats for a dog; up to six commands and proficiency bonus other handlers. It stays out of combat and can forage for you and five others daily during overland travel. Record training, costs and companion with the GM."],
+ "toh_innkeeper":["I Know Someone","Spend a couple of hours in a settlement locating a provider of a nonmagical product or service worth at most 250 gp. Know within the first hour if unavailable; GM may relax restrictions or set price and quality."],
+ "toh_mercenary-company-scion":["The Family Name","Mercenary companies recognize your family and offer food, drink and shelter; contacts may arrange access to friendly military sites or influential figures, sometimes for payment or gifts."],
+ "toh_mercenary-recruit":["Theoretical Experience","Tell military legends to earn an evening's food and lodging; your inexperience encourages locals to share rumors and news."],
+ "toh_monstrous-adoptee":["Abnormal Demeanor","In your adoptive parent's terrain find daily food and fresh water for yourself and up to five others. Similar intelligent creatures may listen before fighting if approached appropriately; GM resolves their response."],
+ "toh_mysterious-origins":["Unexpected Acquaintance","Work with the GM to identify someone from your forgotten past whose recognition brings aid, interference or conflicting obligations."],
+ "toh_northern-minstrel":["Northern Historian","Spend at least 1 hour examining northern structures or constructed terrain to identify whether humans, dwarves, elves, goblins, giants, trolls or fey built it and estimate age within 500 years."],
+ "toh_occultist":["Strange Lore","Identify a promising contact or starting point for forbidden knowledge; information may require multiple contacts and is subject to GM adjudication."],
+ "toh_parfumier":["Aromas and Odors and Airs, Oh My","Per week of downtime make five fine perfume samples worth 10 gp each, two acid vials or one parfum toxique worth 50 gp at half normal time and resource costs. In-game parfum toxique: action, improvised ranged attack up to 20 ft; hit deals 1d6 poison and Poisoned until end of target's next turn. Track fictional items and combat effects manually."],
+ "toh_scoundrel":["Urban Explorer","Quickly locate urban lodging, gear and facilities; use familiarity with streets, rooftops and crowds to evade pursuit. GM resolves obstacles and chase outcomes."],
+ "toh_sentry":["Comrades in Arms","Briefly consult local guards or watch to learn routes, vendors, inns, criminal activity and local conflicts."],
+ "toh_trophy-hunter":["Shelter from the Storm","Spend 1 hour searching wilderness to locate a naturally defensible campsite sheltered from the elements, subject to GM judgment."],
+ "tdcs_crime-syndicate-member":["A Favor In Turn","Near syndicate activity, submit a favor request of at most 20 words. The boss determines fulfillment; a proportional debt may be called in later. GM manages approval, repayment and membership consequences."],
+ "tdcs_elemental-warden":["Elemental Harmony","Learn only the chosen tribe's minor Prestidigitation effect: wind, fire, earth or water. No unrestricted cantrip, spell attack or other effect is granted."],
+ "tdcs_lyceum-student":["Student Privilege","Access tool kits on approved lyceum grounds; do not remove them. Dangerous work may require supervision; materials and facilities depend on staff approval. Access is not tool proficiency."],
+ "tdcs_recovered-cultist":["Wicked Awareness","Gain advantage on ability checks made while actively seeking signs of a cult or dark following, including locating or deciphering signs and social signals."],
+ "open5e_con-artist":["Cover Story","Maintain a secondary persona with documents, mannerisms, acquaintances, clothing and disguise accessories. Duplicate or fake documents in-game only after seeing a similar document and having a handwriting sample; GM adjudicates."]
+};
+function legacySupplementFeature(ed,bg){
+ if(!legacySupplementBackground(ed,bg))return null;
+ return LEGACY_SUPPLEMENT_FEATURES[HB_BG[bg].id.slice(5)]||null;
+}
+function legacyBackgroundIs(c,id){return !!legacySupplementBackground(edOf(c),c.bg)&&HB_BG[c.bg].id==="book-"+id;}
+function elementalHarmonyChoice(c){
+ if(!legacyBackgroundIs(c,"tdcs_elemental-warden"))return "";
+ const q=legacySupplementRules(c).find(r=>r.id==="elemental-tribe");
+ return q?backgroundSelectionValues(c,q)[0]||"":"";
+}
+const ELEMENTAL_HARMONY_EFFECTS={Wind:"Brief puff of wind that can scatter papers or ruffle hair.",Fire:"Brief tiny flame can light or extinguish a candle, torch or small campfire.",Earth:"Create a coin-sized pebble in your hand; it turns to dust after 1 minute.",Water:"Create enough hot or cold water to fill a small glass."};
+function legacyFateTouched(c){return edOf(c)==="2014"&&(c.fateTouchedAwarded===true||c.bg==="Fate-Touched"&&HB_BG[c.bg]?.book&&HB_BG[c.bg]?.id==="book-tdcs_fate-touched");}
+function canAwardLegacyFate(c){return edOf(c)==="2014"&&!Store.readOnly&&(!window.Portal?.cloud||Portal.isDM())&&c.bg!=="Fate-Touched";}
+function setLegacyFate(c,enable){if(!canAwardLegacyFate(c)||typeof enable!=="boolean")return false;if(enable)c.fateTouchedAwarded=true;else delete c.fateTouchedAwarded;return true;}
+function legacySupplementRules(c){
+  const ed=edOf(c),B=legacySupplementBackground(ed,c.bg);if(!B)return null;
+  const H=HB_BG[c.bg],rules=[],add=(id,label,count,options,effect)=>rules.push({id,label,count,options:[...new Set(options)],effect,rules:"Select the source-defined "+label.toLowerCase()+". Campaign-specific alternatives require DM review.",key:JSON.stringify(["background",ed,H.src,H.id,id])});
+  const groups={artisan:["Artisan’s tool proficiency",ARTISAN],instrument:["Musical instrument proficiency",INSTRUMENTS],gaming:["Gaming set proficiency",["Dice Set","Dragonchess Set","Playing Card Set","Three-Dragon Ante Set"]],artisanOrInstrument:["Artisan’s tool or musical instrument proficiency",[...ARTISAN,...INSTRUMENTS]],syndicate:["Syndicate tool proficiency",["Thieves' tools","Forgery Kit","Disguise Kit"]],anyTool:["Tool proficiency",LEGACY_GITH_TOOLS]};
+  for(const [id,count] of B.choices||[]){const [label,options]=groups[id];add(id,label,count,options,"tool");}
+  if(B.languages){const fixed=new Set([...fixedLegacyLanguages(c),...recordedOriginLanguages(c,"Legacy extra language"),...(B.fixedLang||[])]);add("language","Background language",B.languages,FEATURE_CHOICE_LANGUAGES.filter(n=>!fixed.has(n)),"language");}
+  if(legacyBackgroundIs(c,"tdcs_elemental-warden"))add("elemental-tribe","Elemental tribe",1,["Wind","Fire","Earth","Water"],"detail");
+  const kit=legacySupplementKit(ed,c.bg);
+  if(kit&&legacyKitPending(c)){
+    for(const [id,label,type] of kit.pick||[]){
+      add("kit-"+id,label,1,legacyKitOptions(c,type),"detail");
+      rules[rules.length-1].rules=type==="bottles"?"Roll one d4 at the table and select the actual result. Confirm bottle material with the DM.":"Choose the starting item; this grants equipment, not proficiency.";
+    }
+  }
+  return rules;
+}
+const EBERron_BACKGROUND_TOOL_FIXES={
+ "reference-efota-background-house-agent":["One type of artisan's tools","Artisan's Tools"],
+ "reference-efota-background-house-cannith-heir":["One type of artisan's tools","Artisan's Tools"],
+ "reference-efota-background-house-deneith-heir":["One gaming set","Gaming Set"],
+ "reference-efota-background-house-tharashk-heir":["One gaming set","Gaming Set"],
+ "reference-efota-background-house-thuranni-heir":["One musical instrument","Musical Instrument"]
+};
+function revisedEberronBackgroundRecord(ed,bg){
+ const H=HB_BG[bg];
+ return ed==="2024"&&H?.book&&!H.pend&&H.ed===ed&&H.src==="efota"&&(H.id==="reference-efota-house-lyrandar-heir"||/^reference-efota-background-(?:aberrant-heir|archaeologist|house-agent|house-(?:cannith|deneith|ghallanda|jorasco|kundarak|medani|orien|phiarlan|sivis|tharashk|thuranni|vadalis)-heir|inquisitive)$/.test(H.id))?H:null;
+}
+function revisedEberronBackgroundToolFix(ed,bg){const H=revisedEberronBackgroundRecord(ed,bg);return H&&EBERron_BACKGROUND_TOOL_FIXES[H.id]||null;}
+function backgroundStructuredRecord(ed,bg){
+  if(BG_DATA[ed]?.[bg])return {source:"phb-"+ed,id:bg};
+  const eberron=revisedEberronBackgroundRecord(ed,bg);if(eberron)return {source:"efota",id:eberron.id};
+  const H=HB_BG[bg];
+  if(ed==="2024"&&H?.book&&!H.pend&&H.ed===ed&&H.src==="rthw"&&["reference-rthw-background-mist-wanderer","reference-rthw-background-spirit-medium","reference-rthw-background-haunted-one","reference-rthw-background-investigator"].includes(H.id))return {source:H.src,id:H.id};
+  return null;
+}
+function backgroundDarkGiftOptions(c){
+  if(edOf(c)!=="2024"||!["darkGift","optionalDarkGift"].includes(bgInfo("2024",c.bg)?.featChoice)||backgroundStructuredRecord("2024",c.bg)?.source!=="rthw")return [];
+  return hbBook("feat").filter(x=>x.src==="rthw"&&x.rulesCategory==="DG"&&hbEdOk(x,"2024")&&featInfo("2024",x.name)?.[6]==="rthw").map(x=>x.name).sort();
+}
+function backgroundChosenFeat(c){
+  const q=backgroundSelectionRules(c).find(x=>x.effect==="feat");
+  return q?backgroundSelectionValues(c,q)[0]||"":"";
+}
+function coreBackgroundSelectionRules(c){
+  const ed=edOf(c),record=backgroundStructuredRecord(ed,c.bg),B=record&&bgInfo(ed,c.bg);if(!B)return [];
+  const rules=[],add=(id,label,count,options,effect,description)=>rules.push({id,label,count,options,effect,rules:description,key:JSON.stringify(["background",ed,record.source,record.id,id])});
+  if(["darkGift","optionalDarkGift"].includes(B.featChoice)){
+    const optional=B.featChoice==="optionalDarkGift";
+    add("darkGift",optional?"Optional Dark Gift (replaces "+B.feat+")":"Dark Gift feat",1,backgroundDarkGiftOptions(c),"feat",optional?"Leave this blank to keep "+B.feat+". A Dark Gift replaces that feat and requires DM permission. Full mechanics are pending.":"Select one Dark Gift with DM permission. Full benefit and drawback automation is pending; review the source with the DM.");
+    rules[rules.length-1].optional=optional;
+  }
+  for(const tool of String(B.tools||"").split(/,\s*/)){
+    if(/^one type of artisan's tools$/i.test(tool))add("artisan","Artisan’s tool proficiency",1,ARTISAN,"tool","Choose one artisan’s tool.");
+    if(/^one musical instrument$/i.test(tool))add("instrument","Musical instrument proficiency",1,INSTRUMENTS,"tool","Choose one instrument.");
+    if(/^one gaming set$/i.test(tool))add("gaming","Gaming set proficiency",1,["Dice Set","Dragonchess Set","Playing Card Set","Three-Dragon Ante Set"],"tool","Choose one gaming set.");
+  }
+  if(c.backgroundEquipmentOrigin&&c.backgroundEquipmentOrigin===backgroundKitOrigin(ed,c.bg)&&!c.importedFrom&&!c.bgGold50&&!c.backgroundEquipmentClaimed){
+    if((B.gear||[]).some(n=>featTrainingName(n)==="gaming set")&&!rules.some(q=>q.id==="gaming"))add("kit-gaming","Starting gaming set",1,["Dice Set","Dragonchess Set","Playing Card Set","Three-Dragon Ante Set"],"detail","Choose a gaming set as equipment; this does not grant proficiency.");
+  }
+  const lang=/^(one|two) languages? of your choice$/i.exec(B.lang||"");
+  if(ed==="2014"&&lang){
+    const fixed=new Set([...fixedLegacyLanguages(c),...recordedOriginLanguages(c,"Legacy extra language")]);
+    add("language","Background language"+(lang[1].toLowerCase()==="two"?"s":""),lang[1].toLowerCase()==="two"?2:1,FEATURE_CHOICE_LANGUAGES.filter(n=>!fixed.has(n)),"language","Choose languages not already granted by species. Exotic languages require DM permission.");
+  }
+  return rules;
+}
+function coreBackgroundFixedTools(B){
+  return String(B?.tools||"").split(/,\s*/).filter(n=>n&&!/^one (?:type of artisan's tools|musical instrument|gaming set)$/i.test(n)).join(", ");
+}
 function backgroundSelectionRules(c) {
   const ed=edOf(c), bg=HB_BG[c.bg];
+  if(backgroundStructuredRecord(ed,c.bg))return coreBackgroundSelectionRules(c);
+  const legacy=legacySupplementRules(c);if(legacy)return legacy;
   if(!bg?.book||!bg.recoveryId||bg.pend||bg.ed!==ed||ed!=="2014") return [];
   const own=(bg.choices||[]).filter(q=>q.selection).map(q=>({...q,...q.selection,coverChoice:q.id===bg.coverGuildChoice,key:JSON.stringify(["background",ed,bg.src,bg.recoveryId,q.id])}));
   const selected=own.find(q=>q.coverChoice), cover=selected&&backgroundCoverGuild(c,bg,backgroundSelectionValues(c,selected)[0]);
@@ -493,26 +1014,65 @@ function backgroundSelectionValues(c,q) {
   if(Array.isArray(raw))for(const v of raw){const x=backgroundSelectionValue(q,v),k=x.toLowerCase();if(x&&!seen.has(k)){seen.add(k);values.push(x);}}
   return values.slice(0,q.count);
 }
+function backgroundChoiceLocked(c,q){
+  if(!c.backgroundEquipmentClaimed)return false;
+  const legacy=legacySupplementKit(edOf(c),c.bg);
+  return !!(q.equipment||q.coverChoice||q.id?.startsWith("kit-")||(q.effect==="tool"&&(legacy?(legacy.linked||[]).includes(q.id):backgroundKitOrigin(edOf(c),c.bg))));
+}
 function backgroundSelectionChange(c,key,value,remove=false) {
   const q=backgroundSelectionRules(c).find(x=>x.key===key);
   if(!q)return false;
-  if((q.equipment||q.coverChoice)&&c.backgroundEquipmentClaimed)return false;
+  if(backgroundChoiceLocked(c,q))return false;
   value=backgroundSelectionValue(q,value);if(!value)return false;
   const have=backgroundSelectionValues(c,q), same=x=>x.toLowerCase()===value.toLowerCase();
   if(!remove&&(have.some(same)||have.length>=q.count))return false;
+  if(!remove&&q.effect==="feat"&&(c.feats||[]).some(f=>!f.bgFeat&&f.f?.startsWith("Feat: ")&&f.f.slice(6).replace(/ \(\+.*\)$/,"")===value))return false;
   if(remove&&!have.some(same))return false;
   c.choices={...(c.choices||{}),[key]:remove?have.filter(x=>!same(x)):[...have,value]};
+  if(q.effect==="feat"){const hp=c.hpCur;pcLevelTo(c,c.level);if(hp!==undefined&&hp!=="")c.hpCur=Math.min(+hp,c.hp);}
   return true;
 }
 function backgroundSelectionEffects(c) {
-  const result={language:[],tool:[],detail:[]};
+  const result={language:[],tool:[],detail:[],feat:[]};
   for(const q of backgroundSelectionRules(c))result[q.effect].push(...backgroundSelectionValues(c,q));
   return result;
 }
 // A newly forged character gets a single source-bound starting-equipment entitlement.
 // Never grant retroactively to imported or preexisting characters; never regrant on level changes.
+function backgroundKitOrigin(ed,bg){
+  if(legacySupplementKit(ed,bg))return JSON.stringify([ed,HB_BG[bg].src,HB_BG[bg].id,"legacy-selected-kit"]);
+  const record=backgroundStructuredRecord(ed,bg),B=record&&bgInfo(ed,bg);
+  if(!B)return "";
+  const patterns=["artisan's tools","musical instrument","gaming set"];
+  return (B.gear||[]).some(n=>patterns.includes(featTrainingName(n)))?JSON.stringify([ed,record.source,record.id,"selected-kit"]):"";
+}
 function backgroundEquipmentPlan(c) {
   const bg=HB_BG[c.bg],ed=edOf(c);
+  const selectedOrigin=backgroundKitOrigin(ed,c.bg);
+  if(selectedOrigin&&c.backgroundEquipmentOrigin===selectedOrigin&&!c.importedFrom&&!c.backgroundEquipmentClaimed&&!c.bgGold50){
+    const legacy=legacySupplementKit(ed,c.bg),rules=backgroundSelectionRules(c);
+    if(legacy){
+      const gear=legacy.gear.slice();
+      for(const id of legacy.linked||[]){
+        const q=rules.find(r=>r.id===id&&r.effect==="tool"),v=q&&backgroundSelectionValues(c,q)[0];if(!v)return {ready:false};
+        gear.push(v);
+      }
+      for(const [id,label,type] of legacy.pick||[]){
+        const q=rules.find(r=>r.id==="kit-"+id),v=q&&backgroundSelectionValues(c,q)[0];if(!v)return {ready:false};
+        gear.push(type==="bottles"?v+" perfume bottles":v);
+      }
+      return {ready:true,gear,coins:{cp:0,sp:0,ep:0,gp:legacy.gp,pp:0},origin:selectedOrigin};
+    }
+    const B=bgInfo(ed,c.bg),gear=[];
+    for(const n of B.gear||[]){
+      const id=({"artisan's tools":"artisan","musical instrument":"instrument","gaming set":"gaming"})[featTrainingName(n)];
+      if(!id){gear.push(n);continue;}
+      const q=rules.find(r=>r.id===id&&r.effect==="tool")||rules.find(r=>r.id==="kit-"+id);
+      const v=q&&backgroundSelectionValues(c,q)[0];if(!v)return {ready:false};
+      gear.push(v);
+    }
+    return {ready:true,gear,coins:{cp:0,sp:0,ep:0,gp:+B.gp||0,pp:0},origin:selectedOrigin};
+  }
   if(!bg?.book||bg.pend||bg.ed!==ed||!bg.recoveryId||!bg.deferStartingEquipment)return null;
   const origin=JSON.stringify([ed,bg.src,bg.recoveryId]);
   if(c.backgroundEquipmentOrigin!==origin||c.importedFrom||c.backgroundEquipmentClaimed)return null;
@@ -541,36 +1101,53 @@ function backgroundEquipmentClaim(c) {
 function backgroundEquipmentHTML(c) {
   const plan=backgroundEquipmentPlan(c);
   if(!plan)return "";
-  return plan.ready?'<button type="button" class="btn sm" data-bgkit>Claim background starting equipment (once)</button>':'<p class="hint">Finish the equipment choices before claiming the background starting kit.</p>';
+  const note=legacySupplementKit(edOf(c),c.bg)?.manual;
+  return (plan.ready?'<button type="button" class="btn sm" data-bgkit>Claim background starting equipment (once)</button>':'<p class="hint">Finish the equipment choices before claiming the background starting kit.</p>')+(note?'<p class="hint">'+esc(note)+'</p>':'');
 }
 
 function backgroundSelectionsHTML(c) {
-  const rules=backgroundSelectionRules(c),claim=backgroundEquipmentHTML(c);if(!rules.length&&!claim)return "";
+  const rules=backgroundSelectionRules(c),claim=backgroundEquipmentHTML(c),award=canAwardLegacyFate(c)?'<p class="hint">DM award only: Fate-Touched adds Fortune’s Grace to the existing background.</p><button type="button" class="btn sm" data-fate-award="'+(legacyFateTouched(c)?'remove':'add')+'">'+(legacyFateTouched(c)?'Remove Fate-Touched award':'Award Fate-Touched')+'</button>':"";
+  if(!rules.length&&!claim&&!award)return "";
   return '<div class="sec"><div class="sec-h"><h3>Background choices</h3></div>'+rules.map(q=>{
-    const have=backgroundSelectionValues(c,q), key=esc(q.key),locked=!!((q.equipment||q.coverChoice)&&c.backgroundEquipmentClaimed);
+    const have=backgroundSelectionValues(c,q), key=esc(q.key),locked=backgroundChoiceLocked(c,q);
     return '<div class="choice"><span class="lbl">'+esc(q.label)+' ('+have.length+'/'+q.count+')</span><p class="hint">'+esc(q.rules)+'</p>'+
       have.map(v=>'<span class="tag gold">'+esc(v)+(locked?'':'<button type="button" class="icon-btn" data-bgchoice-remove="'+key+'" data-bgchoice-value="'+esc(v)+'" aria-label="Remove '+esc(v)+'">✕</button>')+'</span>').join("")+
       (!locked&&have.length<q.count?(q.open?'<input type="text" maxlength="80" data-bgchoice="'+key+'" aria-label="'+esc(q.label)+'" placeholder="Enter a campaign-approved language">':'<select data-bgchoice="'+key+'" aria-label="'+esc(q.label)+'"><option value="">Choose…</option>'+q.options.filter(v=>!have.includes(v)).map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join("")+'</select>'):'')+'</div>';
-  }).join("")+claim+'</div>';
+  }).join("")+claim+award+'</div>';
 }
 
 function characterReadiness(c) {
   const checks = [];
+  const lineage=tomeRequiredLineage(c);if(lineage&&!lineage.valid)checks.push(["Species · Select a valid "+lineage.label+" (review character creation or import)",""]);
   const addChoice = (feat, key) => {
-    const rule = CHOICES[key], options = rule?.opts(c) || [];
-    if (options.length && new Set(choiceOf(c, key).filter(id => options.some(([value]) => id === value))).size < rule.n(c)) {
+    const rule = featRepeatChoiceRule(c,key)||CHOICES[key];
+    if(!rule){checks.push([feat+" · Missing choice definition: "+key,""]);return;}
+    const options=rule.opts(c)||[];
+    if (!rule.optional&&options.length && new Set(choiceOf(c, key).filter(id => options.some(([value]) => id === value))).size < rule.n(c)) {
       checks.push([feat + " · " + rule.label, `[data-choice="${CSS.escape(key)}"]`]);
     }
   };
-  for(const q of backgroundSelectionRules(c)) if(backgroundSelectionValues(c,q).length<q.count)
+  if(revisedRavenloftSpecies(c,"reborn"))addChoice("Reborn","Strange Endurance");
+  if(azerothSpecies(c,"draenei")){if(!eredarLineage(c))addChoice("Draenei","Eredar Lineage");else addChoice("Draenei","Species Spellcasting");}
+  if(azerothSpecies(c,"haranir"))addChoice("Haranir","Species Spellcasting");
+  if(azerothSpecies(c,"mechagnome"))addChoice("Mechagnome","Mechagnome Specialized Design");
+  if(azerothSpecies(c,"tauren")){addChoice("Tauren","Tauren Lineage");addChoice("Tauren","Tauren Lineage Ability");}
+  if(azerothSpecies(c,"troll"))addChoice("Troll","Troll Lineage");
+  for(const q of backgroundSelectionRules(c)) if(!q.optional&&backgroundSelectionValues(c,q).length<q.count)
     checks.push(["Background · "+q.label,'[data-bgchoice="'+CSS.escape(q.key)+'"]']);
+  if(humanSpeciesFeatEligible(edOf(c),c.race,c.sub)&&!humanSpeciesFeat(c))checks.push(["Human · Choose starting feat","[data-human-feat]"]);
   if (needsSubclass(c)) checks.push(["Choose a subclass", "[data-subpick]"]);
   const styles = fightStyleOptions(c);
   for (let index = 0; index < fightSlots(c); index++) {
     if (!styles.includes(c.fightStyles?.[index])) checks.push(["Choose fighting style " + (index + 1), `[data-fstyle="${index}"]`]);
   }
+  for(const [name,keys] of [["Magic Initiate",[HUMAN_MI_LIST,HUMAN_MI_ABILITY,HUMAN_MI_CAN,HUMAN_MI_ONE]],["Skilled",[HUMAN_SKILLED]]]){
+    if(scopedHumanFeat(c,name))for(const key of keys)addChoice("Human · "+name,key);
+  }
+  for(const g of repeatFeatEntries(c))for(const part of repeatFeatParts(g))addChoice(g.name+" · "+g.label,repeatFeatKey(g,part));
   for (const feat of activeCharacterFeats(c)) {
     if (feat === "Magic Initiate") {
+      if(!normalMagicInitiate(c))continue;
       const { list, can, one } = miState(c);
       if (!list) checks.push(["Magic Initiate · Choose a spell list", '[data-mi="list"]']);
       else {
@@ -578,7 +1155,11 @@ function characterReadiness(c) {
         if (can.length < 2) checks.push(["Magic Initiate · Choose cantrips", '[data-mi="c"]']);
         if (!one.length) checks.push(["Magic Initiate · Choose a 1st-level spell", '[data-mi="s"]']);
       }
-    } else for (const key of featSpellChoiceKeys(c, feat)) addChoice(feat, key);
+    } else if(feat==="Elemental Adept"||feat==="Weapon Master"||feat==="Boon of Energy Resistance"||feat==="Boon of Skill")addChoice(feat,"Feat: "+feat);
+    else if(edOf(c)==="2024"&&["Crafter","Musician","Keen Mind","Observant","Skill Expert"].includes(feat)){
+      addChoice(feat,"Feat: "+feat);if(feat==="Skill Expert")addChoice(feat,"Skill Expert expertise");
+    }
+    else for (const key of featSpellChoiceKeys(c, feat)) addChoice(feat, key);
   }
   return checks;
 }
@@ -590,7 +1171,7 @@ function readinessHTML(c) {
   const checks = characterReadiness(c);
   const imported = Array.isArray(c.importReview) ? c.importReview.filter(value => typeof value === "string") : [];
   if (!checks.length && !imported.length) return "";
-  return `<section class="sec"><div class="sec-h"><h3>Character readiness</h3></div>
+  return `<section class="sec" data-table-readiness><div class="sec-h"><h3>Character readiness</h3></div>
     ${checks.length ? `<ul class="plain">${checks.map(([label, selector]) => `<li><button class="btn sm" type="button" data-readiness="${esc(selector)}">${esc(label)}</button></li>`).join("")}</ul>` : ""}
     ${imported.length ? `<details><summary>Review import differences</summary><ul>${imported.map(value => `<li>${esc(value)}</li>`).join("")}</ul><button class="btn sm" type="button" data-readiness-reviewed>Mark import reviewed</button></details>` : ""}</section>`;
 }
@@ -609,6 +1190,7 @@ function actRun(c, name, choice) {
   if (S.kind === "toggle" && c.active[name]) { delete c.active[name]; if (name === "Wild Shape") delete c.formHp; if (name === "Aspect of the Wyrm") delete c.dragonFuryPending; if(name==="Symbiotic Entity")endSymbioticEntity(c); if(name==="Starry Form")endStarryForm(c); if(Object.hasOwn(SPECIES_FORMS,name))syncSpeciesForm(c); return `${name} ended.`; }
   if (S.dialog) { S.dialog(c, a); return null; }
   const options=actChoices(c,S);
+  if(name==="Wild Shape"&&choice){choice=beastFormRef(choice);if(!choice)return "That beast printing is unavailable.";}
   if(S.choices&&!options.length)return "No eligible options available.";
   if(choice&&!options.some(x=>x[0]===choice))return "That option is unavailable.";
   const ch=options.length?(choice||options[0][0]):null;
@@ -624,11 +1206,11 @@ function actRun(c, name, choice) {
   return S.use ? S.use(c, ch, spent) || "" : `${name} used.`;
 }
 function rcAbilitiesHTML(c) {
-  const R = Object.fromEntries(pcResources(c).map(r => [r.key, r])), A = pcAbilities(c), shown = new Set();
-  const rows = A.map(a => {
+  const R = Object.fromEntries(pcResources(c).map(r => [r.key, r])), OA = orderList(c, "abilities", pcAbilities(c), a => a.name), shown = new Set();
+  const rows = OA.map(([a, key], at) => {
     const r = a.res && !shown.has(a.res) ? R[a.res] : null; if (r) shown.add(a.res);
     const ref = a.res && !r && R[a.res] ? ` <span class="muted" style="font-size:13px">uses ${esc(R[a.res].name.toLowerCase())}</span>` : "";
-    return `<div class="abl${(c.active || {})[a.name] && actSpec(a) && actSpec(a).kind === "toggle" ? " on" : ""}"><div class="abl-h"><b>${esc(a.name)}</b><span class="tag">${esc(a.when)}</span>${a.src ? `<span class="muted" style="font-size:13px">${esc(a.src)}</span>` : ""}${ref}<span class="sp"></span>${r ? `<span class="muted" style="font-size:13px">${esc(r.name)}</span>${resCtr(c, r)}` : ""}${actControls(c, a, R)}</div><div class="ft-desc">${esc(a.text)}</div></div>`;
+    return `<div class="abl${(c.active || {})[a.name] && actSpec(a) && actSpec(a).kind === "toggle" ? " on" : ""}" data-orow="abilities" data-okey="${esc(key)}"><div class="abl-h">${orderBtns("abilities", key, at, OA.length)}<b>${esc(a.name)}</b><span class="tag">${esc(a.when)}</span>${a.src ? `<span class="muted" style="font-size:13px">${esc(a.src)}</span>` : ""}${ref}<span class="sp"></span>${r ? `<span class="muted" style="font-size:13px">${esc(r.name)}</span>${resCtr(c, r)}` : ""}${actControls(c, a, R)}</div><div class="ft-desc">${esc(a.text)}</div></div>`;
   });
   return rcActiveHTML(c) + rcCompanionsHTML(c) + fungalSheetHTML(c) + (rows.length ? rows.join("") : `<p class="muted">No active class abilities at this level yet.</p>`);
 }
@@ -639,13 +1221,31 @@ function rcSlotsHTML(c) {
 }
 function pcRest(c, kind) {
   c.used = c.used || {};
+  delete c.aberrantSurgeReady;delete c.aberrantInspirationReady;
   endSamuraiDeathTurn(c);
   if(c.death?.dead)companionOnOwnerDeath(c);
   delete c.dragonPresencePending; delete c.dragonFuryPending;
   delete c.shamanTotem; // its one-minute duration cannot survive either rest
   delete c.runeKnightEffects;
+  if(kind==="long"||c.rthwEerieToken?.viewing)delete c.rthwEerieToken;
+  delete c.ravenQueenBlessing;
   if(kind==="long")delete c.runeKnightInscriptions;
   const back = [];
+  if(kind==="short"||kind==="long"){
+    delete c.inspiringRestReady;
+    if(edOf(c)==="2024"&&featTaken(c,"Inspiring Leader")&&!c.death?.dead){c.inspiringRestReady=true;back.push("Bolstering Performance available");}
+    delete c.musicianRestReady;
+    if(edOf(c)==="2024"&&featTaken(c,"Musician")&&!c.death?.dead){c.musicianRestReady=true;back.push("Encouraging Song available");}
+    if(kind==="long"){
+      delete c.weaponMasterRestReady;
+      if(edOf(c)==="2024"&&featTaken(c,"Weapon Master")&&weaponMasterSelected(c)&&!c.death?.dead)c.weaponMasterRestReady=true;
+      delete c.chefTreatRestReady;delete c.chefTreats;
+      if(edOf(c)==="2024"&&featTaken(c,"Chef")&&!c.death?.dead){c.chefTreatRestReady=true;back.push("Bolstering Treats available");}
+      if(c.crafterCrafted){delete c.crafterCrafted;back.push("Fast Crafting item expired");}
+      delete c.crafterRestReady;
+      if(edOf(c)==="2024"&&featTaken(c,"Crafter")&&!c.death?.dead){c.crafterRestReady=true;back.push("Fast Crafting available");}
+    }
+  }
   pcResources(c).forEach(r => {
     if(r.recharge==="never")return; // Stored item uses do not refill automatically.
     const u = Math.min(r.max, +c.used[r.key] || 0); if (!u) return;
@@ -655,11 +1255,23 @@ function pcRest(c, kind) {
     else if (r.recharge === "short1") nu = u - 1;
     if (nu !== u) { c.used[r.key] = nu; back.push(r.name); }
   });
-  if (kind === "long") { const z = +c.hpCur === 0; c.hpCur = c.hp; c.hpTemp = ""; pcHealed(c, z); c.death = { s: 0, f: 0 }; if (c.conc) { delete c.conc; delete c.concCheck; c.fxEnded = true; } if (exhOf(c)) { c.exh = exhOf(c) - 1; back.push("Exhaustion level"); } if (c.fx && Object.values(c.fx).some(Boolean)) { c.fx = {}; c.fxEnded = true; } }
-  if(kind==="short"&&edOf(c)==="2024"&&classFeatureLevel(c,"Ranger")>=10&&exhOf(c)>0&&exhOf(c)<6&&!c.death?.dead){c.exh=exhOf(c)-1;back.push("one Exhaustion level removed");}
+  if (kind === "long") { const z = +c.hpCur === 0; if(!darakhulHungerBlocked(c)){c.hpCur = c.hp; pcHealed(c, z); c.death = { s: 0, f: 0 };} c.hpTemp = ""; if (c.conc) { delete c.conc; delete c.concCheck; c.fxEnded = true; } if (exhOf(c)&&!darakhulHungerBlocked(c)) { c.exh = exhOf(c) - 1; back.push("Exhaustion level"); } if (c.fx && Object.values(c.fx).some(Boolean)) { c.fx = {}; c.fxEnded = true; } }
+  if(kind==="short"&&exhOf(c)>0&&exhOf(c)<6&&!c.death?.dead&&!darakhulHungerBlocked(c)){
+    if(edOf(c)==="2024"&&classFeatureLevel(c,"Ranger")>=10){c.exh=exhOf(c)-1;back.push("one Exhaustion level removed (Ranger)");}
+    if(exhOf(c)>0&&tomeSpeciesTrait(c,"darakhul","Undead Resilience")&&c.tomeHunger?.fed){c.exh=exhOf(c)-1;back.push("one Exhaustion level removed (Undead Resilience)");}
+  }
+  delete c.luckyNext;delete c.alertSwapReady;delete c.savageAttackerUsed;delete c.shieldBashUsed;delete c.poisonerCoated;delete c.boonPeerlessUsed;delete c.boonFortitudeUsed;
+  for(const key of ["crusherPushUsed","slasherSlowUsed","piercerUsed","chargerUsed","grapplerUsed"])delete c[key];
   delete c.apotheosisUsedThisTurn;
   if(c.artificerStored)delete c.artificerStored.usedThisTurn;
   delete c.arcaneJoltThisTurn;
+  delete c.tomeChargeTurn;
+  delete c.rthwPounceTurn;
+  delete c.rthwBiteBonus;
+  delete c.wowGravePending;
+  delete c.wowFuryTurn;
+  delete c.wowNoseReady;delete c.wowShiftInitiative;delete c.wowZandalariPending;
+  if(c.conc?.spell==="Flame Blade"&&c.conc.coldFireBlade){delete c.conc;delete c.concCheck;}
   delete c.arcaneShotUsedThisTurn;
   delete c.soulCleaveThisTurn;
   delete c.psiPending; // an unresolved check or attack cannot carry across a rest
@@ -669,31 +1281,42 @@ function pcRest(c, kind) {
   delete c.fungalZombies;
   if(c.conc?.spell==="Mantle of Majesty"){delete c.conc;delete c.concCheck;}
   if(kind==="long"){
+    if(revisedEberronSpecies(c,"kalashtar")){delete c.efotaDreamSkill;c.efotaDreamReady=true;pcRecompute(c);}
+    if(revisedEberronSpecies(c,"khoravar")&&+c.efotaLethargyRests>0){c.efotaLethargyRests=Math.max(0,Math.trunc(+c.efotaLethargyRests)-1);if(!c.efotaLethargyRests)back.push("Lethargy Resilience");}
+    delete c.tomeDormant;
+    delete c.tomeRestfulSporesUsed;
     if(isRevisedHighElf(c))c.highElfCantripSwap=true;
+    if(revisedEberronSpecies(c,"khoravar")){c.efotaFeyGiftSwap=true;c.efotaVersatilitySwap=true;}
+    if(isTomeElf(c,"Eladrin"))c.eladrinSeasonSwap=true;
     if(edOf(c)==="2024"&&c.race==="Human"&&(c.traits||[]).includes("Resourceful")){if(c.heroicInspiration)back.push("Heroic Inspiration already held; you may give the new one to an eligible ally.");else{c.heroicInspiration=true;back.push("Heroic Inspiration");}}
     delete c.arcaneWard;
     delete c.starsOmen;
     if(portentCount(c)){back.push(rollPortents(c,true));}else delete c.portent;
     if(c.createdSlots){delete c.createdSlots;back.push("Temporary spell slots expired");}
     if(artificerExpire(c))back.push("Tinker's Magic gear expired");
+    if(clockworkDevices(c).length)back.push("Rock Gnome clockwork devices expired");
     if(c.wildCompanionActive){delete c.wildCompanionActive;back.push("Wild Companion ended");}
     if((+c.divineInterventionCooldown||0)>0){c.divineInterventionCooldown=Math.max(0,Math.trunc(+c.divineInterventionCooldown)-1);if(c.divineInterventionCooldown>0){c.used.divineIntervention=1;const i=back.indexOf("Divine Intervention");if(i>=0)back.splice(i,1);}else{delete c.divineInterventionCooldown;c.used.divineIntervention=0;}}
   }
   Object.keys(c.active || {}).forEach(n => { if (!ACT[n] || ACT[n].kind !== "persist") { delete c.active[n]; c.fxEnded = true; } });
   syncSpeciesForm(c);
+  syncClockworkDevices(c,kind==="long");
   endStarryForm(c);
   delete c.formHp;
   pcACApply(c);
   return back;
 }
-function rcAttacksHTML(c) { return (c.attacks || []).map((a, i) => `<div class="enc atk-row" style="border-color:var(--gold)"><div>${atkLine(a)}</div><div class="atk-btns">${a.save ? "" : `<button type="button" class="btn sm" data-roll="atk:${i}" title="Roll to hit">🎲 ${sgn(a.hit)}${rollMark(c, "attack", a.ab, { tags: a.tags })}</button>`}<button type="button" class="btn sm" data-roll="dmg:${i}" title="Roll damage">🎲 ${esc(a.dmg)}</button></div></div>`).join(""); }
+function rcAttacksHTML(c) { const O = orderList(c, "attacks", c.attacks || [], a => a.name); return O.map(([a, key, i], at) => `<div class="enc atk-row" data-orow="attacks" data-okey="${esc(key)}" style="border-color:var(--gold)"><div>${atkLine(a)}</div><div class="atk-btns">${orderBtns("attacks", key, at, O.length)}${a.save ? "" : `<button type="button" class="btn sm" data-roll="atk:${i}" title="Roll to hit">🎲 ${sgn(a.hit)}${rollMark(c, "attack", a.ab, { tags: a.tags })}</button>`}<button type="button" class="btn sm" data-roll="dmg:${i}" title="Roll damage">🎲 ${esc(a.dmg)}</button>${savageAttackerEligible(c,a)?`<button type="button" class="btn sm" data-roll="savage:${i}" title="Confirm weapon hit; roll weapon dice twice and keep the higher total">Savage</button>`:""}${revisedHeavyMasteryEligible(c,a)?`<button type="button" class="btn sm" data-roll="heavy:${i}" title="Confirm an Attack-action hit on your turn">GWM +${c.prof}</button>`:""}${piercerEligible(c,a)&&!c.piercerUsed?`<button type="button" class="btn sm" data-roll="piercer:${i}" title="Confirm hit; reroll the lowest base piercing die once">Piercer</button>`:""}${chargerDamageEligible(c,a)?`<button type="button" class="btn sm" data-roll="charge:${i}" title="Confirm charge movement and Attack-action hit">Charge +d8</button>`:""}</div></div>`).join(""); }
 function rcEquippedHTML(c) {
   const ed = edOf(c), L = (c.inv || []).filter(i => i.eq && (+i.qty || 0) > 0);
   if (!L.length) return `<p class="muted">Nothing equipped. Tick <b>Equip</b> next to an item in the inventory.</p>`;
   return `<ul class="plain">${L.map(i => {
     const ref = inventoryCatalogItem(i, ed), w = eqWeaponOf(i, ed), a = (c.attacks || []).find(x => x.iid === i.id), ar = eqArmorOf(i, ed);
-    const ac = ar ? ((ar.st.find(([k]) => k === "Armor Class") || [])[1] || "") + (eqArmorBonus(i, ed) ? ` +${eqArmorBonus(i, ed)}` : i.att && !i.attuned && /\+[1-3]/.test(i.n) ? " (attune for its bonus)" : "") : null;
-    const what = a ? `${sgn(a.hit)} to hit, ${esc(a.dmg)} ${esc(a.type)}` : ac ? `AC ${esc(ac)}` : w ? "" : ref && /Weapon/.test(ref.cat + (ref.type || "")) ? `<span class="hint">Add its weapon to the name, e.g. “Longsword +1”, to get an attack</span>` : esc(i.note || "");
+    const combat = customItemCombat(ref), active = inventoryEffectActive(i, ref);
+    const bonus = ar ? eqArmorBonus(i, ed) : active && combat.armorBonus;
+    const base = active && combat.baseAC ? itemArmorClassText(combat.baseAC) : ar?.st.find(([key]) => key === "Armor Class")?.[1];
+    const ac = [base, bonus ? sgn(bonus) : ""].filter(Boolean).join(base ? " " : "");
+    const what = a ? `${esc(sgn(a.hit))} to hit, ${esc(a.dmg)} ${esc(a.type)}` : ac ? `AC ${esc(ac)}` : w ? "" : ref && /Weapon/.test(ref.cat + (ref.type || "")) ? `<span class="hint">Choose a base weapon in Item details to get an attack.</span>` : esc(i.note || "");
     return `<li>${inventoryDetailsButton(i, i.n || "Item details")}${+i.qty > 1 ? ` <span class="muted">×${esc(i.qty)}</span>` : ""}${what ? ` <span class="muted">· ${what}</span>` : ""}</li>`;
   }).join("")}</ul>`;
 }

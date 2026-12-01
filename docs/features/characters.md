@@ -24,6 +24,12 @@ Moved here from `CLAUDE.md` on 2026-11-17, unchanged except that `public/index.h
 - Loading an older save goes through `pcEnsure`, which runs migrations such as `withTraitRes`, `raceLvUpgrade` and the background version (`bgV`). New data fields need a migration there too.
 - On **My Characters**, a sheet with an inventory (`kitMoved`) gets its AC, speed and attacks from `pcACApply`, `pcSpeedApply` and `pcAttacks` (equipment, active effects and spell toggles), not from the generator's values.
 
+## Legacy species and senses
+
+- Choose **Genasi (Elemental Evil)** for the original printings. The Genasi choice from *Monsters of the Multiverse* has its own lineages and casting. Find either in the Compendium by lineage or book name. A Companion App file can specify `EEPC` or `MPMM` to select the printing.
+- My Characters lists darkvision in Senses. For a legacy Drow or Duergar, set **Direct sunlight** for the current attack. The setting also blocks starting Duergar Magic if the caster is in direct sunlight. Use **Roll a conditional species check** for a sight-based Perception check in direct sunlight or a Sword Coast Deep Gnome’s Stealth check to hide in rocky terrain.
+- Source and test coverage for each trait are recorded in [the Phase 3 checklist](../phase-3-trait-checklist.json).
+
 ## Character fields worth knowing
 
 `subclass`, `asiPicks`, `bonusFeats`, `res`, `imm`, `vul`, `cimm`, `sadv`, `hbSig` (homebrew signature used to detect stale sheets), `initBonus`, `atkBonus`, `spell.bonus`, `raceLv`, `hpCur`.
@@ -95,3 +101,20 @@ The owner chose one tab over two (Characters and My Characters).
 - The feat picker handles Magic Initiate, Fey Touched, Shadow Touched, Telekinetic, Telepathic, Ritual Caster, and the 2014 Spell Sniper cantrip. Pick spells under Feats and open them under Spells. The cast dialog tracks the free uses through the same rest rules as other resources.
 - Feat rules appear in Abilities. Defined actions such as Telekinetic Shove and Guarded Mind also get their own entries. Feat entries with rules text alone remain playable as references.
 - Check: `npm run test:cast`.
+
+## Eldritch Invocations section and inventory order (requests, 2026-11-29)
+
+- **Invocations** (`13d-choices.js`): `invocationsSecHTML(c)` is the sheet's own section (`#sec-invocations`, in the jump bar when `hasInvocations(c)`). It shows `choiceHTML(c, "Eldritch Invocations")` (the picker, chosen ones and what they do), a count (`.inv-count`) and "Not available yet" (`.inv-later`, from `invocationWhyNot`: warlock level, the pact boon or 2024 pact invocation, Eldritch Blast or a damaging Warlock cantrip). The Eldritch Invocations feature text only links to the section (`featureChoiceHTML`). Added to `INVOCATIONS`: Book of Ancient Secrets and Voice of the Chain Master (2014, need Pact of the Tome / Chain), Minions of Chaos (2014, level 9) and Lessons of the First Ones (2024; the feat itself is added on the Feats tab). Checks: the "REQ" lines in `test:qabrowser`.
+- **Inventory order:** ↑ ↓ on each row (`data-rmove`) move the item in `c.inv`; the ends are disabled. Thin grey arrows on purpose, so they don't look like the gold ▼ that folds a section. On phones `.foes.rc-inv` and `.foes.aoe-res` have their own box labels (they used to show the fight table's AC, HP, Init…).
+
+## Rearranging the sheet (owner, 2026-11-29)
+
+Design: `docs/superpowers/specs/2026-11-29-sheet-reorder-design.md`. Code: `src/app/13i-reorder.js`.
+- **Boxes:** `renderRosterMain` calls `sheetBoxesApply(main)` after drawing: every top-level box with a `.sec-h` (and the two `.grid2.rc-two` pairs, which become `.box-half`) moves into one `.sheet-boxes` grid in the order saved in `dmforge.sheetLayout.v1` (each person's own, per browser; a display choice, not in backups). Keys are the box id without `sec-`, or its title (`boxKeyOf`). Boxes a sheet doesn't have keep their place in the saved list. Title bars get ↑ ↓ (`data-boxmove`) and a drag grip (`data-boxgrip`, hidden on touch screens); Reset box order clears the saved list.
+- **Lists:** `orderList(c, list, items, keyOf)` sorts entries by `c.order[list]` (names, with `#2`… for repeats); `orderBtns` draws ↑ ↓ (‹ › for spell bubbles) and a grip. Used in `rcAttacksHTML` (keeps each attack's original index for the roll buttons), `rcAbilitiesHTML`, `featuresListHTML(c, true)` and `preparedHTML(c, true)` (within a spell level: `data-oscope`). `c.order` is saved with the character; `pcLevelTo` leaves it alone.
+- The arrows are thin and grey and the grips are ⠿, so they don't look like the gold ▼ fold button. On phones the title bars wrap.
+- Checks: the "REQ" lines in `test:qabrowser`.
+
+## Prepared spells by source (request, 2026-11-29)
+
+`spellLimits(c)` also returns `parts` (each casting class's own `n`, `cantrips` and whether it "knows" spells). `prepBreakdown(c)` gives each chosen spell to a class whose list has it (`spellClassListEligible`; spells on one list first, then the class with room left), counts spells no list has, and groups spells features grant by their first source (`Feat · Magic Initiate`, `Species · Tiefling`, or the old `src` text). `prepCountsHTML` shows a line for each (with All classes under them) when there are two classes or any granted spells; otherwise the old single line. Asked after a player saw "14" where they expected 11: with a second casting class, the single line added both classes' limits. Check: "REQ: prepared spells…" in `test:qabrowser`.

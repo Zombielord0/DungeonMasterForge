@@ -46,13 +46,26 @@ const covered = p => p.evaluate(() => {
   for (const f of fixed) {
     const fr = f.getBoundingClientRect();
     for (const e of document.querySelectorAll(".view.active button, .view.active a, .view.active input, .view.active select, .view.active textarea")) {
-      if (!e.offsetParent || f.contains(e)) continue; const r = e.getBoundingClientRect();
+      const disclosure = e.closest("details:not([open])");
+      if (!e.offsetParent || f.contains(e) || (disclosure && !disclosure.querySelector(":scope > summary")?.contains(e))) continue;
+      const r = e.getBoundingClientRect();
       if (r.width && r.bottom > fr.top + 2 && r.top < fr.bottom - 2 && r.right > fr.left + 2 && r.left < fr.right - 2) hits.push(`${f.id || f.className} over ${e.tagName.toLowerCase()}${e.dataset && Object.keys(e.dataset)[0] ? "[" + Object.keys(e.dataset)[0] + "]" : ""}`);
     }
   }
   return hits;
 });
 const away = p => p.evaluate(() => document.documentElement.classList.contains("hdr-away"));
+async function characterTools(p) {
+  const toggle = p.getByRole("button", { name: "Switch character" });
+  if (await toggle.isVisible() && await toggle.getAttribute("aria-expanded") === "false") await toggle.tap();
+}
+async function characterSetup(p) {
+  const more = p.getByRole("tab", { name: "More", exact: true });
+  if (!await more.isVisible()) return;
+  await more.tap();
+  const setup = p.locator('details[data-table-details="setup"]');
+  if (await setup.getAttribute("open") === null) await setup.locator("summary").tap();
+}
 
 (async () => {
   await new Promise(r => server.listen(0, r));
@@ -68,9 +81,10 @@ const away = p => p.evaluate(() => document.documentElement.classList.contains("
     if (size === "phone") {
       await quickNav.getByRole("link", { name: "Sheet" }).tap();
       await p.waitForURL("**/#roster");
-      await p.waitForSelector("#mobileNav a[aria-current=page][href=\"#roster\"]");
-      check("phone: Sheet is marked as the current page", await quickNav.getByRole("link", { name: "Sheet" }).getAttribute("aria-current") === "page");
-      await quickNav.getByRole("button", { name: "More" }).tap();
+      const play = quickNav.getByRole("tab", { name: "Play", exact: true });
+      await play.waitFor();
+      check("phone: Play is selected when opening a sheet", await play.getAttribute("aria-selected") === "true");
+      await quickNav.getByRole("button", { name: "Forge tools menu" }).tap();
       const menu = p.locator("#fside"); /* More opens the side menu from the left (2026-11-24) */
       check("phone: More shows tools available to this session", await menu.getByRole("link", { name: "Compendium" }).isVisible() && !(await menu.getByRole("link", { name: "Party" }).count()));
       await menu.getByRole("link", { name: "Compendium" }).tap();
@@ -87,9 +101,10 @@ const away = p => p.evaluate(() => document.documentElement.classList.contains("
       await hp.fill(String(oldHP));
       await hp.press("Tab");
       check("phone: healing with quick HP clears unconsciousness", await p.evaluate(() => !rosterCur().conds?.unconscious));
-      await p.locator('[data-quick-roll^="atk:"]').tap();
+      await p.locator('#sec-attacks [data-roll^="atk:"]').first().tap();
       check("phone: quick attack uses the sheet's roll log", await p.evaluate(() => /attack$/i.test(rosterCur().rollLog[0].label)));
 
+      await characterTools(p);
       await p.locator("#forgeBox > summary").tap();
       const form = await p.locator("#pcForm").boundingBox();
       check("phone: opening Forge brings its form into view and folds the saved list", form && form.y >= 0 && form.y < 280 && !(await p.locator("#rosterList").isVisible()));
@@ -107,17 +122,21 @@ const away = p => p.evaluate(() => document.documentElement.classList.contains("
       await close.tap();
       check("phone: closing progression restores focus to the class picker", await p.evaluate(() => document.activeElement.id === "pcClass"));
       await p.locator("#forgeBox > summary").tap();
+      await go(p, URL, "spells");
       await quickNav.getByRole("link", { name: "Encounter" }).tap();
       await p.waitForSelector('#campMain [data-sub="encounters"].on');
     }
     // windows show their buttons
     await go(p, URL, "roster");
+    await characterTools(p);
     await p.click("#impCharBtn"); await p.setInputFiles("#impCharFile", path.join(FIX, "companion-zook.json")); await p.waitForFunction(() => /Matched/.test(document.querySelector("#impCharOut").textContent), null, { timeout: 15000 }).catch(() => { });
     let w = await windowOk(p); check(`${size}: Import window buttons are on screen`, w.ok, w.why); await p.click("#impCharCancel").catch(() => { }); await p.waitForTimeout(200);
+    await characterSetup(p);
     await p.click("[data-lvup]").catch(() => { }); await p.waitForTimeout(500);
     w = await windowOk(p); check(`${size}: Level up window buttons are on screen`, w.ok, w.why); await p.evaluate(() => { try { lvClose(); } catch { } }); await p.waitForTimeout(200);
     // a long level-up: choosing a subclass at Wizard 2
     await p.evaluate(() => { const c = generateCharacter({ seed: "lay2", name: "Long Pick", cls: "Wizard", level: 1, ed: "2014" }); pcEnsure(c); PCS.roster.push(c); RC.id = c.id; renderRosterTab(); }); await p.waitForTimeout(300);
+    await characterSetup(p);
     await p.click("[data-lvup]").catch(() => { }); await p.waitForTimeout(500);
     w = await p.evaluate(() => { const y = document.querySelector("#lvModal [data-lvyes]"); if (!y) return { ok: false, why: "no Level up button" }; const r = y.getBoundingClientRect(); return { ok: r.top >= 0 && r.bottom <= innerHeight, why: `Level up button at ${Math.round(r.top)}-${Math.round(r.bottom)} of ${innerHeight}` }; });
     check(`${size}: a long Level up window keeps its button on screen`, w.ok, w.why); await p.evaluate(() => { try { lvClose(); } catch { } PCS.roster = PCS.roster.filter(c => c.name !== "Long Pick"); RC.id = PCS.roster[0].id; renderRosterTab(); }); await p.waitForTimeout(200);
@@ -129,12 +148,19 @@ const away = p => p.evaluate(() => document.documentElement.classList.contains("
     w = await windowOk(p); check(`${size}: What's new panel buttons are on screen`, w.ok, w.why); await p.evaluate(() => newsOpen(false));
     // the end of long pages isn't covered
     for (const t of ["roster", "spells", "tracker", "map", "items"]) {
-      await go(p, URL, t); await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(350);
+      await go(p, URL, t);
+      if (size === "phone" && t === "roster") await p.getByRole("tab", { name: "Gear", exact: true }).tap();
+      await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(350);
       const h = await covered(p); check(`${size}: end of #${t} isn't covered`, !h.length, h.slice(0, 3).join(", "));
     }
     // tap sizes
     await go(p, URL, "roster");
     const sizes = async () => p.evaluate(sels => Object.fromEntries(sels.map(s => [s, [...document.querySelectorAll(s)].filter(e => e.offsetParent).map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })])), TOUCH_SEL);
+    if (size === "phone") {
+      await p.getByRole("tab", { name: "Play", exact: true }).tap();
+      const vitals = p.locator('details[data-table-details="vitals"]');
+      if (await vitals.getAttribute("open") === null) await vitals.locator("summary").tap();
+    }
     const sz = await sizes(); await go(p, URL, "spells"); await p.evaluate(() => { const f = document.getElementById("spForm"); if (f) f.classList.add("filters-open"); }); Object.assign(sz, { "#spLevels .chip": (await sizes())["#spLevels .chip"] }); await p.evaluate(() => document.getElementById("spForm").classList.remove("filters-open"));
     for (const s of TOUCH_SEL) {
       const L = sz[s] || []; if (!L.length) { check(`${size}: ${s} found`, false, "none visible"); continue; }
@@ -144,6 +170,7 @@ const away = p => p.evaluate(() => document.documentElement.classList.contains("
     if (size === "phone") {
       // labels
       await go(p, URL, "roster");
+      await characterSetup(p);
       const fsz = await p.evaluate(() => [...document.querySelectorAll(".rc-grid label")].filter(e => e.offsetParent).map(e => parseFloat(getComputedStyle(e).fontSize)));
       check("phone: labels are at least 12.5px", fsz.length && fsz.every(f => f >= 12.5), JSON.stringify([...new Set(fsz)]));
       // the header steps aside
@@ -157,9 +184,12 @@ const away = p => p.evaluate(() => document.documentElement.classList.contains("
       check("phone: header returns on scroll-up", !(await away(p)));
       await p.mouse.wheel(0, 500); await p.waitForTimeout(300);
       // a window opened while the header is hidden is still fully visible
+      await characterTools(p);
       await p.click("#impCharBtn"); await p.waitForTimeout(300);
       w = await windowOk(p); check("phone: a window opened while scrolled is on screen", w.ok, w.why); await p.click("#impCharCancel");
+      await p.getByRole("button", { name: "Close character switcher" }).tap();
       await p.evaluate(() => scrollTo(0, 400)); await p.waitForTimeout(200);
+      await p.locator('details[data-table-details="notes"] > summary').tap();
       await p.focus('#rosterMain [data-rf="notes"]'); await p.waitForTimeout(300);
       check("phone: header hides while typing", await away(p));
       await p.evaluate(() => document.activeElement.blur()); await p.mouse.wheel(0, -80); await p.waitForTimeout(400);
@@ -168,14 +198,12 @@ const away = p => p.evaluate(() => document.documentElement.classList.contains("
       await p.evaluate(() => document.getElementById("hdrToggle").click()); await p.waitForTimeout(300);
       check("phone: Show tabs keeps the header open", !(await away(p)));
       await p.evaluate(() => document.getElementById("hdrToggle").click()); await p.waitForTimeout(200);
-      // jump bar
-      await go(p, URL, "roster"); await p.evaluate(() => scrollTo(0, 0));
-      check("phone: My Characters has a jump bar", await p.$("#sheetJump") !== null);
-      for (const j of ["hp", "attacks", "spells", "gear", "notes"]) {
-        const a = await p.$(`#sheetJump a[data-jump="${j}"]`); if (!a) { check(`phone: jump bar goes to ${j}`, false, "no link"); continue; }
-        await a.click(); await p.waitForTimeout(1500);
-        const r = await p.evaluate(j => { const bar = document.getElementById("sheetJump").getBoundingClientRect(), t = document.getElementById("sec-" + j); if (!t) return null; const tr = t.getBoundingClientRect(), end = scrollY + innerHeight >= document.documentElement.scrollHeight - 2; return { gap: Math.round(tr.top - bar.bottom), end, onScreen: tr.top < innerHeight - 100 }; }, j);
-        check(`phone: jump bar goes to ${j}`, r && r.gap >= -2 && (r.gap <= 120 || r.end && r.onScreen), JSON.stringify(r)); /* the last section can only scroll as far as the page ends */
+      // Sheet links still reveal folded sections in their phone tabs.
+      await go(p, URL, "roster");
+      for (const [target, tab] of [["hp", "play"], ["attacks", "play"], ["spells", "spells"], ["gear", "gear"], ["notes", "more"]]) {
+        await p.evaluate(key => sheetJump(key), target);
+        const current = await p.locator('#sheetTableTabs [aria-selected="true"]').getAttribute("data-sheet-tab");
+        check("phone: sheet jump opens " + target, current === tab && await p.locator("#sec-" + target).isVisible());
       }
       // spells list first
       await go(p, URL, "spells");
@@ -199,6 +227,7 @@ const away = p => p.evaluate(() => document.documentElement.classList.contains("
   // landscape phone
   {
     const { p, ctx } = await page(browser, { width: 844, height: 390, touch: true }, URL);
+    await characterTools(p);
     await p.click("#impCharBtn"); await p.setInputFiles("#impCharFile", path.join(FIX, "companion-zook.json")); await p.waitForTimeout(1500);
     const w = await windowOk(p); check("landscape phone: Import window buttons are on screen", w.ok, w.why);
     await ctx.close();

@@ -16,20 +16,45 @@
         {
           "name": "Darkvision 60 ft",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet’s senses and character text export list this range after a save and reload."
         },
         {
           "name": "Dwarven Resilience",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Dwarf Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies asserts poison resistance and edition-specific contextual save sources; does not test actual damage application."
         },
         {
           "name": "Stonecunning",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Confirmed stonework-related History roll uses twice proficiency. Ordinary History rolls keep their own training."
+        },
+        {
+          "name": "Dwarven Combat Training",
+          "level": 1,
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Race weapon training in the sheet equipment proficiency check."
+        },
+        {
+          "name": "Dwarven Tool Proficiency",
+          "level": 1,
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Mason’s tools selected and displayed as a species proficiency."
+        },
+        {
+          "name": "Heavy armor speed exception",
+          "level": 1,
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Heavy armor does not reduce this dwarf’s movement due to the armor’s Strength requirement."
         }
       ]
     },
@@ -42,8 +67,10 @@
         {
           "name": "Dwarven Toughness",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Dwarf Traits",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks maximum HP at levels 1 and 5; multiclass HP needs separate evidence."
         }
       ]
     },
@@ -56,8 +83,10 @@
         {
           "name": "Dwarven Armor Training",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Dwarf Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies asserts a Mountain Dwarf Wizard gains light and medium armor training."
         }
       ]
     },
@@ -68,17 +97,63 @@
       "source": "scag",
       "traits": [
         {
-          "name": "Duergar",
+          "name": "Ability score increase",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "Sword Coast Adventurer’s Guide, Duergar Traits",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); officialMovementAudit: officialMovementAudit checks fixed scores and level-up preservation."
         },
         {
           "name": "Superior Darkvision 120 ft",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending",
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet uses the 120 ft range in place of the base dwarf’s 60 ft range.",
+          "sourceLocation": "Sword Coast Adventurer’s Guide, Duergar Traits",
           "replaces": "Darkvision 60 ft"
+        },
+        {
+          "name": "Extra Language",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet shows Undercommon alongside Common and Dwarvish.",
+          "sourceLocation": "Sword Coast Adventurer’s Guide, Duergar Traits"
+        },
+        {
+          "name": "Duergar Resilience",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Conditional saves use advantage against illusions, charm and paralysis. Dwarven Resilience separately covers poison.",
+          "sourceLocation": "Sword Coast Adventurer’s Guide, Duergar Traits"
+        },
+        {
+          "name": "Sunlight Sensitivity",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The attack roll uses disadvantage when the character or target is in direct sunlight. Only the sight-specific Perception option applies disadvantage.",
+          "sourceLocation": "Sword Coast Adventurer’s Guide, Duergar Traits"
+        },
+        {
+          "name": "Duergar Magic",
+          "level": 3,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The level 3 innate cast is self-only Enlarge without materials, tracks concentration and recovers on a long rest. Direct sunlight blocks the innate cast and leaves an independently prepared wizard cast available.",
+          "sourceLocation": "Sword Coast Adventurer’s Guide, Duergar Traits",
+          "spell": "Enlarge/Reduce"
+        },
+        {
+          "name": "Duergar Magic",
+          "level": 5,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Invisibility unlocks on the sheet and in the progression at level 5. Its casting and recovery still need a browser check.",
+          "sourceLocation": "Sword Coast Adventurer’s Guide, Duergar Traits",
+          "spell": "Invisibility"
         }
       ]
     },
@@ -92,7 +167,8 @@
           "name": "Mark of Warding",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: humanAndMarks verifies applicable d4 check rolls, unrelated skill isolation and applicable tool checks; markSpellAudit verifies expanded class list and no automatic preparation for one representative spell per mark. Warding material and level gate also tested. Other individual spells, rest/selection/import/source clearance remain open."
         }
       ]
     },
@@ -104,26 +180,33 @@
         {
           "name": "Darkvision 60 ft",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet’s senses and character text export list this range after a save and reload."
         },
         {
           "name": "Keen Senses",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Elf Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: originAudit checks fixed legacy Perception and all three revised skill selections, including total proficiencies."
         },
         {
           "name": "Fey Ancestry",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Elf Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks charm save advantage source and no generic advantage; magical sleep handling remains unverified."
         },
         {
           "name": "Trance",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Elf Traits",
+          "evidence": "GitHub Actions 46299413691 (81bca3b); coreCloseoutAudit verifies four-hour rest label and long-rest HP/slot recovery for core elves."
         }
       ]
     },
@@ -137,19 +220,23 @@
           "name": "Elf Weapon Training",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks all four legacy proficiencies for the selected lineage; attack calculation needs separate evidence."
         },
         {
           "name": "High Elf Cantrip",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46289693865 (4eb2c16), character-reference.cjs: expandedGrants confirms selected Mage Hand appears as a species grant. Invalid-choice handling and cast workflow remain open."
         },
         {
           "name": "Extra language",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Elf Traits",
+          "evidence": "GitHub Actions 46282749743, c1090ee; originLanguages checks 2014 source-specific language counts, valid choices, fixed-language exclusion and UI presence. Actual import migration remains open."
         }
       ]
     },
@@ -163,19 +250,23 @@
           "name": "Elf Weapon Training",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks all four legacy proficiencies for the selected lineage; attack calculation needs separate evidence."
         },
         {
           "name": "Fleet of Foot",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks Wood Elf base speed 35 feet."
         },
         {
           "name": "Mask of the Wild",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Elf Traits",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks eligible contextual Stealth action and normal bonus; DM adjudicates environmental eligibility and success."
         }
       ]
     },
@@ -189,40 +280,46 @@
           "name": "Sunlight Sensitivity",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "A sunlit target gives a legacy Drow disadvantage on the attack roll. The revised Drow does not have the sunlight check."
         },
         {
           "name": "Drow Magic",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46299413691 (81bca3b); coreCloseoutAudit verifies Charisma-based innate grants and level gates, plus short/long rest recovery of leveled spells."
         },
         {
           "name": "Drow Magic",
           "level": 3,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending",
-          "spell": "Faerie Fire"
+          "runtimeReview": "partial_browser_coverage",
+          "spell": "Faerie Fire",
+          "evidence": "GitHub Actions 46289693865 (4eb2c16), character-reference.cjs: expandedGrants checks Drow innate Faerie Fire resource size and Charisma cast ability."
         },
         {
           "name": "Drow Magic",
           "level": 5,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending",
-          "spell": "Darkness"
+          "runtimeReview": "partial_browser_coverage",
+          "spell": "Darkness",
+          "evidence": "GitHub Actions 46299413691 (81bca3b); coreCloseoutAudit verifies Charisma-based innate grants and level gates, plus short/long rest recovery of leveled spells."
         },
         {
           "name": "Drow Weapon Training",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks the three legacy Drow proficiencies; actual weapon attacks open."
         },
         {
           "name": "Superior Darkvision 120 ft",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending",
-          "replaces": "Darkvision 60 ft"
+          "runtimeReview": "partial_browser_coverage",
+          "replaces": "Darkvision 60 ft",
+          "evidence": "The sheet’s senses and character text export list this range after a save and reload."
         }
       ]
     },
@@ -233,10 +330,52 @@
       "source": "mtf",
       "traits": [
         {
-          "name": "Eladrin",
+          "name": "Eladrin Season",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The initial choice and one change after a long rest persist on the sheet. A short rest only recovers Fey Step.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, pp. 61–63"
+        },
+        {
+          "name": "Fey Step",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The bonus action commits one use after a destination confirmation and recovers after a short or long rest.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, pp. 61–63"
+        },
+        {
+          "name": "Fey Step: Autumn",
+          "level": 3,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet calculates the Charisma-based Wisdom DC and describes the two-target range and charm ending conditions. Target effects are resolved at the table.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, pp. 61–63"
+        },
+        {
+          "name": "Fey Step: Winter",
+          "level": 3,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet uses departure distance with the Charisma-based Wisdom DC and next-turn duration. Target effects are resolved at the table.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, pp. 61–63"
+        },
+        {
+          "name": "Fey Step: Spring",
+          "level": 3,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "A willing ally can replace the character as the teleport target from level 3. Movement is resolved at the table.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, pp. 61–63"
+        },
+        {
+          "name": "Fey Step: Summer",
+          "level": 3,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet calculates Charisma-based fire damage with a minimum of 1. Confirm targets and apply damage at the table.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, pp. 61–63"
         }
       ]
     },
@@ -247,10 +386,36 @@
       "source": "mtf",
       "traits": [
         {
-          "name": "Sea Elf",
+          "name": "Child of the Sea",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet displays the fixed 30 ft swim speed and amphibious breathing. Grappled sets the swim speed to 0.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, pp. 61–63"
+        },
+        {
+          "name": "Friend of the Sea",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); officialMovementAudit: communication action eligibility and incapacitation; target response is manual.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, pp. 61–63"
+        },
+        {
+          "name": "Sea Elf Training",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The equipment check recognizes Sea Elf weapons without granting unrelated martial training.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, pp. 61–63"
+        },
+        {
+          "name": "Languages",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Aquan appears alongside Common and Elvish. The Companion App import matches the Tome of Foes lineage.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, pp. 61–63"
         }
       ]
     },
@@ -261,10 +426,28 @@
       "source": "mtf",
       "traits": [
         {
-          "name": "Shadar-kai",
+          "name": "Necrotic Resistance",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet includes permanent necrotic resistance.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, pp. 61–63"
+        },
+        {
+          "name": "Blessing of the Raven Queen",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The teleport action recovers on a long rest. Confirm the space and move at the table.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, pp. 61–63"
+        },
+        {
+          "name": "Blessing of the Raven Queen",
+          "level": 3,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "From level 3 the sheet tracks all-damage resistance and applies it to rolled damage. Linked initiative ends the effect at the hero’s next turn, and combat undo restores it.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, pp. 61–63"
         }
       ]
     },
@@ -278,7 +461,8 @@
           "name": "Mark of Shadow",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: humanAndMarks verifies applicable d4 check rolls, unrelated skill isolation and applicable tool checks; markSpellAudit verifies expanded class list and no automatic preparation for one representative spell per mark. Warding material and level gate also tested. Other individual spells, rest/selection/import/source clearance remain open."
         }
       ]
     },
@@ -290,20 +474,23 @@
         {
           "name": "Lucky",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Legacy trait routes to the same logged natural-one reroll behavior, with legacy size-specific Heavy disadvantage."
         },
         {
           "name": "Brave",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks frightened save context and no generic advantage."
         },
         {
           "name": "Halfling Nimbleness",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); officialMovementAudit: size eligibility and speed panel; path validation is manual."
         }
       ]
     },
@@ -317,7 +504,8 @@
           "name": "Naturally Stealthy",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks legacy Lightfoot and revised contextual Hide action, normal roll and no automatic Invisible condition. DM confirms circumstances."
         }
       ]
     },
@@ -331,7 +519,8 @@
           "name": "Stout Resilience",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks contextual poison saving throw and damage resistance membership."
         }
       ]
     },
@@ -342,10 +531,20 @@
       "source": "scag",
       "traits": [
         {
-          "name": "Ghostwise Halfling",
+          "name": "Ability score increase",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "Sword Coast Adventurer’s Guide, Ghostwise Halfling",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); officialMovementAudit: officialMovementAudit checks fixed scores and level-up preservation."
+        },
+        {
+          "name": "Silent Speech",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet shows 30 ft, one recipient and a shared language. The table handles the recipient and message.",
+          "sourceLocation": "Sword Coast Adventurer’s Guide, Ghostwise Halfling"
         }
       ]
     },
@@ -359,7 +558,8 @@
           "name": "Mark of Healing",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: humanAndMarks verifies applicable d4 check rolls, unrelated skill isolation and applicable tool checks; markSpellAudit verifies expanded class list and no automatic preparation for one representative spell per mark. Warding material and level gate also tested. Other individual spells, rest/selection/import/source clearance remain open."
         }
       ]
     },
@@ -373,7 +573,8 @@
           "name": "Mark of Hospitality",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: humanAndMarks verifies applicable d4 check rolls, unrelated skill isolation and applicable tool checks; markSpellAudit verifies expanded class list and no automatic preparation for one representative spell per mark. Warding material and level gate also tested. Other individual spells, rest/selection/import/source clearance remain open."
         }
       ]
     },
@@ -385,8 +586,10 @@
         {
           "name": "Extra language",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Human Traits",
+          "evidence": "GitHub Actions 46282749743, c1090ee; originLanguages checks 2014 source-specific language counts, valid choices, fixed-language exclusion and UI presence. Actual import migration remains open."
         }
       ]
     },
@@ -407,19 +610,23 @@
           "name": "Variant: Bonus Skill",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46299413691 (81bca3b); coreCloseoutAudit verifies source-owned Variant Human bonus skill reassignment."
         },
         {
           "name": "Variant: Feat",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: humanAndMarks checks starting feat restrictions, Tough HP, level rebuild/source label and legacy Alert initiative; repeatable choices and import reconciliation open."
         },
         {
           "name": "Extra language",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Human Traits",
+          "evidence": "GitHub Actions 46282749743, c1090ee; originLanguages checks 2014 source-specific language counts, valid choices, fixed-language exclusion and UI presence. Actual import migration remains open."
         }
       ]
     },
@@ -432,7 +639,8 @@
           "name": "Draconic Ancestry",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit verifies all ten ancestry identities and resistance membership in both editions; actual damage application and selection/import review remain."
         },
         {
           "name": "Breath Weapon",
@@ -445,7 +653,8 @@
           "name": "Damage Resistance",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit verifies all ten ancestry identities and resistance membership in both editions; actual damage application and selection/import review remain."
         }
       ]
     },
@@ -577,14 +786,17 @@
         {
           "name": "Darkvision 60 ft",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet’s senses and character text export list this range after a save and reload."
         },
         {
           "name": "Gnome Cunning",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Gnome Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: legacyTinkerAudit checks INT/WIS/CHA magic-save contexts, excludes STR and generic saves."
         }
       ]
     },
@@ -598,13 +810,15 @@
           "name": "Natural Illusionist",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks Minor Illusion species source and INT; cast workflow open."
         },
         {
           "name": "Speak with Small Beasts",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks species-only communication action with no resource cost; target interaction is tabletop."
         }
       ]
     },
@@ -617,14 +831,18 @@
         {
           "name": "Artificer's Lore",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Gnome Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: legacyTinkerAudit checks the dedicated twice-proficiency History roll and that normal History is unchanged."
         },
         {
           "name": "Tinker",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Gnome Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: legacyTinkerAudit checks tool proficiency, three-device cap, distinct effects, JSON reload, maintenance, explicit 24-hour expiry, rest preservation and edition isolation; materials and physical effects remain manual."
         }
       ]
     },
@@ -635,17 +853,37 @@
       "source": "scag",
       "traits": [
         {
-          "name": "Deep Gnome",
+          "name": "Ability score increase",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "Sword Coast Adventurer’s Guide, Deep Gnome Traits",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); officialMovementAudit: officialMovementAudit checks fixed scores and level-up preservation."
         },
         {
           "name": "Superior Darkvision 120 ft",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending",
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet shows 120 ft in place of the base 60 ft sense.",
+          "sourceLocation": "Sword Coast Adventurer’s Guide, Deep Gnome Traits",
           "replaces": "Darkvision 60 ft"
+        },
+        {
+          "name": "Extra Language",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet shows Undercommon alongside Common and Gnomish.",
+          "sourceLocation": "Sword Coast Adventurer’s Guide, Deep Gnome Traits"
+        },
+        {
+          "name": "Stone Camouflage",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The rocky-terrain hiding option rolls Dexterity (Stealth) with advantage. Ordinary Stealth keeps its regular roll mode.",
+          "sourceLocation": "Sword Coast Adventurer’s Guide, Deep Gnome Traits"
         }
       ]
     },
@@ -659,7 +897,8 @@
           "name": "Mark of Scribing",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: humanAndMarks verifies applicable d4 check rolls, unrelated skill isolation and applicable tool checks; markSpellAudit verifies expanded class list and no automatic preparation for one representative spell per mark. Warding material and level gate also tested. Other individual spells, rest/selection/import/source clearance remain open."
         }
       ]
     },
@@ -671,20 +910,23 @@
         {
           "name": "Darkvision 60 ft",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet’s senses and character text export list this range after a save and reload."
         },
         {
           "name": "Fey Ancestry",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46299413691 (81bca3b); coreCloseoutAudit checks charm-specific save source and no generic advantage; sleep mechanics remain manual."
         },
         {
           "name": "Skill Versatility",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46299413691 (81bca3b); coreCloseoutAudit verifies two owned skills, reassignment, duplicate rejection, expertise protection, reload and level progression, no inferred imported ownership."
         }
       ]
     },
@@ -696,20 +938,24 @@
         {
           "name": "Darkvision 60 ft",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet’s senses and character text export list this range after a save and reload."
         },
         {
           "name": "Relentless Endurance",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Half-Orc Traits",
+          "evidence": "GitHub Actions 46299413691 (81bca3b); coreCloseoutAudit verifies 1 HP recovery, unconscious removal, long-only recovery and outright death exclusion."
         },
         {
           "name": "Savage Attacks",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Critical melee weapon damage adds one weapon die after doubling the normal dice."
         }
       ]
     },
@@ -721,34 +967,43 @@
         {
           "name": "Darkvision 60 ft",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet’s senses and character text export list this range after a save and reload."
         },
         {
           "name": "Hellish Resistance",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Tiefling Traits",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks legacy fire resistance membership; actual damage application open."
         },
         {
           "name": "Infernal Legacy",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Tiefling Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks level 1/3/5 grants and Charisma-based level-2 innate Hellish Rebuke; full casting and recovery not yet checked."
         },
         {
           "name": "Infernal Legacy",
           "level": 3,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending",
-          "spell": "Hellish Rebuke"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "spell": "Hellish Rebuke",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Tiefling Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks level 1/3/5 grants and Charisma-based level-2 innate Hellish Rebuke; full casting and recovery not yet checked."
         },
         {
           "name": "Infernal Legacy",
           "level": 5,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending",
-          "spell": "Darkness"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "spell": "Darkness",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Tiefling Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks level 1/3/5 grants and Charisma-based level-2 innate Hellish Rebuke; full casting and recovery not yet checked."
         }
       ]
     },
@@ -760,26 +1015,34 @@
         {
           "name": "Darkvision 60 ft",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "Volo's Guide to Monsters, Aasimar Traits and subraces",
+          "evidence": "The sheet’s senses and character text export list this range after a save and reload."
         },
         {
           "name": "Celestial Resistance (2014)",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Legacy Aasimar multiclass healing amount, rest recovery, and radiant and necrotic resistances",
+          "sourceLocation": "Volo's Guide to Monsters, Aasimar Traits and subraces"
         },
         {
           "name": "Healing Hands (2014)",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Legacy Aasimar multiclass healing amount, rest recovery, and radiant and necrotic resistances",
+          "sourceLocation": "Volo's Guide to Monsters, Aasimar Traits and subraces"
         },
         {
           "name": "Light Bearer (2014)",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "Volo's Guide to Monsters, Aasimar Traits and subraces",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); officialMovementAudit: source, casting ability and innate grant."
         }
       ]
     },
@@ -791,9 +1054,11 @@
       "traits": [
         {
           "name": "Protector Aasimar",
-          "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "level": 3,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "Volo's Guide to Monsters, Aasimar Traits and subraces",
+          "evidence": "Level gate, multiclass scaling, action, early end as a bonus action, expiry, rest recovery, and one confirmed damage rider per turn. Resolve positioning and saving throws at the table."
         }
       ]
     },
@@ -805,9 +1070,11 @@
       "traits": [
         {
           "name": "Scourge Aasimar",
-          "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "level": 3,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "Volo's Guide to Monsters, Aasimar Traits and subraces",
+          "evidence": "Level gate, multiclass scaling, action, early end as a bonus action, expiry, rest recovery, and one confirmed damage rider per turn. Resolve positioning and saving throws at the table."
         }
       ]
     },
@@ -819,9 +1086,11 @@
       "traits": [
         {
           "name": "Fallen Aasimar",
-          "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "level": 3,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "Volo's Guide to Monsters, Aasimar Traits and subraces",
+          "evidence": "Level gate, multiclass scaling, action, early end as a bonus action, expiry, rest recovery, and one confirmed damage rider per turn. Resolve positioning and saving throws at the table."
         }
       ]
     },
@@ -829,7 +1098,16 @@
       "edition": "2014",
       "species": "Gith",
       "source": "mtf",
-      "traits": []
+      "traits": [
+        {
+          "name": "Languages",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Gith is displayed alongside Common on the saved sheet.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, Gith Traits; Wizards’ Rrakkma pregenerated character sheets"
+        }
+      ]
     },
     {
       "edition": "2014",
@@ -838,10 +1116,55 @@
       "source": "mtf",
       "traits": [
         {
-          "name": "Githyanki",
+          "name": "Decadent Mastery",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "One proficiency chosen as a skill or tool, plus a language. Removes only the selected proficiency on a lineage change.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, Gith Traits; Wizards’ Rrakkma pregenerated character sheets"
+        },
+        {
+          "name": "Martial Prodigy",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Light and medium armor and the three granted sword proficiencies on the sheet.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, Gith Traits; Wizards’ Rrakkma pregenerated character sheets"
+        },
+        {
+          "name": "Githyanki Psionics",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "INT spellcasting, spell gates, long-rest pools, no components, and invisible Mage Hand only for the psionic source.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, Gith Traits; Wizards’ Rrakkma pregenerated character sheets"
+        },
+        {
+          "name": "Githyanki Psionics",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "INT spellcasting, spell gates, long-rest pools, no components, and invisible Mage Hand only for the psionic source.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, Gith Traits; Wizards’ Rrakkma pregenerated character sheets",
+          "spell": "Mage Hand"
+        },
+        {
+          "name": "Githyanki Psionics",
+          "level": 3,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "INT spellcasting, spell gates, long-rest pools, no components, and invisible Mage Hand only for the psionic source.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, Gith Traits; Wizards’ Rrakkma pregenerated character sheets",
+          "spell": "Jump"
+        },
+        {
+          "name": "Githyanki Psionics",
+          "level": 5,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "INT spellcasting, spell gates, long-rest pools, no components, and invisible Mage Hand only for the psionic source.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, Gith Traits; Wizards’ Rrakkma pregenerated character sheets",
+          "spell": "Misty Step"
         }
       ]
     },
@@ -852,10 +1175,241 @@
       "source": "mtf",
       "traits": [
         {
-          "name": "Githzerai",
+          "name": "Mental Discipline",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Contextual saving throw against fear or charm. Ordinary saves are unchanged.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, Gith Traits; Wizards’ Rrakkma pregenerated character sheets"
+        },
+        {
+          "name": "Githzerai Psionics",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "WIS spellcasting, spell gates, long-rest pools, no components, and invisible Mage Hand only for the psionic source.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, Gith Traits; Wizards’ Rrakkma pregenerated character sheets"
+        },
+        {
+          "name": "Githzerai Psionics",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "WIS spellcasting, spell gates, long-rest pools, no components, and invisible Mage Hand only for the psionic source.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, Gith Traits; Wizards’ Rrakkma pregenerated character sheets",
+          "spell": "Mage Hand"
+        },
+        {
+          "name": "Githzerai Psionics",
+          "level": 3,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "WIS spellcasting, spell gates, long-rest pools, no components, and invisible Mage Hand only for the psionic source.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, Gith Traits; Wizards’ Rrakkma pregenerated character sheets",
+          "spell": "Shield"
+        },
+        {
+          "name": "Githzerai Psionics",
+          "level": 5,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "WIS spellcasting, spell gates, long-rest pools, no components, and invisible Mage Hand only for the psionic source.",
+          "sourceLocation": "Mordenkainen’s Tome of Foes, Gith Traits; Wizards’ Rrakkma pregenerated character sheets",
+          "spell": "Detect Thoughts"
+        }
+      ]
+    },
+    {
+      "edition": "2014",
+      "species": "Genasi",
+      "source": "eepc",
+      "printing": "book-eepc-genasi",
+      "traits": [
+        {
+          "name": "Ability score increase",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "All four lineages inherit +2 Constitution and apply their own fixed +1.",
+          "sourceLocation": "Elemental Evil Player’s Companion, p. 9"
+        },
+        {
+          "name": "Age and alignment",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "Elemental Evil Player’s Companion, p. 9",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); officialMovementAudit: lifespan description present."
+        },
+        {
+          "name": "Size",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "All four lineages allow Medium only.",
+          "sourceLocation": "Elemental Evil Player’s Companion, p. 9"
+        },
+        {
+          "name": "Walking speed",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "All four use a 30 ft base walking speed.",
+          "sourceLocation": "Elemental Evil Player’s Companion, p. 9"
+        },
+        {
+          "name": "Languages",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "All four sheets show Common and Primordial.",
+          "sourceLocation": "Elemental Evil Player’s Companion, p. 9"
+        }
+      ]
+    },
+    {
+      "edition": "2014",
+      "species": "Genasi",
+      "lineage": "Air Genasi",
+      "source": "eepc",
+      "printing": "book-eepc-genasi",
+      "traits": [
+        {
+          "name": "Unending Breath",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet lists indefinite breath-holding and omits it while the character is incapacitated. The table handles air supply.",
+          "sourceLocation": "Elemental Evil Player’s Companion, p. 9"
+        },
+        {
+          "name": "Mingle with the Wind",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "From level 1 the innate cast uses Constitution and waives materials.",
+          "sourceLocation": "Elemental Evil Player’s Companion, p. 9",
+          "spell": "Levitate"
+        }
+      ]
+    },
+    {
+      "edition": "2014",
+      "species": "Genasi",
+      "lineage": "Earth Genasi",
+      "source": "eepc",
+      "printing": "book-eepc-genasi",
+      "traits": [
+        {
+          "name": "Earth Walk",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The movement notes state the difficult-terrain exception for earth and stone. The table handles terrain type.",
+          "sourceLocation": "Elemental Evil Player’s Companion, p. 9"
+        },
+        {
+          "name": "Merge with Stone",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "From level 1 the innate cast uses Constitution and waives materials.",
+          "sourceLocation": "Elemental Evil Player’s Companion, p. 9",
+          "spell": "Pass Without Trace"
+        }
+      ]
+    },
+    {
+      "edition": "2014",
+      "species": "Genasi",
+      "lineage": "Fire Genasi",
+      "source": "eepc",
+      "printing": "book-eepc-genasi",
+      "traits": [
+        {
+          "name": "Darkvision 60 ft",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet lists 60 ft darkvision with red tones.",
+          "sourceLocation": "Elemental Evil Player’s Companion, p. 10"
+        },
+        {
+          "name": "Fire Resistance",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet lists fire resistance.",
+          "sourceLocation": "Elemental Evil Player’s Companion, p. 10"
+        },
+        {
+          "name": "Reach to the Blaze",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "From level 1 the cantrip uses Constitution.",
+          "sourceLocation": "Elemental Evil Player’s Companion, p. 10",
+          "spell": "Produce Flame"
+        },
+        {
+          "name": "Reach to the Blaze",
+          "level": 3,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "From level 3 the innate cast uses Constitution at 1st level.",
+          "sourceLocation": "Elemental Evil Player’s Companion, p. 10",
+          "spell": "Burning Hands"
+        }
+      ]
+    },
+    {
+      "edition": "2014",
+      "species": "Genasi",
+      "lineage": "Water Genasi",
+      "source": "eepc",
+      "printing": "book-eepc-genasi",
+      "traits": [
+        {
+          "name": "Acid Resistance",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet lists acid resistance.",
+          "sourceLocation": "Elemental Evil Player’s Companion, p. 10"
+        },
+        {
+          "name": "Amphibious",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet lists breathing air and water. The table handles air supply.",
+          "sourceLocation": "Elemental Evil Player’s Companion, p. 10"
+        },
+        {
+          "name": "Swim",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "A walking-speed adjustment preserves the separate 30 ft swim speed.",
+          "sourceLocation": "Elemental Evil Player’s Companion, p. 10"
+        },
+        {
+          "name": "Call to the Wave",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The Constitution-based cantrip appears at level 1 with the four effects and their limits in the rules card.",
+          "sourceLocation": "Elemental Evil Player’s Companion, pp. 10, 21",
+          "spell": "Shape Water"
+        },
+        {
+          "name": "Call to the Wave",
+          "level": 3,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "At level 3 the innate cast uses Constitution and normal components. The cast logs spell level 2 and spends a use that recovers on a long rest.",
+          "sourceLocation": "Elemental Evil Player’s Companion, p. 10",
+          "spell": "Create or Destroy Water"
         }
       ]
     },
@@ -868,7 +1422,24 @@
           "name": "Darkvision 60 ft",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet’s senses and character text export list this range after a save and reload."
+        },
+        {
+          "name": "Casting ability",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet uses the lineage’s chosen Intelligence, Wisdom or Charisma source.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17"
+        },
+        {
+          "name": "Languages",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The selected additional language appears with Common on the sheet.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17"
         }
       ]
     },
@@ -879,10 +1450,55 @@
       "source": "mpmm",
       "traits": [
         {
-          "name": "Air Genasi",
+          "name": "Unending Breath",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); officialMovementAudit: breath-holding display and incapacitation gating.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17"
+        },
+        {
+          "name": "Lightning Resistance",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The saved sheet lists lightning resistance.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17"
+        },
+        {
+          "name": "Walking speed",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The standard walking speed is 35 ft.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17"
+        },
+        {
+          "name": "Mingle with the Wind",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The granted cantrip appears at level 1.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17",
+          "spell": "Shocking Grasp"
+        },
+        {
+          "name": "Mingle with the Wind",
+          "level": 3,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The free trait cast waives materials at level 3. Slot casting remains available.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17",
+          "spell": "Feather Fall"
+        },
+        {
+          "name": "Mingle with the Wind",
+          "level": 5,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The cast dialog checks the free trait method, waived materials, concentration and long-rest recovery.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17",
+          "spell": "Levitate"
         }
       ]
     },
@@ -893,10 +1509,30 @@
       "source": "mpmm",
       "traits": [
         {
-          "name": "Earth Genasi",
+          "name": "Earth Walk",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); officialMovementAudit: distinct ground/floor and earth/stone movement hints.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17"
+        },
+        {
+          "name": "Merge with Stone",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The legacy spell entry remains a rules reference. The sheet records confirmed bonus-action casts up to proficiency bonus and recovers on a long rest.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17",
+          "spell": "Blade Ward"
+        },
+        {
+          "name": "Merge with Stone",
+          "level": 5,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "From level 5 the source offers the material-free trait cast and ordinary slot casting.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17",
+          "spell": "Pass Without Trace"
         }
       ]
     },
@@ -907,10 +1543,39 @@
       "source": "mpmm",
       "traits": [
         {
-          "name": "Fire Genasi",
+          "name": "Fire Resistance",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The saved sheet lists fire resistance.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17"
+        },
+        {
+          "name": "Reach to the Blaze",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The granted cantrip appears at level 1.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17",
+          "spell": "Produce Flame"
+        },
+        {
+          "name": "Reach to the Blaze",
+          "level": 3,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Source-attributed free and slot casts unlock at level 3.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17",
+          "spell": "Burning Hands"
+        },
+        {
+          "name": "Reach to the Blaze",
+          "level": 5,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The free trait cast waives materials from level 5. Standard slot casting retains its materials.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17",
+          "spell": "Flame Blade"
         }
       ]
     },
@@ -921,10 +1586,55 @@
       "source": "mpmm",
       "traits": [
         {
-          "name": "Water Genasi",
+          "name": "Acid Resistance",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The saved sheet lists acid resistance.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17"
+        },
+        {
+          "name": "Amphibious",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); officialMovementAudit: air/water breathing display.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17"
+        },
+        {
+          "name": "Swimming speed",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Swimming uses the calculated walking speed including Longstrider.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17"
+        },
+        {
+          "name": "Call to the Wave",
+          "level": 1,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The granted cantrip appears at level 1.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17",
+          "spell": "Acid Splash"
+        },
+        {
+          "name": "Call to the Wave",
+          "level": 3,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Free and slot casts unlock at level 3 with the spell’s ordinary components.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17",
+          "spell": "Create or Destroy Water"
+        },
+        {
+          "name": "Call to the Wave",
+          "level": 5,
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "From level 5 the free cast waives materials. The species grant alone does not permit ritual casting.",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17",
+          "spell": "Water Walk"
         }
       ]
     },
@@ -937,13 +1647,16 @@
           "name": "Darkvision 60 ft",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet’s senses and character text export list this range after a save and reload."
         },
         {
           "name": "Shifting (Eberron)",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "One-minute duration, minimum temporary HP with a negative Constitution modifier, early ending, and recharge on a short or long rest.",
+          "sourceLocation": "Eberron: Rising from the Last War, p. 34, Shifter Traits"
         }
       ]
     },
@@ -956,8 +1669,10 @@
         {
           "name": "Beasthide Shifter",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Athletics proficiency, additional temporary HP die, and +1 AC while shifted.",
+          "sourceLocation": "Eberron: Rising from the Last War, p. 34, Shifter Traits"
         }
       ]
     },
@@ -970,8 +1685,10 @@
         {
           "name": "Longtooth Shifter",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Intimidation proficiency and piercing bonus-action unarmed strike while shifted.",
+          "sourceLocation": "Eberron: Rising from the Last War, p. 34, Shifter Traits"
         }
       ]
     },
@@ -984,8 +1701,10 @@
         {
           "name": "Swiftstride Shifter",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Acrobatics proficiency and +10 ft walking speed while shifted. Reaction timing and movement are confirmed at the table.",
+          "sourceLocation": "Eberron: Rising from the Last War, p. 34, Shifter Traits"
         }
       ]
     },
@@ -998,8 +1717,10 @@
         {
           "name": "Wildhunt Shifter",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Survival proficiency and Wisdom check advantage while shifted. Incoming attack advantage and distance are resolved at the table.",
+          "sourceLocation": "Eberron: Rising from the Last War, p. 34, Shifter Traits"
         }
       ]
     },
@@ -1012,31 +1733,43 @@
           "name": "Celestial Resistance",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46299413691 (81bca3b); coreCloseoutAudit verifies radiant and necrotic resistance flags; damage application is not tested."
         },
         {
           "name": "Darkvision 60 ft",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet’s senses and character text export list this range after a save and reload."
         },
         {
           "name": "Healing Hands",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46299413691 (81bca3b); coreCloseoutAudit verifies healing dice range and short/long rest use."
         },
         {
           "name": "Light Bearer",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks Light feature source and Charisma casting ability."
         },
         {
           "name": "Celestial Revelation",
           "level": 3,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "primary_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "All three modes, bonus damage limit per confirmed turn, short/long rests, and expiry. Nearby targets and fear are resolved at the table."
+        },
+        {
+          "name": "Species size",
+          "level": 1,
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Fixed/allowed size validated in character generation. A Small human choice survives save reload and level rebuild."
         }
       ]
     },
@@ -1049,7 +1782,8 @@
           "name": "Draconic Ancestry",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit verifies all ten ancestry identities and resistance membership in both editions; actual damage application and selection/import review remain."
         },
         {
           "name": "Breath Weapon",
@@ -1062,13 +1796,15 @@
           "name": "Damage Resistance",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit verifies all ten ancestry identities and resistance membership in both editions; actual damage application and selection/import review remain."
         },
         {
           "name": "Darkvision 60 ft",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet’s senses and character text export list this range after a save and reload."
         },
         {
           "name": "Draconic Flight",
@@ -1207,27 +1943,32 @@
         {
           "name": "Darkvision 120 ft",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet’s senses and character text export list this range after a save and reload."
         },
         {
           "name": "Dwarven Resilience",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Dwarf Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies asserts poison resistance and edition-specific contextual save sources; does not test actual damage application."
         },
         {
           "name": "Dwarven Toughness",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Dwarf Traits",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks maximum HP at levels 1 and 5; multiclass HP needs separate evidence."
         },
         {
           "name": "Stonecunning",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
           "runtimeReview": "partial_browser_coverage",
-          "evidence": "existing resource use and recovery, tactile trigger and duration handled at the table"
+          "evidence": "Proficiency-based uses, short and long rest recovery, ten-minute expiry, and conditional Tremorsense display. Confirm the stone surface at the table."
         }
       ]
     },
@@ -1239,26 +1980,40 @@
         {
           "name": "Darkvision 60 ft",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet’s senses and character text export list this range after a save and reload."
         },
         {
           "name": "Fey Ancestry",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Elf Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks charm save advantage source and no generic advantage; magical sleep handling remains unverified."
         },
         {
           "name": "Keen Senses",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Elf Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: originAudit checks fixed legacy Perception and all three revised skill selections, including total proficiencies."
         },
         {
           "name": "Trance",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Elf Traits",
+          "evidence": "GitHub Actions 46299413691 (81bca3b); coreCloseoutAudit verifies four-hour rest label and long-rest HP/slot recovery for core elves."
+        },
+        {
+          "name": "Species size",
+          "level": 1,
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Fixed/allowed size validated in character generation. A Small human choice survives save reload and level rebuild."
         }
       ]
     },
@@ -1271,29 +2026,36 @@
         {
           "name": "Drow Lineage",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Elf Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks species spell grants at levels 1, 3 and 5; actual casting/recovery and other lineage effects still require individual checks."
         },
         {
           "name": "Drow Lineage",
           "level": 3,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending",
-          "spell": "Faerie Fire"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "spell": "Faerie Fire",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Elf Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks species spell grants at levels 1, 3 and 5; actual casting/recovery and other lineage effects still require individual checks."
         },
         {
           "name": "Drow Lineage",
           "level": 5,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending",
-          "spell": "Darkness"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "spell": "Darkness",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Elf Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks species spell grants at levels 1, 3 and 5; actual casting/recovery and other lineage effects still require individual checks."
         },
         {
           "name": "Darkvision 120 ft",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending",
-          "replaces": "Darkvision 60 ft"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "replaces": "Darkvision 60 ft",
+          "evidence": "The sheet’s senses and character text export list this range after a save and reload."
         }
       ]
     },
@@ -1337,22 +2099,28 @@
         {
           "name": "Wood Elf Lineage",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Elf Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks species spell grants at levels 1, 3 and 5; actual casting/recovery and other lineage effects still require individual checks."
         },
         {
           "name": "Wood Elf Lineage",
           "level": 3,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending",
-          "spell": "Longstrider"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "spell": "Longstrider",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Elf Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks species spell grants at levels 1, 3 and 5; actual casting/recovery and other lineage effects still require individual checks."
         },
         {
           "name": "Wood Elf Lineage",
           "level": 5,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending",
-          "spell": "Pass without Trace"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "spell": "Pass without Trace",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Elf Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks species spell grants at levels 1, 3 and 5; actual casting/recovery and other lineage effects still require individual checks."
         }
       ]
     },
@@ -1364,14 +2132,23 @@
         {
           "name": "Darkvision 60 ft",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet’s senses and character text export list this range after a save and reload."
         },
         {
           "name": "Gnomish Cunning",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Intelligence, Wisdom and Charisma save advantage follows the 2024 trait. Legacy Gnome Cunning retains the magical-effect requirement."
+        },
+        {
+          "name": "Species size",
+          "level": 1,
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Fixed/allowed size validated in character generation. A Small human choice survives save reload and level rebuild."
         }
       ]
     },
@@ -1386,7 +2163,7 @@
           "level": 1,
           "sourceReview": "official_rule_checked",
           "runtimeReview": "partial_browser_coverage",
-          "evidence": "existing preparation, Charisma choice and proficiency-based free casting"
+          "evidence": "existing preparation, Charisma choice and proficiency-based free casting; eligible class and lineage casting abilities for the same slotted spell"
         }
       ]
     },
@@ -1399,8 +2176,9 @@
         {
           "name": "Rock Gnome Lineage",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Clockwork creation, chosen function, activation, saved-state persistence, limit of three, removal and expiration. Effect placement and environment are resolved at the table."
         }
       ]
     },
@@ -1413,7 +2191,8 @@
           "name": "Giant Ancestry",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46289693865 (4eb2c16), character-reference.cjs: coreSpeciesAudit verifies all six ancestry-specific actions, one use consumed and damage/text result type. Target effects and full rest/limit validation remain open."
         },
         {
           "name": "Large Form",
@@ -1425,8 +2204,16 @@
         {
           "name": "Powerful Build",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Carrying capacity and a confirmed Athletics or Acrobatics check to escape Grappled."
+        },
+        {
+          "name": "Species size",
+          "level": 1,
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Fixed/allowed size validated in character generation. A Small human choice survives save reload and level rebuild."
         }
       ]
     },
@@ -1529,25 +2316,36 @@
           "name": "Brave",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks frightened save context and no generic advantage."
         },
         {
           "name": "Halfling Nimbleness",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); officialMovementAudit: size eligibility and speed panel; path validation is manual."
         },
         {
           "name": "Luck",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Natural-one reroll is logged and can be disabled. Weapon Heavy penalty uses revised ability score requirement."
         },
         {
           "name": "Naturally Stealthy",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks legacy Lightfoot and revised contextual Hide action, normal roll and no automatic Invisible condition. DM confirms circumstances."
+        },
+        {
+          "name": "Species size",
+          "level": 1,
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Fixed/allowed size validated in character generation. A Small human choice survives save reload and level rebuild."
         }
       ]
     },
@@ -1567,13 +2365,22 @@
           "name": "Skillful",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: humanAndMarks checks source-owned revised bonus skill reassignment and unchanged proficiency count; older imported skill ownership open."
         },
         {
           "name": "Versatile",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: humanAndMarks checks starting feat restrictions, Tough HP, level rebuild/source label and legacy Alert initiative; repeatable choices and import reconciliation open. GitHub Actions 46289693865 (4eb2c16), humanRepeatableAudit additionally verifies independent new species-owned Magic Initiate lists/abilities/free uses and Skilled choices, level rebuild and removal; earlier feat migration still open."
+        },
+        {
+          "name": "Species size",
+          "level": 1,
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Fixed/allowed size validated in character generation. A Small human choice survives save reload and level rebuild."
         }
       ]
     },
@@ -1592,8 +2399,9 @@
         {
           "name": "Darkvision 120 ft",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet’s senses and character text export list this range after a save and reload."
         },
         {
           "name": "Relentless Endurance",
@@ -1601,6 +2409,13 @@
           "sourceReview": "catalog_inventory",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "existing 0 HP gate and recovery to 1 HP"
+        },
+        {
+          "name": "Species size",
+          "level": 1,
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Fixed/allowed size validated in character generation. A Small human choice survives save reload and level rebuild."
         }
       ]
     },
@@ -1612,14 +2427,24 @@
         {
           "name": "Darkvision 60 ft",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "The sheet’s senses and character text export list this range after a save and reload."
         },
         {
           "name": "Otherworldly Presence",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks Thaumaturgy feature attribution and chosen Wisdom casting ability after JSON reload."
+        },
+        {
+          "name": "Species size",
+          "level": 1,
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "Fixed/allowed size validated in character generation. A Small human choice survives save reload and level rebuild."
         }
       ]
     },
@@ -1632,22 +2457,28 @@
         {
           "name": "Abyssal Legacy",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks all lineage grants at levels 1, 3 and 5. Remaining cast and source-removal paths are open."
         },
         {
           "name": "Abyssal Legacy",
           "level": 3,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending",
-          "spell": "Ray of Sickness"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "spell": "Ray of Sickness",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks all lineage grants at levels 1, 3 and 5. Remaining cast and source-removal paths are open."
         },
         {
           "name": "Abyssal Legacy",
           "level": 5,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending",
-          "spell": "Hold Person"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "spell": "Hold Person",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks all lineage grants at levels 1, 3 and 5. Remaining cast and source-removal paths are open."
         }
       ]
     },
@@ -1660,22 +2491,28 @@
         {
           "name": "Chthonic Legacy",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks all lineage grants at levels 1, 3 and 5. Remaining cast and source-removal paths are open."
         },
         {
           "name": "Chthonic Legacy",
           "level": 3,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending",
-          "spell": "False Life"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "spell": "False Life",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks all lineage grants at levels 1, 3 and 5. Remaining cast and source-removal paths are open."
         },
         {
           "name": "Chthonic Legacy",
           "level": 5,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending",
-          "spell": "Ray of Enfeeblement"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "spell": "Ray of Enfeeblement",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks all lineage grants at levels 1, 3 and 5. Remaining cast and source-removal paths are open."
         }
       ]
     },
@@ -1688,22 +2525,28 @@
         {
           "name": "Infernal Legacy",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks all lineage grants at levels 1, 3 and 5, and Wisdom-based Hellish Rebuke with free-cast short/long rest behavior. Remaining cast and source-removal paths are open."
         },
         {
           "name": "Infernal Legacy",
           "level": 3,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending",
-          "spell": "Hellish Rebuke"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "spell": "Hellish Rebuke",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks all lineage grants at levels 1, 3 and 5, and Wisdom-based Hellish Rebuke with free-cast short/long rest behavior. Remaining cast and source-removal paths are open."
         },
         {
           "name": "Infernal Legacy",
           "level": 5,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending",
-          "spell": "Darkness"
+          "sourceReview": "official_rule_checked",
+          "runtimeReview": "partial_browser_coverage",
+          "spell": "Darkness",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Tiefling Traits",
+          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks all lineage grants at levels 1, 3 and 5, and Wisdom-based Hellish Rebuke with free-cast short/long rest behavior. Remaining cast and source-removal paths are open."
         }
       ]
     },
@@ -1717,31 +2560,36 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Alseid Weapon Training",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: weapon proficiency list"
         },
         {
           "name": "Light Hooves",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: Stealth proficiency"
         },
         {
           "name": "Quadruped",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: movement reminder"
         },
         {
           "name": "Woodfriend",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: forest reminder"
         }
       ]
     },
@@ -1755,19 +2603,22 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Cat's Claws",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: natural attack dice, type and proficiency"
         },
         {
           "name": "Hunter's Senses",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: both skill proficiencies"
         }
       ]
     },
@@ -1782,7 +2633,8 @@
           "name": "Malkin",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies Investigation proficiency; Charmed Curiosity newly implemented but not credited as tested."
         }
       ]
     },
@@ -1797,7 +2649,8 @@
           "name": "Pantheran",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies One With the Wilds skill selection, ownership, reload, progression and removal; Hunter's Charge remains open."
         }
       ]
     },
@@ -1811,49 +2664,57 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Hunger for Flesh",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; darakhulHungerAudit: daily record, starvation, self-healing and long-rest restriction, recovery meal, short-rest recovery, persistence; time, exceptional healing and food adjudication remain manual."
         },
         {
           "name": "Imperfect Undeath",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; darakhulHungerAudit: passive ability guidance present; targeting, resurrection and transformation remain manual."
         },
         {
           "name": "Powerful Jaw",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: bite dice, type and proficiency"
         },
         {
           "name": "Sunlight Sensitivity",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: attack and contextual Perception disadvantage"
         },
         {
           "name": "Undead Resilience",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: resistance flags and contextual save sources; diet and exhaustion remain open"
         },
         {
           "name": "Undead Vitality",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; tomeVitalityAudit: six-hour rest label, dormant Perception disadvantage, reload and long-rest cleanup."
         },
         {
           "name": "Heritage Subrace",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46321202387 (58dbef0), 54/54; tomeRequiredLineageAudit: exact printing, all catalog lineage options, reload, level-up and invalid-lineage readiness warning; source-specific size, speed, ability scores and import repair remain open."
         }
       ]
     },
@@ -1868,7 +2729,8 @@
           "name": "Derro Heritage",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; calculatingInsanityAudit: 2014 Charisma cantrip/bonus-action grant; legacy 2024 manual cast, uses and rest recovery."
         }
       ]
     },
@@ -1883,7 +2745,8 @@
           "name": "Dragonborn Heritage",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46307865231 (1d12b5e); tomeHeritageAudit tests bite action, level-based extra damage guidance, use restriction and long-rest recovery."
         }
       ]
     },
@@ -1898,7 +2761,8 @@
           "name": "Drow Heritage",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46307865231 (1d12b5e); tomeSpellsReactions tests critical poison bite damage at level 11, usage limit and short-rest recovery."
         }
       ]
     },
@@ -1913,7 +2777,8 @@
           "name": "Dwarf Heritage",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies HP-per-level parameter; actual HP calculation and fixed Wisdom bonus still need targeted evidence."
         }
       ]
     },
@@ -1928,7 +2793,8 @@
           "name": "Elf/Shadow Fey Heritage",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies Perception proficiency; blood-scent perception context remains open."
         }
       ]
     },
@@ -1943,7 +2809,8 @@
           "name": "Gnome Heritage",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46307865231 (1d12b5e); tomeSpellsReactions tests Magical Hunger temporary HP and nonstacking."
         }
       ]
     },
@@ -1958,7 +2825,8 @@
           "name": "Halfling Heritage",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; tomeFeyAudit: Ill Fortune action, confirmed miss damage formula and lineage isolation; attacker reroll remains manual."
         }
       ]
     },
@@ -1973,7 +2841,8 @@
           "name": "Human/Half-Elf Heritage",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; tomeProficiencyAudit: two skills and tool selection, reload, removal and base skill preservation; ability-score choice remains open."
         }
       ]
     },
@@ -1988,7 +2857,8 @@
           "name": "Kobold Heritage",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46307865231 (1d12b5e); tomeSpellsReactions tests Devious Bite damage; triggering attack advantage confirmed manually."
         }
       ]
     },
@@ -2003,7 +2873,8 @@
           "name": "Ravenfolk",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46307865231 (1d12b5e); tomeHeritageAudit tests bite attack and Dodge reaction guidance; surprise and timing confirmed manually."
         }
       ]
     },
@@ -2018,7 +2889,8 @@
           "name": "Tiefling Heritage",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46307865231 (1d12b5e); tomeSpellsReactions tests Necrotic Rebuke damage and rest recovery; target condition manual."
         }
       ]
     },
@@ -2033,7 +2905,8 @@
           "name": "Trollkin Heritage",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46307865231 (1d12b5e); tomeHeritageAudit tests Regenerative Bite attack and resource usage; target damage/healing manual."
         }
       ]
     },
@@ -2047,19 +2920,22 @@
           "name": "Superior Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Eldritch Resilience",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: spell-specific CON save source"
         },
         {
           "name": "Sunlight Sensitivity",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: attack and contextual Perception disadvantage"
         }
       ]
     },
@@ -2074,7 +2950,8 @@
           "name": "Far-Touched",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies charm/fear save advantage; spell grants newly implemented, alternative spell list remains open."
         }
       ]
     },
@@ -2089,7 +2966,8 @@
           "name": "Mutated",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies Athletics proficiency; weapons and mutation choice remain open."
         }
       ]
     },
@@ -2104,7 +2982,8 @@
           "name": "Uncorrupted",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies psychic resistance flag, Insight proficiency, insanity-save advantage source; contextual checks and initiative remain open."
         }
       ]
     },
@@ -2118,25 +2997,29 @@
           "name": "Superior Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Fey Ancestry",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; tomeFeyAudit: charmed save and cause-specific magical sleep protection including fight conditions; unspecified causes remain manual."
         },
         {
           "name": "Mind of Steel",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: INT/WIS/CHA spell save sources"
         },
         {
           "name": "Sunlight Sensitivity",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: attack and contextual Perception disadvantage"
         }
       ]
     },
@@ -2151,7 +3034,8 @@
           "name": "Delver",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; tomeProficiencyAudit and tomeMartialAudit: skill, tool, martial proficiency, light armor and persistence/removal; insect communication and ability-score choice remain open."
         }
       ]
     },
@@ -2166,7 +3050,8 @@
           "name": "Fever-Bit",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies necrotic resistance flag, death-save advantage source and fear-save advantage source; disease immunity remains open."
         }
       ]
     },
@@ -2181,7 +3066,8 @@
           "name": "Purified",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies two Born Leader proficiencies and ownership across level progression/removal; innate spells newly implemented."
         }
       ]
     },
@@ -2195,31 +3081,36 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Hardy",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: poison resistance and saving throw source"
         },
         {
           "name": "Spines",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46303840008 (ed26eb0); tomeActiveAudit verifies 1d4 damage result; timing and grapple target confirmation remain manual."
         },
         {
           "name": "Keen Senses",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; tomeVitalityAudit: Perception proficiency on creation, reload and leveling."
         },
         {
           "name": "Digger",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: 20 ft burrow and grapple stop"
         }
       ]
     },
@@ -2233,25 +3124,29 @@
           "name": "Construct Resilience",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: poisoned save source only; disease handling remains open"
         },
         {
           "name": "Construct Vitality",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; tomeVitalityAudit: six-hour rest label, dormant Perception disadvantage, reload and long-rest cleanup."
         },
         {
           "name": "Living Construct",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; darakhulHungerAudit: passive guidance; construct-targeting, soul gem and resurrection adjudication remain manual."
         },
         {
           "name": "Race Chassis",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46321202387 (58dbef0), 54/54; tomeRequiredLineageAudit: exact printing, all catalog lineage options, reload, level-up and invalid-lineage readiness warning; source-specific size, speed, ability scores and import repair remain open."
         }
       ]
     },
@@ -2266,7 +3161,8 @@
           "name": "Dwarf Chassis",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; tomeMartialAudit: two martial choices, light/medium armor and persistence/removal; Always Armed not covered by this run. GitHub Actions 46320078131 (b96bed6), 54/54; gearAlwaysArmedAudit verifies individual eligible weapon integration, two arm assignments, reload, concealment context, short-rest retention and voluntary removal; forced disarm and hand occupancy remain manual."
         }
       ]
     },
@@ -2281,7 +3177,8 @@
           "name": "Gnome Chassis",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46307865231 (1d12b5e); tomeHeritageAudit tests chosen magic save ability, persistence/removal, HP threshold, temporary HP and short-rest recharge."
         }
       ]
     },
@@ -2296,7 +3193,8 @@
           "name": "Human Chassis",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; gearAcumenAudit: skill and tool choices, expertise, reload, invalid reaction rejection, confirmed roll correction and short-rest recharge."
         }
       ]
     },
@@ -2311,7 +3209,8 @@
           "name": "Kobold Chassis",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46307865231 (1d12b5e); tomeHeritageAudit tests bonus-action Help guidance; Resourceful remains open."
         }
       ]
     },
@@ -2325,25 +3224,29 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Natural Attacks",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: horn dice, type and proficiency"
         },
         {
           "name": "Charge",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46303840008 (ed26eb0); tomeActiveAudit verifies damage, push distance, manual turn restriction, resource cap and rest recovery."
         },
         {
           "name": "Labyrinth Sense",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; tomeVitalityAudit: navigation guidance in calculated speed panel; actual navigation remains manual."
         }
       ]
     },
@@ -2358,7 +3261,8 @@
           "name": "Bhain Kwai",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46303840008 (ed26eb0); tomeActiveAudit verifies carrying capacity, swim speed and no automatic amphibious breathing; terrain is guidance."
         }
       ]
     },
@@ -2373,7 +3277,8 @@
           "name": "Boghaid",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46303840008 (ed26eb0); tomeActiveAudit verifies Performance proficiency and cold damage save source; instrument selection newly implemented but not yet tested."
         }
       ]
     },
@@ -2387,25 +3292,29 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Fungoid Form",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: poison save source only"
         },
         {
           "name": "Hardy Survivor",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: Survival proficiency"
         },
         {
           "name": "Subrace",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46321202387 (58dbef0), 54/54; tomeRequiredLineageAudit: exact printing, all catalog lineage options, reload, level-up and invalid-lineage readiness warning; source-specific size, speed, ability scores and import repair remain open."
         }
       ]
     },
@@ -2420,7 +3329,8 @@
           "name": "Acid Cap",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies Athletics proficiency, acid resistance flag, level-scaled reaction damage and short/long-rest resource behavior; target effects remain manual."
         }
       ]
     },
@@ -2435,7 +3345,8 @@
           "name": "Favored",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies Persuasion proficiency; spells newly implemented and Restful Spores remains open. GitHub Actions 46321202387 (58dbef0); tomeRequiredLineageAudit covers context-gated camouflage and self-rest healing/recharge; environment, elapsed time and ally benefits remain manual."
         }
       ]
     },
@@ -2450,7 +3361,8 @@
           "name": "Morel",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies Stealth proficiency; camouflage remains open. GitHub Actions 46321202387 (58dbef0); tomeRequiredLineageAudit covers context-gated camouflage and self-rest healing/recharge; environment, elapsed time and ally benefits remain manual."
         }
       ]
     },
@@ -2464,25 +3376,29 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "A Friend to Death",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies necrotic resistance flag."
         },
         {
           "name": "Keeper of Secrets",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies source-owned skill selection, removal, JSON reload and level progression, and planar Arcana advantage without ordinary Arcana advantage."
         },
         {
           "name": "Carrier of Rot",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46303840008 (ed26eb0); tomeActiveAudit verifies damage scaling, CON DC, ongoing damage, resource consumption and short rest recovery; target effects and duration manual."
         }
       ]
     },
@@ -2503,13 +3419,15 @@
           "name": "Changeling Instincts",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies two skill choices and ownership/reload/level/removal."
         },
         {
           "name": "Shape-Shifter",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46310945448 (ebbc453); revisedTransformAudit: Shape changes, Charisma check (not save) advantage, rest persistence, and restoration without score changes."
         }
       ]
     },
@@ -2523,25 +3441,29 @@
           "name": "Dual Mind",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies WIS/CHA save advantage but no INT advantage."
         },
         {
           "name": "Mental Discipline",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies psychic resistance flag across build and reload/level."
         },
         {
           "name": "Mind Link",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies level-scaled displayed range; reply channel remains manual."
         },
         {
           "name": "Severed from Dreams",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46310945448 (ebbc453); revisedTransformAudit: Skill selection after long rest, ownership, one choice per rest, short-rest persistence, and removal at next long rest; Dream targeting is not automated."
         }
       ]
     },
@@ -2555,31 +3477,36 @@
           "name": "Darkvision 60 ft",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Fey Ancestry",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; khoravarGiftAudit: advantage for charmed but not frightened saves."
         },
         {
           "name": "Fey Gift",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; khoravarGiftAudit: Friends default, long-rest-gated replacement, reload and short-rest rejection."
         },
         {
           "name": "Lethargy Resilience",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46310945448 (ebbc453); revisedTransformAudit: Random 1d4 long-rest cooldown, short-rest preservation, and restoration; player confirms failed save."
         },
         {
           "name": "Skill Versatility",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; khoravarSkillAudit: initial skill, long-rest replacement by tool, reload, preserved base proficiencies and lockout."
         }
       ]
     },
@@ -2593,19 +3520,22 @@
           "name": "Bestial Instincts",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies choice and skill ownership/reload/level/removal."
         },
         {
           "name": "Darkvision 60 ft",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Shifting",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46310945448 (ebbc453); revisedTransformAudit: Proficiency-based uses, base temporary HP, timed form, reload, expiry and rest recovery in the previous implementation; lineage extensions await CI."
         }
       ]
     },
@@ -2620,7 +3550,8 @@
           "name": "Beasthide",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; revisedTransformAudit: additional temporary HP, +1 AC, reload, expiration and rest recovery; primary source comparison outstanding."
         }
       ]
     },
@@ -2635,7 +3566,8 @@
           "name": "Longtooth",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; revisedTransformAudit: bite damage, attack modifier, temporary HP, reload/expiration and recharge; primary source comparison outstanding."
         }
       ]
     },
@@ -2650,7 +3582,8 @@
           "name": "Swiftstride",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; revisedTransformAudit: speed increase, reload/expiration and recharge; movement reaction manual and primary source comparison outstanding."
         }
       ]
     },
@@ -2665,7 +3598,8 @@
           "name": "Wildhunt",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46310945448 (ebbc453); revisedTransformAudit: Wisdom-check advantage while shifted; attacker distance restriction remains manual."
         }
       ]
     },
@@ -2679,31 +3613,36 @@
           "name": "Construct Resilience",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies poison resistance and poisoned-save context."
         },
         {
           "name": "Integrated Protection",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47); revisedDefenseAudit +1 AC; warforgedProtectionAudit forced/voluntary removal predicate and death; full gear enforcement remains manual."
         },
         {
           "name": "Sentry’s Rest",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47); revisedTransformAudit six-hour rest and warforgedProtectionAudit cause-specific magical sleep protection, fight rejection."
         },
         {
           "name": "Specialized Design",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies skill ownership, reload/level, removal, and tool proficiency display."
         },
         {
           "name": "Tireless",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; warforgedProtectionAudit: specific exhaustion causes, other causes allowed, fight rejection and Ranger action isolation."
         }
       ]
     },
@@ -2724,31 +3663,36 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Spider Climb",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46325228041 (1dadce7), 54/54; ravenloftMovementAudit: climb speed equals current speed, Longstrider scaling and level-3 hands-free movement guidance; primary source verification outstanding."
         },
         {
           "name": "Trace of Undeath",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46321202387 (58dbef0), 54/54; revisedDefenseAudit: necrotic resistance at creation, reload and level-up; cross-checked with https://dungeonsanddragonsfan.com/new-species-ravenloft-the-horrors-within/; primary source and release clearance remain open."
         },
         {
           "name": "Vampiric Bite",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46328632701 (3da0905), 54/54 including test:character-reference on first attempt; ravenloftBite audit: attack damage and ability, eligible-target confirmation, healing, bonus consumption on checks not saves, isolation and long-rest recharge; target defenses and one-minute expiry manual; primary sourcebook verification outstanding."
         },
         {
           "name": "Damage resistances",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies recorded damage resistance flag across build and reload/level; source rules and damage application remain open."
         }
       ]
     },
@@ -2762,31 +3706,36 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Gliding Wings",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46329794658 (14a0ea7), 54/54; browser regression audits: fall distance calculation and eligibility; table adjudication and primary source verification outstanding."
         },
         {
           "name": "Natural Weaponry",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46329794658 (14a0ea7), 54/54; browser regression audits: Shove DC and natural-form availability; table adjudication and primary source verification outstanding."
         },
         {
           "name": "Visage",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46329794658 (14a0ea7), 54/54; browser regression audits: form persistence and unchanged size and scores; table adjudication and primary source verification outstanding."
         },
         {
           "name": "Draconic Flight",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46329794658 (14a0ea7), 54/54; browser regression audits: level gate, scaling, expiration, rest recovery and form restrictions; table adjudication and primary source verification outstanding."
         }
       ]
     },
@@ -2800,19 +3749,22 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Eredar Lineage",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46332712991 (b89477b), 54/54 including character-reference: Draenei lineage selection, resistance, level-gated spell grants, free casting resources, casting ability, Heroic Presence and short-rest recovery; primary source verification outstanding."
         },
         {
           "name": "Heroic Presence",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46332712991 (b89477b), 54/54 including character-reference: Draenei lineage selection, resistance, level-gated spell grants, free casting resources, casting ability, Heroic Presence and short-rest recovery; primary source verification outstanding."
         }
       ]
     },
@@ -2827,7 +3779,8 @@
           "name": "Draenei",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46332712991 (b89477b), 54/54 including character-reference: Draenei lineage selection, resistance, level-gated spell grants, free casting resources, casting ability, Heroic Presence and short-rest recovery; primary source verification outstanding."
         }
       ]
     },
@@ -2842,7 +3795,8 @@
           "name": "Krokul",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46332712991 (b89477b), 54/54 including character-reference: Draenei lineage selection, resistance, level-gated spell grants, free casting resources, casting ability, Heroic Presence and short-rest recovery; primary source verification outstanding."
         }
       ]
     },
@@ -2857,7 +3811,8 @@
           "name": "Lightforged",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46332712991 (b89477b), 54/54 including character-reference: Draenei lineage selection, resistance, level-gated spell grants, free casting resources, casting ability, Heroic Presence and short-rest recovery; primary source verification outstanding."
         }
       ]
     },
@@ -2872,7 +3827,8 @@
           "name": "Man’ari",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46332712991 (b89477b), 54/54 including character-reference: Draenei lineage selection, resistance, level-gated spell grants, free casting resources, casting ability, Heroic Presence and short-rest recovery; primary source verification outstanding."
         }
       ]
     },
@@ -2893,37 +3849,43 @@
           "name": "Azerite Surge",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46330759990 (87db882), 54/54 including character-reference: level-scaled dice, DC, resource cap and rest recharge; cone and target effects manual; primary source verification outstanding."
         },
         {
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Earthen Resilience",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46330759990 (87db882), 54/54 including character-reference: poison resistance and contextual Poisoned save advantage; primary source verification outstanding."
         },
         {
           "name": "Ingest Minerals",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46330759990 (87db882), 54/54 including character-reference: malnutrition-only exhaustion protection; primary source verification outstanding."
         },
         {
           "name": "Quiet Contemplation",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46330759990 (87db882), 54/54 including character-reference: extra HP per Hit Die spent via short-rest healing helper; primary source verification outstanding."
         },
         {
           "name": "Damage resistances",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies recorded damage resistance flag across build and reload/level; source rules and damage application remain open."
         }
       ]
     },
@@ -2958,7 +3920,8 @@
           "name": "Damage resistances",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies recorded damage resistance flag across build and reload/level; source rules and damage application remain open."
         }
       ]
     },
@@ -2972,37 +3935,43 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Deathly Endurance",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46330759990 (87db882), 54/54 including character-reference: necrotic resistance; primary source verification outstanding."
         },
         {
           "name": "Everlasting",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46330759990 (87db882), 54/54 including character-reference: four-hour long rest, cause-specific exhaustion and magical sleep immunity; primary source verification outstanding."
         },
         {
           "name": "Touch of the Grave",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46330759990 (87db882), 54/54 including character-reference: proficiency-scaled extra damage, validated actual-damage healing, persistence and recharge; target damage manual; primary source verification outstanding."
         },
         {
           "name": "Will of the Forsaken",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46330759990 (87db882), 54/54 including character-reference: contextual Charmed and Frightened save advantage; primary source verification outstanding."
         },
         {
           "name": "Damage resistances",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies recorded damage resistance flag across build and reload/level; source rules and damage application remain open."
         }
       ]
     },
@@ -3023,25 +3992,29 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Fey Ancestry",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: contextual Charmed save advantage. Primary source and exhaustive picker/import verification outstanding."
         },
         {
           "name": "Fury of the Small",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: resource consumption, once-per-turn lockout, explicit reset and long-rest recovery; damage eligibility manual. Primary source and exhaustive picker/import verification outstanding."
         },
         {
           "name": "Nimble Escape",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: bonus-action choice and confirmation; movement and hiding manual. Primary source and exhaustive picker/import verification outstanding."
         }
       ]
     },
@@ -3055,19 +4028,22 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Gift of the World Tree",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: Nature and Survival proficiency. Primary source and exhaustive picker/import verification outstanding."
         },
         {
           "name": "Haranir Magic",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: level 1/3/5 spell grants. Primary source and exhaustive picker/import verification outstanding."
         }
       ]
     },
@@ -3081,13 +4057,15 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Eerie Token",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46328632701 (3da0905), 54/54 including test:character-reference on first attempt; Hexblood audit: independent spell grants and resources, token creation, persistence, messaging, viewing, destruction, incapacitation and long-rest recovery; range and elapsed game time manual; primary sourcebook verification outstanding."
         }
       ]
     },
@@ -3115,25 +4093,29 @@
           "name": "Shape Self",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46329794658 (14a0ea7), 54/54; browser regression audits: form transition, save/load and unchanged scores/size; table adjudication and primary source verification outstanding."
         },
         {
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Delightful Imitator",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46329794658 (14a0ea7), 54/54; browser regression audits: skill choice, proficiency and removal; table adjudication and primary source verification outstanding."
         },
         {
           "name": "Unpredictable Movement",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46329794658 (14a0ea7), 54/54; browser regression audits: half-speed initiative movement and disadvantage exclusion; table adjudication and primary source verification outstanding."
         }
       ]
     },
@@ -3147,25 +4129,29 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Feral Pounce",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46325228041 (1dadce7), 54/54; ravenloftMovementAudit: slashing unarmed strike, species isolation, saved once-per-turn lockout and explicit next-turn reset; Shove resolution manual; primary source verification outstanding."
         },
         {
           "name": "Howl",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46325228041 (1dadce7), 54/54; ravenloftMovementAudit: Constitution and proficiency based DC, resource maximum and short/long rest recovery; targets and saving throws manual; primary source verification outstanding."
         },
         {
           "name": "Werewolf Instincts",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46322353502 (daa0776); ravenloftKnowledgeAudit: eligible skill selection, reload, leveling and removal; primary source review outstanding."
         }
       ]
     },
@@ -3179,37 +4165,43 @@
           "name": "Built for Success",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: d4 action and resource consumption. Primary source and exhaustive picker/import verification outstanding."
         },
         {
           "name": "Emergency Fail-Safe",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: Bloodied reaction, hit die spending, healing and short-rest recovery; trigger confirmation manual. Primary source and exhaustive picker/import verification outstanding."
         },
         {
           "name": "Mechanical Nature",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: poison resistance, contextual saves and cause-specific exhaustion protection. Primary source and exhaustive picker/import verification outstanding."
         },
         {
           "name": "Sentry's Rest",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: six-hour rest calculation; rest activity manual. Primary source and exhaustive picker/import verification outstanding."
         },
         {
           "name": "Specialized Design",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: two tool choices and saved proficiency display. Primary source and exhaustive picker/import verification outstanding."
         },
         {
           "name": "Damage resistances",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies recorded damage resistance flag across build and reload/level; source rules and damage application remain open."
         }
       ]
     },
@@ -3230,25 +4222,29 @@
           "name": "Bouncy",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: fall damage halving and species isolation; fall cause manual. Primary source and exhaustive picker/import verification outstanding."
         },
         {
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Inner Peace",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: extra short-rest healing per die. Primary source and exhaustive picker/import verification outstanding."
         },
         {
           "name": "Quaking Palm",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: eligible-hit confirmation and opportunity attack restriction guidance; target tracking manual. Primary source and exhaustive picker/import verification outstanding."
         }
       ]
     },
@@ -3262,25 +4258,29 @@
           "name": "Escaped Death",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46322353502 (daa0776); ravenloftKnowledgeAudit: death save advantage, ordinary save exclusion and non-Reborn isolation; primary source review outstanding."
         },
         {
           "name": "Everlasting",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46327660550 (e189417), 54/54; ravenloftEverlastingAudit verifies four-hour long-rest display, cause-specific exhaustion and magical sleep protections, encounter rejection, saved character leveling and nonmatching species isolation; elapsed game time and primary source review remain outstanding."
         },
         {
           "name": "Knowledge from a Past Life",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46322353502 (daa0776); ravenloftKnowledgeAudit: skill selection, reload, leveling, removal, failed-check confirmation, d6 bonus and proficiency-based long-rest resource; primary source review outstanding."
         },
         {
           "name": "Strange Endurance",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46328632701 (3da0905), 54/54 including test:character-reference on first attempt; Reborn endurance audit: eligible resistance choice, readiness, persistence, change/removal, independent resistance and species isolation; primary sourcebook verification outstanding."
         }
       ]
     },
@@ -3294,25 +4294,29 @@
           "name": "Cold Fire Magic",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46329794658 (14a0ea7), 54/54; browser regression audits: level-based spell grants, separate resources, chosen casting ability, cold blade damage, concentration and rest cleanup; table adjudication and primary source verification outstanding."
         },
         {
           "name": "Cold Resistance",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; revisedDefenseAudit: cold resistance on creation, reload and level-up; source review outstanding."
         },
         {
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Damage resistances",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies recorded damage resistance flag across build and reload/level; source rules and damage application remain open."
         }
       ]
     },
@@ -3326,25 +4330,29 @@
           "name": "Horns",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: piercing natural strike and Strength modifier. Primary source and exhaustive picker/import verification outstanding."
         },
         {
           "name": "Goring Rush",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: Dash and movement confirmation, bonus-action unarmed strike guidance. Primary source and exhaustive picker/import verification outstanding."
         },
         {
           "name": "Hammering Horns",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: push distance and save guidance; target resolution manual. Primary source and exhaustive picker/import verification outstanding."
         },
         {
           "name": "Tauren Lineage",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: all three lineage choices, Taunka AC/resistance, Mulgore DC, Highmountain action; targets manual. Primary source and exhaustive picker/import verification outstanding."
         }
       ]
     },
@@ -3358,25 +4366,29 @@
           "name": "Bloodied Frenzy",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: conditional attack advantage. Primary source and exhaustive picker/import verification outstanding."
         },
         {
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Troll Healing",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: maximum Hit Die healing. Primary source and exhaustive picker/import verification outstanding."
         },
         {
           "name": "Troll Lineage",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: Amani hit die recovery, Darkspear terrain guidance, Zandalari inspiration resolution; terrain and turn confirmation manual. Primary source and exhaustive picker/import verification outstanding."
         }
       ]
     },
@@ -3390,31 +4402,36 @@
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Fire Resistance",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; revisedDefenseAudit: fire resistance on creation, reload and level-up; source review outstanding."
         },
         {
           "name": "Nose for Trouble",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: first incoming damage reduction, initiative reset, one-use consumption. Primary source and exhaustive picker/import verification outstanding."
         },
         {
           "name": "Vulpera Nimbleness",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: movement rule visible; path and creature size manual. Primary source and exhaustive picker/import verification outstanding."
         },
         {
           "name": "Damage resistances",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies recorded damage resistance flag across build and reload/level; source rules and damage application remain open."
         }
       ]
     },
@@ -3428,21 +4445,185 @@
           "name": "Darkflight",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: transformation, temporary HP, movement, resistance, persistence, reversion and rest recovery. Primary source and exhaustive picker/import verification outstanding."
         },
         {
           "name": "Darkvision",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Instinctual Shift",
           "level": 1,
           "sourceReview": "catalog_inventory",
-          "runtimeReview": "pending"
+          "runtimeReview": "partial_browser_coverage",
+          "evidence": "GitHub Actions 46334178358 (cc92a4a), 54/54 after one map-test retry; character-reference passed first attempt, wowFinalSpeciesAudit: initiative trigger and activation. Primary source and exhaustive picker/import verification outstanding."
+        }
+      ]
+    },
+    {
+      "edition": "2014",
+      "species": "Human",
+      "lineage": "Mark of Finding",
+      "source": "erlw",
+      "traits": [
+        {
+          "name": "Mark of Finding",
+          "level": 1,
+          "sourceReview": "catalog_inventory",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Finding variant; primary source/distribution clearance open",
+          "evidence": "GitHub Actions 46287239561 (59ccc53), character-reference.cjs moreLegacyMarks: replacement ability scores/traits, languages, innate spell grants, level gates, resource recovery, representative pool eligibility and Sentinel reaction. Actual target effects, full source coverage and imports remain open."
+        }
+      ]
+    },
+    {
+      "edition": "2014",
+      "species": "Half-Orc",
+      "lineage": "Mark of Finding",
+      "source": "erlw",
+      "traits": [
+        {
+          "name": "Mark of Finding",
+          "level": 1,
+          "sourceReview": "catalog_inventory",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Finding variant; primary source/distribution clearance open",
+          "evidence": "GitHub Actions 46287239561 (59ccc53), character-reference.cjs moreLegacyMarks: replacement ability scores/traits, languages, innate spell grants, level gates, resource recovery, representative pool eligibility and Sentinel reaction. Actual target effects, full source coverage and imports remain open."
+        }
+      ]
+    },
+    {
+      "edition": "2014",
+      "species": "Human",
+      "lineage": "Mark of Sentinel",
+      "source": "erlw",
+      "traits": [
+        {
+          "name": "Mark of Sentinel",
+          "level": 1,
+          "sourceReview": "catalog_inventory",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Sentinel variant; primary source/distribution clearance open",
+          "evidence": "GitHub Actions 46287239561 (59ccc53), character-reference.cjs moreLegacyMarks: replacement ability scores/traits, languages, innate spell grants, level gates, resource recovery, representative pool eligibility and Sentinel reaction. Actual target effects, full source coverage and imports remain open."
+        }
+      ]
+    },
+    {
+      "edition": "2014",
+      "species": "Half-Elf",
+      "lineage": "Mark of Storm",
+      "source": "erlw",
+      "traits": [
+        {
+          "name": "Mark of Storm",
+          "level": 1,
+          "sourceReview": "catalog_inventory",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Storm variant; primary source/distribution clearance open",
+          "evidence": "GitHub Actions 46287239561 (59ccc53), character-reference.cjs moreLegacyMarks: replacement ability scores/traits, languages, innate spell grants, level gates, resource recovery, representative pool eligibility and Sentinel reaction. Actual target effects, full source coverage and imports remain open."
+        }
+      ]
+    },
+    {
+      "edition": "2014",
+      "species": "Half-Elf",
+      "lineage": "Mark of Detection",
+      "source": "erlw",
+      "traits": [
+        {
+          "name": "Mark of Detection",
+          "level": 1,
+          "sourceReview": "catalog_inventory",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Detection variant; community reference cross-check; primary source/distribution clearance open",
+          "evidence": "GitHub Actions 46289693865 (4eb2c16), character-reference.cjs: finalLegacyMarks: casting ability, independent free use and rest, chosen ASI, representative expanded class spell, Detection level gate and Wisdom/materials, Making tool and concentration exception, Handling target note and Passage speed. Complete source and full import/cast workflows remain open."
+        }
+      ]
+    },
+    {
+      "edition": "2014",
+      "species": "Human",
+      "lineage": "Mark of Handling",
+      "source": "erlw",
+      "traits": [
+        {
+          "name": "Mark of Handling",
+          "level": 1,
+          "sourceReview": "catalog_inventory",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Handling variant; community reference cross-check; primary source/distribution clearance open",
+          "evidence": "GitHub Actions 46289693865 (4eb2c16), character-reference.cjs: finalLegacyMarks: casting ability, independent free use and rest, chosen ASI, representative expanded class spell, Detection level gate and Wisdom/materials, Making tool and concentration exception, Handling target note and Passage speed. Complete source and full import/cast workflows remain open."
+        }
+      ]
+    },
+    {
+      "edition": "2014",
+      "species": "Human",
+      "lineage": "Mark of Making",
+      "source": "erlw",
+      "traits": [
+        {
+          "name": "Mark of Making",
+          "level": 1,
+          "sourceReview": "catalog_inventory",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Making variant; community reference cross-check; primary source/distribution clearance open",
+          "evidence": "GitHub Actions 46289693865 (4eb2c16), character-reference.cjs: finalLegacyMarks: casting ability, independent free use and rest, chosen ASI, representative expanded class spell, Detection level gate and Wisdom/materials, Making tool and concentration exception, Handling target note and Passage speed. Complete source and full import/cast workflows remain open."
+        }
+      ]
+    },
+    {
+      "edition": "2014",
+      "species": "Human",
+      "lineage": "Mark of Passage",
+      "source": "erlw",
+      "traits": [
+        {
+          "name": "Mark of Passage",
+          "level": 1,
+          "sourceReview": "catalog_inventory",
+          "runtimeReview": "partial_browser_coverage",
+          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Passage variant; community reference cross-check; primary source/distribution clearance open",
+          "evidence": "GitHub Actions 46289693865 (4eb2c16), character-reference.cjs: finalLegacyMarks: casting ability, independent free use and rest, chosen ASI, representative expanded class spell, Detection level gate and Wisdom/materials, Making tool and concentration exception, Handling target note and Passage speed. Complete source and full import/cast workflows remain open."
         }
       ]
     }
-  ]
+  ],
+  "closeout": {
+    "status": "open",
+    "remaining": [
+      "Reconcile legacy and supplemental printings against edition-specific primary rules and confirm distribution clearance where required.",
+      "Verify source-qualified selection across legacy and supplemental book printings as complete source-backed records become available. Verify import formats that do not supply an explicit printing.",
+      "Verify every trait in the saved-sheet and picker matrix, including level changes, migration and imports."
+    ],
+    "runtimeMilestone": "404/404 traits with partial browser coverage; not complete rules certification.",
+    "runtimeEvidence": "GitHub Actions 46334178358, 54/54; map retry."
+  },
+  "buildMatrix": {
+    "builds": 2960,
+    "editions": [
+      "2014",
+      "2024"
+    ],
+    "classes": [
+      "Fighter",
+      "Wizard"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      9,
+      17,
+      20
+    ],
+    "scope": "Every registered, non-pending species and lineage. Build identity, numeric sheet stats, level gates, JSON reload, and short and long rests. Individual trait mechanics are tracked separately."
+  },
+  "printingCoverage": "A same-name homebrew edition and PHB species can coexist. Companion App source identifiers select a registered printing. The Lorwyn Elf entry remains reference-only while its mechanics are incomplete. The Elemental Evil and Multiverse Genasi appear under both book names in Compendium search. Companion App imports can select either by source."
 }

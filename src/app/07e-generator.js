@@ -20,7 +20,16 @@ function generateCharacter(o) {
   const lv = clamp(o.level, 1, 20), C = classData(ed, cls), RB = PC_RACES[ed][race];
   // a separate rng for the subrace, so older characters re-level to the same results
   let sub = o.sub === "none" ? null : o.sub || (race === "Dragonborn" && o.ancestry) || null;
-  if (o.sub !== "none" && !sub && RB && RB.subs) sub = makeRng("sub", o.seed).pick(o.campaign ? campaignLineageChoices(ed, race) : Object.keys(RB.subs));
+  if (o.sub !== "none" && !sub && RB && RB.subs) {
+    // Preserve the ordinary Half-Elf/Half-Orc when older callers omit lineage.
+    // Explicit selection can use the Eberron alternatives; the random default must not silently apply them.
+    if(!(ed==="2014"&&["Half-Elf","Half-Orc"].includes(race))){
+      const offered=o.campaign?campaignLineageChoices(ed,race):Object.keys(RB.subs);
+      // Dragonmark variants require an explicit selection; preserve the pre-Eberron Human RNG pool.
+      const ordinary=ed==="2014"&&race==="Human"?offered.filter(name=>RB.subs[name]?.src!=="erlw"):offered;
+      sub=ordinary.length?makeRng("sub",o.seed).pick(ordinary):null;
+    }
+  }
   if (sub && !(RB?.subs && Object.hasOwn(RB.subs,sub))) sub = null;
   const R = raceInfo(ed, race, sub);
   const anc = race === "Dragonborn" ? (sub || (Object.hasOwn(DRAGON_ANCESTRY,o.ancestry)?o.ancestry:r.pick(Object.keys(DRAGON_ANCESTRY)))) : null;
@@ -56,6 +65,11 @@ function generateCharacter(o) {
   else {
     Object.entries(R.asi).forEach(([a, v]) => sc[a] += v);
     if (R.plus1) order.filter(a => R.plus1Any || a !== "cha").slice(0, R.plus1).forEach(a => sc[a] += 1);
+    const fixedMark=legacyMarkPlus1(ed,race,sub);
+    if(fixedMark){
+      const chosen=o.custom?.markPlus1;
+      sc[AB.includes(chosen)&&chosen!==fixedMark?chosen:order.find(a=>a!==fixedMark)]++;
+    }
   }
   const asiLv = (C.asi || [4, 8, 12, 16, 19]).filter(x => x <= lv);
   // Ability Score Improvements from other classes' levels go to that class's main abilities
@@ -69,10 +83,11 @@ function generateCharacter(o) {
     for (const a of C.pri) { while (pts > 0 && sc[a] < 20) { sc[a]++; pts--; } if (!pts) break; }
   }
   // feats added outside level-ups (Feats tab / sheet): { n: name, l: level added, a: ability raised by 1, max }
-  const bonusFeats = (o.bonusFeats || []).filter(b => b && b.n);
+  const bonusFeats = (o.bonusFeats || []).filter(b => b && b.n && (b.source!=="humanSpecies"||humanSpeciesFeatEligible(ed,race,sub)));
   // 2024: the background's Origin feat
-  const BGI = bgInfo(ed, bg), bgFeat = ed === "2024" && BGI && BGI.feat ? BGI.feat : "";
+  const BGI = bgInfo(ed, bg), bgFeat = ed === "2024" && BGI ? backgroundChosenFeat({ed,bg,choices:o.backgroundChoices}) || BGI.feat : "";
   const bgGold50 = ed === "2024" && BGI && !BGI.hb && Boolean(o.bgGold50 || o.custom?.bgGold50);
+  const selectedKitOrigin=!bgGold50&&backgroundKitOrigin(ed,bg),deferBgKit=!!(BGI?.deferStartingEquipment||selectedKitOrigin);
   bonusFeats.forEach(b => { if (AB.includes(b.a)) sc[b.a] = Math.max(sc[b.a], Math.min(b.max || 20, sc[b.a] + 1)); });
   // homebrew effects (see hbEffects); ability scores first, since everything else reads them
   const fx = hbEffects(ed,race,sub,bg,cls,subclass,lv,[...asiLv.map(L=>asiPicks[L]).filter(pk=>pk&&pk.feat).map(pk=>pk.feat),...bonusFeats.map(b=>b.n),...(bgFeat?[bgFeat]:[])],subclassPrints[cls]);
@@ -92,9 +107,33 @@ function generateCharacter(o) {
     const chosen = []; while (chosen.length < n && opts.length) { const i = r.chance(.7) ? 0 : r.int(0, opts.length - 1); chosen.push(opts.splice(i, 1)[0]); }
     chosen.forEach(s => profSk.add(s));
   };
-  if (o.custom && o.custom.skills) o.custom.skills.forEach(s => profSk.add(s));
+  const humanSkill=humanSpeciesSkillEligible(ed,race,sub),halfElfSkills=legacyHalfElfSkillsEligible(ed,race,sub);
+  let speciesBonusSkill=humanSkill&&ALL_SKILLS.includes(o.speciesBonusSkill)?o.speciesBonusSkill:"";
+  let halfElfSkillChoices=halfElfSkills&&Array.isArray(o.halfElfSkillChoices)?[...new Set(o.halfElfSkillChoices.filter(s=>ALL_SKILLS.includes(s)))].slice(0,2):[];
+  // Don't infer ownership retroactively from older/imported saved proficiency lists.
+  const startingLocked=new Set(profSk);
+  if (o.custom && o.custom.skills) {
+    const picked=[...new Set(o.custom.skills.filter(s=>ALL_SKILLS.includes(s)&&!profSk.has(s)))];
+    picked.forEach(s => profSk.add(s));
+    if(humanSkill&&!speciesBonusSkill&&picked.length>C.skills[1]){
+      const classPicks=picked.filter(s=>C.skills[0].includes(s)).slice(0,C.skills[1]);
+      if(classPicks.length===C.skills[1])speciesBonusSkill=picked.find(s=>!classPicks.includes(s))||"";
+    }
+    if(halfElfSkills&&!o.keepSkills&&!halfElfSkillChoices.length&&picked.length===C.skills[1]+2){
+      const classPicks=picked.filter(s=>C.skills[0].includes(s)).slice(0,C.skills[1]);
+      if(classPicks.length===C.skills[1])halfElfSkillChoices=picked.filter(s=>!classPicks.includes(s));
+    }
+  }
   else if (o.keepSkills) o.keepSkills.forEach(s => { if (SKILLS[s]) profSk.add(s); });
-  else { pickSkills(C.skills[0], C.skills[1]); if (R.extraSkills) pickSkills(ALL_SKILLS, R.extraSkills); }
+  else {
+    pickSkills(C.skills[0], C.skills[1]);
+    if(R.extraSkills){const before=new Set(profSk);pickSkills(ALL_SKILLS,R.extraSkills);
+      if(humanSkill)speciesBonusSkill=[...profSk].find(s=>!before.has(s))||"";
+      if(halfElfSkills)halfElfSkillChoices=[...profSk].filter(s=>!before.has(s));
+    }
+  }
+  if(speciesBonusSkill&&!profSk.has(speciesBonusSkill))speciesBonusSkill="";
+  halfElfSkillChoices=halfElfSkillChoices.filter(s=>profSk.has(s)&&!startingLocked.has(s));
   // Skilled (an Origin feat): three more skills, picked with their own dice so other rolls stay the same
   const skilled = !bgFeat || bgFeat !== "Skilled" ? [] : o.keepSkilled ? o.keepSkilled.filter(x => SKILLS[x]) : makeRng("skilled", o.seed).shuffle(ALL_SKILLS.filter(x => !profSk.has(x))).sort((a, b) => m[SKILLS[b]] - m[SKILLS[a]]).slice(0, 3);
   skilled.forEach(x => profSk.add(x));
@@ -173,6 +212,7 @@ function generateCharacter(o) {
   const baseSaves=new Set(saves);
   hp += SB.hp; subAddSaves(saves, SB); const subSaveGrants=saves.filter(a=>!baseSaves.has(a)); if (SB.ac) [ac, acSrc] = SB.ac;
   ac += hbAc; acSrc += hbAcTxt;
+  if(revisedEberronSpecies({ed,race,sub},"warforged")){ac+=1;acSrc+=" + 1 Integrated Protection";}
   skillVals.forEach(s => s.v += athleteBonus(SB, s, prof));
   if (HB_BG[bg] && HB_DESC[`${bg} background`]) feats.push({ l: 1, f: `${bg} background` });
   if (BGI && !HB_BG[bg]) feats.push({ l: 1, f: `Background: ${bg}`, bgInfo: true });
@@ -208,12 +248,12 @@ function generateCharacter(o) {
   const hk = hookBuild(r.pick(PC_HOOKS), hookCtx(r, pcName.split(" ")[0]));
   return {
     ...(Object.keys(subclassPrints).length?{subclassPrints}:{}),
-    seed: o.seed, method: o.method, bonus: o.bonus, name: pcName, gender, race, ed, sub, ancestry: anc, subclass, speciesSkill: selectedSpeciesSkill || undefined, custom: !!o.custom, customData: o.custom || null, cls, bg, level: lv, align: (o.custom && o.custom.align) || r.pick(ALIGN), base, scores: sc, mods: m, rolls,
+    seed: o.seed, method: o.method, bonus: o.bonus, name: pcName, gender, race, ed, sub, ancestry: anc, subclass, speciesSize:baseSpeciesSize(ed,race,o.speciesSize), speciesSkill: selectedSpeciesSkill || undefined, speciesBonusSkill:speciesBonusSkill||undefined, halfElfSkillChoices:halfElfSkillChoices.length===2?halfElfSkillChoices:undefined, custom: !!o.custom, customData: o.custom || null, cls, bg, level: lv, align: (o.custom && o.custom.align) || r.pick(ALIGN), base, scores: sc, mods: m, rolls,
     prof, saves, skills: skillVals, hp, ac, acSrc, speed: R.speed + fxSum("speed") + SB.speed + (C.f && Object.entries(C.f).some(([l, L]) => +l <= lv && L.includes("Unarmored Movement")) ? unarmoredMove(lv) : 0) + (cls === "Barbarian" && lv >= 5 ? 10 : 0) + (ed==="2024" && (cls==="Ranger" && lv>=6 || MC.some(x=>x.cls==="Ranger"&&x.lv>=6)) ? 10 : 0) + (hasFeat("Mobile") || hasFeat("Speedy") ? 10 : 0) + (hasFeat("Boon of Speed") ? 30 : 0),
     init: m.dex + initBonus + SB.init + (SB.athlete ? Math.ceil(prof / 2) : 0) + (jack && ed === "2014" ? Math.floor(prof / 2) : 0) /* 2014 Jack of All Trades counts on initiative, a Dexterity check */, initBonus, atkBonus, hbAc, hbSpeed: fxSum("speed"), hbSig: fx.length ? JSON.stringify(fx) : "",
-    ...Object.fromEntries(["res", "imm", "vul", "cimm"].map(t => [t, [...new Set([...fx.filter(e => e.t === t).map(e => e.a), ...(t === "res" ? traitRes(R.traits, anc, ed) : [])])].sort()])),
+    ...Object.fromEntries(["res", "imm", "vul", "cimm"].map(t => [t, [...new Set([...fx.filter(e => e.t === t).map(e => e.a), ...(t === "res" ? [...traitRes(R.traits, anc, ed),...tomeSpeciesResistances({ed,race,sub})] : [])])].sort()])),
     sadv: [...new Set([...traitSadv(R.traits), ...fx.filter(e => e.t === "sadv").map(e => e.a)])], passive: 10 + skillVals.find(s => s.s === "Perception").v, subHp: SB.hp, subSpd: SB.speed, subSaveGrants,
-    attacks, spell, feats, extras, traits: R.traits.filter(t => !RL.hidden.has(t)), kit: [...C.kit, ...((BGI && BGI.gear && !bgGold50 && !BGI.deferStartingEquipment) ? BGI.gear : [])], startGold: BGI?.deferStartingEquipment ? 0 : bgGold50 ? 50 : (BGI && BGI.gp) || 0, ...(BGI?.deferStartingEquipment?{backgroundEquipmentOrigin:BGI.equipmentOrigin}:{}), bgGold50: bgGold50 || undefined, bgV: 2, skilled, expertOrder, multi: MC.length ? MC : undefined, totalLevel: TL, mcSkills, hdList: [C.hd, ...MC.map(x => classData(ed, x.cls).hd)], bgAsiLegacy: o.bgAsiLegacy || undefined, hd: C.hd,
+    attacks, spell, feats, extras, traits: R.traits.filter(t => !RL.hidden.has(t)), kit: [...C.kit, ...((BGI && BGI.gear && !bgGold50 && !deferBgKit) ? BGI.gear : [])], startGold: deferBgKit ? 0 : bgGold50 ? 50 : (BGI && BGI.gp) || 0, ...(deferBgKit?{backgroundEquipmentOrigin:BGI.equipmentOrigin||selectedKitOrigin}:{}), bgGold50: bgGold50 || undefined, bgV: 2, skilled, expertOrder, multi: MC.length ? MC : undefined, totalLevel: TL, mcSkills, hdList: [C.hd, ...MC.map(x => classData(ed, x.cls).hd)], bgAsiLegacy: o.bgAsiLegacy || undefined, hd: C.hd,
     trait: r.pick(PC_TRAITS), ideal: r.pick(IDEALS), bond: r.pick(BONDS), flaw: r.pick(FLAWS), hook: hk.hook, hookDetail: hk.hookDetail
   };
 }
@@ -225,7 +265,8 @@ function raceLvUpgrade(c) {
   c.feats.sort((a, b) => a.l - b.l); c.traits = c.traits.filter(t => !R.hidden.has(t)); c.raceLv = 1;
 }
 // Damage resistances that built-in species traits give (Dragonborn's depends on their ancestry)
-const TRAIT_RES = { "Dwarven Resilience": ["poison"], "Stout Resilience": ["poison"], "Hellish Resistance": ["fire"], "Celestial Resistance": ["necrotic", "radiant"],
+const TRAIT_RES = { "Dwarven Resilience": ["poison"], "Stout Resilience": ["poison"], "Hellish Resistance": ["fire"], "Celestial Resistance": ["necrotic", "radiant"], "Celestial Resistance (2014)": ["necrotic", "radiant"],
+  "Shadar-kai": ["necrotic"], "Mark of Storm":["lightning"], "Air Genasi": ["lightning"], "Fire Genasi": ["fire"], "Water Genasi": ["acid"],
   "Abyssal Legacy": ["poison"], "Chthonic Legacy": ["necrotic"], "Infernal Legacy": ["fire"] };
 function traitRes(traits, ancestry, ed) {
   const out = new Set();
@@ -240,23 +281,50 @@ function traitRes(traits, ancestry, ed) {
 const TRAIT_SADV = { "Fey Ancestry": ["charmed"], "Brave": ["frightened"], "Dwarven Resilience": ["poisoned"], "Stout Resilience": ["poisoned"],
   "Gnome Cunning": ["INT, WIS and CHA saves against magic"], "Gnomish Cunning": ["INT, WIS and CHA saves"] };
 const traitSadv = traits => [...new Set((traits || []).flatMap(t => TRAIT_SADV[t] || []))];
+function rebornEnduranceChoice(c){
+  const pick=choiceOf(c,"Strange Endurance")[0];
+  return revisedRavenloftSpecies(c,"reborn")&&["cold","necrotic","poison"].includes(pick)?pick:"";
+}
+function syncRebornEndurance(c){
+  const choice=rebornEnduranceChoice(c),previous=c.rthwEnduranceGranted;
+  const base=new Set([...(c.res||[]),...traitRes(c.traits,c.ancestry,edOf(c)),...tomeSpeciesResistances(c)]);
+  // Only remove a resistance that this feature added, never a separately known species resistance.
+  if(previous&&previous!==choice&&!traitRes(c.traits,c.ancestry,edOf(c)).includes(previous)&&!tomeSpeciesResistances(c).includes(previous))base.delete(previous);
+  delete c.rthwEnduranceGranted;
+  if(choice){if(!base.has(choice)||previous===choice)c.rthwEnduranceGranted=choice;base.add(choice);}
+  c.res=[...base].sort();
+}
+function syncEredarResistance(c){
+  const choice=EREDAR_LINEAGES[eredarLineage(c)]?.res,previous=c.wowEredarGranted;
+  const independent=[...traitRes(c.traits,c.ancestry,edOf(c)),...tomeSpeciesResistances(c)];
+  const base=new Set([...(c.res||[]),...independent]);
+  if(previous&&previous!==choice&&!independent.includes(previous))base.delete(previous);
+  delete c.wowEredarGranted;
+  if(choice){if(!base.has(choice)||previous===choice)c.wowEredarGranted=choice;base.add(choice);}
+  c.res=[...base].sort();
+}
 const withTraitRes = c => {
   if (c && Array.isArray(c.traits)) {
-    c.res = [...new Set([...(c.res || []), ...traitRes(c.traits, c.ancestry, edOf(c))])].sort();
+    c.res = [...new Set([...(c.res || []), ...traitRes(c.traits, c.ancestry, edOf(c)),...tomeSpeciesResistances(c)])].sort();
+    if(revisedRavenloftSpecies(c,"reborn")||c.rthwEnduranceGranted)syncRebornEndurance(c);
+    if(azerothSpecies(c,"draenei")||c.wowEredarGranted)syncEredarResistance(c);
     c.sadv = [...new Set([...(c.sadv || []), ...traitSadv(c.traits)])];
   }
   return c;
 };
 // Damage resistances, immunities and vulnerabilities from species traits and homebrew effects
-const defList = c => [["Resistant", c.res], ["Immune", c.imm], ["Vulnerable", c.vul], ["Condition immunities", c.cimm], ["Advantage on", (c.sadv || []).map(x => / saves/.test(x) ? x.replace(" against ", " vs ") : `saves vs ${x}`)]].filter(([, l]) => l && l.length);
+const defList = c => [["Senses", speciesSenses(c)], ["Resistant", ravenQueenBlessingActive(c) ? ["all damage until your next turn"] : c.res], ["Immune", c.imm], ["Vulnerable", c.vul], ["Condition immunities", c.cimm], ["Advantage on", (c.sadv || []).map(x => / saves/.test(x) ? x.replace(" against ", " vs ") : `saves vs ${x}`)]].filter(([, l]) => l && l.length);
 const defHTML = c => { const L = defList(c); return L.length ? `<div class="chips" style="margin:8px 0 0">${L.map(([k, l]) => `<span class="tag ${k === "Vulnerable" ? "" : "gold"}">${k}: ${l.map(esc).join(", ")}</span>`).join("")}</div>` : ""; };
 const defText = c => defList(c).map(([k, l]) => `${k}: ${l.join(", ")}`).join(" | ");
 function sheetText(c) {
+  const languages=profInfo(c);
+  const languageText=[...languages.langs,...(c.langs?[String(c.langs)]:[])].join(", ");
   return `${c.name} — Level ${c.level} ${raceLabel(c)} ${c.cls} [${edOf(c)} rules] (${c.bg}, ${c.align})
 ${AB.map(a => `${AB_NAME[a]} ${c.scores[a]} (${sgn(c.mods[a])})`).join(" | ")}
 HP ${c.hp} | AC ${c.ac} (${c.acSrc}) | Init ${sgn(c.init)} | Speed ${c.speed} ft | Prof ${sgn(c.prof)} | Passive Perception ${c.passive}
 ${defText(c) ? defText(c) + "\n" : ""}Saves: ${c.saves.map(a => `${AB_NAME[a]} ${sgn(c.mods[a] + c.prof)}`).join(", ")}
 Skills: ${c.skills.filter(s => s.p).map(s => `${s.s} ${sgn(s.v)}${s.x ? "*" : ""}`).join(", ")}
+Languages: ${languageText}${languages.picks.length?" (plus "+languages.picks.join("; ")+")":""}
 Attacks: ${c.attacks.map(a => `${a.name} ${sgn(a.hit)} (${a.dmg}${a.type ? " " + a.type : ""})`).join("; ")}
 ${c.spell ? `Spellcasting: DC ${c.spell.dc}, attack ${sgn(c.spell.atk)}; ${c.spell.note || c.spell.slots.map((n, i) => `L${i + 1}×${n}`).join(" ") || "no slots yet"}\n` : ""}${(c.prepared || []).length ? `Spells: ${[...c.prepared].sort((a, b) => a.l - b.l || a.n.localeCompare(b.n)).map(p => p.l ? `${p.n} (${p.l})` : `${p.n} (cantrip)`).join(", ")}\n` : ""}Features: ${c.feats.map(f => f.f).concat(c.extras).join(", ")}
 Racial traits: ${c.traits.join(", ")}
@@ -271,6 +339,7 @@ function pcShow(which) {
   out.hidden = !building;
   $("#rosterMain").hidden = building;
   if (building !== wasBuilding && !$("#forgeBox").open) $("#rosterBox").open = !building;
+  syncSheetTableNav();
 }
 function forgeOpen(on = true) { $("#forgeBox").open = on; }
 $("#forgeBox").addEventListener("toggle", event => {
@@ -318,7 +387,7 @@ function setForgeLineage(value) {
   };
   const fillRaces = () => {
     const ed = curEd(), keep = $("#pcRace").value;
-    $("#pcRace").innerHTML = `<option value="">Random</option>` + campaignRaceChoices(ed).map(x => `<option>${esc(x)}</option>`).join("");
+    $("#pcRace").innerHTML = `<option value="">Random</option>` + campaignRaceChoices(ed).map(x => `<option value="${esc(x)}">${esc(speciesName(ed,x))}</option>`).join("");
     if (campaignRaceChoices(ed).includes(keep)) $("#pcRace").value = keep;
     $("#pcEdHint").textContent = ed === "2024" ? "2024 Player's Handbook: species (with Aasimar, Goliath and Orc); ability bonuses come from your background." : "2014 Player's Handbook: races with subraces; ability bonuses come from your race.";
   };

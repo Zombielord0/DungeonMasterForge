@@ -32,3 +32,156 @@ export function addSrdWandChargeContracts(items){
  }
  return out;
 }
+
+
+// Phase 7: edition-specific open SRD archive charge contracts. No new source
+// text, spell slots, or automatic target effects. Preserve catalog identities.
+const ramActions=Object.fromEntries([1,2,3].flatMap(cost=>[
+ ["Ram attack (+7 to hit; "+(2*cost)+"d10 force; push "+(5*cost)+" ft)",cost],
+ ["Break eligible object (Strength check +"+(5*cost)+")",cost]
+]));
+const accessorySpecs=ed=>({
+ "Eyes of Charming":{cat:"Wondrous Item",all:true,spellSaveDC:13,spellChargeCosts:ed==="2014"?{"Charm Person":1}:spellLevels("Charm Person",1,3)},
+ "Gem of Seeing":{cat:"Wondrous Item",chargeActions:{"Truesight through gem (120 ft, 10 minutes)":1}},
+ "Helm of Teleportation":{cat:"Wondrous Item",spellChargeCosts:{Teleport:1}},
+ "Mace of Terror":{cat:"Weapon",chargeActions:{"Wave of terror (Wisdom DC 15; 1 minute)":1}},
+ "Pipes of Haunting":{cat:"Wondrous Item",chargeActions:{[ed==="2014"?"Haunting tune (confirm wind instrument proficiency; Wisdom DC 15)":"Haunting tune (Wisdom DC 15)"]:1}},
+ "Ring of Animal Influence":{cat:"Ring",spellSaveDC:13,spellChargeCosts:{"Animal Friendship":1,[ed==="2014"?"Fear (Beasts with Intelligence 3 or lower)":"Fear (Beasts only)"]:1,"Speak with Animals":1}},
+ "Ring of the Ram":{cat:"Ring",chargeActions:ramActions}
+});
+export function addSrdAccessoryChargeContracts(items){
+ const out={...items};
+ for(const ed of ["2014","2024"]){
+  const specs=accessorySpecs(ed),rows=items[ed].mi;
+  for(const [name,spec] of Object.entries(specs)){
+   const found=rows.filter(x=>x.n===name&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary);
+   const rules=found[0]?.d||"";
+   const recharge=spec.all?/regains? all expended charges daily at dawn/i:/regains? 1d3\s+expended charges daily at dawn/i;
+   if(found.length!==1||found[0].cat!==spec.cat||!/\b3 charges\b/.test(rules)||!recharge.test(rules))
+    throw Error("SRD accessory charge source mismatch: "+ed+" "+name);
+  }
+  out[ed]={...items[ed],mi:rows.map(x=>{
+   if(x.src||!Object.hasOwn(specs,x.n))return x;
+   const {cat,all,...contract}=specs[x.n];
+   return {...x,...contract,maxCharges:3,chargeRecharge:{at:"dawn",dice:all?0:3,add:all?3:0},lastChargeVanish:false};
+  })};
+ }
+ return out;
+}
+
+
+// Phase 7: only intact edition-specific SRD archive records.
+// A once-per-dawn ability uses a single-use pool; at-will spells cost zero.
+
+// SRD 5.2.1, pp. 245–246, Wizards of the Coast LLC (CC BY 4.0).
+// https://media.dndbeyond.com/compendium-images/srd/5.2/SRD_CC_v5.2.1.pdf
+// Restore cross-column OCR errors in canonical revised records; preserve catalog IDs.
+const revisedStaffRules={
+ "Staff of Fire":{att:"Required by a Druid, Sorcerer, Warlock, or Wizard",page:245,marker:"Resistance to Fire",prefix:"Holding the staff grants Resistance to Fire damage.",end:"it crumbles to cinders"},
+ "Staff of Frost":{att:"Required by a Druid, Sorcerer, Warlock, or Wizard",page:245,marker:"Resistance to Cold",prefix:"Holding the staff grants Resistance to Cold damage.",end:"it turns to water"},
+ "Staff of Healing":{att:"Required by a Bard, Cleric, or Druid",page:245,marker:"Lesser Restoration",prefix:"",end:"it disappears in a flash of light"},
+ "Staff of Swarming Insects":{att:"Required by a Bard, Cleric, Druid, Sorcerer, Warlock, or Wizard",page:246,marker:"Insect Plague",prefix:"**Insect Cloud.** Holding the staff, take a Magic action and spend one charge to surround yourself with harmless flying insects in a 30-foot Emanation. For 10 minutes this region is Heavily Obscured to everyone except you. Strong wind, such as Gust of Wind, scatters the cloud and terminates the effect.",end:"a swarm of insects consumes it and disperses"}
+};
+function revisedStaffDescription(name,spec,fix){
+ const spells=Object.entries(spec.spellChargeCosts).map(([s,c])=>s+" — "+c).join("; ");
+ const casting=name==="Staff of Healing"?"using your spellcasting ability modifier":name==="Staff of Swarming Insects"?"using your spell save DC and spell attack modifier":"using your spell save DC";
+ return ["The staff holds 10 charges.",fix.prefix,"**Spells.** While holding it, cast the following spells "+casting+" by spending the listed charges: "+spells+".","**Recovery.** Each dawn restore 1d6 + 4 spent charges, up to 10. When the final charge is spent, roll 1d20; a result of 1 destroys the staff ("+fix.end+")."].filter(Boolean).join("\n\n");
+}
+
+
+// Verified against SRD 5.2.1 pp. 245–247; CC BY 4.0.
+// Revised Staff of Power omits legacy Power Strike. Explosion multipliers
+// differ by printing; do not import the 2014 distance table.
+function revisedPowerfulStaffDescription(name,spec){
+ const magi=name==="Staff of the Magi",spells=Object.entries(spec.spellChargeCosts).map(([s,c])=>s+" — "+c).join("; ");
+ const parts=["The staff holds "+spec.maxCharges+" charges and functions as a magic quarterstaff with a +2 bonus to its attack and damage rolls. While held, it grants "+(magi?"a +2 bonus to spell attack rolls.":"a +2 bonus to Armor Class, saving throws, and spell attack rolls.")];
+ if(magi)parts.push("**Spell Absorption.** While holding the staff, you have Advantage on saves against spells. When another creature casts a spell targeting only you, you can use your Reaction to cancel the spell and add charges equal to its level. If this increases the total above 50, the staff explodes as described under Retributive Strike.");
+ parts.push("**Spells.** While holding the staff, cast a listed spell using your spell save DC and spending its indicated charge cost: "+spells+".");
+ parts.push("**Regaining Charges.** At dawn regain "+(magi?"4d6 + 2":"2d8 + 4")+" spent charges up to the maximum. Spending the final charge calls for a d20 roll. "+(magi?"On a 20 regain 1d12 + 1 charges.":"On a 1 the staff loses every property except its +2 weapon attack and damage bonus. On a 20 regain 1d8 + 2 charges."));
+ parts.push("**Retributive Strike.** As a Magic action, break the staff against your knee or a solid surface. It is destroyed and releases a 30-foot Emanation centered on itself. There is a 50% chance you immediately travel to a random plane and avoid the blast; otherwise take Force damage equal to 16 times the charge count. Every other creature in the area makes a DC 17 Dexterity saving throw, taking Force damage equal to "+(magi?6:4)+" times that count on failure, or half on success.");
+ return parts.join("\n\n");
+}
+
+const staffRodSpecs=ed=>({
+
+ ...{
+ "Staff of Power":{cat:"Staff",chargeRetributiveStrike:true,maxCharges:20,dice:8,count:2,add:4,lastChargePlusTwo:true,lastChargeRecovery:{dice:8,add:2},...(ed==="2014"?{chargeActions:{"Power Strike (confirmed melee hit: extra 1d6 force)":1}}:{}),spellChargeCosts:{"Cone of Cold":5,"Fireball (level 5)":5,"Globe of Invulnerability":6,"Hold Monster":5,Levitate:2,"Lightning Bolt (level 5)":5,"Magic Missile":1,"Ray of Enfeeblement":1,"Wall of Force":5}},
+ "Staff of the Magi":{cat:"Staff",chargeRetributiveStrike:true,chargeAbsorption:true,maxCharges:50,dice:6,count:4,add:2,lastChargeRecovery:{dice:12,add:1},spellChargeCosts:{"Conjure Elemental":7,"Dispel Magic":3,"Fireball (level 7)":7,"Flaming Sphere":2,"Ice Storm":4,Invisibility:2,Knock:2,"Lightning Bolt (level 7)":7,Passwall:5,"Plane Shift":7,Telekinesis:5,"Wall of Fire":4,Web:2,"Arcane Lock":0,"Detect Magic":0,"Enlarge/Reduce":0,Light:0,"Mage Hand":0,"Protection from Evil and Good":0}}
+ },
+
+
+ "Staff of Striking":{cat:"Staff",maxCharges:10,dice:6,add:4,lastChargeQuarterstaff:true,chargeActions:Object.fromEntries([1,2,3].map(x=>["Confirmed melee hit: extra "+x+"d6 force",x]))},
+ "Staff of the Woodlands":{cat:"Staff",maxCharges:ed==="2014"?10:6,dice:6,add:ed==="2014"?4:0,lastChargeQuarterstaff:true,spellChargeCosts:{"Animal Friendship":1,Awaken:5,Barkskin:2,"Locate Animals or Plants":2,"Pass without Trace":ed==="2014"?0:2,"Speak with Animals":1,"Speak with Plants":3,"Wall of Thorns":6},chargeActions:{"Tree Form (confirm eligible ground)":1}},
+ "Staff of Charming":{cat:"Staff",maxCharges:10,dice:8,add:2,lastChargeQuarterstaff:ed==="2014",lastChargeVanish:ed==="2024",chargeDailyAction:"Resist Enchantment (confirm failed eligible save)",chargeActions:{"Reflect Enchantment (confirm successful eligible save; Reaction)":1},spellChargeCosts:{"Charm Person":1,Command:1,"Comprehend Languages":1}},
+
+ "Staff of Withering":{cat:"Staff",maxCharges:3,dice:3,add:0,chargeActions:{"Confirmed quarterstaff hit: extra 2d10 necrotic; Constitution DC 15":1}},
+ "Rod of Alertness":{cat:"Rod",maxCharges:1,dice:0,add:1,chargeActions:{"Protective Aura (10 minutes)":1},spellChargeCosts:{"Detect Evil and Good":0,"Detect Magic":0,"Detect Poison and Disease":0,"See Invisibility":0}},
+ "Rod of Rulership":{cat:"Rod",maxCharges:1,dice:0,add:1,chargeActions:{"Command obedience (Wisdom DC 15; up to 8 hours)":1}},
+ ...{
+  "Staff of Fire":{cat:"Staff",maxCharges:10,dice:6,add:4,lastChargeVanish:true,spellChargeCosts:{"Burning Hands":1,Fireball:3,"Wall of Fire":4}},
+  "Staff of Frost":{cat:"Staff",maxCharges:10,dice:6,add:4,lastChargeVanish:true,spellChargeCosts:{"Cone of Cold":5,"Fog Cloud":1,"Ice Storm":4,"Wall of Ice":4}},
+  "Staff of Healing":{cat:"Staff",maxCharges:10,dice:6,add:4,lastChargeVanish:true,spellChargeCosts:{...spellLevels("Cure Wounds",1,4),"Lesser Restoration":2,"Mass Cure Wounds":5}},
+  "Staff of Swarming Insects":{cat:"Staff",maxCharges:10,dice:6,add:4,lastChargeVanish:true,spellChargeCosts:{"Giant Insect":4,"Insect Plague":5},chargeActions:{"Insect Cloud (10 minutes)":1}}
+ }
+});
+
+// Each property has its own one-use pool, including the combined staff property.
+// Stable keys do not depend on display labels or order.
+const dailyItemSpecs=ed=>({
+ "Staff of Thunder and Lightning":{cat:"Staff",dailyAbilities:{
+  lightning:"Lightning (confirmed melee hit; extra 2d6 Lightning)",
+  thunder:"Thunder (confirmed melee hit; Constitution DC 17)",
+  strike:"Lightning Strike (Dexterity DC 17; 9d6 Lightning)",
+  clap:"Thunderclap (Constitution DC 17; 2d6 Thunder)",
+  combined:ed==="2014"?"Thunder and Lightning (action; Lightning Strike and Thunderclap)":"Thunder and Lightning (Bonus Action after melee hit; Lightning and Thunder)"
+ }},
+ "Rod of Lordly Might":{cat:"Rod",dailyAbilities:{
+  drain:"Drain Life (confirmed melee hit; Constitution DC 17)",
+  paralyze:"Paralyze (confirmed melee hit; "+(ed==="2014"?"Strength":"Constitution")+" DC 17)",
+  terrify:"Terrify (Wisdom DC 17; 30 ft)"
+ }}
+});
+export function addSrdStaffRodChargeContracts(items){
+ const out={...items};
+ for(const ed of ["2014","2024"]){
+  const specs=staffRodSpecs(ed),rows=items[ed].mi;
+  for(const [name,spec] of Object.entries(specs)){
+   const found=rows.filter(x=>x.n===name&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary),archive=found[0]?.d||"";
+   const revisedPower=ed==="2024"&&name==="Staff of Power";
+   const validPowerArchive=revisedPower&&/20 charges/.test(archive)&&/retains its \+2 bonus/i.test(archive)&&/on a 20, the staff regains 1d8\s*\+\s*2 charges/i.test(archive)&&/4 times the number of charges/i.test(archive);
+   const rules=validPowerArchive?archive+" The staff regains 2d8 + 4 expended charges daily at dawn.":archive;
+   const valid=spec.maxCharges===1?/again until the next dawn/i.test(rules):
+    new RegExp("\\b"+spec.maxCharges+" charges\\b","i").test(rules)&&new RegExp("regains? "+(spec.count||1)+"d"+spec.dice+(spec.add?"\\s*\\+\\s*"+spec.add:"")+"\\s+expended charges daily at dawn","i").test(rules);
+   if(found.length!==1||!new RegExp("^"+spec.cat+"\\b","i").test(found[0].type)||!valid||
+      (spec.lastChargeVanish&&!/last charge[\s\S]*?on a 1,[\s\S]*?(destroy|vanish)/i.test(rules))||
+      (spec.lastChargeQuarterstaff&&!/last charge[\s\S]*?on a 1,[\s\S]*?nonmagical quarterstaff/i.test(rules))||
+      (spec.chargeDailyAction&&!/again until the next dawn/i.test(rules))||
+      (spec.lastChargePlusTwo&&!/on a 1, the staff retains its \+2 bonus/i.test(rules))||
+      (spec.lastChargeRecovery&&!new RegExp("on a 20, the staff regains 1d"+spec.lastChargeRecovery.dice+"\\s*\\+\\s*"+spec.lastChargeRecovery.add+" charges","i").test(rules)))throw Error("SRD staff/rod charge source mismatch: "+ed+" "+name);
+  }
+  const rods=rows.filter(x=>x.n==="Rod of Absorption"&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary);
+  if(rods.length!==1||!/^Rod\b/i.test(rods[0].type)||!/50 levels of energy over the course of its existence/i.test(rods[0].d)||!/maximum of (?:level 5|5th level)/i.test(rods[0].d)||!/no energy remaining becomes nonmagical/i.test(rods[0].d))throw Error("SRD rod absorption source mismatch: "+ed);
+  const daily=dailyItemSpecs(ed),dailyRows=new Map();
+  for(const [name,spec] of Object.entries(daily)){
+   const matches=rows.filter(x=>x.n===name&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary),rules=matches[0]?.d||"";
+   const valid=name==="Staff of Thunder and Lightning"?/again until the next dawn/i.test(rules)&&/doesn't expend the daily use of those properties/i.test(rules)&&(ed==="2014"?/use the Lightning Strike and Thunderclap properties/i.test(rules):/use the Lightning and Thunder properties/i.test(rules)):
+    (rules.match(/again until the next dawn/gi)||[]).length===3&&new RegExp("DC 17 "+(ed==="2014"?"Strength":"Constitution")+" saving throw","i").test(rules);
+   if(matches.length!==1||!new RegExp("^"+spec.cat+"\\b","i").test(matches[0].type)||!valid)throw Error("SRD independent daily ability source mismatch: "+ed+" "+name);
+   dailyRows.set(matches[0],spec);
+  }
+  out[ed]={...items[ed],mi:rows.map(x=>{
+   if(dailyRows.has(x))return {...x,...dailyRows.get(x)};
+   if(x===rods[0])return {...x,cat:"Rod",lifetimeAbsorption:true};
+   if(x.src||!Object.hasOwn(specs,x.n))return x;
+   const {cat,dice,count,add,...contract}=specs[x.n];
+   const fix=ed==="2024"?revisedStaffRules[x.n]:null;
+   if(fix&&!x.d.includes(fix.marker))throw Error("Revised staff archive mismatch: "+x.n);
+   return {...x,cat,...contract,chargeRecharge:{at:"dawn",dice,add,...(count?{count}:{})},...(ed==="2024"&&["Staff of Power","Staff of the Magi"].includes(x.n)?{
+    d:revisedPowerfulStaffDescription(x.n,contract),att:"Required by a Sorcerer, Warlock, or Wizard",rulesSource:"SRD 5.2.1 (2024 rules)",rulesSourcePage:x.n==="Staff of Power"?245:246
+   }:fix?{
+    d:revisedStaffDescription(x.n,contract,fix),att:fix.att,rulesSource:"SRD 5.2.1 (2024 rules)",rulesSourcePage:fix.page
+   }:ed==="2024"&&x.n==="Staff of Charming"?{att:"Required by a Bard, Cleric, Druid, Sorcerer, Warlock, or Wizard",rulesSource:"SRD 5.2.1 (2024 rules)",rulesSourcePage:245}:ed==="2024"&&x.n==="Staff of the Woodlands"?{att:"Required by a Druid",rulesSource:"SRD 5.2.1 (2024 rules)",rulesSourcePage:247}:{})};
+  })};
+ }
+ return out;
+}
