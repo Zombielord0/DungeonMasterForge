@@ -1677,6 +1677,8 @@ html.fight-open{overflow:hidden}
 .fight-x{background:none;border:0;color:inherit;cursor:pointer;font-size:11px;padding:0 3px;opacity:.8}
 .fight-side{font-size:13px;color:var(--muted);text-align:right;white-space:nowrap}
 .fight-dmg{display:flex;gap:3px;justify-content:flex-end;margin-top:4px}
+/* the damage-type pick stays compact, so the side column keeps its AC/HP width (QA-1, 2026-12-01) */
+.fight-side .fight-dtype{display:block;width:auto;max-width:150px;margin:4px 0 0 auto;padding:1px 22px 1px 6px;font-size:12px;min-height:0}
 .fight-dmg input{width:52px;padding:2px 4px}
 .fight-stats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .fight-stats span{background:var(--well);border:1px solid #000;border-radius:3px;padding:3px 8px;font-size:14px}
@@ -1699,6 +1701,7 @@ html.fight-open{overflow:hidden}
   .fight-side{white-space:normal;grid-column:2;text-align:left}
   .fight-row{grid-template-columns:34px minmax(0,1fr)}
   .fight-dmg{justify-content:flex-start}
+  .fight-side .fight-dtype{margin-left:0}
   .fight-chip{overflow-wrap:normal}
 }
 

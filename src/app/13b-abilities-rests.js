@@ -3619,7 +3619,7 @@ function actApply(targetId, amount, kind, options={}) {
     if(!Number.isSafeInteger(amount)||amount<0)return "Enter nonnegative whole damage.";
     const isMixed=options.damageParts!==undefined,plan=isMixed?pcMixedDamagePlan(p,options.damageParts,options):null;
     const typed=isMixed||!!options.damageType,defense=!isMixed&&typed?pcTypedDamageDefenses(p,options.damageType):null;
-    if((isMixed&&!plan)||(!isMixed&&typed&&!defense))return "Damage defenses need DM adjudication. Select Final damage (manual) and enter the adjusted amount.";
+    if((isMixed&&!plan)||(!isMixed&&typed&&!defense))return "Damage defenses need DM adjudication. Pick Final (manual) as the damage type and enter the adjusted amount.";
     if(!isMixed&&typed&&defense.vulnerable&&amount>Math.floor(Number.MAX_SAFE_INTEGER/2))return "Damage amount is too large.";
     const absorb=n=>arcaneWardAbsorb(p,n);
     const ward=isMixed?pcMixedDamageThroughWard(plan,edOf(p),absorb):typed?pcDamageThroughWard(amount,defense,edOf(p),absorb):absorb(amount);

@@ -42,6 +42,14 @@ const W = "#fightWin";
     await p.click(`${W} [data-ea="roll"]`); await p.waitForTimeout(300);
     const order = await p.evaluate(s => [...document.querySelectorAll(`${s} [data-fsel]`)].map(r => r.dataset.fsel), W);
     check("the turn order lists the goblins and Mira", order.length === 3 && order.includes("pc:pt1"), order.join());
+    /* QA-1 (2026-12-01): the damage-type drop-down stays inside its row and leaves the AC/HP text uncovered */
+    const fit = await p.evaluate(s => [...document.querySelectorAll(`${s} .fight-row`)].map(r => {
+      const sel = r.querySelector("select[data-fdamage-type], select[data-fpcdamage-type]"); if (!sel) return true;
+      const a = sel.getBoundingClientRect(), row = r.getBoundingClientRect(), side = r.querySelector(".fight-side"), card = r.closest(".card").getBoundingClientRect();
+      const main = r.querySelector(".fight-main").getBoundingClientRect();
+      return a.right <= row.right + 1 && a.right <= card.right + 1 && a.left >= main.right - 1 && side.scrollWidth <= side.clientWidth + 1;
+    }), W);
+    check("laptop: every damage-type drop-down fits inside its turn-order row", fit.every(Boolean), JSON.stringify(fit));
 
     await p.click(`${W} [data-fsel="pc:pt1"]`);
     const hero = p.locator("#fightDetails .fight-character");
