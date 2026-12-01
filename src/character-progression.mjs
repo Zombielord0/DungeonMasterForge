@@ -744,3 +744,38 @@ export function encounterSuggestions({ target, thr, raw, count, each, mult }) {
     extra,
   };
 }
+
+// ---- Phase 12: feature classifications (12.6–12.8, 12.16) ----
+// How a feature is used, read from its 2024 text: "action", "bonus", "reaction", "magic" or "passive" (12.6).
+export function featureActivation(text) {
+  const t = String(text || "").slice(0, 20000);
+  if (/\bBonus Action\b/i.test(t)) return "bonus";
+  if (/\b(?:as a|take a|use your|with your|using your|expend your) Reaction\b|\bReaction to\b/i.test(t)) return "reaction";
+  if (/\bMagic action\b/i.test(t)) return "magic";
+  if (/\b(?:as an action|take an action|use an action|an action to|take the (?:Attack|Dash|Disengage|Dodge|Help|Hide|Influence|Search|Study|Utilize) action|as a Utilize action)\b/i.test(t)) return "action";
+  return "passive";
+}
+// How a feature that both classes may give combines (§4): the Gestalt rules' named cases, else each class keeps its own (12.7).
+export const GESTALT_FEATURE_STACKING = Object.freeze({
+  "Extra Attack": "best", "Weapon Mastery": "best", "Channel Divinity": "shared", "Unarmored Defense": "one",
+  "Fighting Style": "different", "Expertise": "different", "Evasion": "once", "Uncanny Dodge": "once",
+  "Ability Score Improvement": "variant", "Epic Boon": "variant", "Spellcasting": "separate", "Pact Magic": "separate",
+});
+export const STACKING_TEXT = Object.freeze({
+  best: "doesn't stack: the stronger one counts", shared: "one pool for both classes", one: "choose one base AC",
+  different: "each class's choice must be different", once: "the same benefit counts once", variant: "feat levels follow your variant",
+  separate: "each class keeps its own",
+});
+export const featureStacking = name => Object.hasOwn(GESTALT_FEATURE_STACKING, name) ? GESTALT_FEATURE_STACKING[name] : "separate";
+// When a feature's uses come back, read from its text: "short" (Short or Long Rest), "long", "dawn", "turn" or "" (12.8).
+export function featureRecovery(text) {
+  const t = String(text || "").slice(0, 20000);
+  if (/\bShort or Long Rest\b|\bShort Rest\b/i.test(t)) return "short";
+  if (/\bLong Rest\b/i.test(t)) return "long";
+  if (/\bdawn\b/i.test(t)) return "dawn";
+  if (/\bonce (?:on|per) (?:each of )?your turns?\b|\bonce per turn\b/i.test(t)) return "turn";
+  return "";
+}
+// A feature with limited uses that come back on a rest or at dawn: the sheet should count them (12.16).
+export const featureHasUses = text => ["short", "long", "dawn"].includes(featureRecovery(text)) &&
+  /\b(?:once|twice|uses?|number of times|expended|regain)\b/i.test(String(text || "").slice(0, 20000));

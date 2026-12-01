@@ -294,14 +294,14 @@ The Forge form in `src/index.html` uses `src/app/07e-generator.js` for quick cre
 
 | Task | Work | Status | Evidence or blocker |
 |---|---|---|---|
-| 12.1 | Audit existing 2024 class data. | Pending | – |
-| 12.2 | Audit existing subclass progression data. | Pending | – |
-| 12.3 | Ensure class prerequisites are structured and machine-readable. | Pending | – |
-| 12.4 | Validate Hit Dice and proficiency data. | Pending | – |
-| 12.5 | Validate spellcasting progression data. | Pending | – |
-| 12.6 | Validate feature activation types. | Pending | – |
-| 12.7 | Add feature stacking classifications. | Pending | – |
-| 12.8 | Add resource recovery classifications. | Pending | – |
+| 12.1 | Audit existing 2024 class data. | Verified | `npm run test:gestalt-data`: every 2024 class's hit die, saves, training and caster kind agree with the Forge's class data (the Artificer's own slot table equals the 2024 half-caster slots) |
+| 12.2 | Audit existing subclass progression data. | Verified | Every class has subclasses from level 3; every subclass (built-in, extra books, 2014 compatibility) builds a valid Gestalt character at levels 3, 11 and 20 (709 characters). Found and fixed: the Samurai's Elegant Courtier choice crashed the Gestalt sheet (the view had no save list) |
+| 12.3 | Ensure class prerequisites are structured and machine-readable. | Verified | `GESTALT_PREREQUISITES`: lists of abilities, inner lists "or"; checked for every class |
+| 12.4 | Validate Hit Dice and proficiency data. | Verified | Hit dice and saves against the class data; proficiency bonus at every level |
+| 12.5 | Validate spellcasting progression data. | Verified | The Gestalt slot table equals the Forge's full-caster table; every caster's spell DC and attack are numbers at every tested level |
+| 12.6 | Validate feature activation types. | Verified | `featureActivation`: Action, Bonus Action, Reaction, Magic action or passive, from the 2024 text; shown on each Gestalt feature (`gbFeatureTagger`); `test/gestalt-data.test.mjs` |
+| 12.7 | Add feature stacking classifications. | Verified | `GESTALT_FEATURE_STACKING` and `STACKING_TEXT`: the stronger one counts, one pool, choose one AC, different choices, counted once, by variant; shown on the feature |
+| 12.8 | Add resource recovery classifications. | Verified | `featureRecovery` (Short Rest, Long Rest, dawn, per turn); every resource pool of every audited character has a known recovery |
 | 12.9 | Support homebrew class features. | Pending | – |
 | 12.10 | Support homebrew subclasses. | Pending | – |
 | 12.11 | Support homebrew feats. | Pending | – |
@@ -309,7 +309,7 @@ The Forge form in `src/index.html` uses `src/app/07e-generator.js` for quick cre
 | 12.13 | Add DM approval for legacy classes and subclasses. | Pending | – |
 | 12.14 | Support approved additional classes, including Artificer. | In progress | The Artificer is a Gestalt class (owner, 2026-12-01): `test/gestalt-builder.test.mjs`, `npm run test:gestalt-builder` and `npm run test:gestalt-sheet` (an Artificer/Wizard 5). DM approval of additional classes waits for campaign controls (Phase 10) |
 | 12.15 | Add Gestalt rules to the reference compendium. | Pending | – |
-| 12.16 | Flag incomplete or unsupported feature mechanics. | Pending | – |
+| 12.16 | Flag incomplete or unsupported feature mechanics. | Verified | `featureHasUses`: a feature with limited uses the sheet has no counter for is marked “count its uses by hand” (224 such features, mostly the extra books' subclasses) |
 
 ## Phase 13 — Optional Gestalt multiclassing
 

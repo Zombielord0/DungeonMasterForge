@@ -26,7 +26,7 @@ function gestaltView(c) {
     ...(c.gestaltBuild.feats || []).map(p => ({ l: p.level, f: p.feat === GB_ASI ? `${GB_ASI}: ${gbAbText(p.abilities)}` : `Feat: ${p.feat}${p.abilities && Object.keys(p.abilities).length ? ` (${gbAbText(p.abilities)})` : ""}`, track: "feat" })),
   ];
   /* bonusFeats: picked feats, so featBlock (pcFeatNames) counts them for later prerequisites */
-  return { ...c, choices: c.choices || {}, bonusFeats: (c.gestaltBuild.feats || []).filter(p => p.feat !== GB_ASI).map(p => ({ n: p.feat, ...(Object.keys(p.abilities || {})[0] ? { a: Object.keys(p.abilities)[0] } : {}) })), mods: S.mods, scores: S.scores, prof: S.prof, level: L, feats: [...gestaltFeatureRows(c), ...other],
+  return { ...c, choices: c.choices || {}, bonusFeats: (c.gestaltBuild.feats || []).filter(p => p.feat !== GB_ASI).map(p => ({ n: p.feat, ...(Object.keys(p.abilities || {})[0] ? { a: Object.keys(p.abilities)[0] } : {}) })), mods: S.mods, scores: S.scores, prof: S.prof, saves: S.saves.filter(x => x.p).map(x => x.a) /* feature choices read them (Elegant Courtier) */, level: L, feats: [...gestaltFeatureRows(c), ...other],
     traits: R.traits.filter(t => !RL.hidden.has(t)), spell: gbCasts(c) ? {} : null, S };
 }
 /* any Spellcasting or Pact Magic yet (for feats that require it) */
@@ -71,8 +71,23 @@ function gestaltFeatsHTML(c, v) {
 /* ---- features (§§4–5) ---- */
 /* a subclass's own row: its features, and the "Subclass: name" row (on the sheet and on paper) */
 const gbIsSubRow = f => !!f.sub || /^Subclass: /.test(f.f);
+/* Phase 12 (12.6, 12.7, 12.16): each feature's use (Action, Bonus Action…), how it combines when both classes give it,
+   and a note when its uses come back on a rest but the sheet has no counter for them */
+const GB_ACT_LABEL = { action: "Action", bonus: "Bonus Action", reaction: "Reaction", magic: "Magic action" };
+function gbFeatureTagger(c, v) {
+  let pools = [];
+  try { const R = gestaltResources(c); pools = [...R.shared, ...R.classes.flatMap(k => k.list), ...R.other].map(r => String(r.name || "").toLowerCase().replace(/ \(.*\)$/, "")).filter(Boolean); } catch (e) { console.warn("Gestalt feature tags:", e); }
+  return f => {
+    const name = String(f.f), text = `${featDesc(name, v, f)} ${FEAT_FULL[name] || ""}`, out = [], low = name.toLowerCase();
+    const a = GP.featureActivation(text); if (a !== "passive") out.push(`<span class="gb-ftag" data-gbact="${a}">${GB_ACT_LABEL[a]}</span>`);
+    const s = GP.featureStacking(name); if (s !== "separate") out.push(`<span class="gb-ftag" data-gbstack="${s}">${esc(GP.STACKING_TEXT[s])}</span>`);
+    if (GP.featureHasUses(text) && !pools.some(n => n.includes(low) || low.includes(n))) out.push(`<span class="gb-ftag hand" data-gbhand>count its uses by hand</span>`);
+    return out.length ? ` · ${out.join(" ")}` : "";
+  };
+}
 function gestaltFeaturesHTML(c, v) {
-  const list = rows => `<ul class="plain">${rows.map(f => featLi(f.f, featTagOf(v, f), v, true, f)).join("")}</ul>`;
+  const tags = gbFeatureTagger(c, v);
+  const list = rows => `<ul class="plain">${rows.map(f => featLi(f.f, featTagOf(v, f) + tags(f), v, true, f)).join("")}</ul>`;
   const tracks = gbTracks(c).map(t => {
     const rows = v.feats.filter(f => f.track === t.id), name = gbSubclassName(t.subclassId), subRows = rows.filter(gbIsSubRow);
     return `<div data-gbfeatures="${esc(t.id)}"><h4 class="gb-group">Class ${esc(t.id)}: ${esc(t.classId)} ${t.level}${name ? ` · ${esc(name)}` : ""}</h4>${list(rows.filter(f => !subRows.includes(f)))}
@@ -82,7 +97,7 @@ function gestaltFeaturesHTML(c, v) {
   return `<div class="sec" id="sec-features"><div class="sec-h"><h3>Features</h3></div>${tracks}
     <h4 class="gb-group">${esc(raceLabel(v))}</h4><ul class="plain">${species.map(f => featLi(f.f, featTagOf(v, f), v, true, f)).join("")}${v.traits.map(t => featLi(t, esc(raceLabel(v)), v, true)).join("")}</ul>
     ${bg.length ? `<h4 class="gb-group">Background: ${esc(c.bg)}</h4>${list(bg)}` : ""}
-    <p class="hint">Both classes' features at their levels, then each subclass's, each tagged with its source (§§4–5). Tap ▸ for a feature's full text. What the two classes share or don't stack is under Shared and non-stacking.</p></div>`;
+    <p class="hint">Both classes' features at their levels, then each subclass's, each tagged with its source (§§4–5). Tap ▸ for a feature's full text. What the two classes share or don't stack is under Shared and non-stacking. A feature marked “count its uses by hand” has limited uses the sheet doesn't count yet.</p></div>`;
 }
 
 /* ---- events: feature choices and feats on the Gestalt sheet ---- */

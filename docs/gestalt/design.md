@@ -211,6 +211,12 @@ The Tracker's own rating (the encounter's level × party size) is unchanged for 
 - **Random encounters (11.4):** sized for the party (`gbEncPartySize`: the Gestalt budget as a number of normal characters).
 - **XP (11.13, 11.14):** awards are the monsters' own XP, split as before; Gestalt characters receive their share and level up from the sheet.
 
+## Phase 12 data and homebrew (part 1)
+
+- **The data audit (12.1–12.5):** `npm run test:gestalt-data` builds a Gestalt character for every 2024 class and every subclass the Forge offers (built-in, the extra books, 2014 compatibility) at levels 1, 3, 11 and 20, and checks it validates, its numbers are numbers, every resource has a known recovery, every caster has a spell DC, and its sheet renders. It also compares the Gestalt rules' tables (hit dice, saves, training, prerequisites, caster kinds, slots, proficiency) with the Forge's class data.
+- **Feature tags (12.6, 12.7, 12.16):** each feature on a Gestalt sheet shows how it's used (`featureActivation`: Action, Bonus Action, Reaction, Magic action), how it combines when both classes give it (`featureStacking`), and "count its uses by hand" when its text gives limited uses (`featureHasUses`) and the sheet has no counter for it. They're read from the feature's text, so homebrew features get them too.
+- **Recovery (12.8):** `featureRecovery` reads Short Rest, Long Rest, dawn or per turn from a feature's text; resource pools use the sheet's recharge kinds (`GB_RECHARGE`).
+
 ## Rules decisions for later phases
 
 | Decision | Resolve before implementing |

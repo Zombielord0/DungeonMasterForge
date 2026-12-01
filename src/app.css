@@ -1755,3 +1755,7 @@ html.fight-open{overflow:hidden}
 }
 /* a Gestalt party card with the DM's Approve button (Phase 10) */
 .party-card-wrap{display:flex;flex-direction:column;gap:4px}.party-card-wrap>.party-card{flex:1}
+
+/* Gestalt feature tags (Phase 12): how a feature is used and how it combines */
+.gb-ftag{display:inline-block;font-size:12px;line-height:1.3;padding:0 6px;border-radius:9px;border:1px solid var(--line, rgba(201,162,74,.4));color:var(--gold);margin:1px 0}
+.gb-ftag.hand{color:var(--red);border-color:currentColor}
