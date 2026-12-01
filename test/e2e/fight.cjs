@@ -256,6 +256,14 @@ const W = "#fightWin";
     await p.click(`${W} [data-ea="next"]`); await p.waitForTimeout(300);
     const so = await p.evaluate(id => { const e = findEnc(curCamp(), id); return { conds: e.enemies[0].conds.map(x => x.k), prompts: (e.prompts || []).map(x => x.text) }; }, solo);
     check("one creature left: Next turn still asks its end-of-turn save and ends its rounds", !so.conds.includes("blinded") && so.prompts.some(t => /STR save DC 12/.test(t)), JSON.stringify(so));
+    /* IDEA-2 (2026-12-01): a dragon's empty lair says why, instead of an empty list */
+    const drag = await st(() => {
+      const c = curCamp(), e = newEncounter(null, "Dragon", 5, [{ name: "Adult Red Dragon", stat: "Adult Red Dragon", cr: monCR("Adult Red Dragon"), count: 1, boss: true }]);
+      c.encounters.push(e); e.bossKit = bossFresh(bossSeed(c, e, e.enemies[0].id)); Store.save(c); return e.id;
+    });
+    await st(() => { FIGHT.eid = null; }); await p.evaluate(id => fightOpen(id), drag); await p.waitForTimeout(200);
+    const lairNote = await p.evaluate(s => (document.querySelector(`${s} .boss-lair-note`) || {}).textContent || "", W);
+    check("IDEA-2: a dragon with no lair actions shows why, and how to add them", /free rules/.test(lairNote) && /Edit \/ import/.test(lairNote), lairNote);
     await st(() => { FIGHT.eid = null; }); await p.evaluate(i => fightOpen(i.eid), ids); await p.waitForTimeout(200);
     /* security review (2026-11-25): a player's death-save counters are numbers, never page code */
     const bad = await st(i => {

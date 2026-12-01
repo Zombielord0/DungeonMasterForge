@@ -128,13 +128,21 @@ function bossTryRecharge(e,p,roll){
   if(roll>=p.recharge)b.state.powers[p.id]=p.max;
   return true;
 }
+/* IDEA-2 (2026-12-01): a kit with no lair actions says why. The free rules (SRD) leave every lair out, so a legendary
+   monster's Lair section would otherwise sit empty, looking broken. Shown to the DM only. */
+function bossLairNote(cfg,mon){
+  if(cfg.actions.length)return "";
+  const lairy=!!mon&&((mon.legend||[]).length>0||/\bin lair\b/i.test(JSON.stringify([mon.traits||[],mon.legend||[]])));
+  return lairy?"This creature has a lair in the full rules, but its lair actions aren't in the free rules this app uses. Add your own with Edit / import. Until then the round won't stop for the lair."
+    :"No lair actions in this kit. If this fight has a lair, add its actions with Edit / import. Until then the round won't stop for the lair.";
+}
 function bossButton(action,label,id="",disabled=false) { return '<button type="button" class="btn sm" data-boss="'+esc(action)+'" data-bid="'+esc(id)+'" '+(disabled?'disabled':'')+'>'+esc(label)+'</button>'; }
 function bossPanel(c,e) {
   const b=e.bossKit, selected=FIGHT.sel?.startsWith("foe:")?FIGHT.sel.slice(4):"";
   if(!b) return '<section class="boss-panel"><h3>Boss &amp; lair</h3><p class="muted">Configure initiative actions, resources, objects and objectives for this encounter.</p>'+bossButton("setup","Configure",selected)+'</section>';
-  const cfg=b.config,s=b.state,m=bossOwner(e), btn=bossButton, txt=t=>'<p style="white-space:pre-wrap">'+esc(t)+'</p>', row=(t,buttons)=>'<div class="boss-row"><span>'+t+'</span><div>'+buttons+'</div></div>';
+  const cfg=b.config,s=b.state,m=bossOwner(e), lairNote=bossLairNote(cfg,m&&typeof fightMonster==="function"?fightMonster(m,c)?.mon:null), btn=bossButton, txt=t=>'<p style="white-space:pre-wrap">'+esc(t)+'</p>', row=(t,buttons)=>'<div class="boss-row"><span>'+t+'</span><div>'+buttons+'</div></div>';
   let h='<section class="boss-panel"><h3>'+esc(cfg.name)+'</h3>'+row(esc(m?.name||"Environmental encounter"),btn("edit","Edit / import")+btn("export","Export")+btn("remove","Remove kit"))+row(cfg.mapKey?"Map linked":"Map not linked",btn("bindMap","Link open map","",!currentMap)+btn("unbindMap","Unlink","",!cfg.mapKey))+
-  '<h4>Lair · initiative '+cfg.initiative+'</h4><p role="status">'+(s.pending?'Resolve round '+s.pending+' before advancing.':s.resolved===e.round&&e.round?'Resolved this round.':'Waiting for initiative.')+'</p>';
+  '<h4>Lair · initiative '+cfg.initiative+'</h4>'+(lairNote?'<p class="hint boss-lair-note">'+esc(lairNote)+'</p>':'<p role="status">'+(s.pending?'Resolve round '+s.pending+' before advancing.':s.resolved===e.round&&e.round?'Resolved this round.':'Waiting for initiative.')+'</p>');
   for(const f of (s.effects||[])){const a=cfg.actions.find(x=>x.id===f.id);if(!a)continue;h+='<p class="boss-effect"><b>'+esc(a.name)+'</b> · '+(s.pending&&f.due===s.pending?'Resolve effect now':s.pending&&f.end<=s.pending?'Effect expires now':f.due>(e.round||0)?'Scheduled for round '+f.due:'Active until round '+f.end)+'</p>';}
   for(const a of cfg.actions) h+='<details><summary>'+esc(a.name)+(bossAvailable(e,a)?'':' · unavailable')+'</summary>'+txt(a.text)+btn("action","Use",a.id,!s.pending||!bossAvailable(e,a))+'</details>';
   if(s.pending)h+=btn("skip","Skip lair turn");
