@@ -22,8 +22,13 @@ async function signUp(page, name) {
   await page.click("#gateForm button[type=submit]");
 }
 
+/* main (2026-12-01): a player's character reaches the DM once it joins the campaign party */
+const joinParty = (page, id) => page.evaluate(async id => {
+  for (let i = 0; i < 50; i++) { const c = PCS.roster.find(x => x.id === id || x.name === id); if (c && (Portal.inParty(c.id) || await Portal.changeParty(c, true))) return true; await new Promise(r => setTimeout(r, 200)); }
+  return false;
+}, id);
 const cloudReady = page => page.waitForFunction(() =>
-  window.Portal?.cloud && document.querySelector("#storeBadge")?.textContent.includes("Shared with campaign"));
+  window.Portal?.cloud && document.querySelector("#storeBadge")?.textContent.includes("Characters saved"));
 
 async function run() {
   buildSync({
@@ -98,6 +103,7 @@ async function run() {
     await cloudReady(player);
     // Phase 10: a Standard character first (it makes the DM's Tracker campaign), then the DM allows Gestalt characters
     await player.evaluate(() => { currentPC = pcEnsure(generateCharacter({ seed: "FND", name: "Pia", ed: "2024", cls: "Rogue" })); keepPC(); });
+    assert.ok(await joinParty(player, "Pia"));
     await dm.bringToFront();
     await dm.waitForFunction(() => Store.list().some(c => (c.party || []).some(p => p.name === "Pia")), null, { timeout: 20000 });
     await dm.evaluate(() => { const t = Store.list().find(c => (c.party || []).some(p => p.name === "Pia")); t.gestaltRules = { mode: "mixed" }; Store.save(t); });
@@ -120,6 +126,7 @@ async function run() {
     await player.reload();
     await player.waitForFunction(id => PCS.roster.some(c => c.id === id), record.id);
     assert.deepEqual(await player.evaluate(id => PCS.roster.find(c => c.id === id), record.id), record);
+    assert.ok(await joinParty(player, record.id));
 
     await dm.bringToFront();
     await dm.waitForFunction(id => PCS.roster.some(c => c.id === id), record.id);
@@ -145,6 +152,11 @@ async function run() {
       player.evaluate(data => { currentPC = data; keepPC(); }, built),
     ]);
     assert.equal(savedBuilt.status(), 201);
+    /* the Gestalt sheet's own + Add to campaign party button */
+    await player.evaluate(id => { RC.id = id; pcShow("sheet"); renderRosterTab(); }, built.id);
+    await player.waitForTimeout(1500);
+    await player.locator('#rosterMain [data-gbact="joinParty"]').click();
+    await player.waitForFunction(id => Portal.inParty(id), built.id, { timeout: 15000 });
     const sheetParts = page => page.evaluate(() => {
       const t = s => document.querySelector(`#rosterMain ${s}`)?.textContent.replace(/\s+/g, " ").trim() || "";
       return [t("[data-gbhead]"), t("[data-gbresgroup=shared] li"), !!document.querySelector("#rosterMain [data-gbsubfeatures=B]"), !!document.querySelector("#rosterMain #sec-spells")];

@@ -133,9 +133,24 @@ const server = http.createServer((req, res) => {
       return [m.hp, m.hd];
     }).catch(e => ["error", String(e).slice(0, 80)]);
     check("QA3: the monster builder uses the average when hit points are 0 or less", built[0] === 32 && built[1] === "5d8+10", JSON.stringify(built));
-    // QA-6: book-reference beasts have their attacks
-    const refs = await p.evaluate(() => { bsLoad(); return ["Pandarian Dragon Turtle", "Swarm of Infesting Insects"].map(n => { const m = Object.values(BS.data).flat().find(x => x.n === n); return m ? beastForm(m.id).attacks.map(a => `${a.name} +${a.hit} ${a.die}${a.mod ? "+" + a.mod : ""} ${a.type}`).join() : "missing"; }); });
-    check("QA3: book-reference beasts read their attacks", refs[0] === "Bite +5 1d8+3 piercing" && refs[1] === "Infestation +4 4d4+2 poison", JSON.stringify(refs));
+    // QA-6: reference printings keep their attacks visible in the compendium but cannot become playable forms.
+    const forms = await p.evaluate(() => {
+      bsLoad();
+      const resolve = (name, source, page) => {
+        const monster = BS.data["2024"].find(m => m.n === name && (m.src || "") === source && (m.page ?? null) === page);
+        if (!monster) return null;
+        const form = beastForm(bsPrintingRef(monster, "2024"));
+        return { actions: monster.actions, reference: monsterReferenceOnly(monster), attacks: form?.attacks ?? null };
+      };
+      return [resolve("Pandarian Dragon Turtle", "wow", 104), resolve("Swarm of Infesting Insects", "rthw", 271), resolve("Wolf", "", null)];
+    });
+    check("QA3: book-reference beasts show source attacks but stay out of playable forms",
+      forms[0]?.reference === true && forms[0].attacks === null && forms[0].actions.some(([name, text]) => name === "Bite" && /1d8/.test(text)) &&
+      forms[1]?.reference === true && forms[1].attacks === null && forms[1].actions.some(([name, text]) => name === "Infestation" && /4d4/.test(text)),
+      JSON.stringify(forms.slice(0, 2)));
+    check("QA3: a complete SRD beast still resolves its exact form and attack",
+      forms[2]?.reference === false && forms[2].attacks?.some(attack => attack.name === "Bite" && attack.hit === 4 && attack.die === "1d6"),
+      JSON.stringify(forms[2]));
     // shop prices under 1 gp show exact silver and copper
     const gp = await p.evaluate(() => [fmtGp(0.85), fmtGp(0.5), fmtGp(0.05), fmtGp(2)]);
     check("QA3: prices under 1 gp show exact silver and copper", gp.join("|") === "8 sp 5 cp|5 sp|5 cp|2 gp", gp.join("|"));
@@ -177,6 +192,111 @@ const server = http.createServer((req, res) => {
     });
     check("IDEA: numbered tokens keep their monster's Bloodied/Down state on the TV", tokState.join() === "Goblin 1:Down,Goblin 2:Down", tokState.join());
 
+    // Request (2026-11-29): move inventory items up and down with arrows
+    await p.goto(URL + "#roster"); await p.waitForFunction(() => typeof renderRosterMain === "function");
+    await p.evaluate(() => { const c = generateCharacter({ seed: "inv-order", cls: "Fighter", level: 1, ed: "2024" }); pcEnsure(c); c.inv = ["Rope", "Torch", "Lantern"].map((n, i) => ({ id: "io" + i, n, qty: 1, w: 0 })); PCS.roster.push(c); RC.id = c.id; pcPersist(); renderRosterMain(); });
+    const order = () => p.evaluate(() => rosterCur().inv.map(i => i.n).join(","));
+    await p.click('#rosterMain [data-rmove="up"][data-iid="io2"]');
+    const o1 = await order();
+    await p.click('#rosterMain [data-rmove="down"][data-iid="io0"]');
+    const o2 = await order();
+    const ends = await p.evaluate(() => { const c = rosterCur(); return [document.querySelector(`#rosterMain [data-rmove="up"][data-iid="${c.inv[0].id}"]`).disabled, document.querySelector(`#rosterMain [data-rmove="down"][data-iid="${c.inv[c.inv.length - 1].id}"]`).disabled]; });
+    const invKept = await p.evaluate(() => JSON.parse(localStorage.getItem("dmforge.pcs.v1")).roster.find(x => x.id === rosterCur().id).inv.map(i => i.n).join(","));
+    check("REQ: ↑ and ↓ move inventory items, the ends can't move further, and the order is saved", o1.startsWith("Rope,Lantern,Torch,") && o2.startsWith("Lantern,Rope,Torch,") && ends.join() === "true,true" && invKept === o2, JSON.stringify([o1, o2, ends, invKept]));
+    {
+      const ph = await mk({ viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true });
+      await ph.goto(URL + "#roster"); await ph.waitForFunction(() => typeof renderRosterMain === "function");
+      const labels = await ph.evaluate(() => { const c = generateCharacter({ seed: "inv-lab", cls: "Fighter", level: 1, ed: "2024" }); pcEnsure(c); PCS.roster.push(c); RC.id = c.id; renderRosterMain();
+        return [...document.querySelector("#rosterMain .rc-inv tbody tr").children].map(td => getComputedStyle(td, "::before").content.replace(/"/g, "")); });
+      check("REQ: on phones the inventory boxes carry their own labels, not the fight table's", labels.slice(0, 5).join() === "Qty,Item,Notes,Equip,Attuned" && !labels.includes("AC") && !labels.includes("HP"), JSON.stringify(labels));
+      await ph.context().close();
+    }
+
+    // Request (2026-11-29): Eldritch Invocations, the missing ones and a section of their own
+    await p.goto(URL + "#roster"); await p.waitForFunction(() => typeof renderRosterMain === "function");
+    const inv = await p.evaluate(() => {
+      const make = (ed, lv, boon) => { const c = generateCharacter({ seed: "invoc" + ed + lv, cls: "Warlock", level: lv, ed }); pcEnsure(c); if (boon) c.choices = { ...(c.choices || {}), "Pact Boon": [boon] }; return c; };
+      const names = c => CHOICES["Eldritch Invocations"].opts(c).map(o => o[1]);
+      const a = make("2014", 9, "tome"), b = make("2024", 2), d = make("2014", 9, "chain");
+      const A = names(a), B = names(b), D = names(d);
+      PCS.roster.push(a); RC.id = a.id; renderRosterMain();
+      const sec = document.querySelector("#sec-invocations");
+      return { book: A.some(n => n.startsWith("Book of Ancient Secrets")), minions: A.some(n => n.startsWith("Minions of Chaos")), voiceTome: A.some(n => n.startsWith("Voice of the Chain Master")),
+        voiceChain: D.some(n => n.startsWith("Voice of the Chain Master")), bookChain: D.some(n => n.startsWith("Book of Ancient Secrets")), lessons: B.some(n => n.startsWith("Lessons of the First Ones")),
+        sec: !!sec, picker: !!(sec && sec.querySelector('[data-choice="Eldritch Invocations"]')), count: sec ? (sec.querySelector(".inv-count") || {}).textContent : "",
+        later: sec ? (sec.querySelector(".inv-later") || {}).textContent || "" : "", dupInFeatures: document.querySelectorAll('#sec-features [data-choice="Eldritch Invocations"]').length,
+        jump: !!document.querySelector('#sheetJump [data-jump="invocations"]') };
+    });
+    check("REQ: the missing 2014 invocations are offered with their pacts (Book of Ancient Secrets, Minions of Chaos, Voice of the Chain Master)", inv.book && inv.minions && !inv.voiceTome && inv.voiceChain && !inv.bookChain, JSON.stringify(inv));
+    check("REQ: 2024 warlocks can take Lessons of the First Ones", inv.lessons, JSON.stringify(inv));
+    check("REQ: invocations have their own section with a count and the picker, not a second picker in Features", inv.sec && inv.picker && /0\s*\/\s*5/.test(inv.count) && inv.dupInFeatures === 0 && inv.jump, JSON.stringify(inv));
+    check("REQ: invocations the character can't take yet are listed with the reason", /Voice of the Chain Master[^]*Pact of the Chain/.test(inv.later), inv.later.slice(0, 300));
+
+    // Request (2026-11-29): prepared spells broken down by where they come from (a Wizard 7 / Warlock 3 showed one lump total)
+    await p.goto(URL + "#roster"); await p.waitForFunction(() => typeof renderRosterMain === "function");
+    const brk = await p.evaluate(() => {
+      const c = generateCharacter({ seed: "mc-wiz", cls: "Wizard", level: 7, ed: "2024", race: "Tiefling", multi: [{ cls: "Warlock", lv: 3 }] }); pcEnsure(c); syncGrantedSpells(c);
+      c.prepared = [...["Magic Missile", "Shield", "Fireball", "Detect Magic"].map(n => ({ n, l: spellOf("2024", n).l, ed: "2024" })), { n: "Hex", l: 1, ed: "2024" }, { n: "Witch Bolt", l: 1, ed: "2024" }, ...(c.prepared || []).filter(p => p.src)];
+      PCS.roster.push(c); RC.id = c.id; renderRosterMain();
+      const rows = [...document.querySelectorAll("#rcPrepared .prep-break .prep-src")].map(r => r.textContent.replace(/\s+/g, " ").trim());
+      return { rows, parts: spellLimits(c).parts.map(p => [p.cls, p.n]) };
+    });
+    const wiz = brk.rows.find(r => r.startsWith("Wizard")) || "", wl = brk.rows.find(r => r.startsWith("Warlock")) || "";
+    /* Hex is only on the Warlock list; Witch Bolt is on both, so it counts for the class with room left (Wizard) */
+    check("REQ: prepared spells show a line per class with its own limit, and Hex counts for Warlock", /Spells prepared 5 \/ 11/.test(wiz) && /Spells prepared 1 \/ 4/.test(wl) && brk.rows.some(r => /^All classes.*6 \/ 15/.test(r)) && brk.rows.some(r => /^Species · Tiefling.*Always prepared (\d+) \/ \1/.test(r)), JSON.stringify(brk));
+
+    // Request (2026-11-29): move the sheet's boxes (each person's own layout) and the entries in its lists (saved on the character)
+    await p.goto(URL + "#roster"); await p.waitForFunction(() => typeof renderRosterMain === "function");
+    await p.evaluate(() => { localStorage.removeItem("dmforge.sheetLayout.v1"); const c = generateCharacter({ seed: "reorder", cls: "Cleric", level: 5, ed: "2024" }); pcEnsure(c); c.prepared = [{ n: "Bless", l: 1, ed: "2024" }, { n: "Cure Wounds", l: 1, ed: "2024" }, { n: "Shield of Faith", l: 1, ed: "2024" }]; PCS.roster.push(c); RC.id = c.id; pcPersist(); renderRosterMain(); });
+    const boxes = () => p.evaluate(() => [...document.querySelectorAll("#rosterMain .sheet-boxes > [data-box]")].map(x => x.dataset.box));
+    const b0 = await boxes();
+    await p.click('#rosterMain [data-box-k="abilities"][data-boxmove="up"]');
+    const b1 = await boxes(), ai = b0.indexOf("abilities");
+    const movedUp = b1.indexOf("abilities") === ai - 1;
+    await p.reload(); await p.waitForFunction(() => typeof renderRosterMain === "function"); await p.waitForTimeout(400);
+    const b2 = await boxes();
+    /* drag and drop: the browser's own drag events, as a mouse drag sends them */
+    const dragBox = (from, to) => p.evaluate(([from, to]) => {
+      const grip = document.querySelector(`#rosterMain [data-boxgrip="${from}"]`), target = document.querySelector(`#rosterMain [data-box="${to}"]`), dt = new DataTransfer(), r = target.getBoundingClientRect();
+      grip.dispatchEvent(new DragEvent("dragstart", { bubbles: true, dataTransfer: dt }));
+      target.dispatchEvent(new DragEvent("dragover", { bubbles: true, cancelable: true, dataTransfer: dt, clientX: r.left + 20, clientY: r.top + 2 }));
+      target.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: dt, clientX: r.left + 20, clientY: r.top + 2 }));
+      grip.dispatchEvent(new DragEvent("dragend", { bubbles: true, dataTransfer: dt }));
+    }, [from, to]);
+    await dragBox("notes", "skills");
+    const b3 = await boxes();
+    await p.click("#rosterMain [data-boxreset]");
+    const b4 = await boxes();
+    check("REQ: boxes move with ↑ ↓, stay moved after a reload, can be dragged, and Reset puts them back", movedUp && JSON.stringify(b2) === JSON.stringify(b1) && b3.indexOf("notes") === b3.indexOf("skills") - 1 && JSON.stringify(b4) === JSON.stringify(b0), JSON.stringify({ b0, b1, b2, b3, b4 }));
+    const half = await p.evaluate(() => ["skills", "attacks", "features", "equipped items"].every(k => document.querySelector(`#rosterMain [data-box="${k}"]`)?.classList.contains("box-half")));
+    check("REQ: boxes that sat side by side stay half width", half);
+    // entries in lists
+    const listOrder = (list) => p.evaluate(list => [...document.querySelectorAll(`#rosterMain [data-orow="${list}"]`)].map(x => x.dataset.okey), list);
+    const lists = {};
+    for (const list of ["abilities", "features", "attacks"]) {
+      const before = await listOrder(list); if (before.length < 2) { lists[list] = "too few"; continue; }
+      await p.click(`#rosterMain [data-olist="${list}"][data-omove="down"][data-okey="${before[0]}"]`);
+      const after = await listOrder(list);
+      lists[list] = after[0] === before[1] && after[1] === before[0];
+    }
+    const lv1 = () => p.evaluate(() => [...document.querySelectorAll('#rosterMain [data-oscope="spells-1"] [data-orow="spells"]')].map(x => x.dataset.okey));
+    const sp0 = await lv1();
+    await p.click(`#rosterMain [data-olist="spells"][data-omove="down"][data-okey="${sp0[0]}"]`);
+    const sp1 = await lv1();
+    lists.spells = sp1[0] === sp0[1] && sp1[1] === sp0[0];
+    const f0 = await listOrder("features");
+    await p.evaluate(([a, b]) => {
+      const grip = document.querySelector(`#rosterMain [data-odrag="features"][data-okey="${CSS.escape(a)}"]`), target = document.querySelector(`#rosterMain [data-orow="features"][data-okey="${CSS.escape(b)}"]`), dt = new DataTransfer(), r = target.getBoundingClientRect();
+      grip.dispatchEvent(new DragEvent("dragstart", { bubbles: true, dataTransfer: dt }));
+      for (const t of ["dragover", "drop"]) target.dispatchEvent(new DragEvent(t, { bubbles: true, cancelable: true, dataTransfer: dt, clientX: r.left + 20, clientY: r.bottom - 2 }));
+      grip.dispatchEvent(new DragEvent("dragend", { bubbles: true, dataTransfer: dt }));
+    }, [f0[0], f0[2]]);
+    const f1 = await listOrder("features");
+    lists.featureDrag = f1.indexOf(f0[0]) === 2 && f1[0] === f0[1];
+    const keptOrder = await p.evaluate(() => { const c = rosterCur(); pcLevelTo(c, 6); renderRosterMain(); return { order: !!(c.order && c.order.abilities && c.order.features && c.order.spells), first: document.querySelector('#rosterMain [data-orow="features"]').dataset.okey === c.order.features[0] }; });
+    check("REQ: ↑ ↓ move abilities, features, attacks and prepared spells, saved on the character and kept after a level-up", Object.values(lists).every(v => v === true || v === "too few") && lists.abilities === true && lists.features === true && lists.spells === true && lists.featureDrag === true && keptOrder.order && keptOrder.first, JSON.stringify({ lists, keptOrder }));
+    await p.evaluate(() => localStorage.removeItem("dmforge.sheetLayout.v1"));
+
     // UI review (2026-11-24), laptop: Saved / Backup / bell share the title's row; Skip to content; Next turn leads a fight
     await p.goto(URL + "#generate"); await p.reload(); await p.waitForFunction(() => typeof route === "function"); await p.waitForTimeout(800);
     const hdr = await p.evaluate(() => { const mid = r => (r.top + r.bottom) / 2, b = document.querySelector("#storeBadge").getBoundingClientRect(), t = document.querySelector(".brand").getBoundingClientRect(); return { level: Math.round(Math.abs(mid(b) - mid(t))) }; });
@@ -207,7 +327,7 @@ const server = http.createServer((req, res) => {
       const nav = await ph.evaluate(() => {
         document.body.classList.add("portal-dm"); // the DM's shortcuts include Compendium, the longest word
         mobileNavSync("roster");
-        return [...document.querySelectorAll("#mobileNav a, #mobileNav .btn")].map(a => { const r = document.createRange(); r.selectNodeContents(a); return { t: a.textContent.trim(), lines: new Set([...r.getClientRects()].map(x => Math.round(x.top))).size, over: a.scrollWidth > a.clientWidth }; });
+        return [...document.querySelectorAll("#mobileNav a, #mobileNav .btn")].filter(a => a.getClientRects().length).map(a => { const r = document.createRange(); r.selectNodeContents(a); return { t: a.textContent.trim(), lines: new Set([...r.getClientRects()].map(x => Math.round(x.top))).size, over: a.scrollWidth > a.clientWidth }; });
       });
       if (width === 390) {
         // UI review, phones: the sheet comes first; buttons are 44 px; the campaign comes before the list; the fight bar
@@ -227,7 +347,9 @@ const server = http.createServer((req, res) => {
         check("UI phone: the fight bar's Next turn moves to the next creature", moved.turn === 1 && /Goblin 2/.test(moved.bar), JSON.stringify(moved));
         await ph.goto(URL + "#roster"); await ph.waitForTimeout(200);
         const barGone = await ph.evaluate(() => document.querySelector("#fightBar").hidden);
-        await ph.click('#mobileNavLinks a[href="#tracker"]').catch(() => {}); await ph.waitForTimeout(400);
+        await ph.getByRole("button", { name: "Forge tools menu" }).tap();
+        await ph.locator("#fside").getByRole("link", { name: "Compendium" }).tap();
+        await ph.click('#mobileNavLinks a[href="#tracker"]'); await ph.waitForTimeout(400);
         const inView = await ph.evaluate(() => { const r = document.querySelector("#view-tracker .encard.live"); if (!r) return "none"; const b = r.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; });
         check("UI phone: the fight bar hides on other tabs, and the Encounter shortcut jumps to the fight", barGone && inView === true, JSON.stringify([barGone, inView]));
         // two Active encounters: the bar and its jump follow the one with a turn under way
@@ -241,10 +363,14 @@ const server = http.createServer((req, res) => {
         const jumped = await ph.evaluate(id => { const r = document.getElementById("enc-" + id).getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }, two);
         check("UI phone: with two Active encounters, the bar jumps to the fight it shows", jumped);
         await ph.evaluate(() => { const c = curCamp(); c.encounters = []; Store.save(c); });
-        // a character list the player opened stays open when they come back to the tab
-        await ph.goto(URL + "#roster"); await ph.waitForTimeout(200); if (!(await ph.evaluate(() => $("#rosterBox").open))) await ph.click("#rosterBox > summary"); /* the player opens the list */
-        await ph.evaluate(() => { location.hash = "#tracker"; }); await ph.waitForTimeout(200); await ph.evaluate(() => { location.hash = "#roster"; }); await ph.waitForTimeout(250); /* tab changes, as the app makes them */
-        check("UI phone: a character list the player opened stays open", await ph.evaluate(() => $("#rosterBox").open));
+        await ph.goto(URL + "#roster");
+        await ph.getByRole("button", { name: "Switch character" }).tap();
+        check("UI phone: the switcher opens the saved character list", await ph.locator("#rosterList").isVisible());
+        await ph.evaluate(() => { location.hash = "#tracker"; });
+        await ph.waitForSelector("#view-tracker.active");
+        await ph.evaluate(() => { location.hash = "#roster"; });
+        await ph.getByRole("button", { name: "Switch character" }).tap();
+        check("UI phone: the saved list is reachable after returning to the sheet", await ph.locator("#rosterList").isVisible());
       }
       // QA-7: the Tracker's encounter boxes are labelled, and the campaign name gets its own line
       await ph.goto(URL + "#tracker"); await ph.waitForFunction(() => typeof newEncounter === "function");

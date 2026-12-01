@@ -20,7 +20,12 @@ const server = http.createServer((req, res) => {
   const p = await ctx.newPage(); p.on("pageerror", e => errs.push(e.message));
   await p.goto(URL + "#tracker"); await p.waitForFunction(() => typeof renderMap === "function");
   await p.click("#newCamp"); await p.goto(URL + "#map"); await p.waitForTimeout(300);
-  await p.evaluate(() => { $("#mapSeed").value = "FOG5"; renderMap(); });
+  await p.evaluate(() => {
+    $("#mapSeed").value = "FOG5"; renderMap();
+    const hero = pcEnsure(generateCharacter({ seed: "map-fight", name: "Rook", cls: "Fighter", ed: "2024", level: 3 }));
+    PCS.roster = [hero]; pcPersist();
+    const c = curCampForMap(); c.party = [{ id: "rook", name: hero.name, pcId: hero.id }]; Store.save(c);
+  });
   const info = await p.evaluate(() => { const i = currentMap.rooms.findIndex(o => o.enc); return { i, n: currentMap.rooms.filter(o => o.enc).length, btns: document.querySelectorAll("#roomKey [data-runenc]").length, room: currentMap.rooms[i] }; });
   check("every room with a fight has a Run this fight button", info.n > 0 && info.btns === info.n, `${info.btns} vs ${info.n}`);
   await p.click(`#roomKey [data-runenc="${info.i}"]`);
@@ -41,6 +46,13 @@ const server = http.createServer((req, res) => {
     check("Run this fight opens the fight window over the map", s.open && s.mapStill, JSON.stringify(s));
     check("…with the room's monsters, initiative rolled and the fight started", s.rows.length >= 1 && s.init && s.active, JSON.stringify(s));
     check("…and that fight's turn order is on the TV", s.tv);
+    await p.click('#fightWin [data-fsel="pc:rook"]');
+    await p.click("#fightDetails [data-fsheet]");
+    check("a room fight opens the hero's full sheet", await p.locator('#view-roster.active [data-rf="name"]').inputValue() === "Rook");
+    await p.click("#fightSheetReturn");
+    check("returning from the sheet restores the map's Run view and keeps the hosted fight", await p.evaluate(() =>
+      location.hash === "#map" && $("#view-map").classList.contains("map-run") && !$("#fightWin").hidden &&
+      FIGHT.sel === "pc:rook" && HOST.enc?.eid === FIGHT.eid));
     await p.click("#fightWin [data-fclose]"); await p.waitForTimeout(200);
     check("✕ Close goes back to the map", await p.evaluate(() => !document.querySelector("#fightWin") && document.querySelector("#view-map").classList.contains("map-run")));
     const other = await p.evaluate(i => currentMap.rooms.findIndex((o, k) => o.enc && k !== i), info.i);

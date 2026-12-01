@@ -105,24 +105,25 @@ const ZOOK = fs.readFileSync(path.join(FIX, "companion-zook.json"), "utf8");
   check("reference spells: upcasting adds the summary's dice per slot (Aganazzar's Scorcher +1d8, Thunder Step +1d10); SRD Fireball unchanged", plans.ag[2] === "1d8" && plans.tsb[2] === "1d10" && plans.fb[0] === "8d6" && plans.fb[2] === "1d6", JSON.stringify(plans));
   check("reference spells: all 97 existing summaries remain present, without page-only text or inline upcasting", told.n === 97 && !told.bare.length && !told.upcast.length && /\+1d6 damage per slot level above 1st/.test(told.cbH || ""), JSON.stringify(told));
   check("reference spells: all 17 linked aliases import their canonical same-edition spell", told.linked === 17 && !told.linkedFailures.length, JSON.stringify(told));
-  check("reference spells: all 37 unresolved references stay blocked from preparation and import (not a content completion pass)", told.blocked === 37 && !told.blockedFailures.length, JSON.stringify(told));
+  check("reference spells: all 50 unresolved references stay blocked from preparation and name-only import (not a content completion pass)", told.blocked === 50 && !told.blockedFailures.length, JSON.stringify(told));
   const guards = await p.evaluate(() => {
     spLoad();
     const shells = SP.data["2014"].filter(x => x.referenceOnly && !x.srdSpell);
     const c = { name: "Guard fixture", prepared: [], used: {} };
     const blocked = shells.filter(x => {
-      const sp = spellOf("2014", x.n);
-      return !sp || !sp.referenceOnly || castOpts(c, sp, "2014").length;
+      const prepared={n:x.n,l:x.l,ed:"2014",catalogKey:spellCatalogKey(x)};
+      const sp=savedSpellRecord(prepared);
+      return sp!==x || !spellRulesIncomplete(sp) || castOpts(c,sp,"2014").length;
     }).map(x => x.n);
     const aliasFailures = SP.data["2014"].filter(x => x.srdSpell).filter(x => {
       const sp = spellOf("2014", x.n); return !sp || sp.referenceOnly || sp.n !== x.srdSpell;
     }).map(x => x.n);
     return { count: shells.length, blocked, aliasFailures, used: c.used };
   });
-  check("reference-only saved/granted spell lookup has no cast options and aliases resolve to canonical rules", guards.count === 37 && !guards.blocked.length && !guards.aliasFailures.length && !Object.keys(guards.used).length, JSON.stringify(guards));
+  check("reference-only saved/granted spell lookup has no cast options and aliases resolve to canonical rules", guards.count === 50 && !guards.blocked.length && !guards.aliasFailures.length && !Object.keys(guards.used).length, JSON.stringify(guards));
   const conditional = await p.evaluate(() => {
     const name = "Test Guild Background", prior = HB_BG[name];
-    const sp = {n:"Fixture Thoughts",ed:"2014",l:0,c:[],backgroundLists:[{name,src:"fixture"}]};
+    const sp = {n:"Fixture Thoughts",ed:"2014",l:0,c:[],d:"Synthetic complete rules fixture for eligibility testing.",backgroundLists:[{name,src:"fixture"}]};
     const base = {ed:"2014",cls:"Wizard",level:1,spell:{},bg:name,prepared:[]};
     try {
       HB_BG[name] = {name,src:"fixture",book:true,ed:"2014"};
@@ -150,7 +151,9 @@ const ZOOK = fs.readFileSync(path.join(FIX, "companion-zook.json"), "utf8");
       const q=backgroundSelectionRules(c)[0],checks=[];
       checks.push(backgroundSelectionChange(c,q.key,"Elvish"),!backgroundSelectionChange(c,q.key,"Elvish"),!backgroundSelectionChange(c,q.key,"Invalid"),backgroundSelectionChange(c,q.key,"Giant"),!backgroundSelectionChange(c,q.key,"Dwarvish"));
       const reload=JSON.parse(JSON.stringify(c));checks.push(backgroundSelectionEffects(reload).language.join(",")==="Elvish,Giant");
-      checks.push(!backgroundSelectionRules({...reload,bg:"Acolyte"}).length,!backgroundSelectionRules({...reload,ed:"2024"}).length);
+      // Acolyte now has its own real language choices. Verify isolation, not the absence of choices.
+      const acolyte={...reload,bg:"Acolyte"},acolyteRules=backgroundSelectionRules(acolyte);
+      checks.push(acolyteRules.length>0&&acolyteRules.every(r=>r.key!==q.key)&&!backgroundSelectionEffects(acolyte).language.length&&!backgroundSelectionChange(acolyte,q.key,"Dwarvish"),!backgroundSelectionRules({...reload,ed:"2024"}).length);
       checks.push(backgroundSelectionChange(reload,q.key,"Giant",true),backgroundSelectionEffects(reload).language.join(",")==="Elvish");
       HB_BG[name].recoveryId="cmp:different";checks.push(!backgroundSelectionEffects(reload).language.length);
       return checks;
@@ -242,8 +245,11 @@ const ZOOK = fs.readFileSync(path.join(FIX, "companion-zook.json"), "utf8");
   check("manual recovered spell rules bypass inferred dice and automatic summon resolution",manualSpellChecks.every(Boolean),JSON.stringify(manualSpellChecks));
   check("reference spells: a spell the Forge already has isn't added twice (Fireball)", refs["2014fireball"] === 1 && refs["2024fireball"] === 1, JSON.stringify([refs["2014fireball"], refs["2024fireball"]]));
   const sb = await p.evaluate(txt => { const j = JSON.parse(txt); j.spells = [...j.spells, { name: "Silvery Barbs", level: 1 }]; const D = compImport(j, "2014");
-    return { prep: D.extras.prepared.map(s => s.n), hb: D.homebrew.filter(x => x.kind === "spell").map(x => x.name) }; }, ZOOK);
-  check("reference spells: importing a character with Silvery Barbs puts it on the sheet, not in homebrew or notes", sb.prep.includes("Silvery Barbs") && !sb.hb.includes("Silvery Barbs"), JSON.stringify(sb));
+    return { prep: D.extras.prepared.map(s => s.n), hb: D.homebrew.filter(x => x.kind === "spell").map(x => x.name), dropped: D.report.dropped, notes: importBuild(D).c.notes }; }, ZOOK);
+  check("reference spells: Silvery Barbs is flagged for review without preparation or automatic homebrew",
+    !sb.prep.includes("Silvery Barbs") && !sb.hb.includes("Silvery Barbs") &&
+    sb.dropped.some(line => /Silvery Barbs.*complete rules required.*saved in notes/i.test(line)) &&
+    /Spell to review: Silvery Barbs \(2014 rules, level 1\)/.test(sb.notes), JSON.stringify(sb));
   await p.goto(p.url().replace(/#.*/, "#spells")); await p.waitForFunction(() => document.querySelector("#spList .sp-row"));
   // a DM's own homebrew spell with a reference spell's name can be saved, and wins wherever the spell is looked up
   const hbs = await p.evaluate(() => { spLoad();

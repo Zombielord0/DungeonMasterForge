@@ -28,6 +28,7 @@ const assert = require("node:assert/strict");
       RC.id = currentPC.id;
       renderRosterTab();
     });
+    await page.getByRole("tab", { name: "More", exact: true }).click();
     await page.getByRole("button", { name: /Magic Initiate · Choose cantrips/ }).click();
     assert.equal(await page.locator(":focus").getAttribute("data-mi"), "c");
     await page.locator('[data-mi="c"]').selectOption("Guidance");

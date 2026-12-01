@@ -73,7 +73,10 @@ export function validateRecoveryManifest(m,books) {
    if(!["cat","type","r"].every(k=>typeof p[k]==="string"&&p[k].trim())||(e.catalog!=="core-items"&&!okText(p.k))||(e.catalog==="core-items"&&((p.k!==undefined&&!okText(p.k))||!validItemLocator(e,p)))||!Number.isFinite(p.rk)||typeof p.att!=="string"||typeof p.cons!=="boolean"||typeof p.base!=="boolean"||!okText(p.d)) fail("incomplete item: "+e.name);
   } else {
    if(!["type","size","al","speed","hd","senses","lang"].every(k=>typeof p[k]==="string"&&p[k].trim())||![p.cr,p.ac,p.hp].every(Number.isFinite)||p.hp<0||p.ac<0||!Array.isArray(p.scores)||p.scores.length!==6||!p.scores.every(Number.isFinite)||!Array.isArray(p.actions)||(!p.actions.length&&!okText(e.review.noPrintedActionsEvidence))||!Array.isArray(p.traits)) fail("incomplete or unsupported dynamic monster: "+e.name);
-   for(const s of ["traits","actions","bonus","reacts","legend"]) if(p[s]!==undefined&&(!Array.isArray(p[s])||!p[s].every(a=>Array.isArray(a)&&typeof a[0]==="string"&&a[0].trim()&&okText(a[1])))) fail("incomplete monster feature: "+e.name);
+   for(const s of ["traits","actions","bonus","reacts","legend","lair","mythic"]) if(p[s]!==undefined&&(!Array.isArray(p[s])||!p[s].every(a=>Array.isArray(a)&&okText(a[0])&&okText(a[1])))) fail("incomplete monster feature: "+e.name+" / "+s);
+   if(p.regional!==undefined&&!completeRegional(p.regional)) fail("incomplete monster regional effects: "+e.name);
+   if(p.legN!==undefined&&(!Number.isInteger(p.legN)||p.legN<0)) fail("invalid monster legendary budget: "+e.name);
+   if(p.legLair!==undefined&&(!Number.isInteger(p.legLair)||p.legLair<0)) fail("invalid monster lair legendary budget: "+e.name);
   }
  }
  return m.entries;
@@ -112,7 +115,8 @@ export function appendReferenceSpells(data,core,legacy,refs,told,books) {
     cp:String(f.Components||"").replace(/[^VSM]/g,""),m:"",du:cap(f.Duration),co:/concentration/i.test(f.Duration||"")?1:0,ri:f.Ritual?1:0,
     d:summary?summary.d+"\n\nFrom "+book+", page "+row.page+".":"From "+book+", page "+row.page+". The Forge lists this spell's details but not its rules text: see the book.",
     h:summary?.h||"",dt:summary?.dt||cap(String(f["Damage types"]||"").split(/,\s*/)[0]),at:"",sv:AB[String(f["Saving throws"]||"").split(/,\s*/)[0].toLowerCase()]||"",
-    src:row.src,ref:true,page:row.page,ed:row.ed||"2014",referenceSummary:!!summary,...(referenceOnly?{referenceOnly:true}:{})};
+    src:row.src,ref:true,page:row.page,ed:row.ed||"2014",referenceSummary:!!summary,
+    ...(summary?.manualEffects?{manualEffects:true}:{}),...(referenceOnly?{referenceOnly:true}:{})};
  }
  // Preserve existing numeric catalog positions. Only append new edition-specific references at the end.
  for(const row of refs) if(row.kind==="Spell"&&!globalHave.has(row.name.toLowerCase())) {
@@ -122,6 +126,28 @@ export function appendReferenceSpells(data,core,legacy,refs,told,books) {
   const ed=row.ed||"2014";if(!EDS.includes(ed))fail("unknown spell edition");
   if(have[ed].has(row.name.toLowerCase()))continue;
   const p=make(row,true);out.push(p);added.push(p);have[ed].add(row.name.toLowerCase());
+ }
+ return {data:out,added};
+}
+
+// Append exact printing shells only after existing aliases and approved recovery have run.
+// Never copy a description or class list from another printing merely because its name matches.
+export function appendExactSpellReferences(data,core,legacy,refs,links,books){
+ const out=data.slice(),added=[];
+ const key=(ed,src,name,page)=>JSON.stringify([ed,src||"srd",name,page??null]);
+ const existing=new Set();
+ for(const ed of EDS){
+  for(const x of [...core[ed],...(ed==="2014"?legacy:[]),...data.filter(x=>!x.ed||x.ed===ed)])existing.add(key(ed,x.src,x.n,x.page));
+ }
+ const linked=new Set(links.map(({entry:e,reference:r})=>key(e.ed,e.src,e.name,r.page)));
+ const AB={strength:"STR",dexterity:"DEX",constitution:"CON",intelligence:"INT",wisdom:"WIS",charisma:"CHA"};
+ for(const row of refs){
+  if(row.kind!=="Spell")continue;
+  const ed=row.ed||"2014",id=key(ed,row.src,row.name,row.page);
+  if(!EDS.includes(ed)||existing.has(id)||linked.has(id))continue;
+  const f=Object.fromEntries(row.details||[]),level=f.Level==="Cantrip"?0:Number(f.Level);
+  const p={n:row.name,src:row.src,ed,page:row.page,l:Number.isInteger(level)&&level>=0&&level<=9?level:0,s:f.School||"",c:[],t:f["Casting time"]||"",r:f.Range||"",cp:String(f.Components||"").replace(/[^VSM]/g,""),m:"",du:f.Duration||"",co:/concentration/i.test(f.Duration||"")?1:0,ri:f.Ritual?1:0,d:"From "+(books[row.src]?.name||row.src)+", page "+row.page+". Complete rules for this exact printing are not included; see the sourcebook.",h:"",dt:String(f["Damage types"]||"").split(/,\s*/)[0],at:"",sv:AB[String(f["Saving throws"]||"").split(/,\s*/)[0].toLowerCase()]||"",ref:true,referenceOnly:true,referenceSummary:false};
+  out.push(p);added.push(p);existing.add(id);
  }
  return {data:out,added};
 }
@@ -206,15 +232,20 @@ export function applyRecoveredCoreMonsters(original,entries){
  }
  return result;
 }
+function completeRegional(v){
+ return okText(v)||(Array.isArray(v)&&v.every(a=>Array.isArray(a)&&okText(a[0])&&okText(a[1])));
+}
 function completeMonsterDependency(x){
  return [x.ac,x.hp,x.cr].every(Number.isFinite)&&x.ac>=0&&x.hp>=0&&Array.isArray(x.scores)&&x.scores.length===6&&x.scores.every(Number.isFinite)&&
   ["type","size","al","speed","hd","senses","lang"].every(k=>okText(x[k]))&&Array.isArray(x.actions)&&Array.isArray(x.traits)&&
-  ["traits","actions","bonus","reacts","legend"].every(k=>x[k]===undefined||(Array.isArray(x[k])&&x[k].every(a=>Array.isArray(a)&&okText(a[0])&&okText(a[1]))));
+  ["traits","actions","bonus","reacts","legend","lair","mythic"].every(k=>x[k]===undefined||(Array.isArray(x[k])&&x[k].every(a=>Array.isArray(a)&&okText(a[0])&&okText(a[1]))))&&
+  (x.regional===undefined||completeRegional(x.regional))&&
+  ["legN","legLair"].every(k=>x[k]===undefined||(Number.isInteger(x[k])&&x[k]>=0));
 }
 // Exact structural dependency checks on the final emitted catalogs. This is not
 // semantic certification: explicit reviewer approval and source evidence still apply.
 export function validateRecoveredCatalogDependencies(entries,catalogs){
- const complete=x=>!x.ref&&!x.referenceOnly&&!x.referenceSummary&&!x.rulesSummary&&!x.pend&&!x.shadow&&!x.hb;
+ const complete=x=>!x.ref&&!x.referenceOnly&&!x.referenceSummary&&!x.rulesSummary&&!x.pend&&!x.shadow&&!x.hb&&x.monsterContentStatus!=="reference_only";
  const table=(kind,ed)=>{
   const extra=(catalogs[CATALOG[kind]]||[]).filter(x=>!x.ed||x.ed===ed);
   if(kind==="Spell")return [...(catalogs.spells?.[ed]||[]),...extra];

@@ -148,7 +148,7 @@ body{margin:0;padding:20px 0;background:#5a5a5a}@page{size:letter;margin:0}@medi
   main.addEventListener("click", e => {
     const c = rosterCur(); if (!CharacterProgression.isGestalt(c) || !c.gestaltBuild || GP.gestaltRecordError(c)) return;
     const a = e.target.closest("[data-gbact]");
-    if (a) { if (a.dataset.gbact === "sheet") gbOpenSheet(c); else if (a.dataset.gbact === "cards") gbOpenSpellCards(c); else if (a.dataset.gbact === "camp") { const s = $("[data-gbcamp]", main); if (s && s.value) { addPCToCampaign(s.value, c); renderRosterMain(); } } return; }
+    if (a) { if (a.dataset.gbact === "sheet") gbOpenSheet(c); else if (a.dataset.gbact === "cards") gbOpenSpellCards(c); else if (a.dataset.gbact === "joinParty" || a.dataset.gbact === "leaveParty") { a.disabled = true; Promise.resolve(Portal.changeParty(c, a.dataset.gbact === "joinParty")).finally(() => { a.disabled = false; }); } else if (a.dataset.gbact === "camp") { const s = $("[data-gbcamp]", main); if (s && s.value) { addPCToCampaign(s.value, c); renderRosterMain(); } } return; }
     const s = e.target.closest("[data-gbspellref]");
     if (s) gbSpellRef(c, s.dataset.gbspellref, s);
   });

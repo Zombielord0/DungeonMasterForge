@@ -9,6 +9,334 @@ const NEWS = [
     "Any character can now be saved as a file (⬇ Save as file) and imported again, and a 2024 character can be converted to Gestalt while the original is kept.",
     "The Compendium has the Gestalt rules under Other rules."
   ] },
+  { id: "2026-12-01-dwarf-item-attunement", date: "2026-12-01", title: "Dwarven item attunement", go: "roster", items: [
+    "The legacy Dwarven Thrower now requires a Dwarf character to attune. The 2014 Talismans of Pure Good and Ultimate Evil check the recorded alignment. Saved attunement clears when the character no longer qualifies.",
+    "The incomplete legacy Whelm summary remains available as a reference while its full rules are reviewed."] },
+  { id: "2026-12-01-spellcaster-attunement-requirements", date: "2026-12-01", title: "Spellcaster item attunement", go: "roster", items: [
+    "Items requiring a spellcaster now check for an available class spell or a resolved spell granted by a character trait or feature before attunement.",
+    "Spellcasting supplied only by a magic item does not meet this requirement."] },
+  { id: "2026-11-30-class-attunement-requirements", date: "2026-11-30", title: "Class requirements for item attunement", go: "roster", items: [
+    "Published magic items with a class attunement requirement now check the character’s classes, including multiclass levels, before attunement. A saved attunement flag is cleared when the character no longer qualifies.",
+    "Other requirements, such as spellcasting, ancestry, alignment and circumstances, still need table confirmation."] },
+  { id: "2026-11-30-wildfire-encounter-teleport", date: "2026-11-30", title: "Wildfire Spirit teleport in encounters", go: "tracker", items: [
+    "After confirming the owner’s Bonus Action command, a linked Wildfire Spirit can record Fiery Teleportation as its action and roll its Fire damage. The encounter tracks the spent action and supports Undo.",
+    "Confirm willing travelers, destinations, affected creatures and Dexterity saves at the table. Avoid resolving the same teleport again from the character sheet."] },
+  { id: "2026-11-30-legacy-beast-homunculus-evasion", date: "2026-11-30", title: "Legacy beast attacks and Homunculus Evasion", go: "tracker", items: [
+    "Exact supported 2014 SRD beast companions track confirmed owner commands and individual attack attempts. Printed Multiattack sequences are still resolved manually.",
+    "The active legacy Homunculus Servant applies Evasion to qualifying area Dexterity saves when not incapacitated. Damage types and target effects remain subject to the existing manual resolution rules."] },
+  { id: "2026-11-30-class-companion-action-tracking", date: "2026-11-30", title: "Companion action and reaction tracking", go: "tracker", items: [
+    "Supported class companions now track confirmed commands, attack attempts and reactions in the encounter. Steel Defender Repair uses the existing character-sheet resource counter and updates linked HP when healing itself.",
+    "Owner action payment, targets, special effects and printed Beast Master Multiattack sequences remain manual. Avoid repeating the same action on the sheet."] },
+  { id: "2026-11-30-srd-dragon-action-tracking", date: "2026-11-30", title: "Draconic Spirit action tracking", go: "tracker", items: [
+    "For the revised SRD Summon Dragon, confirm the spirit's action and track each Rend attempt and Breath Weapon use during its turn. Critical damage and manually rolled attacks are supported. Combat undo restores the recorded budget; a new round renews it.",
+    "Other summon summaries remain manual. Confirm targets, commands, attack modifiers, damage type and applicable effects at the table."] },
+  {id:"2026-11-30-greater-handling-passage",date:"2026-11-30",title:"Greater Dragonmarks: Handling and Passage",go:"roster",items:["Greater Handling adds a mounted-hit reminder and tracks uses of Subdue Animal with a Wisdom-based save DC. Greater Passage shows the extra teleport option when you use the mark's free Misty Step. Targets, movement and reactions remain table-resolved."]},
+  { id:"2026-11-30-open-subclass-spell-printings", date:"2026-11-30", title:"Supplemental subclass spell grant identity", go:"roster", items:[
+    "Reviewed supplemental spell tables now bind granted spells to the catalog source and declared spell level, rather than substituting unrelated same-name spells.",
+    "Unresolved spells remain non-playable references; spell unlocks and existing feature restrictions are preserved."] },
+  { id: "2026-11-30-wow-dynamic-spell-printings", date: "2026-11-30", title: "Warcraft spell grant source identity", go: "roster", items: [
+    "Death Knight, Demon Hunter and Evoker spell tracks now bind their existing spells to verified catalog sources and spell levels instead of picking unrelated same-name spells.",
+    "Unindexed grants require review; existing incomplete spell rules remain non-playable."] },
+  { id: "2026-11-30-wizard-book-printings", date: "2026-11-30", title: "Wizard spellbooks keep exact printings", go: "roster", items: ["Spellbook entries show the source. If an older entry could refer to more than one printing, the sheet asks you to review it before casting from the book."] },
+  { id: "2026-11-30-import-spell-printings", date: "2026-11-30", title: "Imported spells remember their printing", go: "roster", items: ["When an imported spell matches a published printing, the character keeps that exact version even if another printing with the same name is added later."] },
+  { id: "2026-11-30-import-spell-review-notes", date: "2026-11-30", title: "Unresolved spells stay in import notes", go: "roster", items: ["If a PDF or Companion App spell needs review, its name, the selected rules edition, and any imported level stay in the character’s notes."] },
+  {id:"2026-11-30-greater-marks-first",date:"2026-11-30",title:"Greater Dragonmarks: Detection, Finding and Healing",go:"roster",items:["Three greater marks upgrade intuition dice and add source-specific casting benefits. Greater Healing tracks proficiency-scaled free Cure Wounds and healing dice minimums."]},
+  { id:"2026-11-30-phase8-area-save-consistency",date:"2026-11-30",title:"Consistent area-effect saving throws",go:"tracker",items:["Area effects use the same supported saving throw modifiers and conditions as encounter reminders. If a target’s saving throw cannot be calculated, confirm the result before applying damage."] },
+  { id:"2026-11-30-phase7-item-dialog-selectors",date:"2026-11-30",title:"Magic item selection and daily-use fixes",go:"roster",items:["Fixed item detail base-weapon selection and daily ability controls so the selected gear and individual ability uses can be recorded."] },
+  { id: "2026-11-29-ally-saving-throws-defenses", date: "2026-11-29", title: "Summon and companion defenses", go: "tracker", items: [
+    "Supported class companions and the SRD Draconic Spirit now use explicit saving throw and damage-defense profiles in the fight window. Recognized condition immunities prevent those conditions being added.",
+    "Companion damage still updates the owner's sheet and uses guarded combat undo. Unknown or conditional defenses and incomplete spirit summaries remain manual."] },
+  { id: "2026-11-29-spell-import-regression", date: "2026-11-29", title: "Spell grant and import safeguards", go: "roster", items: [
+    "Legacy ritual feature lookup handles spell name capitalization without changing exact casting identity. Character readiness tolerates missing optional choice definitions.",
+    "Name-only imports no longer automatically choose between conflicting same-edition spell printings or treat incomplete summaries as playable. Review ambiguous names before selecting a printing."] },
+  { id: "2026-11-29-phase7-independent-daily-items", date: "2026-11-29", title: "Independent daily magic item abilities", go: "roster", items: [
+    "Staff of Thunder and Lightning and Rod of Lordly Might track each property separately, with explicit dawn recovery in both editions.",
+    "The staff's combined property spends only its own use; its trigger differs by edition. The rod's Paralyze save also retains its edition-specific ability. Effects and rod transformations remain table-resolved."] },
+  { id: "2026-11-29-eligible-grant-choices", date: "2026-11-29", title: "Spell choice eligibility safeguards", go: "roster", items: [
+    "Magic Initiate, Aberrant Dragonmark, selected feat spells and Pact of the Tome now resolve only eligible spell levels and lists. Ambiguous name-only choices no longer silently grant an unrelated spell.",
+    "Eredar and revised Dragonmark fixed grants use source printing contracts. Legacy ritual books check eligible ritual printings and copying level limits; ambiguous copied spell levels need review."] },
+  { id: "2026-11-29-phase7-rod-absorption", date: "2026-11-29", title: "Rod of Absorption energy tracking", go: "roster", items: [
+    "Both editions track lifetime absorbed spell levels separately from available stored energy, with a permanent 50-level absorption limit.",
+    "Spending energy respects the character's spell-slot level limit (maximum 5). Once lifetime capacity and stored energy are exhausted, the rod becomes nonmagical. Spell effects remain table-resolved."] },
+  { id: "2026-11-29-companion-link-lifecycle", date: "2026-11-29", title: "Companion links and summon duration", go: "tracker", items: [
+    "Undo and encounter reactivation now check for duplicate active class companion links. Ending an encounter closes its summon links without spending or restoring sheet resources.",
+    "Initiative rerolls preserve remaining summon rounds; shared-turn companions appear next to their owner on the TV initiative strip without adding another turn."] },
+  { id: "2026-11-29-phase7-staff-absorption-strike", date: "2026-11-29", title: "Spell absorption and Retributive Strike tracking", go: "roster", items: [
+    "Both editions of Staff of the Magi track confirmed spell absorption, including destruction on exceeding 50 charges. Staff of Power and the Magi can record deliberate Retributive Strike.",
+    "Destruction clears quantity, equipment and attunement; spell cancellation, damage, saving throws and planar travel remain DM-resolved."] },
+  { id: "2026-11-29-fixed-track-spells", date: "2026-11-29", title: "More precise fixed spell grants", go: "roster", items: [
+    "Fixed subclass, Circle of the Land, Artificer specialist, lineage and selected feat spell grants now retain indexed spell source and level where verified.",
+    "Incomplete indexed spells remain subject to the existing rules-completeness gate. Choice-dependent and unresolved source bindings remain under review."] },
+  { id: "2026-11-29-phase7-revised-powerful-staffs", date: "2026-11-29", title: "Revised powerful staff rules", go: "roster", items: [
+    "The 2024 Staff of Power and Staff of the Magi have restored spell tables, multi-dice recharge, attunement requirements and final-charge recovery.",
+    "Revised Retributive Strike descriptions retain their own damage multipliers; legacy Power Strike is not added to the 2024 Staff of Power. Explosion and absorption effects remain table-resolved."] },
+  {id:"2026-11-29-aberrant-dragonmark",date:"2026-11-29",title:"Aberrant Dragonmark and Greater Aberrant Mark",go:"roster",items:["Aberrant magic now uses Constitution, Sorcerer spell choices and a short-rest cast. Fortitude, Surge and Greater Mark of Inspiration have contextual actions and tracked resources."]},
+  { id: "2026-11-29-class-companion-encounters", date: "2026-11-29", title: "Link class companions to encounters", go: "roster", items: [
+    "Link an existing class companion from its character sheet to a linked active encounter without spending another creation resource. HP changes use the character sheet's companion record.",
+    "Companions retain their instance identity and owner-turn timing. Use the fight window for basic attack and damage rolls, and the character sheet for recovery and special actions."] },
+  { id: "2026-11-29-fixed-core-grants", date: "2026-11-29", title: "Fixed spell grants use core printings", go: "roster", items: [
+    "Fixed class spell grants, supported Warlock invocations and Genasi spells now bind the correct core spell printing and level instead of matching the first spell with that name.",
+    "Pact of the Tome checks cantrip and first-level ritual selections separately. Other supplemental and choice-dependent grant paths remain under review."] },
+  { id: "2026-11-29-grant-level-contracts", date: "2026-11-29", title: "Spell grant level safeguards", go: "roster", items: [
+    "Verified subclass spell tracks, Mystic Arcanum, Arcane Mastery and Wizard mastery/signature spells now check the declared spell level. Ambiguous matches remain references instead of silently granting the wrong spell.",
+    "Legacy Water Genasi Shape Water uses its indexed Xanathar’s cantrip printing. Other name-only grant paths still require source review."] },
+  {id:"2026-11-29-six-standard-dragonmarks",date:"2026-11-29",title:"All twelve standard Dragonmarks addressed",go:"roster",items:["Making, Passage, Scribing, Sentinel, Shadow and Warding gain source-bound spell grants, intuition checks and expanded class lists. Passage adds Speed; Sentinel tracks protective reactions."]},
+  { id: "2026-11-29-summon-stat-transfer", date: "2026-11-29", title: "Summon form stat transfer", go: "tracker", items: [
+    "Choose the summon form after a supported cast to transfer its calculated AC, maximum HP, attack modifier and save DC into the encounter.",
+    "Roll spell attacks and supported dragon damage from the fight window. Expired summons are excluded from encounter-linked map tokens. Resolve damage application and conditional effects manually."] },
+  {id:"2026-11-29-additional-base-dragonmarks",date:"2026-11-29",title:"Four more revised Dragonmarks",go:"roster",items:["Finding, Handling, Healing and Hospitality add source-bound spell grants, expanded spell lists and intuition checks. Handling includes level-3 Monstrous Connections casting guidance."]},
+  { id: "2026-11-29-encounter-summoned-allies", date: "2026-11-29", title: "Track summoned allies in encounters", go: "tracker", items: [
+    "After supported summon spell casts, the DM can record the chosen form's AC and HP and add it to an active encounter linked to the caster without spending a second casting resource.",
+    "Tracked summons follow their owner, are excluded from enemy XP and templates, and stop appearing when their recorded duration or concentration ends, they reach 0 HP, or the DM dismisses them. Resolve attacks and other stat-block mechanics manually."] },
+  { id: "2026-11-29-derived-spell-printings", date: "2026-11-29", title: "Independent spell grant printings", go: "roster", items: [
+    "Automatically granted published spells now retain the resolved source printing and keep different printings separate. Multiple grants for one printing retain independent source labels.",
+    "Name-only grant lookup, imported spell identities and ambiguous source choices still require further review."] },
+  {id:"2026-11-29-eberron-background-marks",date:"2026-11-29",title:"Eberron background choices and initial Dragonmarks",go:"roster",items:["Five revised Eberron backgrounds restore missing selectable tools and matching starting equipment. Mark of Storm and Mark of Detection gain ability choices, level-gated spells, free casts, expanded spell lists and matching check bonuses."]},
+  { id: "2026-11-29-stable-beast-forms", date: "2026-11-29", title: "Persistent beast form selections", go: "roster", items: [
+    "New Wild Shape and legacy Beast Master choices retain their exact source printing across catalog updates.",
+    "Older companion IDs can be confirmed against the chosen printing without replacing the companion or resetting its hit points. Legacy Wild Shape IDs are flagged for manual confirmation."] },
+  { id: "2026-11-29-source-aware-prepared-spells", date: "2026-11-29", title: "Source-aware spell selections", go: "roster", items: [
+    "New published spell selections retain their exact source and printing through preparation and casting. Same-name spells can be removed independently.",
+    "Older prepared entries with ambiguous or unavailable rules are preserved; select the correct source to restore casting. Spell-grant and import source identity improvements remain in development."] },
+  { id: "2026-11-29-phase7-power-magi", date: "2026-11-29", title: "Legacy powerful staff charge tracking", go: "roster", items: [
+    "Staff of Power and Staff of the Magi (2014) now track spell charges and their multi-die dawn recharge, including recovery on a final-charge roll of 20.",
+    "Staff of Power retains a +2 quarterstaff on a final-charge roll of 1. Spell absorption, retributive strikes and contextual effects still require table resolution."] },
+  { id: "2026-11-29-monster-companion-printings", date: "2026-11-29", title: "Exact creature printings and source safeguards", go: "monsters", items: [
+    "Companion choices retain the exact source printing instead of switching to another creature with the same name.",
+    "New Wild Shape choices and campaign enemy additions exclude incomplete references. Area-effect saving throws use the encounter creature's resolved printing. Existing saved data is retained."] },
+  { id:"2026-11-29-legacy-background-features",date:"2026-11-29",title:"Legacy background features and Fate-Touched",go:"roster",items:["24 source-bound legacy background features now appear in character abilities, including contextual Wicked Awareness checks and Elemental Harmony tribe choices.","DM-approved Fate-Touched overlays add one long-rest Luck point without replacing the existing background."] },
+  { id: "2026-11-29-spell-printing-references", date: "2026-11-29", title: "More precise spell sourcebook references", go: "roster", items: [
+    "Four legacy spell name capitalization differences now resolve to their canonical SRD entries. Additional sourcebook printings have their own reference entries instead of borrowing rules from another book.",
+    "Reference-only printings remain non-playable until their complete rules are reviewed."] },
+  { id: "2026-11-29-monster-source-boundaries", date: "2026-11-29", title: "Monster source verification and XP", go: "monsters", items: [
+    "Four source-verified SRD creatures without printed Actions now award zero XP. Encounter templates retain their specific XP value.",
+    "Incomplete sourcebook monsters remain searchable as references, but new direct additions and random encounter generation exclude them until complete rules are approved. Existing saved encounters remain intact."] },
+  { id: "2026-11-29-spell-reference-gates", date: "2026-11-29", title: "Spell reference and edition safeguards", go: "roster", items: [
+    "Published spells with incomplete rules remain searchable but cannot be newly prepared or cast. Existing manual saved spell entries remain visible and removable.",
+    "Spell lookup no longer substitutes rules from another edition when the selected edition is missing. Explicit SRD aliases and the existing homebrew approval workflow are preserved."] },
+  { id: "2026-11-29-legacy-supplement-kits", date: "2026-11-29", title: "Legacy supplemental starting equipment", go: "roster", items: [
+    "24 legacy backgrounds have structured kits, starting gold and equipment choices instead of comma-split prose.",
+    "New characters claim their background kit once; existing and imported characters are not retroactively given items."] },
+  { id: "2026-11-29-monster-boss-resources", date: "2026-11-29", title: "Monster resource tracking", go: "tracker", items: [
+    "Boss configuration can seed explicit spell slots, daily uses, recharge powers and named legendary action costs from resolved monster stat blocks.",
+    "Track recharge rolls and legendary action budgets in the fight window; mythic and regional text is retained when present in monster details. Review source-specific exceptions manually."] },
+  { id: "2026-11-29-phase7-staff-depletion", date: "2026-11-29", title: "Staff depletion and daily abilities", go: "roster", items: [
+    "Staff of Charming, Striking and the Woodlands track charges in both editions, including the separate daily enchantment protection and edition-specific Pass without Trace cost.",
+    "When a staff loses its magic, the inventory retains the physical quarterstaff and recalculates attacks without its magical bonuses. Former item notes remain available."] },
+  { id: "2026-11-29-supplemental-background-training", date: "2026-11-29", title: "Legacy supplemental background training", go: "roster", items: [
+    "24 legacy book backgrounds now have explicit source-bound tool and language grants where listed in their existing rules.",
+    "Fate-Touched is excluded from normal background selection because its source identifies it as a DM-awarded overlay. Existing character data remains intact."] },
+  { id: "2026-11-29-epic-boon-followup", date: "2026-11-29", title: "Epic Boon resources and spell recall", go: "roster", items: [
+    "Spell Recall checks expended slot levels 1–4; Fate and Recovery track their resource pools. Skill grants proficiency and an Expertise choice.",
+    "Energy Resistance, Fortitude, Irresistible Offense and Night Spirit expose conditional controls and guidance. Target and lighting adjudication remains manual."] },
+  { id: "2026-11-29-supplemental-ritual-books", date: "2026-11-29", title: "Ritual books and Barbarian rituals", go: "roster", items: [
+    "Legacy Ritual Caster and Book of Ancient Secrets can record additional ritual spells after you confirm copying costs and time. Warlock book spells stay ritual-only unless independently learned.",
+    "Totem Warrior and Wild Heart Barbarian ritual spells appear at their appropriate class levels."] },
+  { id: "2026-11-29-phase7-revised-staff-tables", date: "2026-11-29", title: "Corrected revised staff spell tables", go: "roster", items: [
+    "Revised Staff of Fire, Frost, Healing and Swarming Insects now show corrected spell lists, class attunement requirements and charge costs from the official SRD.",
+    "Record charge use, dawn recovery and final-charge destruction in Item details. Spell effects remain table-resolved."] },
+  { id: "2026-11-29-dynamic-monster-reference", date: "2026-11-29", title: "Summoned creature stat previews", go: "compendium", items: [
+    "Twenty legacy summoned-creature and companion references now offer a scaling calculator for armor class, maximum HP and listed Hit Dice.",
+    "Choose the applicable spell or class level and required form or modifier. These are reference calculations, not complete playable stat blocks."] },
+  { id: "2026-11-29-fighting-styles-epic-boons", date: "2026-11-29", title: "Fighting styles and first epic boon controls", go: "roster", items: [
+    "Great Weapon Fighting adjusts two-handed weapon dice, Unarmed Fighting adds its damage option, and defensive fighting styles expose reaction controls.",
+    "Combat Prowess, Dimensional Travel, Speed and Truesight boons add contextual actions and usage tracking."] },
+  { id: "2026-11-29-phase7-staff-rod-charges", date: "2026-11-29", title: "Staff and rod item resources", go: "roster", items: [
+    "Staff of Withering, Rod of Alertness and Rod of Rulership support individual item uses and dawn recovery in both rules editions.",
+    "Legacy Staff of Fire, Frost, Healing and Swarming Insects support spell charge costs, recovery and final-charge destruction. Effects are resolved at the table."] },
+  { id: "2026-11-29-ritual-casting-eligibility", date: "2026-11-29", title: "Ritual casting follows your rules edition", go: "roster", items: [
+    "2014 rituals require a qualifying casting feature; revised prepared ritual spells can be cast without a slot. Wizard spellbook rituals remain available without preparation.",
+    "Quick Ritual requires a prepared spell, not an unprepared spellbook entry. Ritual-only grants keep their casting source."] },
+  { id: "2026-11-29-monster-caster-edition", date: "2026-11-29", title: "Monster spells and supplemental stat blocks", go: "monsters", items: [
+    "Opening a fight requests missing supplemental stat blocks. Spell suggestions and condition autofill use the caster's edition and allowed sourcebooks.",
+    "Monster compendium results retain the source page when available; ambiguous printings require manual selection instead of silently substituting another record."] },
+  { id: "2026-11-29-concentration-undo", date: "2026-11-29", title: "Undo concentration saves in encounters", go: "tracker", items: [
+    "Undo a DM-recorded concentration save to restore the previous pending checks and linked spell effects. Undo is refused if the affected combat or character state has since changed."] },
+  { id: "2026-11-29-training-spell-feats", date: "2026-11-29", title: "Armor training, weapon mastery and spell feat details", go: "roster", items: [
+    "Medium Armor Master adjusts eligible armor AC, Martial Weapon Training grants proficiency, and Weapon Master has its own long-rest mastery choice.",
+    "Telekinetic and Telepathic spell benefits and Quick Ritual timing appear in casting controls."] },
+  { id: "2026-11-29-phase7-accessory-charges", date: "2026-11-29", title: "More magic item charge tracking", go: "roster", items: [
+    "Eyes of Charming, Gem of Seeing, Helm of Teleportation, Mace of Terror, Pipes of Haunting, Ring of Animal Influence and Ring of the Ram now support individual charge tracking in both rules editions.",
+    "Confirm current charges, record use and dawn recovery in Item details. Spell effects, targets and eligibility remain table-resolved."] },
+  { id: "2026-11-29-monster-printing-encounters", date: "2026-11-29", title: "Encounter monster printing identity", go: "monsters", items: [
+    "Saved published creatures retain their edition, source, name and page identity even when catalog rows move.",
+    "Fight stat blocks no longer substitute a different book's creature when the saved printing is unavailable. Encounter templates retain explicit printing selections."] },
+  { id: "2026-11-29-concentration-save-queue", date: "2026-11-29", title: "Separate concentration saves", go: "roster", items: [
+    "Separate damage events keep their own concentration saves, including repeated DCs. Resolve them from your sheet or the encounter window without losing the next check.",
+    "Failing a save or starting a new concentration effect clears outstanding checks."] },
+  { id: "2026-11-29-monster-printing-membership", date: "2026-11-29", title: "Monster campaign membership by source", go: "monsters", items: [
+    "The bestiary now distinguishes same-name creatures by their edition and source, so adding one printing no longer marks a different printing as already in your campaign."] },
+  { id: "2026-11-29-concentration-dc-editions", date: "2026-11-29", title: "Concentration saves follow your rules edition", go: "roster", items: [
+    "Damage-based concentration saves use a minimum DC of 10; the revised rules cap the DC at 30 while the 2014 rules do not impose a maximum."] },
+  { id: "2026-11-29-contextual-general-feats", date: "2026-11-29", title: "Contextual combat and social feat controls", go: "roster", items: [
+    "Poisoner tracks fictional doses, costs and weapon coatings. Actor and Skulker use contextual skill rolls; Mage Slayer confirms a failed mental save.",
+    "Spell Sniper shows applicable spell range and cover benefits, and Mounted Combatant provides target-confirmed mounted combat guidance."] },
+  { id: "2026-11-29-support-elemental-feats", date: "2026-11-29", title: "Rest support and elemental feat controls", go: "roster", items: [
+    "Chef adds meal healing and temporary treat batches; Inspiring Leader tracks performances and non-stacking temporary HP.",
+    "Revised Resilient filters out trained saves. Elemental Adept tracks distinct damage types and adjusts matching spell dice."] },
+  { id: "2026-11-29-mobility-skill-feats", date: "2026-11-29", title: "Mobility, recovery and skill feat controls", go: "roster", items: [
+    "Athlete grants a climb speed and Speedy explains Dash and opportunity attack benefits. Durable adds death-save advantage and bonus-action Hit Die recovery.",
+    "Keen Mind, Observant and Skill Expert offer validated skill choices; feat-owned skills are removed on rebuild rather than becoming permanent base proficiencies."] },
+  { id: "2026-11-29-general-typed-hit-feats", date: "2026-11-29", title: "Damage-type and movement feat controls", go: "roster", items: [
+    "Piercer adds a confirmed base-die reroll and extra critical die; Charger offers additional damage or a push with a shared turn allowance.",
+    "Crusher, Slasher and Grappler provide contextual actions and separate turn reset controls. Target effects remain table-confirmed."] },
+  { id: "2026-11-29-general-armor-dual-ranged", date: "2026-11-29", title: "Armor, dual-wielding and ranged feat controls", go: "roster", items: [
+    "Heavy Armor Master calculates qualifying damage before resistance. Dual Wielder and Crossbow Expert expose eligible extra attack rows.",
+    "Sharpshooter and Crossbow Expert show contextual weapon benefits; War Caster adds reaction guidance and preserves normal spell costs."] },
+  { id: "2026-11-29-general-combat-feats", date: "2026-11-29", title: "General combat feat controls", go: "roster", items: [
+    "Revised Great Weapon Master has a confirmed Attack-action damage option and Hew attack. Polearm Master adds d4 Pole Strike and Reactive Strike.",
+    "Sentinel, Defensive Duelist and Shield Master expose their contextual actions, with shield bash use tracked until the next confirmed turn."] },
+  { id: "2026-11-29-repeatable-origin-ownership", date: "2026-11-29", title: "Independent repeatable origin feat choices", go: "roster", items: [
+    "New revised Magic Initiate grants own their spell list, casting ability, spells and free casting use. Lists cannot be repeated.",
+    "New revised Skilled grants have separate skill and tool selections. Existing Human and background choices remain intact."] },
+  { id: "2026-11-29-combat-origin-feat-controls", date: "2026-11-29", title: "Lucky, Savage Attacker and Alert controls", go: "roster", items: [
+    "Arm revised Lucky from Rolls or Abilities to spend a point on your next D20 Test. Record incoming attack disadvantage manually.",
+    "Use Savage on a confirmed weapon hit to compare two weapon-dice totals; confirm a new turn to reset. Alert offers a reminder to exchange initiative after rolling."] },
+  { id: "2026-11-29-phone-rolls-hp", date: "2026-11-29", title: "Phone HP controls stay tappable", go: "roster", items: [
+    "When you scroll the character sheet, Rolls passes behind the HP controls."] },
+  { id: "2026-11-29-crafter-musician-rest", date: "2026-11-29", title: "Crafter discounts and rest abilities", go: "roster", items: [
+    "Revised Crafter pays 20% less for ordinary catalog gear. Choose a Fast Crafting tool and record one temporary item after a long rest.",
+    "Musician's Encouraging Song becomes available after either rest, with a proficiency-based limit. Confirm eligible allies and record their Inspiration at the table."] },
+  { id: "2026-11-29-healer-battle-medic", date: "2026-11-29", title: "Healer feat: healing dice and Battle Medic", go: "roster", items: [
+    "Revised Healer rerolls ones on supported healing spell rolls. Supreme Healing still uses maximum dice.",
+    "Use Battle Medic in Abilities to calculate healing or spend a Hit Die to heal yourself. Confirm kit charges and other recipients at the table."] },
+  { id: "2026-11-29-origin-feat-readiness", date: "2026-11-29", title: "Origin feat choices and unarmed strikes", go: "roster", items: [
+    "Tavern Brawler shows an unarmed attack even when you carry an equipped weapon. Its revised damage roll rerolls ones once, and the sheet explains the edition-specific follow-up.",
+    "Crafter and Musician now flag missing tool or instrument selections in Character readiness."] },
+  { id: "2026-11-29-phone-table-view", date: "2026-11-29", title: "A table view for phone character sheets", go: "roster", items: [
+    "Keep HP, armor class, speed and conditions in view while moving between Play, Spells, Skills, Gear and More.",
+    "Tap Switch to open your other characters or reach Forge and Import. Each sheet remembers its last tab."] },
+  { id: "2026-11-29-forge-reload", date: "2026-11-29", title: "Reload when an update is ready", go: "roster", items: [
+    "When a new Forge version is available, Reload waits for your current character and campaign saves before opening it."] },
+  { id: "2026-11-29-equipped-custom-item-mechanics", date: "2026-11-29", title: "Equipped magic items on your character sheet", go: "roster", items: [
+    "Custom items can provide a base Armor Class or an AC bonus. Their magic applies when equipped and attuned if required.",
+    "Equip a magic staff to roll its quarterstaff attack. Open Magic Item Abilities on the sheet to see each equipped item’s rules."
+  ] },
+  { id: "2026-11-29-warforged-protection", date: "2026-11-29", title: "Warforged condition protections", go: "roster", items: [
+    "Select the cause of Exhaustion or Unconsciousness on a revised Warforged sheet or in the full encounter condition form. Environmental exhaustion and magical sleep are blocked; other causes remain available.",
+    "Integrated Protection explains the restriction on forced armor removal. The Warforged and Ranger Tireless traits are now separate."
+  ] },
+  { id: "2026-11-29-khoravar-versatility", date: "2026-11-29", title: "Khoravar cantrip and proficiency choices", go: "roster", items: [
+    "Revised Khoravar start with Friends. After a long rest, replace it with an eligible Cleric, Druid or Wizard cantrip.",
+    "Choose a skill or tool proficiency through Skill Versatility and replace it after a long rest; other proficiencies are retained."
+  ] },
+  { id: "2026-11-29-efota-shifter-lineages", date: "2026-11-29", title: "Revised Shifter lineage benefits", go: "roster", items: [
+    "Beasthide adds a temporary HP die and armor bonus, Swiftstride increases speed, and Longtooth adds a bite attack while shifted. Wildhunt retains its Wisdom-check advantage.",
+    "The timed benefits end when shifting ends. Resolve reaction triggers and nearby attacker restrictions at the table."
+  ] },
+  { id: "2026-11-29-efota-transform-rest", date: "2026-11-29", title: "Revised Eberron transformations and rests", go: "roster", items: [
+    "Shifters can activate a timed form with proficiency-based uses and temporary HP. Changelings can change size and gain Charisma-check advantage while transformed.",
+    "Kalashtar can choose a skill after a long rest, Khoravar can track Lethargy Resilience recovery, and revised Warforged display their six-hour Sentry’s Rest."
+  ] },
+  { id: "2026-11-29-encounter-player-sheets", date: "2026-11-29", title: "Player character sheets in Run Fight", go: "tracker", items: [
+    "Select a hero in the turn order to see their HP, defenses, saves, attacks, spells and features.",
+    "Open the full character sheet for more detail. Return to fight brings you back to the same turn and selected hero."
+  ] },
+  { id: "2026-11-29-revised-ebberon-defense", date: "2026-11-29", title: "Revised Eberron and supplemental defenses", go: "roster", items: [
+    "Kalashtar receive their mental save advantages and level-based telepathy range. Revised Warforged receive Integrated Protection and poison defenses.",
+    "Changeling, Shifter and Warforged skill choices and Warforged tool selection are available. Recorded supplemental damage resistances now appear on sheets."
+  ] },
+  { id: "2026-11-29-tome-heritage-actions", date: "2026-11-29", title: "Gearforged and Darakhul heritage actions", go: "roster", items: [
+    "Gnome Chassis characters can select Mental Fortitude and use Quick Fix below half HP. Kobold Chassis characters have a bonus-action Help reminder.",
+    "Dragonborn, Trollkin and Ravenfolk Darakhul have dedicated bite actions, resource tracking where applicable, and guidance for damage, healing and Dodge."
+  ] },
+  { id: "2026-11-29-tome-spells-reactions", date: "2026-11-29", title: "Tome of Heroes lineage spells and reactions", go: "roster", items: [
+    "Far-Touched Derro, Purified Drow and Favored Mushroomfolk receive their innate spells as they level. Darakhul heritage reactions include poison bite, devious bite, temporary HP and necrotic rebuke.",
+    "Malkin Catfolk can reroll natural ones on Dexterity checks and saves. Confirm triggering hits, target effects and durations at the table."
+  ] },
+  { id: "2026-11-29-tome-lineage-choices", date: "2026-11-29", title: "Tome of Heroes lineage choices", go: "roster", items: [
+    "Satarre, Pantheran Catfolk and Purified Drow can select their lineage skill proficiencies; Boghaid Minotaurs can select an instrument.",
+    "Additional lineage skills, resistances, conditional saves, Dwarf Heritage durability and Acid Cap reaction damage are reflected in character mechanics."
+  ] },
+  { id: "2026-11-29-tome-active-traits", date: "2026-11-29", title: "Tome of Heroes active species abilities", go: "roster", items: [
+    "Minotaurs can record Charge damage and limited uses; Erina can roll Spines damage; Satarre can use Carrier of Rot.",
+    "Minotaur lineages display carrying, swimming, terrain and cold-save rules. Confirm triggering events, target effects and durations at the table."
+  ] },
+  { id: "2026-11-29-campaign-party-assignment", date: "2026-11-29", title: "Choose who joins each campaign", go: "roster", items: [
+    "Saved sheets stay in Characters. Open a sheet and choose Add to campaign party to include it in the Tracker and the hosted party tools.",
+    "Players can add their own sheets. Removing a character from a party keeps their sheet saved. Players can add sheets from earlier campaigns again to confirm their place in the party.",
+    "Use Add to campaign in the Monster Builder to make a custom monster available in that campaign's encounters."
+  ] },
+  { id: "2026-11-29-supplemental-species", date: "2026-11-29", title: "Supplemental species senses and traits", go: "roster", items: [
+    "Recorded darkvision ranges now appear on character sheets and exports for supplemental catalog printings.",
+    "Tome of Heroes species gain source-specific natural attacks, training, conditional saves, sunlight sensitivity, and movement reminders. Unverified portions of incomplete catalog descriptions remain open."
+  ] },
+  { id: "2026-11-29-species-movement", date: "2026-11-29", title: "Species movement and communication rules", go: "roster", items: [
+    "Halfling sheets show their movement exception for larger creatures. Revised Air and Earth Genasi display their breathing and terrain rules with the original printing kept separate.",
+    "Sea Elves have a dedicated Friend of the Sea communication action. Swimming speed alone no longer implies amphibious breathing."
+  ] },
+  {id:"2026-11-29-core-half-elf-trance",date:"2026-11-29",title:"Half-Elf skills and elven rest duration",go:"roster",items:[
+    "New 2014 Half-Elves record both Skill Versatility proficiencies separately and can correct those choices on the sheet. Existing imported or older skills without recorded ownership remain untouched.",
+    "Core Elves show a four-hour Trance long rest in either edition. Confirm in-game elapsed time and rest eligibility with your DM. Revised Halfling Nimbleness clarifies that you cannot stop in another creature's space."
+  ]},
+
+  {id:"2026-11-29-human-repeatable-origin",date:"2026-11-29",title:"Independent Human Origin feat choices",go:"roster",items:[
+    "New revised Human starting Skilled and Magic Initiate choices are separate from background and other feat selections. Skilled grants selected skills or tools; Magic Initiate has its own spell list, ability and free cast.",
+    "Choose a different spell list for each Magic Initiate grant. Existing earlier feat choices are preserved; review them rather than having the Forge guess their source.",
+    "Revised Eberron Dragonmark feats appear in their own category, not in the Human Origin feat picker. Full revised mark mechanics still require source review."
+  ]},
+
+  { id:"2026-11-29-final-legacy-dragonmarks",date:"2026-11-29",title:"Detection, Handling, Making and Passage dragonmarks",go:"roster",items:[
+    "Added the four remaining legacy Eberron marks, including their spell choices, check bonuses and a selectable +1 ability score when building with classic racial bonuses.",
+    "Making grants a chosen artisan tool and its innate Magic Weapon cast does not require concentration. Detection uses Wisdom under the published errata. Handling's expanded targets require DM confirmation."
+  ] },
+  { id: "2026-11-29-legacy-mark-variants", date: "2026-11-29", title: "More legacy Eberron dragonmarked variants", go: "roster", items: [
+    "Added Mark of Finding for Humans and Half-Orcs, Mark of Sentinel for Humans, and Mark of Storm for Half-Elves, with distinct starting traits, skill bonuses, spell grants and expanded spell lists.",
+    "Sentinel's Vigilant Guardian records a reaction use and restores it on a long rest. Confirm the position exchange and damage transfer with the DM."
+  ] },
+  { id: "2026-11-29-core-situational-species", date: "2026-11-29", title: "Core species situational actions", go: "roster", items: [
+    "Original Wood Elves, Lightfoot Halflings and revised Halflings can use the conditional species check picker to roll Stealth for their special hiding situations. The DM confirms eligibility and success.",
+    "Original Forest Gnomes can record communication with Small or smaller beasts without spending a spell or resource. Dwarf toughness and halfling movement rules have clearer descriptions."
+  ] },
+  { id: "2026-11-29-legacy-mark-spell-lists", date: "2026-11-29", title: "Legacy dragonmark spell lists", go: "roster", items: [
+    "The five existing 2014 Eberron dragonmarks expand their spellcasting class lists without automatically preparing the extra spells. The Wizard spellbook recognizes these choices.",
+    "Mark of Warding innate spells waive material components; the spell description and normal slot casts retain their own rules."
+  ] },
+  { id: "2026-11-29-human-dragonmark-rules", date: "2026-11-29", title: "Human starting feats and dragonmark checks", go: "roster", items: [
+    "Variant Humans and revised Humans can choose their species feat on the character sheet; the grant is separate from background and level-up feats. New Human builds record their extra skill selection.",
+    "Five legacy Eberron dragonmarked lineages add their d4 to applicable skill rolls and expose tool-check actions. Core species descriptions explain additional spell and healing rules."
+  ] },
+  { id: "2026-11-29-origin-languages", date: "2026-11-29", title: "Choose and save your starting languages", go: "roster", items: [
+    "2014 Humans, Half-Elves and High Elves can select their extra language in Proficiencies & Languages. Exotic choices require DM approval.",
+    "2024 characters can select two standard languages, including Common Sign Language. Existing imported or manually recorded languages remain in a separate field and character text exports include languages."
+  ] },
+  { id: "2026-11-28-legacy-rock-gnome", date: "2026-11-28", title: "Original Rock Gnome lore and tinkering", go: "roster", items: [
+    "2014 Rock Gnomes now have tinker's tool training, a specialized History roll and a tracker for up to three legacy clockwork devices.",
+    "Record building, maintaining, using and removing devices, and advance their in-game 24-hour lifespans on the sheet. Confirm material costs with your DM; revised Rock Gnomes retain their separate rules."
+  ] },
+  { id: "2026-11-28-core-species-rules", date: "2026-11-28", title: "Core species rules and spell sources", go: "roster", items: [
+    "Dwarf, Elf and Tiefling features explain differences between the two rules editions, including conditional saves and free spell casts.",
+    "Revised Tiefling Thaumaturgy and Aasimar Light identify the feature that grants them."
+  ] },
+  { id: "2026-11-28-legacy-genasi-sword-coast", date: "2026-11-28", title: "Original Genasi, Sword Coast traits, and senses on character sheets", go: "roster", items: [
+    "Choose Genasi (Elemental Evil) for the original four lineages. Their Constitution-based spells and free casts follow that printing, including Shape Water for Water Genasi.",
+    "Duergar can track direct sunlight for attacks and innate spells. Deep Gnomes can roll Stealth to hide in rocky terrain, and Ghostwise Halflings see Silent Speech on their sheet.",
+    "The sheet now shows darkvision range. Search the Compendium for a lineage to find its sourcebook and level progression."
+  ] },
+  { id: "2026-11-29-prep-breakdown", date: "2026-11-29", title: "See where your prepared spells come from", go: "roster", items: [
+    "A character with more than one spellcasting class, or with spells from a species, subclass or feat, now sees a line for each: for example Wizard 6 / 11, Warlock 1 / 4, Species · Tiefling 4 / 4, and the total under them.",
+    "A spell you chose counts for the class whose list has it; one on both lists counts for the class with room left. Spells no class list has are shown on their own line."
+  ] },
+  { id: "2026-11-29-sheet-reorder", date: "2026-11-29", title: "Arrange your character sheet", go: "roster", items: [
+    "Move the sheet's boxes (Skills, Attacks, Spells, Inventory, Features and the rest) with the ↑ ↓ arrows in each box's title, or drag them by the ⠿ grip on a laptop. Your order is your own: it applies to every sheet you open in this browser, and Reset box order puts it back.",
+    "Move entries inside the Attacks, Abilities, Features & Traits and Prepared spells lists the same way (‹ › for spells, within their level). That order is saved with the character, so the player and the DM see it the same."
+  ] },
+  { id: "2026-11-29-sheet-requests", date: "2026-11-29", title: "Eldritch Invocations get their own section, and inventory can be reordered", go: "roster", items: [
+    "Warlocks have an Eldritch Invocations section on their sheet: pick invocations there, see what each chosen one does, and see which ones you can't take yet and why (a warlock level, a pact or a cantrip).",
+    "Four missing invocations are added: Book of Ancient Secrets, Voice of the Chain Master and Minions of Chaos (2014 rules), and Lessons of the First Ones (2024 rules).",
+    "Inventory items can be moved up and down with the ↑ and ↓ arrows on each row. On phones, each inventory box now shows its right label (Qty, Item, Notes, Equip, Attuned)."
+  ] },
+  { id: "2026-11-28-elf-genasi-traits", date: "2026-11-28", title: "More playable Elf and Genasi traits", go: "roster", items: [
+    "Tome of Foes Eladrin can choose a season and track Fey Step. A Shadar-kai’s teleport resistance ends automatically on their next turn in a linked encounter.",
+    "Sea Elves now show their swimming speed, Aquan, and weapon proficiencies on the sheet.",
+    "Monsters of the Multiverse Genasi track free casts separately from spell slots and see which free casts waive material components."
+  ] },
+  { id: "2026-11-29-live-pulse", date: "2026-11-29", title: "Faster live updates, and a lighter load on the server", items: [
+    "Changes from other people in your campaign (character sheets, chat, homebrew, the Journal and the turn order) now show up within a few seconds, without refreshing and without extra pop-ups.",
+    "Fixed: changes to a character whose sheet was open on someone's screen could be held back for a long time, sometimes with a “someone else changed this sheet” question. They now come through within seconds.",
+    "Behind the scenes the Forge now checks a tiny change counter instead of asking for everything over and over, and several Forge tabs in one browser share one check.",
+    "If nobody touches the page for 10 minutes it stops checking, and catches up the moment you come back. Players' turn order keeps updating during a fight."
+  ] },
   { id: "2026-11-27-pdf-feats-items", date: "2026-11-27", title: "PDF imports bring in feats and magic items", go: "roster", items: [
     "Importing a PDF character sheet now reads the feats written in Features and Traits (one per line, like “Alert” or “Feat: War Caster”), from the rulebooks and the extra books, and adds them to the sheet.",
     "Magic items in the equipment box, like a Bag of Holding or a Wand of Magic Missiles, come in as the real item with its rules, including the extra books' items.",
@@ -516,6 +844,80 @@ newsBadge();
 
 /* ---- install as an app (PWA) ---- */
 if ("serviceWorker" in navigator && location.protocol !== "file:") window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+
+/* Detect a deploy even when an installed app resumes the page it already has open. */
+const FORGE_UPDATE_READY = "A new version of the Forge is ready.";
+const runningForgeBuild = $('meta[name="forge-build"]').content;
+const updateBar = $("#forgeUpdate"), updateStatus = $("#forgeUpdateStatus"), updateReload = $("#forgeReload");
+let checkingForgeUpdate = false;
+async function checkForgeUpdate() {
+  if (checkingForgeUpdate || document.hidden || !navigator.onLine) return;
+  checkingForgeUpdate = true;
+  const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 8000);
+  try {
+    const res = await fetch("/forge-version.json", { cache: "no-store", signal: controller.signal });
+    if (!res.ok) return;
+    const version = await res.json();
+    if (typeof version?.build !== "string" || !/^[0-9a-f]{10}$/.test(version.build)) return;
+    if (updateBar.hidden && version.build !== runningForgeBuild) {
+      updateStatus.textContent = FORGE_UPDATE_READY;
+      document.documentElement.classList.remove("hdr-away");
+    }
+    if (!updateReload.disabled) updateBar.hidden = version.build === runningForgeBuild;
+  } catch { /* An offline or interrupted check will be retried on resume. */ }
+  finally { clearTimeout(timeout); checkingForgeUpdate = false; }
+}
+
+function forgeUpdateBlocker() {
+  if (window.Portal?.cloud && pcIsDraft(currentPC)) return "Save or discard your draft before reloading.";
+  const edit = $("dialog[open], [aria-modal=true].open, #actModal.open, #view-roster.active #forgeBox[open]");
+  const message = $("#view-whispers.active .chat-form textarea")?.value.trim();
+  if (edit || CB.on || message) return "Finish your open edit before reloading.";
+  return "";
+}
+
+async function saveBeforeForgeReload() {
+  if (window.Portal?.flushForReload && !await Portal.flushForReload()) return false;
+  if (!await pcFlushForReload() || !await Store.flushForReload()) return false;
+  return Cloud.flushForReload();
+}
+
+updateReload.addEventListener("click", async () => {
+  if (updateReload.disabled) return;
+  if (!navigator.onLine) { updateStatus.textContent = "Reconnect to reload the new version."; return; }
+  const blocker = forgeUpdateBlocker();
+  if (blocker) { updateStatus.textContent = blocker; return; }
+  updateReload.disabled = true;
+  updateStatus.textContent = "Saving before reloading…";
+  const page = location.href;
+  let edited = false;
+  const noteEdit = e => { if (e.type !== "click" || !e.target.closest("#modal")) edited = true; };
+  document.addEventListener("input", noteEdit, true);
+  document.addEventListener("change", noteEdit, true);
+  document.addEventListener("click", noteEdit, true);
+  let timeout;
+  try {
+    const saved = await Promise.race([saveBeforeForgeReload(), new Promise(resolve => { timeout = setTimeout(() => resolve(false), 10000); })]);
+    if (saved && !edited && page === location.href && !forgeUpdateBlocker() && navigator.onLine) { location.reload(); return; }
+    updateStatus.textContent = saved ? "Reload when you’re ready." : "Some changes are still saving. Try Reload again.";
+  } catch { updateStatus.textContent = "Couldn’t finish saving. Try Reload again."; }
+  finally {
+    clearTimeout(timeout);
+    document.removeEventListener("input", noteEdit, true);
+    document.removeEventListener("change", noteEdit, true);
+    document.removeEventListener("click", noteEdit, true);
+    updateReload.disabled = false;
+  }
+});
+
+if (/^[0-9a-f]{10}$/.test(runningForgeBuild) && /^https?:$/.test(location.protocol)) {
+  window.addEventListener("load", checkForgeUpdate);
+  window.addEventListener("pageshow", e => { if (e.persisted) checkForgeUpdate(); });
+  window.addEventListener("online", checkForgeUpdate);
+  document.addEventListener("visibilitychange", checkForgeUpdate);
+  setInterval(checkForgeUpdate, 30 * 60 * 1000);
+}
+
 let installEv = null;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEv = e; const b = document.getElementById("installBtn"); if (b) b.hidden = false; });
 window.addEventListener("appinstalled", () => { installEv = null; const b = document.getElementById("installBtn"); if (b) b.hidden = true; toast("The Forge is installed. Open it from your home screen or apps list."); });

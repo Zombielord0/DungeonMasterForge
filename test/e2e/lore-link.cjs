@@ -71,10 +71,17 @@ const server = http.createServer((req, res) => {
   const fog = await p.evaluate(() => MB.lib.find(x => x.name === "Fog Thing"));
   check("a monster without a stat block is marked as needing stats", fog && fog.needsStats);
   // an encounter
-  await add("Ambush at the Ford", "encounter", "Three goblins and an Ash Wight wait in the reeds.");
+  await p.evaluate(() => {
+    const monster = mbBlank();
+    monster.name = "Hidden Brute";
+    MB.lib.push(monster); mbSaveLib();
+  });
+  await add("Ambush at the Ford", "encounter", "Three goblins and an Ash Wight wait in the reeds by a statue of a Hidden Brute.");
   const enc = await p.evaluate(() => curCamp().encounters.find(e => e.name === "Ambush at the Ford"));
   const names = enc ? enc.enemies.map(m => m.stat || m.name) : [];
   check("a Lore encounter is added to the Encounters tab with the monsters it names", enc && names.filter(n => /goblin/i.test(n)).length === 3 && names.some(n => /Ash Wight/.test(n)), JSON.stringify(names));
+  check("Lore encounters use this campaign's creatures and ignore unassigned library monsters", enc &&
+    enc.enemies.find(m => m.name === "Ash Wight")?.hp === 45 && !names.some(n => /Hidden Brute/.test(n)), JSON.stringify(names));
   const eid = await p.evaluate(() => curCamp().lore.find(x => x.name === "Ambush at the Ford").id);
   await p.click(`[data-lore="edit"][data-id="${eid}"]`); await p.waitForTimeout(150);
   await p.fill('[data-lf="name"]', "Ambush at the Old Ford"); await p.click('[data-lore="save"]'); await p.waitForTimeout(300);

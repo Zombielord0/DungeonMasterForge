@@ -31,7 +31,7 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR
     const pl = await mk("player", true);
     await signUp(pl, "Pia", "pia@example.com"); await pl.waitForSelector("#jCode");
     await pl.fill("#jCode", code); await pl.fill("#jName", "Pia"); await pl.click("#joinForm button[type=submit]");
-    await pl.waitForFunction(() => Portal.cloud && /Shared with campaign/.test(document.getElementById("storeBadge").textContent), null, { timeout: 15000 });
+    await pl.waitForFunction(() => Portal.cloud && /Characters saved/.test(document.getElementById("storeBadge").textContent), null, { timeout: 15000 });
 
     // the player sends a request with a screenshot
     check("players have a Requests tab", await pl.evaluate(() => !document.querySelector('nav a[data-view="requests"]').hidden));

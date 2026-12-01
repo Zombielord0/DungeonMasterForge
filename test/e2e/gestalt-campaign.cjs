@@ -33,6 +33,11 @@ const gestalt = (id, variant = "balanced") => ({
       await p.fill("#gName", name); await p.fill("#gEmail", email); await p.fill("#gPass", "password123");
       await p.click("#gateForm button[type=submit]");
     };
+    /* main (2026-12-01): a player's character reaches the DM once it joins the campaign party */
+    const joinParty = (p, id) => p.evaluate(async id => {
+      for (let i = 0; i < 50; i++) { const c = PCS.roster.find(x => x.id === id || x.name === id); if (c && (Portal.inParty(c.id) || await Portal.changeParty(c, true))) return true; await new Promise(r => setTimeout(r, 200)); }
+      return false;
+    }, id);
     const shared = p => p.evaluate(async () => { const me = await (await fetch("/api/me")).json(); return (await (await fetch(`/api/campaigns/${me.campaigns[0].id}/shared`)).json()).journal?.data || null; });
     const tracker = () => dm.evaluate(() => Store.list().find(c => (c.party || []).some(p => p.name === "Pia Wren"))?.id);
     /* set the rules as the DM does (the Sources tab form), then wait for the server and the player's browser */
@@ -56,9 +61,10 @@ const gestalt = (id, variant = "balanced") => ({
     const pl = await mk();
     await signUp(pl, "Pia", "pia@example.com"); await pl.waitForSelector("#jCode");
     await pl.fill("#jCode", code); await pl.fill("#jName", "Pia"); await pl.click("#joinForm button[type=submit]");
-    await pl.waitForFunction(() => Portal.cloud && /Shared with campaign/.test(document.getElementById("storeBadge").textContent), null, { timeout: 15000 });
+    await pl.waitForFunction(() => Portal.cloud && /Characters saved/.test(document.getElementById("storeBadge").textContent), null, { timeout: 15000 });
     await hook(pl);
     await pl.evaluate(() => { currentPC = pcEnsure(generateCharacter({ seed: "PIA", name: "Pia Wren", ed: "2024", cls: "Rogue" })); keepPC(); });
+    await joinParty(pl, "Pia Wren");
     await dm.waitForFunction(() => Store.list().some(c => (c.party || []).some(p => p.name === "Pia Wren")), null, { timeout: 20000 });
 
     // 10.1/10.3 no rules yet: Standard only; the Forge form hides Gestalt and saving one is refused with the reason
@@ -96,6 +102,7 @@ const gestalt = (id, variant = "balanced") => ({
     check("10.8 a new Gestalt character is saved and waits for the DM's approval", /waits for your DM's approval/.test(await toastSince(pl, n0)) && await pl.evaluate(() => PCS.roster.some(c => c.id === "g-bal")), await toastSince(pl, n0));
     await pl.evaluate(() => { RC.id = "g-bal"; pcShow("sheet"); renderRosterTab(); });
     check("…its sheet says so", /Waiting for your DM's approval/.test(await pl.textContent("#rosterMain [data-gbpending]").catch(() => "")));
+    check("the Gestalt sheet's + Add to campaign party button joins the party", await (async () => { await pl.click('#rosterMain [data-gbact="joinParty"]'); return pl.waitForFunction(() => Portal.inParty("g-bal"), null, { timeout: 15000 }).then(() => true).catch(() => false); })());
 
     // 10.9/10.10 the DM sees it: the Party card with its ruleset, variant and state, and the Tracker party
     await dm.bringToFront(); await dm.goto(URL + "#party"); await ready(dm);
@@ -110,6 +117,7 @@ const gestalt = (id, variant = "balanced") => ({
     check("10.12 …and the approval is logged with the character's name", ((await shared(pl)).gestaltLog || []).some(x => x.text === "Approved g-bal"), JSON.stringify((await shared(pl)).gestaltLog));
 
     await dm.evaluate(g => { currentPC = g; keepPC(); }, gestalt("g-dm"));
+    await joinParty(dm, "g-dm");
     await dm.goto(URL + "#party"); await ready(dm);
     await dm.waitForSelector('#partyCards [data-open="g-dm"]', { timeout: 30000 }).catch(() => {});
     const dmCard = await dm.evaluate(() => document.querySelector('#partyCards [data-open="g-dm"]')?.closest(".party-card-wrap")?.textContent.replace(/\s+/g, " ") || "");

@@ -20,6 +20,30 @@ const CONDS = [
 const COND_INCAP = ["incapacitated", "paralyzed", "petrified", "stunned", "unconscious"];
 const condOn = (c, k) => !!(c.conds || {})[k];
 const exhOf = c => clamp(+c.exh || 0, 0, 6);
+const WARFORGED_EXHAUSTION_CAUSES=[["other","Other exhaustion (spell, effect, etc.)"],["dehydration","Dehydration"],["malnutrition","Malnutrition"],["suffocation","Suffocation"]];
+const WARFORGED_UNCONSCIOUS_CAUSES=[["other","Other unconsciousness"],["magicalSleep","Magical sleep"]];
+function speciesExhaustionProtection(c){
+  if(!c)return "";
+  return revisedEberronSpecies(c,"warforged")?"Tireless":everlastingSpecies(c)?"Everlasting":azerothSpecies(c,"earthen")?"Ingest Minerals":azerothSpecies(c,"mechagnome")?"Mechanical Nature":"";
+}
+function speciesMagicalSleepProtection(c){
+  if(!c)return "";
+  if(revisedEberronSpecies(c,"warforged"))return "Sentry’s Rest";
+  if(everlastingSpecies(c))return "Everlasting";
+  if(tomeSpeciesTrait(c,"drow","Fey Ancestry"))return "Fey Ancestry";
+  return "";
+}
+function speciesConditionProtection(c,condition,cause){
+  if(!c)return "";
+  const exhaustion=speciesExhaustionProtection(c);
+  if(condition==="exhaustion"&&exhaustion&&(exhaustion==="Ingest Minerals"?cause==="malnutrition":["dehydration","malnutrition","suffocation"].includes(cause)))return exhaustion+": this cause does not give you Exhaustion.";
+  const sleep=speciesMagicalSleepProtection(c);
+  if(condition==="unconscious"&&cause==="magicalSleep"&&sleep)return sleep+": magical sleep cannot affect you.";
+  return "";
+}
+function speciesArmorRemovalProtection(c,forced){
+  return !!forced&&revisedEberronSpecies(c,"warforged")&&!c.death?.dead;
+}
 function exhText(c) {
   const n = exhOf(c); if (!n) return "";
   if (edOf(c) === "2024") return n >= 6 ? "Exhaustion 6: you die." : `Exhaustion ${n}: −${2 * n} to every d20 test and −${5 * n} ft speed.`;
@@ -32,10 +56,13 @@ function rollState(c, kind, ab, o = {}) {
   if (c.armorUntrained && sd && kind !== "init") S.dis.push("armor you aren't trained with");
   if (c.armorUntrained && kind === "init") S.dis.push("armor you aren't trained with");
   if (kind === "attack") {
+    if(azerothSpecies(c,"troll")&&wowBloodied(c))S.adv.push("Bloodied Frenzy");
     ["blinded", "frightened", "poisoned", "prone", "restrained"].forEach(k => { if (on(k)) S.dis.push(k); });
     if (on("invisible")) S.adv.push("invisible");
     if (ed === "2014" && n >= 3) S.dis.push("exhaustion");
+    if(sunlightSensitive(c)&&Object.hasOwn(SUNLIGHT_EXPOSURE,c.speciesSunlight))S.dis.push("Sunlight Sensitivity");
     (o.tags || []).filter(t => /^advantage/.test(t)).forEach(t => S.adv.push(t.replace(/^advantage\s*/, "").replace(/[()]/g, "") || "advantage"));
+    (o.tags || []).filter(t=>/^disadvantage/.test(t)).forEach(t=>S.dis.push(t.replace(/^disadvantage\s*/, "").replace(/[()]/g,"")||"disadvantage"));
   }
   if (kind === "check" || kind === "init") {
     ["frightened", "poisoned"].forEach(k => { if (on(k)) S.dis.push(k); });
@@ -43,6 +70,18 @@ function rollState(c, kind, ab, o = {}) {
     if (o.skill === "Stealth" && c.acStealthDis) S.dis.push("armor (Stealth)");
     if (ab === "str" && isActive(c, "Rage")) S.adv.push("Rage");
   }
+  if(ed==="2014"&&kind==="check"&&o.bgContext==="wickedAwareness"&&legacyBackgroundIs(c,"tdcs_recovered-cultist"))S.adv.push("Wicked Awareness");
+  if(ed==="2024"&&kind==="check"&&ab==="cha"&&o.featContext==="Actor"&&["Deception","Performance"].includes(o.skill)&&featTaken(c,"Actor"))S.adv.push("Actor");
+  if(ed==="2024"&&kind==="check"&&ab==="dex"&&o.featContext==="Skulker"&&o.skill==="Stealth"&&featTaken(c,"Skulker"))S.adv.push("Skulker");
+  if(kind==="check"&&o.skill==="Perception"&&o.speciesCheck==="sunlitSight"&&sunlightSensitive(c))S.dis.push("Sunlight Sensitivity");
+  if(kind==="check"&&o.skill==="Stealth"&&ab==="dex"&&o.speciesCheck==="rockyStealth"&&isScagLineage(c,"Gnome","Deep Gnome"))S.adv.push("Stone Camouflage");
+  if(kind==="check"&&ab==="int"&&o.skill==="Arcana"&&o.speciesCheck==="planarArcana"&&tomeSpeciesTrait(c,"satarre","Keeper of Secrets"))S.adv.push("Keeper of Secrets");
+  if(kind==="check"&&ab==="wis"&&o.skill==="Perception"&&tomeDormant(c))S.dis.push("Dormant state");
+  if(kind==="check"&&ab==="dex"&&o.skill==="Stealth"&&o.speciesCheck==="morelCamouflage"&&tomeLineage(c,"mushroomfolk","Morel")&&c.tomeCamouflage)S.adv.push("Adaptable Camouflage");
+  if(kind==="check"&&ab==="dex"&&o.skill==="Sleight of Hand"&&o.speciesCheck==="integratedConceal"&&Object.keys(gearIntegratedArms(c)).length)S.adv.push("Always Armed");
+  if(kind==="save"&&o.deathSave&&tomeLineage(c,"drow","Fever-Bit"))S.adv.push("Deathly Resilience");
+  if(kind==="save"&&o.deathSave&&revisedRavenloftSpecies(c,"reborn"))S.adv.push("Escaped Death");
+  if(kind==="save"&&o.deathSave&&ed==="2024"&&featTaken(c,"Durable"))S.adv.push("Durable");
   if (kind === "init") {
     const has = f => (c.feats || []).some(x => x.f === f);
     if (has("Feral Instinct")) S.adv.push("Feral Instinct");
@@ -56,12 +95,20 @@ function rollState(c, kind, ab, o = {}) {
     if (ab === "dex" && on("restrained")) S.dis.push("restrained");
     if (ed === "2014" && n >= 3) S.dis.push("exhaustion");
     if (ab === "str" && isActive(c, "Rage")) S.adv.push("Rage");
-    if (o.conc && featTaken(c, "War Caster")) S.adv.push("War Caster");
+    if (o.conc && ab==="con" && featTaken(c, "War Caster")) S.adv.push("War Caster");
     if(o.conc&&ab==="con"&&hasChoice(c,"Eldritch Invocations","mind"))S.adv.push("Eldritch Mind");
+    if(o.speciesSaveContext)S.adv.push(...speciesSaveSources(c,ab,o.speciesSaveContext));
+    if(revisedEberronSpecies(c,"kalashtar")&&["wis","cha"].includes(ab))S.adv.push("Dual Mind");
   }
+  if(kind==="check"&&o.escapeGrapple&&giantBuild(c))S.adv.push("Powerful Build");
   if(ed==="2024"&&kind==="save"&&ab==="dex"&&classFeatureLevel(c,"Barbarian")>=2&&!COND_INCAP.some(on))S.adv.push("Danger Sense");
   if(kind==="save"&&ed==="2014"&&clsLv(c,"Artificer")>=20)S.pen+=artificerAttunedCount(c);
   if (ed === "2024" && n) S.pen = -2 * n;
+  if(kind==="save"&&ed==="2024"&&["int","wis","cha"].includes(ab)&&c.traits?.includes("Gnomish Cunning"))
+    S.adv.push("Gnomish Cunning");
+  if(kind==="check"&&ab==="cha"&&revisedEberronSpecies(c,"changeling")&&["Small","Medium"].includes(c.efotaShape))S.adv.push("Shape-Shifter");
+  if(kind==="check"&&ab==="wis"&&((c.sub==="Wildhunt Shifter"&&speciesFormActive(c,EBERRON_SHIFTING))||(c.sub==="Wildhunt"&&speciesFormActive(c,REVISED_SHIFT))))
+    S.adv.push("Wildhunt Shifting");
   if(kind==="check"||kind==="save"){
     if(kind==="check"&&ab==="str"&&speciesFormActive(c,"Large Form"))S.adv.push("Large Form");
     if(ab==="str"&&runeKnightEffect(c,"might"))S.adv.push("Giant’s Might");
@@ -85,39 +132,162 @@ function rollMark(c, kind, ab, o) {
 /* the roller */
 const ROLL = { mode: "normal", open: false };
 const d20 = () => 1 + Math.floor(Math.random() * 20);
+const hasHalflingLuck=c=>c.race==="Halfling"&&c.traits?.includes(edOf(c)==="2024"?"Luck":"Lucky");
 function rollLog(c, e) { c.rollLog = [{ t: Date.now(), ...e }, ...(c.rollLog || [])].slice(0, 30); pcPersist(); const d = $("#rollDock"); if (d) d.outerHTML = rollDockHTML(c); if (window.Portal && Portal.rolled) Portal.rolled(c, e); }
 /* signed in as a player: a tick in the roll dock shares rolls with the DM's activity feed (src/portal.js, Portal.rolled) */
 const SHARE_ROLLS_KEY = "dmforge.shareRolls";
 const rollShareHTML = () => window.Portal && Portal.cloud && !Portal.isDM() ? `<label class="check rd-share"><input type="checkbox" data-rdshare ${localStorage.getItem(SHARE_ROLLS_KEY) === "1" ? "checked" : ""}><span>Share my rolls with the DM</span></label>` : "";
 // The rolled die remains in the log. Reliable Talent applies to proficient skill checks,
  // not attacks, saves, initiative, or nonproficient ability checks. Tool checks remain manual.
-function skillCheckD20Floor(c,kind,skill,raw) {
+function skillCheckD20Floor(c,kind,skill,raw,proficient=false) {
   const level=clsLv(c,"Rogue"), qualifies=kind==="check"&&level>=(edOf(c)==="2024"?7:11)
-    &&(c.skills||[]).some(s=>s.s===skill&&(s.p||s.x));
+    &&(proficient||(c.skills||[]).some(s=>s.s===skill&&(s.p||s.x)));
   return qualifies?Math.max(10,raw):raw;
+}
+function revisedLuckyResource(c){
+  return edOf(c)==="2024"&&featTaken(c,"Lucky")?pcResources(c).find(r=>r.key==="luckfeat"):null;
+}
+function revisedLuckySpend(c){
+  const r=revisedLuckyResource(c);
+  if(!r||resLeft(c,r)<1)return false;
+  c.used||={};c.used[r.key]=Math.max(0,+c.used[r.key]||0)+1;return true;
+}
+function luckyApplyNext(c,kind,S){
+  if(!c.luckyNext||!["check","save","attack","init"].includes(kind))return false;
+  delete c.luckyNext;
+  if(S.fail||!revisedLuckySpend(c))return false;
+  S.adv.push("Lucky feat");return true;
+}
+function revisedDragonmarkCheck(c,kind,ab,o={}){
+ if(kind!=="check")return null;
+ for(const n of Object.keys(REVISED_DRAGONMARKS)){const mark=revisedDragonmarkDefinition(c,n);if(!mark)continue;
+   if(mark.skills.includes(o.skill)&&SKILLS[o.skill]===ab||mark.tools.some(t=>featTrainingName(t)===featTrainingName(o.markTool))||mark.artisanTools&&ARTISAN.some(t=>featTrainingName(t)===featTrainingName(o.markTool)))return mark;
+ }
+ return null;
 }
 function rollD20(c, label, bonus, kind, ab, o = {}) {
   const S = rollState(c, kind, ab, o);
   if (ROLL.mode === "adv") S.adv.push("chosen"); if (ROLL.mode === "dis") S.dis.push("chosen");
   ROLL.mode = "normal";
+  const luckSpent=luckyApplyNext(c,kind,S);
+  delete c.alertSwapReady;
   const mode = S.adv.length && !S.dis.length ? "adv" : S.dis.length && !S.adv.length ? "dis" : "normal";
   if (S.fail) { rollLog(c, { label, total: "Fail", note: `automatically fails (${S.fail})`, fail: true }); toast(`${label}: automatically fails (${S.fail})`); return { fail: true }; }
-  const dice = mode === "normal" ? [d20()] : [d20(), d20()], raw = mode === "adv" ? Math.max(...dice) : mode === "dis" ? Math.min(...dice) : dice[0];
+  const dice = mode === "normal" ? [d20()] : [d20(), d20()];
+  const curiosity=tomeLineage(c,"catfolk","Malkin")&&ab==="dex"&&["check","save"].includes(kind)&&c.halflingLuck!==false;
+  const naturalOne=(hasHalflingLuck(c)&&c.halflingLuck!==false||curiosity)?dice.indexOf(1):-1;
+  const lucky=naturalOne<0?null:(dice[naturalOne]=d20());
+  const raw = mode === "adv" ? Math.max(...dice) : mode === "dis" ? Math.min(...dice) : dice[0];
   const starFloor=raw<10&&((kind==="check"&&["int","wis"].includes(ab))||(kind==="save"&&ab==="con"&&o.conc))&&starryForm(c)==="dragon";
-  const keep=starFloor?10:skillCheckD20Floor(c,kind,o.skill,raw);
-  const ordinary=keep+bonus+S.pen;
+  const keep=starFloor?10:skillCheckD20Floor(c,kind,o.skill,raw,o.proficient);
+  const legacyMark=kind==="check"?legacyMarkChecks(c):null;
+  const revisedMark=revisedDragonmarkCheck(c,kind,ab,o),mark=revisedMark||legacyMark;
+  const markSkill=legacyMark?.skills.includes(o.skill)&&SKILLS[o.skill]===ab;
+  const markSides=revisedMark?revisedMarkIntuitionDie(c,revisedMark):4;
+  const markBonus=(revisedMark||legacyMark&&(markSkill||legacyMark.tools.includes(o.markTool)))?rollDice("1d"+markSides).total:0;
+  const biteBonus=revisedRavenloftSpecies(c,"dhampir")&&["check","attack","init"].includes(kind)?Math.max(0,+c.rthwBiteBonus||0):0;
+  if(biteBonus)delete c.rthwBiteBonus;
+  if(kind==="init"){
+    wowInitiative(c);
+    if(edOf(c)==="2024"&&featTaken(c,"Boon of Fate")){c.used||={};c.used.boonFate=0;}
+    if(edOf(c)==="2024"&&featTaken(c,"Alert")&&!c.death?.dead&&!COND_INCAP.some(k=>condOn(c,k)))c.alertSwapReady=true;
+  }
+  if(wowLineage(c,"troll")==="Zandalari Troll"&&raw===1)c.wowZandalariPending=true;
+  const lorwynMove=kind==="init"?lorwynInitiativeMovement(c,mode):0;
+  const ordinary=keep+bonus+S.pen+markBonus+biteBonus;
   const indomitable=classFeatureLevel(c,"Barbarian")>=18&&ab==="str"&&(kind==="check"||edOf(c)==="2024"&&kind==="save");
   const total=indomitable?Math.max(ordinary,+c.scores.str||0):ordinary, crit = raw >= (o.crit || 20), fumble = raw === 1;
-  const why = [...S.adv.map(x => "adv: " + x), ...S.dis.map(x => "dis: " + x), ...(keep!==raw?[`${starFloor?"Starry Form (Dragon)":"Reliable Talent"}: ${raw} treated as ${keep}`]:[]),...(total!==ordinary?["Indomitable Might: total raised to Strength score"]:[])].join(", ");
-  rollLog(c, { label, d: dice, keep, bonus: bonus + S.pen, total, mode, crit: kind === "attack" && crit, fumble: kind === "attack" && fumble, nat20: keep === 20, note: why });
+  const why = [...S.adv.map(x => "adv: " + x), ...S.dis.map(x => "dis: " + x), ...(lucky!=null?[`${curiosity?"Charmed Curiosity":"Halfling Luck"}: rerolled 1 to ${lucky}`]:[]), ...(keep!==raw?[`${starFloor?"Starry Form (Dragon)":"Reliable Talent"}: ${raw} treated as ${keep}`]:[]),...(markBonus?[mark.feature+": +"+markBonus+" (1d"+markSides+")"]:[]),...(biteBonus?["Vampiric Bite: +"+biteBonus]:[]),...(total!==ordinary?["Indomitable Might: total raised to Strength score"]:[])].join(", ");
+  rollLog(c, { label, d: dice, keep, bonus: bonus + S.pen + markBonus + biteBonus, total, mode, crit: kind === "attack" && crit, fumble: kind === "attack" && fumble, nat20: keep === 20, note: [why,lorwynMove?"Unpredictable Movement: immediately move up to "+lorwynMove+" ft":""].filter(Boolean).join(", ") });
   toast(`${label}: ${total}${dice.length > 1 ? ` (${dice.join(" / ")}${mode === "adv" ? ", advantage" : ", disadvantage"})` : ` (d20 ${keep})`}${kind === "attack" && crit ? " — critical hit!" : kind === "attack" && fumble ? " — miss" : ""}`);
-  return { total, keep, crit, fumble, mode };
+  if(lorwynMove)toast("Unpredictable Movement: immediately move up to "+lorwynMove+" ft.");
+  return { total, keep, crit, fumble, mode, luckSpent, ...(lorwynMove?{lorwynMove}:{}) };
 }
 // damage: "1d8+3", "4", plus extra dice like "1d6 force vs marked"; a critical hit doubles every die
-function rollDamage(c, label, a, crit) {
+// One reroll per qualifying die. The replacement is kept, including another 1.
+// Supply the roller for deterministic regression coverage.
+function tavernBrawlerDamageDice(count,sides,roll){
+  const rolls=[],rerolls=[];
+  for(let i=0;i<count;i++){
+    const first=roll(sides);
+    if(first===1){const second=roll(sides);rolls.push(second);rerolls.push(second);}
+    else rolls.push(first);
+  }
+  return {total:rolls.reduce((sum,n)=>sum+n,0),rolls,rerolls};
+}
+function savageAttackerEligible(c,a){
+  return featTaken(c,"Savage Attacker")&&!c.savageAttackerUsed&&!!a.iid&&!a.unarmed&&!a.beast&&!a.save
+    &&(edOf(c)==="2024"||a.melee)&&/^\d*d\d+([+-]\d+)?$/.test(String(a.dmg));
+}
+function savageAttackerDice(count,sides,roller){
+  const first=Array.from({length:count},()=>roller(sides)),second=Array.from({length:count},()=>roller(sides));
+  const sum=arr=>arr.reduce((t,n)=>t+n,0);
+  return {first,second,total:Math.max(sum(first),sum(second))};
+}
+function piercerEligible(c,a){
+  return edOf(c)==="2024"&&featTaken(c,"Piercer")&&String(a.type).toLowerCase()==="piercing"&&!a.save&&/^\d*d\d+([+-]\d+)?$/.test(String(a.dmg));
+}
+function piercerRerollDice(count,sides,roller){
+  const dice=Array.from({length:count},()=>roller(sides)),old=Math.min(...dice),index=dice.indexOf(old);
+  dice[index]=roller(sides);
+  return {dice,old,replacement:dice[index],total:dice.reduce((sum,n)=>sum+n,0)};
+}
+function chargerDamageEligible(c,a){
+  return edOf(c)==="2024"&&featTaken(c,"Charger")&&!c.chargerUsed&&a.melee&&!a.save&&!a.poleStrike&&!a.extraAttack;
+}
+function greatWeaponStyleDie(ed,sides,roller){
+  const first=roller(sides);
+  if(first>2)return first;
+  return ed==="2024"?3:roller(sides);
+}
+function rollDamage(c, label, a, crit, options={}) {
+  const piercer=piercerEligible(c,a),usePiercer=options.piercer===true&&piercer&&!c.piercerUsed;
+  const useCharge=options.charge===true&&chargerDamageEligible(c,a);
+  if(options.piercer&&!usePiercer||options.charge&&!useCharge)return null;
+  const useSavage=options.savage===true&&savageAttackerEligible(c,a);
+  if(options.savage&&!useSavage)return null;
+  const useHeavy=options.heavyMastery===true&&revisedHeavyMasteryEligible(c,a);
+  if(options.heavyMastery&&!useHeavy)return null;
   const parts = [String(a.dmg), ...(a.extra || []).map(x => (String(x).match(/^\+?\s*(\d+d\d+|\d+)/) || [])[1]).filter(Boolean)];
   let total = 0; const txt = [];
-  parts.forEach(p => { const mm = p.replace(/\s+/g, "").match(/^(\d*)d(\d+)([+-]\d+)?$/); if (mm) { const r = rollDice(`${(+mm[1] || 1) * (crit ? 2 : 1)}d${mm[2]}${mm[3] || ""}`); total += r.total; txt.push(r.text.split(": ").slice(1).join(": ") || r.text); } else if (+p) { total += +p; txt.push(String(+p)); } });
+  parts.forEach((p,index) => {
+    const mm=p.replace(/\s+/g,"").match(/^(\d*)d(\d+)([+-]\d+)?$/);
+    if(mm){
+      const count=(+mm[1]||1)*(crit?2:1),sides=+mm[2],mod=+(mm[3]||0);
+      if(index===0&&useSavage){
+        const r=savageAttackerDice(count,sides,n=>rollDice("1d"+n).total);
+        total+=r.total+mod;c.savageAttackerUsed=true;
+        txt.push("Savage Attacker: ["+r.first.join("+")+"] or ["+r.second.join("+")+"]; higher "+r.total+(mod?sgn(mod):""));
+      }else if(index===0&&usePiercer){
+        const r=piercerRerollDice(count,sides,n=>rollDice("1d"+n).total);
+        total+=r.total+mod;c.piercerUsed=true;
+        txt.push("Piercer: rerolled "+r.old+" to "+r.replacement+"; ["+r.dice.join("+")+"]"+(mod?sgn(mod):""));
+      }else if(index===0&&greatWeaponStyleEligible(c,a)){
+        const dice=Array.from({length:count},()=>greatWeaponStyleDie(edOf(c),sides,n=>rollDice("1d"+n).total));
+        total+=dice.reduce((sum,n)=>sum+n,0)+mod;txt.push("Great Weapon Fighting: "+dice.join("+")+(mod?sgn(mod):""));
+      }else if(index===0&&a.tavernBrawlerReroll&&edOf(c)==="2024"&&featTaken(c,"Tavern Brawler")){
+        const r=tavernBrawlerDamageDice(count,sides,n=>rollDice("1d"+n).total);
+        total+=r.total+mod;
+        txt.push(r.rolls.join("+")+(mod?sgn(mod):"")+(r.rerolls.length?" (Tavern Brawler: rerolled "+r.rerolls.length+" one(s))":""));
+      }else{
+        const r=rollDice(`${count}d${sides}${mm[3]||""}`);
+        total+=r.total;txt.push(r.text.split(": ").slice(1).join(": ")||r.text);
+      }
+    }else if(+p){total+=+p;txt.push(String(+p));}
+  });
+  if(useHeavy){total+=c.prof;txt.push("Heavy Weapon Mastery: +"+c.prof);}
+  if(useCharge){const r=rollDice((crit?2:1)+"d8");total+=r.total;c.chargerUsed=true;txt.push("Charger: "+r.text);}
+  if(crit&&piercer&&options.piercerCritical!==false){
+    const sides=String(a.dmg).match(/^\d*d(\d+)/)?.[1],r=rollDice("1d"+sides);
+    total+=r.total;txt.push("Piercer enhanced critical: "+r.text);
+  }
+  const savage=crit&&edOf(c)==="2014"&&c.race==="Half-Orc"&&a.iid&&a.melee&&c.traits?.includes("Savage Attacks")
+    &&String(a.dmg).match(/^\d*d(\d+)/);
+  if(savage){
+    const extra=rollDice("1d"+savage[1]);
+    total+=extra.total;
+    txt.push("Savage Attacks: "+extra.text);
+  }
   total = Math.max(0, total);
   rollLog(c, { label, total, note: `${crit ? "critical: dice doubled · " : ""}${txt.join(" · ")}`, dmg: true });
   toast(`${label}: ${total} damage${crit ? " (critical)" : ""}`);
@@ -128,7 +298,10 @@ function rollDockHTML(c) {
   return `<div class="roll-dock ${ROLL.open ? "open" : ""}" id="rollDock" aria-label="Dice rolls">
     <div class="rd-head"><button type="button" class="btn sm" data-rdtoggle aria-expanded="${ROLL.open}">🎲 Rolls${L.length ? ` · ${esc(String(L[0].total))}` : ""}</button>
       <div class="seg rd-mode" role="radiogroup" aria-label="Next roll">${[["normal", "Normal"], ["adv", "Adv."], ["dis", "Dis."]].map(([v, l]) => `<label class="opt"><input type="radio" name="rollMode" value="${v}" ${ROLL.mode === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</div></div>
-    ${ROLL.open ? rollShareHTML() : ""}${ROLL.open ? `<ol class="rd-list">${L.length ? L.map(e => `<li class="${e.crit || e.nat20 ? "crit" : ""} ${e.fumble ? "fumble" : ""}"><span class="rd-t">${new Date(e.t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span> <b>${esc(e.label)}</b> <span class="rd-total">${esc(String(e.total))}</span>${e.d ? `<small>d20 ${esc(e.d.join(" / "))}${e.bonus ? ` ${esc(sgn(e.bonus))}` : ""}${e.mode && e.mode !== "normal" ? (e.mode === "adv" ? " · advantage" : " · disadvantage") : ""}</small>` : ""}${e.note ? `<small>${esc(e.note)}</small>` : ""}</li>`).join("") : `<li class="muted">Click a skill, save, ability, initiative or attack to roll.</li>`}</ol>${L.length ? `<button type="button" class="btn sm" data-rdclear style="margin-top:6px">Clear</button>` : ""}` : ""}</div>`;
+    ${ROLL.open ? rollShareHTML() : ""}
+    ${ROLL.open&&revisedLuckyResource(c)?`<label class="check rd-share"><input type="checkbox" data-lucky-next ${c.luckyNext?"checked":""} ${resLeft(c,revisedLuckyResource(c))||c.luckyNext?"":"disabled"}><span>Lucky: spend 1 point on next D20 Test (${resLeft(c,revisedLuckyResource(c))} left)</span></label>`:""}
+    ${ROLL.open&&(hasHalflingLuck(c)||tomeLineage(c,"catfolk","Malkin"))?`<label class="check rd-share"><input type="checkbox" data-halfling-luck ${c.halflingLuck!==false?"checked":""}><span>Reroll a natural 1 with ${tomeLineage(c,"catfolk","Malkin")?"Charmed Curiosity (Dexterity checks and saves)":"Halfling Luck"}</span></label>`:""}
+    ${ROLL.open ? `<ol class="rd-list">${L.length ? L.map(e => `<li class="${e.crit || e.nat20 ? "crit" : ""} ${e.fumble ? "fumble" : ""}"><span class="rd-t">${new Date(e.t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span> <b>${esc(e.label)}</b> <span class="rd-total">${esc(String(e.total))}</span>${e.d ? `<small>d20 ${esc(e.d.join(" / "))}${e.bonus ? ` ${esc(sgn(e.bonus))}` : ""}${e.mode && e.mode !== "normal" ? (e.mode === "adv" ? " · advantage" : " · disadvantage") : ""}</small>` : ""}${e.note ? `<small>${esc(e.note)}</small>` : ""}</li>`).join("") : `<li class="muted">Click a skill, save, ability, initiative or attack to roll.</li>`}</ol>${L.length ? `<button type="button" class="btn sm" data-rdclear style="margin-top:6px">Clear</button>` : ""}` : ""}</div>`;
 }
 /* hit points: damage at 0 counts as a death save failure; dropping to 0 knocks you out; damage asks for a concentration save */
 function pcFellUnconscious(c){
@@ -137,6 +310,30 @@ function pcFellUnconscious(c){
   const notes=[`${c.name} falls unconscious`];
   if(c.conc){notes.push(`concentration on ${c.conc.spell} ends`);delete c.conc;delete c.concCheck;}
   return notes;
+}
+// 2014 has no damage-based concentration DC ceiling; revised rules cap it at 30.
+function concentrationDamageDC(ed,dmg){
+  const dc=Math.max(10,Math.floor(dmg/2));
+  return ed==="2024"?Math.min(30,dc):dc;
+}
+// Keep the legacy scalar as the next DC for older saved sheets and existing UI.
+function pendingConcentrationChecks(c){
+  if(!c.conc||!c.concCheck)return [];
+  if(Array.isArray(c.conc.checks)&&c.conc.checks.length)return c.conc.checks;
+  return [{id:"legacy:"+String(c.conc.since||0)+":"+c.conc.spell+":"+c.concCheck,dc:c.concCheck}];
+}
+function enqueueConcentrationCheck(c,dc){
+  if(!c.conc)return;
+  c.conc.checks=[...pendingConcentrationChecks(c),{id:uid("conc"),dc}];
+  c.concCheck=c.conc.checks[0].dc;
+}
+function resolveConcentrationCheck(c,id,ok){
+  const checks=pendingConcentrationChecks(c);
+  if(!checks.length||checks[0].id!==id)return false;
+  if(!ok){delete c.conc;delete c.concCheck;}
+  else if(checks.length>1){c.conc.checks=checks.slice(1);c.concCheck=c.conc.checks[0].dc;}
+  else {delete c.conc.checks;delete c.concCheck;}
+  return true;
 }
 function pcDamaged(c, dmg, wasZero, excess=0) {
   const notes = [];
@@ -162,7 +359,7 @@ function pcDamaged(c, dmg, wasZero, excess=0) {
   }
   if(c.conc&&(+c.hpCur>0||c.samuraiDeathTurn)){
     if(edOf(c)==="2024"&&classFeatureLevel(c,"Ranger")>=13&&String(c.conc.spell).replaceAll("’","\x27").toLowerCase()==="hunter\x27s mark")notes.push("Relentless Hunter: damage cannot break Concentration on Hunter’s Mark");
-    else {const dc=Math.min(edOf(c)==="2024"?30:99,Math.max(10,Math.floor(dmg/2)));c.concCheck=dc;notes.push(`concentration save needed (CON, DC ${dc})`);}
+    else {const dc=concentrationDamageDC(edOf(c),dmg);enqueueConcentrationCheck(c,dc);notes.push(`concentration save needed (CON, DC ${dc})`);}
   }
   return notes;
 }
@@ -173,7 +370,7 @@ function pcHealed(c, wasZero) {
 function deathSave(c) {
   if(c.samuraiDeathTurn==="pending"||c.death?.dead)return;
   c.death = c.death || { s: 0, f: 0 };
-  const r = rollD20(c, "Death save", 0, "save", "", {}); if (r.fail) return;
+  const r = rollD20(c, "Death save", 0, "save", "", {deathSave:true}); if (r.fail) return;
   if (r.keep === 20) { c.hpCur = 1; pcHealed(c, true); toast(`Natural 20! ${c.name} regains 1 hit point.`); }
   else if (r.keep === 1) c.death.f = Math.min(3, c.death.f + 2);
   else if (r.total >= 10) c.death.s = Math.min(3, c.death.s + 1);
@@ -182,9 +379,12 @@ function deathSave(c) {
   if (c.death.f >= 3) { c.death.dead = true; delete c.samuraiDeathTurn;delete c.conc;delete c.concCheck;artificerRecordDeath(c); companionOnOwnerDeath(c); toast(`${c.name} has died.`); }
 }
 function concSave(c) {
-  const dc = c.concCheck || 10, bonus = c.mods.con + (c.saves.includes("con") ? c.prof : 0) + itemSaveBonus(c);
-  const r = rollD20(c, `Concentration (DC ${dc})`, bonus, "save", "con", { conc: true }); delete c.concCheck;
-  if (r.fail || r.total < dc) { toast(`Concentration broken: ${c.conc ? c.conc.spell : "the spell"} ends.`); delete c.conc; }
+  const check=pendingConcentrationChecks(c)[0];if(!check)return;
+  const dc = check.dc, spell=c.conc.spell, bonus = c.mods.con + (c.saves.includes("con") ? c.prof : 0) + itemSaveBonus(c);
+  const r = rollD20(c, `Concentration (DC ${dc})`, bonus, "save", "con", { conc: true });
+  const ok=!r.fail&&r.total>=dc;
+  if(!resolveConcentrationCheck(c,check.id,ok))return;
+  if (!ok) toast(`Concentration broken: ${spell} ends.`);
   else toast(`Concentration holds (${r.total} vs DC ${dc}).`);
 }
 function concStart(c, spell) { const old = c.conc && c.conc.spell; c.conc = { spell, since: Date.now() }; delete c.concCheck; return old && old !== spell ? `Concentration on ${old} ends.` : ""; }
@@ -196,7 +396,11 @@ function rcStatusHTML(c) {
     <div class="cond-bar"><span class="lbl" style="margin:0">Conditions</span>${CONDS.map(([k, l, d]) => `<button type="button" class="cond ${condOn(c, k) ? "on" : ""}" data-cond="${k}" aria-pressed="${condOn(c, k)}" title="${esc(d)}">${l}</button>`).join("")}
       <span class="exh"><span class="lbl" style="margin:0">Exhaustion</span><button type="button" class="ctr-b" data-exh="-1" aria-label="Less exhaustion" ${n ? "" : "disabled"}>−</button><b>${n}</b><button type="button" class="ctr-b" data-exh="1" aria-label="More exhaustion" ${n < 6 ? "" : "disabled"}>+</button></span></div>
     ${on.length || n ? `<ul class="plain cond-notes">${on.map(([k, l, d]) => `<li><b>${l}:</b> ${esc(d)}</li>`).join("")}${n ? `<li><b>Exhaustion:</b> ${esc(exhText(c))}</li>` : ""}</ul>` : ""}
-    <div class="conc-row"><span class="lbl" style="margin:0">Concentration</span>${c.conc ? `<span class="tag gold">${esc(c.conc.spell)}</span><button type="button" class="icon-btn" data-concend title="Stop concentrating" aria-label="Stop concentrating">✕</button>${c.concCheck ? `<button type="button" class="btn sm primary" data-concsave>🎲 CON save (DC ${c.concCheck})</button>` : ""}` : `<input type="text" data-concset placeholder="Not concentrating — type a spell to start" aria-label="Concentrating on" style="max-width:280px">`}</div>
+    ${speciesExhaustionProtection(c)?`<p class="hint">${esc(speciesExhaustionProtection(c))}: specify the cause when adding Exhaustion or Unconscious. Other causes remain valid.</p>`:""}
+    ${everlastingSpecies(c)?'<p class="hint">Everlasting: no sleep required; complete a long rest with four hours of conscious, motionless inactivity. Dehydration, malnutrition and suffocation do not cause exhaustion. Confirm elapsed game time at the table.</p>':""}
+    ${tomeDormancyEligible(c)?`<label class="check"><input type="checkbox" data-tome-dormancy ${tomeDormant(c)?"checked":""} ${c.death?.dead?"disabled":""}><span>Dormant (semiconscious, disadvantage on Wisdom (Perception) checks)</span></label>`:""}
+    ${sunlightSensitive(c)?`<label class="field">Direct sunlight<select data-species-sunlight><option value="">Neither character nor target</option>${Object.entries(SUNLIGHT_EXPOSURE).map(([key,label])=>`<option value="${key}" ${c.speciesSunlight===key?"selected":""}>${label}</option>`).join("")}</select></label>`:""}
+    <div class="conc-row" id="sec-concentration"><span class="lbl" style="margin:0">Concentration</span>${c.conc ? `<span class="tag gold">${esc(c.conc.spell)}</span><button type="button" class="icon-btn" data-concend title="Stop concentrating" aria-label="Stop concentrating">✕</button>${c.concCheck ? `<button type="button" class="btn sm primary" data-concsave>🎲 CON save (DC ${c.concCheck})${pendingConcentrationChecks(c).length>1?` · ${pendingConcentrationChecks(c).length} pending`:""}</button>` : ""}` : `<input type="text" data-concset placeholder="Not concentrating — type a spell to start" aria-label="Concentrating on" style="max-width:280px">`}</div>
     ${D.dead ? `<div class="dying dead"><b>☠ ${esc(c.name)} has died.</b> <button type="button" class="btn sm" data-revive>Revive with 1 HP</button></div>`
       : c.samuraiDeathTurn==="pending"?`<div class="dying"><b>Strength before Death is available.</b> Use or decline it under Abilities.</div>`
       : zero || D.s || D.f ? `<div class="dying"><b>${c.samuraiDeathTurn==="active"?"Strength before Death extra turn":D.stable ? "Stable at 0 HP" : "Dying"}</b><span class="dsr">Successes ${dots("s", D.s)}</span><span class="dsr">Failures ${dots("f", D.f)}</span>${D.stable ? "" : `<button type="button" class="btn sm primary" data-deathsave>🎲 Death save</button><button type="button" class="btn sm" data-stabilize>Stabilize</button>`}</div>` : ""}
@@ -204,25 +408,57 @@ function rcStatusHTML(c) {
 }
 /* ---- casting spells from the sheet: pick a slot, spend it, then roll what the spell does ---- */
 const AB_WORD = { strength: "str", dexterity: "dex", constitution: "con", intelligence: "int", wisdom: "wis", charisma: "cha" };
+// Published summaries and index shells remain searchable, never playable rules.
+function spellRulesIncomplete(sp){
+  if(!sp)return true;
+  if(sp.ref||sp.referenceOnly||sp.referenceSummary||sp.rulesSummary||sp.shadow)return true;
+  if(sp.hb)return false;
+  const d=String(sp.d||"").trim();
+  return !d||/^(?:loading\b|placeholder\b|reference only\b)/i.test(d)||/\b(?:not its rules text|rules text (?:is )?(?:unavailable|not included|not reproduced)|see (?:the )?(?:sourcebook|book) for (?:the )?(?:full|complete) rules)\b/i.test(d);
+}
+// Stable identity for published spell selections; never reuse numeric browser indices.
+function spellCatalogKey(sp){
+  return JSON.stringify([sp.hb?"homebrew":sp.src||"srd",sp.n,sp.page??null,sp.l]);
+}
+function spellByCatalogKey(ed,key){
+  spLoad();
+  const matches=(SP.data[ed]||[]).filter(s=>!s.shadow&&spellCatalogKey(s)===key);
+  return matches.length===1?matches[0]:null;
+}
+function savedSpellRecord(p){
+  if(!p||p.reference)return null;
+  if(p.catalogKey)return spellByCatalogKey(p.ed,p.catalogKey);
+  spLoad();
+  const norm=n=>String(n).toLowerCase().replaceAll("’","'");
+  const matches=(SP.data[p.ed]||[]).filter(s=>!s.shadow&&!s.srdSpell&&[s.n,...(s.aliases||[])].some(n=>norm(n)===norm(p.n))&&(p.l==null||s.l===p.l));
+  return matches.length===1?matches[0]:null;
+}
+function preparedMatchesSpell(p,sp,ed){
+  if(!p||!sp||p.ed!==ed)return false;
+  if(p.catalogKey)return p.catalogKey===spellCatalogKey(sp);
+  const record=savedSpellRecord(p);
+  return !!record&&spellCatalogKey(record)===spellCatalogKey(sp);
+}
 function spellOf(ed, name) {
   spLoad();
   const local = SP.data[ed] || [];
   const normalized = String(name).toLowerCase().replaceAll("’", "'");
   const match = x => !x.shadow && !x.pend && [x.n, ...(x.aliases || [])].some(n => n.toLowerCase().replaceAll("’", "'") === normalized);
-  const exact = local.find(x => match(x) && x.n === name && !x.referenceOnly);
+  const playable=x=>match(x)&&!spellRulesIncomplete(x);
+  const exact = local.find(x => playable(x) && x.n === name);
   if (exact) return exact;
   const linked = local.find(x => match(x) && x.srdSpell);
-  const canonical = linked && local.find(x => !x.src && !x.ref && !x.hb && !x.pend && !x.shadow && !x.referenceOnly && x.n === linked.srdSpell);
+  const canonical = linked && local.find(x => !x.src && !x.hb && !x.pend && !spellRulesIncomplete(x) && x.n === linked.srdSpell);
   if (canonical) return canonical;
-  // An explicit local shell takes priority over another edition. It is displayable, not castable.
-  return local.find(x => match(x) && !x.referenceOnly) || local.find(match)
+  // Never borrow an unrequested edition, even for a saved character's missing spell.
+  return local.find(playable) || local.find(match)
     || local.find(x => x.hb && x.pend && !x.shadow && String(x.n).toLowerCase().replaceAll("’", "'") === normalized)
-    || Object.values(SP.data).flat().find(x => match(x) && !x.referenceOnly) || null;
+    || null;
 }
 // Pending user homebrew is distinct from an incomplete published reference. Keep it usable
 // only for its owning character, and do not expose it through public preparation pickers.
 function spellCastBlocked(c, sp, ed) {
-  if (!sp || sp.referenceOnly || !spellConditionalEligible(c,sp,ed)||isActive(c,"Rage")) return true;
+  if (spellRulesIncomplete(sp) || (sp.ed&&sp.ed!=="both"&&sp.ed!==ed) || !spellConditionalEligible(c,sp,ed)||isActive(c,"Rage")) return true;
   if (!sp.pend) return false;
   if (!sp.hb || !String(sp.d || "").trim()) return true;
   return !(c?.hbPending || []).some(e => e.kind === "spell" && !e.rejected &&
@@ -269,16 +505,76 @@ function spellDice(c, sp, P, slot, caster = spellCaster(c, sp)) {
   const flat = P.flat + (P.heal && P.mod ? c.mods[caster.ab] : 0);
   return `${count}d${face}${flat ? sgn(flat) : ""}`;
 }
-function spellCaster(c, sp, how, ed = edOf(c)) {
+// Ritual entitlement is separate from the Ritual tag, slot access, and free uses.
+const LEGACY_RITUAL_CLASSES=new Set(["Bard","Cleric","Druid","Wizard","Artificer"]);
+function ritualCastingSources(c,sp,ed,quick=false){
+  if(!sp?.ri||!sp.l||ed!==edOf(c)||spellRulesIncomplete(sp)||sp.pend)return [];
+  if(quick&&ed!=="2024")return [];
+  const grants=spellPreparationSources(c,sp.n,ed,sp), classes=pcCastClasses(c), sources=[];
+  const classRitual=k=>ed==="2024"||LEGACY_RITUAL_CLASSES.has(baseClassOf(k.cls))||(baseClassOf(k.cls)==="Warlock"&&ancientSecretsActive(c));
+  const eligible=k=>k.max>=sp.l&&spellClassListEligible(c,sp,ed,k);
+  const manual=(c.prepared||[]).some(p=>!p.bookGrant&&!p.src&&preparedMatchesSpell(p,sp,ed));
+  const add=g=>{if(!sources.some(x=>x.kind===g.kind&&x.name===g.name&&x.cls===g.cls&&x.feature===g.feature))sources.push(g);};
+  if(manual)for(const k of classes)if(classRitual(k)&&eligible(k))add({kind:"class",name:k.cls,cls:k.cls});
+  for(const g of grants){
+    if(g.ritualOnly){if(!quick)add(g);continue;}
+    // Innate/at-will and free-only invocation casts are not prepared rituals.
+    if(g.innate||g.free==="invocation:depths")continue;
+    if(g.slotClass&&!classes.some(k=>k.cls===g.slotClass&&classRitual(k)&&eligible(k)))continue;
+    if(ed==="2024"){
+      // Revised Eldritch Knight/Arcane Trickster selections use the historical "known" storage flag.
+      const thirdPrepared=g.kind==="subclass"&&String(g.feature||"").startsWith("Spellcasting (")&&classes.some(k=>k.cls===g.cls&&k.third?.id&&k.max>=sp.l);
+      if(!g.known||thirdPrepared)add(g);
+      continue;
+    }
+    const owner=g.cls||g.slotClass;
+    if(owner&&classes.some(k=>k.cls===owner&&classRitual(k)&&k.max>=sp.l))add(g);
+  }
+  if(!quick&&wizardBookContains(c,sp)&&isWizardBookSpell(c,sp)){
+    const wizard=classes.find(k=>baseClassOf(k.cls)==="Wizard"&&k.max>=sp.l);
+    if(wizard)add({kind:"class",name:wizard.cls,cls:wizard.cls,feature:ed==="2024"?"Ritual Adept":"Ritual Casting"});
+  }
+  return sources;
+}
+function spellCastSources(c,sp,how,ed){
+  const grants=spellPreparationSources(c,sp.n,ed,sp);
+  if(how==="ritual"||how==="featQuickRitual")return ritualCastingSources(c,sp,ed,how==="featQuickRitual").map(g=>({key:JSON.stringify([g.kind,g.name,g.cls,g.feature,g.book,g.ab]),source:g}));
+  if(!grants.some(g=>g.kind==="species")||!(sp.l===0&&how==="free"||/^slot[1-9]$/.test(how)||how==="pact"))return [];
+  const sources=grants.filter(g=>!g.ritualOnly&&(!sp.l||!g.innate)&&(!g.slotClass||pcCastClasses(c).some(k=>k.cls===g.slotClass)));
+  if(c.prepared?.some(p=>!p.bookGrant&&preparedMatchesSpell(p,sp,ed))){
+    for(const k of pcCastClasses(c)){
+      if((sp.l?k.max>=sp.l:k.cantrips)&&spellClassListEligible(c,sp,ed,k)&&!sources.some(g=>g.cls===k.cls)){
+        sources.push({kind:"class",name:k.cls,cls:k.cls});
+      }
+    }
+  }
+  return sources.map(g=>({key:JSON.stringify([g.kind,g.name,g.cls,g.feature,g.book,g.ab]),source:g}));
+}
+function spellCaster(c, sp, how, ed = edOf(c), selected) {
   if(sp.n==="Command"&&["majestyStart","majestyRepeat"].includes(how)&&majestyLevel(c)>=6)return {cls:"Bard",ab:"cha",dc:8+c.prof+c.mods.cha,atk:c.prof+c.mods.cha};
   if(how==="soulFragment"&&demonHunterOwner(c))return {cls:demonHunterOwner(c).cls,ab:"wis",dc:8+c.prof+c.mods.wis,atk:c.prof+c.mods.wis};
   const own = [...(c.spell ? [{ cls: c.spell.cls || c.cls, list: c.spell.list, ab: c.spell.ab, dc: c.spell.dc, atk: c.spell.atk }, ...(c.spell.others || [])] : [])];
-  const sources = spellPreparationSources(c, sp.n, ed);
-  const source = sources.find(g => how && g.free === how) || sources.find(g => own.some(x => x.cls === g.cls))
-    || sources.find(g => g.kind === "feat" && !g.ritualOnly && !g.slotClass) || sources[0];
+  const sources = spellPreparationSources(c,sp.n,ed,sp);
+  const options=spellCastSources(c,sp,how,ed), eligible=options.length?options.map(o=>o.source):sources;
+  const source = sources.find(g => how && g.free === how) || options.find(o=>o.key===selected)?.source
+    || eligible.find(g => own.some(x => x.cls === g.cls))
+    || eligible.find(g => g.kind === "feat" && !g.ritualOnly && !g.slotClass) || eligible[0];
+  if(how==="ritual"&&source?.ritualBook&&source.kind==="class"){
+    const ab=source.ab||"cha";
+    return {cls:source.cls||source.name,ab,dc:8+c.prof+c.mods[ab],atk:c.prof+c.mods[ab],ritualBook:true};
+  }
   if (source?.kind === "species" || source?.kind === "feat" || source?.kind==="subclass"&&source.innate&&source.ab) {
     const ab = source.ab || (source.name === "Aasimar" ? "cha" : speciesSpellAbility(c));
-    return { cls: source.name, ab, dc: 8 + c.prof + c.mods[ab], atk: c.prof + c.mods[ab] };
+    const traitCast=source.free&&how===source.free;
+    const usePsionics=source.psionic&&(traitCast||sp.l===0&&how==="free");
+    return { cls: source.name, ab, dc: 8 + c.prof + c.mods[ab], atk: c.prof + c.mods[ab], ...(how==="ritual"&&source.ritualBook?{ritualBook:true}:{}), ...(source.legacyRitualAbilityUnspecified?{legacyRitualAbilityUnspecified:true}:{}),
+      ...(source.kind==="feat"&&source.name==="Telekinetic"&&sp.n==="Mage Hand"?{telekineticHand:true,telekineticRange:ed==="2024"?60:30}:{}),
+      ...(source.kind==="feat"&&source.name==="Telepathic"&&sp.n==="Detect Thoughts"&&traitCast?{telepathicFree:true}:{}),
+      ...(source.kind==="species"&&source.book==="lfl"&&source.feature==="Cold Fire Magic"&&sp.n==="Flame Blade"?{coldFireBlade:true}:{}),
+      ...(usePsionics?{psionic:true}:{}), ...(traitCast&&source.noMaterial?{noMaterial:true}:{}),
+      ...(traitCast&&source.castingTime?{castingTime:source.castingTime}:{}),
+      ...(traitCast&&source.noConcentration?{noConcentration:true,duration:source.duration}:{}),
+      ...(traitCast&&source.restriction?{restriction:source.restriction}:{}) };
   }
   const caster=own.find(x => x.cls === source?.cls) || own.find(x => (sp.c || []).includes(x.cls) || (x.list && (sp.c || []).includes(x.list))) || own.find(x=>pcCastClasses(c).some(k=>k.cls===x.cls&&spellClassListEligible(c,sp,ed,k)&&(sp.l===0?k.cantrips:sp.l<=k.max))) || own[0] || { cls: "", ab: "int", dc: 8 + c.prof, atk: c.prof };
   return ed==="2024"&&baseClassOf(caster.cls)==="Sorcerer"&&isActive(c,"Innate Sorcery")&&(sp.c||[]).some(cls=>cls==="Sorcerer"||cls===caster.cls)?{...caster,dc:caster.dc+1,innateSorcery:true}:caster;
@@ -287,9 +583,9 @@ function spellCaster(c, sp, how, ed = edOf(c)) {
    Characters tab, where slots aren't tracked). The picked choice is kept in the hidden #castSlot that castGo reads. */
 const BOOK_FREE_CASTS = { "Rune Strike": "freeRuneStrike", "Find Steed": "freeFindSteed" };
 function freeSpellResources(c, sp, ed, resources) {
-  const keys = spellPreparationSources(c, sp.n, ed).map(g => g.free).filter(Boolean);
+  const keys = spellPreparationSources(c,sp.n,ed,sp).map(g => g.free).filter(Boolean);
   if (BOOK_FREE_CASTS[sp.n]) keys.push(BOOK_FREE_CASTS[sp.n]);
-  if (sp.ri && c.prepared?.some(p => p.ed === ed && p.n === sp.n)) keys.push("featQuickRitual");
+  if (ritualCastingSources(c,sp,ed,true).length) keys.push("featQuickRitual");
   return resources.filter(r => keys.includes(r.key));
 }
 function majestyLevel(c){return characterSubclassLevel(c,"Bard","College of Glamour");}
@@ -310,30 +606,37 @@ function majestyCast(c,how){
  }
  return "Mantle of Majesty: bonus-action Command, no slot; confirm this turn's Bonus Action.";
 }
+const SUNLIGHT_CAST_UNAVAILABLE = "Unavailable in direct sunlight";
 function castOpts(c, sp, ed = edOf(c)) {
   if (spellCastBlocked(c, sp, ed)) return [];
   const R = pcResources(c), opts = [];
-  if (sp.l === 0) { opts.push(["free", "Cantrip", "no slot needed"]); return opts; }
-  const sources = spellPreparationSources(c, sp.n, ed);
-  const grants = freeSpellResources(c, sp, ed, R).map(r => [r.key, r.name, r.max === Infinity ? "no slot needed" : `${resLeft(c, r)} left per ${r.recharge === "short" ? "short or long" : "long"} rest`, !resLeft(c, r)]);
+  const sources = spellPreparationSources(c,sp.n,ed,sp);
+  const grants = freeSpellResources(c, sp, ed, R).map(r => {
+    const sunBlocked=c.speciesSunlight==="self"&&sources.some(source=>source.free===r.key&&source.blockedInSunlight);
+    const status=sunBlocked?SUNLIGHT_CAST_UNAVAILABLE:r.max===Infinity?"no slot needed":`${resLeft(c,r)} left per ${r.recharge==="short"?"short or long":"long"} rest`;
+    return [r.key,r.name,status,sunBlocked||!resLeft(c,r)];
+  });
+  if (sp.l === 0) return [["free", "Cantrip", "no slot needed"],...grants];
   const fragment=demonFragmentCast(c,sp,ed);
   if(fragment){
     const available=resLeft(c,R.find(r=>r.key==="soulFragments"));
     grants.push(["soulFragment",fragment.feature,`Spend ${fragment.cost} soul fragment${fragment.cost>1?"s":""} · ${available} left`,available<fragment.cost]);
   }
-  const manual = c.prepared?.some(p => !p.bookGrant && p.n === sp.n && p.ed === ed);
-  if(wizardBookActive(c)&&isWizardBookSpell(c,sp)&&!wizardBookOtherClass(c,sp,ed)&&!manual&&!sources.length){return wizardBookContains(c,sp.n)&&sp.ri?[["ritual","As a spellbook ritual","no slot, 10 min longer"]]:[];}
+  const manual = c.prepared?.some(p => !p.bookGrant && preparedMatchesSpell(p,sp,ed));
+  const ritualEligible=ritualCastingSources(c,sp,ed).length>0;
+  if(wizardBookActive(c)&&isWizardBookSpell(c,sp)&&!manual&&!sources.length){return ritualEligible?[["ritual","As a spellbook ritual","no slot, 10 min longer"]]:[];}
   if(sources.length&&sources.every(g=>g.feature==="Mystic Arcanum")&&!manual)return grants;
   const featOnly = sources.length > 0 && sources.every(g => g.kind === "feat") && !manual;
   const ritual = ["ritual", "As a ritual", "no slot, 10 min longer"];
   if (!manual && sources.length && sources.every(g => g.innate || (g.slotClass && !pcCastClasses(c).some(k => k.cls === g.slotClass)))) {
-    if (sp.ri && sources.some(g => g.ritualOnly)) grants.push(ritual);
+    if (ritualEligible) grants.push(ritual);
     return grants;
   }
   R.filter(r => /^slot\d$/.test(r.key) && +r.key.slice(4) >= sp.l).forEach(r => { const L = +r.key.slice(4), left = resLeft(c, r); opts.push([r.key, ordinal(L), `${left} left`, !left]); });
   const pact = R.find(r => r.key === "pact"); if (pact) { const L = +(pact.name.match(/level (\d)/) || [])[1]; if (L >= sp.l) opts.push(["pact", `Pact slot (${ordinal(L)})`, `${resLeft(c, pact)} left`, !resLeft(c, pact)]); }
   opts.push(...grants,...majestyCastOptions(c,sp,ed));
-  if (sp.ri && (!featOnly || ed === "2024" || sources.some(g => g.ritualOnly))) opts.push(ritual);
+  if (!manual&&sources.length&&sources.every(g=>g.kind==="species"&&g.book==="mpmm"&&g.name==="Genasi"))return ritualEligible?[...opts,ritual]:opts;
+  if (ritualEligible) opts.push(ritual);
   if (!featOnly) opts.push(["free", "Without a slot", "a feature or item"]);
   return opts;
 }
@@ -348,7 +651,7 @@ function demonFragmentCast(c,sp,ed=edOf(c)){
 function castSlotLevel(c, sp, how, ed = edOf(c)) {
   if (/^slot\d$/.test(how)) return +how.slice(4);
   if (how === "pact") { const r = pcResources(c).find(x => x.key === "pact"); return r ? +(r.name.match(/level (\d)/) || [])[1] || sp.l : sp.l; }
-  return spellPreparationSources(c, sp.n, ed).find(g => g.free === how)?.castLevel || sp.l;
+  return spellPreparationSources(c,sp.n,ed,sp).find(g => g.free === how)?.castLevel || sp.l;
 }
 // Only apply the revised Life Domain modifier to parsed immediate healing.
 function revisedLifeHealing(c,P,slot,how){
@@ -357,9 +660,30 @@ function revisedLifeHealing(c,P,slot,how){
  const paid=(/^slot[1-9]$/.test(how)||how==="pact")&&slot>=1&&slot<=9;
  return {bonus:paid?2+slot:0,maximum:level>=17,blessed:paid&&level>=6?2+slot:0};
 }
-function rollLifeHealing(expr,life){
+// Healer's revised healing rerolls apply to healing dice, not ordinary rest or damage dice.
+function healerHealingDice(count,sides,roller){
+ const dice=[];let rerolls=0;
+ for(let i=0;i<count;i++){
+  const first=roller(sides);
+  if(first===1){dice.push(roller(sides));rerolls++;}
+  else dice.push(first);
+ }
+ return {total:dice.reduce((a,b)=>a+b,0),dice,rerolls};
+}
+function revisedHealer(c){return !!c&&edOf(c)==="2024"&&featTaken(c,"Healer");}
+function greaterMarkHealingFloor(c,sp,ed=edOf(c)){
+ return !!(c&&ed==="2024"&&ed===edOf(c)&&sp?.n==="Cure Wounds"&&!spellRulesIncomplete(sp)&&revisedGreaterMark(c,"Mark of Healing"));
+}
+function rollLifeHealing(expr,life,c=null,roller=n=>rollDice("1d"+n).total,markFloor=false){
  const m=String(expr).match(/^(\d+)d(\d+)([+-]\d+)?$/);
- const rr=life.maximum&&m?{total:+m[1]*+m[2]+ +(m[3]||0),text:expr+" (maximum dice)"}:rollDice(expr);
+ let rr;
+ if(life.maximum&&m)rr={total:+m[1]*+m[2]+ +(m[3]||0),text:expr+" (maximum dice)"};
+ else if((revisedHealer(c)||markFloor)&&m){
+  const count=+m[1],sides=+m[2],mod=+(m[3]||0);
+  const r=revisedHealer(c)?healerHealingDice(count,sides,roller):{dice:Array.from({length:count},()=>roller(sides)),rerolls:0};
+  const dice=markFloor?r.dice.map(n=>Math.max(Math.min(3,sides),n)):r.dice;
+  rr={total:dice.reduce((a,b)=>a+b,0)+mod,text:dice.join("+")+(mod?sgn(mod):"")+(r.rerolls?" (Healer: rerolled "+r.rerolls+" one(s))":"")+(markFloor?" (Improved Healing: minimum 3 per die)":"")};
+ }else rr=rollDice(expr);
  return {total:Math.max(0,rr.total+life.bonus),text:rr.text+(life.bonus?" + "+life.bonus+" (Disciple of Life)":"")};
 }
 function feySummonOption(c,sp,ed=edOf(c)){
@@ -378,12 +702,64 @@ function feyTeleportOptions(c,sp,ed=edOf(c)){
   if(l>=3)out.push("Steps of the Fey: choose Refreshing Step (1d10 temporary HP to yourself or a visible creature within 10 ft) or Taunting Step (near departure, Wisdom save or disadvantage against others until your next turn)."+(l>=6?" You may instead use Disappearing Step (brief invisibility, ends on attack, damage or casting) or Dreadful Step (Wisdom save or 2d10 psychic within 5 ft of departure or arrival). Reaction casting after taking damage is available; confirm timing.":""));
   return out;
 }
-function castPreview(c, sp, how, ed = edOf(c)) {
-  const P = spellTweak(c, sp, spellPlan(sp)), K = spellCaster(c, sp, how, ed), slot = castSlotLevel(c, sp, how, ed), up = Math.max(0, slot - sp.l);
+function coldFireBladeAttack(c){
+  const blade=c.conc?.spell==="Flame Blade"&&c.conc.coldFireBlade;
+  if(!lorwynSpecies(c,"rimekin")||!blade||!["int","wis","cha"].includes(blade.ab)||!Number.isInteger(blade.slot)||blade.slot<2||blade.slot>9)return null;
+  const mod=c.mods[blade.ab],die=(blade.slot+1)+"d6";
+  return {name:"Cold Fire Blade",hit:c.prof+mod,die,mod,dmg:die+(mod?sgn(mod):""),type:"cold",prof:true,melee:true,ab:blade.ab,tags:[],extra:[],alt:"Magic action; melee spell attack while concentrating. Confirm blade in hand; restore with a bonus action if dropped."};
+}
+function startColdFireBlade(c,caster,slot){
+  if(!lorwynSpecies(c,"rimekin")||!caster.coldFireBlade||!["int","wis","cha"].includes(caster.ab)||!Number.isInteger(slot)||slot<2||slot>9)return false;
+  if(c.conc?.spell!=="Flame Blade")concStart(c,"Flame Blade");
+  c.conc.coldFireBlade={ab:caster.ab,slot};return true;
+}
+function revisedDragonmarkCastNote(c,sp){
+  return totalLv(c)>=3&&revisedDragonmarkDefinition(c,"Mark of Handling")&&["Animal Friendship","Speak with Animals"].includes(sp.n)?"Monstrous Connections: may also target a Monstrosity with Intelligence 3 or lower; confirm target eligibility.":"";
+}
+function greaterMarkCastNote(c,sp,how,ed=edOf(c)){
+ if(ed!=="2024"||ed!==edOf(c)||!sp||spellRulesIncomplete(sp))return "";
+ const base=sp.n==="See Invisibility"?"Mark of Detection":sp.n==="Hunter's Mark"?"Mark of Finding":sp.n==="Misty Step"?"Mark of Passage":"";
+ if(!base||!revisedGreaterMark(c,base)||!how)return "";
+ const source=spellPreparationSources(c,sp.n,ed,sp).find(g=>g.kind==="feat"&&g.book==="efota"&&g.name===base&&g.free===how);
+ if(!source)return "";
+ if(base==="Mark of Detection")return "Shared Detection: optionally share the effect with one visible creature within 30 ft for the spell's duration.";
+ if(base==="Mark of Passage")return "Inspired Passage: before teleporting, choose up to two willing visible creatures within 30 ft. Each may spend its Reaction to teleport up to 30 ft to a visible vacant space. Confirm targets and destinations manually.";
+ const range=String(sp.r||"").match(/^(\d+)\s*(?:feet|foot|ft\.?|ft)$/i);
+ return "Improved Finding: "+(range?"range "+(2*+range[1])+" ft":"double the normal range")+"; optionally deny the marked target benefits of Invisible until the spell ends. Confirm target and duration manually.";
+}
+function sourceCastNotes(caster,sp){
+  const notes=[];
+  if(caster.ritualBook)notes.push("Confirm the appropriate ritual book is in hand; normal components and ritual casting time apply.");
+  if(caster.legacyRitualAbilityUnspecified)notes.push("Legacy subclass feature does not specify a spellcasting ability; resolve any ability-dependent effect with the DM.");
+  if(caster.telekineticHand)notes.push("Telekinetic Mage Hand: no verbal or somatic components; optionally invisible. "+(caster.telekineticRange===60?"Range and maximum distance 60 ft.":"Confirm any legacy additional range at the table."));
+  if(caster.telepathicFree)notes.push("Telepathic free Detect Thoughts: no spell components required.");
+  if(caster.psionic){
+    notes.push("Psionic casting uses no components.");
+    if(sp.n==="Mage Hand")notes.push("The summoned hand is invisible.");
+  }
+  if(caster.coldFireBlade)notes.push("Cold Fire Magic: this blade deals cold instead of fire damage.");
+  if(caster.noMaterial)notes.push("This trait cast requires no material component.");
+  if(caster.noConcentration)notes.push("This trait cast does not require concentration; duration "+(caster.duration||"as stated")+".");
+  if(caster.castingTime)notes.push(`Use a ${caster.castingTime.toLowerCase()} for this trait cast.`);
+  if(caster.restriction)notes.push(caster.restriction+".");
+  return notes;
+}
+function spellSniperNotes(c,sp,ed=edOf(c)){
+  if(ed!==edOf(c)||ed!=="2024"||!featTaken(c,"Spell Sniper")||!(sp.at||spellPlan(sp).attack))return [];
+  const m=String(sp.r||"").trim().match(/^(\d+)\s*(?:feet|foot|ft\.?|ft)$/i);
+  return ["Spell Sniper: spell attacks ignore Half and Three-Quarters Cover and nearby-enemy disadvantage.",...(m&&+m[1]>=10?["Optional range "+(+m[1]+60)+" ft."]:[])];
+}
+function castPreview(c, sp, how, ed = edOf(c), selected) {
+  const P = spellTweak(c, sp, spellPlan(sp)), K = spellCaster(c, sp, how, ed, selected), slot = castSlotLevel(c, sp, how, ed), up = Math.max(0, slot - sp.l);
+  if(K.coldFireBlade)return `At ${ordinal(slot)}: conjure a cold blade with a bonus action. On a later Magic action, melee spell attack ${sgn(K.atk)}; ${slot+1}d6${c.mods[K.ab]?sgn(c.mods[K.ab]):""} cold on a hit. Concentration up to 10 minutes; confirm a free hand.`;
   const spirit=summonSpiritDefinition(sp,ed);
   const subclassCast=summonSubclassCast(c,sp,ed);
   if(spirit&&!spellManualResolution(sp))return `At ${ordinal(slot)}: summon ${spirit.name}; resolve its stat block and attacks after casting${subclassCast?" · no material component; optional one-minute non-concentration cast":sp.co?" · needs concentration":""}.`;
-  const count = P.count + (P.countPer ? up : 0), parts = [];
+  const count = P.count + (P.countPer ? up : 0), parts = sourceCastNotes(K,sp);
+  parts.push(...spellSniperNotes(c,sp,ed));
+  const greaterNote=greaterMarkCastNote(c,sp,how,ed);if(greaterNote)parts.push(greaterNote);
+  if(ed===edOf(c)){const markNote=revisedDragonmarkCastNote(c,sp);if(markNote)parts.push(markNote);}
+  if(how==="featQuickRitual")parts.push("Quick Ritual: normal casting time, no spell slot; once per Long Rest.");
   if(["majestyStart","majestyRepeat"].includes(how))parts.push("Command as a Bonus Action; a creature Charmed by you automatically fails its save. Confirm timing and target.");
   if(arcaneWardCastEligible(c,sp,how,slot,ed))parts.push(arcaneWardExists(c)?"Restore up to "+2*slot+" Ward HP":"Optionally create an Arcane Ward ("+arcaneWardMax(c)+" HP)");
   if (spellManualResolution(sp) && sp.sv) parts.push(`${sp.sv.toUpperCase()} save DC ${K.dc}`);
@@ -400,6 +776,8 @@ function castPreview(c, sp, how, ed = edOf(c)) {
   const life=revisedLifeHealing(c,P,slot,how);
   if(life.bonus)parts.push("Disciple of Life +"+life.bonus+" HP on casting turn");
   if(life.maximum)parts.push("Supreme Healing: maximum healing dice");
+  else if(P.heal&&!P.manual&&P.dice&&revisedHealer(c))parts.push("Healer: reroll healing dice showing 1 once");
+  if(P.heal&&!P.manual&&P.dice&&greaterMarkHealingFloor(c,sp,ed))parts.push("Improved Healing: minimum 3 per healing die");
   if(life.blessed)parts.push("Blessed Healer: regain "+life.blessed+" HP if another creature is healed");
   if (sp.l && up && (P.per || P.countPer)) parts.push(`upcast +${up} level${up === 1 ? "" : "s"}`);
   if (sp.rulesSummary) parts.push("Resolve the spell’s effects using its sourcebook");
@@ -416,24 +794,34 @@ function expertDivinationHTML(c,sp,how,ed){
  const opts=expertDivinationOptions(c,sp,how,castSlotLevel(c,sp,how,ed),ed);
  return opts.length?`<label class="hint">Expert Divination: recover one lower-level expended slot <select id="expertDivinationSlot"><option value="">Do not recover</option>${opts.map(([id,label])=>`<option value="${esc(id)}">${esc(label)}</option>`).join("")}</select></label>`:"";
 }
+function castSourceHTML(c,sp,how,ed,selected){
+  const options=spellCastSources(c,sp,how,ed);
+  if(options.length<2)return "";
+  const fallback=spellCaster(c,sp,how,ed);
+  const active=options.find(o=>o.key===selected)||options.find(o=>(o.source.cls||o.source.name)===fallback.cls)||options[0];
+  return `<label>Casting source <select id="castSource">${options.map(o=>`<option value="${esc(o.key)}" ${o===active?"selected":""}>${esc(spellGrantLabel(o.source))} · ${esc(spellCaster(c,sp,how,ed,o.key).ab.toUpperCase())}</option>`).join("")}</select></label>`;
+}
 function castPick(how) {
-  const c = ACTX.c, sp = ACTX.cast && spellOf(ACTX.cast.ed, ACTX.cast.name); if (!c || spellCastBlocked(c, sp, ACTX.cast.ed)) return;
+  const c = ACTX.c, sp = ACTX.cast && spellByCatalogKey(ACTX.cast.ed,ACTX.cast.catalogKey); if (!c || spellCastBlocked(c, sp, ACTX.cast.ed)) return;
   const f = $("#castSlot"); if (f) f.value = how;
   $$("#actModal [data-castlv]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.castlv === how)));
-  const fx = $("#castFx"); if (fx) fx.textContent = castPreview(c, sp, how, ACTX.cast.ed);
+  const group=$("#castSourceGroup");
+  if(group)group.innerHTML=castSourceHTML(c,sp,how,ACTX.cast.ed,$("#castSource")?.value);
+  const fx = $("#castFx"); if (fx) fx.textContent = castPreview(c, sp, how, ACTX.cast.ed,$("#castSource")?.value);
   const expert=$("#expertDivinationChoice");if(expert)expert.innerHTML=expertDivinationHTML(c,sp,how,ACTX.cast.ed);
   const go = $("#actModal [data-castgo]"); if (go) go.disabled = false;
 }
 const ARMOR_CASTING_WARNING = "You can't cast spells while wearing armor or a shield you aren't trained with.";
 function castDialog(c, ed, name, o = {}) {
-  const reference = c.prepared?.find(p => p.bookGrant && p.ed === ed && p.n === name && p.reference);
+  const reference = o.prepared?.reference?o.prepared:!o.prepared?c.prepared?.find(p => p.bookGrant && p.ed === ed && p.n === name && p.reference):null;
   if (reference) {
-    characterReference(name, `<p>Always prepared · ${esc(reference.sources.map(spellGrantLabel).join(" / "))}</p>
+    characterReference(name, `<p>${grantedSpellStatus(reference.l,reference.sources)} · ${esc(reference.sources.map(spellGrantLabel).join(" / "))}</p>
       <p>See the sourcebook for the spell rules.</p>`, document.activeElement);
     return;
   }
-  const sp = spellOf(ed, name); if (!sp) { toast("That spell isn't in the spell list"); return; }
-  ACTX.c = c; ACTX.cast = { ed, name };
+  const sp = o.prepared?savedSpellRecord(o.prepared):o.catalogKey?spellByCatalogKey(ed,o.catalogKey):spellOf(ed,name);
+  if(!sp){characterReference(name,"<p>The saved spell is missing or its printing is ambiguous. The entry is preserved. Remove and select the correct source from the spell list; no other printing or edition is substituted.</p>",document.activeElement);return;}
+  ACTX.c = c; ACTX.cast = { ed, name, catalogKey:spellCatalogKey(sp) };
   const subclassCast=summonSubclassCast(c,sp,ed);
   const components=subclassCast?String(sp.cp||"").replace(/M/g,""):[sp.cp,sp.m?`(${sp.m})`:""].filter(Boolean).join(" ");
   const stats = [["Casting time", sp.t], ["Range", sp.r], ["Components", components], ["Duration", `${sp.co ? "Concentration, " : ""}${sp.du || ""}`]].filter(([, v]) => v);
@@ -448,29 +836,61 @@ function castDialog(c, ed, name, o = {}) {
     /* start on a real slot (or the cantrip); with none left, nothing is picked, so a free casting is always a choice */
     const opts = castOpts(c, sp, ed).filter(x=>o.featureOnly==="majesty"?x[0].startsWith("majesty"):true);
     const first = opts.find(x => !x[3] && x[0]===o.prefer)||opts.find(x => !x[3] && (sp.l === 0 || /^slot\d$|^pact$/.test(x[0])));
+    const unavailable = opts.some(x => x[2] === SUNLIGHT_CAST_UNAVAILABLE) ? "Move out of direct sunlight to cast with Duergar Magic."
+      : "No cast available. Finish a rest to regain uses.";
     cast = `<div class="cast-box"><div class="cast-h">${sp.l ? "Cast at level" : "Cast"}</div>
-      ${sp.l ? `<div class="cast-lvs" role="group" aria-label="Cast at level">${opts.map(([v, l, sub, dis]) => `<button type="button" class="cast-lv" data-castlv="${esc(v)}" aria-pressed="${!!(first && first[0] === v)}" ${dis ? "disabled" : ""}><b>${esc(l)}</b><span>${esc(sub)}</span></button>`).join("")}</div>` : ""}
+      ${sp.l || opts.length>1 ? `<div class="cast-lvs" role="group" aria-label="${sp.l?"Cast at level":"Casting method"}">${opts.map(([v, l, sub, dis]) => `<button type="button" class="cast-lv" data-castlv="${esc(v)}" aria-pressed="${!!(first && first[0] === v)}" ${dis ? "disabled" : ""}><b>${esc(l)}</b><span>${esc(sub)}</span></button>`).join("")}</div>` : ""}
       ${subclassCast?`<label class="hint"><input type="checkbox" id="${subclassCast.control}"> ${subclassCast.feature}: cast without concentration (duration 1 minute)</label>`:""}
       ${arcaneWardLevel(c)&&!arcaneWardExists(c)&&String(sp.s).toLowerCase()==="abjuration"&&sp.l>0?`<label class="hint"><input type="checkbox" id="createArcaneWard" checked> Create Arcane Ward if this casting qualifies</label>`:""}
+      <div id="castSourceGroup">${first?castSourceHTML(c,sp,first[0],ed):""}</div>
       <div id="expertDivinationChoice">${first?expertDivinationHTML(c,sp,first[0],ed):""}</div>
       <input type="hidden" id="castSlot" value="${first ? esc(first[0]) : ""}">
-      <p id="castFx" class="cast-fx">${esc(first ? castPreview(c, sp, first[0], ed) : opts.some(x => !x[3]) ? "No slots left for this spell. Choose another way to cast." : "No cast available. Finish a rest to regain uses.")}</p></div>
+      <p id="castFx" class="cast-fx">${esc(first ? castPreview(c, sp, first[0], ed) : opts.some(x => !x[3]) ? "No slots left for this spell. Choose another way to cast." : unavailable)}</p></div>
       <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" type="button" data-actclose style="flex:0 0 auto">Close</button><button class="btn primary" type="button" data-castgo style="flex:0 0 auto" ${first ? "" : "disabled"}>✦ Cast</button></div>`;
   }
-  const sources = spellPreparationSources(c, sp.n, ed);
+  const sources = spellPreparationSources(c,sp.n,ed,sp);
   const limits = sources.filter(source=>source.restriction)
     .map(source=>`${source.name} grant: ${source.restriction}.`);
   const preparation = sources.length ? `<p class="hint">${grantedSpellStatus(sp.l, sources)} · ${esc(sources.map(spellGrantLabel).join(" / "))}</p>${limits.length?`<p class="hint">${esc(limits.join(" "))}</p>`:""}` : "";
-  actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3>${preparation}${rules}${cast}`);
+  actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p class="hint">${esc(sp.hb?"Homebrew":sp.src?dmBook(sp.src).name:"SRD "+ed)}</p>${preparation}${rules}${cast}`);
   const m = $("#actBox"); if (m) m.classList.add("spell-box");
+}
+function eredarHeroicPresence(c,sp,ed=edOf(c)){
+  if(!azerothSpecies(c,"draenei")||ed!==edOf(c)||c.heroicInspiration||c.death?.dead)return false;
+  if(!spellPreparationSources(c,sp.n,ed,sp).some(x=>x.kind==="species"&&x.book==="wow"&&x.feature==="Eredar Lineage"))return false;
+  const r=pcResources(c).find(x=>x.key==="wowHeroicPresence");
+  if(!r||!resLeft(c,r))return false;
+  c.used||={};c.used[r.key]=(+c.used[r.key]||0)+1;c.heroicInspiration=true;return true;
+}
+function elementalSpellRoll(c,expr,type,roller=n=>rollDice("1d"+n).total){
+  const energy=String(type||"").trim().toLowerCase(),types=elementalAdeptTypes(c);
+  const m=String(expr).replace(/\s+/g,"").match(/^(\d*)d(\d+)([+-]\d+)?$/);
+  if(!types.includes(energy)||!m)return rollDice(expr);
+  const n=+(m[1]||1),sides=+m[2],flat=+(m[3]||0);
+  const raw=Array.from({length:n},()=>roller(sides)),dice=raw.map(x=>Math.max(2,x)),total=dice.reduce((t,x)=>t+x,0)+flat;
+  return {total,text:expr+": "+dice.join(" + ")+(flat?sgn(flat):"")+" = "+total+" (Elemental Adept: "+raw.filter(x=>x===1).length+" one(s) treated as 2)"};
+}
+function boonRecallRoll(c,how,slot,roller=()=>rollDice("1d4").total){
+  if(edOf(c)!=="2024"||!featTaken(c,"Boon of Spell Recall")||!(how==="pact"||/^slot[1-4]$/.test(how))||!Number.isInteger(slot)||slot<1||slot>4||!(+c.used?.[how]>0))return "";
+  const n=roller();if(n===slot)c.used[how]=Math.max(0,+c.used[how]-1);
+  return "Spell Recall: d4 rolled "+n+" against slot level "+slot+(n===slot?"; slot retained.":"; slot expended.");
+}
+function recordAberrantCast(c,sp,caster,ed){
+ delete c.aberrantSurgeReady;delete c.aberrantInspirationReady;
+ if(ed!==edOf(c)||!revisedAberrantMark(c))return "";
+ if(sp.l===1&&caster.cls==="Aberrant Dragonmark"&&sp.n===aberrantSpellChoice(c,1)){c.aberrantSurgeReady=sp.n;return "Aberrant Surge: optional Hit Die effect available in Abilities immediately after this cast.";}
+ if(sp.l===0&&greaterAberrantMark(c)){c.aberrantInspirationReady=true;return "Mark of Inspiration: optional Hit Die effect available in Abilities immediately after this cantrip.";}
+ return "";
 }
 function castGo() {
   const c = ACTX.c;
   if (c.armorUntrained) { toast(ARMOR_CASTING_WARNING); return; }
   if (!ACTX.cast) return;
-  const { ed, name } = ACTX.cast, sp = spellOf(ed, name);
+  const { ed, name, catalogKey } = ACTX.cast, sp = spellByCatalogKey(ed,catalogKey);
   if (spellCastBlocked(c, sp, ed)) { toast("Complete spell rules or DM approval are required before casting."); return; }
-  const how = $("#castSlot").value, P = spellTweak(c, sp, spellPlan(sp)), R = pcResources(c), K = spellCaster(c, sp, how, ed);
+  const how = $("#castSlot").value, P = spellTweak(c, sp, spellPlan(sp)), R = pcResources(c), selected=$("#castSource")?.value;
+  if(selected&&!spellCastSources(c,sp,how,ed).some(o=>o.key===selected)){toast("That casting source is unavailable");return;}
+  const K=spellCaster(c,sp,how,ed,selected);
   if (!castOpts(c, sp, ed).some(o => o[0] === how && !o[3])) { toast("That cast is unavailable"); return; }
   c.used = c.used || {};
   let slot = castSlotLevel(c, sp, how, ed);
@@ -482,6 +902,15 @@ function castGo() {
     if (grant.max !== Infinity) c.used[how] = (+c.used[how] || 0) + 1;
   }
   const notes = [`${c.name} casts ${sp.n}${sp.l ? ` at level ${slot}` : ""}${how === "ritual" ? " as a ritual" : ""}.`];
+  notes.push(...sourceCastNotes(K,sp),...spellSniperNotes(c,sp,ed));
+  const greaterNote=greaterMarkCastNote(c,sp,how,ed);if(greaterNote)notes.push(greaterNote);
+  const aberrantNote=recordAberrantCast(c,sp,K,ed);if(aberrantNote)notes.push(aberrantNote);
+  if(ed===edOf(c)){const markNote=revisedDragonmarkCastNote(c,sp);if(markNote)notes.push(markNote);}
+  if(ed===edOf(c)){const recall=boonRecallRoll(c,how,slot);if(recall)notes.push(recall);}
+  if(how==="featQuickRitual")notes.push("Quick Ritual: normal casting time, no spell slot.");
+  if(ed==="2024"&&featTaken(c,"Poisoner")&&String(P.type||"").toLowerCase()==="poison"&&!P.heal)notes.push("Poisoner: this poison damage ignores resistance, not immunity; confirm damage modifiers manually.");
+  if(eredarHeroicPresence(c,sp,ed))notes.push("Heroic Presence: gained Heroic Inspiration.");
+  if(selected)notes.push(`Cast as ${K.cls} using ${K.ab.toUpperCase()} (save DC ${K.dc}, attack ${sgn(K.atk)}).`);
   if(how==="soulFragment"){
     const fragment=demonFragmentCast(c,sp,ed);
     c.used.soulFragments=(+c.used.soulFragments||0)+fragment.cost;
@@ -502,18 +931,24 @@ function castGo() {
   if(how==="freeContactPatron"&&sp.n==="Contact Other Plane")notes.push("Contact your patron; the spell’s saving throw automatically succeeds.");
   const subclassCast=summonSubclassCast(c,sp,ed);
   if(subclassCast)notes.push(`${subclassCast.feature}: no material component required.`);
-  if(subclassCast&&$("#"+subclassCast.control)?.checked)notes.push("Duration 1 minute without concentration; track expiry manually.");
+  const tracksConcentration=!!sp.co&&!K.noConcentration&&!(subclassCast&&$("#"+subclassCast.control)?.checked);
+  if(K.noConcentration)notes.push("Track this non-concentration effect's expiry manually; existing concentration is preserved.");
+  else if(subclassCast&&$("#"+subclassCast.control)?.checked)notes.push("Duration 1 minute without concentration; track expiry manually.");
   else if (sp.co) { const ended = concStart(c, sp.n); if (ended) notes.push(ended); notes.push(`Concentrating on ${sp.n}.`); }
+  if(K.coldFireBlade&&startColdFireBlade(c,K,slot))notes.push("The blade is conjured; use Cold Fire Blade in Attacks on a Magic action. Casting does not make an attack.");
   notes.push(...feyTeleportOptions(c,sp,ed));
   rollLog(c, { label: `Cast ${sp.n}`, total: sp.l ? `L${slot}` : "✦", note: how === "free" ? "no slot" : how === "ritual" ? "ritual" : "" });
   pcPersist();
+  if(K.coldFireBlade){actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p>${esc(notes.join(" "))}</p><button class="btn" type="button" data-actclose>Close</button>`);return;}
   const dice = spellDice(c, sp, P, slot, K), count = P.count + (P.countPer ? Math.max(0, slot - sp.l) : 0), type = P.type ? ` ${P.type.toLowerCase()}` : "";
+  const elemental=elementalAdeptTypes(c).includes(String(P.type||"").toLowerCase())&&!P.heal&&!spellManualResolution(sp);
+  if(elemental)notes.push("Elemental Adept: treat 1s as 2 for this typed damage; ignore resistance to this type, not immunity. Confirm the target's damage modifiers manually.");
   const summoned = spellManualResolution(sp) ? "" : summonSpiritHTML(sp, ed, slot, K);
   if (summoned) {
-    actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p>${esc(notes.join(" "))}</p>${summoned}<button class="btn" type="button" data-actclose>Close</button>`);
+    actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p>${esc(notes.join(" "))}</p>${summoned}${summonTrackHTML(c,sp,ed,slot,tracksConcentration?c.conc?.since:null,K)}<button class="btn" type="button" data-actclose>Close</button>`);
     return;
   }
-  if (spellManualResolution(sp)) {
+  if (spellManualResolution(sp) || K.restriction) {
     const manualDice = (sp.manualRoll || sp.manualEffects) ? [...new Set((sp.d + " " + sp.h).match(/\b[1-9]\d?d(?:4|6|8|10|12|20|100)\b/gi) || [])] : [];
     actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p>${esc(notes.join(" "))}</p>
       ${sp.rulesSummary ? '<p class="hint">Resolve the remaining effects using the sourcebook.</p>' : '<p class="hint">The cast resource is recorded. Resolve attacks, saves, damage, healing, summon statistics and additional effects manually; optional dice buttons do not apply effects.</p>'}
@@ -523,13 +958,13 @@ function castGo() {
     return;
   }
   if (!dice) { if(feyTeleportOptions(c,sp,ed).length||how.startsWith("majesty")||wardNote||recovered||c.spellBreakerPending){actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p>${esc(notes.join(" "))}</p><button class="btn" type="button" data-actclose>Close</button>`);return;} actClose(); toast(notes.join(" ")); return; }
-  if (P.heal) { const life=revisedLifeHealing(c,P,slot,how),r=rollLifeHealing(dice,life); actResultDialog(c,{title:sp.n,msg:`${notes.join(" ")} Healing ${r.text}. Total ${r.total} HP.${life.blessed?" If you restore HP to another creature, regain "+life.blessed+" HP yourself (apply manually).":""}`,amount:r.total,kind:"heal"});return; }
+  if (P.heal) { const life=revisedLifeHealing(c,P,slot,how),r=rollLifeHealing(dice,life,c,undefined,greaterMarkHealingFloor(c,sp,ed)); actResultDialog(c,{title:sp.n,msg:`${notes.join(" ")} Healing ${r.text}. Total ${r.total} HP.${life.blessed?" If you restore HP to another creature, regain "+life.blessed+" HP yourself (apply manually).":""}`,amount:r.total,kind:"heal"});return; }
   if (P.attack) {
     const lines = []; let tot = 0;
     for (let i = 0; i < count; i++) {
       const a = rollD20(c, `${sp.n}${count > 1 ? ` ${i + 1}` : ""} attack`, K.atk, "attack", K.ab, K.innateSorcery?{tags:["advantage (Innate Sorcery)"]}:{});
       if (a.fail) { lines.push(`attack ${i + 1}: fails`); continue; }
-      const hit = rollDice(a.crit ? dice.replace(/^(\d+)d/, (m, n) => `${2 * n}d`) : dice);
+      const expr=a.crit?dice.replace(/^(\d+)d/,(m,n)=>`${2*n}d`):dice,hit=elemental?elementalSpellRoll(c,expr,P.type):rollDice(expr);
       lines.push(`${count > 1 ? `${sp.n === "Eldritch Blast" ? "beam" : /dart/i.test(sp.d) ? "dart" : "ray"} ${i + 1}: ` : ""}attack ${a.total}${a.crit ? " (critical)" : a.fumble ? " (natural 1, misses)" : ""}, damage ${hit.total}`);
       if (!a.fumble) tot += hit.total;
     }
@@ -538,10 +973,10 @@ function castGo() {
   }
   if (P.save) {
     const expr = count > 1 ? dice.replace(/^(\d+)d/, (m, n) => `${n * count}d`) : dice;
-    actAoeDialog(c, { aoe: true, title: sp.n, expr, save: P.save, dc: K.dc, dtype: P.type || "", noneOnSave: !P.half, singleTarget: !P.area, note: sp.manualEffects ? sp.d : "", desc: `${notes.join(" ")} ${P.area ? "" : "Tick only the target. "}${P.half ? "Half damage on a successful save." : "No damage on a successful save."}${sp.manualEffects ? " " + sp.d : ""}` });
+    actAoeDialog(c, { aoe: true, title: sp.n, expr, elementalSpell:elemental, save: P.save, dc: K.dc, dtype: P.type || "", noneOnSave: !P.half, singleTarget: !P.area, note: sp.manualEffects ? sp.d : "", desc: `${notes.join(" ")} ${P.area ? "" : "Tick only the target. "}${P.half ? "Half damage on a successful save." : "No damage on a successful save."}${sp.manualEffects ? " " + sp.d : ""}` });
     return;
   }
   // automatic hits such as Magic Missile: every dart rolls
-  const each = []; let tot = 0; for (let i = 0; i < count; i++) { const r = rollDice(dice); tot += r.total; each.push(r.total); }
+  const each = []; let tot = 0; for (let i = 0; i < count; i++) { const r=elemental?elementalSpellRoll(c,dice,P.type):rollDice(dice); tot += r.total; each.push(r.total); }
   actResultDialog(c, { title: sp.n, msg: `${notes.join(" ")} ${count > 1 ? `${count} × ${dice}${type}: ${each.join(" + ")} = ${tot}` : `${dice}${type}: ${tot}`}. Split the darts between targets as you like.`, amount: tot, kind: "damage" });
 }

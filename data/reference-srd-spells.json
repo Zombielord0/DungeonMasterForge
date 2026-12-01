@@ -3134,6 +3134,46 @@
       "archiveSourceKey": "SRD 5.1|2014|Spell|Web",
       "descriptionHash": "eae669a8",
       "higherLevelHash": "811c9dc5"
+    },
+    {
+      "name": "Commune with Nature",
+      "src": "phb-2014",
+      "ed": "2014",
+      "target": "Commune With Nature",
+      "mode": "existing",
+      "archiveSourceKey": "SRD 5.1|2014|Spell|Commune With Nature",
+      "descriptionHash": "93f2a6b8",
+      "higherLevelHash": "811c9dc5"
+    },
+    {
+      "name": "Meld into Stone",
+      "src": "phb-2014",
+      "ed": "2014",
+      "target": "Meld Into Stone",
+      "mode": "existing",
+      "archiveSourceKey": "SRD 5.1|2014|Spell|Meld Into Stone",
+      "descriptionHash": "f22a25ac",
+      "higherLevelHash": "811c9dc5"
+    },
+    {
+      "name": "Pass without Trace",
+      "src": "phb-2014",
+      "ed": "2014",
+      "target": "Pass Without Trace",
+      "mode": "existing",
+      "archiveSourceKey": "SRD 5.1|2014|Spell|Pass Without Trace",
+      "descriptionHash": "eaf95b10",
+      "higherLevelHash": "811c9dc5"
+    },
+    {
+      "name": "Protection from Energy",
+      "src": "phb-2014",
+      "ed": "2014",
+      "target": "Protection From Energy",
+      "mode": "existing",
+      "archiveSourceKey": "SRD 5.1|2014|Spell|Protection From Energy",
+      "descriptionHash": "98da7903",
+      "higherLevelHash": "811c9dc5"
     }
   ],
   "archiveReview": {

@@ -3,7 +3,7 @@
 /* ======================= Characters: persistence, prepared spells, sheet export ======================= */
 const PC_KEY = "dmforge.pcs.v1";
 const PCS = { cur: null, roster: [], updated: 0 };
-let pcRemote = null, pcTimer = null;
+let pcRemote = null, pcTimer = null, pcWriteTask = null, pcLocalDirty = false, pcRemoteDirty = false;
 /* ---- multiclassing: c.multi = [{ cls, lv, subclass }] beside the main class (c.cls at c.level) ---- */
 const pcUsesStandardRules = c => !!c && !CharacterProgression.isGestalt(c);
 const standardRoster = () => PCS.roster.filter(pcUsesStandardRules);
@@ -32,7 +32,7 @@ const MC_MARTIAL = ["Barbarian", "Fighter", "Paladin", "Ranger"];
 function casterLv(ed, k, l, sub, printing, race) { const cast = castOf(k, sub, ed, printing, race); if (!cast) return 0; const kind = cast[0]; return kind === "full" ? l : kind === "artificer" ? Math.ceil(l / 2) : kind === "half" ? (ed === "2024" ? Math.ceil(l / 2) : Math.floor(l / 2)) : kind === "third" ? Math.floor(l / 3) : 0; }
 const pactSlots = l => ({ n: l >= 17 ? 4 : l >= 11 ? 3 : l >= 2 ? 2 : 1, lvl: Math.min(5, Math.ceil(l / 2)) });
 // what a rebuild keeps from the character as it is: rolled or assigned base scores, skill picks, expertise
-const pcKeep = c => ({ multi:c.multi?.length?c.multi:undefined,subclassPrints:c.subclassPrints,keepMcSkills: c.mcSkills, speciesSkill: c.speciesSkill, base: c.customData ? undefined : c.base, rolls: c.rolls || undefined, keepSkills: (c.skills || []).filter(s => s.p&&!s.primalGranted&&!s.loreGranted&&!s.orderGranted&&!s.envoyGranted&&!s.peaceGranted&&!s.glamourGranted&&!s.archerGranted).map(s => s.s), keepExpert: c.expertOrder || (c.skills || []).filter(s => s.x&&!s.scholarGranted&&!s.primalGranted&&!s.loreGranted&&!s.orderGranted&&!s.envoyExpert&&!s.envoyGranted&&!s.peaceGranted&&!s.glamourGranted&&!s.archerGranted).map(s => s.s), keepSkilled: c.skilled });
+const pcKeep = c => ({ backgroundChoices:c.choices,multi:c.multi?.length?c.multi:undefined,subclassPrints:c.subclassPrints,keepMcSkills: c.mcSkills, speciesSkill: c.speciesSkill, speciesBonusSkill:c.speciesBonusSkill, halfElfSkillChoices:c.halfElfSkillChoices, speciesSize:c.speciesSize, base: c.customData ? undefined : c.base, rolls: c.rolls || undefined, keepSkills: (c.skills || []).filter(s => s.p&&!s.primalGranted&&!s.loreGranted&&!s.orderGranted&&!s.envoyGranted&&!s.peaceGranted&&!s.glamourGranted&&!s.archerGranted&&!s.decadentGranted&&!s.humanSkilledGranted&&!s.repeatSkilledGranted&&!s.generalFeatProf&&!s.tomeChoiceGranted).map(s => s.s), keepExpert: c.expertOrder || (c.skills || []).filter(s => s.x&&!s.scholarGranted&&!s.primalGranted&&!s.loreGranted&&!s.orderGranted&&!s.envoyExpert&&!s.envoyGranted&&!s.peaceGranted&&!s.glamourGranted&&!s.archerGranted&&!s.decadentGranted&&!s.humanSkilledGranted&&!s.repeatSkilledGranted&&!s.generalFeatProf&&!s.generalFeatExpert&&!s.tomeChoiceGranted).map(s => s.s), keepSkilled: c.skilled });
 /* Numbers on a sheet are numbers (including the spell block and hit dice). Other members' characters arrive from the campaign database as any JSON, and many
    of these fields are written into the page as they are, so a string here could carry page code. "" stays "" where the
    sheet lets a box be emptied. */
@@ -63,17 +63,45 @@ function pcIncoming(d) {
   pcNums(d);
   return d;
 }
-function pcEnsure(c) { if (pcUsesStandardRules(c)) { pcNums(c); if(c.death?.dead)companionOnOwnerDeath(c); if (c.bgV === undefined && c.cls) { c.bgV = 1; if (c.ed === "2024") c.bgAsiLegacy = true; } if (!c.id) c.id = uid("pc"); if (c.subclass === undefined) { const f = (c.feats || []).find(x => String(x.f).startsWith("Subclass: ") && x.f !== "Subclass: not chosen yet"); c.subclass = f ? f.f.slice(10) : null; } if (!Array.isArray(c.prepared)) c.prepared = []; syncGrantedSpells(c); syncDragonbornBreath(c); withTraitRes(c); raceLvUpgrade(c); hookUpgrade(c); } return c; }
+function pcEnsure(c) { if (pcUsesStandardRules(c)) { pcNums(c); if(c.death?.dead)companionOnOwnerDeath(c); if (c.bgV === undefined && c.cls) { c.bgV = 1; if (c.ed === "2024") c.bgAsiLegacy = true; } if (!c.id) c.id = uid("pc"); if (c.subclass === undefined) { const f = (c.feats || []).find(x => String(x.f).startsWith("Subclass: ") && x.f !== "Subclass: not chosen yet"); c.subclass = f ? f.f.slice(10) : null; } if (!Array.isArray(c.prepared)) c.prepared = []; wizardBookUpgrade(c); syncGrantedSpells(c); syncDragonbornBreath(c); syncClockworkDevices(c); withTraitRes(c); raceLvUpgrade(c); hookUpgrade(c); } return c; }
 function pcPersist() {
   PCS.cur = currentPC; PCS.updated = Date.now();
   if (currentPC) { const i = PCS.roster.findIndex(x => x.id === currentPC.id); if (i >= 0) PCS.roster[i] = currentPC; }
-  // Signed in to a campaign: characters save to the shared database, not this browser.
+  // Signed in to a campaign: save the sheet to the account. Party membership is separate.
   if (window.Portal && Portal.cloud) { Portal.changed(); return; }
-  try { localStorage.setItem(PC_KEY, JSON.stringify(PCS)); } catch { }
+  pcWriteLocal();
+  if (Store.mode !== "db" || !Store.col || Store.readOnly) return;
+  pcRemoteDirty = true;
   clearTimeout(pcTimer);
-  pcTimer = setTimeout(async () => {
-    if (Store.mode === "db" && Store.col && !Store.readOnly) { try { await Store.col.doc("pcs").set(JSON.parse(JSON.stringify(PCS))); } catch { } }
-  }, 700);
+  pcTimer = setTimeout(pcWriteRemote, 700);
+}
+function pcWriteLocal() {
+  try { localStorage.setItem(PC_KEY, JSON.stringify(PCS)); pcLocalDirty = false; }
+  catch { pcLocalDirty = true; }
+}
+function pcWriteRemote() {
+  clearTimeout(pcTimer); pcTimer = null;
+  if (pcWriteTask) return pcWriteTask;
+  if (!pcRemoteDirty) return true;
+  if (Store.mode !== "db" || !Store.col || Store.readOnly) return false;
+  pcRemoteDirty = false;
+  const col = Store.col, copy = JSON.parse(JSON.stringify(PCS));
+  pcWriteTask = Promise.resolve().then(() => col.doc("pcs").set(copy)).then(() => true, () => false).then(ok => {
+    pcWriteTask = null;
+    if (!ok) pcRemoteDirty = true;
+    else if (pcRemoteDirty && !pcTimer) pcWriteRemote();
+    return ok;
+  });
+  return pcWriteTask;
+}
+async function pcFlushForReload() {
+  if (window.Portal?.cloud) return true;
+  if (pcLocalDirty) pcWriteLocal();
+  if (pcLocalDirty) return false;
+  while (pcRemoteDirty || pcWriteTask) {
+    if (!await pcWriteRemote()) return false;
+  }
+  return true;
 }
 function pcRestore() {
   try { const d = JSON.parse(localStorage.getItem(PC_KEY) || "null"); if (d) Object.assign(PCS, { cur: d.cur || null, roster: Array.isArray(d.roster) ? d.roster : [], updated: d.updated || 0 }); } catch { }
@@ -112,6 +140,7 @@ function keepPC() {
 function addPCToCampaign(id, p = currentPC) {
   if (!p) { toast("Forge a character first"); return; }
   const c = Store.get(id); if (!c) { toast("Create a campaign first (Campaign Tracker)"); return; }
+  if (window.Portal?.linkedTrackerId?.() === id && Portal.changeParty) return Portal.changeParty(p, true);
   c.party = c.party || [];
   /* a Gestalt character joins this device's Tracker party (07da); campaign play on the server comes with Phase 10 */
   if (CharacterProgression.isGestalt(p)) {
@@ -127,6 +156,7 @@ function addPCToCampaign(id, p = currentPC) {
   else c.party.unshift({ id: uid("p"), pcId: p.id, name: p.name, cls: `${p.race} ${p.cls}`, level: p.level, player: "", notes });
   Store.save(c); toast(ex ? `Updated ${p.name} in “${c.name}”` : `${p.name} joined the party in “${c.name}”`);
   if (activeId === id && location.hash === "#tracker") renderTracker();
+  refreshHostedTokens();
 }
 
 /* ---- prepared / known spells ---- */
@@ -158,7 +188,9 @@ function spellLimits(c) {
   // every spellcasting class counts, each at its own level
   const m=c.mods,list=pcCastClasses(c);
   let n = 0, cant = 0, word = "prepared";
-  list.forEach(({cls,lv,third})=>{
+  const parts = []; /* each class's own share, for the breakdown on the sheet (request, 2026-11-29) */
+  list.forEach(entry => { const n0 = n, c0 = cant; one(entry); parts.push({ cls: entry.cls, n: n - n0, cantrips: cant - c0, known: !!(KNOWN_SPELLS[entry.cls] && edOf(c) === "2014") || !!entry.third }); });
+  function one({cls,lv,third}){
     if(third){
       if(list.length===1&&(edOf(c)==="2014"||third.id))word="known";
       if(third.id)return;
@@ -186,56 +218,124 @@ function spellLimits(c) {
     else if (CLASS_DATA[cls].hb && CLASS_DATA[cls].cast[0] === "half") n += Math.max(1, m[ab] + Math.floor(lv / 2)); // a homebrew half caster prepares like a 2014 Paladin
     else n += Math.max(1, m[ab] + lv);
     const cb = CANTRIP_BASE[cls] || (CLASS_DATA[cls].hb && CLASS_DATA[cls].cast[0] !== "half" ? CANTRIP_BASE[clsSpellList(cls)] || 2 : 0); if (cb) cant += cb + (lv >= 4 ? 1 : 0) + (lv >= 10 ? 1 : 0);
-  });
-  return { n, word, cantrips: cant };
+  }
+  return { n, word, cantrips: cant, parts };
 }
-const isPrep = (c, name, ed) => !!(c && c.prepared && c.prepared.some(p => p.n === name && p.ed === ed));
+const isPrep = (c, name, ed, sp) => !!(c && c.prepared && c.prepared.some(p => sp?preparedMatchesSpell(p,sp,ed):p.n===name&&p.ed===ed));
+// Retain legacy event keys for old saves; exact keys distinguish new selections.
+function preparedEntryKey(p){return JSON.stringify([p.ed,p.n,p.l??null,p.catalogKey||null,p.src||null]);}
+function removePreparedEntry(c,key){c.prepared=(c.prepared||[]).filter(p=>p.src||preparedEntryKey(p)!==key);}
+function samePreparedPrinting(a,b){
+  if(a.ed!==b.ed)return false;
+  const x=savedSpellRecord(a),y=savedSpellRecord(b);
+  if(x&&y)return spellCatalogKey(x)===spellCatalogKey(y);
+  return !a.catalogKey&&!b.catalogKey&&a.n===b.n&&a.l===b.l&&!a.reference&&!b.reference;
+}
 // A tracked spellbook is separate from prepared spells. Existing sheets opt in
 // explicitly, so migrating a saved character never silently removes their spells.
-function isWizardBookSpell(c,s){return (s.c||[]).includes("Wizard")||clsLv(c,"Mage")>0&&(s.c||[]).includes("Mage");}
+function isWizardBookSpell(c,s){return (s.c||[]).includes("Wizard")||clsLv(c,"Mage")>0&&(s.c||[]).includes("Mage")||legacyMarkSpellList(c,s,edOf(c))||revisedDragonmarkListEligible(c,s,edOf(c));}
 function wizardBookActive(c){return classFeatureLevel(c,"Wizard")>0&&c.wizardBook?.edition===edOf(c)&&Array.isArray(c.wizardBook.spells);}
 function wizardBookEligible(c,s,ed=edOf(c)){
   const level=classFeatureLevel(c,"Wizard");
-  return !!(level&&s&&ed===edOf(c)&&(!s.ed||s.ed===ed)&&s.l>0&&s.l<=(FULL_SLOTS[level]||[]).length&&isWizardBookSpell(c,s)&&!s.ref&&!s.referenceOnly&&!s.pend&&!s.rulesSummary&&!s.shadow);
+  return !!(level&&s&&ed===edOf(c)&&(!s.ed||s.ed==="both"||s.ed===ed)&&s.l>0&&s.l<=(FULL_SLOTS[level]||[]).length&&isWizardBookSpell(c,s)&&!s.pend&&!spellRulesIncomplete(s));
 }
-function wizardBookContains(c,name){return wizardBookActive(c)&&c.wizardBook.spells.includes(name);}
+const wizardBookName = entry => typeof entry === "string" ? entry : entry?.n;
+const wizardBookEntry = spell => ({ n: spell.n, catalogKey: spellCatalogKey(spell) });
+const wizardBookToken = entry => typeof entry === "string" ? entry : entry?.catalogKey || entry?.n;
+function wizardBookRecord(c,entry){
+  if(typeof entry==="string")return savedSpellRecord({n:entry,ed:edOf(c)});
+  return entry?.catalogKey ? spellByCatalogKey(edOf(c),entry.catalogKey) : null;
+}
+function wizardBookUpgrade(c){
+  if(!wizardBookActive(c))return;
+  c.wizardBook.spells=c.wizardBook.spells.map(entry=>{
+    if(typeof entry!=="string")return entry;
+    const spell=wizardBookRecord(c,entry);
+    return wizardBookEligible(c,spell)?wizardBookEntry(spell):{n:entry};
+  });
+}
+function wizardBookContains(c,spell){
+  if(!wizardBookActive(c)||!spell)return false;
+  if(typeof spell==="string")return !!wizardBookFeatureSpell(c,spell);
+  return c.wizardBook.spells.some(entry=>wizardBookRecord(c,entry)===spell);
+}
+function wizardBookFeatureSpell(c,name){
+  if(!wizardBookActive(c))return null;
+  const matches=new Set(c.wizardBook.spells.filter(entry=>wizardBookName(entry)===name)
+    .map(entry=>wizardBookRecord(c,entry)).filter(spell=>wizardBookEligible(c,spell)));
+  return matches.size===1?[...matches][0]:null;
+}
 function wizardBookOtherClass(c,s,ed){return pcCastClasses(c).some(k=>baseClassOf(k.cls)!=="Wizard"&&s.l<=k.max&&spellClassListEligible(c,s,ed,k));}
 function wizardBookStart(c){
   if(!classFeatureLevel(c,"Wizard")||wizardBookActive(c))return false;
-  const ed=edOf(c),names=[...(c.prepared||[]).filter(p=>p.ed===ed&&!p.src&&p.l>0).map(p=>p.n),...WIZARD_SPELL_CHOICES.flatMap(x=>choiceOf(c,x.choice))];
-  c.wizardBook={edition:ed,spells:[...new Set(names)].filter(n=>wizardBookEligible(c,spellOf(ed,n),ed))};
+  const ed=edOf(c),spells=new Map();
+  for(const p of (c.prepared||[])){
+    if(p.ed!==ed||p.src||p.l<=0)continue;
+    const spell=savedSpellRecord(p);
+    if(wizardBookEligible(c,spell,ed))spells.set(spellCatalogKey(spell),wizardBookEntry(spell));
+  }
+  for(const name of WIZARD_SPELL_CHOICES.flatMap(x=>choiceOf(c,x.choice))){
+    const spell=wizardBookRecord(c,name);
+    if(wizardBookEligible(c,spell,ed))spells.set(spellCatalogKey(spell),wizardBookEntry(spell));
+  }
+  c.wizardBook={edition:ed,spells:[...spells.values()]};
   return true;
 }
-function wizardBookAdd(c,name){
-  if(!wizardBookActive(c)||wizardBookContains(c,name)||!wizardBookEligible(c,spellOf(edOf(c),name)))return false;
-  c.wizardBook.spells.push(name);return true;
+function wizardBookAdd(c,selection){
+  if(!wizardBookActive(c))return false;
+  const spell=spellByCatalogKey(edOf(c),selection)||wizardBookRecord(c,selection);
+  if(!wizardBookEligible(c,spell)||wizardBookContains(c,spell))return false;
+  c.wizardBook.spells.push(wizardBookEntry(spell));
+  return true;
 }
-function wizardBookRemove(c,name){
-  if(!wizardBookContains(c,name))return false;
-  if((c.prepared||[]).some(p=>p.ed===edOf(c)&&p.n===name&&!p.src)||WIZARD_SPELL_CHOICES.some(x=>choiceOf(c,x.choice).includes(name)))return false;
-  c.wizardBook.spells=c.wizardBook.spells.filter(n=>n!==name);return true;
+function wizardBookRemove(c,selection){
+  if(!wizardBookActive(c))return false;
+  const spells=c.wizardBook.spells;
+  const index=spells.findIndex(entry=>wizardBookToken(entry)===selection);
+  const legacyName= index<0 ? spells.filter(entry=>wizardBookName(entry)===selection) : [];
+  const entry=index>=0?spells[index]:legacyName.length===1?legacyName[0]:null;
+  if(!entry)return false;
+  const spell=wizardBookRecord(c,entry),name=wizardBookName(entry),ed=edOf(c);
+  if(spell&&(c.prepared||[]).some(p=>!p.src&&preparedMatchesSpell(p,spell,ed)))return false;
+  if(WIZARD_SPELL_CHOICES.some(x=>choiceOf(c,x.choice).includes(name)))return false;
+  c.wizardBook.spells=spells.filter(p=>p!==entry);
+  return true;
 }
 function wizardBookHTML(c){
   const level=classFeatureLevel(c,"Wizard");if(!level)return "";
   if(!wizardBookActive(c))return '<div class="choice"><b>Wizard spellbook</b><p class="hint">Enable a separate spellbook, seeded from eligible prepared spells and mastery/signature choices. Copies and additional spells can be added after recording their cost and time.</p><button type="button" class="btn sm" data-wizard-book-start>Track spellbook</button></div>';
   spLoad();
-  const ed=edOf(c),spells=c.wizardBook.spells,minimum=6+2*(level-1);
-  const opts=[...new Set((SP.data[ed]||[]).filter(s=>wizardBookEligible(c,s,ed)&&!spells.includes(s.n)).map(s=>s.n))].sort();
-  return '<div class="choice"><b>Wizard spellbook</b><p class="hint">'+spells.length+' recorded · '+minimum+' spells from normal Wizard level advancement before additional copied spells. Record copying expenses and special subclass additions manually.</p><label class="field">Record a spell<select data-wizard-book-add aria-label="Add spell to spellbook"><option value="">Choose…</option>'+opts.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join("")+'</select></label><div class="prep-row">'+spells.slice().sort((a,b)=>((spellOf(ed,a)?.l||0)-(spellOf(ed,b)?.l||0))||a.localeCompare(b)).map(n=>'<span class="prep-chip"><button type="button" class="prep-b" data-spell="'+esc(ed+"|"+n)+'">'+esc(n)+'</button><button type="button" class="prep-x" data-wizard-book-remove="'+esc(n)+'" aria-label="Remove '+esc(n)+' from spellbook">✕</button></span>').join("")+'</div></div>';
+  const ed=edOf(c),spells=c.wizardBook.spells.filter(wizardBookName),minimum=6+2*(level-1);
+  const label=s=>s.n+" · "+(s.hb?"Homebrew":s.src?dmBook(s.src).short||s.src:"SRD")+(s.page==null?"":" p. "+s.page)+" · Level "+s.l;
+  const catalog=new Map();
+  for(const spell of SP.data[ed]||[]){
+    if(spell.shadow)continue;
+    const key=spellCatalogKey(spell);
+    catalog.set(key,catalog.has(key)?null:spell);
+  }
+  const recorded=new Set(spells.map(entry=>wizardBookRecord(c,entry)));
+  const opts=[...catalog.values()].filter(s=>wizardBookEligible(c,s,ed)&&!recorded.has(s))
+    .sort((a,b)=>label(a).localeCompare(label(b)));
+  const rows=spells.map(entry=>{
+    const s=wizardBookRecord(c,entry),name=s?label(s):wizardBookName(entry)+" · Review printing";
+    const cast=s?'<button type="button" class="prep-b" data-wizard-book-cast="'+esc(spellCatalogKey(s))+'">'+esc(name)+'</button>':esc(name);
+    return '<span class="prep-chip">'+cast+'<button type="button" class="prep-x" data-wizard-book-remove="'+esc(wizardBookToken(entry))+'" aria-label="Remove '+esc(name)+' from spellbook">✕</button></span>';
+  });
+  return '<div class="choice"><b>Wizard spellbook</b><p class="hint">'+spells.length+' recorded · '+minimum+' spells from normal Wizard level advancement before additional copied spells. Record copying expenses and special subclass additions manually.</p><label class="field">Record a spell<select data-wizard-book-add aria-label="Add spell to spellbook"><option value="">Choose…</option>'+opts.map(s=>'<option value="'+esc(spellCatalogKey(s))+'">'+esc(label(s))+'</option>').join("")+'</select></label><div class="prep-row">'+rows.join("")+'</div></div>';
 }
 function togglePrep(c, s, ed) {
   pcEnsure(c);
-  if (c.prepared.some(p => p.n === s.n && p.ed === ed && p.src)) return true;
-  const i = c.prepared.findIndex(p => p.n === s.n && p.ed === ed);
+  if (c.prepared.some(p => p.src&&preparedMatchesSpell(p,s,ed))) return true;
+  const i = c.prepared.findIndex(p => !p.src&&preparedMatchesSpell(p,s,ed));
   if (i >= 0) { c.prepared.splice(i, 1); toast(`${s.n} removed from ${c.name}`); return false; }
-  if (s.referenceOnly || s.pend) { toast("Complete spell rules are required before preparation."); return false; }
+  if (spellRulesIncomplete(s) || s.pend || (s.ed&&s.ed!=="both"&&s.ed!==ed)) { toast("Complete spell rules in the selected edition are required before preparation."); return false; }
   if (!spellConditionalEligible(c,s,ed)) { toast("This spell is not available through this character’s class or background."); return false; }
   const casters=pcCastClasses(c);
   if(casters.some(k=>k.third?.id)&&!casters.some(k=>!k.third?.id&&spellClassListEligible(c,s,ed,k)&&(s.l===0?k.cantrips:s.l<=k.max))){
     toast("Choose this subclass’s known spells under Features & Traits.");return false;
   }
-  if(wizardBookActive(c)&&s.l>0&&isWizardBookSpell(c,s)&&!wizardBookOtherClass(c,s,ed)&&!wizardBookContains(c,s.n)){toast("Record this spell in your Wizard spellbook first.");return false;}
-  c.prepared.push({ n: s.n, l: s.l, ed });
+  if(wizardBookActive(c)&&s.l>0&&isWizardBookSpell(c,s)&&!wizardBookOtherClass(c,s,ed)&&!wizardBookContains(c,s)){toast("Record this spell in your Wizard spellbook first.");return false;}
+  c.prepared.push({ n: s.n, l: s.l, ed, ...(!s.hb?{catalogKey:spellCatalogKey(s)}:{}) });
   const L = spellLimits(c);
   if (L) {
     const selections = manualPreparedSpells(c);
@@ -279,7 +379,7 @@ function spellBackgroundList(c, s, ed) {
     (bg.spellListExtensions || []).some(d => d.name === s.n && d.src === (s.src || "srd") && d.level === s.l));
 }
 function spellClassListEligible(c, s, ed, k) {
-  return (s.c || []).includes(k.cls) || (s.c || []).includes(k.list || clsSpellList(k.cls)) || spellBackgroundList(c, s, ed) || legacySubclassOption(c,ed,k.cls,s);
+  return (s.c || []).includes(k.cls) || (s.c || []).includes(k.list || clsSpellList(k.cls)) || spellBackgroundList(c, s, ed) || legacySubclassOption(c,ed,k.cls,s) || legacyMarkSpellList(c,s,ed) || revisedDragonmarkListEligible(c,s,ed);
 }
 function spellConditionalEligible(c, s, ed) {
   if (!s.backgroundLists?.length) return true;
@@ -288,39 +388,72 @@ function spellConditionalEligible(c, s, ed) {
 function pcSpellPool(c, ed) {
   spLoad();
   const K = pcCastClasses(c); if (!K.length) return [];
-  return SP.data[ed].filter(s => !s.pend && !s.referenceOnly && !s.shadow && K.some(k => spellClassListEligible(c,s,ed,k) && (s.l === 0 ? k.cantrips : s.l <= k.max)));
+  return SP.data[ed].filter(s => !s.pend && !spellRulesIncomplete(s) && K.some(k => spellClassListEligible(c,s,ed,k) && (s.l === 0 ? k.cantrips : s.l <= k.max)));
 }
 function manualPreparedSpells(c) {
-  const granted = new Set((c.prepared || []).filter(p => p.src).map(p => spellKey(p.ed, p.n)));
-  return (c.prepared || []).filter(p => !p.src && !granted.has(spellKey(p.ed, p.n)));
+  const granted=(c.prepared||[]).filter(p=>p.src);
+  return (c.prepared||[]).filter(p=>!p.src&&!granted.some(g=>samePreparedPrinting(p,g)));
 }
 function sheetPreparedSpells(c, manual = manualPreparedSpells(c)) {
   const granted = (c.prepared || []).filter(p => p.src);
-  const automatic = new Set(granted.filter(p => p.bookGrant).map(p => spellKey(p.ed, p.n)));
-  return [...manual, ...granted.filter(p => p.bookGrant || !automatic.has(spellKey(p.ed, p.n)))];
+  const automatic=granted.filter(p=>p.bookGrant);
+  return [...manual,...granted.filter(p=>p.bookGrant||!automatic.some(g=>samePreparedPrinting(p,g)))];
 }
 function preparedGrantBadge(p) {
   if (!p.bookGrant || !Array.isArray(p.sources) || !p.sources.length) return p.src ? `<span class="prep-source">From ${esc(p.src)}</span>` : "";
   return `<span class="prep-source"><strong>${grantedSpellStatus(p.l, p.sources)}</strong> · ${esc(p.sources.map(spellGrantLabel).join(" / "))}${p.reference ? " · Rules reference" : ""}</span>`;
 }
 /* Prepared spells as bubbles: tap one for the spell window (castDialog). `cast` (My Characters) adds slots left per level. */
-function prepBubble(p, canRemove = true) {
-  const sp = spellOf(p.ed, p.n) || {};
-  const marks = `${sp.co ? `<span class="prep-mk" title="Concentration">C</span>` : ""}${sp.ri ? `<span class="prep-mk" title="Ritual">R</span>` : ""}`;
-  return `<span class="prep-chip"><button type="button" class="prep-b" data-spell="${esc(p.ed + "|" + p.n)}" title="Open ${esc(p.n)}">${esc(p.n)}${marks}${p.ed === "2014" ? ` <span class="muted" style="font-size:11px">2014</span>` : ""}</button>${preparedGrantBadge(p)}${canRemove && !p.src ? `<button type="button" class="prep-x" data-unprep="${esc(p.ed + "|" + p.n)}" title="Remove ${esc(p.n)}" aria-label="Remove ${esc(p.n)}">✕</button>` : ""}</span>`;
+function prepBubble(p, canRemove = true, move = "", key = "") {
+  const sp=savedSpellRecord(p)||{};
+  const marks = `${spellRulesIncomplete(sp)&&!p.reference?`<span class="prep-mk" title="Complete rules unavailable">Ref</span>`:""}${sp.co ? `<span class="prep-mk" title="Concentration">C</span>` : ""}${sp.ri ? `<span class="prep-mk" title="Ritual">R</span>` : ""}`;
+  return `<span class="prep-chip"${key ? ` data-orow="spells" data-okey="${esc(key)}"` : ""}><button type="button" class="prep-b" data-spell="${esc(p.ed + "|" + p.n)}" data-prepared-key="${esc(preparedEntryKey(p))}" title="Open ${esc(p.n)}">${esc(p.n)}${p.catalogKey&&sp.src?` <span class="muted">${esc(dmBook(sp.src).short||sp.src)}</span>`:""}${marks}${p.ed === "2014" ? ` <span class="muted" style="font-size:11px">2014</span>` : ""}</button>${preparedGrantBadge(p)}${canRemove && !p.src ? `<button type="button" class="prep-x" data-unprep="${esc(p.ed + "|" + p.n)}" data-prepared-key="${esc(preparedEntryKey(p))}" title="Remove ${esc(p.n)}" aria-label="Remove ${esc(p.n)}">✕</button>` : ""}${move}</span>`;
 }
 function prepSlotsText(c, l) {
   let R; try { R = pcResources(c); } catch { return ""; }
   const r = R.find(x => x.key === "slot" + l); if (!r || !r.max) return "";
   return ` <span class="prep-slots">· ${resLeft(c, r)} of ${r.max} slot${r.max === 1 ? "" : "s"} left</span>`;
 }
+/* Where the prepared spells come from (request, 2026-11-29: "I show 14 but I think it should be 11"): each spellcasting
+   class with its own limits, the spells no class list has, and the spells features grant, by source. A spell you chose
+   counts for the class whose list has it; one on two lists counts for the class with room left. */
+function prepBreakdown(c) {
+  const L = spellLimits(c); if (!L) return null;
+  const ed = edOf(c), K = pcCastClasses(c);
+  const parts = (L.parts || []).map(p => ({ ...p, k: K.find(x => x.cls === p.cls), have: 0, haveC: 0 }));
+  const rows = manualPreparedSpells(c).map(p => { const s = savedSpellRecord(p) || { n: p.n, l: p.l, c: [] }; return { p, fits: parts.filter(x => x.k && typeof spellClassListEligible === "function" && spellClassListEligible(c, s, ed, x.k)) }; });
+  rows.sort((a, b) => a.fits.length - b.fits.length);
+  let other = 0, otherC = 0;
+  for (const { p, fits } of rows) {
+    const cant = p.l === 0, room = x => cant ? x.cantrips - x.haveC : x.n - x.have;
+    const fit = fits.slice().sort((a, b) => room(b) - room(a))[0];
+    if (!fit) { if (cant) otherC++; else other++; continue; }
+    if (cant) fit.haveC++; else fit.have++;
+  }
+  const granted = new Map();
+  (c.prepared || []).filter(p => p.src).forEach(p => {
+    const g = Array.isArray(p.sources) && p.sources[0], label = g ? ({ class: "Class", subclass: "Subclass", species: "Species", feat: "Feat" }[g.kind] || "From") + " · " + g.name : "From " + p.src;
+    granted.set(label, (granted.get(label) || 0) + 1);
+  });
+  return { parts, other, otherC, granted: [...granted] };
+}
+function prepCountsHTML(c, L) {
+  const B = prepBreakdown(c), can = manualPreparedSpells(c).filter(p => p.l === 0).length, lev = manualPreparedSpells(c).length - can;
+  if (!B || (B.parts.length < 2 && !B.granted.length && !B.other && !B.otherC)) return null; /* one class and nothing else: the plain line */
+  const n = (have, max) => `<b class="${have > max ? "over" : ""}">${have} / ${max}</b>`;
+  const line = (label, bits) => `<div class="prep-src"><span class="prep-src-n">${label}</span>${bits.join("")}</div>`;
+  return `<div class="prep-count prep-break">${B.parts.map(p => line(esc(p.cls), [p.cantrips ? `<span>Cantrips ${n(p.haveC, p.cantrips)}</span>` : "", `<span>Spells ${p.known ? "known" : "prepared"} ${n(p.have, p.n)}</span>`])).join("")}
+    ${B.other || B.otherC ? line("Not on a class list", [B.otherC ? `<span>Cantrips <b class="over">${B.otherC}</b></span>` : "", B.other ? `<span>Spells <b class="over">${B.other}</b></span>` : ""]) : ""}
+    ${B.granted.map(([label, k]) => line(esc(label), [`<span>Always prepared <b>${k} / ${k}</b></span>`])).join("")}
+    ${B.parts.length > 1 ? `<div class="prep-src prep-total"><span class="prep-src-n">All classes</span>${L.cantrips ? `<span>Cantrips ${n(can, L.cantrips)}</span>` : ""}<span>Spells ${L.word} ${n(lev, L.n)}</span></div>` : ""}</div>`;
+}
 function preparedHTML(c, cast) {
   const L = spellLimits(c), PC = manualPreparedSpells(c), P = sheetPreparedSpells(c, PC);
   const can = PC.filter(p => p.l === 0).length, lev = PC.length - can;
   const byL = {}; P.forEach(p => (byL[p.l] = byL[p.l] || []).push(p));
   const lvls = Object.keys(byL).map(Number).sort((a, b) => a - b);
-  const counts = L ? `<div class="prep-count">${L.cantrips ? `<span>Cantrips <b class="${can > L.cantrips ? "over" : ""}">${can} / ${L.cantrips}</b></span>` : ""}<span>Spells ${L.word} <b class="${lev > L.n ? "over" : ""}">${lev} / ${L.n}</b></span>${c.cls === "Wizard" ? `<span class="muted">Wizards prepare from their spellbook.</span>` : ""}</div>` : "";
-  const list = P.length ? lvls.map(l => `<div class="prep-lv">${l === 0 ? "Cantrips" : ordinal(l)}${cast && l ? prepSlotsText(c, l) : ""}</div><div class="prep-row">${byL[l].slice().sort((a, b) => a.n.localeCompare(b.n)).map(p => prepBubble(p)).join("")}</div>`).join("")
+  const counts = L ? prepCountsHTML(c, L) || `<div class="prep-count">${L.cantrips ? `<span>Cantrips <b class="${can > L.cantrips ? "over" : ""}">${can} / ${L.cantrips}</b></span>` : ""}<span>Spells ${L.word} <b class="${lev > L.n ? "over" : ""}">${lev} / ${L.n}</b></span>${c.cls === "Wizard" ? `<span class="muted">Wizards prepare from their spellbook.</span>` : ""}</div>` : "";
+  const list = P.length ? lvls.map(l => `<div class="prep-lv">${l === 0 ? "Cantrips" : ordinal(l)}${cast && l ? prepSlotsText(c, l) : ""}</div><div class="prep-row"${cast ? ` data-oscope="spells-${l}"` : ""}>${(() => { const S = byL[l].slice().sort((a, b) => a.n.localeCompare(b.n)); if (!cast) return S.map(p => prepBubble(p)).join(""); const O = orderList(c, "spells", S, p => p.catalogKey?preparedEntryKey(p):p.ed+"|"+p.n); return O.map(([p, key], at) => prepBubble(p, true, orderBtns("spells", key, at, O.length, true), key)).join(""); })()}</div>`).join("")
     : L ? `<p class="muted" style="margin:8px 0 0">No spells ${L.word} yet. Use Prepare spells to search the ${esc(pcCastNames(c))} list, or pick spells from the Spells tab.</p>` : "";
   return counts + list;
 }
@@ -339,8 +472,8 @@ function renderPrepList(c = currentPC, pre = "pc") {
   const canBrowse=s=>!explicit.some(cls=>cls.third?.id)||manual.some(k=>spellClassListEligible(c,s,ed,k)&&(s.l===0?k.cantrips:s.l<=k.max));
   const list = pcSpellPool(c, ed).filter(s => canBrowse(s)&&(!words.length || words.every(w => s.hay.includes(w))) && (lv === "" || s.l === +lv)).sort((a, b) => a.l - b.l || a.n.localeCompare(b.n));
   box.innerHTML = list.length ? list.slice(0, 150).map(s => {
-    const on = isPrep(c, s.n, ed), locked = c.prepared.some(p => p.n === s.n && p.ed === ed && p.src);
-    return `<div class="prep-row"><details><summary><b>${esc(s.n)}</b> <span class="muted">${s.l ? "Lv " + s.l : "Cantrip"} · ${esc(s.s)}${s.co ? " · Concentration" : ""}${s.ri ? " · Ritual" : ""}</span></summary>
+    const on = isPrep(c,s.n,ed,s), locked=c.prepared.some(p=>p.src&&preparedMatchesSpell(p,s,ed));
+    return `<div class="prep-row"><details><summary><b>${esc(s.n)}</b> <span class="muted">${s.l ? "Lv " + s.l : "Cantrip"} · ${esc(s.s)}${s.src?` · ${esc(dmBook(s.src).short||s.src)}`:""}${s.co ? " · Concentration" : ""}${s.ri ? " · Ritual" : ""}</span></summary>
       <div class="sp-desc"><div class="muted" style="font-size:13.5px">${esc(s.t)} · ${esc(s.r)} · ${esc(s.du)}</div>${spFormat(s.d)}</div></details>
       <button type="button" class="btn sm ${on ? "" : "primary"}" data-prep="${s.id}" style="flex:0 0 auto" ${locked ? "disabled" : ""}>${locked ? "✓ Granted" : on ? "✓ Prepared" : "+ Prepare"}</button></div>`;
   }).join("") + (list.length > 150 ? `<p class="hint">Showing 150 of ${list.length}. Narrow the search to see more.</p>` : "")
@@ -359,15 +492,15 @@ function renderSpTargets() {
 }
 function spPrepBtn(s) {
   if (s.srdSpell) return `<span class="hint">Prepare the canonical spell ${esc(s.srdSpell)} to avoid a duplicate.</span>`;
-  if (s.referenceOnly) return '<span class="hint">Reference only — rules not yet certified.</span>';
+  if (spellRulesIncomplete(s)) return '<span class="hint">Reference only — complete rules required for preparation.</span>';
   const t = spTargetPC(); if (!t) return "";
-  const on = isPrep(t, s.n, SP.ed), locked = t.prepared.some(p => p.n === s.n && p.ed === SP.ed && p.src);
+  const on=isPrep(t,s.n,SP.ed,s),locked=t.prepared.some(p=>p.src&&preparedMatchesSpell(p,s,SP.ed));
   return `<button class="btn sm ${on ? "" : "primary"}" data-sp="prep" data-id="${s.id}" ${locked ? "disabled" : ""}>${locked ? "✓ Granted" : on ? `✓ Prepared for ${esc(t.name)}` : `✦ Prepare for ${esc(t.name)}`}</button>`;
 }
 function spPrepToggle(s) {
-  if (s.referenceOnly) { toast("This spell is reference only; its full rules have not been certified."); return; }
+  if (spellRulesIncomplete(s)) { toast("This spell is reference only; its full rules have not been certified."); return; }
   const t = spTargetPC(); if (!t) { toast("Pick a character to prepare spells for"); return; }
-  if (!isPrep(t, s.n, SP.ed) && !pcCastClasses(t).some(k => spellClassListEligible(t,s,SP.ed,k))) toast(`${s.n} isn't on the ${pcCastNames(t)} list, added anyway`);
+  if (!isPrep(t,s.n,SP.ed,s) && !pcCastClasses(t).some(k => spellClassListEligible(t,s,SP.ed,k))) toast(`${s.n} isn't on the ${pcCastNames(t)} list, added anyway`);
   togglePrep(t, s, SP.ed); pcChanged(t);
 }
 $("#spTargetRow").addEventListener("change", e => { if (e.target.id === "spTarget") { SP.target = e.target.value; renderSpells(); } });
