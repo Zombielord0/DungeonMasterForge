@@ -116,6 +116,17 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   const flights = await p.evaluate(() => [...document.querySelectorAll("#rosterMain [data-gbres]")].filter(li => /Draconic Flight|Breath Weapon/.test(li.textContent)).map(li => li.closest("[data-gbresgroup]").dataset.gbresgroup + ":" + li.dataset.gbres));
   check("…Draconic Flight and Breath Weapon once each, under Species and feats", flights.length === 2 && flights.every(x => x.startsWith("other:")), flights.join(", "));
 
+  // the Artificer (owner, 2026-12-01): an Artificer/Wizard 5 with its own spellcasting and resources
+  const aw = rec({ id: "Tink", A: "Artificer", B: "Wizard", level: 5, subA: "Artillerist", subB: "Evoker", race: "Human", bg: "Sage",
+    base: { str: 8, dex: 14, con: 14, int: 15, wis: 12, cha: 8 }, bonus: { int: 2, con: 1 }, saves: ["con", "int"], skills: ["Investigation", "Perception", "Medicine"] });
+  aw.classTracks[0].classes[0].subclassId = "2024|efota|Artificer|Artillerist";
+  const awErr = await save(p, aw);
+  check("Artificer/Wizard 5 is valid", awErr === "", awErr);
+  const art = await txt("[data-gbcaster=Artificer]");
+  check("…the Artificer casts with INT: DC 14, cantrips 2, prepared 6, up to 2nd level", /Save DC 14/.test(art) && /Cantrips 0 \/ 2/.test(art) && /Prepared 0 \/ 6/.test(art) && /Up to 2nd level/.test(art), art);
+  check("…both classes share the Wizard's better slot pool", /Spell slots: 1st 4 · 2nd 3 · 3rd 2/.test(await txt("[data-gbresgroup=shared]")));
+  check("…and the Artificer keeps its own Tinker's Magic", /Tinker's Magic/.test(await txt("[data-gbresgroup=Artificer]")), await txt("[data-gbresgroup=Artificer]"));
+
   // security: a track id or a prepared spell's level from another player's record never becomes markup
   const evil = { ...rec({ id: "Evil", A: "Fighter", B: "Wizard", level: 5, subA: "Champion", subB: "Evoker", bg: "Sage", variant: "heroic",
     base: { str: 15, dex: 14, con: 13, int: 15, wis: 10, cha: 8 }, bonus: { int: 2, con: 1 }, saves: ["str", "con", "int", "wis"], skills: ["Athletics", "Perception", "Investigation", "Medicine"] }),

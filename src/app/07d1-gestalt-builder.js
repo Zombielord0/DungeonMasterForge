@@ -39,6 +39,7 @@ function gbReset() {
 function gbBase() {
   const m = GP.ABILITY_METHODS[CB.gMethod];
   if (m.budget) return Object.fromEntries(AB.map(a => [a, clamp(parseInt(CB.pb[a]) || 8, 8, 15)]));
+  if (CB.gMethod === "manual") return Object.fromEntries(AB.map(a => [a, clamp(parseInt((CB.gManual || {})[a]) || 10, 3, 20)]));
   return Object.fromEntries(AB.map(a => [a, CB.assignIdx[a] != null && CB.pool ? CB.pool[CB.assignIdx[a]] : null]));
 }
 function gbBonus() {
@@ -65,6 +66,7 @@ function gbAutoOrder() {
 }
 function gbSetMethod(method) {
   CB.gMethod = method; CB.assignIdx = {}; CB.rolls = null;
+  if (method === "manual" && !CB.gManual) CB.gManual = { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 };
   const m = GP.ABILITY_METHODS[method];
   CB.pool = m.array ? [...m.array] : null;
 }
@@ -207,7 +209,10 @@ function gbBodyAbilities() {
   const m = GP.ABILITY_METHODS[CB.gMethod], base = gbBase(), ok = AB.every(a => base[a] != null);
   const seg = `<div class="seg" style="margin-bottom:12px;flex-wrap:wrap">${Object.entries(GP.ABILITY_METHODS).map(([v, x]) => `<label class="opt"><input type="radio" name="gbMethod" value="${v}" ${CB.gMethod === v ? "checked" : ""}><span>${esc(x.label)}</span></label>`).join("")}</div>`;
   let body = "";
-  if (m.budget) {
+  if (CB.gMethod === "manual") {
+    body = `<div class="cb-abil">${AB.map(a => `<label class="lbl">${AB_FULL[a]}<input type="number" min="3" max="20" data-gbman="${a}" value="${base[a]}"></label>`).join("")}</div>
+      <p class="hint">Type each score from 3 to 20, before background increases: for scores your DM rolled or set.</p>`;
+  } else if (m.budget) {
     const spent = GP.pointBuyCost(base);
     body = `<div class="cb-abil">${AB.map(a => `<label class="lbl">${AB_FULL[a]}<input type="number" min="8" max="15" data-gbpb="${a}" value="${base[a]}"></label>`).join("")}</div>
       <p class="hint">Points spent: <span class="cb-count ${spent > m.budget ? "over" : ""}" data-gbspent>${spent} / ${m.budget}</span>. Scores 8 to 15 before background increases; 14 costs 7 and 15 costs 9.</p>`;
@@ -227,8 +232,8 @@ function gbBodyTraining() {
   const rule = { "higher": `the higher of ${nA} and ${nB}`, "higher-plus-one": `the higher of ${nA} and ${nB}, plus one`, "combined": `${nA} + ${nB}` }[GP.GESTALT_VARIANTS[CB.variant].classSkills];
   const saveHTML = o.combined
     ? `<p>${saves.map(a => `<span class="tag gold">${AB_NAME[a]}</span>`).join(" ")}</p><p class="hint">Heroic keeps both classes' starting saves.</p>`
-    : o.groups.map((group, i) => `<div class="field"><label>${i ? "From STR, INT or CHA" : "From DEX, CON or WIS"}</label><div class="seg" role="radiogroup" aria-label="${i ? "Strength, Intelligence or Charisma save" : "Dexterity, Constitution or Wisdom save"}">${group.map(a => `<label class="opt"><input type="radio" name="gbSave${i}" value="${a}" ${saves[i] === a ? "checked" : ""}><span>${AB_FULL[a]}</span></label>`).join("")}</div></div>`).join("")
-      + `<p class="hint">Two saves from your classes' starting saves: one from each group (§3.2).</p>`;
+    : o.groups.map((group, i) => `<div class="field"><label>${i ? "From STR, INT or CHA" : "From DEX, CON or WIS"}</label><div class="seg" role="radiogroup" aria-label="${i ? "Strength, Intelligence or Charisma save" : "Dexterity, Constitution or Wisdom save"}">${group.map(a => { const from = [CB.cls, CB.clsB].filter(k => GP.GESTALT_CLASS_SAVES[k]?.includes(a)); return `<label class="opt"><input type="radio" name="gbSave${i}" value="${a}" ${saves[i] === a ? "checked" : ""}><span>${AB_FULL[a]}${from.length ? ` <small>(${esc(from.join(" / "))})</small>` : ""}</span></label>`; }).join("")}</div></div>`).join("")
+      + `<p class="hint">Two saves: one from each group (§3.2). The classes that normally give each save are shown in brackets.</p>`;
   const speciesOptions = (R.skillChoices || []).filter(s => !bgSkills(CB.ed, CB.bg).includes(s));
   return `<div class="sec"><div class="sec-h"><h3>Saving throws</h3></div>${saveHTML}</div>
     <div class="sec"><div class="sec-h"><h3>Class skills</h3></div>
@@ -326,7 +331,7 @@ function gbEdit(c) {
     equip: c.gestaltOptions.startingEquipmentTrack, acBase: b.acBase,
     gExp: (b.expertise || []).reduce((o, e) => ({ ...o, [e.classId]: [...(o[e.classId] || []), e.skill] }), {}),
     hpMethod: b.hp?.method === "rolled" ? "rolled" : "fixed", hpRolls: b.hp?.method === "rolled" ? [...b.hp.rolls] : null, bgGold50: !!b.bgGold50, name: c.name || "", gender: c.gender || "male", align: c.align || "True neutral",
-    bonus: "flex", assignIdx: {}, rolls: null, pool: null, poolMode: "gestalt", pb: { ...ab.base } });
+    bonus: "flex", assignIdx: {}, rolls: null, pool: null, poolMode: "gestalt", pb: { ...ab.base }, gManual: { ...ab.base } });
   const m = GP.ABILITY_METHODS[ab.method];
   if (m.array || ab.method === "rolled") {
     CB.pool = AB.map(a => ab.base[a]);
@@ -390,6 +395,7 @@ function gbChange(t) {
   if (t.name === "gbSave0" || t.name === "gbSave1") { CB.gSaves = [...(CB.gSaves || [])]; CB.gSaves[+t.name.slice(-1)] = t.value; renderCB(); return true; }
   if (t.dataset.gbsub) { CB[gbSubKey(t.dataset.gbsub)] = t.value; renderCB(); return true; }
   if (t.dataset.gblevel !== undefined) { CB.level = clamp(parseInt(t.value) || 1, 1, 20); renderCB(); return true; }
+  if (t.dataset.gbman) { CB.gManual = { ...(CB.gManual || {}), [t.dataset.gbman]: clamp(parseInt(t.value) || 10, 3, 20) }; renderCB(); return true; }
   if (t.dataset.gbpb) { CB.pb[t.dataset.gbpb] = clamp(parseInt(t.value) || 8, 8, 15); renderCB(); return true; }
   if (t.name === "gbHp") { CB.hpMethod = t.value; if (t.value === "fixed") CB.hpRolls = null; renderCB(); return true; }
   if (t.dataset.gbexp) {

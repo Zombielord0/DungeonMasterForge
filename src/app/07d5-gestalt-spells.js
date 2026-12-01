@@ -3,6 +3,8 @@
    Each class keeps its own spell list, cantrips, prepared spells, casting ability, save DC and attack, and its own
    highest spell level. Prepared spells are c.prepared entries tagged with the class that prepared them:
    { n, ed: "2024", l, cls }. A spell prepared by both classes is cast as one class or the other (§7.3). */
+/* the 2024 Artificer's prepared spells and cantrips (the Standard sheet's table, spellLimits) */
+const GB_ARTIFICER_SPELLS = lv => ({ n: [0, 2, 3, 4, 5, 6, 6, 7, 7, 9, 9, 10, 10, 11, 11, 12, 12, 14, 14, 15, 15][lv] || 0, cantrips: 2 + (lv >= 10 ? 1 : 0) + (lv >= 14 ? 1 : 0) });
 const gbOrdinal = l => l === 0 ? "Cantrip" : ["", "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th"][l] + " level";
 
 /* the spellcasting classes, each with its own numbers */
@@ -13,7 +15,7 @@ function gestaltCasting(c) {
     if (!kind || (kind === "third" && t.level < 3)) return null;
     const cast = castOf(t.classId, sub, "2024"), ab = cast[1], third = kind === "third" ? subCaster(t.classId, sub, "2024") : null;
     const allow = third ? { n: THIRD_KNOWN[t.level - 1] || 0, cantrips: third.cantrips + (t.level >= 10 ? 1 : 0) - (third.fixedCantrip ? 1 : 0) }
-      : revisedSpellAllowance(t.classId, t.level) || { n: 0, cantrips: 0 };
+      : t.classId === "Artificer" ? GB_ARTIFICER_SPELLS(t.level) : revisedSpellAllowance(t.classId, t.level) || { n: 0, cantrips: 0 };
     return { cls: t.classId, sub, level: t.level, kind, ab, list: third ? third.list : clsSpellList(t.classId), fixed: third?.fixedCantrip || "",
       cantrips: allow.cantrips, prepared: allow.n, maxLevel: GP.classSpellLevel(kind, t.level), dc: 8 + prof + m[ab], atk: prof + m[ab] };
   }).filter(Boolean);
@@ -122,7 +124,7 @@ function gbGrantedSpells(c) {
   return [...keep(classes.prepared, isClass), ...keep(character.prepared, s => !isClass(s))];
 }
 /* Spellcasting focus by class (2024); a feature's spells use the focus of the class supplying them (§7.4) */
-const GB_FOCUS = { Bard: "a Musical Instrument", Cleric: "a Holy Symbol", Druid: "a Druidic Focus", Paladin: "a Holy Symbol", Ranger: "a Druidic Focus",
+const GB_FOCUS = { Artificer: "Thieves' Tools or Artisan's Tools", Bard: "a Musical Instrument", Cleric: "a Holy Symbol", Druid: "a Druidic Focus", Paladin: "a Holy Symbol", Ranger: "a Druidic Focus",
   Sorcerer: "an Arcane Focus", Warlock: "an Arcane Focus", Wizard: "an Arcane Focus or your spellbook", Fighter: "an Arcane Focus", Rogue: "an Arcane Focus" };
 /* Slot and point recovery features, by the feature row's name; they restore the shared pool up to its maximum (§7.4) */
 const GB_RECOVERY = {

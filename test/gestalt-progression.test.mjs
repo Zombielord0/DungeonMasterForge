@@ -70,7 +70,7 @@ test("invalid and future Gestalt records are rejected without changing the paylo
     ["tracks", c => { c.classTracks[1].id = "A"; }],
     ["exactly one class", c => { c.classTracks[0].classes.push({ classId: "Monk", level: 1 }); }],
     ["supported class", c => { c.classTracks[0].classes[0] = null; }],
-    ["supported class", c => { c.classTracks[0].classes[0].classId = "Artificer"; }],
+    ["supported class", c => { c.classTracks[0].classes[0].classId = "Blood Hunter"; }],
     ["different", c => { c.classTracks[0].classes[0].classId = "Wizard"; }],
     ["match the character level", c => { c.classTracks[1].classes[0].level = 4; }],
     ["subclass", c => { delete c.classTracks[1].classes[0].subclassId; }],

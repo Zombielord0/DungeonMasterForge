@@ -52,12 +52,12 @@ test("§1.1 both classes need their multiclass prerequisites", () => {
 });
 
 test("§3.2 and §16 saving throws by variant", () => {
-  // Fighter (STR, CON) / Wizard (INT, WIS)
-  assert.deepEqual(saveOptions("balanced", "Fighter", "Wizard"), { groups: [["con", "wis"], ["str", "int"]] });
-  assert.deepEqual(saveOptions("restrained", "Wizard", "Fighter"), { groups: [["con", "wis"], ["str", "int"]] });
+  // Fighter (STR, CON) / Wizard (INT, WIS). Restrained and Balanced: any of the three in each group (owner, 2026-12-01).
+  assert.deepEqual(saveOptions("balanced", "Fighter", "Wizard"), { groups: [["dex", "con", "wis"], ["str", "int", "cha"]] });
+  assert.deepEqual(saveOptions("restrained", "Wizard", "Fighter"), { groups: [["dex", "con", "wis"], ["str", "int", "cha"]] });
   assert.deepEqual(saveOptions("heroic", "Fighter", "Wizard"), { combined: ["str", "con", "int", "wis"] });
-  assert.equal(gestaltRecordError(withBuild(c => { c.gestaltBuild.saves = ["con", "wis"]; })).length > 0, true);
-  assert.equal(gestaltRecordError(withBuild(c => { c.gestaltBuild.saves = ["dex", "int"]; })).length > 0, true);
+  assert.equal(gestaltRecordError(withBuild(c => { c.gestaltBuild.saves = ["con", "wis"]; })).length > 0, true, "two from one group");
+  assert.equal(gestaltRecordError(withBuild(c => { c.gestaltBuild.saves = ["dex", "cha"]; })), "", "Dexterity and Charisma, though neither class has them");
   assert.equal(gestaltRecordError(withBuild(c => { c.gestaltVariant = "heroic"; c.gestaltBuild.saves = ["str", "con", "int", "wis"]; })), "");
   assert.match(gestaltRecordError(withBuild(c => { c.gestaltVariant = "heroic"; })), /Heroic/);
 });
@@ -113,4 +113,17 @@ test("rolled dice and method names can't be smuggled in (security review, 2026-1
 
 test("Phase 1 records without a build stay valid", () => {
   assert.equal(gestaltRecordError(fixture), "");
+});
+
+test("owner's requests (2026-12-01): the Artificer, and scores entered by hand", async () => {
+  const { GESTALT_CORE_CLASSES, GESTALT_HIT_DIE, GESTALT_PREREQUISITES, casterKind, classSpellLevel, ABILITY_METHODS } = await import("../src/character-progression.mjs");
+  assert.ok(GESTALT_CORE_CLASSES.includes("Artificer"));
+  assert.equal(GESTALT_HIT_DIE.Artificer, 8);
+  assert.deepEqual(GESTALT_PREREQUISITES.Artificer, [["int"]]);
+  assert.equal(casterKind("Artificer"), "half");
+  assert.equal(classSpellLevel("half", 5), 2, "an Artificer 5 casts up to 2nd level");
+  assert.ok(ABILITY_METHODS.manual);
+  const manual = withBuild(c => { c.gestaltOptions.abilityScoreMethod = "manual"; c.gestaltBuild.abilities.method = "manual"; c.gestaltBuild.abilities.base = { str: 18, dex: 16, con: 14, int: 13, wis: 12, cha: 3 }; });
+  assert.equal(gestaltRecordError(manual), "");
+  assert.match(gestaltRecordError(withBuild(c => { c.gestaltOptions.abilityScoreMethod = "manual"; c.gestaltBuild.abilities.method = "manual"; c.gestaltBuild.abilities.base = { str: 21, dex: 16, con: 14, int: 13, wis: 12, cha: 8 }; })), /3 to 20/);
 });

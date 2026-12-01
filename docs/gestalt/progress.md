@@ -301,7 +301,7 @@ The Forge form in `src/index.html` uses `src/app/07e-generator.js` for quick cre
 | 12.11 | Support homebrew feats. | Pending | – |
 | 12.12 | Support homebrew spellcasting progressions. | Pending | – |
 | 12.13 | Add DM approval for legacy classes and subclasses. | Pending | – |
-| 12.14 | Support approved additional classes, including Artificer. | Pending | – |
+| 12.14 | Support approved additional classes, including Artificer. | In progress | The Artificer is a Gestalt class (owner, 2026-12-01): `test/gestalt-builder.test.mjs`, `npm run test:gestalt-builder` and `npm run test:gestalt-sheet` (an Artificer/Wizard 5). DM approval of additional classes waits for campaign controls (Phase 10) |
 | 12.15 | Add Gestalt rules to the reference compendium. | Pending | – |
 | 12.16 | Flag incomplete or unsupported feature mechanics. | Pending | – |
 

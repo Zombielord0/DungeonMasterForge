@@ -53,6 +53,7 @@ const server = http.createServer((req, res) => {
   await next();
   // 2. classes
   await setNum("[data-gblevel]", 5);
+  check("the Artificer is one of the Gestalt classes (owner, 2026-12-01)", await out('[data-gbcls="Artificer"]').count() === 1);
   await out('[data-gbcls="Fighter"]').click(); await closeRef();
   check("after Class A the builder moves on to choosing Class B", await p.isChecked('input[name=gbPick][value="B"]'));
   check("Class A can't also be Class B", await out('[data-gbcls="Fighter"]').isDisabled());
@@ -71,6 +72,13 @@ const server = http.createServer((req, res) => {
   check("spending more than 32 points is refused", !(await nextOn()) && /36 \/ 32/.test(await out("[data-gbspent]").textContent()), await out("[data-gbspent]").textContent());
   await setNum('[data-gbpb="dex"]', 12);
   check("31 points with STR 15 and INT 15 meets both prerequisites", await nextOn() && (await out(".gb-prereq .ok").count()) === 2);
+  // scores entered by hand (owner, 2026-12-01): 3 to 20 before background increases
+  await p.click('label.opt:has(input[name=gbMethod][value="manual"])');
+  for (const [a, v] of [["str", 18], ["dex", 9], ["con", 16], ["int", 17], ["wis", 3], ["cha", 20]]) await setNum(`[data-gbman="${a}"]`, v);
+  const manual = await p.evaluate(() => gbBase());
+  check("Enter manually: any scores from 3 to 20", JSON.stringify(manual) === JSON.stringify({ str: 18, dex: 9, con: 16, int: 17, wis: 3, cha: 20 }) && await nextOn(), JSON.stringify(manual));
+  await setNum('[data-gbman="str"]', 25);
+  check("…a score above 20 becomes 20", (await p.evaluate(() => gbBase().str)) === 20);
   // the enhanced array, auto-assigned for both classes
   await p.click('label.opt:has(input[name=gbMethod][value="enhanced-array"])');
   await out("[data-gbauto]").click();
@@ -79,7 +87,8 @@ const server = http.createServer((req, res) => {
   await next();
   // 5. training: Balanced saves and skills
   const saveGroups = await p.evaluate(() => [0, 1].map(i => [...document.querySelectorAll(`input[name=gbSave${i}]`)].map(x => x.value)));
-  check("Fighter/Wizard saves: CON or WIS, and STR or INT", JSON.stringify(saveGroups) === '[["con","wis"],["str","int"]]', JSON.stringify(saveGroups));
+  check("Balanced saves: all three in each group (owner, 2026-12-01)", JSON.stringify(saveGroups) === '[["dex","con","wis"],["str","int","cha"]]', JSON.stringify(saveGroups));
+  check("…each shows the classes that normally give it", /Constitution \(Fighter\)/.test(await out('label.opt:has(input[name=gbSave0][value="con"])').textContent()) && /Wisdom \(Wizard\)/.test(await out('label.opt:has(input[name=gbSave0][value="wis"])').textContent()));
   await p.click('label.opt:has(input[name=gbSave0][value="con"])');
   await p.click('label.opt:has(input[name=gbSave1][value="int"])');
   check("Balanced class skills: higher of 2 and 2, plus one = 3", /0 \/ 3/.test(await out(".cb-count").first().textContent()));

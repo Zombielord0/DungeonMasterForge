@@ -17,8 +17,9 @@ export const GESTALT_VARIANTS = Object.freeze({
   }),
 });
 
+// The 12 core classes and the Artificer (owner's request, 2026-12-01; the Forge's 2024 Artificer data).
 const coreClasses = new Set([
-  "Barbarian", "Bard", "Cleric", "Druid", "Fighter", "Monk", "Paladin",
+  "Artificer", "Barbarian", "Bard", "Cleric", "Druid", "Fighter", "Monk", "Paladin",
   "Ranger", "Rogue", "Sorcerer", "Warlock", "Wizard",
 ]);
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -100,17 +101,17 @@ export const GESTALT_CORE_CLASSES = Object.freeze([...coreClasses]);
 export const ABILITIES = Object.freeze(["str", "dex", "con", "int", "wis", "cha"]);
 // §1.1: the normal multiclass prerequisites (13 in each listed ability; inner lists are "or").
 export const GESTALT_PREREQUISITES = Object.freeze({
-  Barbarian: [["str"]], Bard: [["cha"]], Cleric: [["wis"]], Druid: [["wis"]], Fighter: [["str", "dex"]],
+  Artificer: [["int"]], Barbarian: [["str"]], Bard: [["cha"]], Cleric: [["wis"]], Druid: [["wis"]], Fighter: [["str", "dex"]],
   Monk: [["dex"], ["wis"]], Paladin: [["str"], ["cha"]], Ranger: [["dex"], ["wis"]], Rogue: [["dex"]],
   Sorcerer: [["cha"]], Warlock: [["cha"]], Wizard: [["int"]],
 });
 // Starting saving throw proficiencies of the 2024 classes.
 export const GESTALT_CLASS_SAVES = Object.freeze({
-  Barbarian: ["str", "con"], Bard: ["dex", "cha"], Cleric: ["wis", "cha"], Druid: ["int", "wis"],
+  Artificer: ["con", "int"], Barbarian: ["str", "con"], Bard: ["dex", "cha"], Cleric: ["wis", "cha"], Druid: ["int", "wis"],
   Fighter: ["str", "con"], Monk: ["str", "dex"], Paladin: ["wis", "cha"], Ranger: ["str", "dex"],
   Rogue: ["dex", "int"], Sorcerer: ["con", "cha"], Warlock: ["wis", "cha"], Wizard: ["int", "wis"],
 });
-// §3.2: one save from each group, both from the combined starting lists.
+// §3.2: one save from each group (owner, 2026-12-01: any of the three in each group, not only the classes' own).
 export const SAVE_GROUPS = Object.freeze([Object.freeze(["dex", "con", "wis"]), Object.freeze(["str", "int", "cha"])]);
 // §1.3: one shared set of scores.
 export const ABILITY_METHODS = Object.freeze({
@@ -119,6 +120,7 @@ export const ABILITY_METHODS = Object.freeze({
   "point-buy-27": { label: "27-point buy", budget: 27 },
   "point-buy-32": { label: "32-point buy (recommended)", budget: 32 },
   "rolled": { label: "Roll 4d6, drop lowest" },
+  "manual": { label: "Enter manually" },
 });
 const POINT_COST = { 8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 7, 15: 9 };
 export const SKILLS = Object.freeze([
@@ -139,7 +141,7 @@ export const prerequisiteText = classId =>
 export function saveOptions(variant, classA, classB) {
   const combined = [...new Set([...(GESTALT_CLASS_SAVES[classA] || []), ...(GESTALT_CLASS_SAVES[classB] || [])])];
   if (GESTALT_VARIANTS[variant]?.startingSaves === "combined") return { combined: ABILITIES.filter(a => combined.includes(a)) };
-  return { groups: SAVE_GROUPS.map(group => group.filter(a => combined.includes(a))) };
+  return { groups: SAVE_GROUPS.map(group => [...group]) };
 }
 // §3.3 and §16: the number of class skills (not counting background or species skills).
 export function classSkillCount(variant, countA, countB) {
@@ -172,6 +174,7 @@ export function gestaltBuildError(character) {
   if (method.array && !sameValues(values, method.array)) return "Use each array score once.";
   if (method.budget && pointBuyCost(base) > method.budget) return `Spend no more than ${method.budget} points (scores 8 to 15).`;
   if (abilities.method === "rolled" && !values.every(v => v >= 3 && v <= 18)) return "Rolled scores are 3 to 18.";
+  if (abilities.method === "manual" && !values.every(v => v >= 3 && v <= 20)) return "Scores entered by hand are 3 to 20.";
   // Kept dice: six rolls of four d6, whose three highest make the six scores.
   if (abilities.rolls !== undefined) {
     const rolls = abilities.rolls, die = d => Number.isInteger(d) && d >= 1 && d <= 6;
@@ -194,7 +197,7 @@ export function gestaltBuildError(character) {
   if (options.combined) {
     if (!sameValues(saves.map(a => ABILITIES.indexOf(a)), options.combined.map(a => ABILITIES.indexOf(a)))) return "Heroic characters keep both classes' saves.";
   } else if (saves.length !== 2 || !options.groups.every(group => saves.filter(a => group.includes(a)).length === 1)) {
-    return "Choose one save from DEX, CON or WIS and one from STR, INT or CHA, from your classes' saves.";
+    return "Choose one save from DEX, CON or WIS and one from STR, INT or CHA.";
   }
   const skills = build.skills;
   if (!Array.isArray(skills) || new Set(skills).size !== skills.length || !skills.every(s => SKILLS.includes(s))) {
@@ -231,7 +234,7 @@ export function gestaltBuildError(character) {
 export const proficiencyBonus = level => 2 + Math.floor((Math.max(1, Math.min(20, level)) - 1) / 4);
 // §2 table: Hit Die and fixed hit points by class.
 export const GESTALT_HIT_DIE = Object.freeze({
-  Barbarian: 12, Fighter: 10, Paladin: 10, Ranger: 10, Bard: 8, Cleric: 8, Druid: 8, Monk: 8, Rogue: 8, Warlock: 8,
+  Barbarian: 12, Fighter: 10, Paladin: 10, Ranger: 10, Artificer: 8, Bard: 8, Cleric: 8, Druid: 8, Monk: 8, Rogue: 8, Warlock: 8,
   Sorcerer: 6, Wizard: 6,
 });
 export const fixedHitPoints = die => die / 2 + 1;
@@ -245,6 +248,7 @@ export function baseHitPoints(die, level, conMod, rolls) {
 }
 // §3.1 and §3.3: starting training of the 2024 classes, combined; duplicates give nothing extra.
 export const GESTALT_TRAINING = Object.freeze({
+  Artificer: { armor: ["Light", "Medium", "Shields"], weapons: ["Simple"], tools: ["Thieves' tools", "Tinker's tools", "One artisan's tool of your choice"] },
   Barbarian: { armor: ["Light", "Medium", "Shields"], weapons: ["Simple", "Martial"], tools: [] },
   Bard: { armor: ["Light"], weapons: ["Simple"], tools: ["Three musical instruments of your choice"] },
   Cleric: { armor: ["Light", "Medium", "Shields"], weapons: ["Simple"], tools: [] },
@@ -348,7 +352,8 @@ export const FULL_CASTER_SLOTS = Object.freeze([null, [2], [3], [4, 2], [4, 3], 
   [4, 3, 3, 3, 3, 2, 1, 1, 1], [4, 3, 3, 3, 3, 2, 2, 1, 1]]);
 // §7.1: Full (Bard, Cleric, Druid, Sorcerer, Wizard), Half (Paladin, Ranger), One-third (Eldritch Knight, Arcane Trickster),
 // Pact (Warlock, a separate pool).
-const CASTER_KIND = { Bard: "full", Cleric: "full", Druid: "full", Sorcerer: "full", Wizard: "full", Paladin: "half", Ranger: "half", Warlock: "pact" };
+/* the Artificer is a half caster that rounds up from level 1, as 2024's Paladin and Ranger do */
+const CASTER_KIND = { Artificer: "half", Bard: "full", Cleric: "full", Druid: "full", Sorcerer: "full", Wizard: "full", Paladin: "half", Ranger: "half", Warlock: "pact" };
 const THIRD_CASTER = { Fighter: "Eldritch Knight", Rogue: "Arcane Trickster" };
 export function casterKind(classId, subclassName) {
   if (CASTER_KIND[classId]) return CASTER_KIND[classId];

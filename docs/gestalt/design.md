@@ -20,7 +20,7 @@ Forge Character will offer **Enable Gestalt Rules** for 2024 builds. Standard is
 
 - `rulesVersion: 1` pins the rules interpretation. `gestaltVariant` stores the selected variant.
 - `characterLevel` is the authoritative integer from 1 through 20. If compatibility fields `level` or `totalLevel` are supplied, they must agree. Ordinary `multi` entries are incompatible with the Gestalt record.
-- `classTracks` contains A and B in either stored order. Each track contains one of the 12 core classes at the character level. Class keys match the Forge catalog. Persist a source-qualified `subclassId` at level 3 and above. Validate fulfillment of class prerequisites and resolution of subclass source entries when implementing the builder.
+- `classTracks` contains A and B in either stored order. Each track contains one of the 12 core classes, or the Artificer (owner, 2026-12-01), at the character level. Class keys match the Forge catalog. Persist a source-qualified `subclassId` at level 3 and above. Validate fulfillment of class prerequisites and resolution of subclass source entries when implementing the builder.
 - `classes` is an array within each track to accommodate a future rules version with DM-authorized multiclassing. Version 1 rejects multiple classes per track and any enabled multiclassing option.
 - Other sheet data such as inventory, notes and spent resources travels with the character in the existing JSON payload. Keep ownership, campaign scoping and optimistic version checks in the existing character endpoints. This phase needs no database migration.
 
@@ -143,6 +143,10 @@ Not yet: magic item spells (Phase 9); using slots, casting, Concentration and re
 
 Not yet: magic item abilities (7.12) wait for the inventory (Phase 9).
 
+## The Artificer (2026-12-01, owner's request)
+
+The Artificer joins the Gestalt classes from the Forge's 2024 Artificer data: d8 Hit Die, CON and INT saves, INT 13 to start, light and medium armor, shields, simple weapons, thieves' tools, tinker's tools and one artisan's tool. It is a half caster rounding up from level 1 (as the 2024 Paladin and Ranger), with the Standard sheet's 2024 prepared and cantrip counts (`GB_ARTIFICER_SPELLS`) and its own resources (Tinker's Magic, Flash of Genius, Replicate Magic Item) through `pcResources`. Its features with magic items wait for the inventory (Phase 9).
+
 ## Phase 8 play (part 1)
 
 `src/app/07d8-gestalt-play.js` makes the Resources section playable; the rules are in `src/character-progression.mjs`.
@@ -174,6 +178,8 @@ Review fixes from part 2: an Attack uses Action Surge's extra action first, keep
 
 | Decision | Resolve before implementing |
 |---|---|
+| Saving throws | Decided 2026-12-01 (owner): Restrained and Balanced choose any one of DEX, CON or WIS and any one of STR, INT or CHA, not only the classes' own saves; the builder shows which classes normally give each. |
+| Ability scores | Decided 2026-12-01 (owner): Enter manually (3 to 20 before background increases) joins the standard and enhanced arrays, point buys and rolled scores. |
 | Starting prerequisites | Decided 2026-11-30: checked on the final starting scores, after background increases. Still open: whether a later drop in a score affects an established class. |
 | Heroic | Decided 2026-11-30: class skills add both counts over the combined list, capped by the skills left. Still open: whether eligible spells and recovery can use either standard pool. |
 | Optional track multiclassing | How to record Hit Die history and handle retraining. |
