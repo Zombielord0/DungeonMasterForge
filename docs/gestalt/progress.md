@@ -378,36 +378,36 @@ The Forge form in `src/index.html` uses `src/app/07e-generator.js` for quick cre
 
 | Task | Work | Status | Evidence or blocker |
 |---|---|---|---|
-| 16.1 | Test all core class combinations. | Pending | – |
-| 16.2 | Test levels 1–20. | Pending | – |
-| 16.3 | Test all three Gestalt variants. | Pending | – |
-| 16.4 | Test subclass progression boundaries. | Pending | – |
-| 16.5 | Test class prerequisites. | Pending | – |
-| 16.6 | Test HP and Hit Dice. | Pending | – |
-| 16.7 | Test saves, skills and Expertise. | Pending | – |
-| 16.8 | Test proficiency bonus and cantrip scaling. | Pending | – |
-| 16.9 | Test AC and equipment calculations. | Pending | – |
-| 16.10 | Test Extra Attack and attack replacements. | Pending | – |
-| 16.11 | Test Weapon Mastery. | Pending | – |
-| 16.12 | Test feats and ASI schedules. | Pending | – |
-| 16.13 | Test spell slot progression combinations. | Pending | – |
-| 16.14 | Test class-specific spell preparation. | Pending | – |
-| 16.15 | Test always-prepared and granted spells. | Pending | – |
-| 16.16 | Test independent spellcasting modifiers. | Pending | – |
-| 16.17 | Test Pact Magic restrictions. | Pending | – |
-| 16.18 | Test action economy. | Pending | – |
-| 16.19 | Test Concentration. | Pending | – |
-| 16.20 | Test resource recovery and shared pools. | Pending | – |
-| 16.21 | Test level-up and level-down behavior. | Pending | – |
-| 16.22 | Test homebrew class and item support. | Pending | – |
-| 16.23 | Test character synchronization. | Pending | – |
-| 16.24 | Test campaign isolation and permissions. | Pending | – |
-| 16.25 | Test encounter difficulty calculations. | Pending | – |
-| 16.26 | Test imports, exports and backups. | Pending | – |
-| 16.27 | Test mobile and desktop interfaces. | Pending | – |
-| 16.28 | Regression-test existing 2014 characters. | Pending | – |
-| 16.29 | Regression-test existing 2024 characters. | Pending | – |
-| 16.30 | Regression-test ordinary multiclassing. | Pending | – |
+| 16.1 | Test all core class combinations. | Verified | `test/gestalt-matrix.test.mjs`: all 78 pairs of the 13 classes, both track orders, levels 1–20, three variants (9,360 records); `npm run test:gestalt-matrix`: all 78 pairs as real sheets at 1, 5, 11 and 20 (312 sheets: stats, attacks, casting, slots, no undefined or NaN) |
+| 16.2 | Test levels 1–20. | Verified | `test/gestalt-matrix.test.mjs`: every level 1–20, and levelling 1 → 20 → 1 for every pair |
+| 16.3 | Test all three Gestalt variants. | Verified | `test/gestalt-matrix.test.mjs` and `npm run test:gestalt-matrix`: Restrained, Balanced and Heroic for every pair |
+| 16.4 | Test subclass progression boundaries. | Verified | `test/gestalt-matrix.test.mjs`: no subclass below 3, both needed at 3, added on the way up and removed on the way down; `npm run test:gestalt-level` |
+| 16.5 | Test class prerequisites. | Verified | `test/gestalt-matrix.test.mjs`: each class at 12 fails and at 13 passes, or-groups (Fighter, Monk, Paladin, Ranger); `npm run test:gestalt-builder` |
+| 16.6 | Test HP and Hit Dice. | Verified | `test/gestalt-matrix.test.mjs`: the larger Hit Die for every pair, fixed values at CON −1, 0, +3 for levels 1–20, rolled dice limits; `npm run test:gestalt-matrix`: sheet hit points |
+| 16.7 | Test saves, skills and Expertise. | Verified | `test/gestalt-matrix.test.mjs`: save choices by variant from the classes' own saves, skill counts, Expertise in different skills; `npm run test:gestalt-stats` |
+| 16.8 | Test proficiency bonus and cantrip scaling. | Verified | `test/gestalt-matrix.test.mjs`: proficiency by character level (a Fighter/Wizard 10 is +4); `npm run test:gestalt-matrix`: Fire Bolt 1d10, 2d10, 3d10, 4d10 at levels 1, 5, 11, 17 |
+| 16.9 | Test AC and equipment calculations. | Verified | `npm run test:gestalt-matrix`: AC on 312 sheets; `npm run test:gestalt-gear` (hand-worked AC from armor, shields, Unarmored Defense, protective items) |
+| 16.10 | Test Extra Attack and attack replacements. | Verified | `test/gestalt-matrix.test.mjs`: Extra Attack (2), (3); `npm run test:gestalt-matrix`: the attacks per Attack action on every sheet are the better class's, never the sum; `npm run test:gestalt-turn` (replacing an attack, 4.8) |
+| 16.11 | Test Weapon Mastery. | Verified | `test/gestalt-matrix.test.mjs` and `npm run test:gestalt-matrix`: the greater Weapon Mastery count for every pair and level; `npm run test:gestalt-gear` |
+| 16.12 | Test feats and ASI schedules. | Verified | `test/gestalt-matrix.test.mjs`: feat levels for every pair and variant (one or two at shared levels); `npm run test:gestalt-features` |
+| 16.13 | Test spell slot progression combinations. | Verified | `test/gestalt-matrix.test.mjs`: slots for every pair, level and variant against the 2024 tables; `npm run test:gestalt-matrix`: the sheet's pools equal the rules' |
+| 16.14 | Test class-specific spell preparation. | Verified | `npm run test:gestalt-matrix`: each casting class's own list, DC and attack; `npm run test:gestalt-spells` (the PDF's 9 prepared and 4 cantrips per class) |
+| 16.15 | Test always-prepared and granted spells. | Verified | `npm run test:gestalt-matrix`: Life Domain spells always prepared; `npm run test:gestalt-spells` (species and feat spells) |
+| 16.16 | Test independent spellcasting modifiers. | Verified | `npm run test:gestalt-matrix`: each class's DC and attack use its own ability on all 312 sheets |
+| 16.17 | Test Pact Magic restrictions. | Verified | `test/gestalt-matrix.test.mjs`: Pact Magic always separate, halved in Restrained with Spellcasting, two Pact classes refused (`test/gestalt-homebrew.test.mjs`); `npm run test:gestalt-spells` and `test:gestalt-turn` |
+| 16.18 | Test action economy. | Verified | `test/gestalt-matrix.test.mjs`: one action, Bonus Action, one spell slot a turn, no casting while raging; `npm run test:gestalt-turn` |
+| 16.19 | Test Concentration. | Verified | `test/gestalt-matrix.test.mjs`: one Concentration effect; `npm run test:gestalt-play` and `test:gestalt-fight` |
+| 16.20 | Test resource recovery and shared pools. | Verified | `test/gestalt-matrix.test.mjs`: Short and Long Rest recovery, the shared Channel Divinity pool; `test/gestalt-rest.test.mjs`, `npm run test:gestalt-play` |
+| 16.21 | Test level-up and level-down behavior. | Verified | `test/gestalt-matrix.test.mjs`: every pair 1 → 20 → 1; `npm run test:gestalt-level` |
+| 16.22 | Test homebrew class and item support. | Verified | `npm run test:gestalt-homebrew` (homebrew classes, subclasses, feats, spellcasting) and `npm run test:gestalt-gear` (magic and homebrew items) |
+| 16.23 | Test character synchronization. | Verified | `npm run test:gestalt-foundation`: offline save and reload, signed-in save and reload, the DM sees the player's sheet |
+| 16.24 | Test campaign isolation and permissions. | Verified | `npm test` API tests: the campaign's Gestalt rules on every save, approval by stored id, homebrew class rules matched to the DM's, players can't write the rules |
+| 16.25 | Test encounter difficulty calculations. | Verified | `test/gestalt-encounter.test.mjs` and `npm run test:gestalt-encounter` |
+| 16.26 | Test imports, exports and backups. | Verified | `npm run test:gestalt-transfer` (export, import, round trip) and `npm run test:gestalt-matrix` (a backup carries a Gestalt character whole) |
+| 16.27 | Test mobile and desktop interfaces. | Verified | `npm run test:gestalt-matrix` (phone and desktop), `npm run test:gestalt-sheet` (phone and tablet), `npm run test:gestalt-builder` (desktop and phone) |
+| 16.28 | Regression-test existing 2014 characters. | Verified | `npm run test:gestalt-matrix`: Standard 2014 characters of every class at 1, 5 and 20 (no Gestalt fields, level, proficiency, level-up, sheet); `npm run test:sheet` |
+| 16.29 | Regression-test existing 2024 characters. | Verified | `npm run test:gestalt-matrix`: the same for 2024 characters; `test/gestalt-matrix.test.mjs` |
+| 16.30 | Regression-test ordinary multiclassing. | Verified | `npm run test:gestalt-matrix`: a Fighter 3 / Wizard 2 is level 5 with +3; `test/gestalt-matrix.test.mjs`: multiclass records are untouched by the Gestalt rules |
 
 ## Phase 17 — Integration, review and production release
 
