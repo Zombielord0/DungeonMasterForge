@@ -19,6 +19,11 @@ const server = http.createServer((req, res) => {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block" });
     await ctx.addInitScript(() => localStorage.setItem("dmforge.offline", "1"));
     const p = await ctx.newPage(), errs = []; p.on("pageerror", e => errs.push(e.message));
+    const openSetup = async () => {
+      if (size !== "phone") return;
+      await p.getByRole("tab", { name: "More", exact: true }).click();
+      await p.locator('details[data-table-details="setup"]:not([open]) > summary').click();
+    };
     await p.goto(`http://localhost:${server.address().port}/#roster`); await p.waitForFunction(() => typeof generateCharacter === "function");
     // a Paladin 8 stuck on an old homebrew copy an earlier import made ("OathBreaker", no real features)
     const before = await p.evaluate(() => {
@@ -31,6 +36,7 @@ const server = http.createServer((req, res) => {
 
     const btn = p.locator('#rosterMain [data-subchange="pc-subchange"]');
     check(`${size}: the sheet offers Change next to the subclass`, await btn.count() === 1 && /Change/.test(await btn.first().innerText()));
+    await openSetup();
     // Cancel changes nothing
     await btn.first().click(); await p.locator("#lvModal.open").waitFor();
     const listed = await p.evaluate(() => [...document.querySelectorAll("#lvModal [data-lvsub]")].map(b => b.dataset.lvsub));
@@ -56,6 +62,7 @@ const server = http.createServer((req, res) => {
     const zook = require("fs").readFileSync(require("path").join(__dirname, "fixtures", "companion-zook.json"), "utf8");
     const imp = await p.evaluate(txt => { const D = compImport(JSON.parse(txt), "2014"); const { c } = importBuild(D); c.id = "pc-zook"; c.hbPending = D.homebrew; PCS.roster.unshift(c); RC.id = c.id; pcPersist(); hbPendSync(); renderRosterTab();
       return { sub: c.subclass, scores: JSON.stringify(Object.keys(c.scores).sort().map(k => [k, c.scores[k]])) }; }, zook);
+    await openSetup();
     await p.locator('#rosterMain [data-subchange="pc-zook"]').first().click(); await p.locator("#lvModal.open").waitFor();
     await p.click('#lvModal [data-lvsub="Hunter"]'); await p.click("#lvModal [data-lvyes]"); await p.waitForTimeout(300);
     const imp2 = await p.evaluate(() => { const c = pcById("pc-zook"); return { sub: c.subclass, scores: JSON.stringify(Object.keys(c.scores).sort().map(k => [k, c.scores[k]])), feats: c.feats.map(f => f.f) }; });

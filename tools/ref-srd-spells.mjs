@@ -51,7 +51,7 @@ export function validateSrdSpellLinks(manifest,refs,core) {
  const seen=new Set(),out=[];
  for(const e of manifest.entries) {
   const existing=e.mode==="existing";
-  if(e.ed!=="2014"||e.src!=="phb-2014"||(existing ? e.name!==e.target || e.archiveSourceKey!=="SRD 5.1|2014|Spell|"+e.target : e.mode!==undefined || typeof e.stableId!=="string" || !e.stableId.startsWith("cmp:")))fail("unsupported edition, source or link identity");
+  if(e.ed!=="2014"||e.src!=="phb-2014"||(existing ? e.name.toLowerCase()!==e.target.toLowerCase() || e.archiveSourceKey!=="SRD 5.1|2014|Spell|"+e.target : e.mode!==undefined || typeof e.stableId!=="string" || !e.stableId.startsWith("cmp:")))fail("unsupported edition, source or link identity");
   const id=JSON.stringify([e.name,e.src,e.ed]);if(seen.has(id))fail("duplicate link");seen.add(id);
   const ref=refs.filter(r=>r.kind==="Spell"&&r.name===e.name&&r.src===e.src&&(r.ed||"2014")===e.ed);
   const target=core[e.ed].filter(s=>s.n===e.target&&!s.src&&!s.ref);

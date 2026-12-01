@@ -25,6 +25,15 @@ function applyCoreSkillChoices(c){
     if(s.glamourGranted){s.p=false;s.x=false;delete s.glamourGranted;}
     if(s.archerGranted){s.p=false;s.x=false;delete s.archerGranted;}
     if(s.xgeTrainingGranted){s.p=false;s.x=false;delete s.xgeTrainingGranted;}
+    if(s.decadentGranted){s.p=false;s.x=false;delete s.decadentGranted;}
+    if(s.humanSkilledGranted){s.p=false;s.x=false;delete s.humanSkilledGranted;}
+    if(s.repeatSkilledGranted){s.p=false;s.x=false;delete s.repeatSkilledGranted;}
+    if(s.generalFeatExpert){s.x=false;delete s.generalFeatExpert;}
+    if(s.generalFeatProf){s.p=false;s.x=false;delete s.generalFeatProf;}
+    if(s.tomeChoiceGranted){s.p=false;s.x=false;delete s.tomeChoiceGranted;}
+    if(s.efotaVersatilityGranted){s.p=false;s.x=false;delete s.efotaVersatilityGranted;}
+    if(s.gearAcumenExpert){s.x=false;delete s.gearAcumenExpert;}
+    if(s.gearAcumenGranted){s.p=false;s.x=false;delete s.gearAcumenGranted;}
   }
   if(characterSubclassLevel(c,"Bard","College of Lore")>=3){const options=new Set(CHOICES["Lore Bonus Proficiencies"].opts(c).map(x=>x[0]));for(const name of [...new Set(choiceOf(c,"Lore Bonus Proficiencies"))].filter(n=>options.has(n)).slice(0,3)){const s=c.skills.find(x=>x.s===name);if(s&&!s.p){s.p=true;s.loreGranted=true;}}}
   const skills=c.skills||[],choose=(name,flag)=>{const s=skills.find(x=>x.s===name);if(s&&!s.p){s.p=true;s[flag]=true;}};
@@ -51,6 +60,22 @@ function applyCoreSkillChoices(c){
     if(revisedArcaneArcher(c))for(const skill of ["Arcana","Nature"])choose(skill,"archerGranted");
     for(const skill of [...new Set(choiceOf(c,"Arcane Archer Skill"))].filter(name=>opts.some(([id])=>id===name)).slice(0,max))choose(skill,"archerGranted");
   }
+  if(isLegacyGith(c,"Githyanki")){
+    const selected=choiceOf(c,"Decadent Mastery proficiency")[0];
+    if(ALL_SKILLS.includes(selected))choose(selected,"decadentGranted");
+  }
+  for(const [key] of TOME_SKILL_CHOICES){
+    const rule=CHOICES[key],allowed=new Set(rule.opts(c).map(([id])=>id));
+    for(const skill of [...new Set(choiceOf(c,key))].filter(id=>allowed.has(id)).slice(0,rule.n(c)))choose(skill,"tomeChoiceGranted");
+  }
+  if(azerothSpecies(c,"haranir"))for(const skill of ["Nature","Survival"])choose(skill,"tomeChoiceGranted");
+  if(revisedEberronSpecies(c,"kalashtar")&&ALL_SKILLS.includes(c.efotaDreamSkill))choose(c.efotaDreamSkill,"tomeChoiceGranted");
+  if(revisedEberronSpecies(c,"khoravar")&&ALL_SKILLS.includes(c.efotaVersatility))choose(c.efotaVersatility,"efotaVersatilityGranted");
+  for(const skill of gearAcumenValues(c))if(ALL_SKILLS.includes(skill))choose(skill,"gearAcumenGranted");
+  if(tomeLineage(c,"gearforged","Human Chassis")){
+    const selected=gearAcumenExpertise(c),s=skills.find(x=>x.s===selected&&x.p&&!x.x);
+    if(s){s.x=true;s.gearAcumenExpert=true;}
+  }
   if(edOf(c)!=="2024")return;
   const apply=(key,flag,attr,cls,level,eligible)=>{
     if((cls==="Wizard"?classFeatureLevel(c,cls):clsLv(c,cls))<level)return;
@@ -58,7 +83,26 @@ function applyCoreSkillChoices(c){
     if(s){s[attr]=true;s[flag]=true;}
   };
   apply("Primal Knowledge","primalGranted","p","Barbarian",3,s=>!s.p&&CLASS_DATA.Barbarian.skills[0].includes(s.s));
+  for(const skill of humanSkilledValues(c))if(ALL_SKILLS.includes(skill))choose(skill,"humanSkilledGranted");
+  for(const g of repeatFeatEntries(c,"Skilled"))for(const skill of repeatSkilledValues(c,g))if(ALL_SKILLS.includes(skill))choose(skill,"repeatSkilledGranted");
   apply("Scholar","scholarGranted","x","Wizard",2,s=>s.p&&!s.x&&["Arcana","History","Investigation","Medicine","Nature","Religion"].includes(s.s));
+  applyGeneralSkillFeats(c);
+}
+function applyGeneralSkillFeats(c){
+  if(edOf(c)!=="2024")return;
+  const skills=c.skills||[];
+  const chosen=(key)=>{const rule=CHOICES[key],id=choiceOf(c,key)[0];return rule.n(c)&&rule.opts(c).some(([x])=>x===id)?skills.find(s=>s.s===id):null;};
+  const trained=chosen("Feat: Skill Expert");
+  if(trained&&!trained.p){trained.p=true;trained.generalFeatProf="Skill Expert";}
+  for(const name of ["Keen Mind","Observant"]){
+    const s=chosen("Feat: "+name);if(!s)continue;
+    if(!s.p){s.p=true;s.generalFeatProf=name;}else if(!s.x){s.x=true;s.generalFeatExpert=name;}
+  }
+  const expert=chosen("Skill Expert expertise");if(expert&&expert.p&&!expert.x){expert.x=true;expert.generalFeatExpert="Skill Expert";}
+  if(featTaken(c,"Boon of Skill")){
+    for(const s of skills)if(!s.p){s.p=true;s.generalFeatProf="Boon of Skill";}
+    const selected=chosen("Feat: Boon of Skill");if(selected&&!selected.x){selected.x=true;selected.generalFeatExpert="Boon of Skill";}
+  }
 }
 function pcRecompute(c) {
   artificerInfusionCleanup(c);
@@ -67,6 +111,11 @@ function pcRecompute(c) {
   syncRuneKnight(c);
   syncDragonbornBreath(c);
   syncSpeciesForm(c);
+  if(revisedRavenloftSpecies(c,"reborn")||c.rthwEnduranceGranted)syncRebornEndurance(c);
+  if(azerothSpecies(c,"draenei")||c.wowEredarGranted){
+    syncEredarResistance(c);
+    if(Array.isArray(c.prepared))syncGrantedSpells(c);
+  }
   if(c.active?.["Symbiotic Entity"]&&!sporesActive(c))endSymbioticEntity(c);
   if(c.active?.["Fighting Spirit"]&&(c.death?.dead||xgeFighterLevel(c,"Samurai")<3))delete c.active["Fighting Spirit"];
   if(c.samuraiDeathTurn&&(c.death?.dead||xgeFighterLevel(c,"Samurai")<18))endSamuraiDeathTurn(c);
@@ -77,7 +126,7 @@ function pcRecompute(c) {
   applyCoreSkillChoices(c);
   const courtierBonus=xgeFighterLevel(c,"Samurai")>=7?m.wis:0;
   c.skills.forEach(s => s.v = m[s.ab] + (s.x ? c.prof * 2 : s.p ? c.prof : jack ? Math.floor(c.prof / 2) : 0) + athleteBonus(SB, s, c.prof) + orderCheckBonus(c,s.s) + (s.ab==="cha"&&characterSubclassLevel(c,"Ranger","Fey Wanderer")>=3?Math.max(1,m.wis):0) + (s.s==="Persuasion"?courtierBonus:0));
-  const per = c.skills.find(s => s.s === "Perception"); c.passive = 10 + (per ? per.v : m.wis);
+  const per = c.skills.find(s => s.s === "Perception"); c.passive = 10 + (per ? per.v : m.wis) + (edOf(c)==="2014"&&featTaken(c,"Observant")?5:0);
   const C = CLASS_DATA[c.cls];
   if (c.kitMoved) c.attacks = pcAttacks(c);
   else if (C) {
@@ -97,8 +146,10 @@ function pcRecompute(c) {
 }
 function pcLevelTo(c, lv) {
   if (CharacterProgression.isGestalt(c)) throw new Error("Gestalt advancement is unavailable.");
+  if(Array.isArray(c.bonusFeats)&&!humanSpeciesFeatEligible(edOf(c),c.race,c.sub))
+    c.bonusFeats=c.bonusFeats.filter(b=>b?.source!=="humanSpecies");
   const n = generateCharacter({ seed: c.seed || c.id, name: c.name, race: c.race, ed: edOf(c), sub: c.sub || (c.race === "Dragonborn" && c.ancestry) || "none", ancestry: c.ancestry || undefined, cls: c.cls, bg: c.bg, level: lv, subclass: c.subclass || "none", asiPicks: c.asiPicks || undefined, bonusFeats: c.bonusFeats || undefined, bgAsiLegacy: c.bgAsiLegacy || undefined, ...pcKeep(c), method: c.method || "array", bonus: c.bonus || "flex", custom: c.customData || undefined });
-  ["level", "base", "scores", "mods", "rolls", "prof", "saves", "skills", "hp", "ac", "acSrc", "speed", "init", "passive", "attacks", "spell", "feats", "extras", "hd", "traits", "initBonus", "atkBonus", "hbSig", "res", "imm", "vul", "cimm", "sadv", "subHp", "subSpd", "subSaveGrants", "samuraiSaveGrant", "hbAc", "hbSpeed", "skilled", "expertOrder", "speciesSkill", "totalLevel", "mcSkills", "hdList", "subclassPrints"].forEach(k => c[k] = n[k]);
+  ["level", "base", "scores", "mods", "rolls", "prof", "saves", "skills", "hp", "ac", "acSrc", "speed", "init", "passive", "attacks", "spell", "feats", "extras", "hd", "traits", "initBonus", "atkBonus", "hbSig", "res", "imm", "vul", "cimm", "sadv", "subHp", "subSpd", "subSaveGrants", "samuraiSaveGrant", "hbAc", "hbSpeed", "skilled", "expertOrder", "speciesSkill", "speciesBonusSkill", "halfElfSkillChoices", "totalLevel", "mcSkills", "hdList", "subclassPrints", "speciesSize"].forEach(k => c[k] = n[k]);
   c.hpCur = n.hp;
   if (Array.isArray(c.prepared)) syncGrantedSpells(c);
   if (c.kitMoved) { c.attacks = pcAttacks(c); pcACApply(c); }
@@ -115,7 +166,7 @@ function eqGear(ed, name) {
   const alias = { "shield wooden": "shield", "bolt": "bolt crossbow", "knive small":"knife small", "knife small":"knife small" };
   const ks2 = eqKey(k.split(" ").map(eqSing2).join(" "));
   // Equivalent gear only. Never silently choose an arbitrary focus or equate a unique trinket.
-  const equivalent = {"pen":["Ink pen"],"costume":["Costume","Clothes, costume"],"clothes common dark":["Common Clothes","Clothes, common"],"hooded iron lantern wrought":["Lantern, hooded"]};
+  const equivalent = {"pen":["Ink pen"],"costume":["Costume","Clothes, costume"],"clothes common dark":["Common Clothes","Clothes, common"],"hooded iron lantern wrought":["Lantern, hooded"],"half plate":["Half Plate Armor","Half-Plate Armor"]};
   return L.find(x => eqKey(x.n) === k) || (equivalent[k]||[]).map(n=>L.find(x=>eqKey(x.n)===eqKey(n))).find(Boolean) || L.find(x => eqKey(x.n) === ks) || L.find(x => eqKey(x.n) === ks2) || L.find(x => eqKey(x.n.split(/\s+/).map(eqSing).join(" ")) === ks)
     || (alias[ks] ? L.find(x => [alias[ks], eqSing(alias[ks])].includes(eqKey(x.n.split(/\s+/).map(eqSing).join(" ")))) : null) || null;
 }
@@ -149,6 +200,7 @@ function pcInvUpgrade(c) {
 function eqWeaponOf(i, ed) {
   itLoad();
   const ref = inventoryCatalogItem(i, ed);
+  if (inventoryIsStaff(ref)) return inventoryStaffIsWeapon(ref) ? eqGear(ed, "Quarterstaff") : null;
   const W = IT.data[ed === "2014" ? "2014" : "2024"].filter(eqIsWeapon);
   const forms = x => { const n = x.n.toLowerCase(), m = n.match(/^(.+), (.+)$/); return m ? [n, `${m[2]} ${m[1]}`] : [n]; };
   const hits = t => { t = String(t || "").toLowerCase(); return W.filter(x => forms(x).some(f => new RegExp(`\\b${f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`).test(t))); };
@@ -159,13 +211,20 @@ function eqWeaponOf(i, ed) {
   if (eqIsWeapon(ref)) return ref;
   { const L = hits(i.note); if (L.length) return best(L); }
   if (ref && ref.type) { const L = hits(ref.type); if (L.length === 1) return L[0]; }
+  // Older imports sometimes kept the name of a staff but omitted its gear type.
+  if ((!ref || ref.kind === "custom") && /(?:^staff of\b|\bstaff$)/i.test(String(ref?.n || i.n || "").trim()) && inventoryStaffIsWeapon(ref)) return eqGear(ed, "Quarterstaff");
   return null;
 }
 /* subclasses that give martial weapon proficiency (2014 Tempest and War Domains, the College of Valor) (owner's Tempest cleric, 2026-11-26) */
 const SUB_MARTIAL = [["Tempest Domain", 1], ["War Domain", 1], ["College of Valor", 3]];
 function eqProficient(c, w) {
+  if(!w||typeof w.cat!=="string"||typeof w.n!=="string")return false;
   if (CharacterProgression.isGestalt(c)) return gbWeaponProficient(c, w); /* both classes combined (07d4) */
   if (/^Simple/.test(w.cat) || w.cat === "Arcane Foci") return true;
+  const name=w.n.toLowerCase()==="crossbow, hand"?"hand crossbow":w.n.toLowerCase();
+  if(speciesWeaponTraining(c).some(weapon=>weapon.toLowerCase()===name))return true;
+  if(edOf(c)==="2024"&&/Martial/.test(w.cat)&&featTaken(c,"Martial Weapon Training"))return true;
+  if(edOf(c)==="2014"&&legacyWeaponMasterValues(c).some(n=>eqKey(n)===eqKey(w.n)))return true;
   if(/Martial/.test(w.cat)&&(revisedOrder(c,"Cleric")==="Protector"||revisedOrder(c,"Druid")==="Warden"))return true;
   if(/Martial/.test(w.cat)&&battleSmithLevel(c)>=3)return true;
   if (/Martial/.test(w.cat) && [{ cls: c.cls, lv: c.level, subclass: c.subclass }, ...(c.multi || [])].some(x => x && SUB_MARTIAL.some(([s, lv]) => s === x.subclass && (+x.lv || 0) >= lv))) return true;
@@ -192,7 +251,11 @@ function eqAttack(c, i, w) {
   const two = (dmgTxt.match(/two-handed (\d+d\d+)/) || [])[1];
   const chosenType=choiceOf(c,"Pact Weapon Damage")[0],type=pact&&edOf(c)==="2024"&&["Necrotic","Psychic","Radiant"].includes(chosenType)?chosenType.toLowerCase():dm[2];
   const magicArrow=["Shortbow","Longbow"].includes(w.n)&&xgeFighterLevel(c,"Arcane Archer")>=7;
-  return { name: i.n, iid: i.id, hit, type, pact, two, ab, prof, magic, needsAtt, mastery:activeMastery(c,w), melee: !ranged, twoH: /Two-Handed/.test(props), thrown: /Thrown/.test(props), mod, die: dm[1],
+  const heavy=/\bHeavy\b/i.test(props);
+  const penalty=heavy&&(edOf(c)==="2014"?["Tiny","Small"].includes(characterSpeciesSize(c)) : +(c.scores[ranged?"dex":"str"]||0)<13);
+  const itemDamage = inventoryEffectActive(i, ref) ? customItemCombat(ref).extraDamage : "";
+  return { name: i.n, iid: i.id, hit, type, pact, two, ab, prof, magic, needsAtt, itemDamage, weaponName:w.n, abilityMod:m[ab], light:/\bLight\b/i.test(props), crossbow:/^(Hand|Light|Heavy) Crossbow$/i.test(w.n), heavy, reach:/\bReach\b/i.test(props), finesse:/\bFinesse\b/i.test(props),
+    ...(penalty?{weaponDisadvantage:edOf(c)==="2014"?"Heavy weapon on a Small or Tiny creature":`Heavy weapon requires ${ranged?"DEX":"STR"} 13`}:{}), mastery:activeMastery(c,w), melee: !ranged, twoH: /Two-Handed/.test(props), thrown: /Thrown/.test(props), mod, die: dm[1],
     ...(magicArrow?{altNote:"Magic Arrow can overcome resistance and immunity to nonmagical attacks and damage"}:{}) };
 }
 /* ---- fighting styles, armor training, protective items and spell effects ---- */
@@ -221,13 +284,14 @@ function armorTraining(c) {
   const sub = c.subclass || "", f = n => (c.feats || []).some(x => x.f.replace(/ \(.*$/, "") === "Feat: " + n);
   if (ed === "2014" && ["Life Domain", "Nature Domain", "Tempest Domain", "War Domain"].includes(sub) && c.level >= 1) T.add("heavy");
   if (sub === "College of Valor" && c.level >= 3) { T.add("medium"); T.add("shield"); }
-  if ((c.traits || []).includes("Dwarven Armor Training")) { T.add("light"); T.add("medium"); }
+  if ((c.traits || []).includes("Dwarven Armor Training")||isLegacyGith(c,"Githyanki")||tomeLineage(c,"gearforged","Dwarf Chassis")) { T.add("light"); T.add("medium"); }
+  if(tomeLineage(c,"drow","Delver"))T.add("light");
   (c.multi || []).forEach(x => (MC_ARMOR[baseClassOf(x.cls)] || "").split(" ").filter(Boolean).forEach(k => T.add(k)));
   if(revisedOrder(c,"Cleric")==="Protector")T.add("heavy");
   if(revisedOrder(c,"Druid")==="Warden")T.add("medium");
-  if (f("Lightly Armored")) T.add("light");
-  if (f("Moderately Armored")) { T.add("light"); T.add("medium"); T.add("shield"); }
-  if (f("Heavily Armored")) { T.add("light"); T.add("medium"); T.add("heavy"); }
+  if (f("Lightly Armored")) {T.add("light");if(ed==="2024")T.add("shield");}
+  if (f("Moderately Armored")) {T.add("medium");if(ed==="2014")T.add("shield");}
+  if (f("Heavily Armored")) T.add("heavy");
   return T;
 }
 const armorKind = a => a.cat === "Shield" ? "shield" : a.cat.split(" ")[0].toLowerCase();
@@ -236,7 +300,15 @@ const PROT_ITEMS = [["ring of protection", 1, 1, false], ["cloak of protection",
 function protItems(c, armored) {
   const out = [];
   (c.inv || []).filter(i => i.eq && (+i.qty || 0) > 0).forEach(i => {
-    if(itemRulesIncomplete(inventoryCatalogItem(i,edOf(c))))return;
+    const ref = inventoryCatalogItem(i, edOf(c));
+    if (itemRulesIncomplete(ref)) return;
+    if (ref?.kind === "custom") {
+      const { armorBonus = 0, saveBonus = 0 } = customItemCombat(ref);
+      if (!armorBonus && !saveBonus) return;
+      const active = inventoryEffectActive(i, ref);
+      out.push({ i, custom: true, ac: active ? armorBonus : 0, save: active ? saveBonus : 0, why: active ? "" : "attune to use" });
+      return;
+    }
     const t = i.n.toLowerCase(), P = PROT_ITEMS.find(([k]) => t.includes(k)); if (!P) return;
     const [, ac, save, noArmor] = P, needs = /ioun|ring|cloak|bracers/.test(t) && !i.attuned;
     out.push({ i, ac: needs || (noArmor && armored) ? 0 : ac, save: needs ? 0 : save, why: needs ? "attune to use" : noArmor && armored ? "only without armor or shield" : "" });
@@ -247,10 +319,12 @@ const itemSaveBonus = c => protItems(c, false).reduce((s, p) => s + p.save, 0);
 /* ---- armor class from equipped armor and shields ---- */
 const ARMOR_MAGIC = { "dwarven plate": 2, "dragon scale mail": 1, "elven chain": 1 };
 // the standard armor (or shield) an inventory item is: its Items-tab entry, else armor named in its name, notes or magic type
-function eqArmorOf(i, ed) {
+function eqArmorOf(i, ed, ref = inventoryCatalogItem(i, ed)) {
   itLoad();
-  const ref = inventoryCatalogItem(i, ed);
-  const choices = inventoryArmorChoices(ref, ed);
+  const legacyArmor = customItemArmorHeading(ref);
+  if (ref?.kind === "custom" && ref.cat && !/(^| )Armor$|^Shield$/.test(ref.cat) && !legacyArmor) return null;
+  const catalogChoices = inventoryArmorChoices(ref, ed);
+  const choices = catalogChoices.length || !legacyArmor ? catalogChoices : inventoryArmorChoices({ type: legacyArmor }, ed);
   const L = choices.length ? choices : IT.data[ed].filter(eqIsArmor);
   const forms = x => { const n = x.n.toLowerCase(); return [n, n.replace(/ armor$/, "")]; };
   const hits = t => { t = String(t || "").toLowerCase(); return L.filter(x => forms(x).some(f => new RegExp(`\\b${f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(t))); };
@@ -270,10 +344,24 @@ function eqArmorBonus(i, ed) {
   const t = (i.n + " " + (i.note || "")).toLowerCase(), named = inventoryEnhancement(i, ref, "armor");
   return named || Object.entries(ARMOR_MAGIC).reduce((v, [k, b]) => t.includes(k) ? b : v, 0);
 }
+function mediumArmorMasterFormula(c,armor,formula){
+  if(armor&&formula?.dex&&formula.cap===2&&armorKind(armor)==="medium"&&+c.scores.dex>=16&&featTaken(c,"Medium Armor Master"))return {...formula,cap:3};
+  return formula;
+}
 function pcAC(c) {
   const ed = edOf(c), m = c.mods, eq = (c.inv || []).filter(i => i.eq && (+i.qty || 0) > 0);
-  const worn = eq.map(i => ({ i, a: eqArmorOf(i, ed) })).filter(x => x.a);
-  const val = x => { const t = (x.a.st.find(([k]) => k === "Armor Class") || [])[1] || "", mm = t.match(/^\+?(\d+)(\s*\+\s*Dex modifier)?(\s*\(max 2\))?/); if (!mm) return 0; return +mm[1] + (mm[2] ? (mm[3] ? Math.min(m.dex, 2) : m.dex) : 0) + eqArmorBonus(x.i, ed) + artificerInfusionBonus(c,x.i,"armor"); };
+  const equipped = eq.map(i => {
+    const ref = inventoryCatalogItem(i, ed);
+    const baseAC = inventoryEffectActive(i, ref) ? customItemCombat(ref).baseAC : null;
+    return { i, a: eqArmorOf(i, ed, ref), baseAC };
+  });
+  const worn = equipped.filter(x => x.a);
+  const val = x => {
+    const raw = x.a.st.find(([key]) => key === "Armor Class")?.[1];
+    let formula = x.baseAC || itemArmorClassFormula(String(raw || "").replace(/^\+/, ""));
+    formula=mediumArmorMasterFormula(c,x.a,formula);
+    return formula ? itemArmorClassValue(formula, m.dex) + eqArmorBonus(x.i, ed) + artificerInfusionBonus(c, x.i, "armor") : 0;
+  };
   const body = worn.filter(x => x.a.cat !== "Shield").sort((a, b) => val(b) - val(a))[0], shield = worn.filter(x => x.a.cat === "Shield").sort((a, b) => val(b) - val(a))[0];
   const parts = [], warn = [], fx = c.fx || {}, T = armorTraining(c), F = pcFx(c);
   let ac, speedPen = 0, stealthDis = false, untrained = false;
@@ -281,13 +369,16 @@ function pcAC(c) {
     ac = val(body); parts.push(`${body.i.n} ${ac}`);
     if (!T.has(armorKind(body.a))) { untrained = true; warn.push(`not trained in ${armorKind(body.a)} armor: disadvantage on STR and DEX checks, saves and attacks, and no spellcasting`); }
     const req = +((body.a.st.find(([k]) => k === "Strength") || [])[1] || 0);
-    if (req && (+c.scores.str || 0) < req && c.race !== "Dwarf") { speedPen = 10; warn.push(`STR ${c.scores.str} is below ${body.a.n}'s ${req}: speed −10 ft`); }
-    if ((body.a.st.find(([k]) => k === "Stealth") || [])[1] === "Disadvantage") stealthDis = true;
+    if (req && (+c.scores.str || 0) < req && !(edOf(c)==="2014"&&c.race==="Dwarf")) { speedPen = 10; warn.push(`STR ${c.scores.str} is below ${body.a.n}'s ${req}: speed −10 ft`); }
+    if ((body.a.st.find(([k]) => k === "Stealth") || [])[1] === "Disadvantage") stealthDis = !(ed==="2014"&&armorKind(body.a)==="medium"&&featTaken(c,"Medium Armor Master"));
     if (hasStyle(c, "Defense")) { ac += 1; parts.push("Defense +1"); }
   }
   else {
     const opts = [[10 + m.dex, "No armor (10 + DEX)"]];
     if (fx.mageArmor) opts.push([13 + m.dex, "Mage Armor (13 + DEX)"]);
+    for (const { i, a, baseAC } of equipped) {
+      if (!a && baseAC) opts.push([itemArmorClassValue(baseAC, m.dex), `${i.n} (${itemArmorClassText(baseAC)})`]);
+    }
     if (characterSubclassLevel(c,"Bard","College of Dance")>=3 && !shield) opts.push([10 + m.dex + m.cha, "Dazzling Footwork (10 + DEX + CHA)"]);
     F.acUnarm.forEach(o => opts.push(o));
     // 2014 multiclassing retains only the first acquired Unarmored Defense.
@@ -303,7 +394,13 @@ function pcAC(c) {
     const sv = val(shield); ac += sv; parts.push(`${shield.i.n} +${sv}`);
     if (!T.has("shield")) { untrained = true; warn.push("not trained with shields: disadvantage on STR and DEX checks, saves and attacks, and no spellcasting"); }
   }
-  protItems(c, !!(body || shield)).forEach(p => { if (p.ac) { ac += p.ac; parts.push(`${p.i.n} +${p.ac}`); } else if (p.why) warn.push(`${p.i.n}: ${p.why}`); });
+  protItems(c, !!(body || shield)).forEach(p => {
+    if (p.custom && worn.some(x => x.i === p.i)) return;
+    if (p.ac) { ac += p.ac; parts.push(`${p.i.n} +${p.ac}`); }
+    else if (p.why) warn.push(`${p.i.n}: ${p.why}`);
+  });
+  if(revisedEberronSpecies(c,"warforged")){ac+=1;parts.push("Integrated Protection +1");}
+  if(wowLineage(c,"tauren")==="Taunka"){ac+=1;parts.push("Taunka +1");}
   if (+c.hbAc) { ac += +c.hbAc; parts.push(`homebrew ${sgn(+c.hbAc)}`); }
   if (+c.acBonus) { ac += +c.acBonus; parts.push(`Other ${sgn(+c.acBonus)}`); } /* the player's own extra AC (Other AC bonus on the sheet; imported from a file's misc AC) */
   if (fx.shieldOfFaith) { ac += 2; parts.push("Shield of Faith +2"); }
@@ -325,7 +422,7 @@ const unarmoredMove = lv => lv >= 18 ? 30 : lv >= 14 ? 25 : lv >= 10 ? 20 : lv >
 function pcLoad(c) {
   const items = (c.inv || []).reduce((t, i) => t + (+i.w || 0) * (+i.qty || 0), 0), coins = Object.values(c.coins || {}).reduce((t, n) => t + (+n || 0), 0) / 50;
   const str = +c.scores.str || 10, big = ((c.traits || []).includes("Powerful Build") ? 2 : 1)*(speciesFormActive(c,"Large Form")?2:1);
-  return { lb: Math.round((items + coins) * 10) / 10, cap: str * 15 * big, enc: str * 5 * big, heavy: str * 10 * big, variant: !!c.varEnc && edOf(c) === "2014" };
+  return { lb: Math.round((items + coins) * 10) / 10, cap: str * (tomeLineage(c,"minotaur","Bhain Kwai")?20:15) * big, enc: str * 5 * big, heavy: str * 10 * big, variant: !!c.varEnc && edOf(c) === "2014" };
 }
 function pcSpeed(c, A) {
   A = A || pcAC(c);
@@ -354,7 +451,8 @@ function pcSpeed(c, A) {
   if (+c.hbSpeed) add("homebrew", +c.hbSpeed);
   if (featTaken(c, "Mobile")) add("Mobile", 10);
   if (featTaken(c, "Speedy")) add("Speedy", 10);
-  if (featTaken(c, "Boon of Speed")) add("Boon of Speed", 30);
+  if(revisedDragonmarkDefinition(c,"Mark of Passage"))add("Courier's Speed",5);
+  if (ed==="2024"&&featTaken(c, "Boon of Speed")) add("Boon of Speed", 30);
   add("Aura of Alacrity", subBonusOf(c).speed);
   if (A.speedPen) add("heavy armor without the Strength", -A.speedPen);
   if (fx.longstrider) add("Longstrider", 10);
@@ -374,12 +472,31 @@ function pcSpeed(c, A) {
   const mv = v => v === "speed" ? sp : v === "2speed" ? 2 * sp : v;
   const fly = Math.max(fx.fly ? 60 : 0, F.fly != null ? mv(F.fly) || 0 : 0);
   if (fly) other.push(`Fly ${fly} ft`);
-  if (F.climb != null || roving) other.push(`Climb ${Math.max(roving?sp:0,F.climb!=null?mv(F.climb):0)} ft`);
+  const spider=revisedRavenloftSpecies(c,"dhampir");
+  const athlete=ed==="2024"&&featTaken(c,"Athlete");
+  if (F.climb != null || roving || spider || athlete) other.push(`Climb ${stop?0:Math.max(roving||spider||athlete?sp:0,F.climb!=null?mv(F.climb):0)} ft`);
+  if(featTaken(c,"Athlete"))other.push("Athlete: stand from Prone for 5 ft; running jumps need 5 ft of prior movement"+(ed==="2014"?"; climbing costs no extra movement":""));
+  if(ed==="2024"&&featTaken(c,"Speedy"))other.push("Speedy: Dash removes extra Difficult Terrain costs for the rest of your turn; incoming Opportunity Attacks have disadvantage");
+  if(spider&&totalLv(c)>=3)other.push("Spider Climb: hands-free movement on walls and ceilings");
   const depths=hasChoice(c,"Eldritch Invocations","depths");
-  if (F.swim != null || roving || depths) other.push(`Swim ${Math.max(roving||depths?sp:0,F.swim!=null?mv(F.swim):0)} ft`);
+  const seaDruid=characterSubclassLevel(c,"Druid","Circle of the Sea")>=6;
+  if (R.swim || F.swim != null || roving || depths || seaDruid)
+    other.push(`Swim ${stop?0:Math.max(roving||depths||seaDruid?sp:0,mv(F.swim)||0,mv(R.swim)||0)} ft`);
+  if(speciesBreathesAirWater(c))other.push("Breathe air and water (species)");
+  if (ed === "2014" && (c.race === ELEMENTAL_EVIL_GENASI||isMultiverseGenasi(c))) {
+    if (c.sub === "Air Genasi" && !c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key))) other.push("Hold your breath indefinitely (Unending Breath)");
+    if (c.sub === "Earth Genasi") other.push(c.race===ELEMENTAL_EVIL_GENASI?"Earth or stone difficult terrain costs no extra movement (Earth Walk)":"Walking across difficult terrain on ground or a floor costs no extra movement (Earth Walk)");
+  }
+  if(halflingPassThrough(c,"Gargantuan"))other.push("Halfling Nimbleness: move through larger creatures' spaces; apply normal movement costs and do not end in an occupied space");
+  if(tomeSpeciesTrait(c,"alseid","Quadruped"))other.push("Quadruped: ladders and stairs are difficult terrain; squeeze through humanoid-sized access openings");
+  if(tomeSpeciesTrait(c,"alseid","Woodfriend"))other.push("Woodfriend: in forests, leave no tracks and know true north");
+  if(tomeSpeciesTrait(c,"erina","Digger"))other.push("Burrow "+(stop?0:20)+" ft (earth and sand only; not mud, ice or rock)");
+  if(tomeSpeciesTrait(c,"darakhul","Undead Vitality")||tomeSpeciesTrait(c,"gearforged","Construct Vitality"))other.push("No breathing required (species)");
+  if(tomeSpeciesTrait(c,"minotaur","Labyrinth Sense"))other.push("Labyrinth Sense: retrace a previously traveled path without a check");
+  if(tomeLineage(c,"minotaur","Bhain Kwai"))other.push("Wetland Dweller: no extra movement cost in mud or water up to waist depth");
+  if(tomeLineage(c,"minotaur","Boghaid"))other.push("Highlander and Wooly: high-altitude adaptation and protection against cold weather");
   if(depths)other.push("Breathe underwater (Gift of the Depths)");
   if (ed === "2024" && characterSubclassLevel(c,"Rogue","Thief")>=3) other.push(`Climb ${sp} ft`);
-  if (characterSubclassLevel(c,"Druid","Circle of the Sea")>=6) other.push(`Swim ${sp} ft`);
   if (has("Unarmored Movement") && clsLv(c, "Monk") >= 9 && !A.bodyKind && !A.shieldOn) other.push("Run up walls and across liquids on your turn");
   return { speed: sp, src: parts.join(" + "), other };
 }
@@ -404,7 +521,7 @@ function pcACApply(c) {
   if (!c.kitMoved) return;
   const A = pcAC(c);
   if (c.acManual === undefined) { // characters saved before this: their AC counts as hand-set only if it matches none of the generated values
-    const gen = [A.ac, CLASS_DATA[c.cls] ? CLASS_DATA[c.cls].ac(c.mods)[0] : null, c.cls === "Sorcerer" ? 13 + c.mods.dex : null, (subBonusOf(c).ac || [])[0]];
+    const gen = [A.ac, c.acAuto, CLASS_DATA[c.cls] ? CLASS_DATA[c.cls].ac(c.mods)[0] : null, c.cls === "Sorcerer" ? 13 + c.mods.dex : null, (subBonusOf(c).ac || [])[0]];
     c.acManual = c.ac !== "" && c.ac !== undefined && !gen.includes(+c.ac);
   }
   c.acAuto = A.ac; c.acAutoSrc = A.src; c.acWarn = A.warn; c.acStealthDis = A.stealthDis; c.armorUntrained = A.untrained;
@@ -423,6 +540,42 @@ function rcACLine(c) {
     : `<p class="hint" style="margin:10px 0 0">Armor class <b>${c.acAuto}</b>: ${esc(c.acAutoSrc)}.</p>`);
 }
 const ATK_F = { strMelee: a => a.melee && a.ab === "str", strWeapon: a=>a.ab==="str"&&(a.iid||a.unarmed), weapon: a => !!a.iid, meleeWeapon:a=>!!a.iid&&a.melee, melee: a => !!a.melee, ranged: a => !a.melee, unarmed: a => !!a.unarmed, all: () => true };
+function revisedPolearmEligible(c,a){
+  return edOf(c)==="2024"&&featTaken(c,"Polearm Master")&&!!a.iid&&a.melee&&!a.poleStrike&&(["spear","quarterstaff"].includes(String(a.weaponName).toLowerCase())||a.heavy&&a.reach);
+}
+function revisedHeavyMasteryEligible(c,a){
+  return edOf(c)==="2024"&&featTaken(c,"Great Weapon Master")&&!!a.iid&&a.heavy&&!a.poleStrike&&!a.unarmed&&!a.beast&&!a.save;
+}
+function revisedPoleStrike(c,a){
+  if(!revisedPolearmEligible(c,a))return null;
+  const modifier=a.mod+(a.dmgB||0)+(a.duel||0);
+  return {...a,name:a.name+" · Pole Strike",poleStrike:true,heavy:false,reach:a.reach,die:"1d4",type:"bludgeoning",dmg:"1d4"+(modifier?sgn(modifier):""),tags:(a.tags||[]).filter(t=>!t.startsWith("Mastery:")),alt:"Bonus Action only after a qualifying Attack-action attack; confirm timing and weapon in hand."};
+}
+function revisedDualWieldAttack(c,a,weapons,kind){
+  if(edOf(c)!=="2024"||!a.iid||a.poleStrike||a.extraAttack||!a.die||!Number.isFinite(a.abilityMod))return null;
+  const trigger=weapons.some(b=>b.iid&&b.iid!==a.iid&&b.light&&!b.poleStrike&&!b.extraAttack);
+  if(!trigger)return null;
+  const dual=kind==="dual"&&featTaken(c,"Dual Wielder")&&a.melee&&!a.twoH;
+  const cross=kind==="crossbow"&&featTaken(c,"Crossbow Expert")&&a.crossbow&&a.light;
+  if(!dual&&!cross)return null;
+  // Remove only the positive ability modifier, not enchantment or other independent flat damage.
+  const omit=dual&&!hasStyle(c,"Two-Weapon Fighting")?Math.max(0,a.abilityMod):0;
+  const mod=a.mod+(a.dmgB||0)+(a.duel||0)-omit;
+  return {...a,name:a.name+(dual?" · Dual Wielder":" · Light extra attack"),extraAttack:kind,heavy:false,dmg:/^\d*d\d+$/.test(a.die)?a.die+(mod?sgn(mod):""):String(Math.max(0,+a.die+mod)),alt:dual?"Confirm a different Light weapon Attack-action attack on your turn and an available Bonus Action.":"Confirm a different Light weapon Attack-action attack and its Light extra attack; apply Nick/Bonus Action timing at the table.",tags:(a.tags||[]).filter(t=>!t.startsWith("Mastery:"))};
+}
+function rangedFeatNotes(c,a){
+  if(edOf(c)!=="2024"||!a.iid)return [];
+  const notes=[];
+  if(featTaken(c,"Sharpshooter")){notes.push("Sharpshooter: ranged weapon attacks ignore Half and Three-Quarters Cover");if(!a.melee)notes.push("no long-range or nearby-enemy disadvantage");}
+  if(featTaken(c,"Crossbow Expert")&&a.crossbow)notes.push("Crossbow Expert: ignore Loading, load without a free hand, and ignore nearby-enemy disadvantage");
+  return notes;
+}
+function unarmedStyleDie(c,attacks){
+  return attacks.some(a=>a.iid&&!a.unarmed)||generalFeatShieldHeld(c)?6:8;
+}
+function greatWeaponStyleEligible(c,a){
+  return hasStyle(c,"Great Weapon Fighting")&&!!a.iid&&a.melee&&a.twoH&&!a.poleStrike&&!a.extraAttack;
+}
 function pcAttacks(c) {
   const ed = edOf(c), out = [], SB = subBonusOf(c), m = c.mods, F = pcFx(c);
   if (F.form) {
@@ -440,19 +593,44 @@ function pcAttacks(c) {
     out.push({name:"Arcane Propulsion gauntlet",iid:propulsion.id,hit:m[ab]+c.prof,die:"1d8",mod:m[ab],type:"force",prof:true,melee:true,thrown:true,ab,altNote:"Requires an empty hand. Thrown 20/60 ft, returns after the attack."});
   }
   if (c.cls === "Monk") { const wm = Math.max(m.str, m.dex); out.push({ name: "Unarmed strike", hit: wm + c.prof, die: "1d" + maDie(c), mod: wm, type: "bludgeoning", prof: true, melee: true, unarmed: true, ab: m.dex > m.str ? "dex" : "str" }); }
-  else if (!out.length) out.push({ name: "Unarmed strike", hit: m.str + c.prof, die: "", mod: 1 + m.str, type: "bludgeoning", prof: true, melee: true, unarmed: true, ab: "str" });
+  else if (!out.length||revisedRavenloftSpecies(c,"lupin")||featTaken(c,"Tavern Brawler")||hasStyle(c,"Unarmed Fighting")) out.push({ name: "Unarmed strike", hit: m.str + c.prof, die: "", mod: 1 + m.str, type: "bludgeoning", prof: true, melee: true, unarmed: true, ab: "str" });
+  if(featTaken(c,"Tavern Brawler")){
+    const strike=out.find(a=>a.unarmed&&a.name==="Unarmed strike");
+    if(strike){
+      // Preserve a larger Martial Arts die and the attack's existing ability modifier.
+      if(!strike.die){strike.die="1d4";strike.mod=m.str;}
+      if(ed==="2024")strike.tavernBrawlerReroll=true;
+    }
+  }
+  if(hasStyle(c,"Unarmed Fighting")){
+    const strike=out.find(a=>a.unarmed&&a.name==="Unarmed strike"),die=unarmedStyleDie(c,out);
+    if(strike&&(!strike.die||+(strike.die.match(/d(\d+)/)?.[1]||0)<die)){strike.die="1d"+die;strike.mod=m.str;strike.hit=m.str+c.prof;strike.ab="str";}
+  }
+  if(revisedRavenloftSpecies(c,"lupin"))for(const strike of out.filter(x=>x.unarmed)){strike.type="slashing";strike.altNote="Feral Pounce: once per turn on an Attack-action hit, damage and Shove.";}
+  if(featTaken(c,"Tavern Brawler"))for(const strike of out.filter(a=>a.unarmed&&a.name==="Unarmed strike")){
+    const note=ed==="2024"?"Tavern Brawler: reroll damage dice showing 1 once; on an Attack-action hit, optionally push the target 5 ft once per turn.":"Tavern Brawler: after hitting on your turn, you may attempt a grapple as a bonus action.";
+    strike.altNote=[strike.altNote,note].filter(Boolean).join(" ");
+  }
+  if(revisedRavenloftSpecies(c,"dhampir")){
+    const ab=c.cls==="Monk"&&m.dex>m.str?"dex":"str";
+    out.push({name:"Vampiric Bite",hit:m[ab]+c.prof,die:"1d4",mod:m.con,type:"piercing",prof:true,melee:true,unarmed:true,ab,altNote:"Unarmed Strike damage option; Constitution replaces the normal damage modifier. Empowerment requires actual piercing damage to a creature other than a Construct or Undead."});
+  }
+  if(azerothSpecies(c,"tauren"))out.push({name:"Tauren Horns",hit:m.str+c.prof,die:"1d6",mod:m.str,type:"piercing",prof:true,melee:true,unarmed:true,ab:"str",altNote:"Alternative damage option for an Unarmed Strike."});
+  const natural=tomeNaturalStrike(c);
+  if(natural)out.push(natural);
   if (characterSubclassLevel(c,"Rogue","Soulknife")>=3) {
     const bm = Math.max(m.str, m.dex), ab = m.dex > m.str ? "dex" : "str";
     out.push({ name: "Psychic Blade", hit: bm + c.prof, die: "1d6", mod: bm, type: "psychic", altNote: "thrown 60 ft"+(ed==="2024"?"; Vex; opportunity attack eligible":""), prof: true, melee: true, ab });
     out.push({ name: "Psychic Blade (bonus action)", hit: bm + c.prof, die: "1d4", mod: bm, type: "psychic", prof: true, melee: true, ab });
   }
   F.attacks.forEach(a => out.push({ prof: true, ...a }));
-  out.forEach(a => { a.tags = []; a.extra = []; a.dmgB = 0; if (+c.atkBonus && (a.iid || a.unarmed)) { a.hit += +c.atkBonus; a.tags.push(`homebrew ${sgn(+c.atkBonus)}`); } });
+  out.forEach(a => { a.tags = []; a.extra = a.itemDamage ? [a.itemDamage] : []; a.dmgB = 0; if (+c.atkBonus && (a.iid || a.unarmed)) { a.hit += +c.atkBonus; a.tags.push(`homebrew ${sgn(+c.atkBonus)}`); } });
+  out.forEach(a=>{if(a.weaponDisadvantage)a.tags.push(`disadvantage (${a.weaponDisadvantage})`);});
   out.forEach(a=>{if(a.mastery)a.tags.push("Mastery: "+a.mastery+(classFeatureLevel(c,"Fighter")>=9?" (Tactical Master: Push, Sap or Slow may replace)":""));});
   if (SB.crit < 20) out.forEach(a => { if (a.iid || a.unarmed) a.crit = SB.crit; });
   // fighting styles
   const melee = out.filter(a => a.iid && a.melee);
-  if (hasStyle(c, "Dueling") && melee.length === 1 && !melee[0].twoH) { melee[0].duel = 2; melee[0].tags.push("Dueling +2"); }
+  if (hasStyle(c, "Dueling") && melee.length === 1 && out.filter(a=>a.iid).length===1 && !melee[0].twoH) { melee[0].duel = 2; melee[0].tags.push("Dueling +2"); }
   if (hasStyle(c, "Archery")) out.filter(a => a.iid && !a.melee).forEach(a => { a.hit += 2; a.tags.push("Archery +2"); });
   if (hasStyle(c, "Thrown Weapon Fighting")) out.filter(a => a.thrown).forEach(a => { a.thrownB = 2; a.tags.push("Thrown Weapon Fighting +2"); });
   if (hasChoice(c, "Hunter's Prey", "colossus")) out.filter(a => a.iid).forEach(a => a.extra.push("1d8 vs wounded, once per turn"));
@@ -481,6 +659,14 @@ function pcAttacks(c) {
     if (a.altNote) alts.push(a.altNote);
     a.alt = alts.join(", ");
   });
+  for(const a of out.slice()){
+    const notes=rangedFeatNotes(c,a);if(notes.length)a.alt=[a.alt,...notes].filter(Boolean).join(", ");
+    if(revisedHeavyMasteryEligible(c,a))a.alt=[a.alt,"Heavy Weapon Mastery: +"+c.prof+" damage on a confirmed Attack-action hit on your turn"].filter(Boolean).join(", ");
+    const pole=revisedPoleStrike(c,a);if(pole)out.push(pole);
+  }
+  const ordinary=out.filter(a=>a.iid&&!a.poleStrike&&!a.extraAttack);
+  for(const a of ordinary)for(const kind of ["dual","crossbow"]){const extra=revisedDualWieldAttack(c,a,ordinary,kind);if(extra)out.push(extra);}
+  const coldBlade=coldFireBladeAttack(c);if(coldBlade)out.push(coldBlade);
   return out;
 }
-const atkLine = a => `<b>${esc(a.name)}</b>: ${a.save ? esc(a.save) : `${sgn(a.hit)} to hit`}, ${esc(a.dmg)}${a.type ? " " + esc(a.type) : ""} damage${(a.extra || []).length ? ` + ${a.extra.map(esc).join(" + ")}` : ""}${a.alt ? ` <span class="muted">(${esc(a.alt)})</span>` : ""}${(a.tags || []).map(t => ` <span class="tag">${esc(t)}</span>`).join("")}${a.crit ? ` <span class="tag">crit ${a.crit}–20</span>` : ""}${a.armorDis ? ` <span class="tag">disadvantage: armor</span>` : ""}${a.prof === false ? ` <span class="tag">not proficient</span>` : ""}${a.needsAtt ? ` <span class="tag">attune for +${a.magic}</span>` : ""}`;
+const atkLine = a => `<b>${esc(a.name)}</b>: ${a.save ? esc(a.save) : `${esc(sgn(a.hit))} to hit`}, ${esc(a.dmg)}${a.type ? " " + esc(a.type) : ""} damage${(a.extra || []).length ? ` + ${a.extra.map(esc).join(" + ")}` : ""}${a.alt ? ` <span class="muted">(${esc(a.alt)})</span>` : ""}${(a.tags || []).map(t => ` <span class="tag">${esc(t)}</span>`).join("")}${a.crit ? ` <span class="tag">crit ${esc(a.crit)}–20</span>` : ""}${a.armorDis ? ` <span class="tag">disadvantage: armor</span>` : ""}${a.prof === false ? ` <span class="tag">not proficient</span>` : ""}${a.needsAtt ? ` <span class="tag">${a.magic ? `attune for +${esc(a.magic)}` : "magic requires attunement"}</span>` : ""}`;

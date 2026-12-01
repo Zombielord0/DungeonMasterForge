@@ -115,7 +115,7 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   // 2. a feat picked earlier counts for a later feat's "requires feat" prerequisite
   await open({ ...fp(8), id: "fp8", gestaltBuild: { ...fp(8).gestaltBuild, feats: [{ level: 4, slot: 0, feat: "Athlete", abilities: { str: 1 } }] } });
   const prereq = await p.evaluate(() => {
-    const F = ["Test Feat", "", "", "Needs Athlete.", "g", false, "test-book", [{ feat: ["athlete|test"] }]];
+    const F = ["Test Feat", "", "", "Needs Athlete.", "g", false, "test-book", [{ feat: ["athlete"] }]];
     return featBlock(F, gestaltView(currentPC), gestaltStats(currentPC).scores, 8);
   });
   check("a feat picked at 4 meets a later feat's prerequisite", prereq === "", prereq);

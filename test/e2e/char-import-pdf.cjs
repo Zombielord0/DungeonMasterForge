@@ -8,7 +8,11 @@ module.exports = async (p, { URL, check, FIX }) => {
     const bytes = Uint8Array.from(atob(b64), ch => ch.charCodeAt(0));
     const F = await pdfFields(bytes.buffer), D = pdfImport(F, "2014"); if (D.error) return { error: D.error };
     const { c, report } = importBuild(D);
-    return { report, homebrew: D.homebrew, c: { name: c.name, cls: c.cls, level: c.level, race: c.race, sub: c.sub, bg: c.bg, align: c.align, scores: c.scores, saves: c.saves, skills: c.skills.filter(s => s.p).map(s => s.s), prepared: c.prepared, hp: c.hp, hpCur: c.hpCur, ac: c.ac, coins: c.coins, inv: c.inv.map(i => [i.n, i.qty]), langs: c.langs, toolsChosen: c.toolsChosen, look: c.look, notes: c.notes, trait: c.trait } };
+    const meteorField = Object.keys(F.fields).find(key => /Melf/.test(F.fields[key]));
+    const thirdLevel = meteorField && pdfImport({
+      ...F, fields: { ...F.fields, [meteorField]: "Emberglass Cascade" }
+    }, "2014").homebrew.find(spell => spell.name === "Emberglass Cascade");
+    return { report, thirdLevel, homebrew: D.homebrew, c: { name: c.name, cls: c.cls, level: c.level, race: c.race, sub: c.sub, bg: c.bg, align: c.align, scores: c.scores, saves: c.saves, skills: c.skills.filter(s => s.p).map(s => s.s), prepared: c.prepared, hp: c.hp, hpCur: c.hpCur, ac: c.ac, coins: c.coins, inv: c.inv.map(i => [i.n, i.qty]), langs: c.langs, toolsChosen: c.toolsChosen, look: c.look, notes: c.notes, trait: c.trait } };
   }, b64);
   check("a fillable PDF reads without error", !r.error, r.error);
   if (r.error) return;
@@ -19,12 +23,17 @@ module.exports = async (p, { URL, check, FIX }) => {
   const prep = c.prepared.map(s => s.n);
   check("PDF: hand-typed spell names match the built-ins", ["Fire Bolt", "Mage Hand", "Detect Magic", "Magic Missile", "Protection from Evil and Good", "Mirror Image", "Haste"].every(n => prep.includes(n)), prep.join(", "));
   check("PDF: a spell named after its wizard matches the free rules' name", prep.includes("Floating Disk") && !r.homebrew.some(x => /Tenser/.test(x.name)), prep.join(", "));
+  check("PDF: an imported spell alias saves the canonical printing key",
+    c.prepared.find(s => s.n === "Floating Disk")?.catalogKey === JSON.stringify(["srd", "Floating Disk", null, 1]),
+    JSON.stringify(c.prepared.find(s => s.n === "Floating Disk")));
   check("PDF: fuzzy matches are listed", r.report.matched.some(t => /Firebolt → Fire Bolt/.test(t)) && r.report.matched.some(t => /Magic Missle → Magic Missile/.test(t)), JSON.stringify(r.report.matched));
   const bs = r.homebrew.find(x => x.kind === "spell" && x.name === "Bone Shard"), mm = r.homebrew.find(x => x.kind === "spell" && /Melf/.test(x.name));
   check("PDF: an unknown spell becomes a name-only homebrew spell at its line's level", bs && bs.l === 2 && bs.desc === "" && prep.includes("Bone Shard"), JSON.stringify(bs));
-  /* Melf's Minute Meteors is a book reference spell since 2026-11-23 (owner's choice), so it matches instead of becoming homebrew */
-  const mmRef = c.prepared.find(s => /Melf/.test(s.n));
-  check("PDF: a spell in the 3rd-level column gets level 3 (a book reference spell now)", !mm && mmRef && mmRef.l === 3, JSON.stringify([mm, mmRef]));
+  check("PDF: an incomplete book spell is flagged for review without preparing it or creating homebrew",
+    !mm && !prep.some(n => /Melf/.test(n)) && r.report.dropped.some(line => /Melf.*complete rules required.*saved in notes/i.test(line)) &&
+    /Spell to review: Melf.*\(2014 rules, level 3\)/.test(c.notes),
+    JSON.stringify({ mm, prep, dropped: r.report.dropped, notes: c.notes }));
+  check("PDF: a custom spell in the same third-level column retains level 3", r.thirdLevel?.l === 3, JSON.stringify(r.thirdLevel));
   check("PDF: the first line under level 2 is a level 2 spell", c.prepared.find(s => s.n === "Mirror Image").l === 2);
   check("PDF: a missing subclass is pointed out", r.report.differ.some(t => /Wizard subclass/.test(t)), JSON.stringify(r.report.differ));
   check("PDF: the portrait isn't imported, and says so", r.report.dropped.some(t => /Portrait not imported/.test(t)));

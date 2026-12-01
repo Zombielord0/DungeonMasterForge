@@ -41,8 +41,26 @@ const ZOOK = fs.readFileSync(path.join(FIX, "companion-zook.json"), "utf8").repl
   check("the species becomes homebrew with its bonus and speed", sp && sp.name === "Mark of Sentinel Human" && JSON.stringify(sp.asi) === '{"str":1,"wis":1}' && sp.speed === 30 && sp.traits.length >= 2, JSON.stringify(sp && [sp.name, sp.asi, sp.speed, sp.traits.map(t => t.n)]));
   check("homebrew entries carry who made them and the rules set", r.homebrew.every(x => x.src === "5e Companion App" && x.ed === "2014" && x.id));
   check("known spells match the built-ins", ["Shield", "Mage Hand", "Faerie Fire", "Web"].every(n => c.prepared.some(s => s.n === n && !r.homebrew.some(x => x.name === n))), JSON.stringify(c.prepared.map(s => s.n)));
+  const printing = await p.evaluate(txt => {
+    const source = JSON.parse(txt);
+    source.spells.push({ name: "shield", level: 1 });
+    const { c: character } = importBuild(compImport(source, "2014"));
+    const original = spellOf("2014", "Shield");
+    const rival = { ...original, src: "fixture", page: 42 };
+    SP.data["2014"].push(rival);
+    try {
+      const restored = pcEnsure(JSON.parse(JSON.stringify(character)));
+      const entry = restored.prepared.find(spell => spell.n === "Shield");
+      const ambiguous = spellMatch("2014", "Shield");
+      return { original: !!entry?.catalogKey && savedSpellRecord(entry) === original,
+        rival: preparedMatchesSpell(entry, rival, "2014"), ambiguous: !!ambiguous,
+        count: restored.prepared.filter(spell => spell.n === "Shield").length };
+    } finally { SP.data["2014"].pop(); }
+  }, ZOOK);
+  check("JSON import retains its exact spell after a same-name printing appears",
+    printing.original && !printing.rival && !printing.ambiguous && printing.count === 1, JSON.stringify(printing));
   const bw = r.homebrew.find(x => x.kind === "spell" && x.name === "Glimmershell Aegis");
-  check("a spell the Forge lacks becomes a homebrew spell with its details", bw && bw.l === 0 && /resistance against bludgeoning/i.test(bw.desc) && bw.cp === "VS" && bw.c.includes("Wizard") && c.prepared.some(s => s.n === "Glimmershell Aegis"), JSON.stringify(bw));
+  check("a spell the Forge lacks becomes a homebrew spell with its details", bw && bw.l === 0 && /resistance against bludgeoning/i.test(bw.desc) && bw.cp === "VS" && bw.c.includes("Wizard") && c.prepared.some(s => s.n === "Glimmershell Aegis" && !s.catalogKey), JSON.stringify(bw));
   const inv = n => c.inv.find(i => i.n === n);
   check("armour is matched to the Items list", inv("Scale Mail") && inv("Scale Mail").ref && inv("Scale Mail").qty === 1, JSON.stringify(c.inv.map(i => [i.n, i.qty, !!i.ref])));
   check("counts come across", inv("Shortsword") && inv("Shortsword").qty === 2 && c.inv.some(i => /^Arrows?$/i.test(i.n) && i.qty === 20), JSON.stringify(c.inv.map(i => [i.n, i.qty])));
@@ -161,7 +179,7 @@ const ZOOK = fs.readFileSync(path.join(FIX, "companion-zook.json"), "utf8").repl
     const { c } = importBuild(d), inv = d.extras.inv || [], q = n => (inv.find(i => new RegExp(n, "i").test(i.n)) || {}).qty;
     return { name: c.name, cls: c.cls, lv: c.level, sub: c.subclass, multi: (c.multi || []).map(m => m.cls + " " + m.lv).join(), race: c.race, bg: c.bg || "", custom: JSON.stringify(d.report).includes("Custom"),
       scores: AB.map(a => c.scores[a]).join(), skills: c.skills.filter(s => s.p).map(s => s.s), expert: d.opts.keepExpert, prep: d.extras.prepared.map(x => x.n), notes: d.extras.notes, dropped: d.report.dropped.join(" | "),
-      hbSpells: d.homebrew.filter(x => x.kind === "spell").length, gp: d.extras.coins.gp, water: q("holy water"), kegs: q("keg"), styles: d.extras.fightStyles, align: d.extras.align, src: d.src, hbBg: d.homebrew.some(x => x.kind === "background") };
+      printing: c.prepared.find(spell => spell.n === "Cure Wounds")?.catalogKey, hbSpells: d.homebrew.filter(x => x.kind === "spell").length, gp: d.extras.coins.gp, water: q("holy water"), kegs: q("keg"), styles: d.extras.fightStyles, align: d.extras.align, src: d.src, hbBg: d.homebrew.some(x => x.kind === "background") };
   }, FECS);
   check("5e Character Sheet: reads the name, classes and levels", fe.name === "Wren Ashdown" && fe.cls === "Paladin" && fe.lv === 5 && fe.multi === "Bard 2", JSON.stringify(fe));
   check("5e Character Sheet: matches the subclass and species", /Devotion/.test(fe.sub || "") && fe.race === "Tiefling", `${fe.sub} / ${fe.race}`);
@@ -169,6 +187,7 @@ const ZOOK = fs.readFileSync(path.join(FIX, "companion-zook.json"), "utf8").repl
   check("5e Character Sheet: keeps the file's scores", fe.scores === "16,10,14,8,12,16", fe.scores);
   check("5e Character Sheet: skills, and expertise read from the file", ["Athletics", "Performance", "Persuasion"].every(s => (fe.skills || []).includes(s)) && (fe.expert || []).includes("Athletics"), JSON.stringify([fe.skills, fe.expert]));
   check("5e Character Sheet: a misspelled spell is matched", (fe.prep || []).includes("Cure Wounds") && (fe.prep || []).includes("Bless") && !(fe.prep || []).includes("Thunderwave"), JSON.stringify(fe.prep));
+  check("XML import saves the matched spell printing", fe.printing === JSON.stringify(["srd", "Cure Wounds", null, 1]), JSON.stringify(fe.printing));
   check("5e Character Sheet: a non-spell goes to notes and the report, not homebrew", /Plus 1 To Smiting/.test(fe.notes || "") && /Plus 1 To Smiting/.test(fe.dropped || "") && fe.hbSpells === 0, JSON.stringify([fe.dropped, fe.hbSpells]));
   check("5e Character Sheet: coins and counted gear (x5, 3x)", fe.gp === 120 && fe.water === 5 && fe.kegs === 3, JSON.stringify([fe.gp, fe.water, fe.kegs]));
   check("5e Character Sheet: fighting style and alignment", (fe.styles || []).includes("Defense") && fe.align === "Chaotic Good", JSON.stringify([fe.styles, fe.align]));

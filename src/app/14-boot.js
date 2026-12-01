@@ -70,6 +70,7 @@ function mobileNavSync(view) {
   quickLinks.innerHTML = available.map(([key, label]) => link(key, label, true)).join("");
   if (focused) [...quickLinks.children].find(a => a.getAttribute("href") === focused)?.focus({ preventScroll: true });
   mobileMore.classList.toggle("on", !available.some(([key]) => key === view));
+  syncSheetTableNav();
 }
 mobileMore.addEventListener("click", () => sideOpen()); /* More opens the side menu as a panel (2026-11-24) */
 function mobileNavigate(e) {
@@ -99,6 +100,7 @@ function route() {
   let v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : ((window.Portal && Portal.home) || "generate");
   /* Characters and My Characters are one tab (#roster) since 2026-11-19; #character (old links, a player's home) opens it with the forge form */
   if (v === "character") { v = "roster"; if (!PCS.roster.length && !currentPC) forgeOpen(); }
+  if (FIGHT.sheet && v !== "roster") fightClose();
   /* the address says #roster too: refreshes after level-up, dialogs and homebrew changes check location.hash */
   if (v === "roster" && location.hash !== "#roster") history.replaceState(null, "", "#roster");
   const previous = $("section.view.active");
@@ -130,6 +132,10 @@ function route() {
   if (window.sideReady) sideSync(v); /* the side menu (21-sidebar.js) starts after the first route() */
 }
 window.addEventListener("hashchange", route);
+hdrPhone.addEventListener("change", () => {
+  if ($("#view-roster").classList.contains("active") && !$("#rosterMain").hidden) renderRosterMain();
+  else syncSheetTableNav();
+});
 
 /* ======================= Boot ======================= */
 hbLoadLocal(); // the campaign's homebrew replaces this once signed in

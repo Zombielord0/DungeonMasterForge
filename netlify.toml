@@ -20,6 +20,11 @@
   [headers.values]
     Cache-Control = "no-cache"
 
+[[headers]]
+  for = "/forge-version.json"
+  [headers.values]
+    Cache-Control = "no-store"
+
 # The PDF reader (pdf.js) is loaded as a JavaScript module, which browsers only accept with a JavaScript content type.
 [[headers]]
   for = "/vendor/pdfjs/*.mjs"

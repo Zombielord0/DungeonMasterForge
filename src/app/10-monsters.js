@@ -469,9 +469,6 @@ function bestiaryEntry(m) {
   const multi = (m.actions.find(a => a[0] === "Multiattack") || [, ""])[1];
   return { name: m.name, cr: m.cr, stat: [m.ac, m.hp, m.hpDice, m.init, m.speed, (multi ? multi + " " : "") + atk, m.traits.map(t => t[0]).join("; ") || "None", ROLES_G[m.roleKey].tac], text: forgeText(m) };
 }
-function registerBestiary(c) {
-  (c && c.bestiary || []).forEach(b => { MSTAT[b.name] = b.stat; CUSTOM_CR[b.name] = b.cr; });
-}
 (function initForge() {
   const crSel = $("#fgCR");
   crSel.insertAdjacentHTML("beforeend", CR_LIST.map(c => `<option value="${c}">CR ${crLabel(c)}</option>`).join(""));
@@ -497,7 +494,7 @@ function registerBestiary(c) {
       const c = Store.get($("#fgCampaign").value); if (!c) { toast("Create a campaign first (Campaign Tracker)"); return; }
       if (!sourceAllowed(normalizeSourceRules(c.sourceRules), null, true)) { toast("This campaign has homebrew turned off."); return; }
       c.bestiary = c.bestiary || []; const be = bestiaryEntry(forgeCur);
-      c.bestiary = c.bestiary.filter(x => x.name !== be.name); c.bestiary.push(be); registerBestiary(c);
+      c.bestiary = c.bestiary.filter(x => x.name !== be.name); c.bestiary.push(be);
       if (forgeCur.villain) c.npcs.unshift({ id: uid("n"), name: forgeCur.name, role: `Villain · ${forgeCur.villain.archetype}`, attitude: "Hostile", notes: forgeText(forgeCur) });
       Store.save(c); toast(`${forgeCur.name} added to “${c.name}”${forgeCur.villain ? " (NPCs + encounter list)" : " (encounter list)"}`); b.textContent = "✓ Saved"; b.disabled = true;
     }
@@ -524,23 +521,55 @@ const bsFmt = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^\
 const bsSub = m => `${cap1(m.size)} ${m.type}${m.sub ? ` (${m.sub})` : ""}${m.al ? `, ${m.al}` : ""}`;
 function bsName(c, m, ed) {
   // Keep different editions and books when they publish creatures with the same name.
-  const clash = (c.bestiary || []).find(b => b.name === m.n);
-  if (!clash) return m.n;
-  if (clash.ed && clash.ed !== ed) return `${m.n} (${ed})`;
-  return `${m.n} (${m.src ? dmBook(m.src).short : ed === "custom" ? "Homebrew" : "SRD"})`;
+  const clash = campaignCreature(c, m.n);
+  const catalogName = ed === "custom" && ["2014", "2024"].some(key =>
+    dmData("monsterData")[key].some(x => x.n.toLowerCase() === m.n.toLowerCase()));
+  if (!clash && !catalogName) return m.n;
+  const suffix = ed === "custom" ? "Homebrew" : clash?.ed && clash.ed !== ed ? ed : m.src ? dmBook(m.src).short : "SRD";
+  const base = `${m.n} (${suffix})`;
+  let name = base;
+  for (let i = 2; campaignCreature(c, name); i++) name = base + " " + i;
+  return name;
+}
+// UI row IDs are positional; persisted published printing IDs are not.
+const bsPrintingRef = (m, ed) => JSON.stringify([ed, m.src || "", m.n, m.page ?? null]);
+function bsLegacyNameMatches(b, m, ed) {
+  if (b.monsterName) return b.monsterName === m.n;
+  if (b.name === m.n) return true;
+  const suffixes = [ed, m.src ? dmBook(m.src).short : "SRD"].filter(Boolean);
+  return suffixes.some(s => {
+    const alias = `${m.n} (${s})`;
+    return b.name === alias || (b.name?.startsWith(alias + " ") && /^\d+$/.test(b.name.slice(alias.length + 1)));
+  });
+}
+function bsCampaignMatch(b, m, ed) {
+  if (b.ed !== ed || (b.src || "") !== (m.src || "")) return false;
+  if (ed === "custom") return !!m.key && b.srd === m.key;
+  if (b.monsterRef) return b.monsterRef === bsPrintingRef(m, ed);
+  if (!bsLegacyNameMatches(b, m, ed)) return false;
+  return !b.srd || (!!m.id && b.srd === m.id);
+}
+// Resolve a saved printing only if the identity is unambiguous; never substitute a same-name book.
+function bsSavedPrinting(b, pool, ed) {
+  if (b.ed !== ed) return null;
+  const matches = pool.filter(m => (m.src || "") === (b.src || "") &&
+    (b.monsterRef ? bsPrintingRef(m, ed) === b.monsterRef : bsLegacyNameMatches(b, m, ed)));
+  return matches.length === 1 ? matches[0] : null;
 }
 function bsInCamp(m, ed) {
   const c = Store.get($("#bsCamp").value);
-  return !!(c && (c.bestiary || []).some(b => b.srd === (m.key || m.id) || (b.ed === ed && (b.name === m.n || b.name === `${m.n} (${ed})`))));
+  return !!(c?.bestiary?.some(b => bsCampaignMatch(b, m, ed)));
 }
 function bsSbHTML(m, ed) {
   const line = (k, v) => v ? `<div class="sb-l"><b>${k}</b> ${v}</div>` : "";
   const sec = (h, arr, intro = "") => arr && arr.length ? `<h4 class="sb-h">${h}</h4>${intro}${arr.map(([n, t]) => `<p><b><i>${esc(n)}.</i></b> ${bsFmt(t)}</p>`).join("")}` : "";
   const the = "the " + m.n.toLowerCase();
+  const regional = typeof m.regional === "string" ? [["Regional effects", m.regional]] : m.regional;
   const legIntro = ed !== "2024"
     ? `<p>${esc(cap1(the))} can take ${m.legN || 3} legendary actions, choosing from the options below. Only one legendary action option can be used at a time and only at the end of another creature's turn. ${esc(cap1(the))} regains spent legendary actions at the start of its turn.</p>`
     : `<p><b>Legendary action uses:</b> ${m.legN || 3}${m.legLair ? ` (${m.legLair} in its lair)` : ""}. Immediately after another creature's turn, ${esc(the)} can expend a use to take one of the following actions. ${esc(cap1(the))} regains all expended uses at the start of each of its turns.</p>`;
   return `<div class="statblock">
+    ${monsterReferenceOnly(m) ? `<p class="hint"><b>Reference only:</b> This entry contains incomplete or unapproved rules. Consult the exact source; not a complete playable stat block.</p>` : ""}
     <div class="sb-name">${esc(m.n)}</div>
     <div class="sb-sub">${esc(bsSub(m))}</div>
     <div class="sb-rule"></div>
@@ -552,10 +581,10 @@ function bsSbHTML(m, ed) {
     ${line("Saving Throws", esc((m.saves || []).join(", ")))}${line("Skills", esc((m.skills || []).join(", ")))}
     ${line("Damage Vulnerabilities", esc(m.vul))}${line("Damage Resistances", esc(m.res))}${line("Damage Immunities", esc(m.imm))}${line("Condition Immunities", esc(m.ci))}
     ${line("Senses", esc(m.senses))}${line("Languages", esc(m.lang))}
-    ${line("Challenge", `${crLabel(m.cr)} (${(xpOf(m.cr) || 0).toLocaleString()} XP)`)}${line("Proficiency Bonus", sgn(bsPB(m.cr)))}
+    ${line("Challenge", `${crLabel(m.cr)} (${monsterXP(m).toLocaleString()} XP)`)}${line("Proficiency Bonus", sgn(bsPB(m.cr)))}
     <div class="sb-rule"></div>
     ${(m.traits || []).map(([n, t]) => `<p><b><i>${esc(n)}.</i></b> ${bsFmt(t)}</p>`).join("")}
-    ${sec("Actions", m.actions)}${sec("Bonus Actions", m.bonus)}${sec("Reactions", m.reacts)}${sec("Legendary Actions", m.legend, legIntro)}
+    ${sec("Actions", m.actions)}${sec("Bonus Actions", m.bonus)}${sec("Reactions", m.reacts)}${sec("Legendary Actions", m.legend, legIntro)}${sec("Lair Actions", (m.lair || []).map((a,i)=>Array.isArray(a)?a:["Lair action "+(i+1),a]), "<p>Use the encounter’s initiative setting (2014 default: 20, losing ties).</p>")}${sec("Mythic Actions", m.mythic)}${sec("Regional Effects", regional)}
   </div>`;
 }
 function bsText(m, ed) {
@@ -563,9 +592,12 @@ function bsText(m, ed) {
     AB.map((a, i) => `${AB_NAME[a]} ${m.scores[i]} (${sgn(mod(m.scores[i]))})`).join(" | ")];
   [["Saving Throws", (m.saves || []).join(", ")], ["Skills", (m.skills || []).join(", ")], ["Damage Vulnerabilities", m.vul], ["Damage Resistances", m.res], ["Damage Immunities", m.imm], ["Condition Immunities", m.ci], ["Senses", m.senses], ["Languages", m.lang]]
     .forEach(([k, v]) => { if (v) L.push(`${k} ${v}`); });
-  L.push(`Challenge ${crLabel(m.cr)} (${(xpOf(m.cr) || 0).toLocaleString()} XP)`, "");
+  if (monsterReferenceOnly(m)) L.push("Reference only — incomplete or unapproved rules; consult the exact source.");
+  if (m.noPrintedActions) L.push(`No printed Actions section (${m.noPrintedActions.source}, p. ${m.noPrintedActions.page}).`);
+  if (ed === "2024" && Number.isFinite(m.init)) L.push(`Initiative ${sgn(m.init)} (${10 + m.init})`);
+  L.push(`Challenge ${crLabel(m.cr)} (${monsterXP(m).toLocaleString()} XP)`, "");
   const block = (h, arr) => { if (arr && arr.length) { if (h) L.push(h.toUpperCase()); arr.forEach(([n, t]) => L.push(`${n}. ${t.replace(/[*_]/g, "")}`)); L.push(""); } };
-  block("", m.traits); block("Actions", m.actions); block("Bonus Actions", m.bonus); block("Reactions", m.reacts); block("Legendary Actions", m.legend);
+  block("", m.traits); block("Actions", m.actions); block("Bonus Actions", m.bonus); block("Reactions", m.reacts); if (m.legend?.length) L.push(`Legendary action budget: ${m.legN ?? 3}${m.legLair != null ? ` (${m.legLair} in lair)` : ""}`); block("Legendary Actions", m.legend); block("Lair Actions", (m.lair || []).map((a,i)=>Array.isArray(a)?a:["Lair action "+(i+1),a])); block("Mythic Actions", m.mythic); block("Regional Effects", typeof m.regional === "string" ? [["Regional effects", m.regional]] : m.regional);
   if (m.src) {
     const book = dmBook(m.src);
     L.push(`Source: ${book.name}${m.page ? `, p. ${m.page}` : ""} · ${book.lic === "reference" ? "Rules summary" : book.lic === "cc-by-40" ? "CC BY 4.0" : "Open content"}`);
@@ -576,23 +608,30 @@ function bsEntry(m, ed, name) {
   const multi = (m.actions.find(a => a[0] === "Multiattack") || [, ""])[1];
   const atk = m.actions.filter(a => a[0] !== "Multiattack").slice(0, 3)
     .map(([n, t]) => { const s = t.replace(/[*_]/g, "").replace(/^(Melee|Ranged|Melee or Ranged) (Weapon |Spell )?Attack( Roll)?:\s*/i, ""); return `${n}: ${s.length > 150 ? s.slice(0, 147) + "…" : s}`; }).join(" ");
-  return { name, cr: m.cr, ed, src: m.src, srd: m.key || m.id, stat: [m.ac, m.hp, m.hd || "", m.init, m.speed, (multi ? multi.replace(/[*_]/g, "") + " " : "") + atk, (m.traits || []).map(t => t[0]).join("; ") || "None", m.role], text: bsText(m, ed) };
+  return { name, cr: m.cr, ed, src: m.src, srd: m.key || m.id, ...(Number.isFinite(m.xp)?{xp:m.xp}:{}), ...(m.monsterContentStatus?{monsterContentStatus:m.monsterContentStatus}:{}), ...(ed !== "custom" ? { monsterRef: bsPrintingRef(m, ed), monsterName: m.n } : {}), stat: [m.ac, m.hp, m.hd || "", m.init, m.speed, (multi ? multi.replace(/[*_]/g, "") + " " : "") + atk, (m.traits || []).map(t => t[0]).join("; ") || "None", m.role], text: bsText(m, ed), ...(ed === "custom" ? { statBlock: m } : {}), ...(m.bossKit?{bossKit:m.bossKit}:{}), ...(m.lair?.length?{lair:m.lair}:{}), legN:m.legN };
+}
+function addCampaignCreature(c, m, ed) {
+  c.bestiary = c.bestiary || [];
+  const existing = c.bestiary.find(b => bsCampaignMatch(b, m, ed));
+  const entry = bsEntry(m, ed, existing?.name || bsName(c, m, ed));
+  c.bestiary = c.bestiary.filter(b => b !== existing);
+  c.bestiary.push(entry);
+  return entry;
 }
 function bsAdd(m, n) {
   const c = Store.get($("#bsCamp").value); if (!c) { toast("Create a campaign first (Campaign Tracker)"); return; }
   const ed = m.id.split("-")[0];
+  if(monsterReferenceOnly(m)){toast("Reference only. Complete and verify the stat block before adding it to a campaign.");return;}
   const rules = normalizeSourceRules(c.sourceRules);
   if (rules && ((ed !== "custom" && ed !== rules.edition) || !sourceAllowed(rules, m.src, ed === "custom"))) {
     toast("This creature is outside the campaign's sourcebooks.");
     return;
   }
-  c.bestiary = c.bestiary || [];
-  const existing = c.bestiary.find(b => b.srd === (m.key || m.id)), name = existing ? existing.name : bsName(c, m, ed);
-  c.bestiary = c.bestiary.filter(b => b.name !== name); c.bestiary.push(bsEntry(m, ed, name)); registerBestiary(c);
+  const { name } = addCampaignCreature(c, m, ed);
   const e = (c.encounters || []).find(x => x.id === $("#bsEnc").value);
   if (e) {
     const have = e.enemies.filter(x => x.stat === name && !x.boss).length;
-    const rows = makeEnemies([{ name, stat: name, cr: m.cr, count: n, boss: false }]);
+    const rows = makeEnemies([{ name, stat: name, cr: m.cr, count: n, boss: false }], c);
     rows.forEach((r, k) => r.name = (have + n > 1) ? `${name} ${have + k + 1}` : name);
     e.enemies.push(...rows);
   }
@@ -636,7 +675,7 @@ function bsFiltered() {
     : by === "ac" ? b.ac - a.ac || a.n.localeCompare(b.n) : a.cr - b.cr || a.n.localeCompare(b.n));
 }
 function bsRow(m) {
-  const open = BS.expandAll || BS.open.has(m.id), ed = m.id.split("-")[0], have = bsInCamp(m, ed);
+  const open = BS.expandAll || BS.open.has(m.id), ed = m.id.split("-")[0], have = bsInCamp(m, ed), referenceOnly=monsterReferenceOnly(m);
   return `<div class="sp-row ${open ? "open" : ""}" data-id="${m.id}">
     <div class="sp-head" data-bs="toggle" data-id="${m.id}" role="button" tabindex="0" aria-expanded="${open}">
       <b class="sp-name">${esc(m.n)}</b>
@@ -645,11 +684,11 @@ function bsRow(m) {
       <span class="sp-meta hide-sm">${esc(cap1(m.size))}</span>
       <span class="sp-meta num" title="Armor class">AC ${m.ac}</span>
       <span class="sp-meta num" title="Hit points">${m.hp} HP</span>
-      <span class="sp-tags">${bookTag(m)}${(m.legend || []).length ? `<span class="tag gold hide-sm" title="Legendary actions">L</span>` : ""}<button class="btn sm ${have ? "" : "primary"}" type="button" data-bs="add1" data-id="${m.id}" title="Add one to the chosen campaign${$("#bsEnc").value ? " and encounter" : ""}">${have && !$("#bsEnc").value ? "✓ In campaign" : "+ Add"}</button></span>
+      <span class="sp-tags">${bookTag(m)}${referenceOnly?`<span class="tag">Reference only</span>`:""}${(m.legend || []).length ? `<span class="tag gold hide-sm" title="Legendary actions">L</span>` : ""}<button class="btn sm ${have ? "" : "primary"}" type="button" ${referenceOnly?"disabled":""} data-bs="add1" data-id="${m.id}" title="Add one to the chosen campaign${$("#bsEnc").value ? " and encounter" : ""}">${have && !$("#bsEnc").value ? "✓ In campaign" : "+ Add"}</button></span>
     </div>
     ${open ? `<div class="sp-detail">${bsSbHTML(m, ed)}${bookLine(m)}
       <div class="bs-add"><label class="muted" for="bsN-${m.id}">How many</label><input type="number" min="1" max="20" value="1" id="bsN-${m.id}">
-        <button class="btn sm primary" type="button" data-bs="addN" data-id="${m.id}">Add to campaign</button>
+        <button class="btn sm primary" type="button" ${referenceOnly?"disabled":""} data-bs="addN" data-id="${m.id}">Add to campaign</button>
         <button class="btn sm" type="button" data-bs="copy" data-id="${m.id}">Copy stat block</button>
         <button class="btn sm" type="button" data-bs="edit" data-id="${m.id}">${ed === "custom" ? "✎ Edit" : "✎ Edit a copy"}</button></div></div>` : ""}
   </div>`;
@@ -673,7 +712,7 @@ function renderBestiary() {
   const byCR = $("#bsSort").value === "cr";
   let h = "", last = null;
   for (const m of list) {
-    if (byCR && m.cr !== last) { if (last !== null) h += `</div>`; h += `<div class="sec sp-group"><div class="sec-h"><h3>Challenge ${crLabel(m.cr)}</h3><span class="sp"></span><span class="muted" style="font-size:14px">${(xpOf(m.cr) || 0).toLocaleString()} XP · ${list.filter(x => x.cr === m.cr).length}</span></div>`; last = m.cr; }
+    if (byCR && m.cr !== last) { if (last !== null) h += `</div>`; h += `<div class="sec sp-group"><div class="sec-h"><h3>Challenge ${crLabel(m.cr)}</h3><span class="sp"></span><span class="muted" style="font-size:14px">${m.cr===0?"0–10":xpOf(m.cr).toLocaleString()} XP · ${list.filter(x => x.cr === m.cr).length}</span></div>`; last = m.cr; }
     h += bsRow(m);
   }
   $("#bsList").innerHTML = byCR ? h + `</div>` : `<div class="sec sp-group">${h}</div>`;
@@ -752,13 +791,13 @@ function mbPickAdd(cur, pick) {
   if (pick.includes(",") && cur.toLowerCase().includes(pick.toLowerCase())) return cur;
   return cur ? cur + (pick.includes(",") || cur.includes(";") ? "; " : ", ") + pick : pick;
 }
-const MB_LISTS = { traits: "Trait", actions: "Action", bonus: "Bonus action", reacts: "Reaction", legend: "Legendary action" };
+const MB_LISTS = { traits: "Trait", actions: "Action", bonus: "Bonus action", reacts: "Reaction", legend: "Legendary action", lair: "Lair action" };
 const MB = { f: null, lib: [] };
 function mbBlank() {
   return { id: uid("mm"), name: "", size: "medium", type: "monstrosity", sub: "", al: "unaligned", cr: 1, role: "brute", desc: "", ac: 13, acd: "natural armor", hdN: 5, hdD: 8, hp: "",
     speed: { walk: 30, fly: "", swim: "", climb: "", burrow: "", hover: false }, scores: [14, 12, 14, 6, 10, 8], saves: [], skills: {},
     senses: { dark: 60, blind: "", tremor: "", true: "" }, lang: "—", res: "", imm: "", vul: "", ci: "",
-    traits: [], actions: [], bonus: [], reacts: [], legend: [], legN: 3 };
+    traits: [], actions: [], bonus: [], reacts: [], legend: [], lair: [], legN: 3 };
 }
 function mbLoadLib() { try { MB.lib = JSON.parse(localStorage.getItem(MB_KEY) || "[]"); } catch { MB.lib = []; } }
 function mbSaveLib() { try { localStorage.setItem(MB_KEY, JSON.stringify(MB.lib)); Cloud.touch("mymonsters"); return true; } catch { toast("Couldn't save: this browser's storage is full"); return false; } }
@@ -773,13 +812,13 @@ function mbCompile(f, id) {
   const perc = f.skills.Perception ? mods[4] + pb * f.skills.Perception : mods[4];
   const sen = [["blind", "blindsight"], ["dark", "darkvision"], ["tremor", "tremorsense"], ["true", "truesight"]].filter(([k]) => mbNum(f.senses[k])).map(([k, w]) => `${w} ${f.senses[k]} ft.`);
   sen.push(`passive Perception ${10 + perc}`);
-  const L = k => f[k].filter(x => x.n.trim() || x.t.trim()).map(x => [x.n.trim() || MB_LISTS[k], x.t.trim()]);
+  const L = k => (f[k] || []).filter(x => x.n.trim() || x.t.trim()).map(x => [x.n.trim() || MB_LISTS[k], x.t.trim()]);
   return {
     id: id || "custom-x", key: f.id, n: f.name.trim() || "Unnamed monster", cr, type: f.type, sub: f.sub.trim(), size: f.size, al: f.al.trim(),
     ac: +f.ac > 0 ? Math.round(+f.ac) : 10, acd: f.acd.trim(), hp: mbNum(f.hp) > 0 ? Math.round(mbNum(f.hp)) : avg, /* 0 or less: the average (QA-5, 2026-11-24) */ hd: n ? `${n}d${die}${conT ? (conT > 0 ? "+" : "") + conT : ""}` : "", speed: sp.join(", "),
     scores: f.scores.map(x => clamp(Math.round(+x || 10), 1, 30)), saves: f.saves.slice().sort().map(i => `${MB_ABS[i]} ${sgn(mods[i] + pb)}`), skills,
     vul: f.vul.trim(), res: f.res.trim(), imm: f.imm.trim(), ci: f.ci.trim(), senses: sen.join(", "), lang: f.lang.trim() || "—", init: mods[1],
-    traits: L("traits"), actions: L("actions"), bonus: L("bonus"), reacts: L("reacts"), legend: L("legend"), legN: +f.legN || 3, role: f.role, desc: f.desc.trim(), env: [],
+    traits: L("traits"), actions: L("actions"), bonus: L("bonus"), reacts: L("reacts"), legend: L("legend"), lair: L("lair"), ...(f.bossKit ? {bossKit:f.bossKit}:{}), legN: +f.legN || 3, role: f.role, desc: f.desc.trim(), env: [],
   };
 }
 // Turn an SRD stat block back into builder fields, for "Edit a copy".
@@ -790,12 +829,13 @@ function mbFromMonster(m) {
     lang: m.lang || "—", res: m.res || "", imm: m.imm || "", vul: m.vul || "", ci: m.ci || "", legN: m.legN || 3 });
   const walk = /^(\d+) ft/.exec(m.speed || ""); f.speed = { walk: walk ? +walk[1] : 0, fly: "", swim: "", climb: "", burrow: "", hover: /hover/.test(m.speed || "") };
   ["fly", "swim", "climb", "burrow"].forEach(k => { const r = new RegExp(k + " (\\d+)").exec(m.speed || ""); if (r) f.speed[k] = +r[1]; });
+  if(m.bossKit)f.bossKit=JSON.parse(JSON.stringify(m.bossKit));
   f.saves = MB_ABS.map((a, i) => (m.saves || []).some(s => s.startsWith(a + " ")) ? i : -1).filter(i => i >= 0);
   const pb = bsPB(m.cr);
   (m.skills || []).forEach(s => { const r = /^(.+) ([+-]\d+)$/.exec(s); if (!r || MB_SKILLS[r[1]] === undefined) return; const base = mod(m.scores[MB_SKILLS[r[1]]]); f.skills[r[1]] = +r[2] >= base + 2 * pb ? 2 : 1; });
   f.senses = { dark: "", blind: "", tremor: "", true: "" };
   [["dark", "darkvision"], ["blind", "blindsight"], ["tremor", "tremorsense"], ["true", "truesight"]].forEach(([k, w]) => { const r = new RegExp(w + " (\\d+)").exec(m.senses || ""); if (r) f.senses[k] = +r[1]; });
-  Object.keys(MB_LISTS).forEach(k => f[k] = (m[k] || []).map(([n, t]) => ({ n, t })));
+  Object.keys(MB_LISTS).forEach(k => f[k] = (m[k] || []).map((a,i) => Array.isArray(a)?({n:a[0],t:a[1]}):({n:"Lair action "+(i+1),t:String(a)})));
   return f;
 }
 function mbGet(path) { return path.split(".").reduce((o, k) => o && o[k], MB.f); }
@@ -808,10 +848,11 @@ function mbFillForm() {
   $("#mbSaves").innerHTML = MB_ABS.map((a, i) => `<span class="chip ${f.saves.includes(i) ? "on" : ""}" data-mbsave="${i}" role="button" tabindex="0" aria-pressed="${f.saves.includes(i)}">${a}</span>`).join("");
   $("#mbSkills").innerHTML = Object.keys(MB_SKILLS).map(k => `<span class="chip ${f.skills[k] ? "on" : ""}" data-mbskill="${esc(k)}" role="button" tabindex="0" aria-pressed="${!!f.skills[k]}">${esc(k)}${f.skills[k] === 2 ? " ★" : ""}</span>`).join("");
   Object.keys(MB_LISTS).forEach(mbRenderList);
+  if($("#mbBossKit"))$("#mbBossKit").value=f.bossKit?JSON.stringify(f.bossKit,null,2):"";
   mbPreview();
 }
 function mbRenderList(k) {
-  const box = $(`[data-mblist="${k}"]`); if (!box) return;
+  const box = $(`[data-mblist="${k}"]`); if (!box) return; MB.f[k] = MB.f[k] || [];
   box.innerHTML = MB.f[k].length ? MB.f[k].map((x, i) => `<div class="mb-li">
       <input type="text" data-mbli="${k}|${i}|n" value="${esc(x.n)}" placeholder="${MB_LISTS[k]} name" aria-label="${MB_LISTS[k]} name">
       <div class="mb-tools"><button class="icon-btn" type="button" data-mbmove="${k}|${i}|-1" title="Move up" ${i ? "" : "disabled"}>↑</button><button class="icon-btn" type="button" data-mbmove="${k}|${i}|1" title="Move down" ${i < MB.f[k].length - 1 ? "" : "disabled"}>↓</button><button class="icon-btn" type="button" data-mbdel="${k}|${i}" title="Remove">✕</button></div>
@@ -838,9 +879,11 @@ function mbRenderLib() {
       <button class="icon-btn" type="button" data-mbrm="${esc(f.id)}" title="Delete ${esc(f.name || "this monster")}">✕</button></div>`).join("")
     : `<p class="muted" style="font-size:15px">Nothing saved yet. Build one and press “Save to My monsters”.</p>`;
 }
-function mbOpen(f) { MB.f = JSON.parse(JSON.stringify(f)); mbFillForm(); mbRenderLib(); }
+function mbOpen(f) { MB.f = JSON.parse(JSON.stringify(f)); MB.f.lair = MB.f.lair || []; mbFillForm(); mbRenderLib(); }
 function mbStore() {
   if (!MB.f.name.trim()) { toast("Give your monster a name first"); $("#mbName").focus(); return false; }
+  const raw=$("#mbBossKit")?.value.trim();
+  try { if(raw)MB.f.bossKit=bossConfig({...JSON.parse(raw),owner:""}); else delete MB.f.bossKit; } catch(err){toast("Boss kit: "+err.message);return false;}
   const i = MB.lib.findIndex(x => x.id === MB.f.id), copy = JSON.parse(JSON.stringify(MB.f));
   delete copy.needsStats; delete MB.f.needsStats; /* saved from the builder: the DM has looked at its numbers */
   if (i >= 0) MB.lib[i] = copy; else MB.lib.unshift(copy);
@@ -919,9 +962,8 @@ function mbEditFrom(m) {
     const c = Store.get($("#mbCamp").value); if (!c) { toast("Create a campaign first (Campaign Tracker)"); return; }
     if (!sourceAllowed(normalizeSourceRules(c.sourceRules), null, true)) { toast("This campaign has homebrew turned off."); return; }
     if (!mbStore()) return;
-    const m = mbCompile(MB.f); c.bestiary = c.bestiary || [];
-    c.bestiary = c.bestiary.filter(b => b.srd !== MB.f.id && b.name !== m.n); c.bestiary.push(bsEntry(m, "custom", m.n)); registerBestiary(c);
-    Store.save(c); toast(`${m.n} added to “${c.name}”`);
+    const { name } = addCampaignCreature(c, mbCompile(MB.f), "custom");
+    Store.save(c); toast(`${name} added to “${c.name}”`);
   });
   $("#mbLib").addEventListener("click", async e => {
     const o = e.target.closest("[data-mbopen]"); if (o) { mbOpen(MB.lib.find(f => f.id === o.dataset.mbopen)); return; }
@@ -963,28 +1005,46 @@ function compRule(c, kind, ed) {
     : { test: m => m.type === "beast" && m.cr === 0, text: "Find Familiar (2024): any beast of challenge rating 0." };
   return { test: m => STEEDS_2014.includes(m.n), text: "Find Steed: warhorse, pony, camel, elk or mastiff." };
 }
-function compFind(x) { bsLoad(); return (BS.data[x.ed] || []).find(m => m.n === x.n) || null; }
+// New companions retain the complete printing identity; ambiguous legacy names are not substituted.
+function compResolve(x,pool) {
+  const matches=pool.filter(m=>m.n===x.n&&
+    (x.monsterRef?bsPrintingRef(m,x.ed)===x.monsterRef:
+      x.src!==undefined?(m.src||"")===(x.src||""):true));
+  return matches.length===1?matches[0]:null;
+}
+function compFind(x) { bsLoad(); return compResolve(x,BS.data[x.ed]||[]); }
+function compMatches(x,m,ed,pool) {
+  return x.ed===ed&&compResolve(x,pool)===m;
+}
+function compSubtitle(x,m) {
+  return [x.n,(x.ed==="custom"?"custom":x.ed)+" rules",m?.src?dmBook(m.src).name:m?"SRD":"",m?"CR "+crLabel(m.cr):"",m?"AC "+m.ac:"",m?.speed].filter(Boolean).join(" · ");
+}
+function compStatHTML(x,m) {
+  return m?`<details class="comp-sb"><summary>Stat block</summary>${bsSbHTML(m,x.ed)}</details>`:
+    '<p class="hint" data-comp-stat>Exact stat block unavailable or ambiguous. Existing HP and notes are preserved; check the source before choosing a replacement.</p>';
+}
 function compSectionHTML(c) {
   const kinds = compKinds(c), list = c.companions || [];
   if (!kinds.length && !list.length) return "";
   const card = x => {
     const m = compFind(x);
-    if (!m && !extraMonstersReady) dmLoadExtraMonsters().then(loaded => {
+    if (!extraMonstersReady && (!m || !x.monsterRef)) dmLoadExtraMonsters().then(loaded => {
       if (!loaded || rosterCur()?.id !== c.id) return;
       const row = $(`[data-comp-card="${CSS.escape(x.id)}"]`);
       const monster = compFind(x);
-      const placeholder = row?.querySelector("[data-comp-stat]");
-      if (!placeholder || !monster) return;
-      $(".comp-sub", row).append(` · CR ${crLabel(monster.cr)} · AC ${monster.ac} · ${monster.speed}`);
-      placeholder.outerHTML = `<details class="comp-sb"><summary>Stat block</summary>${bsSbHTML(monster, x.ed)}</details>`;
+      if (!row) return;
+      const placeholder = row.querySelector("[data-comp-stat], .comp-sb");
+      if (!placeholder) return;
+      $(".comp-sub",row).textContent=compSubtitle(x,monster);
+      placeholder.outerHTML=compStatHTML(x,monster);
     });
     return `<div class="comp-card" data-comp-card="${esc(x.id)}">
       <div class="comp-top"><input type="text" class="comp-nick" data-comp="nick" data-cid="${esc(x.id)}" value="${esc(x.nick || "")}" placeholder="${esc(x.n)}" aria-label="Name for this ${esc(COMP_KIND[x.kind] || "companion")}">
         <span class="tag">${esc(COMP_KIND[x.kind] || "Companion")}</span><button class="icon-btn" type="button" data-cdel="${esc(x.id)}" title="Remove ${esc(x.nick || x.n)}">✕</button></div>
-      <div class="muted comp-sub">${esc(x.n)} · ${x.ed === "custom" ? "custom" : x.ed} rules${m ? ` · CR ${crLabel(m.cr)} · AC ${m.ac} · ${esc(m.speed)}` : ""}</div>
+      <div class="muted comp-sub">${esc(compSubtitle(x,m))}</div>
       <div class="row comp-hp"><label>HP <input type="number" min="0" data-comp="hp" data-cid="${esc(x.id)}" value="${esc(x.hp)}" aria-label="Current hit points"></label><span class="muted">/ ${esc(x.max)}</span>
         <input type="text" data-comp="notes" data-cid="${esc(x.id)}" value="${esc(x.notes || "")}" placeholder="Notes: tricks, conditions, where it is…" aria-label="Notes"></div>
-      ${m ? `<details class="comp-sb"><summary>Stat block</summary>${bsSbHTML(m, x.ed)}</details>` : `<p class="hint" data-comp-stat>This creature's stat block isn't in the Forge's data.</p>`}
+      ${compStatHTML(x,m)}
     </div>`;
   };
   return `<div class="sec" id="rcComp"><div class="sec-h"><h3>Companions &amp; Wild Shape</h3><span class="sp"></span>${kinds.length ? `<button class="btn sm" type="button" data-ra="comp">✦ Find a beast</button>` : ""}</div>
@@ -1004,10 +1064,10 @@ function renderCompList(c) {
   const kind = $("#rcCompKind").value, ed = $("#rcCompEd").value, all = $("#rcCompAll").checked;
   const rule = compRule(c, kind, ed), q = $("#rcCompQ").value.trim().toLowerCase();
   $("#rcCompRule").textContent = rule.text;
-  const list = (BS.data[ed] || []).filter(m => (all ? m.type === "beast" : rule.test(m)) && (!q || m.n.toLowerCase().includes(q))).sort((a, b) => a.cr - b.cr || a.n.localeCompare(b.n));
-  const have = new Set((c.companions || []).filter(x => x.kind === kind && x.ed === ed).map(x => x.n));
-  box.innerHTML = list.length ? list.slice(0, 120).map(m => `<div class="prep-row"><details><summary><b>${esc(m.n)}</b> <span class="muted">CR ${crLabel(m.cr)} · ${esc(cap1(m.size))} · AC ${m.ac} · ${m.hp} HP · ${esc(m.speed)}</span></summary>${bsSbHTML(m, ed)}</details>
-      <button type="button" class="btn sm ${have.has(m.n) ? "" : "primary"}" data-cadd="${esc(m.n)}" style="flex:0 0 auto">${have.has(m.n) ? "✓ Added" : "+ Add"}</button></div>`).join("")
+  const list = (BS.data[ed] || []).filter(m => !monsterReferenceOnly(m) && (all ? m.type === "beast" : rule.test(m)) && (!q || m.n.toLowerCase().includes(q))).sort((a, b) => a.cr - b.cr || a.n.localeCompare(b.n));
+  const pool=BS.data[ed]||[], have=new Set((c.companions||[]).filter(x=>x.kind===kind&&x.ed===ed).map(x=>compResolve(x,pool)).filter(Boolean).map(m=>bsPrintingRef(m,ed)));
+  box.innerHTML = list.length ? list.slice(0, 120).map(m => `<div class="prep-row"><details><summary><b>${esc(m.n)}</b> <span class="muted">CR ${crLabel(m.cr)} · ${esc(cap1(m.size))} · AC ${m.ac} · ${m.hp} HP · ${esc(m.speed)} · ${esc(m.src?dmBook(m.src).name:"SRD")}${m.page!=null?" · p. "+esc(m.page):""}</span></summary>${bsSbHTML(m, ed)}</details>
+      <button type="button" class="btn sm ${have.has(bsPrintingRef(m,ed)) ? "" : "primary"}" data-cadd="${esc(m.n)}" data-comp-printing="${esc(bsPrintingRef(m,ed))}" style="flex:0 0 auto">${have.has(bsPrintingRef(m,ed)) ? "✓ Added" : "+ Add"}</button></div>`).join("")
     + (list.length > 120 ? `<p class="hint">Showing 120 of ${list.length}. Narrow the search to see more.</p>` : "")
     : `<p class="muted" style="margin:8px 0">No beasts match. Try the other rules edition or clear the search.</p>`;
 }
@@ -1036,11 +1096,14 @@ function renderCompList(c) {
     }
     const add = e.target.closest("[data-cadd]");
     if (add) {
-      const kind = $("#rcCompKind").value, ed = $("#rcCompEd").value, m = (BS.data[ed] || []).find(x => x.n === add.dataset.cadd); if (!m) return;
+      const kind = $("#rcCompKind").value, ed = $("#rcCompEd").value, pool=BS.data[ed]||[], m=compResolve({n:add.dataset.cadd,ed,monsterRef:add.dataset.compPrinting},pool);
+      if (!m || monsterReferenceOnly(m)) return;
+      if (!$("#rcCompAll").checked && !compRule(c,kind,ed).test(m)) return;
+      if ($("#rcCompAll").checked && m.type!=="beast") return;
       c.companions = c.companions || [];
-      const same = c.companions.findIndex(x => x.kind === kind && x.ed === ed && x.n === m.n);
+      const same = c.companions.findIndex(x => x.kind === kind && compMatches(x,m,ed,pool));
       if (same >= 0) c.companions.splice(same, 1);
-      else c.companions.push({ id: uid("cmp"), kind, ed, n: m.n, nick: "", hp: m.hp, max: m.hp, notes: "" });
+      else c.companions.push({ id: uid("cmp"), kind, ed, n: m.n, src:m.src||"", monsterRef:bsPrintingRef(m,ed), nick: "", hp: m.hp, max: m.hp, notes: "" });
       pcPersist();
       const keep = { q: $("#rcCompQ").value, kind, ed, all: $("#rcCompAll").checked };
       renderRosterMain();

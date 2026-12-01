@@ -99,6 +99,7 @@ test("exact declared dependencies fail closed for wrong edition, source, level, 
  validateRecoveredCatalogDependencies(accepted,{monsters:{"2014":[beast]},items:{"2014":{mi:[potion]}}});
  assert.throws(()=>validateRecoveredCatalogDependencies(accepted,{monsters:{"2014":[{...beast,actions:[["Bite","Loading"]]}]},items:{"2014":{mi:[potion]}}}));
  assert.throws(()=>validateRecoveredCatalogDependencies(accepted,{monsters:{"2014":[beast]},items:{"2014":{mi:[{...potion,referenceOnly:true}]}}}));
+ assert.throws(()=>validateRecoveredCatalogDependencies(accepted,{monsters:{"2014":[{...beast,monsterContentStatus:"reference_only"}]},items:{"2014":{mi:[potion]}}}));
 });
 
 test("core monster replacement preserves source slot; all feature sections are dependency-gated",()=>{
@@ -110,7 +111,16 @@ test("core monster replacement preserves source slot; all feature sections are d
  const dep=validateRecoveryManifest(manifest([{...entry,dependencies:[{kind:"Monster",name:m.name,src:m.src,ed:m.ed}]}]),books);
  validateRecoveredCatalogDependencies(dep,{monsters:out});
  assert.throws(()=>validateRecoveredCatalogDependencies(dep,{monsters:raw}));
- for(const k of ["traits","bonus","reacts","legend"])assert.throws(()=>validateRecoveredCatalogDependencies(dep,{monsters:{"2014":[{...m.payload,[k]:[["Fixture","See the sourcebook for complete rules."]]}]}}));
+ for(const k of ["traits","bonus","reacts","legend","lair","mythic","regional"]){
+  const payload={...m.payload,[k]:[["Fixture","See the sourcebook for complete rules."]]};
+  assert.throws(()=>validateRecoveredCatalogDependencies(dep,{monsters:{"2014":[payload]}}));
+  assert.throws(()=>validateRecoveryManifest(manifest([{...m,payload}]),books));
+ }
+ for(const k of ["legN","legLair"]){
+  const payload={...m.payload,[k]:-1};
+  assert.throws(()=>validateRecoveredCatalogDependencies(dep,{monsters:{"2014":[payload]}}));
+  assert.throws(()=>validateRecoveryManifest(manifest([{...m,payload}]),books));
+ }
  assert.throws(()=>validateRecoveredCatalogDependencies(dep,{monsters:{"2014":[{...m.payload,scores:[1,2]}]}}));
 });
 

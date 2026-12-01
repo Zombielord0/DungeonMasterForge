@@ -206,7 +206,8 @@ function gbItemsAfterLongRest(c) {
   if (Object.keys(keep).length) c.gbItemSpent = keep; else delete c.gbItemSpent;
 }
 function gestaltItemEffectsHTML(c) {
-  const fx = inventoryEffectsHTML(gbItemView(c)), sp = gbItemSpells(c);
+  /* the shared list (13f) shows a placeholder when no item applies: the Gestalt sheet leaves the section out then */
+  const raw = inventoryEffectsHTML(gbItemView(c)), fx = /^<p class="muted">Equip a magic item/.test(raw) ? "" : `<div class="inventory-effects">${raw}</div>`, sp = gbItemSpells(c);
   if (!fx && !sp.length) return "";
   return `<div class="sec" id="sec-gbitems"><div class="sec-h"><h3>Magic items</h3></div>
     ${sp.length ? `<div data-gbitemspells><b>Spells from items:</b> ${sp.map(x => `<button type="button" class="linkish" data-gbspellref="${esc(x.spell)}">${esc(x.spell)}</button> <small class="muted">(${esc(x.item)}${Number.isInteger(x.cost) ? `, ${x.cost} charge${x.cost === 1 ? "" : "s"}` : ""}${Number.isInteger(x.max) ? `; ${gbItemLeft(c, x)} of ${x.max} left` : ""})</small> <button type="button" class="btn sm" data-gbitemcast="${esc(x.id)}" data-gbitemspell="${esc(x.spell)}">Cast</button>${Number.isInteger(x.max) ? ` <label class="gb-mini">left <input type="number" min="0" max="${esc(x.max)}" value="${esc(gbItemLeft(c, x))}" data-gbitemleft="${esc(x.id)}" data-gbitemmax="${esc(x.max)}" aria-label="Charges left on ${esc(x.item)}"></label>` : ""}`).join("<br>")}</div>` : ""}

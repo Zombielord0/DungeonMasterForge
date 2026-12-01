@@ -24,13 +24,16 @@ import { readFileSync, writeFileSync, readdirSync, unlinkSync, mkdirSync } from 
 import vm from "node:vm";
 import { transformSync } from "esbuild";
 import { joinSummaries, joinSrdItems } from "./ref-summaries.mjs";
-import { appendReferenceSpells, validateRecoveryManifest, applyRecoveredContent, validateRecoveredBackgroundDependencies, applyRecoveredCoreItems, applyRecoveredCoreSpells, applyRecoveredCoreMonsters, validateRecoveredCatalogDependencies } from "./recovered-content.mjs";
+import { appendExactSpellReferences, appendReferenceSpells, validateRecoveryManifest, applyRecoveredContent, validateRecoveredBackgroundDependencies, applyRecoveredCoreItems, applyRecoveredCoreSpells, applyRecoveredCoreMonsters, validateRecoveredCatalogDependencies } from "./recovered-content.mjs";
 import { validateSrdSpellLinks, fillSrdSpellReferences, joinSrdSpellReferences, correctLegacySpellMetadata } from "./ref-srd-spells.mjs";
 import { recoveryCoverage } from "./recovery-coverage.mjs";
+import { monsterContentAudit } from "./monster-content-audit.mjs";
+import { annotateMonsterContent } from "./monster-content-metadata.mjs";
+import { spellContentAudit } from "./spell-content-audit.mjs";
 import {recoverSubclassPointers} from "./ref-subclass-pointers.mjs";
 import {recoverOpenSubclasses} from "./ref-open-subclasses.mjs";
 import {verifyLegacyItemArchive,correctLegacyItemMetadata,verifyAndAnnotateLegacyItemLinks} from "./ref-srd-items.mjs";
-import {addSrdWandChargeContracts} from "./ref-srd-item-charges.mjs";
+import {addSrdWandChargeContracts,addSrdAccessoryChargeContracts,addSrdStaffRodChargeContracts} from "./ref-srd-item-charges.mjs";
 import {buildRevisedGlossary} from "./ref-srd-2024-glossary.mjs";
 import {correctRevisedItemVariants} from "./ref-srd-2024-item-variants.mjs";
 import {correctRevisedItemTables} from "./ref-srd-2024-item-tables.mjs";
@@ -86,14 +89,17 @@ const approvedRecovery = validateRecoveryManifest(JSON.parse(read("data/recovere
 const srdSpellLinks = validateSrdSpellLinks(JSON.parse(read("data/reference-srd-spells.json")), bookReferences, JSON.parse(read("data/spells.json")));
 const rawItems = JSON.parse(read("data/items.json"));
 verifyLegacyItemArchive(rawItems);
-const correctedItems = applyRecoveredCoreItems(addSrdWandChargeContracts(correctRevisedItemEquipment(correctRevisedItemFamilies(correctRevisedItemTables(correctRevisedItemVariants(correctLegacyItemMetadata(rawItems)))))), approvedRecovery);
+const correctedItems = applyRecoveredCoreItems(addSrdStaffRodChargeContracts(addSrdAccessoryChargeContracts(addSrdWandChargeContracts(correctRevisedItemEquipment(correctRevisedItemFamilies(correctRevisedItemTables(correctRevisedItemVariants(correctLegacyItemMetadata(rawItems)))))))), approvedRecovery);
 const emittedCatalogs = {};
 for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"], ["items", "itemData"],
   ["extra-spells", "spellExtra"], ["extra-monsters", "monsterExtra"], ["extra-items", "itemExtra"], ["extra-options", "optionExtra"], ["extra-books", "bookData"], ["book-references", "bookReferences"]]) {
   // stored as text, so the app turns it into objects only when a tab needs it (dmData in src/app/01-core.js)
   let data = JSON.parse(read(`data/${name}.json`));
   if (name === "items") data = correctedItems;
-  if (name === "monsters") data=applyRecoveredCoreMonsters(data,approvedRecovery);
+  if (name === "monsters") {
+    data=applyRecoveredCoreMonsters(data,approvedRecovery);
+    for(const ed of ["2014","2024"])data[ed]=annotateMonsterContent(data[ed],ed,sourceBooks);
+  }
   if (name === "spells") {
     data = correctLegacySpellMetadata(data);
     data["2014"].push(...spellGrants.legacySpells);
@@ -109,7 +115,9 @@ for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"],
   }
   if (["extra-spells", "extra-items", "extra-monsters", "extra-options"].includes(name)) {
     data = applyRecoveredContent(name, data, approvedRecovery, bookReferences);
+    if(name==="extra-monsters")data=annotateMonsterContent(data,null,sourceBooks);
   }
+  if (name === "extra-spells") data = appendExactSpellReferences(data, emittedCatalogs.spells, [], bookReferences, srdSpellLinks, sourceBooks).data;
   if (name === "extra-options") {
     data=recoverSubclassPointers(data);
     data=recoverOpenSubclasses(data);
@@ -147,12 +155,14 @@ for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"],
   }
   emittedCatalogs[name] = data;
   if (name === "extra-monsters") {
-    emitCatalog("monster-index", "monsterIndex", data.map(({ n, src, ed }) => [n, src, ed || null]), name);
+    emitCatalog("monster-index", "monsterIndex", data.map(({ n, src, ed, page }) => [n, src, ed || null, page ?? null]), name);
   }
 }
 validateRecoveredCatalogDependencies(approvedRecovery,emittedCatalogs);
 // Coverage report contains only existing public reference metadata, never private recovery payloads.
 writeFileSync(at("public/compendium-coverage.json"), JSON.stringify(recoveryCoverage(emittedCatalogs["book-references"], emittedCatalogs), null, 2));
+writeFileSync(at("public/monster-content-audit.json"), JSON.stringify(monsterContentAudit(emittedCatalogs), null, 2));
+writeFileSync(at("public/spell-content-audit.json"), JSON.stringify(spellContentAudit(emittedCatalogs), null, 2));
 // the credits page for the extra books (each book's notice and licence, and the Open Game License text)
 {
   const { books, ogl } = JSON.parse(read("data/extra-books.json"));
@@ -211,10 +221,14 @@ for (const [src, built] of Object.entries(out)) {
 // the note goes after <!DOCTYPE html>: anything before it puts browsers in quirks mode, which changes the layout
 html = html.replace(/^(<!DOCTYPE html>\n?)/i, "$1<!-- Built by tools/build.mjs from src/index.html. Edit the files in src/, then run npm run build:app. -->\n");
 if (!/^<!DOCTYPE html>/i.test(html)) throw new Error("src/index.html must start with <!DOCTYPE html>");
-writeFileSync(at("public/index.html"), html);
+const swSource = read("src/sw.js");
+const versionInputs = ["src/portal.js", "package-lock.json", "public/player.html", "public/manifest.webmanifest"];
+const build = fp(JSON.stringify([html, out, swSource, ...versionInputs.map(read)]));
+writeFileSync(at("public/index.html"), html.replace("__FORGE_BUILD__", build));
+writeFileSync(at("public/forge-version.json"), JSON.stringify({ build }) + "\n");
 const files = Object.values(out).filter(f => !f.endsWith(".webp"));
 const coreFiles = files.filter(f => !/^\/assets\/(extra-monsters|monster-index|book-references-(2014|2024))\./.test(f));
-const sw = read("src/sw.js").replace(/^const ASSETS = .*$/m, `const ASSETS = ${JSON.stringify(coreFiles)};`)
+const sw = swSource.replace(/^const ASSETS = .*$/m, `const ASSETS = ${JSON.stringify(coreFiles)};`)
   .replace(/^const CACHE = "([\w-]+?)";/m, (_, name) => `const CACHE = "${name}-${fp(files.join())}";`);
 writeFileSync(at("public/sw.js"), "/* Built by tools/build.mjs from src/sw.js. */\n" + sw);
 if (!quiet) console.log("public/index.html and public/sw.js updated");

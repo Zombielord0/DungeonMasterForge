@@ -1,10 +1,10 @@
 /* Dungeon Master's Forge: player and DM portals.
  *
  * Runs after the Forge's own script and works through the globals it already has
- * (PCS, RC, renderRoster…, toast, confirmBox, esc, $, $$). Signed in, characters
- * live in the shared campaign database instead of this browser:
+ * (PCS, RC, renderRoster…, toast, confirmBox, esc, $, $$). Signed in, saved
+ * characters belong to their owner until they join the campaign party:
  *  - players get the creator, their own characters, spells, items and whispers;
- *  - the DM gets every tool plus a Party tab with all sheets, an activity feed
+ *  - the DM gets every tool plus a Party tab with the joined sheets, an activity feed
  *    and whispers to one player at a time.
  * "Use without an account" keeps the old browser-only behaviour.
  */
@@ -19,20 +19,20 @@ const LAST_KEY = "dmforge.lastCampaign."; // + user id: the campaign and role fr
 const OFFERED_KEY = "dmforge.uploadOffered.";
 const ALL_VIEWS = ["generate", "npc", "world", "monsters", "character", "roster", "compendium", "spells", "feats", "items", "map", "tracker", "homebrew", "journal", "requests"];
 const PLAYER_VIEWS = ["character", "roster", "compendium", "spells", "feats", "items", "homebrew", "journal", "whispers", "requests"];
-const POLL_DM = 4000, POLL_PLAYER = 10000, POLL_WHISPERS = 8000, POLL_HOMEBREW = 30000;
 
 const S = {
   user: null, campaigns: [], camp: null,
-  synced: new Map(),   // character id -> { v: version, json: last saved JSON }
+  synced: new Map(),   // character id -> { v: version, json: last saved JSON, keys sorted (sameJSON) }
   refused: new Map(),  // character id -> the JSON the campaign refused (Phase 10): not sent again until it changes
   owners: new Map(),   // character id -> { id, name }
-  since: null, saveTimer: null, busy: false, again: false, pollTimer: null,
+  party: new Set(), withdrawn: new Set(),
+  since: null, saveTimer: null, saveTask: null, again: false,
+  charactersLoaded: false, changingParty: false, partyRevision: 0,
   members: [], activity: [], renderPending: false,
-  chat: { msgs: [], open: null, drafts: {}, timer: null, gen: 0, stopped: true, stick: false },
+  chat: { msgs: [], open: null, drafts: {}, stopped: true, stick: false },
   shared: {},          // what the DM shares: { journal: {data, updatedAt}, turns: {data, updatedAt} }
   sharedLoaded: false, // whether that has arrived since the campaign opened (until then its Gestalt rules aren't known)
   published: {},       // DM: the JSON last sent for each, so only changes are sent
-  sharedTimer: null,
   hbReqs: [],          // homebrew waiting for the DM: a player's own, or (DM) everyone's
 };
 
@@ -41,6 +41,7 @@ const Portal = window.Portal = {
   views: null,       // null = everything (offline / DM tools only)
   home: "generate",
   changed: () => queueSave(),
+  flushForReload: flushSheetsForReload,
   ownerTag,
   renderParty: () => { renderParty(true); chatKick(); },
   renderWhispers: () => { renderWhispers(); chatKick(); },
@@ -50,6 +51,7 @@ const Portal = window.Portal = {
   hbReqs: () => S.hbReqs, hbReqPut, hbReqDel, hbReqApprove, reloadHomebrew: () => loadHomebrew(),
   renderJournal: () => renderJournal(),
   linkedTrackerId: () => Portal.cloud && isDM() ? trackerId() : null,
+  inParty: partyIncludes, changeParty,
   sourceRules: () => isDM() ? Store.get(trackerId())?.sourceRules : S.shared.journal?.data?.sourceRules,
   /* the campaign's Gestalt rules (Phase 10): the DM's Tracker campaign, or what the DM shared */
   /* null while a player's page hasn't heard the rules yet: the server, which checks every save, decides meanwhile */
@@ -57,6 +59,7 @@ const Portal = window.Portal = {
   rolled: (c, e) => shareRoll(c, e),
   api: (path, opts) => api(path, opts),        // the Requests tab (20-requests.js) talks to the server through this
   signedIn: () => !!S.user,
+  idleNow: () => { lastInput = 0; },   /* test:pulse: pretend nobody has touched the page for a while */
   myName: () => (S.camp && S.camp.displayName) || (S.user && S.user.name) || "",
 };
 
@@ -98,7 +101,7 @@ function authMsg(e) {
 function setBadgeText(text, ok) {
   const b = $("#storeBadge"); if (!b) return;
   b.textContent = text; b.className = ok ? "badge ok" : "badge";
-  b.title = ok ? "Characters are shared with your campaign" : "";
+  b.title = ok ? "Your characters are saved to your account" : "";
 }
 function unhide() { document.documentElement.classList.remove("gate-wait"); }
 
@@ -318,6 +321,7 @@ function openAccount() {
 
 /* ------------------------------------------------------------ portal mode */
 function applyMode(camp) {
+  if (FIGHT.sheet) fightClose();
   const player = camp && camp.role === "player";
   Portal.views = !camp ? null : player ? PLAYER_VIEWS : [...ALL_VIEWS, "party"];
   Portal.home = player ? "character" : "generate";
@@ -382,23 +386,28 @@ async function startDocs() {
 async function startCloud() {
   stopLoops();
   const localRoster = S.localRoster || PCS.roster.slice();
-  S.localRoster = null;
+  S.localRoster = localRoster;
+  PCS.roster = []; RC.id = null; currentPC = null;
   Portal.cloud = true;
-  S.synced.clear(); S.owners.clear(); S.since = null;
+  S.charactersLoaded = false;
+  S.synced.clear(); S.owners.clear(); S.party.clear(); S.withdrawn.clear(); S.since = null;
   setBadgeText("Loading characters…");
   applyMode(S.camp);
   hbSet([]); // this browser's own homebrew stays out of the campaign
   S.hbReqs = []; hbReqAlert();
+  const baseline = await pulseRead(); /* before the first loads, so a change made meanwhile is fetched on the first check */
   await loadHomebrew();
 
   const r = await api(campPath("characters"));
   if (!r.ok) { setBadgeText("Couldn't load characters"); toast(r.data.error || "Couldn't load characters"); return; }
   S.since = r.data.now;
   PCS.roster = r.data.characters.map(ch => { incoming(ch); remember(ch); return ch.data; });
+  for (const id of r.data.withdrawn || []) S.withdrawn.add(id);
   PCS.roster.forEach(pcEnsure);
-  RC.id = null; currentPC = null;
+  S.charactersLoaded = true;
+  syncTracker();
   rerender(true);
-  setBadgeText("✓ Shared with campaign", true);
+  setBadgeText("✓ Characters saved", true);
 
   // Characters made before signing in can be brought along once.
   const flag = OFFERED_KEY + S.camp.id + "." + S.user.id;
@@ -407,21 +416,99 @@ async function startCloud() {
     localStorage.setItem(flag, "1");
     const names = extra.map(c => c.name).slice(0, 6).join(", ") + (extra.length > 6 ? "…" : "");
     const yes = await confirmBox(
-      `Bring ${extra.length} character${extra.length > 1 ? "s" : ""} into ${S.camp.name}?`,
-      `These are saved in this browser only: ${names}. Adding them shares them with ${isDM() ? "the campaign" : "your DM"}.`,
-      "Add them");
+      `Import ${extra.length} saved character${extra.length > 1 ? "s" : ""}?`,
+      `These sheets are saved in this browser: ${names}. Import them into Characters, then choose which sheets to add to the party.`,
+      "Import characters");
     if (yes) { PCS.roster.push(...extra.map(c => JSON.parse(JSON.stringify(c)))); rerender(true); queueSave(); }
   }
 
-  const tick = async () => { await poll(); if (isDM()) await publishShared(); S.pollTimer = setTimeout(tick, isDM() ? POLL_DM : POLL_PLAYER); };
-  S.pollTimer = setTimeout(tick, isDM() ? POLL_DM : POLL_PLAYER);
-  S.hbTimer = setInterval(() => { if (!document.hidden) loadHomebrew(); }, POLL_HOMEBREW);
-  S.chat.msgs = []; S.chat.open = null; S.chat.drafts = {}; startChat();
-  if (!isDM()) loadShared();
-  else { syncTracker(); loadParty(); }
+  S.chat.msgs = []; S.chat.open = null; S.chat.drafts = {}; S.chat.stopped = false; await loadChat();
+  if (!isDM()) await loadShared();
+  else await loadParty();
+  pulseStart(baseline);
 }
 
-function stopLoops() { clearTimeout(S.pollTimer); stopChat(); clearInterval(S.hbTimer); clearTimeout(S.saveTimer); clearTimeout(S.sharedTimer); S.hbReqs = []; hbReqAlert(); S.shared = {}; S.sharedLoaded = false; S.published = {}; renderTurnBar(); }
+/* ------------------------------------------------------------ live updates (2026-11-29)
+   docs/superpowers/specs/2026-11-29-live-pulse-design.md. Instead of asking the database for characters, chat, homebrew
+   and the Journal on timers, every page asks one cheap change counter (GET …/pulse, kept in Netlify Blobs) every few
+   seconds and fetches only what changed. Tabs in one browser share the last answer, and nothing is asked while the page
+   is hidden or nobody has touched it for 10 minutes (a player's page keeps going while the DM shows the turn order). */
+const PULSE_MS = 4000, PULSE_IDLE_MS = 60000, PULSE_SHARE_MS = 3000, PULSE_FULL_MS = 300000, PULSE_FALLBACK_MS = 30000, IDLE_MS = 600000;
+const PULSE_KEY = "dmforge.pulse."; /* + campaign id: the last answer, shared by this browser's tabs (not in backups) */
+let lastInput = Date.now();
+/* idle: nobody has touched the page for 10 minutes. An idle page still checks the counter (which never wakes the database),
+   once a minute instead of every 4 seconds, so a phone left on the table still sees a fight start (code review, 2026-11-29) */
+const pulseIdle = () => Date.now() - lastInput > IDLE_MS && !(!isDM() && S.shared && S.shared.turns);
+["pointerdown", "keydown", "touchstart", "wheel", "scroll"].forEach(ev => addEventListener(ev, () => {
+  const was = pulseIdle(); lastInput = Date.now(); if (was) pulseNow();
+}, { passive: true, capture: true }));
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { lastInput = Date.now(); pulseNow(); } });
+async function pulseRead() {
+  if (!S.camp) return null;
+  const key = PULSE_KEY + S.camp.id;
+  try { const c = JSON.parse(localStorage.getItem(key) || "null"); if (c && c.p && Date.now() - c.at < PULSE_SHARE_MS) return c.p; } catch { }
+  const r = await api(campPath("pulse"));
+  if (!r.ok || !r.data || typeof r.data !== "object") return null;
+  try { localStorage.setItem(key, JSON.stringify({ at: Date.now(), p: r.data })); } catch { }
+  return r.data;
+}
+/* what each topic of the counter fetches; each returns false when it didn't get through, so it's asked again */
+const PULSE_LOAD = {
+  chars: async () => { const ok = await poll(); return (isDM() && location.hash === "#party" ? await loadParty() : true) && ok; },
+  chat: () => loadChat(),
+  hb: () => loadHomebrew(),
+  shared: () => isDM() ? true : loadShared(),
+  members: () => isDM() ? loadParty() : poll(), /* a removed player finds out from the characters reply */
+};
+/* runs the given topics' loaders; returns the topics that didn't get through */
+async function pulseLoad(P, topics) {
+  const failed = [];
+  for (const k of topics) { if (P.stopped) break; if ((await PULSE_LOAD[k]()) === false) failed.push(k); }
+  return failed;
+}
+function pulseStart(baseline) {
+  pulseStop();
+  S.pulse = { stopped: false, v: baseline ? baseline.v : null, seen: baseline ? { ...(baseline.t || {}) } : null, fails: 0, full: Date.now(), timer: null, busy: false, again: false };
+  S.pulse.timer = setTimeout(pulseTick, PULSE_MS);
+}
+function pulseStop() { if (S.pulse) { S.pulse.stopped = true; clearTimeout(S.pulse.timer); } }
+function pulseNow() {
+  const P = S.pulse; if (!P || P.stopped || !Portal.cloud || !S.camp) return;
+  if (P.busy) { P.again = true; return; }
+  clearTimeout(P.timer); pulseTick();
+}
+async function pulseTick() {
+  const P = S.pulse; if (!P || P.stopped) return;
+  P.busy = true;
+  const idle = pulseIdle();
+  try {
+    if (Portal.cloud && S.camp && isDM()) await publishShared(); /* sends only when the Journal or turns changed */
+    if (Portal.cloud && S.camp && !document.hidden && !P.stopped) {
+      const p = await pulseRead();
+      if (P.stopped) return;
+      const all = Object.keys(PULSE_LOAD);
+      if (!p) { if (++P.fails >= 3 && Date.now() - P.full > PULSE_FALLBACK_MS) { P.full = Date.now(); await pulseLoad(P, all); } } /* no counter: a slow full refresh */
+      else {
+        P.fails = 0;
+        const t = p.t || {}, seen = P.seen || {};
+        let topics = all.filter(k => t[k] !== seen[k]);
+        /* the safety net, a first check with no baseline, or v changing with no topic (shouldn't happen now; harmless) */
+        if (!P.seen || Date.now() - P.full > PULSE_FULL_MS || (p.v !== P.v && !topics.length)) { topics = all; P.full = Date.now(); }
+        const failed = topics.length ? await pulseLoad(P, topics) : [];
+        if (!P.stopped) {
+          P.v = p.v; P.seen = { ...t };
+          failed.forEach(k => { P.seen[k] = seen[k] === t[k] ? undefined : seen[k]; }); /* not got through: ask again next time */
+        }
+      }
+    }
+  } catch (e) { console.error(e); }
+  finally { P.busy = false; }
+  if (P.stopped) return;
+  if (P.again) { P.again = false; return pulseTick(); }
+  P.timer = setTimeout(pulseTick, idle ? PULSE_IDLE_MS : PULSE_MS);
+}
+
+function stopLoops() { pulseStop(); stopChat(); cancelSheetSave(); S.hbReqs = []; hbReqAlert(); S.shared = {}; S.sharedLoaded = false; S.published = {}; renderTurnBar(); }
 
 /* Every character from the database, yours too (a DM can edit your sheet): fix its numbers and rules edition before
    anything reads or remembers it (pcIncoming, in the app; lossless). Text stays as typed; the page guard and esc() keep
@@ -430,9 +517,59 @@ function incoming(ch) {
   if (ch && ch.data && typeof ch.data === "object") ch.data = pcIncoming(ch.data);
   return ch;
 }
+/* A character as text with its keys sorted, for "has it changed?". The database (jsonb) keeps keys in its own order and an
+   open sheet rebuilds attacks, feats and modifiers in the app's order, so a plain JSON.stringify called the same sheet
+   "changed": the page then re-saved every sheet it showed and held back every update to it (owner, 2026-11-29). */
+function sameJSON(v) {
+  return JSON.stringify(v, (k, x) => x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(key => [key, x[key]])) : x);
+}
 function remember(ch) {
-  S.synced.set(ch.id, { v: ch.version, json: JSON.stringify(ch.data) });
+  S.synced.set(ch.id, { v: ch.version, json: sameJSON(ch.data) });
   if (ch.ownerId) S.owners.set(ch.id, { id: ch.ownerId, name: ch.ownerName });
+  rememberParty(ch);
+}
+
+function rememberParty(ch) {
+  if (ch.inParty) { S.party.add(ch.id); S.withdrawn.delete(ch.id); }
+  else S.party.delete(ch.id);
+}
+
+function partyIncludes(id) {
+  if (!Portal.cloud) return false;
+  return S.party.has(id) || (isDM() && !!Store.get(trackerId())?.party?.some(p => p.pcId === id));
+}
+
+async function changeParty(c, inParty) {
+  if (!Portal.cloud || !S.charactersLoaded || S.changingParty || !PCS.roster.includes(c)) return false;
+  const campaignId = S.camp.id;
+  S.changingParty = true;
+  try {
+    if (!S.synced.has(c.id)) {
+      await S.saveTask;
+      if (!S.synced.has(c.id)) { cancelSheetSave(); await flush(); }
+      if (!S.synced.has(c.id)) { toast("Save the character before adding them to the party."); return false; }
+    }
+    const id = c.id;
+    if (!Portal.cloud || S.camp?.id !== campaignId) return false;
+    const r = await api(`campaigns/${campaignId}/characters/${encodeURIComponent(id)}/party`, { method: "PUT", body: { inParty } });
+    if (!Portal.cloud || S.camp?.id !== campaignId) return false;
+    if (!r.ok) { toast(r.data.error || "Couldn't update the party"); return false; }
+    S.partyRevision++;
+    rememberParty({ id, inParty });
+    if (!inParty) {
+      S.withdrawn.add(id);
+      if (S.owners.get(id)?.id !== S.user.id) dropLocal(id);
+    }
+    syncTracker();
+    rerender(true);
+    renderTurnBar();
+    toast(inParty ? `${c.name} joined the party in “${S.camp.name}”` : `${c.name} left the party in “${S.camp.name}”`);
+    return true;
+  } catch {
+    toast("Couldn't update the party"); return false;
+  } finally {
+    S.changingParty = false;
+  }
 }
 
 function ownerTag(c) {
@@ -443,67 +580,129 @@ function ownerTag(c) {
 }
 
 function queueSave() {
-  if (!Portal.cloud) return;
-  clearTimeout(S.saveTimer);
-  S.saveTimer = setTimeout(flush, 700);
+  if (!Portal.cloud || !S.charactersLoaded) return;
+  scheduleSheetSave(700);
 }
 
-async function flush() {
-  if (S.busy) { S.again = true; return; }
-  S.busy = true; setBadgeText("Saving…");
+function cancelSheetSave() {
+  clearTimeout(S.saveTimer);
+  S.saveTimer = null;
+}
+
+function scheduleSheetSave(delay) {
+  cancelSheetSave();
+  S.saveTimer = setTimeout(() => { S.saveTimer = null; flush(); }, delay);
+}
+
+async function flushSheetsForReload() {
+  if (!Portal.cloud) return true;
+  const campaignId = S.camp?.id;
+  if (S.changingParty) return false;
+  while (S.saveTask || S.saveTimer) {
+    if (!Portal.cloud || !S.charactersLoaded || S.camp?.id !== campaignId) return false;
+    let task = S.saveTask;
+    if (S.saveTimer) { cancelSheetSave(); task = flush(); }
+    if (!await task) return false;
+  }
+  return Portal.cloud && S.camp?.id === campaignId && !S.changingParty;
+}
+
+function flush() {
+  if (!Portal.cloud || !S.charactersLoaded) return;
+  if (S.saveTask) { S.again = true; return S.saveTask; }
+  S.saveTask = flushSheets().finally(() => {
+    S.saveTask = null;
+    if (S.again) { S.again = false; flush(); }
+  });
+  return S.saveTask;
+}
+
+async function flushSheets() {
+  const campaignId = S.camp.id, path = `campaigns/${campaignId}/characters`;
+  const stillHere = () => Portal.cloud && S.camp?.id === campaignId;
+  setBadgeText("Saving…");
   let failed = false;
   try {
     const ids = new Set();
     for (const c of PCS.roster.slice()) {
       if (!c || !c.id) continue;
       ids.add(c.id);
-      const json = JSON.stringify(c), s = S.synced.get(c.id);
+      const json = sameJSON(c), s = S.synced.get(c.id);
       if (s && s.json === json) continue;
       if (!s) {
         /* refused by the campaign's rules (Phase 10): said once, and not tried again until the sheet changes */
         if (S.refused.get(c.id) === json) continue;
-        const r = await api(campPath("characters"), { method: "POST", body: { id: c.id, data: c } });
+        const r = await api(path, { method: "POST", body: { id: c.id, data: c } });
+        if (!stillHere()) return false;
         if (r.ok) { remember({ ...r.data, data: JSON.parse(json) }); continue; }
-        if (r.status === 409 && r.data.current) { c.id = c.id + "-" + Math.random().toString(36).slice(2, 6); S.again = true; continue; }
+        if (r.status === 409) {
+          const current = r.data.current;
+          if (current?.ownerId === S.user.id && sameJSON(incoming(current).data) === json) { remember(current); continue; }
+          const oldId = c.id;
+          c.id = uid("pc");
+          if (RC.id === oldId) RC.id = c.id;
+          S.again = true;
+          continue;
+        }
         if (r.status === 403) { S.refused.set(c.id, json); toast(`${r.data.error || "The campaign refused it."} ${c.name} isn't saved to the campaign.`); continue; }
         failed = true; toast(r.data.error || `Couldn't save ${c.name}`); continue;
       }
-      const r = await api(campPath("characters/" + encodeURIComponent(c.id)), { method: "PUT", body: { data: c, baseVersion: s.v } });
+      const r = await api(path + "/" + encodeURIComponent(c.id), { method: "PUT", body: { data: c, baseVersion: s.v } });
+      if (!stillHere()) return false;
       if (r.ok) { S.synced.set(c.id, { v: r.data.version, json }); continue; }
-      if (r.status === 409 && r.data.current) { await resolveClash(c, json, r.data.current); continue; }
+      if (r.status === 409 && r.data.current) {
+        if (!await resolveClash(c, json, r.data.current, campaignId)) failed = true;
+        if (!stillHere()) return false;
+        continue;
+      }
       if (r.status === 404) { dropLocal(c.id); toast(`${c.name} was deleted by someone else`); continue; }
-      if (r.status === 403) { toast(r.data.error || `You can't change ${c.name}`); restore(c.id); continue; }
+      if (r.status === 403) {
+        toast(r.data.error || `You can't change ${c.name}`);
+        if (isDM() && S.owners.get(c.id)?.id !== S.user.id) { S.withdrawn.add(c.id); dropLocal(c.id); syncTracker(); }
+        else restore(c.id);
+        continue;
+      }
       failed = true;
     }
     for (const id of [...S.synced.keys()]) {
       if (ids.has(id)) continue;
-      const r = await api(campPath("characters/" + encodeURIComponent(id)), { method: "DELETE" });
-      if (r.ok || r.status === 404) { S.synced.delete(id); S.owners.delete(id); }
-      else if (r.status === 403) { toast(r.data.error || "You can't delete that character"); S.synced.delete(id); S.since = null; }
+      const r = await api(path + "/" + encodeURIComponent(id), { method: "DELETE" });
+      if (!stillHere()) return false;
+      if (r.ok || r.status === 404) { dropLocal(id); syncTracker(); }
+      else if (r.status === 403) {
+        toast(r.data.error || "You can't delete that character");
+        if (S.owners.get(id)?.id !== S.user.id) S.withdrawn.add(id);
+        forgetSheet(id); S.since = null;
+      }
       else failed = true;
     }
   } catch { failed = true; }
-  S.busy = false;
-  if (failed) { setBadgeText("Not saved, retrying…"); clearTimeout(S.saveTimer); S.saveTimer = setTimeout(flush, 5000); }
-  else setBadgeText("✓ Shared with campaign", true);
-  if (S.again) { S.again = false; flush(); }
+  if (!stillHere()) return false;
+  if (failed) { setBadgeText("Not saved, retrying…"); scheduleSheetSave(5000); }
+  else setBadgeText("✓ Characters saved", true);
+  syncTracker();
+  return !failed;
 }
 
-async function resolveClash(c, mine, current) {
+async function resolveClash(c, mine, current, campaignId) {
   const who = current.updatedByName || "Someone";
   const keep = await confirmBox(
     `${who} just changed ${current.data.name || "this sheet"}`,
     `${who} saved this sheet ${ago(current.updatedAt)}, while you were editing it. Keep your version and overwrite theirs, or cancel to load theirs instead.`,
     "Keep mine");
+  if (!Portal.cloud || S.camp?.id !== campaignId) return false;
   if (keep) {
-    const r = await api(campPath("characters/" + encodeURIComponent(c.id)), { method: "PUT", body: { data: JSON.parse(mine), force: true } });
+    const r = await api(`campaigns/${campaignId}/characters/${encodeURIComponent(c.id)}`, { method: "PUT", body: { data: JSON.parse(mine), force: true } });
+    if (!Portal.cloud || S.camp?.id !== campaignId) return false;
     if (r.ok) S.synced.set(c.id, { v: r.data.version, json: mine });
     else toast(r.data.error || "Couldn't save");
+    return r.ok;
   } else {
     incoming(current); remember(current);
     replaceLocal(current.data);
     rerender(true);
   }
+  return true;
 }
 
 function replaceLocal(data) {
@@ -511,59 +710,82 @@ function replaceLocal(data) {
   const copy = pcEnsure(JSON.parse(JSON.stringify(data)));
   if (i >= 0) PCS.roster[i] = copy; else PCS.roster.push(copy);
 }
-function dropLocal(id) { PCS.roster = PCS.roster.filter(x => x.id !== id); S.synced.delete(id); S.owners.delete(id); rerender(true); }
+function forgetSheet(id) {
+  PCS.roster = PCS.roster.filter(x => x.id !== id);
+  S.synced.delete(id); S.owners.delete(id); S.party.delete(id);
+}
+function dropLocal(id) { forgetSheet(id); rerender(true); }
 function restore(id) { const s = S.synced.get(id); if (s) { replaceLocal(JSON.parse(s.json)); rerender(true); } }
 
+/* The loaders below return false when they didn't get through (a save in flight, a hidden page, a failed request), so the
+   change counter asks them again on its next check (pulseTick). */
 async function poll() {
-  if (!Portal.cloud || S.busy || document.hidden) return;
+  if (!Portal.cloud || !S.charactersLoaded || S.saveTask || S.changingParty || document.hidden) return false;
+  const partyRevision = S.partyRevision, campaignId = S.camp.id;
   const r = await api(campPath("characters") + (S.since ? "?since=" + encodeURIComponent(S.since) : ""));
+  if (!Portal.cloud || S.camp?.id !== campaignId) return false;
   if (!r.ok) {
-    if (r.status === 403) { toast("You're no longer in this campaign"); localStorage.removeItem(CAMP_KEY); setTimeout(() => location.reload(), 1500); }
-    return;
+    if (r.status === 403) { toast("You're no longer in this campaign"); localStorage.removeItem(CAMP_KEY); setTimeout(() => location.reload(), 1500); return true; }
+    return false;
   }
-  if (S.busy) return; // a save started meanwhile; pick these up next time
+  if (S.saveTask || S.changingParty || S.partyRevision !== partyRevision) return false;
+  const full = !S.since;
   S.since = r.data.now;
   let changed = false;
   for (const ch of r.data.characters) {
     const s = S.synced.get(ch.id), local = PCS.roster.find(x => x.id === ch.id);
     S.owners.set(ch.id, { id: ch.ownerId, name: ch.ownerName });
+    if (S.party.has(ch.id) !== !!ch.inParty) changed = true;
+    rememberParty(ch);
     if (s && ch.version <= s.v) continue;
     // Only take the newer copy if there's nothing unsaved here; otherwise the
     // next save hits the clash warning and the person chooses.
-    if (!local || !s || JSON.stringify(local) === s.json) { incoming(ch); remember(ch); replaceLocal(ch.data); changed = true; }
+    if (!local || !s || sameJSON(local) === s.json) { incoming(ch); remember(ch); replaceLocal(ch.data); changed = true; }
   }
-  for (const id of r.data.deleted) {
-    if (!S.synced.has(id)) continue;
-    PCS.roster = PCS.roster.filter(x => x.id !== id); S.synced.delete(id); S.owners.delete(id); changed = true;
+  for (const id of r.data.withdrawn || []) {
+    if (!S.withdrawn.has(id)) changed = true;
+    S.withdrawn.add(id);
   }
-  if (changed) { rerender(); syncTracker(); }
-  if (isDM() && location.hash === "#party") loadParty();
+  const removed = [...r.data.deleted, ...(r.data.withdrawn || [])];
+  if (full) {
+    const seen = new Set(r.data.characters.map(ch => ch.id));
+    for (const id of S.synced.keys()) if (!seen.has(id)) removed.push(id);
+  }
+  for (const id of removed) {
+    if (!S.synced.has(id) && !S.party.has(id)) continue;
+    forgetSheet(id); changed = true;
+  }
+  if (changed) { syncTracker(); rerender(); renderTurnBar(); }
+  return true;
 }
 
 function rerender(force) {
-  const view = $("#view-roster"), a = document.activeElement;
-  // don't rebuild the sheet under someone's cursor; catch up when they leave the field
-  if (!force && a && view.contains(a) && a.matches("input, textarea, select")) { S.renderPending = true; return; }
+  const view = $("#view-roster"), fight = $("#fightWin:not([hidden])"), a = document.activeElement;
+  // Catch up when someone leaves the field they are editing.
+  if (!force && (view.contains(a) || fight?.contains(a)) && a?.matches("input, textarea, select")) { S.renderPending = true; return; }
   S.renderPending = false;
   if (view.classList.contains("active")) renderRosterTab(); else renderRoster();
+  if (fight) fightRender({ keepAmounts: true });
   if (location.hash === "#party") renderParty();
 }
 document.addEventListener("focusout", () => setTimeout(() => { if (S.renderPending) rerender(); }, 50));
 
 /* ------------------------------------------------------------ homebrew (shared rules content) */
 async function loadHomebrew() {
-  if (!Portal.cloud) return;
+  if (!Portal.cloud) return true;
   const r = await api(campPath("homebrew"));
   if (r.ok && JSON.stringify(r.data) !== JSON.stringify(HB.list)) hbSet(r.data);
-  await loadHbReqs();
+  const q = await loadHbReqs();
+  return r.ok && q;
 }
 /* Homebrew requests (2026-11-26): a player's new or changed entry waits on the server until the DM approves it.
    The server keeps players to their own requests and lets only the DM approve; this only shows them. */
 async function loadHbReqs() {
-  if (!Portal.cloud) return;
+  if (!Portal.cloud) return true;
   const r = await api(campPath("hbrequests"));
-  if (!r.ok || !Array.isArray(r.data) || JSON.stringify(r.data) === JSON.stringify(S.hbReqs)) return;
-  S.hbReqs = r.data; hbReqsChanged();
+  if (!r.ok || !Array.isArray(r.data)) return false;
+  if (JSON.stringify(r.data) === JSON.stringify(S.hbReqs)) return true;
+  S.hbReqs = r.data; hbReqsChanged(); return true;
 }
 function hbReqsChanged() {
   if (location.hash === "#homebrew" && typeof renderHomebrew === "function") renderHomebrew();
@@ -641,11 +863,12 @@ async function hbDel(id) {
 
 /* ------------------------------------------------------------ DM: party tab */
 async function loadParty() {
-  if (!isDM()) return;
+  if (!isDM()) return true;
   const [m, a] = await Promise.all([api(campPath("members")), api(campPath("activity"))]);
   if (m.ok) S.members = m.data;
   if (a.ok) S.activity = a.data;
   renderParty();
+  return m.ok && a.ok;
 }
 
 function partyCard(c) {
@@ -687,7 +910,8 @@ function renderParty(fetch) {
   const a = document.activeElement;
   if (!fetch && a && a.tagName === "SELECT" && $("#view-party").contains(a)) { a.addEventListener("blur", () => renderParty(), { once: true }); return; }
   const players = S.members.filter(m => m.role === "player");
-  const sheets = PCS.roster.slice().sort((a, b) => {
+  const activity = S.activity.filter(a => !S.withdrawn.has(a.characterId));
+  const sheets = PCS.roster.filter(c => partyIncludes(c.id)).sort((a, b) => {
     const oa = (S.owners.get(a.id) || {}).name || "", ob = (S.owners.get(b.id) || {}).name || "";
     return oa.localeCompare(ob) || String(a.name).localeCompare(b.name);
   });
@@ -699,7 +923,7 @@ function renderParty(fetch) {
       <small class="muted">Players enter this once after creating an account.</small></div>
     <div class="field"><label for="trackerPick">Campaign Tracker</label>
       ${Store.list().length ? `<select id="trackerPick">${trackerId() ? "" : `<option value="" selected>Pick one, or one is made for you</option>`}${Store.list().map(t => `<option value="${esc(t.id)}" ${t.id === trackerId() ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select>` : ""}
-      <small class="muted">Player characters are added to ${trackerId() ? "this campaign's" : `a Tracker campaign called “${esc(S.camp.name)}”`} party automatically.</small></div>
+      <small class="muted">Characters added to this party appear in the linked Tracker campaign.</small></div>
     <div class="sec-h"><h3>Players</h3></div>
     ${players.length ? players.map(p => `<div class="member"><div><b>${esc(p.name)}</b><small class="muted">${esc(p.email || "")}</small></div>
       <button class="btn sm danger" type="button" data-kick="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">Remove</button></div>`).join("")
@@ -708,9 +932,9 @@ function renderParty(fetch) {
   if (!$("#partyChat")) host.innerHTML = `<div class="card" id="partyCards"></div><div class="card" id="partyChat"></div><div class="card" id="partyActivity"></div>`;
   $("#partyCards").innerHTML = `<div class="sec-h"><h3>Party</h3><span class="sp"></span><small class="muted">Click a sheet to view or edit it</small></div>
       ${S.hbReqs.length ? `<p id="partyHbReqs"><a href="#homebrew" class="tag gold">⚗️ ${S.hbReqs.length} homebrew from players to approve</a></p>` : ""}
-      ${sheets.length ? `<div class="party-grid">${sheets.map(partyCard).join("")}</div>` : `<p class="muted">No characters yet. They appear here as soon as a player saves one.</p>`}`;
+      ${sheets.length ? `<div class="party-grid">${sheets.map(partyCard).join("")}</div>` : `<p class="muted">No party members yet. Use Add to campaign party on a saved character sheet.</p>`}`;
   $("#partyActivity").innerHTML = `<div class="sec-h"><h3>Activity</h3></div>
-      ${S.activity.length ? `<ul class="feed">${S.activity.map(a => `<li><time title="${esc(new Date(a.at).toLocaleString())}">${esc(clock(a.at))}</time><span><b>${esc(a.byDM ? "You" : a.actor)}</b> · ${esc(a.characterName)}: ${esc(a.summary)}</span></li>`).join("")}</ul>`
+      ${activity.length ? `<ul class="feed">${activity.map(a => `<li><time title="${esc(new Date(a.at).toLocaleString())}">${esc(clock(a.at))}</time><span><b>${esc(a.byDM ? "You" : a.actor)}</b> · ${esc(a.characterName)}: ${esc(a.summary)}</span></li>`).join("")}</ul>`
       : `<p class="muted">Changes players make to their sheets show up here.</p>`}`;
   renderPartyChat();
   if (keep.focus && $("#" + keep.focus)) $("#" + keep.focus).focus();
@@ -763,9 +987,7 @@ document.addEventListener("click", async e => {
 });
 
 /* ------------------------------------------------------------ DM: Campaign Tracker party */
-// The Campaign Tracker lives in the DM's browser. Every player character in the
-// shared campaign is kept in the Party section of one Tracker campaign: the one
-// the DM picked on the Party tab, else one with the same name (made if missing).
+// The chosen Tracker mirrors only the characters that joined the portal party.
 const TRACKER_KEY = "dmforge.trackerFor.";
 
 function trackerId() {
@@ -778,8 +1000,7 @@ function trackerId() {
 
 function syncTracker() {
   if (!isDM() || !Portal.cloud) return;
-  /* players' Standard characters, and their playable Gestalt ones (Phase 10, 10.10) */
-  const players = PCS.roster.filter(c => (pcUsesStandardRules(c) || (CharacterProgression.isGestalt(c) && c.gestaltBuild && !CharacterProgression.gestaltRecordError(c))) && (() => { const o = S.owners.get(c.id); return o && o.id !== S.user.id; })());
+  /* players' Standard characters, and their playable Gestalt ones (Phase 10, 10.10), as main's party set says */
   let id = trackerId(), t = id && Store.get(id);
   if (!t) {
     /* The DM's campaign gets its Tracker campaign straight away, not only when a player joins, so the Tracker and
@@ -790,30 +1011,50 @@ function syncTracker() {
     toast(`Made “${t.name}” in your Campaign Tracker`);
   }
   localStorage.setItem(TRACKER_KEY + S.camp.id, id);
-  if (!players.length) return;
-  t.party = t.party || [];
-  let touched = false;
-  for (const c of players) {
+  let touched = archiveParty(t, p => p.pcId &&
+    (p.portalCampaign === S.camp.id || S.withdrawn.has(p.pcId)) && !S.party.has(p.pcId));
+  for (const c of PCS.roster) {
+    if (!S.party.has(c.id)) continue;
+    if (CharacterProgression.isGestalt(c) && (!c.gestaltBuild || CharacterProgression.gestaltRecordError(c))) continue;
     /* a Gestalt character has no Standard sheet text: its classes and variant instead (07da) */
-    const fresh = CharacterProgression.isGestalt(c) ? { ...gbPartyFields(c), player: (S.owners.get(c.id) || {}).name || "" } : {
+    const fresh = CharacterProgression.isGestalt(c) ? { ...gbPartyFields(c), player: (S.owners.get(c.id) || {}).name || "", portalCampaign: S.camp.id } : {
       name: c.name, cls: `${c.race} ${c.cls}`, level: c.level, player: (S.owners.get(c.id) || {}).name || "",
-      notes: sheetText(c).split("\n").slice(1).join("\n"),
+      portalCampaign: S.camp.id,
     };
     const ex = t.party.find(x => x.pcId === c.id);
-    if (!ex) { t.party.push({ id: uid("p"), pcId: c.id, ...fresh }); touched = true; toast(`${c.name} joined the party in “${t.name}”`); continue; }
+    if (!ex) {
+      const parked = t.inactiveParty?.find(x => x.pcId === c.id);
+      const entry = parked || { id: uid("p"), pcId: c.id, notes: "" };
+      if (parked) t.inactiveParty = t.inactiveParty.filter(x => x !== parked);
+      t.party.push(Object.assign(entry, fresh)); touched = true; continue;
+    }
     if (Object.keys(fresh).some(k => ex[k] !== fresh[k])) { Object.assign(ex, fresh); touched = true; }
   }
   if (!touched) return;
   Store.save(t);
   renderCampList();
   if (activeId === id && location.hash === "#tracker") renderTracker();
+  else if (activeId === id && FIGHT.eid) fightRender();
+  refreshHostedTokens();
+}
+
+function archiveParty(t, shouldArchive) {
+  t.party = t.party || [];
+  const entries = t.party.filter(shouldArchive);
+  if (!entries.length) return false;
+  t.party = t.party.filter(p => !entries.includes(p));
+  t.inactiveParty = [...(t.inactiveParty || []), ...entries];
+  return true;
 }
 
 document.addEventListener("change", e => {
   if (e.target.id !== "trackerPick" || !e.target.value) return;
+  const prior = Store.get(trackerId());
+  if (prior && prior.id !== e.target.value && archiveParty(prior, p => p.portalCampaign === S.camp.id)) Store.save(prior);
   localStorage.setItem(TRACKER_KEY + S.camp.id, e.target.value);
   syncTracker();
-  toast(`Player characters now go to “${(Store.get(e.target.value) || {}).name}”`);
+  refreshHostedTokens();
+  toast(`Party is linked to “${(Store.get(e.target.value) || {}).name}”`);
 });
 
 /* ------------------------------------------------------------ shared with players: the Journal, turn order, rolls
@@ -833,28 +1074,25 @@ async function publishShared() {
   }
 }
 async function loadShared() {
-  clearTimeout(S.sharedTimer);
-  if (!Portal.cloud || isDM()) return;
-  if (!document.hidden) {
-    const campaignId = S.camp?.id;
-    const r = await api(campPath("shared"));
-    if (campaignId !== S.camp?.id || !Portal.cloud || isDM()) return;
-    if (r.ok) {
-      const before = S.shared, after = r.data || {};
-      S.shared = after; S.sharedLoaded = true;
-      if (before.journal?.updatedAt !== after.journal?.updatedAt) {
-        /* the source rules or the Gestalt rules changed (or just arrived): the Forge form follows them */
-        const pick = j => JSON.stringify([j?.data?.sourceRules, j?.data?.gestaltRules]);
-        if (pick(before.journal) !== pick(after.journal)) {
-          pcSelectsRefresh();
-          if (location.hash === "#compendium") compendiumSearch();
-        }
-        if (location.hash === "#journal") renderJournal();
-      }
-      if (before.turns?.updatedAt !== after.turns?.updatedAt) renderTurnBar();
+  if (!Portal.cloud || isDM()) return true;
+  if (document.hidden) return false;
+  const campaignId = S.camp?.id;
+  const r = await api(campPath("shared"));
+  if (campaignId !== S.camp?.id || !Portal.cloud || isDM()) return true;
+  if (!r.ok) return false;
+  const before = S.shared, after = r.data || {};
+  S.shared = after; S.sharedLoaded = true;
+  if (before.journal?.updatedAt !== after.journal?.updatedAt) {
+    /* the source rules or the Gestalt rules changed (or just arrived): the Forge form follows them */
+    const pick = j => JSON.stringify([j?.data?.sourceRules, j?.data?.gestaltRules]);
+    if (pick(before.journal) !== pick(after.journal)) {
+      pcSelectsRefresh();
+      if (location.hash === "#compendium") compendiumSearch();
     }
+    if (location.hash === "#journal") renderJournal();
   }
-  S.sharedTimer = setTimeout(loadShared, S.shared.turns ? 5000 : 30000);
+  if (before.turns?.updatedAt !== after.turns?.updatedAt) renderTurnBar();
+  return true;
 }
 const JTYPE = { place: "Place", item: "Item", monster: "Creature", encounter: "Encounter", other: "Other" };
 function renderJournal() {
@@ -884,7 +1122,7 @@ function renderTurnBar() {
   const bar = $("#turnBar"); if (!bar) return;
   const T = !isDM() && S.shared.turns && S.shared.turns.data;
   if (!T || !(T.rows || []).length) { bar.hidden = true; bar.innerHTML = ""; return; }
-  const mine = new Set(PCS.roster.map(c => String(c.name || "").toLowerCase()));
+  const mine = new Set(PCS.roster.filter(c => S.party.has(c.id)).map(c => String(c.name || "").toLowerCase()));
   const i = T.rows.findIndex(r => r.cur), cur = T.rows[i], next = i >= 0 ? T.rows[(i + 1) % T.rows.length] : null;
   const you = cur && !cur.foe && mine.has(String(cur.name).toLowerCase());
   const chip = r => `<span class="tb-chip ${r.foe ? "foe" : "pc"} ${r.cur ? "cur" : ""} ${r.state === "Down" ? "down" : ""}">${r.cur ? "▶ " : ""}${esc(r.name)}${r.state ? ` · ${esc(r.state)}` : ""}</span>`;
@@ -896,7 +1134,7 @@ function renderTurnBar() {
 }
 /* a player's roll, shared with the DM's activity feed when they've ticked "Share my rolls with the DM" */
 function shareRoll(c, e) {
-  if (!Portal.cloud || isDM() || localStorage.getItem("dmforge.shareRolls") !== "1" || !c || !S.synced.has(c.id) || !e) return;
+  if (!Portal.cloud || isDM() || localStorage.getItem("dmforge.shareRolls") !== "1" || !c || !S.party.has(c.id) || !e) return;
   const mode = e.mode === "adv" ? " (advantage)" : e.mode === "dis" ? " (disadvantage)" : "";
   const extra = e.crit ? " · critical hit!" : e.fumble ? " · natural 1" : e.nat20 ? " · natural 20" : "";
   const text = `${e.label}: ${e.total}${mode}${extra}`;
@@ -906,7 +1144,6 @@ function shareRoll(c, e) {
 /* ------------------------------------------------------------ chat (DM <-> each player, and the players' party chat) */
 // S.chat.msgs is the API's list, newest first: { id, thread, fromName, body, at, mine, read }. A player's threads are
 // "dm" and "party"; the DM's are player ids (the server never sends the DM party messages).
-const POLL_CHAT_FAST = 3000;
 
 function chatOnScreen() {
   if (!S.chat.open) return null;
@@ -916,39 +1153,28 @@ function chatOnScreen() {
 const chatUnread = thread => S.chat.msgs.filter(w => w.thread === thread && !w.mine && !w.read).length;
 
 async function loadChat() {
-  if (!Portal.cloud || !S.camp || document.hidden) return;
+  if (!Portal.cloud || !S.camp || S.chat.stopped) return true;
+  if (document.hidden) return false;
   const camp = S.camp.id;
   const r = await api(campPath("whispers"));
-  if (!S.camp || S.camp.id !== camp) return;
-  if (r.status === 403) { stopChat(); return; } // removed from the campaign: stop asking, quietly
-  if (!r.ok || !Array.isArray(r.data)) return;
+  if (!S.camp || S.camp.id !== camp) return true;
+  if (r.status === 403) { stopChat(); return true; } // removed from the campaign: stop asking, quietly
+  if (!r.ok || !Array.isArray(r.data)) return false;
   S.chat.msgs = r.data;
   const open = chatOnScreen();
   if (open) chatRead(open);
   showUnread();
   redrawChat();
+  return true;
 }
 function redrawChat() {
   if (isDM()) { if (location.hash === "#party") renderPartyChat(); }
   else if (location.hash === "#whispers") renderWhispers();
 }
 
-// Polls every 3 seconds while a conversation is on screen, every 8 otherwise, and not at all while the page is hidden.
-function startChat() {
-  clearTimeout(S.chat.timer);
-  S.chat.stopped = false;
-  const gen = ++S.chat.gen;
-  const tick = async () => {
-    if (gen !== S.chat.gen) return;
-    await loadChat();
-    if (S.chat.stopped || gen !== S.chat.gen) return;
-    S.chat.timer = setTimeout(tick, chatOnScreen() && !document.hidden ? POLL_CHAT_FAST : POLL_WHISPERS);
-  };
-  tick();
-}
-function stopChat() { S.chat.stopped = true; S.chat.gen++; clearTimeout(S.chat.timer); }
-const chatKick = () => { if (Portal.cloud && S.camp && !S.chat.stopped) startChat(); };
-document.addEventListener("visibilitychange", () => { if (!document.hidden) chatKick(); });
+// Chat is fetched when the change counter says so (pulseTick), and once when a conversation is opened.
+function stopChat() { S.chat.stopped = true; }
+const chatKick = () => { if (Portal.cloud && S.camp && !S.chat.stopped) loadChat(); };
 
 function chatRead(thread) {
   let any = false;

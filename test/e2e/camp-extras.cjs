@@ -71,6 +71,8 @@ const server = http.createServer((req, res) => {
   const lootRef = await B.p.evaluate(() => {
     const camp = Store.list().find(c => c.name === "Extras Camp"); activeId = camp.id; const it = camp.loot[0];
     const p = PCS.roster[0]; p.inv = p.inv.filter(i => i.n !== "Blade of Test Fire");
+    if (lootGiveHTML(camp, it)) return false;
+    addPCToCampaign(camp.id, p);
     const sel = document.createElement("select"); sel.dataset.lootgive = it.id; sel.innerHTML = `<option value="${p.id}">x</option>`; document.body.append(sel); sel.value = p.id;
     sel.dispatchEvent(new Event("change", { bubbles: true }));
     const inv = PCS.roster[0].inv.find(i => i.n === "Blade of Test Fire"); return inv && /^ci/.test(inv.ref || "");

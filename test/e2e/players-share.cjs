@@ -27,13 +27,46 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await dm.fill("#dCamp", "Velmor"); await dm.click("#dmForm button[type=submit]");
     await dm.waitForFunction(() => Portal.cloud && Portal.isDM(), null, { timeout: 15000 });
     const code = await dm.evaluate(async () => (await (await fetch("/api/me")).json()).campaigns[0].code);
+    const save = async (page, name, cls) => {
+      await page.goto(URL + "#roster");
+      await page.waitForFunction(() => Portal.cloud && (Portal.isDM() ? Portal.linkedTrackerId() : /Characters saved/.test(document.getElementById("storeBadge").textContent)), null, { timeout: 15000 });
+      await page.evaluate(([name, cls]) => {
+        currentPC = pcEnsure(generateCharacter({ seed: name, name, ed: "2024", cls, level: 1 }));
+        renderPC();
+      }, [name, cls]);
+      await Promise.all([
+        page.waitForResponse(r => r.url().endsWith("/characters") && r.request().method() === "POST" && r.ok()),
+        page.locator('[data-draft="keep"]').click(),
+      ]);
+    };
+    await save(dm, "Oliver the Cleric", "Cleric");
+    await dm.goto(URL + "#party");
+    await dm.waitForSelector("#partyCards");
+    check("the DM's saved character stays out of the party", !/Oliver/.test(await dm.textContent("#partyCards")) &&
+      await dm.evaluate(() => PCS.roster.some(c => c.name === "Oliver the Cleric") && !Store.get(Portal.linkedTrackerId()).party.length));
     const pl = await mk("player", true);
+    const openPartySettings = async () => {
+      await pl.getByRole("tab", { name: "More", exact: true }).tap();
+      await pl.locator('details[data-table-details="setup"]:not([open]) > summary').tap();
+    };
     await signUp(pl, "Pia", "pia@example.com"); await pl.waitForSelector("#jCode");
     await pl.fill("#jCode", code); await pl.fill("#jName", "Pia"); await pl.click("#joinForm button[type=submit]");
-    await pl.waitForFunction(() => Portal.cloud && /Shared with campaign/.test(document.getElementById("storeBadge").textContent), null, { timeout: 15000 });
-    await pl.evaluate(() => { currentPC = pcEnsure(generateCharacter({ seed: "PIA", name: "Pia Wren", ed: "2024", cls: "Rogue" })); keepPC(); });
+    await save(pl, "Pia Wren", "Rogue");
+    const visibleToDM = page => page.evaluate(async () => {
+      const me = await (await fetch("/api/me")).json();
+      return (await (await fetch(`/api/campaigns/${me.campaigns[0].id}/characters`)).json()).characters.map(ch => ch.data.name);
+    });
+    check("saving while signed in keeps the player's sheet private", !(await visibleToDM(dm)).includes("Pia Wren") &&
+      (await visibleToDM(pl)).includes("Pia Wren"));
+    await openPartySettings();
+    await pl.locator('[data-ra="joinParty"]').click();
     await dm.waitForFunction(() => Store.list().some(c => c.name === "Velmor" && (c.party || []).some(p => p.name === "Pia Wren")), null, { timeout: 20000 });
-    check("the player's character joins the party's Tracker campaign", true);
+    check("the player joins the party only after explicitly adding their sheet", /Pia Wren/.test(await dm.textContent("#partyCards")) &&
+      !/Oliver/.test(await dm.textContent("#partyCards")));
+    check("campaign ability targets exclude unassigned sheets", await dm.evaluate(() => {
+      const pia = PCS.roster.find(c => c.name === "Pia Wren");
+      return actTargets(pia).pcs.length === 1 && actTargets(pia).pcs[0].self;
+    }));
 
     // 1. the Journal
     check("players have a Journal tab (in the phone's tab menu too)", await pl.evaluate(() => !document.querySelector('nav a[data-view="journal"]').hidden && !document.querySelector('#fside [data-row-of="journal"]').hidden));
@@ -127,14 +160,61 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await pl.waitForFunction(() => document.getElementById("turnBar").hidden, null, { timeout: 15000 }).catch(() => {});
     check("taking it off players' phones hides the bar", await pl.evaluate(() => document.getElementById("turnBar").hidden));
 
+    await dm.click('[data-fopen="e1"]');
+    await dm.locator("#fightWin").getByRole("button", { name: "Pia Wren", exact: true }).click();
+    check("the DM's Run Fight shows the linked player's details and only that campaign's party",
+      await dm.locator("#fightDetails .fight-character").isVisible() && await dm.locator("#fightWin .fight-row.pc").count() === 1);
+    const amount = dm.locator("#fightWin [data-pgamt]");
+    await amount.fill("1"); await amount.press("Tab");
+    const newHP = await pl.evaluate(() => {
+      const pc = PCS.roster.find(c => c.name === "Pia Wren");
+      pc.hpCur = pc.hp - 2; pcPersist();
+      return `HP ${pc.hpCur}/${pc.hp}`;
+    });
+    await dm.bringToFront();
+    await dm.waitForFunction(hp => $("#fightDetails .fight-stats")?.textContent.includes(hp), newHP, { timeout: 15000 });
+    check("the fight refreshes a shared player's HP after the player changes it",
+      (await dm.innerText("#fightDetails .fight-stats")).includes(newHP));
+    check("the shared HP refresh preserves the DM's pending damage amount", await amount.inputValue() === "1");
+    await dm.click("#fightDetails [data-fsheet]");
+    check("the DM can open the shared player character's full editable sheet",
+      await dm.locator('#view-roster.active [data-rf="name"]').inputValue() === "Pia Wren");
+    await dm.click("#fightSheetReturn");
+    await dm.click("#fightWin [data-fclose]");
+
+    // The player receives the equipment rules with the inventory copy.
+    await pl.goto(URL + "#roster");
+    await pl.waitForFunction(() => window.Portal?.cloud && rosterCur()?.name === "Pia Wren");
+    const giftId = await dm.evaluate(() => {
+      const d = ciNew();
+      Object.assign(d, { n: "Shared Ward Cloak", att: "yes", props: { ac: "+2" } });
+      const item = ciRecord(d), player = PCS.roster.find(c => c.name === "Pia Wren");
+      renderItems();
+      $("#itTarget").value = player.id;
+      itGive(item);
+      return player.inv.find(i => i.ref === item.id).id;
+    });
+    await pl.bringToFront();
+    await pl.waitForFunction(id => rosterCur()?.inv?.some(i => i.id === id), giftId, { timeout: 20000 });
+    const playerAC = () => pl.evaluate(() => rosterCur().ac);
+    const beforeGift = await playerAC();
+    await pl.getByRole("tab", { name: "Gear", exact: true }).tap();
+    await pl.locator(`[data-rinv="eq"][data-iid="${giftId}"]`).check();
+    check("the player sees the given cloak's rules while it awaits attunement", await playerAC() === beforeGift &&
+      /Shared Ward Cloak.*Requires attunement/s.test(await pl.locator("#sec-magic-items").innerText()));
+    await pl.locator(`[data-rinv="attuned"][data-iid="${giftId}"]`).check();
+    check("a player's sheet applies the given custom cloak after attunement", await playerAC() === beforeGift + 2);
+
     // 3. shared rolls
-    await pl.goto(URL + "#roster"); await pl.waitForSelector("[data-roll]");
-    await pl.locator("[data-roll]").first().click(); await pl.waitForTimeout(1200);
+    await pl.goto(URL + "#roster");
+    await pl.getByRole("tab", { name: "Play", exact: true }).tap();
+    const initiative = pl.locator('#sheet-panel-play [data-roll="init"]');
+    await initiative.click(); await pl.waitForTimeout(1200);
     check("rolls stay private until the player ticks the box", !(await activity(dm)).some(s => /🎲/.test(s)));
     await pl.click("[data-rdtoggle]"); await pl.waitForSelector("[data-rdshare]");
     check("the roll dock offers 'Share my rolls with the DM', off at first", !(await pl.isChecked("[data-rdshare]")));
     await pl.check("[data-rdshare]");
-    await pl.locator("[data-roll]").first().click(); await pl.waitForTimeout(1200);
+    await initiative.click(); await pl.waitForTimeout(1200);
     const feed = await activity(dm);
     check("a shared roll shows in the DM's activity feed", feed.some(s => /^🎲 .+: \d+/.test(s)), feed.join(" | "));
     check("the DM's own sheets have no share box", !(await dm.evaluate(() => rollShareHTML())));
@@ -165,6 +245,19 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await pl.waitForTimeout(2500);
     await pl.reload(); await pl.waitForFunction(() => Portal.cloud && PCS.roster.length > 0, null, { timeout: 15000 });
     check("the player's own copy keeps their text exactly", await pl.evaluate(() => /She said "hi"/.test(PCS.roster[0].notes || "")), await pl.evaluate(() => PCS.roster[0].notes));
+
+    await save(pl, "Pia's backup", "Cleric");
+    await dm.goto(URL + "#party");
+    check("an additional player character stays out of an established party", !(await visibleToDM(dm)).includes("Pia's backup"));
+    await openPartySettings();
+    await pl.locator('[data-ra="joinParty"]').click();
+    await dm.waitForFunction(() => document.querySelector("#partyCards")?.textContent.includes("Pia's backup"));
+    await dm.locator("#partyCards .party-card", { hasText: "Pia's backup" }).click();
+    await dm.locator('[data-ra="leaveParty"]').click();
+    await pl.waitForSelector('[data-ra="joinParty"]');
+    check("the DM can remove a party assignment and the player keeps their saved sheet",
+      (await visibleToDM(pl)).includes("Pia's backup") && !(await visibleToDM(dm)).includes("Pia's backup") &&
+      await dm.evaluate(() => !Store.get(Portal.linkedTrackerId()).party.some(p => p.name === "Pia's backup")));
   } finally {
     check("no page errors", errs.length === 0, errs.join(" | "));
     await browser.close(); srv.kill();

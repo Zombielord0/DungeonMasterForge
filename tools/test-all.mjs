@@ -65,7 +65,14 @@ for (const n of names) {
   const b = retried[n];
   if (b && !b.ok) {
     console.log(`\n---------------- ${n} output ----------------`);
-    console.log(b.out.split("\n").filter(l => !/^PASS /.test(l)).slice(-40).join("\n"));
+    const lines=b.out.split("\n"), failures=[];
+    // Keep TAP failure diagnostics even when later passing tests fill the log tail.
+    for(let i=0;i<lines.length;i++)if(/^not ok\b/.test(lines[i])){
+      let j=i+1;while(j<lines.length&&!/^(?:# Subtest:|ok \d|not ok \d|1\.\.\d)/.test(lines[j]))j++;
+      failures.push(lines.slice(i,j).join("\n"));
+    }
+    if(failures.length)console.log(failures.join("\n"));
+    console.log(lines.filter(l => !/^PASS /.test(l)).slice(-40).join("\n"));
   }
 }
 console.log(`\n${names.length - bad} of ${names.length} checks passed in ${Math.round((Date.now() - t0) / 1000)}s.`);

@@ -53,7 +53,7 @@ function compendiumBookDetail(entry) {
     if (spell) return `${spell.ref && !spell.srdSpell ? '<p class="hint">A short summary. See the sourcebook for the full rules.</p>' : ""}${spDetail(spell, { edition: ed, actions: false })}`;
   }
   const hint = entry.sum ? "A short summary. See the sourcebook for the full rules." : "Reference only. See the sourcebook for the full rules.";
-  return `${bookLine(entry)}<p class="hint">${hint}</p>${summary}${details}`;
+  return `${bookLine(entry)}<p class="hint">${hint}</p>${summary}${details}${dynamicMonsterReferenceHTML(entry)}`;
 }
 const compendiumText = value => value.normalize("NFKD").toLowerCase()
   .replace(/[\p{M}'’]/gu, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
@@ -117,18 +117,29 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
   if (showMonsters) {
     bsLoad();
     const monsterDetail = (m, button) => reference(m.n, bsSbHTML(m, ed) + bookLine(m), button);
-    for (const m of [...BS.data[ed], ...(BS.data.custom || [])]) {
-      add("Monster", m.n, m.src, !!m.key, button => monsterDetail(m, button));
+    const pageGroup = page => page == null ? "" : "Page " + page;
+    const loaded = new Set();
+    for (const m of BS.data[ed]) {
+      loaded.add(bsPrintingRef(m, ed));
+      add("Monster", m.n, m.src, false, button => monsterDetail(m, button), [monsterReferenceOnly(m)?"Reference only":"",pageGroup(m.page)].filter(Boolean).join(" · "));
+    }
+    for (const m of BS.data.custom || []) {
+      add("Monster", m.n, null, true, button => monsterDetail(m, button));
     }
     if (!extraMonstersReady) {
-      for (const [name, src, monsterEdition] of monsterIndex || []) {
+      for (const [name, src, monsterEdition, page] of monsterIndex || []) {
         if (monsterEdition && monsterEdition !== ed) continue;
+        if (loaded.has(bsPrintingRef({ n: name, src, page }, ed))) continue;
         add("Monster", name, src, false, async button => {
           if (!(await dmLoadExtraMonsters())) { toast("Monster details are unavailable. Try again when online."); return; }
           if (!button.isConnected) return; /* the Compendium list or the side menu's results */
-          const m = BS.data[ed].find(row => row.n === name && row.src === src);
-          if (m) monsterDetail(m, button);
-        });
+          const active = currentSourceRules();
+          if (active && (active.edition !== ed || !sourceAllowed(active, src, false))) return;
+          const rows = BS.data[ed].filter(row => row.n === name && (row.src || "") === (src || "") &&
+            (page === undefined || (row.page ?? null) === page));
+          if (rows.length === 1) monsterDetail(rows[0], button);
+          else toast("Monster printing unavailable or ambiguous. Check its source in the Monster Manual.");
+        }, pageGroup(page));
       }
     }
   }
@@ -141,9 +152,16 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
       }
     }
   }
-  if (wants("Species")) for (const name of raceList(ed)) {
-    const species = PC_RACES[ed][name];
-    add("Species", name, species.src, species.hb, b => openProgression(ed, "species", name, "", b));
+  if (wants("Species")) for (const key of campaignRaceChoices(ed)) {
+    const species = PC_RACES[ed][key], name = species.catalogEntry?.name || species.name || key;
+    add("Species", name, species.src, species.hb, b => openProgression(ed, "species", key, "", b, { campaign: true }));
+    for (const lineage of campaignLineageChoices(ed, key)) {
+      const entry = species.subs[lineage];
+      if (!entry.src) continue;
+      const label = entry.label || lineage;
+      add("Species", label, entry.src, species.hb,
+        b => openProgression(ed, "species", key, lineage, b, { campaign: true }), name);
+    }
   }
   if (wants("Background")) for (const name of bgList(ed)) {
     add("Background", name, HB_BG[name]?.src, HB_BG[name], b => openBackgroundReference(ed, name, b));
