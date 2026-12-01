@@ -359,6 +359,7 @@ function gestaltSheetHTML(c) {
     ${gestaltStatsHTML(c, v.S)}
     ${gestaltTurnHTML(c, v.S)}
     ${gestaltResourcesHTML(c)}
+    ${gestaltGearHTML(c)}
     ${gestaltFeaturesHTML(c, v)}
     ${gestaltStackingHTML(c, v)}
     ${gestaltSpellsHTML(c)}

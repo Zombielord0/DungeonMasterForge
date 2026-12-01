@@ -20,6 +20,7 @@ function renderRosterMain() {
   RC.id = c.id; if (!pcIsDraft(c)) rcRemember(c.id);
   // Gestalt characters show their build until the Gestalt sheet and rules engine are playable.
   if (CharacterProgression.isGestalt(c)) {
+    if (!pcIsDraft(c) && typeof gbInvEnsure === "function" && gbInvEnsure(c)) pcPersist(); /* the starting kit becomes inventory once (07db) */
     main.innerHTML = (pcIsDraft(c) ? draftBarHTML(c) : "") + gestaltSheetHTML(c);
     return;
   }

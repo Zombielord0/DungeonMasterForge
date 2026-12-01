@@ -1,0 +1,122 @@
+// Gestalt Phase 9: one inventory, AC from equipment, attunement by variant and class, protective items once, carrying, no casting in untrained armor.
+// Run with:  npm run test:gestalt-gear
+const http = require("http"), fs = require("fs"), path = require("path");
+const { chromium } = require("playwright");
+const ROOT = path.join(__dirname, "..", "..", "public");
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".png": "image/png", ".webp": "image/webp" };
+let fails = 0;
+const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") + name + (ok || !extra ? "" : "  -> " + extra)); if (!ok) fails++; };
+const server = http.createServer((req, res) => {
+  const u = new URL(req.url, "http://x"), f = path.join(ROOT, u.pathname === "/" ? "index.html" : decodeURIComponent(u.pathname));
+  if (!f.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
+  fs.readFile(f, (e, b) => { if (e) { res.writeHead(404); return res.end(); } res.writeHead(200, { "content-type": TYPES[path.extname(f)] || "application/octet-stream" }); res.end(b); });
+});
+const AB = ["str", "dex", "con", "int", "wis", "cha"];
+function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base, bonus, saves, skills, feats, variant = "balanced", fightStyles, expertise, hp }) {
+  const track = (tid, cls, s) => ({ id: tid, classes: [{ classId: cls, level, ...(level >= 3 ? { subclassId: `2024|phb-2024|${cls}|${s}` } : {}) }] });
+  return {
+    id, name: id, ed: "2024", ruleset: "gestalt", rulesVersion: 1, gestaltVariant: variant, characterLevel: level, race, bg, align: "True neutral",
+    classTracks: [track("A", A, subA), track("B", B, subB)],
+    gestaltOptions: { allowMulticlassing: false, abilityScoreMethod: "point-buy-32", startingEquipmentTrack: "A" },
+    gestaltBuild: { abilities: { method: "point-buy-32", base, bonus: { ...Object.fromEntries(AB.map(a => [a, 0])), ...bonus } }, saves, skills, hp: hp || { method: "fixed" }, ...(feats ? { feats } : {}), ...(expertise ? { expertise } : {}) },
+    ...(fightStyles ? { fightStyles } : {}),
+  };
+}
+
+(async () => {
+  await new Promise(r => server.listen(0, r));
+  const URL = `http://localhost:${server.address().port}/`;
+  const browser = await chromium.launch();
+  const errs = [];
+  const ctx = await browser.newContext({ viewport: { width: 1300, height: 900 }, serviceWorkers: "block" });
+  await ctx.addInitScript(() => localStorage.setItem("dmforge.offline", "1"));
+  const p = await ctx.newPage(); p.on("pageerror", e => errs.push(e.message));
+  const toasts = [];
+  await p.exposeFunction("__toast", t => toasts.push(t));
+  await p.goto(URL + "#character");
+  await p.waitForFunction(() => typeof renderRosterTab === "function" && document.querySelector("#view-roster.active"), null, { timeout: 15000 });
+  await p.evaluate(() => { const t = window.toast; window.toast = m => { window.__toast(String(m)); return t(m); }; });
+  const lastToast = async () => { await p.waitForTimeout(80); return toasts[toasts.length - 1] || ""; };
+  const save = r => p.evaluate(r => { const err = CharacterProgression.gestaltRecordError(r); if (err) return err; PCS.roster = PCS.roster.filter(x => x.id !== r.id); PCS.roster.unshift(r); currentPC = null; RC.id = r.id; forgeOpen(false); pcShow("sheet"); pcPersist(); renderRosterTab(); return ""; }, r);
+  const txt = sel => p.evaluate(sel => document.querySelector(`#rosterMain ${sel}`)?.textContent.replace(/\s+/g, " ").trim() || "", sel);
+  const used = () => p.evaluate(() => rosterCur().gestaltUsed || {});
+  const click = async sel => { await p.click(`#rosterMain ${sel}`); await p.waitForTimeout(60); };
+  const left = sel => p.evaluate(sel => +document.querySelector(`#rosterMain [data-gbpool="${sel}"] b`)?.textContent, sel);
+
+  const inv = () => p.evaluate(() => rosterCur().inv);
+  const ac = () => p.evaluate(() => gestaltStats(rosterCur()).ac.value);
+  const idOf = n => p.evaluate(n => rosterCur().inv.find(i => i.n === n)?.id, n);
+  const toggle = async (n, field, on) => { const id = await idOf(n); const sel = `#rosterMain [data-gbinv="${field}"][data-iid="${id}"]`; if (on) await p.check(sel); else await p.uncheck(sel); await p.waitForTimeout(80); };
+  const addItem = async n => { await p.evaluate(() => { document.querySelector("#rosterMain [data-gbinvaddbox]").open = true; }); await p.fill("#rosterMain [data-gbinvq]", n); await p.waitForTimeout(60);
+    await p.evaluate(n => [...document.querySelectorAll("#rosterMain [data-gbinvadd]")].find(b => b.textContent.trim().startsWith(n + " ") || b.firstChild.textContent.trim() === n)?.click(), n); await p.waitForTimeout(100); };
+
+  // Fighter/Wizard 5 (Fighter's starting equipment, Sage): the kit becomes one inventory
+  const fw = rec({ id: "Aldric", A: "Fighter", B: "Wizard", level: 5, subA: "Champion", subB: "Evoker", bg: "Sage",
+    base: { str: 15, dex: 14, con: 13, int: 15, wis: 10, cha: 8 }, bonus: { int: 2, con: 1 }, saves: ["con", "int"], skills: ["Athletics", "Perception", "Investigation"] });
+  check("Fighter/Wizard 5 is valid", (await save(fw)) === "");
+  let I = await inv();
+  check("9.4 the starting kit is one inventory: the Fighter's Chain Mail, Shield and Longsword, and the Sage's gear", I.some(i => i.n === "Chain Mail" && i.eq) && I.some(i => i.n === "Shield" && i.eq) && I.some(i => i.n === "Longsword") && I.some(i => /Quarterstaff/.test(i.n)) && (await p.evaluate(() => rosterCur().gbKitMoved)), I.map(i => i.n).join(", "));
+  check("…saved with the character and still a valid record", await p.evaluate(() => PCS.roster.find(c => c.id === "Aldric").inv.length > 3 && CharacterProgression.gestaltRecordError(rosterCur()) === ""));
+  check("9.11 AC from what's equipped: Chain Mail 16 + Shield 2 = 18", (await ac()) === 18 && /AC 18 = Chain Mail 16 \+ Shield 2/.test(await txt("[data-gbacsrc]")), await txt("[data-gbacsrc]"));
+  await toggle("Shield", "eq", false);
+  check("…taking the Shield off: 16", (await ac()) === 16);
+  await toggle("Chain Mail", "eq", false);
+  check("…and the armor: 10 + DEX 2 = 12, and the no-armor options come back", (await ac()) === 12 && (await p.evaluate(() => gestaltStats(rosterCur()).ac.options.map(o => o.key).join())) === "unarmored");
+  await p.evaluate(() => { const c = rosterCur(); c.inv.push({ id: "i-cm1", n: "Chain Mail +1", qty: 1, w: 55, eq: true, att: false, attuned: false, note: "" }); pcPersist(); renderRosterMain(); });
+  check("9.12/9.11 magic armor: Chain Mail +1 gives 17", (await ac()) === 17, String(await ac()));
+  // attunement (§16): Balanced 3; the same protective item counts once
+  for (const n of ["Ring of Protection", "Ring of Protection", "Cloak of Protection", "Amulet of Health"]) await addItem(n);
+  const rings = await p.evaluate(() => rosterCur().inv.filter(i => i.n === "Ring of Protection").map(i => i.id));
+  check("four magic items added", rings.length === 2 && !!(await idOf("Cloak of Protection")) && !!(await idOf("Amulet of Health")));
+  for (const id of rings) { await p.check(`#rosterMain [data-gbinv="eq"][data-iid="${id}"]`); await p.waitForTimeout(60); await p.check(`#rosterMain [data-gbinv="attuned"][data-iid="${id}"]`); await p.waitForTimeout(60); }
+  await toggle("Cloak of Protection", "eq", true); await toggle("Cloak of Protection", "attuned", true);
+  check("9.8 two Rings of Protection count once: 17 + ring 1 + cloak 1 = 19", (await ac()) === 19, String(await ac()));
+  const conSave = await p.evaluate(() => gestaltStats(rosterCur()).saves.find(s => s.a === "con"));
+  check("…and saves get +1 from each item once (+2), with the sources shown", conSave.v === 2 + 3 + 2 && conSave.src.filter(x => /Protection \+1/.test(x)).length === 2, JSON.stringify(conSave));
+  await p.click(`#rosterMain [data-gbinv="attuned"][data-iid="${await idOf("Amulet of Health")}"]`); await p.waitForTimeout(80);
+  check("9.6 Balanced attunes to 3: a 4th is refused", /Attunement limit reached: 3/.test(await lastToast()) && !(await p.evaluate(() => rosterCur().inv.find(i => i.n === "Amulet of Health").attuned)) && /3 \/ 3/.test(await txt("[data-gbattune]")));
+  check("9.14 carrying capacity: STR 15 × 15 = 225 lb", /of 225 lb/.test(await txt("[data-gbload]")), await txt("[data-gbload]"));
+  // 9.3 an item that needs a Wizard: fine for a Fighter/Wizard
+  await addItem("Hat of Wizardry");
+  check("9.3 the Hat of Wizardry (a Wizard's) can be attuned by a Fighter/Wizard", await p.isEnabled(`#rosterMain [data-gbinv="attuned"][data-iid="${await idOf("Hat of Wizardry")}"]`));
+  // item details open for a Gestalt character
+  await p.click(`#rosterMain [data-item-details="${await idOf("Cloak of Protection")}"]`); await p.waitForTimeout(150);
+  check("the item details window opens", await p.evaluate(() => !!document.querySelector("dialog[open]")));
+  await p.keyboard.press("Escape");
+
+  // Fighter/Rogue: the Hat of Wizardry can't be attuned
+  const fr = rec({ id: "Vel", A: "Fighter", B: "Rogue", level: 5, subA: "Champion", subB: "Thief", bg: "Soldier",
+    base: { str: 15, dex: 15, con: 14, int: 10, wis: 10, cha: 8 }, bonus: { dex: 2, con: 1 }, saves: ["dex", "str"], skills: ["Acrobatics", "Stealth", "Perception", "Insight", "Investigation"] });
+  check("Fighter/Rogue 5 is valid", (await save(fr)) === "");
+  await addItem("Hat of Wizardry");
+  check("9.3 …but a Fighter/Rogue can't attune to it, and is told why", await p.isDisabled(`#rosterMain [data-gbinv="attuned"][data-iid="${await idOf("Hat of Wizardry")}"]`) && /Attunement needs a Wizard/.test(await txt(`[data-gbitem="${await idOf("Hat of Wizardry")}"]`)));
+
+  // Heroic attunes to 4; an Artificer 10 raises it
+  const hw = { ...rec({ id: "Hero", A: "Fighter", B: "Wizard", level: 5, subA: "Champion", subB: "Evoker", bg: "Sage", variant: "heroic",
+    base: { str: 15, dex: 14, con: 13, int: 15, wis: 10, cha: 8 }, bonus: { int: 2, con: 1 }, saves: ["str", "con", "int", "wis"], skills: ["Athletics", "Perception", "Investigation", "Medicine"] }) };
+  check("Heroic Fighter/Wizard 5 is valid", (await save(hw)) === "");
+  check("9.6 Heroic attunes to 4", /0 \/ 4/.test(await txt("[data-gbattune]")));
+  const aw = rec({ id: "Tink", A: "Artificer", B: "Fighter", level: 10, subA: "Artillerist", subB: "Champion", race: "Human", bg: "Sage",
+    base: { str: 15, dex: 14, con: 13, int: 15, wis: 10, cha: 8 }, bonus: { int: 2, con: 1 }, saves: ["con", "int"], skills: ["Investigation", "Perception", "Athletics"] });
+  aw.classTracks[0].classes[0].subclassId = "2024|efota|Artificer|Artillerist";
+  const awErr = await save(aw);
+  check("Artificer/Fighter 10 is valid", awErr === "", awErr);
+  check("9.7 an Artificer 10 raises Balanced's 3 to 4", /0 \/ 4/.test(await txt("[data-gbattune]")) && /raised by your features/.test(await txt("[data-gbattune]")));
+
+  // 9.2 armor without training: no spellcasting (a Wizard/Sorcerer in Chain Mail)
+  const ws = { ...rec({ id: "Mira", A: "Wizard", B: "Sorcerer", level: 5, subA: "Evoker", subB: "Draconic Sorcery", bg: "Sage",
+    base: { str: 8, dex: 12, con: 14, int: 15, wis: 10, cha: 15 }, bonus: { int: 2, con: 1 }, saves: ["con", "int"], skills: ["Investigation", "Insight", "Deception"] }),
+    spellbook: [{ n: "Magic Missile", l: 1 }], prepared: [{ n: "Magic Missile", ed: "2024", l: 1, cls: "Wizard" }] };
+  check("Wizard/Sorcerer 5 is valid", (await save(ws)) === "");
+  await p.evaluate(() => { const c = rosterCur(); c.inv.push({ id: "i-cm", n: "Chain Mail", ref: "2024-g34", qty: 1, w: 55, eq: true, att: false, attuned: false, note: "" }); pcPersist(); renderRosterMain(); });
+  check("…wearing Chain Mail untrained is flagged", /Not trained with your armor/.test(await txt("#sec-gbcombat")));
+  await p.evaluate(() => gbSpellRef(rosterCur(), "Magic Missile", document.body));
+  await p.waitForSelector("#characterReference[open] [data-gbcast=Wizard]");
+  await p.click("#characterReference [data-gbcast=Wizard]"); await p.waitForTimeout(80);
+  check("9.2 casting is refused in armor you aren't trained with", /can't cast spells while wearing armor you aren't trained with/.test(await lastToast()) && !(await used())["slot:std:1"], await lastToast());
+
+  check("no page errors", !errs.length, errs.join(" | "));
+  await browser.close(); server.close();
+  console.log(fails ? `\n${fails} check(s) failed` : "\nAll Gestalt gear checks passed");
+  process.exit(fails ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

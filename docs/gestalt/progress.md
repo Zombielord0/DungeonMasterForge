@@ -232,20 +232,20 @@ The Forge form in `src/index.html` uses `src/app/07e-generator.js` for quick cre
 
 | Task | Work | Status | Evidence or blocker |
 |---|---|---|---|
-| 9.1 | Combine armor and weapon training. | Pending | – |
-| 9.2 | Validate armor-based spellcasting restrictions. | Pending | – |
-| 9.3 | Evaluate magic item class prerequisites against both classes. | Pending | – |
-| 9.4 | Maintain one inventory. | Pending | – |
-| 9.5 | Maintain one equipment loadout. | Pending | – |
-| 9.6 | Implement variant-specific attunement limits. | Pending | – |
-| 9.7 | Apply features that modify attunement capacity. | Pending | – |
-| 9.8 | Prevent duplicate item bonuses. | Pending | – |
+| 9.1 | Combine armor and weapon training. | Verified | Phase 3 training; `npm run test:gestalt-gear`: a Fighter/Wizard wears Chain Mail and a Shield with the Fighter's training, a Wizard/Sorcerer is flagged untrained |
+| 9.2 | Validate armor-based spellcasting restrictions. | Verified | `npm run test:gestalt-gear`: casting is refused while wearing armor or a shield the character isn't trained with; an untrained shield gives no AC |
+| 9.3 | Evaluate magic item class prerequisites against both classes. | Verified | `npm run test:gestalt-gear` and `test/gestalt-gear.test.mjs`: "Required by a Wizard" (Hat of Wizardry) for a Fighter/Wizard, refused with the reason for a Fighter/Rogue; spellcaster requirements; others left to the DM |
+| 9.4 | Maintain one inventory. | Verified | `npm run test:gestalt-gear` and `test/gestalt-gear.test.mjs`: the chosen class's kit and the background's gear and gold become one inventory once; coins; the record check covers both |
+| 9.5 | Maintain one equipment loadout. | Verified | `npm run test:gestalt-gear`: one set of equipped items; equipping and unequipping change AC |
+| 9.6 | Implement variant-specific attunement limits. | Verified | `npm run test:gestalt-gear` and `test/gestalt-gear.test.mjs`: Balanced 3 (a 4th refused), Heroic 4 |
+| 9.7 | Apply features that modify attunement capacity. | Verified | `npm run test:gestalt-gear` and `test/gestalt-gear.test.mjs`: Artificer 10 raises the limit by 1 (+2 at 14, +3 at 18), Thief 13 by 1; the larger increase counts |
+| 9.8 | Prevent duplicate item bonuses. | In progress | `npm run test:gestalt-gear`: two Rings of Protection give +1 AC and saves once. Attack and damage bonuses with part 2 |
 | 9.9 | Integrate class-specific weapon and item abilities. | Pending | – |
 | 9.10 | Support homebrew item bonuses. | Pending | – |
-| 9.11 | Recalculate AC when items are equipped or removed. | Pending | – |
+| 9.11 | Recalculate AC when items are equipped or removed. | Verified | `npm run test:gestalt-gear`: Chain Mail 16 + Shield 2 = 18; off, 16; armor off, 12 with the no-armor options back; Chain Mail +1 gives 17 |
 | 9.12 | Integrate magic weapon attacks and damage. | Pending | – |
 | 9.13 | Display magic item-granted spells and abilities. | Pending | – |
-| 9.14 | Calculate carrying capacity normally. | Pending | – |
+| 9.14 | Calculate carrying capacity normally. | Verified | `npm run test:gestalt-gear`: carrying load against STR × 15 (doubled for Powerful Build), and the over-capacity note |
 
 ## Phase 10 — Campaign configuration and DM controls
 

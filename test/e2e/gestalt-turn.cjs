@@ -121,6 +121,10 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   mf.gestaltBuild.acBase = "armor";
   const mfErr = await save(mf); check("Fighter/Monk 5 is valid", mfErr === "", mfErr);
   check("8.11 in armor, Martial Arts is off and says why", await p.isDisabled('#rosterMain [data-gbturn="martial"]') && /no armor and no shield/.test(await txt("[data-gbmonk]")));
+  /* take the armor and shield off (Phase 9: AC comes from what is equipped) */
+  const worn = await p.evaluate(() => rosterCur().inv.filter(i => i.eq && eqArmorOf(i, "2024")).map(i => i.id));
+  for (const id of worn) { await p.uncheck(`#rosterMain [data-gbinv="eq"][data-iid="${id}"]`); await p.waitForTimeout(80); }
+  check("Phase 9: in armor, Unarmored Defense isn't offered", worn.length === 2);
   await p.selectOption("#rosterMain [data-gbac]", "monk"); await p.waitForTimeout(80);
   check("…with Unarmored Defense it works", await p.isEnabled('#rosterMain [data-gbturn="martial"]'));
 

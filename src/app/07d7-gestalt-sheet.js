@@ -20,7 +20,7 @@ function gestaltHeaderHTML(c) {
       <span class="tag">2024 rules</span><span class="tag">${esc(subLabel("2024", c.race, c.sub))}</span><span class="tag">${esc(c.bg)}</span></div>
     <p class="hint" data-gbvarianttext>${esc(gbVariantName(c.gestaltVariant))}: ${esc(variantText)}</p>`;
 }
-const GB_JUMP = [["gbcombat", "❤ Combat"], ["gbturn", "⚔ Turn"], ["gbres", "⚡ Resources"], ["features", "📜 Features"], ["spells", "✦ Spells"], ["gbfeats", "★ Feats"]];
+const GB_JUMP = [["gbcombat", "❤ Combat"], ["gbturn", "⚔ Turn"], ["gbres", "⚡ Resources"], ["gbgear", "🎒 Gear"], ["features", "📜 Features"], ["spells", "✦ Spells"], ["gbfeats", "★ Feats"]];
 const gestaltJumpHTML = c => `<div class="sheet-jump" role="navigation" aria-label="Jump to part of the sheet">${GB_JUMP.filter(([k]) => k !== "spells" || gbHasSpells(c)).map(([k, l]) => `<a role="button" tabindex="0" data-jump="${k}">${l}</a>`).join("")}</div>`;
 const gbHasSpells = c => { const { classes, slots } = gestaltCasting(c); return !!(classes.length || slots.pact || gbGrantedSpells(c).length); };
 

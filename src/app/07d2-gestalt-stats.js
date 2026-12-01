@@ -79,7 +79,9 @@ function gestaltStats(c) {
   tracks.forEach(t => GP.featureSaves(t.classId, t.level).forEach(a => addSave(a, t.classId === "Monk" ? "Disciplined Survivor (Monk 14)" : "Slippery Mind (Rogue 15)")));
   subs.forEach(s => s.B.saves.forEach(a => addSave(a, s.name)));
   (b.feats || []).filter(p => p.feat === "Resilient").forEach(p => Object.keys(p.abilities || {}).forEach(a => addSave(a, "Resilient")));
-  const saves = AB.map(a => ({ a, p: saveSrc.has(a), v: m[a] + (saveSrc.has(a) ? prof : 0), src: [...new Set(saveSrc.get(a) || [])] }));
+  /* protective items add to every save, each item once (9.8) */
+  const itemSave = c.gbKitMoved === true ? gbProtItems(c, false).filter(p => p.save) : [];
+  const saves = AB.map(a => ({ a, p: saveSrc.has(a), v: m[a] + (saveSrc.has(a) ? prof : 0) + itemSave.reduce((n, p) => n + p.save, 0), src: [...new Set(saveSrc.get(a) || []), ...itemSave.map(p => `${p.i.n} +${p.save}`)] }));
 
   /* skills (§3.3, §3.4): sources, Expertise from both classes, never doubled twice; Jack of All Trades */
   const skSrc = new Map(), addSk = (s, src) => skSrc.set(s, [...(skSrc.get(s) || []), src]);
@@ -103,23 +105,34 @@ function gestaltStats(c) {
   const armorOK = kind => training.armor.some(([k]) => k === GB_TRAIN_KEY[kind]);
 
   /* armor class (§4.3): one base calculation, the player's choice; other bonuses apply when they qualify */
-  const kitCls = gbTrackClass2(c), kit = classData("2024", kitCls).kit;
-  const worn = kit.map(n => ({ n, a: eqArmorOf({ n }, "2024") })).filter(x => x.a);
-  const body = worn.filter(x => x.a.cat !== "Shield").sort((x, y) => gbArmorValue(y.a, m) - gbArmorValue(x.a, m))[0];
-  const shield = worn.find(x => x.a.cat === "Shield");
-  const opts = [{ key: "unarmored", ac: 10 + m.dex, label: "No armor (10 + DEX)", src: "Base rules" }];
-  if (body) opts.push({ key: "armor", ac: gbArmorValue(body.a, m), label: `${body.n} (${kitCls} starting equipment)`, src: body.n, armor: body.a, trained: armorOK(armorKind(body.a)) });
-  if (A === "Barbarian" || B === "Barbarian") opts.push({ key: "barbarian", ac: 10 + m.dex + m.con, label: "Unarmored Defense (10 + DEX + CON)", src: "Barbarian" });
-  if (A === "Monk" || B === "Monk") opts.push({ key: "monk", ac: 10 + m.dex + m.wis, label: "Unarmored Defense (10 + DEX + WIS)", src: "Monk", noShield: true });
-  const subAc = subs.filter(s => s.B.ac).sort((x, y) => y.B.ac[0] - x.B.ac[0])[0];
-  if (subAc) opts.push({ key: "subclass", ac: subAc.B.ac[0], label: subAc.B.ac[1], src: subAc.name });
+  /* Phase 9: what is equipped (07db); before the starting kit became inventory, the chosen class's kit counts as worn */
+  const kitCls = gbTrackClass2(c), fromInv = c.gbKitMoved === true;
+  const worn = fromInv ? gbEquipped(c).map(i => ({ n: String(i.n), i, a: eqArmorOf(i, "2024"), bonus: eqArmorBonus(i, "2024") })).filter(x => x.a)
+    : classData("2024", kitCls).kit.map(n => ({ n, a: eqArmorOf({ n }, "2024"), bonus: 0 })).filter(x => x.a);
+  const val = x => gbArmorValue(x.a, m) + x.bonus;
+  const body = worn.filter(x => x.a.cat !== "Shield").sort((x, y) => val(y) - val(x))[0];
+  const shield = worn.filter(x => x.a.cat === "Shield").sort((x, y) => val(y) - val(x))[0];
+  /* body armor worn: it is the base (Unarmored Defense and other no-armor calculations need no armor) */
+  const opts = [];
+  if (body) opts.push({ key: "armor", ac: val(body), label: fromInv ? body.n : `${body.n} (${kitCls} starting equipment)`, src: body.n, armor: body.a, trained: armorOK(armorKind(body.a)) });
+  if (!body || !fromInv) {
+    opts.push({ key: "unarmored", ac: 10 + m.dex, label: "No armor (10 + DEX)", src: "Base rules" });
+    if (A === "Barbarian" || B === "Barbarian") opts.push({ key: "barbarian", ac: 10 + m.dex + m.con, label: "Unarmored Defense (10 + DEX + CON)", src: "Barbarian" });
+    if (A === "Monk" || B === "Monk") opts.push({ key: "monk", ac: 10 + m.dex + m.wis, label: "Unarmored Defense (10 + DEX + WIS)", src: "Monk", noShield: true });
+    const subAc = subs.filter(s => s.B.ac).sort((x, y) => y.B.ac[0] - x.B.ac[0])[0];
+    if (subAc) opts.push({ key: "subclass", ac: subAc.B.ac[0], label: subAc.B.ac[1], src: subAc.name });
+  }
   opts.forEach(o => {
-    o.shield = !!shield && !o.noShield && armorOK("shield") ? gbArmorValue(shield.a, m) : 0;
+    o.shield = !!shield && !o.noShield && armorOK("shield") ? val(shield) : 0;
     o.total = o.ac + o.shield;
-    o.usable = o.key !== "armor" || o.trained;
+    o.usable = o.key !== "armor" || o.trained || fromInv;
   });
   const pick = opts.find(o => o.key === b.acBase && o.usable) || opts.filter(o => o.usable).sort((x, y) => y.total - x.total)[0];
   const acParts = [[pick.label, pick.ac], ...(pick.shield ? [[`${shield.n}`, pick.shield]] : [])];
+  /* protective items (Ring and Cloak of Protection…), each counted once (9.8) */
+  const prot = fromInv ? gbProtItems(c, pick.key === "armor" || !!pick.shield) : [];
+  prot.filter(p => p.ac).forEach(p => acParts.push([String(p.i.n), p.ac]));
+  const untrainedArmor = pick.key === "armor" && !pick.trained, untrainedShield = fromInv && !!shield && !armorOK("shield") && !pick.noShield;
   /* Defense Fighting Style: +1 while wearing armor (§4.5: either class's style) */
   if (pick.key === "armor" && gbStyles(c).includes("Defense")) acParts.push(["Defense (Fighting Style)", 1]);
 
@@ -142,7 +155,7 @@ function gestaltStats(c) {
   return {
     level: L, prof, scores: sc, mods: m, hitDie: die, hitDice: `${L}d${die}`,
     hp: { max: hpMax, parts: hpParts }, saves, skills, training,
-    ac: { value: acParts.reduce((n, [, x]) => n + x, 0), key: pick.key, parts: acParts, options: opts, untrained: pick.key === "armor" && !pick.trained },
+    ac: { value: acParts.reduce((n, [, x]) => n + x, 0), key: pick.key, parts: acParts, options: opts, untrained: untrainedArmor || untrainedShield, untrainedShield },
     speed: { value: spParts.reduce((n, [, v]) => n + v, 0), parts: spParts },
     init: { value: initParts.reduce((n, [, v]) => n + v, 0), parts: initParts },
     passive: 10 + skills.find(s => s.s === "Perception").v, res,
@@ -165,7 +178,7 @@ function gestaltStatsHTML(c, S) {
     <p class="hint">HP: ${gbSum(S.hp.parts)}. One Hit Die per level, the larger class's (§2).</p>
     <label class="lbl" style="max-width:520px">Base AC calculation (§4.3: choose one)<select data-gbac>${acChoices}</select></label>
     <p class="hint" data-gbacsrc><b>AC ${S.ac.value}</b> = ${gbSum(S.ac.parts)}.</p><p class="hint">Speed: ${gbSum(S.speed.parts)}. Initiative: ${gbSum(S.init.parts)}.${S.res.length ? ` Resistances: ${esc(S.res.join(", "))}.` : ""}</p>
-    <p class="hint">Equipment counted: the starting equipment chosen when building, worn.</p></div>
+    <p class="hint">Armor and shields: what is equipped under Equipment.${S.ac.untrained ? ` <b class="enc">Not trained with your ${S.ac.untrainedShield ? "shield: it gives no AC" : "armor"}; no spellcasting while it's on.</b>` : ""}</p></div>
   <div class="sec"><div class="sec-h"><h3>Saving throws</h3></div><div class="gb-rows">${S.saves.map(s => `<div class="${s.p ? "on" : ""}" data-gbsave="${s.a}"><b>${AB_NAME[s.a]} ${sgn(s.v)}</b>${srcList(s.src)}</div>`).join("")}</div></div>
   <div class="sec"><div class="sec-h"><h3>Skills</h3></div><div class="gb-rows">${S.skills.map(s => `<div class="${s.p ? "on" : ""}" data-gbskill="${esc(s.s)}"><b>${esc(s.s)} ${sgn(s.v)}${s.x ? " ★" : ""}</b> <small>${AB_NAME[s.ab]}</small>${srcList(s.src)}</div>`).join("")}</div>
     <p class="hint">★ Expertise: proficiency counted twice, never more (§3.4).</p></div>

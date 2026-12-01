@@ -124,6 +124,8 @@ function gbCast(c, name, cls, how, meta = "") {
   if (meta && !M) return "Choose one of your Metamagic options.";
   if (M && (!pts || pts.max - gbSpent(c, pts.id, pts.max) < M[2])) return `${M[1]} costs ${M[2]} Sorcery Point${M[2] > 1 ? "s" : ""}.`;
   /* the turn (§9) and Rage (§10): Quickened Spell makes an Action spell a Bonus Action */
+  /* armor or a shield you aren't trained with: no spellcasting (§11; the 2024 rules) */
+  const ACS = gestaltStats(c).ac; if (ACS.untrained) return `You can't cast spells while wearing ${ACS.untrainedShield ? "a shield" : "armor"} you aren't trained with.`;
   const usesSlot = how.startsWith("slot:") || how === "pact" || how.startsWith("created:");
   let time = GP.castingTime(sp.t); if (meta === "quickened" && time === "action") time = "bonus";
   if (how === "ritual") time = "long";

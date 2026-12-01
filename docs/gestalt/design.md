@@ -174,6 +174,17 @@ The Artificer joins the Gestalt classes from the Forge's 2024 Artificer data: d8
 
 Review fixes from part 2: an Attack uses Action Surge's extra action first, keeping the normal one for the Magic action; Quickened Spell's 2024 limit (no level 1+ spell before or after it in the turn: `leveled`, `quickened`); Advantage and Disadvantage cancel for Sneak Attack, and the condition is another enemy of the target within 5 ft; no Rage in Heavy armor, and a Short Rest ends it; Font of Magic refuses to turn a slot into points when they're full.
 
+## Phase 9 equipment (part 1)
+
+`src/app/07db-gestalt-gear.js` gives a Gestalt character one inventory and one purse in the Standard sheet's shapes (`c.inv`, `c.coins`), so the Items tab, item details and the inventory helpers work on it. When its sheet first opens, the chosen class's starting kit becomes inventory (armor, shields and weapons equipped), with the background's gear and gold or 50 gp (`gbInvEnsure`, `c.gbKitMoved`); before that, `gestaltStats` counts the kit as worn, as in Phase 3. `gestaltInventoryError` checks the inventory and coins for the campaign API.
+
+- **AC (§4.3, 9.11):** from what is equipped: the best body armor (with its magic bonus once attuned, `eqArmorBonus`) is the base while worn, so Unarmored Defense and other no-armor calculations are offered only without body armor; the best shield adds to any base but the Monk's, and only with shield training (2024). Protective items (Ring and Cloak of Protection, Bracers of Defense) add to AC and saves, the same item counting once (`gbProtItems`).
+- **Training (9.1, 9.2):** both classes' training combined (Phase 3). Armor without training still gives its AC but stops spellcasting; an untrained shield gives no AC.
+- **Attunement (§16, §12):** `gestaltAttunementLimit`: 3 (Restrained, Balanced) or 4 (Heroic), raised by features: the Artificer +1, +2, +3 at 10, 14, 18 and the 2024 Thief +1 at Rogue 13, the larger increase counting (our reading: a feature's increase over the base 3 is added to the variant's limit). `attunementRequirementError`: "Required by a Wizard", "a druid or warlock", "a Spellcaster" against either class; requirements the Forge can't check are the DM's.
+- **Carrying (9.14):** the Standard `pcLoad`: STR × 15, doubled for Powerful Build.
+
+Part 2: weapon attacks and damage with magic weapons, class weapon features, homebrew item bonuses, and item spells and abilities.
+
 ## Rules decisions for later phases
 
 | Decision | Resolve before implementing |

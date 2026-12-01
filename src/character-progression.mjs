@@ -488,6 +488,7 @@ export function gestaltPlayError(character) {
   const death = character.death;
   if (death !== undefined && (!isRecord(death) || ["s", "f"].some(k => death[k] !== undefined && (!Number.isInteger(death[k]) || death[k] < 0 || death[k] > 3)) ||
       ["dead", "stable"].some(k => death[k] !== undefined && typeof death[k] !== "boolean"))) return "Death saves must be counts from 0 to 3.";
+  const invError = gestaltInventoryError(character); if (invError) return invError;
   const made = character.gestaltCreated;
   if (made !== undefined && (!isRecord(made) || Object.entries(made).some(([l, n]) => !/^[1-5]$/.test(l) || !Number.isInteger(n) || n < 0 || n > 20))) return "Created spell slots must be counts of 1st to 5th level.";
   return "";
@@ -590,3 +591,42 @@ export function fontCreateError(level, sorcererLevel, points) {
 }
 export const METAMAGIC_COST = Object.freeze({ quickened: 2, heightened: 2 });
 export const metamagicCost = id => METAMAGIC_COST[id] || 1;
+
+// ---- Phase 9: equipment and magic items (§§11, 12; variant attunement §16) ----
+// One inventory and one set of coins for the character. Items are { id, n, qty, ref?, note?, eq?, attuned?, att?, w?, value? };
+// the browser escapes every text field, and these checks keep the shapes and sizes sane for the campaign API.
+const COINS = ["cp", "sp", "ep", "gp", "pp"];
+export function gestaltInventoryError(character) {
+  const inv = character.inv;
+  if (inv !== undefined) {
+    if (!Array.isArray(inv) || inv.length > 500) return "The inventory must be a list of up to 500 items.";
+    for (const i of inv) {
+      if (!isRecord(i) || typeof i.n !== "string" || i.n.length > 200 || typeof (i.id ?? "") !== "string" || String(i.id ?? "").length > 80) return "Each item needs a name.";
+      if (i.qty !== undefined && i.qty !== "" && (!Number.isFinite(+i.qty) || +i.qty < 0 || +i.qty > 99999)) return "Item quantities must be numbers from 0.";
+      if (i.w !== undefined && i.w !== "" && (!Number.isFinite(+i.w) || +i.w < 0 || +i.w > 100000)) return "Item weights must be numbers from 0.";
+      for (const k of ["eq", "attuned"]) if (i[k] !== undefined && typeof i[k] !== "boolean") return "Equipped and attuned must be true or false.";
+      for (const k of ["note", "ref", "value", "baseWeapon", "baseArmor"]) if (i[k] !== undefined && i[k] !== null && (typeof i[k] !== "string" || i[k].length > 500)) return "Item details must be text.";
+    }
+  }
+  const coins = character.coins;
+  if (coins !== undefined && (!isRecord(coins) || Object.entries(coins).some(([k, v]) => !COINS.includes(k) || !Number.isFinite(+v) || +v < 0 || +v > 1e9))) return "Coins must be amounts of cp, sp, ep, gp and pp.";
+  return "";
+}
+// Attunement (§16): 3 for Restrained and Balanced, 4 for Heroic. Features that raise the limit add their increase to it:
+// the Artificer +1 at 10, +2 at 14, +3 at 18; the 2024 Thief's Use Magic Device +1 at Rogue 13 (the larger one counts).
+export function gestaltAttunementLimit(variant, { artificer = 0, thief = 0 } = {}) {
+  const base = GESTALT_VARIANTS[variant]?.baseAttunement || 3;
+  const art = artificer >= 18 ? 3 : artificer >= 14 ? 2 : artificer >= 10 ? 1 : 0, rogue = thief >= 13 ? 1 : 0;
+  return base + Math.max(art, rogue);
+}
+// "Required by a Wizard", "by a druid or warlock", "by a Sorcerer, Warlock, or Wizard", "by a Spellcaster": either class counts (§12).
+// Requirements the Forge can't check (a Humanoid, a dwarf, its creator) are left to the DM. Returns "" or what's missing.
+export function attunementRequirementError(att, classes, isSpellcaster) {
+  const m = String(att || "").match(/required by an? (.+)$/i);
+  if (!m) return "";
+  const words = m[1].split(/,\s*|\s+or\s+/i).map(w => w.replace(/^(?:or|an?)\s+/i, "").trim().toLowerCase()).filter(Boolean);
+  const known = new Set([...GESTALT_CORE_CLASSES.map(k => k.toLowerCase()), "spellcaster"]);
+  if (!words.every(w => known.has(w))) return "";
+  const ok = words.some(w => w === "spellcaster" ? isSpellcaster : classes.some(k => k.toLowerCase() === w));
+  return ok ? "" : `Attunement needs ${words.map(w => w === "spellcaster" ? "a spellcaster" : `a ${w[0].toUpperCase()}${w.slice(1)}`).join(" or ")}.`;
+}
