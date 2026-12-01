@@ -65,12 +65,14 @@ function gbHpNowHTML(c, S) {
 }
 
 /* ---- casting from the spell window: a slot from the casting class's pool, or Pact Magic (§8); one Concentration ---- */
+const GB_RITUAL_CLASSES = new Set(["Bard", "Cleric", "Druid", "Wizard"]);
 function gbCastOptions(c, cls, sp) {
   if (sp.l === 0) return [["cantrip", "Cantrip (no slot)"]];
   const R = gestaltResources(c), row = gbSlotRow(c, cls, R), pact = gbPactRow(c, R), out = [];
   if (row) row.slots.forEach((n, i) => { const l = i + 1, id = `slot:${row.pool}:${l}`; if (n && l >= sp.l && gbSpent(c, id, n) < n) out.push([id, `${gbOrdinal(l)} slot${row.pool === "std" ? "" : ` (${row.pool})`} · ${n - gbSpent(c, id, n)} left`]); });
   if (pact && pact.level >= sp.l && gbSpent(c, "pact", pact.max) < pact.max) out.push(["pact", `Pact Magic slot (${gbOrdinal(pact.level)}) · ${pact.max - gbSpent(c, "pact", pact.max)} left`]);
-  if (sp.ri) out.push(["ritual", "As a ritual (no slot, 10 minutes longer)"]);
+  /* 2024 ritual casting: Bard, Cleric, Druid and Wizard (a Warlock needs Pact of the Tome: the DM's call) */
+  if (sp.ri && GB_RITUAL_CLASSES.has(cls)) out.push(["ritual", "As a ritual (no slot, 10 minutes longer)"]);
   return out;
 }
 function gbCastHTML(c, sp, casters) {
@@ -111,10 +113,12 @@ function gbRecover(c, id, form) {
     Object.entries(picks).forEach(([l, n]) => { if (n) gbSetUsed(c, `slot:${row.pool}:${l}`, spent[l] - n); });
   } else if (id === "Warlock:magicalCunning") {
     const p = gbPactRow(c); if (!p) return "No Pact Magic slots.";
+    if (!gbSpent(c, "pact", p.max)) return "No Pact Magic slots to recover.";
     gbSetUsed(c, "pact", Math.max(0, gbSpent(c, "pact", p.max) - GP.magicalCunningSlots(p.max)));
   } else if (id === "Sorcerer:sorcerousRestore") {
     if (c.gestaltAfterShort !== true) return "Use it when you finish a Short Rest.";
     const pts = pools.find(p => p.id === "Sorcerer:sorc"); if (!pts) return "No Sorcery Points.";
+    if (!gbSpent(c, pts.id, pts.max)) return "No Sorcery Points to regain.";
     gbSetUsed(c, pts.id, Math.max(0, gbSpent(c, pts.id, pts.max) - GP.sorcerousRestorationPoints(gbTrackLevel(c, "Sorcerer"))));
   } else return "";
   gbSetUsed(c, id, gbSpent(c, id, self.max) + 1);

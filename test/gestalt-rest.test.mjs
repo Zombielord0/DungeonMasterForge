@@ -41,3 +41,16 @@ test("§7.4 Arcane and Natural Recovery: half the class level, rounded up, none 
   assert.equal(magicalCunningSlots(3), 2);
   assert.equal(sorcerousRestorationPoints(7), 3);
 });
+
+test("play state: species and feat spell pools keep their encoded ids (%, parentheses, long names)", () => {
+  const used = { "other:speciesSpell:Tiefling%7CInfernal%7CDarkness": 1, "other:featSpell:Magic%20Initiate%20(Cleric)%7CCure%20Wounds%2C%20and%20a%20very%20long%20name%20indeed%20to%20pass%2080": 1 };
+  assert.equal(gestaltRecordError({ ...base(), gestaltUsed: used }), "");
+  assert.match(gestaltRecordError({ ...base(), gestaltUsed: JSON.parse('{"__proto__": 1}') }), /whole numbers/);
+  assert.match(gestaltRecordError({ ...base(), gestaltUsed: { ["x".repeat(201)]: 1 } }), /whole numbers/);
+});
+
+test("§11 a Long Rest drops uses of pools the character no longer has, but keeps 'never' pools", () => {
+  const r = restRecovery([{ id: "slot:Wizard:1", max: 4, recharge: "long" }, { id: "other:stored", max: 1, recharge: "never" }], { "slot:std:1": 2, "slot:Wizard:1": 1, "other:stored": 1 }, "long");
+  assert.deepEqual(r.used, { "other:stored": 1 });
+  assert.deepEqual(restRecovery([], { "slot:std:1": 2 }, "short").used, { "slot:std:1": 2 }, "a Short Rest leaves them alone");
+});

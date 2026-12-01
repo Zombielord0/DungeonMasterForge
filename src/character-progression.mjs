@@ -453,12 +453,13 @@ export function gestaltLevelTo(character, level, opts = {}) {
 //   "hd" Hit Dice, "channel" Channel Divinity, "slot:std:<level>" the standard pool (Restrained, Balanced),
 //   "slot:<Class>:<level>" a class's own pool (Heroic), "pact" Pact Magic, "<Class>:<key>" a class's own resource,
 //   "other:<key>" species and feats. conc: { spell, cls } — one Concentration effect for the whole character.
-const USED_ID = /^[A-Za-z0-9 :'\u2019_-]{1,80}$/;
+// ids are never shown on the page; species and feat spell pools carry encoded names ("other:speciesSpell:Tiefling%7C…")
+const USED_ID = /^[^\u0000-\u001f<>"`]{1,200}$/, BAD_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 export function gestaltPlayError(character) {
   const used = character.gestaltUsed;
   if (used !== undefined) {
     if (!isRecord(used) || Object.keys(used).length > 200) return "Resource uses must be a list of counts.";
-    for (const [id, n] of Object.entries(used)) if (!USED_ID.test(id) || !Number.isInteger(n) || n < 0 || n > 999) return "Resource uses must be whole numbers from 0.";
+    for (const [id, n] of Object.entries(used)) if (!USED_ID.test(id) || BAD_KEYS.has(id) || !Number.isInteger(n) || n < 0 || n > 999) return "Resource uses must be whole numbers from 0.";
   }
   const conc = character.conc;
   if (conc !== undefined && (!isRecord(conc) || typeof conc.spell !== "string" || !conc.spell.trim() || conc.spell.length > 120 ||
@@ -471,9 +472,11 @@ export function gestaltPlayError(character) {
   return "";
 }
 // One rest for a list of pools [{ id, max, recharge }]: "long" all back (2024: every Hit Die too), "short" all back on a
-// Short Rest, "short1" one back on a Short Rest, "never" stays spent. Returns { used, back: [ids that recovered] }.
+// Short Rest, "short1" one back on a Short Rest, "never" stays spent. A Long Rest also drops uses of pools the character
+// no longer has (a changed variant, level or class). Returns { used, back: [ids that recovered] }.
 export function restRecovery(pools, used, kind) {
   const next = { ...(isRecord(used) ? used : {}) }, back = [];
+  if (kind === "long") for (const id of Object.keys(next)) if (!pools.some(p => p.id === id)) delete next[id];
   for (const p of pools) {
     const u = Math.min(p.max, Math.max(0, +next[p.id] || 0));
     if (!u || p.recharge === "never") continue;

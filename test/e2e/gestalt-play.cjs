@@ -109,10 +109,31 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   await click('[data-gbrecover="Warlock:magicalCunning"]');
   u = await used();
   check("8.19 Magical Cunning brings back the one halved Pact slot, once", !u.pact && u["Warlock:magicalCunning"] === 1, JSON.stringify(u));
+  check("…and shows as used until a Long Rest", /Used: back after a Long Rest/.test(await txt('[data-gbres="magicalCunning"]')));
+  // a ritual spell: a Sorcerer has no ritual casting (2024), so no ritual option
+  await p.evaluate(() => { const c = rosterCur(); c.prepared = [{ n: "Detect Magic", ed: "2024", l: 1, cls: "Sorcerer" }]; renderRosterMain(); });
+  await p.click("#rosterMain [data-gbspellref='Detect Magic']");
+  await p.waitForSelector("#characterReference[open] [data-gbcastslot=Sorcerer]");
+  check("a Sorcerer can't cast Detect Magic as a ritual", !(await p.evaluate(() => [...document.querySelectorAll("#characterReference [data-gbcastslot=Sorcerer] option")].some(o => o.value === "ritual"))));
+  await p.evaluate(() => document.querySelector("#characterReference").close());
   await click('[data-gbrest="short"]');
+  await p.evaluate(() => { const c = rosterCur(); const u = { ...c.gestaltUsed }; delete u["Sorcerer:sorc"]; c.gestaltUsed = u; renderRosterMain(); });
+  await click('[data-gbrecover="Sorcerer:sorcerousRestore"]');
+  check("Sorcerous Restoration with nothing spent is refused and not used up", /No Sorcery Points to regain/.test(await lastToast()) && !(await used())["Sorcerer:sorcerousRestore"]);
+  await p.evaluate(() => { const c = rosterCur(); c.gestaltUsed = { ...c.gestaltUsed, "Sorcerer:sorc": 4 }; renderRosterMain(); });
   await click('[data-gbrecover="Sorcerer:sorcerousRestore"]');
   u = await used();
   check("8.19 Sorcerous Restoration after a Short Rest: 2 Sorcery Points back (half of 5)", u["Sorcerer:sorc"] === 2 && u["Sorcerer:sorcerousRestore"] === 1, JSON.stringify(u));
+
+  // a Tiefling's species spell pool (an encoded id) can be spent and the record stays valid
+  const tf = rec({ id: "Ash", A: "Warlock", B: "Sorcerer", level: 5, subA: "Fiend Patron", subB: "Draconic Sorcery", race: "Tiefling", bg: "Noble", variant: "balanced",
+    base: { str: 8, dex: 14, con: 14, int: 10, wis: 10, cha: 15 }, bonus: { cha: 2, int: 1 }, saves: ["con", "cha"], skills: ["Arcana", "Deception", "Intimidation"] });
+  tf.sub = "Infernal";
+  const tfErr = await save(tf);
+  check("Tiefling Warlock/Sorcerer 5 is valid", tfErr === "", tfErr);
+  const sid = await p.evaluate(() => document.querySelector('#rosterMain [data-gbresgroup=other] [data-gbspend^="other:speciesSpell"]')?.dataset.gbspend || "");
+  if (sid) await click(`[data-gbspend="${sid}"]`);
+  check("…spending its species spell pool keeps the record valid and the sheet working", !!sid && (await used())[sid] === 1 && (await p.evaluate(() => CharacterProgression.gestaltRecordError(rosterCur()))) === "" && await p.isVisible('#rosterMain [data-gbrest="long"]'), sid);
 
   // uses survive a reload
   await p.reload();
