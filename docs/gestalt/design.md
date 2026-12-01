@@ -223,6 +223,12 @@ The Tracker's own rating (the encounter's level × party size) is unchanged for 
 - **Focuses and components (5.19):** `spellComponentCheck` runs before a Gestalt spell is cast and in the spell window. A material component with no cost needs a focus of the casting class's kind (`focusMatches`); a costed one is noted, because the Forge can't check the item.
 - **Spells from items (5.14):** an equipped, active item's spell is cast with the “Cast” button: no slot, the turn's action economy and Concentration apply, and its charges are spent (`gbCastItem`, `itemSpellCharge`). Maximum charges come from the item's text (`itemChargesMax`). A Long Rest clears spent charges only for items whose text says they regain all their charges.
 
+## Phase 12 part 2: homebrew classes and the compendium
+
+- **Homebrew classes (12.9–12.12, 2.7):** a homebrew class (Homebrew tab) can be Class A or B. Its Gestalt rules (hit die, two saves, prerequisite, spellcasting kind, training, feat levels) are copied into the character as `gestaltClasses` (`gbClassDef` in `src/app/07dd-gestalt-homebrew.js`), and the shared rules read them while checking that record (`withClassDefs`) or from the browser's own homebrew (`registerClassDefs`). Its features, subclasses and spells come from the homebrew, as on a Standard sheet. Every Gestalt class takes its subclass at level 3. A class with fewer than two saves can't be adapted and says why. Two Pact Magic classes can't be combined. A device without the homebrew shows a message instead of the sheet.
+- **DM approval (12.13, 12.14):** the Gestalt rules form lists the campaign's homebrew classes (`gestaltRules.classes`) and has "Allow 2014 subclasses" (`gestaltRules.legacy`, on by default). The server refuses a player's new character with an unapproved class or, with the box off, a 2014 subclass (`gestaltRuleProblems`); with approval on it waits for the DM; a character saved before a change keeps saving unless what it changes is newly outside the rules.
+- **The Compendium (12.15):** Other rules, with the 2024 rules: five Gestalt rules entries in the Forge's own words (`gbCompendiumEntries`).
+
 ## Rules decisions for later phases
 
 | Decision | Resolve before implementing |
@@ -233,4 +239,4 @@ The Tracker's own rating (the encounter's level × party size) is unchanged for 
 | Heroic | Decided 2026-11-30: class skills add both counts over the combined list, capped by the skills left. Still open: whether eligible spells and recovery can use either standard pool. |
 | Optional track multiclassing | How to record Hit Die history and handle retraining. |
 | Encounter budgets | Decided 2026-12-01: each character adds the DMG threshold for its own level, a Gestalt one times its variant's weight; the sum is rounded to the nearest XP once. Weights Restrained ×1.25, Balanced ×1.5, Heroic ×2, confirmed by the owner 2026-12-01; the DM can change them per campaign. |
-| Homebrew | How the DM approves additional classes, legacy adaptations and mechanics that require adjudication. |
+| Homebrew | Decided 2026-12-01 (Phase 12): the DM approves homebrew classes per campaign; 2014 subclasses are allowed unless the DM turns them off; other interactions are the DM's call (4.22, Deployment phase 2). |

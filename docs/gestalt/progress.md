@@ -41,6 +41,14 @@ The checklist follows `DungeonMasterForge_Gestalt_Implementation_Handoff.md`. Se
 
 The trial merge flagged `netlify/lib/api.mjs`, `src/portal.js` and the encounter, sheet, gear and resource modules `05-tracker.js`, `05b-fight.js`, `09-character-sheets.js`, `13a-gear-ac-speed.js`, `13b-abilities-rests.js` and `13e-sheet.js` under `src/app/`. Recheck against the updated main branch before integration. Preserve PR #30's campaign access, combat, item and recovery changes alongside the Gestalt validation and progression paths.
 
+## Deployment phase 2
+
+The owner chose on 2026-12-01 to finish Phases 12, 15, 16 and 17 for the first release. These wait for a second release, marked **Deferred** in their own rows:
+
+- Phase 13 (optional multiclassing inside a track), all 14 tasks.
+- Phase 14 (Gestalt NPCs and villains), all 10 tasks.
+- 4.22 (a DM ruling record for unsupported interactions). The sheet already tells players the DM decides these.
+
 ## Phase 1 — Core rules engine and data structure
 
 | Task | Work | Status | Evidence or blocker |
@@ -70,7 +78,7 @@ The Forge form in `src/index.html` uses `src/app/07e-generator.js` for quick cre
 | 2.4 | Add Class A and Class B selectors. | Verified | `npm run test:gestalt-builder`: Class A and Class B chosen from one class list |
 | 2.5 | Prevent selection of the same class twice. | Verified | `npm run test:gestalt-builder`: the other track's class is disabled; `test/gestalt-builder.test.mjs` and the record check refuse duplicates |
 | 2.6 | Validate ability prerequisites for both classes. | Verified | `npm run test:gestalt-builder` and `test/gestalt-builder.test.mjs`: STR/DEX 13 and INT 13 for Fighter/Wizard, counting background increases; API test refuses a hand-made illegal build |
-| 2.7 | Integrate approved homebrew classes. | Blocked | PDF §5: additional classes need DM approval and 2024 adaptation. The builder offers the 12 core classes, filtered by campaign sourcebooks. Homebrew and book classes wait for the approval workflow (12.13, 12.14). |
+| 2.7 | Integrate approved homebrew classes. | Verified | Homebrew classes the DM approved are offered as Class A or B (`gbHomebrewChoices`); see 12.9 and 12.14 |
 | 2.8 | Add dual subclass selection. | Verified | `npm run test:gestalt-builder`: both source-qualified subclasses required from level 3, none below |
 | 2.9 | Display both class progression tables. | Verified | Each class pick opens its progression table; both tables stay one click away on the Classes step |
 | 2.10 | Support starting characters at levels 1–20. | Verified | `npm run test:gestalt-builder`: levels 1 to 20 recorded on both tracks. HP, features and slots by level are Phase 3 to 6. |
@@ -133,7 +141,7 @@ The Forge form in `src/index.html` uses `src/app/07e-generator.js` for quick cre
 | 4.19 | Implement Epic Boon eligibility. | Verified | `npm run test:gestalt-features`: Epic Boons are offered only at 19; Boon of Fortitude +40 HP, Boon of Speed +30 ft; scores up to 30 |
 | 4.20 | Grant both level 20 capstones. | Verified | `npm run test:gestalt-features`: Extra Attack (3) and Stroke of Luck both at 20; Barbarian and Monk capstones raise STR, CON, DEX and WIS by 4 (max 25) |
 | 4.21 | Validate potentially conflicting feature interactions. | Verified | `npm run test:gestalt-stacking`: the PDF's interactions shown for the pair (Rage and casting, Rage and Flurry, Sneak Attack and Smite, Monk limits, Metamagic, Action Surge, Pact slots) |
-| 4.22 | Add DM adjudication for unsupported interactions. | In progress | `npm run test:gestalt-stacking`: the sheet says the DM adjudicates unintended interactions and resource loops, which the Forge doesn't automate. A DM ruling record joins with DM approvals (10.8). |
+| 4.22 | Add DM adjudication for unsupported interactions. | Deferred (Deployment phase 2) | `npm run test:gestalt-stacking`: the sheet says the DM adjudicates unintended interactions and resource loops, which the Forge doesn't automate. A DM ruling record joins with DM approvals (10.8). |
 
 ## Phase 5 — Spellcasting engine
 
@@ -304,48 +312,48 @@ The Forge form in `src/index.html` uses `src/app/07e-generator.js` for quick cre
 | 12.6 | Validate feature activation types. | Verified | `featureActivation`: Action, Bonus Action, Reaction, Magic action or passive, from the 2024 text; shown on each Gestalt feature (`gbFeatureTagger`); `test/gestalt-data.test.mjs` |
 | 12.7 | Add feature stacking classifications. | Verified | `GESTALT_FEATURE_STACKING` and `STACKING_TEXT`: the stronger one counts, one pool, choose one AC, different choices, counted once, by variant; shown on the feature |
 | 12.8 | Add resource recovery classifications. | Verified | `featureRecovery` (Short Rest, Long Rest, dawn, per turn); every resource pool of every audited character has a known recovery |
-| 12.9 | Support homebrew class features. | Pending | – |
-| 12.10 | Support homebrew subclasses. | Pending | – |
-| 12.11 | Support homebrew feats. | Pending | – |
-| 12.12 | Support homebrew spellcasting progressions. | Pending | – |
-| 12.13 | Add DM approval for legacy classes and subclasses. | Pending | – |
-| 12.14 | Support approved additional classes, including Artificer. | In progress | The Artificer is a Gestalt class (owner, 2026-12-01): `test/gestalt-builder.test.mjs`, `npm run test:gestalt-builder` and `npm run test:gestalt-sheet` (an Artificer/Wizard 5). DM approval of additional classes waits for campaign controls (Phase 10) |
-| 12.15 | Add Gestalt rules to the reference compendium. | Pending | – |
+| 12.9 | Support homebrew class features. | Verified | `npm run test:gestalt-homebrew`: a Fighter / Blood Hunter 5 shows the homebrew class's features; the record carries the class's Gestalt rules (`gestaltClasses`, `classDefError`), so the server and other devices check it; a device without the homebrew shows a message instead of failing |
+| 12.10 | Support homebrew subclasses. | Verified | Homebrew subclasses for a homebrew class and for a core class are on the sheet (`2024|homebrew|…` ids) |
+| 12.11 | Support homebrew feats. | Verified | A homebrew feat is offered at Gestalt feat levels |
+| 12.12 | Support homebrew spellcasting progressions. | Verified | A homebrew class's full, half or Pact Magic progression feeds the slot pools (`casterKind` reads the record's copy); two Pact Magic classes are refused; `test/gestalt-homebrew.test.mjs` |
+| 12.13 | Add DM approval for legacy classes and subclasses. | Verified | Gestalt rules → "Allow 2014 subclasses" (`gestaltRules.legacy`, on by default): with it off, players aren't offered them and the server refuses new ones (`isLegacySubclassId`); characters saved before keep saving; API test |
+| 12.14 | Support approved additional classes, including Artificer. | Verified | The Artificer is a core Gestalt class (owner, 2026-12-01). Homebrew classes: the DM ticks them in the Gestalt rules (`gestaltRules.classes`); unapproved ones aren't offered to players and the server refuses them (with approval on, they wait for the DM); changes are logged; API test |
+| 12.15 | Add Gestalt rules to the reference compendium. | Verified | Compendium → Other rules (2024): five Gestalt rules entries in the Forge's own words, built from the shared tables (`gbCompendiumEntries`) |
 | 12.16 | Flag incomplete or unsupported feature mechanics. | Verified | `featureHasUses`: a feature with limited uses the sheet has no counter for is marked “count its uses by hand” (224 such features, mostly the extra books' subclasses) |
 
 ## Phase 13 — Optional Gestalt multiclassing
 
 | Task | Work | Status | Evidence or blocker |
 |---|---|---|---|
-| 13.1 | Enable multiclassing through DM authorization. | Pending | – |
-| 13.2 | Allow multiple classes within each track. | Pending | – |
-| 13.3 | Validate new class prerequisites. | Pending | – |
-| 13.4 | Prevent a class from appearing on both tracks. | Pending | – |
-| 13.5 | Add a class advancement selection for each track. | Pending | – |
-| 13.6 | Calculate subclass eligibility from individual class levels. | Pending | – |
-| 13.7 | Apply multiclass proficiency rules within tracks. | Pending | – |
-| 13.8 | Track historical Hit Die choices per character level. | Pending | – |
-| 13.9 | Calculate spellcasting progression within each track. | Pending | – |
-| 13.10 | Resolve spell slots between tracks. | Pending | – |
-| 13.11 | Resolve overlapping feat opportunities. | Pending | – |
-| 13.12 | Preserve per-class feature progression. | Pending | – |
-| 13.13 | Support retraining and rebuilding. | Pending | – |
-| 13.14 | Test advanced multiclass combinations. | Pending | – |
+| 13.1 | Enable multiclassing through DM authorization. | Deferred | Deployment phase 2 |
+| 13.2 | Allow multiple classes within each track. | Deferred | Deployment phase 2 |
+| 13.3 | Validate new class prerequisites. | Deferred | Deployment phase 2 |
+| 13.4 | Prevent a class from appearing on both tracks. | Deferred | Deployment phase 2 |
+| 13.5 | Add a class advancement selection for each track. | Deferred | Deployment phase 2 |
+| 13.6 | Calculate subclass eligibility from individual class levels. | Deferred | Deployment phase 2 |
+| 13.7 | Apply multiclass proficiency rules within tracks. | Deferred | Deployment phase 2 |
+| 13.8 | Track historical Hit Die choices per character level. | Deferred | Deployment phase 2 |
+| 13.9 | Calculate spellcasting progression within each track. | Deferred | Deployment phase 2 |
+| 13.10 | Resolve spell slots between tracks. | Deferred | Deployment phase 2 |
+| 13.11 | Resolve overlapping feat opportunities. | Deferred | Deployment phase 2 |
+| 13.12 | Preserve per-class feature progression. | Deferred | Deployment phase 2 |
+| 13.13 | Support retraining and rebuilding. | Deferred | Deployment phase 2 |
+| 13.14 | Test advanced multiclass combinations. | Deferred | Deployment phase 2 |
 
 ## Phase 14 — Gestalt NPCs and villains
 
 | Task | Work | Status | Evidence or blocker |
 |---|---|---|---|
-| 14.1 | Add an optional Gestalt NPC template. | Pending | – |
-| 14.2 | Allow selection of two class inspirations. | Pending | – |
-| 14.3 | Import selected class abilities into the monster builder. | Pending | – |
-| 14.4 | Preserve monster-specific actions and reactions. | Pending | – |
-| 14.5 | Support independent or shared resource pools. | Pending | – |
-| 14.6 | Calculate CR from final combat statistics. | Pending | – |
-| 14.7 | Integrate legendary and lair actions. | Pending | – |
-| 14.8 | Support multi-phase bosses. | Pending | – |
-| 14.9 | Integrate the Run It encounter interface. | Pending | – |
-| 14.10 | Support NPC and monster export. | Pending | – |
+| 14.1 | Add an optional Gestalt NPC template. | Deferred | Deployment phase 2 |
+| 14.2 | Allow selection of two class inspirations. | Deferred | Deployment phase 2 |
+| 14.3 | Import selected class abilities into the monster builder. | Deferred | Deployment phase 2 |
+| 14.4 | Preserve monster-specific actions and reactions. | Deferred | Deployment phase 2 |
+| 14.5 | Support independent or shared resource pools. | Deferred | Deployment phase 2 |
+| 14.6 | Calculate CR from final combat statistics. | Deferred | Deployment phase 2 |
+| 14.7 | Integrate legendary and lair actions. | Deferred | Deployment phase 2 |
+| 14.8 | Support multi-phase bosses. | Deferred | Deployment phase 2 |
+| 14.9 | Integrate the Run It encounter interface. | Deferred | Deployment phase 2 |
+| 14.10 | Support NPC and monster export. | Deferred | Deployment phase 2 |
 
 ## Phase 15 — Character import, export and existing character conversion
 

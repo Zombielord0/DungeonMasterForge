@@ -7,6 +7,8 @@ const GB_FIGHT = new WeakMap();
 function gbFightPC(rec) {
   if (GB_FIGHT.has(rec)) return GB_FIGHT.get(rec);
   const p = new Proxy(rec, { get(t, k) {
+    /* a homebrew class this device doesn't have: no worked-out numbers, nothing that fails */
+    if (gbMissingClass(t) && ["hp", "ac", "passive", "init", "spell"].includes(k)) return k === "spell" ? null : k === "hp" ? Math.max(1, +t.hpCur || 1) : k === "init" ? 0 : 10;
     if (k === "hp") return gestaltStats(t).hp.max;
     if (k === "ac") return gestaltStats(t).ac.value;
     if (k === "passive") return gestaltStats(t).passive;

@@ -14,13 +14,13 @@ function gbLevelPreview(c) {
   for (const t of tracks) {
     if (L < 3 || t.subclassId) continue;
     const id = GL.subs[t.id] && gbSubclassIdFor(t.classId, GL.subs[t.id]);
-    if (id) subs[t.id] = id; else { missing.push(t.classId); const first = campaignSubclassChoices("2024", t.classId)[0]; subs[t.id] = first ? gbSubclassIdFor(t.classId, first[0]) : `2024|phb-2024|${t.classId}|?`; }
+    if (id) subs[t.id] = id; else { missing.push(t.classId); const first = gbSubclassChoices(t.classId)[0]; subs[t.id] = first ? gbSubclassIdFor(t.classId, first[0]) : `2024|phb-2024|${t.classId}|?`; }
   }
   const rolled = c.gestaltBuild.hp?.method === "rolled", needRoll = rolled && !GL.roll;
   const res = GP.gestaltLevelTo(c, L, { subclassIds: subs, hpRoll: rolled ? (GL.roll || GP.fixedHitPoints(die)) : undefined });
   return { ...res, missing, needRoll, die, L };
 }
-const gbSubclassIdFor = (cls, name) => { const e = campaignSubclassChoices("2024", cls).find(([n]) => n === name); return e ? ["2024", e[3] || (e[2] ? "homebrew" : "phb-2024"), cls, name].join("|") : ""; };
+const gbSubclassIdFor = (cls, name) => { const e = gbSubclassChoices(cls).find(([n]) => n === name); return e ? ["2024", e[3] || (e[2] ? "homebrew" : "phb-2024"), cls, name].join("|") : ""; };
 /* new Expertise each class gets at the next level, and the skills it may go on */
 function gbNewExpertise(c, next) {
   const S = gestaltStats(c), have = new Set((c.gestaltBuild.expertise || []).map(e => e.skill)), prof = S.skills.filter(s => s.p).map(s => s.s);
@@ -38,7 +38,7 @@ function gestaltLevelSummaryHTML(c) {
   const slotsText = C => [...C.slots.standard.map(p => p.slots.join("/")), C.slots.pact ? `Pact ${C.slots.pact.n} × ${gbOrdinal(C.slots.pact.level).replace(" level", "")}` : ""].filter(Boolean).join(", ") || "none";
   const limits = C => Object.fromEntries(C.classes.map(k => [k.cls, `${k.cantrips} cantrips, ${k.prepared} prepared, up to ${gbOrdinal(k.maxLevel)}`]));
   const L0 = limits(C0), L1 = limits(C1);
-  const subSel = gbTracks(c).filter(t => L >= 3 && !t.subclassId).map(t => `<label class="lbl" style="margin:0">${esc(t.classId)} subclass<select data-gblvsub="${t.id}"><option value="">Choose…</option>${campaignSubclassChoices("2024", t.classId).map(([name]) => `<option value="${esc(name)}" ${GL.subs[t.id] === name ? "selected" : ""}>${esc(name)}</option>`).join("")}</select></label>`).join("");
+  const subSel = gbTracks(c).filter(t => L >= 3 && !t.subclassId).map(t => `<label class="lbl" style="margin:0">${esc(t.classId)} subclass<select data-gblvsub="${t.id}"><option value="">Choose…</option>${gbSubclassChoices(t.classId).map(([name]) => `<option value="${esc(name)}" ${GL.subs[t.id] === name ? "selected" : ""}>${esc(name)}</option>`).join("")}</select></label>`).join("");
   const exp = gbNewExpertise(c, L), expOK = exp.every(x => (GL.exp[x.cls] || []).length === Math.min(x.n, x.options.length));
   const expHTML = exp.map(x => `<div><b>${esc(x.cls)} Expertise:</b> choose ${Math.min(x.n, x.options.length)}<div class="cb-skills">${x.options.map(s => { const other = Object.entries(GL.exp).some(([k, v]) => k !== x.cls && v.includes(s)); return `<label class="check"><input type="checkbox" data-gblvexp="${esc(x.cls)}" data-skill="${esc(s)}" ${(GL.exp[x.cls] || []).includes(s) ? "checked" : ""} ${other ? "disabled" : ""}><span>${esc(s)}</span></label>`; }).join("")}</div></div>`).join("");
   const rolled = c.gestaltBuild.hp?.method === "rolled", wiz = C1.classes.find(k => k.cls === "Wizard");

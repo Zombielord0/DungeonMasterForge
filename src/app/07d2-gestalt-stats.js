@@ -58,6 +58,7 @@ function gestaltTraining(c) {
 }
 
 function gestaltStats(c) {
+  gbRegisterDefs(c);
   const L = c.characterLevel, prof = GP.proficiencyBonus(L), b = c.gestaltBuild, tracks = gbTracks(c), [A, B] = tracks.map(t => t.classId);
   const sc = gbSheetScores(c).final, m = Object.fromEntries(AB.map(a => [a, mod(sc[a])]));
   const R = raceInfo("2024", c.race, c.sub) || { traits: [], speed: 30 }, has = n => gbHasFeat(c, n);
@@ -75,7 +76,7 @@ function gestaltStats(c) {
   /* saving throws (§3.2): the build's two (or Heroic's combined), then later features */
   const saveSrc = new Map(), addSave = (a, src) => saveSrc.set(a, [...(saveSrc.get(a) || []), src]);
   /* only the two classes' own saves may be chosen (2026-12-01): name the classes that give it ("chosen" guards an invalid record) */
-  b.saves.forEach(a => { const from = [A, B].filter(k => GP.GESTALT_CLASS_SAVES[k].includes(a)); addSave(a, `Starting save (${from.length ? from.join(" / ") : "chosen, §3.2"})`); });
+  b.saves.forEach(a => { const from = [A, B].filter(k => GP.classSavesOf(k).includes(a)); addSave(a, `Starting save (${from.length ? from.join(" / ") : "chosen, §3.2"})`); });
   tracks.forEach(t => GP.featureSaves(t.classId, t.level).forEach(a => addSave(a, t.classId === "Monk" ? "Disciplined Survivor (Monk 14)" : "Slippery Mind (Rogue 15)")));
   subs.forEach(s => s.B.saves.forEach(a => addSave(a, s.name)));
   (b.feats || []).filter(p => p.feat === "Resilient").forEach(p => Object.keys(p.abilities || {}).forEach(a => addSave(a, "Resilient")));

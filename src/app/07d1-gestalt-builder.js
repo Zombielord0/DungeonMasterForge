@@ -21,12 +21,13 @@ function gbRulesFor(c) {
 }
 const gbVariantAllowed = v => { const R = gbCampaignRules(); return !R || R.approval || R.variants.includes(v); };
 const gbAvailable = () => (currentSourceRules()?.edition || "2024") === "2024" && (() => { const R = gbCampaignRules(); return !R || R.mode !== "standard" || R.approval; })();
-const gbClassChoices = () => campaignClassChoices("2024").filter(k => GP.GESTALT_CORE_CLASSES.includes(k));
+/* the core classes and the Artificer, then approved homebrew classes (Phase 12) */
+const gbClassChoices = () => { gbRegisterDefs(); return [...campaignClassChoices("2024").filter(k => GP.isCoreClass(k)), ...gbHomebrewChoices()]; };
 const gbTrackClass = id => id === "A" ? CB.cls : CB.clsB;
 const gbSubKey = id => id === "A" ? "subA" : "subB";
 /* Source-qualified subclass ids: edition | source | class | subclass. Built-ins use phb-2024. */
 function gbSubclassId(cls, name) {
-  const entry = campaignSubclassChoices("2024", cls).find(([n]) => n === name);
+  const entry = gbSubclassChoices(cls).find(([n]) => n === name);
   if (!entry) return "";
   const [, , homebrew, book] = entry;
   return ["2024", book || (homebrew ? "homebrew" : "phb-2024"), cls, name].join("|");
@@ -72,7 +73,7 @@ function gbAbilityIssues() {
 /* Abilities the two classes need first (their prerequisites), then their main abilities. */
 function gbAutoOrder() {
   const A = classData("2024", CB.cls), B = classData("2024", CB.clsB);
-  const need = [CB.cls, CB.clsB].flatMap(k => GP.GESTALT_PREREQUISITES[k].map(group => group[0]));
+  const need = [CB.cls, CB.clsB].flatMap(k => (GP.GESTALT_PREREQUISITES[k] || gbClassDef(k)?.prereq || []).map(group => group[0]));
   return [...need, ...A.pri, ...B.pri, ...AB].filter((a, i, all) => all.indexOf(a) === i);
 }
 function gbSetMethod(method) {
@@ -141,7 +142,7 @@ function gbRecord() {
     id: CB.editId || uid("pc"), name: CB.name.trim().slice(0, 60) || fullName(makeRng("nm", newSeed()), CB.gender), gender: CB.gender,
     ed: "2024", ruleset: "gestalt", rulesVersion: GP.GESTALT_RULES_VERSION, gestaltVariant: CB.variant, characterLevel: level,
     race: CB.race, sub: CB.sub || undefined, bg: CB.bg, align: CB.align,
-    classTracks: [track("A"), track("B")],
+    classTracks: [track("A"), track("B")], gestaltClasses: gbRecordDefs([CB.cls, CB.clsB]),
     gestaltOptions: { allowMulticlassing: false, abilityScoreMethod: CB.gMethod, startingEquipmentTrack: CB.equip },
     gestaltBuild: {
       abilities: { method: CB.gMethod, base: gbBase(), bonus: gbBonus(), ...(CB.gMethod === "rolled" && CB.rolls ? { rolls: CB.rolls.map(x => x.d) } : {}) },
@@ -210,7 +211,7 @@ function gbClassCard(k) {
 }
 function gbSubSelect(id) {
   const cls = gbTrackClass(id); if (!cls) return "";
-  const list = campaignSubclassChoices("2024", cls), cur = CB[gbSubKey(id)];
+  const list = gbSubclassChoices(cls), cur = CB[gbSubKey(id)];
   return `<label class="lbl">${esc(cls)} subclass<select data-gbsub="${id}"><option value="">Choose…</option>${list.map(([n, , hb, book]) => `<option value="${esc(n)}" ${n === cur ? "selected" : ""}>${esc(n)}${book ? ` · ${esc(dmBook(book).name)}` : hb ? " · Homebrew" : ""}</option>`).join("")}</select></label>`;
 }
 function gbBodyClasses() {
@@ -250,7 +251,7 @@ function gbBodyTraining() {
   const rule = { "higher": `the higher of ${nA} and ${nB}`, "higher-plus-one": `the higher of ${nA} and ${nB}, plus one`, "combined": `${nA} + ${nB}` }[GP.GESTALT_VARIANTS[CB.variant].classSkills];
   const saveHTML = o.combined
     ? `<p>${saves.map(a => `<span class="tag gold">${AB_NAME[a]}</span>`).join(" ")}</p><p class="hint">Heroic keeps both classes' starting saves.</p>`
-    : o.groups.map((group, i) => `<div class="field"><label>${i ? "From STR, INT or CHA" : "From DEX, CON or WIS"}</label><div class="seg" role="radiogroup" aria-label="${i ? "Strength, Intelligence or Charisma save" : "Dexterity, Constitution or Wisdom save"}">${group.map(a => { const from = [CB.cls, CB.clsB].filter(k => GP.GESTALT_CLASS_SAVES[k]?.includes(a)); return `<label class="opt"><input type="radio" name="gbSave${i}" value="${a}" ${saves[i] === a ? "checked" : ""}><span>${AB_FULL[a]}${from.length ? ` <small>(${esc(from.join(" / "))})</small>` : ""}</span></label>`; }).join("")}</div></div>`).join("")
+    : o.groups.map((group, i) => `<div class="field"><label>${i ? "From STR, INT or CHA" : "From DEX, CON or WIS"}</label><div class="seg" role="radiogroup" aria-label="${i ? "Strength, Intelligence or Charisma save" : "Dexterity, Constitution or Wisdom save"}">${group.map(a => { const from = [CB.cls, CB.clsB].filter(k => GP.classSavesOf(k).includes(a)); return `<label class="opt"><input type="radio" name="gbSave${i}" value="${a}" ${saves[i] === a ? "checked" : ""}><span>${AB_FULL[a]}${from.length ? ` <small>(${esc(from.join(" / "))})</small>` : ""}</span></label>`; }).join("")}</div></div>`).join("")
       + `<p class="hint">Two saves: one from each group (§3.2). The classes that normally give each save are shown in brackets.</p>`;
   const speciesOptions = (R.skillChoices || []).filter(s => !bgSkills(CB.ed, CB.bg).includes(s));
   return `<div class="sec"><div class="sec-h"><h3>Saving throws</h3></div>${saveHTML}</div>
@@ -367,6 +368,8 @@ function gestaltSheetHTML(c) {
   const error = GP.gestaltRecordError(c);
   const head = `<h2>${esc(c.name || "Gestalt character")}</h2><p>${esc(classLine(c))}</p>`;
   if (error || !c.gestaltBuild) return `<div class="card">${head}<p>${esc(error || "Gestalt sheet controls are in development.")}</p></div>`;
+  const missing = gbMissingClass(c);
+  if (missing) return `<div class="card" data-gbmissing>${head}<p>This character uses the homebrew class ${esc(missing)}, which isn't on this device. Ask your DM to share it (Homebrew tab), then open the sheet again.</p></div>`;
   const tracks = gbTracks(c), b = c.gestaltBuild, v = gestaltView(c), sc = v.scores;
   const eq =tracks[c.gestaltOptions.startingEquipmentTrack === "B" ? 1 : 0].classId;
   return `${gestaltJumpHTML(c)}<div class="card gb-sheet">

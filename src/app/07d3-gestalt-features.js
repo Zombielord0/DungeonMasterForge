@@ -17,6 +17,7 @@ function gestaltFeatureRows(c) {
 const gbAbText = ups => Object.entries(ups || {}).map(([a, v]) => `+${v} ${AB_NAME[a]}`).join(", ");
 /* The record as the shared feature code reads it: worked-out scores, and every feature and feat as a row. */
 function gestaltView(c) {
+  gbRegisterDefs(c);
   const S = gestaltStats(c), L = c.characterLevel, R = raceInfo("2024", c.race, c.sub) || { traits: [] }, BG = bgInfo("2024", c.bg) || {};
   const RL = raceLevelFeats("2024", c.race, R.traits, L);
   const other = [

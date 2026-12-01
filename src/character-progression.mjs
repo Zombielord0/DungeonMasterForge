@@ -26,14 +26,64 @@ const isRecord = value => value !== null && typeof value === "object" && !Array.
 const isLevel = level => Number.isInteger(level) && level >= 1 && level <= 20;
 const isId = value => typeof value === "string" && value.length > 0 && value === value.trim();
 
+// ---- Phase 12: homebrew classes in a Gestalt track (12.9–12.14) ----
+// A track may hold a homebrew class the DM made. The record carries a copy of that class's rules (gestaltClasses:
+// { name: def }), so the server and other devices check it without the homebrew list. registerClassDefs: the browser's
+// own homebrew classes, used when no record is in scope (the builder). withClassDefs: a record's copy, while checking it.
+// Gestalt is 2024 only, so every Gestalt class takes its subclass at level 3 (§5: additional classes are adapted).
+export const GESTALT_CASTER_KINDS = Object.freeze(["none", "full", "half", "pact"]);
+const CLASS_NAME = /^[^\u0000-\u001f<>"`|]{1,60}$/;
+let recordDefs = null, registeredDefs = {};
+const defOf = cls => (recordDefs && Object.hasOwn(recordDefs, cls) ? recordDefs[cls] : null) || (Object.hasOwn(registeredDefs, cls) ? registeredDefs[cls] : null);
+export function withClassDefs(character, fn) {
+  const before = recordDefs;
+  recordDefs = isRecord(character?.gestaltClasses) ? character.gestaltClasses : null;
+  try { return fn(); } finally { recordDefs = before; }
+}
+const strList = (v, n) => Array.isArray(v) && v.length <= n && v.every(t => typeof t === "string" && t.length <= 80 && CLASS_NAME.test(t));
+export function classDefError(name, def) {
+  if (typeof name !== "string" || !CLASS_NAME.test(name) || name !== name.trim() || coreClasses.has(name) || ["__proto__", "constructor", "prototype"].includes(name)) return "A homebrew class needs a plain name.";
+  if (!isRecord(def)) return `${name}'s Gestalt rules are missing.`;
+  if (![6, 8, 10, 12].includes(def.hd)) return `${name}'s Hit Die must be a d6, d8, d10 or d12.`;
+  if (!Array.isArray(def.saves) || def.saves.length !== 2 || new Set(def.saves).size !== 2 || !def.saves.every(a => ABILITIES.includes(a))) return `${name} needs two different saving throws.`;
+  if (!Array.isArray(def.prereq) || def.prereq.length > 2 || !def.prereq.every(g => Array.isArray(g) && g.length >= 1 && g.length <= 3 && g.every(a => ABILITIES.includes(a)))) return `${name}'s prerequisites are malformed.`;
+  if (!GESTALT_CASTER_KINDS.includes(def.caster)) return `${name}'s spellcasting must be none, full, half or Pact Magic.`;
+  const T = def.training;
+  if (!isRecord(T) || !strList(T.armor, 4) || !strList(T.weapons, 4) || !strList(T.tools, 6)) return `${name}'s training is malformed.`;
+  if (!Array.isArray(def.featLevels) || def.featLevels.length > 10 || new Set(def.featLevels).size !== def.featLevels.length || !def.featLevels.every(isLevel)) return `${name}'s feat levels are malformed.`;
+  return "";
+}
+// Only well-formed entries are kept.
+export function registerClassDefs(map) {
+  registeredDefs = Object.fromEntries(Object.entries(isRecord(map) ? map : {}).filter(([k, v]) => !classDefError(k, v)));
+}
+export const isTrackClass = cls => coreClasses.has(cls) || !!defOf(cls);
+export const isCoreClass = cls => coreClasses.has(cls);
+export const gestaltClassDef = cls => defOf(cls);
+// The record's copies: one for each track class that isn't a core class, and nothing else.
+function gestaltClassesError(character) {
+  const defs = character.gestaltClasses, extra = character.classTracks.map(t => t.classes[0].classId).filter(k => !coreClasses.has(k));
+  if (defs === undefined) return extra.length ? `Add ${extra[0]}'s Gestalt rules.` : "";
+  if (!isRecord(defs) || Object.keys(defs).length > 2) return "Homebrew class rules are malformed.";
+  for (const [k, v] of Object.entries(defs)) { if (!extra.includes(k)) return "Homebrew class rules must belong to a track."; const e = classDefError(k, v); if (e) return e; }
+  for (const k of extra) if (!Object.hasOwn(defs, k)) return `Add ${k}'s Gestalt rules.`;
+  return "";
+}
+
 export const isGestalt = character => character?.ruleset === "gestalt";
 
 export function gestaltRecordError(character) {
+  return withClassDefs(character, () => recordError(character));
+}
+function recordError(character) {
   return gestaltTracksError(character) || (isGestalt(character) && character.gestaltBuild !== undefined ? gestaltBuildError(character) : "") ||
     (isGestalt(character) ? gestaltPlayError(character) : "");
 }
 // The record's identity, level and class tracks, without the build: what class levels depend on.
 export function gestaltTracksError(character) {
+  return withClassDefs(character, () => tracksError(character));
+}
+function tracksError(character) {
   if (!isGestalt(character)) return "";
   if (character.ed !== "2024") return "Gestalt requires the 2024 rules.";
   if (character.rulesVersion !== GESTALT_RULES_VERSION) return "This Gestalt rules version is unsupported.";
@@ -67,7 +117,7 @@ export function gestaltTracksError(character) {
       return "Each Gestalt track needs exactly one class.";
     }
     const { classId, level, subclassId } = track.classes[0] ?? {};
-    if (!coreClasses.has(classId)) return "Choose a supported class for each Gestalt track.";
+    if (!isTrackClass(classId)) return "Choose a supported class for each Gestalt track.";
     if (selected.has(classId)) return "Choose two different Gestalt classes.";
     if (level !== character.characterLevel) return "Both Gestalt tracks must match the character level.";
     if (level >= 3 ? !isId(subclassId) : subclassId != null) {
@@ -75,6 +125,9 @@ export function gestaltTracksError(character) {
     }
     selected.add(classId);
   }
+  const defsError = gestaltClassesError(character);
+  if (defsError) return defsError;
+  if ([...selected].filter(k => casterKind(k) === "pact").length > 1) return "Two Pact Magic classes can't be combined.";
   return "";
 }
 
@@ -131,18 +184,21 @@ export const SKILLS = Object.freeze([
 
 export const pointBuyCost = base => ABILITIES.reduce((sum, a) => sum + (POINT_COST[base?.[a]] ?? Infinity), 0);
 
+const prereqOf = cls => GESTALT_PREREQUISITES[cls] || defOf(cls)?.prereq || [];
+export const classSavesOf = cls => GESTALT_CLASS_SAVES[cls] || defOf(cls)?.saves || [];
 export function meetsPrerequisites(classId, scores) {
-  return (GESTALT_PREREQUISITES[classId] || []).every(group => group.some(a => (scores?.[a] ?? 0) >= 13));
+  return prereqOf(classId).every(group => group.some(a => (scores?.[a] ?? 0) >= 13));
 }
 export const prerequisiteText = classId =>
-  (GESTALT_PREREQUISITES[classId] || []).map(group => group.map(a => `${a.toUpperCase()} 13`).join(" or ")).join(" and ");
+  prereqOf(classId).map(group => group.map(a => `${a.toUpperCase()} 13`).join(" or ")).join(" and ");
 
 // §3.2 and §16: what the variant lets the character pick from.
 export function saveOptions(variant, classA, classB) {
-  const combined = [...new Set([...(GESTALT_CLASS_SAVES[classA] || []), ...(GESTALT_CLASS_SAVES[classB] || [])])];
+  const combined = [...new Set([...classSavesOf(classA), ...classSavesOf(classB)])];
   if (GESTALT_VARIANTS[variant]?.startingSaves === "combined") return { combined: ABILITIES.filter(a => combined.includes(a)) };
   /* Restrained and Balanced: one save from each group, only from the saves the two classes give (owner, 2026-12-01) */
-  return { groups: SAVE_GROUPS.map(group => group.filter(a => combined.includes(a))) };
+  /* two homebrew classes with no save in a group: any save from that group */
+  return { groups: SAVE_GROUPS.map(group => group.some(a => combined.includes(a)) ? group.filter(a => combined.includes(a)) : [...group]) };
 }
 // §3.3 and §16: the number of class skills (not counting background or species skills).
 export function classSkillCount(variant, countA, countB) {
@@ -239,7 +295,8 @@ export const GESTALT_HIT_DIE = Object.freeze({
   Sorcerer: 6, Wizard: 6,
 });
 export const fixedHitPoints = die => die / 2 + 1;
-export const gestaltHitDie = (classA, classB) => Math.max(GESTALT_HIT_DIE[classA] || 0, GESTALT_HIT_DIE[classB] || 0);
+export const hitDieOf = cls => GESTALT_HIT_DIE[cls] || defOf(cls)?.hd || 0;
+export const gestaltHitDie = (classA, classB) => Math.max(hitDieOf(classA), hitDieOf(classB));
 // §2: the larger die's maximum + CON at level 1; each later level the die's fixed value or a roll, + CON once.
 // Each level adds at least 1 hit point. Features such as Tough are added by the caller.
 export function baseHitPoints(die, level, conMod, rolls) {
@@ -268,7 +325,7 @@ export function combinedTraining(classA, classB) {
   const out = {};
   for (const kind of ["armor", "weapons", "tools"]) {
     const map = new Map();
-    for (const cls of [classA, classB]) for (const t of GESTALT_TRAINING[cls]?.[kind] || []) map.set(t, [...(map.get(t) || []), cls]);
+    for (const cls of [classA, classB]) for (const t of (GESTALT_TRAINING[cls] || defOf(cls)?.training)?.[kind] || []) map.set(t, [...(map.get(t) || []), cls]);
     if (kind === "weapons" && map.has("Martial")) for (const t of [...map.keys()]) if (t.startsWith("Martial weapons with")) map.delete(t);
     out[kind] = [...map.entries()];
   }
@@ -292,7 +349,7 @@ export const AC_BASES = Object.freeze(["unarmored", "armor", "barbarian", "monk"
 // ---- Phase 4: feat opportunities, §6 and §16 ----
 // Levels at which each class grants a feat (Ability Score Improvement or another feat; 19 is the Epic Boon).
 export const GESTALT_FEAT_LEVELS = Object.freeze({ default: [4, 8, 12, 16, 19], Fighter: [4, 6, 8, 12, 14, 16, 19], Rogue: [4, 8, 10, 12, 16, 19] });
-const featLevelsOf = cls => GESTALT_FEAT_LEVELS[cls] || GESTALT_FEAT_LEVELS.default;
+const featLevelsOf = cls => GESTALT_FEAT_LEVELS[cls] || defOf(cls)?.featLevels || GESTALT_FEAT_LEVELS.default;
 // §6: when both classes grant a feat at the same level, gain one (Restrained, Balanced) or both (Heroic).
 // Distinct levels are all kept. Returns [{ level, slots, classes }] up to the character level.
 export function featOpportunities(variant, classA, classB, level) {
@@ -358,6 +415,8 @@ const CASTER_KIND = { Artificer: "half", Bard: "full", Cleric: "full", Druid: "f
 const THIRD_CASTER = { Fighter: "Eldritch Knight", Rogue: "Arcane Trickster" };
 export function casterKind(classId, subclassName) {
   if (CASTER_KIND[classId]) return CASTER_KIND[classId];
+  const def = !coreClasses.has(classId) && defOf(classId);
+  if (def) return def.caster === "none" ? "" : def.caster;
   return THIRD_CASTER[classId] && THIRD_CASTER[classId] === subclassName ? "third" : "";
 }
 // A class's own Spellcasting progression as a full-caster level (2024: half casters from level 1, one-third from 3).
@@ -402,6 +461,9 @@ export function gestaltSpellSlots(variant, tracks) {
 // prepared spells the new level no longer allows are dropped; scores, other choices, equipment and notes are kept.
 // Returns { character } (a new record) or { error }. opts.at stamps the history entry (defaults to now).
 export function gestaltLevelTo(character, level, opts = {}) {
+  return withClassDefs(character, () => levelTo(character, level, opts));
+}
+function levelTo(character, level, opts) {
   const error = gestaltRecordError(character);
   if (error) return { error };
   if (!isLevel(level)) return { error: "Choose a level from 1 to 20." };
@@ -469,7 +531,7 @@ export function gestaltPlayError(character) {
   }
   const conc = character.conc;
   if (conc !== undefined && (!isRecord(conc) || typeof conc.spell !== "string" || !conc.spell.trim() || conc.spell.length > 120 ||
-      (conc.cls !== undefined && !coreClasses.has(conc.cls)))) return "Concentration must name one spell.";
+      (conc.cls !== undefined && !isTrackClass(conc.cls)))) return "Concentration must name one spell.";
   for (const field of ["hpCur", "hpTemp"]) {
     const v = character[field];
     if (v !== undefined && v !== "" && v !== null && (!Number.isInteger(v) || v < -9999 || v > 9999)) return "Hit points must be whole numbers.";
@@ -661,7 +723,24 @@ export function normalizeGestaltRules(value) {
     variants: variants.length ? Object.keys(GESTALT_VARIANTS).filter(x => variants.includes(x)) : Object.keys(GESTALT_VARIANTS),
     approval: v.approval === true, gritty: v.gritty === true,
     approved: Array.isArray(v.approved) ? [...new Set(v.approved.filter(x => typeof x === "string" && /^[\w-]{1,64}$/.test(x)))].slice(0, 500) : [],
+    /* 12.13, 12.14: the homebrew classes the DM approved for Gestalt tracks, and whether 2014 subclasses are allowed */
+    classes: Array.isArray(v.classes) ? [...new Set(v.classes.filter(x => typeof x === "string" && CLASS_NAME.test(x) && x === x.trim() && !coreClasses.has(x)))].slice(0, 50) : [],
+    legacy: v.legacy !== false,
   };
+}
+// 2014 subclasses offered with the 2024 rules ("2014 subclass compatibility"): their sources in a subclass id.
+export const LEGACY_SUBCLASS_SOURCES = Object.freeze(["phb-2014", "tce", "xge", "scag", "vrgr", "dmg-2014", "bgg", "ftd", "ggr", "mot"]);
+export const isLegacySubclassId = id => typeof id === "string" && LEGACY_SUBCLASS_SOURCES.includes(id.split("|")[1]);
+// What in a character these rules don't allow, one message each.
+function gestaltRuleProblems(rules, character) {
+  const gestalt = isGestalt(character), out = [];
+  if (!gestalt) { if (rules.mode === "gestalt") out.push("This campaign is for Gestalt characters only."); return out; }
+  if (rules.mode === "standard") out.push("This campaign doesn't allow Gestalt characters.");
+  else if (!rules.variants.includes(character.gestaltVariant)) out.push(`This campaign doesn't allow the ${character.gestaltVariant} Gestalt variant.`);
+  const tracks = Array.isArray(character.classTracks) ? character.classTracks.map(t => t?.classes?.[0] || {}) : [];
+  for (const t of tracks) if (typeof t.classId === "string" && !coreClasses.has(t.classId) && !rules.classes.includes(t.classId)) out.push(`The DM hasn't approved ${t.classId} for Gestalt characters.`);
+  if (!rules.legacy) for (const t of tracks) if (isLegacySubclassId(t.subclassId)) out.push(`This campaign doesn't allow 2014 subclasses (${t.subclassId.split("|").slice(3).join("|")}) for Gestalt characters.`);
+  return out;
 }
 // Whether a character may be saved in a campaign with these rules. existing: the stored character before this save, if any.
 // The DM may always save (their override); an approved character may too. Characters made before the rules changed keep
@@ -672,23 +751,18 @@ export function gestaltCampaignError(rulesValue, character, { existing = null, i
   if (isDM) return "";
   const rules = normalizeGestaltRules(rulesValue), gestalt = isGestalt(character);
   if (rules.approved.includes(id)) return "";
-  const outside = gestalt
-    ? (rules.mode === "standard" ? "This campaign doesn't allow Gestalt characters." : !rules.variants.includes(character.gestaltVariant) ? `This campaign doesn't allow the ${character.gestaltVariant} Gestalt variant.` : "")
-    : (rules.mode === "gestalt" ? "This campaign is for Gestalt characters only." : "");
-  if (!outside) return "";
-  if (existing) {
-    if (isGestalt(existing) !== gestalt) return outside;
-    if (gestalt && existing.gestaltVariant !== character.gestaltVariant) return outside;
-    return ""; /* made before the rules changed: it keeps saving (10.13) */
-  }
-  return gestalt && rules.approval ? "" : outside;
+  const problems = gestaltRuleProblems(rules, character);
+  if (!problems.length) return "";
+  /* made before the rules changed: it keeps saving (10.13), as long as nothing it changes is newly outside them */
+  if (existing) return problems.find(p => !gestaltRuleProblems(rules, existing).includes(p)) || "";
+  return gestalt && rules.approval ? "" : problems[0];
 }
 // A Gestalt character in this campaign that waits for the DM: approval is on and it isn't approved, or it's outside the rules.
 export function gestaltPending(rulesValue, character) {
   if (!isGestalt(character)) return "";
   const rules = normalizeGestaltRules(rulesValue);
   if (rules.approved.includes(character.id)) return "";
-  if (rules.mode === "standard" || !rules.variants.includes(character.gestaltVariant)) return "outside";
+  if (gestaltRuleProblems(rules, character).length) return "outside";
   return rules.approval ? "pending" : "";
 }
 // One line for each change, for the campaign's rules log (10.12).
@@ -699,6 +773,9 @@ export function gestaltRulesChanges(beforeValue, afterValue, names = {}) {
   if (a.variants.join() !== b.variants.join()) out.push(`Gestalt variants: ${b.variants.join(", ")}`);
   if (a.approval !== b.approval) out.push(b.approval ? "New Gestalt characters need the DM's approval" : "No approval needed for new Gestalt characters");
   if (a.gritty !== b.gritty) out.push(b.gritty ? "Gritty resting: a Short Rest is 8 hours, a Long Rest 7 days" : "Normal resting");
+  for (const k of b.classes.filter(x => !a.classes.includes(x))) out.push(`Gestalt class approved: ${k}`);
+  for (const k of a.classes.filter(x => !b.classes.includes(x))) out.push(`Gestalt class no longer approved: ${k}`);
+  if (a.legacy !== b.legacy) out.push(b.legacy ? "2014 subclasses allowed for Gestalt characters" : "No 2014 subclasses for Gestalt characters");
   for (const id of b.approved.filter(x => !a.approved.includes(x))) out.push(`Approved ${names[id] || id}`);
   for (const id of a.approved.filter(x => !b.approved.includes(x))) out.push(`Approval withdrawn: ${names[id] || id}`);
   return out;
