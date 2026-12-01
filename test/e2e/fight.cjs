@@ -350,6 +350,41 @@ const W = "#fightWin";
       return { state: m.summoned.actionEconomy, button: !!document.querySelector('#fightWin [data-summon-roll="multiattack"]'), history: findEnc(curCamp(), eid).combatHistory };
     }, dragon);
     check("Undo restores the summon action budget", !dragonUndo.state && dragonUndo.button, JSON.stringify(dragonUndo));
+    const wildfire = await p.evaluate(() => {
+      const pc = pcEnsure(generateCharacter({ seed: "WILDFIRE-ACTION", name: "Wildfire Druid", cls: "Druid",
+        subclass: "Circle of Wildfire", level: 5, ed: "2014", bg: "Sage" }));
+      pc.subCompanions = { wildfire: { form: "fire", hp: 30 } };
+      PCS.roster = [pc]; pcPersist();
+      const c = blankCampaign("Wildfire action test");
+      const owner = { id: "wildfire-owner", pcId: pc.id, name: pc.name };
+      c.party = [owner];
+      const e = newEncounter(null, "Wildfire action test", 1, []);
+      e.status = "Active"; e.round = 1; e.pcInit = { [owner.id]: 20 };
+      const m = encounterCompanionRecord(c, e, owner, pc, "wildfire");
+      if (!m) return { error: "Wildfire companion contract unavailable", level: companionLevel(pc, "wildfire") };
+      e.enemies.push(m); e.turn = m.id; c.encounters = [e];
+      Store.save(c); activeId = c.id; subTab = "encounters"; renderTracker(); fightOpen(e.id);
+      return { eid: e.id, mid: m.id };
+    });
+    check("Wildfire companion has an exact encounter contract", !!wildfire.mid, JSON.stringify(wildfire));
+    if (wildfire.mid) {
+      await p.click(`${W} [data-companion-action="commandBonus"]`);
+      await p.locator(`${W} [data-companion-action="fieryTeleport"]`).waitFor();
+      await p.click(`${W} [data-companion-action="fieryTeleport"]`);
+      await p.locator(`${W} [data-companion-action="fieryTeleport"]`).waitFor({ state: "detached" });
+      check("Fiery Teleportation consumes the spirit action and records the fire roll", await p.evaluate(({ eid, mid }) => {
+        const e = findEnc(curCamp(), eid), m = e.enemies.find(x => x.id === mid);
+        return m.summoned.companionActions.action === "other" &&
+          e.combatHistory[0].label.includes("Fiery Teleportation") &&
+          !document.querySelector('#fightWin [data-companion-action="attackAction"]');
+      }, wildfire));
+      await p.click(`${W} [data-ea="undo"]`);
+      await p.locator(`${W} [data-companion-action="fieryTeleport"]`).waitFor();
+      check("Undo restores Fiery Teleportation availability", await p.evaluate(({ eid, mid }) => {
+        const m = findEnc(curCamp(), eid).enemies.find(x => x.id === mid);
+        return m.summoned.companionActions.action === null;
+      }, wildfire));
+    }
     check("no page errors", !errs.length, errs.join(" | "));
     await ctx.close();
 

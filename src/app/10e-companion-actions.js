@@ -40,7 +40,9 @@ function companionActionOptions(m,e,c){
       // The DM attests owner incapacity; no automatic inference from stale conditions.
       if(k.independent)ops.push("commandIndependent");
     }
-    if(s.command){ops.push("attackAction");if(k.legacy?.multiattack)ops.push("legacyMultiattack");const spent=k.pc.used?.steelRepair??0;
+    if(s.command){ops.push("attackAction");if(k.legacy?.multiattack)ops.push("legacyMultiattack");
+      if(k.key==="wildfire"&&Number.isInteger(k.stats.dc)&&Number.isInteger(k.pc.prof))ops.push("fieryTeleport");
+      const spent=k.pc.used?.steelRepair??0;
       if(k.steel&&s.command!=="replace"&&Number.isInteger(spent)&&spent>=0&&spent<3)ops.push("repairSelf","repairOther");
     }
   }
@@ -69,6 +71,11 @@ function companionActionApply(m,e,c,op){
     case "commandBonus":case "commandReplace":case "commandIndependent":s.command={commandBonus:"bonus",commandReplace:"replace",commandIndependent:"independent"}[op];message="DM confirmed command/payment or independent action; no owner resource auto-spent.";break;
     case "dodge":case "otherAction":s.action=op==="dodge"?"dodge":"other";message="Action recorded; confirm eligibility and resolve effects manually.";break;
     case "attackAction":s.action="attack";message="Attack action recorded.";break;
+    case "fieryTeleport":
+      result=rollDice("1d6"+sgn(k.pc.prof));
+      s.action="other";
+      message="Fiery Teleportation recorded. Move the spirit and chosen willing creatures within 5 ft to visible vacant spaces up to 15 ft away. Creatures within 5 ft of its departure point make a Dexterity save (DC "+k.stats.dc+") or take "+result.total+" Fire damage. Confirm positions, saves and damage manually.";
+      break;
     case "attackRoll":case "attackManual":if(op==="attackRoll")result=rollDice("1d20"+sgn(k.stats.hit));s.attacksUsed++;s.pending=true;message="Attack attempt recorded; confirm hit, critical or miss.";break;
     case "hit":case "critical":{
       const selected=k.legacy?k.legacy.attacks[s.pendingIndex]:k.stats;
@@ -111,7 +118,7 @@ function rebaseCompanionActions(e,newRound,c){
 function companionActionsHTML(m,e,c){
   const k=companionActionContract(m,c),s=companionActionBudget(m,e,k);
   if(!k||!s)return '<p class="hint">No supported action tracking contract; resolve manually.</p>';
-  const labels={commandBonus:"Confirm owner paid Bonus Action",commandReplace:"Confirm owner replaced one attack",commandIndependent:"Confirm incapacitated owner: independent action",dodge:"Record Dodge",otherAction:"Record other permitted action",attackAction:"Begin Attack action",attackRoll:"Roll attack (normal)",attackManual:"Record external attack",hit:"Confirmed hit: damage",critical:"Confirmed critical: damage",finish:"Miss / resolved manually",repairSelf:"Confirm Repair self",repairOther:"Confirm Repair eligible target",deflect:"Confirm Deflect Attack trigger",infused:"Confirm Infused Strikes trigger",channel:"Confirm Channel Magic trigger",otherReaction:"Record other reaction"};
+  const labels={commandBonus:"Confirm owner paid Bonus Action",commandReplace:"Confirm owner replaced one attack",commandIndependent:"Confirm incapacitated owner: independent action",dodge:"Record Dodge",otherAction:"Record other permitted action",attackAction:"Begin Attack action",fieryTeleport:"Fiery Teleportation",attackRoll:"Roll attack (normal)",attackManual:"Record external attack",hit:"Confirmed hit: damage",critical:"Confirmed critical: damage",finish:"Miss / resolved manually",repairSelf:"Confirm Repair self",repairOther:"Confirm Repair eligible target",deflect:"Confirm Deflect Attack trigger",infused:"Confirm Infused Strikes trigger",channel:"Confirm Channel Magic trigger",otherReaction:"Record other reaction"};
   labels.commandOwnerAction="Confirm owner paid Action";labels.legacyMultiattack="Record printed Multiattack (manual sequence)";
   if(k.legacy)k.legacy.attacks.forEach((a,i)=>{labels["attackRoll:"+i]=a.name+" · roll attack";labels["attackManual:"+i]=a.name+" · external roll";});
   const left=k.steel?` · Repair ${Math.max(0,3-(k.pc.used?.steelRepair??0))}/3 remaining`:"";

@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-11-30-wildfire-encounter-teleport", date: "2026-11-30", title: "Wildfire Spirit teleport in encounters", go: "tracker", items: [
+    "After confirming the owner’s Bonus Action command, a linked Wildfire Spirit can record Fiery Teleportation as its action and roll its Fire damage. The encounter tracks the spent action and supports Undo.",
+    "Confirm willing travelers, destinations, affected creatures and Dexterity saves at the table. Avoid resolving the same teleport again from the character sheet."] },
   { id: "2026-11-30-legacy-beast-homunculus-evasion", date: "2026-11-30", title: "Legacy beast attacks and Homunculus Evasion", go: "tracker", items: [
     "Exact supported 2014 SRD beast companions track confirmed owner commands and individual attack attempts. Printed Multiattack sequences are still resolved manually.",
     "The active legacy Homunculus Servant applies Evasion to qualifying area Dexterity saves when not incapacitated. Damage types and target effects remain subject to the existing manual resolution rules."] },

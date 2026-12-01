@@ -48,3 +48,28 @@ test('recorded printed Multiattack consumes the whole action without inferring t
  const f=fixture('beast14');f.ctx.legacyCompanionAttackContract=()=>({level:11,max:2,multiattack:true,attacks:[{name:'Bite',hit:6,damage:'2d4+4',type:'piercing'}]});
  assert.equal(f.use('legacyMultiattack').ok,false);f.use('commandOwnerAction');assert.equal(f.use('legacyMultiattack').ok,true);assert.equal(f.use('attackAction').ok,false);assert.equal(f.use('attackRoll:0').ok,false);
 });
+test('Wildfire teleport requires a command, spends the action, and refreshes next round',()=>{
+ const f=fixture('wildfire',{attacks:1,dc:16});
+ assert.equal(f.use('fieryTeleport').ok,false);
+ assert.equal(f.use('commandBonus').ok,true);
+ const teleport=f.use('fieryTeleport');
+ assert.equal(teleport.result.expr,'1d6+3');
+ assert.match(teleport.message,/Dexterity save \(DC 16\)/);
+ assert.match(teleport.message,/15 ft/);
+ assert.equal(f.m.summoned.companionActions.action,'other');
+ assert.equal(f.use('fieryTeleport').ok,false);
+ assert.equal(f.use('attackAction').ok,false);
+ f.m.summoned=JSON.parse(JSON.stringify(f.m.summoned));
+ assert.equal(f.use('fieryTeleport').ok,false);
+ f.e.round++;
+ assert.equal(f.use('fieryTeleport').ok,false);
+ f.use('commandBonus');
+ assert.equal(f.use('fieryTeleport').ok,true);
+});
+test('Wildfire teleport is unavailable out of turn or without a valid save DC',()=>{
+ const f=fixture('wildfire',{attacks:1,dc:16});
+ f.e.turn='owner';assert.equal(f.use('commandBonus').ok,false);
+ f.e.turn='ally';f.stats.dc=NaN;f.use('commandBonus');
+ assert.equal(f.use('fieryTeleport').ok,false);
+ f.stats.dc=16;f.m.conds=[{k:'stunned'}];assert.equal(f.use('fieryTeleport').ok,false);
+});
