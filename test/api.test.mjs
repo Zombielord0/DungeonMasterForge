@@ -643,7 +643,7 @@ test("Phase 10: campaign Gestalt rules are checked on every save, with a server-
   assert.ok(lines.includes("Characters: Standard and Gestalt characters") && lines.includes("Gestalt variants: balanced") && lines.includes("Characters: Gestalt characters only"), lines.join(" | "));
   assert.ok(lines.includes("Approved Aldric"), lines.join(" | "));
   assert.ok(!lines.includes("forged"));
-  assert.deepEqual(shared.gestaltRules, { mode: "gestalt", variants: ["balanced"], approval: false, gritty: false, approved: ["g-h"], classes: [], legacy: true });
+  assert.deepEqual(shared.gestaltRules, { mode: "gestalt", variants: ["balanced"], approval: false, gritty: false, approved: ["g-h"], classes: [], legacy: true, multiclass: false });
 });
 test("Phase 12: a homebrew Gestalt class saves only once the DM approves it, and carries its own rules", async () => {
   const { classDefFromHomebrew } = await import("../src/character-progression.mjs");

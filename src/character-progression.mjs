@@ -82,7 +82,7 @@ export const isCoreClass = cls => coreClasses.has(cls);
 export const gestaltClassDef = cls => defOf(cls);
 // The record's copies: one for each track class that isn't a core class, and nothing else.
 function gestaltClassesError(character) {
-  const defs = character.gestaltClasses, extra = character.classTracks.map(t => t.classes[0].classId).filter(k => !coreClasses.has(k));
+  const defs = character.gestaltClasses, extra = character.classTracks.flatMap(t => t.classes.map(e => e.classId)).filter(k => !coreClasses.has(k));
   if (defs === undefined) return extra.length ? `Add ${extra[0]}'s Gestalt rules.` : "";
   if (!isRecord(defs) || Object.keys(defs).length > 2) return "Homebrew class rules are malformed.";
   for (const [k, v] of Object.entries(defs)) { if (!extra.includes(k)) return "Homebrew class rules must belong to a track."; const e = classDefError(k, v); if (e) return e; }
@@ -119,9 +119,10 @@ function tracksError(character) {
   }
   const options = character.gestaltOptions;
   if (options !== undefined &&
-      (!isRecord(options) || (Object.hasOwn(options, "allowMulticlassing") && options.allowMulticlassing !== false))) {
-    return "Gestalt multiclassing is unavailable.";
+      (!isRecord(options) || (Object.hasOwn(options, "allowMulticlassing") && typeof options.allowMulticlassing !== "boolean"))) {
+    return "Gestalt multiclassing must be on or off.";
   }
+  const multi = options?.allowMulticlassing === true;
   if (character.multi !== undefined && (!Array.isArray(character.multi) || character.multi.length)) {
     return "Gestalt class levels must be stored in their tracks.";
   }
@@ -133,22 +134,38 @@ function tracksError(character) {
   }
   const selected = new Set();
   for (const track of tracks) {
-    if (!Array.isArray(track.classes) || track.classes.length !== 1) {
-      return "Each Gestalt track needs exactly one class.";
+    /* §16.1 (Phase 13): with the DM's permission a track holds several classes, whose levels add up to the character level */
+    if (!Array.isArray(track.classes) || track.classes.length < 1 || track.classes.length > (multi ? MAX_TRACK_CLASSES : 1)) {
+      return multi ? `Each Gestalt track needs one to ${MAX_TRACK_CLASSES} classes.` : "Each Gestalt track needs exactly one class.";
     }
-    const { classId, level, subclassId } = track.classes[0] ?? {};
-    if (!isTrackClass(classId)) return "Choose a supported class for each Gestalt track.";
-    if (selected.has(classId)) return "Choose two different Gestalt classes.";
-    if (level !== character.characterLevel) return "Both Gestalt tracks must match the character level.";
-    if (level >= 3 ? !isId(subclassId) : subclassId != null) {
-      return "Each Gestalt track needs a subclass starting at level 3.";
+    let sum = 0;
+    for (const entry of track.classes) {
+      const { classId, level, subclassId } = isRecord(entry) ? entry : {};
+      if (!isTrackClass(classId)) return "Choose a supported class for each Gestalt track.";
+      if (selected.has(classId)) return "Choose two different Gestalt classes."; /* §16.1: never on both tracks, nor twice */
+      if (!isLevel(level)) return "Both Gestalt tracks must match the character level.";
+      if (level >= 3 ? !isId(subclassId) : subclassId != null) {
+        return "Each Gestalt track needs a subclass starting at level 3.";
+      }
+      selected.add(classId); sum += level;
     }
-    selected.add(classId);
+    if (sum !== character.characterLevel) return "Both Gestalt tracks must match the character level.";
   }
   /* edition | source | class | name: the class must be the track's own (the sheet finds a subclass by the track's class
      and its name, so a different class here would slip past the DM's rules; security review) */
-  for (const { classes: [{ classId, level, subclassId }] } of tracks) {
+  for (const { classId, level, subclassId } of tracks.flatMap(t => t.classes)) {
     if (level >= 3) { const [ed, src, cls, ...name] = subclassId.split("|"); if (ed !== "2024" || !src || cls !== classId || !name.join("|")) return "A Gestalt subclass must belong to its track's class."; }
+  }
+  /* §16.1: which class advanced on each track at each character level (Hit Dice, feats; owner, 2026-12-02) */
+  const hist = character.gestaltLevels, several = tracks.some(t => t.classes.length > 1);
+  if (hist !== undefined || several) {
+    if (!Array.isArray(hist) || hist.length !== character.characterLevel || !hist.every(l => isRecord(l) && typeof l.A === "string" && typeof l.B === "string")) {
+      return "Record which class advanced on each track at every level.";
+    }
+    for (const t of tracks) {
+      if (hist[0][t.id] !== t.classes[0].classId) return "Each track starts with its first class at level 1.";
+      for (const e of t.classes) if (hist.filter(l => l[t.id] === e.classId).length !== e.level) return "The level history doesn't match the class levels.";
+    }
   }
   const defsError = gestaltClassesError(character);
   if (defsError) return defsError;
@@ -167,11 +184,55 @@ export function classLevel(character, classId) {
   if (!character) return 0;
   if (isGestalt(character)) {
     if (gestaltTracksError(character)) return 0;
-    const track = character.classTracks.find(track => track.classes[0].classId === classId);
-    return track?.classes[0].level ?? 0;
+    return character.classTracks.flatMap(t => t.classes).find(e => e.classId === classId)?.level ?? 0;
   }
   if (character.cls === classId) return character.level;
   return (character.multi || []).find(entry => entry.cls === classId)?.lv || 0;
+}
+
+// ---- Phase 13: multiclassing inside a track (§16.1), with the DM's permission ----
+export const MAX_TRACK_CLASSES = 4;
+// Every class on the character, with its track: [{ track, classId, level, subclassId }], each track's starting class first.
+export function gestaltClassList(character) {
+  const tracks = Array.isArray(character?.classTracks) ? character.classTracks : [];
+  return ["A", "B"].flatMap(id => (tracks.find(t => t?.id === id)?.classes || []).map(e => ({ ...e, track: id })));
+}
+export const isGestaltMulticlass = character => (character?.classTracks || []).some(t => Array.isArray(t?.classes) && t.classes.length > 1);
+// The class that advanced on each track at each level: [{ A, B }] (gestaltLevels, or each track's one class every level).
+export function gestaltLevelHistory(character) {
+  if (Array.isArray(character?.gestaltLevels)) return character.gestaltLevels;
+  const [a, b] = ["A", "B"].map(id => character.classTracks.find(t => t.id === id).classes[0].classId);
+  return Array.from({ length: character.characterLevel }, () => ({ A: a, B: b }));
+}
+// §2 with §16.1: a level's Hit Die is the larger of the two classes that advanced at that level (owner, 2026-12-02).
+export const levelHitDice = character => withClassDefs(character, () => gestaltLevelHistory(character).map(l => Math.max(hitDieOf(l.A), hitDieOf(l.B))));
+// 2024 multiclassing: the training a class gives when it isn't a starting class (skills are chosen on the sheet).
+export const GESTALT_MULTICLASS_TRAINING = Object.freeze({
+  Artificer: { armor: ["Light", "Medium", "Shields"], weapons: [], tools: ["Thieves' tools", "Tinker's tools"] },
+  Barbarian: { armor: ["Shields"], weapons: ["Martial"], tools: [] },
+  Bard: { armor: ["Light"], weapons: [], tools: ["One musical instrument of your choice"] },
+  Cleric: { armor: ["Light", "Medium", "Shields"], weapons: [], tools: [] },
+  Druid: { armor: ["Light", "Shields"], weapons: [], tools: [] },
+  Fighter: { armor: ["Light", "Medium", "Shields"], weapons: ["Martial"], tools: [] },
+  Monk: { armor: [], weapons: [], tools: [] },
+  Paladin: { armor: ["Light", "Medium", "Shields"], weapons: ["Martial"], tools: [] },
+  Ranger: { armor: ["Light", "Medium", "Shields"], weapons: ["Martial"], tools: [] },
+  Rogue: { armor: ["Light"], weapons: [], tools: ["Thieves' tools"] },
+  Sorcerer: { armor: [], weapons: [], tools: [] },
+  Warlock: { armor: ["Light"], weapons: [], tools: [] },
+  Wizard: { armor: [], weapons: [], tools: [] },
+});
+// …and one skill of the class's list from a Bard, Ranger or Rogue taken later.
+export const GESTALT_MULTICLASS_SKILL = Object.freeze(["Bard", "Ranger", "Rogue"]);
+// §6 with §16.1: each class gives feats at its own class levels; two at the same character level are one (two in Heroic).
+export function gestaltFeatOpportunities(character) {
+  const both = GESTALT_VARIANTS[character.gestaltVariant]?.overlappingFeats === "both", seen = {}, out = [];
+  gestaltLevelHistory(character).forEach((l, i) => {
+    const classes = [];
+    for (const id of ["A", "B"]) { const k = l[id]; seen[k] = (seen[k] || 0) + 1; if (featLevelsOf(k).includes(seen[k])) classes.push(k); }
+    if (classes.length) out.push({ level: i + 1, slots: both ? classes.length : 1, classes });
+  });
+  return out;
 }
 
 // ---- Phase 2: the Gestalt build (Forge Character), §§1.1, 1.3, 1.5, 3.2, 3.3 and 16 ----
@@ -271,8 +332,8 @@ export function gestaltBuildError(character) {
   if (!ABILITIES.every(a => bonus[a] >= 0 && bonus[a] <= 2) || !(sameValues(ups, [1, 2]) || sameValues(ups, [1, 1, 1]))) {
     return "Background increases are +2 and +1, or +1 to three scores.";
   }
-  const scores = finalScores(abilities);
-  for (const cls of [classA, classB]) {
+  const scores = finalScores(abilities), all = gestaltClassList(character);
+  for (const { classId: cls } of all) {
     if (!meetsPrerequisites(cls, scores)) return `${cls} needs ${prerequisiteText(cls)}.`;
   }
   const saves = build.saves, options = saveOptions(character.gestaltVariant, classA, classB);
@@ -288,27 +349,28 @@ export function gestaltBuildError(character) {
   }
   if (!["A", "B"].includes(character.gestaltOptions?.startingEquipmentTrack)) return "Choose one class's starting equipment.";
   // Phase 3. Hit points: fixed, or one roll of the larger die for each level after the first (§2).
-  const hp = build.hp, die = gestaltHitDie(classA, classB), level = character.characterLevel;
+  /* each level's own die (§16.1: the larger of the two classes that advanced at that level) */
+  const hp = build.hp, dice = levelHitDice(character), die = Math.max(...dice), level = character.characterLevel;
   if (hp !== undefined) {
     if (!isRecord(hp) || !["fixed", "rolled"].includes(hp.method)) return "Choose fixed or rolled hit points.";
     if (hp.method === "fixed" ? hp.rolls !== undefined
-      : !Array.isArray(hp.rolls) || hp.rolls.length !== level - 1 || !hp.rolls.every(d => Number.isInteger(d) && d >= 1 && d <= die)) {
+      : !Array.isArray(hp.rolls) || hp.rolls.length !== level - 1 || !hp.rolls.every((d, i) => Number.isInteger(d) && d >= 1 && d <= dice[i + 1])) {
       return `Roll a d${die} for each level after the first.`;
     }
   }
   // Expertise from both classes (§3.4): each skill once, no more than each class grants.
   const expertise = build.expertise;
   if (expertise !== undefined) {
-    if (!Array.isArray(expertise) || !expertise.every(e => isRecord(e) && SKILLS.includes(e.skill) && [classA, classB].includes(e.classId) && expertiseAllowed(e.classId, e.skill)) ||
+    if (!Array.isArray(expertise) || !expertise.every(e => isRecord(e) && SKILLS.includes(e.skill) && all.some(k => k.classId === e.classId) && expertiseAllowed(e.classId, e.skill)) ||
         new Set(expertise.map(e => e.skill)).size !== expertise.length ||
-        [classA, classB].some(cls => expertise.filter(e => e.classId === cls).length > expertiseCount(cls, level))) {
+        all.some(k => expertise.filter(e => e.classId === k.classId).length > expertiseCount(k.classId, k.level))) {
       return "Choose Expertise in different skills, as many as each class grants.";
     }
   }
   if (build.acBase !== undefined && !AC_BASES.includes(build.acBase)) return "Choose a base AC calculation.";
   // §4.6: on a Channel Divinity tie, the class whose recovery the shared pool uses.
-  if (build.channelDivinity !== undefined && (![classA, classB].includes(build.channelDivinity) ||
-      !channelDivinityUses(build.channelDivinity, character.characterLevel))) return "Choose a class that gives Channel Divinity.";
+  if (build.channelDivinity !== undefined && (!all.some(k => k.classId === build.channelDivinity) ||
+      !channelDivinityUses(build.channelDivinity, classLevel(character, build.channelDivinity)))) return "Choose a class that gives Channel Divinity.";
   return featPicksError(character, classA, classB);
 }
 
@@ -325,9 +387,11 @@ export const hitDieOf = cls => own(GESTALT_HIT_DIE, cls) || defOf(cls)?.hd || 0;
 export const gestaltHitDie = (classA, classB) => Math.max(hitDieOf(classA), hitDieOf(classB));
 // §2: the larger die's maximum + CON at level 1; each later level the die's fixed value or a roll, + CON once.
 // Each level adds at least 1 hit point. Features such as Tough are added by the caller.
+// die: one die for every level, or a list of each level's die (§16.1).
 export function baseHitPoints(die, level, conMod, rolls) {
-  let hp = Math.max(1, die + conMod);
-  for (let lv = 2; lv <= level; lv++) hp += Math.max(1, (rolls?.[lv - 2] ?? fixedHitPoints(die)) + conMod);
+  const at = lv => Array.isArray(die) ? die[lv - 1] : die;
+  let hp = Math.max(1, at(1) + conMod);
+  for (let lv = 2; lv <= level; lv++) hp += Math.max(1, (rolls?.[lv - 2] ?? fixedHitPoints(at(lv))) + conMod);
   return hp;
 }
 // §3.1 and §3.3: starting training of the 2024 classes, combined; duplicates give nothing extra.
@@ -347,11 +411,13 @@ export const GESTALT_TRAINING = Object.freeze({
   Wizard: { armor: [], weapons: ["Simple"], tools: [] },
 });
 // Each entry: [training, [classes that give it]]. Full Martial training covers the narrower Monk and Rogue grants.
-export function combinedTraining(classA, classB) {
+// later: classes taken later on a track (§16.1), which give their multiclass training only.
+export function combinedTraining(classA, classB, later = []) {
   const out = {};
   for (const kind of ["armor", "weapons", "tools"]) {
     const map = new Map();
     for (const cls of [classA, classB]) for (const t of (own(GESTALT_TRAINING, cls) || defOf(cls)?.training)?.[kind] || []) map.set(t, [...(map.get(t) || []), cls]);
+    for (const cls of later) for (const t of own(GESTALT_MULTICLASS_TRAINING, cls)?.[kind] || []) map.set(t, [...(map.get(t) || []), cls]);
     if (kind === "weapons" && map.has("Martial")) for (const t of [...map.keys()]) if (t.startsWith("Martial weapons with")) map.delete(t);
     out[kind] = [...map.entries()];
   }
@@ -391,7 +457,7 @@ export function featOpportunities(variant, classA, classB, level) {
 function featPicksError(character, classA, classB) {
   const picks = character.gestaltBuild.feats;
   if (picks === undefined) return "";
-  const opps = featOpportunities(character.gestaltVariant, classA, classB, character.characterLevel), seen = new Set();
+  const opps = gestaltFeatOpportunities(character), seen = new Set();
   if (!Array.isArray(picks)) return "Feat choices are malformed.";
   for (const p of picks) {
     const opp = isRecord(p) && opps.find(o => o.level === p.level);
@@ -462,15 +528,23 @@ export const pactSlots = level => ({ n: level >= 17 ? 4 : level >= 11 ? 3 : leve
 // tracks: [{ classId, subclass (name), level }]. Returns standard pools ({ classes, casterLevel, slots }) and Pact Magic.
 // Restrained and Balanced: one pool, the better progression (§7.1). Heroic: one pool per standard caster (§16).
 // Pact Magic stays separate; Restrained halves it, rounding up, when Spellcasting is also present (§16).
+// §16.1: classes given with a track ({ track: "A" }) are one track; within a track with several Spellcasting classes the
+// 2024 multiclass caster level applies (full levels, half rounded up, a third rounded down), then the tracks compare.
 export function gestaltSpellSlots(variant, tracks) {
-  const casters = tracks.map(t => ({ ...t, kind: casterKind(t.classId, t.subclass) }))
-    .map(t => ({ ...t, cl: casterLevel(t.kind, t.level) })).filter(t => t.kind && t.kind !== "pact" && t.cl > 0);
+  const groups = new Map();
+  tracks.forEach((t, i) => { const k = t.track ?? i, g = groups.get(k) || []; g.push(t); groups.set(k, g); });
+  const casters = [...groups.values()].map(list => {
+    const cast = list.map(t => ({ ...t, kind: casterKind(t.classId, t.subclass) })).filter(t => t.kind && t.kind !== "pact" && casterLevel(t.kind, t.level) > 0);
+    const cl = cast.length === 1 ? casterLevel(cast[0].kind, cast[0].level)
+      : cast.reduce((n, t) => n + (t.kind === "full" ? t.level : t.kind === "half" ? Math.ceil(t.level / 2) : Math.floor(t.level / 3)), 0);
+    return { classes: cast.map(t => t.classId), cl: Math.min(20, cl) };
+  }).filter(g => g.classes.length && g.cl > 0);
   let standard;
   if (GESTALT_VARIANTS[variant]?.standardSlots === "separate") {
-    standard = casters.map(t => ({ classes: [t.classId], casterLevel: t.cl, slots: slotsForCasterLevel(t.cl) }));
+    standard = casters.map(t => ({ classes: t.classes, casterLevel: t.cl, slots: slotsForCasterLevel(t.cl) }));
   } else if (casters.length) {
     const best = Math.max(...casters.map(t => t.cl));
-    standard = [{ classes: casters.filter(t => t.cl === best).map(t => t.classId), casterLevel: best, slots: slotsForCasterLevel(best) }];
+    standard = [{ classes: casters.filter(t => t.cl === best).flatMap(t => t.classes), casterLevel: best, slots: slotsForCasterLevel(best) }];
   } else standard = [];
   const lock = tracks.find(t => casterKind(t.classId, t.subclass) === "pact");
   let pact = null;
@@ -498,46 +572,71 @@ function levelTo(character, level, opts) {
   const c = structuredClone(character), up = level > from;
   c.characterLevel = level;
   for (const field of ["level", "totalLevel"]) if (c[field] !== undefined) c[field] = level;
-  for (const track of c.classTracks) {
-    const entry = track.classes[0];
-    entry.level = level;
-    if (level < 3) delete entry.subclassId;
-    else if (!entry.subclassId) {
-      const id = opts.subclassIds?.[track.id];
-      if (!isId(id)) return { error: `Choose a ${entry.classId} subclass.` };
-      entry.subclassId = id;
+  /* §16.1: opts.advance { A, B } names the class that gains this level on each track (default: the one that gained the
+     last). A class not yet on the track is added (multiclassing: the DM's permission, checked with the campaign's rules). */
+  const hist = gestaltLevelHistory(character).map(l => ({ ...l }));
+  let last;
+  if (up) {
+    const next = {};
+    for (const track of c.classTracks) {
+      const want = opts.advance?.[track.id] ?? hist[hist.length - 1][track.id];
+      let entry = track.classes.find(e => e.classId === want);
+      if (!entry) {
+        if (!isTrackClass(want)) return { error: "Choose a supported class for each Gestalt track." };
+        if (c.classTracks.some(t => t.classes.some(e => e.classId === want))) return { error: `${want} is already on the other track.` };
+        entry = { classId: want, level: 0 }; track.classes.push(entry);
+        c.gestaltOptions = { ...(c.gestaltOptions || {}), allowMulticlassing: true };
+      }
+      entry.level += 1; next[track.id] = want;
+      if (entry.level >= 3 && !entry.subclassId) {
+        const id = opts.subclassIds?.[track.id];
+        if (!isId(id)) return { error: `Choose a ${entry.classId} subclass.` };
+        entry.subclassId = id;
+      }
+    }
+    hist.push(next); last = next;
+  } else {
+    last = hist.pop();
+    for (const track of c.classTracks) {
+      const entry = track.classes.find(e => e.classId === last[track.id]);
+      entry.level -= 1;
+      if (entry.level < 3) delete entry.subclassId;
+      if (entry.level === 0) track.classes = track.classes.filter(e => e !== entry);
     }
   }
-  const [A, B] = ["A", "B"].map(id => c.classTracks.find(t => t.id === id).classes[0]);
+  if (c.classTracks.some(t => t.classes.length > 1)) c.gestaltLevels = hist; else delete c.gestaltLevels;
+  const all = gestaltClassList(c);
   const build = c.gestaltBuild;
   if (build) {
     if (build.hp?.method === "rolled") {
       if (up) {
-        const die = gestaltHitDie(A.classId, B.classId);
+        const die = gestaltHitDie(last.A, last.B);
         if (!Number.isInteger(opts.hpRoll) || opts.hpRoll < 1 || opts.hpRoll > die) return { error: `Roll a d${die} for level ${level}.` };
         build.hp.rolls = [...build.hp.rolls, opts.hpRoll];
       } else build.hp.rolls = build.hp.rolls.slice(0, level - 1);
     }
     if (Array.isArray(build.feats)) {
-      const opps = featOpportunities(c.gestaltVariant, A.classId, B.classId, level);
+      const opps = gestaltFeatOpportunities(c);
       build.feats = build.feats.filter(p => { const o = opps.find(x => x.level === p.level); return o && p.slot < o.slots; });
     }
     if (Array.isArray(build.expertise)) {
-      const kept = { [A.classId]: 0, [B.classId]: 0 };
-      build.expertise = build.expertise.filter(e => ++kept[e.classId] <= expertiseCount(e.classId, level));
+      const kept = {};
+      build.expertise = build.expertise.filter(e => { kept[e.classId] = (kept[e.classId] || 0) + 1; const k = all.find(x => x.classId === e.classId); return !!k && kept[e.classId] <= expertiseCount(k.classId, k.level); });
     }
     if (build.channelDivinity !== undefined) {
-      const cd = sharedChannelDivinity([A, B]);
+      const cd = sharedChannelDivinity(all);
       if (!(cd.suppliers.length > 1 && cd.suppliers.includes(build.channelDivinity))) delete build.channelDivinity;
     }
   }
   if (Array.isArray(c.prepared)) {
-    const max = Object.fromEntries([A, B].map(t => [t.classId, classSpellLevel(casterKind(t.classId, (t.subclassId || "").split("|").slice(3).join("|")), level)]));
+    const max = Object.fromEntries(all.map(t => [t.classId, classSpellLevel(casterKind(t.classId, (t.subclassId || "").split("|").slice(3).join("|")), t.level)]));
+    /* a class left behind entirely (a level-down) keeps nothing prepared */
+    for (const p of c.prepared) if (p && typeof p.cls === "string" && !Object.hasOwn(max, p.cls) && character.classTracks.some(t => t.classes.some(e => e.classId === p.cls))) max[p.cls] = 0;
     /* above the class's new highest spell level, or everything once a class has no Spellcasting yet (Eldritch Knight 2) */
     c.prepared = c.prepared.filter(p => !(p && Object.hasOwn(max, p.cls) && Number.isInteger(p.l) && (p.l > max[p.cls] || max[p.cls] === 0)));
   }
   const history = Array.isArray(character.gestaltHistory) ? character.gestaltHistory : [];
-  c.gestaltHistory = [...history, { kind: up ? "level-up" : "level-down", from, to: level, at: opts.at || new Date().toISOString() }].slice(-50);
+  c.gestaltHistory = [...history, { kind: up ? "level-up" : "level-down", from, to: level, at: opts.at || new Date().toISOString(), ...(c.gestaltLevels || character.gestaltLevels ? { classes: { ...last } } : {}) }].slice(-50);
   const after = gestaltRecordError(c);
   return after ? { error: after } : { character: c };
 }
@@ -752,6 +851,8 @@ export function normalizeGestaltRules(value) {
     /* 12.13, 12.14: the homebrew classes the DM approved for Gestalt tracks, and whether 2014 subclasses are allowed */
     classes: Array.isArray(v.classes) ? [...new Set(v.classes.filter(x => typeof x === "string" && CLASS_NAME.test(x) && x === x.trim() && !coreClasses.has(x)))].slice(0, 50) : [],
     legacy: v.legacy !== false,
+    /* §16.1 (Phase 13): multiclassing inside a track, only with the DM's permission */
+    multiclass: v.multiclass === true,
   };
 }
 // 2014 subclasses offered with the 2024 rules ("2014 subclass compatibility"): their sources in a subclass id.
@@ -783,8 +884,9 @@ function gestaltRuleProblems(rules, character) {
   if (!gestalt) { if (rules.mode === "gestalt") out.push("This campaign is for Gestalt characters only."); return out; }
   if (rules.mode === "standard") out.push("This campaign doesn't allow Gestalt characters.");
   else if (!rules.variants.includes(character.gestaltVariant)) out.push(`This campaign doesn't allow the ${character.gestaltVariant} Gestalt variant.`);
-  const tracks = Array.isArray(character.classTracks) ? character.classTracks.map(t => t?.classes?.[0] || {}) : [];
+  const tracks = Array.isArray(character.classTracks) ? character.classTracks.flatMap(t => Array.isArray(t?.classes) ? t.classes.map(e => e || {}) : []) : [];
   for (const t of tracks) if (typeof t.classId === "string" && !coreClasses.has(t.classId) && !rules.classes.includes(t.classId)) out.push(`The DM hasn't approved ${t.classId} for Gestalt characters.`);
+  if (!rules.multiclass && Array.isArray(character.classTracks) && character.classTracks.some(t => Array.isArray(t?.classes) && t.classes.length > 1)) out.push("This campaign doesn't allow multiclassing inside a Gestalt track.");
   if (!rules.legacy) for (const t of tracks) if (isLegacySubclassId(t.subclassId)) out.push(`This campaign doesn't allow 2014 subclasses (${t.subclassId.split("|").slice(3).join("|")}) for Gestalt characters.`);
   return out;
 }
@@ -821,6 +923,7 @@ export function gestaltRulesChanges(beforeValue, afterValue, names = {}) {
   if (a.gritty !== b.gritty) out.push(b.gritty ? "Gritty resting: a Short Rest is 4 hours, a Long Rest 24 hours" : "Normal resting");
   for (const k of b.classes.filter(x => !a.classes.includes(x))) out.push(`Gestalt class approved: ${k}`);
   for (const k of a.classes.filter(x => !b.classes.includes(x))) out.push(`Gestalt class no longer approved: ${k}`);
+  if (a.multiclass !== b.multiclass) out.push(b.multiclass ? "Multiclassing inside a Gestalt track allowed" : "No multiclassing inside a Gestalt track");
   if (a.legacy !== b.legacy) out.push(b.legacy ? "2014 subclasses allowed for Gestalt characters" : "No 2014 subclasses for Gestalt characters");
   for (const id of b.approved.filter(x => !a.approved.includes(x))) out.push(`Approved ${names[id] || id}`);
   for (const id of a.approved.filter(x => !b.approved.includes(x))) out.push(`Approval withdrawn: ${names[id] || id}`);

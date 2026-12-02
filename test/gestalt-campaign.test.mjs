@@ -7,7 +7,7 @@ const g = (variant = "balanced", id = "g1") => ({ id, ruleset: "gestalt", gestal
 const s = (id = "s1") => ({ id, cls: "Fighter" });
 
 test("10.1 rules are normalized: Standard only by default, every variant, nothing approved", () => {
-  assert.deepEqual(normalizeGestaltRules(undefined), { mode: "standard", variants: ["restrained", "balanced", "heroic"], approval: false, gritty: false, approved: [], classes: [], legacy: true });
+  assert.deepEqual(normalizeGestaltRules(undefined), { mode: "standard", variants: ["restrained", "balanced", "heroic"], approval: false, gritty: false, approved: [], classes: [], legacy: true, multiclass: false });
   assert.deepEqual(normalizeGestaltRules({ mode: "mixed", variants: ["heroic", "nope", "heroic"], approval: true, approved: ["a", "<b>", 3] }).variants, ["heroic"]);
   assert.deepEqual(normalizeGestaltRules({ approved: ["a", "<b>", 3] }).approved, ["a"]);
   assert.equal(normalizeGestaltRules({ mode: "everything" }).mode, "standard");

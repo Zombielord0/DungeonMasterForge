@@ -63,7 +63,7 @@ test("invalid and future Gestalt records are rejected without changing the paylo
     ["1 to 20", c => { c.characterLevel = 21; }],
     ["1 to 20", c => { c.characterLevel = "5"; }],
     ["agree", c => { c.totalLevel = 10; }],
-    ["multiclassing", c => { c.gestaltOptions.allowMulticlassing = true; }],
+    ["multiclassing", c => { c.gestaltOptions.allowMulticlassing = "yes"; /* Phase 13: on or off only */ }],
     ["multiclassing", c => { c.gestaltOptions = null; }],
     ["in their tracks", c => { c.multi = [{ cls: "Bard", lv: 1 }]; }],
     ["tracks", c => { c.classTracks.pop(); }],
