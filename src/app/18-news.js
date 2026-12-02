@@ -11,7 +11,8 @@ const NEWS = [
     "With the DM's permission (Sources tab), a Gestalt track can take a new class when levelling, as in the rules' §16.1: Fighter 5 + Rogue 1 / Warlock 6.",
     "Encounter weights follow the Gestalt rules by character level: ×1.25 at levels 1–4, up to ×2 at 17–20.",
     "DMs can write rulings for interactions the rules leave to them (Sources tab → Gestalt rules → My rulings); players see them on their Gestalt sheets.",
-    "Everyone signed in can build Gestalt characters. A character stays yours until you add it to the party; the campaign's Gestalt rules only apply to the party."
+    "Everyone signed in can build Gestalt characters. A character stays yours until you add it to the party; the campaign's Gestalt rules only apply to the party.",
+    "Gestalt Warlocks have the Eldritch Invocations section (✧ Invocations) to choose their invocations, as other Warlocks do."
   ] },
   { id: "2026-12-02-gestalt-villains", date: "2026-12-02", title: "Gestalt villains and boss phases", go: "monsters", items: [
     "The monster builder has a Gestalt villain card: pick two classes and a level, tick abilities such as Sneak Attack, Rage or Spellcasting, and add them to the stat block with numbers worked out for your monster. Its own actions stay as they are.",

@@ -382,7 +382,7 @@ function gestaltSheetHTML(c) {
   if (missing) return `<div class="card" data-gbmissing>${head}<p>This character uses the homebrew class ${esc(missing)}, which isn't on this device. Ask your DM to share it (Homebrew tab), then open the sheet again.</p></div>`;
   const tracks = gbTracks(c), b = c.gestaltBuild, v = gestaltView(c), sc = v.scores;
   const eq =tracks[c.gestaltOptions.startingEquipmentTrack === "B" ? 1 : 0].classId;
-  return `${gestaltJumpHTML(c)}<div class="card gb-sheet">
+  return `${gestaltJumpHTML(c, v)}<div class="card gb-sheet">
     ${gestaltHeaderHTML(c)}
     ${(() => { const R = window.Portal?.cloud ? gbPartyRules(c) : null, st = R && !pcIsDraft(c) ? GP.gestaltPending(R, c) : ""; return st ? `<p class="hint enc" data-gbpending>${st === "outside" ? "Outside this campaign's current Gestalt rules: waiting for your DM's approval." : "Waiting for your DM's approval."}</p>` : ""; })()}
     ${c.gestaltConvertedFrom && typeof c.gestaltConvertedFrom === "object" ? `<p class="hint" data-gbconverted>Converted from ${esc(String(c.gestaltConvertedFrom.name || "a character"))}${c.gestaltConvertedFrom.was ? ` (${esc(String(c.gestaltConvertedFrom.was))})` : ""}${c.gestaltConvertedFrom.file ? ", from a file" : ""}.</p>` : ""}
@@ -396,6 +396,7 @@ function gestaltSheetHTML(c) {
     ${gestaltGearHTML(c)}
     ${gestaltItemEffectsHTML(c)}
     ${gestaltFeaturesHTML(c, v)}
+    ${invocationsSecHTML(v)}
     ${gestaltStackingHTML(c, v)}
     ${gestaltSpellsHTML(c)}
     ${gestaltFeatsHTML(c, v)}

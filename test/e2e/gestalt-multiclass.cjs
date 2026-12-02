@@ -35,6 +35,16 @@ const server = http.createServer((req, res) => {
   const txt = s => p.evaluate(s => document.querySelector(s)?.textContent.replace(/\s+/g, " ") || "", s);
   check("the Fighter / Warlock 5 starts valid", await p.evaluate(() => GP.gestaltRecordError(PCS.roster[0]) === ""));
 
+  // owner, 2026-12-02: a Gestalt Warlock gets the Eldritch Invocations section and its jump link, as a Standard Warlock does
+  check("the Gestalt Warlock has an Eldritch Invocations section (5 at Warlock 5) and a ✧ Invocations jump link", await p.evaluate(() => /0 \/ 5/.test(document.querySelector("#rosterMain #sec-invocations .inv-count")?.textContent || "") && !!document.querySelector('#rosterMain .sheet-jump [data-jump="invocations"]')));
+  const inv = await p.evaluate(() => [...document.querySelectorAll('#rosterMain #sec-invocations select[data-choice="Eldritch Invocations"] option')].map(o => o.value).filter(Boolean));
+  await p.selectOption('#rosterMain #sec-invocations select[data-choice="Eldritch Invocations"]', inv.includes("sight") ? "sight" : inv[0]);
+  check("…picking one there saves it on the character and counts it", await p.evaluate(() => (PCS.roster[0].choices?.["Eldritch Invocations"] || []).length === 1 && /1 \/ 5/.test(document.querySelector("#rosterMain #sec-invocations .inv-count").textContent)), inv.join());
+  await p.click('#rosterMain #sec-invocations [data-choicerm^="Eldritch Invocations|"]');
+  check("…and ✕ removes it again", await p.evaluate(() => !(PCS.roster[0].choices?.["Eldritch Invocations"] || []).length));
+  check("…with Eldritch Blast prepared as a Warlock cantrip, Agonizing Blast is offered for it", await p.evaluate(() => { const r = JSON.parse(JSON.stringify(PCS.roster[0])); r.prepared = [{ n: "Eldritch Blast", l: 0, ed: "2024", cls: "Warlock" }]; return CHOICES["Eldritch Invocations"].opts(gestaltView(r)).some(o => o[0] === "agonizing:Eldritch Blast"); }));
+  check("a Gestalt character without a Warlock has no Invocations section", await p.evaluate(() => { const r = PCS.roster[0], o = JSON.parse(JSON.stringify(r)); o.id = "pc-nowl"; o.classTracks[1].classes[0] = { classId: "Rogue", level: 5, subclassId: gbSubclassId("Rogue", "Thief") }; return !/sec-invocations/.test(gestaltSheetHTML(o)); }));
+
   // 13.5: level up, Class A takes a level of Rogue (offline: no campaign, so multiclassing is open)
   await p.click("[data-gblvup]");
   const opts = await p.evaluate(() => [...document.querySelectorAll('[data-gblvadv="A"] option')].map(o => o.value));

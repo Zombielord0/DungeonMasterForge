@@ -27,7 +27,8 @@ function gestaltHeaderHTML(c) {
     <p class="hint" data-gbvarianttext>${esc(gbVariantName(c.gestaltVariant))}: ${esc(variantText)}</p>`;
 }
 const GB_JUMP = [["gbcombat", "❤ Combat"], ["gbatk", "🗡 Attacks"], ["gbturn", "⚔ Turn"], ["gbres", "⚡ Resources"], ["gbgear", "🎒 Gear"], ["features", "📜 Features"], ["spells", "✦ Spells"], ["gbfeats", "★ Feats"]];
-const gestaltJumpHTML = c => `<div class="sheet-jump" role="navigation" aria-label="Jump to part of the sheet">${GB_JUMP.filter(([k]) => k !== "spells" || gbHasSpells(c)).map(([k, l]) => `<a role="button" tabindex="0" data-jump="${k}">${l}</a>`).join("")}</div>`;
+/* v: the Gestalt view; a Warlock gets the Invocations link, as on a Standard sheet (owner, 2026-12-02) */
+const gestaltJumpHTML = (c, v) => `<div class="sheet-jump" role="navigation" aria-label="Jump to part of the sheet">${[...GB_JUMP.slice(0, 6), ...(v && hasInvocations(v) ? [["invocations", "✧ Invocations"]] : []), ...GB_JUMP.slice(6)].filter(([k]) => k !== "spells" || gbHasSpells(c)).map(([k, l]) => `<a role="button" tabindex="0" data-jump="${k}">${l}</a>`).join("")}</div>`;
 const gbHasSpells = c => { const { classes, slots } = gestaltCasting(c); return !!(classes.length || slots.pact || gbGrantedSpells(c).length); };
 
 /* ---- resources (7.7): shared pools, each class's own, species and feats ---- */
