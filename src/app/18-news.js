@@ -7,7 +7,9 @@ const NEWS = [
     "The Gestalt sheet shows both classes' features, spells and resources, keeps track of your turn, and levels both classes together.",
     "DMs choose on the Tracker's Sources tab whether the campaign allows Gestalt characters, which variants, whether new ones need approval, and which homebrew classes count. Encounter cards show the difficulty for a Gestalt party.",
     "Any character can now be saved as a file (⬇ Save as file) and imported again, and a 2024 character can be converted to Gestalt while the original is kept.",
-    "The Compendium has the Gestalt rules under Other rules."
+    "The Compendium has the Gestalt rules under Other rules.",
+    "With the DM's permission (Sources tab), a Gestalt track can take a new class when levelling, as in the rules' §16.1: Fighter 5 + Rogue 1 / Warlock 6.",
+    "Encounter weights follow the Gestalt rules by character level: ×1.25 at levels 1–4, up to ×2 at 17–20."
   ] },
   { id: "2026-12-01-dwarf-item-attunement", date: "2026-12-01", title: "Dwarven item attunement", go: "roster", items: [
     "The legacy Dwarven Thrower now requires a Dwarf character to attune. The 2014 Talismans of Pure Good and Ultimate Evil check the recorded alignment. Saved attunement clears when the character no longer qualifies.",
