@@ -105,6 +105,8 @@ for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"],
   if (name === "extra-spells") {
     const core = JSON.parse(read("data/spells.json"));
     const told = JSON.parse(read("data/reference-spell-text.json")).spells;
+    /* a "Name|book" summary must name a real book spell, so a typo can't hide (2026-12-01) */
+    for (const k of Object.keys(told)) if (k.includes("|")) { const [n, src] = k.split("|"); if (!bookReferences.some(r => r.kind === "Spell" && r.name === n && r.src === src)) throw new Error(`data/reference-spell-text.json: no book spell "${n}" in ${src}`); }
     data = appendReferenceSpells(data, core, spellGrants.legacySpells, bookReferences, told, sourceBooks).data;
     data = fillSrdSpellReferences(data, srdSpellLinks);
   }
@@ -112,7 +114,7 @@ for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"],
     data = applyRecoveredContent(name, data, approvedRecovery, bookReferences);
     if(name==="extra-monsters")data=annotateMonsterContent(data,null,sourceBooks);
   }
-  if (name === "extra-spells") data = appendExactSpellReferences(data, emittedCatalogs.spells, [], bookReferences, srdSpellLinks, sourceBooks).data;
+  if (name === "extra-spells") data = appendExactSpellReferences(data, emittedCatalogs.spells, [], bookReferences, srdSpellLinks, sourceBooks, JSON.parse(read("data/reference-spell-text.json")).spells).data;
   if (name === "extra-options") {
     data=recoverSubclassPointers(data);
     data=recoverOpenSubclasses(data);

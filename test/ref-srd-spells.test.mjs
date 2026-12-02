@@ -30,3 +30,21 @@ test("official 2014 school and casting-time corrections preserve source order an
  assert.deepEqual(out["2014"].map(x=>x.n),raw["2014"].map(x=>x.n));
  for(const [name,field,value] of [["Mass Cure Wounds","s","Evocation"],["Mass Heal","s","Evocation"],["Revivify","s","Necromancy"],["Plant Growth","t","1 action or 8 hours"]])assert.equal(out["2014"].find(x=>x.n===name&&!x.src)[field],value);
 });
+
+import {appendExactSpellReferences} from "../tools/recovered-content.mjs";
+test("every book spell shows a summary in our own words, not just its page (owner, 2026-12-01)",()=>{
+ const refs=read("book-references"),core=read("spells"),told=read("reference-spell-text").spells,books=read("extra-books").books;
+ const links=validateSrdSpellLinks(read("reference-srd-spells"),refs,core);
+ let out=appendReferenceSpells(read("extra-spells"),core,read("spell-grants").legacySpells,refs,told,books).data;
+ out=fillSrdSpellReferences(out,links);
+ /* the build passes its finished core list: corrected, with the legacy grant spells in 2014 */
+ const built=correctLegacySpellMetadata(core);built["2014"]=[...built["2014"],...read("spell-grants").legacySpells];
+ out=appendExactSpellReferences(out,built,[],refs,links,books,told).data;
+ const pageOnly=out.filter(x=>x.ref&&/not its rules text|Complete rules for this exact printing are not included/.test(x.d||"")).map(x=>x.n+" ("+x.src+")");
+ assert.deepEqual(pageOnly,[]);
+ /* a printing-specific summary ("Name|book") never attaches to another book's spell of the same name */
+ const ref={kind:"Spell",name:"Catapult",src:"xge",page:150,details:[["Level","1"]]};
+ const shell=appendExactSpellReferences([],{"2014":[],"2024":[]},[],[ref],[],books,{"Catapult":{d:"Deep Magic text"},"Catapult|xge":{d:"Flings a small object."}}).added[0];
+ assert.match(shell.d,/^Flings a small object\./);assert.equal(shell.referenceSummary,true);
+ assert.equal(appendExactSpellReferences([],{"2014":[],"2024":[]},[],[ref],[],books,{"Catapult":{d:"Deep Magic text"}}).added[0].referenceSummary,false);
+});
