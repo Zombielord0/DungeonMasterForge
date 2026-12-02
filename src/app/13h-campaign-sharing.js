@@ -101,7 +101,7 @@ function campaignGestaltHTML(c) {
     <fieldset><legend>Characters in this campaign</legend>${modes.map(([v, l]) => `<label class="check"><input type="radio" name="gmode" value="${v}" ${R.mode === v ? "checked" : ""}> ${l}</label>`).join("")}</fieldset>
     <fieldset><legend>Gestalt variants allowed</legend>${Object.keys(CharacterProgression.GESTALT_VARIANTS).map(v => `<label class="check"><input type="checkbox" name="gvariant" value="${v}" ${R.variants.includes(v) ? "checked" : ""}> ${esc(gbVariantName(v))}</label>`).join("")}</fieldset>
     <label class="check"><input type="checkbox" name="gapproval" ${R.approval ? "checked" : ""}> New Gestalt characters need my approval (I can also approve one outside these rules)</label>
-    <label class="check"><input type="checkbox" name="ggritty" ${R.gritty ? "checked" : ""}> Gritty resting: a Short Rest is 8 hours, a Long Rest 7 days</label>
+    <label class="check"><input type="checkbox" name="ggritty" ${R.gritty ? "checked" : ""}> Gritty resting: a Short Rest is 4 hours, a Long Rest 24 hours (PDF §13)</label>
     ${gbHomebrewRulesHTML(R)}
     ${gbEncWeightsHTML(c)}
     <button class="btn primary sm" type="submit">Save Gestalt rules</button>

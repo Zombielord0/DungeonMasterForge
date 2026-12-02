@@ -81,7 +81,6 @@ function gbHpChanged(c, before, after) {
 }
 
 /* ---- casting from the spell window: a slot from the casting class's pool, or Pact Magic (§8); one Concentration ---- */
-const GB_RITUAL_CLASSES = new Set(["Bard", "Cleric", "Druid", "Wizard"]);
 function gbCastOptions(c, cls, sp) {
   if (sp.l === 0) return [["cantrip", "Cantrip (no slot)"]];
   const R = gestaltResources(c), row = gbSlotRow(c, cls, R), pact = gbPactRow(c, R), out = [];
@@ -91,8 +90,8 @@ function gbCastOptions(c, cls, sp) {
   if (row) row.slots.forEach((n, i) => { const l = i + 1, id = `slot:${row.pool}:${l}`; if (n && l >= sp.l && gbSpent(c, id, n) < n) out.push([id, `${gbOrdinal(l)} slot${row.pool === "std" ? "" : ` (${row.pool})`} · ${n - gbSpent(c, id, n)} left`]); });
   if (pact && pact.level >= sp.l && gbSpent(c, "pact", pact.max) < pact.max) out.push(["pact", `Pact Magic slot (${gbOrdinal(pact.level)}) · ${pact.max - gbSpent(c, "pact", pact.max)} left`]);
   Object.entries(gbCreated(c)).forEach(([l, n]) => { if (n && +l >= sp.l) out.push([`created:${l}`, `Created ${gbOrdinal(+l)} slot (Font of Magic) · ${n} left`]); });
-  /* 2024 ritual casting: Bard, Cleric, Druid and Wizard (a Warlock needs Pact of the Tome: the DM's call) */
-  if (sp.ri && GB_RITUAL_CLASSES.has(cls)) out.push(["ritual", "As a ritual (no slot, 10 minutes longer)"]);
+  /* 2024 rules (SRD 5.2.1 glossary, Ritual): any class casts a prepared spell with the Ritual tag as a ritual */
+  if (sp.ri) out.push(["ritual", "As a ritual (no slot, 10 minutes longer)"]);
   return out;
 }
 const gbCreated = c => c.gestaltCreated && typeof c.gestaltCreated === "object" && !Array.isArray(c.gestaltCreated) ? Object.fromEntries(Object.entries(c.gestaltCreated).filter(([l, n]) => /^[1-5]$/.test(l) && Number.isInteger(n) && n > 0)) : {};

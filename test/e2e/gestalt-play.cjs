@@ -110,11 +110,11 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   u = await used();
   check("8.19 Magical Cunning brings back the one halved Pact slot, once", !u.pact && u["Warlock:magicalCunning"] === 1, JSON.stringify(u));
   check("…and shows as used until a Long Rest", /Used: back after a Long Rest/.test(await txt('[data-gbres="magicalCunning"]')));
-  // a ritual spell: a Sorcerer has no ritual casting (2024), so no ritual option
+  // a ritual spell: 2024 rules (SRD 5.2.1 glossary, Ritual): any class casts a prepared spell with the Ritual tag as a ritual
   await p.evaluate(() => { const c = rosterCur(); c.prepared = [{ n: "Detect Magic", ed: "2024", l: 1, cls: "Sorcerer" }]; renderRosterMain(); });
   await p.click("#rosterMain [data-gbspellref='Detect Magic']");
   await p.waitForSelector("#characterReference[open] [data-gbcastslot=Sorcerer]");
-  check("a Sorcerer can't cast Detect Magic as a ritual", !(await p.evaluate(() => [...document.querySelectorAll("#characterReference [data-gbcastslot=Sorcerer] option")].some(o => o.value === "ritual"))));
+  check("a Sorcerer casts a prepared Detect Magic as a ritual (2024: any class)", (await p.evaluate(() => [...document.querySelectorAll("#characterReference [data-gbcastslot=Sorcerer] option")].some(o => o.value === "ritual"))));
   await p.evaluate(() => document.querySelector("#characterReference").close());
   await click('[data-gbrest="short"]');
   await p.evaluate(() => { const c = rosterCur(); const u = { ...c.gestaltUsed }; delete u["Sorcerer:sorc"]; c.gestaltUsed = u; renderRosterMain(); });

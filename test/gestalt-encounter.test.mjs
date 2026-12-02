@@ -52,7 +52,7 @@ test("suggestions bring the encounter back to its Standard difficulty (11.8–11
 test("suggestions are capped and skip what's already enough", () => {
   const thr = encounterThresholds([gst(10, "heroic"), gst(10, "heroic"), gst(10, "heroic"), gst(10, "heroic")], THR);
   const s = encounterSuggestions({ target: "Deadly", thr, raw: 200, count: 1, each: 200, mult });
-  assert.equal(s.hpPct, 50); assert.equal(s.dmgPct, 25);
+  assert.equal(s.hpPct, 50); assert.equal(s.dmgPct, 20); /* PDF §12.2: damage up to 10–20% */
   assert.equal(encounterSuggestions({ target: "Easy", thr, raw: 50000, count: 1, each: 0, mult }), null);
   assert.equal(encounterSuggestions({ target: "Trivial", thr, raw: 10, count: 1, each: 10, mult }), null);
   assert.equal(encounterSuggestions({ target: "Hard", thr, raw: 0, count: 0, each: 0, mult }), null);

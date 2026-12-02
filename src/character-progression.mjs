@@ -739,7 +739,7 @@ export function attunementRequirementError(att, classes, isSpellcaster) {
 // Kept in the DM's Tracker campaign (c.gestaltRules), shared to players in the journal record, and checked by the campaign
 // API on every save. mode: "standard" (no Gestalt characters, the default), "mixed" (both), "gestalt" (Gestalt only).
 // variants: the Gestalt variants allowed. approval: new Gestalt characters wait for the DM. gritty: gritty resting (a Short
-// Rest of 8 hours, a Long Rest of 7 days). approved: character ids the DM has approved, which also overrides the rules.
+// Rest of 4 hours, a Long Rest of 24 hours: PDF §13). approved: character ids the DM has approved, which also overrides the rules.
 export const GESTALT_MODES = Object.freeze(["standard", "mixed", "gestalt"]);
 export function normalizeGestaltRules(value) {
   const v = isRecord(value) ? value : {};
@@ -818,7 +818,7 @@ export function gestaltRulesChanges(beforeValue, afterValue, names = {}) {
   if (a.mode !== b.mode) out.push(`Characters: ${label[b.mode]}`);
   if (a.variants.join() !== b.variants.join()) out.push(`Gestalt variants: ${b.variants.join(", ")}`);
   if (a.approval !== b.approval) out.push(b.approval ? "New Gestalt characters need the DM's approval" : "No approval needed for new Gestalt characters");
-  if (a.gritty !== b.gritty) out.push(b.gritty ? "Gritty resting: a Short Rest is 8 hours, a Long Rest 7 days" : "Normal resting");
+  if (a.gritty !== b.gritty) out.push(b.gritty ? "Gritty resting: a Short Rest is 4 hours, a Long Rest 24 hours" : "Normal resting");
   for (const k of b.classes.filter(x => !a.classes.includes(x))) out.push(`Gestalt class approved: ${k}`);
   for (const k of a.classes.filter(x => !b.classes.includes(x))) out.push(`Gestalt class no longer approved: ${k}`);
   if (a.legacy !== b.legacy) out.push(b.legacy ? "2014 subclasses allowed for Gestalt characters" : "No 2014 subclasses for Gestalt characters");
@@ -864,7 +864,7 @@ export function encounterRating(adjustedXP, thr) {
 // What brings an encounter back to the difficulty it has for a Standard party, against a Gestalt party (11.8–11.10).
 // target: "Easy" … "Deadly"; thr: the Gestalt-adjusted thresholds; raw: the monsters' XP; count: how many;
 // each: XP of one more of the main monster; mult: the DMG count multiplier (n → ×).
-// Hit points carry most of it (at most +50%); damage moves cautiously (at most +25%, half the shortfall), because
+// Hit points carry most of it (at most +50%); damage moves cautiously (at most +20%, PDF §12.2, half the shortfall), because
 // damage is what drops characters. Extra enemies: the fewest of the main monster that reach the target.
 export function encounterSuggestions({ target, thr, raw, count, each, mult }) {
   const key = String(target || "").toLowerCase();
@@ -877,7 +877,7 @@ export function encounterSuggestions({ target, thr, raw, count, each, mult }) {
   return {
     needed, adj, ratio,
     hpPct: Math.min(50, Math.ceil((ratio - 1) * 100 / 5) * 5),
-    dmgPct: Math.min(25, Math.ceil((ratio - 1) * 50 / 5) * 5),
+    dmgPct: Math.min(20, Math.ceil((ratio - 1) * 50 / 5) * 5),
     extra,
   };
 }

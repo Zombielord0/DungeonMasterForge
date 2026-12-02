@@ -42,6 +42,6 @@ test("10.13 characters made before the rules changed keep saving, but can't swit
 test("10.12 each rules change is one line, with names for approvals", () => {
   assert.deepEqual(gestaltRulesChanges(undefined, { mode: "mixed", variants: ["balanced"], approval: true, approved: ["g1"] }, { g1: "Brann" }),
     ["Characters: Standard and Gestalt characters", "Gestalt variants: balanced", "New Gestalt characters need the DM's approval", "Approved Brann"]);
-  assert.deepEqual(gestaltRulesChanges({ mode: "mixed", approved: ["g1"] }, { mode: "mixed", gritty: true }), ["Gritty resting: a Short Rest is 8 hours, a Long Rest 7 days", "Approval withdrawn: g1"]);
+  assert.deepEqual(gestaltRulesChanges({ mode: "mixed", approved: ["g1"] }, { mode: "mixed", gritty: true }), ["Gritty resting: a Short Rest is 4 hours, a Long Rest 24 hours", "Approval withdrawn: g1"]);
   assert.deepEqual(gestaltRulesChanges({ mode: "mixed" }, { mode: "mixed" }), []);
 });

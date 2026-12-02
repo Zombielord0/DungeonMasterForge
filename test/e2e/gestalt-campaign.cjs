@@ -150,7 +150,7 @@ const gestalt = (id, variant = "balanced") => ({
     await pl.bringToFront(); await pl.goto(URL + "#character"); await ready(pl);
     await pl.waitForFunction(() => Portal.gestaltRules?.()?.gritty === true, null, { timeout: 40000, polling: 1000 });
     await pl.evaluate(() => { RC.id = "g-bal"; pcShow("sheet"); renderRosterTab(); });
-    check("10.11 gritty resting: Short Rest (8 hours), Long Rest (7 days)", /Short Rest \(8 hours\)/.test(await pl.textContent('#rosterMain [data-gbrest="short"]')) && /Long Rest \(7 days\)/.test(await pl.textContent('#rosterMain [data-gbrest="long"]')));
+    check("10.11 gritty resting (PDF §13): Short Rest (4 hours), Long Rest (24 hours)", /Short Rest \(4 hours\)/.test(await pl.textContent('#rosterMain [data-gbrest="short"]')) && /Long Rest \(24 hours\)/.test(await pl.textContent('#rosterMain [data-gbrest="long"]')));
 
     // 10.14 the DM's backup carries the rules and their log
     const bk = await dm.evaluate(() => backupData()["dmforge.campaigns.v1"] || "");
