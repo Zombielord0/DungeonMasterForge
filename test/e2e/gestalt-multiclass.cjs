@@ -87,15 +87,32 @@ const server = http.createServer((req, res) => {
   c = await cur();
   check("…down to 5 the Rogue and its skill are gone, and the track has one class again", c.classTracks[0].classes.length === 1 && !c.gestaltBuild.mcSkills && !c.gestaltLevels && await p.evaluate(() => GP.gestaltRecordError(PCS.roster[0]) === ""), JSON.stringify(c.gestaltBuild.mcSkills));
 
+  // code review: both tracks take a new class at once (Rogue on A, Bard on B): one multiclass skill each, never the same skill
+  await p.click("[data-gblvup]");
+  await p.selectOption('[data-gblvadv="A"]', "Rogue");
+  await p.selectOption('[data-gblvadv="B"]', "Bard");
+  const two = await p.evaluate(() => [...document.querySelectorAll("[data-gblvmcskill]")].map(x => x.dataset.gblvmcskill));
+  check("both new classes ask for their own multiclass skill", two.join() === "Rogue,Bard", two.join());
+  await p.selectOption('[data-gblvmcskill="Rogue"]', "Stealth");
+  const bardOpts = await p.evaluate(() => [...document.querySelectorAll('[data-gblvmcskill="Bard"] option')].map(o => o.value));
+  check("…the Bard can't take the skill the Rogue just took", !bardOpts.includes("Stealth") && bardOpts.includes("History"), bardOpts.join());
+  await p.selectOption('[data-gblvmcskill="Bard"]', "History");
+  for (const s of ["Athletics", "Intimidation"]) await p.check(`[data-gblvexp="Rogue"][data-skill="${s}"]`);
+  await p.click("[data-gblvok]"); await p.waitForTimeout(100);
+  c = await cur();
+  check("…both skills are saved", JSON.stringify(c.gestaltBuild.mcSkills) === JSON.stringify([{ classId: "Rogue", skill: "Stealth" }, { classId: "Bard", skill: "History" }]) && c.characterLevel === 6, JSON.stringify(c.gestaltBuild.mcSkills));
+  await p.click("[data-gblvdown]"); await p.click("#modalYes"); await p.waitForTimeout(100);
+
   // 13.1 a player in a shared campaign: only when the DM allows it
   const P = await p.evaluate(() => {
     const real = window.Portal, out = {}, r = PCS.roster[0];
     const as = rules => { window.Portal = { cloud: true, isDM: () => false, gestaltRules: () => rules }; };
     as({ mode: "mixed" }); GL.id = r.id; out.off = gestaltLevelSummaryHTML(r);
+    as({ mode: "mixed", approval: true }); out.appr = gestaltLevelSummaryHTML(r);
     as({ mode: "mixed", multiclass: true }); out.on = gestaltLevelSummaryHTML(r);
-    GL.id = null; window.Portal = real; return { off: /A new class/.test(out.off), offHint: /needs your DM's permission/.test(out.off), on: /A new class/.test(out.on) };
+    GL.id = null; window.Portal = real; return { off: /A new class/.test(out.off), offHint: /needs your DM's permission/.test(out.off), on: /A new class/.test(out.on), appr: /A new class/.test(out.appr) };
   });
-  check("13.1 a player isn't offered a new class unless the DM allows multiclassing", !P.off && P.offHint && P.on, JSON.stringify(P));
+  check("13.1 a player isn't offered a new class unless the DM allows multiclassing", !P.off && P.offHint && P.on && !P.appr, JSON.stringify(P));
   const cid = await p.evaluate(() => { const k = blankCampaign("Tracks"); Store.save(k); activeId = k.id; subTab = "sources"; location.hash = "#tracker"; renderTracker(); return k.id; });
   await p.waitForSelector("#campaignGestalt input[name=gmulticlass]");
   await p.check("#campaignGestalt input[name=gmulticlass]");

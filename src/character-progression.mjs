@@ -84,7 +84,7 @@ export const gestaltClassDef = cls => defOf(cls);
 function gestaltClassesError(character) {
   const defs = character.gestaltClasses, extra = character.classTracks.flatMap(t => t.classes.map(e => e.classId)).filter(k => !coreClasses.has(k));
   if (defs === undefined) return extra.length ? `Add ${extra[0]}'s Gestalt rules.` : "";
-  if (!isRecord(defs) || Object.keys(defs).length > 2) return "Homebrew class rules are malformed.";
+  if (!isRecord(defs) || Object.keys(defs).length > 2 * MAX_TRACK_CLASSES) return "Homebrew class rules are malformed.";
   for (const [k, v] of Object.entries(defs)) { if (!extra.includes(k)) return "Homebrew class rules must belong to a track."; const e = classDefError(k, v); if (e) return e; }
   for (const k of extra) if (!Object.hasOwn(defs, k)) return `Add ${k}'s Gestalt rules.`;
   return "";
@@ -595,6 +595,8 @@ function levelTo(character, level, opts) {
         if (c.classTracks.some(t => t.classes.some(e => e.classId === want))) return { error: `${want} is already on the other track.` };
         entry = { classId: want, level: 0 }; track.classes.push(entry);
         c.gestaltOptions = { ...(c.gestaltOptions || {}), allowMulticlassing: true };
+        /* a homebrew class brings a copy of its rules (Phase 12), as the builder's classes do (code review) */
+        if (!coreClasses.has(want)) c.gestaltClasses = { ...(isRecord(c.gestaltClasses) ? c.gestaltClasses : {}), [want]: structuredClone(defOf(want)) };
       }
       entry.level += 1; next[track.id] = want;
       if (entry.level >= 3 && !entry.subclassId) {
@@ -610,7 +612,10 @@ function levelTo(character, level, opts) {
       const entry = track.classes.find(e => e.classId === last[track.id]);
       entry.level -= 1;
       if (entry.level < 3) delete entry.subclassId;
-      if (entry.level === 0) track.classes = track.classes.filter(e => e !== entry);
+      if (entry.level === 0) {
+        track.classes = track.classes.filter(e => e !== entry);
+        if (isRecord(c.gestaltClasses) && Object.hasOwn(c.gestaltClasses, entry.classId)) { delete c.gestaltClasses[entry.classId]; if (!Object.keys(c.gestaltClasses).length) delete c.gestaltClasses; }
+      }
     }
   }
   if (c.classTracks.some(t => t.classes.length > 1)) c.gestaltLevels = hist; else delete c.gestaltLevels;

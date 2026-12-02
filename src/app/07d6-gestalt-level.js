@@ -3,11 +3,12 @@
    level no longer allows. The record change is GP.gestaltLevelTo (shared with the API's rules); this file adds the
    choices it needs (subclasses at 3, a rolled Hit Die, new Expertise), keeps current hit points' damage, and the sheet UI.
    Experience uses the Tracker's XP_LEVELS and xpNext, by the one character level. */
-const GL = { id: null, subs: {}, roll: null, exp: {}, adv: {}, mcSkill: "" };  /* the open level-up summary; adv: the class each track advances (§16.1) */
+const GL = { id: null, subs: {}, roll: null, exp: {}, adv: {}, mcSkill: {} };  /* the open level-up summary; adv: the class each track advances (§16.1) */
 /* the class that gained the last level on each track: the default for the next one */
 const gbLastAdvance = c => { const h = GP.gestaltLevelHistory(c); return h[h.length - 1]; };
-/* Phase 13: may this character take a new class on a track? Offline and for the DM, yes; a player only when the campaign allows it (or approval decides) */
-const gbMulticlassAllowed = () => { const R = gbCampaignRules(); return !R || R.multiclass || R.approval; };
+/* Phase 13: may this character take a new class on a track? Offline and for the DM, yes; a player only when the campaign
+   allows it (approval doesn't: the server lets a character outside the rules wait only when it's first made, security review) */
+const gbMulticlassAllowed = () => { const R = gbCampaignRules(); return !R || R.multiclass; };
 /* classes a track could add: not already on the character */
 const gbNewClassChoices = c => gbClassChoices().filter(k => !gbTracks(c).some(t => t.classId === k));
 const gbNum = v => v < 0 ? "−" + Math.abs(v) : String(v);
@@ -28,10 +29,14 @@ function gbLevelPreview(c) {
   const rolled = c.gestaltBuild.hp?.method === "rolled", needRoll = rolled && !GL.roll;
   const res = GP.gestaltLevelTo(c, L, { advance: adv, subclassIds: subs, hpRoll: rolled ? (GL.roll || GP.fixedHitPoints(die)) : undefined });
   /* a Bard, Ranger or Rogue added now gives one skill from its list (2024 multiclassing) */
-  const added = ["A", "B"].map(id => adv[id]).find(k => !gbTracks(c).some(t => t.classId === k));
-  const mcSkill = added && GP.GESTALT_MULTICLASS_SKILL.includes(added) ? added : "";
-  return { ...res, missing, needRoll, die, L, adv, added, mcSkill };
+  const addedAll = ["A", "B"].map(id => adv[id]).filter(k => !gbTracks(c).some(t => t.classId === k)), added = addedAll[0];
+  /* one skill for each such class, when both tracks add one (code review) */
+  const mcSkills = addedAll.filter(k => GP.GESTALT_MULTICLASS_SKILL.includes(k));
+  return { ...res, missing, needRoll, die, L, adv, added, mcSkills };
 }
+/* a new class's skill choices: its list, minus skills the character has or the other new class took */
+const gbMcSkillOptions = (c, P, k) => classData("2024", k).skills[0].filter(s => !gestaltStats(c).skills.some(x => x.s === s && x.p) && !P.mcSkills.some(o => o !== k && GL.mcSkill[o] === s));
+const gbMcSkillsOK = (c, P) => P.mcSkills.every(k => { const o = gbMcSkillOptions(c, P, k); return !o.length || o.includes(GL.mcSkill[k]); });
 const gbSubclassIdFor = (cls, name) => { const e = gbSubclassChoices(cls).find(([n]) => n === name); return e ? ["2024", e[3] || (e[2] ? "homebrew" : "phb-2024"), cls, name].join("|") : ""; };
 /* new Expertise each class gets at the next level, and the skills it may go on */
 function gbNewExpertise(c, n) {
@@ -59,9 +64,9 @@ function gestaltLevelSummaryHTML(c) {
   /* §16.1: which class gains this level on each track; a new class only when multiclassing is allowed */
   const canAdd = gbMulticlassAllowed(), newOnes = canAdd ? gbNewClassChoices(c) : [];
   const advSel = ["A", "B"].map(id => { const mine = gbTracks(c).filter(t => t.id === id); return `<label class="lbl" style="margin:0">Class ${id} gains a level in<select data-gblvadv="${id}">${mine.map(t => `<option value="${esc(t.classId)}" ${P.adv[id] === t.classId ? "selected" : ""}>${esc(t.classId)} ${t.level} → ${t.level + 1}</option>`).join("")}${newOnes.length ? `<optgroup label="A new class (multiclass, §16.1)">${newOnes.filter(k => k !== P.adv[id === "A" ? "B" : "A"] || k === P.adv[id]).map(k => `<option value="${esc(k)}" ${P.adv[id] === k ? "selected" : ""}>${esc(k)} 1 (needs ${esc(mcPrereqText(k))})</option>`).join("")}</optgroup>` : ""}</select></label>`; }).join("");
-  const mcOpts = P.mcSkill ? classData("2024", P.mcSkill).skills[0].filter(s => !gestaltStats(c).skills.some(x => x.s === s && x.p)) : [];
-  const mcHTML = P.mcSkill ? `<label class="lbl" style="margin:0">${esc(P.mcSkill)} multiclass skill<select data-gblvmcskill><option value="">Choose…</option>${mcOpts.map(s => `<option ${GL.mcSkill === s ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></label>` : "";
-  const ready = !P.missing.length && !P.needRoll && expOK && (!P.mcSkill || !mcOpts.length || mcOpts.includes(GL.mcSkill));
+  const mcOK = gbMcSkillsOK(c, P), mcHTML = P.mcSkills.map(k => { const opts = gbMcSkillOptions(c, P, k);
+    return `<label class="lbl" style="margin:0">${esc(k)} multiclass skill<select data-gblvmcskill="${esc(k)}"><option value="">Choose…</option>${opts.map(s => `<option ${GL.mcSkill[k] === s ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></label>`; }).join("");
+  const ready = !P.missing.length && !P.needRoll && expOK && mcOK;
   return `<div class="card gb-levelup" data-gblevelup>
     <h3 class="gb-group" style="margin-top:0">Level ${L}: ${["A", "B"].map(id => gbTracks(n).filter(t => t.id === id).map(t => `${esc(t.classId)} ${t.level}`).join(" + ")).join(" / ")}</h3>
     <div class="row" style="flex-wrap:wrap;gap:8px" data-gblvadvrow>${advSel}${mcHTML}</div>
@@ -112,7 +117,7 @@ function gbApplyLevel(c, next) {
   main.addEventListener("click", async e => {
     const c = rosterCur(); if (!CharacterProgression.isGestalt(c) || !c.gestaltBuild || GP.gestaltRecordError(c)) return;
     const t = e.target;
-    if (t.closest("[data-gblvup]")) { Object.assign(GL, { id: c.id, subs: {}, roll: null, exp: {}, adv: {}, mcSkill: "" }); renderRosterMain(); $("[data-gblevelup]", main)?.scrollIntoView({ block: "nearest" }); return; }
+    if (t.closest("[data-gblvup]")) { Object.assign(GL, { id: c.id, subs: {}, roll: null, exp: {}, adv: {}, mcSkill: {} }); renderRosterMain(); $("[data-gblevelup]", main)?.scrollIntoView({ block: "nearest" }); return; }
     if (t.closest("[data-gblvcancel]")) { GL.id = null; renderRosterMain(); return; }
     if (t.closest("[data-gblvroll]")) { if (GL.roll) return; const P = gbLevelPreview(c); GL.roll = 1 + Math.floor(Math.random() * P.die); renderRosterMain(); return; }
     if (t.closest("[data-gblvok]")) {
@@ -121,7 +126,9 @@ function gbApplyLevel(c, next) {
       if (!exp.every(x => (GL.exp[x.cls] || []).length === Math.min(x.n, x.options.length))) return;
       const next = P.character;
       next.gestaltBuild.expertise = [...(next.gestaltBuild.expertise || []), ...exp.flatMap(x => (GL.exp[x.cls] || []).map(skill => ({ skill, classId: x.cls })))];
-      if (P.mcSkill && GL.mcSkill) next.gestaltBuild.mcSkills = [...(next.gestaltBuild.mcSkills || []), { classId: P.mcSkill, skill: GL.mcSkill }];
+      if (!gbMcSkillsOK(c, P)) return;
+      const picks = P.mcSkills.filter(k => GL.mcSkill[k]).map(k => ({ classId: k, skill: GL.mcSkill[k] }));
+      if (picks.length) next.gestaltBuild.mcSkills = [...(next.gestaltBuild.mcSkills || []), ...picks];
       const err = GP.gestaltRecordError(next); if (err) { toast(err); return; }
       GL.id = null; gbApplyLevel(c, next); toast(`${c.name} is now level ${c.characterLevel}`);
       return;
@@ -152,8 +159,8 @@ function gbApplyLevel(c, next) {
     const t = e.target, c = rosterCur(); if (!CharacterProgression.isGestalt(c) || !c.gestaltBuild) return;
     if (t.matches("[data-gbxp]")) { c.xp = Math.max(0, parseInt(t.value) || 0); pcPersist(); renderRosterMain(); return; }
     if (t.dataset.gblvsub) { GL.subs[t.dataset.gblvsub] = t.value; renderRosterMain(); return; }
-    if (t.dataset.gblvadv) { GL.adv[t.dataset.gblvadv] = t.value; GL.subs = {}; GL.roll = null; GL.exp = {}; GL.mcSkill = ""; renderRosterMain(); return; }
-    if (t.matches("[data-gblvmcskill]")) { GL.mcSkill = t.value; renderRosterMain(); return; }
+    if (t.dataset.gblvadv) { GL.adv[t.dataset.gblvadv] = t.value; GL.subs = {}; GL.roll = null; GL.exp = {}; GL.mcSkill = {}; renderRosterMain(); return; }
+    if (t.matches("[data-gblvmcskill]")) { GL.mcSkill[t.dataset.gblvmcskill] = t.value; renderRosterMain(); return; }
     if (t.dataset.gblvexp) {
       const cls = t.dataset.gblvexp, x = gbNewExpertise(c, gbLevelPreview(c).character).find(y => y.cls === cls), mine = [...(GL.exp[cls] || [])];
       if (!x) return;

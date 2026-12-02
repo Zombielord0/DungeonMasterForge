@@ -26,7 +26,7 @@ function gbRegisterDefs(c) {
   GP.registerClassDefs({ ...own, ...rec });
 }
 /* a track class this device has no data for (a homebrew class not shared here), or "" */
-const gbMissingClass = c => (Array.isArray(c?.classTracks) ? c.classTracks : []).map(t => t?.classes?.[0]?.classId).find(k => k && !CLASS_DATA[k]) || "";
+const gbMissingClass = c => (Array.isArray(c?.classTracks) ? c.classTracks : []).flatMap(t => Array.isArray(t?.classes) ? t.classes : []).map(e => e?.classId).find(k => k && !CLASS_DATA[k]) || "";
 /* homebrew classes the builder offers: allowed by the campaign's sources and, for a player in a shared campaign, approved */
 function gbHomebrewChoices() {
   const R = gbCampaignRules();

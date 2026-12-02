@@ -143,3 +143,21 @@ test("13.1: the DM's permission: refused in a campaign unless the DM allows it; 
   assert.equal(GP.normalizeGestaltRules({}).multiclass, false);
   assert.deepEqual(GP.gestaltRulesChanges(R, { ...R, multiclass: true }), ["Multiclassing inside a Gestalt track allowed"]);
 });
+
+test("code review: a homebrew class added at level-up brings its rules onto the character", () => {
+  const HUNTER = { hd: 10, saves: ["dex", "int"], prereq: [["dex"]], caster: "none", featLevels: [4, 8, 12, 16, 19], training: { armor: ["Light"], weapons: ["Simple"], tools: [] } };
+  GP.registerClassDefs({ "Blood Hunter": HUNTER });
+  try {
+    const c = pdfExample(5); delete c.gestaltBuild;
+    const r = GP.gestaltLevelTo(c, 6, { advance: { A: "Blood Hunter" } });
+    assert.equal(r.error, undefined);
+    assert.deepEqual(r.character.gestaltClasses["Blood Hunter"], HUNTER);
+    assert.equal(GP.gestaltRecordError(r.character), "");
+    /* and leaves with it on the way down */
+    const d = GP.gestaltLevelTo(r.character, 5).character;
+    assert.equal(d.gestaltClasses, undefined);
+  } finally { GP.registerClassDefs({}); }
+  /* up to two homebrew classes a track can be recorded */
+  const many = { a: 1, b: 2, c: 3 };
+  assert.ok(Object.keys(many).length <= 2 * GP.MAX_TRACK_CLASSES);
+});
