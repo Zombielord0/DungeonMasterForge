@@ -40,6 +40,7 @@
     "test:gestalt-transfer": "node tools/build.mjs --quiet && node test/e2e/gestalt-transfer.cjs",
     "test:gestalt-matrix": "node tools/build.mjs --quiet && node test/e2e/gestalt-matrix.cjs",
     "test:gestalt-multiclass": "node tools/build.mjs --quiet && node test/e2e/gestalt-multiclass.cjs",
+    "test:gestalt-npc": "node tools/build.mjs --quiet && node test/e2e/gestalt-npc.cjs",
     "test:tokens": "node tools/build.mjs --quiet && node test/e2e/tokens.cjs",
     "test:npcpic": "node tools/build.mjs --quiet && node test/e2e/npc-pictures.cjs",
     "test:hbspell": "node tools/build.mjs --quiet && node test/e2e/homebrew-spells.cjs",

@@ -49,7 +49,7 @@ The trial merge flagged `netlify/lib/api.mjs`, `src/portal.js` and the encounter
 The owner chose on 2026-12-01 to finish Phases 12, 15, 16 and 17 for the first release. These wait for a second release, marked **Deferred** in their own rows:
 
 - Phase 13 (optional multiclassing inside a track): done 2026-12-02.
-- Phase 14 (Gestalt NPCs and villains), all 10 tasks.
+- Phase 14 (Gestalt NPCs and villains): done 2026-12-02.
 - 4.22 (a DM ruling record for unsupported interactions). The sheet already tells players the DM decides these.
 
 ## Phase 1 — Core rules engine and data structure
@@ -347,16 +347,16 @@ The Forge form in `src/index.html` uses `src/app/07e-generator.js` for quick cre
 
 | Task | Work | Status | Evidence or blocker |
 |---|---|---|---|
-| 14.1 | Add an optional Gestalt NPC template. | Deferred | Deployment phase 2 |
-| 14.2 | Allow selection of two class inspirations. | Deferred | Deployment phase 2 |
-| 14.3 | Import selected class abilities into the monster builder. | Deferred | Deployment phase 2 |
-| 14.4 | Preserve monster-specific actions and reactions. | Deferred | Deployment phase 2 |
-| 14.5 | Support independent or shared resource pools. | Deferred | Deployment phase 2 |
-| 14.6 | Calculate CR from final combat statistics. | Deferred | Deployment phase 2 |
-| 14.7 | Integrate legendary and lair actions. | Deferred | Deployment phase 2 |
-| 14.8 | Support multi-phase bosses. | Deferred | Deployment phase 2 |
-| 14.9 | Integrate the Run It encounter interface. | Deferred | Deployment phase 2 |
-| 14.10 | Support NPC and monster export. | Deferred | Deployment phase 2 |
+| 14.1 | Add an optional Gestalt NPC template. | Verified | The monster builder's Gestalt villain card, off by default (`src/app/10c-gestalt-npc.js`, `MB.f.gestalt`); §15's three example villains start it; `npm run test:gestalt-npc` |
+| 14.2 | Allow selection of two class inspirations. | Verified | Class A and Class B (the 12 SRD classes, never the same one twice) and a class level 1–20; `npm run test:gestalt-npc` |
+| 14.3 | Import selected class abilities into the monster builder. | Verified | Ticked abilities go into Traits, Actions, Bonus actions, Reactions, Legendary and Lair actions, worked out from the creature's scores and proficiency bonus (DC 8 + PB + modifier); Extra Attack and Evasion once (§4.2); `npm run test:gestalt-npc` |
+| 14.4 | Preserve monster-specific actions and reactions. | Verified | Only entries the card made (`gx`) change: unticked ones go, untouched ones get fresh numbers, edited ones keep the DM's words; turning the card off removes only its own; `npm run test:gestalt-npc` |
+| 14.5 | Support independent or shared resource pools. | Verified | Each ability its own uses (n/Day), or one Gestalt Reserve the size of the larger class's total (as Channel Divinity, §4.6); Legendary Resistance stays 3/Day; `npm run test:gestalt-npc` |
+| 14.6 | Calculate CR from final combat statistics. | Verified | The recommended CR counts each added ability's extra damage a round (`gxExtra` in `crOffense`: Sneak Attack, Rage, Smite, Hunter's Mark, Flurry, more Eldritch Blast beams) and Multiattack; `npm run test:gestalt-npc` |
+| 14.7 | Integrate legendary and lair actions. | Verified | Each class offers a legendary and a lair action, plus Legendary Resistance; Run It's Boss & lair kit takes them as for any monster; `npm run test:gestalt-npc` |
+| 14.8 | Support multi-phase bosses. | Verified | Boss phases in the builder (name, hit points, rules), shown on the stat block; Add a second phase sets the other class's phase at half hit points; `npm run test:gestalt-npc` |
+| 14.9 | Integrate the Run It encounter interface. | Verified | `bossSeed` gives the encounter's kit the monster's phases (unless its boss kit has its own); they open as its hit points fall; `npm run test:gestalt-npc` |
+| 14.10 | Support NPC and monster export. | Verified | ⬇ Save as file and Open a monster file (`monFileMake`, `monFileRead`: a new id, every field checked and clamped, the boss kit through `bossConfig`); Copy stat block and campaign files as before; `npm run test:gestalt-npc` |
 
 ## Phase 15 — Character import, export and existing character conversion
 

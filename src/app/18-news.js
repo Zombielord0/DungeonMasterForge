@@ -11,6 +11,12 @@ const NEWS = [
     "With the DM's permission (Sources tab), a Gestalt track can take a new class when levelling, as in the rules' §16.1: Fighter 5 + Rogue 1 / Warlock 6.",
     "Encounter weights follow the Gestalt rules by character level: ×1.25 at levels 1–4, up to ×2 at 17–20."
   ] },
+  { id: "2026-12-02-gestalt-villains", date: "2026-12-02", title: "Gestalt villains and boss phases", go: "monsters", items: [
+    "The monster builder has a Gestalt villain card: pick two classes and a level, tick abilities such as Sneak Attack, Rage or Spellcasting, and add them to the stat block with numbers worked out for your monster. Its own actions stay as they are.",
+    "The recommended CR counts the damage those abilities add. Each class also offers a legendary and a lair action.",
+    "Boss phases: give a monster phases that open in Run It as its hit points fall, or add a second phase for the other class at half hit points.",
+    "⬇ Save as file and Open a monster file move one monster between devices or DMs."
+  ] },
   { id: "2026-12-01-dwarf-item-attunement", date: "2026-12-01", title: "Dwarven item attunement", go: "roster", items: [
     "The legacy Dwarven Thrower now requires a Dwarf character to attune. The 2014 Talismans of Pure Good and Ultimate Evil check the recorded alignment. Saved attunement clears when the character no longer qualifies.",
     "The incomplete legacy Whelm summary remains available as a reference while its full rules are reviewed."] },

@@ -859,6 +859,8 @@ details.brief>div{background:var(--parch);color:var(--ink-d);border-radius:3px 6
 .mb-li{display:grid;grid-template-columns:1fr auto;gap:6px;padding:8px 0;border-top:1px solid rgba(0,0,0,.45)}
 .mb-li textarea{grid-column:1/-1;min-height:60px}
 .mb-li .mb-tools{display:flex;gap:4px}
+.mb-li .mb-phase-hp{grid-column:1/-1;display:flex;gap:8px;align-items:center;margin:0}
+.mb-li .mb-phase-hp input{max-width:120px}
 .mb-atk{margin-bottom:6px}.mb-atk summary{cursor:pointer;color:var(--gold2)}
 #mbPreview .mb-desc{font-style:italic}
 .mb-libitem{display:flex;gap:6px;align-items:center;margin-bottom:6px}.mb-libitem .camp-item{margin:0;flex:1}

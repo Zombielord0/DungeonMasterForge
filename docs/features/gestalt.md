@@ -1,6 +1,6 @@
 # Gestalt characters
 
-Gestalt is a house-rules option (2024 rules only): a character advances in two classes at once, Class A and Class B, with one character level. The rules source is the owner's `Gestalt_Campaign_Rules_2024.pdf`. The full specification and decisions are in `docs/gestalt/design.md`, and every task with its evidence is in `docs/gestalt/progress.md`. Phase 13 (multiclassing inside a track, with the DM's permission) is done; Phase 14 (Gestalt NPCs) and 4.22 are Deployment phase 2.
+Gestalt is a house-rules option (2024 rules only): a character advances in two classes at once, Class A and Class B, with one character level. The rules source is the owner's `Gestalt_Campaign_Rules_2024.pdf`. The full specification and decisions are in `docs/gestalt/design.md`, and every task with its evidence is in `docs/gestalt/progress.md`. Phase 13 (multiclassing inside a track, with the DM's permission) and Phase 14 (Gestalt villains in the monster builder) are done; 4.22 is Deployment phase 2.
 
 ## For players and DMs
 
@@ -10,6 +10,7 @@ Gestalt is a house-rules option (2024 rules only): a character advances in two c
 - **Campaigns (DM, Tracker → Sources → Gestalt rules):** which characters are allowed (Standard, both, Gestalt only), which variants, approval for new Gestalt characters, gritty resting, encounter weights, homebrew classes allowed as Gestalt classes, and whether 2014 subclasses are allowed. The server checks players' characters against these on every save.
 - **Encounters:** cards show the rating for the actual party (a Gestalt character counts as ×1.25 to ×2 by its level, from the PDF's §12) beside the Standard rating, with suggestions. XP awards don't change.
 - **Files:** ⬇ Save as file on any sheet; Import character reads it back (with its homebrew). A 2024 file from another app with two classes at the same level can be imported as Gestalt. ⇄ Convert to Gestalt on a Standard 2024 sheet makes a Gestalt version; the original stays.
+- **Villains (DM):** Monsters → Build → Gestalt villain: two classes and a level, tick class abilities and Add to the stat block. The monster's own actions stay; Boss phases open in Run It as its hit points fall. ⬇ Save as file / Open a monster file move one monster between devices.
 - **Rules reference:** Compendium → Other rules → "Gestalt …" entries.
 
 ## For developers
@@ -21,6 +22,7 @@ Gestalt is a house-rules option (2024 rules only): a character advances in two c
 | `src/app/07d2`–`07dc` | Stats, features, stacking, spells, levelling, sheet, play, turn, fight window, gear, encounters. |
 | `src/app/07dd-gestalt-homebrew.js` | Homebrew classes in tracks, the DM's approval list, the Compendium entries. |
 | `src/app/16a-character-file.js` | Character files, Import as Gestalt, Convert to Gestalt. |
+| `src/app/10c-gestalt-npc.js` | Gestalt villains in the monster builder (`GN_ABILITIES`, `gnApply`), boss phases, monster files (`monFileMake`, `monFileRead`). |
 | `netlify/lib/api.mjs` | Saves run `gestaltRecordError`, `gestaltCampaignError` and `gestaltHomebrewError`; the journal carries `gestaltRules` and the server-written `gestaltLog`. |
 
 The record: `ruleset: "gestalt"`, `rulesVersion: 1`, `gestaltVariant`, `characterLevel`, `classTracks` (A and B, one class each, subclass ids `2024|source|Class|Name`), `gestaltBuild` (abilities, saves, skills, hp, feats, expertise, AC base), `gestaltOptions`, optional `gestaltClasses` (homebrew class rules) and `gestaltConvertedFrom`, and play state (`gestaltUsed`, `conc`, `hpCur`, `hpTemp`, `gestaltTurn`, `gestaltRage`, `gbItemSpent`, `gestaltCreated`).
@@ -30,4 +32,4 @@ The record: `ruleset: "gestalt"`, `rulesVersion: 1`, `gestaltVariant`, `characte
 - A Gestalt character's ruleset can't change in place (the API refuses it); conversion makes a new character.
 - Anything new on the record needs a check in `gestaltPlayError` (or the build check), because the server refuses records it can't validate and other players see them.
 
-**Checks:** `npm run test:gestalt-…` (foundation, builder, stats, features, stacking, spells, level, sheet, play, turn, fight, gear, campaign, encounter, data, homebrew, transfer, matrix) and the `test/gestalt-*.test.mjs` unit tests in `npm test`.
+**Checks:** `npm run test:gestalt-…` (foundation, builder, stats, features, stacking, spells, level, sheet, play, turn, fight, gear, campaign, encounter, data, homebrew, transfer, matrix, multiclass, npc) and the `test/gestalt-*.test.mjs` unit tests in `npm test`.
