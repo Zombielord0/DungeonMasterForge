@@ -8,9 +8,9 @@ const GL = { id: null, subs: {}, roll: null, exp: {}, adv: {}, mcSkill: {} };  /
 const gbLastAdvance = c => { const h = GP.gestaltLevelHistory(c); return h[h.length - 1]; };
 /* Phase 13: may this character take a new class on a track? Offline and for the DM, yes; a player only when the campaign
    allows it (approval doesn't: the server lets a character outside the rules wait only when it's first made, security review) */
-const gbMulticlassAllowed = () => { const R = gbCampaignRules(); return !R || R.multiclass; };
+const gbMulticlassAllowed = c => { const R = gbPartyRules(c); return !R || R.multiclass; };
 /* classes a track could add: not already on the character */
-const gbNewClassChoices = c => gbClassChoices().filter(k => !gbTracks(c).some(t => t.classId === k));
+const gbNewClassChoices = c => gbClassChoices(c).filter(k => !gbTracks(c).some(t => t.classId === k));
 const gbNum = v => v < 0 ? "−" + Math.abs(v) : String(v);
 
 /* the record one level up with the choices made so far; placeholders stand in for missing ones so the summary can show
@@ -23,8 +23,8 @@ function gbLevelPreview(c) {
   for (const id of ["A", "B"]) {
     const cls = adv[id], t = gbTracks(c).find(x => x.classId === cls), lv = (t ? t.level : 0) + 1;
     if (lv < 3 || t?.subclassId) continue;
-    const sid = GL.subs[id] && gbSubclassIdFor(cls, GL.subs[id]);
-    if (sid) subs[id] = sid; else { missing.push(cls); const first = gbSubclassChoices(cls)[0]; subs[id] = first ? gbSubclassIdFor(cls, first[0]) : `2024|phb-2024|${cls}|?`; }
+    const sid = GL.subs[id] && gbSubclassIdFor(cls, GL.subs[id], c);
+    if (sid) subs[id] = sid; else { missing.push(cls); const first = gbSubclassChoices(cls, c)[0]; subs[id] = first ? gbSubclassIdFor(cls, first[0], c) : `2024|phb-2024|${cls}|?`; }
   }
   const rolled = c.gestaltBuild.hp?.method === "rolled", needRoll = rolled && !GL.roll;
   const res = GP.gestaltLevelTo(c, L, { advance: adv, subclassIds: subs, hpRoll: rolled ? (GL.roll || GP.fixedHitPoints(die)) : undefined });
@@ -37,7 +37,7 @@ function gbLevelPreview(c) {
 /* a new class's skill choices: its list, minus skills the character has or the other new class took */
 const gbMcSkillOptions = (c, P, k) => classData("2024", k).skills[0].filter(s => !gestaltStats(c).skills.some(x => x.s === s && x.p) && !P.mcSkills.some(o => o !== k && GL.mcSkill[o] === s));
 const gbMcSkillsOK = (c, P) => P.mcSkills.every(k => { const o = gbMcSkillOptions(c, P, k); return !o.length || o.includes(GL.mcSkill[k]); });
-const gbSubclassIdFor = (cls, name) => { const e = gbSubclassChoices(cls).find(([n]) => n === name); return e ? ["2024", e[3] || (e[2] ? "homebrew" : "phb-2024"), cls, name].join("|") : ""; };
+const gbSubclassIdFor = (cls, name, c) => { const e = gbSubclassChoices(cls, c).find(([n]) => n === name); return e ? ["2024", e[3] || (e[2] ? "homebrew" : "phb-2024"), cls, name].join("|") : ""; };
 /* new Expertise each class gets at the next level, and the skills it may go on */
 function gbNewExpertise(c, n) {
   const S = gestaltStats(c), have = new Set((c.gestaltBuild.expertise || []).map(e => e.skill)), prof = S.skills.filter(s => s.p).map(s => s.s);
@@ -57,12 +57,12 @@ function gestaltLevelSummaryHTML(c) {
   const slotsText = C => [...C.slots.standard.map(p => p.slots.join("/")), C.slots.pact ? `Pact ${C.slots.pact.n} × ${gbOrdinal(C.slots.pact.level).replace(" level", "")}` : ""].filter(Boolean).join(", ") || "none";
   const limits = C => Object.fromEntries(C.classes.map(k => [k.cls, `${k.cantrips} cantrips, ${k.prepared} prepared, up to ${gbOrdinal(k.maxLevel)}`]));
   const L0 = limits(C0), L1 = limits(C1);
-  const subSel = ["A", "B"].map(id => ({ id, classId: P.adv[id] })).filter(t => P.missing.includes(t.classId) || GL.subs[t.id]).map(t => `<label class="lbl" style="margin:0">${esc(t.classId)} subclass<select data-gblvsub="${t.id}"><option value="">Choose…</option>${gbSubclassChoices(t.classId).map(([name]) => `<option value="${esc(name)}" ${GL.subs[t.id] === name ? "selected" : ""}>${esc(name)}</option>`).join("")}</select></label>`).join("");
+  const subSel = ["A", "B"].map(id => ({ id, classId: P.adv[id] })).filter(t => P.missing.includes(t.classId) || GL.subs[t.id]).map(t => `<label class="lbl" style="margin:0">${esc(t.classId)} subclass<select data-gblvsub="${t.id}"><option value="">Choose…</option>${gbSubclassChoices(t.classId, c).map(([name]) => `<option value="${esc(name)}" ${GL.subs[t.id] === name ? "selected" : ""}>${esc(name)}</option>`).join("")}</select></label>`).join("");
   const exp = gbNewExpertise(c, n), expOK = exp.every(x => (GL.exp[x.cls] || []).length === Math.min(x.n, x.options.length));
   const expHTML = exp.map(x => `<div><b>${esc(x.cls)} Expertise:</b> choose ${Math.min(x.n, x.options.length)}<div class="cb-skills">${x.options.map(s => { const other = Object.entries(GL.exp).some(([k, v]) => k !== x.cls && v.includes(s)); return `<label class="check"><input type="checkbox" data-gblvexp="${esc(x.cls)}" data-skill="${esc(s)}" ${(GL.exp[x.cls] || []).includes(s) ? "checked" : ""} ${other ? "disabled" : ""}><span>${esc(s)}</span></label>`; }).join("")}</div></div>`).join("");
   const rolled = c.gestaltBuild.hp?.method === "rolled", wiz = C1.classes.find(k => k.cls === "Wizard");
   /* §16.1: which class gains this level on each track; a new class only when multiclassing is allowed */
-  const canAdd = gbMulticlassAllowed(), newOnes = canAdd ? gbNewClassChoices(c) : [];
+  const canAdd = gbMulticlassAllowed(c), newOnes = canAdd ? gbNewClassChoices(c) : [];
   const advSel = ["A", "B"].map(id => { const mine = gbTracks(c).filter(t => t.id === id); return `<label class="lbl" style="margin:0">Class ${id} gains a level in<select data-gblvadv="${id}">${mine.map(t => `<option value="${esc(t.classId)}" ${P.adv[id] === t.classId ? "selected" : ""}>${esc(t.classId)} ${t.level} → ${t.level + 1}</option>`).join("")}${newOnes.length ? `<optgroup label="A new class (multiclass, §16.1)">${newOnes.filter(k => k !== P.adv[id === "A" ? "B" : "A"] || k === P.adv[id]).map(k => `<option value="${esc(k)}" ${P.adv[id] === k ? "selected" : ""}>${esc(k)} 1 (needs ${esc(mcPrereqText(k))})</option>`).join("")}</optgroup>` : ""}</select></label>`; }).join("");
   const mcOK = gbMcSkillsOK(c, P), mcHTML = P.mcSkills.map(k => { const opts = gbMcSkillOptions(c, P, k);
     return `<label class="lbl" style="margin:0">${esc(k)} multiclass skill<select data-gblvmcskill="${esc(k)}"><option value="">Choose…</option>${opts.map(s => `<option ${GL.mcSkill[k] === s ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></label>`; }).join("");

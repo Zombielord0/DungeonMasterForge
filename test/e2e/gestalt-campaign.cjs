@@ -67,22 +67,20 @@ const gestalt = (id, variant = "balanced") => ({
     await joinParty(pl, "Pia Wren");
     await dm.waitForFunction(() => Store.list().some(c => (c.party || []).some(p => p.name === "Pia Wren")), null, { timeout: 20000 });
 
-    // 10.1/10.3 no rules yet: Standard only; the Forge form hides Gestalt and saving one is refused with the reason
+    // 10.1/10.3 no rules yet: Standard only. A character is the player's own until it joins the party (owner, 2026-12-02):
+    // the Forge form offers Gestalt, it saves (to the player's account, not the party), and joining the party is refused
     await pl.bringToFront(); await pl.goto(URL + "#character"); await ready(pl); await hook(pl);
-    check("10.3 Standard only: the Forge form doesn't offer Gestalt", await pl.evaluate(() => document.getElementById("pcGestaltWrap").classList.contains("ed-hide")));
+    check("10.3 Standard only: the Forge form still offers Gestalt, for the player's own characters", await pl.evaluate(() => { pcSelectsRefresh(); return !document.getElementById("pcGestaltWrap").classList.contains("ed-hide") && !document.getElementById("pcGestalt").disabled; }));
     await pl.evaluate(g => { currentPC = g; keepPC(); }, gestalt("g-early"));
-    check("…and saving a Gestalt character is refused, with the reason", /doesn't allow Gestalt/.test(await lastToast(pl)) && !(await pl.evaluate(() => PCS.roster.some(c => c.id === "g-early"))), await lastToast(pl));
-
-    // review fixes: a character the campaign refuses (here one that skipped the Forge check) is reported once, not retried forever
-    const nRef = (pl.__toasts || []).length;
-    await pl.evaluate(g => { PCS.roster.push(g); pcPersist(); }, gestalt("g-sneaky"));
-    await pl.waitForTimeout(13000);
-    /* once per version of the sheet: showing it adds its starting kit (an edit), which gets one more try; then it stops */
-    const refusals = (pl.__toasts || []).slice(nRef).filter(t => /isn't saved to the campaign/.test(t)).length;
-    await pl.waitForTimeout(12000);
-    const later = (pl.__toasts || []).slice(nRef).filter(t => /isn't saved to the campaign/.test(t)).length;
-    check("a refused new character is reported, then not retried every few seconds", refusals >= 1 && refusals <= 2 && later === refusals && !/retrying/i.test(await pl.textContent("#storeBadge")), `${refusals} then ${later} · ${await pl.textContent("#storeBadge")}`);
-    await pl.evaluate(() => { PCS.roster = PCS.roster.filter(c => c.id !== "g-sneaky"); pcPersist(); });
+    const early = await lastToast(pl);
+    check("…a Gestalt character saves, and the player is told the party won't take it", /saved to your characters/.test(early) && /can't join this campaign's party/.test(early) && /doesn't allow Gestalt/.test(early) && await pl.evaluate(() => PCS.roster.some(c => c.id === "g-early")), early);
+    const mine = await until(pl, async () => { const me = await (await fetch("/api/me")).json(); const l = await (await fetch(`/api/campaigns/${me.campaigns[0].id}/characters`)).json(); return (l.characters || []).some(x => x.id === "g-early"); }, null, 30000).then(() => true).catch(() => false);
+    check("…it's kept on the player's account, outside the party", mine && !(await pl.evaluate(() => Portal.inParty("g-early"))));
+    const nJoin = (pl.__toasts || []).length;
+    const joined = await pl.evaluate(async () => { const c = PCS.roster.find(x => x.id === "g-early"); for (let i = 0; i < 30; i++) { if (await Portal.changeParty(c, true)) return true; if (Portal.inParty(c.id)) return true; await new Promise(r => setTimeout(r, 300)); if ((window.__lastToast || "").includes("allow")) break; } return false; });
+    check("…joining the party is refused, with the reason", !joined && /doesn't allow Gestalt/.test(await toastSince(pl, nJoin)) && !(await pl.evaluate(() => Portal.inParty("g-early"))), await toastSince(pl, nJoin));
+    await dm.bringToFront(); await dm.goto(URL + "#party"); await ready(dm);
+    check("…and the DM never sees it", await dm.evaluate(async () => { await new Promise(r => setTimeout(r, 1500)); return !document.querySelector('#partyCards [data-open="g-early"]'); }));
     // the DM isn't limited by their own rules: the Forge form offers Gestalt, and their own Gestalt character never waits
     await dm.bringToFront(); await dm.goto(URL + "#character"); await ready(dm);
     check("a DM sees Gestalt in the Forge form under the default rules", await dm.evaluate(() => { pcSelectsRefresh(); return !document.getElementById("pcGestaltWrap").classList.contains("ed-hide"); }));
@@ -97,12 +95,12 @@ const gestalt = (id, variant = "balanced") => ({
     await pl.waitForFunction(() => Portal.gestaltRules?.()?.mode === "mixed", null, { timeout: 40000, polling: 1000 });
     await pl.evaluate(() => { pcSelectsRefresh(); });
     check("10.3 the Forge form offers Gestalt now (Heroic is still offered: approval lets the DM decide)", await pl.evaluate(() => !document.getElementById("pcGestaltWrap").classList.contains("ed-hide")));
-    const n0 = (pl.__toasts || []).length;
     await pl.evaluate(g => { currentPC = g; keepPC(); }, gestalt("g-bal"));
-    check("10.8 a new Gestalt character is saved and waits for the DM's approval", /waits for your DM's approval/.test(await toastSince(pl, n0)) && await pl.evaluate(() => PCS.roster.some(c => c.id === "g-bal")), await toastSince(pl, n0));
     await pl.evaluate(() => { RC.id = "g-bal"; pcShow("sheet"); renderRosterTab(); });
-    check("…its sheet says so", /Waiting for your DM's approval/.test(await pl.textContent("#rosterMain [data-gbpending]").catch(() => "")));
+    check("10.8 a new Gestalt character is saved; outside the party nothing waits", await pl.evaluate(() => PCS.roster.some(c => c.id === "g-bal")) && !(await pl.$("#rosterMain [data-gbpending]")));
     check("the Gestalt sheet's + Add to campaign party button joins the party", await (async () => { await pl.click('#rosterMain [data-gbact="joinParty"]'); return pl.waitForFunction(() => Portal.inParty("g-bal"), null, { timeout: 15000 }).then(() => true).catch(() => false); })());
+    await pl.evaluate(() => renderRosterTab());
+    check("…in the party it waits for the DM's approval, and its sheet says so", /Waiting for your DM's approval/.test(await pl.textContent("#rosterMain [data-gbpending]").catch(() => "")));
 
     // 10.9/10.10 the DM sees it: the Party card with its ruleset, variant and state, and the Tracker party
     await dm.bringToFront(); await dm.goto(URL + "#party"); await ready(dm);
@@ -130,10 +128,10 @@ const gestalt = (id, variant = "balanced") => ({
     const pia = await pl.evaluate(async () => { const c = PCS.roster.find(x => x.name === "Pia Wren"); const me = await (await fetch("/api/me")).json(); const r = await fetch(`/api/campaigns/${me.campaigns[0].id}/characters/${c.id}`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ data: { ...c, notes: "still here" }, force: true }) }); return r.status; });
     check("10.13 the Standard character made before keeps saving", pia === 200, String(pia));
     await pl.evaluate(() => { currentPC = pcEnsure(generateCharacter({ seed: "LATE", name: "Late Standard", ed: "2024", cls: "Fighter" })); keepPC(); });
-    check("…a new Standard character is refused", /Gestalt characters only/.test(await lastToast(pl)), await lastToast(pl));
-    check("10.3 the Forge form ticks Gestalt and keeps it ticked", await pl.evaluate(() => { pcSelectsRefresh(); return document.getElementById("pcGestalt").checked && document.getElementById("pcGestalt").disabled; }));
+    check("…a new Standard character saves as the player's own, with a note that the party is Gestalt only", /saved to your characters/.test(await lastToast(pl)) && /Gestalt characters only/.test(await lastToast(pl)), await lastToast(pl));
+    check("10.3 the Forge form leaves Gestalt to the player and says the party is Gestalt only", await pl.evaluate(() => { pcSelectsRefresh(); return !document.getElementById("pcGestalt").disabled && /party is for Gestalt characters only/.test(document.getElementById("pcGestaltHint").textContent); }));
     await pl.evaluate(g => { currentPC = g; keepPC(); }, gestalt("g-heroic", "heroic"));
-    check("10.4 a variant the DM didn't allow is refused", /heroic Gestalt variant/.test(await lastToast(pl)), await lastToast(pl));
+    check("10.4 a variant the DM didn't allow saves as the player's own, with the reason the party won't take it", /saved to your characters/.test(await lastToast(pl)) && /heroic Gestalt variant/.test(await lastToast(pl)), await lastToast(pl));
 
     // before the campaign's rules arrive after a page load, a Gestalt save isn't refused on the page: the server decides (it checks every save)
     await pl.route("**/shared", r => r.fulfill({ status: 503, contentType: "application/json", body: "{}" }));

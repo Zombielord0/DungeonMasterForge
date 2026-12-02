@@ -127,16 +127,11 @@ function keepPC() {
   const c = currentPC; if (!c) return;
   const error = CharacterProgression.gestaltRecordError(c);
   if (error) { toast(error); return; }
-  /* Phase 10: in a shared campaign, its rules (the server checks them too); the DM may save anything */
-  /* before the campaign's rules have arrived (just after a page load), the server decides alone */
-  if (window.Portal && Portal.cloud && !Portal.isDM() && typeof gbCampaignRules === "function" && gbCampaignRules()) {
-    const R = gbCampaignRules(), err = CharacterProgression.gestaltCampaignError(R, c, {});
-    if (err) { toast(err); return; }
-    if (CharacterProgression.gestaltPending(R, c)) toast(`${c.name} is saved and waits for your DM's approval.`);
-  }
+  /* a saved character is the player's own (owner, 2026-12-02): the campaign's Gestalt rules apply only if it joins the party */
+  const party = typeof gbPartyProblem === "function" ? gbPartyProblem(c) : "";
   if (!PCS.roster.some(x => x.id === c.id)) PCS.roster.unshift(c);
   currentPC = null; RC.id = c.id; forgeOpen(false); pcPersist(); renderRosterTab();
-  toast(`${c.name} saved to your characters`);
+  toast(`${c.name} saved to your characters${party ? `. It can't join this campaign's party as it is: ${party}` : ""}`);
 }
 function addPCToCampaign(id, p = currentPC) {
   if (!p) { toast("Forge a character first"); return; }

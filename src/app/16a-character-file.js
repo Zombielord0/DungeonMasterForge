@@ -101,7 +101,6 @@ function pcGestaltPairHTML(c) {
    approval apply, as for any new Gestalt character. */
 function gbConvertStart(c, { pair = false, file = false } = {}) {
   if (edOf(c) !== "2024") { toast("Gestalt uses the 2024 rules: only 2024 characters can be converted."); return false; }
-  if (!gbAvailable()) { toast("This campaign doesn't allow Gestalt characters."); return false; }
   const list = [{ cls: c.cls, lv: +c.level, sub: c.subclass }, ...(c.multi || []).map(m => ({ cls: m.cls, lv: +m.lv, sub: m.subclass }))];
   const choices = gbClassChoices(), A = list.find(x => choices.includes(x.cls)), B = list.find(x => x !== A && A && x.cls !== A.cls && choices.includes(x.cls));
   if (!A) { toast(`${c.cls} can't be a Gestalt class here.`); return false; }
@@ -121,7 +120,7 @@ function gbConvertStart(c, { pair = false, file = false } = {}) {
 function gbConvertNote() {
   const F = CB.gestalt && CB.convertFrom; if (!F) return "";
   const orig = F.id && PCS.roster.find(x => x.id === F.id);
-  return `<p class="hint enc" data-gbconvert>Converting ${esc(F.name || "a character")} (${esc(F.was)}, character level ${+F.level || 1}) to Gestalt. ${F.file ? "The file you imported stays as it is." : `${esc(F.name || "The original")} stays as it is, as a backup: this makes a new Gestalt character.`} Check the Review step before saving; in a shared campaign your DM's Gestalt rules and approval apply.${orig ? ` <button class="btn sm" type="button" data-gbbackup>⬇ Save ${esc(F.name || "the original")} as a file</button>` : ""}</p>`;
+  return `<p class="hint enc" data-gbconvert>Converting ${esc(F.name || "a character")} (${esc(F.was)}, character level ${+F.level || 1}) to Gestalt. ${F.file ? "The file you imported stays as it is." : `${esc(F.name || "The original")} stays as it is, as a backup: this makes a new Gestalt character.`} Check the Review step before saving; in a shared campaign your DM's Gestalt rules and approval apply if you add it to the party.${orig ? ` <button class="btn sm" type="button" data-gbbackup>⬇ Save ${esc(F.name || "the original")} as a file</button>` : ""}</p>`;
 }
 /* the record's note of where it came from (shown on the sheet and to the DM) */
 function gbConvertedFrom() {

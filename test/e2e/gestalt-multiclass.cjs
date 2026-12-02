@@ -106,13 +106,15 @@ const server = http.createServer((req, res) => {
   // 13.1 a player in a shared campaign: only when the DM allows it
   const P = await p.evaluate(() => {
     const real = window.Portal, out = {}, r = PCS.roster[0];
-    const as = rules => { window.Portal = { cloud: true, isDM: () => false, gestaltRules: () => rules }; };
+    const as = (rules, party = true) => { window.Portal = { cloud: true, isDM: () => false, gestaltRules: () => rules, inParty: id => party && id === r.id }; };
     as({ mode: "mixed" }); GL.id = r.id; out.off = gestaltLevelSummaryHTML(r);
     as({ mode: "mixed", approval: true }); out.appr = gestaltLevelSummaryHTML(r);
     as({ mode: "mixed", multiclass: true }); out.on = gestaltLevelSummaryHTML(r);
-    GL.id = null; window.Portal = real; return { off: /A new class/.test(out.off), offHint: /needs your DM's permission/.test(out.off), on: /A new class/.test(out.on), appr: /A new class/.test(out.appr) };
+    as({ mode: "mixed" }, false); out.own = gestaltLevelSummaryHTML(r);
+    GL.id = null; window.Portal = real; return { off: /A new class/.test(out.off), offHint: /needs your DM's permission/.test(out.off), on: /A new class/.test(out.on), appr: /A new class/.test(out.appr), own: /A new class/.test(out.own) };
   });
-  check("13.1 a player isn't offered a new class unless the DM allows multiclassing", !P.off && P.offHint && P.on && !P.appr, JSON.stringify(P));
+  check("13.1 a player's party character isn't offered a new class unless the DM allows multiclassing", !P.off && P.offHint && P.on && !P.appr, JSON.stringify(P));
+  check("…a character not in the party (the player's own) can multiclass freely (owner, 2026-12-02)", P.own, JSON.stringify(P));
   const cid = await p.evaluate(() => { const k = blankCampaign("Tracks"); Store.save(k); activeId = k.id; subTab = "sources"; location.hash = "#tracker"; renderTracker(); return k.id; });
   await p.waitForSelector("#campaignGestalt input[name=gmulticlass]");
   await p.check("#campaignGestalt input[name=gmulticlass]");

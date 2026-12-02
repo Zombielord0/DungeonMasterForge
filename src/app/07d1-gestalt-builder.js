@@ -19,10 +19,16 @@ function gbRulesFor(c) {
   const k = Store.list().find(x => (x.party || []).some(p => p.pcId === c.id));
   return k ? GP.normalizeGestaltRules(k.gestaltRules) : null;
 }
-const gbVariantAllowed = v => { const R = gbCampaignRules(); return !R || R.approval || R.variants.includes(v); };
-const gbAvailable = () => (currentSourceRules()?.edition || "2024") === "2024" && (() => { const R = gbCampaignRules(); return !R || R.mode !== "standard" || R.approval; })();
-/* the core classes and the Artificer, then approved homebrew classes (Phase 12) */
-const gbClassChoices = () => { gbRegisterDefs(); return [...campaignClassChoices("2024").filter(k => GP.isCoreClass(k)), ...gbHomebrewChoices()]; };
+/* A character is the player's own until it's added to the campaign's party (owner, 2026-12-02): anyone may build any
+   Gestalt character, and the campaign's Gestalt rules apply only to a character in its party (the server checks them
+   when one joins and while it's there). gbPartyRules(c): those rules for c, or null when c isn't in the party. */
+const gbPartyRules = c => c && typeof Portal?.inParty === "function" && Portal.inParty(c.id) ? gbCampaignRules() : null;
+const gbVariantAllowed = () => true;
+const gbAvailable = () => true;
+/* why this campaign's party wouldn't take c ("" when it would, or when there's no campaign) */
+const gbPartyProblem = c => { const R = gbCampaignRules(); return R ? GP.gestaltCampaignError(R, c, {}) : ""; };
+/* the core classes and the Artificer, then homebrew classes (Phase 12; a party character's must be approved) */
+const gbClassChoices = c => { gbRegisterDefs(); return [...campaignClassChoices("2024").filter(k => GP.isCoreClass(k)), ...gbHomebrewChoices(c)]; };
 const gbTrackClass = id => id === "A" ? CB.cls : CB.clsB;
 const gbSubKey = id => id === "A" ? "subA" : "subB";
 /* Source-qualified subclass ids: edition | source | class | subclass. Built-ins use phb-2024. */
@@ -192,8 +198,9 @@ function gbEnter() {
 /* what the shared campaign's rules allow, said in the builder */
 function gbCampaignRulesHint() {
   const R = gbCampaignRules(); if (!R) return "";
-  const parts = [R.mode === "gestalt" ? "This campaign is for Gestalt characters only." : R.mode === "mixed" ? "This campaign allows Standard and Gestalt characters." : "This campaign is Standard only: a Gestalt character waits for your DM's approval.",
-    `Variants: ${R.variants.map(gbVariantName).join(", ")}.`, R.approval ? "New Gestalt characters wait for your DM's approval." : ""];
+  const parts = ["Your characters stay yours until you add one to the party; this campaign's Gestalt rules only apply there.",
+    R.mode === "gestalt" ? "Its party is for Gestalt characters only." : R.mode === "mixed" ? "Its party takes Standard and Gestalt characters." : R.approval ? "Its party is Standard only: a Gestalt character waits for your DM's approval." : "Its party is Standard only.",
+    R.mode !== "standard" ? `Variants: ${R.variants.map(gbVariantName).join(", ")}.` : "", R.mode !== "standard" && R.approval ? "Gestalt characters joining it wait for your DM's approval." : ""];
   return `<p class="hint" data-gbrulesnote>${esc(parts.filter(Boolean).join(" "))}</p>`;
 }
 /* ---- the step bodies ---- */
@@ -377,7 +384,7 @@ function gestaltSheetHTML(c) {
   const eq =tracks[c.gestaltOptions.startingEquipmentTrack === "B" ? 1 : 0].classId;
   return `${gestaltJumpHTML(c)}<div class="card gb-sheet">
     ${gestaltHeaderHTML(c)}
-    ${(() => { const R = window.Portal?.cloud ? gbCampaignRules() : null, st = R && !pcIsDraft(c) ? GP.gestaltPending(R, c) : ""; return st ? `<p class="hint enc" data-gbpending>${st === "outside" ? "Outside this campaign's current Gestalt rules: waiting for your DM's approval." : "Waiting for your DM's approval."}</p>` : ""; })()}
+    ${(() => { const R = window.Portal?.cloud ? gbPartyRules(c) : null, st = R && !pcIsDraft(c) ? GP.gestaltPending(R, c) : ""; return st ? `<p class="hint enc" data-gbpending>${st === "outside" ? "Outside this campaign's current Gestalt rules: waiting for your DM's approval." : "Waiting for your DM's approval."}</p>` : ""; })()}
     ${c.gestaltConvertedFrom && typeof c.gestaltConvertedFrom === "object" ? `<p class="hint" data-gbconverted>Converted from ${esc(String(c.gestaltConvertedFrom.name || "a character"))}${c.gestaltConvertedFrom.was ? ` (${esc(String(c.gestaltConvertedFrom.was))})` : ""}${c.gestaltConvertedFrom.file ? ", from a file" : ""}.</p>` : ""}
     <p class="hint">${esc(c.align || "")}${c.align ? " · " : ""}proficiency bonus ${sgn(GP.proficiencyBonus(c.characterLevel))} from the character level</p>
     <div class="chips">${AB.map(a => `<span class="tag">${AB_NAME[a]} ${sc[a]} (${sgn(mod(sc[a]))})</span>`).join("")}</div>

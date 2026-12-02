@@ -120,7 +120,7 @@ const until = async (p, fn, arg, ms = 8000) => { const t = Date.now(); while (Da
   check("…and the builder forgets the conversion", made.cleared);
   check("the converted character's sheet says where it came from", await p.evaluate(() => /Converted from Mira/.test(gestaltSheetHTML(currentPC))));
 
-  // 15.13 a player in a shared campaign: the DM's rules decide
+  // 15.13 a player in a shared campaign: the conversion is the player's own; the DM's rules apply if it joins the party
   const camp = await p.evaluate(() => {
     const real = window.Portal, mira = PCS.roster.find(x => x.name === "Mira"), out = {};
     window.Portal = { cloud: true, isDM: () => false, gestaltRules: () => ({ mode: "standard" }) };
@@ -129,8 +129,8 @@ const until = async (p, fn, arg, ms = 8000) => { const t = Date.now(); while (Da
     out.mixed = gbConvertStart(mira); out.note = gbConvertNote();
     CB.on = false; CB.convertFrom = null; window.Portal = real; return out;
   });
-  check("15.13 in a Standard-only campaign a player can't convert", camp.std === false);
-  check("…where Gestalt is allowed, conversion goes through the DM's rules and approval", camp.mixed === true && /DM's Gestalt rules and approval apply/.test(camp.note));
+  check("15.13 in a Standard-only campaign a player can still convert, for their own character (owner, 2026-12-02)", camp.std === true);
+  check("…and the note says the DM's rules and approval apply if it joins the party", camp.mixed === true && /DM's Gestalt rules and approval apply if you add it to the party/.test(camp.note));
   check("the DM sees a converted character marked in the Gestalt rules", await p.evaluate(() => { const g = currentPC; PCS.roster.push(g); const c = blankCampaign("Conv"); c.party = [{ id: "x", pcId: g.id, name: g.name }]; Store.save(c); const html = campaignGestaltHTML(c); PCS.roster.pop(); return /converted from Mira/.test(html); }));
   // code review: a conversion that's cancelled doesn't follow into Change build on another Gestalt character
   await p.evaluate(() => { const mira = PCS.roster.find(x => x.name === "Mira"); RC.id = mira.id; pcShow("sheet"); renderRosterTab(); gbConvertStart(mira); });

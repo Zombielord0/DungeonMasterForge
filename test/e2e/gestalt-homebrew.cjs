@@ -66,19 +66,22 @@ const server = http.createServer((req, res) => {
 
   // 12.13, 12.14 a player in a shared campaign: only the classes and subclasses the DM approved
   const P = await p.evaluate(() => {
-    const real = window.Portal, out = {};
-    const as = rules => { window.Portal = { cloud: true, isDM: () => false, gestaltRules: () => rules }; };
-    as({ mode: "mixed" }); out.unapproved = gbClassChoices().includes("Blood Hunter");
-    as({ mode: "mixed", classes: ["Blood Hunter"] }); out.approved = gbClassChoices().includes("Blood Hunter");
-    as({ mode: "mixed", approval: true }); out.withApproval = gbClassChoices().includes("Blood Hunter");
+    /* the DM's limits are for party characters (owner, 2026-12-02); a character of the player's own has none */
+    const real = window.Portal, out = {}, pc = { id: "pc-party" };
+    const as = rules => { window.Portal = { cloud: true, isDM: () => false, gestaltRules: () => rules, inParty: id => id === "pc-party" }; };
+    as({ mode: "mixed" }); out.unapproved = gbClassChoices(pc).includes("Blood Hunter"); out.own = gbClassChoices().includes("Blood Hunter");
+    as({ mode: "mixed", classes: ["Blood Hunter"] }); out.approved = gbClassChoices(pc).includes("Blood Hunter");
+    as({ mode: "mixed", approval: true }); out.withApproval = gbClassChoices(pc).includes("Blood Hunter");
     const legacy = campaignSubclassChoices("2024", "Fighter").filter(e => GP.LEGACY_SUBCLASS_SOURCES.includes(e[3])).map(e => e[0]);
-    as({ mode: "mixed" }); out.legacyOn = gbSubclassChoices("Fighter").filter(e => legacy.includes(e[0])).length;
-    as({ mode: "mixed", legacy: false }); out.legacyOff = gbSubclassChoices("Fighter").filter(e => legacy.includes(e[0])).length;
-    out.hatsOff = gbSubclassChoices("Fighter").some(e => e[0] === "Order of Hats");
+    as({ mode: "mixed" }); out.legacyOn = gbSubclassChoices("Fighter", pc).filter(e => legacy.includes(e[0])).length;
+    as({ mode: "mixed", legacy: false }); out.legacyOff = gbSubclassChoices("Fighter", pc).filter(e => legacy.includes(e[0])).length;
+    out.legacyOwn = gbSubclassChoices("Fighter").filter(e => legacy.includes(e[0])).length;
+    out.hatsOff = gbSubclassChoices("Fighter", pc).some(e => e[0] === "Order of Hats");
     out.legacy = legacy.length;
     window.Portal = real; return out;
   });
-  check("12.14 a player can't pick a homebrew class the DM hasn't approved", P.unapproved === false && P.approved === true, JSON.stringify(P));
+  check("12.14 a party character can't take a homebrew class the DM hasn't approved", P.unapproved === false && P.approved === true, JSON.stringify(P));
+  check("…a character of the player's own (not in the party) can", P.own === true && P.legacyOwn === P.legacy, JSON.stringify(P));
   check("…unless new Gestalt characters wait for the DM's approval anyway", P.withApproval === true);
   check("12.13 2014 subclasses are offered unless the DM turns them off", P.legacy > 0 && P.legacyOn === P.legacy && P.legacyOff === 0 && P.hatsOff, JSON.stringify(P));
 

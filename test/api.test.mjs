@@ -42,7 +42,7 @@ test("campaign sync validates and preserves both Gestalt tracks once the campaig
   }
   const path = `campaigns/${made.body.id}/characters`;
   const putPath = `${path}/${record.id}`;
-  assert.equal((await call(AVA, "POST", path, { data: record })).status, 403);
+  assert.equal((await call(AVA, "POST", path, { inParty: true, data: record })).status, 403);
   assert.equal((await call(AVA, "POST", path, { data: thorin })).status, 201);
 
   /* Phase 10: the DM's campaign rules allow Gestalt characters (the old server flag is gone) */
@@ -602,40 +602,49 @@ test("chat: DM ↔ player both ways, and a party chat the DM never sees", async 
   assert.equal((await get(AVA)).body.find(w => w.body === "I'll take it.").fromName, "A former player");
 });
 
-test("Phase 10: campaign Gestalt rules are checked on every save, with a server-kept log", async () => {
+test("Phase 10: campaign Gestalt rules are checked for party characters (joining or in it), with a server-kept log", async () => {
   const record = JSON.parse(readFileSync(new URL("./e2e/fixtures/gestalt-fighter-wizard.json", import.meta.url)));
   const made = await call(DM, "POST", "campaigns", { name: "Gestalt Rules", displayName: "DM" });
   const cid = made.body.id, path = `campaigns/${cid}/characters`, journal = `campaigns/${cid}/shared/journal`;
   assert.equal((await call(AVA, "POST", "join", { code: made.body.code, displayName: "Ava" })).status, 200);
   const rules = r => call(DM, "PUT", journal, { data: { name: "Gestalt Rules", gestaltRules: r } });
-  // 10.1/10.3: no rules yet: Standard only, Gestalt refused with the reason
-  let res = await call(AVA, "POST", path, { data: { ...record, id: "g-a" } });
+  // owner, 2026-12-02: a character is the player's own until it's added to the party; the campaign's rules apply only there
+  let res = await call(AVA, "POST", path, { data: { ...record, id: "g-fun", gestaltVariant: "heroic" } });
+  assert.equal(res.status, 201, "a Gestalt character built for fun saves in a Standard-only campaign");
+  assert.equal((await call(AVA, "PUT", `${path}/g-fun`, { data: { ...record, id: "g-fun", gestaltVariant: "heroic", notes: "still mine" }, force: true })).status, 200);
+  res = await call(AVA, "PUT", `${path}/g-fun/party`, { inParty: true });
+  assert.equal(res.status, 403, "…but it can't join the party"); assert.match(res.body.error, /doesn't allow Gestalt/);
+  assert.equal((await call(DM, "GET", path)).body.characters.some(x => x.id === "g-fun"), false, "the DM never sees it");
+  // 10.1/10.3: no rules yet: Standard only, a Gestalt character joining the party is refused with the reason
+  res = await call(AVA, "POST", path, { inParty: true, data: { ...record, id: "g-a" } });
   assert.equal(res.status, 403); assert.match(res.body.error, /doesn't allow Gestalt/);
   // 10.2: players can't write the rules
   assert.equal((await call(AVA, "PUT", journal, { data: { name: "x", gestaltRules: { mode: "mixed" } } })).status, 403);
   // 10.4: mixed, Balanced only
   assert.equal((await rules({ mode: "mixed", variants: ["balanced"] })).status, 200);
-  assert.equal((await call(AVA, "POST", path, { data: { ...record, id: "g-a" } })).status, 201);
-  res = await call(AVA, "POST", path, { data: { ...record, id: "g-h", gestaltVariant: "heroic" } });
+  res = await call(AVA, "PUT", `${path}/g-fun/party`, { inParty: true });
+  assert.equal(res.status, 403, "a Heroic character still can't join a Balanced-only party"); assert.match(res.body.error, /heroic/);
+  assert.equal((await call(AVA, "POST", path, { inParty: true, data: { ...record, id: "g-a" } })).status, 201);
+  res = await call(AVA, "POST", path, { inParty: true, data: { ...record, id: "g-h", gestaltVariant: "heroic" } });
   assert.equal(res.status, 403); assert.match(res.body.error, /heroic/);
-  assert.equal((await call(AVA, "POST", path, { data: { ...thorin, id: "s-a" } })).status, 201);
+  assert.equal((await call(AVA, "POST", path, { inParty: true, data: { ...thorin, id: "s-a" } })).status, 201);
   // 10.13: Gestalt only now: the Standard character made before keeps saving, a new one is refused
   assert.equal((await rules({ mode: "gestalt", variants: ["balanced"] })).status, 200);
   assert.equal((await call(AVA, "PUT", `${path}/s-a`, { data: { ...thorin, id: "s-a", notes: "still here" }, force: true })).status, 200);
-  res = await call(AVA, "POST", path, { data: { ...thorin, id: "s-b" } });
+  res = await call(AVA, "POST", path, { inParty: true, data: { ...thorin, id: "s-b" } });
   assert.equal(res.status, 403); assert.match(res.body.error, /Gestalt characters only/);
   // …and an existing Gestalt character can't move to a variant the rules don't allow
   assert.equal((await call(AVA, "PUT", `${path}/g-a`, { data: { ...record, id: "g-a", gestaltVariant: "heroic" }, force: true })).status, 403);
   // 10.8: with approval on, a character outside the rules is accepted to wait; the DM approves (an override) or saves anything
   assert.equal((await rules({ mode: "gestalt", variants: ["balanced"], approval: true })).status, 200);
-  assert.equal((await call(AVA, "POST", path, { data: { ...record, id: "g-h", gestaltVariant: "heroic" } })).status, 201);
+  assert.equal((await call(AVA, "POST", path, { inParty: true, data: { ...record, id: "g-h", gestaltVariant: "heroic" } })).status, 201);
   assert.equal((await rules({ mode: "gestalt", variants: ["balanced"], approval: false, approved: ["g-h"] })).status, 200);
   assert.equal((await call(AVA, "PUT", `${path}/g-h`, { data: { ...record, id: "g-h", gestaltVariant: "heroic", notes: "approved" }, force: true })).status, 200);
   assert.equal((await call(DM, "POST", path, { data: { ...thorin, id: "s-dm" } })).status, 201);
   // security: an approved id copied into another character's sheet unlocks nothing; the stored id is what counts
-  res = await call(AVA, "POST", path, { id: "pc-sneak", data: { ...thorin, id: "g-h" } });
+  res = await call(AVA, "POST", path, { inParty: true, id: "pc-sneak", data: { ...thorin, id: "g-h" } });
   assert.equal(res.status, 403, "a Standard sheet claiming an approved id is still refused");
-  assert.equal((await call(AVA, "POST", path, { id: "pc-sneak2", data: { ...thorin, id: "pc-sneak2" } })).status, 403);
+  assert.equal((await call(AVA, "POST", path, { inParty: true, id: "pc-sneak2", data: { ...thorin, id: "pc-sneak2" } })).status, 403);
   // 10.12: the log is written by the server, with names, and a forged log is ignored
   assert.equal((await call(DM, "PUT", journal, { data: { name: "Gestalt Rules", gestaltRules: { mode: "gestalt", variants: ["balanced"], approved: ["g-h"] }, gestaltLog: [{ at: "x", text: "forged" }] } })).status, 200);
   const shared = (await call(AVA, "GET", `campaigns/${cid}/shared`)).body.journal.data;
@@ -662,7 +671,11 @@ test("Phase 12: a homebrew Gestalt class saves only once the DM approves it, and
   assert.equal((await call(AVA, "POST", "join", { code: made.body.code, displayName: "Ava" })).status, 200);
   const rules = r => call(DM, "PUT", journal, { data: { name: "Hunters", gestaltRules: r } });
   assert.equal((await rules({ mode: "mixed" })).status, 200);
-  let res = await call(AVA, "POST", path, { data: { ...record, id: "bh-1" } });
+  /* a homebrew Gestalt class the DM hasn't approved: fine for the player's own character, refused for the party */
+  assert.equal((await call(AVA, "POST", path, { data: { ...record, id: "bh-fun" } })).status, 201);
+  let res = await call(AVA, "PUT", `${path}/bh-fun/party`, { inParty: true });
+  assert.equal(res.status, 403); assert.match(res.body.error, /hasn't approved Blood Hunter/);
+  res = await call(AVA, "POST", path, { inParty: true, data: { ...record, id: "bh-1" } });
   assert.equal(res.status, 403); assert.match(res.body.error, /hasn't approved Blood Hunter/);
   /* without its rules the record is malformed, whatever the campaign allows */
   const bare = { ...record, id: "bh-0" }; delete bare.gestaltClasses;
@@ -670,13 +683,13 @@ test("Phase 12: a homebrew Gestalt class saves only once the DM approves it, and
   assert.equal((await call(DM, "POST", path, { data: { ...record, id: "bh-2", gestaltClasses: { "Blood Hunter": { ...record.gestaltClasses["Blood Hunter"], hd: 20 } } } })).status, 400);
   assert.equal((await rules({ mode: "mixed", classes: ["Blood Hunter"] })).status, 200);
   /* approved, but the campaign has no such homebrew class yet */
-  res = await call(AVA, "POST", path, { data: { ...record, id: "bh-1" } });
+  res = await call(AVA, "POST", path, { inParty: true, data: { ...record, id: "bh-1" } });
   assert.equal(res.status, 403); assert.match(res.body.error, /isn't one of this campaign's homebrew classes/);
   assert.equal((await call(DM, "PUT", `campaigns/${cid}/homebrew/hb-bh`, { data: hb })).status, 200);
-  assert.equal((await call(AVA, "POST", path, { data: { ...record, id: "bh-1" } })).status, 201);
+  assert.equal((await call(AVA, "POST", path, { inParty: true, data: { ...record, id: "bh-1" } })).status, 201);
   /* security review: a player's copy can't claim better rules than the DM's class (d12, full caster, heavy armor) */
   const inflated = { ...record.gestaltClasses["Blood Hunter"], hd: 12, caster: "full", training: { armor: ["Light", "Medium", "Heavy", "Shields"], weapons: [], tools: [] } };
-  res = await call(AVA, "POST", path, { data: { ...record, id: "bh-5", gestaltClasses: { "Blood Hunter": inflated } } });
+  res = await call(AVA, "POST", path, { inParty: true, data: { ...record, id: "bh-5", gestaltClasses: { "Blood Hunter": inflated } } });
   assert.equal(res.status, 403); assert.match(res.body.error, /don't match this campaign's homebrew class/);
   res = await call(AVA, "PUT", `${path}/bh-1`, { data: { ...record, id: "bh-1", gestaltClasses: { "Blood Hunter": inflated } }, force: true });
   assert.equal(res.status, 403);
@@ -687,13 +700,13 @@ test("Phase 12: a homebrew Gestalt class saves only once the DM approves it, and
   /* 2014 subclasses turned off: a new legacy subclass is refused, the existing character keeps saving */
   const legacy = structuredClone(record); legacy.classTracks[0].classes[0].subclassId = "2024|phb-2014|Fighter|Purple Dragon Knight";
   legacy.gestaltClasses = { "Blood Hunter": classDefFromHomebrew({ ...hb, hd: 12 }) };
-  assert.equal((await call(AVA, "POST", path, { data: { ...legacy, id: "bh-3" } })).status, 201);
+  assert.equal((await call(AVA, "POST", path, { inParty: true, data: { ...legacy, id: "bh-3" } })).status, 201);
   assert.equal((await rules({ mode: "mixed", classes: ["Blood Hunter"], legacy: false })).status, 200);
-  res = await call(AVA, "POST", path, { data: { ...legacy, id: "bh-4" } });
+  res = await call(AVA, "POST", path, { inParty: true, data: { ...legacy, id: "bh-4" } });
   assert.equal(res.status, 403); assert.match(res.body.error, /2014 subclasses/);
   /* security review: claiming a 2024 source for a 2014 subclass's name doesn't get past it */
   const disguised = structuredClone(legacy); disguised.classTracks[0].classes[0].subclassId = "2024|phb-2024|Fighter|Samurai";
-  res = await call(AVA, "POST", path, { data: { ...disguised, id: "bh-6" } });
+  res = await call(AVA, "POST", path, { inParty: true, data: { ...disguised, id: "bh-6" } });
   assert.equal(res.status, 403); assert.match(res.body.error, /2014 subclasses \(Samurai\)/);
   assert.equal((await call(AVA, "PUT", `${path}/bh-3`, { data: { ...legacy, id: "bh-3", notes: "kept" }, force: true })).status, 200);
   const lines = (await call(AVA, "GET", `campaigns/${cid}/shared`)).body.journal.data.gestaltLog.map(x => x.text);

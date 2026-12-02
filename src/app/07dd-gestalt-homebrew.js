@@ -27,9 +27,9 @@ function gbRegisterDefs(c) {
 }
 /* a track class this device has no data for (a homebrew class not shared here), or "" */
 const gbMissingClass = c => (Array.isArray(c?.classTracks) ? c.classTracks : []).flatMap(t => Array.isArray(t?.classes) ? t.classes : []).map(e => e?.classId).find(k => k && !CLASS_DATA[k]) || "";
-/* homebrew classes the builder offers: allowed by the campaign's sources and, for a player in a shared campaign, approved */
-function gbHomebrewChoices() {
-  const R = gbCampaignRules();
+/* homebrew classes the builder offers: allowed by the campaign's sources and, for a party character, approved by the DM */
+function gbHomebrewChoices(c) {
+  const R = gbPartyRules(c);
   return campaignClassChoices("2024").filter(k => !GP.isCoreClass(k) && !gbClassDefIssue(k) && (!R || R.approval || R.classes.includes(k)));
 }
 /* the copies a record needs: one per track class that isn't a core class */
@@ -38,9 +38,9 @@ function gbRecordDefs(classes) {
   for (const k of classes) if (k && !GP.isCoreClass(k)) { const def = gbClassDef(k); if (def) out[k] = def; }
   return Object.keys(out).length ? out : undefined;
 }
-/* a class's subclasses for this player: without 2014 subclasses when the DM turned them off */
-function gbSubclassChoices(cls) {
-  const R = gbCampaignRules(), refuse = !!R && !R.approval && !R.legacy;
+/* a class's subclasses: for a party character, without 2014 subclasses when the DM turned them off */
+function gbSubclassChoices(cls, c) {
+  const R = gbPartyRules(c), refuse = !!R && !R.approval && !R.legacy;
   return campaignSubclassChoices("2024", cls).filter(e => !(refuse && GP.isLegacySubclassId(["2024", e[3] || (e[2] ? "homebrew" : "phb-2024"), cls, e[0]].join("|"))));
 }
 /* the DM's part of the Gestalt rules form: homebrew classes and 2014 subclasses */

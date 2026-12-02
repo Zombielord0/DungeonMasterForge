@@ -422,12 +422,15 @@ async function route(req, user, db) {
       const charId = clean(p.id || data.id, 64);
       if (!charId) throw new HttpError(400, "Character id is missing");
       data.id = charId;
-      const rulesError = gestaltCampaignError(await campaignRules(db, cid), data, { isDM, id: charId });
-      if (rulesError) throw new HttpError(403, rulesError);
-      const hbError = await gestaltHomebrewError(db, cid, data, { isDM });
-      if (hbError) throw new HttpError(403, hbError);
-      const existing = await getChar(db, cid, charId);
       const inParty = p.inParty === true;
+      /* the campaign's Gestalt rules are for its party (owner, 2026-12-02): a character saved for fun is the player's own */
+      if (inParty) {
+        const rulesError = gestaltCampaignError(await campaignRules(db, cid), data, { isDM, id: charId });
+        if (rulesError) throw new HttpError(403, rulesError);
+        const hbError = await gestaltHomebrewError(db, cid, data, { isDM });
+        if (hbError) throw new HttpError(403, hbError);
+      }
+      const existing = await getChar(db, cid, charId);
       // Create or restore a deleted id atomically. Restores retain their owner
       // and advance the version so a client polling for changes sees them.
       const canRestore = !!existing?.deleted_at && canReadSheet(existing, user, isDM);
@@ -451,6 +454,16 @@ async function route(req, user, db) {
     if (b === "characters" && id && c === "party" && m === "PUT") {
       const p = await body(req);
       if (typeof p?.inParty !== "boolean") throw new HttpError(400, "Choose whether this character is in the party");
+      /* joining the party: the campaign's Gestalt rules (and its homebrew classes) apply from here on */
+      if (p.inParty && !isDM) {
+        const cur = await getChar(db, cid, id);
+        if (cur && !cur.deleted_at && cur.owner_id === user.id && !cur.in_party) {
+          const rulesError = gestaltCampaignError(await campaignRules(db, cid), cur.data, { isDM, id });
+          if (rulesError) throw new HttpError(403, rulesError);
+          const hbError = await gestaltHomebrewError(db, cid, cur.data, { isDM });
+          if (hbError) throw new HttpError(403, hbError);
+        }
+      }
       const { rows } = await db.query(
         `UPDATE characters
             SET in_party = $3,
@@ -482,10 +495,12 @@ async function route(req, user, db) {
       const data = sheet(p.data);
       if (isGestalt(data) !== isGestalt(cur.data)) throw new HttpError(400, "Changing a character's ruleset is unavailable.");
       data.id = id;
-      const rulesError = gestaltCampaignError(await campaignRules(db, cid), data, { existing: cur.data, isDM, id });
-      if (rulesError) throw new HttpError(403, rulesError);
-      const hbError = await gestaltHomebrewError(db, cid, data, { existing: cur.data, isDM });
-      if (hbError) throw new HttpError(403, hbError);
+      if (cur.in_party) {
+        const rulesError = gestaltCampaignError(await campaignRules(db, cid), data, { existing: cur.data, isDM, id });
+        if (rulesError) throw new HttpError(403, rulesError);
+        const hbError = await gestaltHomebrewError(db, cid, data, { existing: cur.data, isDM });
+        if (hbError) throw new HttpError(403, hbError);
+      }
       // Someone else saved since this copy was loaded: hand back their version
       // unless the caller has already seen the warning and chosen to overwrite.
       // "Keep mine" in the clash dialog sends force without a baseVersion; NaN must never reach the integer column
