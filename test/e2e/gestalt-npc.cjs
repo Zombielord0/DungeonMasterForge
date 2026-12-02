@@ -124,6 +124,13 @@ const server = http.createServer((req, res) => {
     check("…its id is never kept, numbers are clamped, junk is dropped, the same class twice isn't a Gestalt card", odd.id !== "mm-steal" && odd.cr === 30 && odd.size === "medium" && odd.scores === 6 && JSON.stringify(odd.traits) === JSON.stringify([{ n: "", t: "" }]) && !odd.gestalt && odd.hp === 1, JSON.stringify({ ...odd, html: "" }));
     check("…a name with markup shows as text in the stat block", !/<img/.test(odd.html) && /&lt;img/.test(odd.html));
 
+    // code review: Edit a copy of a stat block with phases (e.g. a campaign's copy) keeps them as phases
+    const copied = await p.evaluate(() => { const m = mbCompile(MB.f); delete m.key; const f = mbFromMonster(m); return { phases: f.phases, lair: f.lair.map(x => x.n) }; });
+    check("Edit a copy keeps the boss phases with their hit points, and the lair actions as they were", JSON.stringify(copied.phases.map(x => [x.n, +x.hp])) === JSON.stringify([["Monk unleashed", Math.floor(hp / 2)], ["Last stand", 10]]) && copied.lair.includes("Smoke and Mirrors"), JSON.stringify(copied));
+    // code review: a monster with its own Multiattack and Evasion isn't offered a second one
+    const dup = await p.evaluate(() => { const f = JSON.parse(JSON.stringify(MB.f)); gnClear(f); f.actions.push({ n: "Multiattack", t: "It makes three Claw attacks." }); f.traits.push({ n: "Evasion", t: "Its own." }); f.gestalt = { a: "Rogue", b: "Monk", lv: 9, pool: "separate", picks: [] }; return gnAbilities(f.gestalt, f).map(a => a.id); });
+    check("…a monster with its own Multiattack and Evasion isn't offered the card's", !dup.includes("any:multiattack") && !dup.includes("any:evasion") && dup.includes("Rogue:sneak"), dup.join());
+
     // turning the card off removes what it added and nothing else
     await p.uncheck('#mbGestalt [data-gn="on"]'); await p.waitForTimeout(300);
     f = await p.evaluate(() => MB.f);

@@ -840,7 +840,9 @@ function mbFromMonster(m) {
   (m.skills || []).forEach(s => { const r = /^(.+) ([+-]\d+)$/.exec(s); if (!r || MB_SKILLS[r[1]] === undefined) return; const base = mod(m.scores[MB_SKILLS[r[1]]]); f.skills[r[1]] = +r[2] >= base + 2 * pb ? 2 : 1; });
   f.senses = { dark: "", blind: "", tremor: "", true: "" };
   [["dark", "darkvision"], ["blind", "blindsight"], ["tremor", "tremorsense"], ["true", "truesight"]].forEach(([k, w]) => { const r = new RegExp(w + " (\\d+)").exec(m.senses || ""); if (r) f.senses[k] = +r[1]; });
-  Object.keys(MB_LISTS).forEach(k => f[k] = (m[k] || []).map((a,i) => Array.isArray(a)?({n:a[0],t:a[1]}):({n:"Lair action "+(i+1),t:String(a)})));
+  Object.keys(MB_LISTS).filter(k => k !== "phases").forEach(k => f[k] = (m[k] || []).map((a,i) => Array.isArray(a)?({n:a[0],t:a[1]}):({n:"Lair action "+(i+1),t:String(a)})));
+  /* boss phases are { name, hp, text } on a stat block (code review, Phase 14) */
+  f.phases = (Array.isArray(m.phases) ? m.phases : []).filter(p => p && typeof p === "object").map(p => ({ n: String(p.name || ""), t: String(p.text || ""), hp: Math.max(1, Math.round(+p.hp || 1)) }));
   return f;
 }
 function mbGet(path) { return path.split(".").reduce((o, k) => o && o[k], MB.f); }

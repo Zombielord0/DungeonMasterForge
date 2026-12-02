@@ -81,7 +81,9 @@ const GN_ABILITIES = [
   { id: "Monk:ripple", cls: "Monk", lv: 1, list: "lair", name: "Rippling Stance", text: X => `Each creature of its choice within 10 feet makes a DC ${X.dc("wis")} Strength saving throw. Failure: pushed 10 feet and knocked prone.` },
 
   { id: "Paladin:hands", cls: "Paladin", lv: 1, list: "actions", name: "Lay on Hands", text: X => `It touches a creature and restores hit points from a pool of ${5 * X.lv} a day, or spends 5 from the pool to end the poisoned condition on it.` },
-  { id: "Paladin:smite", cls: "Paladin", lv: 2, list: "traits", name: "Divine Smite", uses: X => X.pb, text: X => `Once per turn when it hits with a melee weapon, it deals an extra ${gnDice(X.lv < 9 ? 2 : 3, 8)} radiant damage (one more d8 against Fiends and Undead).`, extra: X => gnAvg(X.lv < 9 ? 2 : 3, 8) },
+  /* SRD 5.2: a spell cast as a Bonus Action right after a hit, with a spell slot (2d8, +1d8 a slot level above 1st);
+     a villain's uses stand for its slots (the Forge's simplification, as for Quickened Spell's Sorcery Points and Shield) */
+  { id: "Paladin:smite", cls: "Paladin", lv: 2, list: "bonus", name: "Divine Smite", uses: X => X.lv < 3 ? 2 : X.lv < 5 ? 3 : X.lv < 9 ? 4 : 5, text: X => `Right after it hits a creature with a melee weapon, it deals an extra ${gnDice(X.lv < 9 ? 2 : 3, 8)} radiant damage to it (one more d8 against Fiends and Undead). This uses its spell slots.`, extra: X => gnAvg(X.lv < 9 ? 2 : 3, 8) },
   { id: "Paladin:aura", cls: "Paladin", lv: 6, list: "traits", name: "Aura of Protection", text: X => `While it isn't incapacitated, it and its allies within ${X.lv >= 18 ? 30 : 10} feet add ${Math.max(1, X.m.cha)} to their saving throws.` },
   { id: "Paladin:advance", cls: "Paladin", lv: 2, list: "legend", name: "Smiting Advance (Costs 2 Actions)", text: () => "It moves up to half its speed and makes one melee weapon attack; it can use Divine Smite if it hits." },
   { id: "Paladin:consecrate", cls: "Paladin", lv: 1, list: "lair", name: "Consecrated Ground", text: () => "Until the next lair action, its allies within 20 feet of it have advantage on saving throws against being charmed or frightened." },
@@ -122,18 +124,20 @@ const GN_ABILITIES = [
 const GN_EXTRA = { Barbarian: [5], Fighter: [5, 11, 20], Monk: [5], Paladin: [5], Ranger: [5] };
 const gnAttacks = (classes, lv) => 1 + Math.max(0, ...classes.map(k => (GN_EXTRA[k] || []).filter(l => lv >= l).length));
 const gnEvasion = (classes, lv) => classes.some(k => (k === "Rogue" || k === "Monk") && lv >= 7);
-/* abilities both classes share or that suit any villain: one copy each (§4.1, §4.2) */
-function gnShared(G) {
+/* abilities both classes share or that suit any villain: one copy each (§4.1, §4.2), and none when the monster
+   already has its own (code review) */
+function gnShared(G, f) {
   const cl = [G.a, G.b], out = [], n = gnAttacks(cl, G.lv);
-  if (n > 1) out.push({ id: "any:multiattack", cls: "", lv: 1, list: "actions", name: "Multiattack", text: () => `It makes ${["", "", "two", "three", "four"][n]} weapon attacks.` });
-  if (gnEvasion(cl, G.lv)) out.push({ id: "any:evasion", cls: "", lv: 1, list: "traits", name: "Evasion", text: () => "When an effect lets it make a Dexterity saving throw to take only half damage, it takes no damage on a success and half on a failure." });
+  const own = (k, re) => ((f && f[k]) || []).some(x => !x.gx && re.test(String(x.n || "")));
+  if (n > 1 && !own("actions", /^\s*multiattack\b/i)) out.push({ id: "any:multiattack", cls: "", lv: 1, list: "actions", name: "Multiattack", text: () => `It makes ${["", "", "two", "three", "four"][n]} weapon attacks.` });
+  if (gnEvasion(cl, G.lv) && !own("traits", /^\s*evasion\b/i)) out.push({ id: "any:evasion", cls: "", lv: 1, list: "traits", name: "Evasion", text: () => "When an effect lets it make a Dexterity saving throw to take only half damage, it takes no damage on a success and half on a failure." });
   out.push({ id: "any:resist", cls: "", lv: 1, list: "traits", name: "Legendary Resistance", fixed: "3/Day", text: () => "If it fails a saving throw, it can choose to succeed instead." });
   return out;
 }
 /* the abilities on offer for these two classes at this level */
-function gnAbilities(G) {
+function gnAbilities(G, f) {
   if (!G || !GN_CLASSES.includes(G.a) || !GN_CLASSES.includes(G.b)) return [];
-  return [...GN_ABILITIES.filter(a => (a.cls === G.a || a.cls === G.b) && G.lv >= a.lv), ...gnShared(G)];
+  return [...GN_ABILITIES.filter(a => (a.cls === G.a || a.cls === G.b) && G.lv >= a.lv), ...gnShared(G, f)];
 }
 /* the shared pool (§4.6 by analogy): the larger of the two classes' daily uses */
 function gnPoolSize(G, X, picked) {
@@ -151,7 +155,7 @@ function gnEntry(G, X, a) {
 function gnApply(f) {
   const G = f.gestalt; if (!G || !G.a || !G.b) return "Choose two classes first.";
   const X = gnCtx(f, G.lv); X.atks = gnAttacks([G.a, G.b], G.lv);
-  const offer = gnAbilities(G), picked = offer.filter(a => G.picks.includes(a.id));
+  const offer = gnAbilities(G, f), picked = offer.filter(a => G.picks.includes(a.id));
   for (const k of Object.keys(GN_LIST_NAME)) {
     /* keep the DM's own entries and the ticked ones; the pool trait is written again below */
     f[k] = (f[k] || []).filter(x => !x.gx || (x.gx !== "pool" && picked.some(a => a.id === x.gx && a.list === k)));
@@ -186,7 +190,7 @@ function gnCardHTML(f) {
   const opt = (v, sel, label = v) => `<option value="${esc(v)}" ${v === sel ? "selected" : ""}>${esc(label)}</option>`;
   const cls = id => `<label class="lbl" style="margin:0;flex:1 1 130px">Class ${id.toUpperCase()}<select data-gn="${id}"><option value="">Choose…</option>${GN_CLASSES.filter(k => k !== G[id === "a" ? "b" : "a"]).map(k => opt(k, G[id])).join("")}</select></label>`;
   const X = gnCtx(f, G.lv); X.atks = gnAttacks([G.a, G.b], G.lv);
-  const offer = gnAbilities(G), groups = [[G.a, offer.filter(a => a.cls === G.a)], [G.b, offer.filter(a => a.cls === G.b)], ["Either class", offer.filter(a => !a.cls)]];
+  const offer = gnAbilities(G, f), groups = [[G.a, offer.filter(a => a.cls === G.a)], [G.b, offer.filter(a => a.cls === G.b)], ["Either class", offer.filter(a => !a.cls)]];
   const box = a => { const e = gnEntry(G, X, a); return `<label class="check"><input type="checkbox" data-gnpick="${esc(a.id)}" ${G.picks.includes(a.id) ? "checked" : ""}><span>${esc(e.n)} <small class="muted">${esc(GN_LIST_NAME[a.list])}</small></span></label>`; };
   return head + `<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:6px">${cls("a")}${cls("b")}
       <label class="lbl" style="margin:0;flex:1 1 90px">Class level<select data-gn="lv">${Array.from({ length: 20 }, (_, i) => opt(String(i + 1), String(G.lv))).join("")}</select></label>
@@ -206,7 +210,7 @@ function gnAfterChange() { Object.keys(MB_LISTS).forEach(mbRenderList); gnRender
     const G = f.gestalt; if (!G) return;
     if (t.dataset.gn === "example") { const ex = GN_EXAMPLES.find(x => x[0] === t.value); if (ex) { G.a = ex[1]; G.b = ex[2]; G.picks = []; if (!f.name.trim()) { f.name = ex[0]; $("#mbName").value = ex[0]; } } gnRender(); return; }
     if (t.dataset.gn === "a" || t.dataset.gn === "b") { G[t.dataset.gn] = t.value; G.picks = []; gnRender(); return; }
-    if (t.dataset.gn === "lv") { G.lv = clamp(+t.value || 1, 1, 20); const ok = new Set(gnAbilities(G).map(a => a.id)); G.picks = G.picks.filter(id => ok.has(id)); gnRender(); return; }
+    if (t.dataset.gn === "lv") { G.lv = clamp(+t.value || 1, 1, 20); const ok = new Set(gnAbilities(G, f).map(a => a.id)); G.picks = G.picks.filter(id => ok.has(id)); gnRender(); return; }
     if (t.dataset.gn === "pool") { G.pool = t.value === "shared" ? "shared" : "separate"; gnRender(); return; }
     if (t.dataset.gnpick) { const id = t.dataset.gnpick; G.picks = t.checked ? [...new Set([...G.picks, id])] : G.picks.filter(x => x !== id); return; }
   });
