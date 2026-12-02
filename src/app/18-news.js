@@ -6,7 +6,7 @@ const NEWS = [
     "After the last update, DMs couldn't see their players' characters. Every sheet that was in a campaign before then is back in its party.",
     "Feature names and their descriptions on the sheet no longer squash into narrow columns."] },
   { id: "2026-12-02-spell-summaries-2024", date: "2026-12-02", title: "Better summaries for 2024 book spells", go: "spells", items: [
-    "50 spells from the 2024 Player's Handbook, Heroes of Faerûn and Forge of the Artificer now explain what they do, with their damage, saves, areas and how they scale, in our own words. They're still marked Reference only, with the page for the exact wording."] },
+    "80 spells from the 2024 Player's Handbook, Heroes of Faerûn, Forge of the Artificer and Arcana Unleashed now explain what they do, with their damage, saves, areas and how they scale, in our own words. They're still marked Reference only, with the page for the exact wording."] },
   { id: "2026-12-02-compendium-labels", date: "2026-12-02", title: "Compendium marks reference-only entries", go: "compendium", items: [
     "Magic items and spells whose full rules aren't in the app (about 300 items and 80 spells, mostly from the 2024 books) now say \"Reference only\" in the Compendium list, as monsters already did, so you can tell them apart before opening them."] },
   { id: "2026-12-02-progression-text", date: "2026-12-02", title: "Class progressions fully described", go: "roster", items: [
