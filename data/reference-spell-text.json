@@ -444,7 +444,7 @@
    "dt": "Force"
   },
   "Summon Aberration|tce": {
-   "d": "You call a aberrant spirit, which appears in an unoccupied space you can see within range in your choice of form (beholderkin, slaad or star spawn). It uses the book's Aberrant Spirit stat block, adjusted for the slot level. It is friendly to you and your companions, shares your initiative count and takes its turn right after yours, and obeys your spoken commands (no action needed). If you give no command, it defends itself and otherwise does nothing. It vanishes at 0 hit points or when the spell ends.\n\nStat block: AC 11 + the spell's level, hit points 40, plus 10 for each slot level above 4th. Its number of attacks per Multiattack is half the slot level, rounded down. The material component costs 400 gp.\n\nDamage: No direct damage. This spell's effects are control, utility, summoning, or defense rather than a damage roll.",
+   "d": "You call an aberrant spirit, which appears in an unoccupied space you can see within range in your choice of form (beholderkin, slaad or star spawn). It uses the book's Aberrant Spirit stat block, adjusted for the slot level. It is friendly to you and your companions, shares your initiative count and takes its turn right after yours, and obeys your spoken commands (no action needed). If you give no command, it defends itself and otherwise does nothing. It vanishes at 0 hit points or when the spell ends.\n\nStat block: AC 11 + the spell's level, hit points 40, plus 10 for each slot level above 4th. Its number of attacks per Multiattack is half the slot level, rounded down. The material component costs 400 gp.\n\nDamage: No direct damage. This spell's effects are control, utility, summoning, or defense rather than a damage roll.",
    "h": "The spirit's AC, hit points, attack bonus and damage all scale with the slot level, as shown in its stat block."
   },
   "Summon Beast|tce": {
@@ -460,7 +460,7 @@
    "h": "The spirit's AC, hit points, attack bonus and damage all scale with the slot level, as shown in its stat block."
   },
   "Summon Elemental|tce": {
-   "d": "You call a elemental spirit, which appears in an unoccupied space you can see within range in your choice of form (air, earth, fire or water). It uses the book's Elemental Spirit stat block, adjusted for the slot level. It is friendly to you and your companions, shares your initiative count and takes its turn right after yours, and obeys your spoken commands (no action needed). If you give no command, it defends itself and otherwise does nothing. It vanishes at 0 hit points or when the spell ends.\n\nStat block: AC 11 + the spell's level, hit points 50, plus 10 for each slot level above 4th. Its number of attacks per Multiattack is half the slot level, rounded down. The material component costs 400 gp.\n\nDamage: No direct damage. This spell's effects are control, utility, summoning, or defense rather than a damage roll.",
+   "d": "You call an elemental spirit, which appears in an unoccupied space you can see within range in your choice of form (air, earth, fire or water). It uses the book's Elemental Spirit stat block, adjusted for the slot level. It is friendly to you and your companions, shares your initiative count and takes its turn right after yours, and obeys your spoken commands (no action needed). If you give no command, it defends itself and otherwise does nothing. It vanishes at 0 hit points or when the spell ends.\n\nStat block: AC 11 + the spell's level, hit points 50, plus 10 for each slot level above 4th. Its number of attacks per Multiattack is half the slot level, rounded down. The material component costs 400 gp.\n\nDamage: No direct damage. This spell's effects are control, utility, summoning, or defense rather than a damage roll.",
    "h": "The spirit's AC, hit points, attack bonus and damage all scale with the slot level, as shown in its stat block."
   },
   "Summon Fey|tce": {
@@ -472,7 +472,7 @@
    "h": "The spirit's AC, hit points, attack bonus and damage all scale with the slot level, as shown in its stat block."
   },
   "Summon Undead|tce": {
-   "d": "You call a undead spirit, which appears in an unoccupied space you can see within range in your choice of form (ghostly, putrid or skeletal). It uses the book's Undead Spirit stat block, adjusted for the slot level. It is friendly to you and your companions, shares your initiative count and takes its turn right after yours, and obeys your spoken commands (no action needed). If you give no command, it defends itself and otherwise does nothing. It vanishes at 0 hit points or when the spell ends.\n\nStat block: AC 11 + the spell's level, hit points 30, plus 10 for each slot level above 3rd. Its number of attacks per Multiattack is half the slot level, rounded down. The material component costs 300 gp.\n\nDamage: No direct damage. This spell's effects are control, utility, summoning, or defense rather than a damage roll.",
+   "d": "You call an undead spirit, which appears in an unoccupied space you can see within range in your choice of form (ghostly, putrid or skeletal). It uses the book's Undead Spirit stat block, adjusted for the slot level. It is friendly to you and your companions, shares your initiative count and takes its turn right after yours, and obeys your spoken commands (no action needed). If you give no command, it defends itself and otherwise does nothing. It vanishes at 0 hit points or when the spell ends.\n\nStat block: AC 11 + the spell's level, hit points 30, plus 10 for each slot level above 3rd. Its number of attacks per Multiattack is half the slot level, rounded down. The material component costs 300 gp.\n\nDamage: No direct damage. This spell's effects are control, utility, summoning, or defense rather than a damage roll.",
    "h": "The spirit's AC, hit points, attack bonus and damage all scale with the slot level, as shown in its stat block."
   },
   "Synaptic Static|xge": {
@@ -487,7 +487,7 @@
    "dt": "Piercing"
   },
   "Toll the Dead|xge": {
-   "d": "You point at a creature you can see within range, and a dolorous bell sounds around it. The target makes a Wisdom saving throw or takes damage.\n\nDamage: 1d8 necrotic on a failed save, or 1d12 if the target is already missing any of its hit points. The dice increase by one at character levels 5, 11 and 17 (2d8 or 2d12 at 5th, and so on).",
+   "d": "You point at a creature you can see within range, and the sound of a mournful bell surrounds it. The target makes a Wisdom saving throw or takes damage.\n\nDamage: 1d8 necrotic on a failed save, or 1d12 if the target is already missing any of its hit points. The dice increase by one at character levels 5, 11 and 17 (2d8 or 2d12 at 5th, and so on).",
    "dt": "Necrotic"
   },
   "Tsunami|phb-2014": {
