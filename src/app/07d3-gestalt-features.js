@@ -8,9 +8,10 @@ function gestaltFeatureRows(c) {
   const rows = [];
   for (const t of gbTracks(c)) {
     const C = classData("2024", t.classId), name = gbSubclassName(t.subclassId), sl = subclassLevel("2024", t.classId);
-    Object.entries(C.f).forEach(([l, list]) => { if (+l <= t.level) list.forEach(f => rows.push({ l: +l, f, mc: t.classId, track: t.id })); });
-    if (t.level >= sl) rows.push({ l: sl, f: name ? `Subclass: ${name}` : `Subclass: not chosen yet (${t.classId})`, mc: t.classId, track: t.id });
-    if (name) subclassCharacterFeatures("2024", t.classId, name, t.level, true).forEach(r => rows.push({ ...r, track: t.id }));
+    /* gbCls: the class a row belongs to (a track can hold several, §16.1); a later class doesn't get level 1 Proficiencies */
+    Object.entries(C.f).forEach(([l, list]) => { if (+l <= t.level) list.forEach(f => rows.push({ l: +l, f, mc: t.classId, track: t.id, gbCls: t.classId })); });
+    if (t.level >= sl) rows.push({ l: sl, f: name ? `Subclass: ${name}` : `Subclass: not chosen yet (${t.classId})`, mc: t.classId, track: t.id, gbCls: t.classId });
+    if (name) subclassCharacterFeatures("2024", t.classId, name, t.level, true).forEach(r => rows.push({ ...r, track: t.id, gbCls: t.classId }));
   }
   return rows.sort((x, y) => x.l - y.l);
 }
@@ -46,8 +47,8 @@ function gbFeatOptions(c, v, level, slot) {
     .map(F => ({ F, block: featBlock(F, v, sc, level) }));
 }
 function gestaltFeatsHTML(c, v) {
-  const [A, B] = gbTracks(c).map(t => t.classId), BG = bgInfo("2024", c.bg) || {};
-  const opps = GP.featOpportunities(c.gestaltVariant, A, B, c.characterLevel), picks = c.gestaltBuild.feats || [];
+  const [A, B] = gbStarts(c).map(t => t.classId), BG = bgInfo("2024", c.bg) || {};
+  const opps = GP.gestaltFeatOpportunities(c), picks = c.gestaltBuild.feats || [];
   const rows = opps.flatMap(o => Array.from({ length: o.slots }, (_, slot) => {
     const p = picks.find(x => x.level === o.level && x.slot === slot), key = `${o.level}|${slot}`, opts = gbFeatOptions(c, v, o.level, slot);
     const ok = opts.filter(x => !x.block), F = p && p.feat !== GB_ASI ? featInfo("2024", p.feat) : null, stale = p && p.feat !== GB_ASI && !ok.some(x => x.F[0] === p.feat);
@@ -99,8 +100,9 @@ function gestaltFeaturesHTML(c, v) {
   const li = f => { const h = featLi(f.f, featTagOf(v, f), v, true, f), t = tags(f); return t ? h.replace("</span>", `</span>${t}`) : h; };
   const list = rows => `<ul class="plain">${rows.map(li).join("")}</ul>`;
   const tracks = gbTracks(c).map(t => {
-    const rows = v.feats.filter(f => f.track === t.id), name = gbSubclassName(t.subclassId), subRows = rows.filter(gbIsSubRow);
-    return `<div data-gbfeatures="${esc(t.id)}"><h4 class="gb-group">Class ${esc(t.id)}: ${esc(t.classId)} ${t.level}${name ? ` · ${esc(name)}` : ""}</h4>${list(rows.filter(f => !subRows.includes(f)))}
+    const rows = v.feats.filter(f => f.track === t.id && f.gbCls === t.classId), name = gbSubclassName(t.subclassId), subRows = rows.filter(gbIsSubRow);
+    const later = !gbStarts(c).some(s => s.classId === t.classId);
+    return `<div data-gbfeatures="${esc(t.id)}"${later ? ` data-gbmc="${esc(t.classId)}"` : ""}><h4 class="gb-group">Class ${esc(t.id)}: ${esc(t.classId)} ${t.level}${name ? ` · ${esc(name)}` : ""}${later ? ` <small class="muted">(multiclass)</small>` : ""}</h4>${list(rows.filter(f => !subRows.includes(f)))}
       ${subRows.length ? `<h5 class="gb-subgroup" data-gbsubfeatures="${esc(t.id)}">${name ? `${esc(name)} (${esc(t.classId)} subclass, from level ${subclassLevel("2024", t.classId)})` : `${esc(t.classId)} subclass`}</h5>${list(subRows)}` : ""}</div>`;
   }).join("");
   const species = v.feats.filter(f => f.track === "species"), bg = v.feats.filter(f => f.track === "bg");
@@ -127,7 +129,7 @@ function gestaltFeaturesHTML(c, v) {
       if (t.value) {
         const F = t.value === GB_ASI ? null : featInfo("2024", t.value), v = gestaltView(c);
         if (t.value !== GB_ASI && !gbFeatOptions(c, v, level, slot).some(x => !x.block && x.F[0] === t.value)) { renderRosterMain(); return; }
-        const first = t.value === GB_ASI ? classData("2024", gbTracks(c)[0].classId).pri[0] : featAbs(F)[0];
+        const first = t.value === GB_ASI ? classData("2024", gbStarts(c)[0].classId).pri[0] : featAbs(F)[0];
         picks.push({ level, slot, feat: t.value, ...(first ? { abilities: { [first]: t.value === GB_ASI ? 2 : 1 } } : {}) });
       }
       c.gestaltBuild.feats = picks.sort((x, y) => x.level - y.level || x.slot - y.slot); save(c); return;

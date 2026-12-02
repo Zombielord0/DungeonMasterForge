@@ -17,7 +17,8 @@ const totalLv = c => CharacterProgression.characterLevel(c);
 function classLine(c) {
   if (CharacterProgression.isGestalt(c)) {
     if (CharacterProgression.gestaltRecordError(c)) return "Gestalt";
-    const classes = c.classTracks.map(track => track.classes[0].classId).join(" / ");
+    /* a track with several classes (§16.1): "Fighter 5 + Rogue 1 / Warlock 6" */
+    const classes = c.classTracks.map(track => track.classes.length > 1 ? track.classes.map(e => `${e.classId} ${e.level}`).join(" + ") : track.classes[0].classId).join(" / ");
     return `Gestalt · Lv ${totalLv(c)} ${classes}`;
   }
   return [`${c.cls} ${c.level}`, ...(c.multi || []).filter(x => +x.lv > 0).map(x => `${x.cls} ${x.lv}`)].join(" / ");

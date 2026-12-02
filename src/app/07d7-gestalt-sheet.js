@@ -6,7 +6,13 @@
 const GB_RECHARGE = { long: "Long Rest", short: "Short or Long Rest", short1: "one back on a Short Rest, all on a Long Rest", hd: "half back on a Long Rest", never: "" };
 
 /* the ordered header line the builder's checks read ([data-gbhead]) */
-const gbHeadLine = c => { const t = gbTracks(c); return `Level ${c.characterLevel} ${t.map(x => x.classId).join(" / ")}${c.characterLevel >= 3 ? ` • ${t.map(x => gbSubclassName(x.subclassId) || "no subclass").join(" / ")}` : ""} • Gestalt (${gbVariantName(c.gestaltVariant)}) • 2024`; };
+/* a track with several classes (§16.1) reads "Fighter 5 + Rogue 1" */
+const gbHeadLine = c => {
+  const T = ["A", "B"].map(id => gbTracks(c).filter(x => x.id === id)), one = T.every(x => x.length === 1);
+  const cls = T.map(x => one ? x[0].classId : x.map(e => `${e.classId} ${e.level}`).join(" + ")).join(" / ");
+  const subs = T.map(x => x.map(e => gbSubclassName(e.subclassId)).filter(Boolean).join(" + ") || "no subclass").join(" / ");
+  return `Level ${c.characterLevel} ${cls}${c.characterLevel >= 3 ? ` • ${subs}` : ""} • Gestalt (${gbVariantName(c.gestaltVariant)}) • 2024`;
+};
 
 function gestaltHeaderHTML(c) {
   const tracks = gbTracks(c);
@@ -31,7 +37,7 @@ function gestaltResources(c) {
   const standIn = o => ({ ed: "2024", multi: [], subclass: null, choices: c.choices || {}, mods: v.mods, scores: v.scores, prof: v.prof, inv: [], race: c.race, sub: c.sub, bg: c.bg, spell: null, hd: v.S.hitDie, asiPicks: {}, used: {}, ...o });
   const cd = GP.sharedChannelDivinity(tracks), cdFrom = tracks.filter(t => GP.channelDivinityUses(t.classId, t.level)).map(t => t.classId);
   const { classes: casters, slots } = gestaltCasting(c), slotText = s => s.map((n, i) => n ? `${gbOrdinal(i + 1).replace(" level", "")} ${n}` : "").filter(Boolean).join(" · ");
-  const shared = [{ key: "hd", id: "hd", name: `Hit Dice (d${v.S.hitDie})`, max: c.characterLevel, recharge: "hd", note: "One pool: one Hit Die per character level, of the larger die (§2)." }];
+  const shared = [{ key: "hd", id: "hd", name: v.S.hitDice.includes("+") ? `Hit Dice (${v.S.hitDice})` : `Hit Dice (d${v.S.hitDie})`, max: c.characterLevel, recharge: "hd", note: v.S.hitDice.includes("+") ? "One Hit Die per character level, each the larger die of the two classes that gained that level (§2, §16.1); spending one rolls the largest." : "One pool: one Hit Die per character level, of the larger die (§2)." }];
   if (cdFrom.length > 1) shared.push({ key: "channel", id: "channel", name: "Channel Divinity", max: cd.uses, recharge: "short1", note: "One pool for both classes' options, the greater number of uses (§4.6)." });
   /* Restrained and Balanced: one standard pool for every class with Spellcasting (Pact Magic stays apart) */
   const slotCasters = casters.filter(k => k.kind !== "pact").map(k => k.cls), sharedPool = slots.standard.length === 1 && slotCasters.length > 1;

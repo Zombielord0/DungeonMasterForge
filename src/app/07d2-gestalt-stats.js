@@ -8,7 +8,12 @@ function gbArmorValue(a, m) {
   return mm ? +mm[1] + (mm[2] ? (mm[3] ? Math.min(m.dex, 2) : m.dex) : 0) : 0;
 }
 /* id last: a stray id inside the class entry can never replace "A" or "B" (it reaches markup) */
-const gbTracks = c => ["A", "B"].map(id => ({ ...c.classTracks.find(t => t.id === id).classes[0], id }));
+/* every class on the character, each with its track as id (Phase 13: a track can hold several, §16.1) */
+const gbTracks = c => GP.gestaltClassList(c).map(e => ({ ...e, id: e.track }));
+/* the two starting classes (saves, starting training and skills, starting equipment) */
+const gbStarts = c => ["A", "B"].map(id => ({ ...c.classTracks.find(t => t.id === id).classes[0], id }));
+/* classes taken later on a track (multiclass training, §16.1) */
+const gbLater = c => gbTracks(c).filter(t => !gbStarts(c).some(s => s.classId === t.classId));
 const gbTrackLevel = (c, cls) => (gbTracks(c).find(t => t.classId === cls) || {}).level || 0;
 /* the level of the track with this class and subclass (0 below the subclass level): characterSubclassLevel for Gestalt */
 function gbSubclassLevel(c, cls, name) {
@@ -43,7 +48,7 @@ function gbArmorTraining(c) {
   return new Set(t.armor.map(([k]) => keys[k]).filter(Boolean));
 }
 function gestaltTraining(c) {
-  const [A, B] = gbTracks(c).map(t => t.classId), BG = bgInfo("2024", c.bg) || {}, training = GP.combinedTraining(A, B);
+  const [A, B] = gbStarts(c).map(t => t.classId), BG = bgInfo("2024", c.bg) || {}, training = GP.combinedTraining(A, B, gbLater(c).map(t => t.classId));
   const add = (kind, name, src) => { const row = training[kind].find(([k]) => k === name); if (row) row[1] = [...row[1], src]; else training[kind].push([name, [src]]); };
   if (gbOrder(c, "Cleric") === "Protector") { add("armor", "Heavy", "Divine Order (Protector)"); add("weapons", "Martial", "Divine Order (Protector)"); }
   if (gbOrder(c, "Druid") === "Warden") { add("armor", "Medium", "Primal Order (Warden)"); add("weapons", "Martial", "Primal Order (Warden)"); }
@@ -59,14 +64,16 @@ function gestaltTraining(c) {
 
 function gestaltStats(c) {
   gbRegisterDefs(c);
-  const L = c.characterLevel, prof = GP.proficiencyBonus(L), b = c.gestaltBuild, tracks = gbTracks(c), [A, B] = tracks.map(t => t.classId);
+  const L = c.characterLevel, prof = GP.proficiencyBonus(L), b = c.gestaltBuild, tracks = gbTracks(c), [A, B] = gbStarts(c).map(t => t.classId);
   const sc = gbSheetScores(c).final, m = Object.fromEntries(AB.map(a => [a, mod(sc[a])]));
   const R = raceInfo("2024", c.race, c.sub) || { traits: [], speed: 30 }, has = n => gbHasFeat(c, n);
   const subs = tracks.filter(t => t.subclassId).map(t => { const name = gbSubclassName(t.subclassId); return { ...t, name, B: subBonuses("2024", name, t.level, m, prof) }; });
 
   /* hit points and Hit Dice (§2): the larger die, CON once per level, then features */
-  const die = GP.gestaltHitDie(A, B), rolled = b.hp?.method === "rolled";
-  const hpParts = [[`d${die} ${rolled ? "rolled" : "fixed"} + CON ${sgn(m.con)}, ${L} level${L > 1 ? "s" : ""}`, GP.baseHitPoints(die, L, m.con, rolled ? b.hp.rolls : null)]];
+  /* §16.1: each level's own die, the larger of the two classes that advanced then (owner, 2026-12-02) */
+  const dice = GP.levelHitDice(c), die = Math.max(...dice), rolled = b.hp?.method === "rolled", mixed = new Set(dice).size > 1;
+  const diceText = mixed ? Object.entries(dice.reduce((o, d) => ({ ...o, [d]: (o[d] || 0) + 1 }), {})).sort((x, y) => y[0] - x[0]).map(([d, n]) => `${n}d${d}`).join(" + ") : `d${die}`;
+  const hpParts = [[`${diceText} ${rolled ? "rolled" : "fixed"} + CON ${sgn(m.con)}, ${L} level${L > 1 ? "s" : ""}`, GP.baseHitPoints(dice, L, m.con, rolled ? b.hp.rolls : null)]];
   if (R.hpLv) hpParts.push([`${R.traits.includes("Dwarven Toughness") ? "Dwarven Toughness" : c.race} (+${R.hpLv} per level)`, R.hpLv * L]);
   if (has("Tough")) hpParts.push(["Tough (+2 per level)", 2 * L]);
   if (has("Boon of Fortitude")) hpParts.push(["Boon of Fortitude", 40]);
@@ -90,6 +97,8 @@ function gestaltStats(c) {
   (R.skills || []).forEach(s => addSk(s, `Species (${c.race})`));
   if (b.speciesSkill) addSk(b.speciesSkill, `Species (${c.race})`);
   b.skills.forEach(s => { const from = [A, B].filter(k => classData("2024", k).skills[0].includes(s)); addSk(s, from.length ? `Class skill (${from.join(" / ")})` : `Species (${c.race})`); });
+  /* a Bard, Ranger or Rogue taken later gives one skill from its list (2024 multiclassing, §16.1) */
+  (b.mcSkills || []).forEach(x => addSk(x.skill, `Multiclass skill (${x.classId})`));
   const exp = new Map((b.expertise || []).map(e => [e.skill, e.classId]));
   const jack = gbTrackLevel(c, "Bard") >= 2;
   const skills = ALL_SKILLS.map(s => {
@@ -157,7 +166,7 @@ function gestaltStats(c) {
   const res = traitRes(R.traits, c.race === "Dragonborn" ? c.sub : null, "2024");
 
   return {
-    level: L, prof, scores: sc, mods: m, hitDie: die, hitDice: `${L}d${die}`,
+    level: L, prof, scores: sc, mods: m, hitDie: die, hitDice: mixed ? diceText : `${L}d${die}`,
     hp: { max: hpMax, parts: hpParts }, saves, skills, training,
     ac: { value: acParts.reduce((n, [, x]) => n + x, 0), key: pick.key, parts: acParts, options: opts, untrained: untrainedArmor || untrainedShield, untrainedShield, wearsArmor: !!body, wearsShield: !!shield },
     speed: { value: spParts.reduce((n, [, v]) => n + v, 0), parts: spParts },
@@ -165,7 +174,7 @@ function gestaltStats(c) {
     passive: 10 + skills.find(s => s.s === "Perception").v, res,
   };
 }
-const gbTrackClass2 = c => gbTracks(c)[c.gestaltOptions.startingEquipmentTrack === "B" ? 1 : 0].classId;
+const gbTrackClass2 = c => gbStarts(c)[c.gestaltOptions.startingEquipmentTrack === "B" ? 1 : 0].classId;
 const gbSum = parts => parts.map(([l, v]) => `${esc(l)} ${v < 0 ? "−" + Math.abs(v) : v}`).join(" + ");
 
 function gestaltStatsHTML(c, S) {

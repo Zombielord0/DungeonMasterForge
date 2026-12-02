@@ -1,12 +1,12 @@
 # Gestalt characters
 
-Gestalt is a house-rules option (2024 rules only): a character advances in two classes at once, Class A and Class B, with one character level. The rules source is the owner's `Gestalt_Campaign_Rules_2024.pdf`. The full specification and decisions are in `docs/gestalt/design.md`, and every task with its evidence is in `docs/gestalt/progress.md`. Phases 13 (multiclassing inside a track) and 14 (Gestalt NPCs) wait for Deployment phase 2.
+Gestalt is a house-rules option (2024 rules only): a character advances in two classes at once, Class A and Class B, with one character level. The rules source is the owner's `Gestalt_Campaign_Rules_2024.pdf`. The full specification and decisions are in `docs/gestalt/design.md`, and every task with its evidence is in `docs/gestalt/progress.md`. Phase 13 (multiclassing inside a track, with the DM's permission) is done; Phase 14 (Gestalt NPCs) and 4.22 are Deployment phase 2.
 
 ## For players and DMs
 
 - **Making one:** Characters → Build step by step → tick **Enable Gestalt Rules** (2024 only), choose a variant (Restrained, Balanced, Heroic), then Class A and Class B. Both need their multiclass prerequisite (13). Each class takes its subclass at level 3. Hit points use the larger Hit Die; saves, skills and feats follow the variant.
 - **The sheet:** both tracks, features by source with how each is used and how it stacks, resources by class, one Concentration, the turn tracker (one action, one spell slot a turn, Action Surge, Rage, Sneak Attack), attacks from equipment, spells by class with separate DCs, and slot pools by variant.
-- **Levelling:** both tracks move together, one level at a time (subclasses at 3, Hit Die rolls, feat picks).
+- **Levelling:** both tracks move together, one level at a time (subclasses at 3, Hit Die rolls, feat picks). With the DM's permission a track can take a new class when levelling (PDF §16.1): each class then goes by its own level.
 - **Campaigns (DM, Tracker → Sources → Gestalt rules):** which characters are allowed (Standard, both, Gestalt only), which variants, approval for new Gestalt characters, gritty resting, encounter weights, homebrew classes allowed as Gestalt classes, and whether 2014 subclasses are allowed. The server checks players' characters against these on every save.
 - **Encounters:** cards show the rating for the actual party (a Gestalt character counts as ×1.25 to ×2 by its level, from the PDF's §12) beside the Standard rating, with suggestions. XP awards don't change.
 - **Files:** ⬇ Save as file on any sheet; Import character reads it back (with its homebrew). A 2024 file from another app with two classes at the same level can be imported as Gestalt. ⇄ Convert to Gestalt on a Standard 2024 sheet makes a Gestalt version; the original stays.

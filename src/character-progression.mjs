@@ -371,6 +371,15 @@ export function gestaltBuildError(character) {
   // §4.6: on a Channel Divinity tie, the class whose recovery the shared pool uses.
   if (build.channelDivinity !== undefined && (!all.some(k => k.classId === build.channelDivinity) ||
       !channelDivinityUses(build.channelDivinity, classLevel(character, build.channelDivinity)))) return "Choose a class that gives Channel Divinity.";
+  /* §16.1: one skill from a Bard, Ranger or Rogue taken later on a track (2024 multiclassing) */
+  const mc = build.mcSkills;
+  if (mc !== undefined) {
+    const later = all.filter(k => k.classId !== classA && k.classId !== classB).map(k => k.classId);
+    if (!Array.isArray(mc) || mc.length > MAX_TRACK_CLASSES * 2 || new Set(mc.map(x => x?.classId)).size !== mc.length ||
+        !mc.every(x => isRecord(x) && later.includes(x.classId) && GESTALT_MULTICLASS_SKILL.includes(x.classId) && SKILLS.includes(x.skill))) {
+      return "Multiclass skills are one for each Bard, Ranger or Rogue taken later.";
+    }
+  }
   return featPicksError(character, classA, classB);
 }
 
@@ -623,6 +632,7 @@ function levelTo(character, level, opts) {
       const kept = {};
       build.expertise = build.expertise.filter(e => { kept[e.classId] = (kept[e.classId] || 0) + 1; const k = all.find(x => x.classId === e.classId); return !!k && kept[e.classId] <= expertiseCount(k.classId, k.level); });
     }
+    if (Array.isArray(build.mcSkills)) { build.mcSkills = build.mcSkills.filter(x => all.some(k => k.classId === x?.classId)); if (!build.mcSkills.length) delete build.mcSkills; }
     if (build.channelDivinity !== undefined) {
       const cd = sharedChannelDivinity(all);
       if (!(cd.suppliers.length > 1 && cd.suppliers.includes(build.channelDivinity))) delete build.channelDivinity;

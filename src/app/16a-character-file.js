@@ -57,7 +57,11 @@ function pcFileRead(j) {
     const err = GP.gestaltRecordError(c); if (err) return { error: `This Gestalt character doesn't check out: ${err}` };
     /* 15.10: never a silent level change: the summary and the record agree */
     const S = j.gestalt;
-    if (S && (S.characterLevel !== c.characterLevel || !Array.isArray(S.tracks) || S.tracks.length !== 2 || S.tracks.some(t => !t || t.level !== c.characterLevel || !gbTracks(c).some(x => x.classId === t.classId)))) {
+    /* each class in the summary is one on the record, at the same level and track, and each track adds up (§16.1) */
+    const T = gbTracks(c);
+    if (S && (S.characterLevel !== c.characterLevel || !Array.isArray(S.tracks) || S.tracks.length !== T.length ||
+        S.tracks.some(t => !t || !T.some(x => x.classId === t.classId && x.level === t.level && x.id === t.track)) ||
+        ["A", "B"].some(id => S.tracks.filter(t => t && t.track === id).reduce((n, t) => n + (+t.level || 0), 0) !== c.characterLevel))) {
       return { error: `The levels in this file disagree (character level ${c.characterLevel}). It wasn't imported, so no level is changed by mistake.` };
     }
     report.matched.push(`Gestalt (${gbVariantName(c.gestaltVariant)}), character level ${c.characterLevel}: ${gbTracks(c).map(t => `${t.classId} ${t.level}${t.subclassId ? ` (${gbSubclassName(t.subclassId)})` : ""}`).join(" and ")}`);

@@ -60,7 +60,9 @@ function gbActApply(c, amount, kind) {
   return `${c.name} takes ${n} damage (${gbHpCur(c)}/${max}${Number.isInteger(c.hpTemp) && c.hpTemp ? `, ${c.hpTemp} temp left` : ""}).${notes.length ? " " + notes.join(". ") + "." : ""}`;
 }
 /* joining a Campaign Tracker party (this device's campaigns; campaign play on the server comes with Phase 10) */
-function gbPartyFields(c) { const t = gbTracks(c); return { name: c.name, cls: `${c.race} ${t.map(x => x.classId).join(" / ")} (Gestalt)`, level: c.characterLevel, notes: `Gestalt (${gbVariantName(c.gestaltVariant)}): ${t.map(x => `${x.classId} ${x.level}${gbSubclassName(x.subclassId) ? ` · ${gbSubclassName(x.subclassId)}` : ""}`).join(" / ")}` }; }
+/* "Fighter / Wizard", or with several classes on a track (§16.1) "Fighter + Rogue / Warlock" */
+const gbTrackNames = c => ["A", "B"].map(id => gbTracks(c).filter(t => t.id === id).map(t => t.classId).join(" + ")).join(" / ");
+function gbPartyFields(c) { const t = gbTracks(c); return { name: c.name, cls: `${c.race} ${gbTrackNames(c)} (Gestalt)`, level: c.characterLevel, notes: `Gestalt (${gbVariantName(c.gestaltVariant)}): ${t.map(x => `${x.classId} ${x.level}${gbSubclassName(x.subclassId) ? ` · ${gbSubclassName(x.subclassId)}` : ""}`).join(" / ")}` }; }
 function gestaltPartyHTML(c) {
   /* signed in to a shared campaign: join or leave the campaign's party, as a Standard sheet does (main, 2026-12-01) */
   if (window.Portal?.cloud) {

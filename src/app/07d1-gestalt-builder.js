@@ -344,6 +344,8 @@ async function gbCreate() {
 /* Change build: reopen the builder on a Gestalt character's own choices. */
 function gbEdit(c) {
   if (GP.gestaltRecordError(c) || !c.gestaltBuild) { toast("This Gestalt character has no build to change."); return; }
+  /* §16.1 (13.13): the builder makes the two starting classes; retraining a later class is levelling down past it and up again */
+  if (GP.isGestaltMulticlass(c)) { toast("Change build works on the two starting classes. Level down until each track has one class, then change the build (or level back up choosing differently: that's retraining, with your DM's permission)."); return; }
   const [A, B] = ["A", "B"].map(id => c.classTracks.find(t => t.id === id).classes[0]), b = c.gestaltBuild, ab = b.abilities;
   Object.assign(CB, { gestalt: true, editId: c.id, convertFrom: null, ed: "2024", variant: c.gestaltVariant, level: c.characterLevel, race: c.race, sub: c.sub || "", bg: c.bg,
     cls: A.classId, clsB: B.classId, subA: gbSubclassName(A.subclassId), subB: gbSubclassName(B.subclassId), gPick: "A",

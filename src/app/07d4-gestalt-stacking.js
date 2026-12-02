@@ -35,7 +35,7 @@ function gbStyles(c) {
 /* Interactions the PDF names (§4 table, §§9–10), shown when the pair has them */
 const GB_CASTER = c => gbTracks(c).filter(t => { const k = castOf(t.classId, gbSubclassName(t.subclassId), "2024"); return k && (k[0] !== "third" || t.level >= 3); }).map(t => t.classId);
 function gbInteractions(c) {
-  const [A, B] = gbTracks(c).map(t => t.classId), has = k => A === k || B === k, casters = GB_CASTER(c), notes = [];
+  const [A, B] = gbStarts(c).map(t => t.classId), has = k => gbTracks(c).some(t => t.classId === k), casters = GB_CASTER(c), notes = [];
   if (has("Barbarian") && has("Rogue")) notes.push("Rage damage and Sneak Attack both apply when each qualifies. Rage and Uncanny Dodge work together against qualifying damage (§4).");
   if (has("Rogue") && has("Paladin")) notes.push("Sneak Attack and Divine Smite both apply (§4). Divine Smite keeps its casting time and spell slot (§10).");
   if (has("Barbarian") && has("Monk")) notes.push("Rage and Flurry of Blows both need your Bonus Action, so not on the same turn (§9).");

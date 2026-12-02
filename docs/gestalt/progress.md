@@ -48,7 +48,7 @@ The trial merge flagged `netlify/lib/api.mjs`, `src/portal.js` and the encounter
 
 The owner chose on 2026-12-01 to finish Phases 12, 15, 16 and 17 for the first release. These wait for a second release, marked **Deferred** in their own rows:
 
-- Phase 13 (optional multiclassing inside a track), all 14 tasks.
+- Phase 13 (optional multiclassing inside a track): done 2026-12-02.
 - Phase 14 (Gestalt NPCs and villains), all 10 tasks.
 - 4.22 (a DM ruling record for unsupported interactions). The sheet already tells players the DM decides these.
 
@@ -328,20 +328,20 @@ The Forge form in `src/index.html` uses `src/app/07e-generator.js` for quick cre
 
 | Task | Work | Status | Evidence or blocker |
 |---|---|---|---|
-| 13.1 | Enable multiclassing through DM authorization. | Deferred | Deployment phase 2 |
-| 13.2 | Allow multiple classes within each track. | Deferred | Deployment phase 2 |
-| 13.3 | Validate new class prerequisites. | Deferred | Deployment phase 2 |
-| 13.4 | Prevent a class from appearing on both tracks. | Deferred | Deployment phase 2 |
-| 13.5 | Add a class advancement selection for each track. | Deferred | Deployment phase 2 |
-| 13.6 | Calculate subclass eligibility from individual class levels. | Deferred | Deployment phase 2 |
-| 13.7 | Apply multiclass proficiency rules within tracks. | Deferred | Deployment phase 2 |
-| 13.8 | Track historical Hit Die choices per character level. | Deferred | Deployment phase 2 |
-| 13.9 | Calculate spellcasting progression within each track. | Deferred | Deployment phase 2 |
-| 13.10 | Resolve spell slots between tracks. | Deferred | Deployment phase 2 |
-| 13.11 | Resolve overlapping feat opportunities. | Deferred | Deployment phase 2 |
-| 13.12 | Preserve per-class feature progression. | Deferred | Deployment phase 2 |
-| 13.13 | Support retraining and rebuilding. | Deferred | Deployment phase 2 |
-| 13.14 | Test advanced multiclass combinations. | Deferred | Deployment phase 2 |
+| 13.1 | Enable multiclassing through DM authorization. | Verified | Tracker → Sources → Gestalt rules → "Allow multiclassing inside a track" (`gestaltRules.multiclass`, off by default); the server refuses a player's multiclassed character otherwise (with approval on it waits); players aren't offered a new class; logged and shared; `test/gestalt-multiclass.test.mjs`, `npm run test:gestalt-multiclass` |
+| 13.2 | Allow multiple classes within each track. | Verified | A track holds up to four classes whose levels add up to the character level (`gestaltOptions.allowMulticlassing`); `test/gestalt-multiclass.test.mjs`, `npm run test:gestalt-multiclass` (Fighter 5 + Rogue 1 / Warlock 6) |
+| 13.3 | Validate new class prerequisites. | Verified | Every class on the character needs its prerequisite on the final scores; the level-up menu names it; `test/gestalt-multiclass.test.mjs` |
+| 13.4 | Prevent a class from appearing on both tracks. | Verified | A class is never on both tracks or twice on one (record check, and the level-up menu doesn't offer it); `test/gestalt-multiclass.test.mjs`, `npm run test:gestalt-multiclass` |
+| 13.5 | Add a class advancement selection for each track. | Verified | Level up chooses which class gains the level on each track (default: the one that gained the last), or a new one (`GP.gestaltLevelTo` `advance`); `test/gestalt-multiclass.test.mjs`, `npm run test:gestalt-multiclass` |
+| 13.6 | Calculate subclass eligibility from individual class levels. | Verified | Each class takes its subclass at its own level 3 (the Rogue at character level 8 in the PDF's example); `test/gestalt-multiclass.test.mjs`, `npm run test:gestalt-multiclass` |
+| 13.7 | Apply multiclass proficiency rules within tracks. | Verified | A class taken later gives only its 2024 multiclass training (`GESTALT_MULTICLASS_TRAINING`), and a Bard, Ranger or Rogue one skill (`gestaltBuild.mcSkills`); `test/gestalt-multiclass.test.mjs`, `npm run test:gestalt-multiclass` |
+| 13.8 | Track historical Hit Die choices per character level. | Verified | `gestaltLevels` records the class that advanced on each track at every level; each level's Hit Die is the larger of those two (owner, 2026-12-02; `levelHitDice`); hit points and Hit Dice (5d10 + 1d8) follow it; `test/gestalt-multiclass.test.mjs`, `npm run test:gestalt-multiclass` |
+| 13.9 | Calculate spellcasting progression within each track. | Verified | Within a track with several Spellcasting classes, the 2024 multiclass caster level (full, half rounded up, a third rounded down); each class prepares by its own level; Pact Magic by the Warlock's own level; `test/gestalt-multiclass.test.mjs`, `npm run test:gestalt-multiclass` |
+| 13.10 | Resolve spell slots between tracks. | Verified | The better track's progression is the shared pool (Restrained, Balanced), a pool per track in Heroic; `test/gestalt-multiclass.test.mjs` |
+| 13.11 | Resolve overlapping feat opportunities. | Verified | Feats at each class's own levels; two at one character level are one (both in Heroic) (`gestaltFeatOpportunities`); `test/gestalt-multiclass.test.mjs`, `npm run test:gestalt-multiclass` |
+| 13.12 | Preserve per-class feature progression. | Verified | Each class's features, resources, spells and Expertise by its own class level (`gbTracks` lists every class); the Features section shows a later class marked (multiclass); `npm run test:gestalt-multiclass` |
+| 13.13 | Support retraining and rebuilding. | Verified | Retraining: level down past a later class and up again choosing differently (each level recorded in the history); Change build works on the starting classes and says so for a multiclassed character; `test/gestalt-multiclass.test.mjs`, `npm run test:gestalt-multiclass` |
+| 13.14 | Test advanced multiclass combinations. | Verified | `test/gestalt-multiclass.test.mjs` (the PDF's §16.1 example, caster combinations, feats, Hit Dice, permissions) and `npm run test:gestalt-multiclass` |
 
 ## Phase 14 — Gestalt NPCs and villains
 

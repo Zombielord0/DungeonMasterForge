@@ -237,6 +237,14 @@ The Tracker's own rating (the encounter's level × party size) is unchanged for 
 - **Other apps' files (15.7, 15.9):** a 2024 character with two classes at the same level is still imported as a multiclass character, but the window says both readings and offers Import as Gestalt, which brings the homebrew and opens the Gestalt builder filled in.
 - **Converting (15.11–15.13):** ⇄ Convert to Gestalt on a Standard 2024 sheet opens the Gestalt builder filled in (class, subclass, level, species, background, base scores; `gbConvertStart`). Finishing makes a new Gestalt character (`gestaltConvertedFrom`); the original stays as it is (the backup), and the builder offers to save it as a file. In a shared campaign the DM's Gestalt rules and approval apply; the server never changes a character's ruleset in place.
 
+## Phase 13 multiclassing inside a track (PDF §16.1)
+
+- **Permission (13.1):** off unless the DM ticks "Allow multiclassing inside a track" (`gestaltRules.multiclass`). The server refuses a player's character with several classes on a track otherwise; with approval on, it waits. Offline and for the DM there's no limit; the record says it's on (`gestaltOptions.allowMulticlassing`).
+- **The record (13.2, 13.4, 13.8):** a track holds up to four classes (`classTracks[].classes`), each with its own level and subclass, adding up to the character level; a class is never on both tracks or twice. `gestaltLevels` records which class gained each level on each track, so every level's Hit Die is the larger of those two classes' dice (owner, 2026-12-02) and the history is exact for retraining. With one class a track it's left out, as before.
+- **Levelling (13.5, 13.6, 13.13):** the level-up window chooses which class gains the level on each track (default: the one that gained the last) or adds a new class, which needs its prerequisite; a class takes its subclass at its own level 3. Level down takes away the last level recorded, and a class whose level reaches 0 leaves the track. Retraining is levelling down and up again differently; Change build works on the two starting classes only.
+- **Rules by class (13.7, 13.9–13.12):** saves and starting training come from the starting classes; a later class gives its 2024 multiclass training and, for a Bard, Ranger or Rogue, one skill. Features, resources, Expertise and prepared spells go by each class's own level. A track with several Spellcasting classes uses the 2024 multiclass caster level (full levels, half rounded up, a third rounded down); the better track is the shared pool (a pool per track in Heroic); Pact Magic goes by the Warlock's own level. Feats come at each class's own feat levels; two at the same character level are one (two in Heroic).
+- **Worth knowing:** spending a Hit Die rolls the largest die the character has. Multiclass skills are chosen when the class is added.
+
 ## Rules decisions for later phases
 
 | Decision | Resolve before implementing |
@@ -245,7 +253,7 @@ The Tracker's own rating (the encounter's level × party size) is unchanged for 
 | Ability scores | Decided 2026-12-01 (owner): Enter manually (3 to 20 before background increases) joins the standard and enhanced arrays, point buys and rolled scores. |
 | Starting prerequisites | Decided 2026-11-30: checked on the final starting scores, after background increases. Still open: whether a later drop in a score affects an established class. |
 | Heroic | Decided 2026-11-30: class skills add both counts over the combined list, capped by the skills left. Still open: whether eligible spells and recovery can use either standard pool. |
-| Optional track multiclassing | How to record Hit Die history and handle retraining. |
+| Optional track multiclassing | Decided 2026-12-02 (owner): each level records which class gained it on each track; its Hit Die is the larger of those two. Retraining is levelling down and up again, with the DM's permission. |
 | Encounter budgets | Decided 2026-12-02 (owner, from the PDF's §12): each character adds the DMG threshold for its own level, a Gestalt one times its level band's weight (1–4 ×1.25, 5–10 ×1.5, 11–16 ×1.75, 17–20 ×2); the sum is rounded to the nearest XP once. The DM can change the four weights per campaign. (Until 2026-12-02 the weights went by variant.) |
 | Homebrew | Decided 2026-12-01 (Phase 12): the DM approves homebrew classes per campaign; 2014 subclasses are allowed unless the DM turns them off; other interactions are the DM's call (4.22, Deployment phase 2). |
 | Granted spells | Decided 2026-12-02 (owner): spells from a species, feat or item need a focus or their material component the way class spells do. |

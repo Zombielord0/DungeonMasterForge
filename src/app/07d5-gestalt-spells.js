@@ -20,7 +20,7 @@ function gestaltCasting(c) {
     return { cls: t.classId, sub, level: t.level, kind, ab, list: third ? third.list : clsSpellList(t.classId), fixed: third?.fixedCantrip || "",
       cantrips: allow.cantrips, prepared: allow.n, maxLevel: GP.classSpellLevel(kind, t.level), dc: 8 + prof + m[ab], atk: prof + m[ab] };
   }).filter(Boolean);
-  const slots = GP.gestaltSpellSlots(c.gestaltVariant, gbTracks(c).map(t => ({ classId: t.classId, subclass: gbSubclassName(t.subclassId), level: t.level })));
+  const slots = GP.gestaltSpellSlots(c.gestaltVariant, gbTracks(c).map(t => ({ track: t.id, classId: t.classId, subclass: gbSubclassName(t.subclassId), level: t.level })));
   return { classes, slots };
 }
 const gbPrepared = (c, cls) => (c.prepared || []).filter(p => p && p.cls === cls && p.ed === "2024");
@@ -114,10 +114,10 @@ function gestaltSpellsHTML(c) {
    right level: both classes at their track levels for class and subclass grants, and the one character level for
    species and feat grants. Neither stand-in is saved. Returns granted entries with their sources. */
 function gbGrantedSpells(c) {
-  const v = gestaltView(c), [A, B] = gbTracks(c), sub = t => gbSubclassName(t.subclassId) || null;
+  const v = gestaltView(c), [A, ...rest] = gbTracks(c), sub = t => gbSubclassName(t.subclassId) || null;
   const base = { ed: "2024", race: c.race, sub: c.sub, bg: c.bg, choices: c.choices || {}, mods: v.mods, scores: v.scores, prof: v.prof,
     feats: v.feats, traits: v.traits, bonusFeats: v.bonusFeats, asiPicks: {}, spell: {} };
-  const classes = { ...base, cls: A.classId, level: A.level, subclass: sub(A), multi: [{ cls: B.classId, lv: B.level, subclass: sub(B) }], prepared: [] };
+  const classes = { ...base, cls: A.classId, level: A.level, subclass: sub(A), multi: rest.map(B => ({ cls: B.classId, lv: B.level, subclass: sub(B) })), prepared: [] };
   const character = { ...base, cls: A.classId, level: c.characterLevel, subclass: null, multi: [], prepared: [] };
   try { syncGrantedSpells(classes); syncGrantedSpells(character); } catch (e) { console.warn("Gestalt granted spells:", e); return []; }
   const keep = (list, ok) => list.filter(p => p.bookGrant).map(p => ({ ...p, sources: p.sources.filter(ok) })).filter(p => p.sources.length);
