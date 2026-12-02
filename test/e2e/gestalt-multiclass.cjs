@@ -43,6 +43,23 @@ const server = http.createServer((req, res) => {
   await p.click('#rosterMain #sec-invocations [data-choicerm^="Eldritch Invocations|"]');
   check("…and ✕ removes it again", await p.evaluate(() => !(PCS.roster[0].choices?.["Eldritch Invocations"] || []).length));
   check("…with Eldritch Blast prepared as a Warlock cantrip, Agonizing Blast is offered for it", await p.evaluate(() => { const r = JSON.parse(JSON.stringify(PCS.roster[0])); r.prepared = [{ n: "Eldritch Blast", l: 0, ed: "2024", cls: "Warlock" }]; return CHOICES["Eldritch Invocations"].opts(gestaltView(r)).some(o => o[0] === "agonizing:Eldritch Blast"); }));
+  // owner, 2026-12-02 ("double check this for wizards and others"): class choices the Standard sheet offers appear on the Gestalt sheet too
+  const par = await p.evaluate(() => {
+    const mk = (K, S, B, SB, L) => { const o = GP.saveOptions("balanced", K, B); return { id: "g-par", name: "Par", ed: "2024", ruleset: "gestalt", rulesVersion: 1, gestaltVariant: "balanced", characterLevel: L, race: "Human", bg: "Soldier", align: "True neutral",
+      classTracks: [{ id: "A", classes: [{ classId: K, level: L, subclassId: gbSubclassId(K, S) }] }, { id: "B", classes: [{ classId: B, level: L, subclassId: gbSubclassId(B, SB) }] }],
+      gestaltOptions: { allowMulticlassing: false, abilityScoreMethod: "manual", startingEquipmentTrack: "A" },
+      gestaltBuild: { abilities: { method: "manual", base: { str: 14, dex: 14, con: 14, int: 13, wis: 13, cha: 13 }, bonus: { str: 2, dex: 0, con: 1, int: 0, wis: 0, cha: 0 } }, saves: o.combined || o.groups.map(g => g[0]), skills: ["Perception"], hp: { method: "fixed" } } }; };
+    const fey = mk("Ranger", "Fey Wanderer", "Fighter", "Champion", 3), wiz = mk("Wizard", "Evoker", "Fighter", "Champion", 18);
+    wiz.spellbook = [{ n: "Magic Missile", l: 1 }, { n: "Shield", l: 1 }, { n: "Misty Step", l: 2 }];
+    const keep = PCS.roster, html = r => { PCS.roster = [r]; RC.id = r.id; renderRosterTab(); return document.getElementById("rosterMain").innerHTML; };
+    const out = { err: [GP.gestaltRecordError(fey), GP.gestaltRecordError(wiz)], fey: /data-choice="Otherworldly Glamour"/.test(html(fey)) };
+    const w = html(wiz); out.m1 = /data-choice="Spell Mastery \(1st level\)"/.test(w); out.m2 = /data-choice="Spell Mastery \(2nd level\)"/.test(w);
+    out.opts1 = [...document.querySelectorAll('#rosterMain select[data-choice="Spell Mastery (1st level)"] option')].map(o => o.value).filter(Boolean);
+    PCS.roster = keep; RC.id = keep[0].id; renderRosterTab();
+    return out;
+  });
+  check("the Gestalt Fey Wanderer Ranger chooses its Otherworldly Glamour skill", par.fey && par.err.every(e => !e), JSON.stringify(par));
+  check("the Gestalt Wizard 18 chooses its Spell Mastery spells (1st and 2nd level) from its spellbook", par.m1 && par.m2 && par.opts1.includes("Magic Missile") && !par.opts1.includes("Sleep"), JSON.stringify({ ...par, opts1: par.opts1.slice(0, 5) }));
   check("a Gestalt character without a Warlock has no Invocations section", await p.evaluate(() => { const r = PCS.roster[0], o = JSON.parse(JSON.stringify(r)); o.id = "pc-nowl"; o.classTracks[1].classes[0] = { classId: "Rogue", level: 5, subclassId: gbSubclassId("Rogue", "Thief") }; return !/sec-invocations/.test(gestaltSheetHTML(o)); }));
 
   // 13.5: level up, Class A takes a level of Rogue (offline: no campaign, so multiclassing is open)

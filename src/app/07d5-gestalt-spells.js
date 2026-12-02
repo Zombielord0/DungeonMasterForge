@@ -150,6 +150,7 @@ function gestaltSpellExtrasHTML(c, k, granted) {
       ${book.length ? `<div class="prep-row" style="margin-top:6px">${book.slice().sort((a, b) => a.l - b.l || a.n.localeCompare(b.n)).map(s => `<span class="prep-chip"><span class="prep-b">${esc(s.n)} <small class="muted">${esc(gbOrdinal(s.l).replace(" level", ""))}</small></span><button type="button" class="icon-btn" data-gbbookrm="${esc(s.n)}" aria-label="Remove ${esc(s.n)} from your spellbook">✕</button></span>`).join("")}</div>` : ""}
       ${rituals.length ? `<p class="hint">Ritual Adept: cast ${esc(rituals.map(s => s.n).join(", "))} as rituals from your spellbook without preparing them.</p>` : ""}
       ${notInBook.length ? `<p class="hint enc">Not in your spellbook: ${esc(notInBook.map(p => p.n).join(", "))}. Add them, or prepare others.</p>` : ""}
+      ${gbSpellMasteryHTML(c, book)}
       <details class="gb-prep"><summary class="btn sm">Add to spellbook</summary><div class="row" style="margin-top:6px"><input type="search" data-gbbookq placeholder="Search Wizard spells" aria-label="Search Wizard spells for your spellbook"></div><div class="prep-res" data-gbbookres>${gbBookResults(c, k, "")}</div></details></div>`);
   }
   const rec = gestaltFeatureRows(c).filter(f => f.mc === k.cls && Object.hasOwn(GB_RECOVERY, f.f));
@@ -160,6 +161,14 @@ function gestaltSpellExtrasHTML(c, k, granted) {
   }
   rows.push(`<p class="hint">Focus: ${esc(GB_FOCUS[k.cls] || "the class's focus")}. Rituals: a prepared spell with the Ritual tag can be cast as a ritual.</p>`);
   return rows.join("");
+}
+/* Spell Mastery (Wizard 18): a 1st- and a 2nd-level spell from the spellbook, as the Standard sheet's spellbook offers.
+   The choices are the Standard sheet's (CHOICES); the list shows this Gestalt spellbook's spells (c.spellbook). */
+function gbSpellMasteryHTML(c, book) {
+  const keys = WIZARD_SPELL_CHOICES.filter(x => x.feature === "Spell Mastery").map(x => x.choice), v = gestaltView(c);
+  if (!keys.some(k => CHOICES[k].n(v))) return "";
+  const bv = { ...v, wizardBook: { edition: "2024", spells: book.map(s => spellOf("2024", s.n)).filter(Boolean).map(wizardBookEntry) } };
+  return `<div data-gbmastery><p class="hint">Spell Mastery: choose from your spellbook.</p>${keys.map(k => choiceHTML(bv, k)).join("")}</div>`;
 }
 function gbBookResults(c, k, q) {
   const have = new Set(gbBook(c).map(s => s.n)), words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);

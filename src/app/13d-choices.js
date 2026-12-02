@@ -62,6 +62,8 @@ const opt3 = L => L.map(x => typeof x === "string" ? [x, x, ""] : [x[0], x[1], x
 // Use the owning class level, including when the subclass belongs to a multiclass.
 function expansionSubclassLevel(c, cls, subclass, ed) {
   if(ed&&edOf(c)!==ed&&!(ed==="2014"&&edOf(c)==="2024"&&subclassEntry("2024",cls,subclass)?.compatibility))return 0;
+  /* a Gestalt character: the class on either track with that subclass (owner, 2026-12-02: its choices show on the Gestalt sheet) */
+  if (CharacterProgression.isGestalt(c)) return +((c.classTracks || []).flatMap(t => Array.isArray(t?.classes) ? t.classes : []).find(e => e?.classId === cls && String(e.subclassId || "").split("|").slice(3).join("|") === subclass)?.level) || 0;
   if (c.cls === cls && c.subclass === subclass) return +c.level;
   return +(c.multi || []).find(entry => entry.cls === cls && entry.subclass === subclass)?.lv || 0;
 }

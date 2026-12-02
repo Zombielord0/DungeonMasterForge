@@ -12,7 +12,7 @@ const NEWS = [
     "Encounter weights follow the Gestalt rules by character level: ×1.25 at levels 1–4, up to ×2 at 17–20.",
     "DMs can write rulings for interactions the rules leave to them (Sources tab → Gestalt rules → My rulings); players see them on their Gestalt sheets.",
     "Everyone signed in can build Gestalt characters. A character stays yours until you add it to the party; the campaign's Gestalt rules only apply to the party.",
-    "Gestalt Warlocks have the Eldritch Invocations section (✧ Invocations) to choose their invocations, as other Warlocks do."
+    "Gestalt Warlocks have the Eldritch Invocations section (✧ Invocations) to choose their invocations, as other Warlocks do. Gestalt Fey Wanderer Rangers choose their Otherworldly Glamour skill, and level 18 Wizards their Spell Mastery spells, from the spellbook."
   ] },
   { id: "2026-12-02-gestalt-villains", date: "2026-12-02", title: "Gestalt villains and boss phases", go: "monsters", items: [
     "The monster builder has a Gestalt villain card: pick two classes and a level, tick abilities such as Sneak Attack, Rage or Spellcasting, and add them to the stat block with numbers worked out for your monster. Its own actions stay as they are.",
