@@ -230,6 +230,10 @@ The Tracker's own rating (the encounter's level × party size) is unchanged for 
 - **Worth knowing:** approval is by the class's name; the character's copy of its rules is checked for shape, not compared with the DM's homebrew (homebrew is trusted campaign content). The copy is made when the build is made or changed (Change build refreshes it), not when the homebrew is edited later. Saving the rules form drops an approved class that can no longer be adapted or was deleted, and logs it.
 - **The Compendium (12.15):** Other rules, with the 2024 rules: five Gestalt rules entries in the Forge's own words (`gbCompendiumEntries`).
 
+## 4.22 the DM's rulings
+
+§4: "The DM adjudicates unintended interactions and infinite resource loops." The Forge doesn't automate those; the DM writes rulings instead. They're part of the campaign's Gestalt rules (`gestaltRules.rulings: [{ id, text, at }]`, at most 50, one line of up to 500 characters each), added and withdrawn on the Sources tab, checked by the server (`normalizeGestaltRules`), logged ("DM ruling: …", "DM ruling withdrawn: …"), and shown as text on every Gestalt sheet in the campaign, under Shared and non-stacking.
+
 ## Phase 14 Gestalt NPCs and villains (PDF §15)
 
 §15: reserve Gestalt builds for major villains, rivals and elite mercenaries; "use monster stat blocks with selected class features rather than full PC sheets, and assess CR from final combat capabilities." So a Gestalt villain is a monster made in the monster builder, not a character.

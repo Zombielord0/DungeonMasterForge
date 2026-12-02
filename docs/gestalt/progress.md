@@ -50,7 +50,7 @@ The owner chose on 2026-12-01 to finish Phases 12, 15, 16 and 17 for the first r
 
 - Phase 13 (optional multiclassing inside a track): done 2026-12-02.
 - Phase 14 (Gestalt NPCs and villains): done 2026-12-02.
-- 4.22 (a DM ruling record for unsupported interactions). The sheet already tells players the DM decides these.
+- 4.22 (a DM ruling record for unsupported interactions): done 2026-12-02.
 
 ## Phase 1 — Core rules engine and data structure
 
@@ -144,7 +144,7 @@ The Forge form in `src/index.html` uses `src/app/07e-generator.js` for quick cre
 | 4.19 | Implement Epic Boon eligibility. | Verified | `npm run test:gestalt-features`: Epic Boons are offered only at 19; Boon of Fortitude +40 HP, Boon of Speed +30 ft; scores up to 30 |
 | 4.20 | Grant both level 20 capstones. | Verified | `npm run test:gestalt-features`: Extra Attack (3) and Stroke of Luck both at 20; Barbarian and Monk capstones raise STR, CON, DEX and WIS by 4 (max 25) |
 | 4.21 | Validate potentially conflicting feature interactions. | Verified | `npm run test:gestalt-stacking`: the PDF's interactions shown for the pair (Rage and casting, Rage and Flurry, Sneak Attack and Smite, Monk limits, Metamagic, Action Surge, Pact slots) |
-| 4.22 | Add DM adjudication for unsupported interactions. | Deferred (Deployment phase 2) | `npm run test:gestalt-stacking`: the sheet says the DM adjudicates unintended interactions and resource loops, which the Forge doesn't automate. A DM ruling record joins with DM approvals (10.8). |
+| 4.22 | Add DM adjudication for unsupported interactions. | Verified | The sheet says the DM adjudicates unintended interactions and resource loops (`npm run test:gestalt-stacking`). The DM's rulings (Sources tab → Gestalt rules → My rulings, `gestaltRules.rulings`) are checked by the server, logged, and shown on players' Gestalt sheets under Your DM's rulings; `test/gestalt-campaign.test.mjs`, `test/api.test.mjs`, `npm run test:gestalt-campaign` |
 
 ## Phase 5 — Spellcasting engine
 

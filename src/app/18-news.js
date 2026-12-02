@@ -9,7 +9,8 @@ const NEWS = [
     "Any character can now be saved as a file (⬇ Save as file) and imported again, and a 2024 character can be converted to Gestalt while the original is kept.",
     "The Compendium has the Gestalt rules under Other rules.",
     "With the DM's permission (Sources tab), a Gestalt track can take a new class when levelling, as in the rules' §16.1: Fighter 5 + Rogue 1 / Warlock 6.",
-    "Encounter weights follow the Gestalt rules by character level: ×1.25 at levels 1–4, up to ×2 at 17–20."
+    "Encounter weights follow the Gestalt rules by character level: ×1.25 at levels 1–4, up to ×2 at 17–20.",
+    "DMs can write rulings for interactions the rules leave to them (Sources tab → Gestalt rules → My rulings); players see them on their Gestalt sheets."
   ] },
   { id: "2026-12-02-gestalt-villains", date: "2026-12-02", title: "Gestalt villains and boss phases", go: "monsters", items: [
     "The monster builder has a Gestalt villain card: pick two classes and a level, tick abilities such as Sneak Attack, Rage or Spellcasting, and add them to the stat block with numbers worked out for your monster. Its own actions stay as they are.",

@@ -868,7 +868,20 @@ export function normalizeGestaltRules(value) {
     legacy: v.legacy !== false,
     /* §16.1 (Phase 13): multiclassing inside a track, only with the DM's permission */
     multiclass: v.multiclass === true,
+    /* 4.22: the DM's rulings on interactions the Forge doesn't automate (§4): one line each, shown on players' sheets */
+    rulings: normalizeRulings(v.rulings),
   };
+}
+function normalizeRulings(list) {
+  const out = [], seen = new Set();
+  for (const r of Array.isArray(list) ? list : []) {
+    if (out.length >= 50) break;
+    if (!isRecord(r) || typeof r.id !== "string" || !/^[\w-]{1,40}$/.test(r.id) || seen.has(r.id) || typeof r.text !== "string") continue;
+    const text = r.text.replace(/\s+/g, " ").trim().slice(0, 500); if (!text) continue;
+    const t = typeof r.at === "string" ? Date.parse(r.at) : NaN;
+    seen.add(r.id); out.push({ id: r.id, text, at: Number.isFinite(t) ? new Date(t).toISOString() : "" });
+  }
+  return out;
 }
 // 2014 subclasses offered with the 2024 rules ("2014 subclass compatibility"): their sources in a subclass id.
 export const LEGACY_SUBCLASS_SOURCES = Object.freeze(["phb-2014", "tce", "xge", "scag", "vrgr", "dmg-2014", "bgg", "ftd", "ggr", "mot"]);
@@ -940,6 +953,8 @@ export function gestaltRulesChanges(beforeValue, afterValue, names = {}) {
   for (const k of a.classes.filter(x => !b.classes.includes(x))) out.push(`Gestalt class no longer approved: ${k}`);
   if (a.multiclass !== b.multiclass) out.push(b.multiclass ? "Multiclassing inside a Gestalt track allowed" : "No multiclassing inside a Gestalt track");
   if (a.legacy !== b.legacy) out.push(b.legacy ? "2014 subclasses allowed for Gestalt characters" : "No 2014 subclasses for Gestalt characters");
+  for (const r of b.rulings.filter(x => !a.rulings.some(y => y.id === x.id))) out.push(`DM ruling: ${r.text}`);
+  for (const r of a.rulings.filter(x => !b.rulings.some(y => y.id === x.id))) out.push(`DM ruling withdrawn: ${r.text}`);
   for (const id of b.approved.filter(x => !a.approved.includes(x))) out.push(`Approved ${names[id] || id}`);
   for (const id of a.approved.filter(x => !b.approved.includes(x))) out.push(`Approval withdrawn: ${names[id] || id}`);
   return out;

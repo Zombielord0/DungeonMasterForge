@@ -152,6 +152,21 @@ const gestalt = (id, variant = "balanced") => ({
     await pl.evaluate(() => { RC.id = "g-bal"; pcShow("sheet"); renderRosterTab(); });
     check("10.11 gritty resting (PDF §13): Short Rest (4 hours), Long Rest (24 hours)", /Short Rest \(4 hours\)/.test(await pl.textContent('#rosterMain [data-gbrest="short"]')) && /Long Rest \(24 hours\)/.test(await pl.textContent('#rosterMain [data-gbrest="long"]')));
 
+    // 4.22 the DM's rulings: added on the Sources tab (Enter adds it), shared, logged, shown on the player's sheet; withdrawn again
+    await dm.bringToFront(); await dm.goto(URL + "#tracker"); await ready(dm);
+    await dm.evaluate(id => { activeId = id; subTab = "sources"; renderTracker(); }, await tracker());
+    await dm.fill("#campaignGestalt input[name=gruling]", "Rage and Hex: no Concentration on Hex while raging <b>ever</b>");
+    await dm.press("#campaignGestalt input[name=gruling]", "Enter");
+    check("4.22 the DM's ruling is listed on the Sources tab", /Rage and Hex/.test(await dm.textContent("#campaignGestalt [data-gbrulings]")));
+    await pl.bringToFront();
+    const ruled = await pl.waitForFunction(() => (Portal.gestaltRules?.()?.rulings || []).length === 1, null, { timeout: 70000, polling: 1000 }).then(() => true).catch(() => false);
+    await pl.evaluate(() => { RC.id = "g-bal"; pcShow("sheet"); renderRosterTab(); });
+    const rtext = await pl.textContent("#rosterMain [data-gbrulings]").catch(() => "");
+    check("…the player's Gestalt sheet shows it under Your DM's rulings, as text", ruled && /Your DM's rulings/.test(rtext) && /<b>ever<\/b>/.test(rtext) && await pl.evaluate(() => !document.querySelector("#rosterMain [data-gbrulings] b b")), rtext);
+    check("…and the server logged it", ((await shared(pl)).gestaltLog || []).some(x => /^DM ruling: Rage and Hex/.test(x.text)));
+    await dm.bringToFront(); await dm.click("#campaignGestalt [data-gbruledel]");
+    check("…withdrawing it removes it from the list", await dm.evaluate(() => !document.querySelector("#campaignGestalt [data-gbruling]") && Store.list().every(c => !(c.gestaltRules?.rulings || []).length)));
+
     // 10.14 the DM's backup carries the rules and their log
     const bk = await dm.evaluate(() => backupData()["dmforge.campaigns.v1"] || "");
     check("10.14 the DM's backup has the campaign's Gestalt rules and their log", /"gestaltRules":\{"mode":"gestalt"/.test(bk) && /gestaltRulesLog/.test(bk));

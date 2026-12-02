@@ -89,9 +89,14 @@ function gestaltStackingHTML(c, v) {
   const notes = gbInteractions(c);
   return `<div class="sec"><div class="sec-h"><h3>Shared and non-stacking</h3></div><ul class="plain">${out.join("")}
     ${notes.map(n => `<li class="gb-note">${esc(n)}</li>`).join("")}</ul>
-    <p class="hint">The DM adjudicates unintended interactions and infinite resource loops (§4); the Forge doesn't automate those.</p></div>`;
+    <p class="hint">The DM adjudicates unintended interactions and infinite resource loops (§4); the Forge doesn't automate those.</p>${gbRulingsHTML(c)}</div>`;
 }
 
+/* 4.22: the campaign DM's rulings on those interactions */
+function gbRulingsHTML(c) {
+  const R = gbRulesFor(c); if (!R || !R.rulings.length) return "";
+  return `<div data-gbrulings><b>Your DM's rulings</b><ul class="plain">${R.rulings.map(r => `<li class="gb-note">${esc(r.text)}${r.at ? ` <small class="muted">${esc(new Date(r.at).toLocaleDateString())}</small>` : ""}</li>`).join("")}</ul></div>`;
+}
 /* the same rules as plain sentences, for the printable sheet */
 function gbStackingLines(c, v) {
   const ea = v.feats.filter(f => /^Extra Attack/.test(f.f)).map(f => GP.attacksFromFeature(f.f)), out = [`Attacks per Attack action: ${Math.max(1, ...ea)}${ea.length > 1 ? " (the strongest Extra Attack only)" : ""}.`];

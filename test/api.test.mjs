@@ -643,7 +643,13 @@ test("Phase 10: campaign Gestalt rules are checked on every save, with a server-
   assert.ok(lines.includes("Characters: Standard and Gestalt characters") && lines.includes("Gestalt variants: balanced") && lines.includes("Characters: Gestalt characters only"), lines.join(" | "));
   assert.ok(lines.includes("Approved Aldric"), lines.join(" | "));
   assert.ok(!lines.includes("forged"));
-  assert.deepEqual(shared.gestaltRules, { mode: "gestalt", variants: ["balanced"], approval: false, gritty: false, approved: ["g-h"], classes: [], legacy: true, multiclass: false });
+  assert.deepEqual(shared.gestaltRules, { mode: "gestalt", variants: ["balanced"], approval: false, gritty: false, approved: ["g-h"], classes: [], legacy: true, multiclass: false, rulings: [] });
+  // 4.22: the DM's rulings reach players, checked by the server, and each one is logged
+  assert.equal((await call(DM, "PUT", journal, { data: { name: "Gestalt Rules", gestaltRules: { mode: "gestalt", variants: ["balanced"], approved: ["g-h"], rulings: [{ id: "r1", text: "<b>Rage</b> and Hex: allowed", at: "2026-12-02T10:00:00.000Z" }, { id: "bad id", text: "dropped" }] } } })).status, 200);
+  const after = (await call(AVA, "GET", `campaigns/${cid}/shared`)).body.journal.data;
+  assert.deepEqual(after.gestaltRules.rulings, [{ id: "r1", text: "<b>Rage</b> and Hex: allowed", at: "2026-12-02T10:00:00.000Z" }]);
+  assert.ok(after.gestaltLog.some(x => x.text === "DM ruling: <b>Rage</b> and Hex: allowed"), after.gestaltLog.map(x => x.text).join(" | "));
+  assert.equal((await call(AVA, "PUT", journal, { data: { name: "x", gestaltRules: { rulings: [{ id: "r9", text: "forged" }] } } })).status, 403);
 });
 test("Phase 12: a homebrew Gestalt class saves only once the DM approves it, and carries its own rules", async () => {
   const { classDefFromHomebrew } = await import("../src/character-progression.mjs");
