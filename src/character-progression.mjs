@@ -830,7 +830,10 @@ export function gestaltRulesChanges(beforeValue, afterValue, names = {}) {
 // ---- Phase 11: encounter balancing (§§12–13) ----
 // How much of a normal character's encounter budget one Gestalt character counts as, by variant. The rules PDF gives
 // guidance only; these are the Forge's starting values (owner may change them), and the DM sets their own per campaign.
-export const GESTALT_ENCOUNTER_WEIGHTS = Object.freeze({ restrained: 1.25, balanced: 1.5, heroic: 2 });
+// PDF §12 (owner, 2026-12-02): by character level, whatever the variant: 1–4 ×1.25, 5–10 ×1.5, 11–16 ×1.75, 17–20 ×2.
+export const GESTALT_ENCOUNTER_WEIGHTS = Object.freeze({ t1: 1.25, t2: 1.5, t3: 1.75, t4: 2 });
+export const GESTALT_ENCOUNTER_BANDS = Object.freeze({ t1: "levels 1–4", t2: "levels 5–10", t3: "levels 11–16", t4: "levels 17–20" });
+export const encounterWeightKey = level => { const l = Math.min(20, Math.max(1, Math.trunc(Number(level)) || 1)); return l <= 4 ? "t1" : l <= 10 ? "t2" : l <= 16 ? "t3" : "t4"; };
 // The DM's weights: 1 to 3 in steps of 0.05; anything else falls back to the starting value.
 export function normalizeEncounterWeights(value) {
   const v = isRecord(value) ? value : {}, out = {};
@@ -842,7 +845,7 @@ export function normalizeEncounterWeights(value) {
 }
 const ENC_DIFFS = ["easy", "medium", "hard", "deadly"];
 // The party's XP thresholds. members: [{ level, gestalt, variant }]; thresholds: { easy: [20 numbers], … } (the DMG table).
-// Each character adds the threshold for its own level (11.5), a Gestalt character times its variant's weight (11.3, 11.4).
+// Each character adds the threshold for its own level (11.5), a Gestalt character times its level band's weight (11.3, 11.4).
 // Rounding (decided 2026-12-01): the sum is rounded to the nearest whole XP once, at the end.
 export function encounterThresholds(members, thresholds, weightsValue) {
   const w = normalizeEncounterWeights(weightsValue), out = {};
@@ -850,7 +853,7 @@ export function encounterThresholds(members, thresholds, weightsValue) {
     let sum = 0;
     for (const m of Array.isArray(members) ? members : []) {
       const lv = Math.min(20, Math.max(1, Math.trunc(Number(m?.level)) || 1));
-      sum += thresholds[d][lv - 1] * (m?.gestalt ? (Object.hasOwn(w, m.variant) ? w[m.variant] : w.balanced) : 1);
+      sum += thresholds[d][lv - 1] * (m?.gestalt ? w[encounterWeightKey(lv)] : 1);
     }
     out[d] = Math.round(sum);
   }

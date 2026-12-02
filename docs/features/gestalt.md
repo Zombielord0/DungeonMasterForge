@@ -8,7 +8,7 @@ Gestalt is a house-rules option (2024 rules only): a character advances in two c
 - **The sheet:** both tracks, features by source with how each is used and how it stacks, resources by class, one Concentration, the turn tracker (one action, one spell slot a turn, Action Surge, Rage, Sneak Attack), attacks from equipment, spells by class with separate DCs, and slot pools by variant.
 - **Levelling:** both tracks move together, one level at a time (subclasses at 3, Hit Die rolls, feat picks).
 - **Campaigns (DM, Tracker → Sources → Gestalt rules):** which characters are allowed (Standard, both, Gestalt only), which variants, approval for new Gestalt characters, gritty resting, encounter weights, homebrew classes allowed as Gestalt classes, and whether 2014 subclasses are allowed. The server checks players' characters against these on every save.
-- **Encounters:** cards show the rating for the actual party (a Gestalt character counts as ×1.25, ×1.5 or ×2) beside the Standard rating, with suggestions. XP awards don't change.
+- **Encounters:** cards show the rating for the actual party (a Gestalt character counts as ×1.25 to ×2 by its level, from the PDF's §12) beside the Standard rating, with suggestions. XP awards don't change.
 - **Files:** ⬇ Save as file on any sheet; Import character reads it back (with its homebrew). A 2024 file from another app with two classes at the same level can be imported as Gestalt. ⇄ Convert to Gestalt on a Standard 2024 sheet makes a Gestalt version; the original stays.
 - **Rules reference:** Compendium → Other rules → "Gestalt …" entries.
 

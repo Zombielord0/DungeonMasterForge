@@ -1,7 +1,7 @@
 // Gestalt Phase 11: encounter budgets for Gestalt and mixed parties (11.2–11.10).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { GESTALT_ENCOUNTER_WEIGHTS, normalizeEncounterWeights, encounterThresholds, encounterRating, encounterSuggestions } from "../src/character-progression.mjs";
+import { GESTALT_ENCOUNTER_WEIGHTS, encounterWeightKey, normalizeEncounterWeights, encounterThresholds, encounterRating, encounterSuggestions } from "../src/character-progression.mjs";
 
 /* the 2014 DMG thresholds, as in src/app/01-core.js */
 const THR = {
@@ -13,25 +13,30 @@ const THR = {
 const mult = n => n <= 1 ? 1 : n === 2 ? 1.5 : n <= 6 ? 2 : n <= 10 ? 2.5 : n <= 14 ? 3 : 4;
 const std = level => ({ level, gestalt: false }), gst = (level, variant = "balanced") => ({ level, gestalt: true, variant });
 
-test("starting weights by variant", () => {
-  assert.deepEqual({ ...GESTALT_ENCOUNTER_WEIGHTS }, { restrained: 1.25, balanced: 1.5, heroic: 2 });
-  assert.deepEqual(normalizeEncounterWeights(null), { restrained: 1.25, balanced: 1.5, heroic: 2 });
+test("starting weights by character level, PDF §12 (owner, 2026-12-02)", () => {
+  assert.deepEqual({ ...GESTALT_ENCOUNTER_WEIGHTS }, { t1: 1.25, t2: 1.5, t3: 1.75, t4: 2 });
+  assert.deepEqual(normalizeEncounterWeights(null), { t1: 1.25, t2: 1.5, t3: 1.75, t4: 2 });
+  assert.deepEqual([1, 4, 5, 10, 11, 16, 17, 20].map(encounterWeightKey), ["t1", "t1", "t2", "t2", "t3", "t3", "t4", "t4"]);
 });
 test("the DM's weights: 1 to 3 in steps of 0.05, else the starting value (11.6)", () => {
-  assert.deepEqual(normalizeEncounterWeights({ restrained: 1.1, balanced: "1.73", heroic: 9 }), { restrained: 1.1, balanced: 1.75, heroic: 2 });
-  assert.deepEqual(normalizeEncounterWeights({ restrained: 0.5, balanced: "x", heroic: -1 }), { restrained: 1.25, balanced: 1.5, heroic: 2 });
+  assert.deepEqual(normalizeEncounterWeights({ t1: 1.1, t2: "1.73", t3: 9, t4: 2.5 }), { t1: 1.1, t2: 1.75, t3: 1.75, t4: 2.5 });
+  assert.deepEqual(normalizeEncounterWeights({ t1: 0.5, t2: "x", t3: -1 }), { t1: 1.25, t2: 1.5, t3: 1.75, t4: 2 });
+  /* weights saved by variant before 2026-12-02 are ignored: the PDF's starting values apply */
+  assert.deepEqual(normalizeEncounterWeights({ restrained: 1.1, balanced: 3, heroic: 1 }), { t1: 1.25, t2: 1.5, t3: 1.75, t4: 2 });
 });
 test("a Standard party matches the DMG thresholds (11.2)", () => {
   assert.deepEqual(encounterThresholds([std(5), std(5), std(5), std(5)], THR), { easy: 1000, medium: 2000, hard: 3000, deadly: 4400 });
 });
-test("Gestalt characters count by their variant (11.3)", () => {
+test("Gestalt characters count by their level, whatever the variant (11.3, PDF §12)", () => {
   const t = encounterThresholds([gst(5), gst(5), gst(5), gst(5)], THR);
   assert.equal(t.medium, 3000); /* 4 × 500 × 1.5 */
-  assert.equal(encounterThresholds([gst(5, "heroic")], THR).hard, 1500);
-  assert.equal(encounterThresholds([gst(5, "restrained")], THR).easy, 313); /* 312.5, rounded once */
+  assert.equal(encounterThresholds([gst(5, "heroic")], THR).hard, 1125); /* 750 × 1.5, not × 2 */
+  assert.equal(encounterThresholds([gst(3, "restrained")], THR).easy, 94); /* 75 × 1.25 = 93.75, rounded once */
+  assert.equal(encounterThresholds([gst(12)], THR).medium, 3500); /* 2000 × 1.75 */
+  assert.equal(encounterThresholds([gst(17)], THR).deadly, 17600); /* 8800 × 2 */
 });
 test("a mixed party with different levels (11.4, 11.5)", () => {
-  const t = encounterThresholds([std(3), gst(5), std(4)], THR, { balanced: 2 });
+  const t = encounterThresholds([std(3), gst(5), std(4)], THR, { t2: 2 });
   assert.equal(t.medium, 150 + 1000 + 250);
 });
 test("rating against adjusted thresholds (11.7)", () => {

@@ -128,7 +128,7 @@ $("#campMain").addEventListener("submit", event => {
   if (!variants.length) { toast("Allow at least one Gestalt variant."); return; }
   /* Phase 11: the DM's encounter weights (kept in the Tracker campaign only; players never see them) */
   const W0 = CharacterProgression.normalizeEncounterWeights(c.gestaltEncounter), W = CharacterProgression.normalizeEncounterWeights(Object.fromEntries(Object.keys(W0).map(k => [k, d.get("gweight-" + k)])));
-  const wl = Object.keys(W).some(k => W[k] !== W0[k]) ? [`Encounter weights: ${Object.entries(W).map(([k, v]) => `${gbVariantName(k)} ×${v}`).join(", ")}`] : [];
+  const wl = Object.keys(W).some(k => W[k] !== W0[k]) ? [`Encounter weights: ${gbEncWeightsText(W)}`] : [];
   c.gestaltEncounter = W;
   const lines = [...gestaltRulesSet(c, { ...R, mode: d.get("gmode"), variants, approval: d.has("gapproval"), gritty: d.has("ggritty"), classes: d.getAll("gclass"), legacy: d.has("glegacy") }), ...wl];
   if (wl.length) { c.gestaltRulesLog = [...(Array.isArray(c.gestaltRulesLog) ? c.gestaltRulesLog : []), { at: new Date().toISOString(), text: wl[0] }].slice(-50); Store.save(c); }

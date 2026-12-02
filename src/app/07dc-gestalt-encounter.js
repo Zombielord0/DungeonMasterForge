@@ -36,7 +36,7 @@ function gbEncMetaHTML(c, e, M) {
 /* the "Gestalt party" part of How to run this encounter (11.8–11.12) */
 function gbEncGuide(c, e, M) {
   const G = gbEncMath(c, e, M); if (!G) return null;
-  const out = [`Rated ${G.rating} for this party, ${M.rating} by the Standard rules. Each character counts at their own level; Gestalt characters count as ${Object.entries(GP.normalizeEncounterWeights(c.gestaltEncounter)).map(([k, v]) => `×${v} (${gbVariantName(k)})`).join(", ")} of a normal character (change these on the Sources tab).`];
+  const out = [`Rated ${G.rating} for this party, ${M.rating} by the Standard rules. Each character counts at their own level; Gestalt characters count as ${gbEncWeightsText(GP.normalizeEncounterWeights(c.gestaltEncounter))} of a normal character, by their level (change these on the Sources tab).`];
   if (G.sug) {
     out.push(`To keep it ${M.rating} (adjusted XP ${G.sug.needed.toLocaleString()}, now ${G.sug.adj.toLocaleString()}), pick one:`);
     if (G.sug.extra && G.main) out.push(`Add ${G.sug.extra} more ${G.main.stat} (CR ${crLabel(G.main.cr)}).`);
@@ -51,10 +51,12 @@ function gbEncGuide(c, e, M) {
   return ["Gestalt party", out];
 }
 /* the DM's weights, in the Gestalt rules form (11.6) */
+/* "×1.25 (levels 1–4), ×1.5 (levels 5–10), …" */
+const gbEncWeightsText = W => Object.entries(W).map(([k, v]) => `×${v} (${GP.GESTALT_ENCOUNTER_BANDS[k]})`).join(", ");
 function gbEncWeightsHTML(c) {
-  const W = GP.normalizeEncounterWeights(c.gestaltEncounter);
-  return `<fieldset><legend>Encounter difficulty: how much one Gestalt character counts as</legend>${Object.keys(GP.GESTALT_ENCOUNTER_WEIGHTS).map(v => `<label class="lbl" style="display:inline-block;margin-right:10px">${esc(gbVariantName(v))} ×<input type="number" name="gweight-${v}" min="1" max="3" step="0.05" value="${esc(W[v])}" style="width:80px"></label>`).join("")}
-    <p class="hint">1 = a normal character. Starting values: ${Object.entries(GP.GESTALT_ENCOUNTER_WEIGHTS).map(([k, v]) => `${esc(gbVariantName(k))} ×${v}`).join(", ")}. Encounter cards show both ratings; XP awards don't change.</p></fieldset>`;
+  const W = GP.normalizeEncounterWeights(c.gestaltEncounter), cap = s => s[0].toUpperCase() + s.slice(1);
+  return `<fieldset><legend>Encounter difficulty: how much one Gestalt character counts as, by level</legend>${Object.keys(GP.GESTALT_ENCOUNTER_WEIGHTS).map(v => `<label class="lbl" style="display:inline-block;margin-right:10px">${esc(cap(GP.GESTALT_ENCOUNTER_BANDS[v]))} ×<input type="number" name="gweight-${v}" min="1" max="3" step="0.05" value="${esc(W[v])}" style="width:80px"></label>`).join("")}
+    <p class="hint">1 = a normal character. Starting values from the Gestalt rules (§12): ${esc(gbEncWeightsText(GP.GESTALT_ENCOUNTER_WEIGHTS))}. Encounter cards show both ratings; XP awards don't change.</p></fieldset>`;
 }
 /* random encounters sized for the party (11.4): a party with Gestalt characters counts as this many normal characters */
 function gbEncPartySize(c, lv, diff) {

@@ -50,7 +50,7 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   // 11.1, 11.2, 11.3, 11.7: both ratings on the card
   const m1 = await meta();
   check("11.7 the card shows the Gestalt party's rating and the Standard one", /^Medium for this Gestalt party \(4 Gestalt of 4\) · Standard rating Hard/.test(m1), m1);
-  check("11.3 the budget counts Balanced characters as ×1.5 (Hard 5,400 at level 6)", m1.includes("Hard 5,400") && m1.includes("Medium 3,600"), m1);
+  check("11.3 the budget counts level 5–10 Gestalt characters as ×1.5, PDF §12 (Hard 5,400 at level 6)", m1.includes("Hard 5,400") && m1.includes("Medium 3,600"), m1);
   // 11.8–11.10 suggestions
   check("11.8, 11.10 the card says what keeps it Hard: one more Ogre or +20% HP", m1.includes("To keep it Hard: +1 Ogre or +20% monster HP"), m1);
   await p.click(`#enc-${ids.eid} details.guide summary`);
@@ -64,7 +64,7 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   check("11.11 a boss with legendary actions: use every one", /legendary actions and resistances: use every one/.test(lg[0]), lg[0]);
   check("11.11 a boss without: add legendary or lair actions, or minions", /Give it 1 to 3 legendary actions/.test(lg[1]) && /lair actions on initiative 20/.test(lg[1]), lg[1]);
   // 11.4 random encounters are sized for the party
-  check("11.4 a random Hard roll is sized for 6 normal characters (4 Balanced ×1.5)", await p.evaluate(i => gbEncPartySize(Store.get(i.cid), 6, "hard") === 6, ids));
+  check("11.4 a random Hard roll is sized for 6 normal characters (4 Gestalt level 6 ×1.5)", await p.evaluate(i => gbEncPartySize(Store.get(i.cid), 6, "hard") === 6, ids));
   // 11.5 different levels: a character without a sheet counts at the encounter's level, a Standard one at its own
   const mixed = await p.evaluate(i => {
     const c = Store.get(i.cid), std = generateCharacter({ seed: "m1", name: "Mira", cls: "Fighter", level: 3, ed: "2024" }); pcEnsure(std); PCS.roster.push(std);
@@ -75,17 +75,17 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   check("11.5 a mixed party: Gestalt 6 ×1.5, Standard 3, an unsaved hero at the encounter's level 6", mixed.thr.medium === 900 + 150 + 600 && mixed.gestalt === 1, JSON.stringify(mixed.thr));
   // 11.6 the DM's weights on the Sources tab
   await p.evaluate(() => { subTab = "sources"; renderTracker(); });
-  await p.fill("#campaignGestalt [name=gweight-balanced]", "1");
+  await p.fill("#campaignGestalt [name=gweight-t2]", "1");
   await p.click("#campaignGestalt button[type=submit]"); await p.waitForTimeout(150);
   const W = await p.evaluate(i => Store.get(i.cid).gestaltEncounter, ids);
-  check("11.6 the DM's weight is saved on the campaign", W && W.balanced === 1 && W.heroic === 2, JSON.stringify(W));
-  check("…and logged", await p.evaluate(i => (Store.get(i.cid).gestaltRulesLog || []).some(x => /Encounter weights: Restrained ×1.25, Balanced ×1, Heroic ×2/.test(x.text)), ids));
+  check("11.6 the DM's weight is saved on the campaign", W && W.t2 === 1 && W.t4 === 2, JSON.stringify(W));
+  check("…and logged", await p.evaluate(i => (Store.get(i.cid).gestaltRulesLog || []).some(x => /Encounter weights: ×1.25 \(levels 1–4\), ×1 \(levels 5–10\), ×1.75 \(levels 11–16\), ×2 \(levels 17–20\)/.test(x.text)), ids));
   check("…and never shared with players (not in the journal)", await p.evaluate(i => !("gestaltEncounter" in journalFor(Store.get(i.cid))), ids));
   await p.evaluate(() => { subTab = "encounters"; renderTracker(); });
   const m2 = await meta();
   check("…a weight of 1 rates it as for a Standard party, with no changes suggested", /^Hard for this Gestalt party/.test(m2) && !m2.includes("To keep it"), m2);
   // a tampered weight falls back to the starting value
-  check("a tampered weight falls back to the starting value", await p.evaluate(i => { const c = Store.get(i.cid); c.gestaltEncounter = { balanced: "<b>9</b>" }; return GP.encounterThresholds([{ level: 6, gestalt: true, variant: "balanced" }], THR, c.gestaltEncounter).hard === 1350; }, ids));
+  check("a tampered weight falls back to the starting value", await p.evaluate(i => { const c = Store.get(i.cid); c.gestaltEncounter = { t2: "<b>9</b>" }; return GP.encounterThresholds([{ level: 6, gestalt: true, variant: "balanced" }], THR, c.gestaltEncounter).hard === 1350; }, ids));
   // a party with no Gestalt character: nothing changes
   await p.evaluate(i => { activeId = i.sid; renderTracker(); }, ids);
   check("a Standard party's encounter card is unchanged (no Gestalt line)", await p.evaluate(() => !document.querySelector("[data-gbenc]") && !!document.querySelector(".encard .enc-meta")));

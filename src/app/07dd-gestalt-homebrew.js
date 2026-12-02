@@ -81,7 +81,7 @@ function gbCompendiumEntries() {
       "One Concentration effect at a time, and one spell with a spell slot per turn, as for any character.",
       "A material component without a cost can be replaced by the casting class's focus; one with a cost can't."]) },
     { name: "Gestalt encounters and homebrew", html: li([
-      `For encounter difficulty a Gestalt character counts as more than one: ×${W.restrained} (Restrained), ×${W.balanced} (Balanced), ×${W.heroic} (Heroic) of a normal character at its level. The DM can change these per campaign.`,
+      `For encounter difficulty a Gestalt character counts as more than one normal character of its level: ${esc(gbEncWeightsText(W))}. The DM can change these per campaign.`,
       "XP awards don't change: the monsters' own XP, shared as usual.",
       "A homebrew class can be a Gestalt class once the DM approves it for the campaign; it's adapted to the 2024 rules (a subclass at level 3).",
       "2014 subclasses (compatibility) are allowed unless the DM turns them off."]) },
