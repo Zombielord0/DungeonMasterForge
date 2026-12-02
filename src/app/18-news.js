@@ -5,6 +5,8 @@ const NEWS = [
   { id: "2026-12-01-party-back", date: "2026-12-01", title: "Party sheets are back for DMs", go: "roster", items: [
     "After the last update, DMs couldn't see their players' characters. Every sheet that was in a campaign before then is back in its party.",
     "Feature names and their descriptions on the sheet no longer squash into narrow columns."] },
+  { id: "2026-12-02-progression-text", date: "2026-12-02", title: "Class progressions fully described", go: "roster", items: [
+    "In a class's level 1 to 20 progression, features such as Sneak Attack, Action Surge, Lay On Hands, Wild Shape and Mystic Arcanum showed only their names. Every row now says what the feature does, for both rule sets."] },
   { id: "2026-12-01-spell-summaries", date: "2026-12-01", title: "Every book spell has a summary", go: "spells", items: [
     "50 spells from other books, such as Toll the Dead, Ice Knife, the Summon spells and some from Tasha's and Xanathar's, showed only their book and page. Each now has a short summary of what it does, in our own words, with the page still listed for the full rules."] },
   { id: "2026-12-01-boss-preview", date: "2026-12-01", title: "Boss fights: preview the TV", go: "tracker", items: [

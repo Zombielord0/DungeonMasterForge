@@ -305,6 +305,10 @@ const server = http.createServer((req, res) => {
     check("FIX: a feature without full text reads as one block (description under its name)", plainRow.below && plainRow.sameLeft, JSON.stringify(plainRow));
     await p.evaluate(() => localStorage.removeItem("dmforge.sheetLayout.v1"));
 
+    /* issue #34, item 1 (2026-12-02): every built-in class's level 1–20 progression row has a description, in both rule sets */
+    const blankRows = await p.evaluate(() => { const out = []; for (const ed of ["2014", "2024"]) for (const cls of builtInClasses()) progressionRows(ed, "class", cls).forEach((r, i) => r.forEach(([t, d]) => { if (!String(d || "").trim()) out.push(`${ed} ${cls} ${i + 1} ${t}`); })); return out; });
+    check("FIX: every class progression row (both rule sets) has a description", blankRows.length === 0, blankRows.slice(0, 12).join("; ") + (blankRows.length > 12 ? ` … ${blankRows.length} in all` : ""));
+
     // UI review (2026-11-24), laptop: Saved / Backup / bell share the title's row; Skip to content; Next turn leads a fight
     await p.goto(URL + "#generate"); await p.reload(); await p.waitForFunction(() => typeof route === "function"); await p.waitForTimeout(800);
     const hdr = await p.evaluate(() => { const mid = r => (r.top + r.bottom) / 2, b = document.querySelector("#storeBadge").getBoundingClientRect(), t = document.querySelector(".brand").getBoundingClientRect(); return { level: Math.round(Math.abs(mid(b) - mid(t))) }; });

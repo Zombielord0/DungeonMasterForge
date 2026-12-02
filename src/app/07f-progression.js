@@ -120,6 +120,81 @@ const PROGRESSION_SUMMARIES = {
   "Ritual Adept": "Cast qualifying rituals from your spellbook without preparing them.",
 };
 
+/* Lines for progression rows that had no description (issue #34, 2026-12-02), in our own words. PROGRESSION_FILL_2024 holds
+   the revised rules' versions; PROGRESSION_FILL the 2014 "improvement" rows. Each is the last fallback, so a fuller
+   description from the class data still wins. */
+const PROGRESSION_FILL_2024 = {
+  "Danger Sense": "Advantage on Dexterity saving throws unless you are Incapacitated.",
+  "Reckless Attack": "Attack with advantage on Strength-based attacks this turn; attacks against you have advantage until your next turn.",
+  "Fast Movement": "Your speed rises by 10 feet while you aren't wearing heavy armor.",
+  "Feral Instinct": "Advantage on Initiative rolls.",
+  "Relentless Rage": "Dropping to 0 hit points while raging: succeed on a Constitution save (DC 10, rising by 5 each time) to stay up with hit points equal to twice your Barbarian level.",
+  "Indomitable Might": "If a Strength check or Strength save totals less than your Strength score, use the score instead.",
+  "Bardic Inspiration": "Bonus action: give a creature within 60 feet a Bardic Inspiration die to add to a failed D20 Test within the next hour. Uses equal your Charisma modifier per long rest.",
+  "Expertise": "Choose two skill proficiencies; your proficiency bonus is doubled for them.",
+  "Jack of All Trades": "Add half your proficiency bonus to ability checks with skills you aren't proficient in.",
+  "Font of Inspiration": "Bardic Inspiration comes back on a short or long rest, and you can spend a spell slot to regain a use.",
+  "Magical Secrets": "Your bard spells can also come from the Cleric, Druid and Wizard spell lists.",
+  "Superior Inspiration": "When you roll Initiative, regain Bardic Inspiration uses until you have at least two.",
+  "Channel Divinity": "Channel divine power for your class's Channel Divinity options; some uses return on a short rest, all on a long rest.",
+  "Druidic": "You know Druidic, the druids' secret language, and always have Speak with Animals prepared.",
+  "Wild Shape": "Bonus action: take the shape of a beast form you know, gaining temporary hit points equal to your Druid level. Uses return partly on a short rest, fully on a long rest.",
+  "Beast Spells": "You can cast spells while in Wild Shape, except ones with a costly material component that is used up.",
+  "Fighting Style": "Gain a Fighting Style feat of your choice.",
+  "Action Surge (one use)": "On your turn, take one extra action (not the Magic action). Once per short or long rest.",
+  "Action Surge (two uses)": "Action Surge twice per short or long rest, but only once on the same turn.",
+  "Indomitable (two uses)": "Reroll a failed saving throw, adding your Fighter level. Twice per long rest.",
+  "Indomitable (three uses)": "Indomitable three times per long rest.",
+  "Martial Arts": "Unarmed strikes and Monk weapons can use Dexterity and your Martial Arts die, and you can make an unarmed strike as a bonus action.",
+  "Monk’s Focus": "Focus Points equal to your Monk level fuel Flurry of Blows, Patient Defense and Step of the Wind. They return on a short or long rest.",
+  "Unarmored Movement": "Your speed rises while you wear no armor and carry no shield; the bonus grows with level.",
+  "Slow Fall": "Reaction: reduce falling damage by five times your Monk level.",
+  "Evasion": "On a Dexterity save for half damage, take none on a success and half on a failure.",
+  "Lay On Hands": "A pool of healing equal to five times your Paladin level. Bonus action: touch a creature to restore hit points from it, or spend 5 to end the Poisoned condition. Refills on a long rest.",
+  "Paladin’s Smite": "You always have Divine Smite prepared and can cast it once per long rest without a spell slot.",
+  "Aura of Protection": "While you're conscious, you and allies within 10 feet add your Charisma modifier to saving throws.",
+  "Aura of Courage": "You and allies in your aura can't be Frightened.",
+  "Nature’s Veil": "Bonus action: become Invisible until the end of your next turn. Uses equal your Wisdom modifier per long rest.",
+  "Sneak Attack": "Once per turn, deal extra damage when you hit with a finesse or ranged weapon and have advantage, or an ally is next to the target.",
+  "Thieves’ Cant": "You know Thieves' Cant, a secret mix of jargon and signs, and one other language.",
+  "Cunning Action": "Bonus action: Dash, Disengage or Hide.",
+  "Steady Aim": "Bonus action: if you haven't moved this turn, gain advantage on your next attack this turn; your speed becomes 0 until the turn ends.",
+  "Uncanny Dodge": "Reaction: halve the damage from an attack by an attacker you can see.",
+  "Devious Strikes": "New Cunning Strike options: Daze, Knock Out and Obscure.",
+  "Slippery Mind": "Proficiency in Wisdom and Charisma saving throws.",
+  "Elusive": "No attack roll has advantage against you unless you're Incapacitated.",
+  "Font of Magic": "Sorcery Points equal to your Sorcerer level, which you can trade for spell slots and back.",
+  "Eldritch Invocations": "Choose invocations that grant new powers; you gain more as you level.",
+  "Pact Magic": "Cast warlock spells with a few spell slots that all return on a short or long rest.",
+  "Arcane Recovery": "Once a day after a short rest, regain spell slots totalling up to half your Wizard level (rounded up), none of 6th level or higher.",
+  "Spell Mastery": "Pick a 1st and a 2nd level spell from your spellbook; cast them at their lowest level without a spell slot.",
+  "Signature Spells": "Two 3rd level spells are always prepared; cast each once at 3rd level without a slot, regained on a short or long rest.",
+};
+const PROGRESSION_FILL = {
+  "Choose a subclass": "Pick a subclass in the list above to see its features.",
+  "Brutal Critical (2 dice)": "Roll two extra weapon damage dice on a melee critical hit.",
+  "Brutal Critical (3 dice)": "Roll three extra weapon damage dice on a melee critical hit.",
+  "Destroy Undead (CR 1)": "Turn Undead destroys undead of challenge rating 1 or lower that fail the save.",
+  "Destroy Undead (CR 2)": "Turn Undead destroys undead of challenge rating 2 or lower that fail the save.",
+  "Destroy Undead (CR 3)": "Turn Undead destroys undead of challenge rating 3 or lower that fail the save.",
+  "Destroy Undead (CR 4)": "Turn Undead destroys undead of challenge rating 4 or lower that fail the save.",
+  "Channel Divinity (three uses)": "Channel Divinity three times between rests.",
+  "Divine Intervention improvement": "Your call for Divine Intervention succeeds automatically.",
+  "Wild Shape improvement (swimming)": "Beast forms can now have a swimming speed (challenge rating up to 1/2).",
+  "Wild Shape improvement (flying)": "Beast forms can now have a flying speed (challenge rating up to 1).",
+  "Action Surge (two uses)": "Action Surge twice per short or long rest, but only once on the same turn.",
+  "Indomitable (two uses)": "Reroll a failed saving throw twice per long rest.",
+  "Indomitable (three uses)": "Reroll a failed saving throw three times per long rest.",
+  "Ki-Empowered Strikes": "Your unarmed strikes count as magical for overcoming resistance and immunity.",
+  "Unarmored Movement improvement": "On your turn you can move along vertical surfaces and across liquids without falling.",
+  "Tongue of the Sun and Moon": "You understand all spoken languages, and any creature that knows a language understands you.",
+  "Aura improvements": "Your paladin auras reach 30 feet.",
+  "Metamagic option": "Learn one more Metamagic option.",
+  "Mystic Arcanum (level 6 spell)": "Choose a 6th level warlock spell; cast it once per long rest without a spell slot.",
+  "Mystic Arcanum (level 7 spell)": "Choose a 7th level warlock spell; cast it once per long rest without a spell slot.",
+  "Mystic Arcanum (level 8 spell)": "Choose an 8th level warlock spell; cast it once per long rest without a spell slot.",
+  "Mystic Arcanum (level 9 spell)": "Choose a 9th level warlock spell; cast it once per long rest without a spell slot.",
+};
 function progressionRows(ed, kind, name, option = "") {
   const rows = Array.from({ length: 20 }, () => []);
   const add = (level, title, desc = "") => {
@@ -136,8 +211,8 @@ function progressionRows(ed, kind, name, option = "") {
       const features = revised ? revisedNames.split(", ").filter(Boolean)
         : [...(C.f[level] || []), ...(!C.hb && additions ? additions.split(", ") : [])];
       features.filter(f => f !== C.sub[0] && f !== name + " Subclass" && !/^(Primal Path|Bard College|Divine Domain|Druid Circle|Martial Archetype|Monastic Tradition|Sacred Oath|Ranger Archetype|Roguish Archetype|Sorcerous Origin|Otherworldly Patron|Arcane Tradition)$/.test(f))
-        .forEach(f => add(level, f, revised ? PROGRESSION_SUMMARIES[f] || FEAT_DESC_2024[f] || "" : featDesc(f, ctx) || PROGRESSION_SUMMARIES[f] || FEAT_DESC_2024[f] || ""));
-      if (level === choice && subclassList(ed, name).length) add(level, "Choose a subclass");
+        .forEach(f => add(level, f, revised ? PROGRESSION_SUMMARIES[f] || FEAT_DESC_2024[f] || PROGRESSION_FILL_2024[f] || PROGRESSION_FILL[f] || "" : featDesc(f, ctx) || PROGRESSION_SUMMARIES[f] || FEAT_DESC_2024[f] || PROGRESSION_FILL[f] || ""));
+      if (level === choice && subclassList(ed, name).length) add(level, "Choose a subclass", PROGRESSION_FILL["Choose a subclass"]);
       const milestones = name === "Cleric" && revised ? [6, 17] : SUBCLASS_MILESTONES[name];
       if (!C.hb && milestones?.includes(level)) add(level, "Subclass feature", "Select a subclass above to see the feature.");
       if ((C.asi || [4, 8, 12, 16, 19]).includes(level)) {

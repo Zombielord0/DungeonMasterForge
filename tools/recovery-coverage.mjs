@@ -13,7 +13,8 @@ function texts(x){
  if(Array.isArray(x.feature)&&typeof x.feature[1]==="string")t.push(x.feature[1]);
  return t;
 }
-const incomplete=x=>!!(x.ref||x.referenceOnly||x.referenceSummary||x.rulesSummary||x.pend||x.hb||x.shadow);
+// monsterContentStatus "reference_only" is how the build marks reference monsters (issue #34 item 2, 2026-12-02)
+const incomplete=x=>!!(x.ref||x.referenceOnly||x.referenceSummary||x.rulesSummary||x.pend||x.hb||x.shadow||x.monsterContentStatus==="reference_only");
 function suspect(x){
  const t=texts(x);
  return !t.length||t.some(y=>!y.trim()||marker.test(y)||pageOnly.test(y));
