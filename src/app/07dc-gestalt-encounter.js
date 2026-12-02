@@ -8,7 +8,7 @@ const GB_ENC_DIFF = ["Easy", "Medium", "Hard", "Deadly"];
 function gbEncMembers(c, e) {
   const P = partyChars(c); if (!P.some(x => x.pc && CharacterProgression.isGestalt(x.pc))) return null;
   const lv = clamp(+e.level || c.currentLevel || 1, 1, 20);
-  return P.map(({ pc }) => pc ? { level: totalLv(pc), gestalt: CharacterProgression.isGestalt(pc), variant: pc.gestaltVariant } : { level: lv, gestalt: false });
+  return P.map(({ pc }) => pc ? { level: totalLv(pc), gestalt: CharacterProgression.isGestalt(pc) } : { level: lv, gestalt: false });
 }
 /* whether a stat block has legendary actions (either edition's Monster Manual) */
 function gbHasLegend(stat) {

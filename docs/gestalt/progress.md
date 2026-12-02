@@ -279,7 +279,7 @@ The Forge form in `src/index.html` uses `src/app/07e-generator.js` for quick cre
 | 10.8 | Add DM override and approval workflows. | Verified | `npm run test:gestalt-campaign`, `test/gestalt-campaign.test.mjs` and `test/api.test.mjs`: with approval on, new Gestalt characters (and ones outside the rules) wait; the DM approves from the Party card or the Sources tab, which also overrides the rules; the DM can save any character |
 | 10.9 | Add character ruleset and variant indicators to party trays. | Verified | `npm run test:gestalt-campaign`: party cards show Gestalt · variant, and Waiting for approval or Outside your rules, with Approve |
 | 10.10 | Synchronize Gestalt character data to the DM. | Verified | `npm run test:gestalt-campaign` and `npm run test:gestalt-foundation`: a player's Gestalt character syncs to the DM and the DM's Tracker party with its classes; the test-only server switch is gone |
-| 10.11 | Support gritty resting. | Verified | `npm run test:gestalt-campaign`: gritty resting labels the rests Short Rest (8 hours) and Long Rest (7 days) |
+| 10.11 | Support gritty resting. | Verified | `npm run test:gestalt-campaign`: gritty resting labels the rests Short Rest (4 hours) and Long Rest (24 hours), PDF §13 |
 | 10.12 | Record ruleset changes and overrides. | Verified | `npm run test:gestalt-campaign`, `test/gestalt-campaign.test.mjs` and `test/api.test.mjs`: each change, approvals with the character's name, logged by the server (a forged log is ignored) and in the Tracker campaign |
 | 10.13 | Handle existing characters if campaign rules change. | Verified | `npm run test:gestalt-campaign`, `test/gestalt-campaign.test.mjs` and `test/api.test.mjs`: characters made before a change keep saving; they can't switch ruleset or move to a variant the rules don't allow; the Sources tab lists Gestalt characters outside the rules |
 | 10.14 | Update campaign backups and restoration. | Verified | `npm run test:gestalt-campaign`: the DM's backup carries the campaign's Gestalt rules and their log |
@@ -290,13 +290,13 @@ The Forge form in `src/index.html` uses `src/app/07e-generator.js` for quick cre
 |---|---|---|---|
 | 11.1 | Detect Gestalt characters in the selected campaign. | Verified | `gbEncMembers` finds Gestalt characters in the Tracker party (`partyChars`); `npm run test:gestalt-encounter` |
 | 11.2 | Use actual character levels for difficulty calculations. | Verified | Each character's own level (`totalLv`); `test/gestalt-encounter.test.mjs` (a Standard party matches the DMG) |
-| 11.3 | Implement Gestalt XP budget multipliers. | Verified | `GESTALT_ENCOUNTER_WEIGHTS`: Restrained ×1.25, Balanced ×1.5, Heroic ×2 (the Forge's starting values; the PDF wasn't available to check); `encounterThresholds` |
+| 11.3 | Implement Gestalt XP budget multipliers. | Verified | `GESTALT_ENCOUNTER_WEIGHTS` by character level from the PDF's §12 (owner, 2026-12-02): levels 1–4 ×1.25, 5–10 ×1.5, 11–16 ×1.75, 17–20 ×2; `test/gestalt-encounter.test.mjs` |
 | 11.4 | Calculate mixed-party encounter budgets. | Verified | Standard characters ×1 beside Gestalt ones; random rolls sized for the party (`gbEncPartySize`); unit and browser checks |
 | 11.5 | Support parties with different character levels. | Verified | Thresholds summed per character at its own level, unsaved heroes at the encounter's level; browser check (Gestalt 6, Standard 3, hireling) |
 | 11.6 | Allow DM-adjustable encounter multipliers. | Verified | Weights on the Sources tab's Gestalt rules form (`c.gestaltEncounter`, 1 to 3, logged, not shared with players); browser check |
 | 11.7 | Display both standard and adjusted difficulty. | Verified | Encounter cards show the Gestalt party's rating beside the Standard one (`gbEncMetaHTML`); browser check |
 | 11.8 | Suggest monster HP adjustments. | Verified | `encounterSuggestions`: monster hit points +% to reach the Standard difficulty, at most +50% |
-| 11.9 | Suggest cautious damage adjustments. | Verified | Damage at most +25% and half the shortfall, raised after hit points |
+| 11.9 | Suggest cautious damage adjustments. | Verified | Damage at most +20% (PDF §12.2) and half the shortfall, raised after hit points |
 | 11.10 | Suggest additional enemy counts. | Verified | The fewest extra monsters of the main kind that reach the Standard difficulty |
 | 11.11 | Integrate boss, lair and legendary action management. | Verified | Guidance (How to run this encounter): a boss with legendary actions uses them all; one without gets 1 to 3 legendary actions, lair actions or minions. Tracking legendary action uses in the fight window isn't built |
 | 11.12 | Integrate environmental hazards and tactical objectives. | Verified | Guidance: a hazard each round or a second goal |
