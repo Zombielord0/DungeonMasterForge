@@ -108,11 +108,12 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
   const reference = (name, body, trigger) => characterReference(name, body, trigger);
   if (wants("Spell")) {
     spLoad();
-    for (const s of SP.data[ed].filter(spell => !spell.pend && !spell.ref)) /* reference spells are listed once, as book references */ add("Spell", s.n, s.src, s.hb, b => reference(s.n, spDetail(s, { edition: ed, actions: false }), b), s.aliases?.join(" · "));
+    for (const s of SP.data[ed].filter(spell => !spell.pend && !spell.ref)) /* reference spells are listed once, as book references */ add("Spell", s.n, s.src, s.hb, b => reference(s.n, spDetail(s, { edition: ed, actions: false }), b), [spellRulesIncomplete(s) ? "Reference only" : "", ...(s.aliases || [])].filter(Boolean).join(" · ")); /* incomplete spells say so in the list (issue #34, item 5) */
   }
   if (wants("Item")) {
     itLoad();
-    for (const item of [...IT.data[ed], ...itCustomList()]) add("Item", item.n, item.src, item.kind === "custom", b => reference(item.n, itDetail(item, false), b));
+    /* incomplete book items say so in the list, as monsters do (issue #34, item 5, 2026-12-02) */
+    for (const item of [...IT.data[ed], ...itCustomList()]) add("Item", item.n, item.src, item.kind === "custom", b => reference(item.n, itDetail(item, false), b), itemRulesIncomplete(item) ? "Reference only" : "");
   }
   if (showMonsters) {
     bsLoad();

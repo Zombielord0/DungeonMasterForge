@@ -68,3 +68,8 @@ Only OGL 1.0a and CC BY 4.0 books. `public/credits.html` lists each book, its li
 - All 104 subclass references have a level-by-level summary under `"Subclass"` in `data/reference-summaries.json`, written from the owner's compendium CSV notes (Artificer subclasses appear in two books, so their keys carry `|erlw` or `|tce`).
 - **Only 43 of them show:** the Compendium hides a book reference when the same subclass, from the same book, is already playable (`compendiumMatches`), and 61 are (Gloom Stalker, Oath of Glory and the like), so those open their full progression instead. The other summaries are kept so the test can require one for every reference.
 - **The checks:** "every subclass reference has a summary" in `test/ref-summaries.test.mjs`, and "a book subclass shows its summary" (Way of Shadow) in `npm run test:assets`.
+
+## Compendium labels and the row audit (2026-12-02, issue #34 item 5)
+
+- `compendiumMatches` (13g-compendium.js) labels catalog rows "Reference only" when the app can't use their full rules: monsters (`monsterReferenceOnly`), items (`itemRulesIncomplete`) and spells (`spellRulesIncomplete`; reference spells are still listed once, as book references).
+- A book reference is hidden only when a catalog row has the same kind, name and book. `npm run audit:compendium` (tools/audit-compendium-rows.cjs) lists every hidden reference and every unlabelled reference-only row in the built page, for both editions; add a path to write the rows as JSON. On 2026-12-02: 2 hidden references (2014 spells, behind complete rows) and, after the fix, 0 unlabelled rows. Feats and backgrounds aren't classified by the audit yet.

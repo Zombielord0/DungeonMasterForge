@@ -5,6 +5,8 @@ const NEWS = [
   { id: "2026-12-01-party-back", date: "2026-12-01", title: "Party sheets are back for DMs", go: "roster", items: [
     "After the last update, DMs couldn't see their players' characters. Every sheet that was in a campaign before then is back in its party.",
     "Feature names and their descriptions on the sheet no longer squash into narrow columns."] },
+  { id: "2026-12-02-compendium-labels", date: "2026-12-02", title: "Compendium marks reference-only entries", go: "compendium", items: [
+    "Magic items and spells whose full rules aren't in the app (about 300 items and 80 spells, mostly from the 2024 books) now say \"Reference only\" in the Compendium list, as monsters already did, so you can tell them apart before opening them."] },
   { id: "2026-12-02-progression-text", date: "2026-12-02", title: "Class progressions fully described", go: "roster", items: [
     "In a class's level 1 to 20 progression, features such as Sneak Attack, Action Surge, Lay On Hands, Wild Shape and Mystic Arcanum showed only their names. Every row now says what the feature does, for both rule sets."] },
   { id: "2026-12-01-spell-summaries", date: "2026-12-01", title: "Every book spell has a summary", go: "spells", items: [
