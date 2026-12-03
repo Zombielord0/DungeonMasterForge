@@ -110,6 +110,40 @@ const { chromium } = require("playwright");
       [9, /Contact Patron.*Contact Other Plane.*automatically pass/],
       [14, /Hurl Through Hell.*Charisma save.*8d10 Psychic.*Pact Magic slot/]
     ]);
+    await coreReference("2014", "Barbarian", "Path of the Berserker", [
+      [1, /Unarmored Defense.*Constitution modifier.*shield/],
+      [3, /Frenzy.*bonus action.*exhaustion/],
+      [7, /Feral Instinct.*surprised.*first turn/],
+      [10, /Intimidating Presence.*Charisma modifier/]
+    ]);
+    await coreReference("2024", "Barbarian", "Path of the Berserker", [
+      [1, /Rage.*specifically to extend Rage.*Weapon Mastery.*two kinds.*level 10/],
+      [3, /Frenzy.*Reckless Attack.*d6s/],
+      [14, /Intimidating Presence.*Strength modifier.*Rage use/]
+    ]);
+    await coreReference("2014", "Fighter", "Champion", [
+      [1, /Fighting Style.*Archery.*Protection.*while holding a shield/],
+      [7, /Remarkable Athlete.*rounded up.*running long jump/],
+      [11, /Extra Attack \(2\).*three attacks/]
+    ]);
+    await coreReference("2024", "Fighter", "Champion", [
+      [2, /Action Surge.*cannot be the Magic action/],
+      [3, /Remarkable Athlete.*Initiative.*Strength \(Athletics\)/],
+      [20, /Three Extra Attacks.*four attacks/]
+    ]);
+    await coreReference("2014", "Wizard", "School of Evocation", [
+      [1, /Spellcasting.*50 GP.*own spellbook.*10 GP.*lose the book/],
+      [2, /Evocation Savant.*half the normal time and gold.*Sculpt Spells.*other creatures you can see/],
+      [6, /Potent Cantrip.*succeeds on a save.*does not apply when your attack roll misses/],
+      [14, /Overchannel.*2d12 necrotic.*ignoring resistance and immunity/],
+      [18, /Spell Mastery.*While prepared.*8 hours/]
+    ]);
+    await coreReference("2024", "Wizard", "Evoker", [
+      [1, /Spellcasting.*100 pages.*Identify.*10 GP.*Ritual Adept.*reading/],
+      [3, /Evocation Savant.*no higher than level 2.*Potent Cantrip.*misses/],
+      [18, /Spell Mastery.*action casting time.*Long Rest/],
+      [20, /Signature Spells.*without using your preparation limit/]
+    ]);
     await page.evaluate(() => openProgression("2024", "class", "Fighter", "", document.querySelector("#pcClass")));
     assert.equal(await rows.count(), 20);
     assert.match(await rows.nth(1).textContent(), /Tactical Mind/);

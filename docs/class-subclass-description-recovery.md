@@ -34,3 +34,9 @@ Audit base-class rows that still fall back to short, generic text; prioritize Cl
 - Revised source: [SRD 5.2.1](https://media.dndbeyond.com/compendium-images/srd/5.2/SRD_CC_v5.2.1.pdf), printed pp. 32–35 (Bard and Lore), 65–71 (Sorcerer and Draconic Sorcery), and 71–76 (Warlock and Fiend Patron).
 - Documented Bardic Inspiration timing, the omitted 2014 progression rows for Song of Rest, inspiration die changes, and Magical Secrets; full choices for edition-specific Metamagic; and the 2014 Pact Boons versus the revised invocation choice. Expanded legacy SRD subclasses to preserve exact targeting, timing, limits, and exceptions. Revised subclasses were checked separately. The changes are to reference text and progression display, not casting or combat automation.
 - The next core review covers the remaining shorter class and subclass rules, with non-SRD built-in printings checked against the corresponding Player's Handbook. A populated overview is not a feature-by-feature check.
+
+## Fourth batch: Barbarian, Fighter, Wizard and their SRD subclasses
+
+- [SRD 5.1](https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf), printed pp. 8–10 (Barbarian/Berserker), 24–25 (Fighter/Champion), and 52–55 (Wizard/Evocation); [SRD 5.2.1](https://media.dndbeyond.com/compendium-images/srd/5.2/SRD_CC_v5.2.1.pdf), printed pp. 28–30 (Barbarian/Berserker), 47–49 (Fighter/Champion), and 77–82 (Wizard/Evoker).
+- Reviewed already-detailed features rather than rewriting them wholesale. Clarified when a revised Rage can be extended, the number of Barbarian masteries, legacy Fighting Style choices, the difference between copying a found Wizard spell and replacing a lost book, and the distinct effects of legacy and revised Evocation features.
+- No attack, spells, inventory, or rest automation changed. Current core next pass: 2014/2024 Paladin and Ranger; then non-SRD class and subclass printings. Keep supplemental coverage separate.

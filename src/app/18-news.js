@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-03-barbarian-fighter-wizard-rules", date:"2026-12-03", title:"More rules for Barbarians, Fighters, and Wizards", go:"roster", items:[
+    "The level previews now explain Barbarian weapon mastery, the original Fighter styles, spellbook replacement, and how Evocation features differ between editions."
+  ]},
   { id:"2026-12-03-bard-sorcerer-warlock-rules", date:"2026-12-03", title:"More rules for Bards, Sorcerers, and Warlocks", go:"roster", items:[
     "The class previews now explain Bardic Inspiration timing, Metamagic costs and options, and how Pact Boons and invocations differ by edition. Lore, Draconic, and Fiend features also have clearer limits and spell lists."
   ]},
