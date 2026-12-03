@@ -8842,32 +8842,32 @@
     "ed": "2014",
     "book": true,
     "src": "xge",
-    "desc": "2014 Sorcerer subclass from Xanathar’s Guide to Everything, p. 50.",
+    "desc": "Divine Soul Sorcerers carry an innate gift that blends sacred healing and protection with arcane spellcasting.",
     "features": [
       {
         "l": 1,
         "n": "Divine Magic",
-        "d": "Choose from the cleric or sorcerer spell list and gain a bonus spell tied to your divine affinity."
+        "d": "When learning or replacing a Sorcerer cantrip or leveled spell, choose from the Cleric or Sorcerer list, subject to the usual selection limits. It counts as a Sorcerer spell for you. Choose one source affinity for a free additional Sorcerer spell: good, Cure Wounds; evil, Inflict Wounds; law, Bless; chaos, Bane; neutrality, Protection from Evil and Good. It doesn’t count against spells known, and you can replace it only with a Cleric spell."
       },
       {
         "l": 1,
         "n": "Favored by the Gods",
-        "d": "Add 2d4 after missing an attack or failing a save once per short or long rest."
+        "d": "After failing a save or missing with an attack roll, roll 2d4 and add the total to the original result, possibly changing the outcome. Recover on a short or long rest."
       },
       {
         "l": 6,
         "n": "Empowered Healing",
-        "d": "Spend a sorcery point to reroll healing dice for a nearby spell."
+        "d": "When you or an ally within 5 feet rolls dice to heal with a spell, you can spend 1 sorcery point to reroll any number of those dice once. You can’t use this while incapacitated, or more than once per turn."
       },
       {
         "l": 14,
         "n": "Otherworldly Wings",
-        "d": "Manifest spectral wings and fly up to 30 feet per turn."
+        "d": "As a bonus action, grow spectral wings granting a flying speed of 30 feet. They disappear if you are incapacitated, die, or dismiss them as a bonus action. Good or law gives eagle wings, evil or chaos gives bat wings, and neutrality gives dragonfly wings."
       },
       {
         "l": 18,
         "n": "Unearthly Recovery",
-        "d": "As a bonus action while below half HP, recover half your maximum HP once per long rest."
+        "d": "As a bonus action when you have fewer than half your maximum hit points, heal by half your hit point maximum. Recover on a long rest."
       }
     ],
     "page": 50,
@@ -8887,32 +8887,32 @@
     "ed": "2014",
     "book": true,
     "src": "xge",
-    "desc": "2014 Sorcerer subclass from Xanathar’s Guide to Everything, p. 50.",
+    "desc": "The Shadowfell fuels these Sorcerers, letting them see in deep darkness and turn shadow itself into a refuge or a pursuer.",
     "features": [
       {
         "l": 1,
         "n": "Eyes of the Dark",
-        "d": "Gain 120-foot darkvision and learn Darkness at level 3. You can see through it when you cast it with sorcery points."
+        "d": "You have darkvision out to 120 feet. At Sorcerer level 3 you also learn Darkness without using a spells-known choice. Cast it for 2 sorcery points or a spell slot. You can see through its darkness when you cast it with sorcery points."
       },
       {
         "l": 1,
         "n": "Strength of the Grave",
-        "d": "When reduced to 0 HP, try a Charisma save to drop to 1 HP instead, with exceptions for radiant damage and critical hits."
+        "d": "When damage reduces you to 0 hit points, make a Charisma save with DC 5 + damage taken. On success you drop to 1 hit point instead. This does not work against radiant damage or critical hits. A successful save expends the use until a long rest."
       },
       {
         "l": 6,
         "n": "Hound of Ill Omen",
-        "d": "Spend sorcery points to summon a hound that pursues a chosen target and hinders its saves against your spells."
+        "d": "As a bonus action, spend 3 sorcery points to target one creature you see within 120 feet. Place the hound in an empty space within 30 feet of it and roll initiative for the hound. Use dire wolf statistics, except that it is a Medium monstrosity with temporary hit points equal to half your Sorcerer level. It treats creatures and objects as difficult terrain and takes 5 force damage if it ends its turn inside an object. At the start of its turn it knows the quarry’s location even if hidden. It can move only directly toward the quarry and can take actions and opportunity attacks only to attack it. While the hound is within 5 feet of the target, the target has disadvantage on saves against your spells. It vanishes after 5 minutes or when it or the target drops to 0 hit points."
       },
       {
         "l": 14,
         "n": "Shadow Walk",
-        "d": "Teleport between areas of dim light or darkness as a bonus action."
+        "d": "While in dim light or darkness, use a bonus action to teleport up to 120 feet to an empty space you can see that is also dim or dark."
       },
       {
         "l": 18,
         "n": "Umbral Form",
-        "d": "Spend sorcery points to become shadowy, resisting most damage and moving through creatures and objects."
+        "d": "As a bonus action, spend 6 sorcery points to become shadow for 1 minute. Resist all damage except force and radiant, and move through creatures and objects as difficult terrain. Take 5 force damage if you end a turn inside an object. Ends early if incapacitated, dead, or dismissed as a bonus action."
       }
     ],
     "page": 50,
@@ -8932,37 +8932,37 @@
     "ed": "2014",
     "book": true,
     "src": "xge",
-    "desc": "2014 Sorcerer subclass from Xanathar’s Guide to Everything, p. 51.",
+    "desc": "Storm Sorcerers channel elemental air. They slip across the battlefield on gusts and can share the wind that carries them.",
     "features": [
       {
         "l": 1,
         "n": "Tempestuous Magic",
-        "d": "Before or after casting a leveled spell, fly 10 feet without provoking as a bonus action."
+        "d": "On your turn, take a bonus action immediately before or after casting a spell of level 1 or higher to fly up to 10 feet without provoking opportunity attacks."
       },
       {
         "l": 1,
         "n": "Wind Speaker",
-        "d": "Learn Primordial and communicate with its elemental dialects."
+        "d": "Speak, read, and write Primordial, and communicate with speakers of its Aquan, Auran, Ignan, and Terran dialects."
       },
       {
         "l": 6,
         "n": "Heart of the Storm",
-        "d": "Resist lightning and thunder and damage nearby chosen creatures when casting spells of either type."
+        "d": "Gain lightning and thunder resistance. When you start casting a spell of level 1 or higher that deals lightning or thunder damage, creatures you choose and can see within 10 feet take damage equal to half your Sorcerer level. Choose lightning or thunder each time."
       },
       {
         "l": 6,
         "n": "Storm Guide",
-        "d": "Stop rain around you or direct nearby wind for a round."
+        "d": "In rain, use an action to stop rain inside a 20-foot-radius sphere centered on you; end it as a bonus action. In wind, use a bonus action each round to choose the wind direction within 100 feet until your next turn ends. You cannot change its speed."
       },
       {
         "l": 14,
         "n": "Storm's Fury",
-        "d": "React to a melee hit with lightning damage and potentially push the attacker away."
+        "d": "When hit by a melee attack, use your reaction to deal lightning damage to the attacker equal to your Sorcerer level. It makes a Strength save against your Sorcerer spell save DC, moving up to 20 feet straight away from you on a failure."
       },
       {
         "l": 18,
         "n": "Wind Soul",
-        "d": "Gain immunity to lightning and thunder, fly, and temporarily share flight with allies."
+        "d": "You are immune to lightning and thunder damage and have a magical flying speed of 60 feet. As an action, reduce your flying speed to 30 feet for 1 hour. Choose a number of creatures within 30 feet equal to 3 + your Charisma modifier; they gain a magical flying speed of 30 feet for the hour. Recover the sharing use on a short or long rest."
       }
     ],
     "page": 51,
@@ -9077,32 +9077,32 @@
     "ed": "2014",
     "book": true,
     "src": "xge",
-    "desc": "2014 Warlock subclass from Xanathar’s Guide to Everything, p. 54.",
+    "desc": "A Celestial Warlock’s pact opens access to radiant magic, protective light, and a reserve of healing. These spells are added to the spells you may choose when learning Warlock spells, not automatically known. Spell level 1: Cure Wounds, Guiding Bolt; 2: Flaming Sphere, Lesser Restoration; 3: Daylight, Revivify; 4: Guardian of Faith, Wall of Fire; 5: Flame Strike, Greater Restoration.",
     "features": [
       {
         "l": 1,
         "n": "Bonus Cantrips",
-        "d": "Learn Light and Sacred Flame without using your normal cantrip allowance."
+        "d": "Learn Light and Sacred Flame as Warlock cantrips without using cantrips-known choices."
       },
       {
         "l": 1,
         "n": "Healing Light",
-        "d": "Spend d6s from a pool as a bonus action to heal a creature within 60 feet."
+        "d": "Your pool contains 1 + your Warlock level in d6s. As a bonus action, choose a creature you see within 60 feet, then spend and roll up to your Charisma modifier in dice (minimum one). Heal it by the total. Recover all dice on a long rest."
       },
       {
         "l": 6,
         "n": "Radiant Soul",
-        "d": "Resist radiant damage and add Charisma to a radiant or fire damage roll against one spell target."
+        "d": "You resist radiant damage. When you cast a spell dealing radiant or fire damage, add Charisma to one radiant or fire damage roll against one of its targets."
       },
       {
         "l": 10,
         "n": "Celestial Resilience",
-        "d": "After a rest, grant temporary HP to yourself and up to five other creatures."
+        "d": "After a short or long rest, you gain temporary hit points equal to your Warlock level + Charisma modifier. Up to five other creatures you can see and choose each gain temporary hit points equal to half your Warlock level + Charisma modifier."
       },
       {
         "l": 14,
         "n": "Searing Vengeance",
-        "d": "Instead of making a death save, regain half your HP, stand, and deal radiant damage and blindness to nearby enemies."
+        "d": "Instead of making a death save at the start of your turn, heal by half your hit point maximum and stand if you wish. Creatures you choose within 30 feet each take 2d8 + Charisma modifier radiant damage and are blinded until the turn ends. Recover on a long rest."
       }
     ],
     "page": 54,
@@ -9122,32 +9122,32 @@
     "ed": "2014",
     "book": true,
     "src": "xge",
-    "desc": "2014 Warlock subclass from Xanathar’s Guide to Everything, p. 55.",
+    "desc": "Hexblade Warlocks draw power from a Shadowfell patron bound to magical weapons, channeling their will into a blade or a curse. These spells are added to the spells you may choose when learning Warlock spells, not automatically known. Spell level 1: Shield, Wrathful Smite; 2: Blur, Branding Smite; 3: Blink, Elemental Weapon; 4: Phantasmal Killer, Staggering Smite; 5: Banishing Smite, Cone of Cold.",
     "features": [
       {
         "l": 1,
         "n": "Hex Warrior",
-        "d": "Gain medium armor, shields, and martial weapons and attack with Charisma using an eligible weapon."
+        "d": "Gain proficiency with medium armor, shields, and martial weapons. After a long rest, touch one weapon with which you are proficient that lacks the two-handed property. You can use Charisma instead of Strength or Dexterity for its attack and damage rolls until your next long rest. If you gain Pact of the Blade, the benefit also applies to any weapon conjured with that feature, regardless of its type."
       },
       {
         "l": 1,
         "n": "Hexblade's Curse",
-        "d": "Curse a nearby creature as a bonus action for bonus damage, expanded critical range, and healing when it dies."
+        "d": "As a bonus action, curse a creature you see within 30 feet for 1 minute. Ends early if it dies, you die, or you become incapacitated. Against it, add proficiency bonus to damage rolls, and your attack rolls crit on 19 or 20. When it dies, heal by Warlock level + Charisma modifier (minimum 1). Recover on a short or long rest."
       },
       {
         "l": 6,
         "n": "Accursed Specter",
-        "d": "Bind a specter to your service from a humanoid you slay."
+        "d": "When you kill a humanoid, you can raise its spirit as a specter. It gains temporary hit points equal to half your Warlock level, rolls its own initiative, and obeys your spoken commands. Add your Charisma modifier (minimum +0) to its attack rolls. It vanishes at the end of your next long rest, which also restores the use."
       },
       {
         "l": 10,
         "n": "Armor of Hexes",
-        "d": "React after your cursed target hits you to make the attack miss on a d6 roll of 4 or higher."
+        "d": "When the target of Hexblade’s Curse hits you with an attack roll, use your reaction to roll a d6. On 4 or higher the attack misses, regardless of the original roll."
       },
       {
         "l": 14,
         "n": "Master of Hexes",
-        "d": "Move your curse to another creature after its target dies, giving up the healing."
+        "d": "When your cursed target dies, if you are not incapacitated, you may move the curse to a creature you see within 30 feet of you. You forgo the healing from the previous target’s death if you do."
       }
     ],
     "page": 55,
@@ -9267,32 +9267,32 @@
     "ed": "2014",
     "book": true,
     "src": "xge",
-    "desc": "React to a hit or failed save for +2 AC or +4 to the save, limiting your next turn’s spells to cantrips.",
+    "desc": "War Mages combine offensive magic with quick defenses that help them hold concentration under pressure.",
     "features": [
       {
         "l": 2,
         "n": "Arcane Deflection",
-        "d": "React to a hit or failed save for +2 AC or +4 to the save, limiting your next turn’s spells to cantrips."
+        "d": "When an attack hits you or you fail a saving throw, use a reaction to add +2 AC against that attack or +4 to that save, respectively. Until your next turn ends, you can cast only cantrips."
       },
       {
         "l": 2,
         "n": "Tactical Wit",
-        "d": "Add Intelligence to initiative."
+        "d": "Add your Intelligence modifier to initiative rolls."
       },
       {
         "l": 6,
         "n": "Power Surge",
-        "d": "Store surges through successful Counterspell or Dispel Magic and spend them to add force damage."
+        "d": "Store up to your Intelligence modifier in surges (minimum one). A long rest resets your pool to one; a short rest grants one only if you have none. Gain one when you successfully end a spell with Counterspell or Dispel Magic. Once per turn when a Wizard spell damages a creature or object, spend one surge to deal extra force damage equal to half your Wizard level to that target."
       },
       {
         "l": 10,
         "n": "Durable Magic",
-        "d": "Gain +2 to AC and saves while concentrating on a spell."
+        "d": "While concentrating on a spell, gain +2 AC and +2 to all saving throws."
       },
       {
         "l": 14,
         "n": "Deflecting Shroud",
-        "d": "When using Arcane Deflection, deal force damage to up to three nearby creatures."
+        "d": "When you use Arcane Deflection, choose up to three creatures you see within 60 feet. Each takes force damage equal to half your Wizard level."
       }
     ],
     "page": 59,

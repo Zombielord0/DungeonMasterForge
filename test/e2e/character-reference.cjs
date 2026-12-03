@@ -4371,6 +4371,29 @@ const { chromium } = require("playwright");
     ].entries())assert.match(xanatharRangerRogue.rows[i][1],match);
     assert.doesNotMatch(xanatharRangerRogue.revised,/one extra weapon attack/);
 
+    const xanatharCasters=await page.evaluate(()=>{
+      const specs=[
+        ["Sorcerer","Divine Soul",1,"Divine Magic"],["Sorcerer","Shadow Magic",6,"Hound of Ill Omen"],
+        ["Sorcerer","Storm Sorcery",18,"Wind Soul"],["Warlock","The Celestial",1,"Healing Light"],
+        ["Warlock","The Hexblade",1,"Hex Warrior"],["Wizard","War Magic",6,"Power Surge"],
+      ];
+      return specs.map(([cls,sub,l,n])=>{
+        const e=subclassEntry("2014",cls,sub);
+        return [e?.src, progressionRows("2014","subclass",cls,sub)[l-1].find(r=>r[0]===n)?.[1]||"",e?.desc||""];
+      });
+    });
+    assert.deepEqual(xanatharCasters.map(x=>x[0]),Array(6).fill("xge"));
+    for(const [i,match] of [
+      /Cleric or Sorcerer.*good, Cure Wounds.*neutrality, Protection from Evil and Good.*only with a Cleric spell/s,
+      /3 sorcery points.*Medium monstrosity.*within 5 feet of the target.*after 5 minutes/s,
+      /60 feet.*30 feet for 1 hour.*3 [+] your Charisma modifier.*short or long rest/s,
+      /1 [+] your Warlock level.*within 60 feet.*Charisma modifier.*long rest/s,
+      /lacks the two-handed property.*Charisma instead of Strength or Dexterity.*regardless of its type/s,
+      /long rest resets.*short rest grants one only if you have none.*Counterspell or Dispel Magic.*extra force damage/s,
+    ].entries())assert.match(xanatharCasters[i][1],match);
+    assert.match(xanatharCasters[3][2],/not automatically known.*Cure Wounds.*Greater Restoration/s);
+    assert.match(xanatharCasters[4][2],/not automatically known.*Wrathful Smite.*Cone of Cold/s);
+
     const specialistRules = await page.evaluate(() => {
       const text = (ed, sub, level, key) => progressionRows(ed,"subclass","Artificer",sub)[level-1].find(([name])=>name===key)?.[1]||"";
       return ["2014", "2024"].map(ed=>({

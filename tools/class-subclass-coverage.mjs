@@ -102,6 +102,12 @@ for(const id of [...Object.keys(phbReviewed),...needsSource]){
   if(!builtin.some(row=>row.id===id))throw Error(`Stale printing key: ${id}`);
 }
 const supplementalReviewed={
+  "reference-xge-sorcerer-divine-soul":{source:"xge",ed:"2014",pages:"50",previewTest:"explicit"},
+  "reference-xge-sorcerer-shadow-magic":{source:"xge",ed:"2014",pages:"50–51",previewTest:"explicit"},
+  "reference-xge-sorcerer-storm-sorcery":{source:"xge",ed:"2014",pages:"51–52",previewTest:"explicit"},
+  "reference-xge-warlock-the-celestial":{source:"xge",ed:"2014",pages:"54–55",previewTest:"explicit"},
+  "reference-xge-warlock-the-hexblade":{source:"xge",ed:"2014",pages:"55–56",previewTest:"explicit"},
+  "reference-xge-wizard-war-magic":{source:"xge",ed:"2014",pages:"59–60",previewTest:"explicit"},
   "reference-xge-ranger-gloom-stalker":{source:"xge",ed:"2014",pages:"41–42",previewTest:"explicit"},
   "reference-xge-ranger-horizon-walker":{source:"xge",ed:"2014",pages:"42–43",previewTest:"explicit"},
   "reference-xge-ranger-monster-slayer":{source:"xge",ed:"2014",pages:"43",previewTest:"explicit"},

@@ -153,3 +153,10 @@ Audit base-class rows that still fall back to short, generic text; prioritize Cl
 - The Ranger previews describe the original first-turn Dread Ambusher attack, Distant Strike’s third-target requirement, and the timing of Slayer’s Counter. Rogue previews give the precise limits on their alternate Sneak Attacks, expanded Help, and Panache. This does not change the underlying automation or the separate Sword Coast printings.
 - Prior batch: [Checks 47114888524](https://github.com/Zombielord0/DungeonMasterForge/actions/runs/47114888524) and matching Netlify preview passed at `fc7a89a24f8477a25ac11ca85adc72e63c623604`.
 - Supplemental first text pass: 34 of 233 subclass rows, including 25 of 31 original Xanathar’s printings, and all ten supplemental base classes. Continue with the remaining Xanathar’s Sorcerer, Warlock, and Wizard entries.
+
+## Twenty-first batch: final original Xanathar’s caster subclasses
+
+- Source: *Xanathar’s Guide to Everything*, printed pp. 50–52 (Divine Soul, Shadow Magic, Storm Sorcery), pp. 54–56 (The Celestial and The Hexblade), and pp. 59–60 (War Magic). These are original printings, not the revised Celestial Patron or the Sword Coast Storm Sorcery entry.
+- Divine Soul now lists all affinities and the Cleric spell replacement restriction. Shadow Magic explains its hound’s commands, duration and save penalty. The two Warlock spell lists distinguish additional spell options from automatic grants. War Magic distinguishes restoring or gaining a surge from spending one.
+- Prior batch: [Checks 47120500053](https://github.com/Zombielord0/DungeonMasterForge/actions/runs/47120500053) and matching Netlify preview passed at `41265b9b9b19f4227a200a1ded3fccc6050dca6d`.
+- First text review now covers all 31 original Xanathar’s subclass printings and 40 of 233 supplemental subclasses overall. Built-in reviews remain at 52 of 88. Next: exact Tasha’s printings beyond Artificer; continue following up on the revised Handbook editions separately. This is not runtime certification.
