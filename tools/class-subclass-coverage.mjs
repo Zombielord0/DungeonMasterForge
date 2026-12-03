@@ -31,6 +31,17 @@ const srd2014={
 const srd2024={...srd2014, Monk:"Warrior of the Open Hand", Sorcerer:"Draconic Sorcery", Warlock:"Fiend Patron", Wizard:"Evoker"};
 // Update only after checking a printing's textual rules against the identified source.
 const phbReviewed={
+  "2024|Monk|Warrior of Mercy":{pages:"2024 PHB, Roll20 licensed digital edition",previewTest:"explicit"},
+  "2024|Monk|Warrior of Shadow":{pages:"2024 PHB, Roll20 licensed digital edition",previewTest:"explicit"},
+  "2024|Monk|Warrior of the Elements":{pages:"2024 PHB, Roll20 licensed digital edition",previewTest:"explicit"},
+  "2024|Fighter|Eldritch Knight":{pages:"2024 PHB, Roll20 licensed digital edition",previewTest:"explicit"},
+  "2024|Fighter|Psi Warrior":{pages:"2024 PHB, Roll20 licensed digital edition",previewTest:"explicit"},
+  "2024|Druid|Circle of the Moon":{pages:"2024 PHB, Roll20 licensed digital edition",previewTest:"explicit"},
+  "2024|Druid|Circle of the Sea":{pages:"2024 PHB, Roll20 licensed digital edition",previewTest:"explicit"},
+  "2024|Druid|Circle of the Stars":{pages:"2024 PHB, Roll20 licensed digital edition",previewTest:"explicit"},
+  "2024|Cleric|Light Domain":{pages:"2024 PHB, Roll20 licensed digital edition",previewTest:"explicit"},
+  "2024|Cleric|Trickery Domain":{pages:"2024 PHB, Roll20 licensed digital edition",previewTest:"explicit"},
+  "2024|Cleric|War Domain":{pages:"2024 PHB, Roll20 licensed digital edition",previewTest:"explicit"},
   "2024|Bard|College of Dance":{pages:"2024 PHB, Roll20 licensed digital edition",previewTest:"explicit"},
   "2024|Bard|College of Glamour":{pages:"2024 PHB, Roll20 licensed digital edition",previewTest:"explicit"},
   "2024|Bard|College of Valor":{pages:"2024 PHB, Roll20 licensed digital edition",previewTest:"explicit"},
@@ -109,6 +120,12 @@ for(const id of [...Object.keys(phbReviewed),...needsSource]){
   if(!builtin.some(row=>row.id===id))throw Error(`Stale printing key: ${id}`);
 }
 const supplementalReviewed={
+  "reference-tce-druid-circle-of-spores":{source:"tce",ed:"2014",pages:"36–38",externalTables:["Zombie stat block"],previewTest:"explicit"},
+  "reference-tce-druid-circle-of-stars":{source:"tce",ed:"2014",pages:"38–39",externalTables:["Star Map appearance table"],previewTest:"explicit"},
+  "reference-tce-druid-circle-of-wildfire":{source:"tce",ed:"2014",pages:"39–40",externalTables:["Wildfire Spirit stat block"],previewTest:"explicit"},
+  "reference-tce-cleric-order-domain":{source:"tce",ed:"2014",pages:"31–32",previewTest:"explicit"},
+  "reference-tce-cleric-peace-domain":{source:"tce",ed:"2014",pages:"32–33",previewTest:"explicit"},
+  "reference-tce-cleric-twilight-domain":{source:"tce",ed:"2014",pages:"34–35",previewTest:"explicit"},
   "reference-tce-barbarian-path-of-the-beast":{source:"tce",ed:"2014",pages:"24–25",previewTest:"explicit"},
   "reference-tce-barbarian-path-of-wild-magic":{source:"tce",ed:"2014",pages:"25–26",previewTest:"explicit"},
   "reference-tce-bard-college-of-creation":{source:"tce",ed:"2014",pages:"28–29",externalTables:["Dancing Item stat block"],previewTest:"explicit"},

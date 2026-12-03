@@ -192,3 +192,43 @@ Audit base-class rows that still fall back to short, generic text; prioritize Cl
 - Dance now distinguishes the Bard’s and ally’s reactions, Initiative eligibility, and the shared Dexterity save. Glamour lists the Charisma target cap, slot-free Command with Concentration and recharge, and the first-hit save that can turn a hit into a miss. Valor explains its focus, the recipient’s defensive reaction and damage option, and the single-cantrip replacement on its turn.
 - Text and preview coverage only. The existing Unbreakable Majesty sheet toggle still displays a legacy-style retargeting reminder, rather than a save after the first hit on a turn. Record this as a separate runtime discrepancy. No changes to spells granted, feature identifiers, or automated behavior.
 - All four 2024 Bard colleges have a first text review. Coverage is 62 of 88 built-in subclass rows, including 22 of 48 revised. Supplemental counts are unchanged. Continue revised Cleric domains and supported Tasha’s printings.
+
+## Twenty-sixth batch: original Tasha’s Cleric domains
+
+- Source: *Tasha’s Cauldron of Everything*, printed pp. 31–32 (Order), 32–33 (Peace), and 34–35 (Twilight). All five always-prepared spell tiers appear in each overview. The *Guildmasters’ Guide to Ravnica* Order printing remains separate and was not edited.
+- Order now says which ally gets to react and when the curse ends. Peace distinguishes a recipient’s once-per-turn bonus, the damage-transfer teleport and the range increase. Twilight explains who can share the 300-foot darkvision, how sanctuary benefits trigger, and when flight and half cover apply. Existing spell grants, feature identities, automated effects, and optional feature replacements are unchanged.
+- The first text pass covers 47 of 233 raw supplemental subclasses, including 11 of 31 from Tasha’s. Core coverage is unchanged. Next supplemental batch: Spores, Stars and Wildfire.
+
+## Twenty-seventh batch: original Tasha’s Druid circles
+
+- Source: *Tasha’s Cauldron of Everything*, printed pp. 36–38 (Spores), 38–39 (Stars), and 39–40 (Wildfire). Original Ravnica Spores and revised 2024 Stars remain separate. The Star Map appearance table, Zombie stat block, and complete Wildfire Spirit stat block remain source lookups.
+- Spores now distinguishes Halo scaling, Symbiotic Entity’s duration, and the rule that a persistent cube replaces the Halo reaction. Stars gives each constellation’s trigger, Cosmic Omen’s timing, and the level-10 flight and swap. Wildfire gives all five spell tiers, distinguishes the spirit’s arrival damage from its teleport, and lists the limits of the level 6–14 features.
+- First text pass: 50 of 233 raw supplemental subclasses, including 14 of 31 Tasha’s printings. These summaries do not change spell grants, companion stat block records, or runtime automation.
+
+## Twenty-eighth batch: remaining 2024 Cleric domains
+
+- Source: the licensed 2024 Handbook entries for [Light](https://roll20.net/compendium/dnd5e/Subclasses:Light%20Domain?expansion=32231), [Trickery](https://roll20.net/compendium/dnd5e/Subclasses:Trickery%20Domain?expansion=32231), and [War](https://roll20.net/compendium/dnd5e/Subclasses:War%20Domain?expansion=32231). Each feature preview includes all four spell tiers. The 2014 printings remain distinct.
+- Light uses the attacker’s range for Warding Flare and the attack target for its temporary hit points. Trickery explains the illusion’s placement, spell origin, movement, and healing. War distinguishes the reaction for another creature’s Guided Strike and the duration and ending conditions when Channel Divinity replaces a spell slot.
+- Text only: War Priest’s current sheet reminder names a weapon attack but does not mention Unarmed Strike, and the Invoke Duplicity reminder does not spell out the level-3 positioning condition. These are separate runtime UI corrections. Existing grants match the source tables and remain unchanged.
+- All four 2024 Cleric domains have a first text review. This unpublished stack has completed first text review for 65 of 88 built-in subclasses (25 of 48 revised) and 50 of 233 raw supplemental rows. Continue revised Druid or original Tasha’s Fighter subclasses without releasing this stack until the preview branch is ready.
+
+## Twenty-ninth batch: remaining 2024 Druid circles
+
+- Source: licensed 2024 Player’s Handbook entries for [Moon](https://roll20.net/compendium/dnd5e/Subclasses:Circle%20of%20the%20Moon?expansion=32231), [Sea](https://roll20.net/compendium/dnd5e/Subclasses:Circle%20of%20the%20Sea?expansion=32231), and [Stars](https://roll20.net/compendium/dnd5e/Subclasses:Circle%20of%20the%20Stars?expansion=32231). The 2014 Moon and original Tasha’s Stars entries are separate and untouched.
+- Moon clarifies the form AC comparison, slot level for restoring Moonlight Step, and the two ranges for its passenger. Sea explains that the first pulse can occur upon activation, the push is size-limited, and an ally uses your DC. Stars distinguishes holding the focus from replacing it and retains the revised Wisdom-based slot-free casts and reactions.
+- Text scope only: Moon and Sea already have the correct spell grant tables. Stars has no hardwired always-prepared grant in the table; its printed grants require holding the map. This change neither adds a permanent grant nor automates item-held or form checks.
+- All four revised Druid circles have a first text review. Candidate totals: 68 of 88 built-in subclass rows (28 of 48 revised); 50 of 233 raw supplemental rows remain reviewed. This is not runtime certification.
+
+## Thirtieth batch: remaining 2024 Fighter subclasses
+
+- Source: licensed 2024 Player’s Handbook entries for [Eldritch Knight](https://roll20.net/compendium/dnd5e/Subclasses:Eldritch%20Knight?expansion=32231) and [Psi Warrior](https://roll20.net/compendium/dnd5e/Subclasses:Psi%20Warrior?expansion=32231). The 2014 Eldritch Knight and original Tasha’s Psi Warrior remain distinct.
+- Eldritch Knight lists every level’s preparation and slot progression, clarifies independent changes on level-up, and distinguishes replacing attacks from taking a Bonus Action. Psi Warrior states which die pool pays for powers and when costs, triggers and recharge apply. Nothing changes the actual sheet or its resources.
+- Existing sheet reminders for War Magic and Improved War Magic still give the shared legacy Bonus Action timing. Track this discrepancy separately rather than certifying runtime from a text review.
+- All four revised Fighter subclasses now have a first text review. Unpublished candidate: 70 of 88 built-in subclass rows (30 of 48 revised), 50 of 233 raw supplemental rows.
+
+## Thirty-first batch: remaining 2024 Monk subclasses
+
+- Source: licensed 2024 Player’s Handbook entries for [Mercy](https://roll20.net/compendium/dnd5e/Subclasses:Warrior%20of%20Mercy?expansion=32231), [Shadow](https://roll20.net/compendium/dnd5e/Subclasses:Warrior%20of%20Shadow?expansion=32231), and [Elements](https://roll20.net/compendium/dnd5e/Subclasses:Warrior%20of%20the%20Elements?expansion=32231). This does not change Tasha’s Mercy or the original 2014 Shadow and Four Elements printings.
+- Mercy distinguishes the cost of Flurry from the additional cost of healing and lists all revivification conditions. Shadow separates its movable Darkness from normal Darkvision and lists the light, destination and ending rules. Elements covers the turn-start trigger, forced movement, burst radius and per-creature damage limit.
+- Text only. The shared Elemental Attunement sheet metadata still says Bonus Action rather than start of turn. Cloak of Shadows’ current reminder and the Mercy Flurry reminder are abbreviated and do not model all of their revised effects. Treat these as separate runtime gaps.
+- All four revised Monk subclasses now have a first text review. Unpublished totals: 73 of 88 built-in subclass rows (33 of 48 revised) and 50 of 233 supplemental rows.

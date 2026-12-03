@@ -2,6 +2,24 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-03-revised-monk-subclasses", date:"2026-12-03", title:"Clearer rules for 2024 Monk traditions", go:"roster", items:[
+    "Mercy lists which conditions it can remove. Shadow clarifies how its darkness moves, and Elements explains its damage and movement choices."
+  ]},
+  { id:"2026-12-03-revised-fighter-subclasses", date:"2026-12-03", title:"Clearer 2024 Eldritch Knight and Psi Warrior rules", go:"roster", items:[
+    "Eldritch Knight spells out its spell progression and what War Magic replaces. Psi Warrior lists every die tier and explains when its powers recharge."
+  ]},
+  { id:"2026-12-03-revised-druid-circles", date:"2026-12-03", title:"More detail for the 2024 Druid circles", go:"roster", items:[
+    "Moon and Sea list their full spell tiers and explain their teleport or spray. Stars clarifies when a star chart is required."
+  ]},
+  { id:"2026-12-03-revised-cleric-domains", date:"2026-12-03", title:"Fuller rules for the 2024 Cleric domains", go:"roster", items:[
+    "Light, Trickery, and War now list all their domain spells and clarify how Warding Flare, Invoke Duplicity, and War God’s Blessing work."
+  ]},
+  { id:"2026-12-03-tashas-druid-circles", date:"2026-12-03", title:"Fuller rules for Tasha’s Druid circles", go:"roster", items:[
+    "Spores shows when the fungal effects end, Stars explains all three constellations, and Wildfire lists its circle spells and the spirit’s teleport rules."
+  ]},
+  { id:"2026-12-03-tashas-cleric-domains", date:"2026-12-03", title:"Fuller rules for Tasha’s Cleric domains", go:"roster", items:[
+    "Order, Peace, and Twilight now list all their domain spells and explain who can react, how long the bonds last, and what Twilight Sanctuary protects against."
+  ]},
   { id:"2026-12-03-revised-bard-colleges", date:"2026-12-03", title:"Clearer rules for the 2024 Bard colleges", go:"roster", items:[
     "Dance explains who can move and share Evasion, Glamour clarifies how its Mantles work, and Valor spells out when a cantrip or Inspiration die can change an attack."
   ]},

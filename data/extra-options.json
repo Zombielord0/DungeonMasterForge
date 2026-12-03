@@ -7117,37 +7117,37 @@
     "ed": "2014",
     "book": true,
     "src": "tce",
-    "desc": "2014 Cleric subclass from Tasha’s Cauldron of Everything, p. 31.",
+    "desc": "Order Clerics use law to bind leaders and followers to their obligations. Their magic coordinates an ally’s response, compels foes to stand down, and makes enchantments quicker to cast. Always-prepared domain spells by Cleric level: 1, Command and Heroism; 3, Hold Person and Zone of Truth; 5, Mass Healing Word and Slow; 7, Compulsion and Locate Creature; 9, Commune and Dominate Person.",
     "features": [
       {
         "l": 1,
         "n": "Bonus Proficiencies",
-        "d": "Gain heavy armor and choose Intimidation or Persuasion proficiency."
+        "d": "Gain proficiency with heavy armor and choose proficiency in either Intimidation or Persuasion."
       },
       {
         "l": 1,
         "n": "Voice of Authority",
-        "d": "When you target an ally with a leveled spell, let one ally react to make a weapon attack."
+        "d": "When a spell you cast with a spell slot of level 1 or higher targets an ally, that ally can use their reaction immediately afterward to make one weapon attack against a creature you choose and can see. If you target multiple allies with the spell, pick only one to get the reaction opportunity."
       },
       {
         "l": 2,
         "n": "Channel Divinity: Order's Demand",
-        "d": "Charm chosen creatures nearby and optionally make them drop what they hold."
+        "d": "As an action, present your holy symbol and spend Channel Divinity. Chosen creatures within 30 feet that can see or hear you make Wisdom saves. On a failure, a creature is charmed by you until the end of your next turn or until it takes damage, whichever comes first. You may also make any creature that failed drop what it is holding when it fails the save."
       },
       {
         "l": 6,
         "n": "Embodiment of the Law",
-        "d": "Cast eligible enchantment spells as bonus actions a limited number of times."
+        "d": "When you use a spell slot to cast an Enchantment spell that normally takes one action, you can cast it as a bonus action instead. This applies only to that casting. You have uses equal to your Wisdom modifier, with at least one use, and a long rest restores them all."
       },
       {
         "l": 8,
         "n": "Divine Strike",
-        "d": "Deal extra psychic damage on one weapon hit per turn."
+        "d": "Once on each of your turns, when your weapon attack hits a creature, you can add 1d8 psychic damage to the hit. This becomes 2d8 at Cleric level 14."
       },
       {
         "l": 17,
         "n": "Order's Wrath",
-        "d": "Your Divine Strike can mark a foe for extra psychic damage from an ally’s next hit."
+        "d": "Once per turn, when you deal your Divine Strike damage to a creature on your turn, you can curse it until the start of your next turn. The next attack from one of your allies that hits the creature before then deals an extra 2d8 psychic damage and ends the curse."
       }
     ],
     "page": 31,
@@ -7167,37 +7167,37 @@
     "ed": "2014",
     "book": true,
     "src": "tce",
-    "desc": "2014 Cleric subclass from Tasha’s Cauldron of Everything, p. 32.",
+    "desc": "Peace Clerics mediate disputes and defend the people working to end them. Their blessings help willing companions act with confidence and shoulder harm for one another. Always-prepared domain spells by Cleric level: 1, Heroism and Sanctuary; 3, Aid and Warding Bond; 5, Beacon of Hope and Sending; 7, Aura of Purity and Otiluke's Resilient Sphere; 9, Greater Restoration and Rary's Telepathic Bond.",
     "features": [
       {
         "l": 1,
         "n": "Emboldening Bond",
-        "d": "Link willing creatures so they can add a d4 to one roll per turn while near a bonded ally."
+        "d": "As an action, bond a number of willing creatures equal to your proficiency bonus within 30 feet of you, including yourself if you choose. The bond lasts 10 minutes or until you use this feature again. While within 30 feet of another bonded creature, each participant can add 1d4 to one of its attack rolls, ability checks, or saving throws, at most once per turn. Your uses equal your proficiency bonus per long rest."
       },
       {
         "l": 1,
         "n": "Implement of Peace",
-        "d": "Choose Insight, Performance, or Persuasion proficiency."
+        "d": "Choose proficiency in Insight, Performance, or Persuasion."
       },
       {
         "l": 2,
         "n": "Channel Divinity: Balm of Peace",
-        "d": "Move without provoking and heal creatures you pass once each."
+        "d": "Spend Channel Divinity as an action to move up to your speed without provoking opportunity attacks. During that move, each time you pass within 5 feet of another creature you may heal it for 2d6 + your Wisdom modifier, with a minimum healing of 1 hit point. Each creature can receive this healing only once per use of the action."
       },
       {
         "l": 6,
         "n": "Protective Bond",
-        "d": "A bonded creature can teleport to take damage for another bonded creature."
+        "d": "When a creature in your Emboldening Bond is about to take damage, another bonded creature within 30 feet of it may use its reaction to teleport to a vacant space within 5 feet of the threatened creature. The creature that teleports takes all that damage in its place."
       },
       {
         "l": 8,
         "n": "Potent Spellcasting",
-        "d": "Add Wisdom to cleric cantrip damage."
+        "d": "Add your Wisdom modifier to damage you deal with a Cleric cantrip."
       },
       {
         "l": 17,
         "n": "Expansive Bond",
-        "d": "Extend the bond’s working range and grant resistance to damage intercepted with Protective Bond."
+        "d": "The maximum distance between bonded creatures for Emboldening Bond and Protective Bond becomes 60 feet. The destination for Protective Bond is still within 5 feet of the creature being protected. The creature taking damage in another’s place has resistance to that damage."
       }
     ],
     "page": 32,
@@ -7217,42 +7217,42 @@
     "ed": "2014",
     "book": true,
     "src": "tce",
-    "desc": "2014 Cleric subclass from Tasha’s Cauldron of Everything, p. 34.",
+    "desc": "Twilight Clerics guard people at the edge of darkness. They share the ability to see in the dark, ward off fear and enchantment, and shelter a group in a moving circle of dim light. Always-prepared domain spells by Cleric level: 1, Faerie Fire and Sleep; 3, Moonbeam and See Invisibility; 5, Aura of Vitality and Leomund's Tiny Hut; 7, Aura of Life and Greater Invisibility; 9, Circle of Power and Mislead.",
     "features": [
       {
         "l": 1,
         "n": "Bonus Proficiencies",
-        "d": "Gain martial weapons and heavy armor proficiency."
+        "d": "Gain proficiency with martial weapons and heavy armor."
       },
       {
         "l": 1,
         "n": "Eyes of Night",
-        "d": "Gain 300-foot darkvision and temporarily share it with allies."
+        "d": "Your darkvision reaches 300 feet: within that range, dim light looks like bright light and darkness looks like dim light. As an action, share this darkvision for 1 hour with willing creatures you can see within 10 feet, up to your Wisdom modifier with a minimum capacity of one. Use it once per long rest, or spend a spell slot of any level to share it again."
       },
       {
         "l": 1,
         "n": "Vigilant Blessing",
-        "d": "Give a creature advantage on its next initiative roll."
+        "d": "As an action, touch one creature, including yourself if you wish, to give it advantage on its next initiative roll. The blessing ends immediately after that roll or when you grant it again."
       },
       {
         "l": 2,
         "n": "Channel Divinity: Twilight Sanctuary",
-        "d": "Create moving dim light that can grant temporary HP or end charm or fear at the end of a creature’s turn."
+        "d": "As an action, present your holy symbol and spend Channel Divinity to create a 30-foot-radius sphere of dim light centered on you. It follows you for 1 minute and ends early if you die or become incapacitated. When any creature, yourself included, ends its turn inside, you can grant it either 1d6 + your Cleric level temporary hit points or an end to one effect that is making it charmed or frightened."
       },
       {
         "l": 6,
         "n": "Steps of Night",
-        "d": "Gain temporary flight while in dim light or darkness."
+        "d": "While in dim light or darkness, use a bonus action to gain a flying speed equal to your walking speed for 1 minute. You have uses equal to your proficiency bonus, restored on a long rest."
       },
       {
         "l": 8,
         "n": "Divine Strike",
-        "d": "Deal extra radiant damage on one weapon hit per turn."
+        "d": "Once on each of your turns, when a weapon attack hits a creature, you can add 1d8 radiant damage to the hit. This becomes 2d8 at Cleric level 14."
       },
       {
         "l": 17,
         "n": "Twilight Shroud",
-        "d": "You and allies gain half cover inside Twilight Sanctuary."
+        "d": "You and your allies have half cover while inside your Twilight Sanctuary sphere."
       }
     ],
     "page": 34,
@@ -7357,37 +7357,37 @@
     "ed": "2014",
     "book": true,
     "src": "tce",
-    "desc": "A Druid Circle that channels decay through fungal spores, turning fallen creatures into short-lived allies.",
+    "desc": "Spores Druids tend the life that grows from decay. They clothe themselves in a living layer of fungus, seed the air with spores, and sometimes put a fallen creature back on its feet for a little while.",
     "features": [
       {
         "l": 2,
         "n": "Circle Spells",
-        "d": "Learn Chill Touch at Druid level 2. At level 3, always prepare Blindness/Deafness and Gentle Repose. At level 5, add Animate Dead and Gaseous Form. At level 7, add Blight and Confusion. At level 9, add Cloudkill and Contagion. They count as Druid spells and do not use your preparation allowance."
+        "d": "Learn Chill Touch at Druid level 2. These spells are always prepared once you reach the listed Druid level and do not count against your prepared total: 3, Blindness/Deafness and Gentle Repose; 5, Animate Dead and Gaseous Form; 7, Blight and Confusion; 9, Cloudkill and Contagion. They are Druid spells for you."
       },
       {
         "l": 2,
         "n": "Halo of Spores",
-        "d": "When a creature you can see enters a space within 10 feet of you or starts its turn there, you can use your Reaction. It takes 1d4 Necrotic damage if it fails a Constitution save against your spell save DC. At Druid levels 6, 10, and 14, the die becomes a d6, d8, and d10 respectively."
+        "d": "When a creature you can see moves within 10 feet of you or starts its turn there, you can use your reaction to make it attempt a Constitution save against your spell save DC. It takes 1d4 necrotic damage on a failure and none on a success. The die becomes a d6 at Druid level 6, a d8 at level 10, and a d10 at level 14."
       },
       {
         "l": 2,
         "n": "Symbiotic Entity",
-        "d": "Use an Action and expend one Wild Shape use. Gain 4 temporary HP per Druid level. While these spores are active, roll one additional Halo of Spores die and deal an extra 1d6 Necrotic damage on melee weapon hits. These benefits last 10 minutes and end early if you lose these temporary HP or use Wild Shape again."
+        "d": "Use an action and one use of Wild Shape without taking a beast form. Gain 4 temporary hit points per Druid level. While the entity is active, roll the Halo of Spores damage die twice and add the dice, and deal an extra 1d6 necrotic damage on your melee weapon hits. These benefits end after 10 minutes, when those temporary hit points are gone, or when you use Wild Shape again."
       },
       {
         "l": 6,
         "n": "Fungal Infestation",
-        "d": "When a Small or Medium Beast or Humanoid dies within 10 feet of you, use your Reaction to animate its corpse as a Zombie with 1 HP. Its turn follows yours. It obeys mental commands and can take the Attack action for one melee attack as its only action. It collapses after 1 hour. Uses equal your Wisdom modifier, minimum one, and all return after a Long Rest."
+        "d": "When a Small or Medium beast or humanoid dies within 10 feet of you, use your reaction to animate it immediately at 1 hit point using the Zombie stat block. It obeys your mental commands, takes its turn right after yours, and can only use the Attack action for one melee attack. It collapses and dies after 1 hour. You can do this a number of times equal to your Wisdom modifier (minimum one) per long rest."
       },
       {
         "l": 10,
         "n": "Spreading Spores",
-        "d": "While Symbiotic Entity is active, use a Bonus Action to create a 10-foot cube of spores within 30 feet for up to 1 minute. A creature entering or starting its turn there takes Halo of Spores damage on a failed Constitution save against your spell save DC, at most once per turn. You cannot use your Halo Reaction while the cube remains. It ends if you create another cube, dismiss it with a Bonus Action, or end Symbiotic Entity."
+        "d": "While Symbiotic Entity is active, use a bonus action to send spores up to 30 feet away, forming a 10-foot cube for up to 1 minute. A creature entering the cube or starting its turn there takes your Halo of Spores damage on a failed Constitution save against your spell save DC, at most once per turn. You cannot use your Halo of Spores reaction while the cube remains. It ends if you dismiss it with a bonus action, use this feature again, or lose Symbiotic Entity."
       },
       {
         "l": 14,
         "n": "Fungal Body",
-        "d": "You cannot be Blinded, Deafened, Frightened, or Poisoned. While you are not Incapacitated, a critical hit against you becomes an ordinary hit."
+        "d": "You cannot be blinded, deafened, frightened, or poisoned. A critical hit against you counts as a normal hit unless you are incapacitated."
       }
     ],
     "page": 36,
@@ -7407,47 +7407,47 @@
     "ed": "2014",
     "book": true,
     "src": "tce",
-    "desc": "Read omens in the stars and adopt constellations that improve spells, attacks, and healing.",
+    "desc": "Stars Druids read patterns in the night sky and carry those patterns into their magic. Their star charts guide their spells, while three constellations let them focus on ranged attacks, healing, or concentration.",
     "features": [
       {
         "l": 2,
         "n": "Star Map",
-        "d": "Create a Tiny chart that serves as a focus for your Druid spells. Choose its form or roll d6: illustrated scroll, pierced stone tablet, tooled owlbear hide, ebony-bound atlas, engraved crystal, or engraved glass disks. While holding it, know Guidance and prepare Guiding Bolt as a Druid spell without using your preparation allowance. Cast Guiding Bolt without a spell slot up to your proficiency bonus times per long rest. If the map is lost, a one-hour ceremony during a short or long rest can create a replacement and destroys the previous map."
+        "d": "Choose or roll for the form of a Tiny star chart, which can serve as a Druid spellcasting focus. While holding it you know Guidance and have Guiding Bolt prepared as a Druid spell without using a preparation slot. You can cast Guiding Bolt without spending a spell slot a number of times equal to your proficiency bonus per long rest. If the map is lost, make its replacement in a one-hour ceremony, which can be part of a short or long rest. Creating the replacement destroys the previous map."
       },
       {
         "l": 2,
         "n": "Starry Form",
-        "d": "As a bonus action, expend Wild Shape and choose Archer, Chalice, or Dragon. Keep your statistics and shed bright light to 10 feet and dim light for another 10 feet. It lasts 10 minutes or until you dismiss it without an action, become incapacitated, die, or use Starry Form again."
+        "d": "Use a bonus action and spend a Wild Shape use to take on a constellation instead of becoming a beast. You keep your statistics and shed bright light for 10 feet and dim light for another 10 feet. Choose Archer, Chalice, or Dragon at activation. The form lasts 10 minutes; it ends sooner if you dismiss it without an action, become incapacitated, die, or activate the feature again."
       },
       {
         "l": 2,
         "n": "Archer",
-        "d": "When you activate Archer, and as a bonus action on later turns in that form, make a ranged spell attack targeting one creature within 60 feet. A hit deals 1d8 plus your Wisdom modifier as radiant damage."
+        "d": "When you activate this constellation and as a bonus action on later turns while it lasts, you can make a ranged spell attack against one creature within 60 feet. A hit deals 1d8 + your Wisdom modifier radiant damage, increasing to 2d8 + your Wisdom modifier at Druid level 10."
       },
       {
         "l": 2,
         "n": "Chalice",
-        "d": "When a spell you cast with a spell slot restores hit points to a creature, you or another creature within 30 feet can regain 1d8 plus your Wisdom modifier hit points."
+        "d": "When you use a spell slot to cast a spell that heals a creature, you or another creature within 30 feet of you can recover 1d8 + your Wisdom modifier hit points. The healing die becomes 2d8 at Druid level 10."
       },
       {
         "l": 2,
         "n": "Dragon",
-        "d": "Treat a d20 roll of 9 or less as 10 on an Intelligence check, a Wisdom check, or a Constitution save to maintain concentration on a spell."
+        "d": "For an Intelligence or Wisdom ability check or a Constitution saving throw to keep concentration on a spell, you can treat a natural d20 roll below 10 as 10. At Druid level 10, this constellation also gives a 20-foot fly speed with hover."
       },
       {
         "l": 6,
         "n": "Cosmic Omen",
-        "d": "After a long rest, you may consult the map and roll a die. An even result grants Weal and an odd result grants Woe until your next long rest. Before a creature you can see within 30 feet makes an attack roll, saving throw, or ability check, you may use a reaction to add 1d6 for Weal or subtract 1d6 for Woe. Use this reaction a number of times equal to your proficiency bonus and recover all uses on a long rest."
+        "d": "After a long rest, you can consult your Star Map and roll a die. An even roll gives Weal until your next long rest; an odd roll gives Woe. When a creature you can see within 30 feet is about to make an attack roll, check, or save, use your reaction to roll a d6 and add it with Weal or subtract it with Woe. You have proficiency bonus uses per long rest."
       },
       {
         "l": 10,
         "n": "Twinkling Constellations",
-        "d": "Archer and Chalice each roll 2d8 instead of 1d8. In Dragon you gain a 20-foot flying speed and can hover. You may change constellations at the start of each of your turns while in Starry Form."
+        "d": "Archer damage and Chalice healing now roll 2d8 instead of 1d8, and Dragon gives you a 20-foot fly speed with hover. While Starry Form remains active, you can change constellations at the start of each of your turns."
       },
       {
         "l": 14,
         "n": "Full of Stars",
-        "d": "Resist bludgeoning, piercing, and slashing damage in Starry Form."
+        "d": "While in Starry Form, you have resistance to bludgeoning, piercing, and slashing damage."
       }
     ],
     "page": 38,
@@ -7467,32 +7467,32 @@
     "ed": "2014",
     "book": true,
     "src": "tce",
-    "desc": "2014 Druid subclass from Tasha’s Cauldron of Everything, p. 39.",
+    "desc": "Wildfire Druids see a clearing fire as the beginning of new growth. They bond with a spirit that can spread flame, carry allies to safety, and strengthen their magic of healing and destruction.",
     "features": [
       {
         "l": 2,
         "n": "Circle Spells",
-        "d": "Always prepare fire and healing spells as you advance."
+        "d": "These spells are always prepared once you reach the listed Druid level and do not count against your preparation limit: 2, Burning Hands and Cure Wounds; 3, Flaming Sphere and Scorching Ray; 5, Plant Growth and Revivify; 7, Aura of Life and Fire Shield; 9, Flame Strike and Mass Cure Wounds. They are Druid spells for you."
       },
       {
         "l": 2,
         "n": "Summon Wildfire Spirit",
-        "d": "Spend Wild Shape to summon a spirit that attacks and teleports allies."
+        "d": "Use an action and spend one Wild Shape use to summon your friendly Wildfire Spirit in a vacant space you can see within 30 feet. Every other creature within 10 feet of its arrival except you makes a Dexterity save against your spell save DC or takes 2d6 fire damage. It takes its turn immediately after yours on the same initiative and Dodges unless you spend your bonus action to command an action. If you are incapacitated it chooses its own action. It lasts 1 hour or until it reaches 0 hit points, you summon it again, or you die. Its AC is 13, hit points are 5 + five times your Druid level, and it has a 30-foot walk speed and a 30-foot fly speed with hover. Flame Seed uses your spell attack bonus against a visible target within 60 feet and deals 1d6 + proficiency bonus fire damage on a hit. Fiery Teleportation takes the spirit and chosen willing creatures within 5 feet of it up to 15 feet to vacant spaces you can see; then each creature within 5 feet of the spirit’s departure space makes a Dexterity save against your spell save DC or takes 1d6 + proficiency bonus fire damage. See the Wildfire Spirit stat block for its other statistics."
       },
       {
         "l": 6,
         "n": "Enhanced Bond",
-        "d": "While your spirit is active, boost fire or healing rolls and cast eligible spells from its space."
+        "d": "While your spirit is summoned, add 1d8 to one damage or healing roll of a spell you cast that deals fire damage or restores hit points. A spell whose range is not Self can originate from either you or the spirit."
       },
       {
         "l": 10,
         "n": "Cauterizing Flames",
-        "d": "Use flames left by fallen creatures to heal or burn someone."
+        "d": "A Small or larger creature that dies within 30 feet of you or your spirit leaves a harmless flame in its space for 1 minute. When a creature you can see enters that space, you can use your reaction to extinguish the flame and either heal the creature or deal fire damage to it. The amount is 2d10 + your Wisdom modifier either way. You can use this reaction a number of times equal to your proficiency bonus per long rest."
       },
       {
         "l": 14,
         "n": "Blazing Revival",
-        "d": "Sacrifice your active spirit to survive being reduced to 0 HP once per long rest."
+        "d": "If dropping to 0 hit points makes you unconscious and your spirit is within 120 feet, you can drop the spirit to 0 hit points in return. You recover half your maximum hit points and immediately stand up. This feature is available once per long rest."
       }
     ],
     "page": 39,

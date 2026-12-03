@@ -154,6 +154,56 @@ const { chromium } = require("playwright");
       [6, /Extra Attack.*Attack action on your turn.*cantrip.*casting time of one action/s],
       [14, /Battle Magic.*spell with a casting time of one action.*Bonus Action.*one weapon attack/s],
     ]);
+    await coreReference("2024", "Druid", "Circle of the Moon", [
+      [3, /Circle Forms.*rounded down.*printed AC.*three times.*Starry Wisp.*Conjure Animals.*Fount of Moonlight.*Mass Cure Wounds/s],
+      [6, /Improved Circle Forms.*Constitution saves.*normal damage type or Radiant damage/s],
+      [10, /Moonlight Step.*vacant space you can see.*before the turn ends.*minimum one.*level 2 or higher.*no action/s],
+      [14, /Lunar Form.*once per turn.*2d10 Radiant.*one willing creature within 10 feet.*within 10 feet of your destination/is],
+    ]);
+    await coreReference("2024", "Druid", "Circle of the Sea", [
+      [3, /Circle of the Sea Spells.*Ray of Frost.*Lightning Bolt.*Control Water.*Hold Monster.*Wrath of the Sea.*On activation.*failed Constitution save.*at least 1d6.*Large or smaller/s],
+      [6, /Aquatic Affinity.*10 feet instead of 5.*whether or not the spray is active/s],
+      [10, /Stormborn.*Fly Speed equal to your Speed.*Resistance to Cold, Lightning, and Thunder/s],
+      [14, /Oceanic Gift.*within 60 feet.*your spell save DC and Wisdom modifier.*two Wild Shape uses.*both yourself and that creature/s],
+    ]);
+    await coreReference("2024", "Druid", "Circle of the Stars", [
+      [3, /Star Map.*Guidance and Guiding Bolt.*While holding it.*Long Rest.*one-hour ceremony.*Starry Form.*Archer.*Chalice.*Dragon/s],
+      [6, /Cosmic Omen.*Weal.*Woe.*within 30 feet.*D20 Test.*Reaction.*1d6.*minimum once/s],
+      [10, /Twinkling Constellations.*2d8.*20 feet with hover.*start of each of your turns/s],
+      [14, /Full of Stars.*Resistance to Bludgeoning, Piercing, and Slashing/s],
+    ]);
+    await coreReference("2024", "Fighter", "Eldritch Knight", [
+      [3, /Spellcasting.*no spell-school restriction.*Prepared spell totals.*19–20: 4\/3\/3\/1.*War Bond.*attuned to someone else.*same plane/s],
+      [7, /War Magic.*Attack action on your turn.*trade one attack.*not use your Bonus Action/s],
+      [10, /Eldritch Strike.*next save.*before your next turn ends/s],
+      [15, /Arcane Charge.*Action Surge.*30 feet.*vacant space.*either side/s],
+      [18, /Improved War Magic.*trade two attacks.*level 1 or 2.*does not waive.*slot cost/s],
+    ]);
+    await coreReference("2024", "Fighter", "Psi Warrior", [
+      [3, /Psionic Power.*twelve d12s.*another subclass.*one spent die on a Short Rest.*Protective Field.*Reaction.*Psionic Strike.*after a weapon attack hits and damages.*Telekinetic Movement.*Tiny object to or from your hand/s],
+      [7, /Telekinetic Adept.*twice your Speed.*Short or Long Rest.*Telekinetic Thrust.*Proficiency Bonus.*10 feet horizontally/s],
+      [10, /Guarded Mind.*start your turn Charmed or Frightened.*all effects/s],
+      [15, /Bulwark of Force.*within 30 feet.*Intelligence modifier.*1 minute.*Incapacitated/s],
+      [18, /Telekinetic Master.*neither a spell slot nor components.*including the casting turn.*Bonus Action.*Long Rest/s],
+    ]);
+    await coreReference("2024", "Monk", "Warrior of Mercy", [
+      [3, /Hand of Harm.*hits and damages.*Necrotic.*Hand of Healing.*touch a creature.*no extra Focus Point.*Implements of Mercy.*Herbalism Kit/s],
+      [6, /Physician.s Touch.*Poisoned through the end of your next turn.*remove one condition.*Stunned/s],
+      [11, /Flurry of Healing and Harm.*each strike.*at most once per turn.*share a limit.*minimum one use.*Long Rest/s],
+      [17, /Hand of Ultimate Mercy.*5 Focus Points.*24 hours.*4d10.*returns without those conditions.*Long Rest/s],
+    ]);
+    await coreReference("2024", "Monk", "Warrior of Shadow", [
+      [3, /Shadow Arts.*Darkness without components.*start of each of your turns.*60 feet.*any Darkvision you already have.*Minor Illusion.*Wisdom/s],
+      [6, /Shadow Step.*entirely in Dim Light or Darkness.*visible, vacant space.*next melee attack/s],
+      [11, /Improved Shadow Step.*1 Focus Point.*both ends.*Bonus Action.*Unarmed Strike/s],
+      [17, /Cloak of Shadows.*Magic action.*3 Focus Points.*finish a turn in Bright Light.*Flurry of Blows costs no Focus Points.*last vacant space/s],
+    ]);
+    await coreReference("2024", "Monk", "Warrior of the Elements", [
+      [3, /Elemental Attunement.*start of your turn.*10 minutes.*Incapacitated.*reach increases by 10 feet.*Strength save.*toward or away.*Manipulate Elements.*Wisdom/s],
+      [6, /Elemental Burst.*2 Focus Points.*120 feet.*20-foot-radius Sphere.*Dexterity save.*three Martial Arts dice.*half damage/s],
+      [11, /Stride of the Elements.*Fly Speed.*Swim Speed.*equal your Speed/s],
+      [17, /Elemental Epitome.*Resistance.*turn.s start.*Step of the Wind.*20 feet.*within 5 feet.*once per creature per turn.*strike.s damage type/s],
+    ]);
     await coreReference("2014", "Fighter", "Champion", [
       [1, /Fighting Style.*Archery.*Protection.*while holding a shield/],
       [7, /Remarkable Athlete.*rounded up.*running long jump/],
@@ -197,6 +247,22 @@ const { chromium } = require("playwright");
       [15, /Stand Against the Tide.*other than itself/],
       [18, /Feral Senses.*not Blindsight/]
     ]);
+    await coreReference("2024", "Cleric", "Light Domain", [
+      [3, /Light Domain Spells.*See Invisibility.*Arcane Eye.*Scrying.*Radiance of the Dawn.*30-foot Emanation.*2d10.*half on a success.*Warding Flare.*distance is to the attacker/s],
+      [6, /Improved Warding Flare.*Short or Long Rest.*attack’s target.*2d6/s],
+      [17, /Corona of Light.*without an action.*Bright Light for 60 feet.*Dim Light for another 30 feet.*Wisdom modifier/s],
+    ]);
+    await coreReference("2024", "Cleric", "Trickery Domain", [
+      [3, /Blessing of the Trickster.*Dexterity.*Long Rest or use this feature again.*Invoke Duplicity.*using your own senses.*both you and the image.*within 120 feet.*Modify Memory/s],
+      [6, /Trickster's Transposition.*creates or moves.*exchange places/s],
+      [17, /Improved Duplicity.*allies.*within 5 feet.*one creature you choose.*Cleric level/s],
+    ]);
+    await coreReference("2024", "Cleric", "War Domain", [
+      [3, /Guided Strike.*Add 10.*another creature requires your Reaction.*War Domain Spells.*Spirit Guardians.*Steel Wind Strike.*War Priest.*Unarmed Strike.*Attack action first.*Short or Long Rest/s],
+      [6, /War God's Blessing.*Shield of Faith or Spiritual Weapon.*one Channel Divinity use.*no Concentration.*same spell again.*Incapacitated.*die/s],
+      [17, /Avatar of Battle.*Bludgeoning, Piercing, and Slashing.*magical sources/s],
+    ]);
+
     await coreReference("2024", "Ranger", "Hunter", [
       [1, /Spellcasting.*Long Rest.*one prepared Ranger spell.*Druidic Focus.*Weapon Mastery.*two kinds/s],
       [3, /Hunter's Lore.*immunities.*Hunter's Prey.*Short or Long Rest/s],
@@ -4344,6 +4410,71 @@ const { chromium } = require("playwright");
     ].entries())assert.match(xanatharDivine.rules[i],rx);
     assert.match(xanatharDivine.details[0],/Xanathar.*Identify, Searing Smite.*Animate Objects, Creation/s);
     assert.match(xanatharDivine.details[1],/Xanathar.*Bane, False Life.*Antilife Shell, Raise Dead/s);
+
+    const tashasClerics=await page.evaluate(async()=>{
+      const names=["Order Domain","Peace Domain","Twilight Domain"];
+      const keys=["order-domain","peace-domain","twilight-domain"];
+      const details=[];
+      for(const name of names.slice(1)){
+        const choice=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===name&&r.group==="Cleric"&&r.source.includes("Tasha"));
+        if(!choice){details.push("");continue;}
+        choice.open(null);const dialog=document.querySelector("#characterReference");details.push(dialog.textContent);dialog.close();
+      }
+      const rows=names.map((name,i)=>{
+        const row=subclassEntry("2014","Cleric",name,true,"reference-tce-cleric-"+keys[i]);
+        return {id:row?.id,src:row?.src,desc:row?.desc,features:Object.fromEntries((row?.features||[]).map(x=>[x.n,x.d]))};
+      });
+      const ravnica=subclassEntry("2014","Cleric","Order Domain",true,"reference-ggr-cleric-order-domain");
+      return {rows,details,ravnica:ravnica?.src};
+    });
+    assert.deepEqual(tashasClerics.rows.map(x=>x.src),["tce","tce","tce"]);
+    assert.deepEqual(tashasClerics.rows.map(x=>x.id),["reference-tce-cleric-order-domain","reference-tce-cleric-peace-domain","reference-tce-cleric-twilight-domain"]);
+    assert.equal(tashasClerics.ravnica,"ggr");
+    const [tceOrder,tcePeace,tceTwilight]=tashasClerics.rows;
+    assert.match(tceOrder.desc,/Command and Heroism.*Hold Person and Zone of Truth.*Mass Healing Word and Slow.*Compulsion and Locate Creature.*Commune and Dominate Person/s);
+    assert.match(tcePeace.desc,/Heroism and Sanctuary.*Aid and Warding Bond.*Beacon of Hope and Sending.*Aura of Purity and Otiluke.*Greater Restoration and Rary/s);
+    assert.match(tceTwilight.desc,/Faerie Fire and Sleep.*Moonbeam and See Invisibility.*Aura of Vitality and Leomund.*Aura of Life and Greater Invisibility.*Circle of Power and Mislead/s);
+    assert.match(tceOrder.features["Voice of Authority"],/spell slot of level 1.*reaction immediately.*one weapon attack.*creature you choose and can see/s);
+    assert.match(tceOrder.features["Channel Divinity: Order's Demand"],/see or hear.*Wisdom saves.*takes damage.*drop what it is holding/s);
+    assert.match(tceOrder.features["Order's Wrath"],/start of your next turn.*one of your allies.*2d8 psychic/s);
+    assert.match(tcePeace.features["Protective Bond"],/reaction to teleport.*within 5 feet.*all that damage/);
+    assert.match(tcePeace.features["Expansive Bond"],/60 feet.*5 feet.*resistance to that damage/s);
+    assert.match(tceTwilight.features["Vigilant Blessing"],/next initiative roll.*when you grant it again/);
+    assert.match(tceTwilight.features["Steps of Night"],/dim light or darkness.*walking speed.*1 minute.*proficiency bonus/s);
+    assert.match(tashasClerics.details[0],/Tasha.*Emboldening Bond.*10 minutes.*once per turn.*Balm of Peace.*2d6/s);
+    assert.match(tashasClerics.details[1],/Tasha.*Eyes of Night.*300 feet.*Twilight Sanctuary.*30-foot-radius.*incapacitated.*ends its turn.*charmed or frightened.*half cover/s);
+
+    const tceDruids=await page.evaluate(async()=>{
+      const names=["Circle of Spores","Circle of Stars","Circle of Wildfire"];
+      const keys=["spores","stars","wildfire"];
+      const rows=names.map((name,i)=>{
+        const row=subclassEntry("2014","Druid",name,true,"reference-tce-druid-circle-of-"+keys[i]);
+        return {id:row?.id,src:row?.src,rules:Object.fromEntries((row?.features||[]).map(x=>[x.n,x.d]))};
+      });
+      const ravnica=subclassEntry("2014","Druid",names[0],true,"reference-ggr-druid-circle-of-spores");
+      const choice=(await compendiumMatches({query:names[2],ed:"2014",type:"Subclass"})).rows.find(r=>r.name===names[2]&&r.group==="Druid"&&r.source.includes("Tasha"));
+      let preview="";
+      if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");preview=dialog.textContent;dialog.close();}
+      return {rows,preview,ravnica:ravnica?.src};
+    });
+    assert.deepEqual(tceDruids.rows.map(x=>[x.src,x.id]),[
+      ["tce","reference-tce-druid-circle-of-spores"],["tce","reference-tce-druid-circle-of-stars"],["tce","reference-tce-druid-circle-of-wildfire"],
+    ]);
+    assert.equal(tceDruids.ravnica,"ggr");
+    const [tceSpores,tceStars,tceFire]=tceDruids.rows.map(x=>x.rules);
+    assert.match(tceSpores["Circle Spells"],/Chill Touch.*Gentle Repose.*Gaseous Form.*Cloudkill and Contagion/s);
+    assert.match(tceSpores["Symbiotic Entity"],/4 temporary hit points per Druid level.*extra 1d6 necrotic.*10 minutes.*Wild Shape again/s);
+    assert.match(tceSpores["Fungal Infestation"],/Small or Medium.*1 hit point.*one melee attack.*1 hour.*minimum one/s);
+    assert.match(tceSpores["Spreading Spores"],/10-foot cube.*once per turn.*cannot use your Halo of Spores reaction/s);
+    assert.match(tceStars["Star Map"],/While holding.*Guidance.*Guiding Bolt.*proficiency bonus.*one-hour ceremony/s);
+    assert.match(tceStars.Dragon,/Intelligence or Wisdom.*Constitution saving throw to keep concentration.*20-foot fly speed with hover/s);
+    assert.match(tceStars["Cosmic Omen"],/even roll gives Weal.*odd roll gives Woe.*about to make.*add it with Weal or subtract it with Woe/s);
+    assert.match(tceStars["Twinkling Constellations"],/2d8 instead of 1d8.*start of each of your turns/s);
+    assert.match(tceFire["Summon Wildfire Spirit"],/Wild Shape use.*30 feet.*2d6 fire damage.*Dodges.*Fiery Teleportation.*15 feet.*departure space/s);
+    assert.match(tceFire["Enhanced Bond"],/add 1d8 to one.*range is not Self.*either you or the spirit/s);
+    assert.match(tceFire["Cauterizing Flames"],/Small or larger.*30 feet.*use your reaction.*2d10.*proficiency bonus/s);
+    assert.match(tceFire["Blazing Revival"],/unconscious.*120 feet.*half your maximum hit points.*long rest/s);
+    assert.match(tceDruids.preview,/Tasha.*Burning Hands and Cure Wounds.*Flame Strike and Mass Cure Wounds.*Fiery Teleportation/s);
 
     const tashasMartialBard = await page.evaluate(async () => {
       const entries = [
