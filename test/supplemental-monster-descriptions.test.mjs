@@ -101,3 +101,30 @@ test("Tome of Beasts 2 descriptions cover all 383 retained shared printings with
     {...tar,desc:"Existing description"}, {...tar,traits:[],actions:[],bonus:[],reacts:[],legend:[]}];
   assert.deepEqual(describe(protectedRows),protectedRows);
 });
+
+test("Creature Codex descriptions cover four families in source-matched shared printings",()=>{
+  const manifest=JSON.parse(readFileSync(new URL("../data/creature-codex-descriptions.json",import.meta.url),"utf8"));
+  const output=describe(rows);
+  const eligible=rows.filter(row=>row.src==="ccdx");
+  const changed=output.filter((row,i)=>row.src==="ccdx"&&row!==rows[i]);
+  assert.equal(eligible.length,356);
+  assert.equal(changed.length,66);
+  assert.deepEqual(changed.map(x=>x.n).sort(),Object.keys(manifest).sort());
+  for(const [kind,count] of Object.entries({beast:21,dragon:23,giant:11,ooze:11})) {
+    assert.equal(changed.filter(x=>x.type===kind).length,count);
+  }
+  assert.equal(new Set(changed.map(r=>r.desc)).size,changed.length);
+  assert.equal(new Set(changed.map(r=>manifest[r.n][5])).size,changed.length);
+  for(const [i,row] of output.entries()) {
+    if(row.src!=="ccdx"||row===rows[i])continue;
+    const {desc,...other}=row;
+    assert.deepEqual(other,rows[i],row.n);
+    assert.match(manifest[row.n][5],/^ccdx_/);
+    assert.ok(desc.length>100,row.n);
+  }
+  const spider=eligible.find(x=>x.n==="Crypt Spider");
+  const protectedRows=[{...spider,src:"tob2"},{...spider,ed:"2014"},
+    {...spider,page:2},{...spider,ref:true},{...spider,hb:true},{...spider,hp:0},
+    {...spider,desc:"Existing description"}, {...spider,traits:[],actions:[],bonus:[],reacts:[],legend:[]}];
+  assert.deepEqual(describe(protectedRows),protectedRows);
+});

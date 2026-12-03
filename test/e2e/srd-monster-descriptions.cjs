@@ -235,6 +235,20 @@ const server = http.createServer((req,res) => {
           assert.ok(details.includes(action),name+" action "+edition);
         }
       }
+      for(const edition of ["2024","2014"]) {
+        if(edition==="2014") {
+          await page.click('label:has(input[name="bsEd"][value="2014"])');
+          await page.waitForFunction(() => document.querySelector("#bsCount").textContent.includes("2014 monsters"));
+        }
+        await page.selectOption("#bsBook","ccdx");
+        await page.fill("#bsQ","cocoon in a crypt");
+        const crypt=page.locator("#bsList .sp-row").filter({has:page.getByText("Crypt Spider",{exact:true})});
+        await crypt.locator(".sp-head").click();
+        const printed=await crypt.locator(".statblock").innerText();
+        assert.match(printed,/cocoon in a crypt/);
+        assert.match(printed,/Cocoon Prey/);
+        assert.match(printed,/Create Zombie/);
+      }
       await page.goto(url+"#tracker");
       const bossIds=await page.evaluate(()=>{
         const c=blankCampaign("Printed boss rules");

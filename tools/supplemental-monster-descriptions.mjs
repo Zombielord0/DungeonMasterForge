@@ -17,8 +17,11 @@ const tob2023=JSON.parse(readFileSync(new URL("../data/tome-of-beasts-2023-descr
 // The 2020 volume is distinct from both printings of Tome of Beasts 1.
 // https://github.com/open5e/open5e-api/tree/7d21c969d9290259a04ab678addc6c758f4ffa03/data/v2/kobold-press/tob2
 const tob2=JSON.parse(readFileSync(new URL("../data/tome-of-beasts-2-descriptions.json",import.meta.url),"utf8"));
+// Creature Codex (2018), pinned separate catalog, OGL 1.0a.
+// https://github.com/open5e/open5e-api/tree/7d21c969d9290259a04ab678addc6c758f4ffa03/data/v2/kobold-press/ccdx
+const ccdx=JSON.parse(readFileSync(new URL("../data/creature-codex-descriptions.json",import.meta.url),"utf8"));
 const bfrd=JSON.parse(readFileSync(new URL("../data/black-flag-monster-descriptions.json",import.meta.url),"utf8"));
-const receipts={bfrd,tob,"tob-2023":tob2023,tob2};
+const receipts={bfrd,tob,"tob-2023":tob2023,tob2,ccdx};
 export function describeSupplementalMonsters(rows) {
   return rows.map(row=>{
     if (!Object.hasOwn(receipts,row.src) || row.ed || row.page!=null || row.desc?.trim() ||
