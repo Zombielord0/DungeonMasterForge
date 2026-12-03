@@ -74,6 +74,7 @@ const SUBCLASS_MILESTONES = {
 };
 
 const PROGRESSION_2014_ADDITIONS = {
+  Bard: { 5: "Bardic Inspiration (d8)", 9: "Song of Rest (d8)", 10: "Bardic Inspiration (d10)", 13: "Song of Rest (d10)", 14: "Magical Secrets", 15: "Bardic Inspiration (d12)", 17: "Song of Rest (d12)", 18: "Magical Secrets" },
   Barbarian: { 13: "Brutal Critical (2 dice)", 17: "Brutal Critical (3 dice)" },
   Cleric: { 8: "Destroy Undead (CR 1)", 11: "Destroy Undead (CR 2)", 14: "Destroy Undead (CR 3)", 17: "Destroy Undead (CR 4)", 18: "Channel Divinity (three uses)", 20: "Divine Intervention improvement" },
   Druid: { 4: "Wild Shape improvement (swimming)", 8: "Wild Shape improvement (flying)" },

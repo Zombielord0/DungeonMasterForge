@@ -72,6 +72,44 @@ const { chromium } = require("playwright");
       [5, /Stunning Strike.*next turn starts.*On success its Speed is halved/],
       [17, /Quivering Palm.*4 Focus Points.*10d12 Force/]
     ]);
+    await coreReference("2014", "Bard", "College of Lore", [
+      [1, /Bardic Inspiration.*10 minutes.*before the GM announces/],
+      [3, /Cutting Words.*cannot hear you.*immune/],
+      [6, /Countercharm.*an action.*Additional Magical Secrets.*do not count/],
+      [13, /Song of Rest \(d10\).*Hit Die/], [18, /Magical Secrets.*any class list/]
+    ]);
+    await coreReference("2024", "Bard", "College of Lore", [
+      [1, /Bardic Inspiration.*can see or hear.*next hour/],
+      [5, /Font of Inspiration.*expend a spell slot/],
+      [7, /Countercharm.*Reaction.*Advantage/],
+      [14, /Peerless Skill.*use remaining.*not spent/],
+      [20, /Words of Creation.*Power Word Heal.*within 10 feet/]
+    ]);
+    await coreReference("2014", "Sorcerer", "Draconic Bloodline", [
+      [1, /Dragon Ancestor.*silver or white.*13 \+ Dexterity/],
+      [2, /Font of Magic.*As a bonus action, convert/],
+      [3, /Metamagic.*Heightened \(3\).*first save.*Twinned.*second target/s],
+      [18, /Draconic Presence.*maintain concentration.*24 hours/],
+      [20, /Sorcerous Restoration.*4 expended/]
+    ]);
+    await coreReference("2024", "Sorcerer", "Draconic Sorcery", [
+      [1, /Innate Sorcery.*\+1.*1 minute/],
+      [2, /Font of Magic.*no action.*Heightened \(2\).*Twinned.*effective level/s],
+      [3, /Draconic Spells.*Summon Dragon/],
+      [5, /Sorcerous Restoration.*half your Sorcerer level/],
+      [18, /Dragon Companion.*Concentration.*1 minute/]
+    ]);
+    await coreReference("2014", "Warlock", "The Fiend", [
+      [1, /Expanded Spell List.*not spells automatically known.*Flame Strike, Hallow/],
+      [3, /Pact Boon.*Find Familiar.*Book of Shadows/],
+      [14, /Hurl Through Hell.*without a save.*10d10 psychic/]
+    ]);
+    await coreReference("2024", "Warlock", "Fiend Patron", [
+      [1, /Eldritch Invocations.*prerequisites.*not a separate level 3 Pact Boon/],
+      [3, /Fiend Spells.*Always prepare.*Geas, Insect Plague/],
+      [9, /Contact Patron.*Contact Other Plane.*automatically pass/],
+      [14, /Hurl Through Hell.*Charisma save.*8d10 Psychic.*Pact Magic slot/]
+    ]);
     await page.evaluate(() => openProgression("2024", "class", "Fighter", "", document.querySelector("#pcClass")));
     assert.equal(await rows.count(), 20);
     assert.match(await rows.nth(1).textContent(), /Tactical Mind/);

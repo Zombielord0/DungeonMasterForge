@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-03-bard-sorcerer-warlock-rules", date:"2026-12-03", title:"More rules for Bards, Sorcerers, and Warlocks", go:"roster", items:[
+    "The class previews now explain Bardic Inspiration timing, Metamagic costs and options, and how Pact Boons and invocations differ by edition. Lore, Draconic, and Fiend features also have clearer limits and spell lists."
+  ]},
   { id:"2026-12-03-cleric-druid-monk-rules", date:"2026-12-03", title:"More rules for Clerics, Druids, and Monks", go:"roster", items:[
     "The class previews now explain how Turn Undead, Wild Shape, and ki or Focus work in each edition. The Life Domain, Circle of the Land, and Open Hand previews include more detail on spell lists, limits, and when their abilities apply."
   ]},

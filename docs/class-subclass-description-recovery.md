@@ -27,3 +27,10 @@ Audit base-class rows that still fall back to short, generic text; prioritize Cl
 - Verified core class rows cover actions, DCs, conditions, choices, level scaling and resource recovery. Note the editions differ on Turn Undead’s restrictions, Wild Shape hit points and known forms, Stunning Strike’s timing, and Quivering Palm’s effect.
 - Added the legacy Life spell tiers and legacy Land lists. The seven SRD Land lists were checked against SRD 5.1; the existing Underdark spell list was checked separately against chapter 3 of the 2014 Player’s Handbook (not SRD 5.1). No spell grants, features, automation or saved-data behavior changed.
 - Next: finish the detailed pass on remaining built-in classes and SRD subclasses, then review other supported printings using their exact books.
+
+## Third batch: Bard, Sorcerer, Warlock and their SRD subclasses
+
+- Legacy source: [SRD 5.1](https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf), printed pp. 12–15 (Bard and Lore), 42–46 (Sorcerer and Draconic Bloodline), and 47–52 (Warlock and The Fiend).
+- Revised source: [SRD 5.2.1](https://media.dndbeyond.com/compendium-images/srd/5.2/SRD_CC_v5.2.1.pdf), printed pp. 32–35 (Bard and Lore), 65–71 (Sorcerer and Draconic Sorcery), and 71–76 (Warlock and Fiend Patron).
+- Documented Bardic Inspiration timing, the omitted 2014 progression rows for Song of Rest, inspiration die changes, and Magical Secrets; full choices for edition-specific Metamagic; and the 2014 Pact Boons versus the revised invocation choice. Expanded legacy SRD subclasses to preserve exact targeting, timing, limits, and exceptions. Revised subclasses were checked separately. The changes are to reference text and progression display, not casting or combat automation.
+- The next core review covers the remaining shorter class and subclass rules, with non-SRD built-in printings checked against the corresponding Player's Handbook. A populated overview is not a feature-by-feature check.
