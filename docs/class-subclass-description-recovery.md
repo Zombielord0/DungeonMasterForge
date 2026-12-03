@@ -286,3 +286,9 @@ Audit base-class rows that still fall back to short, generic text; prioritize Cl
 - Reviewed original Way of Mercy and Way of the Astral Self against Tasha’s Cauldron of Everything, printed pp. 49–51. Original ki costs, free riders and disease removal stay distinct from revised 2024 Mercy.
 - Mercy covers the masks, separate Flurry and feature costs, disease/condition choices, and the resurrection limits. Astral Self covers all four forms, activation and ending conditions, range, reactions, damage reduction and the three-attack rule.
 - No IDs, feature order, runtime or revised entries changed. Exact source/edition Forge compendium checks added. Supplemental candidate coverage 54/233 raw subclasses, including 18/30 Tasha’s.
+
+## Fortieth batch: Tasha’s Paladin subclasses
+
+- Reviewed original Oath of Glory and Oath of the Watchers against Tasha’s Cauldron of Everything, printed pp. 53–55. Verified their listed spell tiers without changing grants or other printings.
+- Expanded the tenets, original Glory aura and Living Legend, and the Watchers’ turned-behavior, mental saves, initiative and banishment rules. Preserve the distinct revised Glory entry.
+- Source-specific Forge compendium coverage confirms exact 2014 identities. Supplemental candidate coverage 56/233 raw subclasses including 20/30 Tasha’s.

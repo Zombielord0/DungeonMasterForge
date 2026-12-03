@@ -135,6 +135,8 @@ for(const id of [...Object.keys(phbReviewed),...needsSource]){
   if(!builtin.some(row=>row.id===id))throw Error(`Stale printing key: ${id}`);
 }
 const supplementalReviewed={
+  "reference-tce-paladin-oath-of-glory":{source:"tce",ed:"2014",pages:"53–54",previewTest:"explicit"},
+  "reference-tce-paladin-oath-of-the-watchers":{source:"tce",ed:"2014",pages:"54–55",previewTest:"explicit"},
   "reference-tce-monk-way-of-mercy":{source:"tce",ed:"2014",pages:"49–50",previewTest:"explicit"},
   "reference-tce-monk-way-of-the-astral-self":{source:"tce",ed:"2014",pages:"50–51",previewTest:"explicit"},
   "reference-tce-fighter-psi-warrior":{source:"tce",ed:"2014",pages:"42–44",previewTest:"explicit"},

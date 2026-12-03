@@ -8182,7 +8182,7 @@
     "ed": "2014",
     "book": true,
     "src": "tce",
-    "desc": "2014 Paladin subclass from Tasha’s Cauldron of Everything, p. 53.",
+    "desc": "A Glory Paladin trains to meet hardship with courage and prove their ideals through deeds. Their strength is meant to carry companions toward their own acts of heroism, not just win them a story to tell.",
     "features": [
       {
         "l": 3,
@@ -8197,32 +8197,32 @@
       {
         "l": 3,
         "n": "Tenets of Glory",
-        "d": "Prove yourself through deeds, face challenges, and build discipline."
+        "d": "Earn a name through what you do; face hardship bravely and help your companions do the same. Train your body and practice the self-discipline needed to overcome your failings."
       },
       {
         "l": 3,
         "n": "Inspiring Smite",
-        "d": "After Divine Smite, distribute temporary HP among chosen creatures nearby."
+        "d": "Immediately after your Divine Smite damages a creature, spend Channel Divinity as a bonus action. Divide a total of 2d8 plus your Paladin level in temporary HP among creatures you choose within 30 feet. You may include yourself."
       },
       {
         "l": 3,
         "n": "Peerless Athlete",
-        "d": "Improve Athletics and Acrobatics, carrying capacity, and jumping for ten minutes."
+        "d": "Spend Channel Divinity as a bonus action to gain advantage on Strength (Athletics) and Dexterity (Acrobatics) for 10 minutes. Double what you can carry, push, drag, or lift. Your long and high jumps gain 10 feet of distance, which still costs movement."
       },
       {
         "l": 7,
         "n": "Aura of Alacrity",
-        "d": "Move 10 feet faster and boost the speed of allies that start their turn in your aura."
+        "d": "Your walking speed increases by 10 feet. While you are not Incapacitated, any ally who starts a turn within 5 feet of you gains 10 feet of walking speed through the end of that turn. At Paladin level 18, this radius becomes 10 feet."
       },
       {
         "l": 15,
         "n": "Glorious Defense",
-        "d": "React to improve AC against one hit for yourself or an ally, and possibly counterattack."
+        "d": "When an attack roll hits you or another creature you can see within 10 feet, use your reaction to add your Charisma modifier to its AC against that hit, with a minimum bonus of +1. If the attack now misses, you may make one weapon attack against the attacker as part of that reaction provided it is in range. Uses equal your Charisma modifier (at least one) per long rest."
       },
       {
         "l": 20,
         "n": "Living Legend",
-        "d": "Temporarily improve Charisma checks and gain limited rerolls for attacks and saving throws."
+        "d": "Use a bonus action to gain these benefits for 1 minute: advantage on all Charisma checks; once on each of your turns you can turn one missed weapon attack into a hit; when you fail a saving throw, react to reroll it and use the new result. Use it again after a long rest or by spending a level 5 spell slot."
       }
     ],
     "page": 53,
@@ -8242,7 +8242,7 @@
     "ed": "2014",
     "book": true,
     "src": "tce",
-    "desc": "2014 Paladin subclass from Tasha’s Cauldron of Everything, p. 54.",
+    "desc": "Watchers guard the mortal world against otherworldly influence. They develop sharp instincts for hidden threats and use their oath to protect the minds of those who stand beside them.",
     "features": [
       {
         "l": 3,
@@ -8257,32 +8257,32 @@
       {
         "l": 3,
         "n": "Tenets of the Watchers",
-        "d": "Stay vigilant, loyal, and disciplined against extraplanar threats."
+        "d": "Stay alert for corruption, refuse gifts or favors from fiends and their allies, and keep faith with your comrades and duty. Maintain the discipline to keep your blade ready and your judgment sharp."
       },
       {
         "l": 3,
         "n": "Abjure the Extraplanar",
-        "d": "Turn selected creature types from beyond the mortal realm."
+        "d": "Use an action and Channel Divinity to present your holy symbol. Aberrations, celestials, elementals, fey, and fiends able to hear you within 30 feet make Wisdom saves. Failure turns a creature for 1 minute or until damaged. While turned, it tries to get as far from you as possible and cannot willingly end its movement within 30 feet of you. Its action is limited to Dash or escaping a movement restriction; if it has nowhere to go, it may Dodge."
       },
       {
         "l": 3,
         "n": "Watcher's Will",
-        "d": "Give chosen allies advantage on Intelligence, Wisdom, and Charisma saves for one minute."
+        "d": "As an action, spend Channel Divinity and choose visible creatures within 30 feet up to your Charisma modifier (at least one). For 1 minute, both you and those creatures have advantage on Intelligence, Wisdom, and Charisma saves."
       },
       {
         "l": 7,
         "n": "Aura of the Sentinel",
-        "d": "Add your proficiency bonus to initiative for yourself and nearby allies."
+        "d": "While you are not Incapacitated, you and creatures you choose within 10 feet add your proficiency bonus when rolling initiative. At Paladin level 18 the radius becomes 30 feet."
       },
       {
         "l": 15,
         "n": "Vigilant Rebuke",
-        "d": "React to a successful mental save by dealing force damage to its source."
+        "d": "When you or a creature you can see within 30 feet succeeds on an Intelligence, Wisdom, or Charisma save, you can use your reaction to deal 2d8 plus your Charisma modifier Force damage to the creature that forced the save."
       },
       {
         "l": 20,
         "n": "Mortal Bulwark",
-        "d": "Gain truesight and advantage against certain extraplanar creatures. Hits can banish a creature that fails a Charisma save."
+        "d": "Use a bonus action to gain 120-foot truesight and advantage on attacks against aberrations, celestials, elementals, fey, and fiends for 1 minute. When your attack roll hits and damages a creature during that time, it may be required to make a Charisma save against your spell save DC. On failure it returns to its native plane if it was elsewhere. A successful save protects it from banishment by this feature for 24 hours. Use it again after a long rest or by spending a level 5 spell slot."
       }
     ],
     "page": 54,

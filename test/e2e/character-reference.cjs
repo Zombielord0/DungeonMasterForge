@@ -4573,6 +4573,25 @@ const { chromium } = require("playwright");
     assert.match(tceMonks[1].features["Body of the Astral Self"],/Acid.*Thunder.*1d10 plus Wisdom.*Once on each of your turns/s);
     assert.match(tceMonks[1].text,/Tasha.*Arms of the Astral Self.*two Martial Arts dice.*5 feet of extra reach.*Awakened Astral Self.*5 ki points.*make three instead/s);
 
+    const tcePaladins=await page.evaluate(async()=>{
+      const rows=[];
+      for(const [name,id] of [["Oath of Glory","reference-tce-paladin-oath-of-glory"],["Oath of the Watchers","reference-tce-paladin-oath-of-the-watchers"]]){
+        const row=subclassEntry("2014","Paladin",name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===name&&r.group==="Paladin"&&r.source.includes("Tasha"));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        rows.push({id:row?.id,src:row?.src,text,features:Object.fromEntries((row?.features||[]).map(x=>[x.n,x.d]))});
+      }
+      return rows;
+    });
+    assert.deepEqual(tcePaladins.map(x=>[x.id,x.src]),[["reference-tce-paladin-oath-of-glory","tce"],["reference-tce-paladin-oath-of-the-watchers","tce"]]);
+    assert.match(tcePaladins[0].features["Oath Spells"],/Guiding Bolt, Heroism.*Compulsion, Freedom of Movement.*Commune, Flame Strike/s);
+    assert.match(tcePaladins[0].features["Aura of Alacrity"],/walking speed.*within 5 feet.*through the end of that turn.*radius becomes 10 feet/s);
+    assert.match(tcePaladins[0].text,/Tasha.*Inspiring Smite.*2d8 plus your Paladin level.*Living Legend.*turn one missed weapon attack into a hit/s);
+    assert.match(tcePaladins[1].features["Oath Spells"],/Alarm, Detect Magic.*Counterspell, Nondetection.*Hold Monster, Scrying/s);
+    assert.match(tcePaladins[1].features["Abjure the Extraplanar"],/able to hear.*Wisdom saves.*1 minute or until damaged.*Dash.*Dodge/s);
+    assert.match(tcePaladins[1].text,/Tasha.*Aura of the Sentinel.*proficiency bonus.*radius becomes 30 feet.*Mortal Bulwark.*120-foot truesight.*24 hours/s);
+
     const tceDruids=await page.evaluate(async()=>{
       const names=["Circle of Spores","Circle of Stars","Circle of Wildfire"];
       const keys=["spores","stars","wildfire"];
