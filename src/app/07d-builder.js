@@ -1,9 +1,18 @@
 /* 07d-builder.js: The step-by-step custom character builder (CB, renderCB). */
 
 /* ---- step-by-step custom character builder ---- */
-const CB = { on: false, step: 0, ed: "2024", race: "", sub: "", cls: "", bg: "", method: "array", pool: null, rolls: null, assignIdx: {}, manual: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 }, bonus: "flex", plus2: "", plus1: "", skills: new Set(), name: "", level: 1, align: "True neutral" };
+const CB = { on: false, step: 0, ed: "2024", race: "", sub: "", cls: "", bg: "", method: "array", pool: null, rolls: null, assignIdx: {}, manual: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 }, bonus: "flex", plus2: "", plus1: "", skills: new Set(), name: "", level: 1, align: "True neutral",
+  /* Gestalt mode (07d1-gestalt-builder.js): CB.cls is Class A */
+  gestalt: false, variant: "balanced", clsB: "", subA: "", subB: "", gPick: "A", gMethod: "point-buy-32", gSaves: [], equip: "A", pb: null, editId: null, gExp: {}, hpMethod: "fixed", hpRolls: null, acBase: undefined };
 const CB_STEPS = ["Race", "Class", "Background", "Abilities", "Skills", "Details"];
-function cbStart() { CB.on = true; CB.step = 0; CB.ed = currentSourceRules()?.edition || CB.ed;
+const cbSteps = () => CB.gestalt ? GB_STEPS : CB_STEPS;
+/* Standard and Gestalt use different score pools (the enhanced array, point buy): never carry one into the other. */
+function cbPoolMode() {
+  const mode = CB.gestalt ? "gestalt" : "standard";
+  if (CB.poolMode !== mode) { CB.pool = null; CB.assignIdx = {}; CB.rolls = null; CB.poolMode = mode; }
+}
+function cbStart() { CB.on = true; CB.step = 0; CB.ed = currentSourceRules()?.edition || CB.ed; CB.editId = null; CB.convertFrom = null;
+  gbStart(CB.gestalt && CB.ed === "2024"); if (CB.gestalt) gbReset(); cbPoolMode();
   if (!campaignRaceChoices(CB.ed).includes(CB.race)) { CB.race = ""; CB.sub = ""; }
   else if (!campaignLineageChoices(CB.ed, CB.race).includes(CB.sub)) CB.sub = "";
   if (!campaignClassChoices(CB.ed).includes(CB.cls)) CB.cls = "";
@@ -70,6 +79,7 @@ function cbFinal(base) {
   return s;
 }
 function cbCanNext() {
+  if (CB.gestalt) { const g = gbCanNext(); if (g !== null) return g; }
   if (CB.step === 0) { const B = PC_RACES[CB.ed][CB.race]; return !!B && (!B.subs || campaignLineageChoices(CB.ed, CB.race).includes(CB.sub)); }
   if (CB.step === 1) return !!CB.cls;
   if (CB.step === 2) return !!CB.bg;
@@ -81,6 +91,7 @@ function cbCanNext() {
   return true;
 }
 function cbEnter() {
+  if (CB.gestalt) { gbEnter(); return; }
   const C = classData(CB.ed, CB.cls);
   if (CB.step === 3) {
     if (CB.method === "array" && !CB.pool) CB.pool = [15, 14, 13, 12, 10, 8];
@@ -118,11 +129,13 @@ document.addEventListener("input", event => {
 });
 
 function cbBody() {
+  if (CB.gestalt) { const g = gbBody(); if (g !== null) return g; }
   const C = classData(CB.ed, CB.cls), R = cbR();
   if (CB.step === 0) {
     const RS = PC_RACES[CB.ed];
     const asiTxt = d => CB.ed === "2024" ? "Ability bonuses from background" : Object.entries(d.asi).map(([a, v]) => `+${v} ${AB_NAME[a]}`).join(", ") + (d.plus1 ? ` and +1 to ${d.plus1} others` : "") + (d.subs ? " + subrace" : "");
     return `<div class="seg" style="margin-bottom:12px"><label class="opt"><input type="radio" name="cbEd" value="2024" ${CB.ed === "2024" ? "checked" : ""} ${currentSourceRules()?.edition === "2014" ? "disabled" : ""}><span>2024 rules (5.5e)</span></label><label class="opt"><input type="radio" name="cbEd" value="2014" ${CB.ed === "2014" ? "checked" : ""} ${currentSourceRules()?.edition === "2024" ? "disabled" : ""}><span>2014 rules (5e)</span></label></div>
+    ${gbToggleHTML()}
     <p class="hint" style="margin-top:0">${CB.ed === "2024" ? "Pick a species to see its traits and choose a lineage. Your background sets ability score increases." : "Pick a race to see its bonuses and traits and choose a subrace."}</p>
     ${searchableChoices(CB.ed === "2024" ? "Search species" : "Search races", campaignRaceChoices(CB.ed).map(x => { const d = RS[x]; return `<button type="button" class="pick ${CB.race === x ? "on" : ""}" data-cbrace="${esc(x)}"><b>${esc(speciesName(CB.ed,x))}</b><small>${asiTxt(d)} · ${d.speed} ft${d.subs ? ` · ${campaignLineageChoices(CB.ed, x).length} ${esc((d.term || "subrace").toLowerCase())} options` : ""}</small>${CB.race === x && CB.sub ? `<small data-cb-lineage>${esc(subLabel(CB.ed, x, CB.sub))}</small>` : ""}${d.src ? `<small class="req">${esc(dmBook(d.src).name)}</small>` : d.hb ? `<small class="req">Homebrew</small>` : ""}</button>`; }).join(""))}`;
   }
@@ -175,12 +188,12 @@ function cbBody() {
 function renderCB() {
   forgeOpen(false); pcShow("build");
   $("#pcOut").innerHTML = `<div class="card">
-    <div class="row" style="align-items:flex-start"><div class="sheet-h" tabindex="-1" style="font-size:24px;flex:1">Create a custom character</div><button class="btn sm" type="button" data-cbquit style="flex:0 0 auto">✕ Cancel</button></div>
-    <div class="cb-steps">${CB_STEPS.map((s, i) => `<span class="cb-step ${i === CB.step ? "cur" : ""} ${i < CB.step ? "done" : ""}" ${i < CB.step ? `data-cbgo="${i}" role="button" tabindex="0"` : i === CB.step ? 'aria-current="step" tabindex="-1"' : ""}>${i + 1}. ${s}</span>`).join("")}</div>
+    <div class="row" style="align-items:flex-start"><div class="sheet-h" tabindex="-1" style="font-size:24px;flex:1">${CB.gestalt ? "Create a Gestalt character" : "Create a custom character"}</div><button class="btn sm" type="button" data-cbquit style="flex:0 0 auto">✕ Cancel</button></div>
+    <div class="cb-steps">${cbSteps().map((s, i) => `<span class="cb-step ${i === CB.step ? "cur" : ""} ${i < CB.step ? "done" : ""}" ${i < CB.step ? `data-cbgo="${i}" role="button" tabindex="0"` : i === CB.step ? 'aria-current="step" tabindex="-1"' : ""}>${i + 1}. ${s}</span>`).join("")}</div>
     ${cbBody()}
     <div class="row" style="margin-top:16px">
       ${CB.step ? `<button class="btn" type="button" data-cbback style="flex:0 0 auto">← Back</button>` : ""}<span style="flex:1"></span>
-      ${CB.step < 5 ? `<button class="btn primary" type="button" data-cbnext style="flex:0 0 auto" ${cbCanNext() ? "" : "disabled"}>Next →</button>` : `<button class="btn primary" type="button" data-cbcreate style="flex:0 0 auto">⚒ Create character</button>`}
+      ${CB.step < cbSteps().length - 1 ? `<button class="btn primary" type="button" data-cbnext style="flex:0 0 auto" ${cbCanNext() ? "" : "disabled"}>Next →</button>` : `<button class="btn primary" type="button" data-cbcreate style="flex:0 0 auto" ${CB.gestalt && gbIssues().length ? "disabled" : ""}>⚒ ${CB.editId ? "Update build" : "Create character"}</button>`}
     </div>
   </div>`;
 }
@@ -196,6 +209,7 @@ function cbCharacterOptions() {
   };
 }
 function cbCreate() {
+  if (CB.gestalt) { gbCreate(); return; }
   const edition = currentSourceRules()?.edition;
   if ((edition && edition !== CB.ed) || !campaignRaceChoices(CB.ed).includes(CB.race) ||
       !campaignClassChoices(CB.ed).includes(CB.cls) || !campaignBackgroundChoices(CB.ed).includes(CB.bg)) {
@@ -212,7 +226,8 @@ function cbCreate() {
   const out = $("#pcOut");
   out.addEventListener("click", e => {
     if (!CB.on) return; const t = e.target; let b;
-    if (b = t.closest("[data-cbquit]")) { CB.on = false; pcShow("sheet"); renderRosterTab(); return; }
+    if (b = t.closest("[data-cbquit]")) { CB.on = false; CB.editId = null; CB.convertFrom = null; pcShow("sheet"); renderRosterTab(); return; }
+    if (CB.gestalt && gbClick(t)) return;
     if (b = t.closest("[data-cbgo]")) { CB.step = +b.dataset.cbgo; renderCB(); return; }
     if (b = t.closest("[data-cbback]")) { CB.step--; renderCB(); return; }
     if (t.closest("[data-cbnext]")) { cbAdvance(); return; }
@@ -264,7 +279,9 @@ function cbCreate() {
   out.addEventListener("keydown", e => { if (CB.on && (e.key === "Enter" || e.key === " ") && e.target.matches("[data-cbgo]")) { e.preventDefault(); e.target.click(); } });
   out.addEventListener("change", e => {
     if (!CB.on) return; const t = e.target;
-    if (t.name === "cbEd") { delete CB.speciesSize; CB.ed = currentSourceRules()?.edition || t.value; if (!campaignRaceChoices(CB.ed).includes(CB.race)) { CB.race = ""; CB.sub = ""; } else { if (!campaignLineageChoices(CB.ed, CB.race).includes(CB.sub)) CB.sub = campaignLineageChoices(CB.ed, CB.race)[0] || ""; } if (CB.ed === "2024") CB.bonus = "flex"; renderCB(); }
+    if (CB.gestalt && gbChange(t)) return;
+    if (t.hasAttribute("data-gbon")) { gbStart(t.checked); if (CB.gestalt) gbReset(); cbPoolMode(); CB.step = 0; renderCB(); return; }
+    if (t.name === "cbEd") { delete CB.speciesSize; CB.ed = currentSourceRules()?.edition || t.value; if (CB.ed !== "2024") { gbStart(false); cbPoolMode(); } if (!campaignRaceChoices(CB.ed).includes(CB.race)) { CB.race = ""; CB.sub = ""; } else { if (!campaignLineageChoices(CB.ed, CB.race).includes(CB.sub)) CB.sub = campaignLineageChoices(CB.ed, CB.race)[0] || ""; } if (CB.ed === "2024") CB.bonus = "flex"; renderCB(); }
     else if (t.name === "cbMethod") { CB.method = t.value; if (CB.method === "array") { CB.pool = [15, 14, 13, 12, 10, 8]; CB.assignIdx = {}; CB.rolls = null; } else if (CB.method === "roll") { CB.pool = null; CB.assignIdx = {}; CB.rolls = null; } renderCB(); }
     else if (t.name === "cbBonus") { CB.bonus = t.value; renderCB(); }
     else if (t.name === "cbSpread") { CB.bgSpread = t.value; renderCB(); }

@@ -859,6 +859,8 @@ details.brief>div{background:var(--parch);color:var(--ink-d);border-radius:3px 6
 .mb-li{display:grid;grid-template-columns:1fr auto;gap:6px;padding:8px 0;border-top:1px solid rgba(0,0,0,.45)}
 .mb-li textarea{grid-column:1/-1;min-height:60px}
 .mb-li .mb-tools{display:flex;gap:4px}
+.mb-li .mb-phase-hp{grid-column:1/-1;display:flex;gap:8px;align-items:center;margin:0}
+.mb-li .mb-phase-hp input{max-width:120px}
 .mb-atk{margin-bottom:6px}.mb-atk summary{cursor:pointer;color:var(--gold2)}
 #mbPreview .mb-desc{font-style:italic}
 .mb-libitem{display:flex;gap:6px;align-items:center;margin-bottom:6px}.mb-libitem .camp-item{margin:0;flex:1}
@@ -1727,6 +1729,60 @@ html.fight-open{overflow:hidden}
 /* the sheet's Other AC bonus (2026-11-26) */
 .ac-other{display:flex;align-items:center;gap:8px;margin:10px 0 0;text-transform:none;letter-spacing:0;font-family:inherit;font-size:14px}
 .ac-other input{width:70px}
+/* Gestalt builder (07d1-gestalt-builder.js) */
+.gb-box .check{margin:0}
+.gb-prereq,.gb-issues{margin:8px 0 0;padding-left:18px;font-size:14px}
+.gb-prereq .ok{color:var(--gold2)}
+.gb-prereq .bad,.gb-issues li{color:#f2b8ae}
+.gb-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 14px;font-size:14px}
+.gb-rows>div{color:var(--muted)}
+.gb-rows>div.on b{color:var(--gold2)}
+.gb-group{font-family:Cinzel,serif;color:var(--gold2);margin:14px 0 4px;font-size:15px}
+.gb-feat{padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.gb-feat select{max-width:100%}
+.gb-note{font-size:14px;color:var(--muted);margin-top:6px}
+.gb-caster{margin-top:10px}
+.gb-caster .tag.over{color:#f2b8ae;border-color:#a33}
+.gb-prep>summary{display:inline-block;margin-top:8px}
+.gb-levelup{margin-top:10px;border:1px solid #7a4415}
+/* Gestalt sheet frame (07d7-gestalt-sheet.js, Phase 7) */
+.gb-acts{flex:0 1 auto;min-width:0;display:flex;gap:6px;flex-wrap:wrap}
+.gb-subgroup{font-family:Cinzel,serif;color:#d8c9a3;margin:10px 0 4px 12px;font-size:13.5px;font-weight:normal;border-left:2px solid var(--gold2);padding-left:8px}
+.gb-sheet .gen-sub{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.gb-sheet .gen-sub .tag{max-width:100%;overflow-wrap:anywhere}
+.gb-sheet label.lbl,.gb-sheet select{max-width:100%}
+@media (max-width:760px){
+  .gb-acts{width:100%}.gb-acts .btn{flex:1 1 auto;min-height:40px}
+  .gb-rows{grid-template-columns:minmax(0,1fr)}
+  .gb-subgroup{margin-left:0}
+  .gb-sheet .prep-row{flex-wrap:wrap}
+}
+/* Gestalt play controls (07d8-gestalt-play.js, Phase 8) */
+.gb-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:4px 0 2px;font-size:14px}
+.gb-pool{display:inline-flex;align-items:center;gap:4px}
+.gb-pool b{color:var(--gold2);min-width:1.2em;text-align:right}
+.gb-mini{display:inline-flex;align-items:center;gap:5px;font-size:14px;color:var(--muted)}
+.gb-mini input{width:64px}
+.gb-hp input{width:90px}
+.gb-cast{border-top:1px solid var(--line);margin-top:10px;padding-top:6px}
+.gb-pool .icon-btn{border:1px solid #4a4a5e;border-radius:6px;min-width:32px;min-height:32px;margin-left:2px;color:#e3dbcb}
+.gb-pool .icon-btn:disabled{opacity:.35}
+@media (max-width:760px){.gb-pool .icon-btn{min-width:40px;min-height:40px}}
+.gb-acts2{flex-wrap:wrap;gap:6px;margin:8px 0}
+#sec-gbturn .check{margin:0}
+/* inventory tables on phones (Standard and Gestalt sheets): their own labels, not the party table's (2026-12-01);
+   the same width as the .foes card layout above */
+@media (max-width:700px){
+  .foes.rc-inv td:nth-child(2)::before{content:"Item"}.foes.rc-inv td:nth-child(3)::before{content:"Notes"}
+  .foes.rc-inv td:nth-child(4)::before{content:"Equip"}.foes.rc-inv td:nth-child(5)::before{content:"Attuned"}
+  .foes.rc-inv td:nth-child(6)::before{content:none}
+}
+/* a Gestalt party card with the DM's Approve button (Phase 10) */
+.party-card-wrap{display:flex;flex-direction:column;gap:4px}.party-card-wrap>.party-card{flex:1}
+
+/* Gestalt feature tags (Phase 12): how a feature is used and how it combines */
+.gb-ftag{display:inline-block;font-size:12px;line-height:1.3;padding:0 6px;border-radius:9px;border:1px solid var(--line, rgba(201,162,74,.4));color:var(--gold);margin:1px 0}
+.gb-ftag.hand{color:var(--red);border-color:currentColor}
 
 .boss-panel{border-bottom:1px solid var(--line,#777);padding-bottom:12px;margin-bottom:12px}.boss-panel details{margin:6px 0;padding:6px;border:1px solid var(--line,#777);border-radius:6px}.boss-panel summary{cursor:pointer}.boss-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin:6px 0}.boss-row>div{display:flex;gap:4px;flex-wrap:wrap}.boss-panel input[type=number]{width:5rem}.boss-editor{width:min(720px,94vw);max-height:90vh;overflow:auto;padding:16px;background:var(--card,#262321);color:var(--text,#eee);border:1px solid #88775b;border-radius:8px}.boss-editor textarea{width:100%;font-family:monospace;min-height:220px}.boss-editor label{display:block;margin:6px 0}.boss-editor::backdrop{background:#0009}
 

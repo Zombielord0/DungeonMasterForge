@@ -22,6 +22,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, readdirSync, unlinkSync, mkdirSync } from "node:fs";
 import vm from "node:vm";
+import { transformSync } from "esbuild";
 import { joinSummaries, joinSrdItems } from "./ref-summaries.mjs";
 import { appendExactSpellReferences, appendReferenceSpells, validateRecoveryManifest, applyRecoveredContent, validateRecoveredBackgroundDependencies, applyRecoveredCoreItems, applyRecoveredCoreSpells, applyRecoveredCoreMonsters, validateRecoveredCatalogDependencies } from "./recovered-content.mjs";
 import { validateSrdSpellLinks, fillSrdSpellReferences, joinSrdSpellReferences, correctLegacySpellMetadata } from "./ref-srd-spells.mjs";
@@ -49,7 +50,11 @@ const quiet = process.argv.includes("--quiet");
 
 // 1. the code: join src/app/*.js in order and check it parses
 const parts = readdirSync(at("src/app/")).filter(f => f.endsWith(".js")).sort();
-let code = '"use strict";\n', where = [];
+const progression = "src/character-progression.mjs";
+const progressionScript = transformSync(read(progression), {
+  format: "iife", globalName: "CharacterProgression", sourcefile: progression, target: "es2020",
+}).code;
+let code = '"use strict";\n' + progressionScript, where = [];
 for (const f of parts) {
   const text = read(`src/app/${f}`), start = code.split("\n").length;
   where.push([start, f]);

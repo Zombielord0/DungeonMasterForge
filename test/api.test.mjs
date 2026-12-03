@@ -1,5 +1,6 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { NetlifyDB } from "@netlify/database-dev";
 import pg from "pg";
 import { handle } from "../netlify/lib/api.mjs";
@@ -28,6 +29,63 @@ async function call(user, method, path, body) {
 }
 
 const thorin = { id: "pc-thorin", name: "Thorin", level: 5, hpCur: 44, hp: 44, ac: 18, inv: [], prepared: [] };
+
+test("campaign sync validates and preserves both Gestalt tracks once the campaign allows them", async t => {
+  const flag = "DMFORGE_GESTALT_FOUNDATION";
+  const previous = process.env[flag];
+  t.after(() => { if (previous === undefined) delete process.env[flag]; else process.env[flag] = previous; });
+  delete process.env[flag];
+  const record = JSON.parse(readFileSync(new URL("./e2e/fixtures/gestalt-fighter-wizard.json", import.meta.url)));
+  const made = await call(DM, "POST", "campaigns", { name: "Gestalt Foundation", displayName: "DM" });
+  for (const player of [AVA, BEN]) {
+    assert.equal((await call(player, "POST", "join", { code: made.body.code, displayName: player.id })).status, 200);
+  }
+  const path = `campaigns/${made.body.id}/characters`;
+  const putPath = `${path}/${record.id}`;
+  assert.equal((await call(AVA, "POST", path, { inParty: true, data: record })).status, 403);
+  assert.equal((await call(AVA, "POST", path, { data: thorin })).status, 201);
+
+  /* Phase 10: the DM's campaign rules allow Gestalt characters (the old server flag is gone) */
+  assert.equal((await call(DM, "PUT", `campaigns/${made.body.id}/shared/journal`, { data: { name: "Gestalt Foundation", gestaltRules: { mode: "mixed" } } })).status, 200);
+  assert.equal((await call(AVA, "POST", path, { data: { ...record, characterLevel: 10 } })).status, 400);
+  // Phase 2: a build that breaks the rules (here a Wizard with INT 8) is refused, even when sent by hand.
+  const illegalBuild = {
+    ...record, id: "pc-gestalt-illegal",
+    gestaltOptions: { allowMulticlassing: false, abilityScoreMethod: "standard-array", startingEquipmentTrack: "A" },
+    gestaltBuild: {
+      abilities: { method: "standard-array", base: { str: 15, dex: 14, con: 13, int: 8, wis: 12, cha: 10 }, bonus: { str: 2, dex: 0, con: 1, int: 0, wis: 0, cha: 0 } },
+      saves: ["con", "int"], skills: ["Athletics"],
+    },
+  };
+  const refused = await call(AVA, "POST", path, { data: illegalBuild });
+  assert.equal(refused.status, 400);
+  assert.match(refused.body.error, /Wizard needs INT 13/);
+  /* the stored id always wins over the sheet's (main, 2026-12-01): Thorin's id is taken, so this is a clash, never a second id */
+  assert.equal((await call(AVA, "POST", path, { id: thorin.id, data: record })).status, 409);
+  const saved = await call(AVA, "POST", path, { data: record, inParty: true });
+  assert.equal(saved.status, 201);
+  assert.equal(saved.body.ownerId, AVA.id);
+  assert.deepEqual(saved.body.data, record);
+
+  const updated = { ...record, notes: "Campaign sync keeps this edit and both class tracks." };
+  assert.deepEqual(await call(AVA, "PUT", putPath, { data: updated, baseVersion: 1 }), {
+    status: 200, body: { version: 2 },
+  });
+  assert.equal((await call(DM, "PUT", putPath, { data: { ...updated, rulesVersion: 2 }, baseVersion: 2 })).status, 400);
+  assert.equal((await call(AVA, "PUT", putPath, { data: { ...thorin, id: record.id }, force: true })).status, 400);
+  assert.equal((await call(BEN, "PUT", putPath, { data: updated, baseVersion: 2 })).status, 403);
+  assert.deepEqual((await call(BEN, "GET", path)).body.characters, []);
+  const stale = await call(DM, "PUT", putPath, { data: record, baseVersion: 1 });
+  assert.equal(stale.status, 409);
+  assert.deepEqual(stale.body.current.data, updated);
+
+  const other = await call(DM, "POST", "campaigns", { name: "Separate Campaign", displayName: "DM" });
+  assert.deepEqual((await call(DM, "GET", `campaigns/${other.body.id}/characters`)).body.characters, []);
+  delete process.env[flag];
+  const loaded = (await call(DM, "GET", path)).body.characters.find(c => c.id === record.id);
+  assert.equal(loaded.version, 2);
+  assert.deepEqual(loaded.data, updated);
+});
 
 test("describeChange summarises the edits a DM cares about", () => {
   assert.equal(describeChange(thorin, { ...thorin, hpCur: 31 }), "HP 44 → 31");
@@ -544,6 +602,116 @@ test("chat: DM ↔ player both ways, and a party chat the DM never sees", async 
   assert.equal((await get(AVA)).body.find(w => w.body === "I'll take it.").fromName, "A former player");
 });
 
+test("Phase 10: campaign Gestalt rules are checked for party characters (joining or in it), with a server-kept log", async () => {
+  const record = JSON.parse(readFileSync(new URL("./e2e/fixtures/gestalt-fighter-wizard.json", import.meta.url)));
+  const made = await call(DM, "POST", "campaigns", { name: "Gestalt Rules", displayName: "DM" });
+  const cid = made.body.id, path = `campaigns/${cid}/characters`, journal = `campaigns/${cid}/shared/journal`;
+  assert.equal((await call(AVA, "POST", "join", { code: made.body.code, displayName: "Ava" })).status, 200);
+  const rules = r => call(DM, "PUT", journal, { data: { name: "Gestalt Rules", gestaltRules: r } });
+  // owner, 2026-12-02: a character is the player's own until it's added to the party; the campaign's rules apply only there
+  let res = await call(AVA, "POST", path, { data: { ...record, id: "g-fun", gestaltVariant: "heroic" } });
+  assert.equal(res.status, 201, "a Gestalt character built for fun saves in a Standard-only campaign");
+  assert.equal((await call(AVA, "PUT", `${path}/g-fun`, { data: { ...record, id: "g-fun", gestaltVariant: "heroic", notes: "still mine" }, force: true })).status, 200);
+  res = await call(AVA, "PUT", `${path}/g-fun/party`, { inParty: true });
+  assert.equal(res.status, 403, "…but it can't join the party"); assert.match(res.body.error, /doesn't allow Gestalt/);
+  assert.equal((await call(DM, "GET", path)).body.characters.some(x => x.id === "g-fun"), false, "the DM never sees it");
+  // 10.1/10.3: no rules yet: Standard only, a Gestalt character joining the party is refused with the reason
+  res = await call(AVA, "POST", path, { inParty: true, data: { ...record, id: "g-a" } });
+  assert.equal(res.status, 403); assert.match(res.body.error, /doesn't allow Gestalt/);
+  // 10.2: players can't write the rules
+  assert.equal((await call(AVA, "PUT", journal, { data: { name: "x", gestaltRules: { mode: "mixed" } } })).status, 403);
+  // 10.4: mixed, Balanced only
+  assert.equal((await rules({ mode: "mixed", variants: ["balanced"] })).status, 200);
+  res = await call(AVA, "PUT", `${path}/g-fun/party`, { inParty: true });
+  assert.equal(res.status, 403, "a Heroic character still can't join a Balanced-only party"); assert.match(res.body.error, /heroic/);
+  assert.equal((await call(AVA, "POST", path, { inParty: true, data: { ...record, id: "g-a" } })).status, 201);
+  res = await call(AVA, "POST", path, { inParty: true, data: { ...record, id: "g-h", gestaltVariant: "heroic" } });
+  assert.equal(res.status, 403); assert.match(res.body.error, /heroic/);
+  assert.equal((await call(AVA, "POST", path, { inParty: true, data: { ...thorin, id: "s-a" } })).status, 201);
+  // 10.13: Gestalt only now: the Standard character made before keeps saving, a new one is refused
+  assert.equal((await rules({ mode: "gestalt", variants: ["balanced"] })).status, 200);
+  assert.equal((await call(AVA, "PUT", `${path}/s-a`, { data: { ...thorin, id: "s-a", notes: "still here" }, force: true })).status, 200);
+  res = await call(AVA, "POST", path, { inParty: true, data: { ...thorin, id: "s-b" } });
+  assert.equal(res.status, 403); assert.match(res.body.error, /Gestalt characters only/);
+  // …and an existing Gestalt character can't move to a variant the rules don't allow
+  assert.equal((await call(AVA, "PUT", `${path}/g-a`, { data: { ...record, id: "g-a", gestaltVariant: "heroic" }, force: true })).status, 403);
+  // 10.8: with approval on, a character outside the rules is accepted to wait; the DM approves (an override) or saves anything
+  assert.equal((await rules({ mode: "gestalt", variants: ["balanced"], approval: true })).status, 200);
+  assert.equal((await call(AVA, "POST", path, { inParty: true, data: { ...record, id: "g-h", gestaltVariant: "heroic" } })).status, 201);
+  assert.equal((await rules({ mode: "gestalt", variants: ["balanced"], approval: false, approved: ["g-h"] })).status, 200);
+  assert.equal((await call(AVA, "PUT", `${path}/g-h`, { data: { ...record, id: "g-h", gestaltVariant: "heroic", notes: "approved" }, force: true })).status, 200);
+  assert.equal((await call(DM, "POST", path, { data: { ...thorin, id: "s-dm" } })).status, 201);
+  // security: an approved id copied into another character's sheet unlocks nothing; the stored id is what counts
+  res = await call(AVA, "POST", path, { inParty: true, id: "pc-sneak", data: { ...thorin, id: "g-h" } });
+  assert.equal(res.status, 403, "a Standard sheet claiming an approved id is still refused");
+  assert.equal((await call(AVA, "POST", path, { inParty: true, id: "pc-sneak2", data: { ...thorin, id: "pc-sneak2" } })).status, 403);
+  // 10.12: the log is written by the server, with names, and a forged log is ignored
+  assert.equal((await call(DM, "PUT", journal, { data: { name: "Gestalt Rules", gestaltRules: { mode: "gestalt", variants: ["balanced"], approved: ["g-h"] }, gestaltLog: [{ at: "x", text: "forged" }] } })).status, 200);
+  const shared = (await call(AVA, "GET", `campaigns/${cid}/shared`)).body.journal.data;
+  const lines = shared.gestaltLog.map(x => x.text);
+  assert.ok(lines.includes("Characters: Standard and Gestalt characters") && lines.includes("Gestalt variants: balanced") && lines.includes("Characters: Gestalt characters only"), lines.join(" | "));
+  assert.ok(lines.includes("Approved Aldric"), lines.join(" | "));
+  assert.ok(!lines.includes("forged"));
+  assert.deepEqual(shared.gestaltRules, { mode: "gestalt", variants: ["balanced"], approval: false, gritty: false, approved: ["g-h"], classes: [], legacy: true, multiclass: false, rulings: [] });
+  // 4.22: the DM's rulings reach players, checked by the server, and each one is logged
+  assert.equal((await call(DM, "PUT", journal, { data: { name: "Gestalt Rules", gestaltRules: { mode: "gestalt", variants: ["balanced"], approved: ["g-h"], rulings: [{ id: "r1", text: "<b>Rage</b> and Hex: allowed", at: "2026-12-02T10:00:00.000Z" }, { id: "bad id", text: "dropped" }] } } })).status, 200);
+  const after = (await call(AVA, "GET", `campaigns/${cid}/shared`)).body.journal.data;
+  assert.deepEqual(after.gestaltRules.rulings, [{ id: "r1", text: "<b>Rage</b> and Hex: allowed", at: "2026-12-02T10:00:00.000Z" }]);
+  assert.ok(after.gestaltLog.some(x => x.text === "DM ruling: <b>Rage</b> and Hex: allowed"), after.gestaltLog.map(x => x.text).join(" | "));
+  assert.equal((await call(AVA, "PUT", journal, { data: { name: "x", gestaltRules: { rulings: [{ id: "r9", text: "forged" }] } } })).status, 403);
+});
+test("Phase 12: a homebrew Gestalt class saves only once the DM approves it, and carries its own rules", async () => {
+  const { classDefFromHomebrew } = await import("../src/character-progression.mjs");
+  const record = JSON.parse(readFileSync(new URL("./e2e/fixtures/gestalt-fighter-wizard.json", import.meta.url)));
+  const hb = { id: "hb-bh", kind: "class", name: "Blood Hunter", ed: "both", hd: 10, pri: ["dex"], saves: ["dex", "int"], armor: ["light"], weapons: "Simple", tools: "", cast: "pact", castAb: "int", subName: "Order", subLv: 3, features: [] };
+  record.classTracks[1].classes[0] = { classId: "Blood Hunter", subclassId: "2024|homebrew|Blood Hunter|Order of the Lycan", level: 5 };
+  record.gestaltClasses = { "Blood Hunter": classDefFromHomebrew(hb) };
+  const made = await call(DM, "POST", "campaigns", { name: "Hunters", displayName: "DM" });
+  const cid = made.body.id, path = `campaigns/${cid}/characters`, journal = `campaigns/${cid}/shared/journal`;
+  assert.equal((await call(AVA, "POST", "join", { code: made.body.code, displayName: "Ava" })).status, 200);
+  const rules = r => call(DM, "PUT", journal, { data: { name: "Hunters", gestaltRules: r } });
+  assert.equal((await rules({ mode: "mixed" })).status, 200);
+  /* a homebrew Gestalt class the DM hasn't approved: fine for the player's own character, refused for the party */
+  assert.equal((await call(AVA, "POST", path, { data: { ...record, id: "bh-fun" } })).status, 201);
+  let res = await call(AVA, "PUT", `${path}/bh-fun/party`, { inParty: true });
+  assert.equal(res.status, 403); assert.match(res.body.error, /hasn't approved Blood Hunter/);
+  res = await call(AVA, "POST", path, { inParty: true, data: { ...record, id: "bh-1" } });
+  assert.equal(res.status, 403); assert.match(res.body.error, /hasn't approved Blood Hunter/);
+  /* without its rules the record is malformed, whatever the campaign allows */
+  const bare = { ...record, id: "bh-0" }; delete bare.gestaltClasses;
+  assert.equal((await call(DM, "POST", path, { data: bare })).status, 400);
+  assert.equal((await call(DM, "POST", path, { data: { ...record, id: "bh-2", gestaltClasses: { "Blood Hunter": { ...record.gestaltClasses["Blood Hunter"], hd: 20 } } } })).status, 400);
+  assert.equal((await rules({ mode: "mixed", classes: ["Blood Hunter"] })).status, 200);
+  /* approved, but the campaign has no such homebrew class yet */
+  res = await call(AVA, "POST", path, { inParty: true, data: { ...record, id: "bh-1" } });
+  assert.equal(res.status, 403); assert.match(res.body.error, /isn't one of this campaign's homebrew classes/);
+  assert.equal((await call(DM, "PUT", `campaigns/${cid}/homebrew/hb-bh`, { data: hb })).status, 200);
+  assert.equal((await call(AVA, "POST", path, { inParty: true, data: { ...record, id: "bh-1" } })).status, 201);
+  /* security review: a player's copy can't claim better rules than the DM's class (d12, full caster, heavy armor) */
+  const inflated = { ...record.gestaltClasses["Blood Hunter"], hd: 12, caster: "full", training: { armor: ["Light", "Medium", "Heavy", "Shields"], weapons: [], tools: [] } };
+  res = await call(AVA, "POST", path, { inParty: true, data: { ...record, id: "bh-5", gestaltClasses: { "Blood Hunter": inflated } } });
+  assert.equal(res.status, 403); assert.match(res.body.error, /don't match this campaign's homebrew class/);
+  res = await call(AVA, "PUT", `${path}/bh-1`, { data: { ...record, id: "bh-1", gestaltClasses: { "Blood Hunter": inflated } }, force: true });
+  assert.equal(res.status, 403);
+  assert.equal((await call(DM, "POST", path, { data: { ...record, id: "bh-dm", gestaltClasses: { "Blood Hunter": inflated } } })).status, 201, "the DM may save anything");
+  /* the DM edits the class later: the character made before keeps saving with its copy */
+  assert.equal((await call(DM, "PUT", `campaigns/${cid}/homebrew/hb-bh`, { data: { ...hb, hd: 12 } })).status, 200);
+  assert.equal((await call(AVA, "PUT", `${path}/bh-1`, { data: { ...record, id: "bh-1", notes: "kept" }, force: true })).status, 200);
+  /* 2014 subclasses turned off: a new legacy subclass is refused, the existing character keeps saving */
+  const legacy = structuredClone(record); legacy.classTracks[0].classes[0].subclassId = "2024|phb-2014|Fighter|Purple Dragon Knight";
+  legacy.gestaltClasses = { "Blood Hunter": classDefFromHomebrew({ ...hb, hd: 12 }) };
+  assert.equal((await call(AVA, "POST", path, { inParty: true, data: { ...legacy, id: "bh-3" } })).status, 201);
+  assert.equal((await rules({ mode: "mixed", classes: ["Blood Hunter"], legacy: false })).status, 200);
+  res = await call(AVA, "POST", path, { inParty: true, data: { ...legacy, id: "bh-4" } });
+  assert.equal(res.status, 403); assert.match(res.body.error, /2014 subclasses/);
+  /* security review: claiming a 2024 source for a 2014 subclass's name doesn't get past it */
+  const disguised = structuredClone(legacy); disguised.classTracks[0].classes[0].subclassId = "2024|phb-2024|Fighter|Samurai";
+  res = await call(AVA, "POST", path, { inParty: true, data: { ...disguised, id: "bh-6" } });
+  assert.equal(res.status, 403); assert.match(res.body.error, /2014 subclasses \(Samurai\)/);
+  assert.equal((await call(AVA, "PUT", `${path}/bh-3`, { data: { ...legacy, id: "bh-3", notes: "kept" }, force: true })).status, 200);
+  const lines = (await call(AVA, "GET", `campaigns/${cid}/shared`)).body.journal.data.gestaltLog.map(x => x.text);
+  assert.ok(lines.includes("Gestalt class approved: Blood Hunter") && lines.includes("No 2014 subclasses for Gestalt characters"), lines.join(" | "));
+});
 // ---- the change counter (2026-11-29): pages ask it every few seconds instead of the database ----
 test("pulse: a cheap change counter, bumped by every write, read without the database", async () => {
   const pulse = pulseFrom(memoryStore());
@@ -600,4 +768,55 @@ test("pulse: a campaign id in capitals bumps the same counter the pages read", a
   const before = (await call3("GET", `campaigns/${cid}/pulse`)).body.v;
   assert.equal((await call3("PUT", `campaigns/${cid.toUpperCase()}`, { name: "Caps 2" })).status, 200);
   assert.notEqual((await call3("GET", `campaigns/${cid}/pulse`)).body.v, before);
+});
+
+test("legacy party restore republishes only untouched sheets hidden by the migration", async () => {
+  const migration = readFileSync(new URL("../netlify/database/migrations/20261201120000_restore_party.sql", import.meta.url), "utf8");
+  const camp = (await call(DM, "POST", "campaigns", { name: "Legacy party restore" })).body;
+  const other = (await call(DM, "POST", "campaigns", { name: "Unrelated party" })).body;
+  const path = `campaigns/${camp.id}/characters`;
+  const otherPath = `campaigns/${other.id}/characters`;
+  for (const [u, c] of [[AVA, camp], [BEN, camp], [AVA, other]]) {
+    assert.equal((await call(u, "POST", "join", { code: c.code, displayName: u.id })).status, 200);
+  }
+  async function save(u, where, id, inParty) {
+    const res = await call(u, "POST", where, { data: { ...thorin, id, name: id }, inParty });
+    assert.equal(res.status, 201);
+    return res.body;
+  }
+  const untouched = await save(AVA, path, "legacy-original", false);
+  await save(AVA, path, "legacy-edited", false);
+  await save(AVA, path, "legacy-deleted", false);
+  await save(BEN, path, "legacy-former", false);
+  await save(AVA, path, "deliberately-withdrawn", true);
+  await save(AVA, path, "already-in-party", true);
+  await save(AVA, path, "always-private", false);
+  await save(AVA, otherPath, "other-campaign-private", false);
+
+  // Model only the historical migration's stamp on a fictitious older cohort.
+  // Keep a later edit distinguishable from untouched legacy rows.
+  await pool.query("UPDATE members SET joined_at = '2000-01-01T00:00:00Z' WHERE campaign_id = $1", [camp.id]);
+  await pool.query(`UPDATE characters
+     SET party_left_at = '2000-01-03T00:00:00Z',
+         updated_at = CASE WHEN id = 'legacy-edited' THEN '2000-01-04T00:00:00Z'::timestamptz ELSE '2000-01-02T00:00:00Z'::timestamptz END,
+         deleted_at = CASE WHEN id = 'legacy-deleted' THEN '2000-01-05T00:00:00Z'::timestamptz ELSE NULL END
+   WHERE campaign_id = $1 AND id LIKE 'legacy-%'`, [camp.id]);
+  assert.equal((await call(DM, "DELETE", `campaigns/${camp.id}/members/${BEN.id}`)).status, 200);
+  assert.equal((await call(AVA, "PUT", `${path}/deliberately-withdrawn/party`, { inParty: false })).status, 200);
+
+  const before = (await call(DM, "GET", path)).body;
+  assert.deepEqual(before.characters.map(c => c.id), ["already-in-party"]);
+  await pool.query(migration);
+  const visible = (await call(DM, "GET", path)).body;
+  assert.deepEqual(visible.characters.map(c => c.id).sort(), ["already-in-party", "legacy-original"]);
+  const restored = visible.characters.find(c => c.id === "legacy-original");
+  assert.equal(restored.inParty, true);
+  assert.equal(restored.ownerId, untouched.ownerId);
+  assert.deepEqual(restored.data, untouched.data);
+  const delta = (await call(DM, "GET", `${path}?since=${encodeURIComponent(before.now)}`)).body;
+  assert.ok(delta.characters.some(c => c.id === restored.id), "the DM's incremental sync gets the restored sheet");
+  assert.deepEqual((await call(DM, "GET", otherPath)).body.characters, []);
+  const again = await pool.query(migration);
+  assert.equal(again.rowCount, 0, "no fallback to a real withdrawal if no untouched sheets remain");
+  assert.deepEqual((await call(DM, "GET", path)).body.characters.map(c => c.id).sort(), ["already-in-party", "legacy-original"]);
 });

@@ -2,6 +2,28 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-12-03-legacy-party-restore", date: "2026-12-03", title: "Older party sheets restored", go: "tracker", items: [
+    "Older sheets hidden by the party update return when the Forge can identify them safely. Sheets intentionally taken out of a party stay private.",
+    "If an older sheet is still missing, its owner can use Add to campaign party on the sheet."
+  ] },
+  { id: "2026-12-01-gestalt", date: "2026-12-01", title: "Gestalt characters: two classes at once", go: "roster", items: [
+    "A new house-rules option for the 2024 rules: a Gestalt character advances in two classes at once and stays one character level. Build one step by step and tick “Enable Gestalt Rules”.",
+    "The Gestalt sheet shows both classes' features, spells and resources, keeps track of your turn, and levels both classes together.",
+    "DMs choose on the Tracker's Sources tab whether the campaign allows Gestalt characters, which variants, whether new ones need approval, and which homebrew classes count. Encounter cards show the difficulty for a Gestalt party.",
+    "Any character can now be saved as a file (⬇ Save as file) and imported again, and a 2024 character can be converted to Gestalt while the original is kept.",
+    "The Compendium has the Gestalt rules under Other rules.",
+    "With the DM's permission (Sources tab), a Gestalt track can take a new class when levelling, as in the rules' §16.1: Fighter 5 + Rogue 1 / Warlock 6.",
+    "Encounter weights follow the Gestalt rules by character level: ×1.25 at levels 1–4, up to ×2 at 17–20.",
+    "DMs can write rulings for interactions the rules leave to them (Sources tab → Gestalt rules → My rulings); players see them on their Gestalt sheets.",
+    "Everyone signed in can build Gestalt characters. A character stays yours until you add it to the party; the campaign's Gestalt rules only apply to the party.",
+    "Gestalt Warlocks have the Eldritch Invocations section (✧ Invocations) to choose their invocations, as other Warlocks do. Gestalt Fey Wanderer Rangers choose their Otherworldly Glamour skill, and level 18 Wizards their Spell Mastery spells, from the spellbook."
+  ] },
+  { id: "2026-12-02-gestalt-villains", date: "2026-12-02", title: "Gestalt villains and boss phases", go: "monsters", items: [
+    "The monster builder has a Gestalt villain card: pick two classes and a level, tick abilities such as Sneak Attack, Rage or Spellcasting, and add them to the stat block with numbers worked out for your monster. Its own actions stay as they are.",
+    "The recommended CR counts the damage those abilities add. Each class also offers a legendary and a lair action.",
+    "Boss phases: give a monster phases that open in Run It as its hit points fall, or add a second phase for the other class at half hit points.",
+    "⬇ Save as file and Open a monster file move one monster between devices or DMs."
+  ] },
   { id: "2026-12-01-dwarf-item-attunement", date: "2026-12-01", title: "Dwarven item attunement", go: "roster", items: [
     "The legacy Dwarven Thrower now requires a Dwarf character to attune. The 2014 Talismans of Pure Good and Ultimate Evil check the recorded alignment. Saved attunement clears when the character no longer qualifies.",
     "The incomplete legacy Whelm summary remains available as a reference while its full rules are reviewed."] },

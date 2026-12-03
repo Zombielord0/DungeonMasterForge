@@ -62,6 +62,8 @@ const opt3 = L => L.map(x => typeof x === "string" ? [x, x, ""] : [x[0], x[1], x
 // Use the owning class level, including when the subclass belongs to a multiclass.
 function expansionSubclassLevel(c, cls, subclass, ed) {
   if(ed&&edOf(c)!==ed&&!(ed==="2014"&&edOf(c)==="2024"&&subclassEntry("2024",cls,subclass)?.compatibility))return 0;
+  /* a Gestalt character: the class on either track with that subclass (owner, 2026-12-02: its choices show on the Gestalt sheet) */
+  if (CharacterProgression.isGestalt(c)) return +((c.classTracks || []).flatMap(t => Array.isArray(t?.classes) ? t.classes : []).find(e => e?.classId === cls && String(e.subclassId || "").split("|").slice(3).join("|") === subclass)?.level) || 0;
   if (c.cls === cls && c.subclass === subclass) return +c.level;
   return +(c.multi || []).find(entry => entry.cls === cls && entry.subclass === subclass)?.lv || 0;
 }
@@ -172,7 +174,7 @@ const CHOICES = {
   "Superior Hunter's Defense": { label: "Superior Hunter's Defense", n: c => edOf(c) === "2014" ? 1 : 0, opts: () => opt3([["evasion", "Evasion", "No damage on a successful DEX save for half, half on a failure."], ["tide", "Stand Against the Tide", "Redirect a missed melee attack to another creature."], ["uncanny", "Uncanny Dodge", "Reaction: halve an attack's damage."]]) },
   "Favored Enemy": { label: "Favored enemies", n: c => { if (edOf(c) === "2024") return 0; const l = clsLv(c, "Ranger"); return l >= 14 ? 3 : l >= 6 ? 2 : 1; }, opts: () => opt3(["Aberrations", "Beasts", "Celestials", "Constructs", "Dragons", "Elementals", "Fey", "Fiends", "Giants", "Monstrosities", "Oozes", "Plants", "Undead", "Two humanoid races"]) },
   "Natural Explorer": { label: "Favored terrains", n: c => { if (edOf(c) === "2024") return 0; const l = clsLv(c, "Ranger"); return l >= 10 ? 3 : l >= 6 ? 2 : 1; }, opts: () => opt3(["Arctic", "Coast", "Desert", "Forest", "Grassland", "Mountain", "Swamp", "Underdark"]) },
-  "Circle Spells": { label: "Your land", n: c => c.subclass === "Circle of the Land" || (c.multi || []).some(x => x.subclass === "Circle of the Land") ? 1 : 0, opts: () => opt3(["Arctic", "Coast", "Desert", "Forest", "Grassland", "Mountain", "Swamp", "Underdark"]) },
+  "Circle Spells": { label: "Your land", n: c => c.subclass === "Circle of the Land" || (c.multi || []).some(x => x.subclass === "Circle of the Land") || (CharacterProgression.isGestalt(c) && characterSubclassLevel(c, "Druid", "Circle of the Land")) ? 1 : 0, opts: () => opt3(["Arctic", "Coast", "Desert", "Forest", "Grassland", "Mountain", "Swamp", "Underdark"]) },
   "Circle of the Land Spells": { label: "Your land (change after a long rest)", n: () => 1, opts: () => opt3(["Arid", "Polar", "Temperate", "Tropical"]) },
   "Dragon Ancestor": { label: "Dragon ancestor", n: () => 1, opts: () => DRAGONS.map(d => [d, `${d} (${DRAGON_ANCESTRY[d] ? DRAGON_ANCESTRY[d].type : ""})`, ""]) },
   "Pact Boon": { label: "Pact boon", n: c => edOf(c) === "2014" && clsLv(c,"Warlock")>=3 ? 1 : 0, opts: () => opt3([["chain", "Pact of the Chain", "Find Familiar with special forms."], ["blade", "Pact of the Blade", "Conjure a pact weapon."], ["tome", "Pact of the Tome", "A Book of Shadows with three cantrips."]]) },
@@ -469,7 +471,10 @@ function wizardSpellChoicesHTML(c) {
   return wizardBookHTML(c)+(choices ? `<p class="hint">Choose these spells from your spellbook.</p>${choices}`:"");
 }
 
-for(const cls of MASTERY_CLASSES)CHOICES[masteryKey(cls)]={label:cls+" weapon mastery",n:c=>masteryLimit(edOf(c),cls,clsLv(c,cls)),opts:c=>masteryOptions(c,cls)};
+for(const cls of MASTERY_CLASSES)CHOICES[masteryKey(cls)]={label:cls+" weapon mastery",n:c=>CharacterProgression.isGestalt(c)?0:masteryLimit(edOf(c),cls,clsLv(c,cls)),opts:c=>masteryOptions(c,cls)};
+/* Gestalt §4.4: one set of mastery choices, the greater of the two classes' counts (never their sum) */
+CHOICES["Weapon Mastery: Gestalt"]={label:"Weapon mastery (the greater count of your classes)",n:c=>CharacterProgression.isGestalt(c)?gbMasteryCount(c):0,
+  opts:c=>{const out=new Map();for(const cls of MASTERY_CLASSES)for(const o of masteryOptions(c,cls))if(!out.has(o[0]))out.set(o[0],o);return [...out.values()];}};
 const additionalFeatureChoices = {
   "Expanded Spell List (Animal Lords)": ["Animal Lord Affinity"],
   "Bonus Proficiencies":["Lore Bonus Proficiencies","Order Bonus Proficiency"],
@@ -478,7 +483,7 @@ const additionalFeatureChoices = {
  "Battle Ready":["Battle Ready Ability"],
   "Pact Boon":["Pact Weapon","Pact Tome Cantrips"],
   "Eldritch Invocations":["Pact Weapon","Pact Weapon Ability","Pact Weapon Damage","Pact Tome Cantrips","Pact Tome Rituals","Chain Master Movement","Ancient Secrets Initial","Ancient Secrets Copies"],
-  "Weapon Mastery":MASTERY_CLASSES.map(masteryKey),
+  "Weapon Mastery":[...MASTERY_CLASSES.map(masteryKey),"Weapon Mastery: Gestalt"],
   "Mystic Arcanum":[6,7,8,9].map(l=>"Mystic Arcanum "+l),
   "Divine Order":["Divine Order Cantrip"],
   "Primal Order":["Primal Order Cantrip"],

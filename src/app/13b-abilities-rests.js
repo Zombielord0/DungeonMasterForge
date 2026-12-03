@@ -3556,7 +3556,7 @@ function actTargets(c) {
   if (window.Portal?.cloud && !Portal.isDM() && Portal.inParty?.(c.id)) {
     for (const p of PCS.roster) if (Portal.inParty(p.id)) ids.add(p.id);
   }
-  const pcs = PCS.roster.filter(p => ids.has(p.id)).map(p => ({ id: "pc:" + p.id, label: `${p.name}${p.id === c.id ? " (you)" : ""} · ${p.hpCur ?? p.hp}/${p.hp} HP${+p.hpTemp ? ` +${p.hpTemp} temp` : ""}`, self: p.id === c.id }));
+  const pcs = standardRoster().filter(p => ids.has(p.id)).map(p => ({ id: "pc:" + p.id, label: `${p.name}${p.id === c.id ? " (you)" : ""} · ${p.hpCur ?? p.hp}/${p.hp} HP${+p.hpTemp ? ` +${p.hpTemp} temp` : ""}`, self: p.id === c.id }));
   const foes = [];
   camps.forEach(k => (k.encounters || []).filter(e => (!openFight || e === openFight) && e.status !== "Done" && e.status !== "Completed").forEach(e => (e.enemies || []).filter(m => m.hp > 0&&encounterCreaturePresent(m,e,k)).forEach(m => foes.push({
     id: `foe:${k.id}:${e.id}:${m.id}`, label: `${m.name} · ${m.hp}/${m.max} HP`,
@@ -3612,7 +3612,8 @@ function pcMixedDamageThroughWard(plan,edition,absorb){
 function actApply(targetId, amount, kind, options={}) {
   const [t, a, b, d] = targetId.split(":");
   if (t === "pc") {
-    const p = PCS.roster.find(x => x.id === a); if (!p) return "That character is gone.";
+    const g = PCS.roster.find(c => c.id === a && CharacterProgression.isGestalt(c)); if (g) return GP.gestaltRecordError(g) || !g.gestaltBuild ? "That character can't be changed here." : gbActApply(g, amount, kind); /* 07da */
+    const p = standardPCById(a); if (!p) return "That character is gone.";
     const cur = +(p.hpCur ?? p.hp) || 0, max = +p.hp || 0;
     if (kind === "heal") { if(darakhulHungerBlocked(p))return p.name+" cannot regain hit points until the Hunger for Flesh recovery meal."; p.hpCur = Math.max(cur,Math.min(options.halfHpCap?Math.floor(max/2):max,cur+Math.max(0,amount))); const hn = pcHealed(p, cur === 0&&p.hpCur>0); pcPersist(); return `${p.name} regains ${p.hpCur - cur} hit points (${p.hpCur}/${max}).${hn.length ? " " + hn.join(". ") + "." : ""}`; }
     if (kind === "temp") { const gained=giveTemp(p,amount);pcPersist();return gained?`${p.name} has ${amount} temporary hit points.`:`${p.name} keeps their ${+p.hpTemp||0} temporary hit points (they don't stack).`; }
@@ -3867,7 +3868,7 @@ const aoeShared = () => { try { return localStorage.getItem("dmforge.aoeShared")
 function aoeTargets(c, ed, includeSelf=false) {
   const T = actTargets(c), out = [];
   T.foes.forEach(f => { const [, k, e, id] = f.id.split(":"), camp = Store.get(k), enc = camp && camp.encounters.find(x => x.id === e), m = enc && enc.enemies.find(x => x.id === id); if (m) out.push({ id: f.id, label: f.label, group: f.group, foe: m, campaign:camp, encounter:enc, ally: f.ally }); });
-  T.pcs.filter(x => includeSelf||!x.self).forEach(x => out.push({ id: x.id, label: x.label, group: "Characters", pc: x.self?c:PCS.roster.find(p => "pc:" + p.id === x.id) }));
+  T.pcs.filter(x => includeSelf||!x.self).forEach(x => out.push({ id: x.id, label: x.label, group: "Characters", pc: x.self ? c : standardPCById(x.id.slice(3)) }));
   return out;
 }
 function actAoeDialog(c, R) {

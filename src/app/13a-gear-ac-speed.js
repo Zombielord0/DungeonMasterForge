@@ -145,6 +145,7 @@ function pcRecompute(c) {
   pcACApply(c);
 }
 function pcLevelTo(c, lv) {
+  if (CharacterProgression.isGestalt(c)) throw new Error("Gestalt advancement is unavailable.");
   if(Array.isArray(c.bonusFeats)&&!humanSpeciesFeatEligible(edOf(c),c.race,c.sub))
     c.bonusFeats=c.bonusFeats.filter(b=>b?.source!=="humanSpecies");
   const n = generateCharacter({ seed: c.seed || c.id, name: c.name, race: c.race, ed: edOf(c), sub: c.sub || (c.race === "Dragonborn" && c.ancestry) || "none", ancestry: c.ancestry || undefined, cls: c.cls, bg: c.bg, level: lv, subclass: c.subclass || "none", asiPicks: c.asiPicks || undefined, bonusFeats: c.bonusFeats || undefined, bgAsiLegacy: c.bgAsiLegacy || undefined, ...pcKeep(c), method: c.method || "array", bonus: c.bonus || "flex", custom: c.customData || undefined });
@@ -218,6 +219,7 @@ function eqWeaponOf(i, ed) {
 const SUB_MARTIAL = [["Tempest Domain", 1], ["War Domain", 1], ["College of Valor", 3]];
 function eqProficient(c, w) {
   if(!w||typeof w.cat!=="string"||typeof w.n!=="string")return false;
+  if (CharacterProgression.isGestalt(c)) return gbWeaponProficient(c, w); /* both classes combined (07d4) */
   if (/^Simple/.test(w.cat) || w.cat === "Arcane Foci") return true;
   const name=w.n.toLowerCase()==="crossbow, hand"?"hand crossbow":w.n.toLowerCase();
   if(speciesWeaponTraining(c).some(weapon=>weapon.toLowerCase()===name))return true;
@@ -277,6 +279,7 @@ const fightSlots = c => ((c.feats || []).some(f => f.f === "Fighting Style") ? 1
 const hasStyle = (c, n) => (c.fightStyles || []).slice(0, fightSlots(c)).includes(n);
 // armor the character is trained in: class, subclass, species and feats
 function armorTraining(c) {
+  if (CharacterProgression.isGestalt(c)) return gbArmorTraining(c); /* both classes combined (07d2) */
   const ed = edOf(c), T = new Set(({ Barbarian: "light medium shield", Bard: "light", Cleric: "light medium shield", Druid: ed === "2024" ? "light shield" : "light medium shield", Fighter: "light medium heavy shield", Monk: "", Paladin: "light medium heavy shield", Ranger: "light medium shield", Rogue: "light", Sorcerer: "", Warlock: "light", Wizard: "" }[baseClassOf(c.cls)] || (CLASS_DATA[c.cls] && CLASS_DATA[c.cls].armorT) || "").split(" ").filter(Boolean));
   const sub = c.subclass || "", f = n => (c.feats || []).some(x => x.f.replace(/ \(.*$/, "") === "Feat: " + n);
   if (ed === "2014" && ["Life Domain", "Nature Domain", "Tempest Domain", "War Domain"].includes(sub) && c.level >= 1) T.add("heavy");
