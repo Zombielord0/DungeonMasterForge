@@ -2,6 +2,10 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-12-03-legacy-party-restore", date: "2026-12-03", title: "Older party sheets restored", go: "tracker", items: [
+    "Older sheets hidden by the party update return when the Forge can identify them safely. Sheets intentionally taken out of a party stay private.",
+    "If an older sheet is still missing, its owner can use Add to campaign party on the sheet."
+  ] },
   { id: "2026-12-01-gestalt", date: "2026-12-01", title: "Gestalt characters: two classes at once", go: "roster", items: [
     "A new house-rules option for the 2024 rules: a Gestalt character advances in two classes at once and stays one character level. Build one step by step and tick “Enable Gestalt Rules”.",
     "The Gestalt sheet shows both classes' features, spells and resources, keeps track of your turn, and levels both classes together.",

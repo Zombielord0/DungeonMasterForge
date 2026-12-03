@@ -769,3 +769,54 @@ test("pulse: a campaign id in capitals bumps the same counter the pages read", a
   assert.equal((await call3("PUT", `campaigns/${cid.toUpperCase()}`, { name: "Caps 2" })).status, 200);
   assert.notEqual((await call3("GET", `campaigns/${cid}/pulse`)).body.v, before);
 });
+
+test("legacy party restore republishes only untouched sheets hidden by the migration", async () => {
+  const migration = readFileSync(new URL("../netlify/database/migrations/20261201120000_restore_party.sql", import.meta.url), "utf8");
+  const camp = (await call(DM, "POST", "campaigns", { name: "Legacy party restore" })).body;
+  const other = (await call(DM, "POST", "campaigns", { name: "Unrelated party" })).body;
+  const path = `campaigns/${camp.id}/characters`;
+  const otherPath = `campaigns/${other.id}/characters`;
+  for (const [u, c] of [[AVA, camp], [BEN, camp], [AVA, other]]) {
+    assert.equal((await call(u, "POST", "join", { code: c.code, displayName: u.id })).status, 200);
+  }
+  async function save(u, where, id, inParty) {
+    const res = await call(u, "POST", where, { data: { ...thorin, id, name: id }, inParty });
+    assert.equal(res.status, 201);
+    return res.body;
+  }
+  const untouched = await save(AVA, path, "legacy-original", false);
+  await save(AVA, path, "legacy-edited", false);
+  await save(AVA, path, "legacy-deleted", false);
+  await save(BEN, path, "legacy-former", false);
+  await save(AVA, path, "deliberately-withdrawn", true);
+  await save(AVA, path, "already-in-party", true);
+  await save(AVA, path, "always-private", false);
+  await save(AVA, otherPath, "other-campaign-private", false);
+
+  // Model only the historical migration's stamp on a fictitious older cohort.
+  // Keep a later edit distinguishable from untouched legacy rows.
+  await pool.query("UPDATE members SET joined_at = '2000-01-01T00:00:00Z' WHERE campaign_id = $1", [camp.id]);
+  await pool.query(`UPDATE characters
+     SET party_left_at = '2000-01-03T00:00:00Z',
+         updated_at = CASE WHEN id = 'legacy-edited' THEN '2000-01-04T00:00:00Z'::timestamptz ELSE '2000-01-02T00:00:00Z'::timestamptz END,
+         deleted_at = CASE WHEN id = 'legacy-deleted' THEN '2000-01-05T00:00:00Z'::timestamptz ELSE NULL END
+   WHERE campaign_id = $1 AND id LIKE 'legacy-%'`, [camp.id]);
+  assert.equal((await call(DM, "DELETE", `campaigns/${camp.id}/members/${BEN.id}`)).status, 200);
+  assert.equal((await call(AVA, "PUT", `${path}/deliberately-withdrawn/party`, { inParty: false })).status, 200);
+
+  const before = (await call(DM, "GET", path)).body;
+  assert.deepEqual(before.characters.map(c => c.id), ["already-in-party"]);
+  await pool.query(migration);
+  const visible = (await call(DM, "GET", path)).body;
+  assert.deepEqual(visible.characters.map(c => c.id).sort(), ["already-in-party", "legacy-original"]);
+  const restored = visible.characters.find(c => c.id === "legacy-original");
+  assert.equal(restored.inParty, true);
+  assert.equal(restored.ownerId, untouched.ownerId);
+  assert.deepEqual(restored.data, untouched.data);
+  const delta = (await call(DM, "GET", `${path}?since=${encodeURIComponent(before.now)}`)).body;
+  assert.ok(delta.characters.some(c => c.id === restored.id), "the DM's incremental sync gets the restored sheet");
+  assert.deepEqual((await call(DM, "GET", otherPath)).body.characters, []);
+  const again = await pool.query(migration);
+  assert.equal(again.rowCount, 0, "no fallback to a real withdrawal if no untouched sheets remain");
+  assert.deepEqual((await call(DM, "GET", path)).body.characters.map(c => c.id).sort(), ["already-in-party", "legacy-original"]);
+});
