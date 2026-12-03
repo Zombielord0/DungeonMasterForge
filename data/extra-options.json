@@ -8982,37 +8982,37 @@
     "ed": "2014",
     "book": true,
     "src": "tce",
-    "desc": "2014 Sorcerer subclass from Tasha’s Cauldron of Everything, p. 66.",
+    "desc": "Alien contact has turned your mind into a conduit for psionic magic. Decide where that power came from, or roll a d6 for an origin: 1, a brush with the Far Realm left you convinced you have an invisible tentacle; 2, an Astral psychic wind left you sparkling when you use your gifts; 3, an aboleth left a psychic fragment when it dominated you; 4, a failed mind flayer transformation left you with a tadpole’s power and a slick sheen; 5, an apparently imaginary flumphlike or platypuslike friend gave you very real powers; 6, your nightmares suggest the power belongs to your parasitic twin.",
     "features": [
       {
         "l": 1,
         "n": "Psionic Spells",
-        "d": "Learn bonus psionic spells and replace eligible ones on leveling with qualifying divination or enchantment spells."
+        "d": "Learn these extra spells by Sorcerer level: 1, Arms of Hadar, Dissonant Whispers and Mind Sliver; 3, Calm Emotions and Detect Thoughts; 5, Hunger of Hadar and Sending; 7, Evard’s Black Tentacles and Summon Aberration; 9, Rary’s Telepathic Bond and Telekinesis. They are Sorcerer spells for you but do not count against your spells known. Each time you gain a Sorcerer level, you may trade one spell from this feature for a same-level Divination or Enchantment spell on the Sorcerer, Warlock or Wizard list."
       },
       {
         "l": 1,
         "n": "Telepathic Speech",
-        "d": "Link telepathically to a nearby creature for minutes equal to your sorcerer level."
+        "d": "As a bonus action, link with one creature you see within 30 feet. You can converse mentally within a distance in miles equal to your Charisma modifier (minimum 1 mile). Each speaker uses a language the listener knows. The link lasts a number of minutes equal to your Sorcerer level and ends early if you die, become incapacitated or establish this link with a different creature."
       },
       {
         "l": 6,
         "n": "Psionic Sorcery",
-        "d": "Cast bonus psionic spells with sorcery points to bypass most components."
+        "d": "For a spell of level 1 or higher learned through Psionic Spells, either use a spell slot normally or pay Sorcery Points equal to the spell’s level. Paying points removes Verbal and Somatic components, plus any Material components the spell would not consume."
       },
       {
         "l": 6,
         "n": "Psychic Defenses",
-        "d": "Resist psychic damage and gain advantage against charm and fear."
+        "d": "You resist Psychic damage and have advantage on saves to avoid being charmed or frightened."
       },
       {
         "l": 14,
         "n": "Revelation in Flesh",
-        "d": "Spend sorcery points for flight, swimming, seeing invisible creatures, or squeezing through tight openings."
+        "d": "Spend at least 1 Sorcery Point as a bonus action to transform for 10 minutes. Pick one benefit per point: see invisible creatures within 60 feet unless they have total cover (your eyes darken or become feelers); fly at your walking speed and hover (your skin shimmers or turns slick in flight); swim at twice your walking speed and breathe underwater (your body develops gills, webbing or cilia); or become pliable along with your worn and carried gear. This last option lets you pass through gaps as narrow as 1 inch without squeezing and spend 5 feet of movement to escape a grapple or nonmagical restraints."
       },
       {
         "l": 18,
         "n": "Warping Implosion",
-        "d": "Teleport and force nearby creatures at your departure space to save against force damage and a pull."
+        "d": "As an action, teleport to a free space you can see within 120 feet. Immediately afterward, every creature within 30 feet of your departure space makes a Strength save. On failure it takes 3d10 Force damage and is pulled straight toward that space into the nearest unoccupied space it can end in. On success it takes half damage and is not pulled. A long rest restores the use, or spend 5 Sorcery Points to use it again."
       }
     ],
     "page": 66,
@@ -9032,32 +9032,32 @@
     "ed": "2014",
     "book": true,
     "src": "tce",
-    "desc": "2014 Sorcerer subclass from Tasha’s Cauldron of Everything, p. 68.",
+    "desc": "Your magic expresses the laws of an orderly plane such as Mechanus. A family encounter with modrons, even the Great Modron March, might explain the connection. Choose or roll a d6 for a sign that appears when you cast a Sorcerer spell: 1, phantom gears turn behind you; 2, clock hands revolve in your eyes; 3, your skin takes on a brass glow; 4, hovering formulae and shapes trace your outline; 5, your focus briefly becomes a Tiny clockwork device; 6, you and those affected hear ticking or chimes.",
     "features": [
       {
         "l": 1,
         "n": "Clockwork Magic",
-        "d": "Learn extra spells and replace eligible ones on leveling with qualifying abjuration or transmutation spells."
+        "d": "Learn these extra spells by Sorcerer level: 1, Alarm and Protection from Evil and Good; 3, Aid and Lesser Restoration; 5, Dispel Magic and Protection from Energy; 7, Freedom of Movement and Summon Construct; 9, Greater Restoration and Wall of Force. They count as Sorcerer spells for you, not against your spells known. Each Sorcerer level you gain lets you swap one spell from this feature for a same-level Abjuration or Transmutation spell on the Sorcerer, Warlock or Wizard list."
       },
       {
         "l": 1,
         "n": "Restore Balance",
-        "d": "React to cancel advantage or disadvantage on a nearby roll, with uses based on proficiency bonus."
+        "d": "When a creature you see within 60 feet is about to make a d20 roll with advantage or disadvantage, use your reaction to make it roll without either. Uses equal your proficiency bonus; a long rest restores all uses."
       },
       {
         "l": 6,
         "n": "Bastion of Law",
-        "d": "Spend sorcery points to ward a creature with d8s it can expend to reduce damage."
+        "d": "As an action, pay 1–5 Sorcery Points to ward yourself or another creature you see within 30 feet. The ward has one d8 per point spent. When the warded creature takes damage, it may spend any number of its remaining ward dice and reduce that damage by their total. Your next long rest or use of this feature ends the ward."
       },
       {
         "l": 14,
         "n": "Trance of Order",
-        "d": "For one minute, attacks against you cannot gain advantage and your d20 rolls below 10 count as 10."
+        "d": "As a bonus action, enter a 1-minute trance. Attacks against you cannot benefit from advantage, and you can substitute 10 for any d20 result of 9 or lower on your own attack rolls, ability checks or saves. Regain the use after a long rest, or spend 5 Sorcery Points to use it again."
       },
       {
         "l": 18,
         "n": "Clockwork Cavalcade",
-        "d": "In a cube near you, distribute up to 100 healing, repair objects, and end eligible spells."
+        "d": "As an action, fill a 30-foot cube originating from you with intangible, invulnerable spirits shaped like modrons or other constructs you choose. Before they vanish, divide up to 100 hit points of healing among creatures of your choice in the cube, instantly repair damaged objects wholly inside it and end every spell of level 6 or lower on creatures and objects you choose in it. Regain the use after a long rest, or pay 7 Sorcery Points to use it again."
       }
     ],
     "page": 68,

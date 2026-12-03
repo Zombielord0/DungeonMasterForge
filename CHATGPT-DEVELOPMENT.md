@@ -234,3 +234,8 @@ Existing hourly DMForge regression monitoring/autofix is a coordinating worker, 
 - Tasha’s Fey Wanderer and Swarmkeeper now show the original spell tiers and complete feature rules, distinct from revised Fey Wanderer.
 
 - Original Tasha’s Phantom and Soulknife rules are now reviewed. The 2014 Soulknife remains distinct from the 2024 rendering.
+
+## PR #33 — original Tasha’s Sorcerer reference
+
+- Paired the original Aberrant Mind and Clockwork Soul text and source-specific preview assertions with the original Rogue batch. Keep the original level 1 progression and spell substitutions distinct from the revised entries. Do not treat prose as spell/movement/effect automation.
+- Candidate first review: 88/88 core, 62/233 supplemental raw subclasses (26/30 Tasha’s). Complete the original Tasha’s Warlock and Wizard next; verify cumulative Checks and the matching draft preview before certifying.

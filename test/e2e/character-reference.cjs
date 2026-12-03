@@ -4630,6 +4630,25 @@ const { chromium } = require("playwright");
     assert.match(tceRogues[1].features["Psychic Blades"],/Attack action.*normal range 60 feet; no long range.*other free hand.*1d4/s);
     assert.match(tceRogues[1].text,/Tasha.*Psionic Power.*twice your proficiency bonus.*bonus action.*Psychic Veil.*worn and carried gear.*Rend Mind.*three Psionic Energy dice/s);
 
+    const tceSorcerers=await page.evaluate(async()=>{
+      const rows=[];
+      for(const [name,id] of [["Aberrant Mind","reference-tce-sorcerer-aberrant-mind"],["Clockwork Soul","reference-tce-sorcerer-clockwork-soul"]]){
+        const row=subclassEntry("2014","Sorcerer",name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===name&&r.group==="Sorcerer"&&r.source.includes("Tasha"));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        rows.push({id:row?.id,src:row?.src,text,features:Object.fromEntries((row?.features||[]).map(x=>[x.n,x.d]))});
+      }
+      return rows;
+    });
+    assert.deepEqual(tceSorcerers.map(x=>[x.id,x.src]),[["reference-tce-sorcerer-aberrant-mind","tce"],["reference-tce-sorcerer-clockwork-soul","tce"]]);
+    assert.match(tceSorcerers[0].features["Psionic Spells"],/1, Arms of Hadar.*Mind Sliver.*9, Rary.*Telekinesis.*same-level Divination or Enchantment.*Sorcerer, Warlock or Wizard/s);
+    assert.match(tceSorcerers[0].features["Revelation in Flesh"],/10 minutes.*total cover.*hover.*twice.*1 inch without squeezing.*5 feet of movement/s);
+    assert.match(tceSorcerers[0].text,/Tasha.*Psionic Sorcery.*Material components the spell would not consume.*Warping Implosion.*120 feet.*3d10 Force.*5 Sorcery Points/s);
+    assert.match(tceSorcerers[1].features["Clockwork Magic"],/1, Alarm and Protection from Evil and Good.*9, Greater Restoration and Wall of Force.*same-level Abjuration or Transmutation/s);
+    assert.match(tceSorcerers[1].features["Bastion of Law"],/1–5 Sorcery Points.*30 feet.*one d8 per point.*next long rest or use/s);
+    assert.match(tceSorcerers[1].text,/Tasha.*Restore Balance.*60 feet.*Trance of Order.*Clockwork Cavalcade.*30-foot cube.*100 hit points.*level 6 or lower.*7 Sorcery Points/s);
+
     const tceDruids=await page.evaluate(async()=>{
       const names=["Circle of Spores","Circle of Stars","Circle of Wildfire"];
       const keys=["spores","stars","wildfire"];

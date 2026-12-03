@@ -304,3 +304,9 @@ Audit base-class rows that still fall back to short, generic text; prioritize Cl
 - Reviewed Phantom and original Soulknife against Tasha’s Cauldron of Everything, printed pp. 62–65. The separate revised Soulknife, its different psionic die recovery, weapon range and action rules remain unchanged.
 - Expanded Phantom’s borrowed proficiencies, Wails targeting, all three trinket uses and the spectral form. Soulknife now states the original range and Attack action trigger, language rules, independent costs, and veil and stun endings.
 - Original source-specific Forge compendium checks added. No runtime, unrelated data, feature names/order or revised entry changes. Candidate 60/233 raw supplemental subclasses, including 24/30 original Tasha’s.
+
+## Forty-third batch: Tasha’s Sorcerer subclasses
+
+- Reviewed the original Aberrant Mind and Clockwork Soul using Tasha’s Cauldron of Everything, printed pp. 66–69. Source-specific previews show the original level 1 spell pools, eligible schools and level-up substitutions, psionic component exception, forms, ward dice, and both capstone costs and limits. Background options and spellcasting signs are also included.
+- Text only. No changes to existing grants, prepared-spell behavior, runtime effects, feature order, IDs or revised Sorcerer printings. Exact 2014 compendium assertions added.
+- With the paired Rogue changes the candidate covers 62/233 raw supplemental subclass printings, including 26/30 in Tasha’s. The original Warlock and Wizard entries are next.

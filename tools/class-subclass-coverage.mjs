@@ -135,6 +135,8 @@ for(const id of [...Object.keys(phbReviewed),...needsSource]){
   if(!builtin.some(row=>row.id===id))throw Error(`Stale printing key: ${id}`);
 }
 const supplementalReviewed={
+  "reference-tce-sorcerer-aberrant-mind":{source:"tce",ed:"2014",pages:"66–68",previewTest:"explicit"},
+  "reference-tce-sorcerer-clockwork-soul":{source:"tce",ed:"2014",pages:"68–69",previewTest:"explicit"},
   "reference-tce-rogue-phantom":{source:"tce",ed:"2014",pages:"62–63",previewTest:"explicit"},
   "reference-tce-rogue-soulknife":{source:"tce",ed:"2014",pages:"63–65",previewTest:"explicit"},
   "reference-tce-ranger-fey-wanderer":{source:"tce",ed:"2014",pages:"58–59",previewTest:"explicit"},
