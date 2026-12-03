@@ -102,6 +102,10 @@ for(const id of [...Object.keys(phbReviewed),...needsSource]){
   if(!builtin.some(row=>row.id===id))throw Error(`Stale printing key: ${id}`);
 }
 const supplementalReviewed={
+  "book-wow-class-deathknight":{source:"wow",ed:"2024",pages:"World of Warcraft, class chapter: Death Knight",previewTest:"explicit"},
+  "book-wow-class-demonhunter":{source:"wow",ed:"2024",pages:"World of Warcraft, class chapter: Demon Hunter",previewTest:"explicit"},
+  "book-wow-class-hunter":{source:"wow",ed:"2024",pages:"World of Warcraft, class chapter: Hunter",previewTest:"explicit"},
+  "book-wow-class-shaman":{source:"wow",ed:"2024",pages:"World of Warcraft, class chapter: Shaman",previewTest:"explicit"},
   "reference-tce-artificer-armorer":{source:"tce",ed:"2014",pages:"15–17 + Tasha’s errata",previewTest:"explicit"},
   "reference-tce-artificer-battle-smith":{source:"tce",ed:"2014",pages:"18–20",previewTest:"explicit"},
   "reference-efota-armorer":{source:"efota",ed:"2024",pages:"supplied source PDF 21–23",previewTest:"explicit"},

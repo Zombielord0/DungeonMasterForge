@@ -16306,85 +16306,85 @@
       {
         "l": 1,
         "n": "Death Coil",
-        "d": "Your creature type becomes Undead. You have a long-rest pool of d8s equal to 1 + your Charisma modifier (minimum 1). As a bonus action, spend up to your Charisma modifier in dice (minimum 1) on a visible creature within 60 feet. It makes a Constitution save against your spell DC and takes the roll as Necrotic damage, halved on a success. You can instead heal an Undead target by the rolled amount.",
+        "d": "This replaces Lay on Hands, and your creature type becomes Undead. Your pool holds 1 + your Charisma modifier d8s (minimum one); a long rest restores all spent dice. As a bonus action, pick a creature you see within 60 feet and roll dice from the pool, up to your Charisma modifier (minimum one die). It makes a Constitution save, taking the total as necrotic damage on a failure or half on a success. If it is Undead, you can choose to restore HP equal to the total instead.",
         "fx": []
       },
       {
         "l": 1,
         "n": "Spellcasting",
-        "d": "",
+        "d": "Use the adapted Paladin progression. At level 1, prepare two level 1 Paladin spells; higher levels add preparation choices of levels for which you have slots. Other features’ always-prepared spells are extra. A long rest restores slots and lets you swap one prepared spell for another eligible Paladin spell. Use Charisma for spell attacks and save DCs and a Holy Symbol as focus.",
         "fx": []
       },
       {
         "l": 1,
         "n": "Weapon Mastery",
-        "d": "",
+        "d": "Choose two weapon kinds you are proficient with and gain use of their mastery properties. You can change the choices after a long rest.",
         "fx": []
       },
       {
         "l": 2,
         "n": "Fighting Style",
-        "d": "",
+        "d": "Take a Fighting Style feat or Blessed Warrior. Blessed Warrior teaches two Cleric cantrips that count as Paladin spells and use Charisma. You can replace one with another Cleric cantrip when you gain a level in this class.",
         "fx": []
       },
       {
         "l": 2,
         "n": "Runic Smite",
-        "d": "Rune Strike is always prepared. One casting per long rest is free.",
+        "d": "This replaces Paladin’s Smite. Rune Strike is always prepared. Cast it without a slot once per long rest.",
         "fx": []
       },
       {
         "l": 3,
         "n": "Channel Divinity",
-        "d": "",
+        "d": "Start with two uses and gain a third at level 11. Recover one on a short rest or all on a long rest. Choose among the options you know when spending a use; saves use your spell DC. Divine Sense takes a bonus action and lasts 10 minutes or until you are incapacitated. Within 60 feet, it locates Celestials, Fiends, and Undead and identifies their types; it also detects consecrated or desecrated places and objects.",
         "fx": []
       },
       {
         "l": 5,
         "n": "Extra Attack",
-        "d": "",
+        "d": "Take the Attack action on your turn to attack twice instead of once.",
         "fx": []
       },
       {
         "l": 5,
         "n": "Faithful Steed",
-        "d": "Find Steed is always prepared and can be cast once per long rest without a slot. You can choose an Undead steed with a Necrotic slam. Once per long rest, it can use a bonus action to move itself and its rider through objects or creatures as difficult terrain for that turn. Both take 1d10 Force damage if they end their turn inside an object.",
+        "d": "Find Steed is always prepared, with one slot-free casting per long rest. This version also lets you choose an Undead steed whose slam deals necrotic damage. Its Ghostly Stride bonus action lets the steed and rider pass through creatures and objects as difficult terrain for that turn. Both take 1d10 force damage if they end inside an object. The steed recovers this use after a long rest.",
         "fx": []
       },
       {
         "l": 6,
         "n": "Aura of Protection",
-        "d": "",
+        "d": "You and allies in your 10-foot emanation add your Charisma modifier to saves (at least +1). Your aura stops working while you are incapacitated. In overlapping Auras of Protection, each creature chooses which one to use.",
         "fx": []
       },
       {
         "l": 9,
         "n": "Abjure Foes",
-        "d": "",
+        "d": "Spend one Channel Divinity use as a Magic action. Present a weapon or Holy Symbol and pick a number of visible creatures within 60 feet up to your Charisma modifier (minimum one). On a failed Wisdom save against your spell DC, a target is frightened for up to 1 minute or until damaged. On its turn while affected, it can do only one of these: move, take an action, or take a bonus action.",
         "fx": []
       },
       {
         "l": 10,
         "n": "Aura of Courage",
-        "d": "",
+        "d": "You and your allies are immune to frightened inside your Aura of Protection; while a frightened ally is in it, that condition has no effect on them.",
         "fx": []
       },
       {
         "l": 11,
         "n": "Runic Strikes",
-        "d": "A hit with a melee weapon or unarmed strike adds 1d8 Necrotic damage.",
+        "d": "This replaces Radiant Strikes. A hit with a melee weapon or unarmed strike deals an extra 1d8 necrotic damage.",
         "fx": []
       },
       {
         "l": 14,
         "n": "Improved Death Coil",
-        "d": "Damage from Death Coil increases by your Charisma modifier (minimum 1) regardless of the save. When healing an Undead creature instead, add your Death Knight level.",
+        "d": "This replaces Restoring Touch. A damaging Death Coil adds your Charisma modifier in necrotic damage (at least 1) regardless of the save. When you use Death Coil to heal an Undead target, add your Death Knight level to the healing.",
         "fx": []
       },
       {
         "l": 18,
         "n": "Aura Expansion",
-        "d": "",
+        "d": "Your Aura of Protection now extends 30 feet, including features that work within it.",
         "fx": []
       }
     ],
@@ -16571,85 +16571,85 @@
       {
         "l": 1,
         "n": "Spellcasting",
-        "d": "Prepare spells from this class’s spell list. Your slots return on a long rest.",
+        "d": "Use the adapted Ranger spell list and progression. Start with two level 1 spells; when your preparation limit rises, choose spells of levels for which you have slots. Always-prepared class spells are extra. A long rest restores your slots and lets you replace one prepared spell. Use Wisdom for spell attack rolls and save DCs. Use an Arcane Focus, not a Druidic Focus.",
         "fx": []
       },
       {
         "l": 1,
         "n": "Favored Enemy",
-        "d": "",
+        "d": "Hunter’s Mark is always prepared. Slot-free casts per long rest: two at level 1, three at 5, four at 9, five at 13, and six at 17.",
         "fx": []
       },
       {
         "l": 1,
         "n": "Weapon Mastery",
-        "d": "",
+        "d": "Choose two weapon kinds you are proficient with and gain use of their mastery properties. You can change the choices after a long rest.",
         "fx": []
       },
       {
         "l": 2,
         "n": "Deft Explorer",
-        "d": "Gain Expertise in one skill you already know and learn two Azeroth languages.",
+        "d": "Choose a proficient skill that does not already have Expertise and gain Expertise in it. Choose two languages from the setting’s language tables; Eredun and Nathrezim are suggested.",
         "fx": []
       },
       {
         "l": 2,
         "n": "Fighting Style",
-        "d": "Choose a Fighting Style feat, Druidic Warrior, or Void Warrior.",
+        "d": "Choose a Fighting Style feat, Druidic Warrior, or Void Warrior. Druidic Warrior grants two Druid cantrips; Void Warrior grants two Warlock cantrips. They count as Ranger spells and use Wisdom. On gaining a level in this class, you can swap one for a cantrip from the same list.",
         "fx": []
       },
       {
         "l": 5,
         "n": "Extra Attack",
-        "d": "",
+        "d": "Take the Attack action on your turn to attack twice instead of once.",
         "fx": []
       },
       {
         "l": 6,
         "n": "Roving",
-        "d": "",
+        "d": "Your Speed rises by 10 feet while you aren’t wearing heavy armor. Your climb and swim speeds equal your Speed.",
         "fx": []
       },
       {
         "l": 9,
         "n": "Expertise",
-        "d": "",
+        "d": "Gain Expertise in two proficient skills that do not already have it.",
         "fx": []
       },
       {
         "l": 10,
         "n": "Tireless",
-        "d": "",
+        "d": "As a Magic action, gain 1d8 + your Wisdom modifier temporary HP (minimum 1). Use this a number of times equal to your Wisdom modifier (minimum once) per long rest. Finishing a short rest also reduces your exhaustion level by one.",
         "fx": []
       },
       {
         "l": 13,
         "n": "Relentless Hunter",
-        "d": "",
+        "d": "Damage cannot break your concentration on Hunter’s Mark.",
         "fx": []
       },
       {
         "l": 14,
         "n": "Nature's Veil",
-        "d": "",
+        "d": "Become invisible as a bonus action until your next turn ends. You have uses equal to your Wisdom modifier (minimum one) per long rest.",
         "fx": []
       },
       {
         "l": 17,
         "n": "Precise Hunter",
-        "d": "",
+        "d": "You have advantage on attack rolls against the creature marked by your Hunter’s Mark.",
         "fx": []
       },
       {
         "l": 18,
         "n": "Improved Spectral Sight",
-        "d": "Gain Truesight out to 30 feet.",
+        "d": "You gain truesight to 30 feet in place of the normal Ranger’s Feral Senses.",
         "fx": []
       },
       {
         "l": 20,
         "n": "Foe Slayer",
-        "d": "",
+        "d": "Hunter’s Mark damage uses a d10 instead of a d6.",
         "fx": []
       }
     ],
@@ -17077,91 +17077,91 @@
       {
         "l": 1,
         "n": "Spellcasting",
-        "d": "",
+        "d": "Use the adapted Ranger spell list and progression. At level 1, prepare two level 1 Ranger spells. When your preparation limit rises, choose spells of levels you have slots for. Always-prepared class spells are extra. A long rest restores your slots and lets you swap one prepared spell. Use Wisdom for spell attacks and save DCs, and a Druidic Focus for casting.",
         "fx": []
       },
       {
         "l": 1,
         "n": "Favored Enemy",
-        "d": "",
+        "d": "Hunter’s Mark is always prepared. Slot-free casts per long rest: two at level 1, three at 5, four at 9, five at 13, and six at 17.",
         "fx": []
       },
       {
         "l": 1,
         "n": "Weapon Mastery",
-        "d": "",
+        "d": "Choose two weapon kinds you are proficient with and gain use of their mastery properties. You can change the choices after a long rest.",
         "fx": []
       },
       {
         "l": 2,
         "n": "Deft Explorer",
-        "d": "",
+        "d": "Gain Expertise in one proficient skill that does not already have it. Choose two languages from the setting’s language tables.",
         "fx": []
       },
       {
         "l": 2,
         "n": "Fighting Style",
-        "d": "",
+        "d": "Take a Fighting Style feat or choose Druidic Warrior. That option grants two Druid cantrips, which count as Ranger spells for you and use Wisdom. On gaining a level in this class, you can replace one with another Druid cantrip.",
         "fx": []
       },
       {
         "l": 5,
         "n": "Extra Attack",
-        "d": "",
+        "d": "Take the Attack action on your turn to attack twice instead of once.",
         "fx": []
       },
       {
         "l": 6,
         "n": "Roving",
-        "d": "",
+        "d": "If you aren’t wearing heavy armor, your Speed increases by 10 feet. Your climb and swim speeds equal your Speed. A Beast Master Hunter replaces this feature with Pet Specialization.",
         "fx": []
       },
       {
         "l": 6,
         "n": "Pet Specialization",
-        "d": "",
+        "d": "Beast Master Hunters take this instead of Roving. While your Primal Companion is within 60 feet, its pet family determines which benefit you get. Its granted spell takes the beast’s action, needs no components, can affect the beast and you if you are in spell range, and recharges when you finish a long rest.\nCunning: Add 10 feet to your Speed and every speed of the beast. Its spell is Freedom of Movement.\nFerocity: When your Bloodied beast hits with Beast’s Strike, each of you regains HP equal to your Wisdom modifier. Its spell is Haste.\nTenacity: Add 6 to your maximum HP, plus 1 more each time you gain a Hunter level. Add your Hunter level to the beast’s maximum HP. Its spell is Stoneskin.",
         "fx": []
       },
       {
         "l": 9,
         "n": "Expertise",
-        "d": "",
+        "d": "Gain Expertise in two proficient skills that do not already have it.",
         "fx": []
       },
       {
         "l": 10,
         "n": "Tireless",
-        "d": "",
+        "d": "As a Magic action, gain 1d8 + your Wisdom modifier temporary HP (minimum 1). Use this a number of times equal to your Wisdom modifier (minimum once) per long rest. Finishing a short rest also reduces your exhaustion level by one.",
         "fx": []
       },
       {
         "l": 13,
         "n": "Relentless Hunter",
-        "d": "",
+        "d": "Damage cannot break your concentration on Hunter’s Mark.",
         "fx": []
       },
       {
         "l": 14,
         "n": "Nature's Veil",
-        "d": "",
+        "d": "Become invisible as a bonus action until your next turn ends. You have uses equal to your Wisdom modifier (minimum one) per long rest.",
         "fx": []
       },
       {
         "l": 17,
         "n": "Precise Hunter",
-        "d": "",
+        "d": "You have advantage on attack rolls against the creature marked by your Hunter’s Mark.",
         "fx": []
       },
       {
         "l": 18,
         "n": "Feral Senses",
-        "d": "",
+        "d": "You gain blindsight to 30 feet.",
         "fx": []
       },
       {
         "l": 20,
         "n": "Foe Slayer",
-        "d": "",
+        "d": "Hunter’s Mark damage uses a d10 instead of a d6.",
         "fx": []
       }
     ],
@@ -17625,103 +17625,103 @@
       {
         "l": 1,
         "n": "Rage",
-        "d": "",
+        "d": "If you’re not wearing heavy armor, use a bonus action to Rage. You resist bludgeoning, piercing, and slashing damage; gain advantage on Strength checks and saves; and add damage to qualifying Strength-based weapon or unarmed hits (+2 at level 1, +3 at 9, +4 at 16). You cannot cast spells or concentrate. Rage lasts through your next turn unless you become incapacitated or don heavy armor. Extend it through the following turn by attacking an enemy, forcing an enemy to save, or using a bonus action, to a maximum of 10 minutes. You have two uses at level 1, three at 3, four at 6, five at 12, and six at 17. A short rest restores one use; a long rest restores all.",
         "fx": []
       },
       {
         "l": 1,
         "n": "Unarmored Defense",
-        "d": "",
+        "d": "Without armor, your base AC equals 10 + your Dexterity and Constitution modifiers. A shield does not prevent this benefit.",
         "fx": []
       },
       {
         "l": 1,
         "n": "Weapon Mastery",
-        "d": "",
+        "d": "Choose two simple or martial melee weapon kinds whose mastery you can use. Increase that limit to three at level 4 and four at level 10. You may switch one choice after a long rest.",
         "fx": []
       },
       {
         "l": 2,
         "n": "Danger Sense",
-        "d": "",
+        "d": "Gain advantage on Dexterity saves unless you are incapacitated.",
         "fx": []
       },
       {
         "l": 2,
         "n": "Reckless Attack",
-        "d": "",
+        "d": "At your first attack roll on your turn, you can choose to have advantage on Strength-based attack rolls until your next turn begins. In return, attack rolls against you also have advantage until then.",
         "fx": []
       },
       {
         "l": 3,
         "n": "Totems",
-        "d": "Replaces Barbarian Primal Knowledge. Bonus Action places one Small totem (AC 10, HP 1) in a visible empty space within 10 feet; lasts 1 minute, until destroyed or replaced. At the end of each of your turns it pulses in a 30-foot emanation. Earthbind: enemies lose 10 feet Speed until your next turn ends. Primal Knowledge: allies may use Strength for Acrobatics, Intimidation, Perception, Stealth and Survival until your next turn ends; once per Long Rest, or restore the use by spending Rage without action. Tremor: allies are immune to Charmed/Frightened until your next turn ends; existing instances are suppressed until the affected ally's next turn ends. Wind Rush: allies gain 10 feet Speed until your next turn ends.",
+        "d": "This replaces the Barbarian’s Primal Knowledge; it is not an extra base feature. Use a bonus action to plant a Small totem in an empty space you can see within 10 feet. AC 10, 1 HP. It lasts 1 minute or until destroyed or replaced. At the end of each of your turns it pulses in a 30-foot emanation.\nEarthbind lowers enemies’ Speed by 10 feet until your next turn ends. Wind Rush raises allies’ Speed by 10 feet until your next turn ends. Tremor makes allies immune to charmed and frightened until your next turn ends; an affected ally’s existing conditions are suppressed until that ally’s next turn ends. Primal Knowledge lets allies use Strength for Acrobatics, Intimidation, Perception, Stealth, or Survival until your next turn ends. After planting that totem, finish a long rest or spend a Rage use (no action) before you can plant it again.",
         "fx": []
       },
       {
         "l": 5,
         "n": "Extra Attack",
-        "d": "",
+        "d": "Take the Attack action on your turn to attack twice instead of once.",
         "fx": []
       },
       {
         "l": 5,
         "n": "Fast Movement",
-        "d": "",
+        "d": "Add 10 feet to your Speed while you are not wearing heavy armor.",
         "fx": []
       },
       {
         "l": 7,
         "n": "Feral Instinct",
-        "d": "",
+        "d": "You have advantage on initiative rolls.",
         "fx": []
       },
       {
         "l": 7,
         "n": "Instinctive Pounce",
-        "d": "",
+        "d": "When entering Rage, you can move up to half your Speed as part of the same bonus action.",
         "fx": []
       },
       {
         "l": 9,
         "n": "Brutal Strike",
-        "d": "",
+        "d": "With Reckless Attack, give up advantage on one Strength-based attack roll on your turn that does not have disadvantage. On a hit, add 1d10 damage of the attack’s type and choose an effect. Forceful Blow pushes the target 15 feet directly away and lets you move straight toward it up to half your Speed without provoking opportunity attacks. Hamstring Blow cuts its Speed by 15 feet until your next turn starts; only the latest Hamstring Blow applies to a target.",
         "fx": []
       },
       {
         "l": 11,
         "n": "Relentless Rage",
-        "d": "",
+        "d": "If Rage is active and you drop to 0 HP without dying outright, you can make a Constitution save. A success sets your HP to twice your Shaman level instead. The DC starts at 10 and rises by 5 each time you use it after the first; a short or long rest resets it.",
         "fx": []
       },
       {
         "l": 13,
         "n": "Improved Brutal Strike",
-        "d": "",
+        "d": "Add two choices to Brutal Strike. Staggering Blow gives the target disadvantage on its next save and prevents its opportunity attacks until your next turn starts. Sundering Blow adds +5 to the next attack someone else makes against it before your next turn starts; a roll can benefit from only one Sundering Blow. At level 17, Brutal Strike adds 2d10 damage instead of 1d10, and you can choose two different effects when you use it.",
         "fx": []
       },
       {
         "l": 15,
         "n": "Persistent Rage",
-        "d": "",
+        "d": "When you roll initiative, you may recover all spent Rage uses, once per long rest. Rage now lasts 10 minutes without round-by-round upkeep and ends early if you become unconscious or put on heavy armor.",
         "fx": []
       },
       {
         "l": 17,
         "n": "Improved Brutal Strike",
-        "d": "",
+        "d": "Add two choices to Brutal Strike. Staggering Blow gives the target disadvantage on its next save and prevents its opportunity attacks until your next turn starts. Sundering Blow adds +5 to the next attack someone else makes against it before your next turn starts; a roll can benefit from only one Sundering Blow. At level 17, Brutal Strike adds 2d10 damage instead of 1d10, and you can choose two different effects when you use it.",
         "fx": []
       },
       {
         "l": 18,
         "n": "Indomitable Might",
-        "d": "",
+        "d": "Use your Strength score in place of a lower Strength check or Strength save total.",
         "fx": []
       },
       {
         "l": 20,
         "n": "Primal Champion",
-        "d": "",
+        "d": "Increase your Strength and Constitution scores by 4 each, to a maximum of 25.",
         "fx": []
       }
     ],

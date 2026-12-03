@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-03-warcraft-class-rules-first", date:"2026-12-03", title:"Clearer rules for four Warcraft classes", go:"roster", items:[
+    "Death Knight, Demon Hunter, Hunter, and Shaman previews explain what they inherit and which features they replace, including Death Coil, Pet Specialization, and Totems."
+  ]},
   { id:"2026-12-03-artificer-armorer-battle-smith", date:"2026-12-03", title:"Clearer armor models and Steel Defenders", go:"roster", items:[
     "The Armorer previews explain how each model improves at level 15. Both Battle Smith previews now distinguish when their Steel Defender acts, how to restore it, and what Extra Attack lets you command."
   ]},

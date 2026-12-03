@@ -758,6 +758,26 @@ const { chromium } = require("playwright");
     assert.deepEqual(fullClassMatrix.rest1,[1,1]);assert.deepEqual(fullClassMatrix.rest2,[0,0]);
     assert.ok(fullClassMatrix.companion.startsWith("Wild Companion:")&&fullClassMatrix.active&&fullClassMatrix.ended);
     assert.equal(fullClassMatrix.spent,1);
+    const wowReferences=await page.evaluate(()=>{
+      const print=(cls,lv,n)=>progressionRows("2024","class",cls)[lv-1].find(([label])=>label===n)?.[1]||"";
+      const sample=[
+        ["Death Knight",1,"Death Coil"],["Death Knight",5,"Faithful Steed"],["Death Knight",14,"Improved Death Coil"],
+        ["Demon Hunter",1,"Spellcasting"],["Demon Hunter",2,"Fighting Style"],["Demon Hunter",18,"Improved Spectral Sight"],
+        ["Hunter",6,"Roving"],["Hunter",6,"Pet Specialization"],["Hunter",18,"Feral Senses"],
+        ["Shaman",3,"Totems"],["Shaman",13,"Improved Brutal Strike"],["Shaman",17,"Improved Brutal Strike"],
+      ];
+      return {
+        rules:sample.map(([c,l,n])=>print(c,l,n)),
+        missing:["Death Knight","Demon Hunter","Hunter","Shaman"].flatMap(cls=>
+          classData("2024",cls).hbx.features.filter(f=>!f.d?.trim()).map(f=>cls+" "+f.n)),
+      };
+    });
+    assert.deepEqual(wowReferences.missing,[]);
+    for(const [i,re] of [/replaces Lay on Hands.*Undead/s,/Ghostly Stride.*1d10 force/s,/replaces Restoring Touch.*regardless of the save/s,
+      /Arcane Focus, not a Druidic Focus/,/Void Warrior grants two Warlock cantrips/,/truesight.*in place of.*Feral Senses/i,
+      /Beast Master Hunter replaces this feature/,/Beast Master Hunters take this instead of Roving.*Freedom of Movement.*Haste.*Stoneskin/s,/blindsight to 30 feet/i,
+      /replaces the Barbarian’s Primal Knowledge.*spend a Rage use/s,/Staggering Blow.*Sundering Blow.*level 17/s,/2d10.*two different effects/s].entries())assert.match(wowReferences.rules[i],re);
+
     const supplementalClassAudit=await page.evaluate(()=>{
       const classes=["Death Knight","Demon Hunter","Evoker","Hunter","Mage","Priest","Shaman","Warrior"],errors=[];
       let builds=0;
