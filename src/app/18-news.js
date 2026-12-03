@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-03-tashas-monk-subclasses", date:"2026-12-03", title:"Original Tasha’s Monk rules", go:"roster", items:[
+    "Way of Mercy shows what its healing and harm remove or inflict, and Way of the Astral Self explains each form and its ki cost."
+  ]},
   { id:"2026-12-03-tashas-fighter-subclasses", date:"2026-12-03", title:"Original Tasha’s Fighter rules", go:"roster", items:[
     "The original Psi Warrior explains its die pool and recovery, and Rune Knight lists its original rune progression and conditions."
   ]},

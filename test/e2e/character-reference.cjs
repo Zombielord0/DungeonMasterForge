@@ -4554,6 +4554,25 @@ const { chromium } = require("playwright");
     assert.match(tceFighters[1].features["Rune Carver"],/two runes at Fighter 3.*five at 15.*One of your runes.*Cloud:.*Fire:.*Frost:.*Stone:.*Hill.*Storm/s);
     assert.match(tceFighters[1].text,/Tasha.*Giant.s Might.*Runic Shield.*Master of Runes.*Runic Juggernaut/s);
 
+    const tceMonks=await page.evaluate(async()=>{
+      const rows=[];
+      for(const [name,id] of [["Way of Mercy","reference-tce-monk-way-of-mercy"],["Way of the Astral Self","reference-tce-monk-way-of-the-astral-self"]]){
+        const row=subclassEntry("2014","Monk",name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===name&&r.group==="Monk"&&r.source.includes("Tasha"));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        rows.push({id:row?.id,src:row?.src,text,features:Object.fromEntries((row?.features||[]).map(x=>[x.n,x.d]))});
+      }
+      return rows;
+    });
+    assert.deepEqual(tceMonks.map(x=>[x.id,x.src]),[["reference-tce-monk-way-of-mercy","tce"],["reference-tce-monk-way-of-the-astral-self","tce"]]);
+    assert.match(tceMonks[0].features["Physician's Touch"],/one disease.*Blinded.*Stunned.*Poisoned until the end of your next turn/s);
+    assert.match(tceMonks[0].features["Flurry of Healing and Harm"],/each strike.*extra ki.*once per turn.*does not remove the cost/s);
+    assert.match(tceMonks[0].text,/Tasha.*Hand of Healing.*herbalism kit.*raven.*Hand of Ultimate Mercy.*24 hours.*4d10/s);
+    assert.match(tceMonks[1].features["Visage of the Astral Self"],/magical and ordinary darkness within 120 feet.*within 60 feet.*within 600 feet/s);
+    assert.match(tceMonks[1].features["Body of the Astral Self"],/Acid.*Thunder.*1d10 plus Wisdom.*Once on each of your turns/s);
+    assert.match(tceMonks[1].text,/Tasha.*Arms of the Astral Self.*two Martial Arts dice.*5 feet of extra reach.*Awakened Astral Self.*5 ki points.*make three instead/s);
+
     const tceDruids=await page.evaluate(async()=>{
       const names=["Circle of Spores","Circle of Stars","Circle of Wildfire"];
       const keys=["spores","stars","wildfire"];

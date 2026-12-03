@@ -7972,37 +7972,37 @@
     "ed": "2014",
     "book": true,
     "src": "tce",
-    "desc": "2014 Monk subclass from Tasha’s Cauldron of Everything, p. 49.",
+    "desc": "Some Mercy monks treat the sick on the road; others wear a mask as they decide whether to heal or harm. They channel the same ki through a healing hand and an unarmed strike.",
     "features": [
       {
         "l": 3,
         "n": "Hand of Harm",
-        "d": "Spend ki on an unarmed hit for extra necrotic damage, once per turn."
+        "d": "When your unarmed strike hits, spend 1 ki point for extra Necrotic damage equal to one Martial Arts die plus your Wisdom modifier. You can do this once per turn."
       },
       {
         "l": 3,
         "n": "Hand of Healing",
-        "d": "Spend ki to heal a creature you touch, or replace a Flurry of Blows strike with healing."
+        "d": "Use an action and spend 1 ki point to touch a creature and heal it for one Martial Arts die plus your Wisdom modifier. With Flurry of Blows, you may replace one unarmed strike with this healing at no additional ki cost."
       },
       {
         "l": 3,
         "n": "Implements of Mercy",
-        "d": "Gain Insight, Medicine, and herbalism kit proficiency."
+        "d": "You gain proficiency in Insight, Medicine, and the herbalism kit. Pick your mask’s appearance or roll d6: 1 raven, 2 plain white, 3 weeping face, 4 laughing face, 5 skull, 6 butterfly."
       },
       {
         "l": 6,
         "n": "Physician's Touch",
-        "d": "Your healing can end an eligible condition or disease and Hand of Harm can poison its target."
+        "d": "When you use Hand of Healing, you may also end one disease or one of these conditions: Blinded, Deafened, Paralyzed, Poisoned, or Stunned. When you use Hand of Harm, you may make the target Poisoned until the end of your next turn."
       },
       {
         "l": 11,
         "n": "Flurry of Healing and Harm",
-        "d": "Apply healing to both Flurry strikes or use Hand of Harm with a Flurry hit without extra ki."
+        "d": "When you use Flurry of Blows, you may replace each strike with Hand of Healing at no extra ki cost for healing. A Flurry unarmed strike can also deliver Hand of Harm without its usual extra ki point, still only once per turn. This does not remove the cost of Flurry itself."
       },
       {
         "l": 17,
         "n": "Hand of Ultimate Mercy",
-        "d": "Spend ki to revive a creature that died within the past 24 hours, once per long rest."
+        "d": "As an action, spend 5 ki points and touch the body of a creature dead for no more than 24 hours. It revives with 4d10 plus your Wisdom modifier HP. If it died Blinded, Deafened, Paralyzed, Poisoned, or Stunned, it returns without those conditions. Recover this use on a long rest."
       }
     ],
     "page": 49,
@@ -8022,27 +8022,27 @@
     "ed": "2014",
     "book": true,
     "src": "tce",
-    "desc": "2014 Monk subclass from Tasha’s Cauldron of Everything, p. 50.",
+    "desc": "These monks give their spirit a shape of its own. They first summon spectral arms, then a face and body that can speak across a battlefield, turn aside energy, or strike alongside their physical form.",
     "features": [
       {
         "l": 3,
         "n": "Arms of the Astral Self",
-        "d": "Spend ki to summon spectral arms with extra reach that strike using Wisdom and deal force damage."
+        "d": "Spend 1 ki point as a bonus action to manifest the arms. Chosen creatures you can see within 10 feet make Dexterity saves; each that fails takes Force damage equal to two Martial Arts dice. The arms surround your arms or float at your shoulders, in a form you choose, for 10 minutes or until you die or become Incapacitated. While present they let Wisdom replace Strength for Strength checks and saves. Their unarmed strikes deal Force and may use Wisdom for attack and damage instead of Strength or Dexterity. On your turn those strikes have 5 feet of extra reach."
       },
       {
         "l": 6,
         "n": "Visage of the Astral Self",
-        "d": "Spend ki for enhanced vision, social checks, and control over how far your voice carries."
+        "d": "Spend 1 ki point as a bonus action, or as part of the bonus action used to summon your arms. A spectral mask or helmet of your design lasts 10 minutes or until you die or become Incapacitated. You see normally in magical and ordinary darkness within 120 feet and have advantage on Wisdom (Insight) and Charisma (Intimidation) checks. When you speak, you can make only one visible creature within 60 feet hear you or let all creatures within 600 feet hear you."
       },
       {
         "l": 11,
         "n": "Body of the Astral Self",
-        "d": "While arms and visage are active, deflect certain energy damage and add damage to an astral arm strike."
+        "d": "While both arms and visage are active, manifest the spectral body without an action. While it is present, use a reaction when you take Acid, Cold, Fire, Force, Lightning, or Thunder damage to reduce it by 1d10 plus Wisdom modifier (minimum 1). Once on each of your turns, a hit with the astral arms can add one Martial Arts die of extra damage."
       },
       {
         "l": 17,
         "n": "Awakened Astral Self",
-        "d": "Manifest the complete form for an AC bonus and a third astral arm attack when attacking twice with the arms."
+        "d": "Spend 5 ki points as a bonus action to summon and awaken the arms, visage, and body for 10 minutes or until you die or become Incapacitated. While awakened, add +2 to AC. When Extra Attack would give you two attacks, you can make three instead if each uses the astral arms."
       }
     ],
     "page": 50,

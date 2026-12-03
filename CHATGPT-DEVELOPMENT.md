@@ -226,3 +226,5 @@ Existing hourly DMForge regression monitoring/autofix is a coordinating worker, 
 - The revised Wizard text batch completes the first rules-text review of all 88 built-in subclass printings. Keep the remaining supplemental rows and runtime audits open.
 
 - Original Tasha’s Fighter text review: Psi Warrior and Rune Knight are distinct from the revised printing and now have exact source-specific character-reference checks.
+
+- Original Tasha’s Monk text reviewed from printed pp. 49–51. Way of Mercy and Way of the Astral Self retain their original ki rules; the revised Mercy printing is unchanged.

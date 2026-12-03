@@ -280,3 +280,9 @@ Audit base-class rows that still fall back to short, generic text; prioritize Cl
 - Reviewed the original Psi Warrior and Rune Knight against Tasha’s Cauldron of Everything, printed pp. 42–46. This is distinct from the revised 2024 Psi Warrior’s recovery, scaling and other feature rules.
 - Psi Warrior now describes its original bonus-action recovery, dice progression, distances and costs, differences between the short- and long-rest features, and Telekinesis’s turn rules. Rune Knight retains its complete six-rune rules and now explicitly displays rune totals at every milestone and the one-rune-per-object limit.
 - Added source-specific compendium preview coverage. No runtime, printed IDs or order, choice data, spell grants or other printings are changed. This text review adds two Tasha’s rows (16/30); candidate supplemental first pass is 52/233.
+
+## Thirty-ninth batch: Tasha’s Monk subclasses
+
+- Reviewed original Way of Mercy and Way of the Astral Self against Tasha’s Cauldron of Everything, printed pp. 49–51. Original ki costs, free riders and disease removal stay distinct from revised 2024 Mercy.
+- Mercy covers the masks, separate Flurry and feature costs, disease/condition choices, and the resurrection limits. Astral Self covers all four forms, activation and ending conditions, range, reactions, damage reduction and the three-attack rule.
+- No IDs, feature order, runtime or revised entries changed. Exact source/edition Forge compendium checks added. Supplemental candidate coverage 54/233 raw subclasses, including 18/30 Tasha’s.
