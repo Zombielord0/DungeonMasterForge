@@ -4153,6 +4153,37 @@ const { chromium } = require("playwright");
     assert.deepEqual(evoker.features.sort(),["Draconic Resilience","Evoker Spells","Elemental Affinity","Dragon Wings","Dragon Companion"].sort());
     assert.equal(evoker.source,"Evoker");assert.equal(evoker.resistance,true);assert.deepEqual(evoker.wings,[1,60]);assert.deepEqual(evoker.restored,[0,3]);
     assert.equal(evoker.free,true);assert.deepEqual(evoker.cast,["Fly",1,0]);
+    const specialistRules = await page.evaluate(() => {
+      const text = (ed, sub, level, key) => progressionRows(ed,"subclass","Artificer",sub)[level-1].find(([name])=>name===key)?.[1]||"";
+      return ["2014", "2024"].map(ed=>({
+        elixir:text(ed,"Alchemist",3,"Experimental Elixir"),
+        alchemy:text(ed,"Alchemist",5,"Alchemical Savant"),
+        restorative:text(ed,"Alchemist",9,"Restorative Reagents"),
+        mastery:text(ed,"Alchemist",15,"Chemical Mastery"),
+        cannon:text(ed,"Artillerist",3,"Eldritch Cannon"),
+        firearm:text(ed,"Artillerist",5,"Arcane Firearm"),
+        detonate:text(ed,"Artillerist",9,"Explosive Cannon"),
+        cover:text(ed,"Artillerist",15,"Fortified Position"),
+      }));
+    });
+    const [legacySpecialist, revisedSpecialist] = specialistRules;
+    assert.match(legacySpecialist.elixir,/incapacitated creature takes an action.*2d4.*Alter Self/s);
+    assert.match(revisedSpecialist.elixir,/bonus action.*5 feet.*2d8.*choose one of the first five/s);
+    assert.match(legacySpecialist.alchemy,/necrotic/);
+    assert.doesNotMatch(revisedSpecialist.alchemy,/necrotic/);
+    assert.match(legacySpecialist.restorative,/2d6.*temporary HP/);
+    assert.doesNotMatch(revisedSpecialist.restorative,/temporary HP/);
+    assert.match(legacySpecialist.mastery,/Greater Restoration and Heal/);
+    assert.match(revisedSpecialist.mastery,/2d8 force.*Bubbling Cauldron/);
+    assert.match(legacySpecialist.cannon,/ability scores as 10.*move it up to 15 feet by walking or climbing.*Force Ballista/s);
+    assert.match(revisedSpecialist.cannon,/legs or wheels.*15 feet before or after.*Protector/s);
+    assert.doesNotMatch(legacySpecialist.firearm,/martial ranged weapon/i);
+    assert.match(revisedSpecialist.firearm,/martial ranged weapon/i);
+    assert.match(legacySpecialist.detonate,/As an action.*3d8/);
+    assert.match(revisedSpecialist.detonate,/Protector.*takes damage.*reaction.*3d10/);
+    assert.match(legacySpecialist.cover,/half cover.*not with the same spell slot/);
+    assert.match(revisedSpecialist.cover,/half cover.*own slot/);
+
     const artRules = await page.evaluate(() => {
       const referenceText = (ed,kind,level,name,sub="") => progressionRows(ed,kind,"Artificer",sub)[level-1].find(([label])=>label===name)?.[1]||"";
       return {

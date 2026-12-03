@@ -102,6 +102,10 @@ for(const id of [...Object.keys(phbReviewed),...needsSource]){
   if(!builtin.some(row=>row.id===id))throw Error(`Stale printing key: ${id}`);
 }
 const supplementalReviewed={
+  "reference-tce-artificer-alchemist":{source:"tce",ed:"2014",pages:"14–15",previewTest:"explicit"},
+  "reference-tce-artificer-artillerist":{source:"tce",ed:"2014",pages:"17–18",previewTest:"explicit"},
+  "reference-efota-alchemist":{source:"efota",ed:"2024",pages:"supplied source PDF 20–21",previewTest:"explicit"},
+  "reference-efota-artillerist":{source:"efota",ed:"2024",pages:"supplied source PDF 23–25",previewTest:"explicit"},
   "reference-tce-artificer":{source:"tce",ed:"2014",pages:"9–14 + Tasha’s errata",externalTables:["Artificer spell list","Infusion options"],previewTest:"explicit"},
   "reference-efota-artificer":{source:"efota",ed:"2024",pages:"supplied source PDF 10–19",externalTables:["Artificer spell list","Magic Item Plans"],previewTest:"explicit"},
   "reference-efota-cartographer":{source:"efota",ed:"2024",pages:"supplied source PDF 26–28",previewTest:"explicit"},

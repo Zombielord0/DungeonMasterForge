@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-03-artificer-alchemist-artillerist", date:"2026-12-03", title:"Fuller Alchemist and Artillerist rules", go:"roster", items:[
+    "Compare what each edition’s elixirs do, how to use them, and when an Eldritch Cannon can detonate. Both editions now show the costs, ranges, and choices in the subclass preview."
+  ]},
   { id:"2026-12-03-artificer-printings", date:"2026-12-03", title:"Clearer Artificer and Cartographer rules", go:"roster", items:[
     "Compare how the two Artificer printings prepare spells and make magic items. The revised Cartographer preview explains what the maps do, where Portal Jump can take you, and who can use Find the Path."
   ]},

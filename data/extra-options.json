@@ -6292,7 +6292,7 @@
     "ed": "2014",
     "book": true,
     "src": "tce",
-    "desc": "2014 Artificer subclass from Tasha’s Cauldron of Everything, p. 14.",
+    "desc": "A legacy Alchemist brews volatile remedies and learns to get more out of healing or harmful spells cast through their kit. They can leave an elixir with an ally who might need it later.",
     "features": [
       {
         "l": 3,
@@ -6302,27 +6302,27 @@
       {
         "l": 3,
         "n": "Experimental Elixir",
-        "d": "Make a random elixir after a long rest or spend a slot to choose an effect."
+        "d": "Finish a long rest with Alchemist’s Supplies on you to make one elixir in an empty flask you touch. Make two at Artificer level 6 and three at level 15, using a separate flask and d6 roll for each. You can also spend one slot of level 1 or higher and an action to fill a touched empty flask with an elixir whose effect you choose. Either way, the elixir lasts until drunk or the end of your next long rest. Drinking it or giving it to an incapacitated creature takes an action.\nOn 1, heal 2d4 + your Intelligence modifier. On 2, walking speed rises 10 feet for 1 hour. On 3, gain +1 AC for 10 minutes. On 4, add a fresh d4 to each attack roll and save for 1 minute. On 5, gain a 10-foot fly speed for 10 minutes. On 6, the drinker chooses a change as with Alter Self, lasting 10 minutes."
       },
       {
         "l": 3,
         "n": "Tool Proficiency",
-        "d": "Gain alchemist’s supplies proficiency or another artisan’s tool proficiency if you already have it."
+        "d": "Gain proficiency with Alchemist’s Supplies. If you have it already, choose a different Artisan’s Tools proficiency."
       },
       {
         "l": 5,
         "n": "Alchemical Savant",
-        "d": "When casting with alchemist’s supplies, add Intelligence to a qualifying healing or damage roll."
+        "d": "Use Alchemist’s Supplies as your focus when casting a spell to add your Intelligence modifier (at least +1) to one healing roll or one roll of acid, fire, necrotic, or poison damage from that spell."
       },
       {
         "l": 9,
         "n": "Restorative Reagents",
-        "d": "Elixirs grant temporary HP and you can cast Lesser Restoration without slots a limited number of times."
+        "d": "When a creature drinks one of your experimental elixirs, it also gets 2d6 + your Intelligence modifier temporary HP (at least 1). You can cast Lesser Restoration using Alchemist’s Supplies as your focus without preparing it or spending a slot. You have uses equal to your Intelligence modifier (minimum one) and regain them all on a long rest."
       },
       {
         "l": 15,
         "n": "Chemical Mastery",
-        "d": "Resist acid and poison, gain poison immunity against the condition, and cast Heal and Greater Restoration once each per long rest."
+        "d": "You resist acid and poison damage and are immune to the poisoned condition. With Alchemist’s Supplies as your focus, you can cast Greater Restoration and Heal without a spell slot, preparation, or material components. Each spell has its own free use per long rest."
       }
     ],
     "page": 14,
@@ -6432,7 +6432,7 @@
     "ed": "2014",
     "book": true,
     "src": "tce",
-    "desc": "2014 Artificer subclass from Tasha’s Cauldron of Everything, p. 17.",
+    "desc": "A legacy Artillerist builds a magical cannon that can burn an area, push a target back, or shelter the party. A carved casting focus gives their own attack spells more punch.",
     "features": [
       {
         "l": 3,
@@ -6442,27 +6442,27 @@
       {
         "l": 3,
         "n": "Eldritch Cannon",
-        "d": "Build a Flamethrower, Force Ballista, or Protector cannon and activate it with a bonus action."
+        "d": "With Woodcarver’s Tools or Smith’s Tools, use an action to create a Small or Tiny cannon on an empty, level surface within 5 feet. A Small one occupies its space; a Tiny one fits in one hand. Choose its appearance, whether it has legs, and one of the three types below. After your first creation, finish a long rest or spend a spell slot to make another. Normally you can have only one and cannot create it while one exists.\nThis magical object has AC 18, HP equal to five times your Artificer level, and immunity to poison and psychic damage. For checks and saves, treat its ability scores as 10. Mending restores 2d6 HP. It disappears after an hour, at 0 HP, or when you dismiss it with an action. On your turn, activate it with a bonus action while within 60 feet. If it has legs, that same bonus action can move it up to 15 feet by walking or climbing to an empty space.\nFlamethrower: Pick a 15-foot cone adjacent to it. Creatures make a Dexterity save against your spell DC for 2d8 fire damage, halved on a success. Flammable objects not worn or carried catch fire. Force Ballista: Make a ranged spell attack from the cannon against one creature or object within 120 feet. A hit deals 2d8 force and can push a creature up to 5 feet away. Protector: The cannon and creatures you choose within 10 feet gain temporary HP equal to 1d8 plus your Intelligence modifier (minimum +1)."
       },
       {
         "l": 3,
         "n": "Tool Proficiency",
-        "d": "Gain woodcarver’s tools proficiency or another artisan’s tool proficiency if needed."
+        "d": "Gain proficiency with Woodcarver’s Tools or choose another Artisan’s Tools proficiency if you already have it."
       },
       {
         "l": 5,
         "n": "Arcane Firearm",
-        "d": "Carve a focus that adds a d8 to one damage roll of an artificer spell cast through it."
+        "d": "When you finish a long rest, use Woodcarver’s Tools to mark a rod, staff, or wand as your Artificer spellcasting focus. The markings remain until you mark a different item. When you cast an Artificer spell through it, roll a d8 and add the result to one damage roll of the spell."
       },
       {
         "l": 9,
         "n": "Explosive Cannon",
-        "d": "Your cannon deals more damage and can be detonated to deal force damage nearby."
+        "d": "Increase the cannon’s damage rolls by 1d8. As an action while within 60 feet, you can detonate and destroy it. Each creature within 20 feet of the cannon rolls a Dexterity save against your spell DC, taking 3d8 force damage on a failure or half on a success."
       },
       {
         "l": 15,
         "n": "Fortified Position",
-        "d": "Keep two cannons active and grant nearby allies half cover."
+        "d": "You and your allies have half cover within 10 feet of your cannon. You can have up to two cannons, choose their types independently, create both with the same action (not with the same spell slot), and activate both with one bonus action."
       }
     ],
     "page": 17,
@@ -11185,7 +11185,7 @@
     "ed": "2024",
     "book": true,
     "src": "efota",
-    "desc": "Mix magical elixirs that heal, fortify, or alter the drinker.",
+    "desc": "A revised Alchemist makes more elixirs as they level up and can get a dose to an ally quickly. They also learn to brew potions faster and make certain harmful spells hit harder.",
     "features": [
       {
         "l": 3,
@@ -11195,7 +11195,7 @@
       {
         "l": 3,
         "n": "Experimental Elixir",
-        "d": "Mix magical elixirs that heal, fortify, or alter the drinker."
+        "d": "With Alchemist’s Supplies in hand when you finish a long rest, make two elixirs and roll a d6 for each. This rises to three at Artificer level 5, four at 9, and five at 15. Each comes in its own vial. The vial vanishes when the elixir is consumed or poured out; unused elixirs and their vials vanish when you finish a long rest. As a bonus action, a creature can drink one or give it to another creature within 5 feet. To make an additional elixir, hold your supplies, take a Magic action, and spend a spell slot; you choose the result instead of rolling.\nOn 1, recover 2d8 + your Intelligence modifier HP (3d8 at Artificer level 9, 4d8 at 15). On 2, Speed rises 10 feet for 1 hour (15 feet at 9, 20 at 15). On 3, get +1 AC for 10 minutes (1 hour at 9, 8 hours at 15). On 4, add a fresh d4 to each attack roll and save for 1 minute (10 minutes at 9, 1 hour at 15). On 5, gain a 10-foot fly speed for 10 minutes (20 feet at 9, 30 at 15). On 6, you choose one of the first five effects."
       },
       {
         "l": 3,
@@ -11205,17 +11205,17 @@
       {
         "l": 5,
         "n": "Alchemical Savant",
-        "d": "When casting through alchemist’s supplies, improve an eligible healing or damage roll."
+        "d": "When you cast a spell using Alchemist’s Supplies as its focus, add your Intelligence modifier (at least +1) to one roll that heals or deals acid, fire, or poison damage."
       },
       {
         "l": 9,
         "n": "Restorative Reagents",
-        "d": "Boost elixirs with temporary hit points and gain additional restorative magic."
+        "d": "With Alchemist’s Supplies as your focus, you can cast Lesser Restoration without preparing it or spending a slot. You can do this a number of times equal to your Intelligence modifier (at least once). All uses return on a long rest."
       },
       {
         "l": 15,
         "n": "Chemical Mastery",
-        "d": "Gain advanced chemical defenses and more powerful magical effects."
+        "d": "Once on each of your turns, when one of your Artificer spells deals acid, fire, or poison damage to a target, you can deal another 2d8 force damage to that target. You resist acid and poison damage and are immune to the poisoned condition. With Alchemist’s Supplies as your focus, you can cast Tasha’s Bubbling Cauldron once per long rest without a slot, preparation, or material components."
       }
     ],
     "page": 12,
@@ -11303,7 +11303,7 @@
     "ed": "2024",
     "book": true,
     "src": "efota",
-    "desc": "Create a magical turret. Choose Flamethrower, Force Ballista, or Protector.",
+    "desc": "A revised Artillerist uses a magical cannon for offense or cover and can turn a ranged weapon into a casting focus. At higher levels, the cannon can shield allies more effectively or detonate in response to damage.",
     "features": [
       {
         "l": 3,
@@ -11313,7 +11313,7 @@
       {
         "l": 3,
         "n": "Eldritch Cannon",
-        "d": "Create a magical turret. Choose Flamethrower, Force Ballista, or Protector."
+        "d": "With Smith’s Tools or Woodcarver’s Tools, use a Magic action to create a Small or Tiny cannon on an empty, level surface within 5 feet. Decide how it looks and whether to carry it or give it legs or wheels. It vanishes at 0 HP or after an hour; you can dismiss it early with a Magic action. After creating one, finish a long rest or spend a spell slot to create another. Normally you can have only one and cannot create it while one exists.\nThe cannon is an object with AC 18, HP equal to five times your Artificer level, and immunity to poison and psychic damage. Mending restores 2d6 HP. While within 60 feet, use a bonus action to order one of these activations; you can also direct it to move up to 15 feet before or after the effect.\nFlamethrower: Creatures in a 15-foot cone make a Dexterity save against your spell DC for 2d8 fire damage, halved on a success. Flammable objects not worn or carried catch fire. Force Ballista: Make a ranged spell attack originating at the cannon against one creature or object within 120 feet. On a hit, deal 2d8 force and push a creature up to 5 feet away. Protector: The cannon and creatures you choose within 10 feet gain temporary HP equal to 1d8 plus your Intelligence modifier (minimum +1)."
       },
       {
         "l": 3,
@@ -11323,17 +11323,17 @@
       {
         "l": 5,
         "n": "Arcane Firearm",
-        "d": "Use a specialized focus to improve the damage of artificer spells."
+        "d": "When you finish a long rest, use Woodcarver’s Tools to mark a rod, staff, wand, or martial ranged weapon as your Artificer spellcasting focus. The markings remain until you mark a different item. When you cast an Artificer spell through it, add a d8 roll to one damage roll of the spell."
       },
       {
         "l": 9,
         "n": "Explosive Cannon",
-        "d": "Improve the cannon’s damage and detonate it when you need a burst of force."
+        "d": "Add 1d8 to the cannon’s damage rolls and to Protector’s temporary HP. When the cannon takes damage and you are within 60 feet, you can use your reaction to detonate and destroy it. Creatures within 20 feet of it make a Dexterity save against your spell DC, taking 3d10 force damage on a failure, half on a success."
       },
       {
         "l": 15,
         "n": "Fortified Position",
-        "d": "Use stronger battlefield defenses and operate two cannons."
+        "d": "You and your allies have half cover within 10 feet of your cannon. You can have at most two, make them with the same Magic action, and use one bonus action to order either the same effect or different effects from them. If making the first one cost a spell slot, the second also requires its own slot."
       }
     ],
     "page": 16,
