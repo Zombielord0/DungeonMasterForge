@@ -207,6 +207,20 @@ const server = http.createServer((req,res) => {
           assert.ok(printed.includes(feature),name+" original action "+edition);
         }
       }
+      for(const edition of ["2014","2024"]) {
+        if(edition==="2024") {
+          await page.click('label:has(input[name="bsEd"][value="2024"])');
+          await page.waitForFunction(() => document.querySelector("#bsCount").textContent.includes("2024 monsters"));
+        }
+        await page.selectOption("#bsBook","tob2");
+        await page.fill("#bsQ","spores are visible");
+        const fungus=page.locator("#bsList .sp-row").filter({has:page.getByText("Ophio Fungus",{exact:true})});
+        await fungus.locator(".sp-head").click();
+        const printed=await fungus.locator(".statblock").innerText();
+        assert.match(printed,/spores are visible/);
+        assert.match(printed,/Hypnotic Secretion/);
+        assert.match(printed,/Release Spores/);
+      }
       await page.goto(url+"#tracker");
       const bossIds=await page.evaluate(()=>{
         const c=blankCampaign("Printed boss rules");

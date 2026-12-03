@@ -74,3 +74,29 @@ test("all 408 Tome of Beasts 2023 printings gain source-matched original descrip
   const protectedRows=[{...rime,src:"tob"},{...rime,ed:"2014"},{...rime,src:"bfrd"},{...rime,recoveryId:"approved"},{...rime,ref:true},{...rime,hp:0}];
   assert.deepEqual(describe(protectedRows),protectedRows);
 });
+
+test("Tome of Beasts 2 descriptions cover ten creature families without changing rules",()=>{
+  const manifest=JSON.parse(readFileSync(new URL("../data/tome-of-beasts-2-descriptions.json",import.meta.url),"utf8"));
+  const output=describe(rows);
+  const eligible=rows.filter(r=>r.src==="tob2");
+  const changed=output.filter((r,i)=>r.src==="tob2"&&r!==rows[i]);
+  assert.equal(eligible.length,383);
+  assert.equal(changed.length,200);
+  assert.deepEqual(changed.map(x=>x.n).sort(),Object.keys(manifest).sort());
+  const families={construct:29,dragon:20,plant:19,elemental:13,celestial:13,ooze:12,giant:10,beast:40,humanoid:22,fiend:22};
+  for(const [kind,count] of Object.entries(families)) assert.equal(changed.filter(x=>x.type===kind).length,count);
+  assert.equal(new Set(changed.map(r=>r.desc)).size,changed.length);
+  assert.equal(new Set(changed.map(r=>manifest[r.n][5])).size,changed.length);
+  for(const [i,row] of output.entries()) {
+    if(row.src!=="tob2"||row===rows[i])continue;
+    const {desc,...other}=row;
+    assert.deepEqual(other,rows[i],row.n);
+    assert.match(manifest[row.n][5],/^tob2_/);
+    assert.ok(desc.length>100,row.n);
+  }
+  const tar=eligible.find(x=>x.n==="Tar Ooze");
+  const protectedRows=[{...tar,src:"tob"},{...tar,src:"tob-2023"},{...tar,ed:"2014"},
+    {...tar,page:21},{...tar,ref:true},{...tar,hb:true},{...tar,hp:0},
+    {...tar,desc:"Existing description"}, {...tar,traits:[],actions:[],bonus:[],reacts:[],legend:[]}];
+  assert.deepEqual(describe(protectedRows),protectedRows);
+});

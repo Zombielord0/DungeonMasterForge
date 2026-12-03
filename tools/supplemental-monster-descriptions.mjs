@@ -14,8 +14,11 @@ const tob=JSON.parse(readFileSync(new URL("../data/tome-of-beasts-2016-descripti
 // for an identically named monster in the 2023 catalog or vice versa.
 // https://github.com/open5e/open5e-api/tree/7d21c969d9290259a04ab678addc6c758f4ffa03/data/v2/kobold-press/tob-2023
 const tob2023=JSON.parse(readFileSync(new URL("../data/tome-of-beasts-2023-descriptions.json",import.meta.url),"utf8"));
+// The 2020 volume is distinct from both printings of Tome of Beasts 1.
+// https://github.com/open5e/open5e-api/tree/7d21c969d9290259a04ab678addc6c758f4ffa03/data/v2/kobold-press/tob2
+const tob2=JSON.parse(readFileSync(new URL("../data/tome-of-beasts-2-descriptions.json",import.meta.url),"utf8"));
 const bfrd=JSON.parse(readFileSync(new URL("../data/black-flag-monster-descriptions.json",import.meta.url),"utf8"));
-const receipts={bfrd,tob,"tob-2023":tob2023};
+const receipts={bfrd,tob,"tob-2023":tob2023,tob2};
 export function describeSupplementalMonsters(rows) {
   return rows.map(row=>{
     if (!Object.hasOwn(receipts,row.src) || row.ed || row.page!=null || row.desc?.trim() ||
