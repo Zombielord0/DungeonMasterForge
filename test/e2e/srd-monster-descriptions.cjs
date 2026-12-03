@@ -251,7 +251,11 @@ const server = http.createServer((req,res) => {
         for(const [name,lore,feature] of [
           ["Armory Golem","rack begins to move","Crossbow Barrage"],
           ["Kitsune","foxlike stranger","Shapechanger"],
-          ["Hound of Tindalos","sharp corner","Entrance by Corners"]
+          ["Hound of Tindalos","sharp corner","Entrance by Corners"],
+          ["Crimson Mist","red patch of fog","Sanguine Feast"],
+          ["Greater Rakshasa","ordinary spells","Harrowing Visions"],
+          ["Centaur Chieftain","pike opens","Rearing Strike"],
+          ["Ramag Portal Master","gate that closes","Gate Seal"]
         ]) {
           await page.fill("#bsQ",lore);
           const entry=page.locator("#bsList .sp-row").filter({has:page.getByText(name,{exact:true})});

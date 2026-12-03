@@ -102,15 +102,16 @@ test("Tome of Beasts 2 descriptions cover all 383 retained shared printings with
   assert.deepEqual(describe(protectedRows),protectedRows);
 });
 
-test("Creature Codex descriptions cover ten families in source-matched shared printings",()=>{
+test("Creature Codex descriptions cover all 356 retained printings in source-matched shared printings",()=>{
   const manifest=JSON.parse(readFileSync(new URL("../data/creature-codex-descriptions.json",import.meta.url),"utf8"));
   const output=describe(rows);
   const eligible=rows.filter(row=>row.src==="ccdx");
   const changed=output.filter((row,i)=>row.src==="ccdx"&&row!==rows[i]);
   assert.equal(eligible.length,356);
-  assert.equal(changed.length,186);
+  assert.equal(changed.length,356);
+  assert.deepEqual(changed.map(x=>x.n).sort(),eligible.map(x=>x.n).sort());
   assert.deepEqual(changed.map(x=>x.n).sort(),Object.keys(manifest).sort());
-  for(const [kind,count] of Object.entries({beast:21,dragon:23,giant:11,ooze:11,celestial:20,elemental:11,fey:17,plant:13,construct:35,aberration:24})) {
+  for(const [kind,count] of Object.entries({beast:21,dragon:23,giant:11,ooze:11,celestial:20,elemental:11,fey:17,plant:13,construct:35,aberration:24,humanoid:56,monstrosity:46,undead:44,fiend:24})) {
     assert.equal(changed.filter(x=>x.type===kind).length,count);
   }
   assert.equal(new Set(changed.map(r=>r.desc)).size,changed.length);

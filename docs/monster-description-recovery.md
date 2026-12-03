@@ -143,3 +143,7 @@ Added 66 original descriptions for 21 beasts, 23 dragons, 11 giants and 11 oozes
 ### Creature Codex: six further families
 
 Added 120 exact original descriptions: 35 constructs, 24 aberrations, 20 celestials, 17 fey, 13 plants and 11 elementals. Existing stats, mechanics, source identity and save compatibility are unchanged. This completes ten families and reaches 186/356 retained shared printings in each rules edition, or 2,931/4,497 description rows overall. The remaining 170 are 56 humanoids, 46 monstrosities, 44 undead and 24 fiends. The secondary fixture supports identification and named mechanics; it is not evidence all rules have been compared to publisher errata.
+
+### Creature Codex closeout
+
+Added the last 170 original descriptions to retained printings (56 humanoids, 46 monstrosities, 44 undead and 24 fiends). Creature Codex now has 356 of 356 retained printings with descriptions in both rules editions, or 3,271/4,497 described rows overall. Catalog identity and all existing stats and rules remain unchanged. Keep the publisher-errata and source-mechanics review separate from the description milestone.

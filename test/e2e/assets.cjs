@@ -135,11 +135,12 @@ const server = http.createServer((req, res) => {
       /spores are visible/.test(actual.find(r=>r.src==="tob2"&&r.n==="Ophio Fungus")?.desc||"") &&
       /greeting in every shape/.test(actual.find(r=>r.src==="tob2"&&r.n==="Huli Jing")?.desc||""));
     const codex = rs => rs.filter(r=>r.src==="ccdx").map(({desc,...r})=>r);
-    check("186 Creature Codex descriptions retain all 356 shared printing identities and stat blocks",
+    check("all 356 Creature Codex descriptions retain shared printing identities and stat blocks",
       JSON.stringify(codex(actual))===JSON.stringify(codex(original)) &&
-      actual.filter(r=>r.src==="ccdx"&&r.desc?.trim()).length===186 &&
+      actual.filter(r=>r.src==="ccdx"&&r.desc?.trim()).length===356 &&
       /A cocoon in a crypt/.test(actual.find(r=>r.src==="ccdx"&&r.n==="Crypt Spider")?.desc||"") &&
-      /A sharp corner/.test(actual.find(r=>r.src==="ccdx"&&r.n==="Hound of Tindalos")?.desc||""));
+      /A sharp corner/.test(actual.find(r=>r.src==="ccdx"&&r.n==="Hound of Tindalos")?.desc||"") &&
+      /A red patch of fog/.test(actual.find(r=>r.src==="ccdx"&&r.n==="Crimson Mist")?.desc||""));
 
   }
   const SRC = path.join(__dirname, "..", "..", "src");
