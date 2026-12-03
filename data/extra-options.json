@@ -6226,12 +6226,12 @@
       {
         "l": 1,
         "n": "Spellcasting",
-        "d": "Intelligence is your spellcasting ability (DC 8 + proficiency + INT; spell attack proficiency + INT). Have proficient Thieves' Tools or Artisan's Tools in hand as the required focus for every Artificer spell; from level 2 an infused item also works. Know two Artificer cantrips at level 1, three at 10, four at 14; replace one known cantrip when gaining an Artificer level. Prepare Artificer spells of levels for which you have slots: half Artificer level rounded down + INT modifier, minimum one. Change prepared list after Long Rest, with at least one minute per spell level for each spell in the new list. Slots follow Artificer class progression and recover on Long Rest; ritual-cast prepared Artificer spells with the ritual tag. Multiclass slots use half Artificer level rounded up."
+        "d": "Choose two Artificer cantrips at level 1 and one more at levels 10 and 14. You can trade one for another Artificer cantrip whenever you gain an Artificer level.\nPrepare spells from the Artificer list at levels you can cast. The total is your Intelligence modifier plus half your Artificer level (round the level contribution down), with a minimum of one spell. You can change the list after a long rest; spend at least 1 minute per spell level for each spell on the new list. Casting does not remove a prepared spell. Recover expended slots on a long rest. You can cast a prepared Artificer ritual as a ritual, including Purify Food and Drink under the errata.\nCasting an Artificer spell requires you to hold Thieves’ Tools or Artisan’s Tools you are proficient with, even if the spell normally has no material component. From level 2, an item bearing one of your infusions also works. Intelligence determines your spell save DC (8 + proficiency bonus + Intelligence modifier) and your spell attack bonus (proficiency bonus + Intelligence modifier).\nMulticlassing: Intelligence 13 is required to enter or leave this class. If it isn’t your first class, gain training with light and medium armor and shields, plus proficiency with Thieves’ Tools and Tinker’s Tools. For multiclass slots, count half your Artificer levels, rounded up."
       },
       {
         "l": 2,
         "n": "Infuse Item",
-        "d": "Learn four infusions at level 2, six at 6, eight at 10, ten at 14, twelve at 18. Replace one known infusion on gaining an Artificer level. At end of Long Rest touch eligible nonmagical objects, one infusion per object and one object per known infusion (each selected Replicate Magic Item variant counts separately). Active maximum is two at 2, three at 6, four at 10, five at 14, six at 18. Exceeding cap ends oldest first; forgetting infusion ends it immediately. Effects otherwise persist indefinitely or until INT modifier days after death (minimum 1). Container contents appear safely when infusion ends. May immediately attune to an infused item that requires it."
+        "d": "Learn four infusions at Artificer level 2, then bring the total to six at 6, eight at 10, ten at 14, and twelve at 18. You can replace one known infusion whenever you gain an Artificer level. Use the original Tasha’s infusion options (pp. 20–23) to check an infusion’s requirements and eligible item.\nAt the end of a long rest, touch an eligible nonmagical item to infuse it. You can infuse more than one this way, but each object holds one infusion and each known infusion can be on only one object at a time. The active limit is two at level 2, three at 6, four at 10, five at 14, and six at 18. If you go over the limit, the oldest infusion ends first. You can attune immediately when you infuse a qualifying item; normal attunement applies later.\nAn infusion stays until it is displaced by the limit, you forget it, or your Intelligence modifier in days passes after your death (at least one day). If the infused item was a container, its contents appear safely in or around its space when the infusion ends."
       },
       {
         "l": 3,
@@ -9451,7 +9451,7 @@
       {
         "l": 1,
         "n": "Spellcasting",
-        "d": "Intelligence determines spell DC (8 + proficiency + INT) and attack bonus (proficiency + INT). Must hold Thieves' Tools, Tinker's Tools or proficient Artisan's Tools as focus for all Artificer spells; a replicated wand or weapon qualifies from level 2. Learn two Artificer cantrips at 1, three at 10, four at 14; change one after Long Rest. Prepared spell limits at levels 1–20: 2,3,4,5,6,6,7,7,9,9,10,10,11,11,12,12,14,14,15,15. Select spells of eligible slot levels; replace prepared choices on Long Rest; always-prepared grants do not count against limit. Slots use Artificer progression; recover on Long Rest; multiclass count half Artificer levels rounded up."
+        "d": "Choose two Artificer cantrips at level 1 and one more at levels 10 and 14. After each long rest, you may replace one cantrip learned from Spellcasting. Mending comes separately from Tinker’s Magic.\nStart with two prepared level 1 Artificer spells. Your prepared spell limits at Artificer levels 1–20 are 2, 3, 4, 5, 6, 6, 7, 7, 9, 9, 10, 10, 11, 11, 12, 12, 14, 14, 15, 15. When the limit rises, add eligible spells to reach it. On a long rest, regain all expended spell slots and replace any prepared choices with Artificer spells for which you have slots. Always-prepared Artificer spells are extra and do not use those choices.\nHold Thieves’ Tools, Tinker’s Tools, or another type of Artisan’s Tools you are proficient with to cast an Artificer spell, even if it normally lacks a material component. A wand or weapon you create with Replicate Magic Item can be your focus in place of artisan’s tools. Your Intelligence modifier contributes to spell save DC (8 + proficiency bonus + modifier) and spell attack bonus (proficiency bonus + modifier).\nOn entering the class through multiclassing, gain its Hit Point Die, Tinker’s Tools proficiency, one skill from the Artificer list, light and medium armor and shield training, and its level 1 features. For multiclass slots, count half your Artificer levels, rounded up."
       },
       {
         "l": 1,
@@ -9461,7 +9461,7 @@
       {
         "l": 2,
         "n": "Replicate Magic Item",
-        "d": "Learn four plans at 2, five at 6, six at 10, seven at 14, eight at 18; learn from eligible level 2/6/10/14 tables and replace one on gaining Artificer level. Generic plans: at 2 any noncursed Common item excluding potions/scrolls; at 10 any noncursed Uncommon Wondrous Item; at 14 any noncursed Rare Wondrous Item. Each distinct generic item is a separate plan. With Tinker's Tools at end of Long Rest create distinct items based on known plans; maximum creations and simultaneous items 2 at 2, 3 at 6, 4 at 10, 5 at 14, 6 at 18. Excess ends oldest. May immediately attune upon creation. Items vanish 1d4 days after your death or immediately if plan replaced; container contents appear safely. Replicated wands/weapons serve as Artificer focus. Permanent crafted items are not replicas."
+        "d": "Choose four eligible plans at Artificer level 2. Increase the total to five at level 6, six at 10, seven at 14, and eight at 18. Each time you gain an Artificer level, you may replace one known plan. Choose from the sourcebook’s level 2, 6, 10, and 14 plan tables as you qualify; those tables are separate from this summary. Generic options include a noncursed Common item other than potions and scrolls at 2, a noncursed Uncommon wondrous item at 10, and a noncursed Rare wondrous item at 14. Each selected generic item is a separate plan.\nFinish a long rest with Tinker’s Tools in hand to create items from different known plans. Your creation limit per long rest and the number you can have at once both start at two, rise to three at Artificer level 6, four at 10, five at 14, and six at 18. The oldest item disappears before an excess one appears. You may attune at creation if needed, or attune normally afterward.\nA replica otherwise works like the original. It vanishes after 1d4 days when you die, or immediately if you replace its plan. A vanishing container releases its contents safely. A wand or weapon made with this feature can be your Artificer focus. Items crafted through ordinary crafting do not count as replicas."
       },
       {
         "l": 6,
@@ -11407,42 +11407,42 @@
     "ed": "2024",
     "book": true,
     "src": "efota",
-    "desc": "Gain calligrapher and cartographer training and halve the time needed to scribe a spell scroll.",
+    "desc": "A Cartographer makes maps that keep a party oriented even when it splits up. Their tools can reveal threats, open short cuts between allies, and eventually give a map holder a way out of a deadly situation.",
     "features": [
       {
         "l": 3,
         "n": "Adventurer's Atlas",
-        "d": "Distribute magic maps that improve initiative, share locations, and let holders target each other with eligible spells."
+        "d": "When you finish a long rest holding Cartographer’s Tools, you can touch at least two creatures, including yourself if you want. The maximum number is 1 + your Intelligence modifier, but never fewer than two. Each creature gets a map only it can read; the maps track the relative positions of their holders and disappear on your death or when you make a new set.\nWhile carrying the map, a holder adds 1d4 to initiative and knows where the other holders on the same plane are. When an effect requires a visible target, it can target another holder in range despite lack of sight or cover."
       },
       {
         "l": 3,
         "n": "Cartographer Spells",
-        "d": "Always prepare a growing selection of navigation, detection, and support spells."
+        "d": "These spells are always prepared at the indicated Artificer levels and do not count against your prepared spell limit.\nLevel 3: Faerie Fire, Guiding Bolt, Healing Word.\nLevel 5: Locate Object, Mind Spike.\nLevel 9: Call Lightning, Clairvoyance.\nLevel 13: Banishment, Locate Creature.\nLevel 17: Scrying, Teleportation Circle."
       },
       {
         "l": 3,
         "n": "Mapping Magic",
-        "d": "Cast Faerie Fire without spending a slot a limited number of times and trade movement for short teleports."
+        "d": "Cast Faerie Fire without a spell slot a number of times equal to your Intelligence modifier, minimum once. Finish a long rest to regain all uses.\nOn your turn you can spend movement equal to half your Speed, rounded down, to teleport to an unoccupied space you can see. It must be within 10 feet of you, or within 5 feet of one of your atlas’s map holders who is within 30 feet of you. You can’t use this teleport at Speed 0."
       },
       {
         "l": 3,
         "n": "Tools of the Trade",
-        "d": "Gain calligrapher and cartographer training and halve the time needed to scribe a spell scroll."
+        "d": "Gain proficiency with Calligrapher’s Supplies and Cartographer’s Tools. For each of those proficiencies you already have, choose a different Artisan’s Tools proficiency. Scribing a spell scroll takes half the normal time."
       },
       {
         "l": 5,
         "n": "Guided Precision",
-        "d": "Add Intelligence to eligible damage and maintain concentration on Faerie Fire even when damaged."
+        "d": "Once per turn, add your Intelligence modifier to one damage roll for a spell you cast from your Cartographer Spells list or for an attack roll that hits a creature affected by your Faerie Fire. Damage can’t break your concentration on Faerie Fire."
       },
       {
         "l": 9,
         "n": "Ingenious Movement",
-        "d": "When you use Flash of Genius, teleport yourself or a willing creature up to 30 feet."
+        "d": "When you use Flash of Genius, you or a willing creature you see within 30 feet can teleport up to 30 feet as part of the same reaction. Choose a visible, unoccupied destination."
       },
       {
         "l": 15,
         "n": "Superior Atlas",
-        "d": "A map can save a holder from dropping to 0 hit points and teleport them to another holder. Map holders can also cast Find the Path."
+        "d": "Safe Haven: If a map holder would drop to 0 HP but not die outright, they can destroy their map. Their HP becomes twice your Artificer level, and they teleport to an unoccupied space within 5 feet of you or another map holder they choose.\nUnerring Path: If you carry one of your own atlas maps, you can cast Find the Path without a slot, preparation, or components. You can do this once per long rest."
       }
     ],
     "page": 20,

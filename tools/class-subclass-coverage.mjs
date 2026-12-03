@@ -101,21 +101,36 @@ for(const [ed,groups] of Object.entries(subclasses)){
 for(const id of [...Object.keys(phbReviewed),...needsSource]){
   if(!builtin.some(row=>row.id===id))throw Error(`Stale printing key: ${id}`);
 }
+const supplementalReviewed={
+  "reference-tce-artificer":{source:"tce",ed:"2014",pages:"9–14 + Tasha’s errata",externalTables:["Artificer spell list","Infusion options"],previewTest:"explicit"},
+  "reference-efota-artificer":{source:"efota",ed:"2024",pages:"supplied source PDF 10–19",externalTables:["Artificer spell list","Magic Item Plans"],previewTest:"explicit"},
+  "reference-efota-cartographer":{source:"efota",ed:"2024",pages:"supplied source PDF 26–28",previewTest:"explicit"},
+};
 const supplemental=JSON.parse(read("../data/extra-options.json"))
   .filter(x=>x.kind==="class"||x.kind==="subclass")
-  .map(({id,ed,kind,src,cls,name,desc,features,featureSourceReview})=>({
-    id,ed,kind,...(cls?{cls}:{}),name,source:src,
-    text:textState(kind==="class"?(bookOverviews[`${ed}|${src}|${id}`]||desc):desc,(features||[]).map(f=>f.d)),
-    rulesReview:"not_reviewed_in_this_pass",
-    ...(featureSourceReview?{priorSourceReview:featureSourceReview}:{}),
-    previewTest:"not_tracked",runtimeVerification:"not_assessed"
-  }));
+  .map(({id,ed,kind,src,cls,name,desc,features,featureSourceReview})=>{
+    const reviewed=supplementalReviewed[id];
+    if(reviewed && (reviewed.source!==src || reviewed.ed!==ed))throw Error(`Wrong supplemental printing: ${id}`);
+    return {
+      id,ed,kind,...(cls?{cls}:{}),name,source:src,
+      text:textState(kind==="class"?(bookOverviews[`${ed}|${src}|${id}`]||desc):desc,(features||[]).map(f=>f.d)),
+      rulesReview:reviewed?"first_text_pass":"not_reviewed_in_this_pass",
+      ...(reviewed?{pages:reviewed.pages}:{}),
+      ...(reviewed?.externalTables?{externalTables:reviewed.externalTables}:{}),
+      ...(featureSourceReview?{priorSourceReview:featureSourceReview}:{}),
+      previewTest:reviewed?.previewTest??"not_tracked",runtimeVerification:"not_assessed"
+    };
+  });
+for(const id of Object.keys(supplementalReviewed)){
+  if(!supplemental.some(row=>row.id===id))throw Error(`Stale supplemental printing key: ${id}`);
+}
 const groupsBy=(rows,key)=>Object.fromEntries(
   [...new Set(rows.map(key))].sort().map(k=>[k,rows.filter(row=>key(row)===k).length])
 );
 const summary={
   builtInByEditionAndKind:groupsBy(builtin,x=>`${x.ed} ${x.kind}`),
   builtInTextReview:groupsBy(builtin,x=>`${x.kind}: ${x.rulesReview}`),
+  supplementalTextReview:groupsBy(supplemental,x=>`${x.kind}: ${x.rulesReview}`),
   rawSupplementalByKind:groupsBy(supplemental,x=>x.kind),
   rawSupplementalBySource:groupsBy(supplemental,x=>x.source??"unspecified"),
 };

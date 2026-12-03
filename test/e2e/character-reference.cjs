@@ -4153,6 +4153,30 @@ const { chromium } = require("playwright");
     assert.deepEqual(evoker.features.sort(),["Draconic Resilience","Evoker Spells","Elemental Affinity","Dragon Wings","Dragon Companion"].sort());
     assert.equal(evoker.source,"Evoker");assert.equal(evoker.resistance,true);assert.deepEqual(evoker.wings,[1,60]);assert.deepEqual(evoker.restored,[0,3]);
     assert.equal(evoker.free,true);assert.deepEqual(evoker.cast,["Fly",1,0]);
+    const artRules = await page.evaluate(() => {
+      const referenceText = (ed,kind,level,name,sub="") => progressionRows(ed,kind,"Artificer",sub)[level-1].find(([label])=>label===name)?.[1]||"";
+      return {
+        legacyCast: referenceText("2014","class",1,"Spellcasting"),
+        legacyInfuse: referenceText("2014","class",2,"Infuse Item"),
+        revisedCast: referenceText("2024","class",1,"Spellcasting"),
+        revisedReplicate: referenceText("2024","class",2,"Replicate Magic Item"),
+        atlas: referenceText("2024","subclass",3,"Adventurer's Atlas","Cartographer"),
+        mapping: referenceText("2024","subclass",3,"Mapping Magic","Cartographer"),
+        spells: referenceText("2024","subclass",3,"Cartographer Spells","Cartographer"),
+        superior: referenceText("2024","subclass",15,"Superior Atlas","Cartographer"),
+      };
+    });
+    assert.match(artRules.legacyCast,/rounded up/);
+    assert.match(artRules.legacyCast,/Purify Food and Drink/);
+    assert.match(artRules.legacyInfuse,/Tasha’s infusion options/);
+    assert.doesNotMatch(artRules.legacyInfuse,/1d4 days/);
+    assert.match(artRules.revisedCast,/Start with two prepared/);
+    assert.match(artRules.revisedReplicate,/noncursed Rare wondrous item/);
+    assert.match(artRules.revisedReplicate,/1d4 days/);
+    assert.match(artRules.atlas,/1d4 to initiative.*same plane.*despite lack of sight or cover/s);
+    assert.match(artRules.mapping,/half your Speed.*within 30 feet.*Speed 0/s);
+    assert.match(artRules.spells,/Faerie Fire.*Scrying, Teleportation Circle/s);
+    assert.match(artRules.superior,/twice your Artificer level.*If you carry one of your own atlas maps, you can cast Find the Path/s);
     const revised = await page.evaluate(() => {
       const c = pcEnsure(generateCharacter({ seed: "EBERRON", ed: "2024", cls: "Artificer",
         race: "Warforged", bg: "House Lyrandar Heir", subclass: "Armorer", level: 5 }));

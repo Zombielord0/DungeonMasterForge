@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-03-artificer-printings", date:"2026-12-03", title:"Clearer Artificer and Cartographer rules", go:"roster", items:[
+    "Compare how the two Artificer printings prepare spells and make magic items. The revised Cartographer preview explains what the maps do, where Portal Jump can take you, and who can use Find the Path."
+  ]},
   { id:"2026-12-03-original-caster-subclasses", date:"2026-12-03", title:"More detail for the original magic subclasses", go:"roster", items:[
     "The 2014 Wild Magic, Archfey, Great Old One, and Wizard school previews now explain more of their timing, spell choices, and limits. Both original Warlock patrons show all five spell tiers."
   ]},
