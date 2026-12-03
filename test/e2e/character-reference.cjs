@@ -204,6 +204,18 @@ const { chromium } = require("playwright");
       [11, /Stride of the Elements.*Fly Speed.*Swim Speed.*equal your Speed/s],
       [17, /Elemental Epitome.*Resistance.*turn.s start.*Step of the Wind.*20 feet.*within 5 feet.*once per creature per turn.*strike.s damage type/s],
     ]);
+    await coreReference("2024", "Ranger", "Fey Wanderer", [
+      [3, /Dreadful Strikes.*given target.*once per turn.*Fey Wanderer Spells.*Summon Fey.*Mislead.*Otherworldly Glamour.*minimum \+1.*Persuasion/s],
+      [7, /Beguiling Twist.*120 feet.*Reaction.*another visible creature within 120 feet.*spell save DC.*1 minute.*save again/s],
+      [11, /Fey Reinforcements.*no Material component.*once per Long Rest.*fixed 1-minute duration/s],
+      [15, /Misty Wanderer.*at least once.*any casting.*willing creature.*vacant space.*within 5 feet/s],
+    ]);
+    await coreReference("2024", "Ranger", "Gloom Stalker", [
+      [3, /Dread Ambusher.*first turn of each fight.*2d6 Psychic.*minimum one.*Gloom Stalker Spells.*Rope Trick.*Seeming.*Umbral Sight.*entirely in Darkness/s],
+      [7, /Iron Mind.*Wisdom save proficiency.*Intelligence or Charisma/s],
+      [11, /Stalker.s Flurry.*2d8 Psychic.*Sudden Strike.*5 feet.*Mass Fear.*every creature within 10 feet.*your next turn starts/s],
+      [15, /Shadowy Dodge.*Disadvantage.*After a hit or miss.*30 feet.*no lighting restriction/s],
+    ]);
     await coreReference("2014", "Fighter", "Champion", [
       [1, /Fighting Style.*Archery.*Protection.*while holding a shield/],
       [7, /Remarkable Athlete.*rounded up.*running long jump/],

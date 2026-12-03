@@ -212,3 +212,5 @@ Existing hourly DMForge regression monitoring/autofix is a coordinating worker, 
 - The first text review covers all four revised Fighter subclasses in the unpublished batch. Eldritch Knight shows complete spell progression; Psi Warrior covers every die tier. Documented the existing War Magic sheet timing discrepancy separately.
 
 - The first text review covers all four revised Monk subclasses in the unpublished candidate. Mercy, Shadow and Elements now specify their costs, timing and exceptions. Runtime reminders are separately tracked.
+
+- The first text review covers all four revised Ranger subclasses in the local candidate, including the Fey Wanderer and Gloom Stalker spell tiers and teleport restrictions. The existing Iron Mind proficiency substitution remains a separate sheet behavior gap.

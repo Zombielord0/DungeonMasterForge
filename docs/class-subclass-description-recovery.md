@@ -232,3 +232,10 @@ Audit base-class rows that still fall back to short, generic text; prioritize Cl
 - Mercy distinguishes the cost of Flurry from the additional cost of healing and lists all revivification conditions. Shadow separates its movable Darkness from normal Darkvision and lists the light, destination and ending rules. Elements covers the turn-start trigger, forced movement, burst radius and per-creature damage limit.
 - Text only. The shared Elemental Attunement sheet metadata still says Bonus Action rather than start of turn. Cloak of Shadows’ current reminder and the Mercy Flurry reminder are abbreviated and do not model all of their revised effects. Treat these as separate runtime gaps.
 - All four revised Monk subclasses now have a first text review. Unpublished totals: 73 of 88 built-in subclass rows (33 of 48 revised) and 50 of 233 supplemental rows.
+
+## Thirty-second batch: remaining 2024 Ranger subclasses
+
+- Source: licensed 2024 Player’s Handbook entries for [Fey Wanderer](https://roll20.net/compendium/dnd5e/Subclasses:Fey%20Wanderer?expansion=32231) and [Gloom Stalker](https://roll20.net/compendium/dnd5e/Subclasses:Gloom%20Stalker?expansion=32231). Original Tasha’s Fey Wanderer and original Xanathar’s Gloom Stalker remain distinct and unmodified.
+- Fey Wanderer covers per-target weapon hits, all five spell tiers, the two visible targets for Beguiling Twist, and separate component, slot and Concentration rules for Summon Fey. Gloom Stalker covers opening speed, Dreadful Strike uses, both Stalker’s Flurry options, and Shadowy Dodge’s actual destination rule.
+- Existing revised spell grants already match the printed spell tiers. The revised Gloom Stalker’s sheet still grants Wisdom proficiency unconditionally rather than modeling Iron Mind’s substitution when already proficient; track this separately. No runtime changes in this text pass.
+- All four revised Ranger subclasses have a first text review. Candidate coverage is 75/88 built-in subclass rows (35/48 revised), plus 50/233 supplemental rows already reviewed in their own right.

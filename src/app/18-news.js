@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-03-revised-ranger-subclasses", date:"2026-12-03", title:"Fuller 2024 Fey Wanderer and Gloom Stalker rules", go:"roster", items:[
+    "Both previews list every subclass spell. Fey Wanderer explains who can travel with Misty Step, and Gloom Stalker clarifies where Shadowy Dodge can land."
+  ]},
   { id:"2026-12-03-revised-monk-subclasses", date:"2026-12-03", title:"Clearer rules for 2024 Monk traditions", go:"roster", items:[
     "Mercy lists which conditions it can remove. Shadow clarifies how its darkness moves, and Elements explains its damage and movement choices."
   ]},
