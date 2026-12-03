@@ -89,7 +89,11 @@ test("black, blue, green and white dragons retain distinct rules and verified la
 test("book summaries preserve the exact printing, existing rules and reference-only status", () => {
   const described = describeBookMonsters(result);
   const bookRows = described["2024"].filter((x,i) => x !== result["2024"][i]);
-  assert.deepEqual(bookRows.map(x=>x.n).sort(),["Barlgura", "Carrion Crawler", "Death Tyrant", "Displacer Beast", "Kuo-toa", "Nothic", "Umber Hulk", "Arch-hag", "Arcanaloth", "Banshee", "Beholder", "Blob of Annihilation"].sort());
+  assert.deepEqual(bookRows.map(x=>`${x.src}:${x.n}`).sort(),[
+    ...["Barlgura", "Carrion Crawler", "Death Tyrant", "Displacer Beast", "Kuo-toa", "Nothic", "Umber Hulk",
+      "Arch-hag", "Arcanaloth", "Banshee", "Beholder", "Blob of Annihilation", "Dracolich", "Larva"].map(n=>`mm-2025:${n}`),
+    "rthw:Ebonbane", "rthw:Harkon Lukas", "wthc:Swarm of Corrupted Rats",
+  ].sort());
   for(const {desc,...row} of bookRows) {
     assert.ok(desc);
     assert.deepEqual(row,result["2024"].find(x=>x.n===row.n&&x.src===row.src&&x.page===row.page));

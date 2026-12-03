@@ -41,7 +41,7 @@ const { chromium } = require("playwright");
     await page.keyboard.press("Escape");
     assert.equal(await dialog.isVisible(), false);
     await page.selectOption("#pcClass", "Ranger");
-    assert.match(await rows.nth(19).textContent(), /Hunter’s Mark uses a d10/);
+    assert.match(await rows.nth(19).textContent(), /Foe Slayer.*d10 instead of a d6 for Hunter’s Mark damage/);
     await dialog.getByRole("button", { name: "Close" }).click();
     await page.locator('label.opt:has(input[name="pcEd"][value="2014"])').click();
     await page.selectOption("#pcClass", "Fighter");

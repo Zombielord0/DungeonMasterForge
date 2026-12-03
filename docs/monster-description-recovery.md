@@ -38,7 +38,26 @@ The four batches together raise description coverage to **313 of 4,497** edition
 
 Original descriptions cover the remaining **50 fiend and 37 undead** SRD rows, including contrasting legacy and revised printings such as Succubus/Incubus versus the separate Succubus and Incubus. The newly classified revised fiends are not retroactively recategorized in legacy. Coverage is now **400 of 4,497** total stat-block rows: **194 of 325 legacy SRD rows** and **194 of 331 revised SRD rows** have descriptions, leaving **268 SRD rows** without one. This overlay changes descriptions only and does not certify or promote any stat block. Based on the matching publisher SRDs linked above; no book-specific text or mechanics were added. Locally verified: production build, 200 unit tests, complete asset test, and bestiary browser assertions for the legacy combined fiend, revised Incubus and Swarm of Crawling Claws on desktop and phone. The preceding beast batch passed [GitHub Checks 47005650942](https://github.com/Zombielord0/DungeonMasterForge/actions/runs/47005650942).
 
+## Sixth batch: elementals, constructs, celestials, plants, oozes and aberrations
+
+Original encounter descriptions fill the remaining **89 canonical SRD rows in these six creature types**: 39 legacy and 50 revised. This includes 31 elementals, 19 constructs, 19 celestials, 12 plants, six oozes and two aberrations. Different editions still retain their own families, such as the revised celestial Giant Eagle and legacy beast Giant Eagle. No mechanics or publication status changed. SRD description coverage is now **477 of 656** rows, with 179 still missing.
+
+The five exact private stat-block candidates were identified in the readiness ledger and matched to their book Markdown. Added original descriptions for **Dracolich** (Monster Manual p. 102), **Larva** (p. 193), **Ebonbane** (Ravenloft p. 150), **Harkon Lukas** (Ravenloft p. 124), and **Swarm of Corrupted Rats** (Hellfire Club, matching section heading and existing rules signature; no page in the catalog). The app keeps these five reference-only. Identity evidence does not certify mechanics, dependencies, runtime, or permission to distribute full text. No private source text was committed. Overall description coverage is now **494 of 4,497** rows.
+
+| Printing | Still needs release verification |
+| --- | --- |
+| Dracolich | Traits, actions, and legendary actions, including how lair budgets are shown. |
+| Larva | Bite source comparison and reference-only behavior. |
+| Ebonbane | Traits, actions, Parry reaction, and legendary actions. |
+| Harkon Lukas | Traits, resulting forms, form-gated actions, and legendary actions. |
+| Swarm of Corrupted Rats | Swarm traits, Death Burst, and Bite. Match by section until a page locator is available. |
+
+All five still need explicit rules distribution clearance and runtime evidence before promotion. Audit flags point to sections to check; they are not themselves a finding that every rule in those sections is absent.
+
 ## Verification
+
+Before publishing batches five and six together, [Checks 47007601157](https://github.com/Zombielord0/DungeonMasterForge/actions/runs/47007601157) completed 55 of 56 suites on the current class-work parent. The sole remaining failure expected older wording for the revised Ranger's Foe Slayer. The test now verifies the same level-20 row and the full d10-instead-of-d6 Hunter’s Mark rule against the new wording. No class description or class rule was edited. The token test passed on retry in that run.
+
 
 PR #33 Checks run `47004332821` found that `test:assets` was comparing emitted monster data against its pre-description input. The fourth batch updates the expected overlay sequence and adds a separate identity assertion while retaining the full asset equality check. The atlas suite passed on retry in the same run.
 
@@ -49,7 +68,7 @@ Local build and 191 unit tests passed on the reconciled candidate. The focused b
 The pinned build emits 4,497 edition-scoped stat-block rows (2,020 legacy and 2,477 revised). Of those, 451 revised rows are flagged reference-only or unapproved. Separately, the 1,008 book-reference rows have no exact source/page stat block match in that build. These are different inventories; do not add these counts to estimate unique missing monsters.
 
 1. Extend the open-content pass by related families. Reconcile full attacks, saves, reactions, limited uses, tactics and lair exceptions against the exact SRD. Use edition-specific overrides instead of copying text across editions.
-2. Pull the five exact candidates first from the 62-printing monster queue in the [recovery handoff](https://github.com/Zombielord0/DungeonMasterForge/pull/32). Check the corresponding private DND Markdown. Keep private prose and source extracts out of Git. Use licensed rules text where allowed and original descriptions and rules summaries otherwise. Keep any unresolved source, mechanic, dependency, distribution, or runtime blocker explicit.
+2. The first five exact candidates from the 62-printing monster queue in the [recovery handoff](https://github.com/Zombielord0/DungeonMasterForge/pull/32) now have descriptions and retained blockers above. Compare their remaining rules and then triage the other candidates against the corresponding private DND Markdown. Keep private prose and source extracts out of Git. Use licensed rules text where allowed and original descriptions and rules summaries otherwise. Keep any unresolved source, mechanic, dependency, distribution, or runtime blocker explicit.
 3. Separately match the unresolved book references to exact printings. Do not clear an entry or substitute a same-name SRD version just because a name search returns a result. Keep reference-only content out of new encounters while preserving saved records.
 4. For each eligible printing, check the Monster Manual and Compendium, campaign source filters, encounter creation and reloading, and the Run It stat block. Validate printed uses, saves, dependencies and scaling before certifying a creature. Check the full branch regression history and any concurrent work before publishing a consolidated preview batch. No production merge without owner approval.
 

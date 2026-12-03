@@ -28,6 +28,7 @@ import { validateSrdSpellLinks, fillSrdSpellReferences, joinSrdSpellReferences, 
 import { recoveryCoverage } from "./recovery-coverage.mjs";
 import { describeSrdBeasts } from "./srd-beast-descriptions.mjs";
 import { describeSrdFiendsAndUndead } from "./srd-fiend-undead-descriptions.mjs";
+import { describeSrdWorldCreatures } from "./srd-world-descriptions.mjs";
 import { describeBookMonsters } from "./book-monster-descriptions.mjs";
 import { enrichSrdMonsters } from "./srd-monster-descriptions.mjs";
 import { monsterContentAudit } from "./monster-content-audit.mjs";
@@ -96,7 +97,7 @@ for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"],
   let data = JSON.parse(read(`data/${name}.json`));
   if (name === "items") data = correctedItems;
   if (name === "monsters") {
-    data=describeBookMonsters(describeSrdFiendsAndUndead(describeSrdBeasts(enrichSrdMonsters(applyRecoveredCoreMonsters(data,approvedRecovery)))));
+    data=describeBookMonsters(describeSrdWorldCreatures(describeSrdFiendsAndUndead(describeSrdBeasts(enrichSrdMonsters(applyRecoveredCoreMonsters(data,approvedRecovery))))));
     for(const ed of ["2014","2024"])data[ed]=annotateMonsterContent(data[ed],ed,sourceBooks);
   }
   if (name === "spells") {
