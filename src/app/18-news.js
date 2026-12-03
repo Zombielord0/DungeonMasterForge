@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-03-revised-paladin-oaths", date:"2026-12-03", title:"Fuller rules for three 2024 Paladin oaths", go:"roster", items:[
+    "Glory, Ancients, and Vengeance now list all their oath spells and explain when their auras, reactions, and level 20 abilities apply."
+  ]},
   { id:"2026-12-03-tashas-barbarian-bard", date:"2026-12-03", title:"Clearer Tasha’s Barbarian and Bard rules", go:"roster", items:[
     "Beast lists its three natural weapons, Wild Magic explains all eight surges, and Creation and Eloquence clarify when their Inspiration and object rules apply."
   ]},

@@ -181,6 +181,24 @@ const { chromium } = require("playwright");
       [7, /Relentless Avenger.*same reaction/],
       [20, /Avenging Angel.*first time each enemy.*takes damage/]
     ]);
+    await coreReference("2024", "Paladin", "Oath of Glory", [
+      [3, /Inspiring Smite.*30 feet.*Guiding Bolt.*Yolande's Regal Presence.*Peerless Athlete.*1 hour.*additional 10 feet/s],
+      [7, /Aura of Alacrity.*first enters your Aura of Protection.*end of its next turn/s],
+      [15, /Glorious Defense.*10 feet.*minimum [\+]1.*weapon's range/],
+      [20, /Living Legend.*10 minutes.*new roll.*once on each of your turns.*level 5 spell slot/s],
+    ]);
+    await coreReference("2024", "Paladin", "Oath of the Ancients", [
+      [3, /Nature's Wrath.*Magic action.*Strength save.*end of each of its turns.*Ensnaring Strike.*Tree Stride/s],
+      [7, /Aura of Warding.*Necrotic, Psychic, and Radiant damage/],
+      [15, /Undying Sentinel.*1 Hit Point instead.*three times your Paladin level.*Long Rest/],
+      [20, /Elder Champion.*start of each of your turns.*any spell.*level 5 spell slot/s],
+    ]);
+    await coreReference("2024", "Paladin", "Oath of Vengeance", [
+      [3, /Oath of Vengeance Spells.*Hunter's Mark.*Scrying.*Vow of Enmity.*Attack action.*30 feet.*without an action/s],
+      [7, /Relentless Avenger.*end of the current turn.*same Reaction.*without provoking/s],
+      [15, /Soul of Vengeance.*hits or misses.*if it is in range/],
+      [20, /Avenging Angel.*Fly Speed with hover.*starting its turn.*Wisdom save.*takes any damage.*level 5 spell slot/s],
+    ]);
     await coreReference("2014", "Ranger", "Beast Master", [
       [3, /Ranger's Companion.*Medium size.*four times your Ranger level.*give no command it Dodges.*8 hours/s],
       [7, /Exceptional Training.*does not attack.*bonus action.*Dash, Disengage, or Help/],

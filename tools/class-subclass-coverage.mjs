@@ -31,6 +31,10 @@ const srd2014={
 const srd2024={...srd2014, Monk:"Warrior of the Open Hand", Sorcerer:"Draconic Sorcery", Warlock:"Fiend Patron", Wizard:"Evoker"};
 // Update only after checking a printing's textual rules against the identified source.
 const phbReviewed={
+  "2024|Paladin|Oath of Glory":{pages:"2024 PHB, Roll20 licensed digital edition",previewTest:"explicit"},
+  "2024|Paladin|Oath of the Ancients":{pages:"2024 PHB, Roll20 licensed digital edition",previewTest:"explicit"},
+  "2024|Paladin|Oath of Vengeance":{pages:"2024 PHB, Roll20 licensed digital edition",previewTest:"explicit"},
+  "2024|Ranger|Beast Master":{pages:"2024 PHB, Roll20 licensed digital edition",previewTest:"explicit"},
   "2014|Sorcerer|Wild Magic":{pages:"103–104 + official PHB errata",previewTest:"explicit",externalTable:"Wild Magic Surge (2014 PHB, p. 104)"},
   "2014|Warlock|The Archfey":{pages:"108–109",previewTest:"explicit"},
   "2014|Warlock|The Great Old One":{pages:"109–110 + 2014 Sage Advice",previewTest:"explicit"},
@@ -60,11 +64,8 @@ const phbReviewed={
   "2014|Rogue|Assassin":{pages:"97",previewTest:"explicit"},
   "2014|Rogue|Arcane Trickster":{pages:"97–98 + official PHB errata",previewTest:"explicit"},
 };
-// Known gap in the retrieved Markdown. It mentions these printings in the
-// class index but omits their actual feature pages.
-const needsSource=new Set([
-  "2024|Paladin|Oath of the Ancients","2024|Paladin|Oath of Vengeance","2024|Paladin|Oath of Glory","2024|Ranger|Beast Master",
-]);
+// Use exact printing keys here only while a source is unavailable.
+const needsSource=new Set();
 const hasText=(v)=>typeof v==="string" && !!v.trim();
 const pointer=(v)=>hasText(v) && /^(?:see|refer to|rules (?:are|can be) found)\b.{0,150}(?:\bp\.?\s*\d|page|sourcebook)/i.test(v.trim());
 function textState(overview,desc){
@@ -93,7 +94,7 @@ for(const [ed,groups] of Object.entries(subclasses)){
         rulesReview:paired||phb?"first_text_pass":needsSource.has(id)?"needs_exact_source":"not_reviewed_in_this_pass",
         ...(phb?{pages:phb.pages}:{}),
         ...(phb?.externalTable?{externalTable:phb.externalTable}:{}),
-        previewTest:paired||phb||id==="2024|Ranger|Beast Master"?"explicit":"not_tracked",
+        previewTest:paired||phb?"explicit":"not_tracked",
         runtimeVerification:"not_assessed"});
     }
   }
