@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-03-original-caster-subclasses", date:"2026-12-03", title:"More detail for the original magic subclasses", go:"roster", items:[
+    "The 2014 Wild Magic, Archfey, Great Old One, and Wizard school previews now explain more of their timing, spell choices, and limits. Both original Warlock patrons show all five spell tiers."
+  ]},
   { id:"2026-12-03-original-monk-rogue-subclasses", date:"2026-12-03", title:"More rules for the original Monk and Rogue subclasses", go:"roster", items:[
     "Four Elements now lists each discipline and its ki cost. The 2014 Shadow, Assassin, and Arcane Trickster previews explain their timing and limits, including which spells Spell Thief can take."
   ]},

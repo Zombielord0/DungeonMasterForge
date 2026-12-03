@@ -274,6 +274,17 @@ const { chromium } = require("playwright");
       [9, /Magical Ambush.*hidden from a creature.*during that turn/],
       [17, /Spell Thief.*includes you in its area.*spellcasting ability modifier.*8 hours.*cannot cast it/s]
     ]);
+    await coreReference("2014", "Sorcerer", "Wild Magic", [[1, /On a 1.*p\. 104.*without concentration.*roll directly/s], [6, /2 sorcery points/i], [18, /once per turn/i]]);
+    await coreReference("2014", "Warlock", "The Archfey", [[1, /not automatically known.*Level 5: Dominate Person, Seeming/s], [6, /until|ends when your next turn starts/i], [14, /concentration as for a spell/i]]);
+    await coreReference("2014", "Warlock", "The Great Old One", [[1, /Level 5: Dominate Person, Telekinesis.*does not give the recipient a telepathic reply/s], [14, /Remove Curse.*same plane/s]]);
+    await coreReference("2014", "Wizard", "School of Abjuration", [[2, /ritual can restore it/i], [6, /excess|beyond/i]]);
+    await coreReference("2014", "Wizard", "School of Conjuration", [[2, /takes or deals damage/i], [6, /conjuration spell of level 1 or higher/i]]);
+    await coreReference("2014", "Wizard", "School of Divination", [[2, /substitute at most once per turn/i], [6, /no higher than level 5/i], [10, /in line of sight/i]]);
+    await coreReference("2014", "Wizard", "School of Enchantment", [[2, /speed 0/i], [6, /attacker breaks ties/i], [14, /Charisma modifier hours/i]]);
+    await coreReference("2014", "Wizard", "School of Illusion", [[2, /does not count against/i], [14, /Only one object can be made real per spell/i]]);
+    await coreReference("2014", "Wizard", "School of Necromancy", [[2, /other than constructs or undead/i], [6, /extra corpse or pile of bones/i], [14, /Intelligence is at least 12/i]]);
+    await coreReference("2014", "Wizard", "School of Transmutation", [[6, /while unencumbered/i], [10, /have it prepared/i], [14, /Panacea.*Raise Dead.*3d10/s]]);
+
     await page.evaluate(() => openProgression("2024", "class", "Fighter", "", document.querySelector("#pcClass")));
     assert.equal(await rows.count(), 20);
     assert.match(await rows.nth(1).textContent(), /Tactical Mind/);

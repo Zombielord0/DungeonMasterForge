@@ -31,6 +31,16 @@ const srd2014={
 const srd2024={...srd2014, Monk:"Warrior of the Open Hand", Sorcerer:"Draconic Sorcery", Warlock:"Fiend Patron", Wizard:"Evoker"};
 // Update only after checking a printing's textual rules against the identified source.
 const phbReviewed={
+  "2014|Sorcerer|Wild Magic":{pages:"103–104 + official PHB errata",previewTest:"explicit",externalTable:"Wild Magic Surge (2014 PHB, p. 104)"},
+  "2014|Warlock|The Archfey":{pages:"108–109",previewTest:"explicit"},
+  "2014|Warlock|The Great Old One":{pages:"109–110 + 2014 Sage Advice",previewTest:"explicit"},
+  "2014|Wizard|School of Abjuration":{pages:"115–116 + 2014 Sage Advice",previewTest:"explicit"},
+  "2014|Wizard|School of Conjuration":{pages:"116 + official PHB errata and 2014 Sage Advice",previewTest:"explicit"},
+  "2014|Wizard|School of Divination":{pages:"116–117 + 2014 Sage Advice",previewTest:"explicit"},
+  "2014|Wizard|School of Enchantment":{pages:"117",previewTest:"explicit"},
+  "2014|Wizard|School of Illusion":{pages:"118 + 2014 Sage Advice",previewTest:"explicit"},
+  "2014|Wizard|School of Necromancy":{pages:"118–119",previewTest:"explicit"},
+  "2014|Wizard|School of Transmutation":{pages:"119 + 2014 Sage Advice",previewTest:"explicit"},
   "2014|Paladin|Oath of the Ancients":{pages:"86–87",previewTest:"explicit"},
   "2014|Paladin|Oath of Vengeance":{pages:"87–88",previewTest:"explicit"},
   "2014|Ranger|Beast Master":{pages:"93 + official PHB errata",previewTest:"explicit"},
@@ -82,6 +92,7 @@ for(const [ed,groups] of Object.entries(subclasses)){
         text:textState(overview,(feats[`${ed}|${name}`]||[]).map(row=>row[2])),
         rulesReview:paired||phb?"first_text_pass":needsSource.has(id)?"needs_exact_source":"not_reviewed_in_this_pass",
         ...(phb?{pages:phb.pages}:{}),
+        ...(phb?.externalTable?{externalTable:phb.externalTable}:{}),
         previewTest:paired||phb||id==="2024|Ranger|Beast Master"?"explicit":"not_tracked",
         runtimeVerification:"not_assessed"});
     }
