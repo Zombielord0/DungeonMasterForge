@@ -186,6 +186,27 @@ const server = http.createServer((req,res) => {
       await fly.locator(".sp-head").click();
       assert.match(await fly.locator(".statblock").innerText(),/Detect Lies/);
       assert.match(await fly.locator(".statblock").innerText(),/tell when it has heard a lie/);
+      const laterTome = [
+        ["Domovoi","unseen housekeeper","Protector's Step"],
+        ["Ink Devil","scroll is a better warning","Corrupt Scroll"],
+        ["City Watch Captain","stream of orders","Issue Orders"],
+        ["Lich Hound","howl is a better warning","Ethereal Jaunt"]
+      ];
+      for(const edition of ["2024","2014"]) {
+        if(edition==="2014") {
+          await page.click('label:has(input[name="bsEd"][value="2014"])');
+          await page.waitForFunction(() => document.querySelector("#bsCount").textContent.includes("2014 monsters"));
+          await page.selectOption("#bsBook","tob-2023");
+        }
+        for(const [name,lore,feature] of laterTome) {
+          await page.fill("#bsQ",lore);
+          const entry=page.locator("#bsList .sp-row").filter({has:page.getByText(name,{exact:true})});
+          await entry.locator(".sp-head").click();
+          const printed=await entry.locator(".statblock").innerText();
+          assert.ok(printed.includes(lore),name+" description "+edition);
+          assert.ok(printed.includes(feature),name+" original action "+edition);
+        }
+      }
       await page.goto(url+"#tracker");
       const bossIds=await page.evaluate(()=>{
         const c=blankCampaign("Printed boss rules");

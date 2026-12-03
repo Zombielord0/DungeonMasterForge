@@ -53,12 +53,14 @@ test("all 55 retained Tome of Beasts 2016 printings gain descriptions and exclud
 });
 
 
-test("ten 2023 Tome families gain 224 descriptions on exact source printings",()=>{
+test("all 408 Tome of Beasts 2023 printings gain source-matched original descriptions",()=>{
   const manifest=JSON.parse(readFileSync(new URL("../data/tome-of-beasts-2023-descriptions.json",import.meta.url),"utf8"));
   const output=describe(rows);
   const changed=output.filter((row,i)=>row.src==="tob-2023"&&row!==rows[i]);
-  const kinds={beast:32,elemental:13,ooze:6,construct:34,dragon:42,giant:11,plant:15,celestial:13,aberration:20,monstrosity:38};
-  assert.equal(changed.length,224);
+  const kinds={beast:32,elemental:13,ooze:6,construct:34,dragon:42,giant:11,plant:15,celestial:13,aberration:20,monstrosity:38,fey:52,fiend:33,humanoid:51,undead:48};
+  assert.equal(changed.length,408);
+  assert.equal(new Set(changed.map(row=>row.desc)).size,408);
+  assert.equal(new Set(Object.values(manifest).map(row=>row[5])).size,408);
   assert.deepEqual(changed.map(x=>x.n).sort(),Object.keys(manifest).sort());
   for(const [type,total] of Object.entries(kinds)) assert.equal(changed.filter(row=>row.type===type).length,total);
   for(const [i,row] of output.entries()) {
