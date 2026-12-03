@@ -11,7 +11,7 @@ const find = (ed, name) => result[ed].find(x => !x.src && x.n === name);
 const action = (x, name) => x.actions.find(([n]) => n === name)[1];
 test("both editions gain lore without changing identity or legacy mechanics", () => {
   for (const ed of ["2014","2024"]) {
-    assert.equal(result[ed].filter((x,i) => x !== raw[ed][i]).length, 22);
+    assert.equal(result[ed].filter((x,i) => x !== raw[ed][i]).length, 56);
     assert.deepEqual(result[ed].map(x => [x.n,x.src,x.page]),raw[ed].map(x => [x.n,x.src,x.page]));
   }
   for (const [i, x] of result["2014"].entries()) {
@@ -86,10 +86,10 @@ test("black, blue, green and white dragons retain distinct rules and verified la
   ]) assert.ok(action(find("2024",name),"Spellcasting").includes(spell+" (level "+level+" version)"),name);
 });
 
-test("five book summaries preserve the exact printing, existing rules and reference-only status", () => {
+test("book summaries preserve the exact printing, existing rules and reference-only status", () => {
   const described = describeBookMonsters(result);
   const bookRows = described["2024"].filter((x,i) => x !== result["2024"][i]);
-  assert.deepEqual(bookRows.map(x=>x.n).sort(),["Arch-hag","Arcanaloth","Banshee","Beholder","Blob of Annihilation"].sort());
+  assert.deepEqual(bookRows.map(x=>x.n).sort(),["Barlgura", "Carrion Crawler", "Death Tyrant", "Displacer Beast", "Kuo-toa", "Nothic", "Umber Hulk", "Arch-hag", "Arcanaloth", "Banshee", "Beholder", "Blob of Annihilation"].sort());
   for(const {desc,...row} of bookRows) {
     assert.ok(desc);
     assert.deepEqual(row,result["2024"].find(x=>x.n===row.n&&x.src===row.src&&x.page===row.page));
@@ -99,4 +99,27 @@ test("five book summaries preserve the exact printing, existing rules and refere
   const moved = {...bookRows[0],page:999,desc:undefined};
   assert.equal(describeBookMonsters({"2024":[moved]})["2024"][0],moved);
   assert.equal(described["2014"],result["2014"]);
+});
+
+test("all metallic age groups preserve both edition identities, attacks and revised spell limits", () => {
+  for (const [color, adultXP, ancientXP] of [
+    ["Brass",11500,33000],["Bronze",15000,50000],["Copper",13000,41000],["Gold",20000,75000],["Silver",18000,62000]
+  ]) {
+    const names = [color+" Dragon Wyrmling","Young "+color+" Dragon","Adult "+color+" Dragon","Ancient "+color+" Dragon"];
+    for(const name of names) {
+      assert.ok(find("2014",name).desc);
+      assert.match(action(find("2024",name),"Rend"),/\. Hit: \d+/);
+    }
+    assert.deepEqual(names.map(name => find("2024",name).xpLair),[undefined,undefined,adultXP,ancientXP]);
+    for(const name of names.slice(2)) assert.match(action(find("2024",name),"Spellcasting"),/Shapechange \(Beast or Humanoid only;.*neither Concentration nor Temporary Hit Points/);
+  }
+  assert.match(action(find("2024","Ancient Gold Dragon"),"Spellcasting"),/Guiding Bolt \(level 4 version\).*Flame Strike \(level 6 version\)/s);
+  assert.match(action(find("2024","Ancient Silver Dragon"),"Spellcasting"),/Ice Knife \(level 2 version\).*Ice Storm \(level 7 version\)/s);
+});
+
+test("the underground and outsider set adds descriptions without changing mechanics",()=>{
+  for(const n of ["Balor", "Black Pudding", "Chuul", "Cloaker", "Darkmantle", "Drider", "Gibbering Mouther", "Mimic", "Otyugh", "Phase Spider", "Purple Worm", "Roper", "Rust Monster", "Xorn"]) {
+    assert.ok(find("2014",n).desc && find("2024",n).desc);
+    assert.deepEqual(find("2024",n).actions,raw["2024"].find(m=>m.n===n&&!m.src).actions);
+  }
 });

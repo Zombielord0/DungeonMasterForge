@@ -28,7 +28,9 @@ export function monsterContentAudit(catalogs) {
     if (m.monsterContentStatus==="reference_only"||["ref","referenceOnly","referenceSummary","rulesSummary","pend","shadow","hb"].some(k => m[k])) flags.push("reference_or_unapproved");
     if (origin === "supplemental" && !m.ed && ed === "2024") flags.push("shared_legacy_edition_review");
     if (m.ed && m.ed !== "both" && m.ed !== ed) flags.push("explicit_edition_mismatch");
-    const entry = {edition:ed,source,name,page,origin,flags,mechanicalStatus:"unverified",...(m.noPrintedActions?{noPrintedActions:m.noPrintedActions,xp:m.xp}:{}),...(m.monsterContentStatus?{contentStatus:m.monsterContentStatus}:{})};
+    // Description coverage is independent of playability and mechanical verification.
+    const descriptionStatus = textOk(m.desc) ? "present" : typeof m.desc === "string" && m.desc.trim() ? "pointer_or_placeholder" : "missing";
+    const entry = {edition:ed,source,name,page,origin,flags,descriptionStatus,mechanicalStatus:"unverified",...(m.noPrintedActions?{noPrintedActions:m.noPrintedActions,xp:m.xp}:{}),...(m.monsterContentStatus?{contentStatus:m.monsterContentStatus}:{})};
     const pk = JSON.stringify([ed,source,name,page]);
     const nk = nameKey(ed,source,name);
     for (const [map,key] of [[byPrinting,pk],[byName,nk]]) {
@@ -53,7 +55,17 @@ export function monsterContentAudit(catalogs) {
     for(const row of list)for(const flag of row.flags)flags[flag]=(flags[flag]||0)+1;
     return [ed,{total:list.length,base:list.filter(r=>r.origin==="base").length,supplemental:list.filter(r=>r.origin==="supplemental").length,flagged:list.filter(r=>r.flags.length).length,unflaggedCandidates:list.filter(r=>!r.flags.length).length,flags}];
   }));
+  const sources = new Map();
+  for (const row of rows) {
+    const key = JSON.stringify([row.edition,row.source]);
+    const bucket = sources.get(key) || {edition:row.edition,source:row.source,total:0,present:0,missing:0,pointer_or_placeholder:0,reference_or_unapproved:0};
+    bucket.total++;
+    bucket[row.descriptionStatus]++;
+    if (row.flags.includes("reference_or_unapproved")) bucket.reference_or_unapproved++;
+    sources.set(key,bucket);
+  }
+  const descriptionCoverage = [...sources.values()].sort((a,b)=>a.edition.localeCompare(b.edition)||a.source.localeCompare(b.source));
   const referenceCounts={};
   for(const r of references)referenceCounts[r.status]=(referenceCounts[r.status]||0)+1;
-  return {schemaVersion:1,scope:"Structural audit only; all rows require source, mechanics, dependency, distribution and runtime review. Shared supplemental rows counted per runtime edition. No rules text exported.",counts,referenceCounts,dynamicFormulaReferences:references.filter(r=>r.dynamicFormulaReview).length,rows,references};
+  return {schemaVersion:1,scope:"Structural audit only; all rows require source, mechanics, dependency, distribution and runtime review. Shared supplemental rows counted per runtime edition. No rules text exported.",counts,descriptionCoverage,referenceCounts,dynamicFormulaReferences:references.filter(r=>r.dynamicFormulaReview).length,rows,references};
 }

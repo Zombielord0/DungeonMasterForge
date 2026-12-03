@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-03-metallic-monsters", date:"2026-12-03", title:"Metallic dragons and underground creatures", go:"monsters", items:[
+    "All metallic dragons and 14 other creatures have new descriptions in both editions. The revised metallic dragons also show their printed spell levels, shapechanging limits, and in-lair XP where applicable."
+  ]},
   { id: "2026-12-03-monster-descriptions-pilot", date: "2026-12-03", title: "More detail for dragons, aboleths, and owlbears", go: "monsters", items: [
     "Open a stat block to read a creature description in either edition. Revised aboleths and older chromatic dragons now show their printed in-lair XP and legendary action budget. Five revised Monster Manual creatures, including the Beholder and Banshee, also have descriptions and remain marked Reference only."] },
   { id: "2026-12-01-party-back", date: "2026-12-01", title: "Party sheets are back for DMs", go: "roster", items: [

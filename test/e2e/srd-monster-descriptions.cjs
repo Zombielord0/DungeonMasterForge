@@ -41,6 +41,13 @@ const server = http.createServer((req,res) => {
       await green.locator(".sp-head").click();
       assert.match(await green.locator(".statblock").innerText(),/Mind Spike \(level 5 version\)/);
       assert.match(await green.locator(".statblock").innerText(),/50,000 XP in its lair/);
+      await page.fill("#bsQ","Ancient Gold Dragon");
+      const gold = page.locator("#bsList .sp-row").filter({hasText:"Ancient Gold Dragon"}).filter({hasNotText:"Reference only"});
+      await gold.locator(".sp-head").click();
+      const goldText = await gold.locator(".statblock").innerText();
+      assert.match(goldText,/Flame Strike \(level 6 version\)/);
+      assert.match(goldText,/Shapechange \(Beast or Humanoid only/);
+      assert.match(goldText,/75,000 XP in its lair/);
       await page.fill("#bsQ","high ledges");
       await page.click('label:has(input[name="bsEd"][value="2014"])');
       await page.waitForFunction(() => document.querySelector("#bsCount").textContent.includes("2014 monsters"));
