@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-03-legacy-cleric-domains", date:"2026-12-03", title:"Complete spell lists for the original Cleric domains", go:"roster", items:[
+    "The 2014 Knowledge, Light, Nature, Tempest, Trickery, and War previews now show every domain spell tier and more precise limits for features like Warding Flare and Invoke Duplicity."
+  ]},
   { id:"2026-12-03-legacy-oaths-and-beast-master", date:"2026-12-03", title:"More detail for 2014 Paladin oaths and Beast Master", go:"roster", items:[
     "The 2014 Ancients and Vengeance previews show every oath spell tier and the full timing of their Channel Divinity options. Beast Master now explains how to command your companion, what it does on its own, and when it can use Multiattack."
   ]},

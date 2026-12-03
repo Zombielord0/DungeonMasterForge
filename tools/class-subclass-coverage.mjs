@@ -34,6 +34,12 @@ const phbReviewed={
   "2014|Paladin|Oath of the Ancients":{pages:"86–87",previewTest:"explicit"},
   "2014|Paladin|Oath of Vengeance":{pages:"87–88",previewTest:"explicit"},
   "2014|Ranger|Beast Master":{pages:"93 + official PHB errata",previewTest:"explicit"},
+  "2014|Cleric|Knowledge Domain":{pages:"59–60",previewTest:"explicit"},
+  "2014|Cleric|Light Domain":{pages:"60–61 + official PHB errata",previewTest:"explicit"},
+  "2014|Cleric|Nature Domain":{pages:"61–62 + official PHB errata",previewTest:"explicit"},
+  "2014|Cleric|Tempest Domain":{pages:"62",previewTest:"explicit"},
+  "2014|Cleric|Trickery Domain":{pages:"62–63",previewTest:"explicit"},
+  "2014|Cleric|War Domain":{pages:"63 + official PHB errata",previewTest:"explicit"},
 };
 // Known gap in the retrieved Markdown. It mentions these printings in the
 // class index but omits their actual feature pages.

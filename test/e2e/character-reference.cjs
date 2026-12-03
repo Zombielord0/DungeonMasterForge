@@ -191,6 +191,36 @@ const { chromium } = require("playwright");
       [3, /Primal Companion.*beast of the land, sea or sky/],
       [11, /Bestial Fury.*Hunter's Mark/]
     ]);
+    await coreReference("2014", "Cleric", "Knowledge Domain", [
+      [1, /Domain Spells.*Speak with Dead.*Legend Lore.*Blessings of Knowledge/s],
+      [6, /Read Thoughts.*long rest.*automatically fails the save/],
+      [17, /Visions of the Past.*Wisdom score.*50 feet.*short or long rest/]
+    ]);
+    await coreReference("2014", "Cleric", "Light Domain", [
+      [1, /Domain Spells.*Guardian of Faith.*Bonus Cantrip.*does not count.*Warding Flare.*cannot be blinded/s],
+      [2, /Radiance of the Dawn.*total cover.*2d10/],
+      [17, /Corona of Light.*sunlight.*60-foot radius.*another action/]
+    ]);
+    await coreReference("2014", "Cleric", "Nature Domain", [
+      [1, /Domain Spells.*Grasping Vine.*Acolyte of Nature.*without using/s],
+      [2, /Charm Animals and Plants.*can see you.*takes damage/],
+      [17, /Master of Nature.*verbal commands.*each will do on its next turn/]
+    ]);
+    await coreReference("2014", "Cleric", "Tempest Domain", [
+      [1, /Domain Spells.*Destructive Wave.*Wrath of the Storm.*can see.*minimum one/s],
+      [2, /Destructive Wrath.*spend Channel Divinity.*maximum damage/],
+      [17, /Stormborn.*current walking speed.*neither indoors nor underground/]
+    ]);
+    await coreReference("2014", "Cleric", "Trickery Domain", [
+      [1, /Domain Spells.*Modify Memory.*Blessing of the Trickster.*other than yourself.*use this feature again/s],
+      [2, /Invoke Duplicity.*unoccupied space.*30 feet.*120 feet.*own senses.*can see the double/],
+      [17, /Improved Duplicity.*four doubles.*one bonus action.*120 feet/]
+    ]);
+    await coreReference("2014", "Cleric", "War Domain", [
+      [1, /Domain Spells.*Hold Monster.*War Priest.*minimum one/s],
+      [6, /War God's Blessing.*30 feet.*reaction.*before the DM/],
+      [17, /Avatar of Battle.*nonmagical attacks/]
+    ]);
     await page.evaluate(() => openProgression("2024", "class", "Fighter", "", document.querySelector("#pcClass")));
     assert.equal(await rows.count(), 20);
     assert.match(await rows.nth(1).textContent(), /Tactical Mind/);
