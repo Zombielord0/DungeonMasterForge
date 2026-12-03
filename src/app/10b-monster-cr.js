@@ -66,6 +66,8 @@ function crOffense(m) {
     });
     leg = Math.max(0, ...per) * (+m.legN || 3);
   }
+  /* Gestalt class abilities (Phase 14): their extra damage a round, worked out when they were added (Sneak Attack, Rage...) */
+  if (+m.gxExtra > 0) round += +m.gxExtra;
   const ref = used || acts.find(a => a.dmg) || {};
   return { round, leg, atk: ref.atk, dc: ref.atk == null ? ref.dc : null };
 }

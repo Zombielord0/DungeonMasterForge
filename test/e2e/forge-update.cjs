@@ -1,7 +1,7 @@
 // Exercise a deploy on the same origin, with a real service worker and the campaign API.
 const assert = require("node:assert/strict");
 const { spawn, execFileSync } = require("node:child_process");
-const { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } = require("node:fs");
+const { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } = require("node:fs");
 const http = require("node:http");
 const os = require("node:os");
 const path = require("node:path");
@@ -13,6 +13,8 @@ const versionFrom = dir => JSON.parse(readFileSync(path.join(dir, "forge-version
 
 function nextBuild(dir) {
   for (const name of ["src", "tools", "data", "package-lock.json"]) cpSync(path.join(ROOT, name), path.join(dir, name), { recursive: true });
+  /* the build bundles the shared rules with esbuild (Gestalt): the copy uses this checkout's packages */
+  symlinkSync(path.join(ROOT, "node_modules"), path.join(dir, "node_modules"), "dir");
   mkdirSync(path.join(dir, "public"));
   for (const name of ["player.html", "manifest.webmanifest"]) cpSync(path.join(PUBLIC, name), path.join(dir, "public", name));
   const shell = path.join(dir, "src/index.html");

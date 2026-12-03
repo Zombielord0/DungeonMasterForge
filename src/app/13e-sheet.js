@@ -4,8 +4,13 @@ function renderRoster() {
   hbPendSync();
   const list = $("#rosterList"), cur = rosterCur();
   const draft = pcIsDraft(currentPC) ? currentPC : null;
-  const item = c => `<button class="camp-item ${cur && c.id === cur.id ? "on" : ""}" data-rc="${esc(c.id)}"><b>${esc(c.name)}${window.Portal ? Portal.ownerTag(c) : ""}</b><small>${(c.multi || []).length ? `${esc(speciesName(edOf(c),c.race))} ${esc(classLine(c))}` : `Lv ${c.level} ${esc(speciesName(edOf(c),c.race))} ${esc(c.cls)}`}</small></button>`;
-  if (list) list.innerHTML = (draft ? `<button class="camp-item pc-draft ${cur === draft ? "on" : ""}" data-rc="${esc(draft.id)}"><b>${esc(draft.name)} <span class="tag">New · not saved</span></b><small>Lv ${draft.level} ${esc(speciesName(edOf(draft),draft.race))} ${esc(draft.cls)}</small></button>` : "")
+  const label = (c, isDraft = false) => {
+    if (CharacterProgression.isGestalt(c)) return esc(classLine(c));
+    if (!isDraft && (c.multi || []).length) return `${esc(speciesName(edOf(c), c.race))} ${esc(classLine(c))}`;
+    return `Lv ${c.level} ${esc(speciesName(edOf(c), c.race))} ${esc(c.cls)}`;
+  };
+  const item = c => `<button class="camp-item ${cur && c.id === cur.id ? "on" : ""}" data-rc="${esc(c.id)}"><b>${esc(c.name)}${window.Portal ? Portal.ownerTag(c) : ""}</b><small>${label(c)}</small></button>`;
+  if (list) list.innerHTML = (draft ? `<button class="camp-item pc-draft ${cur === draft ? "on" : ""}" data-rc="${esc(draft.id)}"><b>${esc(draft.name)} <span class="tag">New · not saved</span></b><small>${label(draft, true)}</small></button>` : "")
     + (PCS.roster.length ? PCS.roster.map(item).join("") : draft ? "" : `<p class="muted" style="font-size:15px">No characters yet. Press “⚒ Forge a new character” below, or import one.</p>`);
 }
 function renderRosterTab() { renderRoster(); renderRosterMain(); }
@@ -16,7 +21,16 @@ function renderRosterMain() {
   const previousTable = $("#sheetTablePanels", main);
   if (previousTable && previousTable.dataset.character !== c?.id) setSheetSwitcher(false, false);
   if (!c) { jumps.replaceChildren(); main.innerHTML = `<div class="card empty"><h2>A hero steps from the dark</h2><p>Forge a character: leave anything on Random, or lock in a race, class and level, and get a full 5e sheet. Or build one step by step, or import one from another app.</p><button class="btn primary" type="button" data-draft="forge">⚒ Forge a new character</button></div>`; syncSheetTableNav(); return; }
-  RC.id = c.id; if (!pcIsDraft(c)) rcRemember(c.id); pcEnsure(c);
+  RC.id = c.id; if (!pcIsDraft(c)) rcRemember(c.id);
+  /* Gestalt characters have their own sheet (07d1, 07d7) */
+  if (CharacterProgression.isGestalt(c)) {
+    if (!pcIsDraft(c) && typeof gbInvEnsure === "function" && gbInvEnsure(c)) pcPersist(); /* the starting kit becomes inventory once (07db) */
+    jumps.replaceChildren();
+    main.innerHTML = (pcIsDraft(c) ? draftBarHTML(c) : "") + gestaltSheetHTML(c);
+    syncSheetTableNav();
+    return;
+  }
+  pcEnsure(c);
   c.inv = c.inv || []; c.coins = c.coins || { cp: 0, sp: 0, ep: 0, gp: 0, pp: 0 }; if (c.hpCur === undefined) c.hpCur = c.hp;
   if (c.bgV === 1 && CLASS_DATA[c.cls]) { const cur = c.hpCur; pcLevelTo(c, c.level); c.bgV = 2; if (cur !== undefined && cur !== "") c.hpCur = Math.min(+cur, c.hp); pcPersist(); }
   /* saved before 2026-11-19, when Eldritch Knights and Arcane Tricksters had no spellcasting: rebuild to add it, keeping current HP */
@@ -37,7 +51,7 @@ function renderRosterMain() {
 /* A newly forged character is a draft until saved: everything on the sheet works, and this bar keeps, rerolls or discards it.
    Save the draft to Characters first, then add it to a campaign party from the sheet. */
 const draftBarHTML = c => `<div class="card draft-bar"><div><b>New character, not saved yet.</b> <span class="muted">Change anything below, then save ${esc(c.name)} to keep them.</span></div>
-  <div class="draft-acts"><button class="btn primary sm" type="button" data-draft="keep">☆ Save character</button>${c.custom ? "" : `<button class="btn sm" type="button" data-draft="reroll" title="Forge again with the same choices">↻ Reroll</button>`}<button class="btn sm danger" type="button" data-draft="discard">✕ Discard</button></div></div>`;
+  <div class="draft-acts"><button class="btn primary sm" type="button" data-draft="keep">☆ Save character</button>${c.custom || CharacterProgression.isGestalt(c) ? "" : `<button class="btn sm" type="button" data-draft="reroll" title="Forge again with the same choices">↻ Reroll</button>`}<button class="btn sm danger" type="button" data-draft="discard">✕ Discard</button></div></div>`;
 function clearUnsupportedAttunement(c, item) {
   const ref = inventoryCatalogItem(item, edOf(c));
   if (!item?.attuned || inventoryNeedsAttunement(item, ref) && !inventoryAttunementIssue(c, ref)) return false;
@@ -129,7 +143,7 @@ function rosterHTML(c) {
   const L = c.spell ? spellLimits(c) : null;
   return `${quickSheetHTML(c)}<div class="card" data-table-more="setup">
     <div class="row" style="align-items:flex-start;flex-wrap:wrap"><input class="title-input" type="text" data-rf="name" value="${esc(c.name)}" aria-label="Character name" style="flex:1 1 260px">
-      <div style="flex:0 1 auto;min-width:0;display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" type="button" data-ra="sheet">⎙ Export character sheet</button><button class="btn sm" type="button" data-ra="cards" title="Printable cards for this character's prepared spells">🃏 Spell cards</button><button class="btn sm" type="button" data-ra="copy">Copy as text</button><button class="btn sm danger" type="button" data-ra="del">✕ Delete</button></div></div>
+      <div style="flex:0 1 auto;min-width:0;display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" type="button" data-ra="sheet">⎙ Export character sheet</button><button class="btn sm" type="button" data-ra="cards" title="Printable cards for this character's prepared spells">🃏 Spell cards</button><button class="btn sm" type="button" data-ra="copy">Copy as text</button><button class="btn sm" type="button" data-pcfile title="A Forge character file you can import again, here or on another device">⬇ Save as file</button>${edOf(c) === "2024" && typeof gbAvailable === "function" && gbAvailable() ? `<button class="btn sm" type="button" data-pcconvert title="Make a Gestalt version of this character; this one stays as it is">⇄ Convert to Gestalt</button>` : ""}<button class="btn sm danger" type="button" data-ra="del">✕ Delete</button></div></div>
     <div class="gen-sub"><span class="tag gold">${esc(raceLabel(c))} ${esc((c.multi || []).length ? classLine(c) : c.cls)}</span>${(c.multi || []).length ? `<span class="tag">Level ${totalLv(c)}</span>` : ""}<span class="tag">${esc(edOf(c))} rules</span><span class="tag">${esc(c.bg)}</span>${c.custom ? `<span class="tag">Custom build</span>` : ""}</div>
     <div class="rc-grid">
       ${subclassPrintingHTML(c)}
@@ -239,7 +253,7 @@ spFiltersSync();
   const main = $("#rosterMain");
   const resSet = (c, key, left) => { const r = pcResources(c).find(x => x.key === key); if (!r || r.max === Infinity) return; c.used = c.used || {}; c.used[key] = r.max - clamp(left, 0, r.max); pcPersist(); renderRosterMain(); };
   main.addEventListener("click", async e => {
-    const c = rosterCur(); if (!c) return;
+    const c = rosterCur(); if (!pcUsesStandardRules(c)) return;
     const hp = e.target.closest("[data-table-hp]");
     if (hp) {
       const previous = +c.hpCur || 0;
@@ -382,7 +396,7 @@ spFiltersSync();
     }
   });
   main.addEventListener("change", e => {
-    const t = e.target, c = rosterCur(); if (!c) return;
+    const t = e.target, c = rosterCur(); if (!pcUsesStandardRules(c)) return;
     if(t.dataset.fungalHp){
       const zombie=(c.fungalZombies||[]).find(row=>row.id===t.dataset.fungalHp);
       if(zombie&&fungalZombiePresent(zombie)&&Number.isFinite(t.valueAsNumber)){
@@ -453,7 +467,7 @@ spFiltersSync();
     else if (t.dataset.acbonus) { c.acBonus = clamp(parseInt(t.value) || 0, -10, 20); pcACApply(c); pcPersist(); renderRosterMain(); }
   });
   main.addEventListener("input", e => {
-    const c = rosterCur(); if (!c) return; const t = e.target;
+    const c = rosterCur(); if (!pcUsesStandardRules(c)) return; const t = e.target;
     if (["rcPrepQ", "rcPrepLv", "rcPrepEd"].includes(t.id)) { renderPrepList(c, "rc"); return; }
     if (t.dataset.rf) {
       const k = t.dataset.rf, v = t.value;
@@ -507,7 +521,7 @@ spFiltersSync();
     }
   });
   main.addEventListener("change", e => {
-    const c = rosterCur(); if (!c) return; const t = e.target;
+    const c = rosterCur(); if (!pcUsesStandardRules(c)) return; const t = e.target;
     if (t.dataset.rf === "align") { renderRosterMain(); return; }
     if (t.dataset.rinv === "n") {
       const item = c.inv.find(i => i.id === t.dataset.iid);
@@ -526,7 +540,8 @@ spFiltersSync();
   main.addEventListener("click", async e => {
     const dr = e.target.closest("[data-draft]");
     if (dr) { const k = dr.dataset.draft; if (k === "forge") forgeOpen(); else if (k === "keep") keepPC(); else if (k === "reroll" && window.pcReroll) pcReroll(); else if (k === "discard") discardPC(); return; }
-    const c = rosterCur(); if (!c) return; const t = e.target;
+    if (e.target.closest("[data-gbedit]")) { const g = rosterCur(); if (CharacterProgression.isGestalt(g)) gbEdit(g); return; }
+    const c = rosterCur(); if (!pcUsesStandardRules(c)) return; const t = e.target;
     const sk = t.closest("[data-rsk]");
     if (sk) { const s = c.skills[+sk.dataset.rsk]; if(s.primalGranted||s.scholarGranted||s.loreGranted||s.orderGranted||s.envoyGranted||s.envoyExpert||s.peaceGranted||s.glamourGranted||s.archerGranted||s.xgeTrainingGranted||s.repeatSkilledGranted||s.generalFeatProf||s.generalFeatExpert){toast("Change the feature choice in Features instead.");return;} if (s.x) { s.x = false; s.p = false; } else if (s.p) s.x = true; else s.p = true; pcRecompute(c); pcPersist(); renderRosterMain(); return; }
     const a = t.closest("[data-ra]");

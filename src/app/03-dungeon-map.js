@@ -971,7 +971,7 @@ function tvInitRows(c, e, o = {}) {
     const state = !m ? "" : m.hp <= 0 ? "Down" : m.hp <= m.max / 2 ? "Bloodied" : "";
     const r = { name: row.name, foe: !!row.foe && !row.ally, cur: e.turn === row.key || !!row.ownerTurn && e.turn === row.ownerTurn, state };
     if (o.conds) {
-      const pt = !row.foe ? (c.party || []).find(p => p.id === row.key) : null, pc = pt && pt.pcId ? PCS.roster.find(x => x.id === pt.pcId) : null;
+      const pt = !row.foe ? (c.party || []).find(p => p.id === row.key) : null, pc = pt && pt.pcId ? partyPCById(pt.pcId) : null;
       const ks = m ? (m.conds || []).map(cd => cd.k) : [...((e.pcConds || {})[row.key] || []).map(cd => cd.k), ...(pc ? CONDS.filter(([k]) => condOn(pc, k)).map(([k]) => k) : [])];
       r.conds = [...new Set(ks)].map(fightCondLabel);
     }

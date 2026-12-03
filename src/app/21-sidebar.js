@@ -140,7 +140,7 @@ function sideMine(words) {
     if (hits.length >= max) break;
     const h = sideHits(words, c)[0]; if (!h) continue;
     const where = SIDE_WHERE[h.path[0]] || h.path[0];
-    const cls = (c.multi || []).length ? classLine(c) : `${c.cls || ""} ${c.level || ""}`.trim();
+    const cls = CharacterProgression.isGestalt(c) || (c.multi || []).length ? classLine(c) : `${c.cls || ""} ${c.level || ""}`.trim();
     hits.push({ icon: "🧙", name: c.name || "Unnamed", sub: `${cls} · ${where === "name" ? "character" : where}${where !== "name" ? ": " + sideSnip(h.text) : ""}`, where: `${c.name || "Unnamed"}'s sheet${where !== "name" ? " › " + where : ""}`, open: () => { RC.id = c.id; CB.on = false; sideGo("roster"); sideReveal("#rosterMain", words); } });
   }
   if (sideCan("tracker")) {

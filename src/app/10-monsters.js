@@ -593,10 +593,10 @@ function bsSbHTML(m, ed) {
     ${line("Damage Vulnerabilities", esc(m.vul))}${line("Damage Resistances", esc(m.res))}${line("Damage Immunities", esc(m.imm))}${line("Condition Immunities", esc(m.ci))}
     ${line("Senses", esc(m.senses))}${line("Languages", esc(m.lang))}
     ${line("Gear", esc(bsPrintedGear(m, ed)))}
-    ${line("Challenge", bsChallengeText(m, ed))}${line("Proficiency Bonus", sgn(bsPB(m.cr)))}
+    ${line("Challenge", bsChallengeText(m, ed))}${line("Proficiency Bonus", sgn(bsPB(m.cr)))}${line("Gestalt", esc(m.gestalt || ""))}
     <div class="sb-rule"></div>
     ${(m.traits || []).map(([n, t]) => `<p><b><i>${esc(n)}.</i></b> ${bsFmt(t)}</p>`).join("")}
-    ${sec("Actions", m.actions)}${sec("Bonus Actions", m.bonus)}${sec("Reactions", m.reacts)}${sec("Legendary Actions", m.legend, legIntro)}${sec("Lair Actions", (m.lair || []).map((a,i)=>Array.isArray(a)?a:["Lair action "+(i+1),a]), "<p>Use the encounter’s initiative setting (2014 default: 20, losing ties).</p>")}${sec("Mythic Actions", m.mythic)}${sec("Regional Effects", regional)}
+    ${sec("Actions", m.actions)}${sec("Bonus Actions", m.bonus)}${sec("Reactions", m.reacts)}${sec("Legendary Actions", m.legend, legIntro)}${sec("Lair Actions", (m.lair || []).map((a,i)=>Array.isArray(a)?a:["Lair action "+(i+1),a]), "<p>Use the encounter’s initiative setting (2014 default: 20, losing ties).</p>")}${sec("Mythic Actions", m.mythic)}${sec("Regional Effects", regional)}${sec("Boss Phases", (m.phases || []).map(p => [`${p.name} (at ${p.hp} hit points)`, p.text]))}
     ${printed ? `<p class="hint book-line">Printed stats: <a href="${bsBlackFlagSource(printed)}#page=${esc(printed.page)}" target="_blank" rel="noopener">Black Flag Reference Document ${esc(printed.version)}</a>, p. ${esc(printed.page)} · CC BY 4.0</p>` : ""}
     ${!m.src && ["2014", "2024"].includes(ed) && m.srdRulesPage ? `<p class="hint book-line">Rules: <a href="${ed === "2024" ? "https://www.dndbeyond.com/srd" : "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf"}" target="_blank" rel="noopener">SRD ${ed === "2024" ? "5.2.1" : "5.1"}</a>, p. ${esc(m.srdRulesPage)} · CC BY 4.0</p>` : ""}
   </div>`;
@@ -610,9 +610,9 @@ function bsText(m, ed) {
   if (monsterReferenceOnly(m)) L.push("Reference only — incomplete or unapproved rules; consult the exact source.");
   if (m.noPrintedActions) L.push(`No printed Actions section (${m.noPrintedActions.source}, p. ${m.noPrintedActions.page}).`);
   if (ed === "2024" && Number.isFinite(m.init)) L.push(`Initiative ${sgn(m.init)} (${10 + m.init})`);
-  L.push(`Challenge ${bsChallengeText(m, ed)}`, "");
+  L.push(`Challenge ${bsChallengeText(m, ed)}`, ...(m.gestalt ? [`Gestalt ${m.gestalt}`] : []), "");
   const block = (h, arr) => { if (arr && arr.length) { if (h) L.push(h.toUpperCase()); arr.forEach(([n, t]) => L.push(`${n}. ${t.replace(/[*_]/g, "")}`)); L.push(""); } };
-  block("", m.traits); block("Actions", m.actions); block("Bonus Actions", m.bonus); block("Reactions", m.reacts); if (m.legend?.length) L.push(`Legendary action budget: ${m.legN ?? 3}${m.legLair != null ? ` (${m.legLair} in lair)` : ""}`); block("Legendary Actions", m.legend); block("Lair Actions", (m.lair || []).map((a,i)=>Array.isArray(a)?a:["Lair action "+(i+1),a])); block("Mythic Actions", m.mythic); block("Regional Effects", typeof m.regional === "string" ? [["Regional effects", m.regional]] : m.regional);
+  block("", m.traits); block("Actions", m.actions); block("Bonus Actions", m.bonus); block("Reactions", m.reacts); if (m.legend?.length) L.push(`Legendary action budget: ${m.legN ?? 3}${m.legLair != null ? ` (${m.legLair} in lair)` : ""}`); block("Legendary Actions", m.legend); block("Lair Actions", (m.lair || []).map((a,i)=>Array.isArray(a)?a:["Lair action "+(i+1),a])); block("Mythic Actions", m.mythic); block("Regional Effects", typeof m.regional === "string" ? [["Regional effects", m.regional]] : m.regional); block("Boss Phases", (m.phases || []).map(p => [`${p.name} (at ${p.hp} hit points)`, p.text]));
   if (printed) L.push(`Printed stats: Black Flag Reference Document ${printed.version}, p. ${printed.page} · CC BY 4.0`);
   if (m.src) {
     const book = dmBook(m.src);
@@ -624,7 +624,7 @@ function bsEntry(m, ed, name) {
   const multi = (m.actions.find(a => a[0] === "Multiattack") || [, ""])[1];
   const atk = m.actions.filter(a => a[0] !== "Multiattack").slice(0, 3)
     .map(([n, t]) => { const s = t.replace(/[*_]/g, "").replace(/^(Melee|Ranged|Melee or Ranged) (Weapon |Spell )?Attack( Roll)?:\s*/i, ""); return `${n}: ${s.length > 150 ? s.slice(0, 147) + "…" : s}`; }).join(" ");
-  return { name, cr: m.cr, ed, src: m.src, srd: m.key || m.id, ...(Number.isFinite(m.xp)?{xp:m.xp}:{}), ...(m.monsterContentStatus?{monsterContentStatus:m.monsterContentStatus}:{}), ...(ed !== "custom" ? { monsterRef: bsPrintingRef(m, ed), monsterName: m.n } : {}), stat: [m.ac, m.hp, m.hd || "", m.init, m.speed, (multi ? multi.replace(/[*_]/g, "") + " " : "") + atk, (m.traits || []).map(t => t[0]).join("; ") || "None", m.role], text: bsText(m, ed), ...(ed === "custom" ? { statBlock: m } : {}), ...(m.bossKit?{bossKit:m.bossKit}:{}), ...(m.lair?.length?{lair:m.lair}:{}), legN:m.legN };
+  return { name, cr: m.cr, ed, src: m.src, srd: m.key || m.id, ...(Number.isFinite(m.xp)?{xp:m.xp}:{}), ...(m.monsterContentStatus?{monsterContentStatus:m.monsterContentStatus}:{}), ...(ed !== "custom" ? { monsterRef: bsPrintingRef(m, ed), monsterName: m.n } : {}), stat: [m.ac, m.hp, m.hd || "", m.init, m.speed, (multi ? multi.replace(/[*_]/g, "") + " " : "") + atk, (m.traits || []).map(t => t[0]).join("; ") || "None", m.role], text: bsText(m, ed), ...(ed === "custom" ? { statBlock: m } : {}), ...(m.bossKit?{bossKit:m.bossKit}:{}), ...(m.lair?.length?{lair:m.lair}:{}), ...(m.phases?.length?{phases:m.phases}:{}), legN:m.legN };
 }
 function addCampaignCreature(c, m, ed) {
   c.bestiary = c.bestiary || [];
@@ -807,13 +807,13 @@ function mbPickAdd(cur, pick) {
   if (pick.includes(",") && cur.toLowerCase().includes(pick.toLowerCase())) return cur;
   return cur ? cur + (pick.includes(",") || cur.includes(";") ? "; " : ", ") + pick : pick;
 }
-const MB_LISTS = { traits: "Trait", actions: "Action", bonus: "Bonus action", reacts: "Reaction", legend: "Legendary action", lair: "Lair action" };
+const MB_LISTS = { traits: "Trait", actions: "Action", bonus: "Bonus action", reacts: "Reaction", legend: "Legendary action", lair: "Lair action", phases: "Boss phase" };
 const MB = { f: null, lib: [] };
 function mbBlank() {
   return { id: uid("mm"), name: "", size: "medium", type: "monstrosity", sub: "", al: "unaligned", cr: 1, role: "brute", desc: "", ac: 13, acd: "natural armor", hdN: 5, hdD: 8, hp: "",
     speed: { walk: 30, fly: "", swim: "", climb: "", burrow: "", hover: false }, scores: [14, 12, 14, 6, 10, 8], saves: [], skills: {},
     senses: { dark: 60, blind: "", tremor: "", true: "" }, lang: "—", res: "", imm: "", vul: "", ci: "",
-    traits: [], actions: [], bonus: [], reacts: [], legend: [], lair: [], legN: 3 };
+    traits: [], actions: [], bonus: [], reacts: [], legend: [], lair: [], phases: [], legN: 3 };
 }
 function mbLoadLib() { try { MB.lib = JSON.parse(localStorage.getItem(MB_KEY) || "[]"); } catch { MB.lib = []; } }
 function mbSaveLib() { try { localStorage.setItem(MB_KEY, JSON.stringify(MB.lib)); Cloud.touch("mymonsters"); return true; } catch { toast("Couldn't save: this browser's storage is full"); return false; } }
@@ -834,9 +834,14 @@ function mbCompile(f, id) {
     ac: +f.ac > 0 ? Math.round(+f.ac) : 10, acd: f.acd.trim(), hp: mbNum(f.hp) > 0 ? Math.round(mbNum(f.hp)) : avg, /* 0 or less: the average (QA-5, 2026-11-24) */ hd: n ? `${n}d${die}${conT ? (conT > 0 ? "+" : "") + conT : ""}` : "", speed: sp.join(", "),
     scores: f.scores.map(x => clamp(Math.round(+x || 10), 1, 30)), saves: f.saves.slice().sort().map(i => `${MB_ABS[i]} ${sgn(mods[i] + pb)}`), skills,
     vul: f.vul.trim(), res: f.res.trim(), imm: f.imm.trim(), ci: f.ci.trim(), senses: sen.join(", "), lang: f.lang.trim() || "—", init: mods[1],
-    traits: L("traits"), actions: L("actions"), bonus: L("bonus"), reacts: L("reacts"), legend: L("legend"), lair: L("lair"), ...(f.bossKit ? {bossKit:f.bossKit}:{}), legN: +f.legN || 3, role: f.role, desc: f.desc.trim(), env: [],
+    traits: L("traits"), actions: L("actions"), bonus: L("bonus"), reacts: L("reacts"), legend: L("legend"), lair: L("lair"), ...(f.bossKit ? {bossKit:f.bossKit}:{}),
+    /* Phase 14: boss phases (Run It opens one when the boss's hit points fall to its trigger), the Gestalt classes, and the
+       extra damage a round their abilities add, for the recommended CR */
+    ...(mbPhases(f).length ? { phases: mbPhases(f) } : {}), ...(f.gestalt?.a && f.gestalt?.b ? { gestalt: `${f.gestalt.a} ${f.gestalt.lv} / ${f.gestalt.b} ${f.gestalt.lv}` } : {}), ...(gnExtraDamage(f) ? { gxExtra: gnExtraDamage(f) } : {}), legN: +f.legN || 3, role: f.role, desc: f.desc.trim(), env: [],
   };
 }
+/* a builder's boss phases as the encounter's boss kit takes them: { name, hp, text } */
+const mbPhases = f => (Array.isArray(f.phases) ? f.phases : []).filter(x => x && (String(x.n || "").trim() || String(x.t || "").trim())).map(x => ({ name: String(x.n || "").trim() || "Phase", hp: Math.max(1, Math.round(+x.hp || 1)), text: String(x.t || "").trim() }));
 // Turn an SRD stat block back into builder fields, for "Edit a copy".
 function mbFromMonster(m) {
   const f = mbBlank(), hd = /^(\d+)d(\d+)/.exec(m.hd || "");
@@ -851,7 +856,9 @@ function mbFromMonster(m) {
   (m.skills || []).forEach(s => { const r = /^(.+) ([+-]\d+)$/.exec(s); if (!r || MB_SKILLS[r[1]] === undefined) return; const base = mod(m.scores[MB_SKILLS[r[1]]]); f.skills[r[1]] = +r[2] >= base + 2 * pb ? 2 : 1; });
   f.senses = { dark: "", blind: "", tremor: "", true: "" };
   [["dark", "darkvision"], ["blind", "blindsight"], ["tremor", "tremorsense"], ["true", "truesight"]].forEach(([k, w]) => { const r = new RegExp(w + " (\\d+)").exec(m.senses || ""); if (r) f.senses[k] = +r[1]; });
-  Object.keys(MB_LISTS).forEach(k => f[k] = (m[k] || []).map((a,i) => Array.isArray(a)?({n:a[0],t:a[1]}):({n:"Lair action "+(i+1),t:String(a)})));
+  Object.keys(MB_LISTS).filter(k => k !== "phases").forEach(k => f[k] = (m[k] || []).map((a,i) => Array.isArray(a)?({n:a[0],t:a[1]}):({n:"Lair action "+(i+1),t:String(a)})));
+  /* boss phases are { name, hp, text } on a stat block (code review, Phase 14) */
+  f.phases = (Array.isArray(m.phases) ? m.phases : []).filter(p => p && typeof p === "object").map(p => ({ n: String(p.name || ""), t: String(p.text || ""), hp: Math.max(1, Math.round(+p.hp || 1)) }));
   return f;
 }
 function mbGet(path) { return path.split(".").reduce((o, k) => o && o[k], MB.f); }
@@ -864,13 +871,14 @@ function mbFillForm() {
   $("#mbSaves").innerHTML = MB_ABS.map((a, i) => `<span class="chip ${f.saves.includes(i) ? "on" : ""}" data-mbsave="${i}" role="button" tabindex="0" aria-pressed="${f.saves.includes(i)}">${a}</span>`).join("");
   $("#mbSkills").innerHTML = Object.keys(MB_SKILLS).map(k => `<span class="chip ${f.skills[k] ? "on" : ""}" data-mbskill="${esc(k)}" role="button" tabindex="0" aria-pressed="${!!f.skills[k]}">${esc(k)}${f.skills[k] === 2 ? " ★" : ""}</span>`).join("");
   Object.keys(MB_LISTS).forEach(mbRenderList);
+  gnRender();
   if($("#mbBossKit"))$("#mbBossKit").value=f.bossKit?JSON.stringify(f.bossKit,null,2):"";
   mbPreview();
 }
 function mbRenderList(k) {
   const box = $(`[data-mblist="${k}"]`); if (!box) return; MB.f[k] = MB.f[k] || [];
   box.innerHTML = MB.f[k].length ? MB.f[k].map((x, i) => `<div class="mb-li">
-      <input type="text" data-mbli="${k}|${i}|n" value="${esc(x.n)}" placeholder="${MB_LISTS[k]} name" aria-label="${MB_LISTS[k]} name">
+      <input type="text" data-mbli="${k}|${i}|n" value="${esc(x.n)}" placeholder="${MB_LISTS[k]} name" aria-label="${MB_LISTS[k]} name">${k === "phases" ? `<label class="lbl mb-phase-hp">At hit points<input type="number" min="1" data-mbli="${k}|${i}|hp" value="${esc(String(x.hp ?? ""))}" aria-label="Starts at hit points"></label>` : ""}
       <div class="mb-tools"><button class="icon-btn" type="button" data-mbmove="${k}|${i}|-1" title="Move up" ${i ? "" : "disabled"}>↑</button><button class="icon-btn" type="button" data-mbmove="${k}|${i}|1" title="Move down" ${i < MB.f[k].length - 1 ? "" : "disabled"}>↓</button><button class="icon-btn" type="button" data-mbdel="${k}|${i}" title="Remove">✕</button></div>
       <textarea data-mbli="${k}|${i}|t" placeholder="What it does" aria-label="${MB_LISTS[k]} text">${esc(x.t)}</textarea></div>`).join("")
     : `<p class="muted" style="margin:4px 0">None yet.</p>`;
@@ -955,7 +963,7 @@ function mbEditFrom(m) {
   form.addEventListener("click", e => {
     if (chip(e)) return;
     const add = e.target.closest("[data-mbadd]");
-    if (add) { const k = add.dataset.mbadd; MB.f[k].push({ n: "", t: "" }); mbRenderList(k); const ins = $$(`[data-mblist="${k}"] input`); ins[ins.length - 1].focus(); return; }
+    if (add) { const k = add.dataset.mbadd; MB.f[k].push(k === "phases" ? { n: "", t: "", hp: Math.max(1, Math.floor(mbCompile(MB.f).hp / 2)) } : { n: "", t: "" }); mbRenderList(k); const ins = $$(`[data-mblist="${k}"] input[data-mbli$="|n"]`); ins[ins.length - 1].focus(); return; }
     const del = e.target.closest("[data-mbdel]");
     if (del) { const [k, i] = del.dataset.mbdel.split("|"); MB.f[k].splice(+i, 1); mbRenderList(k); mbPreview(); return; }
     const mv = e.target.closest("[data-mbmove]");
@@ -973,6 +981,15 @@ function mbEditFrom(m) {
   });
   $("#mbSave").addEventListener("click", () => { if (mbStore()) toast(`${MB.f.name} saved to My monsters`); });
   $("#mbNew").addEventListener("click", () => { mbOpen(mbBlank()); $("#mbName").focus(); });
+  /* 14.10: one monster as a file, and opening one (it joins My monsters as a new monster) */
+  $("#mbFileSave").addEventListener("click", () => { if (!MB.f.name.trim()) { toast("Give your monster a name first"); return; } saveFile(`${MB.f.name.trim().replace(/[^\w -]+/g, "").replace(/\s+/g, "-") || "monster"}.monster.json`, JSON.stringify(monFileMake(MB.f), null, 2)); });
+  $("#mbFileOpen").addEventListener("click", () => $("#mbFileIn").click());
+  $("#mbFileIn").addEventListener("change", async e => {
+    const file = e.target.files[0]; e.target.value = ""; if (!file) return;
+    let D; try { D = JSON.parse(await file.text()); } catch { toast("That file isn't JSON."); return; }
+    const r = monFileRead(D); if (r.error) { toast(r.error); return; }
+    mbLoadLib(); MB.lib.unshift(r.f); if (!mbSaveLib()) return; bsCustomRefresh(); mbOpen(r.f); toast(`${r.f.name} added to My monsters`);
+  });
   $("#mbCopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(bsText(mbCompile(MB.f), "custom")); toast("Stat block copied"); } catch { toast("Couldn't copy here"); } });
   $("#mbToCamp").addEventListener("click", () => {
     const c = Store.get($("#mbCamp").value); if (!c) { toast("Create a campaign first (Campaign Tracker)"); return; }

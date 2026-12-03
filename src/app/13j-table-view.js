@@ -17,7 +17,7 @@ function restoreSheetFightReturn() {
 
 function sheetTableState(main, c) {
   const panels = $("#sheetTablePanels", main);
-  if (!c || panels?.dataset.character !== c.id) return {};
+  if (!c || !panels || panels.dataset.character !== c.id) return {};
   return {
     tab: panels.dataset.active,
     open: new Set($$("details[data-table-details][open]", panels).map(d => d.dataset.tableDetails)),

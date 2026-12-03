@@ -91,12 +91,12 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
   const [references, monsterIndex] = await Promise.all([getReferences, getMonsterIndex]);
   const words = query ? query.split(" ") : [], matches = [], playable = new Set();
   const wants = kind => !type || type === kind;
-  const add = (kind, name, src, homebrew, open, group = "") => {
+  const add = (kind, name, src, homebrew, open, group = "", sourceName = "") => {
     if (!sourceAllowed(rules, src, homebrew)) return;
     const entryKey = JSON.stringify([kind, name.toLowerCase(), src]);
     if (group === "Book reference" && playable.has(entryKey)) return;
     if (group !== "Book reference") playable.add(entryKey);
-    const source = src ? dmBook(src).name : homebrew ? "Homebrew" : ed === "2024" ? "SRD 5.2" : "SRD 5.1";
+    const source = sourceName || (src ? dmBook(src).name : homebrew ? "Homebrew" : ed === "2024" ? "SRD 5.2" : "SRD 5.1");
     if (query) {
       const label = compendiumText([name, group, kind, source].join(" "));
       if (!words.every(word => label.includes(word))) return;
@@ -170,6 +170,8 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
   if (wants("Feat")) for (const feat of featList(ed)) {
     add("Feat", feat[0], feat[6], feat[5], b => reference(feat[0], `<p>${esc(featReqText(feat))}</p>${spFormat(feat[3])}${bookLine({ src: feat[6] })}`, b));
   }
+  /* 12.15: the Gestalt rules (07dd), with the 2024 rules */
+  if (wants("Other rules") && ed === "2024") for (const g of gbCompendiumEntries()) add("Other rules", g.name, null, false, b => reference(g.name, g.html, b), "Gestalt rules", "Gestalt Campaign Rules");
   if (type !== "Monster" || canBrowseMonsters) {
     for (const entry of references || []) {
       if ((entry.ed || "2014") !== ed || !wants(entry.kind) || (entry.kind === "Monster" && !canBrowseMonsters)) continue;

@@ -25,7 +25,7 @@ document.addEventListener("click", e => {
   const cur = c.hpCur; pcLevelTo(c, c.level); if (cur !== undefined && cur !== "") c.hpCur = Math.min(+cur, c.hp);
   pcRefresh(c); toast(`${c.name}'s sheet now matches the homebrew`);
 });
-const pcById = id => (currentPC && currentPC.id === id ? currentPC : PCS.roster.find(x => x.id === id)) || null;
+const pcById = id => (pcUsesStandardRules(currentPC) && currentPC.id === id ? currentPC : standardPCById(id)) || null;
 function pcRefresh(c) {
   if (currentPC && currentPC.id === c.id) renderPC();
   pcPersist(); renderRoster();
@@ -608,7 +608,7 @@ function choiceBox(title, msg, opts, yes = "OK") {
   });
 }
 const FT = { ed: "2024", q: "", grp: "", ok: false, target: undefined };
-function ftTargets() { const l = []; if (currentPC) l.push(currentPC); PCS.roster.forEach(c => { if (!l.some(x => x.id === c.id)) l.push(c); }); return l; }
+function ftTargets() { const l = []; if (pcUsesStandardRules(currentPC)) l.push(currentPC); standardRoster().forEach(c => { if (!l.some(x => x.id === c.id)) l.push(c); }); return l; }
 const ftTarget = () => ftTargets().find(c => c.id === FT.target) || null;
 const pcFeatNames = c => [...Object.values(c.asiPicks || {}).filter(v => v && v.feat).map(v => v.feat), ...(c.bonusFeats || []).map(b => b.n), ...(c.feats || []).filter(f => f.bgFeat).map(f => f.f.slice(6))];
 function pcRebuild(c) { const cur = c.hpCur; pcLevelTo(c, c.level); if (cur !== undefined && cur !== "") c.hpCur = Math.min(+cur, c.hp); pcRefresh(c); }
@@ -617,7 +617,7 @@ function renderFeats() {
   if (FT.target === undefined || (FT.target && !list.some(c => c.id === FT.target))) { FT.target = list.length ? list[0].id : ""; const t = ftTarget(); if (t) FT.ed = edOf(t); }
   $$("input[name=ftEd]").forEach(r => r.checked = r.value === FT.ed);
   const t = ftTarget(), ed = FT.ed;
-  $("#ftTargetRow").innerHTML = list.length ? `<span>Add feats to</span><select id="ftTarget" aria-label="Character to add feats to"><option value="">No one (just browsing)</option>${list.map(c => `<option value="${esc(c.id)}" ${c.id === FT.target ? "selected" : ""}>${esc(c.name)} · Lv ${totalLv(c)} ${esc((c.multi || []).length ? classLine(c) : c.cls)} (${edOf(c)})</option>`).join("")}</select>`
+  $("#ftTargetRow").innerHTML = list.length ? `<span>Add feats to</span><select id="ftTarget" aria-label="Character to add feats to"><option value="">No one (just browsing)</option>${list.map(c => `<option value="${esc(c.id)}" ${c.id === FT.target ? "selected" : ""}>${esc(c.name)} · Lv ${totalLv(c)} ${esc((c.multi || []).length ? classLine(c) : c.cls)} (${esc(edOf(c))})</option>`).join("")}</select>`
     : `<span class="muted" style="font-size:14px">Forge a character on the Characters tab to add feats to them here.</span>`;
   const hasHb = featList(ed).some(F => F[5]);
   const grps = (ed === "2024" ? [["", "All"], ["g", "General"], ["o", "Origin"], ["d","Dragonmark"], ["b", "Epic boon"]] : [["", "All"]]).concat(hasHb ? [["h", "Homebrew"]] : []);

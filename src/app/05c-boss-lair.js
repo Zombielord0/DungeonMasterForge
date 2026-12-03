@@ -108,11 +108,13 @@ function bossSeed(c, e, ownerId) {
   const entry=m&&!m.statRef&&campaignCreature(c,m.stat);
   const stored=entry&&(!m.statEdition||entry.ed===m.statEdition)?entry:null;
   const kit=mon?.bossKit||stored?.bossKit;
-  if(kit) return bossConfig({...kit,owner:m.id});
+  /* Phase 14: a builder monster's boss phases, unless its boss kit has its own */
+  const phases=(Array.isArray(mon?.phases)?mon.phases:Array.isArray(stored?.phases)?stored.phases:[]).map(p=>({name:p.name,hp:p.hp,text:p.text}));
+  if(kit) return bossConfig({...kit,phases:kit.phases?.length?kit.phases:phases,owner:m.id});
   const incomplete=mon&&(mon.ref||mon.referenceOnly||mon.referenceSummary||mon.rulesSummary||mon.pend||(mon.src&&dmBook(mon.src)?.lic==="reference"));
   const lair=incomplete?[]:mon?.lair||stored?.lair||[];
   const resources=bossResourceSeed(incomplete?null:mon,f?.ed);
-  return bossConfig({name:mon?.n||stored?.name||"Encounter mechanics",owner:m?.id||"",...resources,actions:lair.map((a,i)=>({name:Array.isArray(a)?a[0]:"Lair action "+(i+1),text:Array.isArray(a)?a[1]:a})),objects:[],clocks:[],phases:[],regional:!incomplete&&typeof mon?.regional==="string"?mon.regional:""});
+  return bossConfig({name:mon?.n||stored?.name||"Encounter mechanics",owner:m?.id||"",...resources,actions:lair.map((a,i)=>({name:Array.isArray(a)?a[0]:"Lair action "+(i+1),text:Array.isArray(a)?a[1]:a})),objects:[],clocks:[],phases,regional:!incomplete&&typeof mon?.regional==="string"?mon.regional:""});
 }
 function bossLegendaryWindow(e){return (e.round||0)+":"+String(e.turn||"");}
 function bossLegendaryAvailable(e,p){

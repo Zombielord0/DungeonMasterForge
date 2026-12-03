@@ -5,13 +5,24 @@ const PC_KEY = "dmforge.pcs.v1";
 const PCS = { cur: null, roster: [], updated: 0 };
 let pcRemote = null, pcTimer = null, pcWriteTask = null, pcLocalDirty = false, pcRemoteDirty = false;
 /* ---- multiclassing: c.multi = [{ cls, lv, subclass }] beside the main class (c.cls at c.level) ---- */
-const clsLv = (c, k) => !c ? 0 : c.cls === k ? c.level : (((c.multi || []).find(x => x.cls === k)) || {}).lv || 0;
+const pcUsesStandardRules = c => !!c && !CharacterProgression.isGestalt(c);
+const standardRoster = () => PCS.roster.filter(pcUsesStandardRules);
+const standardPCById = id => PCS.roster.find(c => pcUsesStandardRules(c) && c.id === id);
+const clsLv = (c, k) => CharacterProgression.classLevel(c, k);
 // Variants use the feature scaling of their parent class while keeping separate character class levels.
-const classFeatureLevel = (c, k) => Math.max(clsLv(c, k),
+const classFeatureLevel = (c, k) => CharacterProgression.isGestalt(c) ? clsLv(c, k) : Math.max(clsLv(c, k),
   baseClassOf(c.cls) === k ? +c.level : 0,
   ...(c.multi || []).filter(x => baseClassOf(x.cls) === k).map(x => +x.lv));
-const totalLv = c => (c.level || 0) + (c.multi || []).reduce((s2, x) => s2 + (+x.lv || 0), 0);
-const classLine = c => [`${c.cls} ${c.level}`, ...(c.multi || []).filter(x => +x.lv > 0).map(x => `${x.cls} ${x.lv}`)].join(" / ");
+const totalLv = c => CharacterProgression.characterLevel(c);
+function classLine(c) {
+  if (CharacterProgression.isGestalt(c)) {
+    if (CharacterProgression.gestaltRecordError(c)) return "Gestalt";
+    /* a track with several classes (§16.1): "Fighter 5 + Rogue 1 / Warlock 6" */
+    const classes = c.classTracks.map(track => track.classes.length > 1 ? track.classes.map(e => `${e.classId} ${e.level}`).join(" + ") : track.classes[0].classId).join(" / ");
+    return `Gestalt · Lv ${totalLv(c)} ${classes}`;
+  }
+  return [`${c.cls} ${c.level}`, ...(c.multi || []).filter(x => +x.lv > 0).map(x => `${x.cls} ${x.lv}`)].join(" / ");
+}
 const MC_PREREQ = { Barbarian: [["str"]], Bard: [["cha"]], Cleric: [["wis"]], Druid: [["wis"]], Fighter: [["str", "dex"]], Monk: [["dex"], ["wis"]], Paladin: [["str"], ["cha"]], Ranger: [["dex"], ["wis"]], Rogue: [["dex"]], Sorcerer: [["cha"]], Warlock: [["cha"]], Wizard: [["int"]] };
 const mcPrereq = k => MC_PREREQ[baseClassOf(k)] || (CLASS_DATA[k] && CLASS_DATA[k].hb ? [[CLASS_DATA[k].pri[0]]] : []); // a homebrew class: its main ability
 const mcPrereqText = k => mcPrereq(k).map(g => g.map(a => `${AB_NAME[a]} 13`).join(" or ")).join(" and ");
@@ -26,7 +37,7 @@ const pcKeep = c => ({ backgroundChoices:c.choices,multi:c.multi?.length?c.multi
 /* Numbers on a sheet are numbers (including the spell block and hit dice). Other members' characters arrive from the campaign database as any JSON, and many
    of these fields are written into the page as they are, so a string here could carry page code. "" stays "" where the
    sheet lets a box be emptied. */
-const PC_NUMS = ["hp", "hpCur", "hpTemp", "ac", "acAuto", "speed", "prof", "hd", "init", "passive", "xp", "startGold", "initBonus", "atkBonus", "formHp", "acBonus"];
+const PC_NUMS = ["hp", "hpCur", "hpTemp", "ac", "acAuto", "speed", "prof", "hd", "init", "passive", "xp", "startGold", "initBonus", "atkBonus", "formHp", "acBonus", "concCheck"];
 function pcNums(c) {
   const n = v => { const x = parseFloat(v); return Number.isFinite(x) ? x : 0; };
   if (c.level !== undefined) c.level = clamp(Math.round(n(c.level)) || 1, 1, 20);
@@ -48,12 +59,12 @@ function pcNums(c) {
    only a rules edition that isn't 2014/2024 and number fields that aren't numbers are fixed; text is kept exactly as typed.
    Page code hidden in text is stopped by the page-wide guard (00-guard.js) and by esc() in the templates. */
 function pcIncoming(d) {
-  if (!d || typeof d !== "object" || Array.isArray(d)) return d;
+  if (!d || typeof d !== "object" || Array.isArray(d) || CharacterProgression.isGestalt(d)) return d;
   if (d.ed !== undefined && d.ed !== "2014" && d.ed !== "2024") d.ed = "2014";
   pcNums(d);
   return d;
 }
-function pcEnsure(c) { if (c) { pcNums(c); if(c.death?.dead)companionOnOwnerDeath(c); if (c.bgV === undefined && c.cls) { c.bgV = 1; if (c.ed === "2024") c.bgAsiLegacy = true; } if (!c.id) c.id = uid("pc"); if (c.subclass === undefined) { const f = (c.feats || []).find(x => String(x.f).startsWith("Subclass: ") && x.f !== "Subclass: not chosen yet"); c.subclass = f ? f.f.slice(10) : null; } if (!Array.isArray(c.prepared)) c.prepared = []; wizardBookUpgrade(c); syncGrantedSpells(c); syncDragonbornBreath(c); syncClockworkDevices(c); withTraitRes(c); raceLvUpgrade(c); hookUpgrade(c); } return c; }
+function pcEnsure(c) { if (pcUsesStandardRules(c)) { pcNums(c); if(c.death?.dead)companionOnOwnerDeath(c); if (c.bgV === undefined && c.cls) { c.bgV = 1; if (c.ed === "2024") c.bgAsiLegacy = true; } if (!c.id) c.id = uid("pc"); if (c.subclass === undefined) { const f = (c.feats || []).find(x => String(x.f).startsWith("Subclass: ") && x.f !== "Subclass: not chosen yet"); c.subclass = f ? f.f.slice(10) : null; } if (!Array.isArray(c.prepared)) c.prepared = []; wizardBookUpgrade(c); syncGrantedSpells(c); syncDragonbornBreath(c); syncClockworkDevices(c); withTraitRes(c); raceLvUpgrade(c); hookUpgrade(c); } return c; }
 function pcPersist() {
   PCS.cur = currentPC; PCS.updated = Date.now();
   if (currentPC) { const i = PCS.roster.findIndex(x => x.id === currentPC.id); if (i >= 0) PCS.roster[i] = currentPC; }
@@ -114,15 +125,28 @@ function renderPC() {
 }
 function keepPC() {
   const c = currentPC; if (!c) return;
+  const error = CharacterProgression.gestaltRecordError(c);
+  if (error) { toast(error); return; }
+  /* a saved character is the player's own (owner, 2026-12-02): the campaign's Gestalt rules apply only if it joins the party */
+  const party = typeof gbPartyProblem === "function" ? gbPartyProblem(c) : "";
   if (!PCS.roster.some(x => x.id === c.id)) PCS.roster.unshift(c);
   currentPC = null; RC.id = c.id; forgeOpen(false); pcPersist(); renderRosterTab();
-  toast(`${c.name} saved to your characters`);
+  toast(`${c.name} saved to your characters${party ? `. It can't join this campaign's party as it is: ${party}` : ""}`);
 }
 function addPCToCampaign(id, p = currentPC) {
   if (!p) { toast("Forge a character first"); return; }
   const c = Store.get(id); if (!c) { toast("Create a campaign first (Campaign Tracker)"); return; }
   if (window.Portal?.linkedTrackerId?.() === id && Portal.changeParty) return Portal.changeParty(p, true);
   c.party = c.party || [];
+  /* a Gestalt character joins this device's Tracker party (07da); campaign play on the server comes with Phase 10 */
+  if (CharacterProgression.isGestalt(p)) {
+    if (GP.gestaltRecordError(p) || !p.gestaltBuild || pcIsDraft(p)) { toast("Save the character first."); return; }
+    const f = gbPartyFields(p), gx = c.party.find(x => x.pcId === p.id);
+    if (gx) Object.assign(gx, f); else c.party.unshift({ id: uid("p"), pcId: p.id, player: "", ...f });
+    Store.save(c); toast(gx ? `Updated ${p.name} in “${c.name}”` : `${p.name} joined the party in “${c.name}”`);
+    if (activeId === id && location.hash === "#tracker") renderTracker();
+    return;
+  }
   const notes = sheetText(p).split("\n").slice(1).join("\n"), ex = c.party.find(x => x.pcId === p.id);
   if (ex) Object.assign(ex, { name: p.name, cls: `${p.race} ${p.cls}`, level: p.level, notes });
   else c.party.unshift({ id: uid("p"), pcId: p.id, name: p.name, cls: `${p.race} ${p.cls}`, level: p.level, player: "", notes });
@@ -453,7 +477,7 @@ function renderPrepList(c = currentPC, pre = "pc") {
 }
 
 /* ---- prepare from the Spells tab ---- */
-function spTargets() { const l = []; if (currentPC && currentPC.spell) l.push(currentPC); PCS.roster.forEach(c => { if (c.spell && !l.some(x => x.id === c.id)) l.push(c); }); return l; }
+function spTargets() { const l = []; if (pcUsesStandardRules(currentPC) && currentPC.spell) l.push(currentPC); standardRoster().forEach(c => { if (c.spell && !l.some(x => x.id === c.id)) l.push(c); }); return l; }
 function spTargetPC() { return spTargets().find(c => c.id === SP.target) || null; }
 function renderSpTargets() {
   const row = $("#spTargetRow"), list = spTargets();

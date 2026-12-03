@@ -175,7 +175,7 @@ function sessionDashboardHTML(c) {
   </div>`;
 }
 function renderSub(c) {
-  if (subTab === "sources") return campaignSourcesHTML(c);
+  if (subTab === "sources") return campaignSourcesHTML(c) + campaignGestaltHTML(c);
   if (subTab === "handouts") return campaignHandoutsHTML(c);
   if (subTab === "session") return sessionDashboardHTML(c);
   if (subTab === "encounters") return renderEncounters(c);
@@ -208,13 +208,13 @@ function renderSub(c) {
 }
 // Hand campaign loot to a member with a saved sheet.
 function lootGiveHTML(camp, it) {
-  const inParty = new Set((camp.party || []).map(p => p.pcId)), L = PCS.roster.filter(p => inParty.has(p.id));
+  const inParty = new Set((camp.party || []).map(p => p.pcId).filter(Boolean)), L = standardRoster().filter(p => inParty.has(p.id));
   if (!L.length) return "";
   return `<select class="loot-give" data-lootgive="${esc(it.id)}" aria-label="Give ${esc(it.item || "item")} to a character"><option value="">${it.givenTo ? `Given to ${esc(it.givenTo)}` : "Give to…"}</option>${L.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select>`;
 }
 document.addEventListener("change", e => {
   const t = e.target; if (!t.dataset || !t.dataset.lootgive || !t.value) return;
-  const camp = Store.get(activeId), it = camp && (camp.loot || []).find(x => x.id === t.dataset.lootgive), p = PCS.roster.find(x => x.id === t.value);
+  const camp = Store.get(activeId), it = camp && (camp.loot || []).find(x => x.id === t.dataset.lootgive), p = standardPCById(t.value);
   if (!it || !p || !camp.party?.some(entry => entry.pcId === p.id)) return;
   itLoad(); const ref = (it.ref && itFind(it.ref)) || [...itCustomList(), ...IT.data[edOf(p)]].find(x => x.n.toLowerCase() === String(it.item || "").toLowerCase());
   p.inv = p.inv || [];
@@ -1016,7 +1016,7 @@ function randRoll(c) {
     pool = raw[rules.edition].filter(m => !monsterReferenceOnly(m) && sourceAllowed(rules, m.src, false) && CR_XP[m.cr] !== undefined && monsterXP(m)>0 && m.hp > 0)
       .map(m => m.env?.length ? m : { ...m, env: habitats.get(m.n) || [] });
   }
-  const res = randomEncounter(makeRng("rand", Date.now(), Math.random()), RAND.env, lv, partySize(c), RAND.diff, pool);
+  const res = randomEncounter(makeRng("rand", Date.now(), Math.random()), RAND.env, lv, gbEncPartySize(c, lv, RAND.diff), RAND.diff, pool);
   if (!res) { toast("No monsters live there in the Monster Manual. Try another place."); return; }
   const g = res.groups[0], label = (RAND_ENVS.find(x => x[0] === RAND.env) || [0, RAND.env])[1];
   const e = newEncounter(null, `Random: ${label} — ${g.count > 1 ? g.count + " × " : ""}${g.name}`, lv, res.groups, { notes: res.hook, kind: "random" });
@@ -1106,6 +1106,7 @@ function encGuide(c, e) {
     : `Enemies try to flee or surrender when ${boss ? `${boss.name} falls, or ` : ""}half their number are down. A captured survivor is a great source of information for the next chapter.`]);
   const base = types.filter(t => !t.boss).sort((a, b) => b.n - a.n)[0];
   P.push(["Scaling", `Rated ${M.rating} for ${M.p} heroes of level ${M.lv} (adjusted XP ${M.adj.toLocaleString()}). Too easy? ${base ? `Add 1–2 more enemies of the ${base.name} type, or ` : ""}give the enemies maximum HP and a terrain advantage. Too hard? ${base && base.n > 1 ? `Remove one ${base.name}, ` : ""}have one enemy hold back or flee early, or let an ally NPC arrive in round 3.`]);
+  const gb = gbEncGuide(c, e, M); if (gb) P.push(gb); /* Phase 11: a party with Gestalt characters */
   P.push(["Rewards", `${M.raw.toLocaleString()} XP total (${Math.floor(M.raw / M.p).toLocaleString()} each for ${M.p} heroes). Add a clue, a key, or a coin pouch worth about ${Math.max(5, Math.round(M.raw / 10 / 5) * 5)} gp on the bodies.`]);
   return P;
 }
@@ -1154,6 +1155,7 @@ function encCard(c, e) {
       <button class="icon-btn" data-ea="delEnc" data-eid="${e.id}" title="Delete encounter">✕</button>
     </div>
     <div class="enc-meta"><span class="r ${M.rating}">${M.rating}</span> <span>Adjusted XP <b>${M.adj.toLocaleString()}</b> · ${M.raw.toLocaleString()} XP to award</span> <span class="lvl-in">Level <input type="number" min="1" max="20" data-ef="level" data-eid="${e.id}" value="${M.lv}"></span>${e.kind ? `<span class="tag">${e.kind === "boss" ? "Boss" : e.kind === "skirmish" ? "Skirmish" : "Main"}</span>` : ""}</div>
+    ${gbEncMetaHTML(c, e, M)}
     <div class="enc-bar">
       ${(c.maps || []).length ? `<label>Encounter map <select data-ef="map" data-eid="${esc(e.id)}">
         <option value="">No map</option>${(c.maps || []).map(m => `<option value="${esc(m.id)}" ${m.id === e.mapId ? "selected" : ""}>${esc(m.name)}</option>`).join("")}
@@ -1192,19 +1194,19 @@ function encCard(c, e) {
 /* the party during play: AC, hit points, conditions, concentration, passive Perception, with damage and healing */
 const XP_LEVELS = [0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000, 85000, 100000, 120000, 140000, 165000, 195000, 225000, 265000, 305000, 355000];
 const xpNext = c => { const L = totalLv(c); return L >= 20 ? null : XP_LEVELS[L]; };
-const partyChars = camp => (camp.party || []).map(pt => ({ pt, pc: pt.pcId ? PCS.roster.find(x => x.id === pt.pcId) : null }));
+const partyChars = camp => (camp.party || []).map(pt => ({ pt, pc: pt.pcId ? partyPCById(pt.pcId) : null })); /* Gestalt too (07da) */
 function partyGlanceHTML(camp) {
   const P = partyChars(camp); if (!P.length) return "";
   const row = ({ pt, pc }) => {
     if (!pc) return `<tr><td><b>${esc(pt.name || "Hero")}</b><br><span class="muted" style="font-size:13px">${esc(pt.cls || "")} · no saved sheet</span></td><td colspan="6" class="muted">Save the character on the Characters tab to see it here.</td></tr>`;
-    pcEnsure(pc);
+    if (!CharacterProgression.isGestalt(pc)) pcEnsure(pc);
     const conds = CONDS.filter(([k]) => condOn(pc, k)).map(([, l]) => l), D = pc.death || {}, max = +pc.hp || 0, hp = pc.hpCur === undefined || pc.hpCur === "" || isNaN(+pc.hpCur) ? max : +pc.hpCur, pct = max ? Math.max(0, Math.min(100, Math.round(hp / max * 100))) : 0;
     const state = D.dead ? "☠ Dead" : hp === 0 ? (D.stable ? "Stable" : `Dying (${D.s || 0}✓ ${D.f || 0}✗)`) : "";
-    return `<tr class="${hp === 0 ? "down" : ""}"><td><button type="button" class="link-b" data-openpc="${esc(pc.id)}" title="Open ${esc(pc.name)}'s sheet"><b>${esc(pc.name)}</b></button><br><span class="muted" style="font-size:13px">${esc((pc.multi || []).length ? classLine(pc) : `${pc.cls} ${pc.level}`)}${pt.player ? ` · ${esc(pt.player)}` : ""}</span></td>
+    return `<tr class="${hp === 0 ? "down" : ""}"><td><button type="button" class="link-b" data-openpc="${esc(pc.id)}" title="Open ${esc(pc.name)}'s sheet"><b>${esc(pc.name)}</b></button><br><span class="muted" style="font-size:13px">${esc((pc.multi || []).length || CharacterProgression.isGestalt(pc) ? classLine(pc) : `${pc.cls} ${pc.level}`)}${pt.player ? ` · ${esc(pt.player)}` : ""}</span></td>
       <td><b>${esc(pc.ac)}</b></td>
       <td><div class="hpbar"><span style="width:${pct}%"></span></div>${hp}/${max}${+pc.hpTemp ? ` <span class="muted">+${pc.hpTemp}</span>` : ""}${state ? `<br><span class="warn">${state}</span>` : ""}</td>
       <td>${pc.passive}</td><td>${sgn(pc.init)}</td>
-      <td>${conds.length || exhOf(pc) ? `<span class="warn">${esc([...conds, ...(exhOf(pc) ? [`Exhaustion ${exhOf(pc)}`] : [])].join(", "))}</span>` : `<span class="muted">—</span>`}${pc.conc ? `<br><span class="tag gold">◎ ${esc(pc.conc.spell)}</span>${pc.concCheck ? ` <span class="warn">save DC ${pc.concCheck}</span>` : ""}` : ""}</td>
+      <td>${conds.length || exhOf(pc) ? `<span class="warn">${esc([...conds, ...(exhOf(pc) ? [`Exhaustion ${exhOf(pc)}`] : [])].join(", "))}</span>` : `<span class="muted">—</span>`}${pc.conc ? `<br><span class="tag gold">◎ ${esc(pc.conc.spell)}</span>${+pc.concCheck ? ` <span class="warn">save DC ${esc(+pc.concCheck)}</span>` : ""}` : ""}</td>
       <td><div class="row" style="gap:4px;flex-wrap:nowrap"><input type="number" min="0" data-pgamt="${esc(pc.id)}" placeholder="0" style="width:58px" aria-label="Amount for ${esc(pc.name)}"><button class="btn sm danger" type="button" data-pg="damage" data-pc="${esc(pc.id)}" title="Damage ${esc(pc.name)}">−</button><button class="btn sm" type="button" data-pg="heal" data-pc="${esc(pc.id)}" title="Heal ${esc(pc.name)}">+</button></div></td></tr>`;
   };
   return `<div class="party-glance sec"><div class="sec-h"><h3>Party</h3><span class="sp"></span><span class="muted" style="font-size:13px">Live from each character's sheet · damage applies to temp HP first and asks for concentration saves</span></div>
@@ -1699,7 +1701,7 @@ function journalFor(c) {
   const seen = x => x && x.players !== "No";
   const cal = c.cal && c.cal.weather ? { day: c.cal.day, season: cap1(calSeason(c.cal)), weather: c.cal.weather.text || "" } : null;
   return {
-    name: c.name || "", cal, sourceRules: normalizeSourceRules(c.sourceRules),
+    name: c.name || "", cal, sourceRules: normalizeSourceRules(c.sourceRules), gestaltRules: CharacterProgression.normalizeGestaltRules(c.gestaltRules),
     handouts: journalHandouts(c).filter(x => x.revealed === true).map(x => ({
       id: x.id, title: x.title.slice(0, 100), notes: String(x.notes || "").slice(0, 4000),
       picture: journalPictureOK(x.picture) ? x.picture : undefined, url: npcUrlOk(x.url) ? x.url : undefined,

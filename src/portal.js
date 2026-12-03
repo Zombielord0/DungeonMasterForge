@@ -23,6 +23,7 @@ const PLAYER_VIEWS = ["character", "roster", "compendium", "spells", "feats", "i
 const S = {
   user: null, campaigns: [], camp: null,
   synced: new Map(),   // character id -> { v: version, json: last saved JSON, keys sorted (sameJSON) }
+  refused: new Map(),  // character id -> the JSON the campaign refused (Phase 10): not sent again until it changes
   owners: new Map(),   // character id -> { id, name }
   party: new Set(), withdrawn: new Set(),
   since: null, saveTimer: null, saveTask: null, again: false,
@@ -30,6 +31,7 @@ const S = {
   members: [], activity: [], renderPending: false,
   chat: { msgs: [], open: null, drafts: {}, stopped: true, stick: false },
   shared: {},          // what the DM shares: { journal: {data, updatedAt}, turns: {data, updatedAt} }
+  sharedLoaded: false, // whether that has arrived since the campaign opened (until then its Gestalt rules aren't known)
   published: {},       // DM: the JSON last sent for each, so only changes are sent
   hbReqs: [],          // homebrew waiting for the DM: a player's own, or (DM) everyone's
 };
@@ -51,6 +53,9 @@ const Portal = window.Portal = {
   linkedTrackerId: () => Portal.cloud && isDM() ? trackerId() : null,
   inParty: partyIncludes, changeParty,
   sourceRules: () => isDM() ? Store.get(trackerId())?.sourceRules : S.shared.journal?.data?.sourceRules,
+  /* the campaign's Gestalt rules (Phase 10): the DM's Tracker campaign, or what the DM shared */
+  /* null while a player's page hasn't heard the rules yet: the server, which checks every save, decides meanwhile */
+  gestaltRules: () => isDM() ? Store.get(trackerId())?.gestaltRules : S.sharedLoaded ? S.shared.journal?.data?.gestaltRules : null,
   rolled: (c, e) => shareRoll(c, e),
   api: (path, opts) => api(path, opts),        // the Requests tab (20-requests.js) talks to the server through this
   signedIn: () => !!S.user,
@@ -503,7 +508,7 @@ async function pulseTick() {
   P.timer = setTimeout(pulseTick, idle ? PULSE_IDLE_MS : PULSE_MS);
 }
 
-function stopLoops() { pulseStop(); stopChat(); cancelSheetSave(); S.hbReqs = []; hbReqAlert(); S.shared = {}; S.published = {}; renderTurnBar(); }
+function stopLoops() { pulseStop(); stopChat(); cancelSheetSave(); S.hbReqs = []; hbReqAlert(); S.shared = {}; S.sharedLoaded = false; S.published = {}; renderTurnBar(); }
 
 /* Every character from the database, yours too (a DM can edit your sheet): fix its numbers and rules edition before
    anything reads or remembers it (pcIncoming, in the app; lossless). Text stays as typed; the page guard and esc() keep
@@ -625,6 +630,8 @@ async function flushSheets() {
       const json = sameJSON(c), s = S.synced.get(c.id);
       if (s && s.json === json) continue;
       if (!s) {
+        /* refused by the campaign's rules (Phase 10): said once, and not tried again until the sheet changes */
+        if (S.refused.get(c.id) === json) continue;
         const r = await api(path, { method: "POST", body: { id: c.id, data: c } });
         if (!stillHere()) return false;
         if (r.ok) { remember({ ...r.data, data: JSON.parse(json) }); continue; }
@@ -637,6 +644,7 @@ async function flushSheets() {
           S.again = true;
           continue;
         }
+        if (r.status === 403) { S.refused.set(c.id, json); toast(`${r.data.error || "The campaign refused it."} ${c.name} isn't saved to the campaign.`); continue; }
         failed = true; toast(r.data.error || `Couldn't save ${c.name}`); continue;
       }
       const r = await api(path + "/" + encodeURIComponent(c.id), { method: "PUT", body: { data: c, baseVersion: s.v } });
@@ -865,6 +873,15 @@ async function loadParty() {
 
 function partyCard(c) {
   const o = S.owners.get(c.id) || {};
+  if (CharacterProgression.isGestalt(c)) {
+    /* Phase 10 (10.9): the ruleset and variant, and whether it waits for the DM under the campaign's rules */
+    const st = o.id === S.user.id ? "" : CharacterProgression.gestaltPending(Store.get(trackerId())?.gestaltRules, c); /* the DM's own: never waits */
+    return `<div class="party-card-wrap"><button class="party-card" type="button" data-open="${esc(c.id)}">
+      <b>${esc(c.name)}</b> <small class="muted">${esc(o.id === S.user.id ? "DM" : o.name || "")}</small>
+      <span class="pc-line">${esc(classLine(c))}</span>
+      <span class="pc-stats"><span class="tag">Gestalt · ${esc(gbVariantName(c.gestaltVariant))}</span>${st ? `<span class="tag gold" data-gbpartystate>${st === "outside" ? "Outside your rules" : "Waiting for approval"}</span>` : ""}</span>
+    </button>${st && trackerId() ? `<button class="btn sm" type="button" data-gbapprove-party="${esc(c.id)}">Approve ${esc(c.name)}</button>` : ""}</div>`;
+  }
   const last = S.activity.find(x => x.characterId === c.id);
   const hp = c.hpCur ?? c.hp;
   const low = c.hp && hp / c.hp <= 0.35;
@@ -875,6 +892,16 @@ function partyCard(c) {
     ${last ? `<small class="muted">● edited ${esc(ago(last.at))}</small>` : ""}
   </button>`;
 }
+
+/* the DM approves a waiting Gestalt character from its party card: the approval goes into the Tracker campaign's rules */
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-gbapprove-party]"); if (!b || !isDM()) return;
+  const t = Store.get(trackerId()); if (!t) { toast("Link a Tracker campaign on the Party tab first."); return; }
+  const id = b.dataset.gbapproveParty, c = PCS.roster.find(x => x.id === id), R = CharacterProgression.normalizeGestaltRules(t.gestaltRules);
+  if (R.approved.includes(id)) return;
+  gestaltRulesSet(t, { ...R, approved: [...R.approved, id] }, { [id]: c ? c.name : id });
+  publishShared(); renderParty(); toast(`${c ? c.name : "Character"} approved.`);
+});
 
 function renderParty(fetch) {
   const host = $("#partyMain"); if (!host || !isDM()) return;
@@ -973,6 +1000,7 @@ function trackerId() {
 
 function syncTracker() {
   if (!isDM() || !Portal.cloud) return;
+  /* players' Standard characters, and their playable Gestalt ones (Phase 10, 10.10), as main's party set says */
   let id = trackerId(), t = id && Store.get(id);
   if (!t) {
     /* The DM's campaign gets its Tracker campaign straight away, not only when a player joins, so the Tracker and
@@ -987,7 +1015,9 @@ function syncTracker() {
     (p.portalCampaign === S.camp.id || S.withdrawn.has(p.pcId)) && !S.party.has(p.pcId));
   for (const c of PCS.roster) {
     if (!S.party.has(c.id)) continue;
-    const fresh = {
+    if (CharacterProgression.isGestalt(c) && (!c.gestaltBuild || CharacterProgression.gestaltRecordError(c))) continue;
+    /* a Gestalt character has no Standard sheet text: its classes and variant instead (07da) */
+    const fresh = CharacterProgression.isGestalt(c) ? { ...gbPartyFields(c), player: (S.owners.get(c.id) || {}).name || "", portalCampaign: S.camp.id } : {
       name: c.name, cls: `${c.race} ${c.cls}`, level: c.level, player: (S.owners.get(c.id) || {}).name || "",
       portalCampaign: S.camp.id,
     };
@@ -1051,10 +1081,11 @@ async function loadShared() {
   if (campaignId !== S.camp?.id || !Portal.cloud || isDM()) return true;
   if (!r.ok) return false;
   const before = S.shared, after = r.data || {};
-  S.shared = after;
+  S.shared = after; S.sharedLoaded = true;
   if (before.journal?.updatedAt !== after.journal?.updatedAt) {
-    const oldRules = before.journal?.data?.sourceRules, rules = after.journal?.data?.sourceRules;
-    if (JSON.stringify(oldRules) !== JSON.stringify(rules)) {
+    /* the source rules or the Gestalt rules changed (or just arrived): the Forge form follows them */
+    const pick = j => JSON.stringify([j?.data?.sourceRules, j?.data?.gestaltRules]);
+    if (pick(before.journal) !== pick(after.journal)) {
       pcSelectsRefresh();
       if (location.hash === "#compendium") compendiumSearch();
     }

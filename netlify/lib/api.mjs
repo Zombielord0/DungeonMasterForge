@@ -2,6 +2,7 @@
 // against a plain Postgres: `db` only needs `query(text, params) -> { rows }`, and
 // `user` is the signed-in Identity user ({ id, email, name }) or null.
 import { describeChange } from "./diff.mjs";
+import { gestaltRecordError, isGestalt, normalizeGestaltRules, gestaltCampaignError, gestaltRulesChanges, classDefFromHomebrew, sameClassDef } from "../../src/character-progression.mjs";
 
 const MAX_SHEET_BYTES = 300_000;
 const MAX_WHISPER = 2000;
@@ -127,6 +128,8 @@ function sharedClean(id, d) {
   const cal = d.cal && typeof d.cal === "object" ? { day: num(d.cal.day), season: str(d.cal.season, 20), weather: str(d.cal.weather, 300) } : null;
   return {
     name: str(d.name, 120), cal,
+    /* the campaign's Gestalt rules (Phase 10); its change log is kept by the server, never taken from the request */
+    gestaltRules: normalizeGestaltRules(d.gestaltRules),
     sourceRules: ["2014", "2024"].includes(d.sourceRules?.edition) ? {
       edition: d.sourceRules.edition, homebrew: d.sourceRules.homebrew === true,
       books: Array.isArray(d.sourceRules.books) ? [...new Set(d.sourceRules.books.filter(x => typeof x === "string" && /^[a-z0-9-]{1,40}$/.test(x)))].slice(0, 100) : [],
@@ -147,9 +150,34 @@ function sharedClean(id, d) {
   };
 }
 
+/* the campaign's Gestalt rules, from the DM's journal record (no record: Standard characters only) */
+async function campaignRules(db, cid) {
+  const { rows } = await db.query("SELECT data FROM campaign_shared WHERE campaign_id = $1 AND id = 'journal'", [cid]);
+  return normalizeGestaltRules(rows[0]?.data?.gestaltRules);
+}
+
+/* Phase 12: a player's Gestalt character carries a copy of each homebrew class's rules (gestaltClasses). It must be the
+   rules of this campaign's homebrew class of that name, or the copy the stored character already had (made before the
+   DM edited the class). The DM may save anything. */
+async function gestaltHomebrewError(db, cid, data, { existing = null, isDM = false } = {}) {
+  if (isDM || !isGestalt(data) || !data.gestaltClasses) return "";
+  for (const [name, def] of Object.entries(data.gestaltClasses)) {
+    if (existing?.gestaltClasses && Object.hasOwn(existing.gestaltClasses, name) && sameClassDef(existing.gestaltClasses[name], def)) continue;
+    const { rows } = await db.query("SELECT data FROM homebrew WHERE campaign_id = $1 AND data->>'kind' = 'class' AND data->>'name' = $2", [cid, name]);
+    if (!rows.length) return `${name} isn't one of this campaign's homebrew classes.`;
+    if (!rows.some(r => sameClassDef(classDefFromHomebrew(r.data), def))) return `${name}'s Gestalt rules don't match this campaign's homebrew class. Open Change build to bring them up to date.`;
+  }
+  return "";
+}
+
 function sheet(data) {
   if (!data || typeof data !== "object" || Array.isArray(data)) throw new HttpError(400, "Character data is missing");
   if (JSON.stringify(data).length > MAX_SHEET_BYTES) throw new HttpError(413, "This character sheet is too large to save");
+  if (isGestalt(data)) {
+    /* whether this campaign allows it is checked by gestaltCampaignError at the save (Phase 10) */
+    const error = gestaltRecordError(data);
+    if (error) throw new HttpError(400, error);
+  }
   return data;
 }
 
@@ -394,8 +422,15 @@ async function route(req, user, db) {
       const charId = clean(p.id || data.id, 64);
       if (!charId) throw new HttpError(400, "Character id is missing");
       data.id = charId;
-      const existing = await getChar(db, cid, charId);
       const inParty = p.inParty === true;
+      /* the campaign's Gestalt rules are for its party (owner, 2026-12-02): a character saved for fun is the player's own */
+      if (inParty) {
+        const rulesError = gestaltCampaignError(await campaignRules(db, cid), data, { isDM, id: charId });
+        if (rulesError) throw new HttpError(403, rulesError);
+        const hbError = await gestaltHomebrewError(db, cid, data, { isDM });
+        if (hbError) throw new HttpError(403, hbError);
+      }
+      const existing = await getChar(db, cid, charId);
       // Create or restore a deleted id atomically. Restores retain their owner
       // and advance the version so a client polling for changes sees them.
       const canRestore = !!existing?.deleted_at && canReadSheet(existing, user, isDM);
@@ -419,6 +454,16 @@ async function route(req, user, db) {
     if (b === "characters" && id && c === "party" && m === "PUT") {
       const p = await body(req);
       if (typeof p?.inParty !== "boolean") throw new HttpError(400, "Choose whether this character is in the party");
+      /* joining the party: the campaign's Gestalt rules (and its homebrew classes) apply from here on */
+      if (p.inParty && !isDM) {
+        const cur = await getChar(db, cid, id);
+        if (cur && !cur.deleted_at && cur.owner_id === user.id && !cur.in_party) {
+          const rulesError = gestaltCampaignError(await campaignRules(db, cid), cur.data, { isDM, id });
+          if (rulesError) throw new HttpError(403, rulesError);
+          const hbError = await gestaltHomebrewError(db, cid, cur.data, { isDM });
+          if (hbError) throw new HttpError(403, hbError);
+        }
+      }
       const { rows } = await db.query(
         `UPDATE characters
             SET in_party = $3,
@@ -448,7 +493,14 @@ async function route(req, user, db) {
 
       const p = await body(req);
       const data = sheet(p.data);
+      if (isGestalt(data) !== isGestalt(cur.data)) throw new HttpError(400, "Changing a character's ruleset is unavailable.");
       data.id = id;
+      if (cur.in_party) {
+        const rulesError = gestaltCampaignError(await campaignRules(db, cid), data, { existing: cur.data, isDM, id });
+        if (rulesError) throw new HttpError(403, rulesError);
+        const hbError = await gestaltHomebrewError(db, cid, data, { existing: cur.data, isDM });
+        if (hbError) throw new HttpError(403, hbError);
+      }
       // Someone else saved since this copy was loaded: hand back their version
       // unless the caller has already seen the warning and chosen to overwrite.
       // "Keep mine" in the clash dialog sends force without a baseVersion; NaN must never reach the integer column
@@ -544,7 +596,18 @@ async function route(req, user, db) {
       const p = await body(req);
       if (!p.data || typeof p.data !== "object" || Array.isArray(p.data)) throw new HttpError(400, "Nothing to share");
       if (JSON.stringify(p.data).length > MAX_SHARED_BYTES) throw new HttpError(413, "Too much to share with the players at once");
-      const text = JSON.stringify(sharedClean(id, p.data));
+      const clean = sharedClean(id, p.data);
+      if (id === "journal") {
+        /* the Gestalt rules log (10.12): the previous log, and a line for each change, written here */
+        const { rows: prev } = await db.query("SELECT data FROM campaign_shared WHERE campaign_id = $1 AND id = 'journal'", [cid]);
+        const before = prev[0]?.data, log = Array.isArray(before?.gestaltLog) ? before.gestaltLog.slice(-50) : [];
+        const ids = clean.gestaltRules.approved.concat(normalizeGestaltRules(before?.gestaltRules).approved);
+        const { rows: named } = ids.length ? await db.query("SELECT id, data->>'name' AS name FROM characters WHERE campaign_id = $1 AND id = ANY($2)", [cid, ids]) : { rows: [] };
+        const names = Object.fromEntries(named.map(r => [r.id, String(r.name || "").slice(0, 80)]));
+        const at = new Date().toISOString(), lines = before ? gestaltRulesChanges(before.gestaltRules, clean.gestaltRules, names) : gestaltRulesChanges(undefined, clean.gestaltRules, names);
+        clean.gestaltLog = [...log, ...lines.map(text => ({ at, text: text.slice(0, 200) }))].slice(-50);
+      }
+      const text = JSON.stringify(clean);
       await db.query(
         `INSERT INTO campaign_shared (campaign_id, id, data) VALUES ($1, $2, $3::jsonb)
          ON CONFLICT (campaign_id, id) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`, [cid, id, text]);
