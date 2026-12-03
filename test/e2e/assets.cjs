@@ -75,12 +75,13 @@ const server = http.createServer((req, res) => {
     if(name==="monsters"){
       const {enrichSrdMonsters}=await import("../../tools/srd-monster-descriptions.mjs");
       const {describeSrdBeasts}=await import("../../tools/srd-beast-descriptions.mjs");
+      const {describeSrdFiendsAndUndead}=await import("../../tools/srd-fiend-undead-descriptions.mjs");
       const {describeBookMonsters}=await import("../../tools/book-monster-descriptions.mjs");
       // Independent rule, edition, and reference-only assertions live in the focused unit tests.
       // Compare the built bytes with the documented overlays, not the untransformed input.
       const identity = catalog => JSON.stringify(["2014","2024"].map(ed=>catalog[ed].map(m=>[m.n,m.src,m.page])));
       const preserved = identity(reviewed);
-      reviewed=describeBookMonsters(describeSrdBeasts(enrichSrdMonsters(reviewed)));
+      reviewed=describeBookMonsters(describeSrdFiendsAndUndead(describeSrdBeasts(enrichSrdMonsters(reviewed))));
       check("monster description overlays preserve exact edition and printing identities",identity(reviewed)===preserved);
       for(const ed of ["2014","2024"])reviewed[ed]=annotateMonsterContent(reviewed[ed],ed,sourceBooks);
     }

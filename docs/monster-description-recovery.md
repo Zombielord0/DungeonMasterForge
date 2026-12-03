@@ -34,6 +34,10 @@ Original encounter descriptions now cover every canonical beast row already emit
 
 The four batches together raise description coverage to **313 of 4,497** edition-scoped stat-block rows in the candidate build. The SRD section covers 154 of 325 legacy and 147 of 331 revised rows; 355 SRD rows still need descriptions. The 1,008 separately indexed references remain a separate inventory.
 
+## Fifth batch: SRD fiends and undead
+
+Original descriptions cover the remaining **50 fiend and 37 undead** SRD rows, including contrasting legacy and revised printings such as Succubus/Incubus versus the separate Succubus and Incubus. The newly classified revised fiends are not retroactively recategorized in legacy. Coverage is now **400 of 4,497** total stat-block rows: **194 of 325 legacy SRD rows** and **194 of 331 revised SRD rows** have descriptions, leaving **268 SRD rows** without one. This overlay changes descriptions only and does not certify or promote any stat block. Based on the matching publisher SRDs linked above; no book-specific text or mechanics were added. Locally verified: production build, 200 unit tests, complete asset test, and bestiary browser assertions for the legacy combined fiend, revised Incubus and Swarm of Crawling Claws on desktop and phone. The preceding beast batch passed [GitHub Checks 47005650942](https://github.com/Zombielord0/DungeonMasterForge/actions/runs/47005650942).
+
 ## Verification
 
 PR #33 Checks run `47004332821` found that `test:assets` was comparing emitted monster data against its pre-description input. The fourth batch updates the expected overlay sequence and adds a separate identity assertion while retaining the full asset equality check. The atlas suite passed on retry in the same run.
