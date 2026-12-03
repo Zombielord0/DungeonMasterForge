@@ -40,6 +40,11 @@ const phbReviewed={
   "2014|Cleric|Tempest Domain":{pages:"62",previewTest:"explicit"},
   "2014|Cleric|Trickery Domain":{pages:"62–63",previewTest:"explicit"},
   "2014|Cleric|War Domain":{pages:"63 + official PHB errata",previewTest:"explicit"},
+  "2014|Barbarian|Path of the Totem Warrior":{pages:"50",previewTest:"explicit"},
+  "2014|Bard|College of Valor":{pages:"55",previewTest:"explicit"},
+  "2014|Druid|Circle of the Moon":{pages:"69",previewTest:"explicit"},
+  "2014|Fighter|Battle Master":{pages:"73–74 + official PHB errata",previewTest:"explicit"},
+  "2014|Fighter|Eldritch Knight":{pages:"74–75 + official PHB errata",previewTest:"explicit"},
 };
 // Known gap in the retrieved Markdown. It mentions these printings in the
 // class index but omits their actual feature pages.

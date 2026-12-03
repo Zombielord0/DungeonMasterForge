@@ -1350,6 +1350,7 @@ nav a[data-view=requests]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.
 .progression-table tbody th { color: var(--gold); }
 .progression-table th { text-align: left; vertical-align: top; }
 .progression-table td div + div { margin-top: .3rem; }
+.progression-table td div > .muted { white-space: pre-line; }
 .progression-choice { display: grid; gap: .25rem; align-content: start; }
 [data-progression], [data-item-details] { white-space: nowrap; }
 .rc-inv [data-item-details] { margin-top: .25rem; }

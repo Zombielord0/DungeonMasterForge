@@ -60,3 +60,10 @@ Audit base-class rows that still fall back to short, generic text; prioritize Cl
 - Sources: 2014 *Player's Handbook*, printed pp. 59–63; original wording based on the owner's Drive Markdown and [publisher errata](https://media.wizards.com/2020/dnd/downloads/PH-Errata.pdf). Knowledge, Light, Nature, Tempest, Trickery and War now list every spell tier and fuller level features. The Light and Nature bonus cantrip exceptions and War's nonmagical **attacks** wording follow the errata. These were display-only edits, not grant tables, reaction controls, or general resistance behavior.
 - Prior batch: GitHub Checks [47053649485](https://github.com/Zombielord0/DungeonMasterForge/actions/runs/47053649485) and Netlify preview passed at `a36307435051514738ddba0df901fcf6637fa6e5`.
 - First text review reaches 33 of 88 built-in subclass printings. All seven built-in original Cleric domains are now covered. Continue other 2014 Player's Handbook printings and resolve 2024 exact-source gaps independently.
+
+## Eighth batch: 2014 Totem Warrior, Valor, Moon, Battle Master, and Eldritch Knight
+
+- Sources: 2014 *Player's Handbook*, printed pp. 50 (Totem Warrior), 55 (College of Valor), 69 (Circle of the Moon), 73–74 (Battle Master), and 74–75 (Eldritch Knight), with [official errata](https://media.wizards.com/2020/dnd/downloads/PH-Errata.pdf) for Feinting Attack's turn limit and replacing the unrestricted level-3 Knight spell.
+- Descriptions now cover independent totem choices and exceptions, the timing of Combat Inspiration, Circle Forms' limits, all 16 original maneuvers, and the Knight's spell-school exceptions. The reference preserves line breaks for long feature lists. No runtime feature behavior changed.
+- Prior batch: GitHub Checks [47057764693](https://github.com/Zombielord0/DungeonMasterForge/actions/runs/47057764693) and Netlify preview passed at `b34ec99abcae216b4b8b18911fef33224bd46e47`.
+- First text review reaches 38 of 88 built-in subclass printings. Next are the original Monk traditions and Rogue archetypes, then the remaining original Sorcerer, Warlock, and Wizard subclasses.

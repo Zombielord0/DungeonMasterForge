@@ -221,6 +221,37 @@ const { chromium } = require("playwright");
       [6, /War God's Blessing.*30 feet.*reaction.*before the DM/],
       [17, /Avatar of Battle.*nonmagical attacks/]
     ]);
+    await coreReference("2014", "Barbarian", "Path of the Totem Warrior", [
+      [3, /Totem Spirit.*physical token.*without heavy armor.*hostile to you/s],
+      [6, /Aspect of the Beast.*up to 1 mile.*as though within 100 feet/],
+      [14, /Totemic Attunement.*another character with this same feature.*end your turn airborne.*knock it prone/]
+    ]);
+    await coreReference("2014", "Bard", "College of Valor", [
+      [3, /Combat Inspiration.*damage roll it just made.*reaction.*after seeing the attack roll/],
+      [14, /Battle Magic.*action to cast a Bard spell.*one weapon attack/]
+    ]);
+    await coreReference("2014", "Druid", "Circle of the Moon", [
+      [2, /Combat Wild Shape.*1d8 hit points per level.*Circle Forms.*rounded down.*no swimming speed before level 4 or flying speed before level 8/s],
+      [6, /Primal Strike.*nonmagical attacks and damage/],
+      [10, /Elemental Wild Shape.*two Wild Shape uses at the same time/]
+    ]);
+    await coreReference("2014", "Fighter", "Battle Master", [
+      [3, /Combat Superiority.*Commander's Strike.*give up one attack.*Feinting Attack.*this turn.*Precision Attack.*before applying.*Sweeping Attack.*original attack roll.*Trip Attack/s],
+      [7, /Know Your Enemy.*outside combat.*two characteristics/],
+      [18, /Improved Combat Superiority.*d12s/]
+    ]);
+    await page.evaluate(() => openProgression("2014", "class", "Fighter", "", document.querySelector("#pcClass")));
+    await dialog.locator("select").selectOption("Battle Master");
+    const superiority = rows.nth(2).locator("td div").filter({ has: page.getByText("Combat Superiority", { exact: true }) }).locator(".muted");
+    const maneuverText = await superiority.textContent();
+    assert.equal(maneuverText.split("\n").filter(line => /^[A-Z][^:]+: /.test(line) && !line.startsWith("Learn ")).length, 16);
+    assert.equal(await superiority.evaluate(node => getComputedStyle(node).whiteSpace), "pre-line");
+    await dialog.getByRole("button", { name: "Close" }).click();
+    await coreReference("2014", "Fighter", "Eldritch Knight", [
+      [3, /Spellcasting.*third can come from any school.*from levels 3, 8, 14, or 20.*Weapon Bond.*same plane/s],
+      [7, /War Magic.*action to cast a cantrip.*one weapon attack/],
+      [15, /Arcane Charge.*before or after taking the additional action/]
+    ]);
     await page.evaluate(() => openProgression("2024", "class", "Fighter", "", document.querySelector("#pcClass")));
     assert.equal(await rows.count(), 20);
     assert.match(await rows.nth(1).textContent(), /Tactical Mind/);

@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-03-original-martial-and-druid-subclasses", date:"2026-12-03", title:"More detail for five original subclasses", go:"roster", items:[
+    "The 2014 Battle Master preview lists all 16 original maneuvers. The original Totem Warrior, Valor Bard, Moon Druid, and Eldritch Knight previews clarify their choices, timing, and exceptions."
+  ]},
   { id:"2026-12-03-legacy-cleric-domains", date:"2026-12-03", title:"Complete spell lists for the original Cleric domains", go:"roster", items:[
     "The 2014 Knowledge, Light, Nature, Tempest, Trickery, and War previews now show every domain spell tier and more precise limits for features like Warding Flare and Invoke Duplicity."
   ]},
