@@ -110,7 +110,8 @@ const server = http.createServer((req, res) => {
     const extraJs=fs.readFileSync(path.join(ROOT,extraMonsters),"utf8");
     new Function("window",extraJs)(scope);
     const actual=JSON.parse(scope.DMDATA.monsterExtra);
-    const original=JSON.parse(fs.readFileSync(path.join(DATA,"extra-monsters.json"),"utf8"));
+    const {applySupplementalMonsterErrata}=await import("../../tools/supplemental-monster-errata.mjs");
+    const original=applySupplementalMonsterErrata(JSON.parse(fs.readFileSync(path.join(DATA,"extra-monsters.json"),"utf8")));
     const printings=rs=>rs.filter(r=>r.src==="bfrd").map(({desc,...r})=>r);
     check("Black Flag catalog preserves exact printing identities and mechanics",
       JSON.stringify(printings(actual))===JSON.stringify(printings(original)));
@@ -129,18 +130,23 @@ const server = http.createServer((req, res) => {
       /tell when it has heard a lie/.test(actual.find(r=>r.src==="tob-2023"&&r.n==="Suturefly")?.desc||"") &&
       /scroll is a better warning/.test(actual.find(r=>r.src==="tob-2023"&&r.n==="Ink Devil")?.desc||""));
     const tome2 = rs => rs.filter(r=>r.src==="tob2").map(({desc,...r})=>r);
-    check("all 383 Tome of Beasts 2 descriptions retain shared printing identities and stat blocks",
+    check("all 383 Tome of Beasts 2 descriptions retain shared identities and source-corrected stat blocks",
       JSON.stringify(tome2(actual))===JSON.stringify(tome2(original)) &&
       actual.filter(r=>r.src==="tob2"&&r.desc?.trim()).length===383 &&
       /spores are visible/.test(actual.find(r=>r.src==="tob2"&&r.n==="Ophio Fungus")?.desc||"") &&
       /greeting in every shape/.test(actual.find(r=>r.src==="tob2"&&r.n==="Huli Jing")?.desc||""));
     const codex = rs => rs.filter(r=>r.src==="ccdx").map(({desc,...r})=>r);
-    check("all 356 Creature Codex descriptions retain shared printing identities and stat blocks",
+    check("all 356 Creature Codex descriptions retain shared identities and source-corrected stat blocks",
       JSON.stringify(codex(actual))===JSON.stringify(codex(original)) &&
       actual.filter(r=>r.src==="ccdx"&&r.desc?.trim()).length===356 &&
       /A cocoon in a crypt/.test(actual.find(r=>r.src==="ccdx"&&r.n==="Crypt Spider")?.desc||"") &&
       /A sharp corner/.test(actual.find(r=>r.src==="ccdx"&&r.n==="Hound of Tindalos")?.desc||"") &&
       /A red patch of fog/.test(actual.find(r=>r.src==="ccdx"&&r.n==="Crimson Mist")?.desc||""));
+    check("published supplement errata preserves full descriptions while updating runtime stats",
+      actual.some(r=>r.src==="ccdx"&&r.n==="Manastorm Golem"&&r.hp===91&&r.hd==="14d8+28"&&r.desc?.trim()) &&
+      actual.some(r=>r.src==="tob2"&&r.n==="Shadow Giant"&&r.hp===209&&r.hd==="22d12+66"&&r.desc?.trim()) &&
+      actual.some(r=>r.src==="ccdx"&&r.n==="Thread-Bound Constrictor Snake"&&r.actions?.some(a=>a[0]==="Bite"&&a[1].includes("reach 10 ft."))));
+
 
   }
   const SRC = path.join(__dirname, "..", "..", "src");

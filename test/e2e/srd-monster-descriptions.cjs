@@ -265,6 +265,25 @@ const server = http.createServer((req,res) => {
           assert.ok(details.includes(feature),name+" feature "+edition);
         }
       }
+      for(const edition of ["2014","2024"]) {
+        if(edition==="2024") {
+          await page.click('label:has(input[name="bsEd"][value="2024"])');
+          await page.waitForFunction(() => document.querySelector("#bsCount").textContent.includes("2024 monsters"));
+        }
+        for(const [book,name,checks] of [
+          ["ccdx","Manastorm Golem",[/Hit Points 91/,/14d8\+28/]],
+          ["ccdx","Adult Wasteland Dragon",[/Perception \+7/,/Stealth \+6/,/\+14 to hit/,/DC 19/]],
+          ["tob2","Shadow Giant",[/Hit Points 209/,/22d12\+66/]],
+          ["tob2","Flayed Wraith",[/end of its next turn/,/10 \(3d6\) psychic damage/]]
+        ]) {
+          await page.selectOption("#bsBook",book);
+          await page.fill("#bsQ",name);
+          const entry=page.locator("#bsList .sp-row").filter({has:page.getByText(name,{exact:true})});
+          await entry.locator(".sp-head").click();
+          const detail=await entry.locator(".statblock").innerText();
+          for(const check of checks)assert.match(detail,check,name+" "+edition);
+        }
+      }
       await page.goto(url+"#tracker");
       const bossIds=await page.evaluate(()=>{
         const c=blankCampaign("Printed boss rules");
