@@ -2,6 +2,8 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-12-03-monster-descriptions-pilot", date: "2026-12-03", title: "More detail for dragons, aboleths, and owlbears", go: "monsters", items: [
+    "Open a stat block to read a creature description in either edition. Revised aboleths and older chromatic dragons now show their printed in-lair XP and legendary action budget. Five revised Monster Manual creatures, including the Beholder and Banshee, also have descriptions and remain marked Reference only."] },
   { id: "2026-12-01-party-back", date: "2026-12-01", title: "Party sheets are back for DMs", go: "roster", items: [
     "After the last update, DMs couldn't see their players' characters. Every sheet that was in a campaign before then is back in its party.",
     "Feature names and their descriptions on the sheet no longer squash into narrow columns."] },

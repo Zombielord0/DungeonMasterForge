@@ -26,6 +26,8 @@ import { joinSummaries, joinSrdItems } from "./ref-summaries.mjs";
 import { appendExactSpellReferences, appendReferenceSpells, validateRecoveryManifest, applyRecoveredContent, validateRecoveredBackgroundDependencies, applyRecoveredCoreItems, applyRecoveredCoreSpells, applyRecoveredCoreMonsters, validateRecoveredCatalogDependencies } from "./recovered-content.mjs";
 import { validateSrdSpellLinks, fillSrdSpellReferences, joinSrdSpellReferences, correctLegacySpellMetadata } from "./ref-srd-spells.mjs";
 import { recoveryCoverage } from "./recovery-coverage.mjs";
+import { describeBookMonsters } from "./book-monster-descriptions.mjs";
+import { enrichSrdMonsters } from "./srd-monster-descriptions.mjs";
 import { monsterContentAudit } from "./monster-content-audit.mjs";
 import { annotateMonsterContent } from "./monster-content-metadata.mjs";
 import { spellContentAudit } from "./spell-content-audit.mjs";
@@ -92,7 +94,7 @@ for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"],
   let data = JSON.parse(read(`data/${name}.json`));
   if (name === "items") data = correctedItems;
   if (name === "monsters") {
-    data=applyRecoveredCoreMonsters(data,approvedRecovery);
+    data=describeBookMonsters(enrichSrdMonsters(applyRecoveredCoreMonsters(data,approvedRecovery)));
     for(const ed of ["2014","2024"])data[ed]=annotateMonsterContent(data[ed],ed,sourceBooks);
   }
   if (name === "spells") {
