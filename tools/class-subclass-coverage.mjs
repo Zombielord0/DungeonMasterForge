@@ -31,6 +31,9 @@ const srd2014={
 const srd2024={...srd2014, Monk:"Warrior of the Open Hand", Sorcerer:"Draconic Sorcery", Warlock:"Fiend Patron", Wizard:"Evoker"};
 // Update only after checking a printing's textual rules against the identified source.
 const phbReviewed={
+  "2024|Bard|College of Dance":{pages:"2024 PHB, Roll20 licensed digital edition",previewTest:"explicit"},
+  "2024|Bard|College of Glamour":{pages:"2024 PHB, Roll20 licensed digital edition",previewTest:"explicit"},
+  "2024|Bard|College of Valor":{pages:"2024 PHB, Roll20 licensed digital edition",previewTest:"explicit"},
   "2024|Barbarian|Path of the Wild Heart":{pages:"2024 PHB, Roll20 licensed digital edition",previewTest:"explicit"},
   "2024|Barbarian|Path of the World Tree":{pages:"2024 PHB, Roll20 licensed digital edition",previewTest:"explicit"},
   "2024|Barbarian|Path of the Zealot":{pages:"2024 PHB, Roll20 licensed digital edition",previewTest:"explicit"},

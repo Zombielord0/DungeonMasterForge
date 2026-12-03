@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-03-revised-bard-colleges", date:"2026-12-03", title:"Clearer rules for the 2024 Bard colleges", go:"roster", items:[
+    "Dance explains who can move and share Evasion, Glamour clarifies how its Mantles work, and Valor spells out when a cantrip or Inspiration die can change an attack."
+  ]},
   { id:"2026-12-03-revised-barbarian-paths", date:"2026-12-03", title:"Clearer rules for the 2024 Barbarian paths", go:"roster", items:[
     "Wild Heart explains when you can swap animal gifts, World Tree shows where teleports can land, and Zealot lists its healing dice and divine form limits."
   ]},

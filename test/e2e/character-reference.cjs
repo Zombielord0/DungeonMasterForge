@@ -139,6 +139,21 @@ const { chromium } = require("playwright");
       [10, /Zealous Presence.*ten other creatures.*start of your next turn.*without an action/s],
       [14, /Rage of the Gods.*1 minute.*Long Rest.*Fly Speed equal to your Speed.*hover.*within 30 feet.*Reaction.*Barbarian level instead/s],
     ]);
+    await coreReference("2024", "Bard", "College of Dance", [
+      [3, /Dazzling Footwork.*no armor.*no Shield.*involving your dancing.*Charisma modifier.*same action.*does not spend/s],
+      [6, /Inspiring Movement.*ends its turn within 5 feet.*own Reaction.*Neither move provokes.*Tandem Footwork.*aren’t Incapacitated.*see or hear you/s],
+      [14, /Leading Evasion.*no damage on a success and half on a failure.*same save within 5 feet.*cannot use it while Incapacitated/s],
+    ]);
+    await coreReference("2024", "Bard", "College of Glamour", [
+      [3, /Beguiling Magic.*Charm Person and Mirror Image.*Wisdom save.*at the end of its turns.*Mantle of Inspiration.*other creatures within 60 feet.*Charisma modifier.*twice the roll.*own Reaction/s],
+      [6, /Mantle of Majesty.*Command is always prepared.*Concentration.*automatically fail.*level 3 or higher.*without using an action/s],
+      [14, /Unbreakable Majesty.*until you become Incapacitated.*first hit against you on a turn.*Charisma save.*hit becomes a miss.*Short or Long Rest/s],
+    ]);
+    await coreReference("2024", "Bard", "College of Valor", [
+      [3, /Combat Inspiration.*Reaction.*potentially turning the hit into a miss.*hitting with an attack roll.*Martial Training.*Medium armor and Shields.*Simple or Martial weapon.*Bard spell list/s],
+      [6, /Extra Attack.*Attack action on your turn.*cantrip.*casting time of one action/s],
+      [14, /Battle Magic.*spell with a casting time of one action.*Bonus Action.*one weapon attack/s],
+    ]);
     await coreReference("2014", "Fighter", "Champion", [
       [1, /Fighting Style.*Archery.*Protection.*while holding a shield/],
       [7, /Remarkable Athlete.*rounded up.*running long jump/],
