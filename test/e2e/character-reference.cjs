@@ -144,6 +144,33 @@ const { chromium } = require("playwright");
       [18, /Spell Mastery.*action casting time.*Long Rest/],
       [20, /Signature Spells.*without using your preparation limit/]
     ]);
+    await coreReference("2014", "Paladin", "Oath of Devotion", [
+      [1, /Divine Sense.*total cover/],
+      [3, /Channel Divinity.*one use.*short or long rest.*Sanctuary.*Lesser Restoration.*Turn the Unholy.*cannot take reactions/s],
+      [20, /Holy Nimbus.*action.*dim light.*10 radiant damage/]
+    ]);
+    await coreReference("2024", "Paladin", "Oath of Devotion", [
+      [1, /Weapon Mastery.*two kinds.*Long Rest/],
+      [2, /Fighting Style.*Blessed Warrior/],
+      [3, /Channel Divinity.*third at Paladin level 11.*Short Rest restores one.*Divine Sense.*10 minutes.*Shield of Faith.*Sacred Weapon.*Attack action/s],
+      [18, /Aura Expansion.*30-foot Emanation/], [20, /Holy Nimbus.*level 5 spell slot/]
+    ]);
+    await coreReference("2014", "Ranger", "Hunter", [
+      [2, /Spellcasting.*learn two level 1 Ranger spells.*gaining a Ranger level/],
+      [3, /Giant Killer.*hits or misses.*Horde Breaker/],
+      [7, /Multiattack Defense.*\+4 AC/],
+      [10, /Hide in Plain Sight.*camouflage.*\+10/],
+      [11, /Volley.*ammunition.*Whirlwind Attack/],
+      [15, /Stand Against the Tide.*other than itself/],
+      [18, /Feral Senses.*not Blindsight/]
+    ]);
+    await coreReference("2024", "Ranger", "Hunter", [
+      [1, /Spellcasting.*Long Rest.*one prepared Ranger spell.*Druidic Focus.*Weapon Mastery.*two kinds/s],
+      [3, /Hunter's Lore.*immunities.*Hunter's Prey.*Short or Long Rest/s],
+      [7, /Multiattack Defense.*Disadvantage/],
+      [15, /Superior Hunter's Defense.*Reaction.*Resistance/],
+      [18, /Feral Senses.*Blindsight/]
+    ]);
     await page.evaluate(() => openProgression("2024", "class", "Fighter", "", document.querySelector("#pcClass")));
     assert.equal(await rows.count(), 20);
     assert.match(await rows.nth(1).textContent(), /Tactical Mind/);

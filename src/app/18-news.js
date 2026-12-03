@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-03-paladin-ranger-rules", date:"2026-12-03", title:"More rules for Paladins and Rangers", go:"roster", items:[
+    "Compare Channel Divinity and Ranger spellcasting between editions. The original Oath of Devotion includes all its oath spell tiers, and the original Hunter lists every feature choice with its rules."
+  ]},
   { id:"2026-12-03-barbarian-fighter-wizard-rules", date:"2026-12-03", title:"More rules for Barbarians, Fighters, and Wizards", go:"roster", items:[
     "The level previews now explain Barbarian weapon mastery, the original Fighter styles, spellbook replacement, and how Evocation features differ between editions."
   ]},

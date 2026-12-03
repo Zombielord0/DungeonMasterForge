@@ -80,7 +80,7 @@ const PROGRESSION_2014_ADDITIONS = {
   Druid: { 4: "Wild Shape improvement (swimming)", 8: "Wild Shape improvement (flying)" },
   Fighter: { 13: "Indomitable (two uses)", 17: "Action Surge (two uses), Indomitable (three uses)" },
   Monk: { 6: "Ki-Empowered Strikes", 9: "Unarmored Movement improvement", 13: "Tongue of the Sun and Moon", 15: "Timeless Body" },
-  Paladin: { 18: "Aura improvements" },
+  Paladin: { 3: "Channel Divinity", 18: "Aura improvements" },
   Sorcerer: { 10: "Metamagic option", 17: "Metamagic option" },
   Warlock: { 13: "Mystic Arcanum (level 7 spell)", 15: "Mystic Arcanum (level 8 spell)", 17: "Mystic Arcanum (level 9 spell)" },
 };
