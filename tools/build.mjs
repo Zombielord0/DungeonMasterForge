@@ -33,6 +33,7 @@ import { describeSrdHumanoids } from "./srd-humanoid-descriptions.mjs";
 import { describeSrdFeyGiantDragonMonstrosities } from "./srd-fey-giant-dragon-descriptions.mjs";
 import { describeBookMonsters } from "./book-monster-descriptions.mjs";
 import { enrichSrdMonsters } from "./srd-monster-descriptions.mjs";
+import { restoreRevisedSrdAttacks } from "./srd-attack-recovery.mjs";
 import { monsterContentAudit } from "./monster-content-audit.mjs";
 import { annotateMonsterContent } from "./monster-content-metadata.mjs";
 import { spellContentAudit } from "./spell-content-audit.mjs";
@@ -100,6 +101,7 @@ for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"],
   if (name === "items") data = correctedItems;
   if (name === "monsters") {
     data=describeBookMonsters(describeSrdHumanoids(describeSrdFeyGiantDragonMonstrosities(describeSrdWorldCreatures(describeSrdFiendsAndUndead(describeSrdBeasts(enrichSrdMonsters(applyRecoveredCoreMonsters(data,approvedRecovery))))))));
+    data=restoreRevisedSrdAttacks(data);
     for(const ed of ["2014","2024"])data[ed]=annotateMonsterContent(data[ed],ed,sourceBooks);
   }
   if (name === "spells") {

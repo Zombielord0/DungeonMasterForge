@@ -74,6 +74,7 @@ const server = http.createServer((req, res) => {
     let reviewed=name==="spells"?applyRecoveredCoreSpells(expected,approved):name==="items"?applyRecoveredCoreItems(addSrdStaffRodChargeContracts(addSrdAccessoryChargeContracts(addSrdWandChargeContracts(expected))),approved):name==="monsters"?applyRecoveredCoreMonsters(expected,approved):expected;
     if(name==="monsters"){
       const {enrichSrdMonsters}=await import("../../tools/srd-monster-descriptions.mjs");
+      const {restoreRevisedSrdAttacks}=await import("../../tools/srd-attack-recovery.mjs");
       const {describeSrdBeasts}=await import("../../tools/srd-beast-descriptions.mjs");
       const {describeSrdFiendsAndUndead}=await import("../../tools/srd-fiend-undead-descriptions.mjs");
       const {describeSrdWorldCreatures}=await import("../../tools/srd-world-descriptions.mjs");
@@ -85,6 +86,7 @@ const server = http.createServer((req, res) => {
       const identity = catalog => JSON.stringify(["2014","2024"].map(ed=>catalog[ed].map(m=>[m.n,m.src,m.page])));
       const preserved = identity(reviewed);
       reviewed=describeBookMonsters(describeSrdHumanoids(describeSrdFeyGiantDragonMonstrosities(describeSrdWorldCreatures(describeSrdFiendsAndUndead(describeSrdBeasts(enrichSrdMonsters(reviewed)))))));
+      reviewed=restoreRevisedSrdAttacks(reviewed);
       check("monster description overlays preserve exact edition and printing identities",identity(reviewed)===preserved);
       for(const ed of ["2014","2024"])reviewed[ed]=annotateMonsterContent(reviewed[ed],ed,sourceBooks);
     }

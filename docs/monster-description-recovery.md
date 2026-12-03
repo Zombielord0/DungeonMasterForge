@@ -62,6 +62,12 @@ Original descriptions cover the remaining **111 SRD rows** in these four creatur
 
 Original descriptions cover the final **68 canonical SRD humanoids**: 42 legacy and 26 revised. Now **all 656 canonical SRD stat-block rows** emitted by the app have original descriptions, with 2014 and revised identities and mechanics kept separate. Total catalog description coverage is **673 of 4,497**. This closes the canonical SRD description queue only. Mechanical certification and supplemental or separately indexed book printings remain separate scopes.
 
+## Ninth batch: revised SRD attack text
+
+Compared the incomplete attack openings against [Wizards' SRD 5.2.1](https://media.dndbeyond.com/compendium-images/srd/5.2/SRD_CC_v5.2.1.pdf), matching by the exact creature, action, attack modifier, range/reach, and damage or opening result. Restored **380 Hit labels across 285 revised canonical entries**. The per-action receipts record the printed page and pin the input opening so a future catalog update or same-name book printing cannot receive an incorrect overlay. Thirteen attack names restored their printed form restrictions (Vampire and five lycanthropes). Ice Devil, Merfolk Skirmisher, Salamander and Solar regained their printed **Hit or Miss** label on their weapon return. Two reviewed exceptions on p. 260 recovered the correct printed damage: Awakened Tree Slam **14 (3d6 + 4)** bludgeoning, Axe Beak Beak **6 (1d8 + 2)** slashing.
+
+This is coverage of the missing attack-text boundaries, not full source certification. It does not validate alternate action text, spell levels, monster resources, conditions, saves, encounter behavior, or separately licensed printings. No 2014 entry, name/source/edition identity, or playability status changed.
+
 ## Verification
 
 Before publishing batches five and six together, [Checks 47007601157](https://github.com/Zombielord0/DungeonMasterForge/actions/runs/47007601157) completed 55 of 56 suites on the current class-work parent. The sole remaining failure expected older wording for the revised Ranger's Foe Slayer. The test now verifies the same level-20 row and the full d10-instead-of-d6 Hunter’s Mark rule against the new wording. No class description or class rule was edited. The token test passed on retry in that run.
