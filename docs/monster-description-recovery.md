@@ -68,9 +68,11 @@ Compared the incomplete attack openings against [Wizards' SRD 5.2.1](https://med
 
 This is coverage of the missing attack-text boundaries, not full source certification. It does not validate alternate action text, spell levels, monster resources, conditions, saves, encounter behavior, or separately licensed printings. No 2014 entry, name/source/edition identity, or playability status changed.
 
-## Tenth batch candidate: Black Flag pilot
+## Tenth batch: Black Flag reference document
 
-Matched seven shared-edition Black Flag entries to the same names, CR, AC, HP, and feature headings in the [public Black Flag reference rendering](https://bfrd.net/monsters/). [Kobold Press licenses the reference document under CC BY 4.0](https://koboldpress.com/black-flag-roleplaying/). New descriptions are original. The seven proofs are [Ambush Hag](https://bfrd.net/monsters/ambush-hag), [Bloatblossom](https://bfrd.net/monsters/bloatblossom), [Crimson Jelly](https://bfrd.net/monsters/crimson-jelly), [Hivebound](https://bfrd.net/monsters/hivebound), [Lantern Hagfish](https://bfrd.net/monsters/lantern-hagfish), [Scorch Drake](https://bfrd.net/monsters/scorch-drake), and [Wood Herald](https://bfrd.net/monsters/wood-herald). This pass changes neither mechanics nor source labels. Exact mechanical verification remains open; feature headings, including the Wood Herald’s Brambly Bark reaction, are an identity check rather than rules certification.
+The seven-pilot and expansion together add **97 original descriptions for all existing shared-edition Black Flag monster printings**. The build emits 97/97 described in each edition's Black Flag catalog: 194 edition-scoped rows, not 194 distinct printings. Overall description coverage rises from 673 to **867 of 4,497** rows. No sourced prose was imported, and no stat block, source, edition, or playability status changed.
+
+Every match used the printed name, CR, AC, hit points and one feature/action heading from the publisher's reference documents. Ninety-six match [BFRD 1.2](https://koboldpress.com/wp-content/uploads/2026/09/Black-Flag-Roleplaying-v1-2.pdf) (CC BY 4.0). Insatiable Brood matches p. 307 of the [2024 BFRD](https://koboldpress.com/wp-content/uploads/2024/05/Black-Flag-Roleplaying.pdf); the application's existing stats do not match the newer rendering and were not relabeled or changed. Exact version/page proof is in the data file. For distribution information, see [Kobold Press's publisher license page](https://koboldpress.com/black-flag-roleplaying/). Identity evidence does not certify every save, roll or action in the printing.
 
 ## Verification
 

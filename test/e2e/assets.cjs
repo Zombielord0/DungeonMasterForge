@@ -104,8 +104,8 @@ const server = http.createServer((req, res) => {
     const printings=rs=>rs.filter(r=>r.src==="bfrd").map(({desc,...r})=>r);
     check("Black Flag catalog preserves exact printing identities and mechanics",
       JSON.stringify(printings(actual))===JSON.stringify(printings(original)));
-    check("Black Flag original descriptions are emitted on seven shared printings",
-      actual.filter(r=>r.src==="bfrd"&&r.desc?.trim()).length===7 &&
+    check("Black Flag original descriptions are emitted on all 97 shared printings",
+      actual.filter(r=>r.src==="bfrd"&&r.desc?.trim()).length===97 &&
       /cliff-climbing hag/.test(actual.find(r=>r.src==="bfrd"&&r.n==="Ambush Hag")?.desc||""));
   }
   const SRC = path.join(__dirname, "..", "..", "src");
