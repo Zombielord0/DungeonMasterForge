@@ -239,3 +239,11 @@ Existing hourly DMForge regression monitoring/autofix is a coordinating worker, 
 
 - Paired the original Aberrant Mind and Clockwork Soul text and source-specific preview assertions with the original Rogue batch. Keep the original level 1 progression and spell substitutions distinct from the revised entries. Do not treat prose as spell/movement/effect automation.
 - Candidate first review: 88/88 core, 62/233 supplemental raw subclasses (26/30 Tasha’s). Complete the original Tasha’s Warlock and Wizard next; verify cumulative Checks and the matching draft preview before certifying.
+
+## PR #33 — original Tasha’s Warlock patrons
+
+- The Fathomless and all four Genie patron choices now have original-printing rules text and source-specific compendium assertions. Expanded spell choices do not imply automatic grants. Candidate 64/233 supplemental and 28/30 Tasha’s; Wizard closes that source. Runtime verification remains separate.
+
+## PR #33 — original Tasha’s Wizards and source milestone
+
+- Original Tasha’s Bladesinging and Order of Scribes reference text and exact 2014 compendium assertions complete the book’s 30 subclass reviews. With Warlock, the supplemental candidate reaches 66/233. Confirm the exact draft commit through Checks and Netlify; no runtime-ready or release clearance claim.

@@ -135,6 +135,10 @@ for(const id of [...Object.keys(phbReviewed),...needsSource]){
   if(!builtin.some(row=>row.id===id))throw Error(`Stale printing key: ${id}`);
 }
 const supplementalReviewed={
+  "reference-tce-wizard-bladesinging":{source:"tce",ed:"2014",pages:"76–77",previewTest:"explicit"},
+  "reference-tce-wizard-order-of-scribes":{source:"tce",ed:"2014",pages:"77–78",previewTest:"explicit"},
+  "reference-tce-warlock-the-fathomless":{source:"tce",ed:"2014",pages:"72–73",previewTest:"explicit"},
+  "reference-tce-warlock-the-genie":{source:"tce",ed:"2014",pages:"73–75",previewTest:"explicit"},
   "reference-tce-sorcerer-aberrant-mind":{source:"tce",ed:"2014",pages:"66–68",previewTest:"explicit"},
   "reference-tce-sorcerer-clockwork-soul":{source:"tce",ed:"2014",pages:"68–69",previewTest:"explicit"},
   "reference-tce-rogue-phantom":{source:"tce",ed:"2014",pages:"62–63",previewTest:"explicit"},

@@ -12,6 +12,12 @@ const NEWS = [
     "Dungeon Map models the walls and torchlight of your dungeon. World Builder and the atlas show raised terrain.",
     "Open 3D preview to orbit, zoom or pause the animation. The preview is private to your screen."
   ] },
+  { id:"2026-12-03-tashas-wizard-subclasses", date:"2026-12-03", title:"Original Tasha’s Wizard subclass rules", go:"roster", items:[
+    "The original Bladesinging explains exactly what ends the song. Order of Scribes covers its awakened book, spectral mind, scrolls, and protective reaction."
+  ]},
+  { id:"2026-12-03-tashas-warlock-subclasses", date:"2026-12-03", title:"Original Tasha’s Warlock patron rules", go:"roster", items:[
+    "The Fathomless and the Genie now show every expanded spell choice, along with the tentacle, vessel, teleport, and wish rules."
+  ]},
   { id:"2026-12-03-tashas-sorcerer-subclasses", date:"2026-12-03", title:"Original Tasha’s Sorcerer subclass rules", go:"roster", items:[
     "Aberrant Mind and Clockwork Soul now show their original level 1 spell choices and the full rules for psionic transformations, wards, and capstone abilities."
   ]},

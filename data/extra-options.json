@@ -9167,37 +9167,37 @@
     "ed": "2014",
     "book": true,
     "src": "tce",
-    "desc": "2014 Warlock subclass from Tasha’s Cauldron of Everything, p. 72.",
+    "desc": "A being from an otherworldly sea, the Elemental Plane of Water or the ocean’s depths offers you magic. Perhaps a kraken saved you from drowning, your family served a sea hag coven, or your patron wants a foothold on land. Expanded spell choices, not spells learned automatically: level 1, Create or Destroy Water and Thunderwave; 2, Gust of Wind and Silence; 3, Lightning Bolt and Sleet Storm; 4, Control Water and Summon Elemental (Water only); 5, Bigby’s Hand (shaped as a tentacle) and Cone of Cold. These spells join your Warlock list when you choose new spells.",
     "features": [
       {
         "l": 1,
         "n": "Gift of the Sea",
-        "d": "Gain a 40-foot swim speed and breathe underwater."
+        "d": "You can breathe underwater and have a swimming speed of 40 feet."
       },
       {
         "l": 1,
         "n": "Tentacle of the Deeps",
-        "d": "Summon a tentacle that attacks and slows targets, then move and attack with it on later turns."
+        "d": "As a bonus action, summon a 10-foot spectral tentacle at a point you see within 60 feet. It lasts 1 minute or until you summon a replacement. On summoning it you can make a melee spell attack against one creature within 10 feet of the tentacle. A hit deals 1d8 Cold damage and cuts the target’s speed by 10 feet until your next turn starts. On your turns, a bonus action lets you move the tentacle up to 30 feet and attack with it again. Damage increases to 2d8 at Warlock level 10. You can summon it a number of times equal to your proficiency bonus; a long rest restores all uses."
       },
       {
         "l": 6,
         "n": "Guardian Coil",
-        "d": "React to reduce damage dealt to a creature near your tentacle."
+        "d": "When you or a creature you see takes damage within 10 feet of your tentacle, use your reaction to reduce the damage to one such creature by 1d8, or by 2d8 at Warlock level 10."
       },
       {
         "l": 6,
         "n": "Oceanic Soul",
-        "d": "Resist cold and communicate with submerged creatures while underwater."
+        "d": "You resist Cold damage. While fully underwater, you and any creature also fully submerged can understand each other’s speech."
       },
       {
         "l": 10,
         "n": "Grasping Tentacles",
-        "d": "Learn Evard’s Black Tentacles, cast it without a slot once per long rest, and gain temporary HP and protected concentration when casting it."
+        "d": "Learn Evard’s Black Tentacles as a Warlock spell without counting it against your spells known. Once per long rest you can cast it without a spell slot. Whenever you cast it, gain temporary hit points equal to your Warlock level, and damage cannot break your concentration on that casting."
       },
       {
         "l": 14,
         "n": "Fathomless Plunge",
-        "d": "Teleport yourself and willing creatures to a known body of water within one mile."
+        "d": "As an action, teleport yourself and up to five willing creatures you can see within 30 feet. The destination is no more than 1 mile away, in or within 30 feet of a body of water you have seen that is at least as large as a pond. Each traveler appears in a free space within 30 feet of the others. A short or long rest restores the use."
       }
     ],
     "page": 72,
@@ -9217,37 +9217,37 @@
     "ed": "2014",
     "book": true,
     "src": "tce",
-    "desc": "2014 Warlock subclass from Tasha’s Cauldron of Everything, p. 73.",
+    "desc": "A noble genie grants elemental magic from its distant domain. Choose or roll a d4 for the patron: 1, Dao (earth); 2, Djinni (air); 3, Efreeti (fire); 4, Marid (water). Your patron expands the list you can learn from, not the spells you automatically know. Shared options by spell level: 1, Detect Evil and Good; 2, Phantasmal Force; 3, Create Food and Water; 4, Phantasmal Killer; 5, Creation; 9, Wish. The patron adds these options in order from levels 1–5: Dao, Sanctuary, Spike Growth, Meld into Stone, Stone Shape, Wall of Stone; Djinni, Thunderwave, Gust of Wind, Wind Wall, Greater Invisibility, Seeming; Efreeti, Burning Hands, Scorching Ray, Fireball, Fire Shield, Flame Strike; Marid, Fog Cloud, Blur, Sleet Storm, Control Water, Cone of Cold.",
     "features": [
       {
         "l": 1,
         "n": "Bottled Respite",
-        "d": "Enter your vessel and shelter inside until your time limit expires or you leave."
+        "d": "While touching your vessel, use an action to leave it in your space and enter its comfortable extradimensional room, a cylinder 20 feet high and 20 feet in radius. You can hear outside as if in the vessel’s space. Remain inside for up to twice your proficiency bonus in hours, or leave early as a bonus action. Death or destruction of the vessel also ends the stay. You appear in the nearest free space on exit. Objects remain until removed; if the vessel is destroyed they appear harmlessly in the nearest free spaces. After entering, you must finish a long rest before you can enter again."
       },
       {
         "l": 1,
         "n": "Genie's Wrath",
-        "d": "Once during your turn, add damage of your patron type to a hit."
+        "d": "While touching your vessel, once on each of your turns when you hit with an attack roll, add damage equal to your proficiency bonus: Bludgeoning for Dao, Thunder for Djinni, Fire for Efreeti or Cold for Marid."
       },
       {
         "l": 1,
         "n": "Genie's Vessel",
-        "d": "Choose Dao, Djinni, Efreeti, or Marid and receive a vessel usable as a focus."
+        "d": "The patron gives you a Tiny vessel you can use as a Warlock focus. Choose the form or roll a d6: 1 oil lamp, 2 urn, 3 compartment ring, 4 stoppered bottle, 5 hollow figurine, 6 ornate lantern. Its Armor Class equals your spell save DC, it has hit points equal to your Warlock level plus proficiency bonus, and it is immune to Poison and Psychic damage. Replace a lost or destroyed vessel with a 1-hour ceremony, which can be part of a short or long rest. An existing previous vessel is destroyed when replaced. Your vessel vanishes in a burst of elemental power when you die."
       },
       {
         "l": 6,
         "n": "Elemental Gift",
-        "d": "Resist your patron’s damage type and gain limited bonus-action flight."
+        "d": "You resist the same damage type your Genie’s Wrath deals. As a bonus action you can fly at 30 feet with the ability to hover for 10 minutes. You can do this a number of times equal to your proficiency bonus, with all uses returning after a long rest."
       },
       {
         "l": 10,
         "n": "Sanctuary Vessel",
-        "d": "Bring allies into the vessel and gain short-rest benefits in ten minutes, with extra healing from Hit Dice."
+        "d": "When you enter via Bottled Respite, bring up to five willing creatures you can see within 30 feet. As a bonus action you can eject any number of creatures. Leaving, dying or the vessel’s destruction ejects everyone. Spending at least 10 minutes inside grants the benefits of a short rest. Anyone spending any Hit Dice on a short rest there can add your proficiency bonus to their total healing."
       },
       {
         "l": 14,
         "n": "Limited Wish",
-        "d": "Request the effect of a spell of up to 6th level with a casting time of one action, then recharge after 1d4 long rests."
+        "d": "As an action, address your vessel and choose one spell from any class with a casting time of 1 action and a spell level of 6 or lower. It takes effect as part of this action without meeting its usual requirements, including costly components. Afterward, you must finish 1d4 long rests to use this again."
       }
     ],
     "page": 73,
@@ -9312,32 +9312,32 @@
     "ed": "2014",
     "book": true,
     "src": "tce",
-    "desc": "2014 Wizard subclass from Tasha’s Cauldron of Everything, p. 76.",
+    "desc": "Bladesinging began as an elven art and now has practitioners of many peoples. The wizard shapes magic through the footwork and precise strikes of a sword dance, using the same discipline to protect their concentration and turn a spell into part of an attack.",
     "features": [
       {
         "l": 2,
         "n": "Bladesong",
-        "d": "Use a bonus action to gain enhanced AC, movement, acrobatics, and concentration while meeting weapon and armor restrictions."
+        "d": "Start your Bladesong as a bonus action if you are not wearing medium or heavy armor or using a shield. It lasts 1 minute. It ends if you are incapacitated, put on medium or heavy armor or a shield, attack with a weapon using two hands, or dismiss it (no action). While active: add your Intelligence modifier (at least +1) to AC and to Constitution saves to maintain spell concentration; gain 10 feet of walking speed and advantage on Dexterity (Acrobatics) checks. Uses equal your proficiency bonus; a long rest restores all uses."
       },
       {
         "l": 2,
         "n": "Training in War and Song (Bladesinging)",
-        "d": "Gain light armor, one type of one-handed melee weapon, and Performance proficiency."
+        "d": "Gain proficiency with light armor and one type of one-handed melee weapon you choose. Gain Performance proficiency if you do not already have it."
       },
       {
         "l": 6,
         "n": "Extra Attack",
-        "d": "Attack twice with the Attack action and replace one attack with a cantrip."
+        "d": "When you take the Attack action on your turn, you can make two attacks rather than one. You may cast one of your cantrips in place of one of those attacks."
       },
       {
         "l": 10,
         "n": "Song of Defense",
-        "d": "Spend a spell slot as a reaction to reduce damage during Bladesong."
+        "d": "When damaged while your Bladesong is active, you can use your reaction and pay a spell slot to reduce the damage by 5 times the slot’s level."
       },
       {
         "l": 14,
         "n": "Song of Victory",
-        "d": "Add Intelligence to melee weapon damage while Bladesong is active."
+        "d": "While your Bladesong lasts, you can add your Intelligence modifier (minimum +1) to the damage of your melee weapon attacks."
       }
     ],
     "page": 76,
@@ -9357,32 +9357,32 @@
     "ed": "2014",
     "book": true,
     "src": "tce",
-    "desc": "2014 Wizard subclass from Tasha’s Cauldron of Everything, p. 77.",
+    "desc": "Scribes preserve magical discoveries and seek the next breakthrough in old spellbooks and new archives. Your own spellbook is more than a record: your order’s rites awaken it into a thinking companion that can help you cast spells, scout ahead or protect you at great cost.",
     "features": [
       {
         "l": 2,
         "n": "Awakened Spellbook",
-        "d": "Use your spellbook as a focus, change a spell’s damage type within limits, and cast one ritual quickly per long rest."
+        "d": "While holding your sentient book, you can use it as your Wizard focus. When casting a Wizard spell with a slot, you may change its damage type for that casting to one found in a different spell in the book, provided that spell’s level equals the slot you spend. Once per long rest, you can cast a Wizard ritual at its ordinary casting time without the extra 10 minutes. To replace the book during a short rest, trace the order’s sigils with your Wizardly Quill in a blank book or a magic spellbook you are attuned to. At the end of the rest, the mind and all its spell entries move to that book; any old copy loses the spells."
       },
       {
         "l": 2,
         "n": "Wizardly Quill",
-        "d": "Summon a quill that needs no ink and copies spells faster."
+        "d": "As a bonus action, conjure a Tiny quill into a free hand. It makes its own ink in any color you choose. Use it to transcribe a spell into your book in 2 minutes per spell level. As a bonus action, wave the quill over text you wrote with it within 5 feet of you to erase it. The quill vanishes if you create another or die."
       },
       {
         "l": 6,
         "n": "Manifest Mind",
-        "d": "Manifest your spellbook’s mind and cast a limited number of spells from its location."
+        "d": "With the book on your person, use a bonus action to manifest its mind within 60 feet in an unoccupied space. It appears as a Tiny ghostly book, stream of writing or scholar of your choice. It is intangible, does not occupy its space, and sheds dim light within 10 feet. It can see, hear and use 60-foot darkvision, and can share its perceptions telepathically with you without an action. When casting a Wizard spell on your turn, use its senses and space instead of yours up to your proficiency bonus times per long rest. A bonus action moves it up to 30 feet to a free space you or it can see; it can pass through creatures but not objects. The mind vanishes if it moves more than 300 feet from you, is subjected to Dispel Magic, its book is destroyed, you die or you dismiss it as a bonus action. Summon it again after a long rest, or spend a slot of any level to summon it again."
       },
       {
         "l": 10,
         "n": "Master Scrivener",
-        "d": "Make a temporary scroll from an eligible spell and copy spell scrolls faster and more cheaply."
+        "d": "When you finish a long rest, use your Wizardly Quill on blank paper or parchment to copy a spell from your Awakened Spellbook, which must be within 5 feet. The spell must be level 1 or 2 and normally take 1 action to cast. The resulting scroll casts it at one level higher. Only you can read it, and you cast it as an action. It disappears when cast or on completing your next long rest. When crafting ordinary spell scrolls with your quill, halve both the gold cost and the crafting time."
       },
       {
         "l": 14,
         "n": "One with the Word",
-        "d": "Prevent damage by temporarily losing spells from your book, and gain advantage on Arcana checks while the mind is present."
+        "d": "With your Awakened Spellbook on your person, you have advantage on Intelligence (Arcana) checks. When taking damage with its mind manifested, you can use your reaction to dismiss the mind and prevent all that damage. Roll 3d6; choose spells in the book whose levels total at least that much, and temporarily lose them. If the book cannot cover that total, you drop to 0 hit points. After 1d6 long rests, the spells return. Until then you cannot cast them from any source. You regain this reaction’s use when you finish a long rest."
       }
     ],
     "page": 77,

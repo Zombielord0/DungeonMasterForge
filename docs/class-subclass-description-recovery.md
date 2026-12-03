@@ -310,3 +310,15 @@ Audit base-class rows that still fall back to short, generic text; prioritize Cl
 - Reviewed the original Aberrant Mind and Clockwork Soul using Tasha’s Cauldron of Everything, printed pp. 66–69. Source-specific previews show the original level 1 spell pools, eligible schools and level-up substitutions, psionic component exception, forms, ward dice, and both capstone costs and limits. Background options and spellcasting signs are also included.
 - Text only. No changes to existing grants, prepared-spell behavior, runtime effects, feature order, IDs or revised Sorcerer printings. Exact 2014 compendium assertions added.
 - With the paired Rogue changes the candidate covers 62/233 raw supplemental subclass printings, including 26/30 in Tasha’s. The original Warlock and Wizard entries are next.
+
+## Forty-fourth batch: Tasha’s Warlock subclasses
+
+- Reviewed The Fathomless and The Genie in Tasha’s Cauldron of Everything, printed pp. 72–75. Displayed the full expanded spell choices, including the water-only restriction and all four Genie columns, without marking expanded options as automatically known.
+- Rules cover the tentacle’s attack and damage reduction, concentration protection and water teleport, and the vessel’s limited stay, durability, guests, resistance, Wish and Limited Wish distinctions. No grant metadata, choices, runtime or row IDs changed.
+- Added exact original 2014 compendium preview assertions. Candidate 64/233 raw supplemental subclass printings, including 28/30 Tasha’s.
+
+## Forty-fifth batch: Tasha’s Wizard subclasses
+
+- Reviewed original Bladesinging and Order of Scribes against Tasha’s Cauldron of Everything, printed pp. 76–78. Bladesinging retains its level 2 starting rules, armor restrictions, one-handed training, and proficiency-based uses; prior and revised Bladesingers retain their own records and mechanics.
+- Scribes now shows exact conditions for changing damage, quick rituals and the full mind and scroll rules, plus the long-rest cost of preventing damage. Rules are reference text, not claims about runtime effects or spell automation.
+- With the original patron changes, this makes all 30/30 original Tasha’s subclass printings through first text review. Raw supplemental subclass candidate total 66/233, scoped to the current index. Continue with the next supported source.

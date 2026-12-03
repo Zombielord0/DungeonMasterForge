@@ -4649,6 +4649,45 @@ const { chromium } = require("playwright");
     assert.match(tceSorcerers[1].features["Bastion of Law"],/1–5 Sorcery Points.*30 feet.*one d8 per point.*next long rest or use/s);
     assert.match(tceSorcerers[1].text,/Tasha.*Restore Balance.*60 feet.*Trance of Order.*Clockwork Cavalcade.*30-foot cube.*100 hit points.*level 6 or lower.*7 Sorcery Points/s);
 
+    const tceWarlocks=await page.evaluate(async()=>{
+      const rows=[];
+      for(const [name,id] of [["The Fathomless","reference-tce-warlock-the-fathomless"],["The Genie","reference-tce-warlock-the-genie"]]){
+        const row=subclassEntry("2014","Warlock",name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===name&&r.group==="Warlock"&&r.source.includes("Tasha"));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        rows.push({id:row?.id,src:row?.src,text,features:Object.fromEntries((row?.features||[]).map(x=>[x.n,x.d]))});
+      }
+      return rows;
+    });
+    assert.deepEqual(tceWarlocks.map(x=>[x.id,x.src]),[["reference-tce-warlock-the-fathomless","tce"],["reference-tce-warlock-the-genie","tce"]]);
+    assert.match(tceWarlocks[0].text,/Tasha.*not spells learned automatically.*Summon Elemental \(Water only\).*Cone of Cold.*Tentacle of the Deeps/s);
+    assert.match(tceWarlocks[0].features["Tentacle of the Deeps"],/60 feet.*1 minute.*melee spell attack.*1d8 Cold.*2d8 at Warlock level 10.*long rest/s);
+    assert.match(tceWarlocks[0].features["Fathomless Plunge"],/five willing creatures.*30 feet.*1 mile.*pond.*short or long rest/s);
+    assert.match(tceWarlocks[1].text,/Tasha.*9, Wish.*Dao, Sanctuary.*Wall of Stone.*Djinni, Thunderwave.*Seeming.*Efreeti, Burning Hands.*Flame Strike.*Marid, Fog Cloud.*Cone of Cold/s);
+    assert.match(tceWarlocks[1].features["Bottled Respite"],/20 feet high and 20 feet in radius.*twice your proficiency bonus.*nearest free space.*long rest/s);
+    assert.match(tceWarlocks[1].features["Limited Wish"],/casting time of 1 action.*6 or lower.*costly components.*1d4 long rests/s);
+
+    const tceWizards=await page.evaluate(async()=>{
+      const rows=[];
+      for(const [name,id] of [["Bladesinging","reference-tce-wizard-bladesinging"],["Order of Scribes","reference-tce-wizard-order-of-scribes"]]){
+        const row=subclassEntry("2014","Wizard",name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===name&&r.group==="Wizard"&&r.source.includes("Tasha"));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        rows.push({id:row?.id,src:row?.src,text,features:Object.fromEntries((row?.features||[]).map(x=>[x.n,x.d]))});
+      }
+      return rows;
+    });
+    assert.deepEqual(tceWizards.map(x=>[x.id,x.src]),[["reference-tce-wizard-bladesinging","tce"],["reference-tce-wizard-order-of-scribes","tce"]]);
+    assert.match(tceWizards[0].features["Bladesong"],/bonus action.*1 minute.*two hands.*at least \+1.*10 feet.*proficiency bonus.*long rest/s);
+    assert.match(tceWizards[0].features["Extra Attack"],/Attack action on your turn.*two attacks.*cantrips in place of one/s);
+    assert.match(tceWizards[0].text,/Tasha.*Song of Defense.*5 times the slot.*Song of Victory.*melee weapon attacks/s);
+    assert.match(tceWizards[1].features["Awakened Spellbook"],/different spell.*level equals the slot.*extra 10 minutes.*short rest.*old copy loses the spells/s);
+    assert.match(tceWizards[1].features["Manifest Mind"],/60-foot darkvision.*proficiency bonus.*30 feet.*300 feet.*Dispel Magic.*slot of any level/s);
+    assert.match(tceWizards[1].text,/Tasha.*Master Scrivener.*one level higher.*halve both the gold cost/s);
+    assert.match(tceWizards[1].features["One with the Word"],/prevent all that damage.*3d6.*0 hit points.*1d6 long rests.*cannot cast them from any source/s);
+
     const tceDruids=await page.evaluate(async()=>{
       const names=["Circle of Spores","Circle of Stars","Circle of Wildfire"];
       const keys=["spores","stars","wildfire"];
