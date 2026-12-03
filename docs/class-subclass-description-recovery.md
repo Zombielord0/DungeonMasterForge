@@ -298,3 +298,9 @@ Audit base-class rows that still fall back to short, generic text; prioritize Cl
 - Reviewed original Fey Wanderer and Swarmkeeper against Tasha’s Cauldron of Everything, printed pp. 58–60. Original Fey Wanderer learns Dispel Magic at Ranger 9 and Summon Fey separately at 11; the revised printing is unchanged.
 - The reference describes both full spell lists, Fey Wanderer’s original gifts and conditional teleports, and every swarm option and its cost, range and recovery. No grant, class identity, runtime or other source record changed.
 - Exact 2014 compendium previews tested. Candidate coverage 58/233 raw supplemental subclass printings, including 22/30 Tasha’s.
+
+## Forty-second batch: Tasha’s Rogue subclasses
+
+- Reviewed Phantom and original Soulknife against Tasha’s Cauldron of Everything, printed pp. 62–65. The separate revised Soulknife, its different psionic die recovery, weapon range and action rules remain unchanged.
+- Expanded Phantom’s borrowed proficiencies, Wails targeting, all three trinket uses and the spectral form. Soulknife now states the original range and Attack action trigger, language rules, independent costs, and veil and stun endings.
+- Original source-specific Forge compendium checks added. No runtime, unrelated data, feature names/order or revised entry changes. Candidate 60/233 raw supplemental subclasses, including 24/30 original Tasha’s.

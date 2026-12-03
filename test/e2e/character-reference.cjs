@@ -4611,6 +4611,25 @@ const { chromium } = require("playwright");
     assert.match(tceRangers[1].features["Gathered Swarm"],/until you die.*1d6 Piercing.*15 feet.*Strength save.*yourself 5 feet/s);
     assert.match(tceRangers[1].text,/Tasha.*Writhing Tide.*10 feet with hover.*Mighty Swarm.*1d8.*half cover.*Swarming Dispersal.*resistance.*30 feet/s);
 
+    const tceRogues=await page.evaluate(async()=>{
+      const rows=[];
+      for(const [name,id] of [["Phantom","reference-tce-rogue-phantom"],["Soulknife","reference-tce-rogue-soulknife"]]){
+        const row=subclassEntry("2014","Rogue",name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===name&&r.group==="Rogue"&&r.source.includes("Tasha"));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        rows.push({id:row?.id,src:row?.src,text,features:Object.fromEntries((row?.features||[]).map(x=>[x.n,x.d]))});
+      }
+      return rows;
+    });
+    assert.deepEqual(tceRogues.map(x=>[x.id,x.src]),[["reference-tce-rogue-phantom","tce"],["reference-tce-rogue-soulknife","tce"]]);
+    assert.match(tceRogues[0].features["Wails from the Grave"],/different creature.*30 feet.*rounded up.*Necrotic damage.*long rest/s);
+    assert.match(tceRogues[0].features["Tokens of the Departed"],/free hand.*proficiency bonus.*Constitution saves.*wherever it is.*need not tell the truth/s);
+    assert.match(tceRogues[0].text,/Tasha.*Ghost Walk.*fly at 10 feet.*difficult terrain.*1d10 Force.*Death.s Friend/s);
+    assert.match(tceRogues[1].features["Psychic Whispers"],/As an action.*1 mile.*No shared language.*at least one language/s);
+    assert.match(tceRogues[1].features["Psychic Blades"],/Attack action.*normal range 60 feet; no long range.*other free hand.*1d4/s);
+    assert.match(tceRogues[1].text,/Tasha.*Psionic Power.*twice your proficiency bonus.*bonus action.*Psychic Veil.*worn and carried gear.*Rend Mind.*three Psionic Energy dice/s);
+
     const tceDruids=await page.evaluate(async()=>{
       const names=["Circle of Spores","Circle of Stars","Circle of Wildfire"];
       const keys=["spores","stars","wildfire"];

@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-03-tashas-rogue-subclasses", date:"2026-12-03", title:"Original Tasha’s Rogue subclass rules", go:"roster", items:[
+    "Phantom now explains its soul trinkets, and the original Soulknife shows its own energy recovery, psychic blades, and telepathy."
+  ]},
   { id:"2026-12-03-tashas-ranger-subclasses", date:"2026-12-03", title:"Original Tasha’s Ranger subclass rules", go:"roster", items:[
     "The original Fey Wanderer and Swarmkeeper now show their complete spell tiers, targeting rules, and resource limits."
   ]},

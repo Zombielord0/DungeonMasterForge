@@ -8732,32 +8732,32 @@
     "ed": "2014",
     "book": true,
     "src": "tce",
-    "desc": "2014 Rogue subclass from Tasha’s Cauldron of Everything, p. 62.",
+    "desc": "A Phantom learns from the dead and brings a little of their world along. Voices offer borrowed expertise, and a soul trinket can fuel a ghostly escape or let the Rogue ask one final question.",
     "features": [
       {
         "l": 3,
         "n": "Wails from the Grave",
-        "d": "After Sneak Attack, deal psychic damage to another nearby target a limited number of times."
+        "d": "Immediately after dealing Sneak Attack damage on your turn, choose a different creature you can see within 30 feet of the first. Roll half your Rogue level’s normal number of Sneak Attack dice, rounded up. The second creature takes that much Necrotic damage. Uses equal your proficiency bonus and return on a long rest."
       },
       {
         "l": 3,
         "n": "Whispers of the Dead",
-        "d": "After a rest, choose a temporary skill or tool proficiency."
+        "d": "After a short or long rest, you can choose a skill or tool proficiency you lack and gain it. Choosing a new one with this feature replaces the borrowed proficiency."
       },
       {
         "l": 9,
         "n": "Tokens of the Departed",
-        "d": "Capture departing souls in tokens for survival benefits, bonus Wails uses, or one question of the dead."
+        "d": "When a visible creature dies within 30 feet, use a reaction and open a free hand to create a Tiny soul trinket in it. The DM chooses its form or has you roll on the Trinkets table. You can keep up to your proficiency bonus in trinkets and cannot create one at that limit. Carrying one grants advantage on death saves and Constitution saves. On your turn after dealing Sneak Attack damage, you can destroy a trinket you carry to use Wails from the Grave immediately without spending a normal use. Or take an action to destroy one of your trinkets wherever it is and ask its spirit one question. The spirit answers briefly in a language it knew in life, only knows what it knew then, and need not tell the truth; the DM determines its knowledge."
       },
       {
         "l": 13,
         "n": "Ghost Walk",
-        "d": "Become spectral, fly slowly, and move through creatures and objects."
+        "d": "Use a bonus action to turn spectral for up to 10 minutes. You can hover and fly at 10 feet, attacks against you have disadvantage, and you may pass through creatures and objects as difficult terrain. Ending a turn inside one deals 1d10 Force damage to you. End the form early with a bonus action. Use it again after a long rest or destroy a soul trinket as part of the activating bonus action."
       },
       {
         "l": 17,
         "n": "Death's Friend",
-        "d": "Wails can damage your Sneak Attack target as well, and you gain a token on a long rest if you have none."
+        "d": "When you use Wails from the Grave, you can also deal its Necrotic damage to the original target. If you have no soul trinkets when you finish a long rest, one appears in your hand."
       }
     ],
     "page": 62,
@@ -8777,52 +8777,52 @@
     "ed": "2014",
     "book": true,
     "src": "tce",
-    "desc": "2014 Rogue subclass from Tasha’s Cauldron of Everything, p. 63.",
+    "desc": "A Soulknife relies on a quiet mind and a blade made of thought. They can whisper to allies at a distance, disappear when a mission goes wrong, and strike without leaving a mark.",
     "features": [
       {
         "l": 3,
         "n": "Psi-Bolstered Knack",
-        "d": "Spend a die after failing a proficient check, expending it only if the check succeeds."
+        "d": "If a check using a skill or tool you are proficient with fails, roll one Psionic Energy die and add it to the result. Spend the die only if this changes the check to a success."
       },
       {
         "l": 3,
         "n": "Psychic Whispers",
-        "d": "Link telepathically to chosen creatures for hours determined by a psionic die."
+        "d": "As an action, choose up to your proficiency bonus in visible creatures and roll a Psionic Energy die. For that many hours you and each chosen creature can message one another without an action while within 1 mile. No shared language is needed, but a creature must be able to speak at least one language to use it. It can quit freely. The first use after a long rest does not spend its die; later uses do."
       },
       {
         "l": 3,
         "n": "Psionic Power",
-        "d": "Gain psionic dice that scale with your level and fuel subclass abilities."
+        "d": "You have twice your proficiency bonus in Psionic Energy dice. They start at d6 and become d8 at Rogue 5, d10 at Rogue 11, and d12 at Rogue 17. A power that needs a die requires one still available. A long rest refills the pool; as a bonus action, recover one spent die once per short or long rest."
       },
       {
         "l": 3,
         "n": "Psychic Blades",
-        "d": "Manifest a psychic finesse blade with 60-foot range and a weaker bonus-action blade."
+        "d": "You may form a blade in a free hand for an attack as part of the Attack action. It is a magical simple melee weapon with Finesse and Thrown (normal range 60 feet; no long range). A hit deals 1d6 Psychic plus the ability modifier used to attack. The blade disappears after a hit or miss and its damage leaves no mark. On the same turn after attacking with it, you can use a bonus action to attack in melee or at range with a new blade from your other free hand, using 1d4 for its damage die."
       },
       {
         "l": 9,
         "n": "Homing Strikes",
-        "d": "Add a psionic die to a missed blade attack, spending it only if you hit."
+        "d": "After a Psychic Blade misses, roll a Psionic Energy die and add it to the attack roll. Spend the die only if this turns the miss into a hit."
       },
       {
         "l": 9,
         "n": "Psychic Teleportation",
-        "d": "Throw a psychic blade to teleport up to ten times the die roll in feet."
+        "d": "Use a bonus action to spend and roll a Psionic Energy die and throw a blade toward a vacant space you see. The limit is 10 feet times the roll. You teleport to that space and the blade disappears."
       },
       {
         "l": 9,
         "n": "Soul Blades",
-        "d": "Gain Homing Strikes and Psychic Teleportation."
+        "d": "You learn Homing Strikes to rescue missed blade attacks and Psychic Teleportation to travel to where you throw a blade. Each has its own rule for spending a die."
       },
       {
         "l": 13,
         "n": "Psychic Veil",
-        "d": "Become invisible for an hour or until you deal damage or force a save."
+        "d": "Take an action to become Invisible with your worn and carried gear for up to 1 hour. You can dismiss it without an action. It also ends immediately if you damage a creature or force a creature to save. Use it again after a long rest or by spending a Psionic Energy die."
       },
       {
         "l": 17,
         "n": "Rend Mind",
-        "d": "After a psychic-blade Sneak Attack, force a Wisdom save or stun the target."
+        "d": "When a Psychic Blade deals Sneak Attack damage, you can force a Wisdom save (DC 8 + proficiency bonus + Dexterity modifier). On failure the target is Stunned for up to 1 minute. It saves again at the end of each turn, ending the effect on success. Use it again after a long rest or spend three Psionic Energy dice."
       }
     ],
     "page": 63,
