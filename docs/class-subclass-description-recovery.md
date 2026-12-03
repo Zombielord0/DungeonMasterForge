@@ -292,3 +292,9 @@ Audit base-class rows that still fall back to short, generic text; prioritize Cl
 - Reviewed original Oath of Glory and Oath of the Watchers against Tasha’s Cauldron of Everything, printed pp. 53–55. Verified their listed spell tiers without changing grants or other printings.
 - Expanded the tenets, original Glory aura and Living Legend, and the Watchers’ turned-behavior, mental saves, initiative and banishment rules. Preserve the distinct revised Glory entry.
 - Source-specific Forge compendium coverage confirms exact 2014 identities. Supplemental candidate coverage 56/233 raw subclasses including 20/30 Tasha’s.
+
+## Forty-first batch: Tasha’s Ranger subclasses
+
+- Reviewed original Fey Wanderer and Swarmkeeper against Tasha’s Cauldron of Everything, printed pp. 58–60. Original Fey Wanderer learns Dispel Magic at Ranger 9 and Summon Fey separately at 11; the revised printing is unchanged.
+- The reference describes both full spell lists, Fey Wanderer’s original gifts and conditional teleports, and every swarm option and its cost, range and recovery. No grant, class identity, runtime or other source record changed.
+- Exact 2014 compendium previews tested. Candidate coverage 58/233 raw supplemental subclass printings, including 22/30 Tasha’s.

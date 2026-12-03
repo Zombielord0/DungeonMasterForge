@@ -4592,6 +4592,25 @@ const { chromium } = require("playwright");
     assert.match(tcePaladins[1].features["Abjure the Extraplanar"],/able to hear.*Wisdom saves.*1 minute or until damaged.*Dash.*Dodge/s);
     assert.match(tcePaladins[1].text,/Tasha.*Aura of the Sentinel.*proficiency bonus.*radius becomes 30 feet.*Mortal Bulwark.*120-foot truesight.*24 hours/s);
 
+    const tceRangers=await page.evaluate(async()=>{
+      const rows=[];
+      for(const [name,id] of [["Fey Wanderer","reference-tce-ranger-fey-wanderer"],["Swarmkeeper","reference-tce-ranger-swarmkeeper"]]){
+        const row=subclassEntry("2014","Ranger",name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===name&&r.group==="Ranger"&&r.source.includes("Tasha"));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        rows.push({id:row?.id,src:row?.src,text,features:Object.fromEntries((row?.features||[]).map(x=>[x.n,x.d]))});
+      }
+      return rows;
+    });
+    assert.deepEqual(tceRangers.map(x=>[x.id,x.src]),[["reference-tce-ranger-fey-wanderer","tce"],["reference-tce-ranger-swarmkeeper","tce"]]);
+    assert.match(tceRangers[0].features["Fey Wanderer Magic"],/9, Dispel Magic.*17, Mislead.*fey gift/s);
+    assert.match(tceRangers[0].features["Fey Reinforcements"],/Ranger 11.*Summon Fey.*material component.*one casting per long rest.*Concentration.*1 minute/s);
+    assert.match(tceRangers[0].text,/Tasha.*Dreadful Strikes.*same creature.*once per turn.*Beguiling Twist.*120 feet.*Misty Wanderer.*willing creature/s);
+    assert.match(tceRangers[1].features["Swarmkeeper Magic"],/Mage Hand.*3, Faerie Fire.*17, Insect Plague/s);
+    assert.match(tceRangers[1].features["Gathered Swarm"],/until you die.*1d6 Piercing.*15 feet.*Strength save.*yourself 5 feet/s);
+    assert.match(tceRangers[1].text,/Tasha.*Writhing Tide.*10 feet with hover.*Mighty Swarm.*1d8.*half cover.*Swarming Dispersal.*resistance.*30 feet/s);
+
     const tceDruids=await page.evaluate(async()=>{
       const names=["Circle of Spores","Circle of Stars","Circle of Wildfire"];
       const keys=["spores","stars","wildfire"];

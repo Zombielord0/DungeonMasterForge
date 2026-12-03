@@ -135,6 +135,8 @@ for(const id of [...Object.keys(phbReviewed),...needsSource]){
   if(!builtin.some(row=>row.id===id))throw Error(`Stale printing key: ${id}`);
 }
 const supplementalReviewed={
+  "reference-tce-ranger-fey-wanderer":{source:"tce",ed:"2014",pages:"58–59",previewTest:"explicit"},
+  "reference-tce-ranger-swarmkeeper":{source:"tce",ed:"2014",pages:"59–60",previewTest:"explicit"},
   "reference-tce-paladin-oath-of-glory":{source:"tce",ed:"2014",pages:"53–54",previewTest:"explicit"},
   "reference-tce-paladin-oath-of-the-watchers":{source:"tce",ed:"2014",pages:"54–55",previewTest:"explicit"},
   "reference-tce-monk-way-of-mercy":{source:"tce",ed:"2014",pages:"49–50",previewTest:"explicit"},

@@ -8452,37 +8452,37 @@
     "ed": "2014",
     "book": true,
     "src": "tce",
-    "desc": "2014 Ranger subclass from Tasha’s Cauldron of Everything, p. 58.",
+    "desc": "Fey Wanderers carry a sign of the Feywild wherever they go. They draw on its charms, find openings to turn fear back on a foe, and can call a companion from the courts of the fey.",
     "features": [
       {
         "l": 3,
         "n": "Dreadful Strikes",
-        "d": "Deal bonus psychic damage to each creature you hit with a weapon, once per target per turn."
+        "d": "When a weapon hit lands, you may deal an extra 1d4 Psychic damage to that creature. The same creature can take this extra damage only once per turn. The die rises to 1d6 at Ranger level 11."
       },
       {
         "l": 3,
         "n": "Fey Wanderer Magic",
-        "d": "Learn Charm Person, Misty Step, Dispel Magic, Dimension Door, and Mislead at ranger levels 3, 5, 9, 13, and 17."
+        "d": "These count as Ranger spells without using your spells-known allowance: 3, Charm Person; 5, Misty Step; 9, Dispel Magic; 13, Dimension Door; 17, Mislead. Choose a fey gift or roll d6: 1 illusory butterflies during rests; 2 seasonal flowers grow from your hair each dawn; 3 a comforting herbal or spice scent; 4 your shadow dances when no one looks at it; 5 horns or antlers; 6 skin and hair take on seasonal colors at dawn."
       },
       {
         "l": 3,
         "n": "Otherworldly Glamour",
-        "d": "Add Wisdom to Charisma checks and choose Deception, Performance, or Persuasion proficiency."
+        "d": "Add your Wisdom modifier to Charisma checks, with a minimum bonus of +1. Choose proficiency in Deception, Performance, or Persuasion."
       },
       {
         "l": 7,
         "n": "Beguiling Twist",
-        "d": "Gain advantage against charm and fear and react to redirect either effect when a save succeeds."
+        "d": "You have advantage on saves against being Charmed or Frightened. When you or a visible creature within 120 feet succeeds on such a save, react to make another visible creature within 120 feet roll a Wisdom save against your spell save DC. On failure, choose to Charm or Frighten it for 1 minute. It can end the effect by succeeding on a repeat save at the end of a turn."
       },
       {
         "l": 11,
         "n": "Fey Reinforcements",
-        "d": "Learn Summon Fey and cast it without components or a slot once per long rest, optionally without concentration for one minute."
+        "d": "At Ranger 11, learn Summon Fey without using a normal Ranger spell choice. You can cast it without its material component, and one casting per long rest can omit its spell slot. As you start any casting you may remove Concentration, in which case that casting lasts 1 minute."
       },
       {
         "l": 15,
         "n": "Misty Wanderer",
-        "d": "Cast Misty Step without slots a limited number of times and bring a willing creature."
+        "d": "Cast Misty Step without a spell slot a number of times equal to your Wisdom modifier (at least once) per long rest. On any casting, you can bring one willing creature you can see within 5 feet. Choose an empty destination for it within 5 feet of where you appear."
       }
     ],
     "page": 58,
@@ -8502,32 +8502,32 @@
     "ed": "2014",
     "book": true,
     "src": "tce",
-    "desc": "2014 Ranger subclass from Tasha’s Cauldron of Everything, p. 59.",
+    "desc": "A Swarmkeeper befriends a cloud of nature spirits. In a fight they can harry an enemy, carry the ranger out of reach, or lift their companion into the air.",
     "features": [
       {
         "l": 3,
         "n": "Gathered Swarm",
-        "d": "Once per turn after a hit, choose extra piercing damage, move the target on a failed Strength save, or move yourself."
+        "d": "Intangible nature spirits stay in your space until you die. Pick how they look or roll d4: insects, miniature twig blights, birds, or pixies. Once on your turn, immediately after an attack hits a creature, choose one: deal 1d6 Piercing damage to the target; move the target up to 15 feet horizontally in your chosen direction if it fails a Strength save against your spell save DC; or move yourself 5 feet horizontally in your chosen direction."
       },
       {
         "l": 3,
         "n": "Swarmkeeper Magic",
-        "d": "Learn Mage Hand and gain Faerie Fire, Web, Gaseous Form, Arcane Eye, and Insect Plague at ranger levels 3, 5, 9, 13, and 17."
+        "d": "Learn Mage Hand if you don’t know it. When you cast it, your spirits form the hand. Learn these additional Ranger spells without using normal spells-known choices: 3, Faerie Fire; 5, Web; 9, Gaseous Form; 13, Arcane Eye; 17, Insect Plague."
       },
       {
         "l": 7,
         "n": "Writhing Tide",
-        "d": "Gain a temporary flying speed with hover."
+        "d": "Use a bonus action to gain a flying speed of 10 feet with hover for 1 minute or until you become Incapacitated. Uses equal your proficiency bonus and return on a long rest."
       },
       {
         "l": 11,
         "n": "Mighty Swarm",
-        "d": "Improve swarm damage and knock the target prone or gain half cover with the appropriate swarm movement."
+        "d": "The extra damage from Gathered Swarm becomes 1d8. If the target fails its save against being moved, you may also knock it Prone. If you use the swarm to move yourself, gain half cover until your next turn starts."
       },
       {
         "l": 15,
         "n": "Swarming Dispersal",
-        "d": "React to resist triggering damage and teleport up to 30 feet."
+        "d": "When you take damage, react to gain resistance to that damage. Then disappear into the swarm and reappear with it at a vacant space you can see within 30 feet. Uses equal your proficiency bonus and return on a long rest."
       }
     ],
     "page": 59,

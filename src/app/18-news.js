@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-03-tashas-ranger-subclasses", date:"2026-12-03", title:"Original Tasha’s Ranger subclass rules", go:"roster", items:[
+    "The original Fey Wanderer and Swarmkeeper now show their complete spell tiers, targeting rules, and resource limits."
+  ]},
   { id:"2026-12-03-tashas-paladin-subclasses", date:"2026-12-03", title:"Original Tasha’s Paladin oath rules", go:"roster", items:[
     "The original Oath of Glory and Oath of the Watchers now spell out their aura ranges, Channel Divinity options, and level 20 abilities."
   ]},

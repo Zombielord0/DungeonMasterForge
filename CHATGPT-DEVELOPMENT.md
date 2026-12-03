@@ -230,3 +230,5 @@ Existing hourly DMForge regression monitoring/autofix is a coordinating worker, 
 - Original Tasha’s Monk text reviewed from printed pp. 49–51. Way of Mercy and Way of the Astral Self retain their original ki rules; the revised Mercy printing is unchanged.
 
 - Original Tasha’s Oath of Glory and Oath of the Watchers have fuller rules text; their spell grants and distinct 2024 printings were not changed.
+
+- Tasha’s Fey Wanderer and Swarmkeeper now show the original spell tiers and complete feature rules, distinct from revised Fey Wanderer.
