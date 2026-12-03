@@ -1,7 +1,7 @@
 import {
   AdditiveBlending, BoxGeometry, BufferGeometry, CanvasTexture, Color, ConeGeometry, DirectionalLight, DoubleSide,
   Float32BufferAttribute, HemisphereLight, InstancedMesh, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D,
-  OrthographicCamera, PlaneGeometry, PointLight, Scene, ShaderMaterial, Sprite, SpriteMaterial, SRGBColorSpace,
+  OrthographicCamera, PlaneGeometry, PointLight, Scene, Sprite, SpriteMaterial, SRGBColorSpace,
   WebGLRenderer,
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -97,7 +97,7 @@ function atlasHeight(terrain, u, v) {
   const north = h[b * W + a] + (h[b * W + c] - h[b * W + a]) * (x - a);
   const south = h[d * W + a] + (h[d * W + c] - h[d * W + a]) * (x - a);
   const height = north + (south - north) * (z - b);
-  return height >= 0 ? Math.min(.94, height) * 6.8 : Math.max(-.9, height * 1.9);
+  return Math.min(.94, Math.max(0, height)) * 6.8;
 }
 
 function atlasTerrainMesh(scene, source, renderer) {
@@ -131,36 +131,6 @@ function atlasTerrainMesh(scene, source, renderer) {
   scene.add(new Mesh(border, new MeshStandardMaterial({ color: "#37484a", roughness: 1, side: DoubleSide })));
 }
 
-function atlasWater(scene, { width, depth }) {
-  const time = { value: 0 };
-  const material = new ShaderMaterial({
-    transparent: true, depthWrite: false, uniforms: { time },
-    vertexShader: `
-      varying vec2 surface;
-      void main() {
-        surface = position.xz;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }`,
-    fragmentShader: `
-      uniform float time;
-      varying vec2 surface;
-      void main() {
-        float bend = sin(surface.x * .49 + surface.y * .26 + time * .34) * 1.4;
-        bend += sin(surface.y * .86 - surface.x * .21 - time * .28) * .65;
-        float wind = sin(dot(surface, vec2(.29, 1.75)) + bend - time * .75);
-        float crossWave = sin(dot(surface, vec2(-.54, .8)) + time * .48);
-        float ripple = .5 + .5 * (.72 * wind + .28 * crossWave);
-        vec3 water = mix(vec3(.045, .105, .12), vec3(.065, .145, .155), ripple);
-        gl_FragColor = vec4(water, .19 + .04 * ripple);
-        #include <colorspace_fragment>
-      }`,
-  });
-  const water = new Mesh(flatPlane(width, depth), material);
-  water.position.y = .018;
-  scene.add(water);
-  return t => { time.value = t; };
-}
-
 function atlasPins(scene, source) {
   const visible = source.pins.filter(pin => Number.isFinite(pin.x) && Number.isFinite(pin.y)
     && pin.x >= 0 && pin.x <= 1 && pin.y >= 0 && pin.y <= 1).slice(0, 24);
@@ -170,7 +140,7 @@ function atlasPins(scene, source) {
   const gold = new MeshBasicMaterial({ color: "#fff1b0" });
   visible.forEach(pin => {
     const x = (pin.x - .5) * source.width, z = (pin.y - .5) * source.depth;
-    const height = Math.max(0, atlasHeight(source.terrain, pin.x, pin.y));
+    const height = atlasHeight(source.terrain, pin.x, pin.y);
     const marker = new Mesh(markerGeometry, pin.hidden ? bronze : gold);
     marker.position.set(x, height + .45, z);
     scene.add(marker);
@@ -226,7 +196,6 @@ export function mountMapPreview(canvas, makeScene, onUnavailable) {
     if (source.kind === "atlas") {
       atlasTerrainMesh(scene, source, renderer);
       atlasPins(scene, source);
-      if (source.terrain.h.some(v => v < 0)) animate = atlasWater(scene, source);
     } else animate = dungeonScene(scene, source, renderer);
   } catch (error) {
     releaseScene(scene);

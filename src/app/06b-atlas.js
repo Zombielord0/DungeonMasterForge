@@ -124,13 +124,13 @@ function atlasNames(m) {
    atlasDraw(cv, m, o): o.pins = [{ name, icon, x, y, hidden, area }] (fractions), o.player leaves hidden pins out,
    o.names = feature labels, o.title, o.scale. Returns { labels }: every name drawn (the TV check reads it). */
 const ATLAS_IMG = new Map(); // finished terrain pictures, by recipe (at most 4)
-/* each climate's colours (2026-11-24): water by depth and land by height, as [height, [r, g, b]] stops, plus its inks */
+/* Each climate has a water colour, land colours by height, and inks for map details. */
 const ATLAS_PAL = {
-  temperate: { water: [[-.4, [32, 53, 64]], [-.08, [55, 84, 94]], [0, [105, 133, 133]]], land: [[0, [176, 196, 124]], [.08, [140, 184, 104]], [.22, [178, 188, 118]], [.38, [156, 138, 104]], [.52, [142, 132, 112]], [.62, [121, 115, 108]]], river: "#658e9b", ink: "#1f3550", tree: ["#233f2a", "#6d8b49"], snow: .5 },
-  desert: { water: [[-.4, [33, 57, 71]], [-.08, [57, 91, 100]], [0, [108, 142, 139]]], land: [[0, [238, 216, 162]], [.08, [228, 198, 142]], [.22, [216, 178, 120]], [.38, [186, 140, 94]], [.52, [154, 108, 76]], [.62, [134, 94, 68]]], river: "#72969e", ink: "#5a3a1a", tree: ["#3d562f", "#91a663"], snow: 9 },
-  jungle: { water: [[-.4, [29, 59, 63]], [-.08, [51, 89, 90]], [0, [91, 132, 123]]], land: [[0, [124, 172, 92]], [.08, [72, 138, 66]], [.22, [88, 142, 72]], [.38, [112, 122, 82]], [.52, [152, 152, 132]], [.62, [232, 232, 228]]], river: "#648b86", ink: "#1f3a30", tree: ["#153b28", "#558446"], snow: .56 },
-  tundra: { water: [[-.4, [41, 59, 70]], [-.08, [74, 103, 114]], [0, [126, 153, 166]]], land: [[0, [200, 206, 198]], [.08, [212, 218, 214]], [.22, [198, 206, 206]], [.38, [172, 174, 178]], [.52, [135, 144, 150]], [.62, [117, 126, 137]]], river: "#849ea9", ink: "#24384c", tree: ["#263e3b", "#799087"], snow: .3 },
-  swamp: { water: [[-.4, [41, 59, 57]], [-.08, [59, 81, 74]], [0, [91, 111, 94]]], land: [[0, [124, 136, 90]], [.08, [110, 128, 82]], [.22, [128, 136, 90]], [.38, [122, 112, 86]], [.52, [130, 125, 109]], [.62, [117, 113, 106]]], river: "#668b78", ink: "#22302a", tree: ["#263f2f", "#758b52"], snow: .58 }
+  temperate: { water: [48, 70, 75], land: [[0, [176, 196, 124]], [.08, [140, 184, 104]], [.22, [178, 188, 118]], [.38, [156, 138, 104]], [.52, [142, 132, 112]], [.62, [121, 115, 108]]], river: "#658e9b", ink: "#1f3550", tree: ["#233f2a", "#6d8b49"], snow: .5 },
+  desert: { water: [53, 72, 77], land: [[0, [238, 216, 162]], [.08, [228, 198, 142]], [.22, [216, 178, 120]], [.38, [186, 140, 94]], [.52, [154, 108, 76]], [.62, [134, 94, 68]]], river: "#72969e", ink: "#5a3a1a", tree: ["#3d562f", "#91a663"], snow: 9 },
+  jungle: { water: [44, 72, 68], land: [[0, [124, 172, 92]], [.08, [72, 138, 66]], [.22, [88, 142, 72]], [.38, [112, 122, 82]], [.52, [152, 152, 132]], [.62, [232, 232, 228]]], river: "#648b86", ink: "#1f3a30", tree: ["#153b28", "#558446"], snow: .56 },
+  tundra: { water: [66, 85, 96], land: [[0, [200, 206, 198]], [.08, [212, 218, 214]], [.22, [198, 206, 206]], [.38, [172, 174, 178]], [.52, [135, 144, 150]], [.62, [117, 126, 137]]], river: "#849ea9", ink: "#24384c", tree: ["#263e3b", "#799087"], snow: .3 },
+  swamp: { water: [54, 69, 59], land: [[0, [124, 136, 90]], [.08, [110, 128, 82]], [.22, [128, 136, 90]], [.38, [122, 112, 86]], [.52, [130, 125, 109]], [.62, [117, 113, 106]]], river: "#668b78", ink: "#22302a", tree: ["#263f2f", "#758b52"], snow: .58 }
 };
 function atlasRamp(stops, v) {
   if (v <= stops[0][0]) return stops[0][1];
@@ -163,47 +163,49 @@ function atlasPaintRelief(g, T, pal, seed) {
   }
 
   const pixels = g.createImageData(width, height), rgba = pixels.data;
-  // Both ramps are pre-sampled so the native-resolution pass does no per-pixel allocation.
+  // Pre-sample the land ramp so the native-resolution pass does no per-pixel allocation.
   const landColors = Array.from({ length: 513 }, (_, i) => atlasRamp(pal.land, i / 512));
-  const seaColors = Array.from({ length: 513 }, (_, i) => atlasRamp(pal.water, i / 512 - 1));
   const ice = [229, 235, 241], forestFloor = T.climate === "tundra" ? [117, 131, 119] : [91, 115, 68];
   const shadowSteps = [20, 48, 96];
   // Mountainous recipes raise the entire height field. Keep snow on the summits.
   const snowLine = pal.snow + (T.land === "mountains" ? .10 : .04);
+  const [waterRed, waterGreen, waterBlue] = pal.water;
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
-    const i = y * width + x, v = elevation[i], land = v >= 0;
-    const rampIndex = Math.round(clamp(v + (land ? 0 : 1), 0, 1) * 512);
-    const color = (land ? landColors : seaColors)[rampIndex];
+    const i = y * width + x, v = elevation[i], pixel = i * 4;
+    rgba[pixel + 3] = 255;
+    if (v < 0) {
+      rgba[pixel] = waterRed;
+      rgba[pixel + 1] = waterGreen;
+      rgba[pixel + 2] = waterBlue;
+      continue;
+    }
+    const color = landColors[Math.round(Math.min(v, 1) * 512)];
     let mixed = i ^ hashSeed;
     mixed = Math.imul(mixed ^ (mixed >>> 16), 0x7feb352d);
     mixed = Math.imul(mixed ^ (mixed >>> 15), 0x846ca68b);
     const grain = ((mixed ^ (mixed >>> 16)) & 255) / 255 - .5;
-    let light = 1, snow = 0, green = 0;
-    if (land) {
-      // This derivative samples both fine rock detail and the wider form of the slope.
-      const dx = relief[y * width + Math.min(x + 3, width - 1)] - relief[y * width + Math.max(x - 3, 0)];
-      const dy = relief[Math.min(y + 3, height - 1) * width + x] - relief[Math.max(y - 3, 0) * width + x];
-      const slope = Math.hypot(dx, dy), hill = clamp(v * 3, 0, 1);
-      const sun = (.69 + 30 * (dx * .53 + dy * .49)) / Math.hypot(1, dx * 30, dy * 30);
-      let shade = 0;
-      for (const distance of shadowSteps) {
-        const above = relief[Math.max(0, y - distance) * width + Math.max(0, x - distance)];
-        shade = Math.max(shade, clamp((above - relief[i] - distance * .004) * 2, 0, .22));
-      }
-      const shortSlope = relief[y * width + Math.min(x + 1, width - 1)] - relief[y * width + Math.max(x - 1, 0)]
-        + relief[Math.min(y + 1, height - 1) * width + x] - relief[Math.max(y - 1, 0) * width + x];
-      const ridgeLight = clamp((shortSlope - (dx + dy) / 3) * 26, -.16, .16);
-      light = clamp(1 + (sun - .69) * (.30 + .57 * hill) + (ridgeLight - shade) * hill, .54, 1.27);
-      // Rock ribs break through the snow on steep slopes.
-      snow = clamp((relief[i] - snowLine - slope * 1.8 + grain * .009) / .095, 0, 1);
-      green = clamp((sample(wet, horizontal[x], vertical[y]) - .46) * 1.35, 0, .56) * clamp((.32 - v) * 4.4, 0, 1);
+    // This derivative samples both fine rock detail and the wider form of the slope.
+    const dx = relief[y * width + Math.min(x + 3, width - 1)] - relief[y * width + Math.max(x - 3, 0)];
+    const dy = relief[Math.min(y + 3, height - 1) * width + x] - relief[Math.max(y - 3, 0) * width + x];
+    const slope = Math.hypot(dx, dy), hill = clamp(v * 3, 0, 1);
+    const sun = (.69 + 30 * (dx * .53 + dy * .49)) / Math.hypot(1, dx * 30, dy * 30);
+    let shade = 0;
+    for (const distance of shadowSteps) {
+      const above = relief[Math.max(0, y - distance) * width + Math.max(0, x - distance)];
+      shade = Math.max(shade, clamp((above - relief[i] - distance * .004) * 2, 0, .22));
     }
-    const t = grain * (land ? 9 + clamp(v, 0, 1) * 9 : 4);
+    const shortSlope = relief[y * width + Math.min(x + 1, width - 1)] - relief[y * width + Math.max(x - 1, 0)]
+      + relief[Math.min(y + 1, height - 1) * width + x] - relief[Math.max(y - 1, 0) * width + x];
+    const ridgeLight = clamp((shortSlope - (dx + dy) / 3) * 26, -.16, .16);
+    const light = clamp(1 + (sun - .69) * (.30 + .57 * hill) + (ridgeLight - shade) * hill, .54, 1.27);
+    // Rock ribs break through the snow on steep slopes.
+    const snow = clamp((relief[i] - snowLine - slope * 1.8 + grain * .009) / .095, 0, 1);
+    const green = clamp((sample(wet, horizontal[x], vertical[y]) - .46) * 1.35, 0, .56) * clamp((.32 - v) * 4.4, 0, 1);
+    const t = grain * (9 + Math.min(v, 1) * 9);
     for (let channel = 0; channel < 3; channel++) {
       const base = color[channel] + (forestFloor[channel] - color[channel]) * green;
-      rgba[i * 4 + channel] = base * light * (1 - snow) + ice[channel] * Math.min(light, 1.065) * snow + t;
+      rgba[pixel + channel] = base * light * (1 - snow) + ice[channel] * Math.min(light, 1.065) * snow + t;
     }
-    rgba[i * 4 + 3] = 255;
   }
   g.putImageData(pixels, 0, 0);
 }
@@ -277,21 +279,20 @@ function atlasPaintCanopies(g, T, pal, seed) {
 function atlasTerrainCanvas(m) {
   const key = atlasKey(m);
   if (ATLAS_IMG.has(key)) return ATLAS_IMG.get(key);
-  const T = atlasTerrain(m), { W, H, h } = T, sx = ATLAS_W / W, sy = ATLAS_H / H, r = makeRng("atlas-ink", m.seed), clim = T.climate, pal = ATLAS_PAL[clim];
+  const T = atlasTerrain(m), { W, H, h } = T, sx = ATLAS_W / W, sy = ATLAS_H / H, r = makeRng("atlas-ink", m.seed), pal = ATLAS_PAL[T.climate];
   const cv = document.createElement("canvas"); cv.width = ATLAS_W; cv.height = ATLAS_H; const g = cv.getContext("2d");
   atlasPaintRelief(g, T, pal, m.seed);
   atlasPaintCanopies(g, T, pal, m.seed);
-  // A fine shoreline defines the land while the water ramp handles depth.
-  const line = (lvl, style, wd) => { g.strokeStyle = style; g.lineWidth = wd; g.beginPath();
-    const at = (x, y) => h[Math.min(H - 1, y) * W + Math.min(W - 1, x)] - lvl, lerp = (a, b) => a / (a - b);
-    for (let y = 0; y < H - 1; y++) for (let x = 0; x < W - 1; x++) {
-      const a = at(x, y), b = at(x + 1, y), c = at(x + 1, y + 1), d = at(x, y + 1), pts = [];
-      if ((a < 0) !== (b < 0)) pts.push([x + lerp(a, b), y]); if ((b < 0) !== (c < 0)) pts.push([x + 1, y + lerp(b, c)]);
-      if ((d < 0) !== (c < 0)) pts.push([x + lerp(d, c), y + 1]); if ((a < 0) !== (d < 0)) pts.push([x, y + lerp(a, d)]);
-      for (let k = 0; k + 1 < pts.length; k += 2) { g.moveTo((pts[k][0] + .5) * sx, (pts[k][1] + .5) * sy); g.lineTo((pts[k + 1][0] + .5) * sx, (pts[k + 1][1] + .5) * sy); }
-    } g.stroke(); };
-  if (clim === "tundra") line(-.012, "rgba(226,236,238,.3)", 2); // ice along the shore
-  line(0, "rgba(31,45,44,.57)", 1.2);
+  // Trace a single coastline at sea level.
+  g.strokeStyle = "rgba(31,45,44,.57)"; g.lineWidth = 1.2; g.beginPath();
+  const at = (x, y) => h[y * W + x], lerp = (a, b) => a / (a - b);
+  for (let y = 0; y < H - 1; y++) for (let x = 0; x < W - 1; x++) {
+    const a = at(x, y), b = at(x + 1, y), c = at(x + 1, y + 1), d = at(x, y + 1), pts = [];
+    if ((a < 0) !== (b < 0)) pts.push([x + lerp(a, b), y]); if ((b < 0) !== (c < 0)) pts.push([x + 1, y + lerp(b, c)]);
+    if ((d < 0) !== (c < 0)) pts.push([x + lerp(d, c), y + 1]); if ((a < 0) !== (d < 0)) pts.push([x, y + lerp(a, d)]);
+    for (let k = 0; k + 1 < pts.length; k += 2) { g.moveTo((pts[k][0] + .5) * sx, (pts[k][1] + .5) * sy); g.lineTo((pts[k + 1][0] + .5) * sx, (pts[k + 1][1] + .5) * sy); }
+  }
+  g.stroke();
   // rivers, wider downstream
   g.strokeStyle = pal.river; g.lineCap = "round"; g.lineJoin = "round";
   T.rivers.forEach(p => { for (let i = 1; i < p.length; i++) { g.lineWidth = 1.2 + 3.2 * i / p.length; g.beginPath(); g.moveTo((p[i - 1][0] + .5) * sx, (p[i - 1][1] + .5) * sy); g.lineTo((p[i][0] + .5) * sx, (p[i][1] + .5) * sy); g.stroke(); } });

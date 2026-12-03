@@ -2,11 +2,14 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-12-03-atlas-still-water", date: "2026-12-03", title: "Still water on generated maps", go: "world", items: [
+    "Seas and lakes use a muted color and a fine coastline in 2D. The 3D preview shows still water at sea level."
+  ] },
   { id: "2026-12-03-atlas-terrain-detail", date: "2026-12-03", title: "Sharper mountains and forests", go: "world", items: [
-    "Generated world and region maps now draw terrain at full atlas resolution. Mountain ridges have shaded rock and snow, forests have irregular canopy clusters, and water uses softer colors and subtler motion in 3D."
+    "Generated world and region maps now draw terrain at full atlas resolution. Mountain ridges have shaded rock and snow, and forests have irregular canopy clusters."
   ] },
   { id: "2026-12-03-map-3d-previews", date: "2026-12-03", title: "See your maps in 3D", go: "map", items: [
-    "Dungeon Map models the walls and torchlight of your dungeon. World Builder and the atlas show raised terrain and moving water.",
+    "Dungeon Map models the walls and torchlight of your dungeon. World Builder and the atlas show raised terrain.",
     "Open 3D preview to orbit, zoom or pause the animation. The preview is private to your screen."
   ] },
   { id:"2026-12-03-tashas-sorcerer-subclasses", date:"2026-12-03", title:"Original Tasha’s Sorcerer subclass rules", go:"roster", items:[
