@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-03-srd-beasts", date:"2026-12-03", title:"Descriptions for SRD beasts", go:"monsters", items:[
+    "Every 2014 and 2024 SRD beast now has an encounter description. Their existing rules and edition-specific versions are unchanged."
+  ]},
   { id:"2026-12-03-metallic-monsters", date:"2026-12-03", title:"Metallic dragons and underground creatures", go:"monsters", items:[
     "All metallic dragons and 14 other creatures have new descriptions in both editions. The revised metallic dragons also show their printed spell levels, shapechanging limits, and in-lair XP where applicable."
   ]},

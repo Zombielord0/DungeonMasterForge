@@ -71,8 +71,19 @@ const server = http.createServer((req, res) => {
     const {addSrdWandChargeContracts,addSrdAccessoryChargeContracts,addSrdStaffRodChargeContracts}=await import("../../tools/ref-srd-item-charges.mjs");
     const {annotateMonsterContent}=await import("../../tools/monster-content-metadata.mjs");
     const sourceBooks=JSON.parse(fs.readFileSync(path.join(DATA,"extra-books.json"),"utf8")).books;
-    const reviewed=name==="spells"?applyRecoveredCoreSpells(expected,approved):name==="items"?applyRecoveredCoreItems(addSrdStaffRodChargeContracts(addSrdAccessoryChargeContracts(addSrdWandChargeContracts(expected))),approved):name==="monsters"?applyRecoveredCoreMonsters(expected,approved):expected;
-    if(name==="monsters")for(const ed of ["2014","2024"])reviewed[ed]=annotateMonsterContent(reviewed[ed],ed,sourceBooks);
+    let reviewed=name==="spells"?applyRecoveredCoreSpells(expected,approved):name==="items"?applyRecoveredCoreItems(addSrdStaffRodChargeContracts(addSrdAccessoryChargeContracts(addSrdWandChargeContracts(expected))),approved):name==="monsters"?applyRecoveredCoreMonsters(expected,approved):expected;
+    if(name==="monsters"){
+      const {enrichSrdMonsters}=await import("../../tools/srd-monster-descriptions.mjs");
+      const {describeSrdBeasts}=await import("../../tools/srd-beast-descriptions.mjs");
+      const {describeBookMonsters}=await import("../../tools/book-monster-descriptions.mjs");
+      // Independent rule, edition, and reference-only assertions live in the focused unit tests.
+      // Compare the built bytes with the documented overlays, not the untransformed input.
+      const identity = catalog => JSON.stringify(["2014","2024"].map(ed=>catalog[ed].map(m=>[m.n,m.src,m.page])));
+      const preserved = identity(reviewed);
+      reviewed=describeBookMonsters(describeSrdBeasts(enrichSrdMonsters(reviewed)));
+      check("monster description overlays preserve exact edition and printing identities",identity(reviewed)===preserved);
+      for(const ed of ["2014","2024"])reviewed[ed]=annotateMonsterContent(reviewed[ed],ed,sourceBooks);
+    }
     const same = w.DMDATA && JSON.stringify(JSON.parse(w.DMDATA[key])) === JSON.stringify(reviewed);
     check(`${name}: public${f} matches source data with documented edition corrections and grants`, !!same);
     check(`${name}: the file name's fingerprint matches its contents`, !!f && f.includes("." + crypto.createHash("sha256").update(js).digest("hex").slice(0, 10) + "."));

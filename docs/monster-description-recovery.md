@@ -28,7 +28,15 @@ Sources: [SRD 5.1](https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf)
 - **Revised Monster Manual:** Seven more original descriptions based on the exact book printing: Barlgura, Carrion Crawler, Death Tyrant, Displacer Beast, Kuo-toa, Nothic, and Umber Hulk. All seven retain their reference-only status.
 - **Coverage:** The generated audit now reports description presence separately from rules status and lists missing/placeholder counts by edition and source. No prose is exported by the audit. This candidate has 124 edition-scoped descriptions across 4,497 stat-block rows. The two SRD buckets account for 112 of 656; the 2025 Monster Manual accounts for 12 of its 173 reference-only rows. The 1,008 separately indexed book references still lack an exact-source stat block match and are not included in the 4,497.
 
+## Fourth batch: SRD beasts
+
+Original encounter descriptions now cover every canonical beast row already emitted by the app: **98 legacy and 91 revised entries**, representing 111 distinct names. No stat block, playability state, edition identity, homebrew record, or same-name book printing was changed. Renamed printings and variants such as Seahorse vs. Sea Horse and Giant Rat vs. Giant Rat (Diseased) stay distinct. This is a complete description pass for these emitted SRD beasts, not a certification of their mechanics or other book printings.
+
+The four batches together raise description coverage to **313 of 4,497** edition-scoped stat-block rows in the candidate build. The SRD section covers 154 of 325 legacy and 147 of 331 revised rows; 355 SRD rows still need descriptions. The 1,008 separately indexed references remain a separate inventory.
+
 ## Verification
+
+PR #33 Checks run `47004332821` found that `test:assets` was comparing emitted monster data against its pre-description input. The fourth batch updates the expected overlay sequence and adds a separate identity assertion while retaining the full asset equality check. The atlas suite passed on retry in the same run.
 
 Local build and 191 unit tests passed on the reconciled candidate. The focused browser test `node test/e2e/srd-monster-descriptions.cjs` passed at 1280px and 390px for Monster Manual description search, edition switching, Compendium detail, and a reference-only creature still blocked from campaign addition. Run It and full cumulative regression remain release checks.
 

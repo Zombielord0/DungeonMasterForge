@@ -74,6 +74,15 @@ const server = http.createServer((req,res) => {
       assert.match(await blob.locator(".statblock").innerText(),/rescue or evacuation/);
       assert.match(await blob.locator(".statblock").innerText(),/Reference only/);
       assert.equal(await blob.locator('[data-bs="addN"]').isDisabled(),true);
+      await page.fill("#bsQ","Giant Rat");
+      const rat = page.locator("#bsList .sp-row").filter({has:page.getByText("Giant Rat",{exact:true})}).filter({hasNotText:"Reference only"}).first();
+      await rat.locator(".sp-head").click();
+      assert.match(await rat.locator(".statblock").innerText(),/dog-sized rodent/);
+      await page.click('label:has(input[name="bsEd"][value="2014"])');
+      await page.waitForFunction(() => document.querySelector("#bsCount").textContent.includes("2014 monsters"));
+      const diseased = page.locator("#bsList .sp-row").filter({hasText:"Giant Rat (Diseased)"});
+      await diseased.locator(".sp-head").click();
+      assert.match(await diseased.locator(".statblock").innerText(),/carries a disease/);
       assert.deepEqual(errors,[]);
       await context.close();
       console.log(`PASS ${width}px: lore search, both editions, revised casting, and Compendium detail`);
