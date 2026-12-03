@@ -6707,27 +6707,27 @@
     "ed": "2014",
     "book": true,
     "src": "tce",
-    "desc": "2014 Barbarian subclass from Tasha’s Cauldron of Everything, p. 24.",
+    "desc": "A spirit, inherited curse, or other primal gift takes physical form when you rage. Shape it into a bite, claws, or a tail, then learn to adapt to unfamiliar terrain and bring companions into the hunt.",
     "features": [
       {
         "l": 3,
         "n": "Form of the Beast",
-        "d": "When raging, manifest a healing bite, extra-attacking claws, or a defensive tail."
+        "d": "As you start a rage, choose one natural weapon until it ends. It counts as a simple melee weapon and uses Strength for attack and damage. Bite: 1d8 piercing; once on each of your turns, dealing damage with the bite restores hit points equal to your proficiency bonus if you were below half your hit-point maximum at the hit. Claws: either empty hand can strike for 1d6 slashing; once on each of your turns, attacking with a claw as part of the Attack action lets you make another claw attack in that action. Tail: 1d8 piercing with reach; when a visible attacker within 10 feet hits you with an attack roll, use your reaction to add 1d8 to your AC against that attack, possibly turning it into a miss."
       },
       {
         "l": 6,
         "n": "Bestial Soul",
-        "d": "Your natural weapons become magical. After a rest choose improved swimming, climbing, or jumping."
+        "d": "Your Form of the Beast weapons count as magical for overcoming resistance and immunity to nonmagical attacks and damage. After a short or long rest, choose one adaptation until the end of your next short or long rest: a swim speed equal to your walking speed plus underwater breathing; a climb speed equal to your walking speed plus the ability to climb difficult surfaces or ceilings without a check; or, once per turn when jumping, extend the jump by feet equal to a Strength (Athletics) check total."
       },
       {
         "l": 10,
         "n": "Infectious Fury",
-        "d": "A natural weapon hit can force the target to strike another creature or take psychic damage."
+        "d": "While raging, when a Form of the Beast weapon hits, you can force a Wisdom save (DC 8 + your Constitution modifier + proficiency bonus). On a failure, either deal 2d12 psychic damage or make the target use its reaction to make a melee attack against another creature you can see and choose. You have proficiency bonus uses, restored on a long rest."
       },
       {
         "l": 14,
         "n": "Call the Hunt",
-        "d": "When starting a rage, gain temporary HP and let chosen allies add damage to a hit each turn."
+        "d": "When you start a rage, choose up to your Constitution modifier in other willing creatures you can see within 30 feet (at least one if you use the feature). Gain 5 temporary hit points per creature that accepts. While this rage lasts, each chosen creature can add 1d6 to damage from a hit with an attack roll once on each of its own turns, provided the hit deals damage. Proficiency bonus uses per long rest."
       }
     ],
     "page": 24,
@@ -6747,32 +6747,32 @@
     "ed": "2014",
     "book": true,
     "src": "tce",
-    "desc": "2014 Barbarian subclass from Tasha’s Cauldron of Everything, p. 25.",
+    "desc": "Your rage releases magic absorbed from a place or bloodline touched by supernatural power. You can detect nearby magic, share a little of it with allies, and eventually control which surge breaks loose.",
     "features": [
       {
         "l": 3,
         "n": "Magic Awareness",
-        "d": "Sense nearby spells and magic items a limited number of times per long rest."
+        "d": "As an action, locate spells and magic items within 60 feet that are not behind total cover, and learn any sensed spell’s school. This awareness lasts through the end of your next turn. Uses equal your proficiency bonus per long rest."
       },
       {
         "l": 3,
         "n": "Wild Surge",
-        "d": "Roll on a magical effects table whenever you enter a rage."
+        "d": "When you start a rage, roll a d8; any required save uses DC 8 + your proficiency bonus + Constitution modifier. 1: Visible creatures you choose within 30 feet make a Constitution save or take 1d12 necrotic damage; you separately gain 1d12 temporary hit points. 2: Teleport up to 30 feet to a vacant space you can see. 3: Choose a visible creature within 30 feet and place a flumph- or pixie-shaped spirit within 5 feet of it; at turn end, every creature within 5 feet of the spirit makes a Dexterity save or takes 1d6 force damage. 4: A held weapon you choose deals force damage instead of its usual type, becomes light and thrown (20/60 feet), and returns to your hand at the end of the turn if it left your hand. 5: Each creature that hits you with an attack roll takes 1d6 force damage. 6: You and allies within 10 feet of you gain +1 AC (you retain it even without allies nearby). 7: Ground within 15 feet of you is difficult terrain for your enemies. 8: A visible creature other than you within 30 feet makes a Constitution save or takes 1d6 radiant damage and is blinded until your next turn starts. Results 4–7 persist for the rage. Results 2, 3, and 8 can be repeated as a bonus action on each of your turns until it ends."
       },
       {
         "l": 6,
         "n": "Bolstering Magic",
-        "d": "Give a creature a bonus to attacks and checks or recover one low-level spell slot."
+        "d": "Use an action to touch a creature, including yourself. Choose either a 10-minute bonus of 1d3 rolled separately on each attack roll or ability check, or roll 1d3 once to let the creature recover a spent spell slot of its choice at or below the result. A recipient of slot recovery cannot receive that benefit again before finishing a long rest. You have proficiency bonus uses of the action per long rest."
       },
       {
         "l": 10,
         "n": "Unstable Backlash",
-        "d": "After taking damage or failing a save while raging, react to roll a replacement surge."
+        "d": "Immediately after taking damage or failing a save while raging, use your reaction to roll another Wild Surge. Resolve the new result immediately in place of the active one."
       },
       {
         "l": 14,
         "n": "Controlled Surge",
-        "d": "Roll twice for each surge and choose the result, or pick any effect on doubles."
+        "d": "Whenever you would roll on the Wild Magic table, roll twice and pick either result. Matching dice let you select any result on the table instead."
       }
     ],
     "page": 25,
@@ -6932,27 +6932,27 @@
     "ed": "2014",
     "book": true,
     "src": "tce",
-    "desc": "2014 Bard subclass from Tasha’s Cauldron of Everything, p. 28.",
+    "desc": "Creation bards hear music in the ordinary world. They weave that song into their inspiration, give temporary form to useful objects, and teach inanimate things to dance.",
     "features": [
       {
         "l": 3,
         "n": "Mote of Potential",
-        "d": "Inspiration grants an additional benefit depending on whether it boosts a check, attack, or save."
+        "d": "When you grant Bardic Inspiration, you can give the recipient an intangible, invulnerable Tiny symbol that floats within 5 feet until the die is lost. Its effect depends on the die’s use: a check lets the recipient reroll the Inspiration die and choose either roll; an attack roll immediately forces its target and any creatures you choose and can see within 5 feet of the target to make Constitution saves against your spell save DC or take thunder damage equal to the Inspiration roll; a save grants the recipient temporary hit points equal to that roll plus your Charisma modifier (minimum 1). The attack effect does not require a hit."
       },
       {
         "l": 3,
         "n": "Performance of Creation",
-        "d": "Create a temporary nonmagical object within a size and price limit."
+        "d": "Use an action to place a nonmagical item in a vacant space within 10 feet, on a surface or in a liquid that can support it. The item lasts for hours equal to your proficiency bonus and can be worth at most 20 gp per Bard level. It can be Medium or smaller, increasing to Large at Bard level 6 and Huge at level 14. Creating a new item dismisses the previous one unless Creative Crescendo increases your limit. You get one use per long rest and can spend a slot of level 2 or higher for another use."
       },
       {
         "l": 6,
         "n": "Animating Performance",
-        "d": "Animate an object as a dancing ally and command it with a bonus action."
+        "d": "As an action, animate a visible nonmagical item of Large size or smaller within 30 feet as a friendly Dancing Item. It lasts 1 hour, until it reaches 0 hit points, or until you die. It shares your initiative and acts just after you. It moves and reacts independently but Dodges unless commanded by your bonus action; the command can share the bonus action you spend on Bardic Inspiration. It chooses its own action if you are incapacitated. Only one can be animated this way at once; a new one ends the previous animation. Once per long rest, or spend a slot of level 3 or higher to reuse. The Dancing Item has AC 16, 10 + five times your Bard level in hit points, and a 30-foot walking speed and a 30-foot flying speed with hover. Its 5-foot slam against a visible target uses your spell attack bonus and deals 1d10 + proficiency bonus force damage. Unless incapacitated, it can change by 10 feet the walking speed of a creature that starts its turn within 10 feet, through the end of that turn. See the Dancing Item stat block for its remaining traits."
       },
       {
         "l": 14,
         "n": "Creative Crescendo",
-        "d": "Create several objects at once and ignore the price limit."
+        "d": "Performance of Creation has no gold limit. You can make multiple items in one use and sustain up to your Charisma modifier in items, with a minimum capacity of two. Only one can use your maximum size; the others must be Small or Tiny. When you would exceed the limit, pick which earlier creations disappear."
       }
     ],
     "page": 28,
@@ -6972,32 +6972,32 @@
     "ed": "2014",
     "book": true,
     "src": "tce",
-    "desc": "2014 Bard subclass from Tasha’s Cauldron of Everything, p. 29.",
+    "desc": "An Eloquence bard wins people over with carefully chosen words. In a fight those same words can undermine a foe’s resolve or carry one ally’s success to another.",
     "features": [
       {
         "l": 3,
         "n": "Silver Tongue",
-        "d": "Treat a d20 roll below 10 as 10 for Persuasion and Deception."
+        "d": "On a Charisma (Persuasion) or Charisma (Deception) check, you can count a natural roll below 10 as 10. This floor applies to the d20, before modifiers."
       },
       {
         "l": 3,
         "n": "Unsettling Words",
-        "d": "Spend Bardic Inspiration to subtract its roll from a creature’s next save."
+        "d": "Use a bonus action and spend a Bardic Inspiration use. Choose a creature you can see within 60 feet and roll your Inspiration die. Subtract the result from its first saving throw before your next turn starts."
       },
       {
         "l": 6,
         "n": "Unfailing Inspiration",
-        "d": "A creature keeps your inspiration die when it spends it but still fails."
+        "d": "If a creature adds your Bardic Inspiration die to an ability check, attack roll, or saving throw but still fails, it can retain the die."
       },
       {
         "l": 6,
         "n": "Universal Speech",
-        "d": "Make your speech understandable to chosen creatures for an hour."
+        "d": "Use an action to choose creatures within 60 feet, up to your Charisma modifier (minimum one). For an hour they can understand you in any language you speak; the effect does not translate their replies for you. Reuse after a long rest or spend a spell slot of any level."
       },
       {
         "l": 14,
         "n": "Infectious Inspiration",
-        "d": "When a creature succeeds with your inspiration, pass a new die to another creature as a reaction."
+        "d": "When a creature within 60 feet succeeds on a check, attack roll, or save after adding your Bardic Inspiration die, you can react to grant a new die to a different creature other than yourself that can hear you within 60 feet. It costs no normal Inspiration use. You can use this reaction a number of times equal to your Charisma modifier (minimum one) per long rest."
       }
     ],
     "page": 29,

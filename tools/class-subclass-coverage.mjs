@@ -102,6 +102,10 @@ for(const id of [...Object.keys(phbReviewed),...needsSource]){
   if(!builtin.some(row=>row.id===id))throw Error(`Stale printing key: ${id}`);
 }
 const supplementalReviewed={
+  "reference-tce-barbarian-path-of-the-beast":{source:"tce",ed:"2014",pages:"24–25",previewTest:"explicit"},
+  "reference-tce-barbarian-path-of-wild-magic":{source:"tce",ed:"2014",pages:"25–26",previewTest:"explicit"},
+  "reference-tce-bard-college-of-creation":{source:"tce",ed:"2014",pages:"28–29",externalTables:["Dancing Item stat block"],previewTest:"explicit"},
+  "reference-tce-bard-college-of-eloquence":{source:"tce",ed:"2014",pages:"29–30",previewTest:"explicit"},
   "reference-xge-sorcerer-divine-soul":{source:"xge",ed:"2014",pages:"50",previewTest:"explicit"},
   "reference-xge-sorcerer-shadow-magic":{source:"xge",ed:"2014",pages:"50–51",previewTest:"explicit"},
   "reference-xge-sorcerer-storm-sorcery":{source:"xge",ed:"2014",pages:"51–52",previewTest:"explicit"},

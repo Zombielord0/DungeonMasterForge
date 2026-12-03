@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-03-tashas-barbarian-bard", date:"2026-12-03", title:"Clearer Tasha’s Barbarian and Bard rules", go:"roster", items:[
+    "Beast lists its three natural weapons, Wild Magic explains all eight surges, and Creation and Eloquence clarify when their Inspiration and object rules apply."
+  ]},
   { id:"2026-12-03-revised-beast-master-commands", date:"2026-12-03", title:"Clearer 2024 Beast Master companion rules", go:"roster", items:[
     "The preview explains both ways to command the companion, how to revive or replace it, and when Bestial Fury and Share Spells apply."
   ]},

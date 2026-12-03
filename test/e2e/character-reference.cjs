@@ -4294,6 +4294,46 @@ const { chromium } = require("playwright");
     assert.match(xanatharDivine.details[0],/Xanathar.*Identify, Searing Smite.*Animate Objects, Creation/s);
     assert.match(xanatharDivine.details[1],/Xanathar.*Bane, False Life.*Antilife Shell, Raise Dead/s);
 
+    const tashasMartialBard = await page.evaluate(async () => {
+      const entries = [
+        ["Barbarian","Path of the Beast","barbarian-path-of-the-beast",["Form of the Beast","Bestial Soul","Infectious Fury","Call the Hunt"]],
+        ["Barbarian","Path of Wild Magic","barbarian-path-of-wild-magic",["Magic Awareness","Wild Surge","Bolstering Magic","Unstable Backlash","Controlled Surge"]],
+        ["Bard","College of Creation","bard-college-of-creation",["Mote of Potential","Performance of Creation","Animating Performance","Creative Crescendo"]],
+        ["Bard","College of Eloquence","bard-college-of-eloquence",["Silver Tongue","Unsettling Words","Unfailing Inspiration","Universal Speech","Infectious Inspiration"]],
+      ];
+      const exact = entries.map(([cls,name,id,features]) => {
+        const row=subclassEntry("2014",cls,name,true,"reference-tce-"+id);
+        return {id:row?.id,source:row?.src, rules:features.map(n=>row?.features.find(f=>f.n===n)?.d||"")};
+      });
+      const theros=subclassEntry("2014","Bard","College of Eloquence",true,"reference-mot-bard-college-of-eloquence");
+      const printed=(await compendiumMatches({query:"Path of Wild Magic",ed:"2014",type:"Subclass"})).rows.find(r=>r.source.includes("Tasha")&&r.group==="Barbarian"&&r.name==="Path of Wild Magic");
+      let opened="";
+      if(printed){printed.open(null);const dialog=document.querySelector("#characterReference");opened=dialog.textContent;dialog.close();}
+      return {exact, theros:theros?.id, opened};
+    });
+    assert.deepEqual(tashasMartialBard.exact.map(x=>[x.source,x.id]),[
+      ["tce","reference-tce-barbarian-path-of-the-beast"],["tce","reference-tce-barbarian-path-of-wild-magic"],
+      ["tce","reference-tce-bard-college-of-creation"],["tce","reference-tce-bard-college-of-eloquence"],
+    ]);
+    assert.equal(tashasMartialBard.theros,"reference-mot-bard-college-of-eloquence");
+    const [tceBeast,tceWild,tceCreation,tceEloquence]=tashasMartialBard.exact.map(x=>x.rules);
+    assert.ok([tceBeast,tceWild,tceCreation,tceEloquence].every(r=>r.every(Boolean)));
+    assert.match(tceBeast[0],/below half.*empty hand.*Attack action.*10 feet.*1d8 to your AC/s);
+    assert.match(tceBeast[1],/short or long rest.*underwater breathing.*ceilings.*once per turn.*Athletics/s);
+    assert.match(tceBeast[2],/Constitution modifier.*Wisdom|Wisdom.*Constitution modifier.*2d12 psychic/s);
+    assert.match(tceBeast[3],/5 temporary hit points.*1d6.*each of its own turns/s);
+    assert.match(tceWild[1],/1:.*necrotic.*2:.*Teleport.*3:.*spirit.*4:.*20\/60.*5:.*1d6 force.*6:.*AC.*7:.*terrain.*8:.*blinded/s);
+    assert.match(tceWild[2],/10-minute.*1d3.*slot.*recipient.*long rest/s);
+    assert.match(tceWild[4],/Matching dice.*select any result/s);
+    assert.match(tceCreation[0],/Constitution saves.*temporary hit points.*does not require a hit/s);
+    assert.match(tceCreation[1],/20 gp.*Large at Bard level 6.*Huge at level 14.*slot of level 2/s);
+    assert.match(tceCreation[2],/Dodges.*share the bonus action.*slot of level 3.*1d10/s);
+    assert.match(tceCreation[3],/no gold limit.*two.*Small or Tiny/s);
+    assert.match(tceEloquence[1],/60 feet.*first saving throw before your next turn/s);
+    assert.match(tceEloquence[2],/still fails.*retain the die/s);
+    assert.match(tceEloquence[4],/60 feet.*different creature.*hear you.*no normal Inspiration use/s);
+    assert.match(tashasMartialBard.opened,/Tasha.*Wild Surge.*20\/60 feet.*blinded/s);
+
     const xanatharFighter=await page.evaluate(async()=>{
       const text=(sub,l,n)=>progressionRows("2014","subclass","Fighter",sub)[l-1].find(f=>f[0]===n)?.[1]||"";
       const choice=(await compendiumMatches({query:"Arcane Archer",ed:"2014",type:"Subclass"})).rows.find(x=>x.name==="Arcane Archer"&&x.group==="Fighter"&&x.source.includes("Xanathar"));
