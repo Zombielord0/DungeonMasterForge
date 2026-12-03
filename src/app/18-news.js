@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-03-original-monk-rogue-subclasses", date:"2026-12-03", title:"More rules for the original Monk and Rogue subclasses", go:"roster", items:[
+    "Four Elements now lists each discipline and its ki cost. The 2014 Shadow, Assassin, and Arcane Trickster previews explain their timing and limits, including which spells Spell Thief can take."
+  ]},
   { id:"2026-12-03-original-martial-and-druid-subclasses", date:"2026-12-03", title:"More detail for five original subclasses", go:"roster", items:[
     "The 2014 Battle Master preview lists all 16 original maneuvers. The original Totem Warrior, Valor Bard, Moon Druid, and Eldritch Knight previews clarify their choices, timing, and exceptions."
   ]},

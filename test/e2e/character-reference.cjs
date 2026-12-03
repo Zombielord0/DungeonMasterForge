@@ -252,6 +252,28 @@ const { chromium } = require("playwright");
       [7, /War Magic.*action to cast a cantrip.*one weapon attack/],
       [15, /Arcane Charge.*before or after taking the additional action/]
     ]);
+    await coreReference("2014", "Monk", "Way of Shadow", [
+      [3, /Shadow Arts.*2 ki points.*without material components.*Minor Illusion/],
+      [6, /Shadow Step.*60 feet.*unoccupied space you can see.*first melee attack/],
+      [17, /Opportunist.*someone other than you.*reaction/]
+    ]);
+    await coreReference("2014", "Monk", "Way of the Four Elements", [
+      [3, /Disciple of the Elements.*including its base cost.*Fist of Unbroken Air.*Strength save.*Water Whip.*As an action.*25 feet.*Elemental Attunement.*without spending ki/s],
+      [6, /Clench of the North Wind.*3 ki.*Hold Person.*Gong of the Summit/s],
+      [11, /Flames of the Phoenix.*4 ki.*Fireball.*Ride the Wind/s],
+      [17, /Breath of Winter.*6 ki.*Eternal Mountain Defense.*5 ki.*Stoneskin on yourself.*Wave of Rolling Earth/s]
+    ]);
+    await coreReference("2014", "Rogue", "Assassin", [
+      [3, /Assassinate.*has not yet taken a turn.*surprised creature.*critical hit/],
+      [9, /Infiltration Expertise.*seven days and 25 GP.*belongs to someone else/],
+      [13, /Impostor.*three hours.*Charisma \(Deception\)/],
+      [17, /Death Strike.*Constitution save.*Dexterity modifier.*double/]
+    ]);
+    await coreReference("2014", "Rogue", "Arcane Trickster", [
+      [3, /Spellcasting.*unrestricted choices from levels 3, 8, 14, or 20.*Mage Hand Legerdemain.*contested.*Cunning Action/s],
+      [9, /Magical Ambush.*hidden from a creature.*during that turn/],
+      [17, /Spell Thief.*includes you in its area.*spellcasting ability modifier.*8 hours.*cannot cast it/s]
+    ]);
     await page.evaluate(() => openProgression("2024", "class", "Fighter", "", document.querySelector("#pcClass")));
     assert.equal(await rows.count(), 20);
     assert.match(await rows.nth(1).textContent(), /Tactical Mind/);

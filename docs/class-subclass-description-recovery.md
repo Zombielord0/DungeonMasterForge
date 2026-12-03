@@ -67,3 +67,10 @@ Audit base-class rows that still fall back to short, generic text; prioritize Cl
 - Descriptions now cover independent totem choices and exceptions, the timing of Combat Inspiration, Circle Forms' limits, all 16 original maneuvers, and the Knight's spell-school exceptions. The reference preserves line breaks for long feature lists. No runtime feature behavior changed.
 - Prior batch: GitHub Checks [47057764693](https://github.com/Zombielord0/DungeonMasterForge/actions/runs/47057764693) and Netlify preview passed at `b34ec99abcae216b4b8b18911fef33224bd46e47`.
 - First text review reaches 38 of 88 built-in subclass printings. Next are the original Monk traditions and Rogue archetypes, then the remaining original Sorcerer, Warlock, and Wizard subclasses.
+
+## Ninth batch: 2014 Shadow, Four Elements, Assassin, and Arcane Trickster
+
+- Sources: 2014 *Player's Handbook*, printed pp. 80–81 (Monk) and 97–98 (Rogue), checked against the owner's Drive Markdown and [official errata](https://media.wizards.com/2020/dnd/downloads/PH-Errata.pdf).
+- The 2014 Four Elements text now lists the disciplines with costs, prerequisites, and spell/ki limits. It uses the errata's action for Water Whip and level 17 for Eternal Mountain Defense. Shadow's teleport boundaries, Assassin's feature conditions, and Arcane Trickster's spell restrictions and Spell Thief save use their 2014 rules. These edits explain rules without automating or changing character features.
+- Prior batch: GitHub Checks [47061699127](https://github.com/Zombielord0/DungeonMasterForge/actions/runs/47061699127) and Netlify preview passed at `a528c5dd9ff940f4bd93f967dc00fd57649c0c2c`.
+- First text review reaches 42 of 88 built-in subclass printings. The ten original printings still to review are Wild Magic, Archfey, Great Old One, and seven Wizard schools other than Evocation.

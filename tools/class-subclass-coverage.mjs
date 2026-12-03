@@ -45,6 +45,10 @@ const phbReviewed={
   "2014|Druid|Circle of the Moon":{pages:"69",previewTest:"explicit"},
   "2014|Fighter|Battle Master":{pages:"73–74 + official PHB errata",previewTest:"explicit"},
   "2014|Fighter|Eldritch Knight":{pages:"74–75 + official PHB errata",previewTest:"explicit"},
+  "2014|Monk|Way of Shadow":{pages:"80",previewTest:"explicit"},
+  "2014|Monk|Way of the Four Elements":{pages:"80–81 + official PHB errata",previewTest:"explicit"},
+  "2014|Rogue|Assassin":{pages:"97",previewTest:"explicit"},
+  "2014|Rogue|Arcane Trickster":{pages:"97–98 + official PHB errata",previewTest:"explicit"},
 };
 // Known gap in the retrieved Markdown. It mentions these printings in the
 // class index but omits their actual feature pages.
