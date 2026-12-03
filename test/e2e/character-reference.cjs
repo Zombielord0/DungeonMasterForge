@@ -4292,6 +4292,34 @@ const { chromium } = require("playwright");
     assert.match(xanatharDivine.details[0],/Xanathar.*Identify, Searing Smite.*Animate Objects, Creation/s);
     assert.match(xanatharDivine.details[1],/Xanathar.*Bane, False Life.*Antilife Shell, Raise Dead/s);
 
+    const xanatharFighter=await page.evaluate(async()=>{
+      const text=(sub,l,n)=>progressionRows("2014","subclass","Fighter",sub)[l-1].find(f=>f[0]===n)?.[1]||"";
+      const choice=(await compendiumMatches({query:"Arcane Archer",ed:"2014",type:"Subclass"})).rows.find(x=>x.name==="Arcane Archer"&&x.group==="Fighter"&&x.source.includes("Xanathar"));
+      let rendered="";
+      if(choice){
+        choice.open(null);
+        const d=document.querySelector("#characterReference");rendered=d.textContent;d.close();
+      }
+      return {
+        keys:["Arcane Archer","Cavalier","Samurai"].map(s=>subclassEntry("2014","Fighter",s)?.src),
+        shot:text("Arcane Archer",3,"Arcane Shot"), options:text("Arcane Archer",3,"Arcane Shot Options"),
+        learns:[7,10,15,18].map(l=>text("Arcane Archer",l,"Additional Arcane Shot Option")),
+        mark:text("Cavalier",3,"Unwavering Mark"), defender:text("Cavalier",18,"Vigilant Defender"),
+        spirit:text("Samurai",3,"Fighting Spirit"), last:text("Samurai",18,"Strength before Death"),rendered,
+      };
+    });
+    assert.deepEqual(xanatharFighter.keys,["xge","xge","xge"]);
+    assert.match(xanatharFighter.shot,/shortbow or longbow.*need not be magical.*short or long rest/s);
+    assert.match(xanatharFighter.options,/8 [+] proficiency bonus [+] Intelligence modifier/);
+    assert.equal(xanatharFighter.options.split("\n").filter(x=>/Arrow:/.test(x)).length,8);
+    assert.match(xanatharFighter.options,/Grasping Arrow:.*Athletics.*Piercing Arrow:.*30-foot line.*Seeking Arrow:.*reveals its location/s);
+    for(const [i,threshold] of ["third","fourth","fifth","sixth"].entries())assert.ok(xanatharFighter.learns[i].includes(threshold));
+    assert.match(xanatharFighter.mark,/Within 5 feet.*bonus action on your next turn.*Strength modifier/s);
+    assert.match(xanatharFighter.defender,/opportunity attack only.*same turn as your normal reaction/s);
+    assert.match(xanatharFighter.spirit,/5 temporary hit points.*10 at Fighter level 10 and 15 at level 15.*three uses/s);
+    assert.match(xanatharFighter.last,/0 hit points.*extra turn.*three failures.*long rest/s);
+    assert.match(xanatharFighter.rendered,/Xanathar.*Banishing Arrow.*Shadow Arrow/s);
+
     const specialistRules = await page.evaluate(() => {
       const text = (ed, sub, level, key) => progressionRows(ed,"subclass","Artificer",sub)[level-1].find(([name])=>name===key)?.[1]||"";
       return ["2014", "2024"].map(ed=>({

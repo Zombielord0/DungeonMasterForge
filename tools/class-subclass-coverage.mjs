@@ -102,6 +102,9 @@ for(const id of [...Object.keys(phbReviewed),...needsSource]){
   if(!builtin.some(row=>row.id===id))throw Error(`Stale printing key: ${id}`);
 }
 const supplementalReviewed={
+  "reference-xge-fighter-arcane-archer":{source:"xge",ed:"2014",pages:"28–30 + official errata",previewTest:"explicit"},
+  "reference-xge-fighter-cavalier":{source:"xge",ed:"2014",pages:"30–31",previewTest:"explicit"},
+  "reference-xge-fighter-samurai":{source:"xge",ed:"2014",pages:"31",previewTest:"explicit"},
   "reference-xge-cleric-forge-domain":{source:"xge",ed:"2014",pages:"18–19",previewTest:"explicit"},
   "reference-xge-cleric-grave-domain":{source:"xge",ed:"2014",pages:"19–20",previewTest:"explicit"},
   "reference-xge-druid-circle-of-dreams":{source:"xge",ed:"2014",pages:"22–23",previewTest:"explicit"},
