@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-03-cleric-druid-monk-rules", date:"2026-12-03", title:"More rules for Clerics, Druids, and Monks", go:"roster", items:[
+    "The class previews now explain how Turn Undead, Wild Shape, and ki or Focus work in each edition. The Life Domain, Circle of the Land, and Open Hand previews include more detail on spell lists, limits, and when their abilities apply."
+  ]},
   { id:"2026-12-03-rogue-thief-rules", date:"2026-12-03", title:"Rogue and Thief rules by edition", go:"roster", items:[
     "The level preview now explains which checks qualify for Reliable Talent, the costs and saves for Cunning Strike, and when a Thief can take a second turn. The 2014 and 2024 rules are shown separately."
   ]},

@@ -33,6 +33,46 @@ const { chromium } = require("playwright");
     const dialog = page.locator("#characterReference");
     const rows = dialog.locator("tbody tr");
     const next = dialog.getByRole("button", { name: /^Next/ });
+    // Verify the rendered edition text and exact subclass choices through the same dialog.
+    await dialog.getByRole("button", { name: "Close" }).click();
+    const coreReference = async (edition, name, subclass, checks) => {
+      await page.evaluate(({ edition, name }) => openProgression(edition, "class", name, "", document.querySelector("#pcClass")), { edition, name });
+      assert.equal(await rows.count(), 20);
+      await dialog.locator("select").selectOption(subclass);
+      for (const [level, expected] of checks) assert.match(await rows.nth(level - 1).textContent(), expected);
+      await dialog.getByRole("button", { name: "Close" }).click();
+    };
+    await coreReference("2014", "Cleric", "Life Domain", [
+      [1, /Domain Spells.*Spiritual Weapon.*Raise Dead/],
+      [2, /Turn Undead.*cannot willingly approach within 30 feet.*no effect on undead or constructs/],
+      [5, /Destroy Undead.*CR 1\/2/], [20, /Divine Intervention.*without a percentile roll/]
+    ]);
+    await coreReference("2024", "Cleric", "Life Domain", [
+      [2, /Divine Spark.*another creature.*Turn Undead.*Incapacitated/],
+      [3, /Life Domain Spells.*Mass Healing Word.*Preserve Life.*Bloodied/],
+      [5, /Sear Undead.*does not end the turn effect/], [20, /Greater Divine Intervention.*2d4 Long Rests/]
+    ]);
+    await coreReference("2014", "Druid", "Circle of the Land", [
+      [2, /Wild Shape.*beast you have seen.*excess damage/],
+      [3, /Circle Spells.*prepared/s], [14, /Nature's Sanctuary.*automatically misses.*24 hours/]
+    ]);
+    await coreReference("2024", "Druid", "Circle of the Land", [
+      [2, /Wild Shape.*Temporary Hit Points.*four forms.*eight forms.*Wild Companion.*Fey/],
+      [3, /Circle of the Land Spells.*Tropical.*Land's Aid.*2d6/s],
+      [18, /Beast Spells.*specified cost or is consumed/],
+      [20, /Archdruid.*two levels per use spent/]
+    ]);
+    await coreReference("2014", "Monk", "Way of the Open Hand", [
+      [2, /Ki.*meditate at least 30 minutes/],
+      [5, /Stunning Strike.*end of your next turn/],
+      [17, /Quivering Palm.*3 ki points.*drops to 0 hit points.*10d10 necrotic/]
+    ]);
+    await coreReference("2024", "Monk", "Warrior of the Open Hand", [
+      [2, /Monk’s Focus.*Disengage and Dodge/],
+      [5, /Stunning Strike.*next turn starts.*On success its Speed is halved/],
+      [17, /Quivering Palm.*4 Focus Points.*10d12 Force/]
+    ]);
+    await page.evaluate(() => openProgression("2024", "class", "Fighter", "", document.querySelector("#pcClass")));
     assert.equal(await rows.count(), 20);
     assert.match(await rows.nth(1).textContent(), /Tactical Mind/);
     await dialog.locator("select").selectOption("Champion");

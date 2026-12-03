@@ -19,3 +19,11 @@ Scope: improve supported class and subclass descriptions in the level 1–20 cha
 ## Next verification
 
 Audit base-class rows that still fall back to short, generic text; prioritize Cleric, Druid, and Monk. For subclasses, compare the exact class, source and printing before filling placeholders. Leave unverified printings and restricted material labeled rather than substituting a different printing. Confirm availability and scrollable descriptions in the player-facing preview.
+
+## Second batch: Cleric, Druid, Monk and their SRD subclasses
+
+- Legacy class and subclass references: SRD 5.1, printed pp. 16–23 (Cleric, Life, Druid, Land) and 28–30 (Monk, Open Hand).
+- Revised class and subclass references: SRD 5.2.1, printed pp. 36–40 (Cleric, Life), 41–46 (Druid, Land), 50–53 (Monk, Open Hand). The revised subclass rules were already mostly detailed; keep those separate from the legacy changes.
+- Verified core class rows cover actions, DCs, conditions, choices, level scaling and resource recovery. Note the editions differ on Turn Undead’s restrictions, Wild Shape hit points and known forms, Stunning Strike’s timing, and Quivering Palm’s effect.
+- Added the legacy Life spell tiers and legacy Land lists. The seven SRD Land lists were checked against SRD 5.1; the existing Underdark spell list was checked separately against chapter 3 of the 2014 Player’s Handbook (not SRD 5.1). No spell grants, features, automation or saved-data behavior changed.
+- Next: finish the detailed pass on remaining built-in classes and SRD subclasses, then review other supported printings using their exact books.
