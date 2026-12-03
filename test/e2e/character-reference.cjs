@@ -4077,7 +4077,7 @@ const { chromium } = require("playwright");
       allDescribed: true,
       armorerSlots: [4, 2],
       artificerCanPrepare: true,
-      armorerSummary: "Choose Guardian or Infiltrator and switch after a short or long rest with smith’s tools.",
+      armorerSummary: "Choose Guardian or Infiltrator when customizing the suit. You gain its benefits while wearing it and can use Intelligence in place of Strength or Dexterity for the model weapon’s attack and damage rolls. To change models, finish a short or long rest with Smith’s Tools in hand.",
       runeOptions: ["Cloud", "Fire", "Frost", "Stone", "Hill", "Storm"],
       runeLimit: 3,
       scoutFeature: true,
@@ -4153,6 +4153,35 @@ const { chromium } = require("playwright");
     assert.deepEqual(evoker.features.sort(),["Draconic Resilience","Evoker Spells","Elemental Affinity","Dragon Wings","Dragon Companion"].sort());
     assert.equal(evoker.source,"Evoker");assert.equal(evoker.resistance,true);assert.deepEqual(evoker.wings,[1,60]);assert.deepEqual(evoker.restored,[0,3]);
     assert.equal(evoker.free,true);assert.deepEqual(evoker.cast,["Fly",1,0]);
+    const armorAndDefender = await page.evaluate(() => {
+      const text = (ed, sub, level, key) => progressionRows(ed,"subclass","Artificer",sub)[level-1].find(([name])=>name===key)?.[1]||"";
+      return ["2014","2024"].map(ed=>({
+        armor:text(ed,"Armorer",3,"Arcane Armor"),
+        field:text(ed,"Armorer",3,ed==="2014"?"Defensive Field":"Guardian"),
+        improvement:text(ed,"Armorer",9,ed==="2014"?"Armor Modifications":"Improved Armorer"),
+        perfected:text(ed,"Armorer",15,ed==="2014"?"Guardian":"Perfected Armor"),
+        defender:text(ed,"Battle Smith",3,"Steel Defender"),
+        extraAttack:text(ed,"Battle Smith",5,"Extra Attack"),
+        improvedDefender:text(ed,"Battle Smith",15,"Improved Defender"),
+      }));
+    });
+    const [legacyDefense,revisedDefense] = armorAndDefender;
+    assert.match(legacyDefense.armor,/missing limbs/);
+    assert.match(revisedDefense.armor,/Utilize action/);
+    assert.match(legacyDefense.field,/proficiency bonus/);
+    assert.match(revisedDefense.field,/while Bloodied/i);
+    assert.match(legacyDefense.improvement,/active infusion limit increases by two/);
+    assert.match(revisedDefense.improvement,/Replicate Magic Item plan from the Armor category/);
+    assert.match(legacyDefense.perfected,/ends its turn within 30 feet.*up to 25 feet.*proficiency bonus/);
+    assert.match(revisedDefense.perfected,/2d6 force.*1d10 thunder.*fly speed equal to twice your Speed/s);
+    assert.match(legacyDefense.defender,/acts just after you.*Mending restores 2d6 HP/s);
+    assert.match(revisedDefense.defender,/acts during your turn.*Steel Bond.*touch it as a Magic action/s);
+    assert.doesNotMatch(revisedDefense.defender,/Mending restores/);
+    assert.doesNotMatch(legacyDefense.extraAttack,/Rend/);
+    assert.match(revisedDefense.extraAttack,/forgo one.*Force-Empowered Rend/i);
+    assert.match(legacyDefense.improvedDefender,/\+2 AC/);
+    assert.match(revisedDefense.improvedDefender,/No bonus AC/);
+
     const specialistRules = await page.evaluate(() => {
       const text = (ed, sub, level, key) => progressionRows(ed,"subclass","Artificer",sub)[level-1].find(([name])=>name===key)?.[1]||"";
       return ["2014", "2024"].map(ed=>({

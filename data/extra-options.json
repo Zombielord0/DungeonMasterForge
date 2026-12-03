@@ -6342,42 +6342,42 @@
     "ed": "2014",
     "book": true,
     "src": "tce",
-    "desc": "2014 Artificer subclass from Tasha’s Cauldron of Everything, p. 15.",
+    "desc": "An original Armorer turns a suit of armor into a spellcasting focus and chooses between guarding allies or slipping past danger. Higher levels let them infuse individual pieces of the suit.",
     "features": [
       {
         "l": 3,
         "n": "Dampening Field",
-        "d": "Infiltrator armor grants advantage on Stealth that offsets its own disadvantage."
+        "d": "While wearing the Infiltrator suit, you have advantage on Dexterity (Stealth) checks. Disadvantage imposed by the armor cancels this advantage."
       },
       {
         "l": 3,
         "n": "Defensive Field",
-        "d": "Guardian armor spends a bonus action to grant temporary HP equal to artificer level, with limited uses."
+        "d": "As a bonus action in Guardian armor, replace your current temporary HP with temporary HP equal to your Artificer level. These HP disappear when you take off the suit. You have uses equal to your proficiency bonus, all recovered on a long rest."
       },
       {
         "l": 3,
         "n": "Lightning Launcher",
-        "d": "Infiltrator armor fires lightning and deals an extra die on one hit per turn."
+        "d": "Mount a launcher on an armored fist or your chest. It is a simple ranged weapon with a range of 90/300 feet and deals 1d6 lightning on a hit. Once on each of your turns, add another 1d6 lightning to a creature you hit with it."
       },
       {
         "l": 3,
         "n": "Powered Steps",
-        "d": "Infiltrator armor raises walking speed by 5 feet."
+        "d": "While wearing the Infiltrator suit, your walking speed increases by 5 feet."
       },
       {
         "l": 3,
         "n": "Thunder Gauntlets",
-        "d": "Guardian gauntlets deal thunder damage and hinder the target’s attacks against others."
+        "d": "Each empty gauntlet is a simple melee weapon that deals 1d8 thunder on a hit. A creature it hits has disadvantage on attack rolls against anyone but you until the start of your next turn."
       },
       {
         "l": 3,
         "n": "Arcane Armor",
-        "d": "Turn worn armor into a focus that covers your body and ignores its Strength requirement."
+        "d": "While holding Smith’s Tools, use an action to convert a suit of armor you are wearing. The suit loses any Strength requirement for you and acts as a focus for your Artificer spells. It can’t be removed against your will. It covers your body and fills in for missing limbs. Deploy or retract the helmet with a bonus action; don or doff the suit with an action. The conversion ends if you put on another suit or die."
       },
       {
         "l": 3,
         "n": "Armor Model",
-        "d": "Choose Guardian or Infiltrator and switch after a short or long rest with smith’s tools."
+        "d": "Choose Guardian or Infiltrator when customizing the suit. You gain its benefits while wearing it and can use Intelligence in place of Strength or Dexterity for the model weapon’s attack and damage rolls. To change models, finish a short or long rest with Smith’s Tools in hand."
       },
       {
         "l": 3,
@@ -6387,32 +6387,32 @@
       {
         "l": 3,
         "n": "Tools of the Trade",
-        "d": "Gain heavy armor and smith’s tools training, with a substitute tool proficiency if needed."
+        "d": "Gain proficiency with heavy armor and Smith’s Tools. If you already know those tools, choose a different Artisan’s Tools proficiency instead."
       },
       {
         "l": 5,
         "n": "Extra Attack",
-        "d": "Attack twice with the Attack action."
+        "d": "Take the Attack action on your turn to make two attacks instead of one."
       },
       {
         "l": 9,
         "n": "Armor Modifications",
-        "d": "Infuse separate pieces of your arcane armor and gain two extra infusions for those pieces."
+        "d": "For Infuse Item, the chest piece, boots, helmet, and model weapon of your Arcane Armor count as separate items; each can hold one infusion. Infusions transfer when you switch models. Your active infusion limit increases by two, and those extra infusions must go on your Arcane Armor."
       },
       {
         "l": 15,
         "n": "Guardian",
-        "d": "Pull a nearby creature toward you as a reaction and potentially strike it."
+        "d": "When a Huge or smaller creature you see ends its turn within 30 feet, you can use your reaction to require a Strength save against your spell DC. On a failure, pull it directly toward you by up to 25 feet to an unoccupied space. If it ends within 5 feet of you, you may make one melee weapon attack against it as part of the same reaction. You have uses equal to proficiency bonus per long rest."
       },
       {
         "l": 15,
         "n": "Infiltrator",
-        "d": "Launcher hits mark foes, hinder their attacks against you and improve the next attack against them."
+        "d": "When your launcher deals lightning damage to a creature, it sheds dim light within 5 feet and has disadvantage on attacks against you until the start of your next turn. The next attack roll against that creature has advantage and, if it hits, deals 1d6 extra lightning damage."
       },
       {
         "l": 15,
         "n": "Perfected Armor",
-        "d": "Your chosen armor model gains an upgraded combat ability."
+        "d": "Your current model gains its listed level 15 benefit. Guardian can pull a creature toward you and follow up with a strike. Infiltrator’s launcher leaves a brief mark that exposes the creature to the next attack."
       }
     ],
     "page": 15,
@@ -6482,7 +6482,7 @@
     "ed": "2014",
     "book": true,
     "src": "tce",
-    "desc": "2014 Artificer subclass from Tasha’s Cauldron of Everything, p. 18.",
+    "desc": "An original Battle Smith pairs magic weapons with a Steel Defender that acts just after them. They can channel a successful hit into force damage or use it to restore HP nearby.",
     "features": [
       {
         "l": 3,
@@ -6497,7 +6497,7 @@
       {
         "l": 3,
         "n": "Steel Defender",
-        "d": "Gain a friendly obedient Medium Construct; choose appearance and two or four legs without changing stats. AC 15 (+2 at Artificer 15); HP 2 + INT + five times Artificer level; Hit Dice d8 equal to Artificer level; Speed 40 ft. STR 14, DEX 12, CON 14, INT 4, WIS 10, CHA 6; DEX save +1+PB, CON +2+PB, Athletics +2+PB, Perception +2PB. Immune to Poison damage and Charmed, Exhaustion, Poisoned; Darkvision 60 ft, passive Perception 10+2PB, understands your languages, cannot be surprised. Force-Empowered Rend: melee spell attack modifier, reach 5 ft, visible target, 1d8+PB Force. Repair 3/day: heal self or one Construct/object within 5 ft for 2d8+PB. Deflect Attack Reaction: impose Disadvantage on attack by visible creature within 5 ft of defender against another creature. Shares initiative, acts just after you; moves/reacts independently, Dodge unless Bonus Action command; when you are Incapacitated may act freely. Mending restores 2d6 HP. Within one hour of death, use Smith's Tools as action within 5 ft and spend level 1+ slot; returns at full HP after 1 minute. With Smith's Tools create new defender after Long Rest, replacing old one; defender dies if you die."
+        "d": "Your companion is a friendly Medium construct that obeys your commands. Choose its look and either two or four legs without changing its statistics. It shares your initiative and acts just after you; it moves and reacts on its own but otherwise Dodges unless you use a bonus action on your turn to command another action. If you are incapacitated it can choose its own action.\nAC 15; HP 2 + your Intelligence modifier + five times your Artificer level; one d8 Hit Die per Artificer level; speed 40 feet. Its scores (Str, Dex, Con, Int, Wis, Cha) are 14, 12, 14, 4, 10, 6. It uses your proficiency bonus: Dexterity save +1 plus PB, Constitution save +2 plus PB, Athletics +2 plus PB, Perception twice PB, and passive Perception 10 plus twice PB. It has darkvision to 60 feet; understands the languages you speak; can’t be surprised; and is immune to poison damage and the charmed, exhaustion and poisoned conditions.\nForce-Empowered Rend is a melee weapon attack using your spell attack modifier against a visible target within 5 feet, dealing 1d8 + your proficiency bonus force on a hit. Repair (three times per day) restores 2d8 + your proficiency bonus HP to the defender or a construct or object within 5 feet of it. Deflect Attack is its reaction to impose disadvantage on an attack by a creature it can see within 5 feet if the attack targets a different creature.\nMending restores 2d6 HP. Within an hour of its death, you can spend an action with Smith’s Tools while within 5 feet and expend a slot of level 1 or higher. It revives in 1 minute with full HP. You can make a replacement with Smith’s Tools at the end of a long rest. The old defender perishes when replaced or when you die."
       },
       {
         "l": 3,
@@ -11234,17 +11234,17 @@
     "ed": "2024",
     "book": true,
     "src": "efota",
-    "desc": "Use modified armor as your magical focus and adapt it for your role.",
+    "desc": "A revised Armorer can build for reach, protection, or stealth. The same suit serves as a spellcasting focus, and the Artificer eventually learns an extra plan specifically for replicating armor.",
     "features": [
       {
         "l": 3,
         "n": "Arcane Armor",
-        "d": "Use modified armor as your magical focus and adapt it for your role."
+        "d": "Use a Magic action with Smith’s Tools in hand to convert the suit you are wearing. While wearing it, ignore its Strength requirement and use it as your Artificer focus. Donning or doffing it takes a Utilize action, and it cannot be removed against your will. It stays Arcane Armor until you put on a different suit or die."
       },
       {
         "l": 3,
         "n": "Armor Model",
-        "d": "Choose Dreadnaught, Guardian, or Infiltrator."
+        "d": "Choose Dreadnaught, Guardian, or Infiltrator. While wearing the model, you can use its benefits and substitute Intelligence for Strength or Dexterity on the model weapon’s attack and damage rolls. Finish a short or long rest with Smith’s Tools in hand to switch models."
       },
       {
         "l": 3,
@@ -11274,17 +11274,17 @@
       {
         "l": 5,
         "n": "Extra Attack",
-        "d": "Attack twice when you take the Attack action."
+        "d": "Take the Attack action on your turn to make two attacks instead of one."
       },
       {
         "l": 9,
         "n": "Improved Armorer",
-        "d": "Learn another replication plan for armor and improve your armor model’s combat options."
+        "d": "Learn one additional Replicate Magic Item plan from the Armor category. If you replace it, choose another Armor plan. You can create one additional item with Replicate Magic Item, also from the Armor category. Your model weapon gains +1 to its attack and damage rolls."
       },
       {
         "l": 15,
         "n": "Perfected Armor",
-        "d": "Unlock a stronger combat benefit for your armor model."
+        "d": "Dreadnaught: Force Demolisher deals 2d6 force. Giant Stature increases your reach by 10 feet rather than 5, can increase your size to Large or Huge, and gives advantage on Strength checks and saves for its duration.\nGuardian: Thunder Pulse deals 1d10 thunder. As a reaction when a visible Huge or smaller creature ends its turn within 30 feet, make it roll a Strength save against your spell DC. If it fails, pull it directly toward you up to 25 feet into a vacant space. If it comes within 5 feet, you can make a melee weapon attack against it in the same reaction. Use this reaction a number of times equal to your Intelligence modifier (minimum one) per long rest.\nInfiltrator: Lightning Launcher’s base damage becomes 2d6 lightning. A creature it damages with lightning sheds dim light within 5 feet and has disadvantage on attacks against you until your next turn starts. As a bonus action, gain a fly speed equal to twice your Speed through the end of the current turn. That bonus action has uses equal to your Intelligence modifier (minimum one) per long rest."
       }
     ],
     "page": 14,
@@ -11352,7 +11352,7 @@
     "ed": "2024",
     "book": true,
     "src": "efota",
-    "desc": "Use Intelligence with qualifying magic weapons.",
+    "desc": "A revised Battle Smith fights alongside a Steel Defender on the same turn. They can give up one of their own attacks to direct the construct and use either combatant’s successful strike to send out a jolt.",
     "features": [
       {
         "l": 3,
@@ -11367,7 +11367,7 @@
       {
         "l": 3,
         "n": "Steel Defender",
-        "d": "Gain a friendly obedient Neutral Medium Construct; choose appearance and two/four legs without altering stats. AC 12+INT; HP 5+5 times Artificer level; Hit Dice d8 equal to Artificer level; Speed 40 ft. STR 14, DEX 12, CON 14, INT 4, WIS 10, CHA 6. Steel Bond adds your PB to every ability check and saving throw. Immune to Poison damage and Charmed, Exhaustion, Poisoned; Darkvision 60 ft, passive Perception 10; understands languages you know. Rend: melee attack using your spell attack modifier, reach 5 ft, 1d8+2+INT Force on hit. Repair 3/day: heal self or visible Construct/object within 5 ft for 2d8+INT. Deflect Attack Reaction: visible creature within 5 ft of defender attacks another creature; impose Disadvantage. Acts during your turn; moves/reacts independently, Dodge unless Bonus Action command; acts independently if you are Incapacitated. Within one hour of death, Magic action touch defender and spend spell slot; returns at full HP after 1 minute. Create replacement on Long Rest with Smith's Tools, previous vanishes; vanishes when you die."
+        "d": "Your companion is a friendly Neutral Medium construct that obeys you. Choose its appearance and either two or four legs; neither changes its statistics. The defender acts during your turn. It moves and reacts on its own, but normally takes only Dodge unless you spend a bonus action to command another action. If you are incapacitated, it chooses its own action.\nAC 12 + your Intelligence modifier; HP 5 + five times your Artificer level; one d8 Hit Die per Artificer level; speed 40 feet. Its scores (Str, Dex, Con, Int, Wis, Cha) are 14, 12, 14, 4, 10, 6. Steel Bond adds your proficiency bonus to all its ability checks and saves. It has darkvision to 60 feet and passive Perception 10, understands the languages you know, and is immune to poison damage and the charmed, exhaustion, and poisoned conditions.\nForce-Empowered Rend is a melee attack using your spell attack modifier, with 5-foot reach; a hit deals 1d8 + 2 + your Intelligence modifier in force damage. Repair (three times per day) restores 2d8 + your Intelligence modifier HP to the defender or a construct or object it sees within 5 feet. Deflect Attack is its reaction to give disadvantage to an attack roll by a creature it sees within 5 feet when that creature attacks someone other than the defender.\nIf it died within the last hour, touch it as a Magic action and spend a spell slot to revive it in 1 minute with full HP. Finish a long rest holding Smith’s Tools to make a replacement. The old defender vanishes when replaced or when you die."
       },
       {
         "l": 3,

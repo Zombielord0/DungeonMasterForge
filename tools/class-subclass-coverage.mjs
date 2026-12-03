@@ -102,6 +102,10 @@ for(const id of [...Object.keys(phbReviewed),...needsSource]){
   if(!builtin.some(row=>row.id===id))throw Error(`Stale printing key: ${id}`);
 }
 const supplementalReviewed={
+  "reference-tce-artificer-armorer":{source:"tce",ed:"2014",pages:"15–17 + Tasha’s errata",previewTest:"explicit"},
+  "reference-tce-artificer-battle-smith":{source:"tce",ed:"2014",pages:"18–20",previewTest:"explicit"},
+  "reference-efota-armorer":{source:"efota",ed:"2024",pages:"supplied source PDF 21–23",previewTest:"explicit"},
+  "reference-efota-battle-smith":{source:"efota",ed:"2024",pages:"supplied source PDF 25–26",previewTest:"explicit"},
   "reference-tce-artificer-alchemist":{source:"tce",ed:"2014",pages:"14–15",previewTest:"explicit"},
   "reference-tce-artificer-artillerist":{source:"tce",ed:"2014",pages:"17–18",previewTest:"explicit"},
   "reference-efota-alchemist":{source:"efota",ed:"2024",pages:"supplied source PDF 20–21",previewTest:"explicit"},

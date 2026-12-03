@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-03-artificer-armorer-battle-smith", date:"2026-12-03", title:"Clearer armor models and Steel Defenders", go:"roster", items:[
+    "The Armorer previews explain how each model improves at level 15. Both Battle Smith previews now distinguish when their Steel Defender acts, how to restore it, and what Extra Attack lets you command."
+  ]},
   { id:"2026-12-03-artificer-alchemist-artillerist", date:"2026-12-03", title:"Fuller Alchemist and Artillerist rules", go:"roster", items:[
     "Compare what each edition’s elixirs do, how to use them, and when an Eldritch Cannon can detonate. Both editions now show the costs, ranges, and choices in the subclass preview."
   ]},
