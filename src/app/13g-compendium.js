@@ -149,7 +149,17 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
       const entry = classData(ed, name).hbx;
       if (wants("Class")) add("Class", name, entry?.book ? entry.src : null, classData(ed, name).hb, b => openProgression(ed, "class", name, "", b, { campaign: true }));
       if (wants("Subclass")) for (const [sub, , hb, src] of campaignSubclassChoices(ed, name)) {
-        add("Subclass", sub, src, hb, b => openProgression(ed, "subclass", name, sub, b, { campaign: true }), name);
+        const printings = new Map();
+        for (const entry of namedSubclassPrints(ed, name, sub)) {
+          if (!entry.src || !sourceAllowed(rules, entry.src, false) || printings.has(entry.src)) continue;
+          printings.set(entry.src, entry.id);
+        }
+        const open = (button, printing) => openProgression(ed, "subclass", name, sub, button, { campaign: true, printing });
+        add("Subclass", sub, src, hb, b => open(b, printings.get(src)), name);
+        // The character chooser deduplicates by name. Reference search must keep distinct source editions visible.
+        for (const [otherSrc, printing] of printings) if (otherSrc !== src) {
+          add("Subclass", sub, otherSrc, false, b => open(b, printing), name);
+        }
       }
     }
   }

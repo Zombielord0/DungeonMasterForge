@@ -135,6 +135,12 @@ for(const id of [...Object.keys(phbReviewed),...needsSource]){
   if(!builtin.some(row=>row.id===id))throw Error(`Stale printing key: ${id}`);
 }
 const supplementalReviewed={
+  "reference-scag-monk-way-of-the-long-death":{source:"scag",ed:"2014",pages:"130–131",previewTest:"explicit"},
+  "reference-scag-monk-way-of-the-sun-soul":{source:"scag",ed:"2014",pages:"131",previewTest:"explicit"},
+  "reference-scag-paladin-oath-of-the-crown":{source:"scag",ed:"2014",pages:"132–133",previewTest:"explicit"},
+  "reference-scag-barbarian-path-of-the-battlerager":{source:"scag",ed:"2014",pages:"121",previewTest:"explicit"},
+  "reference-scag-cleric-arcana-domain":{source:"scag",ed:"2014",pages:"125–126",previewTest:"explicit"},
+  "reference-scag-fighter-purple-dragon-knight-banneret":{source:"scag",ed:"2014",pages:"128",previewTest:"explicit"},
   "reference-tce-wizard-bladesinging":{source:"tce",ed:"2014",pages:"76–77",previewTest:"explicit"},
   "reference-tce-wizard-order-of-scribes":{source:"tce",ed:"2014",pages:"77–78",previewTest:"explicit"},
   "reference-tce-warlock-the-fathomless":{source:"tce",ed:"2014",pages:"72–73",previewTest:"explicit"},

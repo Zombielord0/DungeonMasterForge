@@ -12,6 +12,12 @@ const NEWS = [
     "Dungeon Map models the walls and torchlight of your dungeon. World Builder and the atlas show raised terrain.",
     "Open 3D preview to orbit, zoom or pause the animation. The preview is private to your screen."
   ] },
+  { id:"2026-12-03-sword-coast-monks-and-crown", date:"2026-12-03", title:"Original Sword Coast monk and Crown oath rules", go:"roster", items:[
+    "Read the original Long Death and Sun Soul ki costs and the Oath of the Crown’s challenge, healing, and protection limits."
+  ]},
+  { id:"2026-12-03-original-sword-coast-subclasses", date:"2026-12-03", title:"Fuller original Sword Coast subclass rules", go:"roster", items:[
+    "Battlerager shows its original dwarf restriction and armor attacks. Arcana Domain lists its domain spells, and the original Purple Dragon Knight explains how allies benefit."
+  ]},
   { id:"2026-12-03-tashas-wizard-subclasses", date:"2026-12-03", title:"Original Tasha’s Wizard subclass rules", go:"roster", items:[
     "The original Bladesinging explains exactly what ends the song. Order of Scribes covers its awakened book, spectral mind, scrolls, and protective reaction."
   ]},

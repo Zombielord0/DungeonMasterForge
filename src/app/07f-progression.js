@@ -196,7 +196,7 @@ const PROGRESSION_FILL = {
   "Mystic Arcanum (level 8 spell)": "Choose an 8th level warlock spell; cast it once per long rest without a spell slot.",
   "Mystic Arcanum (level 9 spell)": "Choose a 9th level warlock spell; cast it once per long rest without a spell slot.",
 };
-function progressionRows(ed, kind, name, option = "") {
+function progressionRows(ed, kind, name, option = "", printing) {
   const rows = Array.from({ length: 20 }, () => []);
   const add = (level, title, desc = "") => {
     if (rows[level - 1] && title) rows[level - 1].push([title, desc]);
@@ -235,7 +235,7 @@ function progressionRows(ed, kind, name, option = "") {
       }
     }
   } else if (kind === "subclass") {
-    const features = subclassFeatureRows(ed,name,option,false).map(f=>[f.l,f.n,(f.d||"")+fxNote(f.fx)]);
+    const features = subclassFeatureRows(ed,name,option,false,printing).map(f=>[f.l,f.n,(f.d||"")+fxNote(f.fx)]);
     for (const [level, feature, desc] of features) add(level, feature, desc);
     if (subCaster(name,option,ed)) {
       for (let level = subclassLevel(ed, name); level <= 20; level++) {
@@ -311,7 +311,7 @@ function progressionButton(ed, kind, name, option = "", label = "Level 1–20 pr
   return `<button type="button" class="btn sm" data-progression="${kind}" data-progression-ed="${esc(ed)}" data-progression-name="${esc(name)}" data-progression-option="${esc(option)}" aria-label="${esc(label + (name ? " for " + (kind === "subclass" ? option : name) : ""))}">${esc(label)}</button>`;
 }
 
-function openProgression(ed, kind, name, option, trigger, { setLineage, requireLineage, campaign = false, onNext } = {}) {
+function openProgression(ed, kind, name, option, trigger, { setLineage, requireLineage, campaign = false, onNext, printing } = {}) {
   if (kind === "class" && !classList(ed).includes(name) || kind === "species" && !Object.hasOwn(PC_RACES[ed], name)) {
     toast("Choose a class or species first");
     return;
@@ -324,7 +324,9 @@ function openProgression(ed, kind, name, option, trigger, { setLineage, requireL
   const source = ed === "2024" ? "5.2.1" : "5.1";
   const species = kind === "species" ? PC_RACES[ed][name] : null;
   const subclass = kind === "subclass" ? (campaign ? campaignSubclassChoices(ed, name) : subclassList(ed, name)).find(([key]) => key === option) : null;
-  const sourceName = species?.src || subclass?.[3] || classEntry?.hbx?.src || "";
+  const exactSubclass = kind === "subclass" && printing
+    ? namedSubclassPrints(ed, name, option).find(entry => entry.id === printing) : null;
+  const sourceName = species?.src || exactSubclass?.src || subclass?.[3] || classEntry?.hbx?.src || "";
   const attribution = sourceName ? dmBook(sourceName).name : species?.hb || subclass?.[2] ? "Homebrew" : "";
   const lineageLabel = species?.term || (ed === "2024" ? "Lineage" : "Subrace");
   const options = choices.map(([key, label, custom, book]) => {
@@ -338,13 +340,13 @@ function openProgression(ed, kind, name, option, trigger, { setLineage, requireL
     ${overview ? `<p>${esc(overview)}</p>` : ""}
     ${species && speciesDescription ? `<p>${esc(speciesDescription)}</p>` : ""}
     ${attribution ? `<p class="hint">${esc(attribution)}</p>` : ""}
-    ${subclass?.[1] ? `<p>${esc(subclass[1])}</p>` : ""}
+    ${(exactSubclass?.desc || subclass?.[1]) ? `<p>${esc(exactSubclass?.desc || subclass[1])}</p>` : ""}
     ${options ? `<label class="field">${kind === "class" ? "Compare a subclass" : esc(lineageLabel)}<select data-progression-compare>${requireLineage ? "" : `<option value="">${kind === "class" ? "Class only" : setLineage ? "Random" : "Base species"}</option>`}${options}</select></label>` : ""}
     <p class="hint" data-progression-description hidden></p>
     <div data-progression-rows></div>
     ${builtIn ? `<p class="hint">Class progression adapted from the System Reference Document ${source} by Wizards of the Coast LLC, available at <a href="https://www.dndbeyond.com/srd">dndbeyond.com/srd</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/legalcode">CC BY 4.0</a>. The table is a planning reference.</p>` : ""}`, trigger, onNext);
   const render = selected => {
-    const rows = progressionRows(ed, kind, name, kind === "class" ? "" : selected);
+    const rows = progressionRows(ed, kind, name, kind === "class" ? "" : selected, exactSubclass?.id);
     if (kind === "class" && selected) {
       progressionRows(ed, "subclass", name, selected).forEach((features, i) => {
         if (features.length) rows[i] = [...rows[i].filter(([f]) => f !== "Subclass feature"), ...features];

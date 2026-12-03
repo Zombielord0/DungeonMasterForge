@@ -322,3 +322,16 @@ Audit base-class rows that still fall back to short, generic text; prioritize Cl
 - Reviewed original Bladesinging and Order of Scribes against Tasha’s Cauldron of Everything, printed pp. 76–78. Bladesinging retains its level 2 starting rules, armor restrictions, one-handed training, and proficiency-based uses; prior and revised Bladesingers retain their own records and mechanics.
 - Scribes now shows exact conditions for changing damage, quick rituals and the full mind and scroll rules, plus the long-rest cost of preventing damage. Rules are reference text, not claims about runtime effects or spell automation.
 - With the original patron changes, this makes all 30/30 original Tasha’s subclass printings through first text review. Raw supplemental subclass candidate total 66/233, scoped to the current index. Continue with the next supported source.
+
+## Forty-sixth batch: original Sword Coast subclasses
+
+- First text review of Path of the Battlerager, Arcana Domain and Purple Dragon Knight (Banneret), against Sword Coast Adventurer’s Guide, printed pp. 121, 125–126, and 128. The original dwarf restriction includes its DM exception. Graceful leadership and original save/reroll language are retained for Cormyr’s fighter, distinct from the revised printing.
+- The Arcana Domain preview now lists every original domain spell tier and the Arcane Banishment CR table. Later optional replacements are not presented as part of the original printing. No grant data, feature levels or runtime behavior changed.
+- Candidate coverage: 69/233 raw supplemental subclasses, 3/11 original Sword Coast. Next: Way of the Long Death, Way of the Sun Soul, and Oath of the Crown.
+
+## Forty-seventh batch: original Sword Coast monk and Crown oath rules
+
+- Source: Sword Coast Adventurer’s Guide, printed pp. 130–133. Reviewed Long Death, original Sun Soul and the Oath of the Crown. These source-specific previews retain the instant/no-action ki save, opaque total cover exception, original Sun Bolt die and action limits, Crown tenets, oath spells, and challenge and capstone endings.
+- This text pass does not change ki counters, grants, identities, choice metadata, effects, or Xanathar’s Sun Soul. Candidate: 72/233 supplemental subclass entries, including 6/11 Sword Coast. Next: Mastermind, Swashbuckler, Storm Sorcery, The Undying and original Bladesinging.
+
+- The first local preview of original Sun Soul found that Compendium search deduplicated the Sword Coast and Xanathar printings by subclass name. Compendium and menu search now offer distinct allowed book printings and open their exact text and progression; the class chooser, defaults, and saved identities are unchanged. Browser regression confirms both source results appear once and show different matching text.

@@ -4688,6 +4688,82 @@ const { chromium } = require("playwright");
     assert.match(tceWizards[1].text,/Tasha.*Master Scrivener.*one level higher.*halve both the gold cost/s);
     assert.match(tceWizards[1].features["One with the Word"],/prevent all that damage.*3d6.*0 hit points.*1d6 long rests.*cannot cast them from any source/s);
 
+    const scagRows=await page.evaluate(async()=>{
+      const rows=[];
+      for(const [cls,name,id] of [
+        ["Barbarian","Path of the Battlerager","reference-scag-barbarian-path-of-the-battlerager"],
+        ["Cleric","Arcana Domain","reference-scag-cleric-arcana-domain"],
+        ["Fighter","Purple Dragon Knight (Banneret)","reference-scag-fighter-purple-dragon-knight-banneret"]
+      ]){
+        const row=subclassEntry("2014",cls,name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===name&&r.group===cls&&r.source.includes("Sword Coast"));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        rows.push({id:row?.id,src:row?.src,text,features:Object.fromEntries((row?.features||[]).map(x=>[x.l+"|"+x.n,x.d]))});
+      }
+      return rows;
+    });
+    assert.deepEqual(scagRows.map(x=>[x.id,x.src]),[["reference-scag-barbarian-path-of-the-battlerager","scag"],["reference-scag-cleric-arcana-domain","scag"],["reference-scag-fighter-purple-dragon-knight-banneret","scag"]]);
+    assert.match(scagRows[0].text,/Sword Coast.*Battlerager Armor.*bonus action.*1d4 Piercing.*successful grapple.*3 Piercing.*DM can waive/s);
+    assert.match(scagRows[1].text,/Sword Coast.*1, Detect Magic and Magic Missile.*9, Planar Binding and Teleportation Circle.*always prepared.*Arcane Abjuration/s);
+    assert.match(scagRows[1].features["2|Channel Divinity: Arcane Abjuration"],/30 feet.*Wisdom save.*1 minute.*Dodge.*plane of origin.*CR 1\/2.*17, CR 4/s);
+    assert.match(scagRows[2].text,/Sword Coast.*Cormyr.*Rallying Cry.*up to three allies.*Inspiring Surge.*At Fighter level 18.*Bulwark/s);
+    assert.match(scagRows[2].features["15|Bulwark"],/Indomitable.*60 feet.*same effect.*must use the new result/s);
+
+    const scagMonksAndCrown=await page.evaluate(async()=>{
+      const rows=[];
+      for(const [cls,name,id] of [
+        ["Monk","Way of the Long Death","reference-scag-monk-way-of-the-long-death"],
+        ["Monk","Way of the Sun Soul","reference-scag-monk-way-of-the-sun-soul"],
+        ["Paladin","Oath of the Crown","reference-scag-paladin-oath-of-the-crown"]
+      ]){
+        const row=subclassEntry("2014",cls,name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===name&&r.group===cls&&r.source.includes("Sword Coast"));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        rows.push({id:row?.id,src:row?.src,text,features:Object.fromEntries((row?.features||[]).map(x=>[x.n,x.d]))});
+      }
+      return rows;
+    });
+    assert.deepEqual(scagMonksAndCrown.map(x=>[x.id,x.src]),[["reference-scag-monk-way-of-the-long-death","scag"],["reference-scag-monk-way-of-the-sun-soul","scag"],["reference-scag-paladin-oath-of-the-crown","scag"]]);
+    assert.match(scagMonksAndCrown[0].text,/Sword Coast.*Touch of Death.*5 feet.*Hour of Reaping.*Every creature within 30 feet.*Mastery of Death.*1 ki point.*no action/s);
+    assert.match(scagMonksAndCrown[1].features["Searing Sunburst"],/150 feet.*20-foot-radius.*opaque total cover.*on success it takes none.*up to 3 ki points/s);
+    assert.match(scagMonksAndCrown[1].text,/Sword Coast.*Radiant Sun Bolt.*d4.*Martial Arts die.*two more as a bonus action.*Searing Arc Strike.*half your Monk level/s);
+    assert.match(scagMonksAndCrown[2].text,/Sword Coast.*Champion Challenge.*ever more than 30 feet.*Oath Spells.*Command, Compelled Duel.*Circle of Power, Geas.*Divine Allegiance.*cannot be prevented or reduced/s);
+    assert.match(scagMonksAndCrown[2].features["Exalted Champion"],/1 hour.*nonmagical weapons.*death saving throws.*Wisdom saves.*incapacitated or die.*long rest/s);
+
+    const sunSoulPrints=await page.evaluate(async()=>{
+      const found=(await compendiumMatches({query:"Way of the Sun Soul",ed:"2014",type:"Subclass"})).rows
+        .filter(r=>r.name==="Way of the Sun Soul"&&r.group==="Monk");
+      return found.map(row=>{
+        row.open(null);
+        const dialog=document.querySelector("#characterReference"), text=dialog.textContent;
+        dialog.close();
+        return {source:row.source,text};
+      });
+    });
+    assert.equal(sunSoulPrints.filter(x=>x.source.includes("Sword Coast")).length,1);
+    assert.equal(sunSoulPrints.filter(x=>x.source.includes("Xanathar")).length,1);
+    assert.match(sunSoulPrints.find(x=>x.source.includes("Sword Coast")).text,/Sword Coast.*inner radiance/s);
+    assert.match(sunSoulPrints.find(x=>x.source.includes("Xanathar")).text,/Xanathar.*Radiant Sun Bolt/s);
+    assert.doesNotMatch(sunSoulPrints.find(x=>x.source.includes("Xanathar")).text,/inner radiance/s);
+
+    const restrictedSunSoul=await page.evaluate(async()=>{
+      const previous=activeId,id="test-original-printing-reference";
+      Store.cache.set(id,{id,sourceRules:{edition:"2014",books:["scag"],homebrew:false}});
+      activeId=id;
+      try {
+        return (await compendiumMatches({query:"Way of the Sun Soul",ed:"2024",type:"Subclass"})).rows
+          .filter(row=>row.name==="Way of the Sun Soul").map(row=>[row.source,row.ed]);
+      } finally {
+        activeId=previous;
+        Store.cache.delete(id);
+      }
+    });
+    assert.equal(restrictedSunSoul.length,1);
+    assert.match(restrictedSunSoul[0][0],/Sword Coast/);
+    assert.equal(restrictedSunSoul[0][1],"2014");
+
     const tceDruids=await page.evaluate(async()=>{
       const names=["Circle of Spores","Circle of Stars","Circle of Wildfire"];
       const keys=["spores","stars","wildfire"];

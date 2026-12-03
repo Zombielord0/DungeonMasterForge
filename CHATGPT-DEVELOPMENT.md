@@ -247,3 +247,13 @@ Existing hourly DMForge regression monitoring/autofix is a coordinating worker, 
 ## PR #33 — original Tasha’s Wizards and source milestone
 
 - Original Tasha’s Bladesinging and Order of Scribes reference text and exact 2014 compendium assertions complete the book’s 30 subclass reviews. With Warlock, the supplemental candidate reaches 66/233. Confirm the exact draft commit through Checks and Netlify; no runtime-ready or release clearance claim.
+
+## PR #33 — original Sword Coast review starts
+
+- First three original Sword Coast printings have reviewed rules text and source-specific compendium assertions. Preserve the original Swashbuckler, Storm Sorcery, and Bladesinging identities separately from reprints in upcoming batches. 69/233 raw supplemental candidate, 3/11 Sword Coast. Text certification does not imply runtime automation.
+
+## PR #33 — original Sword Coast monks and Crown
+
+- Long Death, original Sun Soul, and Oath of the Crown now have source-checked text and exact 2014 compendium assertions. Candidate supplemental first text review: 72/233, including 6/11 original Sword Coast. Confirm hosted Checks and matching preview before certifying.
+
+- Compendium lookups now preserve available same-name book printings and show the exact source’s progression; alternate sources remain subject to campaign rules. Forge selection defaults and runtime grants remain unchanged.

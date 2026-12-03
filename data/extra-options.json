@@ -5587,17 +5587,17 @@
     "book": true,
     "src": "scag",
     "page": 121,
-    "desc": "A close-quarters warrior who uses spiked armor as a weapon while raging.",
+    "desc": "The Kuldjargh, or “axe idiot,” is a dwarf warrior devoted to the gods of battle. Wearing heavy-looking armor studded with spikes, you turn close quarters and successful grapples into chances to wound. The original Forgotten Realms dwarf restriction is subject to your DM’s setting.",
     "features": [
       {
         "l": 3,
         "n": "Battlerager Armor",
-        "d": "While wearing spiked armor during Rage, use a Bonus Action for one melee weapon attack with its spikes, reach 5 feet. Use Strength for attack and damage; base damage is 1d4 Piercing. A successful grapple using the Attack action additionally deals 3 Piercing damage."
+        "d": "Your spiked armor doubles as a weapon. While you wear it and Rage, use a bonus action to make one melee weapon attack with the spikes against a target within 5 feet. On a hit it deals 1d4 Piercing damage; use Strength on the attack and damage rolls. A successful grapple check made as part of the Attack action also deals 3 Piercing damage to that target."
       },
       {
         "l": 3,
         "n": "Restriction—Dwarves Only",
-        "d": "The Forgotten Realms restricts this path to dwarves. The DM may waive this requirement for their setting."
+        "d": "This path is for dwarves in the Forgotten Realms. Your DM can waive the restriction for a different setting or version of the Realms."
       },
       {
         "l": 6,
@@ -5632,7 +5632,7 @@
     "book": true,
     "src": "scag",
     "page": 125,
-    "desc": "Cleric domain that channels arcane knowledge, banishment and wizard magic.",
+    "desc": "Clerics of Arcana devote themselves to the secrets, power or stewardship of magic. In the Realms, patrons include Mystra, Azuth and Corellon Larethian. Domain spells by Cleric level: 1, Detect Magic and Magic Missile; 3, Magic Weapon and Nystul’s Magic Aura; 5, Dispel Magic and Magic Circle; 7, Arcane Eye and Leomund’s Secret Chest; 9, Planar Binding and Teleportation Circle. They are always prepared as Cleric spells and do not use up your normal preparation slots.",
     "features": [
       {
         "l": 1,
@@ -5642,12 +5642,12 @@
       {
         "l": 2,
         "n": "Channel Divinity: Arcane Abjuration",
-        "d": "Action, present holy symbol, choose one celestial, elemental, fey or fiend within 30 feet that sees or hears you; Wisdom save against spell DC or turned for 1 minute or until damaged. It must move away, cannot willingly end movement within 30 feet or react, and may only Dash or try to escape movement restraints (Dodge if unable to move). From Cleric 5, a failed save instead banishes an extraplanar target for 1 minute without concentration if CR ≤ 1/2 at level 5, 1 at 8, 2 at 11, 3 at 14, or 4 at 17."
+        "d": "As an action, present your holy symbol and choose a celestial, elemental, fey or fiend within 30 feet that can see or hear you. It makes a Wisdom save against your spell save DC. On failure it is turned for 1 minute or until it takes damage. It must spend its turns trying to get as far from you as possible, cannot willingly end movement within 30 feet of you and cannot take reactions. Its action can only Dash or attempt to escape something holding it in place; if it has nowhere to go, it can Dodge. From Cleric level 5, a failing creature not on its plane of origin is banished for 1 minute without concentration rather than turned if its CR is at or below the threshold: level 5, CR 1/2; 8, CR 1; 11, CR 2; 14, CR 3; 17, CR 4."
       },
       {
         "l": 6,
         "n": "Spell Breaker",
-        "d": "When healing an ally using a spell of level 1 or higher, optionally end one spell affecting them whose level does not exceed the slot used to heal."
+        "d": "When a spell of level 1 or higher restores hit points to an ally, you may also end one spell of your choice on that ally. That spell’s level cannot exceed the level of the slot you spent to heal."
       },
       {
         "l": 8,
@@ -5676,7 +5676,7 @@
     "book": true,
     "src": "scag",
     "page": 128,
-    "desc": "A martial leader who shares the benefits of Second Wind, Action Surge and Indomitable with nearby allies.",
+    "desc": "The Purple Dragon Knights of Cormyr serve the crown, often far from home. They lead by example: a knight’s Second Wind can rally injured allies, and an Action Surge can open a chance for allies to strike. In other settings, the Banneret represents a similarly inspiring military leader.",
     "features": [
       {
         "l": 3,
@@ -5686,7 +5686,7 @@
       {
         "l": 3,
         "n": "Restriction: Knighthood",
-        "d": "In the Forgotten Realms this archetype represents Cormyrean knighthood. Use Banneret as its generic title in other settings."
+        "d": "In the Realms, the Purple Dragon Knight is tied to the Cormyrean order. The same archetype is called Banneret when used for a different setting or a different sort of warlord."
       },
       {
         "l": 7,
@@ -5696,12 +5696,12 @@
       {
         "l": 10,
         "n": "Inspiring Surge",
-        "d": "When using Action Surge, choose one ally within 60 feet who can see or hear you. That ally can use its Reaction for one weapon attack (melee or ranged)."
+        "d": "When you use Action Surge, choose one ally within 60 feet who can see or hear you. The ally may spend its reaction to make one melee or ranged weapon attack. At Fighter level 18 you may choose two eligible allies instead of one."
       },
       {
         "l": 15,
         "n": "Bulwark",
-        "d": "When you use Indomitable on an Intelligence, Wisdom or Charisma save while not Incapacitated, select one ally within 60 feet who failed a save against the same effect and can see or hear you. That ally may reroll, using the new result."
+        "d": "When you use Indomitable to reroll an Intelligence, Wisdom or Charisma saving throw and are not incapacitated, choose one ally within 60 feet who failed its save against the same effect. If the ally can see or hear you, it can reroll its save and must use the new result."
       },
       {
         "l": 18,
@@ -5726,22 +5726,22 @@
     "book": true,
     "src": "scag",
     "page": 130,
-    "desc": "A monk who converts nearby deaths into vitality, inspires fear and uses ki to avoid death or deliver necrotic power.",
+    "desc": "Monks of the Long Death study what happens at the instant of death. Their practice borrows vitality from a dying foe, turns their familiarity with mortality into a source of fear, and lets them spend ki to stand when they should fall.",
     "features": [
       {
         "l": 3,
         "n": "Touch of Death",
-        "d": "When you personally reduce a creature within 5 feet to 0 HP, gain temporary HP equal to your Monk level plus Wisdom modifier (at least 1)."
+        "d": "When you reduce a creature within 5 feet of you to 0 hit points, gain temporary hit points equal to your Monk level plus your Wisdom modifier, with a minimum of 1 temporary hit point."
       },
       {
         "l": 6,
         "n": "Hour of Reaping",
-        "d": "Use an Action: every creature within 30 feet able to see you makes a Wisdom save against your ki DC or becomes Frightened of you until your next turn ends."
+        "d": "As an action, project the fear of death. Every creature within 30 feet that can see you must make a Wisdom saving throw against your ki save DC. On failure it is frightened of you until the end of your next turn."
       },
       {
         "l": 11,
         "n": "Mastery of Death",
-        "d": "When you would be reduced to 0 HP, spend 1 ki point without taking an action to remain at 1 HP instead."
+        "d": "When you would drop to 0 hit points, you can pay 1 ki point to have 1 hit point instead. This takes no action."
       },
       {
         "l": 17,
@@ -5766,22 +5766,22 @@
     "book": true,
     "src": "scag",
     "page": 131,
-    "desc": "A monk who projects radiant energy through ranged attacks and bursts.",
+    "desc": "Sun Soul monks cultivate the light they believe lives within every soul. Their meditation turns that inner radiance into bolts, arcs of fire, bursts of light and a glowing defense.",
     "features": [
       {
         "l": 3,
         "n": "Radiant Sun Bolt",
-        "d": "Attack action option: proficient ranged spell attack within 30 feet, Dexterity for attack and damage, radiant damage equal to Martial Arts die plus Dexterity. After using it in your Attack action, spend 1 ki for two more bolts as a Bonus Action. May replace any attack from Extra Attack."
+        "d": "The Attack action can include a ranged spell attack out to 30 feet. You are proficient with this attack and add Dexterity to the attack and damage rolls. Its Radiant damage die starts at d4 and scales with your Martial Arts die. If you use a bolt as part of the Attack action on your turn, you can spend 1 ki point to fire two more as a bonus action. With Extra Attack, you can replace any of the Attack action’s attacks with a bolt."
       },
       {
         "l": 6,
         "n": "Searing Arc Strike",
-        "d": "Immediately after your Attack action, spend 2 ki to cast Burning Hands as a Bonus Action. Each extra ki increases spell level by one; total cost cannot exceed half Monk level (rounded down)."
+        "d": "Immediately after you take the Attack action on your turn, you can spend 2 ki points to cast Burning Hands as a bonus action. Each additional ki point raises the spell by one level. The total spent on the spell cannot exceed half your Monk level, rounded down."
       },
       {
         "l": 11,
         "n": "Searing Sunburst",
-        "d": "Action, choose point within 150 feet; creatures in 20-foot-radius sphere make Constitution saves against ki DC or suffer 2d6 radiant damage (no damage on success). Opaque total cover exempts a creature. Spend up to 3 ki for +2d6 per point."
+        "d": "As an action, hurl a luminous orb at a point within 150 feet. Each creature in the resulting 20-foot-radius sphere makes a Constitution save against your ki save DC unless behind opaque total cover. On failure it takes 2d6 Radiant damage; on success it takes none. Spend up to 3 ki points to increase the damage by 2d6 per point."
       },
       {
         "l": 17,
@@ -5805,12 +5805,12 @@
     "book": true,
     "src": "scag",
     "page": 132,
-    "desc": "A paladin sworn to uphold civil order, loyalty and responsibility.",
+    "desc": "A Crown paladin swears to preserve a society and the laws that hold it together. A sovereign, nation or deity of law might receive the oath; some knights make it as part of joining an order. These sentinels can interpose themselves for others, draw foes close and steady injured companions.",
     "features": [
       {
         "l": 3,
         "n": "Champion Challenge",
-        "d": "Spend Channel Divinity as a Bonus Action; chosen visible creatures within 30 feet make Wisdom saves. On failure they cannot willingly move more than 30 feet from you; ends for each if you are incapacitated or die or it is more than 30 feet away."
+        "d": "As a bonus action, expend Channel Divinity and choose creatures you see within 30 feet. Each attempts a Wisdom save. On a failure it cannot willingly move more than 30 feet away from you. The effect on a creature ends if it is ever more than 30 feet away from you, or if you die or become incapacitated."
       },
       {
         "l": 3,
@@ -5825,7 +5825,7 @@
       {
         "l": 3,
         "n": "Tenets of the Crown",
-        "d": "Respect law, honor commitments, show courage in fulfilling duty, and accept responsibility for your actions."
+        "d": "The terms differ with the authority receiving your oath. Its common values are law (respect the rules that hold society together), loyalty (make your word reliable), courage (carry out your duty even when the odds are against you), and responsibility (fulfill your obligations and own the consequences)."
       },
       {
         "l": 3,
@@ -5835,7 +5835,7 @@
       {
         "l": 7,
         "n": "Divine Allegiance",
-        "d": "When a creature within 5 feet takes damage, use your Reaction to take that damage instead; damage cannot be reduced or prevented."
+        "d": "When a creature within 5 feet takes damage, you can use your reaction to take that damage in its place. The original target takes none of it. The damage you receive this way cannot be prevented or reduced."
       },
       {
         "l": 15,
@@ -5845,7 +5845,7 @@
       {
         "l": 20,
         "n": "Exalted Champion",
-        "d": "Action grants 1 hour of resistance to nonmagical weapon bludgeoning, piercing and slashing damage; allies within 30 feet have advantage on death saves; you and allies within 30 feet have advantage on Wisdom saves. Ends if incapacitated or dead. Once per Long Rest."
+        "d": "As an action, gain these benefits for 1 hour: resistance to Bludgeoning, Piercing and Slashing damage from nonmagical weapons; advantage on death saving throws for allies within 30 feet; and advantage on Wisdom saves for you and allies within 30 feet. This ends early if you become incapacitated or die. Regain the use after a long rest."
       }
     ],
     "featureSourceReview": {
