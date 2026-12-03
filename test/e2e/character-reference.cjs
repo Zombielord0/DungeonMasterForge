@@ -4320,6 +4320,31 @@ const { chromium } = require("playwright");
     assert.match(xanatharFighter.last,/0 hit points.*extra turn.*three failures.*long rest/s);
     assert.match(xanatharFighter.rendered,/Xanathar.*Banishing Arrow.*Shadow Arrow/s);
 
+    const xanatharMonkPaladin=await page.evaluate(()=>{
+      const specs=[
+        ["Monk","Way of the Drunken Master",17,"Intoxicated Frenzy"],
+        ["Monk","Way of the Kensei",3,"Path of the Kensei"],
+        ["Monk","Way of the Sun Soul",11,"Searing Sunburst"],
+        ["Paladin","Oath of Conquest",3,"Oath Spells"],
+        ["Paladin","Oath of Conquest",7,"Aura of Conquest"],
+        ["Paladin","Oath of Redemption",3,"Oath Spells"],
+        ["Paladin","Oath of Redemption",7,"Aura of the Guardian"],
+        ["Paladin","Oath of Redemption",20,"Emissary of Redemption"],
+      ];
+      return specs.map(([cls,sub,l,n])=>[
+        subclassEntry("2014",cls,sub)?.src,
+        progressionRows("2014","subclass",cls,sub)[l-1].find(r=>r[0]===n)?.[1]||"",
+      ]);
+    });
+    assert.deepEqual(xanatharMonkPaladin.map(x=>x[0]),Array(8).fill("xge"));
+    for(const [i,match] of [
+      /maximum of five.*different creature/s,/longbows are allowed.*levels 6, 11, and 17.*calligrapher/s,
+      /150 feet.*20 feet.*Opaque total cover.*up to 3 ki/s,/Armor of Agathys, Command.*Cloudkill, Dominate Person/s,
+      /30 feet at Paladin level 18.*total cover.*speed 0.*starts its turn/s,
+      /Sanctuary, Sleep.*Hold Monster, Wall of Force/s,/Other effects stay.*cannot be reduced in any way.*30 feet/s,
+      /other creatures.*both benefits stop working against that creature/s,
+    ].entries())assert.match(xanatharMonkPaladin[i][1],match);
+
     const specialistRules = await page.evaluate(() => {
       const text = (ed, sub, level, key) => progressionRows(ed,"subclass","Artificer",sub)[level-1].find(([name])=>name===key)?.[1]||"";
       return ["2014", "2024"].map(ed=>({

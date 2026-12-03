@@ -139,3 +139,10 @@ Audit base-class rows that still fall back to short, generic text; prioritize Cl
 - Cavalier distinguishes the mark from the limited special attack, and the Vigilant Defender reaction from the normal reaction. Samurai shows all three Fighting Spirit thresholds and the conditions under which Strength before Death grants an extra turn. These descriptions do not change runtime effects.
 - Prior batch: [Checks 47105010784](https://github.com/Zombielord0/DungeonMasterForge/actions/runs/47105010784) and matching Netlify preview passed at `91d525a56af67acb882af030dc8a5c3990c47be4`.
 - Supplemental first text pass: 22 of 233 raw subclass rows and all 10 base classes. Built-in coverage is unchanged. Next: original Xanathar’s Monk and Paladin subclass printings; keep the distinct 2024 Handbook printing requirements open.
+
+## Nineteenth batch: original Xanathar’s Monk and Paladin subclasses
+
+- Source: *Xanathar’s Guide to Everything*, printed pp. 33–35 (Drunken Master, Kensei, Sun Soul) and pp. 37–39 (Conquest and Redemption). This reviews the Xanathar’s printings only, not the Sword Coast Sun Soul or the revised Handbook subclasses.
+- The Monk previews now distinguish Flurry target restrictions, Kensei weapon eligibility and progression, and the two ways Sun Soul spends ki on area damage. Both Paladin oaths show all five always-prepared spell tiers, Channel Divinity options, and aura ranges and conditions. Existing tier data and runtime grants are unchanged.
+- Prior batch: [Checks 47109809427](https://github.com/Zombielord0/DungeonMasterForge/actions/runs/47109809427) and matching Netlify preview passed at `5a61e993b4c0e7ec6014f08d1cf3543ec73b1162`.
+- Supplemental first text pass: 27 of 233 subclass rows and all ten base classes. Built-in coverage is unchanged. Continue with the original Xanathar’s Ranger and Rogue entries.

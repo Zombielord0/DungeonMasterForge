@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-03-xanathar-monk-paladin", date:"2026-12-03", title:"Clearer Xanathar’s Monk and Paladin rules", go:"roster", items:[
+    "The original Monk previews spell out weapon choices and ki costs. Conquest and Redemption now show all five oath spell tiers and how their auras work."
+  ]},
   { id:"2026-12-03-xanathar-fighter", date:"2026-12-03", title:"Clearer Xanathar’s Fighter rules", go:"roster", items:[
     "Arcane Archer now explains all eight shots. Cavalier and Samurai previews show when their reactions, temporary hit points, and extra attacks apply."
   ]},

@@ -7827,42 +7827,42 @@
     "ed": "2014",
     "book": true,
     "src": "xge",
-    "desc": "2014 Monk subclass from Xanathar’s Guide to Everything, p. 33.",
+    "desc": "These Monks disguise disciplined footwork as a stumble, slipping away from enemies or turning a missed blow against another target.",
     "features": [
       {
         "l": 3,
         "n": "Bonus Proficiencies",
-        "d": "Gain Performance and brewer’s supplies proficiency."
+        "d": "Gain proficiency in Performance and with brewer’s supplies if you lack either proficiency."
       },
       {
         "l": 3,
         "n": "Drunken Technique",
-        "d": "Flurry of Blows grants Disengage and 10 extra feet of walking speed that turn."
+        "d": "When you use Flurry of Blows, you also gain the effects of Disengage, and your walking speed increases by 10 feet until the turn ends."
       },
       {
         "l": 6,
         "n": "Leap to Your Feet",
-        "d": "Stand from prone by spending only 5 feet of movement."
+        "d": "Spend 5 feet of movement to stand up from prone instead of spending half your speed."
       },
       {
         "l": 6,
         "n": "Redirect Attack",
-        "d": "Spend ki to redirect a missed melee attack to another creature nearby."
+        "d": "When a creature misses you with a melee attack roll, spend 1 ki as a reaction to make the attack hit a creature you can see within 5 feet of you, other than the attacker."
       },
       {
         "l": 6,
         "n": "Tipsy Sway",
-        "d": "Gain Leap to Your Feet and Redirect Attack."
+        "d": "You can stand from prone more quickly and spend ki to redirect missed melee attacks. See Leap to Your Feet and Redirect Attack for each rule."
       },
       {
         "l": 11,
         "n": "Drunkard's Luck",
-        "d": "Spend two ki to cancel disadvantage on an attack, ability check, or save."
+        "d": "When making an ability check, attack roll, or saving throw with disadvantage, you can spend 2 ki to cancel the disadvantage on that roll."
       },
       {
         "l": 17,
         "n": "Intoxicated Frenzy",
-        "d": "Flurry of Blows can make up to three additional attacks if each Flurry attack targets a different creature."
+        "d": "When using Flurry of Blows, you may make up to three additional attacks with it, for a maximum of five, if each Flurry attack targets a different creature that turn."
       }
     ],
     "page": 33,
@@ -7882,37 +7882,37 @@
     "ed": "2014",
     "book": true,
     "src": "xge",
-    "desc": "2014 Monk subclass from Xanathar’s Guide to Everything, p. 34.",
+    "desc": "Kensei Monks practice with chosen weapons until they can wield them with the precision of a brushstroke.",
     "features": [
       {
         "l": 3,
         "n": "Agile Parry",
-        "d": "While holding a melee kensei weapon, gain +2 AC after an unarmed strike as part of your Attack action."
+        "d": "If you make an unarmed strike as part of the Attack action on your turn while holding a melee kensei weapon, gain +2 AC until your next turn starts. You lose this benefit if you stop holding the weapon or become incapacitated."
       },
       {
         "l": 3,
         "n": "Kensei's Shot",
-        "d": "Use a bonus action to add 1d4 damage to ranged kensei weapon hits that turn."
+        "d": "As a bonus action on your turn, empower your ranged kensei weapon attacks. Each target you hit with one of those attacks this turn takes 1d4 extra damage of the weapon’s type."
       },
       {
         "l": 3,
         "n": "Path of the Kensei",
-        "d": "Choose one melee and one ranged kensei weapon and gain calligrapher’s or painter’s supplies proficiency."
+        "d": "Choose one melee and one ranged simple or martial weapon type. They cannot have the heavy or special property, except that longbows are allowed. Gain proficiency with both chosen types and treat them as monk weapons. At Monk levels 6, 11, and 17, choose one more eligible melee or ranged weapon type. Also gain proficiency with calligrapher’s supplies or painter’s supplies."
       },
       {
         "l": 6,
         "n": "One with the Blade",
-        "d": "Your kensei weapons count as magical and can spend ki to add a Martial Arts die to damage once per turn."
+        "d": "Attacks with your kensei weapons count as magical for overcoming resistance and immunity to nonmagical attacks and damage. Once on each of your turns when you hit with a kensei weapon, spend 1 ki to deal extra weapon damage equal to one Martial Arts die."
       },
       {
         "l": 11,
         "n": "Sharpen the Blade",
-        "d": "Spend up to three ki as a bonus action for a matching bonus to a qualifying weapon’s attack and damage rolls."
+        "d": "As a bonus action, spend up to 3 ki and touch a kensei weapon. Its attack and damage rolls gain a bonus equal to the ki spent when you attack with it, for 1 minute or until you use this feature again. This does not work on a magic weapon that already has a bonus to attack and damage rolls."
       },
       {
         "l": 17,
         "n": "Unerring Accuracy",
-        "d": "Reroll one missed monk weapon attack per turn."
+        "d": "Once on each of your turns, when you miss with an attack roll using a monk weapon, you can reroll it."
       }
     ],
     "page": 34,
@@ -7932,27 +7932,27 @@
     "ed": "2014",
     "book": true,
     "src": "xge",
-    "desc": "2014 Monk subclass from Xanathar’s Guide to Everything, p. 35.",
+    "desc": "Sun Soul Monks channel ki into radiant bolts and can surround themselves with light that punishes melee attackers.",
     "features": [
       {
         "l": 3,
         "n": "Radiant Sun Bolt",
-        "d": "Fire radiant bolts using Dexterity and your Martial Arts die. Spend ki after using the bolts to fire two more as a bonus action."
+        "d": "In place of an attack in the Attack action, make a proficient ranged spell attack within 30 feet. Add Dexterity to the attack and damage rolls. The bolt deals radiant damage using your Martial Arts die, starting at d4. If you fire a bolt as part of the Attack action on your turn, spend 1 ki to fire two more as a bonus action. Extra Attack can supply multiple bolts in the same Attack action."
       },
       {
         "l": 6,
         "n": "Searing Arc Strike",
-        "d": "After taking the Attack action, spend ki to cast Burning Hands as a bonus action."
+        "d": "Immediately after taking the Attack action on your turn, spend 2 ki to cast Burning Hands as a bonus action. Each extra ki increases its spell level by one. Total ki spent cannot exceed half your Monk level."
       },
       {
         "l": 11,
         "n": "Searing Sunburst",
-        "d": "Launch a sphere that deals radiant damage on a failed save, spending ki to increase the damage."
+        "d": "As an action, choose a point within 150 feet. Creatures within 20 feet of that point make a Constitution save or take 2d6 radiant damage, taking none on a success. Opaque total cover exempts a creature from the save. Spend up to 3 ki to add 2d6 damage per ki spent."
       },
       {
         "l": 17,
         "n": "Sun Shield",
-        "d": "Emit light and retaliate with radiant damage when hit by a melee attack while it shines."
+        "d": "You shed bright light for 30 feet and dim light for another 30 feet. Extinguish or restore it as a bonus action. While it shines, when a creature hits you with a melee attack, use your reaction to deal radiant damage to it equal to 5 + your Wisdom modifier."
       }
     ],
     "page": 35,
@@ -8062,47 +8062,47 @@
     "ed": "2014",
     "book": true,
     "src": "xge",
-    "desc": "2014 Paladin subclass from Xanathar’s Guide to Everything, p. 37.",
+    "desc": "Conquest Paladins seek order through strength and intimidation. Their aura can stop frightened enemies in their tracks.",
     "features": [
       {
         "l": 3,
         "n": "Channel Divinity",
-        "d": "Choose Conquering Presence or Guided Strike when spending your Channel Divinity."
+        "d": "Choose Conquering Presence or Guided Strike when you spend a Channel Divinity use. Use your Paladin spell save DC when an option calls for a save."
       },
       {
         "l": 3,
         "n": "Conquering Presence",
-        "d": "Frighten chosen creatures nearby that fail a Wisdom save."
+        "d": "As an action, choose any creatures you can see within 30 feet. Each makes a Wisdom save. Failure leaves it frightened of you for 1 minute; it repeats the save at the end of each turn, ending the effect on itself on a success."
       },
       {
         "l": 3,
         "n": "Guided Strike",
-        "d": "Add +10 to your attack roll after seeing the roll and before knowing the outcome."
+        "d": "Spend Channel Divinity to add +10 to your attack roll after seeing the roll but before the DM announces whether it hit."
       },
       {
         "l": 3,
         "n": "Oath Spells",
-        "d": "Always prepared by class level. Level 3: Armor of Agathys, Command. Level 5: Hold Person, Spiritual Weapon. Level 9: Bestow Curse, Fear. Level 13: Dominate Beast, Stoneskin. Level 17: Cloudkill, Dominate Person."
+        "d": "Always prepared without counting against your Paladin preparation limit. Paladin level 3: Armor of Agathys, Command; level 5: Hold Person, Spiritual Weapon; level 9: Bestow Curse, Fear; level 13: Dominate Beast, Stoneskin; level 17: Cloudkill, Dominate Person."
       },
       {
         "l": 3,
         "n": "Tenets of Conquest",
-        "d": "Crush opposition, rule firmly, and prove your strength."
+        "d": "Defeat foes decisively enough that they will not return to the fight. Rule firmly, rewarding obedience and punishing defiance. Meet challenges to your strength or lose your claim to rule."
       },
       {
         "l": 7,
         "n": "Aura of Conquest",
-        "d": "A creature frightened of you has zero speed and takes psychic damage when it starts its turn in your aura."
+        "d": "While you are not incapacitated, your aura reaches 10 feet in every direction (30 feet at Paladin level 18) but does not pass through total cover. A creature frightened of you has speed 0 while in the aura and takes psychic damage equal to half your Paladin level if it starts its turn there."
       },
       {
         "l": 15,
         "n": "Scornful Rebuke",
-        "d": "Damage attackers with psychic energy when they hit you."
+        "d": "When a creature hits you with an attack while you are not incapacitated, it takes psychic damage equal to your Charisma modifier, minimum 1."
       },
       {
         "l": 20,
         "n": "Invincible Conqueror",
-        "d": "For one minute, resist all damage, gain another attack, and score weapon critical hits on 19 or 20."
+        "d": "As an action, transform for 1 minute. You resist all damage, can make one extra attack as part of each Attack action you take on your turn, and score critical hits with melee weapon attacks on a natural 19 or 20. Recover the use on a long rest."
       }
     ],
     "page": 37,
@@ -8122,47 +8122,47 @@
     "ed": "2014",
     "book": true,
     "src": "xge",
-    "desc": "2014 Paladin subclass from Xanathar’s Guide to Everything, p. 38.",
+    "desc": "Redemption Paladins treat violence as a last resort and take harm on themselves to protect others while giving opponents a chance to change.",
     "features": [
       {
         "l": 3,
         "n": "Channel Divinity",
-        "d": "Choose Emissary of Peace or Rebuke the Violent when spending your Channel Divinity."
+        "d": "Choose Emissary of Peace or Rebuke the Violent when you spend a Channel Divinity use. Use your Paladin spell save DC when an option calls for a save."
       },
       {
         "l": 3,
         "n": "Emissary of Peace",
-        "d": "Gain +5 to Persuasion checks for 10 minutes."
+        "d": "As a bonus action, spend Channel Divinity to gain +5 on Charisma (Persuasion) checks for 10 minutes."
       },
       {
         "l": 3,
         "n": "Oath Spells",
-        "d": "Always prepared by class level. Level 3: Sanctuary, Sleep. Level 5: Calm Emotions, Hold Person. Level 9: Counterspell, Hypnotic Pattern. Level 13: Otiluke’s Resilient Sphere, Stoneskin. Level 17: Hold Monster, Wall of Force."
+        "d": "Always prepared without counting against your Paladin preparation limit. Paladin level 3: Sanctuary, Sleep; level 5: Calm Emotions, Hold Person; level 9: Counterspell, Hypnotic Pattern; level 13: Otiluke’s Resilient Sphere, Stoneskin; level 17: Hold Monster, Wall of Force."
       },
       {
         "l": 3,
         "n": "Rebuke the Violent",
-        "d": "React to a nearby attacker hurting someone else and reflect radiant damage, halved on a successful Wisdom save."
+        "d": "Immediately after an attacker within 30 feet deals damage with an attack against a creature other than you, use a reaction and spend Channel Divinity to force the attacker to make a Wisdom save. It takes radiant damage equal to the damage it dealt on a failure, or half on a success."
       },
       {
         "l": 3,
         "n": "Tenets of Redemption",
-        "d": "Seek peace, protect innocence, practice patience, and choose force with care."
+        "d": "Seek peace before using force. Set an example and look for what led someone astray. Give people time and support to change. Weigh carefully when protecting others calls for an end to negotiations."
       },
       {
         "l": 7,
         "n": "Aura of the Guardian",
-        "d": "React to take damage in place of a nearby creature."
+        "d": "When a creature within 10 feet takes damage, use your reaction to take that damage instead. Other effects stay with the original target, and the damage you take cannot be reduced in any way. The range increases to 30 feet at Paladin level 18."
       },
       {
         "l": 15,
         "n": "Protective Spirit",
-        "d": "Regain hit points at the end of your turn when below half HP if you can act."
+        "d": "If you end your turn in combat below half your maximum hit points and are not incapacitated, regain hit points equal to 1d6 + half your Paladin level."
       },
       {
         "l": 20,
         "n": "Emissary of Redemption",
-        "d": "Resist damage from a creature and reflect part of it, losing that protection against a creature you attack or harm until your next long rest."
+        "d": "You resist damage dealt by other creatures. When a creature hits you with an attack, it takes radiant damage equal to half the damage you take from the attack. If you attack it, cast a spell on it, or damage it by any means other than this feature, both benefits stop working against that creature until you finish a long rest."
       }
     ],
     "page": 38,
