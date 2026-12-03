@@ -31,6 +31,9 @@ const srd2014={
 const srd2024={...srd2014, Monk:"Warrior of the Open Hand", Sorcerer:"Draconic Sorcery", Warlock:"Fiend Patron", Wizard:"Evoker"};
 // Update only after checking a printing's textual rules against the identified source.
 const phbReviewed={
+  "2024|Rogue|Arcane Trickster":{pages:"2024 PHB, Roll20 licensed digital edition",previewTest:"explicit"},
+  "2024|Rogue|Assassin":{pages:"2024 PHB, Roll20 licensed digital edition",previewTest:"explicit"},
+  "2024|Rogue|Soulknife":{pages:"2024 PHB, Roll20 licensed digital edition",previewTest:"explicit"},
   "2024|Ranger|Fey Wanderer":{pages:"2024 PHB, Roll20 licensed digital edition",previewTest:"explicit"},
   "2024|Ranger|Gloom Stalker":{pages:"2024 PHB, Roll20 licensed digital edition",previewTest:"explicit"},
   "2024|Monk|Warrior of Mercy":{pages:"2024 PHB, Roll20 licensed digital edition",previewTest:"explicit"},

@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-03-revised-rogue-subclasses", date:"2026-12-03", title:"Fuller 2024 Arcane Trickster, Assassin, and Soulknife rules", go:"roster", items:[
+    "See every Arcane Trickster spell tier, the Assassin’s first-round and poison limits, and the Soulknife’s complete psionic die progression."
+  ]},
   { id:"2026-12-03-revised-ranger-subclasses", date:"2026-12-03", title:"Fuller 2024 Fey Wanderer and Gloom Stalker rules", go:"roster", items:[
     "Both previews list every subclass spell. Fey Wanderer explains who can travel with Misty Step, and Gloom Stalker clarifies where Shadowy Dodge can land."
   ]},

@@ -209,8 +209,10 @@ Existing hourly DMForge regression monitoring/autofix is a coordinating worker, 
 
 - All four revised Druid circles have a first text review in the unpublished stack, bringing it to 68 of 88 built-in subclass printings. Moon and Sea have full spell tiers, and Stars keeps the revised star-chart trigger distinct from the original Tasha’s rules. Runtime grants and the source tables are unchanged.
 
-- The first text review covers all four revised Fighter subclasses in the unpublished batch. Eldritch Knight shows complete spell progression; Psi Warrior covers every die tier. Documented the existing War Magic sheet timing discrepancy separately.
+- The first text review covers Champion, Eldritch Knight, and Psi Warrior, with the revised Battle Master review still open. Eldritch Knight shows complete spell progression; Psi Warrior covers every die tier. Documented the existing War Magic sheet timing discrepancy separately.
 
 - The first text review covers all four revised Monk subclasses in the unpublished candidate. Mercy, Shadow and Elements now specify their costs, timing and exceptions. Runtime reminders are separately tracked.
 
 - The first text review covers all four revised Ranger subclasses in the local candidate, including the Fey Wanderer and Gloom Stalker spell tiers and teleport restrictions. The existing Iron Mind proficiency substitution remains a separate sheet behavior gap.
+
+- The combined 2024 Ranger/Rogue text batch completes the first rules-text review of all four subclasses in each class. The 2024 Arcane Trickster spell table, Assassin’s revised opening and poison effects, and Soulknife’s exact die tiers are in the character reference. Shared legacy sheet reminders remain separate.

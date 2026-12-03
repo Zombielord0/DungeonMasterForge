@@ -216,6 +216,24 @@ const { chromium } = require("playwright");
       [11, /Stalker.s Flurry.*2d8 Psychic.*Sudden Strike.*5 feet.*Mass Fear.*every creature within 10 feet.*your next turn starts/s],
       [15, /Shadowy Dodge.*Disadvantage.*After a hit or miss.*30 feet.*no lighting restriction/s],
     ]);
+    await coreReference("2024", "Rogue", "Arcane Trickster", [
+      [3, /Spellcasting.*not Mage Hand.*any Wizard spell school.*Prepared totals.*20: 13.*19–20: 4\/3\/3\/1.*Mage Hand Legerdemain.*Bonus Action.*Sleight of Hand/s],
+      [9, /Magical Ambush.*Invisible.*Disadvantage on that turn/s],
+      [13, /Versatile Trickster.*Trip option.*different creature within 5 feet/s],
+      [17, /Spell Thief.*Intelligence save.*level 1 or higher.*8 hours.*successful theft.*Long Rest/is],
+    ]);
+    await coreReference("2024", "Rogue", "Assassin", [
+      [3, /Assassinate.*Initiative with Advantage.*weapon.s damage type.*already acted.*Assassin.s Tools.*proficiency/s],
+      [9, /Infiltration Expertise.*at least an hour.*Steady Aim no longer sets your Speed to 0/s],
+      [13, /Envenom Weapons.*2d6 Poison damage.*each failed save.*ignoring Resistance/s],
+      [17, /Death Strike.*first-round Sneak Attack hit.*Constitution save.*8.*Dexterity modifier.*Proficiency Bonus.*double/s],
+    ]);
+    await coreReference("2024", "Rogue", "Soulknife", [
+      [3, /Psionic Power.*twelve d12s.*Short Rest.*check succeeds.*Magic action.*1 mile.*first use.*Psychic Blades.*Opportunity Attack.*60\/120 feet.*Vex.*other hand is free/s],
+      [9, /Soul Blades.*only if the attack hits.*Bonus Action.*vacant space.*10 times/s],
+      [13, /Psychic Veil.*Magic action.*1 hour.*damage a creature or make it save.*one Psionic Energy Die/s],
+      [17, /Rend Mind.*Wisdom save.*Proficiency Bonus.*Stunned.*end of any of its turns.*three Psionic Energy Dice/s],
+    ]);
     await coreReference("2014", "Fighter", "Champion", [
       [1, /Fighting Style.*Archery.*Protection.*while holding a shield/],
       [7, /Remarkable Athlete.*rounded up.*running long jump/],

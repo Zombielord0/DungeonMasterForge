@@ -224,7 +224,7 @@ Audit base-class rows that still fall back to short, generic text; prioritize Cl
 - Source: licensed 2024 Player’s Handbook entries for [Eldritch Knight](https://roll20.net/compendium/dnd5e/Subclasses:Eldritch%20Knight?expansion=32231) and [Psi Warrior](https://roll20.net/compendium/dnd5e/Subclasses:Psi%20Warrior?expansion=32231). The 2014 Eldritch Knight and original Tasha’s Psi Warrior remain distinct.
 - Eldritch Knight lists every level’s preparation and slot progression, clarifies independent changes on level-up, and distinguishes replacing attacks from taking a Bonus Action. Psi Warrior states which die pool pays for powers and when costs, triggers and recharge apply. Nothing changes the actual sheet or its resources.
 - Existing sheet reminders for War Magic and Improved War Magic still give the shared legacy Bonus Action timing. Track this discrepancy separately rather than certifying runtime from a text review.
-- All four revised Fighter subclasses now have a first text review. Unpublished candidate: 70 of 88 built-in subclass rows (30 of 48 revised), 50 of 233 raw supplemental rows.
+- Three revised Fighter subclasses now have a first text review; Battle Master remains open. Unpublished candidate: 70 of 88 built-in subclass rows (30 of 48 revised), 50 of 233 raw supplemental rows.
 
 ## Thirty-first batch: remaining 2024 Monk subclasses
 
@@ -239,3 +239,10 @@ Audit base-class rows that still fall back to short, generic text; prioritize Cl
 - Fey Wanderer covers per-target weapon hits, all five spell tiers, the two visible targets for Beguiling Twist, and separate component, slot and Concentration rules for Summon Fey. Gloom Stalker covers opening speed, Dreadful Strike uses, both Stalker’s Flurry options, and Shadowy Dodge’s actual destination rule.
 - Existing revised spell grants already match the printed spell tiers. The revised Gloom Stalker’s sheet still grants Wisdom proficiency unconditionally rather than modeling Iron Mind’s substitution when already proficient; track this separately. No runtime changes in this text pass.
 - All four revised Ranger subclasses have a first text review. Candidate coverage is 75/88 built-in subclass rows (35/48 revised), plus 50/233 supplemental rows already reviewed in their own right.
+
+## Thirty-third batch: remaining 2024 Rogue subclasses
+
+- Source: licensed 2024 Player’s Handbook entries for [Arcane Trickster](https://roll20.net/compendium/dnd5e/Subclasses:Arcane%20Trickster?expansion=32231), [Assassin](https://roll20.net/compendium/dnd5e/Subclasses:Assassin?expansion=32231), and [Soulknife](https://roll20.net/compendium/dnd5e/Subclasses:Soulknife?expansion=32231). This leaves the 2014 Arcane Trickster and Assassin and original Tasha’s Soulknife untouched.
+- Arcane Trickster lists every prepared-spell and slot tier and clarifies Trip, the same-turn spell save, and the difference between negating a spell and actually stealing it. Assassin preserves the extra opening damage, moving after Steady Aim, recurring Poison saves, and exact Death Strike DC. Soulknife lists every die tier, the recovery schedule, blade mastery and range, plus the cost, timing, and endings of its powers.
+- Text pass only. Existing shared Magical Ambush and Versatile Trickster action reminders still reflect the legacy printing, and the one-use Spell Thief reminder does not distinguish a successful theft. Do not treat the descriptions as a fix for the sheet automation.
+- All four 2024 Rogue subclasses have a first text review. Combined Ranger/Rogue candidate coverage: 78 of 88 built-in subclasses (38 of 48 revised) and 50 of 233 raw supplemental rows.
