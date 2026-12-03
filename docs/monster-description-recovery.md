@@ -54,6 +54,14 @@ The five exact private stat-block candidates were identified in the readiness le
 
 All five still need explicit rules distribution clearance and runtime evidence before promotion. Audit flags point to sections to check; they are not themselves a finding that every rule in those sections is absent.
 
+## Seventh batch: fey, giants, dragons and monstrosities
+
+Original descriptions cover the remaining **111 SRD rows** in these four creature types: 50 legacy and 61 revised. This includes 21 fey, 20 giants, eight dragons and 62 monstrosities. All non-humanoid entries in the two canonical SRD buckets now have descriptions, with their source, edition, stat blocks and playability unchanged. **588 of 656 SRD rows** and **605 of 4,497 total stat-block rows** now have descriptions. The 68 remaining SRD entries are all humanoids.
+
+## Eighth batch: SRD humanoids
+
+Original descriptions cover the final **68 canonical SRD humanoids**: 42 legacy and 26 revised. Now **all 656 canonical SRD stat-block rows** emitted by the app have original descriptions, with 2014 and revised identities and mechanics kept separate. Total catalog description coverage is **673 of 4,497**. This closes the canonical SRD description queue only. Mechanical certification and supplemental or separately indexed book printings remain separate scopes.
+
 ## Verification
 
 Before publishing batches five and six together, [Checks 47007601157](https://github.com/Zombielord0/DungeonMasterForge/actions/runs/47007601157) completed 55 of 56 suites on the current class-work parent. The sole remaining failure expected older wording for the revised Ranger's Foe Slayer. The test now verifies the same level-20 row and the full d10-instead-of-d6 Hunter’s Mark rule against the new wording. No class description or class rule was edited. The token test passed on retry in that run.
