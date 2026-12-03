@@ -7687,57 +7687,57 @@
     "ed": "2014",
     "book": true,
     "src": "tce",
-    "desc": "2014 Fighter subclass from Tasha’s Cauldron of Everything, p. 42.",
+    "desc": "A Psi Warrior trains their mind alongside their blade. In the original Tasha’s printing, their energy dice reinforce a strike, deflect harm, or move a creature or object. Their bonus action can recover a die between short or long rests.",
     "features": [
       {
         "l": 3,
         "n": "Protective Field",
-        "d": "Use a psionic die to reduce damage to yourself or a nearby creature."
+        "d": "When you or another creature you can see within 30 feet takes damage, react and expend one Psionic Energy die. Reduce the damage by the roll plus your Intelligence modifier, with at least 1 point of reduction."
       },
       {
         "l": 3,
         "n": "Psionic Strike",
-        "d": "Spend a die to deal extra force damage after a qualifying weapon hit."
+        "d": "Once on each of your own turns, immediately after you hit and deal weapon damage to a target within 30 feet, spend a Psionic Energy die. Add Force damage equal to its roll plus your Intelligence modifier."
       },
       {
         "l": 3,
         "n": "Telekinetic Movement",
-        "d": "Move a loose object or willing creature telekinetically, with the first use free each rest."
+        "d": "As an action, pick a visible loose object of Large size or smaller or another willing visible creature within 30 feet. Move it up to 30 feet horizontally, vertically or both into a vacant space you can see. Move a Tiny object to or from your hand instead if you like. Use the action again after a short or long rest, or spend a Psionic Energy die to use it again early."
       },
       {
         "l": 3,
         "n": "Psionic Power",
-        "d": "Gain psionic dice that scale with level and return on a long rest."
+        "d": "Your pool contains twice your proficiency bonus in Psionic Energy dice. They start at d6 and become d8 at Fighter 5, d10 at Fighter 11, and d12 at Fighter 17. You need a die left to use a power that calls for one. A long rest restores the whole pool. As a bonus action, you can restore one spent die once per short or long rest."
       },
       {
         "l": 7,
         "n": "Psi-Powered Leap",
-        "d": "Gain a flying speed of twice your walking speed for the turn."
+        "d": "Use a bonus action to gain a flying speed equal to double your walking speed until the end of this turn. You can leap this way again after a short or long rest, or by expending a Psionic Energy die."
       },
       {
         "l": 7,
         "n": "Telekinetic Thrust",
-        "d": "A creature hit by Psionic Strike can be pushed or knocked prone on a failed save."
+        "d": "When Psionic Strike damages a target, you may force a Strength save with DC 8 + proficiency bonus + Intelligence modifier. If it fails, choose to knock the target prone or move it up to 10 feet horizontally in any direction."
       },
       {
         "l": 7,
         "n": "Telekinetic Adept",
-        "d": "Gain Psi-Powered Leap and Telekinetic Thrust."
+        "d": "You gain Psi-Powered Leap for short bursts of flight and Telekinetic Thrust as a rider on Psionic Strike. See the two abilities below or above at this level."
       },
       {
         "l": 10,
         "n": "Guarded Mind",
-        "d": "Resist psychic damage and spend a die to end charm or fear on yourself."
+        "d": "You gain resistance to Psychic damage. If your turn begins while you are charmed or frightened, spend one Psionic Energy die to end every effect imposing either condition on you."
       },
       {
         "l": 15,
         "n": "Bulwark of Force",
-        "d": "Give chosen creatures half cover for up to one minute."
+        "d": "As a bonus action, give half cover to visible creatures within 30 feet, including yourself if chosen. The number of targets is your Intelligence modifier, minimum one. Cover lasts 1 minute or until you become incapacitated. Use it again after a long rest or spend a Psionic Energy die to reuse it."
       },
       {
         "l": 18,
         "n": "Telekinetic Master",
-        "d": "Cast Telekinesis with Intelligence and make a weapon attack as a bonus action while concentrating on it."
+        "d": "Cast Telekinesis with Intelligence and no components. On each of your turns while you concentrate on it, including the casting turn, you may make one weapon attack as a bonus action. Use this casting again after a long rest or by spending a Psionic Energy die."
       }
     ],
     "page": 42,
@@ -7757,12 +7757,12 @@
     "ed": "2014",
     "book": true,
     "src": "tce",
-    "desc": "2014 Fighter subclass from Tasha’s Cauldron of Everything, p. 44.",
+    "desc": "A Rune Knight learns giant magic as a craft: carve runes into equipment, carry their everyday benefits, and invoke them at a decisive moment. Giant’s Might changes their size and striking power as the character grows.",
     "features": [
       {
         "l": 3,
         "n": "Bonus Proficiencies",
-        "d": "Gain smith’s tools proficiency and learn Giant."
+        "d": "Gain proficiency with smith’s tools and learn to speak, read, and write Giant."
       },
       {
         "l": 3,
@@ -7772,7 +7772,7 @@
       {
         "l": 3,
         "n": "Rune Carver",
-        "d": "Learn two runes. On gaining a Fighter level, you can replace one known rune with another you qualify for. When you finish a long rest, inscribe each known rune on a different object you can wear or hold, such as a weapon, armor, shield, or jewelry. Inscriptions last until the next long rest. The wearer or carrier of their own inscriptions gains the listed benefits. Each rune can be invoked once per short or long rest. Rune Magic save DC is 8 + proficiency bonus + Constitution modifier.\n\nCloud: Advantage on Sleight of Hand and Deception. As a reaction to a hit on you or a visible creature within 30 feet, redirect the attack to a different creature within 30 feet of you, excluding the attacker. Keep the attack roll and ignore its original range for the transfer.\n\nFire: Double your proficiency bonus for ability checks using a tool you are proficient with. On a weapon hit, deal an extra 2d6 fire. A failed Strength save restrains the target for up to 1 minute. The shackles deal 2d6 fire at the start of each of the target's turns. The target repeats the save at the end of each of its turns and escapes on a success.\n\nFrost: Advantage on Animal Handling and Intimidation. As a bonus action, gain +2 to Strength and Constitution checks and saves for 10 minutes.\n\nStone: Advantage on Insight and darkvision to 120 feet. As a reaction when a visible creature ends its turn within 30 feet, force a Wisdom save. On a failure it is charmed by you, incapacitated, and has Speed 0 for 1 minute. It can save again at the end of each of its turns to end the effect.\n\nHill (Fighter 7): Poison resistance and advantage on saves against being poisoned. Invoke as a bonus action for 1 minute of bludgeoning, piercing, and slashing resistance.\n\nStorm (Fighter 7): Advantage on Arcana and immunity to surprise while you are not incapacitated. Invoke as a bonus action for a prophetic state lasting up to 1 minute or until incapacitated. During that state, use your reaction when you or another creature you can see within 60 feet makes an attack, save, or check to give the roll advantage or disadvantage."
+        "d": "Learn two runes at Fighter 3, three at 7, four at 10, and five at 15. On gaining a Fighter level, you can replace one known rune with another you qualify for. When you finish a long rest, inscribe each known rune on a different object you can wear or hold, such as a weapon, armor, shield, or jewelry. One of your runes can be on an object at a time. Inscriptions last until the next long rest. The wearer or carrier of their own inscriptions gains the listed benefits. Each rune can be invoked once per short or long rest. Rune Magic save DC is 8 + proficiency bonus + Constitution modifier.\n\nCloud: Advantage on Sleight of Hand and Deception. As a reaction to a hit on you or a visible creature within 30 feet, redirect the attack to a different creature within 30 feet of you, excluding the attacker. Keep the attack roll and ignore its original range for the transfer.\n\nFire: Double your proficiency bonus for ability checks using a tool you are proficient with. On a weapon hit, deal an extra 2d6 fire. A failed Strength save restrains the target for up to 1 minute. The shackles deal 2d6 fire at the start of each of the target's turns. The target repeats the save at the end of each of its turns and escapes on a success.\n\nFrost: Advantage on Animal Handling and Intimidation. As a bonus action, gain +2 to Strength and Constitution checks and saves for 10 minutes.\n\nStone: Advantage on Insight and darkvision to 120 feet. As a reaction when a visible creature ends its turn within 30 feet, force a Wisdom save. On a failure it is charmed by you, incapacitated, and has Speed 0 for 1 minute. It can save again at the end of each of its turns to end the effect.\n\nHill (Fighter 7): Poison resistance and advantage on saves against being poisoned. Invoke as a bonus action for 1 minute of bludgeoning, piercing, and slashing resistance.\n\nStorm (Fighter 7): Advantage on Arcana and immunity to surprise while you are not incapacitated. Invoke as a bonus action for a prophetic state lasting up to 1 minute or until incapacitated. During that state, use your reaction when you or another creature you can see within 60 feet makes an attack, save, or check to give the roll advantage or disadvantage."
       },
       {
         "l": 7,

@@ -274,3 +274,9 @@ Audit base-class rows that still fall back to short, generic text; prioritize Cl
 - Expanded each Savant spellbook choice, ward timing and Resistance ordering, Portent’s timing and dice retention, and Illusory Self and Reality limits. The revised Third Eye has three choices, not the earlier Ethereal Sight choice.
 - Text only: existing spell grant tables and runtime are unchanged. Check the Abjurer’s and Illusionist’s always-prepared spells and the Wizard chooser in a separate mechanics review; the reference describes their printed behavior without claiming that it is automated.
 - This completes the first text review of all 88 built-in subclass printings, including 48 revised printings, alongside all 24 standard base class entries. At this candidate, only 50/233 additional raw supplemental subclass rows have a first text review.
+
+## Thirty-eighth batch: Tasha’s Fighter subclasses
+
+- Reviewed the original Psi Warrior and Rune Knight against Tasha’s Cauldron of Everything, printed pp. 42–46. This is distinct from the revised 2024 Psi Warrior’s recovery, scaling and other feature rules.
+- Psi Warrior now describes its original bonus-action recovery, dice progression, distances and costs, differences between the short- and long-rest features, and Telekinesis’s turn rules. Rune Knight retains its complete six-rune rules and now explicitly displays rune totals at every milestone and the one-rune-per-object limit.
+- Added source-specific compendium preview coverage. No runtime, printed IDs or order, choice data, spell grants or other printings are changed. This text review adds two Tasha’s rows (16/30); candidate supplemental first pass is 52/233.

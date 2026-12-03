@@ -135,6 +135,8 @@ for(const id of [...Object.keys(phbReviewed),...needsSource]){
   if(!builtin.some(row=>row.id===id))throw Error(`Stale printing key: ${id}`);
 }
 const supplementalReviewed={
+  "reference-tce-fighter-psi-warrior":{source:"tce",ed:"2014",pages:"42–44",previewTest:"explicit"},
+  "reference-tce-fighter-rune-knight":{source:"tce",ed:"2014",pages:"44–46",previewTest:"explicit"},
   "reference-tce-druid-circle-of-spores":{source:"tce",ed:"2014",pages:"36–38",externalTables:["Zombie stat block"],previewTest:"explicit"},
   "reference-tce-druid-circle-of-stars":{source:"tce",ed:"2014",pages:"38–39",externalTables:["Star Map appearance table"],previewTest:"explicit"},
   "reference-tce-druid-circle-of-wildfire":{source:"tce",ed:"2014",pages:"39–40",externalTables:["Wildfire Spirit stat block"],previewTest:"explicit"},

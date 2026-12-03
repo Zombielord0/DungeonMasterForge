@@ -4535,6 +4535,25 @@ const { chromium } = require("playwright");
     assert.match(tashasClerics.details[0],/Tasha.*Emboldening Bond.*10 minutes.*once per turn.*Balm of Peace.*2d6/s);
     assert.match(tashasClerics.details[1],/Tasha.*Eyes of Night.*300 feet.*Twilight Sanctuary.*30-foot-radius.*incapacitated.*ends its turn.*charmed or frightened.*half cover/s);
 
+    const tceFighters=await page.evaluate(async()=>{
+      const rows=[];
+      for(const [name,id] of [["Psi Warrior","reference-tce-fighter-psi-warrior"],["Rune Knight","reference-tce-fighter-rune-knight"]]){
+        const row=subclassEntry("2014","Fighter",name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===name&&r.group==="Fighter"&&r.source.includes("Tasha"));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        rows.push({id:row?.id,src:row?.src,text,features:Object.fromEntries((row?.features||[]).map(x=>[x.n,x.d]))});
+      }
+      return rows;
+    });
+    assert.deepEqual(tceFighters.map(x=>[x.id,x.src]),[["reference-tce-fighter-psi-warrior","tce"],["reference-tce-fighter-rune-knight","tce"]]);
+    assert.match(tceFighters[0].features["Psionic Power"],/twice your proficiency bonus.*Fighter 17.*bonus action.*short or long rest/s);
+    assert.match(tceFighters[0].features["Telekinetic Movement"],/visible loose object.*another willing visible creature within 30 feet.*vacant space.*Tiny object.*short or long rest/s);
+    assert.match(tceFighters[0].features["Telekinetic Master"],/no components.*concentrate.*casting turn.*long rest/s);
+    assert.match(tceFighters[0].text,/Tasha.*Protective Field.*at least 1 point.*Telekinetic Master/s);
+    assert.match(tceFighters[1].features["Rune Carver"],/two runes at Fighter 3.*five at 15.*One of your runes.*Cloud:.*Fire:.*Frost:.*Stone:.*Hill.*Storm/s);
+    assert.match(tceFighters[1].text,/Tasha.*Giant.s Might.*Runic Shield.*Master of Runes.*Runic Juggernaut/s);
+
     const tceDruids=await page.evaluate(async()=>{
       const names=["Circle of Spores","Circle of Stars","Circle of Wildfire"];
       const keys=["spores","stars","wildfire"];

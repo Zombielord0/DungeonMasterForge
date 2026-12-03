@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-03-tashas-fighter-subclasses", date:"2026-12-03", title:"Original Tasha’s Fighter rules", go:"roster", items:[
+    "The original Psi Warrior explains its die pool and recovery, and Rune Knight lists its original rune progression and conditions."
+  ]},
   { id:"2026-12-03-revised-wizard-subclasses", date:"2026-12-03", title:"Fuller 2024 Wizard school rules", go:"roster", items:[
     "Abjurer explains how the ward absorbs damage and recharges, Diviner clarifies Portent and the Third Eye, and Illusionist spells out what its illusions can do."
   ]},

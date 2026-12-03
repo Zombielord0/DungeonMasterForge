@@ -224,3 +224,5 @@ Existing hourly DMForge regression monitoring/autofix is a coordinating worker, 
 - The 2024 Warlock patron review covers the complete spell tiers and action, trigger and target rules for Archfey, Celestial and Great Old One. Existing runtime behavior and legacy printings remain unchanged.
 
 - The revised Wizard text batch completes the first rules-text review of all 88 built-in subclass printings. Keep the remaining supplemental rows and runtime audits open.
+
+- Original Tasha’s Fighter text review: Psi Warrior and Rune Knight are distinct from the revised printing and now have exact source-specific character-reference checks.
