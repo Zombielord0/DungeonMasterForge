@@ -137,6 +137,7 @@ function showSignIn(mode = "in", note = "") {
     <div class="gate-links">
       <button class="linkish" type="button" data-g="${up ? "in" : "up"}">${up ? "I already have an account" : "New here? Create an account"}</button>
       ${up ? "" : `<button class="linkish" type="button" data-g="forgot">Forgot password?</button>`}
+      ${typeof appleInstallAvailable !== "undefined" && appleInstallAvailable ? `<button class="linkish" type="button" data-g="install" aria-haspopup="dialog">Install app</button>` : ""}
     </div>
     <div class="gate-foot"><button class="linkish" type="button" data-g="offline">Use without an account</button>
       <small class="muted">DM tools only, saved in this browser. Players need an account.</small></div>`);
@@ -157,6 +158,7 @@ function showSignIn(mode = "in", note = "") {
     const k = e.target.closest("[data-g]"); if (!k) return;
     if (k.dataset.g === "offline") goOffline();
     else if (k.dataset.g === "forgot") showForgot();
+    else if (k.dataset.g === "install") showAppleInstallHelp();
     else showSignIn(k.dataset.g);
   };
 }

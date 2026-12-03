@@ -796,6 +796,17 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
   <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" type="button" id="impCampCancel" style="flex:0 0 auto">Cancel</button><button class="btn primary" type="button" id="impCampGo" style="flex:0 0 auto">Import</button></div>
 </div></div>
 <div id="modal" role="dialog" aria-modal="true"><div class="box"><h3 id="modalTitle">Are you sure?</h3><p id="modalMsg"></p><div class="row" style="justify-content:flex-end"><button class="btn" id="modalNo" style="flex:0">Cancel</button><button class="btn danger" id="modalYes" style="flex:0">Confirm</button></div></div></div>
+<dialog class="card" id="installHelp" aria-labelledby="installHelpTitle">
+  <h3 id="installHelpTitle">Install the Forge</h3>
+  <ol>
+    <li>Open the Forge in Safari.</li>
+    <li>Tap <b>Share</b>. If it’s inside Safari’s menu, open the menu first.</li>
+    <li>Scroll down and choose <b>Add to Home Screen</b>.</li>
+    <li>Turn on <b>Open as Web App</b> if shown, then tap <b>Add</b>.</li>
+  </ol>
+  <p class="hint">If Add to Home Screen is missing, scroll to <b>Edit Actions</b> to add it.</p>
+  <form method="dialog"><button class="btn" type="submit" autofocus>Done</button></form>
+</dialog>
 <div id="toast"></div>
 
 <!-- The built-in spells, monsters and items, then the app. npm run build writes these into public/assets/ with a fingerprint in each name. -->

@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-12-03-iphone-install", date: "2026-12-03", title: "Install the Forge on iPhone and iPad", items: [
+    "Tap Install app on the sign-in screen or toolbar for steps to add the Forge to your Home Screen."
+  ] },
   { id:"2026-12-03-revised-sorcerer-subclasses", date:"2026-12-03", title:"Fuller 2024 Sorcerer subclass references", go:"roster", items:[
     "See the Aberrant and Clockwork spell lists, clearer point costs and limits, and the full 2024 Wild Magic Surge outcomes in the character reference."
   ]},
@@ -1064,10 +1067,39 @@ if (/^[0-9a-f]{10}$/.test(runningForgeBuild) && /^https?:$/.test(location.protoc
   setInterval(checkForgeUpdate, 30 * 60 * 1000);
 }
 
+const installButton = $("#installBtn");
+const appleInstallAvailable = window.isSecureContext && /^https?:$/.test(location.protocol)
+  && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1))
+  && !navigator.standalone && !matchMedia("(display-mode: standalone)").matches;
+
+function showAppleInstallHelp() { $("#installHelp").showModal(); }
+
+installButton.hidden = !appleInstallAvailable;
+if (appleInstallAvailable) installButton.setAttribute("aria-haspopup", "dialog");
 let installEv = null;
-window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEv = e; const b = document.getElementById("installBtn"); if (b) b.hidden = false; });
-window.addEventListener("appinstalled", () => { installEv = null; const b = document.getElementById("installBtn"); if (b) b.hidden = true; toast("The Forge is installed. Open it from your home screen or apps list."); });
-document.getElementById("installBtn").addEventListener("click", async () => {
-  if (!installEv) return; installEv.prompt(); const r = await installEv.userChoice.catch(() => null); installEv = null;
-  if (!r || r.outcome !== "accepted") document.getElementById("installBtn").hidden = true;
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  installEv = e;
+  installButton.hidden = false;
+});
+window.addEventListener("appinstalled", () => {
+  installEv = null;
+  installButton.hidden = true;
+  toast("The Forge is installed. Open it from your home screen or apps list.");
+});
+installButton.addEventListener("click", async () => {
+  if (!installEv) {
+    if (appleInstallAvailable) showAppleInstallHelp();
+    return;
+  }
+  const promptEvent = installEv;
+  installEv = null;
+  installButton.disabled = true;
+  try {
+    await promptEvent.prompt();
+    await promptEvent.userChoice;
+  } catch {} finally {
+    installButton.disabled = false;
+    installButton.hidden = !installEv && !appleInstallAvailable;
+  }
 });

@@ -27,6 +27,22 @@ const server = http.createServer(async (req, res) => {
     page.on("pageerror", e => errors.push(e.message));
     await page.goto("http://localhost:" + server.address().port + "/#roster");
     await page.waitForFunction(() => typeof renderRosterMain === "function");
+    const install = page.locator("#installBtn");
+    const installHelp = page.getByRole("dialog", { name: "Install the Forge" });
+    assert.equal(await install.isVisible(), true, "the compact iPhone toolbar offers installation without a browser prompt");
+    await install.tap();
+    assert.equal(await installHelp.isVisible(), true);
+    assert.match(await installHelp.innerText(), /Share[\s\S]*Add to Home Screen[\s\S]*Open as Web App/);
+    await installHelp.getByRole("button", { name: "Done" }).tap();
+    assert.equal(await installHelp.isVisible(), false);
+    assert.equal(await install.evaluate(el => el === document.activeElement), true);
+    const installed = await context.newPage();
+    await installed.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
+    await installed.goto(page.url());
+    await installed.waitForFunction(() => typeof renderRosterMain === "function");
+    assert.equal(await installed.locator("#installBtn").isVisible(), false, "an installed iPhone launch hides the help button");
+    await installed.close();
+    console.log("PASS iPhone installation steps in the compact toolbar and suppression in standalone mode");
     assert.equal(await page.locator("#impCharBtn").isVisible(), true, "first-time character tools are available");
     const fixture = await fs.readFile(path.join(__dirname, "fixtures/companion-zook.json"), "utf8");
     await page.evaluate(text => {
