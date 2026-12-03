@@ -216,3 +216,5 @@ Existing hourly DMForge regression monitoring/autofix is a coordinating worker, 
 - The first text review covers all four revised Ranger subclasses in the local candidate, including the Fey Wanderer and Gloom Stalker spell tiers and teleport restrictions. The existing Iron Mind proficiency substitution remains a separate sheet behavior gap.
 
 - The combined 2024 Ranger/Rogue text batch completes the first rules-text review of all four subclasses in each class. The 2024 Arcane Trickster spell table, Assassin’s revised opening and poison effects, and Soulknife’s exact die tiers are in the character reference. Shared legacy sheet reminders remain separate.
+
+- The 2024 Battle Master follow-up covers all 20 printed maneuvers in the character reference. Existing saved maneuver choices and the shared chooser are unchanged.

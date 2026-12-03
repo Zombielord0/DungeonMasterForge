@@ -246,3 +246,10 @@ Audit base-class rows that still fall back to short, generic text; prioritize Cl
 - Arcane Trickster lists every prepared-spell and slot tier and clarifies Trip, the same-turn spell save, and the difference between negating a spell and actually stealing it. Assassin preserves the extra opening damage, moving after Steady Aim, recurring Poison saves, and exact Death Strike DC. Soulknife lists every die tier, the recovery schedule, blade mastery and range, plus the cost, timing, and endings of its powers.
 - Text pass only. Existing shared Magical Ambush and Versatile Trickster action reminders still reflect the legacy printing, and the one-use Spell Thief reminder does not distinguish a successful theft. Do not treat the descriptions as a fix for the sheet automation.
 - All four 2024 Rogue subclasses have a first text review. Combined Ranger/Rogue candidate coverage: 78 of 88 built-in subclasses (38 of 48 revised) and 50 of 233 raw supplemental rows.
+
+## Thirty-fourth batch: 2024 Battle Master
+
+- Source: licensed 2024 Player’s Handbook [Battle Master](https://roll20.net/compendium/dnd5e/Subclasses:Battle%20Master?expansion=32231). The existing 2014 Battle Master review remains distinct.
+- The character reference now describes all 20 printed maneuvers and every die count and size. Level 18 explains the official Ultimate Combat Superiority name without renaming the saved internal label. The text distinguishes the revised Evasive Footwork, Lunging Attack, Rally, and Relentless from older behavior.
+- This does not change the sheet’s shared maneuver chooser. Its Evasive Footwork reminder still describes the legacy trigger and the selectable Grappling Strike is not one of the 20 printed revised options. Note these separately from text and preserve existing choices.
+- This completes the first text review of all four revised Fighters. Candidate coverage: 79/88 built-in subclasses (39/48 revised) and 50/233 raw supplemental.

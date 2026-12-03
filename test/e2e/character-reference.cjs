@@ -234,6 +234,13 @@ const { chromium } = require("playwright");
       [13, /Psychic Veil.*Magic action.*1 hour.*damage a creature or make it save.*one Psionic Energy Die/s],
       [17, /Rend Mind.*Wisdom save.*Proficiency Bonus.*Stunned.*end of any of its turns.*three Psionic Energy Dice/s],
     ]);
+    await coreReference("2024", "Fighter", "Battle Master", [
+      [3, /Combat Superiority.*four d8.*fifth at level 7.*sixth at level 15.*Commander.s Strike.*Unarmed Strike.*Evasive Footwork.*Bonus Action to Disengage.*Lunging Attack.*Dash.*Pushing Attack.*Rally.*half your Fighter level.*Sweeping Attack.*original attack roll.*Tactical Assessment.*Trip Attack.*Student of War/s],
+      [7, /Know Your Enemy.*Bonus Action.*30 feet.*Immunities, Resistances, and Vulnerabilities.*Long Rest.*one Superiority Die/s],
+      [10, /Improved Combat Superiority.*d10s/s],
+      [15, /Relentless.*Once per turn.*d8/s],
+      [18, /Ultimate Combat Superiority.*d12s.*Relentless.*d8/s],
+    ]);
     await coreReference("2014", "Fighter", "Champion", [
       [1, /Fighting Style.*Archery.*Protection.*while holding a shield/],
       [7, /Remarkable Athlete.*rounded up.*running long jump/],
