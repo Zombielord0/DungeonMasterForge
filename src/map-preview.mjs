@@ -9,7 +9,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 function surfaceTexture(canvas, renderer) {
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
-  texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+  texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   return texture;
 }
 
@@ -147,11 +147,11 @@ function atlasWater(scene, { width, depth }) {
       void main() {
         float bend = sin(surface.x * .49 + surface.y * .26 + time * .34) * 1.4;
         bend += sin(surface.y * .86 - surface.x * .21 - time * .28) * .65;
-        float wind = sin(dot(surface, vec2(.55, 2.45)) + bend - time * 1.12);
-        float crossWave = sin(dot(surface, vec2(-.78, 1.2)) + time * .67);
-        float glint = smoothstep(.52, .98, wind) * (.22 + .78 * smoothstep(-.35, .8, crossWave));
-        vec3 water = mix(vec3(.025, .13, .20), vec3(.16, .32, .40), glint * .51);
-        gl_FragColor = vec4(water, .34 + .13 * glint);
+        float wind = sin(dot(surface, vec2(.29, 1.75)) + bend - time * .75);
+        float crossWave = sin(dot(surface, vec2(-.54, .8)) + time * .48);
+        float ripple = .5 + .5 * (.72 * wind + .28 * crossWave);
+        vec3 water = mix(vec3(.045, .105, .12), vec3(.065, .145, .155), ripple);
+        gl_FragColor = vec4(water, .19 + .04 * ripple);
         #include <colorspace_fragment>
       }`,
   });
@@ -212,7 +212,6 @@ function releaseScene(scene) {
 
 export function mountMapPreview(canvas, makeScene, onUnavailable) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "low-power" });
-  renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
   const scene = new Scene();
   scene.background = new Color("#111823");
   let source, animate;
@@ -273,6 +272,8 @@ export function mountMapPreview(canvas, makeScene, onUnavailable) {
     camera.top = span;
     camera.bottom = -span;
     camera.updateProjectionMatrix();
+    const pixelRatio = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(1_500_000 / (w * h)));
+    if (renderer.getPixelRatio() !== pixelRatio) renderer.setPixelRatio(pixelRatio);
     renderer.setSize(w, h, false);
     schedule();
   };
