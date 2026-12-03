@@ -171,6 +171,26 @@ const { chromium } = require("playwright");
       [15, /Superior Hunter's Defense.*Reaction.*Resistance/],
       [18, /Feral Senses.*Blindsight/]
     ]);
+    await coreReference("2014", "Paladin", "Oath of the Ancients", [
+      [3, /Oath Spells.*Moonbeam.*Tree Stride.*Nature's Wrath.*its turns.*Turn the Faithless.*true form/s],
+      [7, /Aura of Warding.*damage from spells/],
+      [20, /Elder Champion.*start of each of your turns.*casting time of one action.*within 10 feet/]
+    ]);
+    await coreReference("2014", "Paladin", "Oath of Vengeance", [
+      [3, /Oath Spells.*Dimension Door.*Abjure Enemy.*speed is halved.*Vow of Enmity.*falls unconscious/s],
+      [7, /Relentless Avenger.*same reaction/],
+      [20, /Avenging Angel.*first time each enemy.*takes damage/]
+    ]);
+    await coreReference("2014", "Ranger", "Beast Master", [
+      [3, /Ranger's Companion.*Medium size.*four times your Ranger level.*give no command it Dodges.*8 hours/s],
+      [7, /Exceptional Training.*does not attack.*bonus action.*Dash, Disengage, or Help/],
+      [11, /Bestial Fury.*two attacks or use its own Multiattack/],
+      [15, /Share Spells.*within 30 feet/]
+    ]);
+    await coreReference("2024", "Ranger", "Beast Master", [
+      [3, /Primal Companion.*beast of the land, sea or sky/],
+      [11, /Bestial Fury.*Hunter's Mark/]
+    ]);
     await page.evaluate(() => openProgression("2024", "class", "Fighter", "", document.querySelector("#pcClass")));
     assert.equal(await rows.count(), 20);
     assert.match(await rows.nth(1).textContent(), /Tactical Mind/);

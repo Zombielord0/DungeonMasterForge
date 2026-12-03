@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-03-legacy-oaths-and-beast-master", date:"2026-12-03", title:"More detail for 2014 Paladin oaths and Beast Master", go:"roster", items:[
+    "The 2014 Ancients and Vengeance previews show every oath spell tier and the full timing of their Channel Divinity options. Beast Master now explains how to command your companion, what it does on its own, and when it can use Multiattack."
+  ]},
   { id:"2026-12-03-paladin-ranger-rules", date:"2026-12-03", title:"More rules for Paladins and Rangers", go:"roster", items:[
     "Compare Channel Divinity and Ranger spellcasting between editions. The original Oath of Devotion includes all its oath spell tiers, and the original Hunter lists every feature choice with its rules."
   ]},

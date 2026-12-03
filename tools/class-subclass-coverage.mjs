@@ -1,0 +1,96 @@
+/**
+ * Snapshot tracked printings (not the live picker, which de-duplicates names).
+ * Run: node tools/class-subclass-coverage.mjs [--json]
+ */
+import {readFileSync} from "node:fs";
+import {runInNewContext} from "node:vm";
+
+const read=(path)=>readFileSync(new URL(path,import.meta.url),"utf8");
+const js=read("../src/app/07a-classes.js");
+const rules=read("../src/app/07e-class-progression-rules.js");
+// These three constants contain only catalog data; do not run the frontend module.
+function literal(source,name){
+  const marker=`const ${name} = `;
+  const start=source.indexOf(marker);
+  if(start<0)throw Error(`Missing ${name}`);
+  const end=source.indexOf("\n};",start);
+  if(end<0)throw Error(`Unterminated ${name}`);
+  return runInNewContext(`(${source.slice(start+marker.length,end+2)})`,Object.create(null),{timeout:1000});
+}
+const subclasses=literal(js,"SUBCLASSES");
+const feats=literal(js,"SUB_FEATS");
+const coreRules=literal(rules,"CLASS_PROGRESSION_RULES");
+const overviews=read("../src/app/07e-class-overviews.js");
+const coreOverviews=literal(overviews,"CORE_CLASS_OVERVIEWS");
+const bookOverviews=literal(overviews,"BOOK_CLASS_OVERVIEWS");
+const srd2014={
+  Barbarian:"Path of the Berserker", Bard:"College of Lore", Cleric:"Life Domain", Druid:"Circle of the Land",
+  Fighter:"Champion", Monk:"Way of the Open Hand", Paladin:"Oath of Devotion", Ranger:"Hunter",
+  Rogue:"Thief", Sorcerer:"Draconic Bloodline", Warlock:"The Fiend", Wizard:"School of Evocation",
+};
+const srd2024={...srd2014, Monk:"Warrior of the Open Hand", Sorcerer:"Draconic Sorcery", Warlock:"Fiend Patron", Wizard:"Evoker"};
+// Update only after checking a printing's textual rules against the identified source.
+const phbReviewed={
+  "2014|Paladin|Oath of the Ancients":{pages:"86–87",previewTest:"explicit"},
+  "2014|Paladin|Oath of Vengeance":{pages:"87–88",previewTest:"explicit"},
+  "2014|Ranger|Beast Master":{pages:"93 + official PHB errata",previewTest:"explicit"},
+};
+// Known gap in the retrieved Markdown. It mentions these printings in the
+// class index but omits their actual feature pages.
+const needsSource=new Set([
+  "2024|Paladin|Oath of the Ancients","2024|Paladin|Oath of Vengeance","2024|Paladin|Oath of Glory","2024|Ranger|Beast Master",
+]);
+const hasText=(v)=>typeof v==="string" && !!v.trim();
+const pointer=(v)=>hasText(v) && /^(?:see|refer to|rules (?:are|can be) found)\b.{0,150}(?:\bp\.?\s*\d|page|sourcebook)/i.test(v.trim());
+function textState(overview,desc){
+  return {
+    overview:!hasText(overview)?"missing":pointer(overview)?"pointer":"present",
+    featureRows:desc.length,
+    featuresWithText:desc.filter(v=>hasText(v)&&!pointer(v)).length,
+    pointerRows:desc.filter(pointer).length,
+  };
+}
+const builtin=[];
+for(const [ed,groups] of Object.entries(subclasses)){
+  const pair=ed==="2014"?srd2014:srd2024;
+  for(const [cls,options] of Object.entries(groups)){
+    if(!pair[cls] || !options.some(([name])=>name===pair[cls]))throw Error(`Missing paired SRD printing: ${ed} ${cls}`);
+    const srd=ed==="2014"?"SRD 5.1":"SRD 5.2.1";
+    builtin.push({id:[ed,"class",cls].join("|"),ed,kind:"class",name:cls,source:srd,
+      text:textState(coreOverviews[cls],Object.values(coreRules[ed]?.[cls]||{})),
+      rulesReview:"first_text_pass",previewTest:"explicit",runtimeVerification:"not_assessed"});
+    for(const [name,overview] of options){
+      const id=[ed,cls,name].join("|");
+      const paired=pair[cls]===name;
+      const phb=phbReviewed[id];
+      builtin.push({id,ed,kind:"subclass",cls,name,source:paired?srd:`Player's Handbook (${ed})`,
+        text:textState(overview,(feats[`${ed}|${name}`]||[]).map(row=>row[2])),
+        rulesReview:paired||phb?"first_text_pass":needsSource.has(id)?"needs_exact_source":"not_reviewed_in_this_pass",
+        ...(phb?{pages:phb.pages}:{}),
+        previewTest:paired||phb||id==="2024|Ranger|Beast Master"?"explicit":"not_tracked",
+        runtimeVerification:"not_assessed"});
+    }
+  }
+}
+for(const id of [...Object.keys(phbReviewed),...needsSource]){
+  if(!builtin.some(row=>row.id===id))throw Error(`Stale printing key: ${id}`);
+}
+const supplemental=JSON.parse(read("../data/extra-options.json"))
+  .filter(x=>x.kind==="class"||x.kind==="subclass")
+  .map(({id,ed,kind,src,cls,name,desc,features,featureSourceReview})=>({
+    id,ed,kind,...(cls?{cls}:{}),name,source:src,
+    text:textState(kind==="class"?(bookOverviews[`${ed}|${src}|${id}`]||desc):desc,(features||[]).map(f=>f.d)),
+    rulesReview:"not_reviewed_in_this_pass",
+    ...(featureSourceReview?{priorSourceReview:featureSourceReview}:{}),
+    previewTest:"not_tracked",runtimeVerification:"not_assessed"
+  }));
+const groupsBy=(rows,key)=>Object.fromEntries(
+  [...new Set(rows.map(key))].sort().map(k=>[k,rows.filter(row=>key(row)===k).length])
+);
+const summary={
+  builtInByEditionAndKind:groupsBy(builtin,x=>`${x.ed} ${x.kind}`),
+  builtInTextReview:groupsBy(builtin,x=>`${x.kind}: ${x.rulesReview}`),
+  rawSupplementalByKind:groupsBy(supplemental,x=>x.kind),
+  rawSupplementalBySource:groupsBy(supplemental,x=>x.source??"unspecified"),
+};
+console.log(JSON.stringify(process.argv.includes("--json")?{summary,builtin,supplemental}:summary,null,2));
