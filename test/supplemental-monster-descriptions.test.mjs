@@ -75,15 +75,16 @@ test("all 408 Tome of Beasts 2023 printings gain source-matched original descrip
   assert.deepEqual(describe(protectedRows),protectedRows);
 });
 
-test("Tome of Beasts 2 descriptions cover ten creature families without changing rules",()=>{
+test("Tome of Beasts 2 descriptions cover all 383 retained shared printings without changing rules",()=>{
   const manifest=JSON.parse(readFileSync(new URL("../data/tome-of-beasts-2-descriptions.json",import.meta.url),"utf8"));
   const output=describe(rows);
   const eligible=rows.filter(r=>r.src==="tob2");
   const changed=output.filter((r,i)=>r.src==="tob2"&&r!==rows[i]);
   assert.equal(eligible.length,383);
-  assert.equal(changed.length,200);
+  assert.equal(changed.length,383);
+  assert.deepEqual(changed.map(r=>r.n).sort(),eligible.map(r=>r.n).sort());
   assert.deepEqual(changed.map(x=>x.n).sort(),Object.keys(manifest).sort());
-  const families={construct:29,dragon:20,plant:19,elemental:13,celestial:13,ooze:12,giant:10,beast:40,humanoid:22,fiend:22};
+  const families={construct:29,dragon:20,plant:19,elemental:13,celestial:13,ooze:12,giant:10,beast:40,humanoid:22,fiend:22,aberration:43,fey:37,undead:47,monstrosity:56};
   for(const [kind,count] of Object.entries(families)) assert.equal(changed.filter(x=>x.type===kind).length,count);
   assert.equal(new Set(changed.map(r=>r.desc)).size,changed.length);
   assert.equal(new Set(changed.map(r=>manifest[r.n][5])).size,changed.length);

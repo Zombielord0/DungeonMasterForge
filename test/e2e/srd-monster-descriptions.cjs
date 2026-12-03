@@ -220,6 +220,20 @@ const server = http.createServer((req,res) => {
         assert.match(printed,/spores are visible/);
         assert.match(printed,/Hypnotic Secretion/);
         assert.match(printed,/Release Spores/);
+        const rest = [
+          ["Huli Jing","greeting in every shape","Curse of Luck"],
+          ["Windy Wailer","unsteady light","Frightful Gale"],
+          ["Chameleon Hydra","mouths the rest of the party","Sticky Tongue"],
+          ["Crystalline Monolith","first intrusion","Mind Spear"]
+        ];
+        for (const [name,line,action] of rest) {
+          await page.fill("#bsQ",line);
+          const entry=page.locator("#bsList .sp-row").filter({has:page.getByText(name,{exact:true})});
+          await entry.locator(".sp-head").click();
+          const details=await entry.locator(".statblock").innerText();
+          assert.ok(details.toLowerCase().includes(line),name+" description "+edition);
+          assert.ok(details.includes(action),name+" action "+edition);
+        }
       }
       await page.goto(url+"#tracker");
       const bossIds=await page.evaluate(()=>{

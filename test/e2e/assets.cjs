@@ -129,10 +129,11 @@ const server = http.createServer((req, res) => {
       /tell when it has heard a lie/.test(actual.find(r=>r.src==="tob-2023"&&r.n==="Suturefly")?.desc||"") &&
       /scroll is a better warning/.test(actual.find(r=>r.src==="tob-2023"&&r.n==="Ink Devil")?.desc||""));
     const tome2 = rs => rs.filter(r=>r.src==="tob2").map(({desc,...r})=>r);
-    check("200 Tome of Beasts 2 descriptions retain all 383 shared printing identities and stat blocks",
+    check("all 383 Tome of Beasts 2 descriptions retain shared printing identities and stat blocks",
       JSON.stringify(tome2(actual))===JSON.stringify(tome2(original)) &&
-      actual.filter(r=>r.src==="tob2"&&r.desc?.trim()).length===200 &&
-      /spores are visible/.test(actual.find(r=>r.src==="tob2"&&r.n==="Ophio Fungus")?.desc||""));
+      actual.filter(r=>r.src==="tob2"&&r.desc?.trim()).length===383 &&
+      /spores are visible/.test(actual.find(r=>r.src==="tob2"&&r.n==="Ophio Fungus")?.desc||"") &&
+      /greeting in every shape/.test(actual.find(r=>r.src==="tob2"&&r.n==="Huli Jing")?.desc||""));
 
   }
   const SRC = path.join(__dirname, "..", "..", "src");
