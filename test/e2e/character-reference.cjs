@@ -241,6 +241,24 @@ const { chromium } = require("playwright");
       [15, /Relentless.*Once per turn.*d8/s],
       [18, /Ultimate Combat Superiority.*d12s.*Relentless.*d8/s],
     ]);
+    await coreReference("2024", "Sorcerer", "Aberrant Sorcery", [
+      [3, /Psionic Spells.*Mind Sliver.*Evard.s Black Tentacles.*Rary.s Telepathic Bond.*Telepathic Speech.*at least 1 mile.*one minute per Sorcerer level/s],
+      [6, /Psionic Sorcery.*its level in Sorcery Points.*neither consumed nor priced.*Resistance to Psychic/s],
+      [14, /Revelation in Flesh.*one benefit per point.*twice your Speed.*hover.*Total Cover.*1-inch spaces.*5 feet of movement/s],
+      [18, /Warping Implosion.*120 feet.*30 feet.*3d10 Force.*half damage with no pull.*5 Sorcery Points/s],
+    ]);
+    await coreReference("2024", "Sorcerer", "Clockwork Sorcery", [
+      [3, /Clockwork Spells.*Summon Construct.*Wall of Force.*Restore Balance.*60 feet.*minimum one/s],
+      [6, /Bastion of Law.*1–5 Sorcery Points.*within 30 feet.*one d8 per point.*finish a Long Rest or make another ward/s],
+      [14, /Trance of Order.*1-minute trance.*natural 9 or lower with 10.*5 Sorcery Points/s],
+      [18, /Clockwork Cavalcade.*30-foot Cube.*100 Hit Points.*fully inside.*level 6 or lower.*7 Sorcery Points/s],
+    ]);
+    await coreReference("2024", "Sorcerer", "Wild Magic Sorcery", [
+      [3, /Wild Magic Surge.*Metamagic.*01–04.*Flumph.*17–20.*Remove Curse.*57–60.*level 5 Magic Missile.*97–00.*all spent Sorcery Points.*Tides of Chaos.*roll directly/s],
+      [6, /Bend Luck.*another visible creature.*1 Sorcery Point.*1d4/s],
+      [14, /Controlled Chaos.*roll twice and choose one/s],
+      [18, /Tamed Surge.*cannot choose the final row.*97–00.*subroll.*Long Rest/s],
+    ]);
     await coreReference("2014", "Fighter", "Champion", [
       [1, /Fighting Style.*Archery.*Protection.*while holding a shield/],
       [7, /Remarkable Athlete.*rounded up.*running long jump/],

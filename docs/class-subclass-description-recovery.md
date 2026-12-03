@@ -253,3 +253,10 @@ Audit base-class rows that still fall back to short, generic text; prioritize Cl
 - The character reference now describes all 20 printed maneuvers and every die count and size. Level 18 explains the official Ultimate Combat Superiority name without renaming the saved internal label. The text distinguishes the revised Evasive Footwork, Lunging Attack, Rally, and Relentless from older behavior.
 - This does not change the sheet’s shared maneuver chooser. Its Evasive Footwork reminder still describes the legacy trigger and the selectable Grappling Strike is not one of the 20 printed revised options. Note these separately from text and preserve existing choices.
 - This completes the first text review of all four revised Fighters. Candidate coverage: 79/88 built-in subclasses (39/48 revised) and 50/233 raw supplemental.
+
+## Thirty-fifth batch: remaining 2024 Sorcerer subclasses
+
+- Source: licensed 2024 Player’s Handbook [Aberrant Sorcery](https://roll20.net/compendium/dnd5e/Subclasses:Aberrant%20Sorcery?expansion=32231), [Clockwork Sorcery](https://roll20.net/compendium/dnd5e/Subclasses:Clockwork%20Sorcery?expansion=32231), and [Wild Magic Sorcery](https://roll20.net/compendium/dnd5e/Subclasses:Wild%20Magic%20Sorcery?expansion=32231). Keep the legacy Wild Magic and Tasha’s Aberrant Mind and Clockwork Soul separate.
+- Includes all printed always-prepared spells, all shape and ward options, and all 25 Wild Magic outcome bands and their subrolls. The revised Tides of Chaos forces a surge without DM discretion, and Tamed Surge cannot choose the last band. Canonical printed spell names are expanded in the prose; existing spell grants use the catalog’s equivalent Black Tentacles and Telepathic Bond names and are unchanged.
+- Text only. The surge table is a tabletop reference, not an automated roller or effect tracker. The existing sheet action metadata and choice behavior are unchanged.
+- All four revised Sorcerer subclasses now have a first text review. Combined Battle Master/Sorcerer candidate totals: 82/88 core subclass printings (42/48 revised), 50/233 supplemental.

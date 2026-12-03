@@ -218,3 +218,5 @@ Existing hourly DMForge regression monitoring/autofix is a coordinating worker, 
 - The combined 2024 Ranger/Rogue text batch completes the first rules-text review of all four subclasses in each class. The 2024 Arcane Trickster spell table, Assassin’s revised opening and poison effects, and Soulknife’s exact die tiers are in the character reference. Shared legacy sheet reminders remain separate.
 
 - The 2024 Battle Master follow-up covers all 20 printed maneuvers in the character reference. Existing saved maneuver choices and the shared chooser are unchanged.
+
+- The 2024 Sorcerer review restores both complete subclass spell lists and all 25 Wild Magic surge bands in the character reference. It does not automate the surge or change spell grants.

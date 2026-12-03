@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-03-revised-sorcerer-subclasses", date:"2026-12-03", title:"Fuller 2024 Sorcerer subclass references", go:"roster", items:[
+    "See the Aberrant and Clockwork spell lists, clearer point costs and limits, and the full 2024 Wild Magic Surge outcomes in the character reference."
+  ]},
   { id:"2026-12-03-revised-battle-master-maneuvers", date:"2026-12-03", title:"2024 Battle Master maneuver reference", go:"roster", items:[
     "The character reference now explains all 20 Handbook maneuvers, including the revised Dash, Disengage, and Rally options."
   ]},
