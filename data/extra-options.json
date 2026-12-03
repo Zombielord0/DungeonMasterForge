@@ -6537,27 +6537,27 @@
     "ed": "2014",
     "book": true,
     "src": "xge",
-    "desc": "2014 Barbarian subclass from Xanathar’s Guide to Everything, p. 9.",
+    "desc": "Ancestral spirits help these Barbarians draw enemy attacks away from their allies.",
     "features": [
       {
         "l": 3,
         "n": "Ancestral Protectors",
-        "d": "Your first hit while raging hinders the target’s attacks against others and protects those it hits."
+        "d": "While raging, mark the first creature you hit with an attack on each of your turns. Until your next turn starts, it has disadvantage on attack rolls against targets other than you. When it hits someone other than you, that creature has resistance to the attack’s damage. The mark ends early if your rage ends."
       },
       {
         "l": 6,
         "n": "Spirit Shield",
-        "d": "While raging, react to reduce damage to another creature nearby."
+        "d": "While raging, when another creature you can see within 30 feet takes damage, you can use your reaction to reduce that damage by 2d6. The reduction becomes 3d6 at Barbarian level 10 and 4d6 at level 14."
       },
       {
         "l": 10,
         "n": "Consult the Spirits",
-        "d": "Cast Augury or Clairvoyance without a slot once per rest."
+        "d": "Cast Augury or Clairvoyance using Wisdom, with no spell slot or material components. For Clairvoyance, an invisible ancestor goes to the chosen location in place of the usual sensor. Once you cast either spell this way, finish a short or long rest before using this feature again."
       },
       {
         "l": 14,
         "n": "Vengeful Ancestors",
-        "d": "Spirit Shield deals force damage to the attacker equal to the damage it prevents."
+        "d": "If your Spirit Shield reduces damage from an attack, deal force damage to the attacker equal to the damage prevented."
       }
     ],
     "page": 9,
@@ -6577,72 +6577,72 @@
     "ed": "2014",
     "book": true,
     "src": "xge",
-    "desc": "2014 Barbarian subclass from Xanathar’s Guide to Everything, p. 10.",
+    "desc": "Storm Heralds draw on a desert, sea, or tundra to give their rage a protective or destructive aura.",
     "features": [
       {
         "l": 3,
         "n": "Desert",
-        "d": "Deal fire damage to other creatures in your aura."
+        "d": "All other creatures in your aura take 2 fire damage without a save. This becomes 3 at Barbarian level 5, 4 at 10, 5 at 15, and 6 at 20."
       },
       {
         "l": 3,
         "n": "Sea",
-        "d": "Zap one creature in the aura for lightning damage, halved on a successful Dexterity save."
+        "d": "Choose one other creature you can see in the aura. It makes a Dexterity save, taking 1d6 lightning damage on a failure or half on a success. This rises to 2d6 at Barbarian level 10, 3d6 at 15, and 4d6 at 20."
       },
       {
         "l": 3,
         "n": "Tundra",
-        "d": "Grant temporary HP to creatures you choose in the aura."
+        "d": "Each creature you choose in the aura gains 2 temporary hit points, increasing to 3 at Barbarian level 5, 4 at 10, 5 at 15, and 6 at 20."
       },
       {
         "l": 3,
         "n": "Storm Aura",
-        "d": "Choose Desert, Sea, or Tundra when gaining a level. Trigger its aura when you rage and as a bonus action later."
+        "d": "Choose Desert, Sea, or Tundra; you can change the choice when you gain a Barbarian level. While raging, your aura reaches 10 feet in all directions but cannot pass through total cover. Its effect triggers when you enter a rage and again as a bonus action on your turns. The save DC equals 8 + proficiency bonus + Constitution modifier."
       },
       {
         "l": 6,
         "n": "Desert",
-        "d": "Gain fire resistance and adapt to extreme heat."
+        "d": "Gain fire resistance and ignore extreme heat. As an action, touch and ignite a flammable object nobody else is wearing or carrying."
       },
       {
         "l": 6,
         "n": "Sea",
-        "d": "Gain lightning resistance, underwater breathing, and a swim speed."
+        "d": "Gain lightning resistance, the ability to breathe underwater, and a 30-foot swimming speed."
       },
       {
         "l": 6,
         "n": "Tundra",
-        "d": "Gain cold resistance and adapt to extreme cold."
+        "d": "Gain cold resistance and ignore extreme cold. As an action, touch water to freeze a 5-foot cube of it for 1 minute. The action fails if a creature is in the cube."
       },
       {
         "l": 6,
         "n": "Storm Soul",
-        "d": "Gain defenses tied to your chosen environment."
+        "d": "Keep your chosen environment’s Storm Soul benefits even when the aura is inactive."
       },
       {
         "l": 10,
         "n": "Shielding Storm",
-        "d": "Chosen creatures in your active aura share your Storm Soul damage resistance."
+        "d": "Creatures of your choice have your Storm Soul damage resistance while inside your Storm Aura."
       },
       {
         "l": 14,
         "n": "Desert",
-        "d": "React to a hit against you by burning the attacker if it fails its save."
+        "d": "Immediately after a creature in your aura hits you with an attack, use your reaction to make it attempt a Dexterity save. On a failure it takes fire damage equal to half your Barbarian level."
       },
       {
         "l": 14,
         "n": "Sea",
-        "d": "After hitting a creature in your aura, force a Strength save or knock it prone."
+        "d": "After you hit a creature in your aura with an attack, use your reaction to force a Strength save. On a failure it falls prone."
       },
       {
         "l": 14,
         "n": "Tundra",
-        "d": "When triggering your aura, try to freeze one creature in place."
+        "d": "When your Storm Aura effect activates, choose a creature you can see in the aura. On a failed Strength save its speed becomes 0 until your next turn starts."
       },
       {
         "l": 14,
         "n": "Raging Storm",
-        "d": "Your storm environment adds a new combat effect while raging."
+        "d": "Your chosen environment adds its matching level 14 effect. Use your Storm Aura save DC."
       }
     ],
     "page": 10,
@@ -6662,32 +6662,32 @@
     "ed": "2014",
     "book": true,
     "src": "xge",
-    "desc": "2014 Barbarian subclass from Xanathar’s Guide to Everything, p. 11.",
+    "desc": "A Zealot channels divine power through rage, fighting through injuries that would stop other warriors.",
     "features": [
       {
         "l": 3,
         "n": "Divine Fury",
-        "d": "Your first weapon hit each turn while raging deals extra radiant or necrotic damage, chosen when you gain this feature."
+        "d": "While raging, the first creature you hit with a weapon attack on each of your turns takes an extra 1d6 + half your Barbarian level. Choose radiant or necrotic damage when you gain this feature."
       },
       {
         "l": 3,
         "n": "Warrior of the Gods",
-        "d": "Resurrection spells targeting you waive their material component cost."
+        "d": "When the sole effect of a spell is to bring you back to life, its caster does not need material components. This does not cover effects that return you as undead."
       },
       {
         "l": 6,
         "n": "Fanatical Focus",
-        "d": "Once per rage, reroll a failed saving throw."
+        "d": "Once per rage, you can reroll a failed saving throw. Use the new result."
       },
       {
         "l": 10,
         "n": "Zealous Presence",
-        "d": "Once per long rest, give nearby allies advantage on attacks and saves until your next turn."
+        "d": "As a bonus action, choose up to ten other creatures within 60 feet that can hear you. They gain advantage on attack rolls and saving throws until your next turn starts. Recover this use on a long rest."
       },
       {
         "l": 14,
         "n": "Rage beyond Death",
-        "d": "While raging, 0 HP and failed death saves can delay your death until your rage ends."
+        "d": "While raging you do not fall unconscious from having 0 hit points. Death saves and damage at 0 hit points still work as normal. If failed death saves would kill you, you instead die when your rage ends, and only if you still have 0 hit points then."
       }
     ],
     "page": 11,
@@ -6792,27 +6792,27 @@
     "ed": "2014",
     "book": true,
     "src": "xge",
-    "desc": "2014 Bard subclass from Xanathar’s Guide to Everything, p. 14.",
+    "desc": "A Glamour Bard uses fey magic to captivate an audience and give companions room to move.",
     "features": [
       {
         "l": 3,
         "n": "Enthralling Performance",
-        "d": "After performing, charm members of your audience who fail a Wisdom save."
+        "d": "Perform for at least 1 minute, then choose humanoids within 60 feet who watched and heard all of it, up to your Charisma modifier (minimum one). Each makes a Wisdom save against your spell save DC and is charmed on a failure. A charmed creature admires and praises you and obstructs your opponents, but won’t fight for you unless it was already inclined to. The charm lasts up to 1 hour and ends early if the creature is damaged, you attack it, or it sees you attack or damage an ally. A creature that succeeds does not notice the attempt. Recover the feature on a short or long rest."
       },
       {
         "l": 3,
         "n": "Mantle of Inspiration",
-        "d": "Spend Bardic Inspiration to give allies temporary HP and let them move without provoking."
+        "d": "As a bonus action, spend one Bardic Inspiration use. Choose creatures within 60 feet that you can see and that can see you, up to your Charisma modifier (minimum one). Each gets 5 temporary hit points and can immediately use its reaction to move up to its speed without provoking opportunity attacks. The temporary hit points become 8 at Bard level 5, 11 at 10, and 14 at 15."
       },
       {
         "l": 6,
         "n": "Mantle of Majesty",
-        "d": "For one minute, cast Command as a bonus action without slots."
+        "d": "As a bonus action, cast Command without a slot and take on a magical presence for up to 1 minute with concentration. Until it ends, you can cast Command again as a bonus action on your turns, without a slot. Creatures charmed by you automatically fail their saves against these castings. Recover the feature on a long rest."
       },
       {
         "l": 14,
         "n": "Unbreakable Majesty",
-        "d": "For one minute, attackers must pass a Charisma save to attack you for the first time each turn."
+        "d": "Your appearance gains a permanent fey quality. As a bonus action, project a magical presence for 1 minute or until incapacitated. The first time a creature tries to attack you on a turn, it makes a Charisma save against your spell save DC. Failure bars it from attacking you that turn; it must redirect or waste the attack. On a success it can attack you but has disadvantage on saves against your spells on your next turn. Recover on a short or long rest."
       }
     ],
     "page": 14,
@@ -6832,47 +6832,47 @@
     "ed": "2014",
     "book": true,
     "src": "xge",
-    "desc": "2014 Bard subclass from Xanathar’s Guide to Everything, p. 15.",
+    "desc": "These Bards turn trained weapon work into a performance, spending inspiration on bursts of speed, defense, and control.",
     "features": [
       {
         "l": 3,
         "n": "Defensive Flourish",
-        "d": "Add an inspiration die to damage and AC."
+        "d": "Spend one Bardic Inspiration use. The die roll is added to the hit’s damage and to your AC until the start of your next turn."
       },
       {
         "l": 3,
         "n": "Mobile Flourish",
-        "d": "Add an inspiration die to damage, push the target back, and move after it."
+        "d": "Spend one Bardic Inspiration use and add the die roll to the hit’s damage. You can push the target away from you up to 5 feet plus the roll in feet, then immediately use your reaction to move up to your walking speed to an unoccupied space within 5 feet of it."
       },
       {
         "l": 3,
         "n": "Slashing Flourish",
-        "d": "Add the die to damage dealt to the target and nearby creatures of your choice."
+        "d": "Spend one Bardic Inspiration use. The target and any other creatures you choose that you can see within 5 feet of yourself take extra damage equal to the roll."
       },
       {
         "l": 3,
         "n": "Blade Flourish",
-        "d": "Attacking increases your walking speed. On a qualifying hit, spend inspiration on one flourish per turn."
+        "d": "Taking the Attack action on your turn increases your walking speed by 10 feet until the turn ends. If a weapon attack made with that action hits a creature, you can apply a Blade Flourish. You can use only one flourish per turn."
       },
       {
         "l": 3,
         "n": "Bonus Proficiencies",
-        "d": "Gain medium armor and scimitar proficiency and use a proficient melee weapon as a focus."
+        "d": "Gain proficiency with medium armor and the scimitar. A simple or martial melee weapon you are proficient with can be your Bard spellcasting focus."
       },
       {
         "l": 3,
         "n": "Fighting Style",
-        "d": "Choose Dueling or Two-Weapon Fighting."
+        "d": "Choose Dueling or Two-Weapon Fighting; you cannot choose the same style twice. Dueling adds +2 damage with a melee weapon wielded in one hand while wielding no other weapon. Two-Weapon Fighting adds your ability modifier to the damage of the second attack when fighting with two weapons."
       },
       {
         "l": 6,
         "n": "Extra Attack",
-        "d": "Attack twice with the Attack action."
+        "d": "Make two attacks instead of one when you take the Attack action on your turn."
       },
       {
         "l": 14,
         "n": "Master's Flourish",
-        "d": "Use a d6 for a flourish without spending Bardic Inspiration."
+        "d": "When you use a Blade Flourish, you can roll a d6 instead of spending Bardic Inspiration."
       }
     ],
     "page": 15,
@@ -6892,27 +6892,27 @@
     "ed": "2014",
     "book": true,
     "src": "xge",
-    "desc": "2014 Bard subclass from Xanathar’s Guide to Everything, p. 16.",
+    "desc": "Whispers Bards work through rumor, fear, and disguise, hiding their magic inside an ordinary performance or conversation.",
     "features": [
       {
         "l": 3,
         "n": "Psychic Blades",
-        "d": "Spend Bardic Inspiration to deal extra psychic damage on a weapon hit."
+        "d": "When you hit with a weapon attack, spend one Bardic Inspiration use for 2d6 extra psychic damage. Do this only once per round, on your turn. Damage becomes 3d6 at Bard level 5, 5d6 at 10, and 8d6 at 15."
       },
       {
         "l": 3,
         "n": "Words of Terror",
-        "d": "After speaking with a humanoid privately, potentially frighten it for an hour."
+        "d": "Speak alone with a humanoid for at least 1 minute. It then makes a Wisdom save against your spell save DC. On a failure it is frightened of you or one creature you choose for 1 hour, ending early if it is attacked or damaged or sees an ally attacked or damaged. A successful save leaves it unaware of the attempt. Recover on a short or long rest."
       },
       {
         "l": 6,
         "n": "Mantle of Whispers",
-        "d": "Capture a dying humanoid’s shadow and use it to impersonate them."
+        "d": "When a humanoid dies within 30 feet, you can capture its shadow as a reaction. Keep it until you use it or finish a long rest. As an action, consume it to look like the living, healthy person for up to 1 hour; dismiss the disguise as a bonus action. You have access to facts the person would tell a casual acquaintance, not secrets. Another creature can see through it by winning a Wisdom (Insight) contest against your Charisma (Deception), with +5 to your roll. Recover the ability to capture a shadow on a short or long rest."
       },
       {
         "l": 14,
         "n": "Shadow Lore",
-        "d": "Charm a creature with a whispered threat and gain its fearful cooperation."
+        "d": "As an action, whisper to one creature within 30 feet. It makes a Wisdom save against your spell save DC, automatically succeeding if it can’t hear you or shares no language with you. Failure charms it for up to 8 hours; it thinks you know its most embarrassing secret, though you learn nothing. It obeys and offers favors or gifts as it would a close friend, but won’t risk its life or fight unless it was already willing. The charm ends early if you or your allies attack or damage it or force it to make a save. Afterward it can’t explain its fear. On a successful save the words sound unintelligible and have no effect. Recover on a long rest."
       }
     ],
     "page": 16,

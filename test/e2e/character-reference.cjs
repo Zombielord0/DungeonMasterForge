@@ -4227,6 +4227,41 @@ const { chromium } = require("playwright");
     assert.match(legacyDefense.improvedDefender,/\+2 AC/);
     assert.match(revisedDefense.improvedDefender,/No bonus AC/);
 
+    const xanathar = await page.evaluate(async () => {
+      const read = (cls, sub, lv, f) => progressionRows("2014", "subclass", cls, sub)[lv-1].find(row=>row[0]===f)?.[1]||"";
+      const storm = "Path of the Storm Herald";
+      const guardian = "Path of the Ancestral Guardian";
+      const candidates = [
+        ["Barbarian", guardian, 6, "Spirit Shield"],
+        ["Barbarian", storm, 3, "Sea"], ["Barbarian", storm, 6, "Sea"], ["Barbarian", storm, 14, "Sea"],
+        ["Barbarian", "Path of the Zealot", 14, "Rage beyond Death"],
+        ["Bard", "College of Glamour", 3, "Mantle of Inspiration"],
+        ["Bard", "College of Swords", 3, "Mobile Flourish"],
+        ["Bard", "College of Whispers", 6, "Mantle of Whispers"],
+      ];
+      const keys = candidates.map(([cls,sub]) => subclassEntry("2014",cls,sub)?.src);
+      const sheet = { ed:"2014", cls:"Barbarian", subclass:storm, level:14 };
+      const sheetSea = subclassCharacterFeatures("2014","Barbarian",storm,14).filter(f=>f.f==="Sea").map(f=>featDesc("Sea",sheet,f));
+      const choice = (await compendiumMatches({query:storm,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===storm&&r.source.includes("Xanathar")&&r.group==="Barbarian");
+      if (choice) {
+        choice.open(null);
+        const dialog=document.querySelector("#characterReference");
+        const rendered=dialog.textContent;
+        dialog.close();
+        return {keys,sheetSea,rules:candidates.map(row=>read(...row)), rendered};
+      }
+      return {keys,sheetSea,rules:candidates.map(row=>read(...row)),rendered:""};
+    });
+    assert.deepEqual(xanathar.keys,Array(8).fill("xge"));
+    assert.deepEqual(xanathar.sheetSea,xanathar.rules.slice(1,4));
+    for(const [i, pattern] of [
+      /reaction.*2d6.*3d6.*4d6/s,/Dexterity save.*1d6 lightning.*4d6/s,/breathe underwater.*30-foot swimming/s,
+      /reaction.*Strength save.*falls prone/s,/die when your rage ends.*still have 0 hit points/s,
+      /5 temporary hit points.*reaction.*8 at Bard level 5, 11 at 10, and 14 at 15/s,
+      /5 feet plus the roll.*reaction.*unoccupied space/s,/shadow as a reaction.*long rest.*not secrets.*[+]5/s,
+    ].entries()) assert.match(xanathar.rules[i],pattern);
+    assert.match(xanathar.rendered,/Xanathar.*Storm Heralds draw on.*breathe underwater.*falls prone/s);
+
     const specialistRules = await page.evaluate(() => {
       const text = (ed, sub, level, key) => progressionRows(ed,"subclass","Artificer",sub)[level-1].find(([name])=>name===key)?.[1]||"";
       return ["2014", "2024"].map(ed=>({

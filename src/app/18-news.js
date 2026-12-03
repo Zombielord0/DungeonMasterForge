@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-03-xanathar-barbarian-bard", date:"2026-12-03", title:"Clearer Xanathar’s Barbarian and Bard rules", go:"roster", items:[
+    "The 2014 subclass previews explain how Spirit Shield scales, what each Storm Herald environment does, and when Bards can use their flourishes and fey magic."
+  ]},
   { id:"2026-12-03-warcraft-class-rules-second", date:"2026-12-03", title:"More rules for Warcraft class previews", go:"roster", items:[
     "Evoker lists its Metamagic options, Mage explains its spellbook, Priest shows both Blessed Strikes choices, and Warrior shows when Action Surge and Indomitable gain more uses."
   ]},

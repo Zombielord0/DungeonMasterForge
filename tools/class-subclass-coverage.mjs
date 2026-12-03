@@ -102,6 +102,12 @@ for(const id of [...Object.keys(phbReviewed),...needsSource]){
   if(!builtin.some(row=>row.id===id))throw Error(`Stale printing key: ${id}`);
 }
 const supplementalReviewed={
+  "reference-xge-barbarian-path-of-the-ancestral-guardian":{source:"xge",ed:"2014",pages:"9–10 + official errata",previewTest:"explicit"},
+  "reference-xge-barbarian-path-of-the-storm-herald":{source:"xge",ed:"2014",pages:"10–11",previewTest:"explicit"},
+  "reference-xge-barbarian-path-of-the-zealot":{source:"xge",ed:"2014",pages:"11",previewTest:"explicit"},
+  "reference-xge-bard-college-of-glamour":{source:"xge",ed:"2014",pages:"14–15",previewTest:"explicit"},
+  "reference-xge-bard-college-of-swords":{source:"xge",ed:"2014",pages:"15–16",previewTest:"explicit"},
+  "reference-xge-bard-college-of-whispers":{source:"xge",ed:"2014",pages:"16",previewTest:"explicit"},
   "book-wow-class-deathknight":{source:"wow",ed:"2024",pages:"World of Warcraft, class chapter: Death Knight",previewTest:"explicit"},
   "book-wow-class-demonhunter":{source:"wow",ed:"2024",pages:"World of Warcraft, class chapter: Demon Hunter",previewTest:"explicit"},
   "book-wow-class-hunter":{source:"wow",ed:"2024",pages:"World of Warcraft, class chapter: Hunter",previewTest:"explicit"},
