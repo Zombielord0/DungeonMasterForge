@@ -80,6 +80,7 @@ const server = http.createServer((req, res) => {
       const {restoreRevisedSrdResourceHeadings}=await import("../../tools/srd-resource-headings.mjs");
       const {addRevisedSrdMonsterGear}=await import("../../tools/srd-monster-gear.mjs");
       const {anchorLegacySrdMonsters}=await import("../../tools/srd-legacy-monster-anchors.mjs");
+      const {anchorRevisedSrdMonsterNumericTables}=await import("../../tools/srd-revised-monster-numeric-anchors.mjs");
       const {describeSrdBeasts}=await import("../../tools/srd-beast-descriptions.mjs");
       const {describeSrdFiendsAndUndead}=await import("../../tools/srd-fiend-undead-descriptions.mjs");
       const {describeSrdWorldCreatures}=await import("../../tools/srd-world-descriptions.mjs");
@@ -96,7 +97,7 @@ const server = http.createServer((req, res) => {
       reviewed=restoreRevisedSrdCastingQualifiers(reviewed);
       reviewed=restoreRevisedSrdResourceHeadings(reviewed);
       reviewed=addRevisedSrdMonsterGear(reviewed);
-      reviewed=anchorLegacySrdMonsters(reviewed);
+      reviewed=anchorRevisedSrdMonsterNumericTables(anchorLegacySrdMonsters(reviewed));
       check("monster description overlays preserve exact edition and printing identities",identity(reviewed)===preserved);
       for(const ed of ["2014","2024"])reviewed[ed]=annotateMonsterContent(reviewed[ed],ed,sourceBooks);
     }
@@ -111,13 +112,18 @@ const server = http.createServer((req, res) => {
     new Function("window",extraJs)(scope);
     const actual=JSON.parse(scope.DMDATA.monsterExtra);
     const {applySupplementalMonsterErrata}=await import("../../tools/supplemental-monster-errata.mjs");
-    const original=applySupplementalMonsterErrata(JSON.parse(fs.readFileSync(path.join(DATA,"extra-monsters.json"),"utf8")));
+    const {addBlackFlagPrintedStats}=await import("../../tools/supplemental-monster-descriptions.mjs");
+    const original=addBlackFlagPrintedStats(applySupplementalMonsterErrata(JSON.parse(fs.readFileSync(path.join(DATA,"extra-monsters.json"),"utf8"))));
     const printings=rs=>rs.filter(r=>r.src==="bfrd").map(({desc,...r})=>r);
     check("Black Flag catalog preserves exact printing identities and mechanics",
       JSON.stringify(printings(actual))===JSON.stringify(printings(original)));
     check("Black Flag original descriptions are emitted on all 97 shared printings",
       actual.filter(r=>r.src==="bfrd"&&r.desc?.trim()).length===97 &&
       /cliff-climbing hag/.test(actual.find(r=>r.src==="bfrd"&&r.n==="Ambush Hag")?.desc||""));
+    const hinn=actual.find(r=>r.src==="bfrd"&&r.n==="Hinn");
+    check("Black Flag preserves native printed modifiers and the compatibility values",
+      hinn?.scores[2]===32 && hinn?.bfrdPrintedStats?.modifiers[2]===11 && hinn?.bfrdPrintedStats?.flatHp===true &&
+      actual.filter(r=>r.src==="bfrd"&&r.bfrdPrintedStats?.modifiers.length===6).length===97);
     const legacyTome = rs => rs.filter(r=>r.src==="tob").map(({desc,...r})=>r);
     check("Tome of Beasts 2016 descriptions retain all shared printings and stats",
       JSON.stringify(legacyTome(actual))===JSON.stringify(legacyTome(original)) &&

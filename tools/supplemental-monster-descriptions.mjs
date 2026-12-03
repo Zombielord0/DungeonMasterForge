@@ -41,3 +41,20 @@ export function describeSupplementalMonsters(rows) {
     return {...row,desc};
   });
 }
+
+// Black Flag prints modifiers and flat HP, not 5e scores or hit dice.
+// Keep the imported compatibility scores for encounter handling; separately
+// record what is actually printed so neither view claims a synthetic score.
+export function addBlackFlagPrintedStats(rows) {
+  return rows.map(row=>{
+    if(row.src!=="bfrd"||row.ed||row.page!=null||row.recoveryId||row.ref||row.referenceOnly||
+       row.referenceSummary||row.rulesSummary||row.hb||row.pend||row.shadow||
+       row.monsterContentStatus==="reference_only"||!Object.hasOwn(bfrd,row.n))return row;
+    const [cr,ac,hp,feature,version,page,,modifiers]=bfrd[row.n];
+    if(row.cr!==cr||row.ac!==ac||row.hp!==hp||row.hd||
+       !Array.isArray(row.scores)||row.scores.length!==6||!Array.isArray(modifiers)||modifiers.length!==6||
+       !modifiers.every((v,i)=>Number.isInteger(v)&&Math.floor((row.scores[i]-10)/2)===v)||
+       !["traits","actions","bonus","reacts","legend"].some(section=>row[section]?.some(([name])=>name===feature)))return row;
+    return {...row,bfrdPrintedStats:{modifiers:[...modifiers],flatHp:true,version,page}};
+  });
+}

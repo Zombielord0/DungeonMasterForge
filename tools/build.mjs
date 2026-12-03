@@ -38,9 +38,10 @@ import { restoreRevisedSrdBossRules } from "./srd-boss-rule-recovery.mjs";
 import { restoreRevisedSrdCastingQualifiers } from "./srd-spellcasting-qualifiers.mjs";
 import { restoreRevisedSrdResourceHeadings } from "./srd-resource-headings.mjs";
 import { addRevisedSrdMonsterGear } from "./srd-monster-gear.mjs";
+import {anchorRevisedSrdMonsterNumericTables} from "./srd-revised-monster-numeric-anchors.mjs";
 import { anchorLegacySrdMonsters } from "./srd-legacy-monster-anchors.mjs";
 import {applySupplementalMonsterErrata} from "./supplemental-monster-errata.mjs";
-import { describeSupplementalMonsters } from "./supplemental-monster-descriptions.mjs";
+import { describeSupplementalMonsters, addBlackFlagPrintedStats } from "./supplemental-monster-descriptions.mjs";
 import { monsterContentAudit } from "./monster-content-audit.mjs";
 import { annotateMonsterContent } from "./monster-content-metadata.mjs";
 import { spellContentAudit } from "./spell-content-audit.mjs";
@@ -113,7 +114,7 @@ for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"],
     data=restoreRevisedSrdCastingQualifiers(data);
     data=restoreRevisedSrdResourceHeadings(data);
     data=addRevisedSrdMonsterGear(data);
-    data=anchorLegacySrdMonsters(data);
+    data=anchorRevisedSrdMonsterNumericTables(anchorLegacySrdMonsters(data));
     for(const ed of ["2014","2024"])data[ed]=annotateMonsterContent(data[ed],ed,sourceBooks);
   }
   if (name === "spells") {
@@ -133,7 +134,7 @@ for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"],
   }
   if (["extra-spells", "extra-items", "extra-monsters", "extra-options"].includes(name)) {
     data = applyRecoveredContent(name, data, approvedRecovery, bookReferences);
-    if(name==="extra-monsters")data=annotateMonsterContent(applySupplementalMonsterErrata(describeSupplementalMonsters(data)),null,sourceBooks);
+    if(name==="extra-monsters")data=annotateMonsterContent(addBlackFlagPrintedStats(applySupplementalMonsterErrata(describeSupplementalMonsters(data))),null,sourceBooks);
   }
   if (name === "extra-spells") data = appendExactSpellReferences(data, emittedCatalogs.spells, [], bookReferences, srdSpellLinks, sourceBooks, JSON.parse(read("data/reference-spell-text.json")).spells).data;
   if (name === "extra-options") {

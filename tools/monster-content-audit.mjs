@@ -8,14 +8,17 @@ export function monsterContentAudit(catalogs) {
   const add = (m, ed, origin) => {
     const source = m.src || "srd", name = m.n || "", page = m.page ?? null;
     const flags = [];
+    const printedMods = source === "bfrd" && Array.isArray(m.bfrdPrintedStats?.modifiers) &&
+      m.bfrdPrintedStats.modifiers.length === 6 && m.bfrdPrintedStats.modifiers.every(Number.isInteger);
     if (!textOk(name)) flags.push("missing_name");
     for (const field of ["type", "size", "al", "speed", "hd", "senses", "lang"]) {
+      if (field==="hd" && printedMods && m.bfrdPrintedStats.flatHp===true && !m.hd) continue;
       if (!textOk(m[field])) flags.push("missing_or_placeholder_" + field);
     }
     for (const field of ["ac", "hp", "cr"]) {
       if (!Number.isFinite(m[field]) || m[field] < 0) flags.push("invalid_or_dynamic_" + field);
     }
-    if (!Array.isArray(m.scores) || m.scores.length !== 6 || !m.scores.every(v => Number.isInteger(v) && v >= 0 && v <= 30)) flags.push("invalid_scores");
+    if (!printedMods && (!Array.isArray(m.scores) || m.scores.length !== 6 || !m.scores.every(v => Number.isInteger(v) && v >= 0 && v <= 30))) flags.push("invalid_scores");
     if (ed === "2024" && !Number.isFinite(m.init)) flags.push("missing_revised_initiative");
     if (!Array.isArray(m.actions) || (!m.actions.length&&!m.noPrintedActions)) flags.push("no_actions_review");
     if (!Array.isArray(m.traits)) flags.push("missing_traits_array");

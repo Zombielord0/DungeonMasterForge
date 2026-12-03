@@ -562,8 +562,14 @@ function bsInCamp(m, ed) {
 }
 const bsDescription = m => typeof m.desc === "string" ? m.desc.trim() : "";
 const bsPrintedGear = (m, ed) => ed === "2024" && !m.src && Array.isArray(m.srdGear) ? m.srdGear.join(", ") : "";
+const bsBlackFlagStats = m => m.src === "bfrd" && Array.isArray(m.bfrdPrintedStats?.modifiers) &&
+  m.bfrdPrintedStats.modifiers.length === 6 && m.bfrdPrintedStats.modifiers.every(Number.isInteger) ? m.bfrdPrintedStats : null;
+const bsBlackFlagSource = stats => stats?.version === "1.2"
+  ? "https://koboldpress.com/wp-content/uploads/2026/09/Black-Flag-Roleplaying-v1-2.pdf"
+  : "https://koboldpress.com/wp-content/uploads/2024/05/Black-Flag-Roleplaying.pdf";
 const bsChallengeText = (m, ed) => `${crLabel(m.cr)} (${monsterXP(m).toLocaleString("en-US")} XP${ed === "2024" && Number.isFinite(m.xpLair) ? `, or ${m.xpLair.toLocaleString("en-US")} XP in its lair` : ""})`;
 function bsSbHTML(m, ed) {
+  const printed = bsBlackFlagStats(m);
   const line = (k, v) => v ? `<div class="sb-l"><b>${k}</b> ${v}</div>` : "";
   const sec = (h, arr, intro = "") => arr && arr.length ? `<h4 class="sb-h">${h}</h4>${intro}${arr.map(([n, t]) => `<p><b><i>${esc(n)}.</i></b> ${bsFmt(t)}</p>`).join("")}` : "";
   const the = "the " + m.n.toLowerCase();
@@ -580,7 +586,8 @@ function bsSbHTML(m, ed) {
     ${line("Armor Class", `${m.ac}${m.acd ? ` (${esc(m.acd)})` : ""}`)}${line(ed === "2024" ? "Initiative" : "", ed === "2024" ? `${sgn(m.init)} (${10 + m.init})` : "")}
     ${line("Hit Points", `${m.hp}${m.hd ? ` (${esc(m.hd)})` : ""}`)}${line("Speed", esc(m.speed))}
     <div class="sb-rule"></div>
-    <div class="abil">${AB.map((a, i) => `<div class="ab"><div class="n">${AB_NAME[a]}</div><div class="m">${sgn(mod(m.scores[i]))}</div><div class="s">${m.scores[i]}</div></div>`).join("")}</div>
+    ${printed ? line("Printed ability modifiers", "Black Flag") : ""}
+    <div class="abil">${AB.map((a, i) => `<div class="ab"><div class="n">${AB_NAME[a]}</div><div class="m">${sgn(printed ? printed.modifiers[i] : mod(m.scores[i]))}</div>${printed ? "" : `<div class="s">${m.scores[i]}</div>`}</div>`).join("")}</div>
     <div class="sb-rule"></div>
     ${line("Saving Throws", esc((m.saves || []).join(", ")))}${line("Skills", esc((m.skills || []).join(", ")))}
     ${line("Damage Vulnerabilities", esc(m.vul))}${line("Damage Resistances", esc(m.res))}${line("Damage Immunities", esc(m.imm))}${line("Condition Immunities", esc(m.ci))}
@@ -590,12 +597,14 @@ function bsSbHTML(m, ed) {
     <div class="sb-rule"></div>
     ${(m.traits || []).map(([n, t]) => `<p><b><i>${esc(n)}.</i></b> ${bsFmt(t)}</p>`).join("")}
     ${sec("Actions", m.actions)}${sec("Bonus Actions", m.bonus)}${sec("Reactions", m.reacts)}${sec("Legendary Actions", m.legend, legIntro)}${sec("Lair Actions", (m.lair || []).map((a,i)=>Array.isArray(a)?a:["Lair action "+(i+1),a]), "<p>Use the encounter’s initiative setting (2014 default: 20, losing ties).</p>")}${sec("Mythic Actions", m.mythic)}${sec("Regional Effects", regional)}
+    ${printed ? `<p class="hint book-line">Printed stats: <a href="${bsBlackFlagSource(printed)}#page=${esc(printed.page)}" target="_blank" rel="noopener">Black Flag Reference Document ${esc(printed.version)}</a>, p. ${esc(printed.page)} · CC BY 4.0</p>` : ""}
     ${!m.src && ["2014", "2024"].includes(ed) && m.srdRulesPage ? `<p class="hint book-line">Rules: <a href="${ed === "2024" ? "https://www.dndbeyond.com/srd" : "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf"}" target="_blank" rel="noopener">SRD ${ed === "2024" ? "5.2.1" : "5.1"}</a>, p. ${esc(m.srdRulesPage)} · CC BY 4.0</p>` : ""}
   </div>`;
 }
 function bsText(m, ed) {
+  const printed=bsBlackFlagStats(m);
   const L = [m.n, bsSub(m), ...(bsDescription(m) ? [bsDescription(m), ""] : []), `Armor Class ${m.ac}${m.acd ? ` (${m.acd})` : ""}`, `Hit Points ${m.hp}${m.hd ? ` (${m.hd})` : ""}`, `Speed ${m.speed}`,
-    AB.map((a, i) => `${AB_NAME[a]} ${m.scores[i]} (${sgn(mod(m.scores[i]))})`).join(" | ")];
+    (printed ? "Printed ability modifiers: " : "") + AB.map((a, i) => printed ? `${AB_NAME[a]} ${sgn(printed.modifiers[i])}` : `${AB_NAME[a]} ${m.scores[i]} (${sgn(mod(m.scores[i]))})`).join(" | ")];
   [["Saving Throws", (m.saves || []).join(", ")], ["Skills", (m.skills || []).join(", ")], ["Damage Vulnerabilities", m.vul], ["Damage Resistances", m.res], ["Damage Immunities", m.imm], ["Condition Immunities", m.ci], ["Senses", m.senses], ["Languages", m.lang], ["Gear", bsPrintedGear(m, ed)]]
     .forEach(([k, v]) => { if (v) L.push(`${k} ${v}`); });
   if (monsterReferenceOnly(m)) L.push("Reference only — incomplete or unapproved rules; consult the exact source.");
@@ -604,6 +613,7 @@ function bsText(m, ed) {
   L.push(`Challenge ${bsChallengeText(m, ed)}`, "");
   const block = (h, arr) => { if (arr && arr.length) { if (h) L.push(h.toUpperCase()); arr.forEach(([n, t]) => L.push(`${n}. ${t.replace(/[*_]/g, "")}`)); L.push(""); } };
   block("", m.traits); block("Actions", m.actions); block("Bonus Actions", m.bonus); block("Reactions", m.reacts); if (m.legend?.length) L.push(`Legendary action budget: ${m.legN ?? 3}${m.legLair != null ? ` (${m.legLair} in lair)` : ""}`); block("Legendary Actions", m.legend); block("Lair Actions", (m.lair || []).map((a,i)=>Array.isArray(a)?a:["Lair action "+(i+1),a])); block("Mythic Actions", m.mythic); block("Regional Effects", typeof m.regional === "string" ? [["Regional effects", m.regional]] : m.regional);
+  if (printed) L.push(`Printed stats: Black Flag Reference Document ${printed.version}, p. ${printed.page} · CC BY 4.0`);
   if (m.src) {
     const book = dmBook(m.src);
     L.push(`Source: ${book.name}${m.page ? `, p. ${m.page}` : ""} · ${book.lic === "reference" ? "Rules summary" : book.lic === "cc-by-40" ? "CC BY 4.0" : "Open content"}`);

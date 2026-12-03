@@ -163,6 +163,7 @@ const server = http.createServer((req,res) => {
       const mire = page.locator("#bsList .sp-row").filter({has:page.getByText("Mire Fiend",{exact:true})});
       await mire.locator(".sp-head").click();
       const revisedMire=await mire.locator(".statblock").innerText();
+      assert.match(revisedMire,/Printed ability modifiers/);
       assert.match(revisedMire,/hide in marshy ground/);
       assert.match(revisedMire,/Stunning Snap/);
       await page.click('label:has(input[name="bsEd"][value="2014"])');
@@ -310,6 +311,39 @@ const server = http.createServer((req,res) => {
           const detail=await entry.locator(".statblock").innerText();
           for(const check of checks)assert.match(detail,check,name+" "+edition);
         }
+      }
+      for(const edition of ["2024","2014"]) {
+        if(edition==="2014") {
+          await page.click('label:has(input[name="bsEd"][value="2014"])');
+          await page.waitForFunction(() => document.querySelector("#bsCount").textContent.includes("2014 monsters"));
+        }
+        await page.selectOption("#bsBook","bfrd");
+        await page.fill("#bsQ","Hinn");
+        const hinn=page.locator("#bsList .sp-row").filter({has:page.getByText("Hinn",{exact:true})});
+        await hinn.locator(".sp-head").click();
+        assert.equal(await hinn.locator(".statblock .ab").nth(2).locator(".m").innerText(),"+11");
+        assert.equal(await hinn.locator(".statblock .ab .s").count(),0);
+        assert.match(await hinn.locator(".statblock").innerText(),/Black Flag Reference Document 1.2, p. 319/);
+        assert.match(await hinn.locator(".statblock").innerText(),/Hit Points 199/);
+        const copied=await page.evaluate(ed=>bsText(BS.data[ed].find(r=>r.src==="bfrd"&&r.n==="Hinn"),ed),edition);
+        assert.match(copied,/Printed ability modifiers:.*CON \+11/);
+        assert.doesNotMatch(copied,/CON 32/);
+        assert.match(copied,/Black Flag Reference Document 1.2, p. 319/);
+      }
+      await page.click('label:has(input[name="bsEd"][value="2024"])');
+      await page.waitForFunction(() => document.querySelector("#bsCount").textContent.includes("2024 monsters"));
+      await page.selectOption("#bsBook","srd");
+      for (const [name,field,printedPage] of [
+        ["Mastiff",/Saving Throws Wis \+3/,357],
+        ["Octopus",/CON \+0 11/,357],
+        ["Swarm of Rats",/Saving Throws Dex \+2/,362]
+      ]) {
+        await page.fill("#bsQ",name);
+        const row=page.locator("#bsList .sp-row").filter({has:page.getByText(name,{exact:true})});
+        await row.locator(".sp-head").click();
+        const details=(await row.locator(".statblock").innerText()).replace(/\s+/g," ");
+        assert.match(details,field,name);
+        assert.ok(details.includes("SRD 5.2.1, p. "+printedPage),name);
       }
       await page.goto(url+"#tracker");
       const bossIds=await page.evaluate(()=>{
