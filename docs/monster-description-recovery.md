@@ -84,6 +84,10 @@ The separate spellcasting comparison restores 13 more printed spell levels acros
 
 The printed-heading comparison also restores fourteen non-Vampire recharge or prerequisite headings, including Incubus Nightmare (Recharge 6), nine bonus actions that recharge on a 5–6 rather than a rest, the correct Basilisk and Blink Dog 4–6 markers, the real Cloaker rest recharge with no duplicate, and the Night Hag's Soul Bag requirement. These are exact source/edition/section-bound corrections; action body text and user-made versions do not change.
 
+## Twelfth batch candidate: printed monster gear
+
+Recovered the **45 printed Gear entries** in the revised SRD, including weapon quantities where printed (such as the Guard Captain's six javelins, Warrior Veteran's equipment, and Lich's component pouch). Matched canonical source name and challenge and retained the printed source page. Gear is shown in the bestiary, Compendium and Run It stat blocks, included in monster clipboard text, and searchable when rules-text search is on. It is reference information: no attack, armor class, inventory, loot, 2014 or same-name book printing is changed.
+
 ## Verification
 
 Before publishing batches five and six together, [Checks 47007601157](https://github.com/Zombielord0/DungeonMasterForge/actions/runs/47007601157) completed 55 of 56 suites on the current class-work parent. The sole remaining failure expected older wording for the revised Ranger's Foe Slayer. The test now verifies the same level-20 row and the full d10-instead-of-d6 Hunter’s Mark rule against the new wording. No class description or class rule was edited. The token test passed on retry in that run.

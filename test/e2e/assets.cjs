@@ -78,6 +78,7 @@ const server = http.createServer((req, res) => {
       const {restoreRevisedSrdBossRules}=await import("../../tools/srd-boss-rule-recovery.mjs");
       const {restoreRevisedSrdCastingQualifiers}=await import("../../tools/srd-spellcasting-qualifiers.mjs");
       const {restoreRevisedSrdResourceHeadings}=await import("../../tools/srd-resource-headings.mjs");
+      const {addRevisedSrdMonsterGear}=await import("../../tools/srd-monster-gear.mjs");
       const {describeSrdBeasts}=await import("../../tools/srd-beast-descriptions.mjs");
       const {describeSrdFiendsAndUndead}=await import("../../tools/srd-fiend-undead-descriptions.mjs");
       const {describeSrdWorldCreatures}=await import("../../tools/srd-world-descriptions.mjs");
@@ -93,6 +94,7 @@ const server = http.createServer((req, res) => {
       reviewed=restoreRevisedSrdBossRules(reviewed);
       reviewed=restoreRevisedSrdCastingQualifiers(reviewed);
       reviewed=restoreRevisedSrdResourceHeadings(reviewed);
+      reviewed=addRevisedSrdMonsterGear(reviewed);
       check("monster description overlays preserve exact edition and printing identities",identity(reviewed)===preserved);
       for(const ed of ["2014","2024"])reviewed[ed]=annotateMonsterContent(reviewed[ed],ed,sourceBooks);
     }

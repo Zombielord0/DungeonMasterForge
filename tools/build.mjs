@@ -37,6 +37,7 @@ import { restoreRevisedSrdAttacks } from "./srd-attack-recovery.mjs";
 import { restoreRevisedSrdBossRules } from "./srd-boss-rule-recovery.mjs";
 import { restoreRevisedSrdCastingQualifiers } from "./srd-spellcasting-qualifiers.mjs";
 import { restoreRevisedSrdResourceHeadings } from "./srd-resource-headings.mjs";
+import { addRevisedSrdMonsterGear } from "./srd-monster-gear.mjs";
 import { describeSupplementalMonsters } from "./supplemental-monster-descriptions.mjs";
 import { monsterContentAudit } from "./monster-content-audit.mjs";
 import { annotateMonsterContent } from "./monster-content-metadata.mjs";
@@ -109,6 +110,7 @@ for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"],
     data=restoreRevisedSrdBossRules(data);
     data=restoreRevisedSrdCastingQualifiers(data);
     data=restoreRevisedSrdResourceHeadings(data);
+    data=addRevisedSrdMonsterGear(data);
     for(const ed of ["2014","2024"])data[ed]=annotateMonsterContent(data[ed],ed,sourceBooks);
   }
   if (name === "spells") {

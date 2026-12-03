@@ -513,7 +513,7 @@ function bsLoad() {
 function bsPrepareMonster(m, ed, i) {
   m.id = ed + "-" + i;
   m.cast = [...m.traits, ...m.actions].some(([n]) => /spellcasting/i.test(n));
-  m.blob = [...m.traits, ...m.actions, ...(m.bonus || []), ...(m.reacts || []), ...(m.legend || [])].map(x => x.join(" ")).concat(m.desc || "").join(" ").toLowerCase();
+  m.blob = [...m.traits, ...m.actions, ...(m.bonus || []), ...(m.reacts || []), ...(m.legend || [])].map(x => x.join(" ")).concat(m.desc || "",bsPrintedGear(m,ed)).join(" ").toLowerCase();
 }
 const bsFind = id => BS.data[id.split("-")[0]][+id.split("-")[1]];
 const bsPB = cr => cr < 5 ? 2 : cr < 9 ? 3 : cr < 13 ? 4 : cr < 17 ? 5 : cr < 21 ? 6 : cr < 25 ? 7 : cr < 29 ? 8 : 9;
@@ -561,6 +561,7 @@ function bsInCamp(m, ed) {
   return !!(c?.bestiary?.some(b => bsCampaignMatch(b, m, ed)));
 }
 const bsDescription = m => typeof m.desc === "string" ? m.desc.trim() : "";
+const bsPrintedGear = (m, ed) => ed === "2024" && !m.src && Array.isArray(m.srdGear) ? m.srdGear.join(", ") : "";
 const bsChallengeText = (m, ed) => `${crLabel(m.cr)} (${monsterXP(m).toLocaleString("en-US")} XP${ed === "2024" && Number.isFinite(m.xpLair) ? `, or ${m.xpLair.toLocaleString("en-US")} XP in its lair` : ""})`;
 function bsSbHTML(m, ed) {
   const line = (k, v) => v ? `<div class="sb-l"><b>${k}</b> ${v}</div>` : "";
@@ -584,6 +585,7 @@ function bsSbHTML(m, ed) {
     ${line("Saving Throws", esc((m.saves || []).join(", ")))}${line("Skills", esc((m.skills || []).join(", ")))}
     ${line("Damage Vulnerabilities", esc(m.vul))}${line("Damage Resistances", esc(m.res))}${line("Damage Immunities", esc(m.imm))}${line("Condition Immunities", esc(m.ci))}
     ${line("Senses", esc(m.senses))}${line("Languages", esc(m.lang))}
+    ${line("Gear", esc(bsPrintedGear(m, ed)))}
     ${line("Challenge", bsChallengeText(m, ed))}${line("Proficiency Bonus", sgn(bsPB(m.cr)))}
     <div class="sb-rule"></div>
     ${(m.traits || []).map(([n, t]) => `<p><b><i>${esc(n)}.</i></b> ${bsFmt(t)}</p>`).join("")}
@@ -594,7 +596,7 @@ function bsSbHTML(m, ed) {
 function bsText(m, ed) {
   const L = [m.n, bsSub(m), ...(bsDescription(m) ? [bsDescription(m), ""] : []), `Armor Class ${m.ac}${m.acd ? ` (${m.acd})` : ""}`, `Hit Points ${m.hp}${m.hd ? ` (${m.hd})` : ""}`, `Speed ${m.speed}`,
     AB.map((a, i) => `${AB_NAME[a]} ${m.scores[i]} (${sgn(mod(m.scores[i]))})`).join(" | ")];
-  [["Saving Throws", (m.saves || []).join(", ")], ["Skills", (m.skills || []).join(", ")], ["Damage Vulnerabilities", m.vul], ["Damage Resistances", m.res], ["Damage Immunities", m.imm], ["Condition Immunities", m.ci], ["Senses", m.senses], ["Languages", m.lang]]
+  [["Saving Throws", (m.saves || []).join(", ")], ["Skills", (m.skills || []).join(", ")], ["Damage Vulnerabilities", m.vul], ["Damage Resistances", m.res], ["Damage Immunities", m.imm], ["Condition Immunities", m.ci], ["Senses", m.senses], ["Languages", m.lang], ["Gear", bsPrintedGear(m, ed)]]
     .forEach(([k, v]) => { if (v) L.push(`${k} ${v}`); });
   if (monsterReferenceOnly(m)) L.push("Reference only — incomplete or unapproved rules; consult the exact source.");
   if (m.noPrintedActions) L.push(`No printed Actions section (${m.noPrintedActions.source}, p. ${m.noPrintedActions.page}).`);

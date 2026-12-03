@@ -173,10 +173,14 @@ const server = http.createServer((req,res) => {
       assert.match(lichText,/41,000 XP in its lair/);
       assert.match(lichText,/3 \(4 in its lair\)/);
       assert.match(lichText,/Fireball \(level 5 version\)/);
+      assert.match(lichText,/Gear Component Pouch/);
       await page.click(`#fightWin [data-fsel="foe:${bossIds.enemies[1]}"]`);
       const legacyLichText=await fightBlock.innerText();
       assert.match(legacyLichText,/Rejuvenation/);
       assert.doesNotMatch(legacyLichText,/41,000 XP in its lair/);
+      assert.doesNotMatch(legacyLichText,/Gear Component Pouch/);
+      const exportText=await page.evaluate(()=>bsText(dmData("monsterData")["2024"].find(m=>m.n==="Warrior Veteran"&&!m.src),"2024"));
+      assert.match(exportText,/Gear Greatsword, Heavy Crossbow, Splint Armor/);
       await page.click(`#fightWin [data-fsel="foe:${bossIds.enemies[2]}"]`);
       const vampireText=await fightBlock.innerText();
       assert.match(vampireText,/Charm \(Recharge 5–6\)/);
