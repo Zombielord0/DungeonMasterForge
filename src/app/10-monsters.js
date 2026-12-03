@@ -590,7 +590,7 @@ function bsSbHTML(m, ed) {
     <div class="sb-rule"></div>
     ${(m.traits || []).map(([n, t]) => `<p><b><i>${esc(n)}.</i></b> ${bsFmt(t)}</p>`).join("")}
     ${sec("Actions", m.actions)}${sec("Bonus Actions", m.bonus)}${sec("Reactions", m.reacts)}${sec("Legendary Actions", m.legend, legIntro)}${sec("Lair Actions", (m.lair || []).map((a,i)=>Array.isArray(a)?a:["Lair action "+(i+1),a]), "<p>Use the encounter’s initiative setting (2014 default: 20, losing ties).</p>")}${sec("Mythic Actions", m.mythic)}${sec("Regional Effects", regional)}
-    ${!m.src && ed === "2024" && m.srdRulesPage ? `<p class="hint book-line">Rules: <a href="https://www.dndbeyond.com/srd" target="_blank" rel="noopener">SRD 5.2.1</a>, p. ${esc(m.srdRulesPage)} · CC BY 4.0</p>` : ""}
+    ${!m.src && ["2014", "2024"].includes(ed) && m.srdRulesPage ? `<p class="hint book-line">Rules: <a href="${ed === "2024" ? "https://www.dndbeyond.com/srd" : "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf"}" target="_blank" rel="noopener">SRD ${ed === "2024" ? "5.2.1" : "5.1"}</a>, p. ${esc(m.srdRulesPage)} · CC BY 4.0</p>` : ""}
   </div>`;
 }
 function bsText(m, ed) {

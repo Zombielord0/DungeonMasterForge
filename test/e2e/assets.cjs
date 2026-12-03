@@ -79,6 +79,7 @@ const server = http.createServer((req, res) => {
       const {restoreRevisedSrdCastingQualifiers}=await import("../../tools/srd-spellcasting-qualifiers.mjs");
       const {restoreRevisedSrdResourceHeadings}=await import("../../tools/srd-resource-headings.mjs");
       const {addRevisedSrdMonsterGear}=await import("../../tools/srd-monster-gear.mjs");
+      const {anchorLegacySrdMonsters}=await import("../../tools/srd-legacy-monster-anchors.mjs");
       const {describeSrdBeasts}=await import("../../tools/srd-beast-descriptions.mjs");
       const {describeSrdFiendsAndUndead}=await import("../../tools/srd-fiend-undead-descriptions.mjs");
       const {describeSrdWorldCreatures}=await import("../../tools/srd-world-descriptions.mjs");
@@ -95,6 +96,7 @@ const server = http.createServer((req, res) => {
       reviewed=restoreRevisedSrdCastingQualifiers(reviewed);
       reviewed=restoreRevisedSrdResourceHeadings(reviewed);
       reviewed=addRevisedSrdMonsterGear(reviewed);
+      reviewed=anchorLegacySrdMonsters(reviewed);
       check("monster description overlays preserve exact edition and printing identities",identity(reviewed)===preserved);
       for(const ed of ["2014","2024"])reviewed[ed]=annotateMonsterContent(reviewed[ed],ed,sourceBooks);
     }
@@ -115,6 +117,12 @@ const server = http.createServer((req, res) => {
     check("Black Flag original descriptions are emitted on all 97 shared printings",
       actual.filter(r=>r.src==="bfrd"&&r.desc?.trim()).length===97 &&
       /cliff-climbing hag/.test(actual.find(r=>r.src==="bfrd"&&r.n==="Ambush Hag")?.desc||""));
+    const legacyTome = rs => rs.filter(r=>r.src==="tob").map(({desc,...r})=>r);
+    check("Tome of Beasts 2016 descriptions retain all shared printings and stats",
+      JSON.stringify(legacyTome(actual))===JSON.stringify(legacyTome(original)) &&
+      actual.filter(r=>r.src==="tob"&&r.desc?.trim()).length===55 &&
+      /ice-burrowing elemental/.test(actual.find(r=>r.src==="tob"&&r.n==="Adult Rime Worm")?.desc||""));
+
   }
   const SRC = path.join(__dirname, "..", "..", "src");
   const appJs = files.find(x => /^\/assets\/app\.\w+\.js$/.test(x)), appCss = files.find(x => /^\/assets\/app\.\w+\.css$/.test(x));
