@@ -211,7 +211,7 @@ function progressionRows(ed, kind, name, option = "") {
       const features = revised ? revisedNames.split(", ").filter(Boolean)
         : [...(C.f[level] || []), ...(!C.hb && additions ? additions.split(", ") : [])];
       features.filter(f => f !== C.sub[0] && f !== name + " Subclass" && !/^(Primal Path|Bard College|Divine Domain|Druid Circle|Martial Archetype|Monastic Tradition|Sacred Oath|Ranger Archetype|Roguish Archetype|Sorcerous Origin|Otherworldly Patron|Arcane Tradition)$/.test(f))
-        .forEach(f => add(level, f, revised ? PROGRESSION_SUMMARIES[f] || FEAT_DESC_2024[f] || PROGRESSION_FILL_2024[f] || PROGRESSION_FILL[f] || "" : featDesc(f, ctx) || PROGRESSION_SUMMARIES[f] || FEAT_DESC_2024[f] || PROGRESSION_FILL[f] || ""));
+        .forEach(f => add(level, f, (!C.hb && classProgressionRules(ed, name, f)) || (revised ? PROGRESSION_SUMMARIES[f] || FEAT_DESC_2024[f] || PROGRESSION_FILL_2024[f] || PROGRESSION_FILL[f] || "" : featDesc(f, ctx) || PROGRESSION_SUMMARIES[f] || FEAT_DESC_2024[f] || PROGRESSION_FILL[f] || "")));
       if (level === choice && subclassList(ed, name).length) add(level, "Choose a subclass", PROGRESSION_FILL["Choose a subclass"]);
       const milestones = name === "Cleric" && revised ? [6, 17] : SUBCLASS_MILESTONES[name];
       if (!C.hb && milestones?.includes(level)) add(level, "Subclass feature", "Select a subclass above to see the feature.");
@@ -317,11 +317,13 @@ function openProgression(ed, kind, name, option, trigger, { setLineage, requireL
   }
   const choices = kind === "class" ? (campaign ? campaignSubclassChoices(ed, name) : subclassList(ed, name))
     : kind === "species" ? (campaign || setLineage ? campaignLineageChoices(ed, name) : Object.keys(PC_RACES[ed][name].subs || {})).map(key => [key, subLabel(ed, name, key)]) : [];
-  const builtIn = kind === "class" && !classData(ed, name).hb;
+  const classEntry = kind === "class" ? classData(ed, name) : null;
+  const builtIn = classEntry && !classEntry.hb;
+  const overview = classOverview(ed, name, classEntry);
   const source = ed === "2024" ? "5.2.1" : "5.1";
   const species = kind === "species" ? PC_RACES[ed][name] : null;
   const subclass = kind === "subclass" ? (campaign ? campaignSubclassChoices(ed, name) : subclassList(ed, name)).find(([key]) => key === option) : null;
-  const sourceName = species?.src || subclass?.[3] || (kind === "class" ? classData(ed, name).hbx?.src : "");
+  const sourceName = species?.src || subclass?.[3] || classEntry?.hbx?.src || "";
   const attribution = sourceName ? dmBook(sourceName).name : species?.hb || subclass?.[2] ? "Homebrew" : "";
   const lineageLabel = species?.term || (ed === "2024" ? "Lineage" : "Subrace");
   const options = choices.map(([key, label, custom, book]) => {
@@ -332,6 +334,7 @@ function openProgression(ed, kind, name, option, trigger, { setLineage, requireL
   const speciesDescription=species?.catalogEntry?.desc||RACE_DESC[name];
   const dialog = characterReference(title, `
     <p class="hint">${esc(ed)} rules · Levels 1–20${kind === "species" ? " by character level" : " by class level"}</p>
+    ${overview ? `<p>${esc(overview)}</p>` : ""}
     ${species && speciesDescription ? `<p>${esc(speciesDescription)}</p>` : ""}
     ${attribution ? `<p class="hint">${esc(attribution)}</p>` : ""}
     ${subclass?.[1] ? `<p>${esc(subclass[1])}</p>` : ""}
