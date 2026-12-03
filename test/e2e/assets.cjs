@@ -95,6 +95,19 @@ const server = http.createServer((req, res) => {
     check(`${name}: the file name's fingerprint matches its contents`, !!f && f.includes("." + crypto.createHash("sha256").update(js).digest("hex").slice(0, 10) + "."));
     check(`${name}: the service worker keeps it for offline use`, !!f && sw.includes(`"${f}"`));
   }
+  if (extraMonsters) {
+    const scope={};
+    const extraJs=fs.readFileSync(path.join(ROOT,extraMonsters),"utf8");
+    new Function("window",extraJs)(scope);
+    const actual=JSON.parse(scope.DMDATA.monsterExtra);
+    const original=JSON.parse(fs.readFileSync(path.join(DATA,"extra-monsters.json"),"utf8"));
+    const printings=rs=>rs.filter(r=>r.src==="bfrd").map(({desc,...r})=>r);
+    check("Black Flag catalog preserves exact printing identities and mechanics",
+      JSON.stringify(printings(actual))===JSON.stringify(printings(original)));
+    check("Black Flag original descriptions are emitted on seven shared printings",
+      actual.filter(r=>r.src==="bfrd"&&r.desc?.trim()).length===7 &&
+      /cliff-climbing hag/.test(actual.find(r=>r.src==="bfrd"&&r.n==="Ambush Hag")?.desc||""));
+  }
   const SRC = path.join(__dirname, "..", "..", "src");
   const appJs = files.find(x => /^\/assets\/app\.\w+\.js$/.test(x)), appCss = files.find(x => /^\/assets\/app\.\w+\.css$/.test(x));
   const js = appJs ? fs.readFileSync(path.join(ROOT, appJs), "utf8") : "", css = appCss ? fs.readFileSync(path.join(ROOT, appCss), "utf8") : "";

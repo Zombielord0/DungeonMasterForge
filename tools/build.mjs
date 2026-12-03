@@ -34,6 +34,7 @@ import { describeSrdFeyGiantDragonMonstrosities } from "./srd-fey-giant-dragon-d
 import { describeBookMonsters } from "./book-monster-descriptions.mjs";
 import { enrichSrdMonsters } from "./srd-monster-descriptions.mjs";
 import { restoreRevisedSrdAttacks } from "./srd-attack-recovery.mjs";
+import { describeSupplementalMonsters } from "./supplemental-monster-descriptions.mjs";
 import { monsterContentAudit } from "./monster-content-audit.mjs";
 import { annotateMonsterContent } from "./monster-content-metadata.mjs";
 import { spellContentAudit } from "./spell-content-audit.mjs";
@@ -121,7 +122,7 @@ for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"],
   }
   if (["extra-spells", "extra-items", "extra-monsters", "extra-options"].includes(name)) {
     data = applyRecoveredContent(name, data, approvedRecovery, bookReferences);
-    if(name==="extra-monsters")data=annotateMonsterContent(data,null,sourceBooks);
+    if(name==="extra-monsters")data=annotateMonsterContent(describeSupplementalMonsters(data),null,sourceBooks);
   }
   if (name === "extra-spells") data = appendExactSpellReferences(data, emittedCatalogs.spells, [], bookReferences, srdSpellLinks, sourceBooks, JSON.parse(read("data/reference-spell-text.json")).spells).data;
   if (name === "extra-options") {

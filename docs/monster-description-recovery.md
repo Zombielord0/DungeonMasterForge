@@ -68,6 +68,10 @@ Compared the incomplete attack openings against [Wizards' SRD 5.2.1](https://med
 
 This is coverage of the missing attack-text boundaries, not full source certification. It does not validate alternate action text, spell levels, monster resources, conditions, saves, encounter behavior, or separately licensed printings. No 2014 entry, name/source/edition identity, or playability status changed.
 
+## Tenth batch candidate: Black Flag pilot
+
+Matched seven shared-edition Black Flag entries to the same names, CR, AC, HP, and feature headings in the [public Black Flag reference rendering](https://bfrd.net/monsters/). [Kobold Press licenses the reference document under CC BY 4.0](https://koboldpress.com/black-flag-roleplaying/). New descriptions are original. The seven proofs are [Ambush Hag](https://bfrd.net/monsters/ambush-hag), [Bloatblossom](https://bfrd.net/monsters/bloatblossom), [Crimson Jelly](https://bfrd.net/monsters/crimson-jelly), [Hivebound](https://bfrd.net/monsters/hivebound), [Lantern Hagfish](https://bfrd.net/monsters/lantern-hagfish), [Scorch Drake](https://bfrd.net/monsters/scorch-drake), and [Wood Herald](https://bfrd.net/monsters/wood-herald). This pass changes neither mechanics nor source labels. Exact mechanical verification remains open; feature headings, including the Wood Herald’s Brambly Bark reaction, are an identity check rather than rules certification.
+
 ## Verification
 
 Before publishing batches five and six together, [Checks 47007601157](https://github.com/Zombielord0/DungeonMasterForge/actions/runs/47007601157) completed 55 of 56 suites on the current class-work parent. The sole remaining failure expected older wording for the revised Ranger's Foe Slayer. The test now verifies the same level-20 row and the full d10-instead-of-d6 Hunter’s Mark rule against the new wording. No class description or class rule was edited. The token test passed on retry in that run.
