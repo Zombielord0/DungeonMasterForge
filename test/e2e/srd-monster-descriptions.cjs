@@ -117,6 +117,25 @@ const server = http.createServer((req,res) => {
       assert.match(await dracolich.locator(".statblock").innerText(),/soul gem remains undiscovered/);
       assert.match(await dracolich.locator(".statblock").innerText(),/Reference only/);
       assert.equal(await dracolich.locator('[data-bs="addN"]').isDisabled(),true);
+      for(const [book,name,lore] of [
+        ["deadfall","Abveku","movement begin like a dance"],
+        ["wthc","Corrupted Rat","first successful strike"],
+        ["rthw","Vampire Mind Flayer","goes after thought"],
+        ["aif","Adult Spirit Dragon","distort time instead"],
+        ["au","Living Thunderwave","continuing motion"],
+        ["lfl","Lorwyn Giant","spoken name can carry sleep"],
+        ["wow","Alleria Windrunner","different cues to her direction"]
+      ]) {
+        await page.selectOption("#bsBook",book);
+        await page.fill("#bsQ",lore);
+        const ref=page.locator("#bsList .sp-row").filter({has:page.getByText(name,{exact:true})});
+        await ref.locator(".sp-head").click();
+        const detail=await ref.locator(".statblock").innerText();
+        assert.ok(detail.includes(lore),name);
+        assert.match(detail,/Reference only/);
+        assert.equal(await ref.locator('[data-bs="addN"]').isDisabled(),true,name);
+      }
+      await page.selectOption("#bsBook","");
       await page.click('label:has(input[name="bsEd"][value="2014"])');
       await page.waitForFunction(() => document.querySelector("#bsCount").textContent.includes("2014 monsters"));
       await page.fill("#bsQ","Giant Eagle");

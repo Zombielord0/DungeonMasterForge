@@ -93,6 +93,7 @@ test("book summaries preserve the exact printing, existing rules and reference-o
     ...["Barlgura", "Carrion Crawler", "Death Tyrant", "Displacer Beast", "Kuo-toa", "Nothic", "Umber Hulk",
       "Arch-hag", "Arcanaloth", "Banshee", "Beholder", "Blob of Annihilation", "Dracolich", "Larva"].map(n=>`mm-2025:${n}`),
     "rthw:Ebonbane", "rthw:Harkon Lukas", "wthc:Swarm of Corrupted Rats",
+    ...Object.entries(JSON.parse(readFileSync(new URL("../data/reference-monster-lore.json", import.meta.url),"utf8"))).flatMap(([src, entries])=>Object.keys(entries).map(n=>src+":"+n)),
   ].sort());
   for(const {desc,...row} of bookRows) {
     assert.ok(desc);

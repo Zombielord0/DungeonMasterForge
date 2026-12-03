@@ -1,5 +1,6 @@
 // Original encounter-facing summaries checked against their exact book printings.
 // Scope is the exact book printing. Existing rules and playability status are untouched.
+import {describeExactReferenceMonsters} from "./reference-monster-lore.mjs";
 const byNameAndPage = {
   "Barlgura": [31, "A heavy, agile demon that guards its territory like a hunting ground. It can use magic to mask an approach, then close suddenly. Give the party visible signs of a claimed area before the demon reaches them."],
   "Carrion Crawler": [66, "A long scavenger that follows the smell of decay. Its tentacles can stop a victim from moving before the creature has to come close enough to bite. The floor is not the only direction from which to expect it."],
@@ -32,7 +33,7 @@ const bySource = {
 export function describeBookMonsters(catalog) {
   const rows=catalog["2024"];
   if (!Array.isArray(rows)) return catalog;
-  return { ...catalog, "2024": rows.map(row => {
+  return describeExactReferenceMonsters({ ...catalog, "2024": rows.map(row => {
     if (!Object.hasOwn(bySource,row.src) || row.desc?.trim() || row.hb || row.pend || row.recoveryId) return row;
     const descriptions=bySource[row.src];
     if (!Object.hasOwn(descriptions,row.n)) return row;
@@ -43,5 +44,5 @@ export function describeBookMonsters(catalog) {
         row.actions?.some(([name])=>name==="Bite") !== true ||
         rows.filter(other=>other.n===row.n && other.src===row.src && other.page==null).length!==1)) return row;
     return { ...row, desc };
-  }) };
+  }) });
 }
