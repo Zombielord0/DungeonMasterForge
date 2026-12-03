@@ -124,7 +124,9 @@ const server = http.createServer((req,res) => {
         ["aif","Adult Spirit Dragon","distort time instead"],
         ["au","Living Thunderwave","continuing motion"],
         ["lfl","Lorwyn Giant","spoken name can carry sleep"],
-        ["wow","Alleria Windrunner","different cues to her direction"]
+        ["wow","Alleria Windrunner","different cues to her direction"],
+        ["mm-2025","Swarm of Stirges","crowd on the wing"],
+        ["efota","Dreaming Dark Mindkiller","quiet threat can reach directly"]
       ]) {
         await page.selectOption("#bsBook",book);
         await page.fill("#bsQ",lore);

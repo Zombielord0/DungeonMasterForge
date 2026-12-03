@@ -8,7 +8,7 @@ const rows=read("monsters");
 const manifest=read("reference-monster-lore");
 const books=read("extra-books").books;
 
-test("all 236 exact private-book matches get original descriptions only; every row stays reference-only",()=>{
+test("all 417 exact private-book matches get original descriptions only; every row stays reference-only",()=>{
   const output=describe(rows);
   assert.equal(output["2014"],rows["2014"]);
   const got={};
@@ -26,8 +26,8 @@ test("all 236 exact private-book matches get original descriptions only; every r
     assert.equal(receipt[6],desc);
     got[row.src]=(got[row.src]||0)+1;
   }
-  assert.deepEqual(got,{au:19,deadfall:6,aif:40,lfl:8,rthw:66,wthc:13,wow:84});
-  assert.equal(Object.values(got).reduce((n,v)=>n+v,0),236);
+  assert.deepEqual(got,{au:19,deadfall:6,aif:40,lfl:8,rthw:66,wthc:13,wow:84,"mm-2025":158,efota:23});
+  assert.equal(Object.values(got).reduce((n,v)=>n+v,0),417);
   assert.deepEqual(describe(output),output);
 });
 
@@ -43,4 +43,11 @@ test("source or edition mismatch and stat, feature, page, duplicate, or homebrew
   const rat=rows["2024"].find(r=>r.src==="wthc"&&r.n==="Corrupted Rat");
   assert.match(describe({"2024":[rat]})["2024"][0].desc,/successful strike/);
   assert.deepEqual(describe({"2024":[{...rat,page:3}]})["2024"],[{...rat,page:3}]);
+  const stirges=rows["2024"].find(r=>r.src==="mm-2025"&&r.n==="Swarm of Stirges");
+  assert.match(describe({"2024":[stirges]})["2024"][0].desc,/crowd on the wing/);
+  const stillUnverified=rows["2024"].filter(r=>[
+    "Psychic Gray Ooze","Sivis Scribe","Vulkoori Stingblade","Domestic Wonder","Flying Wonder","Swarm of Gremishkas"
+  ].includes(r.n)||r.src==="hotb");
+  assert.equal(stillUnverified.length,17);
+  assert.deepEqual(describe({"2024":stillUnverified})["2024"],stillUnverified);
 });
