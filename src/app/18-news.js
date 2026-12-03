@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-03-rogue-thief-rules", date:"2026-12-03", title:"Rogue and Thief rules by edition", go:"roster", items:[
+    "The level preview now explains which checks qualify for Reliable Talent, the costs and saves for Cunning Strike, and when a Thief can take a second turn. The 2014 and 2024 rules are shown separately."
+  ]},
   { id:"2026-12-03-srd-beasts", date:"2026-12-03", title:"Descriptions for SRD beasts", go:"monsters", items:[
     "Every 2014 and 2024 SRD beast now has an encounter description. Their existing rules and edition-specific versions are unchanged."
   ]},
