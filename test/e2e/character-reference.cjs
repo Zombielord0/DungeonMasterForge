@@ -277,6 +277,24 @@ const { chromium } = require("playwright");
       [10, /Eldritch Hex.*Disadvantage on saves.*Thought Shield.*without permission.*Resistance to Psychic/s],
       [14, /Create Thrall.*without Concentration.*1 minute.*Warlock level plus your Charisma modifier.*first time each turn.*Hex.*Psychic damage/s],
     ]);
+    await coreReference("2024", "Wizard", "Abjurer", [
+      [3, /Abjuration Savant.*level 2 or lower.*Arcane Ward.*twice your Wizard level.*Resistance or Vulnerability.*0 HP.*two ward HP per slot level.*Bonus Action/s],
+      [6, /Projected Ward.*visible creature within 30 feet.*Reaction.*Resistance or Vulnerability first/s],
+      [10, /Spell Breaker.*Counterspell and Dispel Magic.*Bonus Action.*Proficiency Bonus.*keep the slot/s],
+      [14, /Spell Resistance.*Advantage on saving throws.*Resistance to damage/s],
+    ]);
+    await coreReference("2024", "Wizard", "Diviner", [
+      [3, /Divination Savant.*level 2 or lower.*Portent.*discarding unused results.*Before you or a creature you can see.*at most one roll per turn/s],
+      [6, /Expert Divination.*level 2 or higher.*lower than the one you spent.*cannot be higher than level 5/s],
+      [10, /The Third Eye.*Bonus Action.*120-foot Darkvision.*read every language.*See Invisibility without a slot.*start a Short or Long Rest/s],
+      [14, /Greater Portent.*three d20 results.*each Long Rest/s],
+    ]);
+    await coreReference("2024", "Wizard", "Illusionist", [
+      [3, /Illusion Savant.*level 2 or lower.*Improved Illusions.*at least 10 feet.*without using a normal cantrip choice.*both a sound and an image/s],
+      [6, /Phantasmal Creatures.*Summon Beast and Summon Fey.*spectral appearance.*once per spell per Long Rest.*half its normal HP/s],
+      [10, /Illusory Self.*attack misses.*Short or Long Rest.*level 2 or higher spell slot/s],
+      [14, /Illusory Reality.*inanimate, nonmagical.*Bonus Action.*ongoing.*1 minute.*can.t deal damage or inflict conditions/s],
+    ]);
     await coreReference("2014", "Fighter", "Champion", [
       [1, /Fighting Style.*Archery.*Protection.*while holding a shield/],
       [7, /Remarkable Athlete.*rounded up.*running long jump/],

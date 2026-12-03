@@ -267,3 +267,10 @@ Audit base-class rows that still fall back to short, generic text; prioritize Cl
 - Lists every spell tier and describes all four Steps of the Fey, Celestial Resilience’s separate formulas, Searing Vengeance’s target and radius, the Awakened Mind range and language limits, and precisely when the aberration gains defense and deals bonus damage.
 - Existing revised patron spell tables match the printed spell tiers (the catalog name Hideous Laughter is the printed Tasha’s Hideous Laughter). This is a reference text change only; it does not change grants, spell automation, or existing sheet reminders.
 - All four revised Warlock subclasses have a first text review. Candidate totals 85/88 core (45/48 revised), 50/233 raw supplemental.
+
+## Thirty-seventh batch: remaining 2024 Wizard subclasses
+
+- Source: licensed 2024 Player’s Handbook [Abjurer](https://roll20.net/compendium/dnd5e/Subclasses:Abjurer?expansion=32231), [Diviner](https://roll20.net/compendium/dnd5e/Subclasses:Diviner?expansion=32231), and [Illusionist](https://roll20.net/compendium/dnd5e/Subclasses:Illusionist?expansion=32231). Earlier Wizard schools stay distinct.
+- Expanded each Savant spellbook choice, ward timing and Resistance ordering, Portent’s timing and dice retention, and Illusory Self and Reality limits. The revised Third Eye has three choices, not the earlier Ethereal Sight choice.
+- Text only: existing spell grant tables and runtime are unchanged. Check the Abjurer’s and Illusionist’s always-prepared spells and the Wizard chooser in a separate mechanics review; the reference describes their printed behavior without claiming that it is automated.
+- This completes the first text review of all 88 built-in subclass printings, including 48 revised printings, alongside all 24 standard base class entries. At this candidate, only 50/233 additional raw supplemental subclass rows have a first text review.

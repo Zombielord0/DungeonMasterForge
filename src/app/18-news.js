@@ -2,12 +2,15 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
-  { id: "2026-12-03-iphone-install", date: "2026-12-03", title: "Install the Forge on iPhone and iPad", items: [
-    "Tap Install app on the sign-in screen or toolbar for steps to add the Forge to your Home Screen."
-  ] },
+  { id:"2026-12-03-revised-wizard-subclasses", date:"2026-12-03", title:"Fuller 2024 Wizard school rules", go:"roster", items:[
+    "Abjurer explains how the ward absorbs damage and recharges, Diviner clarifies Portent and the Third Eye, and Illusionist spells out what its illusions can do."
+  ]},
   { id:"2026-12-03-revised-warlock-subclasses", date:"2026-12-03", title:"Fuller 2024 Warlock patron rules", go:"roster", items:[
     "All patron spell tiers are shown. The new text clarifies Archfey teleport options, Celestial healing, and a Great Old One’s link to its aberration."
   ]},
+  { id: "2026-12-03-iphone-install", date: "2026-12-03", title: "Install the Forge on iPhone and iPad", items: [
+    "Tap Install app on the sign-in screen or toolbar for steps to add the Forge to your Home Screen."
+  ] },
   { id:"2026-12-03-revised-sorcerer-subclasses", date:"2026-12-03", title:"Fuller 2024 Sorcerer subclass references", go:"roster", items:[
     "See the Aberrant and Clockwork spell lists, clearer point costs and limits, and the full 2024 Wild Magic Surge outcomes in the character reference."
   ]},
