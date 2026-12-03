@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-03-revised-beast-master-commands", date:"2026-12-03", title:"Clearer 2024 Beast Master companion rules", go:"roster", items:[
+    "The preview explains both ways to command the companion, how to revive or replace it, and when Bestial Fury and Share Spells apply."
+  ]},
   { id:"2026-12-03-xanathar-caster-final", date:"2026-12-03", title:"Finished the original Xanathar’s subclass rules pass", go:"roster", items:[
     "All 31 Xanathar’s subclass entries have expanded descriptions. The last six explain Sorcerer affinities, the Celestial and Hexblade spell options, and War Magic’s defenses."
   ]},

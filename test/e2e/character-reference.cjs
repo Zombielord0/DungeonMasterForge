@@ -188,8 +188,10 @@ const { chromium } = require("playwright");
       [15, /Share Spells.*within 30 feet/]
     ]);
     await coreReference("2024", "Ranger", "Beast Master", [
-      [3, /Primal Companion.*beast of the land, sea or sky/],
-      [11, /Bestial Fury.*Hunter's Mark/]
+      [3, /Primal Companion.*beast of the land, sea or sky.*forgo one attack.*Incapacitated.*last hour.*spell slot.*full hit points after 1 minute.*Long Rest.*Primal Bond/s],
+      [7, /Exceptional Training.*use your Bonus Action.*Dash, Disengage, Dodge, or Help using its own Bonus Action.*Force damage/s],
+      [11, /Bestial Fury.*Beast's Strike.*action twice.*first hit each turn.*Hunter's Mark.*extra Force damage/s],
+      [15, /Share Spells.*cast a spell that targets you.*companion too.*within 30 feet/s]
     ]);
     await coreReference("2014", "Cleric", "Knowledge Domain", [
       [1, /Domain Spells.*Speak with Dead.*Legend Lore.*Blessings of Knowledge/s],
