@@ -7017,37 +7017,37 @@
     "ed": "2014",
     "book": true,
     "src": "xge",
-    "desc": "2014 Cleric subclass from Xanathar’s Guide to Everything, p. 18.",
+    "desc": "Forge Clerics bring divine magic to smithcraft. They bless arms and armor, turn raw metal into useful gear, and withstand the heat of the forge. These spells are always prepared and don’t count against your Cleric preparation limit. Cleric level 1: Identify, Searing Smite; level 3: Heat Metal, Magic Weapon; level 5: Elemental Weapon, Protection from Energy; level 7: Fabricate, Wall of Fire; level 9: Animate Objects, Creation.",
     "features": [
       {
         "l": 1,
         "n": "Blessing of the Forge",
-        "d": "After a long rest, make one nonmagical suit of armor or weapon magical with a +1 bonus."
+        "d": "When you finish a long rest, touch one nonmagical suit of armor or simple or martial weapon. It becomes magical with +1 AC if armor, or +1 to attack and damage rolls if a weapon. The blessing ends when you finish your next long rest or die. Recover the use on a long rest."
       },
       {
         "l": 1,
         "n": "Bonus Proficiency",
-        "d": "Gain heavy armor and smith’s tools proficiency."
+        "d": "Gain proficiency with heavy armor and smith’s tools."
       },
       {
         "l": 2,
         "n": "Channel Divinity: Artisan's Blessing",
-        "d": "Use a ritual and metal of equal value to create a qualifying object worth at most 100 gp."
+        "d": "Spend Channel Divinity on a 1-hour ritual to make a nonmagical item that includes metal and costs no more than 100 gp. Lay out metal of equal value, including coins if desired; the ritual consumes it to form the entire item. You can make a simple or martial weapon, a suit of armor, ten pieces of ammunition, a set of tools, or another qualifying object. It appears on an unoccupied surface within 5 feet when the ritual ends. You can copy a qualifying object if you have the original with you for the ritual."
       },
       {
         "l": 6,
         "n": "Soul of the Forge",
-        "d": "Resist fire and gain +1 AC in heavy armor."
+        "d": "You resist fire damage and gain +1 AC while wearing heavy armor."
       },
       {
         "l": 8,
         "n": "Divine Strike",
-        "d": "Add fire damage to one weapon hit per turn."
+        "d": "Once on each of your turns when you hit a creature with a weapon attack, you can deal 1d8 extra fire damage. This increases to 2d8 at Cleric level 14."
       },
       {
         "l": 17,
         "n": "Saint of Forge and Fire",
-        "d": "Gain fire immunity and resist nonmagical weapon damage while wearing heavy armor."
+        "d": "You are immune to fire damage. While wearing heavy armor, resist bludgeoning, piercing, and slashing damage from nonmagical attacks."
       }
     ],
     "page": 18,
@@ -7067,37 +7067,37 @@
     "ed": "2014",
     "book": true,
     "src": "xge",
-    "desc": "2014 Cleric subclass from Xanathar’s Guide to Everything, p. 19.",
+    "desc": "Grave Clerics protect the boundary between life and death. They stabilize the dying, sense undead, and can spare nearby allies from an otherwise devastating blow. These spells are always prepared and don’t count against your Cleric preparation limit. Cleric level 1: Bane, False Life; level 3: Gentle Repose, Ray of Enfeeblement; level 5: Revivify, Vampiric Touch; level 7: Blight, Death Ward; level 9: Antilife Shell, Raise Dead.",
     "features": [
       {
         "l": 1,
         "n": "Circle of Mortality",
-        "d": "Maximize healing dice when restoring HP to a creature at 0 HP and cast Spare the Dying from range as a bonus action."
+        "d": "When a spell you cast would roll dice to heal a creature at 0 hit points, use the highest result for each die. Learn Spare the Dying without using a Cleric cantrip choice; you can cast it as a bonus action at a range of 30 feet."
       },
       {
         "l": 1,
         "n": "Eyes of the Grave",
-        "d": "Sense nearby undead that are outside total cover."
+        "d": "As an action, sense the location of undead within 60 feet until your next turn ends. Total cover and protection from divination block detection. This does not reveal identity or capabilities. Uses equal your Wisdom modifier (minimum one), restored on a long rest."
       },
       {
         "l": 2,
         "n": "Channel Divinity: Path to the Grave",
-        "d": "Make a creature vulnerable to all damage from the next attack that hits it."
+        "d": "As an action, use Channel Divinity to curse a creature you can see within 30 feet until the end of your next turn. The next time you or an ally hits it with an attack, it is vulnerable to all damage from that attack, then the curse ends."
       },
       {
         "l": 6,
         "n": "Sentinel at Death's Door",
-        "d": "Turn a nearby critical hit into a normal hit as a reaction."
+        "d": "When you or a creature you can see within 30 feet suffers a critical hit, you can use a reaction to turn it into a normal hit and cancel effects triggered by the critical hit. Uses equal your Wisdom modifier (minimum one), restored on a long rest."
       },
       {
         "l": 8,
         "n": "Potent Spellcasting",
-        "d": "Add your Wisdom modifier to cleric cantrip damage."
+        "d": "Add your Wisdom modifier to damage you deal with Cleric cantrips."
       },
       {
         "l": 17,
         "n": "Keeper of Souls",
-        "d": "When an enemy dies nearby, restore HP to yourself or an ally."
+        "d": "When an enemy you can see dies within 60 feet, you or one creature you choose within 60 feet regains hit points equal to the enemy’s number of Hit Dice. You can’t use this while incapacitated or again before your next turn starts."
       }
     ],
     "page": 19,
@@ -7272,27 +7272,27 @@
     "ed": "2014",
     "book": true,
     "src": "xge",
-    "desc": "2014 Druid subclass from Xanathar’s Guide to Everything, p. 22.",
+    "desc": "Dreams Druids borrow magic from the Feywild to heal companions, hide a place to rest, and find hidden ways between places.",
     "features": [
       {
         "l": 2,
         "n": "Balm of the Summer Court",
-        "d": "Spend dice from a healing pool as a bonus action and grant temporary HP."
+        "d": "Your healing pool contains a number of d6s equal to your Druid level. As a bonus action, choose a creature you can see within 120 feet and spend at most half your Druid level in dice. Roll them to heal the target by the total and give it 1 temporary hit point per die spent. Recover all spent dice on a long rest."
       },
       {
         "l": 6,
         "n": "Hearth of Moonlight and Shadow",
-        "d": "Conceal your campsite and improve allies’ Perception and Stealth during a rest."
+        "d": "At the start of a short or long rest, touch a point to form an invisible 30-foot-radius sphere blocked by total cover. Inside, you and your allies gain +5 on Dexterity (Stealth) and Wisdom (Perception) checks. Light from open flames inside is invisible from outside. The sphere ends when the rest ends or you leave it."
       },
       {
         "l": 10,
         "n": "Hidden Paths",
-        "d": "Teleport yourself or a willing creature a limited number of times per long rest."
+        "d": "As a bonus action on your turn, teleport up to 60 feet to an unoccupied space you can see. Alternatively, as an action, teleport one willing creature you touch up to 30 feet to an unoccupied space you can see. Both options share uses equal to your Wisdom modifier (minimum one), restored on a long rest."
       },
       {
         "l": 14,
         "n": "Walker in Dreams",
-        "d": "After a short rest, cast a qualifying dream, divination, or return-travel spell without a slot."
+        "d": "When you finish a short rest, cast Dream (with you as messenger), Scrying, or Teleportation Circle without a slot or material components. This circle leads to the last place you finished a long rest on your current plane instead of a permanent circle. If you haven't finished a long rest on this plane, the circle fails without using the feature. Otherwise, recover the use on a long rest."
       }
     ],
     "page": 22,
@@ -7312,32 +7312,32 @@
     "ed": "2014",
     "book": true,
     "src": "xge",
-    "desc": "2014 Druid subclass from Xanathar’s Guide to Everything, p. 23.",
+    "desc": "Shepherd Druids protect beasts and fey, call on guardian spirits, and strengthen the creatures they summon.",
     "features": [
       {
         "l": 2,
         "n": "Speech of the Woods",
-        "d": "Speak Sylvan and communicate with beasts."
+        "d": "Speak, read, and write Sylvan. Beasts can understand your speech, and you can make sense of their sounds and movements. This does not make beasts friendly or let them communicate concepts beyond their intelligence."
       },
       {
         "l": 2,
         "n": "Spirit Totem",
-        "d": "Summon a Bear, Hawk, or Unicorn spirit for protection, attacks, or healing."
+        "d": "As a bonus action, summon a spirit at a point you can see within 60 feet; it creates a 30-foot-radius aura. It is neither creature nor object. Use a bonus action to move it up to 60 feet to a point you can see. It lasts 1 minute or until you are incapacitated, and you recover the use after a short or long rest. Choose Bear, Hawk, or Unicorn when you summon it.\nBear Spirit: When the spirit appears, chosen creatures in the aura gain temporary hit points equal to 5 + your Druid level. You and your allies in the aura have advantage on Strength checks and Strength saving throws.\nHawk Spirit: When an attacker rolls against a target inside the aura, use your reaction to give that roll advantage. You and your allies gain advantage on Wisdom (Perception) checks while within the aura.\nUnicorn Spirit: You and your allies have advantage on ability checks to detect creatures in the aura. When you spend a spell slot on a spell that restores a creature’s hit points inside or outside the aura, each creature you choose inside also heals hit points equal to your Druid level."
       },
       {
         "l": 6,
         "n": "Mighty Summoner",
-        "d": "Summoned beasts and fey gain extra HP and magical natural attacks."
+        "d": "A beast or fey summoned or created by a spell you cast gains 2 hit points per Hit Die. Its natural weapon damage counts as magical for overcoming resistance and immunity to nonmagical attacks and damage."
       },
       {
         "l": 10,
         "n": "Guardian Spirit",
-        "d": "Summons recover HP when ending their turns in your Spirit Totem aura."
+        "d": "A beast or fey you summoned or created with a spell regains hit points equal to half your Druid level when it ends its turn in your Spirit Totem aura."
       },
       {
         "l": 14,
         "n": "Faithful Summons",
-        "d": "When incapacitated against your will or reduced to 0 HP, summon beasts to defend you once per long rest."
+        "d": "If reduced to 0 hit points or made incapacitated against your will, you may immediately gain the benefits of the 2014 Conjure Animals as though using a 9th-level slot. Choose four beasts of CR 2 or lower, which appear within 20 feet of you. Without commands, they protect you and attack your foes. The spell lasts 1 hour without concentration, or until you dismiss it without an action. Recover the use on a long rest."
       }
     ],
     "page": 23,

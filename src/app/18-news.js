@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-03-xanathar-cleric-druid", date:"2026-12-03", title:"More detail for Xanathar’s Clerics and Druids", go:"roster", items:[
+    "The 2014 Forge and Grave previews list each domain’s spells. Dreams and Shepherd previews explain their healing, travel, and spirit choices."
+  ]},
   { id:"2026-12-03-xanathar-barbarian-bard", date:"2026-12-03", title:"Clearer Xanathar’s Barbarian and Bard rules", go:"roster", items:[
     "The 2014 subclass previews explain how Spirit Shield scales, what each Storm Herald environment does, and when Bards can use their flourishes and fey magic."
   ]},

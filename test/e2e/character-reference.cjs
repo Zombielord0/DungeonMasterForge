@@ -4262,6 +4262,36 @@ const { chromium } = require("playwright");
     ].entries()) assert.match(xanathar.rules[i],pattern);
     assert.match(xanathar.rendered,/Xanathar.*Storm Heralds draw on.*breathe underwater.*falls prone/s);
 
+    const xanatharDivine = await page.evaluate(async () => {
+      const entries = [
+        ["Cleric","Forge Domain",2,"Channel Divinity: Artisan's Blessing"],
+        ["Cleric","Grave Domain",2,"Channel Divinity: Path to the Grave"],
+        ["Druid","Circle of Dreams",14,"Walker in Dreams"],
+        ["Druid","Circle of the Shepherd",2,"Spirit Totem"],
+        ["Druid","Circle of the Shepherd",14,"Faithful Summons"],
+      ];
+      const rules=entries.map(([cls,sub,lv,n])=>progressionRows("2014","subclass",cls,sub)[lv-1].find(f=>f[0]===n)?.[1]||"");
+      const keys=entries.map(([cls,sub])=>subclassEntry("2014",cls,sub)?.src);
+      const details=[];
+      for (const name of ["Forge Domain","Grave Domain"]) {
+        const result=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===name&&r.group==="Cleric"&&r.source.includes("Xanathar"));
+        if(!result){details.push("");continue;}
+        result.open(null);
+        const dialog=document.querySelector("#characterReference"); details.push(dialog.textContent); dialog.close();
+      }
+      return {keys,rules,details};
+    });
+    assert.deepEqual(xanatharDivine.keys,Array(5).fill("xge"));
+    for(const [i,rx] of [
+      /1-hour ritual.*100 gp.*metal of equal value.*unoccupied surface within 5 feet/s,
+      /Channel Divinity.*within 30 feet.*until the end of your next turn.*vulnerable to all damage/s,
+      /short rest.*Teleportation Circle.*current plane.*fails without using the feature/s,
+      /30-foot-radius.*Bear Spirit.*Hawk Spirit.*Unicorn Spirit.*inside or outside the aura/s,
+      /2014 Conjure Animals.*9th-level.*four beasts of CR 2 or lower.*without concentration/s,
+    ].entries())assert.match(xanatharDivine.rules[i],rx);
+    assert.match(xanatharDivine.details[0],/Xanathar.*Identify, Searing Smite.*Animate Objects, Creation/s);
+    assert.match(xanatharDivine.details[1],/Xanathar.*Bane, False Life.*Antilife Shell, Raise Dead/s);
+
     const specialistRules = await page.evaluate(() => {
       const text = (ed, sub, level, key) => progressionRows(ed,"subclass","Artificer",sub)[level-1].find(([name])=>name===key)?.[1]||"";
       return ["2014", "2024"].map(ed=>({

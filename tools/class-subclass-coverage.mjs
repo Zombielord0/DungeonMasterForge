@@ -102,6 +102,10 @@ for(const id of [...Object.keys(phbReviewed),...needsSource]){
   if(!builtin.some(row=>row.id===id))throw Error(`Stale printing key: ${id}`);
 }
 const supplementalReviewed={
+  "reference-xge-cleric-forge-domain":{source:"xge",ed:"2014",pages:"18–19",previewTest:"explicit"},
+  "reference-xge-cleric-grave-domain":{source:"xge",ed:"2014",pages:"19–20",previewTest:"explicit"},
+  "reference-xge-druid-circle-of-dreams":{source:"xge",ed:"2014",pages:"22–23",previewTest:"explicit"},
+  "reference-xge-druid-circle-of-the-shepherd":{source:"xge",ed:"2014",pages:"23–24",previewTest:"explicit"},
   "reference-xge-barbarian-path-of-the-ancestral-guardian":{source:"xge",ed:"2014",pages:"9–10 + official errata",previewTest:"explicit"},
   "reference-xge-barbarian-path-of-the-storm-herald":{source:"xge",ed:"2014",pages:"10–11",previewTest:"explicit"},
   "reference-xge-barbarian-path-of-the-zealot":{source:"xge",ed:"2014",pages:"11",previewTest:"explicit"},
