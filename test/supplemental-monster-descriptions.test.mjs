@@ -130,17 +130,17 @@ test("Creature Codex descriptions cover all 356 retained printings in source-mat
   assert.deepEqual(describe(protectedRows),protectedRows);
 });
 
-test("Tome of Beasts 3 matches 204 exact printings, with explicit receipts for v1 action fallbacks",()=>{
+test("Tome of Beasts 3 matches all 396 exact printings, with explicit receipts for v1 action fallbacks",()=>{
   const manifest=JSON.parse(readFileSync(new URL("../data/tome-of-beasts-3-descriptions.json",import.meta.url),"utf8"));
   const output=describe(rows);
   const eligible=rows.filter(r=>r.src==="tob3");
   const changed=output.filter((r,i)=>r.src==="tob3"&&r!==rows[i]);
   assert.equal(eligible.length,396);
-  assert.equal(changed.length,204);
+  assert.equal(changed.length,396);
   assert.deepEqual(changed.map(x=>x.n).sort(),Object.keys(manifest).sort());
-  for(const [kind,count] of Object.entries({plant:26,giant:23,celestial:19,ooze:17,beast:42,dragon:21,construct:29,elemental:27}))assert.equal(changed.filter(x=>x.type===kind).length,count);
+  for(const [kind,count] of Object.entries({plant:26,giant:23,celestial:19,ooze:17,beast:42,dragon:21,construct:29,elemental:27,humanoid:43,monstrosity:42,fey:31,fiend:28,aberration:26,undead:22}))assert.equal(changed.filter(x=>x.type===kind).length,count);
   assert.deepEqual(Object.entries(manifest).filter(([,m])=>m[7]).map(([n,m])=>[n,m[7]]),[
-    ["Doom Creeper","doom-creeper"],["Dragon, Prismatic Wyrmling","dragon-prismatic-wyrmling"],["Dragon, Prismatic Young","dragon-prismatic-young"],["Giant, Firestorm","giant-firestorm"],["Giant, Shire","giant-shire"]
+    ["Doom Creeper","doom-creeper"],["Dragon, Prismatic Wyrmling","dragon-prismatic-wyrmling"],["Dragon, Prismatic Young","dragon-prismatic-young"],["Giant, Firestorm","giant-firestorm"],["Giant, Shire","giant-shire"],["Npc: Merchant Captain","npc:-merchant-captain"]
   ]);
   assert.equal(new Set(changed.map(row=>row.desc)).size,changed.length);
   for(const [i,row] of output.entries()){

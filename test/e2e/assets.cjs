@@ -147,9 +147,9 @@ const server = http.createServer((req, res) => {
       actual.some(r=>r.src==="tob2"&&r.n==="Shadow Giant"&&r.hp===209&&r.hd==="22d12+66"&&r.desc?.trim()) &&
       actual.some(r=>r.src==="ccdx"&&r.n==="Thread-Bound Constrictor Snake"&&r.actions?.some(a=>a[0]==="Bite"&&a[1].includes("reach 10 ft."))));
     const tome3 = rs => rs.filter(r=>r.src==="tob3").map(({desc,...r})=>r);
-    check("204 Tome of Beasts 3 descriptions retain all 396 shared printing identities",
+    check("all 396 Tome of Beasts 3 descriptions retain shared printing identities",
       JSON.stringify(tome3(actual))===JSON.stringify(tome3(original)) &&
-      actual.filter(r=>r.src==="tob3"&&r.desc?.trim()).length===204 &&
+      actual.filter(r=>r.src==="tob3"&&r.desc?.trim()).length===396 &&
       actual.some(r=>r.src==="tob3"&&r.n==="Doom Creeper"&&/ominous appearance of the rose/.test(r.desc||"")));
     check("Tome of Beasts 3 errata restores Spread Blight in the action list",
       actual.some(r=>r.src==="tob3"&&r.n==="Nullicorn"&&r.actions.some(a=>a[0]==="Spread Blight (Recharge 5–6)")&&
