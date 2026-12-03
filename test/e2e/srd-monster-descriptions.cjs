@@ -248,6 +248,18 @@ const server = http.createServer((req,res) => {
         assert.match(printed,/cocoon in a crypt/);
         assert.match(printed,/Cocoon Prey/);
         assert.match(printed,/Create Zombie/);
+        for(const [name,lore,feature] of [
+          ["Armory Golem","rack begins to move","Crossbow Barrage"],
+          ["Kitsune","foxlike stranger","Shapechanger"],
+          ["Hound of Tindalos","sharp corner","Entrance by Corners"]
+        ]) {
+          await page.fill("#bsQ",lore);
+          const entry=page.locator("#bsList .sp-row").filter({has:page.getByText(name,{exact:true})});
+          await entry.locator(".sp-head").click();
+          const details=await entry.locator(".statblock").innerText();
+          assert.ok(details.toLowerCase().includes(lore),name+" description "+edition);
+          assert.ok(details.includes(feature),name+" feature "+edition);
+        }
       }
       await page.goto(url+"#tracker");
       const bossIds=await page.evaluate(()=>{

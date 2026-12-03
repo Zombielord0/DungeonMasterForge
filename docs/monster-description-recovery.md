@@ -139,3 +139,7 @@ Follow-on provenance audit: the pinned Open5e dataset matches all 356 retained C
 ## Creature Codex: first four families
 
 Added 66 original descriptions for 21 beasts, 23 dragons, 11 giants and 11 oozes in the retained 2018 catalog. The [pinned Open5e fixture](https://github.com/open5e/open5e-api/tree/7d21c969d9290259a04ab678addc6c758f4ffa03/data/v2/kobold-press/ccdx) lists OGL 1.0a. The import guards on exact source, shared printing, core identity stats and a named feature. The new text is original encounter material, not a new rule or publisher lore; the original catalog is unmodified except for adding descriptions. Still open: 290 retained descriptions, before separately checking printed rule corrections against [publisher errata](https://koboldpress.com/errata/).
+
+### Creature Codex: six further families
+
+Added 120 exact original descriptions: 35 constructs, 24 aberrations, 20 celestials, 17 fey, 13 plants and 11 elementals. Existing stats, mechanics, source identity and save compatibility are unchanged. This completes ten families and reaches 186/356 retained shared printings in each rules edition, or 2,931/4,497 description rows overall. The remaining 170 are 56 humanoids, 46 monstrosities, 44 undead and 24 fiends. The secondary fixture supports identification and named mechanics; it is not evidence all rules have been compared to publisher errata.
