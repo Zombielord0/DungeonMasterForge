@@ -97,6 +97,7 @@ const server = http.createServer((req,res) => {
       const revisedFiendText=await revisedFiend.locator(".statblock").innerText();
       assert.match(revisedFiendText,/dream repeated/);
       assert.match(revisedFiendText,/Restless Touch/);
+      assert.match(revisedFiendText,/Nightmare \(Recharge 6\)/);
       assert.doesNotMatch(revisedFiendText,/Telepathic Bond/);
       await page.fill("#bsQ","scratching from several points");
       const swarm = page.locator("#bsList .sp-row").filter({hasText:"Swarm of Crawling Claws"});
@@ -151,6 +152,36 @@ const server = http.createServer((req,res) => {
       const legacyMire=await mire.locator(".statblock").innerText();
       assert.match(legacyMire,/hide in marshy ground/);
       assert.match(legacyMire,/Stunning Snap/);
+      await page.goto(url+"#tracker");
+      const bossIds=await page.evaluate(()=>{
+        const c=blankCampaign("Printed boss rules");
+        const rows=[["Lich","2024"],["Lich","2014"],["Vampire","2024"]].map(([name,ed])=>{
+          const stat=dmData("monsterData")[ed].find(row=>row.n===name&&!row.src);
+          return {name:name+" "+ed,stat:name,cr:stat.cr,count:1,row:stat,ed};
+        });
+        const enc=newEncounter(null,"Boss rule references",17,rows);
+        enc.enemies.forEach((e,i)=>{
+          const {row,ed}=rows[i]; e.statEdition=ed; e.statRef=bsPrintingRef(row,ed); e.init=15-i;
+        });
+        c.encounters=[enc]; Store.save(c); activeId=c.id; subTab="encounters"; renderTracker();
+        return {id:enc.id,enemies:enc.enemies.map(e=>e.id)};
+      });
+      await page.click(`[data-fopen="${bossIds.id}"]`);
+      const fightBlock=page.locator("#fightDetails .statblock");
+      await page.click(`#fightWin [data-fsel="foe:${bossIds.enemies[0]}"]`);
+      const lichText=await fightBlock.innerText();
+      assert.match(lichText,/41,000 XP in its lair/);
+      assert.match(lichText,/3 \(4 in its lair\)/);
+      assert.match(lichText,/Fireball \(level 5 version\)/);
+      await page.click(`#fightWin [data-fsel="foe:${bossIds.enemies[1]}"]`);
+      const legacyLichText=await fightBlock.innerText();
+      assert.match(legacyLichText,/Rejuvenation/);
+      assert.doesNotMatch(legacyLichText,/41,000 XP in its lair/);
+      await page.click(`#fightWin [data-fsel="foe:${bossIds.enemies[2]}"]`);
+      const vampireText=await fightBlock.innerText();
+      assert.match(vampireText,/Charm \(Recharge 5–6\)/);
+      assert.match(vampireText,/Bite \(Bat or Vampire Form Only\)/);
+      assert.match(vampireText,/11,500 XP in its lair/);
       assert.deepEqual(errors,[]);
       await context.close();
       console.log(`PASS ${width}px: lore search, both editions, revised casting, and Compendium detail`);

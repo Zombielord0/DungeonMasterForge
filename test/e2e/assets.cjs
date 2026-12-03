@@ -75,6 +75,9 @@ const server = http.createServer((req, res) => {
     if(name==="monsters"){
       const {enrichSrdMonsters}=await import("../../tools/srd-monster-descriptions.mjs");
       const {restoreRevisedSrdAttacks}=await import("../../tools/srd-attack-recovery.mjs");
+      const {restoreRevisedSrdBossRules}=await import("../../tools/srd-boss-rule-recovery.mjs");
+      const {restoreRevisedSrdCastingQualifiers}=await import("../../tools/srd-spellcasting-qualifiers.mjs");
+      const {restoreRevisedSrdResourceHeadings}=await import("../../tools/srd-resource-headings.mjs");
       const {describeSrdBeasts}=await import("../../tools/srd-beast-descriptions.mjs");
       const {describeSrdFiendsAndUndead}=await import("../../tools/srd-fiend-undead-descriptions.mjs");
       const {describeSrdWorldCreatures}=await import("../../tools/srd-world-descriptions.mjs");
@@ -87,6 +90,9 @@ const server = http.createServer((req, res) => {
       const preserved = identity(reviewed);
       reviewed=describeBookMonsters(describeSrdHumanoids(describeSrdFeyGiantDragonMonstrosities(describeSrdWorldCreatures(describeSrdFiendsAndUndead(describeSrdBeasts(enrichSrdMonsters(reviewed)))))));
       reviewed=restoreRevisedSrdAttacks(reviewed);
+      reviewed=restoreRevisedSrdBossRules(reviewed);
+      reviewed=restoreRevisedSrdCastingQualifiers(reviewed);
+      reviewed=restoreRevisedSrdResourceHeadings(reviewed);
       check("monster description overlays preserve exact edition and printing identities",identity(reviewed)===preserved);
       for(const ed of ["2014","2024"])reviewed[ed]=annotateMonsterContent(reviewed[ed],ed,sourceBooks);
     }

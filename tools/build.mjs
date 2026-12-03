@@ -34,6 +34,9 @@ import { describeSrdFeyGiantDragonMonstrosities } from "./srd-fey-giant-dragon-d
 import { describeBookMonsters } from "./book-monster-descriptions.mjs";
 import { enrichSrdMonsters } from "./srd-monster-descriptions.mjs";
 import { restoreRevisedSrdAttacks } from "./srd-attack-recovery.mjs";
+import { restoreRevisedSrdBossRules } from "./srd-boss-rule-recovery.mjs";
+import { restoreRevisedSrdCastingQualifiers } from "./srd-spellcasting-qualifiers.mjs";
+import { restoreRevisedSrdResourceHeadings } from "./srd-resource-headings.mjs";
 import { describeSupplementalMonsters } from "./supplemental-monster-descriptions.mjs";
 import { monsterContentAudit } from "./monster-content-audit.mjs";
 import { annotateMonsterContent } from "./monster-content-metadata.mjs";
@@ -103,6 +106,9 @@ for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"],
   if (name === "monsters") {
     data=describeBookMonsters(describeSrdHumanoids(describeSrdFeyGiantDragonMonstrosities(describeSrdWorldCreatures(describeSrdFiendsAndUndead(describeSrdBeasts(enrichSrdMonsters(applyRecoveredCoreMonsters(data,approvedRecovery))))))));
     data=restoreRevisedSrdAttacks(data);
+    data=restoreRevisedSrdBossRules(data);
+    data=restoreRevisedSrdCastingQualifiers(data);
+    data=restoreRevisedSrdResourceHeadings(data);
     for(const ed of ["2014","2024"])data[ed]=annotateMonsterContent(data[ed],ed,sourceBooks);
   }
   if (name === "spells") {
