@@ -274,7 +274,10 @@ const server = http.createServer((req,res) => {
           ["ccdx","Manastorm Golem",[/Hit Points 91/,/14d8\+28/]],
           ["ccdx","Adult Wasteland Dragon",[/Perception \+7/,/Stealth \+6/,/\+14 to hit/,/DC 19/]],
           ["tob2","Shadow Giant",[/Hit Points 209/,/22d12\+66/]],
-          ["tob2","Flayed Wraith",[/end of its next turn/,/10 \(3d6\) psychic damage/]]
+          ["tob2","Flayed Wraith",[/end of its next turn/,/10 \(3d6\) psychic damage/]],
+          ["tob3","Doom Creeper",[/ominous appearance of the rose/,/Decaying Vine/]],
+          ["tob3","Nullicorn",[/Spread Blight/,/DC 13 Constitution saving throw/]],
+          ["tob3","Kobold, Ghost Hunter",[/Flame Jet/,/19 \(4d6 \+ 5\) fire damage/,/13 \(3d8\) radiant damage/]]
         ]) {
           await page.selectOption("#bsBook",book);
           await page.fill("#bsQ",name);

@@ -1,4 +1,4 @@
-// Kobold Press, Creature Codex & Tome of Beasts 2, errata dated 2025-05-29:
+// Kobold Press, Creature Codex & Tome of Beasts 2 and 3, errata dated 2025-05-29:
 // https://koboldpress.com/errata/ . Receipts cover only these shared printings
 // and the listed pages/fields, not a certification of the complete stat blocks.
 // Apply after descriptions so source receipts continue to match original stats.

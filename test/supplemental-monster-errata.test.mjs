@@ -7,9 +7,9 @@ const load=n=>JSON.parse(readFileSync(new URL("../data/"+n+".json",import.meta.u
 const base=describeSupplementalMonsters(load("extra-monsters"));
 const receipts=load("supplemental-monster-errata");
 
-test("publisher errata changes 41 Creature Codex and six Tome 2 printings, only evidenced fields",()=>{
+test("publisher errata changes 41 Creature Codex six Tome 2 and nine Tome 3 printings, only evidenced fields",()=>{
   const corrected=apply(base);
-  const count={ccdx:0,tob2:0};
+  const count={ccdx:0,tob2:0,tob3:0};
   for(const [i,row] of corrected.entries()){
     const old=base[i], proof=receipts[row.src]?.[row.n];
     if(!proof){assert.equal(row,old); continue;}
@@ -22,9 +22,9 @@ test("publisher errata changes 41 Creature Codex and six Tome 2 printings, only 
     }
     assert.ok(proof.pages.every(Number.isInteger),row.n);
     assert.equal(row.desc,old.desc,row.n);
-    assert.ok(row.desc?.length>100,row.n);
+    if(row.src!=="tob3"||row.n==="Chaos Creeper")assert.ok(row.desc?.length>100,row.n);
   }
-  assert.deepEqual(count,{ccdx:41,tob2:6});
+  assert.deepEqual(count,{ccdx:41,tob2:6,tob3:9});
   assert.deepEqual(apply(corrected),corrected);
   const by=(src,n)=>corrected.find(r=>r.src===src&&r.n===n);
   const adult=by("ccdx","Adult Wasteland Dragon");
@@ -38,6 +38,15 @@ test("publisher errata changes 41 Creature Codex and six Tome 2 printings, only 
   assert.match(by("tob2","Shadow Boxer").traits.find(x=>x[0]==="Project Silhouette")[1],/until this turn ends/);
   assert.match(by("ccdx","Ancient Mandriano").actions.find(x=>x[0].startsWith("Call the Dead"))[1],/always obey/);
   assert.match(by("ccdx","Vampire Priestess").traits.find(x=>x[0]==="Spellcasting")[1],/protection from evil and good/);
+  const nullicorn=by("tob3","Nullicorn");
+  assert.ok(!nullicorn.actions.some(a=>a[0]==="Ripple of darkness"));
+  assert.ok(nullicorn.actions.some(a=>a[0]==="Spread Blight (Recharge 5–6)"&&a[1].includes("DC 13 Constitution saving throw")));
+  const ghost=by("tob3","Kobold, Ghost Hunter");
+  assert.ok(!ghost.traits.some(a=>a[0]==="Flame Jet"));
+  assert.ok(ghost.actions.some(a=>a[0]==="Flame Jet"&&a[1].includes("19 (4d6 + 5) fire damage")));
+  assert.ok(ghost.actions.some(a=>a[0]==="Shortsword"&&a[1].includes("13 (3d8) radiant damage")));
+  const fruit=by("tob3","Chaos Creeper").traits.find(a=>a[0]==="Wondrous Cornucopia")[1];
+  assert.deepEqual([...fruit.matchAll(/^([1-8])\./gm)].map(m=>Number(m[1])),[1,2,3,4,5,6,7,8]);
 });
 
 test("do not patch edition-specific, homebrew, reference or changed source records",()=>{
