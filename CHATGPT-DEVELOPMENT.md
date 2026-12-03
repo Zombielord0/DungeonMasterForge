@@ -220,3 +220,5 @@ Existing hourly DMForge regression monitoring/autofix is a coordinating worker, 
 - The 2024 Battle Master follow-up covers all 20 printed maneuvers in the character reference. Existing saved maneuver choices and the shared chooser are unchanged.
 
 - The 2024 Sorcerer review restores both complete subclass spell lists and all 25 Wild Magic surge bands in the character reference. It does not automate the surge or change spell grants.
+
+- The 2024 Warlock patron review covers the complete spell tiers and action, trigger and target rules for Archfey, Celestial and Great Old One. Existing runtime behavior and legacy printings remain unchanged.

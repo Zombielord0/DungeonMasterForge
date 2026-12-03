@@ -31,6 +31,9 @@ const srd2014={
 const srd2024={...srd2014, Monk:"Warrior of the Open Hand", Sorcerer:"Draconic Sorcery", Warlock:"Fiend Patron", Wizard:"Evoker"};
 // Update only after checking a printing's textual rules against the identified source.
 const phbReviewed={
+  "2024|Warlock|Archfey Patron":{pages:"2024 PHB, Roll20 licensed digital edition",previewTest:"explicit"},
+  "2024|Warlock|Celestial Patron":{pages:"2024 PHB, Roll20 licensed digital edition",previewTest:"explicit"},
+  "2024|Warlock|Great Old One Patron":{pages:"2024 PHB, Roll20 licensed digital edition",previewTest:"explicit"},
   "2024|Sorcerer|Aberrant Sorcery":{pages:"2024 PHB, Roll20 licensed digital edition",previewTest:"explicit"},
   "2024|Sorcerer|Clockwork Sorcery":{pages:"2024 PHB, Roll20 licensed digital edition",previewTest:"explicit"},
   "2024|Sorcerer|Wild Magic Sorcery":{pages:"2024 PHB, Roll20 licensed digital edition",previewTest:"explicit"},

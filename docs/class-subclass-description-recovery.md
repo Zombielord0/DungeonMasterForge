@@ -260,3 +260,10 @@ Audit base-class rows that still fall back to short, generic text; prioritize Cl
 - Includes all printed always-prepared spells, all shape and ward options, and all 25 Wild Magic outcome bands and their subrolls. The revised Tides of Chaos forces a surge without DM discretion, and Tamed Surge cannot choose the last band. Canonical printed spell names are expanded in the prose; existing spell grants use the catalog’s equivalent Black Tentacles and Telepathic Bond names and are unchanged.
 - Text only. The surge table is a tabletop reference, not an automated roller or effect tracker. The existing sheet action metadata and choice behavior are unchanged.
 - All four revised Sorcerer subclasses now have a first text review. Combined Battle Master/Sorcerer candidate totals: 82/88 core subclass printings (42/48 revised), 50/233 supplemental.
+
+## Thirty-sixth batch: remaining 2024 Warlock patrons
+
+- Source: licensed 2024 Player’s Handbook [Archfey](https://roll20.net/compendium/dnd5e/Subclasses:Archfey%20Patron?expansion=32231), [Celestial](https://roll20.net/compendium/dnd5e/Subclasses:Celestial%20Patron?expansion=32231), and [Great Old One](https://roll20.net/compendium/dnd5e/Subclasses:Great%20Old%20One%20Patron?expansion=32231). This does not overwrite legacy or Xanathar’s printings.
+- Lists every spell tier and describes all four Steps of the Fey, Celestial Resilience’s separate formulas, Searing Vengeance’s target and radius, the Awakened Mind range and language limits, and precisely when the aberration gains defense and deals bonus damage.
+- Existing revised patron spell tables match the printed spell tiers (the catalog name Hideous Laughter is the printed Tasha’s Hideous Laughter). This is a reference text change only; it does not change grants, spell automation, or existing sheet reminders.
+- All four revised Warlock subclasses have a first text review. Candidate totals 85/88 core (45/48 revised), 50/233 raw supplemental.

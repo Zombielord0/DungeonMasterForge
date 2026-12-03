@@ -259,6 +259,24 @@ const { chromium } = require("playwright");
       [14, /Controlled Chaos.*roll twice and choose one/s],
       [18, /Tamed Surge.*cannot choose the final row.*97–00.*subroll.*Long Rest/s],
     ]);
+    await coreReference("2024", "Warlock", "Archfey Patron", [
+      [3, /Archfey Spells.*Dominate Person.*Seeming.*Steps of the Fey.*minimum one.*Refreshing Step.*within 10 feet.*Taunting Step.*5 feet of your departure/s],
+      [6, /Misty Escape.*Reaction.*Disappearing Step.*until your next turn starts.*Dreadful Step.*departure or arrival.*2d10 Psychic/s],
+      [10, /Beguiling Defenses.*rounding down.*damage you actually took.*Pact Magic slot/s],
+      [14, /Bewitching Magic.*an action and a spell slot.*part of that same action/s],
+    ]);
+    await coreReference("2024", "Warlock", "Celestial Patron", [
+      [3, /Celestial Spells.*Sacred Flame.*Summon Celestial.*Healing Light.*Warlock level in d6s.*Bonus Action.*60 feet.*Charisma modifier.*Long Rest/s],
+      [6, /Radiant Soul.*Once per turn.*Radiant or Fire.*one of that spell.s targets/s],
+      [10, /Celestial Resilience.*Magical Cunning.*Short or Long Rest.*up to five.*half your Warlock level plus your full Charisma modifier/is],
+      [14, /Searing Vengeance.*about to make a Death Saving Throw.*half.*end Prone.*30 feet of the healed creature.*2d8.*current turn/s],
+    ]);
+    await coreReference("2024", "Warlock", "Great Old One Patron", [
+      [3, /Awakened Mind.*at least 1 mile.*Great Old One Spells.*Hideous Laughter.*Telekinesis.*Psychic Spells.*Verbal and Somatic/s],
+      [6, /Clairvoyant Combatant.*Wisdom save.*your attacks.*until the bond ends.*Pact Magic slot/s],
+      [10, /Eldritch Hex.*Disadvantage on saves.*Thought Shield.*without permission.*Resistance to Psychic/s],
+      [14, /Create Thrall.*without Concentration.*1 minute.*Warlock level plus your Charisma modifier.*first time each turn.*Hex.*Psychic damage/s],
+    ]);
     await coreReference("2014", "Fighter", "Champion", [
       [1, /Fighting Style.*Archery.*Protection.*while holding a shield/],
       [7, /Remarkable Athlete.*rounded up.*running long jump/],
