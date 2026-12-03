@@ -22,6 +22,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cinzel+Decorative:wght@700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Metamorphous&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/app.css">
 <meta name="forge-extra-monsters" content="/assets/extra-monsters.js">
+<meta name="forge-map-preview" content="/assets/map-preview.js">
 <meta name="forge-monster-index" content="/assets/monster-index.js">
 <meta name="forge-book-references-2014" content="/assets/book-references-2014.js">
 <meta name="forge-book-references-2024" content="/assets/book-references-2024.js">
@@ -301,7 +302,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
           <p class="hint" style="margin:6px 0 0">Pick the look itself under Style on the left.</p>
         </details>
       </div>
-      <div class="map-tools"><button class="btn sm" type="button" id="mapZoomOut" aria-label="Zoom out">−</button><button class="btn sm" type="button" id="mapZoomIn" aria-label="Zoom in">+</button><button class="btn sm" type="button" id="mapFit">Fit</button><span class="muted" id="mapToolsHint">Hover a room to find it in the key, click it to jump there. Drag to move around when zoomed in.</span></div>
+      <div class="map-tools"><button class="btn sm" type="button" id="mapZoomOut" aria-label="Zoom out">−</button><button class="btn sm" type="button" id="mapZoomIn" aria-label="Zoom in">+</button><button class="btn sm" type="button" id="mapFit">Fit</button><button class="btn sm" type="button" id="mapPreviewDungeon" aria-haspopup="dialog" hidden>3D preview</button><span class="muted" id="mapToolsHint">Hover a room to find it in the key, click it to jump there. Drag to move around when zoomed in.</span></div>
       <div class="map-wrap" id="mapWrap"><div class="map-stage"><canvas id="mapCanvas"></canvas><canvas id="mapOverlay" aria-hidden="true"></canvas></div></div>
       <div class="card" id="hostCard" style="margin-top:14px">
         <div class="sec-h"><h3>Player Screen</h3><span class="sp"></span><span class="badge" id="hostStatus">Not connected</span></div>
@@ -806,6 +807,22 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
   </ol>
   <p class="hint">If Add to Home Screen is missing, scroll to <b>Edit Actions</b> to add it.</p>
   <form method="dialog"><button class="btn" type="submit" autofocus>Done</button></form>
+</dialog>
+<dialog class="card map-preview" id="mapPreview" aria-labelledby="mapPreviewTitle">
+  <div class="map-preview-head">
+    <h3 id="mapPreviewTitle"></h3>
+    <form method="dialog"><button class="btn sm" type="submit">Close</button></form>
+  </div>
+  <div class="map-preview-stage" id="mapPreviewStage">
+    <p class="map-preview-status" id="mapPreviewStatus" role="status"></p>
+  </div>
+  <div class="map-preview-controls" id="mapPreviewControls" hidden>
+    <button class="btn sm" type="button" data-preview-action="play" aria-pressed="false">Animate</button>
+    <button class="btn sm" type="button" data-preview-action="out" aria-label="Zoom out">−</button>
+    <button class="btn sm" type="button" data-preview-action="in" aria-label="Zoom in">+</button>
+    <button class="btn sm" type="button" data-preview-action="reset">Reset view</button>
+    <p id="mapPreviewHelp" class="muted">Drag or use the arrow keys to orbit. Scroll or pinch to zoom.</p>
+  </div>
 </dialog>
 <div id="toast"></div>
 

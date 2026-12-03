@@ -2,6 +2,10 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-12-03-map-3d-previews", date: "2026-12-03", title: "See your maps in 3D", go: "map", items: [
+    "Dungeon Map models the walls and torchlight of your dungeon. World Builder and the atlas show raised terrain and moving water.",
+    "Open 3D preview to orbit, zoom or pause the animation. The preview is private to your screen."
+  ] },
   { id:"2026-12-03-tashas-sorcerer-subclasses", date:"2026-12-03", title:"Original Tasha’s Sorcerer subclass rules", go:"roster", items:[
     "Aberrant Mind and Clockwork Soul now show their original level 1 spell choices and the full rules for psionic transformations, wards, and capstone abilities."
   ]},

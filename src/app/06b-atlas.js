@@ -476,7 +476,8 @@ function atlasViewHTML() {
     <div id="atlasMissing" class="hint" hidden></div>
     <div class="row atlas-tools" style="gap:8px;flex-wrap:wrap;align-items:flex-end;margin:8px 0">
       ${m.img ? "" : `<div class="field" style="flex:0 1 140px"><label>Shape</label>${sel("data-at-shape", ATLAS_SHAPES, m.shape)}</div><div class="field" style="flex:0 1 140px"><label>Land</label>${sel("data-at-land", ATLAS_LANDS, m.land)}</div><div class="field" style="flex:0 1 140px"><label>Climate</label>${sel("data-at-climate", ATLAS_CLIMATES, atlasClimate(m))}</div>
-      <button class="btn sm" type="button" data-at="roll" style="flex:0 0 auto">🎲 Roll again</button>`}
+      <button class="btn sm" type="button" data-at="roll" style="flex:0 0 auto">🎲 Roll again</button>
+      <button class="btn sm" type="button" data-at="preview3d" aria-haspopup="dialog" style="flex:0 0 auto">3D preview</button>`}
       <label class="btn sm" style="flex:0 0 auto" title="Use your own map picture (Inkarnate, Wonderdraft, a book scan) instead of the generated land">⬆ ${m.img ? "Replace the picture" : "Import a map"}<input type="file" id="atlasFile" accept="image/*" hidden></label>
       ${m.img ? `<button class="btn sm" type="button" data-at="gen" style="flex:0 0 auto">Use generated land</button>` : ""}
       <button class="btn sm primary" type="button" data-at="tv" style="flex:0 0 auto">${HOST.show === "atlas" && HOST.atlas && HOST.atlas.id === id ? "📺 Off TV" : "📺 Show on TV"}</button></div>
@@ -567,6 +568,7 @@ function atlasHit(e) {
       atlasMake(target, { shape, land, climate }); atlasPinsFill(target); worldSave(); atlasOpen(target);
     }
     else if (a === "roll") { atlasReroll(id, { shape: $("[data-at-shape]").value, land: $("[data-at-land]").value, climate: ($("[data-at-climate]") || {}).value }); worldSave(); renderWorld(); }
+    else if (a === "preview3d") atlasPreview3D(atlasName(id), atlasOf(id), atlasPins(id, false));
     else if (a === "tv") atlasTv(id);
     else if (a === "gen") { atlasUseGenerated(id).then(() => { renderWorld(); toast("Back to generated land"); }); }
     else if (a === "unhide") { const m = atlasOf(id); m.off = (m.off || []).filter(x => x !== b.dataset.id); atlasPinsFill(id); worldSave(); renderWorld(); }

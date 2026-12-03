@@ -837,6 +837,7 @@ const HOST = { ch: null, up: null, win: null, on: false, tv: false, key: null, f
 function drawMapDM() {
   if (!currentMap) return;
   const cv = $("#mapCanvas"), d = currentMap; $("#mapOverlay").parentElement.style.width = (MAPUI.zoom * 100) + "%"; // the stage grows; the canvas fills it
+  $("#mapPreviewDungeon").hidden = d.kind === "image" && !d.walls.length;
   // draw at the size it's shown, so zooming in stays sharp
   const shown = Math.max(300, ($("#mapWrap").clientWidth - 20) * MAPUI.zoom) * (window.devicePixelRatio || 1);
   const scale = Math.min(4, Math.max(1, Math.ceil((shown / (d.W * CS)) * 4) / 4));

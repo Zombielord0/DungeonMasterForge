@@ -3,6 +3,7 @@
 //   src/index.html     the page: header, tabs and windows      -> public/index.html
 //   src/app.css        the styling                              -> public/assets/app.<fingerprint>.css
 //   src/app/*.js       the app's code, joined in file order     -> public/assets/app.<fingerprint>.js
+//   src/map-preview.mjs  imported when the 3D dialog opens      -> public/assets/map-preview.<fingerprint>.js
 //   data/*.json        built-in spells, monsters and items      -> public/assets/<name>.<fingerprint>.js
 //                      (extra-*.json: the open-licensed extra books, joined to the lists by dmData in src/app/01-core.js)
 //   data/extra-books.json  the extra books' credits             -> public/credits.html (the Open Game License asks for it)
@@ -21,8 +22,9 @@
 // top-level consts in one file can be used from any other. Order matters only for code that runs at start-up.
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, readdirSync, unlinkSync, mkdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import vm from "node:vm";
-import { transformSync } from "esbuild";
+import { buildSync, transformSync } from "esbuild";
 import { joinSummaries, joinSrdItems } from "./ref-summaries.mjs";
 import { appendExactSpellReferences, appendReferenceSpells, validateRecoveryManifest, applyRecoveredContent, validateRecoveredBackgroundDependencies, applyRecoveredCoreItems, applyRecoveredCoreSpells, applyRecoveredCoreMonsters, validateRecoveredCatalogDependencies } from "./recovered-content.mjs";
 import { validateSrdSpellLinks, fillSrdSpellReferences, joinSrdSpellReferences, correctLegacySpellMetadata } from "./ref-srd-spells.mjs";
@@ -234,6 +236,11 @@ const unknown = css.match(/\/assets\/backdrop-[\w-]+\.webp/);
 if (unknown) throw new Error(`src/app.css names ${unknown[0]}, but there's no src/backdrop/${unknown[0].slice(8).replace("backdrop-", "corridor-")}`);
 emit("app", "css", css);
 emit("app", "js", code);
+const mapPreviewBundle = buildSync({
+  absWorkingDir: fileURLToPath(root), entryPoints: ["src/map-preview.mjs"], bundle: true,
+  format: "esm", target: "es2020", minify: true, write: false,
+});
+emit("map-preview", "js", `/*!\n${read("node_modules/three/LICENSE")}*/\n${mapPreviewBundle.outputFiles[0].text}`);
 
 // 3. the page and the service worker point at them
 let html = read("src/index.html");
