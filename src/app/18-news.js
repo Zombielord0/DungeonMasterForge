@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-03-warcraft-class-rules-second", date:"2026-12-03", title:"More rules for Warcraft class previews", go:"roster", items:[
+    "Evoker lists its Metamagic options, Mage explains its spellbook, Priest shows both Blessed Strikes choices, and Warrior shows when Action Surge and Indomitable gain more uses."
+  ]},
   { id:"2026-12-03-warcraft-class-rules-first", date:"2026-12-03", title:"Clearer rules for four Warcraft classes", go:"roster", items:[
     "Death Knight, Demon Hunter, Hunter, and Shaman previews explain what they inherit and which features they replace, including Death Coil, Pet Specialization, and Totems."
   ]},

@@ -778,6 +778,31 @@ const { chromium } = require("playwright");
       /Beast Master Hunter replaces this feature/,/Beast Master Hunters take this instead of Roving.*Freedom of Movement.*Haste.*Stoneskin/s,/blindsight to 30 feet/i,
       /replaces the Barbarian’s Primal Knowledge.*spend a Rage use/s,/Staggering Blow.*Sundering Blow.*level 17/s,/2d10.*two different effects/s].entries())assert.match(wowReferences.rules[i],re);
 
+    const otherWowReferences=await page.evaluate(()=>{
+      const print=(cls,lv,n)=>progressionRows("2024","class",cls)[lv-1].find(([label])=>label===n)?.[1]||"";
+      return {
+        evoker:[2,10,17].map(l=>print("Evoker",l,"Metamagic")),
+        options:print("Evoker",2,"Metamagic Options"),
+        mage:[print("Mage",1,"Spellcasting"),print("Mage",1,"Ritual Adept"),print("Mage",18,"Spell Mastery")],
+        priest:[print("Priest",2,"Channel Divinity"),print("Priest",14,"Improved Blessed Strikes"),print("Priest",20,"Greater Divine Intervention")],
+        warrior:[...[2,17].map(l=>print("Warrior",l,"Action Surge")), ...[9,13,17].map(l=>print("Warrior",l,"Indomitable")),print("Warrior",20,"Three Extra Attacks")],
+        missing:["Evoker","Mage","Priest","Warrior"].flatMap(cls=>
+          classData("2024",cls).hbx.features.filter(f=>!f.d?.trim()).map(f=>cls+" "+f.n)),
+      };
+    });
+    assert.deepEqual(otherWowReferences.missing,[]);
+    for(const rule of otherWowReferences.evoker)assert.match(rule,/two options at level 2.*two more each at levels 10 and 17/);
+    assert.match(otherWowReferences.options,/Careful \(1\).*take no damage.*Heightened \(2\).*Quickened \(2\).*consumed.*Twinned \(1\)/s);
+    assert.match(otherWowReferences.mage[0],/After a Long Rest.*swap one chosen cantrip.*2 hours and 50 GP.*1 hour and 10 GP/s);
+    assert.match(otherWowReferences.mage[1],/spellbook, even if you do not have the spell prepared/);
+    assert.match(otherWowReferences.mage[2],/action casting time.*lowest level without a slot/s);
+    assert.match(otherWowReferences.priest[0],/third at level 6 and a fourth at 18.*Divine Spark.*Turn Undead/s);
+    assert.match(otherWowReferences.priest[1],/2d8.*within 60 feet.*twice your Wisdom modifier/s);
+    assert.match(otherWowReferences.priest[2],/Wish.*2d4 Long Rests/);
+    for(const rule of otherWowReferences.warrior.slice(0,2))assert.match(rule,/cannot be the Magic action.*Warrior level 17.*two uses.*once on any one turn/s);
+    for(const rule of otherWowReferences.warrior.slice(2,5))assert.match(rule,/bonus equal to your Warrior level.*one use at level 9, two at level 13, and three at level 17/s);
+    assert.match(otherWowReferences.warrior[5],/four attacks instead of one/);
+
     const supplementalClassAudit=await page.evaluate(()=>{
       const classes=["Death Knight","Demon Hunter","Evoker","Hunter","Mage","Priest","Shaman","Warrior"],errors=[];
       let builds=0;

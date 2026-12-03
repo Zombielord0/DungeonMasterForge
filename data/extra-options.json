@@ -16849,66 +16849,66 @@
       16,
       19
     ],
-    "desc": "A World of Warcraft class using the revised Sorcerer progression and its Azeroth subclass options.",
+    "desc": "Evokers draw on Azeroth’s five dragonflights: red for flame, blue for focused magic, black for force, green for renewal, and bronze for time. This Hero Class normally starts at level 3 and follows revised Sorcerer progression. Its Draconic Sorcery path replaces Draconic Spells with Evoker Spells, with Augmentation, Devastation, or Preservation guiding the extra spell choices.",
     "features": [
       {
         "l": 1,
         "n": "Spellcasting",
-        "d": "",
+        "d": "Start with four Sorcerer cantrips and two prepared level 1 Sorcerer spells. Learn another cantrip at levels 4 and 10. Each Evoker level, you can swap one cantrip and one prepared spell for a Sorcerer spell of a level for which you have slots. Add eligible spells as your preparation limit increases. Always-prepared spells from other Sorcerer features do not use this limit. Long Rests restore expended spell slots. Charisma governs your spell save DC (8 + Proficiency Bonus + Charisma modifier) and your spell attack rolls (Proficiency Bonus + Charisma modifier). Use an Arcane Focus as your focus.",
         "fx": []
       },
       {
         "l": 1,
         "n": "Innate Sorcery",
-        "d": "",
+        "d": "Take a Bonus Action to gain +1 to the save DC of your Sorcerer spells and Advantage on your Sorcerer spell attack rolls for 1 minute. You have two uses that return on a Long Rest.",
         "fx": []
       },
       {
         "l": 2,
         "n": "Font of Magic",
-        "d": "",
+        "d": "From Evoker level 2, your Sorcery Point maximum equals your Evoker level. Long Rests restore expended points. Expend a spell slot to gain that many points (no action). As a Bonus Action, create one spell slot by spending points: slot levels 1–5 cost 2, 3, 5, 6, or 7 points and require Evoker levels 2, 3, 5, 7, or 9, respectively. Created slots disappear on a Long Rest.",
         "fx": []
       },
       {
         "l": 2,
         "n": "Metamagic",
-        "d": "",
+        "d": "Choose two options at level 2 and two more each at levels 10 and 17. Whenever you gain an Evoker level, you may trade one known option for another. Spend the listed Sorcery Points to apply an option; normally you use one per spell unless a rule allows more. See Metamagic Options for costs and effects.",
         "fx": []
       },
       {
         "l": 2,
         "n": "Metamagic Options",
-        "d": "",
+        "d": "Careful (1): Choose other creatures forced to save, up to your Charisma modifier (minimum one). They automatically pass the save and take no damage if a success would normally halve it. Distant (1): Double a range of at least 5 feet or give a Touch spell a range of 30 feet. Empowered (1): Reroll up to your Charisma modifier in spell damage dice (minimum one), keeping the new rolls; can combine with another option. Extended (1): Double a duration of at least 1 minute, up to 24 hours, and gain Advantage on saves to maintain that spell’s Concentration. Heightened (2): Give a target Disadvantage on saves against the spell. Quickened (2): Change the casting time from an action to a Bonus Action; you cannot cast another level 1+ spell on that turn, before or after the quickened spell. Seeking (1): Reroll a missed spell attack and keep the new roll; can combine with another option. Subtle (1): Skip Verbal, Somatic and Material components except those with a cost or that are consumed. Transmuted (1): Swap Acid, Cold, Fire, Lightning, Poison or Thunder damage for another of those types. Twinned (1): When a spell can gain an extra target from a higher slot, increase its effective level by one.",
         "fx": []
       },
       {
         "l": 5,
         "n": "Sorcerous Restoration",
-        "d": "",
+        "d": "On finishing a Short Rest, recover expended Sorcery Points up to half your Evoker level rounded down. You can do so once per Long Rest.",
         "fx": []
       },
       {
         "l": 7,
         "n": "Sorcery Incarnate",
-        "d": "",
+        "d": "If out of Innate Sorcery uses, spend 2 Sorcery Points when taking the Bonus Action to activate it. While Innate Sorcery is active, use up to two Metamagic options on each spell you cast.",
         "fx": []
       },
       {
         "l": 10,
         "n": "Metamagic",
-        "d": "",
+        "d": "Choose two options at level 2 and two more each at levels 10 and 17. Whenever you gain an Evoker level, you may trade one known option for another. Spend the listed Sorcery Points to apply an option; normally you use one per spell unless a rule allows more. See Metamagic Options for costs and effects.",
         "fx": []
       },
       {
         "l": 17,
         "n": "Metamagic",
-        "d": "",
+        "d": "Choose two options at level 2 and two more each at levels 10 and 17. Whenever you gain an Evoker level, you may trade one known option for another. Spend the listed Sorcery Points to apply an option; normally you use one per spell unless a rule allows more. See Metamagic Options for costs and effects.",
         "fx": []
       },
       {
         "l": 20,
         "n": "Arcane Apotheosis",
-        "d": "",
+        "d": "While Innate Sorcery is active, use one Metamagic option on each of your turns without paying its Sorcery Point cost.",
         "fx": []
       }
     ],
@@ -17245,48 +17245,48 @@
       16,
       19
     ],
-    "desc": "A World of Warcraft class using the revised Wizard progression and its Azeroth subclass options.",
+    "desc": "Mages use spellbooks and arcane study to shape raw magic, fire, or frost. They follow revised Wizard progression. The Warcraft setting awards +3 Kirin Tor Renown when a character takes this class at creation or through multiclassing; this is a setting rule, not an automatic grant.",
     "features": [
       {
         "l": 1,
         "n": "Spellcasting",
-        "d": "",
+        "d": "Start with three Wizard cantrips and six level 1 Wizard spells in your spellbook. Learn another cantrip at Mage levels 4 and 10. The book is Tiny, weighs 3 pounds, has 100 pages, and can be read only by you or with Identify. Add two eligible Wizard spells to the book at each higher Mage level. Prepare four level 1 spells from the book at level 1. As your preparation limit increases, add spells from your book of levels for which you have slots. On a Long Rest you recover expended slots and can revise your prepared list. After a Long Rest, you can also swap one chosen cantrip for another Wizard cantrip. Wizard spells always prepared by other class features do not take up preparation slots. Intelligence sets your save DC (8 + Proficiency Bonus + Intelligence modifier) and spell attack bonus (Proficiency Bonus + Intelligence modifier). You can use an Arcane Focus or your spellbook as a focus. You can transcribe a Wizard spell you find if it is level 1 or higher and of a level you can prepare; it costs 2 hours and 50 GP per spell level. Copying from your own spellbook costs 1 hour and 10 GP per spell level. If you lose the book, you can copy the Wizard spells you have prepared into a replacement using that lower cost and time; you must find the rest again unless you have a backup.",
         "fx": []
       },
       {
         "l": 1,
         "n": "Ritual Adept",
-        "d": "",
+        "d": "You can cast a Ritual-tagged spell as a Ritual by reading it from your spellbook, even if you do not have the spell prepared.",
         "fx": []
       },
       {
         "l": 1,
         "n": "Arcane Recovery",
-        "d": "",
+        "d": "When you finish a Short Rest, you can recover spent spell slots whose combined levels are at most half your Mage level, rounded up. None can be level 6 or higher. You regain this feature on a Long Rest.",
         "fx": []
       },
       {
         "l": 2,
         "n": "Scholar",
-        "d": "",
+        "d": "Gain Expertise in one skill you already have proficiency in. Choose Arcana, History, Investigation, Medicine, Nature, or Religion.",
         "fx": []
       },
       {
         "l": 5,
         "n": "Memorize Spell",
-        "d": "",
+        "d": "After a Short Rest, you can replace one prepared Wizard spell of level 1 or higher with another such spell from your spellbook.",
         "fx": []
       },
       {
         "l": 18,
         "n": "Spell Mastery",
-        "d": "",
+        "d": "Choose one level 1 and one level 2 Wizard spell in your spellbook, each with an action casting time. Both stay prepared and can be cast at their lowest level without a slot. Higher-level casting still costs a slot. When you finish a Long Rest, you can replace one of the choices with an eligible spell of the same level.",
         "fx": []
       },
       {
         "l": 20,
         "n": "Signature Spells",
-        "d": "",
+        "d": "Choose two level 3 Wizard spells from your spellbook. Both stay prepared without using your preparation limit. Cast each once at level 3 without a spell slot, with each free use restored on a Short or Long Rest. Higher-level casting spends a slot.",
         "fx": []
       }
     ],
@@ -17377,54 +17377,54 @@
       16,
       19
     ],
-    "desc": "A World of Warcraft class using the revised Cleric progression and its Azeroth subclass options.",
+    "desc": "Priests follow revised Cleric progression. They draw on Light for healing and protection, Shadow to weaken enemies, or a balance of both. The Warcraft source calls these specializations Discipline, Holy, and Shadow.",
     "features": [
       {
         "l": 1,
         "n": "Spellcasting",
-        "d": "",
+        "d": "Choose three Cleric cantrips at level 1, then another at levels 4 and 10; you may replace one each time you gain a Priest level. Prepare four level 1 Cleric spells at level 1 and more as your preparation limit increases. Choose spells of levels for which you have slots. Always-prepared spells from another Cleric feature do not count against this limit. On a Long Rest you regain your spent slots and can revise the list. Wisdom sets your spell save DC (8 + Proficiency Bonus + Wisdom modifier) and spell attack bonus (Proficiency Bonus + Wisdom modifier). Use a Holy Symbol as a focus.",
         "fx": []
       },
       {
         "l": 1,
         "n": "Divine Order",
-        "d": "",
+        "d": "Choose Protector for Martial weapon proficiency and Heavy armor training, or Thaumaturge for an extra Cleric cantrip and a bonus on Intelligence (Arcana or Religion) checks equal to your Wisdom modifier (minimum +1).",
         "fx": []
       },
       {
         "l": 2,
         "n": "Channel Divinity",
-        "d": "",
+        "d": "Use your Cleric spell save DC. Start with two uses; gain a third at level 6 and a fourth at 18. Recover one on a Short Rest and all on a Long Rest. Divine Spark: As a Magic action, point your Holy Symbol at another creature you can see within 30 feet. Roll 1d8 + Wisdom modifier to heal it or deal your choice of Necrotic or Radiant damage on a failed Constitution save (half, rounded down, on a success). The roll grows to 2d8 at Priest level 7, 3d8 at 13 and 4d8 at 18. Turn Undead: As a Magic action, present your Holy Symbol and select Undead within 30 feet. On a failed Wisdom save a target is Frightened and Incapacitated and tries to move as far away as possible on its turns for 1 minute. It stops being turned if it takes damage, or if you become Incapacitated or die.",
         "fx": []
       },
       {
         "l": 5,
         "n": "Sear Undead",
-        "d": "",
+        "d": "When using Turn Undead, you may roll a number of d8s equal to your Wisdom modifier (at least one). Each Undead that fails its save takes Radiant damage equal to the total. This damage does not end the turn effect.",
         "fx": []
       },
       {
         "l": 7,
         "n": "Blessed Strikes",
-        "d": "",
+        "d": "Choose Divine Strike or Potent Spellcasting; use this choice in place of either option granted by a legacy subclass. Divine Strike: Once on each of your turns, add 1d8 Necrotic or Radiant damage when you hit with a weapon attack. Potent Spellcasting: Add your Wisdom modifier to damage from any Cleric cantrip.",
         "fx": []
       },
       {
         "l": 10,
         "n": "Divine Intervention",
-        "d": "",
+        "d": "Take a Magic action and choose a Cleric spell of level 5 or lower that does not require a Reaction to cast. Cast it as part of the same action without a spell slot or Material components. Recover this feature on a Long Rest.",
         "fx": []
       },
       {
         "l": 14,
         "n": "Improved Blessed Strikes",
-        "d": "",
+        "d": "Divine Strike increases to 2d8. If you chose Potent Spellcasting, when one of your Cleric cantrips damages a creature, you may give yourself or another creature within 60 feet Temporary Hit Points equal to twice your Wisdom modifier.",
         "fx": []
       },
       {
         "l": 20,
         "n": "Greater Divine Intervention",
-        "d": "",
+        "d": "You can choose Wish when using Divine Intervention. If you do, recover Divine Intervention after 2d4 Long Rests.",
         "fx": []
       }
     ],
@@ -17873,96 +17873,96 @@
       16,
       19
     ],
-    "desc": "A World of Warcraft class using the revised Fighter progression and its Azeroth subclass options.",
+    "desc": "Warriors follow revised Fighter progression. They master weapons, rally allies, and hold the front line. Arms favors two-handed weapons, Fury presses the attack, and Protection emphasizes shielding allies.",
     "features": [
       {
         "l": 1,
         "n": "Fighting Style",
-        "d": "",
+        "d": "Choose a Fighting Style feat for which you qualify. Whenever you gain a Warrior level, you can replace that feat with a different Fighting Style feat. Defense is recommended if you want to improve your Armor Class while wearing armor.",
         "fx": []
       },
       {
         "l": 1,
         "n": "Second Wind",
-        "d": "",
+        "d": "Spend a use as a Bonus Action to heal yourself for 1d10 plus your Warrior level. You start with two uses, have three at level 4, and have four at level 10. Recover one use on a Short Rest and all on a Long Rest.",
         "fx": []
       },
       {
         "l": 1,
         "n": "Weapon Mastery",
-        "d": "",
+        "d": "Choose three kinds of Simple or Martial weapons whose mastery properties you can use. You can change one choice when you finish a Long Rest. You can select four weapons at Warrior level 4, five at level 10, and six at level 16.",
         "fx": []
       },
       {
         "l": 2,
         "n": "Action Surge",
-        "d": "",
+        "d": "Take an additional action on your turn. The additional action cannot be the Magic action. Recover all uses on a Short or Long Rest. You have one use until Warrior level 17, when your limit rises to two uses between rests. You can use it only once on any one turn.",
         "fx": []
       },
       {
         "l": 2,
         "n": "Tactical Mind",
-        "d": "",
+        "d": "When you fail an ability check, you can use Second Wind to add 1d10 to the result instead of healing. This can turn the check into a success. If it still fails, you do not expend the Second Wind use.",
         "fx": []
       },
       {
         "l": 5,
         "n": "Extra Attack",
-        "d": "",
+        "d": "When you take the Attack action on your turn, you can attack twice instead of once.",
         "fx": []
       },
       {
         "l": 5,
         "n": "Tactical Shift",
-        "d": "",
+        "d": "When you activate Second Wind as a Bonus Action, you can move up to half your Speed without triggering Opportunity Attacks.",
         "fx": []
       },
       {
         "l": 9,
         "n": "Indomitable",
-        "d": "",
+        "d": "When you fail a saving throw, you can reroll it with a bonus equal to your Warrior level. You must use the new result. You have one use at level 9, two at level 13, and three at level 17, and recover them on a Long Rest.",
         "fx": []
       },
       {
         "l": 9,
         "n": "Tactical Master",
-        "d": "",
+        "d": "For an attack with a weapon whose mastery property you can use, you may use Push, Sap, or Slow instead of that weapon's ordinary mastery.",
         "fx": []
       },
       {
         "l": 11,
         "n": "Two Extra Attacks",
-        "d": "",
+        "d": "When you take the Attack action on your turn, you can make three attacks instead of one.",
         "fx": []
       },
       {
         "l": 13,
         "n": "Indomitable",
-        "d": "",
+        "d": "When you fail a saving throw, you can reroll it with a bonus equal to your Warrior level. You must use the new result. You have one use at level 9, two at level 13, and three at level 17, and recover them on a Long Rest.",
         "fx": []
       },
       {
         "l": 13,
         "n": "Studied Attacks",
-        "d": "",
+        "d": "When you miss a creature with an attack roll, you have Advantage on your next attack roll against it if you make that attack before the end of your next turn.",
         "fx": []
       },
       {
         "l": 17,
         "n": "Action Surge",
-        "d": "",
+        "d": "Take an additional action on your turn. The additional action cannot be the Magic action. Recover all uses on a Short or Long Rest. You have one use until Warrior level 17, when your limit rises to two uses between rests. You can use it only once on any one turn.",
         "fx": []
       },
       {
         "l": 17,
         "n": "Indomitable",
-        "d": "",
+        "d": "When you fail a saving throw, you can reroll it with a bonus equal to your Warrior level. You must use the new result. You have one use at level 9, two at level 13, and three at level 17, and recover them on a Long Rest.",
         "fx": []
       },
       {
         "l": 20,
         "n": "Three Extra Attacks",
-        "d": "",
+        "d": "When you take the Attack action on your turn, you can make four attacks instead of one.",
         "fx": []
       }
     ],
