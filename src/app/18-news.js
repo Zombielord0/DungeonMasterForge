@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-03-revised-barbarian-paths", date:"2026-12-03", title:"Clearer rules for the 2024 Barbarian paths", go:"roster", items:[
+    "Wild Heart explains when you can swap animal gifts, World Tree shows where teleports can land, and Zealot lists its healing dice and divine form limits."
+  ]},
   { id:"2026-12-03-revised-paladin-oaths", date:"2026-12-03", title:"Fuller rules for three 2024 Paladin oaths", go:"roster", items:[
     "Glory, Ancients, and Vengeance now list all their oath spells and explain when their auras, reactions, and level 20 abilities apply."
   ]},

@@ -121,6 +121,24 @@ const { chromium } = require("playwright");
       [3, /Frenzy.*Reckless Attack.*d6s/],
       [14, /Intimidating Presence.*Strength modifier.*Rage use/]
     ]);
+    await coreReference("2024", "Barbarian", "Path of the Wild Heart", [
+      [3, /Animal Speaker.*Beast Sense.*Speak with Animals.*Wisdom.*Rage of the Wilds.*Force, Necrotic, Psychic, and Radiant.*Dash and Disengage.*within 5 feet/s],
+      [6, /Aspect of the Wilds.*Long Rest.*Darkvision.*60 feet.*Climb Speed.*Swim Speed/s],
+      [10, /Nature Speaker.*Commune with Nature.*Ritual.*Wisdom/s],
+      [14, /Power of the Wilds.*no armor.*another Barbarian with Lion active.*Large or smaller.*Prone/s],
+    ]);
+    await coreReference("2024", "Barbarian", "Path of the World Tree", [
+      [3, /Vitality of the Tree.*each of your turns.*one other creature.*d6s.*when your Rage ends/s],
+      [6, /Branches of the Tree.*starts its turn within 30 feet.*Strength save.*Proficiency Bonus.*vacant space.*Speed to 0/s],
+      [10, /Battering Roots.*On your turn.*Heavy or Versatile.*Push or Topple.*different mastery/s],
+      [14, /Travel Along the Tree.*Bonus Action.*60 feet.*150 feet.*six willing creatures.*each passenger/s],
+    ]);
+    await coreReference("2024", "Barbarian", "Path of the Zealot", [
+      [3, /Divine Fury.*Unarmed Strike.*rounded down.*Warrior of the Gods.*five dice at Barbarian level 6, six at 12, and seven at 17/s],
+      [6, /Fanatical Focus.*Once during each Rage.*Rage Damage bonus.*Keep the new result/s],
+      [10, /Zealous Presence.*ten other creatures.*start of your next turn.*without an action/s],
+      [14, /Rage of the Gods.*1 minute.*Long Rest.*Fly Speed equal to your Speed.*hover.*within 30 feet.*Reaction.*Barbarian level instead/s],
+    ]);
     await coreReference("2014", "Fighter", "Champion", [
       [1, /Fighting Style.*Archery.*Protection.*while holding a shield/],
       [7, /Remarkable Athlete.*rounded up.*running long jump/],
