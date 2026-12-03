@@ -102,6 +102,13 @@ for(const id of [...Object.keys(phbReviewed),...needsSource]){
   if(!builtin.some(row=>row.id===id))throw Error(`Stale printing key: ${id}`);
 }
 const supplementalReviewed={
+  "reference-xge-ranger-gloom-stalker":{source:"xge",ed:"2014",pages:"41–42",previewTest:"explicit"},
+  "reference-xge-ranger-horizon-walker":{source:"xge",ed:"2014",pages:"42–43",previewTest:"explicit"},
+  "reference-xge-ranger-monster-slayer":{source:"xge",ed:"2014",pages:"43",previewTest:"explicit"},
+  "reference-xge-rogue-inquisitive":{source:"xge",ed:"2014",pages:"45–46",previewTest:"explicit"},
+  "reference-xge-rogue-mastermind":{source:"xge",ed:"2014",pages:"46",previewTest:"explicit"},
+  "reference-xge-rogue-scout":{source:"xge",ed:"2014",pages:"47",previewTest:"explicit"},
+  "reference-xge-rogue-swashbuckler":{source:"xge",ed:"2014",pages:"47–48",previewTest:"explicit"},
   "reference-xge-monk-way-of-the-drunken-master":{source:"xge",ed:"2014",pages:"33–34",previewTest:"explicit"},
   "reference-xge-monk-way-of-the-kensei":{source:"xge",ed:"2014",pages:"34–35",previewTest:"explicit"},
   "reference-xge-monk-way-of-the-sun-soul":{source:"xge",ed:"2014",pages:"35",previewTest:"explicit"},

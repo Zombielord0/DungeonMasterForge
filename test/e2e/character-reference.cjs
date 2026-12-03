@@ -4345,6 +4345,32 @@ const { chromium } = require("playwright");
       /other creatures.*both benefits stop working against that creature/s,
     ].entries())assert.match(xanatharMonkPaladin[i][1],match);
 
+    const xanatharRangerRogue=await page.evaluate(()=>{
+      const specs=[
+        ["Ranger","Gloom Stalker",3,"Dread Ambusher"],["Ranger","Gloom Stalker",3,"Gloom Stalker Magic"],
+        ["Ranger","Horizon Walker",11,"Distant Strike"],["Ranger","Horizon Walker",3,"Horizon Walker Magic"],
+        ["Ranger","Monster Slayer",15,"Slayer's Counter"],["Ranger","Monster Slayer",3,"Monster Slayer Magic"],
+        ["Rogue","Inquisitive",3,"Insightful Fighting"],["Rogue","Mastermind",3,"Master of Tactics"],
+        ["Rogue","Scout",17,"Sudden Strike"],["Rogue","Swashbuckler",9,"Panache"],
+      ];
+      const revised=progressionRows("2024","subclass","Ranger","Gloom Stalker")[2].find(r=>r[0]==="Dread Ambusher")?.[1]||"";
+      return {revised, rows:specs.map(([cls,sub,l,n])=>[
+        subclassEntry("2014",cls,sub)?.src,
+        progressionRows("2014","subclass",cls,sub)[l-1].find(r=>r[0]===n)?.[1]||"",
+      ])};
+    });
+    assert.deepEqual(xanatharRangerRogue.rows.map(x=>x[0]),Array(10).fill("xge"));
+    for(const [i,match] of [
+      /first turn in combat.*one extra weapon attack.*extra 1d8/s,/Disguise Self.*Greater Invisibility.*Seeming/s,
+      /up to 10 feet before each attack.*two different creatures.*a third creature/s,/Misty Step.*Haste.*Teleportation Circle/s,
+      /reaction.*before you roll the save.*succeeds automatically/s,/Zone of Truth.*Magic Circle.*Hold Monster/s,
+      /Insight.*Deception.*not if your attack has disadvantage.*1 minute/s,
+      /Help action as a bonus action.*30 feet.*can see or hear you/s,
+      /one more attack as a bonus action.*same target more than once/s,
+      /share a language.*more than 60 feet apart.*nonhostile.*charmed/s,
+    ].entries())assert.match(xanatharRangerRogue.rows[i][1],match);
+    assert.doesNotMatch(xanatharRangerRogue.revised,/one extra weapon attack/);
+
     const specialistRules = await page.evaluate(() => {
       const text = (ed, sub, level, key) => progressionRows(ed,"subclass","Artificer",sub)[level-1].find(([name])=>name===key)?.[1]||"";
       return ["2014", "2024"].map(ed=>({

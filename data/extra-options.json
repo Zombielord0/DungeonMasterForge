@@ -8302,37 +8302,37 @@
     "ed": "2014",
     "book": true,
     "src": "xge",
-    "desc": "2014 Ranger subclass from Xanathar’s Guide to Everything, p. 41.",
+    "desc": "Gloom Stalkers hunt where ordinary sight fails and use the opening moments of a fight to their advantage.",
     "features": [
       {
         "l": 3,
         "n": "Dread Ambusher",
-        "d": "Add Wisdom to initiative. On your first turn, move faster and make an extra attack with bonus damage when you take the Attack action."
+        "d": "Add your Wisdom modifier to initiative. On your first turn in combat, your walking speed increases by 10 feet until that turn ends. If you take the Attack action that turn, make one extra weapon attack as part of it. On a hit, that attack deals an extra 1d8 of the weapon’s damage type."
       },
       {
         "l": 3,
         "n": "Gloom Stalker Magic",
-        "d": "Learn Disguise Self, Rope Trick, Fear, Greater Invisibility, and Seeming at ranger levels 3, 5, 9, 13, and 17."
+        "d": "Learn these bonus Ranger spells without using spells-known choices: Ranger 3 Disguise Self; 5 Rope Trick; 9 Fear; 13 Greater Invisibility; 17 Seeming."
       },
       {
         "l": 3,
         "n": "Umbral Sight",
-        "d": "Gain darkvision or extend it, and remain unseen by creatures relying on darkvision in darkness."
+        "d": "Gain darkvision out to 60 feet, or extend the range of darkvision granted by your race by 30 feet. In darkness you are invisible to creatures that rely on darkvision to see you there."
       },
       {
         "l": 7,
         "n": "Iron Mind",
-        "d": "Gain Wisdom save proficiency, or choose Intelligence or Charisma if you already have it."
+        "d": "Gain proficiency in Wisdom saving throws. If you already have it, choose proficiency in Intelligence or Charisma saves instead."
       },
       {
         "l": 11,
         "n": "Stalker's Flurry",
-        "d": "Once on each of your turns, make another weapon attack after you miss with one."
+        "d": "Once on each of your turns, when you miss with a weapon attack, you may make another weapon attack as part of that same action."
       },
       {
         "l": 15,
         "n": "Shadowy Dodge",
-        "d": "React to impose disadvantage on an attack that otherwise has no advantage."
+        "d": "When an attacker without advantage rolls an attack against you, use your reaction to impose disadvantage. Decide before you know the result."
       }
     ],
     "page": 41,
@@ -8352,37 +8352,37 @@
     "ed": "2014",
     "book": true,
     "src": "xge",
-    "desc": "2014 Ranger subclass from Xanathar’s Guide to Everything, p. 42.",
+    "desc": "Horizon Walkers guard planar crossings and borrow otherworldly magic to reach enemies and endure their attacks.",
     "features": [
       {
         "l": 3,
         "n": "Detect Portal",
-        "d": "Sense the direction and distance of the nearest planar portal within one mile."
+        "d": "As an action, learn the direction and distance to the nearest planar portal within 1 mile. Recover the use on a short or long rest."
       },
       {
         "l": 3,
         "n": "Horizon Walker Magic",
-        "d": "Learn Protection from Evil and Good, Misty Step, Haste, Banishment, and Teleportation Circle at ranger levels 3, 5, 9, 13, and 17."
+        "d": "Learn these bonus Ranger spells without using spells-known choices: Ranger 3 Protection from Evil and Good; 5 Misty Step; 9 Haste; 13 Banishment; 17 Teleportation Circle."
       },
       {
         "l": 3,
         "n": "Planar Warrior",
-        "d": "Mark a nearby target as a bonus action. Your next weapon hit that turn becomes force damage and deals bonus damage."
+        "d": "As a bonus action, choose a creature you can see within 30 feet. The next time you hit it with a weapon attack on that same turn, convert all damage from the attack to force and add 1d8 force damage. The bonus rises to 2d8 at Ranger level 11."
       },
       {
         "l": 7,
         "n": "Ethereal Step",
-        "d": "Use a bonus action to enter the Ethereal Plane until your turn ends."
+        "d": "As a bonus action, cast Etherealness without a slot. It ends when the current turn ends. Recover the use on a short or long rest."
       },
       {
         "l": 11,
         "n": "Distant Strike",
-        "d": "Teleport before attacks and gain a third attack against a different target after attacking two distinct creatures."
+        "d": "When you take the Attack action, you may teleport up to 10 feet before each attack to an unoccupied space you can see. If you attack at least two different creatures with the action, you can make one extra attack as part of it against a third creature."
       },
       {
         "l": 15,
         "n": "Spectral Defense",
-        "d": "React to gain resistance to all damage from a hit."
+        "d": "When an attack damages you, use your reaction to gain resistance to all damage from that attack on the current turn."
       }
     ],
     "page": 42,
@@ -8402,37 +8402,37 @@
     "ed": "2014",
     "book": true,
     "src": "xge",
-    "desc": "2014 Ranger subclass from Xanathar’s Guide to Everything, p. 43.",
+    "desc": "Monster Slayers study supernatural foes, discover what can hurt them, and turn a chosen quarry’s magic back on it.",
     "features": [
       {
         "l": 3,
         "n": "Hunter's Sense",
-        "d": "Learn a creature’s damage immunities, resistances, and vulnerabilities unless concealed by magic."
+        "d": "As an action, choose a creature you can see within 60 feet and learn its damage immunities, resistances, and vulnerabilities. A creature hidden from divination falsely registers as having none. Uses equal your Wisdom modifier (minimum one), restored on a long rest."
       },
       {
         "l": 3,
         "n": "Monster Slayer Magic",
-        "d": "Learn Protection from Evil and Good, Zone of Truth, Magic Circle, Banishment, and Hold Monster at ranger levels 3, 5, 9, 13, and 17."
+        "d": "Learn these bonus Ranger spells without using spells-known choices: Ranger 3 Protection from Evil and Good; 5 Zone of Truth; 9 Magic Circle; 13 Banishment; 17 Hold Monster."
       },
       {
         "l": 3,
         "n": "Slayer's Prey",
-        "d": "Mark a creature as a bonus action and add damage to the first weapon hit against it each turn."
+        "d": "As a bonus action, choose one creature you can see within 60 feet. The first time you hit it with a weapon attack each turn, deal another 1d6 damage from the weapon. The mark ends on a short or long rest or when you mark another creature."
       },
       {
         "l": 7,
         "n": "Supernatural Defense",
-        "d": "Add a d6 to saves or grapple escape checks caused by your marked prey."
+        "d": "Add 1d6 to saves your Slayer’s Prey forces you to make and to ability checks you make to escape that creature’s grapple."
       },
       {
         "l": 11,
         "n": "Magic-User's Nemesis",
-        "d": "React to potentially stop a spell or teleport with a Wisdom save."
+        "d": "When you see a creature within 60 feet casting a spell or teleporting, use your reaction to force a Wisdom save against your spell save DC. On failure the spell or teleport fails and is wasted. Recover on a short or long rest."
       },
       {
         "l": 15,
         "n": "Slayer's Counter",
-        "d": "React with a weapon attack when your prey forces a save. A hit automatically succeeds on the save."
+        "d": "When your Slayer’s Prey forces you to make a saving throw, use your reaction to make one weapon attack against it before you roll the save. If the attack hits, the save succeeds automatically in addition to the attack’s usual effects."
       }
     ],
     "page": 43,
@@ -8547,37 +8547,37 @@
     "ed": "2014",
     "book": true,
     "src": "xge",
-    "desc": "2014 Rogue subclass from Xanathar’s Guide to Everything, p. 45.",
+    "desc": "Inquisitives follow clues and read an opponent’s habits, turning close observation into an advantage in a fight.",
     "features": [
       {
         "l": 3,
         "n": "Ear for Deceit",
-        "d": "Treat rolls below 8 as 8 for Insight checks to detect lies."
+        "d": "When you make a Wisdom (Insight) check to tell if someone is lying, treat a d20 roll of 7 or less as 8."
       },
       {
         "l": 3,
         "n": "Eye for Detail",
-        "d": "Use a bonus action to look for a hidden creature or object, or inspect a clue."
+        "d": "As a bonus action, make a Wisdom (Perception) check to spot a hidden creature or object, or an Intelligence (Investigation) check to find or interpret clues."
       },
       {
         "l": 3,
         "n": "Insightful Fighting",
-        "d": "Contest Insight against Deception to gain Sneak Attack against that target without advantage unless you have disadvantage."
+        "d": "As a bonus action, contest your Wisdom (Insight) against the Charisma (Deception) of one creature you can see that is not incapacitated. On a win, you can Sneak Attack it without advantage, but not if your attack has disadvantage. The benefit lasts 1 minute or until you succeed with this feature against another target."
       },
       {
         "l": 9,
         "n": "Steady Eye",
-        "d": "Gain advantage on Perception and Investigation when moving no more than half your speed."
+        "d": "Gain advantage on Wisdom (Perception) and Intelligence (Investigation) checks when you move no more than half your speed on the same turn."
       },
       {
         "l": 13,
         "n": "Unerring Eye",
-        "d": "Sense nearby deception from illusions or transformed creatures."
+        "d": "As an action while neither blinded nor deafened, detect the presence of illusions, transformed shapechangers, and other sense-deceiving magic within 30 feet. You don’t learn its true nature or what it conceals. Uses equal your Wisdom modifier (minimum one), restored on a long rest."
       },
       {
         "l": 17,
         "n": "Eye for Weakness",
-        "d": "Deal an extra 3d6 Sneak Attack damage to a creature under Insightful Fighting."
+        "d": "Deal an additional 3d6 Sneak Attack damage against a target to which your Insightful Fighting currently applies."
       }
     ],
     "page": 45,
@@ -8597,32 +8597,32 @@
     "ed": "2014",
     "book": true,
     "src": "xge",
-    "desc": "2014 Rogue subclass from Xanathar’s Guide to Everything, p. 46.",
+    "desc": "Masterminds collect information and use a timely word, convincing disguise, or clever diversion to shift the odds.",
     "features": [
       {
         "l": 3,
         "n": "Master of Intrigue",
-        "d": "Gain disguise kit, forgery kit, and a gaming set proficiency, two languages, and the ability to mimic speech patterns."
+        "d": "Gain proficiency with disguise and forgery kits and one gaming set, and learn two languages of your choice. After hearing a creature speak for at least 1 minute, you can imitate its accent and speech patterns convincingly if you know the language."
       },
       {
         "l": 3,
         "n": "Master of Tactics",
-        "d": "Use Help as a bonus action and aid attacks against targets within 30 feet that can see or hear you."
+        "d": "Take the Help action as a bonus action. When helping an ally attack, the target may be within 30 feet of you instead of 5 feet, as long as it can see or hear you."
       },
       {
         "l": 9,
         "n": "Insightful Manipulator",
-        "d": "Study a creature to compare selected mental abilities or class levels with yours."
+        "d": "After at least 1 minute observing or interacting with a creature outside combat, choose two of Intelligence, Wisdom, Charisma, or class levels if any. The DM compares each to yours as higher, equal, or lower. At the DM’s discretion you might also learn a bit of history or a personality trait."
       },
       {
         "l": 13,
         "n": "Misdirection",
-        "d": "Redirect an attack aimed at you to a creature providing cover."
+        "d": "When an attack targets you while a creature within 5 feet is giving you cover against it, use your reaction to redirect the attack to that creature."
       },
       {
         "l": 17,
         "n": "Soul of Deceit",
-        "d": "Block involuntary thought reading and deceive magic that would determine whether you’re telling the truth."
+        "d": "Your thoughts can’t be read unless you allow it. You may supply false thoughts with a Charisma (Deception) check contested by the reader’s Wisdom (Insight). You can make truth-detecting magic report honesty, and magic can’t compel you to speak truthfully."
       }
     ],
     "page": 46,
@@ -8642,32 +8642,32 @@
     "ed": "2014",
     "book": true,
     "src": "xge",
-    "desc": "2014 Rogue subclass from Xanathar’s Guide to Everything, p. 47.",
+    "desc": "Scouts use wilderness skills and quick movement to stay ahead of danger and set up the party’s first strike.",
     "features": [
       {
         "l": 3,
         "n": "Skirmisher",
-        "d": "React to move half your speed without provoking when an enemy ends its turn next to you."
+        "d": "When an enemy ends its turn within 5 feet of you, use your reaction to move up to half your speed without provoking opportunity attacks."
       },
       {
         "l": 3,
         "n": "Survivalist",
-        "d": "Gain Nature and Survival proficiency and double your proficiency bonus on those checks."
+        "d": "Gain Nature and Survival proficiency if you lack them. Double your proficiency bonus for ability checks that use either proficiency."
       },
       {
         "l": 9,
         "n": "Superior Mobility",
-        "d": "Increase walking speed by 10 feet, also applying to any climbing or swimming speed you have."
+        "d": "Add 10 feet to your walking speed and to any climbing or swimming speed you have."
       },
       {
         "l": 13,
         "n": "Ambush Master",
-        "d": "Gain initiative advantage and give allies advantage against the first target you hit in round one."
+        "d": "Gain advantage on initiative. All attack rolls against the first creature you hit during combat’s first round have advantage until your next turn starts."
       },
       {
         "l": 17,
         "n": "Sudden Strike",
-        "d": "After taking the Attack action, make a bonus-action attack that can Sneak Attack a second target."
+        "d": "When you take the Attack action on your turn, you may make one more attack as a bonus action. This attack can use Sneak Attack even if you already did so this turn, but you can’t Sneak Attack the same target more than once that turn."
       }
     ],
     "page": 47,
@@ -8687,32 +8687,32 @@
     "ed": "2014",
     "book": true,
     "src": "xge",
-    "desc": "2014 Rogue subclass from Xanathar’s Guide to Everything, p. 48.",
+    "desc": "Swashbucklers combine footwork and confidence to pick one-on-one fights and slip away from anyone they’ve engaged.",
     "features": [
       {
         "l": 3,
         "n": "Fancy Footwork",
-        "d": "A creature you make a melee attack against cannot make opportunity attacks against you that turn."
+        "d": "If you make a melee attack against a creature on your turn, it can’t make an opportunity attack against you for the rest of that turn. You don’t need to hit."
       },
       {
         "l": 3,
         "n": "Rakish Audacity",
-        "d": "Add Charisma to initiative and gain Sneak Attack in qualifying one-on-one fights."
+        "d": "Add your Charisma modifier to initiative. You may Sneak Attack without advantage if you’re within 5 feet of the target, no other creature is within 5 feet of you, and the attack has no disadvantage. The other Sneak Attack rules still apply."
       },
       {
         "l": 9,
         "n": "Panache",
-        "d": "Contest Persuasion against Insight to distract a hostile creature or charm a nonhostile one briefly."
+        "d": "As an action, contest Charisma (Persuasion) against a creature’s Wisdom (Insight). It must hear you and share a language. On a win against a hostile creature, it has disadvantage on attacks against anyone but you and can’t make opportunity attacks against others for 1 minute. This ends early if an ally attacks it or affects it with a spell, or if you get more than 60 feet apart. On a win against a nonhostile creature, it treats you as a friendly acquaintance and is charmed for 1 minute, ending early if you or an ally harms it."
       },
       {
         "l": 13,
         "n": "Elegant Maneuver",
-        "d": "Use a bonus action to gain advantage on your next Athletics or Acrobatics check that turn."
+        "d": "As a bonus action, gain advantage on your next Dexterity (Acrobatics) or Strength (Athletics) check made on the same turn."
       },
       {
         "l": 17,
         "n": "Master Duelist",
-        "d": "After a miss, reroll the attack with advantage once per short or long rest."
+        "d": "When you miss with an attack roll, reroll it with advantage. Recover this feature on a short or long rest."
       }
     ],
     "page": 48,

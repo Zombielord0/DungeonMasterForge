@@ -146,3 +146,10 @@ Audit base-class rows that still fall back to short, generic text; prioritize Cl
 - The Monk previews now distinguish Flurry target restrictions, Kensei weapon eligibility and progression, and the two ways Sun Soul spends ki on area damage. Both Paladin oaths show all five always-prepared spell tiers, Channel Divinity options, and aura ranges and conditions. Existing tier data and runtime grants are unchanged.
 - Prior batch: [Checks 47109809427](https://github.com/Zombielord0/DungeonMasterForge/actions/runs/47109809427) and matching Netlify preview passed at `5a61e993b4c0e7ec6014f08d1cf3543ec73b1162`.
 - Supplemental first text pass: 27 of 233 subclass rows and all ten base classes. Built-in coverage is unchanged. Continue with the original Xanathar’s Ranger and Rogue entries.
+
+## Twentieth batch: original Xanathar’s Ranger and Rogue subclasses
+
+- Source: *Xanathar’s Guide to Everything*, printed pp. 41–43 (Gloom Stalker, Horizon Walker, Monster Slayer) and pp. 45–48 (Inquisitive, Mastermind, Scout, Swashbuckler). The three original Ranger spell lists are displayed without altering any spell grant records or using revised Gloom Stalker rules.
+- The Ranger previews describe the original first-turn Dread Ambusher attack, Distant Strike’s third-target requirement, and the timing of Slayer’s Counter. Rogue previews give the precise limits on their alternate Sneak Attacks, expanded Help, and Panache. This does not change the underlying automation or the separate Sword Coast printings.
+- Prior batch: [Checks 47114888524](https://github.com/Zombielord0/DungeonMasterForge/actions/runs/47114888524) and matching Netlify preview passed at `fc7a89a24f8477a25ac11ca85adc72e63c623604`.
+- Supplemental first text pass: 34 of 233 subclass rows, including 25 of 31 original Xanathar’s printings, and all ten supplemental base classes. Continue with the remaining Xanathar’s Sorcerer, Warlock, and Wizard entries.
