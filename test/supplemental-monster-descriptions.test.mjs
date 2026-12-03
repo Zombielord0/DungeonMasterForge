@@ -31,7 +31,7 @@ test("different source, edition, page, stat block or review status is untouched"
 });
 
 
-test("all 55 retained Tome of Beasts 2016 printings gain descriptions, and 2023 versions do not",()=>{
+test("all 55 retained Tome of Beasts 2016 printings gain descriptions and exclude 2023 homonyms",()=>{
   const manifest=JSON.parse(readFileSync(new URL("../data/tome-of-beasts-2016-descriptions.json",import.meta.url),"utf8"));
   const output=describe(rows);
   const eligible=rows.filter(row=>row.src==="tob");
@@ -40,7 +40,6 @@ test("all 55 retained Tome of Beasts 2016 printings gain descriptions, and 2023 
   assert.equal(changed.length,55);
   assert.deepEqual(Object.keys(manifest).sort(),eligible.map(x=>x.n).sort());
   for(const [i,row] of output.entries()) {
-    if(row.src==="tob-2023") assert.equal(row,rows[i]);
     if(row.src!=="tob") continue;
     const {desc,...statblock}=row;
     assert.ok(desc.length>120,row.n);
@@ -51,4 +50,25 @@ test("all 55 retained Tome of Beasts 2016 printings gain descriptions, and 2023 
   const excluded=[{...worm,src:"tob-2023"},{...worm,src:"bfrd"},{...worm,ed:"2014"},
     {...worm,recoveryId:"approved"},{...worm,ref:true},{...worm,cr:5},{...worm,type:"beast"}];
   assert.deepEqual(describe(excluded),excluded);
+});
+
+
+test("ten 2023 Tome families gain 224 descriptions on exact source printings",()=>{
+  const manifest=JSON.parse(readFileSync(new URL("../data/tome-of-beasts-2023-descriptions.json",import.meta.url),"utf8"));
+  const output=describe(rows);
+  const changed=output.filter((row,i)=>row.src==="tob-2023"&&row!==rows[i]);
+  const kinds={beast:32,elemental:13,ooze:6,construct:34,dragon:42,giant:11,plant:15,celestial:13,aberration:20,monstrosity:38};
+  assert.equal(changed.length,224);
+  assert.deepEqual(changed.map(x=>x.n).sort(),Object.keys(manifest).sort());
+  for(const [type,total] of Object.entries(kinds)) assert.equal(changed.filter(row=>row.type===type).length,total);
+  for(const [i,row] of output.entries()) {
+    if(row.src!=="tob-2023"||row===rows[i])continue;
+    const {desc,...fields}=row;
+    assert.deepEqual(fields,rows[i]);
+    assert.match(manifest[row.n][5],/^tob-2023_/);
+    assert.ok(desc.length>100,row.n);
+  }
+  const rime=rows.find(x=>x.src==="tob-2023"&&x.n==="Rime Worm");
+  const protectedRows=[{...rime,src:"tob"},{...rime,ed:"2014"},{...rime,src:"bfrd"},{...rime,recoveryId:"approved"},{...rime,ref:true},{...rime,hp:0}];
+  assert.deepEqual(describe(protectedRows),protectedRows);
 });

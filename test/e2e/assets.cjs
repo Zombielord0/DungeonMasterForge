@@ -122,6 +122,11 @@ const server = http.createServer((req, res) => {
       JSON.stringify(legacyTome(actual))===JSON.stringify(legacyTome(original)) &&
       actual.filter(r=>r.src==="tob"&&r.desc?.trim()).length===55 &&
       /ice-burrowing elemental/.test(actual.find(r=>r.src==="tob"&&r.n==="Adult Rime Worm")?.desc||""));
+    const revisedTome = rs => rs.filter(r=>r.src==="tob-2023").map(({desc,...r})=>r);
+    check("the first 224 Tome of Beasts 2023 descriptions preserve their printings and stats",
+      JSON.stringify(revisedTome(actual))===JSON.stringify(revisedTome(original)) &&
+      actual.filter(r=>r.src==="tob-2023"&&r.desc?.trim()).length===224 &&
+      /tell when it has heard a lie/.test(actual.find(r=>r.src==="tob-2023"&&r.n==="Suturefly")?.desc||""));
 
   }
   const SRC = path.join(__dirname, "..", "..", "src");

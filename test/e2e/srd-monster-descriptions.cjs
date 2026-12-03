@@ -178,6 +178,14 @@ const server = http.createServer((req,res) => {
       const elk=page.locator("#bsList .sp-row").filter({has:page.getByText("Giant Elk",{exact:true})});
       await elk.locator(".sp-head").click();
       assert.match(await elk.locator(".statblock").innerText(),/Armor Class 14/);
+      await page.click('label:has(input[name="bsEd"][value="2024"])');
+      await page.waitForFunction(() => document.querySelector("#bsCount").textContent.includes("2024 monsters"));
+      await page.selectOption("#bsBook","tob-2023");
+      await page.fill("#bsQ","tell when it has heard a lie");
+      const fly=page.locator("#bsList .sp-row").filter({has:page.getByText("Suturefly",{exact:true})});
+      await fly.locator(".sp-head").click();
+      assert.match(await fly.locator(".statblock").innerText(),/Detect Lies/);
+      assert.match(await fly.locator(".statblock").innerText(),/tell when it has heard a lie/);
       await page.goto(url+"#tracker");
       const bossIds=await page.evaluate(()=>{
         const c=blankCampaign("Printed boss rules");
