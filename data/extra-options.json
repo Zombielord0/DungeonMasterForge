@@ -5277,7 +5277,14 @@
         "n": "Demiurgic Colossus",
         "d": "Your reach bonus during Rage becomes 10 feet. You can choose to grow to Large or Huge when you rage, and Mighty Impel can now move Large or smaller creatures. Elemental Cleaver’s extra damage increases to 2d6."
       }
-    ]
+    ],
+    "featureSourceReview": {
+      "status": "exact_printing_rules_text_reviewed",
+      "reference": "Bigby Presents: Glory of the Giants, pp. 11–12",
+      "primaryVerified": false,
+      "runtimeVerified": false,
+      "note": "Exact-printing text reviewed separately in the subclass coverage ledger; the conservative legacy mechanics certification flag remains unset."
+    }
   },
   {
     "id": "reference-ftd-monk-way-of-the-ascendant-dragon",
