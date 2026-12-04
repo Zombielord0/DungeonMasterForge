@@ -12,7 +12,10 @@ const specs=ed=>({
  "Wand of Magic Missiles":{spellChargeCosts:spellLevels("Magic Missile",1,ed==="2014"?7:3)},
  "Wand of Paralysis":{chargeActions:{"Paralyzing ray (Constitution DC 15)":1},spellcaster:true},
  "Wand of Polymorph":{spellChargeCosts:{"Polymorph":1},spellSaveDC:15,spellcaster:true},
- "Wand of Web":{spellChargeCosts:{"Web":1},spellSaveDC:ed==="2014"?15:13,spellcaster:true}
+ "Wand of Web":{spellChargeCosts:{"Web":1},spellSaveDC:ed==="2014"?15:13,spellcaster:true},
+ "Wand of Wonder":{chargeActions:{"Roll on the Wand of Wonder Effects table (d100; resolve the effect manually)":1},spellSaveDC:15,spellcaster:ed==="2014",
+  rulesSource:ed==="2014"?"Dungeon Master's Guide (2014)":"SRD 5.2.1",rulesSourcePage:ed==="2014"?212:251,
+  sourcePattern:/regains? 1d6 \+ 1 expended charges daily at dawn[\s\S]*?last charge[\s\S]*?roll (?:a )?(?:d20|1d20)[\s\S]*?on a 1[\s\S]*?crumbles?[\s\S]*?destroyed/i}
 });
 export function addSrdWandChargeContracts(items){
  const out={...items};
@@ -20,15 +23,41 @@ export function addSrdWandChargeContracts(items){
   const entries=specs(ed),rows=items[ed].mi;
   for(const [name,spec] of Object.entries(entries)){
    const found=rows.filter(x=>x.n===name&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary);
-   if(found.length!==1||found[0].cat!=="Wand"||!found[0].d?.includes((spec.maxCharges||7)+" charges")||!found[0].d?.includes("1d"+(spec.maxCharges?3:6)))throw Error("SRD wand charge source mismatch: "+ed+" "+name);
+   if(found.length!==1||found[0].cat!=="Wand"||!found[0].d?.includes((spec.maxCharges||7)+" charges")||!found[0].d?.includes("1d"+(spec.maxCharges?3:6))||spec.sourcePattern&&!spec.sourcePattern.test(found[0].d))throw Error("SRD wand charge source mismatch: "+ed+" "+name);
   }
   const mi=rows.map(x=>{
    if(x.src||!Object.hasOwn(entries,x.n))return x;
-   const {spellcaster,...spec}=entries[x.n],maxCharges=spec.maxCharges||7;
+   const {spellcaster,sourcePattern,...spec}=entries[x.n],maxCharges=spec.maxCharges||7;
    return {...x,...spec,maxCharges,chargeRecharge:{at:"dawn",dice:maxCharges===3?3:6,add:maxCharges===3?0:1},lastChargeVanish:maxCharges===7,
     ...(ed==="2024"&&spellcaster?{att:"Required by a Spellcaster"}:{})};
   });
   out[ed]={...items[ed],mi};
+ }
+ return out;
+}
+
+// Complete the revised Wand of Fear table from SRD 5.2.1 p. 250. The item
+// effects remain spell/table resolved; the shared engine tracks its charges.
+export function addSrdWandFearChargeContracts(items){
+ const out={...items};
+ for(const ed of ["2014","2024"]){
+  const rows=items[ed].mi;
+  const found=rows.filter(x=>x.n==="Wand of Fear"&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary);
+  const source=found[0]?.d||"";
+  const common=found.length===1&&found[0].cat==="Wand"&&found[0].att==="Required"&&
+   /7 charges/i.test(source)&&/save DC 15/i.test(source);
+  const valid=ed==="2014"
+   ? common&&/regains? 1d6 \+ 1 expended charges daily at dawn/i.test(source)&&/last charge[\s\S]*?d20[\s\S]*?on a 1[\s\S]*?destroyed/i.test(source)&&/Command[\s\S]*?expend 1 charge/i.test(source)&&/Cone of Fear[\s\S]*?expend 2 charges/i.test(source)
+   : common&&/spells[\s\S]*?following table[\s\S]*?Charge/i.test(source);
+  if(!valid)throw Error("SRD Wand of Fear source mismatch: "+ed);
+  const summary=ed==="2024"?"This wand has seven charges. While holding it, you can cast Command (1 charge) or Fear (3 charges) from it (save DC 15). It regains 1d6 + 1 charges daily at dawn. If you expend its last charge, roll a d20; on a 1, it crumbles into dust and is destroyed.":found[0].d;
+  out[ed]={...items[ed],mi:rows.map(x=>x===found[0]?{
+   ...x,d:summary,maxCharges:7,chargeRecharge:{at:"dawn",dice:6,add:1},
+   ...(ed==="2014"?{chargeActions:{"Command (1 charge)":1,"Cone of Fear (2 charges)":2}}:{spellChargeCosts:{Command:1,Fear:3}}),
+   spellSaveDC:15,lastChargeVanish:true,
+   rulesSource:ed==="2014"?"Dungeon Master's Guide (2014)":"SRD 5.2.1",
+   rulesSourcePage:ed==="2014"?210:250
+  }:x)};
  }
  return out;
 }

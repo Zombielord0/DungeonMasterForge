@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
-import {addSrdWandChargeContracts,addSrdAccessoryChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts,addSrdFiniteChargeContracts,addSrdCubicGateChargeContracts,addSrdCubeForceChargeContracts,addSrdScarabProtectionChargeContracts,addSrdRingOfShootingStarsChargeContracts} from "../tools/ref-srd-item-charges.mjs";
+import {addSrdWandChargeContracts,addSrdWandFearChargeContracts,addSrdAccessoryChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts,addSrdFiniteChargeContracts,addSrdCubicGateChargeContracts,addSrdCubeForceChargeContracts,addSrdScarabProtectionChargeContracts,addSrdRingOfShootingStarsChargeContracts} from "../tools/ref-srd-item-charges.mjs";
 const raw=JSON.parse(readFileSync(new URL("../data/items.json",import.meta.url),"utf8"));
 const data=addSrdWandChargeContracts(raw);
 const get=(ed,n)=>data[ed].mi.find(x=>x.n===n&&!x.src);
@@ -10,7 +10,7 @@ test("exact canonical wand contracts preserve both editions, source and inventor
  for(const ed of ["2014","2024"]){
   assert.equal(data[ed].mi.length,raw[ed].mi.length);
   assert.equal(data[ed].eq,raw[ed].eq);
-  assert.equal(data[ed].mi.filter(x=>x.chargeRecharge).length,9);
+  assert.equal(data[ed].mi.filter(x=>x.chargeRecharge).length,10);
   for(let i=0;i<data[ed].mi.length;i++){const a=data[ed].mi[i],b=raw[ed].mi[i];assert.equal(a.n,b.n);assert.equal(a.k,b.k);assert.equal(a.src,b.src);assert.equal(a.d,b.d);}
  }
  assert.equal(get("2014","Wand of Web").spellSaveDC,15);
@@ -21,9 +21,61 @@ test("exact canonical wand contracts preserve both editions, source and inventor
  assert.equal(get("2024","Wand of Secrets").lastChargeVanish,false);
  assert.equal(get("2024","Wand of Magic Detection").chargeRecharge.dice,3);
  assert.equal(get("2024","Wand of Magic Missiles").chargeRecharge.dice,6);
+ assert.equal(get("2014","Wand of Wonder").spellSaveDC,15);
+ assert.equal(get("2014","Wand of Wonder").rulesSourcePage,212);
+ assert.equal(get("2024","Wand of Wonder").rulesSource,"SRD 5.2.1");
+ assert.equal(get("2024","Wand of Wonder").rulesSourcePage,251);
+ assert.equal(get("2024","Wand of Wonder").chargeActions["Roll on the Wand of Wonder Effects table (d100; resolve the effect manually)"],1);
+ assert.equal(get("2014","Wand of Wonder").chargeRecharge.add,1);
+ assert.equal(get("2024","Wand of Wonder").chargeRecharge.add,1);
  assert.equal(raw["2024"].mi.find(x=>x.n==="Wand of Magic Missiles").maxCharges,undefined);
  const broken=structuredClone(raw);broken["2024"].mi.find(x=>x.n==="Wand of Magic Missiles").d="Reference only";
  assert.throws(()=>addSrdWandChargeContracts(broken),/source mismatch/);
+});
+test("Wand of Wonder uses its printed random table, dawn recovery and last-charge destruction",()=>{
+ const source=readFileSync(new URL("../src/app/13f-item-details.js",import.meta.url),"utf8");
+ const ctx={itemRulesIncomplete:x=>!!x?.referenceOnly,console};
+ runInNewContext(source.slice(0,source.indexOf('$("#rosterMain").addEventListener'))+
+  "\nObject.assign(globalThis,{itemChargeInitialize,itemChargeUse,itemChargeDawn,itemChargeContract});",ctx);
+ for(const ed of ["2014","2024"]){
+  const wand={...get(ed,"Wand of Wonder"),id:ed+"-wonder",ed};
+  const inventory={qty:1,eq:true,att:true,attuned:true};
+  assert.equal(ctx.itemChargeInitialize(inventory,wand,1),true);
+  const result=ctx.itemChargeUse(inventory,wand,0,()=>1);
+  assert.equal(result.vanished,true);
+  assert.equal(inventory.qty,0);
+  assert.equal(inventory.eq,false);
+  assert.equal(inventory.attuned,false);
+ }
+ const broken=structuredClone(raw);
+ broken["2024"].mi.find(x=>x.n==="Wand of Wonder"&&!x.src).d=broken["2024"].mi.find(x=>x.n==="Wand of Wonder"&&!x.src).d.replace("regains 1d6 + 1 expended charges daily at dawn","regains 1d6 expended charges daily at dawn");
+ assert.throws(()=>addSrdWandChargeContracts(broken),/source mismatch/);
+});
+test("Wand of Fear restores the revised spell table and shares the edition-specific charge contract",()=>{
+ const corrected=addSrdWandFearChargeContracts(raw);
+ const source=readFileSync(new URL("../src/app/13f-item-details.js",import.meta.url),"utf8");
+ const ctx={itemRulesIncomplete:x=>!!x?.referenceOnly,console};
+ runInNewContext(source.slice(0,source.indexOf('$("#rosterMain").addEventListener'))+
+  "\nObject.assign(globalThis,{itemChargeInitialize,itemChargeUse,itemChargeDawn});",ctx);
+ const old={...corrected["2014"].mi.find(x=>x.n==="Wand of Fear"&&!x.src),id:"2014-fear",ed:"2014"};
+ const revised={...corrected["2024"].mi.find(x=>x.n==="Wand of Fear"&&!x.src),id:"2024-fear",ed:"2024"};
+ assert.deepEqual(Object.values(old.chargeActions),[1,2]);
+ assert.deepEqual(JSON.parse(JSON.stringify(revised.spellChargeCosts)),{Command:1,Fear:3});
+ assert.equal(revised.rulesSource,"SRD 5.2.1");
+ assert.equal(revised.rulesSourcePage,250);
+ assert.equal(revised.spellSaveDC,15);
+ assert.match(revised.d,/Command \(1 charge\).*Fear \(3 charges\)/);
+ for(const [item,destroyRoll,expectedDestroy] of [[old,1,true],[revised,20,false]]){
+  const inventory={qty:1,eq:true,att:true,attuned:true};
+  assert.equal(ctx.itemChargeInitialize(inventory,item,1),true);
+  const result=ctx.itemChargeUse(inventory,item,0,()=>destroyRoll);
+  assert.equal(result.vanished,expectedDestroy);
+  if(expectedDestroy)assert.equal(inventory.qty,0);
+  else{assert.equal(inventory.qty,1);assert.equal(ctx.itemChargeDawn(inventory,item,()=>6).left,7);}
+ }
+ const broken=structuredClone(raw);
+ broken["2024"].mi.find(x=>x.n==="Wand of Fear"&&!x.src).d="This wand has 7 charges (save DC 15).";
+ assert.throws(()=>addSrdWandFearChargeContracts(broken),/source mismatch/);
 });
 test("actual inventory charge functions enforce initialization, attunement, consumption and edition binding",()=>{
  const source=readFileSync(new URL("../src/app/13f-item-details.js",import.meta.url),"utf8");

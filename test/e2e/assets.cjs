@@ -68,11 +68,12 @@ const server = http.createServer((req, res) => {
     }
     const {validateRecoveryManifest,applyRecoveredCoreSpells,applyRecoveredCoreItems,applyRecoveredCoreMonsters}=await import("../../tools/recovered-content.mjs");
     const approved=validateRecoveryManifest(JSON.parse(fs.readFileSync(path.join(DATA,"recovered-content.json"),"utf8")),JSON.parse(fs.readFileSync(path.join(DATA,"extra-books.json"),"utf8")).books);
-    const {addSrdWandChargeContracts,addSrdAccessoryChargeContracts,addSrdStaffRodChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts,addSrdFiniteChargeContracts,addSrdCubicGateChargeContracts,addSrdCubeForceChargeContracts,addSrdScarabProtectionChargeContracts,addSrdRingOfShootingStarsChargeContracts}=await import("../../tools/ref-srd-item-charges.mjs");
+    const {addSrdWandChargeContracts,addSrdWandFearChargeContracts,addSrdAccessoryChargeContracts,addSrdStaffRodChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts,addSrdFiniteChargeContracts,addSrdCubicGateChargeContracts,addSrdCubeForceChargeContracts,addSrdScarabProtectionChargeContracts,addSrdRingOfShootingStarsChargeContracts}=await import("../../tools/ref-srd-item-charges.mjs");
     const {annotateMonsterContent}=await import("../../tools/monster-content-metadata.mjs");
     const sourceBooks=JSON.parse(fs.readFileSync(path.join(DATA,"extra-books.json"),"utf8")).books;
     const chargedItems=name==="items"?addSrdWandChargeContracts(expected):expected;
-    const accessoryItems=name==="items"?addSrdAccessoryChargeContracts(chargedItems):expected;
+    const fearItems=name==="items"?addSrdWandFearChargeContracts(chargedItems):expected;
+    const accessoryItems=name==="items"?addSrdAccessoryChargeContracts(fearItems):expected;
     const staffItems=name==="items"?addSrdStaffRodChargeContracts(accessoryItems):expected;
     const wearableItems=name==="items"?addSrdWearableChargeContracts(staffItems):expected;
     const simpleChargeItems=name==="items"?addSrdSimpleChargeContracts(wearableItems):expected;
