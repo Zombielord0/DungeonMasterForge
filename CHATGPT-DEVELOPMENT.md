@@ -261,3 +261,11 @@ Existing hourly DMForge regression monitoring/autofix is a coordinating worker, 
 ## PR #33 — Sword Coast source milestone
 
 - The last five original Sword Coast subclasses were source-checked. Original Bladesinging is distinguished from formally corrected and reprinted rules, with the publisher’s evidence linked in the class/subclass recovery ledger. Candidate 77/233 supplemental subclasses, 11/11 Sword Coast. Existing spell grants and runtime remain unchanged.
+
+## PR #33 — original Fizban subclass rules
+
+- Both original Fizban printings and the drake’s base stat line now have source-reviewed reference text. Candidate 79/233 supplemental subclass records. No changes to source selection, runtime, grants or existing IDs. Verify the exact hosted draft and preview before counting them as fully validated.
+
+## PR #33 — Van Richten subclass reference
+
+- College of Spirits and The Undead received source-checked rules text and exact source-specific Compendium assertions. Candidate 81/233 supplemental subclass rows. Do not confuse expanded learning choices or Spirit Session descriptions with implemented runtime grants.

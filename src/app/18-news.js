@@ -12,6 +12,12 @@ const NEWS = [
     "Dungeon Map models the walls and torchlight of your dungeon. World Builder and the atlas show raised terrain.",
     "Open 3D preview to orbit, zoom or pause the animation. The preview is private to your screen."
   ] },
+  { id:"2026-12-03-van-richten-subclass-reference", date:"2026-12-03", title:"Expanded Van Richten’s subclass rules", go:"roster", items:[
+    "Read all twelve Spirit Tales and how Spirit Session spells work. The original Undead patron lists its spell choices and Spirit Projection rules."
+  ]},
+  { id:"2026-12-03-fizban-subclass-reference", date:"2026-12-03", title:"Expanded Fizban’s subclass reference", go:"roster", items:[
+    "Ascendant Dragon shows each breath, flight, and aura rule. Drakewarden now includes the drake’s full base stat line alongside its commands, mount rules and scaling."
+  ]},
   { id:"2026-12-03-sword-coast-original-finale", date:"2026-12-03", title:"Full Sword Coast subclass reference pass", go:"roster", items:[
     "Find the original Bladesinging’s short-rest uses and different Extra Attack, plus expanded rules for two rogues, Storm Sorcery, and the Undying."
   ]},

@@ -341,3 +341,15 @@ Audit base-class rows that still fall back to short, generic text; prioritize Cl
 - Reviewed Mastermind (pp. 135–136), Swashbuckler (pp. 135–136), Storm Sorcery (p. 137), The Undying (pp. 139–140), and original Bladesinging (pp. 141–142). The reference includes the Undying expanded choices, not automatic grants; retains both outcomes of Panache; and preserves storm flight costs and targeting.
 - The supplied Bladesinging transcription includes later rules changes. The publisher’s [first-printing comparison](https://www.dndbeyond.com/posts/1048-wizard-101-bladesinging-from-tashas-cauldron-of) and [Sword Coast errata](https://media.wizards.com/2020/dnd/downloads/SCAG-Errata.pdf) confirm which rules changed. The original reference uses the elven tradition restriction, two Bladesong uses per short or long rest, and no cantrip substitution in Extra Attack. The Tasha’s and 2024 rows are unchanged. Swashbuckler retains the publisher’s printed Rakish Audacity correction.
 - Rules text only; no feature levels, IDs, grants or runtime mechanics changed. Candidate: 77/233 raw supplemental class-subclass records of kind subclass, including all 11 Sword Coast printings. Next: Fizban’s Ascendant Dragon and Drakewarden or another available exact source.
+
+## Forty-ninth batch: Fizban’s subclass rules and companion reference
+
+- Source: Fizban’s Treasury of Dragons, printed pp. 13–18. Reviewed Way of the Ascendant Dragon and Drakewarden, adding origin options, both aura modes and saves, the exact breath and wing limits, and the drake’s complete base stat line with summon and advancement rules.
+- Explicitly distinguishes the drake’s chosen essence from Drake’s Breath, ground riding at level 7 from flying when ridden at level 15, and base Bite from Infused Strikes. The stat line is readable in the subclass preview; it does not change the separate companion card, grants or encounter automation.
+- Candidate 79/233 raw supplemental subclass printings: 2/2 Fizban, 11/11 Sword Coast, 30/30 Tasha’s, 31/31 Xanathar. Next: College of Spirits and the Undead, from Van Richten’s Guide to Ravenloft.
+
+## Fiftieth batch: Van Richten’s original subclass rules
+
+- Source: Van Richten’s Guide to Ravenloft, printed pp. 28–31. College of Spirits now displays a numbered twelve-tale rules reference, the focus and casting requirements, the Spirit Session participant and spell thresholds, and the start-of-rest reset.
+- The original Undead patron now shows its complete expanded spell options, Form of Dread limits, Necrotic Husk’s long-rest count, and Spirit Projection’s shared consequences, component distinctions and healing. It does not overwrite The Undying or the revised patron.
+- Rules text only, no changes to grant tables, feature levels/IDs, homebrew or effects. Candidate 81/233 supported raw supplemental subclass entries (2/2 from this book and 2/2 Fizban).

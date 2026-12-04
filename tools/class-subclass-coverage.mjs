@@ -135,6 +135,10 @@ for(const id of [...Object.keys(phbReviewed),...needsSource]){
   if(!builtin.some(row=>row.id===id))throw Error(`Stale printing key: ${id}`);
 }
 const supplementalReviewed={
+  "reference-vrgr-bard-college-of-spirits":{source:"vrgr",ed:"2014",pages:"28–29",previewTest:"explicit"},
+  "reference-vrgr-warlock-the-undead":{source:"vrgr",ed:"2014",pages:"30–31",previewTest:"explicit"},
+  "reference-ftd-monk-way-of-the-ascendant-dragon":{source:"ftd",ed:"2014",pages:"13–15",previewTest:"explicit"},
+  "reference-ftd-ranger-drakewarden":{source:"ftd",ed:"2014",pages:"15–18",previewTest:"explicit"},
   "reference-scag-rogue-mastermind":{source:"scag",ed:"2014",pages:"135–136",previewTest:"explicit"},
   "reference-scag-rogue-swashbuckler":{source:"scag",ed:"2014",pages:"135–136 + Rakish Audacity erratum",previewTest:"explicit"},
   "reference-scag-sorcerer-storm-sorcery":{source:"scag",ed:"2014",pages:"137",previewTest:"explicit"},

@@ -4791,6 +4791,49 @@ const { chromium } = require("playwright");
     assert.match(scagFinal[4].text,/Sword Coast.*elves and half-elves.*Bladesong.*Use it twice.*short or long rest.*Extra Attack.*does not let you replace an attack with a cantrip/s);
     assert.match(tceWizards[0].features["Extra Attack"],/cast one of your cantrips/s);
 
+    const fizbanSubclasses=await page.evaluate(async()=>{
+      const rows=[];
+      for(const [cls,name,id] of [
+        ["Monk","Way of the Ascendant Dragon","reference-ftd-monk-way-of-the-ascendant-dragon"],
+        ["Ranger","Drakewarden","reference-ftd-ranger-drakewarden"]
+      ]){
+        const row=subclassEntry("2014",cls,name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===name&&r.group===cls&&r.source.includes("Fizban"));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        rows.push({id:row?.id,src:row?.src,text,features:Object.fromEntries((row?.features||[]).map(x=>[x.n,x.d]))});
+      }
+      return rows;
+    });
+    assert.deepEqual(fizbanSubclasses.map(x=>[x.id,x.src]),[["reference-ftd-monk-way-of-the-ascendant-dragon","ftd"],["reference-ftd-ranger-drakewarden","ftd"]]);
+    assert.match(fizbanSubclasses[0].features["Breath of the Dragon"],/20-foot cone.*30-foot line 5 feet wide.*two Martial Arts dice.*three dice at Monk level 11.*half.*2 ki points/s);
+    assert.match(fizbanSubclasses[0].features["Ascendant Aspect"],/1 additional ki.*60-foot cone.*90-foot line.*four Martial Arts dice.*Blindsight.*total cover.*Explosive Fury.*3d10/s);
+    assert.match(fizbanSubclasses[0].text,/Fizban.*Bahamut.*Draconic Presence.*Only turning a failure into a success.*Frightful Presence.*end of each of its turns.*3 ki points/s);
+    assert.match(fizbanSubclasses[1].features["Drake Companion"],/free space within 30 feet.*immediately after you.*Dodges.*incapacitated.*spell slot of level 1 or higher.*Small Dragon.*AC 14 \+ your proficiency bonus.*one d10 Hit Die.*Infused Strikes.*weapon attack/s);
+    assert.match(fizbanSubclasses[1].features["Perfected Bond"],/Large.*flight while you ride.*2d6 extra total.*within 30 feet.*resistance to that instance/s);
+    assert.match(fizbanSubclasses[1].text,/Fizban.*Thaumaturgy.*cannot use this flying speed while you ride.*30-foot cone.*8d6.*10d6 at Ranger 15.*slot of level 3 or higher/s);
+
+    const ravenloftSubclasses=await page.evaluate(async()=>{
+      const rows=[];
+      for(const [cls,name,id] of [
+        ["Bard","College of Spirits","reference-vrgr-bard-college-of-spirits"],
+        ["Warlock","The Undead","reference-vrgr-warlock-the-undead"]
+      ]){
+        const row=subclassEntry("2014",cls,name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===name&&r.group===cls&&r.source.includes("Van Richten"));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        rows.push({id:row?.id,src:row?.src,text,features:Object.fromEntries((row?.features||[]).map(x=>[x.n,x.d]))});
+      }
+      return rows;
+    });
+    assert.deepEqual(ravenloftSubclasses.map(x=>[x.id,x.src]),[["reference-vrgr-bard-college-of-spirits","vrgr"],["reference-vrgr-warlock-the-undead","vrgr"]]);
+    assert.match(ravenloftSubclasses[0].features["Tales from Beyond"],/spell save DC.*1, Clever Animal.*2, Renowned Duelist.*3, Beloved Friends.*4, Runaway.*5, Avenger.*6, Traveler.*7, Beguiler.*8, Phantom.*9, Brute.*10, Dragon.*11, Angel.*12, Mind-Bender/s);
+    assert.match(ravenloftSubclasses[0].features["Spirit Session"],/1-hour ritual.*short or long rest.*including you.*Divination or Necromancy.*level cannot exceed.*start of your next long rest/s);
+    assert.match(ravenloftSubclasses[0].text,/Van Richten.*Guidance.*60 feet.*one of its damage or healing rolls.*Mystical Connection.*both dice match/s);
+    assert.match(ravenloftSubclasses[1].features["Spirit Projection"],/1 hour.*concentration.*teleport your body.*Conjuration and Necromancy.*without a gold cost.*hover.*difficult terrain.*1d10 Force.*once on each of your turns.*half.*long rest/s);
+    assert.match(ravenloftSubclasses[1].text,/Van Richten.*not automatic grants.*Bane and False Life.*Antilife Shell and Cloudkill.*Form of Dread.*Grave Touched.*Necrotic Husk.*1d4 long rests/s);
+
     const tceDruids=await page.evaluate(async()=>{
       const names=["Circle of Spores","Circle of Stars","Circle of Wildfire"];
       const keys=["spores","stars","wildfire"];

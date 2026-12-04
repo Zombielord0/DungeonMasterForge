@@ -5288,32 +5288,32 @@
     "book": true,
     "src": "ftd",
     "page": 13,
-    "desc": "A monk who channels draconic energy through unarmed strikes, breath, flight and a protective or terrifying aura.",
+    "desc": "Monks of this tradition emulate dragons to attune themselves to the magic of the Material Plane. Legend attributes their first monastery to Bahamut, who sometimes walks the world as a monk. Choose or roll a d6 for your origin: 1, attune to a dragon’s world-shaping power; 2, train with a dragon personally; 3, learn at a draconic monastery; 4, absorb the magic near an ancient lair; 5, decipher a Draconic scroll; 6, dream of an unusual dragonborn and wake with a dragon’s breath.",
     "features": [
       {
         "l": 3,
         "n": "Breath of the Dragon",
-        "d": "Replace one attack in your Attack action on your turn with a 20-foot cone or 30-by-5-foot line. Select acid, cold, fire, lightning or poison; creatures in the area make Dexterity saves against your ki DC, taking two Martial Arts dice of that damage, half on success. At Monk 11 use three dice. Proficiency bonus uses per Long Rest; once exhausted, spend 2 ki per additional use."
+        "d": "On your turn, replace one attack from your Attack action with a 20-foot cone or a 30-foot line 5 feet wide. Pick Acid, Cold, Fire, Lightning, or Poison. Every creature in the area makes a Dexterity save against your ki save DC. On failure it takes two Martial Arts dice of your chosen damage, increasing to three dice at Monk level 11. On success it takes half. You have uses equal to your proficiency bonus; regain them on a long rest. Once none remain, you can pay 2 ki points to use it again."
       },
       {
         "l": 3,
         "n": "Draconic Disciple",
-        "d": "After failing a Charisma (Intimidation or Persuasion) check, use your Reaction to reroll. Once this changes a failure to success, recharge on Long Rest. Each damaging unarmed strike may deal acid, cold, fire, lightning or poison instead of its usual type. Learn Draconic or one other language (speaking, reading and writing)."
+        "d": "Draconic Presence: When you fail a Charisma (Intimidation) or Charisma (Persuasion) check, use your reaction to reroll. Only turning a failure into a success makes this unavailable until you finish a long rest. Draconic Strike: When your unarmed strike deals damage, you can change that damage to Acid, Cold, Fire, Lightning, or Poison. Tongue of Dragons: Learn to speak, read and write Draconic or one other language you choose."
       },
       {
         "l": 6,
         "n": "Wings Unfurled",
-        "d": "When using Step of the Wind, optionally gain a flying speed matching your walking speed until your turn ends. Proficiency bonus uses per Long Rest."
+        "d": "When you use Step of the Wind, you can sprout spectral wings and fly at your walking speed until your turn ends. Uses equal your proficiency bonus, and a long rest restores all of them."
       },
       {
         "l": 11,
         "n": "Aspect of the Wyrm",
-        "d": "Bonus Action creates a 10-foot aura for 1 minute. Choose either resistance (select acid, cold, fire, lightning or poison; you and allies inside resist it) or fear (on activation and later Bonus Actions choose a creature in the aura; Wisdom save vs ki DC or Frightened of you for 1 minute; repeat at end of each of its turns). Recharge on Long Rest or spend 3 ki to activate again."
+        "d": "As a bonus action, create a 10-foot aura for 1 minute and choose one benefit. Frightful Presence: When the aura starts and as a bonus action on later turns, choose one creature inside. It makes a Wisdom save against your ki save DC or is frightened of you for 1 minute. It can try that save again at the end of each of its turns, ending the fear on a success. Resistance: When you start the aura choose Acid, Cold, Fire, Lightning, or Poison. You and your allies in it resist that type. Regain the use on a long rest or pay 3 ki points to create the aura again."
       },
       {
         "l": 17,
         "n": "Ascendant Aspect",
-        "d": "When using Breath of the Dragon, spend 1 additional ki to use a 60-foot cone or 90-by-5-foot line with four Martial Arts dice of damage, half on successful save. Gain 10-foot blindsight (not through total cover; hidden creatures may evade detection). When activating Aspect of the Wyrm, choose any number of visible creatures in the aura; failed Dexterity save against ki DC deals 3d10 acid, cold, fire, lightning or poison (choose type)."
+        "d": "Augment Breath: When you use Breath of the Dragon, pay 1 additional ki point to expand it to a 60-foot cone or a 90-foot line 5 feet wide. Use four Martial Arts dice for damage, half on a successful save. Blindsight: See within 10 feet, even while blinded or in darkness, but not through total cover. Invisible creatures are visible within this range unless they have successfully hidden from you. Explosive Fury: When you start Aspect of the Wyrm, choose any number of visible creatures within the aura. Each makes a Dexterity save against your ki save DC or takes 3d10 damage of your choice of Acid, Cold, Fire, Lightning, or Poison."
       }
     ],
     "featureSourceReview": {
@@ -5332,22 +5332,22 @@
     "book": true,
     "src": "ftd",
     "page": 15,
-    "desc": "A Ranger who summons a draconic ally that grows and gains elemental abilities as the Ranger advances.",
+    "desc": "Your connection with nature takes the shape of a draconic spirit. Your drake grows from a small companion into a winged mount. Choose or roll a d6 for the bond’s origin: 1, a treasure or remnant bearing dragon magic; 2, a secret order of rangers; 3, a drake hatched from a gemstone entrusted to you; 4, a few drops of dragon blood; 5, an old Draconic inscription; 6, a dream of a stranger and seven canaries.",
     "features": [
       {
         "l": 3,
         "n": "Draconic Gift",
-        "d": "Learn the Thaumaturgy cantrip as a Ranger spell. You can speak, read, and write Draconic or one other language of your choice."
+        "d": "Learn Thaumaturgy as a Ranger spell. Learn to speak, read and write Draconic or one other language you choose."
       },
       {
         "l": 3,
         "n": "Drake Companion",
-        "d": "Summon your bonded drake as an Action within 30 feet. Choose Acid, Cold, Fire, Lightning or Poison for its immunity and elemental rider. It acts immediately after you on your initiative; moves and reacts freely, but Dodges unless commanded using your Bonus Action, or you are incapacitated. It lasts until it reaches 0 HP, is replaced, or you die, leaving carried gear behind. Summon once per Long Rest for free, or spend a spell slot of level 1 or higher. Its scaling statistics are shown on the companion card."
+        "d": "As an action, summon a friendly drake in a free space within 30 feet. Pick Acid, Cold, Fire, Lightning, or Poison for its immunity and Infused Strikes damage; its appearance is up to you and does not change the rules. It shares your initiative and goes immediately after you. It can move and react on its own; it Dodges unless you use a bonus action to order another action. If you are incapacitated, it chooses any action. It vanishes at 0 hit points, when you summon a replacement, or when you die, leaving its gear. Summon it once per long rest or use a spell slot of level 1 or higher. Base stat block: Small Dragon; AC 14 + your proficiency bonus (PB); HP 5 + five times your Ranger level, with one d10 Hit Die per Ranger level; speed 40 feet. Str 16 (+3), Dex 12 (+1), Con 15 (+2), Int 8 (−1), Wis 14 (+2), Cha 8 (−1). Dexterity saves +1 + PB, Wisdom saves +2 + PB; darkvision 60 feet, passive Perception 12; Draconic; no challenge rating. Bite: melee weapon attack +3 + PB to hit, reach 5 feet, one target, 1d6 + PB Piercing damage. Infused Strikes: as its reaction, when another creature it sees within 30 feet of it hits with a weapon attack, add 1d6 of its chosen damage type to that hit."
       },
       {
         "l": 7,
         "n": "Bond of Fang and Scale",
-        "d": "Your summoned drake becomes Medium, flies at its walking speed, and deals an additional 1d6 of its chosen element on Bite hits. You resist that element while it is present. You may mount it if Medium or smaller; it cannot fly while ridden yet."
+        "d": "The drake gains wings on summoning and flies at its walking speed. It becomes Medium and can carry you as a mount if you are Medium or smaller, but it cannot use this flying speed while you ride it. Its Bite gains 1d6 extra damage of its chosen essence type. While it is summoned, you resist that type."
       },
       {
         "l": 11,
@@ -5357,7 +5357,7 @@
       {
         "l": 15,
         "n": "Perfected Bond",
-        "d": "While present the drake is Large, can fly while ridden, and its Bite elemental bonus rises to 2d6. When either of you takes damage within 30 feet of the other, your Reaction can grant the damaged one resistance to that instance. Uses equal proficiency bonus per Long Rest."
+        "d": "While summoned, the drake is Large and can now use its flight while you ride it. Its Bite gains another 1d6 of the essence type (2d6 extra total). When either of you takes damage within 30 feet of the other, use your reaction to give the one taking damage resistance to that instance. Uses equal your proficiency bonus, with all uses restored after a long rest."
       }
     ],
     "featureSourceReview": {
@@ -6090,32 +6090,32 @@
     "book": true,
     "src": "vrgr",
     "page": 28,
-    "desc": "Use divination and Bardic Inspiration to channel spirits and share tales that produce magical effects. See Van Richten’s Guide to Ravenloft, p. 28.",
+    "desc": "A Spirits bard brings legends, memories, and invented heroes into the world through occult objects. Choose a theme for the voices you channel: a deck of archetypes, constellations, remembered friends, local heroes, or figures from a favorite book. You make room for the spirits to speak, but you do not always choose which tale arrives.",
     "features": [
       {
         "l": 3,
         "n": "Guiding Whispers",
-        "d": "Learn Guidance without counting against Bard cantrips known; range becomes 60 feet."
+        "d": "Learn Guidance as an extra Bard cantrip that does not count against your usual cantrips known. When you cast it, its range is 60 feet."
       },
       {
         "l": 3,
         "n": "Spiritual Focus",
-        "d": "A candle, crystal ball, skull, spirit board or tarokka deck may focus Bard spells. At Bard 6, when casting a damaging or healing Bard spell through this focus, add 1d6 to one damage or healing roll."
+        "d": "You can focus your Bard spells through a candle, crystal ball, skull, spirit board, or tarokka deck. From Bard level 6, whenever you cast a damaging or healing Bard spell through that focus, add a roll of 1d6 to one of its damage or healing rolls."
       },
       {
         "l": 3,
         "n": "Tales from Beyond",
-        "d": "While holding Spiritual Focus, spend a Bardic Inspiration use as Bonus Action and roll its die for one tale; keep until bestowed or Short/Long Rest. Action bestows on one visible creature within 30 feet (including self). Cannot reuse without rolling; rolling replaces prior tale and ends its effect. Saves use Bard spell DC. Outcomes: 1 Clever Animal: 10 min, add BI die to INT/WIS/CHA checks immediately after d20. 2 Renowned Duelist: melee spell attack, 2 BI dice + CHA Force on hit. 3 Beloved Friends: target and chosen visible creature within 5 ft of it gain BI die + CHA temporary HP. 4 Runaway: target may react to teleport up to 30 ft to visible empty space; may invite up to CHA modifier (min 0) visible creatures within 30 ft to use same Reaction. 5 Avenger: for 1 min, melee attackers that hit target take BI die Force. 6 Traveler: BI die + Bard level temporary HP; while they last +10 walking speed and +1 AC. 7 Beguiler: WIS save or 2 BI dice Psychic and Incapacitated until end of target's next turn. 8 Phantom: Invisible until next turn ends or hits with attack; that hit adds BI die Necrotic and frightens victim until victim's next turn ends. 9 Brute: chosen visible creatures within 30 ft of target make STR save, 3 BI dice Thunder and Prone on failure, half damage/no prone on success. 10 Dragon: target breathes 30-ft cone, DEX save, 4 BI dice Fire or half. 11 Angel: heal 2 BI dice + CHA and end one of Blinded, Deafened, Paralyzed, Petrified, Poisoned. 12 Mind-Bender: INT save or 3 BI dice Psychic and Stunned until end of next turn."
+        "d": "While holding your Spiritual Focus, use a bonus action and one Bardic Inspiration use to roll its die on the list below. Keep one tale until you use it or finish a short or long rest. An action bestows it on one creature you can see within 30 feet, including yourself. The effect cannot be bestowed a second time unless you roll the tale again, and rolling a new tale also ends the previous tale’s effect. Use your spell save DC for every save below. A tale die is your Bardic Inspiration die. 1, Clever Animal: For 10 minutes, the target may add an extra tale die after rolling the d20 for any Intelligence, Wisdom, or Charisma check. 2, Renowned Duelist: Make a melee spell attack against the target. On a hit, deal two tale dice plus your Charisma modifier as Force damage. 3, Beloved Friends: The target and a creature it chooses and sees within 5 feet gain a tale die plus your Charisma modifier in temporary hit points. 4, Runaway: The target may immediately use its reaction to teleport up to 30 feet to a visible unoccupied space. If it teleports, it may choose visible creatures within 30 feet of it, up to your Charisma modifier (minimum 0), to use the same reaction immediately. 5, Avenger: For 1 minute, any creature that hits the target with a melee attack takes one tale die of Force damage. 6, Traveler: The target gains temporary hit points equal to one tale die plus your Bard level. While those remain, the target gains 10 feet of walking speed and +1 AC. 7, Beguiler: A failed Wisdom save deals two tale dice of Psychic damage and incapacitates the target until the end of its next turn. 8, Phantom: The target becomes invisible until its next turn ends or it hits with an attack. A hit while invisible adds one tale die of Necrotic damage and frightens the victim of the target until that victim’s next turn ends. 9, Brute: Each creature the target chooses and sees within 30 feet of it makes a Strength save. A failure deals three tale dice of Thunder damage and knocks it prone; success halves the damage and prevents the fall. 10, Dragon: The target exhales fire in a 30-foot cone. Creatures there make Dexterity saves, taking four tale dice of Fire damage on failure or half on success. 11, Angel: The target regains two tale dice plus your Charisma modifier in hit points, and you end one of Blinded, Deafened, Paralyzed, Petrified, or Poisoned on it. 12, Mind-Bender: A failed Intelligence save deals three tale dice of Psychic damage and stuns the target until the end of its next turn."
       },
       {
         "l": 6,
         "n": "Spirit Session",
-        "d": "Conduct 1-hour ritual with Spiritual Focus, during rest if desired, with willing creatures numbering your proficiency bonus including you. Learn one Divination or Necromancy spell from any class, spell level no higher than participant count and a level you can cast. Counts as Bard spell without counting against spells known. Spell and ritual availability reset at start of Long Rest."
+        "d": "Perform a 1-hour ritual with your Spiritual Focus; it can be part of a short or long rest. The number of willing participants equals your proficiency bonus, including you. At the end, learn one Divination or Necromancy spell from any class. Its level cannot exceed the number of participants and must be a level you can cast. It counts as a Bard spell but not against your known spells. At the start of your next long rest you lose the spell and can perform the ritual again."
       },
       {
         "l": 14,
         "n": "Mystical Connection",
-        "d": "When rolling Spirit Tales, roll twice and choose one outcome. On matching dice, choose any tale in the table."
+        "d": "When rolling for a tale, roll your die twice and choose one result. If both dice match, you may instead choose any tale on the list."
       }
     ],
     "featureSourceReview": {
@@ -6134,27 +6134,27 @@
     "book": true,
     "src": "vrgr",
     "page": 30,
-    "desc": "Take on a frightening form, channel necrotic power, and eventually project your spirit. See Van Richten’s Guide to Ravenloft, p. 30.",
+    "desc": "Your pact is with a being that cast off mortality to pursue its ambitions across centuries. A lich, vampire, pharaoh, or Darklord such as Acererak, Kas, Ankhtepot, or Azalin might teach you to project a shadow of its power. Expanded Warlock choices when you learn spells, not automatic grants: level 1, Bane and False Life; 2, Blindness/Deafness and Phantasmal Force; 3, Phantom Steed and Speak with Dead; 4, Death Ward and Greater Invisibility; 5, Antilife Shell and Cloudkill.",
     "features": [
       {
         "l": 1,
         "n": "Form of Dread",
-        "d": "Bonus Action transforms for 1 minute, gains 1d10 + Warlock level temporary HP, fear immunity, and once on each own turn when hitting an attack may force target Wisdom save against spell DC or Frightened until your next turn ends. Proficiency bonus uses per Long Rest."
+        "d": "Use a bonus action to take on a likeness of your patron for 1 minute. Gain 1d10 + your Warlock level in temporary hit points and immunity to being frightened. Once on each of your turns when you hit with an attack roll, you can require a Wisdom save; on failure the target is frightened of you until the end of your next turn. Uses equal your proficiency bonus, with all uses returning after a long rest."
       },
       {
         "l": 6,
         "n": "Grave Touched",
-        "d": "No need to eat, drink or breathe. Once on your turn on a damaging attack hit, optionally convert damage to necrotic; during Form of Dread roll one extra damage die for that necrotic damage."
+        "d": "You no longer need to eat, drink, or breathe. Once on each of your turns when an attack roll hits and you roll damage, you can change the damage to Necrotic. While Form of Dread is active you can roll one extra damage die for that Necrotic damage."
       },
       {
         "l": 10,
         "n": "Necrotic Husk",
-        "d": "Necrotic resistance, upgraded to immunity during Form of Dread. When reduced to 0 HP, Reaction to remain at 1 HP; chosen creatures within 30 feet take 2d10 + Warlock level necrotic damage, and you gain one exhaustion level. Recharge after 1d4 Long Rests."
+        "d": "You resist Necrotic damage, or are immune to it during Form of Dread. When you would drop to 0 hit points, you can use your reaction to stay at 1 and deal 2d10 + your Warlock level in Necrotic damage to each creature you choose within 30 feet. You then gain one level of exhaustion. Regain the reaction after 1d4 long rests."
       },
       {
         "l": 14,
         "n": "Spirit Projection",
-        "d": "Action projects spirit for up to 1 hour with concentration; body unconscious, suspended; spirit copies stats but not possessions, effects/damage to either affect both. End by returning spirit or teleporting body to its space. Both resist B/P/S; Conjuration and Necromancy spells omit V/S and unpriced materials. Fly/hover at walking speed; move through objects/creatures as difficult terrain, take 1d10 Force when ending turn inside one. While also in Form of Dread, once on your turn heal half necrotic damage you deal to one creature. Once per Long Rest."
+        "d": "As an action, leave your body unconscious and suspended while your spirit copies your statistics but not your possessions. Effects and damage that apply to one also apply to the other. Project for up to 1 hour, maintaining concentration as on a spell. When it ends, return your spirit to your body or teleport your body to the spirit’s space. Both forms resist Bludgeoning, Piercing, and Slashing. While projecting, your Conjuration and Necromancy spells do not need Verbal or Somatic components, or Material components without a gold cost. You can fly at your walking speed and hover, and you move through creatures or objects as difficult terrain. Take 1d10 Force damage if you end your turn inside one. If Form of Dread is also active, once on each of your turns when you deal Necrotic damage to a creature, heal for half the Necrotic damage dealt. A long rest restores the use."
       }
     ],
     "featureSourceReview": {
