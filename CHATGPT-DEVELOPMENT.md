@@ -277,3 +277,11 @@ Existing hourly DMForge regression monitoring/autofix is a coordinating worker, 
 ## PR #33 — revised Arcana Unleashed reference batch
 
 - Seven Arcana Unleashed printings have source-reviewed rules text; the Monk remains open for its missing printed spellcasting table. Combined with three Ravnica/Bigby printings the candidate reaches 91/233 supplemental text reviews. Treat runtime and release status separately and attach exact hosted Checks and preview evidence after publication.
+
+## PR #33 — six revised Ravenloft subclass references
+
+- Six revised Ravenloft entries have source-reviewed text with exact source/edition previews. Candidate 97/233 supplemental rules-text reviews. The published Reanimator companion stat block, Mystic Arts spellcasting table, and exact Theros rules are pending. Do not replace these with playtest or reprint data.
+
+## PR #33 — World of Warcraft subclass text
+
+- Nine published WoW subclass printings and six same-printing class aliases have reviewed text (15 raw catalog rows). Keep raw-table progress separate from distinct printings. Leave Evoker's Draconic Sorcery spell overlay and other core-only backlinks for explicit review. No changes to runtime grants, class compatibility, saved IDs, or source defaults.

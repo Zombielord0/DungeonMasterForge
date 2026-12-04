@@ -9922,27 +9922,27 @@
     "ed": "2024",
     "book": true,
     "src": "rthw",
-    "desc": "Cast Guidance from up to 60 feet away.",
+    "desc": "The revised College of Spirits lets a bard borrow the powers of the dead by giving inspiration, deliberately calling a spirit, or summoning guardians. Its spirit table differs from the earlier Van Richten printing.",
     "features": [
       {
         "l": 3,
         "n": "Channeler",
-        "d": "Cast Guidance from up to 60 feet away."
+        "d": "You know Guidance and can cast it at 60 feet. Gain a set of playing cards and proficiency with it. Your Bard spell focus can be those cards, an arcane crystal or orb, a candle, or an ink pen."
       },
       {
         "l": 3,
         "n": "Spirits from Beyond",
-        "d": "Channel a spirit to add an effect when granting Bardic Inspiration."
+        "d": "When giving a Bardic Inspiration die as a bonus action, you can roll that die to channel the matching spirit. Alternatively, spend a use of Bardic Inspiration as a bonus action to choose a spirit numbered no higher than the die’s maximum. A spirit lasts until unleashed or until you finish a short or long rest. To unleash one, take a Magic action and choose a creature you see within 30 feet. Saves use your Bard spell save DC. In the entries below, a die is one roll of your Bardic Inspiration die. 1 Beloved: heal the target by one die plus Charisma. 2 Sharpshooter: deal that amount as Force damage instead. 3 Avenger: until your next turn ends, any creature hitting the target with a melee attack takes one die of Force. 4 Renegade: target can use its reaction immediately to teleport up to 30 feet to a visible free space. 5 Fortune Teller: advantage on D20 Tests until your next turn starts. 6 Wayfarer: temporary hit points equal to one die plus your Bard level, and +10 feet Speed while those points last. 7 Trickster: Wisdom save; failure takes two dice Psychic and Charmed until your next turn starts, success takes only half damage. 8 Shade: target is invisible until its next turn ends or it attacks, damages or casts. When invisibility ends, creatures in its 5-foot emanation make Constitution saves or take two dice Necrotic. 9 Arsonist: Dexterity save for four dice Fire, half on success. 10 Coward: target and chosen creatures in its 30-foot emanation make Wisdom saves or are frightened until your next turn starts. Those frightened have Speed halved (round down), and can take an action or a bonus action but not both. 11 Brute: chosen creatures in the target’s 30-foot emanation make Strength saves; failure takes three dice Thunder and Prone, success takes only half damage. 12 Priest: heal target by two dice and end one of Blinded, Charmed, Deafened, Paralyzed, Poisoned or Stunned on it."
       },
       {
         "l": 6,
         "n": "Empowered Channeling",
-        "d": "Boost a spell’s damage or healing and draw on the dead to cast Spirit Guardians."
+        "d": "Once per turn, after spending a slot on a Bard spell that deals damage or restores hit points, you can add 1d6 to one damage roll or to the spell’s total healing. You always prepare Spirit Guardians and can cast it without a slot once per long rest. Separately, when you cast it you can grant yourself and allies in its emanation Half Cover. That modification returns on a short or long rest."
       },
       {
         "l": 14,
         "n": "Mystical Connection",
-        "d": "Roll twice when invoking a random spirit and use the result you prefer."
+        "d": "When rolling to determine a spirit, you can roll twice and choose either result. If the dice match, you can choose any spirit on the table instead."
       }
     ],
     "page": 17,
@@ -9962,32 +9962,32 @@
     "ed": "2024",
     "book": true,
     "src": "rthw",
-    "desc": "Deal extra damage to a creature missing hit points.",
+    "desc": "These clerics keep vigil at the boundary between life and death. They can call a dying ally back, weaken enemies marked for the grave, and delay death without denying its place in the world.",
     "features": [
       {
         "l": 3,
         "n": "Circle of Mortality",
-        "d": "Once per turn when a damaging spell or attack damages a creature below maximum HP, add 1d4 Necrotic (1d6 from Cleric 11). Cast Spare the Dying as Bonus Action. For spell or Channel Divinity healing of a creature at 0 HP, maximize each healing die."
+        "d": "Once per turn when you use a spell or attack roll to damage a creature missing any hit points, add 1d4 Necrotic damage, increasing to 1d6 at Cleric level 11. You can cast Spare the Dying as a bonus action. When healing a creature at 0 hit points with a spell or Channel Divinity, use the maximum value of every healing die instead of rolling."
       },
       {
         "l": 3,
         "n": "Grave Domain Spells",
-        "d": "Always prepared: Cleric 3 Detect Evil and Good, False Life, Gentle Repose, Ray of Enfeeblement, Spare the Dying; 5 Revivify, Vampiric Touch; 7 Blight, Death Ward; 9 Dispel Evil and Good, Raise Dead."
+        "d": "Always prepare these spells at the listed Cleric levels: 3, Detect Evil and Good, False Life, Gentle Repose, Ray of Enfeeblement and Spare the Dying; 5, Revivify and Vampiric Touch; 7, Blight and Death Ward; 9, Dispel Evil and Good and Raise Dead."
       },
       {
         "l": 3,
         "n": "Path to the Grave",
-        "d": "Curse an enemy and exploit its brush with death."
+        "d": "As a bonus action, show your holy symbol and spend Channel Divinity to curse one creature you can see within 30 feet until your next turn starts. It has disadvantage on attacks and saves. When you or a visible ally hits it with an attack roll, you can end the curse with no action to add Necrotic or Radiant damage (your choice) equal to your Cleric level."
       },
       {
         "l": 6,
         "n": "Sentinel at Death's Door",
-        "d": "Use your reaction to reduce incoming damage and cancel a critical hit."
+        "d": "When you, or a Bloodied creature you see within 60 feet, are hit by an attack roll, spend your reaction to halve its damage rounded down. Cancel any effects that the critical hit would trigger. Uses equal your Wisdom modifier (minimum one) and all return on a long rest."
       },
       {
         "l": 17,
         "n": "Divine Reaper",
-        "d": "Spend Channel Divinity when casting a level 5 or lower single-target Necromancy spell or a Grave Domain spell to add a second target in range; supply costly/consumed materials for both. When an enemy dies within 60 feet, heal yourself or one visible creature within 60 feet for twice Cleric level; unavailable while Incapacitated, once per Short/Long Rest or restore using level 6+ slot without action."
+        "d": "Spend Channel Divinity when you cast a single-target Necromancy spell of level 5 or lower or cast a Grave Domain spell. Choose a second creature in range as another target. Pay any costly or consumed materials for each target. When an enemy dies within 60 feet and you are not incapacitated, you or a creature you see within 60 feet can regain twice your Cleric level in hit points. This healing use returns on a short or long rest, or spend a level 6 or higher slot without an action to restore it."
       }
     ],
     "page": 19,
@@ -10006,32 +10006,32 @@
     "ed": "2024",
     "book": true,
     "src": "rthw",
-    "desc": "Channel disturbing supernatural transformations through your mark, making yourself harder to harm and dangerous to approach.",
+    "desc": "Hollow Wardens draw on the fear of ancient wild places. They borrow that presence to defend companions, unsettle nearby foes and stay standing when badly hurt.",
     "features": [
       {
         "l": 3,
         "n": "Hollow Warden Spells",
-        "d": "Always prepared at Ranger 3 Wrathful Smite; 5 Alter Self; 9 Phantom Steed; 13 Dominate Beast; 17 Steel Wind Strike."
+        "d": "Always prepare one spell at each listed Ranger level: 3, Wrathful Smite; 5, Alter Self; 9, Phantom Steed; 13, Dominate Beast; 17, Steel Wind Strike."
       },
       {
         "l": 3,
         "n": "Wrath of the Wild",
-        "d": "Bonus Action spend Favored Enemy use to transform for 1 minute, until Incapacitated, death or free dismissal. AC +1 (+2 at Ranger 11); immediately after visible creature within 5 feet damages you or ally, may Opportunity Attack it. On transformation and each turn start, chosen creatures in 10-foot emanation WIS save vs spell DC or Frightened until your next turn starts."
+        "d": "As a bonus action, spend one Favored Enemy use to transform for 1 minute, until you are incapacitated or die, or until you end it without an action. While formed, gain +1 AC (+2 at Ranger level 11). Immediately after a visible creature within 5 feet damages you or an ally, you can make an opportunity attack against it. When you transform and at the start of each later turn, each creature you choose in a 10-foot emanation around you makes a Wisdom save against your spell save DC; on failure it is frightened until your next turn starts."
       },
       {
         "l": 7,
         "n": "Hungering Might",
-        "d": "Add WIS modifier (min +1) to CON saves. Once per turn while transformed and Bloodied, an attack hit heals you for 1d10 + WIS."
+        "d": "Add your Wisdom modifier (at least +1) to your Constitution saves. Once per turn while transformed, when you hit with an attack roll while Bloodied, regain 1d10 + your Wisdom modifier hit points."
       },
       {
         "l": 11,
         "n": "Rot and Violence",
-        "d": "While Wrath of the Wild is active, targets that fail the Unnerving Aura save also cannot take Reactions or regain HP until your next turn starts. On hitting with a weapon attack you may apply Sap or Slow alongside a different mastery property used with that weapon."
+        "d": "While transformed, failing your Unnerving Aura save also prevents the creature from regaining hit points or taking reactions until your next turn starts. On a weapon hit, you may apply Sap or Slow in addition to the different mastery property you are using with that weapon."
       },
       {
         "l": 15,
         "n": "Ancient Might",
-        "d": "Attack hits on Frightened creatures add WIS modifier damage. If reduced to 0 HP while transformed without outright death, set HP to twice Ranger level instead; once per Long Rest or restore with level 4+ slot without action. Exhaustion immunity."
+        "d": "Your attacks against frightened creatures deal extra damage equal to your Wisdom modifier. If transformed and reduced to 0 hit points without dying outright, you can instead set your hit points to twice your Ranger level. A long rest restores this use or you can spend a level 4 or higher slot without an action. You are immune to Exhaustion."
       }
     ],
     "page": 20,
@@ -10050,37 +10050,37 @@
     "ed": "2024",
     "book": true,
     "src": "rthw",
-    "desc": "Draw on a departed soul for a temporary skill or tool proficiency.",
+    "desc": "Phantoms use an affinity for the dead to gather knowledge and send echoes of their strikes after a second victim. Soul trinkets anchor their spells and allow them to move like ghosts.",
     "features": [
       {
         "l": 3,
         "n": "Wails from the Grave",
-        "d": "After a Sneak Attack, deal psychic damage to another creature nearby."
+        "d": "Immediately after your Sneak Attack damages a creature on your turn, choose a different creature you see within 30 feet of it. Roll half your level’s Sneak Attack dice, rounding up; the second creature takes that much Necrotic damage. Uses equal your Dexterity modifier (at least one), restored on a long rest."
       },
       {
         "l": 3,
         "n": "Whispers of the Dead",
-        "d": "Draw on a departed soul for a temporary skill or tool proficiency."
+        "d": "When you finish a short or long rest, you can gain proficiency in one skill or tool you lack. It lasts until you use this feature to choose a different proficiency."
       },
       {
         "l": 9,
         "n": "Tokens of the Departed",
-        "d": "Collect soul trinkets and expend them to channel the dead."
+        "d": "Gain two Tiny soul trinkets, shaped by the DM or rolled on the Trinkets table. A trinket more than 30 feet away teleports onto your person. After Sneak Attack damage on your turn, destroy one to use Wails without spending a use. While carrying one or more, gain advantage on death saves and Constitution saves. As a Magic action, destroy one to cast Augury immediately without components, using Constitution; instead, if you know its associated creature, ask its spirit one question in a language it knew, receiving a concise answer. When a creature you see dies within 30 feet, use a reaction to gain a trinket on your person. Maximum two (three at Rogue 13, four at 17); gaining one at capacity destroys and replaces an existing trinket. After a long rest, refill to two if you have fewer."
       },
       {
         "l": 9,
         "n": "Voice of Death",
-        "d": "Cast Speak with Dead without slot or components, using DEX for spellcasting; once per Short or Long Rest."
+        "d": "Cast Speak with Dead without components or a slot, using Dexterity, once per short or long rest. You can target a soul trinket instead of a corpse and hear from its associated spirit."
       },
       {
         "l": 13,
         "n": "Ghost Walk",
-        "d": "Become spectral and move through obstacles."
+        "d": "As a bonus action, become spectral for up to 10 minutes, ending early if you choose without an action. Fly 10 feet with hover; attacks against you have disadvantage; creatures and objects count as difficult terrain and you can move through them. If you end your turn inside one, take 1d10 Force damage. A long rest restores this use, or destroy a soul trinket without an action."
       },
       {
         "l": 17,
         "n": "Death's Friend",
-        "d": "Wails from the Grave may deal its Necrotic damage to both initial and secondary creatures. When rolling Initiative with no soul trinkets remaining, gain one for Tokens of the Departed."
+        "d": "You can apply Wails from the Grave’s Necrotic damage to both creatures. If you roll Initiative without a soul trinket, gain one."
       }
     ],
     "page": 21,
@@ -10099,32 +10099,32 @@
     "ed": "2024",
     "book": true,
     "src": "rthw",
-    "desc": "Draw on shadow to see in darkness and augment your darkness magic.",
+    "desc": "Shadow Sorcerers draw on a supernatural dark that can mask their travels and hound their enemies. Its influence may come from the Shadowfell, an inherited connection, or an encounter with a creature of living shadow.",
     "features": [
       {
         "l": 3,
         "n": "Power of Shadow",
-        "d": "Darkvision 120 ft, Blindsight 10 ft, see through Darkness created by own spells. When dropping to 0 HP without outright death, CHA save DC 5 + damage taken; on success set HP to CHA modifier + Sorcerer level. Successful use recharges on Long Rest."
+        "d": "You have Darkvision out to 120 feet and Blindsight out to 10 feet. You see normally through Darkness made by your own spells. When damage would reduce you to 0 hit points without killing you outright, you may make a Charisma save (DC 5 + damage taken). On success your hit points become your Sorcerer level plus your Charisma modifier. After succeeding, you cannot use this benefit until you finish a long rest."
       },
       {
         "l": 3,
         "n": "Shadow Spells",
-        "d": "Always prepared: Sorcerer 3 Bane, Darkness, Inflict Wounds, Pass Without Trace; 5 Hunger of Hadar, Nondetection; 7 Greater Invisibility, Phantasmal Killer; 9 Contagion, Creation."
+        "d": "Always prepare these spells at the listed Sorcerer levels: 3, Bane, Darkness, Inflict Wounds and Pass Without Trace; 5, Hunger of Hadar and Nondetection; 7, Greater Invisibility and Phantasmal Killer; 9, Contagion and Creation."
       },
       {
         "l": 6,
         "n": "Beasts of Ill Omen",
-        "d": "Spend 3 Sorcery Points to cast Summon Beast as Bonus Action without slot, preparation or material components. Shadow beast gives enemies within 5 ft disadvantage on saves against your spells. For any casting you may remove Concentration, changing duration to 1 minute and ending it on recast."
+        "d": "Spend 3 Sorcery Points to cast Summon Beast as a bonus action without a slot, preparation or materials. Enemies within 5 feet of the shadow beast have disadvantage on saves against your spells. When casting it you can waive concentration; such a casting lasts 1 minute and ends early if you cast the spell again."
       },
       {
         "l": 14,
         "n": "Shadow Walk",
-        "d": "Teleport through dim light and darkness."
+        "d": "As a bonus action while in Dim Light or Darkness, teleport up to 120 feet to a visible free space that is also in Dim Light or Darkness."
       },
       {
         "l": 18,
         "n": "Umbral Form",
-        "d": "When activating Innate Sorcery, optionally assume form until Innate Sorcery ends or free dismissal; move through creatures/objects as Difficult Terrain, take 1d10 Force on ending turn inside one. Resist all damage except Force and Radiant. Once per Long Rest or restore use with 6 Sorcery Points without action."
+        "d": "When using Innate Sorcery, take shadow form for the duration of Innate Sorcery or until you end it without an action. During the form, you can pass through creatures and objects as difficult terrain but take 1d10 Force if you end your turn inside one. You resist all damage except Force and Radiant. Restore the use on a long rest or spend 6 Sorcery Points without an action."
       }
     ],
     "page": 23,
@@ -10143,32 +10143,32 @@
     "ed": "2024",
     "book": true,
     "src": "rthw",
-    "desc": "Transform into a terrifying likeness of your patron and wield fear against foes.",
+    "desc": "This revised patron offers the experience of a creature that has outlived death. Its pact can sustain a form of dread, harden the body against decay and bring spellcasting closer to the grave.",
     "features": [
       {
         "l": 3,
         "n": "Form of Dread",
-        "d": "Transform into a terrifying likeness of your patron and wield fear against foes."
+        "d": "As a bonus action, take this form for 1 minute, until incapacitated or until you end it without an action. Uses equal your Charisma modifier (at least one) and return on a long rest. Gain 1d10 + Warlock level temporary hit points and Frightened immunity, ending any existing Frightened on you. Once per turn on a hit with an attack roll, you can force a Wisdom save against your spell save DC; failure frightens the target until your next turn ends."
       },
       {
         "l": 3,
         "n": "Undead Spells",
-        "d": "Always prepared: Warlock 3 Bane, Blindness/Deafness, Phantasmal Force, Ray of Sickness; 5 Speak with Dead, Summon Undead; 7 Greater Invisibility, Phantasmal Killer; 9 Antilife Shell, Cloudkill."
+        "d": "Always prepare these spells at the listed Warlock levels: 3, Bane, Blindness/Deafness, Phantasmal Force and Ray of Sickness; 5, Speak with Dead and Summon Undead; 7, Greater Invisibility and Phantasmal Killer; 9, Antilife Shell and Cloudkill."
       },
       {
         "l": 6,
         "n": "Grave Touched",
-        "d": "Necrotic damage from your attacks, Warlock spells/features ignores Resistance; once per turn change damaging spell to Necrotic. Once per turn while Form of Dread active, a Necrotic attack hit adds one damage die. No Exhaustion from dehydration, malnutrition or suffocation; no sleep needed, immune to magical sleep."
+        "d": "Necrotic damage from your attacks, Warlock spells and Warlock features ignores resistance. Once per turn when casting a damaging spell, you can change its damage to Necrotic. While in Form of Dread, once per turn on a hit that deals Necrotic damage, roll one extra die for that damage. Dehydration, malnutrition and suffocation do not give you Exhaustion. You need no sleep and cannot be put to sleep by magic."
       },
       {
         "l": 10,
         "n": "Necrotic Husk",
-        "d": "Necrotic resistance, immunity in Form of Dread. On dropping to 0 HP without outright death, chosen creatures in 30-foot emanation CON save vs spell DC for 2d10 + CHA Necrotic, half on success. Set own HP to twice Warlock level, gain 1 Exhaustion. Once per Short/Long Rest."
+        "d": "You resist Necrotic damage and are immune to it during Form of Dread. If reduced to 0 hit points without dying outright, you can force chosen creatures in a 30-foot emanation centered on you to make Constitution saves against your spell save DC. Failure takes 2d10 + your Charisma modifier Necrotic; success takes half. Your hit points then become twice your Warlock level and you gain one Exhaustion level. This eruption returns on a short or long rest."
       },
       {
         "l": 14,
         "n": "Superior Dread",
-        "d": "During Form of Dread, resist Bludgeoning/Piercing/Slashing, fly at Speed with hover, pass through objects/creatures as Difficult Terrain and take 1d10 Force if ending turn inside one. Warlock Conjuration/Necromancy spells omit V/S/M except costly or consumed materials."
+        "d": "While in Form of Dread you resist Bludgeoning, Piercing and Slashing, can hover with a Fly Speed equal to your Speed, and can pass through creatures and objects as difficult terrain. Take 1d10 Force if you end your turn inside one. Your Warlock Conjuration and Necromancy spells require no verbal, somatic or material components except priced or consumed materials."
       }
     ],
     "page": 24,
@@ -10590,42 +10590,42 @@
     "ed": "2024",
     "book": true,
     "src": "wow",
-    "desc": "Choose a Blood, Frost, or Unholy rune and imbue your weapon with its power.",
+    "desc": "The freed death knights of Azeroth pledge to hold back the Scourge rather than serve the Lich King’s old commands. Blood, Frost or Unholy runes determine their powers. The published death knight build uses the Paladin subclass with class-feature replacements, including Runic Smite in place of Paladin’s Smite at level 2; that replacement always prepares Rune Strike and lets you cast it once without a slot per long rest.",
     "features": [
       {
         "l": 3,
         "n": "Oath of the Ebon Blade Spells",
-        "d": "Always prepare the shared spells and those from your selected specialization. All: level 3 Death Grip, level 5 Death and Decay, level 9 Summon Undead, level 13 Freedom of Movement, level 17 Circle of Power; Blood: level 3 Vampiric Blood, level 5 Spiritual Weapon, level 9 Leeching Strike, level 13 Evard's Black Tentacles, level 17 Bonestorm; Frost: level 3 Chains of Ice, level 5 Frostscythe, level 9 Remorseless Winter, level 13 Ice Storm, level 17 Cone of Cold; Unholy: level 3 Scourge Strike, level 5 Ray of Enfeeblement, level 9 Bestow Curse, level 13 Blight, level 17 Contagion.",
+        "d": "Always prepare the common spells at Paladin levels 3, 5, 9, 13 and 17 respectively: Death Grip, Death and Decay, Summon Undead, Freedom of Movement and Circle of Power. At those same levels the weapon’s rune adds a separate list: Blood: Vampiric Blood, Spiritual Weapon, Leeching Strike, Evard’s Black Tentacles, Bonestorm. Frost: Chains of Ice, Frostscythe, Remorseless Winter, Ice Storm, Cone of Cold. Unholy: Scourge Strike, Ray of Enfeeblement, Bestow Curse, Blight, Contagion.",
         "fx": []
       },
       {
         "l": 3,
         "n": "Runeforging",
-        "d": "After a long rest, inscribe one rune on a melee weapon you are holding or transfer your existing rune to another such weapon. When you gain a level you can choose a different rune. Blood grants temporary HP equal to owning-class level plus Charisma modifier on inscription and at each long rest while inscribed. It also grants that amount when you reduce an enemy to 0 HP while wielding the weapon. Frost makes weapon attacks, class spells, and class features ignore Cold resistance while wielding it. A hit with the Light property's extra attack while wielding it deals 1d4 extra Cold damage. Unholy removes Necrotic resistance for the same sources while wielding it. If the inscribed weapon is Heavy, the first creature you hit with it each turn takes extra Necrotic damage equal to your Charisma modifier, minimum 1.",
+        "d": "When you finish a long rest, you can inscribe a rune on a melee weapon you hold or transfer it to a different weapon. You may change the type whenever you gain a level. Blood grants temporary hit points equal to your Charisma modifier plus Paladin level upon inscription and completion of a long rest while inscribed; while wielding it, also gain those points when you drop an enemy to 0 hit points. Frost lets your weapon attacks, Paladin spells and Paladin features ignore Cold resistance; a hit with the Light property’s extra attack while wielding the runed weapon adds 1d4 Cold. Unholy makes the same sources ignore Necrotic resistance while wielding it; if the runed weapon is Heavy, your first creature hit with it each turn takes extra Necrotic equal to your Charisma modifier, minimum 1.",
         "fx": []
       },
       {
         "l": 3,
         "n": "Runic Power",
-        "d": "After casting Rune Strike you may spend Channel Divinity. Blood heals you for the spell’s Necrotic damage. Frost deals 2d6 Cold to the target and enemies within 10 feet of it. Unholy curses the target, subtracting 1d6 from its next save before the end of your next turn.",
+        "d": "Immediately after casting Rune Strike, spend a Channel Divinity use for your rune’s effect. Blood restores hit points equal to Rune Strike’s Necrotic damage. Frost deals 2d6 Cold to the target and enemies in its 10-foot emanation. Unholy curses the target until your next turn ends; it subtracts 1d6 from its next save, which ends the curse.",
         "fx": []
       },
       {
         "l": 7,
         "n": "Aura of Deathly Endurance",
-        "d": "You and allies inside your Aura of Protection have resistance to Cold, Necrotic, and Psychic damage.",
+        "d": "You and allies inside your Aura of Protection resist Cold, Necrotic and Psychic damage.",
         "fx": []
       },
       {
         "l": 15,
         "n": "Runic Mastery",
-        "d": "Use the effect of your inscribed rune once per long rest. Blood: when an attack hits another creature you can see within 10 feet, use a reaction to reduce its damage by your owning-class level, then lose that many HP yourself. Frost: replace one attack during your Attack action with a 30-foot cold cone. Creatures make Dexterity saves against your spell DC, taking 8d6 Cold damage on failure or half on success. Unholy: cast Summon Undead without concentration and with a duration of 1 minute. The spirit gains temporary HP equal to your owning-class level plus Charisma modifier and deals extra Necrotic damage equal to half that class level (rounded up) on its first hit each turn.",
+        "d": "Use the effect matching your rune once per long rest. Blood: when an attack roll hits another creature you see within 10 feet, use a reaction to reduce that creature’s damage by your Paladin level, then lose that many hit points yourself. Frost: replace one attack from your Attack action on your turn with a 30-foot cone; Dexterity save against your spell save DC for 8d6 Cold on failure or half on success. Unholy: cast Summon Undead without concentration for 1 minute. The spirit gains temporary hit points equal to your Paladin level plus Charisma modifier and deals extra Necrotic equal to half your Paladin level rounded up on its first hit each turn.",
         "fx": []
       },
       {
         "l": 20,
         "n": "Aspect of the Horsemen",
-        "d": "As a bonus action, empower your runes for 10 minutes. Pick any rune effect when using Runic Power or Runic Mastery. Restore Runic Mastery with a level 4 slot. Recharge this aspect on a long rest or with a level 5 slot.",
+        "d": "As a bonus action, enter this aspect for 10 minutes or until you end it without an action. During it, spend a level 4 slot without an action to restore Runic Mastery; whenever you use Runic Power or Runic Mastery choose any rune effect regardless of the inscription. A long rest restores the aspect, or spend a level 5 slot without an action.",
         "fx": []
       }
     ],
@@ -10715,30 +10715,30 @@
     "ed": "2024",
     "book": true,
     "src": "wow",
-    "desc": "Use harvested soul fragments to power supernatural attacks.",
+    "desc": "A demon hunter uses the Legion’s own fel magic against it, feeding spells and attacks with fragments of souls. Devourer, Havoc and Vengeance are spell specializations. The published hero class uses the Ranger subclass with class options including Void Warrior at Fighting Style level 2.",
     "features": [
       {
         "l": 3,
         "n": "Demon Hunter Spells",
-        "d": "Always prepare the shared spells and those from your selected specialization. All: level 3 Throw Glaive, level 5 Sigil of Flame, level 9 Metamorphosis, level 13 Chaos Nova, level 17 Destructive Wave; Devourer: level 3 Consume Soul, level 5 Misty Step, level 9 Soul Reap, level 13 Collapsing Star, level 17 Steel Wind Strike; Havoc: level 3 Fel Rush, level 5 Eye Beam, level 9 Blink, level 13 Fire Shield, level 17 Conjure Volley; Vengeance: level 3 Infernal Strike, level 5 Fiery Brand, level 9 Demon Spikes, level 13 Banishment, level 17 Sigil of Chains.",
+        "d": "At Ranger levels 3, 5, 9, 13 and 17 always prepare, in order, Throw Glaive, Sigil of Flame, Metamorphosis, Chaos Nova and Destructive Wave. Also choose one same-level progression: Devourer adds Consume Soul, Misty Step, Soul Reap, Collapsing Star and Steel Wind Strike; Havoc adds Fel Rush, Eye Beam, Blink, Fire Shield and Conjure Volley; Vengeance adds Infernal Strike, Fiery Brand, Demon Spikes, Banishment and Sigil of Chains.",
         "fx": []
       },
       {
         "l": 3,
         "n": "Double Jump",
-        "d": "Spend one soul fragment to cast Feather Fall or Jump without a slot.",
+        "d": "Spend one soul fragment to cast Feather Fall or Jump without using a spell slot.",
         "fx": []
       },
       {
         "l": 3,
         "n": "Soul Cleave",
-        "d": "Once on your turn when attacking, spend a soul fragment and replace an attack. Each creature within a 10-foot emanation must make a Dexterity save. On failure it takes 1d12 plus your Wisdom modifier Psychic damage and you heal your Wisdom modifier.",
+        "d": "Once on each of your turns when you take the Attack action, spend a soul fragment to replace one attack with Soul Cleave. Creatures in your 10-foot emanation make Dexterity saves against your Ranger spell save DC. For each that fails, it takes Psychic damage equal to 1d12 plus your Wisdom modifier, and you regain hit points equal to your Wisdom modifier. Soul Shatter raises the base damage dice at Ranger level 15.",
         "fx": []
       },
       {
         "l": 3,
         "n": "Soul Fragments",
-        "d": "On a long rest gain soul fragments equal to your Wisdom modifier, minimum one. Add one at Ranger or Demon Hunter level 13 and two at 17. The Tiny crystals disappear at your next long rest and teleport onto your person if you travel farther than 30 feet from them. Use your Ranger-equivalent spell save DC for their effects.",
+        "d": "On a long rest, gain Tiny crystal soul fragments equal to your Wisdom modifier, at least one. The old fragments disintegrate; any fragment more than 30 feet away instantly returns to your person. At Ranger level 13 the long-rest gain is Wisdom modifier + 1, at 17 it is Wisdom modifier + 2. Saves for these powers use your Ranger spell save DC.",
         "fx": []
       },
       {
@@ -10750,36 +10750,36 @@
       {
         "l": 3,
         "n": "Regain Soul Fragment",
-        "d": "When a visible enemy within 30 feet dies, you can use your reaction to recover one spent soul fragment."
+        "d": "When a visible enemy dies within 30 feet, you can use your reaction to recover one spent soul fragment."
       },
       {
         "l": 7,
         "n": "Torment",
-        "d": "The target of your Hunter’s Mark has disadvantage on attacks against creatures other than you. Once per turn when you hit that target with a weapon or Ranger spell attack, choose Aura of Pain (subtract 1d4 from its next save before the end of your next turn) or Chaos Strike (deal 1d8 extra Fire damage).",
+        "d": "A target of your Hunter’s Mark has disadvantage on attack rolls against anyone other than you. Once per turn on a hit against it with a weapon attack roll or Ranger spell attack roll, either subtract 1d4 from its next save before your next turn ends or deal an extra 1d8 Fire damage.",
         "fx": []
       },
       {
         "l": 11,
         "n": "Disrupt",
-        "d": "Spend two soul fragments to cast Counterspell as a reaction to its usual trigger.",
+        "d": "Spend two soul fragments in response to Counterspell’s trigger to cast it with your spellcasting ability.",
         "fx": []
       },
       {
         "l": 11,
         "n": "Warglaive Mastery",
-        "d": "Spend one soul fragment to cast Throw Glaive as a bonus action without a spell slot.",
+        "d": "As a bonus action, spend one soul fragment to cast Throw Glaive without a slot.",
         "fx": []
       },
       {
         "l": 11,
         "n": "Illidari Knowledge",
-        "d": "Gain the Disrupt and Warglaive Mastery soul fragment abilities.",
+        "d": "Add the Disrupt and Warglaive Mastery options to what you can do with soul fragments.",
         "fx": []
       },
       {
         "l": 15,
         "n": "Soul Shatter",
-        "d": "Soul Cleave deals 2d12 plus Wisdom modifier Psychic damage. Regain one soul fragment when you roll initiative with none left.",
+        "d": "Soul Cleave deals 2d12 plus Wisdom modifier Psychic damage on the failed save instead. When you roll Initiative with no soul fragments, regain one.",
         "fx": []
       }
     ],
@@ -10869,57 +10869,57 @@
     "ed": "2024",
     "book": true,
     "src": "wow",
-    "desc": "Gain movement and an unarmed strike when using Patient Defense.",
+    "desc": "These monks disguise careful footwork as a stumble and brew drinks that change how they fight. Their tradition uses Patient Defense and Focus, not the Flurry and ki wording of the earlier Drunken Master.",
     "features": [
       {
         "l": 3,
         "n": "Bonus Proficiencies",
-        "d": "Gain Performance proficiency; if already proficient, choose one skill from the level-1 Monk skill list instead. Gain Brewer's Supplies proficiency if not already proficient."
+        "d": "Gain Performance proficiency, or a Monk level 1 skill of your choice if already proficient in Performance. Gain Brewer’s Supplies proficiency if you lack it."
       },
       {
         "l": 3,
         "n": "Drunken Technique",
-        "d": "Gain movement and an unarmed strike when using Patient Defense."
+        "d": "When you spend a Focus Point with Patient Defense, gain 10 feet of Speed through the end of that turn and make one unarmed strike immediately after its bonus action."
       },
       {
         "l": 6,
         "n": "Enhancing a Magical Beverage",
-        "d": "When creating a magical beverage, spend 1 Focus Point to extend its duration to 8 hours."
+        "d": "When making a beverage, spend one Focus Point to extend its benefits from 1 hour to 8 hours."
       },
       {
         "l": 6,
         "n": "Leap to Your Feet",
-        "d": "Standing from Prone costs only 5 feet of movement."
+        "d": "Spend only 5 feet of movement to stand from Prone."
       },
       {
         "l": 6,
         "n": "Redirect Attack",
-        "d": "When an enemy misses you with a melee attack, use your Reaction and spend 1 Focus Point to cause the attack to hit a different creature you can see within 5 feet of you, excluding the attacker."
+        "d": "When an enemy misses you with a melee attack roll, use a reaction and spend one Focus Point to make the attack hit a different creature you see within 5 feet of you other than the attacker."
       },
       {
         "l": 6,
         "n": "Mystic Brew",
-        "d": "Create supernatural drinks that defend, restore, or unleash flame."
+        "d": "On a short or long rest, holding Brewer’s Supplies lets you create one pint in a bottle or flask you hold or carry; otherwise it spills and vanishes. Any leftover drink vanishes on your next short or long rest. Only you benefit, and must drink the entire pint over 1 minute. Benefits last 1 hour or until you drink another. Cinnamon Dragon: Magic action, 30-foot cone, Dexterity save (8 + Wisdom modifier + proficiency bonus); failure takes Fire damage equal to four Martial Arts dice and is poisoned through the end of its next turn, success takes only half damage. Heavenly Spirit: resist two of Cold, Necrotic, Psychic and Radiant. Refreshing Dip: gain Martial Arts dice equal to Wisdom modifier plus half Monk level, rounded down; when healing you can spend and roll one die as extra healing."
       },
       {
         "l": 6,
         "n": "Tipsy Sway",
-        "d": "Stand quickly and redirect missed attacks."
+        "d": "Tipsy Sway gives the Leap to Your Feet and Redirect Attack benefits listed alongside it."
       },
       {
         "l": 11,
         "n": "Wizened Brewer",
-        "d": "Add beverage choices: Blue Lightning—when taking a Reaction other than an Opportunity Attack or casting a spell, include an Unarmed Strike; Drunkard's Luck—gain Heroic Inspiration if you lack it, and grant yourself Heroic Inspiration when making an ability check or saving throw without it; Stumbling Monk—after taking a Bonus Action other than Patient Defense, you can also use Patient Defense."
+        "d": "Three more drink choices: Blue Lightning adds one unarmed strike to any reaction except an opportunity attack or casting a spell. Drunkard’s Luck grants Heroic Inspiration if you lack it and lets you grant it to yourself when making a check or save without it. Stumbling Monk lets you follow a bonus action other than Patient Defense with Patient Defense."
       },
       {
         "l": 17,
         "n": "Intoxicated Frenzy",
-        "d": "Rush through a group of foes and knock targets prone on a hit."
+        "d": "Immediately after Patient Defense move up to your Speed. As you enter spaces within 5 feet of creatures on that move, you can make one unarmed strike against each, at most once per creature per turn. A creature hit this way falls Prone unless it succeeds on a Dexterity save."
       },
       {
         "l": 17,
         "n": "Master Brewer",
-        "d": "Combine two recipes in one drink."
+        "d": "Choose two different Mystic Brew effects for one beverage when you create it. Drinking it grants both for its duration."
       }
     ],
     "page": null,
@@ -10938,32 +10938,32 @@
     "ed": "2024",
     "book": true,
     "src": "wow",
-    "desc": "Use Channel Divinity to share some of your healing with a chosen ally.",
+    "desc": "These paladins commit their strength to service, easing suffering and standing between the innocent and darkness. Their healing can reach one chosen ally even when they tend to somebody else.",
     "features": [
       {
         "l": 3,
         "n": "Beacon of Light",
-        "d": "Use Channel Divinity to share some of your healing with a chosen ally."
+        "d": "As a Magic action, spend one Channel Divinity use to bless an ally within 60 feet for 1 minute. When a spell or Lay On Hands heals someone other than that ally during the minute, the ally receives half as much healing."
       },
       {
         "l": 3,
         "n": "Oath of the Holy Spells",
-        "d": "These spells are always prepared upon reaching the indicated class level: 3: Cure Wounds, Healing Word; 5: Lesser Restoration, Prayer of Healing; 9: Dispel Magic, Mass Healing Word; 13: Aura of Life, Death Ward; 17: Greater Restoration, Mass Cure Wounds."
+        "d": "Always prepare these spells at the listed Paladin levels: 3, Cure Wounds and Healing Word; 5, Lesser Restoration and Prayer of Healing; 9, Dispel Magic and Mass Healing Word; 13, Aura of Life and Death Ward; 17, Greater Restoration and Mass Cure Wounds."
       },
       {
         "l": 7,
         "n": "Lightbringer's Aura",
-        "d": "Improve your healing for creatures inside your Aura of Protection."
+        "d": "When a spell or Lay On Hands restores hit points to a Bloodied creature inside your Aura of Protection, it regains an extra 1d6 hit points."
       },
       {
         "l": 15,
         "n": "Infusion of Light",
-        "d": "Restore Lay on Hands points by dealing radiant damage."
+        "d": "Whenever you cast a spell that deals Radiant damage, restore the amount rolled for its Radiant damage to your Lay On Hands pool, without exceeding five times your Paladin level."
       },
       {
         "l": 20,
         "n": "Holy Deliverance",
-        "d": "Your aura sheds sunlight and restores hit points to bloodied allies."
+        "d": "As a bonus action, empower your Aura of Protection for 10 minutes or until you end the effect without an action. It shines with Bright Light that counts as sunlight. A Bloodied ally starting its turn inside regains hit points equal to your Charisma modifier plus proficiency bonus. Restore the feature on a long rest, or spend a level 5 slot without an action."
       }
     ],
     "page": null,
@@ -10982,32 +10982,32 @@
     "ed": "2024",
     "book": true,
     "src": "wow",
-    "desc": "Spend Channel Divinity to hurt an enemy and heal an ally with the same bolt.",
+    "desc": "Priests of Discipline work between the Light and the Void. Their healing can leave allies ready to draw further strength as the priest harms enemies.",
     "features": [
       {
         "l": 3,
         "n": "Atonement",
-        "d": "Mark allies you heal with spells so your attacks can restore more of their hit points."
+        "d": "When a level 1 or higher spell you cast heals creatures, each is blessed until your next turn ends. Whenever you spend a slot to cast a damaging spell that damages a creature while the blessing holds, each blessed creature heals for the slot’s level."
       },
       {
         "l": 3,
         "n": "Discipline Spells",
-        "d": "These spells are always prepared upon reaching the indicated class level: 3: Arcane Vigor, Guiding Bolt, Magic Weapon, Shield of Faith; 5: Prayer of Mending, Protection from Energy; 7: Guardian of Faith, Stoneskin; 9: Circle of Power, Destructive Wave."
+        "d": "Always prepare at Cleric level 3: Arcane Vigor, Guiding Bolt, Magic Weapon and Shield of Faith; 5: Prayer of Mending and Protection from Energy; 7: Guardian of Faith and Stoneskin; 9: Circle of Power and Destructive Wave."
       },
       {
         "l": 3,
         "n": "Holy Bolt",
-        "d": "Spend Channel Divinity to hurt an enemy and heal an ally with the same bolt."
+        "d": "Present your holy symbol as a bonus action and spend one Channel Divinity use to make a ranged spell attack against a creature within 60 feet. On a hit, it takes 2d10 + Wisdom modifier Radiant damage and one visible creature you choose within 60 feet can regain 1d10 + Wisdom modifier hit points."
       },
       {
         "l": 6,
         "n": "Luminous Barrier",
-        "d": "Shield creatures under Atonement with temporary hit points and resistance."
+        "d": "Use a bonus action and one Channel Divinity use to give each creature blessed by your Atonement temporary hit points equal to your Cleric level plus Wisdom modifier. Each resists all damage while it retains those temporary points."
       },
       {
         "l": 17,
         "n": "Ultimate Penitence",
-        "d": "Before making the Holy Bolt attack, you may teleport up to 30 feet to an unoccupied space you can see. When using Holy Bolt, you can expend a spell slot as part of that Bonus Action to fire additional bolts equal to the slot's level; make a separate attack for each bolt and distribute them among eligible targets."
+        "d": "Before a Holy Bolt attack roll, you can teleport to a visible unoccupied space within 30 feet. You can also spend a spell slot during the same bonus action to fire one extra bolt per slot level, dividing them as you like among targets and rolling separately for each bolt."
       }
     ],
     "page": null,
@@ -11026,32 +11026,32 @@
     "ed": "2024",
     "book": true,
     "src": "wow",
-    "desc": "Use Channel Divinity to hide more readily and empower psychic and necrotic spells.",
+    "desc": "Shadow priests draw their strength from the Void, trading the Light’s radiance for forms that shelter or drain life. Their shadow magic can turn an enemy’s failed save into healing.",
     "features": [
       {
         "l": 3,
         "n": "Devouring Plague",
-        "d": "Siphon health from a foe that fails a saving throw."
+        "d": "When a creature you see within 30 feet fails a save, you can deal 1d10 Necrotic damage to it and heal yourself for the damage dealt. You can do this your Wisdom modifier times (at least once), with all uses restored on a long rest."
       },
       {
         "l": 3,
         "n": "Shadow Spells",
-        "d": "These spells are always prepared upon reaching the indicated class level: 3: Crown of Madness, Dissonant Whispers, Mind Spike, Shadow Word: Pain; 5: Summon Undead, Vampiric Touch; 7: Evard's Black Tentacles, Psychic Horror; 9: Dominate Person, Void Eruption."
+        "d": "Always prepare at Cleric level 3: Crown of Madness, Dissonant Whispers, Mind Spike and Shadow Word: Pain; 5: Summon Undead and Vampiric Touch; 7: Evard’s Black Tentacles and Psychic Horror; 9: Dominate Person and Void Eruption."
       },
       {
         "l": 3,
         "n": "Shadowform",
-        "d": "Use Channel Divinity to hide more readily and empower psychic and necrotic spells."
+        "d": "Use a bonus action and a Channel Divinity use for this form. In Dim Light or Darkness you can Hide as a bonus action. On a slotted spell that deals Psychic or Necrotic damage, you can add 1d6 to one damage roll. The form lasts 1 minute or ends if you dismiss it without an action, become incapacitated or deal Radiant damage with a spell."
       },
       {
         "l": 6,
         "n": "Dispersion",
-        "d": "React to disperse into shadows, reposition, and use Hit Dice to recover."
+        "d": "When hit by an attack roll, disperse as a reaction through the end of your next turn. Resist all damage, including the triggering attack, and gain a 40-foot Fly Speed, but you cannot take any action, bonus action or reaction while dispersed. When it ends, you may spend up to half your total Hit Dice to heal as on a short rest. Restore the use on a short or long rest."
       },
       {
         "l": 17,
         "n": "Vampiric Embrace",
-        "d": "While Shadowform is active, whenever you roll the additional 1d6 spell damage it grants, choose one creature within 30 feet to regain Hit Points equal to that roll."
+        "d": "While in Shadowform, whenever you roll the extra 1d6 spell damage, choose one creature within 30 feet to regain that many hit points."
       }
     ],
     "page": null,
@@ -11070,32 +11070,32 @@
     "ed": "2024",
     "book": true,
     "src": "wow",
-    "desc": "Creatures you attack in melee cannot take opportunity attacks against you that turn.",
+    "desc": "The Warcraft Swashbuckler fights at close quarters, relying on timing and flair rather than standing still. Its revised Cunning Strike choices differ from Xanathar’s and Sword Coast printings.",
     "features": [
       {
         "l": 3,
         "n": "Fancy Footwork",
-        "d": "Creatures you attack in melee cannot take opportunity attacks against you that turn."
+        "d": "If you make a melee attack roll against a creature on your turn, it cannot make opportunity attacks against you for the rest of that turn, whether you hit or miss."
       },
       {
         "l": 3,
         "n": "Rakish Audacity",
-        "d": "Boost initiative and create opportunities to Sneak Attack while dueling."
+        "d": "Add your Charisma modifier to Initiative if you choose. You can Sneak Attack without advantage against a creature within 5 feet when there is no other creature within 5 feet of you and you do not have disadvantage on the roll. The rest of Sneak Attack’s rules still apply."
       },
       {
         "l": 9,
         "n": "Panache",
-        "d": "Gain Cunning Strike options: Goad (1d6), target makes a Wisdom save or has Disadvantage on attacks against creatures other than you and cannot make Opportunity Attacks against others until the end of its next turn; Awe (3d6), creatures of your choice within 30 feet make Wisdom saves or become Charmed by you until the end of your next turn. Use the Cunning Strike DC."
+        "d": "Add two Cunning Strike options. Goad costs 1d6; Wisdom save or until the end of its next turn the target has disadvantage on attacks against anyone but you and cannot make opportunity attacks against anyone else. Awe costs 3d6; creatures you choose within 30 feet make Wisdom saves or are Charmed until your next turn ends."
       },
       {
         "l": 13,
         "n": "Dashing Strikes",
-        "d": "Gain Cunning Strike options: Invigorate (2d6), choose a creature you can see within 30 feet; it adds 1d6 to each attack roll and saving throw until the end of its next turn; Parrying Stance (2d6), roll 1d6 and add the result to your AC until the start of your next turn."
+        "d": "Add two Cunning Strike options, each costing 2d6. Invigorate: choose a visible creature within 30 feet; through the end of its next turn add 1d6 whenever it makes an attack roll or save, if it chooses. Parrying Stance: roll 1d6 and add it to your AC until your next turn starts."
       },
       {
         "l": 17,
         "n": "Master Duelist",
-        "d": "Immediately after using Sneak Attack, make another attack against the same target if you are within 5 feet of it and no other creatures are within 5 feet of you."
+        "d": "Immediately after using Sneak Attack, you may make another attack against the same creature if it is within 5 feet and no other creature is within 5 feet of you."
       }
     ],
     "page": null,
@@ -11114,27 +11114,27 @@
     "ed": "2024",
     "book": true,
     "src": "wow",
-    "desc": "Call on spirits while raging to distract, hinder, or strike an opponent after a hit.",
+    "desc": "Spiritual Guardians call on nature, ancestors or elemental spirits to help during Rage. The Shaman build uses this Barbarian subclass without replacing its subclass rules.",
     "features": [
       {
         "l": 3,
         "n": "Spiritual Protectors",
-        "d": "During Rage, when your weapon or Unarmed Strike hits, pick one effect: Distract gives that target disadvantage on attack rolls against anyone other than you or another Barbarian with this feature through the start of your next turn. Hinder can add Slow to the other mastery you are using on that weapon. Strike adds 1d4 Cold, Fire, or Lightning damage, your choice."
+        "d": "While raging, when you hit with a weapon or unarmed strike, choose one effect. Distract: until your next turn starts the target has disadvantage on attacks against anyone other than you or another Barbarian with this feature. Hinder: apply Slow in addition to a different mastery property used with your weapon. Strike: add 1d4 Cold, Fire or Lightning damage, your choice."
       },
       {
         "l": 6,
         "n": "Spirit Shield",
-        "d": "During Rage, when another creature you can see within 30 feet takes damage, you may take a reaction. Roll a number of d6s equal to your Rage Damage bonus and reduce its damage by the total."
+        "d": "While raging, when another visible creature within 30 feet takes damage, use a reaction to reduce the damage by rolling a number of d6s equal to your Rage Damage bonus and totaling them."
       },
       {
         "l": 10,
         "n": "Consult the Spirits",
-        "d": "Cast Augury or Clairvoyance without spending a slot or using Material components. Clairvoyance invisibly sends a guardian spirit to the target location in place of the usual spherical sensor. Wisdom is your spellcasting ability. After casting either spell this way, recharge after a short or long rest."
+        "d": "Use Wisdom to cast Augury or Clairvoyance without a slot or material components. Clairvoyance summons an invisible guardian spirit in place of the normal sensor. After either casting, finish a short or long rest to use this again."
       },
       {
         "l": 14,
         "n": "Spirits' Fury",
-        "d": "As part of your Attack action, when a melee weapon attack roll shows 18–20 on the d20, you can make one additional attack roll with that weapon during the same action. Recharge at the start of your next turn."
+        "d": "When you roll 18–20 on the die for a melee weapon attack as part of your Attack action, you can make one extra attack with that weapon as part of the action. You can do this again once your next turn starts."
       }
     ],
     "page": null,
@@ -11153,27 +11153,27 @@
     "ed": "2024",
     "book": true,
     "src": "wow",
-    "desc": "While raging, use a bonus action for ice, lava, or lightning effects that can empower one another.",
+    "desc": "These barbarians channel a storm through Rage. They set up attacks that change from ice to fire, from fire to lightning, and from lightning back to ice.",
     "features": [
       {
         "l": 3,
         "n": "Raging Elements",
-        "d": "While raging, use a bonus action for ice, lava, or lightning effects that can empower one another."
+        "d": "When you activate Rage, choose one effect in the same bonus action. On later turns while raging, use a bonus action for any option. Dice count equals your Rage Damage bonus and save DC is 8 + Constitution modifier + proficiency bonus. Icefury: roll d8s; target within 30 feet, make a Constitution-based melee spell attack within 5 feet or a ranged spell attack otherwise. On a hit deal the rolled Cold damage, and its next Fire damage before your next turn ends increases by 1d10. Lava Burst: roll d4s; one visible target within 30 feet makes a Dexterity save. It takes the rolled Fire damage on failure, and its next Lightning damage before your next turn ends increases by 1d8; success takes only half the Fire damage. Lightning Bolt: roll d6s; another visible creature within 30 feet makes a Dexterity save. Failure takes the rolled Lightning damage and increases its next Cold damage by 1d6 before your next turn ends; success takes only half damage."
       },
       {
         "l": 6,
         "n": "Echo of the Elements",
-        "d": "Learn Elementalism. Expend a use of Rage to cast Daylight, Water Walk, or Wind Wall using Wisdom as your spellcasting ability."
+        "d": "Know Elementalism. Spend a Rage use to cast Daylight, Water Walk or Wind Wall. Use Wisdom as the spellcasting ability."
       },
       {
         "l": 10,
         "n": "Primordial Bond",
-        "d": "While Rage is active, resist Cold, Fire and Lightning damage."
+        "d": "While raging, gain resistance to Cold, Fire and Lightning damage."
       },
       {
         "l": 14,
         "n": "Elemental Overload",
-        "d": "Icefury, regardless of hit or miss, subtracts half the rolled amount (round down) from the target's next damage roll before the start of your next turn. Lava Burst causes its target and enemies within 10 feet of it to begin burning, regardless of the saving throw. Lightning Bolt, regardless of the initial saving throw, jumps to another creature you can see within 30 feet of the first target; the second creature makes a Dexterity save, taking Lightning damage equal to the original roll on failure or half on success."
+        "d": "Icefury reduces the target’s next damage roll before your next turn starts by half the amount you rolled, rounded down, even on a miss. Lava Burst makes the target and all enemies within 10 feet of it start burning even on a successful save. Lightning Bolt arcs from the first target whether or not it saved; choose a visible second target within 30 feet of the first, with a Dexterity save against the same roll of Lightning damage for half."
       }
     ],
     "page": null,
@@ -16434,42 +16434,42 @@
     "ed": "2024",
     "book": true,
     "src": "wow",
-    "desc": "Choose a Blood, Frost, or Unholy rune and imbue your weapon with its power.",
+    "desc": "The freed death knights of Azeroth pledge to hold back the Scourge rather than serve the Lich King’s old commands. Blood, Frost or Unholy runes determine their powers. The published death knight build uses the Paladin subclass with class-feature replacements, including Runic Smite in place of Paladin’s Smite at level 2; that replacement always prepares Rune Strike and lets you cast it once without a slot per long rest.",
     "features": [
       {
         "l": 3,
         "n": "Oath of the Ebon Blade Spells",
-        "d": "Always prepare the shared spells and those from your selected specialization. All: level 3 Death Grip, level 5 Death and Decay, level 9 Summon Undead, level 13 Freedom of Movement, level 17 Circle of Power; Blood: level 3 Vampiric Blood, level 5 Spiritual Weapon, level 9 Leeching Strike, level 13 Evard's Black Tentacles, level 17 Bonestorm; Frost: level 3 Chains of Ice, level 5 Frostscythe, level 9 Remorseless Winter, level 13 Ice Storm, level 17 Cone of Cold; Unholy: level 3 Scourge Strike, level 5 Ray of Enfeeblement, level 9 Bestow Curse, level 13 Blight, level 17 Contagion.",
+        "d": "Always prepare the common spells at Paladin levels 3, 5, 9, 13 and 17 respectively: Death Grip, Death and Decay, Summon Undead, Freedom of Movement and Circle of Power. At those same levels the weapon’s rune adds a separate list: Blood: Vampiric Blood, Spiritual Weapon, Leeching Strike, Evard’s Black Tentacles, Bonestorm. Frost: Chains of Ice, Frostscythe, Remorseless Winter, Ice Storm, Cone of Cold. Unholy: Scourge Strike, Ray of Enfeeblement, Bestow Curse, Blight, Contagion.",
         "fx": []
       },
       {
         "l": 3,
         "n": "Runeforging",
-        "d": "After a long rest, inscribe one rune on a melee weapon you are holding or transfer your existing rune to another such weapon. When you gain a level you can choose a different rune. Blood grants temporary HP equal to owning-class level plus Charisma modifier on inscription and at each long rest while inscribed. It also grants that amount when you reduce an enemy to 0 HP while wielding the weapon. Frost makes weapon attacks, class spells, and class features ignore Cold resistance while wielding it. A hit with the Light property's extra attack while wielding it deals 1d4 extra Cold damage. Unholy removes Necrotic resistance for the same sources while wielding it. If the inscribed weapon is Heavy, the first creature you hit with it each turn takes extra Necrotic damage equal to your Charisma modifier, minimum 1.",
+        "d": "When you finish a long rest, you can inscribe a rune on a melee weapon you hold or transfer it to a different weapon. You may change the type whenever you gain a level. Blood grants temporary hit points equal to your Charisma modifier plus Paladin level upon inscription and completion of a long rest while inscribed; while wielding it, also gain those points when you drop an enemy to 0 hit points. Frost lets your weapon attacks, Paladin spells and Paladin features ignore Cold resistance; a hit with the Light property’s extra attack while wielding the runed weapon adds 1d4 Cold. Unholy makes the same sources ignore Necrotic resistance while wielding it; if the runed weapon is Heavy, your first creature hit with it each turn takes extra Necrotic equal to your Charisma modifier, minimum 1.",
         "fx": []
       },
       {
         "l": 3,
         "n": "Runic Power",
-        "d": "After casting Rune Strike you may spend Channel Divinity. Blood heals you for the spell’s Necrotic damage. Frost deals 2d6 Cold to the target and enemies within 10 feet of it. Unholy curses the target, subtracting 1d6 from its next save before the end of your next turn.",
+        "d": "Immediately after casting Rune Strike, spend a Channel Divinity use for your rune’s effect. Blood restores hit points equal to Rune Strike’s Necrotic damage. Frost deals 2d6 Cold to the target and enemies in its 10-foot emanation. Unholy curses the target until your next turn ends; it subtracts 1d6 from its next save, which ends the curse.",
         "fx": []
       },
       {
         "l": 7,
         "n": "Aura of Deathly Endurance",
-        "d": "You and allies inside your Aura of Protection have resistance to Cold, Necrotic, and Psychic damage.",
+        "d": "You and allies inside your Aura of Protection resist Cold, Necrotic and Psychic damage.",
         "fx": []
       },
       {
         "l": 15,
         "n": "Runic Mastery",
-        "d": "Use the effect of your inscribed rune once per long rest. Blood: when an attack hits another creature you can see within 10 feet, use a reaction to reduce its damage by your owning-class level, then lose that many HP yourself. Frost: replace one attack during your Attack action with a 30-foot cold cone. Creatures make Dexterity saves against your spell DC, taking 8d6 Cold damage on failure or half on success. Unholy: cast Summon Undead without concentration and with a duration of 1 minute. The spirit gains temporary HP equal to your owning-class level plus Charisma modifier and deals extra Necrotic damage equal to half that class level (rounded up) on its first hit each turn.",
+        "d": "Use the effect matching your rune once per long rest. Blood: when an attack roll hits another creature you see within 10 feet, use a reaction to reduce that creature’s damage by your Paladin level, then lose that many hit points yourself. Frost: replace one attack from your Attack action on your turn with a 30-foot cone; Dexterity save against your spell save DC for 8d6 Cold on failure or half on success. Unholy: cast Summon Undead without concentration for 1 minute. The spirit gains temporary hit points equal to your Paladin level plus Charisma modifier and deals extra Necrotic equal to half your Paladin level rounded up on its first hit each turn.",
         "fx": []
       },
       {
         "l": 20,
         "n": "Aspect of the Horsemen",
-        "d": "As a bonus action, empower your runes for 10 minutes. Pick any rune effect when using Runic Power or Runic Mastery. Restore Runic Mastery with a level 4 slot. Recharge this aspect on a long rest or with a level 5 slot.",
+        "d": "As a bonus action, enter this aspect for 10 minutes or until you end it without an action. During it, spend a level 4 slot without an action to restore Runic Mastery; whenever you use Runic Power or Runic Mastery choose any rune effect regardless of the inscription. A long rest restores the aspect, or spend a level 5 slot without an action.",
         "fx": []
       }
     ],
@@ -16692,30 +16692,30 @@
     "ed": "2024",
     "book": true,
     "src": "wow",
-    "desc": "Use harvested soul fragments to power supernatural attacks.",
+    "desc": "A demon hunter uses the Legion’s own fel magic against it, feeding spells and attacks with fragments of souls. Devourer, Havoc and Vengeance are spell specializations. The published hero class uses the Ranger subclass with class options including Void Warrior at Fighting Style level 2.",
     "features": [
       {
         "l": 3,
         "n": "Demon Hunter Spells",
-        "d": "Always prepare the shared spells and those from your selected specialization. All: level 3 Throw Glaive, level 5 Sigil of Flame, level 9 Metamorphosis, level 13 Chaos Nova, level 17 Destructive Wave; Devourer: level 3 Consume Soul, level 5 Misty Step, level 9 Soul Reap, level 13 Collapsing Star, level 17 Steel Wind Strike; Havoc: level 3 Fel Rush, level 5 Eye Beam, level 9 Blink, level 13 Fire Shield, level 17 Conjure Volley; Vengeance: level 3 Infernal Strike, level 5 Fiery Brand, level 9 Demon Spikes, level 13 Banishment, level 17 Sigil of Chains.",
+        "d": "At Ranger levels 3, 5, 9, 13 and 17 always prepare, in order, Throw Glaive, Sigil of Flame, Metamorphosis, Chaos Nova and Destructive Wave. Also choose one same-level progression: Devourer adds Consume Soul, Misty Step, Soul Reap, Collapsing Star and Steel Wind Strike; Havoc adds Fel Rush, Eye Beam, Blink, Fire Shield and Conjure Volley; Vengeance adds Infernal Strike, Fiery Brand, Demon Spikes, Banishment and Sigil of Chains.",
         "fx": []
       },
       {
         "l": 3,
         "n": "Double Jump",
-        "d": "Spend one soul fragment to cast Feather Fall or Jump without a slot.",
+        "d": "Spend one soul fragment to cast Feather Fall or Jump without using a spell slot.",
         "fx": []
       },
       {
         "l": 3,
         "n": "Soul Cleave",
-        "d": "Once on your turn when attacking, spend a soul fragment and replace an attack. Each creature within a 10-foot emanation must make a Dexterity save. On failure it takes 1d12 plus your Wisdom modifier Psychic damage and you heal your Wisdom modifier.",
+        "d": "Once on each of your turns when you take the Attack action, spend a soul fragment to replace one attack with Soul Cleave. Creatures in your 10-foot emanation make Dexterity saves against your Ranger spell save DC. For each that fails, it takes Psychic damage equal to 1d12 plus your Wisdom modifier, and you regain hit points equal to your Wisdom modifier. Soul Shatter raises the base damage dice at Ranger level 15.",
         "fx": []
       },
       {
         "l": 3,
         "n": "Soul Fragments",
-        "d": "On a long rest gain soul fragments equal to your Wisdom modifier, minimum one. Add one at Ranger or Demon Hunter level 13 and two at 17. The Tiny crystals disappear at your next long rest and teleport onto your person if you travel farther than 30 feet from them. Use your Ranger-equivalent spell save DC for their effects.",
+        "d": "On a long rest, gain Tiny crystal soul fragments equal to your Wisdom modifier, at least one. The old fragments disintegrate; any fragment more than 30 feet away instantly returns to your person. At Ranger level 13 the long-rest gain is Wisdom modifier + 1, at 17 it is Wisdom modifier + 2. Saves for these powers use your Ranger spell save DC.",
         "fx": []
       },
       {
@@ -16727,36 +16727,36 @@
       {
         "l": 3,
         "n": "Regain Soul Fragment",
-        "d": "When a visible enemy within 30 feet dies, you can use your reaction to recover one spent soul fragment."
+        "d": "When a visible enemy dies within 30 feet, you can use your reaction to recover one spent soul fragment."
       },
       {
         "l": 7,
         "n": "Torment",
-        "d": "The target of your Hunter’s Mark has disadvantage on attacks against creatures other than you. Once per turn when you hit that target with a weapon or Ranger spell attack, choose Aura of Pain (subtract 1d4 from its next save before the end of your next turn) or Chaos Strike (deal 1d8 extra Fire damage).",
+        "d": "A target of your Hunter’s Mark has disadvantage on attack rolls against anyone other than you. Once per turn on a hit against it with a weapon attack roll or Ranger spell attack roll, either subtract 1d4 from its next save before your next turn ends or deal an extra 1d8 Fire damage.",
         "fx": []
       },
       {
         "l": 11,
         "n": "Disrupt",
-        "d": "Spend two soul fragments to cast Counterspell as a reaction to its usual trigger.",
+        "d": "Spend two soul fragments in response to Counterspell’s trigger to cast it with your spellcasting ability.",
         "fx": []
       },
       {
         "l": 11,
         "n": "Warglaive Mastery",
-        "d": "Spend one soul fragment to cast Throw Glaive as a bonus action without a spell slot.",
+        "d": "As a bonus action, spend one soul fragment to cast Throw Glaive without a slot.",
         "fx": []
       },
       {
         "l": 11,
         "n": "Illidari Knowledge",
-        "d": "Gain the Disrupt and Warglaive Mastery soul fragment abilities.",
+        "d": "Add the Disrupt and Warglaive Mastery options to what you can do with soul fragments.",
         "fx": []
       },
       {
         "l": 15,
         "n": "Soul Shatter",
-        "d": "Soul Cleave deals 2d12 plus Wisdom modifier Psychic damage. Regain one soul fragment when you roll initiative with none left.",
+        "d": "Soul Cleave deals 2d12 plus Wisdom modifier Psychic damage on the failed save instead. When you roll Initiative with no soul fragments, regain one.",
         "fx": []
       }
     ],
@@ -17489,32 +17489,32 @@
     "ed": "2024",
     "book": true,
     "src": "wow",
-    "desc": "Spend Channel Divinity to hurt an enemy and heal an ally with the same bolt.",
+    "desc": "Priests of Discipline work between the Light and the Void. Their healing can leave allies ready to draw further strength as the priest harms enemies.",
     "features": [
       {
         "l": 3,
         "n": "Atonement",
-        "d": "Mark allies you heal with spells so your attacks can restore more of their hit points."
+        "d": "When a level 1 or higher spell you cast heals creatures, each is blessed until your next turn ends. Whenever you spend a slot to cast a damaging spell that damages a creature while the blessing holds, each blessed creature heals for the slot’s level."
       },
       {
         "l": 3,
         "n": "Discipline Spells",
-        "d": "These spells are always prepared upon reaching the indicated class level: 3: Arcane Vigor, Guiding Bolt, Magic Weapon, Shield of Faith; 5: Prayer of Mending, Protection from Energy; 7: Guardian of Faith, Stoneskin; 9: Circle of Power, Destructive Wave."
+        "d": "Always prepare at Cleric level 3: Arcane Vigor, Guiding Bolt, Magic Weapon and Shield of Faith; 5: Prayer of Mending and Protection from Energy; 7: Guardian of Faith and Stoneskin; 9: Circle of Power and Destructive Wave."
       },
       {
         "l": 3,
         "n": "Holy Bolt",
-        "d": "Spend Channel Divinity to hurt an enemy and heal an ally with the same bolt."
+        "d": "Present your holy symbol as a bonus action and spend one Channel Divinity use to make a ranged spell attack against a creature within 60 feet. On a hit, it takes 2d10 + Wisdom modifier Radiant damage and one visible creature you choose within 60 feet can regain 1d10 + Wisdom modifier hit points."
       },
       {
         "l": 6,
         "n": "Luminous Barrier",
-        "d": "Shield creatures under Atonement with temporary hit points and resistance."
+        "d": "Use a bonus action and one Channel Divinity use to give each creature blessed by your Atonement temporary hit points equal to your Cleric level plus Wisdom modifier. Each resists all damage while it retains those temporary points."
       },
       {
         "l": 17,
         "n": "Ultimate Penitence",
-        "d": "Before making the Holy Bolt attack, you may teleport up to 30 feet to an unoccupied space you can see. When using Holy Bolt, you can expend a spell slot as part of that Bonus Action to fire additional bolts equal to the slot's level; make a separate attack for each bolt and distribute them among eligible targets."
+        "d": "Before a Holy Bolt attack roll, you can teleport to a visible unoccupied space within 30 feet. You can also spend a spell slot during the same bonus action to fire one extra bolt per slot level, dividing them as you like among targets and rolling separately for each bolt."
       }
     ],
     "featureSourceReview": {
@@ -17551,32 +17551,32 @@
     "ed": "2024",
     "book": true,
     "src": "wow",
-    "desc": "Use Channel Divinity to hide more readily and empower psychic and necrotic spells.",
+    "desc": "Shadow priests draw their strength from the Void, trading the Light’s radiance for forms that shelter or drain life. Their shadow magic can turn an enemy’s failed save into healing.",
     "features": [
       {
         "l": 3,
         "n": "Devouring Plague",
-        "d": "Siphon health from a foe that fails a saving throw."
+        "d": "When a creature you see within 30 feet fails a save, you can deal 1d10 Necrotic damage to it and heal yourself for the damage dealt. You can do this your Wisdom modifier times (at least once), with all uses restored on a long rest."
       },
       {
         "l": 3,
         "n": "Shadow Spells",
-        "d": "These spells are always prepared upon reaching the indicated class level: 3: Crown of Madness, Dissonant Whispers, Mind Spike, Shadow Word: Pain; 5: Summon Undead, Vampiric Touch; 7: Evard's Black Tentacles, Psychic Horror; 9: Dominate Person, Void Eruption."
+        "d": "Always prepare at Cleric level 3: Crown of Madness, Dissonant Whispers, Mind Spike and Shadow Word: Pain; 5: Summon Undead and Vampiric Touch; 7: Evard’s Black Tentacles and Psychic Horror; 9: Dominate Person and Void Eruption."
       },
       {
         "l": 3,
         "n": "Shadowform",
-        "d": "Use Channel Divinity to hide more readily and empower psychic and necrotic spells."
+        "d": "Use a bonus action and a Channel Divinity use for this form. In Dim Light or Darkness you can Hide as a bonus action. On a slotted spell that deals Psychic or Necrotic damage, you can add 1d6 to one damage roll. The form lasts 1 minute or ends if you dismiss it without an action, become incapacitated or deal Radiant damage with a spell."
       },
       {
         "l": 6,
         "n": "Dispersion",
-        "d": "React to disperse into shadows, reposition, and use Hit Dice to recover."
+        "d": "When hit by an attack roll, disperse as a reaction through the end of your next turn. Resist all damage, including the triggering attack, and gain a 40-foot Fly Speed, but you cannot take any action, bonus action or reaction while dispersed. When it ends, you may spend up to half your total Hit Dice to heal as on a short rest. Restore the use on a short or long rest."
       },
       {
         "l": 17,
         "n": "Vampiric Embrace",
-        "d": "While Shadowform is active, whenever you roll the additional 1d6 spell damage it grants, choose one creature within 30 feet to regain Hit Points equal to that roll."
+        "d": "While in Shadowform, whenever you roll the extra 1d6 spell damage, choose one creature within 30 feet to regain that many hit points."
       }
     ],
     "featureSourceReview": {
@@ -17768,27 +17768,27 @@
     "ed": "2024",
     "book": true,
     "src": "wow",
-    "desc": "While raging, use a bonus action for ice, lava, or lightning effects that can empower one another.",
+    "desc": "These barbarians channel a storm through Rage. They set up attacks that change from ice to fire, from fire to lightning, and from lightning back to ice.",
     "features": [
       {
         "l": 3,
         "n": "Raging Elements",
-        "d": "While raging, use a bonus action for ice, lava, or lightning effects that can empower one another."
+        "d": "When you activate Rage, choose one effect in the same bonus action. On later turns while raging, use a bonus action for any option. Dice count equals your Rage Damage bonus and save DC is 8 + Constitution modifier + proficiency bonus. Icefury: roll d8s; target within 30 feet, make a Constitution-based melee spell attack within 5 feet or a ranged spell attack otherwise. On a hit deal the rolled Cold damage, and its next Fire damage before your next turn ends increases by 1d10. Lava Burst: roll d4s; one visible target within 30 feet makes a Dexterity save. It takes the rolled Fire damage on failure, and its next Lightning damage before your next turn ends increases by 1d8; success takes only half the Fire damage. Lightning Bolt: roll d6s; another visible creature within 30 feet makes a Dexterity save. Failure takes the rolled Lightning damage and increases its next Cold damage by 1d6 before your next turn ends; success takes only half damage."
       },
       {
         "l": 6,
         "n": "Echo of the Elements",
-        "d": "Learn Elementalism. Expend a use of Rage to cast Daylight, Water Walk, or Wind Wall using Wisdom as your spellcasting ability."
+        "d": "Know Elementalism. Spend a Rage use to cast Daylight, Water Walk or Wind Wall. Use Wisdom as the spellcasting ability."
       },
       {
         "l": 10,
         "n": "Primordial Bond",
-        "d": "While Rage is active, resist Cold, Fire and Lightning damage. This option is identified in the supplied source as a Barbarian subclass used by the Shaman build; do not interpret it as a separate printed Shaman class feature."
+        "d": "While raging, gain resistance to Cold, Fire and Lightning damage."
       },
       {
         "l": 14,
         "n": "Elemental Overload",
-        "d": "Icefury, regardless of hit or miss, subtracts half the rolled amount (round down) from the target's next damage roll before the start of your next turn. Lava Burst causes its target and enemies within 10 feet of it to begin burning, regardless of the saving throw. Lightning Bolt, regardless of the initial saving throw, jumps to another creature you can see within 30 feet of the first target; the second creature makes a Dexterity save, taking Lightning damage equal to the original roll on failure or half on success."
+        "d": "Icefury reduces the target’s next damage roll before your next turn starts by half the amount you rolled, rounded down, even on a miss. Lava Burst makes the target and all enemies within 10 feet of it start burning even on a successful save. Lightning Bolt arcs from the first target whether or not it saved; choose a visible second target within 30 feet of the first, with a Dexterity save against the same roll of Lightning damage for half."
       }
     ],
     "featureSourceReview": {
@@ -17806,27 +17806,27 @@
     "ed": "2024",
     "book": true,
     "src": "wow",
-    "desc": "Call on spirits while raging to distract, hinder, or strike an opponent after a hit.",
+    "desc": "Spiritual Guardians call on nature, ancestors or elemental spirits to help during Rage. The Shaman build uses this Barbarian subclass without replacing its subclass rules.",
     "features": [
       {
         "l": 3,
         "n": "Spiritual Protectors",
-        "d": "During Rage, when your weapon or Unarmed Strike hits, pick one effect: Distract gives that target disadvantage on attack rolls against anyone other than you or another Barbarian with this feature through the start of your next turn. Hinder can add Slow to the other mastery you are using on that weapon. Strike adds 1d4 Cold, Fire, or Lightning damage, your choice."
+        "d": "While raging, when you hit with a weapon or unarmed strike, choose one effect. Distract: until your next turn starts the target has disadvantage on attacks against anyone other than you or another Barbarian with this feature. Hinder: apply Slow in addition to a different mastery property used with your weapon. Strike: add 1d4 Cold, Fire or Lightning damage, your choice."
       },
       {
         "l": 6,
         "n": "Spirit Shield",
-        "d": "During Rage, when another creature you can see within 30 feet takes damage, you may take a reaction. Roll a number of d6s equal to your Rage Damage bonus and reduce its damage by the total."
+        "d": "While raging, when another visible creature within 30 feet takes damage, use a reaction to reduce the damage by rolling a number of d6s equal to your Rage Damage bonus and totaling them."
       },
       {
         "l": 10,
         "n": "Consult the Spirits",
-        "d": "Cast Augury or Clairvoyance without spending a slot or using Material components. Clairvoyance invisibly sends a guardian spirit to the target location in place of the usual spherical sensor. Wisdom is your spellcasting ability. After casting either spell this way, recharge after a short or long rest."
+        "d": "Use Wisdom to cast Augury or Clairvoyance without a slot or material components. Clairvoyance summons an invisible guardian spirit in place of the normal sensor. After either casting, finish a short or long rest to use this again."
       },
       {
         "l": 14,
         "n": "Spirits' Fury",
-        "d": "As part of your Attack action, when a melee weapon attack roll shows 18–20 on the d20, you can make one additional attack roll with that weapon during the same action. Recharge at the start of your next turn."
+        "d": "When you roll 18–20 on the die for a melee weapon attack as part of your Attack action, you can make one extra attack with that weapon as part of the action. You can do this again once your next turn starts."
       }
     ],
     "featureSourceReview": {

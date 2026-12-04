@@ -4884,6 +4884,75 @@ const { chromium } = require("playwright");
       /Arcana Unleashed.*Constitution saving throw proficiency.*2d6.*Tremorsense.*Polymorph.*level 7.*Raise Dead.*3d10/is
     ].forEach((pattern,index)=>assert.match(revisedArcana[index].text,pattern,revisedArcana[index].expected));
 
+    const revisedRavenloft=await page.evaluate(async()=>{
+      const targets=[
+        ["Bard","College of Spirits","college-of-spirits"],["Cleric","Grave Domain","grave-domain"],
+        ["Ranger","Hollow Warden","hollow-warden"],["Rogue","Phantom","phantom"],
+        ["Sorcerer","Shadow Sorcery","shadow-sorcery"],["Warlock","Undead Patron","undead-patron"]
+      ];
+      const results=[];
+      for(const [cls,name,key] of targets){
+        const id="reference-rthw-"+key;
+        const option=subclassEntry("2024",cls,name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2024",type:"Subclass"})).rows.find(row=>row.name===name&&row.group===cls&&row.source.includes("Horrors Within"));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        results.push({id:option?.id,expected:id,source:option?.src,text});
+      }
+      return results;
+    });
+    assert.ok(revisedRavenloft.every(x=>x.id===x.expected&&x.source==="rthw"));
+    [
+      /Horrors Within.*Guidance.*60 feet.*1 Beloved.*8 Shade.*12 Priest.*Spirit Guardians.*Half Cover/is,
+      /Horrors Within.*1d4 Necrotic.*1d6.*Spare the Dying.*Disadvantage on attacks and saves.*halve.*costly or consumed/is,
+      /Horrors Within.*Wrathful Smite.*Steel Wind Strike.*Favored Enemy.*\+2 at Ranger level 11.*1d10.*Sap or Slow.*twice your Ranger level/is,
+      /Horrors Within.*Dexterity modifier.*Tiny soul trinkets.*four at 17.*Speak with Dead.*1d10 Force.*Initiative/is,
+      /Horrors Within.*Blindsight out to 10 feet.*DC 5 \+ damage taken.*Hunger of Hadar.*Summon Beast.*1 minute.*120 feet.*Force and Radiant/is,
+      /Horrors Within.*1d10 \+ Warlock level.*Summon Undead.*resistance.*2d10.*one Exhaustion level.*priced or consumed materials/is
+    ].forEach((pattern,index)=>assert.match(revisedRavenloft[index].text,pattern,revisedRavenloft[index].expected));
+
+    const warcraftText=await page.evaluate(async()=>{
+      const targets=[
+        ["Paladin","Oath of the Ebon Blade","oath-of-the-ebon-blade","Death Knight","deathknight"],
+        ["Ranger","Demon Hunter","demon-hunter","Demon Hunter","demonhunter"],
+        ["Paladin","Oath of the Holy","oath-of-the-holy"],
+        ["Cleric","Discipline Domain","discipline-domain","Priest","priest"],
+        ["Cleric","Shadow Domain","shadow-domain","Priest","priest"],
+        ["Barbarian","Path of the Elements","path-of-the-elements","Shaman","shaman"],
+        ["Monk","Warrior of Mystic Brews","warrior-of-mystic-brews"],
+        ["Rogue","Swashbuckler","swashbuckler"],
+        ["Barbarian","Path of the Spiritual Guardian","path-of-the-spiritual-guardian","Shaman","shaman"]
+      ];
+      const rows=[];
+      for(const [cls,name,key,aliasClass,aliasKey] of targets){
+        const id="reference-wow-"+key;
+        const option=subclassEntry("2024",cls,name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2024",type:"Subclass"})).rows.find(row=>row.name===name&&row.group===cls&&row.source.includes("World of Warcraft"));
+        const alias=aliasClass?subclassEntry("2024",aliasClass,name,true,"book-wow-subclass-"+aliasKey+"-"+key):null;
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        rows.push({id:option?.id,expected:id,source:option?.src,text,aliasKey,aliasId:alias?.id,aliasDesc:alias?.desc,desc:option?.desc,aliasRules:alias?.features?.map(f=>f.d),rules:option?.features?.map(f=>f.d)});
+      }
+      return rows;
+    });
+    assert.ok(warcraftText.every(row=>row.id===row.expected&&row.source==="wow"));
+    for(const row of warcraftText.filter(row=>row.aliasKey)){
+      assert.equal(row.aliasId,"book-wow-subclass-"+row.aliasKey+"-"+row.expected.slice("reference-wow-".length));
+      assert.equal(row.aliasDesc,row.desc);
+      assert.deepEqual(row.aliasRules,row.rules);
+    }
+    [
+      /World of Warcraft.*Death Grip.*Bonestorm.*Cone of Cold.*1d4 Cold.*8d6 Cold.*level 4 slot/is,
+      /World of Warcraft.*Throw Glaive.*Devourer.*Sigil of Chains.*Feather Fall.*10-foot emanation.*30 feet.*Counterspell.*2d12/is,
+      /World of Warcraft.*Channel Divinity.*1 minute.*Mass Cure Wounds.*extra 1d6.*Radiant damage.*Bright Light/is,
+      /World of Warcraft.*blessed.*Arcane Vigor.*2d10.*1d10.*resists all damage.*extra bolt per slot level/is,
+      /World of Warcraft.*1d10 Necrotic.*Shadow Word: Pain.*Void Eruption.*Hide.*1d6.*40-foot Fly Speed/is,
+      /World of Warcraft.*Icefury.*Lava Burst.*Lightning Bolt.*Elementalism.*Wind Wall.*resistance to Cold, Fire and Lightning/is,
+      /World of Warcraft.*Brewer’s Supplies.*5 feet of movement.*Cinnamon Dragon.*Blue Lightning.*two different Mystic Brew/is,
+      /World of Warcraft.*Cunning Strike.*Awe costs 3d6.*Parrying Stance.*another attack against the same creature/is,
+      /World of Warcraft.*Distract.*Hinder.*1d4.*Rage Damage bonus.*Augury or Clairvoyance.*18–20/is
+    ].forEach((pattern,index)=>assert.match(warcraftText[index].text,pattern,warcraftText[index].expected));
+
     const tceDruids=await page.evaluate(async()=>{
       const names=["Circle of Spores","Circle of Stars","Circle of Wildfire"];
       const keys=["spores","stars","wildfire"];

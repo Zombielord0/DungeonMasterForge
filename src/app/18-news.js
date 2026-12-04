@@ -12,6 +12,12 @@ const NEWS = [
     "Dungeon Map models the walls and torchlight of your dungeon. World Builder and the atlas show raised terrain.",
     "Open 3D preview to orbit, zoom or pause the animation. The preview is private to your screen."
   ] },
+  { id:"2026-12-03-warcraft-subclass-reference", date:"2026-12-03", title:"Expanded Azeroth subclass rules", go:"roster", items:[
+    "Find every Death Knight rune and Demon Hunter specialization, the Mystic Brews options, and the other Warcraft subclass rules in the Compendium."
+  ]},
+  { id:"2026-12-03-ravenloft-revised-subclass-reference", date:"2026-12-03", title:"Expanded revised Ravenloft subclass rules", go:"roster", items:[
+    "Read the revised College of Spirits table, all five Hollow Warden spell tiers, the Phantom’s soul trinkets, and expanded Grave, Shadow and Undead rules."
+  ]},
   { id:"2026-12-03-arcana-unleashed-subclass-reference", date:"2026-12-03", title:"Expanded Arcana Unleashed subclass rules", go:"roster", items:[
     "Read the revised Arcane Archer’s eight shots, the Vestige companion’s stats and forms, Arcana Domain spells, and four Wizard traditions."
   ]},
