@@ -33,7 +33,7 @@ import { spellContentAudit } from "./spell-content-audit.mjs";
 import {recoverSubclassPointers} from "./ref-subclass-pointers.mjs";
 import {recoverOpenSubclasses} from "./ref-open-subclasses.mjs";
 import {verifyLegacyItemArchive,correctLegacyItemMetadata,verifyAndAnnotateLegacyItemLinks} from "./ref-srd-items.mjs";
-import {addSrdWandChargeContracts,addSrdAccessoryChargeContracts,addSrdStaffRodChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts,addSrdFiniteChargeContracts,addSrdCubicGateChargeContracts,addSrdCubeForceChargeContracts} from "./ref-srd-item-charges.mjs";
+import {addSrdWandChargeContracts,addSrdAccessoryChargeContracts,addSrdStaffRodChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts,addSrdFiniteChargeContracts,addSrdCubicGateChargeContracts,addSrdCubeForceChargeContracts,addSrdScarabProtectionChargeContracts} from "./ref-srd-item-charges.mjs";
 import {buildRevisedGlossary} from "./ref-srd-2024-glossary.mjs";
 import {correctRevisedItemVariants} from "./ref-srd-2024-item-variants.mjs";
 import {correctRevisedItemTables} from "./ref-srd-2024-item-tables.mjs";
@@ -103,7 +103,8 @@ const bindingWandItems = addSrdBindingWandContracts(simpleChargeItems);
 const finiteChargeItems = addSrdFiniteChargeContracts(bindingWandItems);
 const cubicGateItems = addSrdCubicGateChargeContracts(finiteChargeItems);
 const cubeForceItems = addSrdCubeForceChargeContracts(cubicGateItems);
-const correctedItems = applyRecoveredCoreItems(cubeForceItems, approvedRecovery);
+const scarabChargeItems = addSrdScarabProtectionChargeContracts(cubeForceItems);
+const correctedItems = applyRecoveredCoreItems(scarabChargeItems, approvedRecovery);
 const emittedCatalogs = {};
 for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"], ["items", "itemData"],
   ["extra-spells", "spellExtra"], ["extra-monsters", "monsterExtra"], ["extra-items", "itemExtra"], ["extra-options", "optionExtra"], ["extra-books", "bookData"], ["book-references", "bookReferences"]]) {

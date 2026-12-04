@@ -224,6 +224,27 @@ export function addSrdCubeForceChargeContracts(items){
  return out;
 }
 
+// A failed-save reaction consumes one non-recharging charge; its last charge
+// destroys the physical scarab in either printing.
+export function addSrdScarabProtectionChargeContracts(items){
+ const out={...items};
+ for(const ed of ["2014","2024"]){
+  const rows=items[ed].mi;
+  const found=rows.filter(x=>x.n==="Scarab of Protection"&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary);
+  const rules=found[0]?.d||"";
+  if(found.length!==1||found[0].cat!=="Wondrous Item"||found[0].att!=="Required"||
+    !/12 charges/i.test(rules)||!/reaction/i.test(rules)||!/crumble[sd]? into powder/i.test(rules)||
+    !/saving throw against (?:a )?necromancy spell/i.test(rules)||!/harmful effect originating from an undead/i.test(rules))
+   throw Error("Scarab of Protection source mismatch: "+ed);
+  out[ed]={...items[ed],mi:rows.map(x=>x===found[0]?{
+   ...x,maxCharges:12,chargeRecharge:{at:"none",dice:0,add:0},
+   chargeReactionActions:{"Reaction: turn a failed save against a necromancy spell or undead effect into a success":1},
+   chargeUseWhileCarried:true,lastChargeDestroy:true
+  }:x)};
+ }
+ return out;
+}
+
 
 // Phase 7: only intact edition-specific SRD archive records.
 // A once-per-dawn ability uses a single-use pool; at-will spells cost zero.

@@ -181,11 +181,11 @@ function itemChargeContract(ref){
  if(!Number.isSafeInteger(count)||count<0||count>10||(recharge.dice?count<1:count!==0))return null;
  const recovery=ref.lastChargeRecovery;
  if(recovery&&(![3,4,6,8,10,12,20].includes(recovery.dice)||!Number.isSafeInteger(recovery.add)||recovery.add<0||recovery.add>ref.maxCharges))return null;
- if([ref.lastChargeVanish,ref.lastChargeQuarterstaff,ref.lastChargePlusTwo,ref.lastChargeNonmagical].filter(Boolean).length>1)return null;
- const actions=[...Object.entries(ref.chargeActions||{}).map(([name,cost])=>({name,cost,kind:"action"})),...Object.entries(ref.spellChargeCosts||{}).map(([name,cost])=>({name,cost,kind:"spell"}))];
+ if([ref.lastChargeVanish,ref.lastChargeQuarterstaff,ref.lastChargePlusTwo,ref.lastChargeNonmagical,ref.lastChargeDestroy].filter(Boolean).length>1)return null;
+ const actions=[...Object.entries(ref.chargeActions||{}).map(([name,cost])=>({name,cost,kind:"action"})),...Object.entries(ref.chargeReactionActions||{}).map(([name,cost])=>({name,cost,kind:"reaction"})),...Object.entries(ref.spellChargeCosts||{}).map(([name,cost])=>({name,cost,kind:"spell"}))];
  if(typeof ref.chargeDailyAction==="string"&&ref.chargeDailyAction.trim())actions.push({name:ref.chargeDailyAction,cost:0,kind:"daily"});
  if(!actions.length||actions.some(a=>!a.name||!Number.isSafeInteger(a.cost)||a.cost<0||a.cost>ref.maxCharges))return null;
- return {key:JSON.stringify([ref.id,ref.ed,ref.src,ref.n,ref.maxCharges]),max:ref.maxCharges,recharge,actions,vanish:ref.lastChargeVanish===true,quarterstaff:ref.lastChargeQuarterstaff===true,plusTwo:ref.lastChargePlusTwo===true,nonmagical:ref.lastChargeNonmagical===true,recovery,count,strike:ref.chargeRetributiveStrike===true,absorb:ref.chargeAbsorption===true,dc:ref.spellSaveDC};
+ return {key:JSON.stringify([ref.id,ref.ed,ref.src,ref.n,ref.maxCharges]),max:ref.maxCharges,recharge,actions,vanish:ref.lastChargeVanish===true,destroy:ref.lastChargeDestroy===true,quarterstaff:ref.lastChargeQuarterstaff===true,plusTwo:ref.lastChargePlusTwo===true,nonmagical:ref.lastChargeNonmagical===true,recovery,count,strike:ref.chargeRetributiveStrike===true,absorb:ref.chargeAbsorption===true,dc:ref.spellSaveDC};
 }
 function itemChargeState(i,ref){
  const q=itemChargeContract(ref);
@@ -254,8 +254,10 @@ function itemChargeUse(i,ref,index,roll){
  s.left=s.left-a.cost+recovered;
  if(a.kind==="daily")s.dailyUsed=true;
  if(vanished){i.qty=0;i.eq=false;i.attuned=false;}
+ const destroyed=q.destroy&&s.left===0;
+ if(destroyed){i.qty=0;i.eq=false;i.attuned=false;}
  if(q.nonmagical&&s.left===0){itemChargeNonmagical(i,ref);becameNonmagical=true;}
- return {name:a.name,kind:a.kind,cost:a.cost,left:s.left,vanished,converted,retainedPlusTwo,becameNonmagical,recovered,lastRoll,dc:q.dc};
+ return {name:a.name,kind:a.kind,cost:a.cost,left:s.left,vanished,destroyed,converted,retainedPlusTwo,becameNonmagical,recovered,lastRoll,dc:q.dc};
 }
 function itemChargeDawn(i,ref,roll){
  const q=itemChargeContract(ref),s=itemChargeState(i,ref);
@@ -539,7 +541,7 @@ function openInventoryDetails(c, i, trigger) {
     const current=resourceItem();
     const r=itemChargeContract(current)?.key===q.key?itemChargeUse(i,current,+b.dataset.itemUse,roll):null;
     if(!r){refresh();return;}
-    refresh();toast(r.name+": "+r.left+" charges left"+(r.becameNonmagical?" — item is now nonmagical":"")+(r.lastRoll!==null?" · final-charge d20: "+r.lastRoll+(r.vanished?" — item destroyed":r.converted?" — now a nonmagical quarterstaff":r.retainedPlusTwo?" — now a +2 quarterstaff":r.recovered?" — recovered "+r.recovered+" charges":""):"")+".");
+    refresh();toast(r.name+": "+r.left+" charges left"+(r.becameNonmagical?" — item is now nonmagical":"")+(r.destroyed?" — item destroyed":"")+(r.lastRoll!==null?" · final-charge d20: "+r.lastRoll+(r.vanished?" — item destroyed":r.converted?" — now a nonmagical quarterstaff":r.retainedPlusTwo?" — now a +2 quarterstaff":r.recovered?" — recovered "+r.recovered+" charges":""):"")+".");
   }));
   $("[data-item-adjust]",dialog)?.addEventListener("click",()=>{
     const value=$("[data-item-charge-adjust]",dialog)?.value;

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
-import {addSrdWandChargeContracts,addSrdAccessoryChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts,addSrdFiniteChargeContracts,addSrdCubicGateChargeContracts,addSrdCubeForceChargeContracts} from "../tools/ref-srd-item-charges.mjs";
+import {addSrdWandChargeContracts,addSrdAccessoryChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts,addSrdFiniteChargeContracts,addSrdCubicGateChargeContracts,addSrdCubeForceChargeContracts,addSrdScarabProtectionChargeContracts} from "../tools/ref-srd-item-charges.mjs";
 const raw=JSON.parse(readFileSync(new URL("../data/items.json",import.meta.url),"utf8"));
 const data=addSrdWandChargeContracts(raw);
 const get=(ed,n)=>data[ed].mi.find(x=>x.n===n&&!x.src);
@@ -252,4 +252,32 @@ test("Cube of Force keeps edition-specific pools and activation choices",()=>{
  const broken=structuredClone(raw);
  broken["2024"].mi.find(x=>x.n==="Cube of Force"&&!x.src).d=broken["2024"].mi.find(x=>x.n==="Cube of Force"&&!x.src).d.replace("Wall of Force5","Wall of Force3");
  assert.throws(()=>addSrdCubeForceChargeContracts(broken),/Cube of Force spell table mismatch/);
+});
+
+test("Scarab of Protection tracks reaction charges and guaranteed last-charge destruction",()=>{
+ const corrected=addSrdScarabProtectionChargeContracts(raw);
+ const source=readFileSync(new URL("../src/app/13f-item-details.js",import.meta.url),"utf8");
+ const ctx={itemRulesIncomplete:x=>!!x?.referenceOnly,console};
+ runInNewContext(source.slice(0,source.indexOf('$("#rosterMain").addEventListener'))+
+  "\nObject.assign(globalThis,{itemChargeInitialize,itemChargeUse,itemChargeContract});",ctx);
+ for(const ed of ["2014","2024"]){
+  const scarab={...corrected[ed].mi.find(x=>x.n==="Scarab of Protection"&&!x.src),id:ed+"-scarab",ed};
+  assert.equal(scarab.maxCharges,12);
+  assert.deepEqual(JSON.parse(JSON.stringify(scarab.chargeRecharge)),{at:"none",dice:0,add:0});
+  assert.equal(scarab.lastChargeDestroy,true);
+  assert.equal(ctx.itemChargeContract(scarab).actions[0].kind,"reaction");
+  const inventory={qty:1,eq:false,att:true,attuned:false};
+  assert.equal(ctx.itemChargeInitialize(inventory,scarab,1),true);
+  assert.equal(ctx.itemChargeUse(inventory,scarab,0,()=>{throw Error("No destruction roll");}),null);
+  inventory.attuned=true;
+  const result=ctx.itemChargeUse(inventory,scarab,0,()=>{throw Error("No destruction roll");});
+  assert.equal(result.destroyed,true);
+  assert.equal(result.left,0);
+  assert.equal(inventory.qty,0);
+  assert.equal(inventory.eq,false);
+  assert.equal(inventory.attuned,false);
+ }
+ const broken=structuredClone(raw);
+ broken["2024"].mi.find(x=>x.n==="Scarab of Protection"&&!x.src).d=broken["2024"].mi.find(x=>x.n==="Scarab of Protection"&&!x.src).d.replace("12 charges","11 charges");
+ assert.throws(()=>addSrdScarabProtectionChargeContracts(broken),/Scarab of Protection source mismatch/);
 });

@@ -346,6 +346,21 @@ const { chromium } = require("playwright");
     assert.match(await dialog.textContent(),/Charges: 0 \/ 3/);
     await dialog.getByRole("button",{name:"Close"}).click();
     await page.evaluate(() => {
+      const c=rosterCur(),scarab=IT.data[edOf(c)].find(x=>x.n==="Scarab of Protection"&&!x.src);
+      c.inv.push({id:"test-scarab-charge",ref:scarab.id,n:scarab.n,qty:1,eq:false,att:true,attuned:true});
+      renderRosterMain();
+    });
+    await page.locator('#sec-gear [data-item-details="test-scarab-charge"]').click();
+    await dialog.locator("[data-item-charge-start]").fill("1");
+    await dialog.locator("[data-item-init]").click();
+    assert.match(await dialog.textContent(),/Reaction: turn a failed save/);
+    await dialog.locator("[data-item-use]").click();
+    await page.locator("#modalYes").click();
+    const spentScarab=await page.evaluate(()=>rosterCur().inv.find(i=>i.id==="test-scarab-charge"));
+    assert.equal(spentScarab.qty,0);
+    assert.equal(spentScarab.attuned,false);
+    await dialog.getByRole("button",{name:"Close"}).click();
+    await page.evaluate(() => {
       const c=rosterCur(),staff=IT.data["2024"].find(x=>x.n==="Staff of Thunder and Lightning"&&!x.src);
       c.inv.push({id:"test-daily-staff",ref:staff.id,n:staff.n,qty:1,eq:true,att:true,attuned:true});
       renderRosterMain();
