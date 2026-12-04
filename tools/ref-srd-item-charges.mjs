@@ -239,7 +239,33 @@ export function addSrdScarabProtectionChargeContracts(items){
   out[ed]={...items[ed],mi:rows.map(x=>x===found[0]?{
    ...x,maxCharges:12,chargeRecharge:{at:"none",dice:0,add:0},
    chargeReactionActions:{"Reaction: turn a failed save against a necromancy spell or undead effect into a success":1},
-   chargeUseWhileCarried:true,lastChargeDestroy:true
+   chargeUseWhileCarried:true,lastChargeDestroy:true,
+   rulesSource:ed==="2014"?"Dungeon Master's Guide (2014)":"SRD 5.2.1",
+   rulesSourcePage:ed==="2014"?198:243
+  }:x)};
+ }
+ return out;
+}
+
+// Both editions share one rechargeable pool while retaining the variable-cost
+// Shooting Stars choices and the revised printing's Lightning Spheres name.
+export function addSrdRingOfShootingStarsChargeContracts(items){
+ const out={...items};
+ for(const ed of ["2014","2024"]){
+  const rows=items[ed].mi;
+  const found=rows.filter(x=>x.n==="Ring of Shooting Stars"&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary);
+  const rules=found[0]?.d||"";
+  if(found.length!==1||found[0].cat!=="Ring"||!/^Required\b/i.test(found[0].att||"")||
+    !/6 charges/i.test(rules)||!/regains? 1d6 expended charges daily at dawn/i.test(rules)||
+    !/Faerie Fire[\s\S]{0,120}?1 charge/i.test(rules)||
+    !/(?:Ball Lightning|Lightning Spheres)[\s\S]{0,120}?2 charges/i.test(rules)||
+    !/Shooting Stars[\s\S]{0,160}?1 to 3 charges/i.test(rules)||!/DC 15/i.test(rules))
+   throw Error("Ring of Shooting Stars source mismatch: "+ed);
+  const actions={"Faerie Fire":1,"Ball Lightning / Lightning Spheres":2,"Shooting Stars (1 charge)":1,"Shooting Stars (2 charges)":2,"Shooting Stars (3 charges)":3};
+  out[ed]={...items[ed],mi:rows.map(x=>x===found[0]?{
+   ...x,maxCharges:6,chargeRecharge:{at:"dawn",dice:6,add:0},chargeActions:actions,spellSaveDC:15,
+   rulesSource:ed==="2014"?"Dungeon Master's Guide (2014)":"SRD 5.2.1",
+   rulesSourcePage:ed==="2014"?192:238
   }:x)};
  }
  return out;

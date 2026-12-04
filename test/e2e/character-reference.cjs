@@ -361,6 +361,19 @@ const { chromium } = require("playwright");
     assert.equal(spentScarab.attuned,false);
     await dialog.getByRole("button",{name:"Close"}).click();
     await page.evaluate(() => {
+      const c=rosterCur(),ring=IT.data[edOf(c)].find(x=>x.n==="Ring of Shooting Stars"&&!x.src);
+      c.inv.push({id:"test-shooting-stars",ref:ring.id,n:ring.n,qty:1,eq:true,att:true,attuned:true});
+      renderRosterMain();
+    });
+    await page.locator('#sec-gear [data-item-details="test-shooting-stars"]').click();
+    await dialog.locator("[data-item-charge-start]").fill("3");
+    await dialog.locator("[data-item-init]").click();
+    assert.equal(await dialog.locator("[data-item-use]").count(),5);
+    await dialog.locator("[data-item-use]").nth(4).click();
+    await page.locator("#modalYes").click();
+    assert.match(await dialog.textContent(),/Charges: 0 \/ 6/);
+    await dialog.getByRole("button",{name:"Close"}).click();
+    await page.evaluate(() => {
       const c=rosterCur(),staff=IT.data["2024"].find(x=>x.n==="Staff of Thunder and Lightning"&&!x.src);
       c.inv.push({id:"test-daily-staff",ref:staff.id,n:staff.n,qty:1,eq:true,att:true,attuned:true});
       renderRosterMain();

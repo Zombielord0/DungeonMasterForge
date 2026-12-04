@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
-import {addSrdWandChargeContracts,addSrdAccessoryChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts,addSrdFiniteChargeContracts,addSrdCubicGateChargeContracts,addSrdCubeForceChargeContracts,addSrdScarabProtectionChargeContracts} from "../tools/ref-srd-item-charges.mjs";
+import {addSrdWandChargeContracts,addSrdAccessoryChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts,addSrdFiniteChargeContracts,addSrdCubicGateChargeContracts,addSrdCubeForceChargeContracts,addSrdScarabProtectionChargeContracts,addSrdRingOfShootingStarsChargeContracts} from "../tools/ref-srd-item-charges.mjs";
 const raw=JSON.parse(readFileSync(new URL("../data/items.json",import.meta.url),"utf8"));
 const data=addSrdWandChargeContracts(raw);
 const get=(ed,n)=>data[ed].mi.find(x=>x.n===n&&!x.src);
@@ -263,6 +263,8 @@ test("Scarab of Protection tracks reaction charges and guaranteed last-charge de
  for(const ed of ["2014","2024"]){
   const scarab={...corrected[ed].mi.find(x=>x.n==="Scarab of Protection"&&!x.src),id:ed+"-scarab",ed};
   assert.equal(scarab.maxCharges,12);
+  assert.equal(scarab.rulesSource,ed==="2014"?"Dungeon Master's Guide (2014)":"SRD 5.2.1");
+  assert.equal(scarab.rulesSourcePage,ed==="2014"?198:243);
   assert.deepEqual(JSON.parse(JSON.stringify(scarab.chargeRecharge)),{at:"none",dice:0,add:0});
   assert.equal(scarab.lastChargeDestroy,true);
   assert.equal(ctx.itemChargeContract(scarab).actions[0].kind,"reaction");
@@ -280,4 +282,30 @@ test("Scarab of Protection tracks reaction charges and guaranteed last-charge de
  const broken=structuredClone(raw);
  broken["2024"].mi.find(x=>x.n==="Scarab of Protection"&&!x.src).d=broken["2024"].mi.find(x=>x.n==="Scarab of Protection"&&!x.src).d.replace("12 charges","11 charges");
  assert.throws(()=>addSrdScarabProtectionChargeContracts(broken),/Scarab of Protection source mismatch/);
+});
+
+test("Ring of Shooting Stars shares charge recovery and variable-cost choices across editions",()=>{
+ const corrected=addSrdRingOfShootingStarsChargeContracts(raw);
+ const source=readFileSync(new URL("../src/app/13f-item-details.js",import.meta.url),"utf8");
+ const ctx={itemRulesIncomplete:x=>!!x?.referenceOnly,console};
+ runInNewContext(source.slice(0,source.indexOf('$("#rosterMain").addEventListener'))+
+  "\nObject.assign(globalThis,{itemChargeInitialize,itemChargeUse,itemChargeDawn,itemChargeContract});",ctx);
+ for(const ed of ["2014","2024"]){
+  const ring={...corrected[ed].mi.find(x=>x.n==="Ring of Shooting Stars"&&!x.src),id:ed+"-stars",ed};
+  assert.equal(ring.maxCharges,6);
+  assert.equal(ring.rulesSource,ed==="2014"?"Dungeon Master's Guide (2014)":"SRD 5.2.1");
+  assert.equal(ring.rulesSourcePage,ed==="2014"?192:238);
+  assert.equal(ring.spellSaveDC,15);
+  assert.deepEqual(Object.values(ring.chargeActions),[1,2,1,2,3]);
+  const inventory={qty:1,eq:true,att:true,attuned:true};
+  assert.equal(ctx.itemChargeInitialize(inventory,ring,3),true);
+  const pool=ctx.itemChargeContract(ring);
+  const shootingStars=pool.actions.findIndex(x=>x.name==="Shooting Stars (3 charges)");
+  assert.equal(ctx.itemChargeUse(inventory,ring,shootingStars,()=>{throw Error("No final-charge roll");}).left,0);
+  assert.equal(ctx.itemChargeDawn(inventory,ring,()=>4).left,4);
+ }
+ const broken=structuredClone(raw);
+ const revised=broken["2024"].mi.find(x=>x.n==="Ring of Shooting Stars"&&!x.src);
+ revised.d=revised.d.replace("1 to 3 charges","1 to 4 charges");
+ assert.throws(()=>addSrdRingOfShootingStarsChargeContracts(broken),/Ring of Shooting Stars source mismatch/);
 });
