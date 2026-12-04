@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
-import {addSrdWandChargeContracts,addSrdAccessoryChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts,addSrdFiniteChargeContracts} from "../tools/ref-srd-item-charges.mjs";
+import {addSrdWandChargeContracts,addSrdAccessoryChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts,addSrdFiniteChargeContracts,addSrdCubicGateChargeContracts} from "../tools/ref-srd-item-charges.mjs";
 const raw=JSON.parse(readFileSync(new URL("../data/items.json",import.meta.url),"utf8"));
 const data=addSrdWandChargeContracts(raw);
 const get=(ed,n)=>data[ed].mi.find(x=>x.n===n&&!x.src);
@@ -195,4 +195,28 @@ test("finite wish charges never recharge and leave the physical ring nonmagical"
  const broken=structuredClone(raw);
  broken["2014"].mi.find(x=>x.n==="Ring of Three Wishes"&&!x.src).d="3 charges";
  assert.throws(()=>addSrdFiniteChargeContracts(broken),/finite charge source mismatch/);
+});
+
+test("Cubic Gate uses one carried charge pool for both plane spells in each edition",()=>{
+ const corrected=addSrdCubicGateChargeContracts(raw);
+ const source=readFileSync(new URL("../src/app/13f-item-details.js",import.meta.url),"utf8");
+ const ctx={itemRulesIncomplete:x=>!!x?.referenceOnly,console};
+ runInNewContext(source.slice(0,source.indexOf('$("#rosterMain").addEventListener'))+
+  "\nObject.assign(globalThis,{itemChargeInitialize,itemChargeUse,itemChargeDawn});",ctx);
+ for(const ed of ["2014","2024"]){
+  const gate={...corrected[ed].mi.find(x=>x.n==="Cubic Gate"&&!x.src),id:ed+"-cubic-gate",ed};
+  assert.equal(gate.maxCharges,3);
+  assert.equal(gate.spellChargeCosts.Gate,1);
+  assert.equal(gate.spellChargeCosts["Plane Shift"],1);
+  assert.equal(gate.spellSaveDC,ed==="2014"?17:undefined);
+  assert.equal(gate.chargeUseWhileCarried,true);
+  const carried={qty:1,eq:false,attuned:false};
+  assert.equal(ctx.itemChargeInitialize(carried,gate,1),true);
+  assert.equal(ctx.itemChargeUse(carried,gate,0,()=>{throw Error("No destruction roll");}).left,0);
+  assert.equal(ctx.itemChargeDawn(carried,gate,()=>2).left,2);
+  assert.equal(ctx.itemChargeUse(carried,gate,1,()=>{throw Error("No destruction roll");}).left,1);
+ }
+ const broken=structuredClone(raw);
+ broken["2024"].mi.find(x=>x.n==="Cubic Gate"&&!x.src).d="3 charges";
+ assert.throws(()=>addSrdCubicGateChargeContracts(broken),/Cubic Gate source mismatch/);
 });

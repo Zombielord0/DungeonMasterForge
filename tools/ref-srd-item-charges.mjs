@@ -166,6 +166,29 @@ export function addSrdFiniteChargeContracts(items){
  return out;
 }
 
+// The Cubic Gate spends from one physical pool for either keyed-plane spell.
+// Destination planes are campaign data; this contract tracks only the charge.
+export function addSrdCubicGateChargeContracts(items){
+ const out={...items};
+ for(const ed of ["2014","2024"]){
+  const rows=items[ed].mi;
+  const found=rows.filter(x=>x.n==="Cubic Gate"&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary);
+  const rules=found[0]?.d||"";
+  const spendsCharge=ed==="2014"?/each use of the cube expends 1 charge/i.test(rules):/expend 1 of the cube's charges to cast one/i.test(rules);
+  if(found.length!==1||found[0].cat!=="Wondrous Item"||
+     !/3 charges/.test(rules)||!/regains? 1d3 expended charges daily at dawn/i.test(rules)||
+     !spendsCharge||!/Gate/i.test(rules)||!/Plane Shift/i.test(rules)||
+     ed==="2014"&&!/Plane Shift spell \(save DC 17\)/i.test(rules))
+   throw Error("SRD Cubic Gate source mismatch: "+ed);
+  out[ed]={...items[ed],mi:rows.map(x=>x===found[0]?{
+   ...x,maxCharges:3,chargeRecharge:{at:"dawn",dice:3,add:0},
+   chargeUseWhileCarried:true,...(ed==="2014"?{spellSaveDC:17}:{}),
+   spellChargeCosts:{Gate:1,"Plane Shift":1}
+  }:x)};
+ }
+ return out;
+}
+
 
 // Phase 7: only intact edition-specific SRD archive records.
 // A once-per-dawn ability uses a single-use pool; at-will spells cost zero.
