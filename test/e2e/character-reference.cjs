@@ -299,6 +299,19 @@ const { chromium } = require("playwright");
     assert.match(await dialog.textContent(), /Charges: 2 \/ 7/);
     await dialog.getByRole("button",{name:"Close"}).click();
     await page.evaluate(() => {
+      const c=rosterCur(),trident=IT.data["2024"].find(x=>x.n==="Trident of Fish Command"&&!x.src);
+      c.inv.push({id:"test-carried-charge",ref:trident.id,n:trident.n,qty:1,eq:false,attuned:true});
+      renderRosterMain();
+    });
+    await page.locator('#sec-gear [data-item-details="test-carried-charge"]').click();
+    await dialog.locator("[data-item-charge-start]").fill("2");
+    await dialog.locator("[data-item-init]").click();
+    assert.equal(await dialog.locator("[data-item-use]").first().isEnabled(),true);
+    await dialog.locator("[data-item-use]").first().click();
+    await page.locator("#modalYes").click();
+    assert.match(await dialog.textContent(), /Charges: 1 \/ 3/);
+    await dialog.getByRole("button",{name:"Close"}).click();
+    await page.evaluate(() => {
       const c=rosterCur(),staff=IT.data["2024"].find(x=>x.n==="Staff of Thunder and Lightning"&&!x.src);
       c.inv.push({id:"test-daily-staff",ref:staff.id,n:staff.n,qty:1,eq:true,att:true,attuned:true});
       renderRosterMain();

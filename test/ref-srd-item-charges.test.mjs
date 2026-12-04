@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
-import {addSrdWandChargeContracts,addSrdAccessoryChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts} from "../tools/ref-srd-item-charges.mjs";
+import {addSrdWandChargeContracts,addSrdAccessoryChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts} from "../tools/ref-srd-item-charges.mjs";
 const raw=JSON.parse(readFileSync(new URL("../data/items.json",import.meta.url),"utf8"));
 const data=addSrdWandChargeContracts(raw);
 const get=(ed,n)=>data[ed].mi.find(x=>x.n===n&&!x.src);
@@ -123,6 +123,7 @@ test("medallion and evasion ring use source-specific shared charge pools",()=>{
  for(const ed of ["2014","2024"]){
   const medallion={...corrected[ed].mi.find(x=>x.n==="Medallion of Thoughts"&&!x.src),id:ed+"-medallion",ed};
   const ring={...corrected[ed].mi.find(x=>x.n==="Ring of Evasion"&&!x.src),id:ed+"-evasion",ed};
+  const trident={...corrected[ed].mi.find(x=>x.n==="Trident of Fish Command"&&!x.src),id:ed+"-trident",ed};
   assert.equal(medallion.maxCharges,ed==="2014"?3:5);
   assert.equal(medallion.chargeRecharge.dice,ed==="2014"?3:4);
   assert.equal(medallion.spellChargeCosts["Detect Thoughts"],1);
@@ -137,8 +138,33 @@ test("medallion and evasion ring use source-specific shared charge pools",()=>{
   assert.equal(ctx.itemChargeUse(unworn,ring,0,()=>1),null);
   unworn.eq=true;
   assert.equal(ctx.itemChargeUse(unworn,ring,0,()=>1).left,0);
+  assert.equal(trident.chargeUseWhileCarried,true);
+  assert.equal(trident.spellChargeCosts["Dominate Beast"],1);
+  const carried={qty:1,eq:false,attuned:false};
+  assert.equal(ctx.itemChargeInitialize(carried,trident,2),true);
+  assert.equal(ctx.itemChargeUse(carried,trident,0,()=>1),null);
+  carried.attuned=true;
+  assert.equal(ctx.itemChargeUse(carried,trident,0,()=>1).left,1);
+  carried.qty=0;
+  assert.equal(ctx.itemChargeUse(carried,trident,0,()=>1),null);
  }
  const broken=structuredClone(raw);
  broken["2024"].mi.find(x=>x.n==="Ring of Evasion"&&!x.src).d="3 charges";
  assert.throws(()=>addSrdSimpleChargeContracts(broken),/simple charge source mismatch/);
+});
+
+test("Binding Wand restores only the missing revised SRD spell and keeps legacy escape",()=>{
+ const corrected=addSrdBindingWandContracts(raw);
+ const legacy=corrected["2014"].mi.find(x=>x.n==="Wand of Binding"&&!x.src);
+ const revised=corrected["2024"].mi.find(x=>x.n==="Wand of Binding"&&!x.src);
+ assert.equal(legacy.d,raw["2014"].mi.find(x=>x.n==="Wand of Binding"&&!x.src).d);
+ assert.equal(legacy.chargeActions["Assisted Escape (confirm eligible save or grapple check)"],1);
+ assert.equal(revised.chargeActions,undefined);
+ assert.equal(revised.spellChargeCosts["Hold Monster"],5);
+ assert.equal(revised.spellChargeCosts["Hold Person"],2);
+ assert.match(revised.d,/Hold Monster.*5 charges/);
+ assert.equal(revised.rulesSourcePage,250);
+ const broken=structuredClone(raw);
+ broken["2024"].mi.find(x=>x.n==="Wand of Binding"&&!x.src).d="7 charges";
+ assert.throws(()=>addSrdBindingWandContracts(broken),/binding wand source mismatch/);
 });

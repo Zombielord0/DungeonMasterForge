@@ -223,7 +223,10 @@ function itemChargeRoll(die,count,roll){
  return total;
 }
 function itemChargeAvailable(i,ref,s,a){
- return !!(s&&a&&inventoryEffectActive(i,ref)&&s.left>=a.cost&&(a.kind!=="daily"||!s.dailyUsed));
+ const active=ref?.chargeUseWhileCarried===true
+  ? !itemRulesIncomplete(ref)&&+i.qty>0&&(!inventoryNeedsAttunement(i,ref)||i.attuned)
+  : inventoryEffectActive(i,ref);
+ return !!(s&&a&&active&&s.left>=a.cost&&(a.kind!=="daily"||!s.dailyUsed));
 }
 function itemChargeUse(i,ref,index,roll){
  const q=itemChargeContract(ref),s=itemChargeState(i,ref),a=q?.actions[index];

@@ -98,7 +98,10 @@ export function addSrdSimpleChargeContracts(items){
     use:/expend 1 charge to cast (?:the )?detect thoughts/i},
    "Ring of Evasion":{cat:"Ring",max:3,die:3,
     action:{chargeActions:{"Reaction after failed Dexterity save: succeed instead":1}},
-    use:/fail a Dexterity saving throw[\s\S]*?(?:reaction|Reaction) to expend 1 (?:of its )?charge/i}
+    use:/fail a Dexterity saving throw[\s\S]*?(?:reaction|Reaction) to expend 1 (?:of its )?charge/i},
+   "Trident of Fish Command":{cat:"Weapon",max:3,die:3,
+    action:{spellChargeCosts:{"Dominate Beast":1},spellSaveDC:15,chargeUseWhileCarried:true},
+    use:/while you carry it[\s\S]*?expend 1 charge to cast (?:the )?dominate beast/i}
   };
   const rows=items[ed].mi,matched=new Map();
   for(const [name,spec] of Object.entries(specs)){
@@ -114,6 +117,32 @@ export function addSrdSimpleChargeContracts(items){
    const spec=matched.get(x);
    return spec?{...x,maxCharges:spec.max,chargeRecharge:{at:"dawn",dice:spec.die,add:0},...spec.action}:x;
   })};
+ }
+ return out;
+}
+
+// SRD 5.2.1 p. 250 restores the second spell lost by the revised PDF table
+// extractor. SRD 5.1 retains its separate Assisted Escape property.
+// https://media.dndbeyond.com/compendium-images/srd/5.2/SRD_CC_v5.2.1.pdf
+export function addSrdBindingWandContracts(items){
+ const out={...items};
+ for(const ed of ["2014","2024"]){
+  const rows=items[ed].mi;
+  const found=rows.filter(x=>x.n==="Wand of Binding"&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary);
+  const rules=found[0]?.d||"";
+  const common=/7 charges/i.test(rules)&&/save DC 17/i.test(rules)&&/Hold Person\s*(?:\(2 charges\)|2)/i.test(rules)&&/regains 1d6\s*\+\s*1 expended charges daily at dawn/i.test(rules)&&/last charge[\s\S]*?on a 1,[\s\S]*?destroyed/i.test(rules);
+  const editionRule=ed==="2014"?/hold monster \(5 charges\)/i.test(rules)&&/Assisted Escape/i.test(rules):
+   /Spell\s+ChargeCostHold Person\s+2/i.test(rules)&&!/Hold Monster/i.test(rules);
+  if(found.length!==1||found[0].cat!=="Wand"||!common||!editionRule)
+   throw Error("SRD binding wand source mismatch: "+ed);
+  out[ed]={...items[ed],mi:rows.map(x=>x===found[0]?{
+   ...x,maxCharges:7,chargeRecharge:{at:"dawn",dice:6,add:1},lastChargeVanish:true,spellSaveDC:17,
+   spellChargeCosts:{"Hold Monster":5,"Hold Person":2},
+   ...(ed==="2014"?{chargeActions:{"Assisted Escape (confirm eligible save or grapple check)":1}}:{
+    d:"The wand has 7 charges. While holding it, cast Hold Monster by spending 5 charges or Hold Person by spending 2 charges; the spell save DC is 17. At dawn, it regains 1d6 + 1 expended charges. If you spend its last charge, roll 1d20; on a 1, it crumbles to ashes and is destroyed.",
+    rulesSource:"SRD 5.2.1 (2024 rules)",rulesSourcePage:250
+   })
+  }:x)};
  }
  return out;
 }
