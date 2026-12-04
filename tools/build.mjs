@@ -30,6 +30,7 @@ import { recoveryCoverage } from "./recovery-coverage.mjs";
 import { monsterContentAudit } from "./monster-content-audit.mjs";
 import { annotateMonsterContent } from "./monster-content-metadata.mjs";
 import { spellContentAudit } from "./spell-content-audit.mjs";
+import { itemContentAudit } from "./item-content-audit.mjs";
 import {recoverSubclassPointers} from "./ref-subclass-pointers.mjs";
 import {recoverOpenSubclasses} from "./ref-open-subclasses.mjs";
 import {verifyLegacyItemArchive,correctLegacyItemMetadata,verifyAndAnnotateLegacyItemLinks} from "./ref-srd-items.mjs";
@@ -182,6 +183,7 @@ validateRecoveredCatalogDependencies(approvedRecovery,emittedCatalogs);
 writeFileSync(at("public/compendium-coverage.json"), JSON.stringify(recoveryCoverage(emittedCatalogs["book-references"], emittedCatalogs), null, 2));
 writeFileSync(at("public/monster-content-audit.json"), JSON.stringify(monsterContentAudit(emittedCatalogs), null, 2));
 writeFileSync(at("public/spell-content-audit.json"), JSON.stringify(spellContentAudit(emittedCatalogs), null, 2));
+writeFileSync(at("public/item-content-audit.json"), JSON.stringify(itemContentAudit(emittedCatalogs), null, 2));
 // the credits page for the extra books (each book's notice and licence, and the Open Game License text)
 {
   const { books, ogl } = JSON.parse(read("data/extra-books.json"));
