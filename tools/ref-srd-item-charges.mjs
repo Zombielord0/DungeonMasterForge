@@ -86,6 +86,38 @@ export function addSrdWearableChargeContracts(items){
  }:x)}};
 }
 
+// Complete SRD 5.1/5.2.1 printings with one charge per activation. The shared
+// resource engine records charges; spell effects and reaction outcomes are
+// resolved at the table after their trigger is confirmed.
+export function addSrdSimpleChargeContracts(items){
+ const out={...items};
+ for(const ed of ["2014","2024"]){
+  const specs={
+   "Medallion of Thoughts":{cat:"Wondrous Item",max:ed==="2014"?3:5,die:ed==="2014"?3:4,
+    action:{spellChargeCosts:{"Detect Thoughts":1},spellSaveDC:13},
+    use:/expend 1 charge to cast (?:the )?detect thoughts/i},
+   "Ring of Evasion":{cat:"Ring",max:3,die:3,
+    action:{chargeActions:{"Reaction after failed Dexterity save: succeed instead":1}},
+    use:/fail a Dexterity saving throw[\s\S]*?(?:reaction|Reaction) to expend 1 (?:of its )?charge/i}
+  };
+  const rows=items[ed].mi,matched=new Map();
+  for(const [name,spec] of Object.entries(specs)){
+   const found=rows.filter(x=>x.n===name&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary);
+   const rules=found[0]?.d||"";
+   if(found.length!==1||found[0].cat!==spec.cat||found[0].att!=="Required"||
+      !new RegExp(`\\b${spec.max} charges\\b`,"i").test(rules)||
+      !new RegExp(`regains? 1d${spec.die} expended charges daily at dawn`,"i").test(rules)||
+      !spec.use.test(rules))throw Error("SRD simple charge source mismatch: "+ed+" "+name);
+   matched.set(found[0],spec);
+  }
+  out[ed]={...items[ed],mi:rows.map(x=>{
+   const spec=matched.get(x);
+   return spec?{...x,maxCharges:spec.max,chargeRecharge:{at:"dawn",dice:spec.die,add:0},...spec.action}:x;
+  })};
+ }
+ return out;
+}
+
 
 // Phase 7: only intact edition-specific SRD archive records.
 // A once-per-dawn ability uses a single-use pool; at-will spells cost zero.

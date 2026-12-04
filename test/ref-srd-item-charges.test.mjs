@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
-import {addSrdWandChargeContracts,addSrdAccessoryChargeContracts,addSrdWearableChargeContracts} from "../tools/ref-srd-item-charges.mjs";
+import {addSrdWandChargeContracts,addSrdAccessoryChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts} from "../tools/ref-srd-item-charges.mjs";
 const raw=JSON.parse(readFileSync(new URL("../data/items.json",import.meta.url),"utf8"));
 const data=addSrdWandChargeContracts(raw);
 const get=(ed,n)=>data[ed].mi.find(x=>x.n===n&&!x.src);
@@ -112,4 +112,33 @@ test("2024 Winged Boots use the shared charge lifecycle without granting perpetu
  const broken=structuredClone(raw);
  broken["2024"].mi.find(x=>x.n==="Winged Boots"&&!x.src).d="4 charges";
  assert.throws(()=>addSrdWearableChargeContracts(broken),/wearable charge source mismatch/);
+});
+
+test("medallion and evasion ring use source-specific shared charge pools",()=>{
+ const corrected=addSrdSimpleChargeContracts(raw);
+ const source=readFileSync(new URL("../src/app/13f-item-details.js",import.meta.url),"utf8");
+ const ctx={itemRulesIncomplete:x=>!!x?.referenceOnly,console};
+ runInNewContext(source.slice(0,source.indexOf('$("#rosterMain").addEventListener'))+
+  "\nObject.assign(globalThis,{itemChargeInitialize,itemChargeUse,itemChargeDawn});",ctx);
+ for(const ed of ["2014","2024"]){
+  const medallion={...corrected[ed].mi.find(x=>x.n==="Medallion of Thoughts"&&!x.src),id:ed+"-medallion",ed};
+  const ring={...corrected[ed].mi.find(x=>x.n==="Ring of Evasion"&&!x.src),id:ed+"-evasion",ed};
+  assert.equal(medallion.maxCharges,ed==="2014"?3:5);
+  assert.equal(medallion.chargeRecharge.dice,ed==="2014"?3:4);
+  assert.equal(medallion.spellChargeCosts["Detect Thoughts"],1);
+  assert.equal(medallion.spellSaveDC,13);
+  assert.equal(ring.maxCharges,3);
+  const worn={qty:1,eq:true,attuned:true};
+  assert.equal(ctx.itemChargeInitialize(worn,medallion,1),true);
+  assert.equal(ctx.itemChargeUse(worn,medallion,0,()=>1).left,0);
+  assert.equal(ctx.itemChargeDawn(worn,medallion,()=>2).left,2);
+  const unworn={qty:1,eq:false,attuned:true};
+  assert.equal(ctx.itemChargeInitialize(unworn,ring,1),true);
+  assert.equal(ctx.itemChargeUse(unworn,ring,0,()=>1),null);
+  unworn.eq=true;
+  assert.equal(ctx.itemChargeUse(unworn,ring,0,()=>1).left,0);
+ }
+ const broken=structuredClone(raw);
+ broken["2024"].mi.find(x=>x.n==="Ring of Evasion"&&!x.src).d="3 charges";
+ assert.throws(()=>addSrdSimpleChargeContracts(broken),/simple charge source mismatch/);
 });
