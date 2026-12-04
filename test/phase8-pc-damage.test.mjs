@@ -7,7 +7,7 @@ const fight=readFileSync(new URL("../src/app/05b-fight.js",import.meta.url),"utf
 const a=src.indexOf("function pcTypedDamageDefenses("),b=src.indexOf("\nfunction actApply(",a);
 const x=fight.indexOf("const FIGHT_DAMAGE_TYPES ="),y=fight.indexOf("\nfunction fightTypedFoeDamage(",x);
 assert.ok(a>=0&&b>a&&x>=0&&y>x);
-const ctx=vm.createContext({pcFx:c=>({res:new Set(c.activeRes||[]),form:c.form}),edOf:c=>c.ed,condOn:(c,k)=>!!c.conds?.[k]});
+const ctx=vm.createContext({pcFx:c=>({res:new Set(c.activeRes||[]),form:c.form}),itemResistanceTypes:c=>c.itemRes||[],edOf:c=>c.ed,condOn:(c,k)=>!!c.conds?.[k]});
 const defenses=vm.runInContext(fight.slice(x,y)+"\n"+src.slice(a,b)+"\npcTypedDamageDefenses",ctx);
 const through=vm.runInContext("pcDamageThroughWard",ctx);
 test("recorded and active defenses and conservative manual fallback",()=>{
@@ -15,9 +15,12 @@ test("recorded and active defenses and conservative manual fallback",()=>{
   assert.equal(defenses(c,"fire").resistant,true);
   assert.equal(defenses(c,"poison").immune,true);
   assert.equal(defenses(c,"cold").vulnerable,true);
+  assert.equal(defenses({...c,itemRes:["cold"]},"cold").resistant,true);
+  assert.equal(defenses({...c,itemRes:[]},"cold").resistant,false);
   assert.equal(defenses({...c,conds:{petrified:true}},"force").resistant,true);
   assert.equal(defenses({...c,form:{}},"fire"),null);
   assert.equal(defenses({...c,ed:"2014",active:{"Fiendish Resilience":"cold"}},"cold"),null);
+  assert.equal(defenses({...c,itemRes:["cold"],ed:"2014",active:{"Fiendish Resilience":"cold"}},"cold"),null);
   assert.equal(defenses({...c,res:["conditional fire"]},"fire"),null);
 });
 test("Arcane Ward uses distinct edition order and immunity after ward",()=>{

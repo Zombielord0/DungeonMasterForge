@@ -164,11 +164,24 @@ const server = http.createServer((req, res) => {
       add("Reactive shroud", { d: "As a reaction, you gain a +3 bonus to AC until your next turn." });
       result.push([pcAC(c).ac - base, itemSaveBonus(c)]);
       c.inv = [];
+      const elementRing=IT.data[ed].find(x=>x.n==="Ring of Elemental Command"&&!x.src);
+      if(elementRing){c.inv=[{n:elementRing.n,ref:elementRing.id,qty:1,eq:true,attuned:true}];result.push([itemResistanceTypes(c),pcTypedDamageDefenses(c,"lightning")?.resistant]);}
+      else result.push(null);
+      c.inv=[];
       const luckBlade=IT.data[ed].find(x=>x.n==="Luck Blade"&&!x.src),sword={n:luckBlade.n,ref:luckBlade.id,qty:1,eq:true,att:true,attuned:true};
       c.inv=[sword];result.push([inventoryEnhancement(sword,luckBlade,"weapon"),itemSaveBonus(c)]);
       sword.eq=false;result.push(itemSaveBonus(c));
       sword.eq=true;sword.attuned=false;result.push(itemSaveBonus(c));
       sword.attuned=true;
+      const boots=IT.data[ed].find(x=>x.n==="Boots of the Winterlands"&&!x.src),bootRow={n:boots.n,ref:boots.id,qty:1,eq:true,attuned:true};
+      c.inv=[bootRow];
+      result.push([itemResistanceTypes(c),pcTypedDamageDefenses(c,"cold")?.resistant,defList(c).find(x=>x[0]==="Resistant")?.[1]]);
+      bootRow.eq=false;result.push([itemResistanceTypes(c),pcTypedDamageDefenses(c,"cold")?.resistant]);
+      bootRow.eq=true;bootRow.attuned=false;result.push([itemResistanceTypes(c),pcTypedDamageDefenses(c,"cold")?.resistant]);
+      c.inv=[];add("Homebrew Ember Coat",{d:"You have resistance to fire damage."});
+      result.push([itemResistanceTypes(c),pcTypedDamageDefenses(c,"fire")?.resistant]);
+      c.inv.at(-1).eq=false;result.push([itemResistanceTypes(c),pcTypedDamageDefenses(c,"fire")?.resistant]);
+      c.inv=[];
       add("Woven Mail", { cat: "Armor", type: "Armor (Hide Armor)", combat: { baseAC: "13 + Dex modifier (max 2)", armorBonus: 1 } });
       result.push([pcAC(c).ac, pcAC(c).bodyKind]);
       add("Amber Staff", { cat: "Staff", d: "This staff cannot be wielded as a weapon." });
@@ -178,7 +191,7 @@ const server = http.createServer((req, res) => {
     }
     return result;
   });
-  assert.deepEqual(mechanics, [[2, 2], [2, 2], [1, 1], 0, 0, [16, "medium"], null, "Quarterstaff", [2, 2], [2, 2], [1, 1], 0, 0, [16, "medium"], null, "Quarterstaff"]);
+  assert.deepEqual(mechanics, [[2, 2], [2, 2], null, [1, 1], 0, 0, [["cold"], true, ["cold"]], [[], false], [[], false], [["fire"], true], [[], false], [16, "medium"], null, "Quarterstaff", [2, 2], [2, 2], [[], false], [1, 1], 0, 0, [["cold"], true, ["cold"]], [[], false], [[], false], [["fire"], true], [[], false], [16, "medium"], null, "Quarterstaff"]);
   console.log("PASS item armor, saving throws, equipped magic bonuses, staff exceptions and temporary rules in both editions");
 
   // Legacy homebrew cards need not use the builder's canonical stat wording.

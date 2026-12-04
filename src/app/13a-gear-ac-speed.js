@@ -323,6 +323,20 @@ function protItems(c, armored) {
   return out;
 }
 const itemSaveBonus = c => protItems(c, false).reduce((s, p) => s + p.save, 0);
+/* Clear, single-type passive resistances from complete catalog items follow the same equip/attunement lifecycle. */
+function itemResistanceTypes(c) {
+  const out = new Set(), types = "acid|bludgeoning|cold|fire|force|lightning|necrotic|piercing|poison|psychic|radiant|slashing|thunder";
+  (c.inv || []).forEach(i => {
+    if (!i) return;
+    const ref = inventoryCatalogItem(i, edOf(c));
+    if (!inventoryEffectActive(i, ref)) return;
+    const d = String(ref?.d || "");
+    const mentions = [...d.matchAll(new RegExp(`\\bresistance to (${types}) damage\\b`, "gi"))];
+    if (mentions.length !== 1 || !new RegExp(`\\byou have resistance to (${types}) damage\\b`, "i").test(d)) return;
+    out.add(mentions[0][1].toLowerCase());
+  });
+  return [...out].sort();
+}
 /* ---- armor class from equipped armor and shields ---- */
 const ARMOR_MAGIC = { "dwarven plate": 2, "dragon scale mail": 1, "elven chain": 1 };
 // the standard armor (or shield) an inventory item is: its Items-tab entry, else armor named in its name, notes or magic type
