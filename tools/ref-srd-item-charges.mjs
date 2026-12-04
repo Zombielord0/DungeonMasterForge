@@ -69,6 +69,23 @@ export function addSrdAccessoryChargeContracts(items){
  return out;
 }
 
+// SRD 5.2.1, Winged Boots: charge tracking uses the same physical-item
+// resource engine as wands and staffs. Flight duration and movement remain
+// table-resolved; the contract never grants a permanent Fly Speed.
+export function addSrdWearableChargeContracts(items){
+ const rows=items["2024"].mi;
+ const found=rows.filter(x=>x.n==="Winged Boots"&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary);
+ const rules=found[0]?.d||"";
+ if(found.length!==1||found[0].cat!=="Wondrous Item"||found[0].att!=="Required"||
+    !/4 charges and regain 1d4 expended charges daily at dawn/i.test(rules)||
+    !/expend 1 charge, gaining a Fly Speed of 30 feet for 1 hour/i.test(rules))
+  throw Error("SRD wearable charge source mismatch: 2024 Winged Boots");
+ return {...items,"2024":{...items["2024"],mi:rows.map(x=>x===found[0]?{
+  ...x,maxCharges:4,chargeRecharge:{at:"dawn",dice:4,add:0},
+  chargeActions:{"Fly Speed 30 ft (1 hour; resolve duration manually)":1}
+ }:x)}};
+}
+
 
 // Phase 7: only intact edition-specific SRD archive records.
 // A once-per-dawn ability uses a single-use pool; at-will spells cost zero.

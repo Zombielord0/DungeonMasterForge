@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
-import {addSrdWandChargeContracts,addSrdAccessoryChargeContracts} from "../tools/ref-srd-item-charges.mjs";
+import {addSrdWandChargeContracts,addSrdAccessoryChargeContracts,addSrdWearableChargeContracts} from "../tools/ref-srd-item-charges.mjs";
 const raw=JSON.parse(readFileSync(new URL("../data/items.json",import.meta.url),"utf8"));
 const data=addSrdWandChargeContracts(raw);
 const get=(ed,n)=>data[ed].mi.find(x=>x.n===n&&!x.src);
@@ -87,4 +87,29 @@ test("Phase 7 accessory spending and dawn recovery use real inventory functions"
  assert.equal(ctx.itemChargeUse(j,ring,4,()=>1),null);
  assert.equal(ctx.itemChargeUse(j,ring,2,()=>1).left,0);
  assert.equal(ctx.itemChargeDawn(j,ring,()=>2).left,2);
+});
+
+test("2024 Winged Boots use the shared charge lifecycle without granting perpetual flight",()=>{
+ const corrected=addSrdWearableChargeContracts(raw);
+ const boots={...corrected["2024"].mi.find(x=>x.n==="Winged Boots"&&!x.src),id:"2024-winged-boots",ed:"2024"};
+ assert.equal(corrected["2014"],raw["2014"]);
+ assert.equal(boots.maxCharges,4);
+ assert.deepEqual(boots.chargeRecharge,{at:"dawn",dice:4,add:0});
+ assert.equal(Object.values(boots.chargeActions)[0],1);
+ assert.equal(boots.speed,undefined);
+ const source=readFileSync(new URL("../src/app/13f-item-details.js",import.meta.url),"utf8");
+ const ctx={itemRulesIncomplete:x=>!!x?.referenceOnly,console};
+ runInNewContext(source.slice(0,source.indexOf('$("#rosterMain").addEventListener'))+
+  "\nObject.assign(globalThis,{itemChargeInitialize,itemChargeUse,itemChargeDawn});",ctx);
+ const worn={qty:1,eq:true,attuned:false};
+ assert.equal(ctx.itemChargeInitialize(worn,boots,2),true);
+ assert.equal(ctx.itemChargeUse(worn,boots,0,()=>1),null);
+ worn.attuned=true;
+ assert.equal(ctx.itemChargeUse(worn,boots,0,()=>1).left,1);
+ worn.eq=false;
+ assert.equal(ctx.itemChargeUse(worn,boots,0,()=>1),null);
+ assert.equal(ctx.itemChargeDawn(worn,boots,()=>3).left,4);
+ const broken=structuredClone(raw);
+ broken["2024"].mi.find(x=>x.n==="Winged Boots"&&!x.src).d="4 charges";
+ assert.throws(()=>addSrdWearableChargeContracts(broken),/wearable charge source mismatch/);
 });
