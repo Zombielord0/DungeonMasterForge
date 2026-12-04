@@ -73,6 +73,17 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   check("9.8 two Rings of Protection count once: 17 + ring 1 + cloak 1 = 19", (await ac()) === 19, String(await ac()));
   const conSave = await p.evaluate(() => gestaltStats(rosterCur()).saves.find(s => s.a === "con"));
   check("…and saves get +1 from each item once (+2), with the sources shown", conSave.v === 2 + 3 + 2 && conSave.src.filter(x => /Protection \+1/.test(x)).length === 2, JSON.stringify(conSave));
+  await toggle("Ring of Protection", "attuned", false);
+  await addItem("Luck Blade"); await toggle("Luck Blade", "eq", true); await toggle("Luck Blade", "attuned", true);
+  let luckSave = await p.evaluate(() => gestaltStats(rosterCur()).saves.find(s => s.a === "con"));
+  check("Luck Blade saving throw bonus applies in Gestalt when equipped and attuned", luckSave.v === 2 + 3 + 3 && luckSave.src.some(x => /Luck Blade/.test(x)), JSON.stringify(luckSave));
+  await toggle("Luck Blade", "eq", false);
+  luckSave = await p.evaluate(() => gestaltStats(rosterCur()).saves.find(s => s.a === "con"));
+  check("Luck Blade saving throw bonus leaves Gestalt totals when unequipped", luckSave.v === 2 + 3 + 2 && !luckSave.src.some(x => /Luck Blade/.test(x)), JSON.stringify(luckSave));
+  await toggle("Luck Blade", "eq", true); await toggle("Luck Blade", "attuned", false);
+  luckSave = await p.evaluate(() => gestaltStats(rosterCur()).saves.find(s => s.a === "con"));
+  check("Luck Blade saving throw bonus leaves Gestalt totals when unattuned", luckSave.v === 2 + 3 + 2 && !luckSave.src.some(x => /Luck Blade/.test(x)), JSON.stringify(luckSave));
+  await toggle("Luck Blade", "attuned", true);
   await p.click(`#rosterMain [data-gbinv="attuned"][data-iid="${await idOf("Amulet of Health")}"]`); await p.waitForTimeout(80);
   check("9.6 Balanced attunes to 3: a 4th is refused", /Attunement limit reached: 3/.test(await lastToast()) && !(await p.evaluate(() => rosterCur().inv.find(i => i.n === "Amulet of Health").attuned)) && /3 \/ 3/.test(await txt("[data-gbattune]")));
   check("9.14 carrying capacity: STR 15 × 15 = 225 lb", /of 225 lb/.test(await txt("[data-gbload]")), await txt("[data-gbload]"));

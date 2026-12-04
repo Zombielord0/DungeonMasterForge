@@ -309,9 +309,16 @@ function protItems(c, armored) {
       out.push({ i, custom: true, ac: active ? armorBonus : 0, save: active ? saveBonus : 0, why: active ? "" : "attune to use" });
       return;
     }
-    const t = i.n.toLowerCase(), P = PROT_ITEMS.find(([k]) => t.includes(k)); if (!P) return;
-    const [, ac, save, noArmor] = P, needs = /ioun|ring|cloak|bracers/.test(t) && !i.attuned;
-    out.push({ i, ac: needs || (noArmor && armored) ? 0 : ac, save: needs ? 0 : save, why: needs ? "attune to use" : noArmor && armored ? "only without armor or shield" : "" });
+    const t = i.n.toLowerCase(), P = PROT_ITEMS.find(([k]) => t.includes(k));
+    if(P){
+      const [, ac, save, noArmor] = P, needs = /ioun|ring|cloak|bracers/.test(t) && !i.attuned;
+      out.push({ i, ac: needs || (noArmor && armored) ? 0 : ac, save: needs ? 0 : save, why: needs ? "attune to use" : noArmor && armored ? "only without armor or shield" : "" });
+      return;
+    }
+    const match=String(ref?.d||"").match(/\+([1-3])\s+bonus to (?:(?:saving throws|saves)\b|(?:Armor Class|AC),\s*(?:saving throws|saves)\b)/i);
+    if(!match)return;
+    const active=inventoryEffectActive(i,ref);
+    out.push({i,ac:0,save:active?+match[1]:0,why:active?"":"equip and attune to use"});
   });
   return out;
 }

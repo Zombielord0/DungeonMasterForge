@@ -164,6 +164,11 @@ const server = http.createServer((req, res) => {
       add("Reactive shroud", { d: "As a reaction, you gain a +3 bonus to AC until your next turn." });
       result.push([pcAC(c).ac - base, itemSaveBonus(c)]);
       c.inv = [];
+      const luckBlade=IT.data[ed].find(x=>x.n==="Luck Blade"&&!x.src),sword={n:luckBlade.n,ref:luckBlade.id,qty:1,eq:true,att:true,attuned:true};
+      c.inv=[sword];result.push([inventoryEnhancement(sword,luckBlade,"weapon"),itemSaveBonus(c)]);
+      sword.eq=false;result.push(itemSaveBonus(c));
+      sword.eq=true;sword.attuned=false;result.push(itemSaveBonus(c));
+      sword.attuned=true;
       add("Woven Mail", { cat: "Armor", type: "Armor (Hide Armor)", combat: { baseAC: "13 + Dex modifier (max 2)", armorBonus: 1 } });
       result.push([pcAC(c).ac, pcAC(c).bodyKind]);
       add("Amber Staff", { cat: "Staff", d: "This staff cannot be wielded as a weapon." });
@@ -173,8 +178,8 @@ const server = http.createServer((req, res) => {
     }
     return result;
   });
-  assert.deepEqual(mechanics, [[2, 2], [2, 2], [16, "medium"], null, "Quarterstaff", [2, 2], [2, 2], [16, "medium"], null, "Quarterstaff"]);
-  console.log("PASS item armor, saving throws, staff exceptions and temporary rules in both editions");
+  assert.deepEqual(mechanics, [[2, 2], [2, 2], [1, 1], 0, 0, [16, "medium"], null, "Quarterstaff", [2, 2], [2, 2], [1, 1], 0, 0, [16, "medium"], null, "Quarterstaff"]);
+  console.log("PASS item armor, saving throws, equipped magic bonuses, staff exceptions and temporary rules in both editions");
 
   // Legacy homebrew cards need not use the builder's canonical stat wording.
   const legacyArmor = await p.evaluate(() => {

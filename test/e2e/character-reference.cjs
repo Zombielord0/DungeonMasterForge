@@ -327,11 +327,15 @@ const { chromium } = require("playwright");
     assert.equal(spentWish.qty,1);
     assert.match(spentWish.n,/nonmagical/);
     await dialog.getByRole("button",{name:"Close"}).click();
-    await page.evaluate(() => {
-      const c=rosterCur(),sword=IT.data[edOf(c)].find(x=>x.n==="Luck Blade"&&!x.src);
+    const luckModifiers=await page.evaluate(() => {
+      const c=rosterCur(),before=itemSaveBonus(c),sword=IT.data[edOf(c)].find(x=>x.n==="Luck Blade"&&!x.src);
       c.inv.push({id:"test-luck-blade",ref:sword.id,n:sword.n,qty:1,eq:true,attuned:true});
-      renderRosterMain();
+      const item=c.inv.find(i=>i.id==="test-luck-blade"),active=itemSaveBonus(c)-before;
+      item.eq=false;const unequipped=itemSaveBonus(c)-before;
+      item.eq=true;item.attuned=false;const unattuned=itemSaveBonus(c)-before;
+      item.attuned=true;renderRosterMain();return {active,unequipped,unattuned};
     });
+    assert.deepEqual(luckModifiers,{active:1,unequipped:0,unattuned:0});
     await page.locator('#sec-gear [data-item-details="test-luck-blade"]').click();
     await dialog.locator("[data-item-charge-start]").fill("2");
     await dialog.locator("[data-item-init]").click();
