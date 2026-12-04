@@ -35,11 +35,11 @@ const REVISED_ARTIFICER_SPELLS = new Set([
   "thunderclap", "true strike",
   "cure wounds", "detect magic", "expeditious retreat", "faerie fire", "feather fall", "grease", "identify",
   "alarm", "disguise self", "false life", "jump", "longstrider", "purify food and drink", "sanctuary",
-  "aid", "alter self", "arcane lock", "arcane vigor", "blur", "darkvision", "enhance ability", "enlarge/reduce",
+  "aid", "alter self", "arcane lock", "arcane vigor", "blur", "continual flame", "darkvision", "dragon's breath", "enhance ability", "enlarge/reduce",
   "heat metal", "invisibility", "lesser restoration", "levitate", "magic mouth", "magic weapon", "protection from poison",
-  "rope trick", "see invisibility", "spider climb", "web", "blink", "dispel magic", "fly", "glyph of warding",
-  "haste", "protection from energy", "revivify", "water breathing", "water walk", "arcane eye", "fabricate",
-  "freedom of movement", "stone shape", "stoneskin", "summon construct", "animate objects", "arcane hand",
+  "rope trick", "see invisibility", "spider climb", "web", "blink", "create food and water", "dispel magic", "fly", "glyph of warding",
+  "haste", "protection from energy", "revivify", "water breathing", "water walk", "arcane eye", "fabricate", "faithful hound",
+  "freedom of movement", "private sanctum", "resilient sphere", "secret chest", "stone shape", "stoneskin", "summon construct", "animate objects", "arcane hand",
   "creation", "greater restoration", "wall of stone"
 ]);
 function spPrep(s, ed, i) {

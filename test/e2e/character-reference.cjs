@@ -1008,6 +1008,24 @@ const { chromium } = require("playwright");
     assert.equal(cantripsRestored.revised.length, 10, JSON.stringify(cantripsRestored));
     assert.ok(cantripsRestored.legacyStillOffersSharedCantrip && cantripsRestored.revisedCantripsDoNotLeak, JSON.stringify(cantripsRestored));
     console.log("PASS revised Artificer cantrips in the actual level-1 spell picker pool");
+    const artificerSpellTiers = await page.evaluate(() => {
+      const expected = [
+        [5, 2, ["Continual Flame", "Dragon's Breath"]],
+        [9, 3, ["Create Food and Water"]],
+        [13, 4, ["Faithful Hound", "Private Sanctum", "Resilient Sphere", "Secret Chest"]],
+      ];
+      const pool = (ed, level) => pcSpellPool(pcEnsure(generateCharacter({
+        ed, cls: "Artificer", level, race: "Human", bg: "Sage", subclass: "none", seed: "ARTIFICER-SPELL-TIERS"
+      })), ed);
+      return expected.map(([classLevel, spellLevel, names]) => {
+        const prior = pool("2024", classLevel - 1), current = pool("2024", classLevel);
+        const missing = names.filter(name => !current.some(s => s.n === name && s.l === spellLevel && !s.referenceOnly));
+        const early = names.filter(name => prior.some(s => s.n === name));
+        return { classLevel, missing, early };
+      });
+    });
+    assert.deepEqual(artificerSpellTiers, [5, 9, 13].map(classLevel => ({ classLevel, missing: [], early: [] })));
+    console.log("PASS revised Artificer tier 2–4 spells unlock at the correct Artificer levels");
     const wowReferences=await page.evaluate(()=>{
       const print=(cls,lv,n)=>progressionRows("2024","class",cls)[lv-1].find(([label])=>label===n)?.[1]||"";
       const sample=[

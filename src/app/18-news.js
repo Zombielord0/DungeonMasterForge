@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-12-04-revised-artificer-spell-choices", date: "2026-12-04", title: "More revised Artificer spell choices", go: "roster", items: [
+    "The revised Artificer can now pick the missing cantrips and prepare additional spells from the class list, including Dragon's Breath, Create Food and Water, and Secret Chest, when their spell level unlocks."
+  ] },
   { id: "2026-12-04-adjustable-sheet-sections", date: "2026-12-04", title: "Adjust character sheet sections", go: "roster", items: [
     "Set Abilities, Magic Items, Features and other text sections to Auto, Half or Full width on larger screens. Descriptions wrap and sections grow as needed, including in phone Table View."
   ] },

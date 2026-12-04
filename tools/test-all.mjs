@@ -2,6 +2,7 @@
 // Works on Windows, macOS and Linux (no bash needed).
 //   npm run test:all                 every check, three at a time
 //   npm run test:all -- --serial     one at a time (slower, steadier on a slow computer)
+//   npm run test:all -- --shard=1/2  first of two disjoint CI shards
 //   npm run test:all -- map tv       only the checks whose names contain "map" or "tv"
 // A check that fails is run once more on its own, because the TV picture checks are sometimes slow
 // in a headless browser. A check that only passes the second time is listed as "passed on retry".
@@ -11,9 +12,61 @@ import { readFileSync } from "node:fs";
 const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 const args = process.argv.slice(2);
 const serial = args.includes("--serial");
+const shardArgs = args.filter(a => a.startsWith("--shard"));
+const listOnly = args.includes("--list");
 const only = args.filter(a => !a.startsWith("--"));
+if (args.some(a => a.startsWith("--") && !["--serial", "--list"].includes(a) && !/^--shard=[12]\/2$/.test(a))
+    || shardArgs.length > 1 || (shardArgs.length && only.length)) {
+  console.error("Use --shard=1/2 or --shard=2/2 without a name filter.");
+  process.exit(2);
+}
 let names = ["test", ...Object.keys(pkg.scripts).filter(n => n.startsWith("test:") && n !== "test:all")];
 if (only.length) names = names.filter(n => only.some(o => n.includes(o)));
+if (shardArgs.length) {
+  // Longest suites first, balanced across runners from a completed single-runner baseline.
+  // New checks use the default estimate and are included automatically.
+  const weights = {
+    "test": 39,
+    "test:atlas": 35,
+    "test:cast": 23,
+    "test:character-reference": 67,
+    "test:chat": 54,
+    "test:extras": 25,
+    "test:fight": 29,
+    "test:gestalt-campaign": 54,
+    "test:gestalt-data": 46,
+    "test:gestalt-foundation": 29,
+    "test:gestalt-gear": 23,
+    "test:gestalt-matrix": 22,
+    "test:gestalt-turn": 29,
+    "test:layout": 102,
+    "test:map3d": 106,
+    "test:polish": 21,
+    "test:pulse": 156,
+    "test:qabrowser": 20,
+    "test:share": 72,
+    "test:sidebar": 126,
+    "test:sync": 51,
+    "test:world": 38,
+  };
+  const longestFirst = [...names].sort((a, b) => (weights[b] ?? 10) - (weights[a] ?? 10)
+    || (a < b ? -1 : a > b ? 1 : 0));
+  const groups = [[], []], totals = [0, 0];
+  for (const name of longestFirst) {
+    const index = totals[0] <= totals[1] ? 0 : 1;
+    groups[index].push(name);
+    totals[index] += weights[name] ?? 10;
+  }
+  names = groups[Number(shardArgs[0][8]) - 1];
+}
+if (!names?.length) {
+  console.error("No checks selected.");
+  process.exit(2);
+}
+if (listOnly) {
+  console.log(names.join("\n"));
+  process.exit(0);
+}
 
 function run(name) {
   return new Promise(resolve => {
