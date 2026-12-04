@@ -9659,7 +9659,7 @@
     "ed": "2024",
     "book": true,
     "src": "hof",
-    "desc": "When unarmored, calculate your Armor Class using Dexterity and Charisma.",
+    "desc": "These Paladins seek to embody the nobility of genies, defending others with the endurance of earth, moving with air's grace, wielding fire's resolve, and exercising water's patience. Their quests often lead to the Elemental Planes.",
     "features": [
       {
         "l": 3,
@@ -9669,17 +9669,17 @@
       {
         "l": 3,
         "n": "Djinni's Escape",
-        "d": "Elemental Smite option: teleport to visible unoccupied space within 30 feet; resist B/P/S and gain immunity to Grappled, Prone, Restrained through your next turn."
+        "d": "Teleport to a visible, unoccupied space within 30 feet. Until the end of your next turn, your semi-incorporeal form resists Bludgeoning, Piercing, and Slashing damage and is immune to the Grappled, Prone, and Restrained conditions."
       },
       {
         "l": 3,
         "n": "Efreeti's Fury",
-        "d": "Elemental Smite option: smite target and another visible creature within 30 feet each take 2d4 Fire."
+        "d": "The creature hit by Divine Smite takes an extra 2d4 Fire damage. Another creature you can see within 30 feet of you also takes 2d4 Fire damage."
       },
       {
         "l": 3,
         "n": "Elemental Smite",
-        "d": "Immediately after casting Divine Smite, spend Channel Divinity for one option: Dao's Crush, Djinni's Escape, Efreeti's Fury or Marid's Surge."
+        "d": "Immediately after casting Divine Smite, you can spend one Channel Divinity use for exactly one option: Dao's Crush, Djinni's Escape, Efreeti's Fury, or Marid's Surge."
       },
       {
         "l": 3,
@@ -9694,7 +9694,7 @@
       {
         "l": 3,
         "n": "Marid's Surge",
-        "d": "Elemental Smite option: smite target and chosen creatures in 10-foot emanation make STR save vs spell DC or are pushed straight away 15 feet and knocked Prone."
+        "d": "The Divine Smite target and each creature you choose in a 10-foot Emanation from you make a Strength save against your spell save DC. A creature that fails is pushed 15 feet straight away from you and falls Prone."
       },
       {
         "l": 7,
@@ -9729,17 +9729,17 @@
     "ed": "2024",
     "book": true,
     "src": "hof",
-    "desc": "Harness winter magic and overcome cold resistance with your attacks and spells.",
+    "desc": "Winter Walkers master the chill of blizzards and mountain passes. They pursue enemies through whiteouts, turn frost into protection, and can become a snowy apparition to trap marked prey.",
     "features": [
       {
         "l": 3,
         "n": "Frigid Explorer",
-        "d": "Harness winter magic and overcome cold resistance with your attacks and spells."
+        "d": "Your weapon attacks, Ranger spells, and Ranger features ignore Cold Resistance, but not Immunity. You gain Cold Resistance yourself. When a weapon attack hits, you may add 1d4 Cold damage, increasing to 1d6 at Ranger level 11. Each target can take this extra damage once per turn; multiple targets can each take it."
       },
       {
         "l": 3,
         "n": "Hunter's Rime",
-        "d": "Gain resilience and hinder a quarry marked by your magic."
+        "d": "Casting Hunter's Mark gives you 1d10 + your Ranger level in Temporary Hit Points. A creature marked by your spell cannot take the Disengage action while marked."
       },
       {
         "l": 3,
@@ -9749,17 +9749,17 @@
       {
         "l": 7,
         "n": "Fortifying Soul",
-        "d": "Help allies recover and steel them against fear."
+        "d": "Take a Magic action and choose visible creatures up to your Wisdom modifier (minimum one). Each regains 1d10 + your Ranger level Hit Points and has Advantage on saves against gaining or keeping the Frightened condition for 1 hour. Use once per Long Rest."
       },
       {
         "l": 11,
         "n": "Chilling Retribution",
-        "d": "Answer a foe with a freezing reprisal that can stop it in its tracks."
+        "d": "When hit by an attack roll, you may react to require its attacker to make a Wisdom save against your spell save DC. On a failure it is Stunned through the end of your next turn; its Speed is 0 while Stunned by this effect. Use up to your Wisdom modifier times (minimum one), recovering all uses on a Long Rest."
       },
       {
         "l": 15,
         "n": "Frozen Haunt",
-        "d": "Take on a ghostly snow form and punish nearby enemies with a blizzard."
+        "d": "On casting Hunter's Mark, optionally become a snow spirit until that spell ends. Use once per Long Rest, or restore it by spending a level 4 or higher spell slot without an action. You become immune to Cold damage and to being Grappled, Prone, or Restrained. On entering the form and at the start of each of your turns, deal 2d4 Cold damage to chosen creatures in a 15-foot Emanation. Treat creatures' spaces and solid objects as Difficult Terrain when moving through them. Ending your turn inside one deals 1d10 Force damage to you; if the form ends there, it moves you to the nearest unoccupied space."
       }
     ],
     "page": 21,
@@ -9823,7 +9823,7 @@
     "ed": "2024",
     "book": true,
     "src": "hof",
-    "desc": "Use radiant magic that can protect allies and harm enemies.",
+    "desc": "A Spellfire Sorcerer draws straight on the Weave, shaping raw magic into brilliant protection or searing blasts. With practice they can recover spell power by countering magic and take flight within a crown of spellfire.",
     "features": [
       {
         "l": 3,
@@ -9843,7 +9843,7 @@
       {
         "l": 3,
         "n": "Spellfire Spells",
-        "d": "Use radiant magic that can protect allies and harm enemies."
+        "d": "These spells stay prepared from the indicated Sorcerer level. Level 3: Cure Wounds, Guiding Bolt, Lesser Restoration, Scorching Ray. Level 5: Aura of Vitality, Dispel Magic. Level 7: Fire Shield, Wall of Fire. Level 9: Greater Restoration, Flame Strike."
       },
       {
         "l": 6,
@@ -9853,7 +9853,7 @@
       {
         "l": 14,
         "n": "Honed Spellfire",
-        "d": "Bolstering Flames additionally grants temporary HP equal to Sorcerer level. Radiant Fire's damage die becomes 1d8."
+        "d": "Add your Sorcerer level to the Temporary Hit Points granted by Bolstering Flames, and increase Radiant Fire to 1d8 damage."
       },
       {
         "l": 18,
@@ -10301,40 +10301,41 @@
     "ed": "2024",
     "book": true,
     "src": "au",
-    "desc": "Learn Sorcerer cantrips and a selection of leveled spells.",
+    "desc": "Train as a martial artist whose movements channel Sorcerer spells. At higher levels you can trade spell slots for Focus Points, turn Focus Points back into a spent slot, and weave spells into your strikes.",
     "features": [
       {
         "l": 3,
         "n": "Spellcasting",
-        "d": "Learn Sorcerer cantrips and a selection of leveled spells."
+        "d": "Cantrips. Choose two Sorcerer cantrips; Blade Ward and Thunderclap are suggested. Choose one more at Monk level 10. Each time you gain a Monk level, you may swap one cantrip from this feature for another Sorcerer cantrip.\n\nPrepared spells. Start with three level 1 Sorcerer spells; Jump, Magic Missile, and Shield are suggested. Add eligible Sorcerer spells when the published progression increases your prepared-spell total. At Monk level 7, for example, you can prepare five spells in any combination of levels 1 and 2. When gaining a Monk level, you can also swap one prepared spell for a Sorcerer spell of a level for which you have slots.\n\nSlots, ability and focus. Recover your spent slots on a Long Rest. Wisdom is your spellcasting ability for these Sorcerer spells, and you may use an Arcane Focus for them. For multiclass spell slots, count one-third of your Monk levels (round down) if you have Spellcasting from multiple classes.\n\nReference limit: The original Spellcasting table supplies the full counts and slot progression and is not reproduced here."
       },
       {
         "l": 6,
         "n": "Mystic Fighting Style",
-        "d": "During your Attack action on your turn, replace one Unarmed Strike with one Sorcerer cantrip with Action casting time."
+        "d": "When you take the Attack action on your turn, you may replace one Unarmed Strike with one of your Sorcerer cantrips that normally takes an action to cast."
       },
       {
         "l": 6,
         "n": "Mystic Focus",
-        "d": "Expend a spell slot without action to recover expended Focus Points equal to its level. When completing Short Rest or using Uncanny Metabolism, recover one expended slot by paying Focus Points: level 1 costs 2 (Monk 6+), level 2 costs 3 (Monk 7+), level 3 costs 5 (Monk 13+), level 4 costs 6 (Monk 19+). No slots above 4."
+        "d": "With no action required, spend a spell slot to regain a number of expended Focus Points equal to the slot's level. After finishing a Short Rest or using Uncanny Metabolism, you may instead spend unused Focus Points to recover one expended slot. You cannot recover a slot above level 4 this way.\n\nFocus Point costs and minimum Monk levels:\n• Slot level 1: 2 Focus Points (Monk 6+)\n• Slot level 2: 3 Focus Points (Monk 7+)\n• Slot level 3: 5 Focus Points (Monk 13+)\n• Slot level 4: 6 Focus Points (Monk 19+)"
       },
       {
         "l": 11,
         "n": "Focused Strike",
-        "d": "Whenever you use Stunning Strike, regardless of save outcome, target has disadvantage on saves against your spells until your next turn starts."
+        "d": "When you use Stunning Strike, its target makes saving throws against your spells with Disadvantage until your next turn begins, whether the target passed or failed the Stunning Strike save."
       },
       {
         "l": 17,
         "n": "Improved Mystic Fighting Style",
-        "d": "When using Flurry of Blows, replace two Unarmed Strikes with casting one of your level 1 or 2 Sorcerer spells whose casting time is an Action; cast within the same Bonus Action."
+        "d": "When you use Flurry of Blows, you may replace two of its Unarmed Strikes with one of your level 1 or 2 Sorcerer spells that normally takes an action to cast. Cast it inside the same Bonus Action as Flurry of Blows."
       }
     ],
     "page": 11,
     "featureSourceReview": {
-      "status": "drive_transcription_mechanics_reviewed",
-      "reference": "Arcana Unleashed.md",
+      "status": "published_source_text_partial",
+      "reference": "Arcana Unleashed, chapter 1, pp. 11–12",
       "primaryVerified": false,
-      "runtimeVerified": false
+      "runtimeVerified": false,
+      "note": "Published feature prose and the Recovering Spell Slots table reviewed. The supplied source omits the main Spellcasting table (prepared-spell progression and slots); no substitute progression or runtime certification."
     }
   },
   {
@@ -11469,50 +11470,51 @@
     "ed": "2024",
     "book": true,
     "src": "rthw",
-    "desc": "Assemble an undead ally that hinders opportunity attacks, absorbs lightning, and bursts on death.",
+    "desc": "A Reanimator builds an undead companion from recovered remains, modifies it for different roles, and eventually learns to exchange its remaining life for their own. The companion can interfere with Opportunity Attacks, absorb Lightning damage, and harm nearby creatures in a Death Burst when it dies.",
     "features": [
       {
         "l": 3,
         "n": "Reanimated Companion",
-        "d": "Assemble an undead ally that hinders opportunity attacks, absorbs lightning, and bursts on death."
+        "d": "With Tinker's Tools or other Artisan's Tools you are proficient with, take a Magic action to create a companion in an unoccupied space within 5 feet. Choose its appearance without changing its statistics. It is Friendly to you and your allies and follows your commands. It remains until you finish a Long Rest, or harmlessly collapses if you use a Magic action to dismiss it. If you die, it dies at 0 Hit Points and triggers Death Burst.\n\nYou can have only one companion at a time. To create a replacement before finishing a Long Rest, spend a spell slot; you cannot do so while your companion is still present.\n\nIn combat it acts during your turn and handles its own movement and Reaction. It Dodges unless you command a different action with your Bonus Action. If you are Incapacitated, it chooses its own actions without the Dodge limit.\n\nReference limit: The published Reanimated Companion stat block supplies its statistics and action details and is not reproduced here."
       },
       {
         "l": 3,
         "n": "Reanimator Spells",
-        "d": "Always prepared: Artificer 3 False Life, Spare the Dying, Witch Bolt; 5 Blindness/Deafness, Enhance Ability; 9 Animate Dead, Lightning Bolt; 13 Blight, Death Ward; 17 Antilife Shell, Raise Dead."
+        "d": "Each listed spell is always prepared from the corresponding Artificer level onward.\n\n• Level 3: False Life, Spare the Dying, Witch Bolt\n• Level 5: Blindness/Deafness, Enhance Ability\n• Level 9: Animate Dead, Lightning Bolt\n• Level 13: Blight, Death Ward\n• Level 17: Antilife Shell, Raise Dead"
       },
       {
         "l": 3,
         "n": "Reanimator's Skill Set",
-        "d": "When casting Spare the Dying, optionally heal target for Artificer level and chosen creatures in 10-foot emanation around target DEX save vs spell DC for 2d4 Lightning (3d4 at 11, 4d4 at 17), half on success. INT modifier uses per Long Rest. Gain Alchemist's Supplies proficiency or another chosen Artisan's Tools proficiency if already known."
+        "d": "Jolt to Life. You may modify Spare the Dying as you cast it. The target recovers Hit Points equal to your Artificer level. Each creature you choose in a 10-foot Emanation from the target makes a Dexterity save against your spell save DC, taking 2d4 Lightning damage on a failure or half on a success. The damage grows to 3d4 at Artificer level 11 and 4d4 at level 17. You can modify the spell a number of times equal to your Intelligence modifier and recover all uses on a Long Rest.\n\nReanimator's Tools. Gain proficiency with Alchemist's Supplies. If you already have that proficiency, choose another type of Artisan's Tools instead."
       },
       {
         "l": 5,
         "n": "Strange Modifications",
-        "d": "Modify your companion for ferocity or to serve as a magical conduit."
+        "d": "Each time you create a companion, choose one modification.\n\nArcane Conduit. You can cast from the companion's space while relying on your own senses. Once per turn, if your companion is within 120 feet and you deal damage with an Artificer Evocation or Necromancy spell you cast, add your Intelligence modifier to one damage roll for that spell.\n\nFerocity. Your companion's Dreadful Swipe uses a d6 for its damage die."
       },
       {
         "l": 9,
         "n": "Improved Reanimation",
-        "d": "Increase the power of your companion’s death burst and unlock additional modifications."
+        "d": "Your companion’s Death Burst deals 4d4 damage. Necrotic damage your companion deals ignores Resistance."
       },
       {
         "l": 9,
         "n": "Macabre Modifications",
-        "d": "Create companion with two Strange Modification options; additional options: Bloated (Large; Swipe pushes Large or smaller hit targets up to 10 ft; add INT to Death Burst damage); Gaunt (Speed/climb 45 ft, ceiling climb without check; chosen creatures starting within 10 ft WIS save vs spell DC or Frightened until their next turn starts); Moist (swim at Speed, pass 1-inch gaps without extra movement, attackers within 10 ft that hit it take INT Acid)."
+        "d": "At creation your companion now gains two Strange Modifications rather than one. Add these choices to the list:\n\nBloated. The companion is Large. When Dreadful Swipe hits a Large or smaller creature, push it up to 10 feet away from the companion. You can add your Intelligence modifier to Death Burst damage.\n\nGaunt. Its Speed is 45 feet and it gains a Climb Speed equal to its Speed. It can climb difficult surfaces and ceilings without an ability check. A creature you choose that starts its turn within the companion's 10-foot Emanation must pass a Wisdom save against your spell save DC or be Frightened until the start of its next turn.\n\nMoist. It gains a Swim Speed equal to its Speed, and can fit through a 1-inch space without extra movement. When a creature within 10 feet hits the companion with an attack roll, the attacker takes Acid damage equal to your Intelligence modifier."
       },
       {
         "l": 15,
         "n": "Refined Reanimation",
-        "d": "Cast Raise Dead without slot or materials using proficient Artisan's Tools focus, once per Long Rest. Reaction when you or companion takes damage to heal yourself by its current HP, then reduce companion to 0 HP, killing it and triggering Death Burst. Created companions choose three Strange Modifications."
+        "d": "Facilitated Revival. Cast Raise Dead without a spell slot or Material components once per Long Rest. Use Tinker's Tools or another type of Artisan's Tools you are proficient with as your Spellcasting Focus.\n\nLife Transfer. When you or your companion takes damage, you may use your Reaction to regain Hit Points equal to the companion's current Hit Points. It then drops to 0 Hit Points, dies, and triggers Death Burst.\n\nSuperior Modifications. At creation the companion now gains three Strange Modifications."
       }
     ],
     "page": 15,
     "featureSourceReview": {
-      "status": "drive_transcription_mechanics_reviewed",
-      "reference": "Ravenloft_ The Horrors Within.md",
+      "status": "published_source_text_partial",
+      "reference": "Ravenloft: The Horrors Within, chapter 1, pp. 15–17",
       "primaryVerified": false,
-      "runtimeVerified": false
+      "runtimeVerified": false,
+      "note": "Published subclass feature prose reviewed. The supplied source omits the Reanimated Companion stat block; this does not verify the companion’s statistics or runtime."
     }
   },
   {
@@ -17204,7 +17206,7 @@
     "ed": "2024",
     "book": true,
     "src": "wow",
-    "desc": "Beast Master, a Hunter specialization.",
+    "desc": "This setting variant keeps the 2024 Ranger's Beast Master progression. Choose a Hunter Pets family on summoning the Primal Companion; its family supplies the Land, Sea, or Sky stat block and a Cunning, Ferocity, or Tenacity specialization. On gaining Primal Companion and after a Long Rest, you may spend one Weapon Mastery selection on the family to apply its mastery to Beast's Strike. For an Azeroth Beast Master, Pet Specialization replaces the Hunter's Roving at level 6. While the beast is within 60 feet, Cunning increases the Hunter's Speed and all the beast's speeds by 10 feet; Ferocity heals both for your Wisdom modifier when a Bloodied companion hits with Beast's Strike; Tenacity adds 6 maximum Hit Points to the Hunter, another 1 each time you gain a Ranger level, and the Ranger level to the companion's maximum. The companion can use its action to cast the specialization's spell without components once per your Long Rest, affecting itself and you if in range: Freedom of Movement (Cunning), Haste (Ferocity), or Stoneskin (Tenacity). \n\nPet families by companion stat block (family: specialization, mastery).\nLand (33): Basilisk: Cunning, Slow; Bear: Tenacity, Push; Beetle: Tenacity, Sap; Boar: Cunning, Sap; Camel: Cunning, Push; Cat: Ferocity, Graze; Courser (horses): Ferocity, Graze; Crab: Tenacity, Slow; Crocolisk: Ferocity, Slow; Direhorn (triceratops) [unusual]: Tenacity, Cleave; Fox: Cunning, Graze; Gorilla: Ferocity, Push; Gruffhorn (goats): Cunning, Push; Hopper (frogs, toads): Tenacity, Graze; Hound: Cunning, Slow; Hydra: Tenacity, Cleave; Hyena: Cunning, Cleave; Lizard: Tenacity, Cleave; Mammoth: Tenacity, Slow; Mechanized animal [unusual]: Cunning, Sap; Monkey: Cunning, Graze; Oxen: Tenacity, Push; Raptor (allosaurus): Cunning, Cleave; Riverbeast (hippo): Tenacity, Cleave; Rodent: Cunning, Cleave; Scalehide (ankylosaurus): Ferocity, Sap; Scorpid: Ferocity, Cleave; Spider: Ferocity, Slow; Stag: Tenacity, Vex; Tallstrider (flightless bird): Ferocity, Slow; Turtle: Tenacity, Sap; Waterfowl: Tenacity, Vex; Wolf: Ferocity, Slow.\nSky (9): Bat: Ferocity, Vex; Bird of Prey: Cunning, Slow; Blood Beast (stirge) [unusual]: Tenacity, Slow; Carrion Bird: Ferocity, Cleave; Dragonhawk: Tenacity, Graze; Feathermane (gryphon) [unusual]: Tenacity, Graze; Moth: Cunning, Vex; Ray: Ferocity, Vex; Wasp: Ferocity, Cleave.\nSea (4): Dolphin: Tenacity, Vex; Frenzy (piranha-like fish): Ferocity, Cleave; Shark: Cunning, Graze; Threshadon (plesiosaur) [unusual]: Tenacity, Sap.\nLand or Sea (1): Serpent: Cunning, Graze.\nAn unusual family requires a special taming ability, typically learned from a magical tome. These choices are reference-only; the app does not apply the setting-specific pet rules.",
     "features": [],
     "baseSubclass": "Beast Master",
     "featureSourceReview": {
@@ -17212,7 +17214,7 @@
       "reference": "World of Warcraft conversion, Hunter chapter",
       "primaryVerified": false,
       "runtimeVerified": false,
-      "note": "Matched the conversion's Beast Master specialization to the inherited Beast Master progression. Per-feature differences, runtime, and rights review are pending."
+      "note": "Matched the inherited Beast Master progression and compared the setting-specific Pet Families reference against all 47 released assignments. The app does not implement these family or mastery choices."
     }
   },
   {
@@ -17223,7 +17225,7 @@
     "ed": "2024",
     "book": true,
     "src": "wow",
-    "desc": "Hunter, a Hunter specialization.",
+    "desc": "Marksmanship uses the existing 2024 Ranger Hunter subclass. Its ranged-weapon choices and Warcraft spell suggestions are recommendations, not new subclass features or automatically prepared spells. The Hunter's Prey and Defensive Tactics choices can still be changed after a Short or Long Rest.",
     "features": [],
     "baseSubclass": "Hunter",
     "featureSourceReview": {
@@ -17351,7 +17353,7 @@
     "ed": "2024",
     "book": true,
     "src": "wow",
-    "desc": "Evoker, a Mage specialization.",
+    "desc": "Fire Mage uses the 2024 Wizard Evoker subclass, including Sculpt Spells and Overchannel. The Warcraft spell list in the Fire specialization is build guidance, not a replacement for Evoker features. The Mage's Kirin Tor Renown change belongs to choosing Wizard, not to choosing this subclass.",
     "features": [],
     "baseSubclass": "Evoker",
     "featureSourceReview": {
@@ -17532,7 +17534,7 @@
     "ed": "2024",
     "book": true,
     "src": "wow",
-    "desc": "Life Domain, a Priest specialization.",
+    "desc": "Holy Priest uses the existing 2024 Cleric Life Domain. The 1st-level Thaumaturge choice and Warcraft spell suggestions guide the build; they do not replace Life Domain's spells or change its Channel Divinity.",
     "features": [],
     "baseSubclass": "Life Domain",
     "featureSourceReview": {
@@ -17594,7 +17596,7 @@
     "ed": "2024",
     "book": true,
     "src": "wow",
-    "desc": "War Domain, a Priest specialization.",
+    "desc": "Existing compatibility link to the 2024 Cleric War Domain. The Warcraft book recommends this Cleric subclass as an alternative way to build a holy Paladin; it is not a separate Priest specialization. The normal War Domain rules apply to the linked reference.",
     "features": [],
     "baseSubclass": "War Domain",
     "featureSourceReview": {
@@ -17749,7 +17751,7 @@
     "ed": "2024",
     "book": true,
     "src": "wow",
-    "desc": "Path of the Berserker, a Shaman specialization.",
+    "desc": "Existing compatibility link to the 2024 Barbarian Path of the Berserker. Warcraft recommends it as a Barbarian alternative for the fury Warrior, not as a separate Shaman specialization. The normal Berserker subclass rules apply to the linked reference.",
     "features": [],
     "baseSubclass": "Path of the Berserker",
     "featureSourceReview": {
@@ -17844,7 +17846,7 @@
     "ed": "2024",
     "book": true,
     "src": "wow",
-    "desc": "Path of the World Tree, a Shaman specialization.",
+    "desc": "Restoration uses the existing 2024 Barbarian Path of the World Tree. The Warcraft Totems feature replaces the Shaman's Primal Knowledge at level 3; it is a base-class change, not a replacement for a World Tree subclass feature.",
     "features": [],
     "baseSubclass": "Path of the World Tree",
     "featureSourceReview": {
@@ -17983,7 +17985,7 @@
     "ed": "2024",
     "book": true,
     "src": "wow",
-    "desc": "Battle Master, a Warrior specialization.",
+    "desc": "Arms and Protection use the existing 2024 Fighter Battle Master subclass. The setting adds five optional maneuvers, each costing one Superiority Die. Battle Shout (bonus action): allies within 30 feet who can hear you add the die to the next melee hit's damage before your next turn starts. Demoralizing Shout (bonus action): enemies within 30 feet who can hear you subtract the die from the damage of their next melee hit against someone other than you before your next turn ends. Heroic Leap (bonus action): jump up to your Strength score in feet; creatures within 5 feet of your landing make a Strength save, taking Bludgeoning damage equal to the die on a failure or half on a success. Mortal Strike (when you hit with an attack roll): add the die to damage and prevent the target from regaining Hit Points through the end of your next turn. Warding Maneuver (reaction while wielding a melee weapon or shield): when you or a visible creature within 5 feet is hit, add the die to that target's AC against the attack; if it still hits, the target has Resistance to that damage. These are reference rules, not new automated maneuvers.",
     "features": [],
     "baseSubclass": "Battle Master",
     "featureSourceReview": {
@@ -18002,7 +18004,7 @@
     "ed": "2024",
     "book": true,
     "src": "wow",
-    "desc": "Champion, a Warrior specialization.",
+    "desc": "Fury Warrior uses the existing 2024 Fighter Champion subclass. The two-weapon fighting and scimitar suggestions guide that build; they are not prerequisites, extra feats, or additional Champion features.",
     "features": [],
     "baseSubclass": "Champion",
     "featureSourceReview": {

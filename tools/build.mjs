@@ -209,7 +209,7 @@ writeFileSync(at("public/spell-content-audit.json"), JSON.stringify(spellContent
 <ul>${L.map(b => `<li><b>${h(b.name)}</b> by ${h(b.authors || b.by)} (${h(b.by)}${b.year ? ", " + h(b.year) : ""}). ${b.lic === "cc-by-40" ? `Licensed under the <a href="https://creativecommons.org/licenses/by/4.0/legalcode">Creative Commons Attribution 4.0 International License</a>.` : "Open Game Content under the Open Game License 1.0a (below)."}${link(b)}</li>`).join("\n")}</ul>
 ${refs.length ? `<h2>Rules summaries</h2><ul>${refs.map(b => `<li><cite>${h(b.name)}</cite> by ${h(b.by)}. Entry details include printed page references where available.</li>`).join("")}</ul>` : ""}
 <h2>Open Game License</h2>
-<p><b>Designation of Open Game Content:</b> the rules text of the monsters, spells and magic items from ${ogls.map(b => h(b.name)).join(", ")} shown in the Forge is Open Game Content. <b>Product Identity:</b> none is used; the Forge's own name, code, pictures and other text are not Open Game Content.</p>
+<p><b>Designation of Open Game Content:</b> the rules text of the monsters, spells and magic items from ${ogls.map(b => h(b.name)).join(", ")} shown in the Forge is Open Game Content. The Tome of Heroes Green Spirit and Spirit Usher companion reference summaries are also Open Game Content. <b>Product Identity:</b> none is used; the Forge's own name, code, pictures and other text are not Open Game Content.</p>
 <pre>${h(ogl.trim())}
 
 15. COPYRIGHT NOTICE

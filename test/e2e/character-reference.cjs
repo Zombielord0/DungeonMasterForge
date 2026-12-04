@@ -4809,6 +4809,142 @@ const { chromium } = require("playwright");
     assert.match(dmGuideVillainOptions[0].text,/Death Domain.*DM approval.*False Life and Ray of Sickness.*Antilife Shell and Cloudkill.*5 plus twice your cleric level.*does not bypass immunity.*2d8.*consumed materials for both/s);
     assert.match(dmGuideVillainOptions[1].text,/Oathbreaker.*evil Paladin of at least level 3.*dangerous quest or trial.*not to another atonement.*Contagion and Dominate Person.*24 hours.*more than 30 feet away.*whether friendly or hostile.*4d10 Psychic.*3d10/s);
 
+
+
+    const tohCompanions=await page.evaluate(async cases=>{
+      const found=[];
+      for(const [cls,name,id] of cases){
+        const entry=subclassEntry("2014",cls,name,true,id);
+        const item=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows
+          .find(r=>r.name===name&&r.group===cls&&r.source.includes("Tome of Heroes"));
+        let text="";
+        if(item){item.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        found.push({id:entry?.id,review:entry?.featureSourceReview,text});
+      }
+      return found;
+    },[["Druid","Circle of the Green","book-toh_circle-of-the-green"],["Ranger","Haunted Warden","book-toh_haunted-warden"]]);
+    assert.deepEqual(tohCompanions.map(x=>[x.id,x.review.status,x.review.primaryVerified,x.review.runtimeVerified]),[
+      ["book-toh_circle-of-the-green","provider_snapshot_with_companion_reference",false,false],
+      ["book-toh_haunted-warden","provider_snapshot_with_companion_reference",false,false]]);
+    assert.match(tohCompanions[0].text,/Summon Green Spirit.*one use of your Wild Shape.*Tiny plant.*AC 13.*HP 5 \+ five times your Druid level.*Plant Camouflage.*Thorn Attack.*30 feet.*1d8 \+ PB piercing damage/is);
+    assert.match(tohCompanions[1].text,/Spirit Usher.*chill touch.*after 1 minute.*Small or Medium undead.*AC 10 \+ your PB.*HP 3 \+ three times your Ranger level.*hover.*Ethereal Sight.*1d10 force damage.*save DC 10 \+ your PB.*Mage Hand.*Border Ethereal/is);
+
+    const partialVariants=await page.evaluate(async cases=>{
+      const found=[];
+      for(const [cls,name,id,source] of cases){
+        const entry=subclassEntry("2024",cls,name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2024",type:"Subclass"})).rows
+          .find(row=>row.name===name&&row.group===cls&&row.source.includes(source));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        found.push({id:entry?.id,text,names:entry?.features.map(f=>[f.l,f.n]),source:entry?.featureSourceReview});
+      }
+      return found;
+    }, [["Monk","Warrior of the Mystic Arts","reference-au-warrior-of-the-mystic-arts","Arcana Unleashed"],
+      ["Artificer","Reanimator","reference-rthw-reanimator","Ravenloft"]]);
+    assert.deepEqual(partialVariants.map(x=>x.id),["reference-au-warrior-of-the-mystic-arts","reference-rthw-reanimator"]);
+    for(const result of partialVariants){
+      assert.equal(result.source.status,"published_source_text_partial");
+      assert.equal(result.source.primaryVerified,false);
+      assert.equal(result.source.runtimeVerified,false);
+    }
+    assert.deepEqual(partialVariants[0].names.map(x=>x[0]),[3,6,6,11,17]);
+    assert.match(partialVariants[0].text,/Sorcerer cantrips.*Monk level 10.*five spells.*Wisdom is your spellcasting ability.*one-third.*original Spellcasting table/is);
+    assert.match(partialVariants[0].text,/Slot level 1: 2 Focus Points \(Monk 6\+\).*Slot level 2: 3 Focus Points \(Monk 7\+\).*Slot level 3: 5 Focus Points \(Monk 13\+\).*Slot level 4: 6 Focus Points \(Monk 19\+\).*Focused Strike/is);
+    assert.deepEqual(partialVariants[1].names.map(x=>x[0]),[3,3,3,5,9,9,15]);
+    assert.match(partialVariants[1].text,/Reanimated Companion.*Magic action.*within 5 feet.*harmlessly collapses.*acts during your turn.*Dodge limit/is);
+    assert.match(partialVariants[1].text,/False Life, Spare the Dying, Witch Bolt.*Antilife Shell, Raise Dead.*Jolt to Life/is);
+    assert.match(partialVariants[1].text,/Arcane Conduit.*your own senses.*within 120 feet.*Ferocity.*d6.*Death Burst deals 4d4.*ignores Resistance.*Life Transfer.*current Hit Points/is);
+    assert.match(partialVariants[1].text,/interfere with Opportunity Attacks, absorb Lightning damage, and harm nearby creatures in a Death Burst/is);
+    assert.match(partialVariants[1].text,/stat block.*not reproduced here/is);
+
+    const tohErrata=await page.evaluate(async cases=>{
+      const found=[];
+      for(const [cls,name,id] of cases){
+        const entry=subclassEntry("2014",cls,name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows
+          .find(row=>row.name===name&&row.group===cls&&row.source.includes("Tome of Heroes"));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        found.push({id:entry?.id,text});
+      }
+      return found;
+    }, [["Bard","College of Tactics","book-toh_college-of-tactics"],["Cleric","Wind Domain","book-toh_wind-domain"],
+      ["Fighter","Pugilist","book-toh_pugilist"],["Paladin","Oath of the Hearth","book-toh_oath-of-the-hearth"],
+      ["Ranger","Wasteland Strider","book-toh_wasteland-strider"],["Warlock","Hunter in Darkness","book-toh_hunter-in-darkness"]]);
+    assert.deepEqual(tohErrata.map(x=>x.id),["book-toh_college-of-tactics","book-toh_wind-domain","book-toh_pugilist",
+      "book-toh_oath-of-the-hearth","book-toh_wasteland-strider","book-toh_hunter-in-darkness"]);
+    assert.match(tohErrata[0].text,/Ablative Inspiration.*another area effect.*as a reaction.*saving throw against that spell or effect.*within 10 feet/is);
+    assert.match(tohErrata[1].text,/Grasp Not the Wind.*as a bonus action.*flying speed equals your walking speed.*provoke opportunity attacks.*Dire Tempest.*use an action.*within 120 feet.*8d6/is);
+    assert.match(tohErrata[2].text,/Opportunistic Brawler.*advantage on initiative rolls.*special reaction.*unarmed strike.*once per creature.*proficiency bonus.*start of each of your turns/is);
+    assert.doesNotMatch(tohErrata[2].text,/make one opportunity attack against the creature/i);
+    assert.match(tohErrata[3].text,/Roaring Fire.*use an action.*for 1 minute.*bright light.*2d8 fire damage.*extra 1d6/is);
+    assert.match(tohErrata[4].text,/Call the Otherworldly.*unoccupied space you can see within 30 feet.*1 hour.*short or long rest.*rating of 5/is);
+    assert.match(tohErrata[5].text,/Step Into Shadow.*bonus action.*within 30 feet.*within 5 feet.*frightened.*next attack roll against it before your next turn starts.*short or long rest/is);
+
+    const hofReviewed=await page.evaluate(async cases=>{
+      const found=[];
+      for(const [cls,name,id] of cases){
+        const entry=subclassEntry("2024",cls,name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2024",type:"Subclass"})).rows.find(r=>r.name===name&&r.group===cls&&r.source.includes("Heroes of Faer"));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        found.push({id:entry?.id,text,features:Object.fromEntries((entry?.features||[]).map(f=>[f.n,f.d]))});
+      }
+      return Object.fromEntries(found.map(row=>[row.id,row]));
+    }, [["Paladin","Oath of the Noble Genies","reference-hof-oath-of-the-noble-genies"],["Ranger","Winter Walker","reference-hof-winter-walker"],["Sorcerer","Spellfire Sorcery","reference-hof-spellfire-sorcery"]]);
+    const winterReviewed=hofReviewed["reference-hof-winter-walker"];
+    assert.match(winterReviewed.text,/Heroes of Faer.*1d6 at Ranger level 11.*cannot take the Disengage.*Cone of Cold.*Wisdom modifier.*15-foot Emanation.*nearest unoccupied space/is);
+    assert.match(winterReviewed.features["Frozen Haunt"],/level 4 or higher spell slot.*2d4 Cold damage.*1d10 Force damage/s);
+    const fireReviewed=hofReviewed["reference-hof-spellfire-sorcery"];
+    assert.match(fireReviewed.text,/Heroes of Faer.*Cure Wounds, Guiding Bolt, Lesser Restoration, Scorching Ray.*Aura of Vitality, Dispel Magic.*Fire Shield, Wall of Fire.*Greater Restoration, Flame Strike/is);
+    assert.match(fireReviewed.features["Crown of Spellfire"],/5 Sorcery Points.*60-foot Fly Speed.*Incapacitated/s);
+    const genieReviewed=hofReviewed["reference-hof-oath-of-the-noble-genies"];
+    assert.match(genieReviewed.text,/Heroes of Faer.*Their quests.*Genie Spells.*Contact Other Plane.*Noble Scion/is);
+    assert.match(genieReviewed.features["Elemental Smite"],/after casting Divine Smite.*one Channel Divinity use.*exactly one option/s);
+    assert.match(genieReviewed.features["Efreeti's Fury"],/another creature you can see within 30 feet of you/i);
+
+    const wowInheritedReferences=await page.evaluate(async cases=>{
+      const found=[];
+      for(const [cls,name,id] of cases){
+        const choice=(await compendiumMatches({query:name,ed:"2024",type:"Subclass"})).rows.find(r=>r.name===name&&r.group===cls&&r.source.includes("World of Warcraft"));
+        const adapted=subclassEntry("2024",cls,name,true,id);
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        const core=subFeatsOf("2024",adapted?.baseSubclass).map(([l,n,d])=>({l,n,d}));
+        found.push({id:adapted?.id,core,adapted:adapted?.features,text});
+      }
+      return found;
+    }, [["Hunter","Beast Master","book-wow-subclass-hunter-beast-master"],["Hunter","Hunter","book-wow-subclass-hunter-hunter"],["Mage","Evoker","book-wow-subclass-mage-evoker"],["Priest","Life Domain","book-wow-subclass-priest-life-domain"],["Priest","War Domain","book-wow-subclass-priest-war-domain"],["Shaman","Path of the Berserker","book-wow-subclass-shaman-path-of-the-berserker"],["Shaman","Path of the World Tree","book-wow-subclass-shaman-path-of-the-world-tree"],["Warrior","Battle Master","book-wow-subclass-warrior-battle-master"],["Warrior","Champion","book-wow-subclass-warrior-champion"]]);
+    const linkedText=[/Beast Master.*Pet Specialization replaces.*within 60 feet.*Bloodied companion.*Freedom of Movement.*Stoneskin/is,
+      /Marksmanship uses.*recommendations.*Short or Long Rest/is,
+      /Fire Mage.*Overchannel.*Kirin Tor Renown/is,
+      /Holy Priest.*Thaumaturge.*not replace Life Domain/is,
+      /holy Paladin.*not a separate Priest specialization/is,
+      /fury Warrior.*not as a separate Shaman specialization/is,
+      /Restoration.*Totems feature replaces.*Primal Knowledge/is,
+      /Arms and Protection.*Battle Shout.*Demoralizing Shout.*Heroic Leap.*Mortal Strike.*Warding Maneuver/is,
+      /Fury Warrior.*scimitar.*not prerequisites/is];
+    assert.equal(wowInheritedReferences.length, linkedText.length);
+    wowInheritedReferences.forEach((link,i)=>{
+      assert.ok(link.id?.startsWith("book-wow-subclass-") && link.core.length>0);
+      assert.deepEqual(link.adapted,[...link.core].sort((a,b)=>a.l-b.l),link.id);
+      assert.match(link.text,linkedText[i],link.id);
+    });
+
+    const petReference=wowInheritedReferences[0].text;
+    for(const [form,count] of [["Land",33],["Sky",9],["Sea",4],["Land or Sea",1]]){
+      const heading=`${form} (${count}): `;
+      const start=petReference.indexOf(heading);
+      assert.ok(start>=0,`Missing Pet Families section: ${heading}`);
+      const end=petReference.indexOf(".",start);
+      assert.equal(petReference.slice(start+heading.length,end).split("; ").length,count,heading);
+    }
+    assert.match(petReference,/Basilisk: Cunning, Slow.*Direhorn \(triceratops\) \[unusual\]: Tenacity, Cleave/is);
+    assert.match(petReference,/Ray: Ferocity, Vex.*Frenzy \(piranha-like fish\): Ferocity, Cleave.*Serpent: Cunning, Graze/is);
+    assert.equal(petReference.match(/\[unusual\]/g)?.length,5);
+    assert.match(petReference,/special taming ability.*magical tome.*the app does not apply the setting-specific pet rules/is);
+
     const wowEvokerOverlay=await page.evaluate(async()=>{
       const row=subclassEntry("2024","Evoker","Draconic Sorcery",true,"book-wow-subclass-evoker-draconic-sorcery");
       const normal=progressionRows("2024","subclass","Sorcerer","Draconic Sorcery").flat().map(x=>x[0]);

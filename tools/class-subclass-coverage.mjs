@@ -135,6 +135,9 @@ for(const id of [...Object.keys(phbReviewed),...needsSource]){
   if(!builtin.some(row=>row.id===id))throw Error(`Stale printing key: ${id}`);
 }
 const supplementalReviewed={
+  "reference-hof-winter-walker":{source:"hof",ed:"2024",pages:"D&D Beyond publisher's level 20 Winter Walker and feature guide",previewTest:"explicit"},
+  "reference-hof-spellfire-sorcery":{source:"hof",ed:"2024",pages:"D&D Beyond publisher's level 20 Spellfire Sorcerer and feature guide",previewTest:"explicit"},
+  "reference-hof-oath-of-the-noble-genies":{source:"hof",ed:"2024",pages:"D&D Beyond publisher's level 20 Noble Genies and feature guide; preserve existing Smite label",previewTest:"explicit"},
   "book-dmg14-death-domain":{source:"dmg-2014",ed:"2014",pages:"2014 Dungeon Master’s Guide, pp. 96–97",previewTest:"explicit"},
   "book-dmg14-oathbreaker":{source:"dmg-2014",ed:"2014",pages:"2014 Dungeon Master’s Guide, pp. 96–97",previewTest:"explicit"},
   "book-wow-subclass-evoker-draconic-sorcery":{source:"wow",ed:"2024",pages:"World of Warcraft, ch. 1: Playing an Evoker and Evoker Spells",previewTest:"explicit"},
@@ -277,10 +280,23 @@ const supplementalReviewed={
   "reference-efota-artificer":{source:"efota",ed:"2024",pages:"supplied source PDF 10–19",externalTables:["Artificer spell list","Magic Item Plans"],previewTest:"explicit"},
   "reference-efota-cartographer":{source:"efota",ed:"2024",pages:"supplied source PDF 26–28",previewTest:"explicit"},
 };
+const sourceLinkAudit={
+  "book-wow-subclass-hunter-beast-master":{status:"setting_overlay",section:"Hunter, Hunter Pets and Pet Specialization"},
+  "book-wow-subclass-hunter-hunter":{status:"inherited_printing",section:"Hunter, Marksmanship"},
+  "book-wow-subclass-mage-evoker":{status:"inherited_printing",section:"Mage, Fire"},
+  "book-wow-subclass-priest-life-domain":{status:"inherited_printing",section:"Priest, Holy"},
+  "book-wow-subclass-priest-war-domain":{status:"legacy_placement_mismatch",section:"Paladin, Healer Paladins sidebar"},
+  "book-wow-subclass-shaman-path-of-the-berserker":{status:"legacy_placement_mismatch",section:"Warrior, Berserker Barbarians sidebar"},
+  "book-wow-subclass-shaman-path-of-the-world-tree":{status:"inherited_printing",section:"Shaman, Restoration"},
+  "book-wow-subclass-warrior-battle-master":{status:"setting_overlay",section:"Warrior, Arms, Protection and Warrior Maneuvers"},
+  "book-wow-subclass-warrior-champion":{status:"inherited_printing",section:"Warrior, Fury"},
+};
 const supplemental=JSON.parse(read("../data/extra-options.json"))
   .filter(x=>x.kind==="class"||x.kind==="subclass")
-  .map(({id,ed,kind,src,cls,name,desc,features,featureSourceReview})=>{
+  .map(({id,ed,kind,src,cls,name,desc,features,featureSourceReview,baseSubclass})=>{
     const reviewed=supplementalReviewed[id];
+    const link=sourceLinkAudit[id];
+    if(link && (reviewed || kind!=="subclass" || src!=="wow" || ed!=="2024" || !baseSubclass || features?.length))throw Error(`Wrong inherited reference: ${id}`);
     if(reviewed && (reviewed.source!==src || reviewed.ed!==ed))throw Error(`Wrong supplemental printing: ${id}`);
     return {
       id,ed,kind,...(cls?{cls}:{}),name,source:src,
@@ -289,11 +305,15 @@ const supplemental=JSON.parse(read("../data/extra-options.json"))
       ...(reviewed?{pages:reviewed.pages}:{}),
       ...(reviewed?.externalTables?{externalTables:reviewed.externalTables}:{}),
       ...(featureSourceReview?{priorSourceReview:featureSourceReview}:{}),
+      ...(link?{sourceLinkAudit:{...link,baseSubclass}}:{}),
       previewTest:reviewed?.previewTest??"not_tracked",runtimeVerification:"not_assessed"
     };
   });
 for(const id of Object.keys(supplementalReviewed)){
   if(!supplemental.some(row=>row.id===id))throw Error(`Stale supplemental printing key: ${id}`);
+}
+for(const id of Object.keys(sourceLinkAudit)){
+  if(!supplemental.some(row=>row.id===id))throw Error(`Stale inherited reference key: ${id}`);
 }
 const groupsBy=(rows,key)=>Object.fromEntries(
   [...new Set(rows.map(key))].sort().map(k=>[k,rows.filter(row=>key(row)===k).length])
@@ -303,6 +323,7 @@ const summary={
   builtInTextReview:groupsBy(builtin,x=>`${x.kind}: ${x.rulesReview}`),
   supplementalTextReview:groupsBy(supplemental,x=>`${x.kind}: ${x.rulesReview}`),
   rawSupplementalByKind:groupsBy(supplemental,x=>x.kind),
+  supplementalSourceLinks:groupsBy(supplemental.filter(x=>x.sourceLinkAudit),x=>x.sourceLinkAudit.status),
   rawSupplementalBySource:groupsBy(supplemental,x=>x.source??"unspecified"),
 };
 console.log(JSON.stringify(process.argv.includes("--json")?{summary,builtin,supplemental}:summary,null,2));
