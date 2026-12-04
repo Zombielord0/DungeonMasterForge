@@ -48,7 +48,6 @@ import { describeSupplementalMonsters, addBlackFlagPrintedStats } from "./supple
 import { monsterContentAudit } from "./monster-content-audit.mjs";
 import { annotateMonsterContent } from "./monster-content-metadata.mjs";
 import { spellContentAudit } from "./spell-content-audit.mjs";
-import {recoverSubclassPointers} from "./ref-subclass-pointers.mjs";
 import {recoverOpenSubclasses} from "./ref-open-subclasses.mjs";
 import {verifyLegacyItemArchive,correctLegacyItemMetadata,verifyAndAnnotateLegacyItemLinks} from "./ref-srd-items.mjs";
 import {addSrdWandChargeContracts,addSrdAccessoryChargeContracts,addSrdStaffRodChargeContracts} from "./ref-srd-item-charges.mjs";
@@ -145,7 +144,6 @@ for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"],
   }
   if (name === "extra-spells") data = appendExactSpellReferences(data, emittedCatalogs.spells, [], bookReferences, srdSpellLinks, sourceBooks, JSON.parse(read("data/reference-spell-text.json")).spells).data;
   if (name === "extra-options") {
-    data=recoverSubclassPointers(data);
     data=recoverOpenSubclasses(data);
     validateRecoveredBackgroundDependencies(approvedRecovery, {...emittedCatalogs,"extra-options":data});
     const ids = new Set(data.map(option => option.id));

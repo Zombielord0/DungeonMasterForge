@@ -269,3 +269,11 @@ Existing hourly DMForge regression monitoring/autofix is a coordinating worker, 
 ## PR #33 — Van Richten subclass reference
 
 - College of Spirits and The Undead received source-checked rules text and exact source-specific Compendium assertions. Candidate 81/233 supplemental subclass rows. Do not confuse expanded learning choices or Spirit Session descriptions with implemented runtime grants.
+
+## PR #33 — Ravnica and Bigby subclass text
+
+- Original Order Domain and Circle of Spores plus Bigby’s Path of the Giant have source-checked reference text. This raises the local candidate to 84/233 supplemental subclass printings, not a hosted certification. Preserve both Spores entries and earlier-order provenance, and keep runtime validation separate.
+
+## PR #33 — revised Arcana Unleashed reference batch
+
+- Seven Arcana Unleashed printings have source-reviewed rules text; the Monk remains open for its missing printed spellcasting table. Combined with three Ravnica/Bigby printings the candidate reaches 91/233 supplemental text reviews. Treat runtime and release status separately and attach exact hosted Checks and preview evidence after publication.

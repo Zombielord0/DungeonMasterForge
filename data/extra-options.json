@@ -5250,32 +5250,32 @@
     "book": true,
     "src": "bgg",
     "page": 11,
-    "desc": "Grow in size and reach while raging, empower thrown weapons, and eventually throw creatures. See Bigby Presents: Glory of the Giants, p. 11.",
+    "desc": "These barbarians inherit or awaken the same primal might that runs through giants. Rage changes their scale and reach, draws elemental power into a weapon, and eventually lets them hurl creatures across a fight.",
     "features": [
       {
         "l": 3,
         "n": "Giant Power",
-        "d": "See Bigby Presents: Glory of the Giants, p. 11."
+        "d": "Learn to speak, read and write Giant, or a different language of your choice if you already know Giant. Also choose and learn Druidcraft or Thaumaturgy; Wisdom is your spellcasting ability for it."
       },
       {
         "l": 3,
         "n": "Giant's Havoc",
-        "d": "See Bigby Presents: Glory of the Giants, p. 11."
+        "d": "While raging, add your Rage Damage bonus to the damage of a successful ranged attack made by throwing a weapon with Strength. During the rage your reach increases by 5 feet. If you are smaller than Large, you and what you are wearing enlarge to Large when there is room; without room, your size stays the same."
       },
       {
         "l": 6,
         "n": "Elemental Cleaver",
-        "d": "See Bigby Presents: Glory of the Giants, p. 11."
+        "d": "When you enter a rage, you can infuse a weapon you are holding with acid, cold, fire, thunder or lightning. While you wield it during the rage, its damage type becomes the chosen type, it deals another 1d6 of that type on a hit, and it gains the thrown property with a 20-foot normal range and a 60-foot long range. If thrown, it returns to your hand as soon as it hits or misses. The infusion’s benefits are suppressed while anyone else wields it. While you rage and hold it, you can use a bonus action to switch its damage type to another option from that list."
       },
       {
         "l": 10,
         "n": "Mighty Impel",
-        "d": "See Bigby Presents: Glory of the Giants, p. 12."
+        "d": "While raging, you can use a bonus action to move one creature of Medium size or smaller within your reach to a visible, unoccupied space within 30 feet of you. An unwilling creature avoids the move on a successful Strength save; the DC is 8 + your proficiency bonus + your Strength modifier. If the creature ends the move without a surface or liquid that can support it, it falls, takes normal falling damage and lands prone."
       },
       {
         "l": 14,
         "n": "Demiurgic Colossus",
-        "d": "See Bigby Presents: Glory of the Giants, p. 12."
+        "d": "Your reach bonus during Rage becomes 10 feet. You can choose to grow to Large or Huge when you rage, and Mighty Impel can now move Large or smaller creatures. Elemental Cleaver’s extra damage increases to 2d6."
       }
     ]
   },
@@ -5377,42 +5377,42 @@
     "book": true,
     "src": "ggr",
     "page": 25,
-    "desc": "Direct allies to attack when you cast spells on them and use enchantment to control the battlefield. See Guildmasters’ Guide to Ravnica, p. 25. Feature names follow the later printing where the index groups the two versions.",
+    "desc": "Order clerics turn laws and oaths into binding obligations. On Ravnica, the Azorius enforce public order while the Orzhov turn the same hierarchies to their own advantage. Original domain spells, always prepared without using normal preparation slots: Cleric 1, Command and Heroism; 3, Hold Person and Zone of Truth; 5, Mass Healing Word and Slow; 7, Compulsion and Locate Creature; 9, Commune and Dominate Person.",
     "features": [
       {
         "l": 1,
         "n": "Bonus Proficiencies",
-        "d": "Gain heavy armor proficiency and choose Intimidation or Persuasion proficiency."
+        "d": "Gain proficiency with heavy armor and with one skill of your choice: Intimidation or Persuasion."
       },
       {
         "l": 1,
         "n": "Voice of Authority",
-        "d": "After casting a spell using a level 1+ slot that targets an ally, choose one targeted ally to immediately use its Reaction for one weapon attack against a creature you can see and designate."
+        "d": "If you use a slot of level 1 or higher to cast a spell targeting an ally, that ally can spend their reaction immediately after the spell to make one weapon attack against a creature you choose and can see. If the spell targets several allies, choose which one receives the opportunity."
       },
       {
         "l": 2,
         "n": "Channel Divinity: Order's Demand",
-        "d": "Action and Channel Divinity; present holy symbol. Chosen creatures within 30 feet able to see or hear you make Wisdom saves against spell DC or become Charmed by you until your next turn ends or they take any damage. On failed save you may also make affected targets drop held items."
+        "d": "As an action, spend Channel Divinity and present your holy symbol. Each creature you choose within 30 feet that can see or hear you makes a Wisdom save against your cleric spell save DC. On a failure, it is charmed by you until your next turn ends or it takes damage, whichever comes first. You may also have any creature that fails drop what it is holding as it fails."
       },
       {
         "l": 6,
         "n": "Embodiment of the Law",
-        "d": "When casting a level 1+ slotted Enchantment spell whose normal casting time is one Action, change it to Bonus Action for this cast. Wisdom modifier uses (minimum 1) per Long Rest."
+        "d": "When you cast an Enchantment spell with a level 1 or higher slot and the spell normally takes an action to cast, you can cast it as a bonus action instead. You can do this a number of times equal to your Wisdom modifier, at least once. A long rest restores all uses."
       },
       {
         "l": 8,
         "n": "Blessed Strikes",
-        "d": "Optional replacement introduced in Tasha's, not a feature in the original Ravnica printing. At Cleric 8, once until your next turn starts, when a creature takes damage from one of your cantrips or weapon attacks you may add 1d8 Radiant damage. Do not grant alongside Divine Strike."
+        "d": "This is a later optional cleric replacement from Tasha’s Cauldron of Everything, not part of the Ravnica original. If used in place of Divine Strike, you can deal another 1d8 Radiant damage to a creature damaged by one of your cantrips or weapon attacks. After dealing that extra damage, you cannot use this feature again before your next turn starts."
       },
       {
         "l": 8,
         "n": "Divine Strike",
-        "d": "Once on each own turn on a weapon hit, add 1d8 Psychic damage, increasing to 2d8 at Cleric 14."
+        "d": "Once on each of your turns when your weapon attack hits a creature, you may add 1d8 Psychic damage. At Cleric level 14, this increases to 2d8."
       },
       {
         "l": 17,
         "n": "Order's Wrath",
-        "d": "Once per turn when dealing Divine Strike damage, curse target until your next turn starts. Next allied attack hit against target deals an additional 2d8 Psychic and ends curse."
+        "d": "Once per turn, when you deal Divine Strike damage to a creature on your turn, you can curse it until your next turn starts. The next time an ally hits that target with an attack before the curse expires, it takes another 2d8 Psychic damage and the curse ends."
       }
     ],
     "featureSourceReview": {
@@ -5432,37 +5432,37 @@
     "book": true,
     "src": "ggr",
     "page": 26,
-    "desc": "Use fungal magic to deal necrotic damage, animate fallen creatures, and empower yourself through Wild Shape. See Guildmasters’ Guide to Ravnica, p. 26. Feature names follow the later printing where the index groups the two versions.",
+    "desc": "For these druids, rot is part of renewal. Their bond with fungi lets them draw power from decomposition and briefly animate a body without treating all undeath as an enemy. They oppose undeath that displaces living things or denies the dead a final rest. This is the original Ravnica printing, distinct from Tasha’s.",
     "features": [
       {
         "l": 2,
         "n": "Circle Spells",
-        "d": "At Druid 2 learn Chill Touch. Always prepare: 3 Blindness/Deafness, Gentle Repose; 5 Animate Dead, Gaseous Form; 7 Blight, Confusion; 9 Cloudkill, Contagion. These count as Druid spells and do not count against preparation limit."
+        "d": "At Druid level 2, learn Chill Touch. At Druid level 3, always prepare Blindness/Deafness and Gentle Repose; at 5, Animate Dead and Gaseous Form; at 7, Blight and Confusion; at 9, Cloudkill and Contagion. These always-prepared spells are Druid spells for you and do not use your normal preparation slots."
       },
       {
         "l": 2,
         "n": "Halo of Spores",
-        "d": "Reaction when visible creature enters within 10 feet or starts turn there; Constitution save vs spell DC or 1d4 Necrotic, increasing to d6 at Druid 6, d8 at 10 and d10 at 14. No damage on success."
+        "d": "When a creature you can see moves into a space within 10 feet of you or starts its turn there, you can spend your reaction to damage it. It takes no damage on a successful Constitution save against your spell save DC. Otherwise it takes 1d4 Necrotic damage, increasing to 1d6 at Druid level 6, 1d8 at 10 and 1d10 at 14."
       },
       {
         "l": 2,
         "n": "Symbiotic Entity",
-        "d": "Action, expend one Wild Shape use instead of transformation; gain 4 temporary HP per Druid level. While active double Halo of Spores dice and add 1d6 Poison damage to melee weapon hits (original Ravnica printing). Ends after 10 minutes, losing those temporary HP or using Wild Shape again."
+        "d": "As an action, spend one Wild Shape use to awaken your spores instead of transforming. You gain 4 temporary hit points per Druid level. When you deal Halo of Spores damage, roll an additional Halo damage die and add it. Your melee weapon attacks deal an extra 1d6 Poison damage on a hit in this printing. These benefits last 10 minutes, or end sooner if you lose all those temporary hit points or use Wild Shape again."
       },
       {
         "l": 6,
         "n": "Fungal Infestation",
-        "d": "Reaction when Small or Medium beast or humanoid dies within 10 feet: animate corpse as Zombie with 1 HP for 1 hour, then collapses and dies. Acts immediately after you, follows mental commands, only Attack action with one melee attack. Wisdom modifier uses (minimum 1) per Long Rest."
+        "d": "When a Small or Medium beast or humanoid dies within 10 feet, you can spend your reaction to animate the corpse. It immediately stands with 1 hit point and uses the Zombie stat block. In combat it acts just after you, obeys your mental commands, and can only take the Attack action to make one melee attack. After 1 hour it collapses and dies. You can animate this way a number of times equal to your Wisdom modifier, at least once, and a long rest restores all uses."
       },
       {
         "l": 10,
         "n": "Spreading Spores",
-        "d": "While Symbiotic Entity active, Bonus Action sends spores up to 30 feet into 10-foot cube for 1 minute. A creature entering cube or starting turn there makes Constitution save vs spell DC or takes Halo of Spores damage, at most once per turn. Cannot use Halo Reaction while cube persists. Ends on reuse, Bonus Action dismissal or Symbiotic Entity ending."
+        "d": "While Symbiotic Entity is active, use a bonus action to scatter spores up to 30 feet away. They occupy a 10-foot cube for 1 minute. A creature moving into the cube or starting its turn there takes your Halo of Spores damage unless it succeeds on a Constitution save against your spell save DC. No creature takes this damage more than once per turn. You cannot use the Halo of Spores reaction while the cube remains. The cube disappears if you use this feature again, dismiss it as a bonus action, or lose Symbiotic Entity."
       },
       {
         "l": 14,
         "n": "Fungal Body",
-        "d": "Immune to Blinded, Deafened, Frightened and Poisoned. Incoming critical hits count as normal hits unless you are Incapacitated."
+        "d": "You cannot be blinded, deafened, frightened or poisoned. Unless you are incapacitated, any critical hit against you is treated as a normal hit."
       }
     ],
     "featureSourceReview": {
@@ -10180,42 +10180,42 @@
     "ed": "2024",
     "book": true,
     "src": "au",
-    "desc": "Become proficient in Arcana and choose two Wizard cantrips.",
+    "desc": "Arcana clerics treat magic as knowledge entrusted to them. They can protect a spell’s target or press a successful save, combine healing with dispelling, and prepare high-level Wizard magic.",
     "features": [
       {
         "l": 3,
         "n": "Arcana Domain Spells",
-        "d": "Always prepared: Cleric 3 Detect Magic, Magic Missile, Magic Weapon, Nystul's Magic Aura; 5 Counterspell, Dispel Magic; 7 Arcane Eye, Leomund's Secret Chest; 9 Bigby's Hand, Teleportation Circle."
+        "d": "Always prepare these spells at the listed Cleric levels: 3, Detect Magic, Magic Missile, Magic Weapon and Nystul’s Magic Aura; 5, Counterspell and Dispel Magic; 7, Arcane Eye and Leomund’s Secret Chest; 9, Bigby’s Hand and Teleportation Circle."
       },
       {
         "l": 3,
         "n": "Modify Magic",
-        "d": "Spend Channel Divinity to bolster a spell’s target with temporary hit points or penalize its save."
+        "d": "When casting a spell, spend one Channel Divinity use without a separate action to apply either Fortifying Spell or Tenacious Spell."
       },
       {
         "l": 3,
         "n": "Student of Arcana",
-        "d": "Become proficient in Arcana and choose two Wizard cantrips."
+        "d": "Gain Arcana proficiency or another skill proficiency from the Cleric’s level 1 options. Learn two Wizard cantrips of your choice. When you gain a Cleric level, you can replace one of those cantrips with a different Wizard cantrip."
       },
       {
         "l": 3,
         "n": "Fortifying Spell",
-        "d": "Modify Magic option: while casting, expend one Channel Divinity use without action to give one spell target 2d8 + Cleric level temporary HP."
+        "d": "Choose one of the spell’s targets. It gains temporary hit points equal to 2d8 plus your Cleric level."
       },
       {
         "l": 3,
         "n": "Tenacious Spell",
-        "d": "Modify Magic option: while casting, expend Channel Divinity without action; when a visible creature succeeds on a save against that spell, roll 1d6 and subtract from its first save against spell effect."
+        "d": "If a creature you can see succeeds on a saving throw forced by your spell, roll 1d6 and subtract it from that creature’s first save against the spell’s effect."
       },
       {
         "l": 6,
         "n": "Dispelling Recovery",
-        "d": "When a spell restores hit points or ends a condition, also dispel magic without another slot."
+        "d": "Immediately after spending a slot on a spell that restores a creature’s hit points or ends one of its conditions, you may cast Dispel Magic with no slot as part of the same action, bonus action or reaction. A short or long rest restores the feature, or spend a Channel Divinity use to restore it without an action."
       },
       {
         "l": 17,
         "n": "Magical Mastery",
-        "d": "Choose four Wizard spells, one at each spell level 6–9; always prepared. Each Cleric level may replace one with another Wizard spell of same level."
+        "d": "Learn and always prepare one Wizard spell of each of levels 6, 7, 8 and 9. Whenever you gain a Cleric level, you may replace one of these choices with a Wizard spell of the same level."
       }
     ],
     "page": 8,
@@ -10234,47 +10234,47 @@
     "ed": "2024",
     "book": true,
     "src": "au",
-    "desc": "Imbue a ranged-weapon hit with a magical effect, with uses recovering on a rest.",
+    "desc": "This revised Arcane Archer brings a tradition of elven enchantment to weapons that use ammunition, splitting its magic between combat shots and effects for getting past obstacles.",
     "features": [
       {
         "l": 3,
         "n": "Arcane Archer Lore",
-        "d": "Learn Druidcraft or Prestidigitation, with training in Arcana and Nature."
+        "d": "Choose Druidcraft or Prestidigitation and use Intelligence to cast it. Gain Arcana and Nature proficiency. For either skill you already know, choose a replacement from the Fighter’s level 1 skill options."
       },
       {
         "l": 3,
         "n": "Arcane Shot",
-        "d": "Imbue a ranged-weapon hit with a magical effect, with uses recovering on a rest."
+        "d": "Learn two shots, then one more at Fighter levels 7, 10, 15 and 18. Whenever you learn another, you may also exchange a known shot. Once per turn, apply one when a ranged attack with an Ammunition weapon hits a creature and deals damage, unless the shot does not involve an attack roll. Uses equal your Intelligence modifier (minimum one); all return on a short or long rest. Your shot die starts at d6 and becomes d8 at Fighter 10, d10 at 15 and d12 at 18. The save DC is 8 + proficiency bonus + Intelligence modifier."
       },
       {
         "l": 3,
         "n": "Arcane Shot Options",
-        "d": "Choose from these options as granted by Arcane Shot. All saves use its DC; die means Arcane Shot Die. Banishing: 1 die Psychic extra, CHA save or banished (Incapacitated, Speed 0) until target's next turn ends, then return to original or nearest empty space. Beguiling: 2 dice Psychic extra, WIS save or Charmed by you or chosen ally within 30 ft of target until your next turn starts; ends if charmer attacks, damages or forces save. Bursting: after hit damage, target and all creatures within 10-ft emanation from it take 2 dice Force. Enfeebling: 2 dice Necrotic extra, CON save or Poisoned until target's next turn ends; subtract 1 die from each attack damage roll while so Poisoned. Grasping: 1 die Slashing extra, STR save or Restrained for 1 minute or until reused; target or adjacent creature can use Action for Athletics against shot DC to remove. Piercing: no attack roll, 30-ft-by-1-ft line ignoring cover; DEX save for normal hit damage plus 2 dice Piercing, half on success. Seeking: no attack roll, choose creature seen in last minute, ammunition navigates corners and ignores Half/Three-Quarters Cover; within long range DEX save for normal hit damage + 2 dice Force and learn location, half only on success; beyond range disappears. Shadow: 1 die Psychic extra, WIS save or Blinded through target's next turn."
+        "d": "Banishing: add one shot die of Psychic damage; Charisma save or banish the target to a safe demiplane, incapacitated with Speed 0, until the end of its next turn. It returns to its old space or the closest free one. Beguiling: two Psychic dice; Wisdom save or the target is charmed until your next turn starts by you or an ally you choose within 30 feet of it. It ends early if the charmer attacks, damages or forces a save from the target. Bursting: right after the hit damage, deal two Force dice to the target and creatures in a 10-foot emanation around it. Enfeebling: two Necrotic dice; Constitution save or poisoned through the end of its next turn. Subtract one shot die from the damage of each attack it hits with while poisoned this way. Grasping: one Slashing die; Strength save or restrained for 1 minute or until you reuse this option. It or a creature within reach of it can use an action to end the restraint with Strength (Athletics) against your shot DC. Piercing: no attack roll; 30-foot line from you, 1 foot wide, through solid objects and ignoring cover. Dexterity save for each creature; on failure, damage as a hit plus two Piercing dice, or half the combined damage on success. Seeking: choose a creature seen in the last minute; no attack roll. The projectile can turn corners and ignores half and three-quarters cover. Within the weapon’s long range the target makes a Dexterity save; on failure it takes hit damage plus two Force dice and you learn its location, on success it only takes half damage. Out of range, the shot vanishes after traveling as far as it can. Shadow: one Psychic die and a Wisdom save; failure blinds the target through the end of its next turn."
       },
       {
         "l": 7,
         "n": "Curving Shot",
-        "d": "Redirect a missed shot toward a different target."
+        "d": "Immediately after you miss with a ranged attack from a weapon with Ammunition, use a bonus action to redirect the shot at a different visible creature, within the weapon’s range and within 60 feet of the first target. Roll the attack again against that creature."
       },
       {
         "l": 7,
         "n": "Magical Ammunition",
-        "d": "Magic action imbues nonmagical ammunition and shoots it at visible solid surface within weapon range; effects start on impact and ammunition stays attached. Magic action may remove it to end early; destroyed when effect ends. Once per Short/Long Rest or restore via Second Wind use without action. Darkening: 15-ft emanation 1 min, extinguish nonmagical flames, -5 Perception checks/passive. Unlocking: 15-ft emanation unlocks nonmagical locks (one per object) and frees stuck/barred objects, sound audible 300 ft. Vine: climbable 120-ft vine lasts 10 min."
+        "d": "With a Magic action, fire one infused nonmagical projectile at a solid surface you see within range. The effect begins on contact and the projectile sticks. You can remove it with a Magic action to end the effect early; when the effect ends the ammunition is destroyed. Darkening: for 1 minute in a 15-foot emanation, extinguish nonmagical flames and impose −5 to Wisdom (Perception) checks and Passive Perception. Unlocking: a 15-foot emanation releases objects held by a nonmagical lock, stuck or barred (one lock per object); the knock carries 300 feet. Vine: grow a climbable 120-foot vine for 10 minutes. A short or long rest restores this use, or spend a Second Wind use without an action to restore it."
       },
       {
         "l": 10,
         "n": "Ever-Ready Shot",
-        "d": "Recover an Arcane Shot when you roll initiative."
+        "d": "When you roll Initiative, you can regain one spent Arcane Shot use."
       },
       {
         "l": 15,
         "n": "Indomitable Teleport",
-        "d": "After successful save using Indomitable, may teleport to visible empty space up to 60 feet."
+        "d": "When your Indomitable save succeeds, you may teleport up to 60 feet to an unoccupied space you can see."
       },
       {
         "l": 18,
         "n": "Masterful Shots",
-        "d": "When visible creature misses you with attack, Reaction moves you away up to half Speed without Opportunity Attacks, then make ranged attack against attacker if in range."
+        "d": "When a creature you can see misses you with an attack roll, use your reaction to move up to half your Speed away from it without provoking opportunity attacks. You can then make a ranged attack against it as part of that reaction if it is in range."
       }
     ],
     "page": 9,
@@ -10338,32 +10338,32 @@
     "ed": "2024",
     "book": true,
     "src": "au",
-    "desc": "Manifest a Celestial, Fiend, or Undead companion and command it to attack with a bonus action.",
+    "desc": "A Vestige patron is a fading god who lends a Warlock what remains of its divinity. The pact has a visible companion whose creature type determines its resistance and divine gift.",
     "features": [
       {
         "l": 3,
         "n": "Vestige Companion",
-        "d": "Manifest a Celestial, Fiend, or Undead companion and command it to attack with a bonus action."
+        "d": "Choose a Small Celestial, Fiend or Undead. It is friendly, follows commands and acts during your turn, moving and reacting on its own. It otherwise Dodges unless you use a bonus action to command an action or give up an attack from your Attack action to order its strike. It acts freely if you are incapacitated and vanishes if you die. At 0 hit points it vanishes; a 1-minute ceremony returns it at full hit points to a free space within 5 feet. Use a Magic action to dismiss it to a pocket dimension or return it to a free space within 30 feet. It leaves its equipment or carried items behind on dismissal or at 0 hit points. After a long rest you can summon or change its form within 5 feet. Neutral; AC 13 + your Charisma modifier; HP 4 + four times your Warlock level; one d6 Hit Die per Warlock level; Initiative +2 (12); Speed 5 feet, fly 30 feet with hover. Ability scores Str 1, Dex 14, Con 10, Int 15, Wis 15 and Cha 16. It has Darkvision 60 feet, Passive Perception 12, your languages and proficiency bonus, and immunity to Charmed, Frightened and Prone. The creature adds your proficiency bonus to all its checks and saving throws. Celestial resists Radiant, Fiend resists Fire and Undead resists Necrotic. Its strike uses your spell attack modifier, 5-foot reach or 60-foot range; a hit deals 1d6 + 3 + your Charisma modifier of its resistance type. Once per day its Divine Power bonus action lets the Celestial touch another creature, restore 2d8 + your Charisma modifier hit points and end one of Blinded, Deafened or Poisoned; the Fiend swaps places with you within 60 feet; the Undead curses a creature you see within 30 feet of it for 1 minute, imposing disadvantage on attacks against you and the companion."
       },
       {
         "l": 3,
         "n": "Vestige Spells",
-        "d": "Choose Life, Light, Trickery, or War for your domain spells."
+        "d": "Choose the 2024 Life, Light, Trickery or War Cleric domain. Its domain spells count as Warlock spells for you and become always prepared at a Warlock level matching each Cleric gate on that domain’s spell list. For example, War grants Guiding Bolt, Magic Weapon, Shield of Faith and Spiritual Weapon at Warlock level 3."
       },
       {
         "l": 6,
         "n": "Vestige Power",
-        "d": "Share your companion’s resistance and let it recover its Divine Power on a short rest."
+        "d": "The companion regains Divine Power when you finish a short or long rest or use Magical Cunning. Within 30 feet of it, you share its damage resistances."
       },
       {
         "l": 10,
         "n": "Vestige Recovery",
-        "d": "When Vestige Companion would drop to 0 HP, Reaction and Pact Magic slot to instead set it to maximum HP, then teleport it to visible empty space within 30 feet of it. Once per Long Rest."
+        "d": "When the companion would drop to 0 hit points, spend a reaction and a Pact Magic slot to make its hit points equal its maximum instead. It teleports to a free space you can see within 30 feet of it. You regain this feature on a long rest."
       },
       {
         "l": 14,
         "n": "Semblance of Life",
-        "d": "Transform the companion into a stronger manifestation."
+        "d": "As a Magic action when the vestige is within 90 feet, transform it for up to 1 hour into a Celestial Spirit, Fiendish Spirit or Undead Spirit matching its type, using the corresponding Summon spell’s stat block. Use an effective spell level of half your Warlock level rounded down, capped at 9. Retain its personality, Divine Power bonus action, hit points and Hit Dice. It gains temporary hit points equal to the spirit’s hit points; the form ends early if those temporary points are depleted, and any left vanish after an hour. Regain this feature on a long rest."
       }
     ],
     "page": 13,
@@ -10382,37 +10382,37 @@
     "ed": "2024",
     "book": true,
     "src": "au",
-    "desc": "Add two conjuration spells to your book and another when you reach each new spell-slot level.",
+    "desc": "Conjurers bend distance and matter, teleporting between positions and calling creatures into being. Their summoned allies can take hits that would unravel a less durable conjuration.",
     "features": [
       {
         "l": 3,
         "n": "Benign Transposition",
-        "d": "Teleport or trade places with a willing creature within 30 feet."
+        "d": "As a bonus action, teleport up to 30 feet to a visible free space, or swap places with a willing Medium or smaller creature in a space you choose within range. Uses equal your Intelligence modifier (minimum one), and a long rest restores all uses."
       },
       {
         "l": 3,
         "n": "Conjuration Savant",
-        "d": "Add two conjuration spells to your book and another when you reach each new spell-slot level."
+        "d": "Add two Wizard Conjuration spells of level 2 or lower to your spellbook for free. When you unlock a new Wizard slot level, add another Wizard Conjuration spell of a level you can cast with your slots, also for free."
       },
       {
         "l": 6,
         "n": "Distant Transposition",
-        "d": "Double your transposition range and recover uses by spending a qualifying spell slot."
+        "d": "Benign Transposition reaches 60 feet. Spending a level 3 or higher spell slot restores one use without an action."
       },
       {
         "l": 6,
         "n": "Durable Summons",
-        "d": "When a slotted Conjuration spell creates or summons a creature, it appears with temporary HP equal to twice Wizard level; while those temporary HP remain, it resists all damage except Force, Necrotic, Psychic and Radiant."
+        "d": "When you use a slot to cast a Conjuration spell that summons or creates a creature, that creature appears with temporary hit points equal to twice your Wizard level. While those points remain it resists all damage except Force, Necrotic, Psychic and Radiant."
       },
       {
         "l": 10,
         "n": "Focused Conjuration",
-        "d": "Damage cannot break your Concentration on Conjuration spells."
+        "d": "Damage cannot break your concentration on a Conjuration spell."
       },
       {
         "l": 14,
         "n": "Splintered Summons",
-        "d": "Call two creatures with half hit points each instead of one with an eligible summoning spell."
+        "d": "When you use a slot for a Conjuration spell that summons a spirit whose stat block is in the spell, summon two of the same kind instead. Each appears in its own free space within range, uses the spell’s rules and stat block, and has half its normal maximum and current hit points. Both vanish if your concentration ends. Regain the use on a long rest, or spend a level 5 or higher spell slot to restore it without an action."
       }
     ],
     "page": 15,
@@ -10431,37 +10431,37 @@
     "ed": "2024",
     "book": true,
     "src": "au",
-    "desc": "Add two enchantments to your book and another when you reach each new spell-slot level.",
+    "desc": "Enchanters study attention, persuasion and memory. Some use that power to calm a confrontation; others make their influence impossible to remember.",
     "features": [
       {
         "l": 3,
         "n": "Enchanting Conversationalist",
-        "d": "Choose a social skill to gain proficiency and add Intelligence to its checks."
+        "d": "Choose proficiency in Deception, Intimidation or Persuasion. Add your Intelligence modifier (at least +1) to ability checks with that skill."
       },
       {
         "l": 3,
         "n": "Enchantment Savant",
-        "d": "Add two enchantments to your book and another when you reach each new spell-slot level."
+        "d": "Add two Wizard Enchantment spells of level 2 or lower to your spellbook for free. When you unlock a new Wizard slot level, add another Wizard Enchantment spell of a level you can cast with your slots, also for free."
       },
       {
         "l": 3,
         "n": "Hypnotic Presence",
-        "d": "Magic action choose visible creature within 10 ft that sees or hears you; WIS save vs spell DC or Charmed for up to 1 min and while Charmed Incapacitated, Speed 0. Ends if beyond 10 ft, cannot see or hear you, or takes damage. INT modifier uses (min 1) per Long Rest."
+        "d": "Use a Magic action to target one creature you see within 10 feet that can see or hear you. It makes a Wisdom save against your spell save DC. On failure it is charmed, incapacitated and has Speed 0 for up to 1 minute. This ends if it takes damage, moves more than 10 feet from you, or can no longer see or hear you. You can use it your Intelligence modifier times (at least once), with all uses restored on a long rest."
       },
       {
         "l": 6,
         "n": "Split Enchantment",
-        "d": "Increase the effective slot level of eligible enchantments without spending a higher slot."
+        "d": "When using a spell slot for an Enchantment spell that can affect an additional target when upcast, you may raise its effective level by one. Uses equal your Intelligence modifier and return on a long rest."
       },
       {
         "l": 10,
         "n": "Instinctive Charm",
-        "d": "Redirect an attack away from you and recover the ability by casting an enchantment."
+        "d": "When a visible creature within 30 feet hits you with an attack roll, spend your reaction to force a Wisdom save against your spell save DC. On failure the hit misses you. If another creature besides the attacker is within that attack’s range, redirect the same roll to it, choosing the target if several qualify. A long rest or casting an Enchantment spell with a slot restores this reaction."
       },
       {
         "l": 14,
         "n": "Alter Memories",
-        "d": "When casting a slotted Enchantment spell that imposes Charmed, choose one target unaware of your charm. Once before spell ends, Magic action forces INT save vs spell DC; on failure erase up to 1 + INT hours (minimum maximum of 1 hour), not exceeding spell duration; may erase less."
+        "d": "When you use a slot for an Enchantment spell that imposes Charmed, choose one target to remain unaware that you charmed it. Once before the spell ends, you can use a Magic action to force that creature to make an Intelligence save against your spell save DC. On failure you can remove up to 1 + your Intelligence modifier hours of memories (at least 1 hour for this limit), choosing less time if desired and never more than the spell’s duration."
       }
     ],
     "page": 16,
@@ -10480,37 +10480,37 @@
     "ed": "2024",
     "book": true,
     "src": "au",
-    "desc": "Add two necromancy spells to your book and another when you reach each new spell-slot level.",
+    "desc": "Necromancers study the vital energy that separates life, death and undeath. Their spellbooks shelter unusual familiars and improve the undead they call into service.",
     "features": [
       {
         "l": 3,
         "n": "Necromancy Savant",
-        "d": "Add two necromancy spells to your book and another when you reach each new spell-slot level."
+        "d": "Add two Wizard Necromancy spells of level 2 or lower to your spellbook for free. When you unlock a new Wizard slot level, add another Wizard Necromancy spell of a level you can cast with your slots, also for free."
       },
       {
         "l": 3,
         "n": "Necromancy Spellbook",
-        "d": "Use your book to summon a skeletal or zombie familiar, resist necrotic damage, and support nearby undead."
+        "d": "You resist Necrotic damage and add Find Familiar to your spellbook. Its form can be a Skeleton, Zombie or a normal familiar that you may make Undead. When you take the Attack action, you can give up one attack so your familiar can attack with its reaction. Casting a Necromancy spell with a slot also lets one Undead you see within 60 feet regain hit points equal to that slot’s level plus your Wizard level."
       },
       {
         "l": 6,
         "n": "Grave Power",
-        "d": "While holding spellbook, Arcane Recovery reduces Exhaustion by 1 if any; Wizard spell/feature Necrotic damage ignores Resistance."
+        "d": "While holding your spellbook, using Arcane Recovery reduces any Exhaustion by 1, and damage from your Wizard spells and features ignores Necrotic resistance."
       },
       {
         "l": 6,
         "n": "Undead Thralls",
-        "d": "Always prepare Animate Dead; free once per Long Rest; optionally increase effective casting level by 1 for any casting. While holding spellbook, Necromancy spells creating/summoning Undead increase its maximum/current HP by INT + half Wizard level (round down). Each controlled Undead within 60 ft adds INT Necrotic (min 1) on attack hits."
+        "d": "Always prepare Animate Dead; once per long rest you may cast it without a slot, and you can raise its effective level by 1 whenever you start casting it. While holding your spellbook, an Undead you create or summon with a Necromancy spell gains current and maximum hit points equal to your Intelligence modifier plus half your Wizard level, rounded down. Also while holding it, when an Undead you control within 60 feet hits with an attack roll it deals extra Necrotic damage equal to your Intelligence modifier, minimum 1."
       },
       {
         "l": 10,
         "n": "Harvest Undead",
-        "d": "Immediately after damage causes you to become Bloodied without reaching 0 HP, use Reaction to reduce a visible Undead under your control to 0 HP and immediately heal HP equal to Wizard level."
+        "d": "Immediately after damage makes you Bloodied without reducing you to 0 hit points, spend a reaction to reduce a visible Undead under your control to 0 hit points. Then regain hit points equal to your Wizard level."
       },
       {
         "l": 14,
         "n": "Death's Master",
-        "d": "While holding spellbook, Bonus Action grants chosen Necromancy-created/summoned Undead within 60 ft temporary HP equal to Wizard level, once per Long Rest. When visible Undead reaches 0 HP, optionally explode it: roll d6s equal to half unspent Hit Dice rounded up (min 1); creatures in 10-ft emanation DEX save for that Necrotic damage and no Reactions until their next turn starts, or half damage only on success. For uncontrolled Undead, spend Reaction and level 5+ slot."
+        "d": "While holding your spellbook, you can use a bonus action to give any number of Undead you created or summoned with Necromancy within 60 feet temporary hit points equal to your Wizard level, once per long rest. Also when a visible Undead drops to 0 hit points, you can detonate it. Roll d6s equal to half its remaining Hit Dice, rounded up, minimum one. All creatures in its 10-foot emanation make Dexterity saves: a failure takes the rolled Necrotic damage and loses reactions until its next turn starts; a success takes only half damage. Detonating an Undead you do not control requires a reaction and a level 5 or higher spell slot."
       }
     ],
     "page": 17,
@@ -10529,42 +10529,42 @@
     "ed": "2024",
     "book": true,
     "src": "au",
-    "desc": "Add two transmutation spells to your book and another when you reach each new spell-slot level.",
+    "desc": "Transmuters remake bodies and materials rather than treating their present forms as fixed. A portable stone can lend the benefits of their work to another bearer.",
     "features": [
       {
         "l": 3,
         "n": "Transmutation Savant",
-        "d": "Add two transmutation spells to your book and another when you reach each new spell-slot level."
+        "d": "Add two Wizard Transmutation spells of level 2 or lower to your spellbook for free. When you unlock a new Wizard slot level, add another Wizard Transmutation spell of a level you can cast with your slots, also for free."
       },
       {
         "l": 3,
         "n": "Transmuter's Stone",
-        "d": "Invest your magic in a stone that provides a configurable benefit."
+        "d": "At the end of a long rest, you can make a Tiny stone that lasts until you make another and serves as your Wizard focus. Its bearer gains Constitution saving throw proficiency plus one choice: Darkvision 60 feet or +60 feet to existing Darkvision; resistance to Acid, Cold, Fire, Lightning, Poison or Thunder; or +10 feet Speed. Choose when creating it and change the benefit when you cast a slotted Transmutation spell."
       },
       {
         "l": 3,
         "n": "Wondrous Alteration",
-        "d": "Always prepare Alter Self; free once per Long Rest. Under its effects: Aquatic Adaptation grants Bonus Action Dash underwater; Change Appearance grants advantage on Deception; Natural Weapons damage becomes 2d6 of associated type, plus advantage on CON concentration saves."
+        "d": "Always prepare Alter Self; you can cast it without a slot once per long rest. Aquatic Adaptation lets you Dash as a bonus action underwater. Change Appearance gives advantage on Charisma (Deception) checks. Natural Weapons deal 2d6 of the growth’s damage type and grant advantage on Constitution saves to keep concentration."
       },
       {
         "l": 6,
         "n": "Empowered Transmutation",
-        "d": "When slotted Transmutation spell has neither attack roll nor save, optionally increase effective level by 1. INT modifier uses (min 1) per Long Rest."
+        "d": "When a slotted Transmutation spell requires neither an attack roll nor a saving throw, you can increase its effective level by 1. Uses equal your Intelligence modifier (at least one) and return on a long rest."
       },
       {
         "l": 10,
         "n": "Potent Stone",
-        "d": "Choose up to two Transmuter's Stone benefits on creation; each only once except Resistance twice with different types. Change either/both on casting slotted Transmutation. Add options Mighty Build (advantage on STR saves; count one size larger for carry capacity) and Tremorsense 30 ft."
+        "d": "The stone can grant two benefits. Choose each type only once, except Resistance can be chosen twice for different damage types. Change either or both benefits when you cast slotted Transmutation. The new options are Mighty Build (advantage on Strength saves and one size larger for carrying capacity) and Tremorsense out to 30 feet."
       },
       {
         "l": 10,
         "n": "Shape-Shifter",
-        "d": "Always prepare Polymorph; free once per Long Rest. Once per Long Rest when targeting self, modify to retain memory, communication, INT/WIS/CHA, proficiencies, class features and feats in addition to spell's retained statistics. May cast Transmutation spells lacking costly/consumed materials while transformed."
+        "d": "Always prepare Polymorph and can cast it without a slot once per long rest. Separately once per long rest, when casting it on yourself you can keep your memories, communication, Intelligence, Wisdom, Charisma, proficiencies, class features and feats. In that form you can cast only Transmutation spells without materials that are priced or consumed."
       },
       {
         "l": 14,
         "n": "Master Transmuter",
-        "d": "Carry stone, Magic action choose one effect; stone crumbles unless spend level 7+ slot as part of action. Major Transformation: handle nonmagical object ≤10-ft cube or eight joined 5-ft cubes for 10 min; convert to nonmagical object of similar mass/size and no greater value. Panacea: touch creature, heal half maximum HP (round down), remove magical contagions, curses including cursed attunement, Poisoned and Petrified. Restore Life: Raise Dead without slot, stone substitutes materials. Restore Youth: willing touched creature loses all Exhaustion and permanently looks 3d10 years younger, minimum young adult."
+        "d": "While carrying the stone, use a Magic action for one of four effects. It crumbles afterward unless you spend a level 7 or higher slot as part of the action. Major Transformation: handle a nonmagical object for 10 minutes and remake it into another nonmagical object of comparable size and mass and no higher value; up to a 10-foot cube or eight connected 5-foot cubes. Panacea: touch a creature to restore half its maximum hit points rounded down, cure magical contagions, remove all curses including cursed attunement, and end Poisoned and Petrified. Restore Life: cast Raise Dead without a slot, using the stone as the materials. Restore Youth: touch a willing creature, reduce its Exhaustion to 0, and make it permanently look 3d10 years younger, no younger than early adulthood."
       }
     ],
     "page": 19,

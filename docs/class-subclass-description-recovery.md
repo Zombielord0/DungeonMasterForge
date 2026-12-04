@@ -353,3 +353,17 @@ Audit base-class rows that still fall back to short, generic text; prioritize Cl
 - Source: Van Richten’s Guide to Ravenloft, printed pp. 28–31. College of Spirits now displays a numbered twelve-tale rules reference, the focus and casting requirements, the Spirit Session participant and spell thresholds, and the start-of-rest reset.
 - The original Undead patron now shows its complete expanded spell options, Form of Dread limits, Necrotic Husk’s long-rest count, and Spirit Projection’s shared consequences, component distinctions and healing. It does not overwrite The Undying or the revised patron.
 - Rules text only, no changes to grant tables, feature levels/IDs, homebrew or effects. Candidate 81/233 supported raw supplemental subclass entries (2/2 from this book and 2/2 Fizban).
+
+## Original Ravnica and Bigby subclass text
+
+- [Guildmasters’ Guide to Ravnica](https://www.dndbeyond.com/sources/dnd/ggtr), 2018 first printing, pp. 25–27. The original Order Domain spell tiers appear in the overview, and the separate later optional Blessed Strikes row is still labeled as a Tasha’s replacement rather than part of Ravnica. Original Symbiotic Entity deals Poison on melee weapon hits; the Halo itself deals Necrotic. The Wild Shape and cube ending conditions are distinct.
+- [Bigby Presents: Glory of the Giants](https://www.dndbeyond.com/sources/dnd/gotg), pp. 11–12, Path of the Giant. Replaced all five source-only pointers with original summaries; preserved Rage gating, thrown-weapon range and instantaneous return, unwilling saving throw, and size and reach limits. [Publisher overview](https://www.dndbeyond.com/posts/1533-path-of-the-giant-barbarian-hurl-your-enemies-with).
+- Exact source-specific Compendium previews now check the three summaries and the coexistence of the Ravnica and Tasha’s Spores entries. No changed IDs, feature levels, spell grants, source defaults, or combat automation.
+
+- The Giant entry replaces its older secondary build-time fallback; the stable catalog row now supplies the verified text directly.
+
+## Arcana Unleashed: seven revised subclass references
+
+- [Arcana Unleashed, chapter 1](https://www.dndbeyond.com/sources/dnd/au), pp. 8–11 and 13–21, checked against the corresponding published-printing rules. Expanded Arcana Domain, Arcane Archer, Vestige Patron, Conjurer, Enchanter, Necromancer and Transmuter in original wording. The publisher’s [subclass overview](https://www.dndbeyond.com/posts/2209-harness-magical-might-with-these-8-arcana) corroborates the revised source rather than the 2014-era versions or playtest.
+- Added exact revised Compendium checks for the seven references, including Arcane Shot scaling, Vestige companion stat line and powers, revised school spells, and restrictions on summons, charms, undead and transmutations. No automated combat, grants, saves or resource handling changed.
+- Warrior of the Mystic Arts remains open: the supplied Markdown describes the progression table but does not include its spell-slot and prepared-spell rows. Do not substitute the pre-release playtest for the published table.

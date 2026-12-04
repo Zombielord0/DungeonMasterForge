@@ -4834,6 +4834,56 @@ const { chromium } = require("playwright");
     assert.match(ravenloftSubclasses[1].features["Spirit Projection"],/1 hour.*concentration.*teleport your body.*Conjuration and Necromancy.*without a gold cost.*hover.*difficult terrain.*1d10 Force.*once on each of your turns.*half.*long rest/s);
     assert.match(ravenloftSubclasses[1].text,/Van Richten.*not automatic grants.*Bane and False Life.*Antilife Shell and Cloudkill.*Form of Dread.*Grave Touched.*Necrotic Husk.*1d4 long rests/s);
 
+    const ravnicaAndGiant=await page.evaluate(async()=>{
+      const rows=[];
+      for(const [cls,name,id,src,source] of [
+        ["Cleric","Order Domain","reference-ggr-cleric-order-domain","ggr","Ravnica"],
+        ["Druid","Circle of Spores","reference-ggr-druid-circle-of-spores","ggr","Ravnica"],
+        ["Barbarian","Path of the Giant","reference-bgg-barbarian-path-of-the-giant","bgg","Giants"]
+      ]){
+        const row=subclassEntry("2014",cls,name,true,id);
+        const matches=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows.filter(r=>r.name===name&&r.group===cls);
+        const choice=matches.find(r=>r.source.includes(source));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        rows.push({id:row?.id,src:row?.src,expected:src,text,sources:matches.map(r=>r.source)});
+      }
+      return rows;
+    });
+    assert.deepEqual(ravnicaAndGiant.map(x=>x.src),ravnicaAndGiant.map(x=>x.expected));
+    assert.match(ravnicaAndGiant[0].text,/Ravnica.*Command and Heroism.*Commune and Dominate Person.*spend their reaction.*fail.*drop.*not part of the Ravnica original/s);
+    assert.match(ravnicaAndGiant[1].text,/Ravnica.*Chill Touch.*1d4 Necrotic.*1d10.*4 temporary hit points.*1d6 Poison.*10 minutes.*10-foot cube.*once per turn/s);
+    assert.ok(ravnicaAndGiant[1].sources.some(source=>source.includes("Tasha")));
+    assert.match(ravnicaAndGiant[2].text,/Giants.*Druidcraft or Thaumaturgy.*Rage Damage bonus.*20-foot normal range.*60-foot long range.*returns to your hand.*DC is 8.*Large or Huge.*2d6/s);
+
+    const revisedArcana=await page.evaluate(async()=>{
+      const targets=[
+        ["Cleric","Arcana Domain","arcana-domain"],["Fighter","Arcane Archer","arcane-archer"],
+        ["Warlock","Vestige Patron","vestige-patron"],["Wizard","Conjurer","conjurer"],
+        ["Wizard","Enchanter","enchanter"],["Wizard","Necromancer","necromancer"],["Wizard","Transmuter","transmuter"]
+      ];
+      const results=[];
+      for(const [cls,name,key] of targets){
+        const id="reference-au-"+key;
+        const option=subclassEntry("2024",cls,name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2024",type:"Subclass"})).rows.find(row=>row.name===name&&row.group===cls&&row.source.includes("Arcana Unleashed"));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        results.push({id:option?.id,expected:id,source:option?.src,text});
+      }
+      return results;
+    });
+    assert.ok(revisedArcana.every(x=>x.id===x.expected&&x.source==="au"));
+    [
+      /Arcana Unleashed.*Nystul.*2d8.*first save.*Dispell.*one Wizard spell of each of levels 6, 7, 8 and 9/is,
+      /Arcana Unleashed.*d8 at Fighter 10, d10 at 15 and d12 at 18.*Piercing.*Seeking.*120-foot vine.*Indomitable Teleport/is,
+      /Arcana Unleashed.*1-minute ceremony.*AC 13.*30 feet with hover.*Life, Light, Trickery or War.*Pact Magic slot.*capped at 9/is,
+      /Arcana Unleashed.*30 feet.*60 feet.*except Force, Necrotic, Psychic and Radiant.*half its normal maximum.*level 5 or higher/is,
+      /Arcana Unleashed.*Charmed.*incapacitated.*effective level by one.*same roll.*Intelligence save/is,
+      /Arcana Unleashed.*Skeleton, Zombie.*60 feet.*Arcane Recovery.*Animate Dead.*Bloodied.*remaining Hit Dice/is,
+      /Arcana Unleashed.*Constitution saving throw proficiency.*2d6.*Tremorsense.*Polymorph.*level 7.*Raise Dead.*3d10/is
+    ].forEach((pattern,index)=>assert.match(revisedArcana[index].text,pattern,revisedArcana[index].expected));
+
     const tceDruids=await page.evaluate(async()=>{
       const names=["Circle of Spores","Circle of Stars","Circle of Wildfire"];
       const keys=["spores","stars","wildfire"];

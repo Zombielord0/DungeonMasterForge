@@ -12,6 +12,12 @@ const NEWS = [
     "Dungeon Map models the walls and torchlight of your dungeon. World Builder and the atlas show raised terrain.",
     "Open 3D preview to orbit, zoom or pause the animation. The preview is private to your screen."
   ] },
+  { id:"2026-12-03-arcana-unleashed-subclass-reference", date:"2026-12-03", title:"Expanded Arcana Unleashed subclass rules", go:"roster", items:[
+    "Read the revised Arcane Archer’s eight shots, the Vestige companion’s stats and forms, Arcana Domain spells, and four Wizard traditions."
+  ]},
+  { id:"2026-12-03-ravnica-bigby-subclass-reference", date:"2026-12-03", title:"Expanded Ravnica and Bigby subclass rules", go:"roster", items:[
+    "Look up the original Order Domain spells and Circle of Spores rules, plus Path of the Giant’s size, throwing and elemental damage rules."
+  ]},
   { id:"2026-12-03-van-richten-subclass-reference", date:"2026-12-03", title:"Expanded Van Richten’s subclass rules", go:"roster", items:[
     "Read all twelve Spirit Tales and how Spirit Session spells work. The original Undead patron lists its spell choices and Spirit Projection rules."
   ]},
