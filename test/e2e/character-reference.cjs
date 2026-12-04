@@ -361,6 +361,23 @@ const { chromium } = require("playwright");
     assert.equal(spentScarab.attuned,false);
     await dialog.getByRole("button",{name:"Close"}).click();
     await page.evaluate(() => {
+      const c=rosterCur(),pipes=IT.data[edOf(c)].find(x=>x.n==="Pipes of the Sewers"&&!x.src);
+      c.inv.push({id:"test-pipes-sewers",ref:pipes.id,n:pipes.n,qty:1,eq:true,att:true,attuned:true});
+      renderRosterMain();
+    });
+    await page.locator('#sec-gear [data-item-details="test-pipes-sewers"]').click();
+    assert.match(await dialog.textContent(),/Rules source: SRD 5\.(?:1 · page 232|2\.1 · page 234)/);
+    await dialog.locator("[data-item-charge-start]").fill("3");
+    await dialog.locator("[data-item-init]").click();
+    assert.equal(await dialog.locator("[data-item-use]").count(),3);
+    assert.match(await dialog.locator("[data-item-use]").nth(1).textContent(),/2 swarms \(Bonus Action/);
+    await dialog.locator("[data-item-use]").nth(1).click();
+    await page.locator("#modalYes").click();
+    assert.match(await dialog.textContent(),/Charges: 1 \/ 3/);
+    const savedSewersCharges=await page.evaluate(()=>{const saved=JSON.parse(localStorage.getItem("dmforge.pcs.v1")||"{}");return saved.roster?.flatMap(c=>c.inv||[]).find(i=>i.id==="test-pipes-sewers")?.itemCharge?.left;});
+    assert.equal(savedSewersCharges,1);
+    await dialog.getByRole("button",{name:"Close"}).click();
+    await page.evaluate(() => {
       const c=rosterCur(),ring=IT.data[edOf(c)].find(x=>x.n==="Ring of Shooting Stars"&&!x.src);
       c.inv.push({id:"test-shooting-stars",ref:ring.id,n:ring.n,qty:1,eq:true,att:true,attuned:true});
       renderRosterMain();
