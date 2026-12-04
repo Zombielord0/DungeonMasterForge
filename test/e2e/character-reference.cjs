@@ -4856,7 +4856,8 @@ const { chromium } = require("playwright");
     assert.match(partialVariants[1].text,/False Life, Spare the Dying, Witch Bolt.*Antilife Shell, Raise Dead.*Jolt to Life/is);
     assert.match(partialVariants[1].text,/Arcane Conduit.*your own senses.*within 120 feet.*Ferocity.*d6.*Death Burst deals 4d4.*ignores Resistance.*Life Transfer.*current Hit Points/is);
     assert.match(partialVariants[1].text,/interfere with Opportunity Attacks, absorb Lightning damage, and harm nearby creatures in a Death Burst/is);
-    assert.match(partialVariants[1].text,/stat block.*not reproduced here/is);
+    assert.match(partialVariants[1].text,/Publisher example:.*Small Undead.*30-foot Speed.*Blindsight to 60 feet.*Lightning damage.*Death Burst.*within 10 feet.*Dexterity save.*Dreadful Swipe.*5-foot reach.*Opportunity Attacks/is);
+    assert.match(partialVariants[1].text,/level-3 example does not verify the full published stat block or the companion’s scaling statistics/i);
 
     const tohErrata=await page.evaluate(async cases=>{
       const found=[];
