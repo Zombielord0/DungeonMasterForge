@@ -147,6 +147,25 @@ export function addSrdBindingWandContracts(items){
  return out;
 }
 
+// SRD 5.1/5.2.1: a Ring of Three Wishes has a finite pool. The third use
+// leaves the physical ring in inventory as a nonmagical object.
+export function addSrdFiniteChargeContracts(items){
+ const out={...items};
+ for(const ed of ["2014","2024"]){
+  const rows=items[ed].mi;
+  const found=rows.filter(x=>x.n==="Ring of Three Wishes"&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary);
+  const rules=found[0]?.d||"";
+  if(found.length!==1||found[0].cat!=="Ring"||!/expend 1 of its 3 charges to cast (?:the )?wish/i.test(rules)||
+     !/ring becomes nonmagical when you use the last charge/i.test(rules))
+   throw Error("SRD finite charge source mismatch: "+ed+" Ring of Three Wishes");
+  out[ed]={...items[ed],mi:rows.map(x=>x===found[0]?{
+   ...x,maxCharges:3,chargeRecharge:{at:"none",dice:0,add:0},
+   spellChargeCosts:{Wish:1},lastChargeNonmagical:true
+  }:x)};
+ }
+ return out;
+}
+
 
 // Phase 7: only intact edition-specific SRD archive records.
 // A once-per-dawn ability uses a single-use pool; at-will spells cost zero.

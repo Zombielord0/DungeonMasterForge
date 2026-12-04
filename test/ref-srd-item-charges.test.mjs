@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
-import {addSrdWandChargeContracts,addSrdAccessoryChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts} from "../tools/ref-srd-item-charges.mjs";
+import {addSrdWandChargeContracts,addSrdAccessoryChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts,addSrdFiniteChargeContracts} from "../tools/ref-srd-item-charges.mjs";
 const raw=JSON.parse(readFileSync(new URL("../data/items.json",import.meta.url),"utf8"));
 const data=addSrdWandChargeContracts(raw);
 const get=(ed,n)=>data[ed].mi.find(x=>x.n===n&&!x.src);
@@ -167,4 +167,32 @@ test("Binding Wand restores only the missing revised SRD spell and keeps legacy 
  const broken=structuredClone(raw);
  broken["2024"].mi.find(x=>x.n==="Wand of Binding"&&!x.src).d="7 charges";
  assert.throws(()=>addSrdBindingWandContracts(broken),/binding wand source mismatch/);
+});
+
+test("finite wish charges never recharge and leave the physical ring nonmagical",()=>{
+ const corrected=addSrdFiniteChargeContracts(raw);
+ const source=readFileSync(new URL("../src/app/13f-item-details.js",import.meta.url),"utf8");
+ const ctx={itemRulesIncomplete:x=>!!x?.referenceOnly,console};
+ runInNewContext(source.slice(0,source.indexOf('$("#rosterMain").addEventListener'))+
+  "\nObject.assign(globalThis,{itemChargeInitialize,itemChargeUse,itemChargeDawn,itemChargeState});",ctx);
+ for(const ed of ["2014","2024"]){
+  const ring={...corrected[ed].mi.find(x=>x.n==="Ring of Three Wishes"&&!x.src),id:ed+"-wishes",ed};
+  assert.equal(ring.chargeRecharge.at,"none");
+  assert.equal(ring.spellChargeCosts.Wish,1);
+  const worn={ref:ring.id,n:ring.n,note:"family heirloom",qty:1,eq:true,attuned:true};
+  assert.equal(ctx.itemChargeInitialize(worn,ring,1),true);
+  assert.equal(ctx.itemChargeDawn(worn,ring,()=>{throw Error("No recharge roll");}),null);
+  const spent=ctx.itemChargeUse(worn,ring,0,()=>{throw Error("No destruction roll");});
+  assert.equal(spent.becameNonmagical,true);
+  assert.equal(worn.qty,1);
+  assert.equal(worn.eq,true);
+  assert.equal(worn.attuned,false);
+  assert.equal(worn.ref,"");
+  assert.match(worn.n,/nonmagical/);
+  assert.equal(worn.depletedFrom.note,"family heirloom");
+  assert.equal(ctx.itemChargeState(worn,ring),null);
+ }
+ const broken=structuredClone(raw);
+ broken["2014"].mi.find(x=>x.n==="Ring of Three Wishes"&&!x.src).d="3 charges";
+ assert.throws(()=>addSrdFiniteChargeContracts(broken),/finite charge source mismatch/);
 });

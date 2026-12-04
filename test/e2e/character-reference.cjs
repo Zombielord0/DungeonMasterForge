@@ -312,6 +312,22 @@ const { chromium } = require("playwright");
     assert.match(await dialog.textContent(), /Charges: 1 \/ 3/);
     await dialog.getByRole("button",{name:"Close"}).click();
     await page.evaluate(() => {
+      const c=rosterCur(),ring=IT.data["2024"].find(x=>x.n==="Ring of Three Wishes"&&!x.src);
+      c.inv.push({id:"test-finite-charge",ref:ring.id,n:ring.n,qty:1,eq:true});
+      renderRosterMain();
+    });
+    await page.locator('#sec-gear [data-item-details="test-finite-charge"]').click();
+    await dialog.locator("[data-item-charge-start]").fill("1");
+    await dialog.locator("[data-item-init]").click();
+    assert.equal(await dialog.locator("[data-item-dawn]").count(),0);
+    await dialog.locator("[data-item-use]").first().click();
+    await page.locator("#modalYes").click();
+    const spentWish=await page.evaluate(()=>rosterCur().inv.find(i=>i.id==="test-finite-charge"));
+    assert.equal(spentWish.ref,"");
+    assert.equal(spentWish.qty,1);
+    assert.match(spentWish.n,/nonmagical/);
+    await dialog.getByRole("button",{name:"Close"}).click();
+    await page.evaluate(() => {
       const c=rosterCur(),staff=IT.data["2024"].find(x=>x.n==="Staff of Thunder and Lightning"&&!x.src);
       c.inv.push({id:"test-daily-staff",ref:staff.id,n:staff.n,qty:1,eq:true,att:true,attuned:true});
       renderRosterMain();
