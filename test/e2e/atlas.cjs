@@ -40,6 +40,19 @@ const server = http.createServer((req, res) => {
   });
   check("atlas: the same recipe draws the same picture", t1.same && t1.diff, JSON.stringify([t1.same, t1.diff]));
   check("atlas: maps are drawn at 1600 × 1100", t1.size[0] === 1600 && t1.size[1] === 1100, JSON.stringify(t1.size));
+  const matteWater = await p.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = ATLAS_W; canvas.height = ATLAS_H;
+    const ctx = canvas.getContext("2d");
+    const palette = ATLAS_PAL.temperate;
+    atlasPaintRelief(ctx, {
+      W: 2, H: 2, h: [-.8, -.005, -.8, -.005], wet: [0, 0, 0, 0], climate: "temperate", land: "balanced",
+    }, palette, "quiet-water");
+    const rgb = (x, y) => [...ctx.getImageData(x, y, 1, 1).data].slice(0, 3);
+    return [rgb(20, 40), rgb(ATLAS_W - 20, ATLAS_H - 40)]
+      .every(color => color.every((value, channel) => value === palette.water[channel]));
+  });
+  check("atlas: shallow and deep sea use the same matte color beneath the map artwork", matteWater);
   check("atlas: island has sea on every edge; inland has no sea at all", t1.edgeSea && t1.inlandSea === 0, JSON.stringify([t1.edgeSea, t1.inlandSea]));
   check("atlas: \"mountains\" has more high ground than \"plains\"", t1.mtn > t1.pl * 1.5, JSON.stringify([t1.mtn, t1.pl]));
   check("atlas: rivers end in sea or a lake", t1.riversOk && t1.anyRiver);
@@ -211,8 +224,11 @@ const server = http.createServer((req, res) => {
   check("tv: the button now says Off TV", /Off TV/.test(await p.textContent('[data-at="tv"]')));
   let n = await tv.evaluate(() => window.tvFrames || 0);
   await p.evaluate(() => { $("#atlasCv").scrollIntoView({ block: "center" }); });
-  const vp = await pinAt(ids.velmor); await p.mouse.click(vp.x, vp.y); await p.waitForSelector('#atlasMenu:not([hidden]) [data-atp="reveal"]'); await p.click('#atlasMenu [data-atp="reveal"]');
-  check("tv: revealing a place re-sends the picture with its name", await waitFrame(n) && await p.waitForFunction(() => atlasTvLabels().includes("Velmor"), null, { timeout: 8000 }).then(() => true, () => false));
+  const vp = await pinAt(ids.velmor); await p.mouse.click(vp.x, vp.y); await p.waitForSelector('#atlasMenu:not([hidden]) [data-atp="reveal"]');
+  const chosen = await p.evaluate(() => wp(ATLAS_VIEW.menu)?.name);
+  await p.click('#atlasMenu [data-atp="reveal"]');
+  const sent = await waitFrame(n), revealed = await p.waitForFunction(() => atlasTvLabels().includes("Velmor"), null, { timeout: 8000 }).then(() => true, () => false);
+  check("tv: revealing a place re-sends the picture with its name", sent && revealed, JSON.stringify({ chosen, sent, labels: await p.evaluate(() => atlasTvLabels()) }));
   const nPing = await tv.evaluate(() => window.__msgs.filter(m => m.t === "ping").length);
   /* a spot on the map that's on screen and not under anything (bars, the pin menu), away from the pins */
   const box = await p.evaluate(() => { const cv = $("#atlasCv"); cv.scrollIntoView({ block: "center" }); const r = cv.getBoundingClientRect();
@@ -243,8 +259,12 @@ const server = http.createServer((req, res) => {
   check("region builder: an island reads \"An island\" and its name starts with The", await p.evaluate(() => { W.build.o.name = ""; const d = wbDraft(); return /^An island/.test(d.desc) && /^The /.test(d.name); }), await p.evaluate(() => wbDraft().desc + " / " + wbDraft().name));
   const rb_fid = await p.evaluate(() => document.querySelector("#worldMain [data-wbname]").dataset.wbname);
   const nbox = `#worldMain [data-wbname="${rb_fid}"]`;
-  await p.fill(nbox, "Dragonspine"); await p.waitForTimeout(100);
-  check("region builder: your own feature name is used, and the box keeps focus", await p.evaluate(id => W.build.o.names[id] === "Dragonspine" && wbDraft().atlas.names.find(f => f.id === id).name === "Dragonspine" && document.activeElement && document.activeElement.dataset.wbname === id, rb_fid));
+  await p.fill(nbox, "Dragonspine");
+  const customName = await p.waitForFunction(id => W.build.o.names?.[id] === "Dragonspine"
+    && wbDraft().atlas.names.find(f => f.id === id)?.name === "Dragonspine"
+    && document.activeElement?.dataset.wbname === id, rb_fid, { timeout: 8000 }).then(() => true, () => false);
+  check("region builder: your own feature name is used, and the box keeps focus", customName,
+    JSON.stringify(await p.evaluate(id => ({ name: W.build.o.names?.[id], focused: document.activeElement?.dataset.wbname }), rb_fid)));
   await p.fill(nbox, ""); await p.waitForTimeout(100);
   check("region builder: an emptied name goes back to the made-up one", await p.evaluate(id => { const d = wbDraft().atlas; return d.names.find(f => f.id === id).name === atlasNames(d).find(f => f.id === id).name && !!d.names.find(f => f.id === id).name; }, rb_fid));
   await p.fill(nbox, "Dragonspine"); await p.waitForTimeout(100);

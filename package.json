@@ -12,6 +12,7 @@
     "test:backup": "node tools/build.mjs --quiet && node test/e2e/backup.cjs",
     "test:tv": "node tools/build.mjs --quiet && node test/e2e/tv.cjs",
     "test:mapvis": "node tools/build.mjs --quiet && node test/e2e/map-visuals.cjs",
+    "test:map3d": "node tools/build.mjs --quiet && node test/e2e/map-preview.cjs",
     "test:mapedit": "node tools/build.mjs --quiet && node test/e2e/map-editor.cjs",
     "test:mapio": "node tools/build.mjs --quiet && node test/e2e/map-import.cjs",
     "test:shop": "node tools/build.mjs --quiet && node test/e2e/shop.cjs",
@@ -82,6 +83,7 @@
     "test:requests": "node tools/build.mjs --quiet && node test/e2e/requests.cjs",
     "test:extras": "node tools/build.mjs --quiet && node test/e2e/extras.cjs",
     "test:bulk": "node tools/build.mjs --quiet && node test/e2e/bulk-import.cjs",
+    "audit:compendium": "node tools/build.mjs --quiet && node tools/audit-compendium-rows.cjs",
     "test:qabrowser": "node tools/build.mjs --quiet && node test/e2e/qa-browser.cjs"
   },
   "dependencies": {
@@ -93,6 +95,7 @@
   "devDependencies": {
     "@netlify/database-dev": "^1.0.2",
     "esbuild": "^0.28.2",
-    "pg": "^8.13.0"
+    "pg": "^8.13.0",
+    "three": "0.187.0"
   }
 }

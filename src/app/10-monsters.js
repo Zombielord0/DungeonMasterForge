@@ -513,7 +513,7 @@ function bsLoad() {
 function bsPrepareMonster(m, ed, i) {
   m.id = ed + "-" + i;
   m.cast = [...m.traits, ...m.actions].some(([n]) => /spellcasting/i.test(n));
-  m.blob = [...m.traits, ...m.actions, ...(m.bonus || []), ...(m.reacts || []), ...(m.legend || [])].map(x => x.join(" ")).join(" ").toLowerCase();
+  m.blob = [...m.traits, ...m.actions, ...(m.bonus || []), ...(m.reacts || []), ...(m.legend || [])].map(x => x.join(" ")).concat(m.desc || "",bsPrintedGear(m,ed)).join(" ").toLowerCase();
 }
 const bsFind = id => BS.data[id.split("-")[0]][+id.split("-")[1]];
 const bsPB = cr => cr < 5 ? 2 : cr < 9 ? 3 : cr < 13 ? 4 : cr < 17 ? 5 : cr < 21 ? 6 : cr < 25 ? 7 : cr < 29 ? 8 : 9;
@@ -560,7 +560,16 @@ function bsInCamp(m, ed) {
   const c = Store.get($("#bsCamp").value);
   return !!(c?.bestiary?.some(b => bsCampaignMatch(b, m, ed)));
 }
+const bsDescription = m => typeof m.desc === "string" ? m.desc.trim() : "";
+const bsPrintedGear = (m, ed) => ed === "2024" && !m.src && Array.isArray(m.srdGear) ? m.srdGear.join(", ") : "";
+const bsBlackFlagStats = m => m.src === "bfrd" && Array.isArray(m.bfrdPrintedStats?.modifiers) &&
+  m.bfrdPrintedStats.modifiers.length === 6 && m.bfrdPrintedStats.modifiers.every(Number.isInteger) ? m.bfrdPrintedStats : null;
+const bsBlackFlagSource = stats => stats?.version === "1.2"
+  ? "https://koboldpress.com/wp-content/uploads/2026/09/Black-Flag-Roleplaying-v1-2.pdf"
+  : "https://koboldpress.com/wp-content/uploads/2024/05/Black-Flag-Roleplaying.pdf";
+const bsChallengeText = (m, ed) => `${crLabel(m.cr)} (${monsterXP(m).toLocaleString("en-US")} XP${ed === "2024" && Number.isFinite(m.xpLair) ? `, or ${m.xpLair.toLocaleString("en-US")} XP in its lair` : ""})`;
 function bsSbHTML(m, ed) {
+  const printed = bsBlackFlagStats(m);
   const line = (k, v) => v ? `<div class="sb-l"><b>${k}</b> ${v}</div>` : "";
   const sec = (h, arr, intro = "") => arr && arr.length ? `<h4 class="sb-h">${h}</h4>${intro}${arr.map(([n, t]) => `<p><b><i>${esc(n)}.</i></b> ${bsFmt(t)}</p>`).join("")}` : "";
   const the = "the " + m.n.toLowerCase();
@@ -572,36 +581,43 @@ function bsSbHTML(m, ed) {
     ${monsterReferenceOnly(m) ? `<p class="hint"><b>Reference only:</b> This entry contains incomplete or unapproved rules. Consult the exact source; not a complete playable stat block.</p>` : ""}
     <div class="sb-name">${esc(m.n)}</div>
     <div class="sb-sub">${esc(bsSub(m))}</div>
+    ${bsDescription(m) ? `<p class="mb-desc">${bsFmt(bsDescription(m))}</p>` : ""}
     <div class="sb-rule"></div>
     ${line("Armor Class", `${m.ac}${m.acd ? ` (${esc(m.acd)})` : ""}`)}${line(ed === "2024" ? "Initiative" : "", ed === "2024" ? `${sgn(m.init)} (${10 + m.init})` : "")}
     ${line("Hit Points", `${m.hp}${m.hd ? ` (${esc(m.hd)})` : ""}`)}${line("Speed", esc(m.speed))}
     <div class="sb-rule"></div>
-    <div class="abil">${AB.map((a, i) => `<div class="ab"><div class="n">${AB_NAME[a]}</div><div class="m">${sgn(mod(m.scores[i]))}</div><div class="s">${m.scores[i]}</div></div>`).join("")}</div>
+    ${printed ? line("Printed ability modifiers", "Black Flag") : ""}
+    <div class="abil">${AB.map((a, i) => `<div class="ab"><div class="n">${AB_NAME[a]}</div><div class="m">${sgn(printed ? printed.modifiers[i] : mod(m.scores[i]))}</div>${printed ? "" : `<div class="s">${m.scores[i]}</div>`}</div>`).join("")}</div>
     <div class="sb-rule"></div>
     ${line("Saving Throws", esc((m.saves || []).join(", ")))}${line("Skills", esc((m.skills || []).join(", ")))}
     ${line("Damage Vulnerabilities", esc(m.vul))}${line("Damage Resistances", esc(m.res))}${line("Damage Immunities", esc(m.imm))}${line("Condition Immunities", esc(m.ci))}
     ${line("Senses", esc(m.senses))}${line("Languages", esc(m.lang))}
-    ${line("Challenge", `${crLabel(m.cr)} (${monsterXP(m).toLocaleString()} XP)`)}${line("Proficiency Bonus", sgn(bsPB(m.cr)))}${line("Gestalt", esc(m.gestalt || ""))}
+    ${line("Gear", esc(bsPrintedGear(m, ed)))}
+    ${line("Challenge", bsChallengeText(m, ed))}${line("Proficiency Bonus", sgn(bsPB(m.cr)))}${line("Gestalt", esc(m.gestalt || ""))}
     <div class="sb-rule"></div>
     ${(m.traits || []).map(([n, t]) => `<p><b><i>${esc(n)}.</i></b> ${bsFmt(t)}</p>`).join("")}
     ${sec("Actions", m.actions)}${sec("Bonus Actions", m.bonus)}${sec("Reactions", m.reacts)}${sec("Legendary Actions", m.legend, legIntro)}${sec("Lair Actions", (m.lair || []).map((a,i)=>Array.isArray(a)?a:["Lair action "+(i+1),a]), "<p>Use the encounter’s initiative setting (2014 default: 20, losing ties).</p>")}${sec("Mythic Actions", m.mythic)}${sec("Regional Effects", regional)}${sec("Boss Phases", (m.phases || []).map(p => [`${p.name} (at ${p.hp} hit points)`, p.text]))}
+    ${printed ? `<p class="hint book-line">Printed stats: <a href="${bsBlackFlagSource(printed)}#page=${esc(printed.page)}" target="_blank" rel="noopener">Black Flag Reference Document ${esc(printed.version)}</a>, p. ${esc(printed.page)} · CC BY 4.0</p>` : ""}
+    ${!m.src && ["2014", "2024"].includes(ed) && m.srdRulesPage ? `<p class="hint book-line">Rules: <a href="${ed === "2024" ? "https://www.dndbeyond.com/srd" : "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf"}" target="_blank" rel="noopener">SRD ${ed === "2024" ? "5.2.1" : "5.1"}</a>, p. ${esc(m.srdRulesPage)} · CC BY 4.0</p>` : ""}
   </div>`;
 }
 function bsText(m, ed) {
-  const L = [m.n, bsSub(m), `Armor Class ${m.ac}${m.acd ? ` (${m.acd})` : ""}`, `Hit Points ${m.hp}${m.hd ? ` (${m.hd})` : ""}`, `Speed ${m.speed}`,
-    AB.map((a, i) => `${AB_NAME[a]} ${m.scores[i]} (${sgn(mod(m.scores[i]))})`).join(" | ")];
-  [["Saving Throws", (m.saves || []).join(", ")], ["Skills", (m.skills || []).join(", ")], ["Damage Vulnerabilities", m.vul], ["Damage Resistances", m.res], ["Damage Immunities", m.imm], ["Condition Immunities", m.ci], ["Senses", m.senses], ["Languages", m.lang]]
+  const printed=bsBlackFlagStats(m);
+  const L = [m.n, bsSub(m), ...(bsDescription(m) ? [bsDescription(m), ""] : []), `Armor Class ${m.ac}${m.acd ? ` (${m.acd})` : ""}`, `Hit Points ${m.hp}${m.hd ? ` (${m.hd})` : ""}`, `Speed ${m.speed}`,
+    (printed ? "Printed ability modifiers: " : "") + AB.map((a, i) => printed ? `${AB_NAME[a]} ${sgn(printed.modifiers[i])}` : `${AB_NAME[a]} ${m.scores[i]} (${sgn(mod(m.scores[i]))})`).join(" | ")];
+  [["Saving Throws", (m.saves || []).join(", ")], ["Skills", (m.skills || []).join(", ")], ["Damage Vulnerabilities", m.vul], ["Damage Resistances", m.res], ["Damage Immunities", m.imm], ["Condition Immunities", m.ci], ["Senses", m.senses], ["Languages", m.lang], ["Gear", bsPrintedGear(m, ed)]]
     .forEach(([k, v]) => { if (v) L.push(`${k} ${v}`); });
   if (monsterReferenceOnly(m)) L.push("Reference only — incomplete or unapproved rules; consult the exact source.");
   if (m.noPrintedActions) L.push(`No printed Actions section (${m.noPrintedActions.source}, p. ${m.noPrintedActions.page}).`);
   if (ed === "2024" && Number.isFinite(m.init)) L.push(`Initiative ${sgn(m.init)} (${10 + m.init})`);
-  L.push(`Challenge ${crLabel(m.cr)} (${monsterXP(m).toLocaleString()} XP)`, ...(m.gestalt ? [`Gestalt ${m.gestalt}`] : []), "");
+  L.push(`Challenge ${bsChallengeText(m, ed)}`, ...(m.gestalt ? [`Gestalt ${m.gestalt}`] : []), "");
   const block = (h, arr) => { if (arr && arr.length) { if (h) L.push(h.toUpperCase()); arr.forEach(([n, t]) => L.push(`${n}. ${t.replace(/[*_]/g, "")}`)); L.push(""); } };
   block("", m.traits); block("Actions", m.actions); block("Bonus Actions", m.bonus); block("Reactions", m.reacts); if (m.legend?.length) L.push(`Legendary action budget: ${m.legN ?? 3}${m.legLair != null ? ` (${m.legLair} in lair)` : ""}`); block("Legendary Actions", m.legend); block("Lair Actions", (m.lair || []).map((a,i)=>Array.isArray(a)?a:["Lair action "+(i+1),a])); block("Mythic Actions", m.mythic); block("Regional Effects", typeof m.regional === "string" ? [["Regional effects", m.regional]] : m.regional); block("Boss Phases", (m.phases || []).map(p => [`${p.name} (at ${p.hp} hit points)`, p.text]));
+  if (printed) L.push(`Printed stats: Black Flag Reference Document ${printed.version}, p. ${printed.page} · CC BY 4.0`);
   if (m.src) {
     const book = dmBook(m.src);
     L.push(`Source: ${book.name}${m.page ? `, p. ${m.page}` : ""} · ${book.lic === "reference" ? "Rules summary" : book.lic === "cc-by-40" ? "CC BY 4.0" : "Open content"}`);
-  } else if (ed !== "custom") L.push(`Source: ${ed === "2024" ? "SRD 5.2 (2024)" : "SRD 5.1 (2014)"}, CC BY 4.0`);
+  } else if (ed !== "custom") L.push(`Source: ${ed === "2024" ? "SRD 5.2.1 (2024)" : "SRD 5.1 (2014)"}${m.srdRulesPage ? `, p. ${m.srdRulesPage}` : ""}, CC BY 4.0`);
   return L.join("\n");
 }
 function bsEntry(m, ed, name) {
@@ -879,7 +895,7 @@ function mbPreview() {
     $("#mbCRRec").innerHTML = `<p><b>Recommended: CR ${esc(crLabel(r.cr))}</b> <span class="muted">(defense ${esc(crLabel(r.def))}, offense ${esc(crLabel(r.off))})</span>${r.cr !== m.cr ? ` <button type="button" class="btn sm" data-mbcruse="${r.cr}">Use CR ${esc(crLabel(r.cr))}</button>` : ` <span class="muted">· matches your pick</span>`}</p>
       <details><summary>Why</summary><ul>${r.why.map(w => `<li>${esc(w)}</li>`).join("")}${spells}<li>Only damage written as numbers in attacks (like "Hit: 13 (2d8 + 4)") is counted.</li></ul></details>`;
     $("#mbHP").placeholder = `Average: ${mbCompile({ ...MB.f, hp: "" }).hp}`;
-    $("#mbPreview").innerHTML = `${bsSbHTML(m, "custom")}${m.desc ? `<p class="mb-desc">${esc(m.desc)}</p>` : ""}`;
+    $("#mbPreview").innerHTML = bsSbHTML(m, "custom");
   }, 80);
 }
 function mbRenderLib() {
@@ -974,7 +990,7 @@ function mbEditFrom(m) {
     const r = monFileRead(D); if (r.error) { toast(r.error); return; }
     mbLoadLib(); MB.lib.unshift(r.f); if (!mbSaveLib()) return; bsCustomRefresh(); mbOpen(r.f); toast(`${r.f.name} added to My monsters`);
   });
-  $("#mbCopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText((MB.f.desc ? MB.f.desc + "\n\n" : "") + bsText(mbCompile(MB.f), "custom")); toast("Stat block copied"); } catch { toast("Couldn't copy here"); } });
+  $("#mbCopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(bsText(mbCompile(MB.f), "custom")); toast("Stat block copied"); } catch { toast("Couldn't copy here"); } });
   $("#mbToCamp").addEventListener("click", () => {
     const c = Store.get($("#mbCamp").value); if (!c) { toast("Create a campaign first (Campaign Tracker)"); return; }
     if (!sourceAllowed(normalizeSourceRules(c.sourceRules), null, true)) { toast("This campaign has homebrew turned off."); return; }

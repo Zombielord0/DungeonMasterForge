@@ -51,7 +51,10 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   const lists = await p.evaluate(() => ["A", "B"].map(id => { const box = document.querySelector(`#rosterMain [data-gbfeatures=${id}]`), sub = box.querySelector("[data-gbsubfeatures]");
     const before = [], after = []; let seen = false; for (const el of box.children) { if (el === sub) seen = true; else if (el.matches("ul")) (seen ? after : before).push(...[...el.querySelectorAll(":scope > li")].map(li => li.textContent.replace(/\s+/g, " ").trim())); } return { before, after }; }));
   check("…class features above, subclass features below", lists[0].before.some(t => /^Divine Order/.test(t)) && !lists[0].before.some(t => /Disciple of Life/.test(t)) && lists[0].after.some(t => /^Disciple of Life/.test(t)) && lists[1].after.some(t => /^Sacred Weapon/.test(t)), JSON.stringify(lists).slice(0, 400));
-  const tagsOK = await p.evaluate(() => [...document.querySelectorAll("#rosterMain [data-gbfeatures] ul > li")].map(li => li.querySelector(":scope > b, :scope summary > b")?.nextElementSibling?.textContent || ""));
+  // Ordinary feature rows now wrap the heading in .ft-body to keep the shared sheet layout readable.
+  // Expandable rows still put the feature name and source in the summary.
+  const tagsOK = await p.evaluate(() => [...document.querySelectorAll("#rosterMain [data-gbfeatures] ul > li")].map(li =>
+    li.querySelector(":scope > .ft-body > b, :scope > details > summary > b")?.nextElementSibling?.textContent || ""));
   check("7.4 every class and subclass feature has its source label", tagsOK.length > 20 && tagsOK.every(t => /^\((Cleric|Paladin|Life Domain, Cleric|Oath of Devotion, Paladin) lv \d+\)$/.test(t)), tagsOK.filter(t => !/lv \d/.test(t)).join(" | "));
   check("…and so do species and background features", /\(Dwarf/.test(await txt("#sec-features")) && /Background: Acolyte/.test(await txt("#sec-features")));
   const noDesc = await p.evaluate(() => [...document.querySelectorAll("#rosterMain #sec-features ul > li")].filter(li => !li.querySelector(".ft-desc")).map(li => li.textContent.trim().slice(0, 40)));
@@ -145,20 +148,28 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   check("…nor a tampered spell level on the printable sheet", await p.evaluate(() => !document.querySelector("#sheetOverlay .pwn-l, #sheetOverlay .pwn-id")));
   await p.evaluate(() => document.querySelector("#sheetOverlay")?.remove());
 
-  // 7.15 phones and tablets: nothing wider than the screen, the jump bar works
+  // Phones use the new Table View; tablets keep the original Gestalt sheet and its jump bar.
   for (const [name, vp] of [["phone", { width: 390, height: 844 }], ["tablet", { width: 820, height: 1180 }]]) {
     const q = await openPage(vp);
     await save(q, cp);
     await q.waitForTimeout(200);
-    const wide = await q.evaluate(() => { const W = document.documentElement.clientWidth; return [document.documentElement.scrollWidth > W, [...document.querySelectorAll("#rosterMain *")].filter(el => { const r = el.getBoundingClientRect(); return r.width && r.right > W + 1 && !el.closest(".sheet-jump"); }).map(el => el.tagName + "." + el.className).slice(0, 5)]; });
-    check(`7.15 ${name}: nothing wider than the screen`, !wide[0] && !wide[1].length, JSON.stringify(wide));
+    const checkWidth = async panel => {
+      const wide = await q.evaluate(() => { const W = document.documentElement.clientWidth; return [document.documentElement.scrollWidth > W, [...document.querySelectorAll("#rosterMain *")].filter(el => { const r = el.getBoundingClientRect(); return r.width && r.right > W + 1 && !el.closest(".sheet-jump"); }).map(el => el.tagName + "." + el.className).slice(0, 5)]; });
+      check(`7.15 ${name} ${panel}: nothing wider than the screen`, !wide[0] && !wide[1].length, JSON.stringify(wide));
+    };
     if (name === "phone") {
+      for (const tab of ["Play", "Spells", "Skills", "More", "Gear"]) {
+        await q.getByRole("tab", {name:tab,exact:true}).click();
+        await checkWidth(tab);
+      }
       const labels = await q.evaluate(() => { const td = document.querySelector("#rosterMain .rc-inv tbody td:nth-child(2)"); return td ? getComputedStyle(td, "::before").content : ""; });
       check("…the inventory's phone cards say Item, not the party table's AC", labels === '"Item"', labels);
-      check("…the jump bar shows on phones", await q.isVisible("#rosterMain .sheet-jump [data-jump=gbres]"));
-      await q.click("#rosterMain .sheet-jump [data-jump=gbres]");
-      const top = await q.waitForFunction(() => { const y = document.querySelector("#sec-gbres").getBoundingClientRect().top; return y >= 0 && y < 300 && y; }, null, { timeout: 5000 }).then(h => h.jsonValue()).catch(() => q.evaluate(() => document.querySelector("#sec-gbres").getBoundingClientRect().top));
-      check("…and jumps to Resources", top >= 0 && top < 300, top + "");
+      check("…the old Gestalt jump bar is absent in phone Table View", await q.locator("#rosterMain .sheet-jump").count() === 0);
+      await q.click("#rosterMain .mobile-sheet-quick [data-jump=gbres]");
+      check("…the concentration shortcut opens Play and reveals Resources", await q.getByRole("tab", {name:"Play",selected:true}).count() === 1 && await q.isVisible("#sec-gbres"));
+    } else {
+      await checkWidth("full sheet");
+      check("…tablets keep the original Gestalt markup and no phone tabs", await q.locator("#rosterMain .sheet-jump [data-jump=gbres]").count() === 1 && await q.locator("#rosterMain #sheetTablePanels").count() === 0);
     }
     await q.context().close();
   }

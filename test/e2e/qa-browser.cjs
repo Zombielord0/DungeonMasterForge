@@ -295,7 +295,25 @@ const server = http.createServer((req, res) => {
     lists.featureDrag = f1.indexOf(f0[0]) === 2 && f1[0] === f0[1];
     const keptOrder = await p.evaluate(() => { const c = rosterCur(); pcLevelTo(c, 6); renderRosterMain(); return { order: !!(c.order && c.order.abilities && c.order.features && c.order.spells), first: document.querySelector('#rosterMain [data-orow="features"]').dataset.okey === c.order.features[0] }; });
     check("REQ: ↑ ↓ move abilities, features, attacks and prepared spells, saved on the character and kept after a level-up", Object.values(lists).every(v => v === true || v === "too few") && lists.abilities === true && lists.features === true && lists.spells === true && lists.featureDrag === true && keptOrder.order && keptOrder.first, JSON.stringify({ lists, keptOrder }));
+    /* a plain feature (no full text to open) keeps its name, tag and description in one block, not side-by-side columns (owner, 2026-12-01) */
+    const plainRow = await p.evaluate(() => {
+      const li = [...document.querySelectorAll('#rosterMain #sec-features li[data-orow="features"]')].find(x => !x.classList.contains("ft-li") && x.querySelector(".ft-desc"));
+      if (!li) return { none: true };
+      const b = li.querySelector("b").getBoundingClientRect(), d = li.querySelector(".ft-desc").getBoundingClientRect();
+      return { below: d.top >= b.bottom - 1, sameLeft: Math.abs(d.left - b.left) < 2 };
+    });
+    check("FIX: a feature without full text reads as one block (description under its name)", plainRow.below && plainRow.sameLeft, JSON.stringify(plainRow));
     await p.evaluate(() => localStorage.removeItem("dmforge.sheetLayout.v1"));
+
+    /* issue #34, item 1 (2026-12-02): every built-in class's level 1–20 progression row has a description, in both rule sets */
+    const blankRows = await p.evaluate(() => { const out = []; for (const ed of ["2014", "2024"]) for (const cls of builtInClasses()) progressionRows(ed, "class", cls).forEach((r, i) => r.forEach(([t, d]) => { if (!String(d || "").trim()) out.push(`${ed} ${cls} ${i + 1} ${t}`); })); return out; });
+    check("FIX: every class progression row (both rule sets) has a description", blankRows.length === 0, blankRows.slice(0, 12).join("; ") + (blankRows.length > 12 ? ` … ${blankRows.length} in all` : ""));
+
+    /* issue #34, item 5 (2026-12-02; full audit: tools/audit-compendium-rows.cjs): reference-only items are labelled in the Compendium like monsters */
+    const itemLabels = await p.evaluate(async () => { itLoad(); const out = {}; for (const ed of ["2014", "2024"]) { const { rows } = await compendiumMatches({ query: "", ed, type: "Item" }); const inc = new Set(IT.data[ed].filter(itemRulesIncomplete).map(i => i.n)); out[ed] = { incomplete: inc.size, unlabeled: rows.filter(r => r.group !== "Book reference" && inc.has(r.name) && !/Reference only/.test(r.group || "")).length, completeLabelled: rows.filter(r => !inc.has(r.name) && /Reference only/.test(r.group || "")).length }; } return out; });
+    const spellLabels = await p.evaluate(async () => { spLoad(); const out = {}; for (const ed of ["2014", "2024"]) { const { rows } = await compendiumMatches({ query: "", ed, type: "Spell" }); const key = (n, src) => n + "|" + (src ? dmBook(src).name : ""); const inc = new Set(SP.data[ed].filter(s => !s.pend && !s.ref && spellRulesIncomplete(s)).map(s => key(s.n, s.src))); const mine = rows.filter(r => r.group !== "Book reference"), k = r => r.name + "|" + (/^SRD|^Homebrew$/.test(r.source) ? "" : r.source); out[ed] = { incomplete: inc.size, unlabeled: mine.filter(r => inc.has(k(r)) && !/Reference only/.test(r.group || "")).length, completeLabelled: mine.filter(r => !inc.has(k(r)) && /Reference only/.test(r.group || "")).length }; } return out; });
+    check("FIX: reference-only spells say \"Reference only\" in the Compendium, complete ones don't", Object.values(spellLabels).every(x => x.unlabeled === 0 && x.completeLabelled === 0) && spellLabels["2024"].incomplete > 0, JSON.stringify(spellLabels));
+    check("FIX: reference-only magic items say \"Reference only\" in the Compendium, complete ones don't", Object.values(itemLabels).every(x => x.unlabeled === 0 && x.completeLabelled === 0) && itemLabels["2024"].incomplete > 0, JSON.stringify(itemLabels));
 
     // UI review (2026-11-24), laptop: Saved / Backup / bell share the title's row; Skip to content; Next turn leads a fight
     await p.goto(URL + "#generate"); await p.reload(); await p.waitForFunction(() => typeof route === "function"); await p.waitForTimeout(800);

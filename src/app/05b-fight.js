@@ -398,8 +398,8 @@ function fightRowHTML(c, e, w, turnKey) {
   else if (w.pc) { max = +w.pc.hp || 0; hp = fightCharacterHP(w.pc); ac = w.pc.ac; conc = w.pc.conc && w.pc.conc.spell; const D = w.pc.death || {}; if (hp === 0) extra = `<span class="fight-chip down">${D.dead ? "Dead" : D.stable ? "Stable" : `Dying ${+D.s || 0}✓ ${+D.f || 0}✗`}</span>`; }
   const pct = max ? Math.max(0, Math.min(100, Math.round(hp / max * 100))) : 0;
   const quick = `<select data-fqk="${esc(w.key)}" aria-label="Add a condition to ${esc(w.name)}"><option value="">+ Condition</option>${fightConds().map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select>`;
-  const dmg = w.t === "foe" ? `<select data-fdamage-type="${esc(w.m.id)}" aria-label="Damage type for ${esc(w.name)}" style="max-width:100%"><option value="">Final damage (manual)</option>${FIGHT_DAMAGE_TYPES.map(type=>`<option value="${type}">${cap1(type)}</option>`).join("")}</select><div class="fight-dmg"><input type="number" min="0" data-amt="${esc(w.m.id)}" placeholder="0" aria-label="Amount for ${esc(w.name)}"><button class="btn sm danger" type="button" data-ea="dmg" data-eid="${esc(e.id)}" data-mid="${esc(w.m.id)}" title="Damage">−</button><button class="btn sm" type="button" data-ea="heal" data-eid="${esc(e.id)}" data-mid="${esc(w.m.id)}" title="Heal">+</button></div>`
-    : w.pc ? `<select data-fpcdamage-type="${esc(w.pc.id)}" aria-label="Damage type for ${esc(w.name)}" style="max-width:100%"><option value="">Final damage (manual)</option>${FIGHT_DAMAGE_TYPES.map(type=>`<option value="${type}">${cap1(type)}</option>`).join("")}</select><div class="fight-dmg"><input type="number" min="0" data-pgamt="${esc(w.pc.id)}" placeholder="0" aria-label="Amount for ${esc(w.name)}"><button class="btn sm danger" type="button" data-pg="damage" data-pc="${esc(w.pc.id)}" title="Damage">−</button><button class="btn sm" type="button" data-pg="heal" data-pc="${esc(w.pc.id)}" title="Heal">+</button></div>` : "";
+  const dmg = w.t === "foe" ? `<select class="fight-dtype" data-fdamage-type="${esc(w.m.id)}" aria-label="Damage type for ${esc(w.name)}"><option value="">Final (manual)</option>${FIGHT_DAMAGE_TYPES.map(type=>`<option value="${type}">${cap1(type)}</option>`).join("")}</select><div class="fight-dmg"><input type="number" min="0" data-amt="${esc(w.m.id)}" placeholder="0" aria-label="Amount for ${esc(w.name)}"><button class="btn sm danger" type="button" data-ea="dmg" data-eid="${esc(e.id)}" data-mid="${esc(w.m.id)}" title="Damage">−</button><button class="btn sm" type="button" data-ea="heal" data-eid="${esc(e.id)}" data-mid="${esc(w.m.id)}" title="Heal">+</button></div>`
+    : w.pc ? `<select class="fight-dtype" data-fpcdamage-type="${esc(w.pc.id)}" aria-label="Damage type for ${esc(w.name)}"><option value="">Final (manual)</option>${FIGHT_DAMAGE_TYPES.map(type=>`<option value="${type}">${cap1(type)}</option>`).join("")}</select><div class="fight-dmg"><input type="number" min="0" data-pgamt="${esc(w.pc.id)}" placeholder="0" aria-label="Amount for ${esc(w.name)}"><button class="btn sm danger" type="button" data-pg="damage" data-pc="${esc(w.pc.id)}" title="Damage">−</button><button class="btn sm" type="button" data-pg="heal" data-pc="${esc(w.pc.id)}" title="Heal">+</button></div>` : "";
   return `<div class="fight-row ${w.t} ${turnKey === w.key ? "cur" : ""} ${FIGHT.sel === w.key ? "sel" : ""} ${hp <= 0 && max ? "down" : ""}">
     <div class="fight-init">${w.init === null ? "–" : w.init}</div>
     <div class="fight-main"><button type="button" class="fight-name" data-fsel="${esc(w.key)}" aria-controls="fightDetails" aria-pressed="${FIGHT.sel === w.key}">${esc(w.name)}</button>
@@ -625,13 +625,13 @@ document.addEventListener("click", e => {
     if(w.t==="pc"){
       if(!w.pc)return;
       const plan=pcMixedDamagePlan(w.pc,parts,options);
-      if(!plan){toast("Conditional defenses need DM adjudication. Use Final damage (manual).");return;}
+      if(!plan){toast("Conditional defenses need DM adjudication. Pick Final (manual) as the damage type.");return;}
       input.value="";$("#fightDamageContext").value="other";$("#fightBypassType").value="";
       toast(combatApplyPCDamage(c,en,w.pc,0,{damageParts:parts,...options}));
       fightRender();renderTracker();return;
     }
     const amount=fightMixedFoeDamage(fightCreatureDamageProfile(w.m,c),parts,options);
-    if(amount===null){toast("Conditional or missing monster defenses need DM adjudication. Use Final damage (manual).");return;}
+    if(amount===null){toast("Conditional or missing monster defenses need DM adjudication. Pick Final (manual) as the damage type.");return;}
     input.value="";$("#fightDamageContext").value="other";$("#fightBypassType").value="";
     const before=combatSnapshot(en),concentrationBefore=combatConcentrationSnapshot(c,en,w.m.summoned?.companion?w.m.summoned.pcId:null);
     if(fightApplyFoeDamage(c,en,w.m,amount))combatRecord(en,before,w.name+" took "+amount+" mixed damage",concentrationBefore,c);

@@ -42,3 +42,12 @@ test("legacy kits without named actions still normalize safely",()=>{
  assert.equal(cfg.legendaryActions.length,0);assert.equal(cfg.powers[0].recharge,0);
  assert.equal(bossFresh(cfg).state.legendary,2);
 });
+test("IDEA-2 (2026-12-01): an empty lair says why, and nothing when the kit has lair actions",()=>{
+ const {bossLairNote}=ctx;
+ const empty=bossConfig({owner:"boss"}),full=bossConfig({owner:"boss",actions:[{name:"Tremor",text:"The ground shakes."}]});
+ assert.match(bossLairNote(empty,{n:"Adult Red Dragon",legend:[["Tail","Attack."]]}),/aren't in the free rules/);
+ assert.match(bossLairNote(empty,{n:"Aboleth",traits:[["Legendary Resistance (3/Day, or 4/Day in Lair)","x"]]}),/aren't in the free rules/);
+ assert.match(bossLairNote(empty,{n:"Goblin"}),/No lair actions/);
+ assert.match(bossLairNote(empty,null),/No lair actions/);
+ assert.equal(bossLairNote(full,{n:"Adult Red Dragon",legend:[["Tail","Attack."]]}),"");
+});

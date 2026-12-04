@@ -3,6 +3,7 @@
 //   src/index.html     the page: header, tabs and windows      -> public/index.html
 //   src/app.css        the styling                              -> public/assets/app.<fingerprint>.css
 //   src/app/*.js       the app's code, joined in file order     -> public/assets/app.<fingerprint>.js
+//   src/map-preview.mjs  imported when the 3D dialog opens      -> public/assets/map-preview.<fingerprint>.js
 //   data/*.json        built-in spells, monsters and items      -> public/assets/<name>.<fingerprint>.js
 //                      (extra-*.json: the open-licensed extra books, joined to the lists by dmData in src/app/01-core.js)
 //   data/extra-books.json  the extra books' credits             -> public/credits.html (the Open Game License asks for it)
@@ -21,16 +22,32 @@
 // top-level consts in one file can be used from any other. Order matters only for code that runs at start-up.
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, readdirSync, unlinkSync, mkdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import vm from "node:vm";
-import { transformSync } from "esbuild";
+import { buildSync, transformSync } from "esbuild";
 import { joinSummaries, joinSrdItems } from "./ref-summaries.mjs";
 import { appendExactSpellReferences, appendReferenceSpells, validateRecoveryManifest, applyRecoveredContent, validateRecoveredBackgroundDependencies, applyRecoveredCoreItems, applyRecoveredCoreSpells, applyRecoveredCoreMonsters, validateRecoveredCatalogDependencies } from "./recovered-content.mjs";
 import { validateSrdSpellLinks, fillSrdSpellReferences, joinSrdSpellReferences, correctLegacySpellMetadata } from "./ref-srd-spells.mjs";
 import { recoveryCoverage } from "./recovery-coverage.mjs";
+import { describeSrdBeasts } from "./srd-beast-descriptions.mjs";
+import { describeSrdFiendsAndUndead } from "./srd-fiend-undead-descriptions.mjs";
+import { describeSrdWorldCreatures } from "./srd-world-descriptions.mjs";
+import { describeSrdHumanoids } from "./srd-humanoid-descriptions.mjs";
+import { describeSrdFeyGiantDragonMonstrosities } from "./srd-fey-giant-dragon-descriptions.mjs";
+import { describeBookMonsters } from "./book-monster-descriptions.mjs";
+import { enrichSrdMonsters } from "./srd-monster-descriptions.mjs";
+import { restoreRevisedSrdAttacks } from "./srd-attack-recovery.mjs";
+import { restoreRevisedSrdBossRules } from "./srd-boss-rule-recovery.mjs";
+import { restoreRevisedSrdCastingQualifiers } from "./srd-spellcasting-qualifiers.mjs";
+import { restoreRevisedSrdResourceHeadings } from "./srd-resource-headings.mjs";
+import { addRevisedSrdMonsterGear } from "./srd-monster-gear.mjs";
+import {anchorRevisedSrdMonsterNumericTables} from "./srd-revised-monster-numeric-anchors.mjs";
+import { anchorLegacySrdMonsters } from "./srd-legacy-monster-anchors.mjs";
+import {applySupplementalMonsterErrata} from "./supplemental-monster-errata.mjs";
+import { describeSupplementalMonsters, addBlackFlagPrintedStats } from "./supplemental-monster-descriptions.mjs";
 import { monsterContentAudit } from "./monster-content-audit.mjs";
 import { annotateMonsterContent } from "./monster-content-metadata.mjs";
 import { spellContentAudit } from "./spell-content-audit.mjs";
-import {recoverSubclassPointers} from "./ref-subclass-pointers.mjs";
 import {recoverOpenSubclasses} from "./ref-open-subclasses.mjs";
 import {verifyLegacyItemArchive,correctLegacyItemMetadata,verifyAndAnnotateLegacyItemLinks} from "./ref-srd-items.mjs";
 import {addSrdWandChargeContracts,addSrdAccessoryChargeContracts,addSrdStaffRodChargeContracts} from "./ref-srd-item-charges.mjs";
@@ -97,7 +114,13 @@ for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"],
   let data = JSON.parse(read(`data/${name}.json`));
   if (name === "items") data = correctedItems;
   if (name === "monsters") {
-    data=applyRecoveredCoreMonsters(data,approvedRecovery);
+    data=describeBookMonsters(describeSrdHumanoids(describeSrdFeyGiantDragonMonstrosities(describeSrdWorldCreatures(describeSrdFiendsAndUndead(describeSrdBeasts(enrichSrdMonsters(applyRecoveredCoreMonsters(data,approvedRecovery))))))));
+    data=restoreRevisedSrdAttacks(data);
+    data=restoreRevisedSrdBossRules(data);
+    data=restoreRevisedSrdCastingQualifiers(data);
+    data=restoreRevisedSrdResourceHeadings(data);
+    data=addRevisedSrdMonsterGear(data);
+    data=anchorRevisedSrdMonsterNumericTables(anchorLegacySrdMonsters(data));
     for(const ed of ["2014","2024"])data[ed]=annotateMonsterContent(data[ed],ed,sourceBooks);
   }
   if (name === "spells") {
@@ -110,16 +133,17 @@ for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"],
   if (name === "extra-spells") {
     const core = JSON.parse(read("data/spells.json"));
     const told = JSON.parse(read("data/reference-spell-text.json")).spells;
+    /* a "Name|book" summary must name a real book spell, so a typo can't hide (2026-12-01) */
+    for (const k of Object.keys(told)) if (k.includes("|")) { const [n, src] = k.split("|"); if (!bookReferences.some(r => r.kind === "Spell" && r.name === n && r.src === src)) throw new Error(`data/reference-spell-text.json: no book spell "${n}" in ${src}`); }
     data = appendReferenceSpells(data, core, spellGrants.legacySpells, bookReferences, told, sourceBooks).data;
     data = fillSrdSpellReferences(data, srdSpellLinks);
   }
   if (["extra-spells", "extra-items", "extra-monsters", "extra-options"].includes(name)) {
     data = applyRecoveredContent(name, data, approvedRecovery, bookReferences);
-    if(name==="extra-monsters")data=annotateMonsterContent(data,null,sourceBooks);
+    if(name==="extra-monsters")data=annotateMonsterContent(addBlackFlagPrintedStats(applySupplementalMonsterErrata(describeSupplementalMonsters(data))),null,sourceBooks);
   }
-  if (name === "extra-spells") data = appendExactSpellReferences(data, emittedCatalogs.spells, [], bookReferences, srdSpellLinks, sourceBooks).data;
+  if (name === "extra-spells") data = appendExactSpellReferences(data, emittedCatalogs.spells, [], bookReferences, srdSpellLinks, sourceBooks, JSON.parse(read("data/reference-spell-text.json")).spells).data;
   if (name === "extra-options") {
-    data=recoverSubclassPointers(data);
     data=recoverOpenSubclasses(data);
     validateRecoveredBackgroundDependencies(approvedRecovery, {...emittedCatalogs,"extra-options":data});
     const ids = new Set(data.map(option => option.id));
@@ -185,7 +209,7 @@ writeFileSync(at("public/spell-content-audit.json"), JSON.stringify(spellContent
 <ul>${L.map(b => `<li><b>${h(b.name)}</b> by ${h(b.authors || b.by)} (${h(b.by)}${b.year ? ", " + h(b.year) : ""}). ${b.lic === "cc-by-40" ? `Licensed under the <a href="https://creativecommons.org/licenses/by/4.0/legalcode">Creative Commons Attribution 4.0 International License</a>.` : "Open Game Content under the Open Game License 1.0a (below)."}${link(b)}</li>`).join("\n")}</ul>
 ${refs.length ? `<h2>Rules summaries</h2><ul>${refs.map(b => `<li><cite>${h(b.name)}</cite> by ${h(b.by)}. Entry details include printed page references where available.</li>`).join("")}</ul>` : ""}
 <h2>Open Game License</h2>
-<p><b>Designation of Open Game Content:</b> the rules text of the monsters, spells and magic items from ${ogls.map(b => h(b.name)).join(", ")} shown in the Forge is Open Game Content. <b>Product Identity:</b> none is used; the Forge's own name, code, pictures and other text are not Open Game Content.</p>
+<p><b>Designation of Open Game Content:</b> the rules text of the monsters, spells and magic items from ${ogls.map(b => h(b.name)).join(", ")} shown in the Forge is Open Game Content. The Open Game Content from <cite>Tome of Heroes</cite> also includes the displayed open-licensed subclass rules and the Green Spirit and Spirit Usher companion reference summaries. Publisher-reserved material, including the book’s excluded options, protected setting and character references, and artwork, is outside this designation. <b>Outside this designation:</b> Product Identity and the Forge's own name, code, pictures and other text are not Open Game Content.</p>
 <pre>${h(ogl.trim())}
 
 15. COPYRIGHT NOTICE
@@ -210,6 +234,11 @@ const unknown = css.match(/\/assets\/backdrop-[\w-]+\.webp/);
 if (unknown) throw new Error(`src/app.css names ${unknown[0]}, but there's no src/backdrop/${unknown[0].slice(8).replace("backdrop-", "corridor-")}`);
 emit("app", "css", css);
 emit("app", "js", code);
+const mapPreviewBundle = buildSync({
+  absWorkingDir: fileURLToPath(root), entryPoints: ["src/map-preview.mjs"], bundle: true,
+  format: "esm", target: "es2020", minify: true, write: false,
+});
+emit("map-preview", "js", `/*!\n${read("node_modules/three/LICENSE")}*/\n${mapPreviewBundle.outputFiles[0].text}`);
 
 // 3. the page and the service worker point at them
 let html = read("src/index.html");

@@ -71,12 +71,97 @@ const server = http.createServer((req, res) => {
     const {addSrdWandChargeContracts,addSrdAccessoryChargeContracts,addSrdStaffRodChargeContracts}=await import("../../tools/ref-srd-item-charges.mjs");
     const {annotateMonsterContent}=await import("../../tools/monster-content-metadata.mjs");
     const sourceBooks=JSON.parse(fs.readFileSync(path.join(DATA,"extra-books.json"),"utf8")).books;
-    const reviewed=name==="spells"?applyRecoveredCoreSpells(expected,approved):name==="items"?applyRecoveredCoreItems(addSrdStaffRodChargeContracts(addSrdAccessoryChargeContracts(addSrdWandChargeContracts(expected))),approved):name==="monsters"?applyRecoveredCoreMonsters(expected,approved):expected;
-    if(name==="monsters")for(const ed of ["2014","2024"])reviewed[ed]=annotateMonsterContent(reviewed[ed],ed,sourceBooks);
+    let reviewed=name==="spells"?applyRecoveredCoreSpells(expected,approved):name==="items"?applyRecoveredCoreItems(addSrdStaffRodChargeContracts(addSrdAccessoryChargeContracts(addSrdWandChargeContracts(expected))),approved):name==="monsters"?applyRecoveredCoreMonsters(expected,approved):expected;
+    if(name==="monsters"){
+      const {enrichSrdMonsters}=await import("../../tools/srd-monster-descriptions.mjs");
+      const {restoreRevisedSrdAttacks}=await import("../../tools/srd-attack-recovery.mjs");
+      const {restoreRevisedSrdBossRules}=await import("../../tools/srd-boss-rule-recovery.mjs");
+      const {restoreRevisedSrdCastingQualifiers}=await import("../../tools/srd-spellcasting-qualifiers.mjs");
+      const {restoreRevisedSrdResourceHeadings}=await import("../../tools/srd-resource-headings.mjs");
+      const {addRevisedSrdMonsterGear}=await import("../../tools/srd-monster-gear.mjs");
+      const {anchorLegacySrdMonsters}=await import("../../tools/srd-legacy-monster-anchors.mjs");
+      const {anchorRevisedSrdMonsterNumericTables}=await import("../../tools/srd-revised-monster-numeric-anchors.mjs");
+      const {describeSrdBeasts}=await import("../../tools/srd-beast-descriptions.mjs");
+      const {describeSrdFiendsAndUndead}=await import("../../tools/srd-fiend-undead-descriptions.mjs");
+      const {describeSrdWorldCreatures}=await import("../../tools/srd-world-descriptions.mjs");
+      const {describeSrdHumanoids}=await import("../../tools/srd-humanoid-descriptions.mjs");
+      const {describeSrdFeyGiantDragonMonstrosities}=await import("../../tools/srd-fey-giant-dragon-descriptions.mjs");
+      const {describeBookMonsters}=await import("../../tools/book-monster-descriptions.mjs");
+      // Independent rule, edition, and reference-only assertions live in the focused unit tests.
+      // Compare the built bytes with the documented overlays, not the untransformed input.
+      const identity = catalog => JSON.stringify(["2014","2024"].map(ed=>catalog[ed].map(m=>[m.n,m.src,m.page])));
+      const preserved = identity(reviewed);
+      reviewed=describeBookMonsters(describeSrdHumanoids(describeSrdFeyGiantDragonMonstrosities(describeSrdWorldCreatures(describeSrdFiendsAndUndead(describeSrdBeasts(enrichSrdMonsters(reviewed)))))));
+      reviewed=restoreRevisedSrdAttacks(reviewed);
+      reviewed=restoreRevisedSrdBossRules(reviewed);
+      reviewed=restoreRevisedSrdCastingQualifiers(reviewed);
+      reviewed=restoreRevisedSrdResourceHeadings(reviewed);
+      reviewed=addRevisedSrdMonsterGear(reviewed);
+      reviewed=anchorRevisedSrdMonsterNumericTables(anchorLegacySrdMonsters(reviewed));
+      check("monster description overlays preserve exact edition and printing identities",identity(reviewed)===preserved);
+      for(const ed of ["2014","2024"])reviewed[ed]=annotateMonsterContent(reviewed[ed],ed,sourceBooks);
+    }
     const same = w.DMDATA && JSON.stringify(JSON.parse(w.DMDATA[key])) === JSON.stringify(reviewed);
     check(`${name}: public${f} matches source data with documented edition corrections and grants`, !!same);
     check(`${name}: the file name's fingerprint matches its contents`, !!f && f.includes("." + crypto.createHash("sha256").update(js).digest("hex").slice(0, 10) + "."));
     check(`${name}: the service worker keeps it for offline use`, !!f && sw.includes(`"${f}"`));
+  }
+  if (extraMonsters) {
+    const scope={};
+    const extraJs=fs.readFileSync(path.join(ROOT,extraMonsters),"utf8");
+    new Function("window",extraJs)(scope);
+    const actual=JSON.parse(scope.DMDATA.monsterExtra);
+    const {applySupplementalMonsterErrata}=await import("../../tools/supplemental-monster-errata.mjs");
+    const {addBlackFlagPrintedStats}=await import("../../tools/supplemental-monster-descriptions.mjs");
+    const original=addBlackFlagPrintedStats(applySupplementalMonsterErrata(JSON.parse(fs.readFileSync(path.join(DATA,"extra-monsters.json"),"utf8"))));
+    const printings=rs=>rs.filter(r=>r.src==="bfrd").map(({desc,...r})=>r);
+    check("Black Flag catalog preserves exact printing identities and mechanics",
+      JSON.stringify(printings(actual))===JSON.stringify(printings(original)));
+    check("Black Flag original descriptions are emitted on all 97 shared printings",
+      actual.filter(r=>r.src==="bfrd"&&r.desc?.trim()).length===97 &&
+      /cliff-climbing hag/.test(actual.find(r=>r.src==="bfrd"&&r.n==="Ambush Hag")?.desc||""));
+    const hinn=actual.find(r=>r.src==="bfrd"&&r.n==="Hinn");
+    check("Black Flag preserves native printed modifiers and the compatibility values",
+      hinn?.scores[2]===32 && hinn?.bfrdPrintedStats?.modifiers[2]===11 && hinn?.bfrdPrintedStats?.flatHp===true &&
+      actual.filter(r=>r.src==="bfrd"&&r.bfrdPrintedStats?.modifiers.length===6).length===97);
+    const legacyTome = rs => rs.filter(r=>r.src==="tob").map(({desc,...r})=>r);
+    check("Tome of Beasts 2016 descriptions retain all shared printings and stats",
+      JSON.stringify(legacyTome(actual))===JSON.stringify(legacyTome(original)) &&
+      actual.filter(r=>r.src==="tob"&&r.desc?.trim()).length===55 &&
+      /ice-burrowing elemental/.test(actual.find(r=>r.src==="tob"&&r.n==="Adult Rime Worm")?.desc||""));
+    const revisedTome = rs => rs.filter(r=>r.src==="tob-2023").map(({desc,...r})=>r);
+    check("all 408 Tome of Beasts 2023 descriptions preserve their printings and stats",
+      JSON.stringify(revisedTome(actual))===JSON.stringify(revisedTome(original)) &&
+      actual.filter(r=>r.src==="tob-2023"&&r.desc?.trim()).length===408 &&
+      /tell when it has heard a lie/.test(actual.find(r=>r.src==="tob-2023"&&r.n==="Suturefly")?.desc||"") &&
+      /scroll is a better warning/.test(actual.find(r=>r.src==="tob-2023"&&r.n==="Ink Devil")?.desc||""));
+    const tome2 = rs => rs.filter(r=>r.src==="tob2").map(({desc,...r})=>r);
+    check("all 383 Tome of Beasts 2 descriptions retain shared identities and source-corrected stat blocks",
+      JSON.stringify(tome2(actual))===JSON.stringify(tome2(original)) &&
+      actual.filter(r=>r.src==="tob2"&&r.desc?.trim()).length===383 &&
+      /spores are visible/.test(actual.find(r=>r.src==="tob2"&&r.n==="Ophio Fungus")?.desc||"") &&
+      /greeting in every shape/.test(actual.find(r=>r.src==="tob2"&&r.n==="Huli Jing")?.desc||""));
+    const codex = rs => rs.filter(r=>r.src==="ccdx").map(({desc,...r})=>r);
+    check("all 356 Creature Codex descriptions retain shared identities and source-corrected stat blocks",
+      JSON.stringify(codex(actual))===JSON.stringify(codex(original)) &&
+      actual.filter(r=>r.src==="ccdx"&&r.desc?.trim()).length===356 &&
+      /A cocoon in a crypt/.test(actual.find(r=>r.src==="ccdx"&&r.n==="Crypt Spider")?.desc||"") &&
+      /A sharp corner/.test(actual.find(r=>r.src==="ccdx"&&r.n==="Hound of Tindalos")?.desc||"") &&
+      /A red patch of fog/.test(actual.find(r=>r.src==="ccdx"&&r.n==="Crimson Mist")?.desc||""));
+    check("published supplement errata preserves full descriptions while updating runtime stats",
+      actual.some(r=>r.src==="ccdx"&&r.n==="Manastorm Golem"&&r.hp===91&&r.hd==="14d8+28"&&r.desc?.trim()) &&
+      actual.some(r=>r.src==="tob2"&&r.n==="Shadow Giant"&&r.hp===209&&r.hd==="22d12+66"&&r.desc?.trim()) &&
+      actual.some(r=>r.src==="ccdx"&&r.n==="Thread-Bound Constrictor Snake"&&r.actions?.some(a=>a[0]==="Bite"&&a[1].includes("reach 10 ft."))));
+    const tome3 = rs => rs.filter(r=>r.src==="tob3").map(({desc,...r})=>r);
+    check("all 396 Tome of Beasts 3 descriptions retain shared printing identities",
+      JSON.stringify(tome3(actual))===JSON.stringify(tome3(original)) &&
+      actual.filter(r=>r.src==="tob3"&&r.desc?.trim()).length===396 &&
+      actual.some(r=>r.src==="tob3"&&r.n==="Doom Creeper"&&/ominous appearance of the rose/.test(r.desc||"")));
+    check("Tome of Beasts 3 errata restores Spread Blight in the action list",
+      actual.some(r=>r.src==="tob3"&&r.n==="Nullicorn"&&r.actions.some(a=>a[0]==="Spread Blight (Recharge 5–6)")&&
+        !r.actions.some(a=>a[0]==="Ripple of darkness")));
+
+
   }
   const SRC = path.join(__dirname, "..", "..", "src");
   const appJs = files.find(x => /^\/assets\/app\.\w+\.js$/.test(x)), appCss = files.find(x => /^\/assets\/app\.\w+\.css$/.test(x));

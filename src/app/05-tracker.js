@@ -1581,7 +1581,7 @@ async function encClick(ev) {
     }else if (a === "dmg") {
       const type=b.closest(".fight-row")?.querySelector("[data-fdamage-type]")?.value||"";
       const amount=fightTypedFoeDamage(type?fightCreatureDamageProfile(m,c):null,v,type);
-      if(amount===null){toast("Defense or damage type needs DM adjudication. Select Final damage (manual) and enter the adjusted amount.");return;}
+      if(amount===null){toast("Defense or damage type needs DM adjudication. Pick Final (manual) as the damage type and enter the adjusted amount.");return;}
       if(amount===0){toast(m.name+" takes no damage after defenses.");return;}
       fightApplyFoeDamage(c,e,m,amount);
       if(amount!==v)toast(m.name+" takes "+amount+" "+type+" damage after defenses ("+v+" before).");

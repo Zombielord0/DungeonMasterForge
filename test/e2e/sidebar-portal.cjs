@@ -2,7 +2,7 @@
 // players' menus and searches hold no DM tabs or campaign notes. Part of:  npm run test:sidebar
 // Builds the portal with the stand-in sign-in and starts the local copy (app + API + in-memory database) on port 8892.
 const { spawn } = require("child_process"), path = require("path");
-const { chromium } = require("playwright");
+const { chromium, devices } = require("playwright");
 const ROOT = path.join(__dirname, "..", ".."), PORT = 8892, URL = `http://localhost:${PORT}/`;
 let fails = 0;
 const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") + name + (ok || !extra ? "" : "  -> " + extra)); if (!ok) fails++; };
@@ -43,6 +43,19 @@ async function walk(p, who, phone) {
       return p;
     };
     const ready = p => p.waitForFunction(() => typeof renderTracker === "function" && window.Portal);
+    const iphone = await browser.newContext({ ...devices["iPhone 13"], serviceWorkers: "block" });
+    try {
+      const p = await iphone.newPage();
+      await p.goto(URL);
+      await ready(p);
+      const gate = p.locator("#gate.open"), help = p.getByRole("dialog", { name: "Install the Forge" });
+      await gate.getByRole("button", { name: "Install app" }).tap();
+      check("iPhone: install help opens before sign-in", (await help.innerText()).includes("Add to Home Screen"));
+      await help.getByRole("button", { name: "Done" }).tap();
+      await gate.getByRole("button", { name: "Use without an account" }).tap();
+      await p.locator("#installBtn").tap();
+      check("iPhone: install help remains accessible after leaving sign-in", await help.isVisible());
+    } finally { await iphone.close(); }
     const signUp = async (p, name, email) => {
       await p.goto(URL); await ready(p); await p.waitForSelector("#gate.open");
       await p.click("text=New here? Create an account");

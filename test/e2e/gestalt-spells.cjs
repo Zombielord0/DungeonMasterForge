@@ -53,6 +53,15 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   check("each class prepares from its own list: Fireball for the Wizard, Cure Wounds for the Cleric", wiz.includes("Fireball") && !wiz.includes("Cure Wounds") && cle.includes("Cure Wounds") && !cle.includes("Fireball"));
   check("a spell on both lists is offered to both (Detect Magic)", wiz.includes("Detect Magic") && cle.includes("Detect Magic"));
   await p.evaluate(() => { currentPC.spellbook = [{ n: "Detect Magic", l: 1 }]; renderRosterMain(); }); // the Wizard prepares from the spellbook (part 2)
+  const wizPrep=p.locator('[data-gbcaster="Wizard"]');
+  await wizPrep.getByText("Prepare Wizard spells",{exact:true}).click();
+  await wizPrep.getByRole("searchbox",{name:"Search Wizard spells"}).fill("Detect Magic");
+  const info=wizPrep.getByRole("button",{name:"Spell details: Detect Magic",exact:true});
+  const beforePreview=await p.evaluate(()=>JSON.stringify(currentPC.prepared));
+  await info.click();
+  const detail=p.getByRole("dialog",{name:"Detect Magic",exact:true});
+  check("Gestalt opens spell details without preparing or casting", /Casting time.*Range.*Components.*Duration/is.test(await detail.textContent()) && await p.evaluate(()=>JSON.stringify(currentPC.prepared))===beforePreview && await detail.getByRole("button",{name:/cast|prepare/i}).count()===0);
+  await detail.getByRole("button",{name:"Close",exact:true}).click();
   check("adding Detect Magic as a Wizard", await add("Wizard", "Detect Magic"));
   check("adding Detect Magic as a Cleric", await add("Cleric", "Detect Magic"));
   const dup = await p.evaluate(() => [...document.querySelectorAll("#rosterMain [data-gbcaster]")].map(b => b.dataset.gbcaster + ":" + (b.textContent.match(/Detect Magic[^✕]*/) || [""])[0].replace(/\s+/g, " ").trim()));

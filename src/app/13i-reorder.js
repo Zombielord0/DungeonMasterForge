@@ -46,6 +46,48 @@ function orderMove(list, key, how, scopeEl, targetKey, after) {
   return true;
 }
 
+/* Section widths are display preferences, separate from order and from saved characters. */
+const SHEET_WIDTH_KEY = "dmforge.sheetWidths.v1";
+const SHEET_RESIZABLE = "[data-table-abilities], #sec-magic-items, #sec-features, #sec-notes, #sec-gbitems, #sec-gbres";
+const SHEET_WIDTHS = new Set(["half", "full"]);
+
+function sheetWidthsGet() {
+  try { return new Map(Object.entries(JSON.parse(localStorage.getItem(SHEET_WIDTH_KEY) || "{}") || {})); }
+  catch { return new Map(); }
+}
+
+function sheetWidthSet(box, width) {
+  if (SHEET_WIDTHS.has(width)) box.dataset.sectionWidth = width;
+  else delete box.dataset.sectionWidth;
+}
+
+function sheetWidthsApply(main, mode) {
+  const prefs = sheetWidthsGet();
+  for (const box of main.querySelectorAll(SHEET_RESIZABLE)) {
+    const h = box.firstElementChild, title = foldTitle(h), key = mode + "|" + (box.id || "abilities");
+    const width = prefs.get(key);
+    box.classList.add("sheet-flex-section");
+    sheetWidthSet(box, width);
+    h.insertAdjacentHTML("beforeend", `<select class="sheet-section-width" data-section-width-key="${esc(key)}"
+      title="Section width" aria-label="${esc(title)} section width"><option value="">Auto width</option><option value="half">Half width</option><option value="full">Full width</option></select>`);
+    h.querySelector(".sheet-section-width").value = SHEET_WIDTHS.has(width) ? width : "";
+  }
+}
+
+document.addEventListener("change", e => {
+  const select = e.target.closest("#rosterMain [data-section-width-key]");
+  if (!select) return;
+  const key = select.dataset.sectionWidthKey, width = select.value, prefs = sheetWidthsGet();
+  if (SHEET_WIDTHS.has(width)) prefs.set(key, width); else prefs.delete(key);
+  try {
+    if (prefs.size) localStorage.setItem(SHEET_WIDTH_KEY, JSON.stringify(Object.fromEntries(prefs)));
+    else localStorage.removeItem(SHEET_WIDTH_KEY);
+  } catch { }
+  const box = select.parentElement.parentElement;
+  sheetWidthSet(box, width);
+  growSheetTextareas(box);
+});
+
 /* ---------------- boxes ---------------- */
 function sheetLayoutGet() { try { const v = JSON.parse(localStorage.getItem(LAYOUT_KEY) || "[]"); return Array.isArray(v) ? v.filter(x => typeof x === "string").slice(0, 80) : []; } catch { return []; } }
 function sheetLayoutSet(keys) { try { if (keys && keys.length) localStorage.setItem(LAYOUT_KEY, JSON.stringify(keys)); else localStorage.removeItem(LAYOUT_KEY); } catch { } }

@@ -27,3 +27,11 @@ test("cross-category inventory keeps source summaries, nested placeholders, dupl
  assert.equal(inventory.counts.reduce((n,x)=>n+x.total,0),inventory.total);
  assert.ok(inventory.rows.every(x=>x.status!=="certified"));
 });
+
+test("issue #34 item 2 (2026-12-02): monsters annotated reference_only count as incomplete, not playable",()=>{
+ const m={n:"Annotated",src:"mm-2024",monsterContentStatus:"reference_only",traits:[["Trait","Defined text."]],actions:[["Hit","Deal 1 damage."]]};
+ const inventory=catalogRecoveryInventory({monsters:{"2024":[m],"2014":[]}});
+ assert.equal(inventory.rows.find(x=>x.name==="Annotated").status,"reference_or_unapproved");
+ const report=recoveryCoverage([{kind:"Monster",name:"Annotated",src:"mm-2024",ed:"2024"}],{monsters:{"2024":[m],"2014":[]}});
+ assert.equal(report.rows[0].sameSourcePlayableCandidates,0);
+});

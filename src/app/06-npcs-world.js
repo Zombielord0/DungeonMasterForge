@@ -598,8 +598,8 @@ function wbHTML() {
       <div class="muted" style="margin-bottom:6px">${esc((WP_TYPES[d.type] || WP_TYPES.other)[1])}${B.parent && wp(B.parent) ? ` in ${esc(wp(B.parent).name)}` : ""}</div>
       ${mdHTML(d.desc)}
       ${d.sections.map(x => `<div class="lore-sec"><h4>${esc(x.t)}${x.dm ? ` <span class="tag lore-dm" title="Only for you">🔒 DM only</span>` : ""}</h4>${mdHTML(x.x)}</div>`).join("")}
-      ${d.atlas ? `<div class="wb-map"><canvas id="wbMapCv" aria-label="Map of ${esc(d.name)}"></canvas></div>${d.atlas.names.length ? `<div class="field" style="margin-top:10px"><label>Names on the map</label><div class="atlas-names">${d.atlas.names.map(f => `<label class="lbl" style="margin:0">${{ mountains: "⛰ Mountains", forest: "🌲 Forest", river: "〰 River", sea: "🌊 Sea", lake: "💧 Lake" }[f.kind] || esc(f.kind)}<input type="text" data-wbname="${esc(f.id)}" value="${esc((o.names || {})[f.id] || "")}" placeholder="${esc(atlasNames(d.atlas).find(g => g.id === f.id).name)}" maxlength="60"></label>`).join("")}</div></div>` : ""}` : ""}
-      ${d.map ? `<p class="muted">🗺 Comes with a generated ${esc(d.map.theme)} map (${d.map.rooms} rooms, party level ${d.map.level}).</p>` : ""}
+      ${d.atlas ? `<div class="wb-map"><canvas id="wbMapCv" aria-label="Map of ${esc(d.name)}"></canvas></div><button class="btn sm" type="button" data-w="preview3d" aria-haspopup="dialog">3D preview</button>${d.atlas.names.length ? `<div class="field" style="margin-top:10px"><label>Names on the map</label><div class="atlas-names">${d.atlas.names.map(f => `<label class="lbl" style="margin:0">${{ mountains: "⛰ Mountains", forest: "🌲 Forest", river: "〰 River", sea: "🌊 Sea", lake: "💧 Lake" }[f.kind] || esc(f.kind)}<input type="text" data-wbname="${esc(f.id)}" value="${esc((o.names || {})[f.id] || "")}" placeholder="${esc(atlasNames(d.atlas).find(g => g.id === f.id).name)}" maxlength="60"></label>`).join("")}</div></div>` : ""}` : ""}
+      ${d.map ? `<p class="muted">🗺 Comes with a generated ${esc(d.map.theme)} map (${d.map.rooms} rooms, party level ${d.map.level}).</p><button class="btn sm" type="button" data-w="preview3d" aria-haspopup="dialog">3D preview</button>` : ""}
       ${d.npcs.length ? `<h4>Who's here</h4><ul class="wb-list">${d.npcs.map(n => `<li><b>${esc(n.name)}</b> <span class="muted">· ${esc(n.race)} ${esc(n.occupation)} (${esc(n.attitude)})</span></li>`).join("")}</ul>` : ""}
       ${d.kids.length ? `<h4>Places inside</h4><ul class="wb-list">${d.kids.map(tree).join("")}</ul>` : ""}
     </div>
@@ -643,6 +643,11 @@ function worldGoNpc(lib, placeId) { NL.tab = placeId || ""; NL.camp = ""; NL.q =
     else if (a === "build") { W.mode = "build"; if (!W.build) wbStart("settlement"); renderWorld(); const h = $("#worldMain h2"); if (h) $("#worldMain").scrollIntoView({ block: "nearest" }); }
     else if (a === "wbkind") { wbStart(b.dataset.k); renderWorld(); const nb = $(`#worldMain [data-w="wbkind"][data-k="${b.dataset.k}"]`); if (nb) nb.focus(); }
     else if (a === "wbroll") { W.build.seed = newSeed(); W.build.o.names = {}; renderWorld(); }
+    else if (a === "preview3d") {
+      const d = wbDraft();
+      if (d.atlas) atlasPreview3D(d.name, d.atlas, wbRegionPins(d));
+      else if (d.map) dungeonPreview3D(generateDungeon(d.map), true);
+    }
     else if (a === "wbadd") { const top = wbCommit(); if (top) { W.mode = "place"; W.sel = top.id; W.openT.add(top.type); W.q = ""; const q = $("#worldQ"); if (q) q.value = ""; renderWorld(); toast(`${top.name} added to your World`); } }
     else if (a === "openshop" && p && p.shop) shopOpen(p);
     else if (a === "tog") { const id = b.dataset.id; W.open.has(id) ? W.open.delete(id) : W.open.add(id); renderWorld(true); const nb = $(`#worldTree [data-w="tog"][data-id="${CSS.escape(id)}"]`); if (nb) nb.focus(); }

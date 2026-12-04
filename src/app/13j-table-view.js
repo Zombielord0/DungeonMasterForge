@@ -1,4 +1,4 @@
-/* Table View arranges the normal sheet controls into phone tabs. It only stores a presentation preference. */
+/* Table View arranges the existing sheet controls into phone tabs. It only stores a presentation preference. */
 const SHEET_TABS = ["play", "spells", "skills", "gear", "more"];
 const SHEET_TAB_PREF = "dmforge.tableTab.v1";
 const sheetTabBar = $("#sheetTableTabs");
@@ -33,7 +33,7 @@ function sheetTableDetails(key, title, open) {
   return details;
 }
 
-function applySheetTable(c, main, state) {
+function createSheetTable(c) {
   const wrap = document.createElement("div");
   wrap.id = "sheetTablePanels";
   wrap.dataset.character = c.id;
@@ -47,6 +47,24 @@ function applySheetTable(c, main, state) {
     wrap.append(panel);
     return [tab, panel];
   }));
+  return { wrap, panels };
+}
+
+function finishSheetTable(c, main, state, wrap, spells) {
+  if (!spells.firstElementChild) {
+    const empty = document.createElement("p");
+    empty.className = "card muted";
+    empty.textContent = "This character has no spells.";
+    spells.append(empty);
+  }
+  // Reuse the encounter return button and its existing handler.
+  $(".table-strip-actions", main).append($("#fightSheetReturn"));
+  main.append(wrap);
+  selectSheetTableTab(state.tab || sheetTabPreferences().get(c.id) || "play");
+}
+
+function applySheetTable(c, main, state) {
+  const { wrap, panels } = createSheetTable(c);
   const setup = sheetTableDetails("setup", "Character setup", state.open);
   const features = sheetTableDetails("features", "Features & traits", state.open);
   const notes = sheetTableDetails("notes", "Notes & backstory", state.open);
@@ -85,13 +103,6 @@ function applySheetTable(c, main, state) {
   const style = $("[data-fstyle]", play)?.closest(".field");
   if (style) setup.append(style);
 
-  const spells = panels.get("spells");
-  if (!spells.firstElementChild) {
-    const empty = document.createElement("p");
-    empty.className = "card muted";
-    empty.textContent = "This character has no spells.";
-    spells.append(empty);
-  }
   const gear = panels.get("gear");
   const equipped = $("[data-table-equipped]", gear);
   gear.prepend(equipped, $("#sec-magic-items", gear));
@@ -99,10 +110,37 @@ function applySheetTable(c, main, state) {
   const armor = sheetTableDetails("armor", "Armor class details", state.open);
   armor.append($("#rcACLine", equipped));
   equipped.append(armor);
-  // Keep the actual encounter return button and its existing event handler.
-  $(".table-strip-actions", main).append($("#fightSheetReturn"));
-  main.append(wrap);
-  selectSheetTableTab(state.tab || sheetTabPreferences().get(c.id) || "play");
+  finishSheetTable(c, main, state, wrap, panels.get("spells"));
+}
+
+function applyGestaltSheetTable(c, main, state) {
+  const original = $(".gb-sheet", main);
+  if (!original) return; // Error and missing-homebrew sheets still show their original messages.
+  const { wrap, panels } = createSheetTable(c);
+  wrap.classList.add("gb-sheet");
+  const setup = sheetTableDetails("setup", "Character setup", state.open);
+  const features = sheetTableDetails("features", "Features & traits", state.open);
+  const training = sheetTableDetails("proficiency", "Proficiencies & languages", state.open);
+  const vitals = sheetTableDetails("vitals", "Combat details, resources & rests", state.open);
+  if (gbHpCur(c) === 0 || c.concCheck) vitals.open = true;
+  const play = panels.get("play"), skills = panels.get("skills"), gear = panels.get("gear"), spells = panels.get("spells");
+  for (const node of [...original.children]) {
+    if (node.hasAttribute("data-gbpending")) { main.insertBefore(node, original); continue; }
+    let target = setup;
+    if (node.matches("#sec-gbatk, #sec-gbturn")) target = play;
+    else if (node.matches("#sec-gbcombat, #sec-gbres")) target = vitals;
+    else if (node.matches("#sec-spells")) target = spells;
+    else if (node.matches("[data-table-proficiency]")) target = training;
+    else if (node.dataset.tableGroup === "skills") target = skills;
+    else if (node.matches("#sec-gbgear, #sec-gbitems")) target = gear;
+    else if (node.matches(".sec:not([data-gblevel])")) target = features;
+    target.append(node);
+  }
+  play.append(vitals);
+  skills.append(training);
+  panels.get("more").append(setup, features);
+  original.remove();
+  finishSheetTable(c, main, state, wrap, spells);
 }
 
 function growSheetTextareas(box) {

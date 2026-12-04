@@ -29,14 +29,17 @@ const ARTIFICER_SPELLS = new Set([
   "Skill Empowerment", "Transmute Rock", "Wall of Stone"
 ].map(name => name.toLowerCase()));
 const REVISED_ARTIFICER_SPELLS = new Set([
-  "acid splash", "guidance", "mage hand", "mending", "prestidigitation", "ray of frost", "thunderclap",
+  // Eberron: Forge of the Artificer, base-class cantrip table (revised printing).
+  "acid splash", "dancing lights", "elementalism", "fire bolt", "guidance", "light", "mage hand", "mending",
+  "message", "poison spray", "prestidigitation", "ray of frost", "resistance", "shocking grasp", "spare the dying",
+  "thunderclap", "true strike",
   "cure wounds", "detect magic", "expeditious retreat", "faerie fire", "feather fall", "grease", "identify",
   "alarm", "disguise self", "false life", "jump", "longstrider", "purify food and drink", "sanctuary",
-  "aid", "alter self", "arcane lock", "arcane vigor", "blur", "darkvision", "enhance ability", "enlarge/reduce",
+  "aid", "alter self", "arcane lock", "arcane vigor", "blur", "continual flame", "darkvision", "dragon's breath", "enhance ability", "enlarge/reduce",
   "heat metal", "invisibility", "lesser restoration", "levitate", "magic mouth", "magic weapon", "protection from poison",
-  "rope trick", "see invisibility", "spider climb", "web", "blink", "dispel magic", "fly", "glyph of warding",
-  "haste", "protection from energy", "revivify", "water breathing", "water walk", "arcane eye", "fabricate",
-  "freedom of movement", "stone shape", "stoneskin", "summon construct", "animate objects", "arcane hand",
+  "rope trick", "see invisibility", "spider climb", "web", "blink", "create food and water", "dispel magic", "fly", "glyph of warding",
+  "haste", "protection from energy", "revivify", "water breathing", "water walk", "arcane eye", "fabricate", "faithful hound",
+  "freedom of movement", "private sanctum", "resilient sphere", "secret chest", "stone shape", "stoneskin", "summon construct", "animate objects", "arcane hand",
   "creation", "greater restoration", "wall of stone"
 ]);
 function spPrep(s, ed, i) {
@@ -121,6 +124,16 @@ function spDetail(s, { edition = SP.ed, actions = true } = {}) {
     ${actions ? `<div class="actions"><button class="btn sm" data-sp="copy" data-id="${s.id}">Copy spell</button><button class="btn sm" data-sp="fav" data-id="${s.id}">${favs.has(favKey(s)) ? "★ Remove favorite" : "☆ Add favorite"}</button>${spPrepBtn(s)}</div>` : ""}
   </div>`;
 }
+function prepSpellInfoButton(s) {
+  return `<button type="button" class="prep-spell-info" data-prep-spell-info="${esc(s.id)}" aria-haspopup="dialog" aria-label="Spell details: ${esc(s.n)}"><b>${esc(s.n)}</b> <span class="prep-spell-info-link" aria-hidden="true">Details</span></button>`;
+}
+$("#rosterMain").addEventListener("click", event => {
+  const trigger = event.target.closest("[data-prep-spell-info]");
+  if (!trigger) return;
+  const id = trigger.dataset.prepSpellInfo, ed = id.split("-")[0];
+  const s = spFind(id);
+  if (s) characterReference(s.n, `<p class="hint">${esc(ed)} rules · Viewing details doesn’t prepare or cast the spell.</p>${spDetail(s, { edition: ed, actions: false })}`, trigger);
+});
 function spRow(s) {
   const open = SP.expandAll || SP.open.has(s.id), fav = favs.has(favKey(s));
   return `<div class="sp-row sch-${String(s.s || "").toLowerCase()} ${open ? "open" : ""}" data-id="${s.id}">

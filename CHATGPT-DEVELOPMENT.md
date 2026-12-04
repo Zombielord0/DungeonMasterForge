@@ -186,3 +186,117 @@ Existing hourly DMForge regression monitoring/autofix is a coordinating worker, 
 - The EFOTA Greater registry now addresses six of thirteen marks including Greater Aberrant. Handling adds a proficiency-scaled long-rest Subdue Animal counter, Wisdom-based DC and mounted-hit confirmation. Passage adds the Inspired Passage note exclusively to the mark's own slot-free Misty Step. Matching source and level-4 gates, d6 intuition and removal behavior retained. Source cross-check (secondary, EFOTA p. 54): https://ems.glyphforged.com/catalog/eberron-forge-2025-ability-greater-mark-of-handling and https://ems.glyphforged.com/catalog/eberron-forge-2025-ability-greater-mark-of-passage .
 - Changed feat catalog, sheet abilities/resources, casting notes, character-reference browser assertions, NEWS and both development ledgers. Static unique-anchor, rebase and self-review checks only; direct local checkout unavailable (DNS/network). Earlier isolated candidate checks do not substitute for integrated browser/CI evidence. Full build, cumulative CI and exact-head preview pending; no certification credit.
 - Mount actions, target selection, saving throws, conditions, movement, reactions and duration are table-resolved; optional intuition opt-out and full source/printing review remain open. Next: Hospitality, Making, Scribing, Sentinel, Shadow, Storm, Warding, Potent and Siberys. No production or CLAUDE.md edits.
+
+## Compendium classes and subclasses — draft PR #33
+
+- Current content handoff: [Class and subclass description recovery](docs/class-subclass-description-recovery.md). Run `node tools/class-subclass-coverage.mjs --json` for exact printing counts. Continue on draft PR #33 without relaxing the regression gate or publishing production.
+- First source/text pass covers 40 original and 12 revised built-in subclass printings; 36 remaining revised printings and the separately tracked supplemental classes/subclasses are still open. Exact printing, feature text, and runtime verification are separate. Start the remaining source review with Artificer and supported supplemental subclasses while pursuing complete, accessible revised Handbook pages.
+- Supplemental base-class first text pass now covers 10 of 10 rows, including both Artificer printings and eight Warcraft classes. Supplemental subclass first pass is 9 of 233 raw rows. The preceding Warcraft tranche passed Checks 47090397730 and matching Netlify at `91cd844b0c26298a237474b988a4ff9a43fc4bd4`. Continue exact supplemental subclass feature text; no runtime certification or production changes.
+- Verified the final four Warcraft base-class text reviews at `f6241b71d9a30ea86177d64dd6f30a5581b2656d` (Checks 47095786528 and exact Netlify). Reviewed six original Xanathar’s Barbarian and Bard subclass printings, bringing the supplemental subclass first text pass to 15 of 233 raw rows. See the class/subclass handoff for Spirit Shield errata and Storm Herald’s repeated environment labels.
+- Verified the Xanathar’s Barbarian/Bard tranche at `87cb8ff493c608345bf04d2281415ce93276292b` (Checks 47100061223 and matching Netlify). Added the original Forge, Grave, Dreams, and Shepherd text pass, bringing the supplemental subclass count to 19 of 233. Text only; no changes to runtime rules or grants.
+- Verified the Xanathar’s Cleric/Druid tranche at `91d525a56af67acb882af030dc8a5c3990c47be4` (Checks 47105010784 and matching Netlify). The original Arcane Archer, Cavalier, and Samurai text reviews bring the supplemental subclass count to 22 of 233. Continue with original Xanathar’s Monk and Paladin printings while the full 2024 Handbook feature pages remain outstanding.
+- Verified the Xanathar’s Fighter tranche at `5a61e993b4c0e7ec6014f08d1cf3543ec73b1162` (Checks 47109809427 and matching Netlify). Reviewed three original Monk and two original Paladin entries. Supplemental subclass first text pass now covers 27 of 233 raw rows. Continue source-specific review without changing production or runtime.
+- Verified the Xanathar’s Monk/Paladin tranche at `fc7a89a24f8477a25ac11ca85adc72e63c623604` (Checks 47114888524 and matching Netlify). Reviewed seven original Ranger and Rogue entries; supplemental subclass first text pass is 34 of 233 raw rows (25 of 31 Xanathar’s). Existing spell grants and edition behavior are unchanged.
+- Verified the Xanathar’s Ranger/Rogue tranche at `41265b9b9b19f4227a200a1ded3fccc6050dca6d` (Checks 47120500053 and matching Netlify). Six original caster subclass reviews complete the Xanathar’s first text pass (31/31); 40/233 supplemental subclass rows are reviewed overall. Continue with original Tasha’s printings without changing grants or production.
+- Revised Beast Master first feature-text pass covers levels 3, 7, 11, and 15 via supplied screenshots and publisher cross-check. The exact-printing tracker remains open for the Handbook pages; Warcraft, stat blocks, and runtime remain unchanged.
+- Verified revised Beast Master text at `3527e591434252b12c23ec98b705f8c31b0f750d` (Checks 47128043235 and matching Netlify); exact published Handbook source review remains open. The Tasha’s Barbarian and Bard first text pass raises reviewed supplemental subclass rows to 44 of 233, including eight from Tasha’s. Next: original Tasha’s Cleric and Druid printings.
+- Found exact 2024 Handbook rules through the licensed Roll20 edition. Revised Glory, Ancients, and Vengeance descriptions now cover all five spell tiers, auras, and action costs; Beast Master’s four submitted summaries were verified against the official digital printing. The revised subclass text count is 16 of 48. Keep the remaining 32 separate from Tasha’s supplemental tranche.
+- The first text review covers all four 2024 Barbarian paths and 59 of 88 built-in subclass rows. World Tree’s targets and timing now match the licensed Handbook; Zealot’s text corrects the flight and rescue rules. The existing sheet toggle discrepancy is tracked in the handoff, not fixed by this text batch.
+- The first text review covers all four 2024 Bard colleges and 62 of 88 built-in subclass rows. Dance, Glamour and Valor now distinguish timing, targeting and costs. The existing Unbreakable Majesty sheet reminder is tracked separately from the rules-text fix.
+- The first text review now covers all three original Tasha’s Cleric domains and 47 of 233 raw supplemental subclass rows. Order, Peace and Twilight show their complete spell tiers and explain their action, reaction, and duration limits. The separate Ravnica Order printing and runtime are unchanged.
+- The first text review covers the three original Tasha’s Druid circles and 50 of 233 raw supplemental subclass rows. The source-matched text distinguishes Tasha’s Spores and Stars from their other printings. No changes to spell grants or runtime.
+- The first text review covers all four 2024 Cleric domains and 65 of 88 built-in subclasses in the unpublished candidate stack. Light, Trickery, and War now display their full spell tiers and timing. Existing grants and runtime remain unchanged.
+
+- All four revised Druid circles have a first text review in the unpublished stack, bringing it to 68 of 88 built-in subclass printings. Moon and Sea have full spell tiers, and Stars keeps the revised star-chart trigger distinct from the original Tasha’s rules. Runtime grants and the source tables are unchanged.
+
+- The first text review covers Champion, Eldritch Knight, and Psi Warrior, with the revised Battle Master review still open. Eldritch Knight shows complete spell progression; Psi Warrior covers every die tier. Documented the existing War Magic sheet timing discrepancy separately.
+
+- The first text review covers all four revised Monk subclasses in the unpublished candidate. Mercy, Shadow and Elements now specify their costs, timing and exceptions. Runtime reminders are separately tracked.
+
+- The first text review covers all four revised Ranger subclasses in the local candidate, including the Fey Wanderer and Gloom Stalker spell tiers and teleport restrictions. The existing Iron Mind proficiency substitution remains a separate sheet behavior gap.
+
+- The combined 2024 Ranger/Rogue text batch completes the first rules-text review of all four subclasses in each class. The 2024 Arcane Trickster spell table, Assassin’s revised opening and poison effects, and Soulknife’s exact die tiers are in the character reference. Shared legacy sheet reminders remain separate.
+
+- The 2024 Battle Master follow-up covers all 20 printed maneuvers in the character reference. Existing saved maneuver choices and the shared chooser are unchanged.
+
+- The 2024 Sorcerer review restores both complete subclass spell lists and all 25 Wild Magic surge bands in the character reference. It does not automate the surge or change spell grants.
+
+- The 2024 Warlock patron review covers the complete spell tiers and action, trigger and target rules for Archfey, Celestial and Great Old One. Existing runtime behavior and legacy printings remain unchanged.
+
+- The revised Wizard text batch completes the first rules-text review of all 88 built-in subclass printings. Keep the remaining supplemental rows and runtime audits open.
+
+- Original Tasha’s Fighter text review: Psi Warrior and Rune Knight are distinct from the revised printing and now have exact source-specific character-reference checks.
+
+- Original Tasha’s Monk text reviewed from printed pp. 49–51. Way of Mercy and Way of the Astral Self retain their original ki rules; the revised Mercy printing is unchanged.
+
+- Original Tasha’s Oath of Glory and Oath of the Watchers have fuller rules text; their spell grants and distinct 2024 printings were not changed.
+
+- Tasha’s Fey Wanderer and Swarmkeeper now show the original spell tiers and complete feature rules, distinct from revised Fey Wanderer.
+
+- Original Tasha’s Phantom and Soulknife rules are now reviewed. The 2014 Soulknife remains distinct from the 2024 rendering.
+
+## PR #33 — original Tasha’s Sorcerer reference
+
+- Paired the original Aberrant Mind and Clockwork Soul text and source-specific preview assertions with the original Rogue batch. Keep the original level 1 progression and spell substitutions distinct from the revised entries. Do not treat prose as spell/movement/effect automation.
+- Candidate first review: 88/88 core, 62/233 supplemental raw subclasses (26/30 Tasha’s). Complete the original Tasha’s Warlock and Wizard next; verify cumulative Checks and the matching draft preview before certifying.
+
+## PR #33 — original Tasha’s Warlock patrons
+
+- The Fathomless and all four Genie patron choices now have original-printing rules text and source-specific compendium assertions. Expanded spell choices do not imply automatic grants. Candidate 64/233 supplemental and 28/30 Tasha’s; Wizard closes that source. Runtime verification remains separate.
+
+## PR #33 — original Tasha’s Wizards and source milestone
+
+- Original Tasha’s Bladesinging and Order of Scribes reference text and exact 2014 compendium assertions complete the book’s 30 subclass reviews. With Warlock, the supplemental candidate reaches 66/233. Confirm the exact draft commit through Checks and Netlify; no runtime-ready or release clearance claim.
+
+## PR #33 — original Sword Coast review starts
+
+- First three original Sword Coast printings have reviewed rules text and source-specific compendium assertions. Preserve the original Swashbuckler, Storm Sorcery, and Bladesinging identities separately from reprints in upcoming batches. 69/233 raw supplemental candidate, 3/11 Sword Coast. Text certification does not imply runtime automation.
+
+## PR #33 — original Sword Coast monks and Crown
+
+- Long Death, original Sun Soul, and Oath of the Crown now have source-checked text and exact 2014 compendium assertions. Candidate supplemental first text review: 72/233, including 6/11 original Sword Coast. Confirm hosted Checks and matching preview before certifying.
+
+- Compendium lookups now preserve available same-name book printings and show the exact source’s progression; alternate sources remain subject to campaign rules. Forge selection defaults and runtime grants remain unchanged.
+
+## PR #33 — Sword Coast source milestone
+
+- The last five original Sword Coast subclasses were source-checked. Original Bladesinging is distinguished from formally corrected and reprinted rules, with the publisher’s evidence linked in the class/subclass recovery ledger. Candidate 77/233 supplemental subclasses, 11/11 Sword Coast. Existing spell grants and runtime remain unchanged.
+
+## PR #33 — original Fizban subclass rules
+
+- Both original Fizban printings and the drake’s base stat line now have source-reviewed reference text. Candidate 79/233 supplemental subclass records. No changes to source selection, runtime, grants or existing IDs. Verify the exact hosted draft and preview before counting them as fully validated.
+
+## PR #33 — Van Richten subclass reference
+
+- College of Spirits and The Undead received source-checked rules text and exact source-specific Compendium assertions. Candidate 81/233 supplemental subclass rows. Do not confuse expanded learning choices or Spirit Session descriptions with implemented runtime grants.
+
+## PR #33 — Ravnica and Bigby subclass text
+
+- Original Order Domain and Circle of Spores plus Bigby’s Path of the Giant have source-checked reference text. This raises the local candidate to 84/233 supplemental subclass printings, not a hosted certification. Preserve both Spores entries and earlier-order provenance, and keep runtime validation separate.
+
+## PR #33 — revised Arcana Unleashed reference batch
+
+- Seven Arcana Unleashed printings have source-reviewed rules text; the Monk remains open for its missing printed spellcasting table. Combined with three Ravnica/Bigby printings the candidate reaches 91/233 supplemental text reviews. Treat runtime and release status separately and attach exact hosted Checks and preview evidence after publication.
+
+## PR #33 — six revised Ravenloft subclass references
+
+- Six revised Ravenloft entries have source-reviewed text with exact source/edition previews. Candidate 97/233 supplemental rules-text reviews. The published Reanimator companion stat block, Mystic Arts spellcasting table, and exact Theros rules are pending. Do not replace these with playtest or reprint data.
+
+## PR #33 — World of Warcraft subclass text
+
+- Nine published WoW subclass printings and six same-printing class aliases have reviewed text (15 raw catalog rows). Keep raw-table progress separate from distinct printings. Leave Evoker's Draconic Sorcery spell overlay and other core-only backlinks for explicit review. No changes to runtime grants, class compatibility, saved IDs, or source defaults.
+
+
+## PR #33 — Open5e Originals digital source review
+
+- Sixteen publisher-original text reviews added to the coverage ledger with exact Compendium tests. One existing entry remains held for contradictory publisher wording in Expert Necromancer. No changes to raw data, metadata used for legacy runtime certification, edition compatibility, or spell grants.
+
+
+## PR #33 — Warcraft Draconic Sorcery overlay
+
+- Reviewed the exact four-track Evoker spell replacement and inherited subclass features. Existing spell grants, stable identities, and the normal Sorcerer feature list are unchanged. The remaining nine core-linked rows still need per-setting differences and variant classification.
+
+
+## PR #33 — 2014 DMG villainous subclass references
+
+- Both exact 2014 options have source-reviewed rules text. Death Domain and Oathbreaker remain stable choices; permission and atonement are DM-facing reference text, not new enforced runtime behavior.

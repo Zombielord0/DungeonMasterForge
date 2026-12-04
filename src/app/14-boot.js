@@ -40,7 +40,7 @@ function hdrShrink(y) {
   const H = document.documentElement, head = document.querySelector("header");
   let lastY = scrollY, up = 0, typing = false;
   const set = v => H.classList.toggle("hdr-away", v);
-  const field = e => e && e.matches && e.matches("input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea, select") && !e.closest("header");
+  const field = e => e && e.matches && e.matches("input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea, select") && !e.closest("header, #gate");
   addEventListener("scroll", () => {
     const y = scrollY, d = y - lastY; lastY = y;
     if (!hdrPhone.matches) { set(false); hdrShrink(y); return; }

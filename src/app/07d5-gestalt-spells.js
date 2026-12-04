@@ -37,7 +37,9 @@ function gbSpellResults(c, k, q, lv) {
   const list = gbSpellPool(k, c).filter(s => !have.has(s.n) && (lv === "" || s.l === +lv) && words.every(w => s.n.toLowerCase().includes(w))).sort((a, b) => a.l - b.l || a.n.localeCompare(b.n)).slice(0, 40);
   /* a Wizard with an empty spellbook can only take cantrips: say so instead of "no matching spells" */
   if (!list.length && k.cls === "Wizard" && !gbBook(c).length && lv !== "0") return `<p class="muted" style="margin:4px 0">Add spells to your spellbook first (below): your Wizard prepares levelled spells from it.</p>`;
-  return list.length ? list.map(s => `<button type="button" class="btn sm" data-gbspelladd="${esc(k.cls + "|" + s.n)}">${esc(s.n)} <small class="muted">${esc(gbOrdinal(s.l))}${s.co ? " · C" : ""}${s.ri ? " · R" : ""}</small></button>`).join("")
+  return list.length ? list.map(s => `<div class="prep-row prep-spell-result"><div class="prep-spell-label">${prepSpellInfoButton(s)}
+    <span class="muted prep-spell-meta">${esc(gbOrdinal(s.l))}${s.src?` · ${esc(dmBook(s.src).short||s.src)}`:""}${s.co ? " · Concentration" : ""}${s.ri ? " · Ritual" : ""}</span></div>
+    <button type="button" class="btn sm primary" data-gbspelladd="${esc(k.cls + "|" + s.n)}" aria-label="Prepare ${esc(s.n)} as ${esc(k.cls)}">+ Prepare</button></div>`).join("")
     : `<p class="muted" style="margin:4px 0">No matching ${esc(k.cls)} spells.</p>`;
 }
 
@@ -60,6 +62,7 @@ function gestaltSpellsHTML(c) {
       <details class="gb-prep"><summary class="btn sm">Prepare ${esc(k.cls)} spells</summary>
         <div class="row" style="flex-wrap:wrap;margin-top:6px"><input type="search" data-gbspellq="${esc(k.cls)}" placeholder="Search ${esc(k.list)} spells" aria-label="Search ${esc(k.cls)} spells" style="flex:2 1 180px">
           <select data-gbspelllv="${esc(k.cls)}" aria-label="Spell level" style="flex:1 1 110px"><option value="">All levels</option>${k.cantrips ? `<option value="0">Cantrips</option>` : ""}${Array.from({ length: k.maxLevel }, (_, i) => `<option value="${i + 1}">${gbOrdinal(i + 1)}</option>`).join("")}</select></div>
+        <p class="hint prep-info-hint">Select a spell name to read its details, or use Prepare to add it.</p>
         <div class="prep-res" data-gbspellres="${esc(k.cls)}">${gbSpellResults(c, k, "", "")}</div></details>
       ${gestaltSpellExtrasHTML(c, k, granted)}</div>`;
   }).join("");
