@@ -459,6 +459,7 @@ function prepPanelHTML(c, pre = "pc") {
     <div class="row" style="flex-wrap:wrap"><input type="search" id="${pre}PrepQ" autocomplete="off" placeholder="Search ${esc(pcCastNames(c))} spells, e.g. cure" style="flex:2 1 200px" aria-label="Search spells">
       <select id="${pre}PrepLv" style="flex:1 1 110px" aria-label="Spell level"><option value="">All levels</option>${lvOpts}</select>
       <select id="${pre}PrepEd" style="flex:1 1 110px" aria-label="Rules edition"><option value="2024">2024 rules</option><option value="2014">2014 rules</option></select></div>
+    <p class="hint prep-info-hint">Select a spell name to read its details, or use Prepare to add it.</p>
     <div class="prep-res" id="${pre}PrepList"></div></div>`;
 }
 function renderPrepList(c = currentPC, pre = "pc") {
@@ -469,8 +470,8 @@ function renderPrepList(c = currentPC, pre = "pc") {
   const list = pcSpellPool(c, ed).filter(s => canBrowse(s)&&(!words.length || words.every(w => s.hay.includes(w))) && (lv === "" || s.l === +lv)).sort((a, b) => a.l - b.l || a.n.localeCompare(b.n));
   box.innerHTML = list.length ? list.slice(0, 150).map(s => {
     const on = isPrep(c,s.n,ed,s), locked=c.prepared.some(p=>p.src&&preparedMatchesSpell(p,s,ed));
-    return `<div class="prep-row"><details><summary><b>${esc(s.n)}</b> <span class="muted">${s.l ? "Lv " + s.l : "Cantrip"} · ${esc(s.s)}${s.src?` · ${esc(dmBook(s.src).short||s.src)}`:""}${s.co ? " · Concentration" : ""}${s.ri ? " · Ritual" : ""}</span></summary>
-      <div class="sp-desc"><div class="muted" style="font-size:13.5px">${esc(s.t)} · ${esc(s.r)} · ${esc(s.du)}</div>${spFormat(s.d)}</div></details>
+    return `<div class="prep-row prep-spell-result"><div class="prep-spell-label">${prepSpellInfoButton(s)}
+      <span class="muted prep-spell-meta">${s.l ? "Lv " + s.l : "Cantrip"} · ${esc(s.s)}${s.src?` · ${esc(dmBook(s.src).short||s.src)}`:""}${s.co ? " · Concentration" : ""}${s.ri ? " · Ritual" : ""}</span></div>
       <button type="button" class="btn sm ${on ? "" : "primary"}" data-prep="${s.id}" style="flex:0 0 auto" ${locked ? "disabled" : ""}>${locked ? "✓ Granted" : on ? "✓ Prepared" : "+ Prepare"}</button></div>`;
   }).join("") + (list.length > 150 ? `<p class="hint">Showing 150 of ${list.length}. Narrow the search to see more.</p>` : "")
     : `<p class="muted" style="margin:8px 0">${!manual.length&&explicit.length?"Choose your subclass’s known spells under Features & Traits.":`No ${esc(pcCastNames(c))} spells match.`}</p>`;

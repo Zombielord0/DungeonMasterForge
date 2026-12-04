@@ -192,8 +192,14 @@ function gbRecover(c, id, form) {
   const main = $("#rosterMain");
   const cur = () => { const c = rosterCur(); return CharacterProgression.isGestalt(c) && c.gestaltBuild && !GP.gestaltRecordError(c) ? c : null; };
   const done = (c, msg) => { pcPersist(); renderRosterMain(); if (msg) toast(msg); };
+  const setHp = (c, raw) => {
+    const max = gbHpMax(c), before = gbHpCur(c), v = clamp(Math.trunc(+raw || 0), 0, max); c.hpCur = v;
+    const dmg = before - v, save = dmg > 0 && v > 0 && c.conc ? `Concentration save for ${c.conc.spell}: Constitution DC ${Math.min(30, Math.max(10, Math.floor(dmg / 2)))}.` : "", notes = gbHpChanged(c, before, v);
+    done(c, [save, notes.length ? notes.join(". ") + "." : ""].filter(Boolean).join(" "));
+  };
   main.addEventListener("click", e => {
     const c = cur(); if (!c) return; let b;
+    if (b = e.target.closest("[data-table-gb-hp]")) { setHp(c, gbHpCur(c) + Number(b.dataset.tableGbHp)); return; }
     if (b = e.target.closest("[data-gbspend]")) { const p = gbPools(c).find(x => x.id === b.dataset.gbspend); if (p && gbSpent(c, p.id, p.max) < p.max) { gbSetUsed(c, p.id, gbSpent(c, p.id, p.max) + 1); done(c); } return; }
     if (b = e.target.closest("[data-gbregain]")) { const p = gbPools(c).find(x => x.id === b.dataset.gbregain); if (p && gbSpent(c, p.id, p.max) > 0) { gbSetUsed(c, p.id, gbSpent(c, p.id, p.max) - 1); done(c); } return; }
     if (b = e.target.closest("[data-gbdeath]")) {
@@ -216,9 +222,8 @@ function gbRecover(c, id, form) {
     const t = e.target, c = cur(); if (!c) return;
     if (t.dataset.gbleft !== undefined) { const p = gbPools(c).find(x => x.id === t.dataset.gbleft); if (p) { gbSetUsed(c, p.id, p.max - clamp(Math.trunc(+t.value || 0), 0, p.max)); done(c); } return; }
     if (t.matches("[data-gbhpcur]")) {
-      const max = gbHpMax(c), before = gbHpCur(c), v = clamp(Math.trunc(+t.value || 0), 0, max); c.hpCur = v;
-      const dmg = before - v, save = dmg > 0 && v > 0 && c.conc ? `Concentration save for ${c.conc.spell}: Constitution DC ${Math.min(30, Math.max(10, Math.floor(dmg / 2)))}.` : "", notes = gbHpChanged(c, before, v);
-      done(c, [save, notes.length ? notes.join(". ") + "." : ""].filter(Boolean).join(" ")); return;
+      if (t.hasAttribute("data-quick-hp") && !Number.isFinite(t.valueAsNumber)) { t.value = gbHpCur(c); return; }
+      setHp(c, t.value); return;
     }
     if (t.matches("[data-gbhptemp]")) { const v = Math.trunc(+t.value); c.hpTemp = t.value === "" || !(v > 0) ? "" : Math.min(9999, v); done(c); }
   });

@@ -121,6 +121,16 @@ function spDetail(s, { edition = SP.ed, actions = true } = {}) {
     ${actions ? `<div class="actions"><button class="btn sm" data-sp="copy" data-id="${s.id}">Copy spell</button><button class="btn sm" data-sp="fav" data-id="${s.id}">${favs.has(favKey(s)) ? "★ Remove favorite" : "☆ Add favorite"}</button>${spPrepBtn(s)}</div>` : ""}
   </div>`;
 }
+function prepSpellInfoButton(s) {
+  return `<button type="button" class="prep-spell-info" data-prep-spell-info="${esc(s.id)}" aria-haspopup="dialog" aria-label="Spell details: ${esc(s.n)}"><b>${esc(s.n)}</b> <span class="prep-spell-info-link" aria-hidden="true">Details</span></button>`;
+}
+$("#rosterMain").addEventListener("click", event => {
+  const trigger = event.target.closest("[data-prep-spell-info]");
+  if (!trigger) return;
+  const id = trigger.dataset.prepSpellInfo, ed = id.split("-")[0];
+  const s = spFind(id);
+  if (s) characterReference(s.n, `<p class="hint">${esc(ed)} rules · Viewing details doesn’t prepare or cast the spell.</p>${spDetail(s, { edition: ed, actions: false })}`, trigger);
+});
 function spRow(s) {
   const open = SP.expandAll || SP.open.has(s.id), fav = favs.has(favKey(s));
   return `<div class="sp-row sch-${String(s.s || "").toLowerCase()} ${open ? "open" : ""}" data-id="${s.id}">

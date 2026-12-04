@@ -192,10 +192,10 @@ function gestaltStatsHTML(c, S) {
     <label class="lbl" style="max-width:520px">Base AC calculation (§4.3: choose one)<select data-gbac>${acChoices}</select></label>
     <p class="hint" data-gbacsrc><b>AC ${S.ac.value}</b> = ${gbSum(S.ac.parts)}.</p><p class="hint">Speed: ${gbSum(S.speed.parts)}. Initiative: ${gbSum(S.init.parts)}.${S.res.length ? ` Resistances: ${esc(S.res.join(", "))}.` : ""}</p>
     <p class="hint">Armor and shields: what is equipped under Equipment.${S.ac.untrained ? ` <b class="enc">Not trained with your ${S.ac.untrainedShield ? "shield: it gives no AC" : "armor"}; no spellcasting while it's on.</b>` : ""}</p></div>
-  <div class="sec"><div class="sec-h"><h3>Saving throws</h3></div><div class="gb-rows">${S.saves.map(s => `<div class="${s.p ? "on" : ""}" data-gbsave="${s.a}"><b>${AB_NAME[s.a]} ${sgn(s.v)}</b>${srcList(s.src)}</div>`).join("")}</div></div>
-  <div class="sec"><div class="sec-h"><h3>Skills</h3></div><div class="gb-rows">${S.skills.map(s => `<div class="${s.p ? "on" : ""}" data-gbskill="${esc(s.s)}"><b>${esc(s.s)} ${sgn(s.v)}${s.x ? " ★" : ""}</b> <small>${AB_NAME[s.ab]}</small>${srcList(s.src)}</div>`).join("")}</div>
+  <div class="sec" data-table-group="skills"><div class="sec-h"><h3>Saving throws</h3></div><div class="gb-rows">${S.saves.map(s => `<div class="${s.p ? "on" : ""}" data-gbsave="${s.a}"><b>${AB_NAME[s.a]} ${sgn(s.v)}</b>${srcList(s.src)}</div>`).join("")}</div></div>
+  <div class="sec" data-table-group="skills"><div class="sec-h"><h3>Skills</h3></div><div class="gb-rows">${S.skills.map(s => `<div class="${s.p ? "on" : ""}" data-gbskill="${esc(s.s)}"><b>${esc(s.s)} ${sgn(s.v)}${s.x ? " ★" : ""}</b> <small>${AB_NAME[s.ab]}</small>${srcList(s.src)}</div>`).join("")}</div>
     <p class="hint">★ Expertise: proficiency counted twice, never more (§3.4).</p></div>
-  <div class="sec"><div class="sec-h"><h3>Training</h3></div>${train("Armor", S.training.armor)}${train("Weapons", S.training.weapons)}${train("Tools", S.training.tools)}<p data-gblangs><b>Languages:</b> ${esc(RACE_LANGS[c.race] || "Common")} <small class="muted">(${esc(c.race)})</small></p>
+  <div class="sec" data-table-group="skills" data-table-proficiency><div class="sec-h"><h3>Training</h3></div>${train("Armor", S.training.armor)}${train("Weapons", S.training.weapons)}${train("Tools", S.training.tools)}<p data-gblangs><b>Languages:</b> ${esc(RACE_LANGS[c.race] || "Common")} <small class="muted">(${esc(c.race)})</small></p>
     <p class="hint">Both classes' starting training combines; duplicates give nothing extra (§3.1).</p></div>`;
 }
 /* the base AC choice on the sheet */

@@ -2,6 +2,15 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-12-04-adjustable-sheet-sections", date: "2026-12-04", title: "Adjust character sheet sections", go: "roster", items: [
+    "Set Abilities, Magic Items, Features and other text sections to Auto, Half or Full width on larger screens. Descriptions wrap and sections grow as needed, including in phone Table View."
+  ] },
+  { id: "2026-12-04-gestalt-phone-table", date: "2026-12-04", title: "Phone Table View for Gestalt sheets", go: "roster", items: [
+    "Gestalt characters now use the Play, Spells, Skills, Gear, and More tabs on phones, with quick access to hit points and combat status. The desktop sheet stays the same."
+  ] },
+  { id: "2026-12-04-spell-preparation-details", date: "2026-12-04", title: "Read a spell before preparing it", go: "roster", items: [
+    "Select a spell name while preparing spells to see its casting time, range, components, and rules. Use the separate Prepare button when you’re ready to add it."
+  ] },
   { id: "2026-12-03-atlas-still-water", date: "2026-12-03", title: "Still water on generated maps", go: "world", items: [
     "Seas and lakes use a muted color and a fine coastline in 2D. The 3D preview shows still water at sea level."
   ] },

@@ -26,6 +26,15 @@ function gestaltHeaderHTML(c) {
       <span class="tag">2024 rules</span><span class="tag">${esc(subLabel("2024", c.race, c.sub))}</span><span class="tag">${esc(c.bg)}</span></div>
     <p class="hint" data-gbvarianttext>${esc(gbVariantName(c.gestaltVariant))}: ${esc(variantText)}</p>`;
 }
+function gestaltQuickSheetHTML(c, S) {
+  const conditions = gbConds(c).map(k => CONDS.find(([key]) => key === k)?.[1] || k);
+  if (gbExh(c)) conditions.push("Exhaustion " + gbExh(c));
+  return quickSheetVitalsHTML(c.name, {
+    hp: S.hp.max, current: gbHpCur(c), temp: c.hpTemp, ac: S.ac.value, speed: S.speed.value,
+    status: conditions.join(" · "), concentration: c.conc?.spell || "", concentrationCheck: c.concCheck,
+    conditionTarget: "gbturn", concentrationTarget: "gbres", gestalt: true,
+  });
+}
 const GB_JUMP = [["gbcombat", "❤ Combat"], ["gbatk", "🗡 Attacks"], ["gbturn", "⚔ Turn"], ["gbres", "⚡ Resources"], ["gbgear", "🎒 Gear"], ["features", "📜 Features"], ["spells", "✦ Spells"], ["gbfeats", "★ Feats"]];
 /* v: the Gestalt view; a Warlock gets the Invocations link, as on a Standard sheet (owner, 2026-12-02) */
 const gestaltJumpHTML = (c, v) => `<div class="sheet-jump" role="navigation" aria-label="Jump to part of the sheet">${[...GB_JUMP.slice(0, 6), ...(v && hasInvocations(v) ? [["invocations", "✧ Invocations"]] : []), ...GB_JUMP.slice(6)].filter(([k]) => k !== "spells" || gbHasSpells(c)).map(([k, l]) => `<a role="button" tabindex="0" data-jump="${k}">${l}</a>`).join("")}</div>`;

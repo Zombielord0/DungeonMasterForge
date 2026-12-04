@@ -497,6 +497,16 @@ nav a.active::after{content:"";position:absolute;left:50%;bottom:-7px;width:8px;
 .prep-res{max-height:380px;overflow-y:auto;margin-top:8px;scrollbar-width:thin;scrollbar-color:#5a4a36 transparent}
 .prep-row{display:flex;align-items:flex-start;gap:8px;padding:6px 4px;border-bottom:1px solid rgba(0,0,0,.45)}
 .prep-row details{flex:1;min-width:0}
+.prep-info-hint{margin:8px 0 0}
+.prep-spell-result{align-items:center;flex-wrap:wrap}
+.prep-spell-result > .btn{flex:0 0 auto}
+.prep-spell-label{flex:1 1 150px;min-width:0}
+.prep-spell-info{display:block;text-align:left;background:none;border:0;color:var(--text);font:inherit;padding:5px 4px 5px 0;cursor:pointer;overflow-wrap:anywhere}
+.prep-spell-info:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.prep-spell-info-link{color:var(--gold2);text-decoration:underline;font-size:.85em;margin-inline-start:4px}
+.prep-spell-info:hover b{text-decoration:underline}
+.prep-spell-meta{display:block;font-size:13.5px;overflow-wrap:anywhere}
+@media (max-width:600px){.prep-spell-result > .btn,.prep-spell-info{min-height:44px}}
 .prep-row summary{cursor:pointer}
 .prep-row summary .muted{font-size:13.5px}
 .prep-row .sp-desc{font-size:14.5px;padding:4px 0 2px}
@@ -1833,6 +1843,22 @@ html.fight-open{overflow:hidden}
 .sheet-boxes>[data-box]{grid-column:1/-1;min-width:0}
 .sheet-boxes>[data-box].box-half{grid-column:auto}
 @media (max-width:900px){.sheet-boxes{grid-template-columns:minmax(0,1fr)}.sheet-boxes>[data-box].box-half{grid-column:1/-1}}
+/* Keep prose at a readable size; wrap to the available space instead of clipping. */
+.sheet-flex-section{min-width:0;overflow-wrap:anywhere}
+.sheet-flex-section .sec-h{flex-wrap:wrap;row-gap:4px}
+.sheet-flex-section .sec-h h3{min-width:0}
+.sheet-flex-section :is(select,input,textarea,img,svg){max-width:100%}
+.sheet-flex-section .ft-desc{white-space:pre-wrap}
+.sheet-flex-section .rc-grid2{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
+.sheet-flex-section :is(.ft-desc,.inventory-effects) :is(table,pre){display:block;max-width:100%;overflow-x:auto}
+.sheet-section-width{margin-inline-start:auto;width:auto;min-width:0;padding:3px 6px;font-size:.8rem}
+@media (min-width:901px){
+  #rosterMain > .gb-sheet:has(> [data-section-width="half"]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px;align-items:start}
+  #rosterMain > .gb-sheet:has(> [data-section-width="half"]) > *{grid-column:1/-1;min-width:0}
+  #rosterMain .sheet-boxes > [data-section-width="full"]{grid-column:1/-1}
+  #rosterMain .sheet-boxes > [data-section-width="half"],#rosterMain > .gb-sheet > [data-section-width="half"]{grid-column:auto}
+}
+@media (max-width:900px){.sheet-section-width{display:none}}
 .omove{display:inline-flex;align-items:center;gap:0;flex:0 0 auto}
 .omove .icon-btn{font-family:system-ui,sans-serif;font-size:16px;line-height:20px;font-weight:400;color:var(--muted);background:none;border:1px solid transparent;box-shadow:none;padding:2px 5px}
 .omove .icon-btn:not([disabled]):hover{color:var(--gold)}

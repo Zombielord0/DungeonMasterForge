@@ -461,6 +461,51 @@ const server = http.createServer((req, res) => {
     check("Spells tab: preparing a Wizard spell for a Fighter/Wizard gives no wrong-list warning", !/isn't on the/.test(warn), warn);
     await ctx.close();
   }
+  // A spell preview on the character sheet is informative, not a cast or a preparation action.
+  {
+    const {ctx,p}=await open(1300,900);
+    await p.goto(URL+"#roster");
+    await p.evaluate(()=>{
+      const c=pcEnsure(generateCharacter({seed:"PREP-DETAIL",cls:"Cleric",race:"Dwarf",subclass:"Light Domain",level:3,ed:"2024"}));
+      c.prepared=[]; PCS.roster.push(c); RC.id=c.id; renderRosterTab();
+    });
+    await p.locator('#sec-spells [data-ra="prep"]').click();
+    const search=p.locator("#rcPrepQ"), edition=p.locator("#rcPrepEd");
+    await search.fill("Cure Wounds");
+    const pick=p.getByRole("button",{name:"Spell details: Cure Wounds",exact:true});
+    const dialog=p.getByRole("dialog",{name:"Cure Wounds",exact:true});
+    const snapshot=()=>p.evaluate(()=>{const c=rosterCur();return JSON.stringify([c.prepared,c.used]);});
+    const before=await snapshot();
+    await edition.selectOption("2014");
+    await pick.focus(); await p.keyboard.press("Enter");
+    const legacy=await dialog.textContent();
+    check("spell preparation opens the selected 2014 spell details",/2014 rules.*Casting time.*Range.*Components.*Duration.*1d8/is.test(legacy));
+    check("viewing details does not prepare or cast the spell",await snapshot()===before && await dialog.getByRole("button",{name:/prepare|cast/i}).count()===0);
+    await p.keyboard.press("Escape"); await dialog.waitFor({state:"hidden"});
+    check("closing the spell detail restores focus and keeps the search",await pick.evaluate(b=>b===document.activeElement) && await search.inputValue()==="Cure Wounds");
+    await ctx.close();
+  }
+  {
+    const {ctx,p}=await open(390,844,true);
+    await p.goto(URL+"#roster");
+    await p.evaluate(()=>{
+      const c=pcEnsure(generateCharacter({seed:"PREP-DETAIL-PHONE",cls:"Cleric",race:"Dwarf",subclass:"Light Domain",level:3,ed:"2024"}));
+      c.prepared=[]; PCS.roster.push(c); RC.id=c.id; renderRosterTab();
+    });
+    await p.getByRole("tab",{name:"Spells",exact:true}).tap();
+    await p.locator('#sec-spells [data-ra="prep"]').tap();
+    await p.locator("#rcPrepEd").selectOption("2024");
+    await p.locator("#rcPrepQ").fill("Cure Wounds");
+    const pick=p.getByRole("button",{name:"Spell details: Cure Wounds",exact:true});
+    check("phone: the spell details button is easy to tap",await pick.evaluate(b=>b.getBoundingClientRect().height>=44));
+    await pick.tap();
+    const dialog=p.getByRole("dialog",{name:"Cure Wounds",exact:true});
+    check("spell preview fits on a phone and shows revised rules",/2024 rules.*2d8/is.test(await dialog.textContent()) && await dialog.evaluate(d=>d.getBoundingClientRect().right<=innerWidth && d.getBoundingClientRect().left>=0));
+    await dialog.getByRole("button",{name:"Close",exact:true}).tap();
+    await p.locator('#rcPrepList .prep-spell-result').filter({has:pick}).getByRole("button",{name:"+ Prepare",exact:true}).tap();
+    check("the separate Prepare button still prepares the correct edition",await p.locator('#rcPrepared [data-spell="2024|Cure Wounds"]').count()===1 && await p.locator('#rcPrepared [data-spell="2014|Cure Wounds"]').count()===0);
+    await ctx.close();
+  }
   check("no page errors", !errs.length, errs.join(" | "));
   await browser.close(); server.close();
   console.log(fails ? `\n${fails} check(s) failed` : "\nAll spell window checks passed");

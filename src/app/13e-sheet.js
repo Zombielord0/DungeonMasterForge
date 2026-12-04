@@ -26,7 +26,9 @@ function renderRosterMain() {
   if (CharacterProgression.isGestalt(c)) {
     if (!pcIsDraft(c) && typeof gbInvEnsure === "function" && gbInvEnsure(c)) pcPersist(); /* the starting kit becomes inventory once (07db) */
     jumps.replaceChildren();
-    main.innerHTML = (pcIsDraft(c) ? draftBarHTML(c) : "") + gestaltSheetHTML(c);
+    main.innerHTML = (pcIsDraft(c) ? draftBarHTML(c) : "") + gestaltSheetHTML(c, hdrPhone.matches);
+    sheetWidthsApply(main, "gestalt");
+    if (hdrPhone.matches) applyGestaltSheetTable(c, main, tableState);
     syncSheetTableNav();
     return;
   }
@@ -45,6 +47,7 @@ function renderRosterMain() {
   if (moved || synced || nums || repairedAttunement) pcPersist();
   jumps.innerHTML = sheetJumpLinksHTML(c);
   main.innerHTML = (pcIsDraft(c) ? draftBarHTML(c) : "") + rosterHTML(c); sheetBoxesApply(main);
+  sheetWidthsApply(main, "standard");
   if (hdrPhone.matches) applySheetTable(c, main, tableState);
   syncSheetTableNav(); renderCampList(); growSheetTextareas(main);
 }
@@ -78,27 +81,34 @@ const hasSheetSpells = c => !!c.spell || (c.prepared || []).some(p => p.src) ||
 function quickSheetHTML(c) {
   const conditions = CONDS.filter(([key]) => condOn(c, key)).map(([, label]) => label);
   if (exhOf(c)) conditions.push("Exhaustion " + exhOf(c));
-  const status = conditions.join(" · "), concentration = c.conc?.spell || "";
+  return quickSheetVitalsHTML(c.name, {
+    hp: c.hp, current: c.hpCur, temp: c.hpTemp, ac: c.ac, speed: c.speed,
+    status: conditions.join(" · "), concentration: c.conc?.spell || "", concentrationCheck: c.concCheck,
+  });
+}
+function quickSheetVitalsHTML(name, { hp, current, temp, ac, speed, status, concentration, concentrationCheck,
+  conditionTarget = "conditions", concentrationTarget = "concentration", gestalt = false }) {
+  const hpStep = gestalt ? "data-table-gb-hp" : "data-table-hp";
   return `<section class="mobile-sheet-quick" aria-label="Character vitals">
     <div class="table-strip-heading">
-      <h3>${esc(c.name)}</h3>
+      <h3>${esc(name)}</h3>
       <div class="table-strip-actions"><button class="btn sm" type="button" data-sheet-switch aria-expanded="false" aria-controls="pcSide" aria-label="Switch character">Switch</button></div>
     </div>
     <div class="table-vital-row">
       <div class="table-hp">
-        <button class="btn sm" type="button" data-table-hp="-1" aria-label="Decrease current HP" ${+c.hpCur > 0 ? "" : "disabled"}>−</button>
-        <label>HP / <b data-quick-vital="hp">${esc(c.hp)}</b><input type="number" inputmode="numeric" aria-label="Current HP" min="0" max="${esc(c.hp)}" data-quick-hp value="${esc(c.hpCur)}"></label>
-        <button class="btn sm" type="button" data-table-hp="1" aria-label="Increase current HP" ${+c.hpCur < +c.hp ? "" : "disabled"}>+</button>
+        <button class="btn sm" type="button" ${hpStep}="-1" aria-label="Decrease current HP" ${+current > 0 ? "" : "disabled"}>−</button>
+        <label>HP / <b data-quick-vital="hp">${esc(hp)}</b><input type="number" inputmode="numeric" aria-label="Current HP" min="0" max="${esc(hp)}" data-quick-hp${gestalt ? " data-gbhpcur" : ""} value="${esc(current)}"></label>
+        <button class="btn sm" type="button" ${hpStep}="1" aria-label="Increase current HP" ${+current < +hp ? "" : "disabled"}>+</button>
       </div>
       <dl class="table-stats">
-        <div><dt>Temp HP</dt><dd data-quick-vital="hpTemp">${esc(c.hpTemp || 0)}</dd></div>
-        <div><dt>AC</dt><dd data-quick-vital="ac">${esc(c.ac)}</dd></div>
-        <div><dt>Speed</dt><dd><span data-quick-vital="speed">${esc(c.speed)}</span> ft</dd></div>
+        <div><dt>Temp HP</dt><dd data-quick-vital="hpTemp">${esc(temp || 0)}</dd></div>
+        <div><dt>AC</dt><dd data-quick-vital="ac">${esc(ac)}</dd></div>
+        <div><dt>Speed</dt><dd><span data-quick-vital="speed">${esc(speed)}</span> ft</dd></div>
       </dl>
     </div>
     <div class="table-strip-status">
-      <button class="btn sm" type="button" data-jump="conditions" title="${esc(status || "No conditions")}">${esc(status || "Conditions")}</button>
-      <button class="btn sm" type="button" data-jump="concentration" title="${esc(concentration || "Not concentrating")}">${esc(concentration || "Concentration")}${c.concCheck ? " · Save" : ""}</button>
+      <button class="btn sm" type="button" data-jump="${conditionTarget}" title="${esc(status || "No conditions")}">${esc(status || "Conditions")}</button>
+      <button class="btn sm" type="button" data-jump="${concentrationTarget}" title="${esc(concentration || "Not concentrating")}">${esc(concentration || "Concentration")}${concentrationCheck ? " · Save" : ""}</button>
     </div>
   </section>`;
 }
