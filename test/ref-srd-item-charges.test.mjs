@@ -136,7 +136,7 @@ test("Phase 7 accessory contracts preserve inventory identity and edition-specif
  for(const ed of ["2014","2024"]){
   assert.equal(corrected[ed].mi.length,raw[ed].mi.length);
   assert.equal(corrected[ed].eq,raw[ed].eq);
-  assert.equal(corrected[ed].mi.filter(x=>x.chargeRecharge).length,7);
+  assert.equal(corrected[ed].mi.filter(x=>x.chargeRecharge).length,8);
   raw[ed].mi.forEach((x,i)=>{const y=corrected[ed].mi[i];assert.equal(y.n,x.n);assert.equal(y.k,x.k);assert.equal(y.src,x.src);assert.equal(y.d,x.d);});
   assert.deepEqual(get(ed,"Eyes of Charming").chargeRecharge,{at:"dawn",dice:0,add:3});
   assert.deepEqual(get(ed,"Ring of the Ram").chargeRecharge,{at:"dawn",dice:3,add:0});
@@ -147,6 +147,14 @@ test("Phase 7 accessory contracts preserve inventory identity and edition-specif
  assert.deepEqual(get("2014","Eyes of Charming").spellChargeCosts,{"Charm Person":1});
  assert.equal(get("2024","Eyes of Charming").spellChargeCosts["Charm Person (level 3)"],3);
  assert.ok(Object.keys(get("2014","Pipes of Haunting").chargeActions)[0].includes("proficiency"));
+ for(const ed of ["2014","2024"]){
+  const pipes=get(ed,"Pipes of the Sewers");
+  assert.equal(pipes.maxCharges,3);assert.deepEqual(Object.values(pipes.chargeActions),[1,2,3]);
+  assert.equal(pipes.rulesSource,ed==="2014"?"SRD 5.1":"SRD 5.2.1");
+  assert.equal(pipes.rulesSourcePage,ed==="2014"?232:234);assert.equal(pipes.att,"Required");
+ }
+ assert.match(Object.keys(get("2014","Pipes of the Sewers").chargeActions)[0],/wind-instrument proficiency/);
+ assert.match(Object.keys(get("2024","Pipes of the Sewers").chargeActions)[0],/Magic action/);
  assert.equal(get("2014","Ring of Animal Influence").spellChargeCosts["Fear (Beasts with Intelligence 3 or lower)"],1);
  assert.equal(get("2024","Ring of Animal Influence").spellChargeCosts["Fear (Beasts only)"],1);
  const broken=structuredClone(raw);broken["2024"].mi.find(x=>x.n==="Gem of Seeing"&&!x.src).d="3 charges";
@@ -166,6 +174,10 @@ test("Phase 7 accessory spending and dawn recovery use real inventory functions"
  assert.equal(i.qty,1);
  assert.equal(ctx.itemChargeDawn(i,eyes,()=>{throw Error("No recharge die");}).left,3);
  i.eq=false;assert.equal(ctx.itemChargeUse(i,eyes,0,()=>1),null);
+ const pipes={...items.find(x=>x.n==="Pipes of the Sewers"&&!x.src),id:"2024-sewers",ed:"2024"},p={qty:1,eq:true,attuned:true};
+ assert.equal(ctx.itemChargeInitialize(p,pipes,3),true);
+ assert.equal(ctx.itemChargeUse(p,pipes,2,()=>{throw Error("No destruction roll");}).left,0);
+ assert.equal(ctx.itemChargeDawn(p,pipes,()=>1).left,1);
  const ring={...items.find(x=>x.n==="Ring of the Ram"&&!x.src),id:"2024-ram",ed:"2024"};
  const j={qty:1,eq:true,attuned:true};ctx.itemChargeInitialize(j,ring,2);
  assert.equal(ctx.itemChargeUse(j,ring,4,()=>1),null);

@@ -75,6 +75,9 @@ const accessorySpecs=ed=>({
  "Helm of Teleportation":{cat:"Wondrous Item",spellChargeCosts:{Teleport:1}},
  "Mace of Terror":{cat:"Weapon",chargeActions:{"Wave of terror (Wisdom DC 15; 1 minute)":1}},
  "Pipes of Haunting":{cat:"Wondrous Item",chargeActions:{[ed==="2014"?"Haunting tune (confirm wind instrument proficiency; Wisdom DC 15)":"Haunting tune (Wisdom DC 15)"]:1}},
+ "Pipes of the Sewers":{cat:"Wondrous Item",att:"Required",rulesSource:ed==="2014"?"SRD 5.1":"SRD 5.2.1",rulesSourcePage:ed==="2014"?232:234,
+  sourcePattern:ed==="2014"?/proficient with wind instruments[\s\S]*?play the pipes as an action[\s\S]*?bonus action[\s\S]*?expend 1 to 3 charges[\s\S]*?one swarm of rats/i:/3 charges and regain 1d3[\s\S]*?Magic action[\s\S]*?Bonus Action[\s\S]*?1 to 3 charges[\s\S]*?Swarm ?of Rats/i,
+  chargeActions:Object.fromEntries([1,2,3].map(cost=>[ed==="2014"?`After playing (Action): call ${cost} swarm${cost===1?"":"s"} (Bonus Action; confirm wind-instrument proficiency and enough rats with DM)`: `After playing (Magic action): call ${cost} swarm${cost===1?"":"s"} (Bonus Action; confirm enough rats with DM)`,cost]))},
  "Ring of Animal Influence":{cat:"Ring",spellSaveDC:13,spellChargeCosts:{"Animal Friendship":1,[ed==="2014"?"Fear (Beasts with Intelligence 3 or lower)":"Fear (Beasts only)"]:1,"Speak with Animals":1}},
  "Ring of the Ram":{cat:"Ring",chargeActions:ramActions}
 });
@@ -86,12 +89,12 @@ export function addSrdAccessoryChargeContracts(items){
    const found=rows.filter(x=>x.n===name&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary);
    const rules=found[0]?.d||"";
    const recharge=spec.all?/regains? all expended charges daily at dawn/i:/regains? 1d3\s+expended charges daily at dawn/i;
-   if(found.length!==1||found[0].cat!==spec.cat||!/\b3 charges\b/.test(rules)||!recharge.test(rules))
+   if(found.length!==1||found[0].cat!==spec.cat||!/\b3 charges\b/.test(rules)||!recharge.test(rules)||spec.sourcePattern&&!spec.sourcePattern.test(rules))
     throw Error("SRD accessory charge source mismatch: "+ed+" "+name);
   }
   out[ed]={...items[ed],mi:rows.map(x=>{
    if(x.src||!Object.hasOwn(specs,x.n))return x;
-   const {cat,all,...contract}=specs[x.n];
+   const {cat,all,sourcePattern,...contract}=specs[x.n];
    return {...x,...contract,maxCharges:3,chargeRecharge:{at:"dawn",dice:all?0:3,add:all?3:0},lastChargeVanish:false};
   })};
  }
