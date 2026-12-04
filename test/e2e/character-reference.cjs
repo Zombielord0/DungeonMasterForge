@@ -4791,6 +4791,85 @@ const { chromium } = require("playwright");
     assert.match(scagFinal[4].text,/Sword Coast.*elves and half-elves.*Bladesong.*Use it twice.*short or long rest.*Extra Attack.*does not let you replace an attack with a cantrip/s);
     assert.match(tceWizards[0].features["Extra Attack"],/cast one of your cantrips/s);
 
+
+
+
+    const dmGuideVillainOptions=await page.evaluate(async()=>{
+      const found=[];
+      for(const [cls,name,id] of [["Cleric","Death Domain","book-dmg14-death-domain"],["Paladin","Oathbreaker","book-dmg14-oathbreaker"]]){
+        const row=subclassEntry("2014",cls,name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===name&&r.group===cls&&r.source.includes("Dungeon Master"));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        found.push({id:row?.id,levels:row?.features.map(f=>f.l),text});
+      }
+      return found;
+    });
+    assert.deepEqual(dmGuideVillainOptions.map(x=>[x.id,x.levels]),[["book-dmg14-death-domain",[1,1,1,2,6,8,17]],["book-dmg14-oathbreaker",[3,3,3,7,15,20]]]);
+    assert.match(dmGuideVillainOptions[0].text,/Death Domain.*DM approval.*False Life and Ray of Sickness.*Antilife Shell and Cloudkill.*5 plus twice your cleric level.*does not bypass immunity.*2d8.*consumed materials for both/s);
+    assert.match(dmGuideVillainOptions[1].text,/Oathbreaker.*evil Paladin of at least level 3.*dangerous quest or trial.*not to another atonement.*Contagion and Dominate Person.*24 hours.*more than 30 feet away.*whether friendly or hostile.*4d10 Psychic.*3d10/s);
+
+    const wowEvokerOverlay=await page.evaluate(async()=>{
+      const row=subclassEntry("2024","Evoker","Draconic Sorcery",true,"book-wow-subclass-evoker-draconic-sorcery");
+      const normal=progressionRows("2024","subclass","Sorcerer","Draconic Sorcery").flat().map(x=>x[0]);
+      const choice=(await compendiumMatches({query:"Draconic Sorcery",ed:"2024",type:"Subclass"})).rows.find(r=>r.name==="Draconic Sorcery"&&r.group==="Evoker"&&r.source.includes("World of Warcraft"));
+      let text="";
+      if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+      return {id:row?.id,levels:row?.features.map(x=>[x.l,x.n]),normal,text,tracks:row?.spellTracks};
+    });
+    assert.equal(wowEvokerOverlay.id,"book-wow-subclass-evoker-draconic-sorcery");
+    assert.deepEqual(wowEvokerOverlay.levels,[[3,"Evoker Spells"],[3,"Draconic Resilience"],[6,"Elemental Affinity"],[14,"Dragon Wings"],[18,"Dragon Companion"]]);
+    assert.ok(wowEvokerOverlay.normal.includes("Draconic Spells")&&!wowEvokerOverlay.normal.includes("Evoker Spells"));
+    assert.deepEqual(Object.keys(wowEvokerOverlay.tracks),["All","Augmentation","Devastation","Preservation"]);
+    assert.deepEqual(Object.values(wowEvokerOverlay.tracks).map(track=>track["9"][0]),["Summon Dragon","Breath of Eons","Shattering Star","Dream Flight"]);
+    assert.match(wowEvokerOverlay.text,/World of Warcraft.*replacing only Draconic Spells.*one specialization column.*Chromatic Orb.*Time Dilation.*Dream Flight.*Dragon Wings.*3 Sorcery Points.*Dragon Companion.*Concentration/s);
+
+    // The publisher digital source is also the fixture origin for Open5e Originals.
+    // Keep this reference test separate from runtime or edition conversion.
+    const openOriginals = await page.evaluate(async cases => {
+      const entries=[];
+      for (const [ed,cls,name,id,src,count] of cases) {
+        const row = subclassEntry(ed,cls,name,true,id);
+        const entry = (await compendiumMatches({query:name,ed,type:"Subclass"})).rows.find(
+          x=>x.group===cls && x.name===name && x.source.includes("Open5e"));
+        let text="";
+        if(entry){entry.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        const shown = (row?.features||[]).map(f=>[
+          f.n, f.l, text.includes(f.d.replace(/\r\n?/g,"\n")),
+        ]);
+        entries.push({id:row?.id,source:row?.src,sourceEdition:row?.sourceEdition,count,text,shown});
+      }
+      return entries;
+    }, [
+      ["2014","Fighter","Arcane Warrior","book-open5e_arcane-warrior","open5e",6],
+      ["2014","Druid","Circle of the Many","book-open5e_circle-of-the-many","open5e",5],
+      ["2014","Bard","College of Skalds","book-open5e_college-of-skalds","open5e",4],
+      ["2014","Cleric","Demise Domain","book-open5e_demise-domain","open5e",7],
+      ["2014","Rogue","Eldritch Trickster","book-open5e_eldritch-trickster","open5e",5],
+      ["2014","Cleric","Mischief Domain","book-open5e_mischief-domain","open5e",6],
+      ["2014","Paladin","Oathless Betrayer","book-open5e_oathless-betrayer","open5e",6],
+      ["2014","Wizard","School of Abjuring and Warding","book-open5e_school-of-abjuring-and-warding","open5e",5],
+      ["2014","Wizard","School of Divining and Soothsaying","book-open5e_school-of-divining-and-soothsaying","open5e",5],
+      ["2014","Wizard","School of Illusions and Phantasms","book-open5e_school-of-illusions-and-phantasms","open5e",5],
+      ["2014","Cleric","Storm Domain","book-open5e_storm-domain","open5e",7],
+      ["2014","Warlock","The Ancient Fey Court","book-open5e_the-ancient-fey-court","open5e",5],
+      ["2014","Warlock","The Great Elder Thing","book-open5e_the-great-elder-thing","open5e",5],
+      ["2014","Monk","Way of Shadowdancing","book-open5e_way-of-shadowdancing","open5e",4],
+      ["2014","Sorcerer","Wyrd Magic","book-open5e_wyrd-magic","open5e",5],
+      ["2024","Wizard","Abjurationist","book-open5e_abjurationist","open5e-2024",5]
+    ]);
+    assert.equal(openOriginals.length,16);
+    for (const result of openOriginals) {
+      assert.equal(result.shown.length,result.count,result.id);
+      assert.ok(result.shown.every(x=>x[1]>=1&&x[1]<=20&&x[2]),result.id);
+      assert.match(result.text,/Open5e/);
+      assert.equal(result.sourceEdition,result.source==="open5e"?"2014":"2024",result.id);
+    }
+    assert.deepEqual(openOriginals.find(x=>x.id==="book-open5e_oathless-betrayer").shown.filter(x=>/^Oath Spells|^Tenets/.test(x[0])).map(x=>x[1]),[3,3]);
+    assert.equal(openOriginals.find(x=>x.id==="book-open5e_eldritch-trickster").shown.find(x=>x[0]==="Sleight of Mage Hand")[1],3);
+    assert.match(openOriginals.find(x=>x.id==="book-open5e_wyrd-magic").text,/Flood of Chaos.*99-00/s);
+    assert.match(openOriginals.find(x=>x.id==="book-open5e_abjurationist").text,/Aegis Extension.*Vulnerabilities or Resistances.*Anti-Magician.*Dispel Magic/s);
+
     const fizbanSubclasses=await page.evaluate(async()=>{
       const rows=[];
       for(const [cls,name,id] of [

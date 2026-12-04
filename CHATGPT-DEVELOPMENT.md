@@ -285,3 +285,18 @@ Existing hourly DMForge regression monitoring/autofix is a coordinating worker, 
 ## PR #33 — World of Warcraft subclass text
 
 - Nine published WoW subclass printings and six same-printing class aliases have reviewed text (15 raw catalog rows). Keep raw-table progress separate from distinct printings. Leave Evoker's Draconic Sorcery spell overlay and other core-only backlinks for explicit review. No changes to runtime grants, class compatibility, saved IDs, or source defaults.
+
+
+## PR #33 — Open5e Originals digital source review
+
+- Sixteen publisher-original text reviews added to the coverage ledger with exact Compendium tests. One existing entry remains held for contradictory publisher wording in Expert Necromancer. No changes to raw data, metadata used for legacy runtime certification, edition compatibility, or spell grants.
+
+
+## PR #33 — Warcraft Draconic Sorcery overlay
+
+- Reviewed the exact four-track Evoker spell replacement and inherited subclass features. Existing spell grants, stable identities, and the normal Sorcerer feature list are unchanged. The remaining nine core-linked rows still need per-setting differences and variant classification.
+
+
+## PR #33 — 2014 DMG villainous subclass references
+
+- Both exact 2014 options have source-reviewed rules text. Death Domain and Oathbreaker remain stable choices; permission and atonement are DM-facing reference text, not new enforced runtime behavior.

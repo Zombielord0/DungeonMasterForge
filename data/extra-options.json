@@ -5133,7 +5133,7 @@
     "ed": "2014",
     "book": true,
     "src": "dmg-2014",
-    "desc": "A domain of necromancy and death. Source: Dungeon Master’s Guide (2014), pp. 96–97.",
+    "desc": "The Death Domain studies the boundary between life and death, including the negative energy that sustains the undead. Different patrons govern decay, poison, suffering, murder or the underworld. The 2014 Dungeon Master's Guide presents this as a villainous cleric option; playing it requires DM approval.",
     "features": [
       {
         "l": 1,
@@ -5162,7 +5162,7 @@
       {
         "l": 6,
         "n": "Inescapable Destruction",
-        "d": "Your cleric spells and Channel Divinity ignore resistance to necrotic damage.",
+        "d": "Necrotic damage from your Cleric spells and Channel Divinity options bypasses resistance to Necrotic damage. This does not bypass immunity or extend to other damage types.",
         "fx": []
       },
       {
@@ -5194,12 +5194,12 @@
     "ed": "2014",
     "book": true,
     "src": "dmg-2014",
-    "desc": "A fallen paladin option for campaigns that allow villainous subclasses. Source: Dungeon Master’s Guide (2014), pp. 96–97.",
+    "desc": "An Oathbreaker forsakes a sacred oath to pursue an evil power or ambition. The 2014 rules require an evil Paladin of at least level 3 and DM approval; this replaces the character's previous oath features. Atonement is optional and DM-led: abandon evil alignment and demonstrate that change, relinquish the Oathbreaker features, and choose a deity and sacred oath. With permission those choices may differ from the former ones. The new oath's features are withheld until the Paladin completes the DM's dangerous quest or trial. A second fall can lead to becoming an Oathbreaker again, but not to another atonement.",
     "features": [
       {
         "l": 3,
         "n": "Oathbreaker Spells",
-        "d": "Always prepared by paladin level: 3rd — Hellish Rebuke and Inflict Wounds; 5th — Crown of Madness and Darkness; 9th — Animate Dead and Bestow Curse; 13th — Blight and Confusion; 17th — Contagion and Dominate Person.",
+        "d": "Replace any spells gained from your former oath. Your Oathbreaker spells are always prepared at the indicated Paladin levels: 3rd, Hellish Rebuke and Inflict Wounds; 5th, Crown of Madness and Darkness; 9th, Animate Dead and Bestow Curse; 13th, Blight and Confusion; 17th, Contagion and Dominate Person.",
         "fx": []
       },
       {
@@ -5211,13 +5211,13 @@
       {
         "l": 3,
         "n": "Channel Divinity: Dreadful Aspect",
-        "d": "As an action, choose creatures within 30 feet that can see you. On a failed Wisdom save, they are frightened for 1 minute. Affected creatures can save again at the end of turns more than 30 feet away.",
+        "d": "As an action, choose creatures within 30 feet that can see you. Each makes a Wisdom saving throw; on a failure it is Frightened of you for 1 minute. If a frightened creature ends its turn more than 30 feet away from you, it can repeat the save to end the effect on itself.",
         "fx": []
       },
       {
         "l": 7,
         "n": "Aura of Hate",
-        "d": "You and fiends and undead within 10 feet add your Charisma modifier to melee weapon damage, minimum +1. The radius increases to 30 feet at level 18. A creature can benefit from only one such aura.",
+        "d": "Add your Charisma modifier (minimum +1) to your melee weapon damage rolls, and give the same bonus to any Fiend or Undead within 10 feet, whether friendly or hostile. A creature cannot gain this bonus from more than one Paladin at a time. The range increases to 30 feet at Paladin level 18.",
         "fx": []
       },
       {
@@ -5229,7 +5229,7 @@
       {
         "l": 20,
         "n": "Dread Lord",
-        "d": "Once per long rest, as an action, create a 30-foot aura for 1 minute. It dims bright light. Frightened enemies starting a turn in it take 4d10 psychic damage. Chosen creatures in the aura gain protection against attacks that rely on sight. As a bonus action make a melee spell attack for 3d10 plus your Charisma modifier necrotic damage.",
+        "d": "Once per Long Rest, take an action to surround yourself in gloom for 1 minute. Bright light within 30 feet becomes dim light. An enemy Frightened of you that starts its turn in the aura takes 4d10 Psychic damage. You and creatures you choose in the aura are wrapped in deeper shadows; sight-dependent creatures have disadvantage on attacks against those creatures. While the aura lasts, as a bonus action on your turn, direct the shadows to attack one creature: make a melee spell attack and deal 3d10 + your Charisma modifier Necrotic damage on a hit.",
         "fx": []
       }
     ],
@@ -16973,12 +16973,12 @@
     "ed": "2024",
     "book": true,
     "src": "wow",
-    "desc": "Draconic Sorcery, a Evoker specialization.",
+    "desc": "Channel the five dragonflights as a dracthyr Evoker. This Warcraft adaptation uses the revised Draconic Sorcery features, replacing only Draconic Spells with the shared Evoker list and your choice of Augmentation, Devastation, or Preservation. Ask your DM before playing an Evoker of another species.",
     "features": [
       {
         "l": 3,
         "n": "Evoker Spells",
-        "d": "Always prepare the shared spells and those from your selected specialization. All: level 3 Chromatic Orb, Dragon's Breath, level 5 Fly, level 7 Arcane Eye, level 9 Summon Dragon; Augmentation: level 3 Ebon Might, Eruption, level 5 Blistering Scales, level 7 Upheaval, level 9 Breath of Eons; Devastation: level 3 Azure Strike, Scorching Ray, level 5 Fireball, level 7 Emberstorm, level 9 Shattering Star; Preservation: level 3 Dream Breath, Living Flame, level 5 Emerald Blossom, level 7 Time Dilation, level 9 Dream Flight.",
+        "d": "At each indicated level, you always have the shared Evoker spells and the spells in one specialization column prepared; the specialization is a choice, not a grant of all three tracks.\n\nLevel 3: Shared: Chromatic Orb and Dragon's Breath. Augmentation: Ebon Might and Eruption. Devastation: Azure Strike and Scorching Ray. Preservation: Dream Breath and Living Flame.\nLevel 5: Shared: Fly. Augmentation: Blistering Scales. Devastation: Fireball. Preservation: Emerald Blossom.\nLevel 7: Shared: Arcane Eye. Augmentation: Upheaval. Devastation: Emberstorm. Preservation: Time Dilation.\nLevel 9: Shared: Summon Dragon. Augmentation: Breath of Eons. Devastation: Shattering Star. Preservation: Dream Flight.",
         "fx": []
       }
     ],
