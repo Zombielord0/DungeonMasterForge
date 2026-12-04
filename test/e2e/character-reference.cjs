@@ -341,6 +341,9 @@ const { chromium } = require("playwright");
     await page.locator("#modalYes").click();
     assert.match(await dialog.textContent(),/Charges: 1 \/ 3/);
     assert.equal(await dialog.locator("[data-item-dawn]").count(),1);
+    await dialog.locator("[data-item-charge-adjust]").fill("0");
+    await dialog.locator("[data-item-adjust]").click();
+    assert.match(await dialog.textContent(),/Charges: 0 \/ 3/);
     await dialog.getByRole("button",{name:"Close"}).click();
     await page.evaluate(() => {
       const c=rosterCur(),staff=IT.data["2024"].find(x=>x.n==="Staff of Thunder and Lightning"&&!x.src);

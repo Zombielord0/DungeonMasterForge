@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
-import {addSrdWandChargeContracts,addSrdAccessoryChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts,addSrdFiniteChargeContracts,addSrdCubicGateChargeContracts} from "../tools/ref-srd-item-charges.mjs";
+import {addSrdWandChargeContracts,addSrdAccessoryChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts,addSrdFiniteChargeContracts,addSrdCubicGateChargeContracts,addSrdCubeForceChargeContracts} from "../tools/ref-srd-item-charges.mjs";
 const raw=JSON.parse(readFileSync(new URL("../data/items.json",import.meta.url),"utf8"));
 const data=addSrdWandChargeContracts(raw);
 const get=(ed,n)=>data[ed].mi.find(x=>x.n===n&&!x.src);
@@ -100,7 +100,7 @@ test("2024 Winged Boots use the shared charge lifecycle without granting perpetu
  const source=readFileSync(new URL("../src/app/13f-item-details.js",import.meta.url),"utf8");
  const ctx={itemRulesIncomplete:x=>!!x?.referenceOnly,console};
  runInNewContext(source.slice(0,source.indexOf('$("#rosterMain").addEventListener'))+
-  "\nObject.assign(globalThis,{itemChargeInitialize,itemChargeUse,itemChargeDawn});",ctx);
+  "\nObject.assign(globalThis,{itemChargeInitialize,itemChargeUse,itemChargeDawn,itemChargeAdjust});",ctx);
  const worn={qty:1,eq:true,attuned:false};
  assert.equal(ctx.itemChargeInitialize(worn,boots,2),true);
  assert.equal(ctx.itemChargeUse(worn,boots,0,()=>1),null);
@@ -219,4 +219,37 @@ test("Cubic Gate uses one carried charge pool for both plane spells in each edit
  const broken=structuredClone(raw);
  broken["2024"].mi.find(x=>x.n==="Cubic Gate"&&!x.src).d="3 charges";
  assert.throws(()=>addSrdCubicGateChargeContracts(broken),/Cubic Gate source mismatch/);
+});
+
+test("Cube of Force keeps edition-specific pools and activation choices",()=>{
+ const corrected=addSrdCubeForceChargeContracts(raw);
+ const source=readFileSync(new URL("../src/app/13f-item-details.js",import.meta.url),"utf8");
+ const ctx={itemRulesIncomplete:x=>!!x?.referenceOnly,console};
+ runInNewContext(source.slice(0,source.indexOf('$("#rosterMain").addEventListener'))+
+  "\nObject.assign(globalThis,{itemChargeInitialize,itemChargeUse,itemChargeDawn,itemChargeAdjust});",ctx);
+ const legacy={...corrected["2014"].mi.find(x=>x.n==="Cube of Force"&&!x.src),id:"2014-cube",ed:"2014"};
+ const legacyInventory={qty:1,eq:true,attuned:false};
+ assert.equal(legacy.maxCharges,36);
+ assert.deepEqual(Object.values(legacy.chargeActions),[1,2,3,4,5,0]);
+ assert.equal(ctx.itemChargeInitialize(legacyInventory,legacy,6),true);
+ assert.equal(ctx.itemChargeUse(legacyInventory,legacy,4,()=>{throw Error("No destruction roll");}),null);
+ legacyInventory.attuned=true;
+ assert.equal(ctx.itemChargeUse(legacyInventory,legacy,4,()=>{throw Error("No destruction roll");}).left,1);
+ assert.equal(ctx.itemChargeUse(legacyInventory,legacy,5,()=>{throw Error("No destruction roll");}).left,1);
+ assert.equal(ctx.itemChargeDawn(legacyInventory,legacy,()=>20).left,21);
+ assert.deepEqual(JSON.parse(JSON.stringify(ctx.itemChargeAdjust(legacyInventory,legacy,8))),{before:21,left:8,delta:-13});
+ assert.equal(ctx.itemChargeAdjust(legacyInventory,legacy,37),null);
+ assert.equal(ctx.itemChargeAdjust({...legacyInventory,qty:2},legacy,7),null);
+ const revised={...corrected["2024"].mi.find(x=>x.n==="Cube of Force"&&!x.src),id:"2024-cube",ed:"2024"};
+ const revisedInventory={qty:1,eq:true,attuned:true};
+ assert.equal(revised.maxCharges,10);
+ assert.equal(revised.spellSaveDC,17);
+ assert.equal(revised.spellChargeCosts["Wall of Force"],5);
+ assert.equal(ctx.itemChargeInitialize(revisedInventory,revised,6),true);
+ assert.equal(ctx.itemChargeUse(revisedInventory,revised,5,()=>{throw Error("No destruction roll");}).left,1);
+ assert.equal(ctx.itemChargeDawn(revisedInventory,revised,()=>6).left,7);
+ assert.deepEqual(JSON.parse(JSON.stringify(ctx.itemChargeAdjust(revisedInventory,revised,2))),{before:7,left:2,delta:-5});
+ const broken=structuredClone(raw);
+ broken["2024"].mi.find(x=>x.n==="Cube of Force"&&!x.src).d=broken["2024"].mi.find(x=>x.n==="Cube of Force"&&!x.src).d.replace("Wall of Force5","Wall of Force3");
+ assert.throws(()=>addSrdCubeForceChargeContracts(broken),/Cube of Force spell table mismatch/);
 });

@@ -189,6 +189,41 @@ export function addSrdCubicGateChargeContracts(items){
  return out;
 }
 
+// The edition-specific Cube of Force records share the resource engine while
+// retaining their different charge caps and activation tables.
+export function addSrdCubeForceChargeContracts(items){
+ const out={...items};
+ for(const ed of ["2014","2024"]){
+  const rows=items[ed].mi;
+  const found=rows.filter(x=>x.n==="Cube of Force"&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary);
+  const rules=found[0]?.d||"";
+  const max=ed==="2014"?36:10,dice=ed==="2014"?20:6;
+  const recharge=new RegExp("regains? 1d"+dice+" expended charges daily at dawn","i");
+  if(found.length!==1||found[0].cat!=="Wondrous Item"||found[0].att!=="Required"||
+     !new RegExp("\\b"+max+" charges\\b","i").test(rules)||!recharge.test(rules))
+   throw Error("Cube of Force source mismatch: "+ed);
+  if(ed==="2014"){
+   const faces=[1,2,3,4,5,6].every(face=>new RegExp("\\|\\s*"+face+"\\s*\\|\\s*"+(face===6?0:face)+"\\s*\\|").test(rules));
+   if(!faces||!/barrier[\s\S]*?1 minute/i.test(rules)||!/Cube of Force Faces/i.test(rules))
+    throw Error("Cube of Force face table mismatch: 2014");
+   const names=["Face 1 — block gases, wind, and fog","Face 2 — block nonliving matter","Face 3 — block living matter","Face 4 — block spell effects","Face 5 — block all passage","Face 6 — deactivate barrier"];
+   const costs=[1,2,3,4,5,0];
+   out[ed]={...items[ed],mi:rows.map(x=>x===found[0]?{
+    ...x,maxCharges:max,chargeRecharge:{at:"dawn",dice,add:0},
+    chargeActions:Object.fromEntries(names.map((name,index)=>[name,costs[index]]))
+   }:x)};
+  }else{
+   const costs={"Mage Armor":1,Shield:1,"Tiny Hut":3,"Private Sanctum":4,"Resilient Sphere":4,"Wall of Force":5};
+   if(!/save DC 17/i.test(rules)||Object.entries(costs).some(([spell,cost])=>!new RegExp(spell+"\\s*"+cost,"i").test(rules)))
+    throw Error("Cube of Force spell table mismatch: 2024");
+   out[ed]={...items[ed],mi:rows.map(x=>x===found[0]?{
+    ...x,maxCharges:max,chargeRecharge:{at:"dawn",dice,add:0},spellSaveDC:17,spellChargeCosts:costs
+   }:x)};
+  }
+ }
+ return out;
+}
+
 
 // Phase 7: only intact edition-specific SRD archive records.
 // A once-per-dawn ability uses a single-use pool; at-will spells cost zero.

@@ -33,7 +33,7 @@ import { spellContentAudit } from "./spell-content-audit.mjs";
 import {recoverSubclassPointers} from "./ref-subclass-pointers.mjs";
 import {recoverOpenSubclasses} from "./ref-open-subclasses.mjs";
 import {verifyLegacyItemArchive,correctLegacyItemMetadata,verifyAndAnnotateLegacyItemLinks} from "./ref-srd-items.mjs";
-import {addSrdWandChargeContracts,addSrdAccessoryChargeContracts,addSrdStaffRodChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts,addSrdFiniteChargeContracts,addSrdCubicGateChargeContracts} from "./ref-srd-item-charges.mjs";
+import {addSrdWandChargeContracts,addSrdAccessoryChargeContracts,addSrdStaffRodChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts,addSrdFiniteChargeContracts,addSrdCubicGateChargeContracts,addSrdCubeForceChargeContracts} from "./ref-srd-item-charges.mjs";
 import {buildRevisedGlossary} from "./ref-srd-2024-glossary.mjs";
 import {correctRevisedItemVariants} from "./ref-srd-2024-item-variants.mjs";
 import {correctRevisedItemTables} from "./ref-srd-2024-item-tables.mjs";
@@ -89,7 +89,21 @@ const approvedRecovery = validateRecoveryManifest(JSON.parse(read("data/recovere
 const srdSpellLinks = validateSrdSpellLinks(JSON.parse(read("data/reference-srd-spells.json")), bookReferences, JSON.parse(read("data/spells.json")));
 const rawItems = JSON.parse(read("data/items.json"));
 verifyLegacyItemArchive(rawItems);
-const correctedItems = applyRecoveredCoreItems(addSrdCubicGateChargeContracts(addSrdFiniteChargeContracts(addSrdBindingWandContracts(addSrdSimpleChargeContracts(addSrdWearableChargeContracts(addSrdStaffRodChargeContracts(addSrdAccessoryChargeContracts(addSrdWandChargeContracts(correctRevisedItemEquipment(correctRevisedItemFamilies(correctRevisedItemTables(correctRevisedItemVariants(correctLegacyItemMetadata(rawItems))))))))))))), approvedRecovery);
+const legacyCorrectedItems = correctLegacyItemMetadata(rawItems);
+const variantCorrectedItems = correctRevisedItemVariants(legacyCorrectedItems);
+const tableCorrectedItems = correctRevisedItemTables(variantCorrectedItems);
+const familyCorrectedItems = correctRevisedItemFamilies(tableCorrectedItems);
+const equipmentCorrectedItems = correctRevisedItemEquipment(familyCorrectedItems);
+const wandCorrectedItems = addSrdWandChargeContracts(equipmentCorrectedItems);
+const accessoryCorrectedItems = addSrdAccessoryChargeContracts(wandCorrectedItems);
+const staffCorrectedItems = addSrdStaffRodChargeContracts(accessoryCorrectedItems);
+const wearableCorrectedItems = addSrdWearableChargeContracts(staffCorrectedItems);
+const simpleChargeItems = addSrdSimpleChargeContracts(wearableCorrectedItems);
+const bindingWandItems = addSrdBindingWandContracts(simpleChargeItems);
+const finiteChargeItems = addSrdFiniteChargeContracts(bindingWandItems);
+const cubicGateItems = addSrdCubicGateChargeContracts(finiteChargeItems);
+const cubeForceItems = addSrdCubeForceChargeContracts(cubicGateItems);
+const correctedItems = applyRecoveredCoreItems(cubeForceItems, approvedRecovery);
 const emittedCatalogs = {};
 for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"], ["items", "itemData"],
   ["extra-spells", "spellExtra"], ["extra-monsters", "monsterExtra"], ["extra-items", "itemExtra"], ["extra-options", "optionExtra"], ["extra-books", "bookData"], ["book-references", "bookReferences"]]) {
