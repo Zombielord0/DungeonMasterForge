@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
-import {addSrdWandChargeContracts,addSrdWandFearChargeContracts,addSrdAccessoryChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts,addSrdFiniteChargeContracts,addSrdCubicGateChargeContracts,addSrdCubeForceChargeContracts,addSrdScarabProtectionChargeContracts,addSrdRingOfShootingStarsChargeContracts,addSrdGemOfBrightnessChargeContracts} from "../tools/ref-srd-item-charges.mjs";
+import {addSrdWandChargeContracts,addSrdWandFearChargeContracts,addSrdAccessoryChargeContracts,addSrdLuckBladeChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts,addSrdFiniteChargeContracts,addSrdCubicGateChargeContracts,addSrdCubeForceChargeContracts,addSrdScarabProtectionChargeContracts,addSrdRingOfShootingStarsChargeContracts,addSrdGemOfBrightnessChargeContracts} from "../tools/ref-srd-item-charges.mjs";
 const raw=JSON.parse(readFileSync(new URL("../data/items.json",import.meta.url),"utf8"));
 const data=addSrdWandChargeContracts(raw);
 const get=(ed,n)=>data[ed].mi.find(x=>x.n===n&&!x.src);
@@ -192,6 +192,26 @@ test("Phase 7 accessory spending and dawn recovery use real inventory functions"
  assert.equal(ctx.itemChargeUse(j,ring,4,()=>1),null);
  assert.equal(ctx.itemChargeUse(j,ring,2,()=>1).left,0);
  assert.equal(ctx.itemChargeDawn(j,ring,()=>2).left,2);
+});
+
+test("Luck Blade edition charge rules track its once-per-dawn Wish separately from charges",()=>{
+ const corrected=addSrdLuckBladeChargeContracts(raw),source=readFileSync(new URL("../src/app/13f-item-details.js",import.meta.url),"utf8");
+ const ctx={itemRulesIncomplete:x=>!!x?.referenceOnly,console};
+ runInNewContext(source.slice(0,source.indexOf('$("#rosterMain").addEventListener'))+"\nObject.assign(globalThis,{itemChargeContract,itemChargeInitialize,itemChargeUse,itemChargeDawn,itemChargeAvailable});",ctx);
+ for(const ed of ["2014","2024"]){
+  const sword={...corrected[ed].mi.find(x=>x.n==="Luck Blade"&&!x.src),id:ed+"-luck-blade",ed},inv={qty:1,eq:true,attuned:true};
+  assert.equal(sword.maxCharges,3);assert.deepEqual(sword.chargeRecharge,{at:"none",dice:0,add:0});
+  assert.equal(sword.rulesSource,ed==="2014"?"Dungeon Master's Guide (2014)":"SRD 5.2.1");assert.equal(sword.rulesSourcePage,ed==="2014"?179:228);
+  assert.equal(ctx.itemChargeInitialize(inv,sword,2),true);
+  const wish=ctx.itemChargeContract(sword).actions[0];assert.equal(wish.kind,"dailyCharge");
+  assert.equal(ctx.itemChargeAvailable(inv,sword,inv.itemCharge,wish),true);
+  assert.equal(ctx.itemChargeUse(inv,sword,0,()=>{throw Error("No die roll");}).left,1);
+  assert.equal(ctx.itemChargeAvailable(inv,sword,inv.itemCharge,wish),false);
+  assert.equal(ctx.itemChargeDawn(inv,sword,()=>{throw Error("No recharge on this item");}).dailyChargeReset,true);
+  assert.equal(inv.itemCharge.left,1);assert.equal(ctx.itemChargeAvailable(inv,sword,inv.itemCharge,wish),true);
+ }
+ const broken=structuredClone(raw);broken["2024"].mi.find(x=>x.n==="Luck Blade"&&!x.src).d="3 charges";
+ assert.throws(()=>addSrdLuckBladeChargeContracts(broken),/Luck Blade charge source mismatch/);
 });
 
 test("2024 Winged Boots use the shared charge lifecycle without granting perpetual flight",()=>{

@@ -104,6 +104,25 @@ export function addSrdAccessoryChargeContracts(items){
  return out;
 }
 
+// Luck Blade Wish is a charged use with its own once-per-dawn limit in both
+// printings. The Luck reroll is a separate daily property and remains manual.
+export function addSrdLuckBladeChargeContracts(items){
+ const out={...items};
+ for(const ed of ["2014","2024"]){
+  const rows=items[ed].mi,found=rows.filter(x=>x.n==="Luck Blade"&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary),rules=found[0]?.d||"";
+  const valid=ed==="2014"? /1d4\s*-\s*1 charges/i.test(rules)&&/expend 1 charge and cast the wish spell/i.test(rules)&&/property can't be used again until the next dawn/i.test(rules):
+   /1d3 charges/i.test(rules)&&/expend 1 charge and cast Wish/i.test(rules)&&/property can['’]t be used again until the next dawn/i.test(rules);
+  if(found.length!==1||found[0].cat!=="Weapon"||!valid||/regains? .*charges/i.test(rules))throw Error("Luck Blade charge source mismatch: "+ed);
+  out[ed]={...items[ed],mi:rows.map(x=>x===found[0]?{
+   ...x,maxCharges:3,chargeRecharge:{at:"none",dice:0,add:0},
+   chargeDailyCosts:{"Wish (Action; once per dawn)":1},
+   rulesSource:ed==="2014"?"Dungeon Master's Guide (2014)":"SRD 5.2.1",
+   rulesSourcePage:ed==="2014"?179:228
+  }:x)};
+ }
+ return out;
+}
+
 // SRD 5.2.1, Winged Boots: charge tracking uses the same physical-item
 // resource engine as wands and staffs. Flight duration and movement remain
 // table-resolved; the contract never grants a permanent Fly Speed.

@@ -328,6 +328,27 @@ const { chromium } = require("playwright");
     assert.match(spentWish.n,/nonmagical/);
     await dialog.getByRole("button",{name:"Close"}).click();
     await page.evaluate(() => {
+      const c=rosterCur(),sword=IT.data[edOf(c)].find(x=>x.n==="Luck Blade"&&!x.src);
+      c.inv.push({id:"test-luck-blade",ref:sword.id,n:sword.n,qty:1,eq:true,attuned:true});
+      renderRosterMain();
+    });
+    await page.locator('#sec-gear [data-item-details="test-luck-blade"]').click();
+    await dialog.locator("[data-item-charge-start]").fill("2");
+    await dialog.locator("[data-item-init]").click();
+    assert.match(await dialog.textContent(),/Wish \(Action; once per dawn\) \(1 charge, once per dawn\)/);
+    await dialog.locator("[data-item-use]").click();
+    await page.locator("#modalYes").click();
+    assert.match(await dialog.textContent(),/Charges: 1 \/ 3/);
+    assert.equal(await dialog.locator("[data-item-use]").isEnabled(),false);
+    const luckSave=await page.evaluate(()=>{const c=rosterCur(),saved=JSON.parse(localStorage.getItem("dmforge.pcs.v1")||"{}"),s= saved.roster?.flatMap(x=>x.inv||[]).find(i=>i.id==="test-luck-blade"),file=pcFileMake(c),imported=pcFileRead(file);return {left:s?.itemCharge?.left,used:s?.itemCharge?.dailyChargeUsed,exported:file.character.inv.find(i=>i.id==="test-luck-blade")?.itemCharge?.dailyChargeUsed,restored:imported.c?.inv.find(i=>i.id==="test-luck-blade")?.itemCharge?.dailyChargeUsed,error:imported.error};});
+    assert.equal(luckSave.left,1);assert.deepEqual(luckSave.used,["Wish (Action; once per dawn)"]);assert.deepEqual(luckSave.exported,luckSave.used);assert.deepEqual(luckSave.restored,luckSave.used);assert.equal(luckSave.error,undefined);
+    assert.equal(await dialog.getByRole("button",{name:"Record dawn reset"}).isEnabled(),true);
+    await dialog.getByRole("button",{name:"Record dawn reset"}).click();
+    await page.locator("#modalYes").click();
+    assert.equal(await dialog.locator("[data-item-use]").isEnabled(),true);
+    assert.match(await dialog.textContent(),/Charges: 1 \/ 3/);
+    await dialog.getByRole("button",{name:"Close"}).click();
+    await page.evaluate(() => {
       const c=rosterCur(),gate=IT.data[edOf(c)].find(x=>x.n==="Cubic Gate"&&!x.src);
       c.inv.push({id:"test-cubic-gate",ref:gate.id,n:gate.n,qty:1,eq:false,att:false,attuned:false});
       renderRosterMain();
