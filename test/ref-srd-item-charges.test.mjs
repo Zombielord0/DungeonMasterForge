@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
-import {addSrdWandChargeContracts,addSrdWandFearChargeContracts,addSrdAccessoryChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts,addSrdFiniteChargeContracts,addSrdCubicGateChargeContracts,addSrdCubeForceChargeContracts,addSrdScarabProtectionChargeContracts,addSrdRingOfShootingStarsChargeContracts} from "../tools/ref-srd-item-charges.mjs";
+import {addSrdWandChargeContracts,addSrdWandFearChargeContracts,addSrdAccessoryChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts,addSrdFiniteChargeContracts,addSrdCubicGateChargeContracts,addSrdCubeForceChargeContracts,addSrdScarabProtectionChargeContracts,addSrdRingOfShootingStarsChargeContracts,addSrdGemOfBrightnessChargeContracts} from "../tools/ref-srd-item-charges.mjs";
 const raw=JSON.parse(readFileSync(new URL("../data/items.json",import.meta.url),"utf8"));
 const data=addSrdWandChargeContracts(raw);
 const get=(ed,n)=>data[ed].mi.find(x=>x.n===n&&!x.src);
@@ -76,6 +76,38 @@ test("Wand of Fear restores the revised spell table and shares the edition-speci
  const broken=structuredClone(raw);
  broken["2024"].mi.find(x=>x.n==="Wand of Fear"&&!x.src).d="This wand has 7 charges (save DC 15).";
  assert.throws(()=>addSrdWandFearChargeContracts(broken),/source mismatch/);
+});
+test("Gem of Brightness tracks the finite pool and converts the last spend to a 50 gp jewel",()=>{
+ const gems=addSrdGemOfBrightnessChargeContracts(raw),source=readFileSync(new URL("../src/app/13f-item-details.js",import.meta.url),"utf8");
+ const ctx={itemRulesIncomplete:x=>!!x?.referenceOnly,console};
+ runInNewContext(source.slice(0,source.indexOf('$("#rosterMain").addEventListener'))+
+  "\nObject.assign(globalThis,{itemChargeInitialize,itemChargeUse,itemChargeAdjust,itemChargeContract});",ctx);
+ for(const ed of ["2014","2024"]){
+  const ref={...gems[ed].mi.find(x=>x.n==="Gem of Brightness"&&!x.src),id:ed+"-gem",ed};
+  assert.equal(ref.maxCharges,50);assert.deepEqual(JSON.parse(JSON.stringify(ref.chargeRecharge)),{at:"none",dice:0,add:0});
+  assert.deepEqual(Object.values(ref.chargeActions),[0,0,1,5]);assert.equal(ref.lastChargeNonmagical,true);
+  assert.equal(ref.lastChargeNonmagicalValue,"50 gp");assert.equal(ref.rulesSource,ed==="2014"?"SRD 5.1":"SRD 5.2.1");assert.equal(ref.rulesSourcePage,223);
+  const inv={ref:ref.id,n:ref.n,qty:1,eq:true,att:false,attuned:false,note:"family jewel"};
+  assert.equal(ctx.itemChargeInitialize(inv,ref,5),true);
+  assert.equal(ctx.itemChargeUse(inv,ref,0,()=>1).left,5);
+  assert.equal(ctx.itemChargeUse(inv,ref,1,()=>1).left,5);
+  const result=ctx.itemChargeUse(inv,ref,3,()=>1);
+  assert.equal(result.becameNonmagical,true);assert.equal(inv.qty,1);assert.equal(inv.eq,true);
+  assert.equal(inv.n,"Gem of Brightness (nonmagical)");assert.equal(inv.value,"50 gp");
+  assert.equal(inv.ref,"");assert.equal(inv.attuned,false);assert.equal(inv.itemCharge,undefined);
+  assert.equal(inv.depletedFrom.ref,ref.id);assert.equal(inv.depletedFrom.note,"family jewel");
+  const exhausted={ref:ref.id,n:ref.n,qty:1,eq:true};
+  assert.equal(ctx.itemChargeInitialize(exhausted,ref,0),true);
+  assert.equal(exhausted.n,"Gem of Brightness (nonmagical)");assert.equal(exhausted.value,"50 gp");
+  const manual={ref:ref.id,n:ref.n,qty:1,eq:true};
+  assert.equal(ctx.itemChargeInitialize(manual,ref,1),true);
+  assert.equal(ctx.itemChargeAdjust(manual,ref,0).becameNonmagical,true);
+  assert.equal(manual.n,"Gem of Brightness (nonmagical)");assert.equal(manual.itemCharge,undefined);
+ }
+ const broken=structuredClone(raw);broken["2024"].mi.find(x=>x.n==="Gem of Brightness").d="50 charges";
+ assert.throws(()=>addSrdGemOfBrightnessChargeContracts(broken),/source mismatch/);
+ const invalid={id:"bad",ed:"2014",n:"Gem of Brightness",kind:"magic",maxCharges:50,chargeRecharge:{at:"none",dice:0,add:0},chargeActions:{Light:0},lastChargeNonmagical:true,lastChargeNonmagicalValue:"not currency"};
+ assert.equal(ctx.itemChargeContract(invalid),null);
 });
 test("actual inventory charge functions enforce initialization, attunement, consumption and edition binding",()=>{
  const source=readFileSync(new URL("../src/app/13f-item-details.js",import.meta.url),"utf8");

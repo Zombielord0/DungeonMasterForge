@@ -181,11 +181,12 @@ function itemChargeContract(ref){
  if(!Number.isSafeInteger(count)||count<0||count>10||(recharge.dice?count<1:count!==0))return null;
  const recovery=ref.lastChargeRecovery;
  if(recovery&&(![3,4,6,8,10,12,20].includes(recovery.dice)||!Number.isSafeInteger(recovery.add)||recovery.add<0||recovery.add>ref.maxCharges))return null;
+ if(ref.lastChargeNonmagicalValue!=null&&(!ref.lastChargeNonmagical||typeof ref.lastChargeNonmagicalValue!=="string"||!/^\d+(?:\.\d+)? gp$/i.test(ref.lastChargeNonmagicalValue)))return null;
  if([ref.lastChargeVanish,ref.lastChargeQuarterstaff,ref.lastChargePlusTwo,ref.lastChargeNonmagical,ref.lastChargeDestroy].filter(Boolean).length>1)return null;
  const actions=[...Object.entries(ref.chargeActions||{}).map(([name,cost])=>({name,cost,kind:"action"})),...Object.entries(ref.chargeReactionActions||{}).map(([name,cost])=>({name,cost,kind:"reaction"})),...Object.entries(ref.spellChargeCosts||{}).map(([name,cost])=>({name,cost,kind:"spell"}))];
  if(typeof ref.chargeDailyAction==="string"&&ref.chargeDailyAction.trim())actions.push({name:ref.chargeDailyAction,cost:0,kind:"daily"});
  if(!actions.length||actions.some(a=>!a.name||!Number.isSafeInteger(a.cost)||a.cost<0||a.cost>ref.maxCharges))return null;
- return {key:JSON.stringify([ref.id,ref.ed,ref.src,ref.n,ref.maxCharges]),max:ref.maxCharges,recharge,actions,vanish:ref.lastChargeVanish===true,destroy:ref.lastChargeDestroy===true,quarterstaff:ref.lastChargeQuarterstaff===true,plusTwo:ref.lastChargePlusTwo===true,nonmagical:ref.lastChargeNonmagical===true,recovery,count,strike:ref.chargeRetributiveStrike===true,absorb:ref.chargeAbsorption===true,dc:ref.spellSaveDC};
+ return {key:JSON.stringify([ref.id,ref.ed,ref.src,ref.n,ref.maxCharges]),max:ref.maxCharges,recharge,actions,vanish:ref.lastChargeVanish===true,destroy:ref.lastChargeDestroy===true,quarterstaff:ref.lastChargeQuarterstaff===true,plusTwo:ref.lastChargePlusTwo===true,nonmagical:ref.lastChargeNonmagical===true,nonmagicalValue:ref.lastChargeNonmagicalValue||"",recovery,count,strike:ref.chargeRetributiveStrike===true,absorb:ref.chargeAbsorption===true,dc:ref.spellSaveDC};
 }
 function itemChargeState(i,ref){
  const q=itemChargeContract(ref);
@@ -196,12 +197,16 @@ function itemChargeState(i,ref){
 function itemChargeInitialize(i,ref,left){
  const q=itemChargeContract(ref);
  if(!q||+i.qty!==1||itemChargeState(i,ref)||!Number.isSafeInteger(left)||left<0||left>q.max)return false;
+ if(left===0&&q.nonmagical){itemChargeNonmagical(i,ref);return true;}
  i.itemCharge={key:q.key,left};return true;
 }
 function itemChargeAdjust(i,ref,left){
  const q=itemChargeContract(ref),s=itemChargeState(i,ref);
  if(!q||!s||+i.qty!==1||!Number.isSafeInteger(left)||left<0||left>q.max||left===s.left)return null;
- const before=s.left;s.left=left;return {before,left,delta:left-before};
+ const before=s.left;s.left=left;
+ const becameNonmagical=q.nonmagical&&left===0;
+ if(becameNonmagical)itemChargeNonmagical(i,ref);
+ return {before,left,delta:left-before,...(becameNonmagical?{becameNonmagical:true}:{})};
 }
 // Replace the physical inventory object in place, keeping its row identity and historical note.
 function itemChargeOrdinaryStaff(i,ref){
@@ -225,7 +230,7 @@ function itemChargePlusTwoStaff(i,ref){
 }
 function itemChargeNonmagical(i,ref){
  const old={name:i.n,note:i.note||"",ref:i.ref};
- Object.assign(i,{ref:"",n:ref.n+" (nonmagical)",value:"",att:false,attuned:false,note:"",depletedFrom:old});
+ Object.assign(i,{ref:"",n:ref.n+" (nonmagical)",value:ref.lastChargeNonmagicalValue||"",att:false,attuned:false,note:"",depletedFrom:old});
  for(const k of ["itemRules","itemCharge","baseWeapon","baseArmor","artificerOrigin","artificerInfusion","artificerTinkering"])delete i[k];
 }
 function itemChargeRoll(die,count,roll){

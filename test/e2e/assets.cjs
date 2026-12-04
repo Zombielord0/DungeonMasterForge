@@ -68,7 +68,7 @@ const server = http.createServer((req, res) => {
     }
     const {validateRecoveryManifest,applyRecoveredCoreSpells,applyRecoveredCoreItems,applyRecoveredCoreMonsters}=await import("../../tools/recovered-content.mjs");
     const approved=validateRecoveryManifest(JSON.parse(fs.readFileSync(path.join(DATA,"recovered-content.json"),"utf8")),JSON.parse(fs.readFileSync(path.join(DATA,"extra-books.json"),"utf8")).books);
-    const {addSrdWandChargeContracts,addSrdWandFearChargeContracts,addSrdAccessoryChargeContracts,addSrdStaffRodChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts,addSrdFiniteChargeContracts,addSrdCubicGateChargeContracts,addSrdCubeForceChargeContracts,addSrdScarabProtectionChargeContracts,addSrdRingOfShootingStarsChargeContracts}=await import("../../tools/ref-srd-item-charges.mjs");
+    const {addSrdWandChargeContracts,addSrdWandFearChargeContracts,addSrdAccessoryChargeContracts,addSrdStaffRodChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts,addSrdFiniteChargeContracts,addSrdCubicGateChargeContracts,addSrdCubeForceChargeContracts,addSrdScarabProtectionChargeContracts,addSrdRingOfShootingStarsChargeContracts,addSrdGemOfBrightnessChargeContracts}=await import("../../tools/ref-srd-item-charges.mjs");
     const {annotateMonsterContent}=await import("../../tools/monster-content-metadata.mjs");
     const sourceBooks=JSON.parse(fs.readFileSync(path.join(DATA,"extra-books.json"),"utf8")).books;
     const chargedItems=name==="items"?addSrdWandChargeContracts(expected):expected;
@@ -83,7 +83,8 @@ const server = http.createServer((req, res) => {
     const cubeItems=name==="items"?addSrdCubeForceChargeContracts(gateItems):expected;
     const scarabItems=name==="items"?addSrdScarabProtectionChargeContracts(cubeItems):expected;
     const correctedItems=name==="items"?addSrdRingOfShootingStarsChargeContracts(scarabItems):expected;
-    const reviewed=name==="spells"?applyRecoveredCoreSpells(expected,approved):name==="items"?applyRecoveredCoreItems(correctedItems,approved):name==="monsters"?applyRecoveredCoreMonsters(expected,approved):expected;
+    const gemItems=name==="items"?addSrdGemOfBrightnessChargeContracts(correctedItems):expected;
+    const reviewed=name==="spells"?applyRecoveredCoreSpells(expected,approved):name==="items"?applyRecoveredCoreItems(gemItems,approved):name==="monsters"?applyRecoveredCoreMonsters(expected,approved):expected;
     if(name==="monsters")for(const ed of ["2014","2024"])reviewed[ed]=annotateMonsterContent(reviewed[ed],ed,sourceBooks);
     const same = w.DMDATA && JSON.stringify(JSON.parse(w.DMDATA[key])) === JSON.stringify(reviewed);
     check(`${name}: public${f} matches source data with documented edition corrections and grants`, !!same);

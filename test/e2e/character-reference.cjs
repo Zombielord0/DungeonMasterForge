@@ -407,6 +407,25 @@ const { chromium } = require("playwright");
     assert.match(await dialog.textContent(),/Charges: 2 \/ 7/);
     await dialog.getByRole("button",{name:"Close"}).click();
     await page.evaluate(() => {
+      const c=rosterCur(),gem=IT.data[edOf(c)].find(x=>x.n==="Gem of Brightness"&&!x.src);
+      c.inv.push({id:"test-gem-brightness",ref:gem.id,n:gem.n,qty:1,eq:true,att:false,attuned:false,note:"recorded gem"});
+      renderRosterMain();
+    });
+    await page.locator('#sec-gear [data-item-details="test-gem-brightness"]').click();
+    assert.match(await dialog.textContent(),/Rules source: SRD 5\.(?:1|2\.1) · page 223/);
+    await dialog.locator("[data-item-charge-start]").fill("5");
+    await dialog.locator("[data-item-init]").click();
+    assert.equal(await dialog.locator("[data-item-use]").count(),4);
+    await dialog.locator("[data-item-use]").nth(3).click();
+    await page.locator("#modalYes").click();
+    assert.match(await dialog.textContent(),/Former magic item: Gem of Brightness/);
+    const depletedGem=await page.evaluate(()=>{const saved=JSON.parse(localStorage.getItem("dmforge.pcs.v1")||"{}");return {...saved.roster?.flatMap(c=>c.inv||[]).find(i=>i.id==="test-gem-brightness"),edition:edOf(rosterCur())};});
+    assert.equal(depletedGem.n,"Gem of Brightness (nonmagical)");assert.equal(depletedGem.ref,"");
+    assert.equal(depletedGem.value,"50 gp");assert.equal(depletedGem.qty,1);assert.equal(depletedGem.eq,true);
+    assert.equal(depletedGem.itemCharge,undefined);assert.equal(depletedGem.depletedFrom.ref.startsWith(depletedGem.edition),true);
+    assert.equal(depletedGem.depletedFrom.note,"recorded gem");
+    await dialog.getByRole("button",{name:"Close"}).click();
+    await page.evaluate(() => {
       const c=rosterCur(),staff=IT.data["2024"].find(x=>x.n==="Staff of Thunder and Lightning"&&!x.src);
       c.inv.push({id:"test-daily-staff",ref:staff.id,n:staff.n,qty:1,eq:true,att:true,attuned:true});
       renderRosterMain();

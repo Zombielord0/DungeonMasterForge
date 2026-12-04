@@ -300,6 +300,34 @@ export function addSrdRingOfShootingStarsChargeContracts(items){
  return out;
 }
 
+// SRD 5.1 and SRD 5.2.1 p. 223 (CC BY 4.0):
+// https://media.dndbeyond.com/compendium-images/srd/5.1/SRD-OGL_V5.1.pdf
+// https://media.dndbeyond.com/compendium-images/srd/5.2/SRD_CC_v5.2.1.pdf
+// Both open SRD printings share a 50-charge pool. Exhausting it leaves a
+// physical, nonmagical jewel; the inventory row stays and records its printed value.
+export function addSrdGemOfBrightnessChargeContracts(items){
+ const out={...items};
+ for(const ed of ["2014","2024"]){
+  const rows=items[ed].mi;
+  const found=rows.filter(x=>x.n==="Gem of Brightness"&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary);
+  const rules=found[0]?.d||"";
+  const end=/when all (?:of )?the gem['’]s charges (?:are )?expended[\s\S]*?nonmagical jewel worth 50 gp/i.test(rules);
+  if(found.length!==1||found[0].cat!=="Wondrous Item"||!/50 charges/i.test(rules)||
+    !/first command word[\s\S]{0,180}(?:doesn't|doesn’t) expend a charge/i.test(rules)||
+    !/second command word[\s\S]{0,180}expends? 1 charge/i.test(rules)||
+    !/third command word[\s\S]{0,180}expends? 5 charges/i.test(rules)||!end)
+   throw Error("Gem of Brightness source mismatch: "+ed);
+  out[ed]={...items[ed],mi:rows.map(x=>x===found[0]?{
+   ...x,maxCharges:50,chargeRecharge:{at:"none",dice:0,add:0},
+   chargeActions:{"First Command Word: turn light on (Action)":0,"First Command Word: turn light off (Bonus Action)":0,
+    "Second Command Word: beam (Constitution DC 15)":1,"Third Command Word: 30-foot cone (Constitution DC 15)":5},
+   lastChargeNonmagical:true,lastChargeNonmagicalValue:"50 gp",
+   rulesSource:ed==="2014"?"SRD 5.1":"SRD 5.2.1",rulesSourcePage:223
+  }:x)};
+ }
+ return out;
+}
+
 
 // Phase 7: only intact edition-specific SRD archive records.
 // A once-per-dawn ability uses a single-use pool; at-will spells cost zero.
