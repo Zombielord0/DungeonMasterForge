@@ -78,6 +78,9 @@ const accessorySpecs=ed=>({
  "Pipes of the Sewers":{cat:"Wondrous Item",att:"Required",rulesSource:ed==="2014"?"SRD 5.1":"SRD 5.2.1",rulesSourcePage:ed==="2014"?232:234,
   sourcePattern:ed==="2014"?/proficient with wind instruments[\s\S]*?play the pipes as an action[\s\S]*?bonus action[\s\S]*?expend 1 to 3 charges[\s\S]*?one swarm of rats/i:/3 charges and regain 1d3[\s\S]*?Magic action[\s\S]*?Bonus Action[\s\S]*?1 to 3 charges[\s\S]*?Swarm ?of Rats/i,
   chargeActions:Object.fromEntries([1,2,3].map(cost=>[ed==="2014"?`After playing (Action): call ${cost} swarm${cost===1?"":"s"} (Bonus Action; confirm wind-instrument proficiency and enough rats with DM)`: `After playing (Magic action): call ${cost} swarm${cost===1?"":"s"} (Bonus Action; confirm enough rats with DM)`,cost]))},
+ "Robe of Scintillating Colors":{cat:"Wondrous Item",att:"Required",rulesSource:ed==="2014"?"Dungeon Master's Guide (2014)":"SRD 5.2.1",...(ed==="2014"?{rulesSourcePage:194}:{}),
+  sourcePattern:/3 charges[\s\S]*?regains? 1d3 expended charges daily at dawn[\s\S]*?(?:use an action|take a Magic action)[\s\S]*?expend 1 charge[\s\S]*?until the end of your next turn[\s\S]*?disadvantage on attack rolls against you[\s\S]*?DC 15/i,
+  chargeActions:{[ed==="2014"?"Dazzling pattern (Action; DC 15; effects resolved manually)":"Dazzling pattern (Magic action; DC 15; effects resolved manually)"]:1}},
  "Ring of Animal Influence":{cat:"Ring",spellSaveDC:13,spellChargeCosts:{"Animal Friendship":1,[ed==="2014"?"Fear (Beasts with Intelligence 3 or lower)":"Fear (Beasts only)"]:1,"Speak with Animals":1}},
  "Ring of the Ram":{cat:"Ring",chargeActions:ramActions}
 });

@@ -378,6 +378,25 @@ const { chromium } = require("playwright");
     assert.equal(savedSewersCharges,1);
     await dialog.getByRole("button",{name:"Close"}).click();
     await page.evaluate(() => {
+      const c=rosterCur(),robe=IT.data[edOf(c)].find(x=>x.n==="Robe of Scintillating Colors"&&!x.src);
+      c.inv.push({id:"test-scintillating-robe",ref:robe.id,n:robe.n,qty:1,eq:true,att:true,attuned:true});
+      renderRosterMain();
+    });
+    await page.locator('#sec-gear [data-item-details="test-scintillating-robe"]').click();
+    const robeEdition=await page.evaluate(()=>edOf(rosterCur()));
+    assert.match(await dialog.textContent(),robeEdition==="2014"?/Rules source: Dungeon Master's Guide \(2014\) · page 194/:/Rules source: SRD 5\.2\.1/);
+    await dialog.locator("[data-item-charge-start]").fill("3");
+    await dialog.locator("[data-item-init]").click();
+    assert.equal(await dialog.locator("[data-item-use]").count(),1);
+    assert.match(await dialog.locator("[data-item-use]").textContent(),robeEdition==="2014"?/Action/:/Magic action/);
+    await dialog.locator("[data-item-use]").click();
+    await page.locator("#modalYes").click();
+    assert.match(await dialog.textContent(),/Charges: 2 \/ 3/);
+    await dialog.locator("[data-item-dawn]").click();
+    await page.locator("#modalYes").click();
+    assert.match(await dialog.textContent(),/Charges: 3 \/ 3/);
+    await dialog.getByRole("button",{name:"Close"}).click();
+    await page.evaluate(() => {
       const c=rosterCur(),ring=IT.data[edOf(c)].find(x=>x.n==="Ring of Shooting Stars"&&!x.src);
       c.inv.push({id:"test-shooting-stars",ref:ring.id,n:ring.n,qty:1,eq:true,att:true,attuned:true});
       renderRosterMain();

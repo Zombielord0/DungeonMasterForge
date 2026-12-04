@@ -136,13 +136,18 @@ test("Phase 7 accessory contracts preserve inventory identity and edition-specif
  for(const ed of ["2014","2024"]){
   assert.equal(corrected[ed].mi.length,raw[ed].mi.length);
   assert.equal(corrected[ed].eq,raw[ed].eq);
-  assert.equal(corrected[ed].mi.filter(x=>x.chargeRecharge).length,8);
+  assert.equal(corrected[ed].mi.filter(x=>x.chargeRecharge).length,9);
   raw[ed].mi.forEach((x,i)=>{const y=corrected[ed].mi[i];assert.equal(y.n,x.n);assert.equal(y.k,x.k);assert.equal(y.src,x.src);assert.equal(y.d,x.d);});
   assert.deepEqual(get(ed,"Eyes of Charming").chargeRecharge,{at:"dawn",dice:0,add:3});
   assert.deepEqual(get(ed,"Ring of the Ram").chargeRecharge,{at:"dawn",dice:3,add:0});
   assert.deepEqual(Object.values(get(ed,"Ring of the Ram").chargeActions),[1,1,2,2,3,3]);
   assert.equal(get(ed,"Ring of the Ram").lastChargeVanish,false);
   assert.equal(get(ed,"Helm of Teleportation").spellChargeCosts.Teleport,1);
+  const robe=get(ed,"Robe of Scintillating Colors");
+  assert.equal(robe.maxCharges,3);assert.deepEqual(robe.chargeRecharge,{at:"dawn",dice:3,add:0});
+  assert.equal(Object.values(robe.chargeActions)[0],1);assert.equal(robe.rulesSource,ed==="2014"?"Dungeon Master's Guide (2014)":"SRD 5.2.1");
+  assert.equal(robe.rulesSourcePage,ed==="2014"?194:undefined);
+  assert.match(Object.keys(robe.chargeActions)[0],ed==="2014"?/Action/:/Magic action/);
  }
  assert.deepEqual(get("2014","Eyes of Charming").spellChargeCosts,{"Charm Person":1});
  assert.equal(get("2024","Eyes of Charming").spellChargeCosts["Charm Person (level 3)"],3);
@@ -178,6 +183,10 @@ test("Phase 7 accessory spending and dawn recovery use real inventory functions"
  assert.equal(ctx.itemChargeInitialize(p,pipes,3),true);
  assert.equal(ctx.itemChargeUse(p,pipes,2,()=>{throw Error("No destruction roll");}).left,0);
  assert.equal(ctx.itemChargeDawn(p,pipes,()=>1).left,1);
+ const robe={...items.find(x=>x.n==="Robe of Scintillating Colors"&&!x.src),id:"2024-scintillating-robe",ed:"2024"},r={qty:1,eq:true,attuned:true};
+ assert.equal(ctx.itemChargeInitialize(r,robe,2),true);
+ assert.equal(ctx.itemChargeUse(r,robe,0,()=>{throw Error("No destruction roll");}).left,1);
+ assert.equal(ctx.itemChargeDawn(r,robe,()=>2).left,3);
  const ring={...items.find(x=>x.n==="Ring of the Ram"&&!x.src),id:"2024-ram",ed:"2024"};
  const j={qty:1,eq:true,attuned:true};ctx.itemChargeInitialize(j,ring,2);
  assert.equal(ctx.itemChargeUse(j,ring,4,()=>1),null);
