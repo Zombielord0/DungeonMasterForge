@@ -156,7 +156,10 @@ export function recoverOpenSubclasses(options) {
       return feature;
     }) : features;
     return {
-      ...option, features: referenceFeatures, sourceEdition: option.src === "open5e-2024" ? "2024" : "2014",
+      ...option,
+      // Remove the protected setting name from the displayed overview without changing the pinned provider snapshot.
+      ...(option.id === "book-toh_hunt-domain" ? { desc: option.desc.replace(/^[^.]+\./, "Dangerous creatures stalk settlements and roadside inns in forested lands.") } : {}),
+      features: referenceFeatures, sourceEdition: option.src === "open5e-2024" ? "2024" : "2014",
       ...(spellTracks.length ? { openSpellTracks: spellTracks } : {}),
       featureSourceReview: {
         status: errata ? "provider_snapshot_with_publisher_errata" : companion ? "provider_snapshot_with_companion_reference" : "provider_snapshot_matched",

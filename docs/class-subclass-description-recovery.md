@@ -428,3 +428,9 @@ Audit base-class rows that still fall back to short, generic text; prioritize Cl
 
 - The pinned provider’s Circle of the Green and Haunted Warden features name companion stat blocks that were not imported. Added original summaries of the [Green Spirit](https://5esrd.old.opengamingnetwork.com/database/classoption/circle-of-the-green/) and [Spirit Usher](https://www.5esrd.com/database/creature/spirit-usher/) from the attributed *Tome of Heroes* Open Game Content in the Open Gaming Network. Source credit: *Tome of Heroes* ©2022 Open Design LLC; Celeste Conowitch, Jeff Lee, Sarah Madsen, Ben McFarland, Kelly Pawlik, and Brian Suskind (OGL 1.0a).
 - This is a subclass reference patch, not a new monster catalog entry or a summoned-creature engine change. Both original feature bodies, provider checksums, spell grants, saving data, and runtime behavior are unchanged. Keep these supplemental rows outside the full-printing review numerator.
+
+## Tome of Heroes: open subclass designation and Hunt Domain overview
+
+- The publisher’s [licensed sample, legal page](https://d1vzi28wh99zvq.cloudfront.net/pdf_previews/402102-sample.pdf#page=2) identifies subclass rules as Open Game Content under OGL 1.0a with specific exceptions. The 76 currently supported subclass titles do not match the named reserved options. This is not an exhaustive Product Identity audit. The open-books credits now name the displayed open-licensed subclass rules separately; the existing licence and copyright notices remain.
+- The Hunt Domain overview used a protected setting name. Its opening now describes the same theme without naming the setting. No printed mechanics, feature levels, IDs, grants, or runtime logic changed. Neither the license check nor this wording repair promotes a subclass first-text review.
+- Do not use a third-party site’s license badge to override the publisher’s exclusions, or treat mirrors that credit the same upstream as independent rules evidence.

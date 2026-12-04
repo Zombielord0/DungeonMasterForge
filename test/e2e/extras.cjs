@@ -99,6 +99,7 @@ const X = { sp: data("extra-spells"), mon: data("extra-monsters"), it: data("ext
   check("spells: a wizard's spell choices include the extra books", pool.x > 100, JSON.stringify(pool));
 
   // ---- species, subclasses, feats and backgrounds ----
+  check("Tome of Heroes Hunt Domain omits the protected setting name from the live catalog", await p.evaluate(() => { const hunt = hbBook("subclass").find(x => x.id === "book-toh_hunt-domain"); return hunt?.desc.includes("forested lands") && !/\bMidgard\b/i.test(hunt.desc); }));
   const op = await p.evaluate(X_OPT => {
     const out = {};
     out.races14 = raceList("2014").includes("Catfolk"); out.races24 = raceList("2024").includes("Catfolk");
@@ -219,6 +220,7 @@ const X = { sp: data("extra-spells"), mon: data("extra-monsters"), it: data("ext
   const cr = await p.evaluate(() => ({ items: document.querySelectorAll("li").length, text: document.body.textContent }));
   check("credits: every book is listed", cr.items === Object.keys(X.books).length, String(cr.items));
   check("credits: the OGL and its copyright notices are there", /OPEN GAME LICENSE|Open Game License/.test(cr.text) && /15\. COPYRIGHT NOTICE/.test(cr.text) && /Tome of Beasts 2\. Copyright 2020/.test(cr.text));
+  check("credits: Tome of Heroes subclass rules are expressly designated, not the whole book", /Tome of Heroes also includes the displayed open-licensed subclass rules/.test(cr.text) && /Publisher-reserved material[\s\S]*outside this designation/.test(cr.text) && /Tome of Heroes\. Copyright 2022 Open Design LLC/.test(cr.text));
   check("credits: Creative Commons books are credited", /Black Flag SRD[\s\S]*Creative Commons Attribution 4\.0/.test(cr.text) && /Spells That Don't Suck/.test(cr.text));
 
   check("no page errors", !errs.length, errs.join(" | "));
