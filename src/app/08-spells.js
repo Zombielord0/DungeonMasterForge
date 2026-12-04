@@ -29,7 +29,10 @@ const ARTIFICER_SPELLS = new Set([
   "Skill Empowerment", "Transmute Rock", "Wall of Stone"
 ].map(name => name.toLowerCase()));
 const REVISED_ARTIFICER_SPELLS = new Set([
-  "acid splash", "guidance", "mage hand", "mending", "prestidigitation", "ray of frost", "thunderclap",
+  // Eberron: Forge of the Artificer, base-class cantrip table (revised printing).
+  "acid splash", "dancing lights", "elementalism", "fire bolt", "guidance", "light", "mage hand", "mending",
+  "message", "poison spray", "prestidigitation", "ray of frost", "resistance", "shocking grasp", "spare the dying",
+  "thunderclap", "true strike",
   "cure wounds", "detect magic", "expeditious retreat", "faerie fire", "feather fall", "grease", "identify",
   "alarm", "disguise self", "false life", "jump", "longstrider", "purify food and drink", "sanctuary",
   "aid", "alter self", "arcane lock", "arcane vigor", "blur", "darkvision", "enhance ability", "enlarge/reduce",

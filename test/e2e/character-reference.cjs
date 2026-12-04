@@ -968,6 +968,46 @@ const { chromium } = require("playwright");
     assert.deepEqual(fullClassMatrix.rest1,[1,1]);assert.deepEqual(fullClassMatrix.rest2,[0,0]);
     assert.ok(fullClassMatrix.companion.startsWith("Wild Companion:")&&fullClassMatrix.active&&fullClassMatrix.ended);
     assert.equal(fullClassMatrix.spent,1);
+    const artificerProgression = await page.evaluate(() => {
+      const make = (ed, level, multi) => pcEnsure(generateCharacter({
+        ed, cls: "Artificer", race: "Human", bg: "Sage", subclass: "none", level, multi, seed: "ARTIFICER-EXACT-PRINTING"
+      }));
+      const multiclass = ["2014", "2024"].map(ed => {
+        const c = make(ed, 3, [{ cls: "Wizard", lv: 1 }]);
+        c.mods.int = 4;
+        const allowance = spellLimits(c).parts.find(row => row.cls === "Artificer");
+        const track = pcCastClasses(c).find(row => row.cls === "Artificer");
+        const pool = pcSpellPool(c, ed);
+        return { ed, slots: c.spell.slots, prepared: allowance.n, cantrips: allowance.cantrips,
+          classSpellLevel: track.max, poolHasFirstLevel: pool.some(spell => spell.l === 1),
+          poolHasHigherLevel: pool.some(spell => spell.l > 1) };
+      });
+      const c = make("2024", 20), allowance = spellLimits(c);
+      return { multiclass, capstone: { slots: c.spell.slots, prepared: allowance.n,
+        cantrips: allowance.cantrips, plans: artificerPlanLimits("2024", 20) } };
+    });
+    assert.deepEqual(artificerProgression.multiclass, [
+      { ed: "2014", slots: [4, 2], prepared: 5, cantrips: 2, classSpellLevel: 1, poolHasFirstLevel: true, poolHasHigherLevel: false },
+      { ed: "2024", slots: [4, 2], prepared: 4, cantrips: 2, classSpellLevel: 1, poolHasFirstLevel: true, poolHasHigherLevel: false }
+    ]);
+    assert.deepEqual(artificerProgression.capstone, { slots: [4, 3, 3, 3, 2], prepared: 15, cantrips: 4, plans: { known: 8, active: 6 } });
+    console.log("PASS exact-edition Artificer preparation, multiclass slots, and level-20 plan limits");
+    const cantripsRestored = await page.evaluate(() => {
+      const pool = (ed) => {
+        const c = pcEnsure(generateCharacter({ ed, cls: "Artificer", level: 1, race: "Human", bg: "Sage", subclass: "none", seed: "ART-CANTRIP-PRINTING" }));
+        return pcSpellPool(c, ed).filter(s => s.l === 0).map(s => s.n);
+      };
+      const revised = pool("2024"), legacy = pool("2014");
+      return {
+        revised: ["Dancing Lights", "Elementalism", "Fire Bolt", "Light", "Message", "Poison Spray",
+          "Resistance", "Shocking Grasp", "Spare the Dying", "True Strike"].filter(n => revised.includes(n)),
+        legacyStillOffersSharedCantrip: legacy.includes("Fire Bolt"),
+        revisedCantripsDoNotLeak: !legacy.includes("True Strike") && !legacy.includes("Elementalism"),
+      };
+    });
+    assert.equal(cantripsRestored.revised.length, 10, JSON.stringify(cantripsRestored));
+    assert.ok(cantripsRestored.legacyStillOffersSharedCantrip && cantripsRestored.revisedCantripsDoNotLeak, JSON.stringify(cantripsRestored));
+    console.log("PASS revised Artificer cantrips in the actual level-1 spell picker pool");
     const wowReferences=await page.evaluate(()=>{
       const print=(cls,lv,n)=>progressionRows("2024","class",cls)[lv-1].find(([label])=>label===n)?.[1]||"";
       const sample=[
