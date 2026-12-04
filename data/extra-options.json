@@ -5864,7 +5864,7 @@
     "book": true,
     "src": "scag",
     "page": 135,
-    "desc": "A rogue specializing in deception, information gathering and battlefield assistance.",
+    "desc": "Masterminds work in courts, criminal rings and spy networks. They trade in secrets and favors, borrow local speech to move unnoticed, and use tactical help and misdirection to shape a fight without taking center stage.",
     "features": [
       {
         "l": 3,
@@ -5874,12 +5874,12 @@
       {
         "l": 3,
         "n": "Master of Tactics",
-        "d": "Help as a Bonus Action. When assisting an ally's attack, target may be within 30 feet instead of 5 if it sees or hears you."
+        "d": "Take the Help action as a bonus action. When you use Help to assist an ally’s attack, its target can be up to 30 feet from you instead of 5 feet, provided the target can see or hear you."
       },
       {
         "l": 9,
         "n": "Insightful Manipulator",
-        "d": "Observe or interact with a creature outside combat for at least 1 minute. Choose two of Intelligence, Wisdom, Charisma and class levels (if any); DM compares target to you (equal, superior or inferior). DM may also reveal history or personality."
+        "d": "Observe or interact with a creature for at least 1 minute outside combat. Pick two of Intelligence, Wisdom, Charisma or class levels, if it has any. The DM tells you whether the creature is equal, higher or lower than you in each. The DM may also reveal a fact about its history or a personality trait."
       },
       {
         "l": 13,
@@ -5908,7 +5908,7 @@
     "book": true,
     "src": "scag",
     "page": 135,
-    "desc": "A mobile duelist who exploits isolated targets and force of personality.",
+    "desc": "Swashbucklers turn one-on-one fights into a performance, using quick footwork, fencing and confidence rather than heavy armor. Duelists and pirates are common examples. Their charm can pull a foe’s attention or win over a listener who shares their language.",
     "features": [
       {
         "l": 3,
@@ -5923,7 +5923,7 @@
       {
         "l": 9,
         "n": "Panache",
-        "d": "Action, contest Charisma (Persuasion) versus target's Wisdom (Insight); target must hear you and share a language. On success against hostile target, it has disadvantage on attacks against anyone but you and cannot make opportunity attacks against others for 1 minute, ending if an ally attacks or casts a spell affecting it or distance exceeds 60 feet. Nonhostile target is Charmed for 1 minute and treats you as friendly; ends if you or allies harm it."
+        "d": "As an action, contest your Charisma (Persuasion) against one creature’s Wisdom (Insight). It must hear you and share one of your languages. On a win against a hostile creature, it attacks targets other than you with disadvantage and cannot make opportunity attacks against them for 1 minute. This ends sooner if a companion attacks it or affects it with a spell, or if you are more than 60 feet apart. On a win against a nonhostile creature, it is charmed by you for 1 minute and regards you as a friendly acquaintance. Anything harmful you or a companion does to it ends that charm immediately."
       },
       {
         "l": 13,
@@ -5952,7 +5952,7 @@
     "book": true,
     "src": "scag",
     "page": 137,
-    "desc": "A sorcerer who commands weather, elemental movement and storm damage.",
+    "desc": "Elemental air has marked your magic. You might have survived the Great Rain, been born in a legendary gale, or inherited power from a djinni. On a ship, a storm sorcerer can turn the wind, shelter the crew from rain and repel attackers with thunder and lightning.",
     "features": [
       {
         "l": 1,
@@ -5967,7 +5967,7 @@
       {
         "l": 6,
         "n": "Heart of the Storm",
-        "d": "Gain lightning and thunder resistance. When beginning to cast a level 1+ spell dealing either type, chosen visible creatures within 10 feet take half your Sorcerer level (rounded down) lightning or thunder damage (choose type)."
+        "d": "You resist Lightning and Thunder damage. When you start casting a spell of level 1 or higher that deals either type, choose creatures you see within 10 feet. Each takes damage equal to half your Sorcerer level, rounded down. Choose Lightning or Thunder each time the feature triggers."
       },
       {
         "l": 6,
@@ -5982,7 +5982,7 @@
       {
         "l": 18,
         "n": "Wind Soul",
-        "d": "Lightning and thunder immunity and magical flying speed 60 feet. Action reduces own fly speed to 30 feet for 1 hour and grants 30-foot magical flight for 1 hour to up to 3 + Charisma modifier creatures within 30 feet; recharge sharing after Short or Long Rest."
+        "d": "You become immune to Lightning and Thunder damage and gain a magical flying speed of 60 feet. As an action, reduce your flying speed to 30 feet for 1 hour and choose 3 + your Charisma modifier creatures within 30 feet. Each chosen creature gains a magical flying speed of 30 feet for that hour. A short or long rest restores your ability to share this flight."
       }
     ],
     "featureSourceReview": {
@@ -6001,12 +6001,12 @@
     "book": true,
     "src": "scag",
     "page": 139,
-    "desc": "A warlock patron granting protection from undead and resistance to mortality.",
+    "desc": "Your patron knows how to outlast a mortal lifetime and trades that secret for service. In the Realms, a pact might be sworn to Larloch or Gilgeam; other such patrons include the Undying Court of Aerenal and long-lived liches. These expanded choices join your Warlock spell list, not your spells known automatically: spell level 1, False Life and Ray of Sickness; 2, Blindness/Deafness and Silence; 3, Feign Death and Speak with Dead; 4, Aura of Life and Death Ward; 5, Contagion and Legend Lore.",
     "features": [
       {
         "l": 1,
         "n": "Among the Dead",
-        "d": "Learn Spare the Dying as Warlock cantrip; advantage against disease. Undead directly targeting you with attack or harmful spell must succeed on Wisdom save against spell DC or choose another target or forfeit targeting you (area effects exempt). An undead that succeeds, or that you target with an attack or harmful spell, ignores this protection for 24 hours."
+        "d": "Learn Spare the Dying as a Warlock cantrip and gain advantage on saves against disease. An undead that targets you directly with an attack or harmful spell must first make a Wisdom save against your spell save DC. On failure it must choose another target or forgo targeting you; the attack or spell may be wasted. An area effect that includes you does not trigger a save. A creature that succeeds, or that you target with an attack or harmful spell, is immune to the protection for 24 hours."
       },
       {
         "l": 6,
@@ -6040,7 +6040,7 @@
     "book": true,
     "src": "scag",
     "page": 141,
-    "desc": "Enter a magical fighting stance that enhances mobility, defense, and concentration. See Sword Coast Adventurer’s Guide, p. 141. Feature names follow the later printing where the index groups the two versions.",
+    "desc": "The first Sword Coast printing presents Bladesinging as an elven tradition for elves and half-elves in the Forgotten Realms; the DM can waive that setting restriction. Swordplay, dance and arcane focus form one discipline. This reference describes the original rules, before the later errata aligned parts of Bladesong and Extra Attack with Tasha’s.",
     "features": [
       {
         "l": 2,
@@ -6050,7 +6050,7 @@
       {
         "l": 2,
         "n": "Bladesong",
-        "d": "Bonus Action for 1 minute, only without medium/heavy armor or shield. Ends if incapacitated, equipping such armor or shield, making a two-handed weapon attack, or dismissing freely. Gain INT bonus to AC and Constitution saves to maintain concentration (each minimum +1), +10 feet walking speed and advantage on Acrobatics. Supplied transcription uses proficiency bonus uses per Long Rest; verify original SCAG printing separately because this text includes later revisions."
+        "d": "Use a bonus action to begin a 1-minute Bladesong if you are not wearing medium or heavy armor or using a shield. It ends if you become incapacitated, put on that armor or a shield, attack with a weapon using two hands, or dismiss it without an action. Gain +10 feet walking speed and advantage on Dexterity (Acrobatics) checks. Add your Intelligence modifier (minimum +1) to AC and to Constitution saves to maintain spell concentration. Use it twice; a short or long rest restores both uses."
       },
       {
         "l": 2,
@@ -6060,7 +6060,7 @@
       {
         "l": 6,
         "n": "Extra Attack",
-        "d": "The provided transcription grants two attacks per Attack action on your turn, allowing one to be replaced by a cantrip; original SCAG printing needs separate review for later revisions."
+        "d": "When you take the Attack action on your turn, make two attacks instead of one. The first Sword Coast printing does not let you replace an attack with a cantrip."
       },
       {
         "l": 10,

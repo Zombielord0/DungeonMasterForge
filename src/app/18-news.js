@@ -12,6 +12,9 @@ const NEWS = [
     "Dungeon Map models the walls and torchlight of your dungeon. World Builder and the atlas show raised terrain.",
     "Open 3D preview to orbit, zoom or pause the animation. The preview is private to your screen."
   ] },
+  { id:"2026-12-03-sword-coast-original-finale", date:"2026-12-03", title:"Full Sword Coast subclass reference pass", go:"roster", items:[
+    "Find the original Bladesinging’s short-rest uses and different Extra Attack, plus expanded rules for two rogues, Storm Sorcery, and the Undying."
+  ]},
   { id:"2026-12-03-sword-coast-monks-and-crown", date:"2026-12-03", title:"Original Sword Coast monk and Crown oath rules", go:"roster", items:[
     "Read the original Long Death and Sun Soul ki costs and the Oath of the Crown’s challenge, healing, and protection limits."
   ]},

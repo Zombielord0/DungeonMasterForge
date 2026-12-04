@@ -4764,6 +4764,33 @@ const { chromium } = require("playwright");
     assert.match(restrictedSunSoul[0][0],/Sword Coast/);
     assert.equal(restrictedSunSoul[0][1],"2014");
 
+    const scagFinal=await page.evaluate(async()=>{
+      const rows=[];
+      for(const [cls,name,id] of [
+        ["Rogue","Mastermind","reference-scag-rogue-mastermind"],
+        ["Rogue","Swashbuckler","reference-scag-rogue-swashbuckler"],
+        ["Sorcerer","Storm Sorcery","reference-scag-sorcerer-storm-sorcery"],
+        ["Warlock","The Undying","reference-scag-warlock-the-undying"],
+        ["Wizard","Bladesinging","reference-scag-wizard-bladesinging"]
+      ]){
+        const row=subclassEntry("2014",cls,name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===name&&r.group===cls&&r.source.includes("Sword Coast"));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        rows.push({id:row?.id,src:row?.src,text,features:Object.fromEntries((row?.features||[]).map(x=>[x.n,x.d]))});
+      }
+      return rows;
+    });
+    assert.deepEqual(scagFinal.map(x=>x.src),Array(5).fill("scag"));
+    assert.deepEqual(scagFinal.map(x=>x.id),["reference-scag-rogue-mastermind","reference-scag-rogue-swashbuckler","reference-scag-sorcerer-storm-sorcery","reference-scag-warlock-the-undying","reference-scag-wizard-bladesinging"]);
+    assert.match(scagFinal[0].text,/Sword Coast.*criminal rings.*Master of Tactics.*bonus action.*30 feet.*Insightful Manipulator.*outside combat/s);
+    assert.match(scagFinal[1].text,/Sword Coast.*Panache.*shares? one of your languages/s);
+    assert.match(scagFinal[1].features.Panache,/hear you.*share one of your languages.*hostile.*60 feet apart.*nonhostile.*friendly acquaintance.*harmful/s);
+    assert.match(scagFinal[2].text,/Sword Coast.*Heart of the Storm.*level 1 or higher.*within 10 feet.*Wind Soul.*60 feet.*Charisma modifier.*short or long rest/s);
+    assert.match(scagFinal[3].text,/Sword Coast.*False Life and Ray of Sickness.*Contagion and Legend Lore.*Among the Dead.*area effect.*24 hours/s);
+    assert.match(scagFinal[4].text,/Sword Coast.*elves and half-elves.*Bladesong.*Use it twice.*short or long rest.*Extra Attack.*does not let you replace an attack with a cantrip/s);
+    assert.match(tceWizards[0].features["Extra Attack"],/cast one of your cantrips/s);
+
     const tceDruids=await page.evaluate(async()=>{
       const names=["Circle of Spores","Circle of Stars","Circle of Wildfire"];
       const keys=["spores","stars","wildfire"];

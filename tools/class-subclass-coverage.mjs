@@ -135,6 +135,11 @@ for(const id of [...Object.keys(phbReviewed),...needsSource]){
   if(!builtin.some(row=>row.id===id))throw Error(`Stale printing key: ${id}`);
 }
 const supplementalReviewed={
+  "reference-scag-rogue-mastermind":{source:"scag",ed:"2014",pages:"135–136",previewTest:"explicit"},
+  "reference-scag-rogue-swashbuckler":{source:"scag",ed:"2014",pages:"135–136 + Rakish Audacity erratum",previewTest:"explicit"},
+  "reference-scag-sorcerer-storm-sorcery":{source:"scag",ed:"2014",pages:"137",previewTest:"explicit"},
+  "reference-scag-warlock-the-undying":{source:"scag",ed:"2014",pages:"139–140",previewTest:"explicit"},
+  "reference-scag-wizard-bladesinging":{source:"scag",ed:"2014",pages:"141–142 first printing, verified against publisher's reprint comparison",previewTest:"explicit"},
   "reference-scag-monk-way-of-the-long-death":{source:"scag",ed:"2014",pages:"130–131",previewTest:"explicit"},
   "reference-scag-monk-way-of-the-sun-soul":{source:"scag",ed:"2014",pages:"131",previewTest:"explicit"},
   "reference-scag-paladin-oath-of-the-crown":{source:"scag",ed:"2014",pages:"132–133",previewTest:"explicit"},

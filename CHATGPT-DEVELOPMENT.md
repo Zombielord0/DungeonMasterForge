@@ -257,3 +257,7 @@ Existing hourly DMForge regression monitoring/autofix is a coordinating worker, 
 - Long Death, original Sun Soul, and Oath of the Crown now have source-checked text and exact 2014 compendium assertions. Candidate supplemental first text review: 72/233, including 6/11 original Sword Coast. Confirm hosted Checks and matching preview before certifying.
 
 - Compendium lookups now preserve available same-name book printings and show the exact source’s progression; alternate sources remain subject to campaign rules. Forge selection defaults and runtime grants remain unchanged.
+
+## PR #33 — Sword Coast source milestone
+
+- The last five original Sword Coast subclasses were source-checked. Original Bladesinging is distinguished from formally corrected and reprinted rules, with the publisher’s evidence linked in the class/subclass recovery ledger. Candidate 77/233 supplemental subclasses, 11/11 Sword Coast. Existing spell grants and runtime remain unchanged.
