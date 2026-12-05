@@ -129,6 +129,23 @@ test("initiative advantage follows active item rules without trusting the 2014 D
       legacy.inv.push({ id: "homebrew-periapt", n: "Homebrew Periapt", qty: 1, eq: true,
         itemRules: { kind: "custom", n: "Homebrew Periapt", d: "You have immunity to the Poisoned condition and Poison damage." } });
       const explicitHomebrewImmunityWorks = itemDamageImmunities(legacy).includes("poison") && itemConditionImmunities(legacy).includes("poisoned");
+      const vulnItem = { id: "homebrew-vulnerability", n: "Homebrew Hex", qty: 1, eq: true,
+        itemRules: { kind: "custom", n: "Homebrew Hex", d: "While you wear this item, you have vulnerability to fire damage." } };
+      legacy.inv.push(vulnItem);
+      const homebrewVulnerabilityWorks = itemDamageVulnerabilities(legacy).includes("fire") &&
+        pcTypedDamageDefenses(legacy, "fire")?.vulnerable === true &&
+        defList(legacy).find(x => x[0] === "Vulnerable")?.[1].includes("fire");
+      vulnItem.eq = false;
+      const vulnerabilityRemovedOnUnequip = !itemDamageVulnerabilities(legacy).includes("fire") &&
+        pcTypedDamageDefenses(legacy, "fire")?.vulnerable !== true;
+      const armorOfVulnerability = IT.data["2024"].find(x => x.n === "Armor of Vulnerability");
+      const choiceDependentVulnerabilityIgnored = armorOfVulnerability && !itemDamageVulnerabilities({
+        ...active, inv: [{ id: "armor-vuln", ref: armorOfVulnerability.id, n: armorOfVulnerability.n, qty: 1, eq: true, attuned: true }]
+      }).length;
+      const objectVulnerabilityIgnored = !itemDamageVulnerabilities({
+        ...legacy, inv: [{ id: "mirror", n: "Mirror", qty: 1, eq: true,
+          itemRules: { kind: "custom", n: "Mirror", d: "The object has vulnerability to fire damage." } }]
+      }).length;
       return { equippedAndAttuned, unequipped, unattuned, combinedWording, rodPerception, unselectedVariantIgnored,
         selectedVariantApplied, selectedVariantPerception, passiveStealth, stealthRemoved, conditionalSightNotAssumed,
         spellSaveAdvantage, spellContextRequired, attunementRequired, conditionalTargetNotAssumed,
@@ -136,7 +153,8 @@ test("initiative advantage follows active item rules without trusting the 2014 D
         explicitHomebrewSkillWorks, customSkillRemoved, homebrewSpellSaveWorks, passiveImmunities,
         unequipRemovesImmunities, attunementRemovesImmunities, uncertifiedLegacyImmunityIgnored, explicitHomebrewImmunityWorks,
         poisonedConditionBlocked, unselectedPlaneIgnored, selectedFirePlaneApplied, mismatchedPlaneIgnored, selectedFireSectionOnly,
-        fireHasNoOtherPlaneResistance, airPlaneResistance, earthPlaneResistance };
+        fireHasNoOtherPlaneResistance, airPlaneResistance, earthPlaneResistance, homebrewVulnerabilityWorks,
+        vulnerabilityRemovedOnUnequip, choiceDependentVulnerabilityIgnored, objectVulnerabilityIgnored };
     });
     assert.deepEqual(result, {
       equippedAndAttuned: true,
@@ -173,6 +191,10 @@ test("initiative advantage follows active item rules without trusting the 2014 D
       fireHasNoOtherPlaneResistance: true,
       airPlaneResistance: true,
       earthPlaneResistance: true,
+      homebrewVulnerabilityWorks: true,
+      vulnerabilityRemovedOnUnequip: true,
+      choiceDependentVulnerabilityIgnored: true,
+      objectVulnerabilityIgnored: true,
     });
   } finally {
     await browser.close();

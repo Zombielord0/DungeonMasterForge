@@ -5,7 +5,7 @@ import vm from "node:vm";
 const fight=readFileSync(new URL("../src/app/05b-fight.js",import.meta.url),"utf8");
 const sheet=readFileSync(new URL("../src/app/13b-abilities-rests.js",import.meta.url),"utf8");
 const ham=sheet.slice(sheet.indexOf("function heavyArmorMasterDamage("),sheet.indexOf("\nfunction heavyArmorMasterDialog("));
-const ctx=vm.createContext({pcFx:()=>({res:new Set()}),itemResistanceTypes:c=>c.itemRes||[],itemDamageImmunities:c=>c.itemImm||[],edOf:c=>c.ed,condOn:()=>false,featTaken:c=>c.ham,generalFeatHeavyArmorHeld:c=>c.heavy,arcaneWardHP:c=>c.ward||0});
+const ctx=vm.createContext({pcFx:()=>({res:new Set()}),itemResistanceTypes:c=>c.itemRes||[],itemDamageImmunities:c=>c.itemImm||[],itemDamageVulnerabilities:c=>c.itemVul||[],edOf:c=>c.ed,condOn:()=>false,featTaken:c=>c.ham,generalFeatHeavyArmorHeld:c=>c.heavy,arcaneWardHP:c=>c.ward||0});
 vm.runInContext(fight.slice(fight.indexOf("const FIGHT_DAMAGE_TYPES ="),fight.indexOf("// All encounter foe damage"))+"\n"+ham+"\n"+sheet.slice(sheet.indexOf("function pcTypedDamageDefenses("),sheet.indexOf("\nfunction actApply(")),ctx);
 const parse=vm.runInContext("fightParseDamageParts",ctx),foe=vm.runInContext("fightMixedFoeDamage",ctx),plan=vm.runInContext("pcMixedDamagePlan",ctx),ward=vm.runInContext("pcMixedDamageThroughWard",ctx);
 test("confirmed bypass affects only the matching resistance, never immunity",()=>{

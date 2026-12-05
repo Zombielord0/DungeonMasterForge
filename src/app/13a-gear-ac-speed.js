@@ -363,6 +363,18 @@ function itemDamageImmunities(c) {
   });
   return [...out].sort();
 }
+/* Direct unconditional wearer vulnerabilities use the same guarded equipment lifecycle. */
+function itemDamageVulnerabilities(c) {
+  const out = new Set(), types = "acid|bludgeoning|cold|fire|force|lightning|necrotic|piercing|poison|psychic|radiant|slashing|thunder";
+  (c.inv || []).forEach(i => {
+    if (!i) return;
+    const ref = inventoryCatalogItem(i, edOf(c)), text = inventoryActiveRuleText(i, ref, edOf(c));
+    if (!text) return;
+    const found = [...text.matchAll(new RegExp(`\\byou (?:have vulnerability to|are vulnerable to) (${types}) damage\\b`, "gi"))];
+    found.forEach(match => out.add(match[1].toLowerCase()));
+  });
+  return [...out].sort();
+}
 function itemConditionImmunities(c) {
   const out = new Set(), conditions = "blinded|charmed|deafened|exhaustion|frightened|grappled|incapacitated|invisible|paralyzed|petrified|poisoned|prone|restrained|stunned|unconscious";
   (c.inv || []).forEach(i => {
