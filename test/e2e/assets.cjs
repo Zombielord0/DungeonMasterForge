@@ -42,9 +42,13 @@ const server = http.createServer((req, res) => {
     }
     if (name === "items") {
       const corrections = {"Staff of Swarming Insects": {r:"Rare",rk:2}, "Staff of the Python": {r:"Uncommon",rk:1}};
+      const srdResistancePages = {"Boots of the Winterlands":212,"Brooch of Shielding":212,"Cloak of Arachnida":214,"Frost Brand":223,"Ring of Warmth":238,"Staff of Fire":243,"Staff of Frost":243,
+        "Black Dragon Scale Mail":219,"Blue Dragon Scale Mail":219,"Brass Dragon Scale Mail":219,"Bronze Dragon Scale Mail":219,"Copper Dragon Scale Mail":219,"Gold Dragon Scale Mail":219,"Green Dragon Scale Mail":219,"Red Dragon Scale Mail":219,"Silver Dragon Scale Mail":219,"White Dragon Scale Mail":219};
       expected["2014"].mi = expected["2014"].mi.map(s => {
-        if (s.src || !Object.hasOwn(corrections, s.n)) return s;
-        const c = corrections[s.n]; return {...s,...c,type:s.type.replace(/^Staff, very rare\b/i,"Staff, "+c.r.toLowerCase())};
+        if (s.src) return s;
+        const sourcePage=srdResistancePages[s.n], sourced=sourcePage?{...s,rulesSource:"SRD 5.1",rulesSourcePage:sourcePage}:s;
+        if (!Object.hasOwn(corrections, s.n)) return sourced;
+        const c = corrections[s.n]; return {...sourced,...c,type:s.type.replace(/^Staff, very rare\b/i,"Staff, "+c.r.toLowerCase())};
       });
     }
     if(name==="items"){

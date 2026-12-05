@@ -159,11 +159,43 @@ test("initiative advantage follows active item rules without trusting the 2014 D
       armorCopy.eq = true; armorCopy.attuned = false;
       const multiTypeResistanceRequiresAttunement = !["bludgeoning", "piercing", "slashing"].some(type => itemResistanceTypes(armorWearer).includes(type));
       const conditionalMulti = { ...legacy, inv: [{ id: "conditional-multi", n: "Conditional Wrap", qty: 1, eq: true,
-        itemRules: { kind: "custom", n: "Conditional Wrap", d: "While wearing this wrap, you have resistance to bludgeoning, piercing, and slashing damage." } }] };
+        itemRules: { kind: "custom", n: "Conditional Wrap", d: "While the wrap is submerged, you have resistance to bludgeoning, piercing, and slashing damage." } }] };
       const conditionalMultiResistanceTypes = itemResistanceTypes(conditionalMulti);
       const conditionalMultiTypeResistanceIgnored = !conditionalMultiResistanceTypes.length;
       const temporaryMultiTypeResistanceIgnored = !itemResistanceTypes({ ...legacy, inv: [{ id: "temporary-multi", n: "Temporary Wrap", qty: 1, eq: true,
         itemRules: { kind: "custom", n: "Temporary Wrap", d: "You have resistance to bludgeoning, piercing, and slashing damage until the start of your next turn." } }] }).length;
+      const legacyFireRing = IT.data["2014"].find(x => x.n === "Ring of Fire Resistance");
+      const legacySingleTypeSourceIgnored = !itemResistanceTypes({ ...legacy, inv: [{ id: "legacy-fire-ring", ref: legacyFireRing.id, n: legacyFireRing.n, qty: 1, eq: true }] }).includes("fire");
+      const legacySrdResistancesWork = [
+        ["Boots of the Winterlands", "cold", 212], ["Brooch of Shielding", "force", 212],
+        ["Cloak of Arachnida", "poison", 214], ["Ring of Warmth", "cold", 238],
+        ["Staff of Fire", "fire", 243], ["Staff of Frost", "cold", 243],
+      ].every(([name, damageType, page]) => {
+        const item = IT.data["2014"].find(x => x.n === name);
+        return item?.rulesSource === "SRD 5.1" && item.rulesSourcePage === page && itemResistanceTypes({ ...legacy, inv: [{ id: `srd-${name}`, ref: item.id, n: item.n, qty: 1, eq: true, attuned: true }] }).includes(damageType);
+      });
+      const legacySrdFrostBrandWorks = (() => {
+        const item = IT.data["2014"].find(x => x.n === "Frost Brand");
+        return item?.rulesSource === "SRD 5.1" && item.rulesSourcePage === 223 &&
+          itemResistanceTypes({ ...legacy, inv: [{ id: "srd-frost-brand", ref: item.id, n: item.n, qty: 1, eq: true, attuned: true }] }).includes("fire");
+      })();
+      const legacySrdDragonScaleMailWorks = [
+        ["Black", "acid"], ["Blue", "lightning"], ["Brass", "fire"], ["Bronze", "lightning"], ["Copper", "acid"],
+        ["Gold", "fire"], ["Green", "poison"], ["Red", "fire"], ["Silver", "cold"], ["White", "cold"],
+      ].every(([dragon, damageType]) => {
+        const item = IT.data["2014"].find(x => x.n === `${dragon} Dragon Scale Mail`);
+        return item?.rulesSource === "SRD 5.1" && item.rulesSourcePage === 219 &&
+          itemResistanceTypes({ ...legacy, inv: [{ id: `srd-${dragon}-scale-mail`, ref: item.id, n: item.n, qty: 1, eq: true, attuned: true }] }).includes(damageType);
+      });
+      const homebrewSingleTypeResistanceWorks = itemResistanceTypes({ ...legacy, inv: [{ id: "homebrew-fire-ring", n: "Homebrew Fire Ring", qty: 1, eq: true,
+        itemRules: { kind: "custom", n: "Homebrew Fire Ring", d: "You have resistance to fire damage while wearing this amethyst ring." } }] }).includes("fire");
+      const conditionalSingleTypeResistanceIgnored = !itemResistanceTypes({ ...legacy, inv: [{ id: "conditional-fire-ring", n: "Conditional Fire Ring", qty: 1, eq: true,
+        itemRules: { kind: "custom", n: "Conditional Fire Ring", d: "While the ring is submerged, you have resistance to fire damage." } }] }).length;
+      const temporarySingleTypeResistanceIgnored = !itemResistanceTypes({ ...legacy, inv: [{ id: "temporary-fire-ring", n: "Temporary Fire Ring", qty: 1, eq: true,
+        itemRules: { kind: "custom", n: "Temporary Fire Ring", d: "You have resistance to fire damage until the start of your next turn." } }] }).length;
+      const uncertifiedDmgArmor = IT.data["2024"].find(x => x.n === "Armor of Fire Resistance");
+      const uncertified2024BookRulesIgnored = !inventoryActiveRuleText({ id: "dmg-fire-armor", ref: uncertifiedDmgArmor.id, n: uncertifiedDmgArmor.n, qty: 1, eq: true, attuned: true }, uncertifiedDmgArmor, "2024") &&
+        !itemResistanceTypes({ ...active, inv: [{ id: "dmg-fire-armor", ref: uncertifiedDmgArmor.id, n: uncertifiedDmgArmor.n, qty: 1, eq: true, attuned: true }] }).includes("fire");
       return { equippedAndAttuned, unequipped, unattuned, combinedWording, rodPerception, unselectedVariantIgnored,
         selectedVariantApplied, selectedVariantPerception, passiveStealth, stealthRemoved, conditionalSightNotAssumed,
         spellSaveAdvantage, spellContextRequired, attunementRequired, conditionalTargetNotAssumed,
@@ -174,7 +206,9 @@ test("initiative advantage follows active item rules without trusting the 2014 D
         fireHasNoOtherPlaneResistance, airPlaneResistance, earthPlaneResistance, homebrewVulnerabilityWorks,
         vulnerabilityRemovedOnUnequip, choiceDependentVulnerabilityIgnored, objectVulnerabilityIgnored,
         multiTypeResistanceWorks, activatedImmunityRemainsManual, multiTypeResistanceRemovedOnUnequip,
-        multiTypeResistanceRequiresAttunement, conditionalMultiTypeResistanceIgnored, temporaryMultiTypeResistanceIgnored };
+        multiTypeResistanceRequiresAttunement, conditionalMultiTypeResistanceIgnored, temporaryMultiTypeResistanceIgnored,
+        legacySingleTypeSourceIgnored, legacySrdResistancesWork, legacySrdFrostBrandWorks, legacySrdDragonScaleMailWorks, homebrewSingleTypeResistanceWorks, conditionalSingleTypeResistanceIgnored, temporarySingleTypeResistanceIgnored,
+        uncertified2024BookRulesIgnored };
     });
     assert.deepEqual(result, {
       equippedAndAttuned: true,
@@ -221,6 +255,14 @@ test("initiative advantage follows active item rules without trusting the 2014 D
       multiTypeResistanceRequiresAttunement: true,
       conditionalMultiTypeResistanceIgnored: true,
       temporaryMultiTypeResistanceIgnored: true,
+      legacySingleTypeSourceIgnored: true,
+      legacySrdResistancesWork: true,
+      legacySrdFrostBrandWorks: true,
+      legacySrdDragonScaleMailWorks: true,
+      homebrewSingleTypeResistanceWorks: true,
+      conditionalSingleTypeResistanceIgnored: true,
+      temporarySingleTypeResistanceIgnored: true,
+      uncertified2024BookRulesIgnored: true,
     });
   } finally {
     await browser.close();

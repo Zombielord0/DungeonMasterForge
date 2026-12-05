@@ -2,6 +2,15 @@
 import {srdTextFingerprint as fingerprint} from "./ref-srd-spells.mjs";
 const GROUPS = {"Potions of Healing":["Potion of Healing","Potion of Greater Healing","Potion of Superior Healing","Potion of Supreme Healing"]};
 const CORRECTIONS = {"Staff of Swarming Insects":{r:"Rare",rk:2},"Staff of the Python":{r:"Uncommon",rk:1}};
+// Direct-resistance items independently checked against the official SRD 5.1 text.
+const SRD_RESISTANCE_ITEMS = new Map([
+ ["Boots of the Winterlands",212],["Brooch of Shielding",212],["Cloak of Arachnida",214],
+ ["Frost Brand",223],["Ring of Warmth",238],["Staff of Fire",243],["Staff of Frost",243],
+ ["Black Dragon Scale Mail",219],["Blue Dragon Scale Mail",219],["Brass Dragon Scale Mail",219],
+ ["Bronze Dragon Scale Mail",219],["Copper Dragon Scale Mail",219],["Gold Dragon Scale Mail",219],
+ ["Green Dragon Scale Mail",219],["Red Dragon Scale Mail",219],["Silver Dragon Scale Mail",219],
+ ["White Dragon Scale Mail",219]
+]);
 const fail=m=>{throw new Error("Legacy SRD item: "+m)};
 export function verifyLegacyItemArchive(items) {
  const a=items["2014"].mi.filter(x=>!x.src);
@@ -11,9 +20,13 @@ export function verifyLegacyItemArchive(items) {
 }
 export function correctLegacyItemMetadata(items) {
  return {...items,"2014":{...items["2014"],mi:items["2014"].mi.map(p=>{
-  if(p.src||!Object.hasOwn(CORRECTIONS,p.n))return p;
+  if(p.src)return p;
+  // Preserve explicit provenance only for rows independently verified against SRD 5.1.
+  const sourcePage=SRD_RESISTANCE_ITEMS.get(p.n);
+  const sourced=sourcePage?{...p,rulesSource:"SRD 5.1",rulesSourcePage:sourcePage}:p;
+  if(!Object.hasOwn(CORRECTIONS,p.n))return sourced;
   const c=CORRECTIONS[p.n];
-  return {...p,...c,type:p.type.replace(/^Staff, very rare\b/i,"Staff, "+c.r.toLowerCase())};
+  return {...sourced,...c,type:p.type.replace(/^Staff, very rare\b/i,"Staff, "+c.r.toLowerCase())};
  })}};
 }
 export function verifyAndAnnotateLegacyItemLinks(rows,items) {

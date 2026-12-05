@@ -330,28 +330,29 @@ function itemResistanceTypes(c) {
     if (!i) return;
     const ed = edOf(c), ref = inventoryCatalogItem(i, ed);
     if (!inventoryEffectActive(i, ref)) return;
-    const d = String(ref?.d || "");
-    const mentions = [...d.matchAll(new RegExp(`\\bresistance to (${types}) damage\\b`, "gi"))];
-    if (mentions.length === 1 && new RegExp(`\\byou have resistance to (${types}) damage\\b`, "i").test(d)) {
-      out.add(mentions[0][1].toLowerCase());
-    } else {
-      // Multi-type passive declarations use the guarded active-text path so one source variant
-      // cannot grant another printing's defenses. Conditional choices remain manual.
-      const text = inventoryActiveRuleText(i, ref, ed);
-      if (text) {
-        const damageType = `(?:${types})`;
-        const list = [...text.matchAll(new RegExp(`\\byou have resistance to (${damageType}(?:\\s*,\\s*(?:and\\s+)?${damageType}|\\s+and\\s+${damageType})*) damage\\b`, "gi"))];
-        const clauses = [...text.matchAll(/\bresistance to\b/gi)];
-        if (list.length === 1 && clauses.length === 1) {
-          const sentenceStart = Math.max(text.lastIndexOf(".", list[0].index), text.lastIndexOf("!", list[0].index), text.lastIndexOf("?", list[0].index), text.lastIndexOf("\n", list[0].index)) + 1;
-          const prefix = text.slice(sentenceStart, list[0].index).replace(/^\s*[-*•]\s*/, "").trim();
-          const after = list[0].index + list[0][0].length;
-          const sentenceEnd = text.slice(after).search(/[.!?\n]/);
-          const suffix = sentenceEnd < 0 ? "" : text.slice(after, after + sentenceEnd).trim().replace(/\s+/g, " ");
-          const direct = prefix === "" && /^(?:|while you wear this armor|while wearing this armor)$/i.test(suffix);
-          const selected = direct ? [...list[0][1].matchAll(new RegExp(`\\b(${types})\\b`, "gi"))].map(match => match[1].toLowerCase()) : [];
-          if (selected.length > 1) selected.forEach(type => out.add(type));
-        }
+    // Both one- and multi-type text uses the active edition/source gate. The raw catalog may
+    // contain an uncertified 2014 transcription, which must stay visible but never grant effects.
+    const text = inventoryActiveRuleText(i, ref, ed);
+    if (text) {
+      const damageType = `(?:${types})`;
+      const list = [...text.matchAll(new RegExp(`\\byou have resistance to (${damageType}(?:\\s*,\\s*(?:and\\s+)?${damageType}|\\s+and\\s+${damageType})*) damage\\b`, "gi"))];
+      const clauses = [...text.matchAll(/\bresistance to\b/gi)];
+      if (list.length === 1 && clauses.length === 1) {
+        const sentenceStart = Math.max(text.lastIndexOf(".", list[0].index), text.lastIndexOf("!", list[0].index), text.lastIndexOf("?", list[0].index), text.lastIndexOf("\n", list[0].index)) + 1;
+        const prefix = text.slice(sentenceStart, list[0].index).replace(/^\s*[-*•]\s*/, "").trim();
+        const after = list[0].index + list[0][0].length;
+        const sentenceEnd = text.slice(after).search(/[.!?\n]/);
+        const suffix = sentenceEnd < 0 ? "" : text.slice(after, after + sentenceEnd).trim().replace(/\s+/g, " ");
+        const directWearerClause = prefix === "" || /^while (?:you )?(?:wear|wearing|hold|holding) (?:this [a-z ]+|it|them),?$/i.test(prefix) ||
+          /^in addition, while you hold (?:this [a-z ]+|the sword),$/i.test(prefix) ||
+          /^while wearing this armor, you gain a \+1 bonus to (?:AC|Armor Class), you have advantage on saving throws against the Frightful Presence and breath weapons of dragons, and$/i.test(prefix) ||
+          new RegExp(`^(?:${types}) resistance\\.$`, "i").test(prefix);
+        const directContext = /^(?:|while you wear this armor|while wearing this armor|while wearing this (?:[a-z]+ )?ring|while you hold this staff|while holding this staff)$/i.test(suffix);
+        const directPassiveTail = /^,?\s*and (?:you (?:have|are|gain)\b|can\s+(?!use\b|spend\b|expend\b|cast\b))/i.test(suffix) &&
+          !/\b(?:if|when|while|until|unless|whenever|once|after|before|choose|can use|spend|expend|charge|cast)\b/i.test(suffix);
+        const direct = directWearerClause && (directContext || directPassiveTail);
+        const selected = direct ? [...list[0][1].matchAll(new RegExp(`\\b(${types})\\b`, "gi"))].map(match => match[1].toLowerCase()) : [];
+        if (selected.length) selected.forEach(type => out.add(type));
       }
     }
     // The complete 2024 Ring of Elemental Command projection uses selected-plane shorthand.

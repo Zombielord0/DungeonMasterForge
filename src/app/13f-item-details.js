@@ -153,9 +153,12 @@ function inventoryEffectActive(i, ref) {
 
 function inventoryActiveRuleText(i, ref, ed) {
   if (!inventoryEffectActive(i, ref)) return "";
-  // The 2024 catalog text is licensed SRD material; 2014 book-derived records stay manual
-  // until their source transcription is certified. Homebrew uses the same explicit rules.
-  if (ed !== "2024" && ref?.kind !== "custom") return "";
+  // Core 2024 catalog rows use the SRD. Explicitly cited SRD contracts may use either edition;
+  // sourced DMG/supplement records stay manual until rights and transcription are certified.
+  const rulesSource = String(ref?.rulesSource || "");
+  const certified2014 = ed === "2014" && /^SRD 5\.1(?:\s|$)/i.test(rulesSource);
+  const certified2024 = ed === "2024" && (/^SRD 5\.2\.1(?:\s|$)/i.test(rulesSource) || !ref?.src);
+  if (ref?.kind !== "custom" && !certified2014 && !certified2024) return "";
   let text = String(ref?.d || "").replace(/<[^>]*>/g, " ").replace(/[*_]/g, "");
   // Multi-variant records (for example, Ioun Stones) need a selected variant name;
   // otherwise a benefit belonging to one variant would apply to every item copy.
