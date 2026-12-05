@@ -59,6 +59,13 @@ test("initiative advantage follows active item rules without trusting the 2014 D
       const eyes = IT.data["2024"].find(x => x.n === "Eyes of the Eagle");
       active.inv.push({ id: "eagle-eyes", ref: eyes.id, n: eyes.n, qty: 1, eq: true });
       const conditionalSightNotAssumed = !rollState(active, "check", "wis", { skill: "Perception" }).adv.some(x => x.includes("Eyes of the Eagle"));
+      const mantle = IT.data["2024"].find(x => x.n === "Mantle of Spell Resistance");
+      const mantleCopy = { id: "spell-mantle", ref: mantle.id, n: mantle.n, qty: 1, eq: true, attuned: true };
+      active.inv.push(mantleCopy);
+      const spellSaveAdvantage = rollState(active, "save", "wis", { spellSave: true }).adv.some(x => x.includes("Mantle of Spell Resistance"));
+      const spellContextRequired = !rollState(active, "save", "wis").adv.some(x => x.includes("Mantle of Spell Resistance"));
+      mantleCopy.attuned = false;
+      const attunementRequired = !rollState(active, "save", "wis", { spellSave: true }).adv.some(x => x.includes("Mantle of Spell Resistance"));
       const belt = IT.data["2024"].find(x => x.n === "Belt of Dwarvenkind");
       active.inv.push({ id: "dwarven-belt", ref: belt.id, n: belt.n, qty: 1, eq: true, attuned: true });
       const conditionalTargetNotAssumed = !rollState(active, "check", "cha", { skill: "Persuasion" }).adv.some(x => x.includes("Belt of Dwarvenkind"));
@@ -67,6 +74,9 @@ test("initiative advantage follows active item rules without trusting the 2014 D
       const legacyWarning = IT.data["2014"].find(x => x.n === "Weapon of Warning");
       legacy.inv.push({ id: "legacy-warning", ref: legacyWarning.id, n: legacyWarning.n, qty: 1, eq: true, attuned: true });
       const uncertifiedLegacyBookTextIgnored = !rollState(legacy, "init", "dex").adv.some(x => x.includes("Weapon of Warning"));
+      const legacyMantle = IT.data["2014"].find(x => x.n === "Mantle of Spell Resistance");
+      legacy.inv.push({ id: "legacy-mantle", ref: legacyMantle.id, n: legacyMantle.n, qty: 1, eq: true, attuned: true });
+      const uncertifiedLegacySpellSaveIgnored = !rollState(legacy, "save", "wis", { spellSave: true }).adv.some(x => x.includes("Mantle of Spell Resistance"));
       legacy.inv.push({ id: "homebrew-warning", n: "Homebrew Warning", qty: 1, eq: true,
         itemRules: { kind: "custom", n: "Homebrew Warning", d: "You have Advantage on your Initiative rolls." } });
       const explicitHomebrewWorks = rollState(legacy, "init", "dex").adv.some(x => x.includes("Homebrew Warning"));
@@ -76,10 +86,14 @@ test("initiative advantage follows active item rules without trusting the 2014 D
       const explicitHomebrewSkillWorks = rollState(legacy, "check", "dex", { skill: "Stealth" }).adv.some(x => x.includes("Homebrew Boots"));
       customBoots.eq = false;
       const customSkillRemoved = !rollState(legacy, "check", "dex", { skill: "Stealth" }).adv.some(x => x.includes("Homebrew Boots"));
+      legacy.inv.push({ id: "homebrew-mantle", n: "Homebrew Mantle", qty: 1, eq: true,
+        itemRules: { kind: "custom", n: "Homebrew Mantle", d: "You have advantage on saving throws against spells." } });
+      const homebrewSpellSaveWorks = rollState(legacy, "save", "wis", { spellSave: true }).adv.some(x => x.includes("Homebrew Mantle"));
       return { equippedAndAttuned, unequipped, unattuned, combinedWording, rodPerception, unselectedVariantIgnored,
         selectedVariantApplied, selectedVariantPerception, passiveStealth, stealthRemoved, conditionalSightNotAssumed,
-        conditionalTargetNotAssumed,
-        uncertifiedLegacyBookTextIgnored, explicitHomebrewWorks, explicitHomebrewSkillWorks, customSkillRemoved };
+        spellSaveAdvantage, spellContextRequired, attunementRequired, conditionalTargetNotAssumed,
+        uncertifiedLegacyBookTextIgnored, uncertifiedLegacySpellSaveIgnored, explicitHomebrewWorks,
+        explicitHomebrewSkillWorks, customSkillRemoved, homebrewSpellSaveWorks };
     });
     assert.deepEqual(result, {
       equippedAndAttuned: true,
@@ -93,11 +107,16 @@ test("initiative advantage follows active item rules without trusting the 2014 D
       passiveStealth: true,
       stealthRemoved: true,
       conditionalSightNotAssumed: true,
+      spellSaveAdvantage: true,
+      spellContextRequired: true,
+      attunementRequired: true,
       conditionalTargetNotAssumed: true,
       uncertifiedLegacyBookTextIgnored: true,
+      uncertifiedLegacySpellSaveIgnored: true,
       explicitHomebrewWorks: true,
       explicitHomebrewSkillWorks: true,
       customSkillRemoved: true,
+      homebrewSpellSaveWorks: true,
     });
   } finally {
     await browser.close();

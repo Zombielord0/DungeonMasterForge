@@ -194,6 +194,14 @@ function inventorySkillAdvantageSources(c, skill, ability, ed = edOf(c)) {
   });
 }
 
+function inventorySpellSaveAdvantageSources(c, ed = edOf(c)) {
+  const pattern = /\badvantage on saving throws against spells\b/i;
+  return (c.inv || []).flatMap(i => {
+    const ref = inventoryCatalogItem(i, ed), text = inventoryActiveRuleText(i, ref, ed);
+    return text && pattern.test(text) ? [String(i.n || ref.n || "Magic item")] : [];
+  });
+}
+
 function inventoryEnhancement(i, ref, target) {
   if(itemRulesIncomplete(ref))return 0;
   if (ref?.kind === "custom") {
