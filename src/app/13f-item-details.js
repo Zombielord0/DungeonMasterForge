@@ -158,9 +158,20 @@ function inventoryInitiativeAdvantageSources(c, ed = edOf(c)) {
     // The 2024 catalog text is licensed SRD material; 2014 book-derived records stay manual
     // until their source transcription is certified. Homebrew uses the same explicit rule.
     if (ed !== "2024" && ref?.kind !== "custom") return [];
-    const text = String(ref?.d || "").replace(/<[^>]*>/g, " ").replace(/[*_]/g, "");
-    return /\b(?:gain|gains|has|have)\s+advantage\s+on\s+(?:your\s+|its\s+)?initiative(?:\s+rolls?)?\b/i.test(text)
-      ? [String(ref.n || i.n || "Magic item")]
+    let text = String(ref?.d || "").replace(/<[^>]*>/g, " ").replace(/[*_]/g, "");
+    // Multi-variant records (for example, Ioun Stones) need a selected variant name;
+    // otherwise a benefit belonging to one variant would apply to every item copy.
+    const variants = [...text.matchAll(/(^|\n)\s*([A-Z][^.\n]{1,45})\s+\((?:Common|Uncommon|Rare|Very Rare|Legendary|Artifact)\)\./g)];
+    if (variants.length > 1) {
+      const selected = variants.find(m => String(i.n || "").toLowerCase().includes(m[2].trim().toLowerCase()));
+      if (!selected) return [];
+      const next = variants.find(m => m.index > selected.index);
+      text = text.slice(selected.index, next?.index ?? text.length);
+    }
+    const direct = /\b(?:gain|gains|has|have)\s+advantage\s+on\s+(?:(?:your|its)\s+)?initiative(?:\s+rolls?)?\b/i;
+    const combined = /\b(?:gain|gains|has|have)\s+advantage\s+on\b[^.!?;\n]{0,140}\band\s+on\s+(?:(?:your|its)\s+)?(?:rolls?\s+for\s+)?initiative(?:\s+rolls?)?\b/i;
+    return direct.test(text) || combined.test(text)
+      ? [String(i.n || ref.n || "Magic item")]
       : [];
   });
 }

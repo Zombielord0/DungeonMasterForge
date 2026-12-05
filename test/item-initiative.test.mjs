@@ -38,6 +38,16 @@ test("initiative advantage follows active item rules without trusting the 2014 D
       saved.eq = true; saved.attuned = false;
       const unattuned = !rollState(active, "init", "dex").adv.some(x => x.includes("Weapon of Warning"));
 
+      const rod = IT.data["2024"].find(x => x.n === "Rod of Alertness");
+      active.inv.push({ id: "alertness", ref: rod.id, n: rod.n, qty: 1, eq: true, attuned: true });
+      const combinedWording = rollState(active, "init", "dex").adv.some(x => x.includes("Rod of Alertness"));
+      const ioun = IT.data["2024"].find(x => x.n === "Ioun Stone");
+      const stone = { id: "ioun", ref: ioun.id, n: "Ioun Stone", qty: 1, eq: true, attuned: true };
+      active.inv.push(stone);
+      const unselectedVariantIgnored = !rollState(active, "init", "dex").adv.some(x => x === "Ioun Stone (equipped)");
+      stone.n = "Ioun Stone of Awareness";
+      const selectedVariantApplied = rollState(active, "init", "dex").adv.some(x => x.includes("Ioun Stone of Awareness"));
+
       const legacy = make("2014"); prepare(legacy);
       const legacyWarning = IT.data["2014"].find(x => x.n === "Weapon of Warning");
       legacy.inv.push({ id: "legacy-warning", ref: legacyWarning.id, n: legacyWarning.n, qty: 1, eq: true, attuned: true });
@@ -45,12 +55,16 @@ test("initiative advantage follows active item rules without trusting the 2014 D
       legacy.inv.push({ id: "homebrew-warning", n: "Homebrew Warning", qty: 1, eq: true,
         itemRules: { kind: "custom", n: "Homebrew Warning", d: "You have Advantage on your Initiative rolls." } });
       const explicitHomebrewWorks = rollState(legacy, "init", "dex").adv.some(x => x.includes("Homebrew Warning"));
-      return { equippedAndAttuned, unequipped, unattuned, uncertifiedLegacyBookTextIgnored, explicitHomebrewWorks };
+      return { equippedAndAttuned, unequipped, unattuned, combinedWording, unselectedVariantIgnored,
+        selectedVariantApplied, uncertifiedLegacyBookTextIgnored, explicitHomebrewWorks };
     });
     assert.deepEqual(result, {
       equippedAndAttuned: true,
       unequipped: true,
       unattuned: true,
+      combinedWording: true,
+      unselectedVariantIgnored: true,
+      selectedVariantApplied: true,
       uncertifiedLegacyBookTextIgnored: true,
       explicitHomebrewWorks: true,
     });
