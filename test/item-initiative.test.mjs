@@ -41,12 +41,27 @@ test("initiative advantage follows active item rules without trusting the 2014 D
       const rod = IT.data["2024"].find(x => x.n === "Rod of Alertness");
       active.inv.push({ id: "alertness", ref: rod.id, n: rod.n, qty: 1, eq: true, attuned: true });
       const combinedWording = rollState(active, "init", "dex").adv.some(x => x.includes("Rod of Alertness"));
+      const rodPerception = rollState(active, "check", "wis", { skill: "Perception" }).adv.some(x => x.includes("Rod of Alertness"));
       const ioun = IT.data["2024"].find(x => x.n === "Ioun Stone");
       const stone = { id: "ioun", ref: ioun.id, n: "Ioun Stone", qty: 1, eq: true, attuned: true };
       active.inv.push(stone);
-      const unselectedVariantIgnored = !rollState(active, "init", "dex").adv.some(x => x === "Ioun Stone (equipped)");
+      const unselectedVariantIgnored = !rollState(active, "init", "dex").adv.some(x => x.startsWith("Ioun Stone")) &&
+        !rollState(active, "check", "wis", { skill: "Perception" }).adv.some(x => x.startsWith("Ioun Stone"));
       stone.n = "Ioun Stone of Awareness";
       const selectedVariantApplied = rollState(active, "init", "dex").adv.some(x => x.includes("Ioun Stone of Awareness"));
+      const selectedVariantPerception = rollState(active, "check", "wis", { skill: "Perception" }).adv.some(x => x.includes("Ioun Stone of Awareness"));
+      const boots = IT.data["2024"].find(x => x.n === "Boots of Elvenkind");
+      const bootCopy = { id: "elven-boots", ref: boots.id, n: boots.n, qty: 1, eq: true };
+      active.inv.push(bootCopy);
+      const passiveStealth = rollState(active, "check", "dex", { skill: "Stealth" }).adv.some(x => x.includes("Boots of Elvenkind"));
+      bootCopy.eq = false;
+      const stealthRemoved = !rollState(active, "check", "dex", { skill: "Stealth" }).adv.some(x => x.includes("Boots of Elvenkind"));
+      const eyes = IT.data["2024"].find(x => x.n === "Eyes of the Eagle");
+      active.inv.push({ id: "eagle-eyes", ref: eyes.id, n: eyes.n, qty: 1, eq: true });
+      const conditionalSightNotAssumed = !rollState(active, "check", "wis", { skill: "Perception" }).adv.some(x => x.includes("Eyes of the Eagle"));
+      const belt = IT.data["2024"].find(x => x.n === "Belt of Dwarvenkind");
+      active.inv.push({ id: "dwarven-belt", ref: belt.id, n: belt.n, qty: 1, eq: true, attuned: true });
+      const conditionalTargetNotAssumed = !rollState(active, "check", "cha", { skill: "Persuasion" }).adv.some(x => x.includes("Belt of Dwarvenkind"));
 
       const legacy = make("2014"); prepare(legacy);
       const legacyWarning = IT.data["2014"].find(x => x.n === "Weapon of Warning");
@@ -55,18 +70,34 @@ test("initiative advantage follows active item rules without trusting the 2014 D
       legacy.inv.push({ id: "homebrew-warning", n: "Homebrew Warning", qty: 1, eq: true,
         itemRules: { kind: "custom", n: "Homebrew Warning", d: "You have Advantage on your Initiative rolls." } });
       const explicitHomebrewWorks = rollState(legacy, "init", "dex").adv.some(x => x.includes("Homebrew Warning"));
-      return { equippedAndAttuned, unequipped, unattuned, combinedWording, unselectedVariantIgnored,
-        selectedVariantApplied, uncertifiedLegacyBookTextIgnored, explicitHomebrewWorks };
+      const customBoots = { id: "homebrew-boots", n: "Homebrew Boots", qty: 1, eq: true,
+        itemRules: { kind: "custom", n: "Homebrew Boots", d: "You have advantage on Dexterity (Stealth) checks." } };
+      legacy.inv.push(customBoots);
+      const explicitHomebrewSkillWorks = rollState(legacy, "check", "dex", { skill: "Stealth" }).adv.some(x => x.includes("Homebrew Boots"));
+      customBoots.eq = false;
+      const customSkillRemoved = !rollState(legacy, "check", "dex", { skill: "Stealth" }).adv.some(x => x.includes("Homebrew Boots"));
+      return { equippedAndAttuned, unequipped, unattuned, combinedWording, rodPerception, unselectedVariantIgnored,
+        selectedVariantApplied, selectedVariantPerception, passiveStealth, stealthRemoved, conditionalSightNotAssumed,
+        conditionalTargetNotAssumed,
+        uncertifiedLegacyBookTextIgnored, explicitHomebrewWorks, explicitHomebrewSkillWorks, customSkillRemoved };
     });
     assert.deepEqual(result, {
       equippedAndAttuned: true,
       unequipped: true,
       unattuned: true,
       combinedWording: true,
+      rodPerception: true,
       unselectedVariantIgnored: true,
       selectedVariantApplied: true,
+      selectedVariantPerception: true,
+      passiveStealth: true,
+      stealthRemoved: true,
+      conditionalSightNotAssumed: true,
+      conditionalTargetNotAssumed: true,
       uncertifiedLegacyBookTextIgnored: true,
       explicitHomebrewWorks: true,
+      explicitHomebrewSkillWorks: true,
+      customSkillRemoved: true,
     });
   } finally {
     await browser.close();
