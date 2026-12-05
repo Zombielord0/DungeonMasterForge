@@ -105,6 +105,9 @@ function applyGeneralSkillFeats(c){
   }
 }
 function pcRecompute(c) {
+  artilleristCannonCleanup(c);
+  alchemistElixirCleanup(c);
+  if(c.cartographerAtlas&&!cartographerAtlasActive(c))delete c.cartographerAtlas;
   artificerInfusionCleanup(c);
   companionCleanup(c);
   syncStarDruid(c);
@@ -287,7 +290,7 @@ function armorTraining(c) {
   if ((c.traits || []).includes("Dwarven Armor Training")||isLegacyGith(c,"Githyanki")||tomeLineage(c,"gearforged","Dwarf Chassis")) { T.add("light"); T.add("medium"); }
   if(tomeLineage(c,"drow","Delver"))T.add("light");
   (c.multi || []).forEach(x => (MC_ARMOR[baseClassOf(x.cls)] || "").split(" ").filter(Boolean).forEach(k => T.add(k)));
-  if(revisedOrder(c,"Cleric")==="Protector")T.add("heavy");
+  if(revisedOrder(c,"Cleric")==="Protector"||expansionSubclassLevel(c,"Artificer","Armorer")>=3)T.add("heavy");
   if(revisedOrder(c,"Druid")==="Warden")T.add("medium");
   if (f("Lightly Armored")) {T.add("light");if(ed==="2024")T.add("shield");}
   if (f("Moderately Armored")) {T.add("medium");if(ed==="2014")T.add("shield");}
@@ -348,7 +351,7 @@ function mediumArmorMasterFormula(c,armor,formula){
   if(armor&&formula?.dex&&formula.cap===2&&armorKind(armor)==="medium"&&+c.scores.dex>=16&&featTaken(c,"Medium Armor Master"))return {...formula,cap:3};
   return formula;
 }
-function pcAC(c) {
+function pcWornArmor(c) {
   const ed = edOf(c), m = c.mods, eq = (c.inv || []).filter(i => i.eq && (+i.qty || 0) > 0);
   const equipped = eq.map(i => {
     const ref = inventoryCatalogItem(i, ed);
@@ -363,12 +366,16 @@ function pcAC(c) {
     return formula ? itemArmorClassValue(formula, m.dex) + eqArmorBonus(x.i, ed) + artificerInfusionBonus(c, x.i, "armor") : 0;
   };
   const body = worn.filter(x => x.a.cat !== "Shield").sort((a, b) => val(b) - val(a))[0], shield = worn.filter(x => x.a.cat === "Shield").sort((a, b) => val(b) - val(a))[0];
+  return {body,shield,val,equipped,worn};
+}
+function pcAC(c) {
+  const ed=edOf(c),m=c.mods,{body,shield,val,equipped,worn}=pcWornArmor(c);
   const parts = [], warn = [], fx = c.fx || {}, T = armorTraining(c), F = pcFx(c);
   let ac, speedPen = 0, stealthDis = false, untrained = false;
   if (body) {
     ac = val(body); parts.push(`${body.i.n} ${ac}`);
     if (!T.has(armorKind(body.a))) { untrained = true; warn.push(`not trained in ${armorKind(body.a)} armor: disadvantage on STR and DEX checks, saves and attacks, and no spellcasting`); }
-    const req = +((body.a.st.find(([k]) => k === "Strength") || [])[1] || 0);
+    const req = armorerArcaneArmorActive(c,body.i.id) ? 0 : +((body.a.st.find(([k]) => k === "Strength") || [])[1] || 0);
     if (req && (+c.scores.str || 0) < req && !(edOf(c)==="2014"&&c.race==="Dwarf")) { speedPen = 10; warn.push(`STR ${c.scores.str} is below ${body.a.n}'s ${req}: speed −10 ft`); }
     if ((body.a.st.find(([k]) => k === "Stealth") || [])[1] === "Disadvantage") stealthDis = !(ed==="2014"&&armorKind(body.a)==="medium"&&featTaken(c,"Medium Armor Master"));
     if (hasStyle(c, "Defense")) { ac += 1; parts.push("Defense +1"); }
@@ -413,7 +420,7 @@ function pcAC(c) {
     ac = F.form.ac; parts.length = 0; parts.push(`${F.form.name} ${F.form.ac}${F.form.acNote ? ` (${F.form.acNote})` : ""}`); warn.length = 0; untrained = false; speedPen = 0; stealthDis = false;
     if (fx.shieldOfFaith) { ac += 2; parts.push("Shield of Faith +2"); } if (fx.shield) { ac += 5; parts.push("Shield spell +5"); } if (fx.haste) { ac += 2; parts.push("Haste +2"); }
   }
-  return { ac, src: parts.join(" + "), warn: [...new Set(warn)], speedPen, stealthDis, untrained, bodyKind: body ? armorKind(body.a) : "", shieldOn: !!shield };
+  return { ac, src: parts.join(" + "), warn: [...new Set(warn)], speedPen, stealthDis, untrained, bodyKind: body ? armorKind(body.a) : "", bodyId: F.form ? "" : body?.i?.id || "", shieldOn: !!shield };
 }
 /* ---- movement speed: species base, class and subclass features, feats, armor and spells ---- */
 const featTaken = (c, n) => (c.feats || []).some(x => x.f.replace(/ \(.*$/, "") === "Feat: " + n);
@@ -448,6 +455,7 @@ function pcSpeed(c, A) {
   if (has("Fast Movement") && A.bodyKind !== "heavy") add("Fast Movement", 10);
   const roving=ed==="2024"&&clsLv(c,"Ranger")>=6;
   if(roving&&A.bodyKind!=="heavy")add("Roving",10);
+  if(armorerArcaneArmorActive(c,A.bodyId,"Infiltrator"))add("Infiltrator Arcane Armor",5);
   if (+c.hbSpeed) add("homebrew", +c.hbSpeed);
   if (featTaken(c, "Mobile")) add("Mobile", 10);
   if (featTaken(c, "Speedy")) add("Speedy", 10);
@@ -520,6 +528,7 @@ function rcSpeedLine(c) {
 function pcACApply(c) {
   if (!c.kitMoved) return;
   const A = pcAC(c);
+  armorerArcaneArmorCleanup(c,A.bodyId);
   if (c.acManual === undefined) { // characters saved before this: their AC counts as hand-set only if it matches none of the generated values
     const gen = [A.ac, c.acAuto, CLASS_DATA[c.cls] ? CLASS_DATA[c.cls].ac(c.mods)[0] : null, c.cls === "Sorcerer" ? 13 + c.mods.dex : null, (subBonusOf(c).ac || [])[0]];
     c.acManual = c.ac !== "" && c.ac !== undefined && !gen.includes(+c.ac);
@@ -576,6 +585,24 @@ function unarmedStyleDie(c,attacks){
 function greatWeaponStyleEligible(c,a){
   return hasStyle(c,"Great Weapon Fighting")&&!!a.iid&&a.melee&&a.twoH&&!a.poleStrike&&!a.extraAttack;
 }
+function armorerModelAttack(c){
+ if(!c.armorerArcaneArmor)return null;
+ const id=pcAC(c).bodyId, model=choiceOf(c,"Armor Model")[0];
+ if(!armorerArcaneArmorActive(c,id,model))return null;
+ const level=expansionSubclassLevel(c,"Artificer","Armorer"),revised=edOf(c)==="2024",improved=revised&&level>=9?1:0,perfected=revised&&level>=15;
+ const stats=model==="Guardian"
+    ? [revised?"Thunder Pulse":"Thunder Gauntlets",perfected?"1d10":"1d8","thunder","str",true,
+       (revised?"":"Requires an empty gauntlet. ")+"Target has Disadvantage on attacks against others until your next turn starts."]
+    :model==="Infiltrator"
+    ? ["Lightning Launcher",perfected?"2d6":"1d6","lightning","dex",false,"90/300 ft. Add 1d6 Lightning to one launcher hit on each of your turns."]
+    :model==="Dreadnaught"&&revised
+    ? ["Force Demolisher",perfected?"2d6":"1d10","force","str",true,"Reach. On a hit, optionally move a target at least one size smaller up to 10 feet closer or farther."]
+    :null;
+ if(!stats)return null;
+ const [name,die,type,physical,melee,altNote]=stats;
+ const ab=c.mods.int>=c.mods[physical]?"int":physical,mod=c.mods[ab]+improved;
+ return {name,iid:id,hit:mod+c.prof,die,mod,type,prof:true,melee,ab,altNote};
+}
 function pcAttacks(c) {
   const ed = edOf(c), out = [], SB = subBonusOf(c), m = c.mods, F = pcFx(c);
   if (F.form) {
@@ -587,6 +614,7 @@ function pcAttacks(c) {
     return out;
   }
   (c.inv || []).filter(i => i.eq && (+i.qty || 0) > 0).forEach(i => { const w = eqWeaponOf(i, ed), a = w && eqAttack(c, i, w); if (a) out.push(a); });
+  const modelAttack=armorerModelAttack(c);if(modelAttack)out.push(modelAttack);
   const propulsion=artificerInfusionEquipped(c,"Arcane Propulsion Armor");
   if(propulsion){
     const ab=battleSmithLevel(c)>=3&&choiceOf(c,"Battle Ready Ability")[0]==="Intelligence"?"int":"str";
@@ -624,6 +652,8 @@ function pcAttacks(c) {
     out.push({ name: "Psychic Blade (bonus action)", hit: bm + c.prof, die: "1d4", mod: bm, type: "psychic", prof: true, melee: true, ab });
   }
   F.attacks.forEach(a => out.push({ prof: true, ...a }));
+  const stature=armorerGiantStature(c);
+  if(stature)for(const a of out.filter(a=>a.melee))a.altNote=[a.altNote,"Giant Stature: +"+stature.reach+" feet reach"].filter(Boolean).join(" ");
   out.forEach(a => { a.tags = []; a.extra = a.itemDamage ? [a.itemDamage] : []; a.dmgB = 0; if (+c.atkBonus && (a.iid || a.unarmed)) { a.hit += +c.atkBonus; a.tags.push(`homebrew ${sgn(+c.atkBonus)}`); } });
   out.forEach(a=>{if(a.weaponDisadvantage)a.tags.push(`disadvantage (${a.weaponDisadvantage})`);});
   out.forEach(a=>{if(a.mastery)a.tags.push("Mastery: "+a.mastery+(classFeatureLevel(c,"Fighter")>=9?" (Tactical Master: Push, Sap or Slow may replace)":""));});

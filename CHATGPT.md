@@ -1,18 +1,23 @@
 # Dungeon Master Forge — ChatGPT development instructions
 
-**Owner decision: November 28, 2026.** This file is the operating guide for ChatGPT and ChatGPT Work sessions on this repository. Read it before implementing changes, then inspect the current PR and relevant code. Use CLAUDE.md for architecture and feature references only where helpful; its Claude-specific review-agent requirements do not apply to ChatGPT. Preserve CLAUDE.md and .claude/ configuration unchanged unless the owner explicitly asks otherwise.
+**Current owner decision: December 4, 2026.** This file is the operating guide for ChatGPT and ChatGPT Work sessions on this repository. Read it before implementing changes, then inspect the current PR and relevant code. Use CLAUDE.md for architecture and feature references only where helpful; its Claude-specific review-agent requirements do not apply to ChatGPT. Preserve CLAUDE.md and .claude/ configuration unchanged unless the owner explicitly asks otherwise.
 
 ## Repository and workflow
 
 - Repository: Zombielord0/DungeonMasterForge. Existing frontend is HTML/CSS and modular JavaScript, built with esbuild; backend is Netlify Functions and PostgreSQL. Extend the existing application rather than changing frameworks.
-- Work on the latest open development PR. At this checkpoint it is PR #30, branch feature/lair-boss-encounters, targeting main. Refresh the head and diff before editing. Do not create another PR while this one is active.
+- Work on your assigned existing PR. PR #33 owns class/subclass and Artificer work, PR #35 owns items, and PR #32 remains a stale-base handoff pending coordination. Claude retains Gestalt. Confirm your exact base/head and shared-file ownership before editing. Never open a PR solely to verify work.
 - Never push to main, merge, or deploy to production without explicit owner approval in the current chat. Preview builds consume Netlify credits; push coherent batches rather than every small edit. Test in the preview or local isolated data, not production.
 - Preserve concurrent changes, user data, homebrew, permissions, encounter behavior, offline support, and saved-character compatibility. Never force-push.
 - Add a unique player-facing NEWS entry in src/app/18-news.js when shipping user-visible behavior changes. Owner uses Windows; provide PowerShell-compatible commands.
 
-## Serial cumulative regression gate (owner decision: November 30, 2026)
+## Scoped publication and exact-head release gates (owner decision: December 4, 2026)
 
-Before any push to the active PR that triggers the cumulative Checks workflow, inspect all recent PR Checks runs, not only the current head. If any run is queued, pending, waiting or in progress, do not update the branch, rerun jobs or dispatch another cumulative check. Continue isolated review, targeted local tests or prepare an unpublished candidate; publish one coherent corrective batch only once the previous run has completed. Recheck the branch and workflow state immediately before a non-forced push. Treat unavailable status as a blocker. Never cancel an active run to make room for a new one. Coordinate this gate across all development sessions and regression automation. A failed completed run allows a corrective batch; passing results are still required for certification. GitHub workflow concurrency must not cancel in-progress checks.
+The [owner-approved development strategy v2](https://github.com/Zombielord0/DungeonMasterForge/issues/34#issuecomment-7422996970) supersedes the November 30 repository-wide single-flight restriction. See `CHATGPT-DEVELOPMENT.md` for RG-01 and RG-02.
+
+- Prepare continuously in an isolated worktree: review sources, implement, run focused positive and negative checks, then batch related changes. Keep a published batch frozen while checks run.
+- Before publishing, verify the expected head, writer lease, all cumulative runs for that branch (including earlier commits), shared dependencies, and capacity. Independent existing PRs may validate together only when isolation is established. Shared or ambiguous work is serialized. Use a non-force update; do not cancel or bypass checks.
+- Budget at most two concurrent GitHub runner jobs for the repo and at most three Netlify builds, or fewer if the verified limit is lower. A full two-shard run takes both GitHub slots. Treat unknown capacity or gate evidence as a hold.
+- Full cumulative exact-head GitHub checks and a matching preview are still required for app-changing batches. Main and production require exact candidate acceptance and explicit owner approval; a 90% workstream score only permits review.
 
 ## ChatGPT quality gates
 

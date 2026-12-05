@@ -297,7 +297,28 @@ spFiltersSync();
     if(bookCast){const ed=edOf(c),catalogKey=bookCast.dataset.wizardBookCast,s=spellByCatalogKey(ed,catalogKey);if(s&&wizardBookContains(c,s))castDialog(c,ed,s.n,{catalogKey});return;}
     const wr=e.target.closest("[data-wizard-book-remove]");if(wr){if(wizardBookRemove(c,wr.dataset.wizardBookRemove)){syncGrantedSpells(c);pcPersist();renderRosterMain();}else toast("Remove this spell from prepared and class-feature choices first.");return;}
     const cr = e.target.closest("[data-choicerm]");
-    if (cr) { const [k, ...id] = cr.dataset.choicerm.split("|"); if(k==="Fey Gift Cantrip")return; if(k==="Feat: Weapon Master"&&edOf(c)==="2024"&&weaponMasterSelected(c)){toast("Change Weapon Master mastery after a Long Rest in Abilities.");return;} c.choices = { ...(c.choices || {}) }; c.choices[k] = choiceOf(c, k).filter(x => x !== id.join("|")); if(k.startsWith("Repeat feat:")&&k.endsWith(":list"))for(const part of ["ability","can","one"])delete c.choices[k.slice(0,-4)+part]; if(k==="Replicate Magic Item")artificerForgetPlan(c,id.join("|")); syncGrantedSpells(c); pcRecompute(c); pcPersist(); renderRosterMain(); return; }
+    if (cr) {
+      const [k, ...parts] = cr.dataset.choicerm.split("|"), id=parts.join("|");
+      if(k==="Fey Gift Cantrip")return;
+      if(k==="Feat: Weapon Master"&&edOf(c)==="2024"&&weaponMasterSelected(c)){toast("Change Weapon Master mastery after a Long Rest in Abilities.");return;}
+      if(k==="Replicate Magic Item"){
+        if(!choiceOf(c,k).includes(id))return;
+        const replicas=()=>artificerReplicas(c).filter(i=>i.ref===id);
+        const affected=replicas();
+        if(affected.length){
+          if(!(await confirmBox("Remove this magic item plan?", affected.map(i=>i.n).join(", ")+" will vanish from your inventory. Keep the plan to keep its replicas.", "Remove plan")))return;
+          const current=replicas();
+          if(rosterCur()!==c||!choiceOf(c,k).includes(id)||current.length!==affected.length||affected.some(i=>!current.includes(i))){
+            toast("The sheet changed. Check the plan before removing it.");return;
+          }
+        }
+      }
+      c.choices = { ...(c.choices || {}) };
+      c.choices[k] = choiceOf(c, k).filter(x => x !== id);
+      if(k.startsWith("Repeat feat:")&&k.endsWith(":list"))for(const part of ["ability","can","one"])delete c.choices[k.slice(0,-4)+part];
+      if(k==="Replicate Magic Item")artificerForgetPlan(c,id);
+      syncGrantedSpells(c); pcRecompute(c); pcPersist(); renderRosterMain(); return;
+    }
     const mr = e.target.closest("[data-mirm]");
     if (mr) { const k = "Feat: Magic Initiate"; c.choices = { ...(c.choices || {}) }; c.choices[k] = choiceOf(c, k).filter(x => x !== mr.dataset.mirm); syncGrantedSpells(c); pcRecompute(c); pcPersist(); renderRosterMain(); return; }
     const cb = e.target.closest("[data-spell]");
@@ -393,7 +414,25 @@ spFiltersSync();
       if(msg&&typeof msg==="object"){if(msg.aoe)actAoeDialog(c,msg);else if(msg.amount)actResultDialog(c,msg);else toast(msg.msg);}else if(msg)toast(msg);return;
     }
     const ab = e.target.closest("[data-act]");
-    if (ab) { const msg = actRun(c, ab.dataset.act, (($(`[data-actsel="${CSS.escape(ab.dataset.act)}"]`, main) || {}).value) || null); pcRecompute(c); pcPersist(); renderRosterMain(); if (msg && typeof msg === "object") { if (msg.aoe) actAoeDialog(c, msg); else if (msg.amount) actResultDialog(c, msg); else toast(msg.msg); } else if (msg) toast(msg); return; }
+    if(ab){
+      const action=ab.dataset.act, select=()=>$(`[data-actsel="${CSS.escape(action)}"]`,main)?.value||null, choice=select();
+      if(action==="Replicate Magic Item"||action==="Apply Infusion"){
+        const targets=artificerReplacementTargets(c,action,choice);
+        if(targets?.length){
+          const labels=targets.map(x=>x.label).join(", "),legacy=action==="Apply Infusion";
+          const message=legacy?"These items will lose their current infusion: "+labels+". The original objects stay in your inventory.":"These replicas will vanish from your inventory: "+labels+".";
+          if(!(await confirmBox(legacy?"Replace an active infusion?":"Replace an active replica?",message,legacy?"Apply infusion":"Create replica")))return;
+          const current=rosterCur()===c&&select()===choice?artificerReplacementTargets(c,action,choice):null;
+          if(!current||current.length!==targets.length||current.some((x,i)=>x.item!==targets[i].item||x.origin!==targets[i].origin||x.label!==targets[i].label)){
+            toast("The sheet changed. Review the replacement before continuing.");return;
+          }
+        }
+      }
+      const msg=actRun(c,action,choice);pcRecompute(c);pcPersist();renderRosterMain();
+      if(msg&&typeof msg==="object"){if(msg.aoe)actAoeDialog(c,msg);else if(msg.amount)actResultDialog(c,msg);else toast(msg.msg);}
+      else if(msg)toast(msg);
+      return;
+    }
     const u = e.target.closest("[data-use]");
     if (u) { const r = pcResources(c).find(x => x.key === u.dataset.use); if (r) { resSet(c, r.key, resLeft(c, r) - +u.dataset.d); const f = $(`[data-use="${r.key}"][data-d="${u.dataset.d}"]`, main); if (f && !f.disabled) f.focus(); } return; }
     if (e.target.closest("[data-spdauto]")) { c.speedManual = false; pcACApply(c); pcPersist(); renderRosterMain(); toast(`Speed ${c.speed} ft`); return; }
@@ -417,6 +456,12 @@ spFiltersSync();
     if(t.hasAttribute("data-subclass-print")){
       if(setSubclassPrinting(c,t.dataset.subclassPrint,t.value)){pcPersist();renderRosterMain();}
       return;
+    }
+    if(t.dataset.artilleristCannonHp){
+      const message=artilleristSetCannonHP(c,t.dataset.artilleristCannonHp,t.valueAsNumber);
+      if(message)pcPersist();
+      toast(message||"Enter a whole HP value within this cannon's range.");
+      renderRosterMain();return;
     }
     if(t.dataset.companionHp){companionSetHP(c,t.dataset.companionHp,t.value);pcRecompute(c);pcPersist();renderRosterMain();return;}
     if(t.hasAttribute("data-companion-variant")){
@@ -482,7 +527,7 @@ spFiltersSync();
     if (t.dataset.rf) {
       const k = t.dataset.rf, v = t.value;
       if (k.startsWith("hd.")) { c.hookDetail = c.hookDetail || { story: "", questions: [], use: "" }; const f = k.slice(3); c.hookDetail[f] = f === "questions" ? v.split("\n").map(x => x.trim()).filter(Boolean) : v; }
-      else if (["hp", "hpCur", "hpTemp", "ac", "speed", "xp"].includes(k)) { c[k] = v === "" ? "" : +v; if(k==="hpTemp"&&!+v)endSymbioticEntity(c); if (k === "ac") { c.acManual = v !== "" && +v !== c.acAuto; const l = $("#rcACLine"); if (l) l.innerHTML = rcACLine(c); } if (k === "speed") { c.speedManual = v !== "" && +v !== c.speedAuto; const l = $("#rcSpeedLine"); if (l) l.innerHTML = rcSpeedLine(c); } }
+      else if (["hp", "hpCur", "hpTemp", "ac", "speed", "xp"].includes(k)) { if(k==="hpTemp"&&(!+v||+v>+c.hpTemp))delete c.armorerFieldSuit; c[k] = v === "" ? "" : +v; if(k==="hpTemp"&&!+v)endSymbioticEntity(c); if (k === "ac") { c.acManual = v !== "" && +v !== c.acAuto; const l = $("#rcACLine"); if (l) l.innerHTML = rcACLine(c); } if (k === "speed") { c.speedManual = v !== "" && +v !== c.speedAuto; const l = $("#rcSpeedLine"); if (l) l.innerHTML = rcSpeedLine(c); } }
       else c[k] = v;
       const vital = $(`[data-quick-vital="${CSS.escape(k)}"]`, main);
       if (vital) vital.textContent = c[k] || 0;
@@ -593,7 +638,14 @@ spFiltersSync();
       (again && !again.disabled ? again : document.querySelector(`#rosterMain [data-rmove][data-iid="${CSS.escape(it.id)}"]:not([disabled])`))?.focus({ preventScroll: true });
       return;
     }
-    const dl = t.closest("[data-rdel]"); if (dl) { if(gearIntegratedItem(c,dl.dataset.rdel)){toast("Remove the integrated weapon from your arm first.");return;} c.inv = c.inv.filter(i => i.id !== dl.dataset.rdel); renderRosterMain(); pcPersist(); return; }
+    const dl = t.closest("[data-rdel]");
+    if(dl){
+      const item=c.inv.find(i=>i.id===dl.dataset.rdel);
+      if(!item)return;
+      if(gearIntegratedItem(c,item.id)){toast("Remove the integrated weapon from your arm first.");return;}
+      artificerRemove(c,item);
+      renderRosterMain();pcPersist();return;
+    }
     const sb = t.closest("[data-spells]"); if (sb) { const [cl, mx, ca] = sb.dataset.spells.split("|"); SP.target = c.id; openSpellsFor(cl, +mx, ca === "1"); return; }
     const pb = t.closest("[data-prep]"); if (pb) { const s = spFind(pb.dataset.prep), on = togglePrep(c, s, pb.dataset.prep.split("-")[0]); pb.textContent = on ? "✓ Prepared" : "+ Prepare"; pb.classList.toggle("primary", !on); pcChanged(c); return; }
     const ub = t.closest("[data-unprep]"); if (ub) { const [ed, ...rest] = ub.dataset.unprep.split("|"), n = rest.join("|"); if(ub.dataset.preparedKey)removePreparedEntry(c,ub.dataset.preparedKey);else c.prepared=c.prepared.filter(x=>x.src||x.ed!==ed||x.n!==n); pcChanged(c); renderPrepList(c, "rc"); }

@@ -42,10 +42,26 @@ const REVISED_ARTIFICER_SPELLS = new Set([
   "freedom of movement", "private sanctum", "resilient sphere", "secret chest", "stone shape", "stoneskin", "summon construct", "animate objects", "arcane hand",
   "creation", "greater restoration", "wall of stone"
 ]);
+// These exact legacy printings are searchable class references, not prepare/cast records.
+const ARTIFICER_REFERENCE_PRINTINGS = new Map([
+  ["booming blade", "tce"], ["green-flame blade", "tce"], ["lightning lure", "tce"], ["sword burst", "tce"],
+  ["tasha's caustic brew", "tce"], ["intellect fortress", "tce"], ["summon construct", "tce"],
+  ["frostbite", "xge"], ["thunderclap", "xge"], ["catapult", "xge"], ["catnap", "xge"],
+  ["thorn whip", "phb-2014"], ["elemental weapon", "phb-2014"], ["create bonfire", "xge"],
+  ["magic stone", "xge"], ["snare", "xge"], ["pyrotechnics", "xge"], ["skywrite", "xge"],
+  ["flame arrows", "xge"], ["tiny servant", "xge"], ["elemental bane", "xge"],
+  ["skill empowerment", "xge"], ["transmute rock", "xge"],
+]);
 function spPrep(s, ed, i) {
   s.id = ed + "-" + i;
   const artificerSpells = ed === "2014" ? ARTIFICER_SPELLS : REVISED_ARTIFICER_SPELLS;
-  if (!s.hb && !s.referenceOnly && artificerSpells.has(s.n.toLowerCase().replaceAll("’", "'")) && !s.c.includes("Artificer")) {
+  const name = s.n.toLowerCase().replaceAll("’", "'");
+  const source = ARTIFICER_REFERENCE_PRINTINGS.get(name);
+  // Tag exact legacy references without turning them into preparation choices or tagging other printings.
+  const eligible = source && spellRulesIncomplete(s)
+    ? ed === "2014" && s.src === source && s.ed === "2014"
+    : !s.referenceOnly && artificerSpells.has(name);
+  if (!s.hb && eligible && !s.c.includes("Artificer")) {
     s.c.push("Artificer");
   }
   s.tc = spTimeCat(s.t);

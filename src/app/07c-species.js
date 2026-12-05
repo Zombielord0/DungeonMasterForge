@@ -98,7 +98,7 @@ const BOOK_LINEAGES_2014 = {
   ],
   Gnome: [
     ["Deep Gnome", "scag", { dex: 1 }, "Your darkvision reaches 120 ft. Stone Camouflage grants advantage on Dexterity (Stealth) checks to hide in rocky terrain. You know Undercommon alongside Common and Gnomish.", { languages: ["Undercommon"] }],
-    ["Mark of Scribing", "erlw", { cha: 1 }, "Add 1d4 to History checks and calligrapher’s supplies checks. Know Message and cast Comprehend Languages once per long rest. At character level 3, add one Magic Mouth cast per long rest. Intelligence governs the innate spells. Spells of the Mark adds options to each Spellcasting or Pact Magic class list."]
+    ["Mark of Scribing", "erlw", { cha: 1 }, "Add 1d4 to History checks and calligrapher’s supplies checks. Know Message and cast Comprehend Languages once per short or long rest. At character level 3, add one Magic Mouth cast per long rest. Intelligence governs the innate spells. Spells of the Mark adds options to each Spellcasting or Pact Magic class list."]
   ],
   Halfling: [
     ["Ghostwise Halfling", "scag", { wis: 1 }, "Silent Speech lets you speak telepathically to one creature within 30 ft at a time. The creature understands your message if you share a language."],
@@ -199,7 +199,7 @@ function legacyMarkVariant(ability,d,extra={}){
   return {src:"erlw",asiOverride:{[ability]:2},plus1Override:0,extraSkillsOverride:0,markPlus1:ability,traitsOverride:[],languagePicks:1,d,...extra};
 }
 Object.assign(PC_RACES["2014"].Human.subs,{
-  "Mark of Handling":legacyMarkVariant("wis","Add 1d4 to Animal Handling and Nature checks with their normal abilities. Cast Animal Friendship and Speak with Animals using Wisdom, each once per long rest without materials. From level 3 the two spells can also affect monstrosities with Intelligence 3 or less; confirm eligible targets. Expand your class spell lists.",{traits:["Mark of Handling"]}),
+  "Mark of Handling":legacyMarkVariant("wis","Add 1d4 to Animal Handling and Nature checks with their normal abilities. Cast Animal Friendship and Speak with Animals using Wisdom, each once per short or long rest without materials. From level 3 the two spells can also affect monstrosities with Intelligence 3 or less; confirm eligible targets. Expand your class spell lists.",{traits:["Mark of Handling"]}),
   "Mark of Making":legacyMarkVariant("int","Add 1d4 to Intelligence (Arcana) and checks using artisan's tools. Choose one artisan's tool proficiency. Learn Mending; cast Magic Weapon with Intelligence once per long rest, lasting 1 hour without concentration for that cast. Expand your class spell lists.",{traits:["Mark of Making"]}),
   "Mark of Passage":legacyMarkVariant("dex","Walking speed is 35 ft. Add 1d4 to Dexterity (Acrobatics) and checks operating or maintaining land vehicles. Cast Misty Step using Dexterity once per long rest. Expand your class spell lists.",{speed:35,traits:["Mark of Passage"]})
 });
@@ -426,6 +426,7 @@ function baseSpeciesSize(ed,race,choice){
   return allowed.includes(choice)?choice:allowed[0];
 }
 function characterSpeciesSize(c){
+  const stature=armorerGiantStature(c);if(stature?.size)return stature.size;
   if(revisedEberronSpecies(c,"changeling")&&["Small","Medium"].includes(c.efotaShape))return c.efotaShape;
   return speciesFormActive(c,"Large Form")?"Large":baseSpeciesSize(edOf(c),c.race,c.speciesSize);
 }

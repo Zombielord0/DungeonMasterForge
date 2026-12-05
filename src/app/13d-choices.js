@@ -45,6 +45,34 @@ const INVOCATIONS = [
 const METAMAGIC = [["careful", "Careful Spell"], ["distant", "Distant Spell"], ["empowered", "Empowered Spell"], ["extended", "Extended Spell"], ["heightened", "Heightened Spell"], ["quickened", "Quickened Spell"], ["seeking", "Seeking Spell", "2024"], ["subtle", "Subtle Spell"], ["transmuted", "Transmuted Spell", "2024"], ["twinned", "Twinned Spell"]];
 const DRAGONS = ["Black", "Blue", "Brass", "Bronze", "Copper", "Gold", "Green", "Red", "Silver", "White"];
 const ARTISAN = ["Alchemist's supplies", "Brewer's supplies", "Calligrapher's supplies", "Carpenter's tools", "Cartographer's tools", "Cobbler's tools", "Cook's utensils", "Glassblower's tools", "Jeweler's tools", "Leatherworker's tools", "Mason's tools", "Painter's supplies", "Potter's tools", "Smith's tools", "Tinker's tools", "Weaver's tools", "Woodcarver's tools"];
+const ARTIFICER_SPECIALIST_TOOLS=Object.freeze({
+ tce:{Alchemist:["Alchemist's supplies"],Armorer:["Smith's tools"],Artillerist:["Woodcarver's tools"],"Battle Smith":["Smith's tools"]},
+ efota:{Alchemist:["Alchemist's supplies","Herbalism kit"],Armorer:["Smith's tools"],Artillerist:["Woodcarver's tools"],
+   "Battle Smith":["Smith's tools"],Cartographer:["Calligrapher's supplies","Cartographer's tools"]}
+});
+const artificerSpecialistToolKey=(src,name)=>"Artificer specialist tools · "+src+" · "+name;
+const ARTIFICER_TOOL_CHOICE_KEYS=Object.entries(ARTIFICER_SPECIALIST_TOOLS).flatMap(([src,list])=>Object.keys(list).map(name=>artificerSpecialistToolKey(src,name)));
+function artificerSpecialistToolOwner(c){
+ if(CharacterProgression.isGestalt(c)||clsLv(c,"Artificer")<3)return null;
+ const ed=edOf(c),name=c.cls==="Artificer"?c.subclass:(c.multi||[]).find(x=>x.cls==="Artificer")?.subclass;
+ if(!name)return null;
+ const printing=subclassEntry(ed,"Artificer",name,false,characterSubclassPrinting(c,"Artificer"));
+ const list=Object.hasOwn(ARTIFICER_SPECIALIST_TOOLS,printing?.src)?ARTIFICER_SPECIALIST_TOOLS[printing.src]:null;
+ if(!list||!Object.hasOwn(list,name))return null;
+ return {key:artificerSpecialistToolKey(printing.src,name),fixed:list[name],name};
+}
+function artificerKnownToolNames(c,base){
+ return new Set([...base,c.toolsChosen].filter(Boolean).flatMap(v=>String(v).split(/[,;\n]+/))
+   .map(v=>featTrainingName(v.replace(/\s*\([^)]*\)\s*$/,"").replace(/^\s*tool:/i,""))));
+}
+function artificerSpecialistTools(c,base,owner=artificerSpecialistToolOwner(c)){
+ if(!owner)return null;
+ const {key,fixed,name}=owner,trained=artificerKnownToolNames(c,base);
+ const grants=fixed.filter(t=>!trained.has(featTrainingName(t))),n=fixed.length-grants.length;
+ const available=ARTISAN.filter(t=>!fixed.includes(t)&&!trained.has(featTrainingName(t)));
+ const selected=[...new Set(choiceOf(c,key))].filter(t=>available.includes(t)).slice(0,n);
+ return {key,grants,selected,n,available,name};
+}
 // The allowed Crafter training choices are the tool sets in its fast-crafting table.
 const CRAFTER_FAST_TABLE = {
   "Carpenter's tools":["Ladder","Torch"],
@@ -475,6 +503,10 @@ for(const cls of MASTERY_CLASSES)CHOICES[masteryKey(cls)]={label:cls+" weapon ma
 /* Gestalt §4.4: one set of mastery choices, the greater of the two classes' counts (never their sum) */
 CHOICES["Weapon Mastery: Gestalt"]={label:"Weapon mastery (the greater count of your classes)",n:c=>CharacterProgression.isGestalt(c)?gbMasteryCount(c):0,
   opts:c=>{const out=new Map();for(const cls of MASTERY_CLASSES)for(const o of masteryOptions(c,cls))if(!out.has(o[0]))out.set(o[0],o);return [...out.values()];}};
+for(const key of ARTIFICER_TOOL_CHOICE_KEYS){
+ const current=c=>{const owner=artificerSpecialistToolOwner(c);return owner?.key===key?artificerSpecialistTools(c,profInfo(c,true).tools,owner):null;};
+ CHOICES[key]={label:"Replacement Artisan’s Tools proficiency",n:c=>current(c)?.n||0,opts:c=>opt3(current(c)?.available||[])};
+}
 const additionalFeatureChoices = {
   "Expanded Spell List (Animal Lords)": ["Animal Lord Affinity"],
   "Bonus Proficiencies":["Lore Bonus Proficiencies","Order Bonus Proficiency"],
@@ -581,6 +613,7 @@ function choiceHTML(c, k) {
   const O = S.opts(c), have = [...new Set(choiceOf(c, k))].filter(id => O.some(o => o[0] === id)), left = n - have.length, kk = esc(k);
   const invalid=choiceOf(c,k).filter(id=>!O.some(o=>o[0]===id));
   return `<div class="choice"><span class="lbl" style="margin:0">${esc(S.label)} <span class="muted">${S.optional?have.length+" recorded (optional)":have.length+"/"+n}</span></span>
+    ${k==="Replicate Magic Item"?'<p class="hint">During play, gaining an Artificer level lets you replace one known plan. A replica made from a replaced plan vanishes.</p>':""}
     ${invalid.map(id=>`<span class="tag">Unavailable: ${esc(id)} <button type="button" class="icon-btn" data-choicerm="${kk}|${esc(id)}" aria-label="Remove unavailable ${esc(id)}">✕</button></span>`).join("")}
     ${have.map(id => { const o = O.find(x => x[0] === id); return `<span class="tag gold" title="${esc(o[2])}">${esc(o[1])}<button type="button" class="icon-btn" data-choicerm="${kk}|${esc(id)}" aria-label="Remove ${esc(o[1])}">✕</button></span>`; }).join("")}
     ${left > 0 ? `<select data-choice="${kk}" aria-label="Choose ${esc(S.label)}"><option value="">${have.length ? "Add another…" : "Choose…"}</option>${O.filter(o => !have.includes(o[0])).map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join("")}</select>` : ""}
@@ -1217,7 +1250,7 @@ function rcAbilitiesHTML(c) {
     const ref = a.res && !r && R[a.res] ? ` <span class="muted" style="font-size:13px">uses ${esc(R[a.res].name.toLowerCase())}</span>` : "";
     return `<div class="abl${(c.active || {})[a.name] && actSpec(a) && actSpec(a).kind === "toggle" ? " on" : ""}" data-orow="abilities" data-okey="${esc(key)}"><div class="abl-h">${orderBtns("abilities", key, at, OA.length)}<b>${esc(a.name)}</b><span class="tag">${esc(a.when)}</span>${a.src ? `<span class="muted" style="font-size:13px">${esc(a.src)}</span>` : ""}${ref}<span class="sp"></span>${r ? `<span class="muted" style="font-size:13px">${esc(r.name)}</span>${resCtr(c, r)}` : ""}${actControls(c, a, R)}</div><div class="ft-desc">${esc(a.text)}</div></div>`;
   });
-  return rcActiveHTML(c) + rcCompanionsHTML(c) + fungalSheetHTML(c) + (rows.length ? rows.join("") : `<p class="muted">No active class abilities at this level yet.</p>`);
+  return rcActiveHTML(c) + rcCompanionsHTML(c) + artilleristCannonSheetHTML(c) + fungalSheetHTML(c) + (rows.length ? rows.join("") : `<p class="muted">No active class abilities at this level yet.</p>`);
 }
 function rcSlotsHTML(c) {
   const R = pcResources(c).filter(r => r.key === "pact" || r.key.startsWith("slot"));
@@ -1231,11 +1264,14 @@ function pcRest(c, kind) {
   if(c.death?.dead)companionOnOwnerDeath(c);
   delete c.dragonPresencePending; delete c.dragonFuryPending;
   delete c.shamanTotem; // its one-minute duration cannot survive either rest
+  if(c.active)delete c.active[ARMORER_GIANT_STATURE];
   delete c.runeKnightEffects;
   if(kind==="long"||c.rthwEerieToken?.viewing)delete c.rthwEerieToken;
   delete c.ravenQueenBlessing;
   if(kind==="long")delete c.runeKnightInscriptions;
   const back = [];
+  if(kind==="long"&&c.artilleristCannons){delete c.artilleristCannons;back.push("Eldritch Cannons expired");}
+  if(kind==="long"&&c.alchemistVials){delete c.alchemistVials;back.push("Experimental Elixirs expired");}
   if(kind==="short"||kind==="long"){
     delete c.inspiringRestReady;
     if(edOf(c)==="2024"&&featTaken(c,"Inspiring Leader")&&!c.death?.dead){c.inspiringRestReady=true;back.push("Bolstering Performance available");}
@@ -1260,7 +1296,7 @@ function pcRest(c, kind) {
     else if (r.recharge === "short1") nu = u - 1;
     if (nu !== u) { c.used[r.key] = nu; back.push(r.name); }
   });
-  if (kind === "long") { const z = +c.hpCur === 0; if(!darakhulHungerBlocked(c)){c.hpCur = c.hp; pcHealed(c, z); c.death = { s: 0, f: 0 };} c.hpTemp = ""; if (c.conc) { delete c.conc; delete c.concCheck; c.fxEnded = true; } if (exhOf(c)&&!darakhulHungerBlocked(c)) { c.exh = exhOf(c) - 1; back.push("Exhaustion level"); } if (c.fx && Object.values(c.fx).some(Boolean)) { c.fx = {}; c.fxEnded = true; } }
+  if (kind === "long") { const z = +c.hpCur === 0; if(!darakhulHungerBlocked(c)){c.hpCur = c.hp; pcHealed(c, z); c.death = { s: 0, f: 0 };} c.hpTemp = ""; delete c.armorerFieldSuit; if (c.conc) { delete c.conc; delete c.concCheck; c.fxEnded = true; } if (exhOf(c)&&!darakhulHungerBlocked(c)) { c.exh = exhOf(c) - 1; back.push("Exhaustion level"); } if (c.fx && Object.values(c.fx).some(Boolean)) { c.fx = {}; c.fxEnded = true; } }
   if(kind==="short"&&exhOf(c)>0&&exhOf(c)<6&&!c.death?.dead&&!darakhulHungerBlocked(c)){
     if(edOf(c)==="2024"&&classFeatureLevel(c,"Ranger")>=10){c.exh=exhOf(c)-1;back.push("one Exhaustion level removed (Ranger)");}
     if(exhOf(c)>0&&tomeSpeciesTrait(c,"darakhul","Undead Resilience")&&c.tomeHunger?.fed){c.exh=exhOf(c)-1;back.push("one Exhaustion level removed (Undead Resilience)");}

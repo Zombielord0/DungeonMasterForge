@@ -68,6 +68,7 @@ function rollState(c, kind, ab, o = {}) {
     ["frightened", "poisoned"].forEach(k => { if (on(k)) S.dis.push(k); });
     if (ed === "2014" && n >= 1) S.dis.push("exhaustion");
     if (o.skill === "Stealth" && c.acStealthDis) S.dis.push("armor (Stealth)");
+    if(kind==="check"&&ab==="dex"&&o.skill==="Stealth"&&c.armorerArcaneArmor&&armorerArcaneArmorActive(c,pcAC(c).bodyId,"Infiltrator"))S.adv.push("Infiltrator Arcane Armor");
     if (ab === "str" && isActive(c, "Rage")) S.adv.push("Rage");
   }
   if(ed==="2014"&&kind==="check"&&o.bgContext==="wickedAwareness"&&legacyBackgroundIs(c,"tdcs_recovered-cultist"))S.adv.push("Wicked Awareness");
@@ -112,6 +113,7 @@ function rollState(c, kind, ab, o = {}) {
   if(kind==="check"||kind==="save"){
     if(kind==="check"&&ab==="str"&&speciesFormActive(c,"Large Form"))S.adv.push("Large Form");
     if(ab==="str"&&runeKnightEffect(c,"might"))S.adv.push("Giant’s Might");
+    if(ab==="str"&&armorerGiantStature(c)?.perfected)S.adv.push("Dreadnaught Giant Stature");
     if((ab==="str"||ab==="con")&&runeKnightEffect(c,"Frost"))S.pen+=2;
     if(kind==="save"&&o.poisoned&&runeKnightWorn(c,"Hill"))S.adv.push("Hill Rune");
     if(kind==="check"&&o.skill){
@@ -194,11 +196,12 @@ function rollD20(c, label, bonus, kind, ab, o = {}) {
   }
   if(wowLineage(c,"troll")==="Zandalari Troll"&&raw===1)c.wowZandalariPending=true;
   const lorwynMove=kind==="init"?lorwynInitiativeMovement(c,mode):0;
-  const ordinary=keep+bonus+S.pen+markBonus+biteBonus;
+  const atlasBonus=kind==="init"&&cartographerAtlasActive(c)?.carrying?rollDice("1d4").total:0;
+  const ordinary=keep+bonus+S.pen+markBonus+biteBonus+atlasBonus;
   const indomitable=classFeatureLevel(c,"Barbarian")>=18&&ab==="str"&&(kind==="check"||edOf(c)==="2024"&&kind==="save");
   const total=indomitable?Math.max(ordinary,+c.scores.str||0):ordinary, crit = raw >= (o.crit || 20), fumble = raw === 1;
-  const why = [...S.adv.map(x => "adv: " + x), ...S.dis.map(x => "dis: " + x), ...(lucky!=null?[`${curiosity?"Charmed Curiosity":"Halfling Luck"}: rerolled 1 to ${lucky}`]:[]), ...(keep!==raw?[`${starFloor?"Starry Form (Dragon)":"Reliable Talent"}: ${raw} treated as ${keep}`]:[]),...(markBonus?[mark.feature+": +"+markBonus+" (1d"+markSides+")"]:[]),...(biteBonus?["Vampiric Bite: +"+biteBonus]:[]),...(total!==ordinary?["Indomitable Might: total raised to Strength score"]:[])].join(", ");
-  rollLog(c, { label, d: dice, keep, bonus: bonus + S.pen + markBonus + biteBonus, total, mode, crit: kind === "attack" && crit, fumble: kind === "attack" && fumble, nat20: keep === 20, note: [why,lorwynMove?"Unpredictable Movement: immediately move up to "+lorwynMove+" ft":""].filter(Boolean).join(", ") });
+  const why = [...S.adv.map(x => "adv: " + x), ...S.dis.map(x => "dis: " + x), ...(lucky!=null?[`${curiosity?"Charmed Curiosity":"Halfling Luck"}: rerolled 1 to ${lucky}`]:[]), ...(keep!==raw?[`${starFloor?"Starry Form (Dragon)":"Reliable Talent"}: ${raw} treated as ${keep}`]:[]),...(markBonus?[mark.feature+": +"+markBonus+" (1d"+markSides+")"]:[]),...(biteBonus?["Vampiric Bite: +"+biteBonus]:[]),...(atlasBonus?["Adventurer’s Atlas: +"+atlasBonus+" (1d4)"]:[]),...(total!==ordinary?["Indomitable Might: total raised to Strength score"]:[])].join(", ");
+  rollLog(c, { label, d: dice, keep, bonus: bonus + S.pen + markBonus + biteBonus + atlasBonus, total, mode, crit: kind === "attack" && crit, fumble: kind === "attack" && fumble, nat20: keep === 20, note: [why,lorwynMove?"Unpredictable Movement: immediately move up to "+lorwynMove+" ft":""].filter(Boolean).join(", ") });
   toast(`${label}: ${total}${dice.length > 1 ? ` (${dice.join(" / ")}${mode === "adv" ? ", advantage" : ", disadvantage"})` : ` (d20 ${keep})`}${kind === "attack" && crit ? " — critical hit!" : kind === "attack" && fumble ? " — miss" : ""}`);
   if(lorwynMove)toast("Unpredictable Movement: immediately move up to "+lorwynMove+" ft.");
   return { total, keep, crit, fumble, mode, luckSpent, ...(lorwynMove?{lorwynMove}:{}) };

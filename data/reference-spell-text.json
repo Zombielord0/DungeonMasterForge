@@ -9,8 +9,9 @@
    "d": "Choose a nonmagical flame that fits within a 5-foot cube. You can enlarge or shrink it, change its color or brightness, extinguish it, or cause simple shapes to appear in its flames. You can also make the flame spread to an adjacent space, provided suitable fuel is present; the spell cannot create fuel or directly harm creatures.\n\nDamage: No direct damage. This spell's effects are control, utility, summoning, or defense rather than a damage roll."
   },
   "Create Bonfire": {
-   "d": "You create a bonfire on the ground at a point you can see. Creatures in its space when it appears, or that enter the space for the first time on a turn or end their turn there, must make a Dexterity save or take fire damage. The fire occupies its space and can ignite flammable objects that are not being worn or carried.\n\nDamage: 1d8 fire when a creature is in the bonfire's space when it appears, enters it for the first time on a turn, or ends its turn there (Dexterity save for half). Cantrip scaling: 2d8 at character level 5, 3d8 at 11, 4d8 at 17.",
-   "dt": "Fire"
+   "d": "Concentrate on a bonfire in a 5-foot cube on visible ground. A creature makes a Dexterity save when the fire appears in its space, when it first enters that space on a turn, and when it ends its turn there. A failed save deals 1d8 fire damage; a success takes none. Unworn, uncarried flammable objects in the cube ignite.",
+   "dt": "Fire",
+   "h": "Fire damage becomes 2d8 at character level 5, 3d8 at 11, and 4d8 at 17."
   },
   "Encode Thoughts": {
    "d": "You pull a memory, idea, or message from your mind and turn it into a visible strand of energy. A creature can carry the strand or use an action to receive the thought it contains; the strand fades after the spell ends.\n\nDamage: No direct damage. This spell's effects are control, utility, summoning, or defense rather than a damage roll."
@@ -379,7 +380,8 @@
   },
   "Catnap|xge": {
    "d": "Up to three willing creatures of your choice that you can see within range fall unconscious for the spell's duration (10 minutes). The spell ends early for a creature that takes damage or that someone uses an action to shake or slap awake. A creature that sleeps for the full 10 minutes gains the benefits of a short rest. A creature can't be affected by this spell again until it finishes a long rest.\n\nDamage: No direct damage. This spell's effects are control, utility, summoning, or defense rather than a damage roll.",
-   "h": "One more creature for each slot level above 3rd."
+   "h": "One more creature for each slot level above 3rd.",
+   "m": "A pinch of sand"
   },
   "Charm Monster|xge": {
    "d": "You try to charm a creature you can see within range. It makes a Wisdom saving throw, with advantage if you or your companions are fighting it. On a failure it is charmed by you until the spell ends (1 hour) or until you or your companions do anything harmful to it, and it regards you as a friendly acquaintance. When the spell ends, the creature knows it was charmed by you.\n\nDamage: No direct damage. This spell's effects are control, utility, summoning, or defense rather than a damage roll.",
@@ -399,7 +401,8 @@
   },
   "Elemental Weapon|phb-2014": {
    "d": "You touch a nonmagical weapon and choose acid, cold, fire, lightning or thunder. Until the spell ends, the weapon is magical, gains a +1 bonus to attack rolls, and deals an extra 1d4 damage of the chosen type when it hits.\n\nDamage: +1d4 of the chosen type on each hit with the weapon.",
-   "h": "With a 5th or 6th level slot, +2 to attack rolls and an extra 2d4. With a 7th level slot or higher, +3 and an extra 3d4."
+   "h": "With a 5th or 6th level slot, +2 to attack rolls and an extra 2d4. With a 7th level slot or higher, +3 and an extra 3d4.",
+   "manualEffects": true
   },
   "Enervation|xge": {
    "d": "A tendril of dark energy lashes at a creature you can see within range, which makes a Dexterity saving throw. If it fails, the tendril stays latched on: on each of your later turns you can use your action to deal the damage again automatically. The spell ends if you use your action for anything else, the target moves out of range, or it gets total cover from you. Whenever the spell deals damage, you regain hit points equal to half the necrotic damage dealt.\n\nDamage: On a failed save, 4d8 necrotic, and 4d8 again each time you use your action to continue. On a success, 2d8 necrotic and the spell ends.",
@@ -457,7 +460,8 @@
   },
   "Summon Construct|tce": {
    "d": "You call a construct spirit, which appears in an unoccupied space you can see within range in your choice of form (clay, metal or stone). It uses the book's Construct Spirit stat block, adjusted for the slot level. It is friendly to you and your companions, shares your initiative count and takes its turn right after yours, and obeys your spoken commands (no action needed). If you give no command, it takes the Dodge action and moves to stay out of danger. It vanishes at 0 hit points or when the spell ends.\n\nStat block: AC 13 + the spell's level, hit points 40, plus 15 for each slot level above 4th (the first printing says above 3rd). Its number of attacks per Multiattack is half the slot level, rounded down. The material component costs 400 gp.\n\nDamage: No direct damage. This spell's effects are control, utility, summoning, or defense rather than a damage roll.",
-   "h": "The spirit's AC, hit points, attack bonus and damage all scale with the slot level, as shown in its stat block."
+   "h": "The spirit's AC, hit points, attack bonus and damage all scale with the slot level, as shown in its stat block.",
+   "m": "An ornate stone-and-metal lockbox worth at least 400 gp"
   },
   "Summon Elemental|tce": {
    "d": "You call an elemental spirit, which appears in an unoccupied space you can see within range in your choice of form (air, earth, fire or water). It uses the book's Elemental Spirit stat block, adjusted for the slot level. It is friendly to you and your companions, shares your initiative count and takes its turn right after yours, and obeys your spoken commands (no action needed). If you give no command, it takes the Dodge action and moves to stay out of danger. It vanishes at 0 hit points or when the spell ends.\n\nStat block: AC 11 + the spell's level, hit points 50, plus 10 for each slot level above 4th. Its number of attacks per Multiattack is half the slot level, rounded down. The material component costs 400 gp.\n\nDamage: No direct damage. This spell's effects are control, utility, summoning, or defense rather than a damage roll.",
@@ -484,7 +488,9 @@
   },
   "Thorn Whip|phb-2014": {
    "d": "You lash out with a thorny, vine-like whip at a creature within range. Make a melee spell attack. On a hit, if the creature is Large or smaller, you pull it up to 10 feet closer to you.\n\nDamage: 1d6 piercing on a hit. It becomes 2d6 at character level 5, 3d6 at 11 and 4d6 at 17.",
-   "dt": "Piercing"
+   "dt": "Piercing",
+   "m": "A thorny plant stem",
+   "manualEffects": true
   },
   "Toll the Dead|xge": {
    "d": "You point at a creature you can see within range, and the sound of a mournful bell surrounds it. The target makes a Wisdom saving throw or takes damage.\n\nDamage: 1d8 necrotic on a failed save, or 1d12 if the target is already missing any of its hit points. The dice increase by one at character levels 5, 11 and 17 (2d8 or 2d12 at 5th, and so on).",
@@ -509,9 +515,10 @@
    "dt": "Radiant"
   },
   "Catapult|xge": {
-   "d": "Choose an unattended object weighing 1 to 5 pounds that you can see within range. It flies in a straight line up to 90 feet in a direction you choose, then falls. If it hits a creature, that creature makes a Dexterity saving throw; the object stops when it strikes something.\n\nDamage: 3d8 bludgeoning on a failed save, and the object takes the same damage.",
+   "d": "Pick a 1–5 lb object within 60 feet that is not worn or carried. It travels in a straight line up to 90 feet, then drops. A solid surface stops it; a creature in its path stops it only on a failed Dexterity save. On impact, both the object and what it hits take 3d8 bludgeoning damage.",
    "h": "The object can weigh 5 pounds more and the damage rises by 1d8 for each slot level above 1st.",
-   "dt": "Bludgeoning"
+   "dt": "Bludgeoning",
+   "manualEffects": true
   },
   "Frostbite|xge": {
    "d": "Numbing frost forms on a creature you can see within range, which makes a Constitution saving throw. On a failure it takes damage and has disadvantage on the next weapon attack roll it makes before the end of its next turn.\n\nDamage: 1d6 cold on a failed save. It becomes 2d6 at character level 5, 3d6 at 11 and 4d6 at 17.",
@@ -524,17 +531,34 @@
    "d": "You create a burst of thunderous sound that can be heard 100 feet away. Each creature other than you within 5 feet of you makes a Constitution saving throw or takes damage.\n\nDamage: 1d6 thunder on a failed save. It becomes 2d6 at character level 5, 3d6 at 11 and 4d6 at 17.",
    "dt": "Thunder"
   },
+  "Tasha's Caustic Brew|tce": {
+   "d": "Choose a direction for a line of acid 30 feet long and 5 feet wide, starting from you. Creatures in the line that fail a Dexterity save are coated for the spell's duration. A coated creature takes 2d4 acid damage at the start of each of its turns, not on the initial save. A creature can spend an action washing or scraping the acid off itself or another creature.",
+   "h": "For each slot level beyond 1st, increase the recurring acid damage by 2d4.",
+   "dt": "Acid",
+   "m": "A bit of rotten food",
+   "r": "Self (30-foot line)",
+   "manualEffects": true
+  },
+  "Intellect Fortress|tce": {
+   "d": "Choose yourself or a willing creature you can see within range. While you maintain the spell, the target has resistance to psychic damage and rolls Intelligence, Wisdom and Charisma saves with advantage.",
+   "h": "Add one target per slot level beyond 3rd. At the time of targeting, every chosen creature must be within 30 feet of every other chosen creature.",
+   "manualEffects": true
+  },
   "Booming Blade|tce": {
-   "d": "You make a melee weapon attack against a creature within 5 feet as part of the spell. On a hit, the target suffers the weapon attack's normal effects and becomes sheathed in booming energy; if it willingly moves before your next turn, the energy bursts and deals thunder damage. The spell's damage increases at higher character levels.\n\nDamage: At character level 1–4, no extra damage on the hit; if the target willingly moves before your next turn, it takes 1d8 thunder. At level 5–10, the hit adds 1d8 thunder and movement damage becomes 2d8; at 11–16, 2d8 on the hit and 3d8 on movement; at 17+, 3d8 on the hit and 4d8 on movement. The weapon's normal damage is additional.",
-   "dt": "Thunder"
+   "d": "Strike one creature within 5 feet with the melee weapon used to cast this spell. If the attack hits, apply its normal effects and mark the creature until your next turn begins. Before the mark expires, the first time the creature willingly moves at least 5 feet, it takes 1d8 thunder damage and the spell ends. Forced movement does not trigger it.\n\nAt character levels 5, 11 and 17, add 1d8, 2d8 or 3d8 thunder to a hit, respectively. The movement damage at those levels is 2d8, 3d8 or 4d8, separate from the hit.",
+   "dt": "Thunder",
+   "m": "A melee weapon worth at least 1 sp",
+   "r": "Self (5-foot radius)"
   },
   "Chaos Bolt|xge": {
    "d": "You hurl an unstable mass of chaotic energy at a creature within range. Make a ranged spell attack; on a hit, the target takes damage of two types determined by the damage dice. If both damage dice show the same number, the bolt can leap to another target, potentially continuing if the dice match again.\n\nDamage: Ranged spell attack; on a hit, 2d8 + 1d6 damage. Choose one d8 to set the damage type: 1 acid, 2 cold, 3 fire, 4 force, 5 lightning, 6 poison, 7 psychic, 8 thunder. If both d8s show the same number, the bolt jumps to another creature of your choice within 30 feet; make a new attack and damage roll. A creature can be hit only once by this casting.",
    "h": "+1d6 damage per slot level above 1st, using the rolled type."
   },
   "Green-Flame Blade|tce": {
-   "d": "You make a melee weapon attack against a creature within 5 feet as part of the spell. On a hit, the target takes the attack's normal effects and green fire can leap to another creature near it, dealing fire damage. The spell's damage increases at higher character levels.\n\nDamage: The initial target takes the weapon's normal damage. A second creature of your choice within 5 feet of the first takes fire damage equal to your spellcasting ability modifier. Cantrip scaling: at level 5, the initial target also takes +1d8 fire and the second target takes +1d8 fire; at 11, those dice become 2d8; at 17, 3d8. The ability modifier is added to the secondary-target fire damage.",
-   "dt": "Fire"
+   "d": "Use the spell's melee weapon to attack one creature no more than 5 feet away. On a hit, resolve the attack as usual. You may then choose a different creature you can see within 5 feet of the first; that second creature takes fire damage equal to your spellcasting ability modifier.\n\nAt character levels 5, 11 and 17, add 1d8, 2d8 or 3d8 fire damage to the hit. Add the same number of dice to the fire damage dealt to the optional second creature, in addition to your spellcasting ability modifier.",
+   "dt": "Fire",
+   "m": "A melee weapon worth at least 1 sp",
+   "r": "Self (5-foot radius)"
   },
   "Gust|tce": {
    "d": "You create a brief blast of wind capable of pushing a creature, moving an unattended object, or producing a harmless sensory effect. A targeted creature must succeed on a Strength save to resist being pushed; the spell's other effects are limited to objects of manageable size.\n\nDamage: No direct damage. This spell's effects are control, utility, summoning, or defense rather than a damage roll."
@@ -543,18 +567,68 @@
    "d": "You create a brief blast of wind capable of pushing a creature, moving an unattended object, or producing a harmless sensory effect. A targeted creature must succeed on a Strength save to resist being pushed; the spell's other effects are limited to objects of manageable size.\n\nDamage: No direct damage. This spell's effects are control, utility, summoning, or defense rather than a damage roll."
   },
   "Lightning Lure|tce": {
-   "d": "You create a lash of lightning that strikes one creature you can see within range. The target must succeed on a Strength save or be pulled up to 10 feet toward you; if it ends within 5 feet of you, it takes lightning damage. The damage increases at higher character levels.\n\nDamage: 1d8 lightning if the target fails its Strength save, is pulled toward you, and ends within 5 feet of you. Cantrip scaling: 2d8 at character level 5, 3d8 at 11, 4d8 at 17.",
-   "dt": "Lightning"
+   "d": "Pick one visible creature within 15 feet. On a failed Strength save, pull it straight toward you by up to 10 feet. If it is then within 5 feet of you, it takes 1d8 lightning damage. A successful save prevents the pull and the damage.\n\nThe damage rises to 2d8 at character level 5, 3d8 at level 11 and 4d8 at level 17.",
+   "dt": "Lightning",
+   "r": "Self (15-foot radius)"
   },
   "Sword Burst|tce": {
-   "d": "You create a momentary circle of spectral blades around yourself. Each other creature within 5 feet must make a Dexterity save or take force damage. The damage increases at higher character levels.\n\nDamage: 1d6 force to each other creature within 5 feet that fails its Dexterity save. Cantrip scaling: 2d6 at character level 5, 3d6 at 11, 4d6 at 17.",
-   "dt": "Force"
+   "d": "Each creature other than you within 5 feet makes a Dexterity saving throw. A creature takes 1d6 force damage only if it fails. Increase this to 2d6 at character level 5, 3d6 at level 11 and 4d6 at level 17.",
+   "dt": "Force",
+   "r": "Self (5-foot radius)"
   },
   "Wall of Water|vgm": {
    "d": "You create a wall of water on the ground. The wall is difficult terrain and can extinguish ordinary flames. Ranged weapon attacks that pass through it have disadvantage, and fire damage is reduced for creatures or objects on the other side.\n\nDamage: No direct damage. This spell's effects are control, utility, summoning, or defense rather than a damage roll."
   },
   "Wall of Water|xge": {
    "d": "You create a wall of water on the ground. The wall is difficult terrain and can extinguish ordinary flames. Ranged weapon attacks that pass through it have disadvantage, and fire damage is reduced for creatures or objects on the other side.\n\nDamage: No direct damage. This spell's effects are control, utility, summoning, or defense rather than a damage roll."
+  },
+  "Create Bonfire|xge": {
+   "d": "Concentrate on a bonfire in a 5-foot cube on visible ground. A creature makes a Dexterity save when the fire appears in its space, when it first enters that space on a turn, and when it ends its turn there. A failed save deals 1d8 fire damage; a success takes none. Unworn, uncarried flammable objects in the cube ignite.",
+   "h": "Fire damage becomes 2d8 at character level 5, 3d8 at 11, and 4d8 at 17.",
+   "dt": "Fire",
+   "manualEffects": true
+  },
+  "Magic Stone|xge": {
+   "d": "Enchant one to three pebbles by touch. A creature can throw one up to 60 feet or use a sling to make a ranged spell attack with it. Another attacker uses your spellcasting ability modifier instead of its own. A hit deals 1d6 plus your spellcasting ability modifier in bludgeoning damage. Each attack uses up that pebble, hit or miss. Casting the spell again cancels any pebbles left over from your last casting.",
+   "dt": "Bludgeoning",
+   "manualEffects": true
+  },
+  "Snare|xge": {
+   "d": "Use the rope to mark a 5-foot-radius circle on the ground or floor. Spotting the nearly invisible trap calls for Intelligence (Investigation) against your spell save DC. A Small, Medium, or Large creature entering the circle must make a Dexterity save or hang upside down 3 feet above the ground, restrained. The target repeats the save at the end of each turn. It or someone who can reach it can spend an action on an Intelligence (Arcana) check against your spell save DC to free it. After triggering, the spell ends when it restrains no one.",
+   "m": "25 feet of rope, consumed",
+   "manualEffects": true
+  },
+  "Pyrotechnics|xge": {
+   "d": "Pick visible nonmagical fire within 60 feet that fits in a 5-foot cube. You can extinguish it and make fireworks or smoke. Fireworks force creatures within 10 feet of the fire to make a Constitution save or be blinded until the end of your next turn. Smoke spreads 20 feet from the fire, around corners, and heavily obscures that area for 1 minute unless a strong wind clears it sooner.",
+   "manualEffects": true
+  },
+  "Skywrite|xge": {
+   "d": "Write up to ten words in cloudlike letters in a visible part of the sky. The words stay in place while the spell lasts, up to an hour with concentration. Strong wind can end the spell early."
+  },
+  "Flame Arrows|xge": {
+   "d": "Touch a quiver holding arrows or bolts. On a ranged weapon hit with ammunition taken from it, add 1d6 fire damage. Each piece loses its magic after the attack, hit or miss. The spell ends once twelve pieces have been drawn, or earlier if concentration ends.",
+   "h": "Each slot level above 3rd increases the limit by two pieces of ammunition.",
+   "dt": "Fire",
+   "manualEffects": true
+  },
+  "Tiny Servant|xge": {
+   "d": "Animate a Tiny, nonmagical object that is unattached and not carried by another creature. Use a bonus action to command servants within 120 feet mentally; when commanding several together, give them the same order. You can choose their next move and action or assign a simple task that continues until finished. Uncommanded servants only defend themselves. At 0 hit points a servant reverts to its original form and excess damage carries over. Use the book's Tiny Servant stat block for combat.",
+   "h": "Animate two additional objects for each slot level above 3rd.",
+   "manualEffects": true
+  },
+  "Elemental Bane|xge": {
+   "d": "Choose acid, cold, fire, lightning, or thunder and a visible creature within 90 feet. On a failed Constitution save, it loses resistance to that type. The first time it takes that damage on any turn, not just its own turn, it takes an additional 2d6 of that type. Casting the spell itself deals no damage.",
+   "h": "Each slot level above 4th adds one target. At casting, the targets must be within 30 feet of each other.",
+   "manualEffects": true
+  },
+  "Skill Empowerment|xge": {
+   "d": "Touch a willing creature and pick a skill it already has proficiency in. It doubles its proficiency bonus on checks using that skill while you concentrate, up to an hour. You cannot choose a skill that already has an effect doubling the bonus.",
+   "manualEffects": true
+  },
+  "Transmute Rock|xge": {
+   "d": "Pick visible stone or mud within 120 feet that fits in a 40-foot cube. Rock to mud: nonmagical rock becomes an equal volume of mud; crossing it costs 4 feet of movement per foot. Creatures on the ground when it changes, entering for the first time on a turn, or ending their turns there make Strength saves. A failure restrains until the creature spends an action pulling free. Falling ceiling mud deals 4d8 bludgeoning to creatures below it on a failed Dexterity save, or half on success. Mud to rock: nonmagical mud or quicksand up to 10 feet deep hardens; a Dexterity save moves creatures safely to the surface on success and leaves them restrained in stone on failure. The target or a creature within reach can spend an action to try a DC 20 Strength check to break the stone, or can damage it. It has AC 15, 25 hit points, and immunity to poison and psychic damage. The terrain change lasts until dispelled.",
+   "m": "Clay and water",
+   "manualEffects": true
   }
  }
 }

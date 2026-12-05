@@ -1,20 +1,22 @@
 # DungeonMasterForge — ChatGPT development handoff
 
-Last reviewed: 2026-11-30. Repository: Zombielord0/DungeonMasterForge. Development target: PR #30, `feature/lair-boss-encounters` → `main`.
+Strategy reviewed: 2026-12-04. Repository: Zombielord0/DungeonMasterForge. Historical phase records below retain their original PRs and dates.
 
 This is the shared, cross-phase progress and coordination file. Read it alongside `CHATGPT.md` (operating instructions) and the relevant phase plan/checklist before beginning work. Keep `CLAUDE.md` and `.claude/` unchanged. Live GitHub evidence supersedes historical counts and SHA references below.
 
-## Mandatory single-flight cumulative regression gate — owner directive
+## Development strategy v2 — scoped publication and exact-head release
 
-**One cumulative regression at a time across all phase chats, Work sessions, and regression automation.** Never push a new cumulative test run until the previous one is finished.
+Authority: [owner decision, GitHub issue #34](https://github.com/Zombielord0/DungeonMasterForge/issues/34#issuecomment-7422996970). This replaces the November 30 repository-wide single-flight rule only; historical results and release requirements stand.
 
-1. At the start of a task, verify the active PR, its head branch and exact SHA. Inspect ALL cumulative/Checks workflow runs on that PR branch, including earlier SHAs and attempts, not only the latest commit. Page through the run listing or use exhaustive status-filtered queries. Do not assume that an empty current-SHA result means idle.
-2. Any nonterminal status (including queued, requested, waiting, pending, in_progress, or unknown) blocks branch updates, pushes, workflow dispatches and reruns. Unknown/unavailable/incomplete status also blocks publication. Do not cancel an active run to make room for another. Read-only investigation, local targeted tests, and unpublished patch preparation may continue.
-3. When every relevant run is terminal, inspect the latest result and actual failure logs. A failed completed run permits a coherent corrective batch. A cancelled/skipped run is not a pass. An unvalidated newly published SHA with no run yet is awaiting validation, not an idle gate.
-4. Coordinate with other phase sessions and the regression autofix automation. Consolidate related changes and update this handoff in the same safe batch; do not create documentation-only pushes during validation. Preserve other sessions' edits, existing test assertions, permissions, edition/source identities, and saved data.
-5. Immediately before publication, recheck ALL branch regression runs and the expected PR head. If a run started, head moved, or state cannot be established, stop; reconcile against the new head and repeat the gate. Publish one non-force fast-forward batch only when safe.
-6. After publication, verify the actual new head and matching run identity. Stop further publication/dispatch for this batch; allow validation to finish. Do not rerun or cancel a passing, active, or unchanged run blindly. Record the exact SHA, run URL, and status. Only a complete successful cumulative run for the current head plus appropriate source/runtime evidence permits certification.
-7. This is a shared operating requirement, not an atomic repository lock. Independent writers must obey it. Do not alter workflow concurrency, branch protection, production, or merge behavior without explicit owner authorization. If another session violates the gate, report it and preserve its changes; do not force-push or cancel its regression.
+**Ownership:** one writer per assigned existing branch and one owner per shared dependency. PR #33 owns classes, subclasses and Artificer; PR #35 owns items; PR #32 is a stale-base handoff pending coordination. Claude retains Gestalt. Use isolated worktrees pinned to recorded SHAs. Prepare the next batch while a frozen batch validates; prefer focused positive and negative tests, build and unit checks during implementation. Combine related changes without filler.
+
+**RG-01, publication:** immediately before a non-force update, confirm the exact PR/base/head, approved writer and coordinator lease, all recent and earlier cumulative runs on that branch terminal (paginate), and capacity. Pending, missing, unknown or failed validation blocks normal publication on that same branch. A terminal failure may be addressed by its owning corrective batch. Review changed files and dependencies of other active publications; serialize shared code, migrations, schema, workflows, common build assets and ambiguous overlap. Independent existing PRs may run together only when isolated and within capacity. Never bypass tests, cancel a run to clear the queue, force-push or create a verification-only PR.
+
+**Capacity:** at most two concurrent GitHub runner jobs repo-wide, including both shards of a cumulative run, and at most three Netlify builds subject to verified account capacity. A two-shard run consumes both GitHub slots. One coordinator manages publication leases; the lease is an operating convention, not a lock. If capacity or overlap cannot be verified, hold the affected publication and continue independent preparation.
+
+**RG-02, acceptance:** app-changing batches need exact-head full cumulative checks and a matching ready Netlify preview; do not label focused tests cumulative. A skipped preview for a no-app-change batch requires a verified diff and last matching app-artifact evidence; it is not an exact-head preview. Integrated release requires all relevant branches and the exact candidate to pass cumulative checks, preview, source and runtime acceptance. Critical security, integrity, licensing and unresolved regression gates are not waivable. Reaching 90% means eligible for review, not cleared for release. No main merge or production deployment without explicit owner approval.
+
+**Two-runner trial:** retain the same full test inventory with disjoint balanced shards, fail-closed aggregation, retries, and the existing required check. Keep the single-runner fallback until measured; compare wall time, combined runner time, pass counts and retries. Preserve the 100 fixed roadmap gates and reconcile meaningful batches in issue #34 and the existing dashboard; don't credit activity as completion.
 
 ## Shared development record format
 

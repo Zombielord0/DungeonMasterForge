@@ -415,7 +415,7 @@ Audit base-class rows that still fall back to short, generic text; prioritize Cl
 ## Tome of Heroes: partial publisher errata pass (legacy printing)
 
 - Compared the six supported subclasses below with Kobold Press's [Tome of Heroes errata](https://koboldpress.com/errata/#tome-of-heroes), updated May 29, 2025. Updated only seven affected feature descriptions in original wording: College of Tactics (p. 64), Wind Domain (pp. 72–73), Pugilist (p. 88), Oath of the Hearth (p. 106), Wasteland Strider (p. 116), and Hunter in Darkness (p. 142). Preserve other effects, original levels and source IDs; app compatibility with both editions does not create a new revised printing.
-- The 76 supported rows remain outside the full source-review numerator. The pinned provider's populated text is not exact-printing verification, and the publisher preview does not supply the full feature pages. Animal Lords' earth-affinity 5th-level spell differs from the current catalog: the errata specifies Tree Stride rather than Hold Monster (p. 139). Do not silently change applied spell grants in this text-only pass; reconcile the character behavior and displayed table together in a separate runtime change.
+- The 76 supported rows remain outside the full source-review numerator. The pinned provider's populated text is not exact-printing verification, and the publisher preview does not supply the full feature pages. The p. 139 Earth-affinity erratum is handled in a separate follow-on below.
 
 ## Exact-source partial recovery: Warrior of the Mystic Arts and Reanimator
 
@@ -434,3 +434,31 @@ Audit base-class rows that still fall back to short, generic text; prioritize Cl
 - The publisher’s [licensed sample, legal page](https://d1vzi28wh99zvq.cloudfront.net/pdf_previews/402102-sample.pdf#page=2) identifies subclass rules as Open Game Content under OGL 1.0a with specific exceptions. The 76 currently supported subclass titles do not match the named reserved options. This is not an exhaustive Product Identity audit. The open-books credits now name the displayed open-licensed subclass rules separately; the existing licence and copyright notices remain.
 - The Hunt Domain overview used a protected setting name. Its opening now describes the same theme without naming the setting. No printed mechanics, feature levels, IDs, grants, or runtime logic changed. Neither the license check nor this wording repair promotes a subclass first-text review.
 - Do not use a third-party site’s license badge to override the publisher’s exclusions, or treat mirrors that credit the same upstream as independent rules evidence.
+
+### Legacy Artificer spell details and search (December 4)
+- The 2014 Tasha Artificer list has 95 names. The emitted catalog already maps all 95 to the class list; 72 have a playable record and 23 still have reference-only records. This pass does not promote those records or change the counts.
+- In the 2014 spell browser's Artificer filter, expose seven exact Tasha printings: Booming Blade, Green-Flame Blade, Lightning Lure, Sword Burst, Tasha's Caustic Brew, Intellect Fortress and Summon Construct. Keep earlier Sword Coast printings outside this source-bound subset. Preparation, casting and revised spell records do not change.
+- Checked the user's copy of Tasha's Cauldron of Everything, printed pp. 106–107, 111 and 115. Update the original-wording references for the blade cantrips, line and radius, material cost, Caustic Brew start-of-turn damage and removal action, and Intellect Fortress target restrictions. Show Summon Construct's priced component without changing its existing printing/errata note or automating the companion.
+
+## Revised Artificer replica replacement
+
+- The revised *Eberron: Forge of the Artificer*, Artificer class, Replicate Magic Item section, replaces the oldest active replica when a creation exceeds the active limit. Inventory display order is not creation order. Transmute Magic Item transforms an existing replica: this implementation retains its order and the existing death expiry.
+- New and migrated saves store replica order without rearranging inventory. Older saves lack historical creation data, so the first load seeds order from their saved inventory display. The active limit and replica eligibility did not change.
+- Character-reference regression covers reorder plus save/load, older saves, transmutation, duplicate rejection, preservation of ordinary gear, and clearing the expired item's Spell-Storing Item state. This does not certify proximity, tool possession, attunement, container contents, or item effects.
+
+### Removing a revised magic item plan
+
+The revised Artificer can exchange one known plan when advancing in Artificer, and a replica from the old plan disappears. The sheet explains that limit and asks before a manual edit would delete active replicas, naming the affected inventory objects. Confirming removes only replicas from that plan and clears a stored spell linked to a vanished item; cancelling keeps the records intact. Unused plans can still be edited as sheet corrections. This is not automatic level-up enforcement: future advancement must distinguish Artificer levels from other class levels and preserve imports and authorized corrections.
+
+### Animal Lords Earth-affinity erratum
+Kobold Press's [Tome of Heroes errata](https://koboldpress.com/errata/#tome-of-heroes), p. 139, corrects the Earth column's fifth-level option to Tree Stride. Apply this overlay before deriving the options so the reference and chooser use the same table. Hold Monster stays in the ordinary Warlock list; Tree Stride is an option, not automatically prepared. The stable provider input and identifiers remain unchanged. This single erratum does not complete a full subclass source pass.
+
+## Supplemental community references for two revised subclasses
+
+Alex chose to proceed using the two community screenshots he supplied. The Mystic Arts reference shows all 18 Monk-level rows of prepared and slot counts, labeled as community-sourced and not used for character calculations. The Reanimator reference lists the community block’s statistics and scaling separately from the existing publisher’s fixed level-3 companion example. Neither replaces publisher-verified rules, grants spells, or implements a companion. The supplemental references do not change first-text or runtime verification counts. No screenshot images or verbatim feature prose were included.
+
+## Theros legacy community comparisons
+Alex supplied the two community entries labeled for both *Mythic Odysseys of Theros* and *Tasha’s Cauldron of Everything*. They support expanded original-wording references for the five Eloquence and eight Oath of Glory feature rows, but do not independently prove everything specific to the original printing. Keep the two Theros IDs, Tasha IDs and 2024 Paladin separate. The legacy Glory comparison retains the ten-minute Peerless Athlete and the five-foot ally aura increasing to ten at level 18; that is not the revised Paladin behavior. No spell grants, rules automation or full-printing count changes.
+
+## Tome of Heroes Barbarian paths, first rules-text pass
+Checked the original pp. 52–58 in the owner-supplied reading copy, attributed Open Game Content copies, and [publisher errata](https://koboldpress.com/errata/#tome-of-heroes). All seven paths now have original-wording mechanics. This fills four previously missing Hellfire feature rows and clarifies limited reactions, the single-Rage Roar limit, Dragon choices, and legacy grapple behavior. No saved IDs, combat automation, or spell grants changed. The original source edition stays 2014 with current compatibility; no new 2024 printing is implied. [License declaration](https://d1vzi28wh99zvq.cloudfront.net/pdf_previews/402102-sample.pdf#page=2), p. 3. Excluded setting text is not carried over. Local first-text candidate: 229/321; hosted status is unchanged until publication and checks.

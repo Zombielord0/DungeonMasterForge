@@ -5489,40 +5489,40 @@
     "book": true,
     "src": "mot",
     "page": 28,
-    "desc": "Excel at persuasion, undermine saving throws, and make Bardic Inspiration more reliable. See Mythic Odysseys of Theros, p. 28. Feature names follow the later printing where the index groups the two versions.",
+    "desc": "A legacy Bard college for oratory and unusually dependable Bardic Inspiration. Mythic Odysseys of Theros, p. 28. Community comparison: the supplied source covers Theros and Tasha’s together; their entries stay separate.",
     "features": [
       {
         "l": 3,
         "n": "Silver Tongue",
-        "d": "For Charisma (Persuasion or Deception) checks treat a natural d20 result below 10 as 10."
+        "d": "On a Charisma (Persuasion or Deception) check, you may use 10 in place of a d20 result of 9 or less."
       },
       {
         "l": 3,
         "n": "Unsettling Words",
-        "d": "Bonus Action, spend a Bardic Inspiration use and roll its die. One visible creature within 60 feet subtracts result from next saving throw before your next turn starts."
+        "d": "As a Bonus Action, spend one use of Bardic Inspiration and roll its die. Pick a creature you can see within 60 feet. It subtracts that roll from the next saving throw it makes before your next turn begins."
       },
       {
         "l": 6,
         "n": "Unfailing Inspiration",
-        "d": "A recipient who adds your Bardic Inspiration die to a check, attack or save that still fails keeps the die."
+        "d": "A creature that uses a Bardic Inspiration die from you on an ability check, attack roll, or saving throw can keep the die if the roll still fails."
       },
       {
         "l": 6,
         "n": "Universal Speech",
-        "d": "Action, choose up to Charisma modifier creatures (minimum one) within 60 feet; they understand your speech regardless of language for 1 hour. Free once per Long Rest; spend any spell slot for further use."
+        "d": "Use an action to select creatures within 60 feet, up to your Charisma modifier (at least one). They understand your speech for 1 hour regardless of the language you speak. After the first use, wait for a Long Rest or spend a spell slot to use it again."
       },
       {
         "l": 14,
         "n": "Infectious Inspiration",
-        "d": "When a creature within 60 feet succeeds after adding your Bardic Inspiration to a check, attack or save, use Reaction to give a different creature (not yourself) within 60 feet that hears you one Inspiration die without consuming usual uses. Charisma modifier uses (minimum one) per Long Rest."
+        "d": "If a creature within 60 feet succeeds on an ability check, attack roll, or saving throw after adding your Bardic Inspiration, use your Reaction to give an Inspiration die to someone else who can hear you within 60 feet (not yourself). This does not spend a normal Bardic Inspiration use. Uses equal your Charisma modifier (minimum one) per Long Rest."
       }
     ],
     "featureSourceReview": {
-      "status": "later_printing_candidate",
+      "status": "community_comparison",
       "reference": "Tashas_Cauldron_of_Everything (1).pdf; https://www.dndbeyond.com/posts/864-bard-101-college-of-eloquence",
       "primaryVerified": false,
       "runtimeVerified": false,
-      "note": "The later Tasha printing supplies detailed mechanics; Theros printing requires direct comparison."
+      "note": "Original-wording reference checked against the supplied community screenshot, which groups Theros and Tasha’s. The original printing has not been verified independently. No runtime change."
     }
   },
   {
@@ -5534,55 +5534,55 @@
     "book": true,
     "src": "mot",
     "page": 29,
-    "desc": "Use Channel Divinity to perform athletic feats or bolster allies, then gain mobility and defensive reactions. See Mythic Odysseys of Theros, p. 29. Feature names follow the later printing where the index groups the two versions.",
+    "desc": "A legacy Paladin oath that turns athletic feats into aid for allies, then adds speed and a defensive reaction. Mythic Odysseys of Theros, p. 29. Community comparison: the supplied source groups Theros with Tasha’s, not the revised 2024 oath.",
     "features": [
       {
         "l": 3,
         "n": "Channel Divinity",
-        "d": "Spend one Channel Divinity use for either Peerless Athlete or Inspiring Smite."
+        "d": "At Paladin level 3, you can spend Channel Divinity on either Peerless Athlete or Inspiring Smite."
       },
       {
         "l": 3,
         "n": "Oath Spells",
-        "d": "Always prepared at Paladin 3: Guiding Bolt, Heroism; 5: Enhance Ability, Magic Weapon; 9: Haste, Protection from Energy; 13: Compulsion, Freedom of Movement; 17: Commune, Flame Strike."
+        "d": "These spells are always prepared when you reach the corresponding Paladin level.\n• 3: Guiding Bolt, Heroism\n• 5: Enhance Ability, Magic Weapon\n• 9: Haste, Protection from Energy\n• 13: Compulsion, Freedom of Movement\n• 17: Commune, Flame Strike."
       },
       {
         "l": 3,
         "n": "Tenets of Glory",
-        "d": "Pursue heroic deeds rather than mere claims, meet challenges courageously, train your body and discipline your spirit."
+        "d": "Earn your reputation through deeds. Face hardships courageously and help allies do the same. Train your body and strengthen your self-discipline."
       },
       {
         "l": 3,
         "n": "Inspiring Smite",
-        "d": "Immediately after damaging a creature using Divine Smite, use Bonus Action and Channel Divinity to divide 2d8 + Paladin level temporary HP among chosen creatures within 30 feet, including yourself if desired."
+        "d": "Immediately after Divine Smite damages a creature, use a Bonus Action and spend Channel Divinity. Divide a pool of 2d8 + your Paladin level temporary HP among creatures you choose within 30 feet. You can include yourself."
       },
       {
         "l": 3,
         "n": "Peerless Athlete",
-        "d": "Bonus Action and Channel Divinity for 10 minutes: advantage on Athletics and Acrobatics; double carry, push, drag and lift weight; add 10 feet to long/high jumps, paying normal movement cost."
+        "d": "Use Channel Divinity as a Bonus Action. For 10 minutes, you have advantage on Strength (Athletics) and Dexterity (Acrobatics) checks and can carry, push, drag or lift twice your usual weight. Both long and high jumps gain 10 feet; that extra distance still costs movement."
       },
       {
         "l": 7,
         "n": "Aura of Alacrity",
-        "d": "Your walking speed increases by 10 feet. While not Incapacitated, allies starting turn within 5 feet gain +10 walking speed through their turn; range becomes 10 feet at Paladin 18."
+        "d": "You gain 10 feet of walking speed. If you are not Incapacitated, an ally who starts its turn within 5 feet gains 10 feet of walking speed until that turn ends. At Paladin level 18, the aura reaches 10 feet."
       },
       {
         "l": 15,
         "n": "Glorious Defense",
-        "d": "When you or visible creature within 10 feet is hit by attack, use Reaction to add CHA modifier (minimum +1) to its AC against that attack. If this causes miss, make one weapon attack against attacker as part of Reaction if within weapon range. CHA modifier uses (minimum one) per Long Rest."
+        "d": "When an attack hits you or a creature you can see within 10 feet, use your Reaction to give its target an AC bonus against that attack equal to your Charisma modifier (at least +1). If this turns the hit into a miss, you can make one weapon attack against the attacker as part of that Reaction, provided the attacker is in range. Uses equal your Charisma modifier (minimum one) per Long Rest."
       },
       {
         "l": 20,
         "n": "Living Legend",
-        "d": "Bonus Action for 1 minute: advantage on CHA checks; once on each own turn convert a missed weapon attack into hit; after failing save, Reaction rerolls it and must use new result. Once per Long Rest or expend level 5 slot to use again."
+        "d": "Activate as a Bonus Action for 1 minute. You have advantage on Charisma checks, and once on each of your turns you may turn a missed weapon attack into a hit. If you fail a saving throw, you may use your Reaction to reroll it and must use the new roll. You can activate it once per Long Rest, or spend a level 5 spell slot to use it again."
       }
     ],
     "featureSourceReview": {
-      "status": "later_printing_candidate",
+      "status": "community_comparison",
       "reference": "Tashas_Cauldron_of_Everything (1).pdf",
       "primaryVerified": false,
       "runtimeVerified": false,
-      "note": "Later printing mechanics candidate, original Theros text not found in supplied export."
+      "note": "Original-wording reference checked against the supplied community screenshot, which groups Theros and Tasha’s. The original printing has not been verified independently. No runtime change."
     }
   },
   {
@@ -9524,17 +9524,17 @@
     "ed": "2024",
     "book": true,
     "src": "hof",
-    "desc": "Channel a Moonshae tale to enhance healing, escape danger, or interfere with an enemy’s save.",
+    "desc": "Draw on moonlight to strengthen healing and help allies escape danger.",
     "features": [
       {
         "l": 3,
         "n": "Moon's Inspiration",
-        "d": "When using Bonus Action to give Bardic Inspiration, optionally teleport to visible empty space within 30 feet and become Invisible until your next turn starts, ending early on attack roll, dealing damage or casting. Once per turn when healing with spell, expend Inspiration use to add die to healing and increase recipient Speed 10 feet through its next turn."
+        "d": "Inspired Eclipse: when you use a Bonus Action to give Bardic Inspiration, you can become Invisible and teleport up to 30 feet to a visible unoccupied space. Invisibility ends at the start of your next turn or sooner if you make an attack roll, deal damage, or cast a spell. Lunar Vitality: once per turn when your spell heals a creature, spend and roll a Bardic Inspiration die and add it to the healing. The recipient gains 10 feet of Speed through the end of its next turn."
       },
       {
         "l": 3,
         "n": "Primal Lore",
-        "d": "Learn Druidic and choose one Druid cantrip as an extra Bard cantrip; may change it on gaining Bard level. Choose proficiency in Animal Handling, Insight, Medicine, Nature, Perception or Survival."
+        "d": "Learn Druidic and a Druid cantrip. It counts as a Bard spell for you without using a cantrip-known slot; you can replace it with another Druid cantrip when you gain a Bard level. Choose proficiency in Animal Handling, Insight, Medicine, Nature, Perception or Survival."
       },
       {
         "l": 6,
@@ -9549,11 +9549,11 @@
     ],
     "page": 16,
     "featureSourceReview": {
-      "status": "secondary_mechanics_candidate",
-      "reference": "https://dnd2024.wikidot.com/bard:college-of-the-moon",
-      "primaryVerified": false,
+      "status": "published_source_text_reviewed",
+      "reference": "Forgotten Realms: Heroes of Faerûn (publisher sheet source p. 17; existing book locator p. 16); exact published subclass definition in official D&D Beyond showcase https://www.dndbeyond.com/characters/155121544",
+      "primaryVerified": true,
       "runtimeVerified": false,
-      "note": "Final-release secondary reference; supplied Heroes of Faerûn Markdown lacks subclass section."
+      "note": "All subclass feature levels reviewed; this updates original-wording reference text, not grant or runtime behavior."
     }
   },
   {
@@ -9574,12 +9574,12 @@
       {
         "l": 3,
         "n": "Knowledge Domain Spells",
-        "d": "Always prepared at Cleric 3: Command, Comprehend Languages, Detect Magic, Detect Thoughts, Identify, Mind Spike; 5: Dispel Magic, Nondetection, Tongues; 7: Arcane Eye, Banishment, Confusion; 9: Legend Lore, Scrying, Synaptic Static."
+        "d": "Always prepared at Cleric 3: Command, Comprehend Languages, Detect Magic, Detect Thoughts, Identify, Mind Spike; 5: Dispel Magic, Nondetection, Tongues; 7: Arcane Eye, Banishment, Confusion; 9: Legend Lore, Scrying, Synaptic Static. The Divination choices for Mind Magic are Detect Magic, Detect Thoughts, Identify, and Mind Spike at Cleric 3; Tongues at 5; Arcane Eye at 7; Legend Lore and Scrying at 9."
       },
       {
         "l": 3,
         "n": "Mind Magic",
-        "d": "Magic action, expend Channel Divinity to cast one prepared Divination spell from Knowledge Domain list without slot or Material components."
+        "d": "As a Magic action, spend a Channel Divinity use to cast a prepared Divination spell from this domain’s table as part of that action, without a spell slot or Material components."
       },
       {
         "l": 6,
@@ -9594,11 +9594,11 @@
     ],
     "page": 18,
     "featureSourceReview": {
-      "status": "secondary_mechanics_candidate",
-      "reference": "https://dnd2024.wikidot.com/cleric:knowledge-domain",
-      "primaryVerified": false,
+      "status": "published_source_text_reviewed",
+      "reference": "Forgotten Realms: Heroes of Faerûn p. 18; exact published subclass definition in official D&D Beyond showcase https://www.dndbeyond.com/characters/154904885",
+      "primaryVerified": true,
       "runtimeVerified": false,
-      "note": "Final-release secondary reference; supplied Heroes of Faerûn Markdown lacks subclass section."
+      "note": "All subclass feature levels reviewed; this updates original-wording reference text, not grant or runtime behavior."
     }
   },
   {
@@ -9783,7 +9783,7 @@
       {
         "l": 3,
         "n": "Bloodthirst",
-        "d": "When damage makes a visible enemy Bloodied without killing it, use Reaction to teleport up to 30 feet beside it and make one melee attack against it. Intelligence modifier uses (minimum one) per Long Rest."
+        "d": "When a visible enemy within 30 feet takes damage and remains alive and Bloodied afterward, you can use your Reaction to teleport to a visible, unoccupied space within 5 feet of that enemy, then make one melee attack. Uses equal your Intelligence modifier (minimum one); all uses return on a Long Rest."
       },
       {
         "l": 3,
@@ -9793,26 +9793,26 @@
       {
         "l": 9,
         "n": "Strike Fear",
-        "d": "Terrify Cunning Strike option costs 1d6 Sneak Attack damage; WIS save or Frightened for 1 minute, repeat at each turn end. Attack benefit against frightened target requires final text verification."
+        "d": "Terrify costs 1d6 Sneak Attack damage. The target must pass a Wisdom save or become Frightened for up to 1 minute, repeating the save at the end of each of its turns to end the effect. You have Advantage on attack rolls against it while it is Frightened by Terrify."
       },
       {
         "l": 13,
         "n": "Aura of Malevolence",
-        "d": "On Bloodthirst teleport, choose creatures within 10 feet of starting or landing space; deal Intelligence modifier damage of Dread Allegiance's resistance type, ignoring Resistance."
+        "d": "When Bloodthirst teleports you, choose the starting space or the destination. Each creature you choose within 10 feet of that space takes damage equal to your Intelligence modifier, of the type resisted through Dread Allegiance. This damage ignores Resistance."
       },
       {
         "l": 17,
         "n": "Dread Incarnate",
-        "d": "Cutthroat: recover one Bloodthirst use on Short Rest. Murderous Intent: each Sneak Attack die showing 1 or 2 counts as 3."
+        "d": "Cutthroat: regain one expended Bloodthirst use on a Short Rest. Murderous Intent: when rolling Sneak Attack damage, you can treat any die showing 1 or 2 as a 3."
       }
     ],
     "page": 23,
     "featureSourceReview": {
-      "status": "secondary_mechanics_candidate",
-      "reference": "https://dnd-wiki.org/wiki/Scion_of_the_Three_(5e24); https://www.wargamer.com/dnd/scion-of-the-three-subclass",
-      "primaryVerified": false,
+      "status": "published_source_text_reviewed",
+      "reference": "Forgotten Realms: Heroes of Faerûn p. 23; exact published subclass definition in official D&D Beyond showcase https://www.dndbeyond.com/characters/155120580",
+      "primaryVerified": true,
       "runtimeVerified": false,
-      "note": "Final-version secondary descriptions, not UA. Exact Bloodthirst range and Terrify modifiers still need primary confirmation."
+      "note": "All subclass feature levels reviewed; this updates original-wording reference text, not grant or runtime behavior."
     }
   },
   {
@@ -10306,7 +10306,7 @@
       {
         "l": 3,
         "n": "Spellcasting",
-        "d": "Cantrips. Choose two Sorcerer cantrips; Blade Ward and Thunderclap are suggested. Choose one more at Monk level 10. Each time you gain a Monk level, you may swap one cantrip from this feature for another Sorcerer cantrip.\n\nPrepared spells. Start with three level 1 Sorcerer spells; Jump, Magic Missile, and Shield are suggested. Add eligible Sorcerer spells when the published progression increases your prepared-spell total. At Monk level 7, for example, you can prepare five spells in any combination of levels 1 and 2. When gaining a Monk level, you can also swap one prepared spell for a Sorcerer spell of a level for which you have slots.\n\nSlots, ability and focus. Recover your spent slots on a Long Rest. Wisdom is your spellcasting ability for these Sorcerer spells, and you may use an Arcane Focus for them. For multiclass spell slots, count one-third of your Monk levels (round down) if you have Spellcasting from multiple classes.\n\nReference limit: The original Spellcasting table supplies the full counts and slot progression and is not reproduced here."
+        "d": "Cantrips. Choose two Sorcerer cantrips; Blade Ward and Thunderclap are suggested. Choose one more at Monk level 10. Each time you gain a Monk level, you may swap one cantrip from this feature for another Sorcerer cantrip.\n\nPrepared spells. Start with three level 1 Sorcerer spells; Jump, Magic Missile, and Shield are suggested. Add eligible Sorcerer spells when the published progression increases your prepared-spell total. At Monk level 7, for example, you can prepare five spells in any combination of levels 1 and 2. When gaining a Monk level, you can also swap one prepared spell for a Sorcerer spell of a level for which you have slots.\n\nSlots, ability and focus. Recover your spent slots on a Long Rest. Wisdom is your spellcasting ability for these Sorcerer spells, and you may use an Arcane Focus for them. For multiclass spell slots, count one-third of your Monk levels (round down) if you have Spellcasting from multiple classes.\n\nCommunity reference: Mystic Arts spell progression. These values come from the community table; they are not verified against the final publisher table and do not alter the app’s spellcasting calculations. The four slot counts below are for spell levels 1–4, respectively.\nMonk 3: 3 prepared; slots 2 / 0 / 0 / 0.\nMonk 4: 4 prepared; slots 3 / 0 / 0 / 0.\nMonk 5: 4 prepared; slots 3 / 0 / 0 / 0.\nMonk 6: 4 prepared; slots 3 / 0 / 0 / 0.\nMonk 7: 5 prepared; slots 4 / 2 / 0 / 0.\nMonk 8: 6 prepared; slots 4 / 2 / 0 / 0.\nMonk 9: 6 prepared; slots 4 / 2 / 0 / 0.\nMonk 10: 7 prepared; slots 4 / 3 / 0 / 0.\nMonk 11: 8 prepared; slots 4 / 3 / 0 / 0.\nMonk 12: 8 prepared; slots 4 / 3 / 0 / 0.\nMonk 13: 9 prepared; slots 4 / 3 / 2 / 0.\nMonk 14: 10 prepared; slots 4 / 3 / 2 / 0.\nMonk 15: 10 prepared; slots 4 / 3 / 2 / 0.\nMonk 16: 11 prepared; slots 4 / 3 / 3 / 0.\nMonk 17: 11 prepared; slots 4 / 3 / 3 / 0.\nMonk 18: 11 prepared; slots 4 / 3 / 3 / 0.\nMonk 19: 12 prepared; slots 4 / 3 / 3 / 1.\nMonk 20: 13 prepared; slots 4 / 3 / 3 / 1."
       },
       {
         "l": 6,
@@ -10335,7 +10335,7 @@
       "reference": "Arcana Unleashed, chapter 1, pp. 11–12",
       "primaryVerified": false,
       "runtimeVerified": false,
-      "note": "Published feature prose and the Recovering Spell Slots table reviewed. The supplied source omits the main Spellcasting table (prepared-spell progression and slots); no substitute progression or runtime certification."
+      "note": "Published feature prose and Focus Point recovery table reviewed. Owner-supplied community table added as a separate reference. Its values have not been checked against the final publisher table and do not drive spellcasting calculations."
     }
   },
   {
@@ -11475,7 +11475,7 @@
       {
         "l": 3,
         "n": "Reanimated Companion",
-        "d": "With Tinker's Tools or other Artisan's Tools you are proficient with, take a Magic action to create a companion in an unoccupied space within 5 feet. Choose its appearance without changing its statistics. It is Friendly to you and your allies and follows your commands. It remains until you finish a Long Rest, or harmlessly collapses if you use a Magic action to dismiss it. If you die, it dies at 0 Hit Points and triggers Death Burst.\n\nYou can have only one companion at a time. To create a replacement before finishing a Long Rest, spend a spell slot; you cannot do so while your companion is still present.\n\nIn combat it acts during your turn and handles its own movement and Reaction. It Dodges unless you command a different action with your Bonus Action. If you are Incapacitated, it chooses its own actions without the Dodge limit.\n\nPublisher example: On the Ravenloft Encounters level-3 premade sheet, Crem’s companion is a Small Undead with a 30-foot Speed, Blindsight to 60 feet and resistance to Necrotic and Poison damage. It is immune to Lightning damage and to Charmed, Exhaustion and Poisoned. Lightning that would damage it instead restores that many Hit Points. When it dies, Death Burst affects creatures within 10 feet; they make a Dexterity save to avoid Necrotic damage. Its Dreadful Swipe is a melee attack with 5-foot reach that deals Necrotic damage and stops the target from making Opportunity Attacks until the start of the target’s next turn.\n\nReference limit: This level-3 example does not verify the full published stat block or the companion’s scaling statistics."
+        "d": "With Tinker's Tools or other Artisan's Tools you are proficient with, take a Magic action to create a companion in an unoccupied space within 5 feet. Choose its appearance without changing its statistics. It is Friendly to you and your allies and follows your commands. It remains until you finish a Long Rest, or harmlessly collapses if you use a Magic action to dismiss it. If you die, it dies at 0 Hit Points and triggers Death Burst.\n\nYou can have only one companion at a time. To create a replacement before finishing a Long Rest, spend a spell slot; you cannot do so while your companion is still present.\n\nIn combat it acts during your turn and handles its own movement and Reaction. It Dodges unless you command a different action with your Bonus Action. If you are Incapacitated, it chooses its own actions without the Dodge limit.\n\nPublisher example: On the Ravenloft Encounters level-3 premade sheet, Crem’s companion is a Small Undead with a 30-foot Speed, Blindsight to 60 feet and resistance to Necrotic and Poison damage. It is immune to Lightning damage and to Charmed, Exhaustion and Poisoned. Lightning that would damage it instead restores that many Hit Points. When it dies, Death Burst affects creatures within 10 feet; they make a Dexterity save to avoid Necrotic damage. Its Dreadful Swipe is a melee attack with 5-foot reach that deals Necrotic damage and stops the target from making Opportunity Attacks until the start of the target’s next turn.\n\nReference limit: This level-3 example does not verify the full published stat block or the companion’s scaling statistics.\n\nCommunity reference: General Reanimated Companion. This is the general block described by the community source, not the publisher sample above or an automated default.\n\nMedium Undead, Neutral. AC = 10 + your Intelligence modifier. HP = 5 + 5 × your Artificer level; it has one d8 Hit Die per Artificer level. Speed 30 feet. Its proficiency bonus is yours.\n\nAbility scores (STR, DEX, CON, INT, WIS, CHA): 11, 10, 16, 4, 10, 6. Its save modifiers in that order are +0, +0, +3, −3, +0, −2. Blindsight 60 feet; passive Perception 10. It understands your languages.\n\nResists Necrotic and Poison damage. Immune to Lightning damage, Charmed, Exhaustion and Poisoned. When Lightning would deal damage, it heals that amount instead.\n\nDeath Burst: On death, creatures within 10 feet make a Dexterity save against your spell save DC. A failed save takes 2d4 Necrotic damage, or half on success. The level-9 improvement changes the burst to 4d4.\n\nDreadful Swipe: Melee attack using your spell attack modifier, reach 5 feet. A hit deals 1d4 + your Intelligence modifier Necrotic damage and prevents Opportunity Attacks until the target’s next turn begins."
       },
       {
         "l": 3,
@@ -11514,7 +11514,7 @@
       "reference": "Ravenloft: The Horrors Within, chapter 1, pp. 15–17",
       "primaryVerified": false,
       "runtimeVerified": false,
-      "note": "Published subclass feature prose reviewed. The supplied source omits the Reanimated Companion stat block; this does not verify the companion’s statistics or runtime."
+      "note": "Published subclass feature prose and a fixed publisher example reviewed. Owner-supplied community block is shown separately and does not verify the general published stat block or drive companion automation."
     }
   },
   {
@@ -17601,10 +17601,10 @@
     "baseSubclass": "War Domain",
     "featureSourceReview": {
       "status": "conversion_source_attribution_gap",
-      "reference": "World of Warcraft conversion, Priest chapter",
+      "reference": "D&D: World of Warcraft, chapter 1, Paladin, Holy Specialization, War Clerics sidebar",
       "primaryVerified": false,
       "runtimeVerified": false,
-      "note": "The supplied Priest chapter lists Discipline, Life, and Shadow. War Domain is mentioned as a Cleric alternative in the Paladin chapter. This inherited app option needs source attribution review."
+      "note": "The supplied Priest chapter lists Discipline, Life, and Shadow. War Domain is mentioned as a Cleric alternative in the Paladin chapter’s War Clerics sidebar. The saved compatibility placement is unchanged."
     }
   },
   {
@@ -17756,10 +17756,10 @@
     "baseSubclass": "Path of the Berserker",
     "featureSourceReview": {
       "status": "conversion_source_attribution_gap",
-      "reference": "World of Warcraft conversion, Shaman chapter",
+      "reference": "D&D: World of Warcraft, chapter 1, Warrior, Fury Specialization, Berserker Barbarians sidebar",
       "primaryVerified": false,
       "runtimeVerified": false,
-      "note": "The supplied Shaman chapter assigns Spiritual Guardian and World Tree specializations. The Berserker recommendation appears as a Barbarian alternative in the Warrior chapter. This inherited app option needs source attribution review."
+      "note": "The supplied Shaman chapter assigns Spiritual Guardian and World Tree specializations. The Berserker recommendation appears as a Barbarian alternative in the Warrior chapter’s Berserker Barbarians sidebar. The saved compatibility placement is unchanged."
     }
   },
   {
@@ -17985,7 +17985,7 @@
     "ed": "2024",
     "book": true,
     "src": "wow",
-    "desc": "Arms and Protection use the existing 2024 Fighter Battle Master subclass. The setting adds five optional maneuvers, each costing one Superiority Die. Battle Shout (bonus action): allies within 30 feet who can hear you add the die to the next melee hit's damage before your next turn starts. Demoralizing Shout (bonus action): enemies within 30 feet who can hear you subtract the die from the damage of their next melee hit against someone other than you before your next turn ends. Heroic Leap (bonus action): jump up to your Strength score in feet; creatures within 5 feet of your landing make a Strength save, taking Bludgeoning damage equal to the die on a failure or half on a success. Mortal Strike (when you hit with an attack roll): add the die to damage and prevent the target from regaining Hit Points through the end of your next turn. Warding Maneuver (reaction while wielding a melee weapon or shield): when you or a visible creature within 5 feet is hit, add the die to that target's AC against the attack; if it still hits, the target has Resistance to that damage. These are reference rules, not new automated maneuvers.",
+    "desc": "Arms and Protection use the existing 2024 Fighter Battle Master subclass. The setting adds five optional maneuvers, each costing one Superiority Die. Battle Shout (bonus action): allies within 30 feet who can hear you add the die to the next melee hit's damage before your next turn starts. Demoralizing Shout (bonus action): enemies within 30 feet who can hear you subtract the die from the damage of their next melee hit against someone other than you before your next turn ends. Heroic Leap (bonus action): jump up to your Strength score in feet; creatures within 5 feet of your landing make a Strength save, taking Bludgeoning damage equal to the die on a failure or half on a success. Mortal Strike (when you hit with an attack roll): add the die to damage and prevent the target from regaining Hit Points through the end of your next turn. Warding Maneuver (reaction while wielding a melee weapon or shield): when you or a visible creature within 5 feet is hit by an attack roll, add the die to that target's AC against the attack; if it still hits, the target has Resistance to that damage. These are reference rules, not new automated maneuvers.",
     "features": [],
     "baseSubclass": "Battle Master",
     "featureSourceReview": {

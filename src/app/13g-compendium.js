@@ -58,6 +58,24 @@ function compendiumBookDetail(entry) {
 const compendiumText = value => value.normalize("NFKD").toLowerCase()
   .replace(/[\p{M}'’]/gu, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
+// Exact source-bound alternate index labels, not separate printings.
+function compendiumSpeciesReferenceName(src, name) {
+  if (src === "mpmm") {
+    const type = /^Genasi \((Air|Earth|Fire|Water)\)$/.exec(name)?.[1];
+    return type ? type + " Genasi" : name;
+  }
+  if (src === "vgm") {
+    const type = /^Aasimar \((Fallen|Protector|Scourge)\)$/.exec(name)?.[1];
+    return type ? type + " Aasimar" : name;
+  }
+  if(src==="scag"&&name==="Halfling (Ghostwise)")return "Ghostwise Halfling";
+  if(src==="mtf"){
+    const aliases={"Elf (Eladrin)":"Eladrin","Elf (Sea)":"Sea Elf","Elf (Shadar-kai)":"Shadar-kai","Gith (Githyanki)":"Githyanki","Gith (Githzerai)":"Githzerai"};
+    return Object.hasOwn(aliases,name)?aliases[name]:name;
+  }
+  return name;
+}
+
 function renderCompendiumPage() {
   const { rows, page, notice } = compendium;
   const start = page * COMPENDIUM_PAGE_SIZE;
@@ -185,6 +203,10 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
   if (type !== "Monster" || canBrowseMonsters) {
     for (const entry of references || []) {
       if ((entry.ed || "2014") !== ed || !wants(entry.kind) || (entry.kind === "Monster" && !canBrowseMonsters)) continue;
+      if (entry.kind === "Species") {
+        const label = compendiumSpeciesReferenceName(entry.src, entry.name);
+        if (label !== entry.name && playable.has(JSON.stringify(["Species", label.toLowerCase(), entry.src]))) continue;
+      }
       add(entry.kind, entry.name, entry.src, false,
         button => reference(entry.name, compendiumBookDetail(entry), button), entry.srdGlossary ? "Rules glossary" : "Book reference");
     }
@@ -215,7 +237,13 @@ async function compendiumSearch() {
   compendium.notice = notice;
   const queued = compendium.sessionEntry;
   compendium.sessionEntry = null;
-  const index = queued ? matches.findIndex(row => row.kind === queued.kind && row.ed === queued.ed && row.name === queued.name && row.source === queued.source) : -1;
+  const queuedSpeciesSource = queued?.kind === "Species"
+    ? ["mpmm","vgm","mtf"].find(src=>queued.source===dmBook(src).name) : null;
+  const queuedName = queuedSpeciesSource ? compendiumSpeciesReferenceName(queuedSpeciesSource,queued.name) : queued?.name;
+  const queuedIdentity = row => row.kind === queued.kind && row.ed === queued.ed && row.source === queued.source;
+  let index = queued ? matches.findIndex(row => queuedIdentity(row) && row.name === queued.name) : -1;
+  if (queued && index < 0 && queuedName !== queued.name)
+    index = matches.findIndex(row => queuedIdentity(row) && row.name === queuedName);
   if (index >= 0) compendium.page = Math.floor(index / COMPENDIUM_PAGE_SIZE);
   renderCompendiumPage();
   if (index >= 0 && location.hash === "#compendium") matches[index].open($(`[data-compendium-result="${index}"]`));

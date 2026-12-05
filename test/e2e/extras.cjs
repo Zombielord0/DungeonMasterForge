@@ -98,6 +98,48 @@ const X = { sp: data("extra-spells"), mon: data("extra-monsters"), it: data("ext
   const pool = await p.evaluate(() => { const c = pcEnsure(generateCharacter({ seed: "XW", name: "W", cls: "Wizard", level: 9, ed: "2014" })), L = pcSpellPool(c, "2014"); return { n: L.length, x: L.filter(s => s.src).length }; });
   check("spells: a wizard's spell choices include the extra books", pool.x > 100, JSON.stringify(pool));
 
+  const artSpellRefs = await p.evaluate(() => {
+    const origEdition=SP.ed, origClass=$("#spClass").value;
+    SP.ed="2014"; $("#spClass").value="Artificer";
+    const names=["Booming Blade","Green-Flame Blade","Lightning Lure","Sword Burst","Tasha's Caustic Brew","Intellect Fortress","Summon Construct"];
+    const selected=spFiltered().filter(s=>names.includes(s.n)&&s.src==="tce");
+    const char=pcEnsure(generateCharacter({seed:"ART-REF-BOUNDARY", cls:"Artificer", level:20, race:"Human", ed:"2014"}));
+    const pool=pcSpellPool(char,"2014");
+    const result={
+      wanted:names.length, listed:new Set(selected.map(s=>s.n)).size,
+      allReferences:selected.every(s=>spellRulesIncomplete(s)&&s.ed==="2014"),
+      leaked:pool.some(s=>s.src==="tce"&&names.includes(s.n)),
+      olderPrinting:spFiltered().some(s=>s.src==="scag"&&names.includes(s.n)),
+      materials:spDetail(selected.find(s=>s.n==="Booming Blade"),{edition:"2014"}).includes("1 sp"),
+      appearsRevised:SP.data["2024"].some(s=>s.src==="tce"&&names.includes(s.n)),
+    };
+    SP.ed=origEdition; $("#spClass").value=origClass; return result;
+  });
+  check("spells: exact Tasha Artificer references are searchable, edition-isolated and still not playable",
+    artSpellRefs.listed===artSpellRefs.wanted&&artSpellRefs.allReferences&&!artSpellRefs.leaked&&!artSpellRefs.olderPrinting&&artSpellRefs.materials&&!artSpellRefs.appearsRevised,
+    JSON.stringify(artSpellRefs));
+
+  const classRefBoundary = await p.evaluate(() => {
+    const origEdition=SP.ed, origClass=$("#spClass").value;
+    const wanted=new Map([["Frostbite","xge"],["Thunderclap","xge"],["Catapult","xge"],["Catnap","xge"],["Thorn Whip","phb-2014"],["Elemental Weapon","phb-2014"],["Create Bonfire","xge"],["Magic Stone","xge"],["Snare","xge"],["Pyrotechnics","xge"],["Skywrite","xge"],["Flame Arrows","xge"],["Tiny Servant","xge"],["Elemental Bane","xge"],["Skill Empowerment","xge"],["Transmute Rock","xge"]]);
+    const exact=s=>wanted.has(s.n)&&wanted.get(s.n)===s.src&&s.ed==="2014";
+    SP.ed="2014"; $("#spClass").value="Artificer";
+    const chosen=spFiltered().filter(exact);
+    const char=pcEnsure(generateCharacter({seed:"XGE-PHB-ART-REF",cls:"Artificer",level:20,race:"Human",ed:"2014"}));
+    const result={
+      listed:[...new Set(chosen.map(s=>s.n))].sort(),
+      allReferences:chosen.every(spellRulesIncomplete),
+      pickerLeaks:pcSpellPool(char,"2014").filter(exact).map(s=>s.n),
+      revisedLeaks:SP.data["2024"].filter(exact).map(s=>s.n),
+      revisedThorn:SP.data["2024"].some(s=>s.n==="Thorn Whip"&&!spellRulesIncomplete(s)),
+      catnapMaterial:chosen.some(s=>s.n==="Catnap"&&s.m==="A pinch of sand"),
+    };
+    SP.ed=origEdition; $("#spClass").value=origClass; return result;
+  });
+  check("spells: exact Xanathar and legacy PHB Artificer notes are discoverable but cannot be prepared",
+    classRefBoundary.listed.length===16&&classRefBoundary.allReferences&&!classRefBoundary.pickerLeaks.length&&!classRefBoundary.revisedLeaks.length&&classRefBoundary.revisedThorn&&classRefBoundary.catnapMaterial,
+    JSON.stringify(classRefBoundary));
+
   // ---- species, subclasses, feats and backgrounds ----
   check("Tome of Heroes Hunt Domain omits the protected setting name from the live catalog", await p.evaluate(() => { const hunt = hbBook("subclass").find(x => x.id === "book-toh_hunt-domain"); return hunt?.desc.includes("forested lands") && !/\bMidgard\b/i.test(hunt.desc); }));
   const op = await p.evaluate(X_OPT => {

@@ -153,8 +153,64 @@ function featRender() {
 }
 function featPick(name) { LV.asi.feat = name; LV.asi.featAb = ""; featClose(); lvRender("[data-lvfeatab], [data-featopen]"); }
 function featClose() { const m = $("#featModal"); if (m) m.classList.remove("open"); const f = $("#lvModal [data-featopen]"); if (f) f.focus(); }
+// An earned plan swap is staged in the advancement dialog, never in the saved sheet.
+const ADV_PLAN_KEY = "Replicate Magic Item";
+const advBlankPlan = () => ({from:"",to:"",ack:null});
+function advArtificerEligible(c,k,to){
+  return k==="Artificer" && edOf(c)==="2024" && !CharacterProgression.isGestalt(c) &&
+    +to===clsLv(c,k)+1 && +to>2 && artificerKnownPlans(c).length>0;
+}
+function advPlanChoices(c,k,to,draft){
+  if(!advArtificerEligible(c,k,to))return null;
+  const old=artificerKnownPlans(c), known=new Set(choiceOf(c,ADV_PLAN_KEY));
+  // Build a throwaway advancement shape, never a rebuilt or persisted sheet.
+  const target=c.cls===k ? {...c,level:to} : {...c,multi:(c.multi||[]).map(m=>m.cls===k?{...m,lv:to}:m)};
+  const out=artificerPlanOptions(target).filter(row=>!known.has(row[0]));
+  const active=artificerReplicas(c).filter(i=>i.ref===draft.from);
+  const signature=JSON.stringify(active.map(i=>i.id).sort());
+  return {old,out,active,signature};
+}
+function advPlanProblem(c,k,lv,draft){
+  if(!draft?.from && !draft?.to)return "";
+  const q=advPlanChoices(c,k,lv,draft);
+  if(!q || !q.old.includes(draft.from) || choiceOf(c,ADV_PLAN_KEY).filter(id=>id===draft.from).length!==1 || !q.out.some(row=>row[0]===draft.to))
+    return "choose both an eligible old and new magic item plan, or keep existing plans";
+  if(q.active.length && q.signature!==draft.ack) return "confirm which active replicas will disappear";
+  return "";
+}
+function advPlanApply(c,k,lv,draft){
+  if(advPlanProblem(c,k,lv,draft))return false;
+  if(!draft?.from)return true;
+  c.choices={...(c.choices||{}),[ADV_PLAN_KEY]:choiceOf(c,ADV_PLAN_KEY).map(id=>id===draft.from?draft.to:id)};
+  artificerForgetPlan(c,draft.from);
+  return true;
+}
+function advPlanHTML(c,k,lv,draft){
+  const q=advPlanChoices(c,k,lv,draft);
+  if(!q || !q.out.length)return "";
+  const op=(id,label,selected)=>`<option value="${esc(id)}"${selected===id?" selected":""}>${esc(label)}</option>`;
+  return `<fieldset class="mc-set" data-advplan><legend>Replace one magic item plan (optional)</legend>
+    <label>Plan to replace <select data-advplan-from><option value="">Keep existing plans</option>${q.old.map(id=>op(id,itFind(id)?.n||id,draft.from)).join("")}</select></label>
+    ${draft.from?`<label>New magic item plan <select data-advplan-to><option value="">Choose…</option>${q.out.map(([id,label,detail])=>op(id,label+" · "+detail,draft.to)).join("")}</select></label>`:""}
+    ${q.active.length?`<label style="display:block;margin-top:8px"><input type="checkbox" data-advplan-ack ${draft.ack===q.signature?"checked":""}> I understand these active replicas will disappear: ${esc(q.active.map(i=>i.n).join(", "))}.</label>`:""}
+  </fieldset>`;
+}
+document.addEventListener("change",e=>{
+  const t=e.target;if(!t.closest("[data-advplan]"))return;
+  const multi=Boolean(t.closest("#mcSub")), model=multi?ACTX.mc:LV;
+  const c=multi?ACTX.c:LV.c, k=multi?model?.pick:c?.cls, lv=multi?+clsLv(c,k)+1:LV.to;
+  const d=model?.planSwap;
+  if(!c || !d)return;
+  if(t.matches("[data-advplan-from]")){d.from=t.value;d.to="";d.ack=null;}
+  else if(t.matches("[data-advplan-to]")){d.to=t.value;d.ack=null;}
+  else if(t.matches("[data-advplan-ack]"))d.ack=t.checked?advPlanChoices(c,k,lv,d)?.signature:null;
+  else return;
+  const sel=t.matches("[data-advplan-from]")?"[data-advplan-from]":t.matches("[data-advplan-to]")?"[data-advplan-to]":"[data-advplan-ack]";
+  if(multi){mcRefresh();$(sel,$("#mcSub"))?.focus();}else lvRender(sel);
+});
+
 function mcDialog(c) {
-  pcEnsure(c); ACTX.c = c; ACTX.mc = { pick: "", sub: "", ok: false };
+  pcEnsure(c); ACTX.c = c; ACTX.mc = { pick: "", sub: "", ok: false, planSwap: advBlankPlan(), planClass: "" };
   const ed = edOf(c), have = (c.multi || []).filter(x => +x.lv > 0), fresh = campaignClassChoices(ed).filter(k => k !== c.cls && !have.some(x => x.cls === k));
   const needAll = [c.cls, ...have.map(x => x.cls)].filter(k => !mcMeets(c, k));
   const opt = (k, label) => { const ok = mcMeets(c, k); return `<label class="mc-opt"><input type="radio" name="mcPick" value="${esc(k)}"> <b>${esc(label)}</b> <span class="${ok ? "muted" : "warn"}">${ok ? "✓" : "✗"} needs ${esc(mcPrereqText(k))}</span></label>`; };
@@ -172,14 +228,16 @@ function mcRefresh() {
   const c = ACTX.c, M = ACTX.mc, ed = edOf(c), k = M.pick; if (!k) return;
   const cur = ((c.multi || []).find(x => x.cls === k) || { lv: 0, subclass: null }), to = cur.lv + 1, sl = subclassLevel(ed, k), needSub = to >= sl && !cur.subclass;
   $("#mcSub").innerHTML = needSub ? `<div class="field" style="margin:10px 0 0"><label for="mcSubSel">${esc(k)} subclass (chosen at ${esc(k)} level ${sl})</label><select id="mcSubSel"><option value="">Choose…</option>${campaignSubclassChoices(ed, k).map(([n]) => `<option ${M.sub === n ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></div>` : "";
+  if(M.planClass!==k){M.planClass=k;M.planSwap=advBlankPlan();}
   const pre = [k, c.cls, ...(c.multi || []).filter(x => +x.lv > 0).map(x => x.cls)].every(x => mcMeets(c, x)), over = $("#mcOverride").checked;
-  const miss = [!pre && !over ? "meet the prerequisites (or tick the DM option)" : "", needSub && !M.sub ? "choose a subclass" : ""].filter(Boolean);
-  $("#mcSub").insertAdjacentHTML("beforeend", progressionButton(ed, "class", k, M.sub || cur.subclass || ""));
+  const miss = [!pre && !over ? "meet the prerequisites (or tick the DM option)" : "", needSub && !M.sub ? "choose a subclass" : "", advPlanProblem(c,k,to,M.planSwap)].filter(Boolean);
+  $("#mcSub").insertAdjacentHTML("beforeend", progressionButton(ed, "class", k, M.sub || cur.subclass || "")+advPlanHTML(c,k,to,M.planSwap));
   $("#mcMiss").textContent = miss.length ? cap1(miss.join(" and ")) + " to continue." : `${k} ${to} adds d${CLASS_DATA[k].hd} hit points and its level ${to} features.`;
   $("[data-mcgo]").disabled = miss.length > 0;
 }
 function mcGo() {
   const c = ACTX.c, M = ACTX.mc, k = M.pick; if (!k) return;
+  if($("#actModal [data-mcgo]")?.disabled || !advPlanApply(c,k,+clsLv(c,k)+1,M.planSwap)){mcRefresh();return;}
   const multi = (c.multi || []).map(x => ({ ...x })), ex = multi.find(x => x.cls === k);
   if (ex) { ex.lv += 1; if (M.sub) ex.subclass = M.sub; } else multi.push({ cls: k, lv: 1, subclass: M.sub || null });
   const cur = +c.hpCur, before = +c.hp; c.multi = multi;
@@ -201,6 +259,7 @@ function lvMissing() {
   const { c, to } = LV, out = [];
   if (LV.asi && !lvAsiPick()) out.push(LV.asi.mode === "feat" ? (LV.asi.feat ? "pick the score your feat raises" : "choose a feat") : LV.asi.mode === "two" ? "pick two different scores" : "pick a score");
   if (!c.subclass && to >= subclassLevel(edOf(c), c.cls) && !LV.pick) out.push("pick a subclass");
+  const swap=advPlanProblem(c,c.cls,to,LV.planSwap); if(swap)out.push(swap);
   return out;
 }
 function lvFoot() {
@@ -212,7 +271,7 @@ function lvFoot() {
 function lvOpen(c, onlySub, change) {
   pcEnsure(c);
   const to = onlySub ? c.level : c.level + 1;
-  Object.assign(LV, { c, to, pick: change ? c.subclass || "" : "", onlySub: !!onlySub, change: !!change, back: LV.chain ? LV.chain.back : document.activeElement, asi: !onlySub && lvHasAsi(c, to) ? { mode: "one", a: "", b: "", feat: "", featAb: "" } : null });
+  Object.assign(LV, { c, to, pick: change ? c.subclass || "" : "", onlySub: !!onlySub, change: !!change, back: LV.chain ? LV.chain.back : document.activeElement, planSwap: advBlankPlan(), asi: !onlySub && lvHasAsi(c, to) ? { mode: "one", a: "", b: "", feat: "", featAb: "" } : null });
   const preFeat=lvBuild(c,to,lvPicks(c,to,{feat:"-"}));LV.cur=preFeat.scores;LV.preFeatSaves=preFeat.saves;
   let m = $("#lvModal");
   if (!m) {
@@ -250,6 +309,7 @@ function lvRender(focusSel) {
     ${ch && ch.steps.length > 1 ? `<p class="hint" style="margin:4px 0 0">Choice ${step} of ${ch.steps.length}. Levels with nothing to choose are applied automatically.</p>` : ""}
     ${onlySub ? "" : `<p style="margin:6px 0 4px"><span class="tag gold">Level ${c.level} → ${to} ${esc(c.cls)}</span></p><ul class="plain lv-gains">${gains.map(x => `<li>${x}</li>`).join("")}</ul>`}
     ${LV.asi ? lvAsiHTML(c, to) : ""}
+    ${onlySub?"":advPlanHTML(c,c.cls,to,LV.planSwap)}
     ${preview ? readinessFollowUp(preview) : ""}
     ${ask ? `<div class="sec-h" style="margin-top:14px"><h3>Choose your subclass</h3></div>
       <p class="hint" style="margin:4px 0 0">${esc(c.cls)}s choose a subclass at level ${sl} (${ed} rules). ${LV.change ? `Now: <b>${esc(c.subclass)}</b>. The sheet keeps its level, scores and choices, and swaps in the new subclass's features.` : `This is required to ${onlySub ? "finish the sheet" : "level up"}.`}</p>
@@ -273,7 +333,7 @@ function lvClose(cancel = true) {
 function lvChainSteps(c, target) {
   const out = [], sl = subclassLevel(edOf(c), c.cls); let sub = !!c.subclass;
   if (!sub && c.level >= sl) { out.push(c.level); sub = true; }
-  for (let L = c.level + 1; L <= target; L++) if (lvHasAsi(c, L) || (!sub && L >= sl)) { out.push(L); if (L >= sl) sub = true; }
+  for (let L = c.level + 1; L <= target; L++) if (lvHasAsi(c, L) || (!sub && L >= sl) || (c.cls==="Artificer" && edOf(c)==="2024" && L>2 && artificerKnownPlans(c).length>0)) { out.push(L); if (L >= sl) sub = true; }
   return out;
 }
 // Go from the current level to target, stopping at each level that needs a choice.
@@ -287,7 +347,7 @@ function lvNext(c) {
   if (needsSubclass(c)) { lvOpen(c, true); return; }
   while (c.level < ch.target) {
     const to = c.level + 1;
-    if (lvHasAsi(c, to) || (!c.subclass && to >= subclassLevel(edOf(c), c.cls))) { lvOpen(c, false); return; }
+    if (lvHasAsi(c, to) || (!c.subclass && to >= subclassLevel(edOf(c), c.cls)) || advArtificerEligible(c,c.cls,to)) { lvOpen(c, false); return; }
     pcLevelTo(c, to);
   }
   LV.c = c; lvClose(false); pcRefresh(c);
@@ -297,11 +357,11 @@ function lvAdvanceSubclass(name) {
   const { c } = LV;
   if (!c || !campaignSubclassChoices(edOf(c), c.cls).some(([option]) => option === name)) return;
   LV.pick = name;
-  if (lvMissing().length) lvRender('input[name="lvAsiMode"]:checked');
+  if (lvMissing().length || advArtificerEligible(c,c.cls,LV.to)) lvRender('input[name="lvAsiMode"]:checked, [data-advplan-from]');
   else lvConfirm();
 }
 function lvConfirm() {
-  const { c, to } = LV; if (!c || lvMissing().length) return;
+  const { c, to } = LV; if (!c) return; if(lvMissing().length){lvRender();return;}
   if (LV.change) {
     /* changing the subclass: the same one just closes; a new one rebuilds at this level without healing the character */
     if (!LV.pick || LV.pick === c.subclass) { lvClose(false); return; }
@@ -310,6 +370,7 @@ function lvConfirm() {
     lvClose(false); LV.back = null; pcRefresh(c); toast(`${c.name} follows the ${LV.pick}`);
     return;
   }
+  if (!advPlanApply(c,c.cls,to,LV.planSwap)) { lvRender(); return; }
   if (LV.pick) c.subclass = LV.pick;
   const pk = lvAsiPick(); if (pk) c.asiPicks = lvPicks(c, to, pk);
   if (LV.chain) { pcLevelTo(c, to); lvNext(c); return; }
@@ -697,7 +758,7 @@ function recordedOriginLanguages(c,key){
   const allowed=new Set(rule.opts(c).map(([id])=>id));
   return [...new Set(raw.filter(id=>allowed.has(id)))].slice(0,rule.n(c));
 }
-function profInfo(c) {
+function profInfo(c,skipArtificerSpecialist=false) {
   const ed = edOf(c), B = bgInfo(ed, c.bg) || {}, T = armorTraining(c);
   const armor = [T.has("light") && "Light armor", T.has("medium") && "Medium armor", T.has("heavy") && "Heavy armor", T.has("shield") && "Shields"].filter(Boolean);
   const HC = classData(edOf(c), c.cls) && classData(edOf(c), c.cls).hb ? classData(edOf(c), c.cls) : null;
@@ -708,6 +769,12 @@ function profInfo(c) {
   if(ed==="2024"&&activeFeats.has("Martial Weapon Training"))weapons.push("Martial weapons (feat)");
   if(ed==="2014"&&legacyWeaponMasterValues(c).length)weapons.push(legacyWeaponMasterValues(c).join(", ")+" (Weapon Master)");
   const tools = [CLASS_TOOLS[c.cls] || (HC && HC.tools), ...(c.multi || []).map(x => MC_TOOLS[x.cls]), (backgroundStructuredRecord(ed,c.bg)?coreBackgroundFixedTools(B):B.tools) && `${backgroundStructuredRecord(ed,c.bg)?coreBackgroundFixedTools(B):B.tools} (background)`, ...(ed==="2024"&&activeFeats.has("Crafter")?[...new Set(choiceOf(c,"Feat: Crafter"))].filter(n=>Object.hasOwn(CRAFTER_FAST_TABLE,n)).slice(0,3):[]), ...(ed==="2024"&&activeFeats.has("Musician")?[...new Set(choiceOf(c,"Feat: Musician"))].filter(n=>INSTRUMENTS.includes(n)).slice(0,3):[]), (c.subclass === "Battle Master" && "One artisan's tool (Student of War)")].filter(Boolean);
+  if(!CharacterProgression.isGestalt(c)&&clsLv(c,"Artificer")>=1){
+    const fixed=artificerKnownToolNames({},tools);
+    // The revised secondary class grants Tinker's Tools, not Thieves' Tools.
+    const classTools=ed==="2014"||c.cls==="Artificer"?["Thieves' tools","Tinker's tools"]:["Tinker's tools"];
+    for(const tool of classTools)if(!fixed.has(featTrainingName(tool)))tools.push(tool+" (Artificer)");
+  }
   const langs = ["Common"], picks = [];
   if(ed==="2014")for(const language of fixedLegacyLanguages(c))if(!langs.includes(language))langs.push(language);
   const originKey=ed==="2024"?"Origin languages":"Legacy extra language";
@@ -767,6 +834,10 @@ function profInfo(c) {
   if(revisedEberronSpecies(c,"khoravar")&&c.efotaVersatility?.startsWith("tool:")&&LEGACY_GITH_TOOLS.includes(c.efotaVersatility.slice(5)))tools.push(c.efotaVersatility.slice(5)+" (Skill Versatility)");
   for(const [key] of TOME_TOOL_CHOICES){const rule=CHOICES[key],allowed=new Set(rule.opts(c).map(([id])=>id));for(const selected of [...new Set(choiceOf(c,key))].filter(id=>allowed.has(id)).slice(0,rule.n(c)))tools.push(selected+" ("+key+")");}
   for(const value of gearAcumenValues(c))if(value.startsWith("tool:"))tools.push(value.slice(5)+" (Adaptable Acumen)");
+  if(!skipArtificerSpecialist){
+    const specialist=artificerSpecialistTools(c,tools);
+    if(specialist)tools.push(...[...specialist.grants,...specialist.selected].map(t=>t+" ("+specialist.name+")"));
+  }
   return { armor, weapons, tools, langs, picks };
 }
 function profSecHTML(c) {
@@ -779,6 +850,7 @@ function profSecHTML(c) {
     ${humanSpeciesSkillHTML(c)}
     ${halfElfSkillChoicesHTML(c)}
     ${TOME_SKILL_CHOICES.map(([key])=>choiceHTML(c,key)).join("")}${[...TOME_TOOL_CHOICES,...TOME_MARTIAL_CHOICES].map(([key])=>choiceHTML(c,key)).join("")}${choiceHTML(c,"Storied Culture")}${choiceHTML(c,"Mental Fortitude")}${choiceHTML(c,"Specialized Design tool")}${choiceHTML(c,"Tauren Lineage")}${choiceHTML(c,"Tauren Lineage Ability")}${choiceHTML(c,"Troll Lineage")}${choiceHTML(c,"Adaptable Acumen")}${choiceHTML(c,"Adaptable Acumen expertise")}${gearAcumenExpertise(c).startsWith("tool:")?`<p class="hint">Double proficiency: ${esc(gearAcumenExpertise(c).slice(5))}. Roll the tool check from Abilities.</p>`:""}
+    ${ARTIFICER_TOOL_CHOICE_KEYS.map(key=>choiceHTML(c,key)).join("")}
     ${choiceHTML(c,"Origin languages")}${choiceHTML(c,"Legacy extra language")}
     ${choiceHTML(c,"Artisan\'s Gift")}
     ${choiceHTML(c,"Dwarven tool proficiency")}${choiceHTML(c,"Decadent Mastery proficiency")}${choiceHTML(c,"Decadent Mastery language")}

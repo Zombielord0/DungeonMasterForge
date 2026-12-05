@@ -2,6 +2,66 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-12-05-cartographer-safe-haven", date: "2026-12-05", title: "Use Safe Haven with your own Cartographer map", go: "roster", items: [
+    "At Artificer level 15, a qualifying drop to 0 HP lets you destroy your carried map and restore HP on the sheet. The party’s other maps and the teleport remain separate."
+  ] },
+  { id: "2026-12-05-cartographer-atlas-initiative", date: "2026-12-05", title: "Record a Cartographer’s Atlas and roll its initiative die", go: "roster", items: [
+    "Record your map set and whether you carry one. The sheet rolls the initiative die and shows the Mapping Magic movement cost; other maps and teleport positions still need table confirmation."
+  ] },
+  { id: "2026-12-05-alchemist-elixir-rolls", date: "2026-12-05", title: "Roll an Alchemist’s free elixirs after resting", go: "roster", items: [
+    "The long-rest batch uses the original or revised roll table and the right Artificer level. Record the rolled vials and their effects at the table."
+  ] },
+  { id: "2026-12-05-artificer-giant-stature", date: "2026-12-05", title: "Track Dreadnaught Giant Stature on the sheet", go: "roster", items: [
+    "Revised Dreadnaught Armorers can track Giant Stature’s size, melee reach, and level-15 Strength advantages. Confirm room to grow and end the effect after one minute."
+  ] },
+  { id: "2026-12-05-artillerist-cannon-rolls", date: "2026-12-05", title: "Roll Eldritch Cannon effects from the sheet", go: "roster", items: [
+    "Artillerists can roll Flamethrower, Force Ballista, Protector, and detonation with the correct edition and level dice. Confirm the cannon, its position, and action timing at the table."
+  ] },
+  { id: "2026-12-05-steel-defender-rend-controls", date: "2026-12-05", title: "Steel Defender rolls now show the right command timing", go: "roster", items: [
+    "Roll Rend from your companion card. The result distinguishes original and revised Defender turns and shows the revised option to give up an attack starting at Artificer level 5."
+  ] },
+  { id: "2026-12-05-legacy-eberron-mark-recharge", date: "2026-12-05", title: "Corrected short-rest recovery for two original Eberron marks", go: "roster", items: [
+    "Mark of Handling’s two innate spells and Mark of Scribing’s Comprehend Languages now refresh on short or long rests. Magic Mouth and revised marks are unchanged."
+  ] },
+  { id: "2026-12-05-artificer-model-attacks", date: "2026-12-05", title: "Armorer model weapons appear under Attacks", go: "roster", items: [
+    "Equip your converted Arcane Armor to roll the correct model weapon. The sheet applies the stronger permitted ability and the revised level-9 and level-15 weapon upgrades."
+  ] },
+  { id: "2026-12-05-armorer-guardian-field", date: "2026-12-05", title: "Activate Guardian Defensive Field on the sheet", go: "roster", items: [
+    "While wearing Guardian Arcane Armor, use Defensive Field to gain temporary hit points. The sheet tracks 2014 uses and the revised Bloodied requirement."
+  ] },
+  { id: "2026-12-05-armorer-arcane-armor", date: "2026-12-05", title: "Artificer Armorers can convert the suit they’re wearing", go: "roster", items: [
+    "Armorers get heavy armor training. Use Convert Arcane Armor to ignore your suit’s Strength requirement. An Infiltrator suit adds 5 feet of speed and gives advantage on Stealth checks while worn."
+  ] },
+  { id: "2026-12-05-artificer-inventory-cleanup", date: "2026-12-05", title: "Artificer inventory removal clears linked effects", go: "roster", items: [
+    "Removing a Homunculus Servant’s heart ends the linked companion record. Removing a stored-magic object clears its old resource without affecting other items."
+  ] },
+  { id: "2026-12-05-artificer-active-item-confirm", date: "2026-12-05", title: "See which Artificer item will be replaced", go: "roster", items: [
+    "At your active item limit, the sheet identifies which old infusion ends or which replica vanishes before you make the replacement. Cancel to keep everything as-is."
+  ] },
+  { id: "2026-12-04-artificer-earned-plan-swap", date: "2026-12-04", title: "Swap one revised Artificer plan when you level up", go: "roster", items: [
+    "When you gain an Artificer class level after learning plans, keep them or replace one. If an active replica would vanish, the level-up dialog names it and asks you to confirm."
+  ] },
+  { id: "2026-12-05-toh-barbarian-text", date: "2026-12-05", title: "Seven fuller Tome of Heroes Barbarian paths", go: "roster", items: [
+    "See all four Hellfire features, the Dragon path’s four aspects, and detailed triggers and uses for the other five paths."
+  ] },
+  { id: "2026-12-05-theros-community-comparison", date: "2026-12-05", title: "Clearer legacy Eloquence and Glory references", go: "roster", items: [
+    "Theros entries show fuller Bardic Inspiration rules and Glory oath details, marked as a community comparison. Tasha’s and revised options stay separate."
+  ] },
+  { id: "2026-12-04-community-subclass-references", date: "2026-12-04", title: "More Mystic Arts and Reanimator reference details", go: "roster", items: [
+    "The two subclass references show a community-sourced Monk spell table and a labeled general Reanimated Companion block. These are reference notes, not automated spells or companion stats."
+  ] },
+  { id: "2026-12-04-animal-lords-earth-errata", date: "2026-12-04", title: "Corrected a Tome of Heroes Warlock spell option", go: "roster", items: [
+    "Earth-aligned Animal Lords can pick Tree Stride when they unlock fifth-level Warlock spells. Hold Monster is still on the normal Warlock spell list."
+  ] },
+  { id: "2026-12-04-artificer-plan-removal", date: "2026-12-04", title: "See what a removed Artificer plan affects", go: "roster", items: [
+    "Before removing a revised Artificer plan, the sheet warns you if one of its replicas will disappear. Cancel to keep both the plan and its item."
+  ] },
+  { id: "2026-12-04-artificer-replica-age", date: "2026-12-04", title: "Artificer replicas keep their creation order", go: "roster", items: [
+    "Rearranging your inventory no longer changes which replica vanishes when a revised Artificer creates an item at the active limit."
+  ] },
+  { id: "2026-12-04-legacy-artificer-spell-references", date: "2026-12-04", title: "Find legacy Artificer spell references", go: "spells", items: [
+    "In the 2014 Compendium, filter spells by Artificer to find seven Tasha's references with their source and rules details. Reference entries are not available in the preparation picker."
+  ] },
   { id: "2026-12-04-revised-artificer-spell-choices", date: "2026-12-04", title: "More revised Artificer spell choices", go: "roster", items: [
     "The revised Artificer can now pick the missing cantrips and prepare additional spells from the class list, including Dragon's Breath, Create Food and Water, and Secret Chest, when their spell level unlocks."
   ] },

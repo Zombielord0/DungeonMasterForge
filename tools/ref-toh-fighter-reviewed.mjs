@@ -1,0 +1,53 @@
+// Original Tome of Heroes (5e), pp. 85–91. Original summaries of OGC,
+// including publisher errata on pp. 87–88; excluded options are not imported.
+export const TOH_FIGHTER_REVIEW = {
+  chaplain: ["85–86","Aid allies with healing, rallying, and personal endurance.",[
+    [3,"Field Medic","As an action spend one of your Hit Dice and grant the recovery to yourself or someone you touch. On a Short Rest you may likewise redirect a die’s recovery to a touched creature. Effects that increase healing from spent Hit Dice apply if available at that time. After a Long Rest recover half your total Hit Dice plus one."],
+    [3,"Student of Faith","Choose proficiency in Insight, Medicine, or Religion."],
+    [7,"Rally the Troops","As an action, choose friendly creatures that see or hear you, including yourself. For 1 minute they ignore Charmed and Frightened, including suppressing existing effects. At Fighter level 10 add Incapacitated and one Exhaustion level; at 15 add Stunned and raise the Exhaustion ignored to two; at 17 add Paralyzed and raise the ignored Exhaustion to three. Suppression ends when the rally does. Recover after a Short or Long Rest."],
+    [10,"Tend the Injured","When spending Hit Dice to heal on a Short Rest, give any recovery that would exceed the treated creature’s HP maximum to another creature within 5 feet of you. You also recover one spent Hit Die on a Short Rest."],
+    [15,"Rally Point","When a visible friend takes damage, React to let it move up to its speed on its chosen path, ending closer to you. That movement does not provoke Opportunity Attacks. Uses equal proficiency bonus per Long Rest."],
+    [18,"Hospitaler","On a Short Rest recover spent Hit Dice equal to a quarter of your total Hit Dice. On a Long Rest recover all spent Hit Dice."],
+  ]],
+  legionary: ["86–87","Fight and reposition with allies; rally to protect them when they fall.",[
+    [3,"Bonus Proficiency (Legionary)","Choose proficiency in Insight, Nature, or Survival."],
+    [3,"Coordinated Fighting","Your first attack each round gains +1 to hit and damage while at least one friend is within 5 feet."],
+    [3,"Move As One","While moving on your turn choose willing friends within 5 feet up to your proficiency bonus. Each can React to move up to its speed alongside you, staying within 5 feet and not provoking Opportunity Attacks. Uses equal your proficiency bonus per Long Rest."],
+    [7,"Massed Fighting","Your first attack each round instead gains +1 to hit and damage per friend within 5 feet, capped at your proficiency bonus. Action Surge also gives other friends within 15 feet +2 AC and +2 to Dexterity saves for 1 minute."],
+    [10,"Vigilance","When a friendly creature you see drops to 0 HP, React to move up to your speed toward it without provoking Opportunity Attacks."],
+    [15,"Tactical Positioning","Moving through a hostile creature’s space costs no extra movement even if it is only one size larger or smaller than you. You still cannot finish your movement there."],
+    [18,"Cooperative Strike","After using the Attack action to attack with a weapon while a friend is within 5 feet, you can make one more attack with that weapon as a Bonus Action."],
+  ]],
+  pugilist: ["87–88","Fight unarmed, withstand knockout blows, and counter enemies that approach.",[
+    [3,"Resilient Fighter","Add your Constitution modifier (minimum +1) to death saves. You have Second Wind uses equal to your proficiency bonus, restored by a Short or Long Rest."],
+    [3,"Unarmed Warrior","Without heavy armor, a weapon, or a shield, your Unarmed Strikes deal 1d6 + Strength modifier Bludgeoning. The die becomes 1d8 at Fighter level 10 and 1d10 at 18. After making an Unarmed Strike as part of the Attack action, you may make another as a Bonus Action."],
+    [7,"Uncanny Fortitude","If damage would drop you to 0 HP other than on a critical hit, you may make a Constitution save (DC 5 + damage taken) to stay at 1 HP. Uses equal proficiency bonus per Long Rest. Second Wind now heals 1d10 + Fighter level + Constitution modifier."],
+    [10,"Debilitating Blow","After two unarmed hits on the same target this turn, use a Bonus Action to force a Constitution save (DC 8 + proficiency bonus + Strength modifier). Failure gives the target Disadvantage on its next attack, ability check, or save before your next turn starts."],
+    [15,"Withstand Death","At 0 HP use a remaining Second Wind as a Reaction before or after Uncanny Fortitude. A natural 1 on your death save now counts as one failure, not two."],
+    [18,"Opportunistic Brawler",""],
+  ]],
+  "radiant-pikeman": ["89","Protect a formation and turn polearm damage into radiant attacks.",[
+    [3,"Harassing Strike","While wielding a glaive, halberd, lance, pike, or spear, React to Shove a visible creature entering your reach."],
+    [3,"Radiant Fighting","Choose Radiant instead of the normal damage type when dealing damage with a glaive, halberd, lance, pike, or spear."],
+    [7,"Formation Tactics","If a non-Incapacitated ally is within 5 feet, Help that ally’s attack roll or next Strength (Athletics) or Dexterity (Acrobatics) check as a Bonus Action."],
+    [10,"Foe of Darkness","Once per turn, you may have Advantage on an attack roll or ability check against a Fiend, Undead, or creature of shadow."],
+    [15,"Give Ground","With one of the listed polearms, once per turn when hit in melee you may move 5 feet away without provoking Opportunity Attacks. If you do, the attacker takes 1d6 Radiant damage."],
+    [18,"The Sun's Protection","You have Advantage on saves against spells. When you fail a save against Charmed or Frightened, you may turn it into a success, a number of times equal to half your proficiency bonus per Long Rest."],
+  ]],
+  timeblade: ["89–90","Step out of time after a weapon hit and use temporal effects to defend yourself.",[
+    [3,"Temporal Strike","After a weapon hit, use a Bonus Action to move yourself to a visible free space within 15 feet without provoking Opportunity Attacks, or move the target horizontally into a visible free space within that same distance of you. Before it enters damaging terrain it can make a Strength save (DC 8 + proficiency bonus + Strength modifier) to stop in a free neighboring space. Both limits become 30 feet at Fighter level 10. Uses equal proficiency bonus, restored on a Short or Long Rest."],
+    [7,"Chronologic Echo","Immediately after using Second Wind, you may use it twice by triggering a time echo, rolling separately for each use. Recover on a Long Rest."],
+    [10,"Improved Temporal Strike","Add either option to Temporal Strike: immediately make a weapon attack on another target within range, or gain AC equal to your proficiency bonus until your next turn starts."],
+    [15,"Continuity Rift","After a weapon hit, send the target outside reality until the end of your next turn. It returns to the original or nearest available space, takes 8d8 Psychic damage and makes a Wisdom save (DC 8 + proficiency bonus + Strength modifier). Failure makes it behave as if confused for 1 minute; another save at each turn’s end can end the effect. Recover on a Long Rest."],
+    [18,"Temporal Warrior","As an action, take 1d4 + 1 turns while time stops for others, using the Time Stop rules except that one attack on each of your turns does not end it. Recover on a Long Rest."],
+  ]],
+  "tunnel-watcher": ["91","Slow movement through your defenses and protect allies in confined terrain.",[
+    [3,"Bonus Proficiencies (Tunnel Watcher)","Gain proficiency with thieves’ tools and mason’s tools."],
+    [3,"Fight for Every Step","React to melee damage by retreating 5 feet without provoking Opportunity Attacks and reduce damage by 1d6 plus the number of hostiles within 5 feet of your old space. The attacker can follow into that space without a Reaction or provoking Opportunity Attacks, but can use that movement at most once per turn."],
+    [3,"First Line of Defense","A melee weapon hit reduces speed by 5 feet (cumulative maximum loss 10 feet) and blocks Disengage until your next turn starts. An Opportunity Attack that hits adds 1d8 of your weapon’s damage type."],
+    [7,"Safe Passage","Advantage on saves against traps, natural hazards, and lair actions. Traps and natural hazards have Disadvantage to attack you."],
+    [10,"Steadfast","Advantage on saves against Frightened and forced movement, including teleportation. If a hostile creature makes you roll a Strength save and you succeed, your next weapon hit before the end of your next turn deals 1d8 extra damage of the weapon’s type."],
+    [15,"Cave-In","Once on your turn replace one Attack-action attack with a strike at a wall or ceiling within the weapon’s reach or range. Other creatures within 5 feet of the wall section, or the floor below the ceiling strike, save Dexterity (DC 8 + proficiency bonus + your choice of Strength or Dexterity modifier). Failure takes 2d10 Bludgeoning and is Restrained through your next turn’s end. Success halves damage and avoids Restrained. Restrained targets have three-quarters cover against creatures besides you, and the rubble becomes difficult terrain afterward."],
+    [18,"Against the Tide","After hitting more than one creature with a weapon on your Attack action, use a Bonus Action to resist Bludgeoning, Piercing and Slashing until your next turn starts. When you Shove a creature, you can also shove one creature within 5 feet of you or of the successfully shoved target."],
+  ]],
+};

@@ -4,6 +4,7 @@
  */
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
+import {recoverOpenSubclasses} from "./ref-open-subclasses.mjs";
 
 const read=(path)=>readFileSync(new URL(path,import.meta.url),"utf8");
 const js=read("../src/app/07a-classes.js");
@@ -135,6 +136,83 @@ for(const id of [...Object.keys(phbReviewed),...needsSource]){
   if(!builtin.some(row=>row.id===id))throw Error(`Stale printing key: ${id}`);
 }
 const supplementalReviewed={
+  "book-toh_cantrip-adept":{source:"toh",ed:"both",pages:"Tome of Heroes 147–154",previewTest:"explicit"},
+  "book-toh_courser-mage":{source:"toh",ed:"both",pages:"Tome of Heroes 147–154",previewTest:"explicit"},
+  "book-toh_familiar-master":{source:"toh",ed:"both",pages:"Tome of Heroes 147–154",previewTest:"explicit"},
+  "book-toh_gravebinding":{source:"toh",ed:"both",pages:"Tome of Heroes 147–154",previewTest:"explicit"},
+  "book-toh_school-of-liminality":{source:"toh",ed:"both",pages:"Tome of Heroes 147–154",previewTest:"explicit"},
+  "book-toh_spellsmith":{source:"toh",ed:"both",pages:"Tome of Heroes 147–154",previewTest:"explicit"},
+  "book-toh_ancient-dragons":{source:"toh",ed:"both",pages:"Tome of Heroes 136–139",previewTest:"explicit"},
+  "book-toh_animal-lords":{source:"toh",ed:"both",pages:"Tome of Heroes 139–141 + p. 139 errata",previewTest:"explicit"},
+  "book-toh_hunter-in-darkness":{source:"toh",ed:"both",pages:"Tome of Heroes 141–142 + p. 142 errata",previewTest:"explicit"},
+  "book-toh_old-wood":{source:"toh",ed:"both",pages:"Tome of Heroes 142–144",previewTest:"explicit"},
+  "book-toh_primordial":{source:"toh",ed:"both",pages:"Tome of Heroes 144–146",previewTest:"explicit"},
+  "book-toh_wyrdweaver":{source:"toh",ed:"both",pages:"Tome of Heroes 146–147 + p. 146 errata",previewTest:"explicit"},
+  "book-toh_spore-sorcery":{source:"toh",ed:"both",pages:"Tome of Heroes 132–133",previewTest:"explicit"},
+  "book-toh_wastelander":{source:"toh",ed:"both",pages:"Tome of Heroes 133–134",previewTest:"explicit"},
+  "book-toh_cold-blooded":{source:"toh",ed:"both",pages:"Tome of Heroes 128",previewTest:"explicit"},
+  "book-toh_hungering":{source:"toh",ed:"both",pages:"Tome of Heroes 128–129",previewTest:"explicit"},
+  "book-toh_resonant-body":{source:"toh",ed:"both",pages:"Tome of Heroes 129–130",previewTest:"explicit"},
+  "book-toh_rifthopper":{source:"toh",ed:"both",pages:"Tome of Heroes 130–131",previewTest:"explicit"},
+  "book-toh_underfoot":{source:"toh",ed:"both",pages:"Tome of Heroes 123–125 + p. 124 errata",previewTest:"explicit"},
+  "book-toh_smuggler":{source:"toh",ed:"both",pages:"Tome of Heroes 120–121",previewTest:"explicit"},
+  "book-toh_soulspy":{source:"toh",ed:"both",pages:"Tome of Heroes 121–123",previewTest:"explicit"},
+  "book-toh_cat-burglar":{source:"toh",ed:"both",pages:"Tome of Heroes 116–117",previewTest:"explicit"},
+  "book-toh_dawn-blade":{source:"toh",ed:"both",pages:"Tome of Heroes 117–118",previewTest:"explicit"},
+  "book-toh_beast-trainer":{source:"toh",ed:"both",pages:"Tome of Heroes 107–109",previewTest:"explicit"},
+  "book-toh_grove-warden":{source:"toh",ed:"both",pages:"Tome of Heroes 109",previewTest:"explicit"},
+  "book-toh_haunted-warden":{source:"toh",ed:"both",pages:"Tome of Heroes 111–113",previewTest:"explicit"},
+  "book-toh_snake-speaker":{source:"toh",ed:"both",pages:"Tome of Heroes 113–114",previewTest:"explicit"},
+  "book-toh_spear-of-the-weald":{source:"toh",ed:"both",pages:"Tome of Heroes 114–115",previewTest:"explicit"},
+  "book-toh_wasteland-strider":{source:"toh",ed:"both",pages:"Tome of Heroes 115–116 + p. 116 errata",previewTest:"explicit"},
+  "book-toh_oath-of-justice":{source:"toh",ed:"both",pages:"Tome of Heroes 98–99",previewTest:"explicit"},
+  "book-toh_oath-of-safeguarding":{source:"toh",ed:"both",pages:"Tome of Heroes 99–101",previewTest:"explicit"},
+  "book-toh_oath-of-the-elements":{source:"toh",ed:"both",pages:"Tome of Heroes 101–103",previewTest:"explicit"},
+  "book-toh_oath-of-the-guardian":{source:"toh",ed:"both",pages:"Tome of Heroes 103–104",previewTest:"explicit"},
+  "book-toh_oath-of-the-plaguetouched":{source:"toh",ed:"both",pages:"Tome of Heroes 106–107",previewTest:"explicit"},
+  "book-toh_oath-of-the-hearth":{source:"toh",ed:"both",pages:"Tome of Heroes 104–106 + p. 106 errata",previewTest:"explicit"},
+  "book-toh_way-of-concordant-motion":{source:"toh",ed:"both",pages:"Tome of Heroes 91–92",previewTest:"explicit"},
+  "book-toh_way-of-the-dragon":{source:"toh",ed:"both",pages:"Tome of Heroes 92–93",previewTest:"explicit"},
+  "book-toh_way-of-the-humble-elephant":{source:"toh",ed:"both",pages:"Tome of Heroes 93–94",previewTest:"explicit"},
+  "book-toh_way-of-the-still-waters":{source:"toh",ed:"both",pages:"Tome of Heroes 94–95",previewTest:"explicit"},
+  "book-toh_way-of-the-tipsy-monkey":{source:"toh",ed:"both",pages:"Tome of Heroes 95",previewTest:"explicit"},
+  "book-toh_way-of-the-unerring-arrow":{source:"toh",ed:"both",pages:"Tome of Heroes 95–96",previewTest:"explicit"},
+  "book-toh_way-of-the-wildcat":{source:"toh",ed:"both",pages:"Tome of Heroes 97–98",previewTest:"explicit"},
+  "book-toh_chaplain":{source:"toh",ed:"both",pages:"Tome of Heroes 85–86",previewTest:"explicit"},
+  "book-toh_legionary":{source:"toh",ed:"both",pages:"Tome of Heroes 86–87 + p. 87 errata",previewTest:"explicit"},
+  "book-toh_pugilist":{source:"toh",ed:"both",pages:"Tome of Heroes 87–88 + p. 88 errata",previewTest:"explicit"},
+  "book-toh_radiant-pikeman":{source:"toh",ed:"both",pages:"Tome of Heroes 89",previewTest:"explicit"},
+  "book-toh_timeblade":{source:"toh",ed:"both",pages:"Tome of Heroes 89–90",previewTest:"explicit"},
+  "book-toh_tunnel-watcher":{source:"toh",ed:"both",pages:"Tome of Heroes 91",previewTest:"explicit"},
+  "book-toh_circle-of-ash":{source:"toh",ed:"both",pages:"Tome of Heroes 73–74",previewTest:"explicit"},
+  "book-toh_circle-of-bees":{source:"toh",ed:"both",pages:"Tome of Heroes 74–76",previewTest:"explicit"},
+  "book-toh_circle-of-crystals":{source:"toh",ed:"both",pages:"Tome of Heroes 76–77",previewTest:"explicit"},
+  "book-toh_circle-of-sand":{source:"toh",ed:"both",pages:"Tome of Heroes 77–79 + p. 78 errata",previewTest:"explicit"},
+  "book-toh_circle-of-the-green":{source:"toh",ed:"both",pages:"Tome of Heroes 79–81",previewTest:"explicit"},
+  "book-toh_circle-of-the-shapeless":{source:"toh",ed:"both",pages:"Tome of Heroes 81–82",previewTest:"explicit"},
+  "book-toh_circle-of-wind":{source:"toh",ed:"both",pages:"Tome of Heroes 82–83",previewTest:"explicit"},
+  "book-toh_mercy-domain":{source:"toh",ed:"both",pages:"Tome of Heroes 67–68",previewTest:"explicit"},
+  "book-toh_portal-domain":{source:"toh",ed:"both",pages:"Tome of Heroes 68–70",previewTest:"explicit"},
+  "book-toh_serpent-domain":{source:"toh",ed:"both",pages:"Tome of Heroes 70–71",previewTest:"explicit"},
+  "book-toh_shadow-domain":{source:"toh",ed:"both",pages:"Tome of Heroes 71",previewTest:"explicit"},
+  "book-toh_vermin-domain":{source:"toh",ed:"both",pages:"Tome of Heroes 71–72",previewTest:"explicit"},
+  "book-toh_wind-domain":{source:"toh",ed:"both",pages:"Tome of Heroes 72–73 + publisher errata",previewTest:"explicit"},
+  "book-toh_college-of-echoes":{source:"toh",ed:"both",pages:"Tome of Heroes 59–60",previewTest:"explicit"},
+  "book-toh_college-of-investigation":{source:"toh",ed:"both",pages:"Tome of Heroes 60–61",previewTest:"explicit"},
+  "book-toh_college-of-shadows":{source:"toh",ed:"both",pages:"Tome of Heroes 61–62",previewTest:"explicit"},
+  "book-toh_college-of-sincerity":{source:"toh",ed:"both",pages:"Tome of Heroes 62–63",previewTest:"explicit"},
+  "book-toh_college-of-tactics":{source:"toh",ed:"both",pages:"Tome of Heroes 63–64 + p. 64 errata",previewTest:"explicit"},
+  "book-toh_college-of-the-cat":{source:"toh",ed:"both",pages:"Tome of Heroes 64–65",previewTest:"explicit"},
+  "book-toh_path-of-booming-magnificence":{source:"toh",ed:"both",pages:"Tome of Heroes 52–53 + p. 53 errata",previewTest:"explicit"},
+  "book-toh_path-of-hellfire":{source:"toh",ed:"both",pages:"Tome of Heroes 53–54",previewTest:"explicit"},
+  "book-toh_path-of-mistwood":{source:"toh",ed:"both",pages:"Tome of Heroes 54–55",previewTest:"explicit"},
+  "book-toh_path-of-the-dragon":{source:"toh",ed:"both",pages:"Tome of Heroes 55–56",previewTest:"explicit"},
+  "book-toh_path-of-the-herald":{source:"toh",ed:"both",pages:"Tome of Heroes 56–57",previewTest:"explicit"},
+  "book-toh_path-of-the-inner-eye":{source:"toh",ed:"both",pages:"Tome of Heroes 57",previewTest:"explicit"},
+  "book-toh_path-of-thorns":{source:"toh",ed:"both",pages:"Tome of Heroes 58",previewTest:"explicit"},
+  "reference-hof-college-of-the-moon":{source:"hof",ed:"2024",pages:"Heroes of Faerûn D&D Beyond showcase all-level definition, sheet source p. 17 (book locator p. 16)",previewTest:"explicit"},
+  "reference-hof-knowledge-domain":{source:"hof",ed:"2024",pages:"Heroes of Faerûn p. 18, D&D Beyond official showcase all-level definition",previewTest:"explicit"},
+  "reference-hof-scion-of-the-three":{source:"hof",ed:"2024",pages:"Heroes of Faerûn p. 23, D&D Beyond official showcase all-level definition",previewTest:"explicit"},
   "reference-hof-winter-walker":{source:"hof",ed:"2024",pages:"D&D Beyond publisher's level 20 Winter Walker and feature guide",previewTest:"explicit"},
   "reference-hof-spellfire-sorcery":{source:"hof",ed:"2024",pages:"D&D Beyond publisher's level 20 Spellfire Sorcerer and feature guide",previewTest:"explicit"},
   "reference-hof-oath-of-the-noble-genies":{source:"hof",ed:"2024",pages:"D&D Beyond publisher's level 20 Noble Genies and feature guide; preserve existing Smite label",previewTest:"explicit"},
@@ -285,13 +363,18 @@ const sourceLinkAudit={
   "book-wow-subclass-hunter-hunter":{status:"inherited_printing",section:"Hunter, Marksmanship"},
   "book-wow-subclass-mage-evoker":{status:"inherited_printing",section:"Mage, Fire"},
   "book-wow-subclass-priest-life-domain":{status:"inherited_printing",section:"Priest, Holy"},
-  "book-wow-subclass-priest-war-domain":{status:"legacy_placement_mismatch",section:"Paladin, Healer Paladins sidebar"},
-  "book-wow-subclass-shaman-path-of-the-berserker":{status:"legacy_placement_mismatch",section:"Warrior, Berserker Barbarians sidebar"},
+  "book-wow-subclass-priest-war-domain":{status:"legacy_placement_mismatch",section:"Paladin, Holy Specialization, War Clerics sidebar"},
+  "book-wow-subclass-shaman-path-of-the-berserker":{status:"legacy_placement_mismatch",section:"Warrior, Fury Specialization, Berserker Barbarians sidebar"},
   "book-wow-subclass-shaman-path-of-the-world-tree":{status:"inherited_printing",section:"Shaman, Restoration"},
   "book-wow-subclass-warrior-battle-master":{status:"setting_overlay",section:"Warrior, Arms, Protection and Warrior Maneuvers"},
   "book-wow-subclass-warrior-champion":{status:"inherited_printing",section:"Warrior, Fury"},
 };
-const supplemental=JSON.parse(read("../data/extra-options.json"))
+const rawSupplemental=JSON.parse(read("../data/extra-options.json"));
+const reviewedTomeBarbarians=new Map(recoverOpenSubclasses(rawSupplemental)
+  .filter(row=>row.src==="toh"&&row.cls==="Barbarian"&&row.featureSourceReview?.primaryVerified)
+  .map(row=>[row.id,row]));
+const supplemental=rawSupplemental
+  .map(row=>reviewedTomeBarbarians.get(row.id)||row)
   .filter(x=>x.kind==="class"||x.kind==="subclass")
   .map(({id,ed,kind,src,cls,name,desc,features,featureSourceReview,baseSubclass})=>{
     const reviewed=supplementalReviewed[id];

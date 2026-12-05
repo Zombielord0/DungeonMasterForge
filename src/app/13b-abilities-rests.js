@@ -155,6 +155,7 @@ function companionFinishRevive(c,key){
   c.subCompanions[key].hp=s.hp;delete c.subCompanions[key].pending;delete c.subCompanions[key].revivalClosed;return s.name+" restored to full HP.";
 }
 function companionOnOwnerDeath(c){
+  delete c.cartographerAtlas;
   if(!c.subCompanions)return;
   for(const key of [...FADING_COMPANIONS,"primal","primal14","steel24"])delete c.subCompanions[key];
   if(c.subCompanions.steel)Object.assign(c.subCompanions.steel,{hp:0,pending:false});
@@ -172,14 +173,24 @@ function companionRoll(c,key,kind){
     if(!a)return "Choose a supported beast attack.";
     return match[1]==="attack"?rollMsg(s.name+" · "+a.name,"1d20"+sgn(a.hit),"Confirm command and target."):roll(s.name+" · "+a.name,a.damage,"damage",a.type+"; resolve original attack riders separately.");
   }
-  if(kind==="attack")return rollMsg(s.name+" attack","1d20"+sgn(s.hit),"Confirm command, target and hit.");
+  if(kind==="attack"){
+    const steel=key==="steel"||key==="steel24";
+    if(steel){
+      const onTurn=key==="steel24"?"The defender acts during your turn.":"The defender acts just after your turn.";
+      const command=key==="steel24"&&companionLevel(c,key)>=5
+        ?"Confirm your Bonus Action command or replace one of your Attack-action attacks to command Rend."
+        :"Confirm your Bonus Action command.";
+      return rollMsg(s.name+" · Force-Empowered Rend","1d20"+sgn(s.hit),onTurn+" "+command+" If Incapacitated, you need not command it. Confirm the target is within 5 feet.");
+    }
+    return rollMsg(s.name+" attack","1d20"+sgn(s.hit),"Confirm command, target and hit.");
+  }
   if(kind==="damage")return roll(s.name+" damage",s.damage,"damage",s.type+"; resolve extra riders and damage type choice separately.");
   if(key==="drake"&&kind==="infused")return roll("Infused Strikes","1d6","damage",`${s.form} damage. Confirm the drake’s Reaction, a visible creature within 30 feet, and its weapon hit.`);
   if(key==="drake"&&kind==="elemental"&&companionLevel(c,key)>=7)return roll("Drake Bite · elemental damage",companionLevel(c,key)>=15?"2d6":"1d6","damage",`${s.form} damage on a confirmed Bite hit.`);
   if(key==="wildfire"&&kind==="teleport")return area("Fiery Teleportation","1d6"+sgn(c.prof),"dex",s.dc,"fire","Move the spirit and chosen willing creatures within 5 feet to visible unoccupied spaces up to 15 feet away. Resolve the save against the damage for creatures within 5 feet of the departure space.",{noneOnSave:true,chooseTargets:true,includeSelf:true});
   if(["steel","steel24"].includes(key)&&kind==="deflect"){
     const l=companionLevel(c,key);if(l>=15)return roll("Improved Deflection","1d4"+sgn(c.mods.int),"damage","Force; impose Disadvantage on the eligible attack against another creature. Confirm defender's Reaction and attacker within 5 ft.");
-    return "Deflect Attack: impose Disadvantage on an attack against another creature by a visible attacker within 5 feet of the defender. Confirm its Reaction.";
+    return "Deflect Attack: impose Disadvantage on an attack roll against another creature by an attacker the defender sees within 5 feet. Confirm its Reaction.";
   }
   if(["steel","steel24"].includes(key)&&["repair","repairOther"].includes(kind)){
     c.used=c.used||{};if((+c.used.steelRepair||0)>=3)return "No repair uses left.";
@@ -232,7 +243,7 @@ function rcCompanionsHTML(c){
       ((c.used?.drakeSummon?"":'<option value="free">Free summon</option>')+slotOptions):'<option value="free">Create / replace</option>';
     let card=c.subCompanions?.[key]?"<p>Saved companion stat block unavailable. HP and saved data retained.</p>":"<p>No companion recorded.</p>";
     if(s){
-      const attacks=key==="beast14"?s.attackOptions.map((a,i)=>btn("attack:"+i,esc(a.name)+" attack")+btn("damage:"+i,esc(a.name)+" damage")).join(""):btn("attack","Roll attack")+btn("damage","Roll damage");
+      const attacks=key==="beast14"?s.attackOptions.map((a,i)=>btn("attack:"+i,esc(a.name)+" attack")+btn("damage:"+i,esc(a.name)+" damage")).join(""):btn("attack",steel?"Roll Rend":"Roll attack")+btn("damage",steel?"Roll Rend damage":"Roll damage");
       const actions=steel?btn("repair","Repair self ("+Math.max(0,3-(+c.used?.steelRepair||0))+")")+btn("repairOther","Repair adjacent Construct or object")+btn("deflect","Deflect Attack")+(key==="steel"?btn("mending","Mending"):""):
         key==="homunculus"?btn("mending","Mending")+btn("channel","Channel Magic"):key==="wildfire"?btn("teleport","Fiery Teleportation"):
         key==="drake"?btn("infused","Infused Strikes")+(companionLevel(c,key)>=7?btn("elemental","Roll Bite elemental damage"):""):"";
@@ -1163,6 +1174,11 @@ function pcResources(c) {
   if(ed==="2024"&&clsLv(c,"Artificer")>=1)add("tinkersMagic","Tinker's Magic",Math.max(1,m.int),"long");
   if(ed==="2024"&&clsLv(c,"Artificer")>=2)add("replicateCreation","Replicate Magic Item (rest creation)",artificerPlanLimits("2024",clsLv(c,"Artificer")).active,"long");
   if(artificerInfusionLevel(c)>=2)add("infusionCreation","Infuse Item (rest creation)",artificerPlanLimits("2014",artificerInfusionLevel(c)).active,"long");
+  if(alchemistElixirOwner(c))add("alchemistElixirs","Experimental Elixir batch",1,"long");
+  if(artilleristCannonOwner(c))add("artilleristFreeCannon","Free Eldritch Cannon",1,"long");
+  if(cartographerLevel(c)>=3)add("cartographerAtlas","Adventurer’s Atlas set",1,"long");
+  if(ed==="2014"&&expansionSubclassLevel(c,"Artificer","Armorer")>=3)add("armorerField","Defensive Field",prof,"long");
+  if(armorerGiantStatureLevel(c)>=3)add("armorerGiantStature","Giant Stature",Math.max(1,m.int),"long");
   if(ed==="2024"&&clsLv(c,"Artificer")>=6){add("replicateDrain","Drain Magic Item",1,"long");add("replicateTransmute","Transmute Magic Item",1,"long");}
   if(clsLv(c,"Artificer")>=11)add("artificerStoreSetup","Spell-Storing Item setup",1,"long");
   const stored=artificerStoredSpell(c);if(stored)add("artificerStored","Stored "+stored.spell.n+" · "+stored.item.n,stored.max,"never");
@@ -1611,12 +1627,47 @@ function pcAbilities(c) {
     add("Drain Magic Item","Bonus action","Dismiss a nearby replicated item for an extra level 1 slot (Common) or level 2 slot (Uncommon/Rare).","replicateDrain");
     add("Transmute Magic Item","Magic action","Transform a nearby replicated item into a different known plan.","replicateTransmute");
   }
+  if(cartographerLevel(c)>=3){
+    add("Record Adventurer’s Atlas","After Long Rest","Record the number of maps and whether you carry one. Confirm tools, other map holders, and location at the table.","cartographerAtlas");
+    if(cartographerAtlasActive(c)?.carrying)add("Put away your Atlas map","Bookkeeping","Remove the initiative bonus without changing the other maps.");
+    if(cartographerAtlasActive(c)?.self&&!cartographerAtlasActive(c).carrying)add("Record carrying your Atlas map","Bookkeeping","Confirm that you are now carrying one of your recorded maps. The sheet does not change anyone else’s inventory.");
+    if(cartographerMovementCost(c)!==null)add("Mapping Magic teleport","On your turn","Spend "+cartographerMovementCost(c)+" feet of movement. Check destination, remaining movement, and distance at the table.");
+    if(cartographerSafeHavenOptions(c).length)add("Safe Haven (your Atlas map)","At 0 HP","Destroy the map you carry to set your HP to twice your Artificer level. Confirm the drop just occurred and was not outright death. Resolve the teleport at the table.");
+  }
+  const elixirOwner=alchemistElixirOwner(c);
+  if(elixirOwner){
+    const elixirs=alchemistTrackedElixirs(c);
+    add("Roll Experimental Elixirs","After Long Rest",
+      elixirOwner.revised?"Confirm Alchemist’s Supplies and the completed rest. Roll and track the free vials.":"Confirm Alchemist’s Supplies, touched empty flasks and the completed rest. Roll and track the free elixirs.","alchemistElixirs");
+    if(alchemistExtraElixirOptions(c).length)add("Brew another Experimental Elixir",elixirOwner.revised?"Magic action":"Action",
+      "Confirm the tools and creation. Choose the elixir and one spell slot. The elixir has a separate record and expires at your next Long Rest.");
+    if(alchemistChooseElixirOptions(c).length)add("Choose a rolled Elixir effect","After rolling a 6","Choose one of the first five results for that vial.");
+    if(alchemistDrinkElixirOptions(c).length)add("Drink or administer Experimental Elixir",elixirOwner.revised?"Bonus action":"Action",
+      (elixirOwner.revised?"Confirm the drinker and the 5-foot range if administering to another creature.":"Confirm the drinker; another recipient must be incapacitated.")+
+      " Rolls any healing or temporary HP and consumes only that vial. Apply the results to the confirmed drinker yourself.");
+    if(elixirs.length)add("Remove Experimental Elixir","Disposal or record correction",elixirs.length+" tracked. Remove a vial without rolling or applying effects.");
+  }
+  const cannonOwner=artilleristCannonOwner(c);
+  if(cannonOwner){
+    const cannons=artilleristTrackedCannons(c);
+    if(artilleristCreateCannonOptions(c).length)add("Create Eldritch Cannon",cannonOwner.revised?"Magic action":"Action",
+      "Confirm tools and an empty level surface within 5 feet. Track the cannon separately from your character. Apply size, movement, cover and timing at the table.");
+    if(cannons.length)add("Remove tracked Eldritch Cannon","When it vanishes or is dismissed",
+      cannons.map(x=>x.type).join(", ")+". Each cannon: AC 18, "+(5*cannonOwner.level)+" maximum HP; immune to Poison and Psychic damage. Confirm 0 HP, detonation, dismissal, or the one-hour limit at the table.");
+    add("Roll Eldritch Cannon","Confirm activation or detonation",
+      cannons.length?"Choose the tracked cannon and confirm the trigger, action and distances. Remove it separately after resolving a detonation.":"Confirm a cannon exists at the table. These manual dice controls don’t create or track it.");
+  }
+  if(expansionSubclassLevel(c,"Artificer","Armorer")>=3)
+    add("Convert Arcane Armor",ed==="2024"?"Magic action":"Action","Convert the worn suit to Arcane Armor. Confirm Smith’s Tools. It ignores the Strength requirement; wearing a different suit or dying ends the conversion.");
+  if(armorerGiantStatureOptions(c).length)add(ARMORER_GIANT_STATURE,"Bonus action",
+    "Gain additional reach for 1 minute. Confirm space for any size change; end this when the minute expires.","armorerGiantStature");
+  if(armorerDefensiveFieldAvailable(c))add("Armorer Defensive Field","Bonus action",`Gain ${expansionSubclassLevel(c,"Artificer","Armorer")} Temporary Hit Points. These end when you doff the suit.${ed==="2024"?" Requires Bloodied.":""}`,ed==="2014"?"armorerField":undefined);
   if(artificerInfusionLevel(c)>=1){
     add("Magical Tinkering","Action","Choose a Tiny nonmagical object and one persistent property; oldest ends at Intelligence-modifier limit (minimum one). Confirm size, touch and tool.");
     if((c.inv||[]).some(i=>i.artificerTinkering?.owner===c.id))add("End Magical Tinkering","Action","Touch object and end its property.");
   }
   if(artificerInfusionLevel(c)>=3)add("The Right Tool for the Job","1 hour","Create one set of nonmagical Artisan's Tools; the previous created set vanishes. Confirm uninterrupted hour and tools.");
-  if(artificerInfusionLevel(c)>=6)add("Tool Expertise","Ability check","Double proficiency bonus on any check that uses a tool proficiency. Confirm proficiency and selected ability.");
+  if(artificerInfusionLevel(c)>=6)add("Tool Expertise","Ability check","Choose a known tool proficiency and the ability the DM calls for. The roll uses twice your proficiency bonus.");
   if(artificerInfusionLevel(c)>=2){
     add("Apply Infusion","After Long Rest","Infuse a single mundane item. Confirm that it is nonmagical and that you finished a Long Rest. The oldest infusion ends at the active limit.","infusionCreation");
     if(artificerInfusions(c).length)add("End Infusion","When an infusion expires","Record the end of an infusion under its rules.");
@@ -1850,7 +1901,7 @@ function rollDice(expr) {
   return { total, text: `${n}d${d}${k ? sgn(k) : ""}: ${rolls.join(" + ")}${k ? ` ${k < 0 ? "−" : "+"} ${Math.abs(k)}` : ""} = ${total}` };
 }
 const healSelf = (c, n) => { if(darakhulHungerBlocked(c))return 0; const before = +c.hpCur || 0, max = +c.hp || 0; c.hpCur = Math.min(max, before + n); pcHealed(c, before === 0); return c.hpCur - before; };
-const giveTemp = (c, n) => { if (n > (+c.hpTemp || 0)) { c.hpTemp = n; endSymbioticEntity(c); return true; } return false; };
+const giveTemp = (c, n) => { if (n > (+c.hpTemp || 0)) { c.hpTemp = n; delete c.armorerFieldSuit; endSymbioticEntity(c); return true; } return false; };
 const wearingArmor = c => (c.inv || []).some(i => i.eq && (+i.qty || 0) > 0 && (a => a && a.cat !== "Shield")(eqArmorOf(i, edOf(c))));
 const isActive = (c, n) => !!(c.active || {})[n];
 const maDie = c => { const lv = clsLv(c, "Monk") || c.level; return edOf(c) === "2024" ? (lv >= 17 ? 12 : lv >= 11 ? 10 : lv >= 5 ? 8 : 6) : (lv >= 17 ? 10 : lv >= 11 ? 8 : lv >= 5 ? 6 : 4); };
@@ -2224,6 +2275,327 @@ const LEGACY_INFUSION_CONTRACTS={
  "Helm of Awareness":{kind:"helmet",att:true,text:"While worn, gain Advantage on Initiative and immunity to surprise while you aren’t Incapacitated."},
  "Arcane Propulsion Armor":{kind:"suit",att:true,text:"While worn, walking speed increases by 5 feet. Each empty-handed gauntlet is a proficient melee weapon dealing 1d8 Force with thrown range 20/60 feet. It returns and reattaches after throwing. The suit cannot be removed against the wearer’s will and its replacements for missing limbs work like the original limbs."}
 };
+function cartographerLevel(c){
+ if(edOf(c)!=="2024"||c.death?.dead||CharacterProgression.isGestalt(c))return 0;
+ const ref=subclassEntry("2024","Artificer","Cartographer",false,characterSubclassPrinting(c,"Artificer"));
+ return ref?.src==="efota"?expansionSubclassLevel(c,"Artificer","Cartographer"):0;
+}
+function cartographerAtlasActive(c){
+ const a=c.cartographerAtlas;
+ return cartographerLevel(c)>=3&&a?.owner===c.id&&Number.isInteger(a.count)&&a.count>=1&&a.count<=31&&typeof a.self==="boolean"&&typeof a.carrying==="boolean"&&(!a.carrying||a.self)?a:null;
+}
+function cartographerAtlasOptions(c){
+ if(cartographerLevel(c)<3)return [];
+ return Array.from({length:Math.max(2,1+c.mods.int)-1},(_,i)=>i+2)
+  .flatMap(count=>[[count+":self",count+" maps · carry one yourself"],[count+":other",count+" maps · other creatures only"]]);
+}
+function cartographerRecordAtlas(c,choice){
+ if(!cartographerAtlasOptions(c).some(([id])=>id===choice))return "Choose an eligible atlas set.";
+ const [n,holder]=choice.split(":");c.cartographerAtlas={owner:c.id,count:+n,self:holder==="self",carrying:holder==="self"};
+ return "Recorded "+n+" new maps. Discard the previous set; each map can only be read by its recipient.";
+}
+function cartographerSafeHavenOptions(c){
+ return cartographerLevel(c)>=15&&cartographerAtlasActive(c)?.carrying&&artificerCanAvoidZero(c)
+  ? [["confirm","Confirm the drop just occurred and was not outright death"]] : [];
+}
+function cartographerSafeHaven(c,key){
+ if(!cartographerSafeHavenOptions(c).some(([id])=>id===key))return "Safe Haven requires your carried map and a qualifying drop to 0 HP.";
+ const atlas=cartographerAtlasActive(c);
+ atlas.count--;atlas.self=false;atlas.carrying=false;
+ if(!atlas.count)delete c.cartographerAtlas;
+ c.hpCur=Math.min(+c.hp,2*cartographerLevel(c));pcHealed(c,true);
+ return "Safe Haven: your map vanishes; HP now "+c.hpCur+". Teleport to an unoccupied space within 5 feet of the Cartographer or another current map holder.";
+}
+function cartographerMovementCost(c){
+ if(cartographerLevel(c)<3||["grappled","restrained","paralyzed","petrified","stunned","unconscious"].some(k=>condOn(c,k)))return null;
+ const speed=Number(c.speed);return speed>0?Math.floor(speed/2):null;
+}
+function cartographerMovementOptions(c){
+ if(cartographerMovementCost(c)===null)return [];
+ const options=[["near","Within 10 feet of you"]];
+ if(cartographerAtlasActive(c))options.push(["holder","Within 5 feet of one of your map holders"]);
+ return options;
+}
+function cartographerMovement(c,key){
+ if(!cartographerMovementOptions(c).some(([id])=>id===key))return "No eligible Mapping Magic destination.";
+ const destination=key==="near"?"within 10 feet of you":"within 5 feet of a holder of your current atlas who is within 30 feet of you";
+ return "Spend "+cartographerMovementCost(c)+" feet of movement to teleport to an unoccupied space you can see "+destination+". Confirm enough movement remains this turn.";
+}
+function alchemistElixirOwner(c,includeDead=false){
+ if((!includeDead&&c.death?.dead)||CharacterProgression.isGestalt(c))return null;
+ const ed=edOf(c),level=expansionSubclassLevel(c,"Artificer","Alchemist");
+ if(level<3)return null;
+ const printing=subclassEntry(ed,"Artificer","Alchemist",false,characterSubclassPrinting(c,"Artificer"));
+ if(!printing||!["tce","efota"].includes(printing.src))return null;
+ return {level,src:printing.src,revised:printing.src==="efota"};
+}
+function alchemistElixirHealingDice(c,owner){
+ const dice=owner.revised?owner.level>=15?"4d8":owner.level>=9?"3d8":"2d8":"2d4";
+ return dice+sgn(c.mods.int);
+}
+function alchemistElixirTable(c,owner){
+ const {level,revised}=owner, tier=level>=15?2:level>=9?1:0;
+ const healing=alchemistElixirHealingDice(c,owner);
+ return [
+   "Healing: restore "+healing+" HP",
+   "Swiftness: "+(revised?"Speed":"walking speed")+" +"+(revised?[10,15,20][tier]:10)+" feet for 1 hour",
+   "Resilience: +1 AC for "+(revised?["10 minutes","1 hour","8 hours"][tier]:"10 minutes"),
+   "Boldness: roll a d4 for each attack roll and save for "+(revised?["1 minute","10 minutes","1 hour"][tier]:"1 minute"),
+   "Flight: Fly Speed "+(revised?[10,20,30][tier]:10)+" feet for 10 minutes",
+   revised?"Choose one of the first five results":"Transformation: choose an Alter Self effect for 10 minutes"
+ ];
+}
+function alchemistTrackedElixirs(c){
+ const owner=alchemistElixirOwner(c,true),state=c.alchemistVials;
+ if(!owner||state?.owner!==c.id||state.src!==owner.src||!Array.isArray(state.active))return [];
+ const seen=new Set();
+ return state.active.filter(x=>{
+   if(typeof x?.id!=="string"||!x.id||seen.has(x.id)||!Number.isInteger(x.effect)||x.effect<1||x.effect>6)return false;
+   seen.add(x.id);return true;
+ });
+}
+function alchemistElixirCleanup(c){
+ if(!c.alchemistVials)return;
+ const active=alchemistTrackedElixirs(c);
+ if(active.length)c.alchemistVials.active=active;
+ else delete c.alchemistVials;
+}
+function alchemistAddElixirs(c,owner,effects){
+ const active=[...alchemistTrackedElixirs(c),...effects.map((effect,i)=>({id:uid("elixir")+"-"+i,effect}))];
+ c.alchemistVials={owner:c.id,src:owner.src,active};
+}
+function alchemistRollElixirs(c){
+ const owner=alchemistElixirOwner(c);if(!owner)return "No eligible Alchemist.";
+ const {level,revised}=owner, count=revised?(level>=15?5:level>=9?4:level>=5?3:2):(level>=15?3:level>=6?2:1);
+ const table=alchemistElixirTable(c,owner),effects=Array.from({length:count},()=>rollDice("1d6").total);
+ alchemistAddElixirs(c,owner,effects);
+ return "Experimental Elixirs · "+effects.map(n=>n+": "+table[n-1]).join("; ")+". Vials recorded.";
+}
+function alchemistExtraElixirOptions(c){
+ const owner=alchemistElixirOwner(c);
+ if(!owner||COND_INCAP.some(key=>condOn(c,key)))return [];
+ const table=alchemistElixirTable(c,owner).slice(0,owner.revised?5:6);
+ return pcResources(c).filter(r=>(/^slot[1-9]$/.test(r.key)||r.key==="pact")&&resLeft(c,r)>0).flatMap(r=>
+   table.map((label,i)=>[JSON.stringify([r.key,i+1]),label+" · spend "+r.name]));
+}
+function alchemistBrewElixir(c,key){
+ if(!alchemistExtraElixirOptions(c).some(([id])=>id===key))return "That elixir creation is unavailable.";
+ const [slot,effect]=JSON.parse(key),owner=alchemistElixirOwner(c);
+ alchemistAddElixirs(c,owner,[effect]);c.used[slot]=(+c.used[slot]||0)+1;
+ return "Elixir recorded. "+alchemistElixirTable(c,owner)[effect-1]+".";
+}
+function alchemistChooseElixirOptions(c){
+ const owner=alchemistElixirOwner(c);
+ if(!owner?.revised)return [];
+ const table=alchemistElixirTable(c,owner).slice(0,5);
+ return alchemistTrackedElixirs(c).flatMap((x,i)=>x.effect===6?
+   table.map((label,j)=>[JSON.stringify([x.id,j+1]),"Vial "+(i+1)+" · "+label]):[]);
+}
+function alchemistChooseElixir(c,key){
+ if(!alchemistChooseElixirOptions(c).some(([id])=>id===key))return "That vial choice is unavailable.";
+ const [id,effect]=JSON.parse(key);
+ const vial=alchemistTrackedElixirs(c).find(x=>x.id===id);
+ vial.effect=effect;
+ return "Elixir choice recorded. "+alchemistElixirTable(c,alchemistElixirOwner(c))[effect-1]+".";
+}
+function alchemistRemoveElixirOptions(c){
+ const owner=alchemistElixirOwner(c);if(!owner)return [];
+ const table=alchemistElixirTable(c,owner);
+ return alchemistTrackedElixirs(c).map((x,i)=>[x.id,"Vial "+(i+1)+" · "+(owner.revised&&x.effect===6?"discard unresolved vial":table[x.effect-1])]);
+}
+function alchemistRemoveElixir(c,id){
+ if(!alchemistRemoveElixirOptions(c).some(([key])=>key===id))return "That vial is not available to remove.";
+ c.alchemistVials.active=alchemistTrackedElixirs(c).filter(x=>x.id!==id);
+ alchemistElixirCleanup(c);
+ return "Selected elixir removed. No effects were applied automatically.";
+}
+function alchemistDrinkElixirOptions(c){
+ const owner=alchemistElixirOwner(c);if(!owner)return [];
+ const table=alchemistElixirTable(c,owner);
+ return alchemistTrackedElixirs(c).flatMap((x,i)=>owner.revised&&x.effect===6?[]:[[x.id,"Confirm drinker · Vial "+(i+1)+" · "+table[x.effect-1]]]);
+}
+function alchemistDrinkElixir(c,id){
+ if(!alchemistDrinkElixirOptions(c).some(([key])=>key===id))return "Resolve the vial’s choice and confirm the drinker first.";
+ const owner=alchemistElixirOwner(c),vial=alchemistTrackedElixirs(c).find(x=>x.id===id);
+ const table=alchemistElixirTable(c,owner);
+ const healing=vial.effect===1?rollDice(alchemistElixirHealingDice(c,owner)):null;
+ const reagents=!owner.revised&&owner.level>=9?rollDice("2d6"+sgn(c.mods.int)):null;
+ alchemistRemoveElixir(c,id);
+ const effect=healing?"Healing: "+healing.text+"; restore "+Math.max(0,healing.total)+" HP to the drinker.":table[vial.effect-1]+".";
+ const extra=reagents?" Restorative Reagents: "+reagents.text+"; grant the drinker "+Math.max(1,reagents.total)+" temporary HP.":"";
+ return "Vial consumed. "+effect+extra+" No character sheet effects were applied.";
+}
+function artilleristCannonOwner(c,includeDead=false){
+ if((!includeDead&&c.death?.dead)||CharacterProgression.isGestalt(c))return null;
+ const ed=edOf(c),level=expansionSubclassLevel(c,"Artificer","Artillerist");
+ if(level<3)return null;
+ const printing=subclassEntry(ed,"Artificer","Artillerist",false,characterSubclassPrinting(c,"Artificer"));
+ if(!printing||!(["tce","efota"].includes(printing.src)))return null;
+ return {level,revised:printing.src==="efota"};
+}
+const ARTILLERIST_CANNON_EFFECTS=Object.freeze({
+ Flamethrower:[["flame","Flamethrower · Dexterity save"]],
+ "Force Ballista":[["ballistaAttack","Force Ballista · Spell attack"],["ballistaDamage","Force Ballista · Damage on a hit"]],
+ Protector:[["protect","Protector · Temporary hit points"]]
+});
+function artilleristTrackedCannons(c){
+ const owner=artilleristCannonOwner(c,true),state=c.artilleristCannons;
+ if(!owner||state?.owner!==c.id||state.src!==owner.src||!Array.isArray(state.active))return [];
+ const seen=new Set();
+ return state.active.filter(x=>{
+   if(typeof x?.id!=="string"||!x.id||seen.has(x.id)||!Object.hasOwn(ARTILLERIST_CANNON_EFFECTS,x.type))return false;
+   seen.add(x.id);return true;
+ }).slice(0,owner.level>=15?2:1);
+}
+function artilleristCannonCleanup(c){
+ if(!c.artilleristCannons)return;
+ const active=artilleristTrackedCannons(c);
+ if(active.length)c.artilleristCannons.active=active;
+ else delete c.artilleristCannons;
+}
+function artilleristCreateCannonOptions(c){
+ const owner=artilleristCannonOwner(c),cannons=artilleristTrackedCannons(c);
+ if(!owner||COND_INCAP.some(key=>condOn(c,key))||cannons.length>=(owner.level>=15?2:1))return [];
+ const free=pcResources(c).find(r=>r.key==="artilleristFreeCannon");
+ const costs=free&&resLeft(c,free)>0?[["artilleristFreeCannon","free"]]:pcResources(c)
+   .filter(r=>(/^slot[1-9]$/.test(r.key)||r.key==="pact")&&resLeft(c,r)>0).map(r=>[r.key,"spend "+r.name]);
+ return Object.keys(ARTILLERIST_CANNON_EFFECTS).flatMap(type=>costs.map(([key,label])=>[JSON.stringify([type,key]),type+" · "+label+" · confirm creation"]));
+}
+function artilleristCreateCannon(c,choice){
+ if(!artilleristCreateCannonOptions(c).some(([id])=>id===choice))return "That cannon creation is unavailable.";
+ const [type,key]=JSON.parse(choice),owner=artilleristCannonOwner(c);
+ const active=artilleristTrackedCannons(c);
+ active.push({id:uid("cannon"),type,hp:5*owner.level});
+ c.artilleristCannons={owner:c.id,src:owner.src,active};
+ c.used[key]=(+c.used[key]||0)+1;
+ return type+" created: AC 18, "+(5*owner.level)+" maximum HP. Confirm the one-hour duration at the table.";
+}
+function artilleristRemoveCannonOptions(c){
+ return artilleristTrackedCannons(c).map((x,i)=>[x.id,"Cannon "+(i+1)+" · "+x.type+" · confirm removal"]);
+}
+function artilleristRemoveCannon(c,id){
+ const cannons=artilleristTrackedCannons(c),found=cannons.find(x=>x.id===id);
+ if(!found)return "That cannon is no longer tracked.";
+ c.artilleristCannons.active=cannons.filter(x=>x.id!==id);
+ artilleristCannonCleanup(c);
+ return found.type+" removed.";
+}
+function artilleristCannonHP(c,cannon){
+ const max=5*(artilleristCannonOwner(c,true)?.level||0);
+ return Number.isSafeInteger(cannon.hp)&&cannon.hp>0?Math.min(max,cannon.hp):max;
+}
+function artilleristSetCannonHP(c,id,hp){
+ const cannon=artilleristTrackedCannons(c).find(x=>x.id===id), owner=artilleristCannonOwner(c);
+ if(!cannon||!owner||!Number.isSafeInteger(hp)||hp<0||hp>5*owner.level)return "";
+ if(hp===0)return artilleristRemoveCannon(c,id)+" It vanished at 0 HP.";
+ cannon.hp=hp;
+ return cannon.type+" at "+hp+" / "+(5*owner.level)+" HP.";
+}
+function artilleristCannonSheetHTML(c){
+ const owner=artilleristCannonOwner(c,true);
+ if(!owner)return "";
+ const max=5*owner.level;
+ return artilleristTrackedCannons(c).map((cannon,i)=>`<div class="abl"><div class="abl-h"><b>Eldritch Cannon ${i+1}: ${esc(cannon.type)}</b></div><div class="ft-desc">
+   <p>AC 18 · Immune to Poison and Psychic damage</p>
+   <label>Current HP <input aria-label="Cannon ${i+1} current HP" type="number" min="0" max="${max}" step="1" value="${artilleristCannonHP(c,cannon)}" data-artillerist-cannon-hp="${esc(cannon.id)}" ${c.death?.dead?"disabled":""}> / ${max}</label>
+   <p class="hint">Enter HP after adjudicating damage or repairs. Recording 0 HP removes this cannon.${owner.revised&&owner.level>=9?" Resolve any qualifying detonation reaction before recording 0 HP.":""}</p></div></div>`).join("");
+}
+function artilleristCannonRollOptions(c){
+ const owner=artilleristCannonOwner(c);if(!owner)return [];
+ const detonate=["detonate",owner.revised?"Detonate · Reaction after cannon takes damage":"Detonate · Action"];
+ const tracked=artilleristTrackedCannons(c);
+ if(tracked.length)return tracked.flatMap((x,i)=>[...ARTILLERIST_CANNON_EFFECTS[x.type],...(owner.level>=9?[detonate]:[])].map(
+   ([effect,label])=>[JSON.stringify([x.id,effect]),"Cannon "+(i+1)+" · "+label]));
+ const preferred=choiceOf(c,"Eldritch Cannon")[0],all=ARTILLERIST_CANNON_EFFECTS;
+ const choices=owner.level>=15?Object.values(all).flat():Object.hasOwn(all,preferred)?[...all[preferred]]:[];
+ if(owner.level>=9&&(Object.hasOwn(all,preferred)||owner.level>=15))choices.push(detonate);
+ return choices;
+}
+function artilleristCannonRoll(c,choice){
+ const owner=artilleristCannonOwner(c);
+ if(!owner||!artilleristCannonRollOptions(c).some(([id])=>id===choice))return "Select an eligible cannon effect.";
+ if(artilleristTrackedCannons(c).length)choice=JSON.parse(choice)[1];
+ const dc=8+c.prof+c.mods.int,expr=(owner.level>=9?"3":"2")+"d8";
+ if(choice==="flame")return area("Flamethrower",expr,"dex",dc,"fire","Confirm the 15-foot cone and a Bonus Action within 60 feet of the cannon. Half damage on a successful save.",{chooseTargets:true,includeSelf:true});
+ if(choice==="ballistaAttack")return rollMsg("Force Ballista","1d20"+sgn(c.prof+c.mods.int),"Confirm a ranged spell attack from the cannon against a target within 120 feet.");
+ if(choice==="ballistaDamage")return roll("Force Ballista",expr,"damage","Force damage on a hit; push an eligible creature up to 5 feet away from the cannon.");
+ if(choice==="protect")return roll("Protector",(owner.revised&&owner.level>=9?"2d8":"1d8")+sgn(Math.max(1,c.mods.int)),"temp","Confirm the cannon and chosen creatures within 10 feet. Temporary hit points do not stack.");
+ return area("Explosive Cannon",owner.revised?"3d10":"3d8","dex",dc,"force",
+  (owner.revised?"React when the cannon takes damage. ":"Use an action. ")+"Confirm you are within 60 feet; destroy the cannon and choose creatures within 20 feet of it. Half damage on a successful save.",
+  {chooseTargets:true,includeSelf:true});
+}
+const ARMORER_GIANT_STATURE="Dreadnaught Giant Stature";
+function armorerGiantStatureLevel(c){
+ if(edOf(c)!=="2024"||CharacterProgression.isGestalt(c))return 0;
+ const ref=subclassEntry("2024","Artificer","Armorer",false,characterSubclassPrinting(c,"Artificer"));
+ return ref?.src==="efota"?expansionSubclassLevel(c,"Artificer","Armorer"):0;
+}
+function armorerGiantStatureOptions(c,wornId){
+ const level=armorerGiantStatureLevel(c);
+ if(level<3||!c.armorerArcaneArmor||!armorerArcaneArmorActive(c,wornId??pcWornArmor(c).body?.i?.id,"Dreadnaught"))return [];
+ const choices=[["same","Keep current size / not enough room"],["Large","Large · confirm space"]];
+ if(level>=15)choices.push(["Huge","Huge · confirm space"]);
+ return choices;
+}
+function armorerGiantStature(c){
+ const mode=c.active?.[ARMORER_GIANT_STATURE];
+ if(!mode||!armorerGiantStatureOptions(c).some(([id])=>id===mode))return null;
+ const perfected=armorerGiantStatureLevel(c)>=15;
+ return {size:mode==="same"?"":mode,reach:perfected?10:5,perfected};
+}
+function armorerArcaneArmorActive(c,id,model){
+ return !!id&&c.armorerArcaneArmor===id&&!c.death?.dead&&!CharacterProgression.isGestalt(c)&&expansionSubclassLevel(c,"Artificer","Armorer")>=3&&
+   (!model||choiceOf(c,"Armor Model")[0]===model);
+}
+function armorerArcaneArmorCleanup(c,wornId){
+ if(c.active?.[ARMORER_GIANT_STATURE]&&!armorerGiantStatureOptions(c,wornId).some(([id])=>id===c.active[ARMORER_GIANT_STATURE]))delete c.active[ARMORER_GIANT_STATURE];
+ if(c.armorerFieldSuit){
+   if(+c.hpTemp<=0||!c.hpTemp)delete c.armorerFieldSuit;
+   else if(c.armorerFieldSuit!==wornId||!armorerArcaneArmorActive(c,wornId)){
+     delete c.armorerFieldSuit;c.hpTemp="";
+   }
+ }
+ if(!c.armorerArcaneArmor)return;
+ const item=(c.inv||[]).find(i=>i.id===c.armorerArcaneArmor&&+i.qty===1);
+ const armor=item&&eqArmorOf(item,edOf(c));
+ if(!armor||armor.cat==="Shield"||(wornId&&wornId!==item.id)||!armorerArcaneArmorActive(c,item.id))delete c.armorerArcaneArmor;
+}
+function armorerArcaneArmorOptions(c){
+ if(c.death?.dead||CharacterProgression.isGestalt(c)||expansionSubclassLevel(c,"Artificer","Armorer")<3)return [];
+ const id=pcWornArmor(c).body?.i?.id;
+ const item=(c.inv||[]).find(i=>i.id===id&&+i.qty===1);
+ return item&&!armorerArcaneArmorActive(c,id)?[[id,item.n+" · confirm Smith’s Tools"]]:[];
+}
+function armorerSetArcaneArmor(c,id){
+ if(!armorerArcaneArmorOptions(c).some(([candidate])=>candidate===id))return "Wear an eligible suit of armor first.";
+ c.armorerArcaneArmor=id;
+ return "Arcane Armor set. Confirm you have Smith’s Tools in hand.";
+}
+function armorerDefensiveFieldAvailable(c){
+ if(!c.armorerArcaneArmor||choiceOf(c,"Armor Model")[0]!=="Guardian"||!armorerArcaneArmorActive(c,c.armorerArcaneArmor))return false;
+ if(edOf(c)==="2024"&&(!(Number(c.hpCur)>0)||Number(c.hpCur)*2>Number(c.hp)))return false;
+ return pcWornArmor(c).body?.i?.id===c.armorerArcaneArmor;
+}
+function armorerDefensiveField(c){
+ if(!armorerDefensiveFieldAvailable(c))return "Wear your Guardian Arcane Armor and meet its activation requirements.";
+ const amount=expansionSubclassLevel(c,"Artificer","Armorer");
+ if(!giveTemp(c,amount))return "Defensive Field: you keep your existing temporary hit points.";
+ c.armorerFieldSuit=c.armorerArcaneArmor;
+ return "Defensive Field: "+amount+" temporary hit points until you doff the suit.";
+}
+function artificerToolExpertiseOptions(c){
+ if(artificerInfusionLevel(c)<6||c.death?.dead||CharacterProgression.isGestalt(c))return [];
+ const known=artificerKnownToolNames(c,profInfo(c).tools);
+ return LEGACY_GITH_TOOLS.filter(t=>known.has(featTrainingName(t))).flatMap(tool=>AB.map(ab=>
+   [JSON.stringify([tool,ab]),tool+" · "+AB_FULL[ab]]));
+}
+function artificerRollToolExpertise(c,key){
+ if(!artificerToolExpertiseOptions(c).some(([id])=>id===key))return "Choose a proficient tool and ability.";
+ const [tool,ab]=JSON.parse(key);
+ const markTool=legacyMarkChecks(c)?.tools.find(t=>featTrainingName(t)===featTrainingName(tool));
+ const r=rollD20(c,"Tool Expertise · "+tool,c.mods[ab]+2*c.prof,"check",ab,{proficient:true,...(markTool?{markTool}:{})});
+ return "Tool Expertise · "+tool+": "+r.total+" (double proficiency).";
+}
 function artificerInfusionLevel(c){return edOf(c)==="2014"?clsLv(c,"Artificer"):0;}
 // The 2014 DMG reference links Quiver of Ehlonna to its SRD equivalent.
 const legacyReplicaPlanName=ref=>ref.n==="Efficient Quiver"?"Quiver of Ehlonna":ref.n;
@@ -2307,11 +2679,15 @@ function artificerEndInfusion(c,i){
  if(spec?.att&&!inventoryNeedsAttunement(i,inventoryCatalogItem(i,edOf(c))))i.attuned=false;
  return true;
 }
+function artificerInfusionDisplacements(c){
+ const active=artificerInfusions(c).sort((a,b)=>(+a.artificerInfusion.created||0)-(+b.artificerInfusion.created||0));
+ const cap=artificerPlanLimits("2014",artificerInfusionLevel(c)).active;
+ return cap>0?active.slice(0,Math.max(0,active.length-cap+1)):[];
+}
 function artificerApplyInfusion(c,key){
  if(!artificerInfusionOptions(c).some(x=>x[0]===key))return "Select a known infusion and eligible nonmagical individual item.";
- const [name,id,damageType]=JSON.parse(key),i=c.inv.find(x=>x.id===id),active=artificerInfusions(c),cap=artificerPlanLimits("2014",artificerInfusionLevel(c)).active;
- active.sort((a,b)=>(+a.artificerInfusion.created||0)-(+b.artificerInfusion.created||0));
- while(active.length>=cap)artificerEndInfusion(c,active.shift());
+ const [name,id,damageType]=JSON.parse(key),i=c.inv.find(x=>x.id===id);
+ for(const previous of artificerInfusionDisplacements(c))artificerEndInfusion(c,previous);
  c.artificerInfusionSeq=(+c.artificerInfusionSeq||0)+1;
  i.artificerInfusion={owner:c.id,name,created:c.artificerInfusionSeq,damageType};
  const replica=legacyReplicaRef(name);
@@ -2400,10 +2776,26 @@ function artificerKnownPlans(c){
  return [...new Set(choiceOf(c,"Replicate Magic Item"))].filter(id=>allowed.has(id)).slice(0,artificerPlanLimits("2024",clsLv(c,"Artificer")).known);
 }
 function artificerReplicas(c){return (c.inv||[]).filter(i=>i.artificerOrigin?.kind==="replica"&&i.artificerOrigin.owner===c.id&&+i.qty===1&&i.ref===i.artificerOrigin.plan);}
+// Inventory arrows change presentation, not the age of a creation.
+function artificerReplicaOrder(c,persist=true){
+ const items=artificerReplicas(c);
+ const ord=i=>i.artificerOrigin.replicaOrder;
+ const valid=n=>Number.isSafeInteger(n)&&n>0;
+ items.sort((a,b)=>(valid(ord(a))?ord(a):Infinity)-(valid(ord(b))?ord(b):Infinity));
+ const ranks=items.map(ord);
+ // Existing saves had no age marker; their saved order is the best available fallback.
+ if(persist&&(ranks.some(n=>!valid(n)||n>=Number.MAX_SAFE_INTEGER-1)||new Set(ranks).size!==ranks.length))
+  items.forEach((item,index)=>{item.artificerOrigin.replicaOrder=index+1;});
+ return items;
+}
 function artificerInventoryItem(c,x,kind){
  return {id:uid("i"),ref:x.id,n:x.n,qty:1,w:x.w||0,att:!!x.att,attuned:false,value:x.c,note:kind==="replica"?"Artificer replica; not permanent":"Tinker's Magic; vanishes on Long Rest",artificerOrigin:{kind,owner:c.id,plan:x.id}};
 }
-function artificerRemove(c,i){c.inv=(c.inv||[]).filter(x=>x.id!==i.id);if(c.artificerStored?.iid===i.id){delete c.artificerStored;if(c.used)delete c.used.artificerStored;}}
+function artificerRemove(c,i){
+ if(i.artificerInfusion?.owner===c.id)artificerEndInfusion(c,i);
+ c.inv=(c.inv||[]).filter(x=>x.id!==i.id);
+ if(c.artificerStored?.iid===i.id){delete c.artificerStored;if(c.used)delete c.used.artificerStored;}
+}
 function artificerForgetPlan(c,id){
  for(const i of artificerReplicas(c).filter(x=>x.ref===id))artificerRemove(c,i);
 }
@@ -2441,12 +2833,27 @@ function artificerCreateOptions(c){
  const active=new Set(artificerReplicas(c).map(i=>i.ref));
  return artificerPlanOptions(c).filter(x=>artificerKnownPlans(c).includes(x[0])&&!active.has(x[0]));
 }
+function artificerReplicaDisplacements(c,ordered=artificerReplicaOrder(c,false)){
+ const cap=artificerPlanLimits("2024",clsLv(c,"Artificer")).active;
+ return cap>0?ordered.slice(0,Math.max(0,ordered.length-cap+1)):[];
+}
+function artificerReplacementTargets(c,action,choice){
+ const legacy=action==="Apply Infusion";
+ const options=legacy?artificerInfusionOptions(c):artificerCreateOptions(c);
+ if(!options.some(([id])=>id===choice))return null;
+ return (legacy?artificerInfusionDisplacements(c):artificerReplicaDisplacements(c)).map(item=>{
+  const origin=legacy?item.artificerInfusion:item.artificerOrigin;
+  return {item,origin,label:legacy?item.n+" ("+(origin.original?"Replicate Magic Item":origin.name)+")":item.n};
+ });
+}
 function artificerCreateReplica(c,id){
  if(!artificerCreateOptions(c).some(x=>x[0]===id))return "Select a known plan not already active.";
- const x=itFind(id),cap=artificerPlanLimits("2024",clsLv(c,"Artificer")).active;
- c.inv=c.inv||[];const active=artificerReplicas(c);
- while(active.length>=cap)artificerRemove(c,active.shift());
- c.inv.push(artificerInventoryItem(c,x,"replica"));return "Created "+x.n+".";
+ const x=itFind(id);
+ c.inv=c.inv||[];const active=artificerReplicaOrder(c);
+ const replica=artificerInventoryItem(c,x,"replica");
+ replica.artificerOrigin.replicaOrder=(active.at(-1)?.artificerOrigin.replicaOrder||0)+1;
+ for(const previous of artificerReplicaDisplacements(c,active))artificerRemove(c,previous);
+ c.inv.push(replica);return "Created "+x.n+".";
 }
 function artificerDrainOptions(c){
  if(edOf(c)!=="2024"||clsLv(c,"Artificer")<6)return [];
@@ -2464,8 +2871,9 @@ function artificerTransmuteOptions(c){
 }
 function artificerTransmute(c,key){
  if(!artificerTransmuteOptions(c).some(x=>x[0]===key))return "No eligible transformation.";
- const [iid,id]=JSON.parse(key),i=artificerReplicas(c).find(x=>x.id===iid);
+ const [iid,id]=JSON.parse(key),i=artificerReplicaOrder(c).find(x=>x.id===iid);
  const replacement=artificerInventoryItem(c,itFind(id),"replica");
+ replacement.artificerOrigin.replicaOrder=i.artificerOrigin.replicaOrder;
  if(+i.artificerOrigin.deathDays>0)replacement.artificerOrigin.deathDays=i.artificerOrigin.deathDays;
  const at=c.inv.indexOf(i);artificerRemove(c,i);c.inv.splice(at,0,replacement);
  return "Transmuted "+i.n+" into "+replacement.n+".";
@@ -3016,7 +3424,7 @@ const ACT = {
  }])),
  "Storm Rune foresight":{kind:"instant",choices:[["advantage","Advantage"],["disadvantage","Disadvantage"]],use:(c,choice)=>`Apply ${choice} to the qualifying d20 roll and expend your Reaction.`},
  "Symbiotic Entity":{kind:"toggle",choices:c=>[["take",`Use ${4*sporesLevel(c)} temporary HP from Symbiotic Entity`]],start:c=>{
-   c.hpTemp=4*sporesLevel(c);return `Symbiotic Entity grants ${c.hpTemp} temporary HP.`;
+   delete c.armorerFieldSuit;c.hpTemp=4*sporesLevel(c);return `Symbiotic Entity grants ${c.hpTemp} temporary HP.`;
  }},
  "Halo of Spores":{kind:"instant",use:c=>sporesDamage(c,"Halo of Spores","Confirm the visible creature’s movement or turn start within 10 feet and spend your Reaction.")},
  "Fungal Infestation":{kind:"instant",choices:fungalCorpseChoices,use:animateFungalZombie},
@@ -3083,6 +3491,27 @@ const ACT = {
  "End Magical Tinkering":{kind:"instant",choices:c=>(c.inv||[]).filter(i=>i.artificerTinkering?.owner===c.id).map(i=>[i.id,i.n+" · "+i.artificerTinkering.kind]),use:legacyTinkeringEnd},
  "The Right Tool for the Job":{kind:"instant",choices:legacyRightToolOptions,use:legacyRightTool},
 
+ "Convert Arcane Armor":{kind:"instant",choices:armorerArcaneArmorOptions,use:armorerSetArcaneArmor},
+ "Tool Expertise":{kind:"instant",choices:artificerToolExpertiseOptions,use:artificerRollToolExpertise},
+ "Roll Eldritch Cannon":{kind:"instant",choices:artilleristCannonRollOptions,use:artilleristCannonRoll},
+ "Create Eldritch Cannon":{kind:"instant",choices:artilleristCreateCannonOptions,use:artilleristCreateCannon},
+ "Remove tracked Eldritch Cannon":{kind:"instant",choices:artilleristRemoveCannonOptions,use:artilleristRemoveCannon},
+ "Roll Experimental Elixirs":{kind:"instant",use:alchemistRollElixirs},
+ "Brew another Experimental Elixir":{kind:"instant",choices:alchemistExtraElixirOptions,use:alchemistBrewElixir},
+ "Choose a rolled Elixir effect":{kind:"instant",choices:alchemistChooseElixirOptions,use:alchemistChooseElixir},
+ "Remove Experimental Elixir":{kind:"instant",choices:alchemistRemoveElixirOptions,use:alchemistRemoveElixir},
+ "Drink or administer Experimental Elixir":{kind:"instant",choices:alchemistDrinkElixirOptions,use:alchemistDrinkElixir},
+ "Record Adventurer’s Atlas":{kind:"instant",choices:cartographerAtlasOptions,use:cartographerRecordAtlas},
+ "Put away your Atlas map":{kind:"instant",use:c=>{cartographerAtlasActive(c).carrying=false;return "Your Atlas map no longer adds to your initiative."}},
+ "Record carrying your Atlas map":{kind:"instant",use:c=>{cartographerAtlasActive(c).carrying=true;return "Your carried Atlas map now adds 1d4 to initiative."}},
+ "Mapping Magic teleport":{kind:"instant",choices:cartographerMovementOptions,use:cartographerMovement},
+ "Safe Haven (your Atlas map)":{kind:"instant",choices:cartographerSafeHavenOptions,use:cartographerSafeHaven},
+
+ [ARMORER_GIANT_STATURE]:{kind:"toggle",choices:armorerGiantStatureOptions,start:c=>{
+   const state=armorerGiantStature(c);
+   return "Giant Stature: +"+state.reach+" feet of reach for 1 minute. End it when the minute expires.";
+ }},
+ "Armorer Defensive Field":{kind:"instant",use:armorerDefensiveField},
  "Apply Infusion":{kind:"instant",choices:artificerInfusionOptions,use:artificerApplyInfusion},
  "Death Coil":{kind:"instant",choices:deathCoilChoices,cost:(c,choice)=>+choice.split(":")[1],use:deathCoilUse},
  "End Infusion":{kind:"instant",choices:c=>artificerInfusions(c).map(i=>[i.id,i.artificerInfusion.original?i.n:i.n+" · "+i.artificerInfusion.name]),use:(c,id)=>artificerEndInfusion(c,c.inv.find(i=>i.id===id))?"Infusion ended.":"No active infusion."},
@@ -3136,7 +3565,7 @@ const ACT = {
   "Cunning Strike":{kind:"instant",choices:cunningStrikeOptions,use:(c,ch)=>{if(!ch)return "Choose an eligible effect.";const critical=ch.endsWith(":crit"),ids=ch.replace(/:crit$/,"").split("+"),p=cunningStrikePlan(clsLv(c,"Rogue"),ids,hasPoisonersKit(c),critical);if(!p)return "Invalid Cunning Strike.";const n=p.dice?rollDice(p.dice+"d6").total:0;return "Cunning Strike: "+n+" extra damage (weapon damage type), "+p.cost+" dice forgone; save DC "+(8+c.mods.dex+c.prof)+". "+p.effects.join(" ");}},
   "Brutal Strike":{kind:"instant",choices:brutalStrikeOptions,use:(c,ch)=>{if(!isActive(c,"Reckless Attack")||!brutalStrikeOptions(c).some(([id])=>id===ch))return "Requires an eligible Reckless Attack; forgo Advantage before rolling.";const critical=ch.endsWith(":crit"),n=(classFeatureLevel(c,"Barbarian")>=17?2:1)*(critical?2:1);return rollMsg("Brutal Strike",n+"d10",ch.replace(/:crit$/,"").replaceAll("+"," and ")+"; resolve target and movement effects manually.");}},
   "Arcane Apotheosis":{kind:"none"},
-  "Flash of Genius":{kind:"instant",use:c=>"Flash of Genius: "+sgn(edOf(c)==="2024"?Math.max(1,c.mods.int):c.mods.int)+" to the eligible check or save. Apply manually."},
+  "Flash of Genius":{kind:"instant",use:c=>"Flash of Genius: "+sgn(edOf(c)==="2024"?Math.max(1,c.mods.int):c.mods.int)+" to the eligible check or save. Apply manually."+(cartographerLevel(c)>=9?" Ingenious Movement: as part of this Reaction, you or a willing creature you see within 30 feet may teleport up to 30 feet to a visible unoccupied space.":"")},
   "Wild Companion":{kind:"instant",choices:wildCompanionOptions,use:castWildCompanion},
   "Divine Intervention":{kind:"instant",choices:divineInterventionChoices,noCost:true,use:(c,ch)=>{const u=pcResources(c).find(r=>r.key==="divineIntervention");if(!u||!resLeft(c,u)||(+c.divineInterventionCooldown||0)>0||!divineInterventionChoices(c).some(([id])=>id===ch)||isActive(c,"Rage")||c.armorUntrained)return "No eligible spell or Divine Intervention use available.";const sp=spellOf("2024",ch);c.used=c.used||{};c.used.divineIntervention=1;const end=sp.co?concStart(c,ch):"";if(ch==="Wish")c.divineInterventionCooldown=rollDice("2d4").total;return {msg:"Divine Intervention: cast "+ch+" without a slot or Material components. Resolve spell effects manually."+(end?" "+end:"")+(ch==="Wish"?" Cooldown: "+c.divineInterventionCooldown+" Long Rests.":"")};}},
   "Uncanny Metabolism":{kind:"instant",use:c=>{const n=restoreResource(c,"ki",clsLv(c,"Monk")),healed=healSelf(c,clsLv(c,"Monk")+rollDice("1d"+maDie(c)).total);return "Uncanny Metabolism: regained "+n+" Focus Points and "+healed+" HP."}},
@@ -3626,7 +4055,7 @@ function actApply(targetId, amount, kind, options={}) {
     const ward=isMixed?pcMixedDamageThroughWard(plan,edOf(p),absorb):typed?pcDamageThroughWard(amount,defense,edOf(p),absorb):absorb(amount);
     const blessing=!typed&&options.rolledDamage&&ward.left>0&&ravenQueenBlessingActive(p);
     const damage=ward.left>0?wowNoseDamage(p,blessing?Math.floor(ward.left/2):ward.left):0;
-    let left = damage; const tmp = +p.hpTemp || 0; if (tmp) { const use = Math.min(tmp, left); p.hpTemp = tmp - use || ""; left -= use; }
+    let left = damage; const tmp = +p.hpTemp || 0; if (tmp) { const use = Math.min(tmp, left); p.hpTemp = tmp - use || ""; if(!p.hpTemp)delete p.armorerFieldSuit; left -= use; }
     if(damage>0&&!+p.hpTemp)endSymbioticEntity(p);
     p.hpCur = Math.max(0, cur - left); const dn = pcDamaged(p, damage, cur === 0, Math.max(0,left-cur)); pcPersist(); return `${p.name} takes ${damage} damage${typed?" "+(isMixed?"(mixed types)":options.damageType)+" after recorded defenses":blessing?" after Raven Queen resistance":""}${ward.absorbed?` (${ward.absorbed} absorbed by Arcane Ward)`:""} (${p.hpCur}/${max}${+p.hpTemp ? `, ${p.hpTemp} temp left` : ""}).${dn.length ? " " + dn.map(cap1).join(". ") + "." : ""}`;
   }
