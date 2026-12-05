@@ -158,6 +158,12 @@ test("initiative advantage follows active item rules without trusting the 2014 D
       const multiTypeResistanceRemovedOnUnequip = !["bludgeoning", "piercing", "slashing"].some(type => itemResistanceTypes(armorWearer).includes(type));
       armorCopy.eq = true; armorCopy.attuned = false;
       const multiTypeResistanceRequiresAttunement = !["bludgeoning", "piercing", "slashing"].some(type => itemResistanceTypes(armorWearer).includes(type));
+      const conditionalMulti = { ...legacy, inv: [{ id: "conditional-multi", n: "Conditional Wrap", qty: 1, eq: true,
+        itemRules: { kind: "custom", n: "Conditional Wrap", d: "While wearing this wrap, you have resistance to bludgeoning, piercing, and slashing damage." } }] };
+      const conditionalMultiResistanceTypes = itemResistanceTypes(conditionalMulti);
+      const conditionalMultiTypeResistanceIgnored = !conditionalMultiResistanceTypes.length;
+      const temporaryMultiTypeResistanceIgnored = !itemResistanceTypes({ ...legacy, inv: [{ id: "temporary-multi", n: "Temporary Wrap", qty: 1, eq: true,
+        itemRules: { kind: "custom", n: "Temporary Wrap", d: "You have resistance to bludgeoning, piercing, and slashing damage until the start of your next turn." } }] }).length;
       return { equippedAndAttuned, unequipped, unattuned, combinedWording, rodPerception, unselectedVariantIgnored,
         selectedVariantApplied, selectedVariantPerception, passiveStealth, stealthRemoved, conditionalSightNotAssumed,
         spellSaveAdvantage, spellContextRequired, attunementRequired, conditionalTargetNotAssumed,
@@ -168,7 +174,7 @@ test("initiative advantage follows active item rules without trusting the 2014 D
         fireHasNoOtherPlaneResistance, airPlaneResistance, earthPlaneResistance, homebrewVulnerabilityWorks,
         vulnerabilityRemovedOnUnequip, choiceDependentVulnerabilityIgnored, objectVulnerabilityIgnored,
         multiTypeResistanceWorks, activatedImmunityRemainsManual, multiTypeResistanceRemovedOnUnequip,
-        multiTypeResistanceRequiresAttunement };
+        multiTypeResistanceRequiresAttunement, conditionalMultiTypeResistanceIgnored, temporaryMultiTypeResistanceIgnored };
     });
     assert.deepEqual(result, {
       equippedAndAttuned: true,
@@ -213,6 +219,8 @@ test("initiative advantage follows active item rules without trusting the 2014 D
       activatedImmunityRemainsManual: true,
       multiTypeResistanceRemovedOnUnequip: true,
       multiTypeResistanceRequiresAttunement: true,
+      conditionalMultiTypeResistanceIgnored: true,
+      temporaryMultiTypeResistanceIgnored: true,
     });
   } finally {
     await browser.close();

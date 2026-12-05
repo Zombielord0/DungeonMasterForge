@@ -343,7 +343,13 @@ function itemResistanceTypes(c) {
         const list = [...text.matchAll(new RegExp(`\\byou have resistance to (${damageType}(?:\\s*,\\s*(?:and\\s+)?${damageType}|\\s+and\\s+${damageType})*) damage\\b`, "gi"))];
         const clauses = [...text.matchAll(/\bresistance to\b/gi)];
         if (list.length === 1 && clauses.length === 1) {
-          const selected = [...list[0][1].matchAll(new RegExp(`\\b(${types})\\b`, "gi"))].map(match => match[1].toLowerCase());
+          const sentenceStart = Math.max(text.lastIndexOf(".", list[0].index), text.lastIndexOf("!", list[0].index), text.lastIndexOf("?", list[0].index), text.lastIndexOf("\n", list[0].index)) + 1;
+          const prefix = text.slice(sentenceStart, list[0].index).replace(/^\s*[-*•]\s*/, "").trim();
+          const after = list[0].index + list[0][0].length;
+          const sentenceEnd = text.slice(after).search(/[.!?\n]/);
+          const suffix = sentenceEnd < 0 ? "" : text.slice(after, after + sentenceEnd).trim().replace(/\s+/g, " ");
+          const direct = prefix === "" && /^(?:|while you wear this armor|while wearing this armor)$/i.test(suffix);
+          const selected = direct ? [...list[0][1].matchAll(new RegExp(`\\b(${types})\\b`, "gi"))].map(match => match[1].toLowerCase()) : [];
           if (selected.length > 1) selected.forEach(type => out.add(type));
         }
       }
