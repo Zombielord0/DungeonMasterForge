@@ -3571,6 +3571,7 @@ function pcTypedDamageDefenses(c,type){
   if(!res||!imm||!vul||fx.form)return null;
   if(edOf(c)==="2014"&&c.active?.["Fiendish Resilience"]===type&&!res.has(type))return null;
   for(const itemType of itemResistanceTypes(c))if(FIGHT_DAMAGE_TYPES.includes(itemType))res.add(itemType);
+  for(const itemType of itemDamageImmunities(c))if(FIGHT_DAMAGE_TYPES.includes(itemType))imm.add(itemType);
   for(const value of fx.res)if(FIGHT_DAMAGE_TYPES.includes(value))res.add(value);
   if(condOn(c,"petrified"))res.add(type);
   return {resistant:res.has(type),immune:imm.has(type),vulnerable:vul.has(type)};

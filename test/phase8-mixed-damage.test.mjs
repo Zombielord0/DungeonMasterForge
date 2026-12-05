@@ -4,7 +4,7 @@ import {readFileSync} from "node:fs";
 import vm from "node:vm";
 const fight=readFileSync(new URL("../src/app/05b-fight.js",import.meta.url),"utf8");
 const sheet=readFileSync(new URL("../src/app/13b-abilities-rests.js",import.meta.url),"utf8");
-const ctx=vm.createContext({pcFx:c=>({res:new Set(),form:c.form}),itemResistanceTypes:c=>c.itemRes||[],edOf:c=>c.ed,condOn:()=>false});
+const ctx=vm.createContext({pcFx:c=>({res:new Set(),form:c.form}),itemResistanceTypes:c=>c.itemRes||[],itemDamageImmunities:c=>c.itemImm||[],edOf:c=>c.ed,condOn:()=>false});
 vm.runInContext(fight.slice(fight.indexOf("const FIGHT_DAMAGE_TYPES ="),fight.indexOf("// All encounter foe damage"))+"\n"+sheet.slice(sheet.indexOf("function pcTypedDamageDefenses("),sheet.indexOf("\nfunction actApply(")),ctx);
 const parse=vm.runInContext("fightParseDamageParts",ctx), foe=vm.runInContext("fightMixedFoeDamage",ctx), plan=vm.runInContext("pcMixedDamagePlan",ctx), ward=vm.runInContext("pcMixedDamageThroughWard",ctx);
 test("mixed damage validates, combines repeated types and resolves defenses",()=>{

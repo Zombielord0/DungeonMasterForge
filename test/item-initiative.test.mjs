@@ -89,11 +89,31 @@ test("initiative advantage follows active item rules without trusting the 2014 D
       legacy.inv.push({ id: "homebrew-mantle", n: "Homebrew Mantle", qty: 1, eq: true,
         itemRules: { kind: "custom", n: "Homebrew Mantle", d: "You have advantage on saving throws against spells." } });
       const homebrewSpellSaveWorks = rollState(legacy, "save", "wis", { spellSave: true }).adv.some(x => x.includes("Homebrew Mantle"));
+      const periapt = IT.data["2024"].find(x => x.n === "Periapt of Proof against Poison");
+      const periaptCopy = { id: "poison-periapt", ref: periapt.id, n: periapt.n, qty: 1, eq: true, attuned: true };
+      active.inv.push(periaptCopy);
+      const passiveImmunities = itemDamageImmunities(active).includes("poison") && itemConditionImmunities(active).includes("poisoned") &&
+        pcTypedDamageDefenses(active, "poison")?.immune === true && defList(active).find(x => x[0] === "Immune")?.[1].includes("poison") &&
+        defList(active).find(x => x[0] === "Condition immunities")?.[1].includes("poisoned");
+      const conditionEncounter = { enemies: [] }, pcActor = { t: "pc", id: active.id, pc: active, name: active.name };
+      const poisonedConditionBlocked = fightAddCond({}, conditionEncounter, pcActor, { k: "poisoned", ends: "removed" }) === null && !conditionEncounter.pcConds;
+      periaptCopy.eq = false;
+      const unequipRemovesImmunities = !itemDamageImmunities(active).includes("poison") && !itemConditionImmunities(active).includes("poisoned");
+      periaptCopy.eq = true; periaptCopy.attuned = false;
+      const attunementRemovesImmunities = !itemDamageImmunities(active).includes("poison") && !itemConditionImmunities(active).includes("poisoned");
+      const legacyPeriapt = IT.data["2014"].find(x => x.n === "Periapt of Proof against Poison");
+      legacy.inv.push({ id: "legacy-periapt", ref: legacyPeriapt.id, n: legacyPeriapt.n, qty: 1, eq: true, attuned: true });
+      const uncertifiedLegacyImmunityIgnored = !itemDamageImmunities(legacy).includes("poison") && !itemConditionImmunities(legacy).includes("poisoned");
+      legacy.inv.push({ id: "homebrew-periapt", n: "Homebrew Periapt", qty: 1, eq: true,
+        itemRules: { kind: "custom", n: "Homebrew Periapt", d: "You have immunity to the Poisoned condition and Poison damage." } });
+      const explicitHomebrewImmunityWorks = itemDamageImmunities(legacy).includes("poison") && itemConditionImmunities(legacy).includes("poisoned");
       return { equippedAndAttuned, unequipped, unattuned, combinedWording, rodPerception, unselectedVariantIgnored,
         selectedVariantApplied, selectedVariantPerception, passiveStealth, stealthRemoved, conditionalSightNotAssumed,
         spellSaveAdvantage, spellContextRequired, attunementRequired, conditionalTargetNotAssumed,
         uncertifiedLegacyBookTextIgnored, uncertifiedLegacySpellSaveIgnored, explicitHomebrewWorks,
-        explicitHomebrewSkillWorks, customSkillRemoved, homebrewSpellSaveWorks };
+        explicitHomebrewSkillWorks, customSkillRemoved, homebrewSpellSaveWorks, passiveImmunities,
+        unequipRemovesImmunities, attunementRemovesImmunities, uncertifiedLegacyImmunityIgnored, explicitHomebrewImmunityWorks,
+        poisonedConditionBlocked };
     });
     assert.deepEqual(result, {
       equippedAndAttuned: true,
@@ -117,6 +137,12 @@ test("initiative advantage follows active item rules without trusting the 2014 D
       explicitHomebrewSkillWorks: true,
       customSkillRemoved: true,
       homebrewSpellSaveWorks: true,
+      passiveImmunities: true,
+      unequipRemovesImmunities: true,
+      attunementRemovesImmunities: true,
+      uncertifiedLegacyImmunityIgnored: true,
+      explicitHomebrewImmunityWorks: true,
+      poisonedConditionBlocked: true,
     });
   } finally {
     await browser.close();

@@ -40,6 +40,7 @@ function fightBreakConcentration(c, e, w, condition) {
 
 function fightAddCond(c, e, w, cd) {
   if(w.t==="pc"&&speciesConditionProtection(w.pc,cd.k,cd.cause))return null;
+  if(w.t==="pc"&&w.pc&&itemConditionImmunities(w.pc).includes(cd.k)){toast(w.name+" is immune to "+fightCondLabel(cd.k)+".");return null;}
   if(w.t==="foe"&&w.m.summoned&&encounterAllyRules(w.m,c)?.conditionImm.includes(cd.k)){toast(w.name+" is immune to "+fightCondLabel(cd.k)+".");return null;}
   cd = Object.assign({ id: uid("fc") }, cd);
   if (cd.ends === "rounds") cd.untilRound = (e.round || 1) + Math.max(1, +cd.rounds || 1);

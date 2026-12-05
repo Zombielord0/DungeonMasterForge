@@ -337,6 +337,30 @@ function itemResistanceTypes(c) {
   });
   return [...out].sort();
 }
+/* Direct passive immunities from complete item text follow the same lifecycle and source guards. */
+function itemDamageImmunities(c) {
+  const out = new Set(), types = "acid|bludgeoning|cold|fire|force|lightning|necrotic|piercing|poison|psychic|radiant|slashing|thunder";
+  const conditions = "blinded|charmed|deafened|exhaustion|frightened|grappled|incapacitated|invisible|paralyzed|petrified|poisoned|prone|restrained|stunned|unconscious";
+  (c.inv || []).forEach(i => {
+    if (!i) return;
+    const ref = inventoryCatalogItem(i, edOf(c)), text = inventoryActiveRuleText(i, ref, edOf(c));
+    if (!text) return;
+    const found = [...text.matchAll(new RegExp(`\\byou have immunity to (?:(?:the (?:${conditions}) condition and )?)(${types}) damage\\b`, "gi"))];
+    found.forEach(match => out.add(match[1].toLowerCase()));
+  });
+  return [...out].sort();
+}
+function itemConditionImmunities(c) {
+  const out = new Set(), conditions = "blinded|charmed|deafened|exhaustion|frightened|grappled|incapacitated|invisible|paralyzed|petrified|poisoned|prone|restrained|stunned|unconscious";
+  (c.inv || []).forEach(i => {
+    if (!i) return;
+    const ref = inventoryCatalogItem(i, edOf(c)), text = inventoryActiveRuleText(i, ref, edOf(c));
+    if (!text) return;
+    const found = [...text.matchAll(new RegExp(`\\byou have immunity to the (${conditions}) condition\\b`, "gi"))];
+    found.forEach(match => out.add(match[1].toLowerCase()));
+  });
+  return [...out].sort();
+}
 /* ---- armor class from equipped armor and shields ---- */
 const ARMOR_MAGIC = { "dwarven plate": 2, "dragon scale mail": 1, "elven chain": 1 };
 // the standard armor (or shield) an inventory item is: its Items-tab entry, else armor named in its name, notes or magic type
