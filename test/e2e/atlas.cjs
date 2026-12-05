@@ -223,8 +223,12 @@ const server = http.createServer((req, res) => {
   check("tv: the button now says Off TV", /Off TV/.test(await p.textContent('[data-at="tv"]')));
   let n = await tv.evaluate(() => window.tvFrames || 0);
   await p.evaluate(() => { $("#atlasCv").scrollIntoView({ block: "center" }); });
-  await clickPinMenu(ids.velmor); await p.click('#atlasMenu [data-atp="reveal"]');
-  check("tv: revealing a place re-sends the picture with its name", await waitFrame(n) && await p.waitForFunction(() => atlasTvLabels().includes("Velmor"), null, { timeout: 8000 }).then(() => true, () => false));
+  await clickPinMenu(ids.velmor);
+  const chosen = await p.evaluate(() => wp(ATLAS_VIEW.menu)?.name);
+  await p.click('#atlasMenu [data-atp="reveal"]');
+  const sent = await waitFrame(n), revealed = await p.waitForFunction(() => atlasTvLabels().includes("Velmor"), null, { timeout: 8000 }).then(() => true, () => false);
+  check("tv: revealing a place re-sends the picture with its name", chosen === "Velmor" && sent && revealed,
+    JSON.stringify({ chosen, sent, labels: await p.evaluate(() => atlasTvLabels()) }));
   const nPing = await tv.evaluate(() => window.__msgs.filter(m => m.t === "ping").length);
   /* a spot on the map that's on screen and not under anything (bars, the pin menu), away from the pins */
   const box = await p.evaluate(() => { const cv = $("#atlasCv"); cv.scrollIntoView({ block: "center" }); const r = cv.getBoundingClientRect();
