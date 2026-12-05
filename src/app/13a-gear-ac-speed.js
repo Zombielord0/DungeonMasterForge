@@ -328,12 +328,20 @@ function itemResistanceTypes(c) {
   const out = new Set(), types = "acid|bludgeoning|cold|fire|force|lightning|necrotic|piercing|poison|psychic|radiant|slashing|thunder";
   (c.inv || []).forEach(i => {
     if (!i) return;
-    const ref = inventoryCatalogItem(i, edOf(c));
+    const ed = edOf(c), ref = inventoryCatalogItem(i, ed);
     if (!inventoryEffectActive(i, ref)) return;
     const d = String(ref?.d || "");
     const mentions = [...d.matchAll(new RegExp(`\\bresistance to (${types}) damage\\b`, "gi"))];
-    if (mentions.length !== 1 || !new RegExp(`\\byou have resistance to (${types}) damage\\b`, "i").test(d)) return;
-    out.add(mentions[0][1].toLowerCase());
+    if (mentions.length === 1 && new RegExp(`\\byou have resistance to (${types}) damage\\b`, "i").test(d)) {
+      out.add(mentions[0][1].toLowerCase());
+      return;
+    }
+    // The complete 2024 Ring of Elemental Command projection uses selected-plane shorthand.
+    if (ed === "2024" && /^ring of elemental command \((?:air|earth|fire|water)\)$/i.test(String(i.n || "").trim())) {
+      const text = inventoryActiveRuleText(i, ref, ed);
+      const selected = [...text.matchAll(new RegExp(`\\bresist (${types}) damage\\b`, "gi"))];
+      if (selected.length === 1) out.add(selected[0][1].toLowerCase());
+    }
   });
   return [...out].sort();
 }
