@@ -151,6 +151,20 @@ function inventoryEffectActive(i, ref) {
   return !itemRulesIncomplete(ref) && +i.qty > 0 && i.eq && (!inventoryNeedsAttunement(i, ref) || i.attuned);
 }
 
+function inventoryInitiativeAdvantageSources(c, ed = edOf(c)) {
+  return (c.inv || []).flatMap(i => {
+    const ref = inventoryCatalogItem(i, ed);
+    if (!inventoryEffectActive(i, ref)) return [];
+    // The 2024 catalog text is licensed SRD material; 2014 book-derived records stay manual
+    // until their source transcription is certified. Homebrew uses the same explicit rule.
+    if (ed !== "2024" && ref?.kind !== "custom") return [];
+    const text = String(ref?.d || "").replace(/<[^>]*>/g, " ").replace(/[*_]/g, "");
+    return /\b(?:gain|gains|has|have)\s+advantage\s+on\s+(?:your\s+|its\s+)?initiative(?:\s+rolls?)?\b/i.test(text)
+      ? [String(ref.n || i.n || "Magic item")]
+      : [];
+  });
+}
+
 function inventoryEnhancement(i, ref, target) {
   if(itemRulesIncomplete(ref))return 0;
   if (ref?.kind === "custom") {
