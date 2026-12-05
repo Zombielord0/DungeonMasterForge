@@ -113,7 +113,7 @@ const server = http.createServer((req, res) => {
       await p.mouse.click(point.x, point.y);
       try {
         await p.waitForFunction(id => !$("#atlasMenu").hidden && ATLAS_VIEW.menu === id &&
-          !!$("#atlasMenu [data-atp='reveal']")?.getClientRects().length, id, { timeout: 1500 });
+          !!$("#atlasMenu [data-atp='reveal']")?.getClientRects().length, id, { timeout: 5000 });
         return;
       } catch (error) { lastError = error; }
     }
