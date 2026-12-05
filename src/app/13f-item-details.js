@@ -166,6 +166,18 @@ function inventoryActiveRuleText(i, ref, ed) {
     const next = variants.find(m => m.index > selected.index);
     text = text.slice(selected.index, next?.index ?? text.length);
   }
+  // The revised Ring of Elemental Command has one wearer benefit per linked plane.
+  // Never read all four sections as simultaneous effects: require an explicit plane in the inventory name.
+  if (/^ring of elemental command$/i.test(String(ref?.n || "").trim())) {
+    const entries = [...text.matchAll(/^\s*(Air|Earth|Fire|Water):\s*/gim)];
+    if (entries.length > 1) {
+      const plane = String(i.n || "").match(/\((air|earth|fire|water)\)/i)?.[1];
+      const selected = entries.find(m => m[1].toLowerCase() === plane?.toLowerCase());
+      if (!selected) return "";
+      const prefix = text.slice(0, entries[0].index), next = entries.find(m => m.index > selected.index);
+      text = prefix + text.slice(selected.index, next?.index ?? text.length);
+    }
+  }
   return text;
 }
 

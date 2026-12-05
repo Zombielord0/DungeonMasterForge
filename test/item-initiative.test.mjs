@@ -95,6 +95,17 @@ test("initiative advantage follows active item rules without trusting the 2014 D
       const passiveImmunities = itemDamageImmunities(active).includes("poison") && itemConditionImmunities(active).includes("poisoned") &&
         pcTypedDamageDefenses(active, "poison")?.immune === true && defList(active).find(x => x[0] === "Immune")?.[1].includes("poison") &&
         defList(active).find(x => x[0] === "Condition immunities")?.[1].includes("poisoned");
+      const elementalRing = IT.data["2024"].find(x => x.n === "Ring of Elemental Command");
+      const ringCopy = { id: "elemental-ring", ref: elementalRing.id, n: elementalRing.n, qty: 1, eq: true, attuned: true };
+      active.inv.push(ringCopy);
+      const unselectedPlaneIgnored = !itemDamageImmunities(active).includes("fire");
+      ringCopy.n = "Ring of Elemental Command (Fire)";
+      const selectedFirePlaneApplied = itemDamageImmunities(active).includes("fire");
+      const selectedFireSectionOnly = /Fire:/i.test(inventoryActiveRuleText(ringCopy, inventoryCatalogItem(ringCopy, "2024"), "2024")) &&
+        !/Water:|Earth:|Air:/i.test(inventoryActiveRuleText(ringCopy, inventoryCatalogItem(ringCopy, "2024"), "2024"));
+      ringCopy.n = "Ring of Elemental Command (Water)";
+      const mismatchedPlaneIgnored = !itemDamageImmunities(active).includes("fire");
+      active.inv.pop();
       const conditionEncounter = { enemies: [] }, pcActor = { t: "pc", id: active.id, pc: active, name: active.name };
       const poisonedConditionBlocked = fightAddCond({}, conditionEncounter, pcActor, { k: "poisoned", ends: "removed" }) === null && !conditionEncounter.pcConds;
       periaptCopy.eq = false;
@@ -113,7 +124,7 @@ test("initiative advantage follows active item rules without trusting the 2014 D
         uncertifiedLegacyBookTextIgnored, uncertifiedLegacySpellSaveIgnored, explicitHomebrewWorks,
         explicitHomebrewSkillWorks, customSkillRemoved, homebrewSpellSaveWorks, passiveImmunities,
         unequipRemovesImmunities, attunementRemovesImmunities, uncertifiedLegacyImmunityIgnored, explicitHomebrewImmunityWorks,
-        poisonedConditionBlocked };
+        poisonedConditionBlocked, unselectedPlaneIgnored, selectedFirePlaneApplied, mismatchedPlaneIgnored, selectedFireSectionOnly };
     });
     assert.deepEqual(result, {
       equippedAndAttuned: true,
@@ -143,6 +154,10 @@ test("initiative advantage follows active item rules without trusting the 2014 D
       uncertifiedLegacyImmunityIgnored: true,
       explicitHomebrewImmunityWorks: true,
       poisonedConditionBlocked: true,
+      unselectedPlaneIgnored: true,
+      selectedFirePlaneApplied: true,
+      mismatchedPlaneIgnored: true,
+      selectedFireSectionOnly: true,
     });
   } finally {
     await browser.close();

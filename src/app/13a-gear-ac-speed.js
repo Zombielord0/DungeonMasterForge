@@ -347,6 +347,11 @@ function itemDamageImmunities(c) {
     if (!text) return;
     const found = [...text.matchAll(new RegExp(`\\byou have immunity to (?:(?:the (?:${conditions}) condition and )?)(${types}) damage\\b`, "gi"))];
     found.forEach(match => out.add(match[1].toLowerCase()));
+    // The complete 2024 Ring of Elemental Command variant projection uses an owner-scoped shorthand.
+    if (/^ring of elemental command \((?:air|earth|fire|water)\)$/i.test(String(i.n || "").trim())) {
+      const projected = [...text.matchAll(new RegExp(`\\bhave immunity to (${types}) damage\\b`, "gi"))];
+      projected.forEach(match => out.add(match[1].toLowerCase()));
+    }
   });
   return [...out].sort();
 }
