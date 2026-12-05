@@ -203,7 +203,11 @@ function inventorySkillAdvantageSources(c, skill, ability, ed = edOf(c)) {
   const continued = new RegExp(`\\badvantage on [^.!?;]{0,140}\\band\\s+[A-Z][a-z]+ \\(${escaped}\\) checks(?=\\s*(?:[.,;]|and\\b|or\\b|$))`, "i");
   return (c.inv || []).flatMap(i => {
     const ref = inventoryCatalogItem(i, ed), text = inventoryActiveRuleText(i, ref, ed);
-    return text && (direct.test(text) || continued.test(text))
+    // No inventory form selector exists yet. Do not apply an advantage clause that is
+    // explicitly granted only in one or more named item forms (e.g. a transforming staff).
+    const formScoped = text && (/\bforms?\s+(?:only\s+)?(?:grant|give|provide)\s+advantage on\b/i.test(text) ||
+      /\badvantage on\b[^.!?;]{0,100}\b(?:only\s+)?in (?:the )?[^.!?;]{0,40}\bforms?\b/i.test(text));
+    return text && !formScoped && (direct.test(text) || continued.test(text))
       ? [String(i.n || ref.n || "Magic item")]
       : [];
   });

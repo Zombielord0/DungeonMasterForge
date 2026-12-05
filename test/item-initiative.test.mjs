@@ -69,6 +69,11 @@ test("initiative advantage follows active item rules without trusting the 2014 D
       const belt = IT.data["2024"].find(x => x.n === "Belt of Dwarvenkind");
       active.inv.push({ id: "dwarven-belt", ref: belt.id, n: belt.n, qty: 1, eq: true, attuned: true });
       const conditionalTargetNotAssumed = !rollState(active, "check", "cha", { skill: "Persuasion" }).adv.some(x => x.includes("Belt of Dwarvenkind"));
+      const acrobatStaff = IT.data["2024"].find(x => x.n === "Quarterstaff of the Acrobat");
+      const acrobatCopy = { id: "acrobat-staff", ref: acrobatStaff.id, n: acrobatStaff.n, qty: 1, eq: true, attuned: true };
+      active.inv.push(acrobatCopy);
+      const formScopedSkillNotAssumed = !rollState(active, "check", "dex", { skill: "Acrobatics" }).adv.some(x => x.includes("Quarterstaff of the Acrobat"));
+      const acrobatRulesRemainVisible = inventoryActiveRuleText(acrobatCopy, acrobatStaff, "2024").includes("forms grant Advantage on Dexterity (Acrobatics) checks");
 
       const legacy = make("2014"); prepare(legacy);
       const legacyWarning = IT.data["2014"].find(x => x.n === "Weapon of Warning");
@@ -198,7 +203,7 @@ test("initiative advantage follows active item rules without trusting the 2014 D
         !itemResistanceTypes({ ...active, inv: [{ id: "dmg-fire-armor", ref: uncertifiedDmgArmor.id, n: uncertifiedDmgArmor.n, qty: 1, eq: true, attuned: true }] }).includes("fire");
       return { equippedAndAttuned, unequipped, unattuned, combinedWording, rodPerception, unselectedVariantIgnored,
         selectedVariantApplied, selectedVariantPerception, passiveStealth, stealthRemoved, conditionalSightNotAssumed,
-        spellSaveAdvantage, spellContextRequired, attunementRequired, conditionalTargetNotAssumed,
+        spellSaveAdvantage, spellContextRequired, attunementRequired, conditionalTargetNotAssumed, formScopedSkillNotAssumed, acrobatRulesRemainVisible,
         uncertifiedLegacyBookTextIgnored, uncertifiedLegacySpellSaveIgnored, explicitHomebrewWorks,
         explicitHomebrewSkillWorks, customSkillRemoved, homebrewSpellSaveWorks, passiveImmunities,
         unequipRemovesImmunities, attunementRemovesImmunities, uncertifiedLegacyImmunityIgnored, explicitHomebrewImmunityWorks,
@@ -226,6 +231,8 @@ test("initiative advantage follows active item rules without trusting the 2014 D
       spellContextRequired: true,
       attunementRequired: true,
       conditionalTargetNotAssumed: true,
+      formScopedSkillNotAssumed: true,
+      acrobatRulesRemainVisible: true,
       uncertifiedLegacyBookTextIgnored: true,
       uncertifiedLegacySpellSaveIgnored: true,
       explicitHomebrewWorks: true,
