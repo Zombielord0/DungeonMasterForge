@@ -67,19 +67,19 @@ test("six Tome Bard colleges preserve pinned progression and the Tactics area-ef
   assert.match(cat.features.at(-1).d,/holding your Inspiration die.*no uses left/i);
 });
 
-test("six Tome Cleric reviews preserve prepared tables, subclass identities, and Wind errata", () => {
+test("seven Tome Cleric reviews preserve spell tiers and identities, with the Hunt and Wind corrections", () => {
   const raw=JSON.parse(readFileSync(new URL("../data/extra-options.json",import.meta.url)));
   const clerics=recoverOpenSubclasses(raw).filter(r=>r.src==="toh"&&r.cls==="Cleric");
   const reviewed=clerics.filter(r=>r.featureSourceReview.primaryVerified);
-  assert.equal(reviewed.length,6);
-  assert.equal(reviewed.reduce((sum,r)=>sum+r.features.length,0),41);
+  assert.equal(reviewed.length,7);
+  assert.equal(reviewed.reduce((sum,r)=>sum+r.features.length,0),48);
   for (const row of reviewed) {
     const previous=raw.find(r=>r.id===row.id), key=row.features.find(f=>f.n.includes("Domain Spells")).n;
     assert.equal(row.sourceEdition,"2014");
     assert.equal(row.ed,"both");
     assert.equal(row.featureSourceReview.runtimeVerified,false);
     assert.deepEqual(row.features.map(f=>[f.l,f.n]),previous.features.map(f=>[f.l,f.n]));
-    assert.equal(row.features.find(f=>f.n===key).d,previous.features.find(f=>f.n===key).d);
+    if(row.id!=="book-toh_hunt-domain")assert.equal(row.features.find(f=>f.n===key).d,previous.features.find(f=>f.n===key).d);
     const track=row.openSpellTracks.find(s=>s.feature===key);
     assert.equal(track.mode,"prepared");
     assert.deepEqual([...new Set(track.spells.map(s=>s.gate))],[1,3,5,7,9]);
@@ -92,8 +92,13 @@ test("six Tome Cleric reviews preserve prepared tables, subclass identities, and
   assert.deepEqual(wind.featureSourceReview.correctedFeatures,["Channel Divinity: Grasp Not the Wind","Dire Tempest"]);
   assert.match(wind.features.find(f=>f.n==="Dire Tempest").d,/use an action/i);
   const hunt=clerics.find(r=>r.id.includes("hunt-domain"));
-  assert.equal(hunt.featureSourceReview.primaryVerified,false);
-  assert.ok(hunt.openSpellTracks[0].spells.some(s=>s.name==="Bloodbound"));
+  assert.equal(hunt.featureSourceReview.primaryVerified,true);
+  assert.match(hunt.desc,/forested lands/);
+  assert.doesNotMatch(hunt.desc,/\bMidgard\b/i);
+  assert.match(hunt.features.find(f=>f.n==="Hunt Domain Spells").d,/bloodhound/i);
+  assert.match(raw.find(row=>row.id===hunt.id).features.find(f=>f.n==="Hunt Domain Spells").d,/bloodbound/i);
+  assert.deepEqual(hunt.openSpellTracks[0].spells.filter(s=>s.gate===1).map(s=>s.name),["Bloodhound","Illuminate Spoor"]);
+  assert.ok(!hunt.openSpellTracks[0].spells.some(s=>s.name==="Bloodbound"));
 });
 
 test("all seven Tome Druid circles retain prepared and known tracks, the Green Spirit and Sand errata", () => {
@@ -298,4 +303,21 @@ test("six Tome Wizard summaries preserve exact published identities, progression
  }
  assert.match(rows.find(x=>x.id.endsWith("_gravebinding")).features[1].d,/Heart to Heart at Wizard level 2.*Dead Walking and Gird the Spirit at 3.*Life from Death at 5.*Lay to Rest at 9/);
  assert.match(rows.find(x=>x.id.endsWith("_spellsmith")).features.at(-1).d,/two spells.*ends the oldest.*one Constitution save/i);
+});
+
+
+test("Open5e Necrotic Arts preserves the published discount and adds only a table-ruling note", () => {
+  const raw=JSON.parse(readFileSync(new URL("../data/extra-options.json",import.meta.url)));
+  const id="book-open5e_school-of-necrotic-arts", before=raw.find(row=>row.id===id);
+  const after=recoverOpenSubclasses(raw).find(row=>row.id===id);
+  assert.deepEqual(after.features.map(({l,n})=>[l,n]),before.features.map(({l,n})=>[l,n]));
+  for(const [i,f] of after.features.entries()){
+    if(f.n==="Expert Necromancer"){
+      assert.ok(f.d.startsWith(before.features[i].d));
+      assert.match(f.d,/abjuration school.*Source note.*Ask your DM.*does not apply this discount/is);
+    }else assert.deepEqual(f,before.features[i]);
+  }
+  assert.equal(after.featureSourceReview.primaryVerified,true);
+  assert.equal(after.featureSourceReview.runtimeVerified,false);
+  assert.equal(after.openSpellTracks,undefined);
 });

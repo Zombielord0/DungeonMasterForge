@@ -2,6 +2,21 @@
 // Open Game Content. Unchanged spell tables and errata survive the overlay.
 // null reuses the pinned, checked row; "" requires an existing erratum.
 export const TOH_CLERIC_REVIEW = {
+  hunt: ["66–67","Guide a hunt through forested lands with tracking blessings, well-timed strikes, and teamwork.",[
+    [1,"Blessing of the Hunter","Gain Survival proficiency. As an action, touch a willing creature other than yourself to give it Advantage on Wisdom (Survival) checks for 1 hour or until you use this blessing again."],
+    [1,"Bonus Proficiency (Hunt Domain)","Gain proficiency with martial weapons."],
+    [1,"Hunt Domain Spells",`| Cleric level | Domain spells |
+|---|---|
+| 1st | *bloodhound*, *illuminate spoor* |
+| 3rd | *instant snare*, *mark prey* |
+| 5th | *going in circles*, *tracer* |
+| 7th | *heart-seeking arrow*, *hunting stand* |
+| 9th | *harrying hounds*, *maim* |`],
+    [2,"Channel Divinity: Heart Strike","When your weapon attack hits, you may use Channel Divinity to add 5 damage, or 10 damage instead if the hit is a Critical Hit."],
+    [6,"Pack Hunter","When an ally within 30 feet makes a weapon attack against a creature you attacked this round, you may use your Reaction to give the ally Advantage on that attack roll."],
+    [8,"Divine Strike (Hunt Domain)","Once on each of your turns on a weapon hit, you may add 1d8 damage of the weapon’s type. At Cleric level 14 the extra damage becomes 2d8."],
+    [17,"Deadly Stalker","As an action, name or describe a creature familiar to you or visible within 120 feet. For 24 hours or until it dies, gain Advantage on Wisdom (Survival) checks to track it, Wisdom (Perception) checks to detect it, and weapon attacks against it. Recover this use after a Short or Long Rest."],
+  ]],
   mercy: ["67–68","Heal the injured or turn harm dealt to wounded foes into relief for an ally.",[
     [1,"Bonus Proficiencies (Mercy Domain)","Gain Medicine, poisoner’s kit, heavy armor, and martial weapon proficiencies."],
     [1,"Mercy Domain Spells",null],

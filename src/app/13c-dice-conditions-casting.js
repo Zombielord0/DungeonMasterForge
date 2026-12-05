@@ -31,6 +31,10 @@ function speciesMagicalSleepProtection(c){
   if(revisedEberronSpecies(c,"warforged"))return "Sentry’s Rest";
   if(everlastingSpecies(c))return "Everlasting";
   if(tomeSpeciesTrait(c,"drow","Fey Ancestry"))return "Fey Ancestry";
+  // The two core Elf printings put this protection in different traits.
+  if(coreElfTrance(c))return edOf(c)==="2014"?"Fey Ancestry":"Trance";
+  if(edOf(c)==="2014"&&c.race==="Half-Elf"&&[null,undefined,"","none","Standard Half-Elf"].includes(c.sub)&&
+     raceInfo("2014","Half-Elf",c.sub).traits.includes("Fey Ancestry"))return "Fey Ancestry";
   return "";
 }
 function speciesConditionProtection(c,condition,cause){
@@ -342,7 +346,9 @@ function pcDamaged(c, dmg, wasZero, excess=0) {
   const notes = [];
   if (!dmg) return notes;
   c.death = c.death || { s: 0, f: 0 };
-  if(+c.hpCur===0&&+c.hp>0&&excess>=+c.hp&&xgeFighterLevel(c,"Samurai")>=18){
+  // Check outright death before these features can offer recovery at 0 HP.
+  if(+c.hpCur===0&&+c.hp>0&&excess>=+c.hp&&
+     (xgeFighterLevel(c,"Samurai")>=18||clsLv(c,"Artificer")>=20)){
     c.death={s:0,f:0,dead:true};notes.push(`${c.name} dies from massive damage`);
   }else if(wasZero&&!c.death.dead){
     if(c.samuraiDeathTurn==="pending")notes.push(...endSamuraiDeathTurn(c));

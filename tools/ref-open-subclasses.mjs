@@ -314,12 +314,16 @@ export function recoverOpenSubclasses(options) {
       if (errata && Object.hasOwn(errata, feature.n)) return { ...feature, d: errata[feature.n] };
       return feature;
     }) : features;
+    const necroticArts = option.id === "book-open5e_school-of-necrotic-arts" && option.src === "open5e";
+    const displayedFeatures = necroticArts ? referenceFeatures.map(feature => feature.n === "Expert Necromancer"
+      ? { ...feature, d: feature.d + "\n\nSource note: Open5e lists Abjuration for this discount despite the feature’s name. The published rule is shown as written. Ask your DM which school to use; the app does not apply this discount." }
+      : feature) : referenceFeatures;
     return {
       ...option,
       // Remove the protected setting name from the displayed overview without changing the pinned provider snapshot.
       ...(option.id === "book-toh_hunt-domain" ? { desc: option.desc.replace(/^[^.]+\./, "Dangerous creatures stalk settlements and roadside inns in forested lands.") } : {}),
       ...(reviewed ? { desc: reviewed[1] } : {}),
-      features: referenceFeatures, sourceEdition: option.src === "open5e-2024" ? "2024" : "2014",
+      features: displayedFeatures, sourceEdition: option.src === "open5e-2024" ? "2024" : "2014",
       ...(spellTracks.length ? { openSpellTracks: spellTracks } : {}),
       featureSourceReview: reviewed ? {
         status: "published_source_text_reviewed",
@@ -331,6 +335,11 @@ export function recoverOpenSubclasses(options) {
         ...(option.id==="book-toh_underfoot" && rogue ? { errataReference: TOH_ERRATA_URL, correctedFeatures: ["Spellcasting Ability"] } : {}),
         ...(fighterKey === "legionary" && fighter ? { errataReference: TOH_ERRATA_URL, correctedFeatures: ["Vigilance"] } : {}),
         ...(companion ? { companionReference: companion.reference } : {}),
+      } : necroticArts ? {
+        status: "published_source_text_reviewed",
+        reference: "https://api.open5e.com/v2/classes/open5e_school-of-necrotic-arts/",
+        primaryVerified: true, runtimeVerified: false,
+        note: "Open5e Originals digital rules reviewed as written. Expert Necromancer’s spell school remains a table ruling."
       } : {
         status: hasErrata ? "provider_snapshot_with_publisher_errata" : companion ? "provider_snapshot_with_companion_reference" : "provider_snapshot_matched",
         reference: `https://github.com/open5e/open5e-api/tree/${REVISION}/data/v2/${folder}`,

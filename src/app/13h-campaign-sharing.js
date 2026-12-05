@@ -28,9 +28,9 @@ function campaignBackgroundChoices(ed) {
   const rules = currentSourceRules();
   return bgList(ed).filter(n => sourceAllowed(rules, HB_BG[n]?.src, !!HB_BG[n]));
 }
-function campaignSubclassChoices(ed, name) {
+function campaignSubclassChoices(ed, name, options) {
   const rules = currentSourceRules();
-  return subclassList(ed, name, (src, hb) => sourceAllowed(rules, src, hb));
+  return subclassList(ed, name, (src, hb) => sourceAllowed(rules, src, hb), options);
 }
 function characterSourceIssues(pc, rules) {
   if (!rules) return [];
@@ -44,8 +44,9 @@ function characterSourceIssues(pc, rules) {
   for (const entry of [pc, ...(pc.multi || [])]) {
     const classEntry = classData(ed, entry.cls)?.hbx;
     check(entry.cls, classEntry?.book ? classEntry.src : null, classData(ed, entry.cls)?.hb);
-    const sub = subclassList(ed, entry.cls).find(([name]) => name === entry.subclass);
-    if (sub && !subclassList(ed, entry.cls, (src, hb) => sourceAllowed(rules, src, hb)).some(([name]) => name === entry.subclass)) issues.push(sub[0]);
+    const options = { includeLegacyReferences: true };
+    const sub = subclassList(ed, entry.cls, undefined, options).find(([name]) => name === entry.subclass);
+    if (sub && !subclassList(ed, entry.cls, (src, hb) => sourceAllowed(rules, src, hb), options).some(([name]) => name === entry.subclass)) issues.push(sub[0]);
   }
   for (const name of pcFeatNames(pc)) {
     const feat = featInfo(ed, name);

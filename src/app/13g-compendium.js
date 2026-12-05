@@ -166,7 +166,7 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
     for (const name of campaignClassChoices(ed)) {
       const entry = classData(ed, name).hbx;
       if (wants("Class")) add("Class", name, entry?.book ? entry.src : null, classData(ed, name).hb, b => openProgression(ed, "class", name, "", b, { campaign: true }));
-      if (wants("Subclass")) for (const [sub, , hb, src] of campaignSubclassChoices(ed, name)) {
+      if (wants("Subclass")) for (const [sub, , hb, src] of campaignSubclassChoices(ed, name, { includeLegacyReferences: true })) {
         const printings = new Map();
         for (const entry of namedSubclassPrints(ed, name, sub)) {
           if (!entry.src || !sourceAllowed(rules, entry.src, false) || printings.has(entry.src)) continue;

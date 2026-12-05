@@ -69,7 +69,7 @@ function pcFileRead(j) {
       const has = !!CLASS_DATA[t.classId] || fresh.some(x => x.kind === "class" && x.name === t.classId);
       if (!has) report.differ.push(`${t.classId} is a homebrew class this device doesn't have, and the file doesn't carry it: the sheet will ask for it`);
       const sub = gbSubclassName(t.subclassId);
-      if (sub && !campaignSubclassChoices("2024", t.classId).some(e => e[0] === sub) && !fresh.some(x => x.kind === "subclass" && x.cls === t.classId && x.name === sub)) report.differ.push(`${t.classId} subclass ${sub} isn't available here: its features won't show until it's added`);
+      if (sub && !campaignSubclassChoices("2024", t.classId, { includeLegacyReferences: true }).some(e => e[0] === sub) && !fresh.some(x => x.kind === "subclass" && x.cls === t.classId && x.name === sub)) report.differ.push(`${t.classId} subclass ${sub} isn't available here: its features won't show until it's added`);
     }
     if (c.gestaltUsed || c.hpCur !== undefined || c.conc) report.matched.push("Hit points, resource uses and Concentration as saved");
   } else {

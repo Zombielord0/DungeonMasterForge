@@ -191,6 +191,7 @@ const supplementalReviewed={
   "book-toh_circle-of-the-green":{source:"toh",ed:"both",pages:"Tome of Heroes 79–81",previewTest:"explicit"},
   "book-toh_circle-of-the-shapeless":{source:"toh",ed:"both",pages:"Tome of Heroes 81–82",previewTest:"explicit"},
   "book-toh_circle-of-wind":{source:"toh",ed:"both",pages:"Tome of Heroes 82–83",previewTest:"explicit"},
+  "book-toh_hunt-domain":{source:"toh",ed:"both",pages:"Tome of Heroes 66–67",externalTables:["Bloodhound casting record remains reference-only"],previewTest:"explicit"},
   "book-toh_mercy-domain":{source:"toh",ed:"both",pages:"Tome of Heroes 67–68",previewTest:"explicit"},
   "book-toh_portal-domain":{source:"toh",ed:"both",pages:"Tome of Heroes 68–70",previewTest:"explicit"},
   "book-toh_serpent-domain":{source:"toh",ed:"both",pages:"Tome of Heroes 70–71",previewTest:"explicit"},
@@ -227,6 +228,7 @@ const supplementalReviewed={
   "book-open5e_mischief-domain":{source:"open5e",ed:"both",pages:"Open5e Originals, publisher digital edition (pinned export)",previewTest:"explicit"},
   "book-open5e_oathless-betrayer":{source:"open5e",ed:"both",pages:"Open5e Originals, publisher digital edition (pinned export)",previewTest:"explicit"},
   "book-open5e_school-of-abjuring-and-warding":{source:"open5e",ed:"both",pages:"Open5e Originals, publisher digital edition (pinned export)",previewTest:"explicit"},
+  "book-open5e_school-of-necrotic-arts":{source:"open5e",ed:"both",pages:"Open5e Originals, published digital source; copying school requires table ruling",previewTest:"explicit"},
   "book-open5e_school-of-divining-and-soothsaying":{source:"open5e",ed:"both",pages:"Open5e Originals, publisher digital edition (pinned export)",previewTest:"explicit"},
   "book-open5e_school-of-illusions-and-phantasms":{source:"open5e",ed:"both",pages:"Open5e Originals, publisher digital edition (pinned export)",previewTest:"explicit"},
   "book-open5e_storm-domain":{source:"open5e",ed:"both",pages:"Open5e Originals, publisher digital edition (pinned export)",previewTest:"explicit"},
@@ -401,7 +403,15 @@ for(const id of Object.keys(sourceLinkAudit)){
 const groupsBy=(rows,key)=>Object.fromEntries(
   [...new Set(rows.map(key))].sort().map(k=>[k,rows.filter(row=>key(row)===k).length])
 );
+const allSubclassRows=[...builtin,...supplemental].filter(row=>row.kind==="subclass");
 const summary={
+  // A linked chassis or setting overlay isn't an unreviewed standalone printing.
+  subclassResolution:{
+    catalogRows:allSubclassRows.length,
+    firstTextPass:allSubclassRows.filter(row=>row.rulesReview==="first_text_pass").length,
+    auditedSourceLinks:allSubclassRows.filter(row=>row.sourceLinkAudit).length,
+    remainingStandaloneReviews:allSubclassRows.filter(row=>row.rulesReview!=="first_text_pass"&&!row.sourceLinkAudit).length,
+  },
   builtInByEditionAndKind:groupsBy(builtin,x=>`${x.ed} ${x.kind}`),
   builtInTextReview:groupsBy(builtin,x=>`${x.kind}: ${x.rulesReview}`),
   supplementalTextReview:groupsBy(supplemental,x=>`${x.kind}: ${x.rulesReview}`),

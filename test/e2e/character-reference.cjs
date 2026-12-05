@@ -2407,8 +2407,16 @@ const { chromium } = require("playwright");
         tester.choices["Animal Lord Affinity"]=["Water"];
         return {earth,water:[has(tester,"Tree Stride"),has(tester,"Cloudkill")]};
       });
-      const hunt=make("2014","Cleric","Hunt Domain",1);
-      const huntList=hunt.prepared.map(x=>[x.n,x.l]);
+      const huntList=["2014","2024"].map(ed=>{
+        const hunt=make(ed,"Cleric","Hunt Domain",ed==="2014"?1:3);
+        hunt.prepared.push({n:"Bloodbound",l:1,ed,bookGrant:true,sources:[{kind:"subclass",name:"Hunt Domain",cls:"Cleric",book:"toh"}]});
+        syncGrantedSpells(hunt);
+        const refs=hunt.prepared.filter(p=>p.sources?.some(s=>s.name==="Hunt Domain"&&s.book==="toh"));
+        const spell=refs.find(x=>x.n==="Bloodhound");
+        const old=refs.some(x=>/bloodbound/i.test(x.n));
+        return {reference:spell?.reference===true,level:spell?.l,catalogKey:spell?.catalogKey??null,old,
+          reviewed:subclassEntry(ed,"Cleric","Hunt Domain").featureSourceReview.primaryVerified};
+      });
       return {status:source.featureSourceReview.status,runtimeVerified:source.featureSourceReview.runtimeVerified,sourceEdition:original.subEdition,compatible:source.compatibility,
         wind:[level(wind,"Blur"),level(windBelow,"Blur")??null,level(revised,"Blur"),level(windBelow,"Message")],restrict,known,dragonOption,dragonPrepared,before,after,earthPool,huntList};
     });
@@ -2417,7 +2425,14 @@ const { chromium } = require("playwright");
     assert.deepEqual([openSubclassAudit.restrict,openSubclassAudit.known,openSubclassAudit.dragonOption,openSubclassAudit.dragonPrepared],["snakes only",true,true,false]);
     assert.deepEqual([openSubclassAudit.before,openSubclassAudit.after],[[true,false,false],[true,false,true]]);
     assert.deepEqual(openSubclassAudit.earthPool,["2014","2024"].map(()=>({earth:[true,true,false,false],water:[false,true]})));
-    assert.ok(openSubclassAudit.huntList.some(([name,lv])=>/bloodbound/i.test(name)&&lv===1));
+    assert.deepEqual(openSubclassAudit.huntList,["2014","2024"].map(()=>({reference:true,level:1,catalogKey:null,old:false,reviewed:true})));
+    const huntReferenceText=await page.evaluate(async()=>{
+      const hit=(await compendiumMatches({query:"Hunt Domain",ed:"2014",type:"Subclass"})).rows.find(row=>row.name==="Hunt Domain"&&row.source.includes("Tome of Heroes"));
+      if(!hit)throw Error("Hunt Domain reference not found");
+      hit.open(null);const d=document.querySelector("#characterReference"),text=d.textContent;d.close();return text;
+    });
+    assert.match(huntReferenceText,/Hunt Domain Spells.*bloodhound.*illuminate spoor.*maim/is);
+    assert.doesNotMatch(huntReferenceText,/bloodbound/i);
     const speciesTraits=await page.evaluate(()=>{
       const build=(ed,race,sub,level=1)=>pcEnsure(generateCharacter({
         seed:"SPECIES-TRAITS",ed,race,sub,level,cls:"Fighter",bg:"Sage",subclass:"none"
@@ -3353,6 +3368,26 @@ const { chromium } = require("playwright");
     });
     for(const x of tomeVitalityAudit){for(const state of x.states)assert.deepEqual(state,[6,true,false,true,true,false,true]);assert.ok(x.keen&&x.labyrinth,x.ed);}
     console.log("PASS Tome of Heroes dormancy, Erina skill and Minotaur navigation");
+    const coreSleepAudit=await page.evaluate(()=>{
+      const make=(ed,race,sub)=>pcEnsure(generateCharacter({seed:"CORE-SPECIES-SLEEP",ed,race,sub,level:5,cls:"Fighter",bg:"Sage",subclass:"none"}));
+      const elves=["2014","2024"].flatMap(ed=>["High Elf","Wood Elf","Drow"].map(sub=>make(ed,"Elf",sub)));
+      const half=make("2014","Half-Elf","Standard Half-Elf"), human=make("2024","Human","none");
+      const checks=[...elves,half].map(original=>{
+        const c=pcEnsure(JSON.parse(JSON.stringify(original))),e={enemies:[]},w={t:"pc",id:"sleep-test",pc:c};
+        const label=speciesMagicalSleepProtection(c);
+        const blocked=fightAddCond({},e,w,{k:"unconscious",cause:"magicalSleep"})===null&&!e.pcConds&&!condOn(c,"unconscious");
+        const ordinary=fightAddCond({},e,w,{k:"unconscious",cause:"other"});
+        const applied=!!ordinary&&condOn(c,"unconscious");if(ordinary)fightRemoveCond({},e,w,ordinary.id);
+        c.hpCur=0;pcDamaged(c,1,false);
+        return [label,blocked,applied,condOn(c,"unconscious")];
+      });
+      human.traits=[...(human.traits||[]),"Fey Ancestry","Trance"];
+      return {checks,unrelated:!speciesMagicalSleepProtection(human)};
+    });
+    assert.deepEqual(coreSleepAudit.checks.map(x=>x[0]),["Fey Ancestry","Fey Ancestry","Fey Ancestry","Trance","Trance","Trance","Fey Ancestry"]);
+    assert.ok(coreSleepAudit.checks.every(x=>x.slice(1).every(Boolean)));
+    assert.ok(coreSleepAudit.unrelated);
+    console.log("PASS core Elf and legacy Half-Elf sleep protection is distinct from other unconsciousness");
     const tomeFeyAudit=await page.evaluate(()=>{
       const build=(ed,id,sub)=>{const race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="book-toh_"+id);return pcEnsure(generateCharacter({seed:"TOME-FEY",ed,race,sub,level:5,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
       return ["2014","2024"].map(ed=>{
@@ -5026,6 +5061,47 @@ const { chromium } = require("playwright");
     assert.deepEqual([samuraiDeathAudit.safe,samuraiDeathAudit.declined],[[1,null,false,0,0,false],[0,null,true,0,0,false]]);
     assert.match(samuraiDeathAudit.fatal,/massive damage/);
     assert.deepEqual([samuraiDeathAudit.massive,samuraiDeathAudit.dead,samuraiDeathAudit.healed],[[0,null,false,0,0,true],[0,null,false,1,3,true],[5,null,false,1,0,false]]);
+    const artificerDeathAudit=await page.evaluate(()=>{
+      return ["2014","2024"].map(ed=>{
+        const revised=ed==="2024",name=revised?"Cheat Death":"Soul of Artifice survival";
+        const create=()=>{
+          const c=pcEnsure(generateCharacter({seed:"ARTIFICER-FATAL-HIT",ed,cls:"Artificer",subclass:"none",level:20,race:"Human",bg:"Sage"}));
+          c.hp=90;c.hpCur=4;c.kitMoved=true;c.inv=[];c.used={};
+          if(revised){
+            const plan=artificerPlanOptions(c).map(([id])=>id).find(id=>["uncommon","rare"].includes(itFind(id)?.r?.toLowerCase()));
+            c.choices={"Replicate Magic Item":[plan]};
+            artificerCreateReplica(c,plan);
+          }else{
+            c.inv=[{id:"shield",n:"Shield",qty:1,eq:true}];
+            c.choices={"Infuse Item":["Enhanced Defense"]};
+            artificerApplyInfusion(c,JSON.stringify(["Enhanced Defense","shield"]));
+          }
+          const item=c.inv[0].id;
+          const selection=revised?JSON.stringify([item]):item;
+          PCS.roster.push(c);pcPersist();
+          return {c,selection};
+        };
+        const hit=(c,n)=>actApply("pc:"+c.id,n,"damage");
+        const held=c=>revised?artificerReplicas(c).length:artificerInfusions(c).length;
+        const fatal=create(),fatalResult=hit(fatal.c,94);
+        const fatalChoices=actChoices(fatal.c,ACT[name]).length;
+        actRun(fatal.c,name,fatal.selection);
+        const survivable=create();hit(survivable.c,93);
+        const liveChoices=actChoices(survivable.c,ACT[name]).map(([id])=>id);
+        actRun(survivable.c,name,survivable.selection);
+        const shielded=create();shielded.c.hpTemp=1;hit(shielded.c,94);
+        return {ed,fatalResult,fatal:[fatal.c.hpCur,!!fatal.c.death?.dead,held(fatal.c),fatalChoices],
+          success:[survivable.c.hpCur,!!survivable.c.death?.dead,held(survivable.c),liveChoices.length,liveChoices[0]===survivable.selection,survivable.c.inv.length],
+          shielded:[shielded.c.hpCur,!!shielded.c.death?.dead,held(shielded.c),actChoices(shielded.c,ACT[name]).length]};
+      });
+    });
+    for(const a of artificerDeathAudit){
+      assert.match(a.fatalResult,/massive damage/);
+      assert.deepEqual(a.fatal,[0,true,1,0]);
+      assert.deepEqual(a.success,a.ed==="2014"?[1,false,0,1,true,1]:[20,false,0,1,true,0]);
+      assert.deepEqual(a.shielded,[0,false,1,1]);
+    }
+    console.log("PASS: both Artificer editions reject capstone recovery from massive damage without sacrificing items");
     const warcraftSubclassAudit=await page.evaluate(()=>{
       const make=(cls,name,level)=>{
         const c=pcEnsure(generateCharacter({seed:"AZEROTH-SUBCLASS",ed:"2024",cls,subclass:name,level,race:"Human",bg:"Sage"}));
@@ -6336,7 +6412,10 @@ const { chromium } = require("playwright");
         let text="";
         if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
         const core=subFeatsOf("2024",adapted?.baseSubclass).map(([l,n,d])=>({l,n,d}));
-        found.push({id:adapted?.id,core,adapted:adapted?.features,text,reference:adapted?.featureSourceReview?.reference});
+        const newChoice=campaignSubclassChoices("2024",cls).some(row=>row[0]===name);
+        const historical=campaignSubclassChoices("2024",cls,{includeLegacyReferences:true}).some(row=>row[0]===name);
+        const saved=subclassEntry("2024",cls,name)?.features;
+        found.push({id:adapted?.id,core,adapted:adapted?.features,text,reference:adapted?.featureSourceReview?.reference,newChoice,historical,saved});
       }
       return found;
     }, [["Hunter","Beast Master","book-wow-subclass-hunter-beast-master"],["Hunter","Hunter","book-wow-subclass-hunter-hunter"],["Mage","Evoker","book-wow-subclass-mage-evoker"],["Priest","Life Domain","book-wow-subclass-priest-life-domain"],["Priest","War Domain","book-wow-subclass-priest-war-domain"],["Shaman","Path of the Berserker","book-wow-subclass-shaman-path-of-the-berserker"],["Shaman","Path of the World Tree","book-wow-subclass-shaman-path-of-the-world-tree"],["Warrior","Battle Master","book-wow-subclass-warrior-battle-master"],["Warrior","Champion","book-wow-subclass-warrior-champion"]]);
@@ -6354,6 +6433,10 @@ const { chromium } = require("playwright");
       assert.ok(link.id?.startsWith("book-wow-subclass-") && link.core.length>0);
       assert.deepEqual(link.adapted,[...link.core].sort((a,b)=>a.l-b.l),link.id);
       assert.match(link.text,linkedText[i],link.id);
+      assert.equal(link.newChoice, i!==4 && i!==5, link.id);
+      assert.equal(link.historical, true, link.id);
+      assert.deepEqual(link.saved,link.adapted,link.id);
+      if(i===4||i===5)assert.match(link.text,/Historical reference.*Existing characters keep their features.*not an option for new characters/is);
     });
     assert.match(wowInheritedReferences[4].reference,/Paladin.*War Clerics sidebar/);
     assert.match(wowInheritedReferences[5].reference,/Warrior.*Berserker Barbarians sidebar/);
@@ -6411,6 +6494,7 @@ const { chromium } = require("playwright");
       ["2014","Cleric","Mischief Domain","book-open5e_mischief-domain","open5e",6],
       ["2014","Paladin","Oathless Betrayer","book-open5e_oathless-betrayer","open5e",6],
       ["2014","Wizard","School of Abjuring and Warding","book-open5e_school-of-abjuring-and-warding","open5e",5],
+      ["2014","Wizard","School of Necrotic Arts","book-open5e_school-of-necrotic-arts","open5e",5],
       ["2014","Wizard","School of Divining and Soothsaying","book-open5e_school-of-divining-and-soothsaying","open5e",5],
       ["2014","Wizard","School of Illusions and Phantasms","book-open5e_school-of-illusions-and-phantasms","open5e",5],
       ["2014","Cleric","Storm Domain","book-open5e_storm-domain","open5e",7],
@@ -6420,7 +6504,7 @@ const { chromium } = require("playwright");
       ["2014","Sorcerer","Wyrd Magic","book-open5e_wyrd-magic","open5e",5],
       ["2024","Wizard","Abjurationist","book-open5e_abjurationist","open5e-2024",5]
     ]);
-    assert.equal(openOriginals.length,16);
+    assert.equal(openOriginals.length,17);
     for (const result of openOriginals) {
       assert.equal(result.shown.length,result.count,result.id);
       assert.ok(result.shown.every(x=>x[1]>=1&&x[1]<=20&&x[2]),result.id);
@@ -6430,6 +6514,8 @@ const { chromium } = require("playwright");
     assert.deepEqual(openOriginals.find(x=>x.id==="book-open5e_oathless-betrayer").shown.filter(x=>/^Oath Spells|^Tenets/.test(x[0])).map(x=>x[1]),[3,3]);
     assert.equal(openOriginals.find(x=>x.id==="book-open5e_eldritch-trickster").shown.find(x=>x[0]==="Sleight of Mage Hand")[1],3);
     assert.match(openOriginals.find(x=>x.id==="book-open5e_wyrd-magic").text,/Flood of Chaos.*99-00/s);
+    const necroticText = openOriginals.find(x=>x.id==="book-open5e_school-of-necrotic-arts").text;
+    assert.match(necroticText,/Expert Necromancer.*abjuration school.*Source note.*Ask your DM.*app does not apply this discount/is);
     assert.match(openOriginals.find(x=>x.id==="book-open5e_abjurationist").text,/Aegis Extension.*Vulnerabilities or Resistances.*Anti-Magician.*Dispel Magic/s);
 
     const fizbanSubclasses=await page.evaluate(async()=>{

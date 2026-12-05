@@ -340,6 +340,7 @@ function openProgression(ed, kind, name, option, trigger, { setLineage, requireL
     ${overview ? `<p>${esc(overview)}</p>` : ""}
     ${species && speciesDescription ? `<p>${esc(speciesDescription)}</p>` : ""}
     ${attribution ? `<p class="hint">${esc(attribution)}</p>` : ""}
+    ${isLegacyWarcraftSubclassReference(exactSubclass) ? '<p class="hint">Historical reference. Existing characters keep their features, but this is not an option for new characters of this class.</p>' : ""}
     ${(exactSubclass?.desc || subclass?.[1]) ? `<p>${esc(exactSubclass?.desc || subclass[1])}</p>` : ""}
     ${options ? `<label class="field">${kind === "class" ? "Compare a subclass" : esc(lineageLabel)}<select data-progression-compare>${requireLineage ? "" : `<option value="">${kind === "class" ? "Class only" : setLineage ? "Random" : "Base species"}</option>`}${options}</select></label>` : ""}
     <p class="hint" data-progression-description hidden></p>

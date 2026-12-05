@@ -951,10 +951,18 @@ function subclassEntry(ed, cls, name, includePending = true, printing) {
     .map(([l, n, d]) => ({ l, n, d }));
   return { ...entry, features: [...entry.features, ...features].sort((a, b) => +a.l - +b.l) };
 }
-function subclassList(ed, cls, allowed = () => true) {
+// These source-linked placements are retained for old saves and the Compendium.
+// The printed sidebars point to other classes, so they are not new choices here.
+const LEGACY_WARCRAFT_SUBCLASS_REFERENCES = new Set([
+  "book-wow-subclass-priest-war-domain",
+  "book-wow-subclass-shaman-path-of-the-berserker",
+]);
+const isLegacyWarcraftSubclassReference = entry =>
+  entry?.book === true && entry.src === "wow" && LEGACY_WARCRAFT_SUBCLASS_REFERENCES.has(entry.id);
+function subclassList(ed, cls, allowed = () => true, { includeLegacyReferences = false } = {}) {
   const builtIn = ((SUBCLASSES[ed] || SUBCLASSES["2014"])[cls]) || [];
   const custom = hbOf("subclass").filter(x => x.cls === cls && hbEdOk(x, ed)).map(x => [x.name, x.desc || "", true]);
-  const books = bookSubclassEntries(ed, cls).map(x => [
+  const books = bookSubclassEntries(ed, cls).filter(x => includeLegacyReferences || !isLegacyWarcraftSubclassReference(x)).map(x => [
     x.name, (x.desc||"")+(ed==="2024"&&x.sourceEdition==="2014"?" (2014 subclass compatibility)":""),
     true, x.src
   ]);

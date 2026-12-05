@@ -1,9 +1,9 @@
 // Live updates through the change counter (docs/superpowers/specs/2026-11-29-live-pulse-design.md). Run with:  npm run test:pulse
 // Idle pages ask only the cheap counter; changes reach the other side within seconds; tabs share; idle pages stop asking.
-// Builds the portal with the stand-in sign-in and starts the local copy (app + API + in-memory database) on port 8890.
+// Builds the portal with the stand-in sign-in and starts the local copy (app + API + in-memory database) on port 8898. Gestalt Campaign uses 8890 in the same CI shard.
 const { spawn } = require("child_process"), path = require("path");
 const { chromium } = require("playwright");
-const ROOT = path.join(__dirname, "..", ".."), PORT = 8890, URL = `http://localhost:${PORT}/`;
+const ROOT = path.join(__dirname, "..", ".."), PORT = 8898, URL = `http://localhost:${PORT}/`;
 let fails = 0;
 const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") + name + (ok || !extra ? "" : "  -> " + extra)); if (!ok) fails++; };
 (async () => {
