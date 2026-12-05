@@ -146,6 +146,18 @@ test("initiative advantage follows active item rules without trusting the 2014 D
         ...legacy, inv: [{ id: "mirror", n: "Mirror", qty: 1, eq: true,
           itemRules: { kind: "custom", n: "Mirror", d: "The object has vulnerability to fire damage." } }]
       }).length;
+      const invulnerableArmor = IT.data["2024"].find(x => x.n === "Armor of Invulnerability");
+      const armorWearer = make("2024"); prepare(armorWearer);
+      const armorCopy = { id: "invulnerable-armor", ref: invulnerableArmor.id, n: invulnerableArmor.n, qty: 1, eq: true, attuned: true };
+      armorWearer.inv.push(armorCopy);
+      const multiTypeResistanceWorks = ["bludgeoning", "piercing", "slashing"].every(type =>
+        itemResistanceTypes(armorWearer).includes(type) && pcTypedDamageDefenses(armorWearer, type)?.resistant === true) &&
+        defList(armorWearer).find(x => x[0] === "Resistant")?.[1].includes("slashing");
+      const activatedImmunityRemainsManual = !itemDamageImmunities(armorWearer).some(type => ["bludgeoning", "piercing", "slashing"].includes(type));
+      armorCopy.eq = false;
+      const multiTypeResistanceRemovedOnUnequip = !["bludgeoning", "piercing", "slashing"].some(type => itemResistanceTypes(armorWearer).includes(type));
+      armorCopy.eq = true; armorCopy.attuned = false;
+      const multiTypeResistanceRequiresAttunement = !["bludgeoning", "piercing", "slashing"].some(type => itemResistanceTypes(armorWearer).includes(type));
       return { equippedAndAttuned, unequipped, unattuned, combinedWording, rodPerception, unselectedVariantIgnored,
         selectedVariantApplied, selectedVariantPerception, passiveStealth, stealthRemoved, conditionalSightNotAssumed,
         spellSaveAdvantage, spellContextRequired, attunementRequired, conditionalTargetNotAssumed,
@@ -154,7 +166,9 @@ test("initiative advantage follows active item rules without trusting the 2014 D
         unequipRemovesImmunities, attunementRemovesImmunities, uncertifiedLegacyImmunityIgnored, explicitHomebrewImmunityWorks,
         poisonedConditionBlocked, unselectedPlaneIgnored, selectedFirePlaneApplied, mismatchedPlaneIgnored, selectedFireSectionOnly,
         fireHasNoOtherPlaneResistance, airPlaneResistance, earthPlaneResistance, homebrewVulnerabilityWorks,
-        vulnerabilityRemovedOnUnequip, choiceDependentVulnerabilityIgnored, objectVulnerabilityIgnored };
+        vulnerabilityRemovedOnUnequip, choiceDependentVulnerabilityIgnored, objectVulnerabilityIgnored,
+        multiTypeResistanceWorks, activatedImmunityRemainsManual, multiTypeResistanceRemovedOnUnequip,
+        multiTypeResistanceRequiresAttunement };
     });
     assert.deepEqual(result, {
       equippedAndAttuned: true,
@@ -195,6 +209,10 @@ test("initiative advantage follows active item rules without trusting the 2014 D
       vulnerabilityRemovedOnUnequip: true,
       choiceDependentVulnerabilityIgnored: true,
       objectVulnerabilityIgnored: true,
+      multiTypeResistanceWorks: true,
+      activatedImmunityRemainsManual: true,
+      multiTypeResistanceRemovedOnUnequip: true,
+      multiTypeResistanceRequiresAttunement: true,
     });
   } finally {
     await browser.close();

@@ -334,7 +334,19 @@ function itemResistanceTypes(c) {
     const mentions = [...d.matchAll(new RegExp(`\\bresistance to (${types}) damage\\b`, "gi"))];
     if (mentions.length === 1 && new RegExp(`\\byou have resistance to (${types}) damage\\b`, "i").test(d)) {
       out.add(mentions[0][1].toLowerCase());
-      return;
+    } else {
+      // Multi-type passive declarations use the guarded active-text path so one source variant
+      // cannot grant another printing's defenses. Conditional choices remain manual.
+      const text = inventoryActiveRuleText(i, ref, ed);
+      if (text) {
+        const damageType = `(?:${types})`;
+        const list = [...text.matchAll(new RegExp(`\\byou have resistance to (${damageType}(?:\\s*,\\s*(?:and\\s+)?${damageType}|\\s+and\\s+${damageType})*) damage\\b`, "gi"))];
+        const clauses = [...text.matchAll(/\bresistance to\b/gi)];
+        if (list.length === 1 && clauses.length === 1) {
+          const selected = [...list[0][1].matchAll(new RegExp(`\\b(${types})\\b`, "gi"))].map(match => match[1].toLowerCase());
+          if (selected.length > 1) selected.forEach(type => out.add(type));
+        }
+      }
     }
     // The complete 2024 Ring of Elemental Command projection uses selected-plane shorthand.
     if (ed === "2024" && /^ring of elemental command \((?:air|earth|fire|water)\)$/i.test(String(i.n || "").trim())) {
