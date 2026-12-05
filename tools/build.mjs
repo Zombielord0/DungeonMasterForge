@@ -30,10 +30,11 @@ import { recoveryCoverage } from "./recovery-coverage.mjs";
 import { monsterContentAudit } from "./monster-content-audit.mjs";
 import { annotateMonsterContent } from "./monster-content-metadata.mjs";
 import { spellContentAudit } from "./spell-content-audit.mjs";
+import { itemContentAudit } from "./item-content-audit.mjs";
 import {recoverSubclassPointers} from "./ref-subclass-pointers.mjs";
 import {recoverOpenSubclasses} from "./ref-open-subclasses.mjs";
 import {verifyLegacyItemArchive,correctLegacyItemMetadata,verifyAndAnnotateLegacyItemLinks} from "./ref-srd-items.mjs";
-import {addSrdWandChargeContracts,addSrdAccessoryChargeContracts,addSrdStaffRodChargeContracts} from "./ref-srd-item-charges.mjs";
+import {addSrdWandChargeContracts,addSrdWandFearChargeContracts,addSrdAccessoryChargeContracts,addSrdLuckBladeChargeContracts,addSrdStaffRodChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts,addSrdFiniteChargeContracts,addSrdCubicGateChargeContracts,addSrdCubeForceChargeContracts,addSrdScarabProtectionChargeContracts,addSrdRingOfShootingStarsChargeContracts,addSrdGemOfBrightnessChargeContracts} from "./ref-srd-item-charges.mjs";
 import {buildRevisedGlossary} from "./ref-srd-2024-glossary.mjs";
 import {correctRevisedItemVariants} from "./ref-srd-2024-item-variants.mjs";
 import {correctRevisedItemTables} from "./ref-srd-2024-item-tables.mjs";
@@ -89,7 +90,26 @@ const approvedRecovery = validateRecoveryManifest(JSON.parse(read("data/recovere
 const srdSpellLinks = validateSrdSpellLinks(JSON.parse(read("data/reference-srd-spells.json")), bookReferences, JSON.parse(read("data/spells.json")));
 const rawItems = JSON.parse(read("data/items.json"));
 verifyLegacyItemArchive(rawItems);
-const correctedItems = applyRecoveredCoreItems(addSrdStaffRodChargeContracts(addSrdAccessoryChargeContracts(addSrdWandChargeContracts(correctRevisedItemEquipment(correctRevisedItemFamilies(correctRevisedItemTables(correctRevisedItemVariants(correctLegacyItemMetadata(rawItems)))))))), approvedRecovery);
+const legacyCorrectedItems = correctLegacyItemMetadata(rawItems);
+const variantCorrectedItems = correctRevisedItemVariants(legacyCorrectedItems);
+const tableCorrectedItems = correctRevisedItemTables(variantCorrectedItems);
+const familyCorrectedItems = correctRevisedItemFamilies(tableCorrectedItems);
+const equipmentCorrectedItems = correctRevisedItemEquipment(familyCorrectedItems);
+const wandCorrectedItems = addSrdWandChargeContracts(equipmentCorrectedItems);
+const fearWandItems = addSrdWandFearChargeContracts(wandCorrectedItems);
+const accessoryCorrectedItems = addSrdAccessoryChargeContracts(fearWandItems);
+const luckBladeItems = addSrdLuckBladeChargeContracts(accessoryCorrectedItems);
+const staffCorrectedItems = addSrdStaffRodChargeContracts(luckBladeItems);
+const wearableCorrectedItems = addSrdWearableChargeContracts(staffCorrectedItems);
+const simpleChargeItems = addSrdSimpleChargeContracts(wearableCorrectedItems);
+const bindingWandItems = addSrdBindingWandContracts(simpleChargeItems);
+const finiteChargeItems = addSrdFiniteChargeContracts(bindingWandItems);
+const cubicGateItems = addSrdCubicGateChargeContracts(finiteChargeItems);
+const cubeForceItems = addSrdCubeForceChargeContracts(cubicGateItems);
+const scarabChargeItems = addSrdScarabProtectionChargeContracts(cubeForceItems);
+const shootingStarRingItems = addSrdRingOfShootingStarsChargeContracts(scarabChargeItems);
+const gemChargeItems = addSrdGemOfBrightnessChargeContracts(shootingStarRingItems);
+const correctedItems = applyRecoveredCoreItems(gemChargeItems, approvedRecovery);
 const emittedCatalogs = {};
 for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"], ["items", "itemData"],
   ["extra-spells", "spellExtra"], ["extra-monsters", "monsterExtra"], ["extra-items", "itemExtra"], ["extra-options", "optionExtra"], ["extra-books", "bookData"], ["book-references", "bookReferences"]]) {
@@ -163,6 +183,7 @@ validateRecoveredCatalogDependencies(approvedRecovery,emittedCatalogs);
 writeFileSync(at("public/compendium-coverage.json"), JSON.stringify(recoveryCoverage(emittedCatalogs["book-references"], emittedCatalogs), null, 2));
 writeFileSync(at("public/monster-content-audit.json"), JSON.stringify(monsterContentAudit(emittedCatalogs), null, 2));
 writeFileSync(at("public/spell-content-audit.json"), JSON.stringify(spellContentAudit(emittedCatalogs), null, 2));
+writeFileSync(at("public/item-content-audit.json"), JSON.stringify(itemContentAudit(emittedCatalogs), null, 2));
 // the credits page for the extra books (each book's notice and licence, and the Open Game License text)
 {
   const { books, ogl } = JSON.parse(read("data/extra-books.json"));

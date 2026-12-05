@@ -42,9 +42,13 @@ const server = http.createServer((req, res) => {
     }
     if (name === "items") {
       const corrections = {"Staff of Swarming Insects": {r:"Rare",rk:2}, "Staff of the Python": {r:"Uncommon",rk:1}};
+      const srdResistancePages = {"Boots of the Winterlands":212,"Brooch of Shielding":212,"Cloak of Arachnida":214,"Frost Brand":223,"Ring of Warmth":238,"Staff of Fire":243,"Staff of Frost":243,
+        "Black Dragon Scale Mail":219,"Blue Dragon Scale Mail":219,"Brass Dragon Scale Mail":219,"Bronze Dragon Scale Mail":219,"Copper Dragon Scale Mail":219,"Gold Dragon Scale Mail":219,"Green Dragon Scale Mail":219,"Red Dragon Scale Mail":219,"Silver Dragon Scale Mail":219,"White Dragon Scale Mail":219};
       expected["2014"].mi = expected["2014"].mi.map(s => {
-        if (s.src || !Object.hasOwn(corrections, s.n)) return s;
-        const c = corrections[s.n]; return {...s,...c,type:s.type.replace(/^Staff, very rare\b/i,"Staff, "+c.r.toLowerCase())};
+        if (s.src) return s;
+        const sourcePage=srdResistancePages[s.n], sourced=sourcePage?{...s,rulesSource:"SRD 5.1",rulesSourcePage:sourcePage}:s;
+        if (!Object.hasOwn(corrections, s.n)) return sourced;
+        const c = corrections[s.n]; return {...sourced,...c,type:s.type.replace(/^Staff, very rare\b/i,"Staff, "+c.r.toLowerCase())};
       });
     }
     if(name==="items"){
@@ -68,10 +72,24 @@ const server = http.createServer((req, res) => {
     }
     const {validateRecoveryManifest,applyRecoveredCoreSpells,applyRecoveredCoreItems,applyRecoveredCoreMonsters}=await import("../../tools/recovered-content.mjs");
     const approved=validateRecoveryManifest(JSON.parse(fs.readFileSync(path.join(DATA,"recovered-content.json"),"utf8")),JSON.parse(fs.readFileSync(path.join(DATA,"extra-books.json"),"utf8")).books);
-    const {addSrdWandChargeContracts,addSrdAccessoryChargeContracts,addSrdStaffRodChargeContracts}=await import("../../tools/ref-srd-item-charges.mjs");
+    const {addSrdWandChargeContracts,addSrdWandFearChargeContracts,addSrdAccessoryChargeContracts,addSrdLuckBladeChargeContracts,addSrdStaffRodChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts,addSrdFiniteChargeContracts,addSrdCubicGateChargeContracts,addSrdCubeForceChargeContracts,addSrdScarabProtectionChargeContracts,addSrdRingOfShootingStarsChargeContracts,addSrdGemOfBrightnessChargeContracts}=await import("../../tools/ref-srd-item-charges.mjs");
     const {annotateMonsterContent}=await import("../../tools/monster-content-metadata.mjs");
     const sourceBooks=JSON.parse(fs.readFileSync(path.join(DATA,"extra-books.json"),"utf8")).books;
-    const reviewed=name==="spells"?applyRecoveredCoreSpells(expected,approved):name==="items"?applyRecoveredCoreItems(addSrdStaffRodChargeContracts(addSrdAccessoryChargeContracts(addSrdWandChargeContracts(expected))),approved):name==="monsters"?applyRecoveredCoreMonsters(expected,approved):expected;
+    const chargedItems=name==="items"?addSrdWandChargeContracts(expected):expected;
+    const fearItems=name==="items"?addSrdWandFearChargeContracts(chargedItems):expected;
+    const accessoryItems=name==="items"?addSrdAccessoryChargeContracts(fearItems):expected;
+    const luckItems=name==="items"?addSrdLuckBladeChargeContracts(accessoryItems):expected;
+    const staffItems=name==="items"?addSrdStaffRodChargeContracts(luckItems):expected;
+    const wearableItems=name==="items"?addSrdWearableChargeContracts(staffItems):expected;
+    const simpleChargeItems=name==="items"?addSrdSimpleChargeContracts(wearableItems):expected;
+    const bindingItems=name==="items"?addSrdBindingWandContracts(simpleChargeItems):expected;
+    const finiteItems=name==="items"?addSrdFiniteChargeContracts(bindingItems):expected;
+    const gateItems=name==="items"?addSrdCubicGateChargeContracts(finiteItems):expected;
+    const cubeItems=name==="items"?addSrdCubeForceChargeContracts(gateItems):expected;
+    const scarabItems=name==="items"?addSrdScarabProtectionChargeContracts(cubeItems):expected;
+    const correctedItems=name==="items"?addSrdRingOfShootingStarsChargeContracts(scarabItems):expected;
+    const gemItems=name==="items"?addSrdGemOfBrightnessChargeContracts(correctedItems):expected;
+    const reviewed=name==="spells"?applyRecoveredCoreSpells(expected,approved):name==="items"?applyRecoveredCoreItems(gemItems,approved):name==="monsters"?applyRecoveredCoreMonsters(expected,approved):expected;
     if(name==="monsters")for(const ed of ["2014","2024"])reviewed[ed]=annotateMonsterContent(reviewed[ed],ed,sourceBooks);
     const same = w.DMDATA && JSON.stringify(JSON.parse(w.DMDATA[key])) === JSON.stringify(reviewed);
     check(`${name}: public${f} matches source data with documented edition corrections and grants`, !!same);
