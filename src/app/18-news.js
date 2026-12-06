@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-06-live-dm-settings", date:"2026-12-06", title:"Change campaign rules in DM Settings", go:"dm-settings", items:[
+    "DMs can change an active campaign’s edition and Gestalt rules without converting existing sheets. A locked edition limits new choices, and the DM can approve individual compatible legacy species for a 2024 campaign."
+  ] },
   { id:"2026-12-06-mobile-sheet-resume", date:"2026-12-06", title:"Pick up where you left off on your phone", go:"roster", items:[
     "Refreshing a signed-in sheet now brings you back to the same character. Turning your phone keeps the field you’re editing, and saves the change when you leave the field."
   ] },

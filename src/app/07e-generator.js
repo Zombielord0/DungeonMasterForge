@@ -403,7 +403,7 @@ function setForgeLineage(value) {
     if (B && B.subs) {
       $("#pcAncLbl").textContent = B.term || "Subrace";
       $("#pcAnc").innerHTML = `<option value="">Random</option>` + campaignLineageChoices(curEd(), $("#pcRace").value).map(k => `<option value="${esc(k)}">${esc(subLabel(curEd(), $("#pcRace").value, k))}</option>`).join("");
-      if (B.subs[keep]) $("#pcAnc").value = keep;
+      if (campaignLineageChoices(curEd(), $("#pcRace").value).includes(keep)) $("#pcAnc").value = keep;
     }
     ancHint();
   };
@@ -412,6 +412,7 @@ function setForgeLineage(value) {
     const edition = currentSourceRules()?.edition;
     $$("input[name=pcEd]").forEach(r => {
       r.disabled = !!edition && r.value !== edition;
+      r.closest("label").hidden = !!currentSourceRules()?.strict && r.disabled;
       if (edition) r.checked = r.value === edition;
     });
     fillBgs(); fillClasses();

@@ -5,7 +5,7 @@
    tab links, and route() calls sideSync. Notes: docs/features/layout.md, "Side menu". */
 const SIDE_KEY = "dmforge.side.v1";
 const SIDE_GROUPS = [
-  ["Prep", ["generate", "npc", "world", "monsters", "map", "tracker"]],
+  ["Prep", ["generate", "npc", "world", "monsters", "map", "tracker", "dm-settings"]],
   ["Characters", ["roster"]],
   ["Rules", ["compendium", "spells", "feats", "items", "homebrew"]],
   ["Players", ["party", "journal", "whispers"]],

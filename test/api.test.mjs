@@ -918,3 +918,30 @@ test("campaign rejection leaves the account's private Gestalt sheet and membersh
   assert.equal(allowed.status,201);
   assert.equal((await call(DM,"GET",`campaigns/${enabled.body.id}/characters`)).body.characters[0].data.characterLevel,record.characterLevel);
 });
+
+test("live edition settings are DM only and preserve existing party characters", async () => {
+  const dm = { id: "u-live-settings-dm", email: "live-settings-dm@example.com" };
+  const player = { id: "u-live-settings-player", email: "live-settings-player@example.com" };
+  const made = await call(dm,"POST","campaigns",{name:"Mid-session"});
+  assert.equal(made.status,201);
+  assert.equal((await call(player,"POST","join",{code:made.body.code,displayName:"Player"})).status,200);
+  const root = "campaigns/"+made.body.id, path = root+"/characters", journal = root+"/shared/journal";
+  const old = { ...thorin, ed:"2014", race:"Human" };
+  const created = await call(player,"POST",path,{data:old,inParty:true});
+  assert.equal(created.status,201);
+  const settings = { sourceRules: { strict:true,edition:"2024",books:["toh"],legacySpecies:[] }, gestaltRules:{mode:"mixed",legacy:true} };
+  assert.equal((await call(player,"PUT",journal,{data:settings})).status,403);
+  assert.equal((await call(dm,"PUT",journal,{data:settings})).status,200);
+  const save = (id,ed,race) => call(player,"POST",path,{inParty:true,data:{ ...thorin,id,ed,race }});
+  assert.equal((await save("pc-legacy","2014","Human")).status,403);
+  assert.equal((await save("pc-cat","2024","Catfolk")).status,403);
+  const earlier = await call(player,"PUT",path+"/"+old.id,{data:{...old,hpCur:30},baseVersion:created.body.version});
+  assert.equal(earlier.status,200);
+  settings.sourceRules.legacySpecies = ["book-toh_catfolk","made-up"];
+  assert.equal((await call(dm,"PUT",journal,{data:settings})).status,200);
+  const seen = (await call(player,"GET",root+"/shared")).body.journal.data;
+  assert.deepEqual(seen.sourceRules.legacySpecies,["book-toh_catfolk"]);
+  assert.equal(seen.gestaltRules.legacy,false);
+  assert.equal((await save("pc-cat","2024","Catfolk")).status,201);
+  assert.equal((await save("pc-geared","2024","Gearforged")).status,403);
+});

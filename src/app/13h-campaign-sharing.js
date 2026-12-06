@@ -5,15 +5,85 @@ function normalizeSourceRules(value) {
     edition: value.edition,
     books: Array.isArray(value.books) ? [...new Set(value.books.filter(x => typeof x === "string" && /^[a-z0-9-]{1,40}$/.test(x)))].slice(0, 100) : [],
     homebrew: value.homebrew === true,
+    ...(value.strict === true ? { strict: true, legacySpecies: value.edition === "2024" && Array.isArray(value.legacySpecies)
+      ? [...new Set(value.legacySpecies.filter(v => typeof v === "string" && /^[a-z0-9_-]{1,100}$/i.test(v)))].slice(0, 150) : [] } : {}),
   };
 }
 function currentSourceRules() {
+  if (window.Portal?.privateMode?.()) return null;
   return normalizeSourceRules(window.Portal?.cloud ? Portal.sourceRules?.() : (Store.get(activeId) || Store.list()[0])?.sourceRules);
 }
-function sourceAllowed(rules, book, homebrew) { return !rules || (book ? rules.books.includes(book) : !homebrew || rules.homebrew); }
+function campaignBookEdition(book) {
+  if (!book) return null;
+  return dmBook(book).ed || (/-2024$/.test(book) ? "2024" : "2014");
+}
+function sourceAllowed(rules, book, homebrew) {
+  return !rules || (book ? rules.books.includes(book) && (!rules.strict || campaignBookEdition(book) === rules.edition) : !homebrew || rules.homebrew);
+}
+function legacySpeciesId(entry) {
+  const book = entry?.catalogEntry;
+  return book?.book && entry.src && campaignBookEdition(entry.src) === "2014" ? book.id || "" : "";
+}
+function campaignSpeciesAllowed(rules, entry) {
+  return !!entry && (sourceAllowed(rules, entry.src, entry.hb) ||
+    (rules?.strict && rules.edition === "2024" && rules.legacySpecies.includes(legacySpeciesId(entry))));
+}
+function lockCampaignEdition(name, preferred) {
+  const ed = currentSourceRules()?.strict ? currentSourceRules().edition : null;
+  $$('input[name="' + name + '"]').forEach(r => {
+    r.disabled = !!ed && r.value !== ed;
+    r.closest("label").hidden = r.disabled;
+    r.checked = r.value === (ed || preferred);
+  });
+  return ed || preferred;
+}
+function refreshCampaignOptions() {
+  pcSelectsRefresh();
+  const active = $(".view.active")?.id;
+  if (active === "view-compendium") compendiumSearch();
+  else if (active === "view-spells") renderSpells();
+  else if (active === "view-feats") renderFeats();
+  else if (active === "view-items") renderItems();
+  if (active === "view-roster" && CB.on && !CB.editId) renderCB();
+}
+function dmSettingsCampaign() {
+  if (window.Portal?.privateMode?.() || window.Portal?.cloud && !Portal.isDM()) return null;
+  return window.Portal?.cloud ? Store.get(Portal.linkedTrackerId()) : Store.get(activeId) || Store.list()[0];
+}
+function renderDMSettings() {
+  const root = $("#dmSettingsMain"), c = dmSettingsCampaign();
+  if (!root) return;
+  // The older Tracker Sourcebooks entry stays available; mount its controls in only one place at a time.
+  $("#campMain #campaignSources")?.remove();
+  $("#campMain #campaignGestalt")?.remove();
+  root.innerHTML = c ? `<p><strong>${esc(c.name)}</strong> · ${window.Portal?.cloud ? "Shared campaign" : "On this device"}</p>${campaignSourcesHTML(c, true)}${campaignGestaltHTML(c)}`
+    : '<div class="card"><p>No active campaign to configure. Open or create a campaign first.</p><a href="#tracker">Campaign Tracker</a></div>';
+  refreshDMSettingsForm($("#dmSettingsMain #campaignSources"));
+}
+function refreshDMSettingsForm(form) {
+  if (!form?.hasAttribute("data-live-rules")) return;
+  const edition = form.elements.edition.value;
+  form.querySelectorAll("[data-book-edition]").forEach(label => label.hidden = !!edition && label.dataset.bookEdition !== edition);
+  form.querySelector("[data-legacy-species]").hidden = edition !== "2024";
+}
+document.addEventListener("change", event => {
+  if (event.target.matches("#campaignSources select[name=edition]")) refreshDMSettingsForm(event.target.form);
+});
+function settingsFormCampaign(el) {
+  return el.closest("#dmSettingsMain") ? dmSettingsCampaign() : el.closest("#campMain") ? curCamp() : null;
+}
+function renderCampaignSettings(el) {
+  if (el.closest("#dmSettingsMain")) renderDMSettings();
+  else renderTracker();
+}
+function showSettingsSync(form, sel, message) {
+  const status = $(form + " " + sel);
+  if (status) status.textContent = message;
+  toast(message);
+}
 function campaignRaceChoices(ed) {
   const rules = currentSourceRules();
-  return raceList(ed).filter(n => sourceAllowed(rules, PC_RACES[ed][n].src, PC_RACES[ed][n].hb));
+  return raceList(ed).filter(n => campaignSpeciesAllowed(rules, PC_RACES[ed][n]));
 }
 function campaignLineageChoices(ed, race) {
   const rules = currentSourceRules();
@@ -37,7 +107,7 @@ function characterSourceIssues(pc, rules) {
   const ed = edOf(pc), issues = ed === rules.edition ? [] : [ed + " rules"];
   const check = (name, src, hb) => { if (name && !sourceAllowed(rules, src, hb)) issues.push(name); };
   const species = PC_RACES[ed]?.[pc.race], background = HB_BG[pc.bg];
-  check(speciesName(ed,pc.race), species?.src, species?.hb);
+  if (species && !campaignSpeciesAllowed(rules, species)) issues.push(speciesName(ed, pc.race));
   const lineage = species?.subs?.[pc.sub];
   if (lineage?.src && lineage.src !== species?.src) check(pc.sub, lineage.src, false);
   check(pc.bg, background?.src, !!background);
@@ -66,30 +136,50 @@ function characterSourceIssues(pc, rules) {
   }
   return [...new Set(issues)];
 }
-function campaignSourcesHTML(c) {
+function campaignSourcesHTML(c, live = false) {
   const rules = normalizeSourceRules(c.sourceRules);
   const books = Object.keys(dmBooks()).sort((a, b) => dmBook(a).name.localeCompare(dmBook(b).name));
   const warnings = partyChars(c).filter(({ pc }) => pc).map(({ pc }) => [pc, characterSourceIssues(pc, rules)]).filter(([, issues]) => issues.length);
-  return `<form id="campaignSources">
+  const legacy = live ? raceList("2024").map(key => [key, PC_RACES["2024"][key], legacySpeciesId(PC_RACES["2024"][key])])
+    .filter(([, , id]) => id).sort((a, b) => speciesName("2024", a[0]).localeCompare(speciesName("2024", b[0]))) : [];
+  return `<form id="campaignSources" ${live ? 'data-live-rules' : ''}>
     <h3>Campaign sourcebooks</h3>
     <label>Rules edition <select name="edition">
       <option value="">Open selection</option><option ${rules?.edition === "2014" ? "selected" : ""}>2014</option><option ${rules?.edition === "2024" ? "selected" : ""}>2024</option>
     </select></label>
     <p class="hint">An edition keeps its SRD enabled. Select additional sources to use when making new character and encounter choices.</p>
     <fieldset><legend>Additional sources</legend><label class="check"><input type="checkbox" name="homebrew" ${!rules || rules.homebrew ? "checked" : ""}> Campaign homebrew</label>
-    ${books.map(code => `<label class="check"><input type="checkbox" name="books" value="${esc(code)}" ${!rules || rules.books.includes(code) ? "checked" : ""}> ${esc(dmBook(code).name)}</label>`).join("")}</fieldset>
-    <button class="btn primary sm" type="submit">Save sourcebooks</button>
+    ${books.map(code => `<label class="check" data-book-edition="${campaignBookEdition(code)}"><input type="checkbox" name="books" value="${esc(code)}" ${!rules || rules.books.includes(code) ? "checked" : ""}> ${esc(dmBook(code).name)}</label>`).join("")}</fieldset>
+    ${live ? `<details data-legacy-species ${rules?.legacySpecies?.length ? 'open' : ''}><summary>Approve legacy species for 2024</summary>
+      <p class="hint">Approve individual printings that already work with the 2024 builder. This does not enable old classes, backgrounds, feats or other options from that source. Ability bonuses still come from the 2024 background.</p>
+      ${legacy.length ? legacy.map(([key, entry, id]) => `<label class="check"><input type="checkbox" name="legacySpecies" value="${esc(id)}" ${rules?.legacySpecies?.includes(id) ? 'checked' : ''}> ${esc(speciesName("2024",key))} · ${esc(dmBook(entry.src).name)}</label>`).join("") : '<p class="muted">No compatible legacy printings are installed.</p>'}
+    </details><p class="hint">New choices follow the rules you select. Saved characters and the current encounter are not converted.</p>` : ""}
+    <button class="btn primary sm" type="submit">${live ? "Save campaign rules" : "Save sourcebooks"}</button>
+    <p class="hint" data-source-sync role="status"></p>
     ${warnings.length ? `<h4>Characters to review</h4><ul>${warnings.map(([pc, issues]) => `<li>${esc(pc.name)} · ${esc(issues.join(", "))}</li>`).join("")}</ul>` : ""}
   </form>`;
 }
-$("#campMain").addEventListener("submit", event => {
+document.addEventListener("submit", async event => {
   if (event.target.id !== "campaignSources") return;
   event.preventDefault();
-  const c = curCamp(); if (!c) return;
-  const data = new FormData(event.target);
-  c.sourceRules = normalizeSourceRules({ edition: data.get("edition"), books: data.getAll("books"), homebrew: data.has("homebrew") });
-  Store.save(c); renderTracker(); pcSelectsRefresh();
-  toast("Campaign sourcebooks saved");
+  const form = event.target, c = settingsFormCampaign(form); if (!c) return;
+  const data = new FormData(form), before = normalizeSourceRules(c.sourceRules), live = form.hasAttribute("data-live-rules"), ed = data.get("edition");
+  if (live && ed !== (before?.edition || "") &&
+      !await confirmBox("Change campaign edition?", "New choices will use the edition you select. Existing character sheets and encounters keep their current rules.", "Change edition")) return;
+  if (c !== settingsFormCampaign(form)) return;
+  const ids = live ? data.getAll("legacySpecies") : before?.legacySpecies;
+  c.sourceRules = normalizeSourceRules({ edition: ed, books: data.getAll("books"), homebrew: data.has("homebrew"), strict: live || before?.strict, legacySpecies: ids });
+  if (c.sourceRules?.strict) {
+    const R = CharacterProgression.normalizeGestaltRules(c.gestaltRules);
+    gestaltRulesSet(c, { ...R, mode: ed === "2014" ? "standard" : R.mode, legacy: false });
+  } else Store.save(c);
+  renderCampaignSettings(form); refreshCampaignOptions();
+  if (!window.Portal?.cloud) { showSettingsSync("#campaignSources", "[data-source-sync]", "Campaign rules saved on this device."); return; }
+  if (!Portal.isDM() || Portal.linkedTrackerId() !== c.id) { toast("Saved in this Tracker only. The active party’s rules did not change."); return; }
+  const status = $("#campaignSources [data-source-sync]");
+  if (status) status.textContent = "Syncing rules to the party…";
+  const ok = await Portal.publishCampaignRules(c.id);
+  if (status?.isConnected) showSettingsSync("#campaignSources", "[data-source-sync]", ok ? "Campaign rules synced to the party." : "The party server has not confirmed the new rules. Save again to retry.");
 });
 
 /* ---- Gestalt campaign rules (Phase 10): kept in the Tracker campaign, shared with the journal, checked by the campaign API ---- */
@@ -100,11 +190,11 @@ function campaignGestaltHTML(c) {
   const unlinked = window.Portal?.cloud && Portal.isDM() && Portal.linkedTrackerId() !== c.id;
   return `<form id="campaignGestalt" class="sec" style="margin-top:14px">
     <h3>Gestalt rules</h3>
-    <fieldset><legend>Characters in this campaign</legend>${modes.map(([v, l]) => `<label class="check"><input type="radio" name="gmode" value="${v}" ${R.mode === v ? "checked" : ""}> ${l}</label>`).join("")}</fieldset>
+    <fieldset><legend>Characters in this campaign</legend>${modes.map(([v, l]) => `<label class="check"><input type="radio" name="gmode" value="${v}" ${R.mode === v ? "checked" : ""} ${normalizeSourceRules(c.sourceRules)?.edition === "2014" && v !== "standard" ? "disabled" : ""}> ${l}</label>`).join("")}</fieldset>
     <fieldset><legend>Gestalt variants allowed</legend>${Object.keys(CharacterProgression.GESTALT_VARIANTS).map(v => `<label class="check"><input type="checkbox" name="gvariant" value="${v}" ${R.variants.includes(v) ? "checked" : ""}> ${esc(gbVariantName(v))}</label>`).join("")}</fieldset>
     <label class="check"><input type="checkbox" name="gapproval" ${R.approval ? "checked" : ""}> New Gestalt characters need my approval (I can also approve one outside these rules)</label>
     <label class="check"><input type="checkbox" name="ggritty" ${R.gritty ? "checked" : ""}> Gritty resting: a Short Rest is 4 hours, a Long Rest 24 hours (PDF §13)</label>
-    ${gbHomebrewRulesHTML(R)}
+    ${gbHomebrewRulesHTML(R, normalizeSourceRules(c.sourceRules)?.strict)}
     ${gbEncWeightsHTML(c)}
     <fieldset data-gbrulings><legend>My rulings (interactions the rules leave to the DM, §4)</legend>
       ${R.rulings.length ? `<ul class="plain">${R.rulings.map(r => `<li data-gbruling="${esc(r.id)}">${esc(r.text)} ${r.at ? `<small class="muted">${esc(new Date(r.at).toLocaleDateString())}</small>` : ""} <button class="icon-btn" type="button" data-gbruledel="${esc(r.id)}" title="Withdraw this ruling">✕</button></li>`).join("")}</ul>` : `<p class="hint" style="margin:0 0 6px">None yet. Players see your rulings on their Gestalt sheets.</p>`}
@@ -126,11 +216,14 @@ function gestaltRulesSet(c, next, names = {}) {
   Store.save(c);
   return lines;
 }
-$("#campMain").addEventListener("submit", async event => {
+document.addEventListener("submit", async event => {
   if (event.target.id !== "campaignGestalt") return;
   event.preventDefault();
-  const c = curCamp(); if (!c) return;
-  const d = new FormData(event.target), R = CharacterProgression.normalizeGestaltRules(c.gestaltRules);
+  const form = event.target, c = settingsFormCampaign(form); if (!c) return;
+  const d = new FormData(form), R = CharacterProgression.normalizeGestaltRules(c.gestaltRules);
+  if (normalizeSourceRules(c.sourceRules)?.edition === "2014" && d.get("gmode") !== "standard") {
+    toast("Gestalt requires 2024 rules. Change the campaign edition first."); return;
+  }
   const variants = d.getAll("gvariant");
   if (!variants.length) { toast("Allow at least one Gestalt variant."); return; }
   /* Phase 11: the DM's encounter weights (kept in the Tracker campaign only; players never see them) */
@@ -139,7 +232,7 @@ $("#campMain").addEventListener("submit", async event => {
   c.gestaltEncounter = W;
   const lines = [...gestaltRulesSet(c, { ...R, mode: d.get("gmode"), variants, approval: d.has("gapproval"), gritty: d.has("ggritty"), classes: d.getAll("gclass"), legacy: d.has("glegacy"), multiclass: d.has("gmulticlass") }), ...wl];
   if (wl.length) { c.gestaltRulesLog = [...(Array.isArray(c.gestaltRulesLog) ? c.gestaltRulesLog : []), { at: new Date().toISOString(), text: wl[0] }].slice(-50); Store.save(c); }
-  renderTracker(); pcSelectsRefresh();
+  renderCampaignSettings(form); refreshCampaignOptions();
   const status = $("#campaignGestalt [data-gestalt-sync]");
   const report = text => { if (status) status.textContent = text; toast(text); };
   if (!window.Portal?.cloud || !Portal.isDM()) {
@@ -155,31 +248,31 @@ $("#campMain").addEventListener("submit", async event => {
   if (status?.isConnected) report(ok ? "Gestalt rules synced to the shared party." : "Saved in Tracker, but not synced to the shared party yet. Use Save Gestalt rules to retry.");
 });
 /* 4.22: Enter in the ruling box adds it, rather than saving the whole form */
-$("#campMain").addEventListener("keydown", event => {
+document.addEventListener("keydown", event => {
   if (event.key !== "Enter" || !event.target.matches("#campaignGestalt input[name=gruling]")) return;
   event.preventDefault(); $("#campaignGestalt [data-gbruleadd]")?.click();
 });
 /* 4.22: the DM's rulings, added or withdrawn at once (logged and shared like the other rules) */
-$("#campMain").addEventListener("click", event => {
+document.addEventListener("click", event => {
   const add = event.target.closest("[data-gbruleadd]"), del = event.target.closest("[data-gbruledel]"); if (!add && !del) return;
-  const c = curCamp(); if (!c) return;
+  const c = settingsFormCampaign(event.target); if (!c) return;
   const R = CharacterProgression.normalizeGestaltRules(c.gestaltRules);
   if (add) {
     const box = $("#campaignGestalt input[name=gruling]"), text = String(box?.value || "").replace(/\s+/g, " ").trim();
     if (!text) { toast("Write the ruling first."); return; }
     if (R.rulings.length >= 50) { toast("That's 50 rulings: withdraw an old one first."); return; }
     gestaltRulesSet(c, { ...R, rulings: [...R.rulings, { id: uid("rl"), text, at: new Date().toISOString() }] });
-    renderTracker(); toast("Ruling added: players see it on their Gestalt sheets."); return;
+    renderCampaignSettings(event.target); toast("Ruling added: players see it on their Gestalt sheets."); return;
   }
   gestaltRulesSet(c, { ...R, rulings: R.rulings.filter(r => r.id !== del.dataset.gbruledel) });
-  renderTracker(); toast("Ruling withdrawn.");
+  renderCampaignSettings(event.target); toast("Ruling withdrawn.");
 });
-$("#campMain").addEventListener("click", event => {
+document.addEventListener("click", event => {
   const b = event.target.closest("[data-gbapprove], [data-gbunapprove]"); if (!b) return;
-  const c = curCamp(); if (!c) return;
+  const c = settingsFormCampaign(b); if (!c) return;
   const R = CharacterProgression.normalizeGestaltRules(c.gestaltRules), id = b.dataset.gbapprove || b.dataset.gbunapprove, pc = partyPCById(id);
   gestaltRulesSet(c, { ...R, approved: b.dataset.gbapprove ? [...R.approved, id] : R.approved.filter(x => x !== id) }, { [id]: pc ? pc.name : id });
-  renderTracker(); toast(b.dataset.gbapprove ? `${pc ? pc.name : "Character"} approved.` : "Approval withdrawn.");
+  renderCampaignSettings(b); toast(b.dataset.gbapprove ? `${pc ? pc.name : "Character"} approved.` : "Approval withdrawn.");
 });
 
 /* Handouts carry only material explicitly revealed by the DM. */

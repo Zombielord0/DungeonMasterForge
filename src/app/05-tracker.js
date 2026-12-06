@@ -17,7 +17,7 @@ function campaignCreationFields() {
     <option value="">Any supported variant</option>
     ${Object.keys(CharacterProgression.GESTALT_VARIANTS).map(x => `<option value="${esc(x)}">${esc(cap1(x))}</option>`).join("")}
   </select></label></div>
-  <p class="hint">Select the 2024 rules to enable Gestalt. Additional sourcebooks and detailed Gestalt options are in the Tracker's Sourcebooks tab.</p>`;
+  <p class="hint">Select the 2024 rules to enable Gestalt. You can change the campaign’s rules later under DM Settings.</p>`;
 }
 function campaignCreationRefresh(form) {
   const { campaignEdition, campaignMode, campaignVariant } = form.elements;
@@ -31,7 +31,7 @@ function campaignCreationRules(form) {
   campaignCreationRefresh(form);
   const { campaignEdition, campaignMode, campaignVariant } = form.elements;
   return {
-    sourceRules: normalizeSourceRules({ edition: campaignEdition.value, books: Object.keys(dmBooks()), homebrew: true }),
+    sourceRules: normalizeSourceRules({ edition: campaignEdition.value, books: Object.keys(dmBooks()), homebrew: true, strict: true }),
     gestaltRules: CharacterProgression.normalizeGestaltRules({ mode: campaignMode.value, variants:campaignVariant.value?[campaignVariant.value]:[] }),
   };
 }
@@ -218,7 +218,7 @@ function sessionDashboardHTML(c) {
   </div>`;
 }
 function renderSub(c) {
-  if (subTab === "sources") return campaignSourcesHTML(c) + campaignGestaltHTML(c);
+  if (subTab === "sources") return $("#view-dm-settings").classList.contains("active") ? "" : campaignSourcesHTML(c) + campaignGestaltHTML(c);
   if (subTab === "handouts") return campaignHandoutsHTML(c);
   if (subTab === "session") return sessionDashboardHTML(c);
   if (subTab === "encounters") return renderEncounters(c);

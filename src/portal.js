@@ -350,13 +350,13 @@ function openAccount() {
 function applyMode(camp) {
   if (FIGHT.sheet) fightClose();
   const player = camp && camp.role === "player";
-  Portal.views = !camp ? null : player ? PLAYER_VIEWS : [...ALL_VIEWS, "party"];
+  Portal.views = !camp ? null : player ? PLAYER_VIEWS : [...ALL_VIEWS, "party", "dm-settings"];
   Portal.home = player ? "character" : "generate";
   document.body.classList.toggle("portal-player", !!player);
   document.body.classList.toggle("portal-dm", !!camp && !player);
   $$("nav a[data-view]").forEach(a => {
     const v = a.dataset.view;
-    a.hidden = Portal.views ? !Portal.views.includes(v) : (v === "party" || v === "whispers" || v === "journal");
+    a.hidden = Portal.views ? !Portal.views.includes(v) : (v === "party" || v === "whispers" || v === "journal" || (v === "dm-settings" && S.privateMode));
   });
   route();
 }
@@ -573,6 +573,7 @@ async function startCloud() {
   S.charactersLoaded = true;
   rosterAfterLoad();
   syncTracker();
+  if (location.hash === "#dm-settings" && isDM() && !$("#dmSettingsMain").querySelector("form")) renderDMSettings();
   rerender(true);
   setBadgeText("✓ Characters saved", true);
 
@@ -1278,8 +1279,7 @@ async function loadShared() {
     /* the source rules or the Gestalt rules changed (or just arrived): the Forge form follows them */
     const pick = j => JSON.stringify([j?.data?.sourceRules, j?.data?.gestaltRules]);
     if (pick(before.journal) !== pick(after.journal)) {
-      pcSelectsRefresh();
-      if (location.hash === "#compendium") compendiumSearch();
+      refreshCampaignOptions();
     }
     if (location.hash === "#journal") renderJournal();
   }

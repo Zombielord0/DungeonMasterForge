@@ -106,7 +106,7 @@ function rosterAfterLoad() {
   if (!CB.on) forgeOpen(false);
 }
 function route() {
-  const views = (window.Portal && Portal.views) || ["generate", "npc", "world", "monsters", "character", "roster", "compendium", "spells", "feats", "items", "map", "tracker", "homebrew", "requests"];
+  const views = (window.Portal && Portal.views) || ["generate", "npc", "world", "monsters", "character", "roster", "compendium", "spells", "feats", "items", "map", "tracker", "homebrew", "requests", ...(!window.Portal?.privateMode?.() ? ["dm-settings"] : [])];
   let v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : ((window.Portal && Portal.home) || "generate");
   /* Characters and My Characters are one tab (#roster) since 2026-11-19; #character (old links, a player's home) opens it with the forge form */
   if (v === "character") {
@@ -129,7 +129,9 @@ function route() {
   if (v === "map" && !currentMap) renderMap();
   if (v === "map") mapEnter(); else mapLeave(); /* Your maps, Build or Run (03e-map-modes.js) */
   if (v === "map") mapPlaceFill();
+  if (v !== "dm-settings") $("#dmSettingsMain").replaceChildren();
   if (v === "tracker") renderTracker();
+  if (v === "dm-settings") renderDMSettings();
   if (v === "npc") { worldAdopt(); renderNpcLib(); }
   if (v === "world") renderWorld();
   if (v === "compendium") compendiumSearch();
@@ -176,4 +178,4 @@ hbLoadLocal(); // the campaign's homebrew replaces this once signed in
 pcRestore();
 route();
 renderCampList();
-Store.init().then(() => { try { worldAdopt(); } catch (e) { console.warn(e); } renderCampList(); pcAdoptRemote(); itemsAdopt(); pcSelectsRefresh(); if (location.hash === "#compendium") compendiumSearch(); if (location.hash === "#tracker") renderTracker(); if (location.hash === "#roster") { rosterAfterLoad(); renderRosterTab(); rosterFoldPhone(); } });
+Store.init().then(() => { try { worldAdopt(); } catch (e) { console.warn(e); } renderCampList(); pcAdoptRemote(); itemsAdopt(); pcSelectsRefresh(); if (location.hash === "#compendium") compendiumSearch(); if (location.hash === "#tracker") renderTracker(); if (location.hash === "#dm-settings" && !$("#dmSettingsMain").querySelector("form")) renderDMSettings(); if (location.hash === "#roster") { rosterAfterLoad(); renderRosterTab(); rosterFoldPhone(); } });

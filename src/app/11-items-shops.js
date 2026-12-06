@@ -88,7 +88,9 @@ function itFiltered() {
   const base = IT.data[IT.ed];
   let list = IT.mode === "custom" ? itCustomList() : IT.mode === "gear" ? base.filter(x => x.kind === "gear") : IT.mode === "magic" ? base.filter(x => x.kind === "magic") : base.concat(itCustomList());
   const magicF = mt || rar.size || att;
+  const policy = currentSourceRules();
   list = list.filter(x => {
+    if (policy?.strict && !sourceAllowed(policy, x.src, x.kind === "custom")) return false;
     if (words.length && !words.every(w => (inD ? x.hayD : x.hay).includes(w))) return false;
     if (grp && (x.kind !== "gear" || x.g !== grp)) return false;
     if (magicF && x.kind === "gear") return false;
@@ -291,7 +293,7 @@ $("#itShop").addEventListener("click", async e => {
 function itFiltersSync() { const b = document.getElementById("itFiltersBtn"); if (!b) return; const n = ["itGroup", "itMType", "itAtt", "itMax", "itBook"].filter(id => (document.getElementById(id) || {}).value).length + document.querySelectorAll("#itRar .chip.on").length + (IT.mode && IT.mode !== "all" ? 1 : 0), open = $("#itForm").classList.contains("filters-open"); b.textContent = `${open ? "▴" : "▾"} Filters${n ? ` · ${n} on` : ""}`; b.setAttribute("aria-expanded", String(open)); }
 $("#itFiltersBtn").addEventListener("click", () => { $("#itForm").classList.toggle("filters-open"); itFiltersSync(); });
 function renderItems() {
-  itLoad(); renderItTargets(); itFiltersSync();
+  itLoad(); renderItTargets(); IT.ed = lockCampaignEdition("itEd", IT.ed); itFiltersSync();
   $("#itShopBtn").hidden = !!(window.Portal && Portal.views && !Portal.views.includes("world"));
   $("#itGearF").classList.toggle("hidden", IT.mode === "magic" || IT.mode === "custom");
   $("#itMagicF").classList.toggle("hidden", IT.mode === "gear");

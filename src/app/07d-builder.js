@@ -134,7 +134,7 @@ function cbBody() {
   if (CB.step === 0) {
     const RS = PC_RACES[CB.ed];
     const asiTxt = d => CB.ed === "2024" ? "Ability bonuses from background" : Object.entries(d.asi).map(([a, v]) => `+${v} ${AB_NAME[a]}`).join(", ") + (d.plus1 ? ` and +1 to ${d.plus1} others` : "") + (d.subs ? " + subrace" : "");
-    return `<div class="seg" style="margin-bottom:12px"><label class="opt"><input type="radio" name="cbEd" value="2024" ${CB.ed === "2024" ? "checked" : ""} ${currentSourceRules()?.edition === "2014" ? "disabled" : ""}><span>2024 rules (5.5e)</span></label><label class="opt"><input type="radio" name="cbEd" value="2014" ${CB.ed === "2014" ? "checked" : ""} ${currentSourceRules()?.edition === "2024" ? "disabled" : ""}><span>2014 rules (5e)</span></label></div>
+    return `<div class="seg" style="margin-bottom:12px"><label class="opt" ${currentSourceRules()?.strict && currentSourceRules().edition !== "2024" ? "hidden" : ""}><input type="radio" name="cbEd" value="2024" ${CB.ed === "2024" ? "checked" : ""} ${currentSourceRules()?.edition === "2014" ? "disabled" : ""}><span>2024 rules (5.5e)</span></label><label class="opt" ${currentSourceRules()?.strict && currentSourceRules().edition !== "2014" ? "hidden" : ""}><input type="radio" name="cbEd" value="2014" ${CB.ed === "2014" ? "checked" : ""} ${currentSourceRules()?.edition === "2024" ? "disabled" : ""}><span>2014 rules (5e)</span></label></div>
     ${gbToggleHTML()}
     <p class="hint" style="margin-top:0">${CB.ed === "2024" ? "Pick a species to see its traits and choose a lineage. Your background sets ability score increases." : "Pick a race to see its bonuses and traits and choose a subrace."}</p>
     ${searchableChoices(CB.ed === "2024" ? "Search species" : "Search races", campaignRaceChoices(CB.ed).map(x => { const d = RS[x]; return `<button type="button" class="pick ${CB.race === x ? "on" : ""}" data-cbrace="${esc(x)}"><b>${esc(speciesName(CB.ed,x))}</b><small>${asiTxt(d)} · ${d.speed} ft${d.subs ? ` · ${campaignLineageChoices(CB.ed, x).length} ${esc((d.term || "subrace").toLowerCase())} options` : ""}</small>${CB.race === x && CB.sub ? `<small data-cb-lineage>${esc(subLabel(CB.ed, x, CB.sub))}</small>` : ""}${d.src ? `<small class="req">${esc(dmBook(d.src).name)}</small>` : d.hb ? `<small class="req">Homebrew</small>` : ""}</button>`; }).join(""))}`;
@@ -187,6 +187,11 @@ function cbBody() {
 }
 function renderCB() {
   forgeOpen(false); pcShow("build");
+  const rules = currentSourceRules();
+  if (rules?.strict && !CB.editId && CB.ed !== rules.edition) {
+    $("#pcOut").innerHTML = `<div class="card"><h2>Campaign edition changed to ${rules.edition}</h2><p>Your draft hasn’t been converted. Restart the builder to pick options for the new edition.</p><button type="button" class="btn primary" data-cbrestart>Restart with ${rules.edition} rules</button> <button type="button" class="btn" data-cbquit>Cancel</button></div>`;
+    return;
+  }
   $("#pcOut").innerHTML = `<div class="card">
     <div class="row" style="align-items:flex-start"><div class="sheet-h" tabindex="-1" style="font-size:24px;flex:1">${CB.gestalt ? "Create a Gestalt character" : "Create a custom character"}</div><button class="btn sm" type="button" data-cbquit style="flex:0 0 auto">✕ Cancel</button></div>
     <div class="cb-steps">${cbSteps().map((s, i) => `<span class="cb-step ${i === CB.step ? "cur" : ""} ${i < CB.step ? "done" : ""}" ${i < CB.step ? `data-cbgo="${i}" role="button" tabindex="0"` : i === CB.step ? 'aria-current="step" tabindex="-1"' : ""}>${i + 1}. ${s}</span>`).join("")}</div>
@@ -226,6 +231,7 @@ function cbCreate() {
   const out = $("#pcOut");
   out.addEventListener("click", e => {
     if (!CB.on) return; const t = e.target; let b;
+    if (t.closest("[data-cbrestart]")) { cbStart(); return; }
     if (b = t.closest("[data-cbquit]")) { CB.on = false; CB.editId = null; CB.convertFrom = null; pcShow("sheet"); renderRosterTab(); return; }
     if (CB.gestalt && gbClick(t)) return;
     if (b = t.closest("[data-cbgo]")) { CB.step = +b.dataset.cbgo; renderCB(); return; }

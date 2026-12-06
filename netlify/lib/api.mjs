@@ -2,6 +2,25 @@
 // against a plain Postgres: `db` only needs `query(text, params) -> { rows }`, and
 // `user` is the signed-in Identity user ({ id, email, name }) or null.
 import { createHash } from "node:crypto";
+import optionsCatalog from "../../data/extra-options.json" with { type: "json" };
+import booksCatalog from "../../data/extra-books.json" with { type: "json" };
+const bookEdition = src => booksCatalog.books[src]?.ed || (/-2024$/.test(src) ? "2024" : "2014");
+const compatibleLegacySpecies = optionsCatalog.filter(x => x.kind === "species" && x.book &&
+  x.ed === "both" && !x.referenceOnly && !x.pend && x.src && bookEdition(x.src) === "2014");
+const legacyIds = new Set(compatibleLegacySpecies.map(x => x.id));
+function liveEditionError(rules, data, existing = null) {
+  if (!rules?.strict) return "";
+  // Existing character identity is grandfathered, but a new edition or species choice is not.
+  if (existing && existing.ed === data.ed && existing.race === data.race && existing.sub === data.sub) return "";
+  if ((data.ed || "2014") !== rules.edition) return `This campaign uses the ${rules.edition} rules. Existing sheets are not converted.`;
+  if (rules.edition !== "2024") return "";
+  if (["Half-Elf","Half-Orc"].includes(data.race)) return "This legacy race does not have a compatible 2024 build in the Forge.";
+  const core = ["Aasimar","Dragonborn","Dwarf","Elf","Gnome","Goliath","Halfling","Human","Orc","Tiefling"];
+  const known = compatibleLegacySpecies.find(row => (!core.includes(data.race) && row.name === data.race) || ("species-print:" + row.id) === data.race);
+  if (known && !rules.legacySpecies.includes(known.id)) return `${known.name} needs legacy species approval in DM Settings.`;
+  return "";
+}
+
 import { describeChange } from "./diff.mjs";
 import { gestaltRecordError, isGestalt, GESTALT_MODES, GESTALT_VARIANTS, normalizeGestaltRules, gestaltCampaignError, gestaltRulesChanges, classDefFromHomebrew, sameClassDef } from "../../src/character-progression.mjs";
 
@@ -136,6 +155,8 @@ function sharedClean(id, d) {
     sourceRules: ["2014", "2024"].includes(d.sourceRules?.edition) ? {
       edition: d.sourceRules.edition, homebrew: d.sourceRules.homebrew === true,
       books: Array.isArray(d.sourceRules.books) ? [...new Set(d.sourceRules.books.filter(x => typeof x === "string" && /^[a-z0-9-]{1,40}$/.test(x)))].slice(0, 100) : [],
+      ...(d.sourceRules.strict === true ? { strict: true, legacySpecies: d.sourceRules.edition === "2024" && Array.isArray(d.sourceRules.legacySpecies)
+        ? [...new Set(d.sourceRules.legacySpecies.filter(v => legacyIds.has(v)))].slice(0, 150) : [] } : {}),
     } : null,
     handouts: arr(d.handouts, 6).map(x => ({
       id: str(x.id, 64), title: str(x.title, 100), notes: str(x.notes, 4000),
@@ -156,7 +177,7 @@ function sharedClean(id, d) {
 /* the campaign's Gestalt rules, from the DM's journal record (no record: Standard characters only) */
 async function campaignRules(db, cid) {
   const { rows } = await db.query("SELECT data FROM campaign_shared WHERE campaign_id = $1 AND id = 'journal'", [cid]);
-  return normalizeGestaltRules(rows[0]?.data?.gestaltRules);
+  return rows[0]?.data || {};
 }
 
 /* Phase 12: a player's Gestalt character carries a copy of each homebrew class's rules (gestaltClasses). It must be the
@@ -422,7 +443,8 @@ async function route(req, user, db) {
         throw new HttpError(409,"A copy already exists in that campaign. Open its sheet there to add it back to the party.");
       }
       const data = {...sheet(saved.data),id:charId};
-      const ruleError = gestaltCampaignError(await campaignRules(db,k.id),data,{isDM,id:charId}) ||
+      const shared = await campaignRules(db,k.id);
+      const ruleError = liveEditionError(shared.sourceRules,data) || gestaltCampaignError(shared.gestaltRules,data,{isDM,id:charId}) ||
         await gestaltHomebrewError(db,k.id,data,{isDM});
       if (ruleError) throw new HttpError(403,ruleError);
       const { rows } = await db.query(
@@ -527,7 +549,8 @@ async function route(req, user, db) {
       const inParty = p.inParty === true;
       /* the campaign's Gestalt rules are for its party (owner, 2026-12-02): a character saved for fun is the player's own */
       if (inParty) {
-        const rulesError = gestaltCampaignError(await campaignRules(db, cid), data, { isDM, id: charId });
+        const shared = await campaignRules(db,cid);
+        const rulesError = liveEditionError(shared.sourceRules,data) || gestaltCampaignError(shared.gestaltRules,data,{isDM,id:charId});
         if (rulesError) throw new HttpError(403, rulesError);
         const hbError = await gestaltHomebrewError(db, cid, data, { isDM });
         if (hbError) throw new HttpError(403, hbError);
@@ -560,7 +583,8 @@ async function route(req, user, db) {
       if (p.inParty && !isDM) {
         const cur = await getChar(db, cid, id);
         if (cur && !cur.deleted_at && cur.owner_id === user.id && !cur.in_party) {
-          const rulesError = gestaltCampaignError(await campaignRules(db, cid), cur.data, { isDM, id });
+          const shared = await campaignRules(db,cid);
+          const rulesError = liveEditionError(shared.sourceRules,cur.data) || gestaltCampaignError(shared.gestaltRules,cur.data,{isDM,id});
           if (rulesError) throw new HttpError(403, rulesError);
           const hbError = await gestaltHomebrewError(db, cid, cur.data, { isDM });
           if (hbError) throw new HttpError(403, hbError);
@@ -598,7 +622,8 @@ async function route(req, user, db) {
       if (isGestalt(data) !== isGestalt(cur.data)) throw new HttpError(400, "Changing a character's ruleset is unavailable.");
       data.id = id;
       if (cur.in_party) {
-        const rulesError = gestaltCampaignError(await campaignRules(db, cid), data, { existing: cur.data, isDM, id });
+        const shared = await campaignRules(db,cid);
+        const rulesError = liveEditionError(shared.sourceRules,data,cur.data) || gestaltCampaignError(shared.gestaltRules,data,{existing:cur.data,isDM,id});
         if (rulesError) throw new HttpError(403, rulesError);
         const hbError = await gestaltHomebrewError(db, cid, data, { existing: cur.data, isDM });
         if (hbError) throw new HttpError(403, hbError);
@@ -703,6 +728,10 @@ async function route(req, user, db) {
         /* the Gestalt rules log (10.12): the previous log, and a line for each change, written here */
         const { rows: prev } = await db.query("SELECT data FROM campaign_shared WHERE campaign_id = $1 AND id = 'journal'", [cid]);
         const before = prev[0]?.data, log = Array.isArray(before?.gestaltLog) ? before.gestaltLog.slice(-50) : [];
+        if (clean.sourceRules?.strict) {
+          clean.gestaltRules.legacy = false;
+          if (clean.sourceRules.edition === "2014") clean.gestaltRules.mode = "standard";
+        }
         // Keep the campaign's configured rules recoverable if the DM's Tracker has not synced yet.
         if (before?.trackerSetup === true) clean.trackerSetup = true;
         const ids = clean.gestaltRules.approved.concat(normalizeGestaltRules(before?.gestaltRules).approved);

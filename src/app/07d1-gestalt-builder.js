@@ -326,6 +326,13 @@ async function gbCreate() {
   if (!gbAvailable()) { gbStart(false); cbStart(); toast("Gestalt needs the 2024 rules."); return; }
   const issues = gbIssues(); if (issues.length) { toast(issues[0]); renderCB(); return; }
   const rec = gbRecord(), saved = PCS.roster.find(x => x.id === rec.id), old = saved || (currentPC?.id === rec.id ? currentPC : null);
+  const rules = currentSourceRules();
+  if (rules?.strict && (!saved || saved.race !== rec.race || saved.sub !== rec.sub) &&
+      (rules.edition !== "2024" || !campaignRaceChoices("2024").includes(rec.race) ||
+        !!rec.sub && !campaignLineageChoices("2024", rec.race).includes(rec.sub))) {
+    toast("Review your species against the current campaign rules."); return;
+  }
+
   /* §1.1: class choices are permanent unless the DM permits retraining. Changing a saved character's classes asks for that
      approval and records it in the character's history. */
   const names = r => r.classTracks.map(t => t.classes[0].classId).join(" / "), set = r => r.classTracks.map(t => t.classes[0].classId).sort().join();

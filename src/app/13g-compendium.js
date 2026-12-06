@@ -109,8 +109,8 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
   const [references, monsterIndex] = await Promise.all([getReferences, getMonsterIndex]);
   const words = query ? query.split(" ") : [], matches = [], playable = new Set();
   const wants = kind => !type || type === kind;
-  const add = (kind, name, src, homebrew, open, group = "", sourceName = "") => {
-    if (!sourceAllowed(rules, src, homebrew)) return;
+  const add = (kind, name, src, homebrew, open, group = "", sourceName = "", speciesEntry = null) => {
+    if (!(speciesEntry ? campaignSpeciesAllowed(rules, speciesEntry) : sourceAllowed(rules, src, homebrew))) return;
     const entryKey = JSON.stringify([kind, name.toLowerCase(), src]);
     if (group === "Book reference" && playable.has(entryKey)) return;
     if (group !== "Book reference") playable.add(entryKey);
@@ -183,7 +183,7 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
   }
   if (wants("Species")) for (const key of campaignRaceChoices(ed)) {
     const species = PC_RACES[ed][key], name = species.catalogEntry?.name || species.name || key;
-    add("Species", name, species.src, species.hb, b => openProgression(ed, "species", key, "", b, { campaign: true, overviewFirst: true }));
+    add("Species", name, species.src, species.hb, b => openProgression(ed, "species", key, "", b, { campaign: true, overviewFirst: true }), "", "", species);
     for (const lineage of campaignLineageChoices(ed, key)) {
       const entry = species.subs[lineage];
       if (!entry.src) continue;
