@@ -615,8 +615,8 @@ function pcRebuild(c) { const cur = c.hpCur; pcLevelTo(c, c.level); if (cur !== 
 function renderFeats() {
   const list = ftTargets();
   if (FT.target === undefined || (FT.target && !list.some(c => c.id === FT.target))) { FT.target = list.length ? list[0].id : ""; const t = ftTarget(); if (t) FT.ed = edOf(t); }
-  $$("input[name=ftEd]").forEach(r => r.checked = r.value === FT.ed);
-  const t = ftTarget(), ed = FT.ed;
+  FT.ed = lockCampaignEdition("ftEd", FT.ed);
+  const policy = currentSourceRules(), t = ftTarget(), ed = FT.ed;
   $("#ftTargetRow").innerHTML = list.length ? `<span>Add feats to</span><select id="ftTarget" aria-label="Character to add feats to"><option value="">No one (just browsing)</option>${list.map(c => `<option value="${esc(c.id)}" ${c.id === FT.target ? "selected" : ""}>${esc(c.name)} · Lv ${totalLv(c)} ${esc((c.multi || []).length ? classLine(c) : c.cls)} (${esc(edOf(c))})</option>`).join("")}</select>`
     : `<span class="muted" style="font-size:14px">Forge a character on the Characters tab to add feats to them here.</span>`;
   const hasHb = featList(ed).some(F => F[5]);
@@ -625,7 +625,7 @@ function renderFeats() {
   $("#ftGrp").innerHTML = grps.map(([k, l]) => `<option value="${k}" ${FT.grp === k ? "selected" : ""}>${l}</option>`).join("");
   $("#ftGrpWrap").classList.toggle("hidden", grps.length < 2);
   const has = t ? pcFeatNames(t) : [], words = FT.q.toLowerCase().split(/\s+/).filter(Boolean);
-  const rows = featList(ed).filter(F => (!FT.grp || (FT.grp === "h" ? F[5] : F[4] === FT.grp)) && words.every(w => (F[0] + " " + F[3] + " " + featReqText(F)).toLowerCase().includes(w)))
+  const rows = featList(ed).filter(F => (!policy?.strict || sourceAllowed(policy, F[6], F[5])) && (!FT.grp || (FT.grp === "h" ? F[5] : F[4] === FT.grp)) && words.every(w => (F[0] + " " + F[3] + " " + featReqText(F)).toLowerCase().includes(w)))
     .map(F => ({ F, why: !t ? "" : has.includes(F[0]) && !FEAT_REPEAT.has(F[0]) ? `${t.name} already has it` : edOf(t) !== ed ? `${t.name} uses the ${edOf(t)} rules` : featBlock(F, t, t.scores, totalLv(t)) }))
     .filter(r => !FT.ok || !r.why);
   $("#ftCount").textContent = `${rows.length} feat${rows.length === 1 ? "" : "s"}`;

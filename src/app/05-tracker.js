@@ -5,6 +5,49 @@ let activeId = null, subTab = "overview";
 function blankCampaign(name = "New Campaign") {
   return { id: uid("c"), name, created: Date.now(), updated: Date.now(), currentLevel: 1, gen: null, chapters: [], encounters: [], sessions: [], party: [], npcs: [], lore: [], quests: [], loot: [], maps: [], notes: "", secrets: "" };
 }
+/* The account setup and both ways of starting a blank Tracker campaign use the same choices. */
+function campaignCreationFields() {
+  return `<div class="field"><label>Rules edition <select name="campaignEdition">
+    <option value="">Open selection</option><option value="2014">2014 (original 5e)</option><option value="2024">2024 (revised 5e)</option>
+  </select></label></div>
+  <div class="field"><label>Character rules <select name="campaignMode" disabled>
+    <option value="standard">Standard only</option><option value="mixed">Standard and Gestalt</option><option value="gestalt">Gestalt only</option>
+  </select></label></div>
+  <div class="field" data-campaign-variant hidden><label>Gestalt variant <select name="campaignVariant" disabled>
+    <option value="">Any supported variant</option>
+    ${Object.keys(CharacterProgression.GESTALT_VARIANTS).map(x => `<option value="${esc(x)}">${esc(cap1(x))}</option>`).join("")}
+  </select></label></div>
+  <p class="hint">Select the 2024 rules to enable Gestalt. You can change the campaign’s rules later under DM Settings.</p>`;
+}
+function campaignCreationRefresh(form) {
+  const { campaignEdition, campaignMode, campaignVariant } = form.elements;
+  campaignMode.disabled = campaignEdition.value !== "2024";
+  if (campaignMode.disabled) campaignMode.value = "standard";
+  campaignVariant.disabled = campaignMode.disabled || campaignMode.value === "standard";
+  campaignVariant.closest("[data-campaign-variant]").hidden = campaignVariant.disabled;
+  if (campaignVariant.disabled) campaignVariant.value = "";
+}
+function campaignCreationRules(form) {
+  campaignCreationRefresh(form);
+  const { campaignEdition, campaignMode, campaignVariant } = form.elements;
+  return {
+    sourceRules: normalizeSourceRules({ edition: campaignEdition.value, books: Object.keys(dmBooks()), homebrew: true, strict: true }),
+    gestaltRules: CharacterProgression.normalizeGestaltRules({ mode: campaignMode.value, variants:campaignVariant.value?[campaignVariant.value]:[] }),
+  };
+}
+function createBlankTracker(form, keepSection = false) {
+  const c = { ...blankCampaign(), ...campaignCreationRules(form) };
+  form.reset();
+  campaignCreationRefresh(form);
+  Store.save(c); activeId = c.id;
+  if (!keepSection) subTab = "overview";
+  renderTracker();
+  if (window.sideReady) sideSync();
+}
+$("#newCampFields").innerHTML = campaignCreationFields();
+$("#newCampForm").addEventListener("change", e => campaignCreationRefresh(e.currentTarget));
+$("#newCampForm").addEventListener("submit", e => { e.preventDefault(); createBlankTracker(e.currentTarget); });
+
 function saveGenAsCampaign(g) {
   const c = blankCampaign(g.core.title);
   c.gen = g; c.currentLevel = g.settings.min;
@@ -47,7 +90,7 @@ function renderTrackerMain() {
   if (!c) {
     /* a section picked from the side menu (Loot, Lore…) with no campaign yet: say where it lives, and start one on that section (QA idea, 2026-11-24) */
     const sec = window.sideReady && subTab !== "overview" ? (SIDE_SECTIONS.tracker.find(([k]) => k === subTab) || [])[1] : "";
-    main.innerHTML = `<div class="card empty"><h2>No campaign yet</h2><p>${sec ? `${esc(sec)} is kept in a campaign. ` : ""}Start a blank campaign, or forge an adventure in the Generator and save it here.</p><button type="button" class="btn primary" data-newcamp="1">+ Start a blank campaign</button> <a class="btn" href="#generate" style="text-decoration:none;display:inline-block">Go to Generator</a></div>`;
+    main.innerHTML = `<div class="card empty"><h2>No campaign yet</h2><p>${sec ? `${esc(sec)} is kept in a campaign. ` : ""}Start a blank campaign, or forge an adventure in the Generator and save it here.</p><form data-newcamp-form>${campaignCreationFields()}<button type="submit" class="btn primary" data-newcamp="1">+ Start a blank campaign</button></form><a class="btn" href="#generate" style="text-decoration:none;display:inline-block">Go to Generator</a></div>`;
     return;
   }
   activeId = c.id; renderCampList();
@@ -175,7 +218,7 @@ function sessionDashboardHTML(c) {
   </div>`;
 }
 function renderSub(c) {
-  if (subTab === "sources") return campaignSourcesHTML(c) + campaignGestaltHTML(c);
+  if (subTab === "sources") return $("#view-dm-settings").classList.contains("active") ? "" : campaignSourcesHTML(c) + campaignGestaltHTML(c);
   if (subTab === "handouts") return campaignHandoutsHTML(c);
   if (subTab === "session") return sessionDashboardHTML(c);
   if (subTab === "encounters") return renderEncounters(c);
@@ -303,7 +346,6 @@ function updateProgress(c) {
   const b = $("#pctBar"), t = $("#pctTxt"); if (b) b.style.width = pct + "%"; if (t) t.textContent = pct + "%";
 }
 $("#campList").addEventListener("click", e => { const b = e.target.closest("[data-camp]"); if (b) { activeId = b.dataset.camp; subTab = "overview"; renderTracker(); } });
-$("#newCamp").addEventListener("click", () => { const c = blankCampaign(); Store.save(c); activeId = c.id; subTab = "overview"; renderTracker(); });
 $("#importFile").addEventListener("change", async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
   let j = null; try { j = JSON.parse(await f.text()); } catch { }
@@ -311,7 +353,7 @@ $("#importFile").addEventListener("change", async e => {
   try {
     const c = j;
     if (!c || typeof c !== "object" || !c.name) throw 0;
-    const { extras, pictures, ...camp } = c;
+    const { extras, pictures, portalCampaignId, ...camp } = c;
     const base = blankCampaign(); const merged = { ...base, ...camp, id: uid("c") };
     ["chapters", "encounters", "sessions", "party", "npcs", "lore", "quests", "loot", "maps"].forEach(k => { if (!Array.isArray(merged[k])) merged[k] = []; });
     const restored = await restoreCampaignPictures(merged, pictures);
@@ -342,7 +384,7 @@ function campaignPictureRefs(c) {
 async function exportCampaign(c, button) {
   button.disabled = true;
   try {
-    const { inactiveParty, ...campaign } = c;
+    const { inactiveParty, portalCampaignId, ...campaign } = c;
     const snapshot = JSON.parse(JSON.stringify({ ...campaign, extras: campExtras(c) }));
     const keys = new Set(campaignPictureRefs(snapshot).map(ref => ref.key));
     const pictures = Object.create(null);
@@ -1718,4 +1760,11 @@ function turnsNow() {
   return { name: e.name || "Fight", round: e.round || 0, rows: tvInitRows(c, e) };
 }
 /* the empty Tracker's "Start a blank campaign": stays on the section picked from the side menu */
-$("#campMain").addEventListener("click", e => { if (!e.target.closest("[data-newcamp]")) return; const c = blankCampaign(); Store.save(c); activeId = c.id; renderTracker(); if (window.sideReady) sideSync(); });
+$("#campMain").addEventListener("change", e => {
+  const form = e.target.closest("[data-newcamp-form]");
+  if (form) campaignCreationRefresh(form);
+});
+$("#campMain").addEventListener("submit", e => {
+  if (!e.target.matches("[data-newcamp-form]")) return;
+  e.preventDefault(); createBlankTracker(e.target, true);
+});

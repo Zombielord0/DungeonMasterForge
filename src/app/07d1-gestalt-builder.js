@@ -326,6 +326,13 @@ async function gbCreate() {
   if (!gbAvailable()) { gbStart(false); cbStart(); toast("Gestalt needs the 2024 rules."); return; }
   const issues = gbIssues(); if (issues.length) { toast(issues[0]); renderCB(); return; }
   const rec = gbRecord(), saved = PCS.roster.find(x => x.id === rec.id), old = saved || (currentPC?.id === rec.id ? currentPC : null);
+  const rules = currentSourceRules();
+  if (rules?.strict && (!saved || saved.race !== rec.race || saved.sub !== rec.sub) &&
+      (rules.edition !== "2024" || !campaignRaceChoices("2024").includes(rec.race) ||
+        !!rec.sub && !campaignLineageChoices("2024", rec.race).includes(rec.sub))) {
+    toast("Review your species against the current campaign rules."); return;
+  }
+
   /* §1.1: class choices are permanent unless the DM permits retraining. Changing a saved character's classes asks for that
      approval and records it in the character's history. */
   const names = r => r.classTracks.map(t => t.classes[0].classId).join(" / "), set = r => r.classTracks.map(t => t.classes[0].classId).sort().join();
@@ -374,15 +381,16 @@ function gbEdit(c) {
 }
 
 /* The Gestalt sheet for now: the build, both tracks, and what is still to come. */
-function gestaltSheetHTML(c) {
+function gestaltSheetHTML(c, phone = false) {
   const error = GP.gestaltRecordError(c);
-  const head = `<h2>${esc(c.name || "Gestalt character")}</h2><p>${esc(classLine(c))}</p>`;
+  const head = `<h2>${esc(c.name || "Gestalt character")}</h2><p>${esc(classLine(c))}</p>${characterDeleteButton(c)}`;
   if (error || !c.gestaltBuild) return `<div class="card">${head}<p>${esc(error || "This Gestalt character has no build saved, so its sheet can't be shown. Make it again with the Gestalt builder.")}</p></div>`;
   const missing = gbMissingClass(c);
   if (missing) return `<div class="card" data-gbmissing>${head}<p>This character uses the homebrew class ${esc(missing)}, which isn't on this device. Ask your DM to share it (Homebrew tab), then open the sheet again.</p></div>`;
   const tracks = gbTracks(c), b = c.gestaltBuild, v = gestaltView(c), sc = v.scores;
   const eq =tracks[c.gestaltOptions.startingEquipmentTrack === "B" ? 1 : 0].classId;
-  return `${gestaltJumpHTML(c, v)}<div class="card gb-sheet">
+  const navigation = phone ? gestaltQuickSheetHTML(c, v.S) : gestaltJumpHTML(c, v);
+  return `${navigation}<div class="card gb-sheet">
     ${gestaltHeaderHTML(c)}
     ${(() => { const R = window.Portal?.cloud ? gbPartyRules(c) : null, st = R && !pcIsDraft(c) ? GP.gestaltPending(R, c) : ""; return st ? `<p class="hint enc" data-gbpending>${st === "outside" ? "Outside this campaign's current Gestalt rules: waiting for your DM's approval." : "Waiting for your DM's approval."}</p>` : ""; })()}
     ${c.gestaltConvertedFrom && typeof c.gestaltConvertedFrom === "object" ? `<p class="hint" data-gbconverted>Converted from ${esc(String(c.gestaltConvertedFrom.name || "a character"))}${c.gestaltConvertedFrom.was ? ` (${esc(String(c.gestaltConvertedFrom.was))})` : ""}${c.gestaltConvertedFrom.file ? ", from a file" : ""}.</p>` : ""}

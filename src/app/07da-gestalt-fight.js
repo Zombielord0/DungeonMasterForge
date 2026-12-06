@@ -64,13 +64,14 @@ function gbActApply(c, amount, kind) {
 const gbTrackNames = c => ["A", "B"].map(id => gbTracks(c).filter(t => t.id === id).map(t => t.classId).join(" + ")).join(" / ");
 function gbPartyFields(c) { const t = gbTracks(c); return { name: c.name, cls: `${c.race} ${gbTrackNames(c)} (Gestalt)`, level: c.characterLevel, notes: `Gestalt (${gbVariantName(c.gestaltVariant)}): ${t.map(x => `${x.classId} ${x.level}${gbSubclassName(x.subclassId) ? ` · ${gbSubclassName(x.subclassId)}` : ""}`).join(" / ")}` }; }
 function gestaltPartyHTML(c) {
+  if (window.Portal?.privateMode?.()) return Portal.privateActions(c);
   /* signed in to a shared campaign: join or leave the campaign's party, as a Standard sheet does (main, 2026-12-01) */
   if (window.Portal?.cloud) {
     if (pcIsDraft(c) || typeof Portal.changeParty !== "function") return "";
     const joined = Portal.inParty(c.id), name = Portal.campName();
-    return `<div class="pc-actions" data-gbparty><span class="muted">${joined ? `In the ${esc(name)} party` : `Private sheet · ${esc(name)}`}</span><button class="btn ${joined ? "" : "primary "}sm" type="button" data-gbact="${joined ? "leaveParty" : "joinParty"}">${joined ? "Remove from campaign party" : "+ Add to campaign party"}</button></div>`;
+    return `<div class="pc-actions" data-gbparty><span class="muted">${joined ? `In the ${esc(name)} party` : `Private sheet · ${esc(name)}`}</span><button class="btn ${joined ? "" : "primary "}sm" type="button" data-gbact="${joined ? "leaveParty" : "joinParty"}">${joined ? "Remove from campaign party" : "+ Add to campaign party"}</button></div>${Portal.privateActions?.(c) || ""}`;
   }
-  const list = Store.list(); if (!list.length) return "";
+  const list = Store.list(); if (!list.length) return window.Portal?.privateActions?.(c) || "";
   const inParty = list.filter(k => (k.party || []).some(p => p.pcId === c.id)).map(k => k.name);
-  return `<div class="pc-actions" data-gbparty><select class="campSelect" data-gbcamp aria-label="Campaign">${list.map(k => `<option value="${esc(k.id)}" ${k.id === activeId ? "selected" : ""}>${esc(k.name)}</option>`).join("")}</select><button class="btn primary sm" type="button" data-gbact="camp">+ Add to campaign party</button>${inParty.length ? `<small class="muted">In: ${esc(inParty.join(", "))}</small>` : ""}</div>`;
+  return `<div class="pc-actions" data-gbparty><select class="campSelect" data-gbcamp aria-label="Campaign">${list.map(k => `<option value="${esc(k.id)}" ${k.id === activeId ? "selected" : ""}>${esc(k.name)}</option>`).join("")}</select><button class="btn primary sm" type="button" data-gbact="camp">+ Add to campaign party</button>${inParty.length ? `<small class="muted">In: ${esc(inParty.join(", "))}</small>` : ""}</div>${window.Portal?.privateActions?.(c) || ""}`;
 }

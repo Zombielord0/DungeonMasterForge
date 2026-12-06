@@ -2,6 +2,24 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-06-live-dm-settings", date:"2026-12-06", title:"Change campaign rules in DM Settings", go:"dm-settings", items:[
+    "DMs can change an active campaign’s edition and Gestalt rules without converting existing sheets. A locked edition limits new choices, and the DM can approve individual compatible legacy species for a 2024 campaign."
+  ] },
+  { id:"2026-12-06-mobile-sheet-resume", date:"2026-12-06", title:"Pick up where you left off on your phone", go:"roster", items:[
+    "Refreshing a signed-in sheet now brings you back to the same character. Turning your phone keeps the field you’re editing, and saves the change when you leave the field."
+  ] },
+  { id:"2026-12-06-delete-character-controls", date:"2026-12-06", title:"Find Delete character on both kinds of sheet", go:"roster", items:[
+    "Standard and Gestalt sheets now have Delete character. On phones, look under More. The confirmation tells you what will be deleted before anything changes."
+  ] },
+  { id:"2026-12-06-gestalt-party-rules-sync", date:"2026-12-06", title:"See when Gestalt rules reach the party", go:"tracker", items:[
+    "Save Gestalt rules in your party’s linked Tracker and wait for the shared confirmation. The Forge now warns if you changed a different Tracker or if the server hasn’t received the rules yet."
+  ] },
+  { id:"2026-12-06-campaign-creation-rules", date:"2026-12-06", title:"Choose edition and Gestalt when creating a campaign", go:"tracker", items:[
+    "Set the rules before inviting players: choose open rules, 2014, or 2024. For 2024, choose Standard, Mixed, or Gestalt only, and optionally pick a Gestalt variant."
+  ] },
+  { id:"2026-12-06-private-character-library", date:"2026-12-06", title:"Keep private characters and share a campaign copy", go:"roster", items:[
+    "Open Private characters from your account. Save a sheet there, then use Add to campaign by code. The party gets only that character’s separate copy; the original stays in your account."
+  ] },
   { id: "2026-12-03-legacy-party-restore", date: "2026-12-03", title: "Older party sheets restored", go: "tracker", items: [
     "Older sheets hidden by the party update return when the Forge can identify them safely. Sheets intentionally taken out of a party stay private.",
     "If an older sheet is still missing, its owner can use Add to campaign party on the sheet."

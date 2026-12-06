@@ -16,17 +16,19 @@ function renderRoster() {
 function renderRosterTab() { renderRoster(); renderRosterMain(); }
 function renderRosterMain() {
   const c = rosterCur(), main = $("#rosterMain"), jumps = $("#sheetJumpLinks");
+  const privateNote = window.Portal?.privateMode?.() ? '<p class="hint"><strong>Private characters</strong> · Only you can see these sheets. Add a separate copy to a campaign when you’re ready.</p>' : "";
   restoreSheetFightReturn();
   const tableState = sheetTableState(main, c);
   const previousTable = $("#sheetTablePanels", main);
   if (previousTable && previousTable.dataset.character !== c?.id) setSheetSwitcher(false, false);
-  if (!c) { jumps.replaceChildren(); main.innerHTML = `<div class="card empty"><h2>A hero steps from the dark</h2><p>Forge a character: leave anything on Random, or lock in a race, class and level, and get a full 5e sheet. Or build one step by step, or import one from another app.</p><button class="btn primary" type="button" data-draft="forge">⚒ Forge a new character</button></div>`; syncSheetTableNav(); return; }
+  if (!c) { jumps.replaceChildren(); main.innerHTML = privateNote + `<div class="card empty"><h2>A hero steps from the dark</h2><p>Forge a character: leave anything on Random, or lock in a race, class and level, and get a full 5e sheet. Or build one step by step, or import one from another app.</p><button class="btn primary" type="button" data-draft="forge">⚒ Forge a new character</button></div>`; syncSheetTableNav(); return; }
   RC.id = c.id; if (!pcIsDraft(c)) rcRemember(c.id);
   /* Gestalt characters have their own sheet (07d1, 07d7) */
   if (CharacterProgression.isGestalt(c)) {
     if (!pcIsDraft(c) && typeof gbInvEnsure === "function" && gbInvEnsure(c)) pcPersist(); /* the starting kit becomes inventory once (07db) */
     jumps.replaceChildren();
-    main.innerHTML = (pcIsDraft(c) ? draftBarHTML(c) : "") + gestaltSheetHTML(c);
+    main.innerHTML = privateNote + (pcIsDraft(c) ? draftBarHTML(c) : "") + gestaltSheetHTML(c, hdrPhone.matches);
+    if (hdrPhone.matches) applyGestaltSheetTable(c, main, tableState);
     syncSheetTableNav();
     return;
   }
@@ -44,7 +46,7 @@ function renderRosterMain() {
   c.attacks = pcAttacks(c);
   if (moved || synced || nums || repairedAttunement) pcPersist();
   jumps.innerHTML = sheetJumpLinksHTML(c);
-  main.innerHTML = (pcIsDraft(c) ? draftBarHTML(c) : "") + rosterHTML(c); sheetBoxesApply(main);
+  main.innerHTML = privateNote + (pcIsDraft(c) ? draftBarHTML(c) : "") + rosterHTML(c); sheetBoxesApply(main);
   if (hdrPhone.matches) applySheetTable(c, main, tableState);
   syncSheetTableNav(); renderCampList(); growSheetTextareas(main);
 }
@@ -59,15 +61,45 @@ function clearUnsupportedAttunement(c, item) {
   return true;
 }
 
+function characterDeleteButton(c) {
+  if (pcIsDraft(c)) return '<button class="btn sm danger" type="button" data-ra="del" data-delete-character>Delete draft</button>';
+  if (!PCS.roster.includes(c)) return "";
+  return '<button class="btn sm danger" type="button" data-ra="del" data-delete-character>Delete character</button>';
+}
+async function deleteSavedCharacter(c) {
+  if (!c || pcIsDraft(c) || !PCS.roster.includes(c)) return;
+  const hosted = !!window.Portal?.cloud;
+  const privateSheet = !!window.Portal?.privateMode?.();
+  const scope = rcSessionKey();
+  const note = hosted ? "This removes that copy from this campaign. Private originals and other campaign copies stay."
+    : "This removes the saved sheet from this list. Copies already in campaigns stay there.";
+  if (!await confirmBox("Delete character?", `Delete ${c.name}? ${note}`, "Delete")) return;
+  if (!PCS.roster.includes(c) || hosted !== !!window.Portal?.cloud || privateSheet !== !!window.Portal?.privateMode?.() ||
+      scope !== rcSessionKey()) return;
+  PCS.roster = PCS.roster.filter(x => x !== c);
+  if (currentPC?.id === c.id) currentPC = null;
+  if (RC.id === c.id) RC.id = null;
+  try {
+    for (const key of [scope, RC_LAST]) if (key && sessionStorage.getItem(key) === c.id) sessionStorage.removeItem(key);
+  } catch { }
+  pcPersist(); renderRosterTab();
+  if ((hosted || privateSheet) && !await Portal.flushForReload()) {
+    toast("Removed from this list, but the account hasn't confirmed the change yet.");
+    return;
+  }
+  toast(`${c.name} deleted`);
+}
+
 function characterPartyActions(c) {
+  if (window.Portal?.privateMode?.()) return Portal.privateActions(c);
   const localAdd = exclude => `<div class="pc-actions"><select class="campSelect" id="rcCamp" aria-label="Campaign" data-exclude-camp="${esc(exclude || "")}"></select><button class="btn primary sm" type="button" data-ra="camp">+ Add to ${exclude ? "another Tracker" : "campaign"} party</button></div>`;
-  if (!window.Portal?.cloud) return localAdd();
+  if (!window.Portal?.cloud) return localAdd() + (window.Portal?.privateActions?.(c) || "");
   if (pcIsDraft(c) || typeof Portal.changeParty !== "function") return "";
   const joined = Portal.inParty(c.id), tracker = Portal.linkedTrackerId?.(), name = Portal.campName();
   return `<div class="pc-actions">
     <span class="muted">${joined ? `In the ${esc(name)} party` : `Private sheet · ${esc(name)}`}</span>
     <button class="btn ${joined ? "" : "primary "}sm" type="button" data-ra="${joined ? "leaveParty" : "joinParty"}">${joined ? "Remove from campaign party" : "+ Add to campaign party"}</button>
-  </div>${tracker && Store.list().some(t => t.id !== tracker) ? localAdd(tracker) : ""}`;
+  </div>${tracker && Store.list().some(t => t.id !== tracker) ? localAdd(tracker) : ""}${Portal.privateActions?.(c) || ""}`;
 }
 function inventoryAttunementCount(c) {
   const count=artificerAttunedCount(c),limit=artificerAttunementLimit(c);
@@ -78,27 +110,34 @@ const hasSheetSpells = c => !!c.spell || (c.prepared || []).some(p => p.src) ||
 function quickSheetHTML(c) {
   const conditions = CONDS.filter(([key]) => condOn(c, key)).map(([, label]) => label);
   if (exhOf(c)) conditions.push("Exhaustion " + exhOf(c));
-  const status = conditions.join(" · "), concentration = c.conc?.spell || "";
+  return quickSheetVitalsHTML(c.name, {
+    hp: c.hp, current: c.hpCur, temp: c.hpTemp, ac: c.ac, speed: c.speed,
+    status: conditions.join(" · "), concentration: c.conc?.spell || "", concentrationCheck: c.concCheck,
+  });
+}
+function quickSheetVitalsHTML(name, { hp, current, temp, ac, speed, status, concentration, concentrationCheck,
+  conditionTarget = "conditions", concentrationTarget = "concentration", gestalt = false }) {
+  const hpStep = gestalt ? "data-table-gb-hp" : "data-table-hp";
   return `<section class="mobile-sheet-quick" aria-label="Character vitals">
     <div class="table-strip-heading">
-      <h3>${esc(c.name)}</h3>
+      <h3>${esc(name)}</h3>
       <div class="table-strip-actions"><button class="btn sm" type="button" data-sheet-switch aria-expanded="false" aria-controls="pcSide" aria-label="Switch character">Switch</button></div>
     </div>
     <div class="table-vital-row">
       <div class="table-hp">
-        <button class="btn sm" type="button" data-table-hp="-1" aria-label="Decrease current HP" ${+c.hpCur > 0 ? "" : "disabled"}>−</button>
-        <label>HP / <b data-quick-vital="hp">${esc(c.hp)}</b><input type="number" inputmode="numeric" aria-label="Current HP" min="0" max="${esc(c.hp)}" data-quick-hp value="${esc(c.hpCur)}"></label>
-        <button class="btn sm" type="button" data-table-hp="1" aria-label="Increase current HP" ${+c.hpCur < +c.hp ? "" : "disabled"}>+</button>
+        <button class="btn sm" type="button" ${hpStep}="-1" aria-label="Decrease current HP" ${+current > 0 ? "" : "disabled"}>−</button>
+        <label>HP / <b data-quick-vital="hp">${esc(hp)}</b><input type="number" inputmode="numeric" aria-label="Current HP" min="0" max="${esc(hp)}" data-quick-hp${gestalt ? " data-gbhpcur" : ""} value="${esc(current)}"></label>
+        <button class="btn sm" type="button" ${hpStep}="1" aria-label="Increase current HP" ${+current < +hp ? "" : "disabled"}>+</button>
       </div>
       <dl class="table-stats">
-        <div><dt>Temp HP</dt><dd data-quick-vital="hpTemp">${esc(c.hpTemp || 0)}</dd></div>
-        <div><dt>AC</dt><dd data-quick-vital="ac">${esc(c.ac)}</dd></div>
-        <div><dt>Speed</dt><dd><span data-quick-vital="speed">${esc(c.speed)}</span> ft</dd></div>
+        <div><dt>Temp HP</dt><dd data-quick-vital="hpTemp">${esc(temp || 0)}</dd></div>
+        <div><dt>AC</dt><dd data-quick-vital="ac">${esc(ac)}</dd></div>
+        <div><dt>Speed</dt><dd><span data-quick-vital="speed">${esc(speed)}</span> ft</dd></div>
       </dl>
     </div>
     <div class="table-strip-status">
-      <button class="btn sm" type="button" data-jump="conditions" title="${esc(status || "No conditions")}">${esc(status || "Conditions")}</button>
-      <button class="btn sm" type="button" data-jump="concentration" title="${esc(concentration || "Not concentrating")}">${esc(concentration || "Concentration")}${c.concCheck ? " · Save" : ""}</button>
+      <button class="btn sm" type="button" data-jump="${conditionTarget}" title="${esc(status || "No conditions")}">${esc(status || "Conditions")}</button>
+      <button class="btn sm" type="button" data-jump="${concentrationTarget}" title="${esc(concentration || "Not concentrating")}">${esc(concentration || "Concentration")}${concentrationCheck ? " · Save" : ""}</button>
     </div>
   </section>`;
 }
@@ -143,7 +182,7 @@ function rosterHTML(c) {
   const L = c.spell ? spellLimits(c) : null;
   return `${quickSheetHTML(c)}<div class="card" data-table-more="setup">
     <div class="row" style="align-items:flex-start;flex-wrap:wrap"><input class="title-input" type="text" data-rf="name" value="${esc(c.name)}" aria-label="Character name" style="flex:1 1 260px">
-      <div style="flex:0 1 auto;min-width:0;display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" type="button" data-ra="sheet">⎙ Export character sheet</button><button class="btn sm" type="button" data-ra="cards" title="Printable cards for this character's prepared spells">🃏 Spell cards</button><button class="btn sm" type="button" data-ra="copy">Copy as text</button><button class="btn sm" type="button" data-pcfile title="A Forge character file you can import again, here or on another device">⬇ Save as file</button>${edOf(c) === "2024" && typeof gbAvailable === "function" && gbAvailable() ? `<button class="btn sm" type="button" data-pcconvert title="Make a Gestalt version of this character; this one stays as it is">⇄ Convert to Gestalt</button>` : ""}<button class="btn sm danger" type="button" data-ra="del">✕ Delete</button></div></div>
+      <div style="flex:0 1 auto;min-width:0;display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" type="button" data-ra="sheet">⎙ Export character sheet</button><button class="btn sm" type="button" data-ra="cards" title="Printable cards for this character's prepared spells">🃏 Spell cards</button><button class="btn sm" type="button" data-ra="copy">Copy as text</button><button class="btn sm" type="button" data-pcfile title="A Forge character file you can import again, here or on another device">⬇ Save as file</button>${edOf(c) === "2024" && typeof gbAvailable === "function" && gbAvailable() ? `<button class="btn sm" type="button" data-pcconvert title="Make a Gestalt version of this character; this one stays as it is">⇄ Convert to Gestalt</button>` : ""}${characterDeleteButton(c)}</div></div>
     <div class="gen-sub"><span class="tag gold">${esc(raceLabel(c))} ${esc((c.multi || []).length ? classLine(c) : c.cls)}</span>${(c.multi || []).length ? `<span class="tag">Level ${totalLv(c)}</span>` : ""}<span class="tag">${esc(edOf(c))} rules</span><span class="tag">${esc(c.bg)}</span>${c.custom ? `<span class="tag">Custom build</span>` : ""}</div>
     <div class="rc-grid">
       ${subclassPrintingHTML(c)}
@@ -540,6 +579,16 @@ spFiltersSync();
   main.addEventListener("click", async e => {
     const dr = e.target.closest("[data-draft]");
     if (dr) { const k = dr.dataset.draft; if (k === "forge") forgeOpen(); else if (k === "keep") keepPC(); else if (k === "reroll" && window.pcReroll) pcReroll(); else if (k === "discard") discardPC(); return; }
+    const del = e.target.closest("[data-delete-character]");
+    if (del) {
+      del.disabled = true;
+      try {
+        const c = rosterCur();
+        if (pcIsDraft(c)) await discardPC();
+        else await deleteSavedCharacter(c);
+      } finally { del.disabled = false; }
+      return;
+    }
     if (e.target.closest("[data-gbedit]")) { const g = rosterCur(); if (CharacterProgression.isGestalt(g)) gbEdit(g); return; }
     const c = rosterCur(); if (!pcUsesStandardRules(c)) return; const t = e.target;
     const sk = t.closest("[data-rsk]");
@@ -554,11 +603,6 @@ spFiltersSync();
       else if (k === "joinParty" || k === "leaveParty") {
         a.disabled = true;
         try { await Portal.changeParty(c, k === "joinParty"); } finally { a.disabled = false; }
-      }
-      else if (k === "del" && pcIsDraft(c)) discardPC();
-      else if (k === "del") {
-        if (!(await confirmBox("Delete character?", `Delete ${c.name}? Copies already added to a campaign party stay there.`, "Delete"))) return;
-        PCS.roster = PCS.roster.filter(x => x.id !== c.id); RC.id = null; pcPersist(); renderRosterTab(); toast(`${c.name} deleted`);
       }
       else if (k === "addInv") { c.inv.push({ id: uid("i"), n: "", qty: 1, note: "", att: false }); pcPersist(); renderRosterMain(); const ins = $$('[data-rinv="n"]', main); if (ins.length) ins[ins.length - 1].focus(); }
       else if (k === "browse") IT.target = c.id;
