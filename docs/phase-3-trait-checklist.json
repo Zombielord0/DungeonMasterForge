@@ -70,7 +70,7 @@
           "sourceReview": "official_rule_checked",
           "runtimeReview": "partial_browser_coverage",
           "sourceLocation": "D&D Beyond Basic Rules (2014), Dwarf Traits",
-          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks maximum HP at levels 1 and 5; multiclass HP needs separate evidence."
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks maximum HP at levels 1 and 5. Standard-sheet multiclass dialog test confirms one extra maximum HP at Fighter 1 / Wizard 1, two missing HP preserved, saved record retains the change, and same-edition Mountain Dwarf or Rock Gnome control receives no bonus. Other advancement paths remain separate."
         }
       ]
     },
@@ -1995,7 +1995,7 @@
           "sourceReview": "official_rule_checked",
           "runtimeReview": "partial_browser_coverage",
           "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Dwarf Traits",
-          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks maximum HP at levels 1 and 5; multiclass HP needs separate evidence."
+          "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks maximum HP at levels 1 and 5. Standard-sheet multiclass dialog test confirms one extra maximum HP at Fighter 1 / Wizard 1, two missing HP preserved, saved record retains the change, and same-edition Mountain Dwarf or Rock Gnome control receives no bonus. Other advancement paths remain separate."
         },
         {
           "name": "Stonecunning",

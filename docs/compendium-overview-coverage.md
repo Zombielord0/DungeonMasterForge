@@ -52,6 +52,10 @@ The [2024 Character Classes chapter](https://www.dndbeyond.com/sources/dnd/br-20
 
 Six additional items in the [2024 Basic Rules Equipment chapter](https://www.dndbeyond.com/sources/dnd/br-2024/equipment) have Overview prose: Backpack, Bedroll, Grappling Hook, Healer’s Kit, Rope and Thieves’ Tools. Rules and sourcing remain separate. The lookup keeps the revised base gear and tool entries separate from same-name magic-item, supplemental and custom printings.
 
+## Legacy core subclass Overviews
+
+Four [2014 Basic Rules](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/classes) subclass summaries cover Life Domain, Champion, Thief, and School of Evocation. They distinguish legacy levels and features from revised names and choices, and appear only on the legacy core or exact legacy PHB printing. Progression still has all 20 levels; no grants or subclass eligibility change.
+
 ## Legacy and revised beast batch
 
 The editions of Wolf, Brown Bear and Owl in the public Basic Rules now have six distinct Overview records alongside the two Cat records. The stat blocks and creature behavior are unchanged. Appendices or supplements with the same-name monster keep separate printings, and the deferred monster references are unaffected.

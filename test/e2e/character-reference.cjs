@@ -2631,6 +2631,38 @@ const { chromium } = require("playwright");
       assert.match(sample.poison[1], /takes 4 damage poison after recorded defenses/);
     }
     console.log("PASS: Dwarven Resilience halves applied poison damage in both editions without modifying cold or final damage");
+    // Dwarven Toughness through the Standard-sheet multiclass dialog.
+    const dwarfToughnessMulticlass = await page.evaluate(() => {
+      const original = PCS.roster;
+      try {
+        return ["2014", "2024"].flatMap(ed => {
+          const cases = ed === "2014" ?
+            [["Dwarf", "Hill Dwarf", 1], ["Dwarf", "Mountain Dwarf", 0]] :
+            [["Dwarf", "none", 1], ["Gnome", "Rock Gnome", 0]];
+          return cases.map(([race, sub, bonus]) => {
+            const c = pcEnsure(generateCharacter({ seed: "DWARVEN-TOUGHNESS-MULTICLASS",
+              ed, race, sub, cls: "Fighter", level: 1, bg: "Sage", subclass: "none", method: "array", bonus: "fixed" }));
+            const before = c.hp, con = c.mods.con;
+            c.hpCur = before - 2;
+            PCS.roster = [...original, c];
+            mcDialog(c);
+            document.querySelector('#actModal input[name="mcPick"][value="Wizard"]').click();
+            const override = document.querySelector("#mcOverride");
+            if (document.querySelector("#actModal [data-mcgo]").disabled) override.click();
+            const go = document.querySelector("#actModal [data-mcgo]");
+            if (go.disabled) throw new Error("Expected Wizard 1 to be selectable in the multiclass dialog.");
+            go.click();
+            const stored = JSON.parse(localStorage.getItem(PC_KEY)).roster.find(r => r.id === c.id);
+            const saved = pcEnsure(stored);
+            const result = [totalLv(saved), clsLv(saved, "Wizard"), saved.hp - before,
+              saved.hp - saved.hpCur, saved.traits.includes("Dwarven Toughness"), saved.mods.con];
+            return { ed, race, sub, result, expected: [2, 1, Math.max(1, 4 + con) + bonus, 2, !!bonus, con] };
+          });
+        });
+      } finally { actClose(); PCS.roster = original; pcPersist(); }
+    });
+    for (const sample of dwarfToughnessMulticlass) assert.deepEqual(sample.result, sample.expected, `${sample.ed} ${sample.race} ${sample.sub}`);
+    console.log("PASS: Dwarven Toughness applies once to a multiclass level and preserves missing HP in both editions");
     // Core species regression: conditional saves, spell gates and source ownership.
     const coreSpecies=await page.evaluate(()=>{
       const build=(ed,race,sub,level=5,cls="Fighter")=>pcEnsure(generateCharacter({
@@ -5224,6 +5256,36 @@ const { chromium } = require("playwright");
         await dialog.getByRole("button",{name:"Close",exact:true}).click();
       }
     }
+    // Exact 2014 core subclass Overviews stay separate from the revised and alternate printings.
+    for (const [cls, name, overviewPattern, feature] of [
+      ["Cleric", "Life Domain", /begins at Cleric level 1/, /Disciple of Life/],
+      ["Fighter", "Champion", /longer running long jump/, /Remarkable Athlete/],
+      ["Rogue", "Thief", /opening a lock/, /Fast Hands/],
+      ["Wizard", "School of Evocation", /begins at Wizard level 2/, /Sculpt Spells/],
+    ]) {
+      const found = await page.evaluate(async ({cls, name}) => {
+        const {rows} = await compendiumMatches({ed:"2014",type:"Subclass",query:name});
+        const row = rows.find(r => r.name===name && r.group===cls && r.source.startsWith("SRD"));
+        if (row) await row.open(null);
+        return !!row;
+      }, {cls,name});
+      assert.ok(found, `legacy core Compendium row: ${cls} / ${name}`);
+      const dialog = page.locator("#characterReference[open]");
+      assert.match(await dialog.getByRole("tabpanel").textContent(), overviewPattern);
+      assert.equal(await dialog.getByRole("tabpanel").getByRole("link").textContent(), `2014 ${cls}: ${name}`);
+      await dialog.getByRole("tab", {name:"Progression",exact:true}).click();
+      assert.equal(await dialog.locator(".progression-table tbody tr").count(), 20);
+      assert.match(await dialog.getByRole("tabpanel").textContent(), feature);
+      await dialog.getByRole("button", {name:"Close",exact:true}).click();
+    }
+    const legacyUnresolved = await page.evaluate(() => {
+      openProgression("2014", "subclass", "Fighter", "Champion", null, {printing:"unresolved-alternate",overviewFirst:true});
+      const d = document.querySelector("#characterReference[open]");
+      const leaks = !!d.querySelector("[data-book-overview]");
+      d.close();
+      return leaks;
+    });
+    assert.equal(legacyUnresolved, false);
     const bookTabsScope=await page.evaluate(()=>{
       bsLoad();
       const cat=BS.data["2024"].find(x=>x.n==="Cat"&&!x.src);

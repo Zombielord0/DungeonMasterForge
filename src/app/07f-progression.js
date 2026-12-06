@@ -313,6 +313,42 @@ function characterReference(title, html, trigger, onNext) {
   return dialog;
 }
 
+/* Only the named 2014 core subclass (or its explicitly matched 2014 PHB printing). */
+const LEGACY_CORE_SUBCLASS_OVERVIEWS = {
+  "Cleric|Life Domain": {
+    intro: "A Life Domain cleric brings divine magic to people who are sick, wounded, or close to death. The domain suits healers devoted to many different gods, including protectors of hearth and community.",
+    detailTitle: "What distinguishes it",
+    detail: "The legacy domain begins at Cleric level 1 with heavy armor training and stronger healing spells. Its Channel Divinity lets the cleric distribute healing among allies in need rather than spend a spell slot.",
+    source: "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/classes#LifeDomain", sourceLabel: "2014 Cleric: Life Domain"
+  },
+  "Fighter|Champion": {
+    intro: "A Champion focuses on athletic discipline and mastery of weapons. They lean on reliable improvements to ordinary attacks instead of building their turns around a menu of maneuvers.",
+    detailTitle: "What distinguishes it",
+    detail: "The 2014 Champion scores weapon critical hits more often, gains a longer running long jump and gets help with certain physical checks that do not already use proficiency. Later they learn another Fighting Style.",
+    source: "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/classes#Champion", sourceLabel: "2014 Fighter: Champion"
+  },
+  "Rogue|Thief": {
+    intro: "A Thief is a Rogue who gets past locks and obstacles quickly. Those talents fit a burglar, but they are just as useful on an expedition into ruins or when scouting a route for the party.",
+    detailTitle: "What distinguishes it",
+    detail: "Legacy Fast Hands gives the Rogue ways to use their bonus action for tasks like opening a lock or handling an ordinary object. The same archetype climbs readily and can become especially stealthy by moving at a slower pace.",
+    source: "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/classes#Thief", sourceLabel: "2014 Rogue: Thief"
+  },
+  "Wizard|School of Evocation": {
+    intro: "An Evocation wizard studies how to direct elemental and other destructive energies. A crowded battlefield is where that precision matters: allies and enemies are often standing inside the same area.",
+    detailTitle: "What distinguishes it",
+    detail: "This school begins at Wizard level 2 with Sculpt Spells, which lets the wizard protect chosen creatures from certain spell effects. Later features make saving-throw cantrips harder to escape unscathed and let the wizard intensify some damage spells.",
+    source: "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/classes#SchoolofEvocation", sourceLabel: "2014 Wizard: School of Evocation"
+  },
+};
+function legacyCoreSubclassOverview(ed, cls, option, subclass, printing, exactSubclass) {
+  const key = cls + "|" + option;
+  if (ed !== "2014" || !subclass || !Object.hasOwn(LEGACY_CORE_SUBCLASS_OVERVIEWS, key)) return null;
+  const core = printing
+    ? exactSubclass?.src === "phb-2014" && (exactSubclass.sourceEdition || exactSubclass.ed) === "2014"
+    : !subclass[2] && !subclass[3];
+  return core ? LEGACY_CORE_SUBCLASS_OVERVIEWS[key] : null;
+}
+
 /* Source check before this lookup: these overviews belong only to the revised core printing. */
 const REVISED_CORE_BOOK_OVERVIEWS = {
   "Subclass|Cleric|Life Domain": {
@@ -745,7 +781,9 @@ function openProgression(ed, kind, name, option, trigger, { setLineage, requireL
   const speciesOverview = selected => playableOverview(selected) ?? coreSpeciesBookOverview(ed, name, selected, species);
   const bookOverview = kind === "class" ? (builtIn ? coreClassBookOverview(ed, name) : (artificerBookOverview(ed, name, classEntry) ?? azerothClassBookOverview(ed, name, classEntry)))
     : kind === "species" ? speciesOverview(option)
-    : kind === "subclass" ? artificerSpecialistBookOverview(ed, name, option, exactSubclass) ?? revisedCoreBookOverview(ed, "Subclass", name + "|" + option,
+    : kind === "subclass" ? artificerSpecialistBookOverview(ed, name, option, exactSubclass)
+      ?? legacyCoreSubclassOverview(ed, name, option, subclass, printing, exactSubclass)
+      ?? revisedCoreBookOverview(ed, "Subclass", name + "|" + option,
       Object.hasOwn(SRD_REVISED_SUBCLASS_SOURCES, option) && !!subclass && !subclass[2]
       && ["", "phb-2024"].includes(exactSubclass?.src || subclass[3] || "")
       && (!printing || !!exactSubclass)) : null;
