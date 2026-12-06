@@ -59,3 +59,7 @@ The editions of Wolf, Brown Bear and Owl in the public Basic Rules now have six 
 ## Revised rules glossary batch
 
 Nine public [2024 Rules Glossary](https://www.dndbeyond.com/sources/dnd/br-2024/rules-glossary) topics add plain-language usage context next to the existing rules: Disadvantage, Concentration, Cover, Difficult Terrain, Temporary Hit Points, Prone, Grappled, Help and Dodge. Each uses its exact SRD 5.2 reference ID and cannot attach to a same-name house rule by title alone. Advantage was covered previously.
+
+## Player’s Handbook Aasimar and Multiverse species
+
+The revised Aasimar has a separate Overview from the nine public Basic Rules species, using Player’s Handbook p. 186, checked against the publisher’s 2024 species preview. It does not borrow the older Aasimar appearance suggestions. Six existing Monsters of the Multiverse book references (Aarakocra p. 5, Aasimar p. 7, Firbolg p. 15, Kenku p. 24, Tabaxi p. 33 and Tortle p. 34) now show original book-matched summaries. These entries stay reference-only and other printings with the same name are not modified.

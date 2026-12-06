@@ -947,9 +947,39 @@ const LEGACY_CORE_SPECIES_OVERVIEWS = {
   ]
 };
 
+const MPMM_SPECIES_BOOK_OVERVIEWS = {
+  "Aarakocra": [5, "Aarakocra trace their origins to the Elemental Plane of Air. In the book’s account, their ancestors served the Wind Dukes of Aaqa and received some of their power over winds. Their descendants still carry traces of that gift.", "From below, an aarakocra in flight can be mistaken for a large bird. Standing upright, they are often about five feet tall, with narrow legs ending in talons, feathered bodies, and heads that may resemble parrots or eagles."],
+  "Aasimar": [7, "An aasimar is a mortal touched by the Upper Planes. The book describes both celestial ancestry and an infusion of heavenly power as paths to that connection. It can manifest in ways that bring light, comfort an injured companion, or turn outward in battle.", "Aasimar often resemble their parents. In this printing, signs of their heritage can be subtle: unusual eyes, metallic freckles, an oddly colored shadow, or a faint halo. These are suggestions, not required traits."],
+  "Firbolg": [15, "Firbolgs are distant relatives of giants whose ancestors wandered ancient forests. The magic of those places became part of their descendants, even of firbolgs who have never lived in the woods.", "The chapter describes a Medium humanoid with giant kinship and a long lifespan. It emphasizes the ability to pass through a forest quietly, conceal themselves and communicate with its life, without assigning a uniform look."],
+  "Kenku": [24, "Kenku are sharp observers with remarkable memories. Their traditions offer very different origins, from an old curse to a calling to witness and record the wonders of the multiverse; the book does not settle which story is true.", "They look like ravenlike feathered people and often share ravens’ coloring. In this printing they may be Small or Medium, and their talents lean toward remembering, reproducing and mimicking what they encounter."],
+  "Tabaxi": [33, "The Cat Lord is credited with creating tabaxi by bringing feline and humanoid qualities together. The book describes settings where they live with recognizably feline habits and others where they live much as their neighbors do.", "Some tabaxi resemble large cats, others domestic cats. They may have distinctive fur markings, deliberately styled coats, or no fur at all. The book gives no single color or pattern."],
+  "Tortle": [34, "Tortles are turtle folk often found traveling along coasts, waterways and across seas. Their stories do not give them one shared origin, but the chapter describes a strong connection with the natural world and a sense of security in carrying their shelter with them.", "Their color and markings can vary as much as those of turtles. A tortle may decorate the shell they wear on their back, making it a distinct part of their appearance."],
+};
+function supplementalSpeciesBookOverview(ed, entry) {
+  if (ed !== "2014" || entry.kind !== "Species" || entry.src !== "mpmm" ||
+      !Object.hasOwn(MPMM_SPECIES_BOOK_OVERVIEWS, entry.name)) return null;
+  const [page, intro, detail] = MPMM_SPECIES_BOOK_OVERVIEWS[entry.name];
+  if (entry.page !== page) return null;
+  return {
+    intro, detailTitle: "Appearance", detail,
+    source: "https://www.dndbeyond.com/sources/dnd/motm#FantasticalRaces",
+    sourceLabel: "Monsters of the Multiverse, p. " + page + ": " + entry.name
+  };
+}
+function revisedAasimarBookOverview() {
+  return {
+    intro: "An aasimar is a mortal with a connection to the Upper Planes. Their celestial gifts can bring light or aid an injured creature. As they grow into their power, the 2024 Player’s Handbook lets them choose how their Celestial Revelation takes shape each time they use it.",
+    detailTitle: "Appearance during Celestial Revelation",
+    detail: "The book describes three temporary changes: spectral wings that carry the aasimar aloft, bright light streaming from the eyes and mouth, or eyes filled with darkness and wings that cannot fly. Those are transformation effects, not a required everyday appearance.",
+    source: "https://www.dndbeyond.com/posts/1783-the-10-species-in-the-2024-players-handbook",
+    sourceLabel: "2024 Player’s Handbook, p. 186: Aasimar (publisher preview)"
+  };
+}
+
 function coreSpeciesBookOverview(ed, name, selected, species) {
   if (!species || species.hb || species.src) return null;
   const variant = selected || "";
+  if (ed === "2024" && name === "Aasimar" && !variant) return revisedAasimarBookOverview();
   if (name === "Dwarf" && ["", "Hill Dwarf", "Mountain Dwarf"].includes(variant)) return dwarfBookOverview(ed);
   if (ed !== "2014" && ed !== "2024") return null;
   const revised = ed === "2024";

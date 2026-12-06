@@ -5255,10 +5255,35 @@ const { chromium } = require("playwright");
       assert.equal(await dialog.locator(".progression-table tbody tr").count(),20);
       await dialog.getByRole("button",{name:"Close",exact:true}).click();
     }
+    await page.evaluate(()=>openProgression("2024","species","Aasimar","",null,{overviewFirst:true}));
+    const aasimarCore=page.locator("#characterReference[open]");
+    assert.match(await aasimarCore.getByRole("tabpanel").textContent(),/light streaming from the eyes and mouth/);
+    assert.match(await aasimarCore.getByRole("tabpanel").getByRole("link").textContent(),/Player’s Handbook, p. 186/);
+    await aasimarCore.getByRole("tab",{name:"Progression",exact:true}).click();
+    assert.equal(await aasimarCore.locator(".progression-table tbody tr").count(),20);
+    await aasimarCore.getByRole("button",{name:"Close",exact:true}).click();
+    for(const [species,words] of [["Aarakocra",/Wind Dukes of Aaqa/],["Aasimar",/metallic freckles/],
+      ["Firbolg",/distant relatives of giants/],["Kenku",/ravenlike feathered people/],
+      ["Tabaxi",/no fur at all/],["Tortle",/decorate the shell/]]){
+      const entries=await page.evaluate(async species=>{
+        const {rows}=await compendiumMatches({ed:"2014",type:"Species",query:species});
+        const found=[];
+        for(const row of rows.filter(r=>r.name===species&&r.group==="Book reference")){
+          await row.open(null);
+          const dialog=document.querySelector("#characterReference[open]");
+          const pane=dialog.querySelector('[role="tabpanel"]:not([hidden])');
+          found.push({source:row.source,body:pane?.textContent||""});
+          dialog.close();
+        }
+        return found;
+      },species);
+      assert.equal(entries.filter(x=>words.test(x.body)&&/Monsters of the Multiverse/.test(x.source)).length,1,JSON.stringify(entries));
+      assert.ok(entries.filter(x=>!/Monsters of the Multiverse/.test(x.source)).every(x=>!words.test(x.body)),species+" does not inherit the other book's Overview");
+    }
     const revisedSpeciesGuards=await page.evaluate(()=>[
       coreSpeciesBookOverview("2014","Tiefling","Abyssal",{}),
       coreSpeciesBookOverview("2014","Half-Elf","Mark of Detection",{}),
-      coreSpeciesBookOverview("2024","Aasimar","",{}),
+      coreSpeciesBookOverview("2024","Aasimar","Unknown lineage",{}),
       coreSpeciesBookOverview("2024","Goliath","Stone Giant",{src:"MPMM"}),
       coreSpeciesBookOverview("2024","Goliath","Stone Giant",{subs:{"Stone Giant":{src:"homebrew"}}}),
       coreSpeciesBookOverview("2024","Human","",{hb:true}),
