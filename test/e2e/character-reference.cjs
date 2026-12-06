@@ -5209,7 +5209,7 @@ const { chromium } = require("playwright");
         await dialog.getByRole("button",{name:"Close",exact:true}).click();
       }
     }
-    for(const [name,words,variant] of [["Dragonborn",/wingless dragons/,"Red"],["Elf",/pointed ears/,"Wood Elf"],["Halfling",/two to three feet/,""]]){
+    for(const [name,words,variant] of [["Dragonborn",/wingless dragons/,"Red"],["Elf",/pointed ears/,"Wood Elf"],["Halfling",/two to three feet/,""],["Gnome",/large eyes and pointed ears/,"Rock Gnome"],["Goliath",/seven to eight feet/,"Stone Giant"],["Human",/City of Doors/,""],["Orc",/little tusks/,""],["Tiefling",/gold-colored eyes/,"Chthonic"]]){
       await page.evaluate(({name,variant})=>openProgression("2024","species",name,variant,null,{overviewFirst:true}),{name,variant});
       const dialog=page.locator("#characterReference[open]");
       assert.equal(await dialog.getByRole("tab",{name:"Overview",exact:true}).getAttribute("aria-selected"),"true");
@@ -5222,6 +5222,15 @@ const { chromium } = require("playwright");
     await page.evaluate(()=>openProgression("2014","species","Elf","Wood Elf",null,{overviewFirst:true}));
     assert.equal(await page.locator("#characterReference[open]").getByRole("tab",{name:"Overview",exact:true}).count(),0);
     await page.locator("#characterReference[open]").getByRole("button",{name:"Close",exact:true}).click();
+    const revisedSpeciesGuards=await page.evaluate(()=>[
+      coreSpeciesBookOverview("2014","Tiefling","",{}),
+      coreSpeciesBookOverview("2024","Aasimar","",{}),
+      coreSpeciesBookOverview("2024","Goliath","Stone Giant",{src:"MPMM"}),
+      coreSpeciesBookOverview("2024","Goliath","Stone Giant",{subs:{"Stone Giant":{src:"homebrew"}}}),
+      coreSpeciesBookOverview("2024","Human","",{hb:true}),
+      coreSpeciesBookOverview("2024","Tiefling","Custom",{})
+    ]);
+    assert.deepEqual(revisedSpeciesGuards,Array(6).fill(null));
     const remainingOverviewPilot=[
       ["Subclass","Life Domain","Cleric",/restores and protects life/],
       ["Background","Acolyte",null,/prayer book/i],

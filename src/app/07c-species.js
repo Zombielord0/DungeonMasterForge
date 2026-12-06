@@ -887,9 +887,29 @@ const REVISED_CORE_SPECIES_OVERVIEWS = {
     "In the revised creation story, Corellon’s first elves could change forms. After losing that ability, elves withdrew to the Feywild and eventually traveled to other planes. Environments that they inhabit across generations shape the magic associated with lineages such as drow, high elves and wood elves.",
     "The book describes pointed ears and no facial or body hair. Elves have long lives and rest through a conscious trance rather than sleep. The appearance and magic of a lineage need not indicate that an individual elf lives in the environment associated with that lineage."
   ],
+  Gnome: [
+    "Gnomish stories trace the first gnomes to gods of invention, illusion and underground life. Early communities kept out of sight in woods and burrows, deterring predators with traps and winding tunnels. Their gods taught them magic that eventually gave rise to the forest and rock lineages.",
+    "Gnomes generally stand three to four feet tall, with large eyes and pointed ears. A lifespan of about 425 years gives them time to pursue many interests. The book even pictures a roof-loving gnome finding a little shelter under a hat."
+  ],
+  Goliath: [
+    "Goliaths descend from giants and inherit supernatural favors tied to that ancestry. Some can use their gift to move in an instant or weather a heavy blow, and experienced goliaths can briefly grow much larger. Goliaths have made their own way apart from the wars of giantkind.",
+    "A goliath typically stands seven to eight feet tall. Details can echo the individual’s giant kin: the chapter gives stone and fire giants as examples of different family resemblances, rather than assigning every goliath a single look."
+  ],
   Halfling: [
     "The revised lore connects halflings with gods associated with home and community, and takes their famous luck seriously. It also describes curious travelers and many kinds of halfling communities, so the species is not limited to village life.",
     "The book’s species entry gives a typical height of about two to three feet. Their compact size helps them move through crowds and tight spaces. It does not require a particular outfit or assign a single appearance to every community."
+  ],
+  Human: [
+    "Humans are widespread across the planes, and the book emphasizes how much their ambitions, faiths and ways of life can differ. It leaves their origins unsettled. One story points to an early human gathering in Sigil, the City of Doors, as a possible starting point for their spread.",
+    "Humans can resemble any of the people of Earth. The revised game entry offers either a Small human, typically two to four feet tall, or a Medium human, typically four to seven feet tall."
+  ],
+  Orc: [
+    "Orc creation stories credit Gruumsh with gifts that helped the earliest orcs cross open plains, deep caves and dangerous seas. Orcs keep those gifts whether or not they worship him. Tales of their ancestors’ journeys inspire some to seek adventures of their own; others would rather choose a different path.",
+    "The revised entry describes most orcs as tall and broad, usually about six to seven feet. Gray skin, sharply tapered ears and protruding lower canine teeth that look like little tusks are typical."
+  ],
+  Tiefling: [
+    "A tiefling’s fiendish legacy comes from a birth in the Lower Planes or from ancestors with ties there. The book distinguishes Abyssal, Chthonic and Infernal legacies. That connection can grant magic, but it does not decide what kind of person the tiefling becomes.",
+    "Appearance can reflect a legacy without following a fixed template. Abyssal tieflings may have fur or tusks; Chthonic ones may look corpse-like or take after fiends such as night hags; Infernal tieflings may show tails, spines or gold-colored eyes."
   ]
 };
 function coreSpeciesBookOverview(ed, name, selected, species) {
@@ -897,8 +917,14 @@ function coreSpeciesBookOverview(ed, name, selected, species) {
   const variant = selected || "";
   if (name === "Dwarf" && ["", "Hill Dwarf", "Mountain Dwarf"].includes(variant)) return dwarfBookOverview(ed);
   if (ed !== "2024" || !Object.hasOwn(REVISED_CORE_SPECIES_OVERVIEWS, name)) return null;
-  const lineages = { Dragonborn: ["Black", "Blue", "Brass", "Bronze", "Copper", "Gold", "Green", "Red", "Silver", "White"], Elf: ["Drow", "High Elf", "Wood Elf"], Halfling: [] };
-  if (variant && (!lineages[name].includes(variant) || species.subs?.[variant]?.src)) return null;
+  const lineages = {
+    Dragonborn: ["Black", "Blue", "Brass", "Bronze", "Copper", "Gold", "Green", "Red", "Silver", "White"],
+    Elf: ["Drow", "High Elf", "Wood Elf"],
+    Gnome: ["Forest Gnome", "Rock Gnome"],
+    Goliath: ["Cloud Giant", "Fire Giant", "Frost Giant", "Hill Giant", "Stone Giant", "Storm Giant"],
+    Tiefling: ["Abyssal", "Chthonic", "Infernal"]
+  };
+  if (variant && (!lineages[name]?.includes(variant) || species.subs?.[variant]?.src)) return null;
   const [intro, detail] = REVISED_CORE_SPECIES_OVERVIEWS[name];
   return {
     intro, detailTitle: "Appearance", detail,

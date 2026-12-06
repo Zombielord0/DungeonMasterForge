@@ -27,3 +27,7 @@ Run `npm run build` followed by `node tools/audit-compendium-overview-scope.cjs 
 - Use an original summary with enough space for an introduction, physical appearance or typical equipment when the source describes it, and context for play. For abstract mechanics give a plain-language explanation instead of forcing an appearance section. Keep the actual rules, stat block and ability progression in the separate tab.
 - Do not invent an unspecified detail, reproduce protected prose at length, or export book extracts. Distinguish absent features from unverified source coverage.
 - Treat tested layout, complete source review, runtime behavior, and acceptance gates as different measures. Count a verified overview only after the exact printing and rendering have both been checked.
+
+## Revised core species batch
+
+The publisher’s [2024 Basic Rules: Character Origins](https://www.dndbeyond.com/sources/dnd/br-2024/character-origins#CharacterSpecies) covers nine core species; all nine have matching Overview prose in this batch. The five added entries are Gnome, Goliath, Human, Orc and Tiefling. Their 2024 core ancestry or lineage selections retain the same verified species overview and have separate rules in Progression. Supplemental printings and homebrew do not receive the core prose by name. The 2024 Aasimar is not in this chapter and is not counted here. Legacy coverage is separate.
