@@ -15481,22 +15481,22 @@
       {
         "l": 1,
         "n": "Darkvision",
-        "d": "Distances: 60 feet. See the sourcebook for complete rules."
+        "d": "In dim light within 60 feet, you see as though it were bright. In darkness within that range, you see as though it were dim, in shades of gray."
       },
       {
         "l": 1,
         "n": "Spider Climb",
-        "d": "See the sourcebook for complete rules."
+        "d": "Your Climb Speed equals your Speed. Starting at character level 3, you can move along walls and ceilings without needing your hands."
       },
       {
         "l": 1,
         "n": "Trace of Undeath",
-        "d": "See the sourcebook for complete rules."
+        "d": "You resist necrotic damage."
       },
       {
         "l": 1,
         "n": "Vampiric Bite",
-        "d": "Dice: 1d4. See the sourcebook for complete rules."
+        "d": "When your Unarmed Strike deals damage, you can bite for piercing damage equal to 1d4 plus Constitution modifier instead. After biting a creature other than a Construct or Undead, you can heal the piercing damage dealt or add that amount to your next check or attack roll within one minute. The benefits can be used proficiency-bonus times per Long Rest."
       },
       {
         "l": 1,
@@ -15860,12 +15860,12 @@
       {
         "l": 1,
         "n": "Darkvision",
-        "d": "Distances: 60 feet. See the sourcebook for complete rules."
+        "d": "In dim light within 60 feet, you see as though it were bright. In darkness within that range, you see as though it were dim, in shades of gray."
       },
       {
         "l": 1,
         "n": "Eerie Token",
-        "d": "Spells: Disguise Self, Hex. Actions: Magic. Timing: 1 minute. See the sourcebook for complete rules."
+        "d": "Create a token from a harmless bit of hair, nail or similar as a Bonus Action, once per Long Rest. Within 10 miles, take a Magic action to message its bearer telepathically in up to 25 words or to see and hear through it for up to one minute. Remote viewing ends if you are Incapacitated or end it without an action, and ending it destroys the token. Unless destroyed, the token lasts until your next Long Rest. Hex Magic: always prepare Disguise Self and Hex, each free once per Long Rest or with a suitable slot. Choose Intelligence, Wisdom or Charisma for this magic at species selection."
       }
     ],
     "desc": "Creature type: fey. Spells: Disguise Self, Hex. Actions: Magic. Distances: 60 feet. Timing: 1 minute. See the sourcebook for complete rules."
@@ -15911,22 +15911,22 @@
       {
         "l": 1,
         "n": "Shape Self",
-        "d": "See the sourcebook for complete rules."
+        "d": "Use an action to change between a two-legged Humanoid shape and a four-legged Beast shape. In your humanoid form you can wear clothing and armor made for a humanoid of your size."
       },
       {
         "l": 1,
         "n": "Darkvision",
-        "d": "Distances: 120 feet. See the sourcebook for complete rules."
+        "d": "In dim light within 120 feet, you see as though it were bright. In darkness within that range, you see as though it were dim, in shades of gray."
       },
       {
         "l": 1,
         "n": "Delightful Imitator",
-        "d": "See the sourcebook for complete rules."
+        "d": "Choose proficiency in Deception or Performance."
       },
       {
         "l": 1,
         "n": "Unpredictable Movement",
-        "d": "See the sourcebook for complete rules."
+        "d": "After rolling Initiative, move up to half your Speed immediately unless you rolled Initiative with disadvantage."
       }
     ],
     "desc": "Creature type: fey. Distances: 120 feet. See the sourcebook for complete rules."
@@ -15946,22 +15946,22 @@
       {
         "l": 1,
         "n": "Darkvision",
-        "d": "Distances: 60 feet. See the sourcebook for complete rules."
+        "d": "In dim light within 60 feet, you see as though it were bright. In darkness within that range, you see as though it were dim, in shades of gray."
       },
       {
         "l": 1,
         "n": "Feral Pounce",
-        "d": "Actions: Attack. See the sourcebook for complete rules."
+        "d": "Your Unarmed Strikes deal slashing rather than bludgeoning damage. Once per turn, when one hits as part of your Attack action on your turn, you can both deal damage and use the Shove option."
       },
       {
         "l": 1,
         "n": "Howl",
-        "d": "Distances: 15 feet. See the sourcebook for complete rules."
+        "d": "As a Bonus Action, choose creatures within 15 feet. They make a Wisdom save against 8 plus your Constitution modifier and proficiency bonus; on failure, they have disadvantage on attack rolls and saving throws until your next turn starts. Uses equal your proficiency bonus per Long Rest."
       },
       {
         "l": 1,
         "n": "Werewolf Instincts",
-        "d": "See the sourcebook for complete rules."
+        "d": "Choose proficiency in Perception, Stealth or Survival."
       }
     ],
     "desc": "Creature type: humanoid. Actions: Attack. Distances: 60 feet, 15 feet. See the sourcebook for complete rules."
@@ -16081,22 +16081,22 @@
       {
         "l": 1,
         "n": "Escaped Death",
-        "d": "See the sourcebook for complete rules."
+        "d": "You have advantage on Death Saving Throws."
       },
       {
         "l": 1,
         "n": "Everlasting",
-        "d": "Conditions: Exhaustion. Timing: 4 hours. See the sourcebook for complete rules."
+        "d": "Dehydration, malnutrition and suffocation cannot cause you Exhaustion. You don't need to sleep and magic cannot put you to sleep. You can complete a Long Rest by remaining conscious but motionless and inactive for four hours."
       },
       {
         "l": 1,
         "n": "Knowledge from a Past Life",
-        "d": "Dice: 1d6, d20. See the sourcebook for complete rules."
+        "d": "Choose one skill proficiency. When you fail an ability check, you can add 1d6 to the roll, potentially turning failure into success. Uses equal your proficiency bonus per Long Rest."
       },
       {
         "l": 1,
         "n": "Strange Endurance",
-        "d": "See the sourcebook for complete rules."
+        "d": "Choose resistance to cold, necrotic or poison damage."
       }
     ],
     "desc": "Creature type: humanoid. Dice: 1d6, d20. Conditions: Exhaustion. Timing: 4 hours. See the sourcebook for complete rules."
@@ -16115,17 +16115,17 @@
       {
         "l": 1,
         "n": "Cold Fire Magic",
-        "d": "Spells: Ray of Frost, Ice Knife, Flame Blade. See the sourcebook for complete rules."
+        "d": "Know Ray of Frost. At character level 3, always prepare Ice Knife; at level 5, also always prepare Flame Blade. Each unlocked leveled spell can be cast once per Long Rest without a slot, or with a suitable slot. Your Flame Blade cast with this trait deals cold instead of fire damage. Choose Intelligence, Wisdom or Charisma for this magic when you select the species."
       },
       {
         "l": 1,
         "n": "Cold Resistance",
-        "d": "See the sourcebook for complete rules."
+        "d": "You resist cold damage."
       },
       {
         "l": 1,
         "n": "Darkvision",
-        "d": "Distances: 60 feet. See the sourcebook for complete rules."
+        "d": "In dim light within 60 feet, you see as though it were bright. In darkness within that range, you see as though it were dim, in shades of gray."
       },
       {
         "l": 1,

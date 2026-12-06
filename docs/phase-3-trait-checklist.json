@@ -571,7 +571,8 @@
         {
           "name": "Mark of Healing",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Rising from the Last War, Dragonmarks, Mark of Healing variant traits (the app summary and named traits, not the complete expanded spell table)",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: humanAndMarks verifies applicable d4 check rolls, unrelated skill isolation and applicable tool checks; markSpellAudit verifies expanded class list and no automatic preparation for one representative spell per mark. Warding material and level gate also tested. Other individual spells, rest/selection/import/source clearance remain open."
         }
@@ -586,7 +587,8 @@
         {
           "name": "Mark of Hospitality",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Rising from the Last War, Dragonmarks, Mark of Hospitality variant traits (the app summary and named traits, not the complete expanded spell table)",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: humanAndMarks verifies applicable d4 check rolls, unrelated skill isolation and applicable tool checks; markSpellAudit verifies expanded class list and no automatic preparation for one representative spell per mark. Warding material and level gate also tested. Other individual spells, rest/selection/import/source clearance remain open."
         }
@@ -916,7 +918,8 @@
         {
           "name": "Mark of Scribing",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Rising from the Last War, Dragonmarks, Mark of Scribing variant traits (the app summary and named traits, not the complete expanded spell table)",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: humanAndMarks verifies applicable d4 check rolls, unrelated skill isolation and applicable tool checks; markSpellAudit verifies expanded class list and no automatic preparation for one representative spell per mark. Warding material and level gate also tested. Other individual spells, rest/selection/import/source clearance remain open."
         }
@@ -1443,7 +1446,8 @@
         {
           "name": "Darkvision 60 ft",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Mordenkainen Presents: Monsters of the Multiverse, pp. 16–17, all four Genasi traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "The sheet’s senses and character text export list this range after a save and reload."
         },
@@ -3727,35 +3731,40 @@
         {
           "name": "Darkvision",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Ravenloft: The Horrors Within, p. 28, Dhampir Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Spider Climb",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Ravenloft: The Horrors Within, p. 28, Dhampir Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46325228041 (1dadce7), 54/54; ravenloftMovementAudit: climb speed equals current speed, Longstrider scaling and level-3 hands-free movement guidance; primary source verification outstanding."
         },
         {
           "name": "Trace of Undeath",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Ravenloft: The Horrors Within, p. 28, Dhampir Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46321202387 (58dbef0), 54/54; revisedDefenseAudit: necrotic resistance at creation, reload and level-up; cross-checked with https://dungeonsanddragonsfan.com/new-species-ravenloft-the-horrors-within/; primary source and release clearance remain open."
         },
         {
           "name": "Vampiric Bite",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Ravenloft: The Horrors Within, p. 28, Dhampir Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46328632701 (3da0905), 54/54 including test:character-reference on first attempt; ravenloftBite audit: attack damage and ability, eligible-target confirmation, healing, bonus consumption on checks not saves, isolation and long-rest recharge; target defenses and one-minute expiry manual; primary sourcebook verification outstanding."
         },
         {
           "name": "Damage resistances",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Ravenloft: The Horrors Within, p. 28, Dhampir Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies recorded damage resistance flag across build and reload/level; source rules and damage application remain open."
         }
@@ -4002,7 +4011,8 @@
         {
           "name": "Damage resistances",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Lorwyn: First Light, Character Creation, Flamekin Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies recorded damage resistance flag across build and reload/level; source rules and damage application remain open."
         }
@@ -4152,14 +4162,16 @@
         {
           "name": "Darkvision",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Ravenloft: The Horrors Within, p. 29, Hexblood Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Eerie Token",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Ravenloft: The Horrors Within, p. 29, Hexblood Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46328632701 (3da0905), 54/54 including test:character-reference on first attempt; Hexblood audit: independent spell grants and resources, token creation, persistence, messaging, viewing, destruction, incapacitation and long-rest recovery; range and elapsed game time manual; primary sourcebook verification outstanding."
         }
@@ -4188,28 +4200,32 @@
         {
           "name": "Shape Self",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Lorwyn: First Light, Character Creation, Lorwyn Changeling Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46329794658 (14a0ea7), 54/54; browser regression audits: form transition, save/load and unchanged scores/size; table adjudication and primary source verification outstanding."
         },
         {
           "name": "Darkvision",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Lorwyn: First Light, Character Creation, Lorwyn Changeling Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Delightful Imitator",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Lorwyn: First Light, Character Creation, Lorwyn Changeling Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46329794658 (14a0ea7), 54/54; browser regression audits: skill choice, proficiency and removal; table adjudication and primary source verification outstanding."
         },
         {
           "name": "Unpredictable Movement",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Lorwyn: First Light, Character Creation, Lorwyn Changeling Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46329794658 (14a0ea7), 54/54; browser regression audits: half-speed initiative movement and disadvantage exclusion; table adjudication and primary source verification outstanding."
         }
@@ -4224,28 +4240,32 @@
         {
           "name": "Darkvision",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Ravenloft: The Horrors Within, p. 30, Lupin Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Feral Pounce",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Ravenloft: The Horrors Within, p. 30, Lupin Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46325228041 (1dadce7), 54/54; ravenloftMovementAudit: slashing unarmed strike, species isolation, saved once-per-turn lockout and explicit next-turn reset; Shove resolution manual; primary source verification outstanding."
         },
         {
           "name": "Howl",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Ravenloft: The Horrors Within, p. 30, Lupin Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46325228041 (1dadce7), 54/54; ravenloftMovementAudit: Constitution and proficiency based DC, resource maximum and short/long rest recovery; targets and saving throws manual; primary source verification outstanding."
         },
         {
           "name": "Werewolf Instincts",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Ravenloft: The Horrors Within, p. 30, Lupin Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46322353502 (daa0776); ravenloftKnowledgeAudit: eligible skill selection, reload, leveling and removal; primary source review outstanding."
         }
@@ -4363,28 +4383,32 @@
         {
           "name": "Escaped Death",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Ravenloft: The Horrors Within, p. 31, Reborn Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46322353502 (daa0776); ravenloftKnowledgeAudit: death save advantage, ordinary save exclusion and non-Reborn isolation; primary source review outstanding."
         },
         {
           "name": "Everlasting",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Ravenloft: The Horrors Within, p. 31, Reborn Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46327660550 (e189417), 54/54; ravenloftEverlastingAudit verifies four-hour long-rest display, cause-specific exhaustion and magical sleep protections, encounter rejection, saved character leveling and nonmatching species isolation; elapsed game time and primary source review remain outstanding."
         },
         {
           "name": "Knowledge from a Past Life",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Ravenloft: The Horrors Within, p. 31, Reborn Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46322353502 (daa0776); ravenloftKnowledgeAudit: skill selection, reload, leveling, removal, failed-check confirmation, d6 bonus and proficiency-based long-rest resource; primary source review outstanding."
         },
         {
           "name": "Strange Endurance",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Ravenloft: The Horrors Within, p. 31, Reborn Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46328632701 (3da0905), 54/54 including test:character-reference on first attempt; Reborn endurance audit: eligible resistance choice, readiness, persistence, change/removal, independent resistance and species isolation; primary sourcebook verification outstanding."
         }
@@ -4399,28 +4423,32 @@
         {
           "name": "Cold Fire Magic",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Lorwyn: First Light, Character Creation, Rimekin Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46329794658 (14a0ea7), 54/54; browser regression audits: level-based spell grants, separate resources, chosen casting ability, cold blade damage, concentration and rest cleanup; table adjudication and primary source verification outstanding."
         },
         {
           "name": "Cold Resistance",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Lorwyn: First Light, Character Creation, Rimekin Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; revisedDefenseAudit: cold resistance on creation, reload and level-up; source review outstanding."
         },
         {
           "name": "Darkvision",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Lorwyn: First Light, Character Creation, Rimekin Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Damage resistances",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Lorwyn: First Light, Character Creation, Rimekin Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies recorded damage resistance flag across build and reload/level; source rules and damage application remain open."
         }
@@ -4595,9 +4623,9 @@
         {
           "name": "Mark of Finding",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Rising from the Last War, Dragonmarks, Mark of Finding variant traits (the app summary and named traits, not the complete expanded spell table)",
           "runtimeReview": "partial_browser_coverage",
-          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Finding variant; primary source/distribution clearance open",
           "evidence": "GitHub Actions 46287239561 (59ccc53), character-reference.cjs moreLegacyMarks: replacement ability scores/traits, languages, innate spell grants, level gates, resource recovery, representative pool eligibility and Sentinel reaction. Actual target effects, full source coverage and imports remain open."
         }
       ]
@@ -4611,9 +4639,9 @@
         {
           "name": "Mark of Finding",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Rising from the Last War, Dragonmarks, Mark of Finding variant traits (the app summary and named traits, not the complete expanded spell table)",
           "runtimeReview": "partial_browser_coverage",
-          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Finding variant; primary source/distribution clearance open",
           "evidence": "GitHub Actions 46287239561 (59ccc53), character-reference.cjs moreLegacyMarks: replacement ability scores/traits, languages, innate spell grants, level gates, resource recovery, representative pool eligibility and Sentinel reaction. Actual target effects, full source coverage and imports remain open."
         }
       ]
@@ -4627,9 +4655,9 @@
         {
           "name": "Mark of Sentinel",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Rising from the Last War, Dragonmarks, Mark of Sentinel variant traits (the app summary and named traits, not the complete expanded spell table)",
           "runtimeReview": "partial_browser_coverage",
-          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Sentinel variant; primary source/distribution clearance open",
           "evidence": "GitHub Actions 46287239561 (59ccc53), character-reference.cjs moreLegacyMarks: replacement ability scores/traits, languages, innate spell grants, level gates, resource recovery, representative pool eligibility and Sentinel reaction. Actual target effects, full source coverage and imports remain open."
         }
       ]
@@ -4643,9 +4671,9 @@
         {
           "name": "Mark of Storm",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Rising from the Last War, Dragonmarks, Mark of Storm variant traits (the app summary and named traits, not the complete expanded spell table)",
           "runtimeReview": "partial_browser_coverage",
-          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Storm variant; primary source/distribution clearance open",
           "evidence": "GitHub Actions 46287239561 (59ccc53), character-reference.cjs moreLegacyMarks: replacement ability scores/traits, languages, innate spell grants, level gates, resource recovery, representative pool eligibility and Sentinel reaction. Actual target effects, full source coverage and imports remain open."
         }
       ]
@@ -4659,9 +4687,9 @@
         {
           "name": "Mark of Detection",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Rising from the Last War, Dragonmarks, Mark of Detection variant traits (the app summary and named traits, not the complete expanded spell table)",
           "runtimeReview": "partial_browser_coverage",
-          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Detection variant; community reference cross-check; primary source/distribution clearance open",
           "evidence": "GitHub Actions 46289693865 (4eb2c16), character-reference.cjs: finalLegacyMarks: casting ability, independent free use and rest, chosen ASI, representative expanded class spell, Detection level gate and Wisdom/materials, Making tool and concentration exception, Handling target note and Passage speed. Complete source and full import/cast workflows remain open."
         }
       ]
@@ -4675,9 +4703,9 @@
         {
           "name": "Mark of Handling",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Rising from the Last War, Dragonmarks, Mark of Handling variant traits (the app summary and named traits, not the complete expanded spell table)",
           "runtimeReview": "partial_browser_coverage",
-          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Handling variant; community reference cross-check; primary source/distribution clearance open",
           "evidence": "GitHub Actions 46289693865 (4eb2c16), character-reference.cjs: finalLegacyMarks: casting ability, independent free use and rest, chosen ASI, representative expanded class spell, Detection level gate and Wisdom/materials, Making tool and concentration exception, Handling target note and Passage speed. Complete source and full import/cast workflows remain open."
         }
       ]
@@ -4691,9 +4719,9 @@
         {
           "name": "Mark of Making",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Rising from the Last War, Dragonmarks, Mark of Making variant traits (the app summary and named traits, not the complete expanded spell table)",
           "runtimeReview": "partial_browser_coverage",
-          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Making variant; community reference cross-check; primary source/distribution clearance open",
           "evidence": "GitHub Actions 46289693865 (4eb2c16), character-reference.cjs: finalLegacyMarks: casting ability, independent free use and rest, chosen ASI, representative expanded class spell, Detection level gate and Wisdom/materials, Making tool and concentration exception, Handling target note and Passage speed. Complete source and full import/cast workflows remain open."
         }
       ]
@@ -4707,9 +4735,9 @@
         {
           "name": "Mark of Passage",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Rising from the Last War, Dragonmarks, Mark of Passage variant traits (the app summary and named traits, not the complete expanded spell table)",
           "runtimeReview": "partial_browser_coverage",
-          "sourceLocation": "Eberron: Rising from the Last War (2019), Mark of Passage variant; community reference cross-check; primary source/distribution clearance open",
           "evidence": "GitHub Actions 46289693865 (4eb2c16), character-reference.cjs: finalLegacyMarks: casting ability, independent free use and rest, chosen ASI, representative expanded class spell, Detection level gate and Wisdom/materials, Making tool and concentration exception, Handling target note and Passage speed. Complete source and full import/cast workflows remain open."
         }
       ]

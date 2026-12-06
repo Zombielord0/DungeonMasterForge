@@ -113,3 +113,11 @@ An exact source pass checks 25 additional Warcraft species traits, primarily dar
 ## Azeroth rules-source completion
 
 A second exact source pass checks the remaining 32 Azeroth trait rows, adds rule context to 28 abbreviated entries, and records the four distinct Eredar lineage spell-and-resistance tracks. The rule text now covers applicable timing, limits, recharge, targets and exceptions. All source-review marks for this book are now verified; individual runtime status remains partial.
+
+## Revised Ravenloft and Lorwyn species
+
+Four playable Ravenloft species and six playable Lorwyn species have separate Overviews from their exact books. The follow-up verifies 24 remaining tracked trait-source entries from these two books, expanding 21 abbreviated catalog descriptions and retaining three resistance values. Original Ravenloft and other same-name printings stay separate. The Lorwyn Elf reference is not promoted. Boggart, Faerie and Kithkin still display abbreviated rules in Forge; their adaptations’ missing trait entries are not part of this count. No mechanics or runtime certification changes.
+
+## Original Eberron reference and dragonmark source review
+
+The original Rising from the Last War Warforged has a separate book-only Overview from the revised playable Warforged. Eleven existing dragonmark variant trait summaries were checked against their exact original variant sections. This does not certify the full expanded spell lists, runtime behavior, or the separately held Shadow and Warding variant sources. Playability is unchanged.

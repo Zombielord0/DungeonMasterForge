@@ -5519,6 +5519,46 @@ const { chromium } = require("playwright");
     assert.deepEqual(remainingWarcraftRules.tracks,[
       ["Draenei","necrotic","Healing Word","Prayer of Healing"],["Krokul","poison","Ray of Sickness","Hold Person"],
       ["Lightforged","radiant","Guiding Bolt","Aid"],["Man’ari","fire","Hellish Rebuke","Darkness"]]);
+    for (const [src, name, words, rule] of [
+      ["rthw","Dhampir",/Fangs can reveal/,/other than a Construct or Undead/],
+      ["rthw","Hexblood",/a window into a place/,/up to 25 words/],
+      ["rthw","Lupin",/a pounce can push/,/saving throws until your next turn starts/],
+      ["rthw","Reborn",/Traces of an earlier life/,/four hours/],
+      ["lfl","Boggart",/Mudbutton/,/Walking speed 30 ft/],
+      ["lfl","Faerie",/insectlike characteristics/,/Walking speed 30 ft/],
+      ["lfl","Flamekin",/Mount Tanufel/,/Damage resistances fire/i],
+      ["lfl","Kithkin",/Dundoolin draws scholars/,/Walking speed 30 ft/],
+      ["lfl","Lorwyn Changeling",/persona-focused changelings of Eberron/,/four-legged Beast shape/],
+      ["lfl","Rimekin",/an icy blade/,/cold instead of fire damage/]
+    ]) {
+      await page.evaluate(async ([src,name])=>{
+        const {rows}=await compendiumMatches({ed:"2024",type:"Species",query:name});
+        const r=rows.find(x=>x.name===name&&x.source===dmBook(src).name&&x.group!=="Book reference");
+        if (!r) throw new Error("Missing exact playable species "+src+":"+name);
+        r.open(null);
+      },[src,name]);
+      const origin=page.locator("#characterReference[open]");
+      assert.match(await origin.getByRole("tabpanel").textContent(),words);
+      const label=await origin.getByRole("tabpanel").getByRole("link").textContent();
+      assert.ok(label.startsWith(src==="rthw"?"Ravenloft: The Horrors Within":"Lorwyn: First Light"));
+      await origin.getByRole("tab",{name:"Progression",exact:true}).click();
+      assert.equal(await origin.locator(".progression-table tbody tr").count(),20);
+      assert.match(await origin.getByRole("tabpanel").textContent(),rule);
+      await origin.getByRole("button",{name:"Close",exact:true}).click();
+    }
+    assert.equal(await page.evaluate(()=>ravenloftLorwynBookOverview("2024","",{catalogEntry:{book:true,ed:"2024",src:"lfl",name:"Elf",id:"reference-lfl-species-elf"}})),null);
+    await page.evaluate(async()=>{
+      const {rows}=await compendiumMatches({ed:"2014",type:"Species",query:"Warforged"});
+      const row=rows.find(x=>x.name==="Warforged"&&x.source===dmBook("erlw").name&&x.group==="Book reference");
+      if (!row) throw new Error("Missing original Eberron Warforged reference");
+      row.open(null);
+    });
+    const originalWarforged=page.locator("#characterReference[open]");
+    assert.match(await originalWarforged.getByRole("tabpanel").textContent(),/a life apart from their creators/);
+    assert.equal(await originalWarforged.getByRole("tabpanel").getByRole("link").textContent(),"Eberron: Rising from the Last War, p. 35: Warforged");
+    await originalWarforged.getByRole("tab",{name:"Rules",exact:true}).click();
+    assert.match(await originalWarforged.getByRole("tabpanel").textContent(),/Integrated Protection/);
+    await originalWarforged.getByRole("button",{name:"Close",exact:true}).click();
     const efotaOverviewGuards=await page.evaluate(()=>[
       revisedEberronBookOverview("2014","",{catalogEntry:{ed:"2014",book:true,id:"reference-efota-warforged",name:"Warforged",src:"efota",page:46}}),
       revisedEberronBookOverview("2024","",{catalogEntry:{ed:"2024",id:"reference-efota-warforged",name:"Warforged",src:"efota",page:46}}),

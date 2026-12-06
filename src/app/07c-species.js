@@ -1000,10 +1000,14 @@ const RAVNICA_SPECIES_BOOK_OVERVIEWS = {
   "Simic Hybrid": [20, "Simic hybrids are the result of the Combine’s Guardian Project, which transfers animal traits into humanoid volunteers. A hybrid can remain with the laboratory that made them or strike out beyond the guild, carrying its work with them.", "An elf, human or vedalken can retain recognizable features after the change. Possible additions include crab claws, fins or tentacles, and the book does not give every hybrid the same set."],
   "Vedalken": [21, "The book describes vedalken who see imperfections as invitations to improve things. That outlook can find a home in government, laboratory research or invention, so it can lead an individual toward very different guilds.", "Vedalken are tall, slender and hairless. The chapter describes blue skin, blue or violet eyes, broad flat noses and no external ears; they can spend part of their time underwater."],
 };
+const ORIGINAL_EBERRON_SPECIES_OVERVIEWS = {
+  "Warforged": [35, "Eberron’s original Warforged were built to serve in the Last War. The book describes people reckoning with that origin in different ways: some seek a life apart from their creators, while others still feel the weight of having been made for someone else’s war.", "The original game entry describes a Medium humanoid with armor that integrates with their body. A Warforged can personalize the gear they incorporate; the rules do not require the same shape or material for every individual."],
+};
 const SPECIES_REFERENCE_OVERVIEW_SOURCES = {
   mpmm: ["Monsters of the Multiverse", "https://www.dndbeyond.com/sources/dnd/motm#FantasticalRaces", MPMM_SPECIES_BOOK_OVERVIEWS],
   vgm: ["Volo’s Guide to Monsters", "https://www.dndbeyond.com/sources/dnd/vgtm", VOLO_SPECIES_BOOK_OVERVIEWS],
-  ggr: ["Guildmasters’ Guide to Ravnica", "https://www.dndbeyond.com/sources/dnd/ggtr", RAVNICA_SPECIES_BOOK_OVERVIEWS]
+  ggr: ["Guildmasters’ Guide to Ravnica", "https://www.dndbeyond.com/sources/dnd/ggtr", RAVNICA_SPECIES_BOOK_OVERVIEWS],
+  erlw: ["Eberron: Rising from the Last War", "https://www.dndbeyond.com/sources/dnd/erftlw", ORIGINAL_EBERRON_SPECIES_OVERVIEWS]
 };
 function supplementalSpeciesBookOverview(ed, entry) {
   if (ed !== "2014" || entry.kind !== "Species" ||
@@ -1089,7 +1093,36 @@ function azerothSpeciesBookOverview(ed, option, species) {
     source: "https://www.dndbeyond.com/species",
     sourceLabel: "D&D: World of Warcraft Gameplay Expansion, p. " + page + ": " + name };
 }
+const RAVENLOFT_PRINTING_OVERVIEWS = {
+  "reference-rthw-species-dhampir": [28, "Dhampir", "The Horrors Within treats a dhampir as a person touched by undeath, whether born that way or transformed. Their connection shows in climbing, a resistance to necrotic harm and a bite that can restore or strengthen them.", "Fangs can reveal a dhampir’s nature. The book allows both Small and Medium characters and does not require one everyday appearance."],
+  "reference-rthw-species-hexblood": [29, "Hexblood", "This Ravenloft hexblood has fey magic and can invest an ordinary part of themself with a connection that works at a distance. A token can carry a brief message or give them a window into a place they cannot reach in person.", "The book uses a lock of hair or a nail as examples of how a hexblood might create a token. It does not prescribe one set of colors or features for every hexblood."],
+  "reference-rthw-species-lupin": [30, "Lupin", "Lupins in this printing draw on werewolf instincts: a howl can unsettle a group and a pounce can push a foe off balance. That combination fits an alert scout as readily as a character who stays close to a fight.", "A lupin can be Small or Medium. The rules describe slashing unarmed attacks and an eerie howl rather than giving every lupin the same fur or build."],
+  "reference-rthw-species-reborn": [31, "Reborn", "A reborn character has survived or returned from an event that would ordinarily end a life. Traces of an earlier life can surface as useful knowledge, while ordinary needs such as sleep no longer apply in the same way.", "The player entry gives both Small and Medium reborn. Their origin can differ by character, and the book does not specify one visible sign that every reborn shares."],
+};
+const LORWYN_PRINTING_OVERVIEWS = {
+  "reference-lfl-species-boggart": [null, "Boggart", "Boggarts use the goblin rules in this printing. The gazetteer gives examples of warren communities such as Mudbutton, where local traditions, visitors and distinctive alchemical crafts can all be part of a character’s story.", "The adapted player entry is Small. It leaves the details of a character’s appearance open instead of making other goblin printings’ coloring a requirement."],
+  "reference-lfl-species-faerie": [null, "Faerie", "Lorwyn’s faeries have their own intrigues and use illusion magic to pursue them. This printing adapts the Fairy rules and distinguishes Shadowmoor faeries from those of Lorwyn.", "The book describes insectlike characteristics and more elfin appearances in Lorwyn. Wings are part of how faeries move; they need not all take the same shape."],
+  "reference-lfl-species-flamekin": [null, "Flamekin", "Mount Tanufel is a home to many flamekin and their expressive communities. The book uses Fire Genasi rules for adventurers while placing these characters in the particular traditions of Lorwyn and Shadowmoor.", "Characters can be Small or Medium. This adaptation gives players room to choose the look of their flamekin rather than copying a separate Fire Genasi printing’s appearance."],
+  "reference-lfl-species-kithkin": [null, "Kithkin", "Clachans are central to many kithkin communities. Burrenton is known for inventive craft, while Dundoolin draws scholars and visitors. The character entry adapts Halfling rules rather than making the two peoples the same.", "Kithkin are Small, around two to three feet tall in this printing. The chapter leaves the details of individual appearance open."],
+  "reference-lfl-species-lorwyn-changeling": [null, "Lorwyn Changeling", "The Lorwyn changeling can move between a humanoid shape and a beastlike shape. Its rules emphasize imitation and surprising movement, distinct from the persona-focused changelings of Eberron.", "A changeling may have a two-legged or four-legged shape. The humanoid shape can wear gear made for a humanoid of that size, so appearance changes how the character fits their equipment."],
+  "reference-lfl-species-rimekin": [null, "Rimekin", "Rimekin turn the idea of living fire toward cold. The gazetteer describes a community on Mount Tanufel’s snowy peaks, and the character rules give this printing its own cold magic rather than treating it as a Fire Genasi variant.", "The species can be Small or Medium. Its magic can take the form of an icy blade, but the player description does not require one color or shape for the rimekin themself."],
+};
+function ravenloftLorwynBookOverview(ed, option, species) {
+  const e = species?.catalogEntry;
+  if (ed !== "2024" || e?.ed !== ed || e.book !== true || e.pend) return null;
+  const ravenloft = e.src === "rthw";
+  const table = ravenloft ? RAVENLOFT_PRINTING_OVERVIEWS : e.src === "lfl" ? LORWYN_PRINTING_OVERVIEWS : null;
+  if (!table || !Object.hasOwn(table,e.id) ||
+      (option && (!Object.hasOwn(species.subs || {}, option) || !(e.subs || []).some(lineage => lineage.n === option)))) return null;
+  const [page, name, intro, detail] = table[e.id];
+  if ((e.page ?? null) !== page || e.name !== name) return null;
+  return { intro, detailTitle:"Appearance", detail,
+    source:ravenloft ? "https://www.dndbeyond.com/sources/dnd/rthw" : "https://www.dndbeyond.com/sources/dnd/lfl",
+    sourceLabel:(ravenloft ? "Ravenloft: The Horrors Within, p. " + page : "Lorwyn: First Light") + ": " + name };
+}
 function playableSpeciesBookOverview(ed, name, option, species) {
+  const mists = ravenloftLorwynBookOverview(ed, option, species);
+  if (mists) return mists;
   const azeroth = azerothSpeciesBookOverview(ed, option, species);
   if (azeroth) return azeroth;
   const eberron = revisedEberronBookOverview(ed, option, species);

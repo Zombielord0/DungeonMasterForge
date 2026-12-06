@@ -2,6 +2,12 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-12-06-original-eberron-warforged-overview", date: "2026-12-06", title: "Find the original Eberron Warforged", go: "compendium", items: [
+    "The Rising from the Last War book reference has its own Overview, separate from the playable revised Warforged."
+  ] },
+  { id: "2026-12-06-ravenloft-lorwyn-species-overviews", date: "2026-12-06", title: "Read the revised Ravenloft and Lorwyn species", go: "compendium", items: [
+    "Ten species now have book-matched Overviews, including Lupin and Rimekin. Previously abbreviated rules show more of their timing, uses and choices."
+  ] },
   { id: "2026-12-06-azeroth-rules-clarifications", date: "2026-12-06", title: "Read more of the Azeroth species rules in the Forge", go: "compendium", items: [
     "Previously abbreviated traits now explain their timing, uses, and exceptions. Eredar lineages list their different resistances and spells."
   ] },
