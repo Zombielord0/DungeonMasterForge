@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-12-06-original-core-lineage-overviews", date: "2026-12-06", title: "See more about original Elf, Gnome and Halfling lineages", go: "compendium", items: [
+    "Change lineage in the original rules’ Progression dialog to read the matching Overview while keeping the full level-by-level table."
+  ] },
   { id: "2026-12-06-player-screen-picture-order", date: "2026-12-06", title: "Player Screen keeps the latest picture", go: "map", items: [
     "A map picture that takes longer to load can no longer cover a handout the TV already received."
   ] },

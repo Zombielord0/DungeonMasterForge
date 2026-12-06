@@ -5241,9 +5241,9 @@ const { chromium } = require("playwright");
       await dialog.getByRole("button",{name:"Close",exact:true}).click();
     }
     for(const [name,words,variant] of [
-      ["Dragonborn",/neither a tail nor wings/,"Red"],["Elf",/finely defined features/,"Wood Elf"],
-      ["Gnome",/carefully shaped beard/,"Forest Gnome"],["Half-Elf",/can also grow a beard/,"Standard Half-Elf"],
-      ["Half-Orc",/gray-toned skin/,""],["Halfling",/wavy brown or sandy hair/,"Stout Halfling"],
+      ["Dragonborn",/neither a tail nor wings/,"Red"],["Elf",/finely defined features/,""],
+      ["Gnome",/carefully shaped beard/,""],["Half-Elf",/can also grow a beard/,"Standard Half-Elf"],
+      ["Half-Orc",/gray-toned skin/,""],["Halfling",/wavy brown or sandy hair/,""],
       ["Human",/no single physical template/,"Variant Human"],["Tiefling",/pact that left the influence of Asmodeus/,""]
     ]){
       await page.evaluate(({name,variant})=>openProgression("2014","species",name,variant,null,{overviewFirst:true}),{name,variant});
@@ -5430,6 +5430,26 @@ const { chromium } = require("playwright");
     assert.match(drowRules,/if you or what you are trying to see are in direct sunlight/);
     assert.match(drowRules,/Charisma is the spellcasting ability/);
     await darkElf.getByRole("button",{name:"Close",exact:true}).click();
+    for (const [species, variant, words] of [
+      ["Elf","Drow",/The original Drow draws innate magic from the Underdark/],
+      ["Elf","High Elf",/sun elves often have bronze complexions/],
+      ["Elf","Wood Elf",/wood elf’s speed/],
+      ["Gnome","Forest Gnome",/keep woodland settlements hidden/],
+      ["Halfling","Lightfoot Halfling",/crowded place/],
+      ["Halfling","Stout Halfling",/possible dwarven connection/]
+    ]) {
+      await page.evaluate(([species, variant])=>openProgression("2014","species",species,variant,null,{overviewFirst:true}),[species,variant]);
+      const lineage=page.locator("#characterReference[open]");
+      assert.match(await lineage.getByRole("tabpanel").textContent(),words);
+      await lineage.getByRole("tab",{name:"Progression",exact:true}).click();
+      assert.equal(await lineage.locator(".progression-table tbody tr").count(),20);
+      await lineage.locator("[data-progression-compare]").selectOption("");
+      await lineage.getByRole("tab",{name:"Overview",exact:true}).click();
+      const parent=lineage.getByRole("tabpanel");
+      assert.doesNotMatch(await parent.textContent(),words);
+      assert.equal(await parent.getByRole("link").textContent(),"2014 Basic Rules: "+species);
+      await lineage.getByRole("button",{name:"Close",exact:true}).click();
+    }
     const voloAasimarGuards=await page.evaluate(()=>[
       playableSpeciesBookOverview("2024","Aasimar","",PC_RACES["2024"].Aasimar),
       playableSpeciesBookOverview("2014","Aasimar","",{src:"mpmm"}),

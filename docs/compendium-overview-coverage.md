@@ -93,3 +93,7 @@ The six existing book-only Ravnica species entries have separate original Overvi
 ## Playable Volo Aasimar lineages
 
 Volo’s playable Aasimar group (p. 104) and its Protector, Scourge and Fallen lineages (p. 105) have distinct Overviews. The existing 20-level Progression remains separate and refreshes the Overview when comparing lineages. The Multiverse reference and revised Player’s Handbook Aasimar keep their own versions. No rules, alignment requirements or playability changes.
+
+## Original core lineage Overviews
+
+The legacy rules dialog now shows six distinct lineage Overviews when comparing Drow, High Elf, Wood Elf, Forest Gnome, Lightfoot Halfling and Stout Halfling. The exact Player’s Handbook and errata or legacy Basic Rules identify each printing. Tabs refresh to match the selected lineage or base species. These are comparison choices, not additional catalog rows, and no revised or supplemental printing inherits this text.

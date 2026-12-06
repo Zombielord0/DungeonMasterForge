@@ -712,7 +712,7 @@ function openProgression(ed, kind, name, option, trigger, { setLineage, requireL
       const about = $('[data-book-overview] [role="tab"]', dialog);
       const selectedOverview = speciesOverview(selected);
       about.hidden = !selectedOverview;
-      if (selectedOverview && playableOverview(selected)) {
+      if (selectedOverview) {
         document.getElementById(about.getAttribute("aria-controls")).innerHTML = bookOverviewBody(selectedOverview);
       }
       if (about.hidden && about.getAttribute("aria-selected") === "true") selectBookOverviewTab(about.nextElementSibling);

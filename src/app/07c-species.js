@@ -1063,6 +1063,26 @@ function revisedAasimarBookOverview() {
   };
 }
 
+const LEGACY_CORE_LINEAGE_BOOK_OVERVIEWS = {
+  "Elf|Drow": ["DarkElfDrow", "Player’s Handbook (2014), p. 24: Drow",
+    "The original Drow draws innate magic from the Underdark, conjuring both light and darkness. The updated book text treats the influence of Lolth’s cult as a feature of particular cities and settings, not the destiny of every drow.",
+    "The revised text of the 2014 book describes white hair and a range of gray skin tones. This description belongs to the original Drow lineage, not to every elf."],
+  "Elf|High Elf": ["HighElf", "2014 Basic Rules: High Elf",
+    "The legacy high elf learns a small piece of wizard magic alongside traditional elven weapon training. The book describes different high-elf peoples, from the communities behind the sun and moon elf traditions to their counterparts in other worlds.",
+    "The Forgotten Realms examples differ: sun elves often have bronze complexions, while moon elves are commonly pale, sometimes with a blue cast. Hair and eye colors vary with the example; these are not requirements."],
+  "Elf|Wood Elf": ["WoodElf", "2014 Basic Rules: Wood Elf",
+    "The legacy wood elf’s speed and ability to move unseen reflect life in forests. The book gives examples of wood elf peoples from different worlds rather than treating them as one society.",
+    "The chapter describes complexions that can look coppery, sometimes with hints of green. Brown or black hair and green, brown or hazel eyes are among the examples."],
+  "Gnome|Forest Gnome": [null, "Player’s Handbook (2014), p. 37: Forest Gnome",
+    "Forest gnomes in this printing use illusion and quick thinking to keep woodland settlements hidden. They can communicate simple ideas to small animals, and the book describes communities that learn about approaching trouble from those neighbors.",
+    "The forest gnome section does not prescribe distinctive coloring or a required look. Its description emphasizes a knack for concealment rather than one way a forest gnome must appear."],
+  "Halfling|Lightfoot Halfling": ["Lightfoot", "2014 Basic Rules: Lightfoot Halfling",
+    "In the legacy chapter, many lightfoots travel and make homes among other peoples. Their ability to hide behind a larger creature reflects a talent for slipping out of sight, even in a crowded place.",
+    "Lightfoots share the Small stature described in the legacy halfling entry. The lightfoot section does not require a different appearance or one characteristic skin or hair color."],
+  "Halfling|Stout Halfling": ["Stout", "2014 Basic Rules: Stout Halfling",
+    "The legacy chapter describes stouts as particularly hardy, with protections against poison. It gives the stronghearts of the Forgotten Realms as an example and presents a possible dwarven connection as a story rather than a certainty.",
+    "Stouts are Small halflings in this printing. The stout section stresses their resilience instead of giving a separate required physical look."],
+};
 function coreSpeciesBookOverview(ed, name, selected, species) {
   if (!species || species.hb || species.src) return null;
   const variant = selected || "";
@@ -1088,7 +1108,16 @@ function coreSpeciesBookOverview(ed, name, selected, species) {
     "Half-Elf": ["Standard Half-Elf"]
   };
   const variants = revised ? lineages : legacyLineages;
-  if (variant && (!variants[name]?.includes(variant) || species.subs?.[variant]?.src)) return null;
+  if (variant && (!variants[name]?.includes(variant) || species.subs?.[variant]?.src || species.subs?.[variant]?.hb)) return null;
+  const line = ed === "2014" && species === PC_RACES["2014"][name] &&
+    Object.hasOwn(species.subs || {}, variant) && LEGACY_CORE_LINEAGE_BOOK_OVERVIEWS[name + "|" + variant];
+  if (line) {
+    const [anchor, sourceLabel, intro, detail] = line;
+    const source = variant === "Drow" ? "https://www.dndbeyond.com/sources/dnd/sae/players-handbook-2014"
+      : anchor ? "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/races#" + anchor
+      : "https://www.dndbeyond.com/sources/dnd/phb-2014";
+    return { intro, detailTitle: "Appearance", detail, source, sourceLabel };
+  }
   const [intro, detail] = entries[name];
   return {
     intro, detailTitle: "Appearance", detail,
