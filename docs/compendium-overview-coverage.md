@@ -56,6 +56,14 @@ Six additional items in the [2024 Basic Rules Equipment chapter](https://www.dnd
 
 The editions of Wolf, Brown Bear and Owl in the public Basic Rules now have six distinct Overview records alongside the two Cat records. The stat blocks and creature behavior are unchanged. Appendices or supplements with the same-name monster keep separate printings, and the deferred monster references are unaffected.
 
+## Giant Eagle, Giant Wolf Spider, and Riding Horse in both editions
+
+Six original Overviews match the public [2014 entries for Giant Eagle and Giant Wolf Spider](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/monster-stat-blocks-g) and [Riding Horse](https://www.dndbeyond.com/monsters/16997-riding-horse), and the [2024 creature stat blocks](https://www.dndbeyond.com/sources/dnd/br-2024/creature-stat-blocks). Giant Eagle is explicitly a Beast in the legacy edition and a Celestial in the revised one; the revised Giant Wolf Spider does not inherit legacy web sense or paralysis. Existing stat blocks, encounters, homebrew and source-coded printings are unchanged.
+
+## Raven and Spider in both editions
+
+Four original, source-linked Overviews are separate from their stat blocks. Corrected the revised SRD base Raven and Spider size from Small to Tiny, matching the publisher's exact [SRD 5.2.1 Raven, p. 359](https://media.dndbeyond.com/compendium-images/srd/5.2/SRD_CC_v5.2.1.pdf#page=359) and [Spider, p. 361](https://media.dndbeyond.com/compendium-images/srd/5.2/SRD_CC_v5.2.1.pdf#page=361). The legacy entries were already Tiny and are unchanged. No other catalog fields or rows were adjusted.
+
 ## Revised rules glossary batch
 
 Nine public [2024 Rules Glossary](https://www.dndbeyond.com/sources/dnd/br-2024/rules-glossary) topics add plain-language usage context next to the existing rules: Disadvantage, Concentration, Cover, Difficult Terrain, Temporary Hit Points, Prone, Grappled, Help and Dodge. Each uses its exact SRD 5.2 reference ID and cannot attach to a same-name house rule by title alone. Advantage was covered previously.

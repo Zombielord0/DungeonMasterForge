@@ -580,7 +580,7 @@ function catBookOverview(ed) {
     sourceLabel: revised ? "Revised Cat stat block" : "2014 Basic Rules: Cat",
   };
 }
-const CORE_BEAST_BOOK_OVERVIEWS = {
+const CORE_MONSTER_BOOK_OVERVIEWS = {
   "Wolf": {
     "2014": {
       intro: "A legacy wolf is a quick, alert beast with acute hearing and smell. It hunts more effectively beside its pack, and a creature it bites must resist being knocked to the ground.",
@@ -623,13 +623,85 @@ const CORE_BEAST_BOOK_OVERVIEWS = {
       source: "https://www.dndbeyond.com/monsters/4775831-owl", sourceLabel: "2024 Basic Rules: Owl"
     },
   },
+  "Giant Eagle": {
+    "2014": {
+      intro: "The legacy giant eagle is a large, keen-eyed bird that can speak its own language. It understands Common and Auran without speaking them, and strikes with both beak and talons when it fights.",
+      detailTitle: "Appearance and role",
+      detail: "This printing treats the giant eagle as a Beast. It can be a watcher or a potential ally rather than just another animal encounter; the book does not assign it a particular plumage.",
+      source: "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/monster-stat-blocks-g#GiantEagle", sourceLabel: "2014 Basic Rules: Giant Eagle"
+    },
+    "2024": {
+      creatureType: "celestial",
+      intro: "The revised giant eagle is a Celestial, not a Beast. It speaks Celestial and understands Common and the Auran dialect of Primordial. Its two rending strikes mix slashing damage with a burst of radiant power.",
+      detailTitle: "Appearance and role",
+      detail: "This is still a Large eagle and a swift flier, but its resilience to radiant and necrotic damage sets it apart from an ordinary animal. The stat block does not specify its feather colors.",
+      source: "https://www.dndbeyond.com/monsters/5195017-giant-eagle", sourceLabel: "2024 Basic Rules: Giant Eagle"
+    },
+  },
+  "Giant Wolf Spider": {
+    "2014": {
+      intro: "The legacy giant wolf spider is a stealthy, Medium beast that can climb overhead and pinpoint creatures touching the same web. Its venom can leave a victim alive but paralyzed if the poison is what drops them.",
+      detailTitle: "Appearance and role",
+      detail: "It can sense nearby activity without relying on sight and see farther into the dark. In a webbed passage, the web can warn the spider even when an intruder is out of view.",
+      source: "https://www.dndbeyond.com/monsters/16900-giant-wolf-spider", sourceLabel: "2014 Basic Rules: Giant Wolf Spider"
+    },
+    "2024": {
+      intro: "The revised giant wolf spider is a Medium beast that scuttles up walls and across ceilings. It is a stealthy ambusher with short-range blindsight and longer-range darkvision; its bite deals poison damage on a hit.",
+      detailTitle: "Appearance and role",
+      detail: "Use its climbing to place it above a passage or out of a torch's circle of light. This printing does not include the legacy web-sensing trait or the legacy bite's special paralysis effect.",
+      source: "https://www.dndbeyond.com/monsters/5195033-giant-wolf-spider", sourceLabel: "2024 Basic Rules: Giant Wolf Spider"
+    },
+  },
+  "Riding Horse": {
+    "2014": {
+      intro: "A legacy riding horse is a Large beast suited to carrying riders over land. It moves much faster than a traveler on foot and fights with its hooves rather than a special charge or trampling ability.",
+      detailTitle: "Appearance and role",
+      detail: "Use this entry for the mount, not its rider. It describes the horse's size and stride but doesn't identify a breed, coat color, or tack.",
+      source: "https://www.dndbeyond.com/monsters/16997-riding-horse", sourceLabel: "2014 Basic Rules: Riding Horse"
+    },
+    "2024": {
+      intro: "A revised riding horse is a Large, fast land mount. Its single hoof attack uses a different damage die from the legacy entry, and it does not gain the revised Warhorse's charge.",
+      detailTitle: "Appearance and role",
+      detail: "This is the entry for a traveling mount, not a Warhorse. It specifies the horse's size, but a rider, saddle, and particular markings are not built into the creature.",
+      source: "https://www.dndbeyond.com/monsters/4775839-riding-horse", sourceLabel: "2024 Basic Rules: Riding Horse"
+    },
+  },
+  "Raven": {
+    "2014": {
+      intro: "A legacy raven is a Tiny bird that covers ground much faster in the air. After hearing a simple noise it can repeat it, making a whisper or an animal call a plausible distraction; a listener can recognize the imitation.",
+      detailTitle: "Appearance and role",
+      detail: "The entry describes a small-bodied flier that pecks at close range. It does not give this individual raven a plumage pattern or the ability to hold a conversation.",
+      source: "https://www.dndbeyond.com/monsters/16992-raven", sourceLabel: "2014 Basic Rules: Raven"
+    },
+    "2024": {
+      intro: "A revised raven is a Tiny, observant flier. It can repeat simple sounds it has already heard, but hearing a familiar noise does not guarantee the original speaker is nearby.",
+      detailTitle: "Appearance and role",
+      detail: "The raven attacks with its beak and has no listed language. Use its mimicry for brief sounds rather than fluent speech.",
+      source: "https://www.dndbeyond.com/monsters/4775837-raven", sourceLabel: "2024 Basic Rules: Raven"
+    },
+  },
+  "Spider": {
+    "2014": {
+      intro: "A legacy spider is a Tiny beast that climbs across walls and ceilings, sees in darkness, and can locate creatures touching the same web. Its bite can add poison damage if the target fails a saving throw.",
+      detailTitle: "Appearance and role",
+      detail: "This is the little spider, not a giant spider or a swarm. The stat block specifies its size but no species, body color, or markings.",
+      source: "https://www.dndbeyond.com/monsters/17018-spider", sourceLabel: "2014 Basic Rules: Spider"
+    },
+    "2024": {
+      intro: "A revised spider is a Tiny beast that moves along ceilings and through webs. Its web trait also lets it locate other creatures touching the same web, and its bite carries poison on a hit.",
+      detailTitle: "Appearance and role",
+      detail: "Darkvision lets it navigate in unlit spots. The separate Giant Spider and Swarm of Spiders entries are different creatures with different stat blocks.",
+      source: "https://www.dndbeyond.com/monsters/4775844-spider", sourceLabel: "2024 Basic Rules: Spider"
+    },
+  },
 };
 function bsReadingHTML(m, ed) {
   const rules = bsSbHTML(m, ed) + bookLine(m);
-  if (!["2014", "2024"].includes(ed) || m.src || m.type !== "beast"
+  if (!["2014", "2024"].includes(ed) || m.src
       || !new RegExp("^" + ed + "-[0-9]+$").test(m.id || "") || monsterReferenceOnly(m)) return rules;
   const overview = m.n === "Cat" ? catBookOverview(ed)
-    : Object.hasOwn(CORE_BEAST_BOOK_OVERVIEWS, m.n) ? CORE_BEAST_BOOK_OVERVIEWS[m.n][ed] : null;
+    : Object.hasOwn(CORE_MONSTER_BOOK_OVERVIEWS, m.n) ? CORE_MONSTER_BOOK_OVERVIEWS[m.n][ed] : null;
+  if (!overview || m.type !== (overview.creatureType || "beast")) return rules;
   return bookOverviewTabs(overview, rules, { first: true, rulesLabel: "Stat block" });
 }
 function bsSbHTML(m, ed) {

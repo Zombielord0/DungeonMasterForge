@@ -2603,6 +2603,34 @@ const { chromium } = require("playwright");
     assert.equal(training.heavyReasons[1],null);
     assert.deepEqual([training.luck,training.legacyLuck,training.declined,training.savage],[9,5,1,7]);
     console.log("PASS Shifter and Gnome devices, Gith training and psionics, species saves, size and weapon rules");
+    // Dwarven Resilience through the exact Standard-sheet damage entry point.
+    const dwarfPoisonRuntime = await page.evaluate(() => {
+      const before = PCS.roster;
+      try {
+        return ["2014", "2024"].map(ed => {
+          const make = race => pcEnsure(generateCharacter({
+            seed: "DWARVEN-RESILIENCE-DAMAGE", ed, race,
+            sub: ed === "2014" && race === "Dwarf" ? "Hill Dwarf" : "none",
+            cls: "Fighter", level: 5, bg: "Sage", subclass: "none",
+          }));
+          const fresh = make("Dwarf"), human = make("Human");
+          const dwarf = pcEnsure(JSON.parse(JSON.stringify(fresh)));
+          PCS.roster = [...before, dwarf, human];
+          const apply = (c, options) => {
+            c.hpCur = c.hp; c.hpTemp = 0;
+            const text = actApply("pc:" + c.id, 9, "damage", options);
+            return [c.hp - c.hpCur, text];
+          };
+          return { ed, poison: apply(dwarf, { damageType: "poison" }), cold: apply(dwarf, { damageType: "cold" }),
+            final: apply(dwarf, {}), humanPoison: apply(human, { damageType: "poison" }) };
+        });
+      } finally { PCS.roster = before; pcPersist(); }
+    });
+    for (const sample of dwarfPoisonRuntime) {
+      assert.deepEqual([sample.poison[0], sample.cold[0], sample.final[0], sample.humanPoison[0]], [4, 9, 9, 9], sample.ed);
+      assert.match(sample.poison[1], /takes 4 damage poison after recorded defenses/);
+    }
+    console.log("PASS: Dwarven Resilience halves applied poison damage in both editions without modifying cold or final damage");
     // Core species regression: conditional saves, spell gates and source ownership.
     const coreSpecies=await page.evaluate(()=>{
       const build=(ed,race,sub,level=5,cls="Fighter")=>pcEnsure(generateCharacter({
@@ -5173,7 +5201,12 @@ const { chromium } = require("playwright");
       for(const [name,words,action] of [
         ["Wolf",ed==="2014"?/acute hearing and smell/:/can follow prey in darkness/,/Bite/],
         ["Brown Bear",ed==="2014"?/keen sense of smell/:/claw can knock a Large/,/Claw/],
-        ["Owl",ed==="2014"?/keen hearing and sight/:/long-range darkvision/,/Talons/]
+        ["Owl",ed==="2014"?/keen hearing and sight/:/long-range darkvision/,/Talons/],
+        ["Giant Eagle",ed==="2014"?/speak its own language/:/is a Celestial, not a Beast/,ed==="2014"?/Keen Sight/:/Rend/],
+        ["Giant Wolf Spider",ed==="2014"?/pinpoint creatures touching the same web/:/bite deals poison damage on a hit/,ed==="2014"?/Web Sense/:/Spider Climb/],
+        ["Riding Horse",ed==="2014"?/carrying riders over land/:/fast land mount/,/Hooves/],
+        ["Raven",ed==="2014"?/simple noise it can repeat/:/repeat simple sounds/,/Mimicry/],
+        ["Spider",ed==="2014"?/target fails a saving throw/:/poison on a hit/,ed==="2014"?/Web Sense/:/Web Walker/]
       ]){
         const found=await page.evaluate(async ({ed,name})=>{
           const {rows}=await compendiumMatches({ed,type:"Monster",query:name});
@@ -5187,6 +5220,7 @@ const { chromium } = require("playwright");
         assert.equal(await dialog.getByRole("tabpanel").getByRole("link").textContent(),ed+" Basic Rules: "+name);
         await dialog.getByRole("tab",{name:"Stat block",exact:true}).click();
         assert.match(await dialog.getByRole("tabpanel").textContent(),action);
+        if(name==="Raven"||name==="Spider") assert.match(await dialog.locator(".sb-sub").textContent(),/^Tiny beast/);
         await dialog.getByRole("button",{name:"Close",exact:true}).click();
       }
     }
@@ -5198,9 +5232,13 @@ const { chromium } = require("playwright");
       const actionButtonDefault=dialog.querySelector('[aria-selected="true"]').textContent;
       const comparison=dialog.querySelector("[data-progression-compare]").value;
       dialog.close();
-      return [actionButtonDefault,comparison,bsReadingHTML({...cat,id:"custom-0"},"2024").includes("data-book-overview")];
+      const eagle=BS.data["2024"].find(x=>x.n==="Giant Eagle"&&!x.src);
+      return [actionButtonDefault,comparison,
+        bsReadingHTML({...cat,id:"custom-0"},"2024").includes("data-book-overview"),
+        bsReadingHTML({...eagle,src:"xmm"},"2024").includes("data-book-overview"),
+        bsReadingHTML({...eagle,type:"beast"},"2024").includes("data-book-overview")];
     });
-    assert.deepEqual(bookTabsScope,["Progression","Evoker",false]);
+    assert.deepEqual(bookTabsScope,["Progression","Evoker",false,false,false]);
     const oldOverviewViewport=page.viewportSize();
     try{
       await page.setViewportSize({width:390,height:844});

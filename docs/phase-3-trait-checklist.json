@@ -26,7 +26,7 @@
           "sourceReview": "official_rule_checked",
           "runtimeReview": "partial_browser_coverage",
           "sourceLocation": "D&D Beyond Basic Rules (2014), Dwarf Traits",
-          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies asserts poison resistance and edition-specific contextual save sources; does not test actual damage application."
+          "evidence": "Earlier source and contextual-save evidence: GitHub Actions 46232178721, 87727ee. Dwarven Resilience runtime test in test/e2e/character-reference.cjs covers JSON-round-tripped Standard-sheet dwarves, 9 typed poison becoming 4 HP loss, unaffected Cold/final damage, and human control of 9 poison in both editions. Gestalt or other damage paths remain separate; no broader runtime certification."
         },
         {
           "name": "Stonecunning",
@@ -1987,7 +1987,7 @@
           "sourceReview": "official_rule_checked",
           "runtimeReview": "partial_browser_coverage",
           "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins, Dwarf Traits",
-          "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies asserts poison resistance and edition-specific contextual save sources; does not test actual damage application."
+          "evidence": "Earlier source and contextual-save evidence: GitHub Actions 46232178721, 87727ee. Dwarven Resilience runtime test in test/e2e/character-reference.cjs covers JSON-round-tripped Standard-sheet dwarves, 9 typed poison becoming 4 HP loss, unaffected Cold/final damage, and human control of 9 poison in both editions. Gestalt or other damage paths remain separate; no broader runtime certification."
         },
         {
           "name": "Dwarven Toughness",
