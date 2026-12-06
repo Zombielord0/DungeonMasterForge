@@ -978,15 +978,25 @@ const MPMM_SPECIES_BOOK_OVERVIEWS = {
   "Triton": [35,"Many tritons left the Elemental Plane of Water to confront hostile elementals. They spread across the oceans, protecting people above from dangers in the deep and eventually extending that guardianship to the sea’s surface.","Webbing on the hands and feet and fins along the calves suit them to the water. Blue and green shades are common in this printing."],
   "Yuan-Ti": [36,"The yuan-ti began as humans who used ancient rites to take on aspects of snakes. The chapter distinguishes playable serpent folk from the monsters also created by those rites and leaves a character’s moral choices to the individual.","Their human and serpentine features can combine in different ways. Examples include snake-like eyes, a forked tongue or a nose shaped more like a snake’s."],
 };
+const VOLO_SPECIES_BOOK_OVERVIEWS = {
+  "Firbolg": [107, "Volo describes remote firbolg strongholds as guardians of their forests. Druidic magic is prominent in those communities, where tending the land and taking only what can be spared matter more than accumulating wealth.", "This printing describes firbolgs as tall and heavy, often standing seven to eight feet. They can use magic to appear shorter when they do not want to draw notice."],
+  "Goliath": [109, "In Volo’s account, goliath communities move between high mountain peaks. They compare accomplishments as a way to recognize skill, with fairness as important to competition as winning.", "The book likens their powerful bodies to rock carved from a mountainside. It puts their usual height at seven to eight feet and describes a stout frame suited to the rigors of the peaks."],
+  "Kenku": [111, "Volo’s kenku stories make the lost freedom of flight a recurring theme. The chapter also describes how echoes, overheard voices and familiar sounds can carry meaning in their conversations.", "Kenku are feathered people with birdlike features, typically about five feet tall and quite light for their size. This printing does not assign one required feather color."],
+  "Lizardfolk": [113, "Volo’s account focuses on lizardfolk communities in swamps and their practical skills for surviving there. Swimming, tracking and making useful gear from materials close at hand are part of that picture.", "Volo describes them as often bulkier and taller than humans. Tough scales and colorful frills are visible features of the chapter’s lizardfolk."],
+  "Tabaxi": [115, "In Volo’s account, curious tabaxi travelers are drawn to the stories, people and objects they meet on the road. Some travel as performers or tinkers, and the Forgotten Realms sidebar names Maztica as a homeland.", "The book describes catlike people who tend to be taller and more slender than humans. It emphasizes feline senses and agility rather than one required coat or set of markings."],
+  "Triton": [117, "Volo traces triton settlements to a hunt for hostile creatures from the Plane of Water. Those early expeditions became lasting communities on the sea floor, many of them so remote that surface travelers rarely encounter them.", "The book describes tritons as averaging about five feet in height. They are amphibious and strong swimmers, and their lives can take them from the deep sea to the surface."]
+};
 function supplementalSpeciesBookOverview(ed, entry) {
-  if (ed !== "2014" || entry.kind !== "Species" || entry.src !== "mpmm" ||
-      !Object.hasOwn(MPMM_SPECIES_BOOK_OVERVIEWS, entry.name)) return null;
-  const [page, intro, detail] = MPMM_SPECIES_BOOK_OVERVIEWS[entry.name];
+  if (ed !== "2014" || entry.kind !== "Species") return null;
+  const multiverse = entry.src === "mpmm";
+  const records = multiverse ? MPMM_SPECIES_BOOK_OVERVIEWS : entry.src === "vgm" ? VOLO_SPECIES_BOOK_OVERVIEWS : null;
+  if (!records || !Object.hasOwn(records, entry.name)) return null;
+  const [page, intro, detail] = records[entry.name];
   if (entry.page !== page) return null;
   return {
     intro, detailTitle: "Appearance", detail,
-    source: "https://www.dndbeyond.com/sources/dnd/motm#FantasticalRaces",
-    sourceLabel: "Monsters of the Multiverse, p. " + page + ": " + entry.name
+    source: multiverse ? "https://www.dndbeyond.com/sources/dnd/motm#FantasticalRaces" : "https://www.dndbeyond.com/sources/dnd/vgtm",
+    sourceLabel: (multiverse ? "Monsters of the Multiverse" : "Volo’s Guide to Monsters") + ", p. " + page + ": " + entry.name
   };
 }
 // The general book-reference row is suppressed in favor of the playable group.

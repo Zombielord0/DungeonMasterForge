@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-12-06-volo-species-overviews", date: "2026-12-06", title: "Read the original Volo species Overviews", go: "compendium", items: [
+    "Six reference-only species, including Tabaxi, Firbolg, and Triton, now have their own Volo’s Guide Overview. The Monsters of the Multiverse printings are still listed separately."
+  ] },
   { id: "2026-12-06-genasi-overviews", date: "2026-12-06", title: "Explore all four Genasi lineages", go: "compendium", items: [
     "Read separate Overviews for Air, Earth, Fire and Water Genasi from Monsters of the Multiverse. Switch lineages in Progression to see the matching Overview without changing an existing character."
   ] },

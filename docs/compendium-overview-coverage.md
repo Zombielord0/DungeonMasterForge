@@ -73,3 +73,7 @@ The 17 remaining exact reference-only entries in the book’s Fantastical Races 
 ## Playable Genasi from Monsters of the Multiverse
 
 The existing playable Genasi group and four elemental lineages have exact-source Overviews (general and Air on p. 16; Earth, Fire and Water on p. 17). Changing lineage in Progression refreshes the optional Overview but does not change the rules or a saved character. The earlier Elemental Evil printings and homebrew stay separate.
+
+## Volo’s Guide to Monsters
+
+Six original Volo book references receive source-specific Overviews: Firbolg (p. 107), Goliath (p. 109), Kenku (p. 111), Lizardfolk (p. 113), Tabaxi (p. 115) and Triton (p. 117). The owned book text and the publisher’s updated errata were checked; no removed alignment assignments or other printings’ appearance were added. The same-named Multiverse and core rows retain their own descriptions and the Volo entries remain book references.

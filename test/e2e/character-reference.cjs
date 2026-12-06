@@ -5335,6 +5335,24 @@ const { chromium } = require("playwright");
       multiverseGenasiBookOverview("2014","Genasi","Air Genasi",{src:"mpmm",subs:{"Air Genasi":{src:"eepc"}}})
     ]);
     assert.deepEqual(genasiPrintingGuards,Array(4).fill(null));
+    for (const [name, pageNumber, words] of [
+      ["Firbolg",107,/firbolg strongholds/],["Goliath",109,/rock carved from a mountainside/],
+      ["Kenku",111,/lost freedom of flight/],["Lizardfolk",113,/colorful frills/],
+      ["Tabaxi",115,/Maztica/],["Triton",117,/averaging about five feet in height/]
+    ]) {
+      await page.evaluate(async name=>{
+        const {rows}=await compendiumMatches({ed:"2014",type:"Species",query:name});
+        const row=rows.find(r=>r.name===name&&r.source===dmBook("vgm").name&&r.group==="Book reference");
+        if (!row) throw new Error("Missing exact Volo book reference "+name);
+        row.open(null);
+      },name);
+      const volo=page.locator("#characterReference[open]");
+      assert.match(await volo.getByRole("tabpanel").textContent(),words);
+      assert.equal(await volo.getByRole("tabpanel").getByRole("link").textContent(),"Volo’s Guide to Monsters, p. "+pageNumber+": "+name);
+      await volo.getByRole("tab",{name:"Rules",exact:true}).click();
+      assert.match(await volo.getByRole("tabpanel").textContent(),/Reference only/i);
+      await volo.getByRole("button",{name:"Close",exact:true}).click();
+    }
     const multiverseIdentityGuards=await page.evaluate(()=>[
       supplementalSpeciesBookOverview("2024",{name:"Fairy",kind:"Species",src:"mpmm",page:14}),
       supplementalSpeciesBookOverview("2014",{name:"Fairy",kind:"Species",src:"wbw",page:14}),

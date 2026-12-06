@@ -219,14 +219,16 @@
         {
           "name": "Elf Weapon Training",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), High Elf",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks all four legacy proficiencies for the selected lineage; attack calculation needs separate evidence."
         },
         {
           "name": "High Elf Cantrip",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), High Elf",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46289693865 (4eb2c16), character-reference.cjs: expandedGrants confirms selected Mage Hand appears as a species grant. Invalid-choice handling and cast workflow remain open."
         },
@@ -249,14 +251,16 @@
         {
           "name": "Elf Weapon Training",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Wood Elf",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks all four legacy proficiencies for the selected lineage; attack calculation needs separate evidence."
         },
         {
           "name": "Fleet of Foot",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Wood Elf",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks Wood Elf base speed 35 feet."
         },
@@ -613,14 +617,16 @@
         {
           "name": "Variant: Bonus Skill",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Variant Human Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46299413691 (81bca3b); coreCloseoutAudit verifies source-owned Variant Human bonus skill reassignment."
         },
         {
           "name": "Variant: Feat",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Variant Human Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: humanAndMarks checks starting feat restrictions, Tough HP, level rebuild/source label and legacy Alert initiative; repeatable choices and import reconciliation open."
         },
@@ -642,7 +648,8 @@
         {
           "name": "Draconic Ancestry",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Dragonborn Traits and Draconic Ancestry table",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit verifies all ten ancestry identities and resistance membership in both editions; actual damage application and selection/import review remain."
         },
@@ -656,7 +663,8 @@
         {
           "name": "Damage Resistance",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Dragonborn Traits and Draconic Ancestry table",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit verifies all ten ancestry identities and resistance membership in both editions; actual damage application and selection/import review remain."
         }
@@ -921,14 +929,16 @@
         {
           "name": "Fey Ancestry",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Half-Elf Traits",
           "runtimeReview": "partial_browser_coverage",
-          "evidence": "GitHub Actions 46299413691 (81bca3b); coreCloseoutAudit checks charm-specific save source and no generic advantage; sleep mechanics remain manual."
+          "evidence": "GitHub Actions 46299413691 (81bca3b); coreCloseoutAudit checks charm-specific save source and no generic advantage; sleep mechanics remain manual. Later exact preview 2f789eb, GitHub Actions 47611615112, retains checks for core magical sleep protection and nonmagical controls; full certification remains pending."
         },
         {
           "name": "Skill Versatility",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Half-Elf Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46299413691 (81bca3b); coreCloseoutAudit verifies two owned skills, reassignment, duplicate rejection, expertise protection, reload and level progression, no inferred imported ownership."
         }
