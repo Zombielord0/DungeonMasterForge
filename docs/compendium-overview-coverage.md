@@ -134,3 +134,7 @@ All eight playable Azeroth class entries have a separate source-linked Overview,
 ## Tome of Heroes tracked species rules
 
 The final 73 tracked species trait and lineage summaries were compared with their exact sections in chapter 1 of the published 2022 Tome of Heroes. This completes **source review for the fixed 404-row inventory**, not per-trait implementation or runtime certification. Forge preserves the revised ability-score rules; the corrected Wisdom and Charisma bonuses apply to new legacy Darakhul builds with Dwarf or Tiefling Heritage. No saved characters are rewritten. Eleven existing playable Tome of Heroes species now have book-linked Overviews in both edition views (22 rendered rows). Shade has its own Overview but no tracked trait rows in this inventory. This adds original summaries, not newly transcribed book text or options. Other omissions, such as fields outside the tracker, are not part of the 404-row source count.
+
+## Revised support and control spell Overviews
+
+Aid, Bane, Bless, Command, Guidance, Guiding Bolt, Hold Person and Lesser Restoration now have reading panes tied to their exact [2024 Basic Rules spell descriptions](https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions). They explain what to plan around at the table, including revised Guidance's chosen skill and Lesser Restoration's bonus action. Existing Rules, editions, casting, preparation and spell lists are unchanged. Same-name legacy and supplemental printings do not inherit these descriptions.

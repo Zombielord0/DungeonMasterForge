@@ -489,6 +489,54 @@ const REVISED_CORE_BOOK_OVERVIEWS = {
     detail: "The barrier itself is imperceptible. It is not described as a visible shield carried on the arm.",
     source: "https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions#Shield", sourceLabel: "2024 Basic Rules: Shield"
   },
+  "Spell|Aid": {
+    intro: "Aid bolsters a small group for much of an adventuring day. It raises both the targets’ current Hit Points and the most Hit Points they can have, rather than placing a temporary buffer over their ordinary health.",
+    detailTitle: "At the table",
+    detail: "Cast it ahead of a difficult stretch or when several allies need help at once. Because it does not occupy Concentration, the caster can still maintain a different spell.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions#Aid", sourceLabel: "2024 Basic Rules: Aid"
+  },
+  "Spell|Bane": {
+    intro: "Bane makes it harder for selected foes to land attacks or resist other effects. A foe only suffers the penalty if it fails the initial Charisma save.",
+    detailTitle: "At the table",
+    detail: "Coordinate with allies who force important saves. Bane taxes attack rolls and saves, not ability checks, and Concentration keeps it in effect.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions#Bane", sourceLabel: "2024 Basic Rules: Bane"
+  },
+  "Spell|Bless": {
+    intro: "Bless helps several creatures make crucial attacks and saving throws. The spell calls for a holy symbol and can support the group throughout a short fight while the caster maintains Concentration.",
+    detailTitle: "At the table",
+    detail: "The benefit applies to each eligible roll during the spell, not just the first. It does not improve ability checks. A higher slot lets the caster reach more creatures.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions#Bless", sourceLabel: "2024 Basic Rules: Bless"
+  },
+  "Spell|Command": {
+    intro: "Command is a brief spoken order: on a failed Wisdom save, the target does what the chosen order requires on its next turn. The revised spell gives a fixed set of options, not an open-ended conversation.",
+    detailTitle: "At the table",
+    detail: "Use an order to change positioning, make a foe drop what it holds, or interrupt its turn. The caster does not need to hold Concentration after speaking.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions#Command", sourceLabel: "2024 Basic Rules: Command"
+  },
+  "Spell|Guidance": {
+    intro: "Guidance helps a willing creature with one skill selected when the caster touches it. The choice matters: the revised spell does not give a bonus to any ability check the target happens to make.",
+    detailTitle: "At the table",
+    detail: "Choose the skill the target expects to use. If that creature makes several checks with the chosen skill before Concentration ends, each can benefit.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions#Guidance", sourceLabel: "2024 Basic Rules: Guidance"
+  },
+  "Spell|Guiding Bolt": {
+    intro: "Guiding Bolt sends a flash of light at a creature. A successful ranged spell attack deals Radiant damage and gives the group a brief chance to follow up with a better-aimed attack.",
+    detailTitle: "Appearance and timing",
+    detail: "The bolt does not simply light a space. The benefit applies to the next attack against the creature before the caster’s next turn ends; it does not benefit every strike during that round.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions#GuidingBolt", sourceLabel: "2024 Basic Rules: Guiding Bolt"
+  },
+  "Spell|Hold Person": {
+    intro: "Hold Person can paralyze a visible Humanoid that fails its Wisdom save. It is not a general way to immobilize monsters; the creature’s type matters.",
+    detailTitle: "At the table",
+    detail: "Allies can take advantage of the opening, but the target gets another chance to break free at the end of each of its turns. The caster also has to keep Concentration.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions#HoldPerson", sourceLabel: "2024 Basic Rules: Hold Person"
+  },
+  "Spell|Lesser Restoration": {
+    intro: "Lesser Restoration removes one of four specific conditions from a creature the caster touches: blindness, deafness, paralysis, or poisoning. It is not a general cure for damage or every lingering effect.",
+    detailTitle: "At the table",
+    detail: "In the revised rules it uses a bonus action, so it can free an ally during a fight without taking the caster’s action. The caster still needs to reach the ally.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions#LesserRestoration", sourceLabel: "2024 Basic Rules: Lesser Restoration"
+  },
   "Item|Backpack": {
     intro: "A backpack keeps an adventurer’s smaller supplies together and is part of several starting equipment packs. The revised chapter also allows it to serve as a saddlebag.",
     detailTitle: "What it holds",

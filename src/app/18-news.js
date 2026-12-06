@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-06-revised-support-spell-overviews", date:"2026-12-06", title:"Read more about eight revised support and control spells", go:"compendium", items:[
+    "Open the Compendium Overview to see how spells like Bless, Guidance and Lesser Restoration fit into play. The Rules tab, casting, and prepared spell lists stay as they were."
+  ] },
   { id:"2026-12-06-live-dm-settings", date:"2026-12-06", title:"Change campaign rules in DM Settings", go:"dm-settings", items:[
     "DMs can change an active campaign’s edition and Gestalt rules without converting existing sheets. A locked edition limits new choices, and the DM can approve individual compatible legacy species for a 2024 campaign."
   ] },

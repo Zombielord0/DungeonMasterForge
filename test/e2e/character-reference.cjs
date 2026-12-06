@@ -5838,6 +5838,14 @@ const { chromium } = require("playwright");
       ["Spell","Mage Hand",null,/floating, ghostlike hand/],
       ["Spell","Minor Illusion",null,/does not|produces no sound/],
       ["Spell","Shield",null,/barrier itself is imperceptible/],
+      ["Spell","Aid",null,/current Hit Points/],
+      ["Spell","Bane",null,/not ability checks/],
+      ["Spell","Bless",null,/not just the first/],
+      ["Spell","Command",null,/fixed set of options/],
+      ["Spell","Guidance",null,/one skill selected/],
+      ["Spell","Guiding Bolt",null,/next attack against the creature/],
+      ["Spell","Hold Person",null,/creature’s type matters/],
+      ["Spell","Lesser Restoration",null,/uses a bonus action/],
       ["Item","Backpack",null,/serve as a saddlebag/],
       ["Item","Bedroll",null,/one Small or Medium traveler/],
       ["Item","Grappling Hook",null,/does not make any wall climbable/],
@@ -5882,10 +5890,12 @@ const { chromium } = require("playwright");
       revisedCoreBookOverview("2024","Feat","Magic Initiate",false),
       revisedCoreBookOverview("2014","Spell","Fireball",true),
       revisedCoreBookOverview("2024","Spell","Shield",false),
+      revisedCoreBookOverview("2014","Spell","Guidance",true),
+      revisedCoreBookOverview("2024","Spell","Lesser Restoration",false),
       revisedCoreBookOverview("2014","Subclass","Fighter|Champion",true),
       revisedCoreBookOverview("2024","Subclass","Mage|Evoker",true),
       revisedCoreBookOverview("2024","Subclass","Wizard|Evoker",false)
-    ]),Array(9).fill(null));
+    ]),Array(11).fill(null));
     console.log("PASS: edition-matched book Overview tabs retain Wizard and Dwarf progression and Cat stat blocks");
     const warcraftSubclassAudit=await page.evaluate(()=>{
       const make=(cls,name,level)=>{
