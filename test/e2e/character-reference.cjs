@@ -5169,6 +5169,27 @@ const { chromium } = require("playwright");
         await dialog.getByRole("button",{name:"Close",exact:true}).click();
       }
     }
+    for(const ed of ["2014","2024"]){
+      for(const [name,words,action] of [
+        ["Wolf",ed==="2014"?/acute hearing and smell/:/can follow prey in darkness/,/Bite/],
+        ["Brown Bear",ed==="2014"?/keen sense of smell/:/claw can knock a Large/,/Claw/],
+        ["Owl",ed==="2014"?/keen hearing and sight/:/long-range darkvision/,/Talons/]
+      ]){
+        const found=await page.evaluate(async ({ed,name})=>{
+          const {rows}=await compendiumMatches({ed,type:"Monster",query:name});
+          const row=rows.find(x=>x.name===name&&x.source.startsWith("SRD"));
+          if(row)await row.open(null);
+          return !!row;
+        },{ed,name});
+        assert.ok(found);
+        const dialog=page.locator("#characterReference[open]");
+        assert.match(await dialog.getByRole("tabpanel").textContent(),words);
+        assert.equal(await dialog.getByRole("tabpanel").getByRole("link").textContent(),ed+" Basic Rules: "+name);
+        await dialog.getByRole("tab",{name:"Stat block",exact:true}).click();
+        assert.match(await dialog.getByRole("tabpanel").textContent(),action);
+        await dialog.getByRole("button",{name:"Close",exact:true}).click();
+      }
+    }
     const bookTabsScope=await page.evaluate(()=>{
       bsLoad();
       const cat=BS.data["2024"].find(x=>x.n==="Cat"&&!x.src);
@@ -5219,23 +5240,67 @@ const { chromium } = require("playwright");
       assert.equal(await dialog.locator(".progression-table tbody tr").count(),20);
       await dialog.getByRole("button",{name:"Close",exact:true}).click();
     }
-    await page.evaluate(()=>openProgression("2014","species","Elf","Wood Elf",null,{overviewFirst:true}));
-    assert.equal(await page.locator("#characterReference[open]").getByRole("tab",{name:"Overview",exact:true}).count(),0);
-    await page.locator("#characterReference[open]").getByRole("button",{name:"Close",exact:true}).click();
+    for(const [name,words,variant] of [
+      ["Dragonborn",/neither a tail nor wings/,"Red"],["Elf",/finely defined features/,"Wood Elf"],
+      ["Gnome",/carefully shaped beard/,"Forest Gnome"],["Half-Elf",/can also grow a beard/,"Standard Half-Elf"],
+      ["Half-Orc",/gray-toned skin/,""],["Halfling",/wavy brown or sandy hair/,"Stout Halfling"],
+      ["Human",/no single physical template/,"Variant Human"],["Tiefling",/pact that left the influence of Asmodeus/,""]
+    ]){
+      await page.evaluate(({name,variant})=>openProgression("2014","species",name,variant,null,{overviewFirst:true}),{name,variant});
+      const dialog=page.locator("#characterReference[open]");
+      assert.equal(await dialog.getByRole("tab",{name:"Overview",exact:true}).getAttribute("aria-selected"),"true");
+      assert.match(await dialog.getByRole("tabpanel").textContent(),words);
+      assert.equal(await dialog.getByRole("tabpanel").getByRole("link").textContent(),"2014 Basic Rules: "+name);
+      await dialog.getByRole("tab",{name:"Progression",exact:true}).click();
+      assert.equal(await dialog.locator(".progression-table tbody tr").count(),20);
+      await dialog.getByRole("button",{name:"Close",exact:true}).click();
+    }
     const revisedSpeciesGuards=await page.evaluate(()=>[
-      coreSpeciesBookOverview("2014","Tiefling","",{}),
+      coreSpeciesBookOverview("2014","Tiefling","Abyssal",{}),
+      coreSpeciesBookOverview("2014","Half-Elf","Mark of Detection",{}),
       coreSpeciesBookOverview("2024","Aasimar","",{}),
       coreSpeciesBookOverview("2024","Goliath","Stone Giant",{src:"MPMM"}),
       coreSpeciesBookOverview("2024","Goliath","Stone Giant",{subs:{"Stone Giant":{src:"homebrew"}}}),
       coreSpeciesBookOverview("2024","Human","",{hb:true}),
       coreSpeciesBookOverview("2024","Tiefling","Custom",{})
     ]);
-    assert.deepEqual(revisedSpeciesGuards,Array(6).fill(null));
+    assert.deepEqual(revisedSpeciesGuards,Array(7).fill(null));
     const remainingOverviewPilot=[
       ["Subclass","Life Domain","Cleric",/restores and protects life/],
+      ["Subclass","Path of the Berserker","Barbarian",/fighting recklessly/],
+      ["Subclass","College of Lore","Bard",/forgotten knowledge to be heard/],
+      ["Subclass","Circle of the Land","Druid",/Arid, polar, temperate and tropical/],
+      ["Subclass","Champion","Fighter",/athletic contest/],
+      ["Subclass","Warrior of the Open Hand","Monk",/well-placed open-handed strike/],
+      ["Subclass","Oath of Devotion","Paladin",/honesty, courage and responsibility/],
+      ["Subclass","Hunter","Ranger",/read.*responding to an opponent/],
+      ["Subclass","Thief","Rogue",/Fast hands and practiced climbing/],
+      ["Subclass","Draconic Sorcery","Sorcerer",/manifested wings/],
+      ["Subclass","Fiend Patron","Warlock",/as nearby enemies fall/],
+      ["Subclass","Evoker","Wizard",/protected space/],
       ["Background","Acolyte",null,/prayer book/i],
       ["Feat","Alert",null,/exchange their Initiative/],
+      ["Background","Criminal",null,/small crew for protection/],
+      ["Background","Sage",null,/manor libraries and monasteries/],
+      ["Background","Soldier",null,/healer’s kit/],
+      ["Feat","Magic Initiate",null,/two cantrips and a first-level spell/],
+      ["Feat","Savage Attacker",null,/second roll of the weapon’s damage dice/],
+      ["Feat","Skilled",null,/three chosen proficiencies/],
       ["Spell","Magic Missile",null,/particular color/],
+      ["Spell","Cure Wounds",null,/caster can touch/],
+      ["Spell","Eldritch Blast",null,/energy crackles/],
+      ["Spell","Fire Bolt",null,/small piece of flame/],
+      ["Spell","Fireball",null,/roaring explosion/],
+      ["Spell","Healing Word",null,/uses a spoken component/],
+      ["Spell","Mage Hand",null,/floating, ghostlike hand/],
+      ["Spell","Minor Illusion",null,/does not|produces no sound/],
+      ["Spell","Shield",null,/barrier itself is imperceptible/],
+      ["Item","Backpack",null,/serve as a saddlebag/],
+      ["Item","Bedroll",null,/one Small or Medium traveler/],
+      ["Item","Grappling Hook",null,/does not make any wall climbable/],
+      ["Item","Healer's Kit",null,/does not itself restore Hit Points/],
+      ["Item","Rope",null,/tying a knot, breaking the rope/],
+      ["Item","Thieves' Tools",null,/opening a lock and disarming a trap/],
       ["Item","Potion of Healing",null,/liquid inside the vial as red/],
       ["Other rules","Advantage","Rules glossary",/higher result/],
     ];
@@ -5256,8 +5321,19 @@ const { chromium } = require("playwright");
       },{type,name,group});
       assert.equal(results.filter(row=>row.tabs.includes("Overview")&&expected.test(row.lore)).length,1,JSON.stringify({type,name,results}));
       assert.ok(results.some(row=>row.tabs.includes(type==="Subclass"?"Progression":"Rules")), name+" rules remain available");
-      if(type==="Item") assert.ok(results.some(row=>!/SRD/.test(row.source)&&!row.tabs.includes("Overview")), "same-name DMG item does not inherit the equipment text");
+      if(type==="Item"&&name==="Potion of Healing") assert.ok(results.some(row=>!/SRD/.test(row.source)&&!row.tabs.includes("Overview")), "same-name DMG item does not inherit the equipment text");
     }
+    assert.deepEqual(await page.evaluate(()=>[
+      revisedCoreBookOverview("2014","Background","Sage",true),
+      revisedCoreBookOverview("2024","Background","Sage",false),
+      revisedCoreBookOverview("2014","Feat","Skilled",true),
+      revisedCoreBookOverview("2024","Feat","Magic Initiate",false),
+      revisedCoreBookOverview("2014","Spell","Fireball",true),
+      revisedCoreBookOverview("2024","Spell","Shield",false),
+      revisedCoreBookOverview("2014","Subclass","Fighter|Champion",true),
+      revisedCoreBookOverview("2024","Subclass","Mage|Evoker",true),
+      revisedCoreBookOverview("2024","Subclass","Wizard|Evoker",false)
+    ]),Array(9).fill(null));
     console.log("PASS: edition-matched book Overview tabs retain Wizard and Dwarf progression and Cat stat blocks");
     const warcraftSubclassAudit=await page.evaluate(()=>{
       const make=(cls,name,level)=>{

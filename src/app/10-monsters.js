@@ -568,12 +568,9 @@ const bsBlackFlagSource = stats => stats?.version === "1.2"
   ? "https://koboldpress.com/wp-content/uploads/2026/09/Black-Flag-Roleplaying-v1-2.pdf"
   : "https://koboldpress.com/wp-content/uploads/2024/05/Black-Flag-Roleplaying.pdf";
 const bsChallengeText = (m, ed) => `${crLabel(m.cr)} (${monsterXP(m).toLocaleString("en-US")} XP${ed === "2024" && Number.isFinite(m.xpLair) ? `, or ${m.xpLair.toLocaleString("en-US")} XP in its lair` : ""})`;
-function bsReadingHTML(m, ed) {
-  const rules = bsSbHTML(m, ed) + bookLine(m);
-  if (!["2014", "2024"].includes(ed) || m.n !== "Cat" || m.src || m.type !== "beast"
-      || !m.id?.startsWith(ed + "-") || monsterReferenceOnly(m)) return rules;
+function catBookOverview(ed) {
   const revised = ed === "2024";
-  return bookOverviewTabs({
+  return {
     intro: revised
       ? "A cat is a tiny feline beast that moves quietly and climbs readily. In the revised entry it can see in darkness and is an agile jumper."
       : "A cat is a tiny feline beast with a quick stride, the ability to climb, and a sharp sense of smell. The legacy entry emphasizes its ability to move quietly and notice its surroundings.",
@@ -581,7 +578,59 @@ function bsReadingHTML(m, ed) {
     detail: "The entry identifies the Cat as Tiny. It does not specify a breed, coat color, or markings.",
     source: revised ? "https://www.dndbeyond.com/monsters/4775808-cat" : "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/monster-stat-blocks-c#Cat",
     sourceLabel: revised ? "Revised Cat stat block" : "2014 Basic Rules: Cat",
-  }, rules, { first: true, rulesLabel: "Stat block" });
+  };
+}
+const CORE_BEAST_BOOK_OVERVIEWS = {
+  "Wolf": {
+    "2014": {
+      intro: "A legacy wolf is a quick, alert beast with acute hearing and smell. It hunts more effectively beside its pack, and a creature it bites must resist being knocked to the ground.",
+      detailTitle: "Appearance",
+      detail: "This stat block describes a Medium canine and gives no particular coat color or markings.",
+      source: "https://www.dndbeyond.com/monsters/17062-wolf", sourceLabel: "2014 Basic Rules: Wolf"
+    },
+    "2024": {
+      intro: "A revised wolf can follow prey in darkness and gains an advantage when it attacks alongside a packmate. Its bite can bring down a Medium or smaller creature in one hit.",
+      detailTitle: "Appearance",
+      detail: "The stat block presents a Medium beast without a specified coat or breed.",
+      source: "https://www.dndbeyond.com/monsters/4775850-wolf", sourceLabel: "2024 Basic Rules: Wolf"
+    },
+  },
+  "Brown Bear": {
+    "2014": {
+      intro: "This legacy brown bear can run and climb, and uses a keen sense of smell to notice its surroundings. Up close it can strike with both its teeth and claws.",
+      detailTitle: "Appearance",
+      detail: "The entry describes a Large beast, with space and reach noted separately in the stat block. It does not give the individual bear more detailed markings.",
+      source: "https://www.dndbeyond.com/monsters/16816-brown-bear", sourceLabel: "2014 Basic Rules: Brown Bear"
+    },
+    "2024": {
+      intro: "The revised brown bear can see in darkness and climb as well as move quickly on the ground. Its claw can knock a Large or smaller creature down, while its bite is a separate attack.",
+      detailTitle: "Appearance",
+      detail: "It is a Large beast. The stat block lists the bear’s bite and claws but does not describe a particular pattern in its fur.",
+      source: "https://www.dndbeyond.com/monsters/4775806-brown-bear", sourceLabel: "2024 Basic Rules: Brown Bear"
+    },
+  },
+  "Owl": {
+    "2014": {
+      intro: "The legacy owl is a quiet flier with keen hearing and sight. It spots things in darkness and its Flyby trait lets it fly past an enemy and leave their reach without inviting an opportunity attack.",
+      detailTitle: "Appearance",
+      detail: "The stat block describes a Tiny bird with talons. It does not assign a species of owl or a particular feather pattern.",
+      source: "https://www.dndbeyond.com/monsters/16974-owl", sourceLabel: "2014 Basic Rules: Owl"
+    },
+    "2024": {
+      intro: "A revised owl is much quicker in flight than on the ground. Its long-range darkvision and stealth make it useful when watching from the dark, and Flyby lets it move out of an enemy’s reach without an opportunity attack.",
+      detailTitle: "Appearance",
+      detail: "The revised block describes a Tiny beast with talons, without specifying its plumage.",
+      source: "https://www.dndbeyond.com/monsters/4775831-owl", sourceLabel: "2024 Basic Rules: Owl"
+    },
+  },
+};
+function bsReadingHTML(m, ed) {
+  const rules = bsSbHTML(m, ed) + bookLine(m);
+  if (!["2014", "2024"].includes(ed) || m.src || m.type !== "beast"
+      || !new RegExp("^" + ed + "-[0-9]+$").test(m.id || "") || monsterReferenceOnly(m)) return rules;
+  const overview = m.n === "Cat" ? catBookOverview(ed)
+    : Object.hasOwn(CORE_BEAST_BOOK_OVERVIEWS, m.n) ? CORE_BEAST_BOOK_OVERVIEWS[m.n][ed] : null;
+  return bookOverviewTabs(overview, rules, { first: true, rulesLabel: "Stat block" });
 }
 function bsSbHTML(m, ed) {
   const printed = bsBlackFlagStats(m);

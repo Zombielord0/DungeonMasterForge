@@ -31,3 +31,27 @@ Run `npm run build` followed by `node tools/audit-compendium-overview-scope.cjs 
 ## Revised core species batch
 
 The publisher’s [2024 Basic Rules: Character Origins](https://www.dndbeyond.com/sources/dnd/br-2024/character-origins#CharacterSpecies) covers nine core species; all nine have matching Overview prose in this batch. The five added entries are Gnome, Goliath, Human, Orc and Tiefling. Their 2024 core ancestry or lineage selections retain the same verified species overview and have separate rules in Progression. Supplemental printings and homebrew do not receive the core prose by name. The 2024 Aasimar is not in this chapter and is not counted here. Legacy coverage is separate.
+
+## Legacy core species batch
+
+All nine core player species in the [2014 Basic Rules races chapter](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/races) have original summaries. The eight added entries are Dragonborn, Elf, Gnome, Half-Elf, Half-Orc, Halfling, Human and Tiefling. Official legacy core subraces and variants share their own edition’s base Overview; imported printings and setting-specific overlays keep separate identities. Dwarf was covered previously.
+
+## Revised origins batch
+
+Criminal, Sage and Soldier complete the four example backgrounds in the public [2024 Character Origins chapter](https://www.dndbeyond.com/sources/dnd/br-2024/character-origins#BackgroundDescriptions) with Acolyte. Magic Initiate, Savage Attacker and Skilled join Alert in the [public Origin feat list](https://www.dndbeyond.com/sources/dnd/br-2024/feats#OriginFeats); the remaining feats are not counted here. Same-name legacy and supplemental references keep separate rules and do not inherit revised prose.
+
+## Revised spell batch
+
+Eight revised [Basic Rules spell descriptions](https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions) gain distinct Overview prose: Cure Wounds, Eldritch Blast, Fire Bolt, Fireball, Healing Word, Mage Hand, Minor Illusion and Shield. Magic Missile was covered previously. The work is limited to the Compendium’s optional reading pane and does not change casting, prepared spells, or the Artificer spell list.
+
+## Revised Basic Rules subclass batch
+
+The [2024 Character Classes chapter](https://www.dndbeyond.com/sources/dnd/br-2024/character-classes) covers one public subclass per core class. All twelve now have a book-backed Overview: Life Domain plus eleven new entries. The Overview lookup includes the owning class, subclass, revised edition and core printing check, and leaves 1–20 Progression and character features untouched. This count does not include the other Player’s Handbook subclasses or supplements.
+
+## Revised equipment batch
+
+Six additional items in the [2024 Basic Rules Equipment chapter](https://www.dndbeyond.com/sources/dnd/br-2024/equipment) have Overview prose: Backpack, Bedroll, Grappling Hook, Healer’s Kit, Rope and Thieves’ Tools. Rules and sourcing remain separate. The lookup keeps the revised base gear and tool entries separate from same-name magic-item, supplemental and custom printings.
+
+## Legacy and revised beast batch
+
+The editions of Wolf, Brown Bear and Owl in the public Basic Rules now have six distinct Overview records alongside the two Cat records. The stat blocks and creature behavior are unchanged. Appendices or supplements with the same-name monster keep separate printings, and the deferred monster references are unaffected.

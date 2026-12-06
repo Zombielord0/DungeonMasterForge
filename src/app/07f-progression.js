@@ -309,11 +309,77 @@ function characterReference(title, html, trigger, onNext) {
 
 /* Source check before this lookup: these overviews belong only to the revised core printing. */
 const REVISED_CORE_BOOK_OVERVIEWS = {
-  "Subclass|Life Domain": {
+  "Subclass|Cleric|Life Domain": {
     intro: "A Life Domain cleric serves the power that sustains living beings. The 2024 book treats that power as something clerics of many different faiths can serve, rather than limiting the domain to a single deity or type of worship.",
     detailTitle: "What distinguishes it",
     detail: "Its divine magic restores and protects life. Helping injured allies and preserving a group in danger are central to this subclass, not details of the cleric's clothing or appearance.",
     source: "https://www.dndbeyond.com/subclasses/2190892-life-domain", sourceLabel: "2024 Cleric: Life Domain"
+  },
+  "Subclass|Barbarian|Path of the Berserker": {
+    intro: "A Berserker puts all of their Rage into the fight in front of them. They favor forceful attacks and keep pressing even when an opponent tries to unsettle them.",
+    detailTitle: "What distinguishes it",
+    detail: "The revised path rewards a successful Strength attack after fighting recklessly. Later it lets a Berserker strike back at a nearby attacker or frighten enemies around them.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/character-classes#PathoftheBerserker", sourceLabel: "2024 Barbarian: Path of the Berserker"
+  },
+  "Subclass|Bard|College of Lore": {
+    intro: "Bards of this college collect stories, learning and magic wherever they travel. A royal archive or a village tradition can be equally valuable to someone who wants forgotten knowledge to be heard again.",
+    detailTitle: "What distinguishes it",
+    detail: "A Lore Bard can use a sharp remark to undercut a threat and learn spells from other traditions. The path suits a Bard who wants learning to matter as much as performance.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/character-classes#CollegeofLore", sourceLabel: "2024 Bard: College of Lore"
+  },
+  "Subclass|Druid|Circle of the Land": {
+    intro: "Druids of the Land treat a landscape as a teacher and a source of magic. The revised circle lets a Druid choose the environment they draw on, rather than binding every member to one permanent home.",
+    detailTitle: "What distinguishes it",
+    detail: "Arid, polar, temperate and tropical lands offer different spells. The circle grows into a stronger connection to that land, helping the Druid recover magic and shelter companions.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/character-classes#CircleoftheLand", sourceLabel: "2024 Druid: Circle of the Land"
+  },
+  "Subclass|Fighter|Champion": {
+    intro: "A Champion hones the physical side of martial skill. They bring the same practice and drive to an athletic contest that they bring to battle, and the subclass doesn’t prescribe a particular school or weapon.",
+    detailTitle: "What distinguishes it",
+    detail: "They score critical hits more often, gain help with athletic tasks and can reposition after a critical. Later they can draw on their resolve to stay in a hard fight.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/character-classes#Champion", sourceLabel: "2024 Fighter: Champion"
+  },
+  "Subclass|Monk|Warrior of the Open Hand": {
+    intro: "These Monks study the control a well-placed open-handed strike gives them over a fight. The goal is to choose where opponents stand and when they can safely react, not simply to hit harder.",
+    detailTitle: "What distinguishes it",
+    detail: "A successful Flurry of Blows can push or topple a target, or stop it from making opportunity attacks. The same discipline develops into self-healing and swift movement.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/character-classes#WarrioroftheOpenHand", sourceLabel: "2024 Monk: Warrior of the Open Hand"
+  },
+  "Subclass|Paladin|Oath of Devotion": {
+    intro: "Devotion Paladins aim to live as visible examples of honesty, courage and responsibility. The revised account connects their vow to ideals of justice and protection, which prophets, orders and champions can express in different ways.",
+    detailTitle: "What distinguishes it",
+    detail: "Their oath brings sacred power to a weapon and protective magic to the people fighting beside them. The detailed progression describes when those protections come into play.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/character-classes#OathofDevotion", sourceLabel: "2024 Paladin: Oath of Devotion"
+  },
+  "Subclass|Ranger|Hunter": {
+    intro: "Hunters study how creatures move, strike and survive. A Hunter can adapt to the threats they expect instead of committing every expedition to one preferred kind of prey.",
+    detailTitle: "What distinguishes it",
+    detail: "The revised Hunter adds ways to capitalize on Hunter’s Mark and choices for different fighting conditions. Its focus is reading and responding to an opponent.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/character-classes#Hunter", sourceLabel: "2024 Ranger: Hunter"
+  },
+  "Subclass|Rogue|Thief": {
+    intro: "The Thief is a Rogue who gets into places that are hard to reach and leaves with what they came for. That know-how can serve a professional burglar, a treasure hunter or an explorer picking a route through old ruins.",
+    detailTitle: "What distinguishes it",
+    detail: "Fast hands and practiced climbing support active exploration. Later the Thief becomes more adept at using magical items and acting quickly at the start of a fight.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/character-classes#Thief", sourceLabel: "2024 Rogue: Thief"
+  },
+  "Subclass|Sorcerer|Draconic Sorcery": {
+    intro: "Draconic magic can come from more than an ancestor. The revised book also suggests contact with a dragon or with something steeped in draconic power, leaving room for different origin stories.",
+    detailTitle: "What distinguishes it",
+    detail: "That influence toughens the Sorcerer, ties their magic to a chosen damage type and can eventually become visible as a pair of manifested wings.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/character-classes#DraconicSorcery", sourceLabel: "2024 Sorcerer: Draconic Sorcery"
+  },
+  "Subclass|Warlock|Fiend Patron": {
+    intro: "This Warlock draws power from a being of the Lower Planes. The pact might involve a devil, demon or another fiend; what the Warlock wants from the relationship is a question for the character’s story.",
+    detailTitle: "What distinguishes it",
+    detail: "The revised patron grants destructive magic, offers protection as nearby enemies fall, and later gives the Warlock a way to send an enemy briefly through the Lower Planes.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/character-classes#FiendPatron", sourceLabel: "2024 Warlock: Fiend Patron"
+  },
+  "Subclass|Wizard|Evoker": {
+    intro: "An Evoker studies how to shape bursts of destructive energy. That training matters when opponents and allies are crowded together and the Wizard cannot afford to cast carelessly.",
+    detailTitle: "What distinguishes it",
+    detail: "The revised subclass develops damaging cantrips and can carve protected space out of certain spells for companions. Its strongest techniques trade safety for a more powerful spell.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/character-classes#Evoker", sourceLabel: "2024 Wizard: Evoker"
   },
   "Background|Acolyte": {
     intro: "An acolyte spent part of their life serving in a temple. That temple could stand in a town or in a secluded sacred grove. The revised entry describes service that brings the acolyte into contact with the people who worship there and with the traditions kept by its religious leaders.",
@@ -321,17 +387,137 @@ const REVISED_CORE_BOOK_OVERVIEWS = {
     detail: "The background’s equipment option includes a holy symbol, a prayer book, writing supplies, and a robe. The option describes what an acolyte might carry, not a uniform required by every faith.",
     source: "https://www.dndbeyond.com/backgrounds/406475-acolyte", sourceLabel: "2024 Background: Acolyte"
   },
+  "Background|Criminal": {
+    intro: "In the revised book, a Criminal grew up making a living outside the law. They might have counted on a small crew for protection or worked alone in a city where larger gangs controlled the streets. What they did, who they trusted, and why they left are choices for the character.",
+    detailTitle: "Typical equipment",
+    detail: "The listed kit includes daggers, thieves’ tools, a crowbar, pouches and traveler’s clothing. The revised background pairs that experience with stealth, quick hands and the Alert feat.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/character-origins#Criminal", sourceLabel: "2024 Basic Rules: Criminal"
+  },
+  "Background|Sage": {
+    intro: "A Sage traded work for time in manor libraries and monasteries. Nights spent reading books and scrolls led to an understanding of history, old lore and the first principles of wizard magic. They set out still looking for questions that the books could not answer.",
+    detailTitle: "Typical equipment",
+    detail: "The equipment package includes a quarterstaff, a book of history, a robe and supplies for writing. The background connects that education to Arcana, History and the Wizard-list version of Magic Initiate.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/character-origins#Sage", sourceLabel: "2024 Basic Rules: Sage"
+  },
+  "Background|Soldier": {
+    intro: "A Soldier entered military training young enough that its routines still feel instinctive. The revised book follows that training from early practice to service on a battlefield. A player can decide which realm the character served and what drew them away from it.",
+    detailTitle: "Typical equipment",
+    detail: "A spear, shortbow and arrows reflect their weapons training; the listed kit also includes a healer’s kit, a gaming set and travel clothes. The revised background grants Savage Attacker and does not require a particular uniform.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/character-origins#Soldier", sourceLabel: "2024 Basic Rules: Soldier"
+  },
   "Feat|Alert": {
     intro: "Alert is a revised Origin feat for characters quick to react when combat starts. It represents readiness to act as the encounter begins, without specifying who trained the character or how they look.",
     detailTitle: "How it shows up",
     detail: "The revised feat improves Initiative with proficiency and may let the character exchange their Initiative with a willing ally. The rules tab gives the timing and the restrictions on that exchange.",
     source: "https://www.dndbeyond.com/sources/dnd/br-2024/feats#Alert", sourceLabel: "2024 Basic Rules: Alert"
   },
+  "Feat|Magic Initiate": {
+    intro: "Magic Initiate represents training in a small set of spells drawn from the Cleric, Druid or Wizard list. It can describe temple instruction, study in a library or another path into magic without making the character a member of that class.",
+    detailTitle: "How it shows up",
+    detail: "Choose a tradition, then pick two cantrips and a first-level spell from it. The same feat can deepen a character’s range later through a different list. The Rules tab explains casting, recovery and replacing a spell.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/feats#MagicInitiate", sourceLabel: "2024 Basic Rules: Magic Initiate"
+  },
+  "Feat|Savage Attacker": {
+    intro: "Savage Attacker represents learning to make a weapon strike count once it has connected. A character might have practiced it in military drills or learned from difficult fights; the feat does not require a particular weapon or fighting school.",
+    detailTitle: "How it shows up",
+    detail: "After a hit, the revised feat offers a second roll of the weapon’s damage dice and a choice of result once per turn. It changes that hit’s damage roll, not whether the attack hits.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/feats#SavageAttacker", sourceLabel: "2024 Basic Rules: Savage Attacker"
+  },
+  "Feat|Skilled": {
+    intro: "Skilled describes a character who has learned several practical disciplines. Those might be crafts, activities such as tracking or negotiation, or a mixture; the book leaves the training’s history to the character.",
+    detailTitle: "How it shows up",
+    detail: "The revised feat grants three chosen proficiencies, divided between skills and tools however the player prefers. A character can choose the feat again for further training.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/feats#Skilled", sourceLabel: "2024 Basic Rules: Skilled"
+  },
   "Spell|Magic Missile": {
     intro: "Magic Missile is an evocation that sends darts of magical force at creatures the caster can see. The caster can send the darts at one target or divide them among several, and the darts hit together.",
     detailTitle: "Appearance",
     detail: "The revised description says the darts glow. It does not give that glow a particular color.",
     source: "https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions#MagicMissile", sourceLabel: "2024 Basic Rules: Magic Missile"
+  },
+  "Spell|Cure Wounds": {
+    intro: "Cure Wounds restores vitality to a creature the caster can touch. The touch distinguishes it from healing magic that can reach someone at a distance.",
+    detailTitle: "In play",
+    detail: "If someone is across the room, the caster must first get close enough to touch them. The revised rules give the amount restored and how using a higher slot improves it; they do not specify a visible effect.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions#CureWounds", sourceLabel: "2024 Basic Rules: Cure Wounds"
+  },
+  "Spell|Eldritch Blast": {
+    intro: "Eldritch Blast throws magical force at a creature or object with a ranged spell attack. At higher levels it sends multiple beams that can converge on one target or be aimed separately.",
+    detailTitle: "Appearance",
+    detail: "The energy crackles as it travels. The spell does not assign the beam a color.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions#EldritchBlast", sourceLabel: "2024 Basic Rules: Eldritch Blast"
+  },
+  "Spell|Fire Bolt": {
+    intro: "Fire Bolt is a ranged cantrip that can damage a creature or a single object. It is an attack rather than an area burst, so the caster aims at an individual target.",
+    detailTitle: "Appearance and effect",
+    detail: "A small piece of flame flies from the caster. Flammable objects that aren’t being worn or carried can ignite when struck.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions#FireBolt", sourceLabel: "2024 Basic Rules: Fire Bolt"
+  },
+  "Spell|Fireball": {
+    intro: "Fireball fills a sphere with fire at a point chosen by the caster. Creatures in the area must respond to the blast, and nearby flammable objects that aren’t being worn or carried can ignite.",
+    detailTitle: "Appearance",
+    detail: "A streak of light races toward the chosen spot and ends in a roaring explosion. The spell is visible and audible, but the book does not specify the light’s exact color.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions#Fireball", sourceLabel: "2024 Basic Rules: Fireball"
+  },
+  "Spell|Healing Word": {
+    intro: "Healing Word restores vitality to a creature the caster can see within range. The caster uses a bonus action and does not have to reach or touch the target, so it can help someone at a distance.",
+    detailTitle: "Sound",
+    detail: "The spell uses a spoken component. The rules do not prescribe the words or describe a flash or glow.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions#HealingWord", sourceLabel: "2024 Basic Rules: Healing Word"
+  },
+  "Spell|Mage Hand": {
+    intro: "Mage Hand lets a caster work with small objects from a distance, such as opening an unlocked container or retrieving something from it. It cannot attack, operate a magic item, or carry a heavy load.",
+    detailTitle: "Appearance",
+    detail: "A floating, ghostlike hand appears where the caster directs it. The basic spell does not say that this hand is invisible.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions#MageHand", sourceLabel: "2024 Basic Rules: Mage Hand"
+  },
+  "Spell|Minor Illusion": {
+    intro: "Minor Illusion creates either a small image of an object or a sound, not both. Someone who stops to study the effect can try to recognize it for what it is, and touching the image exposes it when matter passes through.",
+    detailTitle: "What people perceive",
+    detail: "The noise could be as quiet as a whisper or as loud as a scream. An image might look like footprints or a chest, but it produces no sound, light or smell of its own.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions#MinorIllusion", sourceLabel: "2024 Basic Rules: Minor Illusion"
+  },
+  "Spell|Shield": {
+    intro: "Shield is a momentary barrier of force that a caster can raise in reaction to a hit or to Magic Missile. It can prevent the triggering attack from landing and protects until the caster’s next turn begins.",
+    detailTitle: "Appearance",
+    detail: "The barrier itself is imperceptible. It is not described as a visible shield carried on the arm.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions#Shield", sourceLabel: "2024 Basic Rules: Shield"
+  },
+  "Item|Backpack": {
+    intro: "A backpack keeps an adventurer’s smaller supplies together and is part of several starting equipment packs. The revised chapter also allows it to serve as a saddlebag.",
+    detailTitle: "What it holds",
+    detail: "The book puts separate limits on volume and weight. A bulky object can be too large even if it weighs little, and a compact load can still be too heavy.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/equipment#Backpack", sourceLabel: "2024 Basic Rules Equipment: Backpack"
+  },
+  "Item|Bedroll": {
+    intro: "A bedroll is a portable sleeping place for one Small or Medium traveler. Entertainer’s and Explorer’s packs both include one.",
+    detailTitle: "At camp",
+    detail: "The revised equipment entry gives the bedroll a specific use against extreme cold while the traveler is in it. It does not prescribe the fabric or color.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/equipment#Bedroll", sourceLabel: "2024 Basic Rules Equipment: Bedroll"
+  },
+  "Item|Grappling Hook": {
+    intro: "A grappling hook is used to catch a suitable railing, ledge or other feature at a distance. With a rope attached, it can give the party another route to a place they could not otherwise reach.",
+    detailTitle: "In play",
+    detail: "Throwing it and getting it to hold are part of the revised rules. A hook needs a place to catch; simply owning one does not make any wall climbable.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/equipment#GrapplingHook", sourceLabel: "2024 Basic Rules Equipment: Grappling Hook"
+  },
+  "Item|Healer's Kit": {
+    intro: "A healer’s kit carries supplies for urgent care when a companion has fallen. It can be used to stabilize an unconscious creature at zero Hit Points without a Medicine check.",
+    detailTitle: "What it does",
+    detail: "The kit has a finite supply, and the revised rule spends one use for a stabilization. It does not itself restore Hit Points.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/equipment#HealersKit", sourceLabel: "2024 Basic Rules Equipment: Healer's Kit"
+  },
+  "Item|Rope": {
+    intro: "Rope is ordinary expedition gear that can help with climbing when paired with a grappling hook, and it is packed in several starting kits. The revised equipment chapter gives it explicit rules rather than leaving every use to improvisation.",
+    detailTitle: "In play",
+    detail: "The book separates tying a knot, breaking the rope and getting free from it. It does not assign the rope one fixed material or color.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/equipment#Rope", sourceLabel: "2024 Basic Rules Equipment: Rope"
+  },
+  "Item|Thieves' Tools": {
+    intro: "This compact set gives a trained character tools for delicate work on locks and traps. It is included in the Criminal background’s equipment option, but its use is not restricted to criminals.",
+    detailTitle: "In play",
+    detail: "The revised entry associates the work with Dexterity and lists opening a lock and disarming a trap as distinct uses.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/equipment#ThievesTools", sourceLabel: "2024 Basic Rules Equipment: Thieves' Tools"
   },
   "Item|Potion of Healing": {
     intro: "A Potion of Healing is a magical restorative. The common vial described in the revised equipment entry can be drunk by the person carrying it or administered to another creature.",
@@ -349,6 +535,17 @@ const REVISED_CORE_BOOK_OVERVIEWS = {
 function revisedCoreBookOverview(ed, kind, name, verifiedCore) {
   const key = kind + "|" + name;
   return ed === "2024" && verifiedCore && Object.hasOwn(REVISED_CORE_BOOK_OVERVIEWS, key) ? REVISED_CORE_BOOK_OVERVIEWS[key] : null;
+}
+
+function revisedEquipmentBookOverview(ed, item) {
+  const gear = {
+    "Backpack": "Adventuring Gear", "Bedroll": "Adventuring Gear",
+    "Grappling Hook": "Adventuring Gear", "Healer's Kit": "Adventuring Gear",
+    "Potion of Healing": "Adventuring Gear", "Rope": "Adventuring Gear",
+    "Thieves' Tools": "Tools"
+  };
+  return revisedCoreBookOverview(ed, "Item", item.n, !item.src && item.kind === "gear" &&
+    !itemRulesIncomplete(item) && Object.hasOwn(gear, item.n) && gear[item.n] === item.g);
 }
 
 /* Optional book-based lore is separate from the existing rules panel. Records without it keep their current layout. */
@@ -419,8 +616,9 @@ function openProgression(ed, kind, name, option, trigger, { setLineage, requireL
   const speciesOverview = selected => coreSpeciesBookOverview(ed, name, selected, species);
   const bookOverview = builtIn ? coreClassBookOverview(ed, name)
     : kind === "species" ? speciesOverview(option)
-    : kind === "subclass" && name === "Cleric" ? revisedCoreBookOverview(ed, "Subclass", option,
-      !!subclass && !subclass[2] && ["", "phb-2024"].includes(exactSubclass?.src || subclass[3] || "")
+    : kind === "subclass" ? revisedCoreBookOverview(ed, "Subclass", name + "|" + option,
+      Object.hasOwn(SRD_REVISED_SUBCLASS_SOURCES, option) && !!subclass && !subclass[2]
+      && ["", "phb-2024"].includes(exactSubclass?.src || subclass[3] || "")
       && (!printing || !!exactSubclass)) : null;
   const rulesHTML = `
     <p class="hint">${esc(ed)} rules · Levels 1–20${kind === "species" ? " by character level" : " by class level"}</p>

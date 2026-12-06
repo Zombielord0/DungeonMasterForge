@@ -912,11 +912,49 @@ const REVISED_CORE_SPECIES_OVERVIEWS = {
     "Appearance can reflect a legacy without following a fixed template. Abyssal tieflings may have fur or tusks; Chthonic ones may look corpse-like or take after fiends such as night hags; Infernal tieflings may show tails, spines or gold-colored eyes."
   ]
 };
+const LEGACY_CORE_SPECIES_OVERVIEWS = {
+  Dragonborn: [
+    "In the legacy account, dragonborn come from dragon eggs and trace their beginnings to dragons or their gods. They prize their clans and hold themselves responsible for the reputation of the whole clan. An adventurer can bring honor home by mastering a craft or seeking out others worthy of their trust.",
+    "These tall, powerfully built dragon kin have clawed hands and feet but neither a tail nor wings. Their fine scales often have a brass or bronze cast, though some individuals show stronger colors linked to their ancestry."
+  ],
+  Elf: [
+    "The legacy rules portray elves as long-lived people drawn to art, magic and the natural world. Generations may pass elsewhere while they perfect a craft or make a decision. The book describes communities hidden in woodlands as well as travelers who share their art, learning or magic with other peoples.",
+    "Elves generally have a slight frame and finely defined features. Their skin, hair and eyes cover a wide range, including copper-toned skin, blue or green hair and metallic-looking eyes. The book describes no facial hair and little body hair, with dress often bright and finely made."
+  ],
+  Gnome: [
+    "The legacy chapter presents gnomes as curious people who combine jokes and pranks with serious dedication to their work. Engineers, alchemists and other inventive trades are common examples. Their burrows in wooded hills can be hard to find, with concealed entrances and illusions shielding bright rooms inside.",
+    "Many gnomes stand just over three feet tall. The book pictures expressive faces, large noses and fair hair that sticks out in many directions. Elaborate embroidery or a carefully shaped beard can add a flourish to otherwise modest dress."
+  ],
+  "Half-Elf": [
+    "Half-elves in the legacy chapter often navigate communities whose lifespans and expectations differ. Their experiences can lead them into diplomacy, travel, or companionship with other people who have never felt entirely at home in one society.",
+    "The book describes a wide range of features and coloring, reflecting both sides of a half-elf’s ancestry. Around five to six feet is common. A half-elf may have an elf parent’s eyes but can also grow a beard."
+  ],
+  "Half-Orc": [
+    "The legacy chapter describes half-orcs growing up where human and orc communities meet. Some become leaders among orcs, while others leave to build a reputation by their own deeds. The stories a character grew up with can give their adventures very different purposes.",
+    "Half-orcs can take after either side of their family. The book commonly depicts gray-toned skin and prominent teeth, with heights from five to seven feet. In communities where scars carry meaning, they may be worn as decoration or recall an injury."
+  ],
+  Halfling: [
+    "In the legacy chapter, halflings are practical people who care for their friends and communities. Some live in farming settlements guided by family elders, while others spend their lives on the road or among other peoples. Protecting a friend or simply seeing what lies beyond home can set one on the adventurer’s path.",
+    "A typical halfling stands about three feet tall. The book often describes a sturdy build, wavy brown or sandy hair and brown or hazel eyes. Comfortable clothes are favored, often in cheerful colors."
+  ],
+  Human: [
+    "Legacy humans have varied customs and ambitions, and the chapter contrasts their short individual lives with institutions that can last for centuries. A human adventurer might hope to leave something behind that a city, family, order or school will carry on.",
+    "The chapter gives no single physical template for humans. Builds and coloring differ widely, and individuals often stand from about five feet to a little over six."
+  ],
+  Tiefling: [
+    "The legacy chapter traces its core tiefling bloodline to a pact that left the influence of Asmodeus on descendants who had no part in making it. Their heritage is visible, and the book explores the challenge of being judged for it rather than for their actions.",
+    "Tieflings can look broadly human but have conspicuous horns, a thick tail and pointed canine teeth. The chapter gives several horn shapes and describes eyes of a single solid color without an obvious pupil. Their skin can show human tones or shades of red."
+  ]
+};
+
 function coreSpeciesBookOverview(ed, name, selected, species) {
   if (!species || species.hb || species.src) return null;
   const variant = selected || "";
   if (name === "Dwarf" && ["", "Hill Dwarf", "Mountain Dwarf"].includes(variant)) return dwarfBookOverview(ed);
-  if (ed !== "2024" || !Object.hasOwn(REVISED_CORE_SPECIES_OVERVIEWS, name)) return null;
+  if (ed !== "2014" && ed !== "2024") return null;
+  const revised = ed === "2024";
+  const entries = revised ? REVISED_CORE_SPECIES_OVERVIEWS : LEGACY_CORE_SPECIES_OVERVIEWS;
+  if (!Object.hasOwn(entries, name)) return null;
   const lineages = {
     Dragonborn: ["Black", "Blue", "Brass", "Bronze", "Copper", "Gold", "Green", "Red", "Silver", "White"],
     Elf: ["Drow", "High Elf", "Wood Elf"],
@@ -924,11 +962,20 @@ function coreSpeciesBookOverview(ed, name, selected, species) {
     Goliath: ["Cloud Giant", "Fire Giant", "Frost Giant", "Hill Giant", "Stone Giant", "Storm Giant"],
     Tiefling: ["Abyssal", "Chthonic", "Infernal"]
   };
-  if (variant && (!lineages[name]?.includes(variant) || species.subs?.[variant]?.src)) return null;
-  const [intro, detail] = REVISED_CORE_SPECIES_OVERVIEWS[name];
+  const legacyLineages = {
+    Dragonborn: lineages.Dragonborn,
+    Elf: lineages.Elf,
+    Gnome: lineages.Gnome,
+    Halfling: ["Lightfoot Halfling", "Stout Halfling"],
+    Human: ["Standard Human", "Variant Human"],
+    "Half-Elf": ["Standard Half-Elf"]
+  };
+  const variants = revised ? lineages : legacyLineages;
+  if (variant && (!variants[name]?.includes(variant) || species.subs?.[variant]?.src)) return null;
+  const [intro, detail] = entries[name];
   return {
     intro, detailTitle: "Appearance", detail,
-    source: "https://www.dndbeyond.com/sources/dnd/br-2024/character-origins#" + name,
-    sourceLabel: "2024 Basic Rules: " + name
+    source: (revised ? "https://www.dndbeyond.com/sources/dnd/br-2024/character-origins#" : "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/races#") + name.replace("-", ""),
+    sourceLabel: ed + " Basic Rules: " + name
   };
 }

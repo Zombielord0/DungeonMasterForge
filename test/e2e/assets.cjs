@@ -264,7 +264,13 @@ const server = http.createServer((req, res) => {
   await p.locator("#compendiumType").selectOption("");
   await query.fill("Fireball");
   await results.getByRole("button", { name: /Fireball.*Spell/ }).first().click();
-  check("compendium opens spell details", await p.locator("#characterReference").getByText("Casting time").isVisible());
+  const fireballDialog = p.locator("#characterReference[open]");
+  const fireballOverview = fireballDialog.getByRole("tab", { name: "Overview", exact: true });
+  check("compendium opens Fireball's sourced Overview first",
+    await fireballOverview.getAttribute("aria-selected") === "true" &&
+    await fireballDialog.getByRole("tabpanel").getByRole("link", { name: "2024 Basic Rules: Fireball" }).isVisible());
+  await fireballDialog.getByRole("tab", { name: "Rules", exact: true }).click();
+  check("compendium opens spell details", await fireballDialog.getByText("Casting time").isVisible());
   const monsterIndex = html.match(/name="forge-monster-index" content="([^"]+)"/)?.[1];
   const legacyReferences = html.match(/name="forge-book-references-2014" content="([^"]+)"/)?.[1];
   check("an all-types spell search uses the small monster index", !!hits[monsterIndex] && !hits[extraMonsters]);

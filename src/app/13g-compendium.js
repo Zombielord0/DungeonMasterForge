@@ -131,7 +131,7 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
   if (wants("Item")) {
     itLoad();
     /* incomplete book items say so in the list, as monsters do (issue #34, item 5, 2026-12-02) */
-    for (const item of [...IT.data[ed], ...itCustomList()]) add("Item", item.n, item.src, item.kind === "custom", b => reference(item.n, itDetail(item, false), b, revisedCoreBookOverview(ed, "Item", item.n, !item.src && item.kind === "gear" && item.g === "Adventuring Gear")), itemRulesIncomplete(item) ? "Reference only" : "");
+    for (const item of [...IT.data[ed], ...itCustomList()]) add("Item", item.n, item.src, item.kind === "custom", b => reference(item.n, itDetail(item, false), b, revisedEquipmentBookOverview(ed, item)), itemRulesIncomplete(item) ? "Reference only" : "");
   }
   if (showMonsters) {
     bsLoad();
