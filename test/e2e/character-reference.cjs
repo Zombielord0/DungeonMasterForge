@@ -5471,6 +5471,34 @@ const { chromium } = require("playwright");
       assert.match(await origin.getByRole("tabpanel").textContent(),rule);
       await origin.getByRole("button",{name:"Close",exact:true}).click();
     }
+    for (const [name, printedPage, words] of [
+      ["Dracthyr",70,/Forbidden Reach/],["Draenei",72,/aboard the Exodar/],
+      ["Dwarf (Azeroth)",74,/carved out Ironforge/],["Earthen",75,/fine mineral growth/],
+      ["Elf (Azeroth)",76,/Great Sundering/],["Forsaken",78,/Desolate Council/],
+      ["Gnome (Azeroth)",80,/Gnomeregan/],["Goblin (Azeroth)",81,/island of Kezan/],
+      ["Haranir",83,/ears shaped like a bat’s/],["Human (Azeroth)",84,/kingdom of Arathor/],
+      ["Mechagnome",80,/experiments in fully reversing/],["Orc (Azeroth)",86,/mountain called Grond/],
+      ["Pandaren",87,/August Celestials/],["Tauren",88,/plains of Mulgore/],
+      ["Troll",91,/beings called loa/],["Vulpera",92,/alpaca-drawn wagons/],["Worgen",93,/Ritual of Balance/]
+    ]) {
+      await page.evaluate(async name=>{
+        const {rows}=await compendiumMatches({ed:"2024",type:"Species",query:name});
+        const r=rows.find(x=>x.name===name&&x.source===dmBook("wow").name&&x.group!=="Book reference");
+        if (!r) throw new Error("Missing playable Warcraft printing "+name);
+        r.open(null);
+      },name);
+      const result=page.locator("#characterReference[open]");
+      assert.match(await result.getByRole("tabpanel").textContent(),words);
+      assert.equal(await result.getByRole("tabpanel").getByRole("link").textContent(),"D&D: World of Warcraft Gameplay Expansion, p. "+printedPage+": "+name);
+      await result.getByRole("tab",{name:"Progression",exact:true}).click();
+      assert.equal(await result.locator(".progression-table tbody tr").count(),20);
+      await result.getByRole("button",{name:"Close",exact:true}).click();
+    }
+    assert.deepEqual(await page.evaluate(()=>[
+      azerothSpeciesBookOverview("2024","",PC_RACES["2024"].Elf),
+      azerothSpeciesBookOverview("2014","",{catalogEntry:{ed:"2014",book:true,src:"wow",id:"reference-wow-species-dwarf",name:"Dwarf (Azeroth)",page:74}}),
+      azerothSpeciesBookOverview("2024","",{catalogEntry:{ed:"2024",src:"wow",id:"reference-wow-species-dwarf",name:"Dwarf (Azeroth)",page:74}})
+    ]),Array(3).fill(null));
     const efotaOverviewGuards=await page.evaluate(()=>[
       revisedEberronBookOverview("2014","",{catalogEntry:{ed:"2014",book:true,id:"reference-efota-warforged",name:"Warforged",src:"efota",page:46}}),
       revisedEberronBookOverview("2024","",{catalogEntry:{ed:"2024",id:"reference-efota-warforged",name:"Warforged",src:"efota",page:46}}),

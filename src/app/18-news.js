@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-12-06-azeroth-species-overviews", date: "2026-12-06", title: "Read all 17 Azeroth species Overviews", go: "compendium", items: [
+    "All 17 Warcraft expansion species have separate Overviews, without changing rules or character options."
+  ] },
   { id: "2026-12-06-revised-eberron-species-overviews", date: "2026-12-06", title: "Read the five revised Eberron species Overviews", go: "compendium", items: [
     "Changelings, Kalashtar, Khoravar, Shifters and Warforged now have book-matched Overviews. Some abbreviated rules text now includes the original conditions, timing and choices."
   ] },

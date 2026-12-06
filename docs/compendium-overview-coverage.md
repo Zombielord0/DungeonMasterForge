@@ -101,3 +101,7 @@ The legacy rules dialog now shows six distinct lineage Overviews when comparing 
 ## Revised Eberron species
 
 All five playable Forge of the Artificer species have exact-book Overviews: Changeling, Kalashtar, Khoravar, Shifter and Warforged. Exact book and app printing keys preserve the separate legacy and supplemental sources. The source audit marks 23 previously unreviewed traits and adds missing descriptive conditions, choices and durations where the rules text was abbreviated. Mechanics, spell handling and partial browser status are unchanged.
+
+## Azeroth species
+
+All 17 exact playable Warcraft species entries gain edition- and printing-specific Overviews. They are linked to the publisher’s species index and use the book’s own setting and appearance, not the common D&D printings. This is reading coverage only, not a new review of trait runtime or rules sources.
