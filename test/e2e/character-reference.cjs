@@ -5267,7 +5267,24 @@ const { chromium } = require("playwright");
       ["Changeling",/natural form has a faded look/],["Deep Gnome",/magical camouflage/],
       ["Duergar",/experiments by mind flayers/],["Eladrin",/Seasonal affinity can shape/],
       ["Firbolg",/distant relatives of giants/],["Kenku",/ravenlike feathered people/],
-      ["Tabaxi",/no fur at all/],["Tortle",/decorate the shell/]]){
+      ["Tabaxi",/no fur at all/],["Tortle",/decorate the shell/],
+      ["Fairy",/small elves with insect wings/],
+      ["Githyanki",/tall, lean build/],
+      ["Githzerai",/speckled skin/],
+      ["Goblin",/Queen of Air and Darkness/],
+      ["Goliath",/seven to eight feet tall/],
+      ["Harengon",/long feet associated with rabbits/],
+      ["Hobgoblin",/noses that can flush/],
+      ["Kobold",/Rust is a common scale color/],
+      ["Lizardfolk",/Scale colors and patterns vary widely/],
+      ["Minotaur",/split hooves and tufted tails/],
+      ["Orc",/In Eberron, that included protection/],
+      ["Satyr",/legs end in cloven hooves/],
+      ["Sea Elf",/followed currents across worlds/],
+      ["Shadar-Kai",/more wizened appearance/],
+      ["Shifter",/does not fully transform/],
+      ["Triton",/fins along the calves/],
+      ["Yuan-Ti",/snake-like eyes/]]){
       const entries=await page.evaluate(async species=>{
         const {rows}=await compendiumMatches({ed:"2014",type:"Species",query:species});
         const found=[];
@@ -5280,9 +5297,17 @@ const { chromium } = require("playwright");
         }
         return found;
       },species);
-      assert.equal(entries.filter(x=>words.test(x.body)&&/Monsters of the Multiverse/.test(x.source)).length,1,JSON.stringify(entries));
+      assert.equal(entries.filter(x=>words.test(x.body)&&/Monsters of the Multiverse/.test(x.source)).length,1,species+": "+JSON.stringify(entries));
       assert.ok(entries.filter(x=>!/Monsters of the Multiverse/.test(x.source)).every(x=>!words.test(x.body)),species+" does not inherit the other book's Overview");
     }
+    const multiverseIdentityGuards=await page.evaluate(()=>[
+      supplementalSpeciesBookOverview("2024",{name:"Fairy",kind:"Species",src:"mpmm",page:14}),
+      supplementalSpeciesBookOverview("2014",{name:"Fairy",kind:"Species",src:"wbw",page:14}),
+      supplementalSpeciesBookOverview("2014",{name:"Fairy",kind:"Species",src:"mpmm",page:15}),
+      supplementalSpeciesBookOverview("2014",{name:"Fairy",kind:"Monster",src:"mpmm",page:14}),
+      supplementalSpeciesBookOverview("2014",{name:"Genasi (Air)",kind:"Species",src:"mpmm",page:16})
+    ]);
+    assert.deepEqual(multiverseIdentityGuards,Array(5).fill(null));
     const revisedSpeciesGuards=await page.evaluate(()=>[
       coreSpeciesBookOverview("2014","Tiefling","Abyssal",{}),
       coreSpeciesBookOverview("2014","Half-Elf","Mark of Detection",{}),

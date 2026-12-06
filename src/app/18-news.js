@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-12-06-multiverse-species-overviews", date: "2026-12-06", title: "Read about Monsters of the Multiverse species", go: "compendium", items: [
+    "The book’s reference-only species entries now have a separate Overview. Search Compendium → Species to read about their origins and appearance alongside the existing Rules."
+  ] },
   { id: "2026-12-05-cartographer-safe-haven", date: "2026-12-05", title: "Use Safe Haven with your own Cartographer map", go: "roster", items: [
     "At Artificer level 15, a qualifying drop to 0 HP lets you destroy your carried map and restore HP on the sheet. The party’s other maps and the teleport remain separate."
   ] },
