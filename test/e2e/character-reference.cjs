@@ -5423,6 +5423,13 @@ const { chromium } = require("playwright");
       assert.match(await aasimar.getByRole("tabpanel").textContent(),name==="Protector Aasimar"?/skeletal wings appear/:/wings can carry them aloft/);
       await aasimar.getByRole("button",{name:"Close",exact:true}).click();
     }
+    await page.evaluate(()=>openProgression("2014","species","Elf","Drow",null));
+    const darkElf=page.locator("#characterReference[open]");
+    const drowRules=await darkElf.getByRole("tabpanel").textContent();
+    assert.match(drowRules,/if you or your target are in direct sunlight/);
+    assert.match(drowRules,/if you or what you are trying to see are in direct sunlight/);
+    assert.match(drowRules,/Charisma is the spellcasting ability/);
+    await darkElf.getByRole("button",{name:"Close",exact:true}).click();
     const voloAasimarGuards=await page.evaluate(()=>[
       playableSpeciesBookOverview("2024","Aasimar","",PC_RACES["2024"].Aasimar),
       playableSpeciesBookOverview("2014","Aasimar","",{src:"mpmm"}),

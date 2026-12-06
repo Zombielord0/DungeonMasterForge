@@ -283,46 +283,52 @@
         {
           "name": "Sunlight Sensitivity",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Player’s Handbook (2014), p. 24, Dark Elf",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "A sunlit target gives a legacy Drow disadvantage on the attack roll. The revised Drow does not have the sunlight check."
         },
         {
           "name": "Drow Magic",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Player’s Handbook (2014), p. 24, Dark Elf; 2014 PHB errata, Drow Magic",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46299413691 (81bca3b); coreCloseoutAudit verifies Charisma-based innate grants and level gates, plus short/long rest recovery of leveled spells."
         },
         {
           "name": "Drow Magic",
           "level": 3,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "partial_browser_coverage",
+          "sourceReview": "primary_rule_checked",
           "spell": "Faerie Fire",
+          "sourceLocation": "Player’s Handbook (2014), p. 24, Dark Elf; 2014 PHB errata, Drow Magic",
+          "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46289693865 (4eb2c16), character-reference.cjs: expandedGrants checks Drow innate Faerie Fire resource size and Charisma cast ability."
         },
         {
           "name": "Drow Magic",
           "level": 5,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "partial_browser_coverage",
+          "sourceReview": "primary_rule_checked",
           "spell": "Darkness",
+          "sourceLocation": "Player’s Handbook (2014), p. 24, Dark Elf; 2014 PHB errata, Drow Magic",
+          "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46299413691 (81bca3b); coreCloseoutAudit verifies Charisma-based innate grants and level gates, plus short/long rest recovery of leveled spells."
         },
         {
           "name": "Drow Weapon Training",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Player’s Handbook (2014), p. 24, Dark Elf",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks the three legacy Drow proficiencies; actual weapon attacks open."
         },
         {
           "name": "Superior Darkvision 120 ft",
           "level": 1,
-          "sourceReview": "catalog_inventory",
-          "runtimeReview": "partial_browser_coverage",
+          "sourceReview": "primary_rule_checked",
           "replaces": "Darkvision 60 ft",
+          "sourceLocation": "Player’s Handbook (2014), p. 24, Dark Elf",
+          "runtimeReview": "partial_browser_coverage",
           "evidence": "The sheet’s senses and character text export list this range after a save and reload."
         }
       ]
@@ -821,14 +827,16 @@
         {
           "name": "Natural Illusionist",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Player’s Handbook (2014), p. 37, Forest Gnome",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks Minor Illusion species source and INT; cast workflow open."
         },
         {
           "name": "Speak with Small Beasts",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Player’s Handbook (2014), p. 37, Forest Gnome",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks species-only communication action with no resource cost; target interaction is tabletop."
         }

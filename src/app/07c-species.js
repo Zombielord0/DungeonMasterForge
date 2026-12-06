@@ -638,7 +638,7 @@ Object.assign(FEAT_DESC, {
   "Elf Weapon Training": "Proficiency with longswords, shortswords, shortbows and longbows.", "High Elf Cantrip": "One wizard cantrip of your choice, cast with INT.",
   "Fleet of Foot": "Base walking speed of 35 ft (included).", "Mask of the Wild": "You may attempt to hide in light natural obscurity, including foliage, heavy rain, falling snow or mist. Confirm the surroundings and resolve the Hide attempt at the table.",
   "Superior Darkvision 120 ft": "See 120 ft in dim light as if bright, and in darkness in shades of grey.",
-  "Sunlight Sensitivity": "Disadvantage on attacks and sight-based Perception in direct sunlight.",
+  "Sunlight Sensitivity": "Apply disadvantage to your attack roll if you or your target are in direct sunlight. Apply disadvantage to a sight-based Wisdom (Perception) check if you or what you are trying to see are in direct sunlight.",
   "Drow Magic": "Know Dancing Lights. At character level 3 gain one innate Faerie Fire cast, and at level 5 gain one innate Darkness cast. Recover each after a long rest; Charisma is the spellcasting ability.",
   "Drow Weapon Training": "Proficiency with rapiers, shortswords and hand crossbows.",
   "Naturally Stealthy": "You may attempt to hide when the only obscurity is a creature at least one size larger than you. Confirm the situation and resolve the Hide attempt with the DM.",
