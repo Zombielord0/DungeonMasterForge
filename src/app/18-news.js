@@ -2,6 +2,12 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-06-mobile-sheet-resume", date:"2026-12-06", title:"Pick up where you left off on your phone", go:"roster", items:[
+    "Refreshing a signed-in sheet now brings you back to the same character. Turning your phone keeps the field you’re editing, and saves the change when you leave the field."
+  ] },
+  { id:"2026-12-06-delete-character-controls", date:"2026-12-06", title:"Find Delete character on both kinds of sheet", go:"roster", items:[
+    "Standard and Gestalt sheets now have Delete character. On phones, look under More. The confirmation tells you what will be deleted before anything changes."
+  ] },
   { id:"2026-12-06-gestalt-party-rules-sync", date:"2026-12-06", title:"See when Gestalt rules reach the party", go:"tracker", items:[
     "Save Gestalt rules in your party’s linked Tracker and wait for the shared confirmation. The Forge now warns if you changed a different Tracker or if the server hasn’t received the rules yet."
   ] },

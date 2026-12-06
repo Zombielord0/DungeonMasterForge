@@ -56,6 +56,7 @@ const Portal = window.Portal = {
   hbPut, hbDel,
   hbReqs: () => S.hbReqs, hbReqPut, hbReqDel, hbReqApprove, reloadHomebrew: () => loadHomebrew(),
   renderJournal: () => renderJournal(),
+  characterScope: () => S.user && (S.privateMode ? `private:${S.user.id}` : S.camp ? `campaign:${S.user.id}:${S.camp.id}` : null),
   linkedTrackerId: () => Portal.cloud && isDM() ? trackerId() : null,
   publishCampaignRules: tracker => publishShared(tracker),
   inParty: partyIncludes, changeParty,
@@ -434,7 +435,7 @@ async function openPrivateCharacters() {
     PCS.roster = docs.map(d => pcEnsure(incoming(d).data));
     currentPC = null; RC.id = null;
     localStorage.setItem(PRIVATE_KEY + S.user.id, "1");
-    closeGate(); unhide(); applyMode(null); acctButton(); rerender(true);
+    closeGate(); unhide(); rosterAfterLoad(); applyMode(null); acctButton(); rerender(true);
     location.hash = "#roster"; setBadgeText("✓ Private characters", true);
   } catch (e) {
     if (!S.privateMode && !Portal.cloud) showSetup();
@@ -570,6 +571,7 @@ async function startCloud() {
   for (const id of r.data.withdrawn || []) S.withdrawn.add(id);
   PCS.roster.forEach(pcEnsure);
   S.charactersLoaded = true;
+  rosterAfterLoad();
   syncTracker();
   rerender(true);
   setBadgeText("✓ Characters saved", true);

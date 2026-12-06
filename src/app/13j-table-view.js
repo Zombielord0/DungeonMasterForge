@@ -15,13 +15,18 @@ function restoreSheetFightReturn() {
   if (back.parentElement !== jump) jump.prepend(back);
 }
 
+let lastPhoneTable = null;
 function sheetTableState(main, c) {
   const panels = $("#sheetTablePanels", main);
-  if (!c || !panels || panels.dataset.character !== c.id) return {};
-  return {
-    tab: panels.dataset.active,
-    open: new Set($$("details[data-table-details][open]", panels).map(d => d.dataset.tableDetails)),
-  };
+  if (!c) return {};
+  if (panels?.dataset.character) {
+    lastPhoneTable = {
+      id: panels.dataset.character, tab: panels.dataset.active,
+      open: new Set($$("details[data-table-details][open]", panels).map(d => d.dataset.tableDetails)),
+    };
+  }
+  // The wide layout has no table panels; restore the active tab and open groups on a return to portrait.
+  return lastPhoneTable?.id === c.id ? lastPhoneTable : {};
 }
 
 function sheetTableDetails(key, title, open) {
@@ -51,6 +56,14 @@ function createSheetTable(c) {
 }
 
 function finishSheetTable(c, main, state, wrap, spells) {
+  const deleteButton = $("[data-delete-character]", wrap);
+  const more = wrap.querySelector('[data-sheet-panel="more"]');
+  if (deleteButton && more) {
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    actions.append(deleteButton);
+    more.append(actions);
+  }
   if (!spells.firstElementChild) {
     const empty = document.createElement("p");
     empty.className = "card muted";

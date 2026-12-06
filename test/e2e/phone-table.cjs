@@ -313,6 +313,29 @@ const server = http.createServer(async (req, res) => {
     assert.equal(await widthOf(features), gestaltFull);
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("dmforge.sheetWidths.v1"))["standard|abilities"]), "half");
 
+    // Both saved character types expose the same deliberate delete action.
+    await page.setViewportSize({width:390,height:844});
+    await tab("More").tap();
+    const deleteButton = page.locator("#sheet-panel-more").getByRole("button",{name:"Delete character",exact:true});
+    await deleteButton.tap();
+    assert.match(await page.locator("#modalMsg").textContent(),/Aldric Gestalt/);
+    await page.locator("#modalNo").tap();
+    assert.ok(await page.evaluate(() => PCS.roster.some(x => x.name === "Aldric Gestalt")));
+    await deleteButton.tap();
+    await page.locator("#modalYes").tap();
+    await page.waitForFunction(() => !PCS.roster.some(x => x.name === "Aldric Gestalt"));
+    await switcher.tap();
+    await page.getByRole("button",{name:/Bera Test/}).tap();
+    await tab("More").tap();
+    await deleteButton.tap();
+    assert.match(await page.locator("#modalMsg").textContent(),/Bera Test/);
+    await page.locator("#modalYes").tap();
+    await page.waitForFunction(() => !PCS.roster.some(x => x.name === "Bera Test"));
+    await page.reload();
+    await page.waitForFunction(() => PCS.roster.length === 1);
+    assert.ok(await page.evaluate(() => PCS.roster.every(x => !["Aldric Gestalt","Bera Test"].includes(x.name))));
+    console.log("PASS Standard and Gestalt deletion on mobile, cancellation and reload persistence");
+
     assert.deepEqual(errors, []);
     console.log("PASS Gestalt phone tabs, sticky HP, turn controls, spell details, 320px layout, and desktop sheet");
 

@@ -63,6 +63,35 @@ function clearUnsupportedAttunement(c, item) {
   return true;
 }
 
+function characterDeleteButton(c) {
+  if (pcIsDraft(c)) return '<button class="btn sm danger" type="button" data-ra="del" data-delete-character>Delete draft</button>';
+  if (!PCS.roster.includes(c)) return "";
+  return '<button class="btn sm danger" type="button" data-ra="del" data-delete-character>Delete character</button>';
+}
+async function deleteSavedCharacter(c) {
+  if (!c || pcIsDraft(c) || !PCS.roster.includes(c)) return;
+  const hosted = !!window.Portal?.cloud;
+  const privateSheet = !!window.Portal?.privateMode?.();
+  const scope = rcSessionKey();
+  const note = hosted ? "This removes that copy from this campaign. Private originals and other campaign copies stay."
+    : "This removes the saved sheet from this list. Copies already in campaigns stay there.";
+  if (!await confirmBox("Delete character?", `Delete ${c.name}? ${note}`, "Delete")) return;
+  if (!PCS.roster.includes(c) || hosted !== !!window.Portal?.cloud || privateSheet !== !!window.Portal?.privateMode?.() ||
+      scope !== rcSessionKey()) return;
+  PCS.roster = PCS.roster.filter(x => x !== c);
+  if (currentPC?.id === c.id) currentPC = null;
+  if (RC.id === c.id) RC.id = null;
+  try {
+    for (const key of [scope, RC_LAST]) if (key && sessionStorage.getItem(key) === c.id) sessionStorage.removeItem(key);
+  } catch { }
+  pcPersist(); renderRosterTab();
+  if ((hosted || privateSheet) && !await Portal.flushForReload()) {
+    toast("Removed from this list, but the account hasn't confirmed the change yet.");
+    return;
+  }
+  toast(`${c.name} deleted`);
+}
+
 function characterPartyActions(c) {
   if (window.Portal?.privateMode?.()) return Portal.privateActions(c);
   const localAdd = exclude => `<div class="pc-actions"><select class="campSelect" id="rcCamp" aria-label="Campaign" data-exclude-camp="${esc(exclude || "")}"></select><button class="btn primary sm" type="button" data-ra="camp">+ Add to ${exclude ? "another Tracker" : "campaign"} party</button></div>`;
@@ -155,7 +184,7 @@ function rosterHTML(c) {
   const L = c.spell ? spellLimits(c) : null;
   return `${quickSheetHTML(c)}<div class="card" data-table-more="setup">
     <div class="row" style="align-items:flex-start;flex-wrap:wrap"><input class="title-input" type="text" data-rf="name" value="${esc(c.name)}" aria-label="Character name" style="flex:1 1 260px">
-      <div style="flex:0 1 auto;min-width:0;display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" type="button" data-ra="sheet">⎙ Export character sheet</button><button class="btn sm" type="button" data-ra="cards" title="Printable cards for this character's prepared spells">🃏 Spell cards</button><button class="btn sm" type="button" data-ra="copy">Copy as text</button><button class="btn sm" type="button" data-pcfile title="A Forge character file you can import again, here or on another device">⬇ Save as file</button>${edOf(c) === "2024" && typeof gbAvailable === "function" && gbAvailable() ? `<button class="btn sm" type="button" data-pcconvert title="Make a Gestalt version of this character; this one stays as it is">⇄ Convert to Gestalt</button>` : ""}<button class="btn sm danger" type="button" data-ra="del">✕ Delete</button></div></div>
+      <div style="flex:0 1 auto;min-width:0;display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" type="button" data-ra="sheet">⎙ Export character sheet</button><button class="btn sm" type="button" data-ra="cards" title="Printable cards for this character's prepared spells">🃏 Spell cards</button><button class="btn sm" type="button" data-ra="copy">Copy as text</button><button class="btn sm" type="button" data-pcfile title="A Forge character file you can import again, here or on another device">⬇ Save as file</button>${edOf(c) === "2024" && typeof gbAvailable === "function" && gbAvailable() ? `<button class="btn sm" type="button" data-pcconvert title="Make a Gestalt version of this character; this one stays as it is">⇄ Convert to Gestalt</button>` : ""}${characterDeleteButton(c)}</div></div>
     <div class="gen-sub"><span class="tag gold">${esc(raceLabel(c))} ${esc((c.multi || []).length ? classLine(c) : c.cls)}</span>${(c.multi || []).length ? `<span class="tag">Level ${totalLv(c)}</span>` : ""}<span class="tag">${esc(edOf(c))} rules</span><span class="tag">${esc(c.bg)}</span>${c.custom ? `<span class="tag">Custom build</span>` : ""}</div>
     <div class="rc-grid">
       ${subclassPrintingHTML(c)}
@@ -597,6 +626,16 @@ spFiltersSync();
   main.addEventListener("click", async e => {
     const dr = e.target.closest("[data-draft]");
     if (dr) { const k = dr.dataset.draft; if (k === "forge") forgeOpen(); else if (k === "keep") keepPC(); else if (k === "reroll" && window.pcReroll) pcReroll(); else if (k === "discard") discardPC(); return; }
+    const del = e.target.closest("[data-delete-character]");
+    if (del) {
+      del.disabled = true;
+      try {
+        const c = rosterCur();
+        if (pcIsDraft(c)) await discardPC();
+        else await deleteSavedCharacter(c);
+      } finally { del.disabled = false; }
+      return;
+    }
     if (e.target.closest("[data-gbedit]")) { const g = rosterCur(); if (CharacterProgression.isGestalt(g)) gbEdit(g); return; }
     const c = rosterCur(); if (!pcUsesStandardRules(c)) return; const t = e.target;
     const sk = t.closest("[data-rsk]");
@@ -611,11 +650,6 @@ spFiltersSync();
       else if (k === "joinParty" || k === "leaveParty") {
         a.disabled = true;
         try { await Portal.changeParty(c, k === "joinParty"); } finally { a.disabled = false; }
-      }
-      else if (k === "del" && pcIsDraft(c)) discardPC();
-      else if (k === "del") {
-        if (!(await confirmBox("Delete character?", `Delete ${c.name}? Copies already added to a campaign party stay there.`, "Delete"))) return;
-        PCS.roster = PCS.roster.filter(x => x.id !== c.id); RC.id = null; pcPersist(); renderRosterTab(); toast(`${c.name} deleted`);
       }
       else if (k === "addInv") { c.inv.push({ id: uid("i"), n: "", qty: 1, note: "", att: false }); pcPersist(); renderRosterMain(); const ins = $$('[data-rinv="n"]', main); if (ins.length) ins[ins.length - 1].focus(); }
       else if (k === "browse") IT.target = c.id;

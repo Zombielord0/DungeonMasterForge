@@ -376,7 +376,7 @@ function gbEdit(c) {
 /* The Gestalt sheet for now: the build, both tracks, and what is still to come. */
 function gestaltSheetHTML(c, phone = false) {
   const error = GP.gestaltRecordError(c);
-  const head = `<h2>${esc(c.name || "Gestalt character")}</h2><p>${esc(classLine(c))}</p>`;
+  const head = `<h2>${esc(c.name || "Gestalt character")}</h2><p>${esc(classLine(c))}</p>${characterDeleteButton(c)}`;
   if (error || !c.gestaltBuild) return `<div class="card">${head}<p>${esc(error || "This Gestalt character has no build saved, so its sheet can't be shown. Make it again with the Gestalt builder.")}</p></div>`;
   const missing = gbMissingClass(c);
   if (missing) return `<div class="card" data-gbmissing>${head}<p>This character uses the homebrew class ${esc(missing)}, which isn't on this device. Ask your DM to share it (Homebrew tab), then open the sheet again.</p></div>`;

@@ -95,11 +95,27 @@ function rosterFoldPhone() { const c = rosterCur(); if (!hdrPhone.matches || !PC
 /* a list the player opens themselves stays open for that character */
 $("#rosterBox > summary").addEventListener("click", () => { const c = rosterCur(); if (c) rosterFoldedFor = c.id; });
 $("#skipLink").addEventListener("click", () => { const v = $("section.view.active"); if (!v) return; v.tabIndex = -1; v.focus(); v.scrollIntoView({ block: "start" }); });
+let rosterAutoForge = false;
+$("#forgeBox").addEventListener("click", () => { rosterAutoForge = false; });
+$("#forgeBox").addEventListener("input", () => { rosterAutoForge = false; });
+function rosterAfterLoad() {
+  // The older Character link may have opened Forge while the account's characters were still loading.
+  // Close only that automatic opening, never a Forge the player has touched or an active builder.
+  if (!rosterAutoForge || !PCS.roster.length) return;
+  rosterAutoForge = false;
+  if (!CB.on) forgeOpen(false);
+}
 function route() {
   const views = (window.Portal && Portal.views) || ["generate", "npc", "world", "monsters", "character", "roster", "compendium", "spells", "feats", "items", "map", "tracker", "homebrew", "requests"];
   let v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : ((window.Portal && Portal.home) || "generate");
   /* Characters and My Characters are one tab (#roster) since 2026-11-19; #character (old links, a player's home) opens it with the forge form */
-  if (v === "character") { v = "roster"; if (!PCS.roster.length && !currentPC) forgeOpen(); }
+  if (v === "character") {
+    v = "roster";
+    if (!PCS.roster.length && !currentPC && !$("#forgeBox").open) {
+      rosterAutoForge = true;
+      forgeOpen();
+    }
+  }
   if (FIGHT.sheet && v !== "roster") fightClose();
   /* the address says #roster too: refreshes after level-up, dialogs and homebrew changes check location.hash */
   if (v === "roster" && location.hash !== "#roster") history.replaceState(null, "", "#roster");
@@ -132,9 +148,27 @@ function route() {
   if (window.sideReady) sideSync(v); /* the side menu (21-sidebar.js) starts after the first route() */
 }
 window.addEventListener("hashchange", route);
-hdrPhone.addEventListener("change", () => {
-  if ($("#view-roster").classList.contains("active") && !$("#rosterMain").hidden) renderRosterMain();
-  else syncSheetTableNav();
+let sheetViewportPending = false;
+function syncRosterViewport() {
+  const main = $("#rosterMain");
+  if (!$("#view-roster").classList.contains("active") || main.hidden) {
+    sheetViewportPending = false;
+    syncSheetTableNav();
+    return;
+  }
+  // The two layouts rebuild the sheet. Wait for the current edit to commit before
+  // replacing its control (some inputs, like ability scores, save on change).
+  const field = document.activeElement;
+  if (main.contains(field) && field.matches('input:not([type=checkbox]):not([type=radio]), textarea, select, [contenteditable="true"]')) {
+    sheetViewportPending = true;
+    return;
+  }
+  sheetViewportPending = false;
+  renderRosterMain();
+}
+hdrPhone.addEventListener("change", syncRosterViewport);
+$("#rosterMain").addEventListener("focusout", () => {
+  if (sheetViewportPending) setTimeout(syncRosterViewport, 0);
 });
 
 /* ======================= Boot ======================= */
@@ -142,4 +176,4 @@ hbLoadLocal(); // the campaign's homebrew replaces this once signed in
 pcRestore();
 route();
 renderCampList();
-Store.init().then(() => { try { worldAdopt(); } catch (e) { console.warn(e); } renderCampList(); pcAdoptRemote(); itemsAdopt(); pcSelectsRefresh(); if (location.hash === "#compendium") compendiumSearch(); if (location.hash === "#tracker") renderTracker(); if (location.hash === "#roster") { renderRosterTab(); rosterFoldPhone(); } });
+Store.init().then(() => { try { worldAdopt(); } catch (e) { console.warn(e); } renderCampList(); pcAdoptRemote(); itemsAdopt(); pcSelectsRefresh(); if (location.hash === "#compendium") compendiumSearch(); if (location.hash === "#tracker") renderTracker(); if (location.hash === "#roster") { rosterAfterLoad(); renderRosterTab(); rosterFoldPhone(); } });
