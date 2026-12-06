@@ -140,12 +140,37 @@ const server = http.createServer((req, res) => {
   check("atlas view: places not found yet are shown to the DM, marked hidden", hid.labels.includes("Sunken Crypt") && hid.crypt.hidden, JSON.stringify(hid));
   const pref = await p.evaluate(ids => { const m = atlasOf(ids.r), keep = JSON.stringify(m.pins); m.pins[ids.north] = { ...m.pins[ids.frost] }; m.pins[ids.north].x += .01; const cv = $("#atlasCv"), r = cv.getBoundingClientRect(), q = m.pins[ids.frost]; const h = atlasHit({ clientX: r.left + q.x * r.width, clientY: r.top + q.y * r.height }); m.pins = JSON.parse(keep); return h.pin && h.pin.id; }, ids);
   check("atlas view: a click on a place's pin picks the place, even next to a region's name", pref === ids.frost, String(pref));
-  // the pin menu: reveal
-  const c0 = await pinAt(ids.crypt); await p.mouse.click(c0.x, c0.y);
-  await p.waitForSelector('#atlasMenu:not([hidden]) [data-atp="reveal"]');
-  await p.click('#atlasMenu [data-atp="reveal"]');
+  // Test menu input with fixed positions instead of screenshot-scale
+  // coordinates from the random terrain. Generation/spacing and pin priority are tested above.
+  await p.evaluate(ids => {
+    const m = atlasOf(ids.r);
+    m.pins[ids.crypt] = { x: .34, y: .43, m: 1 };
+    m.pins[ids.frost] = { x: .44, y: .53, m: 1 };
+    atlasRender();
+  }, ids);
+  const revealPin = async id => {
+    const point = await pinAt(id);
+    const hit = await p.evaluate(({x,y}) => ({
+      canvas: document.elementFromPoint(x, y)?.id,
+      pin: atlasHit({clientX:x, clientY:y}).pin?.id
+    }), point);
+    if (hit.canvas !== "atlasCv" || hit.pin !== id) {
+      throw new Error("Atlas pin is not the click target: " + JSON.stringify({id, point, hit}));
+    }
+    await p.mouse.click(point.x, point.y);
+    await p.waitForFunction(id => ATLAS_VIEW.menu === id &&
+      !!document.querySelector('#atlasMenu:not([hidden]) [data-atp="reveal"]'), id, {timeout:5000});
+    await p.locator('#atlasMenu [data-atp="reveal"]').click();
+  };
+  await revealPin(ids.crypt);
   check("atlas view: the pin menu reveals a place", await p.evaluate(ids => !!wp(ids.crypt).found, ids));
-  const f0 = await pinAt(ids.frost); await p.mouse.click(f0.x, f0.y); await p.waitForSelector('#atlasMenu:not([hidden]) [data-atp="reveal"]'); await p.click('#atlasMenu [data-atp="reveal"]');
+  // Frostford sits where the Crypt's menu can extend. A dismissed menu must
+  // actually leave the canvas clickable, not merely receive a hidden attribute.
+  const closed = await p.locator("#atlasMenu").evaluate(menu => ({
+    hidden: menu.hidden, display: getComputedStyle(menu).display
+  }));
+  check("atlas view: the closed pin menu does not cover the map", closed.hidden && closed.display === "none", JSON.stringify(closed));
+  await revealPin(ids.frost);
   check("atlas view: revealing a place also reveals the regions above it", await p.evaluate(ids => !!(wp(ids.frost).found && wp(ids.north).found && wp(ids.r).found), ids));
   const fits = await p.evaluate(ids => { const m = atlasOf(ids.r); m.pins[ids.bell] = { x: .5, y: .97, m: 1 }; atlasRender(); const pin = atlasPins(ids.r, false).find(x => x.id === ids.bell); atlasMenuShow(pin); const a = $("#atlasMenu").getBoundingClientRect(), w = $(".atlas-wrap").getBoundingClientRect(); atlasMenuHide(); return a.bottom <= w.bottom + 1 && a.top >= w.top - 1; }, ids);
   check("atlas view: a pin near the bottom opens its menu above it, inside the map", fits);
