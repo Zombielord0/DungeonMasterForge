@@ -431,6 +431,44 @@ test("a DM can create a campaign without naming it", async () => {
   assert.equal(r.body.displayName, "DM");
 });
 
+test("campaign creation publishes chosen edition and Gestalt rules before the first player joins", async () => {
+  const dm = { id: "u-create-rules-dm", email: "creation-dm@example.com" };
+  const player = { id: "u-create-rules-player", email: "creation-player@example.com" };
+  const record = JSON.parse(readFileSync(new URL("./e2e/fixtures/gestalt-fighter-wizard.json", import.meta.url)));
+  const create = (edition, mode) => call(dm, "POST", "campaigns", {
+    name: "Formation", sourceRules: { edition, books: ["tob3", "tob3", "invalid id"], homebrew: true }, gestaltRules: { mode },
+  });
+  assert.equal((await create("2014", "mixed")).status, 400);
+  assert.equal((await create("2024", "unknown")).status, 400);
+  assert.equal((await create("2025", "standard")).status, 400);
+  const cases = [
+    ["2014", "standard", 201, 403],
+    ["2024", "mixed", 201, 201],
+    ["2024", "gestalt", 403, 201],
+  ];
+  for (const [edition, mode, std, gestalt] of cases) {
+    const made = await create(edition, mode);
+    assert.equal(made.status, 201, JSON.stringify(made.body));
+    const path = `campaigns/${made.body.id}`;
+    const me = (await call(dm, "GET", "me")).body.campaigns.find(c => c.id === made.body.id);
+    assert.deepEqual(me.trackerSetup.sourceRules, { edition, books: ["tob3"], homebrew: true });
+    assert.equal(me.trackerSetup.gestaltRules.mode, mode);
+    assert.equal((await call(player, "POST", "join", { code: made.body.code, displayName: "Player" })).status, 200);
+    const shared = (await call(player, "GET", path + "/shared")).body.journal.data;
+    assert.deepEqual(shared.sourceRules, me.trackerSetup.sourceRules);
+    assert.equal(shared.gestaltRules.mode, mode);
+    assert.equal((await call(player, "POST", path + "/characters", { inParty: true, data: { ...thorin, ed: edition } })).status, std);
+    assert.equal((await call(player, "POST", path + "/characters", { inParty: true, data: record })).status, gestalt);
+    const published = await call(dm, "PUT", path + "/shared/journal", { data: shared });
+    assert.equal(published.status, 200);
+    const after = (await call(dm, "GET", "me")).body.campaigns.find(c => c.id === made.body.id);
+    assert.deepEqual(after.trackerSetup, me.trackerSetup, "rules remain recoverable if the first Tracker upload is interrupted");
+    const updated = (await call(player, "GET", path + "/shared")).body.journal.data;
+    assert.equal(updated.gestaltRules.mode, mode);
+    assert.deepEqual(updated.gestaltLog, shared.gestaltLog, "first publish does not duplicate the initial audit line");
+  }
+});
+
 test("each account keeps its own private saved data (Tracker, World, NPCs)", async t => {
   const camp = { id: "c-velmor", name: "Ashes of Velmor", npcs: [{ id: "n1", name: "Sera" }] };
   await t.test("starts empty", async () => {
@@ -819,4 +857,64 @@ test("legacy party restore republishes only untouched sheets hidden by the migra
   const again = await pool.query(migration);
   assert.equal(again.rowCount, 0, "no fallback to a real withdrawal if no untouched sheets remain");
   assert.deepEqual((await call(DM, "GET", path)).body.characters.map(c => c.id).sort(), ["already-in-party", "legacy-original"]);
+});
+
+test("private account characters copy to a party by code without leaking originals or duplicating campaign edits", async () => {
+  const one = await call(DM,"POST","campaigns",{name:"Private copy one",displayName:"DM"});
+  const two = await call(DM,"POST","campaigns",{name:"Private copy two",displayName:"DM"});
+  const record = {...thorin,id:"pc-vault-red",name:"Vault Red",hpCur:40};
+  const fresh = {...thorin,id:"pc-vault-other",name:"Not shared"};
+  const path = "me/docs/pc-private."+record.id, scope = "me/docs?scope=private-characters";
+  const join = (who, code, characterId=record.id) => call(who,"POST","join-with-character",{characterId,code,displayName:"Hiker"});
+  assert.equal((await call(AVA,"PUT",path,{data:record,baseVersion:0})).status,200);
+  assert.equal((await call(AVA,"PUT","me/docs/pc-private."+fresh.id,{data:fresh,baseVersion:0})).status,200);
+  assert.equal((await call(null,"GET",scope)).status,401);
+  assert.equal((await call(DM,"GET",scope)).body.docs.length,0);
+  assert.equal((await call(AVA,"GET","me/docs")).body.docs.some(d=>d.id.startsWith("pc-private.")),false);
+  assert.equal((await join(BEN,one.body.code)).status,404);
+  assert.equal((await join(AVA,"WRONG")).status,404);
+  assert.equal((await call(AVA,"GET","me")).body.campaigns.some(k=>k.id===one.body.id),false);
+  const added=await join(AVA,one.body.code);
+  assert.equal(added.status,201); assert.equal(added.body.id,one.body.id);
+  assert.notEqual(added.body.characterId,record.id);
+  const dest=`campaigns/${one.body.id}/characters`;
+  const shown=(await call(DM,"GET",dest)).body.characters;
+  assert.deepEqual(shown.map(x=>[x.data.name,x.inParty]),[["Vault Red",true]]);
+  assert.equal((await call(BEN,"GET",dest)).status,403);
+  const characterId=added.body.characterId;
+  const copy=shown[0];
+  assert.equal((await call(AVA,"PUT",dest+"/"+characterId,{baseVersion:copy.version,data:{...copy.data,hpCur:20}})).status,200);
+  const repeat=await join(AVA,one.body.code);
+  assert.deepEqual(repeat.body,{id:one.body.id,name:"Private copy one",characterId,alreadyAdded:true});
+  assert.equal((await call(DM,"GET",dest)).body.characters[0].data.hpCur,20);
+  assert.equal((await join(AVA,two.body.code)).status,201);
+  assert.equal((await call(DM,"GET",`campaigns/${two.body.id}/characters`)).body.characters[0].data.hpCur,40);
+  const archive=await call(AVA,"GET",scope);
+  assert.deepEqual(archive.body.docs.find(d=>d.data.id===record.id).data,record);
+  const wrongVersion=await call(AVA,"DELETE",path,{baseVersion:999});
+  assert.equal(wrongVersion.status,409);
+  assert.equal((await call(AVA,"DELETE",path,{baseVersion:1})).status,200);
+  assert.equal((await call(DM,"GET",dest)).body.characters.length,1);
+});
+
+test("campaign rejection leaves the account's private Gestalt sheet and membership unchanged",async()=>{
+  const record=JSON.parse(readFileSync(new URL("./e2e/fixtures/gestalt-fighter-wizard.json",import.meta.url)));
+  record.id="pc-vault-gestalt";
+  const k=await call(DM,"POST","campaigns",{name:"Vault standard only",displayName:"DM"});
+  assert.equal((await call(AVA,"PUT","me/docs/pc-private."+record.id,{data:record})).status,200);
+  const r=await call(AVA,"POST","join-with-character",{code:k.body.code,displayName:"Ava",characterId:record.id});
+  assert.equal(r.status,403);
+  assert.equal((await call(AVA,"GET","me")).body.campaigns.some(x=>x.id===k.body.id),false);
+  assert.equal((await call(DM,"GET",`campaigns/${k.body.id}/characters`)).body.characters.length,0);
+  assert.ok((await call(AVA,"GET","me/docs?scope=private-characters")).body.docs.some(x=>x.data.id===record.id));
+  const enabled=await call(DM,"POST","campaigns",{
+    name:"Vault 2024 Gestalt",displayName:"DM",sourceRules:{edition:"2024"},gestaltRules:{mode:"gestalt",variants:[record.gestaltVariant]},
+  });
+  assert.equal(enabled.status,201);
+  const settings=(await call(DM,"GET",`campaigns/${enabled.body.id}/shared`)).body.journal.data.gestaltRules;
+  assert.deepEqual(settings.variants,[record.gestaltVariant]);
+  // No DM client has opened or published a Tracker yet; the code uses the creation rules.
+  const allowed=await call(AVA,"POST","join-with-character",{code:enabled.body.code,displayName:"Ava",characterId:record.id});
+  assert.equal(allowed.status,201);
+  assert.equal((await call(DM,"GET",`campaigns/${enabled.body.id}/characters`)).body.characters[0].data.characterLevel,record.characterLevel);
 });

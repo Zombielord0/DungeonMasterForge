@@ -350,7 +350,10 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
     <div class="card side">
       <div class="sec-h"><h3>Campaigns</h3></div>
       <div id="campList"></div>
-      <button class="btn wide" id="newCamp" style="margin-top:6px">+ New blank campaign</button>
+      <form id="newCampForm">
+        <div id="newCampFields"></div>
+        <button class="btn wide" type="submit" id="newCamp" style="margin-top:6px">+ New blank campaign</button>
+      </form>
       <label class="btn wide" style="display:block;text-align:center;margin-top:6px" title="A Forge campaign file, or a MythWeaver account export">⬆ Import campaign<input type="file" id="importFile" accept=".json,application/json" hidden></label>
       <input type="file" id="npcPicFile" accept="image/*" hidden>
     </div>

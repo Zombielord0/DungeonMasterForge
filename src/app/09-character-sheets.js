@@ -69,7 +69,7 @@ function pcPersist() {
   PCS.cur = currentPC; PCS.updated = Date.now();
   if (currentPC) { const i = PCS.roster.findIndex(x => x.id === currentPC.id); if (i >= 0) PCS.roster[i] = currentPC; }
   // Signed in to a campaign: save the sheet to the account. Party membership is separate.
-  if (window.Portal && Portal.cloud) { Portal.changed(); return; }
+  if (window.Portal && (Portal.cloud || Portal.privateMode?.())) { Portal.changed(); return; }
   pcWriteLocal();
   if (Store.mode !== "db" || !Store.col || Store.readOnly) return;
   pcRemoteDirty = true;

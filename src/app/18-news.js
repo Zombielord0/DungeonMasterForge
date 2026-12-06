@@ -2,6 +2,15 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-06-gestalt-party-rules-sync", date:"2026-12-06", title:"See when Gestalt rules reach the party", go:"tracker", items:[
+    "Save Gestalt rules in your party’s linked Tracker and wait for the shared confirmation. The Forge now warns if you changed a different Tracker or if the server hasn’t received the rules yet."
+  ] },
+  { id:"2026-12-06-campaign-creation-rules", date:"2026-12-06", title:"Choose edition and Gestalt when creating a campaign", go:"tracker", items:[
+    "Set the rules before inviting players: choose open rules, 2014, or 2024. For 2024, choose Standard, Mixed, or Gestalt only, and optionally pick a Gestalt variant."
+  ] },
+  { id:"2026-12-06-private-character-library", date:"2026-12-06", title:"Keep private characters and share a campaign copy", go:"roster", items:[
+    "Open Private characters from your account. Save a sheet there, then use Add to campaign by code. The party gets only that character’s separate copy; the original stays in your account."
+  ] },
   { id: "2026-12-06-gearforged-legacy-languages", date: "2026-12-06", title: "Legacy Gearforged chassis grant their printed languages", go: "compendium", items: [
     "In the 2014 rules view, Gearforged speak Common, Machine Speech, and the language for their chassis. Human Chassis gets a choice. The revised origin language rules are unchanged."
   ] },

@@ -58,6 +58,40 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await ava.fill("#jCode", code); await ava.click("#joinForm button[type=submit]"); await ava.waitForSelector("#gate:not(.open)", { state: "attached" }); await ava.waitForTimeout(500);
     await ava.click("#acctBtn"); await ava.waitForSelector("#gate.open");
     check("a player's Account window has no rename", await ava.locator("#aRename").count() === 0 && /Velmor Reborn/.test(await ava.textContent("#gate")));
+    // 9. Choose both rules up front, and make them available without asking the DM to publish.
+    await dm.click("#acctBtn"); await dm.click("text=Join or start another campaign"); await dm.waitForSelector("#dmForm");
+    const edition = dm.locator("#dmForm [name=campaignEdition]"), mode = dm.locator("#dmForm [name=campaignMode]");
+    await edition.selectOption("2014");
+    check("2014 campaigns can't select Gestalt on the creation form", await mode.isDisabled());
+    await edition.selectOption("2024"); await mode.selectOption("mixed");
+    await edition.selectOption("2014"); await edition.selectOption("2024");
+    check("switching to 2014 resets a prior Gestalt selection", await mode.inputValue() === "standard");
+    await mode.selectOption("mixed");
+    await dm.locator("#dmForm [name=campaignVariant]").selectOption("balanced");
+    await dm.fill("#dCamp", "Gestalt Academy"); await dm.click("#dmForm button[type=submit]");
+    await dm.waitForFunction(() => Store.list().some(t => t.name === "Gestalt Academy" && t.sourceRules?.edition === "2024" && t.gestaltRules?.mode === "mixed"));
+    check("the new Tracker has the 2024 edition and Mixed mode before a player joins", true);
+    await dm.reload();
+    await dm.waitForFunction(() => window.Portal?.sourceRules()?.edition === "2024" && Portal.gestaltRules()?.mode === "mixed" && Portal.gestaltRules()?.variants?.join() === "balanced");
+    const code2 = (await dm.locator(".join-code").textContent()).trim();
+    const ben = await mk("ben"); await signUp(ben, "Ben", "ben@example.com"); await ben.waitForSelector("#joinForm");
+    await ben.fill("#jCode", code2); await ben.click("#joinForm button[type=submit]");
+    await ben.waitForFunction(() => window.Portal?.sourceRules()?.edition === "2024" && Portal.gestaltRules()?.mode === "mixed" && Portal.gestaltRules()?.variants?.join() === "balanced");
+    check("a player gets the chosen rules immediately after joining", true);
+
+    // 10. Both local Tracker creation entry points offer the same choices without sign-in.
+    const local = await mk("local");
+    await local.addInitScript(() => localStorage.setItem("dmforge.offline", "1"));
+    await local.goto(URL + "#tracker");
+    const empty = local.locator("#campMain [data-newcamp-form]");
+    await empty.locator("[name=campaignEdition]").selectOption("2024");
+    await empty.locator("[name=campaignMode]").selectOption("gestalt");
+    await empty.locator("button[type=submit]").click();
+    check("the empty Tracker can start a 2024 Gestalt-only campaign", await local.evaluate(() => curCamp().sourceRules.edition === "2024" && curCamp().gestaltRules.mode === "gestalt"));
+    await local.locator("#newCampForm [name=campaignEdition]").selectOption("2014");
+    check("the Tracker sidebar also disallows 2014 Gestalt", await local.locator("#newCampForm [name=campaignMode]").isDisabled());
+    await local.click("#newCamp");
+    check("the Tracker sidebar can start a 2014 Standard campaign", await local.evaluate(() => curCamp().sourceRules.edition === "2014" && curCamp().gestaltRules.mode === "standard"));
     check("no page errors", !errs.length, errs.join(" | "));
   } catch (e) { console.error(e); fails++; }
   await browser.close(); srv.kill();

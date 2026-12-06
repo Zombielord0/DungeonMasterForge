@@ -15,6 +15,8 @@ import {
 
 const OFFLINE_KEY = "dmforge.offline";
 const CAMP_KEY = "dmforge.campaign";
+const PRIVATE_KEY = "dmforge.privateCharacters.";
+const PRIVATE_DOC = "pc-private.";
 const LAST_KEY = "dmforge.lastCampaign."; // + user id: the campaign and role from last visit
 const OFFERED_KEY = "dmforge.uploadOffered.";
 const ALL_VIEWS = ["generate", "npc", "world", "monsters", "character", "roster", "compendium", "spells", "feats", "items", "map", "tracker", "homebrew", "journal", "requests"];
@@ -29,10 +31,12 @@ const S = {
   since: null, saveTimer: null, saveTask: null, again: false,
   charactersLoaded: false, changingParty: false, partyRevision: 0,
   members: [], activity: [], renderPending: false,
+  privateMode: false, privateSaved: new Map(), privateTimer: null, privateTask: null, privateBusy: false, privateFailed:false,
   chat: { msgs: [], open: null, drafts: {}, stopped: true, stick: false },
   shared: {},          // what the DM shares: { journal: {data, updatedAt}, turns: {data, updatedAt} }
   sharedLoaded: false, // whether that has arrived since the campaign opened (until then its Gestalt rules aren't known)
   published: {},       // DM: the JSON last sent for each, so only changes are sent
+  shareTask: null,     // serialize explicit saves with background publication
   hbReqs: [],          // homebrew waiting for the DM: a player's own, or (DM) everyone's
 };
 
@@ -40,8 +44,10 @@ const Portal = window.Portal = {
   cloud: false,
   views: null,       // null = everything (offline / DM tools only)
   home: "generate",
-  changed: () => queueSave(),
-  flushForReload: flushSheetsForReload,
+  changed: () => S.privateMode ? queuePrivateSave() : queueSave(),
+  flushForReload: () => S.privateMode ? flushPrivate() : flushSheetsForReload(),
+  privateMode: () => S.privateMode,
+  privateActions,
   ownerTag,
   renderParty: () => { renderParty(true); chatKick(); },
   renderWhispers: () => { renderWhispers(); chatKick(); },
@@ -51,6 +57,7 @@ const Portal = window.Portal = {
   hbReqs: () => S.hbReqs, hbReqPut, hbReqDel, hbReqApprove, reloadHomebrew: () => loadHomebrew(),
   renderJournal: () => renderJournal(),
   linkedTrackerId: () => Portal.cloud && isDM() ? trackerId() : null,
+  publishCampaignRules: tracker => publishShared(tracker),
   inParty: partyIncludes, changeParty,
   sourceRules: () => isDM() ? Store.get(trackerId())?.sourceRules : S.shared.journal?.data?.sourceRules,
   /* the campaign's Gestalt rules (Phase 10): the DM's Tracker campaign, or what the DM shared */
@@ -204,25 +211,33 @@ function showSetup(note = "") {
       <div class="row"><div class="field"><label for="dCamp">Campaign name</label><input type="text" id="dCamp" maxlength="80" placeholder="New Campaign"></div>
       <div class="field"><label for="dName">Your name</label><input type="text" id="dName" maxlength="40" value="${esc(name)}" placeholder="DM"></div></div>
       <p class="muted" style="margin:4px 0 8px">Both are optional, and you can rename the campaign later from the account button.</p>
+      ${campaignCreationFields()}
       <button class="btn wide" type="submit">Create campaign</button>
     </form>
     <p class="gate-err" role="alert" hidden></p>
-    <div class="gate-links">${S.campaigns.length ? `<button class="linkish" type="button" data-g="back">Back to ${esc(S.camp ? S.camp.name : S.campaigns[0].name)}</button>` : ""}
+    <div class="gate-links"><button class="linkish" type="button" id="gPrivate">Open private characters</button>${S.campaigns.length ? `<button class="linkish" type="button" data-g="back">Back to ${esc(S.camp ? S.camp.name : S.campaigns[0].name)}</button>` : ""}
       <button class="linkish" type="button" data-g="out">Sign out</button></div>
     ${S.campaigns.length ? "" : `<div class="gate-foot"><button class="linkish" type="button" id="gLater">Not now: look around the DM tools first</button>
       <small class="muted">You can start or join a campaign later from the account button.</small></div>`}`);
   const later = g.querySelector("#gLater"); if (later) later.onclick = async () => { setupLater(); await startDocs(); };
+  g.querySelector("#gPrivate").onclick = () => openPrivateCharacters();
   g.querySelector("#joinForm").onsubmit = async e => {
     e.preventDefault(); gateError(g, ""); busy(e.target, true);
+    if (S.privateMode && (pcIsDraft(currentPC) || !await flushPrivate())) { gateError(g,"Save your private changes first."); busy(e.target,false); return; }
     const r = await api("join", { method: "POST", body: { code: $("#jCode").value, displayName: $("#jName").value } });
     if (!r.ok) { gateError(g, r.data.error || "Couldn't join just now"); busy(e.target, false); return; }
-    localStorage.removeItem(LATER_KEY + S.user.id); localStorage.setItem(CAMP_KEY, r.data.id); await enter();
+    localStorage.removeItem(PRIVATE_KEY + S.user.id); localStorage.removeItem(LATER_KEY + S.user.id); localStorage.setItem(CAMP_KEY, r.data.id); await enter();
   };
-  g.querySelector("#dmForm").onsubmit = async e => {
+  const dmForm = g.querySelector("#dmForm");
+  dmForm.onchange = () => campaignCreationRefresh(dmForm);
+  dmForm.onsubmit = async e => {
     e.preventDefault(); gateError(g, ""); busy(e.target, true);
-    const r = await api("campaigns", { method: "POST", body: { name: $("#dCamp").value, displayName: $("#dName").value } });
+    if (S.privateMode && (pcIsDraft(currentPC) || !await flushPrivate())) { gateError(g,"Save your private changes first."); busy(e.target,false); return; }
+    const r = await api("campaigns", { method: "POST", body: {
+      name: $("#dCamp").value, displayName: $("#dName").value, ...campaignCreationRules(dmForm),
+    } });
     if (!r.ok) { gateError(g, r.data.error || "Couldn't create the campaign"); busy(e.target, false); return; }
-    localStorage.removeItem(LATER_KEY + S.user.id); localStorage.setItem(CAMP_KEY, r.data.id); await enter();
+    localStorage.removeItem(PRIVATE_KEY + S.user.id); localStorage.removeItem(LATER_KEY + S.user.id); localStorage.setItem(CAMP_KEY, r.data.id); await enter();
   };
   g.querySelector(".gate-links").onclick = async e => {
     const k = e.target.closest("[data-g]"); if (!k) return;
@@ -237,6 +252,7 @@ async function dropSession() {
   try { await logout(); } catch { }
   for (const n of ["nf_jwt", "nf_refresh"]) document.cookie = `${n}=; path=/; secure; samesite=lax; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
   try { localStorage.removeItem("gotrue.user"); } catch { }
+  clearTimeout(S.privateTimer); if (S.privateMode) currentPC = null; S.privateMode = false; S.privateSaved.clear();
   S.user = null; S.camp = null; S.campaigns = [];
   Portal.cloud = false;
   if (typeof Cloud !== "undefined") Cloud.release(false); // the browser's own Tracker comes back (unless changes are still waiting to upload)
@@ -258,6 +274,7 @@ function goOffline() {
 }
 
 async function signOut() {
+  if (S.privateMode && !await flushPrivate()) { toast("Private changes could not be saved. Try again before signing out."); return; }
   stopLoops();
   if (typeof Cloud !== "undefined") await Cloud.stop(); // send the last Tracker changes, then put the browser's own data back
   try { await logout(); } catch { }
@@ -291,7 +308,8 @@ function openAccount() {
       <p class="gate-err" role="alert" hidden></p>` : ""}
     ${others.length ? `<div class="gate-sec"><h3>Switch campaign</h3>${others.map(c =>
       `<button class="camp-item" type="button" data-sw="${esc(c.id)}"><b>${esc(c.name)}</b><small>${c.role === "dm" ? "DM" : "Player"}</small></button>`).join("")}</div>` : ""}
-    <div class="gate-links"><button class="linkish" type="button" data-g="setup">Join or start another campaign</button>
+    <div class="gate-links"><button class="linkish" type="button" data-g="private">Private characters</button>
+      <button class="linkish" type="button" data-g="setup">Join or start another campaign</button>
       <button class="linkish" type="button" data-g="out">Sign out</button>
       <button class="linkish" type="button" data-g="close">Close</button></div>`);
   const rn = g.querySelector("#aRename");
@@ -313,9 +331,15 @@ function openAccount() {
   };
   g.querySelector(".gate-box").onclick = async e => {
     const sw = e.target.closest("[data-sw]");
-    if (sw) { localStorage.setItem(CAMP_KEY, sw.dataset.sw); location.reload(); return; }
+    if (sw) {
+      if (S.privateMode && pcIsDraft(currentPC)) { toast("Save or discard the draft before switching campaigns."); return; }
+      if (!await Portal.flushForReload()) { toast("Save your changes before switching campaigns."); return; }
+      localStorage.removeItem(PRIVATE_KEY + S.user.id);
+      localStorage.setItem(CAMP_KEY, sw.dataset.sw); location.reload(); return;
+    }
     const k = e.target.closest("[data-g]"); if (!k) return;
     if (k.dataset.g === "out") signOut();
+    else if (k.dataset.g === "private") await openPrivateCharacters();
     else if (k.dataset.g === "setup") showSetup();
     else closeGate();
   };
@@ -366,10 +390,15 @@ async function enter() {
   const want = localStorage.getItem(CAMP_KEY);
   S.camp = S.campaigns.find(c => c.id === want) || S.campaigns[0] || null;
   acctButton();
+  if (localStorage.getItem(PRIVATE_KEY + S.user.id)) {
+    await openPrivateCharacters();
+    return;
+  }
   if (!S.camp) { if (localStorage.getItem(LATER_KEY + S.user.id)) { setupLater(); await startDocs(); } else showSetup(); return; }
   localStorage.setItem(CAMP_KEY, S.camp.id);
   try { localStorage.setItem(LAST_KEY + S.user.id, JSON.stringify(S.camp)); } catch { }
   closeGate(); unhide();
+  clearTimeout(S.privateTimer); S.privateMode = false; S.privateSaved.clear();
   await startDocs();
   await startCloud();
 }
@@ -383,6 +412,140 @@ async function startDocs() {
   if (dmish) await Cloud.start(S.user.id, api);
   else Cloud.release(false);
 }
+
+/* Private account roster, independent from every campaign's character list. */
+async function openPrivateCharacters() {
+  if (!S.user) return;
+  if (S.privateMode) { closeGate(); location.hash = "#roster"; return; }
+  if (pcIsDraft(currentPC)) { toast("Save or discard the draft before switching to private characters."); return; }
+  if (S.privateBusy) return;
+  S.privateBusy = true;
+  try {
+    if (!await flushSheetsForReload()) throw Error("Save your campaign changes before switching.");
+    const r = await api("me/docs?scope=private-characters");
+    if (!r.ok) throw Error(r.data.error || "Couldn't load private characters.");
+    const docs = r.data.docs.filter(d => d.id.startsWith(PRIVATE_DOC) && d.data && d.data.id === d.id.slice(PRIVATE_DOC.length));
+    if (!S.localRoster) S.localRoster = PCS.roster.slice();
+    const wasCampaign = Portal.cloud;
+    stopLoops(); clearTimeout(S.privateTimer);
+    S.camp = null; S.privateMode = true; S.privateFailed = false; Portal.cloud = false;
+    if (wasCampaign) hbSet([]); // shared campaign options do not follow a player into their private area
+    S.privateSaved = new Map(docs.map(d => [d.data.id, { version:d.version, json:sameJSON(d.data) }]));
+    PCS.roster = docs.map(d => pcEnsure(incoming(d).data));
+    currentPC = null; RC.id = null;
+    localStorage.setItem(PRIVATE_KEY + S.user.id, "1");
+    closeGate(); unhide(); applyMode(null); acctButton(); rerender(true);
+    location.hash = "#roster"; setBadgeText("✓ Private characters", true);
+  } catch (e) {
+    if (!S.privateMode && !Portal.cloud) showSetup();
+    toast(e.message || "Couldn't load private characters.");
+  } finally { S.privateBusy = false; }
+}
+
+function queuePrivateSave() {
+  clearTimeout(S.privateTimer);
+  S.privateTimer = setTimeout(() => { S.privateTimer = null; flushPrivate(); }, 550);
+}
+async function flushPrivate() {
+  if (!S.privateMode || !S.user) return true;
+  clearTimeout(S.privateTimer); S.privateTimer = null;
+  while (S.privateTask) { if (!await S.privateTask) return false; }
+  if (!S.privateMode) return false;
+  const userId = S.user.id;
+  let pending;
+  pending = (async () => {
+    try {
+      const ids = new Set();
+      for (const c of PCS.roster.slice()) {
+        if (!c?.id || pcIsDraft(c)) continue;
+        ids.add(c.id);
+        const json = sameJSON(c), last = S.privateSaved.get(c.id);
+        if (last?.json === json) continue;
+        const r = await api("me/docs/" + PRIVATE_DOC + encodeURIComponent(c.id), {
+          method:"PUT", body:{ data:JSON.parse(json), baseVersion:last?.version ?? 0 },
+        });
+        if (!S.privateMode || S.user?.id !== userId) return false;
+        if (!r.ok) throw Error(r.data.error || "Couldn't save the private character.");
+        S.privateSaved.set(c.id,{version:r.data.version,json});
+      }
+      for (const [id,last] of S.privateSaved) if (!ids.has(id)) {
+        const r = await api("me/docs/" + PRIVATE_DOC + encodeURIComponent(id), {method:"DELETE",body:{baseVersion:last.version}});
+        if (!S.privateMode || S.user?.id !== userId) return false;
+        if (!r.ok) throw Error(r.data.error || "Couldn't delete the private character.");
+        S.privateSaved.delete(id);
+      }
+      S.privateFailed = false;
+      setBadgeText("✓ Private characters",true);
+      return true;
+    } catch(e) {
+      S.privateFailed = true;
+      setBadgeText("Private changes not saved");
+      toast(e.message || "Couldn't save private characters.");
+      return false;
+    }
+  })().finally(() => { if (S.privateTask === pending) S.privateTask = null; });
+  S.privateTask = pending;
+  return pending;
+}
+
+window.addEventListener("beforeunload", e => {
+  if (S.privateMode && (S.privateTimer || S.privateTask || S.privateFailed)) {
+    e.preventDefault(); e.returnValue = "";
+  }
+});
+function ownsShareableSheet(c) {
+  return !!(S.user && c?.id && !pcIsDraft(c) && PCS.roster.includes(c)
+    && (!Portal.cloud || S.owners.get(c.id)?.id === S.user.id));
+}
+function privateActions(c) {
+  if (!ownsShareableSheet(c)) return "";
+  return `<div class="pc-actions"><button class="btn sm${S.privateMode?" primary":""}" type="button" data-private-share>Add to campaign by code</button>
+    ${S.privateMode?"":'<button class="btn sm" type="button" data-private-copy>Save a private copy</button>'}</div>`;
+}
+async function savePrivateCopy(c) {
+  const id = uid("pc");
+  const r = await api("me/docs/" + PRIVATE_DOC + id, {method:"PUT",body:{data:{...c,id},baseVersion:0}});
+  if (!r.ok) throw Error(r.data.error || "Couldn't save a private copy.");
+  return id;
+}
+function showJoinByCode(c) {
+  let privateId = S.privateMode ? c.id : "";
+  const g = gate(`<form id="privateJoin" class="gate-sec"><h3>Add ${esc(c.name)} to a campaign</h3>
+    <p class="muted">A separate copy joins the campaign party. Your private original stays in your account and edits do not sync between copies.${S.privateMode?"":" A private copy will be saved first."}</p>
+    <div class="row"><div class="field"><label for="privateJoinCode">Party code</label><input id="privateJoinCode" required maxlength="12" autocapitalize="characters" autocomplete="off"></div>
+    <div class="field"><label for="privateJoinName">Name the DM will see</label><input id="privateJoinName" required maxlength="40" value="${esc(Portal.myName())}" autocomplete="nickname"></div></div>
+    <p class="gate-err" role="alert" hidden></p>
+    <button class="btn primary" type="submit">Add character copy</button> <button class="btn" type="button" data-cancel-private>Cancel</button>
+    </form>`);
+  const form = g.querySelector("#privateJoin");
+  form.querySelector("[data-cancel-private]").onclick = closeGate;
+  form.onsubmit = async e => {
+    e.preventDefault(); busy(form,true); gateError(g,"");
+    const code = form.querySelector("#privateJoinCode").value, displayName = form.querySelector("#privateJoinName").value;
+    try {
+      if (!ownsShareableSheet(c)) throw Error("Only the character's owner can share this sheet.");
+      if (S.privateMode && !await flushPrivate()) throw Error("Save the private character before sharing it.");
+      if (!privateId) privateId = await savePrivateCopy(c);
+      const r = await api("join-with-character",{method:"POST",body:{ characterId:privateId,code,displayName }});
+      if (!r.ok) throw Error(r.data.error || "Couldn't add the character.");
+      const me = await api("me").catch(() => null);
+      if (me?.ok) S.campaigns = me.data.campaigns;
+      closeGate(); toast(`${c.name} is in “${r.data.name}”. Your private copy stays in Characters.`);
+    } catch (e) { gateError(g,e.message || "Couldn't add the character."); }
+    finally { busy(form,false); }
+  };
+}
+document.addEventListener("click",async e => {
+  const button = e.target.closest("[data-private-share],[data-private-copy]");
+  if (!button) return;
+  const c = rosterCur();
+  if (!ownsShareableSheet(c)) return;
+  if (button.hasAttribute("data-private-share")) { showJoinByCode(c); return; }
+  button.disabled = true;
+  try { await savePrivateCopy(c); toast("Saved to your private characters."); }
+  catch(e) { toast(e.message || "Couldn't save a private copy."); }
+  finally { button.disabled = false; }
+});
 
 /* ------------------------------------------------------------ character sync */
 async function startCloud() {
@@ -995,8 +1158,10 @@ const TRACKER_KEY = "dmforge.trackerFor.";
 function trackerId() {
   const saved = localStorage.getItem(TRACKER_KEY + S.camp.id);
   if (saved && Store.get(saved)) return saved;
+  const list = Store.list(), linked = list.find(t => t.portalCampaignId === S.camp.id);
+  if (linked || S.camp.trackerSetup) return linked?.id || null;
   const want = S.camp.name.trim().toLowerCase();
-  const match = Store.list().find(t => String(t.name || "").trim().toLowerCase() === want);
+  const match = list.find(t => !t.portalCampaignId && String(t.name || "").trim().toLowerCase() === want);
   return match ? match.id : null;
 }
 
@@ -1009,7 +1174,12 @@ function syncTracker() {
        every "save to campaign" button have it. Only once the account's Tracker has loaded (Cloud.on), so a slow or
        failed load can't make a second one, or one in the browser's own data. */
     if (typeof Cloud !== "undefined" && !Cloud.on) return;
-    t = blankCampaign(S.camp.name); Store.save(t); id = t.id; renderCampList();
+    const setup = S.camp.trackerSetup;
+    t = blankCampaign(S.camp.name);
+    if (setup) Object.assign(t, { portalCampaignId: S.camp.id,
+      sourceRules: normalizeSourceRules(setup.sourceRules), gestaltRules: CharacterProgression.normalizeGestaltRules(setup.gestaltRules),
+    });
+    Store.save(t); id = t.id; renderCampList();
     toast(`Made “${t.name}” in your Campaign Tracker`);
   }
   localStorage.setItem(TRACKER_KEY + S.camp.id, id);
@@ -1062,18 +1232,36 @@ document.addEventListener("change", e => {
 /* ------------------------------------------------------------ shared with players: the Journal, turn order, rolls
    The DM's browser publishes journalFor(the party's Tracker campaign) and turnsNow() (src/app/05-tracker.js) on each
    poll, only when they changed. Players read them every 30 seconds, or every 5 while a fight is on their phones. */
-async function publishShared() {
-  if (!isDM() || !Portal.cloud) return;
-  const campaignId = S.camp.id, published = S.published, tid = trackerId();
-  const want = { journal: tid ? journalFor(Store.get(tid)) : null, turns: playersFightGet()?.cid === tid ? turnsNow() : null };
-  for (const [id, data] of Object.entries(want)) {
-    if (S.camp?.id !== campaignId || S.published !== published || trackerId() !== tid) return;
-    const text = data ? JSON.stringify(data) : null;
-    if (published[id] === text) continue;
-    const path = `campaigns/${campaignId}/shared/${id}`;
-    const r = text ? await api(path, { method: "PUT", body: { data } }) : await api(path, { method: "DELETE" });
-    if (r.ok && S.published === published && S.camp?.id === campaignId) published[id] = text;
-  }
+function publishShared(rulesTracker = null) {
+  if (!isDM() || !Portal.cloud) return Promise.resolve(false);
+  const campaignId = S.camp.id, published = S.published;
+  const inCampaign = () => S.camp?.id === campaignId && S.published === published;
+  const write = async () => {
+    if (!inCampaign()) return false;
+    const tid = trackerId();
+    if (rulesTracker && rulesTracker !== tid) return false;
+    if (!tid && S.camp.trackerSetup) return false; // Keep creation rules live if the account's Tracker hasn't loaded.
+    const journal = tid ? journalFor(Store.get(tid)) : null;
+    if (rulesTracker && !journal) return false;
+    const want = rulesTracker ? { journal } : { journal, turns: playersFightGet()?.cid === tid ? turnsNow() : null };
+    let ok = true;
+    for (const [id, data] of Object.entries(want)) {
+      if (!inCampaign() || trackerId() !== tid) return false;
+      const text = data ? JSON.stringify(data) : null;
+      // Explicit saves ask the server to confirm, even if another device may have changed our cached copy.
+      if (!rulesTracker && published[id] === text) continue;
+      const path = `campaigns/${campaignId}/shared/${id}`;
+      const r = text ? await api(path, { method: "PUT", body: { data } }) : await api(path, { method: "DELETE" });
+      ok = ok && r.ok;
+      if (r.ok && inCampaign()) published[id] = text;
+    }
+    return ok && inCampaign() && trackerId() === tid;
+  };
+  // A background poll may already be writing the old rules. Let it finish before reading and sending the newest rules.
+  const task = (S.shareTask || Promise.resolve()).then(write).catch(e => { console.error(e); return false; });
+  S.shareTask = task;
+  task.then(() => { if (S.shareTask === task) S.shareTask = null; });
+  return task;
 }
 async function loadShared() {
   if (!Portal.cloud || isDM()) return true;

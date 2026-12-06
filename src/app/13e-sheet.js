@@ -16,17 +16,18 @@ function renderRoster() {
 function renderRosterTab() { renderRoster(); renderRosterMain(); }
 function renderRosterMain() {
   const c = rosterCur(), main = $("#rosterMain"), jumps = $("#sheetJumpLinks");
+  const privateNote = window.Portal?.privateMode?.() ? '<p class="hint"><strong>Private characters</strong> · Only you can see these sheets. Add a separate copy to a campaign when you’re ready.</p>' : "";
   restoreSheetFightReturn();
   const tableState = sheetTableState(main, c);
   const previousTable = $("#sheetTablePanels", main);
   if (previousTable && previousTable.dataset.character !== c?.id) setSheetSwitcher(false, false);
-  if (!c) { jumps.replaceChildren(); main.innerHTML = `<div class="card empty"><h2>A hero steps from the dark</h2><p>Forge a character: leave anything on Random, or lock in a race, class and level, and get a full 5e sheet. Or build one step by step, or import one from another app.</p><button class="btn primary" type="button" data-draft="forge">⚒ Forge a new character</button></div>`; syncSheetTableNav(); return; }
+  if (!c) { jumps.replaceChildren(); main.innerHTML = privateNote + `<div class="card empty"><h2>A hero steps from the dark</h2><p>Forge a character: leave anything on Random, or lock in a race, class and level, and get a full 5e sheet. Or build one step by step, or import one from another app.</p><button class="btn primary" type="button" data-draft="forge">⚒ Forge a new character</button></div>`; syncSheetTableNav(); return; }
   RC.id = c.id; if (!pcIsDraft(c)) rcRemember(c.id);
   /* Gestalt characters have their own sheet (07d1, 07d7) */
   if (CharacterProgression.isGestalt(c)) {
     if (!pcIsDraft(c) && typeof gbInvEnsure === "function" && gbInvEnsure(c)) pcPersist(); /* the starting kit becomes inventory once (07db) */
     jumps.replaceChildren();
-    main.innerHTML = (pcIsDraft(c) ? draftBarHTML(c) : "") + gestaltSheetHTML(c, hdrPhone.matches);
+    main.innerHTML = privateNote + (pcIsDraft(c) ? draftBarHTML(c) : "") + gestaltSheetHTML(c, hdrPhone.matches);
     sheetWidthsApply(main, "gestalt");
     if (hdrPhone.matches) applyGestaltSheetTable(c, main, tableState);
     syncSheetTableNav();
@@ -46,7 +47,7 @@ function renderRosterMain() {
   c.attacks = pcAttacks(c);
   if (moved || synced || nums || repairedAttunement) pcPersist();
   jumps.innerHTML = sheetJumpLinksHTML(c);
-  main.innerHTML = (pcIsDraft(c) ? draftBarHTML(c) : "") + rosterHTML(c); sheetBoxesApply(main);
+  main.innerHTML = privateNote + (pcIsDraft(c) ? draftBarHTML(c) : "") + rosterHTML(c); sheetBoxesApply(main);
   sheetWidthsApply(main, "standard");
   if (hdrPhone.matches) applySheetTable(c, main, tableState);
   syncSheetTableNav(); renderCampList(); growSheetTextareas(main);
@@ -63,14 +64,15 @@ function clearUnsupportedAttunement(c, item) {
 }
 
 function characterPartyActions(c) {
+  if (window.Portal?.privateMode?.()) return Portal.privateActions(c);
   const localAdd = exclude => `<div class="pc-actions"><select class="campSelect" id="rcCamp" aria-label="Campaign" data-exclude-camp="${esc(exclude || "")}"></select><button class="btn primary sm" type="button" data-ra="camp">+ Add to ${exclude ? "another Tracker" : "campaign"} party</button></div>`;
-  if (!window.Portal?.cloud) return localAdd();
+  if (!window.Portal?.cloud) return localAdd() + (window.Portal?.privateActions?.(c) || "");
   if (pcIsDraft(c) || typeof Portal.changeParty !== "function") return "";
   const joined = Portal.inParty(c.id), tracker = Portal.linkedTrackerId?.(), name = Portal.campName();
   return `<div class="pc-actions">
     <span class="muted">${joined ? `In the ${esc(name)} party` : `Private sheet · ${esc(name)}`}</span>
     <button class="btn ${joined ? "" : "primary "}sm" type="button" data-ra="${joined ? "leaveParty" : "joinParty"}">${joined ? "Remove from campaign party" : "+ Add to campaign party"}</button>
-  </div>${tracker && Store.list().some(t => t.id !== tracker) ? localAdd(tracker) : ""}`;
+  </div>${tracker && Store.list().some(t => t.id !== tracker) ? localAdd(tracker) : ""}${Portal.privateActions?.(c) || ""}`;
 }
 function inventoryAttunementCount(c) {
   const count=artificerAttunedCount(c),limit=artificerAttunementLimit(c);

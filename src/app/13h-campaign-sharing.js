@@ -97,6 +97,7 @@ function campaignGestaltHTML(c) {
   const R = CharacterProgression.normalizeGestaltRules(c.gestaltRules), log = Array.isArray(c.gestaltRulesLog) ? c.gestaltRulesLog.slice(-20).reverse() : [];
   const party = partyChars(c).filter(({ pc }) => pc && CharacterProgression.isGestalt(pc));
   const modes = [["standard", "Standard characters only"], ["mixed", "Standard and Gestalt characters"], ["gestalt", "Gestalt characters only"]];
+  const unlinked = window.Portal?.cloud && Portal.isDM() && Portal.linkedTrackerId() !== c.id;
   return `<form id="campaignGestalt" class="sec" style="margin-top:14px">
     <h3>Gestalt rules</h3>
     <fieldset><legend>Characters in this campaign</legend>${modes.map(([v, l]) => `<label class="check"><input type="radio" name="gmode" value="${v}" ${R.mode === v ? "checked" : ""}> ${l}</label>`).join("")}</fieldset>
@@ -108,7 +109,9 @@ function campaignGestaltHTML(c) {
     <fieldset data-gbrulings><legend>My rulings (interactions the rules leave to the DM, §4)</legend>
       ${R.rulings.length ? `<ul class="plain">${R.rulings.map(r => `<li data-gbruling="${esc(r.id)}">${esc(r.text)} ${r.at ? `<small class="muted">${esc(new Date(r.at).toLocaleDateString())}</small>` : ""} <button class="icon-btn" type="button" data-gbruledel="${esc(r.id)}" title="Withdraw this ruling">✕</button></li>`).join("")}</ul>` : `<p class="hint" style="margin:0 0 6px">None yet. Players see your rulings on their Gestalt sheets.</p>`}
       <div class="row"><input type="text" name="gruling" maxlength="500" placeholder="e.g. Rage and Hex: you can't keep Concentration on Hex while raging." aria-label="A new ruling"><button class="btn sm" type="button" data-gbruleadd style="flex:0 0 auto">Add ruling</button></div></fieldset>
+    ${unlinked ? '<p class="hint">This Tracker campaign is not linked to the active shared party. To change the rules players must follow, open the Tracker campaign selected under Party → Campaign Tracker.</p>' : ""}
     <button class="btn primary sm" type="submit">Save Gestalt rules</button>
+    <p class="hint" data-gestalt-sync role="status"></p>
     <p class="hint">Players' characters are checked against these when they're saved to the shared campaign. Characters made before a change keep working; you can always save any character yourself.</p>
     ${party.length ? `<h4>Gestalt characters in the party</h4><ul>${party.map(({ pc }) => { const st = CharacterProgression.gestaltPending(R, pc); return `<li data-gbrule="${esc(pc.id)}">${esc(pc.name)} · ${esc(gbVariantName(pc.gestaltVariant))}${pc.gestaltConvertedFrom && typeof pc.gestaltConvertedFrom === "object" ? ` · converted from ${esc(String(pc.gestaltConvertedFrom.name || "a Standard character"))}` : ""}${st ? ` · <b>${st === "outside" ? "outside these rules" : "waiting for approval"}</b> <button class="btn sm" type="button" data-gbapprove="${esc(pc.id)}">Approve</button>` : R.approved.includes(pc.id) ? ` · approved <button class="btn sm" type="button" data-gbunapprove="${esc(pc.id)}">Withdraw</button>` : ""}</li>`; }).join("")}</ul>` : ""}
     ${log.length ? `<details><summary>Rules changes</summary><ul>${log.map(x => `<li><small class="muted">${esc(new Date(x.at).toLocaleString())}</small> ${esc(x.text)}</li>`).join("")}</ul></details>` : ""}
@@ -123,7 +126,7 @@ function gestaltRulesSet(c, next, names = {}) {
   Store.save(c);
   return lines;
 }
-$("#campMain").addEventListener("submit", event => {
+$("#campMain").addEventListener("submit", async event => {
   if (event.target.id !== "campaignGestalt") return;
   event.preventDefault();
   const c = curCamp(); if (!c) return;
@@ -137,7 +140,19 @@ $("#campMain").addEventListener("submit", event => {
   const lines = [...gestaltRulesSet(c, { ...R, mode: d.get("gmode"), variants, approval: d.has("gapproval"), gritty: d.has("ggritty"), classes: d.getAll("gclass"), legacy: d.has("glegacy"), multiclass: d.has("gmulticlass") }), ...wl];
   if (wl.length) { c.gestaltRulesLog = [...(Array.isArray(c.gestaltRulesLog) ? c.gestaltRulesLog : []), { at: new Date().toISOString(), text: wl[0] }].slice(-50); Store.save(c); }
   renderTracker(); pcSelectsRefresh();
-  toast(lines.length ? `Gestalt rules saved: ${lines.join("; ")}.` : "No changes.");
+  const status = $("#campaignGestalt [data-gestalt-sync]");
+  const report = text => { if (status) status.textContent = text; toast(text); };
+  if (!window.Portal?.cloud || !Portal.isDM()) {
+    report(lines.length ? `Gestalt rules saved: ${lines.join("; ")}.` : "No changes.");
+    return;
+  }
+  if (Portal.linkedTrackerId() !== c.id) {
+    report("Saved in this Tracker only. The active shared party's Gestalt rules did not change.");
+    return;
+  }
+  if (status) status.textContent = "Saved in Tracker. Syncing to the shared party…";
+  const ok = await Portal.publishCampaignRules(c.id);
+  if (status?.isConnected) report(ok ? "Gestalt rules synced to the shared party." : "Saved in Tracker, but not synced to the shared party yet. Use Save Gestalt rules to retry.");
 });
 /* 4.22: Enter in the ruling box adds it, rather than saving the whole form */
 $("#campMain").addEventListener("keydown", event => {
