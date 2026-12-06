@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-12-06-azeroth-rules-clarifications", date: "2026-12-06", title: "Read more of the Azeroth species rules in the Forge", go: "compendium", items: [
+    "Previously abbreviated traits now explain their timing, uses, and exceptions. Eredar lineages list their different resistances and spells."
+  ] },
   { id: "2026-12-06-azeroth-species-overviews", date: "2026-12-06", title: "Read all 17 Azeroth species Overviews", go: "compendium", items: [
     "All 17 Warcraft expansion species have separate Overviews, without changing rules or character options."
   ] },

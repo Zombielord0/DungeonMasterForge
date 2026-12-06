@@ -15527,27 +15527,27 @@
       {
         "l": 1,
         "n": "Darkvision",
-        "d": "Distances: 60 feet. See the sourcebook for complete rules."
+        "d": "In dim light within 60 feet, you see as though it were bright. In darkness within that range, you see as though it were dim, without color."
       },
       {
         "l": 1,
         "n": "Gliding Wings",
-        "d": "Conditions: Incapacitated. Distances: 100 feet, 2 feet, 1 foot. See the sourcebook for complete rules."
+        "d": "In natural form, if you aren't Incapacitated, count up to 100 fewer feet of a fall when calculating its damage. You can glide up to 2 feet horizontally for each foot you descend."
       },
       {
         "l": 1,
         "n": "Natural Weaponry",
-        "d": "See the sourcebook for complete rules."
+        "d": "In natural form, you may use a Bonus Action to make an Unarmed Strike with your wings or tail to Shove a creature."
       },
       {
         "l": 1,
         "n": "Visage",
-        "d": "Actions: Magic. See the sourcebook for complete rules."
+        "d": "Use a Magic action to adopt your humanoid Visage or return to natural form. Choose the Visage's features when you select this species. Clothing, equipment and game statistics don't change."
       },
       {
         "l": 1,
         "n": "Draconic Flight",
-        "d": "Timing: 10 minutes. See the sourcebook for complete rules."
+        "d": "From character level 5, use a Bonus Action in natural form to gain a Fly Speed equal to your Speed for ten minutes. Recover this use after a Long Rest."
       }
     ],
     "desc": "Creature type: dragon. Conditions: Incapacitated. Actions: Magic. Distances: 60 feet, 100 feet, 2 feet, 1 foot. Timing: 10 minutes. See the sourcebook for complete rules."
@@ -15567,17 +15567,17 @@
       {
         "l": 1,
         "n": "Darkvision",
-        "d": "Distances: 60 feet. See the sourcebook for complete rules."
+        "d": "In dim light within 60 feet, you see as though it were bright. In darkness within that range, you see as though it were dim, without color."
       },
       {
         "l": 1,
         "n": "Eredar Lineage",
-        "d": "Spells: Spare the Dying, Healing Word, Prayer of Healing, Poison Spray, Ray of Sickness, Hold Person, Sacred Flame, Guiding Bolt, Aid, Fire Bolt, Hellish Rebuke, Darkness. See the sourcebook for complete rules."
+        "d": "Choose Intelligence, Wisdom or Charisma to cast your lineage spells. At level 1, Draenei gain necrotic resistance and Spare the Dying; Krokul gain poison resistance and Poison Spray; Lightforged gain radiant resistance and Sacred Flame; Man’ari gain fire resistance and Fire Bolt. At levels 3 and 5 respectively, always prepare Healing Word and Prayer of Healing (Draenei), Ray of Sickness and Hold Person (Krokul), Guiding Bolt and Aid (Lightforged), or Hellish Rebuke and Darkness (Man’ari). Each unlocked leveled spell has one free use per Long Rest or can use an appropriate slot."
       },
       {
         "l": 1,
         "n": "Heroic Presence",
-        "d": "See the sourcebook for complete rules."
+        "d": "Once per Short or Long Rest, casting a spell granted by your Eredar Lineage gives you Heroic Inspiration if you don't already have it."
       }
     ],
     "desc": "Creature type: humanoid. Spells: Spare the Dying, Healing Word, Prayer of Healing, Poison Spray, Ray of Sickness, Hold Person, Sacred Flame, Guiding Bolt, Aid, Fire Bolt, Hellish Rebuke, Darkness. Distances: 60 feet. See the sourcebook for complete rules."
@@ -15611,27 +15611,27 @@
       {
         "l": 1,
         "n": "Azerite Surge",
-        "d": "Dice: 1d10, 2d10, 3d10, 4d10. Save DC: 8. Actions: Attack. Distances: 15-foot. See the sourcebook for complete rules."
+        "d": "Replace an attack in the Attack action on your turn with a 15-foot cone. Each chosen creature in the cone heals 1d10; others save with Dexterity (DC 8 plus your Constitution modifier and proficiency bonus), taking 1d10 radiant damage on failure or half on success. Healing and damage dice increase to 2d10, 3d10 and 4d10 at levels 5, 11 and 17. Uses equal your proficiency bonus per Long Rest."
       },
       {
         "l": 1,
         "n": "Darkvision",
-        "d": "Distances: 120 feet. See the sourcebook for complete rules."
+        "d": "In dim light within 120 feet, you see as though it were bright. In darkness within that range, you see as though it were dim, without color."
       },
       {
         "l": 1,
         "n": "Earthen Resilience",
-        "d": "Conditions: Poisoned. See the sourcebook for complete rules."
+        "d": "Resist poison damage. You also have advantage on saves to avoid or end the Poisoned condition."
       },
       {
         "l": 1,
         "n": "Ingest Minerals",
-        "d": "Conditions: Exhaustion. See the sourcebook for complete rules."
+        "d": "You do not gain levels of Exhaustion from malnutrition."
       },
       {
         "l": 1,
         "n": "Quiet Contemplation",
-        "d": "See the sourcebook for complete rules."
+        "d": "After a Short Rest, each Hit Point Die you spend to heal restores one additional Hit Point."
       },
       {
         "l": 1,
@@ -15727,27 +15727,27 @@
       {
         "l": 1,
         "n": "Darkvision",
-        "d": "Distances: 60 feet. See the sourcebook for complete rules."
+        "d": "In dim light within 60 feet, you see as though it were bright. In darkness within that range, you see as though it were dim, without color."
       },
       {
         "l": 1,
         "n": "Deathly Endurance",
-        "d": "See the sourcebook for complete rules."
+        "d": "You resist necrotic damage."
       },
       {
         "l": 1,
         "n": "Everlasting",
-        "d": "Conditions: Exhaustion. Timing: 4 hours. See the sourcebook for complete rules."
+        "d": "Dehydration, malnutrition and suffocation don't cause you Exhaustion. You don't need sleep, and magic can't put you to sleep. You can finish a Long Rest after four hours still and inactive, while remaining conscious."
       },
       {
         "l": 1,
         "n": "Touch of the Grave",
-        "d": "See the sourcebook for complete rules."
+        "d": "When you deal damage to a creature, you can roll as many d4s as your proficiency bonus and deal that total as extra necrotic damage. Heal the same amount as the extra damage dealt. Recover the use after a Long Rest."
       },
       {
         "l": 1,
         "n": "Will of the Forsaken",
-        "d": "Conditions: Charmed, Frightened. See the sourcebook for complete rules."
+        "d": "You have advantage on saves to avoid or end being Charmed or Frightened."
       },
       {
         "l": 1,
@@ -15792,22 +15792,22 @@
       {
         "l": 1,
         "n": "Darkvision",
-        "d": "Distances: 60 feet. See the sourcebook for complete rules."
+        "d": "In dim light within 60 feet, you see as though it were bright. In darkness within that range, you see as though it were dim, without color."
       },
       {
         "l": 1,
         "n": "Fey Ancestry",
-        "d": "Conditions: Charmed. See the sourcebook for complete rules."
+        "d": "You have advantage on saves to avoid or end the Charmed condition."
       },
       {
         "l": 1,
         "n": "Fury of the Small",
-        "d": "See the sourcebook for complete rules."
+        "d": "Once per turn after damaging a larger creature with an attack or spell, add your proficiency bonus to the damage in the same damage type. Uses equal your proficiency bonus and recover on a Long Rest."
       },
       {
         "l": 1,
         "n": "Nimble Escape",
-        "d": "Actions: Disengage, Hide. See the sourcebook for complete rules."
+        "d": "On each of your turns you can use a Bonus Action to take the Disengage or Hide action."
       }
     ],
     "desc": "Creature type: humanoid. Conditions: Charmed. Actions: Disengage, Hide. Distances: 60 feet. See the sourcebook for complete rules."
@@ -15830,17 +15830,17 @@
       {
         "l": 1,
         "n": "Darkvision",
-        "d": "Distances: 120 feet. See the sourcebook for complete rules."
+        "d": "In dim light within 120 feet, you see as though it were bright. In darkness within that range, you see as though it were dim, without color."
       },
       {
         "l": 1,
         "n": "Gift of the World Tree",
-        "d": "See the sourcebook for complete rules."
+        "d": "You gain proficiency in Nature and Survival."
       },
       {
         "l": 1,
         "n": "Haranir Magic",
-        "d": "Spells: Druidcraft, Thorn Whip, Entangle, Spike Growth. See the sourcebook for complete rules."
+        "d": "Know Druidcraft and Thorn Whip. Always have Entangle prepared from level 3 and Spike Growth from level 5. Each unlocked leveled spell has one free cast per Long Rest and can also use appropriate slots. Choose Intelligence, Wisdom or Charisma for this magic when selecting the species."
       }
     ],
     "desc": "Creature type: humanoid. Spells: Druidcraft, Thorn Whip, Entangle, Spike Growth. Distances: 120 feet. See the sourcebook for complete rules."
@@ -15981,27 +15981,27 @@
       {
         "l": 1,
         "n": "Built for Success",
-        "d": "Dice: 1d4. See the sourcebook for complete rules."
+        "d": "After rolling a D20 Test but before resolving it, you may add 1d4 to that roll. Uses equal your proficiency bonus and recover on a Long Rest."
       },
       {
         "l": 1,
         "n": "Emergency Fail-Safe",
-        "d": "See the sourcebook for complete rules."
+        "d": "When you become Bloodied, spend one Hit Point Die as a Reaction and heal the result plus your Constitution modifier (minimum one Hit Point). Recover the use after a Short or Long Rest."
       },
       {
         "l": 1,
         "n": "Mechanical Nature",
-        "d": "Conditions: Paralyzed, Poisoned, Exhaustion. See the sourcebook for complete rules."
+        "d": "You resist poison damage and have advantage on saves to avoid or end the Paralyzed or Poisoned condition. Dehydration, malnutrition and suffocation do not cause you Exhaustion."
       },
       {
         "l": 1,
         "n": "Sentry's Rest",
-        "d": "Timing: 6 hours. See the sourcebook for complete rules."
+        "d": "You don't need to sleep. Finish a Long Rest by remaining still and inactive for six hours, while staying conscious."
       },
       {
         "l": 1,
         "n": "Specialized Design",
-        "d": "See the sourcebook for complete rules."
+        "d": "Choose two tool proficiencies."
       },
       {
         "l": 1,
@@ -16046,22 +16046,22 @@
       {
         "l": 1,
         "n": "Bouncy",
-        "d": "See the sourcebook for complete rules."
+        "d": "You resist bludgeoning damage caused by falling."
       },
       {
         "l": 1,
         "n": "Darkvision",
-        "d": "Distances: 60 feet. See the sourcebook for complete rules."
+        "d": "In dim light within 60 feet, you see as though it were bright. In darkness within that range, you see as though it were dim, without color."
       },
       {
         "l": 1,
         "n": "Inner Peace",
-        "d": "See the sourcebook for complete rules."
+        "d": "After a Short Rest, each Hit Point Die you spend to heal restores an additional Hit Point."
       },
       {
         "l": 1,
         "n": "Quaking Palm",
-        "d": "Actions: Opportunity Attack. See the sourcebook for complete rules."
+        "d": "When you hit a creature with a melee attack on your turn, that creature can't make Opportunity Attacks triggered by your movement for the rest of that turn."
       }
     ],
     "desc": "Creature type: humanoid. Actions: Opportunity Attack. Distances: 60 feet. See the sourcebook for complete rules."
@@ -16156,22 +16156,22 @@
       {
         "l": 1,
         "n": "Horns",
-        "d": "Dice: 1d6. See the sourcebook for complete rules."
+        "d": "On an Unarmed Strike that hits and deals damage, you may deal piercing damage equal to 1d6 plus your Strength modifier instead of the strike's normal damage."
       },
       {
         "l": 1,
         "n": "Goring Rush",
-        "d": "Actions: Dash. Distances: 20 feet. See the sourcebook for complete rules."
+        "d": "After taking the Dash action on your turn and moving at least 20 feet, you can make one Unarmed Strike as a Bonus Action."
       },
       {
         "l": 1,
         "n": "Hammering Horns",
-        "d": "Actions: Attack. Distances: 5 feet, 10 feet. See the sourcebook for complete rules."
+        "d": "Immediately after a melee hit in the Attack action on your turn, you may use a Bonus Action to Shove that target if it is within 5 feet. The shove can push it up to 10 feet away instead of 5."
       },
       {
         "l": 1,
         "n": "Tauren Lineage",
-        "d": "Conditions: Prone, Stunned. Actions: Attack, Opportunity Attack. Distances: 5-foot. See the sourcebook for complete rules."
+        "d": "Choose Strength, Constitution or Wisdom for any lineage save DC: 8 plus its modifier and your proficiency bonus. Mulgore: if not Prone, flying, climbing or swimming, replace an attack in the Attack action on your turn with a stomp; creatures you choose within 5 feet make Constitution saves or are Stunned until your turn ends. Highmountain: as an action move up to your Speed through creatures’ spaces without provoking opportunity attacks; each Medium or smaller creature whose space you enter makes a Strength save or takes damage equal to proficiency bonus plus Strength modifier and falls Prone. Once per target per turn. Taunka: +1 AC and cold resistance."
       }
     ],
     "desc": "Creature type: humanoid. Dice: 1d6. Conditions: Prone, Stunned. Actions: Dash, Attack, Opportunity Attack. Distances: 20 feet, 5 feet, 10 feet, 5-foot. See the sourcebook for complete rules."
@@ -16191,22 +16191,22 @@
       {
         "l": 1,
         "n": "Bloodied Frenzy",
-        "d": "See the sourcebook for complete rules."
+        "d": "While Bloodied, you have advantage on attack rolls."
       },
       {
         "l": 1,
         "n": "Darkvision",
-        "d": "Distances: 60 feet. See the sourcebook for complete rules."
+        "d": "In dim light within 60 feet, you see as though it were bright. In darkness within that range, you see as though it were dim, without color."
       },
       {
         "l": 1,
         "n": "Troll Healing",
-        "d": "See the sourcebook for complete rules."
+        "d": "When you heal by spending Hit Point Dice after a Short Rest, use the maximum roll of those dice and add your Constitution modifier."
       },
       {
         "l": 1,
         "n": "Troll Lineage",
-        "d": "Dice: d20. Actions: Dash. See the sourcebook for complete rules."
+        "d": "Amani: regain one spent Hit Point Die each time you spend Heroic Inspiration. Darkspear: after Dashing, ignore extra movement costs from difficult ice, rubble, snow or undergrowth for the rest of that turn. Zandalari: after a natural 1 on your D20 Test, gain Heroic Inspiration when that turn ends."
       }
     ],
     "desc": "Creature type: humanoid. Dice: d20. Actions: Dash. Distances: 60 feet. See the sourcebook for complete rules."
@@ -16226,22 +16226,22 @@
       {
         "l": 1,
         "n": "Darkvision",
-        "d": "Distances: 60 feet. See the sourcebook for complete rules."
+        "d": "In dim light within 60 feet, you see as though it were bright. In darkness within that range, you see as though it were dim, without color."
       },
       {
         "l": 1,
         "n": "Fire Resistance",
-        "d": "See the sourcebook for complete rules."
+        "d": "You resist fire damage."
       },
       {
         "l": 1,
         "n": "Nose for Trouble",
-        "d": "See the sourcebook for complete rules."
+        "d": "Reduce the first damage you take after rolling Initiative by your character level, to a minimum of zero damage."
       },
       {
         "l": 1,
         "n": "Vulpera Nimbleness",
-        "d": "See the sourcebook for complete rules."
+        "d": "You can pass through the space of a larger creature, but cannot stop within its space."
       },
       {
         "l": 1,
@@ -16272,17 +16272,17 @@
       {
         "l": 1,
         "n": "Darkflight",
-        "d": "Actions: Opportunity Attack. Distances: 10 feet, 5 feet. Timing: 1 minute. See the sourcebook for complete rules."
+        "d": "Use a Bonus Action to take a bestial form for one minute or end it early as a Bonus Action. On entering, gain temporary HP equal to twice proficiency bonus. Uses equal your proficiency bonus and recover on a Long Rest."
       },
       {
         "l": 1,
         "n": "Darkvision",
-        "d": "Distances: 60 feet. See the sourcebook for complete rules."
+        "d": "In dim light within 60 feet, you see as though it were bright. In darkness within that range, you see as though it were dim, without color."
       },
       {
         "l": 1,
         "n": "Instinctual Shift",
-        "d": "See the sourcebook for complete rules."
+        "d": "When you roll Initiative and have a Darkflight use remaining, you can spend it to shift immediately without taking an action."
       }
     ],
     "desc": "Creature type: humanoid. Actions: Opportunity Attack. Distances: 10 feet, 5 feet, 60 feet. Timing: 1 minute. See the sourcebook for complete rules."

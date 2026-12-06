@@ -105,3 +105,11 @@ All five playable Forge of the Artificer species have exact-book Overviews: Chan
 ## Azeroth species
 
 All 17 exact playable Warcraft species entries gain edition- and printing-specific Overviews. They are linked to the publisher’s species index and use the book’s own setting and appearance, not the common D&D printings. This is reading coverage only, not a new review of trait runtime or rules sources.
+
+## Azeroth rules-source follow-up
+
+An exact source pass checks 25 additional Warcraft species traits, primarily darkvision, resistances and clearly scoped abilities. Twenty-one short catalog entries now state their actual conditions, ranges or actions instead of a book-only pointer. The four separate resistance entries retain their machine-readable values. Existing partial browser status and character playability stay unchanged; no attempt was made to automate the remaining tabletop effects.
+
+## Azeroth rules-source completion
+
+A second exact source pass checks the remaining 32 Azeroth trait rows, adds rule context to 28 abbreviated entries, and records the four distinct Eredar lineage spell-and-resistance tracks. The rule text now covers applicable timing, limits, recharge, targets and exceptions. All source-review marks for this book are now verified; individual runtime status remains partial.

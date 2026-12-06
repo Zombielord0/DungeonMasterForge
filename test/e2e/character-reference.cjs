@@ -5499,6 +5499,26 @@ const { chromium } = require("playwright");
       azerothSpeciesBookOverview("2014","",{catalogEntry:{ed:"2014",book:true,src:"wow",id:"reference-wow-species-dwarf",name:"Dwarf (Azeroth)",page:74}}),
       azerothSpeciesBookOverview("2024","",{catalogEntry:{ed:"2024",src:"wow",id:"reference-wow-species-dwarf",name:"Dwarf (Azeroth)",page:74}})
     ]),Array(3).fill(null));
+    const exactWarcraftTraitText=await page.evaluate(()=>{
+      const fromBook=(name)=>Object.values(PC_RACES["2024"]).find(r=>r.catalogEntry?.src==="wow"&&r.catalogEntry?.name===name)?.catalogEntry;
+      return {
+        ranges:["Dracthyr","Draenei","Earthen","Forsaken","Goblin (Azeroth)","Haranir","Pandaren","Troll","Vulpera","Worgen"].map(name=>catalogSpeciesDarkvision(fromBook(name))),
+        data:["Earthen","Forsaken","Mechagnome","Pandaren","Vulpera"].map(name=>(fromBook(name)?.traits||[]).filter(t=>["Ingest Minerals","Everlasting","Specialized Design","Bouncy","Vulpera Nimbleness"].includes(t.n)).map(t=>t.d).join(" "))
+      };
+    });
+    assert.deepEqual(exactWarcraftTraitText.ranges,[60,60,120,60,60,120,60,60,60,60]);
+    for(const [text,expected] of exactWarcraftTraitText.data.map((text,i)=>[text,[/Exhaustion from malnutrition/,/four hours still and inactive/,/Choose two tool proficiencies/,/bludgeoning damage caused by falling/,/cannot stop within its space/][i]]))assert.match(text,expected);
+    const remainingWarcraftRules=await page.evaluate(()=>{
+      const fromBook=(name)=>Object.values(PC_RACES["2024"]).find(r=>r.catalogEntry?.src==="wow"&&r.catalogEntry?.name===name)?.catalogEntry;
+      return {
+        rules:[["Dracthyr","Gliding Wings"],["Draenei","Eredar Lineage"],["Earthen","Azerite Surge"],["Tauren","Tauren Lineage"],["Troll","Troll Lineage"],["Worgen","Instinctual Shift"]].map(([name,trait])=>fromBook(name)?.traits.find(t=>t.n===trait)?.d||""),
+        tracks:[...Object.entries(EREDAR_LINEAGES)].map(([name,info])=>[name,info.res,info.track[3][0],info.track[5][0]])
+      };
+    });
+    for(const [i,pattern] of [/100 fewer feet/,/Guiding Bolt and Aid/,/2d10, 3d10 and 4d10/,/Taunka: \+1 AC and cold resistance/,/natural 1 on your D20 Test/,/without taking an action/].entries()) assert.match(remainingWarcraftRules.rules[i],pattern);
+    assert.deepEqual(remainingWarcraftRules.tracks,[
+      ["Draenei","necrotic","Healing Word","Prayer of Healing"],["Krokul","poison","Ray of Sickness","Hold Person"],
+      ["Lightforged","radiant","Guiding Bolt","Aid"],["Man’ari","fire","Hellish Rebuke","Darkness"]]);
     const efotaOverviewGuards=await page.evaluate(()=>[
       revisedEberronBookOverview("2014","",{catalogEntry:{ed:"2014",book:true,id:"reference-efota-warforged",name:"Warforged",src:"efota",page:46}}),
       revisedEberronBookOverview("2024","",{catalogEntry:{ed:"2024",id:"reference-efota-warforged",name:"Warforged",src:"efota",page:46}}),
