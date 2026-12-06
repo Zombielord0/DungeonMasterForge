@@ -1732,7 +1732,8 @@
         {
           "name": "Celestial Resistance",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Player’s Handbook (2024), p. 186, Aasimar traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46299413691 (81bca3b); coreCloseoutAudit verifies radiant and necrotic resistance flags; damage application is not tested."
         },
@@ -1746,14 +1747,16 @@
         {
           "name": "Healing Hands",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Player’s Handbook (2024), p. 186, Aasimar traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46299413691 (81bca3b); coreCloseoutAudit verifies healing dice range and short/long rest use."
         },
         {
           "name": "Light Bearer",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Player’s Handbook (2024), p. 186, Aasimar traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46232178721, 87727ee; test/e2e/character-reference.cjs: coreSpecies checks Light feature source and Charisma casting ability."
         },
@@ -1781,7 +1784,8 @@
         {
           "name": "Draconic Ancestry",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Dragonborn Traits and Draconic Ancestors table",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit verifies all ten ancestry identities and resistance membership in both editions; actual damage application and selection/import review remain."
         },
@@ -1795,7 +1799,8 @@
         {
           "name": "Damage Resistance",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Dragonborn Traits and Draconic Ancestors table",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit verifies all ten ancestry identities and resistance membership in both editions; actual damage application and selection/import review remain."
         },
@@ -2315,14 +2320,16 @@
         {
           "name": "Brave",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Halfling Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks frightened save context and no generic advantage."
         },
         {
           "name": "Halfling Nimbleness",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Halfling Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); officialMovementAudit: size eligibility and speed panel; path validation is manual."
         },
@@ -2336,7 +2343,8 @@
         {
           "name": "Naturally Stealthy",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Halfling Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks legacy Lightfoot and revised contextual Hide action, normal roll and no automatic Invisible condition. DM confirms circumstances."
         },
@@ -2357,21 +2365,24 @@
         {
           "name": "Resourceful",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Human Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "existing long-rest award and consumption"
         },
         {
           "name": "Skillful",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Human Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: humanAndMarks checks source-owned revised bonus skill reassignment and unchanged proficiency count; older imported skill ownership open."
         },
         {
           "name": "Versatile",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Human Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: humanAndMarks checks starting feat restrictions, Tough HP, level rebuild/source label and legacy Alert initiative; repeatable choices and import reconciliation open. GitHub Actions 46289693865 (4eb2c16), humanRepeatableAudit additionally verifies independent new species-owned Magic Initiate lists/abilities/free uses and Skilled choices, level rebuild and removal; earlier feat migration still open."
         },

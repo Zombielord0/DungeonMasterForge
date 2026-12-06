@@ -5263,6 +5263,9 @@ const { chromium } = require("playwright");
     assert.equal(await aasimarCore.locator(".progression-table tbody tr").count(),20);
     await aasimarCore.getByRole("button",{name:"Close",exact:true}).click();
     for(const [species,words] of [["Aarakocra",/Wind Dukes of Aaqa/],["Aasimar",/metallic freckles/],
+      ["Bugbear",/coarse hair, sharp teeth/],["Centaur",/upper half resembles an elf/],
+      ["Changeling",/natural form has a faded look/],["Deep Gnome",/magical camouflage/],
+      ["Duergar",/experiments by mind flayers/],["Eladrin",/Seasonal affinity can shape/],
       ["Firbolg",/distant relatives of giants/],["Kenku",/ravenlike feathered people/],
       ["Tabaxi",/no fur at all/],["Tortle",/decorate the shell/]]){
       const entries=await page.evaluate(async species=>{

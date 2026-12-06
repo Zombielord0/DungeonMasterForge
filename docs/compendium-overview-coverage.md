@@ -63,3 +63,5 @@ Nine public [2024 Rules Glossary](https://www.dndbeyond.com/sources/dnd/br-2024/
 ## Player’s Handbook Aasimar and Multiverse species
 
 The revised Aasimar has a separate Overview from the nine public Basic Rules species, using Player’s Handbook p. 186, checked against the publisher’s 2024 species preview. It does not borrow the older Aasimar appearance suggestions. Six existing Monsters of the Multiverse book references (Aarakocra p. 5, Aasimar p. 7, Firbolg p. 15, Kenku p. 24, Tabaxi p. 33 and Tortle p. 34) now show original book-matched summaries. These entries stay reference-only and other printings with the same name are not modified.
+
+Six further exact Monsters of the Multiverse printings add original Overviews: Bugbear (p. 8), Centaur (p. 9), Changeling (p. 10), Deep Gnome (p. 11), Duergar (p. 12) and Eladrin (p. 13). Together with the preceding batch, twelve exact Compendium book references have Overview text. Reference status and edition-specific rules are unchanged. This candidate also includes the separate 182/404 source-only species trait review; its runtime status is unchanged.
