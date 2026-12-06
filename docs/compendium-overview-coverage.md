@@ -121,3 +121,11 @@ Four playable Ravenloft species and six playable Lorwyn species have separate Ov
 ## Original Eberron reference and dragonmark source review
 
 The original Rising from the Last War Warforged has a separate book-only Overview from the revised playable Warforged. Eleven existing dragonmark variant trait summaries were checked against their exact original variant sections. This does not certify the full expanded spell lists, runtime behavior, or the separately held Shadow and Warding variant sources. Playability is unchanged.
+
+## Exact Artificer specialist Overviews
+
+Four legacy Tasha Artificer specialists and five revised Forge of the Artificer specialists have original, edition-specific Overviews. The exact class, subclass, source and printing ID control the tab. Revised Dreadnaught and Cartographer are not projected back to Tasha; the separately sourced Ravenloft Reanimator and original 2019 specialist references are not counted here. These descriptions do not change progression, spell lists, mechanics or first-text subclass certification.
+
+## Playable Warcraft class Overviews
+
+All eight playable Azeroth class entries have a separate source-linked Overview, with the exact book, class identity, edition and adapted progression preserved. Core Wizard, Paladin, Ranger, Sorcerer, Cleric, Barbarian and Fighter do not inherit the Warcraft Overviews. This is descriptive coverage, not changed class mechanics or an expansion of playable options.

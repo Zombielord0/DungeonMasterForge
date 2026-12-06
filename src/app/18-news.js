@@ -2,6 +2,12 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-12-06-azeroth-class-overviews", date: "2026-12-06", title: "Read all eight playable Azeroth class Overviews", go: "compendium", items: [
+    "Warcraft classes such as Death Knight, Mage and Shaman now have their own Overviews alongside their existing Progression tables."
+  ] },
+  { id: "2026-12-06-artificer-specialist-overviews", date: "2026-12-06", title: "Compare the original and revised Artificer specialties", go: "compendium", items: [
+    "Nine specialist printings have their own Overviews. See how the revised Cartographer or Dreadnaught differs from the options in Tasha’s without changing your character’s rules."
+  ] },
   { id: "2026-12-06-original-eberron-warforged-overview", date: "2026-12-06", title: "Find the original Eberron Warforged", go: "compendium", items: [
     "The Rising from the Last War book reference has its own Overview, separate from the playable revised Warforged."
   ] },

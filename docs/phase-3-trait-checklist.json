@@ -1672,7 +1672,8 @@
         {
           "name": "Darkvision 60 ft",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Rising from the Last War, Shifter Traits (original printing)",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "The sheet’s senses and character text export list this range after a save and reload."
         },

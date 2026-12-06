@@ -689,9 +689,9 @@ function openProgression(ed, kind, name, option, trigger, { setLineage, requireL
   const speciesDescription=species?.catalogEntry?.desc||RACE_DESC[name];
   const playableOverview = selected => playableSpeciesBookOverview(ed, name, selected, species);
   const speciesOverview = selected => playableOverview(selected) ?? coreSpeciesBookOverview(ed, name, selected, species);
-  const bookOverview = kind === "class" ? (builtIn ? coreClassBookOverview(ed, name) : artificerBookOverview(ed, name, classEntry))
+  const bookOverview = kind === "class" ? (builtIn ? coreClassBookOverview(ed, name) : (artificerBookOverview(ed, name, classEntry) ?? azerothClassBookOverview(ed, name, classEntry)))
     : kind === "species" ? speciesOverview(option)
-    : kind === "subclass" ? revisedCoreBookOverview(ed, "Subclass", name + "|" + option,
+    : kind === "subclass" ? artificerSpecialistBookOverview(ed, name, option, exactSubclass) ?? revisedCoreBookOverview(ed, "Subclass", name + "|" + option,
       Object.hasOwn(SRD_REVISED_SUBCLASS_SOURCES, option) && !!subclass && !subclass[2]
       && ["", "phb-2024"].includes(exactSubclass?.src || subclass[3] || "")
       && (!printing || !!exactSubclass)) : null;

@@ -5559,6 +5559,54 @@ const { chromium } = require("playwright");
     await originalWarforged.getByRole("tab",{name:"Rules",exact:true}).click();
     assert.match(await originalWarforged.getByRole("tabpanel").textContent(),/Integrated Protection/);
     await originalWarforged.getByRole("button",{name:"Close",exact:true}).click();
+    for (const [ed, source, options] of [
+      ["2014","tce",[["Alchemist",/mixtures and reagents/],["Armorer",/wearing a second skin/],["Artillerist",/woodcarver/i],["Battle Smith",/two legs or four/]]],
+      ["2024","efota",[["Alchemist",/herbalism kit/],["Armorer",/new Dreadnaught/],["Artillerist",/separate inventions/],["Battle Smith",/fights alongside a Steel Defender/],["Cartographer",/magical atlas links companions/]]]
+    ]) {
+      for(const [name,words] of options){
+        await page.evaluate(async ([ed,source,name])=>{
+          const {rows}=await compendiumMatches({ed,type:"Subclass",query:name});
+          const r=rows.find(x=>x.name===name&&x.group==="Artificer"&&x.source===dmBook(source).name);
+          if (!r) throw new Error("Missing exact Artificer specialist "+source+":"+name);
+          r.open(null);
+        },[ed,source,name]);
+        const specialist=page.locator("#characterReference[open]");
+        assert.match(await specialist.getByRole("tabpanel").textContent(),words);
+        const label=await specialist.getByRole("tabpanel").getByRole("link").textContent();
+        assert.ok(label.startsWith(ed==="2014"?"Tasha’s Cauldron of Everything":"Eberron: Forge of the Artificer"));
+        await specialist.getByRole("tab",{name:"Progression",exact:true}).click();
+        assert.equal(await specialist.locator(".progression-table tbody tr").count(),20);
+        await specialist.getByRole("button",{name:"Close",exact:true}).click();
+      }
+    }
+    assert.deepEqual(await page.evaluate(()=>[
+      artificerSpecialistBookOverview("2024","Artificer","Armorer",{ed:"2014",src:"tce",id:"reference-tce-artificer-armorer",cls:"Artificer"}),
+      artificerSpecialistBookOverview("2014","Wizard","Armorer",{ed:"2014",src:"tce",id:"reference-tce-artificer-armorer",cls:"Artificer"}),
+      artificerSpecialistBookOverview("2024","Artificer","Reanimator",{ed:"2024",src:"rthw",id:"reference-rthw-reanimator",cls:"Artificer"})
+    ]),Array(3).fill(null));
+    for (const [name,words] of [
+      ["Death Knight",/Knights of the Ebon Blade/],["Demon Hunter",/unnatural sense/],["Evoker",/all five dragonflights/],
+      ["Hunter",/favored tool/],["Mage",/enchantments rather than armor/],["Priest",/Light and the Void/],
+      ["Shaman",/negotiates with elemental forces/],["Warrior",/different weapon style/]
+    ]) {
+      await page.evaluate(async name=>{
+        const {rows}=await compendiumMatches({ed:"2024",type:"Class",query:name});
+        const row=rows.find(r=>r.name===name&&r.source===dmBook("wow").name&&r.group!=="Book reference");
+        if (!row) throw new Error("Missing playable Azeroth class "+name);
+        row.open(null);
+      },name);
+      const hero=page.locator("#characterReference[open]");
+      assert.match(await hero.getByRole("tabpanel").textContent(),words);
+      assert.equal(await hero.getByRole("tabpanel").getByRole("link").textContent(),"D&D: World of Warcraft Gameplay Expansion: "+name);
+      await hero.getByRole("tab",{name:"Progression",exact:true}).click();
+      assert.equal(await hero.locator(".progression-table tbody tr").count(),20);
+      await hero.getByRole("button",{name:"Close",exact:true}).click();
+    }
+    assert.deepEqual(await page.evaluate(()=>[
+      azerothClassBookOverview("2014","Mage",classData("2024","Mage")),
+      azerothClassBookOverview("2024","Wizard",classData("2024","Wizard")),
+      azerothClassBookOverview("2024","Mage",{hbx:{src:"wow",book:false,ed:"2024",id:"book-wow-class-mage",name:"Mage",bookBase:"Wizard"}})
+    ]),Array(3).fill(null));
     const efotaOverviewGuards=await page.evaluate(()=>[
       revisedEberronBookOverview("2014","",{catalogEntry:{ed:"2014",book:true,id:"reference-efota-warforged",name:"Warforged",src:"efota",page:46}}),
       revisedEberronBookOverview("2024","",{catalogEntry:{ed:"2024",id:"reference-efota-warforged",name:"Warforged",src:"efota",page:46}}),

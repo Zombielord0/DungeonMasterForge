@@ -59,6 +59,47 @@ function artificerBookOverview(ed, name, classEntry) {
   };
   return null;
 }
+const ARTIFICER_SPECIALIST_OVERVIEWS = {
+  "reference-tce-artificer-alchemist": ["2014","tce","Alchemist","In Tasha’s printing, an Alchemist works through mixtures and reagents. Experimental elixirs can help an ally recover or do something they could not ordinarily do; other formulas let the alchemist harm a foe.","Alchemist’s supplies are central to the work. A prepared bottle can help on an expedition before the group has the luxury of setting up a workshop."],
+  "reference-tce-artificer-armorer": ["2014","tce","Armorer","The original Tasha Armorer turns a suit of armor into the focus of their craft. Guardian is the more protective and confrontational model, while Infiltrator suits an artificer who needs mobility and discretion.","Their work begins with a suit of armor and smith’s tools. The class fantasy is close to wearing a second skin, rather than carrying a separate launcher or a companion."],
+  "reference-tce-artificer-artillerist": ["2014","tce","Artillerist","The Tasha Artillerist creates an Eldritch Cannon that can project fire or force, or help keep companions standing. They can use their craft for something other than demolition: the same specialty can shield the people beside them.","Woodcarver’s tools fit their early craft, and a wand, staff or rod can become an arcane firearm. It is a tool for magic, not the same thing as carrying a conventional gun."],
+  "reference-tce-artificer-battle-smith": ["2014","tce","Battle Smith","The Tasha Battle Smith combines martial skill with magical repair and brings a Steel Defender into danger beside them. The defender helps protect companions while the artificer makes use of their weapons and magic.","Smith’s tools support the repair work. The book lets the artificer choose what their Steel Defender looks like, including whether it walks on two legs or four."],
+  "reference-efota-alchemist": ["2024","efota","Alchemist","The revised Alchemist bottles magic for a party that needs to recover or adapt quickly. Curatives and unpredictable elixirs can both matter: one helps plan for a known problem, the other rewards making use of what the workshop produces.","They train with alchemist’s supplies and an herbalism kit. Rapid potion-making makes that kit useful between adventures as well as when an ally needs help."],
+  "reference-efota-armorer": ["2024","efota","Armorer","The revised Armorer builds a suit around a role. Guardian protects the people around it, Infiltrator favors moving and striking with precision, and the new Dreadnaught gives the artificer a larger presence and greater reach.","Their gear starts with armor and smith’s tools. The three models are distinct choices for using the suit, not three separate classes."],
+  "reference-efota-artillerist": ["2024","efota","Artillerist","The revised Artillerist brings a small piece of a battlefield workshop with them. A cannon can pressure opponents, push a threat away, or protect allies who are holding ground.","The cannon and the artificer’s arcane firearm are separate inventions. That leaves room for different looks, from an elaborate workshop-made device to a simpler magical focus."],
+  "reference-efota-battle-smith": ["2024","efota","Battle Smith","The revised Battle Smith is a weapon-using inventor who fights alongside a Steel Defender. It can get in the way of an enemy’s attack, while the artificer chooses how much attention to give to offense or protection.","Smith’s tools and a custom-built companion define the visual theme. The defender’s design is the artificer’s choice, and it still plays a different role from the artificer’s own weapon."],
+  "reference-efota-cartographer": ["2024","efota","Cartographer","The Cartographer is a reconnaissance specialist whose magical atlas links companions. The maps can help friends coordinate at the outset of danger, pass along information, or navigate to one another when separated.","Their tools and maps are part of the character’s magic. Handing a map to an ally is a part of the specialty, not just a description of carrying spare parchment."],
+};
+function artificerSpecialistBookOverview(ed, owner, name, entry) {
+  if (owner !== "Artificer" || !entry || !Object.hasOwn(ARTIFICER_SPECIALIST_OVERVIEWS,entry.id)) return null;
+  const [edition, sourceKey, title, intro, detail] = ARTIFICER_SPECIALIST_OVERVIEWS[entry.id];
+  if (ed !== edition || entry.ed !== edition || entry.src !== sourceKey || name !== title || entry.cls !== owner) return null;
+  return { intro, detailTitle:"Tools and appearance", detail,
+    source:ed === "2014" ? "https://www.dndbeyond.com/sources/dnd/tcoe" : "https://www.dndbeyond.com/posts/2109-forge-your-story-with-5-inventive-artificer",
+    sourceLabel:(ed === "2014" ? "Tasha’s Cauldron of Everything" : "Eberron: Forge of the Artificer (publisher overview)") + ": " + title };
+}
+const AZEROTH_CLASS_BOOK_OVERVIEWS = {
+  DeathKnight:["Death Knight","Paladin","The Lich King raised death knights to serve the Scourge. The Knights of the Ebon Blade broke free and took a different view of what to do with that power. This class fits an armored champion whose past and present loyalties may be at odds.","Arms and armor mark the class’s martial training. In the Forge, this printing uses Paladin progression and the Ebon Blade specialization; an ordinary Paladin has a separate entry."],
+  DemonHunter:["Demon Hunter","Ranger","The Illidari learn about the Burning Legion and turn what they learn against it. In this account, a demon hunter can give up ordinary sight and rely instead on an unnatural sense, with the changes brought by fel magic carrying their own cost.","The printing uses Ranger progression with its Demon Hunter specialization. An Illidari’s alterations can show on their body, but the class is defined by the training and the power they choose to wield."],
+  Evoker:["Evoker","Sorcerer","Evokers work with the magic of all five dragonflights. It can harm, protect or invigorate, and the evoker learns to reshape it to suit a changing field rather than casting every spell the same way.","This printing draws on the Sorcerer progression and draconic specialization. Instead of one costume or focus, the flavor emphasizes the different kinds of dragon magic a character can bring to a scene."],
+  Hunter:["Hunter","Ranger","A hunter learns to move through dangerous country and decide where an encounter will happen. Some rely on a beast companion, while others specialize in their own aim and knowledge of the ground.","The book describes bows and polearms among a hunter’s options. A companion or favored tool can shape the look of a hunter without being required for every build."],
+  Mage:["Mage","Wizard","A mage learns arcane magic through study and discipline. Azeroth’s history gives its mages both celebrated achievements and reasons for others to be wary of the power they study.","Mages often protect themselves with enchantments rather than armor. This Forge version uses Wizard progression, with a choice suited to those who want to focus on raw arcane power."],
+  Priest:["Priest","Cleric","A priest draws on spiritual forces that include the Light and the Void. The way a priest understands those forces can shape whether the character protects allies, heals their injuries or confronts a threat with shadow magic.","The training centers on prayer and meditation rather than a prescribed costume. This version uses Cleric progression and gives multiple specialties room to express different spiritual paths."],
+  Shaman:["Shaman","Barbarian","The shaman negotiates with elemental forces instead of treating them as obedient tools. Bringing those forces into balance can protect a community or turn aside a danger.","Totems are one way that the setting makes shamanic power visible. The Forge’s progression remains separate; this Overview describes the role and equipment flavor, not a new spell list."],
+  Warrior:["Warrior","Fighter","A warrior develops skill with arms through practice, leadership and time spent in danger. One may guard companions with a shield while another relies on a different weapon style and tries to keep pressure on opponents.","The book gives examples of both shield-bearing and more aggressive warriors. This printing uses Fighter progression and leaves the character’s kit and attitude to the player."],
+};
+function azerothClassBookOverview(ed, name, classEntry) {
+  const entry=classEntry?.hbx;
+  if (ed !== "2024" || entry?.ed !== ed || entry.book !== true || entry.src !== "wow" || entry.pend) return null;
+  const key=entry.id?.replace(/^book-wow-class-/,"");
+  const lookup={deathknight:"DeathKnight",demonhunter:"DemonHunter",evoker:"Evoker",hunter:"Hunter",mage:"Mage",priest:"Priest",shaman:"Shaman",warrior:"Warrior"};
+  if (!Object.hasOwn(lookup,key) || entry.id!=="book-wow-class-"+key) return null;
+  const [title, base, intro, detail]=AZEROTH_CLASS_BOOK_OVERVIEWS[lookup[key]];
+  if (name!==title || entry.name!==title || entry.bookBase!==base) return null;
+  return {intro,detailTitle:"Training and equipment",detail,
+    source:"https://marketplace.dndbeyond.com/category/DB6051000",
+    sourceLabel:"D&D: World of Warcraft Gameplay Expansion: "+title};
+}
 function wizardBookOverview(ed) {
   const revised = ed === "2024";
   return {
