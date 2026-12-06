@@ -35,9 +35,10 @@ function backupSummary(data, pics) {
   return `${plural(pcs, "character")} · ${plural(camps, "campaign")}${pics ? ` · ${plural(pics.n, "picture")}${pics.size ? ` (${sizeText(pics.size)})` : ""}` : ""}`;
 }
 async function backupInfo() {
+  const pics = await backupPictures(), size = pics.reduce((t, [, b]) => t + ((b && b.size) || 0), 0);
+  // Read the live timestamp after picture storage resolves; a download may have finished meanwhile.
   const last = localStorage.getItem(BACKUP_LAST), d = last ? new Date(last) : null;
   const when = !d ? "never" : d.toDateString() === new Date().toDateString() ? "today" : d.toLocaleDateString();
-  const pics = await backupPictures(), size = pics.reduce((t, [, b]) => t + ((b && b.size) || 0), 0);
   $("#backupInfo").textContent = `In this browser: ${backupSummary(backupData(), { n: pics.length, size })}. Last backup: ${when}.`;
 }
 function backupOpen() { backupInfo(); $("#backupModal").classList.add("open"); $("#backupDownload").focus(); }

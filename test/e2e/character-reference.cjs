@@ -5550,6 +5550,23 @@ const { chromium } = require("playwright");
         tomeSpeciesBookOverview("2024","Not a lineage",{catalogEntry:base})
       ];
     }),Array(4).fill(null));
+    for (const [name,words] of [
+      ["Blood Domain",/2 ounces of blood spilled within the past week/],
+      ["Path of the Juggernaut",/advance 5 feet into the space it left/],
+      ["Runechild",/six charged runes/],
+      ["Way of the Cerulean Spirit",/prints this tradition as Way of the Cobalt Soul/]
+    ]) {
+      await page.evaluate(async name=>{
+        const {rows}=await compendiumMatches({ed:"2014",type:"Subclass",query:name});
+        const row=rows.find(x=>x.name===name && x.source===dmBook("tdcs").name);
+        if (!row) throw Error("Missing original Tal’Dorei reference for "+name);
+        row.open(null);
+      },name);
+      const exact=page.locator("#characterReference[open]");
+      assert.match(await exact.textContent(),words);
+      assert.equal(await exact.locator(".progression-table tbody tr").count(),20);
+      await exact.getByRole("button",{name:"Close",exact:true}).click();
+    }
     const tomeDarakhulBonuses=await page.evaluate(()=>{
       const find=ed=>Object.keys(PC_RACES[ed]).find(key=>PC_RACES[ed][key].catalogEntry?.id==="book-toh_darakhul");
       return ["2014","2024"].map(ed=>{

@@ -464,3 +464,8 @@ Alex supplied the two community entries labeled for both *Mythic Odysseys of The
 
 ## Tome of Heroes Barbarian paths, first rules-text pass
 Checked the original pp. 52–58 in the owner-supplied reading copy, attributed Open Game Content copies, and [publisher errata](https://koboldpress.com/errata/#tome-of-heroes). All seven paths now have original-wording mechanics. This fills four previously missing Hellfire feature rows and clarifies limited reactions, the single-Rage Roar limit, Dragon choices, and legacy grapple behavior. No saved IDs, combat automation, or spell grants changed. The original source edition stays 2014 with current compatibility; no new 2024 printing is implied. [License declaration](https://d1vzi28wh99zvq.cloudfront.net/pdf_previews/402102-sample.pdf#page=2), p. 3. Excluded setting text is not carried over. Local first-text candidate: 229/321; hosted status is unchanged until publication and checks.
+
+
+## Original 2017 Tal’Dorei subclass rules
+
+Verified four exact original Green Ronin printings against Chapter 3, pp. 101–104 (ISBN 9781934547847), and replaced OCR-derived descriptions with original rules summaries. Blood Domain, Path of the Juggernaut and Runechild remain distinct from later versions. The original monk printing is **Way of the Cobalt Soul**; Forge’s existing **Way of the Cerulean Spirit** name and ID stay intact for saved characters and compatibility, with the printed title clearly noted. The flexible display in both rules views does not assert a revised printing. The first-text audit advances from 301/321 to 305/321 after validation; nine inherited or overlay references remain separate. No spell grants, costs or action automation were changed.

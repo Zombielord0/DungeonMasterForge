@@ -1,3 +1,4 @@
+import { TDCS_ORIGINAL_REVIEW } from "./ref-tdcs-original-reviewed.mjs";
 import {TOH_WIZARD_REVIEW} from "./ref-toh-wizard-reviewed.mjs";
 import {TOH_WARLOCK_REVIEW} from "./ref-toh-warlock-reviewed.mjs";
 import {TOH_SORCERER_REVIEW} from "./ref-toh-sorcerer-reviewed.mjs";
@@ -315,7 +316,12 @@ export function recoverOpenSubclasses(options) {
       return feature;
     }) : features;
     const necroticArts = option.id === "book-open5e_school-of-necrotic-arts" && option.src === "open5e";
-    const displayedFeatures = necroticArts ? referenceFeatures.map(feature => feature.n === "Expert Necromancer"
+    const tdcs = option.src === "tdcs" && Object.hasOwn(TDCS_ORIGINAL_REVIEW, option.id) ? TDCS_ORIGINAL_REVIEW[option.id] : null;
+    if (option.src === "tdcs" && (!tdcs || option.cls!==tdcs.className ||
+        JSON.stringify(referenceFeatures.map(({l,n})=>[l,n]))!==JSON.stringify(tdcs.levels.map(([l,n])=>[l,n]))))
+      throw new Error(`Original Tal’Dorei progression mismatch: ${option.id}`);
+    const displayedFeatures = tdcs ? referenceFeatures.map((f,i)=>({...f,d:tdcs.levels[i][2]}))
+      : necroticArts ? referenceFeatures.map(feature => feature.n === "Expert Necromancer"
       ? { ...feature, d: feature.d + "\n\nSource note: Open5e lists Abjuration for this discount despite the feature’s name. The published rule is shown as written. Ask your DM which school to use; the app does not apply this discount." }
       : feature) : referenceFeatures;
     return {
@@ -323,6 +329,7 @@ export function recoverOpenSubclasses(options) {
       // Remove the protected setting name from the displayed overview without changing the pinned provider snapshot.
       ...(option.id === "book-toh_hunt-domain" ? { desc: option.desc.replace(/^[^.]+\./, "Dangerous creatures stalk settlements and roadside inns in forested lands.") } : {}),
       ...(reviewed ? { desc: reviewed[1] } : {}),
+      ...(tdcs ? { desc: tdcs.overview } : {}),
       features: displayedFeatures, sourceEdition: option.src === "open5e-2024" ? "2024" : "2014",
       ...(spellTracks.length ? { openSpellTracks: spellTracks } : {}),
       featureSourceReview: reviewed ? {
@@ -335,6 +342,11 @@ export function recoverOpenSubclasses(options) {
         ...(option.id==="book-toh_underfoot" && rogue ? { errataReference: TOH_ERRATA_URL, correctedFeatures: ["Spellcasting Ability"] } : {}),
         ...(fighterKey === "legionary" && fighter ? { errataReference: TOH_ERRATA_URL, correctedFeatures: ["Vigilance"] } : {}),
         ...(companion ? { companionReference: companion.reference } : {}),
+      } : tdcs ? {
+        status:"published_source_text_reviewed",
+        reference:"Tal’Dorei Campaign Setting, 2017 Green Ronin original, pp. 101–104",
+        primaryVerified:true, runtimeVerified:false,
+        note:"Original summary; this is not a grant, automation, or a Reborn printing."
       } : necroticArts ? {
         status: "published_source_text_reviewed",
         reference: "https://api.open5e.com/v2/classes/open5e_school-of-necrotic-arts/",

@@ -321,3 +321,19 @@ test("Open5e Necrotic Arts preserves the published discount and adds only a tabl
   assert.equal(after.featureSourceReview.runtimeVerified,false);
   assert.equal(after.openSpellTracks,undefined);
 });
+
+test("the four original Tal’Dorei summaries preserve pinned progression and grants", () => {
+  const raw=JSON.parse(readFileSync(new URL("../data/extra-options.json",import.meta.url)));
+  const before=raw.filter(row=>row.src==="tdcs"&&row.kind==="subclass");
+  const after=recoverOpenSubclasses(raw).filter(row=>row.src==="tdcs"&&row.kind==="subclass");
+  assert.equal(after.length,4);
+  const shape=rows=>rows.map(x=>[x.id,x.name,x.ed,x.cls,x.features.map(f=>[f.l,f.n])]);
+  assert.deepEqual(shape(after),shape(before));
+  assert.ok(after.every(x=>x.featureSourceReview.primaryVerified&&x.featureSourceReview.runtimeVerified===false&&x.sourceEdition==="2014"));
+  const blood=after.find(row=>row.name==="Blood Domain");
+  assert.deepEqual(blood.openSpellTracks[0].spells.map(x=>[x.name.toLowerCase(),x.gate]),[
+    ["sleep",1],["ray of sickness",1],["ray of enfeeblement",3],["crown of madness",3],["haste",5],["slow",5],["blight",7],["stoneskin",7],["dominate person",9],["hold monster",9]
+  ]);
+  assert.match(after.find(row=>row.cls==="Monk").desc,/Way of the Cobalt Soul.*Cerulean Spirit/);
+  assert.ok(after.filter(row=>row!==blood).every(row=>!row.openSpellTracks));
+});

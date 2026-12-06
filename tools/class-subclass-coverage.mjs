@@ -136,6 +136,10 @@ for(const id of [...Object.keys(phbReviewed),...needsSource]){
   if(!builtin.some(row=>row.id===id))throw Error(`Stale printing key: ${id}`);
 }
 const supplementalReviewed={
+  "book-tdcs_blood-domain":{source:"tdcs",ed:"both",pages:"2017 Green Ronin original, pp. 101–102",previewTest:"explicit"},
+  "book-tdcs_path-of-the-juggernaut":{source:"tdcs",ed:"both",pages:"2017 Green Ronin original, pp. 102–103",previewTest:"explicit"},
+  "book-tdcs_runechild":{source:"tdcs",ed:"both",pages:"2017 Green Ronin original, pp. 103–104",previewTest:"explicit"},
+  "book-tdcs_way-of-the-cerulean-spirit":{source:"tdcs",ed:"both",pages:"2017 Green Ronin original, p. 104: Way of the Cobalt Soul (existing Forge alias preserved)",previewTest:"explicit"},
   "book-toh_cantrip-adept":{source:"toh",ed:"both",pages:"Tome of Heroes 147–154",previewTest:"explicit"},
   "book-toh_courser-mage":{source:"toh",ed:"both",pages:"Tome of Heroes 147–154",previewTest:"explicit"},
   "book-toh_familiar-master":{source:"toh",ed:"both",pages:"Tome of Heroes 147–154",previewTest:"explicit"},
@@ -372,11 +376,11 @@ const sourceLinkAudit={
   "book-wow-subclass-warrior-champion":{status:"inherited_printing",section:"Warrior, Fury"},
 };
 const rawSupplemental=JSON.parse(read("../data/extra-options.json"));
-const reviewedTomeBarbarians=new Map(recoverOpenSubclasses(rawSupplemental)
-  .filter(row=>row.src==="toh"&&row.cls==="Barbarian"&&row.featureSourceReview?.primaryVerified)
+const reviewedProviderRows=new Map(recoverOpenSubclasses(rawSupplemental)
+  .filter(row=>(row.src==="tdcs" || (row.src==="toh"&&row.cls==="Barbarian"))&&row.featureSourceReview?.primaryVerified)
   .map(row=>[row.id,row]));
 const supplemental=rawSupplemental
-  .map(row=>reviewedTomeBarbarians.get(row.id)||row)
+  .map(row=>reviewedProviderRows.get(row.id)||row)
   .filter(x=>x.kind==="class"||x.kind==="subclass")
   .map(({id,ed,kind,src,cls,name,desc,features,featureSourceReview,baseSubclass})=>{
     const reviewed=supplementalReviewed[id];
