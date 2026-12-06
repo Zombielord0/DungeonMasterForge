@@ -1120,7 +1120,87 @@ function ravenloftLorwynBookOverview(ed, option, species) {
     source:ravenloft ? "https://www.dndbeyond.com/sources/dnd/rthw" : "https://www.dndbeyond.com/sources/dnd/lfl",
     sourceLabel:(ravenloft ? "Ravenloft: The Horrors Within, p. " + page : "Lorwyn: First Light") + ": " + name };
 }
+// Lorwyn uses existing species rules for these adaptations. Keep this reading
+// reference separate from the traits that are actually applied by Forge.
+const LORWYN_ADAPTED_RULES = {
+  "reference-lfl-species-boggart": ["Boggart", "Goblin (Monsters of the Multiverse)", [
+    ["Body and senses", "Small Humanoid, also treated as a goblinoid where that matters. Walking speed 30 feet; Darkvision 60 feet."],
+    ["Fey Ancestry", "Advantage on saves to avoid or end Charmed."],
+    ["Fury of the Small", "When your attack or spell damages a larger creature, add damage equal to your proficiency bonus. Use it at most once per turn and a number of times equal to that bonus per Long Rest."],
+    ["Nimble Escape", "Disengage or Hide as a Bonus Action on your turn."]
+  ]],
+  "reference-lfl-species-faerie": ["Faerie", "Fairy (Monsters of the Multiverse)", [
+    ["Body and flight", "Small Fey with a walking speed of 30 feet. Your wings grant a flying speed equal to your walking speed, unavailable in medium or heavy armor."],
+    ["Fairy Magic", "Druidcraft at level 1, Faerie Fire at level 3, and Enlarge/Reduce at level 5. Each leveled spell has one free casting per Long Rest and can also use an appropriate spell slot. Choose Intelligence, Wisdom, or Charisma for these spells."],
+    ["Origin", "A Shadowmoor faerie has Darkvision 120 feet. A Lorwyn faerie gains no extra trait from its origin."]
+  ]],
+  "reference-lfl-species-flamekin": ["Flamekin", "Fire Genasi (Monsters of the Multiverse)", [
+    ["Body and senses", "Humanoid; choose Small or Medium when creating the character. Walking speed 30 feet; Darkvision 60 feet."],
+    ["Fire Resistance", "You have resistance to fire damage."],
+    ["Reach to the Blaze", "Produce Flame at level 1, Burning Hands at level 3, and Flame Blade at level 5. This trait waives Flame Blade’s material component. Each leveled spell has one free casting per Long Rest and can also use an appropriate spell slot. Choose Intelligence, Wisdom, or Charisma for these spells."]
+  ]],
+  "reference-lfl-species-kithkin": ["Kithkin", "Halfling (2024 Player’s Handbook)", [
+    ["Body and movement", "Small Humanoid with a walking speed of 30 feet. Halfling Nimbleness lets you pass through a larger creature’s space, but not stop there."],
+    ["Brave and Luck", "Advantage on saves to avoid or end Frightened. Reroll a natural 1 on a D20 Test and use the new roll."],
+    ["Naturally Stealthy", "You can Hide when a creature at least one size larger is the only thing obscuring you."],
+    ["Origin", "A Shadowmoor kithkin has Darkvision 120 feet. A Lorwyn kithkin gains no extra trait from its origin."]
+  ]]
+};
+function lorwynAdaptedRules(ed, species) {
+  const entry = species?.catalogEntry;
+  if (ed !== "2024" || entry?.ed !== ed || entry.book !== true || entry.pend || entry.src !== "lfl"
+      || !Object.hasOwn(LORWYN_ADAPTED_RULES, entry.id)) return null;
+  const [name, base, rules] = LORWYN_ADAPTED_RULES[entry.id];
+  return entry.name === name ? {base, rules} : null;
+}
+const TOME_SPECIES_OVERVIEWS = {
+  "book-toh_alseid": [11, "Alseid",
+    "An alseid is a woodland traveler whose four-footed stride is better suited to a forest path than to a ladder or a narrow hatch. This book pairs that tradeoff with quiet movement and a sure sense of direction in the woods.",
+    "The chapter pictures a person with the lower body of a deer, not a horse. That silhouette is distinct from a centaur’s."],
+  "book-toh_catfolk": [12, "Catfolk",
+    "Catfolk in this book are alert, quick and often inquisitive. The malkin and pantheran options put that shared instinct to different uses: escaping a tight spot or pursuing prey.",
+    "They walk on two legs and have fur, mobile feline ears and a tail. Their coloring and markings can resemble different cats; the book does not give catfolk one required coat."],
+  "book-toh_darakhul": [15, "Darakhul",
+    "A darakhul is a thinking, speaking ghoul who still carries something from their former life. The printed heritage options make a difference to what they can do after the transformation, and hunger remains a cost of their new existence.",
+    "A heavily built jaw and an altered, ghoulish appearance can reveal what they have become. Their earlier species still influences their size and build."],
+  "book-toh_derro": [21, "Derro",
+    "Derro are small people shaped by life underground. The book gives them different relationships to strange influences: some hear an otherworldly call, some bear a physical change, and others keep their distance from it.",
+    "This is the small subterranean humanoid described in the chapter. The Mutated option can give an individual a visible alteration; that look is not shared by every derro."],
+  "book-toh_drow": [25, "Drow",
+    "This printing describes underground elven communities with specialized roles. Its player options distinguish the Delver’s training, the Fever-Bit survivor’s resilience and the Purified’s innate magic.",
+    "They are elves adapted to darkness. This printing’s paths describe different origins and abilities, not a required visual marker for each path."],
+  "book-toh_erina": [31, "Erina",
+    "An erina is a small hedgehog-like person with keen senses and an instinct for exploring. Their burrowing suits earth and sand, while their spines make grappling one an uncomfortable choice.",
+    "Look for a small build and sharp quills clustered along the head and back. The printed traits do not set a required coloring."],
+  "book-toh_gearforged": [32, "Gearforged",
+    "A gearforged character lived in an organic body before moving into a crafted one. The soul gem keeps that person connected to the new body, and the selected frame determines some of its capabilities.",
+    "The four chassis can resemble dwarves, gnomes, humans or kobolds. Joints, metal faces and the craft of the frame can show where different builders took different approaches."],
+  "book-toh_minotaur": [42, "Minotaur",
+    "A minotaur can bring a charging horn strike to a fight and retrace a route they have already walked. This printing separates its wetland and high-country options from other books’ minotaur rules.",
+    "They have bovine heads and prominent horns, which some decorate to mark deeds. The cold-adapted Boghaid option has an especially thick coat."],
+  "book-toh_mushroomfolk": [45, "Mushroomfolk",
+    "Mushroomfolk are fungal people suited to life underground. Their offered paths use that biology in different ways, from defensive acid to spores that help allies rest or coloration that helps a scout disappear.",
+    "Their bodies can have distinct caps, stems and limb shapes. The chapter treats variation as normal rather than giving all mushroomfolk one silhouette."],
+  "book-toh_satarre": [47, "Satarre",
+    "A satarre’s connection to darker planes gives them an affinity for planar knowledge and decay. Their printed rules turn that connection into necrotic protection and an unusual ability to cause rot.",
+    "These humanoids have reptilian features, but this source treats them as satarre, not as a form of dragonborn."],
+  "book-toh_shade": [49, "Shade",
+    "A shade is a person whose connection to life persists after death. Who they were and what they remember still matters; the published character option starts from a living origin rather than prescribing one ancestry.",
+    "A shade can resemble the person they were while alive. Under strain they may appear drained of color or less solid, rather than looking like one distinct species."]
+};
+function tomeSpeciesBookOverview(ed, option, species) {
+  const e = species?.catalogEntry;
+  if (!["2014","2024"].includes(ed) || e?.ed !== "both" || e.book !== true || e.pend || e.src !== "toh" ||
+      !Object.hasOwn(TOME_SPECIES_OVERVIEWS, e.id) ||
+      (option && (!Object.hasOwn(species.subs || {}, option) || !(e.subs || []).some(s => s.n === option)))) return null;
+  const [page, name, intro, detail] = TOME_SPECIES_OVERVIEWS[e.id];
+  return e.name === name ? {intro, detailTitle:"Appearance", detail,
+    source:"https://koboldpress.com/kpstore/product/tome-of-heroes-for-5th-edition/",
+    sourceLabel:"Tome of Heroes, p. " + page + ": " + name} : null;
+}
 function playableSpeciesBookOverview(ed, name, option, species) {
+  const tome = tomeSpeciesBookOverview(ed, option, species);
+  if (tome) return tome;
   const mists = ravenloftLorwynBookOverview(ed, option, species);
   if (mists) return mists;
   const azeroth = azerothSpeciesBookOverview(ed, option, species);
@@ -1169,9 +1249,26 @@ const LEGACY_CORE_LINEAGE_BOOK_OVERVIEWS = {
     "The legacy chapter describes stouts as particularly hardy, with protections against poison. It gives the stronghearts of the Forgotten Realms as an example and presents a possible dwarven connection as a story rather than a certainty.",
     "Stouts are Small halflings in this printing. The stout section stresses their resilience instead of giving a separate required physical look."],
 };
+const ORIGINAL_EBERRON_MARK_OVERVIEWS = {
+  "Elf|Mark of Shadow": [49, "Mark of Shadow",
+    "House Phiarlan and House Thuranni share this mark. Their lineages turn illusion toward performance or espionage: the same knack for staging a scene can draw an audience or help someone disappear.",
+    "This is an elven dragonmark, not a second set of required elven features or coloring. Its original rules are for the legacy elf variant, not the revised feat."],
+  "Dwarf|Mark of Warding": [51, "Mark of Warding",
+    "House Kundarak uses the Mark of Warding to protect valuable things and dangerous places. Its guilds are known for locks, security and vaults; the mark also lets a bearer make magical wards.",
+    "A character keeps their own dwarven appearance. The original subrace’s mark denotes a connection to this magic, not a prescribed look or the later dragonmark feat."]
+};
 function coreSpeciesBookOverview(ed, name, selected, species) {
   if (!species || species.hb || species.src) return null;
   const variant = selected || "";
+  const legacyMark = ed === "2014" && species === PC_RACES["2014"][name] &&
+    Object.hasOwn(species.subs || {}, variant) && species.subs[variant]?.src === "erlw" &&
+    !species.subs[variant]?.hb && ORIGINAL_EBERRON_MARK_OVERVIEWS[name + "|" + variant];
+  if (legacyMark) {
+    const [page, mark, intro, detail] = legacyMark;
+    return {intro, detailTitle:"Appearance", detail,
+      source:"https://www.dndbeyond.com/sources/dnd/erftlw",
+      sourceLabel:"Eberron: Rising from the Last War, p. " + page + ": " + mark};
+  }
   if (ed === "2024" && name === "Aasimar" && !variant) return revisedAasimarBookOverview();
   if (name === "Dwarf" && ["", "Hill Dwarf", "Mountain Dwarf"].includes(variant)) return dwarfBookOverview(ed);
   if (ed !== "2014" && ed !== "2024") return null;

@@ -2,6 +2,16 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-12-06-tome-heritage-source-check", date: "2026-12-06", title: "Corrected two legacy Darakhul heritage bonuses", go: "compendium", items: [
+    "New 2014 Dwarf Heritage characters get +2 Wisdom and Tiefling Heritage characters get +2 Charisma. Revised characters still use their background for ability bonuses.",
+    "All eleven playable Tome of Heroes species also have an Overview in both rules views."
+  ] },
+  { id: "2026-12-06-legacy-eberron-mark-overviews", date: "2026-12-06", title: "Compare two original Eberron dragonmarks", go: "compendium", items: [
+    "In a legacy Elf or Dwarf progression, choose the Mark of Shadow or Mark of Warding for its own book-matched Overview. The modern feats are separate."
+  ] },
+  { id: "2026-12-06-lorwyn-adapted-rules", date: "2026-12-06", title: "Open the adapted Lorwyn species rules", go: "compendium", items: [
+    "Boggart, Faerie, Flamekin and Kithkin have an expandable rules reference in Progression. Read their spell timing, flight and Shadowmoor differences without changing a character."
+  ] },
   { id: "2026-12-06-azeroth-class-overviews", date: "2026-12-06", title: "Read all eight playable Azeroth class Overviews", go: "compendium", items: [
     "Warcraft classes such as Death Knight, Mage and Shaman now have their own Overviews alongside their existing Progression tables."
   ] },

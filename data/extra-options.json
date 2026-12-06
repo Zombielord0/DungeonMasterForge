@@ -204,8 +204,10 @@
       },
       {
         "n": "Dwarf Heritage",
-        "d": "Your darakhul character was a dwarf before transforming into a darakhul. The hum of the earth, the tranquility of the stone and the dust, drained from you as the darakhul fever overwhelmed your once-resilient body. The stone is still there, but its touch has gone from a welcome embrace to a cold grip of death. But it's all the same to you now.\n\n**Ability Score Increase.** Your Wisdon score increases by 2.\n\n**Dwarven Stoutness.** Your hit point maximum increases by 1, and it increases by 1 every time you gain a level.",
-        "asi": {},
+        "d": "Your darakhul character was a dwarf before transforming into a darakhul. The hum of the earth, the tranquility of the stone and the dust, drained from you as the darakhul fever overwhelmed your once-resilient body. The stone is still there, but its touch has gone from a welcome embrace to a cold grip of death. But it's all the same to you now.\n\n**Ability Score Increase.** Your Wisdom score increases by 2.\n\n**Dwarven Stoutness.** Your hit point maximum increases by 1, and it increases by 1 every time you gain a level.",
+        "asi": {
+          "wis": 2
+        },
         "fx": []
       },
       {
@@ -261,9 +263,9 @@
       },
       {
         "n": "Tiefling Heritage",
-        "d": "Your darakhul character was a tiefling before transforming into a darakhul. You are no stranger to the pull of powerful forces raging through your blood. You have traded one dark pull for another, and this one seems much stronger. Is that a good feeling, or do you miss your old one?\n\n**Ability Score Increase.** Your Charisma score increases by 1.\n\n**Necrotic Rebuke.** When you are hit by a weapon attack, you can use a reaction to envelop the attacker in shadowy flames. The attacker takes necrotic damage equal to your Charisma modifier (minimum of 1), and it has disadvantage on attack rolls until the end of its next turn. You must finish a long rest before you can use this feature again.",
+        "d": "Your darakhul character was a tiefling before transforming into a darakhul. You are no stranger to the pull of powerful forces raging through your blood. You have traded one dark pull for another, and this one seems much stronger. Is that a good feeling, or do you miss your old one?\n\n**Ability Score Increase.** Your Charisma score increases by 2.\n\n**Necrotic Rebuke.** When you are hit by a weapon attack, you can use a reaction to envelop the attacker in shadowy flames. The attacker takes necrotic damage equal to your Charisma modifier (minimum of 1), and it has disadvantage on attack rolls until the end of its next turn. You must finish a long rest before you can use this feature again.",
         "asi": {
-          "cha": 1
+          "cha": 2
         },
         "fx": []
       },
@@ -489,7 +491,7 @@
       {
         "l": 1,
         "n": "Construct Resilience",
-        "d": "Your body is constructed, which frees you from some of the limits of fleshand- blood creatures. You have resistance to poison damage, you are immune to disease, and you have advantage on saving throws against being poisoned.",
+        "d": "Your body is constructed, which frees you from some of the limits of flesh-and-blood creatures. You have resistance to poison damage, you are immune to disease, and you have advantage on saving throws against being poisoned.",
         "fx": [
           {
             "t": "res",

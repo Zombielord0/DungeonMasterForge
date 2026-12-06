@@ -166,7 +166,8 @@
         {
           "name": "Mark of Warding",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Rising from the Last War, p. 51, original Mark of Warding variant traits (named traits and app summary)",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: humanAndMarks verifies applicable d4 check rolls, unrelated skill isolation and applicable tool checks; markSpellAudit verifies expanded class list and no automatic preparation for one representative spell per mark. Warding material and level gate also tested. Other individual spells, rest/selection/import/source clearance remain open."
         }
@@ -470,7 +471,8 @@
         {
           "name": "Mark of Shadow",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Rising from the Last War, p. 49, original Mark of Shadow variant traits (named traits and app summary)",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: humanAndMarks verifies applicable d4 check rolls, unrelated skill isolation and applicable tool checks; markSpellAudit verifies expanded class list and no automatic preparation for one representative spell per mark. Warding material and level gate also tested. Other individual spells, rest/selection/import/source clearance remain open."
         }
@@ -2606,35 +2608,40 @@
         {
           "name": "Darkvision",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Alseid traits (pp. 11–12); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Alseid Weapon Training",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Alseid traits (pp. 11–12); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: weapon proficiency list"
         },
         {
           "name": "Light Hooves",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Alseid traits (pp. 11–12); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: Stealth proficiency"
         },
         {
           "name": "Quadruped",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Alseid traits (pp. 11–12); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: movement reminder"
         },
         {
           "name": "Woodfriend",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Alseid traits (pp. 11–12); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: forest reminder"
         }
@@ -2649,21 +2656,24 @@
         {
           "name": "Darkvision",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Catfolk traits (pp. 12–15); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Cat's Claws",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Catfolk traits (pp. 12–15); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: natural attack dice, type and proficiency"
         },
         {
           "name": "Hunter's Senses",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Catfolk traits (pp. 12–15); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: both skill proficiencies"
         }
@@ -2679,7 +2689,8 @@
         {
           "name": "Malkin",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Catfolk traits (pp. 12–15); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies Investigation proficiency; Charmed Curiosity newly implemented but not credited as tested."
         }
@@ -2695,7 +2706,8 @@
         {
           "name": "Pantheran",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Catfolk traits (pp. 12–15); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies One With the Wilds skill selection, ownership, reload, progression and removal; Hunter's Charge remains open."
         }
@@ -2710,56 +2722,64 @@
         {
           "name": "Darkvision",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Darakhul traits (pp. 15–21); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Hunger for Flesh",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Darakhul traits (pp. 15–21); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; darakhulHungerAudit: daily record, starvation, self-healing and long-rest restriction, recovery meal, short-rest recovery, persistence; time, exceptional healing and food adjudication remain manual."
         },
         {
           "name": "Imperfect Undeath",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Darakhul traits (pp. 15–21); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; darakhulHungerAudit: passive ability guidance present; targeting, resurrection and transformation remain manual."
         },
         {
           "name": "Powerful Jaw",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Darakhul traits (pp. 15–21); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: bite dice, type and proficiency"
         },
         {
           "name": "Sunlight Sensitivity",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Darakhul traits (pp. 15–21); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: attack and contextual Perception disadvantage"
         },
         {
           "name": "Undead Resilience",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Darakhul traits (pp. 15–21); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: resistance flags and contextual save sources; diet and exhaustion remain open"
         },
         {
           "name": "Undead Vitality",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Darakhul traits (pp. 15–21); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; tomeVitalityAudit: six-hour rest label, dormant Perception disadvantage, reload and long-rest cleanup."
         },
         {
           "name": "Heritage Subrace",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Darakhul traits (pp. 15–21); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46321202387 (58dbef0), 54/54; tomeRequiredLineageAudit: exact printing, all catalog lineage options, reload, level-up and invalid-lineage readiness warning; source-specific size, speed, ability scores and import repair remain open."
         }
@@ -2775,7 +2795,8 @@
         {
           "name": "Derro Heritage",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Darakhul traits (pp. 15–21); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; calculatingInsanityAudit: 2014 Charisma cantrip/bonus-action grant; legacy 2024 manual cast, uses and rest recovery."
         }
@@ -2791,7 +2812,8 @@
         {
           "name": "Dragonborn Heritage",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Darakhul traits (pp. 15–21); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46307865231 (1d12b5e); tomeHeritageAudit tests bite action, level-based extra damage guidance, use restriction and long-rest recovery."
         }
@@ -2807,7 +2829,8 @@
         {
           "name": "Drow Heritage",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Darakhul traits (pp. 15–21); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46307865231 (1d12b5e); tomeSpellsReactions tests critical poison bite damage at level 11, usage limit and short-rest recovery."
         }
@@ -2823,7 +2846,8 @@
         {
           "name": "Dwarf Heritage",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Darakhul traits (pp. 15–21); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies HP-per-level parameter; actual HP calculation and fixed Wisdom bonus still need targeted evidence."
         }
@@ -2839,7 +2863,8 @@
         {
           "name": "Elf/Shadow Fey Heritage",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Darakhul traits (pp. 15–21); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies Perception proficiency; blood-scent perception context remains open."
         }
@@ -2855,7 +2880,8 @@
         {
           "name": "Gnome Heritage",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Darakhul traits (pp. 15–21); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46307865231 (1d12b5e); tomeSpellsReactions tests Magical Hunger temporary HP and nonstacking."
         }
@@ -2871,7 +2897,8 @@
         {
           "name": "Halfling Heritage",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Darakhul traits (pp. 15–21); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; tomeFeyAudit: Ill Fortune action, confirmed miss damage formula and lineage isolation; attacker reroll remains manual."
         }
@@ -2887,7 +2914,8 @@
         {
           "name": "Human/Half-Elf Heritage",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Darakhul traits (pp. 15–21); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; tomeProficiencyAudit: two skills and tool selection, reload, removal and base skill preservation; ability-score choice remains open."
         }
@@ -2903,7 +2931,8 @@
         {
           "name": "Kobold Heritage",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Darakhul traits (pp. 15–21); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46307865231 (1d12b5e); tomeSpellsReactions tests Devious Bite damage; triggering attack advantage confirmed manually."
         }
@@ -2919,7 +2948,8 @@
         {
           "name": "Ravenfolk",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Darakhul traits (pp. 15–21); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46307865231 (1d12b5e); tomeHeritageAudit tests bite attack and Dodge reaction guidance; surprise and timing confirmed manually."
         }
@@ -2935,7 +2965,8 @@
         {
           "name": "Tiefling Heritage",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Darakhul traits (pp. 15–21); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46307865231 (1d12b5e); tomeSpellsReactions tests Necrotic Rebuke damage and rest recovery; target condition manual."
         }
@@ -2951,7 +2982,8 @@
         {
           "name": "Trollkin Heritage",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Darakhul traits (pp. 15–21); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46307865231 (1d12b5e); tomeHeritageAudit tests Regenerative Bite attack and resource usage; target damage/healing manual."
         }
@@ -2966,21 +2998,24 @@
         {
           "name": "Superior Darkvision",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Derro traits (pp. 21–25); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Eldritch Resilience",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Derro traits (pp. 21–25); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: spell-specific CON save source"
         },
         {
           "name": "Sunlight Sensitivity",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Derro traits (pp. 21–25); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: attack and contextual Perception disadvantage"
         }
@@ -2996,7 +3031,8 @@
         {
           "name": "Far-Touched",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Derro traits (pp. 21–25); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies charm/fear save advantage; spell grants newly implemented, alternative spell list remains open."
         }
@@ -3012,7 +3048,8 @@
         {
           "name": "Mutated",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Derro traits (pp. 21–25); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies Athletics proficiency; weapons and mutation choice remain open."
         }
@@ -3028,7 +3065,8 @@
         {
           "name": "Uncorrupted",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Derro traits (pp. 21–25); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies psychic resistance flag, Insight proficiency, insanity-save advantage source; contextual checks and initiative remain open."
         }
@@ -3043,28 +3081,32 @@
         {
           "name": "Superior Darkvision",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Drow traits (pp. 25–27); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Fey Ancestry",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Drow traits (pp. 25–27); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; tomeFeyAudit: charmed save and cause-specific magical sleep protection including fight conditions; unspecified causes remain manual."
         },
         {
           "name": "Mind of Steel",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Drow traits (pp. 25–27); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: INT/WIS/CHA spell save sources"
         },
         {
           "name": "Sunlight Sensitivity",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Drow traits (pp. 25–27); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: attack and contextual Perception disadvantage"
         }
@@ -3080,7 +3122,8 @@
         {
           "name": "Delver",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Drow traits (pp. 25–27); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; tomeProficiencyAudit and tomeMartialAudit: skill, tool, martial proficiency, light armor and persistence/removal; insect communication and ability-score choice remain open."
         }
@@ -3096,7 +3139,8 @@
         {
           "name": "Fever-Bit",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Drow traits (pp. 25–27); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies necrotic resistance flag, death-save advantage source and fear-save advantage source; disease immunity remains open."
         }
@@ -3112,7 +3156,8 @@
         {
           "name": "Purified",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Drow traits (pp. 25–27); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies two Born Leader proficiencies and ownership across level progression/removal; innate spells newly implemented."
         }
@@ -3127,35 +3172,40 @@
         {
           "name": "Darkvision",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Erina traits (pp. 31–32); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Hardy",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Erina traits (pp. 31–32); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: poison resistance and saving throw source"
         },
         {
           "name": "Spines",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Erina traits (pp. 31–32); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46303840008 (ed26eb0); tomeActiveAudit verifies 1d4 damage result; timing and grapple target confirmation remain manual."
         },
         {
           "name": "Keen Senses",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Erina traits (pp. 31–32); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; tomeVitalityAudit: Perception proficiency on creation, reload and leveling."
         },
         {
           "name": "Digger",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Erina traits (pp. 31–32); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: 20 ft burrow and grapple stop"
         }
@@ -3170,28 +3220,32 @@
         {
           "name": "Construct Resilience",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Gearforged traits (pp. 32–36); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: poisoned save source only; disease handling remains open"
         },
         {
           "name": "Construct Vitality",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Gearforged traits (pp. 32–36); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; tomeVitalityAudit: six-hour rest label, dormant Perception disadvantage, reload and long-rest cleanup."
         },
         {
           "name": "Living Construct",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Gearforged traits (pp. 32–36); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; darakhulHungerAudit: passive guidance; construct-targeting, soul gem and resurrection adjudication remain manual."
         },
         {
           "name": "Race Chassis",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Gearforged traits (pp. 32–36); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46321202387 (58dbef0), 54/54; tomeRequiredLineageAudit: exact printing, all catalog lineage options, reload, level-up and invalid-lineage readiness warning; source-specific size, speed, ability scores and import repair remain open."
         }
@@ -3207,7 +3261,8 @@
         {
           "name": "Dwarf Chassis",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Gearforged traits (pp. 32–36); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; tomeMartialAudit: two martial choices, light/medium armor and persistence/removal; Always Armed not covered by this run. GitHub Actions 46320078131 (b96bed6), 54/54; gearAlwaysArmedAudit verifies individual eligible weapon integration, two arm assignments, reload, concealment context, short-rest retention and voluntary removal; forced disarm and hand occupancy remain manual."
         }
@@ -3223,7 +3278,8 @@
         {
           "name": "Gnome Chassis",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Gearforged traits (pp. 32–36); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46307865231 (1d12b5e); tomeHeritageAudit tests chosen magic save ability, persistence/removal, HP threshold, temporary HP and short-rest recharge."
         }
@@ -3239,7 +3295,8 @@
         {
           "name": "Human Chassis",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Gearforged traits (pp. 32–36); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; gearAcumenAudit: skill and tool choices, expertise, reload, invalid reaction rejection, confirmed roll correction and short-rest recharge."
         }
@@ -3255,7 +3312,8 @@
         {
           "name": "Kobold Chassis",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Gearforged traits (pp. 32–36); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46307865231 (1d12b5e); tomeHeritageAudit tests bonus-action Help guidance; Resourceful remains open."
         }
@@ -3270,28 +3328,32 @@
         {
           "name": "Darkvision",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Minotaur traits (pp. 42–45); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Natural Attacks",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Minotaur traits (pp. 42–45); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: horn dice, type and proficiency"
         },
         {
           "name": "Charge",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Minotaur traits (pp. 42–45); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46303840008 (ed26eb0); tomeActiveAudit verifies damage, push distance, manual turn restriction, resource cap and rest recovery."
         },
         {
           "name": "Labyrinth Sense",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Minotaur traits (pp. 42–45); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; tomeVitalityAudit: navigation guidance in calculated speed panel; actual navigation remains manual."
         }
@@ -3307,7 +3369,8 @@
         {
           "name": "Bhain Kwai",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Minotaur traits (pp. 42–45); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46303840008 (ed26eb0); tomeActiveAudit verifies carrying capacity, swim speed and no automatic amphibious breathing; terrain is guidance."
         }
@@ -3323,7 +3386,8 @@
         {
           "name": "Boghaid",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Minotaur traits (pp. 42–45); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46303840008 (ed26eb0); tomeActiveAudit verifies Performance proficiency and cold damage save source; instrument selection newly implemented but not yet tested."
         }
@@ -3338,28 +3402,32 @@
         {
           "name": "Darkvision",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Mushroomfolk traits (pp. 45–47); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Fungoid Form",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Mushroomfolk traits (pp. 45–47); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: poison save source only"
         },
         {
           "name": "Hardy Survivor",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Mushroomfolk traits (pp. 45–47); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: Survival proficiency"
         },
         {
           "name": "Subrace",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Mushroomfolk traits (pp. 45–47); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46321202387 (58dbef0), 54/54; tomeRequiredLineageAudit: exact printing, all catalog lineage options, reload, level-up and invalid-lineage readiness warning; source-specific size, speed, ability scores and import repair remain open."
         }
@@ -3375,7 +3443,8 @@
         {
           "name": "Acid Cap",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Mushroomfolk traits (pp. 45–47); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies Athletics proficiency, acid resistance flag, level-scaled reaction damage and short/long-rest resource behavior; target effects remain manual."
         }
@@ -3391,7 +3460,8 @@
         {
           "name": "Favored",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Mushroomfolk traits (pp. 45–47); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies Persuasion proficiency; spells newly implemented and Restful Spores remains open. GitHub Actions 46321202387 (58dbef0); tomeRequiredLineageAudit covers context-gated camouflage and self-rest healing/recharge; environment, elapsed time and ally benefits remain manual."
         }
@@ -3407,7 +3477,8 @@
         {
           "name": "Morel",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Mushroomfolk traits (pp. 45–47); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies Stealth proficiency; camouflage remains open. GitHub Actions 46321202387 (58dbef0); tomeRequiredLineageAudit covers context-gated camouflage and self-rest healing/recharge; environment, elapsed time and ally benefits remain manual."
         }
@@ -3422,28 +3493,32 @@
         {
           "name": "Darkvision",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Satarre traits (pp. 47–49); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "A Friend to Death",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Satarre traits (pp. 47–49); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies necrotic resistance flag."
         },
         {
           "name": "Keeper of Secrets",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Satarre traits (pp. 47–49); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46306421680 (e74ad59); tomeLineageAudit verifies source-owned skill selection, removal, JSON reload and level progression, and planar Arcana advantage without ordinary Arcana advantage."
         },
         {
           "name": "Carrier of Rot",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Tome of Heroes, ch. 1, Satarre traits (pp. 47–49); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46303840008 (ed26eb0); tomeActiveAudit verifies damage scaling, CON DC, ongoing damage, resource consumption and short rest recovery; target effects and duration manual."
         }

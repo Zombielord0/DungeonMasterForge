@@ -116,11 +116,11 @@ A second exact source pass checks the remaining 32 Azeroth trait rows, adds rule
 
 ## Revised Ravenloft and Lorwyn species
 
-Four playable Ravenloft species and six playable Lorwyn species have separate Overviews from their exact books. The follow-up verifies 24 remaining tracked trait-source entries from these two books, expanding 21 abbreviated catalog descriptions and retaining three resistance values. Original Ravenloft and other same-name printings stay separate. The Lorwyn Elf reference is not promoted. Boggart, Faerie and Kithkin still display abbreviated rules in Forge; their adaptations’ missing trait entries are not part of this count. No mechanics or runtime certification changes.
+Four playable Ravenloft species and six playable Lorwyn species have separate Overviews from their exact books. The follow-up verifies 24 remaining tracked trait-source entries from these two books, expanding 21 abbreviated catalog descriptions and retaining three resistance values. Original Ravenloft and other same-name printings stay separate. The Lorwyn Elf reference is not promoted. Boggart, Faerie, Flamekin and Kithkin also show an expandable Adapted source rules reference alongside the progression table. This includes key level, recharge, armor, and Shadowmoor distinctions without applying new mechanics. Absent structured trait entries for these adaptations are outside the tracked census. No mechanics or runtime certification changes.
 
 ## Original Eberron reference and dragonmark source review
 
-The original Rising from the Last War Warforged has a separate book-only Overview from the revised playable Warforged. Eleven existing dragonmark variant trait summaries were checked against their exact original variant sections. This does not certify the full expanded spell lists, runtime behavior, or the separately held Shadow and Warding variant sources. Playability is unchanged.
+The original Rising from the Last War Warforged has a separate book-only Overview from the revised playable Warforged. Thirteen existing dragonmark variant trait summaries were checked against their exact original variant sections. The original Mark of Shadow and Mark of Warding also have separate Overviews when selected in a legacy Elf or Dwarf progression comparison. These are not independent catalog rows or revised dragonmark feats. Source review does not certify every expanded spell or runtime effect. Playability is unchanged.
 
 ## Exact Artificer specialist Overviews
 
@@ -129,3 +129,8 @@ Four legacy Tasha Artificer specialists and five revised Forge of the Artificer 
 ## Playable Warcraft class Overviews
 
 All eight playable Azeroth class entries have a separate source-linked Overview, with the exact book, class identity, edition and adapted progression preserved. Core Wizard, Paladin, Ranger, Sorcerer, Cleric, Barbarian and Fighter do not inherit the Warcraft Overviews. This is descriptive coverage, not changed class mechanics or an expansion of playable options.
+
+
+## Tome of Heroes tracked species rules
+
+The final 73 tracked species trait and lineage summaries were compared with their exact sections in chapter 1 of the published 2022 Tome of Heroes. This completes **source review for the fixed 404-row inventory**, not per-trait implementation or runtime certification. Forge preserves the revised ability-score rules; the corrected Wisdom and Charisma bonuses apply to new legacy Darakhul builds with Dwarf or Tiefling Heritage. No saved characters are rewritten. Eleven existing playable Tome of Heroes species now have book-linked Overviews in both edition views (22 rendered rows). Shade has its own Overview but no tracked trait rows in this inventory. This adds original summaries, not newly transcribed book text or options. Other omissions, such as fields outside the tracker, are not part of the 404-row source count.

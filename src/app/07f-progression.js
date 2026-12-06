@@ -695,6 +695,7 @@ function openProgression(ed, kind, name, option, trigger, { setLineage, requireL
       Object.hasOwn(SRD_REVISED_SUBCLASS_SOURCES, option) && !!subclass && !subclass[2]
       && ["", "phb-2024"].includes(exactSubclass?.src || subclass[3] || "")
       && (!printing || !!exactSubclass)) : null;
+  const adaptedRules = lorwynAdaptedRules(ed, species);
   const rulesHTML = `
     <p class="hint">${esc(ed)} rules · Levels 1–20${kind === "species" ? " by character level" : " by class level"}</p>
     ${overview ? `<p>${esc(overview)}</p>` : ""}
@@ -704,6 +705,11 @@ function openProgression(ed, kind, name, option, trigger, { setLineage, requireL
     ${(exactSubclass?.desc || subclass?.[1]) ? `<p>${esc(exactSubclass?.desc || subclass[1])}</p>` : ""}
     ${options ? `<label class="field">${kind === "class" ? "Compare a subclass" : esc(lineageLabel)}<select data-progression-compare>${requireLineage ? "" : `<option value="">${kind === "class" ? "Class only" : setLineage ? "Random" : "Base species"}</option>`}${options}</select></label>` : ""}
     <p class="hint" data-progression-description hidden></p>
+    ${adaptedRules ? `<details data-adapted-source-rules>
+      <summary>Adapted source rules</summary>
+      <p><a href="https://www.dndbeyond.com/sources/dnd/lfl">Lorwyn: First Light</a> uses ${esc(adaptedRules.base)} for this species. Some options below must still be handled manually; reading them does not apply them to the character.</p>
+      <dl class="reference-details">${adaptedRules.rules.map(([label, rule]) => `<dt>${esc(label)}</dt><dd>${esc(rule)}</dd>`).join("")}</dl>
+    </details>` : ""}
     <div data-progression-rows></div>
     ${builtIn ? `<p class="hint">Class progression adapted from the System Reference Document ${source} by Wizards of the Coast LLC, available at <a href="https://www.dndbeyond.com/srd">dndbeyond.com/srd</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/legalcode">CC BY 4.0</a>. The table is a planning reference.</p>` : ""}`;
   const dialog = characterReference(title, bookOverviewTabs(bookOverview, rulesHTML, { first: overviewFirst, rulesLabel: "Progression" }), trigger, onNext);

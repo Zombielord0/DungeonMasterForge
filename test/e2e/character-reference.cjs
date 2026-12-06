@@ -5519,6 +5519,75 @@ const { chromium } = require("playwright");
     assert.deepEqual(remainingWarcraftRules.tracks,[
       ["Draenei","necrotic","Healing Word","Prayer of Healing"],["Krokul","poison","Ray of Sickness","Hold Person"],
       ["Lightforged","radiant","Guiding Bolt","Aid"],["Man’ari","fire","Hellish Rebuke","Darkness"]]);
+    for (const ed of ["2014","2024"]) {
+      for (const [name,words] of [
+        ["Alseid",/lower body of a deer/],["Catfolk",/mobile feline ears/],["Darakhul",/former life/],
+        ["Derro",/small people shaped by life underground/],["Drow",/Delver’s training/],["Erina",/sharp quills/],
+        ["Gearforged",/soul gem/],["Minotaur",/bovine heads/],["Mushroomfolk",/distinct caps/],
+        ["Satarre",/not as a form of dragonborn/],["Shade",/less solid/]
+      ]) {
+        await page.evaluate(async ([ed,name])=>{
+          const {rows}=await compendiumMatches({ed,type:"Species",query:name});
+          const row=rows.find(x=>x.name===name&&x.group!=="Book reference"&&x.source===dmBook("toh").name);
+          if(!row) throw Error("Missing exact Tome species "+ed+":"+name);
+          row.open(null);
+        },[ed,name]);
+        const origin=page.locator("#characterReference[open]");
+        assert.match(await origin.getByRole("tabpanel").textContent(),words);
+        const label=await origin.getByRole("tabpanel").getByRole("link").textContent();
+        assert.ok(/^Tome of Heroes, p[.] [0-9]+: /.test(label)&&label.endsWith(": "+name));
+        await origin.getByRole("tab",{name:"Progression",exact:true}).click();
+        assert.equal(await origin.locator(".progression-table tbody tr").count(),20);
+        await origin.getByRole("button",{name:"Close",exact:true}).click();
+      }
+    }
+    assert.deepEqual(await page.evaluate(()=>{
+      const base={book:true, ed:"both", src:"toh", id:"book-toh_catfolk", name:"Catfolk"};
+      return [
+        tomeSpeciesBookOverview("2024","",{catalogEntry:{...base, src:"core"}}),
+        tomeSpeciesBookOverview("2014","",{catalogEntry:{...base, pend:true}}),
+        tomeSpeciesBookOverview("2014","",{catalogEntry:{...base, name:"Tabaxi"}}),
+        tomeSpeciesBookOverview("2024","Not a lineage",{catalogEntry:base})
+      ];
+    }),Array(4).fill(null));
+    const tomeDarakhulBonuses=await page.evaluate(()=>{
+      const find=ed=>Object.keys(PC_RACES[ed]).find(key=>PC_RACES[ed][key].catalogEntry?.id==="book-toh_darakhul");
+      return ["2014","2024"].map(ed=>{
+        const race=find(ed), entries=PC_RACES[ed][race].subs;
+        const heritage=sub=>raceInfo(ed,race,sub).asi;
+        return [heritage("Dwarf Heritage"),heritage("Tiefling Heritage"),
+          /Wisdom score increases by 2/.test(entries["Dwarf Heritage"].d),
+          /Charisma score increases by 2/.test(entries["Tiefling Heritage"].d)];
+      });
+    });
+    assert.deepEqual(tomeDarakhulBonuses,[
+      [{con:1,wis:2},{con:1,cha:2},true,true],[{},{},true,true]
+    ]);
+    for (const [name, mark, pageNo, intro, rule, other] of [
+      ["Elf","Mark of Shadow",49,/Phiarlan and House Thuranni/,/Minor Illusion/,"Drow"],
+      ["Dwarf","Mark of Warding",51,/House Kundarak/,/Arcane Lock/,"Duergar"]
+    ]) {
+      await page.evaluate(([name,mark])=>openProgression("2014","species",name,mark,null,{overviewFirst:true}),[name,mark]);
+      const dialog=page.locator("#characterReference[open]");
+      const pane=dialog.getByRole("tabpanel");
+      assert.match(await pane.textContent(),intro);
+      assert.equal(await pane.getByRole("link").textContent(),"Eberron: Rising from the Last War, p. "+pageNo+": "+mark);
+      await dialog.getByRole("tab",{name:"Progression",exact:true}).click();
+      assert.match(await pane.textContent(),rule);
+      assert.equal(await dialog.locator(".progression-table tbody tr").count(),20);
+      await dialog.locator("[data-progression-compare]").selectOption(other);
+      const tab=dialog.getByRole("tab",{name:"Overview",exact:true});
+      if (await tab.count()) {
+        await tab.click();
+        assert.doesNotMatch(await pane.textContent(),intro);
+      }
+      await dialog.getByRole("button",{name:"Close",exact:true}).click();
+    }
+    assert.deepEqual(await page.evaluate(()=>[
+      coreSpeciesBookOverview("2024","Elf","Mark of Shadow",PC_RACES["2024"].Elf),
+      coreSpeciesBookOverview("2014","Dwarf","Mark of Shadow",PC_RACES["2014"].Dwarf),
+      coreSpeciesBookOverview("2014","Elf","Mark of Shadow",{...PC_RACES["2014"].Elf})
+    ]),Array(3).fill(null));
     for (const [src, name, words, rule] of [
       ["rthw","Dhampir",/Fangs can reveal/,/other than a Construct or Undead/],
       ["rthw","Hexblood",/a window into a place/,/up to 25 words/],
@@ -5544,9 +5613,35 @@ const { chromium } = require("playwright");
       await origin.getByRole("tab",{name:"Progression",exact:true}).click();
       assert.equal(await origin.locator(".progression-table tbody tr").count(),20);
       assert.match(await origin.getByRole("tabpanel").textContent(),rule);
+      const rules = origin.locator("[data-adapted-source-rules]");
+      const expected = {
+        Boggart: [/Fury of the Small/, /once per turn/, /Long Rest/],
+        Faerie: [/medium or heavy armor/, /Enlarge\/Reduce at level 5/, /Shadowmoor faerie has Darkvision 120 feet/],
+        Flamekin: [/Burning Hands at level 3/, /waives Flame Blade’s material component/, /Long Rest/],
+        Kithkin: [/Frightened/, /natural 1 on a D20 Test/, /Shadowmoor kithkin has Darkvision 120 feet/]
+      };
+      if (src === "lfl" && Object.hasOwn(expected, name)) {
+        await rules.locator("summary").click();
+        assert.equal(await rules.getAttribute("open"), "");
+        const description = await rules.innerText();
+        assert.match(description, /does not apply them to the character/);
+        for (const pattern of expected[name]) assert.match(description, pattern);
+      } else {
+        assert.equal(await rules.count(), 0);
+      }
       await origin.getByRole("button",{name:"Close",exact:true}).click();
     }
     assert.equal(await page.evaluate(()=>ravenloftLorwynBookOverview("2024","",{catalogEntry:{book:true,ed:"2024",src:"lfl",name:"Elf",id:"reference-lfl-species-elf"}})),null);
+    assert.deepEqual(await page.evaluate(() => {
+      const base = {book:true, ed:"2024", src:"lfl", id:"reference-lfl-species-boggart", name:"Boggart"};
+      return [
+        lorwynAdaptedRules("2014",{catalogEntry:base}),
+        lorwynAdaptedRules("2024",{catalogEntry:{...base, src:"mpmm"}}),
+        lorwynAdaptedRules("2024",{catalogEntry:{...base, name:"Goblin"}}),
+        lorwynAdaptedRules("2024",{catalogEntry:{...base, pend:true}}),
+        lorwynAdaptedRules("2024",{catalogEntry:{...base, id:"reference-lfl-species-elf", name:"Elf"}})
+      ];
+    }), Array(5).fill(null));
     await page.evaluate(async()=>{
       const {rows}=await compendiumMatches({ed:"2014",type:"Species",query:"Warforged"});
       const row=rows.find(x=>x.name==="Warforged"&&x.source===dmBook("erlw").name&&x.group==="Book reference");
