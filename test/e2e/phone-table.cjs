@@ -166,6 +166,99 @@ const server = http.createServer(async (req, res) => {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
       await tab("More").tap();
     }
+    // A saved Gestalt sheet uses the same phone navigation, but its own controls and rules.
+    await page.evaluate(() => {
+      const g = { id: "phone-gestalt", name: "Aldric Gestalt", ed: "2024", ruleset: "gestalt", rulesVersion: 1,
+        gestaltVariant: "balanced", characterLevel: 5, race: "Dwarf", bg: "Sage", align: "True neutral",
+        classTracks: [{id:"A",classes:[{classId:"Wizard",level:5,subclassId:"2024|phb-2024|Wizard|Evoker"}]},
+          {id:"B",classes:[{classId:"Cleric",level:5,subclassId:"2024|phb-2024|Cleric|Life Domain"}]}],
+        gestaltOptions: {allowMulticlassing:false,abilityScoreMethod:"point-buy-32",startingEquipmentTrack:"A"},
+        gestaltBuild: {abilities:{method:"point-buy-32",base:{str:8,dex:12,con:14,int:15,wis:14,cha:8},bonus:{str:0,dex:0,con:0,int:2,wis:1,cha:0}},
+          saves:["wis","int"],skills:["Insight","Medicine","Religion"],hp:{method:"fixed"}},
+        hpCur:2,hpTemp:3,conds:{poisoned:true},conc:{spell:"Bless",cls:"Cleric"},
+        inv:[{id:"i-gestalt-mace",n:"Mace",qty:1,note:"",equip:true}],
+        prepared:[{n:"Bless",l:1,ed:"2024",cls:"Cleric"}]};
+      const error = CharacterProgression.gestaltRecordError(g);
+      if (error) throw new Error(error);
+      PCS.roster.push(g); RC.id = g.id; pcPersist(); renderRosterTab();
+    });
+    assert.equal(await activeTab(), "Play");
+    assert.match(await page.locator(".mobile-sheet-quick").innerText(), /Aldric Gestalt.*Poisoned.*Bless/s);
+    assert.equal(await page.locator("#sheet-panel-play #sec-gbatk").isVisible(), true);
+    await page.locator("#sheet-panel-play [data-gbturnstart]").tap();
+    assert.equal(await page.locator("#sheet-panel-play [data-gbturnnext]").isVisible(), true);
+    await tab("Gear").tap();
+    assert.equal(await page.locator("#sheet-panel-gear #sec-gbgear").isVisible(), true);
+    assert.equal(await page.locator("[data-quick-vital=hpTemp]").textContent(), "3");
+    await page.getByRole("button", { name: "Decrease current HP" }).tap();
+    assert.equal(await activeTab(), "Gear");
+    assert.equal(await page.locator("[data-quick-hp]").inputValue(), "1");
+    await page.getByRole("button", { name: "Decrease current HP" }).tap();
+    assert.ok(await page.evaluate(() => rosterCur().hpCur === 0 && !rosterCur().conc && rosterCur().death.s === 0));
+    await page.locator('.mobile-sheet-quick [data-jump="gbturn"]').tap();
+    assert.equal(await activeTab(), "Play");
+    assert.equal(await page.locator("[data-gbdeathstate]").isVisible(), true);
+    await page.getByRole("button", { name: "Increase current HP" }).tap();
+    assert.ok(await page.evaluate(() => rosterCur().hpCur === 1 && !rosterCur().death));
+    await page.locator('[data-table-details="vitals"] > summary').tap();
+    if (!(await page.locator("#sec-gbres").isVisible())) await page.locator('[data-table-details="vitals"] > summary').tap();
+    assert.equal(await page.locator('#sec-gbres [data-gbrest="short"]').isVisible(), true);
+
+    for (const name of ["Play", "Spells", "Skills", "Gear", "More"]) {
+      await tab(name).tap();
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, "Gestalt " + name + " fits 320px");
+    }
+    await tab("Skills").tap();
+    assert.equal(await page.locator("#sheet-panel-skills [data-gbsave]").count(), 6);
+    assert.equal(await page.locator("#sheet-panel-skills [data-gbskill]").count(), 18);
+    await tab("More").tap();
+    await page.locator('[data-table-details="setup"] > summary').tap();
+    assert.equal(await page.locator("#sheet-panel-more [data-gbedit]").isVisible(), true);
+    await page.locator('[data-table-details="features"] > summary').tap();
+    assert.equal(await page.locator("#sheet-panel-more #sec-features").isVisible(), true);
+    await tab("Spells").tap();
+    assert.equal(await page.locator("#sheet-panel-spells [data-gbcaster]").count(), 2);
+    await page.locator('#sheet-panel-spells [data-gbcaster="Cleric"] [data-gbspellref="Bless"]').first().tap();
+    assert.equal(await page.getByRole("dialog", {name:"Bless"}).isVisible(), true);
+    await page.getByRole("dialog", {name:"Bless"}).getByRole("button", {name:"Close",exact:true}).tap();
+    await switcher.tap();
+    await page.getByRole("button", {name:/Bera Test/}).tap();
+    assert.equal(await activeTab(), "More");
+    await switcher.tap();
+    await page.getByRole("button", {name:/Aldric Gestalt/}).tap();
+    assert.equal(await activeTab(), "Spells");
+    await page.reload();
+    await tab("Spells").waitFor();
+    assert.equal(await activeTab(), "Spells");
+    await page.setViewportSize({width:1100,height:850});
+    await page.waitForFunction(() => !document.body.classList.contains("phone-table"));
+    assert.equal(await page.locator("#rosterMain > .gb-sheet [data-gbhead]").isVisible(), true);
+    assert.equal(await page.locator("#rosterMain > .gb-sheet #sec-spells").isVisible(), true);
+    assert.equal(await page.locator("#rosterMain > .gb-sheet #sec-gbgear").isVisible(), true);
+    assert.equal(await page.locator("#sheetTablePanels").count(), 0);
+    // Both saved character types expose the same deliberate delete action.
+    await page.setViewportSize({width:390,height:844});
+    await tab("More").tap();
+    const deleteButton = page.locator("#sheet-panel-more").getByRole("button",{name:"Delete character",exact:true});
+    await deleteButton.tap();
+    assert.match(await page.locator("#modalMsg").textContent(),/Aldric Gestalt/);
+    await page.locator("#modalNo").tap();
+    assert.ok(await page.evaluate(() => PCS.roster.some(x => x.name === "Aldric Gestalt")));
+    await deleteButton.tap();
+    await page.locator("#modalYes").tap();
+    await page.waitForFunction(() => !PCS.roster.some(x => x.name === "Aldric Gestalt"));
+    await switcher.tap();
+    await page.getByRole("button",{name:/Bera Test/}).tap();
+    await tab("More").tap();
+    await deleteButton.tap();
+    assert.match(await page.locator("#modalMsg").textContent(),/Bera Test/);
+    await page.locator("#modalYes").tap();
+    await page.waitForFunction(() => !PCS.roster.some(x => x.name === "Bera Test"));
+    await page.reload();
+    await page.waitForFunction(() => PCS.roster.length === 1);
+    assert.ok(await page.evaluate(() => PCS.roster.every(x => !["Aldric Gestalt","Bera Test"].includes(x.name))));
+    console.log("PASS Standard and Gestalt deletion on mobile, cancellation and reload persistence");
+
     assert.deepEqual(errors, []);
     console.log("PASS the 600px breakpoint, 320px width, and laptop rendering at 601px");
   } finally {

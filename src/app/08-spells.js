@@ -82,7 +82,8 @@ function spFiltered() {
   const cls = $("#spClass").value, sch = $("#spSchool").value, tm = $("#spTime").value, conc = $("#spConc").value;
   const dmg = $("#spDmg").value, sv = $("#spSave").value, book = $("#spBook").value, rit = $("#spRitual").checked, noM = $("#spNoM").checked, fav = $("#spFav").checked;
   const words = q.split(/\s+/).filter(Boolean);
-  let list = SP.data[SP.ed].filter(s => !s.pend && !s.shadow &&
+  const policy = currentSourceRules();
+  let list = SP.data[SP.ed].filter(s => !s.pend && !s.shadow && (!policy?.strict || sourceAllowed(policy, s.src, s.hb)) &&
     (!words.length || words.every(w => (inD ? s.hayD : s.hay).includes(w))) &&
     (!SP.levels.size || SP.levels.has(s.l)) && (!cls || s.c.includes(cls)) && (!sch || s.s === sch) &&
     (!tm || s.tc === tm) && (conc === "" || s.co === +conc) && (!dmg || s.dt === dmg) &&
@@ -136,7 +137,7 @@ function spRow(s) {
   </div>`;
 }
 function renderSpells() {
-  spLoad(); renderSpTargets();
+  spLoad(); renderSpTargets(); SP.ed = lockCampaignEdition("spEd", SP.ed);
   const list = spFiltered(), total = SP.data[SP.ed].length;
   $("#spCount").innerHTML = `Showing <b>${list.length}</b> of ${total} ${SP.ed} spells (SRD ${SP.ed === "2024" ? "5.2" : "5.1"} and extra books)`;
   if (!list.length) { $("#spList").innerHTML = `<div class="card empty"><h2>No spells found</h2><p>Loosen a filter or clear them all.</p></div>`; return; }

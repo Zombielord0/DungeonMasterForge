@@ -146,6 +146,46 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     check("a player isn't asked to upload a Tracker", await P.locator("#modal.open").count() === 0 || !/browser's work/.test(await P.textContent("#modalTitle")));
     check("a player's account keeps no Tracker", (await docs(P)).docs.length === 0);
     check("nobody else can read the DM's data", !(await docs(P)).docs.some(x => x.data && x.data.name === "Home Game: Act II"));
+    // 11. A player can create privately and send just one independent copy to a different campaign.
+    const newCamp = await B.evaluate(async () => (await (await fetch("/api/campaigns", { method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:"Moon Keep"}) })).json()));
+    await P.click("#acctBtn");
+    await P.click('#gate [data-g="private"]');
+    await P.waitForFunction(() => Portal.privateMode() && location.hash === "#roster");
+    const draft = name => P.evaluate(name => {
+      currentPC=pcEnsure(generateCharacter({seed:name,ed:"2024",race:"Human",sub:"none",level:1,cls:"Fighter",subclass:"none",bg:"Sage",name}));
+      currentPC.name=name; renderPC();
+    },name);
+    await draft("Private Lantern");
+    check("drafts do not have a party-code action", await P.locator("[data-private-share]").count() === 0);
+    await P.click('[data-draft="keep"]');
+    await P.waitForFunction(() => Portal.flushForReload());
+    await draft("Private Shield");
+    await P.click('[data-draft="keep"]');
+    await P.waitForFunction(() => Portal.flushForReload());
+    const privateDocs = page => page.evaluate(async () => (await (await fetch("/api/me/docs?scope=private-characters")).json()).docs);
+    const beforePrivate = await privateDocs(P);
+    check("both sheets are saved privately without enabling a party", beforePrivate.length===2 && (await docs(P)).docs.length===0);
+    await P.reload(); await ready(P);
+    await P.waitForFunction(() => window.Portal?.privateMode?.() && PCS.roster.length===2);
+    await P.locator("#rosterList [data-rc]").filter({hasText:"Private Lantern"}).click();
+    await P.click("[data-private-share]");
+    await P.fill("#privateJoinCode","BAD-CODE"); await P.fill("#privateJoinName","Ava");
+    await P.click('#privateJoin button[type="submit"]');
+    await P.waitForFunction(() => /No campaign/.test(document.querySelector("#privateJoin .gate-err")?.textContent));
+    await P.fill("#privateJoinCode",newCamp.code);
+    await P.click('#privateJoin button[type="submit"]');
+    await P.waitForFunction(() => !document.querySelector("#gate")?.classList.contains("open"));
+    const partyDocs = page => page.evaluate(async id => (await (await fetch("/api/campaigns/"+id+"/characters")).json()).characters,newCamp.id);
+    const party=await partyDocs(B);
+    check("the DM sees only the single selected party copy", party.length===1 && party[0].data.name==="Private Lantern" && party[0].inParty);
+    check("the share keeps both originals intact and the player in private mode", (await privateDocs(P)).length===2 && await P.evaluate(() => Portal.privateMode()));
+    check("campaign copy uses a different id from its private original", party[0].id!==beforePrivate.find(d=>d.data.name==="Private Lantern").data.id);
+    await P.click("#acctBtn");
+    await P.locator('#gate [data-sw]').filter({hasText:"Moon Keep"}).click();
+    await P.waitForFunction(() => window.Portal?.cloud && Portal.campName()==="Moon Keep" && PCS.roster.some(c=>c.name==="Private Lantern"));
+    check("switching into the campaign shows the shared copy, not the other private sheet",
+      await P.evaluate(() => !Portal.privateMode() && PCS.roster.length===1 && PCS.roster[0].name==="Private Lantern"));
+
   } finally {
     check("no page errors", errs.length === 0, errs.join(" | "));
     await browser.close(); srv.kill();

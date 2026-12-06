@@ -44,13 +44,13 @@ function gbSubclassChoices(cls, c) {
   return campaignSubclassChoices("2024", cls).filter(e => !(refuse && GP.isLegacySubclassId(["2024", e[3] || (e[2] ? "homebrew" : "phb-2024"), cls, e[0]].join("|"))));
 }
 /* the DM's part of the Gestalt rules form: homebrew classes and 2014 subclasses */
-function gbHomebrewRulesHTML(R) {
+function gbHomebrewRulesHTML(R, strictEdition = false) {
   const list = classList("2024").filter(k => !GP.isCoreClass(k) && CLASS_DATA[k]?.hb && !CLASS_DATA[k].hbx?.book);
   return `<fieldset><legend>Homebrew classes players may use as a Gestalt class</legend>${list.length ? list.map(k => { const why = gbClassDefIssue(k);
     return `<label class="check"><input type="checkbox" name="gclass" value="${esc(k)}" ${R.classes.includes(k) ? "checked" : ""} ${why ? "disabled" : ""}> ${esc(k)}${why ? ` <small class="muted">(${esc(why)})</small>` : ""}</label>`; }).join("")
     : `<p class="hint">No homebrew classes yet (Homebrew tab). The 12 core classes and the Artificer are always allowed.</p>`}
     <p class="hint">Gestalt adapts them to the 2024 rules: a subclass at level 3, and the class's hit die, saves and spellcasting as written.</p></fieldset>
-    <label class="check"><input type="checkbox" name="glegacy" ${R.legacy ? "checked" : ""}> Allow 2014 subclasses (compatibility) for Gestalt characters</label>
+    ${strictEdition ? "<p class=\"hint\">Legacy subclasses are unavailable with an edition lock.</p>" : `<label class="check"><input type="checkbox" name="glegacy" ${R.legacy ? "checked" : ""}> Allow 2014 subclasses (compatibility) for Gestalt characters</label>`}
     <label class="check"><input type="checkbox" name="gmulticlass" ${R.multiclass ? "checked" : ""}> Allow multiclassing inside a track (§16.1: a track can take a new class when levelling; a class is never on both tracks)</label>`;
 }
 

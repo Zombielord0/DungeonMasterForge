@@ -1,10 +1,32 @@
 // The Forge's shared-campaign API. Kept free of Netlify globals so it can be tested
 // against a plain Postgres: `db` only needs `query(text, params) -> { rows }`, and
 // `user` is the signed-in Identity user ({ id, email, name }) or null.
+import { createHash } from "node:crypto";
+import optionsCatalog from "../../data/extra-options.json" with { type: "json" };
+import booksCatalog from "../../data/extra-books.json" with { type: "json" };
+const bookEdition = src => booksCatalog.books[src]?.ed || (/-2024$/.test(src) ? "2024" : "2014");
+const compatibleLegacySpecies = optionsCatalog.filter(x => x.kind === "species" && x.book &&
+  x.ed === "both" && !x.referenceOnly && !x.pend && x.src && bookEdition(x.src) === "2014");
+const legacyIds = new Set(compatibleLegacySpecies.map(x => x.id));
+function liveEditionError(rules, data, existing = null) {
+  if (!rules?.strict) return "";
+  // Existing character identity is grandfathered, but a new edition or species choice is not.
+  if (existing && existing.ed === data.ed && existing.race === data.race && existing.sub === data.sub) return "";
+  if ((data.ed || "2014") !== rules.edition) return `This campaign uses the ${rules.edition} rules. Existing sheets are not converted.`;
+  if (rules.edition !== "2024") return "";
+  if (["Half-Elf","Half-Orc"].includes(data.race)) return "This legacy race does not have a compatible 2024 build in the Forge.";
+  const core = ["Aasimar","Dragonborn","Dwarf","Elf","Gnome","Goliath","Halfling","Human","Orc","Tiefling"];
+  const known = compatibleLegacySpecies.find(row => (!core.includes(data.race) && row.name === data.race) || ("species-print:" + row.id) === data.race);
+  if (known && !rules.legacySpecies.includes(known.id)) return `${known.name} needs legacy species approval in DM Settings.`;
+  return "";
+}
+
 import { describeChange } from "./diff.mjs";
-import { gestaltRecordError, isGestalt, normalizeGestaltRules, gestaltCampaignError, gestaltRulesChanges, classDefFromHomebrew, sameClassDef } from "../../src/character-progression.mjs";
+import { gestaltRecordError, isGestalt, GESTALT_MODES, GESTALT_VARIANTS, normalizeGestaltRules, gestaltCampaignError, gestaltRulesChanges, classDefFromHomebrew, sameClassDef } from "../../src/character-progression.mjs";
 
 const MAX_SHEET_BYTES = 300_000;
+const PRIVATE_SHEET_PREFIX = "pc-private.";
+const privateSheetId = id => typeof id === "string" && /^[\w-]{1,64}$/.test(id);
 const MAX_WHISPER = 2000;
 const MAX_HOMEBREW_BYTES = 50_000;
 const MAX_HB_REQUESTS = 30;       // homebrew one player can have waiting for the DM
@@ -133,6 +155,8 @@ function sharedClean(id, d) {
     sourceRules: ["2014", "2024"].includes(d.sourceRules?.edition) ? {
       edition: d.sourceRules.edition, homebrew: d.sourceRules.homebrew === true,
       books: Array.isArray(d.sourceRules.books) ? [...new Set(d.sourceRules.books.filter(x => typeof x === "string" && /^[a-z0-9-]{1,40}$/.test(x)))].slice(0, 100) : [],
+      ...(d.sourceRules.strict === true ? { strict: true, legacySpecies: d.sourceRules.edition === "2024" && Array.isArray(d.sourceRules.legacySpecies)
+        ? [...new Set(d.sourceRules.legacySpecies.filter(v => legacyIds.has(v)))].slice(0, 150) : [] } : {}),
     } : null,
     handouts: arr(d.handouts, 6).map(x => ({
       id: str(x.id, 64), title: str(x.title, 100), notes: str(x.notes, 4000),
@@ -153,7 +177,7 @@ function sharedClean(id, d) {
 /* the campaign's Gestalt rules, from the DM's journal record (no record: Standard characters only) */
 async function campaignRules(db, cid) {
   const { rows } = await db.query("SELECT data FROM campaign_shared WHERE campaign_id = $1 AND id = 'journal'", [cid]);
-  return normalizeGestaltRules(rows[0]?.data?.gestaltRules);
+  return rows[0]?.data || {};
 }
 
 /* Phase 12: a player's Gestalt character carries a copy of each homebrew class's rules (gestaltClasses). It must be the
@@ -214,7 +238,15 @@ export async function handle(req, user, db, pulse) {
   }
   const res = await route(req, user, db);
   if (pulse && m !== "GET" && res.status < 300) {
-    if (a === "join") { try { const k = await res.clone().json(); if (k && k.id) await bump(pulse, k.id, "members"); } catch { } }
+    if (a === "join" || a === "join-with-character") {
+      try {
+        const k = await res.clone().json();
+        if (k?.id) {
+          await bump(pulse, k.id, "members");
+          if (a === "join-with-character") await bump(pulse, k.id, "chars");
+        }
+      } catch { }
+    }
     else if (a === "campaigns" && cid && /^[0-9a-f-]{36}$/i.test(cid) && !(b === "whispers" && id === "read")) {
       const topic = b ? PULSE_TOPIC[b] : "members"; if (topic) await bump(pulse, cid, topic);
     }
@@ -232,12 +264,16 @@ async function route(req, user, db) {
     // ---- who am I, which campaigns ----
     if (a === "me" && !cid && m === "GET") {
       const { rows } = await db.query(
-        `SELECT k.id, k.name, k.code, m.role, m.display_name
+        `SELECT k.id, k.name, k.code, m.role, m.display_name,
+                CASE WHEN j.data->'trackerSetup' = 'true'::jsonb THEN
+                  jsonb_build_object('sourceRules', j.data->'sourceRules', 'gestaltRules', j.data->'gestaltRules')
+                END AS tracker_setup
            FROM members m JOIN campaigns k ON k.id = m.campaign_id
+           LEFT JOIN campaign_shared j ON j.campaign_id = k.id AND j.id = 'journal' AND m.role = 'dm'
           WHERE m.user_id = $1 ORDER BY m.joined_at`, [user.id]);
       return json({
         user: { id: user.id, email: user.email, name: user.name }, owner: isOwner(user),
-        campaigns: rows.map(r => ({ id: r.id, name: r.name, role: r.role, displayName: r.display_name, code: r.role === "dm" ? r.code : undefined })),
+        campaigns: rows.map(r => ({ id: r.id, name: r.name, role: r.role, displayName: r.display_name, code: r.role === "dm" ? r.code : undefined, trackerSetup: r.tracker_setup || undefined })),
       });
     }
 
@@ -285,8 +321,11 @@ async function route(req, user, db) {
     if (a === "me" && cid === "docs") {
       const docId = b;
       if (!docId && m === "GET") {
+        const privateOnly = url.searchParams.get("scope") === "private-characters";
         const { rows } = await db.query(
-          "SELECT id, data, version, updated_at, deleted_at FROM user_docs WHERE user_id = $1 ORDER BY id", [user.id]);
+          `SELECT id, data, version, updated_at, deleted_at FROM user_docs
+             WHERE user_id = $1 AND (left(id, $2) = $3) = $4 ORDER BY id`,
+          [user.id, PRIVATE_SHEET_PREFIX.length, PRIVATE_SHEET_PREFIX, privateOnly]);
         return json({
           docs: rows.filter(r => !r.deleted_at).map(r => ({ id: r.id, data: r.data, version: r.version, updatedAt: r.updated_at })),
           deleted: rows.filter(r => r.deleted_at).map(r => r.id),
@@ -298,7 +337,15 @@ async function route(req, user, db) {
         "SELECT data, version, updated_at, deleted_at FROM user_docs WHERE user_id = $1 AND id = $2", [user.id, docId]);
       const live = cur && !cur.deleted_at;
       if (m === "DELETE") {
-        if (live) await db.query(
+        if (live && docId.startsWith(PRIVATE_SHEET_PREFIX)) {
+          const {baseVersion} = await body(req);
+          if (!Number.isInteger(baseVersion)) throw new HttpError(400,"A private character version is required");
+          const {rows} = await db.query(
+            `UPDATE user_docs SET data = NULL, deleted_at = now(), updated_at = now(), version = version + 1
+              WHERE user_id = $1 AND id = $2 AND version = $3 AND deleted_at IS NULL RETURNING id`,
+            [user.id,docId,baseVersion]);
+          if (!rows.length) throw new HttpError(409,"Private character changed on another device.");
+        } else if (live) await db.query(
           "UPDATE user_docs SET data = NULL, deleted_at = now(), updated_at = now(), version = version + 1 WHERE user_id = $1 AND id = $2",
           [user.id, docId]);
         return json({ ok: true });
@@ -306,6 +353,12 @@ async function route(req, user, db) {
       if (m !== "PUT") throw new HttpError(404, "Not found");
       const p = await body(req);
       if (!p.data || typeof p.data !== "object") throw new HttpError(400, "Nothing to save");
+      if (docId.startsWith(PRIVATE_SHEET_PREFIX)) {
+        const privateId = docId.slice(PRIVATE_SHEET_PREFIX.length);
+        if (!privateSheetId(privateId)) throw new HttpError(400,"Bad character id");
+        p.data = {...sheet(p.data), id:privateId};
+        if (!clean(p.data.name,80)) throw new HttpError(400,"Give this character a name");
+      }
       const size = JSON.stringify(p.data).length;
       if (size > MAX_DOC_BYTES) throw new HttpError(413, "This is too large to save to your account (over 4 MB). Trim long notes or split the campaign.");
       const { rows: [{ total }] } = await db.query(
@@ -334,18 +387,89 @@ async function route(req, user, db) {
       const p = await body(req);
       const name = clean(p.name, 80) || "New Campaign";
       const displayName = clean(p.displayName, 40) || "DM";
+      const edition = p.sourceRules?.edition ?? null, mode = p.gestaltRules?.mode ?? "standard";
+      if (edition !== null && !["2014", "2024"].includes(edition)) throw new HttpError(400, "Choose an available rules edition");
+      if (!GESTALT_MODES.includes(mode)) throw new HttpError(400, "Choose available character rules");
+      if (mode !== "standard" && edition !== "2024") throw new HttpError(400, "Gestalt requires the 2024 rules");
+      const variants = mode === "standard" ? undefined : p.gestaltRules?.variants;
+      if (variants !== undefined && (!Array.isArray(variants) || !variants.every(v => typeof v === "string" && Object.hasOwn(GESTALT_VARIANTS,v))))
+        throw new HttpError(400,"Choose an available Gestalt variant");
+      // Seed campaign rules in the same statement that makes the code usable. No DM browser sync is needed before a player joins.
+      const initialJournal = edition === null ? null : sharedClean("journal", { name, sourceRules: p.sourceRules, gestaltRules: { mode, variants } });
+      if (initialJournal) {
+        initialJournal.trackerSetup = true;
+        initialJournal.gestaltLog = gestaltRulesChanges(undefined, initialJournal.gestaltRules).map(text => ({ at: new Date().toISOString(), text }));
+      }
       for (let tries = 0; tries < 8; tries++) {
         try {
           const { rows } = await db.query(
-            "INSERT INTO campaigns (name, code, dm_user_id) VALUES ($1, $2, $3) RETURNING id, name, code",
-            [name, newCode(), user.id]);
-          await db.query(
-            "INSERT INTO members (campaign_id, user_id, email, display_name, role) VALUES ($1, $2, $3, $4, 'dm')",
-            [rows[0].id, user.id, user.email, displayName]);
+            `WITH created AS (
+               INSERT INTO campaigns (name, code, dm_user_id) VALUES ($1, $2, $3) RETURNING id, name, code
+             ), dm AS (
+               INSERT INTO members (campaign_id, user_id, email, display_name, role)
+                 SELECT id, $3, $4, $5, 'dm' FROM created
+             ), journal AS (
+               INSERT INTO campaign_shared (campaign_id, id, data)
+                 SELECT id, 'journal', $6::jsonb FROM created WHERE $6::jsonb IS NOT NULL
+             ) SELECT id, name, code FROM created`,
+            [name, newCode(), user.id, user.email, displayName, initialJournal ? JSON.stringify(initialJournal) : null]);
           return json({ ...rows[0], role: "dm", displayName }, 201);
         } catch (e) { if (e.code !== "23505") throw e; } // code collision, try another
       }
       throw new HttpError(500, "Couldn't create a join code, please try again");
+    }
+
+    // Copy just one account-owned sheet into a party. Private storage never grants access to the original.
+    if (a === "join-with-character" && !cid && m === "POST") {
+      const p = await body(req);
+      if (!privateSheetId(p.characterId)) throw new HttpError(400,"Choose a saved private character");
+      const code = clean(p.code,12).toUpperCase().replace(/[^A-Z0-9]/g,"");
+      const displayName = clean(p.displayName,40);
+      if (!displayName) throw new HttpError(400,"Enter the name the DM should see");
+      const { rows: [saved] } = await db.query(
+        "SELECT data FROM user_docs WHERE user_id = $1 AND id = $2 AND deleted_at IS NULL",
+        [user.id, PRIVATE_SHEET_PREFIX+p.characterId]);
+      if (!saved) throw new HttpError(404,"That private character is not saved in this account.");
+      const { rows: [k] } = await db.query(
+        "SELECT id, name FROM campaigns WHERE replace(code, '-', '') = $1",[code]);
+      if (!k) throw new HttpError(404,"No campaign has that code. Check it with your DM.");
+      const { rows: [member] } = await db.query("SELECT role FROM members WHERE campaign_id = $1 AND user_id = $2",[k.id,user.id]);
+      const isDM = member?.role === "dm";
+      const charId = "pc-from-" + createHash("sha256").update(JSON.stringify([user.id,p.characterId])).digest("hex").slice(0,40);
+      const existing = await getChar(db,k.id,charId);
+      if (existing && !existing.deleted_at) {
+        if (existing.owner_id === user.id && member && existing.in_party)
+          return json({id:k.id,name:k.name,characterId:charId,alreadyAdded:true});
+        throw new HttpError(409,"A copy already exists in that campaign. Open its sheet there to add it back to the party.");
+      }
+      const data = {...sheet(saved.data),id:charId};
+      const shared = await campaignRules(db,k.id);
+      const ruleError = liveEditionError(shared.sourceRules,data) || gestaltCampaignError(shared.gestaltRules,data,{isDM,id:charId}) ||
+        await gestaltHomebrewError(db,k.id,data,{isDM});
+      if (ruleError) throw new HttpError(403,ruleError);
+      const { rows } = await db.query(
+        `WITH copied AS (
+           INSERT INTO characters (campaign_id,id,owner_id,data,updated_by,in_party)
+           VALUES ($1,$2,$3,$4::jsonb,$3,true)
+           ON CONFLICT (campaign_id,id) DO UPDATE
+             SET data = EXCLUDED.data, updated_by = EXCLUDED.updated_by, in_party = true,
+                 deleted_at = NULL, party_left_at = NULL, updated_at = now(), version = characters.version + 1
+             WHERE characters.owner_id = $3 AND characters.deleted_at IS NOT NULL AND characters.version = $7
+           RETURNING id
+         ), joined AS (
+           INSERT INTO members (campaign_id,user_id,email,display_name,role)
+           SELECT $1,$3,$5,$6,'player' FROM copied
+           ON CONFLICT (campaign_id,user_id) DO NOTHING
+         )
+         SELECT id FROM copied`,[k.id,charId,user.id,JSON.stringify(data),user.email,displayName,existing?.version??0]);
+      if (!rows.length) {
+        const now = await getChar(db,k.id,charId);
+        if (now && !now.deleted_at && now.owner_id === user.id && now.in_party)
+          return json({id:k.id,name:k.name,characterId:charId,alreadyAdded:true});
+        throw new HttpError(409,"The campaign copy changed. Open the campaign before trying again.");
+      }
+      await logActivity(db,k.id,charId,user.id,null,data);
+      return json({id:k.id,name:k.name,characterId:charId},201);
     }
 
     if (a === "join" && m === "POST") {
@@ -425,7 +549,8 @@ async function route(req, user, db) {
       const inParty = p.inParty === true;
       /* the campaign's Gestalt rules are for its party (owner, 2026-12-02): a character saved for fun is the player's own */
       if (inParty) {
-        const rulesError = gestaltCampaignError(await campaignRules(db, cid), data, { isDM, id: charId });
+        const shared = await campaignRules(db,cid);
+        const rulesError = liveEditionError(shared.sourceRules,data) || gestaltCampaignError(shared.gestaltRules,data,{isDM,id:charId});
         if (rulesError) throw new HttpError(403, rulesError);
         const hbError = await gestaltHomebrewError(db, cid, data, { isDM });
         if (hbError) throw new HttpError(403, hbError);
@@ -458,7 +583,8 @@ async function route(req, user, db) {
       if (p.inParty && !isDM) {
         const cur = await getChar(db, cid, id);
         if (cur && !cur.deleted_at && cur.owner_id === user.id && !cur.in_party) {
-          const rulesError = gestaltCampaignError(await campaignRules(db, cid), cur.data, { isDM, id });
+          const shared = await campaignRules(db,cid);
+          const rulesError = liveEditionError(shared.sourceRules,cur.data) || gestaltCampaignError(shared.gestaltRules,cur.data,{isDM,id});
           if (rulesError) throw new HttpError(403, rulesError);
           const hbError = await gestaltHomebrewError(db, cid, cur.data, { isDM });
           if (hbError) throw new HttpError(403, hbError);
@@ -496,7 +622,8 @@ async function route(req, user, db) {
       if (isGestalt(data) !== isGestalt(cur.data)) throw new HttpError(400, "Changing a character's ruleset is unavailable.");
       data.id = id;
       if (cur.in_party) {
-        const rulesError = gestaltCampaignError(await campaignRules(db, cid), data, { existing: cur.data, isDM, id });
+        const shared = await campaignRules(db,cid);
+        const rulesError = liveEditionError(shared.sourceRules,data,cur.data) || gestaltCampaignError(shared.gestaltRules,data,{existing:cur.data,isDM,id});
         if (rulesError) throw new HttpError(403, rulesError);
         const hbError = await gestaltHomebrewError(db, cid, data, { existing: cur.data, isDM });
         if (hbError) throw new HttpError(403, hbError);
@@ -601,6 +728,12 @@ async function route(req, user, db) {
         /* the Gestalt rules log (10.12): the previous log, and a line for each change, written here */
         const { rows: prev } = await db.query("SELECT data FROM campaign_shared WHERE campaign_id = $1 AND id = 'journal'", [cid]);
         const before = prev[0]?.data, log = Array.isArray(before?.gestaltLog) ? before.gestaltLog.slice(-50) : [];
+        if (clean.sourceRules?.strict) {
+          clean.gestaltRules.legacy = false;
+          if (clean.sourceRules.edition === "2014") clean.gestaltRules.mode = "standard";
+        }
+        // Keep the campaign's configured rules recoverable if the DM's Tracker has not synced yet.
+        if (before?.trackerSetup === true) clean.trackerSetup = true;
         const ids = clean.gestaltRules.approved.concat(normalizeGestaltRules(before?.gestaltRules).approved);
         const { rows: named } = ids.length ? await db.query("SELECT id, data->>'name' AS name FROM characters WHERE campaign_id = $1 AND id = ANY($2)", [cid, ids]) : { rows: [] };
         const names = Object.fromEntries(named.map(r => [r.id, String(r.name || "").slice(0, 80)]));

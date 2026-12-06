@@ -20,11 +20,20 @@ function gestaltHeaderHTML(c) {
   const variantText = (GB_VARIANT_TEXT[c.gestaltVariant] || "").replace(/<[^>]*>/g, "");
   return `<div class="row" style="align-items:flex-start;flex-wrap:wrap;gap:8px"><div style="flex:1 1 240px;min-width:0"><div class="sheet-h">${esc(c.name)}</div>
       <p class="muted" data-gbhead style="margin:4px 0 0">${esc(gbHeadLine(c))}</p></div>
-    <div class="gb-acts"><button class="btn sm" type="button" data-gbact="sheet">⎙ Export character sheet</button><button class="btn sm" type="button" data-gbact="cards" title="Printable cards for this character's prepared and granted spells">🃏 Spell cards</button><button class="btn sm" type="button" data-gbedit>✎ Change build</button><button class="btn sm" type="button" data-pcfile title="A Forge character file you can import again, here or on another device">⬇ Save as file</button></div></div>
+    <div class="gb-acts"><button class="btn sm" type="button" data-gbact="sheet">⎙ Export character sheet</button><button class="btn sm" type="button" data-gbact="cards" title="Printable cards for this character's prepared and granted spells">🃏 Spell cards</button><button class="btn sm" type="button" data-gbedit>✎ Change build</button><button class="btn sm" type="button" data-pcfile title="A Forge character file you can import again, here or on another device">⬇ Save as file</button>${characterDeleteButton(c)}</div></div>
     <div class="gen-sub" data-gbtags>${tracks.map(trackTag).join("")}<span class="tag">Level ${c.characterLevel}</span>
       <span class="tag" data-gbvariant title="${esc(variantText)}">Gestalt · ${esc(gbVariantName(c.gestaltVariant))}</span><span class="tag" data-gbrules title="Rules interpretation version ${+c.rulesVersion || 1}">Gestalt rules v${+c.rulesVersion || 1}</span>
       <span class="tag">2024 rules</span><span class="tag">${esc(subLabel("2024", c.race, c.sub))}</span><span class="tag">${esc(c.bg)}</span></div>
     <p class="hint" data-gbvarianttext>${esc(gbVariantName(c.gestaltVariant))}: ${esc(variantText)}</p>`;
+}
+function gestaltQuickSheetHTML(c, S) {
+  const conditions = gbConds(c).map(k => CONDS.find(([key]) => key === k)?.[1] || k);
+  if (gbExh(c)) conditions.push("Exhaustion " + gbExh(c));
+  return quickSheetVitalsHTML(c.name, {
+    hp: S.hp.max, current: gbHpCur(c), temp: c.hpTemp, ac: S.ac.value, speed: S.speed.value,
+    status: conditions.join(" · "), concentration: c.conc?.spell || "", concentrationCheck: c.concCheck,
+    conditionTarget: "gbturn", concentrationTarget: "gbres", gestalt: true,
+  });
 }
 const GB_JUMP = [["gbcombat", "❤ Combat"], ["gbatk", "🗡 Attacks"], ["gbturn", "⚔ Turn"], ["gbres", "⚡ Resources"], ["gbgear", "🎒 Gear"], ["features", "📜 Features"], ["spells", "✦ Spells"], ["gbfeats", "★ Feats"]];
 /* v: the Gestalt view; a Warlock gets the Invocations link, as on a Standard sheet (owner, 2026-12-02) */

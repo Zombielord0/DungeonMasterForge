@@ -6,10 +6,24 @@ const RC = { id: null };
 const pcIsDraft = c => !!c && c === currentPC && !PCS.roster.some(x => x.id === c.id);
 /* the character last opened in this browser tab, so a refresh comes back to it (sessionStorage: per tab, gone when it closes) */
 const RC_LAST = "dmforge.rcLast";
-function rcRemember(id) { try { sessionStorage.setItem(RC_LAST, id); } catch { } }
+function rcSessionKey() {
+  const scope = window.Portal?.characterScope?.();
+  if (scope) return RC_LAST + ":" + scope;
+  // Before authentication, don't overwrite a signed-in sheet choice with the temporary local roster.
+  try { if (localStorage.getItem("dmforge.offline") === "1") return RC_LAST + ":device"; } catch { }
+  return null;
+}
+function rcRemember(id) {
+  const key = rcSessionKey();
+  try { if (key) sessionStorage.setItem(key, id); } catch { }
+}
 function rosterCur() {
   if (currentPC && RC.id === currentPC.id) return currentPC;
-  let last = null; try { last = sessionStorage.getItem(RC_LAST); } catch { }
+  let last = null;
+  try {
+    const key = rcSessionKey();
+    if (key) last = sessionStorage.getItem(key) || sessionStorage.getItem(RC_LAST); // old saves used a single slot
+  } catch { }
   return PCS.roster.find(c => c.id === RC.id) || (last && PCS.roster.find(c => c.id === last)) || PCS.roster[0] || currentPC || null;
 }
 function applyCoreSkillChoices(c){

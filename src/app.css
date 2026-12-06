@@ -627,6 +627,7 @@ nav a[data-view=compendium]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://ww
 nav a[data-view=spells]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 3l1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8z'/%3E%3Cpath d='M18 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z'/%3E%3C/svg%3E")}
 nav a[data-view=items]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 3h6M10 3v5l-4.5 8a3.4 3.4 0 0 0 3 5h7a3.4 3.4 0 0 0 3-5L14 8V3'/%3E%3Cpath d='M7 14h10'/%3E%3C/svg%3E")}
 nav a[data-view=map]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z'/%3E%3Cpath d='M9 4v14M15 6v14'/%3E%3C/svg%3E")}
+nav a[data-view=dm-settings]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18M3 12h18M3 18h18M8 3v6M16 9v6M10 15v6'/%3E%3C/svg%3E")}
 nav a[data-view=tracker]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h12M6 21h12'/%3E%3Cpath d='M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9'/%3E%3C/svg%3E")}
 /* iron checkboxes that turn to glowing brass */
 input[type=checkbox]{-webkit-appearance:none;appearance:none;width:18px;height:18px;flex:0 0 18px;border-radius:3px;cursor:pointer;position:relative;vertical-align:-3px;
@@ -1934,3 +1935,7 @@ html.fight-open{overflow:hidden}
   #sheet-panel-gear .rc-coins{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
   #sheet-panel-gear .rc-coins input{width:100%;min-width:0;padding:3px}
 }
+
+/* A campaign edition lock removes other edition choices without hiding existing sheets. */
+.opt[hidden], #campaignSources [data-book-edition][hidden], #campaignSources [data-legacy-species][hidden]{display:none}
+#dmSettingsMain form{margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:10px}

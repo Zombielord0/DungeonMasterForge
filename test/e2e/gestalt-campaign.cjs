@@ -85,6 +85,34 @@ const gestalt = (id, variant = "balanced") => ({
     await dm.bringToFront(); await dm.goto(URL + "#character"); await ready(dm);
     check("a DM sees Gestalt in the Forge form under the default rules", await dm.evaluate(() => { pcSelectsRefresh(); return !document.getElementById("pcGestaltWrap").classList.contains("ed-hide"); }));
 
+    // Saving settings on an unlinked Tracker cannot silently look like a shared rules update.
+    await dm.goto(URL + "#tracker"); await ready(dm);
+    await dm.evaluate(() => {
+      const unlinked = blankCampaign("Unlinked Tracker");
+      Store.save(unlinked); activeId = unlinked.id; subTab = "sources"; renderTracker();
+    });
+    const modeMixed = "#campaignGestalt input[name=gmode][value=mixed]";
+    const saveRulesButton = "#campaignGestalt button[type=submit]";
+    const syncStatus = "#campaignGestalt [data-gestalt-sync]";
+    check("an unlinked Tracker warns that only the linked Tracker controls the shared party", /not linked to the active shared party/.test(await dm.textContent("#campaignGestalt")));
+    await dm.check(modeMixed); await dm.click(saveRulesButton);
+    check("an unlinked save is local only; players still see Standard only", /Saved in this Tracker only/.test(await dm.textContent(syncStatus)) && (await shared(pl))?.gestaltRules?.mode === "standard");
+
+    // A linked save sends rules now, reports a failed write accurately, and can be retried without changing the form again.
+    const journalRoute = "**/shared/journal";
+    const refuseMixed = r => r.request().method() === "PUT" && r.request().postDataJSON()?.data?.gestaltRules?.mode === "mixed"
+      ? r.fulfill({ status: 503, contentType: "application/json", body: '{"error":"Temporarily unavailable"}' })
+      : r.continue();
+    await dm.route(journalRoute, refuseMixed);
+    await dm.evaluate(() => { activeId = Portal.linkedTrackerId(); subTab = "sources"; renderTracker(); });
+    await dm.check(modeMixed); await dm.click(saveRulesButton);
+    await dm.waitForFunction(() => /not synced/.test(document.querySelector("[data-gestalt-sync]")?.textContent || ""));
+    check("a failed linked save is never presented as synced; players retain the last confirmed rules", (await shared(pl))?.gestaltRules?.mode === "standard");
+    await dm.unroute(journalRoute, refuseMixed);
+    await dm.click(saveRulesButton);
+    await dm.waitForFunction(() => /rules synced/.test(document.querySelector("[data-gestalt-sync]")?.textContent || ""));
+    check("a linked save reports success only once the server accepts the new rules", (await shared(pl))?.gestaltRules?.mode === "mixed");
+
     // 10.1/10.2/10.4 the DM allows Standard and Gestalt, Balanced only, approval on
     await setRules({ mode: "mixed", variants: ["balanced"], approval: true }, "j.mode === 'mixed' && j.approval === true");
     const sh = await shared(pl);
