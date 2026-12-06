@@ -5300,6 +5300,41 @@ const { chromium } = require("playwright");
       assert.equal(entries.filter(x=>words.test(x.body)&&/Monsters of the Multiverse/.test(x.source)).length,1,species+": "+JSON.stringify(entries));
       assert.ok(entries.filter(x=>!/Monsters of the Multiverse/.test(x.source)).every(x=>!words.test(x.body)),species+" does not inherit the other book's Overview");
     }
+    for (const [name, pageNumber, words] of [
+      ["Genasi",16,/each have their own features/],["Air Genasi",16,/look like vapor/],
+      ["Earth Genasi",17,/flecks like ground gems/],["Fire Genasi",17,/ember-like markings/],
+      ["Water Genasi",17,/sheen like fine scales/]
+    ]) {
+      await page.evaluate(async name=>{
+        const {rows}=await compendiumMatches({ed:"2014",type:"Species",query:name});
+        const row=rows.find(r=>r.name===name&&r.source===dmBook("mpmm").name&&r.group!=="Book reference");
+        if (!row) throw new Error("Missing playable Multiverse printing "+name);
+        row.open(null);
+      },name);
+      const genasi=page.locator("#characterReference[open]");
+      assert.match(await genasi.getByRole("tabpanel").textContent(),words);
+      assert.equal(await genasi.getByRole("tabpanel").getByRole("link").textContent(),"Monsters of the Multiverse, p. "+pageNumber+": "+name);
+      await genasi.getByRole("tab",{name:"Progression",exact:true}).click();
+      assert.equal(await genasi.locator(".progression-table tbody tr").count(),20);
+      await genasi.locator("[data-progression-compare]").selectOption(name==="Air Genasi"?"Water Genasi":"Air Genasi");
+      await genasi.getByRole("tab",{name:"Overview",exact:true}).click();
+      assert.match(await genasi.getByRole("tabpanel").textContent(),name==="Air Genasi"?/sheen like fine scales/:/look like vapor/);
+      await genasi.getByRole("button",{name:"Close",exact:true}).click();
+    }
+    for (const [ancestry, mustShow] of [["Cloud Giant",/up to 30 ft to an unoccupied space you can see/],["Fire Giant",/After dealing damage with a hit from an attack roll/],["Storm Giant",/within 60 ft damages you/]]) {
+      await page.evaluate(ancestry=>openProgression("2024","species","Goliath",ancestry,null), ancestry);
+      const giant=page.locator("#characterReference[open]");
+      assert.match(await giant.getByRole("tabpanel").textContent(),mustShow);
+      assert.equal(await giant.locator(".progression-table tbody tr").count(),20);
+      await giant.getByRole("button",{name:"Close",exact:true}).click();
+    }
+    const genasiPrintingGuards=await page.evaluate(()=>[
+      multiverseGenasiBookOverview("2024","Genasi","Air Genasi",PC_RACES["2014"].Genasi),
+      multiverseGenasiBookOverview("2014",ELEMENTAL_EVIL_GENASI,"Air Genasi",PC_RACES["2014"][ELEMENTAL_EVIL_GENASI]),
+      multiverseGenasiBookOverview("2014","Genasi","Air Genasi",{src:"mpmm",hb:true,subs:{}}),
+      multiverseGenasiBookOverview("2014","Genasi","Air Genasi",{src:"mpmm",subs:{"Air Genasi":{src:"eepc"}}})
+    ]);
+    assert.deepEqual(genasiPrintingGuards,Array(4).fill(null));
     const multiverseIdentityGuards=await page.evaluate(()=>[
       supplementalSpeciesBookOverview("2024",{name:"Fairy",kind:"Species",src:"mpmm",page:14}),
       supplementalSpeciesBookOverview("2014",{name:"Fairy",kind:"Species",src:"wbw",page:14}),

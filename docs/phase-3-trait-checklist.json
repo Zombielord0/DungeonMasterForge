@@ -481,14 +481,16 @@
         {
           "name": "Brave",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Halfling Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks frightened save context and no generic advantage."
         },
         {
           "name": "Halfling Nimbleness",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Halfling Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); officialMovementAudit: size eligibility and speed panel; path validation is manual."
         }
@@ -503,7 +505,8 @@
         {
           "name": "Naturally Stealthy",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Lightfoot",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks legacy Lightfoot and revised contextual Hide action, normal roll and no automatic Invisible condition. DM confirms circumstances."
         }
@@ -518,7 +521,8 @@
         {
           "name": "Stout Resilience",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
+          "sourceLocation": "D&D Beyond Basic Rules (2014), Stout",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46285708219 (5905cec), character-reference.cjs: coreSituationalSpeciesAudit checks contextual poison saving throw and damage resistance membership."
         }
@@ -2195,7 +2199,8 @@
         {
           "name": "Giant Ancestry",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Goliath Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46289693865 (4eb2c16), character-reference.cjs: coreSpeciesAudit verifies all six ancestry-specific actions, one use consumed and damage/text result type. Target effects and full rest/limit validation remain open."
         },
@@ -2231,7 +2236,8 @@
         {
           "name": "Cloud's Jaunt",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Goliath Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "existing ancestry use and resolution prompt"
         }
@@ -2246,7 +2252,8 @@
         {
           "name": "Fire's Burn",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Goliath Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "existing ancestry use and damage roll"
         }
@@ -2261,7 +2268,8 @@
         {
           "name": "Frost's Chill",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Goliath Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "existing ancestry use and damage roll"
         }
@@ -2276,7 +2284,8 @@
         {
           "name": "Hill's Tumble",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Goliath Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "existing ancestry use and resolution prompt"
         }
@@ -2291,7 +2300,8 @@
         {
           "name": "Stone's Endurance",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Goliath Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "existing ancestry use and damage reduction roll"
         }
@@ -2306,7 +2316,8 @@
         {
           "name": "Storm's Thunder",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Goliath Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "existing ancestry use and damage roll"
         }
@@ -2403,7 +2414,8 @@
         {
           "name": "Adrenaline Rush",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Orc Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "existing short-rest recovery"
         },

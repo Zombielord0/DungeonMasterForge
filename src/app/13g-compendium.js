@@ -189,7 +189,9 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
       if (!entry.src) continue;
       const label = entry.label || lineage;
       add("Species", label, entry.src, species.hb,
-        b => openProgression(ed, "species", key, lineage, b, { campaign: true }), name);
+        b => openProgression(ed, "species", key, lineage, b, {
+          campaign: true, overviewFirst: !!multiverseGenasiBookOverview(ed, key, lineage, species)
+        }), name);
     }
   }
   if (wants("Background")) for (const name of bgList(ed)) {

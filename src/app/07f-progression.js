@@ -620,6 +620,12 @@ function revisedEquipmentBookOverview(ed, item) {
 }
 
 /* Optional book-based lore is separate from the existing rules panel. Records without it keep their current layout. */
+function bookOverviewBody(overview) {
+  return `      <p>${esc(overview.intro)}</p>
+      <h3>${esc(overview.detailTitle)}</h3><p>${esc(overview.detail)}</p>
+      ${overview.context ? `<p>${esc(overview.context)}</p>` : ""}
+      <p class="hint">Summary of <a href="${esc(overview.source)}" target="_blank" rel="noopener">${esc(overview.sourceLabel)}</a>.</p>`;
+}
 function bookOverviewTabs(overview, rulesHTML, { first = false, rulesLabel = "Rules" } = {}) {
   if (!overview) return rulesHTML;
   const key = uid("book-overview"), overviewID = key + "-about", rulesID = key + "-rules";
@@ -627,10 +633,7 @@ function bookOverviewTabs(overview, rulesHTML, { first = false, rulesLabel = "Ru
   return `<div data-book-overview>
     <div class="actions" role="tablist" aria-label="Reference sections">${tab(overviewID, "Overview", first)}${tab(rulesID, rulesLabel, !first)}</div>
     <section role="tabpanel" id="${overviewID}" aria-labelledby="${overviewID}-tab" tabindex="0"${first ? "" : " hidden"}>
-      <p>${esc(overview.intro)}</p>
-      <h3>${esc(overview.detailTitle)}</h3><p>${esc(overview.detail)}</p>
-      ${overview.context ? `<p>${esc(overview.context)}</p>` : ""}
-      <p class="hint">Summary of <a href="${esc(overview.source)}" target="_blank" rel="noopener">${esc(overview.sourceLabel)}</a>.</p>
+      ${bookOverviewBody(overview)}
     </section>
     <section role="tabpanel" id="${rulesID}" aria-labelledby="${rulesID}-tab"${first ? " hidden" : ""}>${rulesHTML}</section>
   </div>`;
@@ -684,7 +687,8 @@ function openProgression(ed, kind, name, option, trigger, { setLineage, requireL
   }).join("");
   const title = (kind === "subclass" ? option : species ? speciesName(ed,name) : name) + " progression";
   const speciesDescription=species?.catalogEntry?.desc||RACE_DESC[name];
-  const speciesOverview = selected => coreSpeciesBookOverview(ed, name, selected, species);
+  const genasiOverview = selected => multiverseGenasiBookOverview(ed, name, selected, species);
+  const speciesOverview = selected => genasiOverview(selected) ?? coreSpeciesBookOverview(ed, name, selected, species);
   const bookOverview = builtIn ? coreClassBookOverview(ed, name)
     : kind === "species" ? speciesOverview(option)
     : kind === "subclass" ? revisedCoreBookOverview(ed, "Subclass", name + "|" + option,
@@ -706,7 +710,11 @@ function openProgression(ed, kind, name, option, trigger, { setLineage, requireL
   const render = selected => {
     if (bookOverview && species) {
       const about = $('[data-book-overview] [role="tab"]', dialog);
-      about.hidden = !speciesOverview(selected);
+      const selectedOverview = speciesOverview(selected);
+      about.hidden = !selectedOverview;
+      if (selectedOverview && genasiOverview(selected)) {
+        document.getElementById(about.getAttribute("aria-controls")).innerHTML = bookOverviewBody(selectedOverview);
+      }
       if (about.hidden && about.getAttribute("aria-selected") === "true") selectBookOverviewTab(about.nextElementSibling);
     }
     const rows = progressionRows(ed, kind, name, kind === "class" ? "" : selected, exactSubclass?.id);

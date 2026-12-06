@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-12-06-genasi-overviews", date: "2026-12-06", title: "Explore all four Genasi lineages", go: "compendium", items: [
+    "Read separate Overviews for Air, Earth, Fire and Water Genasi from Monsters of the Multiverse. Switch lineages in Progression to see the matching Overview without changing an existing character."
+  ] },
   { id: "2026-12-06-multiverse-species-overviews", date: "2026-12-06", title: "Read about Monsters of the Multiverse species", go: "compendium", items: [
     "The book’s reference-only species entries now have a separate Overview. Search Compendium → Species to read about their origins and appearance alongside the existing Rules."
   ] },

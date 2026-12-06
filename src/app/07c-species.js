@@ -67,12 +67,12 @@ const PC_RACES = {
       "Forest Gnome": { traits: ["Forest Gnome Lineage"], d: "Minor Illusion and Speak with Animals." },
       "Rock Gnome": { traits: ["Rock Gnome Lineage"], d: "Mending, Prestidigitation and tiny clockwork devices." } } },
     Goliath: { asi: {}, speed: 35, term: "Giant ancestry", traits: ["Giant Ancestry", "Large Form", "Powerful Build"], subs: {
-      "Cloud Giant": { label: "Goliath (Cloud Giant)", traits: ["Cloud's Jaunt"], d: "Bonus action: teleport 30 ft." },
-      "Fire Giant": { label: "Goliath (Fire Giant)", traits: ["Fire's Burn"], d: "Your hits deal an extra 1d10 fire." },
-      "Frost Giant": { label: "Goliath (Frost Giant)", traits: ["Frost's Chill"], d: "Your hits deal an extra 1d6 cold and slow the target." },
-      "Hill Giant": { label: "Goliath (Hill Giant)", traits: ["Hill's Tumble"], d: "Your hits can knock creatures prone." },
-      "Stone Giant": { label: "Goliath (Stone Giant)", traits: ["Stone's Endurance"], d: "Reaction: reduce damage by 1d12 + CON." },
-      "Storm Giant": { label: "Goliath (Storm Giant)", traits: ["Storm's Thunder"], d: "Reaction: deal 1d8 thunder to whoever hurt you." } } },
+      "Cloud Giant": { label: "Goliath (Cloud Giant)", traits: ["Cloud's Jaunt"], d: "Bonus action: teleport up to 30 ft to an unoccupied space you can see." },
+      "Fire Giant": { label: "Goliath (Fire Giant)", traits: ["Fire's Burn"], d: "After dealing damage with a hit from an attack roll, you can add 1d10 fire damage to that target." },
+      "Frost Giant": { label: "Goliath (Frost Giant)", traits: ["Frost's Chill"], d: "After a damaging attack hit, add 1d6 cold damage and reduce the target’s Speed by 10 ft until your next turn begins." },
+      "Hill Giant": { label: "Goliath (Hill Giant)", traits: ["Hill's Tumble"], d: "After a damaging attack hit against a Large or smaller creature, you can knock it prone." },
+      "Stone Giant": { label: "Goliath (Stone Giant)", traits: ["Stone's Endurance"], d: "When you take damage, use your reaction to reduce it by 1d12 plus your Constitution modifier." },
+      "Storm Giant": { label: "Goliath (Storm Giant)", traits: ["Storm's Thunder"], d: "When a creature within 60 ft damages you, use your reaction to deal 1d8 thunder damage to it." } } },
     Halfling: { asi: {}, speed: 30, traits: ["Brave", "Halfling Nimbleness", "Luck", "Naturally Stealthy"] },
     Human: { asi: {}, speed: 30, extraSkills: 1, traits: ["Resourceful", "Skillful", "Versatile"] },
     Orc: { asi: {}, speed: 30, traits: ["Adrenaline Rush", "Darkvision 120 ft", "Relentless Endurance"] },
@@ -658,7 +658,7 @@ Object.assign(FEAT_DESC, {
   "Forest Gnome Lineage": "Minor Illusion cantrip; Speak with Animals proficiency-bonus times per long rest.",
   "Rock Gnome Lineage": "Mending and Prestidigitation cantrips; build tiny clockwork devices.",
   "Giant Ancestry": "A boon from your giant heritage (listed below), usable proficiency-bonus times per long rest.",
-  "Cloud's Jaunt": "Bonus action: teleport up to 30 ft to a space you can see.", "Fire's Burn": "When you hit with an attack, deal an extra 1d10 fire damage.",
+  "Cloud's Jaunt": "Bonus action: teleport up to 30 ft to an unoccupied space you can see.", "Fire's Burn": "After dealing damage with a hit from an attack roll, you can add 1d10 fire damage to that target.",
   "Frost's Chill": "After a damaging attack hit, add 1d6 cold damage and reduce the target’s speed by 10 ft until your next turn begins.", "Hill's Tumble": "After a damaging attack hit against a Large or smaller creature, you can make it prone.",
   "Stone's Endurance": "Reaction when damaged: reduce the damage by 1d12 + CON.", "Storm's Thunder": "Reaction when a creature within 60 ft damages you: deal it 1d8 thunder damage.",
   "Large Form": "At character level 5, use a bonus action to become Large if there is room. Gain advantage on Strength checks and increase your Speed by 10 feet. The form lasts up to 10 minutes and can be ended without an action. Once per long rest.",
@@ -988,6 +988,25 @@ function supplementalSpeciesBookOverview(ed, entry) {
     source: "https://www.dndbeyond.com/sources/dnd/motm#FantasticalRaces",
     sourceLabel: "Monsters of the Multiverse, p. " + page + ": " + entry.name
   };
+}
+// The general book-reference row is suppressed in favor of the playable group.
+const MPMM_GENASI_OVERVIEWS = {
+  "": [16, "Genasi have a connection to the genies of the Elemental Planes. That connection sometimes comes from a genie ancestor, but a child can also be born a genasi after their family lives near a place shaped by a genie’s magic.", "A genasi’s appearance varies with their elemental ancestry. Air, earth, fire and water genasi each have their own features; none has a required color."],
+  "Air Genasi": [16, "Air genasi inherit a connection to wind from the djinn. This printing describes them drawing on the magic of the Elemental Plane of Air.", "Some air genasi have blue skin or a blue or ashen cast to a human skin tone. Bright seams can mark their skin, and their hair may drift as if in a breeze or look like vapor."],
+  "Earth Genasi": [17, "Earth genasi trace their ancestry to the dao, whose connection to stone gives their descendants a particular affinity for the strength and steadiness of earth.", "Their skin may take on the colors of earth and rock or have flecks like ground gems. Some have hair that looks carved from crystal or stone, or like strands of metal."],
+  "Fire Genasi": [17, "Fire genasi trace their elemental power to the efreet. Their affinity for flame reflects a force that can be as expressive as it is destructive.", "Complexions can run from charcoal to red or orange. Some have human skin tones with ember-like markings or glowing lines. Their hair can resemble flames or smoke."],
+  "Water Genasi": [17, "Water genasi descend from the marids of the Elemental Plane of Water. They carry the power of waves and are at home under the surface.", "Their skin is often blue or green. Human tones can have a sheen like fine scales or droplets, and their hair may flow like an aquatic plant."]
+};
+function multiverseGenasiBookOverview(ed, name, option, species) {
+  const selected = option || "";
+  if (ed !== "2014" || name !== "Genasi" || species?.hb || species?.src !== "mpmm" ||
+      !Object.hasOwn(MPMM_GENASI_OVERVIEWS, selected) ||
+      (selected && (!Object.hasOwn(species.subs || {}, selected) ||
+        species.subs[selected]?.src !== "mpmm" || species.subs[selected]?.hb))) return null;
+  const [page, intro, detail] = MPMM_GENASI_OVERVIEWS[selected];
+  return { intro, detailTitle: "Appearance", detail,
+    source: "https://www.dndbeyond.com/sources/dnd/motm#FantasticalRaces",
+    sourceLabel: "Monsters of the Multiverse, p. " + page + ": " + (selected || name) };
 }
 function revisedAasimarBookOverview() {
   return {

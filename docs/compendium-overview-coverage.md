@@ -69,3 +69,7 @@ Six further exact Monsters of the Multiverse printings add original Overviews: B
 ## Monsters of the Multiverse reference-only species
 
 The 17 remaining exact reference-only entries in the book’s Fantastical Races chapter now have an original, source-linked Overview: Fairy, Githyanki, Githzerai, Goblin, Goliath, Harengon, Hobgoblin, Kobold, Lizardfolk, Minotaur, Orc, Satyr, Sea Elf, Shadar-Kai, Shifter, Triton and Yuan-Ti. This completes the 29 visible reference-only entries in this catalogue, not the playable Genasi group and its four separate elemental lineages. The general Genasi book-reference row is suppressed by the existing playable entry. Rules and playability are unchanged; this does not change the 182/404 species trait source-review count or runtime status.
+
+## Playable Genasi from Monsters of the Multiverse
+
+The existing playable Genasi group and four elemental lineages have exact-source Overviews (general and Air on p. 16; Earth, Fire and Water on p. 17). Changing lineage in Progression refreshes the optional Overview but does not change the rules or a saved character. The earlier Elemental Evil printings and homebrew stay separate.
