@@ -5595,6 +5595,36 @@ const { chromium } = require("playwright");
       assert.equal(fallback,30);
       assert.equal(otherRace,30);
     }
+    const gearforgedTongues=await page.evaluate(()=>{
+      const make=(ed,sub)=>{
+        const race=Object.keys(PC_RACES[ed]).find(key=>PC_RACES[ed][key]?.catalogEntry?.id==="book-toh_gearforged");
+        return pcEnsure(generateCharacter({seed:"CHASSIS-LANG",ed,race,sub,level:1,cls:"Fighter",subclass:"none",bg:"Sage",bonus:"fixed"}));
+      };
+      const old=["Dwarf Chassis","Gnome Chassis","Human Chassis","Kobold Chassis"].map(sub=>make("2014",sub));
+      const fixed=old.map(c=>profInfo(c).langs);
+      const c=old[2], choice="Legacy extra language";
+      const counts=old.map(c=>CHOICES[choice].n(c));
+      c.choices={...c.choices,[choice]:["Common","Machine Speech","Elvish","Draconic"]};
+      c.langs="Celestial (imported)";
+      const saved=pcEnsure(JSON.parse(JSON.stringify(c)));
+      pcLevelTo(saved,2);
+      const selected=recordedOriginLanguages(saved,choice), printed=sheetText(saved);
+      saved.sub="Dwarf Chassis";
+      const changed=profInfo(saved).langs;
+      const modern=make("2024","Human Chassis");
+      modern.choices={...modern.choices,"Origin languages":["Gnomish","Elvish"],[choice]:["Draconic"]};
+      return {fixed,counts,selected,printed,changed,modern:profInfo(modern).langs,modernCount:CHOICES[choice].n(modern)};
+    });
+    assert.deepEqual(gearforgedTongues.fixed,[
+      ["Common","Machine Speech","Dwarvish"],["Common","Machine Speech","Gnomish"],
+      ["Common","Machine Speech"],["Common","Machine Speech","Draconic"]
+    ]);
+    assert.deepEqual(gearforgedTongues.counts,[0,0,1,0]);
+    assert.deepEqual(gearforgedTongues.selected,["Elvish"]);
+    assert.match(gearforgedTongues.printed,/Languages: Common, Machine Speech, Elvish, Celestial \(imported\)/);
+    assert.deepEqual(gearforgedTongues.changed,["Common","Machine Speech","Dwarvish"]);
+    assert.deepEqual(gearforgedTongues.modern,["Common","Gnomish","Elvish"]);
+    assert.equal(gearforgedTongues.modernCount,0);
     const tomeDarakhulBonuses=await page.evaluate(()=>{
       const find=ed=>Object.keys(PC_RACES[ed]).find(key=>PC_RACES[ed][key].catalogEntry?.id==="book-toh_darakhul");
       return ["2014","2024"].map(ed=>{

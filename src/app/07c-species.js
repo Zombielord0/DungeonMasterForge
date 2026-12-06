@@ -275,10 +275,10 @@ function tomeLineage(c,id,lineage){
 }
 // Tome of Heroes, pp. 34–36. The Human Chassis has no Darkvision.
 const TOME_GEAR_CHASSIS = {
-  "Dwarf Chassis": { size:"Medium", speed:25, darkvision:60 },
-  "Gnome Chassis": { size:"Small", speed:25, darkvision:60 },
-  "Human Chassis": { size:"Medium", speed:30, darkvision:0 },
-  "Kobold Chassis": { size:"Small", speed:30, darkvision:60 },
+  "Dwarf Chassis": { size:"Medium", speed:25, darkvision:60, language:"Dwarvish" },
+  "Gnome Chassis": { size:"Small", speed:25, darkvision:60, language:"Gnomish" },
+  "Human Chassis": { size:"Medium", speed:30, darkvision:0, languageChoice:true },
+  "Kobold Chassis": { size:"Small", speed:30, darkvision:60, language:"Draconic" },
 };
 function tomeGearChassis(ed,race,sub){
   return Object.hasOwn(TOME_GEAR_CHASSIS,sub)&&tomeLineage({ed,race,sub},"gearforged",sub) ? TOME_GEAR_CHASSIS[sub] : null;

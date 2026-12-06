@@ -3247,7 +3247,7 @@
           "sourceReview": "primary_rule_checked",
           "sourceLocation": "Tome of Heroes, ch. 1, Gearforged traits (pp. 32–36); tracked rules text only",
           "runtimeReview": "partial_browser_coverage",
-          "evidence": "GitHub Actions 46321202387 (58dbef0), 54/54; tomeRequiredLineageAudit: exact printing, all catalog lineage options, reload, level-up and invalid-lineage readiness warning; chassis ability score choices, languages, heavy armor and import repair remain open. gearforgedChassis adds focused browser evidence for all four original chassis’ fixed size, walking speed and darkvision in both editions, including level-up and save round-trip; see Tome of Heroes pp. 34–36."
+          "evidence": "GitHub Actions 46321202387 (58dbef0), 54/54; tomeRequiredLineageAudit: exact printing, all catalog lineage options, reload, level-up and invalid-lineage readiness warning; chassis ability score choices, heavy armor and import repair remain open. gearforgedTongues checks the 2014 chassis languages, Human Chassis selection and saved data, with unchanged revised origin languages. gearforgedChassis adds focused browser evidence for all four original chassis’ fixed size, walking speed and darkvision in both editions, including level-up and save round-trip; see Tome of Heroes pp. 34–36."
         }
       ]
     },

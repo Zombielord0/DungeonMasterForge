@@ -741,6 +741,7 @@ const RACE_LANG_PICK = { Human: 1, "Half-Elf": 1 };
 // Source-owned language choices remain separate from imported or freely entered languages.
 function legacyLanguageCount(c){
   if(edOf(c)!=="2014")return 0;
+  if(tomeGearChassis("2014",c.race,c.sub)?.languageChoice)return 1;
   const lineage=PC_RACES["2014"][c.race]?.subs?.[c.sub];
   if(Number.isInteger(lineage?.languagePicks))return lineage.languagePicks;
   return (RACE_LANG_PICK[c.race]||0)+(c.race==="Elf"&&c.sub==="High Elf"?1:0);
@@ -749,6 +750,10 @@ function fixedLegacyLanguages(c){
   const species=PC_RACES["2014"]?.[c.race];
   const lineage=species?.subs?.[c.sub];
   const bgLanguages=legacySupplementBackground("2014",c.bg)?.fixedLang||[];
+  if(edOf(c)==="2014"&&tomeSpeciesTrait(c,"gearforged","Race Chassis")){
+    const language=tomeGearChassis("2014",c.race,c.sub)?.language;
+    return [...new Set(["Common","Machine Speech",...(language?[language]:[]),...bgLanguages])];
+  }
   if(Array.isArray(lineage?.languagesOverride))return [...new Set([...lineage.languagesOverride,...bgLanguages])];
   return [...new Set(["Common",...(RACE_LANG[c.race]||[]),...(species?.languages||[]),...(lineage?.languages||[]),...bgLanguages])];
 }

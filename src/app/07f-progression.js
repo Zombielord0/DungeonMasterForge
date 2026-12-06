@@ -254,6 +254,7 @@ function progressionRows(ed, kind, name, option = "", printing) {
     if(chassis){
       add(1,"Size",chassis.size);
       if(chassis.darkvision)add(1,"Darkvision",chassis.darkvision+" ft");
+      if(ed==="2014")add(1,"Languages","Common, Machine Speech, "+(chassis.language||"one language of your choice"));
     }
     if (name === ELEMENTAL_EVIL_GENASI) {
       add(1, "Size", "Medium");

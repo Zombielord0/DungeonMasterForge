@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-12-06-gearforged-legacy-languages", date: "2026-12-06", title: "Legacy Gearforged chassis grant their printed languages", go: "compendium", items: [
+    "In the 2014 rules view, Gearforged speak Common, Machine Speech, and the language for their chassis. Human Chassis gets a choice. The revised origin language rules are unchanged."
+  ] },
   { id: "2026-12-06-gearforged-chassis-stats", date: "2026-12-06", title: "Gearforged chassis show the correct movement and senses", go: "compendium", items: [
     "Dwarf and Gnome chassis walk 25 feet. The Forge now uses the printed chassis size and shows darkvision for the Dwarf, Gnome and Kobold options, not the Human one."
   ] },
