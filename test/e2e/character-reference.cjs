@@ -5302,6 +5302,15 @@ const { chromium } = require("playwright");
       ["Item","Rope",null,/tying a knot, breaking the rope/],
       ["Item","Thieves' Tools",null,/opening a lock and disarming a trap/],
       ["Item","Potion of Healing",null,/liquid inside the vial as red/],
+      ["Other rules","Disadvantage","Rules glossary",/keep the lower result/],
+      ["Other rules","Concentration","Rules glossary",/cannot maintain two/],
+      ["Other rules","Cover","Rules glossary",/low wall can shield/],
+      ["Other rules","Difficult Terrain","Rules glossary",/costs 10 feet of movement/],
+      ["Other rules","Temporary Hit Points","Rules glossary",/not the same thing as being healed/],
+      ["Other rules","Prone [Condition]","Rules glossary",/to crawl or spend/],
+      ["Other rules","Grappled [Condition]","Rules glossary",/does not mean helpless/],
+      ["Other rules","Help [Action]","Rules glossary",/two distinct uses/],
+      ["Other rules","Dodge [Action]","Rules glossary",/getting through the next exchange/],
       ["Other rules","Advantage","Rules glossary",/higher result/],
     ];
     for(const [type,name,group,expected] of remainingOverviewPilot){

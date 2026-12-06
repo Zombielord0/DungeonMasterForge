@@ -525,6 +525,60 @@ const REVISED_CORE_BOOK_OVERVIEWS = {
     detail: "The equipment entry describes the liquid inside the vial as red. The rules tab keeps the use and healing amount separate from this description.",
     source: "https://www.dndbeyond.com/magic-items/8960641-potion-of-healing", sourceLabel: "2024 Equipment: Potion of Healing"
   },
+  "Other rules|Disadvantage": {
+    intro: "Disadvantage represents circumstances that make a D20 Test harder. Instead of subtracting a flat number, roll two dice for the same test and keep the lower result.",
+    detailTitle: "At the table",
+    detail: "If two effects impose Disadvantage, the player still rolls only two dice. Advantage on that same test cancels it.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/rules-glossary#Disadvantage", sourceLabel: "2024 Basic Rules glossary: Disadvantage"
+  },
+  "Other rules|Concentration": {
+    intro: "Concentration keeps certain spells and effects going after they begin. The spell or effect tells you whether it requires Concentration and how long it can last.",
+    detailTitle: "At the table",
+    detail: "A caster cannot maintain two Concentration effects at once. Taking damage can also force a saving throw to keep the current one active.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/rules-glossary#Concentration", sourceLabel: "2024 Basic Rules glossary: Concentration"
+  },
+  "Other rules|Cover": {
+    intro: "Cover is physical protection between an attack or effect and its target. A low wall can shield part of a target, while a solid barrier can shelter it entirely from direct targeting.",
+    detailTitle: "At the table",
+    detail: "Partial cover can improve Armor Class and Dexterity saving throws. If several barriers provide cover, use just the most protective one.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/rules-glossary#Cover", sourceLabel: "2024 Basic Rules glossary: Cover"
+  },
+  "Other rules|Difficult Terrain": {
+    intro: "Difficult Terrain makes it cost more movement to cross a space. It does not rewrite the creature’s Speed on the character sheet.",
+    detailTitle: "At the table",
+    detail: "On a grid, an ordinary 5-foot space costs 10 feet of movement when it is Difficult Terrain. Two reasons for a space to be difficult do not make this particular cost stack.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/rules-glossary#DifficultTerrain", sourceLabel: "2024 Basic Rules glossary: Difficult Terrain"
+  },
+  "Other rules|Temporary Hit Points": {
+    intro: "Temporary Hit Points form a buffer that is used up before damage reaches regular Hit Points. Receiving this buffer is not the same thing as being healed.",
+    detailTitle: "At the table",
+    detail: "If you gain a new amount while the old buffer remains, choose which amount to keep instead of adding them. They do not restore consciousness at zero Hit Points.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/rules-glossary#TemporaryHitPoints", sourceLabel: "2024 Basic Rules glossary: Temporary Hit Points"
+  },
+  "Other rules|Prone [Condition]": {
+    intro: "Prone describes a creature down on the ground. Its basic movement choices are to crawl or spend part of its movement to get back up.",
+    detailTitle: "At the table",
+    detail: "Falling down changes attacks differently for someone standing within 5 feet and someone farther away. See the Rules tab before assuming every attack against the creature gets easier.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/rules-glossary#ProneCondition", sourceLabel: "2024 Basic Rules glossary: Prone"
+  },
+  "Other rules|Grappled [Condition]": {
+    intro: "A Grappled creature is held so it cannot move by its own Speed. The creature doing the holding can sometimes move it, and the hold affects attacks directed elsewhere.",
+    detailTitle: "At the table",
+    detail: "Grappled does not mean helpless. The conditions for holding, moving and getting free are distinct from the effects of being restrained.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/rules-glossary#GrappledCondition", sourceLabel: "2024 Basic Rules glossary: Grappled"
+  },
+  "Other rules|Help [Action]": {
+    intro: "The Help action sets up an ally for a task or makes it easier for an ally to attack a nearby enemy. The rules treat those as two distinct uses.",
+    detailTitle: "At the table",
+    detail: "For an ability check, help with a skill or tool you are proficient in when you can assist in person. In combat the benefit applies to the ally’s next qualifying attack.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/rules-glossary#HelpAction", sourceLabel: "2024 Basic Rules glossary: Help"
+  },
+  "Other rules|Dodge [Action]": {
+    intro: "When you Dodge, you devote your attention to avoiding incoming danger rather than making another attack. It is useful when your first priority is getting through the next exchange.",
+    detailTitle: "At the table",
+    detail: "Visible attackers have a harder time landing attacks, and Dexterity saving throws can improve. The revised rules explain when the protection expires or is lost early.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/rules-glossary#DodgeAction", sourceLabel: "2024 Basic Rules glossary: Dodge"
+  },
   "Other rules|Advantage": {
     intro: "Advantage represents circumstances that improve a D20 Test. Instead of making an additional test or adding a fixed bonus, the player rolls two dice for the same test and uses the higher result.",
     detailTitle: "When different effects apply",
@@ -535,6 +589,23 @@ const REVISED_CORE_BOOK_OVERVIEWS = {
 function revisedCoreBookOverview(ed, kind, name, verifiedCore) {
   const key = kind + "|" + name;
   return ed === "2024" && verifiedCore && Object.hasOwn(REVISED_CORE_BOOK_OVERVIEWS, key) ? REVISED_CORE_BOOK_OVERVIEWS[key] : null;
+}
+
+function revisedGlossaryBookOverview(ed, entry) {
+  const ids = {
+    "Advantage": "srd52:rule:b33dd0953555a39a8437",
+    "Disadvantage": "srd52:rule:14b6c9b3ad2bf6b425fb",
+    "Concentration": "srd52:rule:f725d1fe5ae8ca424f85",
+    "Cover": "srd52:rule:2a0ea8477f45b4a49be1",
+    "Difficult Terrain": "srd52:rule:ee3dc18d06e413dfbf58",
+    "Temporary Hit Points": "srd52:rule:1d38b9601cd8c55e8f5d",
+    "Prone [Condition]": "srd52:rule:3c8bc3a19f0aa73f791c",
+    "Grappled [Condition]": "srd52:rule:383ae0bd11b6e6882cfb",
+    "Help [Action]": "srd52:rule:b62acca3e81d7a2bba2d",
+    "Dodge [Action]": "srd52:rule:6067f6085699519fc2ef",
+  };
+  return revisedCoreBookOverview(ed, entry.kind, entry.name, Object.hasOwn(ids, entry.name) &&
+    entry.srdGlossary?.id === ids[entry.name]);
 }
 
 function revisedEquipmentBookOverview(ed, item) {

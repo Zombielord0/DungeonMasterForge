@@ -208,7 +208,7 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
         if (label !== entry.name && playable.has(JSON.stringify(["Species", label.toLowerCase(), entry.src]))) continue;
       }
       add(entry.kind, entry.name, entry.src, false,
-        button => reference(entry.name, compendiumBookDetail(entry), button, revisedCoreBookOverview(ed, entry.kind, entry.name, entry.srdGlossary?.id === "srd52:rule:b33dd0953555a39a8437")), entry.srdGlossary ? "Rules glossary" : "Book reference");
+        button => reference(entry.name, compendiumBookDetail(entry), button, revisedGlossaryBookOverview(ed, entry)), entry.srdGlossary ? "Rules glossary" : "Book reference");
     }
   }
   matches.sort((a, b) => b.rank - a.rank || a.name.localeCompare(b.name));

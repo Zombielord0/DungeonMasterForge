@@ -55,3 +55,7 @@ Six additional items in the [2024 Basic Rules Equipment chapter](https://www.dnd
 ## Legacy and revised beast batch
 
 The editions of Wolf, Brown Bear and Owl in the public Basic Rules now have six distinct Overview records alongside the two Cat records. The stat blocks and creature behavior are unchanged. Appendices or supplements with the same-name monster keep separate printings, and the deferred monster references are unaffected.
+
+## Revised rules glossary batch
+
+Nine public [2024 Rules Glossary](https://www.dndbeyond.com/sources/dnd/br-2024/rules-glossary) topics add plain-language usage context next to the existing rules: Disadvantage, Concentration, Cover, Difficult Terrain, Temporary Hit Points, Prone, Grappled, Help and Dodge. Each uses its exact SRD 5.2 reference ID and cannot attach to a same-name house rule by title alone. Advantage was covered previously.
