@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-12-06-gearforged-chassis-stats", date: "2026-12-06", title: "Gearforged chassis show the correct movement and senses", go: "compendium", items: [
+    "Dwarf and Gnome chassis walk 25 feet. The Forge now uses the printed chassis size and shows darkvision for the Dwarf, Gnome and Kobold options, not the Human one."
+  ] },
   { id: "2026-12-06-tome-heritage-source-check", date: "2026-12-06", title: "Corrected two legacy Darakhul heritage bonuses", go: "compendium", items: [
     "New 2014 Dwarf Heritage characters get +2 Wisdom and Tiefling Heritage characters get +2 Charisma. Revised characters still use their background for ability bonuses.",
     "All eleven playable Tome of Heroes species also have an Overview in both rules views."

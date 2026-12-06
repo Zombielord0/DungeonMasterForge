@@ -250,6 +250,11 @@ function progressionRows(ed, kind, name, option = "", printing) {
     const lineage = PC_RACES[ed][name].subs?.[option];
     if (lineage?.d) add(1, subLabel(ed, name, option), lineage.d);
     add(1, "Walking speed", R.speed + " ft");
+    const chassis=tomeGearChassis(ed,name,option);
+    if(chassis){
+      add(1,"Size",chassis.size);
+      if(chassis.darkvision)add(1,"Darkvision",chassis.darkvision+" ft");
+    }
     if (name === ELEMENTAL_EVIL_GENASI) {
       add(1, "Size", "Medium");
       add(1, "Languages", "Speak, read, and write Common and Primordial.");

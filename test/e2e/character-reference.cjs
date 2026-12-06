@@ -5567,6 +5567,34 @@ const { chromium } = require("playwright");
       assert.equal(await exact.locator(".progression-table tbody tr").count(),20);
       await exact.getByRole("button",{name:"Close",exact:true}).click();
     }
+    const gearforgedChassis=await page.evaluate(()=>{
+      const expected=["Dwarf Chassis","Gnome Chassis","Human Chassis","Kobold Chassis"];
+      return ["2014","2024"].map(ed=>{
+        const race=Object.keys(PC_RACES[ed]).find(key=>PC_RACES[ed][key]?.catalogEntry?.id==="book-toh_gearforged");
+        const generate=sub=>pcEnsure(generateCharacter({seed:"CHASSIS",ed,race,sub,level:1,cls:"Fighter",subclass:"none",bg:"Sage",bonus:"fixed"}));
+        const result=expected.map(sub=>{
+          const c=generate(sub);
+          const copy=pcEnsure(JSON.parse(JSON.stringify(c)));
+          pcLevelTo(copy,2);
+          const rows=progressionRows(ed,"species",race,sub)[0];
+          return [characterSpeciesSize(c),c.speed,speciesSenses(c),characterSpeciesSize(copy),copy.speed,speciesSenses(copy),
+            rows.find(([name])=>name==="Size")?.[1],rows.find(([name])=>name==="Walking speed")?.[1]];
+        });
+        const fallback=raceInfo(ed,race,"Unknown Chassis").speed;
+        const otherRace=raceInfo(ed,"Human","Dwarf Chassis").speed;
+        return {result,fallback,otherRace};
+      });
+    });
+    for(const {result,fallback,otherRace} of gearforgedChassis){
+      assert.deepEqual(result,[
+        ["Medium",25,["Darkvision 60 ft"],"Medium",25,["Darkvision 60 ft"],"Medium","25 ft"],
+        ["Small",25,["Darkvision 60 ft"],"Small",25,["Darkvision 60 ft"],"Small","25 ft"],
+        ["Medium",30,[],"Medium",30,[],"Medium","30 ft"],
+        ["Small",30,["Darkvision 60 ft"],"Small",30,["Darkvision 60 ft"],"Small","30 ft"]
+      ]);
+      assert.equal(fallback,30);
+      assert.equal(otherRace,30);
+    }
     const tomeDarakhulBonuses=await page.evaluate(()=>{
       const find=ed=>Object.keys(PC_RACES[ed]).find(key=>PC_RACES[ed][key].catalogEntry?.id==="book-toh_darakhul");
       return ["2014","2024"].map(ed=>{

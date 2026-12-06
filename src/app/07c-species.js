@@ -273,6 +273,16 @@ function tomeLineage(c,id,lineage){
   const entry=PC_RACES[edOf(c)]?.[c.race]?.catalogEntry;
   return entry?.book===true&&entry.src==="toh"&&entry.id==="book-toh_"+id&&c.sub===lineage&&(entry.subs||[]).some(t=>t.n===lineage);
 }
+// Tome of Heroes, pp. 34–36. The Human Chassis has no Darkvision.
+const TOME_GEAR_CHASSIS = {
+  "Dwarf Chassis": { size:"Medium", speed:25, darkvision:60 },
+  "Gnome Chassis": { size:"Small", speed:25, darkvision:60 },
+  "Human Chassis": { size:"Medium", speed:30, darkvision:0 },
+  "Kobold Chassis": { size:"Small", speed:30, darkvision:60 },
+};
+function tomeGearChassis(ed,race,sub){
+  return Object.hasOwn(TOME_GEAR_CHASSIS,sub)&&tomeLineage({ed,race,sub},"gearforged",sub) ? TOME_GEAR_CHASSIS[sub] : null;
+}
 function tomeRequiredLineage(c){
   const entry=PC_RACES[edOf(c)]?.[c.race]?.catalogEntry;
   if(!entry?.book||entry.src!=="toh")return null;
@@ -421,14 +431,16 @@ const SPECIES_SIZES={
   }
 };
 function speciesSizeOptions(ed,race){return PC_RACES[ed]?.[race]?.sizes||SPECIES_SIZES[ed]?.[race]||[];}
-function baseSpeciesSize(ed,race,choice){
+function baseSpeciesSize(ed,race,choice,sub){
+  const chassis=tomeGearChassis(ed,race,sub);
+  if(chassis)return chassis.size;
   const allowed=speciesSizeOptions(ed,race);
   return allowed.includes(choice)?choice:allowed[0];
 }
 function characterSpeciesSize(c){
   const stature=armorerGiantStature(c);if(stature?.size)return stature.size;
   if(revisedEberronSpecies(c,"changeling")&&["Small","Medium"].includes(c.efotaShape))return c.efotaShape;
-  return speciesFormActive(c,"Large Form")?"Large":baseSpeciesSize(edOf(c),c.race,c.speciesSize);
+  return speciesFormActive(c,"Large Form")?"Large":baseSpeciesSize(edOf(c),c.race,c.speciesSize,c.sub);
 }
 function speciesSizeHTML(ed,race,selected,attribute){
   const sizes=speciesSizeOptions(ed,race);
@@ -521,7 +533,9 @@ function raceInfo(ed, race, sub) {
     if(ed==="2014")R.asi.wis=2;
     R.hpLv+=1;
   }
-  R.darkvision = Math.max(catalogSpeciesDarkvision(B.catalogEntry), ...R.traits.map(darkvisionRange));
+  const chassis=tomeGearChassis(ed,race,sub);
+  if(chassis)R.speed=chassis.speed;
+  R.darkvision = Math.max(chassis?.darkvision||0, catalogSpeciesDarkvision(B.catalogEntry), ...R.traits.map(darkvisionRange));
   if (S?.darkvisionTint) R.darkvisionTint = S.darkvisionTint;
   return R;
 }
