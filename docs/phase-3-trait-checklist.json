@@ -3460,14 +3460,16 @@
         {
           "name": "Changeling Instincts",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Forge of the Artificer, p. 42, Changeling Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies two skill choices and ownership/reload/level/removal."
         },
         {
           "name": "Shape-Shifter",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Forge of the Artificer, p. 42, Changeling Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46310945448 (ebbc453); revisedTransformAudit: Shape changes, Charisma check (not save) advantage, rest persistence, and restoration without score changes."
         }
@@ -3482,28 +3484,32 @@
         {
           "name": "Dual Mind",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Forge of the Artificer, p. 43, Kalashtar Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies WIS/CHA save advantage but no INT advantage."
         },
         {
           "name": "Mental Discipline",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Forge of the Artificer, p. 43, Kalashtar Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies psychic resistance flag across build and reload/level."
         },
         {
           "name": "Mind Link",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Forge of the Artificer, p. 43, Kalashtar Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies level-scaled displayed range; reply channel remains manual."
         },
         {
           "name": "Severed from Dreams",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Forge of the Artificer, p. 43, Kalashtar Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46310945448 (ebbc453); revisedTransformAudit: Skill selection after long rest, ownership, one choice per rest, short-rest persistence, and removal at next long rest; Dream targeting is not automated."
         }
@@ -3518,35 +3524,40 @@
         {
           "name": "Darkvision 60 ft",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Forge of the Artificer, p. 44, Khoravar Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Fey Ancestry",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Forge of the Artificer, p. 44, Khoravar Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; khoravarGiftAudit: advantage for charmed but not frightened saves."
         },
         {
           "name": "Fey Gift",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Forge of the Artificer, p. 44, Khoravar Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; khoravarGiftAudit: Friends default, long-rest-gated replacement, reload and short-rest rejection."
         },
         {
           "name": "Lethargy Resilience",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Forge of the Artificer, p. 44, Khoravar Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46310945448 (ebbc453); revisedTransformAudit: Random 1d4 long-rest cooldown, short-rest preservation, and restoration; player confirms failed save."
         },
         {
           "name": "Skill Versatility",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Forge of the Artificer, p. 44, Khoravar Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; khoravarSkillAudit: initial skill, long-rest replacement by tool, reload, preserved base proficiencies and lockout."
         }
@@ -3561,21 +3572,24 @@
         {
           "name": "Bestial Instincts",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Forge of the Artificer, p. 45, Shifter Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies choice and skill ownership/reload/level/removal."
         },
         {
           "name": "Darkvision 60 ft",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Forge of the Artificer, p. 45, Shifter Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46300812619 (482f2f4); supplementalSpeciesAudit: exact recorded darkvision range on build, reload/level and export; complete source review is separate."
         },
         {
           "name": "Shifting",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Forge of the Artificer, p. 45, Shifter Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46310945448 (ebbc453); revisedTransformAudit: Proficiency-based uses, base temporary HP, timed form, reload, expiry and rest recovery in the previous implementation; lineage extensions await CI."
         }
@@ -3591,7 +3605,8 @@
         {
           "name": "Beasthide",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Forge of the Artificer, p. 45, Shifter Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; revisedTransformAudit: additional temporary HP, +1 AC, reload, expiration and rest recovery; primary source comparison outstanding."
         }
@@ -3607,7 +3622,8 @@
         {
           "name": "Longtooth",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Forge of the Artificer, p. 45, Shifter Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; revisedTransformAudit: bite damage, attack modifier, temporary HP, reload/expiration and recharge; primary source comparison outstanding."
         }
@@ -3623,7 +3639,8 @@
         {
           "name": "Swiftstride",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Forge of the Artificer, p. 45, Shifter Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; revisedTransformAudit: speed increase, reload/expiration and recharge; movement reaction manual and primary source comparison outstanding."
         }
@@ -3639,7 +3656,8 @@
         {
           "name": "Wildhunt",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Forge of the Artificer, p. 45, Shifter Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46310945448 (ebbc453); revisedTransformAudit: Wisdom-check advantage while shifted; attacker distance restriction remains manual."
         }
@@ -3654,35 +3672,40 @@
         {
           "name": "Construct Resilience",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Forge of the Artificer, p. 46, Warforged Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies poison resistance and poisoned-save context."
         },
         {
           "name": "Integrated Protection",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Forge of the Artificer, p. 46, Warforged Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46315521363 (67e0e47); revisedDefenseAudit +1 AC; warforgedProtectionAudit forced/voluntary removal predicate and death; full gear enforcement remains manual."
         },
         {
           "name": "Sentry’s Rest",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Forge of the Artificer, p. 46, Warforged Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46315521363 (67e0e47); revisedTransformAudit six-hour rest and warforgedProtectionAudit cause-specific magical sleep protection, fight rejection."
         },
         {
           "name": "Specialized Design",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Forge of the Artificer, p. 46, Warforged Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46309289179 (f2df2ed); revisedDefenseAudit verifies skill ownership, reload/level, removal, and tool proficiency display."
         },
         {
           "name": "Tireless",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "primary_rule_checked",
+          "sourceLocation": "Eberron: Forge of the Artificer, p. 46, Warforged Traits",
           "runtimeReview": "partial_browser_coverage",
           "evidence": "GitHub Actions 46315521363 (67e0e47), 54/54 checks; warforgedProtectionAudit: specific exhaustion causes, other causes allowed, fight rejection and Ranger action isolation."
         }

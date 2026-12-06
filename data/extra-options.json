@@ -11678,7 +11678,7 @@
       {
         "l": 1,
         "n": "Shape-Shifter",
-        "d": "Change your appearance, voice, or size between Small and Medium as an action. This does not change your other statistics, clothes, or equipment. You have advantage on Charisma checks while transformed.",
+        "d": "Use an action to change your appearance and voice, adjusting your build or changing size between Small and Medium. You can look like another playable species, but cannot copy a person you have not seen or take a different basic arrangement of limbs. This does not change your other game statistics, clothing, or equipment. Gain advantage on Charisma checks in the adopted form and remain in it until you take an action to revert.",
         "fx": []
       }
     ]
@@ -11716,7 +11716,7 @@
       {
         "l": 1,
         "n": "Mind Link",
-        "d": "Communicate telepathically out to ten feet per character level. You can grant a creature you are contacting a temporary way to reply.",
+        "d": "Use telepathy within 10 feet per character level. While speaking with a creature through this trait, you can take a Magic action to let them telepathically reply for an hour, or until you end the link with another Magic action.",
         "fx": []
       },
       {
@@ -11755,13 +11755,13 @@
       {
         "l": 1,
         "n": "Fey Gift",
-        "d": "Learn Friends. After a long rest you can exchange it for a Cleric, Druid, or Wizard cantrip. Choose Intelligence, Wisdom, or Charisma to cast it.",
+        "d": "Know Friends. After a Long Rest, you can replace it with a cantrip from the Cleric, Druid or Wizard list. Choose Intelligence, Wisdom, or Charisma as the casting ability when you choose this species.",
         "fx": []
       },
       {
         "l": 1,
         "n": "Lethargy Resilience",
-        "d": "Turn a failed save against unconsciousness into a success. The trait refreshes after 1d4 long rests.",
+        "d": "If you fail a save to avoid or end the Unconscious condition, you can succeed instead. After using this trait, wait 1d4 Long Rests before using it again.",
         "fx": []
       },
       {
@@ -11800,7 +11800,7 @@
       {
         "l": 1,
         "n": "Shifting",
-        "d": "Shift as a bonus action for a minute, gaining temporary hit points equal to twice your proficiency bonus and the benefit of your selected form. Uses equal your proficiency bonus per long rest.",
+        "d": "Shift as a Bonus Action and gain your chosen form benefit and temporary HP equal to twice your proficiency bonus. Shift for one minute, or return to normal early as a Bonus Action. Use it a number of times equal to proficiency bonus per Long Rest. Choose the form at species selection.",
         "fx": []
       }
     ],
@@ -11808,22 +11808,22 @@
     "subs": [
       {
         "n": "Beasthide",
-        "d": "Gain extra temporary hit points and an Armor Class bonus while shifted.",
+        "d": "Gain another 1d6 temporary HP when you shift and +1 Armor Class for as long as you are shifted.",
         "fx": []
       },
       {
         "n": "Longtooth",
-        "d": "Bite as a bonus action while shifting and on later turns.",
+        "d": "Bite as an Unarmed Strike when you shift and as a Bonus Action on later turns while shifted. On a hit that deals damage, you may deal piercing damage equal to 1d6 plus your Strength modifier instead of the usual Unarmed Strike damage.",
         "fx": []
       },
       {
         "n": "Swiftstride",
-        "d": "Move faster and react to creatures ending their turns nearby.",
+        "d": "While shifted your Speed rises by 10 feet. If a creature ends its turn within 5 feet, you may spend your Reaction to move up to 10 feet without provoking Opportunity Attacks.",
         "fx": []
       },
       {
         "n": "Wildhunt",
-        "d": "Gain advantage on Wisdom checks and prevent nearby creatures from having advantage against you while able to act.",
+        "d": "While shifted gain advantage on Wisdom checks. No creature within 30 feet can have advantage on its attack roll against you unless you are Incapacitated.",
         "fx": []
       }
     ]

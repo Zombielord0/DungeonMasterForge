@@ -5450,6 +5450,34 @@ const { chromium } = require("playwright");
       assert.equal(await parent.getByRole("link").textContent(),"2014 Basic Rules: "+species);
       await lineage.getByRole("button",{name:"Close",exact:true}).click();
     }
+    for (const [name, num, words, rule] of [
+      ["Changeling",42,/pass from one Changeling to another/,/different basic arrangement of limbs/],
+      ["Kalashtar",43,/renegade quori spirit/,/reply for an hour/],
+      ["Khoravar",44,/between worlds such as Thelanis/,/1d4 Long Rests/],
+      ["Shifter",45,/does not turn them into an animal/,/return to normal early as a Bonus Action/],
+      ["Warforged",46,/cordlike muscles/,/Dehydration, malnutrition, and suffocation/]
+    ]) {
+      await page.evaluate(async name=>{
+        const {rows}=await compendiumMatches({ed:"2024",type:"Species",query:name});
+        const r=rows.find(x=>x.name===name&&x.source===dmBook("efota").name&&x.group!=="Book reference");
+        if (!r) throw new Error("Missing playable Eberron printing "+name);
+        r.open(null);
+      },name);
+      const origin=page.locator("#characterReference[open]");
+      assert.match(await origin.getByRole("tabpanel").textContent(),words);
+      assert.equal(await origin.getByRole("tabpanel").getByRole("link").textContent(),"Eberron: Forge of the Artificer, p. "+num+": "+name);
+      await origin.getByRole("tab",{name:"Progression",exact:true}).click();
+      assert.equal(await origin.locator(".progression-table tbody tr").count(),20);
+      assert.match(await origin.getByRole("tabpanel").textContent(),rule);
+      await origin.getByRole("button",{name:"Close",exact:true}).click();
+    }
+    const efotaOverviewGuards=await page.evaluate(()=>[
+      revisedEberronBookOverview("2014","",{catalogEntry:{ed:"2014",book:true,id:"reference-efota-warforged",name:"Warforged",src:"efota",page:46}}),
+      revisedEberronBookOverview("2024","",{catalogEntry:{ed:"2024",id:"reference-efota-warforged",name:"Warforged",src:"efota",page:46}}),
+      revisedEberronBookOverview("2024","",{catalogEntry:{ed:"2024",book:true,id:"reference-efota-warforged",name:"Warforged",src:"efota",page:45}}),
+      revisedEberronBookOverview("2024","",{catalogEntry:{ed:"2024",book:true,id:"reference-efota-warforged",name:"Warforged",src:"erlw",page:46}})
+    ]);
+    assert.deepEqual(efotaOverviewGuards,Array(4).fill(null));
     const voloAasimarGuards=await page.evaluate(()=>[
       playableSpeciesBookOverview("2024","Aasimar","",PC_RACES["2024"].Aasimar),
       playableSpeciesBookOverview("2014","Aasimar","",{src:"mpmm"}),

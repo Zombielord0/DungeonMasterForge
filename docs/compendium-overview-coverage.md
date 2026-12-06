@@ -97,3 +97,7 @@ Volo’s playable Aasimar group (p. 104) and its Protector, Scourge and Fallen l
 ## Original core lineage Overviews
 
 The legacy rules dialog now shows six distinct lineage Overviews when comparing Drow, High Elf, Wood Elf, Forest Gnome, Lightfoot Halfling and Stout Halfling. The exact Player’s Handbook and errata or legacy Basic Rules identify each printing. Tabs refresh to match the selected lineage or base species. These are comparison choices, not additional catalog rows, and no revised or supplemental printing inherits this text.
+
+## Revised Eberron species
+
+All five playable Forge of the Artificer species have exact-book Overviews: Changeling, Kalashtar, Khoravar, Shifter and Warforged. Exact book and app printing keys preserve the separate legacy and supplemental sources. The source audit marks 23 previously unreviewed traits and adds missing descriptive conditions, choices and durations where the rules text was abbreviated. Mechanics, spell handling and partial browser status are unchanged.

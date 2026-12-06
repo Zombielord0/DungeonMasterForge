@@ -1040,7 +1040,28 @@ const VOLO_AASIMAR_OVERVIEWS = {
   "Scourge Aasimar": [105, "Scourge aasimar carry a celestial power that is difficult to contain. Some wear masks as they concentrate on holding it in; the mask is a character choice, not part of the lineage’s appearance.", "Radiant Consumption surrounds the aasimar in intense light that streams from their eyes and mouth. The glow can harm creatures nearby as well as the aasimar."],
   "Fallen Aasimar": [105, "Volo’s fallen aasimar have a celestial heritage changed by contact with darkness or by a change in their life. Their Necrotic Shroud shows that change without prescribing how the character has to act.", "During Necrotic Shroud, the aasimar’s eyes darken and skeletal wings appear. The wings are ghostlike and cannot carry them in flight."],
 };
+const REVISED_EBERRON_BOOK_OVERVIEWS = {
+  Changeling: [42, "A Changeling in Forge of the Artificer can make a new face into more than a disguise. Some keep several personas with their own contacts and histories, and a persona can pass from one Changeling to another.", "Their usual undisguised form looks faded, with spare features. A chosen form may look very different, so the person a companion meets need not show those signs."],
+  Kalashtar: [43, "A Kalashtar has a bond to a renegade quori spirit from the plane of dreams. The connection can bring flashes of instinct and memories in sleep rather than a conversation with the spirit. Their psionic abilities and defenses reflect that link.", "The book describes a humanlike appearance with fairly symmetrical, angular features. Their eyes can glow while concentrating or feeling a strong emotion."],
+  Khoravar: [44, "The Khoravar descend from humans and elves but have developed a distinct identity in Khorvaire. Many take pride in connecting cultures, whether by translating, mediating disputes or studying links between worlds such as Thelanis and the Material Plane.", "This printing describes both Small and Medium Khoravar. It does not require a single look or a fixed set of visible signs of human and elven ancestry."],
+  Shifter: [45, "Shifters descend from people touched by lycanthropy. They can bring out the animal traits in their appearance for a short time, but the change does not turn them into an animal.", "They are often leaner and more flexible than humans of similar height. Large eyes, pointed ears, conspicuous canines and fur-like hair are possible features; the resemblance varies with ancestry."],
+  Warforged: [46, "The Warforged were built for the Last War but emerged as thinking, feeling people. This printing describes some asking an artificer to alter their bodies so that their choice of appearance reflects who they have become.", "The book describes a frame of metal, wood or stone with protective plates and cordlike muscles. A Warforged can customize features such as face, limbs and plating rather than keeping their original design."],
+};
+function revisedEberronBookOverview(ed, option, species) {
+  const entry = species?.catalogEntry;
+  if (ed !== "2024" || entry?.ed !== ed || entry.book !== true || entry.src !== "efota" || entry.pend ||
+      !Object.hasOwn(REVISED_EBERRON_BOOK_OVERVIEWS, entry.name) ||
+      entry.id !== "reference-efota-" + entry.name.toLowerCase() ||
+      (option && (!Object.hasOwn(species.subs || {}, option) || !(entry.subs || []).some(lineage => lineage.n === option)))) return null;
+  const [page, intro, detail] = REVISED_EBERRON_BOOK_OVERVIEWS[entry.name];
+  if (entry.page !== page) return null;
+  return { intro, detailTitle: "Appearance", detail,
+    source: "https://www.dndbeyond.com/sources/dnd/efota",
+    sourceLabel: "Eberron: Forge of the Artificer, p. " + page + ": " + entry.name };
+}
 function playableSpeciesBookOverview(ed, name, option, species) {
+  const eberron = revisedEberronBookOverview(ed, option, species);
+  if (eberron) return eberron;
   const genasi = multiverseGenasiBookOverview(ed, name, option, species);
   if (genasi) return genasi;
   const selected = option || "";
