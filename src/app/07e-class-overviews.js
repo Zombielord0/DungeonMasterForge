@@ -36,3 +36,169 @@ function classOverview(ed, name, classEntry) {
   const key = `${ed}|${printing?.src}|${printing?.id}`;
   return (printing?.book ? BOOK_CLASS_OVERVIEWS[key] : "") || printing?.desc || "";
 }
+
+function wizardBookOverview(ed) {
+  const revised = ed === "2024";
+  return {
+    intro: revised
+      ? "A Wizard studies how arcane magic works and turns that knowledge into spells. The schools of magic give these scholars a way to organize their research, from magic that changes a creature or object to spells that reveal hidden information or protect allies."
+      : "A wizard is a scholar of arcane magic who spends years practicing and experimenting. A spell may take only a few words, an exact gesture, or an unusual material to cast, but the wizard learns the theory behind it from study, teachers, and ancient writings.",
+    detailTitle: "Typical equipment",
+    detail: revised
+      ? "One starting equipment package includes a robe, a spellbook, and a quarterstaff used as an arcane focus. This is one choice, not a prescribed outfit."
+      : "The class starts with a spellbook. Its equipment choices include a quarterstaff or dagger, and a component pouch or an arcane focus. There is no required look.",
+    context: revised
+      ? "A Wizard might earn a living as a teacher, adviser, or soldier. Some leave settled work behind to look for lost magical discoveries in the ruins of older civilizations."
+      : "A wizard may teach in a library or university, sell divinations, or serve in an army. Old ruins and forgotten cities draw wizards looking for knowledge their own age has lost.",
+    source: revised ? "https://www.dndbeyond.com/sources/dnd/br-2024/character-classes#Wizard" : "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/classes#Wizard",
+    sourceLabel: revised ? "2024 Basic Rules: Wizard" : "2014 Basic Rules: Wizard"
+  };
+}
+
+/* Original summaries checked separately against the legacy and revised Basic Rules. */
+const CORE_CLASS_BOOK_DETAILS = {
+  Paladin: {
+    "2014": [
+      "A paladin is a warrior bound by a sacred oath. The legacy book treats the oath as a source of power: it can bind a warrior who swears it at a temple, in a sacred place, or in the middle of a personal crisis.",
+      "Legacy starting choices include martial weapons, a possible shield, and chain mail with a holy symbol. Their equipment reflects training, while the oath supplies the purpose behind it.",
+      "A paladin can wield divine magic to protect and heal as well as to strike enemies. The way the character understands and keeps their oath shapes what they do with that power."
+    ],
+    "2024": [
+      "A Paladin makes a binding promise to stand against destruction and corruption. The revised book puts the oath before any particular religious institution: a promise made in a place of grief can be as meaningful as one made at an altar.",
+      "One revised starting package includes chain mail, a shield, a longsword, javelins, and a holy symbol. A Paladin can instead buy different gear.",
+      "Paladins study weapons and armor, but protection and healing are part of what distinguishes them. They can hold the line for companions and use divine power when a purely martial response is not enough."
+    ]
+  },
+  Ranger: {
+    "2014": [
+      "A ranger patrols the boundary between settled places and the wild. The legacy class pairs weapon training with knowledge of terrain, tracking, and natural magic. A ranger often studies particular threats so they can find them before those threats find the people they protect.",
+      "Legacy starting choices include light or medium armor, close-combat weapons, and a longbow with arrows. These are practical choices for travel and fighting rather than a prescribed appearance.",
+      "A ranger may work alone or guide allies through unfamiliar ground. Knowledge of the landscape and the creatures that inhabit it is central to the legacy idea."
+    ],
+    "2024": [
+      "A Ranger is a wilderness specialist whose martial training works alongside nature magic. The revised class emphasizes following a trail, choosing where to meet a threat, and using both weapons and spells to stay effective away from settlements.",
+      "The revised character can use a druidic focus for Ranger spells. The book’s familiar equipment includes armor suited to travel and a longbow, while its equipment rules also permit personal choices.",
+      "Rangers may guide people through places they do not know or watch for dangers others would miss. The class describes the work they do, not the landscape or culture they must come from."
+    ]
+  },
+  Sorcerer: {
+    "2014": [
+      "A sorcerer’s magic comes from within rather than from years of arcane study. The legacy book offers inheritance, contact with an extraordinary creature, and exposure to strange magic as possible explanations. The character might not know which explanation is right.",
+      "Legacy equipment choices include an arcane focus or a component pouch, and a light crossbow or another simple weapon. These tools help cast or defend; they do not create the sorcerer’s gift.",
+      "A sorcerer can change how magic takes shape through Metamagic. That flexibility helps show what is distinctive about the character’s connection to magic."
+    ],
+    "2024": [
+      "A Sorcerer carries arcane power that can come from an ancestor, a remarkable event, or something unknown. The revised class presents that power as innate, something the character must learn to direct rather than a field of study they first choose to enter.",
+      "A Sorcerer can use an arcane focus, but an individual’s origin may or may not produce a visible sign. A class choice alone does not prescribe their physical appearance.",
+      "The revised class can draw on Innate Sorcery and shape spells through Metamagic. The character’s relationship with a gift they did not necessarily choose can matter as much as what the gift does."
+    ]
+  },
+  Warlock: {
+    "2014": [
+      "A warlock gains magical knowledge or power through a pact with a being outside ordinary mortal experience. A fey ruler, fiend, or being from beyond familiar reality can offer very different gifts and expect very different things in return.",
+      "Legacy starting equipment can include light armor, an arcane focus or component pouch, and simple weapons. The pact does not impose one outfit on warlocks.",
+      "A warlock can discover invocations and take a Pact Boon that affects how the class plays. The patron may be a mentor, a tempter, or a being whose interest in the warlock is still unclear."
+    ],
+    "2024": [
+      "A Warlock seeks hidden knowledge and power through a link to a supernatural patron. Their pact can come with a clear agreement or begin with an encounter they do not fully understand.",
+      "The revised Warlock can use an arcane focus for pact spells and is trained to wear light armor. The character’s patron, invocations, and chosen pact can suggest a look without imposing one.",
+      "Invocations help distinguish one Warlock from another. The arrangement with the patron can support a character’s goals, put those goals in conflict, or become a mystery the character wants to solve."
+    ]
+  },
+  Barbarian: {
+    "2014": [
+      "A barbarian fights by drawing on intense fury. That fury can be rooted in an animal spirit, a world full of danger, or anger at the wrongs done to the people they protect. It lends staying power in a fight as well as strength.",
+      "Legacy starting choices include a greataxe or another martial melee weapon, along with a ranged or secondary weapon choice. The class can fight without wearing armor, but the book does not prescribe a costume or the character’s home.",
+      "A barbarian might defend a community, survive on its margins, or answer a call to travel. The origin of the rage helps make those characters distinct."
+    ],
+    "2024": [
+      "A Barbarian channels primal energy through Rage. The revised book compares that power to the force of predators, storms, and seas. It can be expressed as a spirit, raw magic, or something personal to the character, rather than anger alone.",
+      "One revised starting package includes a greataxe, several handaxes, and an explorer’s pack. The Barbarian can instead take money and choose their own equipment.",
+      "The class suits a character whose primal power shapes what they do in hard situations. That connection can matter outside combat as well as when the Barbarian is trading blows."
+    ]
+  },
+  Bard: {
+    "2014": [
+      "A bard uses music and words to work magic and inspire others. The legacy lore ties that magic to the sounds of creation: a bard who learns to use those echoes can change what happens around them, not just entertain an audience.",
+      "The legacy equipment offers a lute or another instrument, leather armor, and a choice of weapons and supplies. That gives a bard a recognizable set of tools without limiting a character to one kind of performance.",
+      "Bards travel to collect histories, discover magical knowledge, and learn new ways to tell the stories they find."
+    ],
+    "2024": [
+      "A Bard works magic through performance and expression. In the revised book, a bard can draw magic out of song, speech, or a story, then use that gift to inspire companions or alter a situation through a spell.",
+      "An instrument can serve as the Bard’s spellcasting focus. The method of performing and the instrument a character chooses leave room for very different appearances.",
+      "Bards can gather knowledge from many traditions and bring it into their performance. The College of Lore is one example of a bard who makes learning central to their art."
+    ]
+  },
+  Druid: {
+    "2014": [
+      "A druid draws power from nature, sometimes through a nature deity and sometimes from nature itself. The legacy class combines nature magic with the ability to take animal forms, and often has a connection to an old circle or tradition.",
+      "A wooden shield or a simple weapon is one of the equipment choices. The class also receives leather armor and a druidic focus; the legacy text specifically distinguishes nonmetal armor and shields.",
+      "A druid may guard a holy place or oppose something that threatens the balance of the natural world. The circle and the environment the character protects can shape how they approach that job."
+    ],
+    "2024": [
+      "A Druid belongs to a tradition that draws magic from animals, plants, and the elements. The revised class can use that power to heal, transform, or bring elemental forces to bear. Some Druids connect this practice to a deity; others revere nature itself.",
+      "One revised equipment package includes leather armor, a shield, a sickle, a quarterstaff that serves as a focus, and an herbalism kit. These are options, not a prescribed look.",
+      "A Druid might watch over an unspoiled area or protect a sacred place. A larger threat to the balance between people and nature can draw that character into adventuring."
+    ]
+  },
+  Monk: {
+    "2014": [
+      "A monk trains body and mind to harness ki. The legacy class turns that practice into swift movement and precise strikes, drawing power from discipline rather than armor or a heavy weapon.",
+      "The legacy gear lets the monk choose a shortsword or a simple weapon and provides darts. Their martial-arts training also makes fighting unarmed a deliberate choice.",
+      "Different monasteries teach different traditions, from mastery of unarmed combat to stealth or control of the elements. The character’s training can tell you more about their style than their clothes do."
+    ],
+    "2024": [
+      "A Monk develops extraordinary ability through concentration and martial practice. The revised class uses Focus Points for techniques that make movement, defense, or unarmed attacks more effective.",
+      "One revised equipment package includes a spear, daggers, and the tool or instrument chosen for the Monk’s proficiency. None of that dictates a required set of robes or a uniform.",
+      "Some Monks pursue their craft in a community; others train or travel alone. Their discipline can show itself in how they move and act, even when their clothing looks ordinary."
+    ]
+  },
+  Fighter: {
+    "2014": [
+      "A fighter is a trained combatant who knows a wide range of weapons and armor. That broad training gives them a foundation, but their specialty is what sets them apart. An archer, a shield-bearing defender, and a swordsman who supplements their training with magic can all be fighters.",
+      "The legacy equipment choices include chain mail or lighter armor with a bow, with further choices for close-combat and ranged weapons. A shield is available with one of the weapon choices.",
+      "The book’s examples range from experienced soldiers and bodyguards to knights and arena combatants. The class describes professional skill, not a military rank or a single way of dressing."
+    ],
+    "2024": [
+      "A Fighter is an expert with weapons and armor who develops a style suited to the situations they expect to face. Weapon Mastery gives their choice of arms more weight: a Fighter can specialize without giving up training in other kinds of weapons.",
+      "The revised equipment offers a heavy set with chain mail and a greatsword, a lighter set with studded leather and a longbow, or money to buy different gear.",
+      "A Fighter may use that training in an army, as a champion, or while exploring places ordinary soldiers would avoid. Their equipment and approach can identify their style without dictating who they are."
+    ]
+  },
+  Cleric: {
+    "2014": [
+      "A cleric calls on divine power through devotion and service. A cleric can heal companions, support them in danger, or oppose enemies with magic and weapons. Their magic is a calling, rather than an arcane discipline learned through study.",
+      "The legacy equipment choices include a mace, armor, a shield, and a holy symbol. Some alternatives depend on the armor or weapon training the cleric has.",
+      "A priest may serve a temple without casting spells or adventuring. A cleric may leave the temple to protect worshipers, seek a relic, or carry out the work their deity asks of them."
+    ],
+    "2024": [
+      "A Cleric channels divine magic through a blessing from a deity, a pantheon, or another immortal power. Clerics draw on that connection to aid other people and confront threats, and their chosen domain gives the work a particular direction.",
+      "One revised starting package includes chain shirt armor, a shield, a mace, and a holy symbol. Starting equipment is a choice, not a required appearance for a particular faith.",
+      "The revised chapter distinguishes a Cleric’s adventuring role from ordinary temple service. A character can come from a religious community without being tied to a single kind of temple or tradition."
+    ]
+  },
+  Rogue: {
+    "2014": [
+      "A rogue relies on precise work, practiced skills, and a chance to catch someone off guard. Rogues may specialize in things such as slipping past guards, noticing trouble, handling traps, or talking their way past an obstacle. In a fight, they are at their best when they can exploit an opening.",
+      "The legacy gear includes leather armor, daggers, and thieves’ tools, with alternatives for other weapons and the kind of pack the rogue takes.",
+      "The book offers possibilities on both sides of the law, including burglars, investigators, and adventurers solving problems that force alone cannot."
+    ],
+    "2024": [
+      "A Rogue is a specialist who solves problems through training and timing. Expertise reflects skills they have honed, while an opening in combat lets them turn careful positioning into a precise attack.",
+      "The revised equipment option includes leather armor, light blades, a shortbow, and thieves’ tools. Those tools can serve a scout or investigator just as well as a thief.",
+      "The class leaves the character’s relationship to the law open. Stealth and quick thinking can serve a criminal, an officer, or someone working independently."
+    ]
+  }
+};
+
+function coreClassBookOverview(ed, name) {
+  if (name === "Wizard") return wizardBookOverview(ed);
+  const text = CORE_CLASS_BOOK_DETAILS[name]?.[ed];
+  if (!text) return null;
+  const section = ed === "2024" ? "br-2024/character-classes" : "basic-rules-2014/classes";
+  return {
+    intro: text[0], detailTitle: "Typical equipment", detail: text[1], context: text[2],
+    source: "https://www.dndbeyond.com/sources/dnd/" + section + "#" + name,
+    sourceLabel: ed + " Basic Rules: " + name
+  };
+}

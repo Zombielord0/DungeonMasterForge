@@ -123,19 +123,19 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
     const rank = !query ? 0 : normalizedName === query ? 2 : Number(normalizedName.startsWith(query));
     matches.push({ kind, name, source, group, open, ed, rank });
   };
-  const reference = (name, body, trigger) => characterReference(name, body, trigger);
+  const reference = (name, body, trigger, overview = null) => characterReference(name, bookOverviewTabs(overview, body, { first: true }), trigger);
   if (wants("Spell")) {
     spLoad();
-    for (const s of SP.data[ed].filter(spell => !spell.pend && !spell.ref)) /* reference spells are listed once, as book references */ add("Spell", s.n, s.src, s.hb, b => reference(s.n, spDetail(s, { edition: ed, actions: false }), b), [spellRulesIncomplete(s) ? "Reference only" : "", ...(s.aliases || [])].filter(Boolean).join(" · ")); /* incomplete spells say so in the list (issue #34, item 5) */
+    for (const s of SP.data[ed].filter(spell => !spell.pend && !spell.ref)) /* reference spells are listed once, as book references */ add("Spell", s.n, s.src, s.hb, b => reference(s.n, spDetail(s, { edition: ed, actions: false }), b, revisedCoreBookOverview(ed, "Spell", s.n, !s.src && !s.hb)), [spellRulesIncomplete(s) ? "Reference only" : "", ...(s.aliases || [])].filter(Boolean).join(" · ")); /* incomplete spells say so in the list (issue #34, item 5) */
   }
   if (wants("Item")) {
     itLoad();
     /* incomplete book items say so in the list, as monsters do (issue #34, item 5, 2026-12-02) */
-    for (const item of [...IT.data[ed], ...itCustomList()]) add("Item", item.n, item.src, item.kind === "custom", b => reference(item.n, itDetail(item, false), b), itemRulesIncomplete(item) ? "Reference only" : "");
+    for (const item of [...IT.data[ed], ...itCustomList()]) add("Item", item.n, item.src, item.kind === "custom", b => reference(item.n, itDetail(item, false), b, revisedCoreBookOverview(ed, "Item", item.n, !item.src && item.kind === "gear" && item.g === "Adventuring Gear")), itemRulesIncomplete(item) ? "Reference only" : "");
   }
   if (showMonsters) {
     bsLoad();
-    const monsterDetail = (m, button) => reference(m.n, bsSbHTML(m, ed) + bookLine(m), button);
+    const monsterDetail = (m, button) => reference(m.n, bsReadingHTML(m, ed), button);
     const pageGroup = page => page == null ? "" : "Page " + page;
     const loaded = new Set();
     for (const m of BS.data[ed]) {
@@ -165,14 +165,14 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
   if (wants("Class") || wants("Subclass")) {
     for (const name of campaignClassChoices(ed)) {
       const entry = classData(ed, name).hbx;
-      if (wants("Class")) add("Class", name, entry?.book ? entry.src : null, classData(ed, name).hb, b => openProgression(ed, "class", name, "", b, { campaign: true }));
+      if (wants("Class")) add("Class", name, entry?.book ? entry.src : null, classData(ed, name).hb, b => openProgression(ed, "class", name, "", b, { campaign: true, overviewFirst: true }));
       if (wants("Subclass")) for (const [sub, , hb, src] of campaignSubclassChoices(ed, name, { includeLegacyReferences: true })) {
         const printings = new Map();
         for (const entry of namedSubclassPrints(ed, name, sub)) {
           if (!entry.src || !sourceAllowed(rules, entry.src, false) || printings.has(entry.src)) continue;
           printings.set(entry.src, entry.id);
         }
-        const open = (button, printing) => openProgression(ed, "subclass", name, sub, button, { campaign: true, printing });
+        const open = (button, printing) => openProgression(ed, "subclass", name, sub, button, { campaign: true, printing, overviewFirst: true });
         add("Subclass", sub, src, hb, b => open(b, printings.get(src)), name);
         // The character chooser deduplicates by name. Reference search must keep distinct source editions visible.
         for (const [otherSrc, printing] of printings) if (otherSrc !== src) {
@@ -183,7 +183,7 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
   }
   if (wants("Species")) for (const key of campaignRaceChoices(ed)) {
     const species = PC_RACES[ed][key], name = species.catalogEntry?.name || species.name || key;
-    add("Species", name, species.src, species.hb, b => openProgression(ed, "species", key, "", b, { campaign: true }));
+    add("Species", name, species.src, species.hb, b => openProgression(ed, "species", key, "", b, { campaign: true, overviewFirst: true }));
     for (const lineage of campaignLineageChoices(ed, key)) {
       const entry = species.subs[lineage];
       if (!entry.src) continue;
@@ -196,7 +196,7 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
     add("Background", name, HB_BG[name]?.src, HB_BG[name], b => openBackgroundReference(ed, name, b));
   }
   if (wants("Feat")) for (const feat of featList(ed)) {
-    add("Feat", feat[0], feat[6], feat[5], b => reference(feat[0], `<p>${esc(featReqText(feat))}</p>${spFormat(feat[3])}${bookLine({ src: feat[6] })}`, b));
+    add("Feat", feat[0], feat[6], feat[5], b => reference(feat[0], `<p>${esc(featReqText(feat))}</p>${spFormat(feat[3])}${bookLine({ src: feat[6] })}`, b, revisedCoreBookOverview(ed, "Feat", feat[0], !feat[5] && !feat[6] && feat[4] === "o")));
   }
   /* 12.15: the Gestalt rules (07dd), with the 2024 rules */
   if (wants("Other rules") && ed === "2024") for (const g of gbCompendiumEntries()) add("Other rules", g.name, null, false, b => reference(g.name, g.html, b), "Gestalt rules", "Gestalt Campaign Rules");
@@ -208,7 +208,7 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
         if (label !== entry.name && playable.has(JSON.stringify(["Species", label.toLowerCase(), entry.src]))) continue;
       }
       add(entry.kind, entry.name, entry.src, false,
-        button => reference(entry.name, compendiumBookDetail(entry), button), entry.srdGlossary ? "Rules glossary" : "Book reference");
+        button => reference(entry.name, compendiumBookDetail(entry), button, revisedCoreBookOverview(ed, entry.kind, entry.name, entry.srdGlossary?.id === "srd52:rule:b33dd0953555a39a8437")), entry.srdGlossary ? "Rules glossary" : "Book reference");
     }
   }
   matches.sort((a, b) => b.rank - a.rank || a.name.localeCompare(b.name));

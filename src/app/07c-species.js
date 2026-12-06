@@ -862,3 +862,47 @@ function featLi(f, tag, c, edit, feature, move = "", key = "") {
   const row = key ? ` data-orow="features" data-okey="${esc(key)}"` : "";
   return full ? `<li class="ft-li"${row}>${move}<details><summary title="Show the full description">${head}</summary><div class="ft-full">${esc(full)}</div></details></li>` : `<li${row}>${move}<div class="ft-body">${head}</div></li>`;
 }
+
+function dwarfBookOverview(ed) {
+  const revised = ed === "2024";
+  return {
+    intro: revised
+      ? "The revised lore traces dwarves to a forge deity who shaped them from the earth and gave them a connection to stone and metal. Early dwarf communities carved their homes into mountains and below ground, and stories of their struggles with giants and creatures of the Underdark became part of their legends."
+      : "The legacy rules introduce dwarves as long-lived, hardy people associated with mountains, underground halls, and the skilled working of stone and metal. The traditions of a clan and the stories passed down across generations can give a dwarf adventurer a strong connection to home.",
+    detailTitle: "Appearance",
+    detail: revised
+      ? "The chapter describes dwarves as compact and often bearded. The species entry gives them a typical height of about four to five feet."
+      : "Dwarves are typically four to five feet tall and have a stocky build. The book describes hair and skin tones that vary, and notes the particular care many dwarves give to their beards.",
+    source: revised ? "https://www.dndbeyond.com/sources/dnd/br-2024/character-origins#Dwarf" : "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/races#Dwarf",
+    sourceLabel: revised ? "2024 Basic Rules: Dwarf" : "2014 Basic Rules: Dwarf"
+  };
+}
+
+const REVISED_CORE_SPECIES_OVERVIEWS = {
+  Dragonborn: [
+    "The revised book offers more than one account of how dragonborn first came from dragon eggs. The stories disagree about the role of dragon gods, but in each case the dragonborn’s appearance preserves a visible connection to dragon ancestry.",
+    "Dragonborn stand on two legs and resemble wingless dragons. The book describes scales, a sturdy build, bright eyes and horns; coloration and other features reflect their draconic ancestry. The entry gives a typical height of about five to seven feet."
+  ],
+  Elf: [
+    "In the revised creation story, Corellon’s first elves could change forms. After losing that ability, elves withdrew to the Feywild and eventually traveled to other planes. Environments that they inhabit across generations shape the magic associated with lineages such as drow, high elves and wood elves.",
+    "The book describes pointed ears and no facial or body hair. Elves have long lives and rest through a conscious trance rather than sleep. The appearance and magic of a lineage need not indicate that an individual elf lives in the environment associated with that lineage."
+  ],
+  Halfling: [
+    "The revised lore connects halflings with gods associated with home and community, and takes their famous luck seriously. It also describes curious travelers and many kinds of halfling communities, so the species is not limited to village life.",
+    "The book’s species entry gives a typical height of about two to three feet. Their compact size helps them move through crowds and tight spaces. It does not require a particular outfit or assign a single appearance to every community."
+  ]
+};
+function coreSpeciesBookOverview(ed, name, selected, species) {
+  if (!species || species.hb || species.src) return null;
+  const variant = selected || "";
+  if (name === "Dwarf" && ["", "Hill Dwarf", "Mountain Dwarf"].includes(variant)) return dwarfBookOverview(ed);
+  if (ed !== "2024" || !Object.hasOwn(REVISED_CORE_SPECIES_OVERVIEWS, name)) return null;
+  const lineages = { Dragonborn: ["Black", "Blue", "Brass", "Bronze", "Copper", "Gold", "Green", "Red", "Silver", "White"], Elf: ["Drow", "High Elf", "Wood Elf"], Halfling: [] };
+  if (variant && (!lineages[name].includes(variant) || species.subs?.[variant]?.src)) return null;
+  const [intro, detail] = REVISED_CORE_SPECIES_OVERVIEWS[name];
+  return {
+    intro, detailTitle: "Appearance", detail,
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/character-origins#" + name,
+    sourceLabel: "2024 Basic Rules: " + name
+  };
+}

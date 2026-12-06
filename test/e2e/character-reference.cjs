@@ -591,6 +591,8 @@ const { chromium } = require("playwright");
     await page.getByLabel("Search classes").fill("druid");
     assert.equal(await page.locator("[data-cbcls]:visible").count(), 1);
     await page.locator('[data-cbcls="Druid"]').click();
+    assert.equal(await dialog.getByRole("tab", { name: "Overview", exact: true }).getAttribute("aria-selected"), "true");
+    await dialog.getByRole("tab", { name: "Progression", exact: true }).click();
     await dialog.locator("select").selectOption("Circle of Bees");
     assert.match(await rows.nth(1).textContent(), /Bee Bond/);
     await next.click();
@@ -5102,6 +5104,152 @@ const { chromium } = require("playwright");
       assert.deepEqual(a.shielded,[0,false,1,1]);
     }
     console.log("PASS: both Artificer editions reject capstone recovery from massive damage without sacrificing items");
+    // Core Relentless Endurance: adjudicate recorded damage, not manual edits to HP.
+    const coreOrcLethalAudit=await page.evaluate(()=>{
+      return [["2014","Half-Orc"],["2024","Orc"]].map(([ed,race])=>{
+        const make=(species=race)=>{
+          const c=pcEnsure(generateCharacter({seed:"CORE-ORC-RECORDED-DAMAGE",ed,cls:"Fighter",subclass:"none",level:1,race:species,bg:"Soldier"}));
+          c.id=uid("pc");c.hp=20;c.hpCur=4;c.hpTemp=0;c.conds={};c.used={};
+          PCS.roster.push(c);
+          return c;
+        };
+        const hit=(c,n)=>actApply("pc:"+c.id,n,"damage");
+        const choices=c=>actChoices(c,ACT["Relentless Endurance"]).length;
+        const resolve=c=>actRun(c,"Relentless Endurance","confirm");
+        const state=c=>[c.hpCur,!!c.death?.dead,c.used.relent||0];
+        const fatal=make(),message=hit(fatal,24),fatalChoices=choices(fatal);
+        resolve(fatal);
+        const less=make();hit(less,23);const lessChoices=choices(less);resolve(less);
+        const shielded=make();shielded.hpTemp=1;hit(shielded,24);
+        const alreadyDown=make();hit(alreadyDown,4);hit(alreadyDown,20);
+        const human=make("Human");hit(human,23);resolve(human);
+        return {ed,message,fatal:state(fatal),fatalChoices,less:state(less),lessChoices,shielded:state(shielded),
+          shieldedChoices:choices(shielded),alreadyDown:state(alreadyDown),unrelated:state(human)};
+      });
+    });
+    for(const a of coreOrcLethalAudit){
+      assert.match(a.message,/massive damage/);
+      assert.deepEqual([a.fatal,a.fatalChoices],[[0,true,0],0]);
+      assert.deepEqual([a.less,a.lessChoices],[[1,false,1],1]);
+      assert.deepEqual([a.shielded,a.shieldedChoices],[[0,false,0],1]);
+      assert.deepEqual(a.alreadyDown,[0,true,0]);
+      assert.deepEqual(a.unrelated,[0,false,0]);
+    }
+    console.log("PASS: core Orc and Half-Orc Relentless Endurance excludes recorded fatal damage");
+    // Book overview starter entries: ensure lore never replaces the exact rules or applies to a different printing.
+    const bookDialogs=["Wizard","Dwarf","Cat"];
+    for(const ed of ["2014","2024"]){
+      for(const [i,name] of bookDialogs.entries()){
+        const didOpen=await page.evaluate(async ({ed,name,i})=>{
+          const type=["Class","Species","Monster"][i];
+          const {rows}=await compendiumMatches({ed,type,query:name});
+          const row=rows.find(x=>x.name===name);
+          if(!row)return false;
+          await row.open(null);
+          return !!document.querySelector("#characterReference[open]");
+        },{ed,name,i});
+        assert.ok(didOpen, name+" Compendium reference opens");
+        const dialog=page.locator("#characterReference[open]");
+        const about=dialog.getByRole("tab",{name:"Overview",exact:true});
+        const rules=dialog.getByRole("tab",{name:i===2?"Stat block":"Progression",exact:true});
+        assert.equal(await about.getAttribute("aria-selected"),"true");
+        const content=await dialog.getByRole("tabpanel").textContent();
+        assert.match(content,i===0?/spellbook/i:i===1?/four to five feet/i:/does not specify a breed, coat color/);
+        const label=await dialog.getByRole("tabpanel").getByRole("link").textContent();
+        assert.match(label,i===2?(ed==="2024"?/Revised Cat/:/2014 Basic Rules: Cat/):new RegExp(ed+" Basic Rules: "+name));
+        if(i===2) assert.match(content,ed==="2024"?/see in darkness/:/sense of smell/);
+        await about.focus();
+        await page.keyboard.press("ArrowRight");
+        assert.equal(await rules.getAttribute("aria-selected"),"true");
+        assert.equal(await rules.evaluate(el=>el===document.activeElement),true);
+        if(i===2) assert.match(await dialog.getByRole("tabpanel").textContent(),ed==="2024"?/Jumper/:/Keen Smell/);
+        else assert.equal(await dialog.locator(".progression-table tbody tr").count(),20);
+        await page.keyboard.press("Home");
+        assert.equal(await about.getAttribute("aria-selected"),"true");
+        await dialog.getByRole("button",{name:"Close",exact:true}).click();
+      }
+    }
+    const bookTabsScope=await page.evaluate(()=>{
+      bsLoad();
+      const cat=BS.data["2024"].find(x=>x.n==="Cat"&&!x.src);
+      openProgression("2024","class","Wizard","Evoker",null);
+      const dialog=document.querySelector("#characterReference");
+      const actionButtonDefault=dialog.querySelector('[aria-selected="true"]').textContent;
+      const comparison=dialog.querySelector("[data-progression-compare]").value;
+      dialog.close();
+      return [actionButtonDefault,comparison,bsReadingHTML({...cat,id:"custom-0"},"2024").includes("data-book-overview")];
+    });
+    assert.deepEqual(bookTabsScope,["Progression","Evoker",false]);
+    const oldOverviewViewport=page.viewportSize();
+    try{
+      await page.setViewportSize({width:390,height:844});
+      await page.evaluate(()=>{ CB.ed="2024"; CB.gestalt=false; cbStart(); });
+      await page.locator('[data-cbrace="Dwarf"]').click();
+      const guide=page.locator("#characterReference[open]");
+      assert.equal(await guide.getByRole("tab",{name:"Overview",exact:true}).getAttribute("aria-selected"),"true");
+      await guide.locator("[data-reference-next]").click();
+      await page.locator('[data-cbcls="Wizard"]').click();
+      assert.equal(await guide.getByRole("tab",{name:"Overview",exact:true}).getAttribute("aria-selected"),"true");
+      assert.equal(await guide.evaluate(el=>el.getBoundingClientRect().width<=document.documentElement.clientWidth),true);
+      await guide.getByRole("tab",{name:"Progression",exact:true}).click();
+      assert.equal(await guide.locator(".progression-table tbody tr").count(),20);
+      await guide.locator("[data-reference-next]").click();
+      assert.match(await page.locator("#pcOut [aria-current=step]").textContent(),/Background/);
+      await page.locator("[data-cbquit]").click();
+    }finally{ if(oldOverviewViewport)await page.setViewportSize(oldOverviewViewport); }
+    for(const ed of ["2014","2024"]){
+      for(const [name,phrasing] of [["Fighter",ed==="2024"?/Weapon Mastery/:/shield-bearing defender/],["Cleric",ed==="2024"?/another immortal power/:/divine power through devotion/],["Rogue",ed==="2024"?/a shortbow/:/thieves’ tools/],["Barbarian",ed==="2024"?/primal energy/:/intense fury/],["Bard",ed==="2024"?/through performance/:/sounds of creation/],["Druid",ed==="2024"?/herbalism kit/:/nonmetal/],["Monk",ed==="2024"?/Focus Points/:/harness ki/],["Paladin",ed==="2024"?/binding promise/:/sacred oath/],["Ranger",ed==="2024"?/wilderness specialist/:/boundary between settled places and the wild/],["Sorcerer",ed==="2024"?/Innate Sorcery/:/magic comes from within/],["Warlock",ed==="2024"?/supernatural patron/:/Pact Boon/]]){
+        await page.evaluate(({ed,name})=>openProgression(ed,"class",name,"",null,{overviewFirst:true}),{ed,name});
+        const dialog=page.locator("#characterReference[open]");
+        assert.equal(await dialog.getByRole("tab",{name:"Overview",exact:true}).getAttribute("aria-selected"),"true");
+        assert.match(await dialog.getByRole("tabpanel").textContent(),phrasing);
+        assert.equal(await dialog.getByRole("tabpanel").getByRole("link").textContent(),ed+" Basic Rules: "+name);
+        await dialog.getByRole("tab",{name:"Progression",exact:true}).click();
+        assert.equal(await dialog.locator(".progression-table tbody tr").count(),20);
+        await dialog.getByRole("button",{name:"Close",exact:true}).click();
+      }
+    }
+    for(const [name,words,variant] of [["Dragonborn",/wingless dragons/,"Red"],["Elf",/pointed ears/,"Wood Elf"],["Halfling",/two to three feet/,""]]){
+      await page.evaluate(({name,variant})=>openProgression("2024","species",name,variant,null,{overviewFirst:true}),{name,variant});
+      const dialog=page.locator("#characterReference[open]");
+      assert.equal(await dialog.getByRole("tab",{name:"Overview",exact:true}).getAttribute("aria-selected"),"true");
+      assert.match(await dialog.getByRole("tabpanel").textContent(),words);
+      assert.equal(await dialog.getByRole("tabpanel").getByRole("link").textContent(),"2024 Basic Rules: "+name);
+      await dialog.getByRole("tab",{name:"Progression",exact:true}).click();
+      assert.equal(await dialog.locator(".progression-table tbody tr").count(),20);
+      await dialog.getByRole("button",{name:"Close",exact:true}).click();
+    }
+    await page.evaluate(()=>openProgression("2014","species","Elf","Wood Elf",null,{overviewFirst:true}));
+    assert.equal(await page.locator("#characterReference[open]").getByRole("tab",{name:"Overview",exact:true}).count(),0);
+    await page.locator("#characterReference[open]").getByRole("button",{name:"Close",exact:true}).click();
+    const remainingOverviewPilot=[
+      ["Subclass","Life Domain","Cleric",/restores and protects life/],
+      ["Background","Acolyte",null,/prayer book/i],
+      ["Feat","Alert",null,/exchange their Initiative/],
+      ["Spell","Magic Missile",null,/particular color/],
+      ["Item","Potion of Healing",null,/liquid inside the vial as red/],
+      ["Other rules","Advantage","Rules glossary",/higher result/],
+    ];
+    for(const [type,name,group,expected] of remainingOverviewPilot){
+      const results=await page.evaluate(async ({type,name,group})=>{
+        const {rows}=await compendiumMatches({ed:"2024",type,query:name});
+        const entries=rows.filter(r=>r.name===name&&(!group||r.group===group));
+        const details=[];
+        for(const r of entries){
+          await r.open(null);
+          const dialog=document.querySelector("#characterReference[open]");
+          const tabs=[...dialog.querySelectorAll('[role="tab"]')].map(b=>b.textContent);
+          const current=dialog.querySelector('[role="tabpanel"]:not([hidden])');
+          details.push({group:r.group,source:r.source,tabs,lore:current?.textContent.trim()||"",progression:!!dialog.querySelector('.progression-table')});
+          dialog.close();
+        }
+        return details;
+      },{type,name,group});
+      assert.equal(results.filter(row=>row.tabs.includes("Overview")&&expected.test(row.lore)).length,1,JSON.stringify({type,name,results}));
+      assert.ok(results.some(row=>row.tabs.includes(type==="Subclass"?"Progression":"Rules")), name+" rules remain available");
+      if(type==="Item") assert.ok(results.some(row=>!/SRD/.test(row.source)&&!row.tabs.includes("Overview")), "same-name DMG item does not inherit the equipment text");
+    }
+    console.log("PASS: edition-matched book Overview tabs retain Wizard and Dwarf progression and Cat stat blocks");
     const warcraftSubclassAudit=await page.evaluate(()=>{
       const make=(cls,name,level)=>{
         const c=pcEnsure(generateCharacter({seed:"AZEROTH-SUBCLASS",ed:"2024",cls,subclass:name,level,race:"Human",bg:"Sage"}));

@@ -948,7 +948,7 @@
           "sourceReview": "official_rule_checked",
           "runtimeReview": "partial_browser_coverage",
           "sourceLocation": "D&D Beyond Basic Rules (2014), Half-Orc Traits",
-          "evidence": "GitHub Actions 46299413691 (81bca3b); coreCloseoutAudit verifies 1 HP recovery, unconscious removal, long-only recovery and outright death exclusion."
+          "evidence": "GitHub Actions 46299413691 (81bca3b) verifies recovery and rest. Local coreOrcLethalAudit also exercises damage actually recorded at and below the fatal threshold, including temporary HP and damage at 0 HP."
         },
         {
           "name": "Savage Attacks",
@@ -2406,9 +2406,10 @@
         {
           "name": "Relentless Endurance",
           "level": 1,
-          "sourceReview": "catalog_inventory",
+          "sourceReview": "official_rule_checked",
           "runtimeReview": "partial_browser_coverage",
-          "evidence": "existing 0 HP gate and recovery to 1 HP"
+          "sourceLocation": "D&D Beyond Basic Rules (2024), Character Origins: Orc",
+          "evidence": "Local coreOrcLethalAudit exercises recorded damage at and below the fatal threshold, temporary HP, damage at 0 HP and valid recovery to 1 HP. Manual HP edits and Gestalt are outside this check."
         },
         {
           "name": "Species size",

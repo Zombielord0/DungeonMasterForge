@@ -307,11 +307,92 @@ function characterReference(title, html, trigger, onNext) {
   return dialog;
 }
 
+/* Source check before this lookup: these overviews belong only to the revised core printing. */
+const REVISED_CORE_BOOK_OVERVIEWS = {
+  "Subclass|Life Domain": {
+    intro: "A Life Domain cleric serves the power that sustains living beings. The 2024 book treats that power as something clerics of many different faiths can serve, rather than limiting the domain to a single deity or type of worship.",
+    detailTitle: "What distinguishes it",
+    detail: "Its divine magic restores and protects life. Helping injured allies and preserving a group in danger are central to this subclass, not details of the cleric's clothing or appearance.",
+    source: "https://www.dndbeyond.com/subclasses/2190892-life-domain", sourceLabel: "2024 Cleric: Life Domain"
+  },
+  "Background|Acolyte": {
+    intro: "An acolyte spent part of their life serving in a temple. That temple could stand in a town or in a secluded sacred grove. The revised entry describes service that brings the acolyte into contact with the people who worship there and with the traditions kept by its religious leaders.",
+    detailTitle: "Typical equipment",
+    detail: "The background’s equipment option includes a holy symbol, a prayer book, writing supplies, and a robe. The option describes what an acolyte might carry, not a uniform required by every faith.",
+    source: "https://www.dndbeyond.com/backgrounds/406475-acolyte", sourceLabel: "2024 Background: Acolyte"
+  },
+  "Feat|Alert": {
+    intro: "Alert is a revised Origin feat for characters quick to react when combat starts. It represents readiness to act as the encounter begins, without specifying who trained the character or how they look.",
+    detailTitle: "How it shows up",
+    detail: "The revised feat improves Initiative with proficiency and may let the character exchange their Initiative with a willing ally. The rules tab gives the timing and the restrictions on that exchange.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/feats#Alert", sourceLabel: "2024 Basic Rules: Alert"
+  },
+  "Spell|Magic Missile": {
+    intro: "Magic Missile is an evocation that sends darts of magical force at creatures the caster can see. The caster can send the darts at one target or divide them among several, and the darts hit together.",
+    detailTitle: "Appearance",
+    detail: "The revised description says the darts glow. It does not give that glow a particular color.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions#MagicMissile", sourceLabel: "2024 Basic Rules: Magic Missile"
+  },
+  "Item|Potion of Healing": {
+    intro: "A Potion of Healing is a magical restorative. The common vial described in the revised equipment entry can be drunk by the person carrying it or administered to another creature.",
+    detailTitle: "Appearance",
+    detail: "The equipment entry describes the liquid inside the vial as red. The rules tab keeps the use and healing amount separate from this description.",
+    source: "https://www.dndbeyond.com/magic-items/8960641-potion-of-healing", sourceLabel: "2024 Equipment: Potion of Healing"
+  },
+  "Other rules|Advantage": {
+    intro: "Advantage represents circumstances that improve a D20 Test. Instead of making an additional test or adding a fixed bonus, the player rolls two dice for the same test and uses the higher result.",
+    detailTitle: "When different effects apply",
+    detail: "Several sources of Advantage do not add extra dice. If both Advantage and Disadvantage apply to the same roll, neither applies.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/rules-glossary#Advantage", sourceLabel: "2024 Basic Rules glossary: Advantage"
+  }
+};
+function revisedCoreBookOverview(ed, kind, name, verifiedCore) {
+  const key = kind + "|" + name;
+  return ed === "2024" && verifiedCore && Object.hasOwn(REVISED_CORE_BOOK_OVERVIEWS, key) ? REVISED_CORE_BOOK_OVERVIEWS[key] : null;
+}
+
+/* Optional book-based lore is separate from the existing rules panel. Records without it keep their current layout. */
+function bookOverviewTabs(overview, rulesHTML, { first = false, rulesLabel = "Rules" } = {}) {
+  if (!overview) return rulesHTML;
+  const key = uid("book-overview"), overviewID = key + "-about", rulesID = key + "-rules";
+  const tab = (id, label, selected) => `<button class="btn sm" type="button" id="${id}-tab" role="tab" aria-controls="${id}" aria-selected="${selected}" tabindex="${selected ? 0 : -1}">${esc(label)}</button>`;
+  return `<div data-book-overview>
+    <div class="actions" role="tablist" aria-label="Reference sections">${tab(overviewID, "Overview", first)}${tab(rulesID, rulesLabel, !first)}</div>
+    <section role="tabpanel" id="${overviewID}" aria-labelledby="${overviewID}-tab" tabindex="0"${first ? "" : " hidden"}>
+      <p>${esc(overview.intro)}</p>
+      <h3>${esc(overview.detailTitle)}</h3><p>${esc(overview.detail)}</p>
+      ${overview.context ? `<p>${esc(overview.context)}</p>` : ""}
+      <p class="hint">Summary of <a href="${esc(overview.source)}" target="_blank" rel="noopener">${esc(overview.sourceLabel)}</a>.</p>
+    </section>
+    <section role="tabpanel" id="${rulesID}" aria-labelledby="${rulesID}-tab"${first ? " hidden" : ""}>${rulesHTML}</section>
+  </div>`;
+}
+function selectBookOverviewTab(button) {
+  const tabs = $$('[role="tab"]', button.parentElement);
+  tabs.forEach(tab => {
+    const selected = tab === button;
+    tab.setAttribute("aria-selected", String(selected)); tab.tabIndex = selected ? 0 : -1;
+    document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected;
+  });
+}
+document.addEventListener("click", e => {
+  const tab = e.target.closest('[data-book-overview] [role="tab"]');
+  if (tab) selectBookOverviewTab(tab);
+});
+document.addEventListener("keydown", e => {
+  const tab = e.target.closest('[data-book-overview] [role="tab"]');
+  if (!tab || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+  e.preventDefault();
+  const tabs = $$('[role="tab"]:not([hidden])', tab.parentElement), i = tabs.indexOf(tab);
+  const next = tabs[e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : (i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
+  selectBookOverviewTab(next); next.focus();
+});
+
 function progressionButton(ed, kind, name, option = "", label = "Level 1–20 preview") {
   return `<button type="button" class="btn sm" data-progression="${kind}" data-progression-ed="${esc(ed)}" data-progression-name="${esc(name)}" data-progression-option="${esc(option)}" aria-label="${esc(label + (name ? " for " + (kind === "subclass" ? option : name) : ""))}">${esc(label)}</button>`;
 }
 
-function openProgression(ed, kind, name, option, trigger, { setLineage, requireLineage, campaign = false, onNext, printing } = {}) {
+function openProgression(ed, kind, name, option, trigger, { setLineage, requireLineage, campaign = false, onNext, printing, overviewFirst = false } = {}) {
   if (kind === "class" && !classList(ed).includes(name) || kind === "species" && !Object.hasOwn(PC_RACES[ed], name)) {
     toast("Choose a class or species first");
     return;
@@ -335,7 +416,13 @@ function openProgression(ed, kind, name, option, trigger, { setLineage, requireL
   }).join("");
   const title = (kind === "subclass" ? option : species ? speciesName(ed,name) : name) + " progression";
   const speciesDescription=species?.catalogEntry?.desc||RACE_DESC[name];
-  const dialog = characterReference(title, `
+  const speciesOverview = selected => coreSpeciesBookOverview(ed, name, selected, species);
+  const bookOverview = builtIn ? coreClassBookOverview(ed, name)
+    : kind === "species" ? speciesOverview(option)
+    : kind === "subclass" && name === "Cleric" ? revisedCoreBookOverview(ed, "Subclass", option,
+      !!subclass && !subclass[2] && ["", "phb-2024"].includes(exactSubclass?.src || subclass[3] || "")
+      && (!printing || !!exactSubclass)) : null;
+  const rulesHTML = `
     <p class="hint">${esc(ed)} rules · Levels 1–20${kind === "species" ? " by character level" : " by class level"}</p>
     ${overview ? `<p>${esc(overview)}</p>` : ""}
     ${species && speciesDescription ? `<p>${esc(speciesDescription)}</p>` : ""}
@@ -345,8 +432,14 @@ function openProgression(ed, kind, name, option, trigger, { setLineage, requireL
     ${options ? `<label class="field">${kind === "class" ? "Compare a subclass" : esc(lineageLabel)}<select data-progression-compare>${requireLineage ? "" : `<option value="">${kind === "class" ? "Class only" : setLineage ? "Random" : "Base species"}</option>`}${options}</select></label>` : ""}
     <p class="hint" data-progression-description hidden></p>
     <div data-progression-rows></div>
-    ${builtIn ? `<p class="hint">Class progression adapted from the System Reference Document ${source} by Wizards of the Coast LLC, available at <a href="https://www.dndbeyond.com/srd">dndbeyond.com/srd</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/legalcode">CC BY 4.0</a>. The table is a planning reference.</p>` : ""}`, trigger, onNext);
+    ${builtIn ? `<p class="hint">Class progression adapted from the System Reference Document ${source} by Wizards of the Coast LLC, available at <a href="https://www.dndbeyond.com/srd">dndbeyond.com/srd</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/legalcode">CC BY 4.0</a>. The table is a planning reference.</p>` : ""}`;
+  const dialog = characterReference(title, bookOverviewTabs(bookOverview, rulesHTML, { first: overviewFirst, rulesLabel: "Progression" }), trigger, onNext);
   const render = selected => {
+    if (bookOverview && species) {
+      const about = $('[data-book-overview] [role="tab"]', dialog);
+      about.hidden = !speciesOverview(selected);
+      if (about.hidden && about.getAttribute("aria-selected") === "true") selectBookOverviewTab(about.nextElementSibling);
+    }
     const rows = progressionRows(ed, kind, name, kind === "class" ? "" : selected, exactSubclass?.id);
     if (kind === "class" && selected) {
       progressionRows(ed, "subclass", name, selected).forEach((features, i) => {
@@ -385,14 +478,16 @@ function openBackgroundReference(ed, name, trigger, { gold, setGold, onNext } = 
   const homebrew = HB_BG[name];
   const source = homebrew ? homebrew.src ? dmBook(homebrew.src).name : "Homebrew" : "";
   const showEquipment = setGold && ed === "2024" && !homebrew;
-  const dialog = characterReference(name + " background", `
+  const rulesHTML = `
     <p class="hint">${esc(ed)} rules${source ? " · " + esc(source) : ""}</p>
     ${description ? `<p>${esc(description)}</p>` : ""}
     <dl class="reference-details">${bgLines(ed, name).map(([label, value]) => `<dt>${esc(label)}</dt><dd>${esc(value)}</dd>`).join("")}</dl>
     ${showEquipment ? `<div class="seg" role="radiogroup" aria-label="Starting equipment">
       <label class="opt"><input type="radio" name="cbGold" value="kit" ${gold ? "" : "checked"}><span>Take the equipment and ${background.gp || 0} gp</span></label>
       <label class="opt"><input type="radio" name="cbGold" value="gold" ${gold ? "checked" : ""}><span>Take 50 gp instead</span></label>
-    </div>` : ""}`, trigger, onNext);
+    </div>` : ""}`;
+  const overview = revisedCoreBookOverview(ed, "Background", name, !homebrew);
+  const dialog = characterReference(name + " background", bookOverviewTabs(overview, rulesHTML, { first: !onNext }), trigger, onNext);
   if (showEquipment) $$('input[name="cbGold"]', dialog).forEach(input => {
     input.addEventListener("change", () => setGold(input.value === "gold"));
   });

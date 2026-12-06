@@ -243,6 +243,7 @@ function cbCreate() {
       const card = $(".pick.on", out);
       openProgression(CB.ed, "species", race, CB.sub, card, {
         requireLineage: true,
+        overviewFirst: !lineages.length,
         onNext: cbAdvance,
         setLineage: value => {
           CB.sub = value;
@@ -255,7 +256,7 @@ function cbCreate() {
     if (b = t.closest("[data-cbcls]")) {
       CB.cls = b.dataset.cbcls;
       renderCB();
-      openProgression(CB.ed, "class", CB.cls, "", $(".pick.on", out), { campaign: true, onNext: cbAdvance });
+      openProgression(CB.ed, "class", CB.cls, "", $(".pick.on", out), { campaign: true, overviewFirst: true, onNext: cbAdvance });
       return;
     }
     if (b = t.closest("[data-cbbg]")) {

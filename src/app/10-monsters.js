@@ -568,6 +568,21 @@ const bsBlackFlagSource = stats => stats?.version === "1.2"
   ? "https://koboldpress.com/wp-content/uploads/2026/09/Black-Flag-Roleplaying-v1-2.pdf"
   : "https://koboldpress.com/wp-content/uploads/2024/05/Black-Flag-Roleplaying.pdf";
 const bsChallengeText = (m, ed) => `${crLabel(m.cr)} (${monsterXP(m).toLocaleString("en-US")} XP${ed === "2024" && Number.isFinite(m.xpLair) ? `, or ${m.xpLair.toLocaleString("en-US")} XP in its lair` : ""})`;
+function bsReadingHTML(m, ed) {
+  const rules = bsSbHTML(m, ed) + bookLine(m);
+  if (!["2014", "2024"].includes(ed) || m.n !== "Cat" || m.src || m.type !== "beast"
+      || !m.id?.startsWith(ed + "-") || monsterReferenceOnly(m)) return rules;
+  const revised = ed === "2024";
+  return bookOverviewTabs({
+    intro: revised
+      ? "A cat is a tiny feline beast that moves quietly and climbs readily. In the revised entry it can see in darkness and is an agile jumper."
+      : "A cat is a tiny feline beast with a quick stride, the ability to climb, and a sharp sense of smell. The legacy entry emphasizes its ability to move quietly and notice its surroundings.",
+    detailTitle: "Appearance",
+    detail: "The entry identifies the Cat as Tiny. It does not specify a breed, coat color, or markings.",
+    source: revised ? "https://www.dndbeyond.com/monsters/4775808-cat" : "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/monster-stat-blocks-c#Cat",
+    sourceLabel: revised ? "Revised Cat stat block" : "2014 Basic Rules: Cat",
+  }, rules, { first: true, rulesLabel: "Stat block" });
+}
 function bsSbHTML(m, ed) {
   const printed = bsBlackFlagStats(m);
   const line = (k, v) => v ? `<div class="sb-l"><b>${k}</b> ${v}</div>` : "";
@@ -702,7 +717,7 @@ function bsRow(m) {
       <span class="sp-meta num" title="Hit points">${m.hp} HP</span>
       <span class="sp-tags">${bookTag(m)}${referenceOnly?`<span class="tag">Reference only</span>`:""}${(m.legend || []).length ? `<span class="tag gold hide-sm" title="Legendary actions">L</span>` : ""}<button class="btn sm ${have ? "" : "primary"}" type="button" ${referenceOnly?"disabled":""} data-bs="add1" data-id="${m.id}" title="Add one to the chosen campaign${$("#bsEnc").value ? " and encounter" : ""}">${have && !$("#bsEnc").value ? "✓ In campaign" : "+ Add"}</button></span>
     </div>
-    ${open ? `<div class="sp-detail">${bsSbHTML(m, ed)}${bookLine(m)}
+    ${open ? `<div class="sp-detail">${bsReadingHTML(m, ed)}
       <div class="bs-add"><label class="muted" for="bsN-${m.id}">How many</label><input type="number" min="1" max="20" value="1" id="bsN-${m.id}">
         <button class="btn sm primary" type="button" ${referenceOnly?"disabled":""} data-bs="addN" data-id="${m.id}">Add to campaign</button>
         <button class="btn sm" type="button" data-bs="copy" data-id="${m.id}">Copy stat block</button>
