@@ -979,25 +979,41 @@ const MPMM_SPECIES_BOOK_OVERVIEWS = {
   "Yuan-Ti": [36,"The yuan-ti began as humans who used ancient rites to take on aspects of snakes. The chapter distinguishes playable serpent folk from the monsters also created by those rites and leaves a character’s moral choices to the individual.","Their human and serpentine features can combine in different ways. Examples include snake-like eyes, a forked tongue or a nose shaped more like a snake’s."],
 };
 const VOLO_SPECIES_BOOK_OVERVIEWS = {
+  "Bugbear": [119, "Volo recounts stories about quiet bugbears whose size makes their stealth surprising. His account of goblinoid communities describes bugbears living in small groups of relatives as well as taking part in larger hosts.", "The book describes hairy, powerfully built figures between about six and eight feet tall. Their long arms help explain the reach emphasized in this printing."],
   "Firbolg": [107, "Volo describes remote firbolg strongholds as guardians of their forests. Druidic magic is prominent in those communities, where tending the land and taking only what can be spared matter more than accumulating wealth.", "This printing describes firbolgs as tall and heavy, often standing seven to eight feet. They can use magic to appear shorter when they do not want to draw notice."],
+  "Goblin": [119, "This printing gives a goblin adventurer a knack for slipping away or hiding in the middle of a fight. Volo’s account also describes goblins as part of larger goblinoid hosts, even though a character need not have grown up in one.", "The goblin in the character chapter is Small, typically standing between three and four feet. The rules emphasize agility and sight in darkness rather than one look for every goblin."],
   "Goliath": [109, "In Volo’s account, goliath communities move between high mountain peaks. They compare accomplishments as a way to recognize skill, with fairness as important to competition as winning.", "The book likens their powerful bodies to rock carved from a mountainside. It puts their usual height at seven to eight feet and describes a stout frame suited to the rigors of the peaks."],
+  "Hobgoblin": [119, "Volo describes hobgoblin communities that teach martial traditions and record their history. This printing’s weapons training and knack for pulling through when allies are nearby can reflect that background without requiring a character to be a soldier.", "The player entry makes a hobgoblin Medium, about five to six feet tall. The book’s account of their communities emphasizes military equipment more than a single required look."],
   "Kenku": [111, "Volo’s kenku stories make the lost freedom of flight a recurring theme. The chapter also describes how echoes, overheard voices and familiar sounds can carry meaning in their conversations.", "Kenku are feathered people with birdlike features, typically about five feet tall and quite light for their size. This printing does not assign one required feather color."],
+  "Kobold": [119, "In Volo’s account, small draconic kobolds use clever hands and teamwork to manage dangers they cannot handle alone. This version makes that theme especially visible when a kobold attacks alongside a companion.", "The book presents kobolds as little reptilian people, often two to three feet tall. Their eyesight suits dark places, and the rules describe bright sunlight as a challenge."],
   "Lizardfolk": [113, "Volo’s account focuses on lizardfolk communities in swamps and their practical skills for surviving there. Swimming, tracking and making useful gear from materials close at hand are part of that picture.", "Volo describes them as often bulkier and taller than humans. Tough scales and colorful frills are visible features of the chapter’s lizardfolk."],
+  "Orc": [120, "Volo tells of orc communities through their stories about Gruumsh and other gods. The character chapter invites a different perspective: an orc might leave home as an ambassador, or strike out after becoming an outcast.", "The player entry describes a Medium humanoid typically over six feet tall, with a sturdy build suited to carrying and moving substantial loads."],
   "Tabaxi": [115, "In Volo’s account, curious tabaxi travelers are drawn to the stories, people and objects they meet on the road. Some travel as performers or tinkers, and the Forgotten Realms sidebar names Maztica as a homeland.", "The book describes catlike people who tend to be taller and more slender than humans. It emphasizes feline senses and agility rather than one required coat or set of markings."],
-  "Triton": [117, "Volo traces triton settlements to a hunt for hostile creatures from the Plane of Water. Those early expeditions became lasting communities on the sea floor, many of them so remote that surface travelers rarely encounter them.", "The book describes tritons as averaging about five feet in height. They are amphibious and strong swimmers, and their lives can take them from the deep sea to the surface."]
+  "Triton": [117, "Volo traces triton settlements to a hunt for hostile creatures from the Plane of Water. Those early expeditions became lasting communities on the sea floor, many of them so remote that surface travelers rarely encounter them.", "The book describes tritons as averaging about five feet in height. They are amphibious and strong swimmers, and their lives can take them from the deep sea to the surface."],
+  "Yuan-ti Pureblood": [120, "This Volo printing presents a yuan-ti adventurer from the group whose appearance is closest to human. The book’s accounts of serpent magic and yuan-ti communities can inform a background, but do not determine what an individual character values.", "The book describes a mostly human build with subtle serpentine features. Slitted pupils or patches of scales can make that heritage visible."],
+};
+const RAVNICA_SPECIES_BOOK_OVERVIEWS = {
+  "Centaur": [15, "In a city with few open roads, Ravnican centaurs find space to run in parks, plazas and ruined districts. Some are drawn to the Gruul rubblebelts or the Selesnya’s open public spaces, and stories of ancestors are important to the communities the book describes.", "This printing gives centaurs humanlike upper bodies with slightly pointed ears and broad faces. Their equine bodies come in patterns and colors such as chestnut, dappled coats and stripes."],
+  "Goblin": [16, "Goblin ingenuity keeps a place for them in Ravnica, even when their neighbors overlook it. The book shows some assisting Izzet researchers, others taking up Boros arms, and plenty making lives outside the guilds.", "The chapter describes small, wiry goblins with prominent noses and ears. Their skin is often green or red with a warty texture."],
+  "Loxodon": [17, "Ravnica’s loxodons often bring a quiet presence to crowded streets. The book describes loxodons working in stone and gives examples of their commitment to communities of different sizes, from trusted guild companions to the city itself.", "Loxodons are upright elephant folk, typically over seven feet tall, with thick skin, tusks and a trunk. They can use the trunk to carry objects and to breathe like a snorkel."],
+  "Minotaur": [18, "The book describes minotaurs bringing both intensity and tactical judgment to Ravnica’s fights. They can serve as commanders as well as front-line warriors, especially when a guild or cause gives them something to defend.", "They have broad chests, bull-like heads and heavy hooves. The horns range from short to long and curling; some minotaurs decorate them with rings or protect them with metal."],
+  "Simic Hybrid": [20, "Simic hybrids are the result of the Combine’s Guardian Project, which transfers animal traits into humanoid volunteers. A hybrid can remain with the laboratory that made them or strike out beyond the guild, carrying its work with them.", "An elf, human or vedalken can retain recognizable features after the change. Possible additions include crab claws, fins or tentacles, and the book does not give every hybrid the same set."],
+  "Vedalken": [21, "The book describes vedalken who see imperfections as invitations to improve things. That outlook can find a home in government, laboratory research or invention, so it can lead an individual toward very different guilds.", "Vedalken are tall, slender and hairless. The chapter describes blue skin, blue or violet eyes, broad flat noses and no external ears; they can spend part of their time underwater."],
+};
+const SPECIES_REFERENCE_OVERVIEW_SOURCES = {
+  mpmm: ["Monsters of the Multiverse", "https://www.dndbeyond.com/sources/dnd/motm#FantasticalRaces", MPMM_SPECIES_BOOK_OVERVIEWS],
+  vgm: ["Volo’s Guide to Monsters", "https://www.dndbeyond.com/sources/dnd/vgtm", VOLO_SPECIES_BOOK_OVERVIEWS],
+  ggr: ["Guildmasters’ Guide to Ravnica", "https://www.dndbeyond.com/sources/dnd/ggtr", RAVNICA_SPECIES_BOOK_OVERVIEWS]
 };
 function supplementalSpeciesBookOverview(ed, entry) {
-  if (ed !== "2014" || entry.kind !== "Species") return null;
-  const multiverse = entry.src === "mpmm";
-  const records = multiverse ? MPMM_SPECIES_BOOK_OVERVIEWS : entry.src === "vgm" ? VOLO_SPECIES_BOOK_OVERVIEWS : null;
-  if (!records || !Object.hasOwn(records, entry.name)) return null;
+  if (ed !== "2014" || entry.kind !== "Species" ||
+      !Object.hasOwn(SPECIES_REFERENCE_OVERVIEW_SOURCES, entry.src)) return null;
+  const [book, source, records] = SPECIES_REFERENCE_OVERVIEW_SOURCES[entry.src];
+  if (!Object.hasOwn(records, entry.name)) return null;
   const [page, intro, detail] = records[entry.name];
   if (entry.page !== page) return null;
-  return {
-    intro, detailTitle: "Appearance", detail,
-    source: multiverse ? "https://www.dndbeyond.com/sources/dnd/motm#FantasticalRaces" : "https://www.dndbeyond.com/sources/dnd/vgtm",
-    sourceLabel: (multiverse ? "Monsters of the Multiverse" : "Volo’s Guide to Monsters") + ", p. " + page + ": " + entry.name
-  };
+  return { intro, detailTitle: "Appearance", detail, source,
+    sourceLabel: book + ", p. " + page + ": " + entry.name };
 }
 // The general book-reference row is suppressed in favor of the playable group.
 const MPMM_GENASI_OVERVIEWS = {
@@ -1017,6 +1033,25 @@ function multiverseGenasiBookOverview(ed, name, option, species) {
   return { intro, detailTitle: "Appearance", detail,
     source: "https://www.dndbeyond.com/sources/dnd/motm#FantasticalRaces",
     sourceLabel: "Monsters of the Multiverse, p. " + page + ": " + (selected || name) };
+}
+const VOLO_AASIMAR_OVERVIEWS = {
+  "": [104, "In Volo’s account, an aasimar is a mortal with a celestial heritage. An angelic guide, often a deva, can send advice through dreams. The chapter gives the aasimar room to decide what to do with that guidance.", "Volo describes features with an otherworldly glow. Protector, scourge and fallen aasimar show their power differently when they transform; those effects do not have to be present all the time."],
+  "Protector Aasimar": [105, "Volo presents protector aasimar as people called to watch over others. The chapter describes celestial guidance from an early age and gives this lineage a transformation called Radiant Soul.", "When Radiant Soul takes effect, the aasimar’s eyes glimmer and luminous, intangible wings unfold. The wings can carry them aloft during the transformation."],
+  "Scourge Aasimar": [105, "Scourge aasimar carry a celestial power that is difficult to contain. Some wear masks as they concentrate on holding it in; the mask is a character choice, not part of the lineage’s appearance.", "Radiant Consumption surrounds the aasimar in intense light that streams from their eyes and mouth. The glow can harm creatures nearby as well as the aasimar."],
+  "Fallen Aasimar": [105, "Volo’s fallen aasimar have a celestial heritage changed by contact with darkness or by a change in their life. Their Necrotic Shroud shows that change without prescribing how the character has to act.", "During Necrotic Shroud, the aasimar’s eyes darken and skeletal wings appear. The wings are ghostlike and cannot carry them in flight."],
+};
+function playableSpeciesBookOverview(ed, name, option, species) {
+  const genasi = multiverseGenasiBookOverview(ed, name, option, species);
+  if (genasi) return genasi;
+  const selected = option || "";
+  if (ed !== "2014" || name !== "Aasimar" || species?.hb || species?.src !== "vgm" ||
+      !Object.hasOwn(VOLO_AASIMAR_OVERVIEWS, selected) ||
+      (selected && (!Object.hasOwn(species.subs || {}, selected) ||
+        species.subs[selected]?.src !== "vgm" || species.subs[selected]?.hb))) return null;
+  const [page, intro, detail] = VOLO_AASIMAR_OVERVIEWS[selected];
+  return { intro, detailTitle: selected ? "Appearance during transformation" : "Appearance", detail,
+    source: "https://www.dndbeyond.com/sources/dnd/vgtm",
+    sourceLabel: "Volo’s Guide to Monsters, p. " + page + ": " + (selected || name) };
 }
 function revisedAasimarBookOverview() {
   return {

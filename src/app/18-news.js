@@ -2,6 +2,21 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id: "2026-12-06-player-screen-picture-order", date: "2026-12-06", title: "Player Screen keeps the latest picture", go: "map", items: [
+    "A map picture that takes longer to load can no longer cover a handout the TV already received."
+  ] },
+  { id: "2026-12-06-volo-aasimar-overviews", date: "2026-12-06", title: "Compare the three original Aasimar lineages", go: "compendium", items: [
+    "Protector, Scourge and Fallen Aasimar from Volo’s Guide now have separate Overviews. Each shows how that version’s transformation looks without changing its rules."
+  ] },
+  { id: "2026-12-06-ravnica-species-overviews", date: "2026-12-06", title: "Explore six original Ravnica species", go: "compendium", items: [
+    "Read what Loxodons, Simic Hybrids, Vedalken and three other species look like in the Ravnica sourcebook. The separate rules and character options are unchanged."
+  ] },
+  { id: "2026-12-06-volo-species-overviews-complete", date: "2026-12-06", title: "More original Volo species Overviews", go: "compendium", items: [
+    "The last six book-only species from Volo’s Guide have their own Overviews, separate from their rules and any newer printings."
+  ] },
+  { id: "2026-12-06-artificer-book-overviews", date: "2026-12-06", title: "Read both playable Artificer Overviews", go: "compendium", items: [
+    "The legacy Tasha Artificer and the revised Forge of the Artificer versions each have an Overview that explains their gear and approach to invention. Their Progression and spell lists stay separate."
+  ] },
   { id: "2026-12-06-volo-species-overviews", date: "2026-12-06", title: "Read the original Volo species Overviews", go: "compendium", items: [
     "Six reference-only species, including Tabaxi, Firbolg, and Triton, now have their own Volo’s Guide Overview. The Monsters of the Multiverse printings are still listed separately."
   ] },

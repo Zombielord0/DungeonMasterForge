@@ -1,5 +1,5 @@
 // TV extras: initiative and handouts on the player screen. Run with:  npm run test:tv
-const http = require("http"), fs = require("fs"), path = require("path"), os = require("os");
+const http = require("http"), fs = require("fs"), path = require("path");
 const { chromium } = require("playwright");
 const ROOT = path.join(__dirname, "..", "..", "public");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".png": "image/png" };
@@ -59,14 +59,24 @@ const server = http.createServer((req, res) => {
   n = await frames(); await dm.click(tvBtn);
   check("Off TV sends a picture without the fight", await waitFrame(n) && await dm.evaluate(() => !HOST.enc));
 
+  // ---------- stale outgoing frames cannot overtake requested pictures ----------
+  await dm.evaluate(() => {
+    const proto = HTMLCanvasElement.prototype, realBlob = proto.toBlob;
+    proto.toBlob = function(callback, ...args) {
+      proto.toBlob = realBlob;
+      return realBlob.call(this, blob => { window.__releaseOldTvFrame = () => callback(blob); }, ...args);
+    };
+    hostSend();
+  });
+  await dm.waitForFunction(() => typeof window.__releaseOldTvFrame === "function");
+
   // ---------- handouts ----------
   await dm.goto(URL + "#map"); await dm.waitForFunction(() => typeof hostStart === "function"); await dm.evaluate(() => mapMode("run")); /* the Player Screen is in Run (2026-11-25) */
   await dm.evaluate(() => renderMap());
   // switching tabs doesn't reload the page, so the player screen is still being hosted
   check("hosting carries on when moving to the map tab", await dm.evaluate(() => HOST.on)); await dm.bringToFront();
-  const png = path.join(os.tmpdir(), "forge-handout.png");
-  fs.writeFileSync(png, Buffer.from(await dm.evaluate(() => { const c = document.createElement("canvas"); c.width = 400; c.height = 800; const g = c.getContext("2d"); g.fillStyle = "#3a6"; g.fillRect(0, 0, 400, 800); return c.toDataURL("image/png").split(",")[1]; }), "base64"));
-  n = await frames(); await dm.setInputFiles("#handoutFile", png);
+  const png = Buffer.from(await dm.evaluate(() => { const c = document.createElement("canvas"); c.width = 400; c.height = 800; const g = c.getContext("2d"); g.fillStyle = "#3a6"; g.fillRect(0, 0, 400, 800); return c.toDataURL("image/png").split(",")[1]; }), "base64");
+  n = await frames(); await dm.setInputFiles("#handoutFile", { name: "forge-handout.png", mimeType: "image/png", buffer: png });
   check("a picture handout goes to the TV", await waitFrame(n));
   const portrait = await tv.waitForFunction(() => {
     const rect = window.tvRect;
@@ -74,6 +84,14 @@ const server = http.createServer((req, res) => {
   }, null, { timeout: 5000, polling: 50 }).then(() => true, () => false);
   const ar = await tv.evaluate(() => window.tvRect.w / window.tvRect.h);
   check("the TV shows the picture's own shape", portrait, ar);
+  check("a superseded map frame is not sent over the handout", await dm.evaluate(() => {
+    const ch = HOST.ch, post = ch.postMessage;
+    let staleSent = false;
+    ch.postMessage = function(...args) { staleSent = true; return post.apply(this, args); };
+    try { window.__releaseOldTvFrame(); }
+    finally { ch.postMessage = post; delete window.__releaseOldTvFrame; }
+    return !staleSent;
+  }));
   check("the DM sees that a handout is showing", await dm.evaluate(() => HOST.show === "handout") && await dm.isVisible("#handoutBack"));
   n = await frames(); await dm.click("#handoutBack");
   check("Back to map returns the TV to the map", await waitFrame(n) && await dm.evaluate(() => HOST.show === "map"));
@@ -81,6 +99,37 @@ const server = http.createServer((req, res) => {
   n = await frames(); await dm.click("#handoutTextShow");
   check("a written handout goes to the TV", await waitFrame(n) && await dm.evaluate(() => HOST.show === "handout"));
   n = await frames(); await dm.click("#handoutBack"); await waitFrame(n);
+
+  // Force the older picture to finish bitmap decoding after a newer portrait.
+  await tv.evaluate(() => {
+    const bitmap = window.createImageBitmap;
+    window.createImageBitmap = async (...args) => {
+      const decoded = await bitmap.apply(window, args);
+      if (decoded.width === 401 && decoded.height === 203) {
+        await new Promise(release => { window.__releaseOldTvBitmap = release; });
+        window.createImageBitmap = bitmap;
+      }
+      return decoded;
+    };
+  });
+  const sendTestImage = (w, h) => dm.evaluate(async ([w, h]) => {
+    const canvas = document.createElement("canvas"); canvas.width = w; canvas.height = h;
+    const blob = await new Promise(resolve => canvas.toBlob(resolve));
+    HOST.ch.postMessage({ t:"frame", blob });
+  }, [w,h]);
+  await sendTestImage(401,203);
+  await tv.waitForFunction(() => typeof window.__releaseOldTvBitmap === "function");
+  n = await frames();
+  await sendTestImage(333,666); await waitFrame(n);
+  const newFrame = await tv.evaluate(() => {
+    const before = window.tvFrames;
+    window.__releaseOldTvBitmap(); delete window.__releaseOldTvBitmap;
+    return new Promise(resolve => setTimeout(() => {
+      const r = window.tvRect;
+      resolve(window.tvFrames === before && !!r && Math.abs(r.w / r.h - .5) < .02);
+    }, 0));
+  });
+  check("late bitmap decoding cannot replace a newer portrait", newFrame);
 
   check("TV still only receives pictures, pings and bye", await obs.evaluate(() => window.__msgs.length > 0 && window.__msgs.every(m => Object.keys(m).every(k => ["t", "blob", "x", "y"].includes(k)) && ["frame", "ping", "bye"].includes(m.t))));
   // ---------- the owner's bug (2026-11-25): after the TV window is closed, Show on TV opens it again ----------

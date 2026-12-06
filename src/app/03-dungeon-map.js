@@ -922,12 +922,18 @@ function hostStatus() {
   $("#hostStart").textContent = HOST.on ? "Stop hosting" : "📺 Host for players"; $("#hostStart").classList.toggle("primary", !HOST.on);
   $("#fogTools").disabled = !HOST.on; $("#mapCanvas").classList.toggle("fogging", HOST.on);
 }
+let hostFrameVersion = 0;
 function hostSend() {
   clearTimeout(HOST.timer);
+  const version = ++hostFrameVersion;
   HOST.timer = setTimeout(() => {
-    if (!HOST.on || !HOST.ch) return;
+    const channel = HOST.ch;
+    if (!HOST.on || !channel) return;
     const cv = hostFrameCanvas(); if (!cv) return;
-    cv.toBlob(blob => { if (blob && HOST.on) HOST.ch.postMessage({ t: "frame", blob }); }, "image/png");
+    cv.toBlob(blob => {
+      // Encoding an older map can complete after a newer handout was requested.
+      if (blob && HOST.on && HOST.ch === channel && version === hostFrameVersion) channel.postMessage({ t: "frame", blob });
+    }, "image/png");
   }, 80);
 }
 // the picture the TV gets: a handout, or the player map (with the turn order across the top when a fight is on the TV)

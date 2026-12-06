@@ -5328,6 +5328,30 @@ const { chromium } = require("playwright");
       assert.equal(await giant.locator(".progression-table tbody tr").count(),20);
       await giant.getByRole("button",{name:"Close",exact:true}).click();
     }
+    for (const [ed, source, words, progression] of [
+      ["2014","tce",/infusions let them/,/Infuse Item/],
+      ["2024","efota",/learned plan into a replicated magic item/,/Replicate Magic Item/]
+    ]) {
+      await page.evaluate(async ([ed,source])=>{
+        const {rows}=await compendiumMatches({ed,type:"Class",query:"Artificer"});
+        const entry=rows.find(r=>r.name==="Artificer"&&r.source===dmBook(source).name&&r.group!=="Book reference");
+        if (!entry) throw new Error("Missing playable Artificer printing "+source);
+        entry.open(null);
+      },[ed,source]);
+      const inventor=page.locator("#characterReference[open]");
+      assert.match(await inventor.getByRole("tabpanel").textContent(),words);
+      await inventor.getByRole("tab",{name:"Progression",exact:true}).click();
+      assert.equal(await inventor.locator(".progression-table tbody tr").count(),20);
+      assert.match(await inventor.getByRole("tabpanel").textContent(),progression);
+      await inventor.getByRole("button",{name:"Close",exact:true}).click();
+    }
+    const artificerPrintingGuards=await page.evaluate(()=>[
+      artificerBookOverview("2014","Artificer",classData("2024","Artificer")),
+      artificerBookOverview("2024","Artificer",classData("2014","Artificer")),
+      artificerBookOverview("2014","Artificer",{hbx:{ed:"2014",id:"reference-tce-artificer",src:"tce"}}),
+      artificerBookOverview("2014","Artificer",{hbx:{book:true,ed:"2014",id:"reference-tce-artificer",src:"erlw"}})
+    ]);
+    assert.deepEqual(artificerPrintingGuards,Array(4).fill(null));
     const genasiPrintingGuards=await page.evaluate(()=>[
       multiverseGenasiBookOverview("2024","Genasi","Air Genasi",PC_RACES["2014"].Genasi),
       multiverseGenasiBookOverview("2014",ELEMENTAL_EVIL_GENASI,"Air Genasi",PC_RACES["2014"][ELEMENTAL_EVIL_GENASI]),
@@ -5338,7 +5362,10 @@ const { chromium } = require("playwright");
     for (const [name, pageNumber, words] of [
       ["Firbolg",107,/firbolg strongholds/],["Goliath",109,/rock carved from a mountainside/],
       ["Kenku",111,/lost freedom of flight/],["Lizardfolk",113,/colorful frills/],
-      ["Tabaxi",115,/Maztica/],["Triton",117,/averaging about five feet in height/]
+      ["Tabaxi",115,/Maztica/],["Triton",117,/averaging about five feet in height/],
+      ["Bugbear",119,/groups of relatives/],["Goblin",119,/between three and four feet/],
+      ["Hobgoblin",119,/record their history/],["Kobold",119,/two to three feet tall/],
+      ["Orc",120,/leave home as an ambassador/],["Yuan-ti Pureblood",120,/appearance is closest to human/]
     ]) {
       await page.evaluate(async name=>{
         const {rows}=await compendiumMatches({ed:"2014",type:"Species",query:name});
@@ -5353,6 +5380,55 @@ const { chromium } = require("playwright");
       assert.match(await volo.getByRole("tabpanel").textContent(),/Reference only/i);
       await volo.getByRole("button",{name:"Close",exact:true}).click();
     }
+    for (const [name, pageNumber, words] of [
+      ["Centaur",15,/Ravnican centaurs/],["Goblin",16,/warty texture/],
+      ["Loxodon",17,/breathe like a snorkel/],["Minotaur",18,/decorate them with rings/],
+      ["Simic Hybrid",20,/Guardian Project/],["Vedalken",21,/no external ears/]
+    ]) {
+      const exactSources=await page.evaluate(async name=>{
+        const {rows}=await compendiumMatches({ed:"2014",type:"Species",query:name});
+        const result=[];
+        for (const row of rows.filter(r=>r.name===name&&r.group==="Book reference")) {
+          row.open(null);
+          const dialog=document.querySelector("#characterReference[open]");
+          const pane=dialog.querySelector('[role="tabpanel"]:not([hidden])');
+          result.push([row.source===dmBook("ggr").name,pane?.textContent||"",pane?.querySelector("a")?.textContent||""]);
+          dialog.close();
+        }
+        return result;
+      },name);
+      const ravnica=exactSources.filter(([match])=>match);
+      assert.equal(ravnica.length,1,"Expected exactly one Ravnica reference for "+name);
+      assert.match(ravnica[0][1],words);
+      assert.equal(ravnica[0][2],"Guildmasters’ Guide to Ravnica, p. "+pageNumber+": "+name);
+      assert.ok(exactSources.filter(([match])=>!match).every(([,body])=>!words.test(body)),name+" leaked a Ravnica Overview to another printing");
+    }
+    for (const [name, pageNumber, words] of [
+      ["Aasimar",104,/send advice through dreams/],["Protector Aasimar",105,/wings can carry them aloft/],
+      ["Scourge Aasimar",105,/streams from their eyes and mouth/],["Fallen Aasimar",105,/skeletal wings appear/]
+    ]) {
+      await page.evaluate(async name=>{
+        const {rows}=await compendiumMatches({ed:"2014",type:"Species",query:name});
+        const row=rows.find(r=>r.name===name&&r.source===dmBook("vgm").name&&r.group!=="Book reference");
+        if (!row) throw new Error("Missing playable Volo Aasimar "+name);
+        row.open(null);
+      },name);
+      const aasimar=page.locator("#characterReference[open]");
+      assert.match(await aasimar.getByRole("tabpanel").textContent(),words);
+      assert.equal(await aasimar.getByRole("tabpanel").getByRole("link").textContent(),"Volo’s Guide to Monsters, p. "+pageNumber+": "+name);
+      await aasimar.getByRole("tab",{name:"Progression",exact:true}).click();
+      assert.equal(await aasimar.locator(".progression-table tbody tr").count(),20);
+      await aasimar.locator("[data-progression-compare]").selectOption(name==="Protector Aasimar"?"Fallen Aasimar":"Protector Aasimar");
+      await aasimar.getByRole("tab",{name:"Overview",exact:true}).click();
+      assert.match(await aasimar.getByRole("tabpanel").textContent(),name==="Protector Aasimar"?/skeletal wings appear/:/wings can carry them aloft/);
+      await aasimar.getByRole("button",{name:"Close",exact:true}).click();
+    }
+    const voloAasimarGuards=await page.evaluate(()=>[
+      playableSpeciesBookOverview("2024","Aasimar","",PC_RACES["2024"].Aasimar),
+      playableSpeciesBookOverview("2014","Aasimar","",{src:"mpmm"}),
+      playableSpeciesBookOverview("2014","Aasimar","Fallen Aasimar",{src:"vgm",subs:{"Fallen Aasimar":{src:"homebrew"}}})
+    ]);
+    assert.deepEqual(voloAasimarGuards,Array(3).fill(null));
     const multiverseIdentityGuards=await page.evaluate(()=>[
       supplementalSpeciesBookOverview("2024",{name:"Fairy",kind:"Species",src:"mpmm",page:14}),
       supplementalSpeciesBookOverview("2014",{name:"Fairy",kind:"Species",src:"wbw",page:14}),

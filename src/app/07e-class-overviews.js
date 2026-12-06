@@ -37,6 +37,28 @@ function classOverview(ed, name, classEntry) {
   return (printing?.book ? BOOK_CLASS_OVERVIEWS[key] : "") || printing?.desc || "";
 }
 
+function artificerBookOverview(ed, name, classEntry) {
+  if (name !== "Artificer") return null;
+  const printing = classEntry?.hbx;
+  if (!printing?.book || printing.ed !== ed) return null;
+  if (ed === "2014" && printing.src === "tce" && printing.id === "reference-tce-artificer") return {
+    intro: "An Artificer makes magic tangible through tools, experiments and invention. In Tasha’s Cauldron of Everything, infusions let them add magical properties to existing gear, often to help someone else in the party.",
+    detailTitle: "Typical equipment",
+    detail: "The starting gear offers a choice of studded leather or scale mail, with thieves’ tools, a light crossbow, simple weapons and a dungeoneer’s pack.",
+    context: "An Artificer might use alchemical supplies to make a formula, call on tools to produce a spell, or put an infusion on the equipment a companion will need for the next expedition.",
+    source: "https://www.dndbeyond.com/sources/dnd/tcoe",
+    sourceLabel: "Tasha’s Cauldron of Everything: Artificer"
+  };
+  if (ed === "2024" && printing.src === "efota" && printing.id === "reference-efota-artificer") return {
+    intro: "This Artificer is a magical inventor who can turn a learned plan into a replicated magic item. The work can support the whole party, giving companions useful equipment as well as a spellcasting ally.",
+    detailTitle: "Typical equipment",
+    detail: "The book’s equipment package includes studded leather, a dagger, thieves’ tools, tinker's tools and a dungeoneer’s pack. Starting with money instead lets you prepare a different workshop kit.",
+    context: "The Artificer’s specialty shapes what they build and how they help. A Cartographer provides magical maps, while the other specialties work through alchemy, armor, an arcane cannon or an engineered companion.",
+    source: "https://www.dndbeyond.com/posts/2106-whats-new-with-the-artificer-in-eberron-forge-of",
+    sourceLabel: "Eberron: Forge of the Artificer (publisher overview)"
+  };
+  return null;
+}
 function wizardBookOverview(ed) {
   const revised = ed === "2024";
   return {

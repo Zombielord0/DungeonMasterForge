@@ -687,9 +687,9 @@ function openProgression(ed, kind, name, option, trigger, { setLineage, requireL
   }).join("");
   const title = (kind === "subclass" ? option : species ? speciesName(ed,name) : name) + " progression";
   const speciesDescription=species?.catalogEntry?.desc||RACE_DESC[name];
-  const genasiOverview = selected => multiverseGenasiBookOverview(ed, name, selected, species);
-  const speciesOverview = selected => genasiOverview(selected) ?? coreSpeciesBookOverview(ed, name, selected, species);
-  const bookOverview = builtIn ? coreClassBookOverview(ed, name)
+  const playableOverview = selected => playableSpeciesBookOverview(ed, name, selected, species);
+  const speciesOverview = selected => playableOverview(selected) ?? coreSpeciesBookOverview(ed, name, selected, species);
+  const bookOverview = kind === "class" ? (builtIn ? coreClassBookOverview(ed, name) : artificerBookOverview(ed, name, classEntry))
     : kind === "species" ? speciesOverview(option)
     : kind === "subclass" ? revisedCoreBookOverview(ed, "Subclass", name + "|" + option,
       Object.hasOwn(SRD_REVISED_SUBCLASS_SOURCES, option) && !!subclass && !subclass[2]
@@ -712,7 +712,7 @@ function openProgression(ed, kind, name, option, trigger, { setLineage, requireL
       const about = $('[data-book-overview] [role="tab"]', dialog);
       const selectedOverview = speciesOverview(selected);
       about.hidden = !selectedOverview;
-      if (selectedOverview && genasiOverview(selected)) {
+      if (selectedOverview && playableOverview(selected)) {
         document.getElementById(about.getAttribute("aria-controls")).innerHTML = bookOverviewBody(selectedOverview);
       }
       if (about.hidden && about.getAttribute("aria-selected") === "true") selectBookOverviewTab(about.nextElementSibling);

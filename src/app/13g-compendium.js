@@ -190,7 +190,7 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
       const label = entry.label || lineage;
       add("Species", label, entry.src, species.hb,
         b => openProgression(ed, "species", key, lineage, b, {
-          campaign: true, overviewFirst: !!multiverseGenasiBookOverview(ed, key, lineage, species)
+          campaign: true, overviewFirst: !!playableSpeciesBookOverview(ed, key, lineage, species)
         }), name);
     }
   }

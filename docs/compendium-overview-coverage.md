@@ -77,3 +77,19 @@ The existing playable Genasi group and four elemental lineages have exact-source
 ## Volo’s Guide to Monsters
 
 Six original Volo book references receive source-specific Overviews: Firbolg (p. 107), Goliath (p. 109), Kenku (p. 111), Lizardfolk (p. 113), Tabaxi (p. 115) and Triton (p. 117). The owned book text and the publisher’s updated errata were checked; no removed alignment assignments or other printings’ appearance were added. The same-named Multiverse and core rows retain their own descriptions and the Volo entries remain book references.
+
+## Playable Artificer printings
+
+The playable Tasha’s Cauldron of Everything and Eberron: Forge of the Artificer class entries have separate Overviews, using their own starting gear and infusion or replication distinction. The original Eberron: Rising from the Last War book reference is not substituted or counted. Both playable printings keep their full existing Progression; lists, spells and mechanics are out of scope.
+
+## Remaining Volo species references
+
+Six more exact Volo reference Overviews complete the visible book-only species set: Bugbear, Goblin, Hobgoblin and Kobold (p. 119), and Orc and Yuan-ti Pureblood (p. 120). Context distinguishes Volo’s accounts from universal character traits. Existing rules, character picker choices and same-name Multiverse references are unchanged.
+
+## Guildmasters’ Guide to Ravnica
+
+The six existing book-only Ravnica species entries have separate original Overviews: Centaur (p. 15), Goblin (p. 16), Loxodon (p. 17), Minotaur (p. 18), Simic Hybrid (p. 20) and Vedalken (p. 21). The summaries use the exact source’s setting, features and appearance. Main rules, character-picker choices and same-name printings are unchanged.
+
+## Playable Volo Aasimar lineages
+
+Volo’s playable Aasimar group (p. 104) and its Protector, Scourge and Fallen lineages (p. 105) have distinct Overviews. The existing 20-level Progression remains separate and refreshes the Overview when comparing lineages. The Multiverse reference and revised Player’s Handbook Aasimar keep their own versions. No rules, alignment requirements or playability changes.
