@@ -1,0 +1,69 @@
+// C5 (issue #34): book spells promoted from a short summary to full rules in the Forge's own words, with book and page.
+// Run with:  npm run test:c5-spells   (offline mode, its own static server for public/)
+const http = require("http"), fs = require("fs"), path = require("path");
+const { chromium } = require("playwright");
+const ROOT = path.join(__dirname, "..", "..", "public");
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".png": "image/png", ".webp": "image/webp", ".svg": "image/svg+xml", ".webmanifest": "application/json" };
+let fails = 0;
+const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") + name + (ok || !extra ? "" : "  -> " + extra)); if (!ok) fails++; };
+const server = http.createServer((req, res) => {
+  const u = new URL(req.url, "http://x"), f = path.join(ROOT, u.pathname === "/" ? "index.html" : decodeURIComponent(u.pathname));
+  if (!f.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
+  fs.readFile(f, (e, b) => { if (e) { res.writeHead(404); return res.end(); } res.writeHead(200, { "content-type": TYPES[path.extname(f)] || "application/octet-stream" }); res.end(b); });
+});
+const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "data", "recovered-content.json"), "utf8"));
+const promoted = manifest.entries.filter(e => e.kind === "Spell" && /^c5:spell:/.test(e.stableId)).map(e => ({ n: e.name, src: e.src, ed: e.ed, page: e.payload.page, l: e.payload.l, c: e.payload.c }));
+
+(async () => {
+  check("the C5 pilot promotes the twelve 2014 Player's Handbook spells", promoted.filter(x => x.src === "phb-2014").length === 12, String(promoted.length));
+  await new Promise(r => server.listen(0, "127.0.0.1", r));
+  const URL = `http://127.0.0.1:${server.address().port}/`;
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 1300, height: 900 }, serviceWorkers: "block", reducedMotion: "reduce" });
+  await ctx.addInitScript(() => { localStorage.setItem("dmforge.offline", "1"); localStorage.setItem("dmforge.newsSeen", "9999"); });
+  const errs = [], p = await ctx.newPage(); p.on("pageerror", e => errs.push(e.message));
+  await p.goto(URL + "#roster"); await p.waitForTimeout(500);
+
+  const rows = await p.evaluate(list => { spLoad(); return list.map(x => {
+    const hits = SP.data[x.ed].filter(s => s.n === x.n && s.src === x.src);
+    const s = hits[0] || {};
+    return { n: x.n, hits: hits.length, complete: hits.length === 1 && !spellRulesIncomplete(s), recovery: /^c5:spell:/.test(s.recoveryId || ""),
+      page: s.page === x.page, level: s.l === x.l, classes: JSON.stringify((s.c || []).filter(k => k !== "Artificer")) === JSON.stringify(x.c), /* spLoad adds the Artificer list by name */
+      line: bookLine(s), other: (SP.data[x.ed === "2014" ? "2024" : "2014"] || []).some(o => o.n === x.n && o.src === x.src && o.recoveryId) };
+  }); }, promoted);
+  const bad = k => rows.filter(r => !r[k]).map(r => r.n);
+  check("each promoted printing is one playable row in its own edition", !bad("complete").length && rows.every(r => r.hits === 1), JSON.stringify(bad("complete")));
+  check("each keeps its C5 recovery ID, book page, level and printed class list", ["recovery", "page", "level", "classes"].every(k => !bad(k).length), JSON.stringify(rows.filter(r => !(r.recovery && r.page && r.level && r.classes))));
+  check("the source line names the book and page and says full rules, not a summary",
+    rows.every(r => /Player.s Handbook/.test(r.line) && /p\. \d+/.test(r.line) && /Full rules in the Forge's own words/.test(r.line) && !/Rules summary/.test(r.line)), rows[0]?.line);
+  check("no promoted 2014 printing leaks into the 2024 list as a playable row", rows.every(r => !r.other));
+
+  const druid = await p.evaluate(() => {
+    const c = pcEnsure(generateCharacter({ seed: "C5-DRUID", name: "Moss", cls: "Druid", level: 15, ed: "2014" }));
+    const pool = pcSpellPool(c, "2014");
+    const thorn = pool.find(s => s.n === "Thorn Whip" && s.src === "phb-2014"), tsunami = pool.find(s => s.n === "Tsunami" && s.src === "phb-2014");
+    const wrong = pool.filter(s => s.src === "phb-2014" && ["Arcane Gate", "Telepathy", "Power Word Heal", "Circle of Power"].includes(s.n)).map(s => s.n);
+    c.prepared = [{ n: thorn.n, l: thorn.l, ed: "2014", catalogKey: spellCatalogKey(thorn) }];
+    PCS.roster.push(c); pcPersist();
+    return { thorn: !!thorn, tsunami: !!tsunami, wrong, blocked: spellCastBlocked(c, thorn, "2014"), key: c.prepared[0].catalogKey, id: c.id };
+  });
+  check("a 2014 Druid can choose Thorn Whip and Tsunami", druid.thorn && druid.tsunami, JSON.stringify(druid));
+  check("a 2014 Druid isn't offered other classes' spells from the pilot", !druid.wrong.length, JSON.stringify(druid.wrong));
+  check("a prepared Thorn Whip can be cast", druid.blocked === false);
+
+  await p.reload(); await p.waitForTimeout(500);
+  const after = await p.evaluate(({ id, key }) => { const c = PCS.roster.find(x => x.id === id); const sp = c && spellByCatalogKey("2014", key); return { found: !!sp, src: sp?.src, blocked: sp ? spellCastBlocked(c, sp, "2014") : null }; }, druid);
+  check("after a reload, the saved Thorn Whip still points at the Player's Handbook printing and casts", after.found && after.src === "phb-2014" && after.blocked === false, JSON.stringify(after));
+
+  const wiz = await p.evaluate(() => {
+    const c = pcEnsure(generateCharacter({ seed: "C5-WIZ", name: "Ilse", cls: "Wizard", level: 17, ed: "2014" }));
+    const pool = pcSpellPool(c, "2014").filter(s => s.src === "phb-2014").map(s => s.n);
+    return ["Arcane Gate", "Blade Ward", "Cloud of Daggers", "Feign Death", "Phantasmal Force", "Telepathy"].filter(n => !pool.includes(n));
+  });
+  check("a 2014 Wizard can choose the pilot's wizard spells", !wiz.length, JSON.stringify(wiz));
+
+  check("no page errors", !errs.length, errs.join(" | "));
+  await browser.close(); server.close();
+  console.log(fails ? `\n${fails} check(s) failed` : "\nAll C5 spell checks passed");
+  process.exit(fails ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

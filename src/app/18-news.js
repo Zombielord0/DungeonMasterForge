@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-07-c5-phb-spells", date:"2026-12-07", title:"Twelve more 2014 Player's Handbook spells are playable", go:"spells", items:[
+    "Arcane Gate, Beast Sense, Blade Ward, Circle of Power, Cloud of Daggers, Elemental Weapon, Feign Death, Phantasmal Force, Power Word Heal, Telepathy, Thorn Whip and Tsunami now have their full rules, written in the Forge's own words, with the book and page.",
+    "With the 2014 rules, the right classes can now prepare and cast them. Before, they showed only a short summary and couldn't be prepared."] },
   { id:"2026-12-07-local-stored-spell-handoff", date:"2026-12-07", title:"Lend a stored spell in your offline roster", go:"roster", items:[
     "From the Artificer’s Abilities, assign Spell-Storing Item use to another saved Standard character in this browser. The holder logs uses on their sheet. The item and its one charge pool stay on the Artificer’s sheet.",
     "This does not move inventory, and it is not available across signed-in campaign accounts."] },

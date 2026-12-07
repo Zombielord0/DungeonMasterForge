@@ -1,4 +1,511 @@
 {
-  "version": 1,
-  "entries": []
+ "version": 1,
+ "entries": [
+  {
+   "kind": "Spell",
+   "name": "Arcane Gate",
+   "src": "phb-2014",
+   "ed": "2014",
+   "stableId": "c5:spell:2014:phb-2014:arcane-gate",
+   "action": "replace",
+   "releaseGate": "PASS",
+   "productionReady": true,
+   "review": {
+    "sourceVerified": true,
+    "mechanicsVerified": true,
+    "dependenciesVerified": true,
+    "runtimeVerified": true,
+    "distributionCleared": true,
+    "evidence": "C5 pilot (issue #34), 2026-12-07: full rules written in the Forge's own words from Player's Handbook (2014), p. 214; level, school, casting time, range, components, duration and printed class list checked against the book reference row and a public 5e reference. No book text copied. Owner rule on book content, 2026-12-07 (book and page on every entry)."
+   },
+   "payload": {
+    "n": "Arcane Gate",
+    "src": "phb-2014",
+    "ed": "2014",
+    "page": 214,
+    "l": 6,
+    "s": "Conjuration",
+    "c": [
+     "Sorcerer",
+     "Warlock",
+     "Wizard"
+    ],
+    "t": "1 action",
+    "r": "500 feet",
+    "cp": "VS",
+    "m": "",
+    "du": "Up to 10 minutes",
+    "co": 1,
+    "ri": 0,
+    "d": "You open a pair of linked teleportation portals that stay open for the duration. Pick two points on the ground that you can see: one within 10 feet of you and one within 500 feet. A round portal 10 feet across opens above each point. If either portal would open where a creature is standing, the spell fails and the casting is wasted.\n\nEach portal is a flat, glowing ring filled with mist, floating a few inches off the ground and standing upright at its point. Only one face of each ring works as a doorway (you choose which), and only that face is visible as a portal. Any creature or object that enters through the working face comes out of the other portal as if the two were side by side; passing through costs no extra movement. Going through the back of a ring does nothing. The mist blocks sight through the portals.\n\nAs a bonus action on your turn, you can turn either ring so its working face points another way.",
+    "h": "",
+    "dt": "",
+    "at": "",
+    "sv": ""
+   }
+  },
+  {
+   "kind": "Spell",
+   "name": "Beast Sense",
+   "src": "phb-2014",
+   "ed": "2014",
+   "stableId": "c5:spell:2014:phb-2014:beast-sense",
+   "action": "replace",
+   "releaseGate": "PASS",
+   "productionReady": true,
+   "review": {
+    "sourceVerified": true,
+    "mechanicsVerified": true,
+    "dependenciesVerified": true,
+    "runtimeVerified": true,
+    "distributionCleared": true,
+    "evidence": "C5 pilot (issue #34), 2026-12-07: full rules written in the Forge's own words from Player's Handbook (2014), p. 217; level, school, casting time, range, components, duration and printed class list checked against the book reference row and a public 5e reference. No book text copied. Owner rule on book content, 2026-12-07 (book and page on every entry)."
+   },
+   "payload": {
+    "n": "Beast Sense",
+    "src": "phb-2014",
+    "ed": "2014",
+    "page": 217,
+    "l": 2,
+    "s": "Divination",
+    "c": [
+     "Druid",
+     "Ranger"
+    ],
+    "t": "1 action",
+    "r": "Touch",
+    "cp": "S",
+    "m": "",
+    "du": "Up to 1 hour",
+    "co": 1,
+    "ri": 1,
+    "d": "You touch a willing beast. For the duration, you can use your action to see through the beast's eyes and hear what it hears, and you keep doing so until you use an action to return to your own senses.\n\nWhile you perceive through the beast, you gain the benefit of any special senses it has, such as darkvision or blindsight, but you are blinded and deafened with regard to your own surroundings.",
+    "h": "",
+    "dt": "",
+    "at": "",
+    "sv": ""
+   }
+  },
+  {
+   "kind": "Spell",
+   "name": "Blade Ward",
+   "src": "phb-2014",
+   "ed": "2014",
+   "stableId": "c5:spell:2014:phb-2014:blade-ward",
+   "action": "replace",
+   "releaseGate": "PASS",
+   "productionReady": true,
+   "review": {
+    "sourceVerified": true,
+    "mechanicsVerified": true,
+    "dependenciesVerified": true,
+    "runtimeVerified": true,
+    "distributionCleared": true,
+    "evidence": "C5 pilot (issue #34), 2026-12-07: full rules written in the Forge's own words from Player's Handbook (2014), p. 218; level, school, casting time, range, components, duration and printed class list checked against the book reference row and a public 5e reference. No book text copied. Owner rule on book content, 2026-12-07 (book and page on every entry)."
+   },
+   "payload": {
+    "n": "Blade Ward",
+    "src": "phb-2014",
+    "ed": "2014",
+    "page": 218,
+    "l": 0,
+    "s": "Abjuration",
+    "c": [
+     "Bard",
+     "Sorcerer",
+     "Warlock",
+     "Wizard"
+    ],
+    "t": "1 action",
+    "r": "Self",
+    "cp": "VS",
+    "m": "",
+    "du": "1 round",
+    "co": 0,
+    "ri": 0,
+    "d": "You trace a protective sigil in the air. Until the end of your next turn, you have resistance to bludgeoning, piercing and slashing damage dealt by weapon attacks.",
+    "h": "",
+    "dt": "",
+    "at": "",
+    "sv": ""
+   }
+  },
+  {
+   "kind": "Spell",
+   "name": "Circle of Power",
+   "src": "phb-2014",
+   "ed": "2014",
+   "stableId": "c5:spell:2014:phb-2014:circle-of-power",
+   "action": "replace",
+   "releaseGate": "PASS",
+   "productionReady": true,
+   "review": {
+    "sourceVerified": true,
+    "mechanicsVerified": true,
+    "dependenciesVerified": true,
+    "runtimeVerified": true,
+    "distributionCleared": true,
+    "evidence": "C5 pilot (issue #34), 2026-12-07: full rules written in the Forge's own words from Player's Handbook (2014), p. 221; level, school, casting time, range, components, duration and printed class list checked against the book reference row and a public 5e reference. No book text copied. Owner rule on book content, 2026-12-07 (book and page on every entry)."
+   },
+   "payload": {
+    "n": "Circle of Power",
+    "src": "phb-2014",
+    "ed": "2014",
+    "page": 221,
+    "l": 5,
+    "s": "Abjuration",
+    "c": [
+     "Paladin"
+    ],
+    "t": "1 action",
+    "r": "Self (30-foot radius)",
+    "cp": "V",
+    "m": "",
+    "du": "Up to 10 minutes",
+    "co": 1,
+    "ri": 0,
+    "d": "Divine energy spreads from you in a 30-foot-radius sphere that weakens hostile magic. The sphere stays centered on you and moves with you until the spell ends.\n\nFor the duration, you and every friendly creature inside the sphere have advantage on saving throws against spells and other magical effects. In addition, when an affected creature succeeds on a saving throw against a spell or magical effect that would deal half damage on a success, it takes no damage instead.",
+    "h": "",
+    "dt": "",
+    "at": "",
+    "sv": ""
+   }
+  },
+  {
+   "kind": "Spell",
+   "name": "Cloud of Daggers",
+   "src": "phb-2014",
+   "ed": "2014",
+   "stableId": "c5:spell:2014:phb-2014:cloud-of-daggers",
+   "action": "replace",
+   "releaseGate": "PASS",
+   "productionReady": true,
+   "review": {
+    "sourceVerified": true,
+    "mechanicsVerified": true,
+    "dependenciesVerified": true,
+    "runtimeVerified": true,
+    "distributionCleared": true,
+    "evidence": "C5 pilot (issue #34), 2026-12-07: full rules written in the Forge's own words from Player's Handbook (2014), p. 222; level, school, casting time, range, components, duration and printed class list checked against the book reference row and a public 5e reference. No book text copied. Owner rule on book content, 2026-12-07 (book and page on every entry)."
+   },
+   "payload": {
+    "n": "Cloud of Daggers",
+    "src": "phb-2014",
+    "ed": "2014",
+    "page": 222,
+    "l": 2,
+    "s": "Conjuration",
+    "c": [
+     "Bard",
+     "Sorcerer",
+     "Warlock",
+     "Wizard"
+    ],
+    "t": "1 action",
+    "r": "60 feet",
+    "cp": "VSM",
+    "m": "A sliver of glass.",
+    "du": "Up to 1 minute",
+    "co": 1,
+    "ri": 0,
+    "d": "You fill a 5-foot cube, centered on a point you choose within range, with whirling daggers. A creature takes 4d4 slashing damage when it enters the cube for the first time on a turn or when it starts its turn there. There is no saving throw or attack roll.",
+    "h": "When you cast this spell with a spell slot of 3rd level or higher, the damage increases by 2d4 for each slot level above 2nd.",
+    "dt": "Slashing",
+    "at": "",
+    "sv": ""
+   }
+  },
+  {
+   "kind": "Spell",
+   "name": "Elemental Weapon",
+   "src": "phb-2014",
+   "ed": "2014",
+   "stableId": "c5:spell:2014:phb-2014:elemental-weapon",
+   "action": "replace",
+   "releaseGate": "PASS",
+   "productionReady": true,
+   "review": {
+    "sourceVerified": true,
+    "mechanicsVerified": true,
+    "dependenciesVerified": true,
+    "runtimeVerified": true,
+    "distributionCleared": true,
+    "evidence": "C5 pilot (issue #34), 2026-12-07: full rules written in the Forge's own words from Player's Handbook (2014), p. 237; level, school, casting time, range, components, duration and printed class list checked against the book reference row and a public 5e reference. No book text copied. Owner rule on book content, 2026-12-07 (book and page on every entry)."
+   },
+   "payload": {
+    "n": "Elemental Weapon",
+    "src": "phb-2014",
+    "ed": "2014",
+    "page": 237,
+    "l": 3,
+    "s": "Transmutation",
+    "c": [
+     "Paladin"
+    ],
+    "t": "1 action",
+    "r": "Touch",
+    "cp": "VS",
+    "m": "",
+    "du": "Up to 1 hour",
+    "co": 1,
+    "ri": 0,
+    "d": "A nonmagical weapon you touch becomes a magic weapon for the duration. Choose acid, cold, fire, lightning or thunder when you cast the spell. The weapon gains a +1 bonus to attack rolls, and each hit with it deals an extra 1d4 damage of the chosen type.",
+    "h": "With a 5th- or 6th-level slot, the attack bonus becomes +2 and the extra damage 2d4. With a slot of 7th level or higher, the bonus becomes +3 and the extra damage 3d4.",
+    "dt": "",
+    "at": "",
+    "sv": ""
+   }
+  },
+  {
+   "kind": "Spell",
+   "name": "Feign Death",
+   "src": "phb-2014",
+   "ed": "2014",
+   "stableId": "c5:spell:2014:phb-2014:feign-death",
+   "action": "replace",
+   "releaseGate": "PASS",
+   "productionReady": true,
+   "review": {
+    "sourceVerified": true,
+    "mechanicsVerified": true,
+    "dependenciesVerified": true,
+    "runtimeVerified": true,
+    "distributionCleared": true,
+    "evidence": "C5 pilot (issue #34), 2026-12-07: full rules written in the Forge's own words from Player's Handbook (2014), p. 240; level, school, casting time, range, components, duration and printed class list checked against the book reference row and a public 5e reference. No book text copied. Owner rule on book content, 2026-12-07 (book and page on every entry)."
+   },
+   "payload": {
+    "n": "Feign Death",
+    "src": "phb-2014",
+    "ed": "2014",
+    "page": 240,
+    "l": 3,
+    "s": "Necromancy",
+    "c": [
+     "Bard",
+     "Cleric",
+     "Druid",
+     "Wizard"
+    ],
+    "t": "1 action",
+    "r": "Touch",
+    "cp": "VSM",
+    "m": "A pinch of graveyard dirt.",
+    "du": "1 hour",
+    "co": 0,
+    "ri": 1,
+    "d": "You touch a willing creature and put it into a deathlike trance. Until the spell ends, or until you use an action to touch the target and end the spell, the target looks dead to any outward examination and to spells that check its condition.\n\nWhile entranced, the target is blinded and incapacitated, its speed is 0, and it has resistance to all damage except psychic damage. If the target has a disease or is poisoned when you cast the spell, or gets one while the spell lasts, the disease or poison has no effect until the spell ends.",
+    "h": "",
+    "dt": "",
+    "at": "",
+    "sv": ""
+   }
+  },
+  {
+   "kind": "Spell",
+   "name": "Phantasmal Force",
+   "src": "phb-2014",
+   "ed": "2014",
+   "stableId": "c5:spell:2014:phb-2014:phantasmal-force",
+   "action": "replace",
+   "releaseGate": "PASS",
+   "productionReady": true,
+   "review": {
+    "sourceVerified": true,
+    "mechanicsVerified": true,
+    "dependenciesVerified": true,
+    "runtimeVerified": true,
+    "distributionCleared": true,
+    "evidence": "C5 pilot (issue #34), 2026-12-07: full rules written in the Forge's own words from Player's Handbook (2014), p. 264; level, school, casting time, range, components, duration and printed class list checked against the book reference row and a public 5e reference. No book text copied. Owner rule on book content, 2026-12-07 (book and page on every entry)."
+   },
+   "payload": {
+    "n": "Phantasmal Force",
+    "src": "phb-2014",
+    "ed": "2014",
+    "page": 264,
+    "l": 2,
+    "s": "Illusion",
+    "c": [
+     "Bard",
+     "Sorcerer",
+     "Wizard"
+    ],
+    "t": "1 action",
+    "r": "60 feet",
+    "cp": "VSM",
+    "m": "A bit of fleece.",
+    "du": "Up to 1 minute",
+    "co": 1,
+    "ri": 0,
+    "d": "You plant an illusion in the mind of a creature you can see within range. The target makes an Intelligence saving throw. On a failure, you create an object, creature or other visible effect of your choice, no bigger than a 10-foot cube, that only the target can perceive, for the duration. Undead and constructs are unaffected.\n\nThe illusion includes sound, temperature and any other sensations you choose, all noticed only by the target. The target can use its action to study the illusion with an Intelligence (Investigation) check against your spell save DC; on a success it realizes the illusion is false and the spell ends.\n\nUntil then, the target believes the illusion is real and explains away anything illogical about it (for example, it thinks a bridge it crosses still holds it). It believes the illusion strongly enough to be hurt by it: an illusory creature can attack it, and illusory fire, acid or lava can burn it. Once each round on your turn, the illusion can deal 1d6 psychic damage to the target if the target is inside the illusion's area or within 5 feet of it, as long as the illusion is of something that could plausibly cause harm. The target perceives the damage as whatever type suits the illusion.",
+    "h": "",
+    "dt": "Psychic",
+    "at": "",
+    "sv": "INT"
+   }
+  },
+  {
+   "kind": "Spell",
+   "name": "Power Word Heal",
+   "src": "phb-2014",
+   "ed": "2014",
+   "stableId": "c5:spell:2014:phb-2014:power-word-heal",
+   "action": "replace",
+   "releaseGate": "PASS",
+   "productionReady": true,
+   "review": {
+    "sourceVerified": true,
+    "mechanicsVerified": true,
+    "dependenciesVerified": true,
+    "runtimeVerified": true,
+    "distributionCleared": true,
+    "evidence": "C5 pilot (issue #34), 2026-12-07: full rules written in the Forge's own words from Player's Handbook (2014), p. 266; level, school, casting time, range, components, duration and printed class list checked against the book reference row and a public 5e reference. No book text copied. Owner rule on book content, 2026-12-07 (book and page on every entry)."
+   },
+   "payload": {
+    "n": "Power Word Heal",
+    "src": "phb-2014",
+    "ed": "2014",
+    "page": 266,
+    "l": 9,
+    "s": "Evocation",
+    "c": [
+     "Bard"
+    ],
+    "t": "1 action",
+    "r": "Touch",
+    "cp": "VS",
+    "m": "",
+    "du": "Instantaneous",
+    "co": 0,
+    "ri": 0,
+    "d": "Healing energy floods a creature you touch. It regains all of its hit points. If it is charmed, frightened, paralyzed or stunned, that condition ends, and if it is prone, it can use its reaction to stand up. The spell has no effect on undead or constructs.",
+    "h": "",
+    "dt": "",
+    "at": "",
+    "sv": ""
+   }
+  },
+  {
+   "kind": "Spell",
+   "name": "Telepathy",
+   "src": "phb-2014",
+   "ed": "2014",
+   "stableId": "c5:spell:2014:phb-2014:telepathy",
+   "action": "replace",
+   "releaseGate": "PASS",
+   "productionReady": true,
+   "review": {
+    "sourceVerified": true,
+    "mechanicsVerified": true,
+    "dependenciesVerified": true,
+    "runtimeVerified": true,
+    "distributionCleared": true,
+    "evidence": "C5 pilot (issue #34), 2026-12-07: full rules written in the Forge's own words from Player's Handbook (2014), p. 281; level, school, casting time, range, components, duration and printed class list checked against the book reference row and a public 5e reference. No book text copied. Owner rule on book content, 2026-12-07 (book and page on every entry)."
+   },
+   "payload": {
+    "n": "Telepathy",
+    "src": "phb-2014",
+    "ed": "2014",
+    "page": 281,
+    "l": 8,
+    "s": "Evocation",
+    "c": [
+     "Wizard"
+    ],
+    "t": "1 action",
+    "r": "Unlimited",
+    "cp": "VSM",
+    "m": "A pair of linked silver rings.",
+    "du": "24 hours",
+    "co": 0,
+    "ri": 0,
+    "d": "You form a telepathic link between yourself and a willing creature you are familiar with. The creature can be anywhere on your plane of existence; the spell ends if either of you leaves that plane.\n\nUntil the spell ends, the two of you can instantly share words, images, sounds and other sensations through the link, and the target knows that it is you on the other end. Any creature with an Intelligence of 1 or more understands your words and the full sense of any sensations you send.",
+    "h": "",
+    "dt": "",
+    "at": "",
+    "sv": ""
+   }
+  },
+  {
+   "kind": "Spell",
+   "name": "Thorn Whip",
+   "src": "phb-2014",
+   "ed": "2014",
+   "stableId": "c5:spell:2014:phb-2014:thorn-whip",
+   "action": "replace",
+   "releaseGate": "PASS",
+   "productionReady": true,
+   "review": {
+    "sourceVerified": true,
+    "mechanicsVerified": true,
+    "dependenciesVerified": true,
+    "runtimeVerified": true,
+    "distributionCleared": true,
+    "evidence": "C5 pilot (issue #34), 2026-12-07: full rules written in the Forge's own words from Player's Handbook (2014), p. 282; level, school, casting time, range, components, duration and printed class list checked against the book reference row and a public 5e reference. No book text copied. Owner rule on book content, 2026-12-07 (book and page on every entry)."
+   },
+   "payload": {
+    "n": "Thorn Whip",
+    "src": "phb-2014",
+    "ed": "2014",
+    "page": 282,
+    "l": 0,
+    "s": "Transmutation",
+    "c": [
+     "Druid"
+    ],
+    "t": "1 action",
+    "r": "30 feet",
+    "cp": "VSM",
+    "m": "The stem of a plant with thorns.",
+    "du": "Instantaneous",
+    "co": 0,
+    "ri": 0,
+    "d": "A long, thorny vine lashes out from you at a creature within range. Make a melee spell attack against it. On a hit, it takes 1d6 piercing damage, and if it is Large or smaller you can pull it up to 10 feet closer to you.\n\nThe damage increases by 1d6 when you reach 5th level (2d6), 11th level (3d6) and 17th level (4d6).",
+    "h": "",
+    "dt": "Piercing",
+    "at": "melee",
+    "sv": ""
+   }
+  },
+  {
+   "kind": "Spell",
+   "name": "Tsunami",
+   "src": "phb-2014",
+   "ed": "2014",
+   "stableId": "c5:spell:2014:phb-2014:tsunami",
+   "action": "replace",
+   "releaseGate": "PASS",
+   "productionReady": true,
+   "review": {
+    "sourceVerified": true,
+    "mechanicsVerified": true,
+    "dependenciesVerified": true,
+    "runtimeVerified": true,
+    "distributionCleared": true,
+    "evidence": "C5 pilot (issue #34), 2026-12-07: full rules written in the Forge's own words from Player's Handbook (2014), p. 284; level, school, casting time, range, components, duration and printed class list checked against the book reference row and a public 5e reference. No book text copied. Owner rule on book content, 2026-12-07 (book and page on every entry)."
+   },
+   "payload": {
+    "n": "Tsunami",
+    "src": "phb-2014",
+    "ed": "2014",
+    "page": 284,
+    "l": 8,
+    "s": "Conjuration",
+    "c": [
+     "Druid"
+    ],
+    "t": "1 minute",
+    "r": "Sight",
+    "cp": "VS",
+    "m": "",
+    "du": "Up to 6 rounds",
+    "co": 1,
+    "ri": 0,
+    "d": "A wall of water appears at a point you choose within range. It can be up to 300 feet long, 300 feet high and 50 feet thick, and it lasts for the duration.\n\nWhen the wall appears, each creature in its area makes a Strength saving throw, taking 6d10 bludgeoning damage on a failure or half as much on a success.\n\nAt the start of each of your turns after that, the wall and everything in it moves 50 feet away from you. Any Huge or smaller creature inside the wall, or whose space the wall moves into, must succeed on a Strength saving throw or take 5d10 bludgeoning damage. A creature can take this damage only once per round. At the end of that turn, the wall loses 50 feet of height, and the damage creatures take from the spell on later rounds drops by 1d10. When the wall's height reaches 0 feet, the spell ends.\n\nA creature caught in the wall can move only by swimming, and because of the wave's force it must first succeed on a Strength (Athletics) check against your spell save DC to move at all; on a failure it can't move. A creature that leaves the wall falls to the ground.",
+    "h": "",
+    "dt": "Bludgeoning",
+    "at": "",
+    "sv": "STR"
+   }
+  }
+ ]
 }
