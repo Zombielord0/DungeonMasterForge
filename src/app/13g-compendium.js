@@ -1,6 +1,8 @@
 /* Cross-catalog search and read-only references. */
-const compendium = { rows: [], page: 0, request: 0, notice: "" };
 const COMPENDIUM_PAGE_SIZE = 60;
+const COMPENDIUM_PHONE_PAGE_SIZE = 20;
+const compendiumPhoneLayout = matchMedia("(max-width:600px), (pointer:coarse) and (max-width:950px)");
+const compendium = { rows: [], page: 0, pageSize: COMPENDIUM_PAGE_SIZE, request: 0, notice: "" };
 const compendiumTypes = ["Class", "Subclass", "Species", "Background", "Feat", "Spell", "Item", "Monster", "Other rules"];
 const compendiumCatalogs = new Map();
 function compendiumCatalog(meta, key) {
@@ -77,16 +79,23 @@ function compendiumSpeciesReferenceName(src, name) {
 }
 
 function renderCompendiumPage() {
-  const { rows, page, notice } = compendium;
-  const start = page * COMPENDIUM_PAGE_SIZE;
-  const end = Math.min(start + COMPENDIUM_PAGE_SIZE, rows.length);
-  const prev = $("#compendiumPrevious"), next = $("#compendiumNext");
+  const { rows, page, pageSize, notice } = compendium;
+  const start = page * pageSize;
+  const end = Math.min(start + pageSize, rows.length);
   const active = document.activeElement;
-  $("#compendiumPages").hidden = rows.length <= COMPENDIUM_PAGE_SIZE;
-  prev.disabled = page === 0;
-  next.disabled = end >= rows.length;
-  if (active === prev && prev.disabled && !next.disabled) next.focus();
-  if (active === next && next.disabled && !prev.disabled) prev.focus();
+  const phone = compendiumPhoneLayout.matches;
+  for (const [group, previous, nextPage] of [
+    ["#compendiumPages", "#compendiumPrevious", "#compendiumNext"],
+    ["#compendiumPhonePages", "#compendiumPhonePrevious", "#compendiumPhoneNext"]
+  ]) {
+    const prev = $(previous), next = $(nextPage);
+    $(group).hidden = rows.length <= pageSize;
+    prev.disabled = page === 0;
+    next.disabled = end >= rows.length;
+    // Keep the existing desktop pager focus behavior. Phones jump to the new results.
+    if (!phone && active === prev && prev.disabled && !next.disabled) next.focus();
+    if (!phone && active === next && next.disabled && !prev.disabled) prev.focus();
+  }
   const count = rows.length ? `Showing ${(start + 1).toLocaleString()}–${end.toLocaleString()} of ${rows.length.toLocaleString()} entries` : "0 matches";
   $("#compendiumCount").textContent = count + notice;
   const canQueue = (!window.Portal?.views || Portal.views.includes("tracker")) && Store.list().length;
@@ -238,7 +247,9 @@ async function compendiumSearch() {
   const results = $("#compendiumResults"), query = $("#compendiumQuery").value;
   compendium.rows = [];
   compendium.page = 0;
-  $("#compendiumPages").hidden = true;
+  // Keep page boundaries stable during the search, including if a phone rotates.
+  compendium.pageSize = compendiumPhoneLayout.matches ? COMPENDIUM_PHONE_PAGE_SIZE : COMPENDIUM_PAGE_SIZE;
+  $("#compendiumPages").hidden = $("#compendiumPhonePages").hidden = true;
   results.innerHTML = "";
   $("#compendiumCount").textContent = compendiumText(query) ? "Searching…" : "Loading catalog…";
   const { rows: matches, notice } = await compendiumMatches({ query, ed: edition.value, type: typeSelect.value });
@@ -254,7 +265,7 @@ async function compendiumSearch() {
   let index = queued ? matches.findIndex(row => queuedIdentity(row) && row.name === queued.name) : -1;
   if (queued && index < 0 && queuedName !== queued.name)
     index = matches.findIndex(row => queuedIdentity(row) && row.name === queuedName);
-  if (index >= 0) compendium.page = Math.floor(index / COMPENDIUM_PAGE_SIZE);
+  if (index >= 0) compendium.page = Math.floor(index / compendium.pageSize);
   renderCompendiumPage();
   if (index >= 0 && location.hash === "#compendium") matches[index].open($(`[data-compendium-result="${index}"]`));
   else if (queued) toast("The queued reference is unavailable in this campaign.");
@@ -262,14 +273,21 @@ async function compendiumSearch() {
 $("#compendiumType").insertAdjacentHTML("beforeend", compendiumTypes.map(type => `<option value="${type}">${type}</option>`).join(""));
 $("#compendiumForm").addEventListener("submit", e => { e.preventDefault(); compendiumSearch(); });
 $("#compendiumForm").addEventListener("input", compendiumSearch);
-$("#compendiumPrevious").addEventListener("click", () => {
-  compendium.page--;
+function changeCompendiumPage(delta) {
+  const page = compendium.page + delta;
+  if (page < 0 || page * compendium.pageSize >= compendium.rows.length) return;
+  compendium.page = page;
   renderCompendiumPage();
-});
-$("#compendiumNext").addEventListener("click", () => {
-  compendium.page++;
-  renderCompendiumPage();
-});
+  if (compendiumPhoneLayout.matches) {
+    const count = $("#compendiumCount");
+    count.focus({ preventScroll: true });
+    count.scrollIntoView({ block: "start", behavior: "instant" });
+  }
+}
+for (const id of ["#compendiumPrevious", "#compendiumPhonePrevious"])
+  $(id).addEventListener("click", () => changeCompendiumPage(-1));
+for (const id of ["#compendiumNext", "#compendiumPhoneNext"])
+  $(id).addEventListener("click", () => changeCompendiumPage(1));
 $("#compendiumResults").addEventListener("click", async e => {
   const queue = e.target.closest("[data-compendium-queue]");
   if (queue) {

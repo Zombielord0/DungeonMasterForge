@@ -49,28 +49,61 @@ function orderMove(list, key, how, scopeEl, targetKey, after) {
 /* Section widths are display preferences, separate from order and from saved characters. */
 const SHEET_WIDTH_KEY = "dmforge.sheetWidths.v1";
 const SHEET_RESIZABLE = "[data-table-abilities], #sec-magic-items, #sec-features, #sec-notes, #sec-gbitems, #sec-gbres";
-const SHEET_WIDTHS = new Set(["half", "full"]);
+const SHEET_WIDTHS = new Set(["quarter", "half", "three-quarters", "full"]);
+const layoutWidthOptions = '<option value="">Auto width</option><option value="quarter">Quarter width</option><option value="half">Half width</option><option value="three-quarters">Three-quarter width</option><option value="full">Full width</option>';
+const sheetWidthKey = (box, mode) => mode + "|" + (box.id || box.dataset.box || "abilities");
+
+function sheetWidthsSave(prefs) {
+  try {
+    if (prefs.size) localStorage.setItem(SHEET_WIDTH_KEY, JSON.stringify(Object.fromEntries(prefs)));
+    else localStorage.removeItem(SHEET_WIDTH_KEY);
+  } catch { }
+}
 
 function sheetWidthsGet() {
   try { return new Map(Object.entries(JSON.parse(localStorage.getItem(SHEET_WIDTH_KEY) || "{}") || {})); }
   catch { return new Map(); }
 }
 
+const sheetCustomWidth = width => typeof width === "string" && /^span-(?:[3-9]|1[0-2])$/.test(width) ? Number(width.slice(5)) : null;
+const validSheetWidth = width => SHEET_WIDTHS.has(width) || sheetCustomWidth(width) !== null;
+
 function sheetWidthSet(box, width) {
   if (SHEET_WIDTHS.has(width)) box.dataset.sectionWidth = width;
   else delete box.dataset.sectionWidth;
+  const span = sheetCustomWidth(width);
+  if (span) {
+    box.dataset.customWidth = String(span);
+    box.style.setProperty("--sheet-custom-span", span);
+    box.style.setProperty("--sheet-compact-span", Math.max(6, span));
+  } else {
+    delete box.dataset.customWidth;
+    box.style.removeProperty("--sheet-custom-span");
+    box.style.removeProperty("--sheet-compact-span");
+  }
+}
+
+function sheetWidthSelect(select, width) {
+  select.querySelector("[data-layout-custom-option]")?.remove();
+  const span = sheetCustomWidth(width);
+  if (span) {
+    const option = new Option(`Custom (${Math.round(span * 100 / 12)}%)`, width);
+    option.dataset.layoutCustomOption = "";
+    select.add(option);
+  }
+  select.value = validSheetWidth(width) ? width : "";
 }
 
 function sheetWidthsApply(main, mode) {
   const prefs = sheetWidthsGet();
   for (const box of main.querySelectorAll(SHEET_RESIZABLE)) {
-    const h = box.firstElementChild, title = foldTitle(h), key = mode + "|" + (box.id || "abilities");
+    const h = box.firstElementChild, title = foldTitle(h), key = sheetWidthKey(box, mode);
     const width = prefs.get(key);
     box.classList.add("sheet-flex-section");
     sheetWidthSet(box, width);
     h.insertAdjacentHTML("beforeend", `<select class="sheet-section-width" data-section-width-key="${esc(key)}"
-      title="Section width" aria-label="${esc(title)} section width"><option value="">Auto width</option><option value="half">Half width</option><option value="full">Full width</option></select>`);
-    h.querySelector(".sheet-section-width").value = SHEET_WIDTHS.has(width) ? width : "";
+      title="Section width" aria-label="${esc(title)} section width">${layoutWidthOptions}</select>`);
+    sheetWidthSelect(h.querySelector(".sheet-section-width"), width);
   }
 }
 
@@ -78,18 +111,24 @@ document.addEventListener("change", e => {
   const select = e.target.closest("#rosterMain [data-section-width-key]");
   if (!select) return;
   const key = select.dataset.sectionWidthKey, width = select.value, prefs = sheetWidthsGet();
-  if (SHEET_WIDTHS.has(width)) prefs.set(key, width); else prefs.delete(key);
-  try {
-    if (prefs.size) localStorage.setItem(SHEET_WIDTH_KEY, JSON.stringify(Object.fromEntries(prefs)));
-    else localStorage.removeItem(SHEET_WIDTH_KEY);
-  } catch { }
-  const box = select.parentElement.parentElement;
+  if (validSheetWidth(width)) prefs.set(key, width); else prefs.delete(key);
+  sheetWidthsSave(prefs);
+  const main = $("#rosterMain"), box = select.closest(".sheet-flex-section");
   sheetWidthSet(box, width);
+  const editor = [...main.querySelectorAll("[data-layout-width]")].find(el => el.dataset.layoutWidth === key);
+  if (editor) sheetWidthSelect(editor, width);
+  updateSheetResizeHandle(box);
   growSheetTextareas(box);
 });
 
 /* ---------------- boxes ---------------- */
-function sheetLayoutGet() { try { const v = JSON.parse(localStorage.getItem(LAYOUT_KEY) || "[]"); return Array.isArray(v) ? v.filter(x => typeof x === "string").slice(0, 80) : []; } catch { return []; } }
+function sheetStoredList(key) {
+  try {
+    const v = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(v) ? [...new Set(v.filter(x => typeof x === "string"))].slice(0, 80) : [];
+  } catch { return []; }
+}
+const sheetLayoutGet = () => sheetStoredList(LAYOUT_KEY);
 function sheetLayoutSet(keys) { try { if (keys && keys.length) localStorage.setItem(LAYOUT_KEY, JSON.stringify(keys)); else localStorage.removeItem(LAYOUT_KEY); } catch { } }
 const isSheetBox = el => el && el.nodeType === 1 && el.firstElementChild && el.firstElementChild.classList.contains("sec-h") && (el.classList.contains("sec") || el.classList.contains("card"));
 const boxKeyOf = el => (el.id ? el.id.replace(/^sec-/, "") : "") || (typeof foldTitle === "function" ? foldTitle(el.firstElementChild) : "").toLowerCase();
@@ -164,6 +203,248 @@ document.addEventListener("click", e => {
     }
   }
 }, true);
+
+/* Layout editing is display-only, with separate layouts for the two wide sheets.
+   Phone Table View keeps its own navigation and layout; hiding a desktop card never hides a phone control. */
+const sheetHideKey = mode => "dmforge.sheetHidden." + mode + ".v1";
+const GESTALT_LAYOUT_KEY = "dmforge.sheetLayout.gestalt.v1";
+const layoutEditorOpen = new Set();
+const EDITABLE_GESTALT_PANEL = "#sec-gbatk,#sec-gbturn,#sec-gbres,#sec-gbgear,#sec-gbitems,#sec-spells,#sec-invocations,#sec-features,#sec-gbfeats,.sec[data-table-group=skills]";
+const desktopSheetPanels = (main, mode) => mode === "standard"
+  ? [...main.querySelectorAll(".sheet-boxes > [data-box]")]
+  : [...(main.querySelector(".gb-sheet")?.children || [])].filter(el => el.matches(EDITABLE_GESTALT_PANEL) && isSheetBox(el));
+const sheetPanelKey = (el, mode) => mode === "standard" ? el.dataset.box : boxKeyOf(el);
+
+function sheetListSave(key, list) {
+  try {
+    if (list.length) localStorage.setItem(key, JSON.stringify(list));
+    else localStorage.removeItem(key);
+  } catch { }
+}
+
+function applyDesktopSheetLayout(main, mode) {
+  let panels = desktopSheetPanels(main, mode);
+  if (!panels.length) return;
+  if (mode === "gestalt" && panels.length > 1) {
+    const byKey = new Map(panels.map(el => [sheetPanelKey(el, mode), el]));
+    const order = boxOrder([...byKey.keys()], sheetStoredList(GESTALT_LAYOUT_KEY));
+    // Keep setup, vitals and campaign status in their original slots.
+    const slots = panels.map(el => {
+      const marker = document.createComment("panel slot"); el.before(marker); return marker;
+    });
+    slots.forEach((slot, i) => slot.replaceWith(byKey.get(order[i])));
+    panels = desktopSheetPanels(main, mode);
+  }
+  const widths = sheetWidthsGet(), hidden = new Set(sheetStoredList(sheetHideKey(mode)));
+  const jumps = mode === "standard" ? $("#sheetJumpLinks") : $(".sheet-jump", main);
+  const rows = panels.map((box, i) => {
+    const key = sheetPanelKey(box, mode);
+    const title = foldTitle(box.firstElementChild) || key;
+    const widthKey = sheetWidthKey(box, mode);
+    box.classList.add("sheet-flex-section");
+    sheetWidthSet(box, widths.get(widthKey));
+    box.firstElementChild.insertAdjacentHTML("beforeend", `<button class="btn sm sheet-resize-grip" type="button" role="slider"
+      aria-label="Resize ${esc(title)} panel" aria-orientation="horizontal" data-layout-resize="${esc(widthKey)}"
+      title="Drag to resize, or use the arrow keys">↔</button>`);
+    box.classList.toggle("hidden", hidden.has(key));
+    const jump = [...(jumps?.querySelectorAll("[data-jump]") || [])].find(a => a.dataset.jump === key);
+    jump?.classList.toggle("hidden", hidden.has(key));
+    return `<div class="field" data-layout-panel="${esc(key)}"><strong>${esc(title)}</strong>
+      <div class="actions">
+        <button class="btn sm" type="button" data-layout-move="up" aria-label="Move ${esc(title)} earlier"${i ? "" : " disabled"}>↑ Earlier</button>
+        <button class="btn sm" type="button" data-layout-move="down" aria-label="Move ${esc(title)} later"${i < panels.length - 1 ? "" : " disabled"}>↓ Later</button>
+        <button class="btn sm" type="button" data-layout-visible aria-label="${hidden.has(key) ? "Show" : "Hide"} ${esc(title)}">${hidden.has(key) ? "Show" : "Hide"}</button>
+        <select class="sheet-section-width" data-layout-width="${esc(widthKey)}" aria-label="${esc(title)} panel width">${layoutWidthOptions}</select>
+      </div></div>`;
+  }).join("");
+  const editor = document.createElement("details");
+  editor.className = "card";
+  editor.dataset.sheetLayoutEditor = mode;
+  editor.open = layoutEditorOpen.has(mode);
+  editor.innerHTML = `<summary><strong>Layout Edit</strong></summary>
+    <p class="hint">Reorder panels, hide or restore them, and choose widths. On wider screens, drag a panel’s ↔ handle or use its arrow keys. This layout stays in this browser and does not change the character or the phone Table View.</p>
+    <p><button type="button" class="btn sm" data-layout-reset>Reset layout</button></p>
+    <div class="grid2">${rows}</div>`;
+  // On redraw reapply preferences without placing the editor inside a movable panel.
+  main.prepend(editor);
+  for (const field of editor.querySelectorAll("[data-layout-width]")) {
+    const width = widths.get(field.dataset.layoutWidth);
+    sheetWidthSelect(field, width);
+  }
+  main.toggleAttribute("data-sheet-resize-editing", editor.open);
+  panels.forEach(updateSheetResizeHandle);
+  editor.addEventListener("toggle", () => {
+    if (!editor.isConnected) return;
+    main.toggleAttribute("data-sheet-resize-editing", editor.open);
+    if (editor.open) {
+      layoutEditorOpen.add(mode);
+      panels.forEach(updateSheetResizeHandle);
+    } else {
+      layoutEditorOpen.delete(mode);
+      if (sheetResizeDrag) cancelSheetResize();
+    }
+  });
+}
+
+function refocusLayout(key, action) {
+  const editor = $('[data-sheet-layout-editor]');
+  const row = [...(editor?.querySelectorAll("[data-layout-panel]") || [])].find(el => el.dataset.layoutPanel === key);
+  (row?.querySelector(action + ":not(:disabled)") || row?.querySelector("[data-layout-visible]") || editor?.querySelector("summary"))?.focus({preventScroll: true});
+}
+
+document.addEventListener("click", e => {
+  const editor = e.target.closest?.("#rosterMain [data-sheet-layout-editor]");
+  if (!editor) return;
+  const mode = editor.dataset.sheetLayoutEditor, row = e.target.closest("[data-layout-panel]");
+  const key = row?.dataset.layoutPanel;
+  const action = e.target.closest("[data-layout-reset], [data-layout-visible], [data-layout-move]");
+  if (!action) return;
+  // The edit drawer is open when its controls are used; retain that across redraws.
+  layoutEditorOpen.add(mode);
+  if (action.hasAttribute("data-layout-reset")) {
+    sheetListSave(mode === "standard" ? LAYOUT_KEY : GESTALT_LAYOUT_KEY, []);
+    sheetListSave(sheetHideKey(mode), []);
+    const prefs = sheetWidthsGet();
+    for (const widthKey of prefs.keys()) if (widthKey.startsWith(mode + "|")) prefs.delete(widthKey);
+    sheetWidthsSave(prefs);
+  } else if (action.hasAttribute("data-layout-visible")) {
+    const hidden = new Set(sheetStoredList(sheetHideKey(mode)));
+    if (hidden.has(key)) hidden.delete(key); else hidden.add(key);
+    sheetListSave(sheetHideKey(mode), [...hidden]);
+  } else if (mode === "standard") {
+    boxMove(key, action.dataset.layoutMove);
+    refocusLayout(key, `[data-layout-move="${action.dataset.layoutMove}"]`);
+    return;
+  } else {
+    const order = desktopSheetPanels($("#rosterMain"), mode).map(el => sheetPanelKey(el, mode));
+    const i = order.indexOf(key), j = i + (action.dataset.layoutMove === "up" ? -1 : 1);
+    if (i < 0 || j < 0 || j >= order.length) return;
+    [order[i], order[j]] = [order[j], order[i]];
+    sheetListSave(GESTALT_LAYOUT_KEY, [...order, ...sheetStoredList(GESTALT_LAYOUT_KEY).filter(k => !order.includes(k))]);
+  }
+  renderRosterMain();
+  refocusLayout(key, action.hasAttribute("data-layout-move") ? `[data-layout-move="${action.dataset.layoutMove}"]` : "[data-layout-visible]");
+});
+
+document.addEventListener("change", e => {
+  const select = e.target.closest?.("#rosterMain [data-layout-width]");
+  if (!select) return;
+  const main = $("#rosterMain"), mode = select.closest("[data-sheet-layout-editor]").dataset.sheetLayoutEditor;
+  const key = select.dataset.layoutWidth, width = select.value, prefs = sheetWidthsGet();
+  if (validSheetWidth(width)) prefs.set(key, width); else prefs.delete(key);
+  sheetWidthsSave(prefs);
+  const box = desktopSheetPanels(main, mode).find(el => sheetWidthKey(el, mode) === key);
+  if (!box) return;
+  sheetWidthSet(box, width);
+  const quick = box.querySelector("[data-section-width-key]");
+  if (quick) sheetWidthSelect(quick, width);
+  updateSheetResizeHandle(box);
+  growSheetTextareas(box);
+});
+
+/* Width snapping follows the 12 desktop columns; the phone layout never sees these handles. */
+const sheetResizeWide = matchMedia("(min-width:1200px)");
+const sheetResizeEnabled = matchMedia("(min-width:901px)");
+const sheetResizeMin = () => sheetResizeWide.matches ? 3 : 6;
+const sheetClampSpan = span => Math.min(12, Math.max(sheetResizeMin(), span));
+let sheetResizeDrag = null;
+
+function sheetSpanForBox(box) {
+  const preset = {quarter: 3, half: 6, "three-quarters": 9, full: 12}[box.dataset.sectionWidth];
+  if (!sheetResizeWide.matches && preset === 9) return 12; // compact three-quarter preset is full
+  return sheetClampSpan(Number(box.dataset.customWidth) || preset || (box.classList.contains("box-half") ? 6 : 12));
+}
+
+function updateSheetResizeHandle(box) {
+  const handle = box.firstElementChild?.querySelector("[data-layout-resize]");
+  if (!handle) return;
+  const percent = span => Math.round(span * 100 / 12);
+  const current = percent(sheetSpanForBox(box));
+  handle.setAttribute("aria-valuemin", percent(sheetResizeMin()));
+  handle.setAttribute("aria-valuemax", 100);
+  handle.setAttribute("aria-valuenow", current);
+  handle.setAttribute("aria-valuetext", current + "% width");
+}
+
+function persistSheetResize(handle, box, span) {
+  const key = handle.dataset.layoutResize, width = "span-" + span, prefs = sheetWidthsGet();
+  prefs.set(key, width);
+  sheetWidthsSave(prefs);
+  const editor = [...$("#rosterMain").querySelectorAll("[data-layout-width]")].find(el => el.dataset.layoutWidth === key);
+  const quick = box.firstElementChild.querySelector("[data-section-width-key]");
+  if (editor) sheetWidthSelect(editor, width);
+  if (quick) sheetWidthSelect(quick, width);
+  growSheetTextareas(box);
+}
+
+function cancelSheetResize() {
+  const drag = sheetResizeDrag;
+  sheetResizeDrag = null;
+  if (!drag) return;
+  if (drag.handle.hasPointerCapture(drag.pointer)) drag.handle.releasePointerCapture(drag.pointer);
+  if (!drag.box.isConnected) return;
+  drag.box.classList.remove("sheet-resize-active");
+  sheetWidthSet(drag.box, drag.previous);
+  updateSheetResizeHandle(drag.box);
+  growSheetTextareas(drag.box);
+}
+
+document.addEventListener("pointerdown", e => {
+  const handle = e.target.closest?.("#rosterMain [data-layout-resize]");
+  if (!handle || !sheetResizeEnabled.matches || !e.isPrimary || e.button !== 0 || sheetResizeDrag) return;
+  const box = handle.closest(".sheet-flex-section"), grid = box.parentElement;
+  const style = getComputedStyle(grid), gap = parseFloat(style.columnGap) || 0;
+  const width = grid.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0);
+  if (!width) return;
+  e.preventDefault();
+  handle.focus({preventScroll:true});
+  try { handle.setPointerCapture(e.pointerId); } catch { return; }
+  const from = sheetSpanForBox(box);
+  sheetResizeDrag = { handle, box, from, span: from, anchor: e.clientX, pointer: e.pointerId, step: (width + gap) / 12,
+    previous: box.dataset.customWidth ? "span-" + box.dataset.customWidth : box.dataset.sectionWidth };
+  box.classList.add("sheet-resize-active");
+});
+
+document.addEventListener("pointermove", e => {
+  const drag = sheetResizeDrag;
+  if (!drag || drag.pointer !== e.pointerId) return;
+  if (!drag.box.isConnected) { cancelSheetResize(); return; }
+  const span = sheetClampSpan(drag.from + Math.round((e.clientX - drag.anchor) / drag.step));
+  if (span === drag.span) return;
+  drag.span = span;
+  sheetWidthSet(drag.box, span === drag.from ? drag.previous : "span-" + span);
+  updateSheetResizeHandle(drag.box);
+});
+
+document.addEventListener("pointerup", e => {
+  const drag = sheetResizeDrag;
+  if (!drag || drag.pointer !== e.pointerId) return;
+  sheetResizeDrag = null;
+  drag.box.classList.remove("sheet-resize-active");
+  if (drag.box.isConnected && drag.span !== drag.from) persistSheetResize(drag.handle, drag.box, drag.span);
+});
+for (const type of ["pointercancel", "lostpointercapture"]) document.addEventListener(type, e => {
+  if (sheetResizeDrag?.pointer === e.pointerId) cancelSheetResize();
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && sheetResizeDrag) { e.preventDefault(); cancelSheetResize(); return; }
+  const handle = e.target.closest?.("#rosterMain [data-layout-resize]");
+  if (!handle || !sheetResizeEnabled.matches || !["ArrowLeft", "ArrowRight", "ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
+  e.preventDefault();
+  cancelSheetResize();
+  const box = handle.closest(".sheet-flex-section"), current = sheetSpanForBox(box);
+  const span = sheetClampSpan(e.key === "Home" ? sheetResizeMin() : e.key === "End" ? 12
+    : current + (["ArrowLeft", "ArrowDown"].includes(e.key) ? -1 : 1));
+  if (span === current) return;
+  sheetWidthSet(box, "span-" + span);
+  updateSheetResizeHandle(box);
+  persistSheetResize(handle, box, span);
+});
+for (const mq of [sheetResizeWide, sheetResizeEnabled]) mq.addEventListener("change", () => {
+  cancelSheetResize();
+  $$("#rosterMain [data-layout-resize]").forEach(handle => updateSheetResizeHandle(handle.closest(".sheet-flex-section")));
+});
 
 /* ---------------- drag and drop (laptops; phones use the arrows) ---------------- */
 const DRAG = { kind: "", key: "", list: "", scope: null };

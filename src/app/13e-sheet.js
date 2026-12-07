@@ -17,6 +17,7 @@ function renderRosterTab() { renderRoster(); renderRosterMain(); }
 function renderRosterMain() {
   const c = rosterCur(), main = $("#rosterMain"), jumps = $("#sheetJumpLinks");
   const privateNote = window.Portal?.privateMode?.() ? '<p class="hint"><strong>Private characters</strong> · Only you can see these sheets. Add a separate copy to a campaign when you’re ready.</p>' : "";
+  main.removeAttribute("data-sheet-resize-editing");
   restoreSheetFightReturn();
   const tableState = sheetTableState(main, c);
   const previousTable = $("#sheetTablePanels", main);
@@ -30,6 +31,7 @@ function renderRosterMain() {
     main.innerHTML = privateNote + (pcIsDraft(c) ? draftBarHTML(c) : "") + gestaltSheetHTML(c, hdrPhone.matches);
     sheetWidthsApply(main, "gestalt");
     if (hdrPhone.matches) applyGestaltSheetTable(c, main, tableState);
+    else applyDesktopSheetLayout(main, "gestalt");
     syncSheetTableNav();
     return;
   }
@@ -50,6 +52,7 @@ function renderRosterMain() {
   main.innerHTML = privateNote + (pcIsDraft(c) ? draftBarHTML(c) : "") + rosterHTML(c); sheetBoxesApply(main);
   sheetWidthsApply(main, "standard");
   if (hdrPhone.matches) applySheetTable(c, main, tableState);
+  else applyDesktopSheetLayout(main, "standard");
   syncSheetTableNav(); renderCampList(); growSheetTextareas(main);
 }
 /* A newly forged character is a draft until saved: everything on the sheet works, and this bar keeps, rerolls or discards it.

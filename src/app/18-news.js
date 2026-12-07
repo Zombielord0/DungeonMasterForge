@@ -2,6 +2,16 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-07-tracker-phone-navigation", date:"2026-12-07", title:"Reach campaign sections more easily on phones", go:"tracker", items:[
+    "Overview, Open Session, Encounters, and Party stay up front. More sections brings the rest into reach and shows which section is open."] },
+  { id:"2026-12-07-sheet-drag-resize", date:"2026-12-07", title:"Drag to resize character-sheet panels", go:"roster", items:[
+    "In Layout Edit on a wider screen, drag a panel’s resize handle or adjust it with the keyboard. The width snaps to the sheet grid and stays in this browser."] },
+  { id:"2026-12-07-personal-sheet-layout", date:"2026-12-07", title:"Arrange your character sheet with Layout Edit", go:"roster", items:[
+    "On a wider screen, choose panel widths, reorder sections, hide what you don’t use, and restore the default layout whenever you want.",
+    "Standard and Gestalt layouts are saved separately in your browser. Layout Edit doesn’t change the character or your phone’s Table View."] },
+  { id:"2026-12-07-mobile-compendium-browsing", date:"2026-12-07", title:"Browse the Compendium more easily on phones", go:"compendium", items:[
+    "Search and filters fit the screen. Pages are shorter on phones, and you can move to the next page from either end.",
+    "Reference dialogs use the available screen space, with larger controls for opening and closing details."] },
   { id:"2026-12-06-revised-support-spell-overviews", date:"2026-12-06", title:"Read more about eight revised support and control spells", go:"compendium", items:[
     "Open the Compendium Overview to see how spells like Bless, Guidance and Lesser Restoration fit into play. The Rules tab, casting, and prepared spell lists stay as they were."
   ] },

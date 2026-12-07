@@ -1469,6 +1469,37 @@ nav a[data-view=requests]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.
 .next-session li { margin-block: 6px; }
 .compendium-entry { display: grid; align-content: start; gap: 4px; min-width: 0; }
 .compendium-entry > .btn { justify-self: start; }
+.compendium-phone-pages { display: none; }
+
+/* Phone Compendium: one scan column, touch-sized filters and a pager at both ends. */
+@media (max-width:600px), (pointer:coarse) and (max-width:950px) {
+  #view-compendium .compendium-filters {
+    display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px;
+  }
+  #view-compendium .compendium-query { grid-column: 1/-1; }
+  #view-compendium .compendium-filters :is(input,select) { width: 100%; min-width: 0; min-height: 44px; font-size: 1rem; }
+  #view-compendium .compendium-list-controls { display: grid; grid-template-columns: minmax(0,1fr); }
+  #compendiumCount { scroll-margin-top: calc(var(--hdr-h, 64px) + 16px); overflow-wrap: anywhere; }
+  #compendiumCount:focus-visible { outline: 2px solid var(--gold2); outline-offset: 2px; }
+  #view-compendium :is(.compendium-pages,.compendium-phone-pages):not([hidden]) {
+    display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px;
+  }
+  #view-compendium .compendium-phone-pages { margin-block-start: 12px; }
+  #view-compendium .compendium-results { grid-template-columns: minmax(0,1fr); }
+  #view-compendium .compendium-entry { gap: 2px; overflow-wrap: anywhere; }
+  #view-compendium .compendium-entry .camp-item { margin-bottom: 0; }
+  #view-compendium .compendium-entry > .btn { justify-self: end; }
+  #view-compendium :is(.compendium-pages,.compendium-phone-pages,.compendium-entry) button { min-height: 44px; }
+  body:has(#view-compendium.active) .character-reference {
+    inset: 0; margin: 0; width: 100%; max-width: none; height: 100%; height: 100dvh;
+    max-height: none; border: 0; border-radius: 0; overflow-wrap: anywhere; overscroll-behavior: contain;
+    padding: 0 max(1rem,env(safe-area-inset-right)) max(1rem,env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left));
+  }
+  body:has(#view-compendium.active) .character-reference-heading { padding-top: max(.75rem,env(safe-area-inset-top)); }
+  body:has(#view-compendium.active) .character-reference :is(button,select) { min-height: 44px; }
+  html:has(#view-compendium.active):has(.character-reference[open]) { overflow: hidden; }
+}
+
 .combat-history { margin-block: 8px; }
 
 /* ==== Rulebook parchment (2026-11-23) ====
@@ -1995,3 +2026,73 @@ html.fight-open{overflow:hidden}
 /* A campaign edition lock removes other edition choices without hiding existing sheets. */
 .opt[hidden], #campaignSources [data-book-edition][hidden], #campaignSources [data-legacy-species][hidden]{display:none}
 #dmSettingsMain form{margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:10px}
+
+/* Personal Layout Edit: use a coarser grid when an intermediate-width card would be too narrow. */
+@media (min-width:901px) {
+  #rosterMain > .gb-sheet:has(> [data-section-width="quarter"]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px;align-items:start}
+  #rosterMain > .gb-sheet:has(> [data-section-width="quarter"]) > *{grid-column:1/-1;min-width:0}
+  #rosterMain .sheet-boxes > [data-section-width="quarter"],#rosterMain > .gb-sheet > [data-section-width="quarter"],#rosterMain > .gb-sheet > [data-section-width="half"]{grid-column:span 1}
+  #rosterMain .sheet-boxes > [data-section-width="three-quarters"],#rosterMain > .gb-sheet > [data-section-width="three-quarters"]{grid-column:1/-1}
+}
+@media (min-width:1200px) {
+  #rosterMain .sheet-boxes,#rosterMain > .gb-sheet:has(> :is([data-section-width="quarter"],[data-section-width="half"],[data-section-width="three-quarters"])){
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:10px;align-items:start
+  }
+  #rosterMain > .gb-sheet:has(> [data-section-width="three-quarters"]) > *{grid-column:1/-1;min-width:0}
+  #rosterMain .sheet-boxes > [data-box].box-half,#rosterMain .sheet-boxes > [data-section-width="half"],#rosterMain > .gb-sheet > [data-section-width="half"]{grid-column:span 2}
+  #rosterMain .sheet-boxes > [data-section-width="quarter"],#rosterMain > .gb-sheet > [data-section-width="quarter"]{grid-column:span 1}
+  #rosterMain .sheet-boxes > [data-section-width="three-quarters"],#rosterMain > .gb-sheet > [data-section-width="three-quarters"]{grid-column:span 3}
+  #rosterMain .sheet-boxes > [data-section-width="full"]{grid-column:1/-1}
+}
+[data-sheet-layout-editor] summary{cursor:pointer}
+
+
+/* Campaign Tracker phone navigation reuses the existing section buttons and counts. */
+#view-tracker .tracker-sections [data-tracker-more] { display: none; }
+@media (max-width:600px), (pointer:coarse) and (max-width:950px) {
+  #view-tracker .tracker-sections {
+    display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); overflow: visible;
+    margin-inline: 0; gap: 6px; padding-block-end: 8px;
+    scroll-margin-top: calc(var(--hdr-h,64px) + 12px);
+  }
+  #view-tracker .tracker-sections button {
+    min-width: 0; min-height: 44px; padding: 6px; border: 1px solid var(--line); border-radius: 6px;
+    background: var(--well); white-space: normal; overflow-wrap: anywhere; text-align: center;
+  }
+  #view-tracker .tracker-sections button[aria-current="true"] { border-color: var(--gold); color: var(--gold2); }
+  #view-tracker .tracker-sections button:focus-visible { outline: 2px solid var(--gold2); outline-offset: 1px; }
+  #view-tracker .tracker-sections [data-tracker-more] { display: block; grid-column: 1/-1; }
+  #view-tracker .tracker-sections:has([data-tracker-more][aria-expanded="false"]) [data-tracker-extra] { display: none; }
+  #view-tracker .tracker-more-marker { display: inline-block; margin-inline-start: .25rem; }
+  #view-tracker [data-tracker-more][aria-expanded="true"] .tracker-more-marker { transform: rotate(180deg); }
+}
+@media (min-width:650px) and (max-width:950px) and (pointer:coarse) {
+  #view-tracker .tracker-sections { grid-template-columns: repeat(4,minmax(0,1fr)); }
+}
+
+/* Drag resizing is an editor-only desktop affordance; custom widths follow the same readable grid. */
+#rosterMain .sheet-resize-grip{display:none}
+@media (min-width:901px) {
+  #rosterMain[data-sheet-resize-editing] .sheet-resize-grip{display:inline-flex;align-items:center;justify-content:center;margin-inline-start:auto;min-width:44px;min-height:36px;cursor:ew-resize;touch-action:none;user-select:none}
+  #rosterMain .sheet-resize-active{outline:2px solid var(--gold)}
+  #rosterMain .sheet-boxes:has(> [data-custom-width]),#rosterMain > .gb-sheet:has(> [data-custom-width]){
+    display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:10px;align-items:start
+  }
+  #rosterMain .sheet-boxes:has(> [data-custom-width]) > [data-box],#rosterMain > .gb-sheet:has(> [data-custom-width]) > *{
+    grid-column:span var(--sheet-compact-span,var(--sheet-normal-span,12));min-width:0
+  }
+  #rosterMain .sheet-boxes:has(> [data-custom-width]) > :is(.box-half,[data-section-width="half"],[data-section-width="quarter"]),
+  #rosterMain > .gb-sheet:has(> [data-custom-width]) > :is([data-section-width="half"],[data-section-width="quarter"]){--sheet-normal-span:6}
+  #rosterMain .sheet-boxes:has(> [data-custom-width]) > :is([data-section-width="full"],[data-section-width="three-quarters"]),
+  #rosterMain > .gb-sheet:has(> [data-custom-width]) > :is([data-section-width="full"],[data-section-width="three-quarters"]){--sheet-normal-span:12}
+}
+@media (min-width:1200px) {
+  #rosterMain .sheet-boxes:has(> [data-custom-width]) > [data-box],#rosterMain > .gb-sheet:has(> [data-custom-width]) > *{
+    grid-column:span var(--sheet-custom-span,var(--sheet-normal-span,12))
+  }
+  #rosterMain .sheet-boxes:has(> [data-custom-width]) > [data-section-width="quarter"],#rosterMain > .gb-sheet:has(> [data-custom-width]) > [data-section-width="quarter"]{--sheet-normal-span:3}
+  #rosterMain .sheet-boxes:has(> [data-custom-width]) > [data-section-width="three-quarters"],#rosterMain > .gb-sheet:has(> [data-custom-width]) > [data-section-width="three-quarters"]{--sheet-normal-span:9}
+}
+@media (pointer:coarse) and (min-width:901px) {
+  #rosterMain[data-sheet-resize-editing] .sheet-resize-grip{min-height:44px}
+}

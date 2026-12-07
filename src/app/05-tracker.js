@@ -2,6 +2,47 @@
 
 /* ======================= Campaign tracker ======================= */
 let activeId = null, subTab = "overview";
+const trackerPhoneLayout = matchMedia("(max-width:600px), (pointer:coarse) and (max-width:950px)");
+const TRACKER_PRIMARY = new Set(["overview", "session", "encounters", "party"]);
+let trackerMoreCamp = null;
+let trackerMoreOpen = false;
+
+function trackerSectionsHTML(tabs, campaign) {
+  if (trackerMoreCamp !== campaign) {
+    trackerMoreCamp = campaign;
+    trackerMoreOpen = false;
+  }
+  const activeExtra = tabs.find(([key]) => key === subTab && !TRACKER_PRIMARY.has(key));
+  return `<div class="subtabs tracker-sections" role="group" aria-label="Campaign sections">
+    ${tabs.map(([key, label, n], i) => `<button type="button" data-sub="${key}" data-tracker-order="${i}"${TRACKER_PRIMARY.has(key) ? "" : " data-tracker-extra"} class="${subTab === key ? "on" : ""}"${subTab === key ? ' aria-current="true"' : ""}>${label}${n !== undefined ? `<span class="n">${n}</span>` : ""}</button>`).join("")}
+    <button type="button" data-tracker-more aria-expanded="${trackerMoreOpen}"${activeExtra && !trackerMoreOpen ? ' aria-current="true"' : ""}>More sections${activeExtra ? ` <span class="tracker-section-current">· ${activeExtra[1]}</span>` : ""}<span class="tracker-more-marker" aria-hidden="true">▾</span></button>
+  </div>`;
+}
+
+function arrangeTrackerSections() {
+  const nav = $("#campMain .tracker-sections");
+  if (!nav) return;
+  const more = nav.querySelector("[data-tracker-more]"), current = document.activeElement;
+  const index = el => el === more ? 90 : +el.dataset.trackerOrder;
+  const mobileIndex = el => el === more ? 40 : index(el) + (el.hasAttribute("data-tracker-extra") ? 50 : 0);
+  const at = trackerPhoneLayout.matches ? mobileIndex : index;
+  const ordered = [...nav.children].sort((a, b) => at(a) - at(b));
+  ordered.forEach((el, i) => { if (nav.children[i] !== el) nav.insertBefore(el, nav.children[i]); });
+  if (nav.contains(current) && (!current.getClientRects().length || document.activeElement !== current)) {
+    const fallback = trackerPhoneLayout.matches ? more : nav.querySelector("[data-sub].on");
+    (current.getClientRects().length ? current : fallback)?.focus({ preventScroll: true });
+  }
+}
+trackerPhoneLayout.addEventListener("change", arrangeTrackerSections);
+
+function setTrackerMore(nav, open) {
+  trackerMoreOpen = open;
+  const button = nav.querySelector("[data-tracker-more]");
+  button.setAttribute("aria-expanded", String(open));
+  if (!open && nav.querySelector("[data-tracker-extra].on")) button.setAttribute("aria-current", "true");
+  else button.removeAttribute("aria-current");
+}
+
 function blankCampaign(name = "New Campaign") {
   return { id: uid("c"), name, created: Date.now(), updated: Date.now(), currentLevel: 1, gen: null, chapters: [], encounters: [], sessions: [], party: [], npcs: [], lore: [], quests: [], loot: [], maps: [], notes: "", secrets: "" };
 }
@@ -151,10 +192,11 @@ function renderTrackerMain() {
       <div style="flex:1;min-width:200px"><div class="row" style="justify-content:space-between;font-size:14px" ><span class="muted">Story progress</span><span><b id="pctTxt">${pct}%</b> <span class="muted">(${done}/${tot} ${c.gen && c.gen.outline.kind === "oneshot" ? "scenes" : "chapters"})</span></span></div><div class="progress"><div id="pctBar" style="width:${pct}%"></div></div></div>
     </div>
     <div class="stats"><span><b>${c.sessions.length}</b> sessions played</span><span><b>${active}</b> active quests</span><span><b>${c.party.length}</b> heroes</span><span><b>${c.npcs.length}</b> NPCs</span></div>
-    <div class="subtabs">${tabs.map(([k, l, n]) => `<button data-sub="${k}" class="${subTab === k ? "on" : ""}">${l}${n !== undefined ? `<span class="n">${n}</span>` : ""}</button>`).join("")}</div>
+    ${trackerSectionsHTML(tabs, c.id)}
     <div id="subBody">${renderSub(c)}</div></div>`;
   if (subTab === "overview" && c.gen) h += `<div style="margin-top:6px">${renderAdventure(c.gen, { rerolls: false, campaignId:c.id })}</div>`;
   main.innerHTML = h;
+  arrangeTrackerSections();
   $$("textarea.ch-note", main).forEach(autoGrow);
   fightBarSync();
 }
@@ -383,7 +425,16 @@ function updateProgress(c) {
   const done = c.chapters.filter(x => x.done).length, tot = c.chapters.length, pct = tot ? Math.round(done / tot * 100) : 0;
   const b = $("#pctBar"), t = $("#pctTxt"); if (b) b.style.width = pct + "%"; if (t) t.textContent = pct + "%";
 }
-$("#campList").addEventListener("click", e => { const b = e.target.closest("[data-camp]"); if (b) { activeId = b.dataset.camp; subTab = "overview"; renderTracker(); } });
+$("#campList").addEventListener("click", e => {
+  const b = e.target.closest("[data-camp]");
+  if (!b) return;
+  activeId = b.dataset.camp;
+  subTab = "overview";
+  trackerMoreOpen = false;
+  renderTracker();
+  if (trackerPhoneLayout.matches)
+    $("#campList").querySelector(`[data-camp="${CSS.escape(activeId)}"]`)?.focus({ preventScroll: true });
+});
 $("#importFile").addEventListener("change", async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
   let j = null; try { j = JSON.parse(await f.text()); } catch { }
@@ -803,9 +854,18 @@ campMain.addEventListener("submit", event => {
   const entry = sessionEntries(c, type).find(x => x.id === parts.join("|"));
   if (entry) { enqueueSession(c, { type, ref: entry.id, name: sessionName(entry) }); renderTracker(); }
 });
+campMain.addEventListener("keydown", e => {
+  const nav = e.target.closest(".tracker-sections");
+  if (!nav || e.key !== "Escape" || !trackerPhoneLayout.matches || !trackerMoreOpen) return;
+  e.stopPropagation();
+  setTrackerMore(nav, false);
+  nav.querySelector("[data-tracker-more]").focus();
+});
 campMain.addEventListener("click", async e => {
   const c = curCamp(); if (!c) return;
   const t = e.target;
+  const more = t.closest("[data-tracker-more]");
+  if (more) { setTrackerMore(more.parentElement, !trackerMoreOpen); return; }
   const add = t.closest("[data-session-add]");
   if (add && Object.hasOwn(SESSION_TYPES, add.dataset.sessionAdd)) {
     const type = add.dataset.sessionAdd;
@@ -830,7 +890,21 @@ campMain.addEventListener("click", async e => {
     (moved || $("#nextSessionForm select"))?.focus();
     return;
   }
-  const sb = t.closest("[data-sub]"); if (sb) { subTab = sb.dataset.sub; renderTracker(); return; }
+  const sb = t.closest("[data-sub]");
+  if (sb) {
+    const phoneNav = trackerPhoneLayout.matches;
+    if (phoneNav) trackerMoreOpen = false;
+    subTab = sb.dataset.sub;
+    renderTracker();
+    if (phoneNav) {
+      const nav = campMain.querySelector(".tracker-sections");
+      const target = nav?.querySelector(TRACKER_PRIMARY.has(subTab) ? "[data-sub].on" : "[data-tracker-more]");
+      target?.focus({ preventScroll: true });
+      if (!sb.parentElement.matches(".tracker-sections"))
+        nav?.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+    return;
+  }
   const resume = t.closest("[data-resume-encounter]");
   if (resume) {
     subTab = "encounters";
