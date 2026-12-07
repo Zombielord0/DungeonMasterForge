@@ -82,6 +82,594 @@ const C5_SPELL_OVERVIEWS = {
     context: "It takes a full minute to cast.",
     source: C5_SPELL_SOURCE_2014, sourceLabel: "Player's Handbook (2014), p. 284"
   },
+  "2014|xge|Abi-Dalzim's Horrid Wilting": {
+    intro: "Abi-Dalzim's Horrid Wilting sucks the water out of everything living in a large area, leaving creatures parched and plants dead.",
+    detailTitle: "Appearance",
+    detail: "Creatures in the area shrivel as their moisture is drawn out, and ordinary trees and shrubs wither on the spot.",
+    context: "Constructs and undead are untouched; plants and water elementals suffer most.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 150"
+  },
+  "2014|xge|Aganazzar's Scorcher": {
+    intro: "Aganazzar's Scorcher sends a straight line of roaring flame out from the caster, burning everyone in its path.",
+    detailTitle: "Appearance",
+    detail: "A narrow jet of fire streaks away from the caster in one direction.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 150"
+  },
+  "2014|xge|Beast Bond": {
+    intro: "Beast Bond links the caster's mind to a friendly animal, so the two can share simple thoughts and fight better side by side.",
+    detailTitle: "In play",
+    detail: "The animal understands what the caster tells it, sends back simple feelings, and attacks more accurately when enemies come close to the caster.",
+    context: "It only works on animals of low intelligence, and only while the two can see each other.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 150"
+  },
+  "2014|xge|Bones of the Earth": {
+    intro: "Bones of the Earth makes stone pillars burst out of the ground, lifting creatures up or crushing them against a ceiling.",
+    detailTitle: "Appearance",
+    detail: "Thick columns of rock shoot upward from the ground where the caster chooses.",
+    context: "The pillars can be broken down into rubble that is hard to walk through.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 150"
+  },
+  "2014|xge|Catapult": {
+    intro: "Catapult flings a small loose object through the air at great speed, so it smashes into whatever it hits.",
+    detailTitle: "In play",
+    detail: "A rock, mug or other small object the caster can see launches itself in a straight line, and both it and its target are damaged on impact.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 150"
+  },
+  "2014|xge|Catnap": {
+    intro: "Catnap lets up to three willing companions drop into a short, deep sleep that refreshes them like a short rest.",
+    detailTitle: "In play",
+    detail: "It turns ten minutes into the benefit of a short rest, but each sleeper can only gain that once between long rests, and damage or a shake wakes them.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 151"
+  },
+  "2014|xge|Cause Fear": {
+    intro: "Cause Fear fills a creature with dread of its own death, so it becomes frightened of the caster.",
+    detailTitle: "In play",
+    detail: "A frightened creature struggles to attack or approach the caster until it shakes off the fear.",
+    context: "Constructs and undead can't be scared this way.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 151"
+  },
+  "2014|xge|Ceremony": {
+    intro: "Ceremony is a set of religious rites: atonement, blessing water, coming of age, dedication to a god, funeral rites and weddings.",
+    detailTitle: "In play",
+    detail: "Each rite takes an hour and some powdered silver, and grants a small blessing or service, such as making holy water or keeping a body from rising as undead.",
+    context: "It can be cast as a ritual.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 151"
+  },
+  "2014|xge|Chaos Bolt": {
+    intro: "Chaos Bolt hurls a warbling ball of unpredictable magic whose kind of damage is decided by the dice, and which can leap from one target to another.",
+    detailTitle: "Appearance",
+    detail: "The bolt shifts and wobbles in flight, and its energy changes from cast to cast: acid, cold, fire, force, lightning, poison, psychic or thunder.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 151"
+  },
+  "2014|xge|Charm Monster": {
+    intro: "Charm Monster makes any kind of creature, not only people, treat the caster as a friend for an hour.",
+    detailTitle: "In play",
+    detail: "It works best before a fight starts; harming the creature breaks the charm, and afterward it knows it was charmed.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 151"
+  },
+  "2014|xge|Control Flames": {
+    intro: "Control Flames lets the caster shape an ordinary small fire: spread it, put it out, brighten or dim it, recolor it, or make pictures dance in it.",
+    detailTitle: "In play",
+    detail: "It is a handy trick for campfires, torches and lanterns, but it can't create fire or affect magical flames.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 152"
+  },
+  "2014|xge|Control Winds": {
+    intro: "Control Winds lets the caster steer the air in a huge area, as sideways gusts, a crushing downdraft or a rising updraft.",
+    detailTitle: "In play",
+    detail: "The winds can spoil archery, knock flyers out of the sky, or soften falls and boost jumps, and the caster can switch between them.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 152"
+  },
+  "2014|xge|Create Bonfire": {
+    intro: "Create Bonfire conjures a crackling fire on the ground that burns anyone standing in it or walking through it.",
+    detailTitle: "In play",
+    detail: "It blocks a space with flame and lights flammable things nearby, and its damage grows as the caster gains levels.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 152"
+  },
+  "2014|xge|Create Homunculus": {
+    intro: "Create Homunculus turns clay, ash, mandrake root and the caster's own blood into a tiny loyal construct companion.",
+    detailTitle: "In play",
+    detail: "The homunculus serves its creator and dies if they die. After a long rest the creator can share some of their own vitality with it, lowering their hit point maximum to strengthen it.",
+    context: "It needs an expensive jeweled dagger and a cut from it, and only one homunculus can exist at a time.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 152"
+  },
+  "2014|xge|Crown of Stars": {
+    intro: "Crown of Stars sets a ring of glowing star-motes circling the caster's head, which they can hurl one at a time as radiant bolts.",
+    detailTitle: "Appearance",
+    detail: "The motes orbit like a halo and light the area around the caster, growing dimmer as they are spent.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 152"
+  },
+  "2014|xge|Danse Macabre": {
+    intro: "Danse Macabre raises up to five corpses as zombies or skeletons that fight for the caster for as long as they concentrate.",
+    detailTitle: "Appearance",
+    detail: "Threads of dark energy reach from the caster's fingers into the bodies, which lurch to their feet.",
+    context: "The dead fall lifeless again when the spell ends.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 153"
+  },
+  "2014|xge|Dawn": {
+    intro: "Dawn calls down a column of real sunlight that burns creatures caught in it and can be moved across the battlefield.",
+    detailTitle: "Appearance",
+    detail: "A broad pillar of morning light glows in the chosen spot.",
+    context: "Because the light counts as sunlight, it is especially troubling for creatures that fear the sun.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 153"
+  },
+  "2014|xge|Dragon's Breath": {
+    intro: "Dragon's Breath lets a willing creature breathe out a cone of acid, cold, fire, lightning or poison, like a small dragon.",
+    detailTitle: "In play",
+    detail: "The caster can give the power to an ally or a familiar, who can breathe again on each of their turns while it lasts.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 154"
+  },
+  "2014|xge|Druid Grove": {
+    intro: "Druid Grove turns a stretch of wilderness or cavern into a guarded refuge of fog, grasping vines, walking guardian trees and magical winds or thorns.",
+    detailTitle: "Appearance",
+    detail: "Strangers meet thick fog, clutching undergrowth and trees carved with druidic symbols that uproot themselves to fight; welcome guests see soft mist with green motes, comfortable vines and a gentle breeze.",
+    context: "Cast in the same place every day for a year, the protection becomes permanent.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 154"
+  },
+  "2014|xge|Dust Devil": {
+    intro: "Dust Devil conjures a small spinning funnel of wind that batters and shoves anyone who stays close to it.",
+    detailTitle: "Appearance",
+    detail: "A swirling column of wind moves where the caster directs it, and over loose dirt or sand it throws up a blinding cloud.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 154"
+  },
+  "2014|xge|Earth Tremor": {
+    intro: "Earth Tremor shakes the ground around the caster, knocking nearby creatures off their feet.",
+    detailTitle: "In play",
+    detail: "It is a close-range spell for when enemies crowd in, and loose earth or stone it shakes stays rough underfoot.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 155"
+  },
+  "2014|xge|Earthbind": {
+    intro: "Earthbind wraps a flying creature in glowing bands that drag it down out of the sky.",
+    detailTitle: "Appearance",
+    detail: "Strips of yellow magical energy loop around the target.",
+    context: "It has a very long range, so it can catch flyers before they close in.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 154"
+  },
+  "2014|xge|Elemental Bane": {
+    intro: "Elemental Bane makes one creature vulnerable to a chosen element, overcoming its protection and making that element hurt it more.",
+    detailTitle: "In play",
+    detail: "It pairs well with allies who deal a lot of one kind of elemental damage.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 155"
+  },
+  "2014|xge|Enemies Abound": {
+    intro: "Enemies Abound confuses a creature's mind so that it sees everyone as a foe and lashes out at random.",
+    detailTitle: "In play",
+    detail: "The affected creature may strike its own allies, but being hurt gives it a chance to snap out of it.",
+    context: "Creatures that can't be frightened are unaffected.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 155"
+  },
+  "2014|xge|Enervation": {
+    intro: "Enervation sends a tendril of black energy to drain a creature's life turn after turn, feeding part of it back to the caster.",
+    detailTitle: "Appearance",
+    detail: "An inky black tendril stretches from the caster to the victim.",
+    context: "Keeping the drain going takes the caster's action every turn.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 155"
+  },
+  "2014|xge|Erupting Earth": {
+    intro: "Erupting Earth makes the ground explode upward in a fountain of rock and soil, battering creatures and leaving rough terrain behind.",
+    detailTitle: "Appearance",
+    detail: "A geyser of dirt and stone bursts from the chosen spot.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 155"
+  },
+  "2014|xge|Far Step": {
+    intro: "Far Step lets the caster vanish and reappear a long way off, again and again, for as long as they keep concentrating.",
+    detailTitle: "In play",
+    detail: "Each hop only takes a bonus action, so the caster can keep moving and still cast or attack.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 155"
+  },
+  "2014|xge|Find Greater Steed": {
+    intro: "Find Greater Steed calls a loyal spirit mount for a paladin in the shape of a griffon, pegasus, peryton, dire wolf, rhinoceros or saber-toothed tiger.",
+    detailTitle: "In play",
+    detail: "The mount is smarter than an ordinary animal, talks with its rider mind to mind, can share spells the rider casts on themselves, and returns whole each time the spell is cast again.",
+    context: "Some of its forms can fly.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 156"
+  },
+  "2014|xge|Flame Arrows": {
+    intro: "Flame Arrows sets the arrows or bolts in a quiver alight with magic, so each shot burns whatever it hits.",
+    detailTitle: "In play",
+    detail: "It lasts for up to twelve shots or an hour of concentration, whichever runs out first.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 156"
+  },
+  "2014|xge|Frostbite": {
+    intro: "Frostbite coats a creature in numbing frost that hurts it and throws off its next weapon attack.",
+    detailTitle: "In play",
+    detail: "It is a cantrip, so it can be cast any time, and its damage grows as the caster gains levels.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 156"
+  },
+  "2014|xge|Guardian of Nature": {
+    intro: "Guardian of Nature transforms the caster into either a ferocious primal beast or a sturdy living tree.",
+    detailTitle: "Appearance",
+    detail: "As a beast the caster grows fur and a feral face; as a tree their skin becomes bark and leaves sprout from their hair.",
+    context: "The beast form favors strong melee attacks; the tree form favors toughness, ranged and spell attacks, and slowing nearby enemies.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 157"
+  },
+  "2014|xge|Gust": {
+    intro: "Gust conjures a quick puff of wind that can nudge a creature, push a small object or make harmless breezy effects.",
+    detailTitle: "In play",
+    detail: "It is a small, flexible trick for shoving an enemy back or for dramatic flair.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 157"
+  },
+  "2014|xge|Healing Spirit": {
+    intro: "Healing Spirit summons a gentle, see-through nature spirit that mends the wounds of creatures who step into it.",
+    detailTitle: "Appearance",
+    detail: "The spirit looks like a ghostly beast or fey creature, as the caster chooses.",
+    context: "It can heal only a limited number of times, and never constructs or undead.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 157"
+  },
+  "2014|xge|Holy Weapon": {
+    intro: "Holy Weapon makes a weapon blaze with holy light, adding radiant damage to its blows until the caster unleashes it in a blinding burst.",
+    detailTitle: "Appearance",
+    detail: "The weapon glows brightly, lighting the area around its wielder.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 157"
+  },
+  "2014|xge|Ice Knife": {
+    intro: "Ice Knife throws a shard of ice that stabs its target and then shatters in a spray of freezing fragments.",
+    detailTitle: "In play",
+    detail: "Even if the shard misses, the burst can chill everyone standing close to the target.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 157"
+  },
+  "2014|xge|Illusory Dragon": {
+    intro: "Illusory Dragon shapes shadow-stuff into a huge, terrifying dragon that frightens enemies and breathes a cone of energy where the caster directs it.",
+    detailTitle: "Appearance",
+    detail: "A massive dragon made of shadow, solid to the touch but impossible to harm.",
+    context: "Creatures that see through the illusion have an easier time resisting its breath.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 157"
+  },
+  "2014|xge|Immolation": {
+    intro: "Immolation wraps a creature in magical flames that keep burning it until it shakes them off.",
+    detailTitle: "Appearance",
+    detail: "The burning victim glows like a torch, and anyone killed by the fire is left as ash.",
+    context: "Water and other ordinary means can't put the flames out.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 158"
+  },
+  "2014|xge|Infernal Calling": {
+    intro: "Infernal Calling summons a devil from the Nine Hells that the caster must bargain with, bully or trick into serving.",
+    detailTitle: "In play",
+    detail: "The devil has its own goals and may try to tempt the caster into evil or turn on them; commanding it means winning a contest of wills.",
+    context: "The spell needs a costly ruby, and the DM runs the devil.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 158"
+  },
+  "2014|xge|Infestation": {
+    intro: "Infestation swarms a creature with biting parasites that sting it and make it stumble a step in a random direction.",
+    detailTitle: "In play",
+    detail: "It is a cantrip whose damage grows as the caster gains levels.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 158"
+  },
+  "2014|xge|Investiture of Flame": {
+    intro: "Investiture of Flame wreathes the caster in fire that protects them, scorches anyone close, and can be thrown as a line of flame.",
+    detailTitle: "Appearance",
+    detail: "The caster's whole body is covered in dancing flames that light the area but don't hurt them.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 159"
+  },
+  "2014|xge|Investiture of Ice": {
+    intro: "Investiture of Ice covers the caster in frost, protecting them from cold, icing the ground around them, and letting them blast freezing wind.",
+    detailTitle: "Appearance",
+    detail: "A rime of ice spreads over the caster's body, and the ground near them turns slick with ice.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 159"
+  },
+  "2014|xge|Investiture of Stone": {
+    intro: "Investiture of Stone gives the caster a skin of rock that turns weapons, lets them shake the ground, and lets them pass through earth and stone.",
+    detailTitle: "Appearance",
+    detail: "Patches of stone spread across the caster's body.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 159"
+  },
+  "2014|xge|Investiture of Wind": {
+    intro: "Investiture of Wind wraps the caster in swirling winds that let them fly, turns aside arrows, and can hurl blasts of wind at enemies.",
+    detailTitle: "Appearance",
+    detail: "Swirling air surrounds the caster as they rise into the sky.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 160"
+  },
+  "2014|xge|Invulnerability": {
+    intro: "Invulnerability makes the caster impossible to damage for as long as they keep concentrating.",
+    detailTitle: "In play",
+    detail: "Nothing can hurt the caster while it lasts.",
+    context: "It uses up a costly piece of adamantine.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 160"
+  },
+  "2014|xge|Life Transference": {
+    intro: "Life Transference lets the caster hurt themselves to heal someone else for twice as much.",
+    detailTitle: "In play",
+    detail: "It is a powerful emergency heal, paid for with the caster's own hit points.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 160"
+  },
+  "2014|xge|Maddening Darkness": {
+    intro: "Maddening Darkness fills a huge area with magical blackness full of shrieks and mad laughter that tear at the minds of those inside.",
+    detailTitle: "Appearance",
+    detail: "A vast sphere of total blackness that no eyes can see through, echoing with gibbering voices.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 160"
+  },
+  "2014|xge|Maelstrom": {
+    intro: "Maelstrom creates a churning vortex of water that batters creatures caught in it and drags them toward its center.",
+    detailTitle: "Appearance",
+    detail: "A wide pool of spinning water appears on the ground or in open water.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 160"
+  },
+  "2014|xge|Magic Stone": {
+    intro: "Magic Stone charges up to three pebbles so that they hit like sling stones driven by magic, and anyone can throw them.",
+    detailTitle: "In play",
+    detail: "The caster can hand the stones to allies, who use the caster's own spellcasting skill to aim them.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 160"
+  },
+  "2014|xge|Mass Polymorph": {
+    intro: "Mass Polymorph turns up to ten creatures into beasts at once, allies into fierce animals or foes into harmless ones.",
+    detailTitle: "In play",
+    detail: "Each transformed creature keeps its own mind behind the beast's body, and changes back once its beast form is beaten down.",
+    context: "Unwilling targets get a chance to resist; shapechangers always do.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 160"
+  },
+  "2014|xge|Maximilian's Earthen Grasp": {
+    intro: "Maximilian's Earthen Grasp raises a hand of packed earth from the ground that grabs a creature, holds it fast and squeezes.",
+    detailTitle: "Appearance",
+    detail: "A human-sized hand made of soil pushes up out of the ground.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 161"
+  },
+  "2014|xge|Melf's Minute Meteors": {
+    intro: "Melf's Minute Meteors sets a handful of tiny meteors circling the caster, ready to be flung one or two at a time as small fiery explosions.",
+    detailTitle: "Appearance",
+    detail: "Little glowing rocks orbit the caster until they are thrown.",
+    context: "Throwing them takes only a bonus action, so the caster can keep doing other things.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 161"
+  },
+  "2014|xge|Mental Prison": {
+    intro: "Mental Prison traps a creature inside a terrifying illusion that holds it in place, and punishes it badly if it tries to break out.",
+    detailTitle: "Appearance",
+    detail: "Only the victim sees the cell: walls of fire, floating blades, snapping jaws or whatever the caster imagines.",
+    context: "Creatures that can't be charmed see through it.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 161"
+  },
+  "2014|xge|Mighty Fortress": {
+    intro: "Mighty Fortress raises a walled stone castle with corner towers and a furnished keep out of open ground, complete with a hundred invisible servants and daily feasts.",
+    detailTitle: "Appearance",
+    detail: "Four towers joined by stone walls surround a three-story keep that the caster can lay out and decorate as they like.",
+    context: "It lasts a week, or forever if renewed on the same spot every week for a year.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 161"
+  },
+  "2014|xge|Mind Spike": {
+    intro: "Mind Spike stabs a creature's mind with psychic pain and, if it fails to resist, lets the caster track it wherever it goes.",
+    detailTitle: "In play",
+    detail: "A creature marked this way can't hide from the caster, even when invisible.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 162"
+  },
+  "2014|xge|Mold Earth": {
+    intro: "Mold Earth lets the caster dig, shift and shape small patches of dirt and stone, or draw words and pictures on them.",
+    detailTitle: "In play",
+    detail: "It is handy for quick trenches, rough ground, smoothing a path, or carving words into the ground.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 162"
+  },
+  "2014|xge|Negative Energy Flood": {
+    intro: "Negative Energy Flood blasts a creature with death energy that can raise it as a mindless zombie, or strengthens an undead target instead.",
+    detailTitle: "In play",
+    detail: "A zombie raised this way isn't under the caster's control; it attacks whoever is nearest.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 163"
+  },
+  "2014|xge|Power Word Pain": {
+    intro: "Power Word Pain speaks a single word that leaves a weakened creature crippled by agony, slow, clumsy and struggling to cast spells.",
+    detailTitle: "In play",
+    detail: "It only works on creatures already worn down to 100 hit points or fewer, and not on those that can't be charmed.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 163"
+  },
+  "2014|xge|Primal Savagery": {
+    intro: "Primal Savagery turns the caster's teeth or nails into acid-dripping weapons for a single savage strike.",
+    detailTitle: "Appearance",
+    detail: "The caster's teeth or fingernails lengthen and sharpen for a moment, then go back to normal.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 163"
+  },
+  "2014|xge|Primordial Ward": {
+    intro: "Primordial Ward shields the caster against the elements, and can be turned into total protection from one element at a key moment.",
+    detailTitle: "In play",
+    detail: "Switching to full immunity ends the broader protection soon after, so it is best saved for a big elemental attack.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 163"
+  },
+  "2014|xge|Psychic Scream": {
+    intro: "Psychic Scream is a mental blast that strikes many minds at once, stunning them, and can make a slain creature's head burst.",
+    detailTitle: "In play",
+    detail: "It ignores creatures too simple-minded to be affected.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 163"
+  },
+  "2014|xge|Pyrotechnics": {
+    intro: "Pyrotechnics turns an existing fire into either a dazzling burst of fireworks or a thick cloud of black smoke.",
+    detailTitle: "Appearance",
+    detail: "The chosen flames either explode in bright colors that leave onlookers seeing spots, or billow into heavy black smoke.",
+    context: "It needs a fire to work with; it doesn't make one.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 163"
+  },
+  "2014|xge|Scatter": {
+    intro: "Scatter instantly moves up to five creatures at once, allies or foes, to new spots the caster can see.",
+    detailTitle: "In play",
+    detail: "It can pull allies out of danger, break up a group of enemies, or move foes away from where they want to be.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 164"
+  },
+  "2014|xge|Shadow Blade": {
+    intro: "Shadow Blade conjures a sword made of solid shadow that strikes the mind instead of the body.",
+    detailTitle: "Appearance",
+    detail: "A blade of gloom forms in the caster's hand; it can be thrown and returns when called.",
+    context: "It is most dangerous in dim light and shadow.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 164"
+  },
+  "2014|xge|Shadow of Moil": {
+    intro: "Shadow of Moil wraps the caster in flickering black shadows that hide them, dim the light around them, and lash anyone who hits them up close.",
+    detailTitle: "Appearance",
+    detail: "Shadows that move like flames cover the caster's body and swallow the nearby light.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 164"
+  },
+  "2014|xge|Shape Water": {
+    intro: "Shape Water lets the caster push, sculpt, color or freeze a small amount of water.",
+    detailTitle: "In play",
+    detail: "It's a handy tool for tricks and problem-solving: freezing a puddle, tinting a pool, or making water dance into shapes.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 164"
+  },
+  "2014|xge|Sickening Radiance": {
+    intro: "Sickening Radiance floods an area with a poisonous green glow that burns and weakens anyone caught in it.",
+    detailTitle: "Appearance",
+    detail: "A sickly green light spreads through the area, and creatures it harms start to glow the same color, so they can't hide while it lasts.",
+    context: "The weariness it causes fades when the spell ends.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 164"
+  },
+  "2014|xge|Skill Empowerment": {
+    intro: "Skill Empowerment makes a willing creature exceptionally good at one skill it already knows.",
+    detailTitle: "In play",
+    detail: "It turns a trained skill into true mastery for about an hour.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 165"
+  },
+  "2014|xge|Skywrite": {
+    intro: "Skywrite spells out a few words in the sky with clouds.",
+    detailTitle: "Appearance",
+    detail: "A few words of white cloud hang in the sky where anyone below can read them.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 165"
+  },
+  "2014|xge|Snare": {
+    intro: "Snare turns a loop of rope into a hidden magical trap that hoists an unwary creature upside down.",
+    detailTitle: "Appearance",
+    detail: "The rope vanishes once the trap is laid; whoever steps in is jerked into the air and left dangling by an unseen loop.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 165"
+  },
+  "2014|xge|Snilloc's Snowball Swarm": {
+    intro: "Snilloc's Snowball Swarm pelts a small area with a flurry of magical snowballs.",
+    detailTitle: "Appearance",
+    detail: "A burst of hard, icy snowballs bursts out of thin air at a chosen spot.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 165"
+  },
+  "2014|xge|Soul Cage": {
+    intro: "Soul Cage traps the soul of a humanoid at the moment of its death so the caster can question it and feed on it.",
+    detailTitle: "Appearance",
+    detail: "The dying creature's soul is pulled into a tiny silver cage.",
+    context: "While caged, the soul can be asked questions, drained for healing, or used to spy on places it once saw. The dead can't be raised until it goes free.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 165"
+  },
+  "2014|xge|Steel Wind Strike": {
+    intro: "Steel Wind Strike sends the caster flashing between up to five enemies, cutting each one before reappearing beside one of them.",
+    detailTitle: "Appearance",
+    detail: "The caster flourishes a weapon and vanishes, and a blur of steel strikes several foes in a single moment.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 166"
+  },
+  "2014|xge|Storm Sphere": {
+    intro: "Storm Sphere creates a roaring ball of wind that batters those inside and can throw lightning at nearby targets.",
+    detailTitle: "Appearance",
+    detail: "A huge sphere of howling, whirling air hangs in place, crackling with lightning and drowning out nearby sounds.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 166"
+  },
+  "2014|xge|Summon Greater Demon": {
+    intro: "Summon Greater Demon calls up a powerful demon that obeys the caster only for as long as it fails to break free.",
+    detailTitle: "In play",
+    detail: "A demon that slips its leash turns on whoever is nearest, so careful casters draw a protective circle of blood around themselves.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 166"
+  },
+  "2014|xge|Summon Lesser Demons": {
+    intro: "Summon Lesser Demons unleashes a pack of small demons that attack anyone nearby, the caster included.",
+    detailTitle: "In play",
+    detail: "The demons can't be controlled; a circle of blood is the caster's only protection from them.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 167"
+  },
+  "2014|xge|Synaptic Static": {
+    intro: "Synaptic Static sets off a burst of psychic force that hurts minds and leaves them muddled and clumsy.",
+    detailTitle: "In play",
+    detail: "Those who fail struggle to hit, act or keep their focus until they shake it off.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 167"
+  },
+  "2014|xge|Temple of the Gods": {
+    intro: "Temple of the Gods raises a temple of magical force, dedicated to the caster's faith, that shelters allies and keeps chosen kinds of creatures out.",
+    detailTitle: "Appearance",
+    detail: "The caster decides how it looks: a building with one door and any number of windows, an altar or idol inside, and the smell of incense in the air.",
+    context: "Kept up daily for a year, it becomes permanent.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 167"
+  },
+  "2014|xge|Tenser's Transformation": {
+    intro: "Tenser's Transformation turns a spellcaster into a mighty warrior for a short time, at the cost of their spellcasting.",
+    detailTitle: "In play",
+    detail: "While it lasts the caster fights like a trained soldier, tougher and far deadlier with weapons, but can't cast spells.",
+    context: "It can leave the caster exhausted when it ends.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 168"
+  },
+  "2014|xge|Thunder Step": {
+    intro: "Thunder Step whisks the caster away to a nearby spot, leaving a deafening boom of thunder behind that hurts those nearby.",
+    detailTitle: "In play",
+    detail: "It is an escape and an attack at once, and the caster can bring one companion along.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 168"
+  },
+  "2014|xge|Thunderclap": {
+    intro: "Thunderclap lets out a booming burst of sound that hurts everyone standing right next to the caster.",
+    detailTitle: "Appearance",
+    detail: "A loud crack of thunder bursts from the caster, heard well beyond the fight.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 168"
+  },
+  "2014|xge|Tidal Wave": {
+    intro: "Tidal Wave drops a crashing wave on a line of creatures, knocking them off their feet.",
+    detailTitle: "Appearance",
+    detail: "A wave rises from nowhere, slams down, and floods outward across the ground, dousing fires.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 168"
+  },
+  "2014|xge|Tiny Servant": {
+    intro: "Tiny Servant brings a small object to life as a little helper that follows the caster's orders for hours.",
+    detailTitle: "Appearance",
+    detail: "The object grows small arms and legs and scurries about on errands, climbing as easily as it walks.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 168"
+  },
+  "2014|xge|Toll the Dead": {
+    intro: "Toll the Dead rings a ghostly death knell around one creature, and it hits harder if the target is already hurt.",
+    detailTitle: "Appearance",
+    detail: "The slow toll of an unseen funeral bell sounds around the target.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 169"
+  },
+  "2014|xge|Transmute Rock": {
+    intro: "Transmute Rock turns stone into deep mud, or mud into solid rock, across a large area.",
+    detailTitle: "In play",
+    detail: "It can bog down a whole group, bring a stone ceiling raining down as mud, or lock creatures inside hardened ground.",
+    context: "The change lasts until it is magically undone.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 169"
+  },
+  "2014|xge|Vitriolic Sphere": {
+    intro: "Vitriolic Sphere hurls a glowing green ball of acid that bursts over a wide area and keeps burning those it splashes.",
+    detailTitle: "Appearance",
+    detail: "A bright emerald orb streaks to its target and splashes acid in every direction.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 170"
+  },
+  "2014|xge|Wall of Light": {
+    intro: "Wall of Light raises a blazing barrier of light that blinds and burns, and can be spent as beams fired at enemies.",
+    detailTitle: "Appearance",
+    detail: "A shimmering sheet of brilliant light lights up the area for hundreds of feet and shrinks each time a beam leaps from it.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 170"
+  },
+  "2014|xge|Wall of Sand": {
+    intro: "Wall of Sand raises a swirling barrier of sand that blocks sight and slows and blinds anyone who pushes through it.",
+    detailTitle: "Appearance",
+    detail: "A thick curtain of whirling sand rises from the ground.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 170"
+  },
+  "2014|xge|Wall of Water": {
+    intro: "Wall of Water raises a standing barrier of water that hampers arrows and fire and can be frozen into ice.",
+    detailTitle: "Appearance",
+    detail: "A sheet or ring of water stands upright on the ground, holding its shape until the magic ends.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 170"
+  },
+  "2014|xge|Warding Wind": {
+    intro: "Warding Wind surrounds the caster with a roaring gale that knocks aside arrows, blows out torches and keeps clouds of gas away.",
+    detailTitle: "Appearance",
+    detail: "A loud, steady wind circles the caster, so strong that no one inside it can hear.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 170"
+  },
+  "2014|xge|Watery Sphere": {
+    intro: "Watery Sphere conjures a floating ball of water that swallows and holds creatures, and the caster can roll it around the battlefield.",
+    detailTitle: "Appearance",
+    detail: "A large globe of water hovers above the ground with creatures trapped inside, then splashes down when the magic ends.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 170"
+  },
+  "2014|xge|Whirlwind": {
+    intro: "Whirlwind sends down a towering funnel of wind that the caster steers across the ground, battering and lifting everything in its path.",
+    detailTitle: "Appearance",
+    detail: "A howling column of spinning air sweeps over the ground, pulling up loose objects and creatures and carrying them higher.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 171"
+  },
+  "2014|xge|Word of Radiance": {
+    intro: "Word of Radiance lets the caster speak a holy word that sears chosen enemies standing close by.",
+    detailTitle: "Appearance",
+    detail: "A flash of burning holy light bursts from the caster as they speak.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 171"
+  },
+  "2014|xge|Wrath of Nature": {
+    intro: "Wrath of Nature wakes the trees, grass and stones of an area to fight the caster's enemies.",
+    detailTitle: "Appearance",
+    detail: "Branches whip, roots and vines grab at feet, undergrowth tangles, and loose stones fly through the air.",
+    source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 171"
+  },
 };
 function c5SpellBookOverview(ed, s) {
   return s && s.recoveryId && /^c5:spell:/.test(s.recoveryId) ? C5_SPELL_OVERVIEWS[ed + "|" + s.src + "|" + s.n] || null : null;

@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-07-c5-xge-spells", date:"2026-12-07", title:"All 93 Xanathar's Guide spells are playable", go:"spells", items:[
+    "Every spell from Xanathar's Guide to Everything that showed only a short summary now has its full rules, written in the Forge's own words, with the book and page: Shadow Blade, Toll the Dead, Healing Spirit, Synaptic Static, Summon Greater Demon, Tiny Servant and the rest. Each opens on its Rules in the Compendium, with a plain-words Overview on the second tab.",
+    "With the 2014 rules, the classes the book lists (and Artificers, where they can use them) can prepare and cast them. A few, like Snare, Shape Water and Transmute Rock, still ask you to play out their effects at the table."] },
   { id:"2026-12-07-spells-open-on-rules", date:"2026-12-07", title:"Spells open on their Rules", go:"compendium", items:[
     "In the Compendium, a spell now opens on its Rules tab. Where a spell has an Overview, it's the second tab."] },
   { id:"2026-12-07-c5-phb-spells", date:"2026-12-07", title:"Twelve more 2014 Player's Handbook spells are playable", go:"spells", items:[

@@ -154,7 +154,8 @@ const server = http.createServer((req, res) => {
       const third=SP.data["2014"].find(s=>s.n==="Catapult"&&s.src==="deepm");
       const legacy={ed:"2014",n:"Catapult",l:1};
       const oldRecord=savedSpellRecord(legacy);
-      const sourceMatch=oldRecord===official&&spellCastBlocked(c,oldRecord,"2014");
+      /* the Xanathar's printing has full rules since C5 (2026-12-07), so it now casts */
+      const sourceMatch=!!official&&oldRecord===official&&!spellRulesIncomplete(official);
       const selected=togglePrep(c,third,"2014");
       const entry=c.prepared.find(p=>p.n==="Catapult"&&!p.src);
       const identity=entry?.catalogKey===spellCatalogKey(third)&&savedSpellRecord(entry)===third;

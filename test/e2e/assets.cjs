@@ -324,7 +324,8 @@ const server = http.createServer((req, res) => {
 
   await query.fill("abi dalz");
   await results.getByRole("button", { name: /Abi-Dalzim/ }).first().click();
-  check("punctuation-insensitive search opens the source-specific spell summary or reference", await p.locator("#characterReference").getByText(/A short summary|Reference only/).first().isVisible());
+  /* Abi-Dalzim's Horrid Wilting has full rules since C5 (2026-12-07) */
+  check("punctuation-insensitive search opens the source-specific spell", /Xanathar.s Guide to Everything/.test(await p.locator("#characterReference").innerText()) && /Full rules in the Forge's own words/.test(await p.locator("#characterReference").innerText()));
   await p.locator("#characterReference").getByRole("button", { name: "Close" }).click();
   /* reference summaries (2026-11-26): a feat with no details shows its short summary from data/reference-summaries.json */
   await query.fill("squat nimbleness");

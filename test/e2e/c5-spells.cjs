@@ -12,10 +12,13 @@ const server = http.createServer((req, res) => {
   fs.readFile(f, (e, b) => { if (e) { res.writeHead(404); return res.end(); } res.writeHead(200, { "content-type": TYPES[path.extname(f)] || "application/octet-stream" }); res.end(b); });
 });
 const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "data", "recovered-content.json"), "utf8"));
-const promoted = manifest.entries.filter(e => e.kind === "Spell" && /^c5:spell:/.test(e.stableId)).map(e => ({ n: e.name, src: e.src, ed: e.ed, page: e.payload.page, l: e.payload.l, c: e.payload.c }));
+/* each book's name as the Forge shows it */
+const BOOK = { "phb-2014": "Player.s Handbook \\(2014\\)", xge: "Xanathar(?:.|&#39;)s Guide to Everything" };
+const promoted = manifest.entries.filter(e => e.kind === "Spell" && /^c5:spell:/.test(e.stableId)).map(e => ({ n: e.name, src: e.src, ed: e.ed, page: e.payload.page, l: e.payload.l, c: e.payload.c, re: BOOK[e.src] }));
 
 (async () => {
-  check("the C5 pilot promotes the twelve 2014 Player's Handbook spells", promoted.filter(x => x.src === "phb-2014").length === 12, String(promoted.length));
+  check("C5 promotes the twelve 2014 Player's Handbook spells and the 93 Xanathar's Guide spells", promoted.filter(x => x.src === "phb-2014").length === 12 && promoted.filter(x => x.src === "xge").length === 93, String(promoted.length));
+  check("every promoted book has its name pattern here", promoted.every(x => BOOK[x.src]));
   await new Promise(r => server.listen(0, "127.0.0.1", r));
   const URL = `http://127.0.0.1:${server.address().port}/`;
   const browser = await chromium.launch();
@@ -29,13 +32,13 @@ const promoted = manifest.entries.filter(e => e.kind === "Spell" && /^c5:spell:/
     const s = hits[0] || {};
     return { n: x.n, hits: hits.length, complete: hits.length === 1 && !spellRulesIncomplete(s), recovery: /^c5:spell:/.test(s.recoveryId || ""),
       page: s.page === x.page, level: s.l === x.l, classes: JSON.stringify((s.c || []).filter(k => k !== "Artificer")) === JSON.stringify(x.c), /* spLoad adds the Artificer list by name */
-      line: bookLine(s), other: (SP.data[x.ed === "2014" ? "2024" : "2014"] || []).some(o => o.n === x.n && o.src === x.src && o.recoveryId) };
+      line: bookLine(s), src: x.src, other: (SP.data[x.ed === "2014" ? "2024" : "2014"] || []).some(o => o.n === x.n && o.src === x.src && o.recoveryId) };
   }); }, promoted);
   const bad = k => rows.filter(r => !r[k]).map(r => r.n);
   check("each promoted printing is one playable row in its own edition", !bad("complete").length && rows.every(r => r.hits === 1), JSON.stringify(bad("complete")));
   check("each keeps its C5 recovery ID, book page, level and printed class list", ["recovery", "page", "level", "classes"].every(k => !bad(k).length), JSON.stringify(rows.filter(r => !(r.recovery && r.page && r.level && r.classes))));
   check("the source line names the book and page and says full rules, not a summary",
-    rows.every(r => /Player.s Handbook/.test(r.line) && /p\. \d+/.test(r.line) && /Full rules in the Forge's own words/.test(r.line) && !/Rules summary/.test(r.line)), rows[0]?.line);
+    rows.every(r => new RegExp(BOOK[r.src]).test(r.line) && /p\. \d+/.test(r.line) && /Full rules in the Forge's own words/.test(r.line) && !/Rules summary/.test(r.line)), rows[0]?.line);
   check("no promoted 2014 printing leaks into the 2024 list as a playable row", rows.every(r => !r.other));
 
   const druid = await p.evaluate(() => {
@@ -67,19 +70,19 @@ const promoted = manifest.entries.filter(e => e.kind === "Spell" && /^c5:spell:/
     const out = [];
     for (const x of list) {
       const { rows } = await compendiumMatches({ query: x.n, ed: x.ed, type: "Spell" });
-      const row = rows.find(r => r.name === x.n && /Player.s Handbook/.test(r.source) && r.group !== "Book reference");
+      const row = rows.find(r => r.name === x.n && new RegExp(x.re).test(r.source) && r.group !== "Book reference");
       if (!row) { out.push({ n: x.n, row: false }); continue; }
       row.open(document.body);
       const d = document.querySelector("#characterReference"), t = [...d.querySelectorAll('[role="tab"]')];
       const panels = t.map(b => document.getElementById(b.getAttribute("aria-controls")));
-      out.push({ n: x.n, row: true, labels: t.map(b => b.textContent), rulesOpen: t[0]?.getAttribute("aria-selected") === "true" && t[1]?.getAttribute("aria-selected") === "false" && !panels[0]?.hidden && !!panels[1]?.hidden,
-        overview: panels[1]?.textContent || "", rules: panels[0]?.textContent || "", refs: rows.filter(r => r.name === x.n && r.group === "Book reference" && /Player.s Handbook/.test(r.source)).length });
+      out.push({ n: x.n, re: x.re, row: true, labels: t.map(b => b.textContent), rulesOpen: t[0]?.getAttribute("aria-selected") === "true" && t[1]?.getAttribute("aria-selected") === "false" && !panels[0]?.hidden && !!panels[1]?.hidden,
+        overview: panels[1]?.textContent || "", rules: panels[0]?.textContent || "", refs: rows.filter(r => r.name === x.n && r.group === "Book reference" && new RegExp(x.re).test(r.source)).length });
       d.close();
     }
     return out;
   }, promoted);
   const tabBad = tabs.filter(t => !t.row || JSON.stringify(t.labels) !== '["Rules","Overview"]' || !t.rulesOpen || t.overview.length < 60 || /\d+d\d+/.test(t.overview) ||
-    !/Player.s Handbook \(2014\), p\. \d+/.test(t.overview) || !/Full rules in the Forge's own words/.test(t.rules) || t.refs);
+    !new RegExp(t.re + ", p\\. \\d+").test(t.overview) || !/Full rules in the Forge's own words/.test(t.rules) || t.refs);
   check("each opens in the Compendium on its Rules tab (full rules, book and page), with Overview as the second tab (no duplicate book-reference row)", !tabBad.length, JSON.stringify(tabBad).slice(0, 600));
 
   /* an Overview says what this spell does in plain words; it must not borrow other spells as examples (review, 2026-12-07) */
@@ -87,7 +90,7 @@ const promoted = manifest.entries.filter(e => e.kind === "Spell" && /^c5:spell:/
     const names = [...new Set(["2014", "2024"].flatMap(ed => SP.data[ed].map(s => s.n)))].filter(n => n.length >= 7);
     return list.flatMap(x => { const o = c5SpellBookOverview(x.ed, SP.data[x.ed].find(s => s.n === x.n && s.src === x.src)) || {};
       const text = [o.intro, o.detail, o.context].join(" ").toLowerCase();
-      return names.filter(n => n !== x.n && new RegExp("\\b" + n.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b").test(text)).map(n => x.n + " mentions " + n); }); }, promoted);
+      return names.filter(n => !x.n.includes(n) && new RegExp("\\b" + n.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b").test(text)).map(n => x.n + " mentions " + n); }); }, promoted);
   check("no Overview names another spell", !borrowed.length, JSON.stringify(borrowed));
 
   check("no page errors", !errs.length, errs.join(" | "));

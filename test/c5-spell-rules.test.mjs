@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { validateRecoveryManifest, appendReferenceSpells, applyRecoveredContent } from "../tools/recovered-content.mjs";
 const read = f => JSON.parse(fs.readFileSync(new URL("../data/" + f, import.meta.url), "utf8"));
+const told = read("reference-spell-text.json").spells;
 const manifest = read("recovered-content.json"), refs = read("book-references.json"), books = read("extra-books.json").books;
 const c5 = manifest.entries.filter(e => e.kind === "Spell" && e.stableId.startsWith("c5:spell:"));
 const norm = t => String(t || "").toLowerCase().replace(/^up to /, "").replace(/concentration, up to /, "").replace(/s\b/g, "").trim();
@@ -25,10 +26,12 @@ test("each C5 spell matches its own book reference row", () => {
     assert.deepEqual([p.n, p.src, p.ed, p.page], [e.name, e.src, e.ed, r.page], e.name);
     assert.equal(p.l, f.Level === "Cantrip" ? 0 : Number(f.Level), e.name + " level");
     assert.equal(p.s, f.School, e.name + " school");
-    assert.equal(p.t.toLowerCase(), String(f["Casting time"]).toLowerCase(), e.name + " casting time");
+    /* the book index drops plural s ("10 minute", "1 miles") */
+    const unit = t => String(t).toLowerCase().replace(/(minute|hour|mile|foot|feet)s?\b/g, (m, u) => u);
+    assert.equal(unit(p.t), unit(f["Casting time"]), e.name + " casting time");
     /* the book index writes "Self (30-foot radius)" as "30 feet (radius)" */
-    const range = t => String(t).toLowerCase().replace(/^self \((\d+)-foot ([a-z-]+)\)$/, "$1 feet ($2)");
-    assert.equal(range(p.r), range(f.Range), e.name + " range");
+    const range = t => String(t).toLowerCase().replace(/^self \((\d+)-foot ([a-z-]+)\)$/, "$1 feet").replace(/\s*\([^)]*\)$/, ""); /* and sometimes "10 feet" for "Self (10-foot radius)" */
+    assert.equal(unit(range(p.r)), unit(range(f.Range)), e.name + " range");
     assert.equal(p.cp, String(f.Components).replace(/[^VSM]/g, ""), e.name + " components");
     assert.equal(norm(p.du), norm(f.Duration), e.name + " duration");
     assert.equal(p.co, /concentration/i.test(f.Duration) ? 1 : 0, e.name + " concentration");
@@ -36,11 +39,16 @@ test("each C5 spell matches its own book reference row", () => {
     assert.equal(!!p.m, p.cp.includes("M"), e.name + " material text only with an M component");
     assert.ok(p.c.length && p.c.every(k => /^[A-Z][a-z]+$/.test(k)), e.name + " class list");
     assert.ok(p.d.length > 80, e.name + " full description");
+    /* a spell whose effects the Forge can't play for you keeps saying so after promotion (Shape Water, Snare, Thorn Whip...) */
+    const was = told[e.name + "|" + e.src] || told[e.name];
+    assert.equal(!!p.manualEffects, !!was?.manualEffects, e.name + " manual effects");
   }
 });
 
 test("promotion replaces the summary shell and leaves no reference flags", () => {
-  const shells = appendReferenceSpells([], { "2014": [], "2024": [] }, [], refs.filter(r => c5.some(e => r.kind === "Spell" && r.name === e.name && r.src === e.src)), {}, books).data;
+  /* "replace" swaps a summary shell; "promote" adds a printing whose name another book already holds (its exact shell would come later in the build) */
+  const shells = appendReferenceSpells([], { "2014": [], "2024": [] }, [], refs.filter(r => c5.some(e => e.action === "replace" && r.kind === "Spell" && r.name === e.name && r.src === e.src)), {}, books).data;
+  assert.ok(c5.every(e => e.action === "replace" || e.action === "promote"));
   const out = applyRecoveredContent("extra-spells", shells, c5, refs);
   for (const e of c5) {
     const hits = out.filter(s => s.n === e.name && s.src === e.src && s.ed === e.ed);

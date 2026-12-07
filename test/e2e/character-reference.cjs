@@ -4870,7 +4870,7 @@ const { chromium } = require("playwright");
     assert.deepEqual(legacySpecies.genasi.flatMap(g=>g.spells),[
       ["Levitate","con",true,2,["speciesSpell"]],["Pass Without Trace","con",true,2,["speciesSpell"]],
       ["Burning Hands","con",false,1,["speciesSpell"]],["Produce Flame","con",false,0,["free"]],
-      ["Create or Destroy Water","con",false,2,["speciesSpell"]],["Shape Water","con",false,0,[]]
+      ["Create or Destroy Water","con",false,2,["speciesSpell"]],["Shape Water","con",false,0,["free"]] /* a playable cantrip since C5 gave Xanathar's Shape Water full rules (2026-12-07), like Produce Flame */
     ]);
     assert.deepEqual(legacySpecies.genasi.map(g=>g.asi),[{con:2,dex:1},{con:2,str:1},{con:2,int:1},{con:2,wis:1}]);
     assert.deepEqual(legacySpecies.genasi.map(g=>g.resistance),[[],[],["fire"],["acid"]]);
@@ -4885,9 +4885,9 @@ const { chromium } = require("playwright");
     assert.ok(!legacySpecies.sourceIssues.includes("Shape Water"));
     assert.equal(legacySpecies.waterProgress[0][0],"Create or Destroy Water");
     assert.equal(legacySpecies.shapeWater.source,"xge");
-    assert.equal(legacySpecies.shapeWater.incomplete,true);
+    assert.equal(legacySpecies.shapeWater.incomplete,false); /* full rules since C5 (2026-12-07); its effects stay manual */
     assert.equal(legacySpecies.shapeWater.manual,true);
-    assert.match(legacySpecies.shapeWater.text,/5-foot cube[\s\S]*5 feet[\s\S]*for an hour[\s\S]*no creatures[\s\S]*two.*effects/i);
+    assert.match(legacySpecies.shapeWater.text,/5-foot cube[\s\S]*5 feet[\s\S]*1 hour[\s\S]*no creatures[\s\S]*two.*effects/i);
 
     await page.evaluate(()=>{
       actClose();

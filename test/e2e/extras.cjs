@@ -128,18 +128,17 @@ const X = { sp: data("extra-spells"), mon: data("extra-monsters"), it: data("ext
     const char=pcEnsure(generateCharacter({seed:"XGE-PHB-ART-REF",cls:"Artificer",level:20,race:"Human",ed:"2014"}));
     const result={
       listed:[...new Set(chosen.map(s=>s.n))].sort(),
-      /* C5 (2026-12-07): the two Player's Handbook spells have full rules now, so they are playable; the Xanathar ones stay references */
-      allReferences:chosen.filter(s=>s.src==="xge").every(spellRulesIncomplete)&&chosen.filter(s=>s.src==="phb-2014").every(s=>!spellRulesIncomplete(s)),
-      pickerLeaks:pcSpellPool(char,"2014").filter(s=>exact(s)&&s.src==="xge").map(s=>s.n),
-      phbPlayable:pcSpellPool(char,"2014").filter(s=>exact(s)&&s.src==="phb-2014").map(s=>s.n).sort(),
+      /* C5 (2026-12-07): the Player's Handbook and Xanathar's printings all have full rules now, so a 2014 Artificer can prepare each one */
+      allComplete:chosen.length===16&&chosen.every(s=>!spellRulesIncomplete(s)&&/^c5:spell:2014:/.test(s.recoveryId||"")),
+      playable:[...new Set(pcSpellPool(char,"2014").filter(exact).map(s=>s.n))].sort(),
       revisedLeaks:SP.data["2024"].filter(exact).map(s=>s.n),
       revisedThorn:SP.data["2024"].some(s=>s.n==="Thorn Whip"&&!spellRulesIncomplete(s)),
-      catnapMaterial:chosen.some(s=>s.n==="Catnap"&&s.m==="A pinch of sand"),
+      catnapMaterial:chosen.some(s=>s.n==="Catnap"&&/^A pinch of sand\.?$/.test(s.m)),
     };
     SP.ed=origEdition; $("#spClass").value=origClass; return result;
   });
-  check("spells: exact Xanathar Artificer notes are discoverable but cannot be prepared; the PHB ones with full rules can",
-    classRefBoundary.listed.length===16&&classRefBoundary.allReferences&&!classRefBoundary.pickerLeaks.length&&JSON.stringify(classRefBoundary.phbPlayable)==='["Elemental Weapon","Thorn Whip"]'&&!classRefBoundary.revisedLeaks.length&&classRefBoundary.revisedThorn&&classRefBoundary.catnapMaterial,
+  check("spells: the exact Xanathar's and Player's Handbook Artificer spells have full rules, are listed, and a 2014 Artificer can prepare them",
+    classRefBoundary.listed.length===16&&classRefBoundary.allComplete&&JSON.stringify(classRefBoundary.playable)===JSON.stringify(classRefBoundary.listed)&&!classRefBoundary.revisedLeaks.length&&classRefBoundary.revisedThorn&&classRefBoundary.catnapMaterial,
     JSON.stringify(classRefBoundary));
 
   // ---- species, subclasses, feats and backgrounds ----
