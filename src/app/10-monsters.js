@@ -696,7 +696,7 @@ const CORE_MONSTER_BOOK_OVERVIEWS = {
   },
 };
 function bsReadingHTML(m, ed) {
-  const rules = bsSbHTML(m, ed) + bookLine(m);
+  const rules = bsSbHTML(m, ed) + bookLine(m, "monster");
   if (!["2014", "2024"].includes(ed) || m.src
       || !new RegExp("^" + ed + "-[0-9]+$").test(m.id || "") || monsterReferenceOnly(m)) return rules;
   const overview = m.n === "Cat" ? catBookOverview(ed)

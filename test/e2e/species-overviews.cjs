@@ -7,8 +7,8 @@ const { readFile } = require("node:fs/promises");
 const path = require("node:path");
 const { chromium } = require("playwright");
 
-/* Lorwyn: First Light's page numbers aren't recorded yet; the check lists them so a new gap can't hide among them. */
-const NO_PAGE_YET = new Set(["Boggart", "Faerie", "Flamekin", "Kithkin", "Lorwyn Changeling", "Rimekin"]);
+/* Lorwyn: First Light is online only: its species name their chapter, with a link, in place of a page (owner, 2026-12-07). */
+const ONLINE_ONLY = new Set(["Boggart", "Faerie", "Flamekin", "Kithkin", "Lorwyn Changeling", "Rimekin"]);
 
 (async () => {
   const root = path.join(__dirname, "../../public");
@@ -64,14 +64,16 @@ const NO_PAGE_YET = new Set(["Boggart", "Faerie", "Flamekin", "Kithkin", "Lorwyn
     const noOverview = rows.filter(r => r.tabs[0] !== "Overview" || r.overviewHidden || r.overview.length < 60);
     assert.deepEqual(noOverview.map(label), [], "every species row has an Overview tab");
 
-    const noPage = rows.filter(r => !NO_PAGE_YET.has(r.name) && !pageIn(r.overview));
+    const noPage = rows.filter(r => !ONLINE_ONLY.has(r.name) && !pageIn(r.overview));
     assert.deepEqual(noPage.map(label), [], "every Overview names the book and page");
 
     const playable = rows.filter(r => r.group !== "Book reference");
-    const noSource = playable.filter(r => !NO_PAGE_YET.has(r.name) && !/Source: .+, p\. ?\d+/.test(r.rules));
+    const noSource = playable.filter(r => !ONLINE_ONLY.has(r.name) && !/Source: .+, p\. ?\d+/.test(r.rules));
     assert.deepEqual(noSource.map(label), [], "every playable species and lineage shows its book and page on Progression");
-    assert.deepEqual(playable.filter(r => NO_PAGE_YET.has(r.name) && !/page not yet recorded/.test(r.rules)).map(label), [],
-      "a species without a recorded page says so");
+    assert.deepEqual(playable.filter(r => ONLINE_ONLY.has(r.name) && !/Source: Lorwyn: First Light, online: Chapter 1: Lorwyn-Shadowmoor Origins/.test(r.rules)).map(label), [],
+      "a Lorwyn species names its chapter in place of a page");
+    assert.deepEqual(rows.filter(r => /page not yet recorded/.test(r.rules + r.overview)).map(label), [],
+      "every species has its page, or its place in an online-only book");
 
     const references = rows.filter(r => r.group === "Book reference");
     assert.deepEqual(references.filter(r => /Named features/.test(r.rules)).map(label), [],

@@ -7,8 +7,8 @@ const { readFile } = require("node:fs/promises");
 const path = require("node:path");
 const { chromium } = require("playwright");
 
-/* Books whose page numbers aren't recorded yet; their rows must say so. */
-const NO_PAGE_BOOKS = ["Open5e Originals", "Lorwyn: First Light"];
+/* Online-only books have no page numbers; their rows name the chapter or section, with a link (owner, 2026-12-07). */
+const ONLINE_BOOKS = ["Open5e Originals", "Lorwyn: First Light"];
 
 (async () => {
   const root = path.join(__dirname, "../../public");
@@ -59,7 +59,7 @@ const NO_PAGE_BOOKS = ["Open5e Originals", "Lorwyn: First Light"];
     assert.ok(rows.length >= 400, `expected the full feat list, got ${rows.length}`);
     const label = r => `${r.ed} ${r.name} (${r.source}${r.group ? ", " + r.group : ""})`;
     const pageIn = text => /\bp\. ?\d+/.test(text);
-    const noPageBook = r => NO_PAGE_BOOKS.some(b => r.source.startsWith(b));
+    const noPageBook = r => ONLINE_BOOKS.some(b => r.source.startsWith(b));
 
     assert.deepEqual(rows.filter(r => r.tabs[0] !== "Overview" || r.overview.length < 60).map(label), [],
       "every feat row has an Overview tab");
@@ -69,8 +69,10 @@ const NO_PAGE_BOOKS = ["Open5e Originals", "Lorwyn: First Light"];
       "every Overview names the book and page");
     assert.deepEqual(rows.filter(r => !noPageBook(r) && !/Source: .+, p\. ?\d+/.test(r.rules)).map(label), [],
       "every Rules tab shows its book and page");
-    assert.deepEqual(rows.filter(r => noPageBook(r) && !/page not yet recorded/.test(r.rules + r.overview)).map(label), [],
-      "a feat without a recorded page says so");
+    assert.deepEqual(rows.filter(r => noPageBook(r) && !(/online: \S/.test(r.rules) && /online: \S/.test(r.overview))).map(label), [],
+      "an online-only book's entry names its chapter or section on both tabs");
+    assert.deepEqual(rows.filter(r => /page not yet recorded/.test(r.rules + r.overview)).map(label), [],
+      "every entry has its page, or its place in an online-only book");
     assert.deepEqual(rows.filter(r => /See the sourcebook/.test(r.rules)).map(label), [],
       "no feat points to the sourcebook instead of the rules");
 

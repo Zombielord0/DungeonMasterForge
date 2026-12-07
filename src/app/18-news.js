@@ -6,6 +6,7 @@ const NEWS = [
     "In the Compendium, every background now opens on an Overview with the book's own description of who your character was, and what the background gives you.",
     "Every feat now opens on an Overview that says what it does and who can take it: its category, its prerequisite and its benefits.",
     "Tome of Heroes and Tal'Dorei Campaign Setting species, backgrounds, feats and spells now show their page numbers too.",
+    "Lorwyn: First Light and Open5e Originals only exist online, so they have no page numbers. Their entries now name the chapter or section instead, with a link to it.",
     "Both now show the book and page they come from, and the book's full rules: the background's feature and its personality, ideal, bond and flaw tables, and the feat's full text. The 2024 Player's Handbook backgrounds and feats are new references, and so are the 2024 backgrounds from Heroes of Faerûn, Eberron, Arcana Unleashed and Ravenloft.",
     "Nothing changes on your characters: this is reading material, and the character builder offers the same choices as before."] },
   { id:"2026-12-07-species-overviews", date:"2026-12-07", title:"Every species, subrace and lineage now has an Overview", go:"compendium", items:[

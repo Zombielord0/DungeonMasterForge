@@ -7,8 +7,8 @@ const { readFile } = require("node:fs/promises");
 const path = require("node:path");
 const { chromium } = require("playwright");
 
-/* Books whose page numbers aren't recorded yet; their rows must say so. */
-const NO_PAGE_BOOKS = ["Open5e Originals", "Lorwyn: First Light"];
+/* Online-only books have no page numbers; their rows name the chapter or section, with a link (owner, 2026-12-07). */
+const ONLINE_BOOKS = ["Open5e Originals", "Lorwyn: First Light"];
 
 (async () => {
   const root = path.join(__dirname, "../../public");
@@ -60,7 +60,7 @@ const NO_PAGE_BOOKS = ["Open5e Originals", "Lorwyn: First Light"];
     assert.ok(rows.length >= 180, `expected the full background list, got ${rows.length}`);
     const label = r => `${r.ed} ${r.name} (${r.source}${r.group ? ", " + r.group : ""})`;
     const pageIn = text => /\bp\. ?\d+/.test(text);
-    const noPageBook = r => NO_PAGE_BOOKS.some(b => r.source.startsWith(b));
+    const noPageBook = r => ONLINE_BOOKS.some(b => r.source.startsWith(b));
 
     assert.deepEqual(rows.filter(r => r.tabs[0] !== "Overview" || r.overview.length < 60).map(label), [],
       "every background row has an Overview tab");
@@ -68,8 +68,10 @@ const NO_PAGE_BOOKS = ["Open5e Originals", "Lorwyn: First Light"];
       "every Overview names the book and page");
     assert.deepEqual(rows.filter(r => !noPageBook(r) && !/Source: .+, p\. ?\d+/.test(r.rules)).map(label), [],
       "every Rules tab shows its book and page");
-    assert.deepEqual(rows.filter(r => noPageBook(r) && !/page not yet recorded/.test(r.rules + r.overview)).map(label), [],
-      "a background without a recorded page says so");
+    assert.deepEqual(rows.filter(r => noPageBook(r) && !(/online: \S/.test(r.rules) && /online: \S/.test(r.overview))).map(label), [],
+      "an online-only book's entry names its chapter or section on both tabs");
+    assert.deepEqual(rows.filter(r => /page not yet recorded/.test(r.rules + r.overview)).map(label), [],
+      "every entry has its page, or its place in an online-only book");
     assert.deepEqual(rows.filter(r => /See the sourcebook|Named features/.test(r.rules)).map(label), [],
       "no background points to the sourcebook or lists bare feature names instead of the rules");
     assert.deepEqual(rows.filter(r => r.group === "Book reference" && r.rules.length < 400).map(label), [],
@@ -93,6 +95,19 @@ const NO_PAGE_BOOKS = ["Open5e Originals", "Lorwyn: First Light"];
     assert.match(find("2024", "House Lyrandar Heir", "Eberron").rules, /p\. 29/);
     // A Player's Handbook variant says where it is printed.
     assert.match(find("2014", "Variant Noble (Knight)", "Player").rules, /variant inside the Noble background \(p\. 135\)/);
+    // An online-only book names its chapter, and links to it.
+    assert.match(find("2024", "Lorwyn Expert", "Lorwyn").rules, /Source: Lorwyn: First Light, online: Chapter 1: Lorwyn-Shadowmoor Origins/);
+    assert.match(find("2014", "Con Artist", "Open5e").rules, /Source: Open5e Originals, online: Backgrounds/);
+    const href = await page.evaluate(async () => {
+      const row = (await compendiumMatches({ ed: "2024", type: "Background", query: "Lorwyn Expert" })).rows.find(r => r.group !== "Book reference");
+      document.querySelectorAll("dialog[open]").forEach(d => d.close());
+      await row.open(document.body);
+      const a = [...document.querySelectorAll("dialog[open] [data-background-source] a")].find(x => /Chapter 1/.test(x.textContent));
+      const out = a && a.href + "|" + a.target;
+      document.querySelector("dialog[open]")?.close();
+      return out;
+    });
+    assert.equal(href, "https://www.dndbeyond.com/sources/dnd/lfl/lorwyn-shadowmoor-origins|_blank");
     // The book's tables keep one entry per line.
     const lines = await page.evaluate(async () => {
       const row = (await compendiumMatches({ ed: "2014", type: "Background", query: "Acolyte" })).rows.find(r => r.group === "Book reference");

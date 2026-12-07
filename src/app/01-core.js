@@ -70,9 +70,38 @@ function dmBook(code) {
   if (!code) return null;
   return dmBooks()[code] || { name: code, short: code, by: "another publisher" };
 }
+/* Books that only exist online have no page numbers (owner, 2026-12-07): an entry names the chapter or section it is in,
+   with a link, in place of a page. By kind (lower case); "*" for any other kind. */
+const LFL_ONLINE = "https://www.dndbeyond.com/sources/dnd/lfl/";
+const LFL_ORIGINS = ["Chapter 1: Lorwyn-Shadowmoor Origins", LFL_ONLINE + "lorwyn-shadowmoor-origins"];
+const OPEN5E_PLACES = { background: () => ["Backgrounds", "https://open5e.com/backgrounds"],
+  subclass: cls => cls ? [cls + " class page", "https://open5e.com/classes/" + String(cls).toLowerCase().replace(/[^a-z]+/g, "-")] : null,
+  "*": () => ["open5e.com", "https://open5e.com/"] };
+const ONLINE_BOOK_PLACES = {
+  lfl: { species: () => LFL_ORIGINS, feat: () => LFL_ORIGINS, background: () => LFL_ORIGINS,
+    monster: () => ["Chapter 3: Bestiary", LFL_ONLINE + "bestiary"], "*": () => ["Contents", "https://www.dndbeyond.com/sources/dnd/lfl"] },
+  open5e: OPEN5E_PLACES, "open5e-2024": OPEN5E_PLACES };
+/* { label, url } for an entry of an online-only book, or null. */
+function bookPlace(src, kind, cls) {
+  const places = ONLINE_BOOK_PLACES[src];
+  if (!places) return null;
+  const at = (places[String(kind || "").toLowerCase()] || places["*"])(cls) || places["*"](cls);
+  return { label: at[0], url: at[1] };
+}
+/* After a book's name: ", p. 12", ", online: Chapter 1: …" (with a link in the HTML form) or " (page not yet recorded)". */
+function bookPageText(src, page, kind, cls) {
+  if (page) return ", p. " + page;
+  const place = bookPlace(src, kind, cls);
+  return place ? ", online: " + place.label : " (page not yet recorded)";
+}
+function bookPageHTML(src, page, kind, cls) {
+  if (page) return ", p. " + esc(page);
+  const place = bookPlace(src, kind, cls);
+  return place ? `, online: <a href="${esc(place.url)}" target="_blank" rel="noopener">${esc(place.label)}</a>` : " (page not yet recorded)";
+}
 /* the small tag on a list row, and the "Source" line in its details */
 const bookTag = x => { const b = dmBook(x && x.src); return b ? `<span class="tag book hide-sm" title="${esc(b.name)}">${esc(b.short)}</span>` : ""; };
-const bookLine = x => { const b = dmBook(x && x.src); return b ? `<p class="hint book-line">Source: <i>${b.ed === "2024" && b.url && /^https:\/\//.test(b.url) ? `<a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.name)}</a>` : esc(b.name)}</i> (${esc(b.by)})${x.page ? `, p. ${esc(x.page)}` : ""}${x.srdSpell ? " · Full SRD 5.1 rules" : x.full ? " · Full rules text" : b.lic === "reference" ? " · Rules summary" : ", open content"}. <a href="/credits.html" target="_blank" rel="noopener">Credits and licences</a></p>` : ""; };
+const bookLine = (x, kind) => { const b = dmBook(x && x.src); return b ? `<p class="hint book-line">Source: <i>${b.ed === "2024" && b.url && /^https:\/\//.test(b.url) ? `<a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.name)}</a>` : esc(b.name)}</i> (${esc(b.by)})${x.page ? `, p. ${esc(x.page)}` : bookPlace(x.src, kind || x.kind) ? bookPageHTML(x.src, null, kind || x.kind, x.cls) : ""}${x.srdSpell ? " · Full SRD 5.1 rules" : x.full ? " · Full rules text" : b.lic === "reference" ? " · Rules summary" : ", open content"}. <a href="/credits.html" target="_blank" rel="noopener">Credits and licences</a></p>` : ""; };
 /* The Book filter's choices for a list: Any, the SRD, then each extra book in it. Its values: "", "srd" or a book code. */
 function bookOptions(list) {
   const codes = [...new Set(list.map(x => x.src).filter(Boolean))].sort((a, b) => dmBook(a).name.localeCompare(dmBook(b).name));

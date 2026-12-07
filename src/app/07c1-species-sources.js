@@ -55,7 +55,7 @@ function speciesSourceLineHTML(ed, key, lineage, species) {
   const [src, page] = at, book = dmBook(src);
   const srd = !species.src && !species.hb && (src === "phb-2014" || src === "phb-2024");
   const lineagePart = lineage && SPECIES_SOURCE_PAGES[`${ed}|${key}|${lineage}`] ? "" : lineage ? " (species entry)" : "";
-  return `Source: <i>${esc(book?.name || src)}</i>${page ? `, p. ${esc(page)}` : " (page not yet recorded)"}${lineagePart}`
+  return `Source: <i>${esc(book?.name || src)}</i>${bookPageHTML(src, page, "species")}${lineagePart}`
     + (srd ? `. Rules text from the free System Reference Document ${ed === "2024" ? "5.2.1" : "5.1"}.` : ".");
 }
 

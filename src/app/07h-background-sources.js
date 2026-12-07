@@ -64,8 +64,8 @@ function backgroundOverview(ed, name, ref, givesRows) {
   const page = backgroundPage(ed, name, ref);
   const book = src ? dmBook(src)?.name || src : "Homebrew";
   return { intro: intro || gives, detailTitle: "What it gives you", detail: gives || "See the Rules tab.",
-    quoted: !!look, source: (src && dmBook(src)?.url) || "/credits.html",
-    sourceLabel: book + (page ? ", p. " + page : src ? " (page not yet recorded)" : "") + ": " + name };
+    quoted: !!look, source: (!page && bookPlace(src, "background")?.url) || (src && dmBook(src)?.url) || "/credits.html",
+    sourceLabel: book + (src ? bookPageText(src, page, "background") : "") + ": " + name };
 }
 
 /* A background's page: its book reference's, or its extra-book record's (data/extra-options.json) when that record is
@@ -82,7 +82,7 @@ function backgroundSourceLineHTML(ed, name, ref) {
   if (!src) return HB_BG[name] ? "Homebrew" : "";
   const book = dmBook(src)?.name || src, page = backgroundPage(ed, name, ref);
   const srd = !HB_BG[name];
-  return `Source: <i>${esc(book)}</i>${page ? `, p. ${esc(page)}` : " (page not yet recorded)"}`
+  return `Source: <i>${esc(book)}</i>${bookPageHTML(src, page, "background")}`
     + (srd ? `. Rules text from the free System Reference Document ${ed === "2024" ? "5.2.1" : "5.1"}.` : ".");
 }
 

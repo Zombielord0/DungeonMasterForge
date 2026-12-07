@@ -92,7 +92,7 @@ function featWhoText(category, prerequisite, benefits) {
 
 function featSourceLabel(src, page, name) {
   if (!src) return "Homebrew: " + name;
-  return (dmBook(src)?.name || src) + (page ? ", p. " + page : " (page not yet recorded)") + ": " + name;
+  return (dmBook(src)?.name || src) + bookPageText(src, page, "feat") + ": " + name;
 }
 
 /* The Overview of a feat row, from its book reference where there is one (the book's text), else its own text. */
@@ -105,7 +105,7 @@ function featOverview(ed, F, ref) {
   if (!intro) return null;
   const category = FEAT_CATEGORY[F[4]] || ref?.cat || "";
   return { intro, detailTitle: "Who can take it", detail: featWhoText(category, featReqText(F), book || own),
-    quoted: !!(book || F[6]), source: (src && dmBook(src)?.url) || "/credits.html", sourceLabel: featSourceLabel(src, page, F[0]) };
+    quoted: !!(book || F[6]), source: (src && !page && bookPlace(src, "feat")?.url) || (src && dmBook(src)?.url) || "/credits.html", sourceLabel: featSourceLabel(src, page, F[0]) };
 }
 
 /* The Overview of a Feat book reference row. */
@@ -116,7 +116,7 @@ function featReferenceOverview(entry) {
   if (!intro) return null;
   const prerequisite = entry.details.find(([label]) => /^Prerequisite/i.test(label))?.[1] || "";
   return { intro, detailTitle: "Who can take it", detail: featWhoText(entry.cat || "", prerequisite, benefits),
-    quoted: true, source: dmBook(entry.src)?.url || "/credits.html", sourceLabel: featSourceLabel(entry.src, entry.page, entry.name) };
+    quoted: true, source: (!entry.page && bookPlace(entry.src, "feat")?.url) || dmBook(entry.src)?.url || "/credits.html", sourceLabel: featSourceLabel(entry.src, entry.page, entry.name) };
 }
 
 /* The Rules tab of a feat row: its source line, prerequisite and rules, and the book's full text where the app's own
@@ -124,7 +124,7 @@ function featReferenceOverview(entry) {
 function featRulesHTML(ed, F, ref) {
   const src = featBookSrc(ed, F), page = featPage(ed, F, ref);
   const book = featBookText(F, ref);
-  const line = !src ? "Homebrew" : `Source: <i>${esc(dmBook(src)?.name || src)}</i>${page ? `, p. ${esc(page)}` : " (page not yet recorded)"}`
+  const line = !src ? "Homebrew" : `Source: <i>${esc(dmBook(src)?.name || src)}</i>${bookPageHTML(src, page, "feat")}`
     + (book ? ". The rules below are the app's own wording; the book's full text follows." : ".")
     + (F[6] ? ` <a href="/credits.html" target="_blank" rel="noopener">Credits and licences</a>` : "");
   const prerequisite = featReqText(F);
