@@ -5262,6 +5262,14 @@ const { chromium } = require("playwright");
       ["Fighter", "Champion", /longer running long jump/, /Remarkable Athlete/],
       ["Rogue", "Thief", /opening a lock/, /Fast Hands/],
       ["Wizard", "School of Evocation", /begins at Wizard level 2/, /Sculpt Spells/],
+      ["Barbarian", "Path of the Berserker", /leaves the Barbarian exhausted/, /Frenzy/],
+      ["Bard", "College of Lore", /at Bard level 6/i, /Additional Magical Secrets/],
+      ["Druid", "Circle of the Land", /restores some spent spell slots during a short rest/, /Natural Recovery/],
+      ["Monk", "Way of the Open Hand", /prevent their reactions/, /Open Hand Technique/],
+      ["Paladin", "Oath of Devotion", /turn fiends and undead/, /Sacred Weapon/],
+      ["Ranger", "Hunter", /choose a technique instead of granting them all/, /Colossus Slayer/],
+      ["Sorcerer", "Draconic Bloodline", /chooses a dragon ancestor at level 1/, /Dragon Ancestor/],
+      ["Warlock", "The Fiend", /this Warlock brings a hostile creature to 0 HP/, /Dark One.s Blessing/],
     ]) {
       const found = await page.evaluate(async ({cls, name}) => {
         const {rows} = await compendiumMatches({ed:"2014",type:"Subclass",query:name});

@@ -54,7 +54,7 @@ Six additional items in the [2024 Basic Rules Equipment chapter](https://www.dnd
 
 ## Legacy core subclass Overviews
 
-Four [2014 Basic Rules](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/classes) subclass summaries cover Life Domain, Champion, Thief, and School of Evocation. They distinguish legacy levels and features from revised names and choices, and appear only on the legacy core or exact legacy PHB printing. Progression still has all 20 levels; no grants or subclass eligibility change.
+Each of the twelve public [2014 Basic Rules](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/classes) subclasses now has an Overview: Path of the Berserker, College of Lore, Life Domain, Circle of the Land, Champion, Way of the Open Hand, Oath of Devotion, Hunter, Thief, Draconic Bloodline, The Fiend, and School of Evocation. They distinguish legacy levels and features from revised names and choices, and appear only on the legacy core or exact legacy PHB printing. Progression still has all 20 levels; no grants or subclass eligibility change.
 
 ## Legacy and revised beast batch
 

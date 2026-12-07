@@ -339,6 +339,54 @@ const LEGACY_CORE_SUBCLASS_OVERVIEWS = {
     detail: "This school begins at Wizard level 2 with Sculpt Spells, which lets the wizard protect chosen creatures from certain spell effects. Later features make saving-throw cantrips harder to escape unscathed and let the wizard intensify some damage spells.",
     source: "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/classes#SchoolofEvocation", sourceLabel: "2014 Wizard: School of Evocation"
   },
+  "Barbarian|Path of the Berserker": {
+    intro: "A Berserker embraces the cost of turning a Rage into a relentless melee assault. The legacy path trades endurance after battle for more chances to strike while the Rage lasts.",
+    detailTitle: "What distinguishes it",
+    detail: "Frenzy adds an attack on later turns and leaves the Barbarian exhausted when the Rage ends. With experience, Rage can shut out fear and charm, and a nearby creature that hurts the Berserker can draw a retaliatory strike.",
+    source: "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/classes#PathoftheBerserker", sourceLabel: "2014 Barbarian: Path of the Berserker"
+  },
+  "Bard|College of Lore": {
+    intro: "A Lore Bard collects knowledge wherever they find it, from scholarly records to stories people pass down by word of mouth. Their curiosity matters as much as their skill as a performer.",
+    detailTitle: "What distinguishes it",
+    detail: "Cutting Words can use a Bardic Inspiration die to reduce certain enemy rolls. At Bard level 6 the legacy college learns two spells from other class lists sooner than most Bards.",
+    source: "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/classes#CollegeofLore", sourceLabel: "2014 Bard: College of Lore"
+  },
+  "Druid|Circle of the Land": {
+    intro: "A Druid of the Land learns by living close to a landscape. The legacy circle connects a Druid’s magic to a chosen terrain such as forest, coast, or Underdark.",
+    detailTitle: "What distinguishes it",
+    detail: "Natural Recovery restores some spent spell slots during a short rest, and the chosen land expands the spells always prepared as the Druid advances. Later features make natural obstacles and some hazards less dangerous.",
+    source: "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/classes#CircleoftheLand", sourceLabel: "2014 Druid: Circle of the Land"
+  },
+  "Monk|Way of the Open Hand": {
+    intro: "An Open Hand Monk uses precise movement and strikes to decide where an opponent stands and how readily they can respond. Their discipline also offers ways to recover and protect themselves.",
+    detailTitle: "What distinguishes it",
+    detail: "In the legacy rules, a Flurry of Blows strike can knock the target down, drive them away, or prevent their reactions. The reaction-denial choice is broader than simply preventing an opportunity attack.",
+    source: "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/classes#WayoftheOpenHand", sourceLabel: "2014 Monk: Way of the Open Hand"
+  },
+  "Paladin|Oath of Devotion": {
+    intro: "A Devotion Paladin puts an oath to honesty, courage, and compassion at the center of their service. The oath asks them to defend the vulnerable and act honorably even under pressure.",
+    detailTitle: "What distinguishes it",
+    detail: "Legacy Channel Divinity can sanctify a weapon to land attacks more reliably or turn fiends and undead. As the Paladin grows, their aura helps nearby companions resist being charmed.",
+    source: "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/classes#OathofDevotion", sourceLabel: "2014 Paladin: Oath of Devotion"
+  },
+  "Ranger|Hunter": {
+    intro: "A Hunter studies the opponents that threaten people at the edge of settled lands. The legacy archetype offers different techniques for fighting one dangerous foe, surviving retaliation, or handling groups.",
+    detailTitle: "What distinguishes it",
+    detail: "Hunter’s Prey asks the Ranger to choose a technique instead of granting them all. Colossus Slayer rewards hitting an already injured target; other options answer attacks by large foes or handle nearby groups.",
+    source: "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/classes#Hunter", sourceLabel: "2014 Ranger: Hunter"
+  },
+  "Sorcerer|Draconic Bloodline": {
+    intro: "A Sorcerer of the Draconic Bloodline carries inherited or awakened dragon magic. That power can trace back to ancestry or to an earlier pact, and can gradually show in the Sorcerer’s body.",
+    detailTitle: "What distinguishes it",
+    detail: "The legacy Sorcerer chooses a dragon ancestor at level 1, linking later magic to a damage type. Fine scales can protect them without armor, and the bloodline adds health as they gain Sorcerer levels.",
+    source: "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/classes#DraconicBloodline", sourceLabel: "2014 Sorcerer: Draconic Bloodline"
+  },
+  "Warlock|The Fiend": {
+    intro: "A Fiend Warlock draws power from a dangerous lower-planar patron. The pact gives the Warlock fire and other destructive magic, even if the Warlock’s own goals run against the patron’s.",
+    detailTitle: "What distinguishes it",
+    detail: "Legacy Dark One’s Blessing gives temporary hit points when this Warlock brings a hostile creature to 0 HP. Later the patron can improve a decisive check or save and let the Warlock choose a damage resistance.",
+    source: "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/classes#TheFiend", sourceLabel: "2014 Warlock: The Fiend"
+  },
 };
 function legacyCoreSubclassOverview(ed, cls, option, subclass, printing, exactSubclass) {
   const key = cls + "|" + option;
