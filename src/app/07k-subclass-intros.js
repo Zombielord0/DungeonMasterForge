@@ -343,12 +343,14 @@ function subclassBookOverview(ed, cls, sub, tuple, exact) {
   const at = subclassSourcePage(ed, cls, sub, tuple, exact);
   const src = at?.[0] || "";
   const bookIntro = src ? SUBCLASS_INTROS[src + "|" + cls + "|" + sub] || "" : "";
-  const intro = bookIntro || shortIntro(exact?.desc || tuple?.[1] || "");
-  const gives = subclassGivesText(progressionRows(ed, "subclass", cls, sub, exact?.id));
+  const homebrew = !at && !!tuple?.[2];
+  /* a homebrew subclass always has an Overview, even before its maker writes a description or adds features */
+  const intro = bookIntro || shortIntro(exact?.desc || tuple?.[1] || "") || (homebrew ? `${sub} is a homebrew ${cls} subclass.` : "");
+  const gives = subclassGivesText(progressionRows(ed, "subclass", cls, sub, exact?.id)) || (homebrew ? "No features added yet." : "");
   if (!intro || !gives) return null;
   const place = src && !at[1] ? bookPlace(src, "subclass", cls) : null;
   return { intro, detailTitle: "What it gives", detail: gives, quoted: !!bookIntro,
-    source: place?.url || (src && dmBook(src)?.url) || "/credits.html",
+    source: place?.url || (src && dmBook(src)?.url) || (homebrew ? "" : "/credits.html"),
     sourceLabel: (at ? classSourceText(at, "subclass", cls) : "Homebrew") + ": " + sub };
 }
 

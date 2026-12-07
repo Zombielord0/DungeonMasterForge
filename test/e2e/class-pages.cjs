@@ -135,6 +135,7 @@ const { chromium } = require("playwright");
           for (let i = 0; i < 5; i++) await new Promise(r => setTimeout(r, 0));
           const dialog = [...document.querySelectorAll("dialog[open]")].pop(), slot = dialog.querySelector(`[data-${type.toLowerCase()}-book]`);
           out.push({ ed, type, name: row.name, group: row.group, source: row.source, shown: !!slot && !slot.hidden, text: (slot?.textContent || "").replace(/\s+/g, " "),
+            rows: [...(slot?.querySelectorAll(".ref-row") || [])].map(p => p.textContent.replace(/\s+/g, " ").trim()),
             empty: [...(slot?.querySelectorAll(".ref-row") || [])].filter(p => /·\s*$/.test(p.textContent)).map(p => p.textContent) });
           dialog.close();
           button.remove();
@@ -148,6 +149,19 @@ const { chromium } = require("playwright");
       "every playable class and subclass from a printed book shows the book's full text");
     assert.deepEqual(withBook.filter(reused).filter(r => r.shown).map(r => r.name), []);
     assert.deepEqual(withBook.filter(r => r.empty.length).map(r => `${r.name}: ${r.empty}`), [], "no feature heading without its text");
+    // Every entry of the full text, not just a few samples, shows all its rows somewhere (review, 2026-12-07): each row of
+    // data/subclass-text.json and of the class and subclass references with full text, as "Label · text".
+    const shownRows = new Set(withBook.flatMap(r => r.rows));
+    const norm = t => String(t).replace(/\s+/g, " ").trim();
+    const wanted = rows => rows.filter(([label, value]) => !["Parent class", "Hit die"].includes(label) && !/^Level \d+$/.test(label) && norm(value))
+      .map(([label, value]) => norm(label) + " · " + norm(value));
+    const textFile = JSON.parse(await readFile(path.join(__dirname, "../../data/subclass-text.json"), "utf8"));
+    const refFile = JSON.parse(await readFile(path.join(__dirname, "../../data/book-references.json"), "utf8"));
+    const fullRefs = (Array.isArray(refFile) ? refFile : refFile.references).filter(r => r.full && ["Class", "Subclass"].includes(r.kind) && ["phb-2014", "xge", "tce"].includes(r.src));
+    const entries = [...Object.entries(textFile).map(([key, rows]) => [key, rows]), ...fullRefs.map(r => [`${r.kind} ${r.src} ${r.name}`, r.details])];
+    assert.ok(entries.length >= 240, "full-text entries: " + entries.length);
+    assert.deepEqual(entries.map(([key, rows]) => [key, wanted(rows).filter(row => !shownRows.has(row))]).filter(([, missing]) => missing.length)
+      .map(([key, missing]) => `${key}: ${missing.length} rows, first ${missing[0].slice(0, 80)}`), [], "every full-text row shows in its window");
     const shown = (ed, name, source) => withBook.find(r => r.ed === ed && r.name === name && r.source.startsWith(source)).text;
     assert.match(shown("2014", "Samurai", "Xanathar"), /Samurai \(3rd level\) · The Samurai is a fighter.+Fighting Spirit\. Starting at 3rd level/);
     assert.match(shown("2014", "Path of the Battlerager", "Sword"), /From Sword Coast Adventurer’s Guide, p\. 121\..+Battlerager Armor\. When you choose this path at 3rd level/);
@@ -166,6 +180,30 @@ const { chromium } = require("playwright");
       return { before, after: line.hidden, text: line.textContent };
     });
     assert.deepEqual(compared, { before: true, after: false, text: "Samurai: Xanathar's Guide to Everything, p. 31." });
+
+    // A homebrew subclass opens on an Overview too, with or without a description, and names no book: no "Summary of"
+    // and no link to the credits page (review, 2026-12-07).
+    const homebrew = await page.evaluate(() => {
+      const keep = HB.list;
+      hbSet([...keep, { id: "hb-lantern", kind: "subclass", name: "Circle of Lanterns", cls: "Druid", ed: "both", desc: "Druids who carry the light of lost souls.", features: [{ l: 3, n: "Lantern Light", d: "Guide lost travelers." }] },
+        { id: "hb-blank", kind: "subclass", name: "Circle of Nothing Yet", cls: "Druid", ed: "both", desc: "", features: [] }]);
+      try {
+        const read = sub => {
+          const button = document.createElement("button");
+          document.body.append(button);
+          openProgression("2014", "subclass", "Druid", sub, button, { overviewFirst: true });
+          const dialog = document.querySelector("#characterReference"), panel = dialog.querySelector('[data-book-overview] [role="tabpanel"]');
+          const out = { overview: panel && !panel.hidden ? panel.textContent.replace(/\s+/g, " ").trim() : null, links: [...(panel?.querySelectorAll("a") || [])].map(a => a.getAttribute("href")) };
+          dialog.close();
+          button.remove();
+          return out;
+        };
+        return [read("Circle of Lanterns"), read("Circle of Nothing Yet")];
+      } finally { hbSet(keep); }
+    });
+    assert.match(homebrew[0].overview || "", /^Druids who carry the light of lost souls\. What it gives ?Level 3: Lantern Light\. Homebrew: Circle of Lanterns\.$/);
+    assert.match(homebrew[1].overview || "", /^Circle of Nothing Yet is a homebrew Druid subclass\. What it gives ?No features added yet\. Homebrew: Circle of Nothing Yet\.$/);
+    assert.deepEqual(homebrew.map(h => h.links), [[], []]);
 
     assert.deepEqual(errors, []);
     console.log(`PASS class pages: ${count("Class")} classes, ${count("Subclass")} subclasses`);

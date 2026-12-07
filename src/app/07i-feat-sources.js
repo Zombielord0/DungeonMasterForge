@@ -14,7 +14,8 @@ const featBookSrc = (ed, F) => F[5] ? "" : F[6] || FEAT_OTHER_BOOK[ed]?.[F[0]]?.
 /* The Feat book references of one edition, by "src|name". */
 function featRefIndex(references, ed) {
   const index = new Map();
-  for (const r of references || []) if (r.kind === "Feat" && (r.ed || "2014") === ed) index.set(r.src + "|" + r.name.toLowerCase(), r);
+  /* a reference without an edition counts for the edition its book was printed for (dmBook(src).ed), else 2014 */
+  for (const r of references || []) if (r.kind === "Feat" && (r.ed || dmBooks()[r.src]?.ed || "2014") === ed) index.set(r.src + "|" + r.name.toLowerCase(), r);
   return index;
 }
 const featRefFor = (index, ed, F) => index?.get(featBookSrc(ed, F) + "|" + F[0].toLowerCase()) || null;
@@ -105,7 +106,7 @@ function featOverview(ed, F, ref) {
   if (!intro) return null;
   const category = FEAT_CATEGORY[F[4]] || ref?.cat || "";
   return { intro, detailTitle: "Who can take it", detail: featWhoText(category, featReqText(F), book || own),
-    quoted: !!(book || F[6]), source: (src && !page && bookPlace(src, "feat")?.url) || (src && dmBook(src)?.url) || "/credits.html", sourceLabel: featSourceLabel(src, page, F[0]) };
+    quoted: !!(book || F[6]), source: (src && !page && bookPlace(src, "feat")?.url) || (src && dmBook(src)?.url) || (src ? "/credits.html" : ""), sourceLabel: featSourceLabel(src, page, F[0]) };
 }
 
 /* The Overview of a Feat book reference row. */

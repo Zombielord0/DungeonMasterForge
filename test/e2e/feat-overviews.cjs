@@ -102,6 +102,15 @@ const ONLINE_BOOKS = ["Open5e Originals", "Lorwyn: First Light"];
     // The hand-written 2024 Overview keeps its words and gains the printed page.
     assert.match(find("2024", "Alert", "SRD").overview, /\(printed in Player's Handbook \(2024\), p\. 200\)/);
 
+    // A feat reference without an edition counts for its book's edition (review, 2026-12-07): the 2024 Player's Handbook's
+    // is a 2024 reference, an older book's a 2014 one. A homebrew feat names no book: no link to the credits page.
+    const editions = await page.evaluate(() => {
+      const refs = [{ kind: "Feat", src: "phb-2024", name: "New Alert" }, { kind: "Feat", src: "xge", name: "Old Prodigy" }];
+      const own = featOverview("2014", ["Our Own Feat", "", "", "You can see in the dark.", "", true], null);
+      return { new: [...featRefIndex(refs, "2024").keys()], old: [...featRefIndex(refs, "2014").keys()], source: own?.source, label: own?.sourceLabel };
+    });
+    assert.deepEqual(editions, { new: ["phb-2024|new alert"], old: ["xge|old prodigy"], source: "", label: "Homebrew: Our Own Feat" });
+
     assert.deepEqual(errors, []);
     console.log(`PASS feat overviews: ${rows.length} rows`);
   } finally {

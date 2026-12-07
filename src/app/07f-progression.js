@@ -1028,7 +1028,8 @@ function bookOverviewBody(overview) {
   return `      <p>${esc(overview.intro)}</p>
       <h3>${esc(overview.detailTitle)}</h3><p>${esc(overview.detail)}</p>
       ${overview.context ? `<p>${esc(overview.context)}</p>` : ""}
-      <p class="hint">${overview.quoted ? "From" : "Summary of"} <a href="${esc(overview.source)}" target="_blank" rel="noopener">${esc(overview.sourceLabel)}</a>.</p>`;
+      ${overview.source ? `<p class="hint">${overview.quoted ? "From" : "Summary of"} <a href="${esc(overview.source)}" target="_blank" rel="noopener">${esc(overview.sourceLabel)}</a>.</p>`
+        : `<p class="hint">${esc(overview.sourceLabel)}.</p>` /* homebrew: no book to link to */}`;
 }
 function bookOverviewTabs(overview, rulesHTML, { first = false, rulesLabel = "Rules" } = {}) {
   if (!overview) return rulesHTML;
@@ -1198,7 +1199,15 @@ function openBackgroundReference(ed, name, trigger, settings = {}) {
     const body = dialog.querySelector(".character-reference-body");
     if (!ref || !dialog.open || body?.dataset.background !== key) return dialog;
     const gold = dialog.querySelector('input[name="cbGold"][value="gold"]');
-    return renderBackgroundReference(ed, name, trigger, gold ? { ...settings, gold: gold.checked } : settings, ref);
+    /* keep the tab the reader picked while the book's text was loading, and where they had scrolled to */
+    const tabs = () => [...dialog.querySelectorAll('[data-book-overview] [role="tab"]')];
+    const picked = tabs().findIndex(tab => tab.getAttribute("aria-selected") === "true"), focused = dialog.contains(document.activeElement) && document.activeElement.matches('[role="tab"]');
+    const scroll = body.scrollTop;
+    const shown = renderBackgroundReference(ed, name, trigger, gold ? { ...settings, gold: gold.checked } : settings, ref);
+    const again = tabs()[picked];
+    if (again) { selectBookOverviewTab(again); if (focused) again.focus({ preventScroll: true }); }
+    shown.querySelector(".character-reference-body").scrollTop = scroll;
+    return shown;
   });
 }
 

@@ -119,6 +119,41 @@ const ONLINE_BOOKS = ["Open5e Originals", "Lorwyn: First Light"];
     });
     assert.match(lines, /^pre-line\|(\d{2,})$/);
 
+    // When the book's text arrives after the window opened, the window keeps the tab the reader picked meanwhile
+    // (review, 2026-12-07; it used to jump back to the Overview).
+    const kept = await page.evaluate(async () => {
+      const realRef = backgroundBookRef, realCached = backgroundBookRefCached;
+      const ref = await realRef("2014", "Sage");
+      let release;
+      const late = new Promise(resolve => { release = resolve; });
+      window.backgroundBookRefCached = () => undefined;
+      window.backgroundBookRef = () => late;
+      try {
+        const button = document.createElement("button");
+        document.body.append(button);
+        const pending = openBackgroundReference("2014", "Sage", button);
+        const dialog = document.querySelector("#characterReference"), tabs = () => [...dialog.querySelectorAll('[data-book-overview] [role="tab"]')];
+        const before = !!dialog.querySelector("[data-background-book]");
+        tabs().find(tab => tab.textContent === "Rules").click();
+        release(ref);
+        await pending;
+        const book = dialog.querySelector("[data-background-book]");
+        const out = { before, tab: tabs().find(tab => tab.getAttribute("aria-selected") === "true")?.textContent, book: !!book && !book.closest("[hidden]") };
+        dialog.close();
+        button.remove();
+        return out;
+      } finally {
+        window.backgroundBookRef = realRef;
+        window.backgroundBookRefCached = realCached;
+      }
+    });
+    assert.deepEqual(kept, { before: false, tab: "Rules", book: true });
+
+    // A homebrew background names no book: no link to the credits page.
+    const own = await page.evaluate(() => backgroundOverview("2014", "Our Own Background", null, [["Skills", "Insight"]]));
+    assert.equal(own.source, "");
+    assert.equal(own.sourceLabel, "Homebrew: Our Own Background");
+
     assert.deepEqual(errors, []);
     console.log(`PASS background overviews: ${rows.length} rows`);
   } finally {

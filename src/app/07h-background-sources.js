@@ -64,7 +64,7 @@ function backgroundOverview(ed, name, ref, givesRows) {
   const page = backgroundPage(ed, name, ref);
   const book = src ? dmBook(src)?.name || src : "Homebrew";
   return { intro: intro || gives, detailTitle: "What it gives you", detail: gives || "See the Rules tab.",
-    quoted: !!look, source: (!page && bookPlace(src, "background")?.url) || (src && dmBook(src)?.url) || "/credits.html",
+    quoted: !!look, source: (!page && bookPlace(src, "background")?.url) || (src && dmBook(src)?.url) || (src ? "/credits.html" : ""),
     sourceLabel: book + (src ? bookPageText(src, page, "background") : "") + ": " + name };
 }
 

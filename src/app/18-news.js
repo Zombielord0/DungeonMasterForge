@@ -2,6 +2,10 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-07-reference-fixes", date:"2026-12-07", title:"Small fixes to the rules windows", go:"compendium", items:[
+    "Your own homebrew subclasses, backgrounds and feats now say \"Homebrew\" on their Overview, instead of \"Summary of Homebrew\" with a link to the credits page.",
+    "A homebrew subclass with no description yet still opens on an Overview, which lists what it gives.",
+    "If you switch a background's window to its Rules tab while the book's text is still loading, it now stays there instead of jumping back to the Overview."] },
   { id:"2026-12-07-class-full-text-2", date:"2026-12-07", title:"Full book text for every class and subclass you can pick", go:"compendium", items:[
     "Every class and subclass from a printed book now shows the book's full rules under its Level 1–20 table: the 2024 Player's Handbook classes and subclasses, the Sword Coast, Heroes of Faerûn, Arcana Unleashed, Ravenloft, Fizban's, Bigby's, Ravnica, Theros, the Eberron Artificer and the World of Warcraft classes.",
     "Classes show their hit points, proficiencies, starting equipment and every feature; subclasses every feature by level.",
