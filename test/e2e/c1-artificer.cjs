@@ -285,6 +285,85 @@ const { chromium } = require("playwright");
     await page.waitForFunction(()=>typeof PC_KEY==="string",null,{timeout:60000});
     assert.deepEqual(await saved(),after);
     console.log("PASS oldest-replica identity independent of inventory order and saved revised sheet plan expiry");
+    const controls = action => page.locator(`#rosterMain [data-act="${action}"]`);
+    const actionChoice = action => page.locator(`#rosterMain [data-actsel="${action}"]`);
+    const pickSheet = id => page.locator(`#rosterList [data-rc="${id}"]`).click();
+    for(const ed of ["2014","2024"]){
+      const info=await page.evaluate(ed=>{
+        const make=(cls,seed)=>pcEnsure(generateCharacter({ed,cls,race:"Human",bg:"Sage",subclass:"none",level:11,seed}));
+        const owner=make("Artificer","local-loan-owner"), holder=make("Fighter","local-loan-holder"), other=make("Wizard","local-loan-other");
+        owner.id="stored-owner";holder.id="stored-holder";other.id="stored-other";
+        owner.name="Inventor";holder.name="Bearer";other.name="Unrelated";
+        owner.inv=[{id:"stored-object",n:"Tinker's Tools",qty:1}];holder.inv=[];other.inv=[];
+        owner.kitMoved=holder.kitMoved=other.kitMoved=true;
+        owner.used={};holder.used={};other.used={};
+        owner.choices={"Spell-Storing Item Object":["stored-object"]};
+        artificerStore(owner,"Cure Wounds");
+        currentPC=null;PCS.roster=[owner,holder,other];RC.id=owner.id;pcPersist();renderRosterTab();
+        return {max:owner.artificerStored.max,attack:sgn(owner.prof+owner.mods.int)};
+      },ed);
+      const state=()=>page.evaluate(()=>{
+        const [owner,holder,other]=PCS.roster;
+        return {id:owner.artificerStored?.handoff?.holder||null, spent:owner.used?.artificerStored||0,
+          holderSpent:holder.used?.artificerStored||0, copies:[owner,holder,other].map(c=>c.inv.filter(i=>i.id==="stored-object").length),
+          hasTurn:!!owner.artificerStored?.usedThisTurn, exported:!!pcFileMake(owner).character.artificerStored,
+          current:rosterCur()?.name};
+      });
+      await actionChoice("Lend Spell-Storing Item use").selectOption("stored-holder");
+      await controls("Lend Spell-Storing Item use").click();
+      assert.equal(await controls("Spell-Storing Item").count(),0,"owner cannot use the loaned effect");
+      assert.deepEqual(await state(),{id:"stored-holder",spent:0,holderSpent:0,copies:[1,0,0],hasTurn:false,exported:false,current:"Inventor"});
+      await pickSheet("stored-other");assert.equal(await controls("Use borrowed Spell-Storing Item").count(),0);
+      await pickSheet("stored-holder");
+      const loanKey=await actionChoice("Use borrowed Spell-Storing Item").inputValue();
+      await controls("Use borrowed Spell-Storing Item").click();
+      assert.match(await page.locator("#toast").innerText(),new RegExp("Artificer Intelligence; DC .* spell attack "+info.attack.replace("+","\\+")));
+      const first=await state();assert.equal(first.spent,1);assert.equal(first.holderSpent,0);
+      if(ed==="2024"){
+        assert.ok(first.hasTurn);
+        assert.equal(await actionChoice("Use borrowed Spell-Storing Item").count(),0,"revised use is gated until the next turn");
+        await controls("Reset borrowed Spell-Storing Item turn").click();
+        assert.equal((await state()).spent,1,"turn reset does not recharge");
+        await page.reload({waitUntil:"domcontentloaded",timeout:60000});
+        await page.waitForFunction(()=>typeof PC_KEY==="string"&&typeof artificerBorrowedSpells==="function",null,{timeout:60000});
+        await pickSheet("stored-holder");
+        assert.equal(await actionChoice("Use borrowed Spell-Storing Item").inputValue(),loanKey);
+      }
+      await pickSheet("stored-owner");await controls("Recall Spell-Storing Item").click();
+      assert.equal((await state()).id,null);
+      assert.equal((await state()).spent,1);
+      await pickSheet("stored-holder");assert.equal(await controls("Use borrowed Spell-Storing Item").count(),0);
+      const guards=await page.evaluate(({loanKey,max})=>{
+        const [owner,holder,other]=PCS.roster;
+        actRun(owner,"Lend Spell-Storing Item use",holder.id);
+        const current=owner.artificerStored.handoff.key;
+        const stale=actRun(holder,"Use borrowed Spell-Storing Item",loanKey);
+        const outsider=actRun(other,"Use borrowed Spell-Storing Item",current);
+        const prior=owner.used.artificerStored;
+        pcRest(holder,"long");pcRest(owner,"long");
+        const afterRest=[owner.used.artificerStored,artificerBorrowedSpells(holder).length];
+        owner.used.artificerStored=max;
+        const exhausted=artificerBorrowedChoices(holder).length;
+        owner.used.artificerStored=prior;
+        const serialized=JSON.parse(JSON.stringify(owner));
+        const imported=pcFileRead({v:1,ruleset:"standard",character:serialized});
+        Store.mode="db";
+        const remote=artificerBorrowedSpells(holder).length;
+        Store.mode="local";
+        owner.inv=[];
+        const removed=artificerBorrowedSpells(holder).length;
+        owner.inv=[{id:"replacement-object",n:"Thieves' Tools",qty:1}];
+        owner.choices["Spell-Storing Item Object"]=["replacement-object"];
+        const replacement=artificerStore(owner,"Cure Wounds");
+        const afterReplacement=[artificerBorrowedSpells(holder).length,owner.artificerStored?.iid,owner.used.artificerStored];
+        return {stale,outsider,prior,afterRest,exhausted,remote,removed,importNative:imported.native===true,importedStored:!!imported.c?.artificerStored,replacement,afterReplacement};
+      },{loanKey,max:info.max});
+      assert.match(guards.stale,/unavailable/i);assert.equal(guards.outsider,"");
+      assert.deepEqual([guards.prior,guards.afterRest,guards.exhausted,guards.remote,guards.removed,guards.importNative,guards.importedStored],[1,[1,1],0,0,0,true,false]);
+      assert.match(guards.replacement,/^Stored Cure Wounds/);
+      assert.deepEqual(guards.afterReplacement,[0,"replacement-object",0]);
+    }
+    console.log("PASS offline roster handoff across two saved sheets, one creator charge pool, reload, recall, expiry and scope guards");
     assert.deepEqual(errors,[]);
   } finally {
     await browser?.close();

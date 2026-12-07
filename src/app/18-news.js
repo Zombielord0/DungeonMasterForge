@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-07-local-stored-spell-handoff", date:"2026-12-07", title:"Lend a stored spell in your offline roster", go:"roster", items:[
+    "From the Artificer’s Abilities, assign Spell-Storing Item use to another saved Standard character in this browser. The holder logs uses on their sheet. The item and its one charge pool stay on the Artificer’s sheet.",
+    "This does not move inventory, and it is not available across signed-in campaign accounts."] },
   { id:"2026-12-07-subclass-source-switch", date:"2026-12-07", title:"Subclass source switches follow campaign settings", go:"roster", items:[
     "When you pick a subclass during multiclass advancement or switch between versions on the sheet, the Forge keeps the exact book the DM has enabled. If an existing character uses a version from a book that is later turned off, the saved version stays on the sheet."] },
   { id:"2026-12-07-magic-item-charges", date:"2026-12-07", title:"More magic items track their own charges and defenses", go:"roster", items:[
