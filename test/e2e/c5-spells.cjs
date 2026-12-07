@@ -82,6 +82,14 @@ const promoted = manifest.entries.filter(e => e.kind === "Spell" && /^c5:spell:/
     !/Player.s Handbook \(2014\), p\. \d+/.test(t.overview) || !/Full rules in the Forge's own words/.test(t.rules) || t.refs);
   check("each opens in the Compendium on its Rules tab (full rules, book and page), with Overview as the second tab (no duplicate book-reference row)", !tabBad.length, JSON.stringify(tabBad).slice(0, 600));
 
+  /* an Overview says what this spell does in plain words; it must not borrow other spells as examples (review, 2026-12-07) */
+  const borrowed = await p.evaluate(list => { spLoad();
+    const names = [...new Set(["2014", "2024"].flatMap(ed => SP.data[ed].map(s => s.n)))].filter(n => n.length >= 7);
+    return list.flatMap(x => { const o = c5SpellBookOverview(x.ed, SP.data[x.ed].find(s => s.n === x.n && s.src === x.src)) || {};
+      const text = [o.intro, o.detail, o.context].join(" ").toLowerCase();
+      return names.filter(n => n !== x.n && new RegExp("\\b" + n.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b").test(text)).map(n => x.n + " mentions " + n); }); }, promoted);
+  check("no Overview names another spell", !borrowed.length, JSON.stringify(borrowed));
+
   check("no page errors", !errs.length, errs.join(" | "));
   await browser.close(); server.close();
   console.log(fails ? `\n${fails} check(s) failed` : "\nAll C5 spell checks passed");

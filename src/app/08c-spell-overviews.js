@@ -7,13 +7,13 @@ const C5_SPELL_OVERVIEWS = {
     intro: "Arcane Gate opens two linked doorways, one near the caster and one far away, so the party can step through one and come out of the other.",
     detailTitle: "Appearance",
     detail: "Each doorway is an upright ring of light filled with mist, hovering just above the ground. Only one face of each ring works, and the caster can turn the rings to face a new way.",
-    context: "It is a quick way across a chasm, past a wall or out of a fight, and it lasts as long as the caster keeps concentrating.",
+    context: "The doorways stay open as long as the caster keeps concentrating.",
     source: C5_SPELL_SOURCE_2014, sourceLabel: "Player's Handbook (2014), p. 214"
   },
   "2014|phb-2014|Beast Sense": {
     intro: "Beast Sense lets the caster borrow the eyes and ears of a willing animal they touch.",
     detailTitle: "In play",
-    detail: "A druid or ranger can send a bird over a wall or a cat down an alley and see what it sees, at the cost of being blind and deaf to their own surroundings while they look.",
+    detail: "While looking through the animal, the caster gains any special senses it has, but is blind and deaf to their own surroundings.",
     context: "It can be cast as a ritual, so it costs no spell slot when there is time to spare.",
     source: C5_SPELL_SOURCE_2014, sourceLabel: "Player's Handbook (2014), p. 217"
   },
@@ -26,7 +26,7 @@ const C5_SPELL_OVERVIEWS = {
   "2014|phb-2014|Circle of Power": {
     intro: "Circle of Power surrounds a paladin with holy energy that blunts hostile magic for everyone nearby on their side.",
     detailTitle: "In play",
-    detail: "Allies who stay close to the paladin resist spells and magical effects better, and can come through a fireball or a dragon's breath untouched.",
+    detail: "Allies who stay close to the paladin are better protected against spells and magical effects, and take no damage when they save against one that would otherwise deal half damage.",
     context: "The circle moves with the paladin and lasts as long as they keep concentrating.",
     source: C5_SPELL_SOURCE_2014, sourceLabel: "Player's Handbook (2014), p. 221"
   },
@@ -34,19 +34,18 @@ const C5_SPELL_OVERVIEWS = {
     intro: "Cloud of Daggers fills a small space with whirling, conjured blades that cut anyone who stays in it or walks into it.",
     detailTitle: "Appearance",
     detail: "A tight swarm of spinning daggers hangs in the air at a point the caster picks.",
-    context: "It works best in a doorway, a corridor or on a creature that can't easily move away.",
     source: C5_SPELL_SOURCE_2014, sourceLabel: "Player's Handbook (2014), p. 222"
   },
   "2014|phb-2014|Elemental Weapon": {
     intro: "Elemental Weapon turns an ordinary weapon into a magic one charged with acid, cold, fire, lightning or thunder.",
     detailTitle: "In play",
-    detail: "The weapon hits more often and adds elemental damage, which helps against creatures that shrug off ordinary weapons. Stronger spell slots make it stronger.",
+    detail: "The weapon hits more often and deals extra damage of the chosen element. Higher spell slots make it stronger.",
     source: C5_SPELL_SOURCE_2014, sourceLabel: "Player's Handbook (2014), p. 237"
   },
   "2014|phb-2014|Feign Death": {
     intro: "Feign Death puts a willing creature into a trance so deep that it looks dead, even to magic that checks.",
     detailTitle: "In play",
-    detail: "It is for escapes, ruses and getting someone past guards. The creature can't see or act while entranced, but it is hard to hurt, and poison or disease is held off until the trance ends.",
+    detail: "The creature can't see, act or move while entranced, but it shrugs off most kinds of harm, and any poison or disease is held off until the trance ends.",
     context: "It can be cast as a ritual.",
     source: C5_SPELL_SOURCE_2014, sourceLabel: "Player's Handbook (2014), p. 240"
   },
@@ -73,14 +72,14 @@ const C5_SPELL_OVERVIEWS = {
   "2014|phb-2014|Thorn Whip": {
     intro: "Thorn Whip grows a long, thorny vine from the caster's hand that lashes at a creature and can drag it closer.",
     detailTitle: "In play",
-    detail: "Druids use it to pull a foe off a ledge, out of cover or into the reach of their allies. Its damage grows as the caster gains levels.",
+    detail: "If the creature is no larger than Large, the vine can drag it toward the caster. Its damage grows as the caster gains levels.",
     source: C5_SPELL_SOURCE_2014, sourceLabel: "Player's Handbook (2014), p. 282"
   },
   "2014|phb-2014|Tsunami": {
-    intro: "Tsunami calls up an enormous wall of water that crashes down and rolls away from the caster, sweeping up everything in its path.",
+    intro: "Tsunami raises an enormous wave that crashes down and rolls away from the caster, sweeping up everything in its path.",
     detailTitle: "Appearance",
     detail: "The wave can be hundreds of feet long and tall. It shrinks each round as it travels, and creatures caught inside struggle to swim free.",
-    context: "It takes a full minute to cast, so it is for battlefields and sieges more than sudden fights.",
+    context: "It takes a full minute to cast.",
     source: C5_SPELL_SOURCE_2014, sourceLabel: "Player's Handbook (2014), p. 284"
   },
 };

@@ -284,11 +284,15 @@ const server = http.createServer((req, res) => {
   await results.getByRole("button", { name: /Fireball.*Spell/ }).first().click();
   const fireballDialog = p.locator("#characterReference[open]");
   const fireballOverview = fireballDialog.getByRole("tab", { name: "Overview", exact: true });
-  check("compendium opens Fireball's sourced Overview first",
+  /* spells open on Rules, with Overview as the second tab (owner, 2026-12-07) */
+  const fireballTabs = await fireballDialog.getByRole("tab").allTextContents();
+  check("compendium opens spell details on the Rules tab first", JSON.stringify(fireballTabs) === '["Rules","Overview"]' &&
+    await fireballDialog.getByRole("tab", { name: "Rules", exact: true }).getAttribute("aria-selected") === "true" &&
+    await fireballDialog.getByText("Casting time").isVisible(), JSON.stringify(fireballTabs));
+  await fireballOverview.click();
+  check("Fireball's sourced Overview is the second tab",
     await fireballOverview.getAttribute("aria-selected") === "true" &&
     await fireballDialog.getByRole("tabpanel").getByRole("link", { name: "2024 Basic Rules: Fireball" }).isVisible());
-  await fireballDialog.getByRole("tab", { name: "Rules", exact: true }).click();
-  check("compendium opens spell details", await fireballDialog.getByText("Casting time").isVisible());
   const monsterIndex = html.match(/name="forge-monster-index" content="([^"]+)"/)?.[1];
   const legacyReferences = html.match(/name="forge-book-references-2014" content="([^"]+)"/)?.[1];
   check("an all-types spell search uses the small monster index", !!hits[monsterIndex] && !hits[extraMonsters]);
