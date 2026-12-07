@@ -22,7 +22,7 @@ function liveEditionError(rules, data, existing = null) {
 }
 
 import { describeChange } from "./diff.mjs";
-import { gestaltRecordError, isGestalt, GESTALT_MODES, GESTALT_VARIANTS, normalizeGestaltRules, gestaltCampaignError, gestaltRulesChanges, classDefFromHomebrew, sameClassDef } from "../../src/character-progression.mjs";
+import { gestaltRecordError, isGestalt, GESTALT_MODES, GESTALT_VARIANTS, normalizeCampaignDefaults, normalizeGestaltRules, gestaltCampaignError, gestaltRulesChanges, classDefFromHomebrew, sameClassDef } from "../../src/character-progression.mjs";
 
 const MAX_SHEET_BYTES = 300_000;
 const PRIVATE_SHEET_PREFIX = "pc-private.";
@@ -34,6 +34,7 @@ const HOMEBREW_KINDS = ["class", "subclass", "background", "feat", "species", "s
 const SHARED_IDS = ["journal", "turns"];
 const MAX_SHARED_BYTES = 1_000_000;
 const MAX_ROLL = 200;
+const CAMPAIGN_DEFAULTS_DOC = "campaign-defaults";
 const MAX_DOC_BYTES = 4_000_000;     // one saved Tracker campaign or list (a big MythWeaver campaign is about 1.4 MB)
 const MAX_USER_BYTES = 40_000_000;   // everything one account keeps
 const MERGE_WINDOW = "60 seconds";
@@ -271,8 +272,10 @@ async function route(req, user, db) {
            FROM members m JOIN campaigns k ON k.id = m.campaign_id
            LEFT JOIN campaign_shared j ON j.campaign_id = k.id AND j.id = 'journal' AND m.role = 'dm'
           WHERE m.user_id = $1 ORDER BY m.joined_at`, [user.id]);
+      const { rows: [campaignDefaults] } = await db.query(
+        "SELECT data, version FROM user_docs WHERE user_id = $1 AND id = $2 AND deleted_at IS NULL", [user.id, CAMPAIGN_DEFAULTS_DOC]);
       return json({
-        user: { id: user.id, email: user.email, name: user.name }, owner: isOwner(user),
+        user: { id: user.id, email: user.email, name: user.name }, owner: isOwner(user), campaignDefaults: campaignDefaults || null,
         campaigns: rows.map(r => ({ id: r.id, name: r.name, role: r.role, displayName: r.display_name, code: r.role === "dm" ? r.code : undefined, trackerSetup: r.tracker_setup || undefined })),
       });
     }
@@ -359,6 +362,7 @@ async function route(req, user, db) {
         p.data = {...sheet(p.data), id:privateId};
         if (!clean(p.data.name,80)) throw new HttpError(400,"Give this character a name");
       }
+      if (docId === CAMPAIGN_DEFAULTS_DOC) p.data = normalizeCampaignDefaults(p.data);
       const size = JSON.stringify(p.data).length;
       if (size > MAX_DOC_BYTES) throw new HttpError(413, "This is too large to save to your account (over 4 MB). Trim long notes or split the campaign.");
       const { rows: [{ total }] } = await db.query(
@@ -395,7 +399,8 @@ async function route(req, user, db) {
       if (variants !== undefined && (!Array.isArray(variants) || !variants.every(v => typeof v === "string" && Object.hasOwn(GESTALT_VARIANTS,v))))
         throw new HttpError(400,"Choose an available Gestalt variant");
       // Seed campaign rules in the same statement that makes the code usable. No DM browser sync is needed before a player joins.
-      const initialJournal = edition === null ? null : sharedClean("journal", { name, sourceRules: p.sourceRules, gestaltRules: { mode, variants } });
+      // Explicit Open selection is still a choice: seed an independent Tracker rather than matching one by name.
+      const initialJournal = Object.hasOwn(p, "sourceRules") ? sharedClean("journal", { name, sourceRules: p.sourceRules, gestaltRules: { mode, variants } }) : null;
       if (initialJournal) {
         initialJournal.trackerSetup = true;
         initialJournal.gestaltLog = gestaltRulesChanges(undefined, initialJournal.gestaltRules).map(text => ({ at: new Date().toISOString(), text }));

@@ -5,19 +5,29 @@ let activeId = null, subTab = "overview";
 function blankCampaign(name = "New Campaign") {
   return { id: uid("c"), name, created: Date.now(), updated: Date.now(), currentLevel: 1, gen: null, chapters: [], encounters: [], sessions: [], party: [], npcs: [], lore: [], quests: [], loot: [], maps: [], notes: "", secrets: "" };
 }
-/* The account setup and both ways of starting a blank Tracker campaign use the same choices. */
-function campaignCreationFields() {
+const CAMPAIGN_DEFAULTS_KEY = "dmforge.campaignDefaults.v1";
+function campaignDefaults() {
+  const stored = window.Portal?.signedIn() ? Portal.campaignDefaults() : lsJSON(CAMPAIGN_DEFAULTS_KEY);
+  return CharacterProgression.normalizeCampaignDefaults(stored);
+}
+/* Account setup, Tracker, and the defaults editor use the same choices and compatibility rules. */
+function campaignCreationFields(defaults = campaignDefaults(), editingDefaults = false) {
+  const { edition, mode, variant } = defaults;
+  const pick = (want, value) => want === value ? " selected" : "";
   return `<div class="field"><label>Rules edition <select name="campaignEdition">
-    <option value="">Open selection</option><option value="2014">2014 (original 5e)</option><option value="2024">2024 (revised 5e)</option>
+    <option value=""${pick(edition, "")}>Open selection</option><option value="2014"${pick(edition, "2014")}>2014 (original 5e)</option><option value="2024"${pick(edition, "2024")}>2024 (revised 5e)</option>
   </select></label></div>
-  <div class="field"><label>Character rules <select name="campaignMode" disabled>
-    <option value="standard">Standard only</option><option value="mixed">Standard and Gestalt</option><option value="gestalt">Gestalt only</option>
+  <div class="field"><label>Character rules <select name="campaignMode"${edition !== "2024" ? " disabled" : ""}>
+    <option value="standard"${pick(mode, "standard")}>Standard only</option><option value="mixed"${pick(mode, "mixed")}>Standard and Gestalt</option><option value="gestalt"${pick(mode, "gestalt")}>Gestalt only</option>
   </select></label></div>
-  <div class="field" data-campaign-variant hidden><label>Gestalt variant <select name="campaignVariant" disabled>
-    <option value="">Any supported variant</option>
-    ${Object.keys(CharacterProgression.GESTALT_VARIANTS).map(x => `<option value="${esc(x)}">${esc(cap1(x))}</option>`).join("")}
+  <div class="field" data-campaign-variant${mode === "standard" ? " hidden" : ""}><label>Gestalt variant <select name="campaignVariant"${mode === "standard" ? " disabled" : ""}>
+    <option value=""${pick(variant, "")}>Any supported variant</option>
+    ${Object.keys(CharacterProgression.GESTALT_VARIANTS).map(x => `<option value="${esc(x)}"${pick(variant, x)}>${esc(cap1(x))}</option>`).join("")}
   </select></label></div>
-  <p class="hint">Select the 2024 rules to enable Gestalt. You can change the campaign’s rules later under DM Settings.</p>`;
+  <p class="hint">Select the 2024 rules to enable Gestalt.${editingDefaults ? "" : " These choices start from DM Settings; you can override them for this campaign."}</p>`;
+}
+function refreshCampaignCreationFields() {
+  $$("#newCampFields, [data-newcamp-fields]").forEach(box => { box.innerHTML = campaignCreationFields(); });
 }
 function campaignCreationRefresh(form) {
   const { campaignEdition, campaignMode, campaignVariant } = form.elements;
@@ -27,13 +37,20 @@ function campaignCreationRefresh(form) {
   campaignVariant.closest("[data-campaign-variant]").hidden = campaignVariant.disabled;
   if (campaignVariant.disabled) campaignVariant.value = "";
 }
-function campaignCreationRules(form) {
+function campaignDefaultsFromForm(form) {
   campaignCreationRefresh(form);
   const { campaignEdition, campaignMode, campaignVariant } = form.elements;
+  return CharacterProgression.normalizeCampaignDefaults({ edition: campaignEdition.value, mode: campaignMode.value, variant: campaignVariant.value });
+}
+function campaignRulesFromDefaults(defaults = campaignDefaults()) {
+  const { edition, mode, variant } = defaults;
   return {
-    sourceRules: normalizeSourceRules({ edition: campaignEdition.value, books: Object.keys(dmBooks()), homebrew: true, strict: true }),
-    gestaltRules: CharacterProgression.normalizeGestaltRules({ mode: campaignMode.value, variants:campaignVariant.value?[campaignVariant.value]:[] }),
+    sourceRules: normalizeSourceRules({ edition, books: Object.keys(dmBooks()), homebrew: true, strict: true }),
+    gestaltRules: CharacterProgression.normalizeGestaltRules({ mode, variants: variant ? [variant] : [] }),
   };
+}
+function campaignCreationRules(form) {
+  return campaignRulesFromDefaults(campaignDefaultsFromForm(form));
 }
 function createBlankTracker(form, keepSection = false) {
   const c = { ...blankCampaign(), ...campaignCreationRules(form) };
@@ -49,7 +66,7 @@ $("#newCampForm").addEventListener("change", e => campaignCreationRefresh(e.curr
 $("#newCampForm").addEventListener("submit", e => { e.preventDefault(); createBlankTracker(e.currentTarget); });
 
 function saveGenAsCampaign(g) {
-  const c = blankCampaign(g.core.title);
+  const c = { ...blankCampaign(g.core.title), ...campaignRulesFromDefaults() };
   c.gen = g; c.currentLevel = g.settings.min;
   c.chapters = g.outline.kind === "campaign"
     ? g.outline.chapters.map((ch, i) => ({ id: uid("ch"), title: `${ch.title} (Lv ${ch.level})`, done: false, note: chapterBrief(g, i) }))
@@ -59,6 +76,27 @@ function saveGenAsCampaign(g) {
   c.quests = [{ id: uid("q"), title: g.core.objective, status: "Active", giver: g.npcs[0].name, notes: g.core.premise }];
   c.secrets = `Twist: ${g.twist}`;
   Store.save(c); activeId = c.id; subTab = "overview"; location.hash = "tracker"; renderTracker(); toast("Campaign saved");
+}
+function saveManualAdventure(g, campaignId, baseline) {
+  if (Store.readOnly) return false;
+  const previous = campaignId ? Store.get(campaignId) : null;
+  if (campaignId && (!previous || previous.gen?.mode !== "manual" || JSON.stringify(previous.gen) !== baseline)) {
+    toast("The saved adventure changed. Copy your edits before reopening it."); return false;
+  }
+  const c = previous ? { ...previous } : { ...blankCampaign(g.core.title), ...campaignRulesFromDefaults() };
+  c.gen = g;
+  if (previous && previous.name === previous.gen.core.title) c.name = g.core.title;
+  if (!previous) {
+    c.currentLevel = g.settings.min;
+    const outline = g.outline.kind === "oneshot" ? g.outline.scenes : g.outline.chapters;
+    c.chapters = outline.map((step, i) => ({ id:uid("ch"), title:step.title || `${g.outline.kind === "oneshot" ? "Scene" : "Chapter"} ${i + 1}`, done:false, note:step.text }));
+    c.npcs = g.npcs.filter(n => n.name).map(n => ({ id:uid("n"), name:n.name, role:[n.race,n.role].filter(Boolean).join(" "), attitude:"Unknown", notes:[n.trait && "Quirk: " + n.trait,n.secret && "Secret: " + n.secret].filter(Boolean).join("\n") }));
+    if (g.core.objective) c.quests = [{ id:uid("q"), title:g.core.objective, status:"Active", giver:"", notes:g.core.premise }];
+    if (g.twist) c.secrets = "Twist: " + g.twist;
+  }
+  Store.save(c); activeId = c.id; subTab = "overview"; location.hash = "tracker"; renderTracker();
+  toast(previous ? "Adventure updated" : "Adventure saved to Campaign Tracker");
+  return true;
 }
 const LISTS = {
   sessions: { label: "Sessions", add: "Log session", fields: [["title", "text", "Session title"], ["num", "number", "#"], ["date", "date", "Date"], ["players", "select", "Players see it", ["Yes", "No"]], ["summary", "textarea", "What happened? Key decisions, loot, cliffhanger…"]] },
@@ -90,11 +128,11 @@ function renderTrackerMain() {
   if (!c) {
     /* a section picked from the side menu (Loot, Lore…) with no campaign yet: say where it lives, and start one on that section (QA idea, 2026-11-24) */
     const sec = window.sideReady && subTab !== "overview" ? (SIDE_SECTIONS.tracker.find(([k]) => k === subTab) || [])[1] : "";
-    main.innerHTML = `<div class="card empty"><h2>No campaign yet</h2><p>${sec ? `${esc(sec)} is kept in a campaign. ` : ""}Start a blank campaign, or forge an adventure in the Generator and save it here.</p><form data-newcamp-form>${campaignCreationFields()}<button type="submit" class="btn primary" data-newcamp="1">+ Start a blank campaign</button></form><a class="btn" href="#generate" style="text-decoration:none;display:inline-block">Go to Generator</a></div>`;
+    main.innerHTML = `<div class="card empty"><h2>No campaign yet</h2><p>${sec ? `${esc(sec)} is kept in a campaign. ` : ""}Start a blank campaign, or forge an adventure in the Generator and save it here.</p><form data-newcamp-form><div data-newcamp-fields>${campaignCreationFields()}</div><button type="submit" class="btn primary" data-newcamp="1">+ Start a blank campaign</button></form><a class="btn" href="#generate" style="text-decoration:none;display:inline-block">Go to Generator</a></div>`;
     return;
   }
   activeId = c.id; renderCampList();
-  if (c.gen && c.gen.outline) {
+  if (c.gen && c.gen.mode !== "manual" && c.gen.outline) {
     // Upgrade short auto-generated chapter notes (from older saves) to full briefs; notes the DM edited are left alone.
     let changed = false;
     if (c.gen.outline.kind === "campaign") c.gen.outline.chapters.forEach((gc, i) => { const t = c.chapters.find(x => x.title === `${gc.title} (Lv ${gc.level})`); if (t && t.note === `${gc.goal}. ${gc.location}.`) { t.note = chapterBrief(c.gen, i); changed = true; } });
@@ -115,7 +153,7 @@ function renderTrackerMain() {
     <div class="stats"><span><b>${c.sessions.length}</b> sessions played</span><span><b>${active}</b> active quests</span><span><b>${c.party.length}</b> heroes</span><span><b>${c.npcs.length}</b> NPCs</span></div>
     <div class="subtabs">${tabs.map(([k, l, n]) => `<button data-sub="${k}" class="${subTab === k ? "on" : ""}">${l}${n !== undefined ? `<span class="n">${n}</span>` : ""}</button>`).join("")}</div>
     <div id="subBody">${renderSub(c)}</div></div>`;
-  if (subTab === "overview" && c.gen) h += `<div style="margin-top:6px">${renderAdventure(c.gen, { rerolls: false })}</div>`;
+  if (subTab === "overview" && c.gen) h += `<div style="margin-top:6px">${renderAdventure(c.gen, { rerolls: false, campaignId:c.id })}</div>`;
   main.innerHTML = h;
   $$("textarea.ch-note", main).forEach(autoGrow);
   fightBarSync();
@@ -227,7 +265,7 @@ function renderSub(c) {
   if (subTab === "overview") {
     return `<div class="sec-h"><h3>${c.gen && c.gen.outline.kind === "oneshot" ? "Scenes" : "Chapters"}</h3><span class="sp"></span><button class="btn sm" data-add="chapters">+ Add</button></div>
       ${c.chapters.length ? c.chapters.map(ch => `<div class="chapter ${ch.done ? "done" : ""}"><input type="checkbox" data-list="chapters" data-id="${ch.id}" data-key="done" ${ch.done ? "checked" : ""} aria-label="Completed"><div class="body"><input type="text" class="ch-title" data-list="chapters" data-id="${ch.id}" data-key="title" value="${esc(ch.title)}" placeholder="Chapter title" style="font-weight:600"><textarea data-list="chapters" data-id="${ch.id}" data-key="note" placeholder="Notes for this chapter" class="ch-note" style="min-height:90px;margin-top:6px">${esc(ch.note)}</textarea><button class="btn sm" type="button" data-goenc="${ch.id}" style="margin-top:6px">⚔ Encounters (${(c.encounters || []).filter(x => x.chId === ch.id).length})</button></div><button class="icon-btn" data-del="chapters" data-id="${ch.id}" title="Remove">✕</button></div>`).join("") : `<p class="muted">Add chapters or story beats and tick them off as the party completes them.</p>`}
-      ${c.gen ? `<p class="hint">The generated adventure is below for reference.</p>` : ""}`;
+      ${c.gen ? `<p class="hint">The adventure is available in the Overview.</p>` : ""}`;
   }
   if (subTab === "notes") {
     return `<div class="field"><label>Campaign notes</label><textarea data-field="notes" style="min-height:220px" placeholder="World lore, house rules, running threads…">${esc(c.notes)}</textarea></div>
@@ -840,6 +878,8 @@ campMain.addEventListener("click", async e => {
   }
   const om = t.closest("[data-openmap]");
   if (om) { const m = (c.maps || []).find(x => x.id === om.dataset.openmap); if (m) mapOpenSaved(m, c.id); return; }
+  const manual = t.closest("[data-manual-edit]");
+  if (manual) { if (c.id === manual.dataset.manualEdit && !Store.readOnly) openManualAdventure(c.id); return; }
   const mk = t.closest("[data-mkmap]");
   if (mk && c.gen) { openMapForLocation(c.gen, +mk.dataset.mkmap); return; }
   if (t.id === "delCamp") {
@@ -1095,7 +1135,7 @@ function encMath(c, e) {
 }
 function seedEncounters(c) {
   if (!Array.isArray(c.encounters)) c.encounters = [];
-  if (!c.gen || !c.gen.outline || c.encSeeded) return false;
+  if (!c.gen || c.gen.mode === "manual" || !c.gen.outline || c.encSeeded) return false;
   const g = c.gen, o = g.outline;
   if (o.kind === "campaign") {
     o.chapters.forEach((ch, i) => {

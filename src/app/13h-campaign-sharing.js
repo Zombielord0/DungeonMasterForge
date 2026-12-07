@@ -56,10 +56,50 @@ function renderDMSettings() {
   // The older Tracker Sourcebooks entry stays available; mount its controls in only one place at a time.
   $("#campMain #campaignSources")?.remove();
   $("#campMain #campaignGestalt")?.remove();
-  root.innerHTML = c ? `<p><strong>${esc(c.name)}</strong> · ${window.Portal?.cloud ? "Shared campaign" : "On this device"}</p>${campaignSourcesHTML(c, true)}${campaignGestaltHTML(c)}`
-    : '<div class="card"><p>No active campaign to configure. Open or create a campaign first.</p><a href="#tracker">Campaign Tracker</a></div>';
+  const defaults = `<form id="campaignCreationDefaults" class="card" style="margin-bottom:14px">
+    <h2>Defaults for new campaigns</h2><p class="muted">${window.Portal?.signedIn() ? "Saved privately to your account." : "Saved in this browser."} These are starting choices only. You can override them during creation, and existing campaigns do not change.</p>
+    ${campaignCreationFields(campaignDefaults(), true)}
+    <div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">
+      <button class="btn primary sm" type="submit">Save new-campaign defaults</button>
+      ${c ? '<button class="btn sm" type="button" data-copy-campaign-defaults>Copy from current campaign</button>' : ""}
+    </div>
+    <p class="hint" role="status" data-defaults-status></p>
+  </form>`;
+  root.innerHTML = defaults + (c ? `<p><strong>${esc(c.name)}</strong> · ${window.Portal?.cloud ? "Shared campaign" : "On this device"}</p>${campaignSourcesHTML(c, true)}${campaignGestaltHTML(c)}`
+    : '<div class="card"><p>No active campaign to configure. Open or create a campaign first.</p><a href="#tracker">Campaign Tracker</a></div>');
   refreshDMSettingsForm($("#dmSettingsMain #campaignSources"));
 }
+$("#dmSettingsMain").addEventListener("click", event => {
+  const button = event.target.closest("[data-copy-campaign-defaults]"), c = button && dmSettingsCampaign();
+  if (!c || button.form.querySelector('button[type="submit"]').disabled) return;
+  const { mode, variants } = CharacterProgression.normalizeGestaltRules(c.gestaltRules);
+  const values = CharacterProgression.normalizeCampaignDefaults({ edition: c.sourceRules?.edition, mode, variant: variants.length === 1 ? variants[0] : "" });
+  const { campaignEdition, campaignMode, campaignVariant } = button.form.elements;
+  campaignEdition.value = values.edition; campaignMode.value = values.mode; campaignVariant.value = values.variant;
+  campaignCreationRefresh(button.form);
+  button.form.querySelector("[data-defaults-status]").textContent = "Copied edition, character mode and variant. Save to use these defaults.";
+});
+$("#dmSettingsMain").addEventListener("change", event => {
+  if (event.target.form?.id === "campaignCreationDefaults") campaignCreationRefresh(event.target.form);
+});
+$("#dmSettingsMain").addEventListener("submit", async event => {
+  const form = event.target;
+  if (form.id !== "campaignCreationDefaults") return;
+  event.preventDefault();
+  const defaults = campaignDefaultsFromForm(form);
+  const button = form.querySelector('button[type="submit"]'), status = form.querySelector("[data-defaults-status]");
+  if (button.disabled) return;
+  button.disabled = true;
+  status.textContent = "Saving defaults…";
+  try {
+    if (window.Portal?.signedIn()) await Portal.saveCampaignDefaults(defaults);
+    else localStorage.setItem(CAMPAIGN_DEFAULTS_KEY, JSON.stringify(defaults));
+    refreshCampaignCreationFields();
+    status.textContent = "Saved. These defaults apply to new campaigns only.";
+  } catch (error) {
+    status.textContent = error.message || "Couldn’t save your defaults. Please try again.";
+  } finally { button.disabled = false; }
+});
 function refreshDMSettingsForm(form) {
   if (!form?.hasAttribute("data-live-rules")) return;
   const edition = form.elements.edition.value;

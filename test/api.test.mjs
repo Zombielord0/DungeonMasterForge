@@ -469,6 +469,26 @@ test("campaign creation publishes chosen edition and Gestalt rules before the fi
   }
 });
 
+test("campaign creation defaults are private, normalized and versioned", async () => {
+  const dm = { id: "u-pref-dm", email: "pref@example.com" }, player = { id: "u-pref-player", email: "pref-player@example.com" };
+  const path = "me/docs/campaign-defaults";
+  assert.equal((await call(dm, "GET", "me")).body.campaignDefaults, null);
+  const saved = await call(dm, "PUT", path, { data: { edition: "2024", mode: "mixed", variant: "heroic", secret: "x" } });
+  assert.equal(saved.status, 200);
+  assert.deepEqual((await call(dm, "GET", "me")).body.campaignDefaults,
+    { version: saved.body.version, data: { edition: "2024", mode: "mixed", variant: "heroic" } });
+  assert.equal((await call(player, "GET", "me")).body.campaignDefaults, null);
+  const open = await call(dm, "POST", "campaigns", { name: "Explicit Open override", sourceRules: null, gestaltRules: { mode: "standard" } });
+  assert.equal(open.status, 201);
+  const recorded = (await call(dm, "GET", "me")).body.campaigns.find(c => c.id === open.body.id).trackerSetup;
+  assert.equal(recorded.sourceRules, null, "an explicit open choice gets its own Tracker configuration");
+  assert.equal(recorded.gestaltRules.mode, "standard");
+
+  assert.equal((await call(dm, "PUT", path, { data: { edition: "2014" } })).status, 409);
+  assert.equal((await call(dm, "PUT", path, { baseVersion: saved.body.version, data: { edition: "2014", mode: "gestalt", variant: "heroic" } })).status, 200);
+  assert.deepEqual((await call(dm, "GET", "me")).body.campaignDefaults.data, { edition: "2014", mode: "standard", variant: "" });
+});
+
 test("each account keeps its own private saved data (Tracker, World, NPCs)", async t => {
   const camp = { id: "c-velmor", name: "Ashes of Velmor", npcs: [{ id: "n1", name: "Sera" }] };
   await t.test("starts empty", async () => {

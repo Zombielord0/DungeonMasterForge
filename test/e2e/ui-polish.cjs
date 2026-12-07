@@ -229,6 +229,93 @@ const EMOJI = /\p{Extended_Pictographic}/u;
     await ctx.close();
   }
 
+  // ---- Manual adventure: real browser, local save, and as-authored Tracker document.
+  {
+    const { ctx, p } = await open(1440, 900);
+    await p.goto(URL + "#generate");
+    await p.locator("#manualAdventureStart").click();
+    const form = p.locator("#manualAdventureForm");
+    const field = name => form.locator(`[name="${name}"]`);
+    const row = (key, i = 0) => form.locator(`[data-manual-list="${key}"] [data-manual-row]`).nth(i);
+    const setRow = (key, name, value, i = 0) => row(key,i).locator(`[name="row-${name}"]`).fill(value);
+    check("manual start creates a blank Campaign Arc and no generator content",
+      await form.getByRole("heading",{name:"Campaign Arc",exact:true}).isVisible() &&
+      (await field("title").inputValue()) === "" && (await field("premise").inputValue()) === "" &&
+      await p.locator("#genOut [data-reroll]").count() === 0);
+    await p.evaluate(() => localStorage.setItem(CAMPAIGN_DEFAULTS_KEY, JSON.stringify({edition:"2024",mode:"mixed",variant:"heroic"})));
+    const title = "The Glass <Gate>";
+    await field("title").fill(title);
+    await field("premise").fill("The bell rings.\nA bridge opens.");
+    await field("region").fill("Marsh country");
+    await field("villain").fill("The Archivist");
+    await field("motive").fill("Seal the crossing");
+    await field("objective").fill("Find the cause");
+    await setRow("outline","title","The crossing");
+    await setRow("outline","text","Follow the lanterns.");
+    await form.locator('[data-manual-add="outline"]').click();
+    await setRow("outline","title","At the gate",1);
+    await form.locator('[data-manual-add="outline"]').click();
+    await setRow("outline","title","Remove me",2);
+    await row("outline",2).locator("[data-manual-remove]").click();
+    await setRow("npcs","name","Sera");
+    await setRow("npcs","role","Ferryman");
+    await setRow("locations","name","Bracken Ford");
+    await setRow("locations","desc","A lantern by the crossing");
+    await row("locations").locator('[name="row-mapTheme"]').selectOption("keep");
+    await setRow("factions","name","Keepers");
+    await setRow("factions","goal","Keep the crossing open");
+    await field("twist").fill("The bell is a warning.");
+    await field("rewards").fill("20 gp\nA lantern");
+    await field("hooks").fill("A letter from a friend");
+    await p.locator("#genForm button[type=submit]").click();
+    await p.locator("#modalNo").click();
+    check("generation does not discard unsaved manual work after Cancel", await field("title").inputValue() === title);
+    await form.getByRole("button",{name:"Save to Campaign Tracker"}).click();
+    await p.waitForURL("**/#tracker");
+    await p.waitForFunction(() => JSON.parse(localStorage.getItem("dmforge.campaigns.v1") || "[]").some(c=>c.gen?.mode==="manual"));
+    const saved = await p.evaluate(() => {const c=Store.get(activeId);return {
+      title:c.gen.core.title, outline:c.gen.outline.chapters.map(x=>x.title), campaignChapters:c.chapters.map(x=>x.title),
+      encounterCount:c.encounters.length, edition:c.sourceRules?.edition, mode:c.gestaltRules.mode, variant:c.gestaltRules.variants[0],
+      npc:c.npcs[0].name, locations:c.gen.locations.map(x=>x.name), faction:c.gen.factions[0].goal,
+      objective:c.quests[0].title, rewards:c.gen.rewards.items, hooks:c.gen.hooks, secrets:c.secrets,
+      visibleText:document.querySelector("#campMain .gen-title").textContent
+    };});
+    check("manual adventure saves exactly authored sections in the Tracker with no auto-encounters",
+      JSON.stringify(saved) === JSON.stringify({title,outline:["The crossing","At the gate"],campaignChapters:["The crossing","At the gate"],encounterCount:0,edition:"2024",mode:"mixed",variant:"heroic",
+        npc:"Sera",locations:["Bracken Ford"],faction:"Keep the crossing open",objective:"Find the cause",rewards:["20 gp","A lantern"],
+        hooks:["A letter from a friend"],secrets:"Twist: The bell is a warning.",visibleText:title}),JSON.stringify(saved));
+    await p.locator("#campMain [data-mkmap]").click();
+    check("manual locations can open the existing map preview", /Bracken Ford/.test(await p.textContent("#locMapTitle")));
+    await p.locator("#locMapClose").click();
+    await p.reload();
+    await p.locator("#campMain [data-manual-edit]").click();
+    check("saved adventure reloads into the manual editor", await field("title").inputValue() === title && await row("outline").locator('[name="row-text"]').inputValue() === "Follow the lanterns.");
+    await field("twist").fill("Sera rang the bell.");
+    await form.getByRole("button",{name:"Save adventure changes"}).click();
+    await p.waitForURL("**/#tracker");
+    check("editing updates only the adventure and does not create a duplicate campaign or replace its Tracker entries",
+      await p.evaluate(() => {const c=Store.get(activeId);return Store.list().length===1 && c.gen.twist==="Sera rang the bell." && c.chapters.length===2 && c.npcs.length===1;}));
+    await p.goto(URL + "#generate");
+    await p.locator("#genForm").getByText("One-shot",{exact:true}).click();
+    await p.locator("#manualAdventureStart").click();
+    check("manual one-shot uses a blank Session Outline", await form.getByRole("heading",{name:"Session Outline",exact:true}).isVisible());
+    await field("title").fill("A short visit");
+    await form.getByRole("button",{name:"Save to Campaign Tracker"}).click();
+    await p.waitForURL("**/#tracker");
+    check("title-only one-shot saves with no filler story or encounters",
+      await p.evaluate(() => {const c=Store.get(activeId);return c.gen.outline.kind==="oneshot" && !c.chapters.length && !c.encounters.length && !c.npcs.length && !c.quests.length;}));
+    await p.goto(URL + "#generate");
+    await p.locator("#genForm button[type=submit]").click();
+    await p.locator("#genOut .gen-title").waitFor();
+    check("the existing Forge Adventure button still generates rerollable content", await p.locator("#genOut [data-reroll]").count() > 0);
+    await p.locator("#genOut #saveCampaign").click();
+    await p.waitForURL("**/#tracker");
+    check("generated adventures also start with the saved DM creation defaults",
+      await p.evaluate(() => {const c=Store.get(activeId);return c.gen.mode===undefined && c.sourceRules?.edition==="2024" &&
+        c.gestaltRules.mode==="mixed" && c.gestaltRules.variants[0]==="heroic";}));
+    await ctx.close();
+  }
+
   check("no page errors", !errs.length, errs.join(" | "));
   await browser.close(); server.close();
   console.log(fails ? `\n${fails} check(s) failed` : "\nAll UI polish checks passed");

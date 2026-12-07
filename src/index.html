@@ -201,12 +201,13 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
       </div>
       <input type="hidden" id="seed">
       <button class="btn primary wide ico ico-swords" type="submit">Forge Adventure</button>
+      <button class="btn wide" type="button" id="manualAdventureStart" style="margin-top:8px">Write from scratch</button>
     </form>
 
     <div id="genOut">
       <div class="card empty">
         <h2>Your next adventure awaits</h2>
-        <p>Choose levels, format and focus, then forge an adventure. Reroll any section you don't like, then save it to the Campaign Tracker.</p>
+        <p>Forge an adventure, or write one from scratch using the same sections. Save either version to the Campaign Tracker.</p>
       </div>
     </div>
   </div>
@@ -347,7 +348,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 
 <!-- ================= TRACKER ================= -->
 <section class="view" id="view-dm-settings">
-  <div class="vhead"><h1>DM Settings</h1><p>Change the active campaign’s rules without rebuilding anyone’s character.</p></div>
+  <div class="vhead"><h1>DM Settings</h1><p>Set defaults for future campaigns or update the active campaign’s rules.</p></div>
   <div id="dmSettingsMain"></div>
 </section>
 <section class="view" id="view-tracker">

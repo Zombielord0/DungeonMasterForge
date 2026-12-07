@@ -23,7 +23,7 @@ const ALL_VIEWS = ["generate", "npc", "world", "monsters", "character", "roster"
 const PLAYER_VIEWS = ["character", "roster", "compendium", "spells", "feats", "items", "homebrew", "journal", "whispers", "requests"];
 
 const S = {
-  user: null, campaigns: [], camp: null,
+  user: null, campaigns: [], camp: null, campaignDefaults: null,
   synced: new Map(),   // character id -> { v: version, json: last saved JSON, keys sorted (sameJSON) }
   refused: new Map(),  // character id -> the JSON the campaign refused (Phase 10): not sent again until it changes
   owners: new Map(),   // character id -> { id, name }
@@ -56,6 +56,8 @@ const Portal = window.Portal = {
   hbPut, hbDel,
   hbReqs: () => S.hbReqs, hbReqPut, hbReqDel, hbReqApprove, reloadHomebrew: () => loadHomebrew(),
   renderJournal: () => renderJournal(),
+  campaignDefaults: () => S.campaignDefaults?.data || null,
+  saveCampaignDefaults,
   characterScope: () => S.user && (S.privateMode ? `private:${S.user.id}` : S.camp ? `campaign:${S.user.id}:${S.camp.id}` : null),
   linkedTrackerId: () => Portal.cloud && isDM() ? trackerId() : null,
   publishCampaignRules: tracker => publishShared(tracker),
@@ -195,6 +197,20 @@ function showNewPassword() {
   };
 }
 
+async function saveCampaignDefaults(data) {
+  const userId = S.user?.id;
+  if (!userId) return;
+  const r = await api("me/docs/campaign-defaults", { method: "PUT", body: { data, baseVersion: S.campaignDefaults?.version || 0 } });
+  if (S.user?.id !== userId) throw Error("Your account changed. Open DM Settings and try again.");
+  if (r.status === 409 && r.data.current) {
+    S.campaignDefaults = r.data.current;
+    refreshCampaignCreationFields();
+    throw Error("Another device changed the defaults. Review your choices, then save again if you want to replace them.");
+  }
+  if (!r.ok) throw Error(r.data.error || "Couldn’t save your defaults. Please try again.");
+  S.campaignDefaults = { data, version: r.data.version };
+}
+
 function showSetup(note = "") {
   const name = (S.user && S.user.name) || localStorage.getItem("dmforge.name") || "";
   const g = gate(`
@@ -254,7 +270,8 @@ async function dropSession() {
   for (const n of ["nf_jwt", "nf_refresh"]) document.cookie = `${n}=; path=/; secure; samesite=lax; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
   try { localStorage.removeItem("gotrue.user"); } catch { }
   clearTimeout(S.privateTimer); if (S.privateMode) currentPC = null; S.privateMode = false; S.privateSaved.clear();
-  S.user = null; S.camp = null; S.campaigns = [];
+  S.user = null; S.camp = null; S.campaigns = []; S.campaignDefaults = null;
+  refreshCampaignCreationFields();
   Portal.cloud = false;
   if (typeof Cloud !== "undefined") Cloud.release(false); // the browser's own Tracker comes back (unless changes are still waiting to upload)
   if (S.localRoster) { PCS.roster = S.localRoster; S.localRoster = null; RC.id = null; }
@@ -387,6 +404,8 @@ async function enter() {
     return;
   }
   S.campaigns = me.data.campaigns;
+  S.campaignDefaults = me.data.campaignDefaults;
+  refreshCampaignCreationFields();
   if (!S.user.name && me.data.user.name) S.user.name = me.data.user.name;
   const want = localStorage.getItem(CAMP_KEY);
   S.camp = S.campaigns.find(c => c.id === want) || S.campaigns[0] || null;
@@ -573,7 +592,7 @@ async function startCloud() {
   S.charactersLoaded = true;
   rosterAfterLoad();
   syncTracker();
-  if (location.hash === "#dm-settings" && isDM() && !$("#dmSettingsMain").querySelector("form")) renderDMSettings();
+  if (location.hash === "#dm-settings" && isDM() && !$("#dmSettingsMain #campaignSources")) renderDMSettings();
   rerender(true);
   setBadgeText("✓ Characters saved", true);
 

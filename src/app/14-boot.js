@@ -178,4 +178,4 @@ hbLoadLocal(); // the campaign's homebrew replaces this once signed in
 pcRestore();
 route();
 renderCampList();
-Store.init().then(() => { try { worldAdopt(); } catch (e) { console.warn(e); } renderCampList(); pcAdoptRemote(); itemsAdopt(); pcSelectsRefresh(); if (location.hash === "#compendium") compendiumSearch(); if (location.hash === "#tracker") renderTracker(); if (location.hash === "#dm-settings" && !$("#dmSettingsMain").querySelector("form")) renderDMSettings(); if (location.hash === "#roster") { rosterAfterLoad(); renderRosterTab(); rosterFoldPhone(); } });
+Store.init().then(() => { try { worldAdopt(); } catch (e) { console.warn(e); } renderCampList(); pcAdoptRemote(); itemsAdopt(); pcSelectsRefresh(); if (location.hash === "#compendium") compendiumSearch(); if (location.hash === "#tracker") renderTracker(); if (location.hash === "#dm-settings" && !$("#dmSettingsMain #campaignSources")) renderDMSettings(); if (location.hash === "#roster") { rosterAfterLoad(); renderRosterTab(); rosterFoldPhone(); } });

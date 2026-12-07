@@ -188,6 +188,7 @@ function autoGrow(t) { if (!t || t.tagName !== "TEXTAREA") return; t.style.heigh
 function encHTML(e) { if (!e) return ""; return `<div class="enc">${e.climax ? "<b>Boss:</b> " : "<b>Encounter:</b> "}${esc(e.text)}<span class="r ${e.rating}">${e.rating}</span> <span class="muted" style="font-size:13px">adj. XP ${e.adj.toLocaleString()}</span></div>`; }
 function secHead(title, key, rerolls) { return `<div class="sec-h"><h3>${title}</h3><span class="sp"></span>${rerolls ? `<button class="icon-btn" data-reroll="${key}" title="Reroll this section">↻ Reroll</button>` : ""}</div>`; }
 function renderAdventure(g, opts = {}) {
+  if (g.mode === "manual") return renderManualAdventure(g, opts.campaignId);
   const s = g.settings, c = g.core, rr = !!opts.rerolls;
   const themeTags = g.themes.map(t => `<span class="tag">${esc(THEMES[t].label)}</span>`).join("") + (s.custom ? `<span class="tag">${esc(s.custom)}</span>` : "");
   let h = `<div class="card">${rr ? `<div class="sec-h" style="margin:0"><span class="sp"></span><button class="icon-btn" data-reroll="core" title="Reroll title, premise and villain">↻ Reroll core</button></div>` : ""}
@@ -240,6 +241,104 @@ function renderAdventure(g, opts = {}) {
   return h;
 }
 
+/* ======================= Manual adventure editor ======================= */
+const MANUAL_ADVENTURE_FIELDS = {
+  outline: [["title", "Title"], ["text", "Outline and DM notes", true]],
+  npcs: [["name", "Name"], ["race", "Species"], ["role", "Role"], ["trait", "Quirk"], ["secret", "Secret", true]],
+  locations: [["name", "Name"], ["type", "Type"], ["desc", "Description", true], ["mapTheme", "Optional map theme"]],
+  factions: [["name", "Name"], ["attitude", "Attitude"], ["goal", "Goal", true]]
+};
+const MANUAL_ADVENTURE_TITLES = { npcs: "NPC", locations: "Location", factions: "Faction" };
+let manualAdventureEdit = null;
+const manualAdventureNumber = (v, min, max, fallback) => clamp(Number.parseInt(v, 10) || fallback, min, max);
+const manualAdventureLines = text => String(text || "").split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+const manualAdventureParagraph = text => text ? `<p style="white-space:pre-wrap">${esc(text)}</p>` : "";
+function manualAdventureField(name, label, value = "", { multiline = false, required = false, number = false, max = 20, placeholder = "" } = {}) {
+  return `<label class="field">${esc(label)}${multiline
+    ? `<textarea name="${name}" rows="3" maxlength="12000" placeholder="${esc(placeholder)}">${esc(value)}</textarea>`
+    : `<input name="${name}" type="${number ? "number" : "text"}" ${number ? `min="1" max="${max}"` : 'maxlength="240"'} ${required ? "required" : ""} value="${esc(value)}">`}</label>`;
+}
+function manualAdventureRow(key, v = {}, kind) {
+  const label = key === "outline" ? kind === "oneshot" ? "Scene" : "Chapter" : MANUAL_ADVENTURE_TITLES[key];
+  return `<fieldset class="mini" data-manual-row><legend>${label}</legend>
+    ${MANUAL_ADVENTURE_FIELDS[key].map(([name, field, multiline]) => name === "mapTheme"
+      ? `<label class="field">${field}<select name="row-${name}"><option value="">None</option>${Object.keys(TAGMAP).map(t => `<option value="${t}" ${v[name] === t ? "selected" : ""}>${cap1(t)}</option>`).join("")}</select></label>`
+      : manualAdventureField("row-" + name, field, v[name], { multiline })).join("")}
+    <button class="btn sm" type="button" data-manual-remove>Remove ${label.toLowerCase()}</button></fieldset>`;
+}
+function manualAdventureEditor(g, editing) {
+  const s = g.settings, c = g.core, kind = g.outline.kind, scope = kind === "oneshot" ? "Scene" : "Chapter";
+  const sections = [
+    ["outline", kind === "oneshot" ? "Session Outline" : "Campaign Arc", scope, kind === "oneshot" ? g.outline.scenes : g.outline.chapters],
+    ["npcs", "Key NPCs", "NPC", g.npcs], ["locations", "Locations", "Location", g.locations], ["factions", "Factions", "Faction", g.factions]
+  ];
+  return `<form id="manualAdventureForm">
+    <div class="card"><h2 id="manualAdventureHeading" tabindex="-1">${editing ? "Edit adventure" : "Write an adventure"} · ${kind === "oneshot" ? "One-shot" : "Campaign"}</h2>
+      <p class="hint">${editing ? "Editing the adventure does not overwrite separate campaign tracker entries." : "Start with the same sections as Forge Adventure, without any generated story. Only the title is required."}</p>
+      ${manualAdventureField("title", "Adventure title", c.title, { required: true })}
+      <div class="grid2">${manualAdventureField("min", "Minimum level", s.min, { number: true })}${manualAdventureField("max", "Maximum level", s.max, { number: true })}${manualAdventureField("party", "Party size", s.party, { number: true, max: 8 })}${manualAdventureField("tone", "Tone (optional)", s.tone)}</div>
+      ${manualAdventureField("premise", "Premise", c.premise, { multiline: true })}
+      ${manualAdventureField("region", "Setting", c.region)}${manualAdventureField("place", "Central location", c.place)}
+      <div class="grid2">${manualAdventureField("villain", "Villain’s name", c.villain.name)}${manualAdventureField("archetype", "Villain’s role", c.villain.archetype)}</div>
+      ${manualAdventureField("motive", "Villain’s motive", c.villain.motive, { multiline: true })}
+      ${manualAdventureField("objective", "Main objective", c.objective, { multiline: true })}
+    </div>
+    ${sections.map(([key, title, item, values]) => `<section class="sec"><h3>${title}</h3><div class="grid2" data-manual-list="${key}">${(values.length ? values : [{}]).map(v => manualAdventureRow(key, v, kind)).join("")}</div><button class="btn sm" type="button" data-manual-add="${key}">+ Add ${item.toLowerCase()}</button></section>`).join("")}
+    <section class="sec"><h3>Twist</h3>${manualAdventureField("twist", "Twist", g.twist, { multiline: true })}</section>
+    <section class="sec"><h3>Rewards</h3>${manualAdventureField("rewards", "Rewards (one per line)", g.rewards.items.join("\n"), { multiline: true, placeholder: "Items, coin, favors, or other rewards" })}</section>
+    <section class="sec"><h3>Player Hooks</h3>${manualAdventureField("hooks", "Player hooks (one per line)", g.hooks.join("\n"), { multiline: true })}</section>
+    <div class="card row"><button type="submit" class="btn primary">${editing ? "Save adventure changes" : "Save to Campaign Tracker"}</button><button type="button" class="btn" data-manual-cancel>Cancel</button></div>
+  </form>`;
+}
+function renderManualAdventure(g, campaignId) {
+  const s = g.settings, c = g.core, o = g.outline;
+  const label = (k, v) => v ? `<p style="white-space:pre-wrap"><b>${esc(k)}:</b> ${esc(v)}</p>` : "";
+  const section = (title, value) => `<section class="sec"><h3>${title}</h3>${value || '<p class="muted">Not filled in yet.</p>'}</section>`;
+  const card = (v, body, fallback) => `<div class="mini"><h4>${esc(v.name || fallback)}</h4>${body}</div>`;
+  const list = entries => entries.length ? `<ul class="plain">${entries.map(v => `<li>${esc(v)}</li>`).join("")}</ul>` : "";
+  const outline = o.kind === "oneshot" ? o.scenes : o.chapters;
+  return `<div class="card"><div class="gen-title">${esc(c.title)}</div>
+    <div class="gen-sub"><span class="tag gold">${o.kind === "oneshot" ? "One-shot" : "Campaign"}</span><span class="tag">Levels ${s.min}–${s.max}</span><span class="tag">Party of ${s.party}</span><span class="tag">Manually written</span></div>
+    ${manualAdventureParagraph(c.premise)}${label("Tone", s.tone)}${label("Setting", c.region)}${label("Central location", c.place)}
+    ${label("Villain", [c.villain.name,c.villain.archetype].filter(Boolean).join(", "))}${label("Motive", c.villain.motive)}${label("Main objective", c.objective)}
+    ${campaignId && !Store.readOnly ? `<button class="btn sm" type="button" data-manual-edit="${esc(campaignId)}">Edit adventure</button>` : ""}</div>
+    ${section(o.kind === "oneshot" ? "Session Outline" : "Campaign Arc", outline.length ? `<ol class="scenes">${outline.map((v,i) => `<li><div class="scene-t">${esc(v.title || `${o.kind === "oneshot" ? "Scene" : "Chapter"} ${i + 1}`)}</div>${manualAdventureParagraph(v.text)}</li>`).join("")}</ol>` : "")}
+    ${section("Key NPCs", g.npcs.map(n => card(n, label("Species", n.race)+label("Role", n.role)+label("Quirk", n.trait)+label("Secret", n.secret), "Unnamed NPC")).join(""))}
+    ${section("Locations", g.locations.map((l,i) => card(l, label("Type", l.type)+manualAdventureParagraph(l.desc)+(Object.hasOwn(TAGMAP,l.mapTheme) ? `<button class="btn sm" type="button" data-mkmap="${i}">Generate map</button>` : ""), "Unnamed location")).join(""))}
+    ${section("Factions", g.factions.map(f => card(f, label("Attitude", f.attitude)+label("Goal", f.goal), "Unnamed faction")).join(""))}
+    ${section("Twist", manualAdventureParagraph(g.twist))}${section("Rewards", list(g.rewards.items))}${section("Player Hooks", list(g.hooks))}`;
+}
+function manualAdventureRead(form, g) {
+  const f = new FormData(form), get = k => String(f.get(k) || "").trim();
+  const rows = key => [...form.querySelectorAll(`[data-manual-list="${key}"] [data-manual-row]`)].map(row =>
+    Object.fromEntries(MANUAL_ADVENTURE_FIELDS[key].map(([name]) => [name, row.querySelector(`[name="row-${name}"]`).value.trim()]))
+  ).filter(v => Object.values(v).some(Boolean));
+  const min = manualAdventureNumber(get("min"),1,20,g.settings.min), max = manualAdventureNumber(get("max"),1,20,g.settings.max);
+  const settings = { ...g.settings, min: Math.min(min,max), max: Math.max(min,max), party: manualAdventureNumber(get("party"),1,8,g.settings.party), tone: get("tone") };
+  const kind = g.outline.kind, outline = rows("outline");
+  return { ...g, settings, core: { title:get("title"), premise:get("premise"), region:get("region"), place:get("place"), objective:get("objective"), villain:{ name:get("villain"), archetype:get("archetype"), motive:get("motive") } },
+    outline: kind === "oneshot" ? { kind, level:Math.round((min+max)/2), scenes:outline } : { kind, chapters:outline },
+    npcs:rows("npcs"), locations:rows("locations"), factions:rows("factions"), twist:get("twist"), rewards:{items:manualAdventureLines(get("rewards"))}, hooks:manualAdventureLines(get("hooks")) };
+}
+async function canReplaceManualAdventure() {
+  return !manualAdventureEdit?.dirty || await confirmBox("Discard unsaved adventure changes?", "The saved campaign will not be changed.", "Discard changes");
+}
+async function openManualAdventure(campaignId = null) {
+  if (Store.readOnly || !await canReplaceManualAdventure()) return;
+  const stored = campaignId && Store.get(campaignId)?.gen;
+  if (campaignId && stored?.mode !== "manual") return;
+  const fields = stored ? stored.settings : readGenSettings(), format = fields.format;
+  const g = stored || { mode:"manual", seed:newSeed(), settings:{ min:fields.min, max:fields.max, party:fields.party, format, tone:"" }, core:{ title:"", villain:{} },
+    outline:format==="oneshot" ? { kind:format, scenes:[] } : { kind:format, chapters:[] },
+    npcs:[], locations:[], factions:[], twist:"", rewards:{items:[]}, hooks:[] };
+  const previous = manualAdventureEdit?.previous || $("#genOut").innerHTML;
+  manualAdventureEdit = { g, campaignId, previous, baseline: stored && JSON.stringify(stored), dirty:false };
+  $("#genOut").innerHTML = manualAdventureEditor(g, !!campaignId);
+  if (location.hash !== "#generate") { location.hash = "generate"; route(); }
+  $("#manualAdventureHeading").focus();
+  showResult("#genOut");
+}
+
 /* ======================= Generator UI ======================= */
 let currentGen = null;
 (function initGenForm() {
@@ -250,7 +349,23 @@ let currentGen = null;
   ["#lvlMin", "#lvlMax"].forEach(id => $(id).addEventListener("input", syncPreset)); syncPreset();
   $("#focusOther").addEventListener("change", e => $("#otherBox").classList.toggle("hidden", !e.target.checked));
   $("#otherChips").addEventListener("click", e => { const c = e.target.closest(".chip"); if (c) c.classList.toggle("on"); });
-  $("#genForm").addEventListener("submit", e => { e.preventDefault(); runGenerate(); });
+  $("#genForm").addEventListener("submit", async e => {
+    e.preventDefault(); if (!await canReplaceManualAdventure()) return;
+    manualAdventureEdit = null; runGenerate();
+  });
+  $("#manualAdventureStart").addEventListener("click", () => openManualAdventure());
+  $("#genOut").addEventListener("input", e => { if (manualAdventureEdit && e.target.closest("#manualAdventureForm")) manualAdventureEdit.dirty = true; });
+  $("#genOut").addEventListener("submit", e => {
+    if (e.target.id !== "manualAdventureForm") return;
+    e.preventDefault();
+    const draft = manualAdventureEdit;
+    if (!draft || Store.readOnly) return;
+    const g = manualAdventureRead(e.target, draft.g);
+    if (!g.core.title) { toast("Give the adventure a title."); e.target.elements.title.focus(); return; }
+    if (!saveManualAdventure(g, draft.campaignId, draft.baseline)) return;
+    $("#genOut").innerHTML = draft.previous;
+    manualAdventureEdit = null;
+  });
   $("#genOut").addEventListener("click", onGenClick);
 })();
 function readGenSettings() {
@@ -272,7 +387,24 @@ function runGenerate() {
   drawGen(); showResult("#genOut");
 }
 function drawGen() { $("#genOut").innerHTML = renderAdventure(currentGen, { rerolls: true, saveBtn: true }); }
-function onGenClick(e) {
+async function onGenClick(e) {
+  if (manualAdventureEdit && e.target.closest("#manualAdventureForm")) {
+    const add = e.target.closest("[data-manual-add]"), remove = e.target.closest("[data-manual-remove]");
+    if (add) {
+      const list = $(`[data-manual-list="${add.dataset.manualAdd}"]`);
+      list.insertAdjacentHTML("beforeend", manualAdventureRow(add.dataset.manualAdd, {}, manualAdventureEdit.g.outline.kind));
+      list.lastElementChild.querySelector("input").focus();
+      manualAdventureEdit.dirty = true;
+    } else if (remove) {
+      const row = remove.closest("[data-manual-row]"), parent = row.parentElement;
+      row.remove(); parent.nextElementSibling.focus(); manualAdventureEdit.dirty = true;
+    } else if (e.target.closest("[data-manual-cancel]") && await canReplaceManualAdventure()) {
+      const { previous, campaignId } = manualAdventureEdit; manualAdventureEdit = null; $("#genOut").innerHTML = previous;
+      if (campaignId) location.hash = "tracker";
+      else $("#manualAdventureStart").focus();
+    }
+    return;
+  }
   const rb = e.target.closest("[data-reroll]");
   if (rb && currentGen) {
     const s = currentGen.settings; s.offsets[rb.dataset.reroll] = (s.offsets[rb.dataset.reroll] || 0) + 1;
