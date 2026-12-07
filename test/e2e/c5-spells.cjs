@@ -92,6 +92,11 @@ const promoted = manifest.entries.filter(e => e.kind === "Spell" && /^c5:spell:/
       const text = [o.intro, o.detail, o.context].join(" ").toLowerCase();
       return names.filter(n => !x.n.includes(n) && new RegExp("\\b" + n.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b").test(text)).map(n => x.n + " mentions " + n); }); }, promoted);
   check("no Overview names another spell", !borrowed.length, JSON.stringify(borrowed));
+  /* nor give advice or invent uses (review, 2026-12-07): it says what the spell looks like or does */
+  const advice = await p.evaluate(list => list.flatMap(x => { const o = c5SpellBookOverview(x.ed, SP.data[x.ed].find(s => s.n === x.n && s.src === x.src)) || {};
+    const m = [o.intro, o.detail, o.context].join(" ").match(/\b(handy|works best|pairs well|best saved|especially|for when|useful|good for|ideal|great for|is best|a good|tactic\w*|try to|should)\b/gi);
+    return m ? [x.n + ": " + m.join(", ")] : []; }), promoted);
+  check("no Overview gives advice or tactics", !advice.length, JSON.stringify(advice));
 
   check("no page errors", !errs.length, errs.join(" | "));
   await browser.close(); server.close();

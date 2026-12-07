@@ -112,7 +112,7 @@ const C5_SPELL_OVERVIEWS = {
   "2014|xge|Catapult": {
     intro: "Catapult flings a small loose object through the air at great speed, so it smashes into whatever it hits.",
     detailTitle: "In play",
-    detail: "A rock, mug or other small object the caster can see launches itself in a straight line, and both it and its target are damaged on impact.",
+    detail: "A small object the caster can see launches itself in a straight line, and both it and its target are damaged on impact.",
     source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 150"
   },
   "2014|xge|Catnap": {
@@ -144,13 +144,13 @@ const C5_SPELL_OVERVIEWS = {
   "2014|xge|Charm Monster": {
     intro: "Charm Monster makes any kind of creature, not only people, treat the caster as a friend for an hour.",
     detailTitle: "In play",
-    detail: "It works best before a fight starts; harming the creature breaks the charm, and afterward it knows it was charmed.",
+    detail: "Harming the creature breaks the charm, and afterward it knows it was charmed.",
     source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 151"
   },
   "2014|xge|Control Flames": {
     intro: "Control Flames lets the caster shape an ordinary small fire: spread it, put it out, brighten or dim it, recolor it, or make pictures dance in it.",
     detailTitle: "In play",
-    detail: "It is a handy trick for campfires, torches and lanterns, but it can't create fire or affect magical flames.",
+    detail: "It can grow, shrink, put out or reshape ordinary flames, but it can't create fire or affect magical flames.",
     source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 152"
   },
   "2014|xge|Control Winds": {
@@ -162,7 +162,7 @@ const C5_SPELL_OVERVIEWS = {
   "2014|xge|Create Bonfire": {
     intro: "Create Bonfire conjures a crackling fire on the ground that burns anyone standing in it or walking through it.",
     detailTitle: "In play",
-    detail: "It blocks a space with flame and lights flammable things nearby, and its damage grows as the caster gains levels.",
+    detail: "Creatures that enter the fire or end their turn in it are burned, loose flammable things in it catch fire, and its damage grows as the caster gains levels.",
     source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 152"
   },
   "2014|xge|Create Homunculus": {
@@ -175,7 +175,7 @@ const C5_SPELL_OVERVIEWS = {
   "2014|xge|Crown of Stars": {
     intro: "Crown of Stars sets a ring of glowing star-motes circling the caster's head, which they can hurl one at a time as radiant bolts.",
     detailTitle: "Appearance",
-    detail: "The motes orbit like a halo and light the area around the caster, growing dimmer as they are spent.",
+    detail: "The motes circle the caster's head and light the area around the caster, growing dimmer as they are spent.",
     source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 152"
   },
   "2014|xge|Danse Macabre": {
@@ -189,11 +189,11 @@ const C5_SPELL_OVERVIEWS = {
     intro: "Dawn calls down a column of real sunlight that burns creatures caught in it and can be moved across the battlefield.",
     detailTitle: "Appearance",
     detail: "A broad pillar of morning light glows in the chosen spot.",
-    context: "Because the light counts as sunlight, it is especially troubling for creatures that fear the sun.",
+    context: "The light counts as sunlight.",
     source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 153"
   },
   "2014|xge|Dragon's Breath": {
-    intro: "Dragon's Breath lets a willing creature breathe out a cone of acid, cold, fire, lightning or poison, like a small dragon.",
+    intro: "Dragon's Breath lets a willing creature breathe out a cone of acid, cold, fire, lightning or poison.",
     detailTitle: "In play",
     detail: "The caster can give the power to an ally or a familiar, who can breathe again on each of their turns while it lasts.",
     source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 154"
@@ -214,7 +214,7 @@ const C5_SPELL_OVERVIEWS = {
   "2014|xge|Earth Tremor": {
     intro: "Earth Tremor shakes the ground around the caster, knocking nearby creatures off their feet.",
     detailTitle: "In play",
-    detail: "It is a close-range spell for when enemies crowd in, and loose earth or stone it shakes stays rough underfoot.",
+    detail: "It shakes the ground right around the caster, and loose earth or stone it shakes stays rough underfoot.",
     source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 155"
   },
   "2014|xge|Earthbind": {
@@ -225,9 +225,9 @@ const C5_SPELL_OVERVIEWS = {
     source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 154"
   },
   "2014|xge|Elemental Bane": {
-    intro: "Elemental Bane makes one creature vulnerable to a chosen element, overcoming its protection and making that element hurt it more.",
+    intro: "Elemental Bane weakens one creature against a chosen element, overcoming any protection it has against it and making that element hurt it more.",
     detailTitle: "In play",
-    detail: "It pairs well with allies who deal a lot of one kind of elemental damage.",
+    detail: "The creature also takes extra damage the first time each turn that element hurts it.",
     source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 155"
   },
   "2014|xge|Enemies Abound": {
@@ -317,14 +317,14 @@ const C5_SPELL_OVERVIEWS = {
   "2014|xge|Immolation": {
     intro: "Immolation wraps a creature in magical flames that keep burning it until it shakes them off.",
     detailTitle: "Appearance",
-    detail: "The burning victim glows like a torch, and anyone killed by the fire is left as ash.",
+    detail: "The burning victim sheds light, and anyone killed by the fire is left as ash.",
     context: "Water and other ordinary means can't put the flames out.",
     source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 158"
   },
   "2014|xge|Infernal Calling": {
     intro: "Infernal Calling summons a devil from the Nine Hells that the caster must bargain with, bully or trick into serving.",
     detailTitle: "In play",
-    detail: "The devil has its own goals and may try to tempt the caster into evil or turn on them; commanding it means winning a contest of wills.",
+    detail: "The devil is unfriendly and follows its own nature: it might attack the caster or tempt them into evil. It obeys commands that suit it; otherwise the caster has to talk it into them.",
     context: "The spell needs a costly ruby, and the DM runs the devil.",
     source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 158"
   },
@@ -430,9 +430,9 @@ const C5_SPELL_OVERVIEWS = {
     source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 162"
   },
   "2014|xge|Mold Earth": {
-    intro: "Mold Earth lets the caster dig, shift and shape small patches of dirt and stone, or draw words and pictures on them.",
+    intro: "Mold Earth lets the caster dig, shift and shape small patches of earth, or make words and pictures appear on dirt or stone.",
     detailTitle: "In play",
-    detail: "It is handy for quick trenches, rough ground, smoothing a path, or carving words into the ground.",
+    detail: "It can dig out loose earth, turn ground rough or smooth, or make shapes and colors appear in the dirt.",
     source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 162"
   },
   "2014|xge|Negative Energy Flood": {
@@ -456,7 +456,7 @@ const C5_SPELL_OVERVIEWS = {
   "2014|xge|Primordial Ward": {
     intro: "Primordial Ward shields the caster against the elements, and can be turned into total protection from one element at a key moment.",
     detailTitle: "In play",
-    detail: "Switching to full immunity ends the broader protection soon after, so it is best saved for a big elemental attack.",
+    detail: "Switching to full immunity ends the broader protection soon after.",
     source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 163"
   },
   "2014|xge|Psychic Scream": {
@@ -494,7 +494,7 @@ const C5_SPELL_OVERVIEWS = {
   "2014|xge|Shape Water": {
     intro: "Shape Water lets the caster push, sculpt, color or freeze a small amount of water.",
     detailTitle: "In play",
-    detail: "It's a handy tool for tricks and problem-solving: freezing a puddle, tinting a pool, or making water dance into shapes.",
+    detail: "The water can be pushed, shaped into moving forms, recolored or frozen for a while.",
     source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 164"
   },
   "2014|xge|Sickening Radiance": {
@@ -582,7 +582,7 @@ const C5_SPELL_OVERVIEWS = {
   "2014|xge|Thunder Step": {
     intro: "Thunder Step whisks the caster away to a nearby spot, leaving a deafening boom of thunder behind that hurts those nearby.",
     detailTitle: "In play",
-    detail: "It is an escape and an attack at once, and the caster can bring one companion along.",
+    detail: "The caster can bring one companion along.",
     source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 168"
   },
   "2014|xge|Thunderclap": {
