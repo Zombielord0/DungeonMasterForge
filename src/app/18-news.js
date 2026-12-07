@@ -2,6 +2,8 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-07-subclass-source-switch", date:"2026-12-07", title:"Subclass source switches follow campaign settings", go:"roster", items:[
+    "When you pick a subclass during multiclass advancement or switch between versions on the sheet, the Forge keeps the exact book the DM has enabled. If an existing character uses a version from a book that is later turned off, the saved version stays on the sheet."] },
   { id:"2026-12-07-magic-item-charges", date:"2026-12-07", title:"More magic items track their own charges and defenses", go:"roster", items:[
     "Wands, staffs, rings and other charged items such as the Wand of Wonder, Cube of Force, Ring of Shooting Stars, Gem of Brightness and Luck Blade now keep count of their charges on your sheet and recharge as their rules say.",
     "Items that give resistance, immunity, vulnerability or a bonus to saving throws, such as Boots of the Winterlands, or the 2024 Armor of Invulnerability, now count on your sheet while you wear them (and are attuned, if they need it). Taking them off removes the effect.",
