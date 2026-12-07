@@ -4,7 +4,7 @@
 const NEWS = [
   { id:"2026-12-07-magic-item-charges", date:"2026-12-07", title:"More magic items track their own charges and defenses", go:"roster", items:[
     "Wands, staffs, rings and other charged items such as the Wand of Wonder, Cube of Force, Ring of Shooting Stars, Gem of Brightness and Luck Blade now keep count of their charges on your sheet and recharge as their rules say.",
-    "Items that give resistance, immunity, vulnerability or a bonus to saving throws, such as Boots of the Winterlands or Armor of Invulnerability, now count on your sheet while you wear them (and are attuned, if they need it). Taking them off removes the effect.",
+    "Items that give resistance, immunity, vulnerability or a bonus to saving throws, such as Boots of the Winterlands, or the 2024 Armor of Invulnerability, now count on your sheet while you wear them (and are attuned, if they need it). Taking them off removes the effect.",
     "Effects that depend on a choice or a situation are still left for the DM to decide at the table."] },
   { id:"2026-12-07-manual-adventures", date:"2026-12-07", title:"Write your own adventure from scratch", go:"generate", items:[
     "On the Adventure tab, Write from scratch gives you a blank one-shot or campaign to fill in yourself, then saves it to the Campaign Tracker, where you can open and edit it later.",
