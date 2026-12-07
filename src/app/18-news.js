@@ -2,6 +2,11 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-07-subclass-overviews", date:"2026-12-07", title:"Every subclass now opens on an Overview", go:"compendium", items:[
+    "In the Compendium, every class and subclass now opens on an Overview: the book's own opening description of the subclass, and what it gives you at each level.",
+    "That covers every book the Forge has: Xanathar's, Tasha's, the Sword Coast, Heroes of Faerûn, Ravenloft, World of Warcraft, Tome of Heroes, Tal'Dorei, Open5e and the rest.",
+    "Each Overview names the book and page it quotes. The older Overviews, written as summaries, now name their printed page too.",
+    "Nothing changes on your characters: this is reading material."] },
   { id:"2026-12-07-class-pages", date:"2026-12-07", title:"Every class and subclass now shows its book and page", go:"compendium", items:[
     "Open any class or subclass in the Compendium, or its Level 1–20 preview while building a character, and it now says which book it comes from and on which page.",
     "When you compare a subclass in a class's window, that subclass's book and page show too.",

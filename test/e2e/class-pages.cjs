@@ -1,6 +1,6 @@
 // npm run test:class-pages: every class and subclass in the Compendium (both editions) names its book and page
-// (owner's book rule, 2026-12-07), in its progression window. Open5e's online-only subclasses name their class page,
-// with a link.
+// (owner's book rule, 2026-12-07), in its progression window, and opens on an Overview: the book's opening description
+// and what it gives, with the book and page. Open5e's online-only subclasses name their class page, with a link.
 const assert = require("node:assert/strict");
 const http = require("node:http");
 const { readFile } = require("node:fs/promises");
@@ -48,7 +48,9 @@ const { chromium } = require("playwright");
           const line = row.group === "Book reference" ? [...dialog.querySelectorAll(".hint")].find(p => /^\s*Source:/.test(p.textContent))
             : dialog.querySelector(type === "Class" ? "[data-class-source]" : "[data-subclass-source]");
           const link = line?.querySelector("a");
-          out.push({ ed, type, name: row.name, group: row.group, source: row.source, line: flat(line), href: link?.getAttribute("href") || "" });
+          const tabs = [...dialog.querySelectorAll('[data-book-overview] [role="tab"]')].map(t => t.textContent);
+          const overview = flat(dialog.querySelector('[data-book-overview] [role="tabpanel"]'));
+          out.push({ ed, type, name: row.name, group: row.group, source: row.source, line: flat(line), href: link?.getAttribute("href") || "", tabs, overview });
           dialog.close();
           button.remove();
         }
@@ -66,6 +68,10 @@ const { chromium } = require("playwright");
       "an Open5e subclass names its class page online, with a link");
     assert.deepEqual(rows.filter(r => /page not yet recorded/.test(r.line)).map(label), [], "no page is missing");
 
+    assert.deepEqual(rows.filter(r => r.tabs[0] !== "Overview" || r.overview.length < 120).map(label), [], "every row opens on an Overview");
+    assert.deepEqual(rows.filter(r => !(online(r) ? /online: \S/ : /\bpp?\. ?\d/).test(r.overview)).map(label), [],
+      "every Overview names its book and page, or its place online");
+
     const find = (ed, type, name, source) => rows.find(r => r.ed === ed && r.type === type && r.name === name && r.source.startsWith(source));
     assert.match(find("2014", "Class", "Wizard", "SRD").line, /^Source: Player’s Handbook \(2014\), p\. 112\. Rules text from the free System Reference Document 5\.1\./);
     assert.match(find("2024", "Class", "Barbarian", "SRD").line, /Player's Handbook \(2024\), p\. 50\. Rules text from the free System Reference Document 5\.2\.1\./);
@@ -74,6 +80,23 @@ const { chromium } = require("playwright");
     assert.match(find("2014", "Subclass", "Path of the Zealot", "Xanathar").line, /Xanathar.+, p\. 11\./);
     assert.match(rows.find(r => r.type === "Subclass" && r.name === "Path of Booming Magnificence").line, /Tome of Heroes, p\. \d+\./);
     assert.match(rows.find(r => r.type === "Subclass" && r.name === "Oath of the Ebon Blade").line, /, p\. 12\./);
+
+    // A subclass's Overview quotes the book's opening and lists what it gives by level.
+    const samurai = find("2014", "Subclass", "Samurai", "Xanathar");
+    assert.match(samurai.overview, /^The Samurai is a fighter who draws on an implacable fighting spirit to overcome enemies\./);
+    assert.match(samurai.overview, /What it gives ?Level 3: Bonus Proficiency, Fighting Spirit\. Level 7: Elegant Courtier\./);
+    assert.match(samurai.overview, /From Xanathar's Guide to Everything, p\. 31: Samurai\.$/);
+    // The 2024 books' subclass tagline starts the quote; the Tome of Heroes quotes its book, not the app's short summary.
+    assert.match(find("2024", "Subclass", "Oath of the Holy", "D&D").overview, /^Serve as a Beacon of the Light\. The Oath of the Holy unites Paladins/);
+    assert.match(find("2014", "Subclass", "Path of Booming Magnificence", "Tome").overview, /^Barbarians who walk the Path of Booming Magnificence strive to be as lions/);
+    // An Open5e subclass's quote leaves out its "Compare to" note and names its class page online.
+    const arcane = find("2014", "Subclass", "Arcane Warrior", "Open5e");
+    assert.match(arcane.overview, /^Most fighters train exhaustively/);
+    assert.match(arcane.overview, /Open5e Originals, online: Fighter class page: Arcane Warrior\.$/);
+    // A Basic Rules summary written earlier also names the printed page; a book reference row quotes its book.
+    assert.match(find("2014", "Subclass", "Thief", "SRD").overview, /Summary of 2014 Rogue: Thief \(printed in Player’s Handbook \(2014\), p\. 97\)\.$/);
+    assert.match(rows.find(r => r.ed === "2014" && r.name === "Thief" && r.group === "Book reference").overview,
+      /^You hone your skills in the larcenous arts\..+Level 9: Supreme Sneak\..+From Player’s Handbook \(2014\), p\. 97: Thief\.$/);
 
     // Comparing a subclass in a class's window names that subclass's book and page as well.
     const compared = await page.evaluate(() => {

@@ -1094,16 +1094,17 @@ function openProgression(ed, kind, name, option, trigger, { setLineage, requireL
   const playableOverview = selected => playableSpeciesBookOverview(ed, name, selected, species);
   const speciesOverview = selected => withSpeciesPage(ed, name, selected, species,
     playableOverview(selected) ?? coreSpeciesBookOverview(ed, name, selected, species) ?? playableSpeciesLook(ed, name, selected));
-  const bookOverview = kind === "class" ? (builtIn ? coreClassBookOverview(ed, name) : (artificerBookOverview(ed, name, classEntry) ?? azerothClassBookOverview(ed, name, classEntry)))
+  const bookOverview = kind === "class" ? withClassPage(builtIn ? coreClassBookOverview(ed, name) : (artificerBookOverview(ed, name, classEntry) ?? azerothClassBookOverview(ed, name, classEntry)), classSourcePage(ed, name, classEntry))
     : kind === "species" ? speciesOverview(option)
-    : kind === "subclass" ? artificerSpecialistBookOverview(ed, name, option, exactSubclass)
+    : kind === "subclass" ? withClassPage(artificerSpecialistBookOverview(ed, name, option, exactSubclass)
       ?? tashaSubclassBookOverview(ed, name, option, exactSubclass)
       ?? legacyCoreSubclassOverview(ed, name, option, subclass, printing, exactSubclass)
       ?? revisedPHBSubclassOverview(ed, name, option, subclass, printing, exactSubclass)
       ?? revisedCoreBookOverview(ed, "Subclass", name + "|" + option,
       Object.hasOwn(SRD_REVISED_SUBCLASS_SOURCES, option) && !!subclass && !subclass[2]
       && ["", "phb-2024"].includes(exactSubclass?.src || subclass[3] || "")
-      && (!printing || !!exactSubclass)) : null;
+      && (!printing || !!exactSubclass))
+      ?? subclassBookOverview(ed, name, option, subclass, exactSubclass), subclassSourcePage(ed, name, option, subclass, exactSubclass)) : null;
   const adaptedRules = lorwynAdaptedRules(ed, species);
   const rulesHTML = `
     <p class="hint">${esc(ed)} rules · Levels 1–20${kind === "species" ? " by character level" : " by class level"}</p>
