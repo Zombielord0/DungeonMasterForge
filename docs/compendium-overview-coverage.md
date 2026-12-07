@@ -150,3 +150,7 @@ The final 73 tracked species trait and lineage summaries were compared with thei
 ## Revised support and control spell Overviews
 
 Aid, Bane, Bless, Command, Guidance, Guiding Bolt, Hold Person and Lesser Restoration now have reading panes tied to their exact [2024 Basic Rules spell descriptions](https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions). They explain what to plan around at the table, including revised Guidance's chosen skill and Lesser Restoration's bonus action. Existing Rules, editions, casting, preparation and spell lists are unchanged. Same-name legacy and supplemental printings do not inherit these descriptions.
+
+## Revised utility and counter-magic spell Overviews
+
+Added source-linked reading panes for Counterspell, Detect Magic, Dispel Magic, Feather Fall, Fly, Invisibility, Mirror Image and Misty Step from the [2024 Basic Rules](https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions). The descriptions call out edition distinctions such as Counterspell’s Constitution save and unspent interrupted slot, the separate aura action for Detect Magic, Invisibility ending after damage, and Mirror Image’s revised dice. Legacy and alternate printings keep their own rules. Casting, spell preparation and Artificer are unchanged.

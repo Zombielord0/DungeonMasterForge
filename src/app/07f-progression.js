@@ -621,6 +621,54 @@ const REVISED_CORE_BOOK_OVERVIEWS = {
     detail: "In the revised rules it uses a bonus action, so it can free an ally during a fight without taking the caster’s action. The caster still needs to reach the ally.",
     source: "https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions#LesserRestoration", sourceLabel: "2024 Basic Rules: Lesser Restoration"
   },
+  "Spell|Counterspell": {
+    intro: "Counterspell interrupts visible spellcasting before the other spell takes effect. In the revised rules, the other caster has a chance to resist with a Constitution save.",
+    detailTitle: "At the table",
+    detail: "A successful interruption costs the other caster the action used to cast, but it does not consume that caster’s spell slot. The casting must have a perceptible component and be close enough for the reaction.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions#Counterspell", sourceLabel: "2024 Basic Rules: Counterspell"
+  },
+  "Spell|Detect Magic": {
+    intro: "Detect Magic lets the caster sense nearby magical effects while maintaining Concentration. It can be cast as a ritual when time is available.",
+    detailTitle: "At the table",
+    detail: "Sensing magic does not immediately identify its source. A Magic action can reveal a visible aura and the school if a spell made the effect. Thick barriers and even a thin lead sheet can block the sense.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions#DetectMagic", sourceLabel: "2024 Basic Rules: Detect Magic"
+  },
+  "Spell|Dispel Magic": {
+    intro: "Dispel Magic aims at a creature, object, or effect to end spells that are already running on it. It serves a different purpose from interrupting a spell in the middle of being cast.",
+    detailTitle: "At the table",
+    detail: "Low-level spells end without a check. Against a spell above the level covered by the caster’s slot, make a check with the caster’s spellcasting ability for that spell.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions#DispelMagic", sourceLabel: "2024 Basic Rules: Dispel Magic"
+  },
+  "Spell|Feather Fall": {
+    intro: "Feather Fall is a reaction that can slow up to five falling creatures. It does not lift them or change where they are headed.",
+    detailTitle: "At the table",
+    detail: "It prevents damage from the fall only if the affected creature lands before the spell expires. The protection ends separately for each creature as it lands.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions#FeatherFall", sourceLabel: "2024 Basic Rules: Feather Fall"
+  },
+  "Spell|Fly": {
+    intro: "Fly lets a willing creature take off and hover, making it useful for crossing obstacles as well as moving in a fight. The caster has to maintain Concentration.",
+    detailTitle: "At the table",
+    detail: "Plan for where each creature will land if Concentration breaks or the spell expires. Higher-level slots let the caster give flight to additional creatures.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions#Fly", sourceLabel: "2024 Basic Rules: Fly"
+  },
+  "Spell|Invisibility": {
+    intro: "Invisibility gives a touched creature the Invisible condition while Concentration holds. It is useful for avoiding notice before a fight, but it neither silences the target nor guarantees a successful Hide attempt.",
+    detailTitle: "At the table",
+    detail: "It ends early for a target that attacks with an attack roll, deals damage, or casts a spell. That damage trigger is one reason not to assume it will last through a fight.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions#Invisibility", sourceLabel: "2024 Basic Rules: Invisibility"
+  },
+  "Spell|Mirror Image": {
+    intro: "Mirror Image surrounds the caster with three illusory doubles that imitate their movements. The spell can divert hits without requiring Concentration.",
+    detailTitle: "At the table",
+    detail: "On an eligible hit, roll one d6 per surviving double. A result of 3 or better can divert the hit and destroy one image. Blinded attackers or ones with Blindsight or Truesight are unaffected.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions#MirrorImage", sourceLabel: "2024 Basic Rules: Mirror Image"
+  },
+  "Spell|Misty Step": {
+    intro: "Misty Step is a short teleport that takes a bonus action. It can put the caster on the other side of a visible gap or move them away from a nearby creature without walking past it.",
+    detailTitle: "At the table",
+    detail: "Pick an unoccupied destination the caster can see within 30 feet. It carries only the caster and cannot take them to a location hidden behind an opaque barrier.",
+    source: "https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions#MistyStep", sourceLabel: "2024 Basic Rules: Misty Step"
+  },
   "Item|Backpack": {
     intro: "A backpack keeps an adventurer’s smaller supplies together and is part of several starting equipment packs. The revised chapter also allows it to serve as a saddlebag.",
     detailTitle: "What it holds",

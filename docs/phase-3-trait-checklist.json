@@ -488,7 +488,7 @@
           "level": 1,
           "sourceReview": "official_rule_checked",
           "runtimeReview": "partial_browser_coverage",
-          "evidence": "Legacy trait routes to the same logged natural-one reroll behavior, with legacy size-specific Heavy disadvantage."
+          "evidence": "Legacy trait routes to the same logged natural-one reroll behavior, with legacy size-specific Heavy disadvantage. Encounter save preview also keeps the replacement die under normal, Advantage and Disadvantage rolls (including a replacement 1), honors persisted opt-out, and does not mutate the saved sheet. Human forms the non-Halfling control. Evidence is limited to those paths."
         },
         {
           "name": "Brave",
@@ -2374,7 +2374,7 @@
           "level": 1,
           "sourceReview": "official_rule_checked",
           "runtimeReview": "partial_browser_coverage",
-          "evidence": "Natural-one reroll is logged and can be disabled. Weapon Heavy penalty uses revised ability score requirement."
+          "evidence": "Natural-one reroll is logged and can be disabled. Weapon Heavy penalty uses revised ability score requirement. Encounter save preview also keeps the replacement die under normal, Advantage and Disadvantage rolls (including a replacement 1), honors persisted opt-out, and does not mutate the saved sheet. Human forms the non-Halfling control. Evidence is limited to those paths."
         },
         {
           "name": "Naturally Stealthy",

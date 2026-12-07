@@ -2603,6 +2603,47 @@ const { chromium } = require("playwright");
     assert.equal(training.heavyReasons[1],null);
     assert.deepEqual([training.luck,training.legacyLuck,training.declined,training.savage],[9,5,1,7]);
     console.log("PASS Shifter and Gnome devices, Gith training and psionics, species saves, size and weapon rules");
+    // Halfling Luck in encounter saves is independent of the sheet roll implementation.
+    const halflingEncounterLuck = await page.evaluate(() => {
+      return ["2014", "2024"].map(ed => {
+        const make = race => pcEnsure(JSON.parse(JSON.stringify(pcEnsure(generateCharacter({
+          seed: "ENCOUNTER-LUCK-REGRESSION", ed, race,
+          sub: ed === "2014" && race === "Halfling" ? "Lightfoot Halfling" : "none",
+          cls: "Fighter", level: 1, bg: "Sage", subclass: "none",
+        })))));
+        const halfling = make("Halfling"), human = make("Human");
+        const save = (pc, mode, values) => {
+          const before = JSON.stringify(pc);
+          const spec = fightSaveTargetSpec(null, null, {t: "pc", pc}, "wis", 10);
+          let consumed = 0;
+          const result = fightSavePreview(spec, mode, () => {
+            if (consumed >= values.length) throw new Error("Unexpected encounter save reroll");
+            return values[consumed++];
+          });
+          return { dice: result.text.match(/^WIS save: ([0-9 /]+) \(/)?.[1],
+            ok: result.ok, consumed, unchanged: JSON.stringify(pc) === before };
+        };
+        const cases = [
+          save(halfling, "normal", [1, 20]),
+          save(halfling, "normal", [1, 1]),
+          save(halfling, "adv", [1, 4, 20]),
+          save(halfling, "dis", [1, 4, 20]),
+          save(human, "normal", [1]),
+        ];
+        halfling.halflingLuck = false;
+        cases.push(save(pcEnsure(JSON.parse(JSON.stringify(halfling))), "normal", [1]));
+        return { trait: ed === "2014" ? halfling.traits.includes("Lucky") : halfling.traits.includes("Luck"), cases };
+      });
+    });
+    for (const {trait, cases} of halflingEncounterLuck) {
+      assert.ok(trait);
+      assert.deepEqual(cases.map(x => [x.dice, x.ok, x.consumed, x.unchanged]), [
+        ["20", true, 2, true], ["1", false, 2, true],
+        ["20 / 4", true, 3, true], ["20 / 4", false, 3, true],
+        ["1", false, 1, true], ["1", false, 1, true],
+      ]);
+    }
+    console.log("PASS: both editions retain the Halfling encounter-save reroll, including another 1 and persisted opt-out");
     // Dwarven Resilience through the exact Standard-sheet damage entry point.
     const dwarfPoisonRuntime = await page.evaluate(() => {
       const before = PCS.roster;
@@ -5954,6 +5995,14 @@ const { chromium } = require("playwright");
       ["Spell","Guiding Bolt",null,/next attack against the creature/],
       ["Spell","Hold Person",null,/creature’s type matters/],
       ["Spell","Lesser Restoration",null,/uses a bonus action/],
+      ["Spell","Counterspell",null,/Constitution save/],
+      ["Spell","Detect Magic",null,/visible aura/],
+      ["Spell","Dispel Magic",null,/already running/],
+      ["Spell","Feather Fall",null,/ends separately/],
+      ["Spell","Fly",null,/take off and hover/],
+      ["Spell","Invisibility",null,/deals damage/],
+      ["Spell","Mirror Image",null,/one d6 per surviving/],
+      ["Spell","Misty Step",null,/unoccupied destination/],
       ["Item","Backpack",null,/serve as a saddlebag/],
       ["Item","Bedroll",null,/one Small or Medium traveler/],
       ["Item","Grappling Hook",null,/does not make any wall climbable/],
@@ -6004,6 +6053,38 @@ const { chromium } = require("playwright");
       revisedCoreBookOverview("2024","Subclass","Mage|Evoker",true),
       revisedCoreBookOverview("2024","Subclass","Wizard|Evoker",false)
     ]),Array(11).fill(null));
+    const revisedUtilitySpells = await page.evaluate(async names => {
+      const receipts = [];
+      for (const name of names) for (const ed of ["2014", "2024"]) {
+        const { rows } = await compendiumMatches({ ed, type: "Spell", query: name });
+        for (const row of rows.filter(r => r.name === name)) {
+          await row.open(null);
+          const dialog = document.querySelector("#characterReference[open]");
+          const tabs = [...dialog.querySelectorAll('[role="tab"]')];
+          const overview = tabs.find(tab => tab.textContent === "Overview");
+          const link = overview && dialog.querySelector('[role="tabpanel"]:not([hidden]) a');
+          const rules = tabs.find(tab => tab.textContent === "Rules");
+          const href = link?.href || null;
+          const label = link?.textContent || null;
+          if (overview && rules) rules.click();
+          const rulesOpen = !!rules && rules.getAttribute("aria-selected") === "true" &&
+            !!dialog.querySelector('[role="tabpanel"]:not([hidden])');
+          receipts.push({ name, ed, href, label, rulesOpen, overview: !!overview });
+          dialog.close();
+        }
+      }
+      return receipts;
+    }, ["Counterspell", "Detect Magic", "Dispel Magic", "Feather Fall", "Fly", "Invisibility", "Mirror Image", "Misty Step"]);
+    for (const name of ["Counterspell", "Detect Magic", "Dispel Magic", "Feather Fall", "Fly", "Invisibility", "Mirror Image", "Misty Step"]) {
+      const legacy = revisedUtilitySpells.filter(r => r.name === name && r.ed === "2014");
+      const revised = revisedUtilitySpells.filter(r => r.name === name && r.ed === "2024").filter(r => r.overview);
+      assert.ok(legacy.length > 0 && legacy.every(r => !r.overview), name + " keeps legacy separate");
+      assert.deepEqual(revised.map(r => [r.href, r.label, r.rulesOpen]), [
+        ["https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions#" + name.replaceAll(" ", ""),
+          "2024 Basic Rules: " + name, true],
+      ]);
+    }
+    console.log("PASS: eight revised spell Overviews match exact publisher links and retain Rules tabs");
     console.log("PASS: edition-matched book Overview tabs retain Wizard and Dwarf progression and Cat stat blocks");
     const warcraftSubclassAudit=await page.evaluate(()=>{
       const make=(cls,name,level)=>{
