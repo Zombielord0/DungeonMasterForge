@@ -40,6 +40,7 @@ function fightBreakConcentration(c, e, w, condition) {
 
 function fightAddCond(c, e, w, cd) {
   if(w.t==="pc"&&speciesConditionProtection(w.pc,cd.k,cd.cause))return null;
+  if(w.t==="pc"&&w.pc&&itemConditionImmunities(w.pc).includes(cd.k)){toast(w.name+" is immune to "+fightCondLabel(cd.k)+".");return null;}
   if(w.t==="foe"&&w.m.summoned&&encounterAllyRules(w.m,c)?.conditionImm.includes(cd.k)){toast(w.name+" is immune to "+fightCondLabel(cd.k)+".");return null;}
   cd = Object.assign({ id: uid("fc") }, cd);
   if (cd.ends === "rounds") cd.untilRound = (e.round || 1) + Math.max(1, +cd.rounds || 1);
@@ -131,13 +132,13 @@ function fightSaveSpec(c,e,p){
   const w=fightWho(c,e,p.who);if(!w)return null;
   const cd=p.type==="save"?fightCondList(e,w).find(x=>x.id===p.condId):null;
   const ab=p.type==="save"?cd?.save?.ab:"con",dc=p.type==="save"?cd?.save?.dc:p.dc;
-  return fightSaveTargetSpec(c,e,w,ab,dc,p.type==="pcconc"||p.type==="conc");
+  return fightSaveTargetSpec(c,e,w,ab,dc,p.type==="pcconc"||p.type==="conc",{spellSave:!!cd?.src?.spell});
 }
-function fightSaveTargetSpec(c,e,w,ab,dc,conc=false){
+function fightSaveTargetSpec(c,e,w,ab,dc,conc=false,context={}){
   if(!w||!FIGHT_ABS.some(([k])=>k===ab)||!Number.isSafeInteger(dc)||dc<1)return null;
   if(w.t==="pc"){
     if(!w.pc)return null;
-    const bonus=pcSaveBonus(w.pc,ab),state=rollState(w.pc,"save",ab,{conc});
+    const bonus=pcSaveBonus(w.pc,ab),state=rollState(w.pc,"save",ab,{conc,...context});
     if(!Number.isFinite(bonus)||!Number.isFinite(state.pen))return null;
     return {w,ab,dc,bonus,state,conc};
   }

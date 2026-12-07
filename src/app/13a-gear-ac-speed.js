@@ -326,13 +326,102 @@ function protItems(c, armored) {
       out.push({ i, custom: true, ac: active ? armorBonus : 0, save: active ? saveBonus : 0, why: active ? "" : "attune to use" });
       return;
     }
-    const t = i.n.toLowerCase(), P = PROT_ITEMS.find(([k]) => t.includes(k)); if (!P) return;
-    const [, ac, save, noArmor] = P, needs = /ioun|ring|cloak|bracers/.test(t) && !i.attuned;
-    out.push({ i, ac: needs || (noArmor && armored) ? 0 : ac, save: needs ? 0 : save, why: needs ? "attune to use" : noArmor && armored ? "only without armor or shield" : "" });
+    const t = i.n.toLowerCase(), P = PROT_ITEMS.find(([k]) => t.includes(k));
+    if(P){
+      const [, ac, save, noArmor] = P, needs = /ioun|ring|cloak|bracers/.test(t) && !i.attuned;
+      out.push({ i, ac: needs || (noArmor && armored) ? 0 : ac, save: needs ? 0 : save, why: needs ? "attune to use" : noArmor && armored ? "only without armor or shield" : "" });
+      return;
+    }
+    const match=String(ref?.d||"").match(/\+([1-3])\s+bonus to (?:(?:saving throws|saves)\b|(?:Armor Class|AC),\s*(?:saving throws|saves)\b)/i);
+    if(!match)return;
+    const active=inventoryEffectActive(i,ref);
+    out.push({i,ac:0,save:active?+match[1]:0,why:active?"":"equip and attune to use"});
   });
   return out;
 }
 const itemSaveBonus = c => protItems(c, false).reduce((s, p) => s + p.save, 0);
+/* Clear, single-type passive resistances from complete catalog items follow the same equip/attunement lifecycle. */
+function itemResistanceTypes(c) {
+  const out = new Set(), types = "acid|bludgeoning|cold|fire|force|lightning|necrotic|piercing|poison|psychic|radiant|slashing|thunder";
+  (c.inv || []).forEach(i => {
+    if (!i) return;
+    const ed = edOf(c), ref = inventoryCatalogItem(i, ed);
+    if (!inventoryEffectActive(i, ref)) return;
+    // Both one- and multi-type text uses the active edition/source gate. The raw catalog may
+    // contain an uncertified 2014 transcription, which must stay visible but never grant effects.
+    const text = inventoryActiveRuleText(i, ref, ed);
+    if (text) {
+      const damageType = `(?:${types})`;
+      const list = [...text.matchAll(new RegExp(`\\byou have resistance to (${damageType}(?:\\s*,\\s*(?:and\\s+)?${damageType}|\\s+and\\s+${damageType})*) damage\\b`, "gi"))];
+      const clauses = [...text.matchAll(/\bresistance to\b/gi)];
+      if (list.length === 1 && clauses.length === 1) {
+        const sentenceStart = Math.max(text.lastIndexOf(".", list[0].index), text.lastIndexOf("!", list[0].index), text.lastIndexOf("?", list[0].index), text.lastIndexOf("\n", list[0].index)) + 1;
+        const prefix = text.slice(sentenceStart, list[0].index).replace(/^\s*[-*•]\s*/, "").trim();
+        const after = list[0].index + list[0][0].length;
+        const sentenceEnd = text.slice(after).search(/[.!?\n]/);
+        const suffix = sentenceEnd < 0 ? "" : text.slice(after, after + sentenceEnd).trim().replace(/\s+/g, " ");
+        const directWearerClause = prefix === "" || /^while (?:you )?(?:wear|wearing|hold|holding) (?:this [a-z ]+|it|them),?$/i.test(prefix) ||
+          /^in addition, while you hold (?:this [a-z ]+|the sword),$/i.test(prefix) ||
+          /^while wearing this armor, you gain a \+1 bonus to (?:AC|Armor Class), you have advantage on saving throws against the Frightful Presence and breath weapons of dragons, and$/i.test(prefix) ||
+          new RegExp(`^(?:${types}) resistance\\.$`, "i").test(prefix);
+        const directContext = /^(?:|while you wear this armor|while wearing this armor|while wearing this (?:[a-z]+ )?ring|while you hold this staff|while holding this staff)$/i.test(suffix);
+        const directPassiveTail = /^,?\s*and (?:you (?:have|are|gain)\b|can\s+(?!use\b|spend\b|expend\b|cast\b))/i.test(suffix) &&
+          !/\b(?:if|when|while|until|unless|whenever|once|after|before|choose|can use|spend|expend|charge|cast)\b/i.test(suffix);
+        const direct = directWearerClause && (directContext || directPassiveTail);
+        const selected = direct ? [...list[0][1].matchAll(new RegExp(`\\b(${types})\\b`, "gi"))].map(match => match[1].toLowerCase()) : [];
+        if (selected.length) selected.forEach(type => out.add(type));
+      }
+    }
+    // The complete 2024 Ring of Elemental Command projection uses selected-plane shorthand.
+    if (ed === "2024" && /^ring of elemental command \((?:air|earth|fire|water)\)$/i.test(String(i.n || "").trim())) {
+      const text = inventoryActiveRuleText(i, ref, ed);
+      const selected = [...text.matchAll(new RegExp(`\\bresist (${types}) damage\\b`, "gi"))];
+      if (selected.length === 1) out.add(selected[0][1].toLowerCase());
+    }
+  });
+  return [...out].sort();
+}
+/* Direct passive immunities from complete item text follow the same lifecycle and source guards. */
+function itemDamageImmunities(c) {
+  const out = new Set(), types = "acid|bludgeoning|cold|fire|force|lightning|necrotic|piercing|poison|psychic|radiant|slashing|thunder";
+  const conditions = "blinded|charmed|deafened|exhaustion|frightened|grappled|incapacitated|invisible|paralyzed|petrified|poisoned|prone|restrained|stunned|unconscious";
+  (c.inv || []).forEach(i => {
+    if (!i) return;
+    const ref = inventoryCatalogItem(i, edOf(c)), text = inventoryActiveRuleText(i, ref, edOf(c));
+    if (!text) return;
+    const found = [...text.matchAll(new RegExp(`\\byou have immunity to (?:(?:the (?:${conditions}) condition and )?)(${types}) damage\\b`, "gi"))];
+    found.forEach(match => out.add(match[1].toLowerCase()));
+    // The complete 2024 Ring of Elemental Command variant projection uses an owner-scoped shorthand.
+    if (/^ring of elemental command \((?:air|earth|fire|water)\)$/i.test(String(i.n || "").trim())) {
+      const projected = [...text.matchAll(new RegExp(`\\bhave immunity to (${types}) damage\\b`, "gi"))];
+      projected.forEach(match => out.add(match[1].toLowerCase()));
+    }
+  });
+  return [...out].sort();
+}
+/* Direct unconditional wearer vulnerabilities use the same guarded equipment lifecycle. */
+function itemDamageVulnerabilities(c) {
+  const out = new Set(), types = "acid|bludgeoning|cold|fire|force|lightning|necrotic|piercing|poison|psychic|radiant|slashing|thunder";
+  (c.inv || []).forEach(i => {
+    if (!i) return;
+    const ref = inventoryCatalogItem(i, edOf(c)), text = inventoryActiveRuleText(i, ref, edOf(c));
+    if (!text) return;
+    const found = [...text.matchAll(new RegExp(`\\byou (?:have vulnerability to|are vulnerable to) (${types}) damage\\b`, "gi"))];
+    found.forEach(match => out.add(match[1].toLowerCase()));
+  });
+  return [...out].sort();
+}
+function itemConditionImmunities(c) {
+  const out = new Set(), conditions = "blinded|charmed|deafened|exhaustion|frightened|grappled|incapacitated|invisible|paralyzed|petrified|poisoned|prone|restrained|stunned|unconscious";
+  (c.inv || []).forEach(i => {
+    if (!i) return;
+    const ref = inventoryCatalogItem(i, edOf(c)), text = inventoryActiveRuleText(i, ref, edOf(c));
+    if (!text) return;
+    const found = [...text.matchAll(new RegExp(`\\byou have immunity to the (${conditions}) condition\\b`, "gi"))];
+    found.forEach(match => out.add(match[1].toLowerCase()));
+  });
+  return [...out].sort();
+}
 /* ---- armor class from equipped armor and shields ---- */
 const ARMOR_MAGIC = { "dwarven plate": 2, "dragon scale mail": 1, "elven chain": 1 };
 // the standard armor (or shield) an inventory item is: its Items-tab entry, else armor named in its name, notes or magic type

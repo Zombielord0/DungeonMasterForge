@@ -14,3 +14,4 @@ __pycache__/
 .superpowers/
 public/monster-content-audit.json
 public/spell-content-audit.json
+public/item-content-audit.json

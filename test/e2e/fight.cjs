@@ -61,6 +61,23 @@ const W = "#fightWin";
     await p.click(`${W} [data-fsel="${foe(1)}"]`);
     check("selecting a Goblin still opens its enemy stat block", await p.locator("#fightDetails .statblock .sb-name").innerText() === "Goblin");
     await p.click(`${W} [data-fsel="pc:pt1"]`);
+    const itemSaveContext = await p.evaluate(i => {
+      const c=curCamp(),e=findEnc(c,i.eid),w=fightWho(c,e,"pc:pt1"),pc=w.pc;pc.inv||=[];
+      const item={id:"test-spell-mantle",n:"Homebrew Spell Mantle",qty:1,eq:true,
+        itemRules:{kind:"custom",n:"Homebrew Spell Mantle",d:"You have advantage on saving throws against spells."}};
+      pc.inv.push(item);
+      const spellCond=fightAddCond(c,e,w,{k:"charmed",ends:"saveEnd",save:{ab:"wis",dc:12},src:{spell:"Hold Person"}});
+      const spellSpec=fightSaveSpec(c,e,{type:"save",who:w.key,condId:spellCond.id});
+      let die=0;const spellRoll=fightSavePreview(spellSpec,"normal",()=>[4,17][die++]);
+      const otherCond=fightAddCond(c,e,w,{k:"frightened",ends:"saveEnd",save:{ab:"wis",dc:12}});
+      const otherSpec=fightSaveSpec(c,e,{type:"save",who:w.key,condId:otherCond.id});
+      const result={spellAdv:spellSpec.state.adv.some(x=>x.includes("Homebrew Spell Mantle")),spellRoll:spellRoll.text,
+        unrelatedSave:!otherSpec.state.adv.some(x=>x.includes("Homebrew Spell Mantle"))};
+      fightRemoveCond(c,e,w,spellCond.id);fightRemoveCond(c,e,w,otherCond.id);pc.inv=pc.inv.filter(x=>x.id!==item.id);
+      return result;
+    },ids);
+    check("equipped item advantage follows a spell-sourced condition save and does not affect other saves",
+      itemSaveContext.spellAdv && /4 \/ 17 \(adv\)/.test(itemSaveContext.spellRoll) && itemSaveContext.unrelatedSave,JSON.stringify(itemSaveContext));
     const beforeSheet = await enc();
     await p.fill("#fcDC", "17");
     await p.click("#fightDetails [data-fsheet]");

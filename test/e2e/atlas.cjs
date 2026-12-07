@@ -119,6 +119,19 @@ const server = http.createServer((req, res) => {
   const pinAt = id => p.evaluate(async id => { const cv = $("#atlasCv"), m = atlasOf(W.atlasId), q = m.pins[id]; let r = cv.getBoundingClientRect(); window.scrollBy(0, r.top + q.y * r.height - innerHeight / 2);
     const frame = () => new Promise(res => requestAnimationFrame(res)); let last = "", same = 0; for (let k = 0; k < 90 && same < 6; k++) { await frame(); const b = cv.getBoundingClientRect(), key = b.top.toFixed(1) + "," + b.left.toFixed(1); same = key === last ? same + 1 : 0; last = key; }
     r = cv.getBoundingClientRect(); return { x: r.left + q.x * r.width, y: r.top + q.y * r.height }; }, id);
+  const clickPinMenu = async id => {
+    let lastError;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const point = await pinAt(id);
+      await p.mouse.click(point.x, point.y);
+      try {
+        await p.waitForFunction(id => !$("#atlasMenu").hidden && ATLAS_VIEW.menu === id &&
+          !!$("#atlasMenu [data-atp='reveal']")?.getClientRects().length, id, { timeout: 5000 });
+        return;
+      } catch (error) { lastError = error; }
+    }
+    throw new Error(`Could not open the reveal menu for pin ${id}: ${lastError?.message || "no menu"}`);
+  };
   await p.evaluate(ids => { const r = wp(ids.r); delete r.atlas; worldSave(); W.sel = ids.r; W.mode = "place"; location.hash = "world"; renderWorld(); }, ids);
   await p.waitForSelector('#worldMain [data-at="make"]');
   check("atlas view: a region's page offers Make a map", await p.locator('#worldMain [data-at="make"]').count() === 1);
@@ -249,11 +262,12 @@ const server = http.createServer((req, res) => {
   check("tv: the button now says Off TV", /Off TV/.test(await p.textContent('[data-at="tv"]')));
   let n = await tv.evaluate(() => window.tvFrames || 0);
   await p.evaluate(() => { $("#atlasCv").scrollIntoView({ block: "center" }); });
-  const vp = await pinAt(ids.velmor); await p.mouse.click(vp.x, vp.y); await p.waitForSelector('#atlasMenu:not([hidden]) [data-atp="reveal"]');
+  await clickPinMenu(ids.velmor);
   const chosen = await p.evaluate(() => wp(ATLAS_VIEW.menu)?.name);
   await p.click('#atlasMenu [data-atp="reveal"]');
   const sent = await waitFrame(n), revealed = await p.waitForFunction(() => atlasTvLabels().includes("Velmor"), null, { timeout: 8000 }).then(() => true, () => false);
-  check("tv: revealing a place re-sends the picture with its name", sent && revealed, JSON.stringify({ chosen, sent, labels: await p.evaluate(() => atlasTvLabels()) }));
+  check("tv: revealing a place re-sends the picture with its name", chosen === "Velmor" && sent && revealed,
+    JSON.stringify({ chosen, sent, labels: await p.evaluate(() => atlasTvLabels()) }));
   const nPing = await tv.evaluate(() => window.__msgs.filter(m => m.t === "ping").length);
   /* a spot on the map that's on screen and not under anything (bars, the pin menu), away from the pins */
   const box = await p.evaluate(() => { const cv = $("#atlasCv"); cv.scrollIntoView({ block: "center" }); const r = cv.getBoundingClientRect();
