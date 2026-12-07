@@ -5747,7 +5747,7 @@ const { chromium } = require("playwright");
       const dialog=page.locator("#characterReference[open]");
       assert.equal(await dialog.getByRole("tab",{name:"Overview",exact:true}).getAttribute("aria-selected"),"true");
       assert.match(await dialog.getByRole("tabpanel").textContent(),words);
-      assert.equal(await dialog.getByRole("tabpanel").getByRole("link").textContent(),"2014 Basic Rules: "+name);
+      assert.match(await dialog.getByRole("tabpanel").getByRole("link").textContent(),new RegExp("^2014 Basic Rules: "+name+" \\(printed in Player’s Handbook \\(2014\\), p\\. \\d+\\)$"));
       await dialog.getByRole("tab",{name:"Progression",exact:true}).click();
       assert.equal(await dialog.locator(".progression-table tbody tr").count(),20);
       await dialog.getByRole("button",{name:"Close",exact:true}).click();
@@ -5944,7 +5944,7 @@ const { chromium } = require("playwright");
       await lineage.getByRole("tab",{name:"Overview",exact:true}).click();
       const parent=lineage.getByRole("tabpanel");
       assert.doesNotMatch(await parent.textContent(),words);
-      assert.equal(await parent.getByRole("link").textContent(),"2014 Basic Rules: "+species);
+      assert.match(await parent.getByRole("link").textContent(),new RegExp("^2014 Basic Rules: "+species+" \\(printed in Player’s Handbook \\(2014\\), p\\. \\d+\\)$"));
       await lineage.getByRole("button",{name:"Close",exact:true}).click();
     }
     for (const [name, num, words, rule] of [

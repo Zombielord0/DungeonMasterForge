@@ -69,6 +69,7 @@ Live site: https://dungeonmasterforge.netlify.app (Netlify; production branch `m
 | `src/app.css` | All the styling. |
 | `src/app/NN-*.js` | The app's code, in numbered files (table below). Vanilla JS with global functions. |
 | `data/spells.json`, `monsters.json`, `items.json` | The built-in rules data (SRD 5.1 and 5.2). |
+| `data/extra-pages.json` | Page numbers for extra-book entries whose source has none (Tome of Heroes, Tal'Dorei), joined at build time by `tools/extra-pages.mjs`. |
 | `data/extra-*.json` | The open-licensed extra books (Kobold Press, Spells That Don't Suck): monsters, spells, magic items and their credits. See `docs/features/extra-books.md`. |
 | `tools/build.mjs` | Builds the page into `public/` (see "How the page is built"). |
 | `src/portal.js` | Sign-in, campaigns, shared characters, the Party tab, chat (DM ↔ player and the players' party chat), homebrew sync. esbuild bundles it into `public/portal.js`. |

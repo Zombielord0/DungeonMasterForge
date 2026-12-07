@@ -61,18 +61,26 @@ function backgroundOverview(ed, name, ref, givesRows) {
   const intro = look ? look[0] : backgroundOwnDescription(backgroundDescription(ed, name));
   const gives = backgroundGivesText(givesRows);
   if (!intro && !gives) return null;
-  const page = ref?.page;
+  const page = backgroundPage(ed, name, ref);
   const book = src ? dmBook(src)?.name || src : "Homebrew";
   return { intro: intro || gives, detailTitle: "What it gives you", detail: gives || "See the Rules tab.",
     quoted: !!look, source: (src && dmBook(src)?.url) || "/credits.html",
     sourceLabel: book + (page ? ", p. " + page : src ? " (page not yet recorded)" : "") + ": " + name };
 }
 
+/* A background's page: its book reference's, or its extra-book record's (data/extra-options.json) when that record is
+   the same book's. */
+function backgroundPage(ed, name, ref) {
+  if (ref?.page) return ref.page;
+  const record = HB_BG[name];
+  return record?.book && record.src === (ref?.src || backgroundBookSrc(ed, name)) ? record.page || null : null;
+}
+
 /* The Rules tab's source line for a playable background. */
 function backgroundSourceLineHTML(ed, name, ref) {
   const src = backgroundBookSrc(ed, name);
   if (!src) return HB_BG[name] ? "Homebrew" : "";
-  const book = dmBook(src)?.name || src, page = ref?.page;
+  const book = dmBook(src)?.name || src, page = backgroundPage(ed, name, ref);
   const srd = !HB_BG[name];
   return `Source: <i>${esc(book)}</i>${page ? `, p. ${esc(page)}` : " (page not yet recorded)"}`
     + (srd ? `. Rules text from the free System Reference Document ${ed === "2024" ? "5.2.1" : "5.1"}.` : ".");

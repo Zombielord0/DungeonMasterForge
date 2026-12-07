@@ -8,7 +8,7 @@ const path = require("node:path");
 const { chromium } = require("playwright");
 
 /* Books whose page numbers aren't recorded yet; their rows must say so. */
-const NO_PAGE_BOOKS = ["Tome of Heroes", "Tal'dorei Campaign Setting", "Open5e Originals", "Lorwyn: First Light"];
+const NO_PAGE_BOOKS = ["Open5e Originals", "Lorwyn: First Light"];
 
 (async () => {
   const root = path.join(__dirname, "../../public");

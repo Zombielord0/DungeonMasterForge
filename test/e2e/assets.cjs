@@ -322,12 +322,14 @@ const server = http.createServer((req, res) => {
   await results.getByRole("button", { name: /Abi-Dalzim/ }).first().click();
   check("punctuation-insensitive search opens the source-specific spell summary or reference", await p.locator("#characterReference").getByText(/A short summary|Reference only/).first().isVisible());
   await p.locator("#characterReference").getByRole("button", { name: "Close" }).click();
-  /* reference summaries (2026-11-26): a feat with no details shows its short summary from data/reference-summaries.json */
+  /* a feat book reference shows the book's full rules (2026-12-07), which replace its short summary from 2026-11-26 */
   await query.fill("squat nimbleness");
   await results.getByRole("button", { name: /Squat Nimbleness.*Book reference/ }).first().click();
   const featRef = p.locator("#characterReference");
-  check("a book reference feat shows its summary", await featRef.getByText(/A short summary/).isVisible()
-    && /Needs: dwarf or a Small species/.test(await featRef.innerText()) && /p\. 75/.test(await featRef.innerText()));
+  await featRef.getByRole("tab", { name: "Rules" }).click();
+  check("a book reference feat shows the book's full rules", await featRef.getByText(/the book's full rules/).isVisible()
+    && /uncommonly nimble/.test(await featRef.innerText()) && !/Needs: dwarf or a Small species/.test(await featRef.innerText())
+    && /p\. 75/.test(await featRef.innerText()));
   await featRef.getByRole("button", { name: "Close" }).click();
   /* an "Other rules" entry that two books share takes the summary keyed to its own book */
   await query.fill("enhanced defense");
