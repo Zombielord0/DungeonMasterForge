@@ -134,7 +134,8 @@ const { chromium } = require("playwright");
           await row.open(button);
           for (let i = 0; i < 5; i++) await new Promise(r => setTimeout(r, 0));
           const dialog = [...document.querySelectorAll("dialog[open]")].pop(), slot = dialog.querySelector(`[data-${type.toLowerCase()}-book]`);
-          out.push({ ed, type, name: row.name, group: row.group, source: row.source, shown: !!slot && !slot.hidden, text: (slot?.textContent || "").replace(/\s+/g, " ") });
+          out.push({ ed, type, name: row.name, group: row.group, source: row.source, shown: !!slot && !slot.hidden, text: (slot?.textContent || "").replace(/\s+/g, " "),
+            empty: [...(slot?.querySelectorAll(".ref-row") || [])].filter(p => /·\s*$/.test(p.textContent)).map(p => p.textContent) });
           dialog.close();
           button.remove();
         }
@@ -146,6 +147,7 @@ const { chromium } = require("playwright");
     assert.deepEqual(withBook.filter(r => !reused(r) && (!r.shown || !/^The book's full text ?From .+, p\. \d+\./.test(r.text))).map(r => `${r.ed} ${r.type} ${r.name} (${r.source}, ${r.group})`), [],
       "every playable class and subclass from a printed book shows the book's full text");
     assert.deepEqual(withBook.filter(reused).filter(r => r.shown).map(r => r.name), []);
+    assert.deepEqual(withBook.filter(r => r.empty.length).map(r => `${r.name}: ${r.empty}`), [], "no feature heading without its text");
     const shown = (ed, name, source) => withBook.find(r => r.ed === ed && r.name === name && r.source.startsWith(source)).text;
     assert.match(shown("2014", "Samurai", "Xanathar"), /Samurai \(3rd level\) · The Samurai is a fighter.+Fighting Spirit\. Starting at 3rd level/);
     assert.match(shown("2014", "Path of the Battlerager", "Sword"), /From Sword Coast Adventurer’s Guide, p\. 121\..+Battlerager Armor\. When you choose this path at 3rd level/);

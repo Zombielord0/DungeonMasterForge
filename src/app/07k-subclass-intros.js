@@ -417,7 +417,8 @@ const subclassBookRef = (src, cls, name) => bookFullText("subclass", src, cls, n
 
 /* "The book's full text" and its feature rows (a reference's level list and hit die repeat the progression table). */
 function subclassBookTextHTML(ref, kind = "subclass") {
-  const rows = ref.details.filter(([label]) => !["Parent class", "Hit die"].includes(label) && !/^Level \d+$/.test(label));
+  /* a section heading the book prints with no text of its own (its features follow as their own rows) is left out */
+  const rows = ref.details.filter(([label, value]) => !["Parent class", "Hit die"].includes(label) && !/^Level \d+$/.test(label) && String(value).trim());
   return `<h3>The book's full text</h3><p class="hint">From ${esc(dmBook(ref.src)?.name || ref.src)}${bookPageHTML(ref.src, ref.page, kind)}.</p>`
     + rows.map(([label, value]) => `<p class="ref-row"><b>${esc(label)}</b> · ${esc(value)}</p>`).join("");
 }
