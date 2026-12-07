@@ -170,3 +170,23 @@ All 48 revised built-in subclasses have separate reading panes: 12 in the public
 ## Original Tasha’s Fighter, Monk, Paladin, Ranger, and Rogue subclasses
 
 Ten exact 2014-rule printings from [Tasha’s Cauldron of Everything](https://www.dndbeyond.com/sources/dnd/tcoe), pp. 42–65, have original Overviews alongside the existing level 1–20 Progression: Psi Warrior, Rune Knight, Way of Mercy, Way of the Astral Self, Oath of Glory, Oath of the Watchers, Fey Wanderer, Swarmkeeper, Phantom and Soulknife. These use the exact source and printing IDs from the earlier licensed rules-text review. Same-name 2024, Theros and other printings do not inherit the Tasha’s text. The update does not change availability, class choices, rule execution or spell grants.
+
+## Every species row (2026-12-07)
+
+Under the owner's book rule (`CLAUDE.md`, "Book content"), all **257** Species rows in the Compendium, across both editions and including playable species, lineages and book references, now open with an Overview tab. `npm run test:species-overviews` checks every row.
+
+- **Overview tab:** what the people are like, what the option does for a character, and how they look, in our own words. Rules and numbers stay on the other tab. 88 entries were added in `src/app/07c2-species-looks.js`:
+  - the Dungeon Master's Guide (2014) monster options on p. 282 and 286;
+  - Eberron's dragonmarks, shifters, Bugbear, Changeling, Goblin, Hobgoblin, Kalashtar and Orc;
+  - the Tome of Foes elves, duergar, deep gnomes, gith and nine tiefling bloodlines;
+  - the Sword Coast duergar, svirfneblin, ghostwise halflings, half-elf variants and tiefling variants;
+  - Theros, Ravenloft (2014), Fizban's dragonborn, Custom Lineage, Owlin, and the Elemental Evil aarakocra and genasi.
+
+  The 19 Player's Handbook (2014) references, and the Mark of Shadow and Mark of Warding references, reuse the existing legacy Overviews with their own book and page. Standard Half-Orc had no Overview because it was missing from the legacy lineage list; that is fixed.
+- **Book and page:** every playable species and lineage's Progression tab shows "Source: book, p. N" (`src/app/07c1-species-sources.js`), and the line changes with the chosen lineage. The SRD core species cite their Player's Handbook page and say the rules text comes from the free SRD. Overviews that cite the web Basic Rules also name the printed page.
+- **Full rules:** the 86 species book references that only listed trait names ("Named features") now carry each trait's full text from the book (`full: true` in `data/book-references.json`). Their source line says "Full rules text".
+- **Page convention:** the page is where the rules (traits) are printed. The Elemental Evil Player's Companion was checked against Wizards of the Coast's free PDF.
+- **Gaps:**
+  - The six Lorwyn: First Light species have no recorded page. They show "page not yet recorded", and the check lists them by name.
+  - Nine existing references are a page or two from the book's own data: Elemental Evil Aarakocra (p. 3 here, rules on p. 5), Volo's Goliath, Kenku, Lizardfolk, Tabaxi and Triton, and Ravenloft's Dhampir, Hexblood and Reborn. These were left as they were until someone can check the printed books.
+

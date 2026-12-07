@@ -1302,7 +1302,8 @@ function coreSpeciesBookOverview(ed, name, selected, species) {
     Gnome: lineages.Gnome,
     Halfling: ["Lightfoot Halfling", "Stout Halfling"],
     Human: ["Standard Human", "Variant Human"],
-    "Half-Elf": ["Standard Half-Elf"]
+    "Half-Elf": ["Standard Half-Elf"],
+    "Half-Orc": ["Standard Half-Orc"]
   };
   const variants = revised ? lineages : legacyLineages;
   if (variant && (!variants[name]?.includes(variant) || species.subs?.[variant]?.src || species.subs?.[variant]?.hb)) return null;

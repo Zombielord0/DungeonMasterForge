@@ -54,7 +54,9 @@ function compendiumBookDetail(entry) {
     const spell = SP.data[ed].find(s => s.src === entry.src && s.n === entry.name && !s.pend && (!s.ref || s.referenceSummary || s.srdSpell));
     if (spell) return `${spell.ref && !spell.srdSpell ? '<p class="hint">A short summary. See the sourcebook for the full rules.</p>' : ""}${spDetail(spell, { edition: ed, actions: false })}`;
   }
-  const hint = entry.sum ? "A short summary. See the sourcebook for the full rules." : "Reference only. See the sourcebook for the full rules.";
+  /* entry.full: the book's own rules text for every trait (species, 2026-12-07) */
+  const hint = entry.full ? "The book's full rules for this entry. Read only: it isn't a choice in the character builder."
+    : entry.sum ? "A short summary. See the sourcebook for the full rules." : "Reference only. See the sourcebook for the full rules.";
   return `${bookLine(entry)}<p class="hint">${hint}</p>${summary}${details}${dynamicMonsterReferenceHTML(entry)}`;
 }
 const compendiumText = value => value.normalize("NFKD").toLowerCase()
@@ -207,7 +209,7 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
       const label = entry.label || lineage;
       add("Species", label, entry.src, species.hb,
         b => openProgression(ed, "species", key, lineage, b, {
-          campaign: true, overviewFirst: !!playableSpeciesBookOverview(ed, key, lineage, species)
+          campaign: true, overviewFirst: !!(playableSpeciesBookOverview(ed, key, lineage, species) ?? playableSpeciesLook(ed, key, lineage))
         }), name);
     }
   }
@@ -227,7 +229,7 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
         if (label !== entry.name && playable.has(JSON.stringify(["Species", label.toLowerCase(), entry.src]))) continue;
       }
       add(entry.kind, entry.name, entry.src, false,
-        button => reference(entry.name, compendiumBookDetail(entry), button, revisedGlossaryBookOverview(ed, entry) ?? supplementalSpeciesBookOverview(ed, entry)), entry.srdGlossary ? "Rules glossary" : "Book reference");
+        button => reference(entry.name, compendiumBookDetail(entry), button, revisedGlossaryBookOverview(ed, entry) ?? supplementalSpeciesBookOverview(ed, entry) ?? speciesReferenceLook(ed, entry)), entry.srdGlossary ? "Rules glossary" : "Book reference");
     }
   }
   matches.sort((a, b) => b.rank - a.rank || a.name.localeCompare(b.name));
