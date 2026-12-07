@@ -321,6 +321,18 @@ const SUBCLASS_INTROS = {
 };
 
 
+/* The first paragraph of a description, cut at a sentence near 600 characters, so the Overview doesn't repeat a long
+   text the Progression tab shows in full. */
+function shortIntro(text) {
+  const para = String(text).split(/\n\s*\n/)[0].replace(/\s+/g, " ").trim();
+  let out = "";
+  for (const sentence of para.match(/[^.!?]+[.!?]+["”’)]?(\s|$)|[^.!?]+$/g) || []) {
+    if (out && (out + sentence).length > 600) break;
+    out += sentence;
+  }
+  return out.trim();
+}
+
 /* "Level 3: Bonus Proficiency, Fighting Spirit. Level 7: Elegant Courtier." from the progression's subclass rows. */
 function subclassGivesText(rows) {
   return rows.map((features, i) => features.length ? `Level ${i + 1}: ${features.map(([f]) => f).join(", ")}.` : "").filter(Boolean).join(" ");
@@ -331,7 +343,7 @@ function subclassBookOverview(ed, cls, sub, tuple, exact) {
   const at = subclassSourcePage(ed, cls, sub, tuple, exact);
   const src = at?.[0] || "";
   const bookIntro = src ? SUBCLASS_INTROS[src + "|" + cls + "|" + sub] || "" : "";
-  const intro = bookIntro || exact?.desc || tuple?.[1] || "";
+  const intro = bookIntro || shortIntro(exact?.desc || tuple?.[1] || "");
   const gives = subclassGivesText(progressionRows(ed, "subclass", cls, sub, exact?.id));
   if (!intro || !gives) return null;
   const place = src && !at[1] ? bookPlace(src, "subclass", cls) : null;
@@ -367,5 +379,8 @@ function classReferenceOverview(ed, entry) {
    book and page, like species (withSpeciesPage). */
 function withClassPage(overview, at) {
   if (!overview || !at?.[1] || /\bpp?\. ?\d/.test(overview.sourceLabel || "")) return overview;
-  return { ...overview, sourceLabel: `${overview.sourceLabel} (printed in ${dmBook(at[0])?.name || at[0]}, p. ${at[1]})` };
+  const book = dmBook(at[0])?.name || at[0], plain = t => t.replace(/[’']/g, "'").replace(/\s*\((?:2014|2024)\)/, "");
+  /* "2024 Player’s Handbook: Path of the Wild Heart" names its book already: just its page */
+  return { ...overview, sourceLabel: plain(overview.sourceLabel).includes(plain(book))
+    ? `${overview.sourceLabel} (p. ${at[1]})` : `${overview.sourceLabel} (printed in ${book}, p. ${at[1]})` };
 }

@@ -5509,7 +5509,8 @@ const { chromium } = require("playwright");
       assert.ok(found, `legacy core Compendium row: ${cls} / ${name}`);
       const dialog = page.locator("#characterReference[open]");
       assert.match(await dialog.getByRole("tabpanel").textContent(), overviewPattern);
-      assert.equal(await dialog.getByRole("tabpanel").getByRole("link").textContent(), `2014 ${cls}: ${name}`);
+      /* since 2026-12-07 the summary also names the printed page */
+      assert.match(await dialog.getByRole("tabpanel").getByRole("link").textContent(), new RegExp(`^2014 ${cls}: ${name} \\(printed in Player’s Handbook \\(2014\\), p\\. \\d+\\)$`));
       await dialog.getByRole("tab", {name:"Progression",exact:true}).click();
       assert.equal(await dialog.locator(".progression-table tbody tr").count(), 20);
       assert.match(await dialog.getByRole("tabpanel").textContent(), feature);
@@ -5654,7 +5655,9 @@ const { chromium } = require("playwright");
     for (const row of allRevisedSubclasses) {
       assert.deepEqual(row.tabs,["Overview","Progression"], row.name);
       assert.ok(row.enough && row.rows===20 && row.progress, row.name);
-      if (!row.srd) assert.deepEqual([row.label,row.href],["2024 Player’s Handbook: "+row.name,"https://www.dndbeyond.com/sources/dnd/phb-2024"]);
+      /* since 2026-12-07 the label also gives the page */
+      if (!row.srd) assert.deepEqual([row.label.replace(/ \(p\. \d+\)$/,""),row.href],["2024 Player’s Handbook: "+row.name,"https://www.dndbeyond.com/sources/dnd/phb-2024"]);
+      if (!row.srd) assert.match(row.label,/ \(p\. \d+\)$/);
     }
     assert.deepEqual(await page.evaluate(()=>[
       revisedPHBSubclassOverview("2014","Fighter","Battle Master",["Battle Master"]),
@@ -5721,7 +5724,7 @@ const { chromium } = require("playwright");
         const dialog=page.locator("#characterReference[open]");
         assert.equal(await dialog.getByRole("tab",{name:"Overview",exact:true}).getAttribute("aria-selected"),"true");
         assert.match(await dialog.getByRole("tabpanel").textContent(),phrasing);
-        assert.equal(await dialog.getByRole("tabpanel").getByRole("link").textContent(),ed+" Basic Rules: "+name);
+        assert.match(await dialog.getByRole("tabpanel").getByRole("link").textContent(),new RegExp("^"+ed+" Basic Rules: "+name+" \\(printed in Player.s Handbook \\("+ed+"\\), p\\. \\d+\\)$"));
         await dialog.getByRole("tab",{name:"Progression",exact:true}).click();
         assert.equal(await dialog.locator(".progression-table tbody tr").count(),20);
         await dialog.getByRole("button",{name:"Close",exact:true}).click();
@@ -6264,7 +6267,7 @@ const { chromium } = require("playwright");
       },name);
       const hero=page.locator("#characterReference[open]");
       assert.match(await hero.getByRole("tabpanel").textContent(),words);
-      assert.equal(await hero.getByRole("tabpanel").getByRole("link").textContent(),"D&D: World of Warcraft Gameplay Expansion: "+name);
+      assert.match(await hero.getByRole("tabpanel").getByRole("link").textContent(),new RegExp("^D&D: World of Warcraft Gameplay Expansion: "+name+" \\(p\\. \\d+\\)$"));
       await hero.getByRole("tab",{name:"Progression",exact:true}).click();
       assert.equal(await hero.locator(".progression-table tbody tr").count(),20);
       await hero.getByRole("button",{name:"Close",exact:true}).click();

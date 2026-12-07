@@ -352,6 +352,9 @@ const server = http.createServer((req, res) => {
   await featRef.getByRole("button", { name: "Close" }).click();
   await query.fill("way of shadow");
   await results.getByRole("button", { name: /Way of Shadow.*Book reference/ }).first().click();
+  /* since 2026-12-07 a subclass reference opens on its Overview (the book's opening); its summary is on the Rules tab */
+  check("a book subclass opens on its Overview", /Level 3: Way of Shadow/.test(await featRef.innerText()));
+  await featRef.getByRole("tab", { name: "Rules", exact: true }).click();
   check("a book subclass shows its summary", /teleport between shadows/.test(await featRef.innerText()));
   await featRef.getByRole("button", { name: "Close" }).click();
   await query.fill("silvered weapon");

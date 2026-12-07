@@ -1104,7 +1104,7 @@ function openProgression(ed, kind, name, option, trigger, { setLineage, requireL
       Object.hasOwn(SRD_REVISED_SUBCLASS_SOURCES, option) && !!subclass && !subclass[2]
       && ["", "phb-2024"].includes(exactSubclass?.src || subclass[3] || "")
       && (!printing || !!exactSubclass))
-      ?? subclassBookOverview(ed, name, option, subclass, exactSubclass), subclassSourcePage(ed, name, option, subclass, exactSubclass)) : null;
+      ?? (!printing || exactSubclass ? subclassBookOverview(ed, name, option, subclass, exactSubclass) : null), subclassSourcePage(ed, name, option, subclass, exactSubclass)) : null;
   const adaptedRules = lorwynAdaptedRules(ed, species);
   const rulesHTML = `
     <p class="hint">${esc(ed)} rules · Levels 1–20${kind === "species" ? " by character level" : " by class level"}</p>
