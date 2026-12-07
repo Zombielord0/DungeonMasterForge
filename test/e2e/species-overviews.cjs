@@ -78,6 +78,8 @@ const NO_PAGE_YET = new Set(["Boggart", "Faerie", "Flamekin", "Kithkin", "Lorwyn
       "no book reference lists trait names without their rules");
     assert.deepEqual(references.filter(r => !/Source: .+, p\. ?\d+/.test(r.rules)).map(label), [],
       "every book reference shows its book and page");
+    assert.deepEqual(references.filter(r => r.rules.length < 250).map(label), [],
+      "every book reference has its rules text, not just a source line");
 
     const find = (ed, name, source) => rows.find(r => r.ed === ed && r.name === name && r.source.startsWith(source));
     // Full book text, not a summary: Hill Dwarf's toughness and Variant Human's feat.
