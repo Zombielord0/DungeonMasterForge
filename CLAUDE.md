@@ -193,6 +193,8 @@ Playwright and Chromium are pre-installed in cloud sessions. To test offline mod
 | `docs/features/bulk-import.md` | Bulk import: file formats, the templates, what each kind becomes. |
 | `docs/features/accounts.md` | The DM setup screen, renaming a campaign, and **the DM's data saved to their account** (`Cloud`, `/api/me/docs`). |
 | `docs/features/gestalt.md` | **Gestalt characters**: making one, the sheet, campaign rules, encounters, files, and the code (`src/character-progression.mjs`, `07d1`–`07dd`, `16a`). The full rules decisions and task checklist are in `docs/gestalt/`. |
+| `docs/features/dm-settings.md` | **DM Settings**: the live campaign rules (edition lock, sourcebooks, approved legacy species, Gestalt rules), the phone jump buttons, and **defaults for new campaigns** (`dmforge.campaignDefaults.v1` in the browser, the `campaign-defaults` account doc when signed in; in backups). |
+| `docs/features/manual-adventure.md` | **Write from scratch** adventures on the Adventure tab, and how saving one fills a Tracker campaign. |
 
 **Most important rules from those notes:**
 - Level changes go through `pcLevelTo(c, lv)`, which regenerates the character. It passes `pcKeep(c)` so a rebuild never re-rolls scores or skills; don't remove it. **A new derived character field must go in the `pcLevelTo` copy list.**
@@ -212,6 +214,7 @@ Playwright and Chromium are pre-installed in cloud sessions. To test offline mod
   - `dmforge.fog.v1`: map fog, found secret doors and tokens for the 40 most recent maps.
   - `dmforge.mapdraft.v1`: the drawn map being edited (the map editor), so a refresh doesn't lose it.
   - `dmforge.lastBackup`, `dmforge.newsSeen`, `dmforge.side.v1` (side menu folded; a UI choice, not in backups), `dmforge.hbSeen.<campaign>` and `dmforge.pulse.<campaign>` (homebrew alerts seen, and the last change-counter answer shared by tabs; not in backups), `dmforge.sheetLayout.v1` (the order of the sheet's boxes; a display choice, not in backups).
+  - `dmforge.campaignDefaults.v1`: the DM's defaults for new campaigns (edition, Standard or Gestalt, variant), when not signed in; in backups. Signed in, they're the account's `campaign-defaults` doc.
   - **Imported map pictures and NPC pictures** are in IndexedDB (database `dmforge-maps`), not localStorage.
   - The 💾 Backup file (v2) covers the keys in `BACKUP_KEYS` and the pictures (`images`: key → data URL, from `MAPIMG.all()`). Restoring a v2 backup replaces the pictures; a v1 backup leaves them alone.
 - **Campaign fields added on 2026-11-15** (saved with the campaign, signed in or not):

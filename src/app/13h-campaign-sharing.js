@@ -65,11 +65,11 @@ function renderDMSettings() {
     </div>
     <p class="hint" role="status" data-defaults-status></p>
   </form>`;
-  const jumps = c ? `<nav class="dm-settings-jumps" aria-label="Jump to DM settings">
+  const jumps = c ? `<div class="dm-settings-jumps" role="group" aria-label="Jump to DM settings">
     <button class="btn sm" type="button" data-dm-settings-jump="campaignSources">Campaign rules</button>
     <button class="btn sm" type="button" data-dm-settings-jump="campaignGestalt">Gestalt rules</button>
     <button class="btn sm" type="button" data-dm-settings-jump="campaignCreationDefaults">New campaign defaults</button>
-  </nav>` : "";
+  </div>` : "";
   root.innerHTML = jumps + defaults + (c ? `<p><strong>${esc(c.name)}</strong> · ${window.Portal?.cloud ? "Shared campaign" : "On this device"}</p>${campaignSourcesHTML(c, true)}${campaignGestaltHTML(c)}`
     : '<div class="card"><p>No active campaign to configure. Open or create a campaign first.</p><a href="#tracker">Campaign Tracker</a></div>');
   refreshDMSettingsForm($("#dmSettingsMain #campaignSources"));

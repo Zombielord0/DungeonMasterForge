@@ -38,8 +38,10 @@ const url = `http://localhost:${port}/`;
     await dm.evaluate(() => { location.hash = "party"; });
     const code = (await dm.locator(".join-code").textContent()).trim();
     await dm.evaluate(() => { location.hash = "dm-settings"; });
-    const jumps = dm.getByRole("navigation", { name: "Jump to DM settings" });
+    const jumps = dm.getByRole("group", { name: "Jump to DM settings" });
     await jumps.waitFor();
+    // CLAUDE.md: no <nav> for new bars; the app's bare nav{} rule would push it right.
+    assert.equal(await jumps.evaluate(el => el.tagName + "|" + getComputedStyle(el).marginLeft), "DIV|0px");
     for (const btn of await jumps.getByRole("button").all()) assert((await btn.boundingBox()).height >= 44);
     const jump = async (name, heading) => {
       await jumps.getByRole("button", { name, exact: true }).tap();

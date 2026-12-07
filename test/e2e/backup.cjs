@@ -15,7 +15,7 @@ const server = http.createServer((req, res) => {
 });
 
 // the saved items a backup must carry (filled in from real app data below)
-const KEYS = ["dmforge.pcs.v1", "dmforge.campaigns.v1", "dmforge.favspells", "dmforge.fog.v1"];
+const KEYS = ["dmforge.pcs.v1", "dmforge.campaigns.v1", "dmforge.favspells", "dmforge.fog.v1", "dmforge.campaignDefaults.v1"];
 let SAMPLE = {};
 
 (async () => {
@@ -32,6 +32,7 @@ let SAMPLE = {};
   await p.evaluate(() => {
     for (const i of [1, 2]) { currentPC = pcEnsure(generateCharacter({ seed: "BK" + i, name: "Hero " + i, ed: "2024" })); keepPC(); }
     localStorage.setItem("dmforge.favspells", JSON.stringify(["Shield"]));
+    localStorage.setItem("dmforge.campaignDefaults.v1", JSON.stringify({ edition: "2024", mode: "standard", variant: "" }));
     localStorage.setItem("dmforge.fog.v1", JSON.stringify({ "gen|X|crypt|medium|10": { f: "01,", s: [], t: 1 } }));
   });
   // two pictures: an imported map and an NPC portrait (kept in IndexedDB, not localStorage)

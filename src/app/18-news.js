@@ -2,6 +2,13 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-07-magic-item-charges", date:"2026-12-07", title:"More magic items track their own charges and defenses", go:"roster", items:[
+    "Wands, staffs, rings and other charged items such as the Wand of Wonder, Cube of Force, Ring of Shooting Stars, Gem of Brightness and Luck Blade now keep count of their charges on your sheet and recharge as their rules say.",
+    "Items that give resistance, immunity, vulnerability or a bonus to saving throws, such as Boots of the Winterlands or Armor of Invulnerability, now count on your sheet while you wear them (and are attuned, if they need it). Taking them off removes the effect.",
+    "Effects that depend on a choice or a situation are still left for the DM to decide at the table."] },
+  { id:"2026-12-07-manual-adventures", date:"2026-12-07", title:"Write your own adventure from scratch", go:"generate", items:[
+    "On the Adventure tab, Write from scratch gives you a blank one-shot or campaign to fill in yourself, then saves it to the Campaign Tracker, where you can open and edit it later.",
+    "DMs can now set defaults for new campaigns in DM Settings: the rules edition, and Standard or Gestalt characters. New campaigns start with these choices, and you can still change them when you make one. Your existing campaigns are not changed."] },
   { id:"2026-12-07-phone-dm-settings", date:"2026-12-07", title:"Jump straight to DM Settings on phones", go:"dm-settings", items:[
     "Use the shortcut buttons to reach the current campaign’s edition and Gestalt rules or the defaults for future campaigns. The forms still save separately."] },
   { id:"2026-12-07-phone-spell-browser", date:"2026-12-07", title:"Browse spells more easily on phones", go:"spells", items:[
