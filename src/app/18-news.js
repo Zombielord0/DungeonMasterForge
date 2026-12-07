@@ -2,6 +2,11 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-07-class-full-text", date:"2026-12-07", title:"The books' full class and subclass rules", go:"compendium", items:[
+    "The 2014 Player's Handbook classes and the Player's Handbook, Xanathar's and Tasha's subclasses now show the book's full rules in the Compendium, instead of \"a short summary, see the sourcebook\".",
+    "A class's book reference has its hit points, proficiencies, starting equipment and every feature, level by level.",
+    "When you open one of those subclasses to choose it, the book's full text now appears under its Level 1–20 table too.",
+    "The 2019 Eberron Artificer and its three specialists still show a summary for now."] },
   { id:"2026-12-07-subclass-overviews", date:"2026-12-07", title:"Every subclass now opens on an Overview", go:"compendium", items:[
     "In the Compendium, every class and subclass now opens on an Overview: the book's own opening description of the subclass, and what it gives you at each level.",
     "That covers every book the Forge has: Xanathar's, Tasha's, the Sword Coast, Heroes of Faerûn, Ravenloft, World of Warcraft, Tome of Heroes, Tal'Dorei, Open5e and the rest.",

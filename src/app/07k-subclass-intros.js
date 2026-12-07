@@ -384,3 +384,24 @@ function withClassPage(overview, at) {
   return { ...overview, sourceLabel: plain(overview.sourceLabel).includes(plain(book))
     ? `${overview.sourceLabel} (p. ${at[1]})` : `${overview.sourceLabel} (printed in ${book}, p. ${at[1]})` };
 }
+
+/* The book's full text of a playable subclass (step 3, 2026-12-07): the 2014 book references carry it
+   (data/book-references.json, from each book's subclass section). They are in the reference catalogue, which loads on
+   first use, so the progression window opens at once and adds the text when it arrives (offline: not at all). */
+const SUBCLASS_FULL_BOOKS = new Set(["phb-2014", "xge", "tce"]);
+let subclassFullRefs = null;
+async function subclassBookRef(src, cls, name) {
+  if (!SUBCLASS_FULL_BOOKS.has(src) || typeof compendiumCatalog !== "function") return null;
+  if (!subclassFullRefs) {
+    const rows = await compendiumCatalog("forge-book-references-2014", "bookReferences2014");
+    if (!rows) return null;
+    subclassFullRefs = rows.filter(r => r.kind === "Subclass" && r.full);
+  }
+  return subclassFullRefs.find(r => r.src === src && r.name === name && r.details.some(([l, v]) => l === "Parent class" && v === cls)) || null;
+}
+/* "The book's full text" and its feature rows (the level list above them repeats the progression table). */
+function subclassBookTextHTML(ref) {
+  const rows = ref.details.filter(([label]) => label !== "Parent class" && !/^Level \d+$/.test(label));
+  return `<h3>The book's full text</h3><p class="hint">From ${esc(dmBook(ref.src)?.name || ref.src)}${bookPageHTML(ref.src, ref.page, "subclass")}.</p>`
+    + rows.map(([label, value]) => `<p class="ref-row"><b>${esc(label)}</b> · ${esc(value)}</p>`).join("");
+}

@@ -50,7 +50,8 @@ const { chromium } = require("playwright");
           const link = line?.querySelector("a");
           const tabs = [...dialog.querySelectorAll('[data-book-overview] [role="tab"]')].map(t => t.textContent);
           const overview = flat(dialog.querySelector('[data-book-overview] [role="tabpanel"]'));
-          out.push({ ed, type, name: row.name, group: row.group, source: row.source, line: flat(line), href: link?.getAttribute("href") || "", tabs, overview });
+          const rules = flat([...dialog.querySelectorAll('[data-book-overview] [role="tabpanel"]')][1] || dialog.querySelector(".character-reference-body"));
+          out.push({ ed, type, name: row.name, group: row.group, source: row.source, line: flat(line), href: link?.getAttribute("href") || "", tabs, overview, rules });
           dialog.close();
           button.remove();
         }
@@ -97,6 +98,48 @@ const { chromium } = require("playwright");
     assert.match(find("2014", "Subclass", "Thief", "SRD").overview, /Summary of 2014 Rogue: Thief \(printed in Player’s Handbook \(2014\), p\. 97\)\.$/);
     assert.match(rows.find(r => r.ed === "2014" && r.name === "Thief" && r.group === "Book reference").overview,
       /^You hone your skills in the larcenous arts\..+Level 9: Supreme Sneak\..+From Player’s Handbook \(2014\), p\. 97: Thief\.$/);
+
+    // Book references carry the book's full text (step 3, 2026-12-07); the 2019 Eberron Artificer isn't in the source
+    // the text came from, so its four references keep their summary.
+    const refs = rows.filter(r => r.group === "Book reference");
+    assert.ok(refs.length >= 50, "class and subclass book references: " + refs.length);
+    assert.deepEqual(refs.filter(r => !/Eberron: Rising/.test(r.source) && !/· Full rules text\./.test(r.rules)).map(label), [],
+      "every class and subclass reference has the book's full text");
+    assert.deepEqual(refs.filter(r => /See the sourcebook/.test(r.rules)).map(r => r.name).sort(), ["Alchemist", "Artificer", "Artillerist", "Battle Smith"]);
+    const thief = refs.find(r => r.ed === "2014" && r.name === "Thief");
+    assert.match(thief.rules, /Fast Hands\. Starting at 3rd level, you can use the bonus action granted by your Cunning Action/);
+    assert.match(thief.rules, /Thief's Reflexes \(17th level\) · When you reach 17th level/);
+    const rogue = refs.find(r => r.ed === "2014" && r.type === "Class" && r.name === "Rogue");
+    assert.match(rogue.rules, /Hit Points at 1st Level: 8 \+ your Constitution modifier/);
+    assert.match(rogue.rules, /Armor: Light armor Weapons: Simple weapons, Hand crossbows, Longswords, Rapiers, Shortswords/);
+    assert.match(rogue.rules, /Sneak Attack \(1st level\) · Beginning at 1st level, you know how to strike subtly/);
+    assert.match(refs.find(r => r.name === "Way of Shadow").rules, /Shadow Arts\. You can use your ki to duplicate the effects of certain spells\./);
+
+    // A playable subclass from the 2014 Player's Handbook, Xanathar's or Tasha's shows the book's full text under its
+    // progression table, once the reference catalogue has loaded (its reference row is hidden behind the playable one).
+    const withBook = await page.evaluate(async () => {
+      await subclassBookRef("xge", "Fighter", "Samurai");
+      const out = [];
+      for (const ed of ["2014", "2024"]) {
+        const { rows } = await compendiumMatches({ ed, type: "Subclass" });
+        for (const row of rows.filter(r => r.group !== "Book reference" && /^(Player’s Handbook \(2014\)|Xanathar|Tasha|SRD 5\.1)/.test(r.source))) {
+          document.querySelectorAll("dialog[open]").forEach(d => d.close());
+          const button = document.createElement("button");
+          document.body.append(button);
+          await row.open(button);
+          for (let i = 0; i < 5; i++) await new Promise(r => setTimeout(r, 0));
+          const dialog = [...document.querySelectorAll("dialog[open]")].pop(), slot = dialog.querySelector("[data-subclass-book]");
+          out.push({ ed, name: row.name, group: row.group, source: row.source, shown: !!slot && !slot.hidden, text: (slot?.textContent || "").replace(/\s+/g, " ") });
+          dialog.close();
+          button.remove();
+        }
+      }
+      return out;
+    });
+    assert.ok(withBook.length >= 100, "playable subclasses from those books: " + withBook.length);
+    assert.deepEqual(withBook.filter(r => !r.shown || !/^The book's full text ?From .+, p\. \d+\./.test(r.text)).map(r => `${r.ed} ${r.name} (${r.source}, ${r.group})`), [],
+      "every playable subclass from those books shows the book's full text");
+    assert.match(withBook.find(r => r.ed === "2014" && r.name === "Samurai").text, /Samurai \(3rd level\) · The Samurai is a fighter.+Fighting Spirit\. Starting at 3rd level/);
 
     // Comparing a subclass in a class's window names that subclass's book and page as well.
     const compared = await page.evaluate(() => {
