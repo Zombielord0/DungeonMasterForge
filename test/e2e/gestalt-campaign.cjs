@@ -120,7 +120,9 @@ const gestalt = (id, variant = "balanced") => ({
     check("10.12 the server logs what changed", (sh?.gestaltLog || []).some(x => /Standard and Gestalt/.test(x.text)) && (sh?.gestaltLog || []).some(x => /approval/.test(x.text)), JSON.stringify(sh?.gestaltLog));
     check("10.2 a player can't change the rules", (await pl.evaluate(async () => { const me = await (await fetch("/api/me")).json(); return (await fetch(`/api/campaigns/${me.campaigns[0].id}/shared/journal`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ data: { name: "x", gestaltRules: { mode: "gestalt" } } }) })).status; })) === 403);
     await pl.bringToFront(); await pl.goto(URL + "#character"); await ready(pl); await hook(pl);
-    await pl.waitForFunction(() => Portal.gestaltRules?.()?.mode === "mixed", null, { timeout: 40000, polling: 1000 });
+    /* Wait for these exact rules, not just "mixed": the earlier mixed-with-all-variants save also matches that, and
+       going to the same address doesn't reload, so the final rules may still be one 4-second pulse away. */
+    await pl.waitForFunction(() => { const g = Portal.gestaltRules?.(); return g?.mode === "mixed" && g.approval === true && g.variants?.join() === "balanced"; }, null, { timeout: 40000, polling: 500 });
     await pl.evaluate(() => { pcSelectsRefresh(); });
     check("10.3 the Forge form offers Gestalt now (Heroic is still offered: approval lets the DM decide)", await pl.evaluate(() => !document.getElementById("pcGestaltWrap").classList.contains("ed-hide")));
     await pl.evaluate(g => { currentPC = g; keepPC(); }, gestalt("g-bal"));
