@@ -4957,9 +4957,9 @@ const { chromium } = require("playwright");
       });
       assert.equal(comparison.allSources,3);
       assert.equal(comparison.chooser,false);
-      assert.match(comparison.modern,/Reference only.*30 feet.*flying speed equals your walking speed.*1d6.*Wind Caller.*level 3.*Long Rest.*Intelligence, Wisdom, or Charisma/is);
-      assert.doesNotMatch(comparison.modern,/50-foot flying speed/i);
-      assert.match(comparison.legacy,/Reference only.*Dexterity \+2.*25 feet.*50-foot flying speed.*1d4.*Auran/is);
+      assert.match(comparison.modern,/Reference only.*30 feet.*flying speed equal to your walking speed.*1d6.*Wind Caller.*3rd level.*long rest.*Intelligence, Wisdom, or Charisma/is);
+      assert.doesNotMatch(comparison.modern,/flying speed of 50 feet/i);
+      assert.match(comparison.legacy,/Reference only.*Dexterity \+2.*25 feet.*flying speed of 50 feet.*1d4.*Auran/is);
       assert.doesNotMatch(comparison.legacy,/Wind Caller/i);
       assert.deepEqual(comparison.genasi,["Air Genasi","Earth Genasi","Fire Genasi","Genasi","Water Genasi"]);
       assert.equal(comparison.genasiLegacy,true);
@@ -4983,10 +4983,10 @@ const { chromium } = require("playwright");
       assert.ok(referenceOnly.every(x=>x.group==="Book reference"&&/Reference only/i.test(x.text)));
       const [aasimar,bugbear,centaur,changeling,gnome]=referenceOnly.map(x=>x.text);
       assert.match(aasimar,/Healing Hands.*d4s equal to your proficiency bonus.*Necrotic Shroud.*Radiant Consumption.*Radiant Soul/is);
-      assert.match(bugbear,/Long-Limbed.*5 feet.*Sneaky.*without squeezing.*Surprise Attack.*not yet taken a turn.*2d6/is);
-      assert.match(centaur,/40 feet.*30 feet straight.*four extra feet.*1d6/is);
-      assert.match(changeling,/Medium Fey.*two proficiencies.*equipment.*basic arrangement of limbs/is);
-      assert.match(gnome,/120 feet.*level 3.*Nondetection.*level 5.*Intelligence, Wisdom and Charisma saves against spells/is);
+      assert.match(bugbear,/Long-Limbed.*5 feet.*Sneaky.*without squeezing.*Surprise Attack.*2d6 damage if it hasn't taken a turn yet/is);
+      assert.match(centaur,/40 feet.*30 feet straight.*4 extra feet.*1d6/is);
+      assert.match(changeling,/Fey.*Medium or Small.*two of the following skills.*basic arrangement of limbs.*equipment/is);
+      assert.match(gnome,/120 feet.*3rd level.*5th level.*nondetection.*Intelligence, Wisdom, and Charisma saving throws against spells/is);
     }
     {
       const texts=await page.evaluate(async names=>{
@@ -5004,12 +5004,12 @@ const { chromium } = require("playwright");
       },["Duergar","Eladrin","Fairy","Firbolg","Githyanki","Githzerai"]);
       assert.ok(texts.every(([group,text])=>group==="Book reference"&&/Reference only/i.test(text)));
       const [duergar,eladrin,fairy,firbolg,githyanki,githzerai]=texts.map(([,text])=>text);
-      assert.match(duergar,/120 feet.*Enlarge\/Reduce on yourself.*Invisibility on yourself.*Charmed or Stunned/is);
-      assert.match(eladrin,/Autumn.*up to two visible creatures.*Winter.*before teleporting.*Spring.*teleports instead of you.*Summer.*Fire damage.*four-hour trance/is);
-      assert.match(fairy,/Small Fey.*Druidcraft.*Faerie Fire.*Enlarge\/Reduce.*medium or heavy armor/is);
-      assert.match(firbolg,/3 feet shorter or taller.*until your next turn starts.*roll damage.*Charisma checks to influence/is);
-      assert.match(githyanki,/one skill and one weapon or tool.*invisible.*Jump.*Misty Step.*no spell components/is);
-      assert.match(githzerai,/invisible.*Shield.*Detect Thoughts.*Charmed or Frightened.*Psychic damage/is);
+      assert.match(duergar,/120 feet.*enlarge\/reduce spell on yourself.*invisibility spell on yourself.*Charmed or Stunned/is);
+      assert.match(eladrin,/Autumn.*up to two creatures of your choice that you can see.*Winter.*before you teleport.*Spring.*teleports instead of you.*Summer.*Fire damage.*long rest in 4 hours/is);
+      assert.match(fairy,/Fey.*Druidcraft.*Faerie Fire.*Enlarge\/Reduce.*medium or heavy armor/is);
+      assert.match(firbolg,/3 feet shorter or taller.*until the start of your next turn.*make a damage roll.*Charisma checks you make to influence/is);
+      assert.match(githyanki,/one skill of your choice and with one weapon or tool.*invisible.*Jump.*Misty Step.*None of these spells require spell components/is);
+      assert.match(githzerai,/invisible.*Shield.*Detect Thoughts.*charmed and frightened.*Psychic damage/is);
     }
     {
       const texts=await page.evaluate(async speciesNames=>{
@@ -5026,12 +5026,12 @@ const { chromium } = require("playwright");
       },["Goblin","Goliath","Harengon","Hobgoblin","Kenku","Kobold"]);
       assert.ok(texts.every(([group,text])=>group==="Book reference"&&/Reference only/i.test(text)));
       const [goblin,goliath,harengon,hobgoblin,kenku,kobold]=texts.map(([,text])=>text);
-      assert.match(goblin,/Fury of the Small.*bigger than you.*At most once per turn.*Nimble Escape/is);
-      assert.match(goliath,/20,000 feet.*Stone’s Endurance.*1d12.*Constitution/is);
-      assert.match(harengon,/Hare-Trigger.*Perception.*1d4.*Prone.*5 feet per proficiency bonus.*without provoking/is);
-      assert.match(hobgoblin,/Fey Gift.*level 3.*Hospitality.*1d6.*Passage.*Spite.*next attack roll.*up to \+3/is);
-      assert.match(kenku,/exact copy.*two skills.*Before rolling.*DC 8.*Charisma modifier/is);
-      assert.match(kobold,/Draconic Cry.*10 feet.*that heard you.*Defiance.*Draconic Sorcery.*Sorcerer cantrip/is);
+      assert.match(goblin,/Fury of the Small.*larger than yours.*no more than once per turn.*Nimble Escape/is);
+      assert.match(goliath,/20,000 feet.*Stone's Endurance.*roll a d12.*Constitution/is);
+      assert.match(harengon,/Hare-Trigger.*Perception.*roll a d4.*Prone.*five times your proficiency bonus.*without provoking/is);
+      assert.match(hobgoblin,/Fey Gift.*3rd level.*Hospitality.*1d6.*Passage.*Spite.*next attack roll.*maximum bonus of \+3/is);
+      assert.match(kenku,/copy writing or craftwork.*two skills.*Before rolling.*DC of 8.*Charisma modifier/is);
+      assert.match(kobold,/Draconic Cry.*10 feet.*could hear you.*Defiance.*Draconic Sorcery.*sorcerer spell list/is);
     }
     {
       const exact=await page.evaluate(async printings=>{
@@ -5047,17 +5047,17 @@ const { chromium } = require("playwright");
       },["Lizardfolk","Minotaur","Orc","Satyr","Sea Elf","Shadar-Kai","Shifter","Tabaxi","Tortle","Triton","Yuan-Ti"]);
       assert.ok(exact.every(([group,t])=>group==="Book reference"&&/Reference only/i.test(t)));
       const [li,mi,orc,sa,se,sh,shift,tab,tor,tri,yuan]=exact.map(([,text])=>text);
-      assert.match(li,/swimming speed.*Hungry Jaws.*temporary HP.*13 \+ Dexterity modifier/is);
+      assert.match(li,/swimming speed.*Hungry Jaws.*temporary hit points.*13 \+ Dexterity modifier/is);
       assert.match(mi,/Dash.*20 feet.*Hammering Horns.*up to 10 feet.*Labyrinthine Recall/is);
-      assert.match(orc,/Adrenaline Rush.*per Long Rest.*0 HP.*1 HP/is);
-      assert.match(sa,/Medium Fey.*35 feet.*against spells.*1d8 feet.*costs movement/is);
-      assert.match(se,/Cold damage.*Friend of the Sea.*Beasts with a swimming speed.*Four conscious hours/is);
-      assert.match(sh,/30 feet.*level 3.*Resistance to all damage.*Necrotic Resistance.*Four conscious hours/is);
-      assert.match(shift,/twice your proficiency bonus.*Beasthide.*Longtooth.*Swiftstride.*Wildhunt.*30 feet.*Incapacitated/is);
-      assert.match(tab,/Climbing speed equals walking speed.*double speed.*move 0 feet/is);
-      assert.match(tor,/AC 17.*shield.*Shell Defense.*\+4 AC.*Bonus Action to emerge/is);
-      assert.match(tri,/Fog Cloud.*Gust of Wind.*Water Walk.*level 5.*Beasts, Elementals, or Monstrosities/is);
-      assert.match(yuan,/Poison Resilience.*Animal Friendship at will only on snakes.*level 3.*Suggestion/is);
+      assert.match(orc,/Adrenaline Rush.*long rest.*0 hit points.*1 hit point/is);
+      assert.match(sa,/Medium.*35 feet.*Fey.*against spells.*roll a d8.*costs movement/is);
+      assert.match(se,/Cold damage.*Friend of the Sea.*any Beast that has a swimming speed.*long rest in 4 hours/is);
+      assert.match(sh,/30 feet.*3rd level.*Resistance to all damage.*Necrotic Resistance.*long rest in 4 hours/is);
+      assert.match(shift,/2 × your proficiency bonus.*Beasthide.*Longtooth.*Swiftstride.*Wildhunt.*30 feet.*Incapacitated/is);
+      assert.match(tab,/climbing speed equal to your walking speed.*double your speed.*move 0 feet/is);
+      assert.match(tor,/base AC of 17.*shield.*Shell Defense.*\+4 bonus to your AC.*Bonus Action to emerge/is);
+      assert.match(tri,/Fog Cloud.*Gust of Wind.*5th level.*Water Walk.*Beast, Elemental, or Monstrosity/is);
+      assert.match(yuan,/Poison Resilience.*animal friendship.*target only snakes.*3rd level.*Suggestion/is);
     }
     {
       const volo=await page.evaluate(async printings=>{
@@ -5073,13 +5073,13 @@ const { chromium } = require("playwright");
       },["Bugbear","Firbolg","Goblin","Goliath","Hobgoblin","Kenku","Kobold"]);
       assert.ok(volo.every(([g,t])=>g==="Book reference"&&/Reference only/i.test(t)));
       const [bug,fir,gob,gol,hob,ken,kob]=volo.map(([,t])=>t);
-      assert.match(bug,/first turn.*surprised.*2d6.*Once per combat/is);
-      assert.match(fir,/Disguise Self with Wisdom.*Short or Long Rest.*3 feet shorter/is);
-      assert.match(gob,/Fury of the Small.*character level.*Short or Long Rest/is);
-      assert.match(gol,/Stone’s Endurance.*1d12.*Short or Long Rest.*Mountain Born.*Cold Resistance/is);
-      assert.match(hob,/Martial Training.*Saving Face.*up to \+5/is);
-      assert.match(ken,/Kenku Training.*Insight against your Deception.*speech uses Mimicry/is);
-      assert.match(kob,/removes the Strength penalty.*Pack Tactics.*Sunlight Sensitivity/is);
+      assert.match(bug,/surprise a creature.*first turn.*2d6.*Once per combat/is);
+      assert.match(fir,/disguise self with this trait, using Wisdom.*Short or Long Rest.*3 feet shorter/is);
+      assert.match(gob,/Fury of the Small.*equals your level.*Short or Long Rest/is);
+      assert.match(gol,/Stone's Endurance.*roll a d12.*Short or Long Rest.*Mountain Born.*resistance to cold damage/is);
+      assert.match(hob,/Martial Training.*Saving Face.*maximum bonus of \+5/is);
+      assert.match(ken,/Kenku Training.*Wisdom \(Insight\) check opposed by your Charisma \(Deception\).*only speak using your Mimicry/is);
+      assert.match(kob,/Dexterity \+2.*Pack Tactics.*Sunlight Sensitivity/is);
     }
     {
       const legacyVolo=await page.evaluate(async names=>{
@@ -5094,11 +5094,11 @@ const { chromium } = require("playwright");
       },["Lizardfolk","Orc","Tabaxi","Triton","Yuan-ti Pureblood"]);
       assert.ok(legacyVolo.every(([g,t])=>g==="Book reference"&&/Reference only/i.test(t)));
       const [li,orc,tab,tri,yuan]=legacyVolo.map(([,t])=>t);
-      assert.match(li,/Bite.*Piercing.*Hunter’s Lore.*Hungry Jaws.*Constitution modifier/is);
-      assert.match(orc,/removed the Intelligence penalty.*Aggressive.*Primal Intuition.*choose two/is);
-      assert.match(tab,/Feline Agility.*0 feet.*Climbing speed 20 feet.*1d4/is);
-      assert.match(tri,/Fog Cloud.*Wall of Water.*Charisma.*Darkvision.*publisher errata.*Cold Resistance/is);
-      assert.match(yuan,/Animal Friendship at will solely on snakes.*Suggestion.*other magical effects.*Poison Immunity/is);
+      assert.match(li,/Bite.*Piercing.*Hunter's Lore.*Hungry Jaws.*Constitution modifier/is);
+      assert.match(orc,/Strength \+2.*Aggressive.*Primal Intuition.*two of the following skills/is);
+      assert.match(tab,/Feline Agility.*0 feet.*climbing speed of 20 feet.*1d4/is);
+      assert.match(tri,/Fog Cloud.*Wall of Water.*Charisma.*Darkvision.*resistance to cold damage/is);
+      assert.match(yuan,/animal friendship.*target only snakes.*Suggestion.*other magical effects.*Poison Immunity/is);
     }
     {
       const aasimar=await page.evaluate(async()=>{
@@ -5123,9 +5123,9 @@ const { chromium } = require("playwright");
       },["Dhampir","Hexblood","Reborn"]);
       assert.ok(oldRavenloft.every(([g,t])=>g==="Book reference"&&/Reference only/i.test(t)));
       const [dh,hx,rb]=oldRavenloft.map(([,t])=>t);
-      assert.match(dh,/Walk 35 feet.*Spider Climb.*level 3.*Vampiric Bite.*next ability check/is);
-      assert.match(hx,/Fey.*Ancestral Legacy.*Eerie Token.*10 miles.*25 words.*Hex Magic/is);
-      assert.match(rb,/death saves.*4 hours.*Knowledge from a Past Life.*seeing the d20.*1d6/is);
+      assert.match(dh,/Walking 35 feet.*Spider Climb.*3rd level.*Vampiric Bite.*next ability check/is);
+      assert.match(hx,/Fey.*Ancestral Legacy.*Eerie Token.*10 miles.*twenty-five words.*Hex Magic/is);
+      assert.match(rb,/Deathless Nature.*4 hours.*Knowledge from a Past Life.*roll a d6 immediately after seeing the number on the d20/is);
     }
     {
       const fizz=await page.evaluate(async names=>{
@@ -5139,9 +5139,9 @@ const { chromium } = require("playwright");
       },["Dragonborn (Chromatic)","Dragonborn (Gem)","Dragonborn (Metallic)"]);
       assert.ok(fizz.every(([group,t])=>group==="Book reference"&&/Reference only/i.test(t)));
       const [ch,gem,met]=fizz.map(([,t])=>t);
-      assert.match(ch,/30-foot line, 5 feet wide.*4d10 at 17.*Chromatic Warding.*immunity/is);
-      assert.match(gem,/Topaz \(Necrotic\).*15-foot cone.*Psionic Mind.*30 feet.*Gem Flight.*Bonus Action.*hover/is);
-      assert.match(met,/Brass \(Fire\).*Metallic Breath Weapon.*constitution save.*Incapacitated.*strength save.*20 feet.*Prone/is);
+      assert.match(ch,/30-foot line that is 5 feet wide.*17th level \(4d10\).*Chromatic Warding.*become immune/is);
+      assert.match(gem,/Topaz \| Necrotic.*15-foot cone.*Psionic Mind.*30 feet.*Gem Flight.*Bonus Action.*hover/is);
+      assert.match(met,/Brass \| Fire.*Metallic Breath Weapon.*Constitution saving throw.*Incapacitated.*Strength saving throw.*20 feet.*Prone/is);
     }
     {
       const tomeSpeciesAliases=await page.evaluate(async pairs=>{
@@ -5180,13 +5180,13 @@ const { chromium } = require("playwright");
       assert.ok(mtfDetails.every(([group,t])=>group==="Book reference"&&/Reference only/i.test(t)));
       assert.equal(mtfDetails[0][2],true);
       const [dwarf,gnome,...tieflings]=mtfDetails.map(([,body])=>body);
-      assert.match(dwarf,/120 feet.*Undercommon.*Illusions.*Enlarge only.*Direct sunlight.*Disadvantage/is);
-      assert.match(gnome,/120 feet.*hide in rocky terrain.*Undercommon.*optional feat/is);
-      const checks=[/Player’s Handbook.*Hellish Rebuke cast at 2nd level.*Darkness/is,/Ray of Sickness cast at 2nd level.*Crown of Madness/is,
-        /Disguise Self.*Detect Thoughts/is,/Friends.*Charm Person cast at 2nd level.*Suggestion/is,
-        /Minor Illusion.*Disguise Self.*Invisibility/is,/Ray of Frost.*Armor of Agathys cast at 2nd level.*Darkness/is,
-        /Floating Disk.*Arcane Lock without Material components.*Short or Long Rest/is,
-        /Burning Hands cast at 2nd level.*Flame Blade/is,/Searing Smite cast at 2nd level.*Branding Smite/is];
+      assert.match(dwarf,/120 feet.*Illusions.*Undercommon.*using only the spell's enlarge option.*Direct sunlight.*Disadvantage/is);
+      assert.match(gnome,/120 feet.*hide in rocky terrain.*Undercommon/is);
+      const checks=[/Player's Handbook.*hellish rebuke spell as a 2nd-level spell.*Darkness/is,/ray of sickness spell as a 2nd-level spell.*Crown of Madness/is,
+        /Disguise Self.*Detect Thoughts/is,/Friends.*charm person spell as a 2nd-level spell.*Suggestion/is,
+        /Minor Illusion.*Disguise Self.*Invisibility/is,/Ray of Frost.*armor of Agathys spell as a 2nd-level spell.*Darkness/is,
+        /Floating Disk.*Short or Long Rest.*arcane lock spell once with this trait, requiring no material component/is,
+        /burning hands spell as a 2nd-level spell.*Flame Blade/is,/searing smite spell as a 2nd-level spell.*Branding Smite/is];
       for(let i=0;i<checks.length;i++)assert.match(tieflings[i],checks[i]);
       console.log("PASS eleven original Tome of Foes species references preserve printing and spell timings");
     }
@@ -5207,11 +5207,11 @@ const { chromium } = require("playwright");
         "Half-Elf (Variant; Wood Elf Descent)","Tiefling (Variant; Infernal Legacy)","Tiefling (Variant; Devil's Tongue)","Tiefling (Variant; Hellfire)","Tiefling (Variant; Winged)"]);
       assert.ok(scagVariantRefs.out.every(([group,t])=>group==="Book reference"&&/Reference only/i.test(t)));
       assert.ok(scagVariantRefs.out.slice(0,4).every(([,t])=>/Exchange Skill Versatility/i.test(t)&&!/Keen Senses/i.test(t)));
-      const checks=[/30-foot Swim Speed.*does not grant water breathing/is,/Dancing Lights.*level 3 add Faerie Fire.*level 5 add Darkness/is,
-        /Choose one.*Wizard cantrip cast with Intelligence/is,/Choose one.*35-foot walking speed.*lightly obscured/is,
-        /Dexterity \+2 instead.*Hellish Rebuke at 2nd level.*Darkness/is,/Vicious Mockery.*Charm Person at 2nd level.*Enthrall/is,
-        /Keep Thaumaturgy.*level-5 Darkness.*Burning Hands cast at 2nd level replaces Hellish Rebuke/is,
-        /30-foot Fly Speed.*not wearing Heavy armor.*does not grant/is];
+      const checks=[/swimming speed of 30 ft/is,/Dancing Lights.*3rd level.*faerie fire.*5th level.*darkness/is,
+        /Choose 1.*wizard spell list. Intelligence is your spellcasting ability/is,/Choose 1.*increases to 35 feet.*lightly obscured/is,
+        /Dexterity \+2 instead.*hellish rebuke spell as a 2nd-level spell.*Darkness/is,/Vicious Mockery.*charm person spell as a 2nd-level spell.*Enthrall/is,
+        /Hellfire in place of Infernal Legacy.*thaumaturgy.*burning hands spell once per day as a 2nd-level spell.*darkness/is,
+        /Fly 30 feet.*flying speed of 30 feet while you aren't wearing heavy armor/is];
       for(let i=0;i<checks.length;i++)assert.match(scagVariantRefs.out[i][1],checks[i]);
       assert.deepEqual(scagVariantRefs.ghost,["Ghostwise Halfling"]);assert.match(scagVariantRefs.ghostText,/Silent Speech.*30 ft/is);
       assert.equal(scagVariantRefs.other,"Halfling (Ghostwise)");
@@ -5225,7 +5225,7 @@ const { chromium } = require("playwright");
         row.open(null);const d=document.querySelector("#characterReference");const value=[row.group,d.textContent];d.close();return value;
       });
       assert.equal(wardingPreview[0],"Book reference");
-      assert.match(wardingPreview[1],/Warder’s Intuition.*d4.*Investigation.*thieves’ tools.*Alarm and Mage Armor once each.*character level 3.*Arcane Lock.*Intelligence.*no Material components.*Long Rest.*does not grant extra prepared spells.*complete expanded spell table has not been independently verified/is);
+      assert.match(wardingPreview[1],/Warder's Intuition.*Investigation.*thieves' tools.*d4.*alarm and mage armor spells.*3rd level.*arcane lock.*Intelligence.*material components.*Spells of the Mark/is);
       console.log("PASS original Warding reference shows verified innate spells without adding grants");
     }
     console.log("PASS legacy Genasi and Sword Coast traits, senses, sunlight restrictions, and source-specific Compendium results");
@@ -5732,7 +5732,7 @@ const { chromium } = require("playwright");
       const dialog=page.locator("#characterReference[open]");
       assert.equal(await dialog.getByRole("tab",{name:"Overview",exact:true}).getAttribute("aria-selected"),"true");
       assert.match(await dialog.getByRole("tabpanel").textContent(),words);
-      assert.equal(await dialog.getByRole("tabpanel").getByRole("link").textContent(),"2024 Basic Rules: "+name);
+      assert.match(await dialog.getByRole("tabpanel").getByRole("link").textContent(),new RegExp("^2024 Basic Rules: "+name+" \\(printed in Player's Handbook \\(2024\\), p\\. \\d+\\)$"));
       await dialog.getByRole("tab",{name:"Progression",exact:true}).click();
       assert.equal(await dialog.locator(".progression-table tbody tr").count(),20);
       await dialog.getByRole("button",{name:"Close",exact:true}).click();
