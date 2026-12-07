@@ -2,6 +2,11 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-07-class-pages", date:"2026-12-07", title:"Every class and subclass now shows its book and page", go:"compendium", items:[
+    "Open any class or subclass in the Compendium, or its Level 1–20 preview while building a character, and it now says which book it comes from and on which page.",
+    "When you compare a subclass in a class's window, that subclass's book and page show too.",
+    "Open5e's subclasses only exist online, so they name their class page on open5e.com instead, with a link.",
+    "Nothing changes on your characters: this is reading material."] },
   { id:"2026-12-07-background-feat-overviews", date:"2026-12-07", title:"Every background and feat now has an Overview and its book page", go:"compendium", items:[
     "In the Compendium, every background now opens on an Overview with the book's own description of who your character was, and what the background gives you.",
     "Every feat now opens on an Overview that says what it does and who can take it: its category, its prerequisite and its benefits.",

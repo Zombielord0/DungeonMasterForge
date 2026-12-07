@@ -1109,7 +1109,10 @@ function openProgression(ed, kind, name, option, trigger, { setLineage, requireL
     <p class="hint">${esc(ed)} rules · Levels 1–20${kind === "species" ? " by character level" : " by class level"}</p>
     ${overview ? `<p>${esc(overview)}</p>` : ""}
     ${species && speciesDescription ? `<p>${esc(speciesDescription)}</p>` : ""}
-    ${species ? `<p class="hint book-line" data-species-source></p>` : attribution ? `<p class="hint">${esc(attribution)}</p>` : ""}
+    ${species ? `<p class="hint book-line" data-species-source></p>`
+      : kind === "class" ? `<p class="hint book-line" data-class-source>${classSourceLineHTML(classSourcePage(ed, name, classEntry), "class", name, builtIn)}</p><p class="hint book-line" data-subclass-source hidden></p>`
+      : kind === "subclass" ? `<p class="hint book-line" data-subclass-source>${classSourceLineHTML(subclassSourcePage(ed, name, option, subclass, exactSubclass), "subclass", name)}</p>`
+      : attribution ? `<p class="hint">${esc(attribution)}</p>` : ""}
     ${isLegacyWarcraftSubclassReference(exactSubclass) ? '<p class="hint">Historical reference. Existing characters keep their features, but this is not an option for new characters of this class.</p>' : ""}
     ${(exactSubclass?.desc || subclass?.[1]) ? `<p>${esc(exactSubclass?.desc || subclass[1])}</p>` : ""}
     ${options ? `<label class="field">${kind === "class" ? "Compare a subclass" : esc(lineageLabel)}<select data-progression-compare>${requireLineage ? "" : `<option value="">${kind === "class" ? "Class only" : setLineage ? "Random" : "Base species"}</option>`}${options}</select></label>` : ""}
@@ -1141,6 +1144,13 @@ function openProgression(ed, kind, name, option, trigger, { setLineage, requireL
     const description = $("[data-progression-description]", dialog);
     /* species: the book and page are on the source line, for the species or the chosen lineage */
     if (species) $("[data-species-source]", dialog).innerHTML = speciesSourceLineHTML(ed, name, selected, species);
+    /* a class with a subclass to compare: that subclass's book and page too */
+    const subSource = kind === "class" && $("[data-subclass-source]", dialog);
+    if (subSource) {
+      const tuple = selected ? choices.find(([key]) => key === selected) : null;
+      subSource.innerHTML = tuple ? esc(selected) + ": " + classSourceLineHTML(subclassSourcePage(ed, name, selected, tuple), "subclass", name).replace(/^Source: /, "") : "";
+      subSource.hidden = !tuple;
+    }
     description.textContent = kind === "class" ? choices.find(([key]) => key === selected)?.[1] || "" : "";
     description.hidden = !description.textContent;
     $("[data-progression-rows]", dialog).innerHTML = `<table class="progression-table"><thead><tr><th scope="col">Level</th><th scope="col">Features and abilities</th></tr></thead><tbody>${rows.map((features, i) => `<tr><th scope="row">${i + 1}</th><td>${features.length ? features.map(([f, d]) => `<div><strong>${esc(f)}</strong>${d ? ` <span class="muted">${esc(d)}</span>` : ""}</div>`).join("") : '<span class="muted">—</span>'}</td></tr>`).join("")}</tbody></table>`;
