@@ -1181,7 +1181,7 @@ function pcResources(c) {
   if(armorerGiantStatureLevel(c)>=3)add("armorerGiantStature","Giant Stature",Math.max(1,m.int),"long");
   if(ed==="2024"&&clsLv(c,"Artificer")>=6){add("replicateDrain","Drain Magic Item",1,"long");add("replicateTransmute","Transmute Magic Item",1,"long");}
   if(clsLv(c,"Artificer")>=11)add("artificerStoreSetup","Spell-Storing Item setup",1,"long");
-  const stored=artificerStoredSpell(c);if(stored)add("artificerStored","Stored "+stored.spell.n+" · "+stored.item.n,stored.max,"never");
+  const stored=artificerStoredSpell(c);if(stored&&!c.campaignStoredSpellLoan)add("artificerStored","Stored "+stored.spell.n+" · "+stored.item.n,stored.max,"never");
   if (has("Arcane Recovery")) add("arcrec", "Arcane Recovery", 1, "long");
   if (has("Stroke of Luck")) add("luck", "Stroke of Luck", 1, "short");
   if (ed === "2024" && featTaken(c, "Ritual Caster")) add("featQuickRitual", "Quick Ritual", 1, "long");
@@ -1678,18 +1678,18 @@ function pcAbilities(c) {
   if(artificerDeathItems(c).some(([,origin])=>origin.deathDays>0))add("Advance Artificer item expiry","After an in-game day","Advance the expiry of the Artificer’s affected items by one campaign day.");
   if(battleSmithLevel(c)>=9){add("Arcane Jolt","On qualifying hit","Once per turn: "+(battleSmithLevel(c)>=15?"4d6":"2d6")+" extra Force damage or healing within 30 feet of target.","arcaneJolt","Battle Smith");if(c.arcaneJoltThisTurn)add("Arcane Jolt — next turn","New creature turn","Reset the once-per-turn restriction only after the current creature turn ends.");}
   if(clsLv(c,"Artificer")>=11){
-    add("Store spell in item","After Long Rest","Choose a qualifying weapon or spellcasting focus in Features, then store an eligible Artificer spell. Confirm long-rest timing; replacing the stored spell ends the previous effect.","artificerStoreSetup");
+    if(!c.campaignStoredSpellLoan||c.campaignStoredSpellLoan.phase==="recalled")add("Store spell in item","After Long Rest","Choose a qualifying weapon or spellcasting focus in Features, then store an eligible Artificer spell. Confirm long-rest timing; replacing the stored spell ends the previous effect.","artificerStoreSetup");
     const stored=artificerStoredSpell(c);
     if(stored){
       const handoff=c.artificerStored.handoff;
-      if(!handoff){
+      if(!handoff&&!c.campaignStoredSpellLoan){
         add("Spell-Storing Item",ed==="2024"?"Magic action":"Action",`${stored.item.n}: ${stored.spell.n}. The holder uses your spellcasting ability and maintains any required Concentration. Resolve targets and spell effects at the table.`,"artificerStored");
         if(ed==="2024"&&c.artificerStored.usedThisTurn)add("Reset Spell-Storing Item turn","Start of previous user’s next turn","Confirm that the creature that last used the item has started its next turn.");
       }
       if(handoff&&artificerLocalRosterSheet(c)){
         const holder=standardPCById(handoff.holder);
         add("Recall Spell-Storing Item","Local roster",`${stored.item.n} · ${stored.spell.n} is assigned to ${holder?.name||"a sheet no longer in this roster"}. Recall it without restoring charges. Inventory stays on this sheet.`);
-      }else if(!handoff&&artificerHandoffTargets(c).length){
+      }else if(!handoff&&!c.campaignStoredSpellLoan&&artificerHandoffTargets(c).length){
         add("Lend Spell-Storing Item use","Local roster","Let another saved sheet in this browser log uses of this stored spell. The Artificer keeps the inventory record and the only charge pool. Confirm the physical handoff at the table.");
       }
     }
@@ -2248,7 +2248,7 @@ function artificerStore(c,name){
   const iid=choiceOf(c,"Spell-Storing Item Object")[0];
   if(!artificerStoreItemOptions(c).some(([id])=>id===iid))return "Select a qualifying inventory object in Features first.";
   const max=Math.max(2,2*Math.trunc(+c.mods.int||0));
-  c.artificerStored={ed:edOf(c),name,iid,max};c.used=c.used||{};c.used.artificerStored=0;c.used.artificerStoreSetup=1;
+  c.artificerStored={ed:edOf(c),name,iid,max,generation:uid("stored")};if(c.campaignStoredSpellLoan?.phase==="recalled")delete c.campaignStoredSpellLoan;c.used=c.used||{};c.used.artificerStored=0;c.used.artificerStoreSetup=1;
   return "Stored "+name+" in the selected object with "+max+" uses. Previous storage ends. Confirm the object and Long Rest eligibility.";
 }
 function channelDivinityAction(owner){

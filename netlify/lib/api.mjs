@@ -1,7 +1,8 @@
 // The Forge's shared-campaign API. Kept free of Netlify globals so it can be tested
 // against a plain Postgres: `db` only needs `query(text, params) -> { rows }`, and
 // `user` is the signed-in Identity user ({ id, email, name }) or null.
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
+import { LOAN_FIELD, StoredSpellError, currentLoan, loanSpell, stripClientLoan, preserveLoanOnSheetSave, loanView, changeLoan } from "./stored-spell-loan.mjs";
 import optionsCatalog from "../../data/extra-options.json" with { type: "json" };
 import booksCatalog from "../../data/extra-books.json" with { type: "json" };
 const bookEdition = src => booksCatalog.books[src]?.ed || (/-2024$/.test(src) ? "2024" : "2014");
@@ -98,8 +99,14 @@ async function roleIn(db, cid, uid) {
 }
 
 function charRow(r) {
+  const loan = currentLoan(r.data);
+  let data = r.data;
+  if (data && Object.hasOwn(data, LOAN_FIELD)) {
+    data = { ...data }; delete data[LOAN_FIELD];
+    if (loan) data[LOAN_FIELD] = { phase: loan.mark.phase };
+  }
   return {
-    id: r.id, ownerId: r.owner_id, ownerName: r.owner_name, data: r.data, version: r.version,
+    id: r.id, ownerId: r.owner_id, ownerName: r.owner_name, data, version: r.version,
     updatedAt: r.updated_at, updatedByName: r.updated_by_name, inParty: r.in_party,
   };
 }
@@ -132,6 +139,16 @@ const SELECT_CHAR = `
     FROM characters c
     LEFT JOIN members o ON o.campaign_id = c.campaign_id AND o.user_id = c.owner_id
     LEFT JOIN members u ON u.campaign_id = c.campaign_id AND u.user_id = c.updated_by`;
+
+async function recallStoredLoans(db, campaign, sheetId, holderOnly = false) {
+  // Never reset charges. A returning character must be offered the spell again.
+  await db.query(
+    `UPDATE characters SET data=jsonb_set(data,'{campaignStoredSpellLoan,phase}','"recalled"'::jsonb),
+                            version=version+1, updated_at=now()
+      WHERE campaign_id=$1 AND data->'campaignStoredSpellLoan'->>'phase' IN ('offered','accepted')
+        AND ((NOT $3 AND id=$2) OR (id<>$2 AND data->'campaignStoredSpellLoan'->>'holderId'=$2))`,
+    [campaign,sheetId,holderOnly]);
+}
 
 async function getChar(db, cid, id) {
   const { rows } = await db.query(`${SELECT_CHAR} WHERE c.campaign_id = $1 AND c.id = $2`, [cid, id]);
@@ -203,7 +220,7 @@ function sheet(data) {
     const error = gestaltRecordError(data);
     if (error) throw new HttpError(400, error);
   }
-  return data;
+  return stripClientLoan(data);
 }
 
 function homebrewItem(id, data) {
@@ -219,7 +236,7 @@ function homebrewItem(id, data) {
    Pages ask GET /api/campaigns/:id/pulse every few seconds instead of asking the database. `pulse` stores one small record
    per campaign ({ v, t: { chars, chat, hb, shared, members } }) in Netlify Blobs; every successful write bumps the topics it
    touched, and v. Reading it never touches the database. A failed bump never fails the write. */
-const PULSE_TOPIC = { characters: "chars", activity: "chars", rolls: "chars", whispers: "chat", homebrew: "hb", hbrequests: "hb", shared: "shared", members: "members" };
+const PULSE_TOPIC = { characters: "chars", "stored-spell-loans": "chars", activity: "chars", rolls: "chars", whispers: "chat", homebrew: "hb", hbrequests: "hb", shared: "shared", members: "members" };
 const stamp = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 async function bump(pulse, cid, topic) {
   try {
@@ -519,8 +536,63 @@ async function route(req, user, db) {
     if (b === "members" && id && m === "DELETE") {
       dmOnly();
       if (id === user.id) throw new HttpError(400, "You can't remove yourself as DM");
-      await db.query("DELETE FROM members WHERE campaign_id = $1 AND user_id = $2 AND role = 'player'", [cid, id]);
+      await db.query(
+        `WITH removed AS (DELETE FROM members WHERE campaign_id=$1 AND user_id=$2 AND role='player' RETURNING user_id)
+         UPDATE characters SET data=jsonb_set(data,'{campaignStoredSpellLoan,phase}','"recalled"'::jsonb),
+                               version=version+1,updated_at=now()
+          WHERE campaign_id=$1 AND EXISTS (SELECT 1 FROM removed)
+            AND data->'campaignStoredSpellLoan'->>'phase' IN ('offered','accepted')
+            AND (owner_id=$2 OR data->'campaignStoredSpellLoan'->>'holderOwner'=$2)`,[cid,id]);
       return json({ ok: true });
+    }
+
+    // ---- stored-spell handoff: users never receive a copy of another sheet ----
+    if (b === "stored-spell-loans" && !id && m === "GET") {
+      const { rows } = await db.query(
+        `SELECT c.id,c.owner_id,c.in_party,c.deleted_at,c.version,c.data,true AS is_member
+           FROM characters c JOIN members u ON u.campaign_id=c.campaign_id AND u.user_id=c.owner_id
+          WHERE c.campaign_id=$1 AND c.in_party AND c.deleted_at IS NULL
+          ORDER BY c.id`, [cid]);
+      const registry=new Map(rows.map(row=>[row.id,row]));
+      const loans=rows.flatMap(source=>{
+        const loan=currentLoan(source.data);
+        const view=loan&&loanView(source,registry.get(loan.mark.holderId),user.id);
+        return view?[view]:[];
+      });
+      const sources=rows.flatMap(row=>{
+        if(row.owner_id!==user.id)return [];
+        const s=loanSpell(row.data);
+        return s?[{id:row.id,version:row.version,remaining:s.max-s.spent,spell:s.name,item:s.item}]:[];
+      });
+      return json({loans, sources, targets:sources.length?rows.filter(row=>!isGestalt(row.data)).map(row=>({id:row.id,name:str(row.data?.name,120)||"Character"})):[]});
+    }
+
+    if (b === "stored-spell-loans" && id && !c && m === "POST") {
+      const command=await body(req);
+      if(!/^[\w-]{1,64}$/.test(id))throw new HttpError(404,"Stored-spell source not found.");
+      const load=async key=>{
+        const {rows}=await db.query(
+          `SELECT c.*, EXISTS(SELECT 1 FROM members m WHERE m.campaign_id=c.campaign_id AND m.user_id=c.owner_id) AS is_member
+             FROM characters c WHERE c.campaign_id=$1 AND c.id=$2`, [cid,key]);
+        return rows[0]||null;
+      };
+      const source=await load(id), existing=currentLoan(source?.data);
+      const holderId=command?.action==="offer"?command.holderId:existing?.mark.holderId;
+      const holder=typeof holderId==="string"&&/^[\w-]{1,64}$/.test(holderId)?await load(holderId):null;
+      const result=changeLoan({source,holder,actor:user.id,command,makeId:randomUUID});
+      if(JSON.stringify(result.data).length>MAX_SHEET_BYTES)throw new HttpError(413,"This character sheet is too large to save");
+      const {rows}=await db.query(
+        `UPDATE characters c SET data=$4, version=c.version+1, updated_at=now(), updated_by=$5
+           WHERE c.campaign_id=$1 AND c.id=$2 AND c.version=$3 AND c.in_party AND c.deleted_at IS NULL
+             AND EXISTS(SELECT 1 FROM members m WHERE m.campaign_id=c.campaign_id AND m.user_id=c.owner_id)
+             AND EXISTS(SELECT 1 FROM members m WHERE m.campaign_id=c.campaign_id AND m.user_id=$5)
+             AND (NOT $6 OR EXISTS(SELECT 1 FROM characters h JOIN members hm ON hm.campaign_id=h.campaign_id AND hm.user_id=h.owner_id
+                                      WHERE h.campaign_id=c.campaign_id AND h.id=$7 AND h.owner_id=$8 AND h.in_party AND h.deleted_at IS NULL))
+           RETURNING id,owner_id,in_party,deleted_at,version,data`,
+        [cid,id,source.version,result.data,user.id,result.requireHolder,holder?.id??null,holder?.owner_id??null]);
+      if(!rows.length)throw new HttpError(409,"The party or stored spell changed; refresh and try again.");
+      const view=loanView(rows[0],holder,user.id);
+      return json({loan:view});
     }
 
     // ---- characters ----
@@ -564,6 +636,7 @@ async function route(req, user, db) {
       // Create or restore a deleted id atomically. Restores retain their owner
       // and advance the version so a client polling for changes sees them.
       const canRestore = !!existing?.deleted_at && canReadSheet(existing, user, isDM);
+      if(canRestore&&inParty)await recallStoredLoans(db,cid,charId,true);
       const { rows } = await db.query(
         `INSERT INTO characters (campaign_id, id, owner_id, data, updated_by, in_party)
          VALUES ($1, $2, $3, $4, $3, $5)
@@ -585,14 +658,17 @@ async function route(req, user, db) {
       const p = await body(req);
       if (typeof p?.inParty !== "boolean") throw new HttpError(400, "Choose whether this character is in the party");
       /* joining the party: the campaign's Gestalt rules (and its homebrew classes) apply from here on */
-      if (p.inParty && !isDM) {
+      if (p.inParty) {
         const cur = await getChar(db, cid, id);
         if (cur && !cur.deleted_at && cur.owner_id === user.id && !cur.in_party) {
-          const shared = await campaignRules(db,cid);
-          const rulesError = liveEditionError(shared.sourceRules,cur.data) || gestaltCampaignError(shared.gestaltRules,cur.data,{isDM,id});
-          if (rulesError) throw new HttpError(403, rulesError);
-          const hbError = await gestaltHomebrewError(db, cid, cur.data, { isDM });
-          if (hbError) throw new HttpError(403, hbError);
+          if(!isDM){
+            const shared = await campaignRules(db,cid);
+            const rulesError = liveEditionError(shared.sourceRules,cur.data) || gestaltCampaignError(shared.gestaltRules,cur.data,{isDM,id});
+            if (rulesError) throw new HttpError(403, rulesError);
+            const hbError = await gestaltHomebrewError(db, cid, cur.data, { isDM });
+            if (hbError) throw new HttpError(403, hbError);
+          }
+          await recallStoredLoans(db,cid,id);
         }
       }
       const { rows } = await db.query(
@@ -604,6 +680,7 @@ async function route(req, user, db) {
             AND (owner_id = $4 OR ($5 AND in_party AND NOT $3))
           RETURNING id`, [cid, id, p.inParty, user.id, isDM]);
       if (!rows.length) throw new HttpError(403, "You can add your own characters or remove a character from a party you run.");
+      if(!p.inParty)await recallStoredLoans(db,cid,id);
       return json({ inParty: p.inParty });
     }
 
@@ -618,6 +695,7 @@ async function route(req, user, db) {
             WHERE campaign_id = $1 AND id = $2 AND deleted_at IS NULL AND (owner_id = $3 OR ($4 AND in_party))
             RETURNING in_party`, [cid, id, user.id, isDM]);
         if (!rows.length) throw new HttpError(403, "That character is no longer available");
+        await recallStoredLoans(db,cid,id);
         if (rows[0].in_party) await logActivity(db, cid, id, user.id, cur.data, null);
         return json({ ok: true });
       }
@@ -640,13 +718,16 @@ async function route(req, user, db) {
       if (!p.force && base !== cur.version) {
         throw new HttpError(409, "Someone else changed this sheet", { current: charRow(cur) });
       }
+      // A force save may replace the current sheet, not a concurrent charge spend.
+      // Keep the server's loan bookkeeping separate from the submitted copy.
+      preserveLoanOnSheetSave(cur.data, data);
       // The version check is repeated inside the UPDATE, so two saves at the same moment can't both pass it:
       // the second finds the version already moved on and is handed the winning sheet.
       const { rows } = await db.query(
         `UPDATE characters SET data = $3, version = version + 1, updated_at = now(), updated_by = $4
-          WHERE campaign_id = $1 AND id = $2 AND deleted_at IS NULL AND ($5 OR version = $6)
-            AND (owner_id = $4 OR ($7 AND in_party)) RETURNING version, in_party`,
-        [cid, id, data, user.id, !!p.force, base, isDM]);
+          WHERE campaign_id = $1 AND id = $2 AND deleted_at IS NULL AND version = $5
+            AND (owner_id = $4 OR ($6 AND in_party)) RETURNING version, in_party`,
+        [cid, id, data, user.id, p.force ? cur.version : base, isDM]);
       if (!rows.length) {
         const now = await getChar(db, cid, id);
         if (!now || now.deleted_at) throw new HttpError(404, "That character no longer exists");
@@ -866,7 +947,7 @@ async function route(req, user, db) {
 
     throw new HttpError(404, "Not found");
   } catch (e) {
-    if (e instanceof HttpError) return json({ error: e.message, ...(e.extra || {}) }, e.status);
+    if (e instanceof HttpError || e instanceof StoredSpellError) return json({ error: e.message, ...(e.extra || {}) }, e.status);
     console.error(e);
     return json({ error: "Something went wrong on the server" }, 500);
   }

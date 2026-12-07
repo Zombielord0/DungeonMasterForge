@@ -1250,7 +1250,7 @@ function rcAbilitiesHTML(c) {
     const ref = a.res && !r && R[a.res] ? ` <span class="muted" style="font-size:13px">uses ${esc(R[a.res].name.toLowerCase())}</span>` : "";
     return `<div class="abl${(c.active || {})[a.name] && actSpec(a) && actSpec(a).kind === "toggle" ? " on" : ""}" data-orow="abilities" data-okey="${esc(key)}"><div class="abl-h">${orderBtns("abilities", key, at, OA.length)}<b>${esc(a.name)}</b><span class="tag">${esc(a.when)}</span>${a.src ? `<span class="muted" style="font-size:13px">${esc(a.src)}</span>` : ""}${ref}<span class="sp"></span>${r ? `<span class="muted" style="font-size:13px">${esc(r.name)}</span>${resCtr(c, r)}` : ""}${actControls(c, a, R)}</div><div class="ft-desc">${esc(a.text)}</div></div>`;
   });
-  return rcActiveHTML(c) + rcCompanionsHTML(c) + artilleristCannonSheetHTML(c) + fungalSheetHTML(c) + (rows.length ? rows.join("") : `<p class="muted">No active class abilities at this level yet.</p>`);
+  return (window.Portal?.storedLoanActions?.(c)||"") + rcActiveHTML(c) + rcCompanionsHTML(c) + artilleristCannonSheetHTML(c) + fungalSheetHTML(c) + (rows.length ? rows.join("") : `<p class="muted">No active class abilities at this level yet.</p>`);
 }
 function rcSlotsHTML(c) {
   const R = pcResources(c).filter(r => r.key === "pact" || r.key.startsWith("slot"));
