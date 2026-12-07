@@ -7,7 +7,9 @@ const load = name => JSON.parse(readFileSync(new URL(`../data/${name}.json`, imp
 const all = joinSummaries(load("book-references"), load("reference-summaries"));
 const erlw = all.filter(row => row.kind === "Species" && row.src === "erlw");
 const refs = new Map(erlw.map(row => [row.name, row]));
-const rule = name => refs.get(name).details.find(([label]) => label === "Rules summary")[1];
+/* Since 2026-12-07 every entry carries the book's full text, trait by trait (full: true). */
+const trait = (name, label) => refs.get(name).details.find(([key]) => key === label)?.[1] ?? "";
+const rule = name => refs.get(name).details.map(([label, text]) => label + ": " + text).join(" ");
 const expected = {
   "Bugbear":25, "Changeling":17, "Dwarf (Mark of Warding)":51, "Elf (Mark of Shadow)":49,
   "Gnome (Mark of Scribing)":47, "Goblin":26, "Half-Elf (Variant; Mark of Detection)":40,
@@ -22,36 +24,33 @@ test("the existing ERLW references retain their source identities, pages and rea
   assert.deepEqual(Object.fromEntries(erlw.map(row => [row.name, row.page])), expected);
   assert.equal(erlw.length, Object.keys(expected).length);
   assert.ok(erlw.every(row => (row.ed || "2014") === "2014" && !row.srd && !row.playable));
-  assert.ok(erlw.every(row => rule(row.name).length >= 90));
-  assert.ok(erlw.every(row => row.details.filter(([label]) => label === "Rules summary").length === 1));
+  assert.ok(erlw.every(row => row.full === true && rule(row.name).length >= 200));
+  assert.ok(erlw.every(row => !row.details.some(([label]) => ["Rules summary", "Named features", "Source status"].includes(label))));
   const revised = load("extra-options").filter(row => row.kind === "species" && row.src === "efota");
   assert.ok(["Changeling", "Kalashtar", "Shifter", "Warforged"].every(name =>
     revised.some(row => row.name === name && row.ed === "2024")));
-  assert.match(refs.get("Hobgoblin").sum, /Saving Face/);
+  assert.match(trait("Hobgoblin", "Saving Face"), /allies you can see within 30 feet.*maximum bonus of \+5/);
 });
 test("legacy details preserve triggering boundaries, recharge and corrected publisher wording", () => {
-  assert.match(rule("Bugbear"), /if you surprised the target.*first turn/);
-  assert.match(rule("Goblin"), /larger creature.*character level.*short or long rest/);
-  assert.match(rule("Shifter"), /Constitution modifier.*short or long rest/);
-  assert.match(rule("Hobgoblin"), /up to \+5.*visible allies/);
-  assert.match(rule("Changeling"), /\+1 to a different score/);
-  assert.match(rule("Warforged"), /non-shield armor.*against your will while you live/);
-  assert.match(rule("Half-Elf (Variant; Mark of Detection)"), /Wisdom after errata/);
-  assert.match(rule("Human (Mark of Handling)"), /short or long rest/);
-  assert.match(rule("Gnome (Mark of Scribing)"), /Comprehend Languages once per short or long rest.*Magic Mouth.*long rest/);
+  assert.match(trait("Bugbear", "Surprise Attack"), /surprise a creature and hit it.*first turn in combat.*2d6.*once per combat/);
+  assert.match(trait("Goblin", "Fury of the Small"), /larger than yours.*extra damage equals your level.*short or long rest/);
+  assert.match(trait("Shifter", "Shifting"), /Constitution modifier.*short or long rest/);
+  assert.match(trait("Changeling", "Ability Score Increase"), /Charisma \+2, \+1 to one other ability score/);
+  assert.match(trait("Warforged", "Integrated Protection"), /\+1 bonus to Armor Class.*other than a shield.*can't be removed against your will/);
+  assert.match(trait("Half-Elf (Variant; Mark of Detection)", "Ability Score Increase"), /Wisdom \+2/);
+  assert.match(trait("Human (Mark of Handling)", "Primal Connection"), /short or long rest/);
+  assert.match(trait("Gnome (Mark of Scribing)", "Scribe's Insight"), /comprehend languages.*short or long rest.*magic mouth.*long rest/);
 });
-test("unverified printed material stays expressly partial rather than borrowing a newer edition", () => {
-  for (const name of ["Changeling","Kalashtar","Orc","Warforged","Dwarf (Mark of Warding)","Elf (Mark of Shadow)"]) {
-    assert.match(refs.get(name).details.find(([label]) => label === "Source status")[1], /^Partial:/);
-  }
-  for (const name of Object.keys(expected).filter(name => /^Shifter \(/.test(name))) {
-    assert.match(refs.get(name).details.find(([label]) => label === "Source status")[1], /not independently confirmed/);
-  }
+test("every Eberron reference is the full printed rules, not a partial summary", () => {
+  for (const row of erlw) assert.ok(row.details.every(([, text]) => text.trim().length > 0), row.name);
+  assert.match(rule("Dwarf (Mark of Warding)"), /Wards and Seals/);
+  assert.match(rule("Elf (Mark of Shadow)"), /Shape Shadows/);
+  for (const name of Object.keys(expected).filter(name => /^Shifter \(/.test(name))) assert.match(trait(name, "Shifting Feature"), /shift/i);
 });
 test("legacy builder receipts fill only directly evidenced core species mechanics", () => {
-  assert.match(rule("Changeling"), /as an action.*limb arrangement.*must have seen it/i);
-  assert.match(rule("Changeling"), /two of Deception, Insight, Intimidation, and Persuasion/);
-  assert.match(rule("Kalashtar"), /Wisdom saves.*psychic damage.*visible creature.*one language.*one hour.*puts you to sleep/);
-  assert.match(rule("Warforged"), /six motionless.*remain conscious.*\+1 AC.*one skill and one tool proficiency.*takes one hour/);
+  assert.match(trait("Changeling", "Shapechanger"), /As an action.*never seen.*arrangement of limbs/);
+  assert.match(trait("Changeling", "Changeling Instincts"), /two of the following skills.*Deception, Insight, Intimidation, and Persuasion/);
+  assert.match(rule("Kalashtar"), /Wisdom saving throws.*psychic damage.*telepathically.*1 hour.*not to spells and other magical effects that put you to sleep/);
+  assert.match(trait("Warforged", "Sentry's Rest"), /six hours in an inactive, motionless state.*doesn't render you unconscious/);
   assert.ok(!/creature type.*Construct|become a Construct/i.test(rule("Warforged")));
 });

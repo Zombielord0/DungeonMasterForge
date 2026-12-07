@@ -4,7 +4,7 @@
 const NEWS = [
   { id:"2026-12-07-species-overviews", date:"2026-12-07", title:"Every species, subrace and lineage now has an Overview", go:"compendium", items:[
     "In the Compendium, every species, subrace and lineage now opens on an Overview tab that says what the people are like, what the option does for a character, and how they look. That includes the Eberron dragonmarks, the gith, shifters, the Tome of Foes tieflings and the monsters the Dungeon Master’s Guide lets you play.",
-    "The Rules or Progression tab now shows the book and page each one comes from. The 86 book references that only listed trait names now show each trait's full rules from the book.",
+    "The Rules or Progression tab now shows the book and page each one comes from. All 160 species book references now show each trait's full rules from the book, instead of a list of trait names or a short summary.",
     "Nothing changes on your characters: this is reading material, and the character builder offers the same choices as before."] },
   { id:"2026-12-07-magic-item-charges", date:"2026-12-07", title:"More magic items track their own charges and defenses", go:"roster", items:[
     "Wands, staffs, rings and other charged items such as the Wand of Wonder, Cube of Force, Ring of Shooting Stars, Gem of Brightness and Luck Blade now keep count of their charges on your sheet and recharge as their rules say.",

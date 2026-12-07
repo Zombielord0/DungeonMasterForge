@@ -32,7 +32,7 @@ function compendiumBookDetail(entry) {
   const details = entry.details.map(([label, value]) =>
     `<p><b>${esc(label)}</b> · ${esc(value)}</p>`).join("");
   /* entry.sum: a short summary in our own words (data/reference-summaries.json), for references with no details */
-  const summary = entry.sum ? `<p>${esc(entry.sum)}</p>` : "";
+  const summary = entry.sum && !entry.full ? `<p>${esc(entry.sum)}</p>` : ""; /* full rules make the short summary redundant */
   /* entry.srd: the item's name in the free rules (data/reference-srd-items.json), whose full text the app already has */
   if (entry.srdVariants?.length && (entry.ed || "2014") === "2014") {
     itLoad();
