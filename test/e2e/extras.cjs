@@ -66,14 +66,14 @@ const X = { sp: data("extra-spells"), mon: data("extra-monsters"), it: data("ext
     spLoad();
     const ex = ed => SP.data[ed].filter(s => s.src && dmBook(s.src).lic !== "reference");
     const a = SP.data["2014"].find(s => s.n === "Abhorrent Apparition"), b = SP.data["2024"].find(s => s.n === "Abhorrent Apparition");
-    return { refs14: SP.data["2014"].filter(s => s.ref).length, refs24: SP.data["2024"].filter(s => s.ref).length, n14: SP.data["2014"].length, n24: SP.data["2024"].length, x14: ex("2014").length, x24: ex("2024").length,
+    return { c5: SP.data["2014"].filter(s => /^c5:spell:/.test(s.recoveryId || "")).length, refs14: SP.data["2014"].filter(s => s.ref).length, refs24: SP.data["2024"].filter(s => s.ref).length, n14: SP.data["2014"].length, n24: SP.data["2024"].length, x14: ex("2014").length, x24: ex("2024").length,
       first: spFind("2014-0").n, a: a && { id: a.id, t: a.t, src: a.src, save: a.save }, b: b && { t: b.t },
       sameObj: a === b, books: [...$("#spBook").options].map(o => o.value) };
   });
   const spellExtras = ed => X.sp.filter(s => !s.ed || s.ed === ed);
   check("spells: open-book bonus spells appear in their supported editions", sp.x14 === spellExtras("2014").length && sp.x24 === spellExtras("2024").length, JSON.stringify(sp));
   /* plus the book reference spells the build adds (2026-11-23), which are 2014-only */
-  check("spells: the SRD spells keep their places", sp.first === SRD.sp["2014"][0].n && sp.n14 === SRD.sp["2014"].length + legacySpells.length + spellExtras("2014").length + sp.refs14 && sp.refs24 === 0, JSON.stringify([sp.n14, sp.refs14, sp.refs24]));
+  check("spells: the SRD spells keep their places", sp.first === SRD.sp["2014"][0].n && sp.n14 === SRD.sp["2014"].length + legacySpells.length + spellExtras("2014").length + sp.refs14 + sp.c5 && sp.refs24 === 0, JSON.stringify([sp.n14, sp.refs14, sp.refs24, sp.c5])); /* + C5 book spells promoted to full rules (issue #34) */
   check("spells: each edition has its own copy", sp.a && sp.b && !sp.sameObj);
   check("spells: 2014 and 2024 wording for casting time", sp.a.t === "1 action" && sp.b.t === "Action", JSON.stringify([sp.a, sp.b]));
   check("spells: saving throw is read", sp.a.save === "Wisdom", sp.a.save);
@@ -128,16 +128,18 @@ const X = { sp: data("extra-spells"), mon: data("extra-monsters"), it: data("ext
     const char=pcEnsure(generateCharacter({seed:"XGE-PHB-ART-REF",cls:"Artificer",level:20,race:"Human",ed:"2014"}));
     const result={
       listed:[...new Set(chosen.map(s=>s.n))].sort(),
-      allReferences:chosen.every(spellRulesIncomplete),
-      pickerLeaks:pcSpellPool(char,"2014").filter(exact).map(s=>s.n),
+      /* C5 (2026-12-07): the two Player's Handbook spells have full rules now, so they are playable; the Xanathar ones stay references */
+      allReferences:chosen.filter(s=>s.src==="xge").every(spellRulesIncomplete)&&chosen.filter(s=>s.src==="phb-2014").every(s=>!spellRulesIncomplete(s)),
+      pickerLeaks:pcSpellPool(char,"2014").filter(s=>exact(s)&&s.src==="xge").map(s=>s.n),
+      phbPlayable:pcSpellPool(char,"2014").filter(s=>exact(s)&&s.src==="phb-2014").map(s=>s.n).sort(),
       revisedLeaks:SP.data["2024"].filter(exact).map(s=>s.n),
       revisedThorn:SP.data["2024"].some(s=>s.n==="Thorn Whip"&&!spellRulesIncomplete(s)),
       catnapMaterial:chosen.some(s=>s.n==="Catnap"&&s.m==="A pinch of sand"),
     };
     SP.ed=origEdition; $("#spClass").value=origClass; return result;
   });
-  check("spells: exact Xanathar and legacy PHB Artificer notes are discoverable but cannot be prepared",
-    classRefBoundary.listed.length===16&&classRefBoundary.allReferences&&!classRefBoundary.pickerLeaks.length&&!classRefBoundary.revisedLeaks.length&&classRefBoundary.revisedThorn&&classRefBoundary.catnapMaterial,
+  check("spells: exact Xanathar Artificer notes are discoverable but cannot be prepared; the PHB ones with full rules can",
+    classRefBoundary.listed.length===16&&classRefBoundary.allReferences&&!classRefBoundary.pickerLeaks.length&&JSON.stringify(classRefBoundary.phbPlayable)==='["Elemental Weapon","Thorn Whip"]'&&!classRefBoundary.revisedLeaks.length&&classRefBoundary.revisedThorn&&classRefBoundary.catnapMaterial,
     JSON.stringify(classRefBoundary));
 
   // ---- species, subclasses, feats and backgrounds ----

@@ -132,10 +132,10 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
     const rank = !query ? 0 : normalizedName === query ? 2 : Number(normalizedName.startsWith(query));
     matches.push({ kind, name, source, group, open, ed, rank });
   };
-  const reference = (name, body, trigger, overview = null) => characterReference(name, bookOverviewTabs(overview, body, { first: true }), trigger);
+  const reference = (name, body, trigger, overview = null, rulesFirst = false) => characterReference(name, bookOverviewTabs(overview, body, { first: true, rulesFirst }), trigger);
   if (wants("Spell")) {
     spLoad();
-    for (const s of SP.data[ed].filter(spell => !spell.pend && !spell.ref)) /* reference spells are listed once, as book references */ add("Spell", s.n, s.src, s.hb, b => reference(s.n, spDetail(s, { edition: ed, actions: false }), b, revisedCoreBookOverview(ed, "Spell", s.n, !s.src && !s.hb)), [spellRulesIncomplete(s) ? "Reference only" : "", ...(s.aliases || [])].filter(Boolean).join(" · ")); /* incomplete spells say so in the list (issue #34, item 5) */
+    for (const s of SP.data[ed].filter(spell => !spell.pend && !spell.ref)) /* reference spells are listed once, as book references */ add("Spell", s.n, s.src, s.hb, b => reference(s.n, spDetail(s, { edition: ed, actions: false }), b, revisedCoreBookOverview(ed, "Spell", s.n, !s.src && !s.hb) || c5SpellBookOverview(ed, s), true) /* spells open on Rules; Overview is second (owner, 2026-12-07) */, [spellRulesIncomplete(s) ? "Reference only" : "", ...(s.aliases || [])].filter(Boolean).join(" · ")); /* incomplete spells say so in the list (issue #34, item 5) */
   }
   if (wants("Item")) {
     itLoad();

@@ -4696,7 +4696,7 @@ const { chromium } = require("playwright");
         .map(d=>[d.opts.race,d.opts.sub,d.report.matched.some(item=>item.startsWith("Species printing:")),d.report.differ.some(item=>item.startsWith("Species source"))]);
       const noPrinting=sample("Earth Genasi",undefined);
       const reviewPrinting=noPrinting.opts.race==="Genasi"&&noPrinting.report.differ.some(item=>item.startsWith("Species printing needs review."));
-      return {firstSeason,directChange,summer,spent,shortChange,afterShort,otherSeasons,lowAlly,lowSelf,sea,wardRef:wardRef?.reference,
+      return {firstSeason,directChange,summer,spent,shortChange,afterShort,otherSeasons,lowAlly,lowSelf,sea,wardRef:[!!wardRef?.reference,JSON.parse(wardRef?.catalogKey||"[]")[0],castOpts(earth,spellByCatalogKey("2014",wardRef?.catalogKey)).some(([key])=>key==="free")],
         shadarShort,shadarLong,shadarGates,genasi,wardSpent,wardShort,wardLong,cleaned,imported,reviewPrinting};
     });
     assert.equal(elvesAndGenasi.firstSeason,true);
@@ -4728,7 +4728,8 @@ const { chromium } = require("playwright");
     assert.equal(air.walk,35);
     assert.ok(water.movement.includes("Swim 40 ft"));
     assert.deepEqual(water.language,["Common","Primordial"]);
-    assert.equal(elvesAndGenasi.wardRef,true);
+    /* C5 (2026-12-07): Blade Ward has full Player's Handbook rules now, so the grant is a playable printing with its free use */
+    assert.deepEqual(elvesAndGenasi.wardRef,[false,"phb-2014",true]);
     assert.match(elvesAndGenasi.wardSpent,/Not enough/);
     assert.deepEqual([elvesAndGenasi.wardShort,elvesAndGenasi.wardLong,elvesAndGenasi.cleaned],[3,0,true]);
     assert.deepEqual(elvesAndGenasi.imported,[["Elf","Sea Elf",true,false],["Genasi","Water Genasi",true,false],
@@ -6378,14 +6379,19 @@ const { chromium } = require("playwright");
           await r.open(null);
           const dialog=document.querySelector("#characterReference[open]");
           const tabs=[...dialog.querySelectorAll('[role="tab"]')].map(b=>b.textContent);
-          const current=dialog.querySelector('[role="tabpanel"]:not([hidden])');
-          details.push({group:r.group,source:r.source,tabs,lore:current?.textContent.trim()||"",progression:!!dialog.querySelector('.progression-table')});
+          /* read the Overview panel whichever tab opens first (spells open on Rules since 2026-12-07) */
+          const overviewTab=[...dialog.querySelectorAll('[role="tab"]')].find(b=>b.textContent==="Overview");
+          const current=overviewTab?document.getElementById(overviewTab.getAttribute("aria-controls")):dialog.querySelector('[role="tabpanel"]:not([hidden])');
+          const opened=dialog.querySelector('[role="tab"][aria-selected="true"]')?.textContent||"";
+          details.push({group:r.group,source:r.source,tabs,opened,lore:current?.textContent.trim()||"",progression:!!dialog.querySelector('.progression-table')});
           dialog.close();
         }
         return details;
       },{type,name,group});
       assert.equal(results.filter(row=>row.tabs.includes("Overview")&&expected.test(row.lore)).length,1,JSON.stringify({type,name,results}));
       assert.ok(results.some(row=>row.tabs.includes(type==="Subclass"?"Progression":"Rules")), name+" rules remain available");
+      if(type==="Spell") assert.ok(results.filter(row=>row.tabs.includes("Overview")).every(row=>row.tabs[0]==="Rules"&&row.opened==="Rules"), name+": spells open on Rules, with Overview second (owner, 2026-12-07)");
+      else assert.ok(results.filter(row=>row.tabs.includes("Overview")).every(row=>row.opened==="Overview"), name+": other kinds still open on Overview");
       if(type==="Item"&&name==="Potion of Healing") assert.ok(results.some(row=>!/SRD/.test(row.source)&&!row.tabs.includes("Overview")), "same-name DMG item does not inherit the equipment text");
     }
     assert.deepEqual(await page.evaluate(()=>[
@@ -6410,7 +6416,8 @@ const { chromium } = require("playwright");
           const dialog = document.querySelector("#characterReference[open]");
           const tabs = [...dialog.querySelectorAll('[role="tab"]')];
           const overview = tabs.find(tab => tab.textContent === "Overview");
-          const link = overview && dialog.querySelector('[role="tabpanel"]:not([hidden]) a');
+          /* spells open on Rules since 2026-12-07, so read the link from the Overview's own panel */
+          const link = overview && document.getElementById(overview.getAttribute("aria-controls"))?.querySelector("a");
           const rules = tabs.find(tab => tab.textContent === "Rules");
           const href = link?.href || null;
           const label = link?.textContent || null;

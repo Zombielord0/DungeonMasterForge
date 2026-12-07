@@ -62,6 +62,26 @@ const promoted = manifest.entries.filter(e => e.kind === "Spell" && /^c5:spell:/
   });
   check("a 2014 Wizard can choose the pilot's wizard spells", !wiz.length, JSON.stringify(wiz));
 
+  /* the owner's two-tab rule: the full Rules with book and page, and an Overview (what it does or looks like, in plain words). For spells, Rules opens first (owner, 2026-12-07) */
+  const tabs = await p.evaluate(async list => {
+    const out = [];
+    for (const x of list) {
+      const { rows } = await compendiumMatches({ query: x.n, ed: x.ed, type: "Spell" });
+      const row = rows.find(r => r.name === x.n && /Player.s Handbook/.test(r.source) && r.group !== "Book reference");
+      if (!row) { out.push({ n: x.n, row: false }); continue; }
+      row.open(document.body);
+      const d = document.querySelector("#characterReference"), t = [...d.querySelectorAll('[role="tab"]')];
+      const panels = t.map(b => document.getElementById(b.getAttribute("aria-controls")));
+      out.push({ n: x.n, row: true, labels: t.map(b => b.textContent), rulesOpen: t[0]?.getAttribute("aria-selected") === "true" && t[1]?.getAttribute("aria-selected") === "false" && !panels[0]?.hidden && !!panels[1]?.hidden,
+        overview: panels[1]?.textContent || "", rules: panels[0]?.textContent || "", refs: rows.filter(r => r.name === x.n && r.group === "Book reference" && /Player.s Handbook/.test(r.source)).length });
+      d.close();
+    }
+    return out;
+  }, promoted);
+  const tabBad = tabs.filter(t => !t.row || JSON.stringify(t.labels) !== '["Rules","Overview"]' || !t.rulesOpen || t.overview.length < 60 || /\d+d\d+/.test(t.overview) ||
+    !/Player.s Handbook \(2014\), p\. \d+/.test(t.overview) || !/Full rules in the Forge's own words/.test(t.rules) || t.refs);
+  check("each opens in the Compendium on its Rules tab (full rules, book and page), with Overview as the second tab (no duplicate book-reference row)", !tabBad.length, JSON.stringify(tabBad).slice(0, 600));
+
   check("no page errors", !errs.length, errs.join(" | "));
   await browser.close(); server.close();
   console.log(fails ? `\n${fails} check(s) failed` : "\nAll C5 spell checks passed");
