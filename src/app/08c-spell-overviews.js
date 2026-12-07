@@ -26,7 +26,7 @@ const C5_SPELL_OVERVIEWS = {
   "2014|phb-2014|Circle of Power": {
     intro: "Circle of Power surrounds a paladin with holy energy that blunts hostile magic for everyone nearby on their side.",
     detailTitle: "In play",
-    detail: "Allies who stay close to the paladin are better protected against spells and magical effects, and take no damage when they save against one that would otherwise deal half damage.",
+    detail: "Allies who stay close to the paladin are better protected against spells and magical effects, and take no damage when they succeed on a save against one that would otherwise deal half damage.",
     context: "The circle moves with the paladin and lasts as long as they keep concentrating.",
     source: C5_SPELL_SOURCE_2014, sourceLabel: "Player's Handbook (2014), p. 221"
   },
