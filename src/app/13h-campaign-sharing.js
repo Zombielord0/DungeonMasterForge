@@ -65,11 +65,26 @@ function renderDMSettings() {
     </div>
     <p class="hint" role="status" data-defaults-status></p>
   </form>`;
-  root.innerHTML = defaults + (c ? `<p><strong>${esc(c.name)}</strong> · ${window.Portal?.cloud ? "Shared campaign" : "On this device"}</p>${campaignSourcesHTML(c, true)}${campaignGestaltHTML(c)}`
+  const jumps = c ? `<nav class="dm-settings-jumps" aria-label="Jump to DM settings">
+    <button class="btn sm" type="button" data-dm-settings-jump="campaignSources">Campaign rules</button>
+    <button class="btn sm" type="button" data-dm-settings-jump="campaignGestalt">Gestalt rules</button>
+    <button class="btn sm" type="button" data-dm-settings-jump="campaignCreationDefaults">New campaign defaults</button>
+  </nav>` : "";
+  root.innerHTML = jumps + defaults + (c ? `<p><strong>${esc(c.name)}</strong> · ${window.Portal?.cloud ? "Shared campaign" : "On this device"}</p>${campaignSourcesHTML(c, true)}${campaignGestaltHTML(c)}`
     : '<div class="card"><p>No active campaign to configure. Open or create a campaign first.</p><a href="#tracker">Campaign Tracker</a></div>');
   refreshDMSettingsForm($("#dmSettingsMain #campaignSources"));
 }
 $("#dmSettingsMain").addEventListener("click", event => {
+  const jump = event.target.closest("[data-dm-settings-jump]");
+  if (jump) {
+    const heading = document.getElementById(jump.dataset.dmSettingsJump)?.querySelector("h2,h3");
+    if (heading && event.currentTarget.contains(heading)) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ block: "start" });
+    }
+    return;
+  }
   const button = event.target.closest("[data-copy-campaign-defaults]"), c = button && dmSettingsCampaign();
   if (!c || button.form.querySelector('button[type="submit"]').disabled) return;
   const { mode, variants } = CharacterProgression.normalizeGestaltRules(c.gestaltRules);

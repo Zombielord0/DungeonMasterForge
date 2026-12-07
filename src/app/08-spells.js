@@ -183,15 +183,22 @@ function spText(s) {
   return `${s.n}\n${s.l ? `Level ${s.l} ${s.s}` : `${s.s} cantrip`}${s.c.length ? ` (${s.c.join(", ")})` : ""}\nCasting Time: ${s.t}${s.ri ? " or Ritual" : ""}\nRange: ${s.r}\nComponents: ${s.cp.split("").join(", ")}${s.m ? ` (${s.m})` : ""}\nDuration: ${s.co && !/concentration/i.test(s.du) ? "Concentration, " : ""}${s.du}\n\n${s.d.replace(/\*\*/g, "")}${s.h ? `\n\n${edition === "2024" ? "Using a Higher-Level Spell Slot" : "At Higher Levels"}: ${s.h}` : ""}`;
 }
 const spFind = id => SP.data[id.split("-")[0]][+id.split("-")[1]];
+function syncSpellLevelButtons() {
+  $$("#spLevels .chip").forEach(button => {
+    const selected = SP.levels.has(+button.dataset.l);
+    button.classList.toggle("on", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+}
 let spTimer = null;
 const spRerender = () => { clearTimeout(spTimer); spTimer = setTimeout(renderSpells, 110); };
 (function initSpells() {
   $("#spForm").addEventListener("input", e => { if (e.target.name === "spEd") { SP.ed = e.target.value; SP.open.clear(); } spRerender(); });
-  $("#spLevels").addEventListener("click", e => { const c = e.target.closest(".chip"); if (!c) return; const l = +c.dataset.l; SP.levels.has(l) ? SP.levels.delete(l) : SP.levels.add(l); c.classList.toggle("on"); renderSpells(); });
+  $("#spLevels").addEventListener("click", e => { const c = e.target.closest(".chip"); if (!c) return; const l = +c.dataset.l; SP.levels.has(l) ? SP.levels.delete(l) : SP.levels.add(l); syncSpellLevelButtons(); renderSpells(); });
   $("#spReset").addEventListener("click", () => {
     $("#spQ").value = ""; ["#spClass", "#spSchool", "#spTime", "#spConc", "#spDmg", "#spSave", "#spBook"].forEach(id => $(id).value = "");
     ["#spInDesc", "#spRitual", "#spNoM", "#spFav"].forEach(id => $(id).checked = false);
-    SP.levels.clear(); $$("#spLevels .chip").forEach(c => c.classList.remove("on")); renderSpells();
+    SP.levels.clear(); syncSpellLevelButtons(); renderSpells();
   });
   $("#spExpand").addEventListener("click", () => { SP.expandAll = !SP.expandAll; if (!SP.expandAll) SP.open.clear(); $("#spExpand").textContent = SP.expandAll ? "Collapse all" : "Expand all"; renderSpells(); });
   const act = async (e) => {
@@ -200,7 +207,13 @@ const spRerender = () => { clearTimeout(spTimer); spTimer = setTimeout(renderSpe
     else if (b.dataset.sp === "prep") { e.stopPropagation(); spPrepToggle(s); }
     else if (b.dataset.sp === "copy") { try { await navigator.clipboard.writeText(spText(s)); toast(`${s.n} copied`); } catch { toast("Couldn't copy here"); } return; }
     else { SP.open.has(s.id) ? SP.open.delete(s.id) : SP.open.add(s.id); if (SP.expandAll && !SP.open.has(s.id)) { SP.expandAll = false; $("#spExpand").textContent = "Expand all"; } }
-    const row = $(`.sp-row[data-id="${s.id}"]`); if (row) row.outerHTML = spRow(s);
+    const selector = `#spList .sp-row[data-id="${s.id}"]`, row = $(selector);
+    if (row) {
+      const focused = row.contains(document.activeElement);
+      const kind = document.activeElement?.dataset.sp;
+      row.outerHTML = spRow(s);
+      if (focused) ($(selector + ` [data-sp="${kind || "toggle"}"]`) || $(selector + " .sp-head"))?.focus({ preventScroll: true });
+    }
     if (b.dataset.sp === "fav" && $("#spFav").checked) renderSpells();
   };
   $("#spList").addEventListener("click", act);
@@ -211,6 +224,6 @@ function openSpellsFor(cls, maxLevel, hasCantrips) {
   $("#spReset").click();
   $("#spClass").value = cls;
   for (let l = hasCantrips ? 0 : 1; l <= maxLevel; l++) SP.levels.add(l);
-  $$("#spLevels .chip").forEach(c => c.classList.toggle("on", SP.levels.has(+c.dataset.l)));
+  syncSpellLevelButtons();
   location.hash = "spells"; renderSpells();
 }

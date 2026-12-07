@@ -2,6 +2,10 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-07-phone-dm-settings", date:"2026-12-07", title:"Jump straight to DM Settings on phones", go:"dm-settings", items:[
+    "Use the shortcut buttons to reach the current campaign’s edition and Gestalt rules or the defaults for future campaigns. The forms still save separately."] },
+  { id:"2026-12-07-phone-spell-browser", date:"2026-12-07", title:"Browse spells more easily on phones", go:"spells", items:[
+    "Level filters, group controls and preparation buttons are easier to tap. Spell cards keep their full names and details readable on narrow screens."] },
   { id:"2026-12-07-tracker-phone-navigation", date:"2026-12-07", title:"Reach campaign sections more easily on phones", go:"tracker", items:[
     "Overview, Open Session, Encounters, and Party stay up front. More sections brings the rest into reach and shows which section is open."] },
   { id:"2026-12-07-sheet-drag-resize", date:"2026-12-07", title:"Drag to resize character-sheet panels", go:"roster", items:[

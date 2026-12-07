@@ -1295,6 +1295,32 @@ nav a[data-view=journal]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 @media (max-width:600px){.fold-all-w{display:none}.fold-all{padding:0 7px}}
 .fold-all:hover,.fold-all:focus-visible{background:rgba(0,0,0,.5);border-color:var(--gold);outline:none}
 @media (prefers-reduced-motion:reduce){.fold-btn{transition:none}}
+/* Standalone Spells only: leave shared spell cards, bestiary, and character sheets alone. */
+#spLevels .chip{font-family:inherit} #spLevels .chip:not(.on){color:var(--text)}
+#spLevels .chip:focus-visible,#spList :is(.sp-star,.sp-head):focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+@media (max-width:700px),(pointer:coarse){
+  #view-spells :is(#spFiltersBtn,#spReset,#spExpand,#spLevels .chip,#spTargetRow select,#spForm input[type=search],#spForm select,#spForm .seg .opt span,#spForm .check,#spList .sp-detail button){min-height:44px}
+  #view-spells #spLevels .chip{min-width:44px;padding-inline:10px}
+  #view-spells #spForm .check{display:flex;align-items:center}
+  #spList :is(.fold-btn,.fold-all,.sp-star){min-width:44px;min-height:44px;margin:0}
+  #spList .sec-h{gap:5px;min-height:48px}
+  #spList .sec.foldable>.sec-h h3{flex:1 1 auto;max-width:none;white-space:normal;overflow-wrap:anywhere}
+  #spList .sec-h>.sp{display:none}
+  #spList .fold-all{padding-inline:7px}
+  #spList .fold-all-w{display:inline;white-space:nowrap}
+}
+@media (max-width:700px){
+  #view-spells>.layout>div{min-width:0}
+  #spList .sp-head{min-height:48px;grid-template-columns:44px minmax(0,1fr);gap:4px 9px}
+  #spList .sp-star{grid-row:1/span 3;align-self:start}
+  #spList .sp-name{grid-column:2;overflow-wrap:anywhere}
+  #spList .sp-meta:not(.hide-sm),#spList .sp-tags{grid-column:2}
+  #spList .sp-tags{flex-wrap:wrap;justify-content:flex-start}
+  #spList .sp-tags:empty{display:none}
+  #spList .sp-detail{margin-inline:4px;overflow-wrap:anywhere;overflow-x:auto}
+  #spList .sp-stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}
+  #spList .sp-detail .actions{flex-wrap:wrap}
+}
 /* the Characters tab (forge, saved characters and the sheet in one tab, 2026-11-19) */
 #rosterBox>summary{padding:8px 0;cursor:pointer;font-family:Cinzel,serif;color:var(--gold2)}
 #rosterBox:not([open])>summary{min-height:44px}
@@ -2026,6 +2052,18 @@ html.fight-open{overflow:hidden}
 /* A campaign edition lock removes other edition choices without hiding existing sheets. */
 .opt[hidden], #campaignSources [data-book-edition][hidden], #campaignSources [data-legacy-species][hidden]{display:none}
 #dmSettingsMain form{margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:10px}
+.dm-settings-jumps{display:none}
+@media (max-width:700px),(pointer:coarse){
+  #dmSettingsMain .dm-settings-jumps{display:flex;flex-wrap:wrap;gap:8px;margin-block:10px}
+  #dmSettingsMain .dm-settings-jumps button{flex:1 1 auto}
+  #dmSettingsMain form,#dmSettingsMain fieldset{min-width:0;overflow-wrap:anywhere}
+  #dmSettingsMain :is(button,select,summary,.check,input[type=text]){min-height:44px}
+  #dmSettingsMain :is(button,select,summary){max-width:100%;white-space:normal}
+  #dmSettingsMain summary{padding-block:10px;cursor:pointer}
+  #dmSettingsMain .check input{flex:0 0 auto}
+  #dmSettingsMain [data-gbrulings] .row{flex-wrap:wrap}
+  #dmSettingsMain :is(h2,h3){scroll-margin-top:80px}
+}
 
 /* Personal Layout Edit: use a coarser grid when an intermediate-width card would be too narrow. */
 @media (min-width:901px) {
