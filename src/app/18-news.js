@@ -7,6 +7,9 @@ const NEWS = [
     "A class's book reference has its hit points, proficiencies, starting equipment and every feature, level by level.",
     "When you open one of those subclasses to choose it, the book's full text now appears under its Level 1–20 table too.",
     "The 2019 Eberron Artificer and its three specialists still show a summary for now."] },
+  { id:"2026-12-07-campaign-stored-spell-handoff", date:"2026-12-07", title:"Share an Artificer’s stored spell with the campaign party", go:"roster", items:[
+    "In Abilities, open Campaign stored spells to offer use to another signed-in character in the party. After they accept, their sheet can record uses against your one shared pool. You can recall the offer without recharging.",
+    "The physical item remains in your inventory. Confirm who is holding it, spell effects, and Concentration at the table."] },
   { id:"2026-12-07-subclass-overviews", date:"2026-12-07", title:"Every subclass now opens on an Overview", go:"compendium", items:[
     "In the Compendium, every class and subclass now opens on an Overview: the book's own opening description of the subclass, and what it gives you at each level.",
     "That covers every book the Forge has: Xanathar's, Tasha's, the Sword Coast, Heroes of Faerûn, Ravenloft, World of Warcraft, Tome of Heroes, Tal'Dorei, Open5e and the rest.",

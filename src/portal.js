@@ -48,6 +48,7 @@ const Portal = window.Portal = {
   flushForReload: () => S.privateMode ? flushPrivate() : flushSheetsForReload(),
   privateMode: () => S.privateMode,
   privateActions,
+  storedLoanActions,
   ownerTag,
   renderParty: () => { renderParty(true); chatKick(); },
   renderWhispers: () => { renderWhispers(); chatKick(); },
@@ -524,7 +525,7 @@ function privateActions(c) {
 }
 async function savePrivateCopy(c) {
   const id = uid("pc");
-  const r = await api("me/docs/" + PRIVATE_DOC + id, {method:"PUT",body:{data:{...c,id},baseVersion:0}});
+  const r = await api("me/docs/" + PRIVATE_DOC + id, {method:"PUT",body:{data:{...pcFileMake(c).character,id},baseVersion:0}});
   if (!r.ok) throw Error(r.data.error || "Couldn't save a private copy.");
   return id;
 }
@@ -566,6 +567,88 @@ document.addEventListener("click",async e => {
   catch(e) { toast(e.message || "Couldn't save a private copy."); }
   finally { button.disabled = false; }
 });
+
+/* Shared spell use is distinct from equipment and never copies a character's inventory. */
+function storedLoanActions(c) {
+  if(!Portal.cloud||!ownsShareableSheet(c)||!S.party.has(c.id)||CharacterProgression.isGestalt(c))return "";
+  return '<div class="pc-actions"><button class="btn sm" type="button" data-stored-loan-open>Campaign stored spells</button></div>';
+}
+document.addEventListener("click", e => {
+  if(!e.target.closest("[data-stored-loan-open]"))return;
+  const c=rosterCur();
+  if(storedLoanActions(c))openStoredSpellLoans(c.id);
+});
+async function openStoredSpellLoans(sheetId) {
+  const campaign=S.camp.id, userId=S.user.id, path=campPath("stored-spell-loans");
+  const here=()=>Portal.cloud&&S.camp?.id===campaign&&S.user?.id===userId&&S.party.has(sheetId)&&S.owners.get(sheetId)?.id===userId;
+  const g=gate('<div id="storedLoanGate" class="gate-sec"><h3>Campaign stored spells</h3><p role="status">Loading shared uses…</p><p class="gate-err" role="alert" hidden></p><button class="btn" type="button" data-loan-close>Close</button></div>');
+  const panel=g.querySelector("#storedLoanGate");
+  panel.querySelector("[data-loan-close]").onclick=closeGate;
+  const open=()=>here()&&g.classList.contains("open")&&g.contains(panel);
+  const button=(i,a,t,disabled=false)=>`<button class="btn sm" type="button" data-loan-index="${i}" data-loan-action="${a}" ${disabled?"disabled":""}>${t}</button>`;
+  async function refresh() {
+    if(!open())return;
+    const result=await api(path);
+    if(!open())return;
+    if(!result.ok)throw Error(result.data.error||"Couldn’t load campaign stored spells.");
+    const payload=result.data;
+    const loans=(payload.loans||[]).filter(x=>(x.owner&&x.sourceId===sheetId)||(x.recipient&&x.holderId===sheetId));
+    const source=(payload.sources||[]).find(x=>x.id===sheetId);
+    const targets=(payload.targets||[]).filter(x=>x.id!==sheetId);
+    const ownsLive=loans.some(x=>x.owner&&x.sourceId===sheetId&&x.phase!=="recalled");
+    const cards=loans.map((x,i)=>{
+      const owner=x.owner&&x.sourceId===sheetId;
+      const cast=x.phase==="recalled"?owner:x.phase==="accepted"&&!owner;
+      const actions=(owner&&x.phase!=="recalled"?button(i,"recall","Recall without recharging"):"")+
+        (!owner&&x.phase==="offered"?button(i,"accept","Accept")+button(i,"decline","Decline"):"")+
+        (cast?button(i,"use","Record use at the table",x.remaining===0||x.usedThisTurn)+(x.edition==="2024"&&x.usedThisTurn?button(i,"nextTurn","Confirm previous user’s next turn"):""):"");
+      return `<div class="gate-sec"><b>${esc(x.spell)} · ${esc(x.item)}</b>
+        <p class="muted">${esc(owner?(x.phase==="recalled"?"Recalled to your sheet":x.phase+" · "+(x.holderName||"Holder unavailable")):"From "+x.sourceName)} · ${x.remaining}/${x.max} uses · DC ${x.dc}, spell attack ${sgn(x.attack)}</p>
+        <div class="actions">${actions}</div></div>`;
+    }).join("");
+    panel.innerHTML=`<h3>Campaign stored spells</h3>
+      <p class="muted">Confirm the physical handoff and spell effect at the table. No equipment changes sheets. The holder maintains any required Concentration.</p>
+      <p class="gate-err" role="alert" hidden></p>${cards||'<p class="muted">No offers or assigned spells for this sheet.</p>'}
+      ${source&&!ownsLive&&targets.length&&source.remaining>0?`<form id="storedLoanOffer" class="gate-sec">
+        <div class="field"><label for="storedLoanTarget">Offer ${esc(source.spell)} to a party character</label>
+        <select id="storedLoanTarget" required><option value="">Choose a character</option>${targets.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select></div>
+        <button class="btn primary sm" type="submit">Offer stored spell</button></form>`:""}
+      <button class="btn" type="button" data-loan-close>Close</button> <button class="btn sm" type="button" data-loan-refresh>Refresh offers</button>`;
+    panel.querySelector("[data-loan-close]").onclick=closeGate;
+    panel.querySelector("[data-loan-refresh]").onclick=()=>refresh().catch(e=>gateError(g,e.message));
+    const form=panel.querySelector("#storedLoanOffer");
+    if(form)form.onsubmit=e=>{
+      e.preventDefault();
+      const holderId=form.querySelector("#storedLoanTarget").value;
+      if(targets.some(t=>t.id===holderId))run(source.id,{action:"offer",holderId,version:source.version});
+    };
+    panel.querySelectorAll("[data-loan-action]").forEach(node=>node.onclick=()=>{
+      const loan=loans[Number(node.dataset.loanIndex)];
+      if(loan)run(loan.sourceId,{action:node.dataset.loanAction,loanId:loan.id,version:loan.version});
+    });
+  }
+  let committing=false;
+  async function run(sourceId,command) {
+    if(!open()||committing)return;
+    committing=true;
+    const enabled=[...panel.querySelectorAll("button:not([disabled])")];
+    enabled.forEach(node=>node.disabled=true);
+    try {
+      if(!await flushSheetsForReload()||!open())throw Error("Save your character edits before changing the stored spell.");
+      const r=await api(path+"/"+encodeURIComponent(sourceId),{method:"POST",body:command});
+      if(!open())return;
+      if(!r.ok){await refresh();throw Error(r.data.error||"That stored spell is no longer available.");}
+      if(command.action==="use")toast("Recorded one use of "+(r.data.loan?.spell||"the stored spell")+". The holder resolves the effect at the table.");
+      await poll();
+      await refresh();
+    }catch(e){if(open())gateError(g,e.message||"Couldn’t update the stored spell.");}
+    finally{committing=false;if(open())enabled.filter(node=>node.isConnected).forEach(node=>node.disabled=false);}
+  }
+  try {
+    if(!await flushSheetsForReload())throw Error("Save your character edits before checking stored spells.");
+    await refresh();
+  }catch(e){if(open())gateError(g,e.message||"Couldn’t load stored spells.");}
+}
 
 /* ------------------------------------------------------------ character sync */
 async function startCloud() {
