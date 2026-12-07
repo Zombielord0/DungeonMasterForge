@@ -166,3 +166,7 @@ The final 20 original built-in Player’s Handbook subclass Overviews are now at
 ## Complete revised 2024 built-in subclass Overviews
 
 All 48 revised built-in subclasses have separate reading panes: 12 in the public Basic Rules and the 36 other [2024 Player’s Handbook](https://www.dndbeyond.com/sources/dnd/phb-2024) printings. The Handbook-only entries are attributed to the Handbook, not to SRD 5.2. See [description recovery](class-subclass-description-recovery.md) for the exact licensed feature-source checks. The Compendium applies each campaign’s existing book permissions to the corrected source. Character-builder options, grants and runtime remain unchanged. Legacy, supplemental, and homebrew entries are not substituted for the native revised printing.
+
+## Original Tasha’s Fighter, Monk, Paladin, Ranger, and Rogue subclasses
+
+Ten exact 2014-rule printings from [Tasha’s Cauldron of Everything](https://www.dndbeyond.com/sources/dnd/tcoe), pp. 42–65, have original Overviews alongside the existing level 1–20 Progression: Psi Warrior, Rune Knight, Way of Mercy, Way of the Astral Self, Oath of Glory, Oath of the Watchers, Fey Wanderer, Swarmkeeper, Phantom and Soulknife. These use the exact source and printing IDs from the earlier licensed rules-text review. Same-name 2024, Theros and other printings do not inherit the Tasha’s text. The update does not change availability, class choices, rule execution or spell grants.

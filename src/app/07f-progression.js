@@ -1095,6 +1095,7 @@ function openProgression(ed, kind, name, option, trigger, { setLineage, requireL
   const bookOverview = kind === "class" ? (builtIn ? coreClassBookOverview(ed, name) : (artificerBookOverview(ed, name, classEntry) ?? azerothClassBookOverview(ed, name, classEntry)))
     : kind === "species" ? speciesOverview(option)
     : kind === "subclass" ? artificerSpecialistBookOverview(ed, name, option, exactSubclass)
+      ?? tashaSubclassBookOverview(ed, name, option, exactSubclass)
       ?? legacyCoreSubclassOverview(ed, name, option, subclass, printing, exactSubclass)
       ?? revisedPHBSubclassOverview(ed, name, option, subclass, printing, exactSubclass)
       ?? revisedCoreBookOverview(ed, "Subclass", name + "|" + option,

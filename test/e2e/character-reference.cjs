@@ -6803,6 +6803,51 @@ const { chromium } = require("playwright");
     assert.match(tashasClerics.details[0],/Tasha.*Emboldening Bond.*10 minutes.*once per turn.*Balm of Peace.*2d6/s);
     assert.match(tashasClerics.details[1],/Tasha.*Eyes of Night.*300 feet.*Twilight Sanctuary.*30-foot-radius.*incapacitated.*ends its turn.*charmed or frightened.*half cover/s);
 
+    // Exact 2014-rule Tasha overview pairs.
+    const tashaOverviewPairs = await page.evaluate(async () => {
+      const cases = [
+        ["Fighter", "Psi Warrior"], ["Fighter", "Rune Knight"],
+        ["Monk", "Way of Mercy"], ["Monk", "Way of the Astral Self"],
+        ["Paladin", "Oath of Glory"], ["Paladin", "Oath of the Watchers"],
+        ["Ranger", "Fey Wanderer"], ["Ranger", "Swarmkeeper"],
+        ["Rogue", "Phantom"], ["Rogue", "Soulknife"],
+      ];
+      const out = [];
+      for (const [cls, name] of cases) {
+        const choice = (await compendiumMatches({ query: name, ed: "2014", type: "Subclass" })).rows
+          .find(r => r.name === name && r.group === cls && r.source.includes("Tasha"));
+        choice?.open(null);
+        const modal = document.querySelector("#characterReference");
+        const about = modal?.querySelector('[role="tab"]');
+        const panel = about && document.getElementById(about.getAttribute("aria-controls"));
+        const progression = about?.nextElementSibling;
+        const startsInOverview = about?.getAttribute("aria-selected");
+        progression?.click();
+        out.push({ name, label: panel?.querySelector("a")?.textContent, startsInOverview,
+          progression: progression?.textContent, rows: modal?.querySelectorAll("tbody tr").length,
+          visible: progression?.getAttribute("aria-selected") });
+        modal?.close();
+      }
+      const tce = subclassEntry("2014", "Paladin", "Oath of Glory", true, "reference-tce-paladin-oath-of-glory");
+      const theros = subclassEntry("2014", "Paladin", "Oath of Glory", true, "reference-mot-paladin-oath-of-glory");
+      const negative = [tashaSubclassBookOverview("2014", "Paladin", "Oath of Glory", theros),
+        tashaSubclassBookOverview("2024", "Paladin", "Oath of Glory", tce),
+        tashaSubclassBookOverview("2014", "Paladin", "Oath of Glory", { ...tce, id: "custom" }),
+        tashaSubclassBookOverview("2014", "Ranger", "Oath of Glory", tce)];
+      return { out, negative };
+    });
+    assert.equal(tashaOverviewPairs.out.length, 10);
+    for (const row of tashaOverviewPairs.out) {
+      assert.match(row.label, /^Tasha’s Cauldron of Everything, pp\. /);
+      assert.ok(row.label.endsWith(": " + row.name));
+      assert.equal(row.startsInOverview, "true");
+      assert.equal(row.progression, "Progression");
+      assert.equal(row.visible, "true");
+      assert.equal(row.rows, 20);
+    }
+    assert.deepEqual(tashaOverviewPairs.negative, [null, null, null, null]);
+    // End exact 2014-rule Tasha overview pairs.
+
     const tceFighters=await page.evaluate(async()=>{
       const rows=[];
       for(const [name,id] of [["Psi Warrior","reference-tce-fighter-psi-warrior"],["Rune Knight","reference-tce-fighter-rune-knight"]]){

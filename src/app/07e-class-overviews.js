@@ -265,3 +265,27 @@ function coreClassBookOverview(ed, name) {
     sourceLabel: ed + " Basic Rules: " + name
   };
 }
+
+// These summaries are for the original, source-identified Tasha printings only.
+const TASHA_SUBCLASS_OVERVIEWS = {
+  "Fighter|Psi Warrior": ["fighter-psi-warrior", "42–43", "A Psi Warrior trains the mind as deliberately as the body. An unseen push or shield can be as important to this Fighter as a well-placed weapon strike.", "The original printing lets the Fighter spend its psionic dice to protect an ally, drive a blow home or move an object or willing creature. A short or long rest also refreshes some abilities separately from the pool of dice."],
+  "Fighter|Rune Knight": ["fighter-rune-knight", "44–46", "A Rune Knight studies the work of giants and carves that magic into armor, weapons or other gear. The runes can change how the Fighter approaches a problem before a fight even begins.", "Each rune offers an ongoing benefit as well as a power the Fighter can invoke. Giant’s Might can increase the Fighter’s size, while Runic Shield gives them a way to interfere with a hit on someone else."],
+  "Monk|Way of Mercy": ["monk-way-of-mercy", "49–50", "A Mercy Monk learns to treat pain and illness as well as deliver a disabling strike. A mask can make the same traveler recognizable as a healer or unsettling as an opponent.", "The original ki-powered hands can heal or inflict necrotic damage. Further training lets the monk remedy a disease or certain conditions, and the final technique can return a recently dead creature to life within its limits."],
+  "Monk|Way of the Astral Self": ["monk-way-of-the-astral-self", "50–51", "An Astral Self Monk draws out a visible expression of their inner self. Its appearance can say more about the character than their ordinary clothing or weapons.", "The arms extend the monk’s striking reach and let Wisdom take the place of Strength for some tasks. The visage, body and fully awakened form add their own abilities rather than replacing all the earlier ones."],
+  "Paladin|Oath of Glory": ["paladin-oath-of-glory", "53–54", "A Glory Paladin tries to become the kind of hero whose deeds inspire others. The oath prizes building the strength and discipline to do something remarkable when it counts.", "In Tasha’s printing, Channel Divinity can enhance physical feats or help the Paladin and companions absorb harm after a Divine Smite. The original Aura of Alacrity has a small reach for helping nearby allies move faster."],
+  "Paladin|Oath of the Watchers": ["paladin-oath-of-the-watchers", "54–55", "A Watchers Paladin keeps guard against threats from beyond the plane. To this order, recognizing danger early and staying clear-headed are as valuable as a strong sword arm.", "The oath can bolster mental saving throws or turn certain extraplanar creatures. Its aura helps nearby allies act earlier, and a later feature can deal force damage after someone succeeds on a mental saving throw."],
+  "Ranger|Fey Wanderer": ["ranger-fey-wanderer", "58–59", "A Fey Wanderer carries a touch of the Feywild into ordinary lands. A fey gift can give away that connection, and the Ranger can be as effective in a tense conversation as on a hunt.", "The original subclass can turn a resisted charm or fright into pressure on another creature. It learns Dispel Magic at Ranger 9, with Summon Fey coming from a separate feature at level 11."],
+  "Ranger|Swarmkeeper": ["ranger-swarmkeeper", "59–60", "A Swarmkeeper travels with a host of nature spirits. They might look like insects, birds or tiny figures that gather around the Ranger’s person or equipment.", "After an attack hits, the original swarm can add piercing damage, push the target on a failed save or move the Ranger. Later it can carry the Ranger through the air or help them disperse and reappear when hurt."],
+  "Rogue|Phantom": ["rogue-phantom", "62–63", "A Phantom Rogue keeps company with the dead long enough to borrow some of what they knew. This can make the Rogue an investigator of old secrets as readily as an assassin.", "This printing lets a Sneak Attack send a necrotic echo toward a second creature. Later the Rogue can collect tokens from the departed and briefly take on a form that can pass through solid obstacles."],
+  "Rogue|Soulknife": ["rogue-soulknife", "63–65", "A Soulknife turns focused thought into a weapon. The same psionic training makes it possible to communicate quietly and to put extra effort behind a difficult skill check.", "In the original printing, the psychic blade appears when taking the Attack action and has a normal thrown range of 60 feet, with no long range. Later training supports teleportation, concealment and a stunning strike."],
+};
+function tashaSubclassBookOverview(ed, cls, name, entry) {
+  const key = cls + "|" + name;
+  if (ed !== "2014" || entry?.src !== "tce" || (entry.sourceEdition || entry.ed) !== "2014"
+      || !Object.hasOwn(TASHA_SUBCLASS_OVERVIEWS, key)) return null;
+  const [id, pages, intro, detail] = TASHA_SUBCLASS_OVERVIEWS[key];
+  if (entry.id !== "reference-tce-" + id) return null;
+  return { intro, detail, detailTitle: "What distinguishes it",
+    source: "https://www.dndbeyond.com/sources/dnd/tcoe",
+    sourceLabel: "Tasha’s Cauldron of Everything, pp. " + pages + ": " + name };
+}
