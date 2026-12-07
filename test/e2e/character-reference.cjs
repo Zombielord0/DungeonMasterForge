@@ -5335,6 +5335,166 @@ const { chromium } = require("playwright");
       return leaks;
     });
     assert.equal(legacyUnresolved, false);
+    // Original non-SRD PHB reading panes use that book, not a similarly named option.
+    for (const [cls, name, pageNumber, expected, feature] of [
+      ["Bard", "College of Valor", "55", /extra weapon damage/, /Combat Inspiration/],
+      ["Druid", "Circle of the Moon", "69", /heal while transformed/, /Combat Wild Shape/],
+      ["Fighter", "Battle Master", "73–74", /limited selection of maneuvers/, /Combat Superiority/],
+      ["Fighter", "Eldritch Knight", "74–75", /action cantrip/, /Weapon Bond/],
+      ["Paladin", "Oath of the Ancients", "86–87", /damage from spells/, /Aura of Warding/],
+      ["Paladin", "Oath of Vengeance", "87–88", /one chosen foe/, /Relentless Avenger/],
+      ["Ranger", "Beast Master", "93", /qualifying beast/, /Ranger.s Companion/],
+      ["Rogue", "Arcane Trickster", "97–98", /enchantment or illusion/, /Mage Hand Legerdemain/],
+    ]) {
+      const found = await page.evaluate(async ({cls, name}) => {
+        const {rows} = await compendiumMatches({ed: "2014", type: "Subclass", query: name});
+        const matching = rows.filter(r => r.name === name && r.group === cls);
+        const exact = matching.filter(r => r.source === dmBook("phb-2014").name);
+        if (exact.length === 1) await exact[0].open(null);
+        return { count: exact.length, generic: matching.some(r => r.source.startsWith("SRD")) };
+      }, {cls, name});
+      assert.deepEqual(found, { count: 1, generic: false }, "Original PHB printing: " + cls + " / " + name);
+      const dialog = page.locator("#characterReference[open]");
+      assert.match(await dialog.getByRole("tabpanel").textContent(), expected);
+      const link = dialog.getByRole("tabpanel").getByRole("link");
+      assert.equal(await link.textContent(), "2014 Player’s Handbook, " + (pageNumber.includes("–") ? "pp. " : "p. ") + pageNumber + ": " + name);
+      assert.equal(await link.getAttribute("href"), "https://www.dndbeyond.com/sources/dnd/phb-2014");
+      await dialog.getByRole("tab", {name:"Progression", exact:true}).click();
+      assert.equal(await dialog.locator(".progression-table tbody tr").count(),20);
+      assert.match(await dialog.getByRole("tabpanel").textContent(), feature);
+      await dialog.getByRole("button", {name:"Close", exact:true}).click();
+    }
+    assert.deepEqual(await page.evaluate(() => [
+      legacyCoreSubclassOverview("2024", "Ranger", "Beast Master", ["Beast Master"]),
+      legacyCoreSubclassOverview("2014", "Ranger", "Beast Master", ["Beast Master"], "tasha", {src:"tce", ed:"2014"}),
+      legacyCoreSubclassOverview("2014", "Bard", "College of Valor", ["College of Valor", "", true]),
+    ]), [null, null, null]);
+    console.log("PASS: exact non-SRD 2014 PHB subclass Overviews link the book and retain Progression");
+    // Finish the 2014 PHB built-in roster without misattributing any PHB row to the SRD.
+    for (const [cls, name, printedPages, expected] of [
+      ["Barbarian", "Path of the Totem Warrior", "p. 50", /first animal/],
+      ["Cleric", "Knowledge Domain", "pp. 59–63", /temporary proficiency/],
+      ["Cleric", "Light Domain", "pp. 59–63", /sudden flare/],
+      ["Cleric", "Nature Domain", "pp. 59–63", /Druid cantrip/],
+      ["Cleric", "Tempest Domain", "pp. 59–63", /maximize a roll/],
+      ["Cleric", "Trickery Domain", "pp. 59–63", /apparent origin/],
+      ["Cleric", "War Domain", "pp. 59–63", /ally’s attack/],
+      ["Monk", "Way of Shadow", "pp. 80–81", /places of dim light or darkness/],
+      ["Monk", "Way of the Four Elements", "pp. 80–81", /selected techniques/],
+      ["Rogue", "Assassin", "pp. 97–98", /not the same thing/],
+      ["Sorcerer", "Wild Magic", "pp. 103–104", /DM’s call/],
+      ["Warlock", "The Archfey", "pp. 108–110", /rather than automatic spells/],
+      ["Warlock", "The Great Old One", "pp. 108–110", /matching reply/],
+      ["Wizard", "School of Abjuration", "pp. 115–119", /before the wizard/],
+      ["Wizard", "School of Conjuration", "pp. 115–119", /temporary copy/],
+      ["Wizard", "School of Divination", "pp. 115–119", /records rolls in advance/],
+      ["Wizard", "School of Enchantment", "pp. 115–119", /spends actions to sustain/],
+      ["Wizard", "School of Illusion", "pp. 115–119", /one inanimate part/],
+      ["Wizard", "School of Necromancy", "pp. 115–119", /signature animation spell/],
+      ["Wizard", "School of Transmutation", "pp. 115–119", /selected benefit/],
+    ]) {
+      const attributed = await page.evaluate(async ({cls, name}) => {
+        const {rows} = await compendiumMatches({ed:"2014", type:"Subclass", query:name});
+        const matching = rows.filter(row=>row.group===cls && row.name===name);
+        const native = matching.filter(row=>row.source===dmBook("phb-2014").name);
+        if (native.length === 1) await native[0].open(null);
+        return [native.length, matching.some(row=>row.source==="SRD 5.1")];
+      }, {cls, name});
+      assert.deepEqual(attributed, [1,false], cls + " / " + name);
+      const dialog = page.locator("#characterReference[open]");
+      assert.match(await dialog.getByRole("tabpanel").textContent(), expected);
+      const sourceLink = dialog.getByRole("tabpanel").getByRole("link");
+      assert.equal(await sourceLink.textContent(), "2014 Player’s Handbook, " + printedPages + ": " + name);
+      assert.equal(await sourceLink.getAttribute("href"), "https://www.dndbeyond.com/sources/dnd/phb-2014");
+      await dialog.getByRole("tab", {name:"Progression", exact:true}).click();
+      assert.equal(await dialog.locator(".progression-table tbody tr").count(),20);
+      await dialog.getByRole("button", {name:"Close", exact:true}).click();
+    }
+    const coreLegacyOverviewRoster = await page.evaluate(() => {
+      const builtIns=Object.entries(SUBCLASSES["2014"]).flatMap(([cls, subs])=>subs.map(([name])=>cls+"|"+name));
+      const allCovered=builtIns.every(key=>Object.hasOwn(LEGACY_CORE_SUBCLASS_OVERVIEWS,key));
+      return {count: builtIns.length, phb: builtIns.filter(key=>LEGACY_CORE_SUBCLASS_OVERVIEWS[key]?.phbOnly).length, allCovered};
+    });
+    assert.deepEqual(coreLegacyOverviewRoster, {count:40, phb:28, allCovered:true});
+    console.log("PASS: all 40 original built-in subclass Overviews distinguish the 12 public rules entries and 28 other Handbook printings");
+    // Handbook labels must also respect the actual campaign book selection.
+    assert.deepEqual(await page.evaluate(async () => {
+      const previous=activeId, id="c-legacy-handbook-proof";
+      const measure=async books=>{
+        Store.cache.set(id,{id,sourceRules:{edition:"2014",books,homebrew:false,strict:true}});
+        const {rows}=await compendiumMatches({ed:"2014",type:"Subclass"});
+        return {
+          champion:rows.some(r=>r.group==="Fighter"&&r.name==="Champion"&&r.source==="SRD 5.1"),
+          battleMaster:rows.some(r=>r.group==="Fighter"&&r.name==="Battle Master"&&r.source===dmBook("phb-2014").name),
+          roleplayChoice:campaignSubclassChoices("2014","Fighter").some(([n])=>n==="Battle Master"),
+        };
+      };
+      try { activeId=id; return [await measure([]),await measure(["phb-2014"])]; }
+      finally { activeId=previous; Store.cache.delete(id); }
+    }),[
+      {champion:true,battleMaster:false,roleplayChoice:true},
+      {champion:true,battleMaster:true,roleplayChoice:true},
+    ]);
+    console.log("PASS: legacy Handbook-only references respect enabled campaign books without changing character-builder choices");
+    // Distinguish the 36 Handbook-only subclasses from the 12 revised public SRD printings.
+    const allRevisedSubclasses = await page.evaluate(async () => {
+      const pick = await compendiumMatches({ed:"2024",type:"Subclass",query:""});
+      const entries=Object.entries(SUBCLASSES["2024"]).flatMap(([cls, rows])=>rows.map(([name])=>({cls,name})));
+      const result=[];
+      for (const {cls,name} of entries) {
+        const srd=Object.hasOwn(SRD_REVISED_SUBCLASS_SOURCES,name);
+        const matches=pick.rows.filter(row=>row.group===cls && row.name===name);
+        const correct=matches.filter(row=>row.source===(srd?"SRD 5.2":dmBook("phb-2024").name));
+        if (correct.length!==1) throw Error("Native subclass source is missing or duplicated: "+cls+" / "+name);
+        if (!srd && matches.some(row=>row.source==="SRD 5.2")) throw Error("Handbook subclass also mislabeled SRD: "+name);
+        await correct[0].open(null);
+        const dialog=document.querySelector("#characterReference[open]");
+        const tabs=[...dialog.querySelectorAll('[role="tab"]')];
+        const link=dialog.querySelector('[role="tabpanel"]:not([hidden]) a');
+        const words=dialog.querySelector('[role="tabpanel"]:not([hidden])')?.textContent || "";
+        const progress=tabs.find(tab=>tab.textContent==="Progression");
+        progress?.click();
+        result.push({ name, srd, tabs:tabs.map(t=>t.textContent), label:link?.textContent || "", href:link?.href || "",
+          enough:words.trim().length>140, rows:dialog.querySelectorAll(".progression-table tbody tr").length,
+          progress:progress?.getAttribute("aria-selected")==="true" });
+        dialog.close();
+      }
+      return result;
+    });
+    assert.equal(allRevisedSubclasses.length,48);
+    assert.equal(allRevisedSubclasses.filter(row=>row.srd).length,12);
+    for (const row of allRevisedSubclasses) {
+      assert.deepEqual(row.tabs,["Overview","Progression"], row.name);
+      assert.ok(row.enough && row.rows===20 && row.progress, row.name);
+      if (!row.srd) assert.deepEqual([row.label,row.href],["2024 Player’s Handbook: "+row.name,"https://www.dndbeyond.com/sources/dnd/phb-2024"]);
+    }
+    assert.deepEqual(await page.evaluate(()=>[
+      revisedPHBSubclassOverview("2014","Fighter","Battle Master",["Battle Master"]),
+      revisedPHBSubclassOverview("2024","Ranger","Fey Wanderer",["Fey Wanderer"],"original-tasha",{src:"tce",ed:"2014"}),
+      revisedPHBSubclassOverview("2024","Fighter","Battle Master",["Battle Master"],"unknown-alternate",null),
+      revisedPHBSubclassOverview("2024","Fighter","Battle Master",["Battle Master","",true]),
+      revisedPHBSubclassOverview("2024","Fighter","Champion",["Champion"]),
+    ]),Array(5).fill(null));
+    console.log("PASS: all 48 revised built-in subclass Overviews differentiate SRD and Handbook sources");
+    // Revised Handbook references also inherit the campaign’s source selection.
+    assert.deepEqual(await page.evaluate(async () => {
+      const previous=activeId, id="c-revised-handbook-proof";
+      const measure=async books=>{
+        Store.cache.set(id,{id,sourceRules:{edition:"2024",books,homebrew:false,strict:true}});
+        const {rows}=await compendiumMatches({ed:"2024",type:"Subclass"});
+        return {
+          champion:rows.some(r=>r.group==="Fighter"&&r.name==="Champion"&&r.source==="SRD 5.2"),
+          battleMaster:rows.some(r=>r.group==="Fighter"&&r.name==="Battle Master"&&r.source===dmBook("phb-2024").name),
+          builderChoice:campaignSubclassChoices("2024","Fighter").some(([n])=>n==="Battle Master"),
+        };
+      };
+      try { activeId=id; return [await measure(["phb-2014"]),await measure(["phb-2024"])]; }
+      finally { activeId=previous; Store.cache.delete(id); }
+    }),[
+      {champion:true,battleMaster:false,builderChoice:true},
+      {champion:true,battleMaster:true,builderChoice:true},
+    ]);
+    console.log("PASS: revised Handbook-only references follow the actual enabled edition and book");
     const bookTabsScope=await page.evaluate(()=>{
       bsLoad();
       const cat=BS.data["2024"].find(x=>x.n==="Cat"&&!x.src);

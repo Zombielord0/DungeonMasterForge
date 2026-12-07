@@ -173,9 +173,17 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
           printings.set(entry.src, entry.id);
         }
         const open = (button, printing) => openProgression(ed, "subclass", name, sub, button, { campaign: true, printing, overviewFirst: true });
-        add("Subclass", sub, src, hb, b => open(b, printings.get(src)), name);
+        // Handbook-only built-ins use their true source so campaign book filters apply.
+        const key = name + "|" + sub;
+        const handbookSource = !src && !hb && (ed === "2014" && LEGACY_CORE_SUBCLASS_OVERVIEWS[key]?.phbOnly
+          ? "phb-2014" : ed === "2024" && Object.hasOwn(REVISED_PHB_SUBCLASS_OVERVIEWS, key) ? "phb-2024" : "");
+        const printingSource = handbookSource || src;
+        // Preserve separate sourcebook index summaries alongside the full progression.
+        if (!handbookSource || sourceAllowed(rules, handbookSource, hb))
+          add("Subclass", sub, src, hb, b => open(b, printings.get(printingSource)), name,
+            handbookSource ? dmBook(handbookSource).name : "");
         // The character chooser deduplicates by name. Reference search must keep distinct source editions visible.
-        for (const [otherSrc, printing] of printings) if (otherSrc !== src) {
+        for (const [otherSrc, printing] of printings) if (otherSrc !== printingSource) {
           add("Subclass", sub, otherSrc, false, b => open(b, printing), name);
         }
       }

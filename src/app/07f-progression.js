@@ -387,6 +387,174 @@ const LEGACY_CORE_SUBCLASS_OVERVIEWS = {
     detail: "Legacy Dark One’s Blessing gives temporary hit points when this Warlock brings a hostile creature to 0 HP. Later the patron can improve a decisive check or save and let the Warlock choose a damage resistance.",
     source: "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/classes#TheFiend", sourceLabel: "2014 Warlock: The Fiend"
   },
+  "Bard|College of Valor": {
+    intro: "A Valor Bard keeps the deeds of heroes alive through music and story, and goes into battle to make stories of their own. A shield and martial training let them perform from the front line.",
+    detailTitle: "What distinguishes it",
+    detail: "Combat Inspiration lets an ally turn the Bard’s die into extra weapon damage or protect themselves by raising Armor Class against one attack. Later the legacy Bard can follow a Bard spell cast with their action with a bonus-action weapon attack.",
+    phbOnly: true, source: "https://www.dndbeyond.com/sources/dnd/phb-2014", sourceLabel: "2014 Player’s Handbook, p. 55: College of Valor"
+  },
+  "Druid|Circle of the Moon": {
+    intro: "A Moon Druid treats Wild Shape as a way to stand and fight, not only a means of travel or disguise. Their forms can grow from powerful beasts to elementals.",
+    detailTitle: "What distinguishes it",
+    detail: "The legacy circle can transform as a bonus action and spend spell slots to heal while transformed. Its form options and timing do not use the revised circle’s armor or spellcasting rules.",
+    phbOnly: true, source: "https://www.dndbeyond.com/sources/dnd/phb-2014", sourceLabel: "2014 Player’s Handbook, p. 69: Circle of the Moon"
+  },
+  "Fighter|Battle Master": {
+    intro: "A Battle Master studies how an opponent moves, and uses that knowledge to make a single strike do more than deal damage. Their techniques can help an ally, control positioning or punish a mistake.",
+    detailTitle: "What distinguishes it",
+    detail: "Superiority dice power a limited selection of maneuvers. The 2014 Fighter grows that repertoire and restores the dice when resting, so a disarm or riposte is a choice about when to spend one.",
+    phbOnly: true, source: "https://www.dndbeyond.com/sources/dnd/phb-2014", sourceLabel: "2014 Player’s Handbook, pp. 73–74: Battle Master"
+  },
+  "Fighter|Eldritch Knight": {
+    intro: "An Eldritch Knight combines a Fighter’s practice with arms and a more focused study of Wizard magic. Weapon Bond lets them call a bonded weapon back to their hand when needed.",
+    detailTitle: "What distinguishes it",
+    detail: "The legacy archetype focuses most leveled spell choices on abjuration and evocation, with specific exceptions. Its level-7 War Magic follows an action cantrip with a bonus-action weapon attack.",
+    phbOnly: true, source: "https://www.dndbeyond.com/sources/dnd/phb-2014", sourceLabel: "2014 Player’s Handbook, pp. 74–75: Eldritch Knight"
+  },
+  "Paladin|Oath of the Ancients": {
+    intro: "An Ancients Paladin protects what makes life worth defending: growth, hope and delight as much as people or places. Their oath magic often takes the form of grasping plants or other expressions of nature.",
+    detailTitle: "What distinguishes it",
+    detail: "Aura of Warding in the 2014 printing protects nearby allies against damage from spells, not against a fixed list of damage types. The distinction matters when the party faces a creature with nonspell magic.",
+    phbOnly: true, source: "https://www.dndbeyond.com/sources/dnd/phb-2014", sourceLabel: "2014 Player’s Handbook, pp. 86–87: Oath of the Ancients"
+  },
+  "Paladin|Oath of Vengeance": {
+    intro: "A Vengeance Paladin swears to pursue a grave wrong and stop the foe responsible. The oath can put the demands of justice at odds with mercy or personal safety.",
+    detailTitle: "What distinguishes it",
+    detail: "Legacy Vow of Enmity helps the Paladin press attacks against one chosen foe. Later, a successful opportunity attack offers movement to keep up with a target trying to escape.",
+    phbOnly: true, source: "https://www.dndbeyond.com/sources/dnd/phb-2014", sourceLabel: "2014 Player’s Handbook, pp. 87–88: Oath of Vengeance"
+  },
+  "Ranger|Beast Master": {
+    intro: "A Beast Master fights and scouts alongside a trained animal from the world around them. The original archetype forms a bond with a qualifying beast rather than summoning one of the revised primal companion profiles.",
+    detailTitle: "What distinguishes it",
+    detail: "The legacy Ranger can direct the animal’s movement without spending an action, but commanding an attack initially takes the Ranger’s action. Later features give the pair more ways to combine actions.",
+    phbOnly: true, source: "https://www.dndbeyond.com/sources/dnd/phb-2014", sourceLabel: "2014 Player’s Handbook, p. 93: Beast Master"
+  },
+  "Rogue|Arcane Trickster": {
+    intro: "An Arcane Trickster applies magic to the work a Rogue already does well: getting past a lock, distracting a guard, or turning an ambush into an opportunity. Their magical hand is invisible and can handle some tasks from a distance.",
+    detailTitle: "What distinguishes it",
+    detail: "Most leveled spell choices in the legacy archetype come from enchantment or illusion. The spell restrictions and the way the Rogue’s hand aids a distraction belong to this printing, not the revised version.",
+    phbOnly: true, source: "https://www.dndbeyond.com/sources/dnd/phb-2014", sourceLabel: "2014 Player’s Handbook, pp. 97–98: Arcane Trickster"
+  },
+  "Barbarian|Path of the Totem Warrior": {
+    intro: "A Totem Warrior seeks guidance from an animal spirit. A token made to honor that spirit can be as much a part of their identity as the way they fight.",
+    detailTitle: "What distinguishes it",
+    detail: "The original path offers choices such as weathering damage like a bear or helping companions fight together like wolves. Choices at later levels do not have to follow the first animal.",
+    phbOnly: true, source: "https://www.dndbeyond.com/sources/dnd/phb-2014", sourceLabel: "2014 Player’s Handbook, p. 50: Path of the Totem Warrior"
+  },
+  "Cleric|Knowledge Domain": {
+    intro: "A Knowledge cleric serves powers associated with learning, memory, and discovery. Their gifts suit a scholar, interpreter, or investigator who needs more than a library.",
+    detailTitle: "What distinguishes it",
+    detail: "The domain starts with extra languages and deep training in chosen skills. Channel Divinity can provide temporary proficiency, and later the cleric can learn what another creature is thinking.",
+    phbOnly: true, source: "https://www.dndbeyond.com/sources/dnd/phb-2014", sourceLabel: "2014 Player’s Handbook, pp. 59–63: Knowledge Domain"
+  },
+  "Cleric|Light Domain": {
+    intro: "A Light cleric treats illumination as both revelation and defense. Their magic can expose danger, help others find their way, or bring the heat of a fire to a fight.",
+    detailTitle: "What distinguishes it",
+    detail: "The original domain grants the Light cantrip if needed and keeps several fire spells always prepared. A sudden flare can hinder an attack, first to protect the cleric and eventually to shield an ally.",
+    phbOnly: true, source: "https://www.dndbeyond.com/sources/dnd/phb-2014", sourceLabel: "2014 Player’s Handbook, pp. 59–63: Light Domain"
+  },
+  "Cleric|Nature Domain": {
+    intro: "A Nature cleric serves the living world through devotion rather than the practice of a Druid circle. Their faith can suit a keeper of groves, an ally of animals, or the protector of a dangerous wilderness.",
+    detailTitle: "What distinguishes it",
+    detail: "The 2014 domain grants a Druid cantrip, heavy armor training and a choice of nature-related skill. Its Channel Divinity turns to the influence of animals and plants rather than to direct damage.",
+    phbOnly: true, source: "https://www.dndbeyond.com/sources/dnd/phb-2014", sourceLabel: "2014 Player’s Handbook, pp. 59–63: Nature Domain"
+  },
+  "Cleric|Tempest Domain": {
+    intro: "A Tempest cleric draws divine authority from storms and rough seas. They can stand in armor alongside the party and answer a threat with thunder or lightning.",
+    detailTitle: "What distinguishes it",
+    detail: "Their original Channel Divinity can maximize a roll of lightning or thunder damage. The cleric can also use a reaction against nearby attackers who hit, rather than waiting for their next turn.",
+    phbOnly: true, source: "https://www.dndbeyond.com/sources/dnd/phb-2014", sourceLabel: "2014 Player’s Handbook, pp. 59–63: Tempest Domain"
+  },
+  "Cleric|Trickery Domain": {
+    intro: "A Trickery cleric uses misdirection in the service of a god of pranks, disguises or rebellion. They can help a companion move quietly or make enemies look in the wrong direction.",
+    detailTitle: "What distinguishes it",
+    detail: "The legacy duplicate is an illusion that can act as the apparent origin of the cleric’s spells under its rules. It requires Concentration and does not give the cleric a second turn.",
+    phbOnly: true, source: "https://www.dndbeyond.com/sources/dnd/phb-2014", sourceLabel: "2014 Player’s Handbook, pp. 59–63: Trickery Domain"
+  },
+  "Cleric|War Domain": {
+    intro: "A War cleric brings faith into battle. They might serve as a chaplain, a frontline commander, or a defender who sees armed force as a last obligation.",
+    detailTitle: "What distinguishes it",
+    detail: "The original domain includes martial weapons and heavy armor. Its Channel Divinity can turn a close attack roll into a hit, later helping an ally’s attack as well.",
+    phbOnly: true, source: "https://www.dndbeyond.com/sources/dnd/phb-2014", sourceLabel: "2014 Player’s Handbook, pp. 59–63: War Domain"
+  },
+  "Monk|Way of Shadow": {
+    intro: "A Shadow Monk uses darkness to get into places a straightforward fighter could not reach. The tradition lends itself to a scout, spy, or covert guardian.",
+    detailTitle: "What distinguishes it",
+    detail: "The legacy tradition uses ki for particular shadow spells. Shadow Step moves the Monk between places of dim light or darkness and helps set up a melee attack on that turn.",
+    phbOnly: true, source: "https://www.dndbeyond.com/sources/dnd/phb-2014", sourceLabel: "2014 Player’s Handbook, pp. 80–81: Way of Shadow"
+  },
+  "Monk|Way of the Four Elements": {
+    intro: "A Four Elements Monk learns distinct disciplines tied to the natural elements. The choices can make one disciple a controller of water and another a practitioner of fire or stone.",
+    detailTitle: "What distinguishes it",
+    detail: "The 2014 tradition spends ki on selected techniques, some of which cast spells under limits tied to Monk level. It is not the revised elemental stance or a shared spell list.",
+    phbOnly: true, source: "https://www.dndbeyond.com/sources/dnd/phb-2014", sourceLabel: "2014 Player’s Handbook, pp. 80–81: Way of the Four Elements"
+  },
+  "Rogue|Assassin": {
+    intro: "An Assassin studies how to get close without revealing their intent. Disguises, false identities, and patience all support the decisive opening strike.",
+    detailTitle: "What distinguishes it",
+    detail: "Legacy Assassinate distinguishes two situations: an opponent that has not yet taken a turn gives an opening for advantage, while a hit against a surprised opponent is critical. Going first and catching someone by surprise are not the same thing.",
+    phbOnly: true, source: "https://www.dndbeyond.com/sources/dnd/phb-2014", sourceLabel: "2014 Player’s Handbook, pp. 97–98: Assassin"
+  },
+  "Sorcerer|Wild Magic": {
+    intro: "A Wild Magic Sorcerer has a well of magic that does not always behave as intended. A spell can resolve as planned and still leave an unexpected event for the party to deal with.",
+    detailTitle: "What distinguishes it",
+    detail: "The original surge check is subject to the DM’s call after a qualifying casting. Tides of Chaos can improve a single roll and the DM can use a later surge to restore its use.",
+    phbOnly: true, source: "https://www.dndbeyond.com/sources/dnd/phb-2014", sourceLabel: "2014 Player’s Handbook, pp. 103–104: Wild Magic"
+  },
+  "Warlock|The Archfey": {
+    intro: "An Archfey Warlock deals with a powerful figure of the Feywild. Charm, fear, and escape are tools a patron might lend to someone bound by a favor or bargain.",
+    detailTitle: "What distinguishes it",
+    detail: "The original patron gives additional spell choices rather than automatic spells known. When hurt, the Warlock can eventually respond by disappearing and teleporting.",
+    phbOnly: true, source: "https://www.dndbeyond.com/sources/dnd/phb-2014", sourceLabel: "2014 Player’s Handbook, pp. 108–110: The Archfey"
+  },
+  "Warlock|The Great Old One": {
+    intro: "A Great Old One Warlock draws power from an entity whose concerns may have little to do with ordinary life. The relationship can be unsettling even if the patron does not know about the Warlock.",
+    detailTitle: "What distinguishes it",
+    detail: "The original Awakened Mind lets the Warlock send thoughts to another creature without granting that creature a matching reply. Later features protect the Warlock’s own mind.",
+    phbOnly: true, source: "https://www.dndbeyond.com/sources/dnd/phb-2014", sourceLabel: "2014 Player’s Handbook, pp. 108–110: The Great Old One"
+  },
+  "Wizard|School of Abjuration": {
+    intro: "An Abjuration Wizard studies magic that keeps danger out or brings other magic to an end. An abjurer may spend as much effort shielding allies as casting their own spells.",
+    detailTitle: "What distinguishes it",
+    detail: "The 2014 Arcane Ward takes damage before the wizard rather than raising their Armor Class. Casting an abjuration spell of level 1 or higher restores part of that separate buffer.",
+    phbOnly: true, source: "https://www.dndbeyond.com/sources/dnd/phb-2014", sourceLabel: "2014 Player’s Handbook, pp. 115–119: School of Abjuration"
+  },
+  "Wizard|School of Conjuration": {
+    intro: "A Conjuration Wizard studies magic that makes objects appear, brings creatures to them, or moves people between places. It can solve a practical problem just as readily as it can change a fight.",
+    detailTitle: "What distinguishes it",
+    detail: "Minor Conjuration makes a temporary copy of a nonmagical, inanimate object the wizard has seen. Benign Transposition adds a short teleport or a swap with a willing creature.",
+    phbOnly: true, source: "https://www.dndbeyond.com/sources/dnd/phb-2014", sourceLabel: "2014 Player’s Handbook, pp. 115–119: School of Conjuration"
+  },
+  "Wizard|School of Divination": {
+    intro: "A Divination Wizard looks for information beyond the reach of ordinary sight. For a seer, a glimpse of a future roll can be as useful as learning what lies on the far side of a wall.",
+    detailTitle: "What distinguishes it",
+    detail: "Legacy Portent records rolls in advance and lets the wizard substitute one before the ordinary roll occurs. The stored result might help an ally or make an opponent’s attempt fail.",
+    phbOnly: true, source: "https://www.dndbeyond.com/sources/dnd/phb-2014", sourceLabel: "2014 Player’s Handbook, pp. 115–119: School of Divination"
+  },
+  "Wizard|School of Enchantment": {
+    intro: "An Enchantment Wizard studies spells that influence what other people notice, believe, or choose. The school rewards timing and being close enough to hold a target’s attention.",
+    detailTitle: "What distinguishes it",
+    detail: "The original Hypnotic Gaze can keep a nearby creature captivated while the wizard spends actions to sustain it. Split Enchantment later lets eligible single-target spells reach a second creature.",
+    phbOnly: true, source: "https://www.dndbeyond.com/sources/dnd/phb-2014", sourceLabel: "2014 Player’s Handbook, pp. 115–119: School of Enchantment"
+  },
+  "Wizard|School of Illusion": {
+    intro: "An Illusion Wizard reshapes what people think is present. Their most useful spell may be a sound around a corner, an image covering a route, or a distraction that buys an ally a moment.",
+    detailTitle: "What distinguishes it",
+    detail: "The legacy school can alter a lasting illusion and eventually make one inanimate part of an eligible illusion real for a short time. The image does not become a source of direct harm.",
+    phbOnly: true, source: "https://www.dndbeyond.com/sources/dnd/phb-2014", sourceLabel: "2014 Player’s Handbook, pp. 115–119: School of Illusion"
+  },
+  "Wizard|School of Necromancy": {
+    intro: "A Necromancy Wizard studies the line between life and death. They can draw strength from the life lost to their spells and become practiced at raising undead servants.",
+    detailTitle: "What distinguishes it",
+    detail: "The original school improves the undead created by its signature animation spell. Later the wizard may try to bring an existing undead creature under control under a separate set of restrictions.",
+    phbOnly: true, source: "https://www.dndbeyond.com/sources/dnd/phb-2014", sourceLabel: "2014 Player’s Handbook, pp. 115–119: School of Necromancy"
+  },
+  "Wizard|School of Transmutation": {
+    intro: "A Transmutation Wizard alters what a thing is or how it works. The school suits someone who sees a barrier, a damaged object, or even a body as something magic can reshape.",
+    detailTitle: "What distinguishes it",
+    detail: "The original Transmuter’s Stone carries a selected benefit while it is held. Later the wizard can take on qualifying beast forms and can eventually consume the stone for a more dramatic effect.",
+    phbOnly: true, source: "https://www.dndbeyond.com/sources/dnd/phb-2014", sourceLabel: "2014 Player’s Handbook, pp. 115–119: School of Transmutation"
+  },
 };
 function legacyCoreSubclassOverview(ed, cls, option, subclass, printing, exactSubclass) {
   const key = cls + "|" + option;
@@ -395,6 +563,55 @@ function legacyCoreSubclassOverview(ed, cls, option, subclass, printing, exactSu
     ? exactSubclass?.src === "phb-2014" && (exactSubclass.sourceEdition || exactSubclass.ed) === "2014"
     : !subclass[2] && !subclass[3];
   return core ? LEGACY_CORE_SUBCLASS_OVERVIEWS[key] : null;
+}
+
+const REVISED_PHB_SUBCLASS_OVERVIEWS = {
+  "Barbarian|Path of the Wild Heart": { intro: "Wild Heart Barbarians draw on the animals they know and the places those animals live. Their rituals make it easier to understand creatures before choosing whether to fight.", detail: "They choose an animal’s benefit when entering Rage and can make a different choice the next time. Later gifts cover travel and more ways to protect or position themselves." },
+  "Barbarian|Path of the World Tree": { intro: "A World Tree Barbarian pictures the roots and branches of a tree that reaches across the planes. Their Rage can shelter a companion or tear an opponent out of position.", detail: "The tree’s vitality produces temporary Hit Points for the Barbarian and later can help a nearby ally. Its branches can pull a creature to a new space and eventually carry companions across the battlefield." },
+  "Barbarian|Path of the Zealot": { intro: "A Zealot’s Rage expresses a gift or obligation from a divine power. Their faith shows up most clearly when an ordinary warrior would have to give ground.", detail: "Divine Fury adds damage to a hit while raging. Later the Barbarian can inspire allies, take on a flying divine form, and use a reaction to help someone who falls in battle." },
+  "Bard|College of Dance": { intro: "A Dance Bard works spells and inspiration into deliberate movement. They use their pace and positioning to set the rhythm for themselves and their companions.", detail: "They can fight without armor, strike in connection with Bardic Inspiration, and react to move when danger closes in. Later, a nearby companion can benefit from the Bard’s knack for evading a shared hazard." },
+  "Bard|College of Glamour": { intro: "A Glamour Bard uses Feywild magic to make a performance alluring or unsettling. An audience’s attention can open opportunities that a weapon never could.", detail: "Their magic helps allies reposition and can Charm or Frighten after particular spells. Unbreakable Majesty can make the first successful attack against the Bard on a turn miss if the attacker fails its save." },
+  "Bard|College of Valor": { intro: "A Valor Bard keeps heroes’ deeds alive through songs and stories, and learns to fight beside the people who inspire them. Their martial training supports that role rather than replacing their spellcasting.", detail: "Combat Inspiration can add damage or protect an ally against an attack. Later the Bard can trade one attack in the Attack action for a qualifying cantrip, instead of treating spell and steel as separate turns." },
+  "Cleric|Light Domain": { intro: "Light clerics serve powers of illumination, renewal, and revelation. They can use a flash to protect an ally as readily as a burst of radiance to expose a threat.", detail: "Warding Flare can hinder a nearby attacker even when someone else is the target. With experience, it can also grant temporary Hit Points to the creature the attacker was aiming at." },
+  "Cleric|Trickery Domain": { intro: "A Trickery cleric uses distractions and misdirection in the service of a god who prizes guile. Their work might free a prisoner, expose a hypocrite, or turn an enemy’s attention away from a friend.", detail: "Invoke Duplicity places an illusory double that can serve as the origin of spells. It can move and later has additional benefits, but it is not another creature taking its own turns." },
+  "Cleric|War Domain": { intro: "A War cleric carries their faith onto a battlefield. They can guide someone else’s weapon or stand beside the soldiers who depend on them.", detail: "War Priest offers an additional weapon attack or Unarmed Strike under its limits. Guided Strike can help another creature through a reaction, and later Channel Divinity can take the place of a slot for specific spells." },
+  "Druid|Circle of the Moon": { intro: "A Moon Druid relies on Wild Shape to meet a threat directly. They choose bodies that can stand between danger and their companions, rather than using transformation only for scouting.", detail: "Their form receives special defensive benefits and can carry selected circle spells. Moonlight Step provides teleportation, and a later feature allows the Druid to bring a willing companion along." },
+  "Druid|Circle of the Sea": { intro: "A Sea Druid draws on coasts, currents, and storms. In a fight they can bring the cold and force of breaking surf close enough to reach an opponent.", detail: "Their emanation can deal cold damage and push a creature within limits. Later gifts improve mobility and allow the Druid to place the aura around a willing ally using the Druid’s save DC." },
+  "Druid|Circle of the Stars": { intro: "A Stars Druid charts the sky as a source of guidance and spellcasting. The patterns in a star map suggest different forms for offense, healing, or keeping a spell steady.", detail: "A constellation determines what Starry Form does, while the map itself matters for particular spells. Later the Druid can change the constellation during the form instead of being locked into the opening choice." },
+  "Fighter|Battle Master": { intro: "A Battle Master studies an opponent’s positioning, reactions, and defenses. They can make an attack do useful work even when another swing for damage is not the best choice.", detail: "Superiority dice fuel selected maneuvers rather than granting all of them at once. The revised maneuver list gives options for controlling the field, helping an ally, and making a critical roll more reliable." },
+  "Fighter|Eldritch Knight": { intro: "An Eldritch Knight trains in Wizard magic without giving up the habits of a martial Fighter. Their bond keeps favored weapons close and lets them prepare spells for the problems they expect.", detail: "Revised War Magic replaces an attack with a qualifying cantrip within the Attack action. At higher levels, Improved War Magic permits a different substitution for certain leveled spells." },
+  "Fighter|Psi Warrior": { intro: "A Psi Warrior can reinforce a hit, shield an ally, or move something by force of will. Their training suits a Fighter who watches how everyone on the battlefield is positioned.", detail: "Psionic Energy Dice pay for selected features, which have distinct ranges and triggers. Further training extends this control into movement and defenses rather than simply increasing weapon damage." },
+  "Monk|Warrior of Mercy": { intro: "A Mercy Monk studies how the body fails and recovers. They may travel as a healer, but the same careful touch can stop someone who threatens their patients.", detail: "Hand of Healing and Hand of Harm use the Monk’s training for opposite results. Later the Monk can fold such effects into Flurry of Blows, and eventually restore life under specific conditions." },
+  "Monk|Warrior of Shadow": { intro: "A Shadow Monk can pass through a room without giving away where they stand or which way they are going. A fight in poor light often favors someone trained to move there.", detail: "They can move the Darkness they create and see within it under the feature’s rules. Shadow Step lets them teleport between qualifying spaces, with later options that broaden the technique." },
+  "Monk|Warrior of the Elements": { intro: "An Elements Monk draws the substance of storms, earth, fire, and other elements into martial practice. Their reach and the space around a target can matter more than a change in damage alone.", detail: "Elemental Attunement can start at the beginning of the Monk’s turn. The attuned Monk can extend strikes and try to move creatures, and later gains an elemental burst for a group." },
+  "Paladin|Oath of Glory": { intro: "A Glory Paladin pursues deeds that give others courage. Their idea of heroism can be tested by whether they protect the people sharing the challenge.", detail: "They can heighten their physical abilities and share temporary Hit Points through Inspiring Smite. Their movement aura has a precise range and timing, so allies benefit by moving with them." },
+  "Paladin|Oath of the Ancients": { intro: "An Ancients Paladin protects hope, beauty, and places where life can flourish. Their oath can lead them to shelter people as readily as to confront whoever is harming them.", detail: "The revised aura resists Necrotic, Psychic, and Radiant damage. It does not use the older blanket protection from damage caused by spells." },
+  "Paladin|Oath of Vengeance": { intro: "A Vengeance Paladin pursues a serious wrong and chooses where to put the weight of their oath. They can be relentless without treating every foe as the same threat.", detail: "Vow of Enmity makes the Paladin more accurate against one chosen foe. In the revised printing the vow can transfer when that foe falls, keeping it useful as a battle changes." },
+  "Ranger|Beast Master": { intro: "A Beast Master works with a primal companion rather than training an ordinary animal using the original archetype. The creature can suit travel on land, in water, or through the air.", detail: "Its attacks rely on the Ranger’s magic, and the rules give the pair ways to coordinate a command within the Ranger’s turn. The companion’s profile and command rules are distinct from a legacy beast stat block." },
+  "Ranger|Fey Wanderer": { intro: "A Fey Wanderer carries some of the Feywild’s strange grace into dealings with other people. Their magic can make a conversation easier or turn a creature’s fear back on its own side.", detail: "Their weapon hits can add psychic damage under per-target limits. Beguiling Twist redirects an opportunity when a creature resists being Charmed or Frightened, and later the Ranger can call a fey ally." },
+  "Ranger|Gloom Stalker": { intro: "A Gloom Stalker does their best work where it is difficult to tell who moved first. Turning darkness to their advantage can be more important than simply carrying a better light.", detail: "The revised Ranger has a limited Dreadful Strike and an extra burst of speed when combat begins. Shadowy Dodge eventually pairs disruption of an attack with a short repositioning." },
+  "Rogue|Arcane Trickster": { intro: "An Arcane Trickster treats spells as tools for getting past a person or obstacle. An invisible magical hand lets them take risks with locks or distractions from a useful distance.", detail: "Their revised spell choices and prepared progression are not the legacy school restrictions. Later tricks can disrupt a target and potentially take a spell from another caster." },
+  "Rogue|Assassin": { intro: "An Assassin prepares disguises, first moves, and ways to get out afterward. They are most dangerous when the target does not have time to organize a defense.", detail: "Legacy surprise does not automatically make a hit critical in the revised archetype. The revised opening strike instead combines accuracy against foes that haven’t acted with additional damage when its conditions are met." },
+  "Rogue|Soulknife": { intro: "A Soulknife shapes psionic power into blades and other small advantages. They can go unarmed without giving up the option to draw a weapon and can communicate discreetly with companions.", detail: "A pool of Psionic Energy Dice fuels abilities such as helping a failed trained check or linking minds. Their Psychic Blades have their own weapon mastery and later support movement and control." },
+  "Sorcerer|Aberrant Sorcery": { intro: "An Aberrant Sorcerer’s power traces back to a strange influence that can reach both mind and body. They can surprise an ally with silent communication or reshape their own form to escape an obstacle.", detail: "A dedicated set of psionic spells expands their choices. Later some can be cast directly through Sorcery Points under the feature’s rules, rather than always spending slots." },
+  "Sorcerer|Clockwork Sorcery": { intro: "A Clockwork Sorcerer draws on forces that resist disorder. Their power can make a swing of fortune less decisive or give an ally a measured amount of protection.", detail: "Restore Balance can remove Advantage or Disadvantage from a roll. Their ward spends Sorcery Points to create a pool of dice that can absorb damage over time." },
+  "Sorcerer|Wild Magic Sorcery": { intro: "A Wild Magic Sorcerer carries power that sometimes adds an unexpected consequence to a spell. They can ride that uncertainty and eventually gain more influence over what the surge does.", detail: "Revised Tides of Chaos leads to a surge and recovers under its rule when the Sorcerer casts a qualifying spell. It does not wait for a DM to decide whether that particular recharge happens." },
+  "Warlock|Archfey Patron": { intro: "An Archfey Warlock trades with a figure of the Feywild. Their pact can make a short teleport work like an invitation, an escape trick, or an unexpected threat.", detail: "Steps of the Fey gives their Misty Step extra uses and effects. They can choose between protecting a creature and drawing a foe’s attention, with more choices as they advance." },
+  "Warlock|Celestial Patron": { intro: "A Celestial Warlock takes power from a radiant being and may have obligations to serve or protect others. The pact combines bright magic with the ability to help someone who cannot reach cover.", detail: "Healing Light uses its own pool rather than an ordinary spell slot. Later gifts can protect companions after a rest or bring a fallen creature back into the fight under specific conditions." },
+  "Warlock|Great Old One Patron": { intro: "A Great Old One Warlock draws knowledge and power from a mind that may barely notice them. Their abilities can reach another creature’s thoughts or bring an unnatural ally into the fight.", detail: "Awakened Mind has its own range and understanding limits. Later features reshape how certain psychic spells are cast and give a summoned aberration extra ways to fight beside the Warlock." },
+  "Wizard|Abjurer": { intro: "An Abjurer studies magic that protects people and stops other magic from taking hold. Keeping an ally safe can be as deliberate a choice as ending an enemy’s spell.", detail: "Arcane Ward is a separate buffer against damage. The revised ward has specific ways to recover hit points and applies in a different order with Resistances than the older printing." },
+  "Wizard|Diviner": { intro: "A Diviner trades guesswork for glimpses of a result before anyone takes the risk. Information about a place or a person can matter as much as foresight in a fight.", detail: "Portent lets the Wizard reserve rolled results and use them before another roll happens. The revised Third Eye gives choices for seeing things otherwise hidden, not the older complete option list." },
+  "Wizard|Illusionist": { intro: "An Illusionist changes what others believe they see or hear. A sound in the wrong place or a convincing obstruction can change an encounter without dealing damage.", detail: "Their training makes some illusions easier to place and lets them summon illusory allies. Their most advanced magic can briefly make an inanimate part of an illusion real under defined limits." },
+};
+function revisedPHBSubclassOverview(ed, cls, option, subclass, printing, exactSubclass) {
+  const key = cls + "|" + option;
+  if (ed !== "2024" || !subclass || !Object.hasOwn(REVISED_PHB_SUBCLASS_OVERVIEWS, key)) return null;
+  const native = printing
+    ? exactSubclass?.src === "phb-2024" && (exactSubclass.sourceEdition || exactSubclass.ed) === "2024"
+    : !subclass[2] && (!subclass[3] || subclass[3] === "phb-2024");
+  if (!native) return null;
+  return { ...REVISED_PHB_SUBCLASS_OVERVIEWS[key], detailTitle: "What distinguishes it",
+    source: "https://www.dndbeyond.com/sources/dnd/phb-2024", sourceLabel: "2024 Player’s Handbook: " + option };
 }
 
 /* Source check before this lookup: these overviews belong only to the revised core printing. */
@@ -879,6 +1096,7 @@ function openProgression(ed, kind, name, option, trigger, { setLineage, requireL
     : kind === "species" ? speciesOverview(option)
     : kind === "subclass" ? artificerSpecialistBookOverview(ed, name, option, exactSubclass)
       ?? legacyCoreSubclassOverview(ed, name, option, subclass, printing, exactSubclass)
+      ?? revisedPHBSubclassOverview(ed, name, option, subclass, printing, exactSubclass)
       ?? revisedCoreBookOverview(ed, "Subclass", name + "|" + option,
       Object.hasOwn(SRD_REVISED_SUBCLASS_SOURCES, option) && !!subclass && !subclass[2]
       && ["", "phb-2024"].includes(exactSubclass?.src || subclass[3] || "")

@@ -154,3 +154,15 @@ Aid, Bane, Bless, Command, Guidance, Guiding Bolt, Hold Person and Lesser Restor
 ## Revised utility and counter-magic spell Overviews
 
 Added source-linked reading panes for Counterspell, Detect Magic, Dispel Magic, Feather Fall, Fly, Invisibility, Mirror Image and Misty Step from the [2024 Basic Rules](https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions). The descriptions call out edition distinctions such as Counterspell’s Constitution save and unspent interrupted slot, the separate aura action for Detect Magic, Invisibility ending after damage, and Mirror Image’s revised dice. Legacy and alternate printings keep their own rules. Casting, spell preparation and Artificer are unchanged.
+
+## Additional original 2014 Player’s Handbook subclasses
+
+Eight non-SRD [2014 Player’s Handbook](https://www.dndbeyond.com/sources/dnd/phb-2014) printings now have original summaries: College of Valor (p. 55), Circle of the Moon (p. 69), Battle Master (pp. 73–74), Eldritch Knight (pp. 74–75), Oath of the Ancients (pp. 86–87), Oath of Vengeance (pp. 87–88), Beast Master (p. 93) and Arcane Trickster (pp. 97–98). The original rule checks and errata are recorded in [description recovery](class-subclass-description-recovery.md). The Compendium result source label is corrected from the generic SRD fallback to the 2014 Player’s Handbook. These Overviews preserve the separate 1–20 Progression and do not affect options, same-name revised printings, or homebrew.
+
+## Complete original 2014 built-in subclass Overviews
+
+The final 20 original built-in Player’s Handbook subclass Overviews are now attached to their exact class and printing, with source attribution corrected from the generic SRD label. This completes 40 built-in original subclasses: 12 public Basic Rules plus 28 additional 2014 Handbook printings. The printed chapter and relevant page range are shown for each new entry and the distinct 1–20 Progression remains available. The Compendium’s campaign source filters now exclude these Handbook-only references when the Handbook is not enabled. The existing Book reference result remains available beside the detailed progression when its book is enabled. Character-builder selection and saved-character identities are unchanged. This does not complete supplemental, revised, homebrew, or rules-runtime certification.
+
+## Complete revised 2024 built-in subclass Overviews
+
+All 48 revised built-in subclasses have separate reading panes: 12 in the public Basic Rules and the 36 other [2024 Player’s Handbook](https://www.dndbeyond.com/sources/dnd/phb-2024) printings. The Handbook-only entries are attributed to the Handbook, not to SRD 5.2. See [description recovery](class-subclass-description-recovery.md) for the exact licensed feature-source checks. The Compendium applies each campaign’s existing book permissions to the corrected source. Character-builder options, grants and runtime remain unchanged. Legacy, supplemental, and homebrew entries are not substituted for the native revised printing.
