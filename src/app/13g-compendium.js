@@ -30,7 +30,7 @@ function compendiumBookDetail(entry) {
       <p class="hint">From the <a href="https://www.dndbeyond.com/srd" target="_blank" rel="noopener noreferrer">System Reference Document 5.2.1</a> by Wizards of the Coast LLC, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Source line and table reading order retained; this is a rules reference, not automatic enforcement.</p>`;
   }
   const details = entry.details.map(([label, value]) =>
-    `<p><b>${esc(label)}</b> · ${esc(value)}</p>`).join("");
+    `<p class="ref-row"><b>${esc(label)}</b> · ${esc(value)}</p>`).join(""); /* a value's line breaks are the book's table rows */
   /* entry.sum: a short summary in our own words (data/reference-summaries.json), for references with no details */
   const summary = entry.sum && !entry.full ? `<p>${esc(entry.sum)}</p>` : ""; /* full rules make the short summary redundant */
   /* entry.srd: the item's name in the free rules (data/reference-srd-items.json), whose full text the app already has */
@@ -55,7 +55,7 @@ function compendiumBookDetail(entry) {
     if (spell) return `${spell.ref && !spell.srdSpell ? '<p class="hint">A short summary. See the sourcebook for the full rules.</p>' : ""}${spDetail(spell, { edition: ed, actions: false })}`;
   }
   /* entry.full: the book's own rules text for every trait (species, 2026-12-07) */
-  const hint = entry.full ? "The book's full rules for this entry. Read only: it isn't a choice in the character builder."
+  const hint = entry.full ? "Reference only: the book's full rules for this entry. It isn't a choice in the character builder."
     : entry.sum ? "A short summary. See the sourcebook for the full rules." : "Reference only. See the sourcebook for the full rules.";
   return `${bookLine(entry)}<p class="hint">${hint}</p>${summary}${details}${dynamicMonsterReferenceHTML(entry)}`;
 }
@@ -216,8 +216,13 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
   if (wants("Background")) for (const name of bgList(ed)) {
     add("Background", name, HB_BG[name]?.src, HB_BG[name], b => openBackgroundReference(ed, name, b));
   }
-  if (wants("Feat")) for (const feat of featList(ed)) {
-    add("Feat", feat[0], feat[6], feat[5], b => reference(feat[0], `<p>${esc(featReqText(feat))}</p>${spFormat(feat[3])}${bookLine({ src: feat[6] })}`, b, revisedCoreBookOverview(ed, "Feat", feat[0], !feat[5] && !feat[6] && feat[4] === "o")));
+  if (wants("Feat")) {
+    const featRefs = featRefIndex(references, ed); /* 07i: the book's page and full text for each feat */
+    for (const feat of featList(ed)) {
+      const ref = featRefFor(featRefs, ed, feat), curated = revisedCoreBookOverview(ed, "Feat", feat[0], !feat[5] && !feat[6] && feat[4] === "o");
+      add("Feat", feat[0], feat[6], feat[5], b => reference(feat[0], featRulesHTML(ed, feat, ref), b,
+        curated ? withBackgroundPage(curated, ref) : featOverview(ed, feat, ref)));
+    }
   }
   /* 12.15: the Gestalt rules (07dd), with the 2024 rules */
   if (wants("Other rules") && ed === "2024") for (const g of gbCompendiumEntries()) add("Other rules", g.name, null, false, b => reference(g.name, g.html, b), "Gestalt rules", "Gestalt Campaign Rules");
@@ -229,7 +234,8 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
         if (label !== entry.name && playable.has(JSON.stringify(["Species", label.toLowerCase(), entry.src]))) continue;
       }
       add(entry.kind, entry.name, entry.src, false,
-        button => reference(entry.name, compendiumBookDetail(entry), button, revisedGlossaryBookOverview(ed, entry) ?? supplementalSpeciesBookOverview(ed, entry) ?? speciesReferenceLook(ed, entry)), entry.srdGlossary ? "Rules glossary" : "Book reference");
+        button => reference(entry.name, compendiumBookDetail(entry), button, revisedGlossaryBookOverview(ed, entry) ?? supplementalSpeciesBookOverview(ed, entry) ?? speciesReferenceLook(ed, entry)
+          ?? (entry.kind === "Background" ? backgroundOverview(ed, entry.name, entry, entry.details) : entry.kind === "Feat" ? featReferenceOverview(entry) : null)), entry.srdGlossary ? "Rules glossary" : "Book reference");
     }
   }
   matches.sort((a, b) => b.rank - a.rank || a.name.localeCompare(b.name));

@@ -83,6 +83,8 @@
     "test:requests": "node tools/build.mjs --quiet && node test/e2e/requests.cjs",
     "test:extras": "node tools/build.mjs --quiet && node test/e2e/extras.cjs",
     "test:species-overviews": "node tools/build.mjs --quiet && node test/e2e/species-overviews.cjs",
+    "test:background-overviews": "node tools/build.mjs --quiet && node test/e2e/background-overviews.cjs",
+    "test:feat-overviews": "node tools/build.mjs --quiet && node test/e2e/feat-overviews.cjs",
     "test:bulk": "node tools/build.mjs --quiet && node test/e2e/bulk-import.cjs",
     "audit:compendium": "node tools/build.mjs --quiet && node tools/audit-compendium-rows.cjs",
     "test:qabrowser": "node tools/build.mjs --quiet && node test/e2e/qa-browser.cjs"

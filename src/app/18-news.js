@@ -2,6 +2,11 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-07-background-feat-overviews", date:"2026-12-07", title:"Every background and feat now has an Overview and its book page", go:"compendium", items:[
+    "In the Compendium, every background now opens on an Overview with the book's own description of who your character was, and what the background gives you.",
+    "Every feat now opens on an Overview that says what it does and who can take it: its category, its prerequisite and its benefits.",
+    "Both now show the book and page they come from, and the book's full rules: the background's feature and its personality, ideal, bond and flaw tables, and the feat's full text. The 2024 Player's Handbook backgrounds and feats are new references, and so are the 2024 backgrounds from Heroes of Faerûn, Eberron, Arcana Unleashed and Ravenloft.",
+    "Nothing changes on your characters: this is reading material, and the character builder offers the same choices as before."] },
   { id:"2026-12-07-species-overviews", date:"2026-12-07", title:"Every species, subrace and lineage now has an Overview", go:"compendium", items:[
     "In the Compendium, every species, subrace and lineage now opens on an Overview tab that says what the people are like, what the option does for a character, and how they look. That includes the Eberron dragonmarks, the gith, shifters, the Tome of Foes tieflings and the monsters the Dungeon Master’s Guide lets you play.",
     "The Rules or Progression tab now shows the book and page each one comes from. All 160 species book references now show each trait's full rules from the book, instead of a list of trait names or a short summary.",

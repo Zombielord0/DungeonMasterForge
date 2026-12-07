@@ -299,6 +299,7 @@ function characterReference(title, html, trigger, onNext) {
   }
   $("#characterReferenceTitle").textContent = title;
   $(".character-reference-body", dialog).innerHTML = html;
+  delete $(".character-reference-body", dialog).dataset.background; /* set again by a background dialog (07h) */
   characterReferenceTrigger = trigger;
   const next = $("[data-reference-next]", dialog);
   next.hidden = !onNext;
@@ -1027,7 +1028,7 @@ function bookOverviewBody(overview) {
   return `      <p>${esc(overview.intro)}</p>
       <h3>${esc(overview.detailTitle)}</h3><p>${esc(overview.detail)}</p>
       ${overview.context ? `<p>${esc(overview.context)}</p>` : ""}
-      <p class="hint">Summary of <a href="${esc(overview.source)}" target="_blank" rel="noopener">${esc(overview.sourceLabel)}</a>.</p>`;
+      <p class="hint">${overview.quoted ? "From" : "Summary of"} <a href="${esc(overview.source)}" target="_blank" rel="noopener">${esc(overview.sourceLabel)}</a>.</p>`;
 }
 function bookOverviewTabs(overview, rulesHTML, { first = false, rulesLabel = "Rules" } = {}) {
   if (!overview) return rulesHTML;
@@ -1159,29 +1160,55 @@ function backgroundDescription(ed, name) {
   return (HB_BG[name]?.desc ?? (ed === "2024" ? BG_DESC_2024[name] : BG_DESC[name])) || "";
 }
 
-function openBackgroundReference(ed, name, trigger, { gold, setGold, onNext } = {}) {
-  const background = bgInfo(ed, name);
-  if (!background || !bgList(ed).includes(name)) {
+/* Since 2026-12-07 the dialog also shows the background's book reference: its Overview, page and the book's full rules.
+   Those live in the reference catalogue, which loads on first use, so the dialog opens at once with the app's own text and
+   fills in the book's when the catalogue arrives (from then on it opens complete). Without the catalogue (offline) it stays
+   as it opened. Returns the dialog, or a promise of it while the book's text is on its way. */
+function openBackgroundReference(ed, name, trigger, settings = {}) {
+  if (!bgInfo(ed, name) || !bgList(ed).includes(name)) {
     toast("Choose a background first");
     return;
   }
+  const known = backgroundBookRefCached(ed, name);
+  const dialog = renderBackgroundReference(ed, name, trigger, settings, known ?? null);
+  if (known !== undefined || !backgroundBookSrc(ed, name)) return dialog;
+  const key = ed + "|" + name;
+  return backgroundBookRef(ed, name).catch(() => null).then(ref => {
+    const body = dialog.querySelector(".character-reference-body");
+    if (!ref || !dialog.open || body?.dataset.background !== key) return dialog;
+    const gold = dialog.querySelector('input[name="cbGold"][value="gold"]');
+    return renderBackgroundReference(ed, name, trigger, gold ? { ...settings, gold: gold.checked } : settings, ref);
+  });
+}
+
+function renderBackgroundReference(ed, name, trigger, { gold, setGold, onNext } = {}, ref) {
+  const background = bgInfo(ed, name);
   const description = backgroundDescription(ed, name);
+  const thin = /See the sourcebook/i.test(description);
   const homebrew = HB_BG[name];
   const source = homebrew ? homebrew.src ? dmBook(homebrew.src).name : "Homebrew" : "";
+  const sourceLine = backgroundSourceLineHTML(ed, name, ref);
   const showEquipment = setGold && ed === "2024" && !homebrew;
+  /* the book's own full text where the app's lines are a summary (2014); a 2024 book's text only repeats the lines above */
+  const bookRows = ref?.full && ed === "2014" ? ref.details : null;
   const rulesHTML = `
-    <p class="hint">${esc(ed)} rules${source ? " · " + esc(source) : ""}</p>
-    ${description ? `<p>${esc(description)}</p>` : ""}
+    <p class="hint" data-background-source>${esc(ed)} rules · ${sourceLine || esc(source)}</p>
+    ${description && !thin ? `<p>${esc(description)}</p>` : ""}
     <dl class="reference-details">${bgLines(ed, name).map(([label, value]) => `<dt>${esc(label)}</dt><dd>${esc(value)}</dd>`).join("")}</dl>
     ${showEquipment ? `<div class="seg" role="radiogroup" aria-label="Starting equipment">
       <label class="opt"><input type="radio" name="cbGold" value="kit" ${gold ? "" : "checked"}><span>Take the equipment and ${background.gp || 0} gp</span></label>
       <label class="opt"><input type="radio" name="cbGold" value="gold" ${gold ? "checked" : ""}><span>Take 50 gp instead</span></label>
-    </div>` : ""}`;
-  const overview = revisedCoreBookOverview(ed, "Background", name, !homebrew);
+    </div>` : ""}
+    ${bookRows ? `<h3>The book's full text</h3><div data-background-book>${bookRows.map(([label, value]) =>
+      `<p class="ref-row"><b>${esc(label)}</b> · ${esc(value)}</p>`).join("")}</div>` : ""}`;
+  const curated = revisedCoreBookOverview(ed, "Background", name, !homebrew);
+  const overview = curated ? withBackgroundPage(curated, ref) : backgroundOverview(ed, name, ref, bgLines(ed, name));
   const dialog = characterReference(name + " background", bookOverviewTabs(overview, rulesHTML, { first: !onNext }), trigger, onNext);
-  if (showEquipment) $$('input[name="cbGold"]', dialog).forEach(input => {
+  dialog.querySelector(".character-reference-body").dataset.background = ed + "|" + name;
+  if (showEquipment) dialog.querySelectorAll('input[name="cbGold"]').forEach(input => {
     input.addEventListener("change", () => setGold(input.value === "gold"));
   });
+  return dialog;
 }
 
 document.addEventListener("click", e => {

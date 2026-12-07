@@ -190,3 +190,21 @@ Under the owner's book rule (`CLAUDE.md`, "Book content"), all **257** Species r
   - The six Lorwyn: First Light species have no recorded page. They show "page not yet recorded", and the check lists them by name.
   - Nine existing references are a page or two from the book's own data: Elemental Evil Aarakocra (p. 3 here, rules on p. 5), Volo's Goliath, Kenku, Lizardfolk, Tabaxi and Triton, and Ravenloft's Dhampir, Hexblood and Reborn. These were left as they were until someone can check the printed books.
 
+
+## Every background and feat row (2026-12-07)
+
+Under the same rule, every Background row (198, both editions) and every Feat row (415) opens with an Overview tab. `npm run test:background-overviews` and `npm run test:feat-overviews` check every row.
+
+- **Backgrounds** (`src/app/07h-background-sources.js`):
+  - The Overview quotes the book's own description of who the character was, then "What it gives you" (skills, tools, languages, the origin feat or feature). The source line reads "Book, p. N: Name".
+  - The 54 legacy (2014) references now hold the book's full text: the feature, the suggested characteristics tables (one entry per line, `.ref-row` keeps the line breaks) and the description. The Player's Handbook and Sword Coast variants say which background they are printed in.
+  - 67 new 2024 references: the 16 Player's Handbook (2024) backgrounds, and 51 from Heroes of Faerûn, Forge of the Artificer, Arcana Unleashed, Ravenloft: The Horrors Within and Lorwyn.
+  - Playable backgrounds show the reference's book, page and full text in their dialog (`openBackgroundReference`); the reference catalogue loads on first use, so the dialog opens at once and fills in the book's text when it arrives.
+- **Feats** (`src/app/07i-feat-sources.js`):
+  - The Overview is what the feat does, in the book's words (its opening line and first benefits), then "Who can take it": the category, prerequisite and the benefits' names.
+  - The Rules tab shows "Source: Book, p. N". Built-in feats, which the app words in a short form, show the book's full text below it. So do the 2024 Dragonmarks, whose app wording replaces the book's.
+  - The 88 legacy feat references now hold the book's full text, and the 77 Player's Handbook (2024) feats are new references, in the 2024 layout (Prerequisite "Level 4+; Strength or Dexterity 13+", Ability Score Increase first).
+  - The 131 feats from the 2024 extra books (Heroes of Faerûn, Forge of the Artificer, Arcana Unleashed, Ravenloft, Lorwyn, World of Warcraft and the Player's Handbook) carry their full book text in `data/extra-options.json`.
+  - Fey Touched and Shadow Touched, which the app also offers with the 2024 rules, cite Tasha's Cauldron (pp. 79 and 80); the 2024 Player's Handbook doesn't print them.
+  - Summaries in `reference-summaries.json` for feats that now exist in both editions are keyed `Name|phb-2014`.
+- **Gaps:** the Tome of Heroes, Tal'dorei, Open5e and Lorwyn entries have no recorded page and say "page not yet recorded".

@@ -11527,7 +11527,9 @@
     "book": true,
     "src": "au",
     "group": "o",
-    "desc": "Learn Friends. You can take Dodge as a bonus action a number of times equal to your proficiency bonus per long rest."
+    "desc": "You gain the following benefits.\n\n**Cantrip.** You learn the Friends cantrip. Intelligence, Wisdom, or Charisma is your spellcasting ability for this spell (choose when you select this feat).\n\n**Cunning Diversion.** You can take the Dodge action as a Bonus Action. You can use this benefit a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.",
+    "full": true,
+    "page": 26
   },
   {
     "id": "reference-au-arcane-eloquence",
@@ -11537,7 +11539,9 @@
     "book": true,
     "src": "au",
     "group": "o",
-    "desc": "Learn Vicious Mockery. Add 1d4 to Deception, Intimidation, and Persuasion checks."
+    "desc": "You gain the following benefits.\n\n**Cantrip.** You learn the Vicious Mockery cantrip. Intelligence, Wisdom, or Charisma is your spellcasting ability for this spell (choose when you select this feat).\n\n**Smooth Talker.** When you make a Charisma (Deception, Intimidation, or Persuasion) check, you can roll 1d4 and add the number rolled to the ability check.",
+    "full": true,
+    "page": 26
   },
   {
     "id": "reference-au-transmuted-anatomy",
@@ -11547,13 +11551,15 @@
     "book": true,
     "src": "au",
     "group": "o",
-    "desc": "Increase Speed by 5 feet. You have advantage on saves against involuntary transformation, and can react to add 1d4 to a Constitution save a limited number of times.",
+    "desc": "You gain the following benefits.\n\n**Lengthened Stride.** Your Speed increases by 5 feet.\n\n**Resilient Anatomy.** You have Advantage on saving throws against effects that would compel you to shape-shift against your will. Additionally, when you fail a Constitution saving throw, you can take a Reaction to roll 1d4 and add the number rolled to the save, potentially turning the failure into a success. You can use this benefit a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.",
     "fx": [
       {
         "t": "speed",
         "v": 5
       }
-    ]
+    ],
+    "full": true,
+    "page": 28
   },
   {
     "id": "reference-au-arcane-undertaker",
@@ -11563,7 +11569,9 @@
     "book": true,
     "src": "au",
     "group": "o",
-    "desc": "Learn a Cleric or Wizard necromancy cantrip. Add 1d4 to History and Medicine checks. Stabilizing a creature with Help can grant Heroic Inspiration once per long rest."
+    "desc": "You gain the following benefits.\n\n**Cantrip.** You learn one Cleric or Wizard cantrip of your choice. The cantrip must be from the Necromancy school. Intelligence, Wisdom, or Charisma is your spellcasting ability for this spell (choose when you select this feat).\n\n**Knowledge from the Dead.** When you make an Intelligence (History) or Wisdom (Medicine) check, you can roll 1d4 and add the number rolled to the ability check.\n\n**Understanding of Death.** When you take the Help action to stabilize a creature with 0 Hit Points, you gain Heroic Inspiration. Once you use this benefit, you can't use it again until you finish a Long Rest.",
+    "full": true,
+    "page": 27
   },
   {
     "id": "reference-au-arcane-overload",
@@ -11573,7 +11581,9 @@
     "book": true,
     "src": "au",
     "group": "o",
-    "desc": "Learn Fire Bolt. Once per long rest, add your proficiency bonus to one damage roll of an Evocation spell."
+    "desc": "You gain the following benefits.\n\n**Cantrip.** You learn the Fire Bolt cantrip. Intelligence, Wisdom, or Charisma is your spellcasting ability for this spell (choose when you select this feat).\n\n**Power Surge.** When you cast an Evocation spell and deal damage with it, you can add your Proficiency Bonus to one damage roll of that spell. Once you use this benefit, you can't do so again until you finish a Long Rest.",
+    "full": true,
+    "page": 27
   },
   {
     "id": "reference-au-portal-jumper",
@@ -11583,7 +11593,9 @@
     "book": true,
     "src": "au",
     "group": "o",
-    "desc": "Trade 15 feet of movement for a 15-foot teleport to a visible space, once per turn and a limited number of times per long rest. Choose resistance to necrotic, psychic, or radiant damage."
+    "desc": "You gain the following benefits.\n\n**Otherworldly Resilience.** You have Resistance to one of the following damage types: Necrotic, Psychic, or Radiant (choose when you select this feat).\n\n**Portal Step.** You can spend 15 feet of movement to teleport to an unoccupied space you can see within 15 feet of yourself. You can use this benefit a number of times equal to your Proficiency Bonus but only once per turn, and you regain all expended uses when you finish a Long Rest.",
+    "full": true,
+    "page": 27
   },
   {
     "id": "reference-au-arcane-artist",
@@ -11593,7 +11605,9 @@
     "book": true,
     "src": "au",
     "group": "o",
-    "desc": "Learn Minor Illusion. When you cast an Illusion spell, you can give a nearby ally Heroic Inspiration once per long rest."
+    "desc": "You gain the following benefits.\n\n**Cantrip.** You learn the Minor Illusion cantrip. Intelligence, Wisdom, or Charisma is your spellcasting ability for this spell (choose when you select this feat).\n\n**Inspiring Magic.** When you cast a spell from the Illusion school, you can choose one ally within 30 feet of yourself who can see you. That ally gains Heroic Inspiration. Once you use this benefit, you can't use it again until you finish a Long Rest.",
+    "full": true,
+    "page": 26
   },
   {
     "id": "reference-au-arcane-omens",
@@ -11603,7 +11617,9 @@
     "book": true,
     "src": "au",
     "group": "o",
-    "desc": "Learn Guidance. React to a failed save by you or an ally nearby and add 1d4, with a limited number of uses."
+    "desc": "You gain the following benefits.\n\n**Cantrip.** You learn the Guidance cantrip. Intelligence, Wisdom, or Charisma is your spellcasting ability for this spell (choose when you select this feat).\n\n**Helpful Premonition.** When you or a creature you can see within 30 feet of yourself fails a saving throw, you can take a Reaction to roll 1d4 and add the number rolled to the save's total, potentially turning the failure into a success. You can use this benefit a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.",
+    "full": true,
+    "page": 27
   },
   {
     "id": "reference-au-arcane-safeguard",
@@ -11613,7 +11629,9 @@
     "book": true,
     "src": "au",
     "group": "o",
-    "desc": "Learn Resistance and gain limited uses of casting it as a bonus action. When you Help an ally’s ability check, give that ally temporary hit points equal to your proficiency bonus."
+    "desc": "You gain the following benefits.\n\n**Cantrip.** You learn the Resistance cantrip. Intelligence, Wisdom, or Charisma is your spellcasting ability for this spell (choose when you select this feat). You can cast the Resistance cantrip as a Bonus Action. You can do so a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.\n\n**Sheltering Aid.** When you take the Help action to assist with an ally's ability check, that ally gains a number of Temporary Hit Points equal to your Proficiency Bonus.",
+    "full": true,
+    "page": 27
   },
   {
     "id": "reference-efota-mark-of-storm",
@@ -11623,7 +11641,7 @@
     "book": true,
     "src": "efota",
     "group": "o",
-    "desc": "Use the power of House Lyrandar to navigate with the wind and gain access to storm magic. Consult the sourcebook for the mark’s spells.",
+    "desc": "You gain the following benefits.\n\n**Windwright's Intuition.** When you make a Dexterity (Acrobatics) check or an ability check using Navigator's Tools, you can roll 1d4 and add the number rolled to the ability check.\n\n**Storm's Boon.** You have Resistance to Lightning damage.\n\n**Storm Magic.** You know the Thunderclap cantrip. When you reach character level 3, you also always have the Gust of Wind spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast it using any spell slots you have of the appropriate level. Intelligence, Wisdom, or Charisma is your spellcasting ability for these spells (choose when you select this feat).\n\n**Spells of the Mark.** If you have the Spellcasting or Pact Magic class feature, the spells on the Mark of Storm Spells table are added to that feature's spell list.\n\n**Mark of Storm Spells**\n\n| Spell Level | Spells |\n| 1 | Feather Fall, Fog Cloud |\n| 2 | Levitate, Shatter |\n| 3 | Sleet Storm, Wind Wall |\n| 4 | Conjure Minor Elementals, Control Water |\n| 5 | Conjure Elemental |",
     "prerequisites": [
       {
         "campaign": [
@@ -11634,7 +11652,9 @@
         ]
       }
     ],
-    "rulesCategory": "D"
+    "rulesCategory": "D",
+    "full": true,
+    "page": 42
   },
   {
     "id": "reference-efota-house-lyrandar-heir",
@@ -11896,7 +11916,7 @@
     "group": "g",
     "ab": "",
     "req": "",
-    "desc": "Benefits: Breathless, Extrasensory Perception, Warping Flesh. Dice: d20. Conditions: Stunned. Distances: 15 feet. Timing: 1 hour. See the sourcebook for complete rules.",
+    "desc": "Exposure to alien horrors like those of the Far Realm has warped your physical form in supernatural ways. You gain the following features.\n\n**Breathless.** You can hold your breath for 1 hour.\n\n**Extrasensory Perception.** You have proficiency in the Perception skill, if you lack it. You also gain Expertise in that skill.\n\nIn addition, you have Blindsight with a range of 15 feet.\n\n**Warping Flesh.** Immediately after you make a D20 Test and roll a 1 on the d20, the aberrant influence infecting your form flares, wrenching control of your flesh. Make a Constitution saving throw (DC 13 plus your Proficiency Bonus). On a failed save, you have the Stunned condition until the end of your next turn.",
     "prerequisites": [
       {
         "campaign": [
@@ -11904,7 +11924,8 @@
         ]
       }
     ],
-    "rulesCategory": "DG"
+    "rulesCategory": "DG",
+    "full": true
   },
   {
     "id": "reference-efota-feat-aberrant-dragonmark",
@@ -11917,7 +11938,7 @@
     "group": "g",
     "ab": "",
     "req": "",
-    "desc": "Benefits: Aberrant Fortitude, Aberrant Magic, Aberrant Surge. Dice: 1d4. Distances: 30 feet. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Aberrant Fortitude.** When you fail a Constitution saving throw, you can take a Reaction to roll 1d4 and add the number rolled to the save, potentially turning the failure into a success. Once you've used this benefit, you can't use it again until you finish a Long Rest.\n\n**Aberrant Magic.** You know one cantrip of your choice from the Sorcerer spell list. Also, choose a level 1 spell from that spell list. You always have that spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Short or Long Rest. You can also cast this spell using any spell slots you have. Constitution is your spellcasting ability for this spell.\n\n**Aberrant Surge.** When you cast the level 1 spell from this feat, you can expend one of your Hit Point Dice and roll it. If you roll an even number, you gain a number of Temporary Hit Points equal to the number rolled. If you roll an odd number, one creature within 30 feet of you (not including you) takes Force damage equal to the number rolled. If no other creatures are in range, you take the damage.",
     "prerequisites": [
       {
         "campaign": [
@@ -11928,7 +11949,8 @@
         ]
       }
     ],
-    "rulesCategory": "D"
+    "rulesCategory": "D",
+    "full": true
   },
   {
     "id": "reference-phb-2024-feat-ability-score-improvement",
@@ -11941,12 +11963,13 @@
     "group": "g",
     "ab": "str dex con int wis cha",
     "req": "",
-    "desc": "Benefits: Repeatable. See the sourcebook for complete rules.",
+    "desc": "Increase one ability score of your choice by 2, or increase two ability scores of your choice by 1. This feat can't increase an ability score above 20.\n\n**Ability Score Increase.** Increase one ability score of your choice by 2, to a maximum of 20.\n\n**Repeatable.** You can take this feat more than once.",
     "prerequisites": [
       {
         "level": 4
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-au-feat-abjuration-adept",
@@ -11959,13 +11982,14 @@
     "group": "g",
     "ab": "int wis cha",
     "req": "cast",
-    "desc": "Benefits: Additional Spells, Protective Ward. Spells: Shield, Lesser Restoration, Protection from Energy, Banishment, Mass Cure Wounds. Distances: 30 feet. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 20.\n\n**Additional Spells.** Your prowess allows you to always have certain spells at the ready. When you have spell slots of a level specified in the Abjuration Adept Spells table, you thereafter always have the spells listed for that level and lower prepared.\n\n**Protective Ward.** When you cast a spell from the Abjuration school using a spell slot, you or one creature you can see within 30 feet of yourself gains Temporary Hit Points equal to twice the level of spell slot expended.\n\n**Abjuration Adept Spells**\n\n| Spell Slot Level | Spell |\n| 1 | Shield |\n| 2 | Lesser Restoration |\n| 3 | Protection from Energy |\n| 4 | Banishment |\n| 5 | Mass Cure Wounds |",
     "prerequisites": [
       {
         "level": 4,
         "spellcasting2020": true
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-wow-feat-arathi-heritage",
@@ -11978,7 +12002,7 @@
     "group": "o",
     "ab": "",
     "req": "",
-    "desc": "Benefits: Fey Ancestry, Lethargy Resilience. Dice: 1d4. Conditions: Charmed, Unconscious. See the sourcebook for complete rules.",
+    "desc": "As a descendant of humans from Arathor and high elves from Quel'Thalas, you gain the following benefits.\n\n**Fey Ancestry.** You have Advantage on saving throws to avoid or end the Charmed condition.\n\n**Lethargy Resilience.** When you fail a saving throw to avoid or end the Unconscious condition, you can succeed instead. Once you use this trait, you can't do so again until you finish 1d4 Long Rests.",
     "prerequisites": [
       {
         "campaign": [
@@ -11990,7 +12014,8 @@
           }
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-au-feat-arcane-warrior",
@@ -12003,14 +12028,15 @@
     "group": "f",
     "ab": "",
     "req": "",
-    "desc": "Spells: Mage Hand, Ray of Frost. See the sourcebook for complete rules.",
+    "desc": "You learn two Wizard cantrips of your choice. Mage Hand and Ray of Frost are recommended. Intelligence, Wisdom, or Charisma is your spellcasting ability for these spells (choose when you select this feat).\n\nWhenever you gain a level, you can replace one of these cantrips with another Wizard cantrip.",
     "prerequisites": [
       {
         "feature": [
           "Fighting Style"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-phb-2024-feat-archery",
@@ -12023,14 +12049,15 @@
     "group": "f",
     "ab": "",
     "req": "",
-    "desc": "See the sourcebook for complete rules.",
+    "desc": "You gain a +2 bonus to attack rolls you make with Ranged weapons.",
     "prerequisites": [
       {
         "feature": [
           "Fighting Style"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-phb-2024-feat-blessed-warrior",
@@ -12043,7 +12070,7 @@
     "group": "f",
     "ab": "",
     "req": "",
-    "desc": "Spells: Guidance, Sacred Flame. See the sourcebook for complete rules.",
+    "desc": "You learn two Cleric cantrips of your choice. Guidance and Sacred Flame are recommended. The chosen cantrips count as Paladin spells for you, and Charisma is your spellcasting ability for them. Whenever you gain a Paladin level, you can replace one of these cantrips with another Cleric cantrip.",
     "prerequisites": [
       {
         "otherSummary": {
@@ -12051,7 +12078,8 @@
           "entrySummary": "Special"
         }
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-phb-2024-feat-blind-fighting",
@@ -12064,14 +12092,15 @@
     "group": "f",
     "ab": "",
     "req": "",
-    "desc": "Distances: 10 feet. See the sourcebook for complete rules.",
+    "desc": "You have Blindsight with a range of 10 feet.",
     "prerequisites": [
       {
         "feature": [
           "Fighting Style"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-hof-feat-boon-of-bloodshed",
@@ -12084,12 +12113,13 @@
     "group": "b",
     "ab": "str dex con int wis cha",
     "req": "lv19",
-    "desc": "Benefits: Killer's Fortune, Power from Pain. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.\n\n**Killer's Fortune.** When an enemy you can see is reduced to 0 Hit Points, you gain Advantage on the next attack roll you make before the end of your next turn.\n\n**Power from Pain.** Once per turn, when you make an attack roll while Bloodied, you can deal extra damage to the target equal to your Proficiency Bonus. The extra damage's type is the same as the attack's type.",
     "prerequisites": [
       {
         "level": 19
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-hof-feat-boon-of-bountiful-health",
@@ -12102,12 +12132,13 @@
     "group": "b",
     "ab": "str dex con int wis cha",
     "req": "lv19",
-    "desc": "Benefits: Augmented Health, Superior Recuperation. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.\n\n**Augmented Health.** When you gain Temporary Hit Points, increase the number of Temporary Hit Points you gain by 5.\n\n**Superior Recuperation.** When you spend one or more Hit Point Dice to regain Hit Points, you can instead use the highest number possible for each die.",
     "prerequisites": [
       {
         "level": 19
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-hof-feat-boon-of-communication",
@@ -12120,12 +12151,13 @@
     "group": "b",
     "ab": "int wis cha",
     "req": "lv19",
-    "desc": "Benefits: Cunning Speaker, Gifted Interpreter, Mental Communication. Distances: 120 feet. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 30.\n\n**Cunning Speaker.** You don't have Disadvantage on ability checks to influence Hostile creatures.\n\n**Gifted Interpreter.** You understand the literal meaning of any language you hear or see signed, and you can understand the literal meaning of any written language you see.\n\n**Mental Communication.** You gain telepathy with a range of 120 feet.",
     "prerequisites": [
       {
         "level": 19
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-hof-feat-boon-of-desperate-resilience",
@@ -12138,12 +12170,13 @@
     "group": "b",
     "ab": "str con",
     "req": "lv19",
-    "desc": "Benefits: Defense of Body and Mind. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Strength or Constitution score by 1, to a maximum of 30.\n\n**Defense of Body and Mind.** While you are Bloodied, you have Resistance to every damage type except Force.",
     "prerequisites": [
       {
         "level": 19
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-au-feat-boon-of-erupting-spellpower",
@@ -12156,13 +12189,14 @@
     "group": "b",
     "ab": "int wis cha",
     "req": "lv19",
-    "desc": "Benefits: Spell Overload. Conditions: Prone. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 30.\n\n**Spell Overload.** When you cast a spell that deals damage using a spell slot, you can cause its magical energy to surge. You can treat any 1 or 2 on a damage die rolled for the spell as a 3, and creatures that took damage from the spell also have the Prone condition. Once you use this benefit, you can't do so again until you roll Initiative or finish a Long Rest or Short Rest.",
     "prerequisites": [
       {
         "level": 19,
         "spellcasting2020": true
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-hof-feat-boon-of-exquisite-radiance",
@@ -12175,12 +12209,13 @@
     "group": "b",
     "ab": "str dex con int wis cha",
     "req": "lv19",
-    "desc": "Benefits: Eternal Rest, Powerful Radiance. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.\n\n**Eternal Rest.** Creatures you reduce to 0 Hit Points can't become Undead.\n\n**Powerful Radiance.** When you make a damage roll that deals Radiant damage, you can instead use the highest number possible for each damage die. Once you use this benefit, you can't do so again until you finish a Long Rest.",
     "prerequisites": [
       {
         "level": 19
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-hof-feat-boon-of-fluid-forms",
@@ -12193,12 +12228,13 @@
     "group": "b",
     "ab": "int wis cha",
     "req": "lv19",
-    "desc": "Benefits: Shapechanger, Hardy Transformation. Actions: Magic. Timing: 1 hour. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 30.\n\n**Shapechanger.** You can take a Magic action to shape-shift into a Beast, Humanoid, or Monstrosity with a Challenge Rating no higher than 10. When you shape-shift, you gain a number of Temporary Hit Points equal to the Hit Points of the form. The shape-shifting effect lasts for 1 hour, and it ends early if you have no Temporary Hit Points left or if you take a Magic action to return to your true form.\n\nYour game statistics are replaced by the stat block of the chosen form, but you retain your creature type; alignment; personality; Intelligence, Wisdom, and Charisma scores; Hit Points; Hit Point Dice; proficiencies; and ability to communicate. If you have the Spellcasting or Pact Magic feature, you retain it too. Upon shape-shifting, you determine whether your equipment drops to the ground or changes in size and shape to fit the new form while you're in it.\n\nOnce you use this benefit, you can't do so again until you finish a Long Rest.\n\n**Hardy Transformation.** When you gain Temporary Hit Points when you shape-shift, increase that number of Temporary Hit Points by 20.",
     "prerequisites": [
       {
         "level": 19
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-hof-feat-boon-of-fortune-s-favor",
@@ -12211,12 +12247,13 @@
     "group": "b",
     "ab": "str dex con int wis cha",
     "req": "lv19",
-    "desc": "Benefits: Saving Throw Reroll. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.\n\n**Saving Throw Reroll.** When you fail a saving throw, you can reroll it and must use the new roll. Once you use this benefit, you can't do so again until the start of your next turn.",
     "prerequisites": [
       {
         "level": 19
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-au-feat-boon-of-magic-school-mastery",
@@ -12229,13 +12266,14 @@
     "group": "b",
     "ab": "int wis cha",
     "req": "lv19",
-    "desc": "Benefits: Mastered School, Rote Casting, Signature Arcanum, Repeatable. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 30.\n\n**Mastered School.** Choose one of the eight schools of magic: Abjuration, Conjuration, Divination, Enchantment, Evocation, Illusion, Necromancy, or Transmutation. Your choice grants you the following features:\n\n- **Rote Casting.** Choose a level 1 spell from the chosen school that appears on your class's spell list. You always have that spell prepared and can cast it without a spell slot or spell components.\n- **Signature Arcanum.** Choose a level 7 or lower spell from the chosen school. You always have that spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in this way when you finish a Long Rest.\n\nYou can also cast these prepared spells using any spell slots you have of the appropriate level.\n\n**Repeatable.** You can take this feat more than once, but you must choose a different school of magic each time.",
     "prerequisites": [
       {
         "level": 19,
         "spellcasting2020": true
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-hof-feat-boon-of-poison-mastery",
@@ -12248,12 +12286,13 @@
     "group": "b",
     "ab": "str dex con int wis cha",
     "req": "lv19",
-    "desc": "Benefits: Antitoxic, Perfect Poisoner. Conditions: Poisoned. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.\n\n**Antitoxic.** You have Immunity to Poison damage and the Poisoned condition.\n\n**Perfect Poisoner.** Once per turn, when you roll dice to determine Poison damage a creature takes from your attack, spell, or feature, you can instead use the highest number possible for each die.",
     "prerequisites": [
       {
         "level": 19
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-hof-feat-boon-of-revelry",
@@ -12266,12 +12305,13 @@
     "group": "b",
     "ab": "int wis cha",
     "req": "lv19",
-    "desc": "Benefits: Inspire Dance, Sing Out. Spells: Otto's Irresistible Dance. Conditions: Charmed. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 30.\n\n**Inspire Dance.** You always have the Otto's Irresistible Dance spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it that way when you finish a Long Rest. You can also cast the spell using any spell slots you have of the appropriate level.\n\nWhen you cast the spell, it requires no spell components, and taking damage doesn't break your Concentration on it.\n\n**Sing Out.** While a creature that failed its saving throw against your Otto's Irresistible Dance has the Charmed condition from that spell, it can't cast spells with Verbal components, and it sings delightful nonsense if it can sing.",
     "prerequisites": [
       {
         "level": 19
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-efota-feat-boon-of-siberys",
@@ -12284,7 +12324,7 @@
     "group": "b",
     "ab": "str dex con int wis cha",
     "req": "lv19",
-    "desc": "Benefits: Aberrant Magic. Spells: Animal Shapes, Control Weather, Demiplane, Heroes' Feast, Maze, Mind Blank, Plane Shift, Project Image, Regenerate, Symbol, Teleport, True Seeing. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.\n\n**Aberrant Magic.** Choose a level 8 or lower spell from the Sorcerer spell list or a spell from the Siberys Dragonmark Spells table (the table includes dragonmark suggestions if you'd like to associate a spell with one of the marks). You always have that spell prepared. You can cast it once without a spell slot or spell components, and you regain the ability to cast it in that way when you finish a Short or Long Rest. You can also cast this spell using any spell slots you have of the appropriate level. Intelligence, Wisdom, or Charisma is your spellcasting ability for this spell (choose when you gain this feat).\n\n**Siberys Dragonmark Spells**\n\n| Spell | Suggested Dragonmark |\n| Animal Shapes | Handling |\n| Control Weather | Storm |\n| Demiplane | Making |\n| Heroes' Feast | Hospitality |\n| Maze | Warding |\n| Mind Blank | Sentinel |\n| Plane Shift | Passage |\n| Project Image | Shadow |\n| Regenerate | Healing |\n| Symbol | Scribing |\n| Teleport | Finding |\n| True Seeing | Detection |",
     "prerequisites": [
       {
         "level": 19,
@@ -12292,7 +12332,8 @@
           "Eberron"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-hof-feat-boon-of-terror",
@@ -12305,12 +12346,13 @@
     "group": "b",
     "ab": "cha",
     "req": "lv19",
-    "desc": "Benefits: Fearless, Flee, Fools!, Intimidating. Conditions: Frightened. Distances: 60 feet. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Charisma score by 1, to a maximum of 30.\n\n**Fearless.** You have Immunity to the Frightened condition.\n\n**Flee, Fools!.** When a creature with the Frightened condition starts its turn within 60 feet of you, you can take a Reaction to stoke its terror, provided you can see the creature and it isn't behind Total Cover. If you do so, the creature must succeed on a Wisdom saving throw (DC 8 plus your Charisma modifier and your Proficiency Bonus) or spend its turn moving away from you by the fastest available means. Once you use this benefit, you can't use it again until you finish a Short or Long Rest.\n\n**Intimidating.** You gain Proficiency in the Intimidation skill if you don't already have it. You also gain Expertise in Intimidation.",
     "prerequisites": [
       {
         "level": 19
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-hof-feat-boon-of-the-bright-sun",
@@ -12323,12 +12365,13 @@
     "group": "b",
     "ab": "con wis cha",
     "req": "lv19",
-    "desc": "Benefits: Daylight Presence, Fortifying Light. Spells: Darkness. Conditions: Incapacitated. Distances: 30-foot. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Constitution, Wisdom, or Charisma score by 1, to a maximum of 30.\n\n**Daylight Presence.** As a Bonus Action, you radiate a 30-foot Emanation of Bright Light that is sunlight. If any of the Emanation's area overlaps with an area of Darkness created by a spell, that spell is dispelled. The Emanation lasts until you dismiss it (no action required), die, or have the Incapacitated condition.\n\n**Fortifying Light.** When your Daylight Presence is active, at the start of each of your turns, you and allies you can see in your Daylight Presence gain 10 Temporary Hit Points.",
     "prerequisites": [
       {
         "level": 19
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-hof-feat-boon-of-the-furious-storm",
@@ -12341,13 +12384,14 @@
     "group": "b",
     "ab": "int wis cha",
     "req": "lv19",
-    "desc": "Benefits: Eye of the Storm, Storm's Strength. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 30.\n\n**Eye of the Storm.** You have Resistance to Lightning and Thunder damage. While you are Bloodied, you have Immunity to Lightning and Thunder damage.\n\n**Storm's Strength.** Creatures have Disadvantage on saving throws against your spells that deal Lightning or Thunder damage.",
     "prerequisites": [
       {
         "level": 19,
         "spellcasting2020": true
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-au-feat-boon-of-the-iron-mind",
@@ -12360,12 +12404,13 @@
     "group": "b",
     "ab": "str dex con int wis cha",
     "req": "lv19",
-    "desc": "Benefits: Unshakable Focus. Conditions: Petrified, Unconscious. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.\n\n**Unshakable Focus.** When you are maintaining Concentration on an effect, you lose Concentration only if you cast a spell or activate another effect that requires Concentration, if you have the Petrified or Unconscious condition, or if you die.",
     "prerequisites": [
       {
         "level": 19
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-hof-feat-boon-of-the-soul-drinker",
@@ -12378,12 +12423,13 @@
     "group": "b",
     "ab": "str dex con int wis cha",
     "req": "lv19",
-    "desc": "Benefits: Grave Resistance, Siphon Life. Distances: 120 feet. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.\n\n**Grave Resistance.** You have Resistance to Cold damage and Necrotic damage.\n\n**Siphon Life.** When an enemy within 120 feet of you is reduced to 0 Hit Points, you can take a Reaction to regain 50 Hit Points. Once you use this benefit, you can't use it again until you finish a Short or Long Rest.",
     "prerequisites": [
       {
         "level": 19
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-wow-feat-child-of-the-sea",
@@ -12396,7 +12442,7 @@
     "group": "o",
     "ab": "",
     "req": "",
-    "desc": "Benefits: Lasting Breath, Ocean Born. Timing: 1 minute. See the sourcebook for complete rules.",
+    "desc": "As a Kul Tiran, you gain the following benefits.\n\n**Lasting Breath.** You can hold your breath for a number of minutes equal to 2 plus your Constitution modifier (minimum of 1 minute).\n\n**Ocean Born.** You have a Swim Speed equal to your Speed.",
     "prerequisites": [
       {
         "campaign": [
@@ -12408,7 +12454,8 @@
           }
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-lfl-feat-child-of-the-sun",
@@ -12420,7 +12467,8 @@
     "group": "o",
     "ab": "",
     "req": "",
-    "desc": "Benefits: Eyes of Eirdu, Faerie Fire. Spells: Faerie Fire. Conditions: Blinded. Distances: 10 feet. See the sourcebook for complete rules."
+    "desc": "You gain the following benefits.\n\n**Eyes of Eirdu.** You and allies within 10 feet of you have Advantage on saving throws made to avoid or end the Blinded condition.\n\n**Faerie Fire.** You learn the Faerie Fire spell. Intelligence, Wisdom, or Charisma is your spellcasting ability for this spell (choose when you select this feat). You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast the spell using any spell slots you have.\n\nWhen you cast Faerie Fire without a spell slot using this benefit, taking damage can't break your Concentration on the spell.",
+    "full": true
   },
   {
     "id": "reference-wow-feat-clearcasting",
@@ -12433,12 +12481,13 @@
     "group": "g",
     "ab": "int",
     "req": "",
-    "desc": "Benefits: Clearcasting, Force Adept. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Intelligence score by 1, to a maximum of 20.\n\n**Clearcasting.** When you score a Critical Hit with a spell's attack roll, you can take a Reaction to cast a cantrip with a casting time of an action.\n\n**Force Adept.** When you roll damage for a spell you cast that deals Force damage, you can treat any 1 on a damage die as a 2.",
     "prerequisites": [
       {
         "level": 4
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-hof-feat-cold-caster",
@@ -12451,12 +12500,13 @@
     "group": "g",
     "ab": "int wis cha",
     "req": "",
-    "desc": "Benefits: Cantrip, Frostbite. Dice: 1d4. Spells: Ray of Frost. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 20.\n\n**Cantrip.** You learn the Ray of Frost cantrip. If you already know it, you learn a different Wizard cantrip of your choice. The spell's spellcasting ability is the ability increased by this feat.\n\n**Frostbite.** Once per turn when you hit a creature with an attack roll and deal Cold damage, you can temporarily negate the creature's defenses. The creature subtracts 1d4 from the next saving throw it makes before the end of your next turn.",
     "prerequisites": [
       {
         "level": 4
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-au-feat-conjuration-adept",
@@ -12469,13 +12519,14 @@
     "group": "g",
     "ab": "int wis cha",
     "req": "cast",
-    "desc": "Benefits: Additional Spells, Persistent Conjuration. Spells: Entangle, Misty Step, Conjure Animals, Dimension Door, Conjure Elemental. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 20.\n\n**Additional Spells.** Your prowess allows you to always have certain spells at the ready. When you have spell slots of a level specified in the Conjuration Adept Spells table, you thereafter always have the spells listed for that level and lower prepared.\n\n**Persistent Conjuration.** While maintaining Concentration on a spell from the Conjuration school, you gain a bonus to Constitution saving throws to maintain this Concentration. This bonus is equal to the ability modifier of the score increased by this feat.\n\n**Conjuration Adept Spells**\n\n| Spell Slot Level | Spell |\n| 1 | Entangle |\n| 2 | Misty Step |\n| 3 | Conjure Animals |\n| 4 | Dimension Door |\n| 5 | Conjure Elemental |",
     "prerequisites": [
       {
         "level": 4,
         "spellcasting2020": true
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-hof-feat-cult-of-the-dragon-initiate",
@@ -12488,7 +12539,8 @@
     "group": "o",
     "ab": "",
     "req": "",
-    "desc": "Benefits: Dragon's Tongue, Dragon's Terror, Inspired by Fear. Conditions: Frightened. Actions: Magic. Distances: 30 feet. Timing: 24 hours. See the sourcebook for complete rules."
+    "desc": "You gain the following benefits.\n\n**Dragon's Tongue.** You know Draconic. If you already know Draconic when you select this feat, you instead learn one language of your choice from the language tables in the Player's Handbook or Chapter 2 of this book.\n\n**Dragon's Terror.** You can take a Magic action to instill terror in a creature you can see within 30 feet of yourself. The target must succeed on a Wisdom saving throw (DC 8 plus your Wisdom modifier and Proficiency Bonus) or have the Frightened condition until the end of your next turn. If the target succeeds on the save or when the effect ends for a target, the target is immune to this effect for 24 hours.\n\n**Inspired by Fear.** When you cause a creature to have the Frightened condition and you are the source of its fear, you can gain Heroic Inspiration if you lack it. Once you use this benefit, you can't use it again until you finish a Short or Long Rest.",
+    "full": true
   },
   {
     "id": "reference-phb-2024-feat-defense",
@@ -12501,14 +12553,15 @@
     "group": "f",
     "ab": "",
     "req": "",
-    "desc": "See the sourcebook for complete rules.",
+    "desc": "While you're wearing Light, Medium, or Heavy armor, you gain a +1 bonus to Armor Class.",
     "prerequisites": [
       {
         "feature": [
           "Fighting Style"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-au-feat-divination-adept",
@@ -12521,13 +12574,14 @@
     "group": "g",
     "ab": "int wis cha",
     "req": "cast",
-    "desc": "Benefits: Additional Spells, Prescient Intervention. Spells: Detect Evil and Good, Mind Spike, Clairvoyance, Divination, Scrying. Distances: 60 feet. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 20.\n\n**Additional Spells.** Your prowess allows you to always have certain spells at the ready. When you have spell slots of a level specified in the Divination Adept Spells table, you thereafter always have the spells listed for that level and lower prepared.\n\n**Prescient Intervention.** When a creature you can see within 60 feet of yourself makes a D20 Test, you can take a Reaction to give that creature Advantage or Disadvantage (your choice) on that roll.\n\nOnce you use this benefit, you can't do so again until you finish a Long Rest. You can also regain use of this feature when you cast a spell from the Divination school using a spell slot.\n\n**Divination Adept Spells**\n\n| Spell Slot Level | Spell |\n| 1 | Detect Evil and Good |\n| 2 | Mind Spike |\n| 3 | Clairvoyance |\n| 4 | Divination |\n| 5 | Scrying |",
     "prerequisites": [
       {
         "level": 4,
         "spellcasting2020": true
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-hof-feat-dragonscarred",
@@ -12540,7 +12594,7 @@
     "group": "g",
     "ab": "con cha",
     "req": "",
-    "desc": "Benefits: Damage Resistance, Fearsome Power. Actions: Attack, Magic. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Constitution or Charisma score by 1, to a maximum of 20.\n\n**Damage Resistance.** When you gain this feat, choose Acid, Cold, Fire, Lightning, or Poison. You have Resistance to the chosen damage type.\n\n**Fearsome Power.** When you deal damage to a creature as part of the Attack or Magic action on your turn, you can use the Dragon's Terror benefit of the Cult of the Dragon Initiate feat as a Bonus Action this turn.",
     "prerequisites": [
       {
         "level": 4,
@@ -12548,7 +12602,8 @@
           "cult of the dragon initiate|frhof"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-phb-2024-feat-druidic-warrior",
@@ -12561,7 +12616,7 @@
     "group": "f",
     "ab": "",
     "req": "",
-    "desc": "Spells: Guidance, Starry Wisp. See the sourcebook for complete rules.",
+    "desc": "You learn two Druid cantrips of your choice. Guidance and Starry Wisp are recommended. The chosen cantrips count as Ranger spells for you, and Wisdom is your spellcasting ability for them. Whenever you gain a Ranger level, you can replace one of these cantrips with another Druid cantrip.",
     "prerequisites": [
       {
         "otherSummary": {
@@ -12569,7 +12624,8 @@
           "entrySummary": "Special"
         }
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-phb-2024-feat-dueling",
@@ -12582,14 +12638,15 @@
     "group": "f",
     "ab": "",
     "req": "",
-    "desc": "See the sourcebook for complete rules.",
+    "desc": "When you're holding a Melee weapon in one hand and no other weapons, you gain a +2 bonus to damage rolls with that weapon.",
     "prerequisites": [
       {
         "feature": [
           "Fighting Style"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-rthw-feat-echoing-soul",
@@ -12602,7 +12659,7 @@
     "group": "g",
     "ab": "",
     "req": "",
-    "desc": "Benefits: Channeled Prowess, Inherent Tongues, Intrusive Echoes. Dice: d20. Conditions: Incapacitated. See the sourcebook for complete rules.",
+    "desc": "You experience echoes from a past or alternate life. You gain the following features.\n\n**Channeled Prowess.** You have proficiency in two skills of your choice.\n\nIn addition, choose one skill you have proficiency in. You gain Expertise in that skill. Whenever you finish a Long Rest, you can change your choice for this benefit.\n\n**Inherent Tongues.** You know one additional language of your choice, which you choose from the language tables in the Player's Handbook.\n\n**Intrusive Echoes.** Immediately after you make a D20 Test and roll a 1 on the d20, memories and sensations from your soul's other life threaten to overtake you. Make a Constitution saving throw (DC 13 plus your Proficiency Bonus). On a failed save, you have the Incapacitated condition until the end of your next turn. While you are Incapacitated in this way, your Speed is halved.",
     "prerequisites": [
       {
         "campaign": [
@@ -12610,7 +12667,8 @@
         ]
       }
     ],
-    "rulesCategory": "DG"
+    "rulesCategory": "DG",
+    "full": true
   },
   {
     "id": "reference-au-feat-elemental-familiar",
@@ -12623,7 +12681,7 @@
     "group": "g",
     "ab": "str dex con int wis cha",
     "req": "",
-    "desc": "Benefits: Elemental Energy, Elemental Resistance, Energy Pulse. Dice: 2d4. Spells: Find Familiar. Conditions: Prone. Distances: 120 feet, 5-foot. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 20.\n\n**Elemental Energy.** You learn how to imbue your familiar with elemental power. When you cast the Find Familiar spell, choose Acid, Cold, Fire, Lightning, or Thunder damage. Your familiar is imbued with this energy until you cast Find Familiar again, granting it the following benefits:\n\n**Elemental Resistance.** Your familiar has Resistance to the chosen damage type.\n\n**Energy Pulse.** As a Bonus Action, you command your familiar to unleash a burst of elemental energy. Your familiar must be within 120 feet of you and take a Reaction to unleash this burst. Each creature in a 5-foot Emanation originating from your familiar makes a Dexterity saving throw (DC 8 plus your spellcasting ability modifier for the Find Familiar spell and your Proficiency Bonus). On a failed save, a creature takes 2d4 damage of the chosen type, and if the creature is Medium or smaller, it has the Prone condition.",
     "prerequisites": [
       {
         "level": 4,
@@ -12631,7 +12689,8 @@
           "familiar friend|au"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-wow-feat-elusive-brawler",
@@ -12644,7 +12703,7 @@
     "group": "g",
     "ab": "dex wis",
     "req": "",
-    "desc": "Benefits: Reactive Dodge. Actions: Dodge. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Dexterity or Wisdom score by 1, to a maximum of 20.\n\n**Reactive Dodge.** When you take damage, you can take a Reaction to take the Dodge action.",
     "prerequisites": [
       {
         "level": 4,
@@ -12655,7 +12714,8 @@
           }
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-hof-feat-emerald-enclave-fledgling",
@@ -12668,7 +12728,8 @@
     "group": "o",
     "ab": "",
     "req": "",
-    "desc": "Benefits: Speak with Animals, Tag Team. Spells: Speak with Animals. Conditions: Incapacitated. Actions: Help, Opportunity Attack. Distances: 5 feet. Timing: 8 hours. See the sourcebook for complete rules."
+    "desc": "You gain the following benefits.\n\n**Speak with Animals.** You always have the Speak with Animals spell prepared and can cast it with any spell slots you have. Intelligence, Wisdom, or Charisma is your spellcasting ability for this spell (choose when you select this feat). When you cast this spell as a Ritual, its duration is 8 hours.\n\n**Tag Team.** When you take the Help action, you can switch places with a willing ally within 5 feet of yourself as part of that same action. This movement doesn't provoke Opportunity Attacks. You can't use this benefit if the ally has the Incapacitated condition.",
+    "full": true
   },
   {
     "id": "reference-au-feat-enchantment-adept",
@@ -12681,13 +12742,14 @@
     "group": "g",
     "ab": "int wis cha",
     "req": "cast",
-    "desc": "Benefits: Additional Spells, Subtle Enchantments. Spells: Dissonant Whispers, Enthrall, Hold Person, Dominate Beast, Modify Memory. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 20.\n\n**Additional Spells.** Your prowess allows you to always have certain spells at the ready. When you have spell slots of a level specified in the Enchantment Adept Spells table, you thereafter always have the spells listed for that level and lower prepared.\n\n**Subtle Enchantments.** When you cast a spell from the Enchantment school using a spell slot, you can cast it without any Verbal, Somatic, or Material components, except Material components that are consumed by the spell or that have a cost specified in the spell.\n\n**Enchantment Adept Spells**\n\n| Spell Slot Level | Spell |\n| 1 | Dissonant Whispers |\n| 2 | Enthrall |\n| 3 | Hold Person |\n| 4 | Dominate Beast |\n| 5 | Modify Memory |",
     "prerequisites": [
       {
         "level": 4,
         "spellcasting2020": true
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-hof-feat-enclave-magic",
@@ -12700,7 +12762,7 @@
     "group": "g",
     "ab": "int wis cha",
     "req": "",
-    "desc": "Benefits: Friend to Animals, Two Hearts, One Mind. Spells: Beast Sense. Actions: Influence. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 20.\n\n**Friend to Animals.** You have Advantage on ability checks when taking the Influence action with Beasts.\n\n**Two Hearts, One Mind.** You always have the Beast Sense spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. When you cast it without a spell slot using this feature, it doesn't require Concentration. You can also cast the spell using any spell slots you have of the appropriate level. The spell's spellcasting ability is the ability increased by this feat.",
     "prerequisites": [
       {
         "level": 4,
@@ -12708,7 +12770,8 @@
           "emerald enclave fledgling|frhof"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-wow-feat-enveloping-mist",
@@ -12721,7 +12784,7 @@
     "group": "g",
     "ab": "dex wis",
     "req": "",
-    "desc": "Benefits: Enveloping Mist. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Dexterity or Wisdom score by 1, to a maximum of 20.\n\n**Enveloping Mist.** When you cast a spell or use a feature to restore Hit Points to a creature, the creature is wrapped in a healing mist. Roll one of the dice from the feature that healed it, and note that number as the creature's Life Cocoon value.\n\nIf the creature is hit by an attack roll before the start of its next turn, you can take a Reaction to reduce the damage it takes from that attack by its Life Cocoon value. The mist then disappears.\n\nAt the start of the creature's next turn, if the mist persists, the creature gains Temporary Hit Points equal to its Life Cocoon value.",
     "prerequisites": [
       {
         "level": 4,
@@ -12732,7 +12795,8 @@
           }
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-au-feat-evocation-adept",
@@ -12745,13 +12809,14 @@
     "group": "g",
     "ab": "int wis cha",
     "req": "cast",
-    "desc": "Benefits: Additional Spells, Fueled Evocation. Spells: Chromatic Orb, Shatter, Fireball, Vitriolic Sphere, Wall of Force. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 20.\n\n**Additional Spells.** Your prowess allows you to always have certain spells at the ready. When you have spell slots of a level specified in the Evocation Adept Spells table, you thereafter always have the spells listed for that level and lower prepared.\n\n**Fueled Evocation.** Once per turn when you cast an Evocation spell and deal damage, you can roll up to two of your unexpended Hit Point Dice and add the total rolled to one of the spell's damage rolls. Those Hit Point Dice are then expended.\n\n**Evocation Adept Spells**\n\n| Spell Slot Level | Spell |\n| 1 | Chromatic Orb |\n| 2 | Shatter |\n| 3 | Fireball |\n| 4 | Vitriolic Sphere |\n| 5 | Wall of Force |",
     "prerequisites": [
       {
         "level": 4,
         "spellcasting2020": true
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-hof-feat-fairy-trickster",
@@ -12764,12 +12829,13 @@
     "group": "g",
     "ab": "dex cha",
     "req": "",
-    "desc": "Benefits: Faerie Trod Trotter, Flustering Strike. Actions: Disengage. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Dexterity or Charisma score by 1, to a maximum of 20.\n\n**Faerie Trod Trotter.** When you take the Disengage action on your turn, Difficult Terrain doesn't cost you extra movement for the rest of that turn.\n\n**Flustering Strike.** When you hit a creature with an attack roll, you can attempt to fluster the target. The target must succeed on a Wisdom saving throw (DC 8 plus the ability modifier of the score increased by this feat and your Proficiency Bonus) or have Disadvantage on saving throws until the end of your next turn.\n\nYou can use this benefit a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.",
     "prerequisites": [
       {
         "level": 4
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-au-feat-familiar-friend",
@@ -12782,7 +12848,8 @@
     "group": "o",
     "ab": "",
     "req": "",
-    "desc": "Benefits: Faithful Companion, Fortified Familiar, Helpful Friend. Spells: Find Familiar. Distances: 5 feet. See the sourcebook for complete rules."
+    "desc": "You gain the following benefits.\n\n**Faithful Companion.** You always have the Find Familiar spell prepared. Intelligence, Wisdom, or Charisma is your spellcasting ability for this spell (choose when you select this feat). You can cast it once without a spell slot or Material components, and you regain the ability to cast it in this way when you finish a Long Rest. You can also cast the spell using any spell slots you have.\n\n**Fortified Familiar.** When you cast the Find Familiar spell, your familiar's Hit Point maximum and current Hit Points are increased by an amount equal to twice your character level.\n\n**Helpful Friend.** When you make an ability check using a skill in which you have proficiency while your familiar is within 5 feet of you, you gain Advantage on the check. You can use this benefit a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.",
+    "full": true
   },
   {
     "id": "reference-phb-2024-feat-fey-touched",
@@ -12795,12 +12862,13 @@
     "group": "g",
     "ab": "int wis cha",
     "req": "",
-    "desc": "Benefits: Fey Magic. Spells: Misty Step. See the sourcebook for complete rules.",
+    "desc": "Your exposure to the Feywild's magic grants you the following benefits.\n\n**Ability Score Increase.** Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 20.\n\n**Fey Magic.** Choose one level 1 spell from the Divination or Enchantment school of magic. You always have that spell and the Misty Step spell prepared. You can cast each of these spells without expending a spell slot. Once you cast either spell in this way, you can't cast that spell in this way again until you finish a Long Rest. You can also cast these spells using spell slots you have of the appropriate level. The spells' spellcasting ability is the ability increased by this feat.",
     "prerequisites": [
       {
         "level": 4
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-wow-feat-fingers-of-frost",
@@ -12813,12 +12881,13 @@
     "group": "g",
     "ab": "int",
     "req": "",
-    "desc": "Benefits: Cold Mastery, Frostbite. Conditions: Restrained. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Intelligence score by 1, to a maximum of 20.\n\n**Cold Mastery.** Spells you cast ignore Resistance to Cold damage.\n\n**Frostbite.** When you deal Cold damage to a creature that has the Restrained condition, the creature takes extra Cold damage. To determine the extra damage, roll a number of d4s equal to your Proficiency Bonus and add them together.",
     "prerequisites": [
       {
         "level": 4
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-wow-feat-fists-of-fury",
@@ -12831,7 +12900,7 @@
     "group": "g",
     "ab": "dex wis",
     "req": "",
-    "desc": "Benefits: Clean Hits, Combo Strikes. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Dexterity or Wisdom score by 1, to a maximum of 20.\n\n**Clean Hits.** When you roll damage for an attack you make with an Unarmed Strike or a weapon that has the L property, you can treat any 1 on a damage die as a 2.\n\n**Combo Strikes.** When you deal damage to a creature with an Unarmed Strike, you gain a +1 bonus to the damage roll for each time you previously hit that creature with a melee attack roll in the same turn.",
     "prerequisites": [
       {
         "level": 4,
@@ -12842,7 +12911,8 @@
           }
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-rthw-feat-gathered-whispers",
@@ -12855,7 +12925,7 @@
     "group": "g",
     "ab": "",
     "req": "",
-    "desc": "Benefits: Spirit Whispers, Unearthly Scream, Voices from Beyond. Dice: d20. Spells: Message, Augury. Conditions: Deafened. See the sourcebook for complete rules.",
+    "desc": "You are haunted by a cacophony of whispering spirits only you can hear. You gain the following features.\n\n**Spirit Whispers.** You learn the Message spell and can cast it without Material components. Additionally, you always have the Augury spell prepared. You can cast it without a spell slot or spell components, and you must finish a Long Rest before you can cast it in this way again. You can also cast the spell using any spell slots you have.\n\nIntelligence, Wisdom, or Charisma is your spellcasting ability for this benefit (choose when you select this feat).\n\n**Unearthly Scream.** When you are hit by an attack roll, you can take a Reaction to channel your haunting spirits into a protective, otherworldly scream. You can add your Proficiency Bonus to your AC against that attack, potentially causing it to miss. You can use this benefit a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.\n\n**Voices from Beyond.** Immediately after you make a D20 Test and roll a 1 on the d20, the haunting voices rise to a ghastly volume. Make a Wisdom saving throw (DC 13 plus your Proficiency Bonus). On a failed save, you have the Deafened condition until the end of your next turn. While Deafened, you have Disadvantage on ability checks and attack rolls.",
     "prerequisites": [
       {
         "campaign": [
@@ -12863,7 +12933,8 @@
         ]
       }
     ],
-    "rulesCategory": "DG"
+    "rulesCategory": "DG",
+    "full": true
   },
   {
     "id": "reference-hof-feat-genie-magic",
@@ -12876,12 +12947,13 @@
     "group": "g",
     "ab": "int wis cha",
     "req": "",
-    "desc": "Benefits: Wish Magic. Actions: Magic. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 20.\n\n**Wish Magic.** As a Magic action, you can cast a level 1 spell of your choice from the Sorcerer spell list that has a casting time of an action. Once you use this benefit, you can't do so again until you finish a Long Rest. The spell's spellcasting ability is the ability increased by this feat.\n\nWhen you reach level 11, the spell you cast with this feat is cast as though using a level 2 spell slot.\n\nWhen you reach level 17, the spell is cast as though using a level 3 spell slot.",
     "prerequisites": [
       {
         "level": 4
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-phb-2024-feat-great-weapon-fighting",
@@ -12894,14 +12966,15 @@
     "group": "f",
     "ab": "",
     "req": "",
-    "desc": "See the sourcebook for complete rules.",
+    "desc": "When you roll damage for an attack you make with a Melee weapon that you are holding with two hands, you can treat any 1 or 2 on a damage die as a 3. The weapon must have the 2h or V property to gain this benefit.",
     "prerequisites": [
       {
         "feature": [
           "Fighting Style"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-efota-feat-greater-aberrant-mark",
@@ -12914,7 +12987,7 @@
     "group": "g",
     "ab": "con",
     "req": "",
-    "desc": "Benefits: Improved Fortitude, Mark of Inspiration. Dice: 1d6, 1d4. Distances: 30 feet. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Constitution score by 1, to a maximum of 20.\n\n**Improved Fortitude.** When you use the Aberrant Fortitude benefit of your Aberrant Dragonmark feat, you can roll 1d6 instead of 1d4. You also now regain your use of Aberrant Fortitude whenever you finish a Short or Long Rest.\n\n**Mark of Inspiration.** When you cast a cantrip, you can roll one or two of your unexpended Hit Point Dice. You gain a number of Temporary Hit Points equal to the number rolled plus your Constitution modifier, and one creature of your choice within 30 feet of you (not including you) takes Force damage equal to the number rolled. Those dice are then expended.\n\nYou can use this benefit a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.",
     "prerequisites": [
       {
         "level": 4,
@@ -12922,7 +12995,8 @@
           "aberrant dragonmark|efa"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-efota-feat-greater-mark-of-detection",
@@ -12935,7 +13009,7 @@
     "group": "g",
     "ab": "str dex con int wis cha",
     "req": "",
-    "desc": "Benefits: Improved Intuition, Shared Detection. Dice: 1d6, 1d4. Spells: See Invisibility. Distances: 30 feet. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 20.\n\n**Improved Intuition.** When you use the Deductive Intuition benefit of your Mark of Detection feat, you can roll 1d6 instead of 1d4.\n\n**Shared Detection.** When you use the Magical Detection benefit of your Mark of Detection feat to cast See Invisibility without a spell slot, you can choose one creature you can see within 30 feet of yourself. That creature also gains the benefits of the spell for its duration.",
     "prerequisites": [
       {
         "level": 4,
@@ -12943,7 +13017,8 @@
           "mark of detection|efa"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-efota-feat-greater-mark-of-finding",
@@ -12956,7 +13031,7 @@
     "group": "g",
     "ab": "str dex con int wis cha",
     "req": "",
-    "desc": "Benefits: Improved Intuition, Improved Finding. Dice: 1d6, 1d4. Spells: Hunter's Mark. Conditions: Invisible. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 20.\n\n**Improved Intuition.** When you use the Hunter's Intuition benefit of your Mark of Finding feat, you can roll 1d6 instead of 1d4.\n\n**Improved Finding.** When you use the Finder's Magic benefit of your Mark of Finding to cast Hunter's Mark without a spell slot, the range of the spell is doubled, and you can modify the spell so that the target can't benefit from the Invisible condition for the duration.",
     "prerequisites": [
       {
         "level": 4,
@@ -12964,7 +13039,8 @@
           "mark of finding|efa"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-efota-feat-greater-mark-of-handling",
@@ -12977,7 +13053,7 @@
     "group": "g",
     "ab": "str dex con int wis cha",
     "req": "",
-    "desc": "Benefits: Improved Intuition, Improved Handling, Subdue Animal. Dice: 1d6, 1d4. Conditions: Frightened. Actions: Attack, Magic. Distances: 5 feet, 30 feet. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 20.\n\n**Improved Intuition.** When you use the Wild Intuition benefit of your Mark of Handling feat, you can roll 1d6 instead of 1d4.\n\n**Improved Handling.** While you are mounted, immediately after you hit a target within 5 feet of your mount with a melee attack roll, your mount can take a Reaction to move up to its Speed or take the Attack action to make one attack only (your choice).\n\n**Subdue Animal.** As a Magic action, you exert command over one Beast or Monstrosity you can see within 30 feet of yourself. The target must succeed on a Wisdom saving throw (DC 8 plus your Wisdom modifier and Proficiency Bonus) or have the Frightened condition until the start of your next turn. You can use this benefit a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.",
     "prerequisites": [
       {
         "level": 4,
@@ -12985,7 +13061,8 @@
           "mark of handling|efa"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-efota-feat-greater-mark-of-healing",
@@ -12998,7 +13075,7 @@
     "group": "g",
     "ab": "str dex con int wis cha",
     "req": "",
-    "desc": "Benefits: Improved Intuition, Improved Healing. Dice: 1d6, 1d4. Spells: Cure Wounds. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 20.\n\n**Improved Intuition.** When you use the Medical Intuition benefit of your Mark of Healing feat, you can roll 1d6 instead of 1d4.\n\n**Improved Healing.** You can now use the Healing Touch benefit of your Mark of Healing feat to cast Cure Wounds without using a spell slot a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest. Additionally, when you cast Cure Wounds and roll dice to determine the number of Hit Points restored, you can treat any 1 or 2 on a roll as a 3.",
     "prerequisites": [
       {
         "level": 4,
@@ -13006,7 +13083,8 @@
           "mark of healing|efa"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-efota-feat-greater-mark-of-hospitality",
@@ -13019,7 +13097,7 @@
     "group": "g",
     "ab": "str dex con int wis cha",
     "req": "",
-    "desc": "Benefits: Improved Intuition, Improved Hospitality. Dice: 1d6, 1d4. Spells: Purify Food and Drink. Conditions: Exhaustion. Distances: 30 feet. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 20.\n\n**Improved Intuition.** When you use the Ever Hospitable benefit of your Mark of Hospitality feat, you can roll 1d6 instead of 1d4.\n\n**Improved Hospitality.** When you cast Purify Food and Drink, you can modify the spell so that instead of its normal effect, each creature of your choice within 30 feet of you is refreshed. Each affected creature's Exhaustion level is reduced by 1, and the creature gains Temporary Hit Points equal to your Proficiency Bonus plus your Intelligence, Wisdom, or Charisma modifier (choose when you select this feat). Once you modify the spell with this benefit, you can't do so again until you finish a Long Rest.",
     "prerequisites": [
       {
         "level": 4,
@@ -13027,7 +13105,8 @@
           "mark of hospitality|efa"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-efota-feat-greater-mark-of-making",
@@ -13040,7 +13119,7 @@
     "group": "g",
     "ab": "str dex con int wis cha",
     "req": "",
-    "desc": "Benefits: Improved Intuition, Improved Making. Dice: 1d6, 1d4. Spells: Magic Weapon. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 20.\n\n**Improved Intuition.** When you use the Artisan's Intuition benefit of your Mark of Making feat, you can roll 1d6 instead of 1d4.\n\n**Improved Making.** When you use the Spellsmith benefit of your Mark of Making feat to cast Magic Weapon without a spell slot, you cast the spell as its level 3 version.",
     "prerequisites": [
       {
         "level": 4,
@@ -13048,7 +13127,8 @@
           "mark of making|efa"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-efota-feat-greater-mark-of-passage",
@@ -13061,7 +13141,7 @@
     "group": "g",
     "ab": "str dex con int wis cha",
     "req": "",
-    "desc": "Benefits: Improved Intuition, Improved Passage. Dice: 1d6, 1d4. Spells: Misty Step. Distances: 30 feet. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 20.\n\n**Improved Intuition.** When you use the Intuitive Motion benefit of your Mark of Passage feat, you can roll 1d6 instead of 1d4.\n\n**Improved Passage.** When you use the Magical Passage benefit of your Mark of Passage feat to cast Misty Step without a spell slot, you can also choose up to two willing creatures you can see within 30 feet of yourself before you teleport. Each target can then take a Reaction to also teleport up to 30 feet to an unoccupied space it can see.",
     "prerequisites": [
       {
         "level": 4,
@@ -13069,7 +13149,8 @@
           "mark of passage|efa"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-efota-feat-greater-mark-of-scribing",
@@ -13082,7 +13163,7 @@
     "group": "g",
     "ab": "str dex con int wis cha",
     "req": "",
-    "desc": "Benefits: Improved Intuition, Inspired Scribing. Dice: 1d6, 1d4. Spells: Comprehend Languages. Distances: 30 feet. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 20.\n\n**Improved Intuition.** When you use the Gifted Scribe benefit of your Mark of Scribing feat, you can roll 1d6 instead of 1d4.\n\n**Inspired Scribing.** When you cast Comprehend Languages, you can modify the spell to encompass up to three willing creatures you can see within 30 feet of yourself. Each chosen creature also gains the benefits of the spell for the duration. In addition, for the duration of the spell, you and the chosen creatures can communicate telepathically with each other while within 1 mile of each other. Once you modify the spell with this benefit, you can't do so again until you finish a Long Rest.",
     "prerequisites": [
       {
         "level": 4,
@@ -13090,7 +13171,8 @@
           "mark of scribing|efa"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-efota-feat-greater-mark-of-sentinel",
@@ -13103,7 +13185,7 @@
     "group": "g",
     "ab": "str dex con int wis cha",
     "req": "",
-    "desc": "Benefits: Improved Intuition, Improved Sentinel. Dice: 1d6, 1d4. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 20.\n\n**Improved Intuition.** When you use the Sentinel's Intuition benefit of your Mark of Sentinel feat, you can roll 1d6 instead of 1d4.\n\n**Improved Sentinel.** When you use the Vigilant Guardian benefit of your Mark of Sentinel feat, you can also make one attack with a weapon or an Unarmed Strike as part of that same Reaction.",
     "prerequisites": [
       {
         "level": 4,
@@ -13111,7 +13193,8 @@
           "mark of sentinel|efa"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-efota-feat-greater-mark-of-shadow",
@@ -13124,7 +13207,7 @@
     "group": "g",
     "ab": "str dex con int wis cha",
     "req": "",
-    "desc": "Benefits: Improved Intuition, Improved Shadow. Dice: 1d6, 1d4. Spells: Invisibility. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 20.\n\n**Improved Intuition.** When you use the Cunning Intuition benefit of your Mark of Shadow feat, you can roll 1d6 instead of 1d4.\n\n**Improved Shadow.** When you use the Shape Shadows benefit of your Mark of Shadow feat to cast Invisibility without a spell slot, you cast the spell as its level 3 version.",
     "prerequisites": [
       {
         "level": 4,
@@ -13132,7 +13215,8 @@
           "mark of shadow|efa"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-efota-feat-greater-mark-of-storm",
@@ -13145,7 +13229,7 @@
     "group": "g",
     "ab": "str dex con int wis cha",
     "req": "",
-    "desc": "Benefits: Improved Intuition, Improved Storm. Dice: 1d6, 1d4. Spells: Gust of Wind. Distances: 60 feet. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 20.\n\n**Improved Intuition.** When you use the Windwright's Intuition benefit of your Mark of Storm feat, you can roll 1d6 instead of 1d4.\n\n**Improved Storm.** When you use the Storm Magic benefit of your Mark of Storm feat to cast Gust of Wind without a spell slot, you also gain a Fly Speed of 60 feet for the duration of the spell.",
     "prerequisites": [
       {
         "level": 4,
@@ -13153,7 +13237,8 @@
           "mark of storm|efa"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-efota-feat-greater-mark-of-warding",
@@ -13166,7 +13251,7 @@
     "group": "g",
     "ab": "str dex con int wis cha",
     "req": "",
-    "desc": "Benefits: Improved Intuition, Improved Warding. Dice: 1d6, 1d4. Distances: 30 feet. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 20.\n\n**Improved Intuition.** When you use the Warder's Intuition benefit of your Mark of Warding feat, you can roll 1d6 instead of 1d4.\n\n**Improved Warding.** When a creature makes an attack roll against you or a creature you can see within 30 feet of yourself, you can take a Reaction to impose Disadvantage on that roll. You can use this benefit a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.",
     "prerequisites": [
       {
         "level": 4,
@@ -13174,7 +13259,8 @@
           "mark of warding|efa"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-hof-feat-harper-agent",
@@ -13187,7 +13273,8 @@
     "group": "o",
     "ab": "",
     "req": "",
-    "desc": "Benefits: Thieves' Cant, Instrument Training, Distracting Melody. Actions: Help. Distances: 30 feet, 5 feet. See the sourcebook for complete rules."
+    "desc": "You gain the following benefits.\n\n**Thieves' Cant.** You know Thieves' Cant.\n\n**Instrument Training.** You gain proficiency with a Musical Instrument of your choice.\n\n**Distracting Melody.** When you take the Help action to assist an ally's attack roll, the enemy you're distracting can be within 30 feet of you, rather than within 5 feet of you, provided the enemy can see or hear you.",
+    "full": true
   },
   {
     "id": "reference-hof-feat-harper-teamwork",
@@ -13200,7 +13287,7 @@
     "group": "g",
     "ab": "dex cha",
     "req": "",
-    "desc": "Benefits: Withering Wordplay, Inspiring Willpower. Conditions: Frightened, Paralyzed. Actions: Help. Distances: 30 feet. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Dexterity or Charisma score by 1, to a maximum of 20.\n\n**Withering Wordplay.** When you take the Help action to assist an ally's attack roll against an enemy, that enemy also has Disadvantage on the first saving throw it makes before the start of your next turn.\n\n**Inspiring Willpower.** If you succeed on a saving throw to end the Frightened or Paralyzed condition on yourself, you can choose one ally you can see within 30 feet of yourself that has the same condition. That condition immediately ends for that ally.",
     "prerequisites": [
       {
         "level": 4,
@@ -13208,7 +13295,8 @@
           "harper agent|frhof"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-wow-feat-hot-streak",
@@ -13221,12 +13309,13 @@
     "group": "g",
     "ab": "int",
     "req": "",
-    "desc": "Benefits: Fire Mastery, Ignite. Dice: 1d4. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Intelligence score by 1, to a maximum of 20.\n\n**Fire Mastery.** Spells you cast ignore Resistance to Fire damage.\n\n**Ignite.** When a spell you cast deals Fire damage to a creature, the target starts burning. When you deal Fire damage to a creature that is already burning, the flames become more severe, increasing the burning damage by 1d4.",
     "prerequisites": [
       {
         "level": 4
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-au-feat-illusion-adept",
@@ -13239,13 +13328,14 @@
     "group": "g",
     "ab": "int wis cha",
     "req": "cast",
-    "desc": "Benefits: Additional Spells, Masterful Illusions. Spells: Silent Image, Phantasmal Force, Major Image, Hallucinatory Terrain, Seeming. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 20.\n\n**Additional Spells.** Your prowess allows you to always have certain spells at the ready. When you have spell slots of a level specified in the Illusion Adept Spells table, you thereafter always have the spells listed for that level and lower prepared.\n\n**Masterful Illusions.** When you cast a spell from the Illusion school using a spell slot, you can cast it without any Verbal, Somatic, or Material components, except Material components that are consumed by the spell or that have a cost specified in the spell. Additionally, creatures have Disadvantage on Intelligence (Investigation) checks made to discern the true nature of illusions created by your spells.\n\n**Illusion Adept Spells**\n\n| Spell Slot Level | Spell |\n| 1 | Silent Image |\n| 2 | Phantasmal Force |\n| 3 | Major Image |\n| 4 | Hallucinatory Terrain |\n| 5 | Seeming |",
     "prerequisites": [
       {
         "level": 4,
         "spellcasting2020": true
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-wow-feat-inscription-adept",
@@ -13258,7 +13348,7 @@
     "group": "g",
     "ab": "int wis cha",
     "req": "",
-    "desc": "Benefits: Inscription Magic. Spells: Illusory Script, Glyph of Warding, Symbol. See the sourcebook for complete rules.",
+    "desc": "Your mastery of inscription allows you to duplicate the effects of certain spells with your written magic. You gain the following benefits.\n\n**Ability Score Increase.** Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 20.\n\n**Inscription Magic.** You learn the Illusory Script spell and always have it prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast the spell using any spell slots you have of the appropriate level. You can use herbalism resources of the appropriate value in place of the Material component specified for that spell. The spell's spellcasting ability is the ability increased by this feat.\n\nWhen you reach higher levels of proficiency in inscription, you learn higher-level spells and can cast them in the same way, as shown on the table.\n\n| Proficiency | Spell |\n| Journeyman (+3) | Glyph of Warding |\n| Artisan (+5) | Symbol |",
     "prerequisites": [
       {
         "level": 4,
@@ -13280,7 +13370,8 @@
           }
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-phb-2024-feat-interception",
@@ -13293,14 +13384,15 @@
     "group": "f",
     "ab": "",
     "req": "",
-    "desc": "Dice: 1d10. Distances: 5 feet. See the sourcebook for complete rules.",
+    "desc": "When a creature you can see hits another creature within 5 feet of you with an attack roll, you can take a Reaction to reduce the damage dealt to the target by 1d10 plus your Proficiency Bonus. You must be holding a Shield or a Simple or Martial weapon to use this Reaction.",
     "prerequisites": [
       {
         "feature": [
           "Fighting Style"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-rthw-feat-living-shadow",
@@ -13313,7 +13405,7 @@
     "group": "g",
     "ab": "",
     "req": "",
-    "desc": "Benefits: Grasping Shadow, Lengthened Strike, Ominous Will. Dice: d20, 1d4. Spells: Mage Hand. Conditions: Incapacitated, Prone. Actions: Attack, Magic. Distances: 10 feet. See the sourcebook for complete rules.",
+    "desc": "The shadow you cast is animate and ever-present—sometimes it even acts according to its own will. You gain the following features.\n\n**Grasping Shadow.** You learn the Mage Hand spell and can cast it without spell components. Intelligence, Wisdom, or Charisma is your spellcasting ability for this spell (choose when you select this feat).\n\n**Lengthened Strike.** When you make a melee attack roll as part of the Attack or Magic action on your turn, you can increase your reach for that attack by 10 feet, as your shadow stretches to aid you. You can use this feature a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.\n\n**Ominous Will.** Immediately after you make a D20 Test and roll a 1 on the d20, your shadow attempts to exert its will. Make a Wisdom saving throw (DC 13 plus your Proficiency Bonus). On a failed save, you have the Incapacitated condition until the start of your next turn, at which point you must roll on the Shadow's Will table to determine what you do during that turn.\n\n**Shadow's Will**\n\n| 1d8 | Behavior |\n| 1 | You don't take an action or a Bonus Action, and you use all your movement to move. Roll 1d4 for the direction: 1, north; 2, east; 3, south; or 4, west. |\n| 2-6 | You don't move or take a Bonus Action, and you take the Attack action to make one melee attack against a random creature within reach. If none are within reach, you take no action. |\n| 7-8 | You have the Prone condition, and your turn ends. |",
     "prerequisites": [
       {
         "campaign": [
@@ -13321,7 +13413,8 @@
         ]
       }
     ],
-    "rulesCategory": "DG"
+    "rulesCategory": "DG",
+    "full": true
   },
   {
     "id": "reference-hof-feat-lordly-resolve",
@@ -13334,7 +13427,7 @@
     "group": "g",
     "ab": "str cha",
     "req": "",
-    "desc": "Benefits: Standard Bearer. Conditions: Prone, Incapacitated, Charmed, Frightened. Distances: 60 feet. Timing: 1 minute. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Strength or Charisma score by 1, to a maximum of 20.\n\n**Standard Bearer.** As a Bonus Action, choose up to three creatures within 60 feet of yourself that can see you. Each target can immediately take a Reaction to right itself and end the Prone condition, provided its Speed isn't 0. Additionally, you bolster the targets' resolve, which lasts for 1 minute or until you have the Incapacitated condition. While bolstered, a target can't be possessed or gain the Charmed or Frightened condition; if a target is already possessed, Charmed, or Frightened, the target has Advantage on any new saving throw against the relevant effect.\n\nOnce you use this benefit, you can't do so again until you finish a Long Rest.",
     "prerequisites": [
       {
         "level": 4,
@@ -13342,7 +13435,8 @@
           "lords' alliance agent|frhof"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-hof-feat-lords-alliance-agent",
@@ -13355,7 +13449,8 @@
     "group": "o",
     "ab": "",
     "req": "",
-    "desc": "Benefits: Inspiring Strike, Reassert Honor. Distances: 30 feet, 5 feet. See the sourcebook for complete rules."
+    "desc": "You gain the following benefits.\n\n**Inspiring Strike.** Once per turn when you score a Critical Hit against a creature, you can choose an ally within 30 feet of yourself who can see or hear you and who lacks Heroic Inspiration. That ally gains Heroic Inspiration.\n\n**Reassert Honor.** When an enemy you can see deals damage to an ally of yours that is within 5 feet of you, you have Advantage on your next attack roll against that enemy before the end of your next turn.",
+    "full": true
   },
   {
     "id": "reference-au-feat-magic-connoisseur",
@@ -13368,7 +13463,7 @@
     "group": "g",
     "ab": "int wis cha",
     "req": "",
-    "desc": "Benefits: Additional Spells, Spell Change. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 20.\n\n**Additional Spells.** Choose a level 1 and a level 2 spell from the same list you selected for the Magic Initiate feat's cantrips. You always have those spells prepared. You can cast each spell once without a spell slot, and you regain the ability to cast it in this way when you finish a Long Rest. You can also cast those spells using any spell slots you have of the appropriate level. The spellcasting ability for these spells is the same as the spellcasting ability chosen for your Magic Initiate feat's spells.\n\n**Spell Change.** Whenever you gain a new level, you can replace one of the spells you chose for this feat with a different spell of the same level from the chosen spell list.",
     "prerequisites": [
       {
         "level": 4,
@@ -13376,7 +13471,8 @@
           "magic initiate|xphb"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-efota-feat-mark-of-detection",
@@ -13389,7 +13485,7 @@
     "group": "g",
     "ab": "",
     "req": "",
-    "desc": "Benefits: Deductive Intuition, Magical Detection, Spells of the Mark. Dice: 1d4. Spells: Detect Magic, Detect Poison and Disease, See Invisibility, Detect Evil and Good, Identify, Detect Thoughts, Find Traps, Clairvoyance, Nondetection, Arcane Eye, Divination, Legend Lore. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Deductive Intuition.** When you make an Intelligence (Investigation) or Wisdom (Insight) check, you can roll 1d4 and add the number rolled to the ability check.\n\n**Magical Detection.** You always have the Detect Magic and Detect Poison and Disease spells prepared. You can cast each spell once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast these spells using any spell slots you have of the appropriate level. Intelligence, Wisdom, or Charisma is your spellcasting ability for these spells (choose when you select this feat).\n\nWhen you reach character level 3, you also always have the See Invisibility spell prepared and can cast it the same way.\n\n**Spells of the Mark.** If you have the Spellcasting or Pact Magic class feature, the spells on the Mark of Detection Spells table are added to that feature's spell list.\n\n**Mark of Detection Spells**\n\n| Spell Level | Spells |\n| 1 | Detect Evil and Good, Identify |\n| 2 | Detect Thoughts, Find Traps |\n| 3 | Clairvoyance, Nondetection |\n| 4 | Arcane Eye, Divination |\n| 5 | Legend Lore |",
     "prerequisites": [
       {
         "campaign": [
@@ -13400,7 +13496,8 @@
         ]
       }
     ],
-    "rulesCategory": "D"
+    "rulesCategory": "D",
+    "full": true
   },
   {
     "id": "reference-efota-feat-mark-of-finding",
@@ -13413,7 +13510,7 @@
     "group": "g",
     "ab": "",
     "req": "",
-    "desc": "Benefits: Hunter's Intuition, Finder's Magic, Spells of the Mark. Dice: 1d4. Spells: Hunter's Mark, Locate Object, Faerie Fire, Longstrider, Locate Animals or Plants, Mind Spike, Clairvoyance, Speak with Plants, Divination, Locate Creature, Commune with Nature. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Hunter's Intuition.** When you make a Wisdom (Perception or Survival) check, you can roll 1d4 and add the number rolled to the ability check.\n\n**Finder's Magic.** You always have the Hunter's Mark spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast it using any spell slots you have of the appropriate level. Intelligence, Wisdom, or Charisma is your spellcasting ability for this spell (choose when you select this feat).\n\nWhen you reach character level 3, you also always have the Locate Object spell prepared and can cast it the same way.\n\n**Spells of the Mark.** If you have the Spellcasting or Pact Magic class feature, the spells on the Mark of Finding Spells table are added to that feature's spell list.\n\n**Mark of Finding Spells**\n\n| Spell Level | Spells |\n| 1 | Faerie Fire, Longstrider |\n| 2 | Locate Animals or Plants, Mind Spike |\n| 3 | Clairvoyance, Speak with Plants |\n| 4 | Divination, Locate Creature |\n| 5 | Commune with Nature |",
     "prerequisites": [
       {
         "campaign": [
@@ -13424,7 +13521,8 @@
         ]
       }
     ],
-    "rulesCategory": "D"
+    "rulesCategory": "D",
+    "full": true
   },
   {
     "id": "reference-efota-feat-mark-of-handling",
@@ -13437,7 +13535,7 @@
     "group": "g",
     "ab": "",
     "req": "",
-    "desc": "Benefits: Wild Intuition, Primal Connection, Monstrous Connections, Spells of the Mark. Dice: 1d4. Spells: Animal Friendship, Speak with Animals, Command, Find Familiar, Beast Sense, Calm Emotions, Beacon of Hope, Conjure Animals, Aura of Life, Dominate Beast, Awaken. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Wild Intuition.** When you make an Intelligence (Nature) or Wisdom (Animal Handling) check, you can roll 1d4 and add the number rolled to the ability check.\n\n**Primal Connection.** You always have the Animal Friendship and Speak with Animals spells prepared. You can cast each spell once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast these spells using any spell slots you have. Intelligence, Wisdom, or Charisma is your spellcasting ability for these spells (choose when you select this feat).\n\n**Monstrous Connections.** When you reach character level 3, you can target a Monstrosity when you cast Animal Friendship or Speak with Animals if the creature's Intelligence score is 3 or lower.\n\n**Spells of the Mark.** If you have the Spellcasting or Pact Magic class feature, the spells on the Mark of Handling Spells table are added to that feature's spell list.\n\n**Mark of Handling Spells**\n\n| Spell Level | Spells |\n| 1 | Command, Find Familiar |\n| 2 | Beast Sense, Calm Emotions |\n| 3 | Beacon of Hope, Conjure Animals |\n| 4 | Aura of Life, Dominate Beast |\n| 5 | Awaken |",
     "prerequisites": [
       {
         "campaign": [
@@ -13448,7 +13546,8 @@
         ]
       }
     ],
-    "rulesCategory": "D"
+    "rulesCategory": "D",
+    "full": true
   },
   {
     "id": "reference-efota-feat-mark-of-healing",
@@ -13461,7 +13560,7 @@
     "group": "g",
     "ab": "",
     "req": "",
-    "desc": "Benefits: Medical Intuition, Healing Touch, Spells of the Mark. Dice: 1d4. Spells: Cure Wounds, Lesser Restoration, False Life, Healing Word, Arcane Vigor, Prayer of Healing, Aura of Vitality, Mass Healing Word, Aura of Life, Aura of Purity, Greater Restoration. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Medical Intuition.** When you make a Wisdom (Medicine) check or an ability check using a Herbalism Kit, you can roll 1d4 and add the number rolled to the ability check.\n\n**Healing Touch.** You always have the Cure Wounds spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast it using any spell slots you have of the appropriate level. Intelligence, Wisdom, or Charisma is your spellcasting ability for this spell (choose when you select this feat).\n\nWhen you reach character level 3, you also always have the Lesser Restoration spell prepared and can cast it the same way.\n\n**Spells of the Mark.** If you have the Spellcasting or Pact Magic class feature, the spells on the Mark of Healing Spells table are added to that feature's spell list.\n\n**Mark of Healing Spells**\n\n| Spell Level | Spells |\n| 1 | False Life, Healing Word |\n| 2 | Arcane Vigor, Prayer of Healing |\n| 3 | Aura of Vitality, Mass Healing Word |\n| 4 | Aura of Life, Aura of Purity |\n| 5 | Greater Restoration |",
     "prerequisites": [
       {
         "campaign": [
@@ -13472,7 +13571,8 @@
         ]
       }
     ],
-    "rulesCategory": "D"
+    "rulesCategory": "D",
+    "full": true
   },
   {
     "id": "reference-efota-feat-mark-of-hospitality",
@@ -13485,7 +13585,7 @@
     "group": "g",
     "ab": "",
     "req": "",
-    "desc": "Benefits: Ever Hospitable, Innkeeper's Magic, Spells of the Mark. Dice: 1d4. Spells: Purify Food and Drink, Unseen Servant, Calm Emotions, Goodberry, Sleep, Aid, Enhance Ability, Create Food and Water, Leomund's Tiny Hut, Aura of Purity, Mordenkainen's Private Sanctum, Hallow. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ever Hospitable.** When you make a Charisma (Persuasion) check or an ability check using Brewer's Supplies or Cook's Utensils, you can roll 1d4 and add the number rolled to the ability check.\n\n**Innkeeper's Magic.** You always have the Purify Food and Drink and Unseen Servant spells prepared. You can cast each spell once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast these spells using any spell slots you have of the appropriate level. Intelligence, Wisdom, or Charisma is your spellcasting ability for these spells (choose when you select this feat).\n\nWhen you reach character level 3, you also always have the Calm Emotions spell prepared and can cast it the same way.\n\n**Spells of the Mark.** If you have the Spellcasting or Pact Magic class feature, the spells on the Mark of Hospitality Spells table are added to that feature's spell list.\n\n**Mark of Hospitality Spells**\n\n| Spell Level | Spells |\n| 1 | Goodberry, Sleep |\n| 2 | Aid, Enhance Ability |\n| 3 | Create Food and Water, Leomund's Tiny Hut |\n| 4 | Aura of Purity, Mordenkainen's Private Sanctum |\n| 5 | Hallow |",
     "prerequisites": [
       {
         "campaign": [
@@ -13496,7 +13596,8 @@
         ]
       }
     ],
-    "rulesCategory": "D"
+    "rulesCategory": "D",
+    "full": true
   },
   {
     "id": "reference-efota-feat-mark-of-making",
@@ -13509,7 +13610,7 @@
     "group": "g",
     "ab": "",
     "req": "",
-    "desc": "Benefits: Artisan's Intuition, Spellsmith, Spells of the Mark. Dice: 1d4. Spells: Mending, Magic Weapon, Identify, Tenser's Floating Disk, Continual Flame, Spiritual Weapon, Conjure Barrage, Elemental Weapon, Fabricate, Stone Shape, Creation. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Artisan's Intuition.** When you make an Intelligence (Arcana) check or an ability check using Artisan's Tools, you can roll 1d4 and add the number rolled to the ability check.\n\n**Spellsmith.** You know the Mending cantrip. You also always have the Magic Weapon spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast it using any spell slots you have. Intelligence, Wisdom, or Charisma is your spellcasting ability for these spells (choose when you select this feat).\n\n**Spells of the Mark.** If you have the Spellcasting or Pact Magic class feature, the spells on the Mark of Making Spells table are added to that feature's spell list.\n\n**Mark of Making Spells**\n\n| Spell Level | Spells |\n| 1 | Identify, Tenser's Floating Disk |\n| 2 | Continual Flame, Spiritual Weapon |\n| 3 | Conjure Barrage, Elemental Weapon |\n| 4 | Fabricate, Stone Shape |\n| 5 | Creation |",
     "prerequisites": [
       {
         "campaign": [
@@ -13520,7 +13621,8 @@
         ]
       }
     ],
-    "rulesCategory": "D"
+    "rulesCategory": "D",
+    "full": true
   },
   {
     "id": "reference-efota-feat-mark-of-passage",
@@ -13533,7 +13635,7 @@
     "group": "g",
     "ab": "",
     "req": "",
-    "desc": "Benefits: Courier's Speed, Intuitive Motion, Magical Passage, Spells of the Mark. Dice: 1d4. Spells: Misty Step, Expeditious Retreat, Jump, Find Steed, Pass without Trace, Blink, Phantom Steed, Dimension Door, Freedom of Movement, Teleportation Circle. Distances: 5 feet. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Courier's Speed.** Your Speed increases by 5 feet.\n\n**Intuitive Motion.** When you make a Strength (Athletics) or Dexterity (Acrobatics) check, you can roll 1d4 and add the number rolled to the ability check.\n\n**Magical Passage.** You always have the Misty Step spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast it using any spell slots you have. Intelligence, Wisdom, or Charisma is your spellcasting ability for this spell (choose when you select this feat).\n\n**Spells of the Mark.** If you have the Spellcasting or Pact Magic class feature, the spells on the Mark of Passage Spells table are added to that feature's spell list.\n\n**Mark of Passage Spells**\n\n| Spell Level | Spells |\n| 1 | Expeditious Retreat, Jump |\n| 2 | Find Steed, Pass without Trace |\n| 3 | Blink, Phantom Steed |\n| 4 | Dimension Door, Freedom of Movement |\n| 5 | Teleportation Circle |",
     "prerequisites": [
       {
         "campaign": [
@@ -13544,7 +13646,8 @@
         ]
       }
     ],
-    "rulesCategory": "D"
+    "rulesCategory": "D",
+    "full": true
   },
   {
     "id": "reference-efota-feat-mark-of-scribing",
@@ -13557,7 +13660,7 @@
     "group": "g",
     "ab": "",
     "req": "",
-    "desc": "Benefits: Gifted Scribe, Scribe's Insight, Spells of the Mark. Dice: 1d4. Spells: Message, Comprehend Languages, Magic Mouth, Command, Illusory Script, Animal Messenger, Silence, Sending, Tongues, Arcane Eye, Confusion, Dream. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Gifted Scribe.** When you make an Intelligence (History) check or an ability check using Calligrapher's Supplies, you can roll 1d4 and add the number rolled to the ability check.\n\n**Scribe's Insight.** You know the Message cantrip. You also always have the Comprehend Languages spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast it using any spell slots you have of the appropriate level. Intelligence, Wisdom, or Charisma is your spellcasting ability for this spell (choose when you select this feat).\n\nWhen you reach character level 3, you also always have the Magic Mouth spell prepared and can cast it the same way.\n\n**Spells of the Mark.** If you have the Spellcasting or Pact Magic class feature, the spells on the Mark of Scribing Spells table are added to that feature's spell list.\n\n**Mark of Scribing Spells**\n\n| Spell Level | Spells |\n| 1 | Command, Illusory Script |\n| 2 | Animal Messenger, Silence |\n| 3 | Sending, Tongues |\n| 4 | Arcane Eye, Confusion |\n| 5 | Dream |",
     "prerequisites": [
       {
         "campaign": [
@@ -13568,7 +13671,8 @@
         ]
       }
     ],
-    "rulesCategory": "D"
+    "rulesCategory": "D",
+    "full": true
   },
   {
     "id": "reference-efota-feat-mark-of-sentinel",
@@ -13581,7 +13685,7 @@
     "group": "g",
     "ab": "",
     "req": "",
-    "desc": "Benefits: Sentinel's Intuition, Guardian's Shield, Vigilant Guardian, Spells of the Mark. Dice: 1d4. Spells: Shield, Compelled Duel, Shield of Faith, Warding Bond, Zone of Truth, Counterspell, Protection from Energy, Death Ward, Guardian of Faith, Bigby's Hand. Distances: 5 feet. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Sentinel's Intuition.** When you make a Wisdom (Insight or Perception) check, you can roll 1d4 and add the number rolled to the ability check.\n\n**Guardian's Shield.** You always have the Shield spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast it using any spell slots you have. Intelligence, Wisdom, or Charisma is your spellcasting ability for this spell (choose when you select this feat).\n\n**Vigilant Guardian.** When a creature you can see within 5 feet of you is hit by an attack roll, you can take a Reaction to swap places with that creature, and you are hit by the attack instead. You can use this feature a number of times equal to your Proficiency Bonus and regain all expended uses when you finish a Long Rest.\n\n**Spells of the Mark.** If you have the Spellcasting or Pact Magic class feature, the spells on the Mark of Sentinel Spells table are added to that feature's spell list.\n\n**Mark of Sentinel Spells**\n\n| Spell Level | Spells |\n| 1 | Compelled Duel, Shield of Faith |\n| 2 | Warding Bond, Zone of Truth |\n| 3 | Counterspell, Protection from Energy |\n| 4 | Death Ward, Guardian of Faith |\n| 5 | Bigby's Hand |",
     "prerequisites": [
       {
         "campaign": [
@@ -13592,7 +13696,8 @@
         ]
       }
     ],
-    "rulesCategory": "D"
+    "rulesCategory": "D",
+    "full": true
   },
   {
     "id": "reference-efota-feat-mark-of-shadow",
@@ -13605,7 +13710,7 @@
     "group": "g",
     "ab": "",
     "req": "",
-    "desc": "Benefits: Cunning Intuition, Shape Shadows, Spells of the Mark. Dice: 1d4. Spells: Minor Illusion, Invisibility, Disguise Self, Silent Image, Darkness, Pass without Trace, Clairvoyance, Major Image, Greater Invisibility, Hallucinatory Terrain, Mislead. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Cunning Intuition.** When you make a Dexterity (Stealth) or Charisma (Performance) check, you can roll 1d4 and add the number rolled to the ability check.\n\n**Shape Shadows.** You know the Minor Illusion cantrip. You also always have the Invisibility spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast it using any spell slots you have of the appropriate level. Intelligence, Wisdom, or Charisma is your spellcasting ability for these spells (choose when you select this feat).\n\n**Spells of the Mark.** If you have the Spellcasting or Pact Magic class feature, the spells on the Mark of Shadow Spells table are added to that feature's spell list.\n\n**Mark of Shadow Spells**\n\n| Spell Level | Spells |\n| 1 | Disguise Self, Silent Image |\n| 2 | Darkness, Pass without Trace |\n| 3 | Clairvoyance, Major Image |\n| 4 | Greater Invisibility, Hallucinatory Terrain |\n| 5 | Mislead |",
     "prerequisites": [
       {
         "campaign": [
@@ -13616,7 +13721,8 @@
         ]
       }
     ],
-    "rulesCategory": "D"
+    "rulesCategory": "D",
+    "full": true
   },
   {
     "id": "reference-efota-feat-mark-of-warding",
@@ -13629,7 +13735,7 @@
     "group": "g",
     "ab": "",
     "req": "",
-    "desc": "Benefits: Warder's Intuition, Wards and Seals, Spells of the Mark. Dice: 1d4. Spells: Alarm, Mage Armor, Arcane Lock, Armor of Agathys, Sanctuary, Knock, Nystul's Magic Aura, Glyph of Warding, Magic Circle, Leomund's Secret Chest, Mordenkainen's Faithful Hound, Antilife Shell. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Warder's Intuition.** When you make an Intelligence (Investigation) check or an ability check using Thieves' Tools, you can roll 1d4 and add the number rolled to the ability check.\n\n**Wards and Seals.** You always have the Alarm and Mage Armor spells prepared. You can cast each spell once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest.\n\nYou can also cast these spells using any spell slots you have of the appropriate level. Intelligence, Wisdom, or Charisma is your spellcasting ability for these spells (choose when you select this feat).\n\nWhen you reach character level 3, you also always have the Arcane Lock spell prepared and can cast it the same way.\n\n**Spells of the Mark.** If you have the Spellcasting or Pact Magic class feature, the spells on the Mark of Warding Spells table are added to that feature's spell list.\n\n**Mark of Warding Spells**\n\n| Spell Level | Spells |\n| 1 | Armor of Agathys, Sanctuary |\n| 2 | Knock, Nystul's Magic Aura |\n| 3 | Glyph of Warding, Magic Circle |\n| 4 | Leomund's Secret Chest, Mordenkainen's Faithful Hound |\n| 5 | Antilife Shell |",
     "prerequisites": [
       {
         "campaign": [
@@ -13640,7 +13746,8 @@
         ]
       }
     ],
-    "rulesCategory": "D"
+    "rulesCategory": "D",
+    "full": true
   },
   {
     "id": "reference-rthw-feat-mist-walker",
@@ -13653,7 +13760,7 @@
     "group": "g",
     "ab": "",
     "req": "",
-    "desc": "Benefits: Domain Traveler, Mist Walk, Poisoned Roots. Conditions: Grappled, Restrained. Distances: 15 feet. See the sourcebook for complete rules.",
+    "desc": "You know how to slip through the Mists' grasp, but this freedom comes at a price: If you remain in one area for too long, the Mists find you and drain your life force. You gain the following features.\n\n**Domain Traveler.** When you enter the Mists intent on reaching a specific domain, you are treated as if you possess a Mist talisman keyed to that domain. To use this feature, you must know the name of the domain you have chosen as your destination, but you don't need to have previously visited that land. This trait doesn't allow you to bypass domain borders closed by a Darklord's will.\n\n**Mist Walk.** When you take damage or fail a saving throw to avoid or end the Grappled or Restrained condition, you can take a Reaction and teleport up to 15 feet to an unoccupied space you can see. You can use this feature a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.\n\n**Poisoned Roots.** When you finish a Long Rest, the world around you in a 10-mile radius becomes a siphon that leeches away at your vitality. Whenever you finish a Short Rest in that area, make a Constitution saving throw (DC 13 plus your Proficiency Bonus). On a failed save, you get no benefits from finishing that rest.",
     "prerequisites": [
       {
         "campaign": [
@@ -13661,7 +13768,8 @@
         ]
       }
     ],
-    "rulesCategory": "DG"
+    "rulesCategory": "DG",
+    "full": true
   },
   {
     "id": "reference-hof-feat-mythal-touched",
@@ -13674,12 +13782,13 @@
     "group": "g",
     "ab": "int wis cha",
     "req": "",
-    "desc": "Benefits: Mythal Ward. Dice: 1d8, 1d4. Spells: Reverse Gravity. Conditions: Stunned. Distances: 15 feet, 15-foot, 60-foot, 10 feet. Timing: 1 hour, 1 minute. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 20.\n\n**Mythal Ward.** If a spell attack hits you or you fail a saving throw against a spell, you can take a Reaction to roll on the Mythal-Touched Magic table to create a magical effect. If an effect requires a saving throw, the DC equals 8 plus the modifier of the ability increased by this feat and your Proficiency Bonus.\n\nYou can use this benefit a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.\n\n**Mythal-Touched Magic**\n\n| 1d20 | Effect |\n| 1-2 | You and each creature within 15 feet of you make a Dexterity saving throw, taking Force damage equal to 1d8 times the level of the triggering spell on a failed save or half as much damage on a successful one. |\n| 3-7 | You and the triggering spell's caster form a telepathic link for 1 hour. |\n| 8-10 | Gravity is reversed in a 15-foot-radius, 60-foot-tall Cylinder centered on you for 1 minute, per the Reverse Gravity spell. |\n| 11-13 | You and the triggering spell's caster each make a Constitution saving throw. On a failed save, the creature has the Stunned condition until the end of its next turn. |\n| 14-17 | You gain a +2 bonus to AC for 1 minute, potentially turning the triggering spell into a miss if it was a spell attack. |\n| 18-19 | Any flammable, nonmagical object within 10 feet of the triggering spell's caster that isn't being worn or carried by another creature bursts into flame, takes 1d4 Fire damage, and is burning. |\n| 20 | The triggering spell dissipates with no effect, and the action, Bonus Action, or Reaction used to cast it is wasted. If that spell was cast with a spell slot, the slot isn't expended. |",
     "prerequisites": [
       {
         "level": 4
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-au-feat-necromancy-adept",
@@ -13692,13 +13801,14 @@
     "group": "g",
     "ab": "int wis cha",
     "req": "cast",
-    "desc": "Benefits: Additional Spells, Life Manipulation. Spells: Inflict Wounds, Ray of Enfeeblement, Vampiric Touch, Blight, Raise Dead. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 20.\n\n**Additional Spells.** Your prowess allows you to always have certain spells at the ready. When you have spell slots of a level specified in the Necromancy Adept Spells table, you thereafter always have the spells listed for that level and lower prepared.\n\n**Life Manipulation.** When you cast a spell from the Necromancy school using a spell slot, you can immediately roll up to two of your unexpended Hit Point Dice. You regain Hit Points equal to the total rolled plus the level of spell slot expended. Those Hit Point Dice are then expended.\n\n**Necromancy Adept Spells**\n\n| Spell Slot Level | Spell |\n| 1 | Inflict Wounds |\n| 2 | Ray of Enfeeblement |\n| 3 | Vampiric Touch |\n| 4 | Blight |\n| 5 | Raise Dead |",
     "prerequisites": [
       {
         "level": 4,
         "spellcasting2020": true
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-hof-feat-order-s-resilience",
@@ -13711,7 +13821,7 @@
     "group": "g",
     "ab": "str wis cha",
     "req": "",
-    "desc": "Benefits: Resurge, Stronger Together. Conditions: Prone, Incapacitated. Distances: 5 feet. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Strength, Wisdom, or Charisma score by 1, to a maximum of 20.\n\n**Resurge.** When you have the Prone condition, you can right yourself with only 5 feet of movement.\n\n**Stronger Together.** If you are within 5 feet of an ally that doesn't have the Incapacitated condition, you and that ally have Advantage on Strength saving throws. You can't use this benefit while you have the Incapacitated condition.",
     "prerequisites": [
       {
         "level": 4,
@@ -13719,7 +13829,8 @@
           "tyro of the gauntlet|frhof"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-au-feat-otherworldly-familiar",
@@ -13732,7 +13843,7 @@
     "group": "g",
     "ab": "str dex con int wis cha",
     "req": "",
-    "desc": "Benefits: Otherworldly Power, Energy Resistance, Phase Walk. Spells: Find Familiar. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 20.\n\n**Otherworldly Power.** When you cast the Find Familiar spell, you can imbue your familiar with otherworldly might, which lasts until you cast Find Familiar again. While imbued, your familiar gains the following benefits:\n\n**Energy Resistance.** Choose Necrotic, Poison, Psychic, Radiant, or Thunder damage. Your familiar has Resistance to the chosen damage type.\n\n**Phase Walk.** Your familiar can move through other creatures and objects as if they were Difficult Terrain. If your familiar ends its turn inside an object, it is shunted to the last unoccupied space it was in.",
     "prerequisites": [
       {
         "level": 4,
@@ -13740,7 +13851,8 @@
           "familiar friend|au"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-efota-feat-potent-dragonmark",
@@ -13753,7 +13865,7 @@
     "group": "g",
     "ab": "str dex con int wis cha",
     "req": "",
-    "desc": "Benefits: Dragonmark Preparation, Dragonmark Spellcasting. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 20.\n\n**Dragonmark Preparation.** You always have the spells on your Spells of the Mark list (if any) prepared.\n\n**Dragonmark Spellcasting.** You have one extra spell slot to cast the spells granted by your Dragonmark feat. The spell slot's level is half your level (round up), to a maximum of level 5. You regain the expended slot when you finish a Short or Long Rest. You can use this spell slot to cast only a spell you have prepared because of your Dragonmark feat or the Dragonmark Preparation benefit of this feat.",
     "prerequisites": [
       {
         "level": 4,
@@ -13761,7 +13873,8 @@
           "D"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-phb-2024-feat-protection",
@@ -13774,14 +13887,15 @@
     "group": "f",
     "ab": "",
     "req": "",
-    "desc": "Distances: 5 feet. See the sourcebook for complete rules.",
+    "desc": "When a creature you can see attacks a target other than you that is within 5 feet of you, you can take a Reaction to interpose your Shield if you're holding one. You impose Disadvantage on the triggering attack roll and all other attack rolls against the target until the start of your next turn if you remain within 5 feet of the target.",
     "prerequisites": [
       {
         "feature": [
           "Fighting Style"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-hof-feat-purple-dragon-commandant",
@@ -13794,7 +13908,7 @@
     "group": "g",
     "ab": "str dex",
     "req": "",
-    "desc": "Benefits: Encourage Ally, Last Stand. Dice: 2d6. Distances: 30 feet. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Strength or Dexterity score by 1, to a maximum of 20.\n\n**Encourage Ally.** As a Bonus Action, you bolster one ally you can see within 30 feet. The ally gains Temporary Hit Points equal to 2d6 plus the modifier of the ability score increased by this feat. You can take this Bonus Action a number of times equal to your Proficiency Bonus, and you regain all uses when you finish a Long Rest.\n\n**Last Stand.** You have Advantage on attack rolls while Bloodied.",
     "prerequisites": [
       {
         "level": 4,
@@ -13809,7 +13923,8 @@
           }
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-hof-feat-purple-dragon-rook",
@@ -13822,7 +13937,8 @@
     "group": "o",
     "ab": "",
     "req": "",
-    "desc": "Benefits: Entreat, Rallying Cry. Conditions: Incapacitated. Distances: 30 feet. See the sourcebook for complete rules."
+    "desc": "You gain the following benefits.\n\n**Entreat.** You gain proficiency in one of the following skills: Insight, Performance, or Persuasion.\n\n**Rallying Cry.** When you roll Initiative and don't have the Incapacitated condition, you can choose a number of creatures equal to your Proficiency Bonus that you can see within 30 feet of yourself. Those creatures gain Heroic Inspiration.\n\nOnce you use this benefit, you can't do so again until you finish a Long Rest.",
+    "full": true
   },
   {
     "id": "reference-rthw-feat-second-skin",
@@ -13835,7 +13951,7 @@
     "group": "g",
     "ab": "",
     "req": "",
-    "desc": "Benefits: Alternate Form, Involuntary Change. Spells: Alter Self. Conditions: Stunned. See the sourcebook for complete rules.",
+    "desc": "There is another side of you that most people never see: a beast, a terrifying avenger, or a walking nightmare. You gain the following features.\n\n**Alternate Form.** You always have the Alter Self spell prepared. You can cast it without a spell slot or spell components, and you must finish a Long Rest before you can cast it in this way again. You can also cast it using spell slots you have of the appropriate level. Intelligence, Wisdom, or Charisma is your spellcasting ability for this spell (choose when you select this feat).\n\nWhen you cast Alter Self without a spell slot using this feature, it doesn't require Concentration.\n\n**Involuntary Change.** Certain circumstances can involuntarily trigger your transformation. When you select this feat, roll on the Change Catalyst table to determine what triggers your change.\n\nAfter you experience the catalyst, at the start of your next turn, make a Charisma saving throw (DC 13 plus your Proficiency Bonus). On a failed save, you immediately use Alternate Form to cast Alter Self without a spell slot. If you've already expended the use of that feature, you instead have the Stunned condition until the start of your next turn.\n\n**Change Catalyst**\n\n| 1d6 | Catalyst |\n| 1 | Seeing a particular phase of the moon |\n| 2 | Smelling the scent of a certain type of flower |\n| 3 | Hearing temple bells ringing |\n| 4 | Hearing a particular melody |\n| 5 | Touching pure silver with your bare skin |\n| 6 | Seeing someone who resembles a specific individual |",
     "prerequisites": [
       {
         "campaign": [
@@ -13843,7 +13959,8 @@
         ]
       }
     ],
-    "rulesCategory": "DG"
+    "rulesCategory": "DG",
+    "full": true
   },
   {
     "id": "reference-phb-2024-feat-shadow-touched",
@@ -13856,12 +13973,13 @@
     "group": "g",
     "ab": "int wis cha",
     "req": "",
-    "desc": "Benefits: Shadow Magic. Spells: Invisibility. See the sourcebook for complete rules.",
+    "desc": "Your exposure to the Shadowfell's magic grants you the following benefits.\n\n**Ability Score Increase.** Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 20.\n\n**Shadow Magic.** Choose one level 1 spell from the Illusion or Necromancy school of magic. You always have that spell and the Invisibility spell prepared. You can cast each of these spells without expending a spell slot. Once you cast either spell in this way, you can't cast that spell in this way again until you finish a Long Rest. You can also cast these spells using spell slots you have of the appropriate level. The spells' spellcasting ability is the ability increased by this feat.",
     "prerequisites": [
       {
         "level": 4
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-lfl-feat-shadowmoor-hexer",
@@ -13873,7 +13991,8 @@
     "group": "o",
     "ab": "",
     "req": "",
-    "desc": "Benefits: Hex, Curse Magic. Spells: Hex. See the sourcebook for complete rules."
+    "desc": "You gain the following benefits.\n\n**Hex.** You always have the Hex spell prepared. Intelligence, Wisdom, or Charisma is your spellcasting ability for this spell (choose when you select this feat). You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast the spell using any spell slots you have.\n\n**Curse Magic.** When a creature that you've cursed with Hex hits you with an attack roll, the creature takes Psychic damage equal to your Proficiency Bonus. A creature takes this damage only once per turn.",
+    "full": true
   },
   {
     "id": "reference-rthw-feat-sharp-eye",
@@ -13886,7 +14005,8 @@
     "group": "o",
     "ab": "",
     "req": "",
-    "desc": "Actions: Search, Study. See the sourcebook for complete rules."
+    "desc": "When you take the Search or Study action, you can give yourself Advantage on any ability check made as part of that action. You can use this feature a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest. If the check fails, the use of this feature isn't expended.",
+    "full": true
   },
   {
     "id": "reference-au-feat-soothing-familiar",
@@ -13899,7 +14019,7 @@
     "group": "g",
     "ab": "str dex con int wis cha",
     "req": "",
-    "desc": "Benefits: Healing Beacon. Distances: 5-foot, 120 feet. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 20.\n\n**Healing Beacon.** Positive energy fills a 5-foot Emanation originating from your familiar as long as it is within 120 feet of you. Whenever an ally in that Emanation rolls a die to determine the number of Hit Points restored to a creature, that ally can treat a roll of 1 or 2 on the die as a 3.",
     "prerequisites": [
       {
         "level": 4,
@@ -13907,7 +14027,8 @@
           "familiar friend|au"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-au-feat-spell-resistant",
@@ -13920,12 +14041,13 @@
     "group": "g",
     "ab": "dex con",
     "req": "",
-    "desc": "Benefits: Magical Resilience, Magic Resistant. Dice: 1d6. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Dexterity or Constitution score by 1, to a maximum of 20.\n\n**Magical Resilience.** You have Resistance to one of the following damage types (choose when you gain this feat): Necrotic, Psychic, Radiant, or Thunder.\n\n**Magic Resistant.** When you would fail a saving throw against a spell or magical effect, you can roll 1d6 and add the number rolled to the save's total, potentially turning the failure into a success. You can use this benefit a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.",
     "prerequisites": [
       {
         "level": 4
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-au-feat-spell-subterfuge",
@@ -13938,13 +14060,14 @@
     "group": "g",
     "ab": "int wis cha",
     "req": "cast",
-    "desc": "Benefits: Shrouding Spells, Sneaky Casting. Conditions: Invisible. Actions: Dash, Hide. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 20.\n\n**Shrouding Spells.** After you cast a spell that has a casting time of an action using a spell slot, you can take both the Dash and Hide actions as a Bonus Action. You can use this benefit a number of times equal to the ability modifier of the score increased by this feat, and you regain all expended uses when you finish a Long Rest.\n\n**Sneaky Casting.** If you have the Hide action's Invisible condition, casting a spell with a Verbal component or making a spell attack doesn't end that condition on you if you end the turn behind Three-Quarters Cover or Total Cover.",
     "prerequisites": [
       {
         "level": 4,
         "spellcasting2020": true
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-hof-feat-spellfire-adept",
@@ -13957,7 +14080,7 @@
     "group": "g",
     "ab": "int wis cha",
     "req": "",
-    "desc": "Benefits: Fueled Spellfire, Searing Spellfire. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 20.\n\n**Fueled Spellfire.** Once per turn, when a spell you cast deals Radiant damage, you can expend up to two Hit Point Dice, roll them, and add the total rolled to one damage roll of the spell.\n\n**Searing Spellfire.** When you make a damage roll that deals Radiant damage, it ignores Resistance to Radiant damage.",
     "prerequisites": [
       {
         "level": 4,
@@ -13972,7 +14095,8 @@
           "Pact Magic"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-hof-feat-spellfire-spark",
@@ -13985,7 +14109,8 @@
     "group": "o",
     "ab": "",
     "req": "",
-    "desc": "Benefits: Magic Absorption, Spellfire Flame. Dice: 1d4. Spells: Sacred Flame. Conditions: Incapacitated. See the sourcebook for complete rules."
+    "desc": "You gain the following benefits.\n\n**Magic Absorption.** Once per turn, when you take damage from a spell or magical effect, you reduce the total damage taken by 1d4. You can't use this benefit if you have the Incapacitated condition.\n\n**Spellfire Flame.** You learn the Sacred Flame cantrip. Intelligence, Wisdom, or Charisma is your spellcasting ability for this spell (choose when you select this feat). You can also cast this cantrip as a Bonus Action a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.",
+    "full": true
   },
   {
     "id": "reference-wow-feat-stagger-and-sway",
@@ -13998,7 +14123,7 @@
     "group": "g",
     "ab": "dex wis",
     "req": "",
-    "desc": "Benefits: Defer Damage, Purify. Dice: d6. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Dexterity or Wisdom score by 1, to a maximum of 20.\n\n**Defer Damage.** When you take damage, reduce the damage you take by your Dexterity modifier (minimum of 1). Then add a d6 to your Delayed Reaction pool. At the end of your turn, remove all the dice from your Delayed Reaction pool and roll them. You take Force damage equal to the total rolled.\n\n**Purify.** As a Bonus Action, you can remove a number of dice equal to your Wisdom modifier from your Delayed Reaction pool.",
     "prerequisites": [
       {
         "level": 4,
@@ -14009,7 +14134,8 @@
           }
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-hof-feat-street-justice",
@@ -14022,12 +14148,13 @@
     "group": "g",
     "ab": "str dex",
     "req": "",
-    "desc": "Benefits: Headlock, Sturdy Knot, Tough Talk. Conditions: Grappled. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Strength or Dexterity score by 1, to a maximum of 20.\n\n**Headlock.** Your allies have Advantage on attack rolls against a creature Grappled by you.\n\n**Sturdy Knot.** When you use Chain, Manacles, or Rope to bind a creature, add your Proficiency Bonus to the DC to escape or burst the Chain, Manacles, or Rope.\n\n**Tough Talk.** A creature's Hostile attitude doesn't impose Disadvantage on your Charisma (Intimidation) checks to influence that creature.",
     "prerequisites": [
       {
         "level": 4
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-rthw-feat-survivor",
@@ -14040,7 +14167,8 @@
     "group": "o",
     "ab": "",
     "req": "",
-    "desc": "Benefits: Hypervigilance, Steel Yourself. Dice: d20. Conditions: Charmed, Frightened. See the sourcebook for complete rules."
+    "desc": "You gain the following benefits.\n\n**Hypervigilance.** Whenever you roll Initiative, you can reroll the d20 if the number rolled is 9 or lower. You must use the new roll.\n\n**Steel Yourself.** When you fail a saving throw to avoid or end the Charmed or Frightened condition, you can take a Reaction to add a bonus to the roll, potentially causing it to succeed. The bonus is equal to your Proficiency Bonus.\n\nOnce you take this Reaction, you can't do so again until you finish a Long Rest.",
+    "full": true
   },
   {
     "id": "reference-rthw-feat-symbiotic-being",
@@ -14053,7 +14181,7 @@
     "group": "g",
     "ab": "",
     "req": "",
-    "desc": "Benefits: Entwined Existence, Second Mind, Sustained Symbiosis, Symbiotic Agenda. Dice: d20, 1d12. Conditions: Charmed. See the sourcebook for complete rules.",
+    "desc": "A second being resides within your body, offering knowledge and assistance while furthering its own agenda. You gain the following features.\n\n**Entwined Existence.** The symbiote can't be targeted. If you die, so does your symbiote. If you are returned to life, your symbiote also revives.\n\n**Second Mind.** You gain proficiency in one of the following skills: Arcana, Deception, History, Intimidation, Insight, Investigation, Nature, Religion, Perception, or Persuasion. You also know one additional language of your choice, chosen from the language tables in the Player's Handbook.\n\n**Sustained Symbiosis.** When you fail a saving throw, you can take a Reaction and expend one of your Hit Dice. Roll the die and add the number rolled to the saving throw, potentially turning the failure into a success.\n\nYou can use this feature a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.\n\n**Symbiotic Agenda.** Immediately after you make a D20 Test and roll a 1 on the d20, your symbiote attempts to assert control. Make a Charisma saving throw (DC 13 plus your Proficiency Bonus). On a failed save, you have the Charmed condition for 1d12 hours. While Charmed, you must try to follow the symbiote's commands and further its goals, as determined by the DM. Whenever you take damage, you can repeat this save, ending the effect on a success.\n\nAt the DM's discretion, you might make this saving throw whenever you act contrary to the symbiote's agenda.",
     "prerequisites": [
       {
         "campaign": [
@@ -14061,7 +14189,8 @@
         ]
       }
     ],
-    "rulesCategory": "DG"
+    "rulesCategory": "DG",
+    "full": true
   },
   {
     "id": "reference-phb-2024-feat-thrown-weapon-fighting",
@@ -14074,14 +14203,15 @@
     "group": "f",
     "ab": "",
     "req": "",
-    "desc": "See the sourcebook for complete rules.",
+    "desc": "When you hit with a ranged attack roll using a weapon that has the T property, you gain a +2 bonus to the damage roll.",
     "prerequisites": [
       {
         "feature": [
           "Fighting Style"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-rthw-feat-touch-of-death",
@@ -14094,7 +14224,7 @@
     "group": "g",
     "ab": "",
     "req": "",
-    "desc": "Benefits: Death Touch, Pull of the Grave. Spells: Chill Touch. See the sourcebook for complete rules.",
+    "desc": "Deathly power resides within you, bursting out at the slightest provocation. You gain the following features.\n\n**Death Touch.** You learn the Chill Touch spell and can cast it without spell components. Necrotic damage you deal with this spell ignores Resistance. Intelligence, Wisdom, or Charisma is your spellcasting ability for this spell (choose when you select this feat).\n\n**Pull of the Grave.** You have Disadvantage on Death Saving Throws.",
     "prerequisites": [
       {
         "campaign": [
@@ -14102,7 +14232,8 @@
         ]
       }
     ],
-    "rulesCategory": "DG"
+    "rulesCategory": "DG",
+    "full": true
   },
   {
     "id": "reference-au-feat-transmutation-adept",
@@ -14115,13 +14246,14 @@
     "group": "g",
     "ab": "int wis cha",
     "req": "cast",
-    "desc": "Benefits: Additional Spells, Magical Augmentation. Spells: Jump, Spider Climb, Slow, Polymorph, Animate Objects. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 20.\n\n**Additional Spells.** Your prowess allows you to always have certain spells at the ready. When you have spell slots of a level specified in the Transmutation Adept Spells table, you thereafter always have the spells listed for that level and lower prepared.\n\n**Magical Augmentation.** On your turn when you cast a spell from the Transmutation school using a spell slot, your Speed increases by a number of feet equal to five times the level of spell slot expended. This increase lasts until the end of the turn.\n\n**Transmutation Adept Spells**\n\n| Spell Slot Level | Spell |\n| 1 | Jump |\n| 2 | Spider Climb |\n| 3 | Slow |\n| 4 | Polymorph |\n| 5 | Animate Objects |",
     "prerequisites": [
       {
         "level": 4,
         "spellcasting2020": true
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-phb-2024-feat-two-weapon-fighting",
@@ -14134,14 +14266,15 @@
     "group": "f",
     "ab": "",
     "req": "",
-    "desc": "See the sourcebook for complete rules.",
+    "desc": "When you make an extra attack as a result of using a weapon that has the L property, you can add your ability modifier to the damage of that attack if you aren't already adding it to the damage.",
     "prerequisites": [
       {
         "feature": [
           "Fighting Style"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-hof-feat-tyro-of-the-gauntlet",
@@ -14154,7 +14287,8 @@
     "group": "o",
     "ab": "",
     "req": "",
-    "desc": "Benefits: Stand as One, Vigilant. Conditions: Incapacitated. Actions: Ready. Distances: 5 feet. See the sourcebook for complete rules."
+    "desc": "You gain the following benefits.\n\n**Stand as One.** When an ally within 5 feet of you is subjected to an effect that would push or pull it, you can take a Reaction to prevent that ally from being pushed or pulled. To receive this benefit, the ally can't have the Incapacitated condition.\n\n**Vigilant.** When you take the Ready action, the next attack roll made against you has Disadvantage before the start of your next turn.",
+    "full": true
   },
   {
     "id": "reference-phb-2024-feat-unarmed-fighting",
@@ -14167,14 +14301,15 @@
     "group": "f",
     "ab": "",
     "req": "",
-    "desc": "Dice: 1d6, d6, d8, 1d4. Conditions: Grappled. See the sourcebook for complete rules.",
+    "desc": "When you hit with your Unarmed Strike and deal damage, you can deal Bludgeoning damage equal to 1d6 plus your Strength modifier instead of the normal damage of an Unarmed Strike. If you aren't holding any weapons or a Shield when you make the attack roll, the d6 becomes a d8.\n\nAt the start of each of your turns, you can deal 1d4 Bludgeoning damage to one creature Grappled by you.",
     "prerequisites": [
       {
         "feature": [
           "Fighting Style"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-wow-feat-void-warrior",
@@ -14187,7 +14322,7 @@
     "group": "f",
     "ab": "",
     "req": "",
-    "desc": "Spells: Chill Touch, Mind Sliver. See the sourcebook for complete rules.",
+    "desc": "You learn two Warlock cantrips of your choice. Chill Touch and Mind Sliver are recommended. The chosen cantrips count as Ranger spells for you, and Wisdom is your spellcasting ability for them. Whenever you gain a Ranger level, you can replace one of these cantrips with another Warlock cantrip.",
     "prerequisites": [
       {
         "otherSummary": {
@@ -14195,7 +14330,8 @@
           "entrySummary": "Special"
         }
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-au-feat-warlike-familiar",
@@ -14208,7 +14344,7 @@
     "group": "g",
     "ab": "str dex con int wis cha",
     "req": "",
-    "desc": "Benefits: Battle Familiar, Intercept Attack. Spells: Battle Familiar. Distances: 5 feet. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 20.\n\n**Battle Familiar.** You always have the Battle Familiar spell (see chapter 2) prepared. You can cast it once without a spell slot, and you regain the ability to cast it in this way when you finish a Long Rest. You can also cast the spell using any spell slots you have of the appropriate level. Your spellcasting ability for this spell is the one chosen for the Faithful Companion benefit of your Familiar Friend feat.\n\n**Intercept Attack.** When a creature within 5 feet of your familiar is hit by an attack roll, your familiar can take a Reaction to add a bonus to the creature's Armor Class against that attack, potentially causing the attack to miss. The bonus is equal to your Proficiency Bonus.",
     "prerequisites": [
       {
         "level": 4,
@@ -14216,7 +14352,8 @@
           "familiar friend|au"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-rthw-feat-watchers",
@@ -14229,7 +14366,7 @@
     "group": "g",
     "ab": "",
     "req": "",
-    "desc": "Benefits: Borrowed Eyes, Heightened Suspicion, Incessant Watchers. Dice: 1d4, d20. Spells: Beast Sense, Speak with Animals, Scrying. Actions: Search. Timing: 1 minute. See the sourcebook for complete rules.",
+    "desc": "Something unnatural is always watching you, taking the form of scurrying vermin and other eerie creatures. You gain the following features.\n\n**Borrowed Eyes.** You always have the Beast Sense and Speak with Animals spells prepared. You can cast each spell without a spell slot, and you must finish a Long Rest before you can cast it in this way again. You can also cast these spells using spell slots you have of the appropriate level.\n\n**Heightened Suspicion.** Whenever you take the Search action, you can roll 1d4 and add the number rolled to any ability check made as part of that action.\n\n**Incessant Watchers.** You have Disadvantage on saving throws made against the Scrying spell.\n\nIn addition, immediately after you make a D20 Test and roll a 1 on the d20, paranoia threatens to overwhelm you. Make a Wisdom saving throw (DC 13 plus your Proficiency Bonus). On a failed save, you have Disadvantage on D20 Tests for 1 minute. You can repeat the save at the end of each of your turns, ending the effect early on a success.",
     "prerequisites": [
       {
         "campaign": [
@@ -14237,7 +14374,8 @@
         ]
       }
     ],
-    "rulesCategory": "DG"
+    "rulesCategory": "DG",
+    "full": true
   },
   {
     "id": "reference-wow-feat-will-to-survive",
@@ -14250,7 +14388,7 @@
     "group": "o",
     "ab": "",
     "req": "",
-    "desc": "Conditions: Incapacitated, Unconscious, Exhaustion. See the sourcebook for complete rules.",
+    "desc": "When you have the Incapacitated condition but not the Unconscious condition, you can draw on the proud heritage of Stormwind or Stromgarde to ignore the Incapacitated condition on your turn. If you do, you gain 1 Exhaustion level.",
     "prerequisites": [
       {
         "campaign": [
@@ -14262,7 +14400,8 @@
           }
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-hof-feat-zhentarim-ruffian",
@@ -14275,7 +14414,8 @@
     "group": "o",
     "ab": "",
     "req": "",
-    "desc": "Benefits: Exploit Opening, Family First. Actions: Opportunity Attack. See the sourcebook for complete rules."
+    "desc": "You gain the following benefits.\n\n**Exploit Opening.** When you roll damage for an Opportunity Attack, you can roll the damage dice twice and use either roll against the target.\n\n**Family First.** If you have Heroic Inspiration when you roll Initiative, you can expend it to give yourself and your allies Advantage on that Initiative roll.",
+    "full": true
   },
   {
     "id": "reference-hof-feat-zhentarim-tactics",
@@ -14288,7 +14428,7 @@
     "group": "g",
     "ab": "dex cha",
     "req": "",
-    "desc": "Benefits: Retaliate, Versatile Merc. Actions: Opportunity Attack. Distances: 5 feet. See the sourcebook for complete rules.",
+    "desc": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Dexterity or Charisma score by 1, to a maximum of 20.\n\n**Retaliate.** Immediately after a creature within 5 feet of you hits you with a melee attack, you can make an Opportunity Attack against that creature.\n\n**Versatile Merc.** When you finish a Long Rest, choose a skill in which you have proficiency. You have Expertise in that skill until you finish your next Long Rest.",
     "prerequisites": [
       {
         "level": 4,
@@ -14296,7 +14436,8 @@
           "zhentarim ruffian|frhof"
         ]
       }
-    ]
+    ],
+    "full": true
   },
   {
     "id": "reference-efota-background-aberrant-heir",
