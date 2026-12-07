@@ -385,23 +385,39 @@ function withClassPage(overview, at) {
     ? `${overview.sourceLabel} (p. ${at[1]})` : `${overview.sourceLabel} (printed in ${book}, p. ${at[1]})` };
 }
 
-/* The book's full text of a playable subclass (step 3, 2026-12-07): the 2014 book references carry it
-   (data/book-references.json, from each book's subclass section). They are in the reference catalogue, which loads on
-   first use, so the progression window opens at once and adds the text when it arrives (offline: not at all). */
+/* The book's full text of a playable class or subclass (step 3, 2026-12-07). The 2014 Player's Handbook, Xanathar's and
+   Tasha's carry it on their book references (data/book-references.json); the other printed books in
+   data/subclass-text.json ("class|src|Class", "subclass|src|Class|Sub"). Both load on first use, so the progression window
+   opens at once and adds the text when it arrives (offline, when it never does: nothing). The extra books' own text is
+   already the progression's. Resolves to { src, page, details: [[label, text], …] } or null. */
 const SUBCLASS_FULL_BOOKS = new Set(["phb-2014", "xge", "tce"]);
-let subclassFullRefs = null;
-async function subclassBookRef(src, cls, name) {
-  if (!SUBCLASS_FULL_BOOKS.has(src) || typeof compendiumCatalog !== "function") return null;
-  if (!subclassFullRefs) {
-    const rows = await compendiumCatalog("forge-book-references-2014", "bookReferences2014");
-    if (!rows) return null;
-    subclassFullRefs = rows.filter(r => r.kind === "Subclass" && r.full);
+let fullTextRefs = null, fullTextFile = null;
+async function bookFullText(kind, src, cls, sub) {
+  if (!src || typeof compendiumCatalog !== "function") return null;
+  if (SUBCLASS_FULL_BOOKS.has(src)) {
+    if (!fullTextRefs) {
+      const rows = await compendiumCatalog("forge-book-references-2014", "bookReferences2014");
+      if (!rows) return null;
+      fullTextRefs = rows.filter(r => (r.kind === "Subclass" || r.kind === "Class") && r.full);
+    }
+    return fullTextRefs.find(r => r.src === src && (kind === "class" ? r.kind === "Class" && r.name === cls
+      : r.kind === "Subclass" && r.name === sub && r.details.some(([l, v]) => l === "Parent class" && v === cls))) || null;
   }
-  return subclassFullRefs.find(r => r.src === src && r.name === name && r.details.some(([l, v]) => l === "Parent class" && v === cls)) || null;
+  if (!fullTextFile) {
+    const text = await compendiumCatalog("forge-subclass-text", "subclassText");
+    if (!text) return null;
+    fullTextFile = text;
+  }
+  const key = kind === "class" ? ["class", src, cls].join("|") : ["subclass", src, cls, sub].join("|");
+  if (!Object.hasOwn(fullTextFile, key)) return null;
+  const page = kind === "class" ? CLASS_PAGES[src + "|" + cls] : SUBCLASS_PAGES[src + "|" + cls + "|" + sub];
+  return { src, page: page || null, details: fullTextFile[key] };
 }
-/* "The book's full text" and its feature rows (the level list above them repeats the progression table). */
-function subclassBookTextHTML(ref) {
-  const rows = ref.details.filter(([label]) => label !== "Parent class" && !/^Level \d+$/.test(label));
-  return `<h3>The book's full text</h3><p class="hint">From ${esc(dmBook(ref.src)?.name || ref.src)}${bookPageHTML(ref.src, ref.page, "subclass")}.</p>`
+const subclassBookRef = (src, cls, name) => bookFullText("subclass", src, cls, name);
+
+/* "The book's full text" and its feature rows (a reference's level list and hit die repeat the progression table). */
+function subclassBookTextHTML(ref, kind = "subclass") {
+  const rows = ref.details.filter(([label]) => !["Parent class", "Hit die"].includes(label) && !/^Level \d+$/.test(label));
+  return `<h3>The book's full text</h3><p class="hint">From ${esc(dmBook(ref.src)?.name || ref.src)}${bookPageHTML(ref.src, ref.page, kind)}.</p>`
     + rows.map(([label, value]) => `<p class="ref-row"><b>${esc(label)}</b> · ${esc(value)}</p>`).join("");
 }

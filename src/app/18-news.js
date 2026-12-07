@@ -2,6 +2,11 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-07-class-full-text-2", date:"2026-12-07", title:"Full book text for every class and subclass you can pick", go:"compendium", items:[
+    "Every class and subclass from a printed book now shows the book's full rules under its Level 1–20 table: the 2024 Player's Handbook classes and subclasses, the Sword Coast, Heroes of Faerûn, Arcana Unleashed, Ravenloft, Fizban's, Bigby's, Ravnica, Theros, the Eberron Artificer and the World of Warcraft classes.",
+    "Classes show their hit points, proficiencies, starting equipment and every feature; subclasses every feature by level.",
+    "The text loads the first time you open one of these windows, so it appears a moment after the window does.",
+    "Nine World of Warcraft subclasses are core subclasses the book reuses for its own classes (like the Priest's Life Domain); they show the core subclass's features in the table as before."] },
   { id:"2026-12-07-class-full-text", date:"2026-12-07", title:"The books' full class and subclass rules", go:"compendium", items:[
     "The 2014 Player's Handbook classes and the Player's Handbook, Xanathar's and Tasha's subclasses now show the book's full rules in the Compendium, instead of \"a short summary, see the sourcebook\".",
     "A class's book reference has its hit points, proficiencies, starting equipment and every feature, level by level.",

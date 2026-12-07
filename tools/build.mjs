@@ -130,7 +130,10 @@ const gemChargeItems = addSrdGemOfBrightnessChargeContracts(shootingStarRingItem
 const correctedItems = applyRecoveredCoreItems(gemChargeItems, approvedRecovery);
 const emittedCatalogs = {};
 for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"], ["items", "itemData"],
-  ["extra-spells", "spellExtra"], ["extra-monsters", "monsterExtra"], ["extra-items", "itemExtra"], ["extra-options", "optionExtra"], ["extra-books", "bookData"], ["book-references", "bookReferences"]]) {
+  ["extra-spells", "spellExtra"], ["extra-monsters", "monsterExtra"], ["extra-items", "itemExtra"], ["extra-options", "optionExtra"], ["extra-books", "bookData"], ["book-references", "bookReferences"],
+  /* the book's full text of the playable classes and subclasses with no full book reference (2026-12-07), loaded when a
+     progression window first needs it */
+  ["subclass-text", "subclassText"]]) {
   // stored as text, so the app turns it into objects only when a tab needs it (dmData in src/app/01-core.js)
   let data = JSON.parse(read(`data/${name}.json`));
   if (name === "items") data = correctedItems;
@@ -282,7 +285,7 @@ const build = fp(JSON.stringify([html, out, swSource, ...versionInputs.map(read)
 writeFileSync(at("public/index.html"), html.replace("__FORGE_BUILD__", build));
 writeFileSync(at("public/forge-version.json"), JSON.stringify({ build }) + "\n");
 const files = Object.values(out).filter(f => !f.endsWith(".webp"));
-const coreFiles = files.filter(f => !/^\/assets\/(extra-monsters|monster-index|book-references-(2014|2024))\./.test(f));
+const coreFiles = files.filter(f => !/^\/assets\/(extra-monsters|monster-index|book-references-(2014|2024)|subclass-text)\./.test(f));
 const sw = swSource.replace(/^const ASSETS = .*$/m, `const ASSETS = ${JSON.stringify(coreFiles)};`)
   .replace(/^const CACHE = "([\w-]+?)";/m, (_, name) => `const CACHE = "${name}-${fp(files.join())}";`);
 writeFileSync(at("public/sw.js"), "/* Built by tools/build.mjs from src/sw.js. */\n" + sw);

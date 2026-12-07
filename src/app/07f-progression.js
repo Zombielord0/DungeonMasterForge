@@ -1124,7 +1124,7 @@ function openProgression(ed, kind, name, option, trigger, { setLineage, requireL
       <dl class="reference-details">${adaptedRules.rules.map(([label, rule]) => `<dt>${esc(label)}</dt><dd>${esc(rule)}</dd>`).join("")}</dl>
     </details>` : ""}
     <div data-progression-rows></div>
-    ${kind === "subclass" ? `<div data-subclass-book hidden></div>` : ""}
+    ${kind === "subclass" || kind === "class" ? `<div data-${kind}-book hidden></div>` : ""}
     ${builtIn ? `<p class="hint">Class progression adapted from the System Reference Document ${source} by Wizards of the Coast LLC, available at <a href="https://www.dndbeyond.com/srd">dndbeyond.com/srd</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/legalcode">CC BY 4.0</a>. The table is a planning reference.</p>` : ""}`;
   const dialog = characterReference(title, bookOverviewTabs(bookOverview, rulesHTML, { first: overviewFirst, rulesLabel: "Progression" }), trigger, onNext);
   const render = selected => {
@@ -1166,12 +1166,13 @@ function openProgression(ed, kind, name, option, trigger, { setLineage, requireL
     render(select.value);
   });
   render(select ? select.value : option);
-  /* a subclass from a book whose full text the references carry: added under the table when the catalogue arrives */
-  const bookAt = kind === "subclass" && (!printing || exactSubclass) ? subclassSourcePage(ed, name, option, subclass, exactSubclass) : null;
-  const bookSlot = $("[data-subclass-book]", dialog);
-  if (bookAt && bookSlot) subclassBookRef(bookAt[0], name, option).catch(() => null).then(ref => {
+  /* the book's full text of a class or subclass from a printed book: added under the table when it has loaded */
+  const bookAt = kind === "class" ? classSourcePage(ed, name, classEntry)
+    : kind === "subclass" && (!printing || exactSubclass) ? subclassSourcePage(ed, name, option, subclass, exactSubclass) : null;
+  const bookSlot = $(`[data-${kind}-book]`, dialog);
+  if (bookAt && bookSlot) bookFullText(kind, bookAt[0], name, option).catch(() => null).then(ref => {
     if (!ref || !dialog.open || !bookSlot.isConnected) return;
-    bookSlot.innerHTML = subclassBookTextHTML(ref);
+    bookSlot.innerHTML = subclassBookTextHTML(ref, kind);
     bookSlot.hidden = false;
   });
 }

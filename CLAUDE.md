@@ -71,6 +71,7 @@ Live site: https://dungeonmasterforge.netlify.app (Netlify; production branch `m
 | `src/app/NN-*.js` | The app's code, in numbered files (table below). Vanilla JS with global functions. |
 | `data/spells.json`, `monsters.json`, `items.json` | The built-in rules data (SRD 5.1 and 5.2). |
 | `data/extra-pages.json` | Page numbers for extra-book entries whose source has none (Tome of Heroes, Tal'Dorei), joined at build time by `tools/extra-pages.mjs`. |
+| `data/subclass-text.json` | The book's full text of the playable classes and subclasses with no full book reference (`class|src|Class`, `subclass|src|Class|Sub` → rows), built into a catalogue loaded on first use (`bookFullText` in `07k`) |
 | `data/extra-*.json` | The open-licensed extra books (Kobold Press, Spells That Don't Suck): monsters, spells, magic items and their credits. See `docs/features/extra-books.md`. |
 | `tools/build.mjs` | Builds the page into `public/` (see "How the page is built"). |
 | `src/portal.js` | Sign-in, campaigns, shared characters, the Party tab, chat (DM ↔ player and the players' party chat), homebrew sync. esbuild bundles it into `public/portal.js`. |
@@ -124,7 +125,7 @@ Live site: https://dungeonmasterforge.netlify.app (Netlify; production branch `m
 | `07h-background-sources.js` | Backgrounds' book, page, Overview and the book's full text (`backgroundOverview`, `backgroundBookRef`); see `docs/compendium-overview-coverage.md` |
 | `07i-feat-sources.js` | Feats' book, page, Overview and the book's full text in the Compendium (`featOverview`, `featRulesHTML`) |
 | `07j-class-pages.js` | Classes' and subclasses' book pages (`CLASS_PAGES`, `SUBCLASS_PAGES`), their source line in the progression window (`classSourcePage`, `subclassSourcePage`, `classSourceLineHTML`) |
-| `07k-subclass-intros.js` | Subclass Overviews: the books' opening text (`SUBCLASS_INTROS`, from each book's subclass section and the extra books' own text), `subclassBookOverview`, `subclassReferenceOverview`, `classReferenceOverview`, `withClassPage`, and the book's full text under a subclass's progression (`subclassBookRef`, `subclassBookTextHTML`) |
+| `07k-subclass-intros.js` | Subclass Overviews: the books' opening text (`SUBCLASS_INTROS`, from each book's subclass section and the extra books' own text), `subclassBookOverview`, `subclassReferenceOverview`, `classReferenceOverview`, `withClassPage`, and the book's full text under a subclass's progression (`bookFullText`, `subclassBookTextHTML`) |
 | `08-spells.js` | The spell browser |
 | `09-character-sheets.js` | Saving characters, prepared spells, sheet export, spell cards |
 | `10-monsters.js` | Villain generator, Monster Manual, monster builder, companions and Wild Shape |

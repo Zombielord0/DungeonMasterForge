@@ -115,31 +115,43 @@ const { chromium } = require("playwright");
     assert.match(rogue.rules, /Sneak Attack \(1st level\) · Beginning at 1st level, you know how to strike subtly/);
     assert.match(refs.find(r => r.name === "Way of Shadow").rules, /Shadow Arts\. You can use your ki to duplicate the effects of certain spells\./);
 
-    // A playable subclass from the 2014 Player's Handbook, Xanathar's or Tasha's shows the book's full text under its
-    // progression table, once the reference catalogue has loaded (its reference row is hidden behind the playable one).
+    // Every playable class and subclass from a printed book shows the book's full text under its progression table,
+    // once it has loaded: from the book references (2014 Player's Handbook, Xanathar's, Tasha's) or data/subclass-text.json.
+    // The extra books' own text is already the progression's. Nine World of Warcraft subclasses are core subclasses the
+    // book reuses for its classes without printing their text.
+    const REUSED = ["Hunter/Beast Master", "Hunter/Hunter", "Mage/Evoker", "Priest/Life Domain", "Priest/War Domain",
+      "Shaman/Path of the Berserker", "Shaman/Path of the World Tree", "Warrior/Battle Master", "Warrior/Champion"];
     const withBook = await page.evaluate(async () => {
-      await subclassBookRef("xge", "Fighter", "Samurai");
+      await bookFullText("subclass", "xge", "Fighter", "Samurai");
+      await bookFullText("subclass", "scag", "Barbarian", "Path of the Battlerager");
       const out = [];
-      for (const ed of ["2014", "2024"]) {
-        const { rows } = await compendiumMatches({ ed, type: "Subclass" });
-        for (const row of rows.filter(r => r.group !== "Book reference" && /^(Player’s Handbook \(2014\)|Xanathar|Tasha|SRD 5\.1)/.test(r.source))) {
+      for (const ed of ["2014", "2024"]) for (const type of ["Class", "Subclass"]) {
+        const { rows } = await compendiumMatches({ ed, type });
+        for (const row of rows.filter(r => r.group !== "Book reference" && !/^(Tome of Heroes|Tal'dorei|Open5e|Homebrew)/i.test(r.source))) {
           document.querySelectorAll("dialog[open]").forEach(d => d.close());
           const button = document.createElement("button");
           document.body.append(button);
           await row.open(button);
           for (let i = 0; i < 5; i++) await new Promise(r => setTimeout(r, 0));
-          const dialog = [...document.querySelectorAll("dialog[open]")].pop(), slot = dialog.querySelector("[data-subclass-book]");
-          out.push({ ed, name: row.name, group: row.group, source: row.source, shown: !!slot && !slot.hidden, text: (slot?.textContent || "").replace(/\s+/g, " ") });
+          const dialog = [...document.querySelectorAll("dialog[open]")].pop(), slot = dialog.querySelector(`[data-${type.toLowerCase()}-book]`);
+          out.push({ ed, type, name: row.name, group: row.group, source: row.source, shown: !!slot && !slot.hidden, text: (slot?.textContent || "").replace(/\s+/g, " ") });
           dialog.close();
           button.remove();
         }
       }
       return out;
     });
-    assert.ok(withBook.length >= 100, "playable subclasses from those books: " + withBook.length);
-    assert.deepEqual(withBook.filter(r => !r.shown || !/^The book's full text ?From .+, p\. \d+\./.test(r.text)).map(r => `${r.ed} ${r.name} (${r.source}, ${r.group})`), [],
-      "every playable subclass from those books shows the book's full text");
-    assert.match(withBook.find(r => r.ed === "2014" && r.name === "Samurai").text, /Samurai \(3rd level\) · The Samurai is a fighter.+Fighting Spirit\. Starting at 3rd level/);
+    assert.ok(withBook.length >= 300, "playable classes and subclasses from printed books: " + withBook.length);
+    const reused = r => r.source.includes("World of Warcraft") && REUSED.includes(r.group + "/" + r.name);
+    assert.deepEqual(withBook.filter(r => !reused(r) && (!r.shown || !/^The book's full text ?From .+, p\. \d+\./.test(r.text))).map(r => `${r.ed} ${r.type} ${r.name} (${r.source}, ${r.group})`), [],
+      "every playable class and subclass from a printed book shows the book's full text");
+    assert.deepEqual(withBook.filter(reused).filter(r => r.shown).map(r => r.name), []);
+    const shown = (ed, name, source) => withBook.find(r => r.ed === ed && r.name === name && r.source.startsWith(source)).text;
+    assert.match(shown("2014", "Samurai", "Xanathar"), /Samurai \(3rd level\) · The Samurai is a fighter.+Fighting Spirit\. Starting at 3rd level/);
+    assert.match(shown("2014", "Path of the Battlerager", "Sword"), /From Sword Coast Adventurer’s Guide, p\. 121\..+Battlerager Armor\. When you choose this path at 3rd level/);
+    assert.match(shown("2024", "Barbarian", "SRD"), /From Player's Handbook \(2024\), p\. 50\..+Rage \(1st level\)/);
+    assert.match(shown("2024", "Death Knight", "D&D"), /Death Coil \(1st level\)/);
+    assert.match(shown("2014", "Wizard", "SRD"), /Hit Points · Hit Dice: 1d6 per wizard level.+Arcane Recovery \(1st level\)/);
 
     // Comparing a subclass in a class's window names that subclass's book and page as well.
     const compared = await page.evaluate(() => {
