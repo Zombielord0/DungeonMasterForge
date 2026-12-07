@@ -1681,9 +1681,23 @@ function pcAbilities(c) {
     add("Store spell in item","After Long Rest","Choose a qualifying weapon or spellcasting focus in Features, then store an eligible Artificer spell. Confirm long-rest timing; replacing the stored spell ends the previous effect.","artificerStoreSetup");
     const stored=artificerStoredSpell(c);
     if(stored){
-      add("Spell-Storing Item",ed==="2024"?"Magic action":"Action",`${stored.item.n}: ${stored.spell.n}. The holder uses your spellcasting ability and maintains any required Concentration. Resolve targets and spell effects at the table.`,"artificerStored");
-      if(ed==="2024"&&c.artificerStored.usedThisTurn)add("Reset Spell-Storing Item turn","Start of previous user’s next turn","Confirm that the creature that last used the item has started its next turn.");
+      const handoff=c.artificerStored.handoff;
+      if(!handoff){
+        add("Spell-Storing Item",ed==="2024"?"Magic action":"Action",`${stored.item.n}: ${stored.spell.n}. The holder uses your spellcasting ability and maintains any required Concentration. Resolve targets and spell effects at the table.`,"artificerStored");
+        if(ed==="2024"&&c.artificerStored.usedThisTurn)add("Reset Spell-Storing Item turn","Start of previous user’s next turn","Confirm that the creature that last used the item has started its next turn.");
+      }
+      if(handoff&&artificerLocalRosterSheet(c)){
+        const holder=standardPCById(handoff.holder);
+        add("Recall Spell-Storing Item","Local roster",`${stored.item.n} · ${stored.spell.n} is assigned to ${holder?.name||"a sheet no longer in this roster"}. Recall it without restoring charges. Inventory stays on this sheet.`);
+      }else if(!handoff&&artificerHandoffTargets(c).length){
+        add("Lend Spell-Storing Item use","Local roster","Let another saved sheet in this browser log uses of this stored spell. The Artificer keeps the inventory record and the only charge pool. Confirm the physical handoff at the table.");
+      }
     }
+  }
+  const borrowed=artificerBorrowedSpells(c);
+  if(borrowed.length){
+    add("Use borrowed Spell-Storing Item","Action or Magic action",borrowed.map(({owner,item,spell,max})=>`${item.n} · ${spell.n} from ${owner.name}: ${Math.max(0,max-artificerStoredSpent(owner))}/${max} uses left`).join("; ")+". Uses the Artificer’s spellcasting statistics. The holder maintains any required Concentration.");
+    if(borrowed.some(({owner})=>owner.artificerStored.usedThisTurn))add("Reset borrowed Spell-Storing Item turn","Start of previous user's next turn","Confirm the previous item user’s next turn. This does not restore charges.");
   }
   if (has("Arcane Recovery")) add("Arcane Recovery", "Short rest", `Recover spell slots with a combined level up to ${Math.ceil(CLV("Wizard") / 2)} (none above 5th).`, "arcrec");
   if(able&&hasStyle(c,"Interception")&&(generalFeatShieldHeld(c)||generalFeatHeldWeapons(c).length))add("Interception","Reaction","Confirm a visible attacker hit another creature within 5 ft. Reduce that hit's damage by 1d10 + proficiency, minimum zero. Resolve on the target manually.",null,"Fighting Style");
@@ -2189,6 +2203,44 @@ function artificerStoredSpell(c){
   if(!s||s.ed!==edOf(c)||clsLv(c,"Artificer")<11||!Number.isInteger(s.max)||s.max<2||s.max>100)return null;
   const item=(c.inv||[]).find(i=>i.id===s.iid&&+i.qty===1),spell=spellOf(s.ed,s.name);
   return item&&artificerStoreSpellEligible(s.ed,clsLv(c,"Artificer"),spell)?{item,spell,max:s.max}:null;
+}
+// Offline loans assign use, not inventory. The lender's saved sheet remains the
+// only record containing the item and its charge counter; cloud rosters need a shared transaction.
+function artificerLocalRosterSheet(c){
+  const p=window.Portal;
+  return !!c?.id&&pcUsesStandardRules(c)&&Store.mode==="local"&&!Store.readOnly&&
+    !p?.cloud&&!p?.privateMode?.()&&!p?.signedIn?.()&&
+    PCS.roster.includes(c)&&PCS.roster.filter(x=>x?.id===c.id).length===1;
+}
+function artificerHandoffTargets(c){
+  if(!artificerLocalRosterSheet(c)||!artificerStoredSpell(c)||c.artificerStored.handoff)return [];
+  return PCS.roster.filter(x=>x!==c&&artificerLocalRosterSheet(x)).map(x=>[x.id,x.name||"Unnamed character"]);
+}
+function artificerBorrowedSpells(c){
+  if(!artificerLocalRosterSheet(c))return [];
+  return PCS.roster.flatMap(owner=>{
+    const loan=owner?.artificerStored?.handoff;
+    if(owner===c||!loan?.key||loan.owner!==owner?.id||loan.holder!==c.id||!artificerLocalRosterSheet(owner))return [];
+    const spell=artificerStoredSpell(owner);return spell?[{owner,key:loan.key,...spell}]:[];
+  });
+}
+const artificerStoredSpent=c=>Math.max(0,Math.trunc(+c.used?.artificerStored||0));
+const artificerStoredEffect=(c,x)=>x.item.n+" produces "+x.spell.n+" at its base level (Artificer Intelligence; DC "+(8+c.prof+c.mods.int)+", spell attack "+sgn(c.prof+c.mods.int)+"). The holder maintains Concentration if required. Resolve the effects manually.";
+function artificerBorrowedChoices(c,reset=false){
+  if(!reset&&(c.death?.dead||COND_INCAP.some(k=>condOn(c,k))))return [];
+  return artificerBorrowedSpells(c).filter(({owner,max})=>reset?edOf(owner)==="2024"&&owner.artificerStored.usedThisTurn:
+    artificerStoredSpent(owner)<max&&!(edOf(owner)==="2024"&&owner.artificerStored.usedThisTurn))
+    .map(({owner,key,item,spell})=>[key,`${spell.n} · ${item.n} (${owner.name||"Artificer"})`]);
+}
+function artificerBorrowedUse(c,key,reset=false){
+  if(!artificerBorrowedChoices(c,reset).some(([id])=>id===key))return "This stored spell option is no longer available.";
+  const x=artificerBorrowedSpells(c).find(row=>row.key===key);
+  if(!x)return "This stored spell option is no longer available.";
+  const owner=x.owner;
+  if(reset){delete owner.artificerStored.usedThisTurn;return "Recorded the previous user's next turn. No charges restored.";}
+  owner.used=owner.used||{};owner.used.artificerStored=artificerStoredSpent(owner)+1;
+  if(edOf(owner)==="2024")owner.artificerStored.usedThisTurn=true;
+  return artificerStoredEffect(owner,x);
 }
 function artificerStore(c,name){
   if(+c.used?.artificerStoreSetup>=1)return "You already stored a spell since the last Long Rest.";
@@ -3557,8 +3609,19 @@ const ACT = {
   "Spell-Storing Item":{kind:"instant",choices:c=>edOf(c)==="2024"&&c.artificerStored?.usedThisTurn?[]:[["use","Confirm eligible holder and timing"]],use:c=>{
     const x=artificerStoredSpell(c);if(!x)return "No eligible stored spell.";
     if(edOf(c)==="2024")c.artificerStored.usedThisTurn=true;
-    return x.item.n+" produces "+x.spell.n+" at its base level (Artificer Intelligence; DC "+(8+c.prof+c.mods.int)+", spell attack "+sgn(c.prof+c.mods.int)+"). The holder maintains Concentration if required. Resolve the effects manually.";
+    return artificerStoredEffect(c,x);
   }},
+  "Lend Spell-Storing Item use":{kind:"instant",choices:artificerHandoffTargets,use:(c,holder)=>{
+    if(!artificerHandoffTargets(c).some(([id])=>id===holder))return "Choose a saved sheet in this local roster.";
+    c.artificerStored.handoff={owner:c.id,holder,key:uid("stored-loan")};
+    return "Stored-spell use assigned. The Artificer keeps the inventory record and remaining charges.";
+  }},
+  "Recall Spell-Storing Item":{kind:"instant",choices:[["recall","Return stored-spell access to the Artificer"]],use:c=>{
+    if(!artificerLocalRosterSheet(c)||!c.artificerStored?.handoff)return "No local handoff to recall.";
+    delete c.artificerStored.handoff;return "Stored-spell access returned. Charges and turn restrictions are unchanged.";
+  }},
+  "Use borrowed Spell-Storing Item":{kind:"instant",choices:artificerBorrowedChoices,use:artificerBorrowedUse},
+  "Reset borrowed Spell-Storing Item turn":{kind:"instant",choices:c=>artificerBorrowedChoices(c,true),use:(c,key)=>artificerBorrowedUse(c,key,true)},
   "Reset Spell-Storing Item turn":{kind:"instant",choices:[["next","Confirm the previous user’s next turn"]],use:c=>{delete c.artificerStored.usedThisTurn;return "Spell-Storing Item can be used again if charges remain.";}},
   "Record Artificer death":{kind:"instant",choices:[["dead","Confirm the Artificer died"]],use:c=>"Started expiry for "+artificerRecordDeath(c)+" Artificer item(s)."},
   "Advance Artificer item expiry":{kind:"instant",choices:[["day","Confirm one campaign day elapsed"]],use:artificerAdvanceDeathExpiry},
@@ -3936,7 +3999,7 @@ function actControls(c, a, R) {
   const rawOn = Object.hasOwn(SPECIES_FORMS,a.name)?speciesFormActive(c,a.name)&&(c.active||{})[a.name]:(c.active||{})[a.name];
   const on=a.name==="Wild Shape"&&rawOn?(beastFormRef(rawOn)||rawOn):rawOn;
   const ch = actChoices(c, S), k = esc(a.name);
-  if((a.name==="Rune Carver inscriptions"||a.name==="Great Stature")&&!ch.length)return "";
+  if((a.name==="Rune Carver inscriptions"||a.name==="Great Stature"||a.name==="Use borrowed Spell-Storing Item")&&!ch.length)return "";
   const sel = cur => ch.length ? `<select class="act-sel" data-actsel="${k}" aria-label="${k} option"${S.kind === "persist" ? ` data-actpersist="${k}"` : ""}>${S.kind === "persist" ? `<option value="">Choose…</option>` : ""}${ch.map(([id, l]) => `<option value="${esc(id)}" ${cur === id ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>` : "";
   if (S.kind === "persist") return `<span class="act">${sel(on || "")}</span>`;
   if (S.kind === "toggle") return on ? `<span class="act">${ch.length ? `<span class="tag">${esc((ch.find(x => x[0] === on) || [, ""])[1])}</span>` : ""}<button type="button" class="btn sm primary" data-act="${k}">■ End</button></span>`

@@ -224,10 +224,28 @@ function mcDialog(c) {
     <p class="hint" id="mcMiss" aria-live="polite"></p>
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" type="button" data-actclose style="flex:0 0 auto">Cancel</button><button class="btn primary" type="button" data-mcgo style="flex:0 0 auto" disabled>⬆ Level up</button></div>`);
 }
+// Carry the campaign-allowed printing of a new secondary subclass into the sheet rebuild.
+function mcSubclassChoicesFor(ed, cls) {
+  return campaignSubclassChoices(ed, cls).flatMap(([name, , , source]) => {
+    const exact = source && namedSubclassPrints(ed, cls, name).find(entry => entry.src === source);
+    // Older compatibility options can lack a pinnable ID. Keep only a matching default.
+    if (source && !exact && subclassEntry(ed, cls, name)?.src !== source) return [];
+    return [{ name, source: source || "", printing: exact?.id || "" }];
+  });
+}
+function mcSubclassOptionMatches(option, choice) {
+  return choice && option?.value === choice.name &&
+    option.dataset.mcSource === choice.source && option.dataset.mcPrinting === choice.printing;
+}
 function mcRefresh() {
   const c = ACTX.c, M = ACTX.mc, ed = edOf(c), k = M.pick; if (!k) return;
   const cur = ((c.multi || []).find(x => x.cls === k) || { lv: 0, subclass: null }), to = cur.lv + 1, sl = subclassLevel(ed, k), needSub = to >= sl && !cur.subclass;
-  $("#mcSub").innerHTML = needSub ? `<div class="field" style="margin:10px 0 0"><label for="mcSubSel">${esc(k)} subclass (chosen at ${esc(k)} level ${sl})</label><select id="mcSubSel"><option value="">Choose…</option>${campaignSubclassChoices(ed, k).map(([n]) => `<option ${M.sub === n ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></div>` : "";
+  const choices = needSub ? mcSubclassChoicesFor(ed, k) : [];
+  const before = $("#mcSubSel")?.selectedOptions[0], selected = choices.find(choice => choice.name === M.sub);
+  if (M.sub && (!selected || (before?.value === M.sub && !mcSubclassOptionMatches(before, selected)))) M.sub = "";
+  const options = choices.map(({ name, source, printing }) =>
+    `<option value="${esc(name)}" data-mc-source="${esc(source)}" data-mc-printing="${esc(printing)}"${M.sub === name ? " selected" : ""}>${esc(name + (source ? " · " + dmBook(source).name : ""))}</option>`).join("");
+  $("#mcSub").innerHTML = needSub ? `<div class="field" style="margin:10px 0 0"><label for="mcSubSel">${esc(k)} subclass (chosen at ${esc(k)} level ${sl})</label><select id="mcSubSel"><option value="">Choose…</option>${options}</select></div>` : "";
   if(M.planClass!==k){M.planClass=k;M.planSwap=advBlankPlan();}
   const pre = [k, c.cls, ...(c.multi || []).filter(x => +x.lv > 0).map(x => x.cls)].every(x => mcMeets(c, x)), over = $("#mcOverride").checked;
   const miss = [!pre && !over ? "meet the prerequisites (or tick the DM option)" : "", needSub && !M.sub ? "choose a subclass" : "", advPlanProblem(c,k,to,M.planSwap)].filter(Boolean);
@@ -237,9 +255,22 @@ function mcRefresh() {
 }
 function mcGo() {
   const c = ACTX.c, M = ACTX.mc, k = M.pick; if (!k) return;
-  if($("#actModal [data-mcgo]")?.disabled || !advPlanApply(c,k,+clsLv(c,k)+1,M.planSwap)){mcRefresh();return;}
-  const multi = (c.multi || []).map(x => ({ ...x })), ex = multi.find(x => x.cls === k);
-  if (ex) { ex.lv += 1; if (M.sub) ex.subclass = M.sub; } else multi.push({ cls: k, lv: 1, subclass: M.sub || null });
+  const ed = edOf(c), multi = (c.multi || []).map(x => ({ ...x })), ex = multi.find(x => x.cls === k);
+  if (!ex && !campaignClassChoices(ed).includes(k)) {
+    mcDialog(c); toast("The campaign sources changed. Choose an available class."); return;
+  }
+  const next = (ex?.lv || 0) + 1, needSub = next >= subclassLevel(ed, k) && !ex?.subclass;
+  const chosen = needSub ? mcSubclassChoicesFor(ed, k).find(choice => choice.name === M.sub) : null;
+  if (needSub && !mcSubclassOptionMatches($("#mcSubSel")?.selectedOptions[0], chosen)) {
+    M.sub = ""; mcRefresh(); return;
+  }
+  if ($("#actModal [data-mcgo]")?.disabled || !advPlanApply(c,k,+clsLv(c,k)+1,M.planSwap)){mcRefresh();return;}
+  if (ex) { ex.lv = next; if (chosen) ex.subclass = chosen.name; } else multi.push({ cls: k, lv: 1, subclass: chosen?.name || null });
+  if (chosen) {
+    const prints = { ...c.subclassPrints };
+    if (chosen.printing) prints[k] = chosen.printing; else delete prints[k];
+    c.subclassPrints = prints;
+  }
   const cur = +c.hpCur, before = +c.hp; c.multi = multi;
   pcLevelTo(c, c.level); c.hpCur = isNaN(cur) ? c.hp : Math.min(c.hp, cur + (c.hp - before));
   actClose(); pcRefresh(c); toast(`${c.name} is now ${classLine(c)} (level ${totalLv(c)})`);

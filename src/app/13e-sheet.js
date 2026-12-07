@@ -156,24 +156,33 @@ function commitSheetHP(c, previous, current) {
 }
 
 const armorCastingWarningHTML = c => `<div id="rcArmorCastingWarning" class="enc" style="margin-top:10px" ${c.armorUntrained ? "" : "hidden"}>${esc(ARMOR_CASTING_WARNING)}</div>`;
+// Rules govern new printing choices, not the identity of a previously saved character.
+const sheetPrintingAllowed = (rules, entry) =>
+  sourceAllowed(rules, entry?.book ? entry.src : null, !!entry && !entry.book);
 function subclassPrintingHTML(c){
-  const ed=edOf(c),owners=[{cls:c.cls,subclass:c.subclass},...(c.multi||[])];
+  const ed=edOf(c),owners=[{cls:c.cls,subclass:c.subclass},...(c.multi||[])],rules=currentSourceRules();
   return owners.map(({cls,subclass})=>{
     const prints=namedSubclassPrints(ed,cls,subclass);
     if(prints.length<2||!characterSubclassLevel(c,cls,subclass))return "";
-    const explicit=characterSubclassPrinting(c,cls),current=subclassEntry(ed,cls,subclass,false,explicit);
-    const defaultName=dmBook(subclassEntry(ed,cls,subclass,false)?.src)?.name||"Forge default";
-    const options=prints.map(row=>{
+    const explicit=characterSubclassPrinting(c,cls),selectedPrint=prints.find(row=>row.id===explicit);
+    const defaultPrint=subclassEntry(ed,cls,subclass,false),defaultAllowed=sheetPrintingAllowed(rules,defaultPrint);
+    const defaultName=dmBook(defaultPrint?.src)?.name||"Forge default";
+    const options=prints.flatMap(row=>{
+      const allowed=sheetPrintingAllowed(rules,row);
+      if(!allowed&&row!==selectedPrint)return [];
       const book=dmBook(row.src)?.name||row.src;
       const page=row.page?` · p. ${row.page}`:"";
-      return `<option value="${esc(row.id)}" ${current?.id===row.id&&explicit===row.id?"selected":""}>${esc(book+page)}</option>`;
+      return [`<option value="${esc(row.id)}"${row===selectedPrint?" selected":""}${allowed?"":" disabled"}>${esc(book+page+(allowed?"":" · Saved, outside campaign sources"))}</option>`];
     }).join("");
-    return `<label>${esc(subclass)} source<select data-subclass-print="${esc(cls)}"><option value="">Default · ${esc(defaultName)}</option>${options}</select></label>`;
+    const defaultLabel="Default · "+defaultName+(!defaultAllowed&&!selectedPrint?" · Saved, outside campaign sources":"");
+    return `<label>${esc(subclass)} source<select data-subclass-print="${esc(cls)}"><option value=""${selectedPrint?"":" selected"}${defaultAllowed?"":" disabled"}>${esc(defaultLabel)}</option>${options}</select></label>`;
   }).join("");
 }
 function setSubclassPrinting(c,cls,printing){
   const row=[{cls:c.cls,subclass:c.subclass},...(c.multi||[])].find(x=>x.cls===cls);
-  if(!row?.subclass||printing&&!namedSubclassPrints(edOf(c),cls,row.subclass).some(x=>x.id===printing))return false;
+  if(!row?.subclass||!characterSubclassLevel(c,cls,row.subclass))return false;
+  const ed=edOf(c),next=printing?namedSubclassPrints(ed,cls,row.subclass).find(x=>x.id===printing):subclassEntry(ed,cls,row.subclass,false);
+  if((printing&&!next)||!sheetPrintingAllowed(currentSourceRules(),next))return false;
   const previous=c.subclassPrints&&typeof c.subclassPrints==="object"?Object.entries(c.subclassPrints):[];
   c.subclassPrints=Object.fromEntries(previous.filter(([key])=>key!==cls).concat(printing?[[cls,printing]]:[]));
   if(cls==="Druid")endSymbioticEntity(c);
@@ -488,8 +497,8 @@ spFiltersSync();
       renderRosterMain();return;
     }
     if(t.hasAttribute("data-subclass-print")){
-      if(setSubclassPrinting(c,t.dataset.subclassPrint,t.value)){pcPersist();renderRosterMain();}
-      return;
+      if(setSubclassPrinting(c,t.dataset.subclassPrint,t.value))pcPersist();
+      renderRosterMain();return;
     }
     if(t.dataset.artilleristCannonHp){
       const message=artilleristSetCannonHP(c,t.dataset.artilleristCannonHp,t.valueAsNumber);

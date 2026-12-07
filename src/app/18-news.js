@@ -13,6 +13,11 @@ const NEWS = [
     "In the Compendium, every species, subrace and lineage now opens on an Overview tab that says what the people are like, what the option does for a character, and how they look. That includes the Eberron dragonmarks, the gith, shifters, the Tome of Foes tieflings and the monsters the Dungeon Master’s Guide lets you play.",
     "The Rules or Progression tab now shows the book and page each one comes from. All 160 species book references now show each trait's full rules from the book, instead of a list of trait names or a short summary.",
     "Nothing changes on your characters: this is reading material, and the character builder offers the same choices as before."] },
+  { id:"2026-12-07-local-stored-spell-handoff", date:"2026-12-07", title:"Lend a stored spell in your offline roster", go:"roster", items:[
+    "From the Artificer’s Abilities, assign Spell-Storing Item use to another saved Standard character in this browser. The holder logs uses on their sheet. The item and its one charge pool stay on the Artificer’s sheet.",
+    "This does not move inventory, and it is not available across signed-in campaign accounts."] },
+  { id:"2026-12-07-subclass-source-switch", date:"2026-12-07", title:"Subclass source switches follow campaign settings", go:"roster", items:[
+    "When you pick a subclass during multiclass advancement or switch between versions on the sheet, the Forge keeps the exact book the DM has enabled. If an existing character uses a version from a book that is later turned off, the saved version stays on the sheet."] },
   { id:"2026-12-07-magic-item-charges", date:"2026-12-07", title:"More magic items track their own charges and defenses", go:"roster", items:[
     "Wands, staffs, rings and other charged items such as the Wand of Wonder, Cube of Force, Ring of Shooting Stars, Gem of Brightness and Luck Blade now keep count of their charges on your sheet and recharge as their rules say.",
     "Items that give resistance, immunity, vulnerability or a bonus to saving throws, such as Boots of the Winterlands, or the 2024 Armor of Invulnerability, now count on your sheet while you wear them (and are attuned, if they need it). Taking them off removes the effect.",

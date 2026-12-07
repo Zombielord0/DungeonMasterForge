@@ -21,6 +21,8 @@ function pcFileHomebrew(c) {
 /* 15.1–15.5: the file */
 function pcFileMake(c) {
   const character = JSON.parse(JSON.stringify(c)); delete character.importReview;
+  // A single-sheet file cannot carry a loan tied to a different saved roster.
+  if (character.artificerStored?.handoff) { delete character.artificerStored; if (character.used) delete character.used.artificerStored; }
   const G = CharacterProgression.isGestalt(c);
   const out = { app: PC_FILE_APP, v: PC_FILE_V, made: new Date().toISOString(), ruleset: G ? "gestalt" : "standard", character, homebrew: pcFileHomebrew(c) };
   if (G && !GP.gestaltRecordError(c)) {
@@ -41,6 +43,8 @@ function pcFileSave(c) { saveFile(pcFileName(c), new Blob([JSON.stringify(pcFile
 function pcFileRead(j) {
   if (j.v !== PC_FILE_V || !j.character || typeof j.character !== "object" || Array.isArray(j.character)) return { error: "This Forge character file is from a newer Forge, or it's damaged." };
   const c = JSON.parse(JSON.stringify(j.character)), report = { matched: [], made: [], differ: [], dropped: [] };
+  // A single-sheet file cannot carry a loan tied to a different saved roster.
+  if (c.artificerStored?.handoff) { delete c.artificerStored; if (c.used) delete c.used.artificerStored; }
   const hb = (Array.isArray(j.homebrew) ? j.homebrew : []).filter(x => x && typeof x === "object" && !Array.isArray(x) && PC_FILE_KINDS.includes(x.kind) && typeof x.name === "string" && x.name.trim()).slice(0, 100);
   /* never the file's own ids or status flags: a new id each, so an entry can't replace one the campaign already has
      (security review); hbPut and the DM's approval check the rest as for any homebrew */
