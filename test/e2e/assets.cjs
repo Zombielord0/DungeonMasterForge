@@ -355,7 +355,8 @@ const server = http.createServer((req, res) => {
   /* since 2026-12-07 a subclass reference opens on its Overview (the book's opening); its summary is on the Rules tab */
   check("a book subclass opens on its Overview", /Level 3: Way of Shadow/.test(await featRef.innerText()));
   await featRef.getByRole("tab", { name: "Rules", exact: true }).click();
-  check("a book subclass shows its summary", /teleport between shadows/.test(await featRef.innerText()));
+  /* since 2026-12-07 (step 3) the Rules tab has the book's full text in place of the summary */
+  check("a book subclass shows the book's full text", /Shadow Step \(6th level\) · You gain the ability to step from one shadow into another/.test(await featRef.innerText()));
   await featRef.getByRole("button", { name: "Close" }).click();
   await query.fill("silvered weapon");
   await results.getByRole("button", { name: /Silvered Weapon.*Book reference/ }).first().click();
