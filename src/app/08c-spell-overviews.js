@@ -670,6 +670,128 @@ const C5_SPELL_OVERVIEWS = {
     detail: "Branches whip, roots and vines grab at feet, undergrowth tangles, and loose stones fly through the air.",
     source: "https://www.dndbeyond.com/sources/dnd/xgte", sourceLabel: "Xanathar's Guide to Everything, p. 171"
   },
+  "2014|tce|Blade of Disaster": {
+    intro: "Blade of Disaster tears a floating, sword-shaped rift in reality that the caster sends slicing through enemies.",
+    detailTitle: "Appearance",
+    detail: "A blade-shaped tear between planes, about 3 feet long, hangs in the air and darts from target to target, passing through any barrier.",
+    source: "https://www.dndbeyond.com/sources/dnd/tcoe", sourceLabel: "Tasha's Cauldron of Everything, p. 106"
+  },
+  "2014|tce|Booming Blade": {
+    intro: "Booming Blade charges a weapon strike with thunder that bursts if the struck creature moves away.",
+    detailTitle: "Appearance",
+    detail: "The target is wrapped in crackling, rumbling energy after the hit, which booms if it walks off.",
+    source: "https://www.dndbeyond.com/sources/dnd/tcoe", sourceLabel: "Tasha's Cauldron of Everything, p. 106"
+  },
+  "2014|tce|Dream of the Blue Veil": {
+    intro: "Dream of the Blue Veil carries the caster and their companions to another world of the Material Plane through a shared dream.",
+    detailTitle: "Appearance",
+    detail: "The travellers sleep for hours, dreaming of the other world, until each of them pulls aside a mysterious blue curtain and wakes up there.",
+    source: "https://www.dndbeyond.com/sources/dnd/tcoe", sourceLabel: "Tasha's Cauldron of Everything, p. 106"
+  },
+  "2014|tce|Green-Flame Blade": {
+    intro: "Green-Flame Blade wreathes a weapon strike in green fire that leaps on to a second, nearby foe.",
+    detailTitle: "Appearance",
+    detail: "Emerald flames burst from the struck creature and jump to someone standing next to it.",
+    source: "https://www.dndbeyond.com/sources/dnd/tcoe", sourceLabel: "Tasha's Cauldron of Everything, p. 107"
+  },
+  "2014|tce|Intellect Fortress": {
+    intro: "Intellect Fortress shields a mind, making it harder to hurt with psychic attacks or to sway with magic.",
+    detailTitle: "In play",
+    detail: "The protected creature shrugs off mental assaults much more easily for up to an hour.",
+    source: "https://www.dndbeyond.com/sources/dnd/tcoe", sourceLabel: "Tasha's Cauldron of Everything, p. 107"
+  },
+  "2014|tce|Lightning Lure": {
+    intro: "Lightning Lure snaps a whip of lightning around a creature and yanks it close, shocking it if it ends up next to the caster.",
+    detailTitle: "Appearance",
+    detail: "A crackling lash of lightning leaps from the caster and drags the target in.",
+    source: "https://www.dndbeyond.com/sources/dnd/tcoe", sourceLabel: "Tasha's Cauldron of Everything, p. 107"
+  },
+  "2014|tce|Spirit Shroud": {
+    intro: "Spirit Shroud surrounds the caster with spirits of the dead that add their chill, decay or holy light to the caster's attacks and slow nearby foes.",
+    detailTitle: "Appearance",
+    detail: "Ghostly spirits flit around the caster for as long as it lasts.",
+    context: "Creatures hurt by the spirits can't be healed for a short time.",
+    source: "https://www.dndbeyond.com/sources/dnd/tcoe", sourceLabel: "Tasha's Cauldron of Everything, p. 108"
+  },
+  "2014|tce|Sword Burst": {
+    intro: "Sword Burst spins a ring of ghostly blades around the caster, cutting everyone standing close.",
+    detailTitle: "Appearance",
+    detail: "Spectral swords flash into being, whirl once around the caster, and vanish.",
+    source: "https://www.dndbeyond.com/sources/dnd/tcoe", sourceLabel: "Tasha's Cauldron of Everything, p. 115"
+  },
+  "2014|tce|Tasha's Caustic Brew": {
+    intro: "Tasha's Caustic Brew sprays a line of clinging acid that keeps burning those it coats until it is washed or scraped off.",
+    detailTitle: "Appearance",
+    detail: "A stream of foul-smelling acid gushes from the caster across everyone in its path.",
+    source: "https://www.dndbeyond.com/sources/dnd/tcoe", sourceLabel: "Tasha's Cauldron of Everything, p. 115"
+  },
+  "2014|tce|Tasha's Mind Whip": {
+    intro: "Tasha's Mind Whip lashes a creature's mind, hurting it and leaving it too dazed to do more than one thing on its next turn.",
+    detailTitle: "In play",
+    detail: "A struck creature can't react and has to pick between moving and acting.",
+    source: "https://www.dndbeyond.com/sources/dnd/tcoe", sourceLabel: "Tasha's Cauldron of Everything, p. 115"
+  },
+  "2014|tce|Tasha's Otherworldly Guise": {
+    intro: "Tasha's Otherworldly Guise reshapes the caster with the power of the heavens or the lower planes, giving them wings and making them a formidable fighter.",
+    detailTitle: "Appearance",
+    detail: "Spectral wings unfurl from the caster's back as they take on an otherworldly look.",
+    context: "The caster chooses the Upper or Lower Planes, which decides what harm they become immune to.",
+    source: "https://www.dndbeyond.com/sources/dnd/tcoe", sourceLabel: "Tasha's Cauldron of Everything, p. 116"
+  },
+  "2014|tce|Summon Aberration": {
+    intro: "Summon Aberration calls up an alien spirit, in the shape of a beholder-like creature, a slaad or a star spawn, to fight for the caster.",
+    detailTitle: "Appearance",
+    detail: "The spirit looks like the kind of aberration the caster chose: a floating many-eyed creature, a toad-like slaad, or a star spawn that murmurs mind-rending whispers.",
+    source: "https://www.dndbeyond.com/sources/dnd/tcoe", sourceLabel: "Tasha's Cauldron of Everything, p. 109"
+  },
+  "2014|tce|Summon Beast": {
+    intro: "Summon Beast calls up a nature spirit in the shape of an animal of the air, land or water to fight beside the caster.",
+    detailTitle: "Appearance",
+    detail: "The spirit looks like an animal of the caster's choice from the chosen environment.",
+    source: "https://www.dndbeyond.com/sources/dnd/tcoe", sourceLabel: "Tasha's Cauldron of Everything, p. 109"
+  },
+  "2014|tce|Summon Celestial": {
+    intro: "Summon Celestial calls down an angelic spirit that fights for the caster with a radiant bow or mace and can heal with a touch.",
+    detailTitle: "Appearance",
+    detail: "A large winged angel appears, armed either as an archer or as a mace-wielding protector.",
+    source: "https://www.dndbeyond.com/sources/dnd/tcoe", sourceLabel: "Tasha's Cauldron of Everything, p. 110"
+  },
+  "2014|tce|Summon Construct": {
+    intro: "Summon Construct calls up a sturdy construct of clay, metal or stone to fight for the caster.",
+    detailTitle: "Appearance",
+    detail: "The spirit looks like a golem or a modron made of the chosen material; a metal one is hot to the touch.",
+    source: "https://www.dndbeyond.com/sources/dnd/tcoe", sourceLabel: "Tasha's Cauldron of Everything, p. 111"
+  },
+  "2014|tce|Summon Elemental": {
+    intro: "Summon Elemental calls up a spirit of air, earth, fire or water to fight for the caster.",
+    detailTitle: "Appearance",
+    detail: "A two-legged figure made of, or wrapped in, the chosen element appears.",
+    source: "https://www.dndbeyond.com/sources/dnd/tcoe", sourceLabel: "Tasha's Cauldron of Everything, p. 111"
+  },
+  "2014|tce|Summon Fey": {
+    intro: "Summon Fey calls up a small, quick fey spirit that darts about the battle, blinking from place to place to strike.",
+    detailTitle: "Appearance",
+    detail: "A fey creature of the caster's choice appears, plainly angry, merry or mischievous according to the mood chosen.",
+    source: "https://www.dndbeyond.com/sources/dnd/tcoe", sourceLabel: "Tasha's Cauldron of Everything, p. 112"
+  },
+  "2014|tce|Summon Fiend": {
+    intro: "Summon Fiend calls up a demon, devil or yugoloth spirit from the Lower Planes to fight for the caster.",
+    detailTitle: "Appearance",
+    detail: "A large fiend of the chosen kind appears; a demon bursts into flame when it is destroyed.",
+    source: "https://www.dndbeyond.com/sources/dnd/tcoe", sourceLabel: "Tasha's Cauldron of Everything, p. 112"
+  },
+  "2014|tce|Summon Shadowspawn": {
+    intro: "Summon Shadowspawn calls up a twisted shadow creature born of fury, despair or fear to fight for the caster.",
+    detailTitle: "Appearance",
+    detail: "A misshapen, two-legged shadow appears, its look shaped by the emotion the caster chose.",
+    source: "https://www.dndbeyond.com/sources/dnd/tcoe", sourceLabel: "Tasha's Cauldron of Everything, p. 113"
+  },
+  "2014|tce|Summon Undead": {
+    intro: "Summon Undead raises a ghost, a decaying body or a skeleton spirit to fight for the caster.",
+    detailTitle: "Appearance",
+    detail: "The spirit takes the form the caster chose: a drifting ghost, a putrid body that sickens those nearby, or a skeleton that hurls bolts of grave energy.",
+    source: "https://www.dndbeyond.com/sources/dnd/tcoe", sourceLabel: "Tasha's Cauldron of Everything, p. 114"
+  },
 };
 function c5SpellBookOverview(ed, s) {
   return s && s.recoveryId && /^c5:spell:/.test(s.recoveryId) ? C5_SPELL_OVERVIEWS[ed + "|" + s.src + "|" + s.n] || null : null;

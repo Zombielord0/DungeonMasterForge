@@ -107,16 +107,17 @@ const X = { sp: data("extra-spells"), mon: data("extra-monsters"), it: data("ext
     const pool=pcSpellPool(char,"2014");
     const result={
       wanted:names.length, listed:new Set(selected.map(s=>s.n)).size,
-      allReferences:selected.every(s=>spellRulesIncomplete(s)&&s.ed==="2014"),
-      leaked:pool.some(s=>s.src==="tce"&&names.includes(s.n)),
+      /* C5 (2026-12-07): the Tasha's printings have full rules now, so a 2014 Artificer can prepare each one */
+      allComplete:selected.every(s=>!spellRulesIncomplete(s)&&s.ed==="2014"&&/^c5:spell:2014:tce:/.test(s.recoveryId||"")),
+      playable:names.every(n=>pool.some(s=>s.src==="tce"&&s.n===n)),
       olderPrinting:spFiltered().some(s=>s.src==="scag"&&names.includes(s.n)),
       materials:spDetail(selected.find(s=>s.n==="Booming Blade"),{edition:"2014"}).includes("1 sp"),
       appearsRevised:SP.data["2024"].some(s=>s.src==="tce"&&names.includes(s.n)),
     };
     SP.ed=origEdition; $("#spClass").value=origClass; return result;
   });
-  check("spells: exact Tasha Artificer references are searchable, edition-isolated and still not playable",
-    artSpellRefs.listed===artSpellRefs.wanted&&artSpellRefs.allReferences&&!artSpellRefs.leaked&&!artSpellRefs.olderPrinting&&artSpellRefs.materials&&!artSpellRefs.appearsRevised,
+  check("spells: the exact Tasha Artificer spells are searchable, edition-isolated, have full rules and a 2014 Artificer can prepare them",
+    artSpellRefs.listed===artSpellRefs.wanted&&artSpellRefs.allComplete&&artSpellRefs.playable&&!artSpellRefs.olderPrinting&&artSpellRefs.materials&&!artSpellRefs.appearsRevised,
     JSON.stringify(artSpellRefs));
 
   const classRefBoundary = await p.evaluate(() => {
