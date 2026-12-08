@@ -58,7 +58,7 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   await pick('[data-gbstyle="0"]', "Defense");
   const second = await p.evaluate(() => [...document.querySelectorAll('#rosterMain [data-gbstyle="1"] option')].map(o => o.value));
   check("the same style can't be taken twice", !second.includes("Defense") && second.includes("Dueling"), JSON.stringify(second));
-  // AC: chain mail 16 + shield 2 + Defense 1 = 19
+  // AC: chain mail 16 + Defense 1 = 17 (the 2024 Fighter kit has no shield)
   /* C7: the 2024 Fighter kit (SRD 5.2.1 option A) is Chain Mail, Greatsword, Flail, Javelins: no shield */ check("Defense adds +1 AC in armor: 17", await p.evaluate(() => gestaltStats(currentPC).ac.value === 17));
   check("a hand-edited repeat is ignored", await p.evaluate(() => { currentPC.fightStyles = ["Defense", "Defense"]; return gbStyles(currentPC).join() === "Defense,"; }));
   await open(fp(7));
@@ -133,7 +133,7 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   const deadlock2 = await p.evaluate(() => { CB.skills.delete("Investigation"); gbExpPrune(); renderCB(); return { need: gbExpNeed().Wizard, issues: gbTrainingIssues().filter(x => /Wizard/.test(x)) }; });
   check("…and with no Scholar skill left, the Wizard isn't asked for one", deadlock2.need === 0 && !deadlock2.issues.length, JSON.stringify(deadlock2));
   // 4. Defense: the default base AC is never lower than the best choice (armor + Defense can at most tie)
-  // Barbarian/Fighter with Defense: chain mail 16 + shield 2 + Defense 1 = 19; Unarmored Defense 10 + DEX 3 + CON 3 + shield 2 = 18.
+  // Barbarian/Fighter with Defense: chain mail 16 + Defense 1 = 17; Unarmored Defense 10 + DEX 3 + CON 3 = 16.
   await open({ ...rec({ id: "bf", A: "Barbarian", B: "Fighter", level: 1, base: { str: 13, dex: 15, con: 15, int: 8, wis: 10, cha: 8 }, bonus: { dex: 1, con: 2 },
     saves: ["con", "str"], skills: ["Athletics", "Survival", "Perception"] }), fightStyles: ["Defense"], gestaltOptions: { allowMulticlassing: false, abilityScoreMethod: "point-buy-32", startingEquipmentTrack: "B" } });
   const def = await p.evaluate(() => { const S = gestaltStats(currentPC); return { ac: S.ac.value, key: S.ac.key, best: Math.max(...S.ac.options.filter(o => o.usable).map(o => o.total + (o.key === "armor" ? 1 : 0))) }; });
