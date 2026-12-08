@@ -1214,7 +1214,8 @@ function newEncounter(chId, name, level, groups, extra = {}, c) {
   return Object.assign({ id: uid("e"), chId, name, status: "Planned", level, enemies: makeEnemies(groups, c), round: 0, turn: null, pcInit: {}, notes: "" }, extra);
 }
 function partySize(c) { return (c.gen && c.gen.settings && c.gen.settings.party) || (c.party || []).length || 4; }
-function encMath(c, e) {
+/* opts.classic: the 2014 multiplied total even in a 2024 campaign (the Gestalt rating needs it; C6 review fix) */
+function encMath(c, e, opts = {}) {
   const enemies=e.enemies.filter(m=>!encounterAlly(m));
   const xp = m => {
     if (Number.isFinite(m.xp)) return monsterXP(m);
@@ -1228,7 +1229,7 @@ function encMath(c, e) {
   };
   const values=enemies.map(xp),raw=values.reduce((sum,v)=>sum+v,0), n=values.filter(v=>v>0).length;
   const lv = clamp(+e.level || c.currentLevel || 1, 1, 20), p = partySize(c);
-  if (normalizeSourceRules(c.sourceRules)?.edition === "2024") return { raw, adj: raw, rating: n ? rateXP2024(raw, lv, p) : "—", lv, p, revised: true };
+  if (!opts.classic && normalizeSourceRules(c.sourceRules)?.edition === "2024") return { raw, adj: raw, rating: n ? rateXP2024(raw, lv, p) : "—", lv, p, revised: true };
   const adj = Math.round(raw * mult(n, p));
   return { raw, adj, rating: n ? rateXP(adj, lv, p) : "—", lv, p };
 }

@@ -15,7 +15,9 @@ function gbHasLegend(stat) {
   const n = String(stat || "").toLowerCase(), D = dmData("monsterData");
   return ["2024", "2014"].some(ed => (D[ed] || []).some(m => m.n.toLowerCase() === n && m.legend && m.legend !== "[]" && (m.legend.length || 0) > 0));
 }
+/* Gestalt ratings use the 2014 multiplied total, also in 2024 campaigns (C6 review fix) */
 function gbEncMath(c, e, M = encMath(c, e)) {
+  if (M?.revised) M = encMath(c, e, { classic: true });
   const members = gbEncMembers(c, e); if (!members) return null;
   const thr = GP.encounterThresholds(members, THR, c.gestaltEncounter), rating = M.raw ? GP.encounterRating(M.adj, thr) : "—";
   const enemies = e.enemies.filter(m => !m.fungal), kinds = new Map();
@@ -28,6 +30,7 @@ function gbEncMath(c, e, M = encMath(c, e)) {
 }
 /* the short line on the encounter card (11.7) */
 function gbEncMetaHTML(c, e, M) {
+  if (M?.revised) M = encMath(c, e, { classic: true });
   const G = gbEncMath(c, e, M); if (!G) return "";
   const fix = G.sug ? [G.sug.extra && G.main ? `+${G.sug.extra} ${G.main.stat}` : "", `+${G.sug.hpPct}% monster HP`].filter(Boolean).join(" or ") : "";
   return `<div class="enc-meta enc-gb" data-gbenc><span class="r ${esc(G.rating)}">${esc(G.rating)}</span> <span>for this Gestalt party (${G.gestalt} Gestalt of ${G.members.length}) · Standard rating ${esc(M.rating)}</span>
@@ -35,6 +38,7 @@ function gbEncMetaHTML(c, e, M) {
 }
 /* the "Gestalt party" part of How to run this encounter (11.8–11.12) */
 function gbEncGuide(c, e, M) {
+  if (M?.revised) M = encMath(c, e, { classic: true });
   const G = gbEncMath(c, e, M); if (!G) return null;
   const out = [`Rated ${G.rating} for this party, ${M.rating} by the Standard rules. Each character counts at their own level; Gestalt characters count as ${gbEncWeightsText(GP.normalizeEncounterWeights(c.gestaltEncounter))} of a normal character, by their level (change these on the Sources tab).`];
   if (G.sug) {

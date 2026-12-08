@@ -115,6 +115,7 @@ const server = http.createServer((req, res) => {
     // QA-2, QA-3: companions for a multiclass Druid or Ranger, and Circle of the Moon limits
     const comp = await p.evaluate(() => {
       const fd = pcEnsure(generateCharacter({ seed: "QAC1", name: "Mix", cls: "Fighter", level: 5, ed: "2014", multi: [{ cls: "Druid", lv: 4 }, { cls: "Ranger", lv: 3 }] }));
+      fd.multi.find(r => r.cls === "Ranger").subclass = "Beast Master"; /* only a 2014 Beast Master gets the beast list (C6 QA-8) */
       const moon = pcEnsure(generateCharacter({ seed: "QAC2", name: "Moon", cls: "Druid", level: 2, ed: "2014", subclass: "Circle of the Moon" }));
       const r = compRule(moon, "wild", "2014");
       return { kinds: compKinds(fd), moonText: r.text, moonCR1: r.test({ type: "beast", cr: 1, speed: "40 ft." }), moonLimit: wildShapeLimit(moon).cr };

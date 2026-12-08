@@ -120,6 +120,11 @@ const { chromium } = require("playwright");
       out.chain = compRule(chain14, "familiar", "2014").test(mon("2014", "Imp")) && !compRule(plain14, "familiar", "2014").test(mon("2014", "Imp"))
         && compRule(chain24, "familiar", "2024").test(mon("2024", "Sphinx of Wonder")) && compRule(chain24, "familiar", "2024").test(mon("2024", "Quasit"));
       why.chain = JSON.stringify([warlockPact(chain14, "chain"), warlockPact(chain24, "chain")]);
+      // review fix: Gestalt ratings keep the 2014 multiplied total in 2024 campaigns
+      const e24 = enc(c24, "Goblin Warrior", 4), e14 = enc(c14, "Goblin", 4);
+      out.gestalt2024 = encMath(c24, e24, { classic: true }).adj === 400 && encMath(c24, e24, { classic: true }).rating === encMath(c14, e14).rating
+        && !encMath(c24, e24, { classic: true }).revised;
+      why.gestalt2024 = JSON.stringify(encMath(c24, e24, { classic: true }));
       return { out, why };
     });
     for (const [key, value] of Object.entries(r.out)) assert.ok(value === true, "C6 fix " + key + ": " + (r.why[key] || ""));

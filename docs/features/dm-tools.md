@@ -39,7 +39,7 @@ Moved here from `CLAUDE.md` on 2026-11-17, unchanged except that `public/index.h
 - `monByName(pool, name)` finds a stat block by exact name, or by a unique case-insensitive name among SRD rows, so the generator's "Mummy lord" opens the Mummy Lord.
 - Fight-window damage: `fightDefenseParse` reads a defense line clause by clause. Plain damage types apply; a type named in a qualified clause ("…from nonmagical attacks") is left to the DM; a clause with no damage type leaves everything to the DM. Summoned allies' lists work too.
 - **2024 monster data:** defenses, condition immunities and "Medium or Small" sizes were checked against SRD 5.2.1. The corrections are in `tools/srd-2024-monster-fixes.json`, which `tools/convert-srd-monsters.py` applies, so a re-run keeps them.
-- **Not changed:** Gestalt encounter ratings and the Adventure generator's planning still use the 2014 maths; random encounters are still one kind of monster.
+- **Not changed:** Gestalt encounter ratings (`gbEncMath`, through `encMath(c, e, { classic: true })`) and the Adventure generator's planning still use the 2014 maths, in 2024 campaigns too; random encounters are still one kind of monster.
 - **Companions:** `compKinds` gives the beast list only to a 2014 Beast Master. 2024 Find Steed is a summon card (`SUMMON_SPIRITS["Find Steed"]`, `singleAttack`), tracked with "Track summoned ally". Pact of the Chain adds `CHAIN_FAMILIARS`. The companion picker opens on the character's edition.
 - **Tests:** `npm run test:c6-monsters`.
 
