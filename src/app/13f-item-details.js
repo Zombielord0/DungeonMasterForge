@@ -168,7 +168,7 @@ function inventoryActiveRuleText(i, ref, ed) {
   // otherwise a benefit belonging to one variant would apply to every item copy.
   const variants = [...text.matchAll(/(^|\n)\s*([A-Z][^.\n]{1,45})\s+\((?:Common|Uncommon|Rare|Very Rare|Legendary|Artifact)\)\./g)];
   if (variants.length > 1) {
-    const selected = variants.find(m => String(i.n || "").toLowerCase().includes(m[2].trim().toLowerCase()));
+    const label = (String(i.n || "") + " " + String(i.variant || "")).toLowerCase(), selected = variants.find(m => label.includes(m[2].trim().toLowerCase()));
     if (!selected) return "";
     const next = variants.find(m => m.index > selected.index);
     text = text.slice(selected.index, next?.index ?? text.length);
@@ -237,7 +237,7 @@ function inventoryEnhancement(i, ref, target) {
   if(ref?.manualEffects)return 0;
   const rules = String(ref?.d || "");
   const match = target === "weapon"
-    ? rules.match(/\+([1-3]) bonus to (?:weapon )?attack (?:rolls )?and damage rolls/i)
+    ? rules.match(/\+([1-3]) bonus to (?:its |weapon )?attack (?:rolls )?and damage rolls/i)
     : rules.match(/\+([1-3]) bonus to (?:Armor Class|AC)(?=\s*(?:[.,]|while))/i);
   const named = (String(i.n || "") + " " + (i.note || "")).match(/\+([1-3])\b/);
   return Number(match?.[1] || named?.[1] || 0);
@@ -594,8 +594,11 @@ function openInventoryDetails(c, i, trigger) {
   const choices = weaponChoices.length ? weaponChoices : armorChoices;
   const base = weaponChoices.length ? weapon : armor;
   const field = weaponChoices.length ? "baseWeapon" : "baseArmor";
+  const variants = itemVariantChoices(ref), litRule = itemRuleOf(i, ref)?.toggle === "lit";
   const dialog = characterReference(i.n || "Item details", `
     <p class="hint">${esc(status)}${needsAttunement ? " · Requires attunement" : ""}</p>
+    ${variants.length ? `<label class="field">Kind<select data-item-variant><option value="">Choose its kind</option>${variants.map(v => `<option value="${esc(v)}" ${itemVariant(i) === v.toLowerCase() ? "selected" : ""}>${esc(v)}</option>`).join("")}</select></label>` : ""}
+    ${litRule ? `<label class="chk"><input type="checkbox" data-item-lit ${i.lit ? "checked" : ""}> Ablaze: +2d6 fire on a hit (a bonus action to light or put out)</label>` : ""}
     ${choices.length > 1 ? `<label class="field">${weaponChoices.length ? "Base weapon" : "Base armor"}<select data-item-base><option value="">Choose base gear</option>${choices.map(x => `<option value="${esc(x.n)}" ${base?.n === x.n ? "selected" : ""}>${esc(x.n)}</option>`).join("")}</select></label>` : ""}
     <div class="sp-stats">${stats.filter(([, value]) => value !== "" && value != null).map(([label, value]) => `<div><span>${esc(label)}</span>${esc(value)}</div>`).join("")}</div>
     ${itemRuleNotice(ref)?'<p class="hint">'+esc(itemRuleNotice(ref))+'</p>':""}
@@ -696,6 +699,19 @@ function openInventoryDetails(c, i, trigger) {
     if(!await confirmItem("Record consumption?","Confirm this item was expended under its rules. No spell slot, healing, or other effect is applied automatically.","Consume one"))return;
     itemConsume(i,inventoryCatalogItem(i,edOf(c)));refresh();
   });
+  /* the kind of a many-kind item (2024 Belt of Giant Strength, Ioun Stone) and Flame Tongue's flames */
+  const setItem = (key, value, focus) => {
+    const live = rosterCur(), item = live?.inv?.find(x => x.id === i.id);
+    if (live?.id !== c.id || !item) return;
+    if (value === "" || value === false) Reflect.deleteProperty(item, key); else item[key] = value;
+    if (currentPC?.id === live.id && currentPC !== live) currentPC = live;
+    pcRecompute(live); pcPersist(); renderRosterMain();
+    const fresh = rosterCur(), freshItem = fresh?.inv?.find(x => x.id === i.id);
+    const nextTrigger = $$("[data-item-details]", $("#rosterMain")).find(b => b.dataset.itemDetails === i.id);
+    if (fresh?.id === live.id && freshItem) { openInventoryDetails(fresh, freshItem, nextTrigger); $(focus)?.focus(); }
+  };
+  $("[data-item-variant]", dialog)?.addEventListener("change", e => { const v = e.target.value; if (v && !variants.includes(v)) return; setItem("variant", v, "[data-item-variant]"); });
+  $("[data-item-lit]", dialog)?.addEventListener("change", e => setItem("lit", !!e.target.checked, "[data-item-lit]"));
   $("[data-item-base]", dialog)?.addEventListener("change", e => {
     const value=e.target.value,live=rosterCur(),item=live?.inv?.find(x=>x.id===i.id);
     if(live?.id!==c.id||!item)return;

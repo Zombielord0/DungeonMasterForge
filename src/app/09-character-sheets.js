@@ -627,7 +627,7 @@ function sheetDoc(c) {
   <div class="cols">
     <div>
       <div class="abil">
-        <div class="abs">${AB.map(a => `<div class="ab"><div class="lab">${AB_FULL[a]}</div><div class="m">${sgn(c.mods[a])}</div><div class="s">${c.scores[a]}</div></div>`).join("")}</div>
+        <div class="abs">${AB.map(a => `<div class="ab"><div class="lab">${AB_FULL[a]}</div><div class="m">${sgn(c.mods[a])}</div><div class="s">${c.itemScores?.[a] || c.scores[a]}</div></div>`).join("")}</div>
         <div>
           <div class="pill"><span class="num"></span><span class="lab">Inspiration</span></div>
           <div class="pill"><span class="num">${sgn(c.prof)}</span><span class="lab">Proficiency bonus</span></div>
