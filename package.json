@@ -73,6 +73,7 @@
     "test:fight": "node tools/build.mjs --quiet && node test/e2e/fight.cjs",
     "test:maplayout": "node tools/build.mjs --quiet && node test/e2e/map-layout.cjs",
     "test:mbuild": "node tools/build.mjs --quiet && node test/e2e/monster-builder.cjs",
+    "test:c6-monsters": "node tools/build.mjs --quiet && node test/e2e/c6-monsters.cjs",
     "test:sidebar": "node tools/build.mjs --quiet && node test/e2e/sidebar.cjs && node test/e2e/sidebar-portal.cjs",
     "test:hbclass": "node tools/build.mjs --quiet && node test/e2e/homebrew-class.cjs",
     "test:atlas": "node tools/build.mjs --quiet && node test/e2e/atlas.cjs",

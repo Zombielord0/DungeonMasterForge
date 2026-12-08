@@ -2,6 +2,15 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-08-c6-monsters", date:"2026-12-08", title:"Monsters, encounter difficulty and companions", go:"tracker", items:[
+    "2024 monsters now have the damage vulnerabilities, resistances and condition immunities from the free 2024 rules (for example, Skeletons take double from bludgeoning and Mummies from fire), and the fight window counts them.",
+    "Monsters like the Fire Elemental or the Wraith still get their plain resistances and immunities in the fight window, even when another part of their defenses depends on magic weapons.",
+    "Campaigns using the 2024 rules rate encounters with the 2024 XP budget: Low, Moderate or High, without the old multiplier. Random encounters there offer those three choices.",
+    "2014 encounters use the bigger or smaller multiplier for parties under 3 or of 6 and more, as the rules say.",
+    "Generated encounters use the stat block from your campaign's rules (a 2024 Mummy Lord has 187 HP), and every generated monster opens its stat block in the fight window.",
+    "Random encounters now reach the difficulty you ask for.",
+    "Monsters such as the 2024 Mage show “Medium or Small”, and the Monster Manual's size filter finds them under both. Some leftover link codes are gone from stat blocks.",
+    "Companions: only 2014 Beast Master rangers get the beast companion list; 2024 Find Steed shows the Otherworldly Steed's stat block for each slot level and can join a fight with “Track summoned ally”; Pact of the Chain warlocks see their special familiars (like the Imp and the Quasit); and the companion list opens on your character's rules."] },
   { id:"2026-12-08-rules-fixes-3", date:"2026-12-08", title:"Four Elements disciplines, and more species fixes", go:"roster", items:[
     "2014 Way of the Four Elements monks pick their elemental disciplines under Features (one at level 3, more at 6, 11 and 17), each with its ki cost. Use them from Abilities: Water Whip and Fist of Unbroken Air roll their damage, and the spell ones give your save DC.",
     "2014 Elemental Attunement no longer costs ki or turns on the 2024 version's longer reach.",

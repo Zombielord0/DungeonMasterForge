@@ -1149,13 +1149,17 @@ function mbEditFrom(m) {
 // SRD's where it has them; Beast Master isn't in either SRD, so rangers get its 2014 limits.
 const FAMILIARS_2014 = ["Bat", "Cat", "Crab", "Frog", "Hawk", "Lizard", "Octopus", "Owl", "Poisonous Snake", "Quipper", "Rat", "Raven", "Sea Horse", "Spider", "Weasel"];
 const STEEDS_2014 = ["Warhorse", "Pony", "Camel", "Elk", "Mastiff"];
+/* Pact of the Chain's special forms (C6 QA-10, 2026-12-08): 2014 PHB p. 107; 2024 PHB: also Skeleton, Slaad Tadpole,
+   Sphinx of Wonder and Venomous Snake */
+const CHAIN_FAMILIARS = { "2014": ["Imp", "Pseudodragon", "Quasit", "Sprite"], "2024": ["Imp", "Pseudodragon", "Quasit", "Skeleton", "Slaad Tadpole", "Sphinx of Wonder", "Sprite", "Venomous Snake"] };
 const COMP_KIND = { wild: "Wild Shape form", beast: "Beast companion", familiar: "Familiar", steed: "Steed" };
 function compHasSpell(c, name) { return (c.prepared || []).some(p => p.n === name); }
 function compKinds(c) {
   const k = [];
   /* by class level, so a multiclass Druid or Ranger counts too (QA-2, 2026-11-24) */
   if (clsLv(c, "Druid") >= 2) k.push("wild");
-  if (clsLv(c, "Ranger") >= 3) k.push("beast");
+  /* only a 2014 Beast Master has a beast companion; the 2024 Beast Master's Primal Companion is its own card (C6 QA-8) */
+  if (edOf(c) === "2014" && characterSubclassLevel(c, "Ranger", "Beast Master")) k.push("beast");
   if (compHasSpell(c, "Find Familiar")) k.push("familiar");
   if (compHasSpell(c, "Find Steed")) k.push("steed");
   return k;
@@ -1169,10 +1173,15 @@ function compRule(c, kind, ed) {
   }
   if (kind === "beast") return { test: m => m.type === "beast" && m.cr <= 0.25 && ["tiny", "small", "medium"].includes(m.size),
     text: "Ranger companion: a beast of Medium size or smaller with CR 1/4 or lower (Beast Master rules, which aren't in the free SRD)." };
-  if (kind === "familiar") return ed === "2014"
-    ? { test: m => FAMILIARS_2014.includes(m.n), text: "Find Familiar (2014): bat, cat, crab, frog, hawk, lizard, octopus, owl, poisonous snake, quipper, rat, raven, sea horse, spider or weasel." }
-    : { test: m => m.type === "beast" && m.cr === 0, text: "Find Familiar (2024): any beast of challenge rating 0." };
-  return { test: m => STEEDS_2014.includes(m.n), text: "Find Steed: warhorse, pony, camel, elk or mastiff." };
+  if (kind === "familiar") {
+    const chain = warlockPact(c, "chain") ? CHAIN_FAMILIARS[ed] || [] : [], extra = chain.length ? ` Pact of the Chain also allows: ${chain.join(", ").toLowerCase()}.` : "";
+    return ed === "2014"
+      ? { test: m => FAMILIARS_2014.includes(m.n) || chain.includes(m.n), text: "Find Familiar (2014): bat, cat, crab, frog, hawk, lizard, octopus, owl, poisonous snake, quipper, rat, raven, sea horse, spider or weasel." + extra }
+      : { test: m => m.type === "beast" && m.cr === 0 || chain.includes(m.n), text: "Find Familiar (2024): any beast of challenge rating 0." + extra };
+  }
+  /* 2024 Find Steed summons the Otherworldly Steed, whose stat block grows with the slot (C6 QA-9) */
+  if (ed === "2024") return { test: () => false, text: "Find Steed (2024): an Otherworldly Steed, not a beast from this list. Open Find Steed under Spells for its stat block at each slot level, and use “Track summoned ally” to bring it into a fight." };
+  return { test: m => STEEDS_2014.includes(m.n), text: "Find Steed (2014): warhorse, pony, camel, elk or mastiff." };
 }
 // New companions retain the complete printing identity; ambiguous legacy names are not substituted.
 function compResolve(x,pool) {
@@ -1259,7 +1268,7 @@ function renderCompList(c) {
       if (on) {
         await dmLoadExtraMonsters();
         if (!p.isConnected || p.classList.contains("hidden")) return;
-        bsLoad(); $("#rcCompEd").value = BS.ed === "2014" ? "2014" : "2024"; renderCompList(c); $("#rcCompQ").focus();
+        bsLoad(); $("#rcCompEd").value = edOf(c) === "2014" ? "2014" : "2024"; renderCompList(c); $("#rcCompQ").focus(); /* the character's rules, not the Monster Manual's (C6 QA-10) */
       }
       return;
     }

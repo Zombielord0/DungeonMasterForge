@@ -1,5 +1,6 @@
 // npm run test:c6-monsters: the C6 QA pass fixes (2026-12-08): monsters in fights, 2024 defenses and sizes from the
-// SRD 5.2.1, encounter difficulty by rules edition, random encounters, and companions.
+// SRD 5.2.1, encounter difficulty by rules edition, random encounters, and companions (Beast Master, Find Steed 2024,
+// Pact of the Chain familiars).
 const assert = require("node:assert/strict");
 const http = require("node:http");
 const { readFile } = require("node:fs/promises");
@@ -100,6 +101,25 @@ const { chromium } = require("playwright");
       out.sizes = mon("2024", "Mage").size === "medium or small" && /^Medium or small humanoid/.test(bsSub(mon("2024", "Mage")));
       out.skills2014 = (mon("2014", "Black Bear").skills || []).includes("Perception +3") && (mon("2014", "Swarm of Ravens").skills || []).includes("Perception +5")
         && /passive Perception 13/.test(mon("2014", "Blink Dog").senses);
+      // QA-8: only a 2014 Beast Master gets the beast companion list
+      const pc = (ed, cls, level, extra = {}) => ({ id: "pc-" + cls + ed, ed, cls, level, subclass: "", multi: [], prepared: [], choices: {}, ...extra });
+      out.beastMaster = !compKinds(pc("2014", "Ranger", 5, { subclass: "Hunter" })).includes("beast")
+        && compKinds(pc("2014", "Ranger", 5, { subclass: "Beast Master" })).includes("beast")
+        && !compKinds(pc("2024", "Ranger", 5, { subclass: "Beast Master" })).includes("beast");
+      // QA-9: 2024 Find Steed is the Otherworldly Steed, AC 10 + slot, HP 5 + 10 per slot, one attack
+      const steed = dmData("spellData")["2024"].find(s => s.n === "Find Steed" && !s.src);
+      const st = steed && summonSpiritStats(steed, "2024", 4, "Fey");
+      const steedRule = compRule(pc("2024", "Paladin", 5), "steed", "2024");
+      out.steed2024 = !!st && st.ac === 14 && st.hp === 45 && st.attacks === 1 && !st.rendDamage
+        && /Otherworldly Steed/.test(steedRule.text) && !steedRule.test(mon("2024", "Warhorse") || { n: "Warhorse" })
+        && /Otherworldly Steed/.test(summonSpiritHTML(steed, "2024", 2)) && compRule(pc("2014", "Paladin", 5), "steed", "2014").test(mon("2014", "Warhorse"));
+      why.steed2024 = JSON.stringify([st, steedRule.text]);
+      // QA-10: Pact of the Chain adds its special familiars
+      const chain14 = pc("2014", "Warlock", 3, { choices: { "Pact Boon": ["chain"] } }), plain14 = pc("2014", "Wizard", 3);
+      const chain24 = pc("2024", "Warlock", 2, { choices: { "Eldritch Invocations": ["chain"] } });
+      out.chain = compRule(chain14, "familiar", "2014").test(mon("2014", "Imp")) && !compRule(plain14, "familiar", "2014").test(mon("2014", "Imp"))
+        && compRule(chain24, "familiar", "2024").test(mon("2024", "Sphinx of Wonder")) && compRule(chain24, "familiar", "2024").test(mon("2024", "Quasit"));
+      why.chain = JSON.stringify([warlockPact(chain14, "chain"), warlockPact(chain24, "chain")]);
       return { out, why };
     });
     for (const [key, value] of Object.entries(r.out)) assert.ok(value === true, "C6 fix " + key + ": " + (r.why[key] || ""));

@@ -10,6 +10,19 @@ const SUMMON_SPIRITS = {
     additional: "Breath Weapon · 30-foot cone · Dexterity save against the caster’s spell save DC. Choose a damage type from the spirit’s resistances when casting. Each creature in the cone takes 2d6 of that type on a failed save, half on success. The Multiattack action includes one Breath Weapon use in addition to the Rend attacks.",
     forms: {Dragon:{}},
   },
+  /* C6 QA-9 (2026-12-08): SRD 5.2.1 Find Steed, CC BY 4.0. AC 10 + spell level, HP 5 + 10 per spell level, no Multiattack. */
+  "Find Steed": {
+    name: "Otherworldly Steed", type: "Large Celestial, Fey, or Fiend (your choice), Neutral", ac: 10, hp: 25, hpPerSlot: 10, scores: [18, 12, 14, 6, 12, 8],
+    speed: "60 ft. (fly 60 ft. with a level 4+ spell)", senses: "Passive Perception 11", languages: "Telepathy 1 mile (works only with you)",
+    singleAttack: true, slotNote: "Use the spell slot’s level for the spell’s level in the stat block.",
+    rules: "CR none (0 XP); its Proficiency Bonus equals yours. Life Bond: when you regain Hit Points from a level 1+ spell, the steed regains the same number if you’re within 5 feet of it. Source: SRD 5.2.1, Find Steed (CC BY 4.0).",
+    attack: "Otherworldly Slam · melee 5 ft. · use the caster’s spell attack modifier · 1d8 + slot level",
+    forms: {
+      Celestial: { attack: "Otherworldly Slam · melee 5 ft. · use the caster’s spell attack modifier · 1d8 + slot level radiant", rules: "Healing Touch (bonus action, once per long rest): one creature within 5 feet regains 2d8 + slot level Hit Points." },
+      Fey: { attack: "Otherworldly Slam · melee 5 ft. · use the caster’s spell attack modifier · 1d8 + slot level psychic", rules: "Fey Step (bonus action, once per long rest): the steed and its rider teleport up to 60 feet to a space you choose." },
+      Fiend: { attack: "Otherworldly Slam · melee 5 ft. · use the caster’s spell attack modifier · 1d8 + slot level necrotic", rules: "Fell Glare (bonus action, once per long rest): one creature it can see within 60 feet makes a Wisdom save against your spell save DC or is Frightened until the end of your next turn." },
+    },
+  },
   "Summon Beast": {
     name: "Bestial Spirit", type: "Small Beast", ac: 11, hp: 30, hpPerSlot: 5, scores: [18, 11, 16, 4, 14, 5], speed: "30 ft.", senses: "Darkvision 60 ft., passive Perception 12", languages: "Understands the caster’s languages",
     attack: "Rend · melee 5 ft. · 1d8 + 4 + slot level piercing",
@@ -89,18 +102,19 @@ const SUMMON_SPIRITS = {
 function summonSpiritDefinition(spell,ed) {
   if(ed!=="2024"||!spell||spell.hb||spell.ref||spell.referenceOnly||spell.rulesSummary||spell.pend) return null;
   if(spell.n==="Summon Dragon") return !spell.src&&spell.l===5?SUMMON_SPIRITS[spell.n]:null;
+  if(spell.n==="Find Steed") return !spell.src&&spell.l===2?SUMMON_SPIRITS[spell.n]:null;
   return spell.src==="phb-2024"&&Object.hasOwn(SUMMON_SPIRITS,spell.n)?SUMMON_SPIRITS[spell.n]:null;
 }
 // Do not modify the stored archival spell text; present its embedded stat block in the structured card instead.
 function summonHigherRules(spell,ed) {
-  return summonSpiritDefinition(spell,ed)?.source==="SRD 5.2.1, p. 166"
-    ?"Use the spell slot’s level for the spell’s level in the stat block.":spell.h;
+  const spirit=summonSpiritDefinition(spell,ed);
+  return spirit?.source==="SRD 5.2.1, p. 166"?"Use the spell slot’s level for the spell’s level in the stat block.":spirit?.slotNote||spell.h;
 }
 function summonSpiritStats(spell,ed,slot,formName) {
   const spirit=summonSpiritDefinition(spell,ed);
   if(!spirit||!Number.isInteger(slot)||slot<spell.l||slot>9||!Object.hasOwn(spirit.forms,formName))return null;
   const form=spirit.forms[formName];
-  return {level:slot,ac:spirit.ac+slot+(form.acBonus||0),hp:(form.hp??spirit.hp)+(slot-spell.l)*spirit.hpPerSlot,attacks:Math.floor(slot/2),...(spirit.source?{rendDamage:"1d6+"+(4+slot),breathDamage:"2d6",breathUses:1}:{})};
+  return {level:slot,ac:spirit.ac+slot+(form.acBonus||0),hp:(form.hp??spirit.hp)+(slot-spell.l)*spirit.hpPerSlot,attacks:spirit.singleAttack?1:Math.floor(slot/2),...(spirit.source?{rendDamage:"1d6+"+(4+slot),breathDamage:"2d6",breathUses:1}:{})};
 }
 function summonSpiritHTML(spell, ed, slot = spell.l, caster = null) {
   const spirit=summonSpiritDefinition(spell,ed);
@@ -109,7 +123,7 @@ function summonSpiritHTML(spell, ed, slot = spell.l, caster = null) {
   const abilities = spirit.scores.map((score, i) => AB_NAME[AB[i]] + " " + score + " (" + sgn(mod(score)) + ")").join(" · ");
   return `<details open><summary>${esc(spirit.name)} · slot level ${level}</summary>
     <p>${esc(spirit.type)} · Speed ${esc(spirit.speed)}<br>${esc(abilities)}<br>${esc(spirit.senses)} · ${esc(spirit.languages)}</p>
-    <p>Attacks in Multiattack: ${Math.floor(level / 2)}${spirit.additional?" Rend attacks plus one Breath Weapon use":""} · ${caster ? `Spell attack ${sgn(caster.atk)} · Save DC ${caster.dc}` : "Use the caster’s spell attack modifier and spell save DC."} Proficiency bonus equals the caster’s.</p>
+    <p>${spirit.singleAttack?"One attack per Attack action (no Multiattack)":"Attacks in Multiattack: "+Math.floor(level / 2)}${spirit.additional?" Rend attacks plus one Breath Weapon use":""} · ${caster ? `Spell attack ${sgn(caster.atk)} · Save DC ${caster.dc}` : "Use the caster’s spell attack modifier and spell save DC."} Proficiency bonus equals the caster’s.</p>
     ${spirit.saves?`<p>Saving throws: ${esc(spirit.saves)}</p>`:""}
     ${spirit.resistances?`<p>Damage resistances: ${esc(spirit.resistances.join(", "))}</p>`:""}
     ${spirit.rules ? `<p>${esc(spirit.rules)}</p>` : ""}

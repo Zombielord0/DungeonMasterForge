@@ -29,6 +29,19 @@ Moved here from `CLAUDE.md` on 2026-11-17, unchanged except that `public/index.h
   - `randRoll(c)` creates the encounter with `kind:"random"` and the hook in its notes, and takes AC and HP from the Monster Manual.
 - **Places** are listed in `RAND_ENVS`; the hooks in `RAND_HOOKS`.
 - **Tests:** `npm run test:random` (`test/e2e/random-enc.cjs`).
+- **Since 2026-12-08 (C6 QA pass):** `randomEncounter(rng, env, level, party, diff, pool, ed)` aims inside a window: for 2014, at or above the asked line and under the next one (with `mult(n, party)`); for 2024, within the asked XP budget (`partyBudget`) and above the one below, with no multiplier. The difficulty picker shows Low / Moderate / High in 2024 campaigns (`randDiffs`, `randDiffNow`).
+
+## Encounter difficulty by rules edition (2026-12-08, C6)
+
+- `encMath(c, e)` rates 2014 campaigns, and campaigns with no rules chosen, with the DMG multiplier; `mult(n, party)` moves one step up for parties under 3 and one step down for 6 or more (DMG p. 83).
+- 2024 campaigns (`normalizeSourceRules(c.sourceRules).edition === "2024"`) use the SRD 5.2.1 XP budget (`BUDGET_2024`, `rateXP2024`): `adj` equals `raw`, the rating is Low, Moderate, High or Beyond High, and `revised: true` changes the wording to "2024 XP budget".
+- `makeEnemies` takes AC, HP, CR and XP from the campaign edition's stat block (`editionFoe`) and sets `statEdition` and `statRef`. `foeAC` reads "15 with mage armor" as 15.
+- `monByName(pool, name)` finds a stat block by exact name, or by a unique case-insensitive name among SRD rows, so the generator's "Mummy lord" opens the Mummy Lord.
+- Fight-window damage: `fightDefenseParse` reads a defense line clause by clause. Plain damage types apply; a type named in a qualified clause ("…from nonmagical attacks") is left to the DM; a clause with no damage type leaves everything to the DM. Summoned allies' lists work too.
+- **2024 monster data:** defenses, condition immunities and "Medium or Small" sizes were checked against SRD 5.2.1. The corrections are in `tools/srd-2024-monster-fixes.json`, which `tools/convert-srd-monsters.py` applies, so a re-run keeps them.
+- **Not changed:** Gestalt encounter ratings and the Adventure generator's planning still use the 2014 maths; random encounters are still one kind of monster.
+- **Companions:** `compKinds` gives the beast list only to a 2014 Beast Master. 2024 Find Steed is a summon card (`SUMMON_SPIRITS["Find Steed"]`, `singleAttack`), tracked with "Track summoned ally". Pact of the Chain adds `CHAIN_FAMILIARS`. The companion picker opens on the character's edition.
+- **Tests:** `npm run test:c6-monsters`.
 
 ## Calendar and weather (2026-11-15)
 
