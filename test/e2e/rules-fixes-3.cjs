@@ -76,6 +76,24 @@ const { chromium } = require("playwright");
       out.previewNoDouble = count(all("Tiefling", "none"), "Hellish Rebuke") <= 1 && count(all("Elf", "Drow"), "Faerie Fire") <= 1 && count(all("Dwarf", "Duergar"), "Invisibility") === 1;
       why.previewGith = JSON.stringify([at("Gith", "Githzerai", 3), at("Gith", "Githzerai", 5)]);
       why.previewNoDouble = JSON.stringify([all("Tiefling", "none"), all("Elf", "Drow")]);
+
+      // 5. 2014 Way of the Four Elements: pick elemental disciplines, each with its ki cost, and use them from Abilities
+      const monk = lv => pcEnsure(generateCharacter({ seed: "FOUR-ELEMENTS", ed: "2014", cls: "Monk", subclass: "Way of the Four Elements", race: "Human", bg: "Sage", bonus: "fixed", level: lv }));
+      const dRule = CHOICES["Disciple of the Elements"], ids = c => dRule ? dRule.opts(c).map(o => o[0]) : [];
+      const m3 = monk(3), m11 = monk(11), m6 = monk(6);
+      out.disciplinePick = !!dRule && dRule.n(m3) === 1 && dRule.n(m6) === 2 && dRule.n(m11) === 3 && dRule.n(monk(17)) === 4
+        && ids(m3).includes("Water Whip") && !ids(m3).includes("Flames of the Phoenix") && ids(m11).includes("Flames of the Phoenix")
+        && dRule.opts(m11).some(o => o[0] === "Flames of the Phoenix" && /4 ki/.test(o[1])) && !ids(m11).includes("Breath of Winter")
+        && dRule.n(pcEnsure(generateCharacter({ seed: "FOUR-ELEMENTS", ed: "2014", cls: "Monk", subclass: "Way of Shadow", race: "Human", bg: "Sage", bonus: "fixed", level: 6 }))) === 0;
+      why.disciplinePick = dRule ? JSON.stringify([dRule.n(m3), dRule.n(m11), dRule.opts(m11)]) : "no picker";
+      m6.choices = { ...m6.choices, "Disciple of the Elements": ["Water Whip", "Gong of the Summit"] };
+      const act = ACT["Disciple of the Elements"], chs = typeof act.choices === "function" ? act.choices(m6) : act.choices || [];
+      const whip = chs.length === 2 ? act.use(m6, "Water Whip") : null;
+      out.disciplineUse = chs.length === 2 && act.cost(m6, "Water Whip") === 2 && act.cost(m6, "Gong of the Summit") === 3
+        && /DEX/.test(whip?.msg || whip || "") && /3d10/.test(whip?.msg || "") && /Shatter/.test(String(act.use(m6, "Gong of the Summit")?.msg || act.use(m6, "Gong of the Summit")));
+      why.disciplineUse = JSON.stringify([chs, whip]);
+      // 2014 Elemental Attunement is a free, harmless trick: no ki, and not the 2024 reach-and-damage switch
+      out.attunement2014 = !pcAbilities(m6).some(a => a.name === "Elemental Attunement");
       return { out, why };
     }, ZOOK);
     for (const [key, value] of Object.entries(r.out)) assert.ok(value === true, "rules fix " + key + ": " + (r.why[key] || ""));

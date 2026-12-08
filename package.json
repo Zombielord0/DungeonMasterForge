@@ -93,6 +93,7 @@
     "test:class-pages": "node tools/build.mjs --quiet && node test/e2e/class-pages.cjs",
     "test:rules-fixes": "node tools/build.mjs --quiet && node test/e2e/rules-fixes.cjs",
     "test:rules-fixes-2": "node tools/build.mjs --quiet && node test/e2e/rules-fixes-2.cjs",
+    "test:rules-fixes-3": "node tools/build.mjs --quiet && node test/e2e/rules-fixes-3.cjs",
     "test:bulk": "node tools/build.mjs --quiet && node test/e2e/bulk-import.cjs",
     "audit:compendium": "node tools/build.mjs --quiet && node tools/audit-compendium-rows.cjs",
     "test:qabrowser": "node tools/build.mjs --quiet && node test/e2e/qa-browser.cjs"

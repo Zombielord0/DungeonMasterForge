@@ -193,6 +193,8 @@ const CHOICES = {
   "Otherworldly Glamour": expansionChoice("Ranger", "Fey Wanderer", "Skill proficiency", ["Deception", "Performance", "Persuasion"], () => 1, null),
   "Divine Magic": expansionChoice("Sorcerer", "Divine Soul", "Divine affinity", [["Good", "Good", "Cure Wounds"], ["Evil", "Evil", "Inflict Wounds"], ["Law", "Law", "Bless"], ["Chaos", "Chaos", "Bane"], ["Neutrality", "Neutrality", "Protection from Evil and Good"]]),
   "Genie's Vessel": expansionChoice("Warlock", "The Genie", "Genie patron", [["Dao", "Dao", "Bludgeoning"], ["Djinni", "Djinni", "Thunder"], ["Efreeti", "Efreeti", "Fire"], ["Marid", "Marid", "Cold"]]),
+  "Disciple of the Elements": { label: "Elemental disciplines (Elemental Attunement is free)", n: fourElementsCount,
+    opts: c => { const l = characterSubclassLevel(c, "Monk", "Way of the Four Elements"); return FOUR_ELEMENTS_DISCIPLINES.filter(d => l >= d[1]).map(([name, , ki, , text]) => [name, `${name} (${ki} ki)`, text]); } },
   "Combat Superiority": { label: "Maneuvers", n: c => { const l = characterSubclassLevel(c,"Fighter","Battle Master"); return l >= 15 ? 9 : l >= 10 ? 7 : l >= 7 ? 5 : l >= 3 ? 3 : 0; }, opts: c => MANEUVERS.filter(m => !m[3] || m[3] === edOf(c)).map(m => [m[0], m[1], m[2]]) },
   "Eldritch Invocations": { label: "Invocations", n: c => { const l = clsLv(c, "Warlock"); return edOf(c) === "2024" ? [0, 1, 3, 3, 3, 5, 5, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 9, 10, 10, 10][l] : [0, 0, 2, 2, 2, 3, 3, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8][l]; }, opts: c => invocationOptions(c) },
   Metamagic: { label: "Metamagic options", n: c => { const l = classFeatureLevel(c, "Sorcerer"); return edOf(c)==="2024"?(l>=17?6:l>=10?4:l>=2?2:0):(l>=17?4:l>=10?3:l>=3?2:0); }, opts: c => METAMAGIC.filter(m => !m[2] || m[2] === edOf(c)).map(m => [m[0], m[1], ""]) },
@@ -210,6 +212,34 @@ const CHOICES = {
   "Feat: Musician": { label: "Instruments", n: c => edOf(c)==="2024"&&activeCharacterFeats(c).includes("Musician")?3:0, opts: () => opt3(INSTRUMENTS) }
 };
 const choiceOf = (c, k) => ((c.choices || {})[k]) || [];
+/* 2014 Way of the Four Elements (PHB pp. 80–81; rules comparison, 2026-12-08): [name, Monk level, ki, spell or null, effect] */
+const FOUR_ELEMENTS_DISCIPLINES = [
+  ["Fangs of the Fire Snake", 3, 1, null, "When you take the Attack action, your unarmed strikes reach 10 ft farther this turn and deal fire damage; spend 1 more ki on a hit for +1d10 fire."],
+  ["Fist of Four Thunders", 3, 2, "Thunderwave", "Cast Thunderwave."],
+  ["Fist of Unbroken Air", 3, 2, null, "Action: a creature within 30 ft makes a STR save or takes 3d10 bludgeoning (+1d10 per extra ki), is pushed up to 20 ft and knocked prone; half damage only on a success."],
+  ["Rush of the Gale Spirits", 3, 2, "Gust of Wind", "Cast Gust of Wind."],
+  ["Shape the Flowing River", 3, 1, null, "Action: shape water or ice in a cube up to 30 ft on a side within 120 ft."],
+  ["Sweeping Cinder Strike", 3, 2, "Burning Hands", "Cast Burning Hands."],
+  ["Water Whip", 3, 2, null, "Action: a creature within 30 ft makes a DEX save or takes 3d10 bludgeoning (+1d10 per extra ki) and is knocked prone or pulled up to 25 ft; half damage only on a success."],
+  ["Clench of the North Wind", 6, 3, "Hold Person", "Cast Hold Person."],
+  ["Gong of the Summit", 6, 3, "Shatter", "Cast Shatter."],
+  ["Flames of the Phoenix", 11, 4, "Fireball", "Cast Fireball."],
+  ["Mist Stance", 11, 4, "Gaseous Form", "Cast Gaseous Form on yourself."],
+  ["Ride the Wind", 11, 4, "Fly", "Cast Fly on yourself."],
+  ["Breath of Winter", 17, 6, "Cone of Cold", "Cast Cone of Cold."],
+  ["Eternal Mountain Defense", 17, 5, "Stoneskin", "Cast Stoneskin on yourself."],
+  ["River of Hungry Flame", 17, 5, "Wall of Fire", "Cast Wall of Fire."],
+  ["Wave of Rolling Earth", 17, 6, "Wall of Stone", "Cast Wall of Stone."]
+];
+function fourElementsCount(c) {
+  const l = edOf(c) === "2014" ? characterSubclassLevel(c, "Monk", "Way of the Four Elements") : 0;
+  return l >= 17 ? 4 : l >= 11 ? 3 : l >= 6 ? 2 : l >= 3 ? 1 : 0;
+}
+/* the disciplines this character knows, within the count and their Monk level */
+function fourElementsKnown(c) {
+  const ok = new Set(CHOICES["Disciple of the Elements"].opts(c).map(o => o[0]));
+  return [...new Set(choiceOf(c, "Disciple of the Elements"))].filter(n => ok.has(n)).slice(0, fourElementsCount(c)).map(n => FOUR_ELEMENTS_DISCIPLINES.find(d => d[0] === n));
+}
 const BOON_ENERGY_TYPES=["acid","cold","fire","lightning","necrotic","poison","psychic","radiant","thunder"];
 function boonEnergyTypes(c){
   return edOf(c)==="2024"&&featTaken(c,"Boon of Energy Resistance")?[...new Set(choiceOf(c,"Feat: Boon of Energy Resistance"))].filter(x=>BOON_ENERGY_TYPES.includes(x)).slice(0,2):[];

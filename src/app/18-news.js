@@ -2,6 +2,13 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-08-rules-fixes-3", date:"2026-12-08", title:"Four Elements disciplines, and more species fixes", go:"roster", items:[
+    "2014 Way of the Four Elements monks pick their elemental disciplines under Features (one at level 3, more at 6, 11 and 17), each with its ki cost. Use them from Abilities: Water Whip and Fist of Unbroken Air roll their damage, and the spell ones give your save DC.",
+    "2014 Elemental Attunement no longer costs ki or turns on the 2024 version's longer reach.",
+    "The Level 1–20 preview for species now shows what comes later: Gith and Genasi spells, Dragonmark spells, Eladrin seasons, Shadar-kai resistance, the Aasimar transformations at level 3, and the 2014 Dragonborn's bigger breath weapon at 6, 11 and 16.",
+    "2014 Githzerai and Duergar show their advantage on saves at the top of the sheet.",
+    "Extra-book species like the Erina and the Minotaur get their languages, with a pick when the book gives a choice.",
+    "Importing a character whose species comes from a book the Forge doesn't have (like a Goblin from another setting) now makes that species as homebrew, instead of using a different book's species with the same name."] },
   { id:"2026-12-08-rules-fixes-2", date:"2026-12-08", title:"Use counters for 24 subclass features, and Blessed and Druidic Warrior", go:"roster", items:[
     "24 subclass features now have use counters under Abilities, with the right rest: for example Hexblade's Curse, Bladesong, Steps of Night, Emboldening Bond, Bottled Respite, The Third Eye, Swarming Dispersal and Master Duelist.",
     "2024 Paladins and Rangers can take Blessed Warrior or Druidic Warrior instead of a Fighting Style feat, and choose their two Cleric or Druid cantrips under Features.",

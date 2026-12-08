@@ -1893,6 +1893,8 @@ function pcAbilities(c) {
     const revised=ed==="2024"&&f.subEdition!=="2014";
     // Legacy Nature’s Sanctuary is passive and never consumes Wild Shape.
     if(f.f==="Nature's Sanctuary"&&!revised)return;
+    // Legacy Elemental Attunement is a free trick, not the 2024 ki-costing switch (rules comparison, 2026-12-08).
+    if(f.f==="Elemental Attunement"&&!revised)return;
     const special=revised&&f.f==="Intimidating Presence"?"berserkerPresence":revised&&f.f==="Dragon Wings"?"draconicWings":null;
     const when=revised&&["Intimidating Presence","Wholeness of Body","Holy Nimbus"].includes(f.f)?"Bonus action":S.when;
     add(f.f,when,S.text?S.text({...c,level:o.level}):desc,special||(S.res?subAblKey(f.f):S.uses==="channel"?channelKey(c,o.cls):S.uses),o.name);
@@ -3841,7 +3843,18 @@ const ACT = {
   "Shadow Arts": { kind: "instant", use: () => "Shadow Arts: cast darkness (you can see through it)." },
   "Improved Shadow Step": { kind: "instant", use: () => "Improved Shadow Step: teleport up to 60 ft and make an Unarmed Strike." },
   "Cloak of Shadows": { kind: "toggle", fx: () => ({ notes: ["Cloak of Shadows: invisible while in dim light or darkness"] }) },
-  "Disciple of the Elements": { kind: "instant", use: () => "Elemental discipline used." },
+  "Disciple of the Elements": { kind: "instant", choices: c => fourElementsKnown(c).map(([name, , ki]) => [name, `${name} (${ki} ki)`]),
+    cost: (c, ch) => fourElementsKnown(c).find(d => d[0] === ch)?.[2] ?? 0,
+    use: (c, ch) => {
+      const d = fourElementsKnown(c).find(x => x[0] === ch);
+      if (!d) return "Choose a discipline you know.";
+      const lv = characterSubclassLevel(c, "Monk", "Way of the Four Elements"), dc = 8 + c.prof + c.mods.wis;
+      const most = lv >= 17 ? 6 : lv >= 13 ? 5 : lv >= 9 ? 4 : lv >= 5 ? 3 : 0;
+      const extra = most ? ` At your level, spend up to ${most} ki in all on one spell; each ki over the base cost raises its level by one (spend the extra from Ki).` : "";
+      if (d[0] === "Water Whip" || d[0] === "Fist of Unbroken Air") return roll(d[0], "3d10", "damage", `Bludgeoning; ${d[0] === "Water Whip" ? "DEX" : "STR"} save DC ${dc} for half. ${d[4]}${extra}`, true);
+      if (d[3]) return `${d[0]}: cast ${d[3]} without material components; spell save DC ${dc}.${extra}`;
+      return `${d[0]}: ${d[4]}`;
+    } },
   "Elemental Attunement": { kind: "toggle", fx: c => ({ atk: [{ f: "unarmed", label: "reach +10 ft, elemental damage" }], ...(clsLv(c,"Monk") >= 11 && (c.feats || []).some(f => f.f === "Stride of the Elements") ? { fly: "speed", swim: "speed" } : {}), notes: ["Elemental Attunement: Unarmed Strikes reach 10 ft farther, can deal acid, cold, fire, lightning or thunder damage, and push or pull 10 ft (STR save)"] }) },
   "Elemental Burst": { kind: "instant", use: c => area("Elemental Burst", `3d${maDie(c)}`, "dex", 8 + c.prof + c.mods.wis, "Elemental", "Each creature in a 20 ft sphere within 120 ft makes a DEX save: acid, cold, fire, lightning or thunder damage (your choice), half on a success.") },
   "Hand of Harm": { kind: "instant", use: c => roll("Hand of Harm", `1d${maDie(c)}${sgn(c.mods.wis)}`, "damage", "Necrotic damage") },
