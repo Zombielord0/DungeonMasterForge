@@ -260,6 +260,9 @@ function featFeatureRequirement(c,name){
   }
   return (c.feats||[]).some(f=>featTrainingName(f.f)===key&&!f.bgFeat&&!f.bgFeature);
 }
+/* "Can cast spells": spell slots; under 2014 rules ("the ability to cast at least one spell", PHB) also a spell from a feat
+   or species (owner, 2026-12-08). The 2024 feats need the Spellcasting or Pact Magic feature. */
+const canCastSpell = c => !!c.spell || edOf(c) === "2014" && (c.prepared || []).some(s => (s.sources || []).some(x => x && (x.kind === "feat" || x.kind === "species")));
 function featBlock(F, c, scores, lv) {
   if (F[4] === "f") return "Choose this through a Fighting Style class feature";
   if(F[4]==="d"&&F[6]==="efota"&&pcFeatNames(c).some(n=>n!==F[0]&&featInfo("2024",n)?.[4]==="d"&&featInfo("2024",n)?.[6]==="efota"))return "Cannot have another Dragonmark feat";
@@ -286,7 +289,7 @@ function featBlock(F, c, scores, lv) {
   }
   const req = F[2]; if (!req) return "";
   if(req[0]==="@"){const kind=({"@Light armor training":"light","@Medium armor training":"medium","@Heavy armor training":"heavy","@Shield training":"shield"})[req];return kind&&!armorTraining(c).has(kind)?"Requires "+req.slice(1):"";}
-  const ok = req.split("|").some(t => t === "cast" ? !!c.spell : t === "lv19" ? lv >= 19 : (scores[t.slice(0, 3)] || 0) >= +t.slice(3));
+  const ok = req.split("|").some(t => t === "cast" ? canCastSpell(c) : t === "lv19" ? lv >= 19 : (scores[t.slice(0, 3)] || 0) >= +t.slice(3));
   if (ok) return "";
   return req === "cast" ? "Requires spellcasting" : req === "lv19" ? "Requires level 19" : "Requires " + req.split("|").map(t => `${AB_NAME[t.slice(0, 3)]} ${t.slice(3)}`).join(" or ");
 }

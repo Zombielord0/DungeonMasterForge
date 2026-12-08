@@ -93,6 +93,14 @@ const { chromium } = require("playwright");
       out.bracketName = lin("Dragonborn (Red)") === '{"race":"Dragonborn","sub":"Red"}';
       out.drowName = lin("Drow") === '{"race":"Elf","sub":"Drow"}' && lin("Human") === "null";
       why.markName = lin("Mark of Sentinel Human") + lin("Mark of Healing Halfling"); why.bracketName = lin("Dragonborn (Red)"); why.drowName = lin("Drow");
+      // Owner, 2026-12-08: under 2014 rules a spell from a feat or species counts as "can cast at least one spell" (War Caster);
+      // 2024 War Caster still needs the Spellcasting or Pact Magic feature.
+      const warCaster = ed => featInfo(ed, "War Caster"), blocked = (ed, c) => !!featBlock(warCaster(ed), c, c.scores, c.level);
+      const tiefling = make({ ed: "2014", cls: "Fighter", subclass: "none", level: 4, race: "Tiefling" }), human = make({ ed: "2014", cls: "Fighter", subclass: "none", level: 4 });
+      const fey = make({ ed: "2014", cls: "Fighter", subclass: "none", level: 4 }); fey.feats.push({ l: 4, f: "Feat: Fey Touched" }); fey.choices = { ...fey.choices, "Feat casting ability: Fey Touched": ["int"] }; syncGrantedSpells(fey);
+      const tiefling24 = make({ ed: "2024", cls: "Fighter", subclass: "none", level: 4, race: "Tiefling" });
+      out.warCaster = !blocked("2014", tiefling) && !blocked("2014", fey) && blocked("2014", human) && blocked("2024", tiefling24);
+      why.warCaster = JSON.stringify([blocked("2014", tiefling), blocked("2014", fey), blocked("2014", human), blocked("2024", tiefling24), (fey.prepared || []).map(x => x.n)]);
       return { out, why };
     });
     for (const [key, value] of Object.entries(r.out)) assert.ok(value === true, "rules fix " + key + ": " + (r.why[key] || ""));

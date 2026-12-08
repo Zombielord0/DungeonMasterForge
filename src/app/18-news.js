@@ -5,6 +5,7 @@ const NEWS = [
   { id:"2026-12-08-rules-fixes-2", date:"2026-12-08", title:"Use counters for 24 subclass features, and Blessed and Druidic Warrior", go:"roster", items:[
     "24 subclass features now have use counters under Abilities, with the right rest: for example Hexblade's Curse, Bladesong, Steps of Night, Emboldening Bond, Bottled Respite, The Third Eye, Swarming Dispersal and Master Duelist.",
     "2024 Paladins and Rangers can take Blessed Warrior or Druidic Warrior instead of a Fighting Style feat, and choose their two Cleric or Druid cantrips under Features.",
+    "2014 rules: a spell from a feat or your species (like Magic Initiate, Fey Touched or a Tiefling's Thaumaturgy) now counts as being able to cast a spell, so you can take War Caster, Spell Sniper and Elemental Adept.",
     "Extra-book backgrounds that came with a pouch of gold now give you that gold, and their gear lists no longer break apart at commas inside brackets.",
     "Importing a character: “Mark of Sentinel Human” and other dragonmarks become the built-in species and mark; “Dragonborn (Red)” keeps its colour (and the import says when the colour was a random pick); a 2014 “Drow” is the Player's Handbook Elf (Drow)."] },
   { id:"2026-12-08-rules-fixes-1", date:"2026-12-08", title:"Rules fixes for subclasses and feats", go:"roster", items:[
