@@ -2,6 +2,13 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-08-c7-magic-items", date:"2026-12-08", title:"Magic items now work on the character sheet", go:"roster", items:[
+    "Items that change your scores now count: Gauntlets of Ogre Power, Headbands, Amulet of Health, the Belts of Giant Strength, Belt of Dwarvenkind and the Ioun Stones. The score box says where the bonus comes from, and hit points follow a Constitution item. For the 2024 belt and Ioun Stone, pick the kind in Item details.",
+    "Robe of the Archmagi, Staff of Power, Staff of the Magi and Wand of the War Mage add to AC, spell save DC and spell attacks. Elven Chain and Mithral armor work as written, and barding no longer counts as your own armor.",
+    "Sun Blade, Flame Tongue (tick Ablaze in Item details), Frost Brand and Mace of Disruption show their extra damage. +1, +2 and +3 arrows and bolts get their own attack line. Winged Boots give a fly speed.",
+    "Spells from magic items: wands and staffs that cast spells now show under Spells → From magic items, even on characters who can't cast. Cast spends the item's charges, never a spell slot. Set the item's charges in Item details first.",
+    "2024 characters start with their class's real starting equipment and gold. Magic weapons and armor weigh what their base item weighs, and AC and attack lines name the base item, for example Armor, +1 (Chain Mail). The 2014 Shield, +1, +2 and +3 are in the item list.",
+    "Shops: buy several of the same thing at once. Characters imported from the Companion App keep their magic items, and loot from the Tracker no longer merges two wands into one stack."] },
   { id:"2026-12-08-book-monster-standins", date:"2026-12-08", title:"Book monsters: short descriptions and free stand-ins", go:"compendium", items:[
     "All 1,008 monsters from the older Wizards of the Coast books in the Compendium (Monsters of the Multiverse, Volo's, Fizban's, Eberron and others) now have a short description written for the Forge. Their book stat blocks still can't be shown here, so look up the full rules in your copy of the book.",
     "Most of them (963) also show a free stand-in: the closest free monster by type, challenge rating and size, with its full stat block, so you can run the fight without the book. For example, a Duergar Soulblade uses the free Duergar. It's not the book's monster, and the window says so."] },

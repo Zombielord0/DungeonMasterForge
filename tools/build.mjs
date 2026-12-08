@@ -53,7 +53,7 @@ import { spellContentAudit } from "./spell-content-audit.mjs";
 import { itemContentAudit } from "./item-content-audit.mjs";
 import {recoverOpenSubclasses} from "./ref-open-subclasses.mjs";
 import { joinOptionPages, joinSpellPages } from "./extra-pages.mjs";
-import {verifyLegacyItemArchive,correctLegacyItemMetadata,verifyAndAnnotateLegacyItemLinks} from "./ref-srd-items.mjs";
+import {verifyLegacyItemArchive,correctLegacyItemMetadata,addLegacySrdShields,verifyAndAnnotateLegacyItemLinks} from "./ref-srd-items.mjs";
 import {addSrdWandChargeContracts,addSrdWandFearChargeContracts,addSrdAccessoryChargeContracts,addSrdLuckBladeChargeContracts,addSrdStaffRodChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts,addSrdFiniteChargeContracts,addSrdCubicGateChargeContracts,addSrdCubeForceChargeContracts,addSrdScarabProtectionChargeContracts,addSrdRingOfShootingStarsChargeContracts,addSrdGemOfBrightnessChargeContracts} from "./ref-srd-item-charges.mjs";
 import {buildRevisedGlossary} from "./ref-srd-2024-glossary.mjs";
 import { buildLegacyConditions, buildLegacyRules, conditionRules } from "./srd-conditions.mjs";
@@ -116,7 +116,7 @@ const approvedRecovery = validateRecoveryManifest(JSON.parse(read("data/recovere
 const srdSpellLinks = validateSrdSpellLinks(JSON.parse(read("data/reference-srd-spells.json")), bookReferences, JSON.parse(read("data/spells.json")));
 const rawItems = JSON.parse(read("data/items.json"));
 verifyLegacyItemArchive(rawItems);
-const legacyCorrectedItems = correctLegacyItemMetadata(rawItems);
+const legacyCorrectedItems = addLegacySrdShields(correctLegacyItemMetadata(rawItems));
 const variantCorrectedItems = correctRevisedItemVariants(legacyCorrectedItems);
 const tableCorrectedItems = correctRevisedItemTables(variantCorrectedItems);
 const familyCorrectedItems = correctRevisedItemFamilies(tableCorrectedItems);

@@ -2142,3 +2142,10 @@ html.fight-open{overflow:hidden}
 @media (pointer:coarse) and (min-width:901px) {
   #rosterMain[data-sheet-resize-editing] .sheet-resize-grip{min-height:44px}
 }
+.shop-buy{white-space:nowrap}.shop-n{width:56px!important;margin-right:6px;padding:2px 4px!important} /* buy several (C7) */
+
+/* C7 (IDEA-1): spells from magic items in the Spells box */
+.item-spells{margin-top:10px}
+.item-spell{padding:6px 0;border-top:1px solid var(--line,rgba(255,255,255,.12))}
+.item-spell-h{margin-bottom:4px}
+.item-spell-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:3px 0}

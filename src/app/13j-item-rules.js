@@ -95,3 +95,58 @@ function itemHpApply(c) {
   if (+c.hpCur > c.hp) c.hpCur = c.hp;
   if (adj) c.hpItemAdj = adj; else delete c.hpItemAdj;
 }
+/* an inventory row's weight: its own, else, for a magic weapon or armor with no weight of its own, the weight of the
+   weapon or armor it is made from (C7 QA-12: a +1 Longsword weighs what a longsword does) */
+function invRowWeight(c, i) {
+  if (+i.w > 0) return +i.w;
+  const ed = edOf(c), ref = inventoryCatalogItem(i, ed);
+  if (!ref || ref.kind === "gear") return 0;
+  const base = eqWeaponOf(i, ed) || eqArmorOf(i, ed, ref);
+  return base && base !== ref ? +base.w || 0 : 0;
+}
+
+/* C7 (2026-12-08, IDEA-1): spells a carried magic item casts (its charge contract's spell actions: wands, staffs,
+   Eyes of Charming...), shown in the Spells box with the item's charges. Only items that work now (equipped,
+   attuned when they need it) are listed. Casting spends the item's charges through itemChargeUse, never a spell slot. */
+function itemChargeActive(i, ref) {
+  return ref?.chargeUseWhileCarried === true
+    ? !itemRulesIncomplete(ref) && +i.qty > 0 && (!inventoryNeedsAttunement(i, ref) || i.attuned)
+    : inventoryEffectActive(i, ref);
+}
+function itemSpellList(c) {
+  const ed = edOf(c), out = [];
+  (Array.isArray(c.inv) ? c.inv : []).forEach((i, at) => {
+    if (!i) return;
+    const ref = inventoryCatalogItem(i, ed), q = itemChargeContract(ref);
+    if (!q || !itemChargeActive(i, ref)) return;
+    const s = itemChargeState(i, ref), casts = [];
+    q.actions.forEach((a, k) => {
+      if (a.kind !== "spell") return;
+      const m = a.name.match(/^(.+?) \(level (\d)\)$/), name = m ? m[1] : a.name;
+      casts.push({ k, name, lv: m ? +m[2] : null, cost: a.cost, ready: !!s && itemChargeAvailable(i, ref, s, a) });
+    });
+    if (!casts.length) return;
+    const spells = [];
+    for (const x of casts) { let g = spells.find(y => y.name === x.name); if (!g) spells.push(g = { name: x.name, sp: spellOf(ed, x.name), casts: [] }); g.casts.push(x); }
+    out.push({ at, i, ref, max: q.max, left: s ? s.left : null, dc: q.dc || null, spells });
+  });
+  return out;
+}
+function itemSpellsHTML(c) {
+  const L = itemSpellList(c); if (!L.length) return "";
+  const own = c.spell ? `your spell save DC ${c.spell.dc}, attack +${c.spell.atk}` : "";
+  return `<div class="item-spells"><div class="prep-lv">From magic items</div>${L.map(x => `<div class="item-spell" data-item-spells="${esc(x.i.id || x.at)}">
+    <div class="item-spell-h"><b>${esc(x.i.n)}</b> <span class="muted">${x.left === null ? "set its charges in Item details first" : `${x.left} of ${x.max} charge${x.max === 1 ? "" : "s"} left`}${x.dc ? ` · save DC ${x.dc}` : own ? ` · ${own}` : ""}</span></div>
+    ${x.spells.map(g => `<div class="item-spell-row">${g.sp?.id ? `<button type="button" class="prep-spell-info" data-prep-spell-info="${esc(g.sp.id)}" aria-haspopup="dialog" aria-label="Spell details: ${esc(g.name)}"><b>${esc(g.name)}</b></button>` : `<b>${esc(g.name)}</b>`}
+      ${g.casts.map(k => `<button type="button" class="btn sm" data-item-cast="${esc(x.at)}" data-item-cast-k="${esc(k.k)}" ${k.ready ? "" : "disabled"}>Cast${k.lv ? ` at level ${k.lv}` : ""} · ${k.cost} charge${k.cost === 1 ? "" : "s"}</button>`).join("")}</div>`).join("")}</div>`).join("")}
+    <p class="hint">Casting from an item uses its charges, not your spell slots. Resolve the spell with the item's rules.</p></div>`;
+}
+/* Cast button: spend the charges (the final-charge roll included) and say what happened */
+function itemSpellCast(c, at, k) {
+  const i = c.inv?.[at], ref = i && inventoryCatalogItem(i, edOf(c)), q = itemChargeContract(ref), a = q?.actions[k];
+  if (!a || a.kind !== "spell" || !itemChargeActive(i, ref)) return null;
+  const name = i.n, r = itemChargeUse(i, ref, k, n => 1 + Math.floor(Math.random() * n));
+  if (!r) return null;
+  const spell = a.name.replace(/ \(level (\d)\)$/, " at level $1");
+  return `${spell} from ${name}: ${r.left} charge${r.left === 1 ? "" : "s"} left${r.lastRoll !== null && r.lastRoll !== undefined ? ` · final-charge d20: ${r.lastRoll}${r.vanished || r.destroyed ? " — the item is destroyed" : r.converted ? " — now a nonmagical quarterstaff" : r.retainedPlusTwo ? " — now a +2 quarterstaff" : r.recovered ? ` — it regains ${r.recovered} charges` : ""}` : ""}${r.becameNonmagical ? " — the item is now nonmagical" : ""}.`;
+}

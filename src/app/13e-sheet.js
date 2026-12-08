@@ -192,7 +192,7 @@ function setSubclassPrinting(c,cls,printing){
 function rosterHTML(c) {
   const isb = itemSaveBonus(c), sv = a => c.mods[a] + (c.saves.includes(a) ? c.prof : 0) + isb;
   const D = c.hookDetail || { story: "", questions: [], use: "" };
-  const wt = c.inv.reduce((s, i) => s + (+i.w || 0) * (+i.qty || 0), 0);
+  const wt = c.inv.reduce((s, i) => s + invRowWeight(c, i) * (+i.qty || 0), 0);
   const L = c.spell ? spellLimits(c) : null;
   return `${quickSheetHTML(c)}<div class="card" data-table-more="setup">
     <div class="row" style="align-items:flex-start;flex-wrap:wrap"><input class="title-input" type="text" data-rf="name" value="${esc(c.name)}" aria-label="Character name" style="flex:1 1 260px">
@@ -244,7 +244,7 @@ function rosterHTML(c) {
         ${pcCastClasses(c).some(k=>k.third?.id)?'<button type="button" class="btn sm" data-jump="features">Choose subclass spells</button>':""}</div>
     ${speciesSpellChoicesHTML(c)}${wizardSpellChoicesHTML(c)}
     <div class="prep-h">${L.word === "known" ? "Spells known" : "Prepared spells"}</div>
-    <div id="rcPrepared">${preparedHTML(c, true)}</div>${prepPanelHTML(c, "rc")}</div>` : hasSheetSpells(c) ? `<div class="sec" id="sec-spells" data-table-group="spells"><div class="sec-h"><h3>Spells</h3><span class="sp"></span></div>${armorCastingWarningHTML(c)}${speciesSpellChoicesHTML(c)}<div id="rcPrepared">${preparedHTML(c, true)}</div></div>` : ""}
+    <div id="rcPrepared">${preparedHTML(c, true)}</div>${prepPanelHTML(c, "rc")}</div>` : hasSheetSpells(c) || itemSpellList(c).length ? `<div class="sec" id="sec-spells" data-table-group="spells"><div class="sec-h"><h3>Spells</h3><span class="sp"></span></div>${armorCastingWarningHTML(c)}${speciesSpellChoicesHTML(c)}<div id="rcPrepared">${preparedHTML(c, true)}</div></div>` : ""}
   ${invocationsSecHTML(c)}
   ${profSecHTML(c)}
   ${backgroundSelectionsHTML(c)}
@@ -389,6 +389,8 @@ spFiltersSync();
     }
     const mr = e.target.closest("[data-mirm]");
     if (mr) { const k = "Feat: Magic Initiate"; c.choices = { ...(c.choices || {}) }; c.choices[k] = choiceOf(c, k).filter(x => x !== mr.dataset.mirm); syncGrantedSpells(c); pcRecompute(c); pcPersist(); renderRosterMain(); return; }
+    const ic = e.target.closest("[data-item-cast]");
+    if (ic) { const msg = itemSpellCast(c, +ic.dataset.itemCast, +ic.dataset.itemCastK); if (!msg) { toast("That item can't cast this now."); renderRosterMain(); return; } pcRecompute(c); pcPersist(); renderRosterMain(); toast(msg); return; }
     const cb = e.target.closest("[data-spell]");
     if (cb && cb.closest("#rcPrepared")) { const [ed,...n]=cb.dataset.spell.split("|"); const key=cb.dataset.preparedKey,p=key&&c.prepared.find(x=>preparedEntryKey(x)===key); if(key&&!p){toast("Spell selection changed; reopen the sheet.");return;} castDialog(c,ed,n.join("|"),p?{prepared:p}:{});return; }
     const rb = e.target.closest("[data-roll], [data-quick-roll]");

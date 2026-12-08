@@ -461,6 +461,17 @@ function compImport(j, ed) {
   const inv = [];
   gearList.forEach(x => {
     if (!x || !x.name) return;
+    /* a magic item the Forge knows by name ("Dagger of Venom", "Flame Tongue") keeps its magic, with the plain weapon or
+       armor it is made from as its base (C7 QA-10, 2026-12-08), as the PDF and text imports already did */
+    const mg = impMagic(ed, x.name);
+    if (mg) {
+      const base = impGear(ed, x.name).g, field = eqIsWeapon(base) ? "baseWeapon" : eqIsArmor(base) ? "baseArmor" : "";
+      const choices = field === "baseWeapon" ? inventoryWeaponChoices(mg, ed) : field ? inventoryArmorChoices(mg, ed) : [];
+      inv.push({ id: uid("i"), ref: mg.id, itemRules: inventoryRulesSnapshot(mg), n: mg.n, qty: Math.max(1, +x.amount || 1), w: mg.w || 0, att: !!mg.att, attuned: !!x.isAttuned, value: mg.c, note: impCut(x.description, 300),
+        eq: anyEq ? !!x.isEquipped : false, ...(field && choices.some(c => c.n === base.n) ? { [field]: base.n } : {}) });
+      if (itemRulesIncomplete(mg)) D.report.differ.push(`${mg.n} (retained as reference only; complete rules unavailable)`); else D.report.matched.push(`Magic item: ${mg.n}`);
+      return;
+    }
     const { g, n, qty } = impGear(ed, x.name), q = qty * Math.max(1, +x.amount || 1);
     const ex = inv.find(i => i.n.toLowerCase() === n.toLowerCase()); if (ex) { ex.qty += q; return; }
     inv.push({ id: uid("i"), ref: g ? g.id : undefined, n, qty: q, w: impW(g), att: false, attuned: !!x.isAttuned, value: g ? g.c : undefined, note: impCut(x.description, 300), eq: anyEq ? !!x.isEquipped : eqIsWeapon(g) || eqIsArmor(g) });

@@ -283,7 +283,7 @@ function eqAttack(c, i, w) {
   const itemDamage = (inventoryEffectActive(i, ref) ? customItemCombat(ref).extraDamage : "") || IR.extra || "";
   return { name: i.n, iid: i.id, hit, type, pact, two, ab, prof, magic, needsAtt, itemDamage, weaponName:w.n, abilityMod:m[ab], light:/\bLight\b/i.test(props), crossbow:/^(Hand|Light|Heavy) Crossbow$/i.test(w.n), heavy, reach:/\bReach\b/i.test(props), finesse, ammoUser: ranged && /\bAmmunition\b/i.test(props), ...(IR.tag ? { itemTag: IR.tag } : {}),
     ...(penalty?{weaponDisadvantage:edOf(c)==="2014"?"Heavy weapon on a Small or Tiny creature":`Heavy weapon requires ${ranged?"DEX":"STR"} 13`}:{}), mastery:activeMastery(c,w), melee: !ranged, twoH: /Two-Handed/.test(props), thrown: /Thrown/.test(props), mod, die: dm[1],
-    ...(magicArrow?{altNote:"Magic Arrow can overcome resistance and immunity to nonmagical attacks and damage"}:{}) };
+    ...(magicArrow?{altNote:"Magic Arrow can overcome resistance and immunity to nonmagical attacks and damage"}:gearLabel(i, w) !== i.n ? {altNote: w.n} : {}) };
 }
 /* ---- fighting styles, armor training, protective items and spell effects ---- */
 const FIGHT_STYLES = {
@@ -450,6 +450,8 @@ function itemConditionImmunities(c) {
   return [...out].sort();
 }
 /* ---- armor class from equipped armor and shields ---- */
+/* an item's name with the plain armor or weapon it is made from, when the name doesn't already say it: "Armor +1 (Plate Armor)" (C7 IDEA-5) */
+const gearLabel = (i, base) => { const n = String(i.n || ""), b = String(base?.n || ""); return b && !n.toLowerCase().includes(b.toLowerCase().replace(/ armor$/, "")) ? `${n} (${b})` : n; };
 const ARMOR_MAGIC = { "dwarven plate": 2, "dragon scale mail": 1, "elven chain": 1 };
 // the standard armor (or shield) an inventory item is: its Items-tab entry, else armor named in its name, notes or magic type
 function eqArmorOf(i, ed, ref = inventoryCatalogItem(i, ed)) {
@@ -504,7 +506,7 @@ function pcAC(c) {
   const parts = [], warn = [], fx = c.fx || {}, T = armorTraining(c), F = pcFx(c);
   let ac, speedPen = 0, stealthDis = false, untrained = false;
   if (body) {
-    ac = val(body); parts.push(`${body.i.n} ${ac}`);
+    ac = val(body); parts.push(`${gearLabel(body.i, body.a)} ${ac}`);
     const BR = itemRuleActive(body.i, inventoryCatalogItem(body.i, ed)) || {};
     if (!T.has(armorKind(body.a)) && !BR.trained) { untrained = true; warn.push(`not trained in ${armorKind(body.a)} armor: disadvantage on STR and DEX checks, saves and attacks, and no spellcasting`); }
     const req = armorerArcaneArmorActive(c,body.i.id) || BR.noStr ? 0 : +((body.a.st.find(([k]) => k === "Strength") || [])[1] || 0);
@@ -530,7 +532,7 @@ function pcAC(c) {
     const best = opts.sort((a, b) => b[0] - a[0])[0]; ac = best[0]; parts.push(`${best[1]} ${best[0]}`);
   }
   if (shield) {
-    const sv = val(shield); ac += sv; parts.push(`${shield.i.n} +${sv}`);
+    const sv = val(shield); ac += sv; parts.push(`${gearLabel(shield.i, shield.a)} +${sv}`);
     if (!T.has("shield")) { untrained = true; warn.push("not trained with shields: disadvantage on STR and DEX checks, saves and attacks, and no spellcasting"); }
   }
   protItems(c, !!(body || shield)).forEach(p => {
@@ -561,7 +563,7 @@ const featTaken = (c, n) => (c.feats || []).some(x => x.f.replace(/ \(.*$/, "") 
 const unarmoredMove = lv => lv >= 18 ? 30 : lv >= 14 ? 25 : lv >= 10 ? 20 : lv >= 6 ? 15 : lv >= 2 ? 10 : 0;
 /* carrying: items × quantity, plus coins (50 to the pound); capacity STR × 15, doubled for Powerful Build */
 function pcLoad(c) {
-  const items = (c.inv || []).reduce((t, i) => t + (+i.w || 0) * (+i.qty || 0), 0), coins = Object.values(c.coins || {}).reduce((t, n) => t + (+n || 0), 0) / 50;
+  const items = (c.inv || []).reduce((t, i) => t + invRowWeight(c, i) * (+i.qty || 0), 0), coins = Object.values(c.coins || {}).reduce((t, n) => t + (+n || 0), 0) / 50;
   const str = effScore(c, "str"), big = ((c.traits || []).includes("Powerful Build") ? 2 : 1)*(speciesFormActive(c,"Large Form")?2:1);
   return { lb: Math.round((items + coins) * 10) / 10, cap: str * (tomeLineage(c,"minotaur","Bhain Kwai")?20:15) * big, enc: str * 5 * big, heavy: str * 10 * big, variant: !!c.varEnc && edOf(c) === "2014" };
 }

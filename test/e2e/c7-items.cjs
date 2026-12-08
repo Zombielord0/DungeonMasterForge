@@ -32,6 +32,7 @@ const { chromium } = require("playwright");
     await page.goto(`http://127.0.0.1:${server.address().port}/#roster`);
     await page.waitForFunction(() => typeof generateCharacter === "function" && typeof pcRecompute === "function");
 
+    await page.evaluate(z => { window.__zook = z; }, JSON.parse(require("node:fs").readFileSync(path.join(__dirname, "fixtures/companion-zook.json"), "utf8")));
     const r = await page.evaluate(() => {
       itLoad();
       const mk = (ed, cls, scores = {}, lv = 5) => {
@@ -96,6 +97,21 @@ const { chromium } = require("playwright");
         out.kits[cls] = { inv: c.inv.map(i => (+i.qty > 1 ? i.qty + " " : "") + i.n + (i.ref ? "" : "?")).join(", "), gp: c.coins.gp };
       }
       { const c = pcEnsure(generateCharacter({ ed: "2014", cls: "Cleric", level: 1, seed: "kit14", race: "Human", bg: "Acolyte" })); out.kit14 = c.kit.slice(0, 3).join(", "); }
+      /* QA-12: a magic weapon or armor weighs what its base does */
+      { const c = mk("2014", "Fighter"); give(c, "Armor, +1", { baseArmor: "Plate Armor" }); give(c, "Flame Tongue", { baseWeapon: "Greatsword", eq: false }); pcRecompute(c); out.weight = pcLoad(c).lb; }
+      /* QA-14: the 2014 SRD +N shields, and IDEA-5: the base armor named on the AC line */
+      { const c = mk("2014", "Fighter", { dex: 10 }); give(c, "Shield, +2"); give(c, "Armor, +1", { baseArmor: "Chain Mail" }); pcRecompute(c); const A = pcAC(c); out.shield = { ac: A.ac, src: A.src, id: c.inv[0].ref }; }
+      /* QA-10: a Companion App magic weapon keeps its magic and its base */
+      { const j = JSON.parse(JSON.stringify(window.__zook)); j.weapons = [...(j.weapons || []), { name: "Dagger of Venom", isEquipped: true, amount: 1 }, { name: "Flame Tongue", isEquipped: false, isAttuned: true, amount: 1 }];
+        const d = compImport(j, "2014"), { c } = importBuild(d); const inv = n => c.inv.find(i => i.n === n) || {};
+        out.imp = { venom: [inv("Dagger of Venom").ref ? itFind(inv("Dagger of Venom").ref).kind : "", inv("Dagger of Venom").baseWeapon, inv("Dagger of Venom").eq], flame: [inv("Flame Tongue").attuned, inv("Flame Tongue").eq], report: d.report.matched.filter(x => /Magic item: (Dagger of Venom|Flame Tongue)/.test(x)).length }; }
+      /* QA-11: Give from the Tracker's loot never stacks a magic item onto another copy */
+      { const c = pcEnsure(generateCharacter({ ed: "2014", cls: "Wizard", level: 3, seed: "loot", race: "Human", bg: "Sage" })); c.inv = []; PCS.roster.push(c);
+        const camp = blankCampaign("C7 loot"); const wand = IT.data["2014"].find(x => x.n === "Wand of Magic Missiles"), rope = IT.data["2014"].find(x => x.n === "Rope, hempen (50 feet)" || /^Rope, hempen/.test(x.n));
+        camp.loot = [{ id: "l1", item: wand.n, ref: wand.id }, { id: "l2", item: wand.n, ref: wand.id }, { id: "l3", item: rope.n, ref: rope.id }, { id: "l4", item: rope.n, ref: rope.id }];
+        Store.save(camp); activeId = camp.id; addPCToCampaign(camp.id, c);
+        for (const id of ["l1", "l2", "l3", "l4"]) { const sel = document.createElement("select"); sel.dataset.lootgive = id; sel.innerHTML = `<option value="${c.id}">x</option>`; document.body.append(sel); sel.value = c.id; sel.dispatchEvent(new Event("change", { bubbles: true })); sel.remove(); }
+        const me = PCS.roster.find(x => x.id === c.id); out.loot = me.inv.map(i => i.n.split(" ")[0] + "×" + i.qty).join(","); }
       return out;
     });
 
@@ -151,6 +167,34 @@ const { chromium } = require("playwright");
     /* the Sage background adds its own gear after the class kit (a Quarterstaff and Robe stack with the Wizard's) and 8 gp */
     for (const [cls, [inv, gp]] of Object.entries(kitWant)) { assert.ok(r.kits[cls].inv.startsWith(inv), cls + ": " + r.kits[cls].inv); assert.equal(r.kits[cls].gp, gp + 8, cls + " gold"); }
     assert.equal(r.kit14, "Mace, Scale mail, Shield", "2014 kits unchanged");
+    assert.equal(r.weight, 65 + 6, "+1 plate weighs 65 lb, a Flame Tongue greatsword 6 lb");
+    assert.deepEqual(r.shield, { ac: 16 + 1 + 2 + 2, src: r.shield.src, id: "2014-srd14_shield-2" }, "2014 Shield, +2 with its stable id");
+    assert.match(r.shield.src, /Armor, \+1 \(Chain Mail\) 17 \+ Shield, \+2 \+4/, "AC line names the base armor");
+    assert.deepEqual(r.imp, { venom: ["magic", "Dagger", true], flame: [true, false], report: 2 }, "Companion App magic weapons");
+    assert.equal(r.loot, "Wand×1,Wand×1,Rope,×2", "loot: two wands stay two rows; rope stacks");
+    /* IDEA-1: spells an item casts show in the Spells box (even for a Fighter) and spend the item's charges */
+    await page.evaluate(() => document.querySelectorAll("dialog[open]").forEach(d => d.close()));
+    const wand = await page.evaluate(() => {
+      const x = IT.data["2014"].find(y => y.n === "Wand of Magic Missiles");
+      const c = pcEnsure(generateCharacter({ ed: "2014", cls: "Fighter", level: 1, seed: "c7w", race: "Human", bg: "Sage", method: "array", bonus: "fixed" }));
+      c.id = "c7wand"; c.inv = []; c.kitMoved = true;
+      const i = { id: uid("i"), ref: x.id, itemRules: inventoryRulesSnapshot(x), n: x.n, qty: 1, w: 1, eq: true };
+      const off = { ...i, id: uid("i"), eq: false };
+      c.inv.push(i, off); itemChargeInitialize(i, x, 7); itemChargeInitialize(off, x, 7);
+      PCS.roster.push(c); RC.id = c.id; pcRecompute(c); renderRosterTab();
+      return { box: !!document.querySelector("#sec-spells .item-spells"), n: document.querySelectorAll("#sec-spells .item-spell").length, noSpell: !c.spell };
+    });
+    assert.deepEqual(wand, { box: true, n: 1, noSpell: true }, "a Fighter with an equipped wand gets a Spells box; the unequipped one isn't listed");
+    const wandBox = page.locator("#sec-spells .item-spell");
+    assert.match(await wandBox.textContent(), /Wand of Magic Missiles.*7 of 7 charges left.*Magic Missile/s);
+    await wandBox.getByRole("button", { name: "Cast at level 3 · 3 charges" }).click();
+    await page.waitForFunction(() => rosterCur().inv[0].itemCharge.left === 4);
+    assert.match(await page.locator("#sec-spells .item-spell").textContent(), /4 of 7 charges left/);
+    assert.equal(await page.locator("#sec-spells .item-spell").getByRole("button", { name: "Cast at level 7 · 7 charges" }).isDisabled(), true, "not enough charges for level 7");
+    assert.equal(await page.evaluate(() => rosterCur().inv[1].itemCharge.left), 7, "the other wand keeps its charges");
+    await page.locator("#sec-spells .item-spell [data-prep-spell-info]").click();
+    await page.getByRole("dialog").filter({ hasText: "Viewing details" }).waitFor();
+
     assert.deepEqual(errors, []);
     console.log("c7-items: all checks passed");
   } finally {

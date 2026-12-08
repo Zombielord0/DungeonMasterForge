@@ -507,7 +507,7 @@ function preparedHTML(c, cast) {
   const counts = L ? prepCountsHTML(c, L) || `<div class="prep-count">${L.cantrips ? `<span>Cantrips <b class="${can > L.cantrips ? "over" : ""}">${can} / ${L.cantrips}</b></span>` : ""}<span>Spells ${L.word} <b class="${lev > L.n ? "over" : ""}">${lev} / ${L.n}</b></span>${c.cls === "Wizard" ? `<span class="muted">Wizards prepare from their spellbook.</span>` : ""}</div>` : "";
   const list = P.length ? lvls.map(l => `<div class="prep-lv">${l === 0 ? "Cantrips" : ordinal(l)}${cast && l ? prepSlotsText(c, l) : ""}</div><div class="prep-row"${cast ? ` data-oscope="spells-${l}"` : ""}>${(() => { const S = byL[l].slice().sort((a, b) => a.n.localeCompare(b.n)); if (!cast) return S.map(p => prepBubble(p)).join(""); const O = orderList(c, "spells", S, p => p.catalogKey?preparedEntryKey(p):p.ed+"|"+p.n); return O.map(([p, key], at) => prepBubble(p, true, orderBtns("spells", key, at, O.length, true), key)).join(""); })()}</div>`).join("")
     : L ? `<p class="muted" style="margin:8px 0 0">No spells ${L.word} yet. Use Prepare spells to search the ${esc(pcCastNames(c))} list, or pick spells from the Spells tab.</p>` : "";
-  return counts + list;
+  return counts + list + (cast ? itemSpellsHTML(c) : "");
 }
 function prepPanelHTML(c, pre = "pc") {
   const lvOpts = (c.spell.cantrips ? `<option value="0">Cantrips</option>` : "") + Array.from({ length: c.spell.max }, (_, i) => `<option value="${i + 1}">Level ${i + 1}</option>`).join("");

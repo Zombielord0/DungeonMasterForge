@@ -571,7 +571,7 @@ const { chromium } = require("playwright");
 
     assert.equal(await page.evaluate(() => {
       const c = generateCharacter({ seed: "REF", ed: "2024", cls: "Fighter", bg: "Lantern Keeper", bgGold50: true });
-      return c.kit.includes("Signal lantern") && c.startGold === 0;
+      return c.kit.includes("Signal lantern") && c.startGold === 4; /* the Fighter kit's own 4 gp (C7, SRD 5.2.1 option A) */
     }), true);
 
     await page.evaluate(() => { CB.ed = "2014"; cbStart(); });
@@ -4651,13 +4651,13 @@ const { chromium } = require("playwright");
     const phase4EquipmentOriginAudit=await page.evaluate(()=>{
       const build=(bg,gold=false)=>pcEnsure(generateCharacter({seed:"PHASE4-EQUIPMENT",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg,level:1,subclass:"none",bonus:"fixed",bgGold50:gold}));
       const a=build("Artisan");pcInvUpgrade(a);const q=backgroundSelectionRules(a).find(x=>x.id==="artisan");
-      const before=!a.inv.some(i=>i.n==="Artisan's Tools")&&backgroundEquipmentPlan(a)?.ready===false&&(+a.coins?.gp||0)===0;
+      const before=!a.inv.some(i=>i.n==="Artisan's Tools")&&backgroundEquipmentPlan(a)?.ready===false&&(+a.coins?.gp||0)===4; /* the Fighter kit's own 4 gp (C7) */
       const select=backgroundSelectionChange(a,q.key,"Smith's tools");const plan=backgroundEquipmentPlan(a);
       const claim=select&&plan.ready&&plan.gear.includes("Smith's tools")&&backgroundEquipmentClaim(a);
       const copy=pcEnsure(JSON.parse(JSON.stringify(a))),count=copy.inv.length,gp=copy.coins.gp;pcLevelTo(copy,2);
-      const once=claim&&!backgroundEquipmentClaim(copy)&&copy.inv.length===count&&copy.coins.gp===gp&&gp===32&&!backgroundSelectionChange(copy,q.key,"Smith's tools",true);
+      const once=claim&&!backgroundEquipmentClaim(copy)&&copy.inv.length===count&&copy.coins.gp===gp&&gp===36&&!backgroundSelectionChange(copy,q.key,"Smith's tools",true);
       const gold=build("Artisan",true);pcInvUpgrade(gold);
-      const cash=gold.coins.gp===50&&!backgroundEquipmentPlan(gold)&&backgroundSelectionRules(gold).some(r=>r.id==="artisan");
+      const cash=gold.coins.gp===54&&!backgroundEquipmentPlan(gold)&&backgroundSelectionRules(gold).some(r=>r.id==="artisan");
       const old=build("Artisan");delete old.backgroundEquipmentOrigin;pcInvUpgrade(old);const imported=build("Artisan");imported.importedFrom="fixture";pcInvUpgrade(imported);
       const noRetro=!backgroundEquipmentPlan(old)&&!backgroundEquipmentPlan(imported);
       const way=build("Wayfarer");pcInvUpgrade(way);const wg=backgroundSelectionRules(way).find(x=>x.id==="kit-gaming");const equipmentOnly=!!wg&&backgroundSelectionChange(way,wg.key,"Dice Set")&&backgroundEquipmentClaim(way)&&!backgroundSelectionEffects(way).tool.includes("Dice Set");

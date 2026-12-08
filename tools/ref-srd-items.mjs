@@ -29,6 +29,15 @@ export function correctLegacyItemMetadata(items) {
   return {...sourced,...c,type:p.type.replace(/^Staff, very rare\b/i,"Staff, "+c.r.toLowerCase())};
  })}};
 }
+// SRD 5.1 "Shield, +1, +2, or +3", missing from the archive (C7 QA-14, 2026-12-08). One row per bonus, as the archive
+// writes "Armor, +1". Appended with stable keys (ids 2014-srd14_shield-N), so no saved inventory reference moves.
+export function addLegacySrdShields(items) {
+ const mi=items["2014"].mi;
+ if(mi.some(x=>!x.src&&/^Shield, \+[1-3]$/.test(x.n)))fail("magic shields already in the archive; remove addLegacySrdShields");
+ const rows=[["Uncommon",1],["Rare",2],["Very Rare",3]].map(([r,rk],k)=>({k:"srd14_shield-"+(k+1),n:"Shield, +"+(k+1),cat:"Armor",type:"Armor (shield), "+r.toLowerCase(),r,rk,att:"",cons:false,base:true,
+  rulesSource:"SRD 5.1",d:"While holding this shield, you have a +"+(k+1)+" bonus to AC. This bonus is in addition to the shield's normal bonus to AC."}));
+ return {...items,"2014":{...items["2014"],mi:[...mi,...rows]}};
+}
 export function verifyAndAnnotateLegacyItemLinks(rows,items) {
  const index=new Map(items["2014"].mi.filter(x=>!x.src).map(x=>[x.n,x]));
  return rows.map(r=>{

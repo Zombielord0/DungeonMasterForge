@@ -126,3 +126,22 @@ Design: `docs/superpowers/specs/2026-11-29-sheet-reorder-design.md`. Code: `src/
 - **Extra-book species languages:** `bookSpeciesLanguages(entry)` (`07c-species.js`) reads the book's "Languages." line into fixed languages and one "A or B" pick (`CHOICES["Book species language"]`, 2014 rules).
 - **Imports:** when a file names a species' source book the Forge doesn't have, `compImport` won't use a same-named species from a different extra book; the species is made as homebrew. A vague source such as "Homebrew" counts as a book we don't have.
 - Checks: `npm run test:rules-fixes-3`.
+
+## Magic items on the sheet (C7 QA pass, 2026-12-08)
+
+`src/app/13j-item-rules.js` holds the item rules the sheet works out for itself. `itemRuleOf(i, ref)` reads the built-in SRD item (never extra-book, custom or reference-only rows) and returns what it does:
+- **Scores:** set to a number (Gauntlets of Ogre Power, Headband of Intellect, Amulet of Health, the Belts of Giant Strength) or add up to a cap (Belt of Dwarvenkind, the Ioun Stones). The 2024 Belt of Giant Strength and Ioun Stone have a Kind picker in Item details (`i.variant`, `ITEM_VARIANTS`); until one is picked the AC box warns. `effScore(c, a)` is the score after items (the higher of the item's and your own); `pcRecompute` builds `c.mods` from it, and the score box shows "16 with Ioun Stone". Hit points follow a Constitution item on and off (`itemHpApply`, `c.hpItemAdj`, cleared by `pcLevelTo`).
+- **AC and spells:** Robe of the Archmagi (base AC 15 + DEX, +2 spell DC and attack), Staff of Power (+2 AC), the staffs' and Wand of the War Mage's spell attack bonus (`itemSpellBonus`).
+- **Armor:** Elven Chain counts as trained; Mithral has no Strength need and no Stealth disadvantage. Barding is a mount's armor and never counts.
+- **Weapons:** Sun Blade (finesse, radiant, +1d8 vs undead), Flame Tongue (+2d6 fire while lit: the Ablaze box in Item details, `i.lit`), Frost Brand, Mace of Disruption. +N ammunition adds its own attack rows ("Longbow with Arrows, +1", `itemAmmoRows`).
+- **Winged Boots:** 2014 fly speed; 2024 a note (it costs a charge).
+- **Weight:** a magic weapon or armor with no weight of its own uses its base item's (`invRowWeight`).
+- **2014 Shield, +1/+2/+3:** missing from the SRD 5.1 data; `addLegacySrdShields` in `tools/ref-srd-items.mjs` adds them at build time with stable keys (`srd14_shield-N`). `data/items.json` is fingerprinted, so don't edit it.
+- **Labels:** AC lines and attacks name the base item ("Armor, +1 (Chain Mail)"; `gearLabel`).
+- **2024 starting equipment:** `REVISED_CORE_KITS` in `07a-classes.js` (SRD 5.2.1 option A for each class, with its gold `kitGp`), merged by `classData`.
+- **Companion App import:** magic items in the gear list become catalog magic items (`impMagic`), keeping attuned and equipped.
+- **Tracker loot:** only plain gear stacks when given to a character; magic, custom and charged items stay one row each.
+- **Shops:** buy several at once (the number box on rows with more than one in stock; `itBuy(x, n)`).
+- **Spells from items (IDEA-1):** wands, staffs and other items whose charge rules list spells (`spellChargeCosts`) show under Spells → From magic items (`itemSpellsHTML`, `itemSpellList`), even for characters who can't cast. Cast spends the charges through `itemChargeUse` (the same as Item details), never a spell slot. Set the item's charges in Item details first.
+- Not done: Rod of the Pact Keeper (not in the SRD data), Ioun Stone of Mastery, Boots of Striding and Springing.
+Tests: `npm run test:c7-items`, `test/item-rules.test.mjs`.

@@ -341,7 +341,9 @@ document.addEventListener("change", e => {
   if (!it || !p || !camp.party?.some(entry => entry.pcId === p.id)) return;
   itLoad(); const ref = (it.ref && itFind(it.ref)) || [...itCustomList(), ...IT.data[edOf(p)]].find(x => x.n.toLowerCase() === String(it.item || "").toLowerCase());
   p.inv = p.inv || [];
-  const ex = p.inv.find(i => i.n.toLowerCase() === String(it.item || "").toLowerCase());
+  /* only plain gear stacks: a magic item keeps its own row, so its charges, attunement and base weapon stay its own (C7 QA-11) */
+  const plain = x => !x || (x.kind !== "magic" && x.kind !== "custom" && !itemChargeContract(x));
+  const ex = plain(ref) && p.inv.find(i => i.n.toLowerCase() === String(it.item || "").toLowerCase() && plain(inventoryCatalogItem(i, edOf(p))) && !i.itemCharge && !i.itemDaily && !i.rodEnergy);
   if (ex) ex.qty = (+ex.qty || 1) + 1;
   else p.inv.push({ id: uid("i"), ref: ref ? ref.id : it.ref, itemRules: it.itemRules || inventoryRulesSnapshot(ref), n: it.item || "Loot", qty: 1, w: ref ? ref.w || 0 : 0, att: !!(ref && ref.att), attuned: false, value: it.value || (ref ? ref.c : ""), note: String(it.notes || "").slice(0, 120) });
   it.holder = p.name; it.givenTo = p.name; Store.save(camp); pcPersist();

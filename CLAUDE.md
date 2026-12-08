@@ -143,6 +143,7 @@ Live site: https://dungeonmasterforge.netlify.app (Netlify; production branch `m
 | `13d-choices.js` | Choices inside features and feats (`CHOICES`), the equipped-items list |
 | `13e-sheet.js` | The roster and the editable sheet (`renderRosterMain`), its events, older-save upgrades |
 | `13i-reorder.js` | Rearranging the sheet (2026-11-29): boxes in each person's own order (`sheetBoxesApply`, `dmforge.sheetLayout.v1`) and list entries in the character's order (`orderList`, `c.order`); see `docs/features/characters.md` |
+| `13j-item-rules.js` | **Magic item rules on the sheet** (C7, 2026-12-08): score items (`effScore`), AC and spell bonuses, weapon extras, +N ammunition, item weights (`invRowWeight`) and spells cast from items' charges (`itemSpellsHTML`); see `docs/features/characters.md`, "Magic items on the sheet" |
 | `14-boot.js` | The toolbar, `route()` (switching tabs) and start-up |
 | `15-torch.js` | Live flames on the background picture's torches (`BACKDROPS`), and the header torches: at most 30 frames a second (20 and normal resolution on phones), header torches skipped while the header is away |
 | `16-character-import.js` | Companion App, PDF and Fifth Edition Character Sheet (XML) import, the Import character window |

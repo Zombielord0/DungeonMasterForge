@@ -262,7 +262,7 @@ function shopRender() {
       <div style="flex:0 0 auto"><button class="btn sm" type="button" id="shopRestock" title="Sold-out items come back and the stock is rolled again">🔄 Restock</button></div>
       <div style="flex:0 0 auto"><button class="btn sm" type="button" id="shopWorld">Edit in the World</button></div>
     </div>
-    ${s.stock.length ? `<table class="shop-tbl"><thead><tr><th>Item</th><th>Price</th><th>In stock</th><th></th></tr></thead><tbody>${s.stock.map((x, i) => `<tr class="${x.qty ? "" : "sold"}"><td>${esc(x.n)}${x.kind === "magic" ? ` <span class="tag">${esc(rarName(x))}</span>` : ""}</td><td>${shopRowPrice(s, x, i)}</td><td>${x.qty}</td><td><button class="btn sm" type="button" data-shopbuy="${i}" ${x.qty && itemAcquirable(x) ? "" : "disabled"}>Buy</button></td></tr>`).join("")}</tbody></table>`
+    ${s.stock.length ? `<table class="shop-tbl"><thead><tr><th>Item</th><th>Price</th><th>In stock</th><th></th></tr></thead><tbody>${s.stock.map((x, i) => `<tr class="${x.qty ? "" : "sold"}"><td>${esc(x.n)}${x.kind === "magic" ? ` <span class="tag">${esc(rarName(x))}</span>` : ""}</td><td>${shopRowPrice(s, x, i)}</td><td>${x.qty}</td><td class="shop-buy">${x.qty > 1 && itemAcquirable(x) ? `<input type="number" class="shop-n" min="1" max="${x.qty}" value="1" data-shopn="${i}" aria-label="How many ${esc(x.n)} to buy">` : ""}<button class="btn sm" type="button" data-shopbuy="${i}" ${x.qty && itemAcquirable(x) ? "" : "disabled"}>Buy</button></td></tr>`).join("")}</tbody></table>`
       : `<p class="muted">Nothing on the shelves today. Press Restock, or make a shop with more stock in the World builder.</p>`}
     <p class="hint" style="margin:8px 0 0">Buy pays from the coins of the character chosen in “Give items to” below, and puts the item in their inventory. Type in a price to set your own; empty it to go back to the markup price. Eligible revised Crafter characters pay 20% less for catalog nonmagical gear, rounded to the nearest copper piece; shared prices are unchanged.</p>`;
 }
@@ -287,7 +287,9 @@ $("#itShop").addEventListener("click", async e => {
   if (e.target.id === "shopRestock") { if (!(await confirmBox("Restock?", "Sold-out items come back and the stock is rolled again.", "Restock"))) return; shopRestock(IT.shop); shopSave(); shopRender(); return; }
   const b = e.target.closest("[data-shopbuy]"); if (!b) return;
   const s = IT.shop, x = s.stock[+b.dataset.shopbuy], c = standardPCById(($("#itTarget") || {}).value); if (!x || !x.qty) return;
-  if (c && itBuy({ ...x, gp: shopPrice(s, x) })) { x.qty--; shopSave(); shopRender(); }
+  /* buy several of one item at once (C7 IDEA-4), never more than the shop has */
+  const box = $(`[data-shopn="${b.dataset.shopbuy}"]`), n = clamp(Math.floor(+(box && box.value) || 1), 1, x.qty);
+  if (c && itBuy({ ...x, gp: shopPrice(s, x) }, n)) { x.qty -= n; shopSave(); shopRender(); }
 });
 /* Phones fold the Items filters behind a Filters button, as the Spells tab does. */
 function itFiltersSync() { const b = document.getElementById("itFiltersBtn"); if (!b) return; const n = ["itGroup", "itMType", "itAtt", "itMax", "itBook"].filter(id => (document.getElementById(id) || {}).value).length + document.querySelectorAll("#itRar .chip.on").length + (IT.mode && IT.mode !== "all" ? 1 : 0), open = $("#itForm").classList.contains("filters-open"); b.textContent = `${open ? "▴" : "▾"} Filters${n ? ` · ${n} on` : ""}`; b.setAttribute("aria-expanded", String(open)); }
@@ -335,15 +337,18 @@ function crafterPurchasePrice(c,x,canonical){
   const eligible=edOf(c)==="2024"&&featTaken(c,"Crafter")&&x.kind==="gear"&&canonical?.kind==="gear"&&canonical.id===x.id;
   return eligible?Math.round(price*80)/100:price;
 }
-function itBuy(x) {
+function itBuy(x, n = 1) {
   if(!itemAcquisitionAllowed(x))return false;
   const c = standardPCById($("#itTarget").value);
   if (!c) { toast("Save a character on the Characters tab first"); return; }
   const base = x.gp;
   if (base === null || base === undefined || !Number.isFinite(+base) || +base<0) { toast(`${x.n} has no set price. Give it instead, and take the coins off by hand.`); return; }
   const price=crafterPurchasePrice(c,x,x.id?itFind(x.id):null),discount=price<+base?" (Crafter discount)":"";
-  if (!payCoins(c, price)) { toast(`${c.name} can't afford ${x.n} (${fmtGp(price)}${discount}); they have ${coinText(c)}.`); return; }
-  itGive(x, true); toast(`${c.name} bought ${x.n} for ${fmtGp(price)}${discount} and has ${coinText(c)} left.`); return true;
+  n = Number.isSafeInteger(n) && n >= 1 && n <= 999 ? n : 1;
+  const total = Math.round(price * n * 100) / 100, what = n > 1 ? `${n} × ${x.n}` : x.n;
+  if (!payCoins(c, total)) { toast(`${c.name} can't afford ${what} (${fmtGp(total)}${discount}); they have ${coinText(c)}.`); return; }
+  for (let k = 0; k < n; k++) itGive(x, true);
+  toast(`${c.name} bought ${what} for ${fmtGp(total)}${discount} and has ${coinText(c)} left.`); return true;
 }
 function itGive(x, quiet) {
   if(!itemAcquisitionAllowed(x))return false;
