@@ -284,6 +284,28 @@ function wizardBookAdd(c,selection){
   c.wizardBook.spells.push(wizardBookEntry(spell));
   return true;
 }
+// Only the revised Standard Wizard's ordinary outside-source copying is priced here.
+function wizardBookCopyQuote(c,key){
+  if(!wizardBookActive(c)||edOf(c)!=="2024"||!clsLv(c,"Wizard")||CharacterProgression.isGestalt(c)||c.death?.dead)return null;
+  const sub=c.cls==="Wizard"?c.subclass:c.multi?.find(row=>row.cls==="Wizard")?.subclass;
+  if(sub&&sub!=="none"){
+    if(!["Abjurer","Diviner","Evoker","Illusionist"].includes(sub))return null;
+    const entry=subclassEntry("2024","Wizard",sub,false,characterSubclassPrinting(c,"Wizard"));
+    if(entry&&(!entry.book||entry.compatibility))return null;
+  }
+  const spell=spellByCatalogKey("2024",key);
+  if(!wizardBookEligible(c,spell)||spell.hb||!(spell.c||[]).includes("Wizard")||wizardBookContains(c,spell))return null;
+  return {spell,gp:50*spell.l,hours:2*spell.l};
+}
+function wizardBookCopy(c,key){
+  const quote=wizardBookCopyQuote(c,key);
+  if(!quote)return "That spell is not eligible for ordinary paid copying.";
+  const wallet={coins:c.coins};
+  if(!payCoins(wallet,quote.gp))return "Not enough coins to copy this spell.";
+  if(!wizardBookAdd(c,key))return "The spellbook changed. Choose a spell again.";
+  c.coins=wallet.coins;
+  return "";
+}
 function wizardBookRemove(c,selection){
   if(!wizardBookActive(c))return false;
   const spells=c.wizardBook.spells;
@@ -351,7 +373,7 @@ function wizardBookHTML(c){
     const cast=s?'<button type="button" class="prep-b" data-wizard-book-cast="'+esc(spellCatalogKey(s))+'">'+esc(name)+'</button>':esc(name);
     return '<span class="prep-chip">'+cast+'<button type="button" class="prep-x" data-wizard-book-remove="'+esc(wizardBookToken(entry))+'" aria-label="Remove '+esc(name)+' from spellbook">✕</button></span>';
   });
-  return '<div class="choice"><b>Wizard spellbook</b><p class="hint">'+spells.length+' recorded · '+minimum+' spells from normal Wizard level advancement before additional copied spells. Record copying expenses and special subclass additions manually.</p><label class="field">Record a spell<select data-wizard-book-add aria-label="Add spell to spellbook"><option value="">Choose…</option>'+opts.map(s=>'<option value="'+esc(spellCatalogKey(s))+'">'+esc(label(s))+'</option>').join("")+'</select></label><div class="prep-row">'+rows.join("")+'</div>'+wizardMemorizeHTML(c,label)+'</div>';
+  return '<div class="choice"><b>Wizard spellbook</b><p class="hint">'+spells.length+' recorded · '+minimum+' spells from normal Wizard level advancement before additional copied spells. Record advancement or a spell already paid for without deducting coins. Legacy and special copying rules are handled manually.</p><div data-wizard-book-controls><label class="field">Spell to add<select data-wizard-book-add aria-label="Add spell to spellbook"><option value="">Choose…</option>'+opts.map(s=>'<option value="'+esc(spellCatalogKey(s))+'">'+esc(label(s))+'</option>').join("")+'</select></label><p class="hint" data-wizard-book-quote aria-live="polite"></p><button type="button" class="btn sm" data-wizard-book-record disabled>Record without charging</button> <button type="button" class="btn sm" data-wizard-book-copy hidden disabled>Pay and record copy</button></div><div class="prep-row">'+rows.join("")+'</div>'+wizardMemorizeHTML(c,label)+'</div>';
 }
 function togglePrep(c, s, ed) {
   pcEnsure(c);

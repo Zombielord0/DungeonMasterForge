@@ -25,8 +25,8 @@ const server = http.createServer(async (req, res) => {
     p.on("pageerror",e=>errors.push(e.message));
     await p.goto(`http://127.0.0.1:${server.address().port}/#roster`);
     await p.waitForFunction(()=>typeof wizardMemorizeOptions==="function"&&typeof renderRosterTab==="function");
-    const seed=options=>p.evaluate(({ed="2024",cls="Wizard",level=5,multi=[]})=>{
-      const c=pcEnsure(generateCharacter({ed,cls,level,multi,subclass:"none",seed:"C1-warcaster",race:"Human",bg:"Sage"}));
+    const seed=options=>p.evaluate(({ed="2024",cls="Wizard",level=5,multi=[],subclass="none"})=>{
+      const c=pcEnsure(generateCharacter({ed,cls,level,multi,subclass,seed:"C1-warcaster",race:"Human",bg:"Sage"}));
       c.id="c1-warcaster";c.name="C1 warcaster test";
       if(cls==="Wizard"){
         const record=n=>{
@@ -104,6 +104,55 @@ const server = http.createServer(async (req, res) => {
     await short();
     assert(!await p.evaluate(()=>wizardMemorizeOptions(rosterCur()).out.some(([,s])=>s.n==="Magic Missile")));
     console.log("PASS legacy and below-level Wizard cannot swap; shared multiclass preparation stays manual");
+
+    const selectBook=async name=>{
+      const selector=p.locator("[data-wizard-book-add]");
+      const option=selector.locator("option").filter({hasText:new RegExp(`^${name} ·`)});
+      await selector.selectOption(await option.getAttribute("value"));
+    };
+    const bookPayment=p.locator("[data-wizard-book-copy]");
+    const bookRecord=p.locator("[data-wizard-book-record]");
+    const wallet=()=>p.evaluate(()=>rosterCur().coins);
+    await seed({subclass:"Evoker"});
+    await p.evaluate(()=>{rosterCur().coins={pp:13,sp:5};pcPersist();});
+    await selectBook("Misty Step");
+    assert.match(await p.locator("[data-wizard-book-quote]").textContent(),/100 GP and 4 hours/);
+    assert(!(await roster()).book.includes("Misty Step"),"selection alone changes neither wallet nor book");
+    await bookPayment.click();
+    assert.match(await p.locator("#modalMsg").textContent(),/4 hours.*100 GP/);
+    await p.locator("#modalNo").click();
+    assert.deepEqual(await wallet(),{pp:13,sp:5});
+    await bookPayment.click();
+    await p.locator("#modalYes").click();
+    assert.deepEqual(await wallet(),{pp:3,ep:0,gp:0,sp:5,cp:0});
+    assert((await roster()).book.includes("Misty Step"));
+    assert(!(await roster()).names.includes("Misty Step"),"copying does not prepare the spell");
+    assert.equal((await roster()).used,1,"copying does not use a spell slot");
+    await selectBook("Counterspell");
+    await bookPayment.click();
+    await p.locator("#modalYes").click();
+    assert.match(await p.locator("#toast").textContent(),/Not enough coins/);
+    assert(!(await roster()).book.includes("Counterspell"));
+    assert.deepEqual(await wallet(),{pp:3,ep:0,gp:0,sp:5,cp:0});
+    await bookRecord.click();
+    assert((await roster()).book.includes("Counterspell"),"manual or advancement recording remains available");
+    assert.deepEqual(await wallet(),{pp:3,ep:0,gp:0,sp:5,cp:0});
+    await p.reload();await p.waitForFunction(()=>typeof rosterCur==="function"&&rosterCur());
+    assert((await roster()).book.includes("Misty Step"));
+    assert.deepEqual(await wallet(),{pp:3,ep:0,gp:0,sp:5,cp:0});
+    assert(await p.evaluate(()=>!wizardBookCopyQuote(rosterCur(),spellCatalogKey(spellOf("2024","Misty Step")))),"recorded printing cannot be charged again");
+    assert(await p.evaluate(()=>{
+      const c=rosterCur(),key=spellCatalogKey(spellOf("2024","Fly"));
+      const low={...c,level:1,subclass:"none"};
+      const special={...c,subclass:"Order of Scribes"};
+      return !wizardBookCopyQuote(low,key)&&!wizardBookCopyQuote(special,key);
+    }),"a higher character level or a special tradition is not ordinary Wizard copying");
+    await seed({ed:"2014"});
+    await selectBook("Misty Step");
+    assert(!(await bookPayment.isVisible()),"legacy and subclass-specific costs are not guessed");
+    await bookRecord.click();
+    assert((await roster()).book.includes("Misty Step"));
+    console.log("PASS revised Wizard copying quote, confirm and cancel, insufficient funds, manual recording, reload and legacy boundaries");
 
     for(const ed of ["2014","2024"]){
       await seed({ed,cls:"Warlock",level:15});
