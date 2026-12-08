@@ -4,7 +4,7 @@ import vm from "node:vm";
 import {readFileSync} from "node:fs";
 const fight=readFileSync(new URL("../src/app/05b-fight.js",import.meta.url),"utf8");
 const abilities=readFileSync(new URL("../src/app/13b-abilities-rests.js",import.meta.url),"utf8");
-const ctx=vm.createContext({FIGHT_ABS:[["str"],["dex"],["con"]],fightMonster:m=>({mon:m.stat,ed:m.ed}),monsterReferenceOnly:m=>!!m.ref,normalizeSourceRules:r=>r,pcSaveBonus:p=>p.bonus,rollState:p=>p.state,hasHalflingLuck:()=>false,tomeLineage:()=>false,starryForm:()=>null,edOf:p=>p.ed,classFeatureLevel:()=>0});
+const ctx=vm.createContext({allyStatic:m=>!!m?.summoned&&!m.summoned.creature,FIGHT_ABS:[["str"],["dex"],["con"]],fightMonster:m=>({mon:m.stat,ed:m.ed}),monsterReferenceOnly:m=>!!m.ref,normalizeSourceRules:r=>r,pcSaveBonus:p=>p.bonus,rollState:p=>p.state,hasHalflingLuck:()=>false,tomeLineage:()=>false,starryForm:()=>null,edOf:p=>p.ed,classFeatureLevel:()=>0});
 vm.runInContext(fight.slice(fight.indexOf("function fightSaveSpec("),fight.indexOf("// Save roll results live on the prompt"))+"\n"+abilities.slice(abilities.indexOf("function aoeSavePreview("),abilities.indexOf("function aoeRoll()")),ctx);
 const roll=vm.runInContext("aoeSavePreview",ctx),amt=vm.runInContext("aoeSaveDamage",ctx);
 test("area saves respect character bonuses, conditions and exact monster printing",()=>{

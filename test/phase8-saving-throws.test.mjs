@@ -4,7 +4,7 @@ import {readFileSync} from "node:fs";
 import vm from "node:vm";
 const s=readFileSync(new URL("../src/app/05b-fight.js",import.meta.url),"utf8");
 const code=s.slice(s.indexOf("function fightSaveSpec("),s.indexOf("\nfunction fightOnTurn("));
-const ctx=vm.createContext({FIGHT_ABS:[["str"],["dex"],["con"]],fightWho:(c,e,k)=>e.w,fightCondList:(e,w)=>w.m?.conds||[],fightMonster:m=>({mon:m.stat}),monsterReferenceOnly:m=>!!m.ref,normalizeSourceRules:r=>r,pcSaveBonus:p=>p.bonus,rollState:p=>p.state,hasHalflingLuck:()=>false,tomeLineage:()=>false,starryForm:p=>p.form,edOf:p=>p.ed,classFeatureLevel:()=>0});
+const ctx=vm.createContext({allyStatic:m=>!!m?.summoned&&!m.summoned.creature,FIGHT_ABS:[["str"],["dex"],["con"]],fightWho:(c,e,k)=>e.w,fightCondList:(e,w)=>w.m?.conds||[],fightMonster:m=>({mon:m.stat}),monsterReferenceOnly:m=>!!m.ref,normalizeSourceRules:r=>r,pcSaveBonus:p=>p.bonus,rollState:p=>p.state,hasHalflingLuck:()=>false,tomeLineage:()=>false,starryForm:p=>p.form,edOf:p=>p.ed,classFeatureLevel:()=>0});
 vm.runInContext(code,ctx);
 const spec=vm.runInContext("fightSaveSpec",ctx),preview=vm.runInContext("fightSavePreview",ctx);
 test("foe saves use exact printing, listed bonus, condition rules and exhaustion",()=>{

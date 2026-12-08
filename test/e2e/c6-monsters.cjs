@@ -216,6 +216,9 @@ const { chromium } = require("playwright");
       const card = { id: "cmp1", kind: "familiar", ed: "2014", n: "Owl", nick: "Hoot", hp: 1, max: 1 }, owlPc = { ...caster, id: "pc-sum", companions: [card] };
       const owl = compFightRecord(host, fight, host.party[0], owlPc, card, 9);
       fight.enemies.push(owl);
+      /* a card creature that fell in the fight can join again once healed (C6.3 review) */
+      const owlHp = owl.hp; owl.hp = 0; const rejoin = compFightRecord(host, fight, host.party[0], owlPc, card, 9); owl.hp = owlHp;
+      out.companionRejoin = !!rejoin && rejoin.name === "Hoot"; why.companionRejoin = JSON.stringify(rejoin);
       out.companionFight = ride.summoned.duringOwner && !encOrder(host, fight).some(o => o.key === ride.id) && owl?.name === "Hoot" && owl.hp === 1 && owl.init === 9
         && owl.summoned.ownInit && compFightRecord(host, fight, host.party[0], owlPc, card, 9) === null && fightMonster(owl, host)?.mon?.n === "Owl";
       why.companionFight = JSON.stringify(owl);
@@ -238,13 +241,20 @@ const { chromium } = require("playwright");
       const after = Store.get(camp.id).encounters[0].enemies.filter(m => m.summoned?.creature);
       const status = document.querySelector("[data-summon-creatures-status]")?.textContent || "";
       actClose();
+      /* the count follows the chosen creature's maximum (C6.3 review) */
+      const conj = dmData("spellData")["2014"].find(x => x.n === "Conjure Animals" && !x.src);
+      actDialog(summonCreatureHTML(wiz, conj, "2014", 3, null));
+      const pick = document.querySelector("#summonCreatureMon"), low = [...pick.options].find(o => +o.dataset.max < +pick.options[0].dataset.max);
+      pick.value = low.value; pick.dispatchEvent(new Event("change", { bubbles: true }));
+      const count = document.querySelector("#summonCreatureCount"), countOk = count.value === low.dataset.max && count.max === low.dataset.max;
+      actClose();
       const box = document.createElement("div"); box.innerHTML = compSectionHTML(wiz); const btn = box.querySelector("[data-comp-fight]");
       compFightAdd(wiz, "cmpUI");
       const all = Store.get(camp.id).encounters[0].enemies.filter(m => m.summoned?.creature);
       PCS.roster = PCS.roster.filter(x => x.id !== wiz.id);
-      return { added: after.length, status, button: !!btn, owl: all.some(m => m.name === "Hoot"), realCard };
+      return { added: after.length, status, button: !!btn, owl: all.some(m => m.name === "Hoot"), realCard, countOk };
     });
-    r.out.summonUI = ui.realCard && ui.added === 3 && /Added 3 × Skeleton/.test(ui.status) && ui.button && ui.owl; r.why.summonUI = JSON.stringify(ui);
+    r.out.summonUI = ui.realCard && ui.countOk && ui.added === 3 && /Added 3 × Skeleton/.test(ui.status) && ui.button && ui.owl; r.why.summonUI = JSON.stringify(ui);
     for (const [key, value] of Object.entries(r.out)) assert.ok(value === true, "C6 fix " + key + ": " + (r.why[key] || ""));
     assert.deepEqual(errors, []);
     console.log("PASS C6 monsters: " + Object.keys(r.out).join(", "));

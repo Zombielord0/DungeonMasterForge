@@ -63,6 +63,12 @@ function summonCreatureHTML(pc, sp, ed, slot, concentration) {
   <label>How many<input id="summonCreatureCount" type="number" min="1" max="${opts[0].max}" step="1" value="${opts[0].max}"></label>
   <button type="button" class="btn sm primary" data-summon-creatures>Add to the fight</button><p role="status" data-summon-creatures-status></p></div>`;
 }
+/* the "How many" box follows the chosen creature's maximum */
+document.addEventListener("change", ev => {
+  if (ev.target?.id !== "summonCreatureMon") return;
+  const max = +ev.target.selectedOptions[0]?.dataset.max, count = $("#summonCreatureCount");
+  if (count && max > 0) { count.max = String(max); count.value = String(max); }
+});
 function summonCreatureApply() {
   const cast = ACTX.summonCreatures, pc = ACTX.c, status = $("[data-summon-creatures-status]"), say = msg => { if (status) status.textContent = msg; };
   if (!cast || cast.added || pc?.id !== cast.pcId) return say("These creatures are already in the fight, or the cast is unavailable.");
@@ -83,7 +89,7 @@ function summonCreatureApply() {
 function compFightRecord(c, e, owner, pc, x, init) {
   const mon = compFind(x);
   if (!mon || x.kind === "wild" || e?.status !== "Active" || !c.party?.some(p => p.id === owner?.id && p.pcId === pc?.id)) return null;
-  if (e.enemies.some(m => !m.summoned?.ended && m.summoned?.pcId === pc.id && m.summoned?.card === x.id)) return null;
+  if (e.enemies.some(m => !m.summoned?.ended && m.hp > 0 && m.summoned?.pcId === pc.id && m.summoned?.card === x.id)) return null; /* a fallen one can join again once healed */
   const ed = x.ed === "2014" ? "2014" : "2024", own = x.kind === "familiar", hp = Math.max(0, Math.min(+x.max || mon.hp, Number.isFinite(+x.hp) ? +x.hp : mon.hp));
   if (!hp) return null;
   return { id: uid("summoned"), name: x.nick || mon.n, stat: mon.n, statEdition: ed, statRef: bsPrintingRef(mon, ed), cr: mon.cr, xp: 0, ac: foeAC(mon), hp, max: +x.max || mon.hp,
