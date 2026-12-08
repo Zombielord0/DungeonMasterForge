@@ -4557,10 +4557,12 @@ const { chromium } = require("playwright");
         for(const f of feats)c.feats.push({f:"Feat: "+f});c.choices={...c.choices,"Feat casting ability: Mark of Making":["int"],...choices};syncGrantedSpells(c);return c;};
       const prepared=(c,n,feat)=>c.prepared.some(p=>p.n===n&&p.sources?.some(s=>s.name===feat));
       // Potent Dragonmark at level 5: a level 3 Dragonmark slot (half the level, rounded up) that comes back on a Short Rest,
-      // the Mark of Making's list always prepared up to that slot's level, and the slot casts only those spells.
+      // the Mark of Making's whole list always prepared (review, 2026-12-08: no level limit), and the slot casts only those spells
+      // of its level or lower.
       const p=make(5,["Potent Dragonmark"]),slot=()=>pcResources(p).find(r=>r.key==="potentDragonmark");
       out.slot=potentDragonmark(p)&&slot()?.max===1&&slot()?.recharge==="short"&&/level 3/.test(slot()?.name||"")&&potentSlotLevel(p)===3;
-      out.prepared=prepared(p,"Identify","Potent Dragonmark")&&prepared(p,"Elemental Weapon","Potent Dragonmark")&&!prepared(p,"Fabricate","Potent Dragonmark");
+      out.prepared=prepared(p,"Identify","Potent Dragonmark")&&prepared(p,"Elemental Weapon","Potent Dragonmark")&&prepared(p,"Fabricate","Potent Dragonmark")&&prepared(p,"Creation","Potent Dragonmark")
+        &&!castOpts(p,spellOf("2024","Fabricate")).some(o=>o[0]==="potentDragonmark");
       const identify=spellOf("2024","Identify"),weapon=spellOf("2024","Magic Weapon"),opt=(c,sp)=>castOpts(c,sp).find(o=>o[0]==="potentDragonmark");
       out.cast=!!opt(p,identify)&&!opt(p,identify)[3]&&!!opt(p,weapon)&&castSlotLevel(p,identify,"potentDragonmark")===3&&spellCaster(p,identify,"potentDragonmark").ab==="int";
       p.used={...p.used,potentDragonmark:1};out.spent=!!opt(p,identify)?.[3];pcRest(p,"short");out.shortRest=!p.used.potentDragonmark;

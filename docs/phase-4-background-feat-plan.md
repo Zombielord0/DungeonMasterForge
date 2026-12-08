@@ -148,7 +148,7 @@ Verified preceding exact-head Checks run 46506042096 passed all 56 suites on 67d
   - Sentinel: Vigilant Guardian's text adds the one attack.
   - Warding: an Improved Warding reaction, proficiency bonus uses per Long Rest (`greaterWarding`).
 - **Potent Dragonmark** (`potentDragonmark`, needs level 4 and a Dragonmark feat):
-  - the mark's Spells of the Mark list is always prepared, up to the slot's level;
+  - the mark's whole Spells of the Mark list is always prepared (no level limit; the review caught an early limit);
   - one Dragonmark slot (`potentDragonmark`, level `potentSlotLevel` = half the level rounded up, at most 5) comes back on a Short Rest and casts only spells from the Dragonmark feat or this feat (`potentDragonmarkSource`, `potentCastOptions`).
   - Aberrant Dragonmark has no list, so its slot casts only the Aberrant spell.
 - **Boon of Siberys** (`boonSiberys`):

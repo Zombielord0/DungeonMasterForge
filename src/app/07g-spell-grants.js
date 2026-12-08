@@ -1777,9 +1777,10 @@ function syncGrantedSpells(c) {
       continue;
     }
     if(name==="Potent Dragonmark"){
-      /* Dragonmark Preparation: the mark's Spells of the Mark list (Aberrant Dragonmark has none), up to the Dragonmark slot's level */
+      /* Dragonmark Preparation: the mark's whole Spells of the Mark list (Aberrant Dragonmark has none); the Dragonmark slot
+         casts only those of its level or lower (potentDragonmarkSource, 13c) */
       const markName=potentDragonmark(c)?potentDragonmarkMark(c):"",list=REVISED_DRAGONMARKS[markName]?.list,ab=list?revisedDragonmarkAbility(c,markName):"";
-      if(list&&ab)addBoundTrack({1:Object.entries(list).filter(([l])=>+l<=potentSlotLevel(c)).flatMap(([,names])=>names)},level,{kind:"feat",name,book:"efota",feature:"Dragonmark Preparation",ab},()=>({}));
+      if(list&&ab)addBoundTrack({1:Object.values(list).flat()},level,{kind:"feat",name,book:"efota",feature:"Dragonmark Preparation",ab},()=>({}));
       continue;
     }
     if(name==="Boon of Siberys"){
