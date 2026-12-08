@@ -91,7 +91,6 @@ function summonCreatureRecords(c, e, owner, cast, mon, count, o = {}) {
   if (o.cap && count > o.cap) return null;
   const init = o.ownInit ? (prior.length ? prior[0].init : Number.isFinite(o.init) ? o.init : summonGroupInit(mon).total) : "";
   const same = prior.filter(m => m.stat === mon.n).length, numbered = count > 1 || same > 0;
-  if (same === 1 && prior.find(m => m.stat === mon.n).name === mon.n) prior.find(m => m.stat === mon.n).name = mon.n + " 1";
   return Array.from({ length: count }, (_, i) => ({ id: uid("summoned"), name: numbered ? `${mon.n} ${same + i + 1}` : mon.n, stat: mon.n, statEdition: cast.edition, statRef: bsPrintingRef(mon, cast.edition),
     cr: mon.cr, xp: 0, ac: foeAC(mon), hp: mon.hp, max: mon.hp, init, cond: "", boss: false,
     summoned: { castId: cast.id, ownerId: owner.id, pcId: cast.pcId, spell: cast.spell, source: "", edition: cast.edition, slot: cast.slot, creature: true,
@@ -104,8 +103,9 @@ function summonCreatureHTML(pc, sp, ed, slot, concentration) {
   const note = sp.src ? "" : summonCreatureNote(sp.n, ed); if (note) return `<p class="hint">${esc(note)}</p>`;
   /* book creatures come with the extra monsters, fetched the first time they're needed: show a placeholder, then the card */
   if (sp.src && summonSpellDef(sp.n, sp.src) && !extraMonstersReady) {
-    dmLoadExtraMonsters().then(ok => { const box = $("[data-summon-wait]"); if (box && ACTX.c === pc) box.outerHTML = ok ? summonCreatureHTML(pc, sp, ed, slot, concentration) || "" : `<p class="hint">The book creatures couldn't load. Add them to the fight by hand.</p>`; });
-    return `<p class="hint" data-summon-wait>Loading the creatures this spell can bring…</p>`;
+    const token = uid("wait"); /* only this cast's placeholder is filled in, never a later cast's (C6 review) */
+    dmLoadExtraMonsters().then(ok => { const box = $(`[data-summon-wait="${token}"]`); if (box && ACTX.c === pc) box.outerHTML = ok ? summonCreatureHTML(pc, sp, ed, slot, concentration) || "" : `<p class="hint">The book creatures couldn't load. Add them to the fight by hand.</p>`; });
+    return `<p class="hint" data-summon-wait="${esc(token)}">Loading the creatures this spell can bring…</p>`;
   }
   const def = summonSpellDef(sp.n, sp.src || ""), opts = summonCreatureOptions(sp.n, ed, slot, pc, sp.src || ""); if (!def || !opts.length) return "";
   const choices = summonTrackChoices(pc);

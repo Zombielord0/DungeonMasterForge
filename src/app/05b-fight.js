@@ -306,6 +306,9 @@ function fightSeeTraits(mon) {
       const trait = ref && (mon.traits || []).find(t => { const n = Array.isArray(t) ? t[0] : t?.n || t?.name; return typeof n === "string" && n.toLowerCase() === ref[1].toLowerCase(); });
       const text = trait && String(Array.isArray(trait) ? trait[1] : trait.d || trait.text || "");
       if (!text || /^(while|under|when|if)\b|\b(choice|one type|one of|varies)\b/i.test(text)) { lists[k].push(clause); continue; }
+      /* a sentence that adds its own condition ("from nonmagical attacks", "unless…") stays with the DM (C6 review) */
+      const sentences = text.split(/(?<=\.)\s+/).filter(x => /\b(resistan|immune|vulnerab)/i.test(x));
+      if (sentences.some(x => /\b(non-?magical|magical|unless|except|from|silver(ed)?|while|if|when)\b/i.test(x))) { lists[k].push(clause); continue; }
       changed = true;
       for (const [re, to] of [[/\b(?:resistant|resistance) to ([^.]*?) damage\b/gi, "res"], [/\bimmune to ([^.]*?) damage\b/gi, "imm"], [/\bvulnerab(?:le|ility) to ([^.]*?) damage\b/gi, "vul"]])
         for (const m of text.matchAll(re)) { const types = FIGHT_DAMAGE_TYPES.filter(t => new RegExp("\\b" + t + "\\b").test(m[1].toLowerCase().replace(/\bcold[- ]iron\b/g, ""))); if (types.length) lists[to].push(types.join(", ")); }

@@ -38,10 +38,12 @@ const { chromium } = require("playwright");
       const camp = blankCampaign("Wait"); camp.party = [{ id: "ptU", pcId: wiz.id, name: "Ula" }];
       const e = newEncounter(null, "Gloom", 9, [{ name: "Ogre", stat: "Ogre", cr: 2, count: 1 }], {}, camp); e.status = "Active"; e.round = 1; camp.encounters = [e]; Store.save(camp);
       const sp = dmData("spellData")["2014"].find(x => x.n === "Conjure Fey Hound" && x.src); ACTX.c = wiz;
-      const first = summonCreatureHTML(wiz, sp, "2014", 7, null); actDialog(first);
+      const stale = summonCreatureHTML(wiz, sp, "2014", 5, null), first = summonCreatureHTML(wiz, sp, "2014", 7, null); actDialog(first);
+      const tokens = [stale, first].map(h => (h.match(/data-summon-wait="([^"]+)"/) || [])[1]);
       const placeholder = /data-summon-wait/.test(first) && !extraMonstersReady;
       await dmLoadExtraMonsters(); await new Promise(r => setTimeout(r, 50));
-      const filled = !!document.querySelector("#actModal [data-summon-creatures]") && /Hound of the Night/.test(document.querySelector("#summonCreatureMon")?.textContent || "");
+      const filled = !!document.querySelector("#actModal [data-summon-creatures]") && /Hound of the Night[^·]*· CR [^·]+· up to 2/.test(document.querySelector("#summonCreatureMon")?.textContent || "")
+        && tokens[0] && tokens[1] && tokens[0] !== tokens[1]; /* the level 7 card (two hounds), not the earlier level 5 one */
       actClose(); PCS.roster = PCS.roster.filter(x => x.id !== wiz.id);
       return { placeholder, filled };
     });
@@ -262,6 +264,11 @@ const { chromium } = require("playwright");
         const b = summonCreatureRecords(host, fight2, host.party[0], ca, B("Giant Badger"), 4, { ownInit: true, cap: 8 }); fight2.enemies.push(...(b || []));
         const over = summonCreatureRecords(host, fight2, host.party[0], ca, B("Giant Badger"), 1, { ownInit: true, cap: 8 });
         const otherGroup = summonCreatureRecords({ ...host }, { ...fight2, enemies: fight2.enemies.slice(0, 4) }, host.party[0], ca, B("Brown Bear"), 1, { ownInit: true, cap: 2 });
+        /* a second batch of the same kind keeps the first one's name (Undo can't rename it back) */
+        const ad = { id: "castAD", pcId: "pc-sum", spell: "Animate Dead", edition: "2014", slot: 5, concentration: null }, f3 = { ...fight2, id: "sumE3", enemies: [] };
+        const s1 = summonCreatureRecords(host, f3, host.party[0], ad, B("Skeleton"), 1, { ownInit: true, init: 9, cap: 5 }); f3.enemies.push(...s1);
+        const s2 = summonCreatureRecords(host, f3, host.party[0], ad, B("Skeleton"), 2, { ownInit: true, cap: 5 });
+        out.keepNames = s1[0].name === "Skeleton" && s2.map(m => m.name).join() === "Skeleton 2,Skeleton 3"; why.keepNames = JSON.stringify([s1[0].name, s2.map(m => m.name)]);
         out.multiKind = w?.length === 4 && b?.length === 4 && b.every(m => m.init === 11) && b[0].name === "Giant Badger 1" && over === null && otherGroup === null;
         why.multiKind = JSON.stringify({ w: w?.map(m => m.name), b: b?.map(m => [m.name, m.init]), over, otherGroup });
       }

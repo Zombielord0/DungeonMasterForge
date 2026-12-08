@@ -67,3 +67,10 @@ test("'see <trait>' defense lines read the named trait when it's unconditional",
   assert.equal(dmg({res:"see Swarm Resilience"},"fire","other"),null); /* trait missing */
   assert.equal(dmg({res:"varies (see Moonbound)",traits:[["Moonbound","Under a full moon, it has resistance to bludgeoning damage."]]},"bludgeoning","other"),null);
 });
+test("a 'see <trait>' sentence with its own condition goes back to the DM (C6 review)",()=>{
+  const t=text=>({res:"see Hide",traits:[["Hide",text]]});
+  assert.equal(dmg(t("It is resistant to bludgeoning, piercing, and slashing damage from nonmagical attacks."),"slashing","magicalAttack"),null);
+  assert.equal(dmg(t("It has resistance to nonmagical bludgeoning damage."),"bludgeoning","magicalAttack"),null);
+  assert.equal(dmg(t("It is resistant to fire damage unless it is in sunlight."),"fire","other"),null);
+  assert.equal(dmg(t("It is resistant to fire damage."),"fire","other"),5);
+});
