@@ -42,6 +42,9 @@ test("the SRD 5.1 rules chapters become 2014 glossary rows with their section an
   assert.match(oa.srdGlossary.text, /use your reaction to make one melee attack against the provoking creature/);
   for (const n of ["Dash [Action]", "Concentration", "Death Saving Throws", "Cone [Area of Effect]", "Short Rest", "Advantage and Disadvantage"]) assert.ok(rows.some(r => r.name === n), n);
   assert.ok(rows.every(r => !/[*#]|srd:/.test(r.srdGlossary.text)), "plain text, no Markdown marks");
+  assert.ok(rows.every(r => !/\w- \w/.test(r.srdGlossary.text)), "no PDF line-break hyphens (life- threatening)");
+  const pace = rows.find(r => r.name === "Travel Pace").srdGlossary.text, day = p => +new RegExp(`\\| ${p} +\\|[^|]+\\|[^|]+\\| (\\d+) miles`).exec(pace)[1];
+  assert.ok(day("Fast") > day("Normal") && day("Normal") > day("Slow"), "travel pace day distances: fast 30, normal 24, slow 18");
 });
 
 test("a duplicate, placeholder or condition-named rules row stops the build", () => {
