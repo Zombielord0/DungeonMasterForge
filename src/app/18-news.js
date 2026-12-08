@@ -2,6 +2,15 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-08-c1-lessons-alert-tough", date:"2026-12-08", title:"Warlock Lessons can grant Alert and Tough", go:"roster", items:[
+    "Revised Standard Warlocks can take Alert for the initiative bonus and swap reminder, or Tough to increase maximum hit points without instantly healing.",
+    "These apply only once and disappear if you remove that Lesson."] },
+  { id:"2026-12-08-c1-wizard-backup", date:"2026-12-08", title:"Keep a backup Wizard spellbook", go:"roster", items:[
+    "Standard Wizards can copy spells into a separate backup book. If the original is lost, the backup can become the active book and prepared Wizard spells can be transcribed into it.",
+    "Both rules editions charge 10 GP and one hour per spell level for this kind of copying. Confirm when the work is finished."] },
+  { id:"2026-12-08-c1-artificer-file", date:"2026-12-08", title:"Artificer items stay linked when you import a character file", go:"roster", items:[
+    "Importing a Forge character file as a new Standard sheet keeps that Artificer’s own infused and created items linked to the new sheet.",
+    "This restores saved item effects and expiration on the imported copy. It does not move items between players or carry over campaign loans."] },
   { id:"2026-12-08-c1-wizard-copying", date:"2026-12-08", title:"Copy Wizard spells into your spellbook", go:"roster", items:[
     "Standard Wizards can see the time and gold required to copy an eligible spell and pay when the copying is finished.",
     "For 2014 school Wizards, the matching school’s Savant discount applies at Wizard level 2. Advancement and spells already paid for can still be recorded without a charge."] },

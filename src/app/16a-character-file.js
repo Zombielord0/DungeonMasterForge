@@ -39,6 +39,35 @@ function pcFileMake(c) {
 }
 function pcFileSave(c) { saveFile(pcFileName(c), new Blob([JSON.stringify(pcFileMake(c), null, 2)], { type: "application/json" })); }
 
+// Only ownership inside this one saved character follows the new sheet ID.
+function pcFileRebindArtificerItems(c, previousId) {
+  if (typeof previousId !== "string" || !previousId || !Array.isArray(c.inv)) return 0;
+  const level = clsLv(c, "Artificer"), legacy = edOf(c) === "2014";
+  if (!level) return 0;
+  let rebound = 0;
+  for (const item of c.inv) {
+    if (!item?.id || +item.qty !== 1) continue;
+    const { artificerInfusion: infusion, artificerOrigin: origin, artificerTinkering: tinkering } = item;
+    let matched = false;
+    if (legacy && infusion?.owner === previousId && artificerInfusionKnown(c, infusion.name)) {
+      infusion.owner = c.id;
+      matched = true;
+    }
+    if (origin?.owner === previousId && item.ref && item.ref === origin.plan &&
+        (legacy ? origin.kind === "rightTool" && level >= 3 :
+          origin.kind === "tinker" || (origin.kind === "replica" && level >= 2))) {
+      origin.owner = c.id;
+      matched = true;
+    }
+    if (legacy && tinkering?.owner === previousId && Object.hasOwn(ARTIFICER_TINKER_PROPERTIES, tinkering.kind)) {
+      tinkering.owner = c.id;
+      matched = true;
+    }
+    if (matched) rebound++;
+  }
+  return rebound;
+}
+
 /* 15.6, 15.8, 15.10: read a Forge character file as a new character (the import window's draft) */
 function pcFileRead(j) {
   if (j.v !== PC_FILE_V || !j.character || typeof j.character !== "object" || Array.isArray(j.character)) return { error: "This Forge character file is from a newer Forge, or it's damaged." };
@@ -81,9 +110,11 @@ function pcFileRead(j) {
     pcIncoming(c); /* numbers, and the edition (2014 or 2024), as for any character from elsewhere */
     report.matched.push(`${classLine(c)}, character level ${totalLv(c)}`);
   }
+  const previousId = c.id;
   for (const k of ["id", "version", "hbPending", "importReview", "mwId"]) delete c[k];
   c.id = uid("pc"); c.importedFrom = { app: PC_FILE_SRC, at: Date.now() };
   if (G && GP.gestaltRecordError(c)) return { error: "This Gestalt character doesn't check out." };
+  if (!G && pcFileRebindArtificerItems(c, previousId)) report.matched.push("This character’s own Artificer items and their saved effects");
   fresh.forEach(x => report.made.push(`${x.kind === "class" ? "Class" : x.kind === "subclass" ? "Subclass" : x.kind[0].toUpperCase() + x.kind.slice(1)}: ${x.name}`));
   return { native: true, src: PC_FILE_SRC, homebrew: fresh, c, report };
 }

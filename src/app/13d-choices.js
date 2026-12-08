@@ -299,9 +299,8 @@ const REVISED_INVOCATION_TEXT=Object.freeze({
   lifedrinker:"Once per turn on a pact weapon hit, optionally deal 1d6 extra Necrotic, Psychic, or Radiant damage and spend a Hit Die to heal.",
 });
 const invocationText=(ed,row)=>ed==="2024"?(REVISED_INVOCATION_TEXT[row[0]]||row[2]):row[0]==="lifedrinker"?"Your pact weapon hits deal extra necrotic damage equal to your Charisma modifier, minimum 1.":row[2];
-// Verified core Origin feats whose sheet effects can be derived without rebuilding
-// the saved character's base HP or initiative. Legacy manual grants stay independent.
-const WARLOCK_LESSON_ORIGINS=new Set(["Crafter","Healer","Lucky","Magic Initiate","Musician","Savage Attacker","Skilled","Tavern Brawler"]);
+// Core Origin feats; independent feats never receive a second copy of the same bonus.
+const WARLOCK_LESSON_ORIGINS=new Set(["Alert","Crafter","Healer","Lucky","Magic Initiate","Musician","Savage Attacker","Skilled","Tavern Brawler","Tough"]);
 function warlockLessonOptions(c){
   if(edOf(c)!=="2024"||CharacterProgression.isGestalt(c)||clsLv(c,"Warlock")<2)return [];
   const taken=new Set([...(c.feats||[]).filter(f=>!f?.warlockLesson&&typeof f?.f==="string"&&f.f.startsWith("Feat: ")).map(f=>f.f.slice(6).replace(/ \(.*$/, "")),
@@ -317,11 +316,25 @@ function warlockLessonFeats(c){
   return [...new Set(chosen)].filter(id=>typeof id==="string"&&invocationEligible(c,id))
     .slice(0,CHOICES[k].n(c)).filter(id=>id.startsWith("lessons:")).map(id=>id.slice(8));
 }
+function warlockLessonAlertBonus(c){
+  return edOf(c)==="2024"&&(c.feats||[]).some(f=>f.warlockLesson&&f.f==="Feat: Alert") ? +c.prof||0 : 0;
+}
 function syncWarlockLessonFeats(c){
   if(!Array.isArray(c.feats))return;
-  const selected=warlockLessonFeats(c);
-  if(!selected.length&&!c.feats.some(f=>f.warlockLesson))return;
+  const selected=warlockLessonFeats(c), prior=c.warlockLessonToughHp;
+  const oldBonus=Number.isInteger(prior)&&prior>0&&prior<=40&&prior%2===0 ? prior : 0;
+  if(!selected.length&&!c.feats.some(f=>f.warlockLesson)&&!oldBonus)return;
+  const hadAlert=c.feats.some(f=>f.warlockLesson&&f.f==="Feat: Alert");
   c.feats=[...c.feats.filter(f=>!f.warlockLesson),...selected.map(n=>({f:"Feat: "+n,l:2,warlockLesson:true}))];
+  if(hadAlert&&!c.feats.some(f=>f.f==="Feat: Alert"))delete c.alertSwapReady;
+  const max=Number(c.hp),level=totalLv(c), bonus=selected.includes("Tough")&&level>0&&level<=20 ? 2*level : 0;
+  if(c.hp!==""&&Number.isFinite(max)&&max>0&&bonus!==oldBonus){
+    c.hp=Math.max(1,max+bonus-oldBonus);
+    // Adding maximum HP does not heal; removing it cannot leave current HP over the limit.
+    if(c.hpCur===undefined&&bonus>oldBonus)c.hpCur=max;
+    else if(Number.isFinite(+c.hpCur)&&c.hpCur!==""&&+c.hpCur>c.hp)c.hpCur=c.hp;
+    if(bonus)c.warlockLessonToughHp=bonus;else delete c.warlockLessonToughHp;
+  }
 }
 function removeWarlockLessonChoices(c,id){
   if(!id.startsWith("lessons:"))return;
@@ -683,7 +696,7 @@ function invocationsSecHTML(c) {
   const later = INVOCATIONS.map(r => [r, invocationWhyNot(c, r)]).filter(([r, w]) => w && !offered.has(r[0]) && !taken.has(r[0]));
   return `<div class="sec" id="sec-invocations"><div class="sec-h"><h3>Eldritch Invocations</h3><span class="sp"></span><span class="inv-count muted">${have.length} / ${n}</span></div>
     ${choiceHTML(c, "Eldritch Invocations")}
-    ${edOf(c)==="2024"&&clsLv(c,"Warlock")>=2&&!CharacterProgression.isGestalt(c)?'<p class="hint">Lessons: choose a different supported Origin feat for each invocation. Alert, Tough and supplemental Origin feats are not automated through Lessons yet.</p>':""}
+    ${edOf(c)==="2024"&&clsLv(c,"Warlock")>=2&&!CharacterProgression.isGestalt(c)?'<p class="hint">Lessons: choose a different supported Origin feat for each invocation. Supplemental and homebrew Origin feats are not automated through Lessons yet.</p>':""}
     ${later.length ? `<details class="inv-later"><summary>Not available yet (${later.length})</summary><ul class="plain">${later.map(([r, w]) => `<li><b>${esc(r[1])}</b>: needs ${esc(w)}. <span class="muted">${esc(invocationText(edOf(c),r))}</span></li>`).join("")}</ul></details>` : ""}</div>`;
 }
 function featureChoiceHTML(c, k) {

@@ -184,6 +184,59 @@ const server = http.createServer(async (req, res) => {
     console.log("PASS 2014 Wizard paid copying, eight school discounts, saved state and manual special rates");
 
     for(const ed of ["2014","2024"]){
+      await seed({ed,subclass:ed==="2014"?"School of Evocation":"Evoker"});
+      await p.evaluate(()=>{rosterCur().coins={gp:50};pcPersist();});
+      const panel=p.locator("[data-wizard-backup-panel]");
+      await panel.locator("summary").click();
+      const choose=async (mode,name)=>{
+        const row=panel.locator("[data-wizard-own-copy-controls]").filter({has:p.locator('[data-wizard-own-copy="'+mode+'"]')});
+        const sel=row.locator("select"),option=sel.locator("option").filter({hasText:new RegExp("^"+name+" ·")});
+        await sel.selectOption(await option.getAttribute("value"));
+        return row.locator("button");
+      };
+      let copy=await choose("backup","Fireball");
+      await copy.click();
+      assert.match(await p.locator("#modalMsg").textContent(),/3 hours/);
+      assert.match(await p.locator("#modalYes").textContent(),/30 GP/);
+      await p.locator("#modalNo").click();
+      assert.equal((await wallet()).gp,50);
+      assert.match(await panel.locator("[data-wizard-backup-list]").textContent(),/No recorded spells/);
+      await copy.click();await p.locator("#modalYes").click();
+      assert.match(await panel.locator("[data-wizard-backup-list]").textContent(),/Fireball/);
+      assert.equal((await wallet()).gp,20);
+      assert.deepEqual((await roster()).book,["Magic Missile","Detect Magic","Mage Armor","Fireball"]);
+      assert(await p.evaluate(()=>!wizardBookOwnCopyQuote(rosterCur(),spellCatalogKey(spellOf(edOf(rosterCur()),"Fireball")),"backup")));
+      await panel.locator("[data-wizard-book-lost]").click();await p.locator("#modalNo").click();
+      assert((await roster()).book.includes("Mage Armor"));
+      await panel.locator("[data-wizard-book-lost]").click();await p.locator("#modalYes").click();
+      assert.deepEqual((await roster()).book,["Fireball"]);
+      assert.deepEqual((await roster()).names,["Magic Missile","Fire Bolt"]);
+      assert.match(await panel.locator("[data-wizard-backup-list]").textContent(),/No recorded spells/);
+      assert.equal((await wallet()).gp,20);
+      assert(await p.evaluate(()=>{
+        const c=rosterCur(),k=n=>spellCatalogKey(spellOf(edOf(c),n));
+        return !wizardBookOwnCopyQuote(c,k("Detect Magic"),"recovery")&&
+          !wizardBookOwnCopyQuote(c,k("Fire Bolt"),"recovery");
+      }));
+      copy=await choose("recovery","Magic Missile");
+      await copy.click();
+      assert.match(await p.locator("#modalMsg").textContent(),/1 hour/);
+      assert.match(await p.locator("#modalYes").textContent(),/10 GP/);
+      await p.locator("#modalYes").click();
+      await p.reload();await p.waitForFunction(()=>typeof rosterCur==="function"&&rosterCur());
+      assert.deepEqual((await roster()).book,["Fireball","Magic Missile"]);
+      assert.deepEqual((await roster()).names,["Magic Missile","Fire Bolt"]);
+      assert.equal((await roster()).used,1);
+      assert.equal((await wallet()).gp,10);
+      assert(await p.evaluate(()=>{
+        const c=rosterCur(),alt={...c,cls:"Wizard",multi:[{cls:"Sorcerer",lv:5,subclass:"none"}]};
+        const key=spellCatalogKey(spellOf(edOf(c),"Magic Missile"));
+        return !wizardBookPreparedPrints(alt).includes(key);
+      }),"shared preparation is not claimed as Wizard-owned");
+      console.log("PASS "+ed+" Wizard backup cost, cancellation, loss, prepared-only transcription and reload");
+    }
+
+    for(const ed of ["2014","2024"]){
       await seed({ed,cls:"Warlock",level:15});
       const found=await p.evaluate(()=>{
         const c=rosterCur(),byId=Object.fromEntries(invocationOptions(c).map(([id,,d])=>[id,d]));

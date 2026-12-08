@@ -336,6 +336,31 @@ spFiltersSync();
     if(br){if(backgroundSelectionChange(c,br.dataset.bgchoiceRemove,br.dataset.bgchoiceValue,true)){pcPersist();renderRosterMain();}return;}
     if(e.target.closest("[data-core-turn]")){if(edOf(c)==="2024"&&classFeatureLevel(c,"Sorcerer")>=20){delete c.apotheosisUsedThisTurn;pcPersist();renderRosterMain();toast("New turn: Arcane Apotheosis allowance reset.");}return;}
     if(e.target.closest("[data-wizard-book-start]")){if(wizardBookStart(c)){syncGrantedSpells(c);pcPersist();renderRosterMain();}return;}
+    const bookLost=e.target.closest("[data-wizard-book-lost]");
+    if(bookLost){
+      const expected=wizardBookLossSnapshot(c);if(!expected)return;
+      const backup=wizardBackupEntries(c).length;
+      const body=(backup?"Your tracked backup becomes the active spellbook.":"The replacement spellbook starts empty.")+" The old book stops supplying spells. Your current prepared spells remain prepared. Confirm the loss with your DM first.";
+      if(!await confirmBox("Replace lost spellbook?",body,"Replace spellbook"))return;
+      if(rosterCur()!==c||!bookLost.isConnected||!wizardBookReplaceLost(c,expected)){toast("The sheet changed. Review the lost book before continuing.");return;}
+      syncGrantedSpells(c);pcPersist();renderRosterMain();
+      const panel=$("[data-wizard-backup-panel]",main);if(panel)panel.open=true;
+      return;
+    }
+    const ownCopy=e.target.closest("[data-wizard-own-copy]");
+    if(ownCopy){
+      const pick=ownCopy.closest("[data-wizard-own-copy-controls]")?.querySelector("[data-wizard-own-pick]");
+      const key=pick?.value,from=ownCopy.dataset.wizardOwnCopy,q=key&&wizardBookOwnCopyQuote(c,key,from);
+      if(!q)return;
+      const target=from==="backup"?"backup":"replacement";
+      if(!await confirmBox("Record finished transcription?",q.spell.n+" takes "+q.hours+(q.hours===1?" hour":" hours")+" to transcribe into your "+target+" book. Confirm only once it is done.","Pay "+q.gp+" GP"))return;
+      const current=wizardBookOwnCopyQuote(c,key,from);
+      if(rosterCur()!==c||!pick.isConnected||pick.value!==key||!current||current.spell!==q.spell||current.gp!==q.gp||current.hours!==q.hours){toast("The sheet changed. Review the transcription before continuing.");return;}
+      const message=wizardBookOwnCopy(c,key,from);if(message){toast(message);return;}
+      syncGrantedSpells(c);pcPersist();renderRosterMain();
+      const panel=$("[data-wizard-backup-panel]",main);if(panel)panel.open=true;
+      return;
+    }
     const bookSave=e.target.closest("[data-wizard-book-record], [data-wizard-book-copy]");
     if(bookSave){
       const pick=bookSave.closest("[data-wizard-book-controls]")?.querySelector("[data-wizard-book-add]");
@@ -542,7 +567,9 @@ spFiltersSync();
       }else apply();
       return;
     }
-    if(t.hasAttribute("data-wizard-book-add")){
+    if(t.hasAttribute("data-wizard-own-pick")){
+      $("[data-wizard-own-copy]",t.closest("[data-wizard-own-copy-controls]")).disabled=!t.value;
+    }else if(t.hasAttribute("data-wizard-book-add")){
       const panel=t.closest("[data-wizard-book-controls]"),q=t.value?wizardBookCopyQuote(c,t.value):null;
       $("[data-wizard-book-record]",panel).disabled=!t.value;
       const copy=$("[data-wizard-book-copy]",panel);copy.hidden=!q;copy.disabled=!q;
