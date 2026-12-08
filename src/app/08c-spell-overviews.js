@@ -673,7 +673,7 @@ const C5_SPELL_OVERVIEWS = {
   "2014|tce|Blade of Disaster": {
     intro: "Blade of Disaster tears a floating, sword-shaped rift in reality that the caster sends slicing through enemies.",
     detailTitle: "Appearance",
-    detail: "A blade-shaped tear between planes, about 3 feet long, hangs in the air and darts from target to target, passing through any barrier.",
+    detail: "A blade-shaped tear between planes, about 3 feet long, hangs in the air and moves where the caster sends it, passing through any barrier.",
     source: "https://www.dndbeyond.com/sources/dnd/tcoe", sourceLabel: "Tasha's Cauldron of Everything, p. 106"
   },
   "2014|tce|Booming Blade": {
@@ -722,11 +722,11 @@ const C5_SPELL_OVERVIEWS = {
   "2014|tce|Tasha's Caustic Brew": {
     intro: "Tasha's Caustic Brew sprays a line of clinging acid that keeps burning those it coats until it is washed or scraped off.",
     detailTitle: "Appearance",
-    detail: "A stream of foul-smelling acid gushes from the caster across everyone in its path.",
+    detail: "A stream of acid gushes from the caster across everyone in its path.",
     source: "https://www.dndbeyond.com/sources/dnd/tcoe", sourceLabel: "Tasha's Cauldron of Everything, p. 115"
   },
   "2014|tce|Tasha's Mind Whip": {
-    intro: "Tasha's Mind Whip lashes a creature's mind, hurting it and leaving it too dazed to do more than one thing on its next turn.",
+    intro: "Tasha's Mind Whip lashes a creature's mind, hurting it and leaving it able to do only one thing on its next turn.",
     detailTitle: "In play",
     detail: "A struck creature can't react and has to pick between moving and acting.",
     source: "https://www.dndbeyond.com/sources/dnd/tcoe", sourceLabel: "Tasha's Cauldron of Everything, p. 115"
@@ -741,7 +741,7 @@ const C5_SPELL_OVERVIEWS = {
   "2014|tce|Summon Aberration": {
     intro: "Summon Aberration calls up an alien spirit, in the shape of a beholder-like creature, a slaad or a star spawn, to fight for the caster.",
     detailTitle: "Appearance",
-    detail: "The spirit looks like the kind of aberration the caster chose: a floating many-eyed creature, a toad-like slaad, or a star spawn that murmurs mind-rending whispers.",
+    detail: "The spirit looks like the kind of aberration the caster chose: a beholder-like creature, a slaad, or a star spawn whose whispers harm the minds of those close by.",
     source: "https://www.dndbeyond.com/sources/dnd/tcoe", sourceLabel: "Tasha's Cauldron of Everything, p. 109"
   },
   "2014|tce|Summon Beast": {
@@ -753,7 +753,7 @@ const C5_SPELL_OVERVIEWS = {
   "2014|tce|Summon Celestial": {
     intro: "Summon Celestial calls down an angelic spirit that fights for the caster with a radiant bow or mace and can heal with a touch.",
     detailTitle: "Appearance",
-    detail: "A large winged angel appears, armed either as an archer or as a mace-wielding protector.",
+    detail: "A large angelic figure appears, armed either with a radiant bow or with a radiant mace.",
     source: "https://www.dndbeyond.com/sources/dnd/tcoe", sourceLabel: "Tasha's Cauldron of Everything, p. 110"
   },
   "2014|tce|Summon Construct": {
@@ -771,13 +771,13 @@ const C5_SPELL_OVERVIEWS = {
   "2014|tce|Summon Fey": {
     intro: "Summon Fey calls up a small, quick fey spirit that darts about the battle, blinking from place to place to strike.",
     detailTitle: "Appearance",
-    detail: "A fey creature of the caster's choice appears, plainly angry, merry or mischievous according to the mood chosen.",
+    detail: "A fey creature of the caster's choice appears, marked by the mood the caster chose: fuming, mirthful or tricksy.",
     source: "https://www.dndbeyond.com/sources/dnd/tcoe", sourceLabel: "Tasha's Cauldron of Everything, p. 112"
   },
   "2014|tce|Summon Fiend": {
     intro: "Summon Fiend calls up a demon, devil or yugoloth spirit from the Lower Planes to fight for the caster.",
     detailTitle: "Appearance",
-    detail: "A large fiend of the chosen kind appears; a demon bursts into flame when it is destroyed.",
+    detail: "A large fiend of the chosen kind appears; a demon explodes in fire when it is destroyed or the spell ends.",
     source: "https://www.dndbeyond.com/sources/dnd/tcoe", sourceLabel: "Tasha's Cauldron of Everything, p. 112"
   },
   "2014|tce|Summon Shadowspawn": {
