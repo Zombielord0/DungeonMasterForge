@@ -232,7 +232,8 @@ const FOUR_ELEMENTS_DISCIPLINES = [
   ["Wave of Rolling Earth", 17, 6, "Wall of Stone", "Cast Wall of Stone."]
 ];
 function fourElementsCount(c) {
-  const l = edOf(c) === "2014" ? characterSubclassLevel(c, "Monk", "Way of the Four Elements") : 0;
+  /* 2014 rules, or a 2024 character using the 2014 subclass (it has the 2014 feature) */
+  const l = edOf(c) === "2014" || (c.feats || []).some(f => f.f === "Disciple of the Elements") ? characterSubclassLevel(c, "Monk", "Way of the Four Elements") : 0;
   return l >= 17 ? 4 : l >= 11 ? 3 : l >= 6 ? 2 : l >= 3 ? 1 : 0;
 }
 /* the disciplines this character knows, within the count and their Monk level */

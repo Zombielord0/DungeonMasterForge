@@ -277,7 +277,7 @@ function progressionRows(ed, kind, name, option = "", printing) {
       : legacyGrant && !Object.hasOwn(RACE_LV["2014"], legacyGrant[0]) ? legacyGrant[2] : null;
     const grantedBy = option && option !== "none" ? option : speciesName(ed, name);
     for (const [level, spells] of Object.entries(spellTrack || {})) {
-      for (const spell of spells) add(+level, spell, `Granted by ${grantedBy}.`);
+      if (+level > 1) for (const spell of spells) add(+level, spell, `Granted by ${grantedBy}.`); /* level 1: the trait's text names them */
     }
     if (ed === "2014") for (const [level, feature, text] of LEGACY_LINEAGE_LEVEL_ROWS[name + "|" + option] || []) add(level, feature, text);
     if (ed === "2014" && name === "Dragonborn") {

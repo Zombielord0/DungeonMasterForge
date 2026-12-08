@@ -76,6 +76,10 @@ const { chromium } = require("playwright");
       out.previewNoDouble = count(all("Tiefling", "none"), "Hellish Rebuke") <= 1 && count(all("Elf", "Drow"), "Faerie Fire") <= 1 && count(all("Dwarf", "Duergar"), "Invisibility") === 1;
       why.previewGith = JSON.stringify([at("Gith", "Githzerai", 3), at("Gith", "Githzerai", 5)]);
       why.previewNoDouble = JSON.stringify([all("Tiefling", "none"), all("Elf", "Drow")]);
+      // level-1 spells are already named in the level-1 trait's text, so they don't get a row of their own
+      out.previewNoLevel1 = !at("Halfling", "Mark of Healing", 1).includes("Cure Wounds") && !at("Aasimar", "Protector Aasimar", 1).includes("Light")
+        && !at("Gith", "Githzerai", 1).includes("Mage Hand") && !at("Genasi", "Air Genasi", 1).includes("Shocking Grasp");
+      why.previewNoLevel1 = JSON.stringify(at("Halfling", "Mark of Healing", 1));
 
       // 5. 2014 Way of the Four Elements: pick elemental disciplines, each with its ki cost, and use them from Abilities
       const monk = lv => pcEnsure(generateCharacter({ seed: "FOUR-ELEMENTS", ed: "2014", cls: "Monk", subclass: "Way of the Four Elements", race: "Human", bg: "Sage", bonus: "fixed", level: lv }));
@@ -92,6 +96,11 @@ const { chromium } = require("playwright");
       out.disciplineUse = chs.length === 2 && act.cost(m6, "Water Whip") === 2 && act.cost(m6, "Gong of the Summit") === 3
         && /DEX/.test(whip?.msg || whip || "") && /3d10/.test(whip?.msg || "") && /Shatter/.test(String(act.use(m6, "Gong of the Summit")?.msg || act.use(m6, "Gong of the Summit")));
       why.disciplineUse = JSON.stringify([chs, whip]);
+      // a 2024 character using the 2014 subclass still picks disciplines
+      const legacy24 = pcEnsure(generateCharacter({ seed: "FOUR-ELEMENTS", ed: "2024", cls: "Monk", subclass: "none", race: "Human", bg: "Sage", level: 6 }));
+      legacy24.subclass = "Way of the Four Elements"; legacy24.feats = [...(legacy24.feats || []), { l: 3, f: "Disciple of the Elements", sub: true, subEdition: "2014" }];
+      out.discipline2024 = dRule.n(legacy24) === 2;
+      why.discipline2024 = String(dRule.n(legacy24));
       // 2014 Elemental Attunement is a free, harmless trick: no ki, and not the 2024 reach-and-damage switch
       out.attunement2014 = !pcAbilities(m6).some(a => a.name === "Elemental Attunement");
       return { out, why };
