@@ -4515,6 +4515,75 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(phase4GreaterHandlingPassageAudit))assert.ok(value,"Phase 4 greater Handling/Passage "+key);
     console.log("PASS Phase 4 greater Handling and Passage");
+    // The other seven Greater Marks (owner's pick, 2026-12-08): the d6 intuition die, their once-per-rest uses, the level 3
+    // free casts of Magic Weapon and Invisibility, and the casting notes, all gone again when the feat is removed.
+    const greaterSevenAudit=await page.evaluate(()=>{
+      const make=(bg,name,lv=4,ab="wis")=>{const c=pcEnsure(generateCharacter({seed:"GREATER-SEVEN-"+name,ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg,level:lv,bonus:"fixed"}));c.feats.push({f:"Feat: Greater "+name});c.choices={...c.choices,["Feat casting ability: "+name]:[ab]};syncGrantedSpells(c);return c;};
+      const marks={"Mark of Hospitality":"House Ghallanda Heir","Mark of Making":"House Cannith Heir","Mark of Scribing":"House Sivis Heir","Mark of Sentinel":"House Deneith Heir","Mark of Shadow":"House Phiarlan Heir","Mark of Storm":"House Lyrandar Heir","Mark of Warding":"House Kundarak Heir"};
+      const pc={};for(const [name,bg] of Object.entries(marks))pc[name]=make(bg,name);
+      const out={};
+      out.gates=Object.entries(marks).every(([name,bg])=>revisedGreaterMark(pc[name],name)&&revisedMarkIntuitionDie(pc[name],REVISED_DRAGONMARKS[name])===6&&!revisedGreaterMark(make(bg,name,3),name));
+      const free=(c,base,spell)=>spellPreparationSources(c,spell).find(g=>g.name===base&&g.free);
+      const res=(c,key)=>pcResources(c).find(r=>r.key===key),ability=(c,n)=>pcAbilities(c).find(a=>a.name===n);
+      const making=pc["Mark of Making"],shadow=pc["Mark of Shadow"],storm=pc["Mark of Storm"],scribing=pc["Mark of Scribing"],hosp=pc["Mark of Hospitality"],sentinel=pc["Mark of Sentinel"],warding=pc["Mark of Warding"];
+      out.levelThree=free(making,"Mark of Making","Magic Weapon")?.castLevel===3&&free(shadow,"Mark of Shadow","Invisibility")?.castLevel===3
+        &&castSlotLevel(making,spellOf("2024","Magic Weapon"),free(making,"Mark of Making","Magic Weapon").free)===3;
+      const gust=spellOf("2024","Gust of Wind"),gustKey=free(storm,"Mark of Storm","Gust of Wind")?.free;
+      out.storm=!!gustKey&&greaterMarkCastNote(storm,gust,gustKey).includes("Fly Speed of 60 feet")&&!greaterMarkCastNote(storm,gust,"slot2");
+      const comp=spellOf("2024","Comprehend Languages");
+      out.scribing=res(scribing,"greaterScribing")?.max===1&&res(scribing,"greaterScribing")?.recharge==="long"&&!!ability(scribing,"Inspired Scribing")
+        &&greaterMarkCastNote(scribing,comp,"slot1").includes("Inspired Scribing")&&!greaterMarkCastNote(sentinel,comp,"slot1");
+      hosp.choices={...hosp.choices,"Greater Mark of Hospitality ability":["cha"]};
+      const purify=spellOf("2024","Purify Food and Drink");
+      out.hospitality=res(hosp,"greaterHospitality")?.max===1&&(ability(hosp,"Improved Hospitality")?.text||"").includes((hosp.prof+hosp.mods.cha)+" temporary HP")
+        &&greaterMarkCastNote(hosp,purify,"slot1").includes("Improved Hospitality")&&CHOICES["Greater Mark of Hospitality ability"].n(hosp)===1&&CHOICES["Greater Mark of Hospitality ability"].n(sentinel)===0;
+      out.sentinel=(ability(sentinel,"Vigilant Guardian")?.text||"").includes("one attack with a weapon or an Unarmed Strike")&&!(ability(make("House Deneith Heir","Mark of Sentinel",3),"Vigilant Guardian")?.text||"").includes("Unarmed Strike");
+      const w=()=>res(warding,"greaterWarding");
+      out.warding=w()?.max===warding.prof&&w()?.recharge==="long"&&!!actRun(warding,"Improved Warding","confirm")&&warding.used.greaterWarding===1;
+      pcRest(warding,"short");const short=warding.used.greaterWarding===1;pcRest(warding,"long");out.wardingRest=short&&!warding.used.greaterWarding;
+      actRun(scribing,"Inspired Scribing","confirm");pcRest(scribing,"short");const kept=scribing.used.greaterScribing===1;pcRest(scribing,"long");out.scribingRest=kept&&!scribing.used.greaterScribing;
+      for(const [name,c] of Object.entries(pc)){c.feats=c.feats.filter(x=>x.f!=="Feat: Greater "+name);syncGrantedSpells(c);}
+      out.removed=!revisedGreaterMark(making,"Mark of Making")&&free(making,"Mark of Making","Magic Weapon")?.castLevel!==3&&!greaterMarkCastNote(storm,gust,gustKey)
+        &&!res(scribing,"greaterScribing")&&!res(hosp,"greaterHospitality")&&!w()&&!greaterMarkCastNote(scribing,comp,"slot1")
+        &&!(ability(sentinel,"Vigilant Guardian")?.text||"").includes("Unarmed Strike")&&revisedMarkIntuitionDie(warding,REVISED_DRAGONMARKS["Mark of Warding"])===4;
+      return out;
+    });
+    for(const [key,value] of Object.entries(greaterSevenAudit))assert.ok(value,"Greater Marks (seven) "+key);
+    console.log("PASS the other seven Greater Marks");
+    // Potent Dragonmark and Boon of Siberys (owner's pick, 2026-12-08).
+    const potentSiberysAudit=await page.evaluate(()=>{
+      const out={};
+      const make=(lv,feats,choices={})=>{const c=pcEnsure(generateCharacter({seed:"POTENT-SIBERYS",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg:"House Cannith Heir",level:lv,bonus:"fixed"}));
+        for(const f of feats)c.feats.push({f:"Feat: "+f});c.choices={...c.choices,"Feat casting ability: Mark of Making":["int"],...choices};syncGrantedSpells(c);return c;};
+      const prepared=(c,n,feat)=>c.prepared.some(p=>p.n===n&&p.sources?.some(s=>s.name===feat));
+      // Potent Dragonmark at level 5: a level 3 Dragonmark slot (half the level, rounded up) that comes back on a Short Rest,
+      // the Mark of Making's list always prepared up to that slot's level, and the slot casts only those spells.
+      const p=make(5,["Potent Dragonmark"]),slot=()=>pcResources(p).find(r=>r.key==="potentDragonmark");
+      out.slot=potentDragonmark(p)&&slot()?.max===1&&slot()?.recharge==="short"&&/level 3/.test(slot()?.name||"")&&potentSlotLevel(p)===3;
+      out.prepared=prepared(p,"Identify","Potent Dragonmark")&&prepared(p,"Elemental Weapon","Potent Dragonmark")&&!prepared(p,"Fabricate","Potent Dragonmark");
+      const identify=spellOf("2024","Identify"),weapon=spellOf("2024","Magic Weapon"),opt=(c,sp)=>castOpts(c,sp).find(o=>o[0]==="potentDragonmark");
+      out.cast=!!opt(p,identify)&&!opt(p,identify)[3]&&!!opt(p,weapon)&&castSlotLevel(p,identify,"potentDragonmark")===3&&spellCaster(p,identify,"potentDragonmark").ab==="int";
+      p.used={...p.used,potentDragonmark:1};out.spent=!!opt(p,identify)?.[3];pcRest(p,"short");out.shortRest=!p.used.potentDragonmark;
+      out.levels=potentSlotLevel(make(9,["Potent Dragonmark"]))===5&&potentSlotLevel(make(10,["Potent Dragonmark"]))===5&&!potentDragonmark(make(3,["Potent Dragonmark"]));
+      p.feats=p.feats.filter(x=>x.f!=="Feat: Potent Dragonmark");syncGrantedSpells(p);
+      out.removed=!slot()&&!prepared(p,"Identify","Potent Dragonmark")&&!opt(p,identify);
+      // Boon of Siberys: one Sorcerer spell of level 8 or lower or a Siberys Dragonmark spell, always prepared, free once per
+      // Short Rest, with the chosen spellcasting ability; an epic boon, so its ability score goes up to 30.
+      const b=make(19,["Boon of Siberys"],{"Boon of Siberys spell":["Teleport"],"Boon of Siberys ability":["cha"]});
+      const ids=CHOICES["Boon of Siberys spell"].opts(b).map(o=>o[0]);
+      out.choices=ids.includes("Teleport")&&ids.includes("Fireball")&&ids.includes("Heroes' Feast")&&!ids.includes("Wish")&&!ids.includes("Cure Wounds")&&!ids.includes("Fire Bolt")
+        &&CHOICES["Boon of Siberys spell"].n(b)===1&&CHOICES["Boon of Siberys spell"].n(p)===0&&featSpellChoiceKeys(b,"Boon of Siberys").length===2;
+      const teleport=spellOf("2024","Teleport"),src=spellPreparationSources(b,"Teleport").find(g=>g.name==="Boon of Siberys");
+      out.siberys=!!src&&src.ab==="cha"&&src.free==="boonSiberys"&&pcResources(b).find(r=>r.key==="boonSiberys")?.recharge==="short"
+        &&castOpts(b,teleport).some(o=>o[0]==="boonSiberys"&&!o[3])&&greaterMarkCastNote(b,teleport,"boonSiberys").includes("without a spell slot or components");
+      out.cap=featInfo("2024","Boon of Siberys")?.[4]==="b";
+      b.used={...b.used,boonSiberys:1};pcRest(b,"short");out.siberysRest=!b.used.boonSiberys;
+      b.feats=b.feats.filter(x=>x.f!=="Feat: Boon of Siberys");syncGrantedSpells(b);
+      out.siberysRemoved=!spellPreparationSources(b,"Teleport").some(g=>g.name==="Boon of Siberys")&&!pcResources(b).some(r=>r.key==="boonSiberys");
+      return out;
+    });
+    for(const [key,value] of Object.entries(potentSiberysAudit))assert.ok(value,"Potent Dragonmark / Boon of Siberys "+key);
+    console.log("PASS Potent Dragonmark and Boon of Siberys");
     const phase4AberrantAudit=await page.evaluate(()=>{
       const c=pcEnsure(generateCharacter({seed:"PHASE4-ABERRANT",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg:"Aberrant Heir",level:4,bonus:"fixed"}));
       const source=!!revisedAberrantMark(c),can=CHOICES["Aberrant cantrip"].opts(c)[0]?.[0],one=CHOICES["Aberrant spell"].opts(c)[0]?.[0];

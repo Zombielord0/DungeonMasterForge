@@ -813,6 +813,14 @@ CHOICES["Feat spells: Spell Sniper"] = {
 };
 for(const name of Object.keys(REVISED_DRAGONMARKS))CHOICES["Feat casting ability: "+name]={label:"Dragonmark spellcasting ability",n:c=>revisedDragonmarkDefinition(c,name)?1:0,opts:()=>opt3(["int","wis","cha"])};
 for(const [key,lv] of [["Aberrant cantrip",0],["Aberrant spell",1]])CHOICES[key]={label:lv?"Choose a level 1 Sorcerer spell":"Choose a Sorcerer cantrip",n:c=>revisedAberrantMark(c)?1:0,opts:c=>choiceSpellOptions(c,s=>s.l===lv&&s.c.includes("Sorcerer")&&!spellRulesIncomplete(s))};
+CHOICES["Greater Mark of Hospitality ability"]={label:"Improved Hospitality ability (temporary HP)",n:c=>revisedGreaterMark(c,"Mark of Hospitality")?1:0,opts:()=>opt3(["int","wis","cha"])};
+CHOICES["Boon of Siberys spell"]={label:"Choose a Sorcerer spell of level 1–8 or a Siberys Dragonmark spell",n:c=>boonSiberys(c)?1:0,
+  opts:c=>choiceSpellOptions(c,s=>s.l>=1&&s.l<=8&&!spellRulesIncomplete(s)&&(s.c.includes("Sorcerer")||SIBERYS_SPELLS.includes(s.n)))};
+CHOICES["Boon of Siberys ability"]={label:"Boon of Siberys spellcasting ability",n:c=>boonSiberys(c)?1:0,opts:()=>opt3(["int","wis","cha"])};
+function boonSiberysSpell(c){
+ const n=choiceOf(c,"Boon of Siberys spell")[0];
+ return boonSiberys(c)&&CHOICES["Boon of Siberys spell"].opts(c).some(([id])=>id===n)?n:"";
+}
 function aberrantSpellChoice(c,lv){
  const key=lv?"Aberrant spell":"Aberrant cantrip",n=choiceOf(c,key)[0];
  return revisedAberrantMark(c)&&CHOICES[key].opts(c).some(([id])=>id===n)?n:"";
@@ -820,6 +828,8 @@ function aberrantSpellChoice(c,lv){
 function featSpellChoiceKeys(c, name) {
   if(name==="Aberrant Dragonmark"&&revisedAberrantMark(c))return ["Aberrant cantrip","Aberrant spell"];
   if(revisedDragonmarkDefinition(c,name))return ["Feat casting ability: "+name];
+  if(name==="Greater Mark of Hospitality"&&revisedGreaterMark(c,"Mark of Hospitality"))return ["Greater Mark of Hospitality ability"];
+  if(name==="Boon of Siberys"&&boonSiberys(c))return ["Boon of Siberys spell","Boon of Siberys ability"];
   const key = featSpellKey(name);
   if (!Object.hasOwn(FEAT_SPELLS, key)) return [];
   const listKey = "Feat spell list: " + key;

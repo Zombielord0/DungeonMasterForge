@@ -1776,10 +1776,21 @@ function syncGrantedSpells(c) {
       addInitiate([can],[one],"Sorcerer",source,details);
       continue;
     }
+    if(name==="Potent Dragonmark"){
+      /* Dragonmark Preparation: the mark's Spells of the Mark list (Aberrant Dragonmark has none), up to the Dragonmark slot's level */
+      const markName=potentDragonmark(c)?potentDragonmarkMark(c):"",list=REVISED_DRAGONMARKS[markName]?.list,ab=list?revisedDragonmarkAbility(c,markName):"";
+      if(list&&ab)addBoundTrack({1:Object.entries(list).filter(([l])=>+l<=potentSlotLevel(c)).flatMap(([,names])=>names)},level,{kind:"feat",name,book:"efota",feature:"Dragonmark Preparation",ab},()=>({}));
+      continue;
+    }
+    if(name==="Boon of Siberys"){
+      const n=boonSiberys(c)?boonSiberysSpell(c):"",ab=choiceOf(c,"Boon of Siberys ability")[0];
+      if(n&&["int","wis","cha"].includes(ab))add({1:[n]},level,{kind:"feat",name,book:"efota",feature:"Aberrant Magic",ab},spell=>spell.l?{free:"boonSiberys",uses:1,recharge:"short"}:{});
+      continue;
+    }
     const mark=revisedDragonmarkDefinition(c,name);
     if(mark){
       const ab=revisedDragonmarkAbility(c,name);
-      if(ab)addBoundTrack(mark.track,level,{kind:"feat",name,book:"efota",feature:mark.feature,ab},spell=>spell.l?{free:"featSpell:"+encodeURIComponent(name+"|"+spell.n),uses:revisedMarkFreeUses(c,name,spell.n)}:{});
+      if(ab)addBoundTrack(mark.track,level,{kind:"feat",name,book:"efota",feature:mark.feature,ab},spell=>spell.l?{free:"featSpell:"+encodeURIComponent(name+"|"+spell.n),uses:revisedMarkFreeUses(c,name,spell.n),...(revisedMarkCastLevel(c,name,spell.n)?{castLevel:revisedMarkCastLevel(c,name,spell.n)}:{})}:{});
       continue;
     }
     const key = featSpellKey(name);

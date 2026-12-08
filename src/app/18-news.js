@@ -2,6 +2,10 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-08-eberron-feats", date:"2026-12-08", title:"The rest of the Eberron Dragonmark feats now work on your sheet", go:"roster", items:[
+    "Greater Mark of Hospitality, Making, Scribing, Sentinel, Shadow, Storm and Warding: your mark's bonus die becomes a d6, and each feat's extra power shows under Abilities or in the spell window. Making and Shadow cast their free spell at level 3; Storm gives you a 60-foot fly speed during your free Gust of Wind; Warding gives you reactions to impose Disadvantage.",
+    "Potent Dragonmark: your mark's spells are always prepared, and you get an extra Dragonmark spell slot (half your level, up to level 5) that comes back on a short rest.",
+    "Boon of Siberys: pick one powerful spell and a casting ability under Features. It's always prepared, and you can cast it free once per short rest."] },
   { id:"2026-12-07-reference-fixes", date:"2026-12-07", title:"Small fixes to the rules windows", go:"compendium", items:[
     "Your own homebrew subclasses, backgrounds and feats now say \"Homebrew\" on their Overview, instead of \"Summary of Homebrew\" with a link to the credits page.",
     "A homebrew subclass with no description yet still opens on an Overview, which lists what it gives.",

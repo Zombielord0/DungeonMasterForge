@@ -572,7 +572,7 @@ function spellCaster(c, sp, how, ed = edOf(c), selected) {
   const own = [...(c.spell ? [{ cls: c.spell.cls || c.cls, list: c.spell.list, ab: c.spell.ab, dc: c.spell.dc, atk: c.spell.atk }, ...(c.spell.others || [])] : [])];
   const sources = spellPreparationSources(c,sp.n,ed,sp);
   const options=spellCastSources(c,sp,how,ed), eligible=options.length?options.map(o=>o.source):sources;
-  const source = sources.find(g => how && g.free === how) || options.find(o=>o.key===selected)?.source
+  const source = (how==="potentDragonmark"&&potentDragonmarkSource(c,sp,ed)) || sources.find(g => how && g.free === how) || options.find(o=>o.key===selected)?.source
     || eligible.find(g => own.some(x => x.cls === g.cls))
     || eligible.find(g => g.kind === "feat" && !g.ritualOnly && !g.slotClass) || eligible[0];
   if(how==="ritual"&&source?.ritualBook&&source.kind==="class"){
@@ -603,6 +603,16 @@ function freeSpellResources(c, sp, ed, resources) {
   if (BOOK_FREE_CASTS[sp.n]) keys.push(BOOK_FREE_CASTS[sp.n]);
   if (ritualCastingSources(c,sp,ed,true).length) keys.push("featQuickRitual");
   return resources.filter(r => keys.includes(r.key));
+}
+/* Potent Dragonmark's slot casts only a spell prepared through the Dragonmark feat or Dragonmark Preparation */
+function potentDragonmarkSource(c,sp,ed=edOf(c)){
+ if(ed!==edOf(c)||!sp?.l||!potentDragonmark(c)||sp.l>potentSlotLevel(c))return null;
+ const mark=potentDragonmarkMark(c);
+ return spellPreparationSources(c,sp.n,ed,sp).find(g=>g.kind==="feat"&&g.book==="efota"&&(g.name===mark||g.name==="Potent Dragonmark"))||null;
+}
+function potentCastOptions(c,sp,ed=edOf(c)){
+ const r=potentDragonmarkSource(c,sp,ed)&&pcResources(c).find(x=>x.key==="potentDragonmark");
+ return r?[["potentDragonmark","Dragonmark slot ("+ordinal(potentSlotLevel(c))+")",resLeft(c,r)+" left per short or long rest",!resLeft(c,r)]]:[];
 }
 function majestyLevel(c){return characterSubclassLevel(c,"Bard","College of Glamour");}
 function majestyActive(c){return majestyLevel(c)>=6&&c.conc?.spell==="Mantle of Majesty"&&c.conc?.feature==="majesty";}
@@ -650,7 +660,7 @@ function castOpts(c, sp, ed = edOf(c)) {
   }
   R.filter(r => /^slot\d$/.test(r.key) && +r.key.slice(4) >= sp.l).forEach(r => { const L = +r.key.slice(4), left = resLeft(c, r); opts.push([r.key, ordinal(L), `${left} left`, !left]); });
   const pact = R.find(r => r.key === "pact"); if (pact) { const L = +(pact.name.match(/level (\d)/) || [])[1]; if (L >= sp.l) opts.push(["pact", `Pact slot (${ordinal(L)})`, `${resLeft(c, pact)} left`, !resLeft(c, pact)]); }
-  opts.push(...grants,...majestyCastOptions(c,sp,ed));
+  opts.push(...grants,...majestyCastOptions(c,sp,ed),...potentCastOptions(c,sp,ed));
   if (!manual&&sources.length&&sources.every(g=>g.kind==="species"&&g.book==="mpmm"&&g.name==="Genasi"))return ritualEligible?[...opts,ritual]:opts;
   if (ritualEligible) opts.push(ritual);
   if (!featOnly) opts.push(["free", "Without a slot", "a feature or item"]);
@@ -667,13 +677,14 @@ function demonFragmentCast(c,sp,ed=edOf(c)){
 function castSlotLevel(c, sp, how, ed = edOf(c)) {
   if (/^slot\d$/.test(how)) return +how.slice(4);
   if (how === "pact") { const r = pcResources(c).find(x => x.key === "pact"); return r ? +(r.name.match(/level (\d)/) || [])[1] || sp.l : sp.l; }
+  if (how === "potentDragonmark") return potentSlotLevel(c);
   return spellPreparationSources(c,sp.n,ed,sp).find(g => g.free === how)?.castLevel || sp.l;
 }
 // Only apply the revised Life Domain modifier to parsed immediate healing.
 function revisedLifeHealing(c,P,slot,how){
  const level=edOf(c)==="2024"?characterSubclassLevel(c,"Cleric","Life Domain"):0;
  if(!level||!P.heal||P.manual||!P.dice)return {bonus:0,maximum:false,blessed:0};
- const paid=(/^slot[1-9]$/.test(how)||how==="pact")&&slot>=1&&slot<=9;
+ const paid=(/^slot[1-9]$/.test(how)||how==="pact"||how==="potentDragonmark")&&slot>=1&&slot<=9;
  return {bonus:paid?2+slot:0,maximum:level>=17,blessed:paid&&level>=6?2+slot:0};
 }
 // Healer's revised healing rerolls apply to healing dice, not ordinary rest or damage dice.
@@ -734,11 +745,19 @@ function revisedDragonmarkCastNote(c,sp){
 }
 function greaterMarkCastNote(c,sp,how,ed=edOf(c)){
  if(ed!=="2024"||ed!==edOf(c)||!sp||spellRulesIncomplete(sp))return "";
- const base=sp.n==="See Invisibility"?"Mark of Detection":sp.n==="Hunter's Mark"?"Mark of Finding":sp.n==="Misty Step"?"Mark of Passage":"";
+ if(how==="boonSiberys"&&boonSiberys(c))return "Boon of Siberys: cast without a spell slot or components.";
+ /* any cast of the spell, once per Long Rest (the use is spent from the feature's counter) */
+ if(how&&sp.n==="Comprehend Languages"&&revisedGreaterMark(c,"Mark of Scribing"))return "Inspired Scribing (once per Long Rest): up to three willing visible creatures within 30 ft also gain the spell, and you and they can speak telepathically within 1 mile for its duration. Spend the use under Abilities.";
+ if(how&&sp.n==="Purify Food and Drink"&&revisedGreaterMark(c,"Mark of Hospitality")){const ab=greaterHospitalityAbility(c);
+  return "Improved Hospitality (once per Long Rest): instead of the normal effect, each creature of your choice within 30 ft has its Exhaustion reduced by 1 and gains "+(c.prof+(ab?c.mods[ab]:0))+" temporary HP. Spend the use under Abilities.";}
+ const base=sp.n==="See Invisibility"?"Mark of Detection":sp.n==="Hunter's Mark"?"Mark of Finding":sp.n==="Misty Step"?"Mark of Passage":sp.n==="Gust of Wind"?"Mark of Storm":sp.n==="Magic Weapon"?"Mark of Making":sp.n==="Invisibility"?"Mark of Shadow":"";
  if(!base||!revisedGreaterMark(c,base)||!how)return "";
  const source=spellPreparationSources(c,sp.n,ed,sp).find(g=>g.kind==="feat"&&g.book==="efota"&&g.name===base&&g.free===how);
  if(!source)return "";
  if(base==="Mark of Detection")return "Shared Detection: optionally share the effect with one visible creature within 30 ft for the spell's duration.";
+ if(base==="Mark of Storm")return "Improved Storm: you have a Fly Speed of 60 feet while this Gust of Wind lasts.";
+ if(base==="Mark of Making")return "Improved Making: cast as the level 3 version.";
+ if(base==="Mark of Shadow")return "Improved Shadow: cast as the level 3 version.";
  if(base==="Mark of Passage")return "Inspired Passage: before teleporting, choose up to two willing visible creatures within 30 ft. Each may spend its Reaction to teleport up to 30 ft to a visible vacant space. Confirm targets and destinations manually.";
  const range=String(sp.r||"").match(/^(\d+)\s*(?:feet|foot|ft\.?|ft)$/i);
  return "Improved Finding: "+(range?"range "+(2*+range[1])+" ft":"double the normal range")+"; optionally deny the marked target benefits of Invisible until the spell ends. Confirm target and duration manually.";
@@ -912,6 +931,7 @@ function castGo() {
   let slot = castSlotLevel(c, sp, how, ed);
   if (/^slot\d$/.test(how)) { const r = R.find(x => x.key === how); if (!r || resLeft(c, r) < 1) { toast("No slot of that level left"); return; } c.used[how] = (+c.used[how] || 0) + 1; slot = +how.slice(4); }
   else if (how === "pact") { const r = R.find(x => x.key === "pact"); if (!r || resLeft(c, r) < 1) { toast("No pact slot left"); return; } c.used.pact = (+c.used.pact || 0) + 1; slot = +(r.name.match(/level (\d)/) || [])[1] || sp.l; }
+  else if (how === "potentDragonmark") { const r = R.find(x => x.key === "potentDragonmark"); if (!r || resLeft(c, r) < 1) { toast("No Dragonmark slot left"); return; } c.used.potentDragonmark = (+c.used.potentDragonmark || 0) + 1; slot = potentSlotLevel(c); }
   const grant = freeSpellResources(c, sp, ed, R).find(r => r.key === how);
   if (grant) {
     if (!resLeft(c, grant)) { toast("No free uses left until a rest"); return; }

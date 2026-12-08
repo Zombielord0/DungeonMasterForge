@@ -149,6 +149,13 @@ const GREATER_MARK_TEXT={
  "Greater Mark of Passage":"Requires level 4 and Mark of Passage. Increase one ability score by 1 (maximum 20). Intuitive Motion can use a d6 instead of a d4. When you cast Misty Step using the mark's slot-free casting, choose up to two willing visible creatures within 30 feet before teleporting. Each may spend its Reaction to teleport up to 30 feet to a visible vacant space.",
  "Greater Mark of Detection":"At level 4 or higher with Mark of Detection, increase one ability score by 1 (maximum 20). Deductive Intuition may use a d6 in place of a d4. When using the mark's slot-free See Invisibility, optionally share its effect for the spell's duration with one visible creature within 30 feet.",
  "Greater Mark of Finding":"At level 4 or higher with Mark of Finding, increase one ability score by 1 (maximum 20). Hunter's Intuition may use a d6 rather than a d4. The mark's slot-free Hunter's Mark has twice its normal range and may deny the marked creature benefits of Invisible for the spell's duration.",
+ "Greater Mark of Hospitality":"Requires level 4 and Mark of Hospitality. Increase one ability score by 1 (maximum 20). Ever Hospitable can use a d6 instead of a d4. Once per Long Rest, when you cast Purify Food and Drink, you can instead refresh each creature of your choice within 30 feet: its Exhaustion level drops by 1 and it gains Temporary Hit Points equal to your Proficiency Bonus plus your Intelligence, Wisdom or Charisma modifier (chosen with this feat).",
+ "Greater Mark of Making":"Requires level 4 and Mark of Making. Increase one ability score by 1 (maximum 20). Artisan's Intuition can use a d6 instead of a d4. The mark's slot-free Magic Weapon is cast as its level 3 version.",
+ "Greater Mark of Scribing":"Requires level 4 and Mark of Scribing. Increase one ability score by 1 (maximum 20). Gifted Scribe can use a d6 instead of a d4. Once per Long Rest, when you cast Comprehend Languages, up to three willing creatures you can see within 30 feet also gain its benefits, and you and they can speak telepathically within 1 mile of each other for its duration.",
+ "Greater Mark of Sentinel":"Requires level 4 and Mark of Sentinel. Increase one ability score by 1 (maximum 20). Sentinel's Intuition can use a d6 instead of a d4. When you use Vigilant Guardian, you can also make one attack with a weapon or an Unarmed Strike as part of that Reaction.",
+ "Greater Mark of Shadow":"Requires level 4 and Mark of Shadow. Increase one ability score by 1 (maximum 20). Cunning Intuition can use a d6 instead of a d4. The mark's slot-free Invisibility is cast as its level 3 version.",
+ "Greater Mark of Storm":"Requires level 4 and Mark of Storm. Increase one ability score by 1 (maximum 20). Windwright's Intuition can use a d6 instead of a d4. While the mark's slot-free Gust of Wind lasts, you have a Fly Speed of 60 feet.",
+ "Greater Mark of Warding":"Requires level 4 and Mark of Warding. Increase one ability score by 1 (maximum 20). Warder's Intuition can use a d6 instead of a d4. When a creature makes an attack roll against you or a creature you can see within 30 feet, you can take a Reaction to impose Disadvantage on the roll, a number of times equal to your Proficiency Bonus per Long Rest.",
  "Greater Mark of Healing":"At level 4 or higher with Mark of Healing, increase one ability score by 1 (maximum 20). Medical Intuition may use a d6 instead of a d4. The mark's free Cure Wounds uses equal your proficiency bonus per long rest. Whenever you cast Cure Wounds, you may count healing dice showing 1 or 2 as 3."
 };
 function revisedGreaterMark(c,base){
@@ -159,6 +166,32 @@ function revisedGreaterMark(c,base){
 }
 function revisedMarkIntuitionDie(c,mark){
  return Object.keys(REVISED_DRAGONMARKS).some(n=>REVISED_DRAGONMARKS[n]===mark&&revisedGreaterMark(c,n))?6:4;
+}
+/* Improved Making and Improved Shadow: the mark's slot-free Magic Weapon or Invisibility is its level 3 version */
+function revisedMarkCastLevel(c,name,spell){
+ return (name==="Mark of Making"&&spell==="Magic Weapon"||name==="Mark of Shadow"&&spell==="Invisibility")&&revisedGreaterMark(c,name)?3:0;
+}
+/* Improved Hospitality's Temporary Hit Points use the ability chosen with the feat (else the mark's spellcasting ability) */
+function greaterHospitalityAbility(c){
+ const a=choiceOf(c,"Greater Mark of Hospitality ability")[0];
+ return ["int","wis","cha"].includes(a)?a:revisedDragonmarkAbility(c,"Mark of Hospitality")||"";
+}
+/* Potent Dragonmark (Eberron: Forge of the Artificer): level 4 and a Dragonmark feat, one of the marks or Aberrant Dragonmark.
+   Its slot is half the character's level, rounded up, at most level 5. */
+function potentDragonmarkMark(c){
+ return Object.keys(REVISED_DRAGONMARKS).find(n=>revisedDragonmarkDefinition(c,n))||(revisedAberrantMark(c)?"Aberrant Dragonmark":"");
+}
+function potentDragonmark(c){
+ const F=featInfo(edOf(c),"Potent Dragonmark");
+ return edOf(c)==="2024"&&totalLv(c)>=4&&F?.[6]==="efota"&&!F[5]&&featTaken(c,"Potent Dragonmark")&&!!potentDragonmarkMark(c);
+}
+const potentSlotLevel=c=>Math.min(5,Math.ceil(totalLv(c)/2));
+/* Boon of Siberys (an epic boon, so its ability score goes up to 30): a Sorcerer spell of level 1 to 8, or one of the
+   Siberys Dragonmark Spells table's, always prepared and cast free once per Short Rest. */
+const SIBERYS_SPELLS=["Animal Shapes","Control Weather","Demiplane","Heroes' Feast","Maze","Mind Blank","Plane Shift","Project Image","Regenerate","Symbol","Teleport","True Seeing"];
+function boonSiberys(c){
+ const F=featInfo(edOf(c),"Boon of Siberys");
+ return edOf(c)==="2024"&&totalLv(c)>=19&&F?.[6]==="efota"&&!F[5]&&featTaken(c,"Boon of Siberys");
 }
 function revisedMarkFreeUses(c,name,spell){
  return name==="Mark of Healing"&&spell==="Cure Wounds"&&revisedGreaterMark(c,name)?"proficiency":1;

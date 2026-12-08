@@ -1198,6 +1198,10 @@ function pcResources(c) {
   if(legacyMarkChecks(c)&&c.sub==="Mark of Sentinel")add("vigilantGuardian","Vigilant Guardian",1,"long");
   if(revisedDragonmarkDefinition(c,"Mark of Sentinel"))add("vigilantGuardian","Vigilant Guardian",prof,"long");
   if(revisedGreaterMark(c,"Mark of Handling"))add("greaterHandlingSubdue","Subdue Animal",prof,"long");
+  if(revisedGreaterMark(c,"Mark of Hospitality"))add("greaterHospitality","Improved Hospitality",1,"long");
+  if(revisedGreaterMark(c,"Mark of Scribing"))add("greaterScribing","Inspired Scribing",1,"long");
+  if(revisedGreaterMark(c,"Mark of Warding"))add("greaterWarding","Improved Warding",prof,"long");
+  if(potentDragonmark(c))add("potentDragonmark","Dragonmark slot (level "+potentSlotLevel(c)+")",1,"short");
   if(isTomeElf(c,"Eladrin"))add("eladrinFeyStep","Fey Step",1,"short");
   if(isTomeElf(c,"Shadar-kai"))add("ravenQueenBlessing",RAVEN_QUEEN_BLESSING,1,"long");
   for(const [name,spec] of Object.entries(SPECIES_FORMS))if(speciesFormAvailable(c,name))add(spec.resource,name,spec.uses?.(c)??1,spec.recharge||"long");
@@ -1271,11 +1275,18 @@ function pcAbilities(c) {
         add("Improved Handling","Immediately after a qualifying mounted melee hit","Confirm you are mounted and the hit target is within 5 ft of your mount. The mount, not the rider, spends its Reaction to move up to its Speed or make one attack using the Attack action. Resolve the mount's action manually.",null,"Feat · Greater Mark of Handling");
         add("Subdue Animal","Magic action","Visible Beast or Monstrosity within 30 ft: WIS save DC "+(8+m.wis+prof)+". On failure, Frightened until your next turn starts. Confirm the target, outcome and expiry manually.","greaterHandlingSubdue","Feat · Greater Mark of Handling");
       }
+      if(name==="Mark of Hospitality"){const ab=greaterHospitalityAbility(c);
+        add("Improved Hospitality","When casting Purify Food and Drink","Instead of the spell's normal effect, each creature of your choice within 30 ft has its Exhaustion level reduced by 1 and gains "+(prof+(ab?m[ab]:0))+" temporary HP. Once per Long Rest. Apply the effects manually.","greaterHospitality","Feat · Greater Mark of Hospitality");}
+      if(name==="Mark of Scribing")add("Inspired Scribing","When casting Comprehend Languages","Up to three willing visible creatures within 30 ft also gain the spell's benefits, and you and they can speak telepathically within 1 mile for its duration. Once per Long Rest.","greaterScribing","Feat · Greater Mark of Scribing");
+      if(name==="Mark of Making")add("Improved Making","Mark's free Magic Weapon","Cast as the level 3 version.",null,"Feat · Greater Mark of Making");
+      if(name==="Mark of Shadow")add("Improved Shadow","Mark's free Invisibility","Cast as the level 3 version.",null,"Feat · Greater Mark of Shadow");
+      if(name==="Mark of Storm")add("Improved Storm","Mark's free Gust of Wind","You have a Fly Speed of 60 feet for the spell's duration.",null,"Feat · Greater Mark of Storm");
+      if(name==="Mark of Warding"&&able)add("Improved Warding","Reaction","When a creature makes an attack roll against you or a creature you can see within 30 ft, impose Disadvantage on that roll.","greaterWarding","Feat · Greater Mark of Warding");
       if(name==="Mark of Passage")add("Inspired Passage","Mark's free Misty Step","Before teleporting, choose up to two willing visible creatures within 30 ft. Each may spend its own Reaction to teleport up to 30 ft to a visible vacant space. Resolve destinations and reactions manually.",null,"Feat · Greater Mark of Passage");
     }
     if(mark.resistance)add("Storm's Boon","Passive","Resistance to lightning damage.",null,"Feat · "+name);
     if(mark.speed)add("Courier's Speed","Passive","Speed increases by 5 feet.",null,"Feat · "+name);
-    if(mark.guardian&&able)add("Vigilant Guardian","Reaction","Confirm a visible creature within 5 feet was hit by an attack roll and your reaction is available. Exchange positions and take the hit yourself; resolve damage manually.", "vigilantGuardian","Feat · "+name);
+    if(mark.guardian&&able)add("Vigilant Guardian","Reaction","Confirm a visible creature within 5 feet was hit by an attack roll and your reaction is available. Exchange positions and take the hit yourself; resolve damage manually."+(revisedGreaterMark(c,name)?" Improved Sentinel: you can also make one attack with a weapon or an Unarmed Strike as part of that same Reaction.":""), "vigilantGuardian","Feat · "+name);
     if(name==="Mark of Handling"&&TLV>=3)add("Monstrous Connections","When casting Animal Friendship or Speak with Animals","Monstrosities with Intelligence 3 or lower are also eligible targets. Confirm eligibility with the DM.",null,"Feat · "+name);
     if(!revisedDragonmarkAbility(c,name))add(name+" spellcasting","Character creation","Select Intelligence, Wisdom or Charisma in Features to enable the mark's spell grants.",null,"Feat · "+name);
   }
@@ -3257,6 +3268,9 @@ function aberrantInspirationUse(c,choice,roller=n=>rollDice("1d"+n).total){
 }
 const ACT = {
  "Improved Handling":{kind:"instant",choices:[["move","Confirm mounted melee hit, target within 5 ft of mount, and mount's Reaction: move"],["attack","Confirm mounted melee hit, target within 5 ft of mount, and mount's Reaction: one attack"]],use:(c,ch)=>ch==="move"?"Mount spends its Reaction to move up to its Speed. Resolve manually.":"Mount spends its Reaction to take the Attack action for one attack. Resolve manually."},
+ "Improved Hospitality":{kind:"instant",choices:[["confirm","Confirm you are casting Purify Food and Drink and choose the creatures within 30 ft"]],use:c=>{const ab=greaterHospitalityAbility(c);return "Each chosen creature: Exhaustion −1 and "+(c.prof+(ab?c.mods[ab]:0))+" temporary HP. Apply to each creature manually.";}},
+ "Inspired Scribing":{kind:"instant",choices:[["confirm","Confirm you are casting Comprehend Languages and choose up to three willing creatures within 30 ft"]],use:()=>"The chosen creatures share the spell's benefits, and you can all speak telepathically within 1 mile, for its duration."},
+ "Improved Warding":{kind:"instant",choices:[["confirm","Confirm an attack roll against you or a visible creature within 30 ft, and your Reaction is available"]],use:()=>"The attacker has Disadvantage on that attack roll."},
  "Subdue Animal":{kind:"instant",choices:[["confirm","Confirm Magic action and a visible Beast or Monstrosity within 30 ft"]],use:c=>"WIS save DC "+(8+c.mods.wis+c.prof)+". On failure, apply Frightened until the start of your next turn. Resolve target, save and duration manually."},
  "Aberrant Fortitude":{kind:"instant",choices:aberrantFortitudeChoices,use:(c,ch)=>"Add "+rollDice("1d"+ch).total+" to the confirmed failed Constitution save. Reassess success manually."},
  "Aberrant Surge":{kind:"instant",choices:aberrantSurgeChoices,use:(c,ch)=>aberrantSurgeUse(c,ch)},
