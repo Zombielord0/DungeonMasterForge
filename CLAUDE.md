@@ -113,6 +113,7 @@ Live site: https://dungeonmasterforge.netlify.app (Netlify; production branch `m
 | `04-storage.js` | `saveFile`, Backup and restore, `Store`, and `Cloud` (the DM's data saved to their account) |
 | `05-tracker.js` | Campaign Tracker: campaigns, NPC pictures, Lore, recaps, calendar, encounters, random encounters, campaign files |
 | `05b-fight.js` | **The fight window** (2026-11-25): an encounter full screen (`fightOpen`, `fightRender`), conditions for foes (`m.conds`) and heroes (on their sheets, details in `e.pcConds`), save reminders (`e.prompts`, `fightOnTurn`), concentration and casts (`e.casts`, `fightEndCast`), spell autofill (`fightSpellInfo`, `fightCasterDC`); see `docs/features/dm-tools.md`, "The fight window" |
+| `05d-foe-turns.js` | Each foe's turn in the fight window (C6.2, 2026-12-08): Action, Bonus action, Reaction and limited or Recharge powers (`foeTurnHTML`, `foeTurnStart`, `m.econ`) |
 | `06-npcs-world.js` | NPC generator, Your NPCs, the World tab and World builder |
 | `06b-atlas.js` | World and region maps: terrain (`atlasTerrain`), drawing (`atlasDraw`), pins (`atlasPinsFill`), the map view, import, the TV |
 | `07a-classes.js` | `CLASS_DATA`, class feature text, subclasses (`subclassList`, `subclassLevel`), `classList`, homebrew classes (`hbClassData`) |
@@ -129,6 +130,7 @@ Live site: https://dungeonmasterforge.netlify.app (Netlify; production branch `m
 | `08-spells.js` | The spell browser |
 | `09-character-sheets.js` | Saving characters, prepared spells, sheet export, spell cards |
 | `10-monsters.js` | Villain generator, Monster Manual, monster builder, companions and Wild Shape |
+| `10g-summon-creatures.js` | Summoning spells and companion cards that add real stat blocks to a fight (C6.3, 2026-12-08): `SUMMON_CREATURE_SPELLS`, `SUMMON_EXTRA_SPELLS`, `summonCreatureRecords`, `compFightAdd`; see `docs/features/dm-tools.md` |
 | `10b-monster-cr.js` | The monster builder's **recommended CR** (`crRecommend`, `crOffense`, `CR_REC_TABLE`); see `docs/features/history.md`, "Recommended CR" |
 | `10c-gestalt-npc.js` | Gestalt villains in the monster builder (Phase 14, `gnApply`), and one monster as a file (`monFileMake`, `monFileRead`); see `docs/features/gestalt.md` |
 | `11-items-shops.js` | Items tab and shops |

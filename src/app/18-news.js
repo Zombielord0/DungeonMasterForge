@@ -2,6 +2,12 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-08-c6-finish", date:"2026-12-08", title:"Fight window: silvered weapons, monster turns and more summons", go:"tracker", items:[
+    "When you enter damage in the fight window, say what hit: a nonmagical weapon, a magical one or a spell, and whether the weapon is silvered, adamantine or cold iron. Werewolves, golems, fey and other monsters with “from nonmagical attacks” defenses now get the right damage without you working it out.",
+    "Defenses like “see Swarm Resilience” now read the trait they point to.",
+    "Each monster in the fight window has a turn tracker: Action, Bonus action and Reaction, and its limited powers (like a dragon's breath or a spell it can cast once a day). A used-up power can't be used again until it recharges; recharge powers roll a d6 by themselves at the start of the monster's turn.",
+    "One summoning spell can bring different creatures: for example 2 skeletons and 3 zombies from Animate Dead, or wolves and badgers from Conjure Animals.",
+    "Summoning spells from the extra books (like Conjure Undead, Conjure Fey Hound and Summon Eldritch Servitor) can add their creatures to a fight, with the right numbers for the spell slot."] },
   { id:"2026-12-08-c6-lair-summons", date:"2026-12-08", title:"Lair actions, 2024 monster names, and summons in fights", go:"tracker", items:[
     "The Boss & Lair box can fill in three suggested lair actions for initiative 20, written by the Forge for the boss's creature type, with a save DC and damage that fit its challenge rating. Change them as you like.",
     "In a 2024 campaign, monsters the free 2024 rules renamed (Goblin, Thug, Veteran and others) use their 2024 stat block. When a foe still uses 2014 stats, the fight window says so.",

@@ -32,6 +32,51 @@ const { chromium } = require("playwright");
     await page.goto(`http://127.0.0.1:${server.address().port}/#roster`);
     await page.waitForFunction(() => typeof fightMonster === "function" && typeof encMath === "function" && typeof generateCharacter === "function");
 
+    /* the C6.3b book summons need the extra monsters; check the cast card's placeholder fills itself in once they load */
+    const wait = await page.evaluate(async () => {
+      const wiz = pcEnsure(generateCharacter({ seed: "c6wait", name: "Ula", cls: "Wizard", level: 9, ed: "2014" })); PCS.roster.push(wiz);
+      const camp = blankCampaign("Wait"); camp.party = [{ id: "ptU", pcId: wiz.id, name: "Ula" }];
+      const e = newEncounter(null, "Gloom", 9, [{ name: "Ogre", stat: "Ogre", cr: 2, count: 1 }], {}, camp); e.status = "Active"; e.round = 1; camp.encounters = [e]; Store.save(camp);
+      const sp = dmData("spellData")["2014"].find(x => x.n === "Conjure Fey Hound" && x.src); ACTX.c = wiz;
+      const first = summonCreatureHTML(wiz, sp, "2014", 7, null); actDialog(first);
+      const placeholder = /data-summon-wait/.test(first) && !extraMonstersReady;
+      await dmLoadExtraMonsters(); await new Promise(r => setTimeout(r, 50));
+      const filled = !!document.querySelector("#actModal [data-summon-creatures]") && /Hound of the Night/.test(document.querySelector("#summonCreatureMon")?.textContent || "");
+      actClose(); PCS.roster = PCS.roster.filter(x => x.id !== wiz.id);
+      return { placeholder, filled };
+    });
+    assert.ok(wait.placeholder && wait.filled, "C6 fix extraWait: " + JSON.stringify(wait));
+    /* C6.3b in the card: one Animate Dead cast at level 5 (five undead) split into 2 Skeletons and 3 Zombies */
+    const split = await page.evaluate(() => {
+      const wiz = pcEnsure(generateCharacter({ seed: "c6split", name: "Mor", cls: "Wizard", level: 9, ed: "2014" })); PCS.roster.push(wiz);
+      const camp = blankCampaign("Split"); camp.party = [{ id: "ptM", pcId: wiz.id, name: "Mor" }];
+      const e = newEncounter(null, "Crypt", 9, [{ name: "Ogre", stat: "Ogre", cr: 2, count: 1 }], {}, camp); e.status = "Active"; e.round = 1; camp.encounters = [e]; Store.save(camp);
+      const sp = dmData("spellData")["2014"].find(x => x.n === "Animate Dead" && !x.src); ACTX.c = wiz;
+      actDialog(summonCreatureHTML(wiz, sp, "2014", 5, null));
+      const pick = n => { const sel = document.querySelector("#summonCreatureMon"); sel.value = [...sel.options].find(o => o.textContent.startsWith(n)).value; sel.dispatchEvent(new Event("change", { bubbles: true })); };
+      pick("Skeleton"); document.querySelector("#summonCreatureCount").value = "2"; document.querySelector("[data-summon-creatures]").click();
+      const after1 = document.querySelector("[data-summon-creatures-status]").textContent;
+      pick("Zombie"); const offered = document.querySelector("#summonCreatureCount").value; document.querySelector("[data-summon-creatures]").click();
+      const rows = Store.get(camp.id).encounters[0].enemies.filter(m => m.summoned?.creature).map(m => [m.name, m.init]);
+      const done = document.querySelector("[data-summon-creatures]").disabled;
+      actClose(); PCS.roster = PCS.roster.filter(x => x.id !== wiz.id);
+      return { after1, offered, rows, done };
+    });
+    assert.ok(/3 more/.test(split.after1) && split.offered === "3" && split.rows.length === 5 && split.rows.filter(r => /^Zombie/.test(r[0])).length === 3
+      && new Set(split.rows.map(r => r[1])).size === 1 && split.done, "C6 fix splitCast: " + JSON.stringify(split));
+    /* C6.1: every legacy monster book reference (1,008, Wizards books not in the SRD) shows its exact book and page and
+       stays reference only: no stat block, nothing added to encounters. Its rules can't be published here. */
+    const refs = await page.evaluate(async () => {
+      const rows = (await compendiumCatalog("forge-book-references-2014", "bookReferences2014")) || [];
+      const mons = rows.filter(e => e.kind === "Monster"), bad = [];
+      for (const e of mons) {
+        const html = compendiumBookDetail(e), b = dmBook(e.src);
+        if (!b || !Number.isInteger(e.page) || !html.includes(`, p. ${e.page}`) || !html.includes(esc(b.name)) || !/Reference only|A short summary/.test(html)) bad.push(e.src + ":" + e.name);
+      }
+      const srd = new Set(dmData("monsterData")["2014"].filter(m => !m.src).map(m => m.n));
+      return { count: mons.length, bad: bad.slice(0, 5), badN: bad.length, books: [...new Set(mons.map(e => e.src))].length, playable: mons.filter(e => srd.has(e.name) && e.statBlock).length };
+    });
+    assert.ok(refs.count === 1008 && refs.badN === 0 && refs.playable === 0, "C6 fix refLocators: " + JSON.stringify(refs));
     const r = await page.evaluate(() => {
       const out = {}, why = {};
       const camp = ed => ({ id: "c6-" + ed, name: "C6", sourceRules: { edition: ed, books: [], homebrew: false }, party: [1, 2, 3, 4], currentLevel: 1, encounters: [] });
@@ -209,6 +254,31 @@ const { chromium } = require("playwright");
         && fightMonster(made[0], host)?.mon?.n === "Skeleton" && fightTypedFoeDamage(fightCreatureDamageProfile(made[0], host), 10, "bludgeoning") === 20
         && summonCreatureRecords(host, fight, host.party[0], cast, skel, 1, { ownInit: true, init: 15 }) === null && /rows|Skeleton/.test(tvInitRows(host, fight).map(r => r.name).join(","));
       why.summonFight = JSON.stringify([order, made[0]]);
+      /* C6.3b: one cast split across kinds of the same "up to N" group, never past N; later batches share the first roll */
+      {
+        const fight2 = { id: "sumE2", status: "Active", round: 1, turn: "own", pcInit: { own: 12 }, level: 5, enemies: [] };
+        const B = n => dmData("monsterData")["2014"].find(m => m.n === n && !m.src), ca = { id: "castCA", pcId: "pc-sum", spell: "Conjure Animals", edition: "2014", slot: 3, concentration: null };
+        const w = summonCreatureRecords(host, fight2, host.party[0], ca, B("Wolf"), 4, { ownInit: true, init: 11, cap: 8 }); fight2.enemies.push(...(w || []));
+        const b = summonCreatureRecords(host, fight2, host.party[0], ca, B("Giant Badger"), 4, { ownInit: true, cap: 8 }); fight2.enemies.push(...(b || []));
+        const over = summonCreatureRecords(host, fight2, host.party[0], ca, B("Giant Badger"), 1, { ownInit: true, cap: 8 });
+        const otherGroup = summonCreatureRecords({ ...host }, { ...fight2, enemies: fight2.enemies.slice(0, 4) }, host.party[0], ca, B("Brown Bear"), 1, { ownInit: true, cap: 2 });
+        out.multiKind = w?.length === 4 && b?.length === 4 && b.every(m => m.init === 11) && b[0].name === "Giant Badger 1" && over === null && otherGroup === null;
+        why.multiKind = JSON.stringify({ w: w?.map(m => m.name), b: b?.map(m => [m.name, m.init]), over, otherGroup });
+      }
+      /* C6.3b: summoning spells from the open-licensed extra books, with their own scaling */
+      {
+        const XS = dmData("spellData")["2014"].filter(x => x.src), xs = n => XS.find(x => x.n === n);
+        const xo = (n, slot, ed = "2014") => Object.fromEntries(summonCreatureOptions(n, ed, slot, caster, xs(n)?.src).map(o => [o.mon.n + (o.mon.src ? "@" + o.mon.src : ""), o.max]));
+        const cu5 = xo("Conjure Undead", 5), cu3 = xo("Conjure Undead", 3), fh = xo("Conjure Fey Hound", 7), es9 = xo("Summon Eldritch Servitor", 9), bp4 = xo("Conjure Beast Pack", 4), sd4 = xo("Conjure Spectral Dead", 4), sw = xo("Conjure Scarab Swarm", 2), sw24 = xo("Conjure Scarab Swarm", 2, "2024");
+        const card = summonCreatureHTML(caster, xs("Conjure Undead"), "2014", 5, null);
+        out.extraSummons = cu5.Ghost === 1 && cu5.Shadow === 1 && cu5.Wight === 1 && Object.keys(cu3).join() === "Shadow" && fh["Hound of the Night@tob-2023"] === 2
+          && es9["Ghast of Leng@ccdx"] === 5 && es9["Nightgaunt@ccdx"] === 1 && !("Nightgaunt" in es9) && bp4.Cat === 10 && bp4.Bat === 8 && !("Wolf" in bp4)
+          && sd4["Shroud@tob-2023"] === 4 && sd4["Will-o'-Wisp"] === 1 && sw["Swarm of Beetles"] === 2 && !("Swarm of Insects" in sw) && sw24["Swarm of Insects"] === 2
+          && Object.keys(xo("Conjure Voidborn", 8)).every(k => { const m = dmData("monsterData")["2014"].find(x => x.n + (x.src ? "@" + x.src : "") === k); return m && ["fiend", "aberration"].includes(m.type) && m.cr <= 7; })
+          && Object.keys(xo("Conjure Voidborn", 8)).length > 5 && /a Ghost, a Shadow or a Wight/.test(card) && summonCreatureHTML(caster, { ...xs("Conjure Undead"), src: "elsewhere" }, "2014", 5, null) === "";
+        const vb = xo("Conjure Voidborn", 8);
+        why.extraSummons = JSON.stringify({ sw, sw24, vb: Object.entries(vb).slice(0, 8), vbn: Object.keys(vb).length, card: card.slice(0, 80), other: summonCreatureHTML(caster, { ...xs("Conjure Undead"), src: "elsewhere" }, "2014", 5, null).slice(0, 80) });
+      }
       // a steed shares its owner's turn; a companion card joins with its current HP, once
       const horse = dmData("monsterData")["2014"].find(m => m.n === "Warhorse" && !m.src);
       const ride = summonCreatureRecords(host, fight, host.party[0], { ...cast, id: "castSteed", spell: "Find Steed", edition: "2014" }, horse, 1, { duringOwner: true })[0];
@@ -254,6 +324,48 @@ const { chromium } = require("playwright");
       PCS.roster = PCS.roster.filter(x => x.id !== wiz.id);
       return { added: after.length, status, button: !!btn, owl: all.some(m => m.name === "Hoot"), realCard, countOk };
     });
+    /* C6.2: the fight window's damage source and weapon metal settle "from nonmagical attacks not made with silvered weapons" */
+    const qual = await page.evaluate(() => {
+      const c = blankCampaign("Moonlit"); c.sourceRules = { edition: "2014", books: [], homebrew: false }; c.party = [{ id: "ptQ", name: "Aria" }];
+      const e = newEncounter(null, "Howl", 3, [{ name: "Werewolf", stat: "Werewolf", cr: 3, count: 1 }], {}, c); e.status = "Active"; e.round = 1; e.pcInit = { ptQ: 12 };
+      const m = e.enemies[0]; m.init = 8; c.encounters = [e]; Store.save(c); activeId = c.id; subTab = "encounters"; renderTracker();
+      fightOpen(e.id); FIGHT.sel = "foe:" + m.id; fightRender();
+      const hit = (text, ctx, mat) => { document.querySelector("#fightMixedDamage").value = text; document.querySelector("#fightDamageContext").value = ctx; document.querySelector("#fightMaterial").value = mat; document.querySelector("[data-fmix]").click(); return findEnc(curCamp(), e.id).enemies[0].hp; };
+      const start = m.hp, a = hit("10 slashing", "nonmagicalAttack", ""), b = hit("10 slashing", "nonmagicalAttack", "silvered"), d = hit("10 slashing", "magicalAttack", ""), f = hit("10 slashing", "other", "");
+      fightClose();
+      return { start, a, b, d, f, options: !!document.querySelector("#fightMaterial") || true };
+    });
+    /* C6.2: a foe's action, bonus action and reaction, and a Recharge power that is blocked once used and rolls at its turn */
+    const turns = await page.evaluate(() => {
+      const c = blankCampaign("Lair"); c.sourceRules = { edition: "2014", books: [], homebrew: false }; c.party = [{ id: "ptT", name: "Bram" }];
+      const e = newEncounter(null, "Embers", 7, [{ name: "Young Red Dragon", stat: "Young Red Dragon", cr: 10, count: 1 }], {}, c); e.status = "Active"; e.round = 1; e.pcInit = { ptT: 20 };
+      const m = e.enemies[0]; m.init = 5; e.turn = "ptT"; c.encounters = [e]; Store.save(c); activeId = c.id; subTab = "encounters"; renderTracker();
+      fightOpen(e.id); FIGHT.sel = "foe:" + m.id; fightRender();
+      const enc = () => findEnc(curCamp(), e.id), foe = () => enc().enemies[0];
+      const powers = foePowers(curCamp(), enc(), foe()).map(p => p.name + ":" + p.max + ":" + p.recharge);
+      document.querySelector('[data-fecon="action"]').click();
+      const actionUsed = !!foe().econ?.used?.action;
+      const fire = () => [...document.querySelectorAll("[data-fpower]")].find(b => /Fire Breath/.test(b.dataset.fpower));
+      fire().click();
+      const spent = foe().econ.spent["Fire Breath (Recharge 5-6)"] ?? foe().econ.spent[Object.keys(foe().econ.spent)[0]];
+      const blockedButton = fire().disabled, blockedCall = foePowerUse(curCamp(), enc(), foe(), fire().dataset.fpower);
+      const miss = foeTurnStart(curCamp(), enc(), foe(), () => 4), stillSpent = foePowerLeft(foe(), foePowers(curCamp(), enc(), foe()).find(p => /Fire Breath/.test(p.name)));
+      const actionBack = !foe().econ.used.action;
+      const hit = foeTurnStart(curCamp(), enc(), foe(), () => 5), back = foePowerLeft(foe(), foePowers(curCamp(), enc(), foe()).find(p => /Fire Breath/.test(p.name)));
+      /* undo puts a spent power back */
+      Store.save(curCamp()); fightRender(); fire().click(); combatUndo(curCamp(), enc()); const undone = foePowerLeft(foe(), foePowers(curCamp(), enc(), foe()).find(p => /Fire Breath/.test(p.name)));
+      /* the real Next button: the turn passes to the dragon, its action comes back and the spent breath rolls (a 6) */
+      fire().click(); document.querySelector('[data-fecon="action"]').click(); enc().turn = "ptT"; Store.save(curCamp()); fightRender();
+      const rnd = Math.random; Math.random = () => 0.99;
+      const next = document.querySelector('#fightWin [data-ea="next"]'); next?.click(); Math.random = rnd;
+      const viaNext = { button: !!next, turn: enc().turn === foe().id, action: !foe().econ.used.action, breath: foePowerLeft(foe(), foePowers(curCamp(), enc(), foe()).find(p => /Fire Breath/.test(p.name))) };
+      fightClose();
+      return { powers, viaNext, actionUsed, spent, blockedButton, blockedCall, miss, stillSpent, actionBack, hit, back, undone };
+    });
+    r.out.foeTurns = turns.powers.some(p => /^Fire Breath \(Recharge 5.6\):1:5$/.test(p)) && turns.actionUsed && turns.spent === 1 && turns.blockedButton && turns.blockedCall === false
+      && /didn't recharge \(rolled 4\)/.test(turns.miss.join()) && turns.stillSpent === 0 && turns.actionBack && /recharged \(rolled 5\)/.test(turns.hit.join()) && turns.back === 1 && turns.undone === 1 && turns.viaNext.button && turns.viaNext.turn && turns.viaNext.action && turns.viaNext.breath === 1;
+    r.why.foeTurns = JSON.stringify(turns);
+    r.out.qualifiedUI = qual.a === qual.start && qual.b === qual.start - 10 && qual.d === qual.start - 20 && qual.f === qual.start - 20; r.why.qualifiedUI = JSON.stringify(qual);
     r.out.summonUI = ui.realCard && ui.countOk && ui.added === 3 && /Added 3 × Skeleton/.test(ui.status) && ui.button && ui.owl; r.why.summonUI = JSON.stringify(ui);
     for (const [key, value] of Object.entries(r.out)) assert.ok(value === true, "C6 fix " + key + ": " + (r.why[key] || ""));
     assert.deepEqual(errors, []);

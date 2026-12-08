@@ -224,6 +224,7 @@ function fightOnTurn(c, e, prevTurn, prevRound) {
   if(prev?.pc&&wowLineage(prev.pc,"troll")==="Zandalari Troll"&&prev.pc.wowZandalariPending){delete prev.pc.wowZandalariPending;prev.pc.heroicInspiration=true;notes.push(prev.name+" gains Heroic Inspiration from Zandalari lineage");}
   if(cur?.pc&&endEncounterRavenQueenBlessing(c,e,cur.pc))notes.push(`${cur.name}'s Raven Queen resistance ends`);
   if ((e.round || 0) > (prevRound || 0)) for (const w of fightAll(c, e)) for (const cd of [...fightCondList(e, w)]) if (cd.untilRound && e.round >= cd.untilRound) { fightRemoveCond(c, e, w, cd.id); notes.push(`${w.name}'s ${fightCondLabel(cd.k)} ran out`); }
+  if (prevTurn && cur?.t === "foe") notes.push(...foeTurnStart(c, e, cur.m)); /* C6.2 */
   companionActionsOnTurn(e,prevTurn);
   bossOnTurn(c,e,prevTurn,prevRound);
   if (notes.length) toast(notes.join(". ") + ".");
@@ -237,32 +238,95 @@ function fightDefenseTypes(value) {
   const names=parts.flatMap(x=>x.toLowerCase().trim().split(/[,;]|\band\b/)).map(x=>x.trim()).filter(x=>x&&x!=="—"&&x!=="-"&&x!=="none");
   return names.every(x=>FIGHT_DAMAGE_TYPES.includes(x))?new Set(names):null;
 }
-/* a monster's defense line, clause by clause (C6 QA-7, 2026-12-08): plain damage types are applied; a type named in a
-   qualified clause ("bludgeoning, piercing, and slashing from nonmagical attacks") is left to the DM, and a clause that
-   names no damage type at all leaves every type to the DM. */
+/* a monster's defense line, clause by clause (C6 QA-7; C6.2 2026-12-08): plain damage types always apply. A clause
+   that depends on the hit ("from nonmagical attacks not made with silvered weapons", "from magical weapons", "damage
+   from spells") is kept with its rule and resolved by fightClauseApplies from the damage source the DM picks.
+   A clause it can't read ("see swarm resilience", "only when in ethereal form") leaves its types, or every type, to the DM.
+   Condition lines ("poisoned (condition)") aren't damage defenses. */
+const FIGHT_MATERIALS = [["silvered", /\bsilver(ed)?\b|nonsilver/], ["adamantine", /\badamantine\b/], ["cold iron", /\bcold[- ]iron\b/]];
+function fightClauseRule(clause) {
+  const c = clause.replace(/&amp;?/g, "&"), bare = c.replace(/\bcold[- ]iron\b/g, "iron");
+  const types = FIGHT_DAMAGE_TYPES.filter(t => new RegExp("\\b" + t + "\\b").test(bare));
+  if (/\bfrom magic(al)? weapons wielded by\b/.test(c) && types.length) return { types, rule: "magicalAsk" }; /* who wields it is the DM's call */
+  if (/\((only|when|while)\b|\bdesignated\b|\bwielded by\b|\bunder the effect\b|\bmetal weapons\b|\bsee\b/.test(c)) return { types, rule: "ask" };
+  if (/\bfrom spells\b/.test(c)) return { types: types.length ? types : FIGHT_DAMAGE_TYPES, rule: "spell" };
+  if (!types.length) return null;
+  const nonmagic = /\bnon[- ]?magic(al)?\b|\bnonmagical\//.test(c), except = FIGHT_MATERIALS.filter(([, re]) => re.test(c)).map(([m]) => m);
+  if (nonmagic) return { types, rule: "nonmagical", except };
+  if (/\bfrom magic(al)? weapons\b/.test(c)) return { types, rule: "magical" };
+  if (except.length && /\battacks?\b|\bweapons?\b/.test(c)) return { types, rule: "attack", except };
+  return { types, rule: "ask" };
+}
+/* does a qualified clause cover this hit? true, false, or null (the DM decides) */
+function fightClauseApplies(q, options = {}) {
+  const ctx = options.context || "other", mat = options.material || "";
+  if (q.rule === "ask" || ctx === "other") return null;
+  if (q.rule === "spell") return ctx === "spell";
+  if (ctx === "spell") return false;
+  const excepted = !!mat && (q.except || []).includes(mat);
+  if (q.rule === "nonmagical") return ctx === "magicalAttack" || excepted ? false : ctx === "nonmagicalAttack" ? true : null;
+  if (q.rule === "attack") return !excepted;
+  if (q.rule === "magicalAsk") return ctx === "magicalAttack" || ctx === "attack" ? null : false;
+  if (q.rule === "magical") return ctx === "magicalAttack" ? true : ctx === "nonmagicalAttack" ? false : null;
+  return null;
+}
 function fightDefenseParse(value) {
   if (Array.isArray(value)) value = value.every(x => typeof x === "string") ? value.join(", ") : 0; /* summoned allies keep lists */
   if (value != null && typeof value !== "string") return null;
-  const plain = new Set(), ask = new Set();
+  const plain = new Set(), ask = new Set(), q = [];
   for (const clause of String(value || "").toLowerCase().split(";").map(x => x.trim()).filter(x => x && !["—", "-", "none"].includes(x))) {
+    if (/\(conditions?\)/.test(clause)) continue;
     const items = clause.split(/,|\band\b/).map(x => x.trim()).filter(Boolean);
     if (items.every(x => FIGHT_DAMAGE_TYPES.includes(x))) { items.forEach(x => plain.add(x)); continue; }
-    const named = FIGHT_DAMAGE_TYPES.filter(t => new RegExp("\\b" + t + "\\b").test(clause));
-    if (!named.length) return null;
-    named.forEach(x => ask.add(x));
+    const rule = fightClauseRule(clause);
+    if (!rule) return null;
+    if (!rule.types.length) return null; /* "see swarm resilience": nothing named, so every type is the DM's */
+    q.push(rule);
+    if (rule.rule === "ask") rule.types.forEach(x => ask.add(x));
   }
-  return { plain, ask };
+  return { plain, ask, q };
+}
+/* how one defense list treats this hit: "yes", "no" or null (ask the DM) */
+function fightDefenseHas(d, type, options) {
+  if (d.plain.has(type)) return "yes";
+  let unsure = false;
+  for (const q of d.q.filter(q => q.types.includes(type))) { const a = fightClauseApplies(q, options); if (a === true) return "yes"; if (a === null) unsure = true; }
+  return unsure ? null : "no";
+}
+/* "see Swarm Resilience": read the named trait (Black Flag style) and use the damage defenses it states, under the list
+   the trait says (resistant / immune), when the trait is unconditional. A trait that depends on where it is, a choice or
+   the moon keeps the line unreadable, so the DM decides. */
+function fightSeeTraits(mon) {
+  const lists = { imm: [], res: [], vul: [] }; let changed = false;
+  for (const k of ["imm", "res", "vul"]) {
+    let v = mon[k]; if (Array.isArray(v)) v = v.every(x => typeof x === "string") ? v.join(", ") : v;
+    if (typeof v !== "string" || !/\bsee\b/i.test(v)) { lists[k].push(v); continue; }
+    for (const clause of v.split(";").map(x => x.trim()).filter(Boolean)) {
+      const ref = clause.match(/^see\s+(.+?)\s*$/i);
+      const trait = ref && (mon.traits || []).find(t => { const n = Array.isArray(t) ? t[0] : t?.n || t?.name; return typeof n === "string" && n.toLowerCase() === ref[1].toLowerCase(); });
+      const text = trait && String(Array.isArray(trait) ? trait[1] : trait.d || trait.text || "");
+      if (!text || /^(while|under|when|if)\b|\b(choice|one type|one of|varies)\b/i.test(text)) { lists[k].push(clause); continue; }
+      changed = true;
+      for (const [re, to] of [[/\b(?:resistant|resistance) to ([^.]*?) damage\b/gi, "res"], [/\bimmune to ([^.]*?) damage\b/gi, "imm"], [/\bvulnerab(?:le|ility) to ([^.]*?) damage\b/gi, "vul"]])
+        for (const m of text.matchAll(re)) { const types = FIGHT_DAMAGE_TYPES.filter(t => new RegExp("\\b" + t + "\\b").test(m[1].toLowerCase().replace(/\bcold[- ]iron\b/g, ""))); if (types.length) lists[to].push(types.join(", ")); }
+    }
+  }
+  if (!changed) return mon;
+  const join = a => a.filter(x => x != null && x !== "").join("; ");
+  return { ...mon, imm: join(lists.imm), res: join(lists.res), vul: join(lists.vul) };
 }
 function fightTypedFoeDamage(mon, amount, type, options={}) {
   if(!Number.isSafeInteger(amount)||amount<0)return null;
   if(!type)return amount; // existing manual entry is already adjusted
   if(!mon||!FIGHT_DAMAGE_TYPES.includes(type))return null;
   if(mon.knownImmunity)return mon.knownImmunity.includes(type)?0:null;
+  mon=fightSeeTraits(mon);
   const imm=fightDefenseParse(mon.imm),res=fightDefenseParse(mon.res),vul=fightDefenseParse(mon.vul);
-  if(!imm||!res||!vul||[imm,res,vul].some(d=>d.ask.has(type)))return null;
-  if(imm.plain.has(type))return 0;
-  let n=res.plain.has(type)&&options.bypassType!==type?Math.floor(amount/2):amount;
-  if(vul.plain.has(type))n*=2;
+  if(!imm||!res||!vul)return null;
+  const i=fightDefenseHas(imm,type,options);if(i===null)return null;if(i==="yes")return 0;
+  const r=fightDefenseHas(res,type,options),v=fightDefenseHas(vul,type,options);if(r===null||v===null)return null;
+  let n=r==="yes"&&options.bypassType!==type?Math.floor(amount/2):amount;
+  if(v==="yes")n*=2;
   return Number.isSafeInteger(n)?n:null;
 }
 // Combine identical types before rounding resistance; the first occurrence fixes ward allocation order.
@@ -317,7 +381,7 @@ function fightReset(c, e) {
     for (const cd of [...fightCondList(e, w)]) fightRemoveCond(c, e, w, cd.id);
     if(w.pc)endEncounterRavenQueenBlessing(c,e,w.pc);
   }
-  e.enemies.forEach(m => { m.conds = []; m.conc = null; delete m.legendaryResistanceUsed; }); e.prompts = []; e.casts = {};
+  e.enemies.forEach(m => { m.conds = []; m.conc = null; delete m.legendaryResistanceUsed; delete m.econ; }); e.prompts = []; e.casts = {};
   if(e.bossKit)e.bossKit=bossFresh(e.bossKit.config);
 }
 
@@ -476,6 +540,7 @@ function fightNowHTML(c, e, w) {
         ${w.m.hp>0?button("fungalSlam","Roll Slam")+button("fungalDamage","Roll damage"):""}`;
     }
     const edNote = fightEditionNote(c, w.m); if (edNote) body += `<p class="hint">${esc(edNote)}</p>`;
+    body += foeTurnHTML(c, e, w); /* C6.2: action, bonus action, reaction and limited powers */
     if (f?.mon) body += bsSbHTML(f.mon, f.ed === "custom" ? normalizeSourceRules(c.sourceRules)?.edition || "2024" : f.ed);
     else if (f?.text) body += `<div class="statblock"><p>${esc(f.text).replace(/\n/g, "<br>")}</p></div>`;
     else if(!allyStatic(w.m))body += `<p class="muted">No stat block found for ${esc(w.m.stat || w.name)}.</p>`;
@@ -484,7 +549,7 @@ function fightNowHTML(c, e, w) {
   else body = `<p class="muted">${esc(w.name)} has no saved character sheet.</p>`;
   const casters = fightAll(c, e);
   return `<h3 tabindex="-1">${esc(w.name)}</h3>${body}
-    ${w.t==="foe"||w.pc?`<div class="fight-add"><h3>Mixed damage (one hit)</h3><label>Damage components<input id="fightMixedDamage" type="text" maxlength="300" placeholder="12 slashing + 6 fire" autocomplete="off"></label><label>Damage source<select id="fightDamageContext"><option value="other">Other / unconfirmed</option><option value="attack">Confirmed attack hit</option><option value="nonmagicalAttack">Confirmed nonmagical weapon attack hit</option></select></label><label>Confirmed resistance bypass<select id="fightBypassType"><option value="">None</option>${FIGHT_DAMAGE_TYPES.map(type=>`<option value="${type}">${cap1(type)}</option>`).join("")}</select></label><p class="hint">One amount and type per component. Confirm the damage source for Heavy Armor Master. Select a bypass only when an applicable feature (such as Elemental Adept or Poisoner) ignores resistance; immunity still applies. Conditional defenses or uncertain ward interactions require manual resolution.</p><button class="btn sm danger" type="button" data-fmix="${esc(w.key)}">Apply mixed damage</button></div>`:""}
+    ${w.t==="foe"||w.pc?`<div class="fight-add"><h3>Mixed damage (one hit)</h3><label>Damage components<input id="fightMixedDamage" type="text" maxlength="300" placeholder="12 slashing + 6 fire" autocomplete="off"></label><label>Damage source<select id="fightDamageContext"><option value="other">Other / unconfirmed</option><option value="attack">Confirmed attack hit (magic not known)</option><option value="nonmagicalAttack">Confirmed nonmagical weapon attack hit</option><option value="magicalAttack">Confirmed magical attack hit</option><option value="spell">A spell (not a weapon attack)</option></select></label><label>Weapon made of<select id="fightMaterial"><option value="">Ordinary</option><option value="silvered">Silvered</option><option value="adamantine">Adamantine</option><option value="cold iron">Cold iron</option></select></label><label>Confirmed resistance bypass<select id="fightBypassType"><option value="">None</option>${FIGHT_DAMAGE_TYPES.map(type=>`<option value="${type}">${cap1(type)}</option>`).join("")}</select></label><p class="hint">One amount and type per component. Confirm the damage source for Heavy Armor Master. Select a bypass only when an applicable feature (such as Elemental Adept or Poisoner) ignores resistance; immunity still applies. Pick the damage source and the weapon's metal so defenses like “from nonmagical attacks not made with silvered weapons” are worked out; other conditional defenses or uncertain ward interactions require manual resolution.</p><button class="btn sm danger" type="button" data-fmix="${esc(w.key)}">Apply mixed damage</button></div>`:""}
     <div class="fight-add"><h3>Add a condition to ${esc(w.name)}</h3>
       <div class="fight-form">
         <label>Condition<select id="fcCond">${fightConds().map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></label>
@@ -645,25 +710,35 @@ document.addEventListener("click", e => {
     if (w?.pc) fightOpenSheet(c, w.pc);
     return;
   }
+  const econ=e.target.closest("[data-fecon],[data-fpower],[data-fpower-back]");
+  if(econ){
+    const w=fightWho(c,en,FIGHT.sel);if(!w||w.t!=="foe"||!foeEconOK(w.m))return;
+    const before=combatSnapshot(en);let ok=false,label="";
+    if(econ.dataset.fecon){ok=foeEconToggle(w.m,econ.dataset.fecon);label=`${w.name}: ${econ.dataset.fecon} ${foeEcon(w.m).used[econ.dataset.fecon]?"used":"ready again"}`;}
+    else if(econ.dataset.fpower){ok=foePowerUse(c,en,w.m,econ.dataset.fpower);label=`${w.name} used ${econ.dataset.fpower}`;if(!ok){toast(`${econ.dataset.fpower} is used up.`);fightRender();return;}}
+    else{ok=foePowerRestore(c,en,w.m,econ.dataset.fpowerBack);label=`${w.name}: restored ${econ.dataset.fpowerBack}`;}
+    if(!ok)return;
+    combatRecord(en,before,label);Store.save(c);rerenderEnc(c,en);fightRender();return;
+  }
   const mixed=e.target.closest("[data-fmix]");
   if(mixed){
     const w=fightWho(c,en,mixed.dataset.fmix);
     if(!w||w.key!==FIGHT.sel)return;
     const input=$("#fightMixedDamage"),parts=fightParseDamageParts(input?.value);
     if(!parts){toast("Enter positive whole damage components, such as 12 slashing + 6 fire.");return;}
-    const options={context:$("#fightDamageContext")?.value||"other",bypassType:$("#fightBypassType")?.value||""};
+    const options={context:$("#fightDamageContext")?.value||"other",material:$("#fightMaterial")?.value||"",bypassType:$("#fightBypassType")?.value||""};
     if(options.bypassType&&!parts.some(p=>p.type===options.bypassType)){toast("The bypass type must match an entered damage component.");return;}
     if(w.t==="pc"){
       if(!w.pc)return;
       const plan=pcMixedDamagePlan(w.pc,parts,options);
       if(!plan){toast("Conditional defenses need DM adjudication. Pick Final (manual) as the damage type.");return;}
-      input.value="";$("#fightDamageContext").value="other";$("#fightBypassType").value="";
+      input.value="";$("#fightDamageContext").value="other";$("#fightMaterial").value="";$("#fightBypassType").value="";
       toast(combatApplyPCDamage(c,en,w.pc,0,{damageParts:parts,...options}));
       fightRender();renderTracker();return;
     }
     const amount=fightMixedFoeDamage(fightCreatureDamageProfile(w.m,c),parts,options);
-    if(amount===null){toast("Conditional or missing monster defenses need DM adjudication. Pick Final (manual) as the damage type.");return;}
-    input.value="";$("#fightDamageContext").value="other";$("#fightBypassType").value="";
+    if(amount===null){toast("This needs the DM: pick the damage source (and the weapon's metal) for conditional defenses, or enter the final amount with Final (manual) as the damage type.");return;}
+    input.value="";$("#fightDamageContext").value="other";$("#fightMaterial").value="";$("#fightBypassType").value="";
     const before=combatSnapshot(en),concentrationBefore=combatConcentrationSnapshot(c,en,w.m.summoned?.companion?w.m.summoned.pcId:null);
     if(fightApplyFoeDamage(c,en,w.m,amount))combatRecord(en,before,w.name+" took "+amount+" mixed damage",concentrationBefore,c);
     Store.save(c);toast(w.name+" takes "+amount+" mixed damage after defenses.");rerenderEnc(c,en);fightRender();return;

@@ -3139,7 +3139,7 @@ function generalFeatHeavyArmorHeld(c){
 function heavyArmorMasterDamage(c,amount,type,context){
   if(!Number.isSafeInteger(amount)||amount<0)return null;
   if(!featTaken(c,"Heavy Armor Master")||!generalFeatHeavyArmorHeld(c)||!["bludgeoning","piercing","slashing"].includes(type))return amount;
-  const qualifying=edOf(c)==="2024"?context==="attack"||context==="nonmagicalAttack":context==="nonmagicalAttack"||context==="nonmagicalOther";
+  const qualifying=edOf(c)==="2024"?context==="attack"||context==="nonmagicalAttack"||context==="magicalAttack":context==="nonmagicalAttack"||context==="nonmagicalOther";
   return qualifying?Math.max(0,amount-(edOf(c)==="2024"?c.prof:3)):amount;
 }
 function heavyArmorMasterDialog(c){
@@ -4161,7 +4161,7 @@ function pcMixedDamagePlan(c,parts,options={}){
   for(const p of grouped){
     const defense=pcTypedDamageDefenses(c,p.type);if(!defense)return null;
     const context=options.context;
-    const qualifying=context==="nonmagicalAttack"||(edOf(c)==="2024"&&context==="attack");
+    const qualifying=context==="nonmagicalAttack"||(edOf(c)==="2024"&&(context==="attack"||context==="magicalAttack"));
     const amount=qualifying?heavyArmorMasterDamage(c,p.amount,p.type,context):p.amount;
     // The ward takes damage instead of the wizard; avoid assuming which reduction applies.
     if(amount===null||amount!==p.amount&&arcaneWardHP(c)>0)return null;
