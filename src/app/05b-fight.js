@@ -581,7 +581,7 @@ function fightOpen(eid) {
 /* C6.4: in a 2024 campaign, say when a foe's stat block comes from the 2014 rules (no free 2024 version, or an older
    encounter made before the 2024 name was used) */
 function fightEditionNote(c, m) {
-  if (!m || m.summoned || campaignEdition(c) !== "2024") return "";
+  if (!m || m.summoned || m.statEdition || campaignEdition(c) !== "2024") return ""; /* not when the DM chose 2014 stats */
   const f = fightMonster(m, c); if (f?.ed !== "2014") return "";
   const alt = renamed2024(m.stat);
   return alt ? `These are the 2014 rules' stats. The 2024 version is called ${alt}: add it from the Monster Manual to use it.`

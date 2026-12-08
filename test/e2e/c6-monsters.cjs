@@ -173,7 +173,10 @@ const { chromium } = require("playwright");
       const lairCamp = { ...c14, encounters: [] }, lairEnc = { id: "lair1", level: 10, round: 1, turn: null, pcInit: {}, enemies: makeEnemies([{ name: "Adult Red Dragon", stat: "Adult Red Dragon", cr: 17, count: 1, boss: true }], lairCamp) };
       lairEnc.bossKit = bossFresh(bossSeed(lairCamp, lairEnc, lairEnc.enemies[0].id));
       const noneBefore = lairEnc.bossKit.config.actions.length === 0;
+      lairEnc.bossKit.state.resistance = 1; lairEnc.bossKit.state.legendary = 0; lairEnc.bossKit.state.resolved = 1; /* mid-fight */
       bossAddSuggested(lairCamp, lairEnc);
+      out.lairKeepsState = lairEnc.bossKit.state.resistance === 1 && lairEnc.bossKit.state.legendary === 0 && lairEnc.bossKit.state.resolved === 1;
+      why.lairKeepsState = JSON.stringify(lairEnc.bossKit.state);
       out.lairAdd = noneBefore && lairEnc.bossKit.config.actions.length === 3 && !bossLairNote(lairEnc.bossKit.config, dragon) && lairEnc.bossKit.config.repeat === false
         && /Add suggested lair actions/.test(bossPanel(lairCamp, { ...lairEnc, bossKit: bossFresh(bossSeed(lairCamp, lairEnc, lairEnc.enemies[0].id)) }));
       // C6.4: 2024 campaigns use the 2024 stat block under its new name (Goblin → Goblin Warrior), or say it's from 2014
@@ -182,7 +185,7 @@ const { chromium } = require("playwright");
         && makeEnemies([{ name: "Thug", stat: "Thug", cr: 0.5, count: 1 }], c24)[0].statRef === bsPrintingRef(mon("2024", "Tough"), "2024");
       why.renamed2024 = JSON.stringify(gob[0]);
       out.note2014 = /2014 rules/.test(fightEditionNote(c24, { stat: "Orc" })) && /Goblin Warrior/.test(fightEditionNote(c24, { stat: "Goblin" }))
-        && fightEditionNote(c24, gob[0]) === "" && fightEditionNote(c14, { stat: "Orc" }) === "";
+        && fightEditionNote(c24, gob[0]) === "" && fightEditionNote(c14, { stat: "Orc" }) === "" && fightEditionNote(c24, { stat: "Goblin", statEdition: "2014" }) === "";
       why.note2014 = JSON.stringify([fightEditionNote(c24, { stat: "Orc" }), fightEditionNote(c24, { stat: "Goblin" })]);
       return { out, why };
     });

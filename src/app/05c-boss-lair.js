@@ -181,7 +181,7 @@ function bossAddSuggested(c, e) {
   const b = e.bossKit; if (!b || b.config.actions.length) return false;
   const m = bossOwner(e), mon = m && fightMonster(m, c)?.mon;
   const cfg = bossConfig({ ...b.config, actions: bossLairSuggest(mon || null).map((a, i) => ({ id: "suggest" + (i + 1), ...a })) });
-  const keep = b.state; e.bossKit = bossFresh(cfg); e.bossKit.state.resolved = keep.resolved; return true;
+  b.config = cfg; bossDependencies(e); return true; /* only the actions change; a fight's counters stay (no action ids existed yet) */
 }
 /* IDEA-2 (2026-12-01): a kit with no lair actions says why. The free rules (SRD) leave every lair out, so a legendary
    monster's Lair section would otherwise sit empty, looking broken. Shown to the DM only. */
