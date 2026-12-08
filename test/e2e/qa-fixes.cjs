@@ -272,7 +272,7 @@ const ZOOK = fs.readFileSync(path.join(FIX, "companion-zook.json"), "utf8");
 
   await p.click('label.opt:has(input[name="spEd"][value="2014"])'); await p.fill("#spQ", "encode thoughts"); await p.waitForTimeout(500);
   const row = await p.evaluate(() => { const r = [...document.querySelectorAll("#spList .sp-row")].find(x => /Encode Thoughts/.test(x.textContent)); return r ? r.textContent.replace(/\s+/g, " ").slice(0, 200) : null; });
-  check("reference spells: the Spells tab lists Encode Thoughts with its book", row && /GGtR|GGR/.test(row), String(row));
+  check("reference spells: the Spells tab lists Encode Thoughts with its book", row && /GGtR/.test(row), String(row));
 
   check("no page errors", !errs.length, errs.join(" | "));
   await browser.close(); server.close();

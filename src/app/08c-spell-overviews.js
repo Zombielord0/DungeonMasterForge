@@ -825,7 +825,7 @@ const C5_SPELL_OVERVIEWS = {
   "2014|ftd|Rime's Binding Ice": {
     intro: "Rime's Binding Ice blasts a cone of freezing cold that can lock creatures in place with ice.",
     detailTitle: "Appearance",
-    detail: "A spray of frost leaves crusts of ice around the feet of those it catches.",
+    detail: "A burst of cold rushes out from the caster, and ice forms on the creatures it catches, slowing them down.",
     source: "https://www.dndbeyond.com/sources/dnd/ftod", sourceLabel: "Fizban’s Treasury of Dragons, p. 21"
   },
   "2014|ftd|Summon Draconic Spirit": {
