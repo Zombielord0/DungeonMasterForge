@@ -2,6 +2,10 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-08-c1-warlock-lessons", date:"2026-12-08", title:"Choose Origin feats through Warlock Lessons", go:"roster", items:[
+    "On a revised Standard character sheet, choose a different supported Origin feat for each Lessons of the First Ones invocation, starting at Warlock level 2.",
+    "Lessons keeps its Magic Initiate and Skilled choices separate from other feats. Removing a Lesson removes only what it granted.",
+    "Alert, Tough, and supplemental Origin feats are not automated through Lessons yet. Existing manual records remain intact."] },
   { id:"2026-12-08-c6-monsters", date:"2026-12-08", title:"Monsters, encounter difficulty and companions", go:"tracker", items:[
     "2024 monsters now have the damage vulnerabilities, resistances and condition immunities from the free 2024 rules (for example, Skeletons take double from bludgeoning and Mummies from fire), and the fight window counts them.",
     "Monsters like the Fire Elemental or the Wraith still get their plain resistances and immunities in the fight window, even when another part of their defenses depends on magic weapons.",

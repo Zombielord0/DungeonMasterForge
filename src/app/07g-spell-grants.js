@@ -1403,6 +1403,7 @@ function openSubclassGrantContract(ed,book,name,level){
   return contracts&&Object.hasOwn(contracts,key)?contracts[key]:null;
 }
 function syncGrantedSpells(c) {
+  syncWarlockLessonFeats(c);
   const ed = edOf(c), grants = new Map();
   if(c.highElfCantripSwap&&!isRevisedHighElf(c))delete c.highElfCantripSwap;
   if(!revisedEberronSpecies(c,"khoravar"))delete c.efotaFeyGiftSwap;

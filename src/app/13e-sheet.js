@@ -368,6 +368,7 @@ spFiltersSync();
       c.choices[k] = choiceOf(c, k).filter(x => x !== id);
       if(k.startsWith("Repeat feat:")&&k.endsWith(":list"))for(const part of ["ability","can","one"])delete c.choices[k.slice(0,-4)+part];
       if(k==="Replicate Magic Item")artificerForgetPlan(c,id);
+      if(k==="Eldritch Invocations")removeWarlockLessonChoices(c,id);
       syncGrantedSpells(c); pcRecompute(c); pcPersist(); renderRosterMain(); return;
     }
     const mr = e.target.closest("[data-mirm]");

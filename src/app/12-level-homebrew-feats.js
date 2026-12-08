@@ -137,7 +137,7 @@ function featOpen() {
 /* the feats a character already has before this level-up: earlier picks, bonus feats and the background's feat */
 function featTakenNames(c, to) {
   return new Set([...Object.entries(c.asiPicks || {}).filter(([k, v]) => +k < to && v && v.feat).map(([, v]) => v.feat), ...(c.bonusFeats || []).map(b => b.n),
-    ...(c.feats || []).filter(f => f.bgFeat).map(f => f.f.slice(6))].map(n => featList(edOf(c)).find(F => featNameKey(F[0]) === featNameKey(n))?.[0] || n));
+    ...(c.feats || []).filter(f => f.bgFeat).map(f => f.f.slice(6)), ...warlockLessonFeats(c)].map(n => featList(edOf(c)).find(F => featNameKey(F[0]) === featNameKey(n))?.[0] || n));
 }
 /* the feats a picker offers: the 2024 "Ability Score Improvement" feat is the level-up's own Ability Score choice */
 const featPickerList = ed => featList(ed).filter(F => !(ed === "2024" && !F[5] && F[0] === "Ability Score Improvement"));
@@ -709,7 +709,7 @@ function choiceBox(title, msg, opts, yes = "OK") {
 const FT = { ed: "2024", q: "", grp: "", ok: false, target: undefined };
 function ftTargets() { const l = []; if (pcUsesStandardRules(currentPC)) l.push(currentPC); standardRoster().forEach(c => { if (!l.some(x => x.id === c.id)) l.push(c); }); return l; }
 const ftTarget = () => ftTargets().find(c => c.id === FT.target) || null;
-const pcFeatNames = c => [...Object.values(c.asiPicks || {}).filter(v => v && v.feat).map(v => v.feat), ...(c.bonusFeats || []).map(b => b.n), ...(c.feats || []).filter(f => f.bgFeat).map(f => f.f.slice(6))];
+const pcFeatNames = c => [...Object.values(c.asiPicks || {}).filter(v => v && v.feat).map(v => v.feat), ...(c.bonusFeats || []).map(b => b.n), ...(c.feats || []).filter(f => f.bgFeat).map(f => f.f.slice(6)), ...warlockLessonFeats(c)];
 function pcRebuild(c) { const cur = c.hpCur; pcLevelTo(c, c.level); if (cur !== undefined && cur !== "") c.hpCur = Math.min(+cur, c.hp); pcRefresh(c); }
 function renderFeats() {
   const list = ftTargets();
@@ -872,7 +872,7 @@ function profInfo(c,skipArtificerSpecialist=false) {
   }
   if(ed==="2024"&&activeFeats.has("Poisoner")&&!tools.some(t=>String(t).toLowerCase().replaceAll("’","'").includes("poisoner's kit")))tools.push("Poisoner's Kit (Poisoner)");
   if(ed==="2024"&&activeFeats.has("Chef")&&!tools.some(t=>String(t).toLowerCase().replaceAll("’","'").includes("cook's utensils")))tools.push("Cook's utensils (Chef)");
-  if(activeFeats.has("Skilled"))tools.push(...choiceOf(c,"Feat: Skilled").filter(n=>LEGACY_GITH_TOOLS.includes(String(n).replace(/^tool:/,""))));
+  if(activeFeats.has("Skilled")&&(!warlockLessonFeats(c).includes("Skilled")||(c.feats||[]).some(f=>!f.warlockLesson&&f.f==="Feat: Skilled")))tools.push(...choiceOf(c,"Feat: Skilled").filter(n=>LEGACY_GITH_TOOLS.includes(String(n).replace(/^tool:/,""))));
   for(const value of humanSkilledValues(c))if(value.startsWith("tool:"))tools.push(value.slice(5)+" (Human Skilled)");
   for(const g of repeatFeatEntries(c,"Skilled"))for(const value of repeatSkilledValues(c,g))if(value.startsWith("tool:"))tools.push(value.slice(5)+" (Skilled · "+g.label+")");
   const instrument=choiceOf(c,"Storied Culture")[0];
@@ -986,7 +986,8 @@ function featsSecHTML(c) {
   const lv = Object.entries(c.asiPicks || {}).filter(([k, v]) => v && v.feat && +k <= c.level).map(([k, v]) => ({ n: v.feat, a: AB.find(x => v[x]), src: `lv ${k} level-up`, repeatId:v.repeatId }));
   const bonus = (c.bonusFeats || []).map((b, i) => ({ n: b.n, a: b.a, src: b.source==="humanSpecies"?"Human species · level 1":`added at lv ${b.l || 1}`, scoped:b.source==="humanSpecies"&&b.choiceVersion===1, repeatId:b.repeatId, i }));
   const bgf = (c.feats || []).filter(f => f.bgFeat).map(f => ({ n: f.f.slice(6), src: `${c.bg} background${f.note ? `, ${f.note.toLowerCase()} spells` : ""}` }));
-  const all = [...bgf, ...lv, ...bonus];
+  const lessons=warlockLessonFeats(c).map(n=>({n,src:"Lessons of the First Ones",repeatId:warlockLessonRepeatId(n)}));
+  const all = [...bgf, ...lv, ...bonus, ...lessons];
   return `<div class="sec"><div class="sec-h"><h3>Feats</h3><span class="sp"></span><button class="btn sm primary" type="button" data-ra="addFeat">+ Add feat</button></div>
     ${humanSpeciesFeatHTML(c)}
     ${all.length ? `<ul class="plain">${all.map(x => { const d = featDesc("Feat: " + x.n, c); return `<li><b>${esc(x.n)}</b>${x.a ? ` <span class="tag">+1 ${AB_NAME[x.a]}</span>` : ""} <span class="muted" style="font-size:13px">(${esc(x.src)})</span>

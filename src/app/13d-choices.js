@@ -299,11 +299,43 @@ const REVISED_INVOCATION_TEXT=Object.freeze({
   lifedrinker:"Once per turn on a pact weapon hit, optionally deal 1d6 extra Necrotic, Psychic, or Radiant damage and spend a Hit Die to heal.",
 });
 const invocationText=(ed,row)=>ed==="2024"?(REVISED_INVOCATION_TEXT[row[0]]||row[2]):row[0]==="lifedrinker"?"Your pact weapon hits deal extra necrotic damage equal to your Charisma modifier, minimum 1.":row[2];
+// Verified core Origin feats whose sheet effects can be derived without rebuilding
+// the saved character's base HP or initiative. Legacy manual grants stay independent.
+const WARLOCK_LESSON_ORIGINS=new Set(["Crafter","Healer","Lucky","Magic Initiate","Musician","Savage Attacker","Skilled","Tavern Brawler"]);
+function warlockLessonOptions(c){
+  if(edOf(c)!=="2024"||CharacterProgression.isGestalt(c)||clsLv(c,"Warlock")<2)return [];
+  const taken=new Set([...(c.feats||[]).filter(f=>!f?.warlockLesson&&typeof f?.f==="string"&&f.f.startsWith("Feat: ")).map(f=>f.f.slice(6).replace(/ \(.*$/, "")),
+    ...(c.bonusFeats||[]).map(f=>f?.n),...Object.entries(c.asiPicks||{}).filter(([lv])=>+lv<=c.level).map(([,f])=>f?.feat)]);
+  const takenKeys=new Set([...taken].filter(n=>typeof n==="string").map(featNameKey));
+  return [...WARLOCK_LESSON_ORIGINS].filter(n=>!takenKeys.has(featNameKey(n))||featRepeatable(n,"2024"));
+}
+const warlockLessonRepeatId=name=>name==="Magic Initiate"?"warlock-lesson-mi":name==="Skilled"?"warlock-lesson-skilled":null;
+function warlockLessonFeats(c){
+  if(!warlockLessonOptions(c).length)return [];
+  const k="Eldritch Invocations",chosen=choiceOf(c,k);
+  if(!Array.isArray(chosen))return [];
+  return [...new Set(chosen)].filter(id=>typeof id==="string"&&invocationEligible(c,id))
+    .slice(0,CHOICES[k].n(c)).filter(id=>id.startsWith("lessons:")).map(id=>id.slice(8));
+}
+function syncWarlockLessonFeats(c){
+  if(!Array.isArray(c.feats))return;
+  const selected=warlockLessonFeats(c);
+  if(!selected.length&&!c.feats.some(f=>f.warlockLesson))return;
+  c.feats=[...c.feats.filter(f=>!f.warlockLesson),...selected.map(n=>({f:"Feat: "+n,l:2,warlockLesson:true}))];
+}
+function removeWarlockLessonChoices(c,id){
+  if(!id.startsWith("lessons:"))return;
+  const repeat=warlockLessonRepeatId(id.slice(8));
+  if(repeat)for(const part of ["list","ability","can","one","skilled"])delete c.choices["Repeat feat:"+repeat+":"+part];
+}
 function invocationOptions(c){
   const ed=edOf(c),out=[];
   for(const v of INVOCATIONS){
     const [id,label]=v;
-    if(ed==="2024"&&SPELL_INVOCATIONS.has(id)){
+    if(id==="lessons"&&ed==="2024"&&!CharacterProgression.isGestalt(c)){
+      if(invocationEligible(c,id))out.push([id,label+" · old manual record","This old entry uses one invocation slot. Resolve its separately recorded feat manually; no new feat is granted."]);
+      for(const n of warlockLessonOptions(c))out.push(["lessons:"+n,label+" · "+n,"Grants "+n+" through this invocation."]);
+    }else if(ed==="2024"&&SPELL_INVOCATIONS.has(id)){
       for(const name of knownWarlockCantrips(c)){
         const key=id+":"+name;
         if(invocationEligible(c,key))out.push([key,label+" · "+name,id==="agonizing"?"Add Charisma modifier to this cantrip's damage rolls.":id==="spear"?"Increase range by 30 feet per Warlock level.":"On a hit, optionally push a Large or smaller target 10 feet away."]);
@@ -319,6 +351,10 @@ const INVOCATION_REVISED_LEVEL={agonizing:2,devil:2,spear:2,vigor:2,mask:2,misty
 function invocationMinLevel(ed,row){return ed==="2024"?(INVOCATION_REVISED_LEVEL[row[0]]??row[3]):Math.max(2,row[3]);}
 function invocationEligible(c,id,seen=new Set()){
   const ed=edOf(c),[base,...target]=String(id).split(":"),row=INVOCATIONS.find(v=>v[0]===base),level=clsLv(c,"Warlock");
+  if(base==="lessons"&&ed==="2024"&&!CharacterProgression.isGestalt(c)){
+    if(!target.length){const choices=choiceOf(c,"Eldritch Invocations");return level>=2&&Array.isArray(choices)&&choices.includes(id);}
+    return target.length===1&&warlockLessonOptions(c).includes(target[0]);
+  }
   if(ed==="2024"&&SPELL_INVOCATIONS.has(base)){if(!target.length||!invocationCantripEligible(c,base,target.join(":")))return false;}
   else if(target.length)return false;
   if(ed==="2014"&&SPELL_INVOCATIONS.has(base)&&!knownWarlockCantrips(c).includes("Eldritch Blast"))return false;
@@ -647,6 +683,7 @@ function invocationsSecHTML(c) {
   const later = INVOCATIONS.map(r => [r, invocationWhyNot(c, r)]).filter(([r, w]) => w && !offered.has(r[0]) && !taken.has(r[0]));
   return `<div class="sec" id="sec-invocations"><div class="sec-h"><h3>Eldritch Invocations</h3><span class="sp"></span><span class="inv-count muted">${have.length} / ${n}</span></div>
     ${choiceHTML(c, "Eldritch Invocations")}
+    ${edOf(c)==="2024"&&clsLv(c,"Warlock")>=2&&!CharacterProgression.isGestalt(c)?'<p class="hint">Lessons: choose a different supported Origin feat for each invocation. Alert, Tough and supplemental Origin feats are not automated through Lessons yet.</p>':""}
     ${later.length ? `<details class="inv-later"><summary>Not available yet (${later.length})</summary><ul class="plain">${later.map(([r, w]) => `<li><b>${esc(r[1])}</b>: needs ${esc(w)}. <span class="muted">${esc(invocationText(edOf(c),r))}</span></li>`).join("")}</ul></details>` : ""}</div>`;
 }
 function featureChoiceHTML(c, k) {
@@ -696,6 +733,10 @@ function repeatFeatEntries(c,name){
   if(edOf(c)!=="2024")return [];
   const allowed=["Magic Initiate","Skilled","Elemental Adept"],valid=id=>typeof id==="string"&&/^[A-Za-z0-9_-]{1,100}$/.test(id);
   const entries=[...Object.entries(c.asiPicks||{}).filter(([lv,p])=>+lv<=c.level&&allowed.includes(p?.feat)&&valid(p.repeatId)).map(([lv,p])=>({id:p.repeatId,name:p.feat,label:"Level "+lv})),...(c.bonusFeats||[]).filter(b=>b.source!=="humanSpecies"&&allowed.includes(b.n)&&valid(b.repeatId)).map(b=>({id:b.repeatId,name:b.n,label:"Bonus feat · level "+(b.l||1)}))];
+  for(const lesson of warlockLessonFeats(c)){
+    const id=warlockLessonRepeatId(lesson);
+    if(id)entries.push({id,name:lesson,label:"Lessons of the First Ones"});
+  }
   return entries.filter((g,i)=>entries.findIndex(x=>x.id===g.id)===i&&(!name||g.name===name));
 }
 const repeatFeatKey=(g,part)=>"Repeat feat:"+g.id+":"+part;
