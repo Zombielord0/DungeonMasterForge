@@ -59,7 +59,7 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   const second = await p.evaluate(() => [...document.querySelectorAll('#rosterMain [data-gbstyle="1"] option')].map(o => o.value));
   check("the same style can't be taken twice", !second.includes("Defense") && second.includes("Dueling"), JSON.stringify(second));
   // AC: chain mail 16 + shield 2 + Defense 1 = 19
-  check("Defense adds +1 AC in armor: 19", await p.evaluate(() => gestaltStats(currentPC).ac.value === 19));
+  /* C7: the 2024 Fighter kit (SRD 5.2.1 option A) is Chain Mail, Greatsword, Flail, Javelins: no shield */ check("Defense adds +1 AC in armor: 17", await p.evaluate(() => gestaltStats(currentPC).ac.value === 17));
   check("a hand-edited repeat is ignored", await p.evaluate(() => { currentPC.fightStyles = ["Defense", "Defense"]; return gbStyles(currentPC).join() === "Defense,"; }));
   await open(fp(7));
   check("Champion 7: Additional Fighting Style makes three", (await p.locator("#rosterMain [data-gbstyle]").count()) === 3);
@@ -137,7 +137,7 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   await open({ ...rec({ id: "bf", A: "Barbarian", B: "Fighter", level: 1, base: { str: 13, dex: 15, con: 15, int: 8, wis: 10, cha: 8 }, bonus: { dex: 1, con: 2 },
     saves: ["con", "str"], skills: ["Athletics", "Survival", "Perception"] }), fightStyles: ["Defense"], gestaltOptions: { allowMulticlassing: false, abilityScoreMethod: "point-buy-32", startingEquipmentTrack: "B" } });
   const def = await p.evaluate(() => { const S = gestaltStats(currentPC); return { ac: S.ac.value, key: S.ac.key, best: Math.max(...S.ac.options.filter(o => o.usable).map(o => o.total + (o.key === "armor" ? 1 : 0))) }; });
-  check("the default base AC is the best one, counting Defense: 19 in chain mail", def.ac === 19 && def.key === "armor" && def.ac === def.best, JSON.stringify(def));
+  check("the default base AC is the best one, counting Defense: 17 in chain mail", def.ac === 17 && def.key === "armor" && def.ac === def.best, JSON.stringify(def));
   // 5. a picked feat that no longer exists says so
   await open({ ...fp(4), id: "gone", gestaltBuild: { ...fp(4).gestaltBuild, feats: [{ level: 4, slot: 0, feat: "Vanished Homebrew Feat" }] } });
   check("a feat that no longer exists is explained as unavailable", /no longer available/i.test(await p.evaluate(() => document.querySelector('#rosterMain [data-gbfeatrow="4|0"]').textContent)));

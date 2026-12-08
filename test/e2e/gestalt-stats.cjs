@@ -87,7 +87,7 @@ function rec({ id, A, B, level, subA, subB, race = "Human", sub, bg = "Soldier",
   const fw = { id: "fw", A: "Fighter", B: "Wizard", level: 5, subA: "Champion", subB: "Evoker", bg: "Sage", base: { str: 15, dex: 12, con: 14, int: 15, wis: 10, cha: 8 }, bonus: { int: 2, con: 1 },
     saves: ["con", "int"], skills: ["Athletics", "Insight", "Investigation"] };
   r = await open(rec(fw));
-  check("Fighter/Wizard in the Fighter's chain mail and shield: AC 18", r.err === "" && r.S.ac === 18 && r.S.acKey === "armor", JSON.stringify(r.S.acOpts) + r.err);
+  /* C7: the 2024 Fighter kit (SRD 5.2.1 option A) is Chain Mail, Greatsword, Flail, Javelins: no shield */ check("Fighter/Wizard in the Fighter's chain mail: AC 16", r.err === "" && r.S.ac === 16 && r.S.acKey === "armor", JSON.stringify(r.S.acOpts) + r.err);
   check("training combines: heavy armor from Fighter, Simple weapons from both", r.S.training.armor.some(([k]) => k === "Heavy") && JSON.stringify(r.S.training.weapons[0]) === '["Simple",["Fighter","Wizard"]]', JSON.stringify(r.S.training));
   r = await open(rec({ ...fw, id: "fw-b", equip: "B" }));
   check("with the Wizard's equipment instead: AC 11", r.S.ac === 11, r.S.ac);
