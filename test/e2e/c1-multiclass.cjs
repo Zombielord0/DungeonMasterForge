@@ -28,17 +28,17 @@ const idSCAG = "reference-scag-monk-way-of-the-sun-soul";
     p.on("pageerror", e => errors.push(e.message));
     await p.goto(url);
     await p.waitForFunction(() => typeof mcDialog === "function" && typeof renderRosterTab === "function");
-    const seed = (ed, scores = {}, multi = [], level = 1) => p.evaluate(({ed, scores, multi, level}) => {
+    const seed = (ed, scores = {}, multi = [], level = 1, cls = "Fighter") => p.evaluate(({ed, scores, multi, level, cls}) => {
       const base = Object.fromEntries(AB.map(k => [k, scores[k] ?? 16]));
       const c = pcEnsure(generateCharacter({
-        ed, cls: "Fighter", race: "Human", bg: "Sage", seed: "c1-standard-control", base,
-        level, subclass: level >= 3 ? "Champion" : "none", multi, method: "array", bonus: "fixed"
+        ed, cls, race: "Human", bg: "Sage", seed: "c1-standard-control", base,
+        level, subclass: cls === "Fighter" && level >= 3 ? "Champion" : "none", multi, method: "array", bonus: "fixed"
       }));
       c.id = "pc-c1-fixture"; c.name = "C1 multiclass fixture";
       c.hpCur = c.hp - 3;
       PCS.roster = [c]; currentPC = null; RC.id = c.id; pcPersist(); renderRosterTab();
       return { scores: c.scores, saves: c.saves, hpMax: c.hp };
-    }, {ed, scores, multi, level});
+    }, {ed, scores, multi, level, cls});
     const roster = () => p.evaluate(() => PCS.roster.map(c => ({
       id: c.id, name: c.name, ed: c.ed, level: c.level, total: totalLv(c), cls: c.cls, multi: c.multi || [],
       prints: c.subclassPrints || {}, missing: c.hp - c.hpCur, prof: c.prof, saves: c.saves,
@@ -257,6 +257,131 @@ const idSCAG = "reference-scag-monk-way-of-the-sun-soul";
     assert.deepEqual([added.multi[0].subclass, added.prints.Monk || null, runtimeSource], ["Way of the Sun Soul", idSCAG, "scag"],
       "a permitted Standard multiclass selection must not fall back to a disabled same-name printing");
     console.log("PASS SCAG-only Standard multiclass acquisition pins the allowed exact printing and feature source");
+
+    // A newly earned class pool is not the same thing as an ambiguous old save
+    // whose single spent counter already belonged to a multiclass character.
+    const pools = () => p.evaluate(() => {
+      const c = rosterCur();
+      return pcResources(c).filter(r => r.key.startsWith("channel")).map(r => [r.key, r.max, resLeft(c, r)]);
+    });
+    const usePool = key => p.locator(`#rosterMain [data-use="${key}"][data-d="1"]`).filter({ visible: true }).first().click();
+    const shortRest = async () => {
+      await p.locator('#rosterMain [data-rest="short"]').click();
+      await dialog.locator("[data-restfinish]").click();
+    };
+    const channelFile = async () => {
+      const [file] = await Promise.all([p.waitForEvent("download"), p.locator("#rosterMain [data-pcfile]").click()]);
+      return JSON.parse(await fs.readFile(await file.path()));
+    };
+    await rules("2024", []);
+    for (const [owner, next, active, idle] of [
+      ["Cleric", "Paladin", { cls: "Cleric", lv: 6, subclass: "Life Domain" }, { cls: "Paladin", lv: 2 }],
+      ["Paladin", "Cleric", { cls: "Paladin", lv: 3, subclass: "Oath of Devotion" }, { cls: "Cleric", lv: 1 }]
+    ]) {
+      await seed("2024", {}, [active, idle]);
+      const ownerMax = owner === "Cleric" ? 3 : 2;
+      assert.deepEqual(await pools(), [["channel", ownerMax, ownerMax]]);
+      await usePool("channel");
+      await usePool("channel");
+      assert.deepEqual(await pools(), [["channel", ownerMax, ownerMax - 2]]);
+      await start(); await choose(next);
+      if (next === "Paladin") await choices.selectOption("Oath of Devotion");
+      assert(await go.isEnabled());
+      await go.click();
+      const ownerKey = "channel" + owner, nextKey = "channel" + next;
+      const levels = Object.fromEntries((await roster())[0].multi.map(x => [x.cls, x.lv]));
+      assert.deepEqual(levels, owner === "Cleric" ? { Cleric: 6, Paladin: 3 } : { Cleric: 2, Paladin: 3 });
+      const expected = owner === "Cleric" ? [["channelCleric", 3, 1], ["channelPaladin", 2, 2]] :
+        [["channelCleric", 2, 2], ["channelPaladin", 2, 0]];
+      assert.deepEqual(await pools(), expected, "only the existing class has expended uses; the newly unlocked pool starts full");
+      await usePool(nextKey);
+      const priorName = (await roster())[0].name;
+      await p.reload(); await p.waitForFunction(n => PCS.roster.some(c => c.name === n), priorName);
+      await p.evaluate(() => { RC.id = "pc-c1-fixture"; renderRosterTab(); });
+      const spentBoth = expected.map(([key, max, left]) => [key, max, left - (key === nextKey ? 1 : 0)]);
+      assert.deepEqual(await pools(), spentBoth, "both class counters persist through a reload");
+      const saved = await channelFile();
+      assert.equal(saved.character.used[ownerKey], 2);
+      assert.equal(saved.character.used[nextKey], 1);
+      assert(!Object.hasOwn(saved.character.used, "channel"));
+      await importViaUI(saved, null, /Fighter 1/);
+      assert.deepEqual(await pools(), spentBoth, "native reimport preserves independent counters");
+      await shortRest();
+      assert.deepEqual(await pools(), spentBoth.map(([key, max, left]) => [key, max, left + 1]));
+      await p.locator('#rosterMain [data-rest="long"]').click();
+      assert.deepEqual(await pools(), expected.map(([key, max]) => [key, max, max]));
+      const old = structuredClone(saved);
+      old.character.used = { channel: 1 };
+      await importViaUI(old, null, /Fighter 1/);
+      assert.deepEqual(await pools(), expected.map(([key, max]) => [key, max, max - 1]),
+        "older files with both classes and an unattributed counter retain conservative migration");
+      console.log(`PASS revised ${owner}/${next} Channel Divinity unlock, independent spend, reload/reimport, legacy counter migration, and rests`);
+    }
+
+    const down = cls => p.locator(`#rosterMain [data-mcdown$="|${cls}"]`).click();
+    const regainPaladin = async () => {
+      await start(); await choose("Paladin");
+      await choices.selectOption("Oath of Devotion"); await go.click();
+    };
+    await seed("2024", {}, [
+      { cls: "Cleric", lv: 2, subclass: null }, { cls: "Paladin", lv: 3, subclass: "Oath of Devotion" }
+    ]);
+    await usePool("channelCleric"); await usePool("channelPaladin"); await usePool("channelPaladin");
+    await down("Paladin");
+    assert.deepEqual(await pools(), [["channel", 2, 1]]);
+    assert.equal(await p.locator('#rosterMain [data-use="channelPaladin"]').count(), 0);
+    assert.equal(await p.getByRole("button", { name: /use one Paladin Channel Divinity/i }).count(), 0);
+    await p.reload(); await p.waitForFunction(() => PCS.roster.some(c => c.id === "pc-c1-fixture"));
+    await p.evaluate(() => { RC.id = "pc-c1-fixture"; renderRosterTab(); });
+    assert.deepEqual(await pools(), [["channel", 2, 1]]);
+    const downgradedFile = await channelFile();
+    assert.equal(downgradedFile.character.inactiveChannelUses.channelPaladin, 2);
+    await regainPaladin();
+    assert.deepEqual(await pools(), [["channelCleric", 2, 1], ["channelPaladin", 2, 0]],
+      "temporary level correction cannot refill the class that lost its pool");
+
+    await down("Paladin"); await down("Cleric");
+    assert.deepEqual(await pools(), [], "with both pools inactive, no Channel Divinity is available");
+    assert.equal(await p.locator('#rosterMain [data-use^="channel"]').count(), 0);
+    const noPoolFile = await channelFile();
+    assert.deepEqual(noPoolFile.character.inactiveChannelUses, {channelPaladin: 2, channelCleric: 1});
+    assert.equal(Object.keys(noPoolFile.character.used).some(k => k.startsWith("channel")), false);
+    await importViaUI(noPoolFile, null, /Fighter 1/);
+    await shortRest();
+    await regainPaladin();
+    assert.deepEqual(await pools(), [["channel", 2, 1]],
+      "a short rest while both pools are hidden restores one Paladin use, not both and not the Cleric counter");
+    // A different owner's spend must not leak into the first pool to reappear.
+    const soleClericFile = structuredClone(noPoolFile);
+    delete soleClericFile.character.inactiveChannelUses.channelPaladin;
+    await importViaUI(soleClericFile, null, /Fighter 1/);
+    await regainPaladin();
+    assert.deepEqual(await pools(), [["channel", 2, 2]], "hidden Cleric expenditure cannot drain the separate Paladin pool");
+    await importViaUI(noPoolFile, null, /Fighter 1/);
+    await p.locator('#rosterMain [data-rest="long"]').click();
+    await regainPaladin();
+    assert.deepEqual(await pools(), [["channel", 2, 2]], "long rest clears hidden counters");
+    assert.equal((await channelFile()).character.inactiveChannelUses, undefined);
+    console.log("PASS revised downgrade/relevel preserves inaccessible counters through reload/import, isolates owners, and restores short/long rests");
+
+    await seed("2024", {}, [{ cls: "Paladin", lv: 3, subclass: "Oath of Devotion" }], 1, "Cleric");
+    await usePool("channel");
+    await p.locator("#rosterMain [data-lvup]").click();
+    await p.locator("#lvModal [data-lvyes]").click();
+    assert.deepEqual(await pools(), [["channelCleric", 2, 2], ["channelPaladin", 2, 1]],
+      "advancing the primary class also preserves only the existing class's spent uses");
+    console.log("PASS revised primary Cleric unlock leaves the new pool full and preserves Paladin's spent use");
+
+    await rules("2014", []);
+    await seed("2014", {}, [{ cls: "Cleric", lv: 6, subclass: "Life Domain" }, { cls: "Paladin", lv: 4, subclass: "Oath of Devotion" }]);
+    assert.deepEqual(await pools(), [["channel", 2, 2]], "2014 Cleric 6/Paladin 4 shares the larger class allowance, not the sum");
+    await usePool("channel"); await usePool("channel");
+    assert.deepEqual(await pools(), [["channel", 2, 0]]);
+    await importViaUI(await channelFile(), null, /Fighter 1/);
+    assert.deepEqual(await pools(), [["channel", 2, 0]]);
+    await shortRest();
+    assert.deepEqual(await pools(), [["channel", 2, 2]], "2014 short rest restores every shared use");
+    console.log("PASS 2014 shared Channel Divinity allowance, native import and full short-rest restoration");
 
     const revisedRules = await rules("2024", ["efota"]);
     assert.deepEqual([revisedRules.edition, revisedRules.books], ["2024", ["efota"]]);

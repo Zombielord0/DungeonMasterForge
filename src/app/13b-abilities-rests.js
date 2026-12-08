@@ -12,6 +12,51 @@ function channelDivinityPools(ed,cleric,paladin){
 function channelKey(c,cls){
   return edOf(c)==="2024"&&classFeatureLevel(c,"Cleric")>=2&&classFeatureLevel(c,"Paladin")>=3?(baseClassOf(cls)==="Paladin"?"channelPaladin":"channelCleric"):"channel";
 }
+function revisedChannelPools(c){
+  if(edOf(c)!=="2024")return [];
+  const cleric=classFeatureLevel(c,"Cleric"),paladin=classFeatureLevel(c,"Paladin");
+  return channelDivinityPools("2024",cleric,paladin).map(r=>[
+    r.key==="channel"?(cleric>=2?"channelCleric":"channelPaladin"):r.key,r.max]);
+}
+function channelSpentNumber(value,max){
+  const n=Number(value);
+  return Number.isFinite(n)?Math.min(max,Math.max(0,Math.trunc(n))):0;
+}
+function inactiveChannelUses(c){
+  const saved=c.inactiveChannelUses;
+  return Object.fromEntries([["channelCleric",4],["channelPaladin",3]]
+    .map(([key,max])=>[key,channelSpentNumber(saved?.[key],max)]).filter(([,spent])=>spent));
+}
+function saveInactiveChannelUses(c,used){
+  if(Object.keys(used).length)c.inactiveChannelUses=used;
+  else delete c.inactiveChannelUses;
+}
+function channelOnLevelChange(c,next,before){
+  if(edOf(next)!=="2024")return;
+  const after=revisedChannelPools(next);
+  if(before.length===after.length&&before.every(([key],i)=>after[i][0]===key))return;
+  if(!c.used&&!c.inactiveChannelUses)return;
+  const used=c.used ||= {}, dormant=inactiveChannelUses(c), spent={...dormant};
+  // The live sheet tells us which class owns a sole generic counter. An old
+  // dual-class save that still has only the generic counter remains ambiguous.
+  for(const [key,max] of before)spent[key]=channelSpentNumber(
+    before.length===1?used.channel??used[key]:used[key]??used.channel,max);
+  // A level correction can hide a pool, but it cannot spend or restore it
+  // through the surviving class. Keep only its scoped count, not a usable pool.
+  delete used.channel; delete used.channelCleric; delete used.channelPaladin;
+  for(const [key,max] of after){
+    const n=channelSpentNumber(spent[key],max);
+    if(n)used[after.length===1?"channel":key]=n;
+    delete spent[key];
+  }
+  saveInactiveChannelUses(c,Object.fromEntries(Object.entries(spent).filter(([,n])=>n)));
+}
+function rechargeInactiveChannelUses(c,kind){
+  if(edOf(c)!=="2024"||!c.inactiveChannelUses)return;
+  if(kind==="long"){delete c.inactiveChannelUses;return;}
+  if(kind==="short")saveInactiveChannelUses(c,Object.fromEntries(
+    Object.entries(inactiveChannelUses(c)).map(([key,n])=>[key,n-1]).filter(([,n])=>n)));
+}
 function channelPoolsForCharacter(c){
   const R=channelDivinityPools(edOf(c),classFeatureLevel(c,"Cleric"),classFeatureLevel(c,"Paladin"));
   // Migrate the ambiguous historical counter conservatively. Never grant free
