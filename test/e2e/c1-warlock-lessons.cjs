@@ -80,6 +80,39 @@ const server = http.createServer(async (req, res) => {
     assert.equal(old.luck,0,"an old manual record still consumes a slot and a fourth selection cannot grant a feat");
     assert(!old.options.includes("lessons:Crafter"),"nonrepeatable independent feat already owned");
     console.log("PASS edition/owning-level/slot gates and independent old feat ownership");
+    await seed({cls:"Fighter",level:5,multi:[{cls:"Warlock",lv:2,subclass:"none"}]});
+    const stats=()=>p.evaluate(()=>{const c=rosterCur();return {hp:c.hp,cur:c.hpCur,init:c.init,prof:c.prof,level:totalLv(c),ready:!!c.alertSwapReady};});
+    const base=await stats();
+    await p.evaluate(()=>{const c=rosterCur();c.hpCur=c.hp-4;pcPersist();});
+    await picker.selectOption("lessons:Alert");
+    assert.equal((await stats()).init,base.init+base.prof);
+    assert.equal((await stats()).level,7);
+    await p.locator('[data-roll="init"]').click();
+    assert.equal((await stats()).ready,true);
+    await picker.selectOption("lessons:Tough");
+    let st=await stats();assert.deepEqual([st.hp,st.cur],[base.hp+14,base.hp-4]);
+    await p.reload();await p.waitForFunction(()=>typeof rosterCur==="function"&&rosterCur());
+    st=await stats();assert.deepEqual([st.hp,st.cur,st.init],[base.hp+14,base.hp-4,base.init+base.prof]);
+    const compared=await p.evaluate(()=>{
+      const c=rosterCur(),manual=pcFileRead(pcFileMake(c)).c,base={...c,choices:{}};
+      pcEnsure(manual);pcRecompute(manual);pcEnsure(manual);
+      const projectWith=lvBuild(c,6,{}),projectWithout=lvBuild(base,6,{});
+      pcLevelTo(manual,6);
+      return {project:[projectWith.hp-projectWithout.hp,projectWith.init-projectWithout.init],
+        rebuilt:[manual.hp-projectWithout.hp,manual.hpCur,manual.hp,manual.init-projectWithout.init]};
+    });
+    assert.deepEqual(compared.project,[16,base.prof]);
+    assert.deepEqual(compared.rebuilt,[16,compared.rebuilt[2],compared.rebuilt[2],base.prof]);
+    await remove("Alert");
+    assert.equal((await stats()).ready,false);
+    assert.equal((await stats()).init,base.init);
+    await remove("Tough");
+    st=await stats();assert.deepEqual([st.hp,st.cur],[base.hp,base.hp-4]);
+    await seed({level:2,manual:[{n:"Alert",l:1},{n:"Tough",l:1}],chosen:["lessons:Alert","lessons:Tough"]});
+    assert.deepEqual((await get()).lessons,[]);
+    assert(!(await get()).options.some(x=>x==="lessons:Alert"||x==="lessons:Tough"));
+    console.log("PASS Alert initiative and swap readiness, Tough maximum HP, multiclass rebuild, native import, reload and non-stacking");
+
     assert.deepEqual(errors,[]);
   }finally{if(browser)await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

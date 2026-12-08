@@ -140,7 +140,7 @@ function pcRecompute(c) {
   const IS = itemScores(c); if (Object.keys(IS.from).length) { c.itemScores = Object.fromEntries(Object.keys(IS.from).map(a => [a, IS.scores[a]])); c.itemScoreFrom = IS.from; } else { delete c.itemScores; delete c.itemScoreFrom; }
   itemHpApply(c);
   const m = {}; AB.forEach(a => m[a] = mod(effScore(c, a))); c.mods = m; const SB = subBonusOf(c);
-  c.init = m.dex + (c.initBonus ?? ((c.feats || []).some(f => f.f === "Feat: Alert") ? (edOf(c) === "2024" ? c.prof : 5) : 0)) + SB.init + (SB.athlete ? Math.ceil(c.prof / 2) : 0) + (clsLv(c,"Bard") >= 2 && edOf(c) === "2014" ? Math.floor(c.prof / 2) : 0);
+  c.init = m.dex + (c.initBonus ?? ((c.feats || []).some(f => !f.warlockLesson && f.f === "Feat: Alert") ? (edOf(c) === "2024" ? c.prof : 5) : 0)) + warlockLessonAlertBonus(c) + SB.init + (SB.athlete ? Math.ceil(c.prof / 2) : 0) + (clsLv(c,"Bard") >= 2 && edOf(c) === "2014" ? Math.floor(c.prof / 2) : 0);
   const jack = clsLv(c,"Bard")>=2;
   applyCoreSkillChoices(c);
   const courtierBonus=xgeFighterLevel(c,"Samurai")>=7?m.wis:0;
@@ -170,8 +170,11 @@ function pcLevelTo(c, lv, previousChannelPools = revisedChannelPools(c)) {
   const n = generateCharacter({ seed: c.seed || c.id, name: c.name, race: c.race, ed: edOf(c), sub: c.sub || (c.race === "Dragonborn" && c.ancestry) || "none", ancestry: c.ancestry || undefined, cls: c.cls, bg: c.bg, level: lv, subclass: c.subclass || "none", asiPicks: c.asiPicks || undefined, bonusFeats: c.bonusFeats || undefined, bgAsiLegacy: c.bgAsiLegacy || undefined, ...pcKeep(c), method: c.method || "array", bonus: c.bonus || "flex", custom: c.customData || undefined });
   ["level", "base", "scores", "mods", "rolls", "prof", "saves", "skills", "hp", "ac", "acSrc", "speed", "init", "passive", "attacks", "spell", "feats", "extras", "hd", "traits", "initBonus", "atkBonus", "hbSig", "res", "imm", "vul", "cimm", "sadv", "subHp", "subSpd", "subSaveGrants", "samuraiSaveGrant", "hbAc", "hbSpeed", "skilled", "expertOrder", "speciesSkill", "speciesBonusSkill", "halfElfSkillChoices", "totalLevel", "mcSkills", "hdList", "subclassPrints", "speciesSize"].forEach(k => c[k] = n[k]);
   channelOnLevelChange(c, n, previousChannelPools);
+  delete c.warlockLessonToughHp; // the rebuilt HP above does not include its old contribution
   c.hpCur = n.hp; delete c.hpItemAdj; delete c.itemScores; delete c.itemScoreFrom; /* the rebuilt HP has no item part yet; pcRecompute adds it again */
   if (Array.isArray(c.prepared)) syncGrantedSpells(c);
+  c.hpCur = c.hp; // preserve the existing advancement behavior of starting from new max HP
+  c.init = n.init + warlockLessonAlertBonus(c);
   if (c.kitMoved) { c.attacks = pcAttacks(c); pcACApply(c); }
 }
 /* ---- equipment: the starting kit lives in the inventory; equipped weapons make the attack list ---- */

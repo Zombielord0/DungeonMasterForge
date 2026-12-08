@@ -284,18 +284,30 @@ function wizardBookAdd(c,selection){
   c.wizardBook.spells.push(wizardBookEntry(spell));
   return true;
 }
-// Only the revised Standard Wizard's ordinary outside-source copying is priced here.
-function wizardBookCopyQuote(c,key){
-  if(!wizardBookActive(c)||edOf(c)!=="2024"||!clsLv(c,"Wizard")||CharacterProgression.isGestalt(c)||c.death?.dead)return null;
+const LEGACY_WIZARD_SAVANT_SCHOOLS = new Set(["Abjuration","Conjuration","Divination","Enchantment","Evocation","Illusion","Necromancy","Transmutation"]);
+// Exact ordinary Wizard tradition; special source/edition rules stay manual.
+function wizardBookCopyContext(c){
+  if(!wizardBookActive(c)||!clsLv(c,"Wizard")||CharacterProgression.isGestalt(c)||c.death?.dead)return null;
+  const ed=edOf(c),legacy=ed==="2014",level=clsLv(c,"Wizard");
   const sub=c.cls==="Wizard"?c.subclass:c.multi?.find(row=>row.cls==="Wizard")?.subclass;
+  let school="";
   if(sub&&sub!=="none"){
-    if(!["Abjurer","Diviner","Evoker","Illusionist"].includes(sub))return null;
-    const entry=subclassEntry("2024","Wizard",sub,false,characterSubclassPrinting(c,"Wizard"));
+    const printing=characterSubclassPrinting(c,"Wizard"),entry=subclassEntry(ed,"Wizard",sub,false,printing);
+    if(printing&&entry?.id!==printing)return null;
     if(entry&&(!entry.book||entry.compatibility))return null;
+    if(legacy){
+      school=sub.startsWith("School of ")?sub.slice(10):"";
+      if(!LEGACY_WIZARD_SAVANT_SCHOOLS.has(school)||entry&&entry.src!=="phb-2014")return null;
+    }else if(!["Abjurer","Diviner","Evoker","Illusionist"].includes(sub))return null;
   }
-  const spell=spellByCatalogKey("2024",key);
+  return {ed,legacy,level,school};
+}
+function wizardBookCopyQuote(c,key){
+  const context=wizardBookCopyContext(c);if(!context)return null;
+  const {ed,legacy,level,school}=context,spell=spellByCatalogKey(ed,key);
   if(!wizardBookEligible(c,spell)||spell.hb||!(spell.c||[]).includes("Wizard")||wizardBookContains(c,spell))return null;
-  return {spell,gp:50*spell.l,hours:2*spell.l};
+  const savant=legacy&&level>=2&&school===spell.s;
+  return {spell,gp:(savant?25:50)*spell.l,hours:(savant?1:2)*spell.l,savant};
 }
 function wizardBookCopy(c,key){
   const quote=wizardBookCopyQuote(c,key);
@@ -305,6 +317,67 @@ function wizardBookCopy(c,key){
   if(!wizardBookAdd(c,key))return "The spellbook changed. Choose a spell again.";
   c.coins=wallet.coins;
   return "";
+}
+// The backup is a separate, optional book. It never supplies spells until it replaces a lost book.
+function wizardBackupEntries(c){return Array.isArray(c.wizardBook?.backup)?c.wizardBook.backup:[];}
+function wizardBookPreparedPrints(c){
+  const ed=edOf(c),list=c.prepared||[];
+  return [...new Set(list.flatMap(p=>{
+    if(p.ed!==ed||p.src||p.l<=0)return [];
+    const spell=savedSpellRecord(p);
+    if(!wizardBookEligible(c,spell,ed)||spell.hb||!(spell.c||[]).includes("Wizard")||
+      wizardBookOtherClass(c,spell,ed)||list.filter(q=>preparedMatchesSpell(q,spell,ed)).length!==1)return [];
+    return [spellCatalogKey(spell)];
+  }))];
+}
+function wizardBookOwnCopyQuote(c,key,from){
+  const context=wizardBookCopyContext(c);if(!context)return null;
+  const spell=spellByCatalogKey(context.ed,key);
+  if(!wizardBookEligible(c,spell,context.ed)||spell.hb||!(spell.c||[]).includes("Wizard"))return null;
+  if(from==="backup"){
+    if(!wizardBookContains(c,spell)||wizardBackupEntries(c).some(x=>wizardBookRecord(c,x)===spell))return null;
+  }else if(from==="recovery"){
+    if(!Array.isArray(c.wizardBook.recovery)||!c.wizardBook.recovery.includes(key)||
+      !wizardBookPreparedPrints(c).includes(key)||wizardBookContains(c,spell))return null;
+  }else return null;
+  return {spell,hours:spell.l,gp:spell.l*10};
+}
+function wizardBookOwnCopy(c,key,from){
+  const q=wizardBookOwnCopyQuote(c,key,from);if(!q)return "That spell is no longer eligible to transcribe.";
+  const wallet={coins:c.coins};if(!payCoins(wallet,q.gp))return "Not enough coins to copy this spell.";
+  if(from==="backup")c.wizardBook.backup=[...wizardBackupEntries(c),wizardBookEntry(q.spell)];
+  else{
+    if(!wizardBookAdd(c,key))return "The spellbook changed. Choose a spell again.";
+    c.wizardBook.recovery=c.wizardBook.recovery.filter(x=>x!==key);
+  }
+  c.coins=wallet.coins;
+  return "";
+}
+function wizardBookLossSnapshot(c){
+  if(!wizardBookCopyContext(c)||!c.wizardBook.spells.length)return "";
+  return JSON.stringify([edOf(c),c.wizardBook.spells,wizardBackupEntries(c),wizardBookPreparedPrints(c)]);
+}
+function wizardBookReplaceLost(c,expected){
+  if(!expected||wizardBookLossSnapshot(c)!==expected)return false;
+  const formerlyPrepared=wizardBookPreparedPrints(c);
+  c.wizardBook.spells=wizardBackupEntries(c).map(entry=>typeof entry==="string"?entry:{...entry});
+  delete c.wizardBook.backup;
+  c.wizardBook.recovery=formerlyPrepared.filter(key=>!wizardBookContains(c,spellByCatalogKey(edOf(c),key)));
+  delete c.wizardMemorizeReady;
+  return true;
+}
+function wizardBookBackupHTML(c,label){
+  if(!wizardBookCopyContext(c))return "";
+  const backup=wizardBackupEntries(c),pending=Array.isArray(c.wizardBook.recovery)?c.wizardBook.recovery:[];
+  const choices=(keys,from,title)=>{
+    const options=[...new Set(keys)].flatMap(key=>{
+      const q=wizardBookOwnCopyQuote(c,key,from);if(!q)return [];
+      return ['<option value="'+esc(key)+'">'+esc(label(q.spell)+" · "+q.gp+" GP, "+q.hours+(q.hours===1?" hour":" hours"))+'</option>'];
+    });
+    return options.length?'<div data-wizard-own-copy-controls><label class="field">'+title+'<select data-wizard-own-pick><option value="">Choose…</option>'+options.join("")+'</select></label><button type="button" class="btn sm" data-wizard-own-copy="'+from+'" disabled>Pay and transcribe</button></div>':"";
+  };
+  const names=backup.map(entry=>wizardBookRecord(c,entry)).filter(Boolean).map(s=>esc(label(s))).join("; ");
+  return '<details data-wizard-backup-panel><summary>Backup and lost spellbook</summary><p class="hint">Record spells in one separate backup book. Only the active spellbook supplies spells. Confirm you have a separate book and have finished copying before paying.</p><p class="hint" data-wizard-backup-list>Backup: '+(names||"No recorded spells")+'</p>'+choices(c.wizardBook.spells.map(wizardBookToken),"backup","Spell to copy into backup")+(pending.length?'<p class="hint">Spells shared with another class stay manual when the sheet cannot tell which class prepared them.</p>'+choices(pending,"recovery","Prepared Wizard spell to restore"):"")+(wizardBookLossSnapshot(c)?'<button type="button" class="btn sm" data-wizard-book-lost>Replace a lost spellbook</button>':"")+'</details>';
 }
 function wizardBookRemove(c,selection){
   if(!wizardBookActive(c))return false;
@@ -373,7 +446,7 @@ function wizardBookHTML(c){
     const cast=s?'<button type="button" class="prep-b" data-wizard-book-cast="'+esc(spellCatalogKey(s))+'">'+esc(name)+'</button>':esc(name);
     return '<span class="prep-chip">'+cast+'<button type="button" class="prep-x" data-wizard-book-remove="'+esc(wizardBookToken(entry))+'" aria-label="Remove '+esc(name)+' from spellbook">✕</button></span>';
   });
-  return '<div class="choice"><b>Wizard spellbook</b><p class="hint">'+spells.length+' recorded · '+minimum+' spells from normal Wizard level advancement before additional copied spells. Record advancement or a spell already paid for without deducting coins. Legacy and special copying rules are handled manually.</p><div data-wizard-book-controls><label class="field">Spell to add<select data-wizard-book-add aria-label="Add spell to spellbook"><option value="">Choose…</option>'+opts.map(s=>'<option value="'+esc(spellCatalogKey(s))+'">'+esc(label(s))+'</option>').join("")+'</select></label><p class="hint" data-wizard-book-quote aria-live="polite"></p><button type="button" class="btn sm" data-wizard-book-record disabled>Record without charging</button> <button type="button" class="btn sm" data-wizard-book-copy hidden disabled>Pay and record copy</button></div><div class="prep-row">'+rows.join("")+'</div>'+wizardMemorizeHTML(c,label)+'</div>';
+  return '<div class="choice"><b>Wizard spellbook</b><p class="hint">'+spells.length+' recorded · '+minimum+' spells from normal Wizard level advancement before additional copied spells. Record advancement or a spell already paid for without deducting coins. Special traditions may need manual tracking.</p><div data-wizard-book-controls><label class="field">Spell to add<select data-wizard-book-add aria-label="Add spell to spellbook"><option value="">Choose…</option>'+opts.map(s=>'<option value="'+esc(spellCatalogKey(s))+'">'+esc(label(s))+'</option>').join("")+'</select></label><p class="hint" data-wizard-book-quote aria-live="polite"></p><button type="button" class="btn sm" data-wizard-book-record disabled>Record without charging</button> <button type="button" class="btn sm" data-wizard-book-copy hidden disabled>Pay and record copy</button></div><div class="prep-row">'+rows.join("")+'</div>'+wizardBookBackupHTML(c,label)+wizardMemorizeHTML(c,label)+'</div>';
 }
 function togglePrep(c, s, ed) {
   pcEnsure(c);

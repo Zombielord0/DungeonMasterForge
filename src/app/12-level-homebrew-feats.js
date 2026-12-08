@@ -32,7 +32,16 @@ function pcRefresh(c) {
   if (location.hash === "#roster" && RC.id === c.id) renderRosterMain();
 }
 const LV = { c: null, to: 0, pick: "", onlySub: false, change: false, back: null, asi: null };
-const lvBuild = (c, to, picks) => generateCharacter({ seed: c.seed || c.id, name: c.name, race: c.race, ed: edOf(c), sub: c.sub || (c.race === "Dragonborn" && c.ancestry) || "none", ancestry: c.ancestry || undefined, cls: c.cls, bg: c.bg, level: to, subclass: c.subclass || "none", asiPicks: picks, bonusFeats: c.bonusFeats || undefined, bgAsiLegacy: c.bgAsiLegacy || undefined, ...pcKeep(c), method: c.method || "array", bonus: c.bonus || "flex", custom: c.customData || undefined });
+const lvBuild = (c, to, picks) => {
+  const n=generateCharacter({ seed: c.seed || c.id, name: c.name, race: c.race, ed: edOf(c), sub: c.sub || (c.race === "Dragonborn" && c.ancestry) || "none", ancestry: c.ancestry || undefined, cls: c.cls, bg: c.bg, level: to, subclass: c.subclass || "none", asiPicks: picks, bonusFeats: c.bonusFeats || undefined, bgAsiLegacy: c.bgAsiLegacy || undefined, ...pcKeep(c), method: c.method || "array", bonus: c.bonus || "flex", custom: c.customData || undefined });
+  if(c.choices&&edOf(n)==="2024"&&clsLv(n,"Warlock")>=2){
+    const preview={...n,choices:c.choices};
+    syncWarlockLessonFeats(preview);
+    n.hp=preview.hp;
+    n.init+=warlockLessonAlertBonus(preview);
+  }
+  return n;
+};
 const lvHasAsi = (c, to) => (classData(edOf(c), c.cls).asi || [4, 8, 12, 16, 19]).includes(to);
 // The choice as stored on the character: { str: 2 }, { str: 1, con: 1 } or { feat: "Alert" }; null while incomplete.
 function featAbilityOptions(c,F,scores,max,saves=c.saves||[]){

@@ -390,6 +390,39 @@ const idSCAG = "reference-scag-monk-way-of-the-sun-soul";
     assert(await p.locator('#pcForm input[name="pcEd"][value="2024"]').isChecked());
     assert(await p.locator("#pcClass option").evaluateAll(o => o.some(x => x.value === "Artificer")));
     await p.locator("#forgeBox > summary").click();
+    // Actual sheet counters, native file reimport and rests: ordinary slots and Pact Magic never share a pool.
+    const pactSlots=()=>p.evaluate(()=>{
+      const c=rosterCur();
+      return ["slot1","slot2","pact"].map(key=>{
+        const r=pcResources(c).find(x=>x.key===key);
+        return r?[r.max,resLeft(c,r),r.recharge]:null;
+      });
+    });
+    for (const ed of ["2014","2024"]) {
+      for (const primary of ["Wizard","Warlock"]) {
+        const secondary=primary==="Wizard"?"Warlock":"Wizard";
+        await seed(ed,{},[{cls:secondary,lv:secondary==="Warlock"?2:3,subclass:null}],primary==="Warlock"?2:3,primary);
+        const initial=await pactSlots();
+        assert.deepEqual(initial,[[4,4,"long"],[2,2,"long"],[2,2,"short"]]);
+        for (const key of ["slot1","slot2","pact"]) {
+          await usePool(key);
+        }
+        const spent=[[4,3,"long"],[2,1,"long"],[2,1,"short"]];
+        assert.deepEqual(await pactSlots(),spent);
+        const file=await channelFile();
+        const restored=await importViaUI(file,null,primary==="Wizard"?/Wizard 3/:/Warlock 2/);
+        assert.equal(restored.cls,primary);
+        assert.deepEqual(await pactSlots(),spent);
+        await shortRest();
+        // Close the optional Wizard recovery prompt without restoring any ordinary slots.
+        if(await dialog.locator("#recSum").isVisible()) await cancel();
+        assert.deepEqual(await pactSlots(),[[4,3,"long"],[2,1,"long"],[2,2,"short"]]);
+        await p.locator('#rosterMain [data-rest="long"]').click();
+        assert.deepEqual(await pactSlots(),initial);
+      }
+      console.log("PASS "+ed+" primary and secondary Pact Magic use independent ordinary and pact pools through native import and real rest controls");
+    }
+
     await seed("2024", {}, [{ cls: "Monk", lv: 2, subclass: null }]);
     await start();
     assert.equal(await dialog.locator('input[name="mcPick"][value="Artificer"]').count(), 1);

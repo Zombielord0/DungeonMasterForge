@@ -167,16 +167,23 @@ const { chromium } = require("playwright");
       const drain=actRun(revised,"Drain Magic Item",own.id), temporary=temporarySlotCount(revised,2);
       const clearedOwned=!revised.artificerStored&&!revised.inv.some(i=>i.id===own.id);
       const remaining=[keep.id,foreignItem.id,badRef.id,badQty.id,ordinary.id].every(id=>revised.inv.some(i=>i.id===id));
+      revised.mods.int=0; // the daily allowance still has a minimum of one
       const tinker=artificerTinkerOptions(revised).find(([,label])=>label==="Rope");
-      actRun(revised,"Tinker's Magic",tinker[0]);
+      const invalidTinker=actRun(revised,"Tinker's Magic","not-a-catalog-printing");
+      const tinkerBefore=revised.used.tinkersMagic||0;
+      const tinkerUsed=actRun(revised,"Tinker's Magic",tinker[0]);
       const tinkered=revised.inv.find(i=>i.artificerOrigin?.kind==="tinker");
       pcRest(revised,"short");const shortKeeps=revised.inv.some(i=>i.id===tinkered.id)&&temporarySlotCount(revised,2)===1;
+      const tinkerRemaining=()=>resLeft(revised,pcResources(revised).find(r=>r.key==="tinkersMagic"));
+      const tinkerExhausted=tinkerRemaining();
+      const tinkerDenied=actRun(revised,"Tinker's Magic",tinker[0]);
       pcRest(revised,"long");const restClears=!revised.inv.some(i=>i.id===tinkered.id)&&temporarySlotCount(revised,2)===0;
+      const tinkerRestored=tinkerRemaining();
       const restPreservesTwin=revised.inv.some(i=>i.id===ordinary.id)&&revised.inv.some(i=>i.id===keep.id);
       return {weapon,pack,rejected,foreignEnd,foreignDeath,foreignPersists:foreign.artificerInfusion.owner===old.id,ownerBonus,beforeDeath,
         original,legacyStarted,first,survived,second,restored,create,duplicate,valid,ownedIds:[own.id,keep.id],badDrain,badTransmute,badCharge,invalidUnspent,
         stored,drain,temporary,clearedOwned,remaining,shortKeeps,restClears,restPreservesTwin,legacyNoReplica:artificerPlanOptions(old).length,
-        revisedNoInfusion:artificerLegacyInfusionOptions(revised).length};
+        revisedNoInfusion:artificerLegacyInfusionOptions(revised).length,invalidTinker,tinkerBefore,tinkerUsed,tinkerDenied,tinkerExhausted,tinkerRestored};
     });
     assert.match(lifecycle.weapon,/Infused/); assert.match(lifecycle.pack,/Replicated Bag of Holding/);
     assert.match(lifecycle.rejected,/unavailable|eligible/i);
@@ -191,6 +198,9 @@ const { chromium } = require("playwright");
     assert.ok(lifecycle.invalidUnspent); assert.match(lifecycle.stored,/^Stored/); assert.match(lifecycle.drain,/level 2 slot/);
     assert.deepEqual([lifecycle.temporary,lifecycle.clearedOwned,lifecycle.remaining,lifecycle.shortKeeps,lifecycle.restClears,
       lifecycle.restPreservesTwin,lifecycle.legacyNoReplica,lifecycle.revisedNoInfusion],[1,true,true,true,true,true,0,0]);
+    assert.match(lifecycle.invalidTinker,/unavailable/i);assert.match(lifecycle.tinkerUsed,/Created Rope/);
+    assert.match(lifecycle.tinkerDenied,/Not enough/i);
+    assert.deepEqual([lifecycle.tinkerBefore,lifecycle.tinkerExhausted,lifecycle.tinkerRestored],[0,0,1]);
     console.log("PASS legacy infusion ownership/death and revised replica owner/identity/quantity, duplicate and drain lifecycle");
 
     const effects = await page.evaluate(() => {
@@ -416,6 +426,79 @@ const { chromium } = require("playwright");
       assert.deepEqual(guards.afterReplacement,[0,"replacement-object",0]);
     }
     console.log("PASS offline roster handoff across two saved sheets, one creator charge pool, reload, recall, expiry and scope guards");
+    // Use the actual Save as File and Import Character controls, then open each imported copy after a reload.
+    for (const ed of ["2014","2024"]) {
+      const seed=await page.evaluate(ed=>{
+        const c=pcEnsure(generateCharacter({ed,cls:"Artificer",race:"Human",bg:"Sage",subclass:"none",level:11,seed:"C1-FILE-"+ed}));
+        c.name="File Artificer "+ed;c.used={};c.kitMoved=true;c.inv=[];
+        if (ed==="2014") {
+          const ref=eqGear(ed,"Dagger"), pack=eqGear(ed,"Backpack");
+          c.inv=[{id:"file-infusion",ref:ref.id,n:ref.n,qty:1,eq:true},{id:"file-light",ref:pack.id,n:pack.n,qty:1}];
+          c.choices={"Infuse Item":["Enhanced Weapon"]};
+          artificerApplyInfusion(c,JSON.stringify(["Enhanced Weapon","file-infusion"]));
+          legacyTinkeringApply(c,JSON.stringify(["file-light","light"]));
+          const [tool]=legacyRightToolOptions(c)[0];
+          legacyRightTool(c,tool);
+          c.inv.push({...JSON.parse(JSON.stringify(c.inv[0])),id:"file-foreign"});
+          c.inv.at(-1).artificerInfusion.owner="another-sheet";
+        } else {
+          const [plan]=artificerPlanOptions(c).find(([,label])=>label.startsWith("Wand of Magic Missiles ("));
+          c.choices={"Replicate Magic Item":[plan]};
+          artificerCreateReplica(c,plan);
+          c.choices["Spell-Storing Item Object"]=[c.inv[0].id];
+          artificerStore(c,"Cure Wounds");
+          c.used.artificerStored=1;
+          const [rope]=artificerTinkerOptions(c).find(([,label])=>label==="Rope");
+          artificerCreateTinker(c,rope);
+          c.inv.push({...JSON.parse(JSON.stringify(c.inv[0])),id:"file-foreign"});
+          c.inv.at(-1).artificerOrigin.owner="another-sheet";
+        }
+        c.inv.push({id:"file-ordinary",n:"Ordinary keepsake",qty:1});
+        currentPC=null;PCS.roster=[c];RC.id=c.id;pcPersist();renderRosterTab();
+        return {id:c.id,name:c.name};
+      },ed);
+      const [download]=await Promise.all([page.waitForEvent("download"),page.locator("#rosterMain [data-pcfile]").click()]);
+      const data=await readFile(await download.path());
+      await page.locator("#impCharBtn").click();
+      await page.locator("#impCharFile").setInputFiles({name:"artificer.json",mimeType:"application/json",buffer:data});
+      await page.waitForFunction(()=>!document.getElementById("impCharGo").disabled);
+      assert.match(await page.locator("#impCharOut").innerText(),/Artificer items and their saved effects/);
+      await page.locator("#impCharGo").click();
+      await page.locator("#impCharModal").waitFor({state:"hidden"});
+      const importedId=await page.evaluate(()=>RC.id);
+      assert.notEqual(importedId,seed.id);
+      await page.reload({waitUntil:"domcontentloaded",timeout:60000});
+      await page.waitForFunction(id=>typeof PCS!=="undefined"&&PCS.roster.some(c=>c.id===id),importedId);
+      const result=await page.evaluate(({ed,id,old})=>{
+        const c=PCS.roster.find(x=>x.id===id), original=PCS.roster.find(x=>x.id===old);
+        const ownKinds=c.inv.filter(i=>[i.artificerOrigin,i.artificerInfusion,i.artificerTinkering].some(o=>o?.owner===id)).map(i=>i.artificerOrigin?.kind||i.artificerInfusion?.name||i.artificerTinkering?.kind);
+        const foreign=c.inv.find(i=>i.id==="file-foreign");
+        const out={ownKinds,oldStillOwns:original.inv.some(i=>(i.artificerOrigin||i.artificerInfusion)?.owner===old),
+          foreignOwner:(foreign.artificerOrigin||foreign.artificerInfusion).owner,ordinary:c.inv.some(i=>i.id==="file-ordinary")};
+        if(ed==="2014"){
+          const weapon=c.inv.find(i=>i.id==="file-infusion");
+          out.bonus=artificerInfusionBonus(c,weapon,"weapon");
+        }else{
+          out.replicas=artificerReplicas(c).length;out.spent=c.used.artificerStored;out.spell=artificerStoredSpell(c)?.spell?.n;
+          pcRest(c,"long");
+          out.restKeepsReplica=artificerReplicas(c).length;
+          out.restExpiresGear=!c.inv.some(i=>i.artificerOrigin?.kind==="tinker");
+          out.restKeepsForeign=c.inv.some(i=>i.id==="file-foreign");
+        }
+        return out;
+      },{ed,id:importedId,old:seed.id});
+      assert.ok(result.oldStillOwns&&result.ordinary);
+      assert.equal(result.foreignOwner,"another-sheet");
+      if(ed==="2014"){
+        assert.deepEqual(result.ownKinds,["Enhanced Weapon","light","rightTool"]);
+        assert.equal(result.bonus,2);
+      }else{
+        assert.deepEqual(result.ownKinds,["replica","tinker"]);
+        assert.deepEqual([result.replicas,result.spent,result.spell,result.restKeepsReplica,result.restExpiresGear,result.restKeepsForeign],
+          [1,1,"Cure Wounds",1,true,true]);
+      }
+      console.log("PASS "+ed+" Forge character-file download, import, and reload keep own Artificer items and never claim a foreign item");
+    }
     assert.deepEqual(errors,[]);
   } finally {
     await browser?.close();
