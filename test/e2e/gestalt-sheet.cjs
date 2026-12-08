@@ -88,7 +88,7 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   check("7.7 shared resources: one Hit Dice pool, one Channel Divinity pool, one spell slot pool, one Concentration", /Hit Dice \(d10\): 6/.test(shared) && /Channel Divinity: 3/.test(shared) && /Spell slots: 1st 4 · 2nd 3 · 3rd 3/.test(shared) && /from Cleric's progression/.test(shared) && /Concentration: one effect/.test(shared), shared);
   check("…independent resources under each class: the Paladin's Lay on Hands 30", /Lay on Hands pool: 30/.test(pal) && !/Channel Divinity|Spell slots/.test(pal) && !/Channel Divinity|Spell slots/.test(cler), pal + " | " + cler);
   check("…species resources: Stonecunning", /Stonecunning: 3/.test(await txt("[data-gbresgroup=other]")));
-  check("7.8 AC shows its source", /AC 16 = Scale Mail.*14 \+ Shield 2/i.test(await txt("[data-gbacsrc]")) && /Shield 2/.test(await p.getAttribute("#rosterMain [data-gbstat=ac]", "title")), await txt("[data-gbacsrc]"));
+  check("7.8 AC shows its source", /AC 15 = Chain Shirt 13 \+ Shield 2/i.test(await txt("[data-gbacsrc]")) && /Shield 2/.test(await p.getAttribute("#rosterMain [data-gbstat=ac]", "title")), await txt("[data-gbacsrc]"));
   check("7.9 non-stacking explained: Channel Divinity shared from both classes", /one pool of the greater number of uses \(§4\.6\)/.test(await txt("[data-gbstack=cd]")));
   check("7.10 combined proficiencies with sources, and languages", /Heavy \(Paladin\)/.test(await txt("")) && /Common, Dwarvish/.test(await txt("[data-gblangs]")));
 

@@ -87,6 +87,15 @@ const { chromium } = require("playwright");
       /* the score shows on the sheet with the item's value */
       { const c = mk("2014", "Fighter", { str: 12 }); give(c, "Belt of Hill Giant Strength"); PCS.roster.push(c); RC.id = c.id; renderRosterMain();
         out.shown = $(`#rosterMain [data-rs="str"]`).closest(".ab").textContent.replace(/\s+/g, " "); }
+      /* QA-1: 2024 classes start with the SRD 5.2.1 kit (option A) and its gold, not the 2014 kit */
+      out.kits = {};
+      for (const cls of ["Cleric", "Fighter", "Wizard", "Ranger"]) {
+        const c = pcEnsure(generateCharacter({ ed: "2024", cls, level: 1, seed: "kit" + cls, race: "Human", bg: "Sage", method: "array", bonus: "fixed" }));
+        c.inv = []; c.kitMoved = false; c.coins = { cp: 0, sp: 0, ep: 0, gp: 0, pp: 0 }; c.startGold = generateCharacter({ ed: "2024", cls, level: 1, seed: "kit" + cls, race: "Human", bg: "Sage", method: "array", bonus: "fixed" }).startGold; c.goldAdded = false;
+        pcInvUpgrade(c); pcRecompute(c);
+        out.kits[cls] = { inv: c.inv.map(i => (+i.qty > 1 ? i.qty + " " : "") + i.n + (i.ref ? "" : "?")).join(", "), gp: c.coins.gp };
+      }
+      { const c = pcEnsure(generateCharacter({ ed: "2014", cls: "Cleric", level: 1, seed: "kit14", race: "Human", bg: "Acolyte" })); out.kit14 = c.kit.slice(0, 3).join(", "); }
       return out;
     });
 
@@ -137,6 +146,11 @@ const { chromium } = require("playwright");
     await page.waitForFunction(() => rosterCur().inv.some(i => i.variant === "Agility"));
     assert.equal(await page.evaluate(() => rosterCur().mods.dex), dexBefore + 1, "Ioun Stone of Agility: DEX 14 to 16");
     assert.match(await page.locator('#rosterMain [data-rs="dex"]').locator("..").textContent(), /16 with Ioun Stone/);
+    const kitWant = { Cleric: ["Chain Shirt, Shield, Mace, Holy Symbol?, Priest's Pack", 7], Fighter: ["Chain Mail, Greatsword, Flail, 8 Javelin, Dungeoneer's Pack", 4],
+      Wizard: ["2 Dagger, 2 Quarterstaff, 2 Robe, Spellbook, Scholar's Pack", 5], Ranger: ["Studded Leather Armor, Scimitar, Shortsword, Longbow, 20 Arrows, Quiver, Sprig of Mistletoe, Explorer's Pack", 7] };
+    /* the Sage background adds its own gear after the class kit (a Quarterstaff and Robe stack with the Wizard's) and 8 gp */
+    for (const [cls, [inv, gp]] of Object.entries(kitWant)) { assert.ok(r.kits[cls].inv.startsWith(inv), cls + ": " + r.kits[cls].inv); assert.equal(r.kits[cls].gp, gp + 8, cls + " gold"); }
+    assert.equal(r.kit14, "Mace, Scale mail, Shield", "2014 kits unchanged");
     assert.deepEqual(errors, []);
     console.log("c7-items: all checks passed");
   } finally {

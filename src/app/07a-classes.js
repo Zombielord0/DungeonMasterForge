@@ -1053,9 +1053,26 @@ const REVISED_CORE_CLASS_FIELDS = {
   Barbarian:{f:{1:["Rage","Unarmored Defense","Weapon Mastery"],2:["Danger Sense","Reckless Attack"],3:["Primal Knowledge"],5:["Extra Attack","Fast Movement"],7:["Feral Instinct","Instinctive Pounce"],9:["Brutal Strike"],11:["Relentless Rage"],13:["Improved Brutal Strike"],15:["Persistent Rage"],17:["Improved Brutal Strike"],18:["Indomitable Might"],20:["Primal Champion"]}},
   Monk:{f:{1:["Martial Arts","Unarmored Defense"],2:["Monk's Focus","Unarmored Movement","Uncanny Metabolism"],3:["Deflect Attacks"],4:["Slow Fall"],5:["Extra Attack","Stunning Strike"],6:["Empowered Strikes"],7:["Evasion"],9:["Acrobatic Movement"],10:["Heightened Focus","Self-Restoration"],13:["Deflect Energy"],14:["Disciplined Survivor"],15:["Perfect Focus"],18:["Superior Defense"],20:["Body and Mind"]}},
 };
+/* C7 (2026-12-08, QA-1): the 2024 classes' starting equipment, option A of SRD 5.2.1 (pp. 28-77, "Starting Equipment"),
+   with its gold (kitGp), and the starting weapon and AC the generator shows before the kit moves to the inventory.
+   A class's choices (a musical instrument, a holy symbol's form) are named as the generator's default pick. */
+const REVISED_CORE_KITS = {
+  Barbarian: { kit: ["Greataxe", "4 Handaxes", "Explorer's Pack"], kitGp: 15 },
+  Bard: { kit: ["Leather Armor", "2 Daggers", "Lute", "Entertainer's Pack"], kitGp: 19, wpn: ["Dagger", "1d4", "dex"] },
+  Cleric: { kit: ["Chain Shirt", "Shield", "Mace", "Holy Symbol", "Priest's Pack"], kitGp: 7, ac: m => [13 + Math.min(m.dex, 2) + 2, "Chain shirt + shield"] },
+  Druid: { kit: ["Leather Armor", "Shield", "Sickle", "Quarterstaff", "Explorer's Pack", "Herbalism Kit"], kitGp: 9, wpn: ["Quarterstaff", "1d6", "str"] },
+  Fighter: { kit: ["Chain Mail", "Greatsword", "Flail", "8 Javelins", "Dungeoneer's Pack"], kitGp: 4, wpn: ["Greatsword", "2d6", "str"], ac: () => [16, "Chain mail"] },
+  Monk: { kit: ["Spear", "5 Daggers", "Flute", "Explorer's Pack"], kitGp: 11, wpn: ["Spear", "1d6", "dex"] },
+  Paladin: { kit: ["Chain Mail", "Shield", "Longsword", "6 Javelins", "Holy Symbol", "Priest's Pack"], kitGp: 9 },
+  Ranger: { kit: ["Studded Leather Armor", "Scimitar", "Shortsword", "Longbow + 20 Arrows", "Quiver", "Sprig of Mistletoe", "Explorer's Pack"], kitGp: 7, ac: m => [12 + m.dex, "Studded leather armor"] },
+  Rogue: { kit: ["Leather Armor", "2 Daggers", "Shortsword", "Shortbow + 20 Arrows", "Quiver", "Thieves' Tools", "Burglar's Pack"], kitGp: 8, wpn: ["Shortsword", "1d6", "dex"] },
+  Sorcerer: { kit: ["Spear", "2 Daggers", "Crystal", "Dungeoneer's Pack"], kitGp: 28, wpn: ["Dagger", "1d4", "dex"] },
+  Warlock: { kit: ["Leather Armor", "Sickle", "2 Daggers", "Orb", "Book", "Scholar's Pack"], kitGp: 15, wpn: ["Dagger", "1d4", "dex"] },
+  Wizard: { kit: ["2 Daggers", "Quarterstaff", "Robe", "Spellbook", "Scholar's Pack"], kitGp: 5, wpn: ["Dagger", "1d4", "dex"] }
+};
 const classData = (ed, name) => BOOK_CLASS_VARIANTS[ed]?.[name] ||
   (ed==="2024" && Object.hasOwn(REVISED_CORE_CLASS_FIELDS,name)
-    ? {...CLASS_DATA[name],...REVISED_CORE_CLASS_FIELDS[name]} : CLASS_DATA[name]);
+    ? {...CLASS_DATA[name],...REVISED_CORE_CLASS_FIELDS[name],...REVISED_CORE_KITS[name]} : CLASS_DATA[name]);
 const classList = ed => Object.keys(CLASS_DATA).filter(k => {
   const C = classData(ed, k);
   return !C.pend && (!C.hb || hbEdOk(C.hbx, ed));
