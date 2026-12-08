@@ -234,6 +234,12 @@ function eqWeaponOf(i, ed) {
 }
 /* subclasses that give martial weapon proficiency (2014 Tempest and War Domains, the College of Valor) (owner's Tempest cleric, 2026-11-26) */
 const SUB_MARTIAL = [["Tempest Domain", 1], ["War Domain", 1], ["College of Valor", 3]];
+/* 2014 subclasses' Bonus Proficiencies (Xanathar's, Tasha's, the Dungeon Master's Guide): [subclass, class level, armor, martial weapons, one weapon] */
+const SUB_TRAINING_2014 = [["Forge Domain", 1, "heavy"], ["Order Domain", 1, "heavy"], ["Twilight Domain", 1, "heavy", true], ["Death Domain", 1, "", true],
+  ["The Hexblade", 1, "medium shield", true], ["College of Swords", 3, "medium", false, "scimitar"]];
+/* the class level of the class that has this subclass (the main class or a multiclass), or 0 */
+const subclassOwnerLevel = (c, sub) => Math.max(0, ...[{ lv: c.level, subclass: c.subclass }, ...(c.multi || [])].filter(x => x && x.subclass === sub).map(x => +x.lv || 0));
+const subTraining2014 = c => edOf(c) === "2014" ? SUB_TRAINING_2014.filter(([sub, lv]) => subclassOwnerLevel(c, sub) >= lv) : [];
 function eqProficient(c, w) {
   if(!w||typeof w.cat!=="string"||typeof w.n!=="string")return false;
   if (CharacterProgression.isGestalt(c)) return gbWeaponProficient(c, w); /* both classes combined (07d4) */
@@ -245,6 +251,7 @@ function eqProficient(c, w) {
   if(/Martial/.test(w.cat)&&(revisedOrder(c,"Cleric")==="Protector"||revisedOrder(c,"Druid")==="Warden"))return true;
   if(/Martial/.test(w.cat)&&battleSmithLevel(c)>=3)return true;
   if (/Martial/.test(w.cat) && [{ cls: c.cls, lv: c.level, subclass: c.subclass }, ...(c.multi || [])].some(x => x && SUB_MARTIAL.some(([s, lv]) => s === x.subclass && (+x.lv || 0) >= lv))) return true;
+  if (/Martial/.test(w.cat) && subTraining2014(c).some(t => t[3] || t[4] === name)) return true;
   const props = ((w.st.find(([k]) => k === "Properties") || [])[1] || "");
   if (["Barbarian", "Fighter", "Paladin", "Ranger"].includes(baseClassOf(c.cls)) || (c.multi || []).some(x => MC_MARTIAL.includes(baseClassOf(x.cls)))) return true;
   if (w.n === "Shortsword" && (c.multi || []).some(x => x.cls === "Monk")) return true;
@@ -290,9 +297,14 @@ const FIGHT_STYLES = {
 };
 function fightStyleOptions(c) {
   if (edOf(c) === "2024") return Object.keys(FIGHT_STYLES);
-  return { Fighter: ["Archery", "Defense", "Dueling", "Great Weapon Fighting", "Protection", "Two-Weapon Fighting"], Paladin: ["Defense", "Dueling", "Great Weapon Fighting", "Protection"], Ranger: ["Archery", "Defense", "Dueling", "Two-Weapon Fighting"] }[c.cls] || ["Archery", "Defense", "Dueling", "Great Weapon Fighting", "Protection", "Two-Weapon Fighting"];
+  const lists = { Fighter: ["Archery", "Defense", "Dueling", "Great Weapon Fighting", "Protection", "Two-Weapon Fighting"], Paladin: ["Defense", "Dueling", "Great Weapon Fighting", "Protection"], Ranger: ["Archery", "Defense", "Dueling", "Two-Weapon Fighting"] };
+  /* a multiclass character chooses from each of its classes' lists */
+  const mine = [c.cls, ...(c.multi || []).map(x => x && baseClassOf(x.cls))].filter(k => lists[k]);
+  if (mine.length > 1) return [...new Set(mine.flatMap(k => lists[k]))];
+  return lists[c.cls] || ["Archery", "Defense", "Dueling", "Great Weapon Fighting", "Protection", "Two-Weapon Fighting"];
 }
-const fightSlots = c => ((c.feats || []).some(f => f.f === "Fighting Style") ? 1 : 0) + ((c.feats || []).some(f => f.f === "Additional Fighting Style") ? 1 : 0);
+/* one slot per Fighting Style feature: a Fighter/Paladin multiclass gets one from each class (PHB multiclassing) */
+const fightSlots = c => (c.feats || []).filter(f => f.f === "Fighting Style").length + ((c.feats || []).some(f => f.f === "Additional Fighting Style") ? 1 : 0);
 const hasStyle = (c, n) => (c.fightStyles || []).slice(0, fightSlots(c)).includes(n);
 // armor the character is trained in: class, subclass, species and feats
 function armorTraining(c) {
@@ -301,6 +313,7 @@ function armorTraining(c) {
   const sub = c.subclass || "", f = n => (c.feats || []).some(x => x.f.replace(/ \(.*$/, "") === "Feat: " + n);
   if (ed === "2014" && ["Life Domain", "Nature Domain", "Tempest Domain", "War Domain"].includes(sub) && c.level >= 1) T.add("heavy");
   if (sub === "College of Valor" && c.level >= 3) { T.add("medium"); T.add("shield"); }
+  for (const t of subTraining2014(c)) t[2].split(" ").filter(Boolean).forEach(k => T.add(k));
   if ((c.traits || []).includes("Dwarven Armor Training")||isLegacyGith(c,"Githyanki")||tomeLineage(c,"gearforged","Dwarf Chassis")) { T.add("light"); T.add("medium"); }
   if(tomeLineage(c,"drow","Delver"))T.add("light");
   (c.multi || []).forEach(x => (MC_ARMOR[baseClassOf(x.cls)] || "").split(" ").filter(Boolean).forEach(k => T.add(k)));

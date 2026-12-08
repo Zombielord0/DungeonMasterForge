@@ -2,6 +2,12 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-08-rules-fixes-1", date:"2026-12-08", title:"Rules fixes for subclasses and feats", go:"roster", items:[
+    "Subclasses now give their armor and weapon training (2014 rules): Forge, Order and Twilight Domains get heavy armor; Twilight and Death Domains get martial weapons; the Hexblade gets medium armor, shields and martial weapons; the College of Swords gets medium armor and the scimitar at level 3.",
+    "The 2014 Life Domain's level 7 spells are Death Ward and Guardian of Faith.",
+    "2024 rests: War Priest comes back on a short rest, and Warding Flare does too from level 6. Archfey's Misty Escape no longer has its own counter in 2024.",
+    "Feats: your background's feat counts as taken when you level up; Fey Touched and Shadow Touched show once each; the 2024 Boon of Spell Recall needs spellcasting; under 2014 rules only Elemental Adept can be taken twice; multiclass characters get a Fighting Style from each class that gives one.",
+    "Gestalt: a Dwarf in heavy armor without enough Strength loses 10 feet of speed, like everyone else under the 2024 rules."] },
   { id:"2026-12-08-eberron-feats", date:"2026-12-08", title:"The rest of the Eberron Dragonmark feats now work on your sheet", go:"roster", items:[
     "Greater Mark of Hospitality, Making, Scribing, Sentinel, Shadow, Storm and Warding: your mark's bonus die becomes a d6, and each feat's extra power shows under Abilities or in the spell window. Making and Shadow cast their free spell at level 3; Storm gives you a 60-foot fly speed during your free Gust of Wind; Warding gives you reactions to impose Disadvantage.",
     "Potent Dragonmark: your mark's spells are always prepared, and you get an extra Dragonmark spell slot (half your level, up to level 5) that comes back on a short rest.",

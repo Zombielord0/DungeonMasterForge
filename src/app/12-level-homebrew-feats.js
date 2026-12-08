@@ -134,16 +134,23 @@ function featOpen() {
   const ed = edOf(LV.c); FP.grp = ed === "2024" ? (LV.to >= 19 ? "b" : "g") : "";
   featRender(); m.classList.add("open"); $("#featQ").focus();
 }
+/* the feats a character already has before this level-up: earlier picks, bonus feats and the background's feat */
+function featTakenNames(c, to) {
+  return new Set([...Object.entries(c.asiPicks || {}).filter(([k, v]) => +k < to && v && v.feat).map(([, v]) => v.feat), ...(c.bonusFeats || []).map(b => b.n),
+    ...(c.feats || []).filter(f => f.bgFeat).map(f => f.f.slice(6))].map(n => featList(edOf(c)).find(F => featNameKey(F[0]) === featNameKey(n))?.[0] || n));
+}
+/* the feats a picker offers: the 2024 "Ability Score Improvement" feat is the level-up's own Ability Score choice */
+const featPickerList = ed => featList(ed).filter(F => !(ed === "2024" && !F[5] && F[0] === "Ability Score Improvement"));
 function featRender() {
   const { c, to, cur } = LV, ed = edOf(c);
-  const taken = new Set([...Object.entries(c.asiPicks || {}).filter(([k, v]) => +k < to && v && v.feat).map(([, v]) => v.feat), ...(c.bonusFeats || []).map(b => b.n)]);
+  const taken = featTakenNames(c, to);
   const tabs = (ed === "2024" ? [["", "All"], ["g", "General"], ["o", "Origin"], ["d","Dragonmark"], ["b", "Epic boon"]] : [["", "All"]]).concat(featList(ed).some(F => F[5]) ? [["h", "Homebrew"]] : []);
   $("#featGrp").innerHTML = tabs.length > 1 ? tabs.map(([k, l]) => `<button type="button" class="btn sm ${FP.grp === k ? "primary" : ""}" data-featgrp="${k}" aria-pressed="${FP.grp === k}" style="flex:0 0 auto">${l}</button>`).join("") : "";
   const words = FP.q.toLowerCase().split(/\s+/).filter(Boolean);
   const rules = currentSourceRules();
-  const list = featList(ed).filter(F => sourceAllowed(rules, F[6], F[5]) && (!FP.grp || (FP.grp === "h" ? F[5] : F[4] === FP.grp)) && words.every(w => (F[0] + " " + F[3] + " " + featReqText(F)).toLowerCase().includes(w)));
+  const list = featPickerList(ed).filter(F => sourceAllowed(rules, F[6], F[5]) && (!FP.grp || (FP.grp === "h" ? F[5] : F[4] === FP.grp)) && words.every(w => (F[0] + " " + F[3] + " " + featReqText(F)).toLowerCase().includes(w)));
   $("#featList").innerHTML = list.length ? `<div class="pick-grid">${list.map(F => {
-    const why = taken.has(F[0]) && !FEAT_REPEAT.has(F[0]) ? "Already taken" : featBlock(F, c, cur, to), abs = featAbs(F), req = featReqText(F);
+    const why = taken.has(F[0]) && !featRepeatable(F[0], ed) ? "Already taken" : featBlock(F, c, cur, to), abs = featAbs(F), req = featReqText(F);
     return `<button type="button" class="pick ${LV.asi.feat === F[0] ? "on" : ""}" data-feat="${esc(F[0])}" ${why ? `disabled aria-disabled="true"` : ""}>
       <b>${esc(F[0])}</b>${F[5] ? ` <span class="tag gold">Homebrew</span>` : F[6] ? ` <span class="tag">${esc(dmBook(F[6]).short)}</span>` : F[4] && !FP.grp ? ` <span class="tag">${FEAT_GROUPS[F[4]]}</span>` : ""}
       ${req ? `<small class="req">Prerequisite: ${esc(req)}</small>` : ""}
@@ -717,8 +724,8 @@ function renderFeats() {
   $("#ftGrp").innerHTML = grps.map(([k, l]) => `<option value="${k}" ${FT.grp === k ? "selected" : ""}>${l}</option>`).join("");
   $("#ftGrpWrap").classList.toggle("hidden", grps.length < 2);
   const has = t ? pcFeatNames(t) : [], words = FT.q.toLowerCase().split(/\s+/).filter(Boolean);
-  const rows = featList(ed).filter(F => (!policy?.strict || sourceAllowed(policy, F[6], F[5])) && (!FT.grp || (FT.grp === "h" ? F[5] : F[4] === FT.grp)) && words.every(w => (F[0] + " " + F[3] + " " + featReqText(F)).toLowerCase().includes(w)))
-    .map(F => ({ F, why: !t ? "" : has.includes(F[0]) && !FEAT_REPEAT.has(F[0]) ? `${t.name} already has it` : edOf(t) !== ed ? `${t.name} uses the ${edOf(t)} rules` : featBlock(F, t, t.scores, totalLv(t)) }))
+  const rows = featPickerList(ed).filter(F => (!policy?.strict || sourceAllowed(policy, F[6], F[5])) && (!FT.grp || (FT.grp === "h" ? F[5] : F[4] === FT.grp)) && words.every(w => (F[0] + " " + F[3] + " " + featReqText(F)).toLowerCase().includes(w)))
+    .map(F => ({ F, why: !t ? "" : has.some(n => featNameKey(n) === featNameKey(F[0])) && !featRepeatable(F[0], edOf(t)) ? `${t.name} already has it` : edOf(t) !== ed ? `${t.name} uses the ${edOf(t)} rules` : featBlock(F, t, t.scores, totalLv(t)) }))
     .filter(r => !FT.ok || !r.why);
   $("#ftCount").textContent = `${rows.length} feat${rows.length === 1 ? "" : "s"}`;
   $("#ftList").innerHTML = rows.length ? rows.map(({ F, why }) => {
@@ -732,7 +739,7 @@ function renderFeats() {
 async function ftAdd(c, name) {
   const ed = FT.ed, F = featInfo(ed, name); if (!F) return;
   if (!sourceAllowed(currentSourceRules(), F[6], F[5])) { toast("This feat is outside the campaign sourcebooks."); return; }
-  if (pcFeatNames(c).includes(name) && !FEAT_REPEAT.has(name)) { toast(`${c.name} already has ${name}`); return; }
+  if (pcFeatNames(c).some(n => featNameKey(n) === featNameKey(name)) && !featRepeatable(name, edOf(c))) { toast(`${c.name} already has ${name}`); return; }
   if (edOf(c) !== ed && !(await confirmBox("Different rules edition", `${name} is from the ${ed} feat list, but ${c.name} uses the ${edOf(c)} rules. Add it anyway?`, "Add anyway"))) return;
   const block = featBlock(F, c, c.scores, totalLv(c)); /* character level, not the first class's (QA-4, 2026-11-24) */
   if (block && !(await confirmBox("Prerequisite not met", `${block}. ${c.name} doesn't meet it. Add ${name} anyway (for example as a DM's reward)?`, "Add anyway"))) return;

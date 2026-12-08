@@ -122,7 +122,7 @@ const server = http.createServer((req, res) => {
     check("QA3: a multiclass Druid and Ranger get Companions & Wild Shape", comp.kinds.includes("wild") && comp.kinds.includes("beast"), JSON.stringify(comp.kinds));
     check("QA3: Circle of the Moon's beast limit matches the Wild Shape picker (CR 1 at level 2)", comp.moonCR1 && comp.moonLimit === 1 && /CR 1 or lower/.test(comp.moonText), comp.moonText);
     // QA-4: the Feats tab judges general feats by the character's total level
-    await p.evaluate(() => { const c = pcEnsure(generateCharacter({ seed: "QAF", name: "Split", cls: "Fighter", level: 2, ed: "2024", multi: [{ cls: "Wizard", lv: 6 }] })); PCS.roster.push(c); pcPersist(); FT.target = c.id; FT.ed = "2024"; FT.q = "Ability Score Improvement"; FT.grp = ""; });
+    await p.evaluate(() => { const c = pcEnsure(generateCharacter({ seed: "QAF", name: "Split", cls: "Fighter", level: 2, ed: "2024", multi: [{ cls: "Wizard", lv: 6 }] })); PCS.roster.push(c); pcPersist(); FT.target = c.id; FT.ed = "2024"; FT.q = "War Caster"; FT.grp = ""; });
     await p.goto(URL + "#feats"); await p.waitForSelector("#ftList .ft-card");
     const feat = await p.evaluate(() => ({ list: document.querySelector("#ftList").innerText, picker: (document.querySelector("#ftTarget option:checked") || {}).textContent || "" }));
     check("QA3: a level 8 multiclass character can take a general feat on the Feats tab", !/Requires level 4/.test(feat.list) && /Lv 8/.test(feat.picker), feat.picker + " | " + feat.list.slice(0, 160).replace(/\s+/g, " "));

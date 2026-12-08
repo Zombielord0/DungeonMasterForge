@@ -14,7 +14,7 @@ const SUBCLASS_SPELL_GRANTS = {
   "2014": {
     "Cleric|Life Domain": {
       1: ["Bless", "Cure Wounds"], 3: ["Lesser Restoration", "Spiritual Weapon"],
-      5: ["Beacon of Hope", "Revivify"], 7: ["Death Ward", "Freedom of Movement"],
+      5: ["Beacon of Hope", "Revivify"], 7: ["Death Ward", "Guardian of Faith"],
       9: ["Mass Cure Wounds", "Raise Dead"],
     },
     "Cleric|Knowledge Domain": {

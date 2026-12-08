@@ -1241,7 +1241,9 @@ function pcResources(c) {
     if(!o.level||+f.l>o.level||f.bookSub&&!S.text&&!ACT[f.f])continue;
     if(isPsionicOwner(o)&&PSIONIC_FEATURES.has(f.f))continue;
     const key=subAblKey(f.f);if(subSeen.has(key)||R.some(r=>r.key===key))continue;subSeen.add(key);
-    const [n,mx,rc]=S.res,ctx={...c,level:o.level,cls:o.cls,subclass:o.name};
+    /* the subclass's own rules set: a 2024 character can keep a 2014 subclass (subEdition) */
+    const subRules=edOf(c)==="2024"&&f.subEdition!=="2014"?"2024":"2014";if(S.resRules&&S.resRules!==subRules){subSeen.delete(key);continue;}
+    const [n,mx,rc]=S.res,ctx={...c,level:o.level,cls:o.cls,subclass:o.name,subRules};
     add(key,n,mx(ctx),typeof rc==="function"?rc(ctx):rc);
   }
   if (c.spell) {

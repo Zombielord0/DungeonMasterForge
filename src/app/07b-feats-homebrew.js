@@ -109,7 +109,7 @@ const FEATS = {
     ["Boon of Recovery", "any", "lv19", "When you would fall to 0 HP, optionally drop to 1 instead and regain half your maximum HP (round down); once per long rest. As a Bonus Action, expend any number of dice from a pool of ten d10s to heal by the total rolled. All dice return on a long rest.", "b"],
     ["Boon of Skill", "any", "lv19", "Gain proficiency in every skill. Choose a skill in which you lack Expertise and gain Expertise in it.", "b"],
     ["Boon of Speed", "any", "lv19", "Increase your Speed by 30 feet. As a Bonus Action, take the Disengage action and end the Grappled condition on yourself.", "b"],
-    ["Boon of Spell Recall", "int wis cha", "lv19", "Requires the Spellcasting feature. Whenever casting with a level 1 through 4 spell slot, roll a d4. If it matches the level of the slot used, retain that slot.", "b"],
+    ["Boon of Spell Recall", "int wis cha", "cast", "Requires the Spellcasting feature. Whenever casting with a level 1 through 4 spell slot, roll a d4. If it matches the level of the slot used, retain that slot.", "b"],
     ["Boon of the Night Spirit", "any", "lv19", "In dim light or darkness, become Invisible as a Bonus Action; the condition ends immediately after taking an action, Bonus Action or Reaction. While in dim light or darkness, resist all damage types except psychic and radiant.", "b"],
     ["Boon of Truesight", "any", "lv19", "Truesight out to 60 ft.", "b"]
   ]
@@ -204,10 +204,15 @@ function revisedDragonmarkListEligible(c,s,ed){
  return ed==="2024"&&edOf(c)===ed&&!s.ref&&!s.referenceOnly&&!s.pend&&!s.rulesSummary&&!s.shadow&&Object.keys(REVISED_DRAGONMARKS).some(n=>revisedDragonmarkDefinition(c,n)?.list?.[s.l]?.includes(s.n));
 }
 const FEAT_GROUPS = { o: "Origin", g: "General", b: "Epic boon", f: "Fighting style", d:"Dragonmark" };
-const FEAT_REPEAT = new Set(["Elemental Adept", "Magic Initiate", "Skilled"]);
+const FEAT_REPEAT = new Set(["Elemental Adept", "Magic Initiate", "Skilled", "Ability Score Improvement"]);
+/* the feats a character may take more than once: only Elemental Adept under the 2014 rules; under the 2024 rules also
+   Magic Initiate, Skilled and Ability Score Improvement (their "Repeatable" lines) */
+const featRepeatable = (name, ed) => ed === "2014" ? name === "Elemental Adept" : FEAT_REPEAT.has(name);
+/* one feat under two spellings ("Fey Touched" and the book's "Fey-Touched") */
+const featNameKey = name => String(name).toLowerCase().replace(/-/g, " ");
 /* a feat row: [name, abilities, prerequisite, text, 2024 group, homebrew?, book code, source prerequisites, source category] */
 const featList = ed => { const L = [...(FEATS[ed] || FEATS["2014"]), ...hbOf("feat").filter(x => hbEdOk(x, ed)).map(x => [x.name, x.ab || "", x.req || "", (x.desc || "") + fxNote(x.fx), ed === "2024" ? (x.group || "g") : undefined, true])];
-  hbBook("feat").filter(x => hbEdOk(x, ed) && !L.some(F => F[0] === x.name)).forEach(x => L.push([x.name, x.ab || "", x.req || "", (ed==="2024"&&x.src==="efota"&&REVISED_DRAGONMARKS[x.name]?REVISED_DRAGONMARKS[x.name].text+" Expanded list: "+Object.entries(REVISED_DRAGONMARKS[x.name].list).map(([l,sp])=>"Level "+l+": "+sp.join(", ")).join("; ")+".":ed==="2024"&&x.src==="efota"&&ABERRANT_MARK_TEXT[x.name]?ABERRANT_MARK_TEXT[x.name]:ed==="2024"&&x.src==="efota"&&GREATER_MARK_TEXT[x.name]?GREATER_MARK_TEXT[x.name]:x.desc||"") + fxNote(x.fx), ed === "2024" ? (x.src==="efota"&&x.rulesCategory==="D"?"d":x.group || "g") : undefined, false, x.src, x.prerequisites, x.rulesCategory]));
+  hbBook("feat").filter(x => hbEdOk(x, ed) && !L.some(F => featNameKey(F[0]) === featNameKey(x.name))).forEach(x => L.push([x.name, x.ab || "", x.req || "", (ed==="2024"&&x.src==="efota"&&REVISED_DRAGONMARKS[x.name]?REVISED_DRAGONMARKS[x.name].text+" Expanded list: "+Object.entries(REVISED_DRAGONMARKS[x.name].list).map(([l,sp])=>"Level "+l+": "+sp.join(", ")).join("; ")+".":ed==="2024"&&x.src==="efota"&&ABERRANT_MARK_TEXT[x.name]?ABERRANT_MARK_TEXT[x.name]:ed==="2024"&&x.src==="efota"&&GREATER_MARK_TEXT[x.name]?GREATER_MARK_TEXT[x.name]:x.desc||"") + fxNote(x.fx), ed === "2024" ? (x.src==="efota"&&x.rulesCategory==="D"?"d":x.group || "g") : undefined, false, x.src, x.prerequisites, x.rulesCategory]));
   return L; };
 const featInfo = (ed, name) => featList(ed).find(f => f[0] === name) || null;
 const featAbs = F => !F || !F[1] ? [] : F[1] === "any" ? [...AB] : F[1].split(" ").filter(a => AB.includes(a)); /* homebrew text: abilities only */
@@ -285,12 +290,17 @@ function featBlock(F, c, scores, lv) {
   if (ok) return "";
   return req === "cast" ? "Requires spellcasting" : req === "lv19" ? "Requires level 19" : "Requires " + req.split("|").map(t => `${AB_NAME[t.slice(0, 3)]} ${t.slice(3)}`).join(" or ");
 }
+/* a required feat's name as the feat lists spell it ("mark of passage" → "Mark of Passage") */
+function featProperName(name) {
+  const key = featNameKey(name), F = [...featList("2024"), ...featList("2014")].find(F => featNameKey(F[0]) === key);
+  return F ? F[0] : String(name).replace(/\b([a-z])/g, (m, a, i) => i && /^(of|the|and|or|a|an)\b/.test(String(name).slice(i)) ? m : a.toUpperCase());
+}
 function featReqText(F) {
   if (F[7]?.length) return F[7].map(row => {
     const abilities = (row.ability || []).map(set => Object.entries(set).map(([ab, score]) => `${AB_NAME[ab]} ${score}+`).join(" and "));
     return [
       row.level && `Level ${row.level}`, row.spellcasting2020 && "Spellcasting or Pact Magic",
-      abilities.join(" or "), (row.feat || []).map(name => cap1(name.split("|")[0])).join(" or "),
+      abilities.join(" or "), (row.feat || []).map(name => featProperName(name.split("|")[0])).join(" or "),
       (row.campaign || []).join(" or "), (row.feature || []).join(" or "),
       (row.proficiency || []).map(p => p.armor ? `${p.armor} armor training` : (p.tool || []).join(", ") || (p.weaponGroup ? `${p.weaponGroup} weapon proficiency` : "")).filter(Boolean).join(" or "),
       (row.race || []).map(r => cap1(r.name || "")).join(" or "),
