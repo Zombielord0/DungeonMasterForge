@@ -100,6 +100,20 @@ const promoted = manifest.entries.filter(e => e.kind === "Spell" && /^c5:spell:/
     /Conditions named here \(2024 rules\)/.test(links.ws) && /<summary>Frightened<\/summary>/.test(links.ws) && /SRD 5\.2\.1 rules glossary/.test(links.ws) &&
     /<summary>Paralyzed<\/summary>/.test(links.hp) && /SRD 5\.1, Appendix PH-A/.test(links.hp) && !/Conditions named here/.test(links.fb));
 
+  /* the 2014 rules glossary beyond the conditions (C5, 2026-12-08): SRD 5.1's rules chapters, one entry per heading, with section and pages */
+  const gl = await p.evaluate(async () => {
+    const { rows } = await compendiumMatches({ query: "Opportunity Attacks", ed: "2014", type: "Other rules" });
+    const row = rows.find(r => r.name === "Opportunity Attacks" && r.group === "Rules glossary");
+    if (!row) return null;
+    row.open(document.body); const d = document.querySelector("dialog[open]"), html = d ? d.innerHTML : ""; document.querySelectorAll("dialog[open]").forEach(x => x.close());
+    const dash = (await compendiumMatches({ query: "Dash", ed: "2014", type: "Other rules" })).rows.some(r => r.name === "Dash [Action]");
+    const in2024 = (await compendiumMatches({ query: "Opportunity Attacks", ed: "2024", type: "Other rules" })).rows.map(r => r.name);
+    return { html, dash, in2024 };
+  });
+  check("the 2014 Compendium has SRD 5.1's rules as glossary entries with their section and pages, separate from the 2024 glossary",
+    !!gl && /SRD 5\.1 · 2014 rules · pp\. 94–96 · Full rules \(Combat: Making an Attack\)/.test(gl.html) && /use your reaction to make one melee attack against the provoking creature/.test(gl.html) &&
+    gl.dash && gl.in2024.includes("Opportunity Attacks") && !/provoking creature/.test(JSON.stringify(gl.in2024)), JSON.stringify(gl && { dash: gl.dash, in2024: gl.in2024, head: gl.html.slice(0, 200) }));
+
   /* rule links from class, subclass and feat text (C5, 2026-12-08) */
   const more = await p.evaluate(async () => {
     const html = d => d ? d.innerHTML : "";

@@ -1,5 +1,5 @@
 // The conditions' full rules for both rule sets (C5, issue #34, 2026-12-08).
-// 2014: SRD 5.1 Appendix PH-A (data/srd-5.1-conditions.json). 2024: the SRD 5.2.1 glossary's "[Condition]" entries.
+// 2014: SRD 5.1 Appendix PH-A (data/srd-5.1-conditions.json); the rest of the 2014 glossary is buildLegacyRules below. 2024: the SRD 5.2.1 glossary's "[Condition]" entries.
 // Both are CC BY 4.0; the credits page carries the attribution.
 export const CONDITION_KEYS = ["blinded", "charmed", "deafened", "exhaustion", "frightened", "grappled", "incapacitated", "invisible",
   "paralyzed", "petrified", "poisoned", "prone", "restrained", "stunned", "unconscious"];
@@ -15,7 +15,23 @@ export function buildLegacyConditions(data) {
     if (!CONDITION_KEYS.includes(key) || seen.has(key) || !/^srd51:condition:[a-z]+$/.test(e.id) || !Number.isInteger(e.page) || !Number.isInteger(e.pageEnd) ||
       e.pageEnd < e.page || typeof e.text !== "string" || e.text.trim().length < 40 || /reference only|placeholder|see the book/i.test(e.text)) throw Error("Incomplete or duplicate SRD 5.1 condition: " + e.name);
     seen.add(key);
-    return { kind: "Other rules", name: e.name, src: null, ed: "2014", page: e.page, pageEnd: e.pageEnd, details: [], srdGlossary: { id: e.id, text: e.text, source: "SRD 5.1" } };
+    return { kind: "Other rules", name: e.name, src: null, ed: "2014", page: e.page, pageEnd: e.pageEnd, details: [], srdGlossary: { id: e.id, text: e.text, source: "SRD 5.1", section: data.section } };
+  });
+}
+
+// The rest of the 2014 rules glossary (C5, 2026-12-08): one row per rules heading of SRD 5.1's Using Ability Scores, Adventuring,
+// Combat and Spellcasting chapters (data/srd-5.1-rules.json), with the page range of its section. Names can't repeat a condition's.
+export function buildLegacyRules(data, conditionRows = []) {
+  if (data?.version !== 1 || data.edition !== "2014" || data.source !== "SRD 5.1" || !data.attribution?.includes("Creative Commons Attribution 4.0") ||
+    !Array.isArray(data.entries) || data.entries.length < 50) throw Error("Invalid SRD 5.1 rules");
+  const names = new Set(conditionRows.map(r => r.name.toLowerCase())), ids = new Set();
+  return data.entries.map(e => {
+    if (typeof e.name !== "string" || !e.name.trim() || names.has(e.name.toLowerCase()) || !/^srd51:rule:[a-z0-9-]+$/.test(e.id) || ids.has(e.id) ||
+      typeof e.section !== "string" || !/^(Using Ability Scores|Adventuring|Combat|Spellcasting): /.test(e.section) ||
+      !Number.isInteger(e.page) || !Number.isInteger(e.pageEnd) || e.page < 77 || e.pageEnd > 105 || e.pageEnd < e.page ||
+      typeof e.text !== "string" || e.text.trim().length < 40 || /reference only|placeholder|see the book|srd:/i.test(e.text)) throw Error("Incomplete or duplicate SRD 5.1 rule: " + e.name);
+    names.add(e.name.toLowerCase()); ids.add(e.id);
+    return { kind: "Other rules", name: e.name, src: null, ed: "2014", page: e.page, pageEnd: e.pageEnd, details: [], srdGlossary: { id: e.id, text: e.text, source: "SRD 5.1", section: e.section } };
   });
 }
 

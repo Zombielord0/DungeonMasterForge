@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-08-c5-2014-rules-glossary", date:"2026-12-08", title:"A rules glossary for the 2014 rules", go:"compendium", items:[
+    "With the 2014 rules, the Compendium's Other rules now has 98 rules entries from the free SRD 5.1 next to the conditions: ability checks, advantage, resting, travel, vision and light, each combat action, opportunity attacks, grappling, cover, death saves, concentration, areas of effect and more.",
+    "Each entry has the full rules text, the section it comes from and its pages, and stays apart from the 2024 glossary, so the two rule sets don't mix."] },
   { id:"2026-12-08-c5-condition-rules", date:"2026-12-08", title:"Full condition rules, for each rule set", go:"compendium", items:[
     "Every condition now has its full rules in the right rule set: the 2014 rules from the free SRD 5.1, the 2024 rules from the free SRD 5.2.1 glossary. With the 2014 rules, the Compendium's Other rules now lists the 15 conditions as well.",
     "On your character sheet, each condition you have, and Exhaustion, has a Full rules section under its short note.",

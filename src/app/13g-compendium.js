@@ -25,10 +25,10 @@ function compendiumCatalog(meta, key) {
 function compendiumBookDetail(entry) {
   if (entry.srdGlossary) {
     const page=entry.page===entry.pageEnd?String(entry.page):entry.page+"–"+entry.pageEnd;
-    /* 2014 conditions come from SRD 5.1 (C5, 2026-12-08); everything else in the glossary is SRD 5.2.1 */
+    /* the 2014 glossary (conditions and the rules chapters) comes from SRD 5.1 (C5, 2026-12-08); the 2024 glossary is SRD 5.2.1 */
     const legacy = entry.srdGlossary.source === "SRD 5.1";
-    const [srd, rules, what, url] = legacy ? ["SRD 5.1", "2014 rules", "Full condition rules (Appendix PH-A)", "https://dnd.wizards.com/resources/systems-reference-document"] : ["SRD 5.2.1", "2024 rules", "Full glossary definition; cross-references retained", "https://www.dndbeyond.com/srd"];
-    return `<p class="hint">${srd} · ${rules} · ${page.includes("–") ? "pp." : "p."} ${esc(page)} · ${what}.</p>
+    const [srd, rules, what, url] = legacy ? ["SRD 5.1", "2014 rules", "Full rules (" + (entry.srdGlossary.section || "Appendix PH-A: Conditions") + ")", "https://dnd.wizards.com/resources/systems-reference-document"] : ["SRD 5.2.1", "2024 rules", "Full glossary definition; cross-references retained", "https://www.dndbeyond.com/srd"];
+    return `<p class="hint">${srd} · ${rules} · ${page.includes("–") ? "pp." : "p."} ${esc(page)} · ${esc(what)}.</p>
       <div class="srd-glossary-text" style="white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55">${esc(entry.srdGlossary.text)}</div>
       <p class="hint">From the <a href="${url}" target="_blank" rel="noopener noreferrer">System Reference Document ${legacy ? "5.1" : "5.2.1"}</a> by Wizards of the Coast LLC, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Source line and table reading order retained; this is a rules reference, not automatic enforcement.</p>`;
   }

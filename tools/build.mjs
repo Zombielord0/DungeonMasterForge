@@ -53,7 +53,7 @@ import {recoverOpenSubclasses} from "./ref-open-subclasses.mjs";
 import {verifyLegacyItemArchive,correctLegacyItemMetadata,verifyAndAnnotateLegacyItemLinks} from "./ref-srd-items.mjs";
 import {addSrdWandChargeContracts,addSrdWandFearChargeContracts,addSrdAccessoryChargeContracts,addSrdLuckBladeChargeContracts,addSrdStaffRodChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts,addSrdFiniteChargeContracts,addSrdCubicGateChargeContracts,addSrdCubeForceChargeContracts,addSrdScarabProtectionChargeContracts,addSrdRingOfShootingStarsChargeContracts,addSrdGemOfBrightnessChargeContracts} from "./ref-srd-item-charges.mjs";
 import {buildRevisedGlossary} from "./ref-srd-2024-glossary.mjs";
-import { buildLegacyConditions, conditionRules } from "./srd-conditions.mjs";
+import { buildLegacyConditions, buildLegacyRules, conditionRules } from "./srd-conditions.mjs";
 import {correctRevisedItemVariants} from "./ref-srd-2024-item-variants.mjs";
 import {correctRevisedItemTables} from "./ref-srd-2024-item-tables.mjs";
 import {correctRevisedItemFamilies} from "./ref-srd-2024-item-families.mjs";
@@ -75,6 +75,7 @@ const progressionScript = transformSync(read(progression), {
 }).code;
 /* the conditions' full rules for both rule sets, for the character sheet (C5, 2026-12-08); also in the Compendium below */
 const legacyConditions = buildLegacyConditions(JSON.parse(read("data/srd-5.1-conditions.json")));
+const legacyRules = buildLegacyRules(JSON.parse(read("data/srd-5.1-rules.json")), legacyConditions);
 const revisedGlossary = buildRevisedGlossary(JSON.parse(read("data/srd-2024-glossary.json")));
 const conditionScript = `const SRD_CONDITION_RULES = ${JSON.stringify(conditionRules(legacyConditions, revisedGlossary)).replaceAll("\u2028", "\\u2028").replaceAll("\u2029", "\\u2029")};`;
 let code = '"use strict";\n' + progressionScript + "\n" + conditionScript, where = [];
@@ -195,7 +196,7 @@ for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"],
     const srdItems = new Set(JSON.parse(read("data/items.json"))["2014"].mi.filter(m => !m.src).map(m => m.n));
     data = joinSrdItems(data, JSON.parse(read("data/reference-srd-items.json")), srdItems);
     data = verifyAndAnnotateLegacyItemLinks(data, correctedItems);
-    data = [...data, ...revisedGlossary, ...legacyConditions];
+    data = [...data, ...revisedGlossary, ...legacyConditions, ...legacyRules];
     for (const ed of ["2014", "2024"]) {
       emitCatalog(`book-references-${ed}`, `bookReferences${ed}`, data.filter(row => (row.ed || "2014") === ed), name);
     }

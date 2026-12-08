@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { CONDITION_KEYS, buildLegacyConditions, conditionRules } from "../tools/srd-conditions.mjs";
+import { CONDITION_KEYS, buildLegacyConditions, buildLegacyRules, conditionRules } from "../tools/srd-conditions.mjs";
 import { buildRevisedGlossary } from "../tools/ref-srd-2024-glossary.mjs";
 const read = f => JSON.parse(fs.readFileSync(new URL("../data/" + f, import.meta.url), "utf8"));
 const legacyData = read("srd-5.1-conditions.json");
@@ -30,4 +30,24 @@ test("a missing, duplicate or placeholder condition stops the build", () => {
   assert.throws(() => buildLegacyConditions({ ...legacyData, entries: [legacyData.entries[0], ...legacyData.entries.slice(0, 14)] }));
   assert.throws(() => buildLegacyConditions({ ...legacyData, entries: legacyData.entries.map((e, i) => i ? e : { ...e, text: "Reference only: see the book for complete rules." }) }));
   assert.throws(() => conditionRules(buildLegacyConditions(legacyData), []));
+});
+
+// The rest of the 2014 glossary: one row per rules heading of SRD 5.1's Using Ability Scores, Adventuring, Combat and Spellcasting chapters.
+const rulesData = read("srd-5.1-rules.json");
+test("the SRD 5.1 rules chapters become 2014 glossary rows with their section and pages", () => {
+  const rows = buildLegacyRules(rulesData, buildLegacyConditions(legacyData));
+  assert.equal(rows.length, 98);
+  const oa = rows.find(r => r.name === "Opportunity Attacks");
+  assert.equal(oa.ed, "2014"); assert.equal(oa.srdGlossary.section, "Combat: Making an Attack"); assert.deepEqual([oa.page, oa.pageEnd], [94, 96]);
+  assert.match(oa.srdGlossary.text, /use your reaction to make one melee attack against the provoking creature/);
+  for (const n of ["Dash [Action]", "Concentration", "Death Saving Throws", "Cone [Area of Effect]", "Short Rest", "Advantage and Disadvantage"]) assert.ok(rows.some(r => r.name === n), n);
+  assert.ok(rows.every(r => !/[*#]|srd:/.test(r.srdGlossary.text)), "plain text, no Markdown marks");
+});
+
+test("a duplicate, placeholder or condition-named rules row stops the build", () => {
+  const conds = buildLegacyConditions(legacyData), e = rulesData.entries;
+  assert.throws(() => buildLegacyRules({ ...rulesData, entries: [e[0], ...e] }, conds));
+  assert.throws(() => buildLegacyRules({ ...rulesData, entries: e.map((x, i) => i ? x : { ...x, text: "Reference only: see the book for complete rules." }) }, conds));
+  assert.throws(() => buildLegacyRules({ ...rulesData, entries: e.map((x, i) => i ? x : { ...x, name: "Prone [Condition]" }) }, conds));
+  assert.throws(() => buildLegacyRules({ ...rulesData, entries: e.map((x, i) => i ? x : { ...x, page: 200, pageEnd: 201 }) }, conds));
 });
