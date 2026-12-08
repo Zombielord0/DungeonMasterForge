@@ -80,6 +80,19 @@ const { chromium } = require("playwright");
     });
     assert.ok(refs.count === 1008 && refs.badN === 0 && refs.playable === 0, "C6 fix refLocators: " + JSON.stringify(refs));
     /* owner, 2026-12-08: each one with a challenge rating shows a free stand-in's stat block (SRD now, extra books once loaded) */
+    /* review: when the extra monsters can't load, the box says so instead of "Loading…" forever */
+    const failed = await page.evaluate(async () => {
+      const box = document.createElement("div"); document.body.append(box);
+      const realLoad = window.dmLoadExtraMonsters, wasReady = extraMonstersReady;
+      extraMonstersReady = false; window.dmLoadExtraMonsters = () => Promise.resolve(false);
+      try {
+        box.innerHTML = compendiumStandInHTML({ kind: "Monster", standIn: { n: "No Such Creature", src: "tob" } });
+        const before = box.textContent;
+        await new Promise(r => setTimeout(r, 0));
+        return { before: /Loading the stand-in/.test(before), after: box.querySelector("[data-standin-body]").textContent.trim() };
+      } finally { window.dmLoadExtraMonsters = realLoad; extraMonstersReady = wasReady; box.remove(); }
+    });
+    assert.ok(failed.before && /couldn't load/.test(failed.after), "standInFail: " + JSON.stringify(failed));
     const stand = await page.evaluate(async () => {
       const rows = ((await compendiumCatalog("forge-book-references-2014", "bookReferences2014")) || []).filter(e => e.kind === "Monster");
       const box = document.createElement("div"); document.body.append(box);

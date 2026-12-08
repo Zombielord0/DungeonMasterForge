@@ -68,18 +68,19 @@ function compendiumStandInFind(s) {
   bsLoad();
   return BS.data["2014"].find(m => m.n === s.n && (s.src ? m.src === s.src : !m.src)) || null;
 }
-function compendiumStandInBody(s) {
+function compendiumStandInBody(s, failed = false) {
   const m = compendiumStandInFind(s);
-  return m ? bsSbHTML(m, "2014") : `<p class="hint">${s.src && !extraMonstersReady ? "Loading the stand-in…" : "This stand-in isn't available right now."}</p>`;
+  return m ? bsSbHTML(m, "2014") : `<p class="hint">${failed ? "The stand-in couldn't load. Check your connection and open this entry again."
+    : s.src && !extraMonstersReady ? "Loading the stand-in…" : "This stand-in isn't available right now."}</p>`;
 }
 function compendiumStandInHTML(entry) {
   const s = entry.kind === "Monster" && entry.standIn;
   if (!s || typeof s.n !== "string") return "";
   const book = s.src ? dmBook(s.src).short : "SRD 5.1";
-  if (s.src && !extraMonstersReady) dmLoadExtraMonsters().then(() => {
+  if (s.src && !extraMonstersReady) dmLoadExtraMonsters().then(ok => { /* resolves false when the file can't load */
     for (const box of document.querySelectorAll("[data-standin]")) {
       let want; try { want = JSON.parse(box.dataset.standin); } catch { continue; }
-      const body = box.querySelector("[data-standin-body]"); if (want.src && body) body.innerHTML = compendiumStandInBody(want);
+      const body = box.querySelector("[data-standin-body]"); if (want.src && body) body.innerHTML = compendiumStandInBody(want, ok === false);
     }
   });
   return `<section class="card ref-standin" data-standin="${esc(JSON.stringify({ n: s.n, src: s.src || null }))}">
