@@ -60,7 +60,32 @@ function compendiumBookDetail(entry) {
   /* entry.full: the book's own rules text for every trait (species, 2026-12-07) */
   const hint = entry.full ? "Reference only: the book's full rules for this entry. It isn't a choice in the character builder."
     : entry.sum ? "A short summary. See the sourcebook for the full rules." : "Reference only. See the sourcebook for the full rules.";
-  return `${bookLine(entry)}<p class="hint">${hint}</p>${summary}${details}${dynamicMonsterReferenceHTML(entry)}`;
+  return `${bookLine(entry)}<p class="hint">${hint}</p>${summary}${details}${dynamicMonsterReferenceHTML(entry)}${compendiumStandInHTML(entry)}`;
+}
+/* A legacy monster reference's free stand-in (entry.standIn, tools/ref-standins.mjs; owner, 2026-12-08): the closest
+   SRD or open-licensed stat block, for running a fight. Extra-book stand-ins wait for the extra monsters to load. */
+function compendiumStandInFind(s) {
+  bsLoad();
+  return BS.data["2014"].find(m => m.n === s.n && (s.src ? m.src === s.src : !m.src)) || null;
+}
+function compendiumStandInBody(s) {
+  const m = compendiumStandInFind(s);
+  return m ? bsSbHTML(m, "2014") : `<p class="hint">${s.src && !extraMonstersReady ? "Loading the stand-in…" : "This stand-in isn't available right now."}</p>`;
+}
+function compendiumStandInHTML(entry) {
+  const s = entry.kind === "Monster" && entry.standIn;
+  if (!s || typeof s.n !== "string") return "";
+  const book = s.src ? dmBook(s.src).short : "SRD 5.1";
+  if (s.src && !extraMonstersReady) dmLoadExtraMonsters().then(() => {
+    for (const box of document.querySelectorAll("[data-standin]")) {
+      let want; try { want = JSON.parse(box.dataset.standin); } catch { continue; }
+      const body = box.querySelector("[data-standin-body]"); if (want.src && body) body.innerHTML = compendiumStandInBody(want);
+    }
+  });
+  return `<section class="card ref-standin" data-standin="${esc(JSON.stringify({ n: s.n, src: s.src || null }))}">
+    <h3>Free stand-in: ${esc(s.n)} <small>(${esc(book)})</small></h3>
+    <p class="hint">Not the book's monster. The closest free stat block by creature type, challenge rating and size, to use in a fight. Find it under this name in the Monster Manual.</p>
+    <div data-standin-body>${compendiumStandInBody(s)}</div></section>`;
 }
 const compendiumText = value => value.normalize("NFKD").toLowerCase()
   .replace(/[\p{M}'’]/gu, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();

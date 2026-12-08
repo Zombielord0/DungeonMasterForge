@@ -26,6 +26,8 @@ import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import { buildSync, transformSync } from "esbuild";
 import { joinSummaries, joinSrdItems } from "./ref-summaries.mjs";
+import { joinStandIns, standInPool } from "./ref-standins.mjs";
+import { joinMonsterNotes } from "./ref-monster-notes.mjs";
 import { appendExactSpellReferences, appendReferenceSpells, validateRecoveryManifest, applyRecoveredContent, validateRecoveredBackgroundDependencies, applyRecoveredCoreItems, applyRecoveredCoreSpells, applyRecoveredCoreMonsters, validateRecoveredCatalogDependencies } from "./recovered-content.mjs";
 import { validateSrdSpellLinks, fillSrdSpellReferences, joinSrdSpellReferences, correctLegacySpellMetadata } from "./ref-srd-spells.mjs";
 import { recoveryCoverage } from "./recovery-coverage.mjs";
@@ -199,7 +201,10 @@ for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"],
     /* Short summaries in our own words for references with nothing else to show (owner, 2026-11-26).
        Keyed by kind, then "Name|book" or plain "Name". A key that matches no reference stops the build, so typos can't hide. */
     data = joinSummaries(data, JSON.parse(read("data/reference-summaries.json")));
+    data = joinMonsterNotes(data, JSON.parse(read("data/reference-monster-notes.json")));
     data = joinSrdSpellReferences(data, srdSpellLinks);
+    /* the closest free stat block for each legacy monster reference (owner, 2026-12-08): the book's own can't be published */
+    data = joinStandIns(data, standInPool(emittedCatalogs.monsters["2014"], emittedCatalogs["extra-monsters"]));
     /* book items the free rules also have point at their free-rules name, so the Compendium shows the full text */
     const srdItems = new Set(JSON.parse(read("data/items.json"))["2014"].mi.filter(m => !m.src).map(m => m.n));
     data = joinSrdItems(data, JSON.parse(read("data/reference-srd-items.json")), srdItems);

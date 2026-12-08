@@ -79,6 +79,21 @@ const { chromium } = require("playwright");
       return { count: mons.length, bad: bad.slice(0, 5), badN: bad.length, books: [...new Set(mons.map(e => e.src))].length, playable: mons.filter(e => srd.has(e.name) && e.statBlock).length };
     });
     assert.ok(refs.count === 1008 && refs.badN === 0 && refs.playable === 0, "C6 fix refLocators: " + JSON.stringify(refs));
+    /* owner, 2026-12-08: each one with a challenge rating shows a free stand-in's stat block (SRD now, extra books once loaded) */
+    const stand = await page.evaluate(async () => {
+      const rows = ((await compendiumCatalog("forge-book-references-2014", "bookReferences2014")) || []).filter(e => e.kind === "Monster");
+      const box = document.createElement("div"); document.body.append(box);
+      const srd = rows.find(e => e.name === "Duergar Soulblade"), extra = rows.find(e => e.standIn?.src);
+      box.innerHTML = compendiumBookDetail(srd);
+      const srdOk = /Free stand-in: Duergar/.test(box.textContent) && !!box.querySelector(".ref-standin .sb-l") && /Not the book's monster/.test(box.textContent);
+      box.innerHTML = compendiumBookDetail(extra);
+      await dmLoadExtraMonsters(); await new Promise(r => setTimeout(r, 0));
+      const extraOk = box.textContent.includes("Free stand-in: " + extra.standIn.n) && !!box.querySelector("[data-standin-body] .sb-l");
+      const missing = rows.filter(e => e.standIn && !compendiumStandInFind(e.standIn)).map(e => e.name);
+      box.remove();
+      return { srdOk, extraOk, n: rows.filter(e => e.standIn).length, missing: missing.slice(0, 5) };
+    });
+    assert.ok(stand.srdOk && stand.extraOk && stand.n >= 960 && !stand.missing.length, "standIns: " + JSON.stringify(stand));
     const r = await page.evaluate(() => {
       const out = {}, why = {};
       const camp = ed => ({ id: "c6-" + ed, name: "C6", sourceRules: { edition: ed, books: [], homebrew: false }, party: [1, 2, 3, 4], currentLevel: 1, encounters: [] });
