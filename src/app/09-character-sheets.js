@@ -284,18 +284,26 @@ function wizardBookAdd(c,selection){
   c.wizardBook.spells.push(wizardBookEntry(spell));
   return true;
 }
-// Only the revised Standard Wizard's ordinary outside-source copying is priced here.
+const LEGACY_WIZARD_SAVANT_SCHOOLS = new Set(["Abjuration","Conjuration","Divination","Enchantment","Evocation","Illusion","Necromancy","Transmutation"]);
+// Standard, outside-source copying. Special traditions and self-transcription stay manual.
 function wizardBookCopyQuote(c,key){
-  if(!wizardBookActive(c)||edOf(c)!=="2024"||!clsLv(c,"Wizard")||CharacterProgression.isGestalt(c)||c.death?.dead)return null;
+  if(!wizardBookActive(c)||!clsLv(c,"Wizard")||CharacterProgression.isGestalt(c)||c.death?.dead)return null;
+  const ed=edOf(c),legacy=ed==="2014",level=clsLv(c,"Wizard");
   const sub=c.cls==="Wizard"?c.subclass:c.multi?.find(row=>row.cls==="Wizard")?.subclass;
+  let school="";
   if(sub&&sub!=="none"){
-    if(!["Abjurer","Diviner","Evoker","Illusionist"].includes(sub))return null;
-    const entry=subclassEntry("2024","Wizard",sub,false,characterSubclassPrinting(c,"Wizard"));
+    const printing=characterSubclassPrinting(c,"Wizard"),entry=subclassEntry(ed,"Wizard",sub,false,printing);
+    if(printing&&entry?.id!==printing)return null;
     if(entry&&(!entry.book||entry.compatibility))return null;
+    if(legacy){
+      school=sub.startsWith("School of ")?sub.slice(10):"";
+      if(!LEGACY_WIZARD_SAVANT_SCHOOLS.has(school)||entry&&entry.src!=="phb-2014")return null;
+    }else if(!["Abjurer","Diviner","Evoker","Illusionist"].includes(sub))return null;
   }
-  const spell=spellByCatalogKey("2024",key);
+  const spell=spellByCatalogKey(ed,key);
   if(!wizardBookEligible(c,spell)||spell.hb||!(spell.c||[]).includes("Wizard")||wizardBookContains(c,spell))return null;
-  return {spell,gp:50*spell.l,hours:2*spell.l};
+  const savant=legacy&&level>=2&&school===spell.s;
+  return {spell,gp:(savant?25:50)*spell.l,hours:(savant?1:2)*spell.l,savant};
 }
 function wizardBookCopy(c,key){
   const quote=wizardBookCopyQuote(c,key);
@@ -373,7 +381,7 @@ function wizardBookHTML(c){
     const cast=s?'<button type="button" class="prep-b" data-wizard-book-cast="'+esc(spellCatalogKey(s))+'">'+esc(name)+'</button>':esc(name);
     return '<span class="prep-chip">'+cast+'<button type="button" class="prep-x" data-wizard-book-remove="'+esc(wizardBookToken(entry))+'" aria-label="Remove '+esc(name)+' from spellbook">✕</button></span>';
   });
-  return '<div class="choice"><b>Wizard spellbook</b><p class="hint">'+spells.length+' recorded · '+minimum+' spells from normal Wizard level advancement before additional copied spells. Record advancement or a spell already paid for without deducting coins. Legacy and special copying rules are handled manually.</p><div data-wizard-book-controls><label class="field">Spell to add<select data-wizard-book-add aria-label="Add spell to spellbook"><option value="">Choose…</option>'+opts.map(s=>'<option value="'+esc(spellCatalogKey(s))+'">'+esc(label(s))+'</option>').join("")+'</select></label><p class="hint" data-wizard-book-quote aria-live="polite"></p><button type="button" class="btn sm" data-wizard-book-record disabled>Record without charging</button> <button type="button" class="btn sm" data-wizard-book-copy hidden disabled>Pay and record copy</button></div><div class="prep-row">'+rows.join("")+'</div>'+wizardMemorizeHTML(c,label)+'</div>';
+  return '<div class="choice"><b>Wizard spellbook</b><p class="hint">'+spells.length+' recorded · '+minimum+' spells from normal Wizard level advancement before additional copied spells. Record advancement or a spell already paid for without deducting coins. Special traditions, backup books, and lost books are handled manually.</p><div data-wizard-book-controls><label class="field">Spell to add<select data-wizard-book-add aria-label="Add spell to spellbook"><option value="">Choose…</option>'+opts.map(s=>'<option value="'+esc(spellCatalogKey(s))+'">'+esc(label(s))+'</option>').join("")+'</select></label><p class="hint" data-wizard-book-quote aria-live="polite"></p><button type="button" class="btn sm" data-wizard-book-record disabled>Record without charging</button> <button type="button" class="btn sm" data-wizard-book-copy hidden disabled>Pay and record copy</button></div><div class="prep-row">'+rows.join("")+'</div>'+wizardMemorizeHTML(c,label)+'</div>';
 }
 function togglePrep(c, s, ed) {
   pcEnsure(c);

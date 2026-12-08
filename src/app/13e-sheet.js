@@ -344,7 +344,7 @@ spFiltersSync();
       if(bookSave.hasAttribute("data-wizard-book-copy")){
         const q=wizardBookCopyQuote(c,key);
         if(!q)return;
-        if(!await confirmBox("Record finished spell copy?",q.spell.n+" requires "+q.hours+" hours of copying. Confirm only once the copying is done. This deducts "+q.gp+" GP from this character.","Pay "+q.gp+" GP"))return;
+        if(!await confirmBox("Record finished spell copy?",q.spell.n+" requires "+q.hours+(q.hours===1?" hour":" hours")+" of copying. Confirm only once the copying is done. This deducts "+q.gp+" GP from this character.","Pay "+q.gp+" GP"))return;
         const current=wizardBookCopyQuote(c,key);
         if(rosterCur()!==c||!pick.isConnected||pick.value!==key||!current||current.spell!==q.spell||current.gp!==q.gp||current.hours!==q.hours){toast("The sheet changed. Review the copy before continuing.");return;}
         const message=wizardBookCopy(c,key);if(message){toast(message);return;}
@@ -546,7 +546,7 @@ spFiltersSync();
       const panel=t.closest("[data-wizard-book-controls]"),q=t.value?wizardBookCopyQuote(c,t.value):null;
       $("[data-wizard-book-record]",panel).disabled=!t.value;
       const copy=$("[data-wizard-book-copy]",panel);copy.hidden=!q;copy.disabled=!q;
-      $("[data-wizard-book-quote]",panel).textContent=q?q.gp+" GP and "+q.hours+" hours for copying an outside spell.":t.value?"Record this spell after handling any copying requirements at the table.":"";
+      $("[data-wizard-book-quote]",panel).textContent=q?q.gp+" GP and "+q.hours+(q.hours===1?" hour":" hours")+" for copying an outside spell."+(q.savant?" Includes your school’s Savant discount.":""):t.value?"Record this spell after handling any copying requirements at the table.":"";
     }
     else if (t.dataset.left) resSet(c, t.dataset.left, parseInt(t.value) || 0);
     else if (t.dataset.fstyle !== undefined) { c.fightStyles = c.fightStyles || []; c.fightStyles[+t.dataset.fstyle] = t.value; pcRecompute(c); pcPersist(); renderRosterMain(); }

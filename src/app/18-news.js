@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-08-c1-wizard-copying", date:"2026-12-08", title:"Copy Wizard spells into your spellbook", go:"roster", items:[
+    "Standard Wizards can see the time and gold required to copy an eligible spell and pay when the copying is finished.",
+    "For 2014 school Wizards, the matching school’s Savant discount applies at Wizard level 2. Advancement and spells already paid for can still be recorded without a charge."] },
   { id:"2026-12-08-book-monster-standins", date:"2026-12-08", title:"Book monsters: short descriptions and free stand-ins", go:"compendium", items:[
     "All 1,008 monsters from the older Wizards of the Coast books in the Compendium (Monsters of the Multiverse, Volo's, Fizban's, Eberron and others) now have a short description written for the Forge. Their book stat blocks still can't be shown here, so look up the full rules in your copy of the book.",
     "Most of them (963) also show a free stand-in: the closest free monster by type, challenge rating and size, with its full stat block, so you can run the fight without the book. For example, a Duergar Soulblade uses the free Duergar. It's not the book's monster, and the window says so."] },
