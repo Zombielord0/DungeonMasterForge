@@ -15,7 +15,7 @@ module.exports = async (p, { URL, check, FIX }) => {
     /* Melf's Minute Meteors has full rules since C5 (2026-12-07); a third-level spell that still has only a summary takes its place for the review check.
        C5 keeps promoting spells, so pick whichever one is left (and keep the check from passing empty-handed) */
     spLoad();
-    const left = SP.data["2014"].filter(s => s.l === 3 && s.ref && !s.referenceOnly && spellRulesIncomplete(s)).map(s => s.n).filter(n => SP.data["2014"].filter(s => s.n === n).length === 1)[0];
+    const left = SP.data["2014"].filter(s => s.ref && !s.referenceOnly && spellRulesIncomplete(s)).map(s => s.n).filter(n => SP.data["2014"].filter(s => s.n === n).length === 1)[0];
     const summaryOnly = meteorField && left && (() => { const S = pdfImport({ ...F, fields: { ...F.fields, [meteorField]: left } }, "2014"), b = importBuild(S);
       return { name: left, prep: b.c.prepared.map(s => s.n), dropped: b.report.dropped, notes: b.c.notes, hb: S.homebrew.filter(x => x.kind === "spell" && x.name === left).length }; })();
     return { report, thirdLevel, summaryOnly, homebrew: D.homebrew, c: { name: c.name, cls: c.cls, level: c.level, race: c.race, sub: c.sub, bg: c.bg, align: c.align, scores: c.scores, saves: c.saves, skills: c.skills.filter(s => s.p).map(s => s.s), prepared: c.prepared, hp: c.hp, hpCur: c.hpCur, ac: c.ac, coins: c.coins, inv: c.inv.map(i => [i.n, i.qty]), langs: c.langs, toolsChosen: c.toolsChosen, look: c.look, notes: c.notes, trait: c.trait } };
@@ -39,7 +39,7 @@ module.exports = async (p, { URL, check, FIX }) => {
   const so = r.summaryOnly || {};
   check("PDF: an incomplete book spell is flagged for review without preparing it or creating homebrew",
     !!so.name && !so.hb && so.prep && !so.prep.includes(so.name) && so.dropped.some(line => line.includes(so.name) && /complete rules required.*saved in notes/i.test(line)) &&
-    so.notes.includes("Spell to review: " + so.name) && /\(2014 rules, level 3\)/.test(so.notes),
+    so.notes.includes("Spell to review: " + so.name) && /\(2014 rules, level \d\)/.test(so.notes),
     JSON.stringify(so));
   check("PDF: a custom spell in the same third-level column retains level 3", r.thirdLevel?.l === 3, JSON.stringify(r.thirdLevel));
   check("PDF: the first line under level 2 is a level 2 spell", c.prepared.find(s => s.n === "Mirror Image").l === 2);

@@ -13,11 +13,11 @@ const server = http.createServer((req, res) => {
 });
 const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "data", "recovered-content.json"), "utf8"));
 /* each book's name as the Forge shows it */
-const BOOK = { "phb-2014": "Player.s Handbook \\(2014\\)", xge: "Xanathar(?:.|&#39;)s Guide to Everything", tce: "Tasha(?:.|&#39;)s Cauldron of Everything" };
+const BOOK = { "phb-2014": "Player.s Handbook \\(2014\\)", xge: "Xanathar(?:.|&#39;)s Guide to Everything", tce: "Tasha(?:.|&#39;)s Cauldron of Everything", ftd: "Fizban(?:.|&#39;)s Treasury of Dragons", scc: "Strixhaven: A Curriculum of Chaos", scag: "Sword Coast Adventurer(?:.|&#39;)s Guide" };
 const promoted = manifest.entries.filter(e => e.kind === "Spell" && /^c5:spell:/.test(e.stableId)).map(e => ({ n: e.name, src: e.src, ed: e.ed, page: e.payload.page, l: e.payload.l, c: e.payload.c, re: BOOK[e.src] }));
 
 (async () => {
-  check("C5 promotes the twelve 2014 Player's Handbook spells, the 93 Xanathar's Guide spells and 20 Tasha's Cauldron spells", promoted.filter(x => x.src === "phb-2014").length === 12 && promoted.filter(x => x.src === "xge").length === 93 && promoted.filter(x => x.src === "tce").length === 20, String(promoted.length));
+  check("C5 promotes the twelve 2014 Player's Handbook spells, the 93 Xanathar's Guide spells 20 Tasha's Cauldron spells, and the Fizban's (7), Strixhaven (5) and Sword Coast (4) spells", promoted.filter(x => x.src === "phb-2014").length === 12 && promoted.filter(x => x.src === "xge").length === 93 && promoted.filter(x => x.src === "tce").length === 20 && promoted.filter(x => x.src === "ftd").length === 7 && promoted.filter(x => x.src === "scc").length === 5 && promoted.filter(x => x.src === "scag").length === 4, String(promoted.length));
   check("every promoted book has its name pattern here", promoted.every(x => BOOK[x.src]));
   await new Promise(r => server.listen(0, "127.0.0.1", r));
   const URL = `http://127.0.0.1:${server.address().port}/`;

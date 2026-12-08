@@ -792,6 +792,102 @@ const C5_SPELL_OVERVIEWS = {
     detail: "The spirit takes the form the caster chose: a drifting ghost, a putrid body that sickens those nearby, or a skeleton that hurls bolts of grave energy.",
     source: "https://www.dndbeyond.com/sources/dnd/tcoe", sourceLabel: "Tasha's Cauldron of Everything, p. 114"
   },
+  "2014|ftd|Ashardalon's Stride": {
+    intro: "Ashardalon's Stride sends the caster racing across the battlefield on jets of dragon fire, scorching whatever they pass.",
+    detailTitle: "Appearance",
+    detail: "Billowing flames burst from the caster's feet and leave a trail of heat behind them.",
+    source: "https://www.dndbeyond.com/sources/dnd/ftod", sourceLabel: "Fizban’s Treasury of Dragons, p. 19"
+  },
+  "2014|ftd|Draconic Transformation": {
+    intro: "Draconic Transformation gives the caster a dragon's senses, wings and breath for a short time.",
+    detailTitle: "Appearance",
+    detail: "The caster roars and takes on draconic features, with insubstantial wings and a cone of shimmering energy for breath.",
+    source: "https://www.dndbeyond.com/sources/dnd/ftod", sourceLabel: "Fizban’s Treasury of Dragons, p. 19"
+  },
+  "2014|ftd|Fizban's Platinum Shield": {
+    intro: "Fizban's Platinum Shield wraps one creature in a glowing silver field that protects it from dragon-like breath and blasts.",
+    detailTitle: "Appearance",
+    detail: "A soft silvery light surrounds the protected creature and can be passed from one ally to another.",
+    source: "https://www.dndbeyond.com/sources/dnd/ftod", sourceLabel: "Fizban’s Treasury of Dragons, p. 20"
+  },
+  "2014|ftd|Nathair's Mischief": {
+    intro: "Nathair's Mischief fills an area with playful fey and dragon magic that changes every round, from charming smells to fits of giggles.",
+    detailTitle: "Appearance",
+    detail: "Depending on the round, the area smells of apple pie, sprouts water-spraying flowers, sets creatures giggling, or fills with floating drops of molasses.",
+    source: "https://www.dndbeyond.com/sources/dnd/ftod", sourceLabel: "Fizban’s Treasury of Dragons, p. 20"
+  },
+  "2014|ftd|Raulothim's Psychic Lance": {
+    intro: "Raulothim's Psychic Lance stabs a creature's mind with a beam of psychic force, and can find a target by name even if it is out of sight.",
+    detailTitle: "Appearance",
+    detail: "A gleaming lance of mental energy flashes out from the caster's forehead.",
+    source: "https://www.dndbeyond.com/sources/dnd/ftod", sourceLabel: "Fizban’s Treasury of Dragons, p. 21"
+  },
+  "2014|ftd|Rime's Binding Ice": {
+    intro: "Rime's Binding Ice blasts a cone of freezing cold that can lock creatures in place with ice.",
+    detailTitle: "Appearance",
+    detail: "A spray of frost leaves crusts of ice around the feet of those it catches.",
+    source: "https://www.dndbeyond.com/sources/dnd/ftod", sourceLabel: "Fizban’s Treasury of Dragons, p. 21"
+  },
+  "2014|ftd|Summon Draconic Spirit": {
+    intro: "Summon Draconic Spirit calls up a dragon-shaped spirit that fights for the caster and shares one of its protections with them.",
+    detailTitle: "Appearance",
+    detail: "A large dragon of the chromatic, gem or metallic family appears, able to fly, swim and breathe destructive energy.",
+    source: "https://www.dndbeyond.com/sources/dnd/ftod", sourceLabel: "Fizban’s Treasury of Dragons, p. 21"
+  },
+  "2014|scc|Borrowed Knowledge": {
+    intro: "Borrowed Knowledge lets the caster draw on the spirits of the past to gain a skill they lack for an hour.",
+    detailTitle: "In play",
+    detail: "The caster becomes trained in one skill they didn't know before, until the spell ends.",
+    source: "https://www.dndbeyond.com/sources/dnd/sacoc", sourceLabel: "Strixhaven: A Curriculum of Chaos, p. 37"
+  },
+  "2014|scc|Kinetic Jaunt": {
+    intro: "Kinetic Jaunt lets the caster dance through a fight, slipping past and between enemies without being caught.",
+    detailTitle: "Appearance",
+    detail: "The caster moves with quick, dancing steps, weaving straight through the spaces of other creatures.",
+    source: "https://www.dndbeyond.com/sources/dnd/sacoc", sourceLabel: "Strixhaven: A Curriculum of Chaos, p. 37"
+  },
+  "2014|scc|Silvery Barbs": {
+    intro: "Silvery Barbs turns another creature's success into a stumble and hands the momentum to someone else.",
+    detailTitle: "In play",
+    detail: "It forces a foe to redo a roll it just made, and gives an ally or the caster an edge on their next one.",
+    source: "https://www.dndbeyond.com/sources/dnd/sacoc", sourceLabel: "Strixhaven: A Curriculum of Chaos, p. 38"
+  },
+  "2014|scc|Vortex Warp": {
+    intro: "Vortex Warp twists space to fling a creature, friend or foe, to another spot the caster can see.",
+    detailTitle: "Appearance",
+    detail: "Space warps around the target, and it vanishes and reappears somewhere else nearby.",
+    source: "https://www.dndbeyond.com/sources/dnd/sacoc", sourceLabel: "Strixhaven: A Curriculum of Chaos, p. 38"
+  },
+  "2014|scc|Wither and Bloom": {
+    intro: "Wither and Bloom drains life from enemies in an area while letting one creature there recover.",
+    detailTitle: "Appearance",
+    detail: "Plants in the area shrivel and die as the magic passes through.",
+    source: "https://www.dndbeyond.com/sources/dnd/sacoc", sourceLabel: "Strixhaven: A Curriculum of Chaos, p. 38"
+  },
+  "2014|scag|Booming Blade": {
+    intro: "Booming Blade charges a weapon strike with thunder that bursts if the struck creature moves away.",
+    detailTitle: "Appearance",
+    detail: "The target is wrapped in rumbling energy after the hit, which booms if it walks off.",
+    source: "https://www.dndbeyond.com/sources/dnd/scag", sourceLabel: "Sword Coast Adventurer’s Guide, p. 142"
+  },
+  "2014|scag|Green-Flame Blade": {
+    intro: "Green-Flame Blade wreathes a weapon strike in green fire that leaps on to a second, nearby foe.",
+    detailTitle: "Appearance",
+    detail: "Emerald flames burst from the struck creature and jump to someone standing next to it.",
+    source: "https://www.dndbeyond.com/sources/dnd/scag", sourceLabel: "Sword Coast Adventurer’s Guide, p. 143"
+  },
+  "2014|scag|Lightning Lure": {
+    intro: "Lightning Lure snaps a whip of lightning around a creature and yanks it close, shocking it if it ends up next to the caster.",
+    detailTitle: "Appearance",
+    detail: "A crackling lash of lightning leaps from the caster and drags the target in.",
+    source: "https://www.dndbeyond.com/sources/dnd/scag", sourceLabel: "Sword Coast Adventurer’s Guide, p. 143"
+  },
+  "2014|scag|Sword Burst": {
+    intro: "Sword Burst spins a ring of ghostly blades around the caster, cutting everyone standing close.",
+    detailTitle: "Appearance",
+    detail: "Spectral swords flash into being, whirl once around the caster, and vanish.",
+    source: "https://www.dndbeyond.com/sources/dnd/scag", sourceLabel: "Sword Coast Adventurer’s Guide, p. 143"
+  },
 };
 function c5SpellBookOverview(ed, s) {
   return s && s.recoveryId && /^c5:spell:/.test(s.recoveryId) ? C5_SPELL_OVERVIEWS[ed + "|" + s.src + "|" + s.n] || null : null;

@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-08-c5-ftd-scc-scag-spells", date:"2026-12-08", title:"Fizban's, Strixhaven and Sword Coast spells are playable", go:"spells", items:[
+    "Sixteen more spells that showed only a short summary now have their full rules, in the Forge's own words, with the book and page: Fizban's Treasury of Dragons (Ashardalon's Stride, Draconic Transformation, Fizban's Platinum Shield, Nathair's Mischief, Raulothim's Psychic Lance, Rime's Binding Ice, Summon Draconic Spirit), Strixhaven: A Curriculum of Chaos (Borrowed Knowledge, Kinetic Jaunt, Silvery Barbs, Vortex Warp, Wither and Bloom) and the Sword Coast Adventurer's Guide printings of Booming Blade, Green-Flame Blade, Lightning Lure and Sword Burst.",
+    "With the 2014 rules, the classes each book lists (and Artificers, where they can use them) can prepare and cast them."] },
   { id:"2026-12-07-c5-tce-spells", date:"2026-12-07", title:"Tasha's Cauldron spells are playable", go:"spells", items:[
     "Twenty spells from Tasha's Cauldron of Everything that showed only a short summary now have their full rules, in the Forge's own words, with the book and page: the summon spells (each with its creature's statistics), Booming Blade, Green-Flame Blade, Spirit Shroud, Tasha's Mind Whip and more. Each opens on its Rules in the Compendium, with an Overview on the second tab.",
     "With the 2014 rules, the classes the book lists (and Artificers, where they can use them) can prepare and cast them."] },

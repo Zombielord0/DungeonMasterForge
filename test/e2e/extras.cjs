@@ -110,14 +110,15 @@ const X = { sp: data("extra-spells"), mon: data("extra-monsters"), it: data("ext
       /* C5 (2026-12-07): the Tasha's printings have full rules now, so a 2014 Artificer can prepare each one */
       allComplete:selected.every(s=>!spellRulesIncomplete(s)&&s.ed==="2014"&&/^c5:spell:2014:tce:/.test(s.recoveryId||"")),
       playable:names.every(n=>pool.some(s=>s.src==="tce"&&s.n===n)),
-      olderPrinting:spFiltered().some(s=>s.src==="scag"&&names.includes(s.n)),
+      /* the Sword Coast printings of the cantrips got their own full rules in C5 batch 4, so any that list must be complete */
+      olderPrinting:spFiltered().filter(s=>s.src==="scag"&&names.includes(s.n)).every(s=>!spellRulesIncomplete(s)&&/^c5:spell:2014:scag:/.test(s.recoveryId||"")),
       materials:spDetail(selected.find(s=>s.n==="Booming Blade"),{edition:"2014"}).includes("1 sp"),
       appearsRevised:SP.data["2024"].some(s=>s.src==="tce"&&names.includes(s.n)),
     };
     SP.ed=origEdition; $("#spClass").value=origClass; return result;
   });
   check("spells: the exact Tasha Artificer spells are searchable, edition-isolated, have full rules and a 2014 Artificer can prepare them",
-    artSpellRefs.listed===artSpellRefs.wanted&&artSpellRefs.allComplete&&artSpellRefs.playable&&!artSpellRefs.olderPrinting&&artSpellRefs.materials&&!artSpellRefs.appearsRevised,
+    artSpellRefs.listed===artSpellRefs.wanted&&artSpellRefs.allComplete&&artSpellRefs.playable&&artSpellRefs.olderPrinting&&artSpellRefs.materials&&!artSpellRefs.appearsRevised,
     JSON.stringify(artSpellRefs));
 
   const classRefBoundary = await p.evaluate(() => {

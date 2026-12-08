@@ -92,10 +92,10 @@ const ZOOK = fs.readFileSync(path.join(FIX, "companion-zook.json"), "utf8");
 
   // Book reference spells (2026-11-23): spells from other books join the list with their stats and page, no rules text
   const refs = await p.evaluate(() => { const D = dmData("spellData"), out = {};
-    for (const ed of ["2014", "2024"]) { const L = D[ed].filter(x => x.n === "Silvery Barbs"); out[ed] = L.map(x => ({ l: x.l, s: x.s, t: x.t, r: x.r, src: x.src, ref: x.ref, d: x.d })); out[ed + "fireball"] = D[ed].filter(x => x.n === "Fireball").length; }
+    for (const ed of ["2014", "2024"]) { const L = D[ed].filter(x => x.n === "Encode Thoughts"); out[ed] = L.map(x => ({ l: x.l, s: x.s, t: x.t, r: x.r, src: x.src, ref: x.ref, d: x.d })); out[ed + "fireball"] = D[ed].filter(x => x.n === "Fireball").length; }
     return out; });
-  check("reference spells: Silvery Barbs is in the 2014 spell list once, level 1 enchantment from Strixhaven (a 2014 book, so not in 2024)", refs["2014"].length === 1 && refs["2014"][0].l === 1 && refs["2014"][0].s === "Enchantment" && refs["2014"][0].src === "scc" && refs["2014"][0].ref === true && refs["2024"].length === 0, JSON.stringify(refs));
-  check("reference spells: Silvery Barbs shows its rules summary, then its book and page", refs["2014"][0] && /reroll the d20/.test(refs["2014"][0].d) && /From Strixhaven: A Curriculum of Chaos, page 38\.$/.test(refs["2014"][0].d), JSON.stringify(refs["2014"]));
+  check("reference spells: Encode Thoughts is in the 2014 spell list once, an enchantment cantrip from Ravnica (a 2014 book, so not in 2024)", refs["2014"].length === 1 && refs["2014"][0].l === 0 && refs["2014"][0].s === "Enchantment" && refs["2014"][0].src === "ggr" && refs["2014"][0].ref === true && refs["2024"].length === 0, JSON.stringify(refs));
+  check("reference spells: Encode Thoughts shows its rules summary, then its book and page", refs["2014"][0] && /visible strand of energy/.test(refs["2014"][0].d) && /From Guildmasters’ Guide to Ravnica, page 47\.$/.test(refs["2014"][0].d), JSON.stringify(refs["2014"]));
   const told = await p.evaluate(() => {
     const L = dmData("spellData")["2014"].filter(x => x.ref), summaries = L.filter(x => !x.referenceOnly), shells = L.filter(x => x.referenceOnly), linked = shells.filter(x => x.srdSpell), blocked = shells.filter(x => !x.srdSpell);
     const cb = summaries.find(x => x.n === "Chaos Bolt");
@@ -247,32 +247,32 @@ const ZOOK = fs.readFileSync(path.join(FIX, "companion-zook.json"), "utf8");
   });
   check("manual recovered spell rules bypass inferred dice and automatic summon resolution",manualSpellChecks.every(Boolean),JSON.stringify(manualSpellChecks));
   check("reference spells: a spell the Forge already has isn't added twice (Fireball)", refs["2014fireball"] === 1 && refs["2024fireball"] === 1, JSON.stringify([refs["2014fireball"], refs["2024fireball"]]));
-  const sb = await p.evaluate(txt => { const j = JSON.parse(txt); j.spells = [...j.spells, { name: "Silvery Barbs", level: 1 }]; const D = compImport(j, "2014");
+  const sb = await p.evaluate(txt => { const j = JSON.parse(txt); j.spells = [...j.spells, { name: "Encode Thoughts", level: 0 }]; const D = compImport(j, "2014");
     return { prep: D.extras.prepared.map(s => s.n), hb: D.homebrew.filter(x => x.kind === "spell").map(x => x.name), dropped: D.report.dropped, notes: importBuild(D).c.notes }; }, ZOOK);
-  check("reference spells: Silvery Barbs is flagged for review without preparation or automatic homebrew",
-    !sb.prep.includes("Silvery Barbs") && !sb.hb.includes("Silvery Barbs") &&
-    sb.dropped.some(line => /Silvery Barbs.*complete rules required.*saved in notes/i.test(line)) &&
-    /Spell to review: Silvery Barbs \(2014 rules, level 1\)/.test(sb.notes), JSON.stringify(sb));
+  check("reference spells: Encode Thoughts is flagged for review without preparation or automatic homebrew",
+    !sb.prep.includes("Encode Thoughts") && !sb.hb.includes("Encode Thoughts") &&
+    sb.dropped.some(line => /Encode Thoughts.*complete rules required.*saved in notes/i.test(line)) &&
+    /Spell to review: Encode Thoughts \(2014 rules, cantrip\)/.test(sb.notes), JSON.stringify(sb));
   await p.goto(p.url().replace(/#.*/, "#spells")); await p.waitForFunction(() => document.querySelector("#spList .sp-row"));
   // a DM's own homebrew spell with a reference spell's name can be saved, and wins wherever the spell is looked up
   const hbs = await p.evaluate(() => { spLoad();
-    const err = hbBuiltIn("spell", "Silvery Barbs", "", "2014") ? "built-in" : "";
-    const x = { id: "hb-sb", kind: "spell", src: "", ed: "2014", name: "Silvery Barbs", desc: "My own rules text.", l: 1, s: "Enchantment", c: ["Bard"], t: "1 reaction", r: "60 feet", cp: "V", m: "", du: "Instantaneous", co: false, ri: false, h: "" };
+    const err = hbBuiltIn("spell", "Encode Thoughts", "", "2014") ? "built-in" : "";
+    const x = { id: "hb-et", kind: "spell", src: "", ed: "2014", name: "Encode Thoughts", desc: "My own rules text.", l: 0, s: "Enchantment", c: ["Wizard"], t: "1 action", r: "Self", cp: "S", m: "", du: "8 hours", co: false, ri: false, h: "" };
     HB.list.push(x); hbApply();
-    const found = spellOf("2014", "Silvery Barbs");
-    const listed = SP.data["2014"].filter(s => s.n === "Silvery Barbs" && !s.shadow).map(s => !!s.hb);
-    const match = spellMatch("2014", "Silvery Barbs");
+    const found = spellOf("2014", "Encode Thoughts");
+    const listed = SP.data["2014"].filter(s => s.n === "Encode Thoughts" && !s.shadow).map(s => !!s.hb);
+    const match = spellMatch("2014", "Encode Thoughts");
     HB.list = HB.list.filter(y => y !== x); hbApply();
-    const back = SP.data["2014"].filter(s => s.n === "Silvery Barbs" && !s.shadow).map(s => !!s.ref);
+    const back = SP.data["2014"].filter(s => s.n === "Encode Thoughts" && !s.shadow).map(s => !!s.ref);
     return { err: String(err || ""), foundHb: !!(found && found.hb), listed, matchHb: !!(match && match.s.hb), back }; });
   check("a homebrew spell named like a reference spell can be saved (it isn't 'built in')", !/built-in/.test(hbs.err), hbs.err);
   check("…and it wins on lookup, in the list and on import; removing it brings the reference back", hbs.foundHb && JSON.stringify(hbs.listed) === "[true]" && hbs.matchHb && JSON.stringify(hbs.back) === "[true]", JSON.stringify(hbs));
-  const bulk = await p.evaluate(() => { spLoad(); return biHave("spell", "Silvery Barbs", "", "2014"); });
+  const bulk = await p.evaluate(() => { spLoad(); return biHave("spell", "Encode Thoughts", "", "2014"); });
   check("bulk import doesn't treat a reference spell as one the Forge already has", !bulk, String(bulk));
 
-  await p.click('label.opt:has(input[name="spEd"][value="2014"])'); await p.fill("#spQ", "silvery barbs"); await p.waitForTimeout(500);
-  const row = await p.evaluate(() => { const r = [...document.querySelectorAll("#spList .sp-row")].find(x => /Silvery Barbs/.test(x.textContent)); return r ? r.textContent.replace(/\s+/g, " ").slice(0, 200) : null; });
-  check("reference spells: the Spells tab lists Silvery Barbs with its book", row && /SCC/.test(row), String(row));
+  await p.click('label.opt:has(input[name="spEd"][value="2014"])'); await p.fill("#spQ", "encode thoughts"); await p.waitForTimeout(500);
+  const row = await p.evaluate(() => { const r = [...document.querySelectorAll("#spList .sp-row")].find(x => /Encode Thoughts/.test(x.textContent)); return r ? r.textContent.replace(/\s+/g, " ").slice(0, 200) : null; });
+  check("reference spells: the Spells tab lists Encode Thoughts with its book", row && /GGtR|GGR/.test(row), String(row));
 
   check("no page errors", !errs.length, errs.join(" | "));
   await browser.close(); server.close();
