@@ -1328,11 +1328,13 @@ function encGuide(c, e) {
 }
 const openGuides = new Set();
 function encOrder(c, e) {
-  const rows = e.enemies.filter(m => !encounterAlly(m) && m.init !== "" && m.init !== null).map(m => ({ key: m.id, name: m.name, init: +m.init, foe: true, down: m.hp <= 0, dex: foeInit(m.stat, c, m.statEdition, m.statRef) }));
+  /* allies that roll their own initiative (familiars, animated dead, 2014 conjured groups; C6.3) take their own place */
+  const ownTurn = m => m.summoned?.ownInit && encounterCreaturePresent(m, e, c);
+  const rows = e.enemies.filter(m => (!encounterAlly(m) || ownTurn(m)) && m.init !== "" && m.init !== null).map(m => ({ key: m.id, name: m.name, init: +m.init, foe: true, ...(encounterAlly(m) ? { ally: true } : {}), down: m.hp <= 0, dex: foeInit(m.stat, c, m.statEdition, m.statRef) }));
   (c.party || []).forEach(p => { const v = e.pcInit && e.pcInit[p.id]; if (v !== undefined && v !== "") rows.push({ key: p.id, name: p.name || "Hero", init: +v, foe: false, down: false, dex: 99 }); });
   rows.sort((a, b) => b.init - a.init || b.dex - a.dex);
   const allies=e.enemies.filter(m=>encounterAlly(m)&&encounterCreaturePresent(m,e,c));
-  return rows.flatMap(row=>row.foe?[row]:[row,...allies.filter(m=>encounterAllyOwner(m)===row.key&&!m.summoned?.duringOwner)
+  return rows.flatMap(row=>row.foe?[row]:[row,...allies.filter(m=>encounterAllyOwner(m)===row.key&&!m.summoned?.duringOwner&&!m.summoned?.ownInit)
     .map(m=>({key:m.id,name:m.name,init:row.init,foe:true,ally:true,down:m.hp<=0}))]);
 }
 function campaignBestiaryEntryAllowed(c, b) {
@@ -1396,7 +1398,7 @@ function encCard(c, e) {
         <td><b>${m.ac}</b></td>
         <td style="min-width:110px"><div class="row" style="gap:4px;align-items:center"><input type="number" data-ef="hp" data-eid="${e.id}" data-mid="${m.id}" value="${m.hp}" style="width:64px" aria-label="Current HP"><span class="muted">/ ${m.max}</span></div><div class="hpbar"><i style="width:${hpPct(m)}%;background:${hpPct(m) > 50 ? "var(--green)" : hpPct(m) > 0 ? "var(--gold)" : "var(--red)"}"></i></div></td>
         <td><div class="row" style="gap:4px"><input type="number" min="0" data-amt="${m.id}" placeholder="0" style="width:58px" aria-label="Amount"><button class="btn sm danger" data-ea="dmg" data-eid="${e.id}" data-mid="${m.id}" title="Apply damage">−</button><button class="btn sm" data-ea="heal" data-eid="${e.id}" data-mid="${m.id}" title="Heal">+</button></div></td>
-        <td>${m.summoned?.duringOwner?"Owner’s turn":encounterAlly(m)?"After owner":`<input type="number" data-ef="init" data-eid="${e.id}" data-mid="${m.id}" value="${m.init}" style="width:56px" aria-label="Initiative">`}</td>
+        <td>${m.summoned?.duringOwner?"Owner’s turn":encounterAlly(m)&&!m.summoned?.ownInit?"After owner":`<input type="number" data-ef="init" data-eid="${e.id}" data-mid="${m.id}" value="${m.init}" style="width:56px" aria-label="Initiative">`}</td>
         <td>${(m.conds || []).length || m.conc ? `<div class="enc-conds">${m.conc ? `<span class="fight-chip conc">◎ ${esc(m.conc.spell)}</span>` : ""}${(m.conds || []).map(cd => `<span class="fight-chip">${esc(fightCondLabel(cd.k))}</span>`).join("")}</div>` : ""}<input type="text" data-ef="cond" data-eid="${e.id}" data-mid="${m.id}" value="${esc(m.cond)}" placeholder="prone, poisoned…" aria-label="Conditions"></td>
         <td><button class="icon-btn" data-ea="delMon" data-eid="${e.id}" data-mid="${m.id}" title="Remove">✕</button></td></tr>`).join("") || `<tr><td colspan="7" class="muted">No enemies yet. Add some below.</td></tr>`}
     </tbody></table>

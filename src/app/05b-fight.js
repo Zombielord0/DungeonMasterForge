@@ -41,7 +41,7 @@ function fightBreakConcentration(c, e, w, condition) {
 function fightAddCond(c, e, w, cd) {
   if(w.t==="pc"&&speciesConditionProtection(w.pc,cd.k,cd.cause))return null;
   if(w.t==="pc"&&w.pc&&itemConditionImmunities(w.pc).includes(cd.k)){toast(w.name+" is immune to "+fightCondLabel(cd.k)+".");return null;}
-  if(w.t==="foe"&&w.m.summoned&&encounterAllyRules(w.m,c)?.conditionImm.includes(cd.k)){toast(w.name+" is immune to "+fightCondLabel(cd.k)+".");return null;}
+  if(w.t==="foe"&&allyStatic(w.m)&&encounterAllyRules(w.m,c)?.conditionImm.includes(cd.k)){toast(w.name+" is immune to "+fightCondLabel(cd.k)+".");return null;}
   cd = Object.assign({ id: uid("fc") }, cd);
   if (cd.ends === "rounds") cd.untilRound = (e.round || 1) + Math.max(1, +cd.rounds || 1);
   fightCondList(e, w).push(cd);
@@ -142,12 +142,12 @@ function fightSaveTargetSpec(c,e,w,ab,dc,conc=false,context={}){
     if(!Number.isFinite(bonus)||!Number.isFinite(state.pen))return null;
     return {w,ab,dc,bonus,state,conc};
   }
-  const f=fightMonster(w.m,c),mon=w.m.summoned?encounterAllyRules(w.m,c):f?.mon;
+  const f=fightMonster(w.m,c),mon=allyStatic(w.m)?encounterAllyRules(w.m,c):f?.mon;
   if(!mon||monsterReferenceOnly(mon))return null;
   const index=FIGHT_ABS.findIndex(([k])=>k===ab),score=mon.scores?.[index];
   const label=ab.toLowerCase(),listed=(mon.saves||[]).filter(x=>typeof x==="string"&&x.trim().slice(0,3).toLowerCase()===label);
   if(listed.length>1||listed.length&&!/^[a-z]{3}\s+[+-]?\d+$/i.test(listed[0].trim()))return null;
-  const bonus=w.m.summoned?encounterAllySaveBonus(w.m,c,ab):listed.length?Number(listed[0].trim().split(/\s+/)[1]):Number.isFinite(score)?Math.floor((score-10)/2):NaN;
+  const bonus=allyStatic(w.m)?encounterAllySaveBonus(w.m,c,ab):listed.length?Number(listed[0].trim().split(/\s+/)[1]):Number.isFinite(score)?Math.floor((score-10)/2):NaN;
   if(!Number.isFinite(bonus))return null;
   const conds=Array.isArray(w.m.conds)?w.m.conds:[],on=k=>conds.some(x=>x.k===k),state={adv:[],dis:[],fail:"",pen:0};
   if(["str","dex"].includes(ab))state.fail=["paralyzed","petrified","stunned","unconscious"].find(on)||"";
@@ -266,7 +266,7 @@ function fightTypedFoeDamage(mon, amount, type, options={}) {
   return Number.isSafeInteger(n)?n:null;
 }
 // Combine identical types before rounding resistance; the first occurrence fixes ward allocation order.
-function fightCreatureDamageProfile(m,c){return m.summoned?encounterAllyDamageProfile(m,c):fightMonster(m,c)?.mon;}
+function fightCreatureDamageProfile(m,c){return allyStatic(m)?encounterAllyDamageProfile(m,c):fightMonster(m,c)?.mon;}
 function fightDamageParts(parts) {
   if(!Array.isArray(parts)||!parts.length||parts.length>13)return null;
   const grouped=new Map();let total=0;
@@ -323,7 +323,7 @@ function fightReset(c, e) {
 
 /* ---- what's filled in for you: the caster's DC and spells, and the spell's save, condition, timing and concentration ---- */
 function fightMonster(m, c) {
-  if(m.summoned)return null; // Confirmed encounter stats are not a published static creature.
+  if(allyStatic(m))return null; // Confirmed encounter stats are not a published static creature (C6.3 creatures are).
   const entry = campaignCreature(c, m.stat);
   const stored = m.statRef || (m.statEdition && entry?.ed !== m.statEdition) ? null : entry;
   if (stored && (!stored.ed || stored.ed === "custom")) {
@@ -462,6 +462,10 @@ function fightNowHTML(c, e, w) {
       const btn=(op,label)=>`<button type="button" class="btn sm" data-ea="companionFightRoll" data-companion-roll="${esc(op)}" data-eid="${esc(e.id)}" data-mid="${esc(w.id)}">${esc(label)}</button>`;
       body=s?`<p>Class companion of ${esc(link.pc.name)} · AC ${s.ac} · HP ${s.current}/${s.hp} · ${esc(s.speed)}. ${w.m.summoned.duringOwner?"Acts on the owner’s turn.":"Acts immediately after the owner."} HP is linked to its character sheet.</p><p>${esc(s.scores.join(" / "))} (STR / DEX / CON / INT / WIS / CHA)</p><p>${s.notes.filter(Boolean).map(esc).join("<br>")}</p>${link.key==="beast14"&&!legacyCompanionAttackContract(link)?s.attackOptions.map((a,i)=>btn("attack:"+i,a.name+" attack")+btn("damage:"+i,a.name+" damage")).join(""):companionActionsHTML(w.m,e,c)}<p class="hint">Confirm commands, targets, damage types and riders manually. Use the owner’s sheet for special abilities and recovery.</p>`:"<p>Companion unavailable.</p>";
       body+=`<button type="button" class="btn sm" data-ea="summonEnd" data-eid="${esc(e.id)}" data-mid="${esc(w.id)}">Unlink companion</button>`;
+    }else if(w.m.summoned?.creature){
+      const s=w.m.summoned, owner=(c.party||[]).find(p=>p.id===s.ownerId);
+      body=`<p>${esc(s.spell)} · summoned by ${esc(owner?.name||"its owner")} · ${esc(s.edition)} rules. ${s.ownInit?"Rolls its own initiative.":s.duringOwner?"Acts on its owner’s turn.":"Acts after its owner."} An ally: no XP. Its owner commands it; resolve that by the spell.</p>`
+        +`<button type="button" class="btn sm" data-ea="summonEnd" data-eid="${esc(e.id)}" data-mid="${esc(w.id)}">Dismiss</button>`;
     }else if(w.m.summoned){
       const s=w.m.summoned, stats=s.stats;
       const rollBtn=(kind,label)=>`<button type="button" class="btn sm" data-ea="summonRoll" data-summon-roll="${kind}" data-eid="${esc(e.id)}" data-mid="${esc(w.id)}">${label}</button>`;
@@ -474,7 +478,7 @@ function fightNowHTML(c, e, w) {
     const edNote = fightEditionNote(c, w.m); if (edNote) body += `<p class="hint">${esc(edNote)}</p>`;
     if (f?.mon) body += bsSbHTML(f.mon, f.ed === "custom" ? normalizeSourceRules(c.sourceRules)?.edition || "2024" : f.ed);
     else if (f?.text) body += `<div class="statblock"><p>${esc(f.text).replace(/\n/g, "<br>")}</p></div>`;
-    else if(!w.m.summoned)body += `<p class="muted">No stat block found for ${esc(w.m.stat || w.name)}.</p>`;
+    else if(!allyStatic(w.m))body += `<p class="muted">No stat block found for ${esc(w.m.stat || w.name)}.</p>`;
   }
   else if (w.pc) body = fightCharacterHTML(w.pc);
   else body = `<p class="muted">${esc(w.name)} has no saved character sheet.</p>`;
@@ -568,7 +572,7 @@ function fightOpen(eid) {
   $("#fightWin [data-ea='next']")?.focus({ preventScroll: true });
   const c = curCamp(), e = c && findEnc(c, eid);
   if (!extraMonstersReady && e?.enemies.some(m => {
-    if(m.summoned)return false;
+    if(allyStatic(m))return false;
     const f = fightMonster(m, c);
     return !f || (!f.mon && f.ed !== "custom");
   })) {
@@ -723,7 +727,7 @@ document.addEventListener("click", e => {
     const k = $("#fcCond").value, ends = $("#fcEnds").value, ab = $("#fcAb").value, dc = parseInt($("#fcDC").value) || null, casterKey = $("#fcCaster").value, spell = $("#fcSpell").value.trim(), concOn = $("#fcConc").checked;
     const cause=$("#fcCause")?.value||"other",protection=w.t==="pc"&&speciesConditionProtection(w.pc,k,cause);
     if(protection){toast(protection);return;}
-    if(w.t==="foe"&&w.m.summoned&&encounterAllyRules(w.m,c)?.conditionImm.includes(k)){toast(w.name+" is immune to "+fightCondLabel(k)+".");return;}
+    if(w.t==="foe"&&allyStatic(w.m)&&encounterAllyRules(w.m,c)?.conditionImm.includes(k)){toast(w.name+" is immune to "+fightCondLabel(k)+".");return;}
     const caster = casterKey ? fightWho(c, en, casterKey) : null;
     const before = combatSnapshot(en), concentrationBefore = combatConcentrationSnapshot(c,en);
     let castId = null;

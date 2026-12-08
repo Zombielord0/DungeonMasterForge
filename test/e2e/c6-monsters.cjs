@@ -187,8 +187,64 @@ const { chromium } = require("playwright");
       out.note2014 = /2014 rules/.test(fightEditionNote(c24, { stat: "Orc" })) && /Goblin Warrior/.test(fightEditionNote(c24, { stat: "Goblin" }))
         && fightEditionNote(c24, gob[0]) === "" && fightEditionNote(c14, { stat: "Orc" }) === "" && fightEditionNote(c24, { stat: "Goblin", statEdition: "2014" }) === "";
       why.note2014 = JSON.stringify([fightEditionNote(c24, { stat: "Orc" }), fightEditionNote(c24, { stat: "Goblin" })]);
+      // C6.3: spells and companions that bring real stat blocks into a fight
+      const caster = pc("2014", "Wizard", 9), opt = (n, ed, slot, who = caster) => Object.fromEntries(summonCreatureOptions(n, ed, slot, who).map(o => [o.mon.n, o.max]));
+      const ad = opt("Animate Dead", "2014", 5), ca3 = opt("Conjure Animals", "2014", 3), ca5 = opt("Conjure Animals", "2014", 5), cu8 = opt("Create Undead", "2014", 8);
+      out.summonRules = ad.Skeleton === 5 && ad.Zombie === 5 && ca3.Wolf === 8 && ca3["Giant Badger"] === 8 && ca3["Brown Bear"] === 2 && !("Giant Scorpion" in ca3) && ca5["Giant Badger"] === 16
+        && cu8.Ghoul === 5 && cu8.Ghast === 2 && cu8.Wight === 2 && !("Mummy" in cu8) && opt("Animate Dead", "2024", 3).Skeleton === 1
+        && !Object.keys(opt("Conjure Animals", "2024", 3)).length && /area/i.test(summonCreatureNote("Conjure Animals", "2024"))
+        && opt("Find Familiar", "2024", 1, chain24).Imp === 1 && opt("Find Familiar", "2024", 1).Cat === 1 && !("Imp" in opt("Find Familiar", "2024", 1))
+        && opt("Find Steed", "2014", 2).Warhorse === 1 && opt("Conjure Elemental", "2014", 6)["Fire Elemental"] === 1;
+      why.summonRules = JSON.stringify({ ad, ca3: Object.entries(ca3).slice(0, 6), cu8 });
+      const host = { ...camp("2024"), id: "c6-sum", party: [{ id: "own", pcId: "pc-sum", name: "Caster" }], encounters: [] };
+      const fight = { id: "sumE", status: "Active", round: 1, turn: "own", pcInit: { own: 12 }, level: 5, enemies: makeEnemies([{ name: "Goblin", stat: "Goblin", cr: 0.25, count: 1 }], host) };
+      fight.enemies[0].init = 10;
+      const skel = dmData("monsterData")["2024"].find(m => m.n === "Skeleton" && !m.src);
+      const cast = { id: "castSk", pcId: "pc-sum", spell: "Animate Dead", edition: "2024", slot: 5, concentration: null };
+      const made = summonCreatureRecords(host, fight, host.party[0], cast, skel, 3, { ownInit: true, init: 15 });
+      fight.enemies.push(...made);
+      const order = encOrder(host, fight).map(o => o.key);
+      out.summonFight = made.length === 3 && made[0].name === "Skeleton 1" && made.every(m => m.init === 15 && m.summoned.creature) && order.indexOf(made[0].id) < order.indexOf("own")
+        && encOrder(host, fight).find(o => o.key === made[0].id).ally === true && encMath(host, fight).raw === monsterXP(mon("2024", "Goblin Warrior"))
+        && fightMonster(made[0], host)?.mon?.n === "Skeleton" && fightTypedFoeDamage(fightCreatureDamageProfile(made[0], host), 10, "bludgeoning") === 20
+        && summonCreatureRecords(host, fight, host.party[0], cast, skel, 1, { ownInit: true, init: 15 }) === null && /rows|Skeleton/.test(tvInitRows(host, fight).map(r => r.name).join(","));
+      why.summonFight = JSON.stringify([order, made[0]]);
+      // a steed shares its owner's turn; a companion card joins with its current HP, once
+      const horse = dmData("monsterData")["2014"].find(m => m.n === "Warhorse" && !m.src);
+      const ride = summonCreatureRecords(host, fight, host.party[0], { ...cast, id: "castSteed", spell: "Find Steed", edition: "2014" }, horse, 1, { duringOwner: true })[0];
+      fight.enemies.push(ride);
+      const card = { id: "cmp1", kind: "familiar", ed: "2014", n: "Owl", nick: "Hoot", hp: 1, max: 1 }, owlPc = { ...caster, id: "pc-sum", companions: [card] };
+      const owl = compFightRecord(host, fight, host.party[0], owlPc, card, 9);
+      fight.enemies.push(owl);
+      out.companionFight = ride.summoned.duringOwner && !encOrder(host, fight).some(o => o.key === ride.id) && owl?.name === "Hoot" && owl.hp === 1 && owl.init === 9
+        && owl.summoned.ownInit && compFightRecord(host, fight, host.party[0], owlPc, card, 9) === null && fightMonster(owl, host)?.mon?.n === "Owl";
+      why.companionFight = JSON.stringify(owl);
       return { out, why };
     });
+    // C6.3 in the page: the cast window's "Add to the fight" button and a companion card's "Add to fight"
+    const ui = await page.evaluate(() => {
+      const wiz = pcEnsure(generateCharacter({ seed: "c6ui", name: "Nyx", cls: "Wizard", level: 9, ed: "2014" }));
+      wiz.companions = [{ id: "cmpUI", kind: "familiar", ed: "2014", n: "Owl", nick: "Hoot", hp: 1, max: 1, notes: "" }];
+      PCS.roster.push(wiz); pcPersist();
+      const camp = blankCampaign("Crypt"); camp.party = [{ id: "ptN", pcId: wiz.id, name: "Nyx" }];
+      const e = newEncounter(null, "Bones", 9, [{ name: "Ogre", stat: "Ogre", cr: 2, count: 1 }], {}, camp); e.status = "Active"; e.round = 1; e.pcInit = { ptN: 12 }; e.enemies[0].init = 8;
+      camp.encounters = [e]; Store.save(camp);
+      const sp = dmData("spellData")["2014"].find(x => x.n === "Animate Dead" && !x.src);
+      wiz.prepared = [...(wiz.prepared || []), { n: "Animate Dead", l: 3 }]; ACTX.c = wiz;
+      castDialog(wiz, "2014", "Animate Dead"); castPick("slot5"); castGo(); /* a real cast from the sheet reaches the card */
+      const realCard = !!document.querySelector("[data-summon-creatures]");
+      document.querySelector("#summonCreatureCount").value = "3";
+      document.querySelector("[data-summon-creatures]").click();
+      const after = Store.get(camp.id).encounters[0].enemies.filter(m => m.summoned?.creature);
+      const status = document.querySelector("[data-summon-creatures-status]")?.textContent || "";
+      actClose();
+      const box = document.createElement("div"); box.innerHTML = compSectionHTML(wiz); const btn = box.querySelector("[data-comp-fight]");
+      compFightAdd(wiz, "cmpUI");
+      const all = Store.get(camp.id).encounters[0].enemies.filter(m => m.summoned?.creature);
+      PCS.roster = PCS.roster.filter(x => x.id !== wiz.id);
+      return { added: after.length, status, button: !!btn, owl: all.some(m => m.name === "Hoot"), realCard };
+    });
+    r.out.summonUI = ui.realCard && ui.added === 3 && /Added 3 × Skeleton/.test(ui.status) && ui.button && ui.owl; r.why.summonUI = JSON.stringify(ui);
     for (const [key, value] of Object.entries(r.out)) assert.ok(value === true, "C6 fix " + key + ": " + (r.why[key] || ""));
     assert.deepEqual(errors, []);
     console.log("PASS C6 monsters: " + Object.keys(r.out).join(", "));

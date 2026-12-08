@@ -2,6 +2,11 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-08-c6-lair-summons", date:"2026-12-08", title:"Lair actions, 2024 monster names, and summons in fights", go:"tracker", items:[
+    "The Boss & Lair box can fill in three suggested lair actions for initiative 20, written by the Forge for the boss's creature type, with a save DC and damage that fit its challenge rating. Change them as you like.",
+    "In a 2024 campaign, monsters the free 2024 rules renamed (Goblin, Thug, Veteran and others) use their 2024 stat block. When a foe still uses 2014 stats, the fight window says so.",
+    "Casting Animate Dead, Create Undead, Find Familiar, the 2014 Find Steed or the 2014 Conjure spells from a sheet offers to add the creatures to the active fight, as allies who give no XP. Familiars and animated dead roll their own initiative; steeds act on their rider's turn.",
+    "Familiars, steeds and beast companions from the Companions box have an “Add to fight” button."] },
   { id:"2026-12-08-c6-monsters", date:"2026-12-08", title:"Monsters, encounter difficulty and companions", go:"tracker", items:[
     "2024 monsters now have the damage vulnerabilities, resistances and condition immunities from the free 2024 rules (for example, Skeletons take double from bludgeoning and Mummies from fire), and the fight window counts them.",
     "Monsters like the Fire Elemental or the Wraith still get their plain resistances and immunities in the fight window, even when another part of their defenses depends on magic weapons.",

@@ -4252,6 +4252,8 @@ function wowDamageDialog(c,mode){
 function actDialogClick(e) {
   if(e.target.closest("[data-companion-track]")){companionEncounterApply();return;}
   if(e.target.closest("[data-summon-track]")){summonTrackApply();return;}
+  if(e.target.closest("[data-summon-creatures]")){summonCreatureApply();return;}
+  if(e.target.closest("[data-comp-fight-go]")){compFightGo();return;}
   if(e.target.closest("[data-ham-calc]")){
     const input=$("#hamAmount"),n=input.value.trim()===""?NaN:Number(input.value),r=heavyArmorMasterDamage(ACTX.c,n,$("#hamType").value,$("#hamContext").value);
     $("[data-ham-result]").textContent=r===null?"Enter a nonnegative whole damage amount.":"Apply "+r+" damage before resistance/vulnerability (reduction "+(n-r)+").";return;
@@ -4414,7 +4416,7 @@ function beastForm(id) {
 const AB_KEY = { str: "Str", dex: "Dex", con: "Con", int: "Int", wis: "Wis", cha: "Cha" };
 // a monster's saving throw bonus from its stat block (by its stat name), or null when the app doesn't know it
 function foeSaveBonus(m, ab, ed, campaign) {
-  if(m.summoned)return encounterAllySaveBonus(m,campaign,ab);
+  if(allyStatic(m))return encounterAllySaveBonus(m,campaign,ab);
   bsLoad();
   const edition=m.statEdition||ed;
   let sb;

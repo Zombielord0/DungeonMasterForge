@@ -1218,7 +1218,7 @@ function compSectionHTML(c) {
     });
     return `<div class="comp-card" data-comp-card="${esc(x.id)}">
       <div class="comp-top"><input type="text" class="comp-nick" data-comp="nick" data-cid="${esc(x.id)}" value="${esc(x.nick || "")}" placeholder="${esc(x.n)}" aria-label="Name for this ${esc(COMP_KIND[x.kind] || "companion")}">
-        <span class="tag">${esc(COMP_KIND[x.kind] || "Companion")}</span><button class="icon-btn" type="button" data-cdel="${esc(x.id)}" title="Remove ${esc(x.nick || x.n)}">✕</button></div>
+        <span class="tag">${esc(COMP_KIND[x.kind] || "Companion")}</span>${x.kind !== "wild" && summonTrackChoices(c).length ? `<button class="btn sm" type="button" data-comp-fight="${esc(x.id)}" title="Add to the active fight">⚔ Add to fight</button>` : ""}<button class="icon-btn" type="button" data-cdel="${esc(x.id)}" title="Remove ${esc(x.nick || x.n)}">✕</button></div>
       <div class="muted comp-sub">${esc(compSubtitle(x,m))}</div>
       <div class="row comp-hp"><label>HP <input type="number" min="0" data-comp="hp" data-cid="${esc(x.id)}" value="${esc(x.hp)}" aria-label="Current hit points"></label><span class="muted">/ ${esc(x.max)}</span>
         <input type="text" data-comp="notes" data-cid="${esc(x.id)}" value="${esc(x.notes || "")}" placeholder="Notes: tricks, conditions, where it is…" aria-label="Notes"></div>
@@ -1290,6 +1290,7 @@ function renderCompList(c) {
       toast(same >= 0 ? `${m.n} removed` : `${m.n} added as a ${COMP_KIND[kind].toLowerCase()}`);
       return;
     }
+    const fight = e.target.closest("[data-comp-fight]"); if (fight) { compFightAdd(c, fight.dataset.compFight); return; }
     const del = e.target.closest("[data-cdel]");
     if (del) { const x = (c.companions || []).find(y => y.id === del.dataset.cdel); c.companions = (c.companions || []).filter(y => y !== x); pcPersist(); renderRosterMain(); if (x) toast(`${x.nick || x.n} removed`); }
   });

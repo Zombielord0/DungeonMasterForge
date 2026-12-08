@@ -997,6 +997,9 @@ function castGo() {
     actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p>${esc(notes.join(" "))}</p>${summoned}${summonTrackHTML(c,sp,ed,slot,tracksConcentration?c.conc?.since:null,K)}<button class="btn" type="button" data-actclose>Close</button>`);
     return;
   }
+  /* C6.3: spells that bring real creatures offer to add them to a fight */
+  const creatures = summonCreatureHTML(c, sp, ed, slot, tracksConcentration ? c.conc?.since : null);
+  if (creatures && !K.restriction) { actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p>${esc(notes.join(" "))}</p>${creatures}${spDetail(sp, { edition: ed, actions: false })}<button class="btn" type="button" data-actclose>Close</button>`); return; }
   if (spellManualResolution(sp) || K.restriction) {
     const manualDice = (sp.manualRoll || sp.manualEffects) ? [...new Set((sp.d + " " + sp.h).match(/\b[1-9]\d?d(?:4|6|8|10|12|20|100)\b/gi) || [])] : [];
     actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p>${esc(notes.join(" "))}</p>
