@@ -1138,8 +1138,15 @@ function parseEncText(text) {
 const foeAC = m => +(/(\d+) with _?mage armor/i.exec(m.acd || "")?.[1]) || m.ac;
 /* a campaign with chosen rules gets AC, HP and XP from that edition's stat block, so the row matches the stat block the
    fight window shows (C6 QA-5, 2026-12-08); otherwise the hand-written 2014 table as before */
+/* the rules a campaign's encounters use: its chosen rules, else its party's (when every character with a sheet uses the same),
+   else 2014 (C6 round 2) */
+function campaignEdition(c) {
+  const rules = normalizeSourceRules(c?.sourceRules); if (rules) return rules.edition;
+  const eds = [...new Set(partyChars(c || {}).map(x => x.pc && edOf(x.pc)).filter(Boolean))];
+  return eds.length === 1 && eds[0] === "2024" ? "2024" : "2014";
+}
 function editionFoe(c, stat) {
-  const ed = normalizeSourceRules(c?.sourceRules)?.edition;
+  const ed = c ? campaignEdition(c) : null;
   const m = ed && !campaignCreature(c, stat) ? monByName(dmData("monsterData")[ed], stat) : null;
   return m && !monsterReferenceOnly(m) && m.hp > 0 ? { m, ed } : null;
 }
@@ -1177,33 +1184,49 @@ function randomEncounter(r, env, level, party, diff, poolForCampaign = randMonst
   const target = revised ? line(diff) : floor, lo = level <= 3 ? 0 : level / 4, hi = level + (diff === "deadly" || diff === "high" ? 4 : 2);
   const here = poolForCampaign.filter(m => m.env.includes(env)); if (!here.length) return null;
   let pool = here.filter(m => m.cr >= lo && m.cr <= hi); if (pool.length < 2) pool = here.filter(m => m.cr <= hi); if (!pool.length) pool = here;
+  /* some groups mix in a second kind from the same place: a stronger one leading them, or a weaker one tagging along (C6 round 2) */
   let best = null;
-  for (let a = 0; a < 40; a++) { const m = r.pick(pool); for (let n = 1; n <= 8; n++) { const adj = n * monsterXP(m) * (revised ? 1 : mult(n, party)); if (adj > cap) break; const inside = adj >= floor, score = (inside ? 0 : 1e9) + Math.abs(adj - target); if (!best || score < best.score) best = { m, n, score }; } }
-  if (!best) best = { m: pool.reduce((a, b) => (a.cr <= b.cr ? a : b)), n: 1 }; // nothing fits: the weakest thing that lives here
-  return { groups: [{ name: best.m.n, stat: best.m.n, cr: best.m.cr, count: best.n, boss: false }], monster: best.m, hook: `${best.n > 1 ? best.n + " × " + best.m.n : "A lone " + best.m.n}, ${randHook(r.pick(RAND_HOOKS), best.n)}.` };
+  for (let a = 0; a < 40; a++) {
+    const m = r.pick(pool), others = pool.filter(x => x.n !== m.n), o = others.length && r.chance(.4) ? r.pick(others) : null;
+    for (let n = 1; n <= 8; n++) {
+      const k = n + (o ? 1 : 0), raw = n * monsterXP(m) + (o ? monsterXP(o) : 0), adj = raw * (revised ? 1 : mult(k, party));
+      if (adj > cap) break;
+      const score = (adj >= floor ? 0 : 1e9) + Math.abs(adj - target) + (o ? 0 : 1);
+      if (!best || score < best.score) best = { m, n, o, score };
+    }
+  }
+  if (!best) best = { m: pool.reduce((a, b) => (a.cr <= b.cr ? a : b)), n: 1, o: null }; // nothing fits: the weakest thing that lives here
+  const kinds = [[best.m, best.n], ...(best.o ? [[best.o, 1]] : [])].sort((a, b) => b[0].cr - a[0].cr);
+  const groups = kinds.map(([m, n]) => ({ name: m.n, stat: m.n, cr: m.cr, count: n, boss: false })), total = best.n + (best.o ? 1 : 0);
+  const who = kinds.map(([m, n]) => n > 1 ? n + " × " + m.n : (total > 1 ? (/^[aeiou]/i.test(m.n) ? "an " : "a ") : "A lone ") + m.n).join(" with ");
+  return { groups, monster: best.m, mons: Object.fromEntries(kinds.map(([m]) => [m.n, m])), hook: `${who[0].toUpperCase() + who.slice(1)}, ${randHook(r.pick(RAND_HOOKS), total)}.` };
 }
 function randRoll(c) {
-  const lv = c.currentLevel || 1, rules = normalizeSourceRules(c.sourceRules);
+  const lv = c.currentLevel || 1, rules = normalizeSourceRules(c.sourceRules), ed = campaignEdition(c);
   let pool = randMonsters();
-  if (rules) {
+  if (!rules && ed === "2024") {
+    const raw = dmData("monsterData"), habitats = new Map(raw["2014"].filter(m => m.env?.length).map(m => [m.n, m.env]));
+    pool = raw["2024"].filter(m => !m.src && !monsterReferenceOnly(m) && CR_XP[m.cr] !== undefined && monsterXP(m)>0 && m.hp > 0).map(m => m.env?.length ? m : { ...m, env: habitats.get(m.n) || [] });
+  } else if (rules) {
     const raw = dmData("monsterData");
     const habitats = new Map(raw["2014"].filter(m => m.env?.length).map(m => [m.n, m.env]));
     pool = raw[rules.edition].filter(m => !monsterReferenceOnly(m) && sourceAllowed(rules, m.src, false) && CR_XP[m.cr] !== undefined && monsterXP(m)>0 && m.hp > 0)
       .map(m => m.env?.length ? m : { ...m, env: habitats.get(m.n) || [] });
   }
-  const ed = rules?.edition || "2014", diff = ed === "2024" ? ({ easy: "low", medium: "low", hard: "moderate", deadly: "high" }[RAND.diff] || RAND.diff) : ({ low: "medium", moderate: "hard", high: "deadly" }[RAND.diff] || RAND.diff);
+  const diff = ed === "2024" ? ({ easy: "low", medium: "low", hard: "moderate", deadly: "high" }[RAND.diff] || RAND.diff) : ({ low: "medium", moderate: "hard", high: "deadly" }[RAND.diff] || RAND.diff);
   const res = randomEncounter(makeRng("rand", Date.now(), Math.random()), RAND.env, lv, gbEncPartySize(c, lv, diff), diff, pool, ed);
   if (!res) { toast("No monsters live there in the Monster Manual. Try another place."); return; }
-  const g = res.groups[0], label = (RAND_ENVS.find(x => x[0] === RAND.env) || [0, RAND.env])[1];
-  const e = newEncounter(null, `Random: ${label} — ${g.count > 1 ? g.count + " × " : ""}${g.name}`, lv, res.groups, { notes: res.hook, kind: "random" });
-  e.enemies.forEach(m => { m.ac = res.monster.ac; m.hp = m.max = res.monster.hp; m.statEdition=rules?.edition||"2014"; m.statRef=bsPrintingRef(res.monster,m.statEdition); if(Number.isFinite(res.monster.xp))m.xp=res.monster.xp; });
+  const label = (RAND_ENVS.find(x => x[0] === RAND.env) || [0, RAND.env])[1];
+  const e = newEncounter(null, `Random: ${label} — ${res.groups.map(g => (g.count > 1 ? g.count + " × " : "") + g.name).join(" + ")}`, lv, res.groups, { notes: res.hook, kind: "random" });
+  e.enemies.forEach(m => { const mon = res.mons?.[m.stat] || res.monster; m.ac = foeAC(mon); m.hp = m.max = mon.hp; m.statEdition = ed; m.statRef = bsPrintingRef(mon, ed); if (Number.isFinite(mon.xp)) m.xp = mon.xp; });
   c.encounters = c.encounters || []; c.encounters.push(e); Store.save(c); renderTracker();
   const el = document.getElementById("enc-" + e.id); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
   toast(`Rolled: ${res.hook}`);
 }
 /* the difficulty choices by the active campaign's rules (2024: Low, Moderate, High) */
-const randDiffs = () => currentSourceRules()?.edition === "2024" ? DIFF_2024 : ["easy", "medium", "hard", "deadly"];
-const randDiffNow = () => randDiffs().includes(RAND.diff) ? RAND.diff : currentSourceRules()?.edition === "2024" ? ({ easy: "low", medium: "low", hard: "moderate", deadly: "high" }[RAND.diff] || "moderate") : ({ low: "medium", moderate: "hard", high: "deadly" }[RAND.diff] || "medium");
+const randEd = () => currentSourceRules()?.edition || campaignEdition(window.Portal?.cloud ? null : Store.get(activeId) || Store.list()[0]);
+const randDiffs = () => randEd() === "2024" ? DIFF_2024 : ["easy", "medium", "hard", "deadly"];
+const randDiffNow = () => randDiffs().includes(RAND.diff) ? RAND.diff : randEd() === "2024" ? ({ easy: "low", medium: "low", hard: "moderate", deadly: "high" }[RAND.diff] || "moderate") : ({ low: "medium", moderate: "hard", high: "deadly" }[RAND.diff] || "medium");
 function randHTML() {
   return `<div class="card rand-enc"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><b style="font-family:Cinzel,serif">🎲 Random encounter</b>
     <select id="randEnv" aria-label="Where" style="width:auto;flex:0 0 auto">${RAND_ENVS.map(([k, v]) => `<option value="${k}" ${k === RAND.env ? "selected" : ""}>${v}</option>`).join("")}</select>
@@ -1229,7 +1252,7 @@ function encMath(c, e, opts = {}) {
   };
   const values=enemies.map(xp),raw=values.reduce((sum,v)=>sum+v,0), n=values.filter(v=>v>0).length;
   const lv = clamp(+e.level || c.currentLevel || 1, 1, 20), p = partySize(c);
-  if (!opts.classic && normalizeSourceRules(c.sourceRules)?.edition === "2024") return { raw, adj: raw, rating: n ? rateXP2024(raw, lv, p) : "—", lv, p, revised: true };
+  if (!opts.classic && campaignEdition(c) === "2024") return { raw, adj: raw, rating: n ? rateXP2024(raw, lv, p) : "—", lv, p, revised: true };
   const adj = Math.round(raw * mult(n, p));
   return { raw, adj, rating: n ? rateXP(adj, lv, p) : "—", lv, p };
 }
@@ -1250,7 +1273,7 @@ function seedEncounters(c) {
     o.scenes.forEach((sc, i) => {
       if (!sc.enc) return;
       const t = c.chapters.find(x => x.title === sc.title) || c.chapters[i];
-      c.encounters.push(newEncounter(t ? t.id : null, `${sc.title}${sc.loc !== undefined && g.locations[sc.loc] ? ": " + g.locations[sc.loc].name : ""}`, o.level, parseEncText(sc.enc.text), { kind: sc.enc.climax ? "boss" : "main", loc: sc.loc !== undefined ? sc.loc : 2, ci: i }));
+      c.encounters.push(newEncounter(t ? t.id : null, `${sc.title}${sc.loc !== undefined && g.locations[sc.loc] ? ": " + g.locations[sc.loc].name : ""}`, o.level, parseEncText(sc.enc.text), { kind: sc.enc.climax ? "boss" : "main", loc: sc.loc !== undefined ? sc.loc : 2, ci: i }, c));
     });
   }
   c.encSeeded = true; return true;
@@ -1275,8 +1298,10 @@ function encGuide(c, e) {
   P.push(["Enemies and tactics", types.map((t, i) => {
     const s = quickFoeStats(t.stat, c), book = editionFoe(c, t.stat);
     const head = `${t.boss ? `${t.name} (uses the ${t.stat} stat block)` : t.name} ×${t.n}, CR ${crLabel(t.cr)}`;
-    if (book && book.ed === "2024") { const b = book.m, i = Number.isFinite(+b.init) ? +b.init : mod(+(b.scores || [])[1] || 10); return `${head}: AC ${foeAC(b)}, HP ${b.hp}${b.hd ? ` (${b.hd})` : ""}, speed ${b.speed || "30 ft."}, init ${i >= 0 ? "+" : ""}${i}. Attacks and traits: see its stat block in the fight window. How it fights: ${ROLE_TAC[s?.[7] || b.role] || ROLE_TAC.brute}`; }
-    return s ? `${head}: AC ${s[0]}, HP ${s[1]} (${s[2]}), speed ${s[4]}, init ${s[3] >= 0 ? "+" : ""}${s[3]}. Attacks: ${s[5]}. Traits: ${s[6]}. How it fights: ${ROLE_TAC[s[7]]}` : `${head}. Use the stat block from the Monster Manual or SRD.`;
+    /* a stat block whose AC counts mage armor says what it is without it (C6 round 2) */
+    const acText = book ? (foeAC(book.m) !== book.m.ac ? `${foeAC(book.m)} (${book.m.ac} without mage armor)` : foeAC(book.m)) : s?.[0];
+    if (book && book.ed === "2024") { const b = book.m, i = Number.isFinite(+b.init) ? +b.init : mod(+(b.scores || [])[1] || 10); return `${head}: AC ${acText}, HP ${b.hp}${b.hd ? ` (${b.hd})` : ""}, speed ${b.speed || "30 ft."}, init ${i >= 0 ? "+" : ""}${i}. Attacks and traits: see its stat block in the fight window. How it fights: ${ROLE_TAC[s?.[7] || b.role] || ROLE_TAC.brute}`; }
+    return s ? `${head}: AC ${acText}, HP ${s[1]} (${s[2]}), speed ${s[4]}, init ${s[3] >= 0 ? "+" : ""}${s[3]}. Attacks: ${s[5]}. Traits: ${s[6]}. How it fights: ${ROLE_TAC[s[7]]}` : `${head}. Use the stat block from the Monster Manual or SRD.`;
   })]);
   const tkey = loc ? loc.mapTheme : "open";
   P.push(["Battlefield", `Use 2 or 3 of these at ${loc ? loc.name : "the site"}: ` + (TERRAIN[tkey] || TERRAIN.open).join("; ") + "."]);

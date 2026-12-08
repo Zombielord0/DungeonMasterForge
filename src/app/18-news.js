@@ -8,7 +8,10 @@ const NEWS = [
     "Campaigns using the 2024 rules rate encounters with the 2024 XP budget: Low, Moderate or High, without the old multiplier. Random encounters there offer those three choices.",
     "2014 encounters use the bigger or smaller multiplier for parties under 3 or of 6 and more, as the rules say.",
     "Generated encounters use the stat block from your campaign's rules (a 2024 Mummy Lord has 187 HP), and every generated monster opens its stat block in the fight window.",
-    "Random encounters now reach the difficulty you ask for.",
+    "Random encounters now reach the difficulty you ask for, and some mix in a second kind of monster: a stronger one leading the group, or a weaker one tagging along.",
+    "Campaigns with no rules chosen follow their party: if every character uses the 2024 rules, encounters use the 2024 budget and stat blocks.",
+    "The Generate tab shows each planned fight's 2024 budget rating next to the 2014 one, and one-shot adventures added to a 2024 campaign use its stat blocks.",
+    "In a 2024 campaign, a Gestalt party's encounter line says its Standard rating is the 2014 one, and the 2014 Mage's notes say its AC is 12 without mage armor.",
     "Monsters such as the 2024 Mage show “Medium or Small”, and the Monster Manual's size filter finds them under both. Some leftover link codes are gone from stat blocks.",
     "Companions: only 2014 Beast Master rangers get the beast companion list; 2024 Find Steed shows the Otherworldly Steed's stat block for each slot level and can join a fight with “Track summoned ally”; Pact of the Chain warlocks see their special familiars (like the Imp and the Quasit); and the companion list opens on your character's rules."] },
   { id:"2026-12-08-sheet-speed", date:"2026-12-08", title:"Faster spell choices on high-level sheets", go:"roster", items:[

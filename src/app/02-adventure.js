@@ -116,7 +116,9 @@ function generateAdventure(s) {
 }
 
 /* ======================= Chapter briefs (in-depth chapter notes) ======================= */
-function encLine(e) { return e ? `${e.text}. Difficulty: ${e.rating}, adjusted XP ${e.adj.toLocaleString()}` : ""; }
+/* the 2024 XP budget rating of a planned encounter, for 2024 tables (C6 round 2); older saved plans have no party size */
+function encRating2024(e) { return e && e.party && Number.isFinite(e.xp) ? rateXP2024(e.xp, e.level, e.party) : ""; }
+function encLine(e) { return e ? `${e.text}. Difficulty: ${e.rating}, adjusted XP ${e.adj.toLocaleString()}${encRating2024(e) ? ` (2024 budget: ${encRating2024(e)})` : ""}` : ""; }
 function chapterBrief(g, i) {
   const o = g.outline, ch = o.chapters[i], n = o.chapters.length, c = g.core, V = c.villain;
   const L = g.locations, N = g.npcs, F = g.factions;
@@ -185,7 +187,7 @@ function lc1(s) { s = String(s || ""); return s.charAt(0).toLowerCase() + s.slic
 function autoGrow(t) { if (!t || t.tagName !== "TEXTAREA") return; t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight + 4, 900) + "px"; }
 
 /* ======================= Adventure rendering ======================= */
-function encHTML(e) { if (!e) return ""; return `<div class="enc">${e.climax ? "<b>Boss:</b> " : "<b>Encounter:</b> "}${esc(e.text)}<span class="r ${e.rating}">${e.rating}</span> <span class="muted" style="font-size:13px">adj. XP ${e.adj.toLocaleString()}</span></div>`; }
+function encHTML(e) { if (!e) return ""; return `<div class="enc">${e.climax ? "<b>Boss:</b> " : "<b>Encounter:</b> "}${esc(e.text)}<span class="r ${e.rating}">${e.rating}</span> <span class="muted" style="font-size:13px">adj. XP ${e.adj.toLocaleString()}${encRating2024(e) ? ` · 2024 budget: ${esc(encRating2024(e))}` : ""}</span></div>`; }
 function secHead(title, key, rerolls) { return `<div class="sec-h"><h3>${title}</h3><span class="sp"></span>${rerolls ? `<button class="icon-btn" data-reroll="${key}" title="Reroll this section">↻ Reroll</button>` : ""}</div>`; }
 function renderAdventure(g, opts = {}) {
   if (g.mode === "manual") return renderManualAdventure(g, opts.campaignId);

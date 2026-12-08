@@ -254,7 +254,7 @@ function buildEncounter(rng, level, party, diff, tags) {
     if (!o) o = { base: MON[0], n: 1, leader: null, raw: 25, adj: 25 };
   }
   const parts = []; if (o.leader) parts.push([o.leader, 1]); parts.push([o.base, o.n]);
-  return { text: encText(parts), xp: o.raw, adj: Math.round(o.adj), rating: rateXP(o.adj, level, party), level };
+  return { text: encText(parts), xp: o.raw, adj: Math.round(o.adj), rating: rateXP(o.adj, level, party), level, party };
 }
 function buildClimax(rng, level, party, tags, villainName) {
   level = clamp(level, 1, 20);
@@ -274,7 +274,7 @@ function buildClimax(rng, level, party, tags, villainName) {
     }
   }
   const text = `${villainName} (use the ${v[0]} stat block, CR ${crLabel(v[1])})` + (best.m ? ` + ${best.n} × ${best.m[0]} (CR ${crLabel(best.m[1])})` : "");
-  return { text, adj: Math.round(best.adj), rating: rateXP(best.adj, level, party), level, climax: true };
+  return { text, xp: vx + (best.m ? best.n * xpOf(best.m[1]) : 0), adj: Math.round(best.adj), rating: rateXP(best.adj, level, party), level, party, climax: true };
 }
 
 /* ======================= Content tables ======================= */

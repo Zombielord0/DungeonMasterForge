@@ -77,7 +77,7 @@ const { chromium } = require("playwright");
         for (let i = 0; i < 40; i++) {
           const res = randomEncounter(makeRng("c6", level, diff, i), "forest", level, 4, diff);
           if (!res) continue;
-          const g = res.groups[0], adj = g.count * monsterXP(res.monster) * mult(g.count);
+          const n = res.groups.reduce((a, g) => a + g.count, 0), adj = res.groups.reduce((a, g) => a + g.count * monsterXP(res.mons[g.stat]), 0) * mult(n);
           if (tier.indexOf(rateXP(adj, level, 4)) < tier.indexOf(diff[0].toUpperCase() + diff.slice(1))) under++;
         }
         if (under > 4) short.push(`${level} ${diff}: ${under}/40 under`);
@@ -87,7 +87,7 @@ const { chromium } = require("playwright");
       const miss24 = [];
       for (const [level, diff] of [[1, "low"], [5, "moderate"], [12, "high"]]) for (let i = 0; i < 20; i++) {
         const res = randomEncounter(makeRng("c6-24", level, diff, i), "forest", level, 4, diff, pool24, "2024");
-        if (res && rateXP2024(res.groups[0].count * monsterXP(res.monster), level, 4).toLowerCase() !== diff) miss24.push(level + " " + diff);
+        if (res && rateXP2024(res.groups.reduce((a, g) => a + g.count * monsterXP(res.mons[g.stat]), 0), level, 4).toLowerCase() !== diff) miss24.push(level + " " + diff);
       }
       out.random2024 = miss24.length <= 6; why.random2024 = miss24.join(", ");
 
@@ -125,6 +125,41 @@ const { chromium } = require("playwright");
       out.gestalt2024 = encMath(c24, e24, { classic: true }).adj === 400 && encMath(c24, e24, { classic: true }).rating === encMath(c14, e14).rating
         && !encMath(c24, e24, { classic: true }).revised;
       why.gestalt2024 = JSON.stringify(encMath(c24, e24, { classic: true }));
+      // round 2 (owner: "fix the remaining things")
+      // a campaign with no rules chosen follows its party's rules (all 2024 characters: the 2024 budget), else 2014
+      const hero = pcEnsure(generateCharacter({ seed: "c6r2", name: "Ria", cls: "Fighter", level: 1, ed: "2024" })); PCS.roster.push(hero);
+      const loose = { id: "c6-loose", name: "Loose", party: [{ id: "p1", pcId: hero.id, name: "Ria" }, { id: "p2", name: "B" }, { id: "p3", name: "C" }, { id: "p4", name: "D" }], currentLevel: 1, encounters: [] };
+      const bare = { ...camp("x"), sourceRules: undefined };
+      out.noRules = campaignEdition(loose) === "2024" && encMath(loose, enc(loose, "Goblin Warrior", 4)).revised === true && campaignEdition(bare) === "2014"
+        && !encMath(bare, enc(bare, "Goblin", 4)).revised && makeEnemies([{ name: "Mummy lord", stat: "Mummy lord", cr: 15, count: 1 }], loose)[0].hp === 187;
+      why.noRules = JSON.stringify([campaignEdition(loose), encMath(loose, enc(loose, "Goblin Warrior", 4))]);
+      PCS.roster = PCS.roster.filter(x => x.id !== hero.id);
+      // one-shot adventures seeded into a 2024 campaign use its stat blocks
+      const shot = { ...camp("2024"), id: "c6-shot", chapters: [{ id: "ch1", title: "Scene" }], gen: { mode: "auto", seed: "s", settings: { party: 4 }, locations: [{ name: "Crypt" }],
+        outline: { kind: "oneshot", level: 15, scenes: [{ title: "Scene", loc: 0, enc: { text: "1 × Mummy lord (CR 15)" } }] } } };
+      seedEncounters(shot);
+      out.oneShot = shot.encounters[0]?.enemies[0]?.hp === 187 && shot.encounters[0].enemies[0].statEdition === "2024";
+      why.oneShot = JSON.stringify(shot.encounters[0]?.enemies[0]);
+      // the Adventure tab shows the 2024 budget rating next to the 2014 one
+      const planned = buildEncounter(makeRng("c6adv"), 5, 4, "hard", null);
+      out.adventure2024 = planned.party === 4 && /2024 budget: (Low|Moderate|High|Beyond High)/.test(encHTML(planned)) && /2024 budget/.test(encLine(planned));
+      why.adventure2024 = encHTML(planned);
+      // the Gestalt line says its Standard rating is the 2014 one in a 2024 campaign
+      out.gestaltLabel = /Standard rating \w+ \(2014 rules\)/.test(gbStdLabel("Hard", true)) && gbStdLabel("Hard", false) === "Standard rating Hard";
+      // random encounters can mix two kinds of monster, still inside the asked difficulty
+      let mixed = 0, off = 0;
+      for (let i = 0; i < 60; i++) {
+        const res = randomEncounter(makeRng("c6mix", i), "forest", 6, 4, "hard");
+        if (!res) continue;
+        if (res.groups.length > 1) mixed++;
+        const n = res.groups.reduce((a, g) => a + g.count, 0), xp = res.groups.reduce((a, g) => a + g.count * monsterXP(res.mons[g.stat]), 0);
+        if (rateXP(xp * mult(n), 6, 4) !== "Hard") off++;
+      }
+      const articles = Array.from({ length: 60 }, (_, i) => randomEncounter(makeRng("c6mix", i), "forest", 6, 4, "hard")?.hook || "").filter(h => /\b[Aa] [AEIOU]/.test(h));
+      out.mixedRandom = mixed >= 10 && off <= 8 && !articles.length; why.mixedRandom = mixed + " mixed, " + off + " off " + articles.slice(0, 3).join(" / ");
+      // the Mage's guide line says its AC without mage armor
+      out.mageNote = /AC 15 \(12 without mage armor\)/.test(encGuide(c14, { ...enc(c14, "Mage", 1), enemies: makeEnemies([{ name: "Mage", stat: "Mage", cr: 6, count: 1 }], c14) }).map(x => [].concat(x[1]).join(" ")).join(" "));
+      why.mageNote = JSON.stringify(makeEnemies([{ name: "Mage", stat: "Mage", cr: 6, count: 1 }], c14)[0]);
       return { out, why };
     });
     for (const [key, value] of Object.entries(r.out)) assert.ok(value === true, "C6 fix " + key + ": " + (r.why[key] || ""));

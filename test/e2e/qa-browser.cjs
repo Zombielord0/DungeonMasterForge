@@ -36,7 +36,7 @@ const server = http.createServer((req, res) => {
       const bad = [], seen = { lone: 0, group: 0 };
       for (const env of RAND_ENVS.map(e => e[0])) for (let lv = 1; lv <= 8; lv++) for (let k = 0; k < 6; k++) {
         const e = randomEncounter(makeRng("qa", env, lv, k), env, lv, 1 + (k % 4), ["easy", "medium", "hard"][k % 3]); if (!e) continue;
-        if (e.groups[0].count === 1) { seen.lone++; if (/themselves|with one keeping|their lair|they lost/.test(e.hook)) bad.push(e.hook); } else seen.group++;
+        if (e.groups.reduce((a, g) => a + g.count, 0) === 1) { seen.lone++; /* two kinds of monster make a group (C6 round 2) */ if (/themselves|with one keeping|their lair|they lost/.test(e.hook)) bad.push(e.hook); } else seen.group++;
       }
       return { bad, seen, same: RAND_HOOKS.length === RAND_HOOKS_ONE.length };
     });

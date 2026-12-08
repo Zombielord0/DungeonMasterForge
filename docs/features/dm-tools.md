@@ -39,7 +39,11 @@ Moved here from `CLAUDE.md` on 2026-11-17, unchanged except that `public/index.h
 - `monByName(pool, name)` finds a stat block by exact name, or by a unique case-insensitive name among SRD rows, so the generator's "Mummy lord" opens the Mummy Lord.
 - Fight-window damage: `fightDefenseParse` reads a defense line clause by clause. Plain damage types apply; a type named in a qualified clause ("…from nonmagical attacks") is left to the DM; a clause with no damage type leaves everything to the DM. Summoned allies' lists work too.
 - **2024 monster data:** defenses, condition immunities and "Medium or Small" sizes were checked against SRD 5.2.1. The corrections are in `tools/srd-2024-monster-fixes.json`, which `tools/convert-srd-monsters.py` applies, so a re-run keeps them.
-- **Not changed:** Gestalt encounter ratings (`gbEncMath`, through `encMath(c, e, { classic: true })`) and the Adventure generator's planning still use the 2014 maths, in 2024 campaigns too; random encounters are still one kind of monster.
+- **Which rules:** `campaignEdition(c)` is the campaign's chosen rules, else "2024" when every party character with a sheet uses 2024, else "2014". `encMath`, `editionFoe` and random encounters (`randRoll`, `randEd`) use it.
+- **Gestalt ratings** (`gbEncMath`, through `encMath(c, e, { classic: true })`) use the 2014 maths in 2024 campaigns too; the line says so (`gbStdLabel`: "Standard rating Hard (2014 rules)").
+- **The Adventure generator** still plans with the 2014 maths (saved plans are rebuilt from their seed, so its picks can't change). `buildEncounter` and `buildClimax` now return `xp` and `party`, and `encHTML`/`encLine` add the 2024 budget rating (`encRating2024`); older saved plans without `party` show only the 2014 one. One-shot scenes now pass the campaign to `newEncounter`.
+- **Random encounters** mix in a second kind about 40% of the tries (a stronger leader or a weaker follower from the same place). `randomEncounter` returns `groups` (strongest first), `monster` (the main kind) and `mons` (name → stat block).
+- **Mage armor:** the guide line shows "AC 15 (12 without mage armor)" when `foeAC` differs from the stat block's base AC.
 - **Companions:** `compKinds` gives the beast list only to a 2014 Beast Master. 2024 Find Steed is a summon card (`SUMMON_SPIRITS["Find Steed"]`, `singleAttack`), tracked with "Track summoned ally". Pact of the Chain adds `CHAIN_FAMILIARS`. The companion picker opens on the character's edition.
 - **Tests:** `npm run test:c6-monsters`.
 
