@@ -396,7 +396,32 @@ const idSCAG = "reference-scag-monk-way-of-the-sun-soul";
     await choose("Monk");
     assert(!await choices.locator('option').evaluateAll(o => o.some(x => x.value === "Way of the Sun Soul")), "strict 2024 excludes 2014-only subclass from new multiclass choices");
     await cancel();
+
+    await start();
+    await choose("Artificer");
+    assert(await go.isEnabled(), "enabled source permits new Artificer advancement");
     await rules("2024", []);
+    await go.click();
+    assert.equal(await dialog.locator('input[name="mcPick"][value="Artificer"]').count(), 0,
+      "stale open dialog must refresh, not add the newly disabled class");
+    assert(await go.isDisabled(), "source change clears the previous class choice");
+    assert.deepEqual((await roster())[0].multi.map(x => [x.cls, x.lv]), [["Monk", 2]],
+      "blocked confirmation leaves the character unchanged");
+    await cancel();
+
+    await seed("2024", {}, [{ cls: "Artificer", lv: 1, subclass: null }]);
+    await start();
+    await choose("Artificer");
+    assert(await go.isEnabled(), "an existing Artificer is eligible to advance after source removal");
+    await go.click();
+    assert.deepEqual((await roster())[0].multi.map(x => [x.cls, x.lv]), [["Artificer", 2]]);
+    const sourceRestrictedFile = await channelFile();
+    const retained = await importViaUI(sourceRestrictedFile, null, /Fighter 1/);
+    assert.deepEqual(retained.multi.map(x => [x.cls, x.lv]), [["Artificer", 2]],
+      "native round trip preserves the grandfathered Artificer");
+    console.log("PASS mid-dialog source removal rejects a new Artificer but preserves existing advancement and native import");
+
+    await seed("2024", {}, [{ cls: "Monk", lv: 2, subclass: null }]);
     await start();
     assert.equal(await dialog.locator('input[name="mcPick"][value="Artificer"]').count(), 0, "new Artificer choice hidden when its source is disabled");
     await cancel();

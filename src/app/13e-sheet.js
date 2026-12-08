@@ -336,6 +336,22 @@ spFiltersSync();
     if(br){if(backgroundSelectionChange(c,br.dataset.bgchoiceRemove,br.dataset.bgchoiceValue,true)){pcPersist();renderRosterMain();}return;}
     if(e.target.closest("[data-core-turn]")){if(edOf(c)==="2024"&&classFeatureLevel(c,"Sorcerer")>=20){delete c.apotheosisUsedThisTurn;pcPersist();renderRosterMain();toast("New turn: Arcane Apotheosis allowance reset.");}return;}
     if(e.target.closest("[data-wizard-book-start]")){if(wizardBookStart(c)){syncGrantedSpells(c);pcPersist();renderRosterMain();}return;}
+    const bookSave=e.target.closest("[data-wizard-book-record], [data-wizard-book-copy]");
+    if(bookSave){
+      const pick=bookSave.closest("[data-wizard-book-controls]")?.querySelector("[data-wizard-book-add]");
+      const key=pick?.value;
+      if(!key)return;
+      if(bookSave.hasAttribute("data-wizard-book-copy")){
+        const q=wizardBookCopyQuote(c,key);
+        if(!q)return;
+        if(!await confirmBox("Record finished spell copy?",q.spell.n+" requires "+q.hours+" hours of copying. Confirm only once the copying is done. This deducts "+q.gp+" GP from this character.","Pay "+q.gp+" GP"))return;
+        const current=wizardBookCopyQuote(c,key);
+        if(rosterCur()!==c||!pick.isConnected||pick.value!==key||!current||current.spell!==q.spell||current.gp!==q.gp||current.hours!==q.hours){toast("The sheet changed. Review the copy before continuing.");return;}
+        const message=wizardBookCopy(c,key);if(message){toast(message);return;}
+      }else if(!wizardBookAdd(c,key)){toast("Choose an eligible new spell.");return;}
+      syncGrantedSpells(c);pcPersist();renderRosterMain();$("[data-wizard-book-add]",main)?.focus();
+      return;
+    }
     const memorize=e.target.closest("[data-wizard-memorize-swap]");
     if(memorize){
       const panel=memorize.closest("[data-wizard-memorize]");
@@ -526,7 +542,12 @@ spFiltersSync();
       }else apply();
       return;
     }
-    if(t.hasAttribute("data-wizard-book-add")){if(t.value&&wizardBookAdd(c,t.value)){syncGrantedSpells(c);pcPersist();renderRosterMain();}}
+    if(t.hasAttribute("data-wizard-book-add")){
+      const panel=t.closest("[data-wizard-book-controls]"),q=t.value?wizardBookCopyQuote(c,t.value):null;
+      $("[data-wizard-book-record]",panel).disabled=!t.value;
+      const copy=$("[data-wizard-book-copy]",panel);copy.hidden=!q;copy.disabled=!q;
+      $("[data-wizard-book-quote]",panel).textContent=q?q.gp+" GP and "+q.hours+" hours for copying an outside spell.":t.value?"Record this spell after handling any copying requirements at the table.":"";
+    }
     else if (t.dataset.left) resSet(c, t.dataset.left, parseInt(t.value) || 0);
     else if (t.dataset.fstyle !== undefined) { c.fightStyles = c.fightStyles || []; c.fightStyles[+t.dataset.fstyle] = t.value; pcRecompute(c); pcPersist(); renderRosterMain(); }
     else if(t.hasAttribute("data-species-size")&&speciesSizeOptions(edOf(c),c.race).includes(t.value)){
