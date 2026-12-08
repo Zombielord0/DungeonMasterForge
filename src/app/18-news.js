@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-08-c5-2024-book-spells", date:"2026-12-08", title:"Every 2024 book spell now has its full rules", go:"spells", items:[
+    "The last spells that showed only a short summary now have their full rules, in the Forge's own words, with the book and page: 33 from Arcana Unleashed (such as Battle Familiar, Summon Dinosaur, Summon Plant and Illusory Dragon), 19 from Heroes of Faerûn (such as Spellfire Flare, Holy Star of Mystra and Syluné's Viper, with their Circle spell rules) and Homunculus Servant from Forge of the Artificer.",
+    "With the 2024 rules, the classes each book lists can prepare and cast them. Summon spells list their creature's statistics in the spell's rules."] },
   { id:"2026-12-08-c5-phb2024-spells", date:"2026-12-08", title:"27 more 2024 Player's Handbook spells have full rules", go:"spells", items:[
     "The 2024 Player's Handbook spells that showed only a short summary now have their full rules, in the Forge's own words, with the page: the smites (Banishing, Blinding, Staggering, Thunderous and Wrathful), the auras (Purity, Vitality, Crusader's Mantle, Circle of Power), Armor of Agathys, Hunger of Hadar, Hail of Thorns, Lightning Arrow, Swift Quiver, Cordon of Arrows, Arcane Gate and more.",
     "Encode Thoughts from Guildmasters' Guide to Ravnica is playable too. The book gives it no class list, so every spellcasting class can take it."] },

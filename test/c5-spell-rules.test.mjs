@@ -63,7 +63,9 @@ test("promotion replaces the summary shell and leaves no reference flags", () =>
 });
 
 test("each C5 2024 spell replaces its own summary row and keeps its identity", () => {
-  assert.ok(core.length >= 27);
+  assert.ok(core.length >= 80);
+  /* every summary row in data/spells.json now has its full rules (C5, 2026-12-08) */
+  for (const ed of ["2014", "2024"]) for (const r of spells[ed].filter(x => x.rulesSummary)) assert.ok(core.some(e => e.name === r.n && e.src === r.src && e.ed === ed), r.n + " still a summary");
   /* a field the summary got wrong, fixed against the book (Cordon of Arrows' material) */
   const FIXED = { "Cordon of Arrows|phb-2024": ["m"] };
   for (const e of core) {

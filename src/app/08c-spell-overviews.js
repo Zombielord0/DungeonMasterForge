@@ -927,7 +927,7 @@ const C5_SPELL_OVERVIEWS = {
   "2024|phb-2024|Blade Ward": {
     intro: "Blade Ward wraps the caster in a protective ward that makes attacks against them less likely to land.",
     detailTitle: "Appearance",
-    detail: "A faint ward surrounds the caster and turns aside incoming blows.",
+    detail: "A protective ward surrounds the caster, making blows harder to land.",
     source: "https://www.dndbeyond.com/sources/dnd/phb-2024", sourceLabel: "Player's Handbook (2024), p. 247"
   },
   "2024|phb-2024|Blinding Smite": {
@@ -951,7 +951,7 @@ const C5_SPELL_OVERVIEWS = {
   "2024|phb-2024|Compelled Duel": {
     intro: "Compelled Duel challenges one creature, which is then drawn to fight the caster and stay near them.",
     detailTitle: "Appearance",
-    detail: "The caster calls out a challenge, and the target finds it hard to turn on anyone else or walk away.",
+    detail: "The target finds it hard to turn on anyone but the caster, or to walk away from them.",
     source: "https://www.dndbeyond.com/sources/dnd/phb-2024", sourceLabel: "Player's Handbook (2024), p. 252"
   },
   "2024|phb-2024|Cordon of Arrows": {
@@ -975,7 +975,7 @@ const C5_SPELL_OVERVIEWS = {
   "2024|phb-2024|Destructive Wave": {
     intro: "Destructive Wave sends a shock of holy or unholy energy rolling out from the caster, battering chosen foes and knocking them down.",
     detailTitle: "Appearance",
-    detail: "The caster strikes the ground, and a ripple of thunder and divine energy rolls outward.",
+    detail: "A ripple of thunder and divine energy rolls outward from the caster.",
     source: "https://www.dndbeyond.com/sources/dnd/phb-2024", sourceLabel: "Player's Handbook (2024), p. 261"
   },
   "2024|phb-2024|Elemental Weapon": {
@@ -1055,6 +1055,324 @@ const C5_SPELL_OVERVIEWS = {
     detailTitle: "Appearance",
     detail: "A weightless ribbon of glowing energy forms beside the caster and can be carried around like a strip of cloth.",
     source: "https://www.dndbeyond.com/sources/dnd/ggr", sourceLabel: "Guildmasters’ Guide to Ravnica, p. 47"
+  },
+  "2024|hof|Alustriel's Mooncloak": {
+    intro: "Alustriel's Mooncloak bathes the caster and nearby allies in protective moonlight, which can be spent at the end to free someone or heal them.",
+    detailTitle: "Appearance",
+    detail: "Soft moonlight spreads out around the caster and moves with them.",
+    source: "https://www.dndbeyond.com/sources/dnd/frhof", sourceLabel: "Forgotten Realms: Heroes of Faerûn, p. 142"
+  },
+  "2024|hof|Backlash": {
+    intro: "Backlash lets the caster blunt a hit they have just taken and lash the attacker with force in return.",
+    detailTitle: "Appearance",
+    detail: "A flash of warding energy meets the blow, and a burst of force can strike back at whoever dealt it.",
+    source: "https://www.dndbeyond.com/sources/dnd/frhof", sourceLabel: "Forgotten Realms: Heroes of Faerûn, p. 142"
+  },
+  "2024|hof|Blade of Disaster": {
+    intro: "Blade of Disaster opens a blade-shaped tear between worlds that the caster sends slicing through foes and through any barrier.",
+    detailTitle: "Appearance",
+    detail: "A 3-foot rift shaped like a blade hangs in the air, cutting a path of raw force wherever it is sent.",
+    source: "https://www.dndbeyond.com/sources/dnd/frhof", sourceLabel: "Forgotten Realms: Heroes of Faerûn, p. 143"
+  },
+  "2024|hof|Cacophonic Shield": {
+    intro: "Cacophonic Shield surrounds the caster with a roar of sound that batters and deafens anyone who comes close, and throws off ranged attacks.",
+    detailTitle: "Appearance",
+    detail: "Booming echoes ring out all around the caster and move with them.",
+    source: "https://www.dndbeyond.com/sources/dnd/frhof", sourceLabel: "Forgotten Realms: Heroes of Faerûn, p. 143"
+  },
+  "2024|hof|Conjure Constructs": {
+    intro: "Conjure Constructs summons a cluster of clockwork spirits that can strike foes with force or shield allies.",
+    detailTitle: "Appearance",
+    detail: "A neat group of ghostly mechanical figures, like modrons, marches where the caster directs.",
+    source: "https://www.dndbeyond.com/sources/dnd/frhof", sourceLabel: "Forgotten Realms: Heroes of Faerûn, p. 143"
+  },
+  "2024|hof|Death Armor": {
+    intro: "Death Armor wraps a creature in a dark aura that helps it cling to life and harms those who strike it up close.",
+    detailTitle: "Appearance",
+    detail: "An inky shadow clings around the protected creature.",
+    source: "https://www.dndbeyond.com/sources/dnd/frhof", sourceLabel: "Forgotten Realms: Heroes of Faerûn, p. 143"
+  },
+  "2024|hof|Deryan's Helpful Homunculi": {
+    intro: "Deryan's Helpful Homunculi calls up little ghostly helpers that work beside the caster at a craft, finishing the job in half the time.",
+    detailTitle: "Appearance",
+    detail: "Small, intangible constructs, such as homunculi, bustle around the caster's workbench.",
+    source: "https://www.dndbeyond.com/sources/dnd/frhof", sourceLabel: "Forgotten Realms: Heroes of Faerûn, p. 143"
+  },
+  "2024|hof|Dirge": {
+    intro: "Dirge spreads a mournful, deathly power around the caster that stops healing and drains the strength of those caught in it.",
+    detailTitle: "Appearance",
+    detail: "A dark aura of death spreads out from the caster, dragging creatures to the ground.",
+    source: "https://www.dndbeyond.com/sources/dnd/frhof", sourceLabel: "Forgotten Realms: Heroes of Faerûn, p. 144"
+  },
+  "2024|hof|Doomtide": {
+    intro: "Doomtide releases a rolling cloud of black fog that fills minds with dread as it drifts away from the caster.",
+    detailTitle: "Appearance",
+    detail: "A sphere of inky, lightless fog creeps across the ground, away from the caster.",
+    source: "https://www.dndbeyond.com/sources/dnd/frhof", sourceLabel: "Forgotten Realms: Heroes of Faerûn, p. 144"
+  },
+  "2024|hof|Elminster's Effulgent Spheres": {
+    intro: "Elminster's Effulgent Spheres sets glowing orbs circling the caster, each one ready to soak up elemental harm or be thrown as a blast.",
+    detailTitle: "Appearance",
+    detail: "Six spheres of shifting colours orbit the caster.",
+    source: "https://www.dndbeyond.com/sources/dnd/frhof", sourceLabel: "Forgotten Realms: Heroes of Faerûn, p. 144"
+  },
+  "2024|hof|Elminster's Elusion": {
+    intro: "Elminster's Elusion surrounds the caster with wards that help them shrug off spells and magic.",
+    detailTitle: "Appearance",
+    detail: "Faint arcane wards shimmer around the caster.",
+    source: "https://www.dndbeyond.com/sources/dnd/frhof", sourceLabel: "Forgotten Realms: Heroes of Faerûn, p. 144"
+  },
+  "2024|hof|Holy Star of Mystra": {
+    intro: "Holy Star of Mystra sets a shining star above the caster that shields them, fires bolts of light and can turn spells back on those who cast them.",
+    detailTitle: "Appearance",
+    detail: "A bright mote of light hovers over the caster's head.",
+    source: "https://www.dndbeyond.com/sources/dnd/frhof", sourceLabel: "Forgotten Realms: Heroes of Faerûn, p. 145"
+  },
+  "2024|hof|Laeral's Silver Lance": {
+    intro: "Laeral's Silver Lance fires a long beam of silver energy that strikes chosen foes in its path and knocks them down.",
+    detailTitle: "Appearance",
+    detail: "A straight lance of silver light bursts out from the caster.",
+    source: "https://www.dndbeyond.com/sources/dnd/frhof", sourceLabel: "Forgotten Realms: Heroes of Faerûn, p. 145"
+  },
+  "2024|hof|Simbul's Synostodweomer": {
+    intro: "Simbul's Synostodweomer lets a creature turn its own spellcasting into healing for itself.",
+    detailTitle: "Appearance",
+    detail: "Each time the creature casts a spell, healing energy flows through it.",
+    source: "https://www.dndbeyond.com/sources/dnd/frhof", sourceLabel: "Forgotten Realms: Heroes of Faerûn, p. 145"
+  },
+  "2024|hof|Songal's Elemental Suffusion": {
+    intro: "Songal's Elemental Suffusion fills the caster with a genie's elemental might, letting them fly and send out bursts of energy.",
+    detailTitle: "Appearance",
+    detail: "The caster rises into the air, pulsing with elemental power that knocks nearby foes off their feet.",
+    source: "https://www.dndbeyond.com/sources/dnd/frhof", sourceLabel: "Forgotten Realms: Heroes of Faerûn, p. 145"
+  },
+  "2024|hof|Spellfire Flare": {
+    intro: "Spellfire Flare hurls a blast of brilliant spellfire that ignores most cover.",
+    detailTitle: "Appearance",
+    detail: "A bolt of dazzling fire streaks from the caster's hand.",
+    source: "https://www.dndbeyond.com/sources/dnd/frhof", sourceLabel: "Forgotten Realms: Heroes of Faerûn, p. 146"
+  },
+  "2024|hof|Spellfire Storm": {
+    intro: "Spellfire Storm raises a column of spellfire that burns those inside and can snuff out spells cast inside it.",
+    detailTitle: "Appearance",
+    detail: "A towering pillar of brilliant fire stands over the area, bright as day.",
+    source: "https://www.dndbeyond.com/sources/dnd/frhof", sourceLabel: "Forgotten Realms: Heroes of Faerûn, p. 146"
+  },
+  "2024|hof|Syluné's Viper": {
+    intro: "Syluné's Viper coils a ghostly snake around the caster that shields them, helps them climb and can lash out with a venomous bite.",
+    detailTitle: "Appearance",
+    detail: "A shimmering spectral serpent wraps around the caster's body.",
+    source: "https://www.dndbeyond.com/sources/dnd/frhof", sourceLabel: "Forgotten Realms: Heroes of Faerûn, p. 147"
+  },
+  "2024|hof|Wardaway": {
+    intro: "Wardaway knocks a creature off balance with a burst of force, slowing it and limiting what it can do on its next turn.",
+    detailTitle: "Appearance",
+    detail: "A wave of disorienting force strikes the target and leaves it reeling.",
+    source: "https://www.dndbeyond.com/sources/dnd/frhof", sourceLabel: "Forgotten Realms: Heroes of Faerûn, p. 147"
+  },
+  "2024|efota|Homunculus Servant": {
+    intro: "Homunculus Servant builds a small loyal construct that helps in a fight, speaks to the caster mind to mind and can carry the caster's touch spells to others.",
+    detailTitle: "Appearance",
+    detail: "A tiny construct of the caster's design, such as a mechanical bird, a winged vial or a walking cauldron.",
+    source: "https://www.dndbeyond.com/sources/dnd/efota", sourceLabel: "Eberron: Forge of the Artificer, p. 21"
+  },
+  "2024|au|Aura of Evasion": {
+    intro: "Aura of Evasion surrounds the caster with an aura of quickness that helps nearby allies dodge blasts and explosions.",
+    detailTitle: "Appearance",
+    detail: "A quickening aura spreads out around the caster and moves with them.",
+    source: "https://www.dndbeyond.com/sources/dnd/au", sourceLabel: "Arcana Unleashed, p. 35"
+  },
+  "2024|au|Battle Familiar": {
+    intro: "Battle Familiar conjures a fighting companion in animal shape, or turns the caster's existing familiar into one for an hour.",
+    detailTitle: "Appearance",
+    detail: "An animal of the caster's choice appears, though it is really a celestial, fey or fiendish spirit, built as a brute, a flyer or a stalker.",
+    source: "https://www.dndbeyond.com/sources/dnd/au", sourceLabel: "Arcana Unleashed, p. 35"
+  },
+  "2024|au|Catnap": {
+    intro: "Catnap puts willing companions into a short, deep sleep that leaves them as refreshed as a proper rest.",
+    detailTitle: "Appearance",
+    detail: "With a calming wave of the caster's hand, the chosen creatures drift off to sleep.",
+    source: "https://www.dndbeyond.com/sources/dnd/au", sourceLabel: "Arcana Unleashed, p. 37"
+  },
+  "2024|au|Detonate": {
+    intro: "Detonate turns one creature into the heart of a huge fiery blast that sweeps over everything around it.",
+    detailTitle: "Appearance",
+    detail: "The target bursts with flame from within, and a wave of fire rolls out in every direction.",
+    source: "https://www.dndbeyond.com/sources/dnd/au", sourceLabel: "Arcana Unleashed, p. 38"
+  },
+  "2024|au|Disruptive Tune": {
+    intro: "Disruptive Tune fills an area with a nagging melody that breaks spellcasters' focus and makes it hard for them to hold on to their magic.",
+    detailTitle: "Appearance",
+    detail: "A jarring tune rings out over the area for a moment.",
+    source: "https://www.dndbeyond.com/sources/dnd/au", sourceLabel: "Arcana Unleashed, p. 38"
+  },
+  "2024|au|Distorted Distance": {
+    intro: "Distorted Distance makes the space in a wide area seem to stretch or shrink, slowing foes and hurrying allies.",
+    detailTitle: "Appearance",
+    detail: "Distances inside the area bend and warp before the eyes.",
+    source: "https://www.dndbeyond.com/sources/dnd/au", sourceLabel: "Arcana Unleashed, p. 38"
+  },
+  "2024|au|Dueling Ground": {
+    intro: "Dueling Ground marks out a magic ring where willing duelists can fight safely, with the loser carried out alive.",
+    detailTitle: "Appearance",
+    detail: "A glowing circle of runes rings the ground, and a crown of matching runes flashes over the last one standing.",
+    source: "https://www.dndbeyond.com/sources/dnd/au", sourceLabel: "Arcana Unleashed, p. 38"
+  },
+  "2024|au|Enervation": {
+    intro: "Enervation links the caster to a foe with a tendril of inky shadow that drains its life to heal the caster.",
+    detailTitle: "Appearance",
+    detail: "An inky black tendril stretches from the caster to the target.",
+    source: "https://www.dndbeyond.com/sources/dnd/au", sourceLabel: "Arcana Unleashed, p. 38"
+  },
+  "2024|au|Entrancing Mirrors": {
+    intro: "Entrancing Mirrors surrounds a few creatures with illusory mirrors that leave them dazed and bewildered.",
+    detailTitle: "Appearance",
+    detail: "Dozens of shimmering mirrors spring up around the targets, reflecting them endlessly.",
+    source: "https://www.dndbeyond.com/sources/dnd/au", sourceLabel: "Arcana Unleashed, p. 39"
+  },
+  "2024|au|Festering Blast": {
+    intro: "Festering Blast sprays a long stream of sickening miasma that poisons those it touches and keeps eating at them.",
+    detailTitle: "Appearance",
+    detail: "A wide line of foul, festering vapour blasts out from the caster.",
+    source: "https://www.dndbeyond.com/sources/dnd/au", sourceLabel: "Arcana Unleashed, p. 39"
+  },
+  "2024|au|Fractured Awareness": {
+    intro: "Fractured Awareness floods a creature's mind with visions of countless futures, hurting it and leaving it unable to act with confidence.",
+    detailTitle: "Appearance",
+    detail: "There is little to see; the target reels as conflicting glimpses of the future crowd its mind.",
+    source: "https://www.dndbeyond.com/sources/dnd/au", sourceLabel: "Arcana Unleashed, p. 40"
+  },
+  "2024|au|Grave Ground": {
+    intro: "Grave Ground raises a field of grasping skeletal hands that hinder and weaken the caster's enemies.",
+    detailTitle: "Appearance",
+    detail: "Bony hands claw up out of the earth across the chosen squares.",
+    source: "https://www.dndbeyond.com/sources/dnd/au", sourceLabel: "Arcana Unleashed, p. 40"
+  },
+  "2024|au|Hindsight": {
+    intro: "Hindsight lets the caster watch the last ten years of a place's history unfold before their eyes.",
+    detailTitle: "Appearance",
+    detail: "Visions of the past race across the caster's sight, which they can slow, stop or rewind at will.",
+    source: "https://www.dndbeyond.com/sources/dnd/au", sourceLabel: "Arcana Unleashed, p. 40"
+  },
+  "2024|au|Illusory Dragon": {
+    intro: "Illusory Dragon conjures a huge dragon out of shadow that terrifies the caster's foes and breathes real harm on them.",
+    detailTitle: "Appearance",
+    detail: "A towering dragon made of shadow looms over the battlefield, solid enough to touch.",
+    source: "https://www.dndbeyond.com/sources/dnd/au", sourceLabel: "Arcana Unleashed, p. 40"
+  },
+  "2024|au|Inflict Doubt": {
+    intro: "Inflict Doubt fills a creature with self-doubt, so everything it tries becomes harder.",
+    detailTitle: "Appearance",
+    detail: "There is nothing to see; the target simply hesitates and second-guesses itself.",
+    source: "https://www.dndbeyond.com/sources/dnd/au", sourceLabel: "Arcana Unleashed, p. 40"
+  },
+  "2024|au|Invulnerability": {
+    intro: "Invulnerability makes the caster completely immune to harm for a short time.",
+    detailTitle: "Appearance",
+    detail: "The caster becomes untouchable, with every blow and blast failing to hurt them.",
+    source: "https://www.dndbeyond.com/sources/dnd/au", sourceLabel: "Arcana Unleashed, p. 41"
+  },
+  "2024|au|Iron Body": {
+    intro: "Iron Body turns a willing creature into living metal, making it far harder to hurt or hinder.",
+    detailTitle: "Appearance",
+    detail: "The creature's body takes on the sheen and weight of iron.",
+    source: "https://www.dndbeyond.com/sources/dnd/au", sourceLabel: "Arcana Unleashed, p. 41"
+  },
+  "2024|au|Lightning Ring": {
+    intro: "Lightning Ring surrounds the caster with a ring of crackling lightning that shocks anyone nearby, and can fire bolts outward.",
+    detailTitle: "Appearance",
+    detail: "A ring of electricity circles the caster, booming and crackling, and spits out straight bolts of lightning.",
+    source: "https://www.dndbeyond.com/sources/dnd/au", sourceLabel: "Arcana Unleashed, p. 41"
+  },
+  "2024|au|Moment of Prescience": {
+    intro: "Moment of Prescience gives the caster a perfect flash of insight, turning a failure into a success or a hit against them into a miss.",
+    detailTitle: "Appearance",
+    detail: "There is nothing to see; the caster simply knows what is coming a heartbeat before it happens.",
+    source: "https://www.dndbeyond.com/sources/dnd/au", sourceLabel: "Arcana Unleashed, p. 42"
+  },
+  "2024|au|Mordenkainen's Lucubration": {
+    intro: "Mordenkainen's Lucubration lets a wizard recover some of the lower-level magic they have already used.",
+    detailTitle: "Appearance",
+    detail: "There is nothing to see; some of the caster's spent magic simply returns to them.",
+    source: "https://www.dndbeyond.com/sources/dnd/au", sourceLabel: "Arcana Unleashed, p. 42"
+  },
+  "2024|au|Negative Energy Flood": {
+    intro: "Negative Energy Flood blasts a creature with deathly energy that can raise it as a zombie, or strengthens it if it is already undead.",
+    detailTitle: "Appearance",
+    detail: "Ribbons of dark energy lash out from the caster and wrap around the target.",
+    source: "https://www.dndbeyond.com/sources/dnd/au", sourceLabel: "Arcana Unleashed, p. 42"
+  },
+  "2024|au|Power Word Pain": {
+    intro: "Power Word Pain racks a creature with agony that slows it and makes everything it tries harder.",
+    detailTitle: "Appearance",
+    detail: "The caster speaks one terrible word, and the target is gripped by waves of pain.",
+    source: "https://www.dndbeyond.com/sources/dnd/au", sourceLabel: "Arcana Unleashed, p. 42"
+  },
+  "2024|au|Reweave Fate": {
+    intro: "Reweave Fate lets the caster tug on fate to give a failing creature a second, better chance, and strengthen it if the new try succeeds.",
+    detailTitle: "Appearance",
+    detail: "With a small gesture, the caster pulls a hidden thread and the moment plays out again.",
+    source: "https://www.dndbeyond.com/sources/dnd/au", sourceLabel: "Arcana Unleashed, p. 42"
+  },
+  "2024|au|Spirit Lantern": {
+    intro: "Spirit Lantern hangs a ghostly lantern over the caster that gathers the souls of fallen foes and spends them to harm, mend or protect.",
+    detailTitle: "Appearance",
+    detail: "A black lantern floats above the caster, glowing dimly, and the spirits of fallen enemies stream into it.",
+    source: "https://www.dndbeyond.com/sources/dnd/au", sourceLabel: "Arcana Unleashed, p. 43"
+  },
+  "2024|au|Summon Dinosaur": {
+    intro: "Summon Dinosaur calls up the spirit of a giant prehistoric beast to fight alongside the caster.",
+    detailTitle: "Appearance",
+    detail: "A huge armoured, horned or great-jawed dinosaur appears, depending on the caster's choice.",
+    source: "https://www.dndbeyond.com/sources/dnd/au", sourceLabel: "Arcana Unleashed, p. 43"
+  },
+  "2024|au|Summon Plant": {
+    intro: "Summon Plant calls up a living plant spirit to fight for the caster: a fungus, a tree or a vine.",
+    detailTitle: "Appearance",
+    detail: "A large walking fungus, tree or tangle of vines appears, depending on the caster's choice.",
+    source: "https://www.dndbeyond.com/sources/dnd/au", sourceLabel: "Arcana Unleashed, p. 44"
+  },
+  "2024|au|Transfix": {
+    intro: "Transfix gives the caster an unearthly allure that draws a creature helplessly toward them and torments it when it arrives.",
+    detailTitle: "Appearance",
+    detail: "The caster's appearance becomes strange and captivating, and the charmed creature walks toward them as if in a trance.",
+    source: "https://www.dndbeyond.com/sources/dnd/au", sourceLabel: "Arcana Unleashed, p. 44"
+  },
+  "2024|au|Uncertain Footing": {
+    intro: "Uncertain Footing fills the ground around a few creatures with false hazards that slow them down.",
+    detailTitle: "Appearance",
+    detail: "Illusory rocks and spikes appear around the targets' feet.",
+    source: "https://www.dndbeyond.com/sources/dnd/au", sourceLabel: "Arcana Unleashed, p. 44"
+  },
+  "2024|au|Vision of Elapsing Eons": {
+    intro: "Vision of Elapsing Eons traps a creature in an illusion of ages passing in moments, freezing it in place as it watches the world crumble.",
+    detailTitle: "Appearance",
+    detail: "To the target, everything around it decays and falls to dust while it stands frozen.",
+    source: "https://www.dndbeyond.com/sources/dnd/au", sourceLabel: "Arcana Unleashed, p. 45"
+  },
+  "2024|au|Wail of the Banshee": {
+    intro: "Wail of the Banshee unleashes a deathly scream that can kill weaker creatures outright and deafen stronger ones.",
+    detailTitle: "Appearance",
+    detail: "The caster lets out a ghastly, piercing shriek.",
+    source: "https://www.dndbeyond.com/sources/dnd/au", sourceLabel: "Arcana Unleashed, p. 45"
+  },
+  "2024|au|Waves of Exhaustion": {
+    intro: "Waves of Exhaustion surrounds the caster with a grey glow they can send out in waves that drain the strength from those caught in it.",
+    detailTitle: "Appearance",
+    detail: "A flickering grey nimbus clings to the caster, and waves of grey light wash out from it.",
+    source: "https://www.dndbeyond.com/sources/dnd/au", sourceLabel: "Arcana Unleashed, p. 45"
+  },
+  "2024|au|Wither and Bloom": {
+    intro: "Wither and Bloom spreads death through an area, harming foes and withering plants, while giving one creature in it a burst of healing.",
+    detailTitle: "Appearance",
+    detail: "Plants in the area shrivel and die as necrotic energy washes over it, and one creature glows with renewed life.",
+    source: "https://www.dndbeyond.com/sources/dnd/au", sourceLabel: "Arcana Unleashed, p. 45"
+  },
+  "2024|au|Zone of Amicability": {
+    intro: "Zone of Amicability surrounds the caster with a friendly mood that makes it easier to win people over.",
+    detailTitle: "Appearance",
+    detail: "There is nothing to see; people near the caster simply feel more at ease.",
+    source: "https://www.dndbeyond.com/sources/dnd/au", sourceLabel: "Arcana Unleashed, p. 45"
   },
 };
 function c5SpellBookOverview(ed, s) {
