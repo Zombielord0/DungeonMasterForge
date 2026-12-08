@@ -2,6 +2,12 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-08-c8-combat", date:"2026-12-08", title:"Area effects in the fight window, and heroes' turns", go:"tracker", items:[
+    "💥 Area effect in the fight window: a breath weapon, a Fireball or a trap rolls one save for every creature you tick, then uses each one's resistance, immunity and vulnerability. Rogues and Monks with Evasion take half or nothing.",
+    "A monster with Legendary Resistance can turn a failed save into a success right there, and the 2014 Lucky feat rolls another d20 after a save.",
+    "Each hero has Action, Bonus action and Reaction buttons in the fight; they come back at the start of that hero's turn. Concentration cast from a sheet shows in the fight too.",
+    "Cast a spell by mistake? ↶ Undo on the Spells box gives the slot back.",
+    "Area spells cast from a character sheet now use each monster's damage resistances and immunities."] },
   { id:"2026-12-08-c7-magic-items", date:"2026-12-08", title:"Magic items now work on the character sheet", go:"roster", items:[
     "Items that change your scores now count: Gauntlets of Ogre Power, Headbands, Amulet of Health, the Belts of Giant Strength, Belt of Dwarvenkind and the Ioun Stones. The score box says where the bonus comes from, and hit points follow a Constitution item. For the 2024 belt and Ioun Stone, pick the kind in Item details.",
     "Robe of the Archmagi, Staff of Power, Staff of the Magi and Wand of the War Mage add to AC, spell save DC and spell attacks. Elven Chain and Mithral armor work as written, and barding no longer counts as your own armor.",

@@ -930,7 +930,15 @@ function recordAberrantCast(c,sp,caster,ed){
  if(sp.l===0&&greaterAberrantMark(c)){c.aberrantInspirationReady=true;return "Mark of Inspiration: optional Hit Die effect available in Abilities immediately after this cantrip.";}
  return "";
 }
+/* C8.3: every cast can be undone (13k-cast-undo.js) while nothing else on the sheet has changed */
 function castGo() {
+  const c = ACTX.c, spell = ACTX.cast?.name;
+  if (!c || !ACTX.cast) return castGoRun();
+  const before = JSON.stringify(c);
+  try { castGoRun(); }
+  finally { if (JSON.stringify(c) !== before) { castUndoTake(c, before, spell); castUndoOffer(c); if (!$("#actModal.open") && location.hash === "#roster") renderRosterMain(); } }
+}
+function castGoRun() {
   const c = ACTX.c;
   if (c.armorUntrained) { toast(ARMOR_CASTING_WARNING); return; }
   if (!ACTX.cast) return;
@@ -1025,7 +1033,7 @@ function castGo() {
   }
   if (P.save) {
     const expr = count > 1 ? dice.replace(/^(\d+)d/, (m, n) => `${n * count}d`) : dice;
-    actAoeDialog(c, { aoe: true, title: sp.n, expr, elementalSpell:elemental, save: P.save, dc: K.dc, dtype: P.type || "", noneOnSave: !P.half, singleTarget: !P.area, note: sp.manualEffects ? sp.d : "", desc: `${notes.join(" ")} ${P.area ? "" : "Tick only the target. "}${P.half ? "Half damage on a successful save." : "No damage on a successful save."}${sp.manualEffects ? " " + sp.d : ""}` });
+    actAoeDialog(c, { aoe: true, spell: true, title: sp.n, expr, elementalSpell:elemental, save: P.save, dc: K.dc, dtype: P.type || "", noneOnSave: !P.half, singleTarget: !P.area, note: sp.manualEffects ? sp.d : "", desc: `${notes.join(" ")} ${P.area ? "" : "Tick only the target. "}${P.half ? "Half damage on a successful save." : "No damage on a successful save."}${sp.manualEffects ? " " + sp.d : ""}` });
     return;
   }
   // automatic hits such as Magic Missile: every dart rolls
