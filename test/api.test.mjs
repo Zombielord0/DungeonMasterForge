@@ -1065,3 +1065,30 @@ test("legacy shared stored spells have no revised turn reset and membership remo
   assert.equal(loan.remaining,0);
   assert.equal((await act(AVA,"use")).status,409);
 });
+
+/* C8.4 (2026-12-08): the fight's permissions. Only the DM runs the turn order on phones, and it carries names, whose
+   turn and Bloodied or Down only, whatever the DM's page sends. The DM changes party sheets (fight damage); a player
+   changes only their own, and nobody outside the campaign sees or changes anything. */
+test("C8.4: fights — turn order is the DM's, carries no fight details, and sheets change only by their owner or the DM", async () => {
+  const dm = { id: "u-c8-dm", email: "c8dm@example.com" }, ava = { id: "u-c8-ava", email: "c8ava@example.com" }, ben = { id: "u-c8-ben", email: "c8ben@example.com" }, out = { id: "u-c8-x" };
+  const made = await call(dm, "POST", "campaigns", { name: "C8", displayName: "DM" });
+  const cid = made.body.id;
+  await call(ava, "POST", "join", { code: made.body.code, displayName: "Ava" });
+  await call(ben, "POST", "join", { code: made.body.code, displayName: "Ben" });
+  const turns = { round: 3, rows: [{ name: "Dragon", foe: true, cur: true, state: "Bloodied", hp: 120, conds: ["frightened"], econ: { action: true }, note: "secret" }], pcEcon: { pt1: { action: true } }, casts: { x: { spell: "Bless" } } };
+  assert.equal((await call(ava, "PUT", `campaigns/${cid}/shared/turns`, { data: turns })).status, 403, "a player can't publish a turn order");
+  assert.equal((await call(ava, "DELETE", `campaigns/${cid}/shared/turns`)).status, 403, "a player can't end the DM's");
+  assert.equal((await call(out, "PUT", `campaigns/${cid}/shared/turns`, { data: turns })).status, 403, "an outsider can't either");
+  assert.equal((await call(dm, "PUT", `campaigns/${cid}/shared/turns`, { data: turns })).status, 200);
+  const seen = (await call(ben, "GET", `campaigns/${cid}/shared`)).body.turns.data;
+  assert.deepEqual(seen, { name: "", round: 3, rows: [{ name: "Dragon", foe: true, cur: true, state: "Bloodied" }] }, "no HP, conditions, actions, notes or casts reach the players");
+  // fight damage on sheets
+  await call(ava, "POST", `campaigns/${cid}/characters`, { data: { id: "pc-ava", name: "Ava", hp: 30, hpCur: 30 }, inParty: true });
+  const path = `campaigns/${cid}/characters/pc-ava`;
+  assert.equal((await call(ben, "PUT", path, { data: { id: "pc-ava", name: "Ava", hp: 30, hpCur: 1 }, baseVersion: 1 })).status, 403, "another player can't damage Ava's sheet");
+  assert.equal((await call(out, "PUT", path, { data: { id: "pc-ava", name: "Ava", hp: 30, hpCur: 1 }, baseVersion: 1 })).status, 403, "nor can an outsider");
+  assert.equal((await call(dm, "PUT", path, { data: { id: "pc-ava", name: "Ava", hp: 30, hpCur: 12 }, baseVersion: 1 })).status, 200, "the DM's fight damage to a party sheet is saved");
+  assert.equal((await call(ava, "PUT", path, { data: { id: "pc-ava", name: "Ava", hp: 30, hpCur: 20 }, baseVersion: 2 })).status, 200, "Ava can change her own");
+  const now = (await call(dm, "GET", `campaigns/${cid}/characters`)).body.characters.find(x => x.id === "pc-ava");
+  assert.equal(now.data.hpCur, 20);
+});

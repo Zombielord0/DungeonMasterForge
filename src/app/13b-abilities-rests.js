@@ -4181,8 +4181,9 @@ function pcMixedDamageThroughWard(plan,edition,absorb){
 function actApply(targetId, amount, kind, options={}) {
   const [t, a, b, d] = targetId.split(":");
   if (t === "pc") {
-    const g = PCS.roster.find(c => c.id === a && CharacterProgression.isGestalt(c)); if (g) return GP.gestaltRecordError(g) || !g.gestaltBuild ? "That character can't be changed here." : gbActApply(g, amount, kind); /* 07da */
+    const g = PCS.roster.find(c => c.id === a && CharacterProgression.isGestalt(c)); if (g && !fightCanChangePC(g)) return `Only the DM or ${g.name}'s player can change that sheet.`; if (g) return GP.gestaltRecordError(g) || !g.gestaltBuild ? "That character can't be changed here." : gbActApply(g, amount, kind); /* 07da */
     const p = standardPCById(a); if (!p) return "That character is gone.";
+    if (!fightCanChangePC(p)) return `Only the DM or ${p.name}'s player can change that sheet.`; /* C8.4 */
     const cur = +(p.hpCur ?? p.hp) || 0, max = +p.hp || 0;
     if (kind === "heal") { if(darakhulHungerBlocked(p))return p.name+" cannot regain hit points until the Hunger for Flesh recovery meal."; p.hpCur = Math.max(cur,Math.min(options.halfHpCap?Math.floor(max/2):max,cur+Math.max(0,amount))); const hn = pcHealed(p, cur === 0&&p.hpCur>0); pcPersist(); return `${p.name} regains ${p.hpCur - cur} hit points (${p.hpCur}/${max}).${hn.length ? " " + hn.join(". ") + "." : ""}`; }
     if (kind === "temp") { const gained=giveTemp(p,amount);pcPersist();return gained?`${p.name} has ${amount} temporary hit points.`:`${p.name} keeps their ${+p.hpTemp||0} temporary hit points (they don't stack).`; }
@@ -4201,6 +4202,13 @@ function actApply(targetId, amount, kind, options={}) {
   }
   const k = Store.get(a), e = k && (k.encounters || []).find(x => x.id === b), m = e && e.enemies.find(x => x.id === d);
   if (!m||!encounterCreaturePresent(m,e,k)) return "That creature is gone.";
+  if(kind==="damage"&&options.damageType){ /* C8.1: the foe's own defenses (Elemental Adept ignores resistance to its type) */
+    if(!Number.isSafeInteger(amount)||amount<0)return "Enter nonnegative whole damage.";
+    const typed=fightTypedFoeDamage(fightCreatureDamageProfile(m,k),amount,options.damageType,{context:options.context||"other",bypassType:options.bypassType||""});
+    if(typed===null)return `${m.name}: its defenses need the DM. Apply the final ${options.damageType} damage in the fight window (${amount} before defenses).`;
+    if(typed===0)return `${m.name} takes no ${options.damageType} damage after defenses.`;
+    amount=typed;
+  }
   if(m.summoned?.companion){
     if(!["damage","heal"].includes(kind)||!Number.isSafeInteger(amount)||amount<0)return "Apply companion HP changes manually on its sheet.";
     const before=combatSnapshot(e),ownerBefore=combatConcentrationSnapshot(k,e,m.summoned.pcId);
@@ -4459,6 +4467,15 @@ function aoeSavePreview(target,ability,dc,roller=d20){
   if(!w)return null;
   return fightSavePreview(fightSaveTargetSpec(target.campaign,target.encounter,w,ability,dc,false),"normal",roller);
 }
+/* C8.1: Evasion for heroes (Rogue, Monk, Hunter) and monsters with the trait, besides the homunculus companion */
+function aoeTargetEvasion(t,R){
+  if(!t||R.save!=="dex"||R.noneOnSave)return false;
+  if(companionAreaEvasion(t,R.save,R.noneOnSave))return true;
+  if(t.pc)return areaEvasionPC(t.pc);
+  return !!(t.foe&&t.encounter&&!t.foe.summoned?.companion&&areaEvasionFoe(t.campaign,t.encounter,t.foe));
+}
+/* C8.1: the damage type, when it's one the defenses know; each target's resistance, immunity and vulnerability then apply */
+function aoeDamageType(R){const t=String(R.dtype||"").toLowerCase().trim();return FIGHT_DAMAGE_TYPES.includes(t)?t:"";}
 function aoeSaveDamage(row,noneOnSave){
   if(!row.save)return row.dmg.total;
   if(typeof row.saveOk!=="boolean")return null;
@@ -4479,14 +4496,14 @@ function aoeRoll() {
     if (R.save) {
       save=aoeSavePreview(t,R.save,R.dc)||{ok:null,text:"Saving throw unresolved; confirm success or failure manually."};
     }
-    return { id, name: t.foe ? t.foe.name : t.pc.name, dmg, save, evasion:!!save&&companionAreaEvasion(t,R.save,R.noneOnSave) };
+    return { id, name: t.foe ? t.foe.name : t.pc.name, dmg, save, evasion:!!save&&aoeTargetEvasion(t,R) };
   });
   const amt = r => aoeSaveDamage(r,R.noneOnSave);
   ACTX.aoe.forEach(r => r.saveOk = r.save ? r.save.ok : false);
   const row = (r, i) => `<tr><td><b>${esc(r.name)}</b></td><td>${one ? (i ? `<span class="muted">same roll</span>` : esc(r.dmg.text)) : esc(r.dmg.text)}</td><td>${r.save ? `${esc(r.save.text)}<br><select data-aoeok="${i}" aria-label="${esc(r.name)} save result">${r.saveOk===null?`<option value="" selected>Confirm manually</option>`:""}<option value="0" ${r.saveOk===false?"selected":""}>Failed: ${r.evasion?"half damage (Evasion)":"full damage"}</option><option value="1" ${r.saveOk===true ? "selected" : ""}>Saved: ${r.evasion?"no damage (Evasion)":R.noneOnSave ? "no damage" : "half damage"}</option></select>` : "No save"}</td><td class="aoe-amt" data-aoeamt="${i}">${amt(r)??"Pending"}</td></tr>`;
   ACTX.aoeAmt = amt;
   $("#actBox").innerHTML = `<h3 id="actTitle">${esc(R.title)}</h3>${R.note ? `<p class="hint" style="margin:8px 0 0">${esc(R.note)}</p>` : ""}
-    ${one ? `<p style="margin:8px 0 0"><b>Shared damage roll:</b> ${esc(one.text)}</p>` : ""}<div style="overflow-x:auto;margin-top:10px"><table class="foes aoe-res"><thead><tr><th>Target</th><th>Damage roll${one ? " (shared)" : ""}</th><th>Saving throw</th><th>${esc(R.dtype || "")} damage</th></tr></thead><tbody>${ACTX.aoe.map(row).join("")}</tbody></table></div>
+    ${one ? `<p style="margin:8px 0 0"><b>Shared damage roll:</b> ${esc(one.text)}</p>` : ""}<div style="overflow-x:auto;margin-top:10px"><table class="foes aoe-res"><thead><tr><th>Target</th><th>Damage roll${one ? " (shared)" : ""}</th><th>Saving throw</th><th>${esc(R.dtype || "")} damage${aoeDamageType(R) ? " (before each one's resistance)" : ""}</th></tr></thead><tbody>${ACTX.aoe.map(row).join("")}</tbody></table></div>
     <div class="row" style="justify-content:flex-end;margin-top:14px;flex-wrap:wrap"><button class="btn" type="button" data-actclose style="flex:0 0 auto">Don't apply</button><button class="btn primary" type="button" data-aoeapply style="flex:0 0 auto" autofocus>Apply to all</button></div>`;
   const f = $("#actBox [autofocus]"); if (f) f.focus();
 }
@@ -4495,9 +4512,10 @@ function aoeApply() {
   const current=aoeTargets(ACTX.c,edOf(ACTX.c),ACTX.r.includeSelf);
   if(ACTX.aoe.some(r=>{
     const target=current.find(t=>t.id===r.id);
-    return !!r.evasion!== (!!r.save&&companionAreaEvasion(target,ACTX.r.save,ACTX.r.noneOnSave));
+    return !!r.evasion!== (!!r.save&&aoeTargetEvasion(target,ACTX.r));
   })){toast("Evasion eligibility changed. Reopen the area effect to resolve it safely.");return;}
-  const msgs = ACTX.aoe.map(r => { const n = ACTX.aoeAmt(r); return n ? actApply(r.id, n, "damage",{rolledDamage:true}) : `${r.name} takes no damage.`; });
+  const type=aoeDamageType(ACTX.r),how=type?{damageType:type,context:ACTX.r.spell?"spell":"other",...(ACTX.r.elementalSpell?{bypassType:type}:{})}:{rolledDamage:true};
+  const msgs = ACTX.aoe.map(r => { const n = ACTX.aoeAmt(r); return n ? actApply(r.id, n, "damage",how) : `${r.name} takes no damage.`; });
   const R = ACTX.r, c = ACTX.c;
   if(R.healPerFailedTarget){
     const count=ACTX.aoe.filter(target=>target.save&&!target.saveOk).length;

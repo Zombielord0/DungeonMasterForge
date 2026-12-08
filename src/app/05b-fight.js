@@ -168,10 +168,16 @@ function fightSavePreview(spec,chosen="normal",roller=d20){
     const i=dice.indexOf(1);if(i>=0)dice[i]=roller();
   }
   const raw=mode==="adv"?Math.max(...dice):mode==="dis"?Math.min(...dice):dice[0];
+  const total=fightSaveTotal(spec,raw);
+  return {ok:total>=dc,raw,mode,text:`${ab.toUpperCase()} save: ${dice.join(" / ")} (${mode}), total ${total} vs DC ${dc} — ${total>=dc?"success":"failure"}`};
+}
+/* the d20 that counts, plus the save's bonus and the floors some features give (Starry Form dragon, Indomitable Might) */
+function fightSaveTotal(spec,raw){
+  const {ab,bonus,state,w,conc}=spec,pc=w.pc;
   const keep=pc&&conc&&ab==="con"&&starryForm(pc)==="dragon"?Math.max(10,raw):raw;
   let total=keep+bonus+state.pen;
   if(pc&&ab==="str"&&edOf(pc)==="2024"&&classFeatureLevel(pc,"Barbarian")>=18)total=Math.max(total,+pc.scores.str||0);
-  return {ok:total>=dc,text:`${ab.toUpperCase()} save: ${dice.join(" / ")} (${mode}), total ${total} vs DC ${dc} — ${total>=dc?"success":"failure"}`};
+  return total;
 }
 
 // Save roll results live on the prompt, so redraws and sync cannot offer a free reroll.
@@ -181,6 +187,12 @@ function fightSaveResource(spec,p,kind){
   if(kind==="lucky"){
     if(p.saveRoll||edOf(pc)!=="2024")return null;
     const r=revisedLuckyResource(pc);
+    return r&&resLeft(pc,r)>0?r:null;
+  }
+  if(kind==="lucky14"){
+    /* 2014 Lucky (C8.2): after the roll, before the outcome, spend a point to roll another d20 and use either die */
+    if(!p.saveRoll||p.saveRoll.lucky14||!Number.isSafeInteger(p.saveRoll.raw)||edOf(pc)!=="2014")return null;
+    const r=pcResources(pc).find(x=>x.key==="luckfeat");
     return r&&resLeft(pc,r)>0?r:null;
   }
   if(kind==="indom"){
@@ -194,6 +206,11 @@ function fightResourceSave(spec,p,kind,chosen="normal",roller=d20){
   const r=fightSaveResource(spec,p,kind);
   if(!r)return null;
   const pc=spec.w.pc;
+  if(kind==="lucky14"){
+    const die=roller(),raw=Math.max(p.saveRoll.raw,die),total=fightSaveTotal(spec,raw);
+    pc.used||={};pc.used[r.key]=Math.max(0,+pc.used[r.key]||0)+1;
+    return {...p.saveRoll,ok:total>=spec.dc,raw,lucky14:true,text:`Lucky: extra d20 ${die}, uses ${raw}, total ${total} vs DC ${spec.dc} — ${total>=spec.dc?"success":"failure"}`};
+  }
   const mode=kind==="indom"?p.saveRoll.chosen:chosen;
   const state={...spec.state,adv:[...spec.state.adv],dis:[...spec.state.dis]};
   if(kind==="lucky"||kind==="indom"&&p.saveRoll.lucky)state.adv.push("Lucky feat");
@@ -220,6 +237,7 @@ function fightOnTurn(c, e, prevTurn, prevRound) {
     cd.seenStart = true;
     if (cd.ends === "saveStart") ask(cur, cd, "start");
   }
+  if (cur?.t === "pc") pcEconTurnStart(e, cur); /* C8.3: a hero's action, bonus action and reaction come back */
   if(cur?.pc&&azerothSpecies(cur.pc,"goblin"))delete cur.pc.wowFuryTurn;
   if(prev?.pc&&wowLineage(prev.pc,"troll")==="Zandalari Troll"&&prev.pc.wowZandalariPending){delete prev.pc.wowZandalariPending;prev.pc.heroicInspiration=true;notes.push(prev.name+" gains Heroic Inspiration from Zandalari lineage");}
   if(cur?.pc&&endEncounterRavenQueenBlessing(c,e,cur.pc))notes.push(`${cur.name}'s Raven Queen resistance ends`);
@@ -384,7 +402,7 @@ function fightReset(c, e) {
     for (const cd of [...fightCondList(e, w)]) fightRemoveCond(c, e, w, cd.id);
     if(w.pc)endEncounterRavenQueenBlessing(c,e,w.pc);
   }
-  e.enemies.forEach(m => { m.conds = []; m.conc = null; delete m.legendaryResistanceUsed; delete m.econ; }); e.prompts = []; e.casts = {};
+  e.enemies.forEach(m => { m.conds = []; m.conc = null; delete m.legendaryResistanceUsed; delete m.econ; }); e.prompts = []; e.casts = {}; delete e.pcEcon;
   if(e.bossKit)e.bossKit=bossFresh(e.bossKit.config);
 }
 
@@ -548,7 +566,7 @@ function fightNowHTML(c, e, w) {
     else if (f?.text) body += `<div class="statblock"><p>${esc(f.text).replace(/\n/g, "<br>")}</p></div>`;
     else if(!allyStatic(w.m))body += `<p class="muted">No stat block found for ${esc(w.m.stat || w.name)}.</p>`;
   }
-  else if (w.pc) body = fightCharacterHTML(w.pc);
+  else if (w.pc) body = pcTurnHTML(c, e, w) + fightCharacterHTML(w.pc); /* C8.3 */
   else body = `<p class="muted">${esc(w.name)} has no saved character sheet.</p>`;
   const casters = fightAll(c, e);
   return `<h3 tabindex="-1">${esc(w.name)}</h3>${body}
@@ -587,8 +605,8 @@ function fightRender({ keepAmounts = false } = {}) {
   const rolled = e.enemies.some(m => m.init !== "" && m.init !== null);
   const prompts = e.prompts || [], p0 = prompts[0], saveSpec=p0&&fightSaveSpec(c,e,p0);
   const lr=p0&&["save","conc"].includes(p0.type)?fightLegendaryResistance(c,e,fightWho(c,e,p0.who)):null;
-  const lucky=saveSpec&&fightSaveResource(saveSpec,p0,"lucky"),indom=saveSpec&&fightSaveResource(saveSpec,p0,"indom");
-  const conc = Object.values(e.casts || {});
+  const lucky=saveSpec&&fightSaveResource(saveSpec,p0,"lucky"),lucky14=saveSpec&&fightSaveResource(saveSpec,p0,"lucky14"),indom=saveSpec&&fightSaveResource(saveSpec,p0,"indom");
+  const conc = Object.values(e.casts || {}), sheetConc = fightSheetConcentration(c, e);
   const keepSel = FIGHT.formFor === FIGHT.sel, keep = keepSel ? Object.fromEntries(["fcCond", "fcEnds", "fcCaster", "fcSpell", "fcRounds", "fcAb", "fcDC", "fcCause", "fightMixedDamage", "fightDamageContext", "fightBypassType"].map(id => [id, $("#" + id)?.value])) : {}, keepConc = keepSel && $("#fcConc")?.checked;
   const detailsScroll = keepSel ? $("#fightDetails")?.scrollTop : 0;
   const featuresOpen = keepSel && $("#fightDetails .fight-features")?.open;
@@ -600,19 +618,20 @@ function fightRender({ keepAmounts = false } = {}) {
   const damageTypes = keepAmounts ? new Map($$(damageTypeSelector,box).map(input=>[damageTypeKey(input),input.value])) : null;
   box.innerHTML = `<div class="fight-top"><b>⚔ ${esc(e.name)}</b><span class="muted">${e.round ? `Round ${e.round}` : "Not started"}</span><span class="sp"></span>
       ${rolled ? "" : `<button class="btn sm primary" type="button" data-ea="roll" data-eid="${esc(e.id)}">🎲 Roll enemy initiative</button>`}
+      <button class="btn sm" type="button" data-farea="open">💥 Area effect</button>
       <button class="btn sm" type="button" data-ea="tv" data-eid="${esc(e.id)}">${HOST.enc && HOST.enc.eid === e.id ? "📺 Off TV" : "📺 Show on TV"}</button>
       ${combatHistory(e).some(r => !r.undone) ? `<button class="btn sm" type="button" data-ea="undo" data-eid="${esc(e.id)}">↶ Undo</button>` : ""}
       <button class="btn sm primary" type="button" data-ea="next" data-eid="${esc(e.id)}" ${encOrder(c, e).length ? "" : "disabled"}>Next turn ▶</button>
       <button class="btn sm" type="button" data-fclose="1">✕ Close</button></div>
     ${(c.party || []).length && !rolled ? `<div class="pc-init"><span class="muted">Heroes' initiative:</span>${c.party.map(p => `<label>${esc(p.name || "Hero")} <input type="number" data-ef="pcinit" data-eid="${esc(e.id)}" data-pid="${esc(p.id)}" value="${esc((e.pcInit || {})[p.id] ?? "")}"></label>`).join("")}</div>` : ""}
     ${p0 ? `<div class="fight-rem" role="status">⏳ <span>${esc(p0.text)}</span>${prompts.length > 1 ? `<span class="muted">(+${prompts.length - 1} more)</span>` : ""}<span class="sp"></span>
-      ${saveSpec?`<select id="fightSaveMode" aria-label="Additional saving throw advantage or disadvantage"><option value="normal">No additional modifier</option><option value="adv">Advantage</option><option value="dis">Disadvantage</option></select><button class="btn sm" type="button" data-froll="${esc(p0.id)}" ${p0.saveRoll?"disabled":""}>Roll save</button>${lucky?`<button class="btn sm" type="button" data-fresource="lucky" data-fpid="${esc(p0.id)}">Roll with Lucky (${resLeft(saveSpec.w.pc,lucky)} left)</button>`:""}${indom?`<button class="btn sm" type="button" data-fresource="indom" data-fpid="${esc(p0.id)}">Indomitable reroll (${resLeft(saveSpec.w.pc,indom)} left)</button>`:""}<span data-froll-result role="status">${p0.saveRoll?esc(p0.saveRoll.text)+". Confirm outcome.":""}</span>`:""}
+      ${saveSpec?`<select id="fightSaveMode" aria-label="Additional saving throw advantage or disadvantage"><option value="normal">No additional modifier</option><option value="adv">Advantage</option><option value="dis">Disadvantage</option></select><button class="btn sm" type="button" data-froll="${esc(p0.id)}" ${p0.saveRoll?"disabled":""}>Roll save</button>${lucky?`<button class="btn sm" type="button" data-fresource="lucky" data-fpid="${esc(p0.id)}">Roll with Lucky (${resLeft(saveSpec.w.pc,lucky)} left)</button>`:""}${lucky14?`<button class="btn sm" type="button" data-fresource="lucky14" data-fpid="${esc(p0.id)}">Lucky: roll another d20 (${resLeft(saveSpec.w.pc,lucky14)} left)</button>`:""}${indom?`<button class="btn sm" type="button" data-fresource="indom" data-fpid="${esc(p0.id)}">Indomitable reroll (${resLeft(saveSpec.w.pc,indom)} left)</button>`:""}<span data-froll-result role="status">${p0.saveRoll?esc(p0.saveRoll.text)+". Confirm outcome.":""}</span>`:""}
 ${lr?`<button class="btn sm" type="button" data-fp="resist" data-fpid="${esc(p0.id)}" ${lr.left&&p0.saveRoll?.ok!==true?"":"disabled"} title="Confirm this save failed and expend one use to succeed instead">Failed → Legendary Resistance (${lr.left}/${lr.max})</button>`:""}
       <button class="btn sm fight-ok" type="button" data-fp="ok" data-fpid="${esc(p0.id)}">${p0.type === "save" ? "Saved" : "Kept"}</button><button class="btn sm danger" type="button" data-fp="fail" data-fpid="${esc(p0.id)}">${p0.type === "save" ? "Failed" : "Lost"}</button></div>` : ""}
     <div class="fight-cols">
       <div class="card fight-order"><h3>Turn order</h3>${all.map(w => fightRowHTML(c, e, w, turnKey)).join("") || `<p class="muted">No one in this fight yet.</p>`}</div>
-      <div class="card fight-now" id="fightDetails">${fightNowHTML(c, e, fightWho(c, e, FIGHT.sel))}</div>
-      <div class="card fight-right">${bossPanel(c,e)}<h3>Concentration</h3>${conc.length ? conc.map(x => { const by = fightWho(c, e, x.by); return `<p>◎ <b>${esc(by ? by.name : "?")}</b>: ${esc(x.spell)}</p>`; }).join("") : `<p class="muted">No one is concentrating.</p>`}
+      <div class="card fight-now" id="fightDetails">${FIGHT.area && FIGHT.area.eid === e.id ? areaHTML(c, e) : fightNowHTML(c, e, fightWho(c, e, FIGHT.sel))}</div>
+      <div class="card fight-right">${bossPanel(c,e)}<h3>Concentration</h3>${conc.length || sheetConc.length ? conc.map(x => { const by = fightWho(c, e, x.by); return `<p>◎ <b>${esc(by ? by.name : "?")}</b>: ${esc(x.spell)}</p>`; }).join("") + sheetConc.map(w => `<p>◎ <b>${esc(w.name)}</b>: ${esc(w.pc.conc.spell)} <span class="muted">(cast from the sheet)</span></p>`).join("") : `<p class="muted">No one is concentrating.</p>`}
         <h3>Log</h3>${combatHistory(e).length ? `<ol class="plain fight-log">${combatHistory(e).slice(0, 12).map(r => `<li>${esc(r.label)}${r.undone ? ' <span class="muted">· undone</span>' : ""}</li>`).join("")}</ol>` : `<p class="muted">Nothing yet.</p>`}</div>
     </div>`;
   /* what was typed in Add a condition survives a redraw (damage, a sync), for the same creature */
@@ -660,6 +679,7 @@ function fightEditionNote(c, m) {
     : `These are the 2014 rules' stats: the free 2024 rules have no ${m.stat}.`;
 }
 function fightClose() {
+  FIGHT.area = null;
   FIGHT.eid = null; FIGHT.sheet = null;
   $("#fightSheetReturn").hidden = true;
   $("#fightWin")?.remove();

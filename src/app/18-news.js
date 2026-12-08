@@ -2,6 +2,12 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-08-c8-combat", date:"2026-12-08", title:"Area effects in the fight window, and heroes' turns", go:"tracker", items:[
+    "💥 Area effect in the fight window: a breath weapon, a Fireball or a trap rolls one save for every creature you tick, then uses each one's resistance, immunity and vulnerability. Rogues and Monks with Evasion take half or nothing.",
+    "A monster with Legendary Resistance can turn a failed save into a success right there, and the 2014 Lucky feat rolls another d20 after a save.",
+    "Each hero has Action, Bonus action and Reaction buttons in the fight; they come back at the start of that hero's turn. Concentration cast from a sheet shows in the fight too.",
+    "Cast a spell by mistake? ↶ Undo on the Spells box gives the slot back.",
+    "Area spells cast from a character sheet now use each monster's damage resistances and immunities."] },
   { id:"2026-12-08-c1-lessons-alert-tough", date:"2026-12-08", title:"Warlock Lessons can grant Alert and Tough", go:"roster", items:[
     "Revised Standard Warlocks can take Alert for the initiative bonus and swap reminder, or Tough to increase maximum hit points without instantly healing.",
     "These apply only once and disappear if you remove that Lesson."] },

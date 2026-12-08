@@ -63,6 +63,14 @@ const Portal = window.Portal = {
   linkedTrackerId: () => Portal.cloud && isDM() ? trackerId() : null,
   publishCampaignRules: tracker => publishShared(tracker),
   inParty: partyIncludes, changeParty,
+  /* C8.4: may this page change a sheet (fight damage, area effects)? The DM: party sheets and their own; a player: their own.
+     A sheet the server hasn't heard of yet is this person's own. The server checks every save again. */
+  canChangeSheet: id => {
+    if (!Portal.cloud || !S.user) return true;
+    const o = S.owners.get(id);
+    if (!o || o.id === S.user.id) return true;
+    return isDM() && partyIncludes(id);
+  },
   sourceRules: () => isDM() ? Store.get(trackerId())?.sourceRules : S.shared.journal?.data?.sourceRules,
   /* the campaign's Gestalt rules (Phase 10): the DM's Tracker campaign, or what the DM shared */
   /* null while a player's page hasn't heard the rules yet: the server, which checks every save, decides meanwhile */

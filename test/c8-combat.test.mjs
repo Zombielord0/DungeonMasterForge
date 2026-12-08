@@ -1,0 +1,75 @@
+// Combat C8 (2026-12-08): area damage order, Evasion, heroes' turn economy and the 2014 Lucky feat, as pure helpers.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import vm from "node:vm";
+import { readFileSync } from "node:fs";
+const area = readFileSync(new URL("../src/app/05e-area-effects.js", import.meta.url), "utf8");
+const fight = readFileSync(new URL("../src/app/05b-fight.js", import.meta.url), "utf8");
+const undo = readFileSync(new URL("../src/app/13k-cast-undo.js", import.meta.url), "utf8");
+const stub = { document: { addEventListener() {} }, Store: { readOnly: false }, window: {}, FOE_ECON_SLOTS: [["action"], ["bonus"], ["reaction"]],
+  COND_INCAP: ["incapacitated", "paralyzed", "petrified", "stunned", "unconscious"], condOn: (c, k) => !!(c.conds || {})[k], hasChoice: (c, k, id) => (c.choices?.[k] || []).includes(id),
+  edOf: c => c.ed, starryForm: () => null, classFeatureLevel: () => 0, resLeft: (c, r) => r.max - (+c.used?.[r.key] || 0),
+  d20: () => 10, pcResources: c => c.res || [], revisedLuckyResource: () => null };
+const ctx = vm.createContext(stub);
+vm.runInContext(area.slice(0, area.indexOf("/* ---- the panel ---- */")) + area.slice(area.indexOf("/* ---- C8.3"), area.indexOf("/* ---- events ---- */")), ctx);
+vm.runInContext(fight.slice(fight.indexOf("function fightSaveTotal("), fight.indexOf("function fightOnTurn(")), ctx);
+const run = s => vm.runInContext(s, ctx);
+
+test("area damage: the save halves (rounding down), Evasion only on DEX saves for half", () => {
+  const base = run("areaBaseDamage");
+  assert.equal(base(21, { ab: "dex", onSave: "half" }, true, false), 10);
+  assert.equal(base(21, { ab: "dex", onSave: "half" }, false, false), 21);
+  assert.equal(base(21, { ab: "dex", onSave: "half" }, true, true), 0);
+  assert.equal(base(21, { ab: "dex", onSave: "half" }, false, true), 10);
+  assert.equal(base(21, { ab: "con", onSave: "half" }, false, true), 21, "Evasion is for Dexterity saves only");
+  assert.equal(base(21, { ab: "dex", onSave: "none" }, false, true), 21, "Evasion doesn't change a save for no damage");
+  assert.equal(base(21, { ab: "dex", onSave: "none" }, true, false), 0);
+  assert.equal(base(21, { ab: "dex", onSave: "half" }, null, false), null, "an unresolved save waits for the DM");
+  assert.equal(base(21, { ab: "" }, null, false), 21);
+});
+test("a hero has Evasion from a class feature, a species trait or Superior Hunter's Defense, but not while incapacitated", () => {
+  const ev = run("areaEvasionPC");
+  assert.equal(ev({ feats: [{ f: "Evasion" }] }), true);
+  assert.equal(ev({ traits: ["Evasion"] }), true);
+  assert.equal(ev({ choices: { "Superior Hunter's Defense": ["evasion"] } }), true);
+  assert.equal(ev({ feats: [{ f: "Evasion" }], conds: { stunned: true } }), false);
+  assert.equal(ev({ feats: [{ f: "Evasion" }], death: { dead: true } }), false);
+  assert.equal(ev({ feats: [] }), false);
+});
+test("a hero's action, bonus action and reaction: marked, cleared, and back at the start of their turn", () => {
+  const e = {}, w = { t: "pc", id: "pt1" };
+  assert.equal(run("pcEconToggle")(e, w, "reaction"), true);
+  assert.deepEqual(JSON.parse(JSON.stringify(e.pcEcon)), { pt1: { reaction: true } });
+  assert.equal(run("pcEconToggle")(e, w, "nonsense"), false);
+  run("pcEconToggle")(e, w, "reaction");
+  assert.deepEqual(JSON.parse(JSON.stringify(e.pcEcon)), {}, "un-marking the last one leaves no empty entry");
+  run("pcEconToggle")(e, w, "action"); run("pcEconTurnStart")(e, w);
+  assert.equal(e.pcEcon.pt1, undefined);
+});
+test("2014 Lucky: after the roll, one more d20 and keep the better; once per roll; spends a point", () => {
+  const pc = { ed: "2014", used: {}, res: [{ key: "luckfeat", max: 3 }], scores: {} };
+  const spec = { w: { pc }, ab: "dex", dc: 15, bonus: 3, state: { adv: [], dis: [], pen: 0, fail: "" }, conc: false };
+  const p = { saveRoll: { ok: false, raw: 6, text: "DEX save: 6" } };
+  const r = run("fightResourceSave")(spec, p, "lucky14", "normal", () => 14);
+  assert.equal(r.ok, true); assert.equal(r.raw, 14); assert.equal(r.lucky14, true); assert.equal(pc.used.luckfeat, 1);
+  assert.equal(run("fightResourceSave")(spec, { saveRoll: r }, "lucky14", "normal", () => 20), null, "not twice on the same roll");
+  const low = run("fightResourceSave")(spec, { saveRoll: { ok: false, raw: 9 } }, "lucky14", "normal", () => 2);
+  assert.equal(low.raw, 9, "a worse new die keeps the old one");
+  assert.equal(run("fightResourceSave")({ ...spec, w: { pc: { ...pc, ed: "2024" } } }, p, "lucky14"), null, "2014 rules only");
+  assert.equal(run("fightResourceSave")(spec, { }, "lucky14"), null, "only after a roll");
+});
+test("cast undo: puts back only what the cast changed, and only while it's unchanged", () => {
+  const c2 = vm.createContext({ document: { addEventListener() {} }, rollLog() {}, pcPersist() {}, esc: s => s });
+  vm.runInContext(undo, c2);
+  const c = { id: "a", name: "Odo", used: { slot1: 0 }, hp: 30, rollLog: [] };
+  const before = JSON.stringify(c);
+  c.used = { slot1: 1 }; c.conc = { spell: "Bless" }; c.rollLog = [{ label: "Cast Bless" }];
+  vm.runInContext("castUndoTake", c2)(c, before, "Bless");
+  assert.equal(vm.runInContext("castUndoReady", c2)(c), true);
+  c.hp = 20; /* something the cast didn't touch */
+  assert.match(vm.runInContext("castUndo", c2)(c), /Bless undone/);
+  assert.equal(JSON.stringify(c.used), "{\"slot1\":0}"); assert.equal(c.conc, undefined); assert.equal(c.hp, 20);
+  const again = JSON.stringify(c); c.used = { slot1: 1 };
+  vm.runInContext("castUndoTake", c2)(c, again, "Bless"); c.used = { slot1: 2 };
+  assert.equal(vm.runInContext("castUndoReady", c2)(c), false);
+});
