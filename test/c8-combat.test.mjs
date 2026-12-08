@@ -73,3 +73,11 @@ test("cast undo: puts back only what the cast changed, and only while it's uncha
   vm.runInContext("castUndoTake", c2)(c, again, "Bless"); c.used = { slot1: 2 };
   assert.equal(vm.runInContext("castUndoReady", c2)(c), false);
 });
+test("a failed Tracker save (Store.readOnly) doesn't block changing your own heroes; only sheet ownership does", () => {
+  const c3 = vm.createContext({ document: { addEventListener() {} }, Store: { readOnly: true }, window: {} });
+  vm.runInContext(area.slice(0, area.indexOf("/* ---- C8.1")), c3);
+  assert.equal(vm.runInContext("fightCanChangePC", c3)({ id: "a" }), true);
+  c3.window.Portal = { cloud: true, canChangeSheet: id => id === "a" };
+  assert.equal(vm.runInContext("fightCanChangePC", c3)({ id: "b" }), false);
+  assert.equal(vm.runInContext("fightCanChangePC", c3)({ id: "a" }), true);
+});

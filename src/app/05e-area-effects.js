@@ -15,9 +15,9 @@
 /* ---- C8.4: who may change a hero's sheet from a fight ---- */
 function fightCanChangePC(pc) {
   if (!pc) return false;
-  if (Store.readOnly) return false;
-  if (!window.Portal?.cloud || typeof Portal.canChangeSheet !== "function") return true;
-  return Portal.canChangeSheet(pc.id) !== false;
+  const P = window.Portal;
+  if (!P?.cloud || typeof P.canChangeSheet !== "function") return true;
+  return P.canChangeSheet(pc.id) !== false;
 }
 
 /* ---- C8.1: Evasion ---- */
@@ -123,7 +123,7 @@ function areaRowsHTML(c, e, A) {
     <p class="hint">${esc([f.dice + (f.type ? " " + f.type : ""), f.ab ? `${f.ab.toUpperCase()} save DC ${f.dc}, ${f.onSave === "none" ? "no damage" : "half damage"} on a success` : "no save"].join(" · "))}. Change any result before applying; the boxes take a final amount of your own.</p>
     ${A.one ? `<p style="margin:6px 0 0"><b>Damage roll:</b> ${esc(A.one)}</p>` : ""}
     <div style="overflow-x:auto;margin-top:8px"><table class="foes aoe-res"><thead><tr><th>Target</th><th>Damage roll</th><th>Saving throw</th><th>Damage</th></tr></thead><tbody>${A.rows.map(row).join("")}</tbody></table></div>
-    <div class="row" style="justify-content:flex-end;margin-top:10px;flex-wrap:wrap"><button class="btn" type="button" data-farea="cancel" style="flex:0 0 auto">Don't apply</button><button class="btn primary" type="button" data-farea="apply" style="flex:0 0 auto">Apply to all</button></div>`;
+    <div class="row" style="justify-content:flex-end;margin-top:10px;flex-wrap:wrap"><button class="btn" type="button" data-farea="cancel" style="flex:0 0 auto" title="Lucky or Indomitable already spent stays spent; the fight's Undo gives it back">Don't apply</button><button class="btn primary" type="button" data-farea="apply" style="flex:0 0 auto">Apply to all</button></div>`;
 }
 function areaHTML(c, e) {
   const A = FIGHT.area;
