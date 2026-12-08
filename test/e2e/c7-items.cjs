@@ -192,6 +192,16 @@ const { chromium } = require("playwright");
     assert.match(await page.locator("#sec-spells .item-spell").textContent(), /4 of 7 charges left/);
     assert.equal(await page.locator("#sec-spells .item-spell").getByRole("button", { name: "Cast at level 7 · 7 charges" }).isDisabled(), true, "not enough charges for level 7");
     assert.equal(await page.evaluate(() => rosterCur().inv[1].itemCharge.left), 7, "the other wand keeps its charges");
+    /* security review: a shared character's own item rules can't put markup in the save DC */
+    const forged = await page.evaluate(() => {
+      document.querySelectorAll("dialog[open]").forEach(d => d.close());
+      const c = rosterCur();
+      c.inv.push({ id: uid("i"), n: "Odd wand", qty: 1, eq: true, itemRules: { kind: "custom", maxCharges: 1, chargeRecharge: { at: "none", dice: 0, add: 0 }, spellChargeCosts: { Fireball: 1 }, spellSaveDC: "<b id=forgedDc>15</b>" } });
+      renderRosterMain(); const box = [...document.querySelectorAll("#sec-spells .item-spell")].find(x => /Odd wand/.test(x.textContent));
+      const out = { listed: !!box, markup: !!document.getElementById("forgedDc"), dcText: box ? /save DC/.test(box.textContent) : null };
+      c.inv.pop(); renderRosterMain(); return out;
+    });
+    assert.deepEqual(forged, { listed: true, markup: false, dcText: false }, "a save DC that isn't a whole number is left out, never shown as markup");
     await page.locator("#sec-spells .item-spell [data-prep-spell-info]").click();
     await page.getByRole("dialog").filter({ hasText: "Viewing details" }).waitFor();
 

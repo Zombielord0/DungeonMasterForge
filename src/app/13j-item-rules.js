@@ -128,7 +128,8 @@ function itemSpellList(c) {
     if (!casts.length) return;
     const spells = [];
     for (const x of casts) { let g = spells.find(y => y.name === x.name); if (!g) spells.push(g = { name: x.name, sp: spellOf(ed, x.name), casts: [] }); g.casts.push(x); }
-    out.push({ at, i, ref, max: q.max, left: s ? s.left : null, dc: q.dc || null, spells });
+    /* security review: a custom item's own rules can carry any value; only a whole-number save DC is shown */
+    out.push({ at, i, ref, max: q.max, left: s ? s.left : null, dc: Number.isSafeInteger(q.dc) && q.dc > 0 && q.dc < 100 ? q.dc : null, spells });
   });
   return out;
 }
@@ -136,7 +137,7 @@ function itemSpellsHTML(c) {
   const L = itemSpellList(c); if (!L.length) return "";
   const own = c.spell ? `your spell save DC ${c.spell.dc}, attack +${c.spell.atk}` : "";
   return `<div class="item-spells"><div class="prep-lv">From magic items</div>${L.map(x => `<div class="item-spell" data-item-spells="${esc(x.i.id || x.at)}">
-    <div class="item-spell-h"><b>${esc(x.i.n)}</b> <span class="muted">${x.left === null ? "set its charges in Item details first" : `${x.left} of ${x.max} charge${x.max === 1 ? "" : "s"} left`}${x.dc ? ` · save DC ${x.dc}` : own ? ` · ${own}` : ""}</span></div>
+    <div class="item-spell-h"><b>${esc(x.i.n)}</b> <span class="muted">${x.left === null ? "set its charges in Item details first" : `${esc(x.left)} of ${esc(x.max)} charge${x.max === 1 ? "" : "s"} left`}${x.dc ? ` · save DC ${esc(x.dc)}` : own ? ` · ${own}` : ""}</span></div>
     ${x.spells.map(g => `<div class="item-spell-row">${g.sp?.id ? `<button type="button" class="prep-spell-info" data-prep-spell-info="${esc(g.sp.id)}" aria-haspopup="dialog" aria-label="Spell details: ${esc(g.name)}"><b>${esc(g.name)}</b></button>` : `<b>${esc(g.name)}</b>`}
       ${g.casts.map(k => `<button type="button" class="btn sm" data-item-cast="${esc(x.at)}" data-item-cast-k="${esc(k.k)}" ${k.ready ? "" : "disabled"}>Cast${k.lv ? ` at level ${k.lv}` : ""} · ${k.cost} charge${k.cost === 1 ? "" : "s"}</button>`).join("")}</div>`).join("")}</div>`).join("")}
     <p class="hint">Casting from an item uses its charges, not your spell slots. Resolve the spell with the item's rules.</p></div>`;

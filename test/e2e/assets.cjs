@@ -50,6 +50,10 @@ const server = http.createServer((req, res) => {
         if (!Object.hasOwn(corrections, s.n)) return sourced;
         const c = corrections[s.n]; return {...sourced,...c,type:s.type.replace(/^Staff, very rare\b/i,"Staff, "+c.r.toLowerCase())};
       });
+      /* C7: SRD 5.1's Shield, +1/+2/+3, missing from the archive, added at build time with stable keys */
+      for (const [n, r, rk] of [[1, "Uncommon", 1], [2, "Rare", 2], [3, "Very Rare", 3]])
+        expected["2014"].mi.push({k:`srd14_shield-${n}`,n:`Shield, +${n}`,cat:"Armor",type:`Armor (shield), ${r.toLowerCase()}`,r,rk,att:"",cons:false,base:true,
+          rulesSource:"SRD 5.1",d:`While holding this shield, you have a +${n} bonus to AC. This bonus is in addition to the shield's normal bonus to AC.`});
     }
     if(name==="items"){
       // Independently verify the legacy fix above; apply the documented revised normalization
