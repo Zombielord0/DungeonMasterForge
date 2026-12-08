@@ -100,6 +100,27 @@ const promoted = manifest.entries.filter(e => e.kind === "Spell" && /^c5:spell:/
     /Conditions named here \(2024 rules\)/.test(links.ws) && /<summary>Frightened<\/summary>/.test(links.ws) && /SRD 5\.2\.1 rules glossary/.test(links.ws) &&
     /<summary>Paralyzed<\/summary>/.test(links.hp) && /SRD 5\.1, Appendix PH-A/.test(links.hp) && !/Conditions named here/.test(links.fb));
 
+  /* rule links from class, subclass and feat text (C5, 2026-12-08) */
+  const more = await p.evaluate(async () => {
+    const html = d => d ? d.innerHTML : "";
+    const close = () => document.querySelectorAll("dialog[open]").forEach(d => d.close());
+    const { rows } = await compendiumMatches({ query: "Grappler", ed: "2024", type: "Feat" });
+    rows.find(r => r.name === "Grappler").open(document.body);
+    const feat = html(document.querySelector("dialog[open]")); close();
+    openProgression("2014", "class", "Monk", "", document.body);
+    const monk = html(document.querySelector("dialog[open]")); close();
+    openProgression("2014", "class", "Wizard", "", document.body);
+    const wiz = html(document.querySelector("dialog[open]")); close();
+    const full = Object.keys(FEAT_FULL).find(f => /\bfrightened\b/i.test(FEAT_FULL[f]));
+    const li = featLi(full, "", { ed: "2014", rules: "2014", feats: [], traits: [] });
+    return { feat, monk, wiz, full, li };
+  });
+  check("a feat's Rules link the conditions it names (2024 Grappler → Grappled)",
+    /Conditions named here \(2024 rules\)/.test(more.feat) && /<summary>Grappled<\/summary>/.test(more.feat), more.feat.slice(0, 300));
+  check("a class progression links the conditions its features name (2014 Monk → Stunned), and a class naming none has no list",
+    /Conditions named here \(2014 rules\)/.test(more.monk) && /<summary>Stunned<\/summary>/.test(more.monk) && /SRD 5\.1, Appendix PH-A/.test(more.monk) && !/Conditions named here/.test(more.wiz));
+  check("a sheet feature's full description links the conditions it names", !!more.full && /cond-links/.test(more.li) && /<summary>Frightened<\/summary>/.test(more.li), more.full);
+
   /* the owner's two-tab rule: the full Rules with book and page, and an Overview (what it does or looks like, in plain words). For spells, Rules opens first (owner, 2026-12-07) */
   const tabs = await p.evaluate(async list => {
     const out = [];

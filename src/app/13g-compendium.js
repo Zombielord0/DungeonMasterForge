@@ -218,7 +218,7 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
     add("Background", name, HB_BG[name]?.src, HB_BG[name], b => openBackgroundReference(ed, name, b));
   }
   if (wants("Feat")) for (const feat of featList(ed)) {
-    add("Feat", feat[0], feat[6], feat[5], b => reference(feat[0], `<p>${esc(featReqText(feat))}</p>${spFormat(feat[3])}${bookLine({ src: feat[6] })}`, b, revisedCoreBookOverview(ed, "Feat", feat[0], !feat[5] && !feat[6] && feat[4] === "o")));
+    add("Feat", feat[0], feat[6], feat[5], b => reference(feat[0], `<p>${esc(featReqText(feat))}</p>${spFormat(feat[3])}${conditionLinksHTML(ed, feat[3])}${bookLine({ src: feat[6] })}`, b, revisedCoreBookOverview(ed, "Feat", feat[0], !feat[5] && !feat[6] && feat[4] === "o")));
   }
   /* 12.15: the Gestalt rules (07dd), with the 2024 rules */
   if (wants("Other rules") && ed === "2024") for (const g of gbCompendiumEntries()) add("Other rules", g.name, null, false, b => reference(g.name, g.html, b), "Gestalt rules", "Gestalt Campaign Rules");

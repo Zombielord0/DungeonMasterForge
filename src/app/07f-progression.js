@@ -1144,7 +1144,7 @@ function openProgression(ed, kind, name, option, trigger, { setLineage, requireL
     description.textContent = kind === "class" ? choices.find(([key]) => key === selected)?.[1] || ""
       : lineageSource && lineageSource !== sourceName ? dmBook(lineageSource).name : "";
     description.hidden = !description.textContent;
-    $("[data-progression-rows]", dialog).innerHTML = `<table class="progression-table"><thead><tr><th scope="col">Level</th><th scope="col">Features and abilities</th></tr></thead><tbody>${rows.map((features, i) => `<tr><th scope="row">${i + 1}</th><td>${features.length ? features.map(([f, d]) => `<div><strong>${esc(f)}</strong>${d ? ` <span class="muted">${esc(d)}</span>` : ""}</div>`).join("") : '<span class="muted">—</span>'}</td></tr>`).join("")}</tbody></table>`;
+    $("[data-progression-rows]", dialog).innerHTML = `<table class="progression-table"><thead><tr><th scope="col">Level</th><th scope="col">Features and abilities</th></tr></thead><tbody>${rows.map((features, i) => `<tr><th scope="row">${i + 1}</th><td>${features.length ? features.map(([f, d]) => `<div><strong>${esc(f)}</strong>${d ? ` <span class="muted">${esc(d)}</span>` : ""}</div>`).join("") : '<span class="muted">—</span>'}</td></tr>`).join("")}</tbody></table>${conditionLinksHTML(ed, rows.flat().map(([, d]) => d || "").join(" "))}`; /* rule links (C5) */
   };
   const select = $("[data-progression-compare]", dialog);
   const next = $("[data-reference-next]", dialog);

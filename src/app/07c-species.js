@@ -874,7 +874,7 @@ function featLi(f, tag, c, edit, feature, move = "", key = "") {
   const d = featDesc(f, c, feature), full = subFeatDesc(f, c) || chosenSubclassFeature(f, c, feature) ? "" : FEAT_FULL[f];
   const head = `<b>${esc(f)}</b> <span class="muted" style="font-size:13px">(${tag})</span>${d ? `<div class="ft-desc">${esc(d)}</div>` : ""}${edit ? featureChoiceHTML(c, f) : ""}`;
   const row = key ? ` data-orow="features" data-okey="${esc(key)}"` : "";
-  return full ? `<li class="ft-li"${row}>${move}<details><summary title="Show the full description">${head}</summary><div class="ft-full">${esc(full)}</div></details></li>` : `<li${row}>${move}<div class="ft-body">${head}</div></li>`;
+  return full ? `<li class="ft-li"${row}>${move}<details><summary title="Show the full description">${head}</summary><div class="ft-full">${esc(full)}</div>${conditionLinksHTML(edOf(c), full)}</details></li>` : `<li${row}>${move}<div class="ft-body">${head}</div></li>`;
 }
 
 function dwarfBookOverview(ed) {
