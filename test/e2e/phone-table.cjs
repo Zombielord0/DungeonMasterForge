@@ -67,7 +67,8 @@ const server = http.createServer(async (req, res) => {
       }));
       assert.equal(size.horizontal, 0, name + " must fit the phone width");
       assert.ok(size.targets, "tabs have 44px touch targets");
-      if (name !== "Gear") assert.ok(size.page / size.viewport <= 1.7, name + " height is " + size.page + " for viewport " + size.viewport);
+      /* Play and Spells allow 2.1 screens since 2026-12-08: the imported Mark of Sentinel Human now has its real Vigilant Guardian reaction and mark spells */
+      if (name !== "Gear") assert.ok(size.page / size.viewport <= (["Play", "Spells"].includes(name) ? 2.1 : 1.7), name + " height is " + size.page + " for viewport " + size.viewport);
       console.log("PASS " + name + " fits the width at " + size.page + " / " + size.viewport + " px including navigation");
     }
     await tab("Gear").tap();
