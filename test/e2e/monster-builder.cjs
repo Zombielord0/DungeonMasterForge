@@ -222,7 +222,7 @@ const server = http.createServer((req, res) => {
       return [
         order.map(x=>x.key).join(",")==="caster,"+m.id+",enemy",
         order[1].ally===true,
-        math.raw===xpOf(3)&&math.adj===xpOf(3),
+        math.raw===xpOf(3)&&math.adj===xpOf(3)*1.5, /* a party of 1 uses the next multiplier up (DMG p. 83; C6 QA-3) */
         fightMonster(m,c)===null,
         ended,
         !m.summoned.ended&&encOrder(c,e).some(x=>x.key===m.id)

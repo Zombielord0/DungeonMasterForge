@@ -806,7 +806,7 @@ function bsFilters() {
   $("#bsCrMax").value = crs.includes(+keepMax) && keepMax !== "" ? keepMax : crs[crs.length - 1];
   const fill = (sel, vals, label = cap1) => { const k = $(sel).value; $(sel).innerHTML = `<option value="">Any</option>` + vals.map(v => `<option value="${esc(v)}">${esc(label(v))}</option>`).join(""); if (vals.includes(k)) $(sel).value = k; };
   fill("#bsType", [...new Set(all.map(m => m.type))].sort());
-  fill("#bsSize", BS_SIZES.filter(z => all.some(m => m.size === z)));
+  fill("#bsSize", BS_SIZES.filter(z => all.some(m => String(m.size || "").split(" or ").includes(z))));
   const envs = [...new Set(all.flatMap(m => m.env || []))].sort();
   fill("#bsEnv", envs); $("#bsEnvWrap").classList.toggle("hidden", !envs.length);
   const book = $("#bsBook").value; $("#bsBook").innerHTML = bookOptions(all); if ([...$("#bsBook").options].some(o => o.value === book)) $("#bsBook").value = book;
@@ -819,7 +819,7 @@ function bsFiltered() {
   const leg = $("#bsLeg").checked, cast = $("#bsCast").checked, mine = $("#bsMine").checked;
   const list = BS.data[BS.ed].filter(m =>
     (!rules || (BS.ed === "custom" || BS.ed === rules.edition) && sourceAllowed(rules, m.src, BS.ed === "custom")) &&
-    m.cr >= Math.min(lo, hi) && m.cr <= Math.max(lo, hi) && (!type || m.type === type) && (!size || m.size === size) &&
+    m.cr >= Math.min(lo, hi) && m.cr <= Math.max(lo, hi) && (!type || m.type === type) && (!size || String(m.size || "").split(" or ").includes(size)) &&
     (!env || (m.env || []).includes(env)) && (!leg || (m.legend || []).length) && (!cast || m.cast) &&
     (!q || m.n.toLowerCase().includes(q) || (inText && m.blob.includes(q))) && (!mine || bsInCamp(m, BS.ed)) && bookOk(m, BS.ed === "custom" ? "" : book));
   const by = $("#bsSort").value;

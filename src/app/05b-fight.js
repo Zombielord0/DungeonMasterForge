@@ -237,16 +237,32 @@ function fightDefenseTypes(value) {
   const names=parts.flatMap(x=>x.toLowerCase().trim().split(/[,;]|\band\b/)).map(x=>x.trim()).filter(x=>x&&x!=="—"&&x!=="-"&&x!=="none");
   return names.every(x=>FIGHT_DAMAGE_TYPES.includes(x))?new Set(names):null;
 }
+/* a monster's defense line, clause by clause (C6 QA-7, 2026-12-08): plain damage types are applied; a type named in a
+   qualified clause ("bludgeoning, piercing, and slashing from nonmagical attacks") is left to the DM, and a clause that
+   names no damage type at all leaves every type to the DM. */
+function fightDefenseParse(value) {
+  if (Array.isArray(value)) value = value.every(x => typeof x === "string") ? value.join(", ") : 0; /* summoned allies keep lists */
+  if (value != null && typeof value !== "string") return null;
+  const plain = new Set(), ask = new Set();
+  for (const clause of String(value || "").toLowerCase().split(";").map(x => x.trim()).filter(x => x && !["—", "-", "none"].includes(x))) {
+    const items = clause.split(/,|\band\b/).map(x => x.trim()).filter(Boolean);
+    if (items.every(x => FIGHT_DAMAGE_TYPES.includes(x))) { items.forEach(x => plain.add(x)); continue; }
+    const named = FIGHT_DAMAGE_TYPES.filter(t => new RegExp("\\b" + t + "\\b").test(clause));
+    if (!named.length) return null;
+    named.forEach(x => ask.add(x));
+  }
+  return { plain, ask };
+}
 function fightTypedFoeDamage(mon, amount, type, options={}) {
   if(!Number.isSafeInteger(amount)||amount<0)return null;
   if(!type)return amount; // existing manual entry is already adjusted
   if(!mon||!FIGHT_DAMAGE_TYPES.includes(type))return null;
   if(mon.knownImmunity)return mon.knownImmunity.includes(type)?0:null;
-  const immunity=fightDefenseTypes(mon.imm),resistance=fightDefenseTypes(mon.res),vulnerability=fightDefenseTypes(mon.vul);
-  if(!immunity||!resistance||!vulnerability)return null;
-  if(immunity.has(type))return 0;
-  let n=resistance.has(type)&&options.bypassType!==type?Math.floor(amount/2):amount;
-  if(vulnerability.has(type))n*=2;
+  const imm=fightDefenseParse(mon.imm),res=fightDefenseParse(mon.res),vul=fightDefenseParse(mon.vul);
+  if(!imm||!res||!vul||[imm,res,vul].some(d=>d.ask.has(type)))return null;
+  if(imm.plain.has(type))return 0;
+  let n=res.plain.has(type)&&options.bypassType!==type?Math.floor(amount/2):amount;
+  if(vul.plain.has(type))n*=2;
   return Number.isSafeInteger(n)?n:null;
 }
 // Combine identical types before rounding resistance; the first occurrence fixes ward allocation order.
@@ -322,7 +338,7 @@ function fightMonster(m, c) {
     const pool = dmData("monsterData")[ed] || [];
     // Saved campaign entries must not resolve to an unrelated positional row or book.
     const mon = stored?.ed ? bsSavedPrinting(stored, pool, ed) :
-      m.statRef ? pool.filter(x => bsPrintingRef(x, ed) === m.statRef) : pool.find(x => x.n === m.stat);
+      m.statRef ? pool.filter(x => bsPrintingRef(x, ed) === m.statRef) : monByName(pool, m.stat);
     const resolved = Array.isArray(mon) ? (mon.length === 1 ? mon[0] : null) : mon;
     if (resolved) return { mon: resolved, ed };
   }
