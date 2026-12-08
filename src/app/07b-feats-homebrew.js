@@ -132,17 +132,21 @@ const ABERRANT_MARK_TEXT={
  "Aberrant Dragonmark":"Requires an Eberron campaign and no other Dragonmark feat. After failing a Constitution save, spend your Reaction to add a d4 to the result; one use per long rest. Choose a Sorcerer cantrip and level 1 Sorcerer spell. The latter is always prepared, with a free cast recovering on a short or long rest; normal slots also work. Constitution governs the mark's magic. When casting the chosen leveled spell, optionally spend and roll one Hit Die. Even results grant that many temporary HP; odd results deal that much Force damage to another creature within 30 feet, or to you if none is present.",
  "Greater Aberrant Mark":"Requires level 4 and Aberrant Dragonmark. Increase Constitution by 1 (maximum 20). Fortitude can use a d6 instead of a d4 and now recharges after either rest. When casting a cantrip, optionally spend and roll one or two Hit Dice. Gain temporary HP equal to the total plus your Constitution modifier; another chosen creature within 30 feet takes Force damage equal to the total. Proficiency bonus uses per long rest."
 };
+/* These mark helpers run once per spell when spell lists are built, so the cheap feat check comes before the feat lookup */
 function revisedAberrantMark(c){
+ if(edOf(c)!=="2024"||!featTaken(c,"Aberrant Dragonmark"))return false;
  const F=featInfo(edOf(c),"Aberrant Dragonmark");
- return edOf(c)==="2024"&&F?.[6]==="efota"&&!F[5]&&featTaken(c,"Aberrant Dragonmark");
+ return F?.[6]==="efota"&&!F[5];
 }
 function greaterAberrantMark(c){
+ if(!featTaken(c,"Greater Aberrant Mark")||!revisedAberrantMark(c)||totalLv(c)<4)return false;
  const F=featInfo(edOf(c),"Greater Aberrant Mark");
- return revisedAberrantMark(c)&&totalLv(c)>=4&&F?.[6]==="efota"&&!F[5]&&featTaken(c,"Greater Aberrant Mark");
+ return F?.[6]==="efota"&&!F[5];
 }
 function revisedDragonmarkDefinition(c,name){
+ if(edOf(c)!=="2024"||!Object.hasOwn(REVISED_DRAGONMARKS,name)||!featTaken(c,name))return null;
  const F=featInfo(edOf(c),name);
- return edOf(c)==="2024"&&Object.hasOwn(REVISED_DRAGONMARKS,name)&&F?.[6]==="efota"&&!F[5]&&featTaken(c,name)?REVISED_DRAGONMARKS[name]:null;
+ return F?.[6]==="efota"&&!F[5]?REVISED_DRAGONMARKS[name]:null;
 }
 const GREATER_MARK_TEXT={
  "Greater Mark of Handling":"Requires level 4 and Mark of Handling. Increase one ability score by 1 (maximum 20). Wild Intuition can use a d6 instead of a d4. After your melee attack hits a target within 5 feet of your mount, while mounted, the mount may immediately spend its Reaction to move up to its Speed or make one attack using the Attack action. As a Magic action, choose a visible Beast or Monstrosity within 30 feet. It makes a Wisdom save (DC 8 + your Wisdom modifier + proficiency bonus); failure causes Frightened until your next turn begins. This action has proficiency bonus uses per long rest.",
@@ -182,16 +186,18 @@ function potentDragonmarkMark(c){
  return Object.keys(REVISED_DRAGONMARKS).find(n=>revisedDragonmarkDefinition(c,n))||(revisedAberrantMark(c)?"Aberrant Dragonmark":"");
 }
 function potentDragonmark(c){
+ if(edOf(c)!=="2024"||totalLv(c)<4||!featTaken(c,"Potent Dragonmark"))return false;
  const F=featInfo(edOf(c),"Potent Dragonmark");
- return edOf(c)==="2024"&&totalLv(c)>=4&&F?.[6]==="efota"&&!F[5]&&featTaken(c,"Potent Dragonmark")&&!!potentDragonmarkMark(c);
+ return F?.[6]==="efota"&&!F[5]&&!!potentDragonmarkMark(c);
 }
 const potentSlotLevel=c=>Math.min(5,Math.ceil(totalLv(c)/2));
 /* Boon of Siberys (an epic boon, so its ability score goes up to 30): a Sorcerer spell of level 1 to 8, or one of the
    Siberys Dragonmark Spells table's, always prepared and cast free once per Short Rest. */
 const SIBERYS_SPELLS=["Animal Shapes","Control Weather","Demiplane","Heroes' Feast","Maze","Mind Blank","Plane Shift","Project Image","Regenerate","Symbol","Teleport","True Seeing"];
 function boonSiberys(c){
+ if(edOf(c)!=="2024"||totalLv(c)<19||!featTaken(c,"Boon of Siberys"))return false;
  const F=featInfo(edOf(c),"Boon of Siberys");
- return edOf(c)==="2024"&&totalLv(c)>=19&&F?.[6]==="efota"&&!F[5]&&featTaken(c,"Boon of Siberys");
+ return F?.[6]==="efota"&&!F[5];
 }
 function revisedMarkFreeUses(c,name,spell){
  return name==="Mark of Healing"&&spell==="Cure Wounds"&&revisedGreaterMark(c,name)?"proficiency":1;
@@ -212,7 +218,9 @@ const featRepeatable = (name, ed) => ed === "2014" ? name === "Elemental Adept" 
 const featNameKey = name => String(name).toLowerCase().replace(/-/g, " ");
 /* a feat row: [name, abilities, prerequisite, text, 2024 group, homebrew?, book code, source prerequisites, source category] */
 const featList = ed => { const L = [...(FEATS[ed] || FEATS["2014"]), ...hbOf("feat").filter(x => hbEdOk(x, ed)).map(x => [x.name, x.ab || "", x.req || "", (x.desc || "") + fxNote(x.fx), ed === "2024" ? (x.group || "g") : undefined, true])];
-  hbBook("feat").filter(x => hbEdOk(x, ed) && !L.some(F => featNameKey(F[0]) === featNameKey(x.name))).forEach(x => L.push([x.name, x.ab || "", x.req || "", (ed==="2024"&&x.src==="efota"&&REVISED_DRAGONMARKS[x.name]?REVISED_DRAGONMARKS[x.name].text+" Expanded list: "+Object.entries(REVISED_DRAGONMARKS[x.name].list).map(([l,sp])=>"Level "+l+": "+sp.join(", ")).join("; ")+".":ed==="2024"&&x.src==="efota"&&ABERRANT_MARK_TEXT[x.name]?ABERRANT_MARK_TEXT[x.name]:ed==="2024"&&x.src==="efota"&&GREATER_MARK_TEXT[x.name]?GREATER_MARK_TEXT[x.name]:x.desc||"") + fxNote(x.fx), ed === "2024" ? (x.src==="efota"&&x.rulesCategory==="D"?"d":x.group || "g") : undefined, false, x.src, x.prerequisites, x.rulesCategory]));
+  /* a Set of the names already listed: comparing every book feat with every row made this slow enough to freeze the sheet (2026-12-08) */
+  const listed = new Set(L.map(F => featNameKey(F[0])));
+  hbBook("feat").filter(x => hbEdOk(x, ed) && !listed.has(featNameKey(x.name))).forEach(x => L.push([x.name, x.ab || "", x.req || "", (ed==="2024"&&x.src==="efota"&&REVISED_DRAGONMARKS[x.name]?REVISED_DRAGONMARKS[x.name].text+" Expanded list: "+Object.entries(REVISED_DRAGONMARKS[x.name].list).map(([l,sp])=>"Level "+l+": "+sp.join(", ")).join("; ")+".":ed==="2024"&&x.src==="efota"&&ABERRANT_MARK_TEXT[x.name]?ABERRANT_MARK_TEXT[x.name]:ed==="2024"&&x.src==="efota"&&GREATER_MARK_TEXT[x.name]?GREATER_MARK_TEXT[x.name]:x.desc||"") + fxNote(x.fx), ed === "2024" ? (x.src==="efota"&&x.rulesCategory==="D"?"d":x.group || "g") : undefined, false, x.src, x.prerequisites, x.rulesCategory]));
   return L; };
 const featInfo = (ed, name) => featList(ed).find(f => f[0] === name) || null;
 const featAbs = F => !F || !F[1] ? [] : F[1] === "any" ? [...AB] : F[1].split(" ").filter(a => AB.includes(a)); /* homebrew text: abilities only */

@@ -2,6 +2,8 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-08-sheet-speed", date:"2026-12-08", title:"Faster spell choices on high-level sheets", go:"roster", items:[
+    "Picking a spell in a choice on the sheet (like a level 18 Wizard's Spell Mastery) no longer freezes the page for several seconds."] },
   { id:"2026-12-08-rules-fixes-3", date:"2026-12-08", title:"Four Elements disciplines, and more species fixes", go:"roster", items:[
     "2014 Way of the Four Elements monks pick their elemental disciplines under Features (one at level 3, more at 6, 11 and 17), each with its ki cost. Use them from Abilities: Water Whip and Fist of Unbroken Air roll their damage, and the spell ones give your save DC.",
     "2014 Elemental Attunement no longer costs ki or turns on the 2024 version's longer reach.",
