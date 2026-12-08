@@ -330,7 +330,7 @@ function fightMonster(m, c) {
     if (stored.statBlock) return { mon: stored.statBlock, ed: "custom" };
     if (stored.text) return { text: stored.text, ed: "custom" };
   }
-  const preferred = normalizeSourceRules(c?.sourceRules)?.edition || "2024";
+  const preferred = c ? campaignEdition(c) : "2024"; /* the campaign's rules, or its party's (C6.4) */
   const explicit = m.statEdition || stored?.ed;
   const editions = explicit ? [explicit] : [preferred, preferred === "2014" ? "2024" : "2014"];
   for (const ed of editions) {
@@ -471,6 +471,7 @@ function fightNowHTML(c, e, w) {
       body=`<p>Follows its owner’s turn. It obeys mental commands and can only take the Attack action to make one melee attack. If eligible, resolve Undead Fortitude and adjust HP after the save.</p>
         ${w.m.hp>0?button("fungalSlam","Roll Slam")+button("fungalDamage","Roll damage"):""}`;
     }
+    const edNote = fightEditionNote(c, w.m); if (edNote) body += `<p class="hint">${esc(edNote)}</p>`;
     if (f?.mon) body += bsSbHTML(f.mon, f.ed === "custom" ? normalizeSourceRules(c.sourceRules)?.edition || "2024" : f.ed);
     else if (f?.text) body += `<div class="statblock"><p>${esc(f.text).replace(/\n/g, "<br>")}</p></div>`;
     else if(!w.m.summoned)body += `<p class="muted">No stat block found for ${esc(w.m.stat || w.name)}.</p>`;
@@ -576,6 +577,15 @@ function fightOpen(eid) {
       if (ok && FIGHT.eid === eid && curCamp()?.id === cid && !FIGHT.sheet) fightRender({ keepAmounts: true });
     });
   }
+}
+/* C6.4: in a 2024 campaign, say when a foe's stat block comes from the 2014 rules (no free 2024 version, or an older
+   encounter made before the 2024 name was used) */
+function fightEditionNote(c, m) {
+  if (!m || m.summoned || campaignEdition(c) !== "2024") return "";
+  const f = fightMonster(m, c); if (f?.ed !== "2014") return "";
+  const alt = renamed2024(m.stat);
+  return alt ? `These are the 2014 rules' stats. The 2024 version is called ${alt}: add it from the Monster Manual to use it.`
+    : `These are the 2014 rules' stats: the free 2024 rules have no ${m.stat}.`;
 }
 function fightClose() {
   FIGHT.eid = null; FIGHT.sheet = null;

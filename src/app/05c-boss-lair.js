@@ -130,13 +130,66 @@ function bossTryRecharge(e,p,roll){
   if(roll>=p.recharge)b.state.powers[p.id]=p.max;
   return true;
 }
+/* C6.4 (2026-12-08): suggested lair actions. The free rules have none, so these are written for the Forge (not copied
+   from a book): three per kind of creature, with the save DC from the boss's challenge rating (CR_REC_TABLE) and damage
+   that grows with it. The DM adds them with one click and can edit them like any other lair action. */
+const LAIR_SUGGEST = {
+  generic: [
+    ["Tremor", "The ground shakes. Each creature on the ground within 60 feet of {boss} makes a DC {dc} Dexterity saving throw. On a failure it falls prone."],
+    ["Falling debris", "Rubble drops from above onto a point {boss} can see within 120 feet. Each creature within 10 feet of that point makes a DC {dc} Dexterity saving throw, taking {dmg} bludgeoning damage on a failure, or half as much on a success."],
+    ["Sudden darkness", "The lair's lights gutter out. Magical darkness fills a 20-foot-radius sphere centred on a point {boss} can see within 120 feet, until initiative count 20 on the next round."],
+  ],
+  dragon: [
+    ["Tremor", "The cavern shakes. Each creature on the ground within 60 feet of {boss} makes a DC {dc} Dexterity saving throw. On a failure it falls prone."],
+    ["Searing vents", "Cracks in the floor vent the dragon's element. Each creature in a 10-foot-wide, 60-foot-long line {boss} chooses makes a DC {dc} Dexterity saving throw, taking {dmg} damage of {boss}'s breath weapon type on a failure, or half as much on a success."],
+    ["Choking haze", "A cloud of smoke or freezing mist fills a 20-foot-radius sphere {boss} can see within 120 feet, heavily obscuring it until initiative count 20 on the next round. A creature that starts its turn there makes a DC {dc} Constitution saving throw or is Poisoned until the end of its turn."],
+  ],
+  undead: [
+    ["Grasping dead", "Hands of the dead claw up from the ground in a 20-foot square {boss} can see. Each creature there makes a DC {dc} Strength saving throw or is Restrained until initiative count 20 on the next round (escape DC {dc})."],
+    ["Grave chill", "A wave of cold rolls out from {boss}. Each living creature within 30 feet of it makes a DC {dc} Constitution saving throw, taking {dmg} necrotic damage on a failure, or half as much on a success. On a failure it also can't regain hit points until the start of its next turn."],
+    ["Whispers of the dead", "Voices of the lair's dead fill one creature's mind. A creature {boss} can see makes a DC {dc} Wisdom saving throw or is Frightened of {boss} until the end of its next turn."],
+  ],
+  fiend: [
+    ["Hellfire vents", "Fire bursts from the floor in a 10-foot-radius circle {boss} can see within 120 feet. Each creature there makes a DC {dc} Dexterity saving throw, taking {dmg} fire damage on a failure, or half as much on a success."],
+    ["Infernal pull", "Chains or a sucking wind drag at one creature {boss} can see within 60 feet. It makes a DC {dc} Strength saving throw or is pulled up to 15 feet toward {boss}."],
+    ["Despair", "Each creature {boss} chooses within 60 feet of it makes a DC {dc} Wisdom saving throw. On a failure it has Disadvantage on attack rolls until initiative count 20 on the next round."],
+  ],
+  aberration: [
+    ["Warped reality", "Space twists around one creature {boss} can see within 120 feet. It makes a DC {dc} Intelligence saving throw, taking {dmg} psychic damage on a failure, or half as much on a success."],
+    ["Grasping tendrils", "Tendrils burst from the walls in a 20-foot square {boss} can see. Each creature there makes a DC {dc} Strength saving throw or is Restrained until initiative count 20 on the next round (escape DC {dc})."],
+    ["Mind fog", "A haze settles over thought. Each creature {boss} chooses within 60 feet of it makes a DC {dc} Wisdom saving throw. On a failure it can't take Reactions until initiative count 20 on the next round."],
+  ],
+  fey: [
+    ["Beguiling lights", "Dancing lights swirl around one creature {boss} can see within 60 feet. It makes a DC {dc} Wisdom saving throw or is Charmed by {boss} until the end of its next turn."],
+    ["Shifting paths", "The lair rearranges itself. One creature {boss} can see within 60 feet makes a DC {dc} Charisma saving throw or is teleported up to 30 feet to an unoccupied space {boss} chooses."],
+    ["Grasping briars", "Thorny vines sprout in a 20-foot-radius circle {boss} can see; the area is difficult terrain until initiative count 20 on the next round. Each creature there when they appear makes a DC {dc} Strength saving throw or is Restrained (escape DC {dc})."],
+  ],
+  elemental: [
+    ["Tremor", "The ground heaves. Each creature on the ground within 60 feet of {boss} makes a DC {dc} Dexterity saving throw. On a failure it falls prone."],
+    ["Elemental surge", "The lair's element erupts in a 15-foot-radius sphere {boss} can see within 120 feet. Each creature there makes a DC {dc} Dexterity saving throw, taking {dmg} damage of the element's type on a failure, or half as much on a success."],
+    ["Shifting ground", "A 20-foot square {boss} can see becomes difficult terrain until initiative count 20 on the next round, and each creature there makes a DC {dc} Strength saving throw or is pushed 10 feet out of it."],
+  ],
+};
+function bossLairSuggest(mon) {
+  const cr = Number.isFinite(+mon?.cr) ? +mon.cr : 5;
+  const row = [...CR_REC_TABLE].reverse().find(r => r[0] <= cr) || CR_REC_TABLE[0], dc = row[5];
+  const dmg = cr <= 4 ? "2d6" : cr <= 10 ? "4d6" : cr <= 16 ? "6d6" : "8d6", boss = mon?.n || "the boss";
+  const kind = String(mon?.type || "").toLowerCase(), set = LAIR_SUGGEST[kind] || LAIR_SUGGEST.generic;
+  return set.map(([name, text]) => ({ name, text: text.replace(/\{boss\}/g, boss).replace(/\{dc\}/g, dc).replace(/\{dmg\}/g, dmg) + " (Suggested by the Forge, not from a rulebook. Edit it to suit your lair.)" }));
+}
+function bossAddSuggested(c, e) {
+  const b = e.bossKit; if (!b || b.config.actions.length) return false;
+  const m = bossOwner(e), mon = m && fightMonster(m, c)?.mon;
+  const cfg = bossConfig({ ...b.config, actions: bossLairSuggest(mon || null).map((a, i) => ({ id: "suggest" + (i + 1), ...a })) });
+  const keep = b.state; e.bossKit = bossFresh(cfg); e.bossKit.state.resolved = keep.resolved; return true;
+}
 /* IDEA-2 (2026-12-01): a kit with no lair actions says why. The free rules (SRD) leave every lair out, so a legendary
    monster's Lair section would otherwise sit empty, looking broken. Shown to the DM only. */
 function bossLairNote(cfg,mon){
   if(cfg.actions.length)return "";
   const lairy=!!mon&&((mon.legend||[]).length>0||/\bin lair\b/i.test(JSON.stringify([mon.traits||[],mon.legend||[]])));
-  return lairy?"This creature has a lair in the full rules, but its lair actions aren't in the free rules this app uses. Add your own with Edit / import. Until then the round won't stop for the lair."
-    :"No lair actions in this kit. If this fight has a lair, add its actions with Edit / import. Until then the round won't stop for the lair.";
+  return lairy?"This creature has a lair in the full rules, but its lair actions aren't in the free rules this app uses. Add suggested lair actions, or your own with Edit / import. Until then the round won't stop for the lair."
+    :"No lair actions in this kit. If this fight has a lair, add suggested lair actions or your own with Edit / import. Until then the round won't stop for the lair.";
 }
 function bossButton(action,label,id="",disabled=false) { return '<button type="button" class="btn sm" data-boss="'+esc(action)+'" data-bid="'+esc(id)+'" '+(disabled?'disabled':'')+'>'+esc(label)+'</button>'; }
 function bossPanel(c,e) {
@@ -144,7 +197,7 @@ function bossPanel(c,e) {
   if(!b) return '<section class="boss-panel"><h3>Boss &amp; lair</h3><p class="muted">Configure initiative actions, resources, objects and objectives for this encounter.</p>'+bossButton("setup","Configure",selected)+'</section>';
   const cfg=b.config,s=b.state,m=bossOwner(e), lairNote=bossLairNote(cfg,m&&typeof fightMonster==="function"?fightMonster(m,c)?.mon:null), btn=bossButton, txt=t=>'<p style="white-space:pre-wrap">'+esc(t)+'</p>', row=(t,buttons)=>'<div class="boss-row"><span>'+t+'</span><div>'+buttons+'</div></div>';
   let h='<section class="boss-panel"><h3>'+esc(cfg.name)+'</h3>'+row(esc(m?.name||"Environmental encounter"),btn("edit","Edit / import")+btn("export","Export")+btn("remove","Remove kit"))+row(cfg.mapKey?"Map linked":"Map not linked",btn("bindMap","Link open map","",!currentMap)+btn("unbindMap","Unlink","",!cfg.mapKey))+row("What players see",btn("preview","👁 Preview TV"))+
-  '<h4>Lair · initiative '+cfg.initiative+'</h4>'+(lairNote?'<p class="hint boss-lair-note">'+esc(lairNote)+'</p>':'<p role="status">'+(s.pending?'Resolve round '+s.pending+' before advancing.':s.resolved===e.round&&e.round?'Resolved this round.':'Waiting for initiative.')+'</p>');
+  '<h4>Lair · initiative '+cfg.initiative+'</h4>'+(lairNote?'<p class="hint boss-lair-note">'+esc(lairNote)+'</p>'+btn("suggestLair","Add suggested lair actions"):'<p role="status">'+(s.pending?'Resolve round '+s.pending+' before advancing.':s.resolved===e.round&&e.round?'Resolved this round.':'Waiting for initiative.')+'</p>');
   for(const f of (s.effects||[])){const a=cfg.actions.find(x=>x.id===f.id);if(!a)continue;h+='<p class="boss-effect"><b>'+esc(a.name)+'</b> · '+(s.pending&&f.due===s.pending?'Resolve effect now':s.pending&&f.end<=s.pending?'Effect expires now':f.due>(e.round||0)?'Scheduled for round '+f.due:'Active until round '+f.end)+'</p>';}
   for(const a of cfg.actions) h+='<details><summary>'+esc(a.name)+(bossAvailable(e,a)?'':' · unavailable')+'</summary>'+txt(a.text)+btn("action","Use",a.id,!s.pending||!bossAvailable(e,a))+'</details>';
   if(s.pending)h+=btn("skip","Skip lair turn");
@@ -241,6 +294,7 @@ document.addEventListener("click",ev=>{
   if(a==="preview"){bossTvPreview(c,e);return;}
   if(a==="remove"){const before=combatSnapshot(e);e.bossKit=null;combatRecord(e,before,"Removed boss mechanics");Store.save(c);rerenderEnc(c,e);return;}
   if(a==="bindMap"||a==="unbindMap"){if(a==="bindMap"&&!currentMap)return;const before=combatSnapshot(e);b.config.mapKey=a==="bindMap"?fogKey(currentMap.params):"";combatRecord(e,before,a==="bindMap"?"Linked encounter map":"Unlinked encounter map");Store.save(c);rerenderEnc(c,e);return;}
+  if(a==="suggestLair"){const before=combatSnapshot(e);if(bossAddSuggested(c,e)){combatRecord(e,before,"Added suggested lair actions");Store.save(c);rerenderEnc(c,e);}return;}
   if(a==="export"){saveFile("boss-kit.json",new Blob([JSON.stringify({...b.config,owner:"",mapKey:""},null,2)],{type:"application/json"}));return;}
   const s=b.state,cfg=b.config,before=combatSnapshot(e),o=cfg.objects.find(x=>x.id===id),k=cfg.clocks.find(x=>x.id===id),p=cfg.powers.find(x=>x.id===id),v=s.objects[id],cl=s.clocks[id];
   try{

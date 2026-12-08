@@ -164,6 +164,26 @@ const { chromium } = require("playwright");
       // the Mage's guide line says its AC without mage armor
       out.mageNote = /AC 15 \(12 without mage armor\)/.test(encGuide(c14, { ...enc(c14, "Mage", 1), enemies: makeEnemies([{ name: "Mage", stat: "Mage", cr: 6, count: 1 }], c14) }).map(x => [].concat(x[1]).join(" ")).join(" "));
       why.mageNote = JSON.stringify(makeEnemies([{ name: "Mage", stat: "Mage", cr: 6, count: 1 }], c14)[0]);
+      // C6.4: suggested lair actions written for the Forge, scaled to the boss
+      const dragon = mon("2014", "Adult Red Dragon"), dcRow = CR_REC_TABLE.find(r => r[0] === 17);
+      const sugg = bossLairSuggest(dragon);
+      out.lairSuggest = sugg.length === 3 && sugg.every(a => a.name && new RegExp("DC " + dcRow[5]).test(a.text) && /Adult Red Dragon/.test(a.text))
+        && bossLairSuggest(mon("2014", "Lich")).some(a => /necrotic/.test(a.text)) && bossLairSuggest(null).length === 3;
+      why.lairSuggest = JSON.stringify(sugg);
+      const lairCamp = { ...c14, encounters: [] }, lairEnc = { id: "lair1", level: 10, round: 1, turn: null, pcInit: {}, enemies: makeEnemies([{ name: "Adult Red Dragon", stat: "Adult Red Dragon", cr: 17, count: 1, boss: true }], lairCamp) };
+      lairEnc.bossKit = bossFresh(bossSeed(lairCamp, lairEnc, lairEnc.enemies[0].id));
+      const noneBefore = lairEnc.bossKit.config.actions.length === 0;
+      bossAddSuggested(lairCamp, lairEnc);
+      out.lairAdd = noneBefore && lairEnc.bossKit.config.actions.length === 3 && !bossLairNote(lairEnc.bossKit.config, dragon) && lairEnc.bossKit.config.repeat === false
+        && /Add suggested lair actions/.test(bossPanel(lairCamp, { ...lairEnc, bossKit: bossFresh(bossSeed(lairCamp, lairEnc, lairEnc.enemies[0].id)) }));
+      // C6.4: 2024 campaigns use the 2024 stat block under its new name (Goblin → Goblin Warrior), or say it's from 2014
+      const gob = makeEnemies([{ name: "Goblin", stat: "Goblin", cr: 0.25, count: 2 }], c24);
+      out.renamed2024 = gob[0].statEdition === "2024" && gob[0].name === "Goblin 1" && fightMonster(gob[0], c24)?.mon?.n === "Goblin Warrior"
+        && makeEnemies([{ name: "Thug", stat: "Thug", cr: 0.5, count: 1 }], c24)[0].statRef === bsPrintingRef(mon("2024", "Tough"), "2024");
+      why.renamed2024 = JSON.stringify(gob[0]);
+      out.note2014 = /2014 rules/.test(fightEditionNote(c24, { stat: "Orc" })) && /Goblin Warrior/.test(fightEditionNote(c24, { stat: "Goblin" }))
+        && fightEditionNote(c24, gob[0]) === "" && fightEditionNote(c14, { stat: "Orc" }) === "";
+      why.note2014 = JSON.stringify([fightEditionNote(c24, { stat: "Orc" }), fightEditionNote(c24, { stat: "Goblin" })]);
       return { out, why };
     });
     for (const [key, value] of Object.entries(r.out)) assert.ok(value === true, "C6 fix " + key + ": " + (r.why[key] || ""));

@@ -1145,9 +1145,17 @@ function campaignEdition(c) {
   const eds = [...new Set(partyChars(c || {}).map(x => x.pc && edOf(x.pc)).filter(Boolean))];
   return eds.length === 1 && eds[0] === "2024" ? "2024" : "2014";
 }
+/* 2014 monsters whose free 2024 version has a new name (C6.4); the encounter keeps the old name */
+const RENAMED_2024 = { "acolyte": "Priest Acolyte", "androsphinx": "Sphinx of Valor", "azer": "Azer Sentinel", "bugbear": "Bugbear Warrior", "centaur": "Centaur Trooper", "cult fanatic": "Cultist Fanatic",
+  "flying sword": "Animated Flying Sword", "giant poisonous snake": "Giant Venomous Snake", "giant sea horse": "Giant Seahorse", "gnoll": "Gnoll Warrior", "goblin": "Goblin Warrior", "gynosphinx": "Sphinx of Lore",
+  "hobgoblin": "Hobgoblin Warrior", "kobold": "Kobold Warrior", "merfolk": "Merfolk Skirmisher", "minotaur": "Minotaur of Baphomet", "poisonous snake": "Venomous Snake", "rug of smothering": "Animated Rug of Smothering",
+  "sahuagin": "Sahuagin Warrior", "sea horse": "Seahorse", "shrieker": "Shrieker Fungus", "succubus/incubus": "Succubus", "swarm of beetles": "Swarm of Insects", "swarm of centipedes": "Swarm of Insects",
+  "swarm of spiders": "Swarm of Insects", "swarm of wasps": "Swarm of Insects", "swarm of poisonous snakes": "Swarm of Venomous Snakes", "swarm of quippers": "Swarm of Piranhas", "thug": "Tough",
+  "tribal warrior": "Warrior Infantry", "veteran": "Warrior Veteran" };
+const renamed2024 = stat => RENAMED_2024[String(stat || "").toLowerCase()] || null;
 function editionFoe(c, stat) {
-  const ed = c ? campaignEdition(c) : null;
-  const m = ed && !campaignCreature(c, stat) ? monByName(dmData("monsterData")[ed], stat) : null;
+  const ed = c ? campaignEdition(c) : null, pool = ed && dmData("monsterData")[ed];
+  const m = ed && !campaignCreature(c, stat) ? monByName(pool, stat) || (ed === "2024" && renamed2024(stat) ? monByName(pool, renamed2024(stat)) : null) : null;
   return m && !monsterReferenceOnly(m) && m.hp > 0 ? { m, ed } : null;
 }
 function makeEnemies(groups, c) {
@@ -1297,7 +1305,7 @@ function encGuide(c, e) {
   P.push(["Setup", setup]);
   P.push(["Enemies and tactics", types.map((t, i) => {
     const s = quickFoeStats(t.stat, c), book = editionFoe(c, t.stat);
-    const head = `${t.boss ? `${t.name} (uses the ${t.stat} stat block)` : t.name} ×${t.n}, CR ${crLabel(t.cr)}`;
+    const head = `${t.boss ? `${t.name} (uses the ${t.stat} stat block)` : t.name} ×${t.n}, CR ${crLabel(t.cr)}${book && book.m.n.toLowerCase() !== String(t.stat).toLowerCase() ? ` (2024 stat block: ${book.m.n})` : ""}`;
     /* a stat block whose AC counts mage armor says what it is without it (C6 round 2) */
     const acText = book ? (foeAC(book.m) !== book.m.ac ? `${foeAC(book.m)} (${book.m.ac} without mage armor)` : foeAC(book.m)) : s?.[0];
     if (book && book.ed === "2024") { const b = book.m, i = Number.isFinite(+b.init) ? +b.init : mod(+(b.scores || [])[1] || 10); return `${head}: AC ${acText}, HP ${b.hp}${b.hd ? ` (${b.hd})` : ""}, speed ${b.speed || "30 ft."}, init ${i >= 0 ? "+" : ""}${i}. Attacks and traits: see its stat block in the fight window. How it fights: ${ROLE_TAC[s?.[7] || b.role] || ROLE_TAC.brute}`; }
