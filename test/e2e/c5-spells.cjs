@@ -121,6 +121,15 @@ const promoted = manifest.entries.filter(e => e.kind === "Spell" && /^c5:spell:/
     /Conditions named here \(2014 rules\)/.test(more.monk) && /<summary>Stunned<\/summary>/.test(more.monk) && /SRD 5\.1, Appendix PH-A/.test(more.monk) && !/Conditions named here/.test(more.wiz));
   check("a sheet feature's full description links the conditions it names", !!more.full && /cond-links/.test(more.li) && /<summary>Frightened<\/summary>/.test(more.li), more.full);
 
+  /* prerequisites (C5, 2026-12-08): every 2024 General feat says it needs level 4, which the Feats tab and level up already enforce */
+  const req = await p.evaluate(() => {
+    const t = (ed, n) => featReqText(featList(ed).find(F => F[0] === n && !F[6]));
+    return { chef: t("2024", "Chef"), grappler: t("2024", "Grappler"), war: t("2024", "War Caster"), war14: t("2014", "War Caster"), alert: t("2024", "Alert"),
+      missing: featList("2024").filter(F => F[4] === "g" && !F[5] && !/^Level 4\b/.test(featReqText(F)) && !/Ravenloft/.test(featReqText(F))).map(F => F[0]) };
+  });
+  check("2024 General feats list Level 4 with the rest of their prerequisite; Origin feats and 2014 feats don't",
+    req.chef === "Level 4" && req.grappler === "Level 4 · STR 13+ or DEX 13+" && req.war === "Level 4 · Spellcasting or Pact Magic" && req.war14 === "Spellcasting" && req.alert === "" && !req.missing.length, JSON.stringify(req));
+
   /* the owner's two-tab rule: the full Rules with book and page, and an Overview (what it does or looks like, in plain words). For spells, Rules opens first (owner, 2026-12-07) */
   const tabs = await p.evaluate(async list => {
     const out = [];
