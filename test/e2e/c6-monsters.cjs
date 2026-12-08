@@ -133,6 +133,10 @@ const { chromium } = require("playwright");
       out.noRules = campaignEdition(loose) === "2024" && encMath(loose, enc(loose, "Goblin Warrior", 4)).revised === true && campaignEdition(bare) === "2014"
         && !encMath(bare, enc(bare, "Goblin", 4)).revised && makeEnemies([{ name: "Mummy lord", stat: "Mummy lord", cr: 15, count: 1 }], loose)[0].hp === 187;
       why.noRules = JSON.stringify([campaignEdition(loose), encMath(loose, enc(loose, "Goblin Warrior", 4))]);
+      // signed in: the random picker's difficulty names follow the same rules (review note)
+      const keepGet = Store.get, keepPortal = window.Portal;
+      Store.get = () => loose; window.Portal = { cloud: true, sourceRules: () => null };
+      try { out.randLabels = randDiffs().includes("moderate"); } finally { Store.get = keepGet; window.Portal = keepPortal; }
       PCS.roster = PCS.roster.filter(x => x.id !== hero.id);
       // one-shot adventures seeded into a 2024 campaign use its stat blocks
       const shot = { ...camp("2024"), id: "c6-shot", chapters: [{ id: "ch1", title: "Scene" }], gen: { mode: "auto", seed: "s", settings: { party: 4 }, locations: [{ name: "Crypt" }],

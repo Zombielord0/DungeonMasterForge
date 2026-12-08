@@ -1224,7 +1224,7 @@ function randRoll(c) {
   toast(`Rolled: ${res.hook}`);
 }
 /* the difficulty choices by the active campaign's rules (2024: Low, Moderate, High) */
-const randEd = () => currentSourceRules()?.edition || campaignEdition(window.Portal?.cloud ? null : Store.get(activeId) || Store.list()[0]);
+const randEd = () => currentSourceRules()?.edition || campaignEdition(curCamp() || Store.list()[0]);
 const randDiffs = () => randEd() === "2024" ? DIFF_2024 : ["easy", "medium", "hard", "deadly"];
 const randDiffNow = () => randDiffs().includes(RAND.diff) ? RAND.diff : randEd() === "2024" ? ({ easy: "low", medium: "low", hard: "moderate", deadly: "high" }[RAND.diff] || "moderate") : ({ low: "medium", moderate: "hard", high: "deadly" }[RAND.diff] || "medium");
 function randHTML() {
