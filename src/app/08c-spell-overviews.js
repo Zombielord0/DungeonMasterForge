@@ -1105,7 +1105,7 @@ const C5_SPELL_OVERVIEWS = {
     source: "https://www.dndbeyond.com/sources/dnd/frhof", sourceLabel: "Forgotten Realms: Heroes of Faerûn, p. 144"
   },
   "2024|hof|Doomtide": {
-    intro: "Doomtide releases a rolling cloud of black fog that fills minds with dread as it drifts away from the caster.",
+    intro: "Doomtide releases a rolling cloud of black fog that harms the minds of those inside as it drifts away from the caster.",
     detailTitle: "Appearance",
     detail: "A sphere of inky, lightless fog creeps across the ground, away from the caster.",
     source: "https://www.dndbeyond.com/sources/dnd/frhof", sourceLabel: "Forgotten Realms: Heroes of Faerûn, p. 144"
@@ -1275,7 +1275,7 @@ const C5_SPELL_OVERVIEWS = {
   "2024|au|Iron Body": {
     intro: "Iron Body turns a willing creature into living metal, making it far harder to hurt or hinder.",
     detailTitle: "Appearance",
-    detail: "The creature's body takes on the sheen and weight of iron.",
+    detail: "The creature's body turns into living metal.",
     source: "https://www.dndbeyond.com/sources/dnd/au", sourceLabel: "Arcana Unleashed, p. 41"
   },
   "2024|au|Lightning Ring": {
