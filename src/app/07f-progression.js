@@ -269,10 +269,21 @@ function progressionRows(ed, kind, name, option = "", printing) {
       if (!hidden.has(trait)) add(1, trait, featDesc(trait, ctx));
     }
     for (const feature of feats) add(feature.l, feature.f, featDesc(feature.f, ctx));
+    /* Species spells by level, as the sheet grants them (07g). The 2014 lineages' tables came in with the rules comparison
+       (2026-12-08); lineages with their own RACE_LV rows (Tiefling, Drow) are left to those. */
+    const legacyGrant = ed === "2014" ? LEGACY_SPECIES_SPELL_GRANTS[name + "|" + option] || LEGACY_SPECIES_SPELL_GRANTS[name] : null;
     const spellTrack = name === ELEMENTAL_EVIL_GENASI ? ELEMENTAL_EVIL_SPELL_GRANTS[option]?.track
-      : ed === "2014" && name === "Dwarf" && option === "Duergar" ? LEGACY_SPECIES_SPELL_GRANTS["Dwarf|Duergar"][2] : null;
+      : ed === "2014" && name === "Genasi" ? GENASI_SPELL_GRANTS[option]?.track
+      : legacyGrant && !Object.hasOwn(RACE_LV["2014"], legacyGrant[0]) ? legacyGrant[2] : null;
+    const grantedBy = option && option !== "none" ? option : speciesName(ed, name);
     for (const [level, spells] of Object.entries(spellTrack || {})) {
-      if (+level > 1) for (const spell of spells) add(+level, spell, `Granted by ${option}.`);
+      for (const spell of spells) add(+level, spell, `Granted by ${grantedBy}.`);
+    }
+    if (ed === "2014") for (const [level, feature, text] of LEGACY_LINEAGE_LEVEL_ROWS[name + "|" + option] || []) add(level, feature, text);
+    if (ed === "2014" && name === "Dragonborn") {
+      add(6, "Breath Weapon damage", "3d6");
+      add(11, "Breath Weapon damage", "4d6");
+      add(16, "Breath Weapon damage", "5d6");
     }
     if (ed === "2024" && name === "Dragonborn") {
       add(5, "Breath Weapon damage", "2d10");
@@ -282,6 +293,15 @@ function progressionRows(ed, kind, name, option = "", printing) {
   }
   return rows;
 }
+
+/* Level 3 powers of 2014 lineages, for the Level 1–20 preview (the sheet gives them through its own rules) */
+const LEGACY_LINEAGE_LEVEL_ROWS = {
+  "Elf|Eladrin": [[3, "Fey Step: season effects", "Autumn: up to two creatures you can see within 10 ft of where you arrive make a Wisdom save or are charmed by you for 1 minute. Winter: one creature within 5 ft of where you left makes a Wisdom save or is frightened of you until the end of your next turn. Spring: touch a willing creature within 5 ft and teleport it instead of yourself. Summer: creatures of your choice within 5 ft of where you arrive take fire damage equal to your Charisma modifier (minimum 1)."]],
+  "Elf|Shadar-kai": [[3, "Blessing of the Raven Queen: resistance", "When you teleport with Blessing of the Raven Queen, you have resistance to all damage until the start of your next turn."]],
+  "Aasimar|Protector Aasimar": [[3, "Radiant Soul", "Once per long rest, as an action, gain a 30 ft flying speed for 1 minute and add radiant damage equal to your level once on each of your turns."]],
+  "Aasimar|Scourge Aasimar": [[3, "Radiant Consumption", "Once per long rest, as an action, shed searing light for 1 minute: you and creatures within 10 ft take radiant damage equal to half your level (rounded up) at the end of each of your turns, and once on each turn you add radiant damage equal to your level."]],
+  "Aasimar|Fallen Aasimar": [[3, "Necrotic Shroud", "Once per long rest, as an action, transform for 1 minute: creatures within 10 ft that can see you make a Charisma save or are frightened of you until the end of your next turn, and once on each turn you add necrotic damage equal to your level."]]
+};
 
 let characterReferenceTrigger;
 function characterReference(title, html, trigger, onNext) {

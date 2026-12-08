@@ -59,6 +59,23 @@ const { chromium } = require("playwright");
       const goblin = imp("2024", "Goblin", "Mordenkainen Presents: Monsters of the Multiverse"), mino = imp("2014", "Minotaur", "Mythic Odysseys of Theros");
       out.importBook = goblin.race === "Goblin" && goblin.made.includes("Goblin") && mino.race === "Minotaur" && mino.made.includes("Minotaur");
       why.importBook = JSON.stringify([goblin, mino]);
+
+      // 10. The Level 1–20 species preview shows lineage features that arrive at later levels
+      const at = (name, option, level) => progressionRows("2014", "species", name, option)[level - 1].map(r => r[0]);
+      const all = (name, option) => progressionRows("2014", "species", name, option).flat().map(r => r[0]);
+      out.previewGith = at("Gith", "Githzerai", 3).includes("Shield") && at("Gith", "Githzerai", 5).includes("Detect Thoughts");
+      out.previewGenasi = at("Genasi", "Air Genasi", 3).includes("Feather Fall") && at("Genasi", "Air Genasi", 5).includes("Levitate")
+        && at(ELEMENTAL_EVIL_GENASI, "Water Genasi", 3).includes("Create or Destroy Water");
+      out.previewLineage = at("Elf", "Eladrin", 3).some(t => /season/i.test(t)) && at("Elf", "Shadar-kai", 3).some(t => /resistance/i.test(t))
+        && at("Aasimar", "Scourge Aasimar", 3).includes("Radiant Consumption") && at("Aasimar", "Fallen Aasimar", 3).includes("Necrotic Shroud");
+      out.previewMarks = at("Halfling", "Mark of Healing", 3).includes("Lesser Restoration") && at("Gnome", "Mark of Scribing", 3).includes("Magic Mouth")
+        && at("Dwarf", "Mark of Warding", 3).includes("Arcane Lock") && at("Elf", "Mark of Shadow", 3).includes("Invisibility")
+        && at("Half-Elf", "Mark of Detection", 3).includes("See Invisibility") && at("Human", "Mark of Finding", 3).includes("Locate Object");
+      out.previewBreath = ["3d6", "4d6", "5d6"].every((d, i) => progressionRows("2014", "species", "Dragonborn", "Red")[[6, 11, 16][i] - 1].some(r => r[0] === "Breath Weapon damage" && r[1] === d));
+      const count = (rows, n) => rows.filter(t => t === n).length;
+      out.previewNoDouble = count(all("Tiefling", "none"), "Hellish Rebuke") <= 1 && count(all("Elf", "Drow"), "Faerie Fire") <= 1 && count(all("Dwarf", "Duergar"), "Invisibility") === 1;
+      why.previewGith = JSON.stringify([at("Gith", "Githzerai", 3), at("Gith", "Githzerai", 5)]);
+      why.previewNoDouble = JSON.stringify([all("Tiefling", "none"), all("Elf", "Drow")]);
       return { out, why };
     }, ZOOK);
     for (const [key, value] of Object.entries(r.out)) assert.ok(value === true, "rules fix " + key + ": " + (r.why[key] || ""));
