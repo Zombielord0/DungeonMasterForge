@@ -15,6 +15,8 @@ module.exports = async (p, { URL, check, FIX }) => {
     /* Melf's Minute Meteors has full rules since C5 (2026-12-07); a third-level spell that still has only a summary takes its place for the review check.
        C5 keeps promoting spells, so pick whichever one is left (and keep the check from passing empty-handed) */
     spLoad();
+    /* since C5 batch 5 (2026-12-08) no uniquely named summary spell is left, so a stand-in copy of Eberron's Gust summary row takes the place */
+    if (!SP.data["2014"].some(s => s.n === "Forge Test Breeze")) { const L = SP.data["2014"], g = L.find(s => s.n === "Gust" && s.src === "erlw"); const x = { ...g, n: "Forge Test Breeze" }; for (const k of ["id", "hay", "hayD", "aliases", "catalogKey"]) delete x[k]; spPrep(x, "2014", L.length); L.push(x); }
     const left = SP.data["2014"].filter(s => s.ref && !s.referenceOnly && spellRulesIncomplete(s)).map(s => s.n).filter(n => SP.data["2014"].filter(s => s.n === n).length === 1)[0];
     const summaryOnly = meteorField && left && (() => { const S = pdfImport({ ...F, fields: { ...F.fields, [meteorField]: left } }, "2014"), b = importBuild(S);
       return { name: left, prep: b.c.prepared.map(s => s.n), dropped: b.report.dropped, notes: b.c.notes, hb: S.homebrew.filter(x => x.kind === "spell" && x.name === left).length }; })();
@@ -39,7 +41,7 @@ module.exports = async (p, { URL, check, FIX }) => {
   const so = r.summaryOnly || {};
   check("PDF: an incomplete book spell is flagged for review without preparing it or creating homebrew",
     !!so.name && !so.hb && so.prep && !so.prep.includes(so.name) && so.dropped.some(line => line.includes(so.name) && /complete rules required.*saved in notes/i.test(line)) &&
-    so.notes.includes("Spell to review: " + so.name) && /\(2014 rules, level \d\)/.test(so.notes),
+    so.notes.includes("Spell to review: " + so.name) && /\(2014 rules, (?:level \d|cantrip)\)/.test(so.notes),
     JSON.stringify(so));
   check("PDF: a custom spell in the same third-level column retains level 3", r.thirdLevel?.l === 3, JSON.stringify(r.thirdLevel));
   check("PDF: the first line under level 2 is a level 2 spell", c.prepared.find(s => s.n === "Mirror Image").l === 2);

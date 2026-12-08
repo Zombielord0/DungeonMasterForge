@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-08-c5-phb2024-spells", date:"2026-12-08", title:"27 more 2024 Player's Handbook spells have full rules", go:"spells", items:[
+    "The 2024 Player's Handbook spells that showed only a short summary now have their full rules, in the Forge's own words, with the page: the smites (Banishing, Blinding, Staggering, Thunderous and Wrathful), the auras (Purity, Vitality, Crusader's Mantle, Circle of Power), Armor of Agathys, Hunger of Hadar, Hail of Thorns, Lightning Arrow, Swift Quiver, Cordon of Arrows, Arcane Gate and more.",
+    "Encode Thoughts from Guildmasters' Guide to Ravnica is playable too. The book gives it no class list, so every spellcasting class can take it."] },
   { id:"2026-12-08-c5-ftd-scc-scag-spells", date:"2026-12-08", title:"Fizban's, Strixhaven and Sword Coast spells are playable", go:"spells", items:[
     "Sixteen more spells that showed only a short summary now have their full rules, in the Forge's own words, with the book and page: Fizban's Treasury of Dragons (Ashardalon's Stride, Draconic Transformation, Fizban's Platinum Shield, Nathair's Mischief, Raulothim's Psychic Lance, Rime's Binding Ice, Summon Draconic Spirit), Strixhaven: A Curriculum of Chaos (Borrowed Knowledge, Kinetic Jaunt, Silvery Barbs, Vortex Warp, Wither and Bloom) and the Sword Coast Adventurer's Guide printings of Booming Blade, Green-Flame Blade, Lightning Lure and Sword Burst.",
     "With the 2014 rules, the classes each book lists (and Artificers, where they can use them) can prepare and cast them."] },

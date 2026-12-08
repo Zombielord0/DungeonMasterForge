@@ -13,11 +13,11 @@ const server = http.createServer((req, res) => {
 });
 const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "data", "recovered-content.json"), "utf8"));
 /* each book's name as the Forge shows it */
-const BOOK = { "phb-2014": "Player.s Handbook \\(2014\\)", xge: "Xanathar(?:.|&#39;)s Guide to Everything", tce: "Tasha(?:.|&#39;)s Cauldron of Everything", ftd: "Fizban(?:.|&#39;)s Treasury of Dragons", scc: "Strixhaven: A Curriculum of Chaos", scag: "Sword Coast Adventurer(?:.|&#39;)s Guide" };
+const BOOK = { "phb-2014": "Player.s Handbook \\(2014\\)", xge: "Xanathar(?:.|&#39;)s Guide to Everything", tce: "Tasha(?:.|&#39;)s Cauldron of Everything", ftd: "Fizban(?:.|&#39;)s Treasury of Dragons", scc: "Strixhaven: A Curriculum of Chaos", scag: "Sword Coast Adventurer(?:.|&#39;)s Guide", "phb-2024": "Player(?:.|&#39;)s Handbook \\(2024\\)", ggr: "Guildmasters(?:.|&#39;) Guide to Ravnica" };
 const promoted = manifest.entries.filter(e => e.kind === "Spell" && /^c5:spell:/.test(e.stableId)).map(e => ({ n: e.name, src: e.src, ed: e.ed, page: e.payload.page, l: e.payload.l, c: e.payload.c, re: BOOK[e.src] }));
 
 (async () => {
-  check("C5 promotes the twelve 2014 Player's Handbook spells, the 93 Xanathar's Guide spells 20 Tasha's Cauldron spells, and the Fizban's (7), Strixhaven (5) and Sword Coast (4) spells", promoted.filter(x => x.src === "phb-2014").length === 12 && promoted.filter(x => x.src === "xge").length === 93 && promoted.filter(x => x.src === "tce").length === 20 && promoted.filter(x => x.src === "ftd").length === 7 && promoted.filter(x => x.src === "scc").length === 5 && promoted.filter(x => x.src === "scag").length === 4, String(promoted.length));
+  check("C5 promotes the twelve 2014 Player's Handbook spells, the 93 Xanathar's Guide spells 20 Tasha's Cauldron spells, the Fizban's (7), Strixhaven (5) and Sword Coast (4) spells, Encode Thoughts (Ravnica, every casting class by the owner's choice), and the 27 summary-only 2024 Player's Handbook spells", promoted.filter(x => x.src === "phb-2014").length === 12 && promoted.filter(x => x.src === "xge").length === 93 && promoted.filter(x => x.src === "tce").length === 20 && promoted.filter(x => x.src === "ftd").length === 7 && promoted.filter(x => x.src === "scc").length === 5 && promoted.filter(x => x.src === "scag").length === 4 && promoted.filter(x => x.src === "phb-2024").length === 27 && promoted.filter(x => x.src === "ggr").length === 1, String(promoted.length));
   check("every promoted book has its name pattern here", promoted.every(x => BOOK[x.src]));
   await new Promise(r => server.listen(0, "127.0.0.1", r));
   const URL = `http://127.0.0.1:${server.address().port}/`;
@@ -31,14 +31,14 @@ const promoted = manifest.entries.filter(e => e.kind === "Spell" && /^c5:spell:/
     const hits = SP.data[x.ed].filter(s => s.n === x.n && s.src === x.src);
     const s = hits[0] || {};
     return { n: x.n, hits: hits.length, complete: hits.length === 1 && !spellRulesIncomplete(s), recovery: /^c5:spell:/.test(s.recoveryId || ""),
-      page: s.page === x.page, level: s.l === x.l, classes: JSON.stringify((s.c || []).filter(k => k !== "Artificer")) === JSON.stringify(x.c), /* spLoad adds the Artificer list by name */
+      page: s.page === x.page, level: s.l === x.l, classes: JSON.stringify((s.c || []).filter(k => k !== "Artificer")) === JSON.stringify(x.c.filter(k => k !== "Artificer")), /* spLoad adds the Artificer list by name */
       line: bookLine(s), src: x.src, other: (SP.data[x.ed === "2014" ? "2024" : "2014"] || []).some(o => o.n === x.n && o.src === x.src && o.recoveryId) };
   }); }, promoted);
   const bad = k => rows.filter(r => !r[k]).map(r => r.n);
   check("each promoted printing is one playable row in its own edition", !bad("complete").length && rows.every(r => r.hits === 1), JSON.stringify(bad("complete")));
   check("each keeps its C5 recovery ID, book page, level and printed class list", ["recovery", "page", "level", "classes"].every(k => !bad(k).length), JSON.stringify(rows.filter(r => !(r.recovery && r.page && r.level && r.classes))));
   check("the source line names the book and page and says full rules, not a summary",
-    rows.every(r => new RegExp(BOOK[r.src]).test(r.line) && /p\. \d+/.test(r.line) && /Full rules in the Forge's own words/.test(r.line) && !/Rules summary/.test(r.line)), rows[0]?.line);
+    rows.every(r => new RegExp(BOOK[r.src]).test(r.line) && /p\. \d+/.test(r.line) && /Full rules in the Forge's own words/.test(r.line) && !/Rules summary/.test(r.line)), JSON.stringify(rows.filter(r => !(new RegExp(BOOK[r.src]).test(r.line) && /Full rules in the Forge's own words/.test(r.line))).map(r => r.line).slice(0, 2)));
   check("no promoted 2014 printing leaks into the 2024 list as a playable row", rows.every(r => !r.other));
 
   const druid = await p.evaluate(() => {
@@ -64,6 +64,15 @@ const promoted = manifest.entries.filter(e => e.kind === "Spell" && /^c5:spell:/
     return ["Arcane Gate", "Blade Ward", "Cloud of Daggers", "Feign Death", "Phantasmal Force", "Telepathy"].filter(n => !pool.includes(n));
   });
   check("a 2014 Wizard can choose the pilot's wizard spells", !wiz.length, JSON.stringify(wiz));
+  /* the 2024 Player's Handbook spells were summaries in data/spells.json; now a 2024 Paladin can prepare and cast them */
+  const pal = await p.evaluate(() => {
+    const c = pcEnsure(generateCharacter({ seed: "C5-PAL", name: "Bren", cls: "Paladin", level: 9, ed: "2024" }));
+    const pool = pcSpellPool(c, "2024"), ws = pool.find(s => s.n === "Wrathful Smite" && s.src === "phb-2024");
+    const missing = ["Wrathful Smite", "Compelled Duel", "Blinding Smite", "Crusader's Mantle", "Aura of Vitality"].filter(n => !pool.some(s => s.n === n && s.src === "phb-2024"));
+    if (ws) c.prepared = [{ n: ws.n, l: ws.l, ed: "2024", catalogKey: spellCatalogKey(ws) }];
+    return { missing, blocked: ws ? spellCastBlocked(c, ws, "2024") : null };
+  });
+  check("a 2024 Paladin can choose and cast the 2024 Player's Handbook smites and auras", !pal.missing.length && pal.blocked === false, JSON.stringify(pal));
 
   /* the owner's two-tab rule: the full Rules with book and page, and an Overview (what it does or looks like, in plain words). For spells, Rules opens first (owner, 2026-12-07) */
   const tabs = await p.evaluate(async list => {

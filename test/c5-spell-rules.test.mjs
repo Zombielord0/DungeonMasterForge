@@ -8,13 +8,16 @@ import { validateRecoveryManifest, appendReferenceSpells, applyRecoveredContent 
 const read = f => JSON.parse(fs.readFileSync(new URL("../data/" + f, import.meta.url), "utf8"));
 const told = read("reference-spell-text.json").spells;
 const manifest = read("recovered-content.json"), refs = read("book-references.json"), books = read("extra-books.json").books;
-const c5 = manifest.entries.filter(e => e.kind === "Spell" && e.stableId.startsWith("c5:spell:"));
+const all5 = manifest.entries.filter(e => e.kind === "Spell" && e.stableId.startsWith("c5:spell:"));
+/* book rows come from the book index (2014 reference books); core rows replace a short summary already in data/spells.json (the 2024 books) */
+const c5 = all5.filter(e => e.catalog === undefined), core = all5.filter(e => e.catalog === "core-spells");
+const spells = read("spells.json");
 const norm = t => String(t || "").toLowerCase().replace(/^up to /, "").replace(/concentration, up to /, "").replace(/s\b/g, "").trim();
 
 test("the manifest validates with the C5 spells in it", () => {
   const ok = validateRecoveryManifest(manifest, books);
   assert.ok(c5.length >= 12);
-  for (const e of c5) assert.ok(ok.includes(e));
+  for (const e of all5) assert.ok(ok.includes(e));
 });
 
 test("each C5 spell matches its own book reference row", () => {
@@ -56,5 +59,22 @@ test("promotion replaces the summary shell and leaves no reference flags", () =>
     const s = hits[0];
     assert.equal(s.recoveryId, e.stableId);
     for (const k of ["ref", "referenceOnly", "referenceSummary", "rulesSummary", "pend", "shadow"]) assert.ok(!s[k], e.name + " " + k);
+  }
+});
+
+test("each C5 2024 spell replaces its own summary row and keeps its identity", () => {
+  assert.ok(core.length >= 27);
+  /* a field the summary got wrong, fixed against the book (Cordon of Arrows' material) */
+  const FIXED = { "Cordon of Arrows|phb-2024": ["m"] };
+  for (const e of core) {
+    const p = e.payload, rows = spells[e.ed].filter(x => x.n === e.name && x.src === e.src);
+    assert.equal(rows.length, 1, e.name);
+    const r = rows[0], fixed = FIXED[e.name + "|" + e.src] || [];
+    assert.ok(r.rulesSummary, e.name + " was a summary");
+    assert.equal(e.ed, "2024"); assert.equal(p.ed, "2024"); assert.equal(e.action, "replace");
+    assert.equal(e.stableId, `c5:spell:${e.ed}:${e.src}:${e.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`);
+    for (const k of ["n", "src", "page", "l", "s", "c", "t", "r", "cp", "m", "du", "co", "ri", "dt", "at", "sv"]) if (!fixed.includes(k)) assert.deepEqual(p[k], r[k], e.name + " " + k);
+    assert.equal(!!p.m, p.cp.includes("M"), e.name + " material text only with an M component");
+    assert.ok(!p.rulesSummary && p.d.length > 80 && p.d !== r.d, e.name + " full description");
   }
 });

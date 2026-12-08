@@ -888,6 +888,174 @@ const C5_SPELL_OVERVIEWS = {
     detail: "Spectral swords flash into being, whirl once around the caster, and vanish.",
     source: "https://www.dndbeyond.com/sources/dnd/scag", sourceLabel: "Sword Coast Adventurer’s Guide, p. 143"
   },
+  "2024|phb-2024|Arcane Gate": {
+    intro: "Arcane Gate opens two linked rings, one beside the caster and one far away, so anyone can step through one and out the other.",
+    detailTitle: "Appearance",
+    detail: "Each portal is an upright ring of light, hovering just above the ground and filled with a mist that hides what lies beyond.",
+    source: "https://www.dndbeyond.com/sources/dnd/phb-2024", sourceLabel: "Player's Handbook (2024), p. 242"
+  },
+  "2024|phb-2024|Armor of Agathys": {
+    intro: "Armor of Agathys wraps the caster in a coat of magical frost that soaks up harm and bites back at anyone who strikes them up close.",
+    detailTitle: "Appearance",
+    detail: "A layer of frost covers the caster, chilling any creature that hits them.",
+    source: "https://www.dndbeyond.com/sources/dnd/phb-2024", sourceLabel: "Player's Handbook (2024), p. 243"
+  },
+  "2024|phb-2024|Aura of Purity": {
+    intro: "Aura of Purity surrounds the caster with a cleansing aura that shields nearby allies from poison and from many disabling conditions.",
+    detailTitle: "Appearance",
+    detail: "A pure, protective aura spreads out around the caster and moves with them.",
+    source: "https://www.dndbeyond.com/sources/dnd/phb-2024", sourceLabel: "Player's Handbook (2024), p. 244"
+  },
+  "2024|phb-2024|Aura of Vitality": {
+    intro: "Aura of Vitality surrounds the caster with healing energy that can mend one creature in the aura again and again.",
+    detailTitle: "Appearance",
+    detail: "A life-giving aura spreads out around the caster and moves with them.",
+    source: "https://www.dndbeyond.com/sources/dnd/phb-2024", sourceLabel: "Player's Handbook (2024), p. 244"
+  },
+  "2024|phb-2024|Banishing Smite": {
+    intro: "Banishing Smite charges a melee blow with force that can hurl a badly hurt foe out of the world for a while.",
+    detailTitle: "Appearance",
+    detail: "The struck creature can vanish into a harmless pocket plane, then reappear where it stood when the magic ends.",
+    source: "https://www.dndbeyond.com/sources/dnd/phb-2024", sourceLabel: "Player's Handbook (2024), p. 245"
+  },
+  "2024|phb-2024|Beast Sense": {
+    intro: "Beast Sense lets the caster share a willing animal's senses, seeing and hearing what it does.",
+    detailTitle: "Appearance",
+    detail: "The caster touches the animal, and from then on can perceive the world through its eyes, ears and nose.",
+    source: "https://www.dndbeyond.com/sources/dnd/phb-2024", sourceLabel: "Player's Handbook (2024), p. 245"
+  },
+  "2024|phb-2024|Blade Ward": {
+    intro: "Blade Ward wraps the caster in a protective ward that makes attacks against them less likely to land.",
+    detailTitle: "Appearance",
+    detail: "A faint ward surrounds the caster and turns aside incoming blows.",
+    source: "https://www.dndbeyond.com/sources/dnd/phb-2024", sourceLabel: "Player's Handbook (2024), p. 247"
+  },
+  "2024|phb-2024|Blinding Smite": {
+    intro: "Blinding Smite fills a melee blow with radiant light that can leave the target unable to see.",
+    detailTitle: "Appearance",
+    detail: "The weapon strikes with a burst of radiance that dazzles the creature it hits.",
+    source: "https://www.dndbeyond.com/sources/dnd/phb-2024", sourceLabel: "Player's Handbook (2024), p. 247"
+  },
+  "2024|phb-2024|Circle of Power": {
+    intro: "Circle of Power surrounds the caster with an aura that helps nearby allies resist spells and magic.",
+    detailTitle: "Appearance",
+    detail: "A divine aura spreads out around the caster and moves with them.",
+    source: "https://www.dndbeyond.com/sources/dnd/phb-2024", sourceLabel: "Player's Handbook (2024), p. 250"
+  },
+  "2024|phb-2024|Cloud of Daggers": {
+    intro: "Cloud of Daggers fills a small space with spinning knives that cut anyone inside, and the caster can shift it around.",
+    detailTitle: "Appearance",
+    detail: "A cluster of daggers spins in the air, slicing whatever comes into it.",
+    source: "https://www.dndbeyond.com/sources/dnd/phb-2024", sourceLabel: "Player's Handbook (2024), p. 251"
+  },
+  "2024|phb-2024|Compelled Duel": {
+    intro: "Compelled Duel challenges one creature, which is then drawn to fight the caster and stay near them.",
+    detailTitle: "Appearance",
+    detail: "The caster calls out a challenge, and the target finds it hard to turn on anyone else or walk away.",
+    source: "https://www.dndbeyond.com/sources/dnd/phb-2024", sourceLabel: "Player's Handbook (2024), p. 252"
+  },
+  "2024|phb-2024|Cordon of Arrows": {
+    intro: "Cordon of Arrows sets arrows or bolts in the ground as a magical guard that shoots at intruders who come near.",
+    detailTitle: "Appearance",
+    detail: "A few arrows stand planted in the earth, and one leaps up to strike any creature that comes close.",
+    source: "https://www.dndbeyond.com/sources/dnd/phb-2024", sourceLabel: "Player's Handbook (2024), p. 258"
+  },
+  "2024|phb-2024|Crown of Madness": {
+    intro: "Crown of Madness twists a person's mind so they lash out at whoever the caster picks.",
+    detailTitle: "Appearance",
+    detail: "A spectral crown appears on the charmed creature's head.",
+    source: "https://www.dndbeyond.com/sources/dnd/phb-2024", sourceLabel: "Player's Handbook (2024), p. 259"
+  },
+  "2024|phb-2024|Crusader's Mantle": {
+    intro: "Crusader's Mantle surrounds the caster with holy power that makes their allies' blows burn with radiance.",
+    detailTitle: "Appearance",
+    detail: "A radiant aura spreads out around the caster, and nearby allies' strikes shine with it.",
+    source: "https://www.dndbeyond.com/sources/dnd/phb-2024", sourceLabel: "Player's Handbook (2024), p. 259"
+  },
+  "2024|phb-2024|Destructive Wave": {
+    intro: "Destructive Wave sends a shock of holy or unholy energy rolling out from the caster, battering chosen foes and knocking them down.",
+    detailTitle: "Appearance",
+    detail: "The caster strikes the ground, and a ripple of thunder and divine energy rolls outward.",
+    source: "https://www.dndbeyond.com/sources/dnd/phb-2024", sourceLabel: "Player's Handbook (2024), p. 261"
+  },
+  "2024|phb-2024|Elemental Weapon": {
+    intro: "Elemental Weapon fills an ordinary weapon with the power of an element, making it strike truer and harder.",
+    detailTitle: "Appearance",
+    detail: "The touched weapon becomes charged with acid, frost, flame, lightning or thunder.",
+    source: "https://www.dndbeyond.com/sources/dnd/phb-2024", sourceLabel: "Player's Handbook (2024), p. 267"
+  },
+  "2024|phb-2024|Feign Death": {
+    intro: "Feign Death puts a willing creature into a trance so deep it seems truly dead.",
+    detailTitle: "Appearance",
+    detail: "The creature lies still and lifeless to every eye, unable to see or move until the trance ends.",
+    source: "https://www.dndbeyond.com/sources/dnd/phb-2024", sourceLabel: "Player's Handbook (2024), p. 271"
+  },
+  "2024|phb-2024|Friends": {
+    intro: "Friends makes one person feel friendly toward the caster for a short time, though they realise it afterward.",
+    detailTitle: "Appearance",
+    detail: "The caster's manner turns warm and winning, and the target finds them easy to like.",
+    source: "https://www.dndbeyond.com/sources/dnd/phb-2024", sourceLabel: "Player's Handbook (2024), p. 277"
+  },
+  "2024|phb-2024|Grasping Vine": {
+    intro: "Grasping Vine grows a vine out of the ground that lashes at creatures, drags them close and holds them.",
+    detailTitle: "Appearance",
+    detail: "A thick vine bursts from a surface and whips out to seize those nearby.",
+    source: "https://www.dndbeyond.com/sources/dnd/phb-2024", sourceLabel: "Player's Handbook (2024), p. 280"
+  },
+  "2024|phb-2024|Hail of Thorns": {
+    intro: "Hail of Thorns makes a ranged shot burst into a spray of thorns that strikes the target and those around it.",
+    detailTitle: "Appearance",
+    detail: "As the shot lands, a rain of thorns sprouts from the weapon or ammunition and scatters around the target.",
+    source: "https://www.dndbeyond.com/sources/dnd/phb-2024", sourceLabel: "Player's Handbook (2024), p. 283"
+  },
+  "2024|phb-2024|Hunger of Hadar": {
+    intro: "Hunger of Hadar opens a sphere of lightless black onto a realm of horrors, chilling and burning whoever is caught inside.",
+    detailTitle: "Appearance",
+    detail: "A globe of lightless black fills the area, echoing with whispers and wet slurping sounds, while unseen tentacles grope at those within.",
+    source: "https://www.dndbeyond.com/sources/dnd/phb-2024", sourceLabel: "Player's Handbook (2024), p. 286"
+  },
+  "2024|phb-2024|Lightning Arrow": {
+    intro: "Lightning Arrow turns a ranged shot into a bolt of lightning that strikes the target and crackles out at those around it.",
+    detailTitle: "Appearance",
+    detail: "The arrow, bolt or thrown weapon becomes a streak of lightning in flight, then returns to its normal form.",
+    source: "https://www.dndbeyond.com/sources/dnd/phb-2024", sourceLabel: "Player's Handbook (2024), p. 292"
+  },
+  "2024|phb-2024|Staggering Smite": {
+    intro: "Staggering Smite drives a melee blow into the target's mind as well as its body, which can leave it reeling.",
+    detailTitle: "Appearance",
+    detail: "The weapon strikes with a jolt of mental force that can leave the target dazed.",
+    source: "https://www.dndbeyond.com/sources/dnd/phb-2024", sourceLabel: "Player's Handbook (2024), p. 320"
+  },
+  "2024|phb-2024|Swift Quiver": {
+    intro: "Swift Quiver fills the caster's quiver with endless magical ammunition so they can shoot much faster.",
+    detailTitle: "Appearance",
+    detail: "Fresh arrows or bolts keep appearing in the quiver, and each one crumbles away after it is shot.",
+    source: "https://www.dndbeyond.com/sources/dnd/phb-2024", sourceLabel: "Player's Handbook (2024), p. 329"
+  },
+  "2024|phb-2024|Telepathy": {
+    intro: "Telepathy links the caster's mind with a friend's anywhere on the same plane, so they can share words and images for a whole day.",
+    detailTitle: "Appearance",
+    detail: "There is nothing to see: the two minds simply hear and sense each other's messages.",
+    source: "https://www.dndbeyond.com/sources/dnd/phb-2024", sourceLabel: "Player's Handbook (2024), p. 331"
+  },
+  "2024|phb-2024|Thunderous Smite": {
+    intro: "Thunderous Smite makes a melee blow boom like thunder, which can knock the target back and off its feet.",
+    detailTitle: "Appearance",
+    detail: "The strike lands with a boom of thunder that can be heard far away.",
+    source: "https://www.dndbeyond.com/sources/dnd/phb-2024", sourceLabel: "Player's Handbook (2024), p. 334"
+  },
+  "2024|phb-2024|Wrathful Smite": {
+    intro: "Wrathful Smite fills a melee blow with dread that can leave the target terrified of the caster.",
+    detailTitle: "Appearance",
+    detail: "The strike carries a wave of fear that grips the creature it hits.",
+    source: "https://www.dndbeyond.com/sources/dnd/phb-2024", sourceLabel: "Player's Handbook (2024), p. 343"
+  },
+  "2014|ggr|Encode Thoughts": {
+    intro: "Encode Thoughts pulls a memory, an idea or a few words out of the caster's mind and spins it into a glowing thread that someone else can carry and read.",
+    detailTitle: "Appearance",
+    detail: "A weightless ribbon of glowing energy forms beside the caster and can be carried around like a strip of cloth.",
+    source: "https://www.dndbeyond.com/sources/dnd/ggr", sourceLabel: "Guildmasters’ Guide to Ravnica, p. 47"
+  },
 };
 function c5SpellBookOverview(ed, s) {
   return s && s.recoveryId && /^c5:spell:/.test(s.recoveryId) ? C5_SPELL_OVERVIEWS[ed + "|" + s.src + "|" + s.n] || null : null;
