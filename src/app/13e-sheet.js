@@ -336,6 +336,14 @@ spFiltersSync();
     if(br){if(backgroundSelectionChange(c,br.dataset.bgchoiceRemove,br.dataset.bgchoiceValue,true)){pcPersist();renderRosterMain();}return;}
     if(e.target.closest("[data-core-turn]")){if(edOf(c)==="2024"&&classFeatureLevel(c,"Sorcerer")>=20){delete c.apotheosisUsedThisTurn;pcPersist();renderRosterMain();toast("New turn: Arcane Apotheosis allowance reset.");}return;}
     if(e.target.closest("[data-wizard-book-start]")){if(wizardBookStart(c)){syncGrantedSpells(c);pcPersist();renderRosterMain();}return;}
+    const memorize=e.target.closest("[data-wizard-memorize-swap]");
+    if(memorize){
+      const panel=memorize.closest("[data-wizard-memorize]");
+      if(wizardMemorizeSwap(c,panel?.querySelector("[data-wizard-memorize-out]")?.value,panel?.querySelector("[data-wizard-memorize-in]")?.value)){
+        syncGrantedSpells(c);pcPersist();renderRosterMain();toast("Wizard preparation updated.");
+      }else toast("Choose two currently eligible Wizard spells.");
+      return;
+    }
     const bookCast=e.target.closest("[data-wizard-book-cast]");
     if(bookCast){const ed=edOf(c),catalogKey=bookCast.dataset.wizardBookCast,s=spellByCatalogKey(ed,catalogKey);if(s&&wizardBookContains(c,s))castDialog(c,ed,s.n,{catalogKey});return;}
     const wr=e.target.closest("[data-wizard-book-remove]");if(wr){if(wizardBookRemove(c,wr.dataset.wizardBookRemove)){syncGrantedSpells(c);pcPersist();renderRosterMain();}else toast("Remove this spell from prepared and class-feature choices first.");return;}

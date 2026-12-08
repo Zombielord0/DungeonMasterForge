@@ -116,6 +116,10 @@ function inventoryAttunementIssue(c, ref) {
   if (!c || ref?.kind !== "magic" || itemRulesIncomplete(ref)) return "";
   const requirement = String(ref.att || "").trim().match(/^(?:Required )?by (?:a |an )?(.+)$/i)?.[1];
   if (!requirement) return "";
+  // Tasha's Artificer 14: Magic Item Savant waives only class, species,
+  // spell and level requirements. It does not waive alignment or the item cap.
+  // Revised Advanced Artifice dropped the prerequisite exception.
+  const legacySavant = edOf(c) === "2014" && clsLv(c, "Artificer") >= 14;
   if (/^spellcaster$/i.test(requirement)) {
     const classSpell = pcCastClasses(c).some(cls => cls.cantrips || cls.max > 0);
     const featureSpell = (c.prepared || []).some(prepared => {
@@ -123,9 +127,9 @@ function inventoryAttunementIssue(c, ref) {
       if (!(prepared.sources || []).some(source => ["class", "subclass", "species", "feat"].includes(source.kind))) return false;
       return !spellRulesIncomplete(savedSpellRecord(prepared));
     });
-    return classSpell || featureSpell ? "" : "Requires the ability to cast a spell from a trait or feature.";
+    return legacySavant || classSpell || featureSpell ? "" : "Requires the ability to cast a spell from a trait or feature.";
   }
-  if (/^dwarf$/i.test(requirement)) return c.race === "Dwarf" ? "" : "Requires a Dwarf character.";
+  if (/^dwarf$/i.test(requirement)) return legacySavant || c.race === "Dwarf" ? "" : "Requires a Dwarf character.";
   const alignmentRequirement = requirement.match(/^creature of (good|evil) alignment$/i);
   if (alignmentRequirement) {
     const alignment = String(c.align || "").trim().toLowerCase().replace(/\s+/g, " ");
@@ -138,7 +142,7 @@ function inventoryAttunementIssue(c, ref) {
   const names = requirement.split(/,|\bor\b/i).map(name => name.trim().replace(/^(?:a|an)\s+/i, "")).filter(Boolean);
   const classes = names.map(name => Object.keys(CLASS_DATA).find(cls => cls.toLowerCase() === name.toLowerCase()));
   if (!classes.length || classes.some(cls => !cls)) return "";
-  return classes.some(cls => clsLv(c, cls) > 0) ? "" : `Requires a ${classes.join(", ").replace(/, ([^,]+)$/, " or $1")} class level.`;
+  return legacySavant || classes.some(cls => clsLv(c, cls) > 0) ? "" : `Requires a ${classes.join(", ").replace(/, ([^,]+)$/, " or $1")} class level.`;
 }
 
 function inventoryAttunementControl(i, ed) {

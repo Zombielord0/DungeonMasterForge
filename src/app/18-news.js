@@ -2,6 +2,11 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-07-c1-sheet-rules", date:"2026-12-07", title:"Class rules fixes for Standard character sheets", go:"roster", items:[
+    "Revised Wizards with a tracked spellbook can swap one eligible prepared Wizard spell after a Short Rest starting at Wizard level 5, without spending a slot.",
+    "Legacy Warlocks can no longer bond artifacts or sentient weapons through Pact of the Blade. Invocation choices show the rules for the character's edition.",
+    "Legacy Artificers at class level 14 can attune to supported class- or species-restricted magic items. Alignment and attunement limits still apply.",
+    "Revised Cleric and Paladin multiclass characters start a newly earned Channel Divinity pool at full uses without refreshing the older pool. Correcting levels no longer transfers or refills spent uses."] },
   { id:"2026-12-08-eberron-feats", date:"2026-12-08", title:"The rest of the Eberron Dragonmark feats now work on your sheet", go:"roster", items:[
     "Greater Mark of Hospitality, Making, Scribing, Sentinel, Shadow, Storm and Warding: your mark's bonus die becomes a d6, and each feat's extra power shows under Abilities or in the spell window. Making and Shadow cast their free spell at level 3; Storm gives you a 60-foot fly speed during your free Gust of Wind; Warding gives you reactions to impose Disadvantage.",
     "Potent Dragonmark: your mark's spells are always prepared, and you get an extra Dragonmark spell slot (half your level, up to level 5) that comes back on a short rest.",

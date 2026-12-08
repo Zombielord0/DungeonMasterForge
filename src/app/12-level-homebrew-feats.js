@@ -271,15 +271,15 @@ function mcGo() {
     if (chosen.printing) prints[k] = chosen.printing; else delete prints[k];
     c.subclassPrints = prints;
   }
-  const cur = +c.hpCur, before = +c.hp; c.multi = multi;
-  pcLevelTo(c, c.level); c.hpCur = isNaN(cur) ? c.hp : Math.min(c.hp, cur + (c.hp - before));
+  const cur = +c.hpCur, before = +c.hp, previousChannelPools = revisedChannelPools(c); c.multi = multi;
+  pcLevelTo(c, c.level, previousChannelPools); c.hpCur = isNaN(cur) ? c.hp : Math.min(c.hp, cur + (c.hp - before));
   actClose(); pcRefresh(c); toast(`${c.name} is now ${classLine(c)} (level ${totalLv(c)})`);
 }
 function mcDown(c, k) {
   const multi = (c.multi || []).map(x => ({ ...x })), ex = multi.find(x => x.cls === k); if (!ex) return;
   ex.lv -= 1; if (ex.lv < subclassLevel(edOf(c), k)) ex.subclass = null;
-  c.multi = multi.filter(x => x.lv > 0);
-  const cur = +c.hpCur; pcLevelTo(c, c.level); c.hpCur = isNaN(cur) ? c.hp : Math.min(c.hp, cur);
+  const previousChannelPools = revisedChannelPools(c); c.multi = multi.filter(x => x.lv > 0);
+  const cur = +c.hpCur; pcLevelTo(c, c.level, previousChannelPools); c.hpCur = isNaN(cur) ? c.hp : Math.min(c.hp, cur);
   pcRefresh(c); toast(`${c.name} is now ${classLine(c)}`);
 }
 document.addEventListener("click", e => {

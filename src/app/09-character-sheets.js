@@ -297,6 +297,40 @@ function wizardBookRemove(c,selection){
   c.wizardBook.spells=spells.filter(p=>p!==entry);
   return true;
 }
+// Revised Wizard level 5. Old manual rows have no owning-class marker:
+// when another caster can also prepare that printing, leave the swap manual.
+function wizardMemorizeEligible(c){
+  return edOf(c)==="2024"&&!CharacterProgression.isGestalt(c)&&clsLv(c,"Wizard")>=5&&!c.death?.dead&&wizardBookActive(c);
+}
+function wizardMemorizeOptions(c){
+  if(c.wizardMemorizeReady!==true||!wizardMemorizeEligible(c))return {out:[],in:[]};
+  const ed=edOf(c),prepared=c.prepared||[];
+  const valid=s=>wizardBookEligible(c,s,ed)&&wizardBookContains(c,s)&&!wizardBookOtherClass(c,s,ed);
+  const out=prepared.flatMap(p=>{
+    if(p.ed!==ed||p.src||!p.l)return [];
+    const s=savedSpellRecord(p);
+    if(!valid(s)||prepared.filter(q=>preparedMatchesSpell(q,s,ed)).length!==1)return [];
+    return [[preparedEntryKey(p),s]];
+  });
+  const incoming=[...new Set(c.wizardBook.spells.map(entry=>wizardBookRecord(c,entry)))].filter(s=>valid(s)&&!prepared.some(p=>preparedMatchesSpell(p,s,ed)));
+  return {out,in:incoming.map(s=>[spellCatalogKey(s),s])};
+}
+function wizardMemorizeSwap(c,from,to){
+  const options=wizardMemorizeOptions(c),s=options.in.find(([key])=>key===to)?.[1];
+  if(!s||!options.out.some(([key])=>key===from))return false;
+  const at=c.prepared.findIndex(p=>preparedEntryKey(p)===from);
+  if(at<0)return false;
+  c.prepared.splice(at,1,{n:s.n,l:s.l,ed:edOf(c),catalogKey:spellCatalogKey(s)});
+  delete c.wizardMemorizeReady;
+  return true;
+}
+function wizardMemorizeHTML(c,label){
+  if(!wizardMemorizeEligible(c)||c.wizardMemorizeReady!==true)return "";
+  const options=wizardMemorizeOptions(c);
+  if(!options.out.length||!options.in.length)return '<p class="hint">Memorize Spell is available after your short rest. Record an unprepared spell in your book and prepare an eligible Wizard spell to swap. Shared multiclass preparations without a known owner must be adjusted manually.</p>';
+  const select=(key,title,list)=>'<label class="field">'+title+'<select data-wizard-memorize-'+key+'><option value="">Choose…</option>'+list.map(([id,s])=>'<option value="'+esc(id)+'">'+esc(label(s))+'</option>').join("")+'</select></label>';
+  return '<div class="choice" data-wizard-memorize><b>Memorize Spell</b><p class="hint">Swap one prepared Wizard spell after your short rest. This does not spend a spell slot.</p>'+select("out","Wizard spell to replace",options.out)+select("in","Spellbook replacement",options.in)+'<button class="btn sm" type="button" data-wizard-memorize-swap>Swap Wizard spell</button></div>';
+}
 function wizardBookHTML(c){
   const level=classFeatureLevel(c,"Wizard");if(!level)return "";
   if(!wizardBookActive(c))return '<div class="choice"><b>Wizard spellbook</b><p class="hint">Enable a separate spellbook, seeded from eligible prepared spells and mastery/signature choices. Copies and additional spells can be added after recording their cost and time.</p><button type="button" class="btn sm" data-wizard-book-start>Track spellbook</button></div>';
@@ -317,7 +351,7 @@ function wizardBookHTML(c){
     const cast=s?'<button type="button" class="prep-b" data-wizard-book-cast="'+esc(spellCatalogKey(s))+'">'+esc(name)+'</button>':esc(name);
     return '<span class="prep-chip">'+cast+'<button type="button" class="prep-x" data-wizard-book-remove="'+esc(wizardBookToken(entry))+'" aria-label="Remove '+esc(name)+' from spellbook">✕</button></span>';
   });
-  return '<div class="choice"><b>Wizard spellbook</b><p class="hint">'+spells.length+' recorded · '+minimum+' spells from normal Wizard level advancement before additional copied spells. Record copying expenses and special subclass additions manually.</p><label class="field">Record a spell<select data-wizard-book-add aria-label="Add spell to spellbook"><option value="">Choose…</option>'+opts.map(s=>'<option value="'+esc(spellCatalogKey(s))+'">'+esc(label(s))+'</option>').join("")+'</select></label><div class="prep-row">'+rows.join("")+'</div></div>';
+  return '<div class="choice"><b>Wizard spellbook</b><p class="hint">'+spells.length+' recorded · '+minimum+' spells from normal Wizard level advancement before additional copied spells. Record copying expenses and special subclass additions manually.</p><label class="field">Record a spell<select data-wizard-book-add aria-label="Add spell to spellbook"><option value="">Choose…</option>'+opts.map(s=>'<option value="'+esc(spellCatalogKey(s))+'">'+esc(label(s))+'</option>').join("")+'</select></label><div class="prep-row">'+rows.join("")+'</div>'+wizardMemorizeHTML(c,label)+'</div>';
 }
 function togglePrep(c, s, ed) {
   pcEnsure(c);

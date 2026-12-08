@@ -260,16 +260,24 @@ function invocationCantripEligible(c,id,name){
   if(id==="spear")return +(String(s.r||"").match(/^(\d+)\s*(?:feet|foot|ft)/i)||[])[1]>=10;
   return true;
 }
+const REVISED_INVOCATION_TEXT=Object.freeze({
+  devil:"See normally in Dim Light and Darkness, magical or nonmagical, within 120 feet.",
+  vigor:"Cast False Life on yourself without a slot and use the maximum temporary hit point roll.",
+  shadows:"While in Dim Light or Darkness, cast Invisibility on yourself without a slot.",
+  witch:"You have Truesight out to 30 feet.",
+  lifedrinker:"Once per turn on a pact weapon hit, optionally deal 1d6 extra Necrotic, Psychic, or Radiant damage and spend a Hit Die to heal.",
+});
+const invocationText=(ed,row)=>ed==="2024"?(REVISED_INVOCATION_TEXT[row[0]]||row[2]):row[0]==="lifedrinker"?"Your pact weapon hits deal extra necrotic damage equal to your Charisma modifier, minimum 1.":row[2];
 function invocationOptions(c){
   const ed=edOf(c),out=[];
   for(const v of INVOCATIONS){
-    const [id,label,description]=v;
+    const [id,label]=v;
     if(ed==="2024"&&SPELL_INVOCATIONS.has(id)){
       for(const name of knownWarlockCantrips(c)){
         const key=id+":"+name;
         if(invocationEligible(c,key))out.push([key,label+" · "+name,id==="agonizing"?"Add Charisma modifier to this cantrip's damage rolls.":id==="spear"?"Increase range by 30 feet per Warlock level.":"On a hit, optionally push a Large or smaller target 10 feet away."]);
       }
-    }else if(invocationEligible(c,id))out.push([id,label+(invocationMinLevel(ed,v)>1?" (lv "+invocationMinLevel(ed,v)+")":""),description]);
+    }else if(invocationEligible(c,id))out.push([id,label+(invocationMinLevel(ed,v)>1?" (lv "+invocationMinLevel(ed,v)+")":""),invocationText(ed,v)]);
   }
   return out;
 }
@@ -304,10 +312,18 @@ function warlockPact(c,id){
   const lv=clsLv(c,"Warlock");
   return edOf(c)==="2024"?lv>=1&&hasChoice(c,"Eldritch Invocations",id):lv>=3&&choiceOf(c,"Pact Boon")[0]===id;
 }
-function pactWeaponEligible(c,i,w=eqWeaponOf(i,edOf(c))){
-  if(!warlockPact(c,"blade")||!i||!(+i.qty>0)||!w)return false;
-  const ref=inventoryCatalogItem(i,edOf(c));
-  return /^(Simple|Martial) Melee Weapon/.test(w.cat)||!!(ref&&ref.kind==="magic");
+function pactWeaponEligible(c,i,w){
+  if(!warlockPact(c,"blade")||!i||!(+i.qty>0))return false;
+  const ed=edOf(c),ref=inventoryCatalogItem(i,ed);
+  w=w||eqWeaponOf(i,ed);
+  if(!w||itemRulesIncomplete(ref))return false;
+  // Legacy Pact of the Blade excludes artifacts and sentient weapons.
+  // Do not infer restrictions on the revised invocation from legacy text.
+  if(ed==="2014"&&ref&&(ref.rk===5||/^artifact$/i.test(ref.r||"")||ref.sentient===true||
+    (ref.st||[]).some(([label])=>/^sentience$/i.test(label))||
+    /(?:^|\n)\s*(?:\*\*)?sentience[.:]/i.test(ref.d||"")||
+    /\bsentient\s+(?:magic(?:al)?\s+)?(?:weapon|\w*sword|axe|dagger|bow|spear|staff)\b/i.test(ref.d||"")))return false;
+  return /^(Simple|Martial) Melee Weapon/.test(w.cat)||ref?.kind==="magic";
 }
 function pactWeaponOptions(c){
   return (c.inv||[]).filter(i=>pactWeaponEligible(c,i)).map(i=>[i.id,i.n,"Record the bonded weapon; resolve conjuration, distance, attunement by other creatures and bond ending manually."]);
@@ -594,7 +610,7 @@ function invocationsSecHTML(c) {
   const later = INVOCATIONS.map(r => [r, invocationWhyNot(c, r)]).filter(([r, w]) => w && !offered.has(r[0]) && !taken.has(r[0]));
   return `<div class="sec" id="sec-invocations"><div class="sec-h"><h3>Eldritch Invocations</h3><span class="sp"></span><span class="inv-count muted">${have.length} / ${n}</span></div>
     ${choiceHTML(c, "Eldritch Invocations")}
-    ${later.length ? `<details class="inv-later"><summary>Not available yet (${later.length})</summary><ul class="plain">${later.map(([r, w]) => `<li><b>${esc(r[1])}</b>: needs ${esc(w)}. <span class="muted">${esc(r[2])}</span></li>`).join("")}</ul></details>` : ""}</div>`;
+    ${later.length ? `<details class="inv-later"><summary>Not available yet (${later.length})</summary><ul class="plain">${later.map(([r, w]) => `<li><b>${esc(r[1])}</b>: needs ${esc(w)}. <span class="muted">${esc(invocationText(edOf(c),r))}</span></li>`).join("")}</ul></details>` : ""}</div>`;
 }
 function featureChoiceHTML(c, k) {
   if (k === "Eldritch Invocations" && hasInvocations(c)) return `<p class="hint" style="margin:4px 0 0">Choose them in <a role="button" tabindex="0" data-jump="invocations">Eldritch Invocations</a>.</p>` + (additionalFeatureChoices[k] || []).map(key => choiceHTML(c, key)).join("");
@@ -1280,6 +1296,8 @@ function pcRest(c, kind) {
   delete c.ravenQueenBlessing;
   if(kind==="long")delete c.runeKnightInscriptions;
   const back = [];
+  delete c.wizardMemorizeReady;
+  if(kind==="short"&&wizardMemorizeEligible(c))c.wizardMemorizeReady=true;
   if(kind==="long"&&c.artilleristCannons){delete c.artilleristCannons;back.push("Eldritch Cannons expired");}
   if(kind==="long"&&c.alchemistVials){delete c.alchemistVials;back.push("Experimental Elixirs expired");}
   if(kind==="short"||kind==="long"){
@@ -1306,6 +1324,7 @@ function pcRest(c, kind) {
     else if (r.recharge === "short1") nu = u - 1;
     if (nu !== u) { c.used[r.key] = nu; back.push(r.name); }
   });
+  rechargeInactiveChannelUses(c,kind);
   if (kind === "long") { const z = +c.hpCur === 0; if(!darakhulHungerBlocked(c)){c.hpCur = c.hp; pcHealed(c, z); c.death = { s: 0, f: 0 };} c.hpTemp = ""; delete c.armorerFieldSuit; if (c.conc) { delete c.conc; delete c.concCheck; c.fxEnded = true; } if (exhOf(c)&&!darakhulHungerBlocked(c)) { c.exh = exhOf(c) - 1; back.push("Exhaustion level"); } if (c.fx && Object.values(c.fx).some(Boolean)) { c.fx = {}; c.fxEnded = true; } }
   if(kind==="short"&&exhOf(c)>0&&exhOf(c)<6&&!c.death?.dead&&!darakhulHungerBlocked(c)){
     if(edOf(c)==="2024"&&classFeatureLevel(c,"Ranger")>=10){c.exh=exhOf(c)-1;back.push("one Exhaustion level removed (Ranger)");}
