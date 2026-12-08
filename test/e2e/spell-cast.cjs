@@ -126,6 +126,8 @@ const server = http.createServer((req, res) => {
     const gates=await p.evaluate(()=>{
       spLoad();
       const c=pcEnsure(generateCharacter({seed:"SPELL-GATE",ed:"2024",cls:"Wizard",level:5,race:"Human",bg:"Sage",subclass:"none"}));
+      /* C5 (2026-12-08) gave every 2024 summary its full rules, so a stand-in summary row checks the gate */
+      if(!SP.data["2024"].some(s=>s.rulesSummary)){const L=SP.data["2024"],g=L.find(s=>s.n==="Wardaway"&&s.src==="hof"),x={...g,n:"Forge Test Summary",rulesSummary:true};for(const k of ["id","hay","hayD","aliases","catalogKey","recoveryId"])delete x[k];spPrep(x,"2024",L.length);L.push(x);}
       const summary=SP.data["2024"].find(s=>s.rulesSummary),ref=SP.data["2014"].find(s=>s.ref&&!s.srdSpell);
       const linked=SP.data["2014"].find(s=>s.srdSpell&&s.ref);
       const unique=SP.data["2024"].find(s=>!s.pend&&!s.shadow&&!SP.data["2014"].some(x=>[x.n,...(x.aliases||[])].some(n=>n.toLowerCase().replaceAll("’","'")===s.n.toLowerCase().replaceAll("’","'"))));
@@ -154,7 +156,8 @@ const server = http.createServer((req, res) => {
       const third=SP.data["2014"].find(s=>s.n==="Catapult"&&s.src==="deepm");
       const legacy={ed:"2014",n:"Catapult",l:1};
       const oldRecord=savedSpellRecord(legacy);
-      const sourceMatch=oldRecord===official&&spellCastBlocked(c,oldRecord,"2014");
+      /* the Xanathar's printing has full rules since C5 (2026-12-07), so it now casts */
+      const sourceMatch=!!official&&oldRecord===official&&!spellRulesIncomplete(official);
       const selected=togglePrep(c,third,"2014");
       const entry=c.prepared.find(p=>p.n==="Catapult"&&!p.src);
       const identity=entry?.catalogKey===spellCatalogKey(third)&&savedSpellRecord(entry)===third;

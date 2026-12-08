@@ -25,9 +25,12 @@ function compendiumCatalog(meta, key) {
 function compendiumBookDetail(entry) {
   if (entry.srdGlossary) {
     const page=entry.page===entry.pageEnd?String(entry.page):entry.page+"–"+entry.pageEnd;
-    return `<p class="hint">SRD 5.2.1 · 2024 rules · p. ${esc(page)} · Full glossary definition; cross-references retained.</p>
+    /* the 2014 glossary (conditions and the rules chapters) comes from SRD 5.1 (C5, 2026-12-08); the 2024 glossary is SRD 5.2.1 */
+    const legacy = entry.srdGlossary.source === "SRD 5.1";
+    const [srd, rules, what, url] = legacy ? ["SRD 5.1", "2014 rules", "Full rules (" + (entry.srdGlossary.section || "Appendix PH-A: Conditions") + ")", "https://dnd.wizards.com/resources/systems-reference-document"] : ["SRD 5.2.1", "2024 rules", "Full glossary definition; cross-references retained", "https://www.dndbeyond.com/srd"];
+    return `<p class="hint">${srd} · ${rules} · ${page.includes("–") ? "pp." : "p."} ${esc(page)} · ${esc(what)}.</p>
       <div class="srd-glossary-text" style="white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55">${esc(entry.srdGlossary.text)}</div>
-      <p class="hint">From the <a href="https://www.dndbeyond.com/srd" target="_blank" rel="noopener noreferrer">System Reference Document 5.2.1</a> by Wizards of the Coast LLC, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Source line and table reading order retained; this is a rules reference, not automatic enforcement.</p>`;
+      <p class="hint">From the <a href="${url}" target="_blank" rel="noopener noreferrer">System Reference Document ${legacy ? "5.1" : "5.2.1"}</a> by Wizards of the Coast LLC, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Source line and table reading order retained; this is a rules reference, not automatic enforcement.</p>`;
   }
   const details = entry.details.map(([label, value]) =>
     `<p class="ref-row"><b>${esc(label)}</b> · ${esc(value)}</p>`).join(""); /* a value's line breaks are the book's table rows */
@@ -134,10 +137,10 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
     const rank = !query ? 0 : normalizedName === query ? 2 : Number(normalizedName.startsWith(query));
     matches.push({ kind, name, source, group, open, ed, rank });
   };
-  const reference = (name, body, trigger, overview = null) => characterReference(name, bookOverviewTabs(overview, body, { first: true }), trigger);
+  const reference = (name, body, trigger, overview = null, rulesFirst = false) => characterReference(name, bookOverviewTabs(overview, body, { first: true, rulesFirst }), trigger);
   if (wants("Spell")) {
     spLoad();
-    for (const s of SP.data[ed].filter(spell => !spell.pend && !spell.ref)) /* reference spells are listed once, as book references */ add("Spell", s.n, s.src, s.hb, b => reference(s.n, spDetail(s, { edition: ed, actions: false }), b, revisedCoreBookOverview(ed, "Spell", s.n, !s.src && !s.hb)), [spellRulesIncomplete(s) ? "Reference only" : "", ...(s.aliases || [])].filter(Boolean).join(" · ")); /* incomplete spells say so in the list (issue #34, item 5) */
+    for (const s of SP.data[ed].filter(spell => !spell.pend && !spell.ref)) /* reference spells are listed once, as book references */ add("Spell", s.n, s.src, s.hb, b => reference(s.n, spDetail(s, { edition: ed, actions: false }), b, revisedCoreBookOverview(ed, "Spell", s.n, !s.src && !s.hb) || c5SpellBookOverview(ed, s), true) /* spells open on Rules; Overview is second (owner, 2026-12-07) */, [spellRulesIncomplete(s) ? "Reference only" : "", ...(s.aliases || [])].filter(Boolean).join(" · ")); /* incomplete spells say so in the list (issue #34, item 5) */
   }
   if (wants("Item")) {
     itLoad();

@@ -733,7 +733,7 @@ function renderFeats() {
     return `<div class="sec ft-card"><div class="ft-h"><h3>${esc(F[0])}</h3>${F[5] ? `<span class="tag gold">Homebrew</span>` : F[6] ? `<span class="tag" title="${esc(dmBook(F[6]).name)}">${esc(dmBook(F[6]).short)}</span>` : F[4] ? `<span class="tag">${FEAT_GROUPS[F[4]]}</span>` : ""}${mine ? `<span class="tag gold">✓ ${esc(t.name)} has it</span>` : ""}
       ${t ? `<button class="btn sm ${why ? "" : "primary"}" type="button" data-ftadd="${esc(F[0])}" style="flex:0 0 auto">+ Add to ${esc(t.name)}</button>` : ""}</div>
       ${req || abs.length ? `<p class="hint" style="margin:4px 0 0">${req ? `Prerequisite: ${esc(req)}` : ""}${req && abs.length ? " · " : ""}${abs.length ? `+1 ${abs.length === 6 ? "to any score" : abs.map(a => AB_NAME[a]).join(" or ")}${F[4] === "b" ? " (up to 30)" : ""}` : ""}</p>` : ""}
-      <p>${esc(F[3])}</p>${why ? `<p class="ft-why" style="margin:4px 0 0;font-size:14px">⚠ ${esc(why)}</p>` : ""}</div>`;
+      <p>${esc(F[3])}</p>${conditionLinksHTML(ed, F[3])}${why ? `<p class="ft-why" style="margin:4px 0 0;font-size:14px">⚠ ${esc(why)}</p>` : ""}</div>`;
   }).join("") : `<div class="card empty"><p>No feats match.</p></div>`;
 }
 async function ftAdd(c, name) {

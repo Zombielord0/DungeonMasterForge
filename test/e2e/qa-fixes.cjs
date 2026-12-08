@@ -2,6 +2,8 @@
 // Run with:  npm run test:qafix
 const http = require("http"), fs = require("fs"), path = require("path");
 const { chromium } = require("playwright");
+/* C5 (issue #34): book spells given full rules leave the 50 unresolved 2014 reference shells */
+const C5_SPELLS_2014 = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "data", "recovered-content.json"), "utf8")).entries.filter(e => e.kind === "Spell" && e.ed === "2014" && /^c5:spell:/.test(e.stableId)).length;
 const ROOT = path.join(__dirname, "..", "..", "public"), FIX = path.join(__dirname, "fixtures");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".css": "text/css", ".webp": "image/webp" };
 let fails = 0;
@@ -89,13 +91,17 @@ const ZOOK = fs.readFileSync(path.join(FIX, "companion-zook.json"), "utf8");
   check("book subclasses (Glory, Twilight, Zealot, Glamour) have no blank Abilities entries", !blanks.length, blanks.join(" | "));
 
   // Book reference spells (2026-11-23): spells from other books join the list with their stats and page, no rules text
+  /* C5 (2026-12-08) gave every uniquely named book summary spell its full rules, so these checks use a stand-in:
+     a copy of Eberron's Gust summary row under a name no book uses */
+  await p.evaluate(() => { spLoad(); const L = SP.data["2014"], g = L.find(s => s.n === "Gust" && s.src === "erlw");
+    const x = { ...g, n: "Forge Test Breeze" }; for (const k of ["id", "hay", "hayD", "aliases", "catalogKey"]) delete x[k]; spPrep(x, "2014", L.length); L.push(x); });
   const refs = await p.evaluate(() => { const D = dmData("spellData"), out = {};
-    for (const ed of ["2014", "2024"]) { const L = D[ed].filter(x => x.n === "Silvery Barbs"); out[ed] = L.map(x => ({ l: x.l, s: x.s, t: x.t, r: x.r, src: x.src, ref: x.ref, d: x.d })); out[ed + "fireball"] = D[ed].filter(x => x.n === "Fireball").length; }
+    for (const ed of ["2014", "2024"]) { const L = D[ed].filter(x => x.n === "Forge Test Breeze"); out[ed] = L.map(x => ({ l: x.l, s: x.s, t: x.t, r: x.r, src: x.src, ref: x.ref, d: x.d })); out[ed + "fireball"] = D[ed].filter(x => x.n === "Fireball").length; }
     return out; });
-  check("reference spells: Silvery Barbs is in the 2014 spell list once, level 1 enchantment from Strixhaven (a 2014 book, so not in 2024)", refs["2014"].length === 1 && refs["2014"][0].l === 1 && refs["2014"][0].s === "Enchantment" && refs["2014"][0].src === "scc" && refs["2014"][0].ref === true && refs["2024"].length === 0, JSON.stringify(refs));
-  check("reference spells: Silvery Barbs shows its rules summary, then its book and page", refs["2014"][0] && /reroll the d20/.test(refs["2014"][0].d) && /From Strixhaven: A Curriculum of Chaos, page 38\.$/.test(refs["2014"][0].d), JSON.stringify(refs["2014"]));
+  check("reference spells: a book reference spell is in the 2014 spell list once, with its level, school and book (a 2014 book, so not in 2024)", refs["2014"].length === 1 && refs["2014"][0].l === 0 && refs["2014"][0].s === "Transmutation" && refs["2014"][0].src === "erlw" && refs["2014"][0].ref === true && refs["2024"].length === 0, JSON.stringify(refs));
+  check("reference spells: a book reference spell shows its rules summary, then its book and page", refs["2014"][0] && /brief blast of wind/.test(refs["2014"][0].d) && /From Eberron: Rising from the Last War, page 50\.$/.test(refs["2014"][0].d), JSON.stringify(refs["2014"]));
   const told = await p.evaluate(() => {
-    const L = dmData("spellData")["2014"].filter(x => x.ref), summaries = L.filter(x => !x.referenceOnly), shells = L.filter(x => x.referenceOnly), linked = shells.filter(x => x.srdSpell), blocked = shells.filter(x => !x.srdSpell);
+    const L = dmData("spellData")["2014"].filter(x => x.ref && x.n !== "Forge Test Breeze"), /* not the stand-in added above */ summaries = L.filter(x => !x.referenceOnly), shells = L.filter(x => x.referenceOnly), linked = shells.filter(x => x.srdSpell), blocked = shells.filter(x => !x.srdSpell);
     const cb = summaries.find(x => x.n === "Chaos Bolt");
     return { n: summaries.length, bare: summaries.filter(x => /see the book/.test(x.d)).map(x => x.n), upcast: summaries.filter(x => /Upcast:/.test(x.d)).map(x => x.n), cbH: cb && cb.h, linked: linked.length, blocked: blocked.length, linkedFailures: linked.filter(x => { const m = spellMatch("2014", x.n); return !m || m.ed !== "2014" || m.s.n !== x.srdSpell || m.s.referenceOnly; }).map(x => x.n), blockedFailures: blocked.filter(x => spellMatch("2014", x.n) || !/Reference only/.test(spPrepBtn(x))).map(x => x.n) };
   });
@@ -103,9 +109,10 @@ const ZOOK = fs.readFileSync(path.join(FIX, "companion-zook.json"), "utf8");
     return { mp: f("Mental Prison"), ag: f("Aganazzar's Scorcher"), tsb: f("Thunder Step"), fb: f("Fireball") }; });
   check("reference spells: casting plans the opening damage (Mental Prison 5d10 psychic, not the 10d10 when it ends)", plans.mp[0] === "5d10" && /psychic/i.test(plans.mp[1]), JSON.stringify(plans.mp));
   check("reference spells: upcasting adds the summary's dice per slot (Aganazzar's Scorcher +1d8, Thunder Step +1d10); SRD Fireball unchanged", plans.ag[2] === "1d8" && plans.tsb[2] === "1d10" && plans.fb[0] === "8d6" && plans.fb[2] === "1d6", JSON.stringify(plans));
-  check("reference spells: all 97 existing summaries remain present, without page-only text or inline upcasting", told.n === 97 && !told.bare.length && !told.upcast.length && /\+1d6 damage per slot level above 1st/.test(told.cbH || ""), JSON.stringify(told));
+  /* 147 printings had a summary (97) or only a reference (50) before C5; each one C5 gives full rules leaves both lists (2026-12-07) */
+  check(`reference spells: the ${147 - C5_SPELLS_2014} summaries and reference-only printings C5 hasn't reached remain present, without page-only text or inline upcasting`, told.n + told.blocked === 147 - C5_SPELLS_2014 && !told.bare.length && !told.upcast.length && /\+1d6 damage per slot level above 1st/.test(told.cbH || ""), JSON.stringify(told));
   check("reference spells: all 17 linked aliases import their canonical same-edition spell", told.linked === 17 && !told.linkedFailures.length, JSON.stringify(told));
-  check("reference spells: all 50 unresolved references stay blocked from preparation and name-only import (not a content completion pass)", told.blocked === 50 && !told.blockedFailures.length, JSON.stringify(told));
+  check(`reference spells: all ${told.blocked} unresolved references stay blocked from preparation and name-only import (not a content completion pass)`, told.blocked > 0 && !told.blockedFailures.length, JSON.stringify(told));
   const guards = await p.evaluate(() => {
     spLoad();
     const shells = SP.data["2014"].filter(x => x.referenceOnly && !x.srdSpell);
@@ -120,7 +127,7 @@ const ZOOK = fs.readFileSync(path.join(FIX, "companion-zook.json"), "utf8");
     }).map(x => x.n);
     return { count: shells.length, blocked, aliasFailures, used: c.used };
   });
-  check("reference-only saved/granted spell lookup has no cast options and aliases resolve to canonical rules", guards.count === 50 && !guards.blocked.length && !guards.aliasFailures.length && !Object.keys(guards.used).length, JSON.stringify(guards));
+  check("reference-only saved/granted spell lookup has no cast options and aliases resolve to canonical rules", guards.count === told.blocked && !guards.blocked.length && !guards.aliasFailures.length && !Object.keys(guards.used).length, JSON.stringify(guards));
   const conditional = await p.evaluate(() => {
     const name = "Test Guild Background", prior = HB_BG[name];
     const sp = {n:"Fixture Thoughts",ed:"2014",l:0,c:[],d:"Synthetic complete rules fixture for eligibility testing.",backgroundLists:[{name,src:"fixture"}]};
@@ -244,32 +251,32 @@ const ZOOK = fs.readFileSync(path.join(FIX, "companion-zook.json"), "utf8");
   });
   check("manual recovered spell rules bypass inferred dice and automatic summon resolution",manualSpellChecks.every(Boolean),JSON.stringify(manualSpellChecks));
   check("reference spells: a spell the Forge already has isn't added twice (Fireball)", refs["2014fireball"] === 1 && refs["2024fireball"] === 1, JSON.stringify([refs["2014fireball"], refs["2024fireball"]]));
-  const sb = await p.evaluate(txt => { const j = JSON.parse(txt); j.spells = [...j.spells, { name: "Silvery Barbs", level: 1 }]; const D = compImport(j, "2014");
+  const sb = await p.evaluate(txt => { const j = JSON.parse(txt); j.spells = [...j.spells, { name: "Forge Test Breeze", level: 0 }]; const D = compImport(j, "2014");
     return { prep: D.extras.prepared.map(s => s.n), hb: D.homebrew.filter(x => x.kind === "spell").map(x => x.name), dropped: D.report.dropped, notes: importBuild(D).c.notes }; }, ZOOK);
-  check("reference spells: Silvery Barbs is flagged for review without preparation or automatic homebrew",
-    !sb.prep.includes("Silvery Barbs") && !sb.hb.includes("Silvery Barbs") &&
-    sb.dropped.some(line => /Silvery Barbs.*complete rules required.*saved in notes/i.test(line)) &&
-    /Spell to review: Silvery Barbs \(2014 rules, level 1\)/.test(sb.notes), JSON.stringify(sb));
+  check("reference spells: Forge Test Breeze is flagged for review without preparation or automatic homebrew",
+    !sb.prep.includes("Forge Test Breeze") && !sb.hb.includes("Forge Test Breeze") &&
+    sb.dropped.some(line => /Forge Test Breeze.*complete rules required.*saved in notes/i.test(line)) &&
+    /Spell to review: Forge Test Breeze \(2014 rules, cantrip\)/.test(sb.notes), JSON.stringify(sb));
   await p.goto(p.url().replace(/#.*/, "#spells")); await p.waitForFunction(() => document.querySelector("#spList .sp-row"));
   // a DM's own homebrew spell with a reference spell's name can be saved, and wins wherever the spell is looked up
   const hbs = await p.evaluate(() => { spLoad();
-    const err = hbBuiltIn("spell", "Silvery Barbs", "", "2014") ? "built-in" : "";
-    const x = { id: "hb-sb", kind: "spell", src: "", ed: "2014", name: "Silvery Barbs", desc: "My own rules text.", l: 1, s: "Enchantment", c: ["Bard"], t: "1 reaction", r: "60 feet", cp: "V", m: "", du: "Instantaneous", co: false, ri: false, h: "" };
+    const err = hbBuiltIn("spell", "Forge Test Breeze", "", "2014") ? "built-in" : "";
+    const x = { id: "hb-ftb", kind: "spell", src: "", ed: "2014", name: "Forge Test Breeze", desc: "My own rules text.", l: 0, s: "Transmutation", c: ["Wizard"], t: "1 action", r: "30 feet", cp: "VSM", m: "A legume seed", du: "Instantaneous", co: false, ri: false, h: "" };
     HB.list.push(x); hbApply();
-    const found = spellOf("2014", "Silvery Barbs");
-    const listed = SP.data["2014"].filter(s => s.n === "Silvery Barbs" && !s.shadow).map(s => !!s.hb);
-    const match = spellMatch("2014", "Silvery Barbs");
+    const found = spellOf("2014", "Forge Test Breeze");
+    const listed = SP.data["2014"].filter(s => s.n === "Forge Test Breeze" && !s.shadow).map(s => !!s.hb);
+    const match = spellMatch("2014", "Forge Test Breeze");
     HB.list = HB.list.filter(y => y !== x); hbApply();
-    const back = SP.data["2014"].filter(s => s.n === "Silvery Barbs" && !s.shadow).map(s => !!s.ref);
+    const back = SP.data["2014"].filter(s => s.n === "Forge Test Breeze" && !s.shadow).map(s => !!s.ref);
     return { err: String(err || ""), foundHb: !!(found && found.hb), listed, matchHb: !!(match && match.s.hb), back }; });
   check("a homebrew spell named like a reference spell can be saved (it isn't 'built in')", !/built-in/.test(hbs.err), hbs.err);
   check("…and it wins on lookup, in the list and on import; removing it brings the reference back", hbs.foundHb && JSON.stringify(hbs.listed) === "[true]" && hbs.matchHb && JSON.stringify(hbs.back) === "[true]", JSON.stringify(hbs));
-  const bulk = await p.evaluate(() => { spLoad(); return biHave("spell", "Silvery Barbs", "", "2014"); });
+  const bulk = await p.evaluate(() => { spLoad(); return biHave("spell", "Forge Test Breeze", "", "2014"); });
   check("bulk import doesn't treat a reference spell as one the Forge already has", !bulk, String(bulk));
 
-  await p.click('label.opt:has(input[name="spEd"][value="2014"])'); await p.fill("#spQ", "silvery barbs"); await p.waitForTimeout(500);
-  const row = await p.evaluate(() => { const r = [...document.querySelectorAll("#spList .sp-row")].find(x => /Silvery Barbs/.test(x.textContent)); return r ? r.textContent.replace(/\s+/g, " ").slice(0, 200) : null; });
-  check("reference spells: the Spells tab lists Silvery Barbs with its book", row && /SCC/.test(row), String(row));
+  await p.click('label.opt:has(input[name="spEd"][value="2014"])'); await p.fill("#spQ", "forge test breeze"); await p.waitForTimeout(500);
+  const row = await p.evaluate(() => { const r = [...document.querySelectorAll("#spList .sp-row")].find(x => /Forge Test Breeze/.test(x.textContent)); return r ? r.textContent.replace(/\s+/g, " ").slice(0, 200) : null; });
+  check("reference spells: the Spells tab lists Forge Test Breeze with its book", row && /ERLW|ERftLW|Eberron/i.test(row), String(row));
 
   check("no page errors", !errs.length, errs.join(" | "));
   await browser.close(); server.close();

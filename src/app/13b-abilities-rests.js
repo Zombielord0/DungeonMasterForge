@@ -1879,8 +1879,8 @@ function pcAbilities(c) {
     if(isTomeElf(c,"Shadar-kai"))add(RAVEN_QUEEN_BLESSING,"Bonus action",
       "Teleport up to 30 ft to a visible, vacant space."+(TLV>=3?" Gain resistance to all damage until your next turn starts.":""),
       "ravenQueenBlessing","Shadar-kai · Mordenkainen’s Tome of Foes");
-    if(isMultiverseGenasi(c)&&c.sub==="Earth Genasi"&&!c.armorUntrained&&!isActive(c,"Rage")&&c.prepared?.some(p=>p.n==="Blade Ward"&&p.reference&&p.sources?.some(source=>source.free===GENASI_BLADE_WARD_BONUS)))
-      add("Record a bonus-action Blade Ward","Bonus action","Record one use after casting the legacy cantrip at the table. Resolve the effect with the 2014 spell rules.",GENASI_BLADE_WARD_BONUS,"Merge with Stone · Earth Genasi");
+    if(isMultiverseGenasi(c)&&c.sub==="Earth Genasi"&&!c.armorUntrained&&!isActive(c,"Rage")&&c.prepared?.some(p=>p.n==="Blade Ward"&&p.sources?.some(source=>source.free===GENASI_BLADE_WARD_BONUS)))
+      add("Record a bonus-action Blade Ward","Bonus action","Record one use after casting Blade Ward at the table. Casting it from the spell window with this use records it for you.",GENASI_BLADE_WARD_BONUS,"Merge with Stone · Earth Genasi");
   }
   if(ravenQueenBlessingActive(c))add("End Raven Queen resistance","Start of your turn","Confirm that your next turn has started.",null,RAVEN_QUEEN_BLESSING);
   const monkActions=legacyMonkActions(c),monkActionNames=new Set(monkActions.map(a=>a.name));

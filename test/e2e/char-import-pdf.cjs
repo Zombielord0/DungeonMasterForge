@@ -12,7 +12,15 @@ module.exports = async (p, { URL, check, FIX }) => {
     const thirdLevel = meteorField && pdfImport({
       ...F, fields: { ...F.fields, [meteorField]: "Emberglass Cascade" }
     }, "2014").homebrew.find(spell => spell.name === "Emberglass Cascade");
-    return { report, thirdLevel, homebrew: D.homebrew, c: { name: c.name, cls: c.cls, level: c.level, race: c.race, sub: c.sub, bg: c.bg, align: c.align, scores: c.scores, saves: c.saves, skills: c.skills.filter(s => s.p).map(s => s.s), prepared: c.prepared, hp: c.hp, hpCur: c.hpCur, ac: c.ac, coins: c.coins, inv: c.inv.map(i => [i.n, i.qty]), langs: c.langs, toolsChosen: c.toolsChosen, look: c.look, notes: c.notes, trait: c.trait } };
+    /* Melf's Minute Meteors has full rules since C5 (2026-12-07); a third-level spell that still has only a summary takes its place for the review check.
+       C5 keeps promoting spells, so pick whichever one is left (and keep the check from passing empty-handed) */
+    spLoad();
+    /* since C5 batch 5 (2026-12-08) no uniquely named summary spell is left, so a stand-in copy of Eberron's Gust summary row takes the place */
+    if (!SP.data["2014"].some(s => s.n === "Forge Test Breeze")) { const L = SP.data["2014"], g = L.find(s => s.n === "Gust" && s.src === "erlw"); const x = { ...g, n: "Forge Test Breeze" }; for (const k of ["id", "hay", "hayD", "aliases", "catalogKey"]) delete x[k]; spPrep(x, "2014", L.length); L.push(x); }
+    const left = SP.data["2014"].filter(s => s.ref && !s.referenceOnly && spellRulesIncomplete(s)).map(s => s.n).filter(n => SP.data["2014"].filter(s => s.n === n).length === 1)[0];
+    const summaryOnly = meteorField && left && (() => { const S = pdfImport({ ...F, fields: { ...F.fields, [meteorField]: left } }, "2014"), b = importBuild(S);
+      return { name: left, prep: b.c.prepared.map(s => s.n), dropped: b.report.dropped, notes: b.c.notes, hb: S.homebrew.filter(x => x.kind === "spell" && x.name === left).length }; })();
+    return { report, thirdLevel, summaryOnly, homebrew: D.homebrew, c: { name: c.name, cls: c.cls, level: c.level, race: c.race, sub: c.sub, bg: c.bg, align: c.align, scores: c.scores, saves: c.saves, skills: c.skills.filter(s => s.p).map(s => s.s), prepared: c.prepared, hp: c.hp, hpCur: c.hpCur, ac: c.ac, coins: c.coins, inv: c.inv.map(i => [i.n, i.qty]), langs: c.langs, toolsChosen: c.toolsChosen, look: c.look, notes: c.notes, trait: c.trait } };
   }, b64);
   check("a fillable PDF reads without error", !r.error, r.error);
   if (r.error) return;
@@ -29,10 +37,12 @@ module.exports = async (p, { URL, check, FIX }) => {
   check("PDF: fuzzy matches are listed", r.report.matched.some(t => /Firebolt → Fire Bolt/.test(t)) && r.report.matched.some(t => /Magic Missle → Magic Missile/.test(t)), JSON.stringify(r.report.matched));
   const bs = r.homebrew.find(x => x.kind === "spell" && x.name === "Bone Shard"), mm = r.homebrew.find(x => x.kind === "spell" && /Melf/.test(x.name));
   check("PDF: an unknown spell becomes a name-only homebrew spell at its line's level", bs && bs.l === 2 && bs.desc === "" && prep.includes("Bone Shard"), JSON.stringify(bs));
+  check("PDF: a book spell with full rules (Melf's Minute Meteors, C5) is prepared, not homebrew", !mm && prep.includes("Melf's Minute Meteors"), JSON.stringify({ mm, prep }));
+  const so = r.summaryOnly || {};
   check("PDF: an incomplete book spell is flagged for review without preparing it or creating homebrew",
-    !mm && !prep.some(n => /Melf/.test(n)) && r.report.dropped.some(line => /Melf.*complete rules required.*saved in notes/i.test(line)) &&
-    /Spell to review: Melf.*\(2014 rules, level 3\)/.test(c.notes),
-    JSON.stringify({ mm, prep, dropped: r.report.dropped, notes: c.notes }));
+    !!so.name && !so.hb && so.prep && !so.prep.includes(so.name) && so.dropped.some(line => line.includes(so.name) && /complete rules required.*saved in notes/i.test(line)) &&
+    so.notes.includes("Spell to review: " + so.name) && /\(2014 rules, (?:level \d|cantrip)\)/.test(so.notes),
+    JSON.stringify(so));
   check("PDF: a custom spell in the same third-level column retains level 3", r.thirdLevel?.l === 3, JSON.stringify(r.thirdLevel));
   check("PDF: the first line under level 2 is a level 2 spell", c.prepared.find(s => s.n === "Mirror Image").l === 2);
   check("PDF: a missing subclass is pointed out", r.report.differ.some(t => /Wizard subclass/.test(t)), JSON.stringify(r.report.differ));

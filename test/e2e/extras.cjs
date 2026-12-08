@@ -66,14 +66,14 @@ const X = { sp: data("extra-spells"), mon: data("extra-monsters"), it: data("ext
     spLoad();
     const ex = ed => SP.data[ed].filter(s => s.src && dmBook(s.src).lic !== "reference");
     const a = SP.data["2014"].find(s => s.n === "Abhorrent Apparition"), b = SP.data["2024"].find(s => s.n === "Abhorrent Apparition");
-    return { refs14: SP.data["2014"].filter(s => s.ref).length, refs24: SP.data["2024"].filter(s => s.ref).length, n14: SP.data["2014"].length, n24: SP.data["2024"].length, x14: ex("2014").length, x24: ex("2024").length,
+    return { c5: SP.data["2014"].filter(s => /^c5:spell:/.test(s.recoveryId || "")).length, refs14: SP.data["2014"].filter(s => s.ref).length, refs24: SP.data["2024"].filter(s => s.ref).length, n14: SP.data["2014"].length, n24: SP.data["2024"].length, x14: ex("2014").length, x24: ex("2024").length,
       first: spFind("2014-0").n, a: a && { id: a.id, t: a.t, src: a.src, save: a.save }, b: b && { t: b.t },
       sameObj: a === b, books: [...$("#spBook").options].map(o => o.value) };
   });
   const spellExtras = ed => X.sp.filter(s => !s.ed || s.ed === ed);
   check("spells: open-book bonus spells appear in their supported editions", sp.x14 === spellExtras("2014").length && sp.x24 === spellExtras("2024").length, JSON.stringify(sp));
   /* plus the book reference spells the build adds (2026-11-23), which are 2014-only */
-  check("spells: the SRD spells keep their places", sp.first === SRD.sp["2014"][0].n && sp.n14 === SRD.sp["2014"].length + legacySpells.length + spellExtras("2014").length + sp.refs14 && sp.refs24 === 0, JSON.stringify([sp.n14, sp.refs14, sp.refs24]));
+  check("spells: the SRD spells keep their places", sp.first === SRD.sp["2014"][0].n && sp.n14 === SRD.sp["2014"].length + legacySpells.length + spellExtras("2014").length + sp.refs14 + sp.c5 && sp.refs24 === 0, JSON.stringify([sp.n14, sp.refs14, sp.refs24, sp.c5])); /* + C5 book spells promoted to full rules (issue #34) */
   check("spells: each edition has its own copy", sp.a && sp.b && !sp.sameObj);
   check("spells: 2014 and 2024 wording for casting time", sp.a.t === "1 action" && sp.b.t === "Action", JSON.stringify([sp.a, sp.b]));
   check("spells: saving throw is read", sp.a.save === "Wisdom", sp.a.save);
@@ -107,16 +107,18 @@ const X = { sp: data("extra-spells"), mon: data("extra-monsters"), it: data("ext
     const pool=pcSpellPool(char,"2014");
     const result={
       wanted:names.length, listed:new Set(selected.map(s=>s.n)).size,
-      allReferences:selected.every(s=>spellRulesIncomplete(s)&&s.ed==="2014"),
-      leaked:pool.some(s=>s.src==="tce"&&names.includes(s.n)),
-      olderPrinting:spFiltered().some(s=>s.src==="scag"&&names.includes(s.n)),
+      /* C5 (2026-12-07): the Tasha's printings have full rules now, so a 2014 Artificer can prepare each one */
+      allComplete:selected.every(s=>!spellRulesIncomplete(s)&&s.ed==="2014"&&/^c5:spell:2014:tce:/.test(s.recoveryId||"")),
+      playable:names.every(n=>pool.some(s=>s.src==="tce"&&s.n===n)),
+      /* the Sword Coast printings of the cantrips got their own full rules in C5 batch 4, so any that list must be complete */
+      olderPrinting:spFiltered().filter(s=>s.src==="scag"&&names.includes(s.n)).every(s=>!spellRulesIncomplete(s)&&/^c5:spell:2014:scag:/.test(s.recoveryId||"")),
       materials:spDetail(selected.find(s=>s.n==="Booming Blade"),{edition:"2014"}).includes("1 sp"),
       appearsRevised:SP.data["2024"].some(s=>s.src==="tce"&&names.includes(s.n)),
     };
     SP.ed=origEdition; $("#spClass").value=origClass; return result;
   });
-  check("spells: exact Tasha Artificer references are searchable, edition-isolated and still not playable",
-    artSpellRefs.listed===artSpellRefs.wanted&&artSpellRefs.allReferences&&!artSpellRefs.leaked&&!artSpellRefs.olderPrinting&&artSpellRefs.materials&&!artSpellRefs.appearsRevised,
+  check("spells: the exact Tasha Artificer spells are searchable, edition-isolated, have full rules and a 2014 Artificer can prepare them",
+    artSpellRefs.listed===artSpellRefs.wanted&&artSpellRefs.allComplete&&artSpellRefs.playable&&artSpellRefs.olderPrinting&&artSpellRefs.materials&&!artSpellRefs.appearsRevised,
     JSON.stringify(artSpellRefs));
 
   const classRefBoundary = await p.evaluate(() => {
@@ -128,16 +130,17 @@ const X = { sp: data("extra-spells"), mon: data("extra-monsters"), it: data("ext
     const char=pcEnsure(generateCharacter({seed:"XGE-PHB-ART-REF",cls:"Artificer",level:20,race:"Human",ed:"2014"}));
     const result={
       listed:[...new Set(chosen.map(s=>s.n))].sort(),
-      allReferences:chosen.every(spellRulesIncomplete),
-      pickerLeaks:pcSpellPool(char,"2014").filter(exact).map(s=>s.n),
+      /* C5 (2026-12-07): the Player's Handbook and Xanathar's printings all have full rules now, so a 2014 Artificer can prepare each one */
+      allComplete:chosen.length===16&&chosen.every(s=>!spellRulesIncomplete(s)&&/^c5:spell:2014:/.test(s.recoveryId||"")),
+      playable:[...new Set(pcSpellPool(char,"2014").filter(exact).map(s=>s.n))].sort(),
       revisedLeaks:SP.data["2024"].filter(exact).map(s=>s.n),
       revisedThorn:SP.data["2024"].some(s=>s.n==="Thorn Whip"&&!spellRulesIncomplete(s)),
-      catnapMaterial:chosen.some(s=>s.n==="Catnap"&&s.m==="A pinch of sand"),
+      catnapMaterial:chosen.some(s=>s.n==="Catnap"&&/^A pinch of sand\.?$/.test(s.m)),
     };
     SP.ed=origEdition; $("#spClass").value=origClass; return result;
   });
-  check("spells: exact Xanathar and legacy PHB Artificer notes are discoverable but cannot be prepared",
-    classRefBoundary.listed.length===16&&classRefBoundary.allReferences&&!classRefBoundary.pickerLeaks.length&&!classRefBoundary.revisedLeaks.length&&classRefBoundary.revisedThorn&&classRefBoundary.catnapMaterial,
+  check("spells: the exact Xanathar's and Player's Handbook Artificer spells have full rules, are listed, and a 2014 Artificer can prepare them",
+    classRefBoundary.listed.length===16&&classRefBoundary.allComplete&&JSON.stringify(classRefBoundary.playable)===JSON.stringify(classRefBoundary.listed)&&!classRefBoundary.revisedLeaks.length&&classRefBoundary.revisedThorn&&classRefBoundary.catnapMaterial,
     JSON.stringify(classRefBoundary));
 
   // ---- species, subclasses, feats and backgrounds ----
