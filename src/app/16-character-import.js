@@ -85,9 +85,9 @@ function impSubclass(ed, cls, name, arch, D) {
   return impCut(nm, 60);
 }
 /* species, background and feat names, with spelling mistakes allowed (built-in and book names before homebrew) */
-function impSpeciesMatch(ed, name, D) {
+function impSpeciesMatch(ed, name, D, noBooks = false) {
   const R = PC_RACES[ed], L = raceList(ed).filter(k => !R[k].printingLabel), hb = n => speciesCatalogEntry(ed,n);
-  const m = impFuzzyFirst([L.filter(n => !hb(n)), L.filter(n => hb(n) && hb(n).book), L.filter(n => hb(n) && !hb(n).book && !hbFromImport(hb(n)))], L.filter(n => hbFromImport(hb(n))), name, false);
+  const m = impFuzzyFirst([L.filter(n => !hb(n)), noBooks ? [] : L.filter(n => hb(n) && hb(n).book), L.filter(n => hb(n) && !hb(n).book && !hbFromImport(hb(n)))], L.filter(n => hbFromImport(hb(n))), name, false);
   if (m) impReport(D, "Species", m, name);
   return m ? m.name : null;
 }
@@ -381,11 +381,14 @@ function compImport(j, ed) {
   D.report.matched.push(classes.map(x => `${x.cls} ${x.lv}`).join(" / "));
   // species
   const rr=impJSON(j.requiredRace)||{}, rawRaceName=rr.name||impTitle(j.race&&j.race.raceId), rName=impStrip(rawRaceName);
-  const printing=impSpeciesPrinting(ed,rName,rr.source||rr.src||rr.sourceBook||String(rawRaceName).match(/\[([^\]]+)\]\s*$/)?.[1],D);
+  const speciesSource=rr.source||rr.src||rr.sourceBook||String(rawRaceName).match(/\[([^\]]+)\]\s*$/)?.[1];
+  const printing=impSpeciesPrinting(ed,rName,speciesSource,D);
   const R=PC_RACES[ed];
+  /* the file names a book we don't have: never a same-named species from a different extra book (rules comparison, 2026-12-08) */
+  const sourceMissed=!printing&&typeof speciesSource==="string"&&!!speciesSource.trim(), otherBook=k=>sourceMissed&&!!speciesCatalogEntry(ed,k)?.book;
   const lineage=printing?null:impSpeciesLineage(ed,rName);
-  let race=printing?.race||lineage?.race||Object.keys(R).find(k=>!R[k].pend&&impSame(k,rName))||null, sub=printing?.sub||lineage?.sub||"none";
-  if (!race) for (const k of Object.keys(R)) { const subs = R[k].subs || {}; const sk = Object.keys(subs).find(s => impSame(s, rName) || impSame(subs[s].label, rName)); if (sk) { race = k; sub = sk; break; } }
+  let race=printing?.race||lineage?.race||Object.keys(R).find(k=>!R[k].pend&&!otherBook(k)&&impSame(k,rName))||null, sub=printing?.sub||lineage?.sub||"none";
+  if (!race) for (const k of Object.keys(R)) { if (otherBook(k)) continue; const subs = R[k].subs || {}; const sk = Object.keys(subs).find(s => impSame(s, rName) || impSame(subs[s].label, rName)); if (sk) { race = k; sub = sk; break; } }
   if (race) {
     D.report.matched.push(`Species: ${lineage ? subLabel(ed,race,sub) : sub !== "none" ? sub : speciesName(ed,race)}`);
     impAncestryNote(race, sub, D);
@@ -393,9 +396,9 @@ function compImport(j, ed) {
       D.report.differ.push("Species printing needs review. The Forge chose Genasi from Monsters of the Multiverse. Choose Genasi (Elemental Evil) if that is the character’s source.");
     }
   }
-  else race = impSpeciesMatch(ed, rName, D);
+  else race = impSpeciesMatch(ed, rName, D, sourceMissed);
   if (!race) {
-    const have = impHave("species", rName) || null;
+    const found = impHave("species", rName), have = found && !(sourceMissed && found.book) ? found : null;
     if (have) { race = have.name; D.report.matched.push(`Species: ${have.name} (${impKind(have)})`); }
     else {
       const A = rr.abilityScores || {}, map = { str: "str", dex: "dex", con: "con", int: "int", intelligence: "int", wis: "wis", cha: "cha" };

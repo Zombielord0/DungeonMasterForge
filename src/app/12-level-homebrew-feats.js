@@ -793,7 +793,7 @@ function fixedLegacyLanguages(c){
     return [...new Set(["Common","Machine Speech",...(language?[language]:[]),...bgLanguages])];
   }
   if(Array.isArray(lineage?.languagesOverride))return [...new Set([...lineage.languagesOverride,...bgLanguages])];
-  return [...new Set(["Common",...(RACE_LANG[c.race]||[]),...(species?.languages||[]),...(lineage?.languages||[]),...bgLanguages])];
+  return [...new Set(["Common",...(RACE_LANG[c.race]||[]),...(species?.languages||[]),...(lineage?.languages||[]),...bookSpeciesLanguages(species?.catalogEntry).fixed,...bgLanguages])];
 }
 function recordedOriginLanguages(c,key){
   const rule=CHOICES[key], raw=choiceOf(c,key);
@@ -824,6 +824,11 @@ function profInfo(c,skipArtificerSpecialist=false) {
   const chosen=recordedOriginLanguages(c,originKey), missing=CHOICES[originKey].n(c)-chosen.length;
   for(const language of chosen)if(!langs.includes(language))langs.push(language);
   if(missing>0)picks.push(missing+" outstanding language"+(missing===1?"":"s")+(ed==="2024"?" (character origin)":" (species)"));
+  if(CHOICES["Book species language"].n(c)){
+    const pick=recordedOriginLanguages(c,"Book species language")[0];
+    if(pick){if(!langs.includes(pick))langs.push(pick);}
+    else picks.push("one language: "+bookSpeciesLanguages(PC_RACES["2014"]?.[c.race]?.catalogEntry).pick.join(" or ")+" (species)");
+  }
   if(ed==="2014"){
     if(legacyRockGnome(c))tools.push("Tinker's tools (species)");
     const artisan=choiceOf(c,"Artisan's Gift")[0];
@@ -894,7 +899,7 @@ function profSecHTML(c) {
     ${halfElfSkillChoicesHTML(c)}
     ${TOME_SKILL_CHOICES.map(([key])=>choiceHTML(c,key)).join("")}${[...TOME_TOOL_CHOICES,...TOME_MARTIAL_CHOICES].map(([key])=>choiceHTML(c,key)).join("")}${choiceHTML(c,"Storied Culture")}${choiceHTML(c,"Mental Fortitude")}${choiceHTML(c,"Specialized Design tool")}${choiceHTML(c,"Tauren Lineage")}${choiceHTML(c,"Tauren Lineage Ability")}${choiceHTML(c,"Troll Lineage")}${choiceHTML(c,"Adaptable Acumen")}${choiceHTML(c,"Adaptable Acumen expertise")}${gearAcumenExpertise(c).startsWith("tool:")?`<p class="hint">Double proficiency: ${esc(gearAcumenExpertise(c).slice(5))}. Roll the tool check from Abilities.</p>`:""}
     ${ARTIFICER_TOOL_CHOICE_KEYS.map(key=>choiceHTML(c,key)).join("")}
-    ${choiceHTML(c,"Origin languages")}${choiceHTML(c,"Legacy extra language")}
+    ${choiceHTML(c,"Origin languages")}${choiceHTML(c,"Legacy extra language")}${choiceHTML(c,"Book species language")}
     ${choiceHTML(c,"Artisan\'s Gift")}
     ${choiceHTML(c,"Dwarven tool proficiency")}${choiceHTML(c,"Decadent Mastery proficiency")}${choiceHTML(c,"Decadent Mastery language")}
     <div class="rc-grid2" style="margin-top:8px"><label>Other or imported languages<input type="text" data-rf="langs" value="${esc(c.langs || "")}" placeholder="e.g. Elvish, Draconic"></label><label>Tools and instruments you chose<input type="text" data-rf="toolsChosen" value="${esc(c.toolsChosen || "")}" placeholder="e.g. Lute, Smith's tools"></label></div></div>`;

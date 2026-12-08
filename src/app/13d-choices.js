@@ -406,6 +406,8 @@ function tomeMartialProficiencies(c){
 CHOICES["Mental Fortitude"]={label:"Mental Fortitude · magical saving throws",n:c=>tomeLineage(c,"gearforged","Gnome Chassis")?1:0,opts:()=>opt3([["int","Intelligence"],["wis","Wisdom"],["cha","Charisma"]])};
 CHOICES["Origin languages"]={label:"Standard languages (2024 origin)",n:c=>edOf(c)==="2024"?2:0,
   opts:()=>opt3(STANDARD_LANGUAGES_2024)};
+CHOICES["Book species language"]={label:"Species language (2014)",n:c=>edOf(c)==="2014"&&bookSpeciesLanguages(PC_RACES["2014"]?.[c.race]?.catalogEntry).pick.length?1:0,
+  opts:c=>opt3(bookSpeciesLanguages(PC_RACES["2014"]?.[c.race]?.catalogEntry).pick)};
 CHOICES["Legacy extra language"]={label:"Extra species language (2014)",n:legacyLanguageCount,
   opts:c=>{
     const known=new Set(fixedLegacyLanguages(c));

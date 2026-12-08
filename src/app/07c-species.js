@@ -204,6 +204,18 @@ Object.assign(PC_RACES["2014"].Human.subs,{
   "Mark of Passage":legacyMarkVariant("dex","Walking speed is 35 ft. Add 1d4 to Dexterity (Acrobatics) and checks operating or maintaining land vehicles. Cast Misty Step using Dexterity once per long rest. Expand your class spell lists.",{speed:35,traits:["Mark of Passage"]})
 });
 PC_RACES["2014"]["Half-Elf"].subs["Mark of Detection"]=legacyMarkVariant("wis","Keep half-elf darkvision, Fey Ancestry and languages, replacing Skill Versatility. Add 1d4 to Intelligence (Investigation) and Wisdom (Insight). Cast Detect Magic and Detect Poison and Disease, adding See Invisibility at level 3; each has one use per long rest, using Wisdom and requiring no materials. Expand your class spell lists.",{traitsOverride:["Darkvision 60 ft","Fey Ancestry"],traits:["Mark of Detection"]});
+/* An extra-book species' "Languages." line (rules comparison, 2026-12-08): { fixed: names, pick: one "A or B" group }.
+   "a language associated with your Heritage" and other open choices are left out. */
+function bookSpeciesLanguages(entry) {
+  const m = entry?.book && String(entry.desc || "").match(/\*\*Languages?\.\*\*\s*([^\n]*)/);
+  if (!m) return { fixed: [], pick: [] };
+  let s = m[1].replace(/\([^)]*\)/g, "").split(/\.\s/)[0].replace(/^You can speak(?:, read,? and write)?\s*/i, "").replace(/\.\s*$/, "");
+  let pick = [];
+  const g = s.match(/(?:your choice of|either|one of the following:)\s*(.+)$/i);
+  if (g) { pick = g[1].split(/,\s*(?:or\s+)?|\s+or\s+/).map(x => x.trim()).filter(Boolean); s = s.slice(0, g.index); }
+  const fixed = s.split(/,\s*(?:and\s+)?|\s+and\s*/).map(x => x.trim()).filter(x => x && !/^an?\s|language/i.test(x));
+  return { fixed, pick };
+}
 function legacyMarkPlus1(ed,race,sub){
   return ed==="2014"?PC_RACES[ed]?.[race]?.subs?.[sub]?.markPlus1||"":"";
 }

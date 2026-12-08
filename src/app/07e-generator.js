@@ -280,7 +280,9 @@ function traitRes(traits, ancestry, ed) {
 }
 // Advantage on saving throws that built-in species traits give
 const TRAIT_SADV = { "Fey Ancestry": ["charmed"], "Brave": ["frightened"], "Dwarven Resilience": ["poisoned"], "Stout Resilience": ["poisoned"],
-  "Gnome Cunning": ["INT, WIS and CHA saves against magic"], "Gnomish Cunning": ["INT, WIS and CHA saves"] };
+  "Gnome Cunning": ["INT, WIS and CHA saves against magic"], "Gnomish Cunning": ["INT, WIS and CHA saves"],
+  /* the 2014 lineages' own trait (rules comparison, 2026-12-08); the dice roller already applies them (07c) */
+  "Githzerai": ["charmed", "frightened"], "Duergar": ["charmed", "paralyzed", "illusions"] };
 const traitSadv = traits => [...new Set((traits || []).flatMap(t => TRAIT_SADV[t] || []))];
 function rebornEnduranceChoice(c){
   const pick=choiceOf(c,"Strange Endurance")[0];
