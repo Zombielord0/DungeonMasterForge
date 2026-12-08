@@ -284,11 +284,15 @@ const server = http.createServer((req, res) => {
   await results.getByRole("button", { name: /Fireball.*Spell/ }).first().click();
   const fireballDialog = p.locator("#characterReference[open]");
   const fireballOverview = fireballDialog.getByRole("tab", { name: "Overview", exact: true });
-  check("compendium opens Fireball's sourced Overview first",
+  /* spells open on Rules, with Overview as the second tab (owner, 2026-12-07) */
+  const fireballTabs = await fireballDialog.getByRole("tab").allTextContents();
+  check("compendium opens spell details on the Rules tab first", JSON.stringify(fireballTabs) === '["Rules","Overview"]' &&
+    await fireballDialog.getByRole("tab", { name: "Rules", exact: true }).getAttribute("aria-selected") === "true" &&
+    await fireballDialog.getByText("Casting time").isVisible(), JSON.stringify(fireballTabs));
+  await fireballOverview.click();
+  check("Fireball's sourced Overview is the second tab",
     await fireballOverview.getAttribute("aria-selected") === "true" &&
     await fireballDialog.getByRole("tabpanel").getByRole("link", { name: "2024 Basic Rules: Fireball" }).isVisible());
-  await fireballDialog.getByRole("tab", { name: "Rules", exact: true }).click();
-  check("compendium opens spell details", await fireballDialog.getByText("Casting time").isVisible());
   const monsterIndex = html.match(/name="forge-monster-index" content="([^"]+)"/)?.[1];
   const legacyReferences = html.match(/name="forge-book-references-2014" content="([^"]+)"/)?.[1];
   check("an all-types spell search uses the small monster index", !!hits[monsterIndex] && !hits[extraMonsters]);
@@ -307,7 +311,8 @@ const server = http.createServer((req, res) => {
     revised:(await compendiumMatches({ed:"2024",type:"Other rules"})).rows.filter(x=>x.group==="Rules glossary").length,
     legacy:(await compendiumMatches({ed:"2014",type:"Other rules"})).rows.filter(x=>x.group==="Rules glossary").length
   }));
-  check("all 155 glossary definitions browse only in revised rules",glossaryAudit.revised===155&&glossaryAudit.legacy===0);
+  /* C5 (2026-12-08): the 2014 rules list the 15 SRD 5.1 conditions and the 98 headings of its rules chapters in the glossary */
+  check("the 155 revised glossary definitions browse in 2024, and the 15 SRD 5.1 conditions plus 98 SRD 5.1 rules entries in 2014",glossaryAudit.revised===155&&glossaryAudit.legacy===113,JSON.stringify(glossaryAudit));
   await p.locator("#compendiumType").selectOption("");
   await query.fill("Fireball");
   await p.locator("#compendiumEdition").selectOption("2014");
@@ -320,7 +325,8 @@ const server = http.createServer((req, res) => {
 
   await query.fill("abi dalz");
   await results.getByRole("button", { name: /Abi-Dalzim/ }).first().click();
-  check("punctuation-insensitive search opens the source-specific spell summary or reference", await p.locator("#characterReference").getByText(/A short summary|Reference only/).first().isVisible());
+  /* Abi-Dalzim's Horrid Wilting has full rules since C5 (2026-12-07) */
+  check("punctuation-insensitive search opens the source-specific spell", /Xanathar.s Guide to Everything/.test(await p.locator("#characterReference").innerText()) && /Full rules in the Forge's own words/.test(await p.locator("#characterReference").innerText()));
   await p.locator("#characterReference").getByRole("button", { name: "Close" }).click();
   /* a feat book reference shows the book's full rules (2026-12-07), which replace its short summary from 2026-11-26 */
   await query.fill("squat nimbleness");

@@ -1051,12 +1051,15 @@ function bookOverviewBody(overview) {
       ${overview.source ? `<p class="hint">${overview.quoted ? "From" : "Summary of"} <a href="${esc(overview.source)}" target="_blank" rel="noopener">${esc(overview.sourceLabel)}</a>.</p>`
         : `<p class="hint">${esc(overview.sourceLabel)}.</p>` /* homebrew: no book to link to */}`;
 }
-function bookOverviewTabs(overview, rulesHTML, { first = false, rulesLabel = "Rules" } = {}) {
+/* rulesFirst (owner, 2026-12-07, spells): the Rules tab comes first and opens by default; Overview is the second tab */
+function bookOverviewTabs(overview, rulesHTML, { first = false, rulesLabel = "Rules", rulesFirst = false } = {}) {
   if (!overview) return rulesHTML;
+  if (rulesFirst) first = false;
   const key = uid("book-overview"), overviewID = key + "-about", rulesID = key + "-rules";
   const tab = (id, label, selected) => `<button class="btn sm" type="button" id="${id}-tab" role="tab" aria-controls="${id}" aria-selected="${selected}" tabindex="${selected ? 0 : -1}">${esc(label)}</button>`;
+  const tabs = [tab(overviewID, "Overview", first), tab(rulesID, rulesLabel, !first)];
   return `<div data-book-overview>
-    <div class="actions" role="tablist" aria-label="Reference sections">${tab(overviewID, "Overview", first)}${tab(rulesID, rulesLabel, !first)}</div>
+    <div class="actions" role="tablist" aria-label="Reference sections">${(rulesFirst ? tabs.reverse() : tabs).join("")}</div>
     <section role="tabpanel" id="${overviewID}" aria-labelledby="${overviewID}-tab" tabindex="0"${first ? "" : " hidden"}>
       ${bookOverviewBody(overview)}
     </section>
@@ -1176,7 +1179,7 @@ function openProgression(ed, kind, name, option, trigger, { setLineage, requireL
     }
     description.textContent = kind === "class" ? choices.find(([key]) => key === selected)?.[1] || "" : "";
     description.hidden = !description.textContent;
-    $("[data-progression-rows]", dialog).innerHTML = `<table class="progression-table"><thead><tr><th scope="col">Level</th><th scope="col">Features and abilities</th></tr></thead><tbody>${rows.map((features, i) => `<tr><th scope="row">${i + 1}</th><td>${features.length ? features.map(([f, d]) => `<div><strong>${esc(f)}</strong>${d ? ` <span class="muted">${esc(d)}</span>` : ""}</div>`).join("") : '<span class="muted">—</span>'}</td></tr>`).join("")}</tbody></table>`;
+    $("[data-progression-rows]", dialog).innerHTML = `<table class="progression-table"><thead><tr><th scope="col">Level</th><th scope="col">Features and abilities</th></tr></thead><tbody>${rows.map((features, i) => `<tr><th scope="row">${i + 1}</th><td>${features.length ? features.map(([f, d]) => `<div><strong>${esc(f)}</strong>${d ? ` <span class="muted">${esc(d)}</span>` : ""}</div>`).join("") : '<span class="muted">—</span>'}</td></tr>`).join("")}</tbody></table>${conditionLinksHTML(ed, rows.flat().map(([, d]) => d || "").join(" "))}`; /* rule links (C5) */
   };
   const select = $("[data-progression-compare]", dialog);
   const next = $("[data-reference-next]", dialog);

@@ -137,6 +137,7 @@ function spDetail(s, { edition = SP.ed, actions = true } = {}) {
     ${spFormat(s.d)}
     ${higher ? `<p><b><i>${edition === "2024" ? "Using a Higher-Level Spell Slot." : "At Higher Levels."}</i></b> ${spFormat(higher).replace(/^<p>|<\/p>$/g, "")}</p>` : ""}
     ${summonSpiritHTML(s, edition)}
+    ${conditionLinksHTML(edition, s.d + " " + (higher || ""))}
     ${bookLine(s)}
     ${actions ? `<div class="actions"><button class="btn sm" data-sp="copy" data-id="${s.id}">Copy spell</button><button class="btn sm" data-sp="fav" data-id="${s.id}">${favs.has(favKey(s)) ? "★ Remove favorite" : "☆ Add favorite"}</button>${spPrepBtn(s)}</div>` : ""}
   </div>`;

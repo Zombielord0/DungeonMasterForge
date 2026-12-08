@@ -130,7 +130,7 @@ function featRulesHTML(ed, F, ref) {
     + (F[6] ? ` <a href="/credits.html" target="_blank" rel="noopener">Credits and licences</a>` : "");
   const prerequisite = featReqText(F);
   return `<p class="hint" data-feat-source>${line}</p>
-    ${prerequisite ? `<p>${esc(prerequisite)}</p>` : ""}${spFormat(F[3])}
+    ${prerequisite ? `<p>${esc(prerequisite)}</p>` : ""}${spFormat(F[3])}${conditionLinksHTML(ed, F[3])}
     ${book ? `<h3>The book's full text</h3><div data-feat-book>${book.rows ? book.rows.map(([label, value]) =>
       `<p class="ref-row"><b>${esc(label)}</b> · ${esc(value)}</p>`).join("") : spFormat(book.text)}</div>` : ""}`;
 }

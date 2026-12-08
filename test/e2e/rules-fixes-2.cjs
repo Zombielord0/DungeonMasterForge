@@ -104,6 +104,21 @@ const { chromium } = require("playwright");
       return { out, why };
     });
     for (const [key, value] of Object.entries(r.out)) assert.ok(value === true, "rules fix " + key + ": " + (r.why[key] || ""));
+
+    // Picking a level 20 Wizard's Spell Mastery spell froze the page for about 8 seconds (2026-12-08): every spell
+    // looked up the whole feat list once per Dragonmark, and the feat list compared each book feat with every row.
+    await page.evaluate(() => {
+      const c = pcEnsure(generateCharacter({ seed: "SPELL-AUDIT", ed: "2024", cls: "Wizard", subclass: "", level: 20, race: "Human", sub: "" }));
+      c.choices = { "Spell Mastery (1st level)": ["Magic Missile"], "Spell Mastery (2nd level)": ["Misty Step"], "Signature Spells": ["Fireball", "Fly"] };
+      syncGrantedSpells(c);
+      PCS.roster = [c]; RC.id = c.id; renderRosterTab();
+    });
+    const started = Date.now();
+    await page.locator('[data-choice="Spell Mastery (2nd level)"]').selectOption("Scorching Ray", { timeout: 20000 });
+    const took = Date.now() - started;
+    assert.ok(took < 3000, "choosing a Spell Mastery spell took " + took + " ms");
+    assert.match(await page.locator('#rcPrepared .prep-chip:has([data-spell="2024|Scorching Ray"])').textContent(), /Always prepared.*Spell Mastery/s);
+    console.log("PASS a level 20 Wizard's Spell Mastery pick answers at once (" + took + " ms)");
     assert.deepEqual(errors, []);
     console.log("PASS rules fixes 2: " + Object.keys(r.out).join(", "));
   } finally {

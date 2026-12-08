@@ -11,6 +11,8 @@ const NEWS = [
     "Random encounters now reach the difficulty you ask for.",
     "Monsters such as the 2024 Mage show “Medium or Small”, and the Monster Manual's size filter finds them under both. Some leftover link codes are gone from stat blocks.",
     "Companions: only 2014 Beast Master rangers get the beast companion list; 2024 Find Steed shows the Otherworldly Steed's stat block for each slot level and can join a fight with “Track summoned ally”; Pact of the Chain warlocks see their special familiars (like the Imp and the Quasit); and the companion list opens on your character's rules."] },
+  { id:"2026-12-08-sheet-speed", date:"2026-12-08", title:"Faster spell choices on high-level sheets", go:"roster", items:[
+    "Picking a spell in a choice on the sheet (like a level 18 Wizard's Spell Mastery) no longer freezes the page for several seconds."] },
   { id:"2026-12-08-rules-fixes-3", date:"2026-12-08", title:"Four Elements disciplines, and more species fixes", go:"roster", items:[
     "2014 Way of the Four Elements monks pick their elemental disciplines under Features (one at level 3, more at 6, 11 and 17), each with its ki cost. Use them from Abilities: Water Whip and Fist of Unbroken Air roll their damage, and the spell ones give your save DC.",
     "2014 Elemental Attunement no longer costs ki or turns on the 2024 version's longer reach.",
@@ -77,6 +79,35 @@ const NEWS = [
     "In the Compendium, every species, subrace and lineage now opens on an Overview tab that says what the people are like, what the option does for a character, and how they look. That includes the Eberron dragonmarks, the gith, shifters, the Tome of Foes tieflings and the monsters the Dungeon Master’s Guide lets you play.",
     "The Rules or Progression tab now shows the book and page each one comes from. All 160 species book references now show each trait's full rules from the book, instead of a list of trait names or a short summary.",
     "Nothing changes on your characters: this is reading material, and the character builder offers the same choices as before."] },
+  { id:"2026-12-08-c5-2014-rules-glossary", date:"2026-12-08", title:"A rules glossary for the 2014 rules", go:"compendium", items:[
+    "With the 2014 rules, the Compendium's Other rules now has 98 rules entries from the free SRD 5.1 next to the conditions: ability checks, advantage, resting, travel, vision and light, each combat action, opportunity attacks, grappling, cover, death saves, concentration, areas of effect and more.",
+    "Each entry has the full rules text, the section it comes from and its pages, and stays apart from the 2024 glossary, so the two rule sets don't mix."] },
+  { id:"2026-12-08-c5-condition-rules", date:"2026-12-08", title:"Full condition rules, for each rule set", go:"compendium", items:[
+    "Every condition now has its full rules in the right rule set: the 2014 rules from the free SRD 5.1, the 2024 rules from the free SRD 5.2.1 glossary. With the 2014 rules, the Compendium's Other rules now lists the 15 conditions as well.",
+    "On your character sheet, each condition you have, and Exhaustion, has a Full rules section under its short note.",
+    "A spell's rules now list the conditions it names, such as Frightened or Paralyzed, each with its full rules in the spell's rule set.",
+    "Feats, class and subclass progressions, and a feature's full description on your sheet do the same: Stunning Strike links Stunned, Grappler links Grappled.",
+    "With the 2024 rules, every General feat's prerequisite now says Level 4, as the book does (the Forge already held them back until level 4)."] },
+  { id:"2026-12-08-c5-2024-book-spells", date:"2026-12-08", title:"Every 2024 book spell now has its full rules", go:"spells", items:[
+    "The last spells that showed only a short summary now have their full rules, in the Forge's own words, with the book and page: 33 from Arcana Unleashed (such as Battle Familiar, Summon Dinosaur, Summon Plant and Illusory Dragon), 19 from Heroes of Faerûn (such as Spellfire Flare, Holy Star of Mystra and Syluné's Viper, with their Circle spell rules) and Homunculus Servant from Forge of the Artificer.",
+    "With the 2024 rules, the classes each book lists can prepare and cast them. Summon spells list their creature's statistics in the spell's rules."] },
+  { id:"2026-12-08-c5-phb2024-spells", date:"2026-12-08", title:"27 more 2024 Player's Handbook spells have full rules", go:"spells", items:[
+    "The 2024 Player's Handbook spells that showed only a short summary now have their full rules, in the Forge's own words, with the page: the smites (Banishing, Blinding, Staggering, Thunderous and Wrathful), the auras (Purity, Vitality, Crusader's Mantle, Circle of Power), Armor of Agathys, Hunger of Hadar, Hail of Thorns, Lightning Arrow, Swift Quiver, Cordon of Arrows, Arcane Gate and more.",
+    "Encode Thoughts from Guildmasters' Guide to Ravnica is playable too. The book gives it no class list, so every spellcasting class can take it."] },
+  { id:"2026-12-08-c5-ftd-scc-scag-spells", date:"2026-12-08", title:"Fizban's, Strixhaven and Sword Coast spells are playable", go:"spells", items:[
+    "Sixteen more spells that showed only a short summary now have their full rules, in the Forge's own words, with the book and page: Fizban's Treasury of Dragons (Ashardalon's Stride, Draconic Transformation, Fizban's Platinum Shield, Nathair's Mischief, Raulothim's Psychic Lance, Rime's Binding Ice, Summon Draconic Spirit), Strixhaven: A Curriculum of Chaos (Borrowed Knowledge, Kinetic Jaunt, Silvery Barbs, Vortex Warp, Wither and Bloom) and the Sword Coast Adventurer's Guide printings of Booming Blade, Green-Flame Blade, Lightning Lure and Sword Burst.",
+    "With the 2014 rules, the classes each book lists (and Artificers, where they can use them) can prepare and cast them."] },
+  { id:"2026-12-07-c5-tce-spells", date:"2026-12-07", title:"Tasha's Cauldron spells are playable", go:"spells", items:[
+    "Twenty spells from Tasha's Cauldron of Everything that showed only a short summary now have their full rules, in the Forge's own words, with the book and page: the summon spells (each with its creature's statistics), Booming Blade, Green-Flame Blade, Spirit Shroud, Tasha's Mind Whip and more. Each opens on its Rules in the Compendium, with an Overview on the second tab.",
+    "With the 2014 rules, the classes the book lists (and Artificers, where they can use them) can prepare and cast them."] },
+  { id:"2026-12-07-c5-xge-spells", date:"2026-12-07", title:"All 93 Xanathar's Guide spells are playable", go:"spells", items:[
+    "Every spell from Xanathar's Guide to Everything that showed only a short summary now has its full rules, written in the Forge's own words, with the book and page: Shadow Blade, Toll the Dead, Healing Spirit, Synaptic Static, Summon Greater Demon, Tiny Servant and the rest. Each opens on its Rules in the Compendium, with a plain-words Overview on the second tab.",
+    "With the 2014 rules, the classes the book lists (and Artificers, where they can use them) can prepare and cast them. A few, like Snare, Shape Water and Transmute Rock, still ask you to play out their effects at the table."] },
+  { id:"2026-12-07-spells-open-on-rules", date:"2026-12-07", title:"Spells open on their Rules", go:"compendium", items:[
+    "In the Compendium, a spell now opens on its Rules tab. Where a spell has an Overview, it's the second tab."] },
+  { id:"2026-12-07-c5-phb-spells", date:"2026-12-07", title:"Twelve more 2014 Player's Handbook spells are playable", go:"spells", items:[
+    "Arcane Gate, Beast Sense, Blade Ward, Circle of Power, Cloud of Daggers, Elemental Weapon, Feign Death, Phantasmal Force, Power Word Heal, Telepathy, Thorn Whip and Tsunami now have their full rules, written in the Forge's own words, with the book and page. In the Compendium each opens on its Rules, with a plain-words Overview of what the spell does on the second tab.",
+    "With the 2014 rules, the right classes can now prepare and cast them. Before, they showed only a short summary and couldn't be prepared."] },
   { id:"2026-12-07-local-stored-spell-handoff", date:"2026-12-07", title:"Lend a stored spell in your offline roster", go:"roster", items:[
     "From the Artificer’s Abilities, assign Spell-Storing Item use to another saved Standard character in this browser. The holder logs uses on their sheet. The item and its one charge pool stay on the Artificer’s sheet.",
     "This does not move inventory, and it is not available across signed-in campaign accounts."] },
