@@ -15338,8 +15338,8 @@
     ],
     "tools": "Mason's Tools",
     "feat": "Lucky",
-    "gear": "Dagger, Light Hammer, Mason's Tools, Backpack, Bedroll, Crowbar, Ladder, Pole, 2 Pouches, Rope, String, Tinderbox, 5 Torches, Traveler's Clothes, Waterskin 26 GP",
-    "gp": 0,
+    "gear": "Dagger, Light Hammer, Mason's Tools, Backpack, Bedroll, Crowbar, Ladder, Pole, 2 Pouches, Rope, String, Tinderbox, 5 Torches, Traveler's Clothes, Waterskin",
+    "gp": 26,
     "desc": "Background proficiencies, starting equipment, and Origin feat. See the sourcebook for complete rules."
   },
   {

@@ -27,7 +27,7 @@ const ZOOK = fs.readFileSync(path.join(FIX, "companion-zook.json"), "utf8").repl
   const r = await p.evaluate(txt => {
     const d = compImport(JSON.parse(txt), "2014"); if (d.error) return { error: d.error };
     const { c, report } = importBuild(d);
-    return { opts: d.opts, final: d.final, homebrew: d.homebrew, extras: d.extras, report, c: { name: c.name, cls: c.cls, level: c.level, ed: c.ed, bg: c.bg, race: c.race, subclass: c.subclass, scores: c.scores, base: c.base, skills: c.skills.filter(s => s.p).map(s => s.s), inv: c.inv, coins: c.coins, xp: c.xp, align: c.align, bond: c.bond, notes: c.notes, prepared: c.prepared, feats: c.feats.map(f => f.f), hpCur: c.hpCur, hp: c.hp, kitMoved: c.kitMoved, importedFrom: c.importedFrom } };
+    return { opts: d.opts, final: d.final, homebrew: d.homebrew, extras: d.extras, report, c: { name: c.name, cls: c.cls, level: c.level, ed: c.ed, bg: c.bg, race: c.race, sub: c.sub, subclass: c.subclass, scores: c.scores, base: c.base, skills: c.skills.filter(s => s.p).map(s => s.s), inv: c.inv, coins: c.coins, xp: c.xp, align: c.align, bond: c.bond, notes: c.notes, prepared: c.prepared, feats: c.feats.map(f => f.f), hpCur: c.hpCur, hp: c.hp, kitMoved: c.kitMoved, importedFrom: c.importedFrom } };
   }, ZOOK);
   check("the Companion App file reads without error", !r.error, r.error);
   if (r.error) { await browser.close(); server.close(); process.exit(1); }
@@ -38,7 +38,19 @@ const ZOOK = fs.readFileSync(path.join(FIX, "companion-zook.json"), "utf8").repl
   const sub = r.homebrew.find(x => x.kind === "subclass"), sp = r.homebrew.find(x => x.kind === "species");
   check("the UA subclass becomes homebrew for the Ranger", sub && sub.name === "Swarmkeeper [UA]" && sub.cls === "Ranger", JSON.stringify(sub && [sub.name, sub.cls]));
   check("its features keep their levels and text", sub && JSON.stringify(sub.features.map(f => f.l)) === "[3,7,11,15]" && /^You magically attract a swarm/.test(sub.features[0].d) && sub.features[0].n === "Gathered Swarm", JSON.stringify(sub && sub.features.map(f => [f.l, f.n])));
-  check("the species becomes homebrew with its bonus and speed", sp && sp.name === "Mark of Sentinel Human" && JSON.stringify(sp.asi) === '{"str":1,"wis":1}' && sp.speed === 30 && sp.traits.length >= 2, JSON.stringify(sp && [sp.name, sp.asi, sp.speed, sp.traits.map(t => t.n)]));
+  // "Mark of Sentinel Human" is the built-in Human with the Mark of Sentinel (rules comparison, 2026-12-08), not homebrew
+  check("a dragonmarked species becomes the built-in species and mark", !sp && c.race === "Human" && c.sub === "Mark of Sentinel" && r.report.matched.some(t => /^Species: .*Sentinel/.test(t)), JSON.stringify([c.race, c.sub, sp && sp.name]));
+  // "Dragonborn (Red)" reads its colour; a Dragonborn with no colour says the colour was random; a plain 2014 "Drow" is the PHB Elf (Drow)
+  const lineages = await p.evaluate(txt => ["Dragonborn (Red)", "Dragonborn", "Drow"].map(name => {
+    const source = JSON.parse(txt), rr = JSON.parse(source.requiredRace);
+    rr.name = name; rr.id = name.toLowerCase().replace(/\W+/g, "_"); source.requiredRace = JSON.stringify(rr); source.race = { ...source.race, raceId: rr.id };
+    const d = compImport(source, "2014"), { c } = importBuild(d);
+    return { name, race: c.race, sub: c.sub, made: d.homebrew.filter(x => x.kind === "species").length, note: d.report.differ.some(t => /^Draconic ancestry/.test(t)) };
+  }), ZOOK);
+  const [red, plain, drow] = lineages;
+  check("Dragonborn (Red) imports as a red Dragonborn", red.race === "Dragonborn" && red.sub === "Red" && !red.made && !red.note, JSON.stringify(red));
+  check("a Dragonborn with no colour says the colour was picked at random", plain.race === "Dragonborn" && plain.note, JSON.stringify(plain));
+  check("a 2014 Drow with no book is the Player's Handbook Elf (Drow)", drow.race === "Elf" && drow.sub === "Drow" && !drow.made, JSON.stringify(drow));
   check("homebrew entries carry who made them and the rules set", r.homebrew.every(x => x.src === "5e Companion App" && x.ed === "2014" && x.id));
   check("known spells match the built-ins", ["Shield", "Mage Hand", "Faerie Fire", "Web"].every(n => c.prepared.some(s => s.n === n && !r.homebrew.some(x => x.name === n))), JSON.stringify(c.prepared.map(s => s.n)));
   const printing = await p.evaluate(txt => {
@@ -54,7 +66,7 @@ const ZOOK = fs.readFileSync(path.join(FIX, "companion-zook.json"), "utf8").repl
       const ambiguous = spellMatch("2014", "Shield");
       return { original: !!entry?.catalogKey && savedSpellRecord(entry) === original,
         rival: preparedMatchesSpell(entry, rival, "2014"), ambiguous: !!ambiguous,
-        count: restored.prepared.filter(spell => spell.n === "Shield").length };
+        count: restored.prepared.filter(spell => spell.n === "Shield" && !spell.bookGrant).length }; /* the Mark of Sentinel adds its own Guardian's Shield */
     } finally { SP.data["2014"].pop(); }
   }, ZOOK);
   check("JSON import retains its exact spell after a same-name printing appears",

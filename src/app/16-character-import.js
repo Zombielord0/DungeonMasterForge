@@ -91,6 +91,26 @@ function impSpeciesMatch(ed, name, D) {
   if (m) impReport(D, "Species", m, name);
   return m ? m.name : null;
 }
+/* Species names written as a lineage and a species (rules comparison, 2026-12-08): "Mark of Sentinel Human",
+   "Dragonborn (Red)", and a lineage on its own ("Drow"), which means the built-in lineage before an extra book's species
+   of the same name. null when the name is a built-in species itself or isn't one of these. */
+function impSpeciesLineage(ed, name) {
+  const R = PC_RACES[ed], builtIn = k => Object.hasOwn(R, k) && !R[k].pend && !speciesCatalogEntry(ed, k);
+  const raceKey = n => Object.keys(R).find(k => builtIn(k) && impSame(k, n));
+  const subOf = (k, s) => k ? Object.keys(R[k].subs || {}).find(x => impSame(x, s) || impSame(R[k].subs[x].label, s)) : undefined;
+  if (!name || raceKey(name)) return null;
+  for (const m of [String(name).match(/^(mark of [a-z]+)\s+(.+)$/i), String(name).match(/^(.+?)\s*\(([^)]+)\)$/)]) {
+    if (!m) continue;
+    const [species, lineage] = /^mark of /i.test(m[1]) ? [m[2], m[1]] : [m[1], m[2]], k = raceKey(species), sub = subOf(k, lineage);
+    if (sub) return { race: k, sub };
+  }
+  for (const k of Object.keys(R)) if (builtIn(k)) { const sub = subOf(k, name); if (sub) return { race: k, sub }; }
+  return null;
+}
+/* a Dragonborn whose file names no colour gets a random one from generateCharacter: say so */
+function impAncestryNote(race, sub, D) {
+  if (race === "Dragonborn" && (!sub || sub === "none")) D.report.differ.push("Draconic ancestry: the file doesn't name a dragon colour, so the Forge picked one at random. Check it on the sheet.");
+}
 function impSpeciesPrinting(ed,name,source,D){
   if(typeof source!=="string"||!source.trim())return null;
   const sourceKey=impLetters(source);
@@ -363,10 +383,12 @@ function compImport(j, ed) {
   const rr=impJSON(j.requiredRace)||{}, rawRaceName=rr.name||impTitle(j.race&&j.race.raceId), rName=impStrip(rawRaceName);
   const printing=impSpeciesPrinting(ed,rName,rr.source||rr.src||rr.sourceBook||String(rawRaceName).match(/\[([^\]]+)\]\s*$/)?.[1],D);
   const R=PC_RACES[ed];
-  let race=printing?.race||Object.keys(R).find(k=>!R[k].pend&&impSame(k,rName))||null, sub=printing?.sub||"none";
+  const lineage=printing?null:impSpeciesLineage(ed,rName);
+  let race=printing?.race||lineage?.race||Object.keys(R).find(k=>!R[k].pend&&impSame(k,rName))||null, sub=printing?.sub||lineage?.sub||"none";
   if (!race) for (const k of Object.keys(R)) { const subs = R[k].subs || {}; const sk = Object.keys(subs).find(s => impSame(s, rName) || impSame(subs[s].label, rName)); if (sk) { race = k; sub = sk; break; } }
   if (race) {
-    D.report.matched.push(`Species: ${sub !== "none" ? sub : speciesName(ed,race)}`);
+    D.report.matched.push(`Species: ${lineage ? subLabel(ed,race,sub) : sub !== "none" ? sub : speciesName(ed,race)}`);
+    impAncestryNote(race, sub, D);
     if (!printing && ed === "2014" && race === "Genasi" && !D.report.differ.some(value=>value.startsWith("Species source "))) {
       D.report.differ.push("Species printing needs review. The Forge chose Genasi from Monsters of the Multiverse. Choose Genasi (Elemental Evil) if that is the character’s source.");
     }
@@ -508,9 +530,10 @@ function fecsImport(text, ed) {
   const rName = note(8);
   let race = null, sub = "none";
   const R = PC_RACES[ed];
-  race = Object.keys(R).find(k => !R[k].pend && impSame(k, rName)) || null;
+  const lineage = impSpeciesLineage(ed, rName);
+  race = lineage?.race || Object.keys(R).find(k => !R[k].pend && impSame(k, rName)) || null; if (lineage) sub = lineage.sub;
   if (!race) for (const k of Object.keys(R)) { const subs = R[k].subs || {}; const sk = Object.keys(subs).find(s => impSame(s, rName) || impSame(subs[s].label, rName)); if (sk) { race = k; sub = sk; break; } }
-  if (race) D.report.matched.push(`Species: ${sub !== "none" ? sub : race}`);
+  if (race) { D.report.matched.push(`Species: ${lineage ? subLabel(ed, race, sub) : sub !== "none" ? sub : race}`); impAncestryNote(race, sub, D); }
   else if (rName && !/^custom$/i.test(rName) && (race = impSpeciesMatch(ed, rName, D))) { /* matched despite its spelling */ }
   else if (rName && !/^custom$/i.test(rName)) {
     const have = impHave("species", rName);

@@ -1283,7 +1283,7 @@ function pcResources(c) {
   const subSeen=new Set();
   for(const f of (c.feats||[]).filter(f=>(f.sub||f.mcsub||f.bookSub)&&SUB_ABL[f.f]?.res)){
     const o=subclassFeatureOwner(c,f),S=SUB_ABL[f.f];
-    if(!o.level||+f.l>o.level||f.bookSub&&!S.text&&!ACT[f.f])continue;
+    if(!o.level||+f.l>o.level||f.bookSub&&!S.text&&!S.book&&!ACT[f.f])continue;
     if(isPsionicOwner(o)&&PSIONIC_FEATURES.has(f.f))continue;
     const key=subAblKey(f.f);if(subSeen.has(key)||R.some(r=>r.key===key))continue;subSeen.add(key);
     /* the subclass's own rules set: a 2024 character can keep a 2014 subclass (subEdition) */
@@ -1884,7 +1884,7 @@ function pcAbilities(c) {
   }
   if(ravenQueenBlessingActive(c))add("End Raven Queen resistance","Start of your turn","Confirm that your next turn has started.",null,RAVEN_QUEEN_BLESSING);
   const monkActions=legacyMonkActions(c),monkActionNames=new Set(monkActions.map(a=>a.name));
-  (c.feats || []).filter(f=>(f.sub||f.mcsub||f.bookSub)&&(f.bookSub?!!(SUB_ABL[f.f]?.text||ACT[f.f]):!!(SUB_ABL[f.f]||ACT[f.f]))).forEach(f=>{
+  (c.feats || []).filter(f=>(f.sub||f.mcsub||f.bookSub)&&(f.bookSub?!!(SUB_ABL[f.f]?.text||SUB_ABL[f.f]?.book||ACT[f.f]):!!(SUB_ABL[f.f]||ACT[f.f]))).forEach(f=>{
     if(monkActionNames.has(f.f)||DEDICATED_SUBCLASS_ACTIONS.has(f.f)||f.f==="Arcane Jolt"&&battleSmithLevel(c)>=9)return;
     const o=subclassFeatureOwner(c,f);if(!o.level||+f.l>o.level)return;
     if(isPsionicOwner(o)&&PSIONIC_FEATURES.has(f.f))return;

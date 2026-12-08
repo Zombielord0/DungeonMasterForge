@@ -1503,6 +1503,12 @@ function syncGrantedSpells(c) {
         addChoice(selected,0,{...classSource,feature},()=>({known:true}),sp=>(sp.c||[]).includes(baseClassOf(cls)));
       }
     }
+    /* 2024 Blessed Warrior and Druidic Warrior: two cantrips that count as this class's spells */
+    if(ed==="2024"&&styleAltChosen(c,baseClassOf(cls))){
+      const [style,list]=STYLE_ALTS_2024[baseClassOf(cls)],key=style+" Cantrips";
+      const selected=choiceOf(c,key).filter(name=>CHOICES[key].opts(c).some(([id])=>id===name)).slice(0,2);
+      addChoice(selected,0,{...classSource,feature:style},()=>({known:true}),sp=>(sp.c||[]).includes(list));
+    }
     if(cls==="Warlock"){
       if(warlockPact(c,"chain")){
         addFixedCore({1:["Find Familiar"]},lv,{...classSource,feature:"Pact of the Chain"},()=>ed==="2024"?{free:"pactChainFamiliar",uses:"atWill",innate:true}:{innate:true,ritualOnly:true,known:true});

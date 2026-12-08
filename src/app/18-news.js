@@ -2,6 +2,11 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-08-rules-fixes-2", date:"2026-12-08", title:"Use counters for 24 subclass features, and Blessed and Druidic Warrior", go:"roster", items:[
+    "24 subclass features now have use counters under Abilities, with the right rest: for example Hexblade's Curse, Bladesong, Steps of Night, Emboldening Bond, Bottled Respite, The Third Eye, Swarming Dispersal and Master Duelist.",
+    "2024 Paladins and Rangers can take Blessed Warrior or Druidic Warrior instead of a Fighting Style feat, and choose their two Cleric or Druid cantrips under Features.",
+    "Extra-book backgrounds that came with a pouch of gold now give you that gold, and their gear lists no longer break apart at commas inside brackets.",
+    "Importing a character: “Mark of Sentinel Human” and other dragonmarks become the built-in species and mark; “Dragonborn (Red)” keeps its colour (and the import says when the colour was a random pick); a 2014 “Drow” is the Player's Handbook Elf (Drow)."] },
   { id:"2026-12-08-rules-fixes-1", date:"2026-12-08", title:"Rules fixes for subclasses and feats", go:"roster", items:[
     "Subclasses now give their armor and weapon training (2014 rules): Forge, Order and Twilight Domains get heavy armor; Twilight and Death Domains get martial weapons; the Hexblade gets medium armor, shields and martial weapons; the College of Swords gets medium armor and the scimitar at level 3.",
     "The 2014 Life Domain's level 7 spells are Death Ward and Guardian of Faith.",

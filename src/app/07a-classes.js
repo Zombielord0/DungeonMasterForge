@@ -79,11 +79,32 @@ function bgInfo(ed, name) {
     const legacy=legacySupplementBackground(ed,name),legacyKit=legacySupplementKit(ed,name);
     const revisedBook = ed === "2024" && H.book && H.ed === "2024",eberronTool=revisedEberronBackgroundToolFix(ed,name);
     return { sk: BACKGROUNDS[name] || [], tools: revisedBook ? eberronTool?.[0]||H.tools||"" : legacy?.tools?.join(", ")||"", lang: legacy?.fixedLang?.join(", ")||"",
-      gear: legacyKit?[...legacyKit.gear,...(legacyKit.pick||[]).map(([,label])=>label+" (choose)"),...(legacyKit.linked||[]).map(()=> "Equipment matching tool proficiency")]:H.gear ? [...(eberronTool?[eberronTool[1]]:[]),...String(H.gear).split(/,\s*/).filter(Boolean)] : [], gp: legacyKit?legacyKit.gp:revisedBook ? +H.gp || 0 : 0,
+      gear: legacyKit?[...legacyKit.gear,...(legacyKit.pick||[]).map(([,label])=>label+" (choose)"),...(legacyKit.linked||[]).map(()=> "Equipment matching tool proficiency")]:H.gear ? [...(eberronTool?[eberronTool[1]]:[]),...bookBgGear(H.gear).gear] : [], gp: legacyKit?legacyKit.gp:(revisedBook ? +H.gp || 0 : 0) + (H.gear ? bookBgGear(H.gear).gp : 0),
       feat: ed === "2024" && H.feat && featInfo("2024", H.feat) ? H.feat : "", fnote:revisedBook?H.fnote||"":"", featChoice:revisedBook?H.featChoice||"": "",
       ab: revisedBook && H.ab?.length === 3 ? H.ab : null, feature:legacySupplementFeature(ed,name), hb: !revisedBook };
   }
   const L = BG_DATA[ed === "2014" ? "2024" : "2014"][name]; return L ? { ...L, other: true } : null; // a background from the other rule set, on an older character
+}
+/* A book background's equipment line as items and gold (rules comparison, 2026-12-08): split at commas and semicolons
+   outside brackets (not inside "1,000"); "a belt pouch containing 20 gp" becomes a Pouch and 20 gp. */
+function bookBgGear(text) {
+  const s = String(text || ""), parts = [], gear = []; let depth = 0, cur = "", gp = 0;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (ch === "(" || ch === "[") depth++; else if ((ch === ")" || ch === "]") && depth) depth--;
+    if ((ch === "," || ch === ";") && !depth && !(ch === "," && /\d/.test(s[i - 1] || "") && /\d/.test(s[i + 1] || ""))) { parts.push(cur); cur = ""; } else cur += ch;
+  }
+  parts.push(cur);
+  for (const raw of parts) {
+    const p = raw.trim().replace(/\.$/, "").replace(/^and\s+/i, "").trim();
+    if (!p) continue;
+    const purse = p.match(/^(?:an?\s+)?(?:[\w-]+\s+)?(pouch|purse)\s+(?:containing|with)\s+(\d[\d,]*)\s*gp$/i);
+    if (purse) { gp += +purse[2].replace(/,/g, ""); gear.push(cap1(purse[1].toLowerCase())); continue; }
+    const tail = p.match(/^(.*\S)\s+(\d[\d,]*)\s*gp$/i);
+    if (tail) { gp += +tail[2].replace(/,/g, ""); gear.push(tail[1]); continue; }
+    gear.push(p);
+  }
+  return { gear, gp };
 }
 const bgSkills = (ed, name) => (bgInfo(ed, name) || {}).sk || (HB_BG[name]&&!hbEdOk(HB_BG[name],ed)?[]:BACKGROUNDS[name]) || [];
 const bgFeatLabel = B => B && B.feat ? `${B.feat}${B.fnote ? ` (${B.fnote})` : ""}` : "";
@@ -780,6 +801,31 @@ function pcSubSync(c) {
 }
 /* Subclass features you use in play. when: how it is used. res: a limited-use pool [label, max(c), recharge]. */
 const SUB_ABL = {
+  /* Use counters found missing by the rules comparison (2026-12-08). c.subRules is the subclass's own rules edition.
+     book: true also counts them for book subclasses (unique names, so no clash with another subclass's feature). */
+  "Sentinel at Death's Door": { book: true, when: "Reaction", res: ["Sentinel at Death's Door", c => Math.max(1, c.mods.wis), "long"] },
+  "Emboldening Bond": { book: true, when: "Action", res: ["Emboldening Bond", c => c.prof, "long"] },
+  "Steps of Night": { book: true, when: "Bonus action, in dim light or darkness", res: ["Steps of Night", c => c.prof, "long"] },
+  "Blessing of the Forge": { book: true, when: "At the end of a long rest", res: ["Blessing of the Forge", () => 1, "long"] },
+  "Visions of the Past": { book: true, when: "1 minute of meditation", res: ["Visions of the Past", () => 1, "short"] },
+  "Favored by the Gods": { book: true, when: "On a failed save or missed attack", res: ["Favored by the Gods", () => 1, "short"] },
+  "Hexblade's Curse": { book: true, when: "Bonus action", res: ["Hexblade's Curse", () => 1, "short"] },
+  "Accursed Specter": { book: true, when: "On slaying a humanoid", res: ["Accursed Specter", () => 1, "long"] },
+  "Fathomless Plunge": { book: true, when: "Action", res: ["Fathomless Plunge", () => 1, "short"] },
+  "Bottled Respite": { book: true, when: "Action", res: ["Bottled Respite", () => 1, "long"] },
+  Bladesong: { book: true, when: "Bonus action", res: ["Bladesong", c => c.subRules === "2024" ? Math.max(1, c.mods.int) : c.prof, "long"] },
+  "The Third Eye": { book: true, when: "Action", res: ["The Third Eye", () => 1, "short"] },
+  "Consult the Spirits": { book: true, when: "Casts Augury or Clairvoyance", res: ["Consult the Spirits", () => 1, "short"] },
+  "Bolstering Magic": { book: true, when: "Action", res: ["Bolstering Magic", c => c.prof, "long"] },
+  "Hidden Paths": { book: true, when: "Bonus action", res: ["Hidden Paths", c => Math.max(1, c.mods.wis), "long"] },
+  "Faithful Summons": { book: true, when: "When reduced to 0 HP", res: ["Faithful Summons", () => 1, "long"] },
+  "Shadow Lore": { book: true, when: "Action", res: ["Shadow Lore", () => 1, "long"] },
+  "Universal Speech": { book: true, when: "Action", res: ["Universal Speech", () => 1, "long"] },
+  "Animating Performance": { book: true, when: "Action", res: ["Animating Performance", () => 1, "long"] },
+  "Ethereal Step": { book: true, when: "Bonus action", res: ["Ethereal Step", () => 1, "short"] },
+  "Magic-User's Nemesis": { book: true, when: "Reaction", res: ["Magic-User's Nemesis", () => 1, "short"] },
+  "Swarming Dispersal": { book: true, when: "Reaction, on taking damage", res: ["Swarming Dispersal", c => c.prof, "long"] },
+  "Master Duelist": { book: true, when: "On a miss", res: ["Master Duelist", () => 1, "short"] },
   "Touch of Death":{when:"On reducing a nearby creature to 0 HP"},
   "Hour of Reaping":{when:"Action"},
   "Mastery of Death":{when:"When reduced to 0 HP",uses:"ki"},
@@ -837,7 +883,7 @@ const SUB_ABL = {
   "Elemental Affinity": { when: "On spell damage" }, "Dragon Wings": { when: "Bonus action" }, "Draconic Presence": { when: "Action", uses: "sorc" },
   "Tides of Chaos": { when: "On a roll", res: ["Tides of Chaos", () => 1, "long"] }, "Bend Luck": { when: "Reaction", uses: "sorc" }, "Tamed Surge": { when: "After a spell", res: ["Tamed Surge", () => 1, "long"] },
   "Telepathic Speech": { when: "Bonus action" }, "Psionic Sorcery": { when: "When casting", uses: "sorc" }, "Revelation in Flesh": { when: "Bonus action", uses: "sorc" }, "Warping Implosion": { when: "Action", res: ["Warping Implosion", () => 1, "long"] },
-  "Restore Balance": { when: "Reaction", res: ["Restore Balance", c => Math.max(1, c.mods.cha), "long"] }, "Bastion of Law": { when: "Action", uses: "sorc" }, "Trance of Order": { when: "Bonus action", res: ["Trance of Order", () => 1, "long"] }, "Clockwork Cavalcade": { when: "Action", res: ["Clockwork Cavalcade", () => 1, "long"] },
+  "Restore Balance": { book: true, when: "Reaction", res: ["Restore Balance", c => c.subRules === "2024" ? Math.max(1, c.mods.cha) : c.prof, "long"] }, "Bastion of Law": { when: "Action", uses: "sorc" }, "Trance of Order": { when: "Bonus action", res: ["Trance of Order", () => 1, "long"] }, "Clockwork Cavalcade": { when: "Action", res: ["Clockwork Cavalcade", () => 1, "long"] },
   // Warlock
   "Fey Presence": { when: "Action", res: ["Fey Presence", () => 1, "short"] }, "Misty Escape": { when: "Reaction", res: ["Misty Escape", () => 1, "short"], resRules: "2014" }, "Dark Delirium": { when: "Action", res: ["Dark Delirium", () => 1, "short"] }, "Beguiling Defenses": { when: "Reaction" },
   "Steps of the Fey": { when: "Bonus action", res: ["Free misty step", c => Math.max(1, c.mods.cha), "long"] },

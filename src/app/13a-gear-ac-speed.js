@@ -296,8 +296,19 @@ const FIGHT_STYLES = {
   "Two-Weapon Fighting": "Add your ability modifier to the damage of your off-hand attack.",
   "Unarmed Fighting": "Unarmed strikes deal 1d6 + STR (1d8 with both hands free), and 1d4 to a creature you grapple at the start of your turn."
 };
-function fightStyleOptions(c) {
-  if (edOf(c) === "2024") return Object.keys(FIGHT_STYLES);
+/* 2024: the Paladin's Fighting Style may be Blessed Warrior and the Ranger's Druidic Warrior instead of a feat (PHB 2024).
+   [name, spell list, text]. The cantrips are a choice under Features (CHOICES["Blessed Warrior Cantrips"]). */
+const STYLE_ALTS_2024 = {
+  Paladin: ["Blessed Warrior", "Cleric", "Two Cleric cantrips of your choice (choose them under Features). They count as Paladin spells and use Charisma. When you gain a Paladin level, you can swap one for another Cleric cantrip."],
+  Ranger: ["Druidic Warrior", "Druid", "Two Druid cantrips of your choice (choose them under Features). They count as Ranger spells and use Wisdom. When you gain a Ranger level, you can swap one for another Druid cantrip."]
+};
+/* the class each Fighting Style slot comes from, in slot order ("" for Additional Fighting Style) */
+const fightSlotClasses = c => [...(c.feats || []).filter(f => f.f === "Fighting Style").map(f => baseClassOf(f.mc || c.cls)), ...((c.feats || []).some(f => f.f === "Additional Fighting Style") ? [""] : [])];
+const fightStyleText = k => Object.hasOwn(FIGHT_STYLES, k) ? FIGHT_STYLES[k] : (Object.values(STYLE_ALTS_2024).find(([n]) => n === k) || [])[2] || "";
+/* the 2024 warrior option a class's own slot holds, or "" */
+const styleAltChosen = (c, cls) => { const alt = STYLE_ALTS_2024[cls]; return alt && edOf(c) === "2024" && c.ruleset !== "gestalt" && fightSlotClasses(c).some((k, i) => k === cls && (c.fightStyles || [])[i] === alt[0]) ? alt[0] : ""; };
+function fightStyleOptions(c, slot) {
+  if (edOf(c) === "2024") { const alt = slot == null ? null : STYLE_ALTS_2024[fightSlotClasses(c)[slot]]; return [...Object.keys(FIGHT_STYLES), ...(alt ? [alt[0]] : [])]; }
   const lists = { Fighter: ["Archery", "Defense", "Dueling", "Great Weapon Fighting", "Protection", "Two-Weapon Fighting"], Paladin: ["Defense", "Dueling", "Great Weapon Fighting", "Protection"], Ranger: ["Archery", "Defense", "Dueling", "Two-Weapon Fighting"] };
   /* a multiclass character chooses from each of its classes' lists */
   const mine = [c.cls, ...(c.multi || []).map(x => x && baseClassOf(x.cls))].filter(k => lists[k]);

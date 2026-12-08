@@ -493,6 +493,9 @@ CHOICES["Strange Endurance"]={label:"Strange Endurance · damage resistance",n:c
 CHOICES[REVISED_HIGH_ELF_CANTRIP] = { label: "High Elf cantrip (change after a long rest)", n: () => 1,
   opts: c => choiceSpellOptions(c, s => s.l === 0 && s.c.includes("Wizard") && !s.hb && !s.ref && !s.referenceOnly && !s.rulesSummary && !s.shadow) };
 
+/* 2024 Blessed Warrior (Paladin) and Druidic Warrior (Ranger): two cantrips from the Cleric or Druid list */
+for (const [cls, [style, list]] of Object.entries(STYLE_ALTS_2024)) CHOICES[style + " Cantrips"] = { label: `${style} · ${list} cantrips`, n: c => styleAltChosen(c, cls) ? 2 : 0,
+  opts: c => choiceSpellOptions(c, s => s.l === 0 && s.c.includes(list) && !s.referenceOnly && !s.rulesSummary) };
 CHOICES["Fey Gift Cantrip"] = { label: "Fey Gift cantrip (change after a long rest)", n: c => revisedEberronSpecies(c,"khoravar")?1:0,
   opts: c => choiceSpellOptions(c, s => s.l === 0 && ["Cleric", "Druid", "Wizard"].some(cls => s.c.includes(cls)) && !s.hb && !s.ref && !s.referenceOnly && !s.rulesSummary && !s.shadow) };
 CHOICES["High Elf Cantrip"] = { label: "High Elf wizard cantrip", n: () => 1,
@@ -535,6 +538,7 @@ const additionalFeatureChoices = {
   "Mystic Arcanum":[6,7,8,9].map(l=>"Mystic Arcanum "+l),
   "Divine Order":["Divine Order Cantrip"],
   "Primal Order":["Primal Order Cantrip"],
+  "Fighting Style":["Blessed Warrior Cantrips","Druidic Warrior Cantrips"],
   "Demon Hunter Spells": ["Demon Hunter specialization"],
   "Evoker Spells": ["Evoker specialization"],
   "Giant Power": ["Giant Power language"],
@@ -1201,9 +1205,8 @@ function characterReadiness(c) {
     checks.push(["Background · "+q.label,'[data-bgchoice="'+CSS.escape(q.key)+'"]']);
   if(humanSpeciesFeatEligible(edOf(c),c.race,c.sub)&&!humanSpeciesFeat(c))checks.push(["Human · Choose starting feat","[data-human-feat]"]);
   if (needsSubclass(c)) checks.push(["Choose a subclass", "[data-subpick]"]);
-  const styles = fightStyleOptions(c);
   for (let index = 0; index < fightSlots(c); index++) {
-    if (!styles.includes(c.fightStyles?.[index])) checks.push(["Choose fighting style " + (index + 1), `[data-fstyle="${index}"]`]);
+    if (!fightStyleOptions(c, index).includes(c.fightStyles?.[index])) checks.push(["Choose fighting style " + (index + 1), `[data-fstyle="${index}"]`]);
   }
   for(const [name,keys] of [["Magic Initiate",[HUMAN_MI_LIST,HUMAN_MI_ABILITY,HUMAN_MI_CAN,HUMAN_MI_ONE]],["Skilled",[HUMAN_SKILLED]]]){
     if(scopedHumanFeat(c,name))for(const key of keys)addChoice("Human · "+name,key);
