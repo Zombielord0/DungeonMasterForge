@@ -74,6 +74,32 @@ const promoted = manifest.entries.filter(e => e.kind === "Spell" && /^c5:spell:/
   });
   check("a 2024 Paladin can choose and cast the 2024 Player's Handbook smites and auras", !pal.missing.length && pal.blocked === false, JSON.stringify(pal));
 
+  /* C5 rules (2026-12-08): every condition has its full rules in each rule set, in the Compendium and on the sheet */
+  const conds = await p.evaluate(async () => {
+    const out = {};
+    for (const ed of ["2014", "2024"]) {
+      const { rows } = await compendiumMatches({ ed, type: "Other rules" });
+      const names = rows.filter(r => r.group === "Rules glossary" && / \[Condition\]$/.test(r.name)).map(r => r.name);
+      const c = pcEnsure(generateCharacter({ seed: "C5-COND-" + ed, cls: "Fighter", level: 3, ed }));
+      c.conds = { grappled: true, invisible: true }; c.exh = 1;
+      out[ed] = { names: names.length, missing: CONDS.map(([k]) => k).concat("exhaustion").filter(k => !conditionRule(ed, k)), sheet: rcStatusHTML(c) };
+    }
+    return out;
+  });
+  check("all 15 conditions are in the Compendium's rules glossary for both rule sets", conds["2014"].names === 15 && conds["2024"].names === 15, JSON.stringify([conds["2014"].names, conds["2024"].names]));
+  check("the sheet has full rules for every condition the bar offers, in both rule sets", !conds["2014"].missing.length && !conds["2024"].missing.length, JSON.stringify([conds["2014"].missing, conds["2024"].missing]));
+  check("a 2014 sheet shows the SRD 5.1 rules for an active condition and exhaustion",
+    /can&#39;t benefit from any bonus to its speed|can't benefit from any bonus to its speed/.test(conds["2014"].sheet) && /SRD 5\.1, Appendix PH-A/.test(conds["2014"].sheet) && /Exhaustion is measured in six levels/.test(conds["2014"].sheet));
+  check("a 2024 sheet shows the 2024 rules instead (Grappled: disadvantage against others; dragged by the grappler)",
+    /tack rolls against any target other than the grappler/.test(conds["2024"].sheet.replace(/-\n/g, "")) && /SRD 5\.2\.1 rules glossary/.test(conds["2024"].sheet) && !/bonus to its speed/.test(conds["2024"].sheet));
+
+  const links = await p.evaluate(() => { spLoad();
+    const ws = SP.data["2024"].find(s => s.n === "Wrathful Smite" && s.src === "phb-2024"), hp = SP.data["2014"].find(s => s.n === "Hold Person" && !s.src), fb = SP.data["2014"].find(s => s.n === "Fireball" && !s.src);
+    return { ws: spDetail(ws, { edition: "2024" }), hp: spDetail(hp, { edition: "2014" }), fb: spDetail(fb, { edition: "2014" }) }; });
+  check("a spell's Rules link the conditions it names to their full rules in its own rule set",
+    /Conditions named here \(2024 rules\)/.test(links.ws) && /<summary>Frightened<\/summary>/.test(links.ws) && /SRD 5\.2\.1 rules glossary/.test(links.ws) &&
+    /<summary>Paralyzed<\/summary>/.test(links.hp) && /SRD 5\.1, Appendix PH-A/.test(links.hp) && !/Conditions named here/.test(links.fb));
+
   /* the owner's two-tab rule: the full Rules with book and page, and an Overview (what it does or looks like, in plain words). For spells, Rules opens first (owner, 2026-12-07) */
   const tabs = await p.evaluate(async list => {
     const out = [];

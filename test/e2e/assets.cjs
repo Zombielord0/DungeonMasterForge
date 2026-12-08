@@ -311,7 +311,8 @@ const server = http.createServer((req, res) => {
     revised:(await compendiumMatches({ed:"2024",type:"Other rules"})).rows.filter(x=>x.group==="Rules glossary").length,
     legacy:(await compendiumMatches({ed:"2014",type:"Other rules"})).rows.filter(x=>x.group==="Rules glossary").length
   }));
-  check("all 155 glossary definitions browse only in revised rules",glossaryAudit.revised===155&&glossaryAudit.legacy===0);
+  /* C5 (2026-12-08): the 2014 rules list the 15 SRD 5.1 conditions in the glossary too */
+  check("the 155 revised glossary definitions browse in 2024, and the 15 SRD 5.1 conditions in 2014",glossaryAudit.revised===155&&glossaryAudit.legacy===15,JSON.stringify(glossaryAudit));
   await p.locator("#compendiumType").selectOption("");
   await query.fill("Fireball");
   await p.locator("#compendiumEdition").selectOption("2014");

@@ -2,6 +2,10 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-08-c5-condition-rules", date:"2026-12-08", title:"Full condition rules, for each rule set", go:"compendium", items:[
+    "Every condition now has its full rules in the right rule set: the 2014 rules from the free SRD 5.1, the 2024 rules from the free SRD 5.2.1 glossary. With the 2014 rules, the Compendium's Other rules now lists the 15 conditions as well.",
+    "On your character sheet, each condition you have, and Exhaustion, has a Full rules section under its short note.",
+    "A spell's rules now list the conditions it names, such as Frightened or Paralyzed, each with its full rules in the spell's rule set."] },
   { id:"2026-12-08-c5-2024-book-spells", date:"2026-12-08", title:"Every 2024 book spell now has its full rules", go:"spells", items:[
     "The last spells that showed only a short summary now have their full rules, in the Forge's own words, with the book and page: 33 from Arcana Unleashed (such as Battle Familiar, Summon Dinosaur, Summon Plant and Illusory Dragon), 19 from Heroes of Faerûn (such as Spellfire Flare, Holy Star of Mystra and Syluné's Viper, with their Circle spell rules) and Homunculus Servant from Forge of the Artificer.",
     "With the 2024 rules, the classes each book lists can prepare and cast them. Summon spells list their creature's statistics in the spell's rules."] },

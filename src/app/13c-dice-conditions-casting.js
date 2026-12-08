@@ -17,6 +17,19 @@ const CONDS = [
   ["stunned", "Stunned", "Incapacitated; you fail STR and DEX saves, and attacks against you have advantage."],
   ["unconscious", "Unconscious", "Incapacitated and prone, you drop what you hold, fail STR and DEX saves, and hits within 5 ft are critical hits."]
 ];
+/* the full rules of a condition in the character's rule set (C5, 2026-12-08): SRD 5.1 for 2014, the SRD 5.2.1 glossary for 2024.
+   SRD_CONDITION_RULES is written into the code by tools/build.mjs from data/srd-5.1-conditions.json and data/srd-2024-glossary.json */
+function conditionRule(ed, k) { const set = SRD_CONDITION_RULES[ed === "2024" ? "2024" : "2014"]; return Object.hasOwn(set, k) ? set[k] : null; }
+function conditionRulesHTML(ed, k, label = "Full rules") {
+  const r = conditionRule(ed, k); if (!r) return "";
+  return `<details class="cond-rules"><summary>${esc(label)}</summary><div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(r.text)}</div><p class="hint">${ed === "2024" ? "SRD 5.2.1 rules glossary" : "SRD 5.1, Appendix PH-A"}, ${r.page.includes("–") ? "pp." : "p."} ${esc(r.page)} (CC BY 4.0).</p></details>`;
+}
+/* rule links (C5): the conditions a piece of rules text names, each with its full rules in that rule set */
+function conditionLinksHTML(ed, text) {
+  const t = String(text || ""), keys = [...CONDS.map(([k]) => k), "exhaustion"].filter(k => new RegExp(`\\b${k}\\b`, "i").test(t));
+  if (!keys.length) return "";
+  return `<div class="cond-links"><p class="hint" style="margin-bottom:2px">Conditions named here (${ed === "2024" ? "2024" : "2014"} rules):</p>${keys.map(k => conditionRulesHTML(ed, k, k[0].toUpperCase() + k.slice(1))).join("")}</div>`;
+}
 const COND_INCAP = ["incapacitated", "paralyzed", "petrified", "stunned", "unconscious"];
 const condOn = (c, k) => !!(c.conds || {})[k];
 const exhOf = c => clamp(+c.exh || 0, 0, 6);
@@ -411,7 +424,7 @@ function rcStatusHTML(c) {
   return `<div class="status">
     <div class="cond-bar"><span class="lbl" style="margin:0">Conditions</span>${CONDS.map(([k, l, d]) => `<button type="button" class="cond ${condOn(c, k) ? "on" : ""}" data-cond="${k}" aria-pressed="${condOn(c, k)}" title="${esc(d)}">${l}</button>`).join("")}
       <span class="exh"><span class="lbl" style="margin:0">Exhaustion</span><button type="button" class="ctr-b" data-exh="-1" aria-label="Less exhaustion" ${n ? "" : "disabled"}>−</button><b>${n}</b><button type="button" class="ctr-b" data-exh="1" aria-label="More exhaustion" ${n < 6 ? "" : "disabled"}>+</button></span></div>
-    ${on.length || n ? `<ul class="plain cond-notes">${on.map(([k, l, d]) => `<li><b>${l}:</b> ${esc(d)}</li>`).join("")}${n ? `<li><b>Exhaustion:</b> ${esc(exhText(c))}</li>` : ""}</ul>` : ""}
+    ${on.length || n ? `<ul class="plain cond-notes">${on.map(([k, l, d]) => `<li><b>${l}:</b> ${esc(d)}${conditionRulesHTML(edOf(c), k)}</li>`).join("")}${n ? `<li><b>Exhaustion:</b> ${esc(exhText(c))}${conditionRulesHTML(edOf(c), "exhaustion")}</li>` : ""}</ul>` : ""}
     ${speciesExhaustionProtection(c)?`<p class="hint">${esc(speciesExhaustionProtection(c))}: specify the cause when adding Exhaustion or Unconscious. Other causes remain valid.</p>`:""}
     ${everlastingSpecies(c)?'<p class="hint">Everlasting: no sleep required; complete a long rest with four hours of conscious, motionless inactivity. Dehydration, malnutrition and suffocation do not cause exhaustion. Confirm elapsed game time at the table.</p>':""}
     ${tomeDormancyEligible(c)?`<label class="check"><input type="checkbox" data-tome-dormancy ${tomeDormant(c)?"checked":""} ${c.death?.dead?"disabled":""}><span>Dormant (semiconscious, disadvantage on Wisdom (Perception) checks)</span></label>`:""}
