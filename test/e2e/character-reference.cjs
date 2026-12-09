@@ -4586,6 +4586,11 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(potentSiberysAudit))assert.ok(value,"Potent Dragonmark / Boon of Siberys "+key);
     console.log("PASS Potent Dragonmark and Boon of Siberys");
+    // C4 QA (2026-12-09): Boon of Spell Recall's prerequisite text names Level 19 and Pact Magic, like the other epic boons.
+    const recallReq=await page.evaluate(()=>featReqText(featInfo("2024","Boon of Spell Recall")));
+    assert.match(recallReq,/Level 19/,"Boon of Spell Recall shows Level 19");
+    assert.match(recallReq,/Spellcasting or Pact Magic/,"Boon of Spell Recall names Pact Magic");
+    console.log("PASS Boon of Spell Recall prerequisite text");
     const phase4AberrantAudit=await page.evaluate(()=>{
       const c=pcEnsure(generateCharacter({seed:"PHASE4-ABERRANT",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg:"Aberrant Heir",level:4,bonus:"fixed"}));
       const source=!!revisedAberrantMark(c),can=CHOICES["Aberrant cantrip"].opts(c)[0]?.[0],one=CHOICES["Aberrant spell"].opts(c)[0]?.[0];

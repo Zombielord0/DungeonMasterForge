@@ -321,7 +321,8 @@ function featReqText(F) {
     ].filter(Boolean).join(" · ");
   }).filter(Boolean).join(" or ");
   /* 2024 General feats all need level 4 (featBlock enforces it); say so with the rest of the prerequisite (C5, 2026-12-08) */
-  const general = !F[5] && F[4] === "g" ? "Level 4" : "";
+  const boon = !F[5] && F[4] === "b" && F[2] !== "lv19" ? "Level 19" : "";
+  const general = !F[5] && F[4] === "g" ? "Level 4" : boon;
   if (!F[2]) return general;
   const rest = F[2][0] === "@" ? F[2].slice(1) : F[2] === "cast" ? (general ? "Spellcasting or Pact Magic" : "Spellcasting") : F[2] === "lv19" ? "Level 19"
     : F[2].split("|").map(t => `${AB_NAME[t.slice(0, 3)]} ${t.slice(3)}+`).join(" or ");
