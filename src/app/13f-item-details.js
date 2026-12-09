@@ -161,6 +161,7 @@ function inventoryAttunementIssue(c, ref) {
   const legacySavant = edOf(c) === "2014" && clsLv(c, "Artificer") >= 14;
   const align = characterAlignment(c.align), blank = !String(c.align || "").trim();
   const alignHint = blank ? " Fill in the character's alignment first." : "";
+  const lawHint = blank ? alignHint : !align.law ? " Give a full alignment, like Chaotic good." : "";
   if (rule.kind === "spellcaster") {
     const classSpell = pcCastClasses(c).some(cls => cls.cantrips || cls.max > 0);
     const featureSpell = (c.prepared || []).some(prepared => {
@@ -175,7 +176,7 @@ function inventoryAttunementIssue(c, ref) {
     return legacySavant || c.race === "Dwarf" || belt ? "" : rule.belt ? "Requires a Dwarf character, or one attuned to a Belt of Dwarvenkind." : "Requires a Dwarf character.";
   }
   if (rule.kind === "moral") return align.moral === rule.moral ? "" : `Requires a character of ${rule.moral} alignment.${alignHint}`;
-  if (rule.kind === "nonlawful") return align.law && align.law !== "lawful" ? "" : `Requires a character who isn't lawful.${alignHint}`;
+  if (rule.kind === "nonlawful") return align.law && align.law !== "lawful" ? "" : `Requires a character who isn't lawful.${lawHint}`;
   if (rule.kind === "elf") {
     const species = legacySavant || ["Elf", "Half-Elf"].includes(c.race);
     const fits = align.law === rule.law && align.moral === rule.moral;

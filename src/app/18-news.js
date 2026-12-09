@@ -2,6 +2,14 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-08-item-qa", date:"2026-12-08", title:"Magic items: dawn recharges, starting charges and attunement checks", go:"roster", items:[
+    "🌅 New dawn: after a long rest the sheet asks whether a new day has dawned and recharges every magic item at once, rolling the dice for you. There's a New dawn button in the Inventory too.",
+    "Charged items you give from the Items tab or the Tracker's loot start with their charges. ⚡ Fill charges sets the rest. The Necklace of Fireballs counts its beads, the Ring of Spell Storing its stored spell levels, and the Pearl of Power its daily use.",
+    "Attunement checks the item's needs in both rule sets: a Holy Avenger needs a Paladin, a 2024 wand of Fireballs a spellcaster. Alignments like \"NG\" or just \"Good\" count, and items the sheet can't judge (Wave's sea god) remind you to ask your DM.",
+    "The attuned count sits beside the Inventory heading, with a warning if you're over the limit, and the sheet says why an item stopped being attuned.",
+    "More 2014 items work by themselves: Robe of the Archmagi and Staff of the Magi give advantage on saves against spells, the Rings of Resistance their resistance, the Rod of Alertness advantage on initiative. The 2024 Staff of the Magi now does too.",
+    "Spells cast from items show the right save DC: the item's own, yours, or 8 plus your proficiency bonus if you can't cast spells."
+  ]},
   { id:"2026-12-08-c8-combat", date:"2026-12-08", title:"Area effects in the fight window, and heroes' turns", go:"tracker", items:[
     "💥 Area effect in the fight window: a breath weapon, a Fireball or a trap rolls one save for every creature you tick, then uses each one's resistance, immunity and vulnerability. Rogues and Monks with Evasion take half or nothing.",
     "A monster with Legendary Resistance can turn a failed save into a success right there, and the 2014 Lucky feat rolls another d20 after a save.",
