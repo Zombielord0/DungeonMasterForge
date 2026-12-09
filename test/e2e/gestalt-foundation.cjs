@@ -155,6 +155,7 @@ async function run() {
     /* the Gestalt sheet's own + Add to campaign party button */
     await player.evaluate(id => { RC.id = id; pcShow("sheet"); renderRosterTab(); }, built.id);
     await player.waitForTimeout(1500);
+    await player.evaluate(() => { location.hash = "#roster"; }); await player.waitForTimeout(300); /* Home has no side menu or sheet */
     await player.locator('#rosterMain [data-gbact="joinParty"]').click();
     await player.waitForFunction(id => Portal.inParty(id), built.id, { timeout: 15000 });
     const sheetParts = page => page.evaluate(() => {

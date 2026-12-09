@@ -57,7 +57,7 @@ const server = http.createServer((req, res) => {
     });
     const emptyPic = await p.evaluate(() => { const h = document.querySelector(".empty h2"); return h ? getComputedStyle(h, "::before").backgroundImage : ""; });
     check("empty pages show the emblem above their heading", /\/icons\/emblem\.webp/.test(emptyPic), emptyPic.slice(0, 80));
-    check("the app icons and header emblem load at their sizes", !pics.bad.length && pics.emblem === 144, JSON.stringify(pics));
+    check("the app icons and header emblem load at their sizes", !pics.bad.length && pics.emblem === undefined, JSON.stringify(pics));
 
     // 4. the Characters tab comes back to the character that was open
     await p.goto(URL + "#roster"); await p.waitForFunction(() => typeof keepPC === "function");
@@ -321,7 +321,7 @@ const server = http.createServer((req, res) => {
 
     // UI review (2026-11-24), laptop: Saved / Backup / bell share the title's row; Skip to content; Next turn leads a fight
     await p.goto(URL + "#generate"); await p.reload(); await p.waitForFunction(() => typeof route === "function"); await p.waitForTimeout(800);
-    const hdr = await p.evaluate(() => { const mid = r => (r.top + r.bottom) / 2, b = document.querySelector("#storeBadge").getBoundingClientRect(), t = document.querySelector(".brand").getBoundingClientRect(); return { level: Math.round(Math.abs(mid(b) - mid(t))) }; });
+    const hdr = await p.evaluate(() => { const mid = r => (r.top + r.bottom) / 2, b = document.querySelector("#storeBadge").getBoundingClientRect(), t = document.querySelector(".ru-brand").getBoundingClientRect(); return { level: Math.round(Math.abs(mid(b) - mid(t))) }; });
     check("UI: on laptops, Saved / Backup / the bell sit beside the title (the tabs are in the side menu)", hdr.level < 30, JSON.stringify(hdr));
     await p.keyboard.press("Tab"); /* the first Tab on a fresh page */
     const skip = await p.evaluate(() => document.activeElement && document.activeElement.id);

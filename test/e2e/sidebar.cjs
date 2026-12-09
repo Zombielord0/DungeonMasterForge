@@ -26,6 +26,7 @@ async function open(browser, URL, vp) {
 async function walk(p, who, phone) {
   const links = await p.evaluate(() => [...document.querySelectorAll("#fside nav a[data-view]")].filter(a => !a.hidden).map(a => a.dataset.view));
   check(`${who}: the menu lists tabs`, links.length > 0);
+  await p.evaluate(() => { location.hash = "#generate"; }); await p.waitForTimeout(300); /* Home (the first page) has no side menu */
   for (const v of links) {
     p.__errs.length = 0;
     if (phone) { await p.click("#mobileMore"); await p.waitForTimeout(250); }

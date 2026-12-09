@@ -239,7 +239,7 @@ writeFileSync(at("public/item-content-audit.json"), JSON.stringify(itemContentAu
   const page = `<!DOCTYPE html>
 <!-- Built by tools/build.mjs from data/extra-books.json. -->
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Credits and licences · Dungeon Master's Forge</title>
+<title>Credits and licences · Realms Unbound</title>
 <style>body{font:16px/1.55 Georgia,serif;max-width:760px;margin:0 auto;padding:24px 18px;color:#2a2118;background:#f6efe2}h1,h2{font-family:Cinzel,Georgia,serif}li{margin:6px 0}pre{white-space:pre-wrap;font:13px/1.45 Georgia,serif;background:#fffaf0;border:1px solid #d9c9a8;padding:14px}a{color:#7a2e12}</style></head><body>
 <h1>Credits and licences</h1>
 <p><a href="/">← Back to the Forge</a></p>
@@ -269,7 +269,13 @@ for (const f of readdirSync(at("src/backdrop/")).filter(f => /^corridor-[\w-]+\.
   emit(name, "webp", readFileSync(at(`src/backdrop/${f}`)));
   pics[`/assets/${name}.webp`] = out[`/assets/${name}.webp`];
 }
-let css = read("src/app.css");
+// the Realms Unbound pictures (src/theme/), named in the styling and the page as /assets/ru-<name>.<ext>
+for (const f of readdirSync(at("src/theme/")).filter(f => /^[\w-]+\.(webp|svg)$/.test(f)).sort()) {
+  const ext = f.slice(f.lastIndexOf(".") + 1), name = "ru-" + f.slice(0, -ext.length - 1);
+  emit(name, ext, readFileSync(at(`src/theme/${f}`)));
+  pics[`/assets/${name}.${ext}`] = out[`/assets/${name}.${ext}`];
+}
+let css = read("src/app.css") + "\n" + read("src/theme-ru.css");
 for (const [src, built] of Object.entries(pics)) css = css.split(src).join(built);
 const unknown = css.match(/\/assets\/backdrop-[\w-]+\.webp/);
 if (unknown) throw new Error(`src/app.css names ${unknown[0]}, but there's no src/backdrop/${unknown[0].slice(8).replace("backdrop-", "corridor-")}`);
@@ -291,6 +297,7 @@ for (const [src, built] of Object.entries(out)) {
 // the note goes after <!DOCTYPE html>: anything before it puts browsers in quirks mode, which changes the layout
 html = html.replace(/^(<!DOCTYPE html>\n?)/i, "$1<!-- Built by tools/build.mjs from src/index.html. Edit the files in src/, then run npm run build:app. -->\n");
 if (!/^<!DOCTYPE html>/i.test(html)) throw new Error("src/index.html must start with <!DOCTYPE html>");
+for (const [src, built] of Object.entries(pics)) html = html.split(src).join(built);
 const swSource = read("src/sw.js");
 const versionInputs = ["src/portal.js", "package-lock.json", "public/player.html", "public/manifest.webmanifest"];
 const build = fp(JSON.stringify([html, out, swSource, ...versionInputs.map(read)]));

@@ -3,6 +3,7 @@
 /* ======================= Torchlight on the corridor picture + realistic flames ======================= */
 (function () {
   "use strict";
+  if (document.documentElement.dataset.theme === "ru") return; /* the Realms Unbound look has no torchlight */
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const COARSE = window.matchMedia && matchMedia("(pointer: coarse)").matches; /* phones and tablets */
   const rand = (a, b) => a + Math.random() * (b - a);

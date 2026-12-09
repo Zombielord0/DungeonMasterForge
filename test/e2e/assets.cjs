@@ -203,14 +203,19 @@ const server = http.createServer((req, res) => {
   const pics = fs.readdirSync(path.join(SRC, "backdrop")).filter(f => f.endsWith(".webp"));
   const built = fs.readdirSync(path.join(ROOT, "assets")).filter(f => /^backdrop-[\w-]+\.\w+\.webp$/.test(f));
   check("there is a wide background picture", pics.includes("corridor-wide.webp"), pics.join(", "));
-  let srcCss = fs.readFileSync(path.join(SRC, "app.css"), "utf8");
+  let srcCss = fs.readFileSync(path.join(SRC, "app.css"), "utf8") + "\n" + fs.readFileSync(path.join(SRC, "theme-ru.css"), "utf8");
   for (const f of pics) {
     const name = "backdrop-" + f.replace(/^corridor-/, "").replace(/\.webp$/, ""), b = built.find(x => x.startsWith(name + "."));
     const bytes = fs.readFileSync(path.join(SRC, "backdrop", f)), out = b ? fs.readFileSync(path.join(ROOT, "assets", b)) : Buffer.alloc(0);
     check(`${name}: built from src/backdrop/${f}, fingerprint matches its bytes`, !!b && out.equals(bytes) && b.includes("." + crypto.createHash("sha256").update(bytes).digest("hex").slice(0, 10) + "."), b || "missing");
     if (b) srcCss = srcCss.split(`/assets/${name}.webp`).join(`/assets/${b}`);
   }
-  check("app styling: matches src/app.css, with the pictures' built names", !!css && css === srcCss);
+  for (const f of fs.readdirSync(path.join(SRC, "theme"))) { /* the Realms Unbound pictures, /assets/ru-<name>.<ext> */
+    const ext = path.extname(f), name = "ru-" + path.basename(f, ext), b = fs.readdirSync(path.join(ROOT, "assets")).find(x => x.startsWith(name + ".") && x.endsWith(ext));
+    check(`${name}: built from src/theme/${f}, fingerprint matches its bytes`, !!b && fs.readFileSync(path.join(ROOT, "assets", b)).equals(fs.readFileSync(path.join(SRC, "theme", f))), b || "missing");
+    if (b) srcCss = srcCss.split(`/assets/${name}${ext}`).join(`/assets/${b}`);
+  }
+  check("app styling: matches src/app.css and src/theme-ru.css, with the pictures' built names", !!css && css === srcCss);
   check("app styling: every picture it names is fingerprinted", !!css && !/\/assets\/backdrop-[\w-]+\.webp/.test(css));
   check("the pictures aren't in the install list (phones only fetch the one they show)", !/\.webp/.test(sw));
   const picUrl = built.find(x => x.startsWith("backdrop-wide.")) ? "/assets/" + built.find(x => x.startsWith("backdrop-wide.")) : "";

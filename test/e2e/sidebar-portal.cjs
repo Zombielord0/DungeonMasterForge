@@ -9,6 +9,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
 
 async function walk(p, who, phone) {
   const links = await p.evaluate(() => [...document.querySelectorAll("#fside nav a[data-view]")].filter(a => !a.hidden).map(a => a.dataset.view));
+  await p.evaluate(v => { location.hash = "#" + v; }, links[0]); await p.waitForTimeout(300); /* Home (the first page) has no side menu */
   for (const v of links) {
     p.__errs.length = 0;
     if (phone) { await p.click("#mobileMore"); await p.waitForTimeout(250); }

@@ -1,0 +1,152 @@
+/* ======================= Realms Unbound (2026-12-09): dark-fantasy look, joined after app.css by tools/build.mjs =======================
+   Design language from the Realms Unbound V5 prototype: ink-brown surfaces, antique-gold rims, crimson selected states,
+   Georgia type. The old stone, torchlight and wood looks are gone. Pictures are src/theme/*, named /assets/ru-<name>.<ext>.
+   Phase 1 covers the tokens, the header, the top bar, the side menu, buttons, fields and the Home screen. */
+
+/* ---- fonts: the old names now mean Georgia, so no web fonts are downloaded (V5 uses Georgia throughout) ---- */
+@font-face{font-family:"Cinzel";src:local("Georgia"),local("Times New Roman");font-weight:400 900}
+@font-face{font-family:"Cinzel Decorative";src:local("Georgia"),local("Times New Roman");font-weight:400 900}
+@font-face{font-family:"Crimson Pro";src:local("Georgia"),local("Times New Roman");font-weight:400 900;font-style:normal}
+@font-face{font-family:"Crimson Pro";src:local("Georgia Italic"),local("Georgia");font-weight:400 900;font-style:italic}
+@font-face{font-family:"EB Garamond";src:local("Georgia"),local("Times New Roman");font-weight:400 900}
+
+/* ---- tokens: the old names are remapped, so every screen turns dark and gold at once ---- */
+:root{
+  color-scheme:dark;
+  --ru-bg:#100d0a;--ru-surface:#201912;--ru-gold:#c7a264;--ru-gold-bright:#f3d7a0;--ru-gold-dim:#775324;--ru-red:#ae2424;
+  --ru-ivory:#f5e8d1;--ru-muted:#d1bfa4;--ru-line:#73542d;--ru-rim:#bc8742;--ru-rim-light:#ffe3a3;
+  --ru-stone:url("/assets/ru-stone-texture.webp");--ru-redtex:url("/assets/ru-red-texture.webp");
+  --bg:var(--ru-bg);--text:var(--ru-ivory);--muted:#b9a88c;--line:#2a2018;
+  --gold:var(--ru-gold);--gold2:var(--ru-gold-bright);--red:#c43a30;--ink:#1a0f06;--radius:5px;
+  --noise:linear-gradient(transparent,transparent);--grit:linear-gradient(transparent,transparent);
+  --slab:linear-gradient(180deg,#2b2016 0%,#1c150e 100%);
+  --well:linear-gradient(180deg,#120d09,#1a130d);
+  --ru-selected:radial-gradient(ellipse at 50% -8%,#ffae6657,transparent 60%),linear-gradient(180deg,#ee262a5c,#ae1415b0 42%,#5a090ae3),var(--ru-redtex) center/256px;
+}
+html{background:var(--ru-bg)}
+body{background:var(--ru-bg) var(--ru-stone) center/256px!important;color:var(--text)}
+/* the old animated torch glow and the corridor picture are retired */
+body::before{display:none;animation:none}
+#bgScene,.torch,.flame-cv{display:none!important}
+h1,h2,h3,h4{text-shadow:0 2px 4px #000a;letter-spacing:.02em}
+a{color:var(--gold2)}
+:focus-visible{outline:2px solid #ffe0a1;outline-offset:2px}
+
+/* ---- the header and its top bar ---- */
+header{padding:4px 20px;gap:18px;min-height:64px;
+  background:linear-gradient(180deg,#201912f8,#0c0a08f5)!important;border-bottom:2px solid #a87432!important;
+  box-shadow:0 3px 0 #23170c,0 10px 30px #000a!important;backdrop-filter:none!important}
+.ru-brand{display:block;flex:0 0 auto;line-height:0}
+.ru-brand img{display:block;width:120px;height:auto;filter:drop-shadow(0 1px 2px #000)}
+.ru-topnav{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0}
+.ru-link{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:6px 14px;border:1px solid transparent;border-radius:13px;
+  color:var(--ru-ivory);font:15px Georgia,serif;text-decoration:none;cursor:pointer;white-space:nowrap;list-style:none}
+.ru-link::-webkit-details-marker{display:none}
+.ru-link:hover{border-color:#8e6735;color:#ffe1a5}
+.ru-link.active,.ru-drop[open]>summary{background:var(--ru-selected);border-color:#ffd17e;color:#ffdfab;
+  box-shadow:inset 0 1px 2px #fff0c1,inset 0 0 0 2px #84320d,inset 0 0 0 4px #f1b65b80,0 2px 6px #000}
+.ru-chev{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ru-drop{position:relative}
+.ru-menu{position:absolute;z-index:30;top:100%;left:0;min-width:210px;margin-top:4px;padding:5px;background:#1c1510;border:1px solid var(--ru-gold-dim);
+  border-radius:8px;box-shadow:0 10px 20px #000a}
+.ru-menu a{display:block;padding:11px 13px;min-height:44px;border-radius:5px;color:var(--ru-ivory);text-decoration:none}
+.ru-menu a:hover,.ru-menu a:focus-visible{background:#50241b;color:#ffe1a5}
+header .btn.sm,.news-btn{border-radius:10px}
+.badge{background:#120d09;border-color:#4b3720;color:var(--muted)}
+.hdr-mini-label{font-family:Georgia,serif;color:var(--ru-gold-bright)}
+
+/* ---- buttons, fields, chips: convex stone faces in a gold rim; crimson when selected ---- */
+.btn,.btn.primary{border:1px solid var(--ru-rim);border-radius:9px;color:var(--ru-ivory);font-family:Georgia,serif;font-size:13.5px;letter-spacing:.02em;text-shadow:0 1px 2px #000;
+  background:linear-gradient(180deg,#704d2a35,#2a1c11a6 40%,#0b0806d9),var(--ru-stone) center/256px;
+  box-shadow:inset 0 1px 1px #ffe3a4a0,inset 0 -2px 2px #2c1607,inset 0 0 0 2px #4b2d13,0 3px 0 #3d200d,0 5px 10px #000b}
+.btn:hover{border-color:#ffd17e;color:#fff;background:var(--ru-selected)}
+.btn:active{transform:translateY(2px);box-shadow:inset 0 1px 1px #ffe3a4a0,inset 0 0 0 2px #4b2d13,0 1px 0 #3d200d}
+.btn.primary{background:var(--ru-selected);border-color:#ffd17e;color:#ffeccb;font-weight:700;
+  box-shadow:inset 0 1px 2px #fff0c1,inset 0 0 0 2px #84320d,inset 0 0 0 4px #f1b65b80,0 0 10px #d9822444,0 4px 10px #000c}
+.btn.primary:hover{filter:brightness(1.12)}
+.btn.danger{color:#ffb4a8}
+.icon-btn:hover{border-color:var(--ru-gold-dim)}
+input[type=text],input[type=number],input[type=date],input[type=search],input[type=email],input[type=password],select,textarea{
+  background:#100d0b;border:1px solid #9b7947;color:#f9e8cb;box-shadow:inset 0 2px 5px #000b}
+input:focus,select:focus,textarea:focus{border-color:#ffd17e;box-shadow:inset 0 2px 5px #000b,0 0 0 2px #ffd17e55}
+select option{background:#1c1510}
+.chip,.check,.tag,.mini,.item{border-color:#4b3720}
+.chip:hover,.check:hover{border-color:var(--ru-rim)}
+.chip.on,.seg label:has(input:checked){background:var(--ru-selected);color:#ffeccb;border-color:#ffd17e;box-shadow:0 0 10px #d9822455}
+.seg{border-color:var(--ru-rim)}
+.field label:not(.check):not(.opt),.lbl{color:#d9c19a}
+.card,.sec,#modal .box,#backupModal .box,#impCharModal .box,#impCampModal .box,#bulkModal .box,#lvModal .box,#featModal .box,#choiceModal .box,#actModal .box{
+  border:1px solid #6b4a27;box-shadow:inset 0 0 0 1px #0008,inset 0 1px 0 #ffe3a422,0 8px 22px #000a;backdrop-filter:none}
+.sec-h h3,.gen-title{color:var(--ru-gold);text-shadow:0 2px 3px #000}
+
+/* ---- the side menu: gold-edged panel, crimson selected row ---- */
+#fside{top:var(--hdr-live,64px);background:linear-gradient(180deg,#1b140d,#0d0a07);backdrop-filter:none;-webkit-backdrop-filter:none;
+  border-right:2px solid #a87432;box-shadow:6px 0 24px #000a}
+.fside-top{border-bottom:1px solid #4b3720}
+.fside-grp,.fside-rgrp{font-family:Georgia,serif;color:var(--ru-gold);letter-spacing:.14em}
+#fside nav a{border-radius:6px;color:var(--ru-ivory);font-family:Georgia,serif;font-size:14px}
+#fside nav a:hover{background:#50241b55;color:#ffe1a5!important}
+#fside nav a.active{background:var(--ru-selected);border-color:#ffd17e!important;color:#ffdfab!important;
+  box-shadow:inset 0 1px 2px #fff0c1,inset 0 0 0 2px #84320d,0 2px 5px #000}
+.fside-subs{border-left-color:#775324}
+.fside-subs button{color:#e0cfb1}
+.fside-subs button[aria-current]{color:var(--ru-gold-bright);background:#50241b88}
+
+/* ---- Home ---- */
+body:has(#view-home.active){background:#0d0b09 url("/assets/ru-hero-wide.webp") center top/cover no-repeat fixed!important}
+body:has(#view-home.active) #fside,body:has(#view-home.active) #fsideShade{display:none}
+body:has(#view-home.active){padding-left:0}
+body:has(#view-home.active) header{margin-left:0}
+body:has(#view-home.active) main{max-width:1440px}
+#view-home{padding-top:10px}
+.ru-hero{display:grid;grid-template-columns:51% 49%;min-height:clamp(300px,31vw,465px);align-items:center}
+.ru-hero-art{padding-left:clamp(36px,8vw,140px);padding-bottom:15%}
+.ru-hero-art img{width:82%;max-width:560px;height:auto;filter:drop-shadow(0 6px 5px #000c)}
+.ru-hero-copy{text-align:center;padding:8px clamp(10px,3.5vw,55px) 8px 0}
+.ru-hero-copy h2{font-size:clamp(29px,3.1vw,49px);line-height:1.12;color:#f5dfb8;text-shadow:0 3px 8px #000;margin:12px 0 7px;letter-spacing:-.02em}
+.ru-rule{display:flex;align-items:center;justify-content:center;gap:10px;width:min(320px,70%);margin:10px auto;color:#dbab60}
+.ru-rule::before,.ru-rule::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#aa7e3b)}
+.ru-rule::after{transform:rotate(180deg)}
+.ru-rule span{font-size:10px}
+.ru-intro{font-style:italic;font-size:clamp(18px,1.8vw,27px);color:#efdbb6;margin:12px 0 26px;text-shadow:0 2px 5px #000}
+.ru-roles{display:grid;grid-template-columns:1fr 1fr;gap:15px;max-width:650px;margin:0 auto}
+/* the ornate button: convex stone face, antique-gold rim with a scalable frame overlay; crimson when primary, hovered or pressed */
+.ru-ornate{position:relative;display:flex;color:var(--ru-ivory);text-decoration:none;border:1px solid transparent;border-radius:5px;
+  clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px);
+  background:radial-gradient(ellipse at 50% -8%,#c9a16829,transparent 55%),linear-gradient(180deg,#704d2a35,#2a1c11a6 40%,#0b0806d9),var(--ru-stone) center/256px;
+  box-shadow:inset 0 4px 9px #e7bb7b24,inset 0 -7px 14px #000b,inset 0 0 0 4px #1d1008;--frame:14px}
+.ru-ornate::after{content:"";position:absolute;inset:0;border:var(--frame) solid transparent;border-image:url("/assets/ru-frame.svg") 20 stretch;
+  pointer-events:none;filter:brightness(1.24) drop-shadow(0 1px 1px #180b05)}
+.ru-primary,.ru-ornate:active{background:linear-gradient(180deg,#aa15151a,#65070766),var(--ru-redtex) center/256px;
+  box-shadow:inset 0 4px 10px #ffc28d35,inset 0 -7px 16px #320503c9,inset 0 0 0 4px #6d220b}
+.ru-primary::after,.ru-ornate:hover::after{filter:brightness(1.7) drop-shadow(0 0 2px #ffb43d)}
+@media(hover:hover){.ru-ornate:hover{background:linear-gradient(180deg,#aa15151a,#65070766),var(--ru-redtex) center/256px;
+  box-shadow:inset 0 4px 10px #ffc28d35,inset 0 -7px 16px #320503c9,inset 0 0 0 4px #6d220b}}
+.ru-ornate:focus-visible{outline:0;box-shadow:inset 0 0 0 4px #fff1bd,inset 0 -7px 14px #000b}
+.ru-role{align-items:center;gap:14px;min-height:92px;padding:14px 13px;--frame:15px;text-align:left}
+.ru-role strong{display:block;font-size:clamp(19px,1.8vw,26px);font-weight:normal;line-height:1.08;color:#f5dfb8}
+.ru-role small{display:block;margin-top:5px;font-size:14px;color:#dcc8a5}
+.ru-ico{width:56px;height:56px;flex:none;fill:none;stroke:#e5b86b;stroke-width:2.2;stroke-linejoin:round;filter:drop-shadow(0 3px 2px #000c)}
+.ru-features{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:13px;max-width:1120px;margin:clamp(0px,1.8vh,18px) 4% 24px auto}
+.ru-feature{flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:132px;padding:14px 6px;text-align:center;--frame:14px}
+.ru-feature strong{font-size:18px;font-weight:normal;color:#f5dfb8}
+.ru-feature small{font-size:13px;line-height:1.22;color:#dcc8a5}
+
+@media(max-width:1000px){.ru-link{padding:6px 10px}.ru-feature strong{font-size:15px}.ru-feature small{font-size:12px}.ru-features{gap:8px}}
+@media(max-width:900px){body:has(#view-home.active){background:#0d0b09 url("/assets/ru-hero-medium.webp") center top/auto 100% no-repeat fixed!important}.ru-hero-art{padding-left:16px}}
+@media(max-width:760px){
+  body:has(#view-home.active){background:#0d0b09 url("/assets/ru-hero-tall-compact.webp") center top/100% auto no-repeat scroll!important}
+  .ru-brand img{width:112px}
+  .ru-topnav{flex-wrap:wrap;gap:2px}
+  .ru-hero{display:flex;flex-direction:column;min-height:0}
+  .ru-hero-art{padding:0;height:clamp(60px,18vw,100px)}.ru-hero-art img{visibility:hidden}
+  .ru-hero-copy{padding:7px 0 13px;background:linear-gradient(180deg,#0b09071a,#0b0907a0 33%,#0b09076b);border-radius:6px}
+  .ru-roles{grid-template-columns:1fr;gap:8px}
+  .ru-role{min-height:64px;--frame:10px}.ru-role strong{font-size:22px}.ru-ico{width:40px;height:40px}
+  .ru-features{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 0}
+  .ru-feature{min-height:93px;--frame:8px;padding:4px 1px}.ru-feature strong{font-size:clamp(12px,3.6vw,16px)}.ru-feature small{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+/* the old iron corner rivets on cards and sections are retired (they stuck out 3px past the edge) */
+.card::before,.sec::before{display:none}
+.btn.sm{padding:3px 9px;line-height:19px}

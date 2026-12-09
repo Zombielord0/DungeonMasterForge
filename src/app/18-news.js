@@ -2,6 +2,11 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-09-realms-unbound", date:"2026-12-09", title:"A new look: Realms Unbound", go:"home", items:[
+    "The Forge is now Realms Unbound, with a dark gold-and-crimson look, a new logo and a new Home page.",
+    "There is a new top bar with Home, Tools, Compendium and Campaigns, and the side menu has the new look too.",
+    "More screens will get the new look in the next updates."
+  ] },
   { id:"2026-12-09-c5-qa", date:"2026-12-09", title:"Rules tables and casting times tidied", go:"compendium", items:[
     "The 2014 rules glossary (Exhaustion, Ability Scores, Travel Pace and more) now shows its tables as real tables.",
     "2024 spells that said just \"Bonus\" now say \"Bonus Action\", and Hindsight and Dueling Ground say \"10 minutes\".",

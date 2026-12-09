@@ -1,4 +1,4 @@
-/* Dungeon Master's Forge: player and DM portals.
+/* Realms Unbound: player and DM portals.
  *
  * Runs after the Forge's own script and works through the globals it already has
  * (PCS, RC, renderRoster…, toast, confirmBox, esc, $, $$). Signed in, saved
@@ -19,8 +19,8 @@ const PRIVATE_KEY = "dmforge.privateCharacters.";
 const PRIVATE_DOC = "pc-private.";
 const LAST_KEY = "dmforge.lastCampaign."; // + user id: the campaign and role from last visit
 const OFFERED_KEY = "dmforge.uploadOffered.";
-const ALL_VIEWS = ["generate", "npc", "world", "monsters", "character", "roster", "compendium", "spells", "feats", "items", "map", "tracker", "homebrew", "journal", "requests"];
-const PLAYER_VIEWS = ["character", "roster", "compendium", "spells", "feats", "items", "homebrew", "journal", "whispers", "requests"];
+const ALL_VIEWS = ["home", "generate", "npc", "world", "monsters", "character", "roster", "compendium", "spells", "feats", "items", "map", "tracker", "homebrew", "journal", "requests"];
+const PLAYER_VIEWS = ["home", "character", "roster", "compendium", "spells", "feats", "items", "homebrew", "journal", "whispers", "requests"];
 
 const S = {
   user: null, campaigns: [], camp: null, campaignDefaults: null,
@@ -132,7 +132,7 @@ function gate(html) {
     document.body.appendChild(g);
   }
   g.innerHTML = `<div class="card gate-box">
-    <div class="gate-head"><h2>Dungeon Master's Forge</h2></div>${html}</div>`;
+    <div class="gate-head"><h2>Realms Unbound</h2></div>${html}</div>`;
   g.classList.add("open"); unhide();
   const f = g.querySelector("input"); if (f) f.focus();
   return g;
@@ -377,7 +377,7 @@ function applyMode(camp) {
   if (FIGHT.sheet) fightClose();
   const player = camp && camp.role === "player";
   Portal.views = !camp ? null : player ? PLAYER_VIEWS : [...ALL_VIEWS, "party", "dm-settings"];
-  Portal.home = player ? "character" : "generate";
+  Portal.home = "home";
   document.body.classList.toggle("portal-player", !!player);
   document.body.classList.toggle("portal-dm", !!camp && !player);
   $$("nav a[data-view]").forEach(a => {
