@@ -677,7 +677,7 @@ const SUB_FEATS = {
     [7, "Know Your Enemy", "As a Bonus Action, choose a creature you can see within 30 feet. Learn which Immunities, Resistances, and Vulnerabilities it has, if any. Recover this use on a Long Rest, or restore it by expending one Superiority Die without using an action."],
     [10, "Improved Combat Superiority", "Your Superiority Dice become d10s."],
     [15, "Relentless", "Once per turn, you can roll a d8 for a maneuver in place of expending a Superiority Die."],
-    [18, "Improved Combat Superiority", "The Handbook calls this Ultimate Combat Superiority: your Superiority Dice become d12s. Relentless still uses its own d8."],
+    [18, "Ultimate Combat Superiority", "Your Superiority Dice become d12s. Relentless still uses its own d8."],
   ],
   "2024|Champion": [[3,"Improved Critical","Your weapon attack rolls and Unarmed Strike attack rolls score critical hits on a natural 19 or 20."],[3,"Remarkable Athlete","You have Advantage on Initiative rolls and Strength (Athletics) checks. Immediately after scoring a critical hit, you may move up to half your Speed without provoking Opportunity Attacks."],[7,"Additional Fighting Style","Choose an additional Fighting Style feat."],[10,"Heroic Warrior","During combat, at the start of any of your turns on which you do not have Heroic Inspiration, you may grant it to yourself."],[15,"Superior Critical","Your weapon attack rolls and Unarmed Strike attack rolls now score critical hits on a natural 18, 19 or 20."],[18,"Survivor","You have Advantage on Death Saving Throws; on those saves a natural 18 or 19 has the benefit of a natural 20. At the start of each of your turns, if you are Bloodied and have at least 1 hit point, regain 5 + your Constitution modifier hit points."]],
   "2024|Eldritch Knight": [
@@ -749,6 +749,8 @@ const subFeatsOf = (ed, name) => SUB_FEATS[`${ed}|${name}`] || [];
 // a built-in subclass's features up to this level, as feature-list entries
 const subFeatList = (ed, name, lv) => subFeatsOf(ed, name).filter(x => x[0] <= lv).map(x => ({ l: x[0], f: x[1], sub: true }));
 // A single owner-aware progression contract for creation, rebuilds and the reference view.
+/* QA C2 (2026-12-09): Open5e names kept from the source: "(table)" suffixes, "Mischeif", and the Demise Domain's "Death Domain Spells" */
+const tidyFeatureName=(n,sub)=>{n=String(n||"").replace(/\s*\(table\)\s*$/i,"").replace(/Mischeif/g,"Mischief");return sub==="Demise Domain"&&/^Death Domain Spells\b/.test(n)?n.replace(/^Death Domain/,"Demise Domain"):n};
 function subclassFeatureRows(ed,cls,name,includePending=false,printing){
   if(!name||name==="none")return [];
   const entry=subclassEntry(ed,cls,name,includePending,printing);
@@ -757,7 +759,7 @@ function subclassFeatureRows(ed,cls,name,includePending=false,printing){
   const minimum=subclassLevel(ed,cls);
   const rows=entry?(entry.features||[]).map(f=>({...f,originalLevel:+f.l})) : subFeatsOf(ed,name).map(([l,n,d])=>({l,n,d,originalLevel:l}));
   return rows.filter(f=>f.n&&Number.isInteger(+f.l)&&+f.l>=1&&+f.l<=20)
-    .map(f=>{const srd=ed==="2024"&&!entry&&SRD_REVISED_SUBCLASS_SOURCES[name];return {...f,l:Math.max(minimum,+f.l),book:!!entry?.book,source:entry?.src||(srd?"srd52":""),sourceEdition:entry?.sourceEdition||entry?.ed||ed,...(srd?{sourceId:"srd52:subclass:"+srd[0],page:srd[1],pageEnd:srd[2]}:{})};})
+    .map(f=>{const srd=ed==="2024"&&!entry&&SRD_REVISED_SUBCLASS_SOURCES[name];return {...f,n:tidyFeatureName(f.n,name),l:Math.max(minimum,+f.l),book:!!entry?.book,source:entry?.src||(srd?"srd52":""),sourceEdition:entry?.sourceEdition||entry?.ed||ed,...(srd?{sourceId:"srd52:subclass:"+srd[0],page:srd[1],pageEnd:srd[2]}:{})};})
     .sort((x,y)=>x.l-y.l);
 }
 function subclassCharacterFeatures(ed,cls,name,level,secondary=false,printing){
@@ -776,13 +778,32 @@ function subclassFeatureOwner(c,f){
   const cls=f.subOwner||f.mc||c.cls,name=f.subName||f.mcsub||c.subclass;
   return {cls,name,level:characterSubclassLevel(c,cls,name)};
 }
+/* QA C2 (2026-12-09): book subclass text carries markdown tables ("| 1st | *aid* |") and *emphasis*; the sheet shows plain text, so turn them into readable lines */
+function mdTablesToText(text){
+  const lines=String(text||"").split(/\r?\n/),out=[],D="\\-\\u2013\\u2014\\u2015\\u2212";
+  const sepRe=new RegExp("^\\s*\\|?[\\s:"+D+"]+(\\|[\\s:"+D+"]*)+\\|?\\s*$"),dashRe=new RegExp("["+D+"]");
+  const isSep=l=>sepRe.test(l)&&dashRe.test(l);
+  const cells=l=>l.trim().replace(/^\|/,"").replace(/\|$/,"").split("|").map(x=>x.trim());
+  for(let i=0;i<lines.length;i++){
+    if(lines[i].includes("|")&&i+1<lines.length&&isSep(lines[i+1])){
+      const head=cells(lines[i]);let j=i+2;
+      while(j<lines.length&&lines[j].includes("|")&&!isSep(lines[j])){
+        const row=cells(lines[j]);
+        out.push(head.length===2||row.length===2?row.filter(x=>x!=="").join(": "):row.map((x,k)=>x===""?"":(head[k]?head[k]+" "+x:x)).filter(Boolean).join(", "));j++;
+      }
+      i=j-1;continue;
+    }
+    out.push(lines[i]);
+  }
+  return out.join("\n").replace(/\*\*/g,"").replace(/\*([^*\n]+)\*/g,"$1").replace(/(^|[\s(])_([^_\n]+)_(?=[\s.,;:)]|$)/g,"$1$2");
+}
 function subFeatDesc(f,c,feature){
   if(!c)return "";
   const owners=feature?[subclassFeatureOwner(c,feature)]:[{cls:c.cls,name:c.subclass,level:c.level},...(c.multi||[]).map(x=>({cls:x.cls,name:x.subclass,level:x.lv}))];
   for(const o of owners){
     if(!o.name||o.level<subclassLevel(edOf(c),o.cls))continue;
     const x=subclassFeatureRows(edOf(c),o.cls,o.name,true,characterSubclassPrinting(c,o.cls)).find(y=>y.n===f&&y.l<=o.level&&(!feature||+feature.l===y.l));
-    if(x)return (x.d||"")+fxNote(x.fx);
+    if(x)return mdTablesToText(x.d||"")+fxNote(x.fx);
   }return "";
 }
 function pcSubSync(c) {

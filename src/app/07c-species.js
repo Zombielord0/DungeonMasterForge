@@ -845,7 +845,7 @@ function featDesc(f, c, feature) {
   const ed = edOf(c);
   const cls = feature?.mc || c?.cls;
   const row = chosenSubclassFeature(f, c, feature);
-  if (row) return (row.d || "") + fxNote(row.fx);
+  if (row) return mdTablesToText(row.d || "") + fxNote(row.fx);
   const classRow = classData(ed, cls)?.hbx?.features?.find(x => x.n === f);
   if (classRow?.d) return classRow.d;
   if (f === "Subclass: not chosen yet") return "Pick your subclass with the Choose subclass button on this sheet.";
