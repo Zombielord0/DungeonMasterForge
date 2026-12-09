@@ -9,8 +9,18 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
 
 async function walk(p, who, phone) {
   const links = await p.evaluate(() => [...document.querySelectorAll("#fside nav a[data-view]")].filter(a => !a.hidden).map(a => a.dataset.view));
+  /* Home stands alone (2026-12-09): a fresh sign-in lands there with no side menu, so step off it first, and check Home by its address */
+  const away = links.find(v => v !== "home");
+  await p.evaluate(a => { location.hash = a; }, away); await p.waitForTimeout(400);
   for (const v of links) {
     p.__errs.length = 0;
+    if (v === "home") {
+      await p.evaluate(() => { location.hash = "home"; }); await p.waitForTimeout(600);
+      const h = await p.evaluate(() => ({ id: document.querySelector("section.view.active")?.id, menu: getComputedStyle(document.querySelector("#fside")).display }));
+      check(`${who}: home opens, without the side menu`, h.id === "view-home" && h.menu === "none" && !p.__errs.length, JSON.stringify(h) + " " + p.__errs.join(" | "));
+      await p.evaluate(a => { location.hash = a; }, away); await p.waitForTimeout(400);
+      continue;
+    }
     if (phone) { await p.click("#mobileMore"); await p.waitForTimeout(250); }
     await p.click(`#fside nav a[data-view="${v}"]`); await p.waitForTimeout(600);
     const st = await p.evaluate(v => { const s = document.querySelector("section.view.active"); return { id: s && s.id, text: s ? s.innerText.trim().length : 0 }; }, v);

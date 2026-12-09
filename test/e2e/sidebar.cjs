@@ -33,6 +33,12 @@ async function walk(p, who, phone) {
     const st = await p.evaluate(v => { const s = document.querySelector("section.view.active"), want = v === "character" ? "view-roster" : "view-" + v; return { id: s && s.id, want, shown: !!(s && s.offsetParent !== null || s && getComputedStyle(s).display !== "none"), text: s ? s.innerText.trim().length : 0, open: document.documentElement.classList.contains("fside-open") }; }, v);
     check(`${who}: ${v} opens`, st.id === st.want && st.shown && st.text > 0 && !p.__errs.length, JSON.stringify(st) + " " + p.__errs.join(" | "));
     if (phone) check(`${who}: the panel closes after picking ${v}`, !st.open);
+    /* Home stands alone (2026-12-09): no side menu or phone bar there, so leave it before picking the next tab */
+    if (v === "home") {
+      check(`${who}: Home hides the side menu${phone ? " and the bottom bar" : ""}`, await p.evaluate(phone => getComputedStyle(document.querySelector("#fside")).display === "none" && (!phone || getComputedStyle(document.querySelector("#mobileNav")).display === "none"), !!phone));
+      await p.evaluate(() => { location.hash = "generate"; }); await p.waitForTimeout(300);
+      continue;
+    }
     const secs = await p.evaluate(v => [...document.querySelectorAll(`#fside [data-subs-of="${v}"] [data-side-sec]`)].map(b => b.dataset.sideSec), v);
     for (const s of secs) {
       p.__errs.length = 0;
