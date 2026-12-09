@@ -8,7 +8,7 @@ const SIDE_GROUPS = [
   ["Prep", ["generate", "npc", "world", "monsters", "map", "tracker", "dm-settings"]],
   ["Characters", ["roster"]],
   ["Rules", ["compendium", "spells", "feats", "items", "homebrew"]],
-  ["Players", ["party", "journal", "whispers"]],
+  ["Players", ["party", "journal", "whispers", "live"]],
   ["Forge", ["requests"]]
 ];
 const SIDE_SECTIONS = {

@@ -19,8 +19,8 @@ const PRIVATE_KEY = "dmforge.privateCharacters.";
 const PRIVATE_DOC = "pc-private.";
 const LAST_KEY = "dmforge.lastCampaign."; // + user id: the campaign and role from last visit
 const OFFERED_KEY = "dmforge.uploadOffered.";
-const ALL_VIEWS = ["generate", "npc", "world", "monsters", "character", "roster", "compendium", "spells", "feats", "items", "map", "tracker", "homebrew", "journal", "requests"];
-const PLAYER_VIEWS = ["character", "roster", "compendium", "spells", "feats", "items", "homebrew", "journal", "whispers", "requests"];
+const ALL_VIEWS = ["generate", "npc", "world", "monsters", "character", "roster", "compendium", "spells", "feats", "items", "map", "tracker", "homebrew", "journal", "live", "requests"];
+const PLAYER_VIEWS = ["character", "roster", "compendium", "spells", "feats", "items", "homebrew", "journal", "whispers", "live", "requests"];
 
 const S = {
   user: null, campaigns: [], camp: null,
@@ -357,7 +357,7 @@ function applyMode(camp) {
   document.body.classList.toggle("portal-dm", !!camp && !player);
   $$("nav a[data-view]").forEach(a => {
     const v = a.dataset.view;
-    a.hidden = Portal.views ? !Portal.views.includes(v) : (v === "party" || v === "whispers" || v === "journal" || (v === "dm-settings" && S.privateMode));
+    a.hidden = Portal.views ? !Portal.views.includes(v) || (v === "live" && !player) : (v === "party" || v === "whispers" || v === "journal" || v === "live" || (v === "dm-settings" && S.privateMode));
   });
   route();
 }
@@ -560,6 +560,7 @@ async function startCloud() {
   S.synced.clear(); S.owners.clear(); S.party.clear(); S.withdrawn.clear(); S.since = null;
   setBadgeText("Loading characters…");
   applyMode(S.camp);
+  if (S.camp.role === "player" && typeof liveOnPulse === "function") liveOnPulse(); /* a DM who went live before this page opened */
   hbSet([]); // this browser's own homebrew stays out of the campaign
   S.hbReqs = []; hbReqAlert();
   const baseline = await pulseRead(); /* before the first loads, so a change made meanwhile is fetched on the first check */

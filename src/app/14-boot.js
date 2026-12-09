@@ -145,6 +145,7 @@ function route() {
   if (v === "whispers" && window.Portal) Portal.renderWhispers();
   if (v === "journal" && window.Portal) Portal.renderJournal();
   if (v === "requests") renderRequests();
+  liveViewRoute(v); /* the players' table, full screen (03h-live-player.js) */
   hdrSync();
   mobileNavSync(v);
   if (window.sideReady) sideSync(v); /* the side menu (21-sidebar.js) starts after the first route() */

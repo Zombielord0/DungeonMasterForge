@@ -138,7 +138,7 @@ function liveBanner(on) {
   b.style.cssText = "position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#2a2118;color:#f3e3b8;border:1px solid #c9a24b;border-radius:8px;padding:8px 14px;display:flex;gap:10px;align-items:center";
   const s = document.createElement("span"); s.textContent = "The DM is live";
   const j = document.createElement("button"); j.type = "button"; j.textContent = "Join the table";
-  j.addEventListener("click", async () => { j.disabled = true; const ok = await liveJoin(); if (!ok) { j.disabled = false; if (typeof toast === "function") toast("Couldn't join the table. Try again."); } });
+  j.addEventListener("click", () => { if (location.hash === "#live") route(); else location.hash = "live"; }); /* the table view joins */
   b.append(s, j); document.body.appendChild(b);
 }
 async function liveOnPulse() {

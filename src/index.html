@@ -117,6 +117,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
     <a href="#party" data-view="party" hidden>Party<span id="partyN" hidden></span></a>
     <a href="#journal" data-view="journal" hidden>Journal</a>
     <a href="#whispers" data-view="whispers" hidden>Chat<span id="whisperN" hidden></span></a>
+    <a href="#live" data-view="live" hidden>Live table</a>
   </nav>
 </aside>
 <div id="fsideShade" class="fside-shade" hidden></div>
@@ -766,6 +767,13 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
     <div class="sec-h"><h3>Chat</h3></div>
     <div id="whispersMain"></div>
   </div>
+</section>
+<!-- ================= LIVE TABLE (signed-in players: the DM's map, full screen; 03h-live-player.js) ================= -->
+<section class="view" id="view-live">
+  <div class="live-top" id="liveTop"><button class="btn sm" type="button" id="liveLeave">← Back</button><b id="liveName" class="live-name"></b><span class="sp"></span><button class="btn sm" type="button" id="liveNames" aria-pressed="false">Names</button></div>
+  <div class="live-stage" id="liveStage"><canvas id="liveCanvas" aria-label="The table's map"></canvas><div class="live-dist" id="liveDist" aria-live="polite" hidden></div>
+    <div class="live-paused" id="livePaused"><p id="livePausedText">The DM isn't live yet.</p><button class="btn sm" type="button" id="liveRetry">Try again</button></div></div>
+  <div class="live-bar" id="liveBar" role="group" aria-label="Table tools"><button class="btn" type="button" id="liveMove" aria-pressed="true">Move</button><button class="btn" type="button" id="livePing" aria-pressed="false">Ping</button><span class="live-hint muted" id="liveHint">Drag your hero to move. Drag the map to look around.</span></div>
 </section>
 </main>
 

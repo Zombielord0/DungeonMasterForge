@@ -246,6 +246,126 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
       await rexCtx.close();
     }
 
+    // ---- the players' table view (Task 6)
+    {
+      const { devices } = require("playwright");
+      const phoneCtx = await browser.newContext({ ...devices["iPhone 13"], serviceWorkers: "block" });
+      await phoneCtx.addInitScript(() => { window.__liveLog = []; const o = RTCPeerConnection.prototype.createDataChannel; RTCPeerConnection.prototype.createDataChannel = function (...a) { const dc = o.apply(this, a); dc.addEventListener("message", e => { if (typeof e.data === "string") window.__liveLog.push(e.data); }); return dc; }; });
+      const pip = await phoneCtx.newPage(); watch(pip, "pip");
+      await signUp(pip, "Pip", "pip@example.com"); await pip.waitForSelector("#jCode");
+      await pip.fill("#jCode", code); await pip.fill("#jName", "Pip"); await pip.click("#joinForm button[type=submit]");
+      await pip.waitForFunction(() => Portal.cloud && !Portal.isDM(), null, { timeout: 15000 });
+      const pipId = await pip.evaluate(async () => (await (await fetch("/api/me")).json()).user.id);
+      // the DM is still live on the second map: add Pip's token with a portrait, a hidden foe and a foe with a nasty name
+      const dmSet = await dm.evaluate(async pipId => {
+        const prev = Portal.ownerOf; Portal.ownerOf = id => id === "pcPip" ? pipId : prev(id);
+        const c = curCampForMap();
+        if (!c.party.some(p => p.id === "pp")) { c.party.push({ id: "pp", name: "Pip", pcId: "pcPip" }); Store.save(c); }
+        const cv = document.createElement("canvas"); cv.width = cv.height = 64; const g = cv.getContext("2d"); g.fillStyle = "#e0a020"; g.fillRect(0, 0, 64, 64);
+        PCS.roster.push({ id: "pcPip", name: "Pip", portrait: cv.toDataURL("image/png") });
+        const d = currentMap, W = d.W, occ = (x, y) => HOST.tokens.some(t => t.x === x && t.y === y), fl = (x, y) => x >= 0 && y >= 0 && x < W && y < d.H && d.grid[y * W + x] > 0;
+        HOST.tokens = HOST.tokens.filter(t => t.name === "Pia" || t.name === "Rex");
+        tokAdd("Pip", "pc", null, { partyId: "pp" });
+        const t = HOST.tokens.find(t => t.name === "Pip");
+        /* a spot with free floor two squares away in a straight line (and the square between) */
+        let spot = null;
+        for (const r of d.rooms) { for (let y = r.cy - 2; y <= r.cy + 2 && !spot; y++) for (let x = r.cx - 2; x <= r.cx + 2 && !spot; x++) { if (!fl(x, y) || occ(x, y)) continue; for (const [dx, dy] of [[2, 0], [-2, 0], [0, 2], [0, -2]]) if (fl(x + dx, y + dy) && fl(x + dx / 2, y + dy / 2) && !occ(x + dx, y + dy) && !occ(x + dx / 2, y + dy / 2)) { spot = { x, y, dx, dy }; break; } } if (spot) break; }
+        t.x = spot.x; t.y = spot.y;
+        const free = []; for (let y = 0; y < d.H && free.length < 40; y++) for (let x = 0; x < W; x++) if (fl(x, y) && !occ(x, y) && !(Math.abs(x - spot.x) < 3 && Math.abs(y - spot.y) < 3)) free.push([x, y]);
+        const far = free[free.length - 1], near = free[0];
+        HOST.fog.fill(1); HOST.fog[far[1] * W + far[0]] = 0;
+        HOST.tokens.push({ id: "secretogre", name: "Secret Ogre", kind: "foe", x: far[0], y: far[1], campaignId: c.id });
+        HOST.tokens.push({ id: "xssfoe", name: '<img src=x onerror="window.__x=1">', kind: "foe", x: near[0], y: near[1], campaignId: c.id });
+        tokChanged();
+        return { spot, pipTok: t.id, near };
+      }, pipId);
+      check("the table view's test setup found room to move", !!dmSet.spot, JSON.stringify(dmSet));
+
+      // the banner shows although the page opened after the DM went live, and opens the table
+      const banner = await pip.waitForSelector("#liveBanner", { timeout: 12000 }).then(() => true).catch(() => false);
+      check("the banner appears when the DM goes live and opens the table", banner && /The DM is live/.test(await pip.locator("#liveBanner").innerText()));
+      await pip.locator("#liveBanner button").click();
+      await pip.waitForFunction(() => location.hash === "#live" && document.querySelector("#view-live.active") && typeof LIVEV !== "undefined" && LIVEV.scene && LIVEV.mapImg && LIVEV.scene.tokens.some(t => t.name === "Pip" && t.pic && LIVEV.pics.has(t.pic)), null, { timeout: 40000 }).catch(() => { });
+      await pip.waitForTimeout(400);
+      const view = await pip.evaluate(() => ({ hash: location.hash, active: !!document.querySelector("#view-live.active"), banner: !!document.getElementById("liveBanner"), scene: !!(typeof LIVEV !== "undefined" && LIVEV.scene), img: !!(typeof LIVEV !== "undefined" && LIVEV.mapImg) }));
+      check("joining from the banner shows the table view", view.hash === "#live" && view.active && !view.banner && view.scene && view.img, JSON.stringify(view));
+      const px = await pip.evaluate(() => {
+        const t = LIVEV.scene.tokens.find(t => t.name === "Pip"), p = liveTokenPx(t.id), cv = document.querySelector("#liveCanvas"), r = cv.getBoundingClientRect(), k = cv.width / r.width;
+        const d = cv.getContext("2d").getImageData(Math.round((p.x - r.left) * k), Math.round((p.y - r.top) * k), 1, 1).data; return { rgb: [d[0], d[1], d[2]], r: p.r, hasBar: !!document.querySelector("#liveBar #liveMove") };
+      });
+      check("the player sees the map and their token picture", Math.abs(px.rgb[0] - 0xe0) < 24 && Math.abs(px.rgb[1] - 0xa0) < 24 && Math.abs(px.rgb[2] - 0x20) < 24 && px.r >= 22 && px.hasBar, JSON.stringify(px));
+      const lg = await pip.evaluate(() => window.__liveLog.join("\n"));
+      check("a hidden foe is never received", lg.length > 200 && !lg.includes("Secret Ogre") && !lg.includes("secretogre"), String(lg.length));
+
+      // a touch drag of two squares: the distance reads 10 ft, and the DM's token moves
+      const cdp = await phoneCtx.newCDPSession(pip);
+      const sp = dmSet.spot, tgt = [sp.x + sp.dx, sp.y + sp.dy];
+      const from = await pip.evaluate(([x, y]) => liveCellPx(x, y), [sp.x, sp.y]), to = await pip.evaluate(([x, y]) => liveCellPx(x, y), tgt);
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: from.x, y: from.y, id: 1 }] });
+      for (let i = 1; i <= 6; i++) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: from.x + (to.x - from.x) * i / 6, y: from.y + (to.y - from.y) * i / 6, id: 1 }] });
+      await pip.waitForTimeout(150);
+      const dist = await pip.evaluate(() => document.querySelector("#liveDist").textContent);
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await dm.waitForFunction(([id, x, y]) => { const t = HOST.tokens.find(t => t.id === id); return t.x === x && t.y === y; }, [dmSet.pipTok, ...tgt], { timeout: 6000 }).catch(() => { });
+      const moved = await dm.evaluate(id => { const t = HOST.tokens.find(t => t.id === id); return [t.x, t.y]; }, dmSet.pipTok);
+      check("dragging your token moves it, and the distance reads 10 ft for two squares", dist === "10 ft" && moved[0] === tgt[0] && moved[1] === tgt[1], JSON.stringify([dist, moved, tgt]));
+      await pip.waitForFunction(([id, x, y]) => { const t = LIVEV.scene.tokens.find(t => t.id === id); return t.x === x && t.y === y; }, [dmSet.pipTok, ...tgt], { timeout: 5000 }).catch(() => { });
+      const after = await pip.evaluate(id => { const t = LIVEV.scene.tokens.find(t => t.id === id); return [t.x, t.y]; }, dmSet.pipTok);
+      check("the player's own view follows the DM's answer", after[0] === tgt[0] && after[1] === tgt[1], JSON.stringify(after));
+
+      // names are text: hover a token whose name is HTML on the laptop page
+      await pl2.evaluate(() => { location.hash = "live"; });
+      await pl2.waitForFunction(() => document.querySelector("#view-live.active") && typeof LIVEV !== "undefined" && LIVEV.scene && LIVEV.mapImg && LIVEV.scene.tokens.some(t => t.id === "xssfoe"), null, { timeout: 20000 }).catch(() => { });
+      await pl2.waitForTimeout(300);
+      const xp = await pl2.evaluate(() => liveTokenPx("xssfoe"));
+      await pl2.mouse.move(xp.x, xp.y);
+      await pl2.waitForTimeout(300);
+      const xs = await pl2.evaluate(() => ({ x: window.__x, imgs: document.querySelectorAll("#view-live img").length, hover: LIVEV.hover, names: [...document.querySelectorAll("#view-live *")].some(e => e.textContent.includes("onerror")) }));
+      check("names stay text", xs.x === undefined && xs.imgs === 0 && xs.hover === "xssfoe" && !xs.names, JSON.stringify(xs));
+      await pl2.mouse.move(5, 5);
+
+      // the Names switch and the ping
+      await pl2.evaluate(() => document.querySelector("#liveNames").click());
+      check("the Names switch shows every name", await pl2.evaluate(() => LIVEV.showNames === true));
+      await pl2.evaluate(() => document.querySelector("#livePing").click());
+      const pg = await pl2.evaluate(() => { const cv = document.querySelector("#liveCanvas"), r = cv.getBoundingClientRect(), p = liveTokenPx(LIVEV.scene.tokens.find(t => t.name === "Pia").id); return { x: p.x, y: p.y }; });
+      await dm.evaluate(() => { window.pg = []; liveOn("ping", m => pg.push(m)); });
+      await pl2.mouse.click(pg.x, pg.y);
+      await dm.waitForFunction(() => pg.length > 0, null, { timeout: 4000 }).catch(() => { });
+      const pm = await dm.evaluate(() => pg[0]);
+      check("tapping in Ping mode sends a ping as fractions of the map", pm && pm.x > 0 && pm.x < 1 && pm.y > 0 && pm.y < 1, JSON.stringify(pm));
+
+      // screenshots
+      const outDir = path.join(ROOT, ".superpowers", "sdd", "2026-12-08-live-table-stage1");
+      await pip.screenshot({ path: path.join(outDir, "live-phone.png") });
+      await pl2.screenshot({ path: path.join(outDir, "live-laptop.png") });
+
+      // the side menu
+      const menu = await pip.evaluate(() => { const a = document.querySelector('#fside a[data-view="live"]'); return a ? { hidden: a.hidden, text: a.textContent.trim() } : null; });
+      const dmMenu = await dm.evaluate(() => { const a = document.querySelector('#fside a[data-view="live"]'); return a ? a.hidden : "none"; });
+      const offCtx2 = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
+      await offCtx2.addInitScript(() => localStorage.setItem("dmforge.offline", "1"));
+      const op2 = await offCtx2.newPage(); watch(op2, "offline2");
+      await op2.goto(URL + "#tracker"); await op2.waitForFunction(() => typeof renderMap === "function");
+      const offMenu = await op2.evaluate(() => { const a = document.querySelector('#fside a[data-view="live"]'); return a ? a.hidden : "none"; });
+      await offCtx2.close();
+      check("the side menu shows Live table to players only when signed in", menu && menu.hidden === false && menu.text === "Live table" && dmMenu === true && offMenu === true, JSON.stringify([menu, dmMenu, offMenu]));
+
+      // the table pauses and recovers
+      await dm.close();
+      const paused = await pip.waitForFunction(() => { const o = document.querySelector("#livePaused"); return o && !o.hidden && /paused/i.test(o.textContent); }, null, { timeout: 45000 }).then(() => true).catch(() => false);
+      check("the table pauses when the DM goes away", paused);
+      const dm2 = await dmCtx.newPage(); watch(dm2, "dm2");
+      await dm2.goto(URL); await ready(dm2); await dm2.waitForFunction(() => Portal.cloud && Portal.isDM(), null, { timeout: 15000 });
+      await dm2.waitForTimeout(1500);
+      await dm2.evaluate(() => { const c = Store.list().find(x => x.name === "LiveCamp"); location.hash = "map"; $("#mapSeed").value = "LIV2"; renderMap(); selectMapCampaign(c.id); mapMode("run"); });
+      await dm2.click("#liveGo");
+      const back = await pip.waitForFunction(() => { const o = document.querySelector("#livePaused"); return o && o.hidden && LIVE.peers.get("dm") && LIVE.peers.get("dm").state === "open"; }, null, { timeout: 45000 }).then(() => true).catch(() => false);
+      check("the table recovers when the DM goes live again", back);
+      await dm2.evaluate(() => liveHostStop()).catch(() => { });
+      await phoneCtx.close();
+    }
+
     // ---- pictures (offline page, its own context so it doesn't disturb the signed-in part)
     {
       const offCtx = await browser.newContext({ viewport: { width: 1400, height: 1000 }, serviceWorkers: "block" });
