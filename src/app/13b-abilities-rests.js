@@ -1250,7 +1250,7 @@ function pcResources(c) {
   if(isTomeElf(c,"Eladrin"))add("eladrinFeyStep","Fey Step",1,"short");
   if(isTomeElf(c,"Shadar-kai"))add("ravenQueenBlessing",RAVEN_QUEEN_BLESSING,1,"long");
   for(const [name,spec] of Object.entries(SPECIES_FORMS))if(speciesFormAvailable(c,name))add(spec.resource,name,spec.uses?.(c)??1,spec.recharge||"long");
-  if (tr("Adrenaline Rush")) add("adren", "Adrenaline Rush", prof, ed==="2024"&&c.race==="Orc"?"short":"long");
+  if (tr("Adrenaline Rush")) add("adren", "Adrenaline Rush", prof, ed==="2024"&&(c.race==="Orc"||azerothSpecies(c,"orc"))?"short":"long");
   if (giantBoon(c)) add("giant", "Giant Ancestry", prof, "long");
   if(ed==="2024"&&characterSubclassLevel(c,"Barbarian","Path of the Berserker")>=14)add("berserkerPresence","Intimidating Presence",1,"long");
   if((draconicSorceryOwner(c)?.level||0)>=14)add("draconicWings","Dragon Wings",1,"long");

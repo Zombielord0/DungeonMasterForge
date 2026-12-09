@@ -34,7 +34,7 @@ const { chromium } = require("playwright");
         pcEnsure(c); c.inv = []; pcRecompute(c);
         return { traits: raceInfo("2024", race, null).traits, senses: speciesSenses(c), sadv: c.sadv, res: c.res, spells: (c.prepared || []).map(x => x.n || x.name || x) };
       };
-      return { boggart: make("Boggart", 1), flamekin: make("Flamekin", 5), faerie: make("Faerie", 5), kithkin: make("Kithkin", 1) };
+      return { azDwarf: make("Dwarf (Azeroth)", 1), azOrc: make("Orc (Azeroth)", 1), azElf: make("Elf (Azeroth)", 1), azGnome: make("Gnome (Azeroth)", 1), boggart: make("Boggart", 1), flamekin: make("Flamekin", 5), faerie: make("Faerie", 5), kithkin: make("Kithkin", 1) };
     });
     assert.ok(r.boggart.senses.includes("Darkvision 60 ft"), "Boggart darkvision");
     assert.ok(r.boggart.sadv.includes("charmed"), "Boggart Fey Ancestry");
@@ -45,6 +45,11 @@ const { chromium } = require("playwright");
     assert.deepEqual(r.faerie.spells, ["Druidcraft", "Faerie Fire", "Enlarge/Reduce"]);
     assert.ok(r.kithkin.sadv.includes("frightened"), "Kithkin Brave");
     assert.ok(r.kithkin.traits.includes("Naturally Stealthy"));
+    // Azeroth core-species reprints (World of Warcraft) get their book traits too
+    assert.ok(r.azDwarf.senses.includes("Darkvision 120 ft") && r.azDwarf.res.includes("poison") && r.azDwarf.sadv.includes("poisoned"), "Azeroth Dwarf");
+    assert.ok(r.azOrc.senses.includes("Darkvision 120 ft") && r.azOrc.traits.includes("Relentless Endurance"), "Azeroth Orc");
+    assert.ok(r.azElf.sadv.includes("charmed") && r.azElf.senses.includes("Darkvision 60 ft"), "Azeroth Elf");
+    assert.ok(r.azGnome.sadv.length === 1 && r.azGnome.senses.includes("Darkvision 60 ft"), "Azeroth Gnome");
     assert.deepEqual(errors, []);
     console.log("PASS lorwyn species traits");
   } finally {

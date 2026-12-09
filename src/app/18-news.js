@@ -12,7 +12,7 @@ const NEWS = [
     "Fixed feature names: Mischief Domain and Demise Domain spells no longer carry a typo or the wrong domain name, and the 2024 Battle Master's level 18 feature is Ultimate Combat Superiority."
   ]},
   { id:"2026-12-09-lorwyn-species-traits", date:"2026-12-09", title:"Boggart, Faerie, Flamekin and Kithkin now work on the sheet", go:"roster", items:[
-    "These four Lorwyn species used to add nothing to a character. Now the sheet shows their traits: Boggart (darkvision, Fey Ancestry, Fury of the Small, Nimble Escape), Faerie and Flamekin (their spells, Flamekin darkvision and fire resistance), and Kithkin (Brave, Halfling Nimbleness, Luck, Naturally Stealthy). Shadowmoor darkvision, Faerie flight and Luck rerolls stay manual."
+    "These four Lorwyn species used to add nothing to a character. Now the sheet shows their traits: Boggart (darkvision, Fey Ancestry, Fury of the Small, Nimble Escape), Faerie and Flamekin (their spells, Flamekin darkvision and fire resistance), and Kithkin (Brave, Halfling Nimbleness, Luck, Naturally Stealthy). Shadowmoor darkvision, Faerie flight and Luck rerolls stay manual. Azeroth Dwarf, Elf, Gnome, Human and Orc also show their World of Warcraft traits now (Dwarven Toughness hit points and the Elf lineage choice stay manual)."
   ] },
   { id:"2026-12-09-monster-qa", date:"2026-12-09", title:"Monsters: Legendary Resistance, top-level XP and defenses", go:"tracker", items:[
     "Strahd, Lord Soth, Cthulhu and 16 other monsters whose Legendary Resistance mentions their Domain now get the Legendary Resistance button in the fight window.",

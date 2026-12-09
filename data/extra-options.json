@@ -15757,7 +15757,39 @@
     "speed": 30,
     "skills": [],
     "asi": {},
-    "traits": [],
+    "traits": [
+      {
+        "l": 1,
+        "n": "Darkvision",
+        "d": "In dim light within 120 feet, you see as though it were bright. In darkness within that range, you see as though it were dim, without color."
+      },
+      {
+        "l": 1,
+        "n": "Dwarven Resilience",
+        "d": "You have Resistance to Poison damage. You also have Advantage on saving throws you make to avoid or end the Poisoned condition."
+      },
+      {
+        "l": 1,
+        "n": "Dwarven Toughness",
+        "d": "Your Hit Point maximum increases by 1, and it increases by 1 again whenever you gain a level."
+      },
+      {
+        "l": 1,
+        "n": "Stonecunning",
+        "d": "As a Bonus Action, you gain Tremorsense with a range of 60 feet for 10 minutes. You must be on a stone surface or touching a stone surface to use this Tremorsense. The stone can be natural or worked. You can use this Bonus Action a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest."
+      },
+      {
+        "l": 1,
+        "n": "Damage resistances",
+        "d": "poison",
+        "fx": [
+          {
+            "t": "res",
+            "a": "poison"
+          }
+        ]
+      }
+    ],
     "desc": "Creature type: humanoid. See the sourcebook for complete rules."
   },
   {
@@ -15835,7 +15867,33 @@
     "speed": 30,
     "skills": [],
     "asi": {},
-    "traits": [],
+    "traits": [
+      {
+        "l": 1,
+        "n": "Darkvision",
+        "d": "In dim light within 60 feet, you see as though it were bright. In darkness within that range, you see as though it were dim, without color."
+      },
+      {
+        "l": 1,
+        "n": "Azeroth Elven Lineage",
+        "d": "Choose a lineage from the Azeroth Elven Lineages table and gain its level 1 benefit; at levels 3 and 5 you learn the listed spell, always have it prepared, and can cast it once per Long Rest without a slot. Blood Elf: Prestidigitation (swappable for a Wizard cantrip after a Long Rest), Detect Magic, Arcane Vigor. Night Elf: Stealth proficiency and Hide as a Bonus Action in Dim Light or Darkness, Longstrider, Pass without Trace. Nightborne: Darkvision 120 feet and Arcane Pulse, Faerie Fire, Darkness. Void Elf: Darkvision 120 feet and Mind Sliver, Entropic Embrace, Misty Step. High Elf: Prestidigitation (swappable), Detect Magic, Misty Step. Intelligence, Wisdom, or Charisma is your spellcasting ability for these spells."
+      },
+      {
+        "l": 1,
+        "n": "Fey Ancestry",
+        "d": "You have Advantage on saving throws you make to avoid or end the Charmed condition."
+      },
+      {
+        "l": 1,
+        "n": "Keen Senses",
+        "d": "You have proficiency in the Insight, Perception, or Survival skill."
+      },
+      {
+        "l": 1,
+        "n": "Trance",
+        "d": "You don't need to sleep, and magic can't put you to sleep. You can finish a Long Rest in 4 hours if you spend those hours in a trancelike meditation, during which you retain consciousness."
+      }
+    ],
     "desc": "Creature type: humanoid. See the sourcebook for complete rules."
   },
   {
@@ -15969,7 +16027,23 @@
     "speed": 30,
     "skills": [],
     "asi": {},
-    "traits": [],
+    "traits": [
+      {
+        "l": 1,
+        "n": "Darkvision",
+        "d": "In dim light within 60 feet, you see as though it were bright. In darkness within that range, you see as though it were dim, without color."
+      },
+      {
+        "l": 1,
+        "n": "Gnomish Cunning",
+        "d": "You have Advantage on Intelligence, Wisdom, and Charisma saving throws."
+      },
+      {
+        "l": 1,
+        "n": "Gnomish Lineage",
+        "d": "Intelligence, Wisdom, or Charisma is your spellcasting ability for the spells you cast with this trait. You know the Mending and Prestidigitation cantrips. In addition, you can spend 10 minutes casting Prestidigitation to create a Tiny clockwork device (AC 5, 1 HP), such as a toy, fire starter, or music box, that produces the chosen Prestidigitation effect whenever you or another creature takes a Bonus Action to activate it with a touch."
+      }
+    ],
     "desc": "Creature type: humanoid. See the sourcebook for complete rules."
   },
   {
@@ -16076,7 +16150,23 @@
     "speed": 30,
     "skills": [],
     "asi": {},
-    "traits": [],
+    "traits": [
+      {
+        "l": 1,
+        "n": "Resourceful",
+        "d": "You gain Heroic Inspiration whenever you finish a Long Rest."
+      },
+      {
+        "l": 1,
+        "n": "Skillful",
+        "d": "You gain proficiency in one skill of your choice."
+      },
+      {
+        "l": 1,
+        "n": "Versatile",
+        "d": "You gain an Origin feat of your choice."
+      }
+    ],
     "desc": "Creature type: humanoid. See the sourcebook for complete rules."
   },
   {
@@ -16249,7 +16339,23 @@
     "speed": 30,
     "skills": [],
     "asi": {},
-    "traits": [],
+    "traits": [
+      {
+        "l": 1,
+        "n": "Adrenaline Rush",
+        "d": "You can take the Dash action as a Bonus Action. When you do so, you gain a number of Temporary Hit Points equal to your Proficiency Bonus. You can use this trait a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Short or Long Rest."
+      },
+      {
+        "l": 1,
+        "n": "Darkvision",
+        "d": "In dim light within 120 feet, you see as though it were bright. In darkness within that range, you see as though it were dim, without color."
+      },
+      {
+        "l": 1,
+        "n": "Relentless Endurance",
+        "d": "When you are reduced to 0 Hit Points but not killed outright, you can drop to 1 Hit Point instead. Once you use this trait, you can't do so again until you finish a Long Rest."
+      }
+    ],
     "desc": "Creature type: humanoid. See the sourcebook for complete rules."
   },
   {
