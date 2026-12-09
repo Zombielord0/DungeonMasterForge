@@ -351,6 +351,7 @@ function openAccount() {
 function applyMode(camp) {
   if (FIGHT.sheet) fightClose();
   const player = camp && camp.role === "player";
+  if (typeof liveBanner === "function") liveBanner(false); /* the entry check shows it again for the campaign now open */
   Portal.views = !camp ? null : player ? PLAYER_VIEWS : [...ALL_VIEWS, "party", "dm-settings"];
   Portal.home = player ? "character" : "generate";
   document.body.classList.toggle("portal-player", !!player);

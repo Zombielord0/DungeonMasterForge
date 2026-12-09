@@ -135,7 +135,7 @@ function liveHud() {
 function liveViewRoute(v) {
   document.documentElement.classList.toggle("live-open", v === "live");
   if (v !== "live") return;
-  liveHud(); liveOverlay();
+  liveBanner(false); liveHud(); liveOverlay();
   requestAnimationFrame(() => { LIVEV.fitted = ""; liveDraw(); });
   if (Portal.isDM && Portal.isDM()) return;
   const p = LIVE.peers.get("dm");

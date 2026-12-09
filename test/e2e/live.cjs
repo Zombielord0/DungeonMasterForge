@@ -362,8 +362,21 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
       await dm2.click("#liveGo");
       const back = await pip.waitForFunction(() => { const o = document.querySelector("#livePaused"); return o && o.hidden && LIVE.peers.get("dm") && LIVE.peers.get("dm").state === "open"; }, null, { timeout: 45000 }).then(() => true).catch(() => false);
       check("the table recovers when the DM goes live again", back);
-      await dm2.evaluate(() => liveHostStop()).catch(() => { });
       await phoneCtx.close();
+      // fix round 1: a player already on #live joins by itself when the DM goes live, and no banner covers the bar
+      await dm2.evaluate(() => liveHostStop()).catch(() => { });
+      await pl2.close();
+      const pl3 = await plCtx.newPage(); watch(pl3, "pia3");
+      await pl3.goto(URL + "#live"); await pl3.waitForFunction(() => window.Portal && Portal.cloud && !Portal.isDM() && typeof LIVEV !== "undefined", null, { timeout: 20000 });
+      await pl3.waitForFunction(() => /isn't live/.test(document.querySelector("#livePausedText").textContent), null, { timeout: 15000 }).catch(() => { });
+      await dm2.evaluate(() => liveHostStart());
+      const auto = await pl3.waitForFunction(() => LIVE.peers.get("dm") && LIVE.peers.get("dm").state === "open" && document.querySelector("#livePaused").hidden, null, { timeout: 45000 }).then(() => true).catch(() => false);
+      const cover = await pl3.evaluate(() => { const b = document.querySelector("#liveBar").getBoundingClientRect(), e = document.elementFromPoint(b.left + 20, b.top + b.height / 2); return { banner: !!document.getElementById("liveBanner"), onBar: !!(e && e.closest("#liveBar")) }; });
+      check("a player already on the table joins by itself when the DM goes live, and no banner covers the bar", auto && !cover.banner && cover.onBar, JSON.stringify([auto, cover]));
+      // fix round 1: a lingering banner is cleared for a DM (campaign switch)
+      const gone = await dm2.evaluate(async () => { liveBanner(true); const had = !!document.getElementById("liveBanner"); await liveOnPulse(); return [had, !document.getElementById("liveBanner")]; });
+      check("the banner doesn't linger for a DM", gone[0] && gone[1], JSON.stringify(gone));
+      await dm2.evaluate(() => liveHostStop()).catch(() => { });
     }
 
     // ---- pictures (offline page, its own context so it doesn't disturb the signed-in part)

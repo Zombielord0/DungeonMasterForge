@@ -143,17 +143,20 @@ function liveBanner(on) {
 }
 async function liveOnPulse() {
   if (!Portal.campId()) return;
+  if (Portal.isDM()) liveBanner(false); /* a banner left from another campaign */
   if (LIVE.role === "dm") {
     const g = await Portal.api(livePath());
     if (g.ok && g.data && g.data.on && g.data.sid !== LIVE.sid) { liveTakenOver(); return; } /* another tab started hosting */
     await liveFetchOffers(); return;
   }
-  if (Portal.isDM()) return;
+  if (Portal.isDM()) { liveBanner(false); return; } /* a banner left from another campaign */
   const r = await Portal.api(livePath());
   if (!r.ok) return;
   const mine = LIVE.peers.get("dm"), connected = mine && mine.state === "open";
   if (r.data.on && LIVE.auto && !LIVE.joining && (!connected || (LIVE.sid && r.data.sid !== LIVE.sid))) { liveJoin(); return; } /* the DM came back (or started again): rejoin without a click */
-  if (r.data.on && !connected) liveBanner(true);
+  const onTable = !!document.querySelector("#view-live.active"); /* sitting on the table: join without a click, no banner over its bar */
+  if (r.data.on && !connected && onTable && !LIVE.joining) { liveBanner(false); const j = liveJoin(); if (typeof liveOverlay === "function") { liveOverlay(); j.then(liveOverlay); } return; }
+  if (r.data.on && !connected && !onTable) liveBanner(true);
   else liveBanner(false);
   if (!r.data.on && LIVE.role === "player") liveLeave();
 }
