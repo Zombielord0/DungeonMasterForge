@@ -90,6 +90,7 @@
     "test:third": "node tools/build.mjs --quiet && node test/e2e/third-casters.cjs",
     "test:requests": "node tools/build.mjs --quiet && node test/e2e/requests.cjs",
     "test:home": "node tools/build.mjs --quiet && node test/e2e/home.cjs",
+    "test:spells": "node tools/build.mjs --quiet && node test/e2e/spells-compact.cjs",
     "test:extras": "node tools/build.mjs --quiet && node test/e2e/extras.cjs",
     "test:lorwyn-species": "node tools/build.mjs --quiet && node test/e2e/lorwyn-species.cjs",
     "test:species-overviews": "node tools/build.mjs --quiet && node test/e2e/species-overviews.cjs",

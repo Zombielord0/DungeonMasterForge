@@ -257,7 +257,7 @@ const ZOOK = fs.readFileSync(path.join(FIX, "companion-zook.json"), "utf8");
     !sb.prep.includes("Forge Test Breeze") && !sb.hb.includes("Forge Test Breeze") &&
     sb.dropped.some(line => /Forge Test Breeze.*complete rules required.*saved in notes/i.test(line)) &&
     /Spell to review: Forge Test Breeze \(2014 rules, cantrip\)/.test(sb.notes), JSON.stringify(sb));
-  await p.goto(p.url().replace(/#.*/, "#spells")); await p.waitForFunction(() => document.querySelector("#spList .sp-row"));
+  await p.goto(p.url().replace(/#.*/, "#spells")); await p.click("#spList .sp-fold-open"); await p.waitForFunction(() => document.querySelector("#spList .sp-row"));
   // a DM's own homebrew spell with a reference spell's name can be saved, and wins wherever the spell is looked up
   const hbs = await p.evaluate(() => { spLoad();
     const err = hbBuiltIn("spell", "Forge Test Breeze", "", "2014") ? "built-in" : "";

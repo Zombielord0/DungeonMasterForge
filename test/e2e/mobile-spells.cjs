@@ -26,6 +26,7 @@ const fits = page => page.evaluate(() => document.documentElement.scrollWidth <=
     await phone.addInitScript(() => localStorage.setItem("dmforge.offline", "1"));
     const p = await phone.newPage(); p.on("pageerror", e => errors.push(e.message));
     await p.goto(url);
+    await p.locator("#spList .sp-fold-open").tap();
     await p.locator("#spList .fold-all").waitFor();
     await size(p.locator("#spList .fold-all"));
     const group = p.locator("#spList .fold-btn").first();
@@ -43,15 +44,16 @@ const fits = page => page.evaluate(() => document.documentElement.scrollWidth <=
     await p.locator("#spReset").tap();
     assert.equal(await level.getAttribute("aria-pressed"), "false");
     assert(await fits(p), "320 px list has no page-wide horizontal scroll");
+    assert(await p.locator("#spList .sp-fold-open").isVisible(), "Clear filters folds the list back to one line");
     console.log("PASS narrow-phone targets, keyboard level filter, reset and wrapping");
 
     await p.evaluate(() => {
       currentPC = pcEnsure(generateCharacter({ seed: "PHONE-SPELLS", name: "Iona", ed: "2024", cls: "Cleric", level: 3 }));
       currentPC.prepared = []; renderSpells();
     });
-    await p.locator("#spTarget").selectOption({ label: "Iona · Lv 3 Cleric (current)" });
     const search = p.locator("#spQ");
-    await search.fill("Cure Wounds");
+    await search.fill("Cure Wounds"); /* the list (and its Prepare for picker) shows once there's a search */
+    await p.locator("#spTarget").selectOption({ label: "Iona · Lv 3 Cleric (current)" });
     const spelling = p.locator("#spList .sp-row").filter({ has: p.getByText("Cure Wounds", { exact: true }) }).first();
     const toggle = spelling.locator(".sp-head");
     await toggle.waitFor(); await toggle.focus(); await toggle.press("Enter");
@@ -75,7 +77,7 @@ const fits = page => page.evaluate(() => document.documentElement.scrollWidth <=
     const desktop = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
     await desktop.addInitScript(() => localStorage.setItem("dmforge.offline", "1"));
     const d = await desktop.newPage(); d.on("pageerror", e => errors.push(e.message));
-    await d.goto(url); await d.locator("#spList .fold-all").waitFor();
+    await d.goto(url); await d.click("#spList .sp-fold-open"); await d.locator("#spList .fold-all").waitFor();
     assert(await d.locator("#spLevels").isVisible());
     assert((await d.locator("#spList .fold-all").boundingBox()).height < 44, "desktop density preserved");
     await d.locator('#spForm .opt').filter({ hasText: '2014' }).click();

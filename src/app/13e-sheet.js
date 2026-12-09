@@ -299,13 +299,13 @@ function sheetJump(k) {
 }
 document.addEventListener("click", e => { const a = e.target.closest("[data-jump]"); if (a) { e.preventDefault(); sheetJump(a.dataset.jump); } });
 document.addEventListener("keydown", e => { const a = e.target.closest && e.target.closest("[data-jump]"); if (a && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); sheetJump(a.dataset.jump); } });
-// how many Spells filters are on (shown on the phone's Filters button)
+// how many Spells filters are on, levels included (the More filters button counts the ones it hides)
 function spFilterCount() {
   const f = document.getElementById("spForm"); if (!f) return 0;
   return ["spClass", "spSchool", "spTime", "spConc", "spDmg", "spSave", "spBook"].filter(id => (document.getElementById(id) || {}).value).length
     + f.querySelectorAll("#spLevels .chip.on").length + ["spRitual", "spNoM", "spFav"].filter(id => (document.getElementById(id) || {}).checked).length;
 }
-function spFiltersSync() { const b = document.getElementById("spFiltersBtn"); if (!b) return; const n = spFilterCount(), open = document.getElementById("spForm").classList.contains("filters-open"); b.textContent = `${open ? "▴" : "▾"} Filters${n ? ` · ${n} on` : ""}`; b.setAttribute("aria-expanded", String(open)); }
+function spFiltersSync() { const b = document.getElementById("spFiltersBtn"); if (!b) return; const n = spFilterCount(), open = document.getElementById("spForm").classList.contains("filters-open"); const lv = document.querySelectorAll("#spLevels .chip.on").length; b.innerHTML = `More filters ${open ? "▴" : "▾"}${n - lv ? ` · ${n - lv} on` : `<span class="sp-more-h"> class, school, damage, save, book…</span>`}`; b.setAttribute("aria-expanded", String(open)); }
 document.getElementById("spFiltersBtn").addEventListener("click", () => { document.getElementById("spForm").classList.toggle("filters-open"); spFiltersSync(); });
 ["change", "click", "input"].forEach(ev => document.getElementById("spForm").addEventListener(ev, () => setTimeout(spFiltersSync)));
 spFiltersSync();

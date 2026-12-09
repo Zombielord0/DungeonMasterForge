@@ -123,7 +123,7 @@ const server = http.createServer((req, res) => {
   await p.waitForTimeout(150);
   check("a newly saved custom item is shown, not folded away", await p.evaluate(() => { const r = [...document.querySelectorAll("#itList .it-row")].find(e => /Freshly Saved Thing/.test(e.textContent)); return !!r && r.offsetHeight > 0; }));
   check("showing it doesn't change what's remembered", await p.evaluate(() => FOLD.get("it|Your custom items") === true));
-  await p.goto(URL + "#spells"); await p.waitForFunction(() => document.querySelector("#spList .sec.foldable"));
+  await p.goto(URL + "#spells"); await p.click("#spList .sp-fold-open"); await p.waitForFunction(() => document.querySelector("#spList .sec.foldable"));
   check("spell levels fold too, and start folded", await p.locator("#spList .sec.foldable .fold-btn").count() >= 9 && await p.evaluate(() => [...document.querySelectorAll("#spList > .sec.foldable")].every(s => s.classList.contains("folded"))));
   await p.fill("#spQ", "fireball"); await p.waitForTimeout(400);
   check("searching shows the matching groups open", await p.evaluate(() => { const g = [...document.querySelectorAll("#spList > .sec.foldable")]; return g.length > 0 && g.every(s => !s.classList.contains("folded")) && !!document.querySelector('#spList .sp-row'); }));
