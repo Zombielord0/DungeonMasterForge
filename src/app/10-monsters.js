@@ -847,8 +847,13 @@ function mbFromMonster(m) {
 }
 function mbGet(path) { return path.split(".").reduce((o, k) => o && o[k], MB.f); }
 function mbSet(path, v) { const ks = path.split("."), last = ks.pop(); ks.reduce((o, k) => o[k], MB.f)[last] = v; }
+function mbPicShow() {
+  const ok = picOk(MB.f.pic);
+  $("#mbPicShow").innerHTML = ok ? `<img class="portrait" src="${esc(MB.f.pic)}" alt="Picture of ${esc(MB.f.name || "this monster")}" width="96" height="96">` : `<span class="portrait empty" aria-hidden="true">No picture</span>`;
+  $("#mbPicLbl").textContent = ok ? "Change picture" : "Upload picture"; $("#mbPicDel").classList.toggle("hidden", !ok);
+}
 function mbFillForm() {
-  const f = MB.f;
+  const f = MB.f; mbPicShow();
   $$("#mbForm [data-mbsense]").forEach(el => mbSenseOptions(el, mbGet(el.dataset.mb)));
   $$("#mbForm [data-mb]").forEach(el => { const v = mbGet(el.dataset.mb); if (el.type === "checkbox") el.checked = !!v; else el.value = v ?? ""; });
   $("#mbAbil").innerHTML = AB.map((a, i) => `<div class="ab"><div class="n">${AB_NAME[a]}</div><div class="m" id="mbMod${i}">${sgn(mod(+f.scores[i] || 10))}</div><input type="number" min="1" max="30" class="ab-in" data-mbab="${i}" value="${esc(f.scores[i])}" aria-label="${AB_NAME[a]} score"></div>`).join("");
@@ -963,6 +968,11 @@ function mbEditFrom(m) {
       $("#mbAtkN").value = ""; mbRenderList("actions"); mbPreview(); toast("Attack added"); return;
     }
   });
+  $("#mbPicFile").addEventListener("change", e => {
+    const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+    picShrink(f).then(u => { MB.f.pic = u; mbPicShow(); }).catch(() => toast("Couldn't use that picture. Try a different image."));
+  });
+  $("#mbPicDel").addEventListener("click", () => { delete MB.f.pic; mbPicShow(); });
   $("#mbSave").addEventListener("click", () => { if (mbStore()) toast(`${MB.f.name} saved to My monsters`); });
   $("#mbNew").addEventListener("click", () => { mbOpen(mbBlank()); $("#mbName").focus(); });
   /* 14.10: one monster as a file, and opening one (it joins My monsters as a new monster) */

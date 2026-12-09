@@ -465,15 +465,60 @@ function drawImageMap(cv, d, showGrid, o) {
 }
 // tokens: a coloured disc with initials; Bloodied gets an orange ring, Down a grey disc with a cross
 const TOKEN_COLORS = { pc: "#2f8a4a", npc: "#2f5f9b", foe: "#9b2f2f" };
-function mapDrawTokens(g, tokens) {
-  (tokens || []).forEach(t => {
-    const X = t.x * CS + CS / 2, Y = t.y * CS + CS / 2, down = t.state === "Down";
-    g.beginPath(); g.arc(X, Y, CS * .42, 0, 7); g.fillStyle = down ? "#6a625a" : TOKEN_COLORS[t.kind] || TOKEN_COLORS.npc; g.fill();
+/* a token's picture as a data URL: hero -> the character's portrait, NPC -> the Tracker NPC's picture, monster -> its My monsters picture.
+   Only pictures that pass picOk. NPC pictures live in IndexedDB, so they're read once, shrunk and kept in TOK_NPCPIC. */
+const TOK_IMG = new Map(), TOK_NPCPIC = new Map();
+let tokLibLoaded = false;
+function tokPic(t) {
+  const c = curCampForMap(); let s = null;
+  if (t.kind === "pc") {
+    const p = t.partyId && c ? (c.party || []).find(x => x.id === t.partyId) : c ? (c.party || []).find(x => x.name === t.name || x.name === tokBase(t.name)) : null;
+    const pc = p && p.pcId ? (typeof partyPCById === "function" ? partyPCById(p.pcId) : null) || PCS.roster.find(x => x.id === p.pcId) : null;
+    s = pc && pc.portrait;
+  } else if (t.kind === "npc") {
+    const n = c && (c.npcs || []).find(x => x.name === t.name || x.name === tokBase(t.name));
+    if (n && n.img) {
+      if (!TOK_NPCPIC.has(n.img)) {
+        TOK_NPCPIC.set(n.img, null);
+        MAPIMG.get(n.img).then(b => b && picShrink(b)).then(u => { if (u) { TOK_NPCPIC.set(n.img, u); tokRedraw(); } }).catch(() => {});
+      }
+      s = TOK_NPCPIC.get(n.img);
+    }
+  } else if (t.kind === "foe") {
+    if (!tokLibLoaded) { tokLibLoaded = true; if (!MB.lib.length) mbLoadLib(); }
+    const m = MB.lib.find(x => x.pic && (x.name === t.name || x.name === tokBase(t.name)));
+    s = (m && m.pic) || t.pic;
+  }
+  return picOk(s) ? s : null;
+}
+function tokRedraw() { if (currentMap) { drawMapDM(); if (HOST.on) hostSend(); } }
+/* the loaded picture for a token, or null while it is still loading (the token draws its letters meanwhile) */
+function tokImage(t) {
+  const u = tokPic(t); if (!u) return null;
+  let im = TOK_IMG.get(u);
+  if (!im) { im = new Image(); im.decoding = "async"; im.onload = () => { im._ok = true; tokRedraw(); }; im.src = u; TOK_IMG.set(u, im); if (TOK_IMG.size > 80) TOK_IMG.delete(TOK_IMG.keys().next().value); }
+  return im._ok ? im : null;
+}
+/* one token at (cx, cy), radius r: a round picture with a 3 px ring, or a coloured disc with its letters. Bloodied: orange ring; Down: grey with a cross */
+function tokenDraw(g, t, cx, cy, r, img) {
+  const down = t.state === "Down", ring = t.state === "Bloodied" ? "#f08a24" : TOKEN_COLORS[t.kind] || TOKEN_COLORS.npc;
+  if (img) {
+    g.save(); g.beginPath(); g.arc(cx, cy, r, 0, 7); g.clip();
+    const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, k = Math.min(w, h);
+    g.drawImage(img, (w - k) / 2, (h - k) / 2, k, k, cx - r, cy - r, r * 2, r * 2);
+    if (down) { g.fillStyle = "rgba(60,55,50,.65)"; g.fillRect(cx - r, cy - r, r * 2, r * 2); }
+    g.restore();
+    g.beginPath(); g.arc(cx, cy, r - 1.5, 0, 7); g.lineWidth = 3; g.strokeStyle = down ? "#6a625a" : ring; g.stroke();
+  } else {
+    g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fillStyle = down ? "#6a625a" : TOKEN_COLORS[t.kind] || TOKEN_COLORS.npc; g.fill();
     g.lineWidth = t.state === "Bloodied" ? 2.5 : 1.5; g.strokeStyle = t.state === "Bloodied" ? "#f08a24" : "#fdfaf2"; g.stroke();
     const ini = String(t.name).replace(/[^\p{L}\p{N} ]/gu, "").split(/\s+/).filter(Boolean); const tag = (ini.length > 1 && /\d+/.test(ini[ini.length - 1]) ? ini[0][0] + ini[ini.length - 1] : ini.slice(0, 2).map(w => w[0]).join("")).toUpperCase().slice(0, 3);
-    g.fillStyle = "#fdfaf2"; g.font = `bold ${tag.length > 2 ? 7 : 8.5}px Georgia, serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(tag, X, Y + .5);
-    if (down) { g.strokeStyle = "#1a1612"; g.lineWidth = 1.6; g.beginPath(); g.moveTo(X - 5, Y - 5); g.lineTo(X + 5, Y + 5); g.moveTo(X + 5, Y - 5); g.lineTo(X - 5, Y + 5); g.stroke(); }
-  });
+    g.fillStyle = "#fdfaf2"; g.font = `bold ${tag.length > 2 ? 7 : 8.5}px Georgia, serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(tag, cx, cy + .5);
+  }
+  if (down) { g.strokeStyle = "#1a1612"; g.lineWidth = 1.6; g.beginPath(); g.moveTo(cx - 5, cy - 5); g.lineTo(cx + 5, cy + 5); g.moveTo(cx + 5, cy - 5); g.lineTo(cx - 5, cy + 5); g.stroke(); }
+}
+function mapDrawTokens(g, tokens) {
+  (tokens || []).forEach(t => tokenDraw(g, t, t.x * CS + CS / 2, t.y * CS + CS / 2, CS * .42, tokImage(t)));
 }
 function drawDungeon(cv, d, showGrid, o = {}) {
   if (d.kind === "image") return drawImageMap(cv, d, showGrid, o);

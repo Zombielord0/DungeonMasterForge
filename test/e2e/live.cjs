@@ -88,6 +88,43 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     const st = await dm.evaluate(id => ({ n: [...LIVE.peers.keys()].filter(k => k === id).length, total: LIVE.peers.size, state: LIVE.peers.get(id) && LIVE.peers.get(id).state }), piaId);
     check("a second join from the same account replaces the first", j2[0] === true && st.n === 1 && st.total === 1 && st.state === "open", JSON.stringify([j2, st]));
 
+    // ---- pictures (offline page, its own context so it doesn't disturb the signed-in part)
+    {
+      const offCtx = await browser.newContext({ viewport: { width: 1400, height: 1000 }, serviceWorkers: "block" });
+      await offCtx.addInitScript(() => localStorage.setItem("dmforge.offline", "1"));
+      const op = await offCtx.newPage(); watch(op, "offline");
+      await op.goto(URL + "#tracker"); await op.waitForFunction(() => typeof renderMap === "function");
+      const shr = await op.evaluate(async () => {
+        if (typeof picShrink !== "function") return null;
+        const cv = document.createElement("canvas"); cv.width = 1200; cv.height = 800; const g = cv.getContext("2d"); g.fillStyle = "#c33"; g.fillRect(0, 0, 1200, 800);
+        const blob = await new Promise(r => cv.toBlob(r, "image/png"));
+        const url = await picShrink(blob); const bmp = await createImageBitmap(await (await fetch(url)).blob());
+        return { ok: picOk(url), w: bmp.width, h: bmp.height, type: url.slice(0, 15) };
+      }).catch(e => String(e));
+      check("picShrink makes a small WebP or PNG", shr && shr.ok && shr.w === 256 && /^data:image\/(webp|png)/.test(shr.type || ""), JSON.stringify(shr));
+      const bad = await op.evaluate(() => typeof picOk === "function" ? [picOk("data:image/svg+xml;base64,PHN2Zz48L3N2Zz4="), picOk("javascript:alert(1)"), picOk("data:image/png;base64,AAAA"), picOk("data:image/png;base64," + "A".repeat(100000))] : null).catch(e => String(e));
+      check("picOk refuses SVG and scripts", Array.isArray(bad) && bad[0] === false && bad[1] === false && bad[2] === true && bad[3] === false, JSON.stringify(bad));
+      const lvl = await op.evaluate(() => { const c = pcEnsure(generateCharacter({ seed: "PORT", name: "Pic", cls: "Fighter", ed: "2024", level: 1 })); c.portrait = "data:image/png;base64,AAAA"; pcLevelTo(c, 3); return c.portrait; });
+      check("a portrait survives level up", lvl === "data:image/png;base64,AAAA", String(lvl));
+      await op.goto(URL + "#map"); await op.waitForFunction(() => typeof renderMap === "function");
+      const px = await op.evaluate(async () => {
+        const cv0 = document.createElement("canvas"); cv0.width = cv0.height = 64; const g0 = cv0.getContext("2d"); g0.fillStyle = "#f00"; g0.fillRect(0, 0, 64, 64);
+        const red = cv0.toDataURL("image/png");
+        const pc = pcEnsure(generateCharacter({ seed: "RED", name: "Redd", cls: "Fighter", ed: "2024", level: 1 })); pc.portrait = red; PCS.roster.push(pc); pcPersist();
+        const c = blankCampaign("Pics"); c.party = [{ id: "pp1", name: "Redd", pcId: pc.id }]; Store.save(c); renderCampList();
+        $("#mapSeed").value = "PIC1"; renderMap(); selectMapCampaign(c.id);
+        const { cx: x, cy: y } = currentMap.rooms[0];
+        const toks = [{ id: "t1", name: "Redd", kind: "pc", x, y, campaignId: c.id, partyId: "pp1" }];
+        const cv = document.createElement("canvas");
+        drawDungeon(cv, currentMap, false, { scale: 1, tokens: toks });
+        await new Promise(r => setTimeout(r, 400));
+        drawDungeon(cv, currentMap, false, { scale: 1, tokens: toks });
+        return Array.from(cv.getContext("2d").getImageData(Math.round(x * CS + CS / 2), Math.round(TOP + y * CS + CS / 2), 1, 1).data);
+      }).catch(e => String(e));
+      check("a token with a portrait draws the picture", Array.isArray(px) && px[0] > 200 && px[1] < 60 && px[2] < 60, JSON.stringify(px));
+      await offCtx.close();
+    }
+
     check("no page errors", errs.length === 0, errs.slice(0, 3).join(" | "));
   } catch (e) { console.log("FAIL crashed -> " + (e.stack || e)); fails++; }
   await browser.close(); srv.kill();
