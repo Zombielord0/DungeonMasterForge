@@ -247,7 +247,7 @@ async function liveRoute(req, user, db, pulse, live, cid, sub) {
     };
     const write = async fn => {
       let ok = false;
-      try { ok = await live.update(key, cur => livePrune(fn(cur && typeof cur === "object" ? cur : liveBlank()), Date.now())); } catch { }
+      try { ok = await live.update(key, cur => livePrune(fn(cur && typeof cur === "object" ? cur : liveBlank()), Date.now())); } catch (e) { console.error("live update failed", e && e.message); }
       if (!ok) throw new HttpError(503, "Live table is busy, try again");
     };
     const isOn = r => !!(r.sid && Date.now() - r.at < LIVE_SESSION_MS);

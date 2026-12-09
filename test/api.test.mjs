@@ -1034,3 +1034,18 @@ test("live: ice servers without a relay key are STUN only", async () => {
   const bad = await liveIce({ FORGE_TURN_KEY_ID: "k", FORGE_TURN_API_TOKEN: "t" }, async () => ({ ok: false }));
   assert.match(bad.iceServers[0].urls, /^stun:/);
 });
+
+test("live: port 53 relay URLs are dropped (browsers block them and gathering stalls)", async () => {
+  const stub = async () => ({ ok: true, json: async () => ({ iceServers: [
+    { urls: ["stun:stun.cloudflare.com:3478", "stun:stun.cloudflare.com:53"], },
+    { urls: ["turn:turn.cloudflare.com:3478?transport=udp", "turn:turn.cloudflare.com:53?transport=udp", "turns:turn.cloudflare.com:443?transport=tcp"], username: "u", credential: "c" },
+    { urls: "turn:turn.cloudflare.com:53", username: "u", credential: "c" },
+  ] }) });
+  const got = await liveIce({ FORGE_TURN_KEY_ID: "k", FORGE_TURN_API_TOKEN: "t" }, stub);
+  const urls = got.iceServers.flatMap(s => [].concat(s.urls));
+  assert.equal(urls.length, 3);
+  assert.ok(!urls.some(u => /:53(\?|$)/.test(u)));
+  assert.equal(got.iceServers.length, 2);
+  const only53 = await liveIce({ FORGE_TURN_KEY_ID: "k", FORGE_TURN_API_TOKEN: "t" }, async () => ({ ok: true, json: async () => ({ iceServers: [{ urls: "turn:x:53", username: "u", credential: "c" }] }) }));
+  assert.match(only53.iceServers[0].urls, /^stun:/);
+});
