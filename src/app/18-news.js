@@ -2,6 +2,10 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-09-subclass-text", date:"2026-12-09", title:"Subclass spell tables read cleanly on the sheet", go:"roster", items:[
+    "Book subclasses with spell or progression tables (Tome of Heroes domains, circles and oaths, Open5e domains and more) now show them as plain lines on your character sheet, like \"1st: divine favor, healing word\", instead of raw table code.",
+    "Fixed feature names: Mischief Domain and Demise Domain spells no longer carry a typo or the wrong domain name, and the 2024 Battle Master's level 18 feature is Ultimate Combat Superiority."
+  ]},
   { id:"2026-12-08-item-qa", date:"2026-12-08", title:"Magic items: dawn recharges, starting charges and attunement checks", go:"roster", items:[
     "🌅 New dawn: after a long rest the sheet asks whether a new day has dawned and recharges every magic item at once, rolling the dice for you. There's a New dawn button in the Inventory too.",
     "Charged items you give from the Items tab or the Tracker's loot start with their charges. ⚡ Fill charges sets the rest. The Necklace of Fireballs counts its beads, the Ring of Spell Storing its stored spell levels, and the Pearl of Power its daily use.",
