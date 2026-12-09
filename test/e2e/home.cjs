@@ -53,6 +53,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await dm.click(".home-mi:not(.on)"); await dm.waitForLoadState("load");
     await dm.waitForFunction(() => /The Sunken Crown/.test(document.querySelector(".home-cur")?.textContent || ""), null, { timeout: 15000 });
     check("choosing one switches to it and comes back to the home page", await hash(dm) === "#home");
+    check("the home page hides the side menu until a place is picked", await dm.locator("#fside").isHidden());
     for (const [go, want] of [["tracker", "#tracker"], ["monsters", "#monsters"], ["spells", "#spells"]]) {
       await dm.evaluate(() => { location.hash = "home"; }); await dm.waitForSelector("#view-home.active");
       await dm.click(`[data-home-go="${go}"]`); await dm.waitForTimeout(200);
@@ -61,6 +62,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await dm.evaluate(() => { location.hash = "home"; }); await dm.waitForSelector("#view-home.active");
     await dm.click('[data-home-go="forge"]'); await dm.waitForTimeout(200);
     check("Forge a new hero opens Characters with the forge open", await hash(dm) === "#roster" && await dm.evaluate(() => document.querySelector("#forgeBox").open));
+    check("the side menu comes back once a place is picked", await dm.locator("#fside").isVisible());
     check("the side menu has Home at the top", await dm.evaluate(() => document.querySelector("#fside nav a[data-view]")?.dataset.view === "home"));
 
     // a fresh visit (no tab in the address) opens the tab used last
@@ -86,6 +88,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await ava.evaluate(() => { document.querySelector('#gate [data-g="back"]')?.click(); });
     const phone = await ava.evaluate(() => { const r = document.querySelector(".home-paths").getBoundingClientRect(); return { w: r.width, page: document.documentElement.scrollWidth, vw: innerWidth }; });
     check("on a phone the home page fits the screen", phone.page <= phone.vw, JSON.stringify(phone));
+    check("on a phone the home page hides the bottom bar", await ava.locator("#mobileNav").isHidden());
 
     // ---- signing out comes back to the welcome
     await dm.goto(URL + "#home"); await dm.waitForSelector("#view-home.active");

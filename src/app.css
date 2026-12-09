@@ -2220,3 +2220,7 @@ html.gate-home header,html.gate-home #fside,html.gate-home main,html.gate-home #
   .home-camp>.btn,.home-sw{flex:1 1 140px}.home-sw summary{width:100%}
   .home-path h2{font-size:17px}
 }
+
+/* the Home screen stands alone (owner, 2026-12-09): the side menu and the phone's bottom bar come back once a tile is picked */
+html.on-home,html.on-home.fside-folded{--fside-w:0px}
+html.on-home :is(#fside,#mobileNav,#fsideScrim){display:none!important}

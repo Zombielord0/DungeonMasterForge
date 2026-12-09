@@ -169,6 +169,8 @@ function route() {
   if (v === "requests") renderRequests();
   if (v === "home" && window.homeReady) renderHome(); /* 22-home.js */
   roomSet(v);
+  /* the Home screen stands alone: no side menu or phone bar until someone picks where to start (owner, 2026-12-09) */
+  document.documentElement.classList.toggle("on-home", v === "home"); if (v === "home") document.documentElement.classList.remove("fside-open");
   lastViewSet(v);
   hdrSync();
   mobileNavSync(v);
