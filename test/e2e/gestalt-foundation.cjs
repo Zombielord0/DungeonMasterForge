@@ -15,7 +15,7 @@ const bundle = ".dev/portal-gestalt.js";
 
 async function signUp(page, name) {
   await page.goto(url);
-  await page.locator("#gate.open").getByText("New here? Create an account").click();
+  await page.locator("#gate.open").locator('#gate [data-g="up"]').click();
   await page.fill("#gName", name);
   await page.fill("#gEmail", `${name.toLowerCase()}@example.com`);
   await page.fill("#gPass", "password123");

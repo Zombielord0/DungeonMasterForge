@@ -19,8 +19,8 @@ const PRIVATE_KEY = "dmforge.privateCharacters.";
 const PRIVATE_DOC = "pc-private.";
 const LAST_KEY = "dmforge.lastCampaign."; // + user id: the campaign and role from last visit
 const OFFERED_KEY = "dmforge.uploadOffered.";
-const ALL_VIEWS = ["generate", "npc", "world", "monsters", "character", "roster", "compendium", "spells", "feats", "items", "map", "tracker", "homebrew", "journal", "requests"];
-const PLAYER_VIEWS = ["character", "roster", "compendium", "spells", "feats", "items", "homebrew", "journal", "whispers", "requests"];
+const ALL_VIEWS = ["home", "generate", "npc", "world", "monsters", "character", "roster", "compendium", "spells", "feats", "items", "map", "tracker", "homebrew", "journal", "requests"];
+const PLAYER_VIEWS = ["home", "character", "roster", "compendium", "spells", "feats", "items", "homebrew", "journal", "whispers", "requests"];
 
 const S = {
   user: null, campaigns: [], camp: null, campaignDefaults: null,
@@ -80,6 +80,24 @@ const Portal = window.Portal = {
   signedIn: () => !!S.user,
   idleNow: () => { lastInput = 0; },   /* test:pulse: pretend nobody has touched the page for a while */
   myName: () => (S.camp && S.camp.displayName) || (S.user && S.user.name) || "",
+  /* the home page (src/app/22-home.js): who is signed in, the open campaign and the others, and its buttons */
+  homeInfo: () => S.user ? {
+    name: (S.camp && S.camp.displayName) || S.user.name || localStorage.getItem("dmforge.name") || "",
+    camp: S.camp ? { id: S.camp.id, name: S.camp.name, role: S.camp.role } : null,
+    privateMode: S.privateMode,
+    campaigns: S.campaigns.map(c => ({ id: c.id, name: c.name, role: c.role, displayName: c.displayName || "" })),
+  } : null,
+  switchCampaign: async id => {
+    if (!S.user || !S.campaigns.some(c => c.id === id) || (S.camp && S.camp.id === id && !S.privateMode)) return;
+    if (S.privateMode && pcIsDraft(currentPC)) { toast("Save or discard the draft before switching campaigns."); return; }
+    if (!await Portal.flushForReload()) { toast("Save your changes before switching campaigns."); return; }
+    localStorage.removeItem(PRIVATE_KEY + S.user.id);
+    localStorage.setItem(CAMP_KEY, id); location.hash = "#home"; location.reload();
+  },
+  newCampaign: () => { if (S.user) showSetup("", "create"); else showSignIn("up"); },
+  joinCampaign: () => { if (S.user) showSetup("", "join"); else showSignIn("up"); },
+  signIn: () => { localStorage.removeItem(OFFLINE_KEY); showSignIn(); },
+  signOut: () => signOut(),
 };
 
 /* ------------------------------------------------------------ helpers */
@@ -125,19 +143,44 @@ function setBadgeText(text, ok) {
 function unhide() { document.documentElement.classList.remove("gate-wait"); }
 
 /* ------------------------------------------------------------ gate (sign in / campaign setup) */
-function gate(html) {
+/* home: the signed-out screens (welcome, sign in, forgot password) fill the window over the corridor, with the app
+   hidden behind (html.gate-home; owner, 2026-12-09). The rest (campaign setup, account) are boxes over the app. */
+function gate(html, home = false) {
   let g = $("#gate");
   if (!g) {
     g = document.createElement("div"); g.id = "gate"; g.setAttribute("role", "dialog"); g.setAttribute("aria-modal", "true");
     document.body.appendChild(g);
   }
   g.innerHTML = `<div class="card gate-box">
-    <div class="gate-head"><h2>Dungeon Master's Forge</h2></div>${html}</div>`;
-  g.classList.add("open"); unhide();
+    <div class="gate-head">${home ? `<img class="gate-emblem" src="/icons/emblem.webp" alt="">` : ""}<h2>Dungeon Master's Forge</h2></div>${html}</div>`;
+  g.classList.add("open"); gateHome(home); unhide();
   const f = g.querySelector("input"); if (f) f.focus();
   return g;
 }
-function closeGate() { const g = $("#gate"); if (g) g.classList.remove("open"); }
+function closeGate() { const g = $("#gate"); if (g) g.classList.remove("open"); gateHome(false); }
+function gateHome(on) {
+  const h = document.documentElement; if (h.classList.contains("gate-home") === on) return;
+  h.classList.toggle("gate-home", on); const g = $("#gate"); if (g) g.classList.toggle("home", on);
+  window.dispatchEvent(new Event("forge-room")); /* the corridor's flames (15-torch.js) */
+}
+
+/* The first screen for someone signed out (owner, 2026-12-09) */
+function showWelcome() {
+  const g = gate(`
+    <div class="gate-rule"></div>
+    <p class="gate-lead">“Beyond these gates lies infinite adventure. Are you the <b>creator of worlds</b> or the <b>champion of legends</b>?”</p>
+    <div class="gate-cta"><button class="btn primary" type="button" data-g="in">Sign in</button><button class="btn" type="button" data-g="up">Create an account</button></div>
+    <div class="gate-links">${typeof appleInstallAvailable !== "undefined" && appleInstallAvailable ? `<button class="linkish" type="button" data-g="install" aria-haspopup="dialog">Install app</button>` : ""}</div>
+    <div class="gate-foot"><button class="linkish" type="button" data-g="offline">Use without an account</button>
+      <small class="muted">DM tools only, saved in this browser. Players need an account.</small></div>`, true);
+  g.classList.add("welcome");
+  g.querySelector(".gate-box").onclick = e => {
+    const k = e.target.closest("[data-g]"); if (!k) return;
+    if (k.dataset.g === "offline") goOffline();
+    else if (k.dataset.g === "install") showAppleInstallHelp();
+    else showSignIn(k.dataset.g);
+  };
+}
 function gateError(g, msg) { const e = g.querySelector(".gate-err"); if (e) { e.textContent = msg; e.hidden = !msg; } }
 function busy(form, on) { form.querySelectorAll("button").forEach(b => b.disabled = on); }
 
@@ -154,12 +197,13 @@ function showSignIn(mode = "in", note = "") {
       <button class="btn primary wide" type="submit">${up ? "Create account" : "Sign in"}</button>
     </form>
     <div class="gate-links">
+      <button class="linkish" type="button" data-g="welcome">← Back</button>
       <button class="linkish" type="button" data-g="${up ? "in" : "up"}">${up ? "I already have an account" : "New here? Create an account"}</button>
       ${up ? "" : `<button class="linkish" type="button" data-g="forgot">Forgot password?</button>`}
       ${typeof appleInstallAvailable !== "undefined" && appleInstallAvailable ? `<button class="linkish" type="button" data-g="install" aria-haspopup="dialog">Install app</button>` : ""}
     </div>
     <div class="gate-foot"><button class="linkish" type="button" data-g="offline">Use without an account</button>
-      <small class="muted">DM tools only, saved in this browser. Players need an account.</small></div>`);
+      <small class="muted">DM tools only, saved in this browser. Players need an account.</small></div>`, true);
   g.querySelector("#gateForm").onsubmit = async e => {
     e.preventDefault(); const form = e.target; gateError(g, ""); busy(form, true);
     const email = $("#gEmail").value.trim(), pass = $("#gPass").value;
@@ -170,6 +214,7 @@ function showSignIn(mode = "in", note = "") {
         localStorage.setItem("dmforge.name", name);
         if (!u || !u.confirmedAt) { showSignIn("in", `Almost there: we sent a confirmation link to ${email}. Open it, then sign in here.`); return; }
       } else await login(email, pass);
+      history.replaceState(null, "", "#home"); /* a fresh sign-in lands on the home page */
       await enter();
     } catch (err) { gateError(g, authMsg(err)); busy(form, false); }
   };
@@ -178,6 +223,7 @@ function showSignIn(mode = "in", note = "") {
     if (k.dataset.g === "offline") goOffline();
     else if (k.dataset.g === "forgot") showForgot();
     else if (k.dataset.g === "install") showAppleInstallHelp();
+    else if (k.dataset.g === "welcome") showWelcome();
     else showSignIn(k.dataset.g);
   };
 }
@@ -186,7 +232,7 @@ function showForgot() {
   const g = gate(`<p class="muted">Enter your email and we'll send a link to set a new password.</p>
     <form id="gateForm"><div class="field"><label for="gEmail">Email</label><input type="email" id="gEmail" autocomplete="email" required></div>
     <p class="gate-err" role="alert" hidden></p><button class="btn primary wide" type="submit">Send reset link</button></form>
-    <div class="gate-links"><button class="linkish" type="button" data-g="in">Back to sign in</button></div>`);
+    <div class="gate-links"><button class="linkish" type="button" data-g="in">Back to sign in</button></div>`, true);
   g.querySelector("#gateForm").onsubmit = async e => {
     e.preventDefault(); busy(e.target, true);
     try { await requestPasswordRecovery($("#gEmail").value.trim()); showSignIn("in", "If that email has an account, a reset link is on its way."); }
@@ -220,20 +266,21 @@ async function saveCampaignDefaults(data) {
   S.campaignDefaults = { data, version: r.data.version };
 }
 
-function showSetup(note = "") {
+/* mode: "join" or "create" shows only that form (the home page's buttons); left out, both */
+function showSetup(note = "", mode = "") {
   const name = (S.user && S.user.name) || localStorage.getItem("dmforge.name") || "";
   const g = gate(`
     ${note ? `<p class="gate-note">${esc(note)}</p>` : ""}
     <p class="muted">Signed in as ${esc(S.user.email)}.</p>
-    <form id="joinForm" class="gate-sec">
+    <form id="joinForm" class="gate-sec"${mode === "create" ? " hidden" : ""}>
       <h3>Join a campaign</h3>
       <p class="muted">Your DM gives you a code like <b>VX7-K2Q</b>.</p>
       <div class="row"><div class="field"><label for="jCode">Join code</label><input type="text" id="jCode" maxlength="9" autocapitalize="characters" autocomplete="off" required></div>
       <div class="field"><label for="jName">Name the DM sees</label><input type="text" id="jName" maxlength="40" value="${esc(name)}" required></div></div>
       <button class="btn primary wide" type="submit">Join campaign</button>
     </form>
-    <form id="dmForm" class="gate-sec">
-      <h3>Run a campaign as DM</h3>
+    <form id="dmForm" class="gate-sec"${mode === "join" ? " hidden" : ""}>
+      <h3>${mode === "create" ? "Weave new destinies: a campaign of your own" : "Run a campaign as DM"}</h3>
       <div class="row"><div class="field"><label for="dCamp">Campaign name</label><input type="text" id="dCamp" maxlength="80" placeholder="New Campaign"></div>
       <div class="field"><label for="dName">Your name</label><input type="text" id="dName" maxlength="40" value="${esc(name)}" placeholder="DM"></div></div>
       <p class="muted" style="margin:4px 0 8px">Both are optional, and you can rename the campaign later from the account button.</p>
@@ -389,7 +436,7 @@ function applyMode(camp) {
 
 async function enter() {
   S.user = await getUser();
-  if (!S.user) { showSignIn(); return; }
+  if (!S.user) { showWelcome(); return; }
   const me = await api("me");
   if (me.status === 401) {
     // The browser still holds a sign-in the server no longer accepts (expired or
@@ -1641,5 +1688,5 @@ function renderWhispers() {
   }
   if (typeof Cloud !== "undefined") Cloud.release(false); // not signed in: this browser's own Tracker, not an account's copy
   if (localStorage.getItem(OFFLINE_KEY) === "1") { unhide(); acctButton(); return; }
-  showSignIn();
+  showWelcome();
 })().catch(err => { console.error(err); unhide(); toast("Couldn't start sign-in. Using this browser only."); acctButton(); });

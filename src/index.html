@@ -102,6 +102,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
   </div>
   <div id="sideResults" class="fside-results" role="region" aria-label="Search results" aria-live="polite" hidden></div>
   <nav aria-label="Forge tools">
+    <a href="#home" data-view="home">Home</a>
     <a href="#generate" data-view="generate">Adventure</a>
     <a href="#npc" data-view="npc">NPCs</a>
     <a href="#world" data-view="world">World</a>
@@ -736,6 +737,10 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
       <div id="rosterMain"></div>
     </div>
   </div>
+</section>
+<!-- ================= HOME (22-home.js) ================= -->
+<section class="view" id="view-home">
+  <div id="homeMain" class="home"></div>
 </section>
 <!-- ================= FEATURE REQUESTS ================= -->
 <section class="view" id="view-requests">

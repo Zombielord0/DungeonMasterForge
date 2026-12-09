@@ -122,9 +122,14 @@ function roomSet(v) {
   h.dataset.room = room;
   window.dispatchEvent(new Event("forge-room"));
 }
+/* the last tab opened, for a fresh visit (a display choice: not in backups) */
+function lastViewGet() { try { return localStorage.getItem("dmforge.lastView") || ""; } catch { return ""; } }
+function lastViewSet(v) { try { localStorage.setItem("dmforge.lastView", v); } catch { } }
 function route() {
-  const views = (window.Portal && Portal.views) || ["generate", "npc", "world", "monsters", "character", "roster", "compendium", "spells", "feats", "items", "map", "tracker", "homebrew", "requests", ...(!window.Portal?.privateMode?.() ? ["dm-settings"] : [])];
-  let v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : ((window.Portal && Portal.home) || "generate");
+  const views = (window.Portal && Portal.views) || ["home", "generate", "npc", "world", "monsters", "character", "roster", "compendium", "spells", "feats", "items", "map", "tracker", "homebrew", "requests", ...(!window.Portal?.privateMode?.() ? ["dm-settings"] : [])];
+  /* an address with no tab (a fresh visit) opens the tab used last (owner, 2026-12-09); the very first visit, the usual home */
+  const asked = location.hash.slice(1), last = asked ? "" : lastViewGet();
+  let v = views.includes(asked) ? asked : views.includes(last) ? last : ((window.Portal && Portal.home) || "generate");
   /* Characters and My Characters are one tab (#roster) since 2026-11-19; #character (old links, a player's home) opens it with the forge form */
   if (v === "character") {
     v = "roster";
@@ -162,7 +167,9 @@ function route() {
   if (v === "whispers" && window.Portal) Portal.renderWhispers();
   if (v === "journal" && window.Portal) Portal.renderJournal();
   if (v === "requests") renderRequests();
+  if (v === "home" && window.homeReady) renderHome(); /* 22-home.js */
   roomSet(v);
+  lastViewSet(v);
   hdrSync();
   mobileNavSync(v);
   if (window.sideReady) sideSync(v); /* the side menu (21-sidebar.js) starts after the first route() */

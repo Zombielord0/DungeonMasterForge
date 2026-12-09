@@ -17,12 +17,13 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     const saved = p => p.waitForFunction(() => Cloud.on && !Cloud.offline && !Object.keys(Cloud.meta.dirty).length && !Object.values(Cloud.busy).some(Boolean), null, { timeout: 15000 });
     const signUp = async (p, name, email) => {
       await p.goto(URL); await ready(p); await p.waitForSelector("#gate.open");
-      await p.click("text=New here? Create an account");
+      await p.click('#gate [data-g="up"]');
       await p.fill("#gName", name); await p.fill("#gEmail", email); await p.fill("#gPass", "password123");
       await p.click("#gateForm button[type=submit]");
     };
     const signIn = async (p, email) => {
       await p.goto(URL); await ready(p); await p.waitForSelector("#gate.open");
+      await p.click('#gate [data-g="in"]'); /* the welcome screen's Sign in */
       await p.fill("#gEmail", email); await p.fill("#gPass", "password123"); await p.click("#gateForm button[type=submit]");
     };
     const notNow = async p => { await p.waitForSelector("#gLater"); await p.click("#gLater"); };

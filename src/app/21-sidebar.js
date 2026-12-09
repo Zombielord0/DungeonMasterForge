@@ -5,6 +5,7 @@
    tab links, and route() calls sideSync. Notes: docs/features/layout.md, "Side menu". */
 const SIDE_KEY = "dmforge.side.v1";
 const SIDE_GROUPS = [
+  ["", ["home"]], /* the home page, above the groups (no heading) */
   ["Prep", ["generate", "npc", "world", "monsters", "map", "tracker", "dm-settings"]],
   ["Characters", ["roster"]],
   ["Rules", ["compendium", "spells", "feats", "items", "homebrew"]],
@@ -27,7 +28,7 @@ const sideLabel = a => a.firstChild.textContent.trim();
 (function sideBuild() {
   const nav = sideNav(), links = new Map($$("#fside nav a[data-view]").map(a => [a.dataset.view, a]));
   for (const [label, views] of SIDE_GROUPS) {
-    const h = document.createElement("p"); h.className = "fside-grp"; h.textContent = label; nav.append(h);
+    if (label) { const h = document.createElement("p"); h.className = "fside-grp"; h.textContent = label; nav.append(h); }
     for (const v of views) {
       const a = links.get(v); if (!a) continue;
       links.delete(v);
