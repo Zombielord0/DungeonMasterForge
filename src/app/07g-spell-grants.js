@@ -1766,6 +1766,8 @@ function syncGrantedSpells(c) {
     addFixedCore({1:["True Strike"]},level,{...source,feature:"Calculating Insanity (bonus action)"},()=>({free:"tomeCalculatingInsanity",uses:"charisma",castingTime:"Bonus action",sharedResource:"Calculating Insanity · True Strike (bonus action)"}));
   }
   if(lorwynSpecies(c,"rimekin"))addBoundTrack({1:["Ray of Frost"],3:["Ice Knife"],5:["Flame Blade"]},level,{...species,book:"lfl",feature:"Cold Fire Magic"},spell=>freeCast(spell,1,"Cold Fire Magic"));
+  if(lorwynSpecies(c,"faerie"))addBoundTrack({1:["Druidcraft"],3:["Faerie Fire"],5:["Enlarge/Reduce"]},level,{...species,book:"lfl",feature:"Fairy Magic"},spell=>freeCast(spell,1,"Fairy Magic"));
+  if(lorwynSpecies(c,"flamekin"))addBoundTrack({1:["Produce Flame"],3:["Burning Hands"],5:["Flame Blade"]},level,{...species,book:"lfl",feature:"Reach to the Blaze"},spell=>freeCast(spell,1,"Reach to the Blaze"));
   if(azerothSpecies(c,"haranir"))addBoundTrack({1:["Druidcraft","Thorn Whip"],3:["Entangle"],5:["Spike Growth"]},level,{...species,book:"wow",feature:"Haranir Magic"},spell=>freeCast(spell,1,"Haranir Magic"));
   const eredar=eredarLineage(c);
   if(eredar)addBoundTrack(EREDAR_LINEAGES[eredar].track,level,{...species,book:"wow",feature:"Eredar Lineage"},spell=>freeCast(spell,1,"Eredar Lineage "+eredar));

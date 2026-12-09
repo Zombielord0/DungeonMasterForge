@@ -1146,8 +1146,8 @@ function ravenloftLorwynBookOverview(ed, option, species) {
     source:ravenloft ? "https://www.dndbeyond.com/sources/dnd/rthw" : "https://www.dndbeyond.com/sources/dnd/lfl",
     sourceLabel:(ravenloft ? "Ravenloft: The Horrors Within, p. " + page : "Lorwyn: First Light") + ": " + name };
 }
-// Lorwyn uses existing species rules for these adaptations. Keep this reading
-// reference separate from the traits that are actually applied by Forge.
+// Lorwyn uses existing species rules for these adaptations. This reading
+// reference matches the traits the species data (extra-options.json) applies.
 const LORWYN_ADAPTED_RULES = {
   "reference-lfl-species-boggart": ["Boggart", "Goblin (Monsters of the Multiverse)", [
     ["Body and senses", "Small Humanoid, also treated as a goblinoid where that matters. Walking speed 30 feet; Darkvision 60 feet."],

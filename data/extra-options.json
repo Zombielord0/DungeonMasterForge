@@ -15606,7 +15606,28 @@
     "speed": 30,
     "skills": [],
     "asi": {},
-    "traits": [],
+    "traits": [
+      {
+        "l": 1,
+        "n": "Darkvision",
+        "d": "In dim light within 60 feet, you see as though it were bright. In darkness within that range, you see as though it were dim, in shades of gray."
+      },
+      {
+        "l": 1,
+        "n": "Fey Ancestry",
+        "d": "Advantage on saves to avoid or end Charmed."
+      },
+      {
+        "l": 1,
+        "n": "Fury of the Small",
+        "d": "When your attack or spell damages a larger creature, add damage equal to your proficiency bonus. Use it at most once per turn and a number of times equal to that bonus per Long Rest."
+      },
+      {
+        "l": 1,
+        "n": "Nimble Escape",
+        "d": "Disengage or Hide as a Bonus Action on your turn."
+      }
+    ],
     "desc": "Creature type: humanoid. See the sourcebook for complete rules."
   },
   {
@@ -15827,7 +15848,23 @@
     "speed": 30,
     "skills": [],
     "asi": {},
-    "traits": [],
+    "traits": [
+      {
+        "l": 1,
+        "n": "Fairy Magic",
+        "d": "Druidcraft at level 1, Faerie Fire at level 3, and Enlarge/Reduce at level 5. Each leveled spell has one free casting per Long Rest and can also use an appropriate spell slot. Choose Intelligence, Wisdom, or Charisma for these spells."
+      },
+      {
+        "l": 1,
+        "n": "Flight",
+        "d": "Your wings grant a flying speed equal to your walking speed, unavailable in medium or heavy armor."
+      },
+      {
+        "l": 1,
+        "n": "Origin",
+        "d": "A Shadowmoor faerie has Darkvision 120 feet. A Lorwyn faerie gains no extra trait from its origin."
+      }
+    ],
     "desc": "Creature type: humanoid. See the sourcebook for complete rules."
   },
   {
@@ -15843,6 +15880,16 @@
     "traits": [
       {
         "l": 1,
+        "n": "Darkvision",
+        "d": "In dim light within 60 feet, you see as though it were bright. In darkness within that range, you see as though it were dim, in shades of gray."
+      },
+      {
+        "l": 1,
+        "n": "Fire Resistance",
+        "d": "You have resistance to fire damage."
+      },
+      {
+        "l": 1,
         "n": "Damage resistances",
         "d": "fire",
         "fx": [
@@ -15851,6 +15898,11 @@
             "a": "fire"
           }
         ]
+      },
+      {
+        "l": 1,
+        "n": "Reach to the Blaze",
+        "d": "Produce Flame at level 1, Burning Hands at level 3, and Flame Blade at level 5. This trait waives Flame Blade’s material component. Each leveled spell has one free casting per Long Rest and can also use an appropriate spell slot. Choose Intelligence, Wisdom, or Charisma for these spells."
       }
     ],
     "desc": "Creature type: humanoid. See the sourcebook for complete rules."
@@ -16037,7 +16089,33 @@
     "speed": 30,
     "skills": [],
     "asi": {},
-    "traits": [],
+    "traits": [
+      {
+        "l": 1,
+        "n": "Brave",
+        "d": "Advantage on saves to avoid or end Frightened."
+      },
+      {
+        "l": 1,
+        "n": "Halfling Nimbleness",
+        "d": "You can move through the space of a creature that is a size larger than you, but you can't stop in the same space."
+      },
+      {
+        "l": 1,
+        "n": "Luck",
+        "d": "Reroll a natural 1 on a D20 Test and use the new roll."
+      },
+      {
+        "l": 1,
+        "n": "Naturally Stealthy",
+        "d": "You can Hide when a creature at least one size larger is the only thing obscuring you."
+      },
+      {
+        "l": 1,
+        "n": "Origin",
+        "d": "A Shadowmoor kithkin has Darkvision 120 feet. A Lorwyn kithkin gains no extra trait from its origin."
+      }
+    ],
     "desc": "Creature type: humanoid. See the sourcebook for complete rules."
   },
   {
