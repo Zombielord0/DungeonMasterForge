@@ -67,6 +67,9 @@ const Portal = window.Portal = {
   rolled: (c, e) => shareRoll(c, e),
   api: (path, opts) => api(path, opts),        // the Requests tab (20-requests.js) talks to the server through this
   signedIn: () => !!S.user,
+  userId: () => (S.user && S.user.id) || null,
+  campId: () => (S.camp && S.camp.id) || null,
+  ownerOf: id => (S.owners.get(id) || {}).id || null,
   idleNow: () => { lastInput = 0; },   /* test:pulse: pretend nobody has touched the page for a while */
   myName: () => (S.camp && S.camp.displayName) || (S.user && S.user.name) || "",
 };
@@ -624,6 +627,7 @@ const PULSE_LOAD = {
   chat: () => loadChat(),
   hb: () => loadHomebrew(),
   shared: () => isDM() ? true : loadShared(),
+  live: async () => { if (typeof liveOnPulse === "function") await liveOnPulse(); return true; },
   members: () => isDM() ? loadParty() : poll(), /* a removed player finds out from the characters reply */
 };
 /* runs the given topics' loaders; returns the topics that didn't get through */

@@ -1,0 +1,167 @@
+/* The Live table's connection layer (2026-12-08, docs/superpowers/specs/2026-12-08-live-table-design.md).
+   The DM's browser hosts; each signed-in player's browser connects over one WebRTC data channel ("table", ordered, reliable).
+   Introductions go through the campaign's /live routes: the player sends an offer and checks for the answer once a second for
+   at most 30 s; nothing polls during play. Messages are JSON strings; pictures are a { t:"pic" } header then binary chunks. */
+const LIVE = { role: null, sid: null, peers: new Map(), handlers: {}, ice: null, busy: new Set(), blobs: new Map(), joining: false };
+const LIVE_CHUNK = 16 * 1024, LIVE_GATHER_MS = 3000, LIVE_ANSWER_MS = 30000;
+const livePath = x => `campaigns/${Portal.campId()}/live${x || ""}`;
+function liveOn(type, fn) { (LIVE.handlers[type] = LIVE.handlers[type] || []).push(fn); }
+function liveFire(type, msg, uid) { for (const fn of (LIVE.handlers[type] || []).slice()) { try { fn(msg, uid); } catch (e) { console.error("live handler", e); } } }
+async function liveIceServers() {
+  if (LIVE.ice) return LIVE.ice;
+  const r = await Portal.api("live/ice");
+  LIVE.ice = r.ok && r.data && Array.isArray(r.data.iceServers) ? r.data.iceServers : [{ urls: "stun:stun.l.google.com:19302" }];
+  return LIVE.ice;
+}
+/* a description with every candidate in it (no trickle), after at most 3 s of gathering */
+function liveGathered(pc) {
+  return new Promise(res => {
+    if (pc.iceGatheringState === "complete") return res();
+    const done = () => { clearTimeout(t); pc.removeEventListener("icegatheringstatechange", on); res(); };
+    const on = () => { if (pc.iceGatheringState === "complete") done(); };
+    const t = setTimeout(done, LIVE_GATHER_MS);
+    pc.addEventListener("icegatheringstatechange", on);
+  });
+}
+function liveWire(uid, peer, dc) {
+  peer.dc = dc; dc.binaryType = "arraybuffer";
+  let head = null, parts = [];
+  dc.onopen = () => { peer.state = "open"; liveFire("peer", { t: "peer", uid, name: peer.name }, uid); };
+  dc.onclose = () => liveDrop(uid, peer);
+  dc.onmessage = ev => {
+    if (typeof ev.data === "string") {
+      let m; try { m = JSON.parse(ev.data); } catch { return; }
+      if (!m || typeof m.t !== "string") return;
+      if (m.t === "pic") { head = m; return; }
+      liveFire(m.t, m, uid); return;
+    }
+    if (!head) return;
+    const h = head; head = null;
+    const bin = ev.data;
+    const key = uid + "|" + h.id;
+    const acc = LIVE.blobs.get(key) || { parts: [], type: h.type || "" };
+    acc.parts.push(bin); LIVE.blobs.set(key, acc);
+    if (h.last) { LIVE.blobs.delete(key); liveFire("blob", { t: "blob", id: h.id, blob: new Blob(acc.parts, { type: acc.type }) }, uid); }
+  };
+}
+function liveDrop(uid, peer) {
+  if (peer.state !== "closed") {
+    peer.state = "closed";
+    try { peer.dc && peer.dc.close(); } catch { }
+    try { peer.pc.close(); } catch { }
+    if (LIVE.peers.get(uid) === peer) { LIVE.peers.delete(uid); liveFire("leave", { t: "leave", uid }, uid); }
+  }
+}
+async function liveHostStart() {
+  const r = await Portal.api(livePath(), { method: "POST" });
+  if (!r.ok) throw new Error((r.data && r.data.error) || "Couldn't start the live table");
+  LIVE.role = "dm"; LIVE.sid = r.data.sid;
+  await liveFetchOffers();
+}
+async function liveHostStop() {
+  for (const [uid, p] of [...LIVE.peers]) liveDrop(uid, p);
+  const was = LIVE.role === "dm";
+  LIVE.role = null; LIVE.sid = null;
+  if (was) await Portal.api(livePath(), { method: "DELETE" });
+}
+async function liveFetchOffers() {
+  if (LIVE.role !== "dm") return;
+  const r = await Portal.api(livePath("/offers"));
+  if (!r.ok || !r.data || !Array.isArray(r.data.offers)) return;
+  for (const o of r.data.offers) {
+    const key = o.uid + "|" + o.sdp.length + "|" + o.sdp.slice(-60);
+    if (LIVE.busy.has(key)) continue;
+    LIVE.busy.add(key);
+    try { await liveAnswer(o); } catch (e) { console.error("live answer", e); }
+  }
+}
+async function liveAnswer(o) {
+  const old = LIVE.peers.get(o.uid); if (old) liveDrop(o.uid, old);
+  const pc = new RTCPeerConnection({ iceServers: await liveIceServers() });
+  const peer = { pc, dc: null, name: String(o.name || "Player"), state: "connecting" };
+  LIVE.peers.set(o.uid, peer);
+  pc.ondatachannel = ev => liveWire(o.uid, peer, ev.channel);
+  pc.onconnectionstatechange = () => { if (pc.connectionState === "failed" || pc.connectionState === "closed" || pc.connectionState === "disconnected") liveDrop(o.uid, peer); };
+  await pc.setRemoteDescription({ type: "offer", sdp: o.sdp });
+  await pc.setLocalDescription(await pc.createAnswer());
+  await liveGathered(pc);
+  if (LIVE.peers.get(o.uid) !== peer) return;
+  await Portal.api(livePath("/answer"), { method: "PUT", body: { uid: o.uid, sdp: pc.localDescription.sdp } });
+}
+async function liveJoin() {
+  if (LIVE.joining) return false;
+  LIVE.joining = true;
+  try {
+    liveLeave();
+    const s = await Portal.api(livePath());
+    if (!s.ok || !s.data.on) return false;
+    const pc = new RTCPeerConnection({ iceServers: await liveIceServers() });
+    const peer = { pc, dc: null, name: "DM", state: "connecting" };
+    LIVE.peers.set("dm", peer); LIVE.role = "player"; LIVE.sid = s.data.sid;
+    pc.onconnectionstatechange = () => { if (pc.connectionState === "failed" || pc.connectionState === "closed" || pc.connectionState === "disconnected") liveDrop("dm", peer); };
+    const opened = new Promise(res => { const dc = pc.createDataChannel("table", { ordered: true }); liveWire("dm", peer, dc); const prev = dc.onopen; dc.onopen = () => { prev(); res(true); }; });
+    await pc.setLocalDescription(await pc.createOffer());
+    await liveGathered(pc);
+    const put = await Portal.api(livePath("/offer"), { method: "PUT", body: { sid: s.data.sid, sdp: pc.localDescription.sdp } });
+    if (!put.ok) { liveDrop("dm", peer); return false; }
+    const t0 = Date.now(); let sdp = null;
+    while (!sdp && Date.now() - t0 < LIVE_ANSWER_MS && peer.state !== "closed") {
+      await new Promise(r => setTimeout(r, 1000));
+      const a = await Portal.api(livePath("/answer"));
+      if (a.ok && a.data && a.data.sdp) sdp = a.data.sdp;
+    }
+    if (!sdp) { liveDrop("dm", peer); return false; }
+    await pc.setRemoteDescription({ type: "answer", sdp });
+    const ok = await Promise.race([opened, new Promise(r => setTimeout(() => r(false), 15000))]);
+    if (!ok) { liveDrop("dm", peer); return false; }
+    liveBanner(false);
+    return true;
+  } catch (e) { console.error("live join", e); return false; }
+  finally { LIVE.joining = false; }
+}
+function liveLeave() {
+  for (const [uid, p] of [...LIVE.peers]) liveDrop(uid, p);
+  if (LIVE.role === "player") LIVE.role = null;
+}
+/* the "The DM is live" banner (players): text only, no HTML from outside */
+function liveBanner(on) {
+  let b = document.getElementById("liveBanner");
+  if (!on) { if (b) b.remove(); return; }
+  if (b) return;
+  b = document.createElement("div"); b.id = "liveBanner";
+  b.style.cssText = "position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#2a2118;color:#f3e3b8;border:1px solid #c9a24b;border-radius:8px;padding:8px 14px;display:flex;gap:10px;align-items:center";
+  const s = document.createElement("span"); s.textContent = "The DM is live";
+  const j = document.createElement("button"); j.type = "button"; j.textContent = "Join the table";
+  j.addEventListener("click", async () => { j.disabled = true; const ok = await liveJoin(); if (!ok) { j.disabled = false; if (typeof toast === "function") toast("Couldn't join the table. Try again."); } });
+  b.append(s, j); document.body.appendChild(b);
+}
+async function liveOnPulse() {
+  if (!Portal.campId()) return;
+  if (LIVE.role === "dm") { await liveFetchOffers(); return; }
+  if (Portal.isDM()) return;
+  const r = await Portal.api(livePath());
+  if (!r.ok) return;
+  const connected = LIVE.peers.get("dm") && LIVE.peers.get("dm").state === "open";
+  if (r.data.on && !connected) liveBanner(true);
+  else liveBanner(false);
+  if (!r.data.on && LIVE.role === "player") liveLeave();
+}
+function liveSend(uid, msg) {
+  const p = LIVE.peers.get(LIVE.role === "player" ? "dm" : uid);
+  if (p && p.dc && p.dc.readyState === "open") { try { p.dc.send(JSON.stringify(msg)); } catch { } }
+}
+function liveSendAll(fn) {
+  for (const uid of LIVE.peers.keys()) { const m = fn(uid); if (m) liveSend(uid, m); }
+}
+async function liveSendBlob(uid, id, blob) {
+  const p = LIVE.peers.get(LIVE.role === "player" ? "dm" : uid);
+  if (!p || !p.dc || p.dc.readyState !== "open") return;
+  const dc = p.dc, buf = await blob.arrayBuffer(), n = Math.max(1, Math.ceil(buf.byteLength / LIVE_CHUNK));
+  dc.bufferedAmountLowThreshold = 256 * 1024;
+  for (let i = 0; i < n; i++) {
+    if (dc.readyState !== "open") return;
+    if (dc.bufferedAmount > 1024 * 1024) await new Promise(res => { dc.addEventListener("bufferedamountlow", res, { once: true }); setTimeout(res, 2000); });
+    dc.send(JSON.stringify({ t: "pic", id, n, i, last: i === n - 1, type: blob.type }));
+    dc.send(buf.slice(i * LIVE_CHUNK, (i + 1) * LIVE_CHUNK));
+  }
+}
