@@ -19,6 +19,10 @@ const NEWS = [
     "Monsters of CR 25 to 29 (Cthulhu, Zaratan, the Ancient Cave and Imperial Dragons and more) are now worth their XP, so encounters rate correctly and random encounters can pick them.",
     "Nightgarm is vulnerable to silvered weapons the right way round, and five Tome of Beasts 3 monsters (Infernal Tutor, Peat Mummy, Nautiloid, Obsidian Ophidian, Phoenixborn Sorcerer) no longer show broken defense text."
   ]},
+  { id:"2026-12-09-boon-recall-prereq", date:"2026-12-09", title:"Origin feats for older backgrounds, and Boon of Spell Recall's level", go:"roster", items:[
+    "Boon of Spell Recall now lists Level 19 with its Spellcasting or Pact Magic requirement in the feat picker and the Compendium, like the other epic boons.",
+    "Older books' backgrounds (Sentry, Court Servant, Con Artist and others) now ask for an Origin feat when used with the 2024 rules. Pick it under Background choices on the sheet."
+  ] },
   { id:"2026-12-08-item-qa", date:"2026-12-08", title:"Magic items: dawn recharges, starting charges and attunement checks", go:"roster", items:[
     "🌅 New dawn: after a long rest the sheet asks whether a new day has dawned and recharges every magic item at once, rolling the dice for you. There's a New dawn button in the Inventory too.",
     "Charged items you give from the Items tab or the Tracker's loot start with their charges. ⚡ Fill charges sets the rest. The Necklace of Fireballs counts its beads, the Ring of Spell Storing its stored spell levels, and the Pearl of Power its daily use.",

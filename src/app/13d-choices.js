@@ -1140,8 +1140,27 @@ function coreBackgroundSelectionRules(c){
 function coreBackgroundFixedTools(B){
   return String(B?.tools||"").split(/,\s*/).filter(n=>n&&!/^one (?:type of artisan's tools|musical instrument|gaming set)$/i.test(n)).join(", ");
 }
+/* An older book background used under the 2024 rules has no Origin feat of its own: the player picks one
+   (C4 QA, owner 2026-12-09), from the Origin feats the campaign's books allow. */
+function legacyOriginFeatBackground(ed,name){
+  const H=HB_BG[name];
+  if(ed!=="2024"||!H?.book||H.pend||BG_DATA["2024"][name]||backgroundStructuredRecord(ed,name))return null;
+  const B=bgInfo(ed,name);
+  return B&&B.hb&&!B.feat&&!B.featChoice?H:null;
+}
+function legacyOriginFeatOptions(){
+  const rules=typeof currentSourceRules==="function"?currentSourceRules():null;
+  return featList("2024").filter(F=>F[4]==="o"&&!F[5]&&sourceAllowed(rules,F[6],F[5])).map(F=>F[0]);
+}
+function legacyOriginFeatRules(c){
+  const H=legacyOriginFeatBackground(edOf(c),c.bg);if(!H)return [];
+  return [{id:"origin-feat",label:"Origin feat",count:1,options:legacyOriginFeatOptions(),effect:"feat",
+    rules:"This background comes from an older book, so under the 2024 rules you choose its Origin feat.",
+    key:JSON.stringify(["background","2024",H.src,H.id||c.bg,"origin-feat"])}];
+}
 function backgroundSelectionRules(c) {
   const ed=edOf(c), bg=HB_BG[c.bg];
+  const origin=legacyOriginFeatRules(c);if(origin.length)return origin;
   if(backgroundStructuredRecord(ed,c.bg))return coreBackgroundSelectionRules(c);
   const legacy=legacySupplementRules(c);if(legacy)return legacy;
   if(!bg?.book||!bg.recoveryId||bg.pend||bg.ed!==ed||ed!=="2014") return [];
