@@ -94,9 +94,10 @@ select option{background:#1c1510}
 
 /* ---- Home ---- */
 body:has(#view-home.active){background:#0d0b09 url("/assets/ru-hero-wide.webp") center top/cover no-repeat fixed!important}
-body:has(#view-home.active) #fside,body:has(#view-home.active) #fsideShade{display:none}
+/* laptops: Home is full width with the top bar only; phones keep the side panel behind More */
+@media(min-width:601px){body:has(#view-home.active) #fside,body:has(#view-home.active) #fsideShade{display:none}
 body:has(#view-home.active){padding-left:0}
-body:has(#view-home.active) header{margin-left:0}
+body:has(#view-home.active) header{margin-left:0}}
 body:has(#view-home.active) main{max-width:1440px}
 #view-home{padding-top:10px}
 .ru-hero{display:grid;grid-template-columns:51% 49%;min-height:clamp(300px,31vw,465px);align-items:center}
