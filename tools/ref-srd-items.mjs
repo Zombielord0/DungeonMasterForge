@@ -11,6 +11,16 @@ const SRD_RESISTANCE_ITEMS = new Map([
  ["Green Dragon Scale Mail",219],["Red Dragon Scale Mail",219],["Silver Dragon Scale Mail",219],
  ["White Dragon Scale Mail",219]
 ]);
+// Passive wearer effects (advantage on saves against spells, a skill or initiative; one resistance) whose
+// SRD 5.1 text was checked against the official PDF (2026-12-08 magic item QA-2). The archive text is the
+// fingerprinted SRD 5.1 payload above. Pages are left out until checked against the same printing as the list above.
+const SRD_PASSIVE_ITEMS = new Map([
+ ["Cloak of the Bat",null],["Holy Avenger",null],["Mantle of Spell Resistance",null],["Robe of the Archmagi",null],
+ ["Rod of Alertness",null],["Spellguard Shield",null],["Staff of the Magi",null],
+ ...["Acid","Cold","Fire","Force","Lightning","Necrotic","Poison","Psychic","Radiant","Thunder"].map(t=>["Ring of "+t+" Resistance",null])
+]);
+// Typos in the archive's type lines, corrected after the fingerprint check.
+const TYPE_TYPOS = [[/\bWondous\b/g,"Wondrous"]];
 const fail=m=>{throw new Error("Legacy SRD item: "+m)};
 export function verifyLegacyItemArchive(items) {
  const a=items["2014"].mi.filter(x=>!x.src);
@@ -22,11 +32,12 @@ export function correctLegacyItemMetadata(items) {
  return {...items,"2014":{...items["2014"],mi:items["2014"].mi.map(p=>{
   if(p.src)return p;
   // Preserve explicit provenance only for rows independently verified against SRD 5.1.
-  const sourcePage=SRD_RESISTANCE_ITEMS.get(p.n);
-  const sourced=sourcePage?{...p,rulesSource:"SRD 5.1",rulesSourcePage:sourcePage}:p;
+  const sourcePage=SRD_RESISTANCE_ITEMS.get(p.n)??SRD_PASSIVE_ITEMS.get(p.n);
+  const typed=TYPE_TYPOS.some(([re])=>new RegExp(re.source).test(p.type||""))?{...p,type:TYPE_TYPOS.reduce((t,[re,to])=>t.replace(re,to),p.type)}:p;
+  const sourced=SRD_RESISTANCE_ITEMS.has(p.n)||SRD_PASSIVE_ITEMS.has(p.n)?{...typed,rulesSource:"SRD 5.1",...(sourcePage?{rulesSourcePage:sourcePage}:{})}:typed;
   if(!Object.hasOwn(CORRECTIONS,p.n))return sourced;
   const c=CORRECTIONS[p.n];
-  return {...sourced,...c,type:p.type.replace(/^Staff, very rare\b/i,"Staff, "+c.r.toLowerCase())};
+  return {...sourced,...c,type:sourced.type.replace(/^Staff, very rare\b/i,"Staff, "+c.r.toLowerCase())};
  })}};
 }
 // SRD 5.1 "Shield, +1, +2, or +3", missing from the archive (C7 QA-14, 2026-12-08). One row per bonus, as the archive

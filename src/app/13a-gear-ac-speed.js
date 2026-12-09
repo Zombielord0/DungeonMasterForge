@@ -402,6 +402,8 @@ function itemResistanceTypes(c) {
         if (selected.length) selected.forEach(type => out.add(type));
       }
     }
+    // SRD 5.1 Belt of Dwarvenkind: a wearer who isn't a dwarf has "Resistance against poison damage" (QA-2, 2026-12-08).
+    if (ed === "2014" && ref?.kind === "magic" && !ref.src && /^belt of dwarvenkind$/i.test(String(ref.n || "").trim()) && c.race !== "Dwarf") out.add("poison");
     // The complete 2024 Ring of Elemental Command projection uses selected-plane shorthand.
     if (ed === "2024" && /^ring of elemental command \((?:air|earth|fire|water)\)$/i.test(String(i.n || "").trim())) {
       const text = inventoryActiveRuleText(i, ref, ed);

@@ -51,8 +51,8 @@ function itLoad() {
   IT.data = {};
   for (const ed of Object.keys(raw)) {
     const L = [];
-    raw[ed].eq.forEach((e, i) => L.push({ id: `${ed}-g${i}`, kind: "gear", n: e.n, cat: e.cat, g: e.g, c: e.c, gp: e.gp, w: e.w, st: e.st, d: e.d, packQty: e.packQty, weightBasis:e.weightBasis, contents:e.contents, rk: -2 }));
-    raw[ed].mi.forEach((m, i) => { const p = magicPrice(m); L.push({ id: m.k ? `${ed}-${m.k}` : `${ed}-m${i}`, src: m.src, page: m.page, kind: "magic", ed, recoveryId:m.recoveryId, rulesSource:m.rulesSource, rulesSourcePage:m.rulesSourcePage, rulesSourceLines:m.rulesSourceLines, manualEffects:m.manualEffects, referenceOnly:m.referenceOnly, rulesSummary:m.rulesSummary, attackBonus:m.attackBonus, damageBonus:m.damageBonus, armorBonus:m.armorBonus, maxCharges:m.maxCharges, chargeRecharge:m.chargeRecharge, chargeActions:m.chargeActions, chargeDailyCosts:m.chargeDailyCosts, chargeReactionActions:m.chargeReactionActions, chargeUseWhileCarried:m.chargeUseWhileCarried, spellChargeCosts:m.spellChargeCosts, spellSaveDC:m.spellSaveDC, lastChargeVanish:m.lastChargeVanish,lastChargeDestroy:m.lastChargeDestroy,lastChargeNonmagical:m.lastChargeNonmagical,lastChargeNonmagicalValue:m.lastChargeNonmagicalValue,lastChargeQuarterstaff:m.lastChargeQuarterstaff,lastChargePlusTwo:m.lastChargePlusTwo,lastChargeRecovery:m.lastChargeRecovery,chargeAbsorption:m.chargeAbsorption,lifetimeAbsorption:m.lifetimeAbsorption,dailyAbilities:m.dailyAbilities,chargeRetributiveStrike:m.chargeRetributiveStrike,chargeDailyAction:m.chargeDailyAction, n: m.n, cat: m.cat, type: m.type, r: m.r, rk: m.rk, att: m.att, cons: m.cons, base: m.base, c: p.text, gp: p.gp, st: [], d: m.d }); });
+    raw[ed].eq.forEach((e, i) => L.push({ id: `${ed}-g${i}`, kind: "gear", magicRarity: e.r, n: e.n, cat: e.cat, g: e.g, c: e.c, gp: e.gp, w: e.w, st: e.st, d: e.d, packQty: e.packQty, weightBasis:e.weightBasis, contents:e.contents, rk: -2 }));
+    raw[ed].mi.forEach((m, i) => { const p = magicPrice(m); L.push({ id: m.k ? `${ed}-${m.k}` : `${ed}-m${i}`, src: m.src, page: m.page, kind: "magic", ed, recoveryId:m.recoveryId, rulesSource:m.rulesSource, rulesSourcePage:m.rulesSourcePage, rulesSourceLines:m.rulesSourceLines, manualEffects:m.manualEffects, referenceOnly:m.referenceOnly, rulesSummary:m.rulesSummary, attackBonus:m.attackBonus, damageBonus:m.damageBonus, armorBonus:m.armorBonus, maxCharges:m.maxCharges, chargeRecharge:m.chargeRecharge, chargeActions:m.chargeActions, chargeDailyCosts:m.chargeDailyCosts, chargeReactionActions:m.chargeReactionActions, chargeUseWhileCarried:m.chargeUseWhileCarried, spellChargeCosts:m.spellChargeCosts, spellSaveDC:m.spellSaveDC, lastChargeVanish:m.lastChargeVanish,lastChargeDestroy:m.lastChargeDestroy,chargeStart:m.chargeStart,chargeUnit:m.chargeUnit,lastChargeNonmagical:m.lastChargeNonmagical,lastChargeNonmagicalValue:m.lastChargeNonmagicalValue,lastChargeQuarterstaff:m.lastChargeQuarterstaff,lastChargePlusTwo:m.lastChargePlusTwo,lastChargeRecovery:m.lastChargeRecovery,chargeAbsorption:m.chargeAbsorption,lifetimeAbsorption:m.lifetimeAbsorption,dailyAbilities:m.dailyAbilities,chargeRetributiveStrike:m.chargeRetributiveStrike,chargeDailyAction:m.chargeDailyAction, n: m.n, cat: m.cat, type: m.type, r: m.r, rk: m.rk, att: m.att, cons: m.cons, base: m.base, c: p.text, gp: p.gp, st: [], d: m.d }); });
     L.forEach(x => { x.hay = x.n.toLowerCase(); x.hayD = (x.n + " " + x.cat + " " + (x.type || "") + " " + x.d).toLowerCase(); });
     IT.data[ed] = L;
   }
@@ -108,11 +108,12 @@ function itFiltered() {
   return list;
 }
 function itTypeLine(x) {
-  return `${x.type || x.cat}${x.kind !== "gear" ? ", " + rarName(x).toLowerCase() : ""}${x.att ? ` (requires attunement${x.att.replace(/^Required/, "")})` : ""}`;
+  return `${x.type || x.cat}${x.kind !== "gear" ? ", " + rarName(x).toLowerCase() : x.magicRarity ? `, ${String(x.magicRarity).toLowerCase()} magic item` : ""}${x.att ? ` (requires attunement${x.att.replace(/^Required/, "")})` : ""}`;
 }
 function itStats(x) {
   const st = [];
   if (x.kind !== "gear") st.push(["Rarity", rarName(x)]);
+  else if (x.magicRarity) st.push(["Rarity", x.magicRarity]); /* gear that is also a magic item, like the 2024 Potion of Healing */
   (x.st || []).forEach(s => st.push(s));
   if (x.kind !== "gear") st.push(["Attunement", x.att ? "Required" + x.att.replace(/^Required/, "") : "Not required"]);
   st.push([x.kind === "gear" ? "Cost" : "Price", x.c]);
@@ -363,6 +364,7 @@ function itGive(x, quiet) {
   const ex = !charged && c.inv.find(i => !i.artificerOrigin&&!i.artificerInfusion&&i.ref === x.id&&(!units||i.ammunitionUnits===true));
   if (ex) ex.qty = (+ex.qty || 0) + lot;
   else c.inv.push({ id: uid("i"), ref: x.id, itemRules: inventoryRulesSnapshot(x), n: x.n, qty: lot, w: lotWeight/lot, ...(units?{ammunitionUnits:true}:{}), att: !!x.att, attuned: false, value: units?x.c+" per "+lot:x.c, note: x.kind === "gear" ? "" : `${rarName(x)} ${String(x.cat).toLowerCase()}` });
+  if (charged && !ex) itemChargeStartFull(c.inv[c.inv.length - 1], (x.id ? itFind(x.id) : null) || x); /* a new charged item starts full (IDEA-2) */
   pcPersist(); if (!quiet) toast(`${x.n} given to ${c.name}`); return true;
 }
 function itLoot(x) {

@@ -135,9 +135,17 @@ function itemSpellList(c) {
 }
 function itemSpellsHTML(c) {
   const L = itemSpellList(c); if (!L.length) return "";
-  const own = c.spell ? `your spell save DC ${c.spell.dc}, attack +${c.spell.atk}` : "";
+  /* SRD: a spell cast from an item with your own spellcasting ability; with none, the modifier is +0
+     and your Proficiency Bonus still applies (DC 8 + PB, attack +PB). Show only what the item's spells use. */
+  const caster = !!c.spell && pcCastClasses(c).some(k => k.cantrips || k.max > 0), pb = +c.prof || 2;
+  const own = x => {
+    const known = x.spells.every(g => g.sp), save = !known || x.spells.some(g => g.sp.save), atk = !known || x.spells.some(g => g.sp.at);
+    const parts = [x.dc && save ? `save DC ${x.dc}` : save ? `${caster ? "your spell save DC" : "save DC"} ${caster ? c.spell.dc : 8 + pb}` : "",
+      atk ? `${caster ? "your spell attack" : "spell attack"} ${sgn(caster ? +c.spell.atk : pb)}` : ""].filter(Boolean);
+    return parts.length ? " · " + parts.join(", ") + (!caster && (!x.dc && save || atk) ? " (no spellcasting ability: +0 and your proficiency bonus)" : "") : "";
+  };
   return `<div class="item-spells"><div class="prep-lv">From magic items</div>${L.map(x => `<div class="item-spell" data-item-spells="${esc(x.i.id || x.at)}">
-    <div class="item-spell-h"><b>${esc(x.i.n)}</b> <span class="muted">${x.left === null ? "set its charges in Item details first" : `${esc(x.left)} of ${esc(x.max)} charge${x.max === 1 ? "" : "s"} left`}${x.dc ? ` · save DC ${esc(x.dc)}` : own ? ` · ${own}` : ""}</span></div>
+    <div class="item-spell-h"><b>${esc(x.i.n)}</b> <span class="muted">${x.left === null ? "set its charges in Item details first" : `${esc(x.left)} of ${esc(x.max)} charge${x.max === 1 ? "" : "s"} left`}${esc(own(x))}</span></div>
     ${x.spells.map(g => `<div class="item-spell-row">${g.sp?.id ? `<button type="button" class="prep-spell-info" data-prep-spell-info="${esc(g.sp.id)}" aria-haspopup="dialog" aria-label="Spell details: ${esc(g.name)}"><b>${esc(g.name)}</b></button>` : `<b>${esc(g.name)}</b>`}
       ${g.casts.map(k => `<button type="button" class="btn sm" data-item-cast="${esc(x.at)}" data-item-cast-k="${esc(k.k)}" ${k.ready ? "" : "disabled"}>Cast${k.lv ? ` at level ${k.lv}` : ""} · ${k.cost} charge${k.cost === 1 ? "" : "s"}</button>`).join("")}</div>`).join("")}</div>`).join("")}
     <p class="hint">Casting from an item uses its charges, not your spell slots. Resolve the spell with the item's rules.</p></div>`;

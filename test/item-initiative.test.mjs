@@ -79,9 +79,10 @@ test("initiative advantage follows active item rules without trusting the 2014 D
       const legacyWarning = IT.data["2014"].find(x => x.n === "Weapon of Warning");
       legacy.inv.push({ id: "legacy-warning", ref: legacyWarning.id, n: legacyWarning.n, qty: 1, eq: true, attuned: true });
       const uncertifiedLegacyBookTextIgnored = !rollState(legacy, "init", "dex").adv.some(x => x.includes("Weapon of Warning"));
-      const legacyMantle = IT.data["2014"].find(x => x.n === "Mantle of Spell Resistance");
-      legacy.inv.push({ id: "legacy-mantle", ref: legacyMantle.id, n: legacyMantle.n, qty: 1, eq: true, attuned: true });
-      const uncertifiedLegacySpellSaveIgnored = !rollState(legacy, "save", "wis", { spellSave: true }).adv.some(x => x.includes("Mantle of Spell Resistance"));
+      /* Mantle of Spell Resistance is SRD 5.1-certified since the 2026-12-08 item QA; the Scarab's rules still cite the DMG */
+      const legacyScarab = IT.data["2014"].find(x => x.n === "Scarab of Protection");
+      legacy.inv.push({ id: "legacy-scarab", ref: legacyScarab.id, n: legacyScarab.n, qty: 1, eq: true, attuned: true });
+      const uncertifiedLegacySpellSaveIgnored = !rollState(legacy, "save", "wis", { spellSave: true }).adv.some(x => x.includes("Scarab of Protection"));
       legacy.inv.push({ id: "homebrew-warning", n: "Homebrew Warning", qty: 1, eq: true,
         itemRules: { kind: "custom", n: "Homebrew Warning", d: "You have Advantage on your Initiative rolls." } });
       const explicitHomebrewWorks = rollState(legacy, "init", "dex").adv.some(x => x.includes("Homebrew Warning"));

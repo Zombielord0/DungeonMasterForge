@@ -469,3 +469,26 @@ export function addSrdStaffRodChargeContracts(items){
  }
  return out;
 }
+
+// SRD 5.1 and SRD 5.2.1 (magic item QA ideas, 2026-12-08): Necklace of Fireballs beads (a finite pool of
+// 1d6 + 3, gone with the last bead), Ring of Spell Storing levels (up to 5 stored, 1d6 - 1 when found; the
+// wearer refills it by hand when someone casts into it) and Pearl of Power (one use until the next dawn).
+export function addSrdTrackedPoolContracts(items){
+ const out={...items};
+ for(const ed of ["2014","2024"]){
+  const rows=items[ed].mi,one=n=>{
+   const f=rows.filter(x=>x.n===n&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary);
+   if(f.length!==1)throw Error("SRD tracked pool source mismatch: "+ed+" "+n);return f[0];};
+  const neck=one("Necklace of Fireballs"),ring=one("Ring of Spell Storing"),pearl=one("Pearl of Power");
+  if(!/1d6 \+ 3 beads/.test(neck.d)||!/save DC 15/.test(neck.d)||!/hurl multiple beads/i.test(neck.d))throw Error("SRD Necklace of Fireballs text: "+ed);
+  if(!/up to 5 levels worth of spells/.test(ring.d)||!/1d6 [-−] 1 levels/.test(ring.d))throw Error("SRD Ring of Spell Storing text: "+ed);
+  if(!/regain one expended spell slot/i.test(pearl.d)||!/until the next dawn/i.test(pearl.d))throw Error("SRD Pearl of Power text: "+ed);
+  const beads=Object.fromEntries([1,2,3,4,5,6,7,8,9].map(n=>[n===1?"Throw 1 bead (Fireball, DC 15)":"Throw "+n+" beads at once (one bigger Fireball, DC 15)",n]));
+  const levels=Object.fromEntries([1,2,3,4,5].map(n=>["Cast a stored level "+n+" spell",n]));
+  out[ed]={...items[ed],mi:rows.map(x=>
+   x===neck?{...x,maxCharges:9,chargeRecharge:{at:"none",dice:0,add:0},chargeActions:beads,chargeStart:{dice:6,add:3},lastChargeDestroy:true,chargeUnit:"bead"}:
+   x===ring?{...x,maxCharges:5,chargeRecharge:{at:"none",dice:0,add:0},chargeActions:levels,chargeStart:{dice:6,add:-1},chargeUnit:"stored spell level"}:
+   x===pearl?{...x,dailyAbilities:{regain:ed==="2014"?"Regain one expended spell slot (level 4 or higher comes back as level 3)":"Regain one expended spell slot of level 3 or lower"}}:x)};
+ }
+ return out;
+}

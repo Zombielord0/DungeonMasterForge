@@ -198,7 +198,7 @@ const { chromium } = require("playwright");
       const c = rosterCur();
       c.inv.push({ id: uid("i"), n: "Odd wand", qty: 1, eq: true, itemRules: { kind: "custom", maxCharges: 1, chargeRecharge: { at: "none", dice: 0, add: 0 }, spellChargeCosts: { Fireball: 1 }, spellSaveDC: "<b id=forgedDc>15</b>" } });
       renderRosterMain(); const box = [...document.querySelectorAll("#sec-spells .item-spell")].find(x => /Odd wand/.test(x.textContent));
-      const out = { listed: !!box, markup: !!document.getElementById("forgedDc"), dcText: box ? /save DC/.test(box.textContent) : null };
+      const out = { listed: !!box, markup: !!document.getElementById("forgedDc"), dcText: box ? /(?<!spell )save DC 15/.test(box.textContent) : null /* since the 2026-12-08 item QA the character's own DC shows instead */ };
       c.inv.pop(); renderRosterMain(); return out;
     });
     assert.deepEqual(forged, { listed: true, markup: false, dcText: false }, "a save DC that isn't a whole number is left out, never shown as markup");

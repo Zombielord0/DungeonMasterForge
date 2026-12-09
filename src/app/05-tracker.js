@@ -346,6 +346,7 @@ document.addEventListener("change", e => {
   const ex = plain(ref) && p.inv.find(i => i.n.toLowerCase() === String(it.item || "").toLowerCase() && plain(inventoryCatalogItem(i, edOf(p))) && !i.itemCharge && !i.itemDaily && !i.rodEnergy);
   if (ex) ex.qty = (+ex.qty || 1) + 1;
   else p.inv.push({ id: uid("i"), ref: ref ? ref.id : it.ref, itemRules: it.itemRules || inventoryRulesSnapshot(ref), n: it.item || "Loot", qty: 1, w: ref ? ref.w || 0 : 0, att: !!(ref && ref.att), attuned: false, value: it.value || (ref ? ref.c : ""), note: String(it.notes || "").slice(0, 120) });
+  if (!ex && ref) itemChargeStartFull(p.inv[p.inv.length - 1], ref); /* a new charged item starts full (IDEA-2) */
   it.holder = p.name; it.givenTo = p.name; Store.save(camp); pcPersist();
   toast(`${it.item || "Loot"} given to ${p.name}`); renderTracker();
 });

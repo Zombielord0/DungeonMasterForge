@@ -54,7 +54,7 @@ import { itemContentAudit } from "./item-content-audit.mjs";
 import {recoverOpenSubclasses} from "./ref-open-subclasses.mjs";
 import { joinOptionPages, joinSpellPages } from "./extra-pages.mjs";
 import {verifyLegacyItemArchive,correctLegacyItemMetadata,addLegacySrdShields,verifyAndAnnotateLegacyItemLinks} from "./ref-srd-items.mjs";
-import {addSrdWandChargeContracts,addSrdWandFearChargeContracts,addSrdAccessoryChargeContracts,addSrdLuckBladeChargeContracts,addSrdStaffRodChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts,addSrdFiniteChargeContracts,addSrdCubicGateChargeContracts,addSrdCubeForceChargeContracts,addSrdScarabProtectionChargeContracts,addSrdRingOfShootingStarsChargeContracts,addSrdGemOfBrightnessChargeContracts} from "./ref-srd-item-charges.mjs";
+import {addSrdWandChargeContracts,addSrdWandFearChargeContracts,addSrdAccessoryChargeContracts,addSrdLuckBladeChargeContracts,addSrdStaffRodChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts,addSrdFiniteChargeContracts,addSrdCubicGateChargeContracts,addSrdCubeForceChargeContracts,addSrdScarabProtectionChargeContracts,addSrdRingOfShootingStarsChargeContracts,addSrdGemOfBrightnessChargeContracts,addSrdTrackedPoolContracts} from "./ref-srd-item-charges.mjs";
 import {buildRevisedGlossary} from "./ref-srd-2024-glossary.mjs";
 import { buildLegacyConditions, buildLegacyRules, conditionRules } from "./srd-conditions.mjs";
 import {correctRevisedItemVariants} from "./ref-srd-2024-item-variants.mjs";
@@ -135,7 +135,8 @@ const cubeForceItems = addSrdCubeForceChargeContracts(cubicGateItems);
 const scarabChargeItems = addSrdScarabProtectionChargeContracts(cubeForceItems);
 const shootingStarRingItems = addSrdRingOfShootingStarsChargeContracts(scarabChargeItems);
 const gemChargeItems = addSrdGemOfBrightnessChargeContracts(shootingStarRingItems);
-const correctedItems = applyRecoveredCoreItems(gemChargeItems, approvedRecovery);
+const trackedPoolItems = addSrdTrackedPoolContracts(gemChargeItems);
+const correctedItems = applyRecoveredCoreItems(trackedPoolItems, approvedRecovery);
 const emittedCatalogs = {};
 for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"], ["items", "itemData"],
   ["extra-spells", "spellExtra"], ["extra-monsters", "monsterExtra"], ["extra-items", "itemExtra"], ["extra-options", "optionExtra"], ["extra-books", "bookData"], ["book-references", "bookReferences"],

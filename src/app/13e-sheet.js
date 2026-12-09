@@ -42,9 +42,13 @@ function renderRosterMain() {
   if (!c.spell && CLASS_DATA[c.cls] && [{ cls: c.cls, lv: c.level, subclass: c.subclass }, ...(c.multi || [])].some(x => x && subCaster(x.cls,x.subclass,edOf(c),characterSubclassPrinting(c,x.cls),c.race) && +x.lv >= 3)) { const cur = c.hpCur; pcLevelTo(c, c.level); if (cur !== undefined && cur !== "") c.hpCur = Math.min(+cur, c.hp); pcPersist(); }
   const moved = pcInvUpgrade(c), synced = pcSubSync(c), nums = pcSubNumbers(c);
   let repairedAttunement = false;
+  const unattuned = [];
   for (const item of c.inv) {
-    if (clearUnsupportedAttunement(c, item)) repairedAttunement = true;
+    const issue = item?.attuned ? inventoryAttunementIssue(c, inventoryCatalogItem(item, edOf(c))) : "";
+    if (clearUnsupportedAttunement(c, item)) { repairedAttunement = true; if (issue) unattuned.push(`${item.n || "An item"} (${issue.replace(/\.$/, "")})`); }
   }
+  /* Tell the player why an item stopped being attuned, for example after a species or alignment change. */
+  if (unattuned.length) toast(`No longer attuned: ${unattuned.join("; ")}.`);
   pcRecompute(c);
   c.attacks = pcAttacks(c);
   if (moved || synced || nums || repairedAttunement) pcPersist();
@@ -109,6 +113,15 @@ function characterPartyActions(c) {
 function inventoryAttunementCount(c) {
   const count=artificerAttunedCount(c),limit=artificerAttunementLimit(c);
   return `<b id="rcAttunementCount" class="${count > limit ? "over" : ""}">${count} / ${limit}</b>`;
+}
+/* The attuned count beside the Inventory heading, and a warning when a character (often an import) is over the limit. */
+function inventoryAttunementHead(c) {
+  const count=artificerAttunedCount(c),limit=artificerAttunementLimit(c);
+  return `<span id="rcAttuneHead" class="muted${count > limit ? " over" : ""}" title="Items attuned out of the most allowed">Attuned ${count} / ${limit}</span>`;
+}
+function inventoryAttunementWarning(c) {
+  const count=artificerAttunedCount(c),limit=artificerAttunementLimit(c);
+  return count > limit ? `<p class="warn" id="rcAttuneOver">Attuned to ${count} items, but the limit is ${limit}. Untick Attuned on ${count - limit === 1 ? "one item" : (count - limit) + " items"}.</p>` : `<p id="rcAttuneOver" hidden></p>`;
 }
 const hasSheetSpells = c => !!c.spell || (c.prepared || []).some(p => p.src) ||
   (edOf(c) === "2014" && c.race === "Elf" && c.sub === "High Elf");
@@ -250,7 +263,8 @@ function rosterHTML(c) {
   ${backgroundSelectionsHTML(c)}
   ${featsSecHTML(c)}
   ${compSectionHTML(c)}
-  <div class="sec" id="sec-gear" data-table-group="gear"><div class="sec-h"><h3>Inventory</h3><span class="sp"></span><a class="btn sm" href="#items" data-ra="browse" style="text-decoration:none">Browse items</a><button class="btn sm primary" type="button" data-ra="addInv">+ Add item</button></div>
+  <div class="sec" id="sec-gear" data-table-group="gear"><div class="sec-h"><h3>Inventory</h3>${inventoryAttunementHead(c)}<span class="sp"></span>${itemChargeUnset(c).length ? `<button class="btn sm" type="button" data-ra="itemFill" title="Set the charges of items that have none tracked yet">⚡ Fill charges</button>` : ""}${itemDawnTargets(c).length ? `<button class="btn sm" type="button" data-ra="itemDawn" title="Recharge magic items for a new dawn">🌅 New dawn</button>` : ""}<a class="btn sm" href="#items" data-ra="browse" style="text-decoration:none">Browse items</a><button class="btn sm primary" type="button" data-ra="addInv">+ Add item</button></div>
+    ${inventoryAttunementWarning(c)}
     <div class="row rc-coins">${["cp", "sp", "ep", "gp", "pp"].map(k => `<label>${k.toUpperCase()}<input type="number" min="0" data-rcoin="${k}" value="${+c.coins[k] || 0}"></label>`).join("")}</div>
     ${c.inv.length ? `<table class="foes rc-inv"><thead><tr><th>Qty</th><th>Item</th><th>Notes</th><th>Equip</th><th>Attuned</th><th></th></tr></thead><tbody>${c.inv.map((i, ix) => `<tr>
       <td><input type="number" min="0" data-rinv="qty" data-iid="${esc(i.id)}" value="${esc(i.qty)}" style="width:64px" aria-label="Quantity"></td>
@@ -537,6 +551,7 @@ spFiltersSync();
     if (rs) {
       const kind = rs.dataset.rest, back = pcRest(c, kind), fxEnded = c.fxEnded; delete c.fxEnded; pcPersist(); renderRosterMain();
       toast(kind === "long" ? `${c.name} takes a long rest${coreElfTrance(c)?" (4-hour Trance)":""}: ${darakhulHungerBlocked(c)?"Hunger for Flesh blocks HP and exhaustion recovery":"full hit points"}${back.length ? ", " + back.join(", ").toLowerCase() + " restored" : ""}${fxEnded ? ". Active effects ended" : ""}` : back.length ? `${c.name} takes a short rest: ${back.join(", ").toLowerCase()} regained${fxEnded ? ". Active abilities ended" : ""}` : `${c.name} takes a short rest.${fxEnded ? " Active abilities ended." : " Nothing to regain."}`);
+      if (kind === "long") itemDawnAsk(c, true);
     }
   });
   main.addEventListener("change", e => {
@@ -648,6 +663,7 @@ spFiltersSync();
       if((i.artificerOrigin||i.artificerInfusion)&&["qty","n"].includes(f)){t.value=i[f];toast("Artificer-created and infused items are individual objects. Use the class feature to change them.");return;}
       if(f==="attuned"&&t.checked){const issue=inventoryAttunementIssue(c,inventoryCatalogItem(i,edOf(c)));if(issue){t.checked=false;toast(issue);return;}}
       if(f==="attuned"&&t.checked&&!i.attuned&&artificerAttunedCount(c)>=artificerAttunementLimit(c)){t.checked=false;toast("Attunement limit reached.");return;}
+      if(f==="attuned"&&t.checked){const note=inventoryAttunementNote(c,inventoryCatalogItem(i,edOf(c)));if(note)toast(note);}
       i[f] = f === "attuned" || f === "eq" ? t.checked : f === "qty" ? Math.max(0, +t.value || 0) : t.value;
       c.attacks = pcAttacks(c); pcACApply(c); pcPersist();
       if (f === "attuned" || f === "eq") renderRosterMain();
@@ -656,6 +672,8 @@ spFiltersSync();
           const row = t.closest("tr");
           $("[data-attunement-cell]", row).innerHTML = inventoryAttunementControl(i, edOf(c));
           $("#rcAttunementCount", main).outerHTML = inventoryAttunementCount(c);
+          $("#rcAttuneHead", main).outerHTML = inventoryAttunementHead(c);
+          $("#rcAttuneOver", main).outerHTML = inventoryAttunementWarning(c);
           $("[data-item-details]", row).setAttribute("aria-label", i.n ? "Item details for " + i.n : "Item details");
           $('[data-rinv="eq"]', row).setAttribute("aria-label", "Equip " + i.n);
         }
@@ -724,6 +742,8 @@ spFiltersSync();
       }
       else if (k === "addInv") { c.inv.push({ id: uid("i"), n: "", qty: 1, note: "", att: false }); pcPersist(); renderRosterMain(); const ins = $$('[data-rinv="n"]', main); if (ins.length) ins[ins.length - 1].focus(); }
       else if (k === "browse") IT.target = c.id;
+      else if (k === "itemDawn") itemDawnAsk(c, false);
+      else if (k === "itemFill") itemChargeFillAsk(c);
       else if (k === "addFeat") { FT.target = c.id; FT.ed = edOf(c); FT.q = ""; const q = $("#ftQ"); if (q) q.value = ""; location.hash = "feats"; window.scrollTo(0, 0); }
       else if (k === "prep") {
         const p = $("#rcPrepPanel"); p.classList.toggle("hidden"); const open = !p.classList.contains("hidden");

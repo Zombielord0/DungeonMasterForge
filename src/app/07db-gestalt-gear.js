@@ -85,6 +85,7 @@ function gbItemResults(q) {
     if (f === "attuned" && t.checked) {
       const err = gbAttuneError(c, i); if (err) { t.checked = false; toast(err); return; }
       if (gbAttunedCount(c) >= gbAttuneLimit(c)) { t.checked = false; toast(`Attunement limit reached: ${gbAttuneLimit(c)} items (§16).`); return; }
+      const note = inventoryAttunementNote(c, inventoryCatalogItem(i, "2024")); if (note) toast(note);
     }
     if (f === "eq" || f === "attuned") i[f] = t.checked;
     else if (f === "qty") i.qty = Math.max(0, Math.min(99999, Math.trunc(+t.value || 0)));
