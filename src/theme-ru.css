@@ -67,7 +67,7 @@ header .btn.sm,.news-btn{border-radius:10px}
 .btn.danger{color:#ffb4a8}
 .icon-btn:hover{border-color:var(--ru-gold-dim)}
 input[type=text],input[type=number],input[type=date],input[type=search],input[type=email],input[type=password],select,textarea{
-  background:#100d0b;border:1px solid #9b7947;color:#f9e8cb;box-shadow:inset 0 2px 5px #000b}
+  background:linear-gradient(180deg,#0e0b09,#15100c);border:1px solid #9b7947;color:#f9e8cb;box-shadow:inset 0 2px 5px #000b}
 input:focus,select:focus,textarea:focus{border-color:#ffd17e;box-shadow:inset 0 2px 5px #000b,0 0 0 2px #ffd17e55}
 select option{background:#1c1510}
 .chip,.check,.tag,.mini,.item{border-color:#4b3720}
