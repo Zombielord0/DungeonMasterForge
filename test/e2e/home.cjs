@@ -36,7 +36,7 @@ const active = p => p.evaluate(() => document.querySelector("section.view.active
     check("the hero art is the page background", await p.evaluate(() => /ru-hero-wide\.\w+\.webp/.test(getComputedStyle(document.body).backgroundImage)));
     check("six tool tiles and two roles", await p.evaluate(() => document.querySelectorAll("#view-home .ru-feature").length === 6 && document.querySelectorAll("#view-home .ru-role").length === 2));
     /* offline there is no party: its tabs are hidden in the top bar too */
-    check("players' tabs are hidden offline", await p.evaluate(() => ["party", "journal", "whispers"].every(v => document.querySelector(`.ru-menu a[href="#${v}"]`).hidden)));
+    check("players' tabs are hidden offline", await p.evaluate(() => ["party", "journal", "whispers"].every(v => { const a = document.querySelector(`.ru-menu a[href="#${v}"]`); return a.hidden && getComputedStyle(a).display === "none"; })));
     check("every other tab is in the Tools or Compendium menus", await p.evaluate(() => [...document.querySelectorAll("#fside nav a[data-view]")].filter(a => !a.hidden).every(a => document.querySelector(`.ru-topnav a[href="#${a.dataset.view}"]`))));
     await p.click(".ru-drop:first-of-type summary"); await p.waitForTimeout(150);
     check("Tools opens its menu", await p.evaluate(() => document.querySelector(".ru-drop").open));

@@ -151,3 +151,5 @@ body:has(#view-home.active) main{max-width:1440px}
 /* the old iron corner rivets on cards and sections are retired (they stuck out 3px past the edge) */
 .card::before,.sec::before{display:none}
 .btn.sm{padding:3px 9px;line-height:19px}
+/* links to tabs this person can't open (22-ru-shell.js sets hidden); their own display rules would otherwise win */
+.ru-topnav a[hidden],.ru-menu a[hidden],#view-home a[hidden]{display:none!important}
