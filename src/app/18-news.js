@@ -2,6 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-09-lorwyn-species-traits", date:"2026-12-09", title:"Boggart, Faerie, Flamekin and Kithkin now work on the sheet", go:"roster", items:[
+    "These four Lorwyn species used to add nothing to a character. Now the sheet shows their traits: Boggart (darkvision, Fey Ancestry, Fury of the Small, Nimble Escape), Faerie and Flamekin (their spells, Flamekin darkvision and fire resistance), and Kithkin (Brave, Halfling Nimbleness, Luck, Naturally Stealthy). Shadowmoor darkvision, Faerie flight and Luck rerolls stay manual."
+  ] },
   { id:"2026-12-08-item-qa", date:"2026-12-08", title:"Magic items: dawn recharges, starting charges and attunement checks", go:"roster", items:[
     "🌅 New dawn: after a long rest the sheet asks whether a new day has dawned and recharges every magic item at once, rolling the dice for you. There's a New dawn button in the Inventory too.",
     "Charged items you give from the Items tab or the Tracker's loot start with their charges. ⚡ Fill charges sets the rest. The Necklace of Fireballs counts its beads, the Ring of Spell Storing its stored spell levels, and the Pearl of Power its daily use.",
