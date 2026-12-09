@@ -156,3 +156,7 @@ $("#liveGo").addEventListener("click", async () => {
 });
 $("#liveEnd").addEventListener("click", async () => { await liveHostStop(); LIVE_SENT.clear(); liveUi(); toast("The live table has ended."); });
 $("#liveLock").addEventListener("click", () => { LIVE.locked = !LIVE.locked; liveUi(); liveRefresh(); });
+/* players on the table don't ask the change counter: after each of the DM page's own reads, every connected player is handed
+   the counter just read (portal.js calls this; a failed read passes null and sends nothing). Hosting also counts as active. */
+function liveOnDmPulse(p) { if (LIVE.role === "dm" && p && typeof p === "object") liveSendAll(() => ({ t: "pulse", p })); }
+function liveHosting() { return LIVE.role === "dm"; }

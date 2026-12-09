@@ -70,6 +70,9 @@ const Portal = window.Portal = {
   userId: () => (S.user && S.user.id) || null,
   campId: () => (S.camp && S.camp.id) || null,
   ownerOf: id => (S.owners.get(id) || {}).id || null,
+  liveRelay: false,    /* the live table: the DM's browser passes the change counter on, so this page doesn't ask */
+  pulseFromLive: p => pulseFromLive(p),
+  pulseNow: () => pulseNow(),
   idleNow: () => { lastInput = 0; },   /* test:pulse: pretend nobody has touched the page for a while */
   myName: () => (S.camp && S.camp.displayName) || (S.user && S.user.name) || "",
 };
@@ -605,11 +608,12 @@ async function startCloud() {
    seconds and fetches only what changed. Tabs in one browser share the last answer, and nothing is asked while the page
    is hidden or nobody has touched it for 10 minutes (a player's page keeps going while the DM shows the turn order). */
 const PULSE_MS = 4000, PULSE_IDLE_MS = 60000, PULSE_SHARE_MS = 3000, PULSE_FULL_MS = 300000, PULSE_FALLBACK_MS = 30000, IDLE_MS = 600000;
+const PULSE_RELAY_MS = 15000; /* a player on the live table asks for itself again when the DM's browser hasn't passed a counter on for this long */
 const PULSE_KEY = "dmforge.pulse."; /* + campaign id: the last answer, shared by this browser's tabs (not in backups) */
 let lastInput = Date.now();
 /* idle: nobody has touched the page for 10 minutes. An idle page still checks the counter (which never wakes the database),
    once a minute instead of every 4 seconds, so a phone left on the table still sees a fight start (code review, 2026-11-29) */
-const pulseIdle = () => Date.now() - lastInput > IDLE_MS && !(!isDM() && S.shared && S.shared.turns);
+const pulseIdle = () => Date.now() - lastInput > IDLE_MS && !(!isDM() && S.shared && S.shared.turns) && !(isDM() && window.liveHosting && window.liveHosting());
 ["pointerdown", "keydown", "touchstart", "wheel", "scroll"].forEach(ev => addEventListener(ev, () => {
   const was = pulseIdle(); lastInput = Date.now(); if (was) pulseNow();
 }, { passive: true, capture: true }));
@@ -649,6 +653,37 @@ function pulseNow() {
   if (P.busy) { P.again = true; return; }
   clearTimeout(P.timer); pulseTick();
 }
+/* compares a counter answer with what this page has seen and loads what changed (p is null when the read failed) */
+async function pulseApply(P, p) {
+  const all = Object.keys(PULSE_LOAD);
+  if (!p) { if (++P.fails >= 3 && Date.now() - P.full > PULSE_FALLBACK_MS) { P.full = Date.now(); await pulseLoad(P, all); } return; } /* no counter: a slow full refresh */
+  P.fails = 0;
+  const t = p.t || {}, seen = P.seen || {};
+  let topics = all.filter(k => t[k] !== seen[k]);
+  /* the safety net, a first check with no baseline, or v changing with no topic (shouldn't happen now; harmless) */
+  if (!P.seen || Date.now() - P.full > PULSE_FULL_MS || (p.v !== P.v && !topics.length)) { topics = all; P.full = Date.now(); }
+  const failed = topics.length ? await pulseLoad(P, topics) : [];
+  if (!P.stopped) {
+    P.v = p.v; P.seen = { ...t };
+    failed.forEach(k => { P.seen[k] = seen[k] === t[k] ? undefined : seen[k]; }); /* not got through: ask again next time */
+  }
+}
+/* the live table (2026-12-09): the DM's browser hands a connected player the counter it just read. p is checked here, since it
+   crossed a connection: { v, t: { topic: value } } (the counter's values are short text codes; numbers are accepted too). Runs one at a time with the page's own checks. */
+async function pulseFromLive(p) {
+  const P = S.pulse;
+  if (!P || P.stopped || !Portal.liveRelay || isDM() || !Portal.cloud || !S.camp) return;
+  if (!p || typeof p !== "object" || !(typeof p.v === "string" || typeof p.v === "number") || !p.t || typeof p.t !== "object" || Array.isArray(p.t)) return;
+  const t = {}; for (const k of Object.keys(PULSE_LOAD)) if (typeof p.t[k] === "string" || typeof p.t[k] === "number") t[k] = p.t[k];
+  P.relayAt = Date.now();
+  if (P.busy) { P.relayed = { v: p.v, t }; return; }
+  P.busy = true;
+  try {
+    let q = { v: p.v, t };
+    while (q && !P.stopped) { P.relayed = null; await pulseApply(P, q); q = P.relayed; }
+  } catch (e) { console.error(e); }
+  finally { P.busy = false; }
+}
 async function pulseTick() {
   const P = S.pulse; if (!P || P.stopped) return;
   P.busy = true;
@@ -656,26 +691,19 @@ async function pulseTick() {
   try {
     if (Portal.cloud && S.camp && isDM()) await publishShared(); /* sends only when the Journal or turns changed */
     if (Portal.cloud && S.camp && !document.hidden && !P.stopped) {
-      const p = await pulseRead();
+      /* a player on the live table is told by the DM's browser instead (Portal.liveRelay, pulseFromLive) */
+      const relayed = Portal.liveRelay && !isDM() && Date.now() - (P.relayAt || 0) < PULSE_RELAY_MS; /* a DM page that went quiet (hidden tab) stops counting */
+      const p = relayed ? undefined : await pulseRead();
       if (P.stopped) return;
-      const all = Object.keys(PULSE_LOAD);
-      if (!p) { if (++P.fails >= 3 && Date.now() - P.full > PULSE_FALLBACK_MS) { P.full = Date.now(); await pulseLoad(P, all); } } /* no counter: a slow full refresh */
-      else {
-        P.fails = 0;
-        const t = p.t || {}, seen = P.seen || {};
-        let topics = all.filter(k => t[k] !== seen[k]);
-        /* the safety net, a first check with no baseline, or v changing with no topic (shouldn't happen now; harmless) */
-        if (!P.seen || Date.now() - P.full > PULSE_FULL_MS || (p.v !== P.v && !topics.length)) { topics = all; P.full = Date.now(); }
-        const failed = topics.length ? await pulseLoad(P, topics) : [];
-        if (!P.stopped) {
-          P.v = p.v; P.seen = { ...t };
-          failed.forEach(k => { P.seen[k] = seen[k] === t[k] ? undefined : seen[k]; }); /* not got through: ask again next time */
-        }
+      if (p !== undefined) {
+        await pulseApply(P, p);
+        if (isDM() && typeof window.liveOnDmPulse === "function") window.liveOnDmPulse(p); /* the live table tells its players */
       }
     }
   } catch (e) { console.error(e); }
   finally { P.busy = false; }
   if (P.stopped) return;
+  if (P.relayed && Portal.liveRelay) { const r = P.relayed; P.relayed = null; pulseFromLive(r); }
   if (P.again) { P.again = false; return pulseTick(); }
   P.timer = setTimeout(pulseTick, idle ? PULSE_IDLE_MS : PULSE_MS);
 }

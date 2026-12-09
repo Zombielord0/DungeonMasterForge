@@ -246,6 +246,29 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
       await rexCtx.close();
     }
 
+    // ---- players on the table ride the DM's change counter (Task 6b)
+    {
+      const rexCtx2 = await mkCtx(), rex2 = await rexCtx2.newPage(); watch(rex2, "rex2");
+      await signUp(rex2, "Rex", "rex2@example.com"); await rex2.waitForSelector("#jCode");
+      await rex2.fill("#jCode", code); await rex2.fill("#jName", "Rex"); await rex2.click("#joinForm button[type=submit]");
+      await rex2.waitForFunction(() => Portal.cloud && !Portal.isDM(), null, { timeout: 15000 });
+      await pl2.waitForFunction(() => LIVE.peers.get("dm") && LIVE.peers.get("dm").state === "open", null, { timeout: 20000 }).catch(() => { });
+      await pl2.evaluate(() => { location.hash = "#whispers"; });
+      await pl2.waitForSelector("#whispersMain [data-chat-open=party]");
+      await pl2.click("#whispersMain [data-chat-open=party]");
+      await rex2.waitForTimeout(500); await dm.waitForTimeout(5000);
+      const t0 = Date.now(); await dm.waitForTimeout(20000);
+      const lg = (await log()).filter(x => x.at >= t0 && /\/pulse$/.test(x.p));
+      const byPia = lg.filter(x => x.u === piaId).length;
+      const dmId = await dm.evaluate(() => Portal.userId());
+      const byDm2 = lg.filter(x => x.u === dmId).length;
+      check("connected players stop asking the counter", byPia === 0 && byDm2 >= 3 && byDm2 <= 7, JSON.stringify({ byPia, byDm2 }));
+      await rex2.evaluate(async () => { const me = await (await fetch("/api/me")).json(); await fetch(`/api/campaigns/${me.campaigns[0].id}/whispers`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ to: "party", body: "Relay hello" }) }); });
+      const got = await pl2.waitForFunction(() => /Relay hello/.test((document.querySelector(".chat-list") || {}).textContent || ""), null, { timeout: 10000 }).then(() => true).catch(() => false);
+      check("changes still reach a connected player", got);
+      await rexCtx2.close();
+    }
+
     // ---- the players' table view (Task 6)
     {
       const { devices } = require("playwright");
@@ -473,6 +496,17 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
       check("an aliased token sends no picture", fx && fx.spyPic === null && !!fx.plainPic && !fx.urlLeak, JSON.stringify(fx));
       check("room notes and content never reach the scene", fx && fx.noteLeak === false, JSON.stringify(fx));
       await offCtx.close();
+    }
+
+    // a dropped player goes back to asking (last: it closes the DM's page)
+    {
+      const pl3 = await plCtx.newPage(); watch(pl3, "pia3");
+      await pl3.goto(URL); await pl3.waitForFunction(() => window.Portal && Portal.cloud && !Portal.isDM() && typeof liveJoin === "function", null, { timeout: 15000 });
+      await pl3.evaluate(() => liveJoin()); await pl3.waitForTimeout(6000);
+      const tc = Date.now();
+      await dm.close().catch(() => { }); /* the DM's page goes away */
+      const back = await (async () => { const end = Date.now() + 10000; while (Date.now() < end) { if ((await log()).some(x => x.at >= tc && x.u === piaId && /\/pulse$/.test(x.p))) return true; await new Promise(r => setTimeout(r, 300)); } return false; })();
+      check("a dropped player goes back to asking", back);
     }
 
     check("no page errors", errs.length === 0, errs.slice(0, 3).join(" | "));

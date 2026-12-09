@@ -169,10 +169,15 @@ liveOn("nope", m => {
 });
 liveOn("peer", () => {
   if (LIVE.role !== "player") return;
+  if (window.Portal) Portal.liveRelay = true; /* the DM's browser passes the change counter on from here */
   liveOverlay(); liveRedraw();
   clearTimeout(LIVEV.hello); LIVEV.hello = setTimeout(() => { if (!LIVEV.scene && LIVE.peers.get("dm")) liveSend("dm", { t: "hello" }); }, 2500);
 });
-liveOn("leave", () => { liveOverlay(); liveRedraw(); });
+liveOn("leave", () => {
+  if (window.Portal && Portal.liveRelay) { Portal.liveRelay = false; if (Portal.pulseNow) Portal.pulseNow(); } /* back to asking for itself, straight away */
+  liveOverlay(); liveRedraw();
+});
+liveOn("pulse", (m, uid) => { if (uid === "dm" && LIVE.role === "player" && m && window.Portal && Portal.pulseFromLive) Portal.pulseFromLive(m.p); });
 
 /* ---- touch, mouse and keys ---- */
 function liveLocal(e) { const r = document.getElementById("liveStage").getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
