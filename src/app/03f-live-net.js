@@ -2,7 +2,8 @@
    The DM's browser hosts; each signed-in player's browser connects over one WebRTC data channel ("table", ordered, reliable).
    Introductions go through the campaign's /live routes: the player sends an offer and checks for the answer once a second for
    at most 30 s; nothing polls during play. Messages are JSON strings; pictures are a { t:"pic" } header then binary chunks. */
-const LIVE = { role: null, sid: null, peers: new Map(), handlers: {}, ice: null, busy: new Set(), blobs: new Map(), joining: false };
+const LIVE = { role: null, sid: null, peers: new Map(), handlers: {}, ice: null, busy: new Set(), blobs: new Map(), dropped: new Set(), joining: false };
+const LIVE_RESERVED = ["peer", "leave", "blob"], LIVE_PIC_TYPES = ["image/webp", "image/png", "image/jpeg"], LIVE_PIC_MAX = 8 * 1024 * 1024;
 const LIVE_CHUNK = 16 * 1024, LIVE_GATHER_MS = 3000, LIVE_ANSWER_MS = 30000;
 const livePath = x => `campaigns/${Portal.campId()}/live${x || ""}`;
 function liveOn(type, fn) { (LIVE.handlers[type] = LIVE.handlers[type] || []).push(fn); }
@@ -31,16 +32,19 @@ function liveWire(uid, peer, dc) {
   dc.onmessage = ev => {
     if (typeof ev.data === "string") {
       let m; try { m = JSON.parse(ev.data); } catch { return; }
-      if (!m || typeof m.t !== "string") return;
+      if (!m || typeof m.t !== "string" || m.t.length > 32 || LIVE_RESERVED.includes(m.t)) return; /* the sender can't pose as the built-in events */
       if (m.t === "pic") { head = m; return; }
       liveFire(m.t, m, uid); return;
     }
     if (!head) return;
     const h = head; head = null;
-    const bin = ev.data;
+    if (typeof h.id !== "string" || h.id.length > 64) return;
     const key = uid + "|" + h.id;
-    const acc = LIVE.blobs.get(key) || { parts: [], type: h.type || "" };
-    acc.parts.push(bin); LIVE.blobs.set(key, acc);
+    if (LIVE.dropped.has(key)) { if (h.last) LIVE.dropped.delete(key); return; }
+    const type = typeof h.type === "string" ? h.type : "";
+    const acc = LIVE.blobs.get(key) || { parts: [], bytes: 0, type, uid };
+    acc.parts.push(ev.data); acc.bytes += ev.data.byteLength; LIVE.blobs.set(key, acc);
+    if (!LIVE_PIC_TYPES.includes(acc.type) || acc.bytes > LIVE_PIC_MAX) { LIVE.blobs.delete(key); if (!h.last) LIVE.dropped.add(key); return; }
     if (h.last) { LIVE.blobs.delete(key); liveFire("blob", { t: "blob", id: h.id, blob: new Blob(acc.parts, { type: acc.type }) }, uid); }
   };
 }
@@ -49,6 +53,8 @@ function liveDrop(uid, peer) {
     peer.state = "closed";
     try { peer.dc && peer.dc.close(); } catch { }
     try { peer.pc.close(); } catch { }
+    for (const k of [...LIVE.blobs.keys()]) if (k.startsWith(uid + "|")) LIVE.blobs.delete(k);
+    for (const k of [...LIVE.dropped]) if (k.startsWith(uid + "|")) LIVE.dropped.delete(k);
     if (LIVE.peers.get(uid) === peer) { LIVE.peers.delete(uid); liveFire("leave", { t: "leave", uid }, uid); }
   }
 }
@@ -60,7 +66,7 @@ async function liveHostStart() {
 }
 async function liveHostStop() {
   for (const [uid, p] of [...LIVE.peers]) liveDrop(uid, p);
-  const was = LIVE.role === "dm";
+  LIVE.busy.clear(); const was = LIVE.role === "dm";
   LIVE.role = null; LIVE.sid = null;
   if (was) await Portal.api(livePath(), { method: "DELETE" });
 }
@@ -69,7 +75,7 @@ async function liveFetchOffers() {
   const r = await Portal.api(livePath("/offers"));
   if (!r.ok || !r.data || !Array.isArray(r.data.offers)) return;
   for (const o of r.data.offers) {
-    const key = o.uid + "|" + o.sdp.length + "|" + o.sdp.slice(-60);
+    const key = o.uid + "|" + o.sdp;
     if (LIVE.busy.has(key)) continue;
     LIVE.busy.add(key);
     try { await liveAnswer(o); } catch (e) { console.error("live answer", e); }

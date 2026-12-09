@@ -60,13 +60,33 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     const after = (await log()).filter(x => x.at >= tJoined && x.u === piaId && /live\/answer$/.test(x.p));
     check("joining stops checking after it connects", after.length === 0, JSON.stringify(after.slice(0, 3)));
 
+    // ---- a player can't pose as the built-in events, or flood the DM with pictures (fix round 1)
+    await dm.evaluate(() => { window.ev = []; window.dblobs = []; for (const t of ["peer", "leave"]) liveOn(t, m => ev.push(t)); liveOn("blob", m => dblobs.push(m.id)); });
+    await pl.evaluate(() => { for (const t of ["peer", "leave", "blob"]) liveSend("dm", { t, uid: "x", id: "fake" }); liveSend("dm", { t: "x".repeat(200) }); liveSend("dm", { t: "echo", x: 9 }); });
+    await dm.waitForFunction(() => got.length === 2, null, { timeout: 5000 }).catch(() => { });
+    const fake = await dm.evaluate(() => ({ ev: ev.slice(), dblobs: dblobs.slice(), echoes: got.length }));
+    check("a player can't send the built-in peer, leave or blob events", fake.ev.length === 0 && fake.dblobs.length === 0 && fake.echoes === 2, JSON.stringify(fake));
+    await pl.evaluate(() => liveSendBlob("dm", "big", new Blob([new Uint8Array(9 * 1024 * 1024)], { type: "image/webp" })));
+    await pl.evaluate(() => liveSendBlob("dm", "bad", new Blob([new Uint8Array(40000)], { type: "text/html" })));
+    await pl.evaluate(() => liveSendBlob("dm", "ok", new Blob([new Uint8Array(40000)], { type: "image/png" })));
+    await dm.waitForFunction(() => dblobs.includes("ok"), null, { timeout: 15000 }).catch(() => { });
+    const flood = await dm.evaluate(() => ({ dblobs: dblobs.slice(), left: LIVE.blobs.size }));
+    check("an oversized or wrong-type picture is dropped, a good one after it still arrives", JSON.stringify(flood.dblobs) === '["ok"]' && flood.left === 0, JSON.stringify(flood));
+    await pl.evaluate(() => { const p = LIVE.peers.get("dm"); p.dc.send(JSON.stringify({ t: "pic", id: "half", n: 9, i: 0, last: false, type: "image/png" })); p.dc.send(new ArrayBuffer(100)); });
+    await dm.waitForFunction(() => LIVE.blobs.size === 1, null, { timeout: 5000 }).catch(() => { });
+    await dm.evaluate(id => liveDrop(id, LIVE.peers.get(id)), piaId);
+    check("a dropped player's half-sent picture is cleared", await dm.evaluate(() => LIVE.blobs.size === 0));
+    await pl.evaluate(() => liveLeave());
+    await pl.evaluate(() => liveJoin());
+    await dm.waitForFunction(id => LIVE.peers.get(id) && LIVE.peers.get(id).state === "open", piaId, { timeout: 15000 }).catch(() => { });
+
     // ---- a second join replaces the first
     const pl2 = await plCtx.newPage(); watch(pl2, "pia2");
     await pl2.goto(URL); await pl2.waitForFunction(() => window.Portal && Portal.cloud && !Portal.isDM() && typeof liveJoin === "function", null, { timeout: 15000 });
-    const j2 = await pl2.evaluate(() => liveJoin()).catch(e => String(e));
+    const j2 = await pl2.evaluate(async () => { const s = await Portal.api("campaigns/" + Portal.campId() + "/live"); const r = await liveJoin(); return [r, s.data]; }).catch(e => String(e));
     await dm.waitForTimeout(500);
     const st = await dm.evaluate(id => ({ n: [...LIVE.peers.keys()].filter(k => k === id).length, total: LIVE.peers.size, state: LIVE.peers.get(id) && LIVE.peers.get(id).state }), piaId);
-    check("a second join from the same account replaces the first", j2 === true && st.n === 1 && st.total === 1 && st.state === "open", JSON.stringify([j2, st]));
+    check("a second join from the same account replaces the first", j2[0] === true && st.n === 1 && st.total === 1 && st.state === "open", JSON.stringify([j2, st]));
 
     check("no page errors", errs.length === 0, errs.slice(0, 3).join(" | "));
   } catch (e) { console.log("FAIL crashed -> " + (e.stack || e)); fails++; }
