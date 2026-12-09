@@ -118,6 +118,25 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
       const st0 = await dm.evaluate(() => $("#liveStatus").textContent);
       check("both players connect and are sent the map and its picture", jr[0] === true && jr[1] === true && await pl2.evaluate(() => maps.length >= 1 && blobs2.includes("map:" + maps[0].id) && scene.map.id === maps[0].id), JSON.stringify(jr));
       check("the status line lists who is connected", /Pia/.test(st0) && /Rex/.test(st0), st0);
+      // Go live alone (no TV window): the fog tools and party tokens work, and the player sees the result
+      {
+        const en = await dm.evaluate(() => ({ tv: HOST.on, disabled: $("#fogTools").disabled, fogging: $("#mapCanvas").classList.contains("fogging") }));
+        check("Go live alone enables the fog tools", en.tv === false && en.disabled === false && en.fogging === true, JSON.stringify(en));
+        await dm.evaluate(() => { HOST.tokens = []; HOST.fog.fill(0); tokChanged(); document.querySelector("input[name=fogTool][value=room]").checked = true; document.querySelector("input[name=fogVal][value=reveal]").checked = true; });
+        await dm.evaluate(() => $("#tokParty").click());
+        const room = await dm.evaluate(() => {
+          const d = currentMap, o = d.rooms[0], r = $("#mapCanvas").getBoundingClientRect();
+          const clientX = r.left + (o.cx + .5) / d.W * r.width, clientY = r.top + (TOP + (o.cy + .5) * CS) / (d.H * CS + TOP) * r.height;
+          $("#mapCanvas").dispatchEvent(new PointerEvent("pointerdown", { clientX, clientY, button: 0, bubbles: true }));
+          window.dispatchEvent(new PointerEvent("pointerup", { clientX, clientY, button: 0, bubbles: true }));
+          return { i: o.cy * d.W + o.cx, W: d.W, H: d.H };
+        });
+        await pl2.waitForFunction(r => scene.tokens.some(t => t.name === "Pia") && scene.tokens.some(t => t.name === "Rex") && fogDecode(scene.fog, r.W * r.H)[r.i] === 1 && fogDecode(scene.fog, r.W * r.H).some(v => v === 0), room, { timeout: 4000 }).catch(() => { });
+        const seen = await pl2.evaluate(r => ({ names: scene.tokens.map(t => t.name), shown: fogDecode(scene.fog, r.W * r.H)[r.i], total: fogDecode(scene.fog, r.W * r.H).reduce((a, b) => a + b, 0) }), room);
+        check("a revealed room and the party tokens reach the player without a TV", seen.names.includes("Pia") && seen.names.includes("Rex") && seen.shown === 1 && seen.total > 0 && seen.total < room.W * room.H, JSON.stringify(seen));
+        await dm.evaluate(() => { HOST.fog.fill(1); tokChanged(); });
+        await pl2.waitForFunction(r => fogDecode(scene.fog, r.W * r.H).every(v => v === 1), room, { timeout: 3000 }).catch(() => { });
+      }
       // squares: free floor next to Pia, a wall square, a floor square behind a wall
       const sq = await dm.evaluate(() => {
         const d = currentMap, W = d.W, t1 = HOST.tokens.find(t => t.name === "Pia"), t2 = HOST.tokens.find(t => t.name === "Rex");
@@ -153,6 +172,24 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
       check("a move onto a wall square is refused", sq.wall && await refused(sq.t1[0], sq.wall[0], sq.wall[1], sq.map) === true, JSON.stringify(sq.wall));
       check("a move onto another token is refused", await refused(sq.t1[0], sq.t2[1], sq.t2[2], sq.map) === true);
       check("a move off the map is refused", await refused(sq.t1[0], -1, 0, sq.map) === true);
+      // refusals say the same thing whatever the reason, and fogged squares are refused
+      {
+        const hid = await dm.evaluate(() => {
+          const d = currentMap, W = d.W, t1 = HOST.tokens.find(t => t.name === "Pia"), occ = (x, y) => HOST.tokens.some(t => t.x === x && t.y === y), out = [];
+          for (let y = Math.max(0, t1.y - 3); y <= Math.min(d.H - 1, t1.y + 3) && out.length < 2; y++) for (let x = Math.max(0, t1.x - 3); x <= Math.min(W - 1, t1.x + 3) && out.length < 2; x++) if (d.grid[y * W + x] > 0 && !occ(x, y)) out.push([x, y]);
+          HOST.fog[out[0][1] * W + out[0][0]] = 0;
+          HOST.tokens.push({ id: "hidfoe", name: "Hidden Foe", kind: "foe", x: out[1][0], y: out[1][1], campaignId: curCampForMap().id });
+          HOST.fog[out[1][1] * W + out[1][0]] = 0; tokChanged(); return out;
+        });
+        const whys = [];
+        for (const [x, y] of [hid[0], hid[1], sq.wall, [-1, 0]]) {
+          const n0 = await pl2.evaluate(() => nopes.length); await mv(pl2, sq.t1[0], x, y, sq.map);
+          await pl2.waitForFunction(n => nopes.length > n, n0, { timeout: 3000 }).catch(() => { });
+          whys.push(await pl2.evaluate(n => (nopes[n] || {}).why, n0));
+        }
+        check("fogged squares, a hidden foe's square and walls all get the same refusal", whys.length === 4 && whys.every(w => w === "blocked"), JSON.stringify(whys));
+        await dm.evaluate(() => { HOST.tokens = HOST.tokens.filter(t => t.id !== "hidfoe"); HOST.fog.fill(1); tokChanged(); });
+      }
       // locked
       await dm.click("#liveLock");
       await pl2.waitForFunction(() => scene.locked === true, null, { timeout: 3000 }).catch(() => { });
@@ -168,8 +205,21 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
       const pg = await Promise.all([rex.evaluate(() => pings[0]), pl2.evaluate(() => pings[0]), dm.evaluate(() => tvPings[0])]);
       check("a ping reaches everyone and the TV", pg[0] && pg[0].by === "Pia" && pg[0].x === 0.25 && pg[1] && pg[1].by === "Pia" && pg[2] && pg[2].x === 0.25, JSON.stringify(pg));
       // the alias button
-      const al = await dm.evaluate(() => { const b = document.querySelector("[data-tokalias]"); return !!b; });
-      check("token chips have a name-players-see button", al);
+      {
+        const rexTok = await dm.evaluate(() => HOST.tokens.find(t => t.name === "Rex").id);
+        const press = async (sel, answer) => { const h = d => d.accept(answer); dm.once("dialog", h); await dm.evaluate(s => { const b = document.querySelector(s); if (b) b.click(); }, sel); await dm.waitForTimeout(150); dm.off("dialog", h); };
+        const al = () => dm.evaluate(id => ({ alias: HOST.tokens.find(t => t.id === id).alias, real: !!document.querySelector(`[data-tokreal="${id}"]`) }), rexTok);
+        await press(`[data-tokalias="${rexTok}"]`, "");
+        const a1 = await al();
+        await press(`[data-tokalias="${rexTok}"]`, "Mystery");
+        const a2 = await al();
+        await pl2.waitForFunction(() => scene.tokens.some(t => t.name === "Mystery"), null, { timeout: 3000 }).catch(() => { });
+        const seenAlias = await pl2.evaluate(() => scene.tokens.map(t => t.name));
+        await dm.evaluate(id => document.querySelector(`[data-tokreal="${id}"]`).click(), rexTok);
+        const a3 = await al();
+        check("an empty OK leaves a token with no alias alone", a1.alias === undefined && !a1.real, JSON.stringify(a1));
+        check("the alias is set, shown to players, and the Real name button removes it", a2.alias === "Mystery" && a2.real && seenAlias.includes("Mystery") && !seenAlias.includes("Rex") && a3.alias === undefined && !a3.real, JSON.stringify([a2, a3, seenAlias]));
+      }
       // switching maps
       const oldId = sq.map;
       await dm.evaluate(() => { $("#mapSeed").value = "LIV2"; renderMap(); tokAdd("Pia", "pc", null, { partyId: "pa" }); tokAdd("Rex", "pc", null, { partyId: "pr" }); HOST.fog.fill(1); tokChanged(); });

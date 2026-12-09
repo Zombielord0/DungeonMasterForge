@@ -16,11 +16,12 @@ async function liveMapPicture(d) {
   if (!blob || blob.type !== "image/webp") blob = await new Promise(r => cv.toBlob(r, "image/jpeg", 0.85));
   return { blob, ppg };
 }
+function liveFog(d) { return HOST.fog && HOST.fog.length === d.W * d.H && HOST.key === liveMapId(d) ? HOST.fog : new Uint8Array(d.W * d.H); }
 function liveSceneFor(uid) {
   const d = currentMap, c = curCampForMap(); if (!d) return null;
   const ppg = liveMapPpg(d);
   /* fail closed: the DM's fog counts only when it is this map's; otherwise every square is hidden (party tokens still go) */
-  const fog = HOST.fog && HOST.fog.length === d.W * d.H && HOST.key === liveMapId(d) ? HOST.fog : new Uint8Array(d.W * d.H);
+  const fog = liveFog(d);
   const tokens = [];
   for (const t of tokenView()) {
     const seen = t.kind === "pc" || fog[t.y * d.W + t.x] === 1;
@@ -101,11 +102,13 @@ function liveOnMove(uid, m) {
   const sc = t && liveSceneFor(uid), own = sc && sc.tokens.find(x => x.id === id);
   if (!t || !own || !own.mine) return no("notmine");
   const x = m.x, y = m.y;
-  if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || x >= d.W || y >= d.H) return no("bounds");
-  if (d.grid && !(d.grid[y * d.W + x] > 0)) return no("floor");
-  if (mapCampaignTokens().some(o => o !== t && o.x === x && o.y === y)) return no("occupied");
+  /* one answer for every kind of refusal below, so a player can't probe for hidden squares, walls or foes */
+  if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || x >= d.W || y >= d.H) return no("blocked");
+  if (liveFog(d)[y * d.W + x] !== 1) return no("blocked");
+  if (d.grid && !(d.grid[y * d.W + x] > 0)) return no("blocked");
+  if (mapCampaignTokens().some(o => o !== t && o.x === x && o.y === y)) return no("blocked");
   const a = { x: t.x + .5, y: t.y + .5 }, b = { x: x + .5, y: y + .5 };
-  if (mapVttWalls(d).some(w => liveSegCross(a, b, w[0], w[1]))) return no("wall");
+  if (mapVttWalls(d).some(w => liveSegCross(a, b, w[0], w[1]))) return no("blocked");
   if (x === t.x && y === t.y) return true;
   t.facing = Math.atan2(y - t.y, x - t.x); t.x = x; t.y = y;
   tokChanged();
@@ -132,6 +135,7 @@ function liveUi() {
   const box = $("#liveBox"); if (!box) return;
   const on = LIVE.role === "dm", can = !!(window.Portal && Portal.linkedTrackerId && Portal.linkedTrackerId());
   box.hidden = !can && !on;
+  if (typeof hostTools === "function") { hostTools(); if (currentMap) drawMapDM(); }
   $("#liveGo").hidden = on; $("#liveEnd").hidden = !on; $("#liveLock").hidden = !on;
   $("#liveLock").textContent = LIVE.locked ? "Unlock player movement" : "Lock player movement"; $("#liveLock").setAttribute("aria-pressed", String(!!LIVE.locked));
   const names = [...LIVE.peers.values()].filter(p => p.state === "open").map(p => p.name);

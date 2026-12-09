@@ -775,7 +775,10 @@ $("#roomKey").addEventListener("click", e => {
   $("#roomKey").innerHTML = imageKeyHTML(d); fogKeyButtons();
 });
 // placing and moving room numbers
-function imgPlaceOn() { return !!currentMap && currentMap.kind === "image" && $("#impPlace").checked && !HOST.on; }
+function imgPlaceOn() { return !!currentMap && currentMap.kind === "image" && $("#impPlace").checked && !hostOn(); }
+/* hosting = the TV window is open, or the live table is on: the fog tools and tokens work for either */
+function hostOn() { return !!(HOST.on || LIVE.role === "dm"); }
+function hostTools() { $("#fogTools").disabled = !hostOn(); $("#mapCanvas").classList.toggle("fogging", hostOn()); }
 function imgDown(e) { const c = canvasCell(e); if (!c || !c.inGrid) return; MAPUI.drag = { o: mapRoomAt(c), x: c.x, y: c.y, moved: false }; e.target.setPointerCapture(e.pointerId); }
 function imgMove(e) {
   const g = MAPUI.drag, c = canvasCell(e); if (!g.o || !c || !c.inGrid || (c.x === g.o.cx && c.y === g.o.cy) || currentMap.rooms.some(r => r !== g.o && r.cx === c.x && r.cy === c.y)) return;
@@ -886,7 +889,7 @@ function drawMapDM() {
   const shown = Math.max(300, ($("#mapWrap").clientWidth - 20) * MAPUI.zoom) * (window.devicePixelRatio || 1);
   const scale = Math.min(4, Math.max(1, Math.ceil((shown / (d.W * CS)) * 4) / 4));
   const f=hostEnc();
-  drawDungeon(cv, d, $("#mapGrid").checked, { fog: HOST.on ? HOST.fog : null, found: HOST.found, scale, tokens: HOST.on ? tokenView() : [], bossMarkers:bossMapMarkers(d,f?.e,false) });
+  drawDungeon(cv, d, $("#mapGrid").checked, { fog: hostOn() ? HOST.fog : null, found: HOST.found, scale, tokens: hostOn() ? tokenView() : [], bossMarkers:bossMapMarkers(d,f?.e,false) });
   mapOverlayDraw(); fogKeyButtons();
   liveRefresh(); /* the live table: map, fog and token changes all come through here */
 }
@@ -929,7 +932,7 @@ $("#mapCanvas").addEventListener("pointermove", e => {
 });
 $("#mapCanvas").addEventListener("pointerleave", () => { if (!MAPUI.pan) mapSetHover(null); });
 $("#mapCanvas").addEventListener("pointerdown", e => {
-  if (HOST.on || e.button !== 0) return; // while hosting, the mouse paints fog instead
+  if (hostOn() || e.button !== 0) return; // while hosting, the mouse paints fog instead
   if (imgPlaceOn()) { imgDown(e); return; }
   MAPUI.pan = { x: e.clientX, y: e.clientY, sl: $("#mapWrap").scrollLeft, st: $("#mapWrap").scrollTop, moved: false };
   e.target.setPointerCapture(e.pointerId); $("#mapWrap").classList.add("panning");
@@ -949,7 +952,7 @@ function fogKeyButtons() {
   $("#roomKey").querySelectorAll(".key-room").forEach((el, i) => {
     const o = d.rooms[i]; if (!o) return;
     let b = el.querySelector("[data-fogroom]");
-    if (!HOST.on || !HOST.fog) { if (b) b.remove(); return; }
+    if (!hostOn() || !HOST.fog) { if (b) b.remove(); return; }
     if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "btn sm"; b.style.float = "right"; b.dataset.fogroom = o.num; el.prepend(b); }
     const shown = !!HOST.fog[o.cy * d.W + o.cx]; b.textContent = shown ? "Hide on TV" : "👁 Reveal on TV"; b.setAttribute("aria-label", (shown ? "Hide room " : "Reveal room ") + o.num + " on the TV");
   });
@@ -965,7 +968,7 @@ function hostStatus() {
   b.className = "badge" + (HOST.on && HOST.tv ? " ok" : "");
   mapRunTv();
   $("#hostStart").textContent = HOST.on ? "Stop hosting" : "📺 Host for players"; $("#hostStart").classList.toggle("primary", !HOST.on);
-  $("#fogTools").disabled = !HOST.on; $("#mapCanvas").classList.toggle("fogging", HOST.on);
+  hostTools();
 }
 function hostSend() {
   clearTimeout(HOST.timer);
@@ -1128,7 +1131,7 @@ function tokName(base) {
 }
 function tokListRender() {
   const el = $("#tokList"); if (!el) return;
-  el.innerHTML = mapCampaignTokens().map(t => `<span class="tok-chip"><i style="background:${TOKEN_COLORS[t.kind]}"></i>${esc(t.name)}${typeof t.alias === "string" ? ` <span class="muted" title="Players see this name">(${esc(t.alias || "???")})</span>` : ""}<button type="button" data-tokalias="${esc(t.id)}" title="Name players see for ${esc(t.name)}" aria-label="Name players see for ${esc(t.name)}">✎</button><button type="button" data-tokdel="${esc(t.id)}" title="Remove ${esc(t.name)}" aria-label="Remove ${esc(t.name)}">✕</button></span>`).join("");
+  el.innerHTML = mapCampaignTokens().map(t => `<span class="tok-chip"><i style="background:${TOKEN_COLORS[t.kind]}"></i>${esc(t.name)}${typeof t.alias === "string" ? ` <span class="muted" title="Players see this name">(${esc(t.alias || "???")})</span>` : ""}<button type="button" data-tokalias="${esc(t.id)}" title="Name players see for ${esc(t.name)}" aria-label="Name players see for ${esc(t.name)}">✎</button>${typeof t.alias === "string" ? `<button type="button" data-tokreal="${esc(t.id)}" title="Show the real name to players" aria-label="Show the real name of ${esc(t.name)} to players">↺ Real name</button>` : ""}<button type="button" data-tokdel="${esc(t.id)}" title="Remove ${esc(t.name)}" aria-label="Remove ${esc(t.name)}">✕</button></span>`).join("");
 }
 function tokChanged() { tokListRender(); fogChanged(); }
 $("#tokParty").addEventListener("click", () => {
@@ -1147,14 +1150,17 @@ $("#tokFight").addEventListener("click", () => {
 });
 $("#tokAdd").addEventListener("click", () => { const n = $("#tokName").value.trim(); if (!n) { toast("Type a name for the token"); return; } tokAdd(n, $("#tokKind").value); $("#tokName").value = ""; tokChanged(); });
 $("#tokList").addEventListener("click", e => {
+  const del = e.target.closest("[data-tokdel]");
+  if (del) { HOST.tokens = HOST.tokens.filter(t => t.id !== del.dataset.tokdel); tokChanged(); return; }
+  const real = e.target.closest("[data-tokreal]");
+  if (real) { const t = HOST.tokens.find(x => x.id === real.dataset.tokreal); if (t) { delete t.alias; tokChanged(); } return; }
   const a = e.target.closest("[data-tokalias]"); if (!a) return;
   const t = HOST.tokens.find(x => x.id === a.dataset.tokalias); if (!t) return;
-  const v = prompt(`Name players see for "${t.name}". Leave it blank to show ???. Type REAL to show the real name again.`, typeof t.alias === "string" ? t.alias : "");
-  if (v === null) return;
-  const s = v.trim().slice(0, 36); if (s.toUpperCase() === "REAL") delete t.alias; else t.alias = s;
-  tokChanged();
+  const has = typeof t.alias === "string";
+  const v = prompt(`Name players see for "${t.name}". Leave it blank to show ???.`, has ? t.alias : "");
+  if (v === null || (!has && !v.trim())) return; /* Cancel, or OK on an empty box for a token with no alias: nothing changes */
+  t.alias = v.trim().slice(0, 36); tokChanged();
 });
-$("#tokList").addEventListener("click", e => { const b = e.target.closest("[data-tokdel]"); if (!b) return; HOST.tokens = HOST.tokens.filter(t => t.id !== b.dataset.tokdel); tokChanged(); });
 function hostPing(fx, fy, by) { if (HOST.on && HOST.ch) HOST.ch.postMessage({ t: "ping", x: fx, y: fy }); if (LIVE.role === "dm") liveSendAll(() => ({ t: "ping", x: fx, y: fy, by: String(by || "DM").slice(0, 40) })); }
 function hostStart() {
   if (!HOST.ch) {
@@ -1207,7 +1213,7 @@ function canvasCell(e) {
 const fogTool = () => $("input[name=fogTool]:checked").value, fogVal = () => $("input[name=fogVal]:checked").value === "reveal" ? 1 : 0;
 let fogDrag = null;
 $("#mapCanvas").addEventListener("pointerdown", e => {
-  if (!HOST.on || !currentMap || e.button !== 0) return;
+  if (!hostOn() || !currentMap || e.button !== 0) return;
   const c = canvasCell(e); if (!c) return;
   if (e.shiftKey) { if (HOST.show === "map") hostPing(c.fx, c.fy); else toast("The TV is showing a handout. Press Back to map first."); return; }
   if (!c.inGrid) return;
@@ -1250,7 +1256,7 @@ $("#fogAll").addEventListener("click", () => { if (!HOST.fog) return; fogSnap();
 $("#fogNone").addEventListener("click", () => { if (!HOST.fog) return; fogSnap(); HOST.fog.fill(0); fogChanged(); });
 $("#fogUndo").addEventListener("click", () => { const u = HOST.undo.pop(); if (!u) { toast("Nothing to undo"); return; } HOST.fog = u.f; HOST.found = u.s; fogChanged(); });
 $("#roomKey").addEventListener("click", e => {
-  const b = e.target.closest("[data-fogroom]"); if (!b || !HOST.on || !currentMap) return;
+  const b = e.target.closest("[data-fogroom]"); if (!b || !hostOn() || !currentMap) return;
   const d = currentMap, o = d.rooms.find(r => r.num === +b.dataset.fogroom); if (!o) return;
   const tmp = new Uint8Array(d.W * d.H); fogRevealRoom(d, tmp, o.cx, o.cy);
   const v = HOST.fog[o.cy * d.W + o.cx] ? 0 : 1; fogSnap(); tmp.forEach((on, i) => { if (on) HOST.fog[i] = v; }); fogChanged();
