@@ -71,7 +71,7 @@ function bossResourceSeed(mon, ed) {
     for(const row of mon[section]||[]){
       if(!Array.isArray(row)||!valid(row[0])||!valid(row[1]))continue;
       const name=clean(row[0]),text=clean(row[1]);
-      const lr=/^Legendary Resistance\s*\((\d+)\s*\/\s*Day(?:,\s*or\s*\d+\s*\/\s*Day in Lair)?\)$/i.exec(name);
+      const lr=/^Legendary Resistance\s*\((\d+)\s*\/\s*Day(?:,?\s*or\s*\d+\s*\/\s*Day in (?:Lair|Domain))?\)$/i.exec(name);
       if(lr){resistance=+lr[1];continue;}
       const daily=/\((\d+)\s*\/\s*Day\)$/i.exec(name);
       const recharge=/\(Recharge\s+(?:([2-5])\s*[-–—]\s*6|(6))\)$/i.exec(name);

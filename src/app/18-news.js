@@ -2,6 +2,11 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-09-monster-qa", date:"2026-12-09", title:"Monsters: Legendary Resistance, top-level XP and defenses", go:"tracker", items:[
+    "Strahd, Lord Soth, Cthulhu and 16 other monsters whose Legendary Resistance mentions their Domain now get the Legendary Resistance button in the fight window.",
+    "Monsters of CR 25 to 29 (Cthulhu, Zaratan, the Ancient Cave and Imperial Dragons and more) are now worth their XP, so encounters rate correctly and random encounters can pick them.",
+    "Nightgarm is vulnerable to silvered weapons the right way round, and five Tome of Beasts 3 monsters (Infernal Tutor, Peat Mummy, Nautiloid, Obsidian Ophidian, Phoenixborn Sorcerer) no longer show broken defense text."
+  ]},
   { id:"2026-12-08-item-qa", date:"2026-12-08", title:"Magic items: dawn recharges, starting charges and attunement checks", go:"roster", items:[
     "🌅 New dawn: after a long rest the sheet asks whether a new day has dawned and recharges every magic item at once, rolling the dice for you. There's a New dawn button in the Inventory too.",
     "Charged items you give from the Items tab or the Tracker's loot start with their charges. ⚡ Fill charges sets the rest. The Necklace of Fireballs counts its beads, the Ring of Spell Storing its stored spell levels, and the Pearl of Power its daily use.",

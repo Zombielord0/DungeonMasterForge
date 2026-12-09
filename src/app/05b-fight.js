@@ -114,7 +114,7 @@ function fightLegendaryResistance(c,e,w){
   if(!mon||monsterReferenceOnly(mon))return null;
   const traits=(mon.traits||[]).filter(x=>Array.isArray(x)&&typeof x[0]==="string"&&/^Legendary Resistance\b/i.test(x[0]));
   if(traits.length!==1)return null;
-  const match=/^Legendary Resistance\s*\((\d+)\s*\/\s*Day(?:,\s*or\s*\d+\s*\/\s*Day in Lair)?\)\.?$/i.exec(traits[0][0].trim());
+  const match=/^Legendary Resistance\s*\((\d+)\s*\/\s*Day(?:,?\s*or\s*\d+\s*\/\s*Day in (?:Lair|Domain))?\)\.?$/i.exec(traits[0][0].trim());
   const max=match?Number(match[1]):0,used=w.m.legendaryResistanceUsed??0;
   if(!Number.isSafeInteger(max)||max<1||max>20||!Number.isSafeInteger(used)||used<0||used>max)return null;
   return {max,left:max-used,boss:false};
@@ -270,7 +270,8 @@ function fightClauseRule(clause) {
   if (/\bfrom spells\b/.test(c)) return { types: types.length ? types : FIGHT_DAMAGE_TYPES, rule: "spell" };
   if (!types.length) return null;
   const nonmagic = /\bnon[- ]?magic(al)?\b|\bnonmagical\//.test(c), except = FIGHT_MATERIALS.filter(([, re]) => re.test(c)).map(([m]) => m);
-  if (nonmagic) return { types, rule: "nonmagical", except };
+  /* "from nonmagical attacks made with silvered weapons" (no "not"): the clause is ONLY for that material */
+  if (nonmagic) return { types, rule: "nonmagical", except, only: except.length > 0 && /\bmade (with|of|from)\b/.test(c) && !/\bnot made\b|\bn[o']t\b|\baren't\b|\bnon-?silver/.test(c) };
   if (/\bfrom magic(al)? weapons\b/.test(c)) return { types, rule: "magical" };
   if (except.length && /\battacks?\b|\bweapons?\b/.test(c)) return { types, rule: "attack", except };
   return { types, rule: "ask" };
@@ -282,6 +283,7 @@ function fightClauseApplies(q, options = {}) {
   if (q.rule === "spell") return ctx === "spell";
   if (ctx === "spell") return false;
   const excepted = !!mat && (q.except || []).includes(mat);
+  if (q.rule === "nonmagical" && q.only) return ctx === "magicalAttack" ? false : excepted && ctx === "nonmagicalAttack" ? true : ctx === "nonmagicalAttack" ? false : null;
   if (q.rule === "nonmagical") return ctx === "magicalAttack" || excepted ? false : ctx === "nonmagicalAttack" ? true : null;
   if (q.rule === "attack") return !excepted;
   if (q.rule === "magicalAsk") return ctx === "magicalAttack" || ctx === "attack" ? null : false;
