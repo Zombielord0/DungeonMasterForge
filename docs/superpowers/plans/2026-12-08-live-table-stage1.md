@@ -230,6 +230,33 @@
 
 - [ ] **Step 5: Commit** `git commit -m "Live table: the players' table view"`
 
+### Task 6b: Players on the table stop asking the change counter
+
+Owner's choice (2026-12-09): while a player is connected to the live table, their page stops checking `/pulse` every 4 seconds; the DM's browser tells them over the connection when a topic changed. A live session then costs about one page's checks (the DM's) instead of thirteen.
+
+**Files:**
+- Modify: `src/portal.js` (`pulseTick` skips the network read while `Portal.liveRelay` is on; a new `Portal.pulseFromLive(t)` runs the same topic comparison and loaders as `pulseTick` with a counter value handed in)
+- Modify: `src/app/03g-live-scene.js` (DM: after each of its own pulse reads, `liveSendAll(() => ({ t: "pulse", p }))` with the counter it just read) and `src/app/03h-live-player.js` (player: on `pulse`, call `Portal.pulseFromLive(p)`; set `Portal.liveRelay = true` while connected, false on leave or drop)
+- Test: `test/e2e/live.cjs`
+
+**Interfaces:**
+- Produces: `Portal.liveRelay: boolean`, `Portal.pulseFromLive(p: { v, t }): Promise<void>`; message `{ t: "pulse", p }` (DM → player).
+- The DM's page keeps checking every 4 s as now, even when idle while hosting (hosting counts as active).
+- When the connection drops, the player's page goes back to checking `/pulse` straight away.
+
+- [ ] **Step 1: Write failing checks**:
+  - `"connected players stop asking the counter"`: over 20 s with Pia connected, `/__apilog` holds no `/pulse` calls from Pia's uid and 3 to 7 from the DM.
+  - `"changes still reach a connected player"`: Rex sends a party chat message; Pia's chat shows it within 10 s.
+  - `"a dropped player goes back to asking"`: close the DM page; within 10 s Pia's page calls `/pulse` again.
+
+- [ ] **Step 2: Run** `npm run test:live` (and `npm run test:pulse`). Expected: the new checks FAIL; `test:pulse` still passes.
+
+- [ ] **Step 3: Implement.**
+
+- [ ] **Step 4: Run** `npm run test:live && npm run test:pulse && npm run test:chat`. Expected: all PASS.
+
+- [ ] **Step 5: Commit** `git commit -m "Live table: players on the table ride the DM's change counter"`
+
 ### Task 7: Notes, news and finishing
 
 **Files:**
