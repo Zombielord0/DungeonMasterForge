@@ -307,6 +307,10 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
       <div class="card" id="hostCard" style="margin-top:14px">
         <div class="sec-h"><h3>Player Screen</h3><span class="sp"></span><span class="badge" id="hostStatus">Not connected</span></div>
         <p class="muted" style="margin:0 0 10px">Open a second window, drag it onto the TV or second monitor, and double-click it for full screen. Players only see what you reveal, and nothing is sent over the internet.</p>
+        <div class="live-box" id="liveBox" hidden>
+          <div class="row"><button class="btn primary" type="button" id="liveGo">▶ Go live</button><button class="btn" type="button" id="liveLock" aria-pressed="false" hidden>Lock player movement</button><button class="btn" type="button" id="liveEnd" hidden>End the live table</button></div>
+          <p class="hint" id="liveStatus" style="margin:6px 0 10px" aria-live="polite">Signed-in players join from their own screens and move their own heroes. You keep the fog.</p>
+        </div>
         <button class="btn primary" type="button" id="hostStart">📺 Host for players</button>
         <fieldset id="fogTools" class="fog-tools" disabled>
           <div class="field"><label>Fog tool</label>

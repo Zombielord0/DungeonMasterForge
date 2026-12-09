@@ -888,6 +888,7 @@ function drawMapDM() {
   const f=hostEnc();
   drawDungeon(cv, d, $("#mapGrid").checked, { fog: HOST.on ? HOST.fog : null, found: HOST.found, scale, tokens: HOST.on ? tokenView() : [], bossMarkers:bossMapMarkers(d,f?.e,false) });
   mapOverlayDraw(); fogKeyButtons();
+  liveRefresh(); /* the live table: map, fog and token changes all come through here */
 }
 /* ---- reading the map: hover a room <-> its key entry, click to jump, zoom and drag ---- */
 const MAPUI = { zoom: 1, hover: null, pan: null, drag: null };
@@ -1089,7 +1090,7 @@ function mapCampaignTokens(tokens = HOST.tokens, c = curCampForMap()) {
   });
 }
 function refreshHostedTokens() {
-  tokListRender();
+  tokListRender(); liveRefresh();
   if (HOST.on) { drawMapDM(); hostSend(); }
 }
 function tokenView() { // tokens with the fight-on-TV state (Bloodied/Down) for monsters
@@ -1127,7 +1128,7 @@ function tokName(base) {
 }
 function tokListRender() {
   const el = $("#tokList"); if (!el) return;
-  el.innerHTML = mapCampaignTokens().map(t => `<span class="tok-chip"><i style="background:${TOKEN_COLORS[t.kind]}"></i>${esc(t.name)}<button type="button" data-tokdel="${esc(t.id)}" title="Remove ${esc(t.name)}" aria-label="Remove ${esc(t.name)}">✕</button></span>`).join("");
+  el.innerHTML = mapCampaignTokens().map(t => `<span class="tok-chip"><i style="background:${TOKEN_COLORS[t.kind]}"></i>${esc(t.name)}${typeof t.alias === "string" ? ` <span class="muted" title="Players see this name">(${esc(t.alias || "???")})</span>` : ""}<button type="button" data-tokalias="${esc(t.id)}" title="Name players see for ${esc(t.name)}" aria-label="Name players see for ${esc(t.name)}">✎</button><button type="button" data-tokdel="${esc(t.id)}" title="Remove ${esc(t.name)}" aria-label="Remove ${esc(t.name)}">✕</button></span>`).join("");
 }
 function tokChanged() { tokListRender(); fogChanged(); }
 $("#tokParty").addEventListener("click", () => {
@@ -1145,8 +1146,16 @@ $("#tokFight").addEventListener("click", () => {
   add.forEach(m => tokAdd(m.name, "foe", f.e.room, { encounterId: f.e.id, foeId: m.id })); tokChanged();
 });
 $("#tokAdd").addEventListener("click", () => { const n = $("#tokName").value.trim(); if (!n) { toast("Type a name for the token"); return; } tokAdd(n, $("#tokKind").value); $("#tokName").value = ""; tokChanged(); });
+$("#tokList").addEventListener("click", e => {
+  const a = e.target.closest("[data-tokalias]"); if (!a) return;
+  const t = HOST.tokens.find(x => x.id === a.dataset.tokalias); if (!t) return;
+  const v = prompt(`Name players see for "${t.name}". Leave it blank to show ???. Type REAL to show the real name again.`, typeof t.alias === "string" ? t.alias : "");
+  if (v === null) return;
+  const s = v.trim().slice(0, 36); if (s.toUpperCase() === "REAL") delete t.alias; else t.alias = s;
+  tokChanged();
+});
 $("#tokList").addEventListener("click", e => { const b = e.target.closest("[data-tokdel]"); if (!b) return; HOST.tokens = HOST.tokens.filter(t => t.id !== b.dataset.tokdel); tokChanged(); });
-function hostPing(fx, fy) { if (HOST.on && HOST.ch) HOST.ch.postMessage({ t: "ping", x: fx, y: fy }); }
+function hostPing(fx, fy, by) { if (HOST.on && HOST.ch) HOST.ch.postMessage({ t: "ping", x: fx, y: fy }); if (LIVE.role === "dm") liveSendAll(() => ({ t: "ping", x: fx, y: fy, by: String(by || "DM").slice(0, 40) })); }
 function hostStart() {
   if (!HOST.ch) {
     HOST.ch = new BroadcastChannel("dmforge.map"); HOST.up = new BroadcastChannel("dmforge.map.tv");

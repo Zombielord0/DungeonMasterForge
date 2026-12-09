@@ -148,6 +148,7 @@ ul.plain{margin:4px 0 0;padding-left:20px}
 .portrait-up{cursor:pointer}
 .tok-chip{display:inline-flex;align-items:center;gap:5px;padding:2px 4px 2px 8px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid #0d0c0b;font-size:14px}
 .tok-chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.live-box{margin:0 0 10px}.live-box [hidden]{display:none!important}.live-box .row{gap:8px;flex-wrap:wrap}
 .tok-chip button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:14px;padding:0 4px}
 .rand-enc{padding:10px 14px;margin-bottom:12px}
 .key-room.hl{background:rgba(232,163,61,.12);box-shadow:inset 3px 0 0 #e8a33d}

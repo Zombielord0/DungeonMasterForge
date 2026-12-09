@@ -84,9 +84,117 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     const pl2 = await plCtx.newPage(); watch(pl2, "pia2");
     await pl2.goto(URL); await pl2.waitForFunction(() => window.Portal && Portal.cloud && !Portal.isDM() && typeof liveJoin === "function", null, { timeout: 15000 });
     const j2 = await pl2.evaluate(async () => { const s = await Portal.api("campaigns/" + Portal.campId() + "/live"); const r = await liveJoin(); return [r, s.data]; }).catch(e => String(e));
-    await dm.waitForTimeout(500);
+    await pl.close(); await dm.waitForTimeout(500);
     const st = await dm.evaluate(id => ({ n: [...LIVE.peers.keys()].filter(k => k === id).length, total: LIVE.peers.size, state: LIVE.peers.get(id) && LIVE.peers.get(id).state }), piaId);
     check("a second join from the same account replaces the first", j2[0] === true && st.n === 1 && st.total === 1 && st.state === "open", JSON.stringify([j2, st]));
+
+    // ---- the DM hosts: Go live, scenes, checking moves (Task 5)
+    {
+      const rexCtx = await mkCtx(), rex = await rexCtx.newPage(); watch(rex, "rex");
+      await signUp(rex, "Rex", "rex@example.com"); await rex.waitForSelector("#jCode");
+      await rex.fill("#jCode", code); await rex.fill("#jName", "Rex"); await rex.click("#joinForm button[type=submit]");
+      await rex.waitForFunction(() => Portal.cloud && !Portal.isDM(), null, { timeout: 15000 });
+      const rexId = await rex.evaluate(async () => (await (await fetch("/api/me")).json()).user.id);
+      await dm.evaluate(() => liveHostStop());
+      const setup = async (seed, fresh) => dm.evaluate(([a, b, s, fresh]) => {
+        Portal.ownerOf = id => ({ pcPia: a, pcRex: b })[id] || null;
+        let c = Store.list().find(x => x.name === "LiveCamp");
+        if (!c) { c = blankCampaign("LiveCamp"); c.party = [{ id: "pa", name: "Pia", pcId: "pcPia" }, { id: "pr", name: "Rex", pcId: "pcRex" }]; Store.save(c); }
+        renderCampList();
+        location.hash = "map"; $("#mapSeed").value = s; renderMap(); selectMapCampaign(c.id); mapMode("run");
+        if (fresh) { tokAdd("Pia", "pc", null, { partyId: "pa" }); tokAdd("Rex", "pc", null, { partyId: "pr" }); HOST.fog.fill(1); tokChanged(); }
+        return { vis: !$("#liveBox").hidden, goHidden: $("#liveGo").hidden, n: HOST.tokens.length, fresh };
+      }, [piaId, rexId, seed, fresh]);
+      const s1 = await setup("LIV1", true);
+      check("Go live shows for a signed-in DM in Run mode", s1.vis && !s1.goHidden, JSON.stringify(s1));
+      await dm.click("#liveGo");
+      await dm.waitForFunction(() => LIVE.role === "dm" && !$("#liveEnd").hidden, null, { timeout: 10000 }).catch(() => { });
+      const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; window.pings = []; window.maps = []; window.blobs2 = [];
+        liveOn("scene", m => { window.scene = m; window.nScene++; }); liveOn("nope", m => nopes.push(m)); liveOn("ping", m => pings.push(m)); liveOn("map", m => maps.push(m)); liveOn("blob", m => blobs2.push(m.id)); });
+      await hook(pl2); await hook(rex);
+      const jr = await Promise.all([pl2.evaluate(() => liveJoin()), rex.evaluate(() => liveJoin())]);
+      await pl2.waitForFunction(() => window.nScene > 0 && maps.length > 0 && blobs2.includes("map:" + maps[0].id), null, { timeout: 20000 }).catch(() => { });
+      await rex.waitForFunction(() => window.nScene > 0, null, { timeout: 20000 }).catch(() => { });
+      const st0 = await dm.evaluate(() => $("#liveStatus").textContent);
+      check("both players connect and are sent the map and its picture", jr[0] === true && jr[1] === true && await pl2.evaluate(() => maps.length >= 1 && blobs2.includes("map:" + maps[0].id) && scene.map.id === maps[0].id), JSON.stringify(jr));
+      check("the status line lists who is connected", /Pia/.test(st0) && /Rex/.test(st0), st0);
+      // squares: free floor next to Pia, a wall square, a floor square behind a wall
+      const sq = await dm.evaluate(() => {
+        const d = currentMap, W = d.W, t1 = HOST.tokens.find(t => t.name === "Pia"), t2 = HOST.tokens.find(t => t.name === "Rex");
+        const occ = (x, y) => HOST.tokens.some(t => t.x === x && t.y === y), fl = (x, y) => x >= 0 && y >= 0 && x < W && y < d.H && d.grid[y * W + x] > 0;
+        let free = null; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = t1.x + dx, y = t1.y + dy; if (fl(x, y) && !occ(x, y)) { free = [x, y]; break; } }
+        let wall = null; for (let y = 0; y < d.H && !wall; y++) for (let x = 0; x < W; x++) if (!fl(x, y) && Math.abs(x - t1.x) + Math.abs(y - t1.y) < 12) { wall = [x, y]; break; }
+        let behind = null;
+        for (let y = 0; y < d.H && !behind; y++) for (let x = 0; x < W; x++) {
+          if (!fl(x, y) || occ(x, y)) continue; const n = 40; let crosses = false;
+          for (let i = 1; i < n; i++) { const px = Math.floor(t1.x + .5 + (x - t1.x) * i / n), py = Math.floor(t1.y + .5 + (y - t1.y) * i / n); if (!fl(px, py)) { crosses = true; break; } }
+          if (crosses) { behind = [x, y]; break; }
+        }
+        return { t1: [t1.id, t1.x, t1.y], t2: [t2.id, t2.x, t2.y], free, wall, behind, map: liveMapId(d) };
+      });
+      const mv = (p, id, x, y, map) => p.evaluate(([id, x, y, map]) => liveSend("dm", { t: "move", map, id, x, y }), [id, x, y, map]);
+      const settle = () => dm.waitForTimeout(800);
+      await mv(pl2, sq.t1[0], sq.free[0], sq.free[1], sq.map);
+      await dm.waitForFunction(([id, x, y]) => { const t = HOST.tokens.find(t => t.id === id); return t.x === x && t.y === y; }, [sq.t1[0], ...sq.free], { timeout: 5000 }).catch(() => { });
+      const tk = await dm.evaluate(id => { const t = HOST.tokens.find(t => t.id === id); return { x: t.x, y: t.y, f: t.facing }; }, sq.t1[0]);
+      await rex.waitForFunction(([id, x, y]) => scene.tokens.some(t => t.id === id && t.x === x && t.y === y), [sq.t1[0], ...sq.free], { timeout: 2000 }).catch(() => { });
+      const rs = await rex.evaluate(id => scene.tokens.find(t => t.id === id), sq.t1[0]);
+      check("a player's own move is accepted", tk.x === sq.free[0] && tk.y === sq.free[1] && typeof tk.f === "number" && rs && rs.x === sq.free[0] && rs.y === sq.free[1], JSON.stringify([tk, rs, sq.free]));
+      const refused = async (id, x, y, map, why) => {
+        const n0 = await pl2.evaluate(() => nopes.length), before = await dm.evaluate(() => JSON.stringify(HOST.tokens.map(t => [t.id, t.x, t.y])));
+        await mv(pl2, id, x, y, map);
+        await pl2.waitForFunction(n => nopes.length > n, n0, { timeout: 4000 }).catch(() => { });
+        const after = await dm.evaluate(() => JSON.stringify(HOST.tokens.map(t => [t.id, t.x, t.y])));
+        const got = await pl2.evaluate(n => nopes.slice(n), n0);
+        return got.length >= 1 && got[0].id === id && typeof got[0].why === "string" && before === after ? true : JSON.stringify([got, before === after]);
+      };
+      check("moving someone else's token is refused", await refused(sq.t2[0], sq.free[0], sq.free[1], sq.map) === true);
+      check("a move through a wall is refused", sq.behind && await refused(sq.t1[0], sq.behind[0], sq.behind[1], sq.map) === true, JSON.stringify(sq.behind));
+      check("a move onto a wall square is refused", sq.wall && await refused(sq.t1[0], sq.wall[0], sq.wall[1], sq.map) === true, JSON.stringify(sq.wall));
+      check("a move onto another token is refused", await refused(sq.t1[0], sq.t2[1], sq.t2[2], sq.map) === true);
+      check("a move off the map is refused", await refused(sq.t1[0], -1, 0, sq.map) === true);
+      // locked
+      await dm.click("#liveLock");
+      await pl2.waitForFunction(() => scene.locked === true, null, { timeout: 3000 }).catch(() => { });
+      check("locked movement refuses moves", await pl2.evaluate(() => scene.locked) === true && await refused(sq.t1[0], sq.t1[1], sq.t1[2], sq.map) === true);
+      await dm.click("#liveLock");
+      await pl2.waitForFunction(() => scene.locked === false, null, { timeout: 3000 }).catch(() => { });
+      // ping
+      await dm.evaluate(() => { window.tvPings = []; window.bc = new BroadcastChannel("dmforge.map"); bc.onmessage = e => { if (e.data && e.data.t === "ping") tvPings.push(e.data); }; hostStart(); });
+      await dm.waitForFunction(() => HOST.on && HOST.ch).catch(() => { });
+      await pl2.evaluate(() => liveSend("dm", { t: "ping", x: 0.25, y: 0.5 }));
+      await rex.waitForFunction(() => pings.length > 0, null, { timeout: 3000 }).catch(() => { });
+      await dm.waitForFunction(() => tvPings.length > 0, null, { timeout: 3000 }).catch(() => { });
+      const pg = await Promise.all([rex.evaluate(() => pings[0]), pl2.evaluate(() => pings[0]), dm.evaluate(() => tvPings[0])]);
+      check("a ping reaches everyone and the TV", pg[0] && pg[0].by === "Pia" && pg[0].x === 0.25 && pg[1] && pg[1].by === "Pia" && pg[2] && pg[2].x === 0.25, JSON.stringify(pg));
+      // the alias button
+      const al = await dm.evaluate(() => { const b = document.querySelector("[data-tokalias]"); return !!b; });
+      check("token chips have a name-players-see button", al);
+      // switching maps
+      const oldId = sq.map;
+      await dm.evaluate(() => { $("#mapSeed").value = "LIV2"; renderMap(); tokAdd("Pia", "pc", null, { partyId: "pa" }); tokAdd("Rex", "pc", null, { partyId: "pr" }); HOST.fog.fill(1); tokChanged(); });
+      await pl2.waitForFunction(old => scene.map.id !== old && maps.length >= 2, oldId, { timeout: 5000 }).catch(() => { });
+      const newMap = await pl2.evaluate(() => ({ id: scene.map.id, n: maps.length }));
+      const t1b = await dm.evaluate(() => { const t = HOST.tokens.find(t => t.name === "Pia"); return [t.id, t.x, t.y]; });
+      check("a move for an old map is refused, and the new map was sent", newMap.id !== oldId && newMap.n >= 2 && await refused(t1b[0], t1b[1], t1b[2], oldId) === true, JSON.stringify(newMap));
+      // rejoin after the DM reloads
+      const n0 = await pl2.evaluate(() => window.nScene);
+      await dm.reload(); await ready(dm); await dm.waitForFunction(() => Portal.cloud && Portal.isDM(), null, { timeout: 15000 });
+      await dm.waitForTimeout(1500);
+      await setup("LIV2", false);
+      await dm.click("#liveGo");
+      const tR = Date.now();
+      await pl2.waitForFunction(n => LIVE.peers.get("dm") && LIVE.peers.get("dm").state === "open" && window.nScene > n, n0, { timeout: 20000 }).catch(() => { });
+      const back = await pl2.evaluate(n => ({ open: !!(LIVE.peers.get("dm") && LIVE.peers.get("dm").state === "open"), more: window.nScene > n }), n0);
+      check("a player rejoins after the DM reloads", back.open && back.more, JSON.stringify([back, Date.now() - tR]));
+      // nothing polls during play
+      await rex.waitForFunction(() => LIVE.peers.get("dm") && LIVE.peers.get("dm").state === "open", null, { timeout: 20000 }).catch(() => { });
+      await dm.waitForTimeout(3000);
+      const t0 = Date.now(); await dm.waitForTimeout(20000);
+      const calls = (await log()).filter(x => x.at >= t0 && !/\/pulse$/.test(x.p));
+      check("nothing polls during play", calls.length === 0, JSON.stringify(calls.slice(0, 4)));
+      await rexCtx.close();
+    }
 
     // ---- pictures (offline page, its own context so it doesn't disturb the signed-in part)
     {

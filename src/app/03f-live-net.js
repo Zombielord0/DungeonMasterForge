@@ -2,7 +2,7 @@
    The DM's browser hosts; each signed-in player's browser connects over one WebRTC data channel ("table", ordered, reliable).
    Introductions go through the campaign's /live routes: the player sends an offer and checks for the answer once a second for
    at most 30 s; nothing polls during play. Messages are JSON strings; pictures are a { t:"pic" } header then binary chunks. */
-const LIVE = { role: null, sid: null, peers: new Map(), handlers: {}, ice: null, busy: new Set(), blobs: new Map(), dropped: new Set(), joining: false };
+const LIVE = { role: null, sid: null, peers: new Map(), handlers: {}, ice: null, busy: new Set(), blobs: new Map(), dropped: new Set(), joining: false, auto: false, locked: false };
 const LIVE_RESERVED = ["peer", "leave", "blob"], LIVE_PIC_TYPES = ["image/webp", "image/png", "image/jpeg"], LIVE_PIC_MAX = 8 * 1024 * 1024;
 const LIVE_CHUNK = 16 * 1024, LIVE_GATHER_MS = 3000, LIVE_ANSWER_MS = 30000;
 const livePath = x => `campaigns/${Portal.campId()}/live${x || ""}`;
@@ -120,7 +120,7 @@ async function liveJoin() {
     await pc.setRemoteDescription({ type: "answer", sdp });
     const ok = await Promise.race([opened, new Promise(r => setTimeout(() => r(false), 15000))]);
     if (!ok) { liveDrop("dm", peer); return false; }
-    liveBanner(false);
+    liveBanner(false); LIVE.auto = true; /* from now on the table is rejoined by itself when the DM comes back */
     return true;
   } catch (e) { console.error("live join", e); return false; }
   finally { LIVE.joining = false; }
@@ -143,11 +143,16 @@ function liveBanner(on) {
 }
 async function liveOnPulse() {
   if (!Portal.campId()) return;
-  if (LIVE.role === "dm") { await liveFetchOffers(); return; }
+  if (LIVE.role === "dm") {
+    const g = await Portal.api(livePath());
+    if (g.ok && g.data && g.data.on && g.data.sid !== LIVE.sid) { liveTakenOver(); return; } /* another tab started hosting */
+    await liveFetchOffers(); return;
+  }
   if (Portal.isDM()) return;
   const r = await Portal.api(livePath());
   if (!r.ok) return;
-  const connected = LIVE.peers.get("dm") && LIVE.peers.get("dm").state === "open";
+  const mine = LIVE.peers.get("dm"), connected = mine && mine.state === "open";
+  if (r.data.on && LIVE.auto && !LIVE.joining && (!connected || (LIVE.sid && r.data.sid !== LIVE.sid))) { liveJoin(); return; } /* the DM came back (or started again): rejoin without a click */
   if (r.data.on && !connected) liveBanner(true);
   else liveBanner(false);
   if (!r.data.on && LIVE.role === "player") liveLeave();

@@ -37,3 +37,118 @@ function liveSceneFor(uid) {
   }
   return { t: "scene", map: { id: liveMapId(d), name: String(d.params.name || ""), W: d.W, H: d.H, ppg }, fog: fogEncode(fog), tokens, locked: !!LIVE.locked };
 }
+
+/* ---- the DM hosts (2026-12-09): Go live, what each player is sent, and the checks on a player's move ---- */
+const LIVE_SENT = new Map(); /* uid -> what that player already has: { scene (JSON), pic (map picture key), pics (token picture ids) } */
+const LIVE_MAPPICS = new Map(); /* map picture key -> Promise<{ blob, ppg }>; only the latest is kept */
+const LIVE_PINGAT = new Map();
+let liveTimer = 0, liveRunning = false, liveAgain = false;
+/* a short wait (50 ms), then each player is sent their scene if it changed since the last one */
+function liveRefresh() { if (LIVE.role !== "dm") return; clearTimeout(liveTimer); liveTimer = setTimeout(liveRun, 50); }
+async function liveRun() {
+  if (liveRunning) { liveAgain = true; return; }
+  liveRunning = true;
+  try {
+    do {
+      liveAgain = false;
+      if (LIVE.role !== "dm" || !currentMap) break;
+      hostLoad(currentMap); /* the scene fails closed without this map's fog */
+      for (const uid of [...LIVE.peers.keys()]) await liveSyncPeer(uid);
+    } while (liveAgain);
+  } catch (e) { console.error("live refresh", e); }
+  liveRunning = false;
+}
+function livePicKey(d) { return liveMapId(d) + (d.kind === "image" ? "" : "|" + [...HOST.found].sort().join(";")); }
+function liveDataBlob(url) {
+  const m = /^data:(image\/(?:webp|png|jpeg));base64,([A-Za-z0-9+/=]+)$/.exec(String(url || "")); if (!m) return null;
+  try { const bin = atob(m[2]), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type: m[1] }); } catch { return null; }
+}
+async function liveSyncPeer(uid) {
+  const p = LIVE.peers.get(uid), d = currentMap; if (!p || p.state !== "open" || !d) return;
+  const sc = liveSceneFor(uid); if (!sc) return;
+  let st = LIVE_SENT.get(uid); if (!st) LIVE_SENT.set(uid, st = { scene: "", pic: "", pics: new Set() });
+  const key = livePicKey(d), json = JSON.stringify(sc);
+  let mapPic = null;
+  if (st.pic !== key) {
+    st.pic = key;
+    if (!LIVE_MAPPICS.has(key)) { LIVE_MAPPICS.clear(); LIVE_MAPPICS.set(key, liveMapPicture(d)); }
+    mapPic = LIVE_MAPPICS.get(key);
+    liveSend(uid, { t: "map", id: sc.map.id, ppg: sc.map.ppg });
+  }
+  if (json !== st.scene) { st.scene = json; liveSend(uid, sc); }
+  if (mapPic) { const r = await mapPic; if (r && r.blob) await liveSendBlob(uid, "map:" + sc.map.id, r.blob); }
+  for (const t of sc.tokens) {
+    if (!t.pic || st.pics.has(t.pic)) continue;
+    st.pics.add(t.pic);
+    const b = liveDataBlob(LIVE_PICS.get(t.pic)); if (b) await liveSendBlob(uid, t.pic, b);
+  }
+}
+/* a player's move: only their own token, on this map, onto an empty floor square, with no wall in the way */
+function liveSegCross(a, b, c, e) {
+  const cr = (o, p, q) => (p.x - o.x) * (q.y - o.y) - (p.y - o.y) * (q.x - o.x);
+  const d1 = cr(a, b, c), d2 = cr(a, b, e), d3 = cr(c, e, a), d4 = cr(c, e, b);
+  if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) return true;
+  const on = (p, q, r) => cr(p, q, r) === 0 && Math.min(p.x, q.x) <= r.x && r.x <= Math.max(p.x, q.x) && Math.min(p.y, q.y) <= r.y && r.y <= Math.max(p.y, q.y);
+  return on(a, b, c) || on(a, b, e) || on(c, e, a) || on(c, e, b);
+}
+function liveOnMove(uid, m) {
+  const d = currentMap, id = m && typeof m.id === "string" ? m.id : "";
+  const no = why => { liveSend(uid, { t: "nope", id, why }); return false; };
+  if (LIVE.role !== "dm" || !d || !m) return false;
+  if (m.map !== liveMapId(d)) return no("map");
+  if (LIVE.locked) return no("locked");
+  const t = mapCampaignTokens().find(x => String(x.id) === id);
+  const sc = t && liveSceneFor(uid), own = sc && sc.tokens.find(x => x.id === id);
+  if (!t || !own || !own.mine) return no("notmine");
+  const x = m.x, y = m.y;
+  if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || x >= d.W || y >= d.H) return no("bounds");
+  if (d.grid && !(d.grid[y * d.W + x] > 0)) return no("floor");
+  if (mapCampaignTokens().some(o => o !== t && o.x === x && o.y === y)) return no("occupied");
+  const a = { x: t.x + .5, y: t.y + .5 }, b = { x: x + .5, y: y + .5 };
+  if (mapVttWalls(d).some(w => liveSegCross(a, b, w[0], w[1]))) return no("wall");
+  if (x === t.x && y === t.y) return true;
+  t.facing = Math.atan2(y - t.y, x - t.x); t.x = x; t.y = y;
+  tokChanged();
+  return true;
+}
+function liveOnPing(uid, m) {
+  if (LIVE.role !== "dm" || !m || !(m.x >= 0 && m.x <= 1 && m.y >= 0 && m.y <= 1)) return;
+  const now = Date.now(); if (now - (LIVE_PINGAT.get(uid) || 0) < 400) return; LIVE_PINGAT.set(uid, now);
+  const p = LIVE.peers.get(uid); hostPing(+m.x, +m.y, p ? p.name : "Player");
+}
+liveOn("peer", (m, uid) => { if (LIVE.role !== "dm") return; LIVE_SENT.delete(uid); liveRefresh(); liveUi(); });
+liveOn("leave", (m, uid) => { if (LIVE.role !== "dm") return; LIVE_SENT.delete(uid); liveUi(); });
+liveOn("hello", (m, uid) => { if (LIVE.role !== "dm") return; LIVE_SENT.delete(uid); liveRefresh(); });
+liveOn("move", (m, uid) => liveOnMove(uid, m));
+liveOn("ping", (m, uid) => liveOnPing(uid, m));
+/* another tab (or this one after a reload) started hosting: this tab stops without ending the new table */
+function liveTakenOver() {
+  for (const [uid, p] of [...LIVE.peers]) liveDrop(uid, p);
+  LIVE.role = null; LIVE.sid = null; LIVE_SENT.clear(); liveUi();
+  if (typeof toast === "function") toast("Hosting moved to another tab.");
+}
+/* the Run mode controls */
+function liveUi() {
+  const box = $("#liveBox"); if (!box) return;
+  const on = LIVE.role === "dm", can = !!(window.Portal && Portal.linkedTrackerId && Portal.linkedTrackerId());
+  box.hidden = !can && !on;
+  $("#liveGo").hidden = on; $("#liveEnd").hidden = !on; $("#liveLock").hidden = !on;
+  $("#liveLock").textContent = LIVE.locked ? "Unlock player movement" : "Lock player movement"; $("#liveLock").setAttribute("aria-pressed", String(!!LIVE.locked));
+  const names = [...LIVE.peers.values()].filter(p => p.state === "open").map(p => p.name);
+  $("#liveStatus").textContent = on ? "You're live. " + (names.length ? "At the table: " + names.join(", ") + "." : "Nobody has joined yet.") + " Players only see what you reveal." : "Signed-in players join from their own screens and move their own heroes. You keep the fog.";
+}
+$("#liveGo").addEventListener("click", async () => {
+  if (LIVE.role === "dm") return;
+  if (!currentMap) { toast("Open a map first."); return; }
+  const b = $("#liveGo"); b.disabled = true;
+  try {
+    hostLoad(currentMap);
+    LIVE_SENT.clear(); LIVE.locked = false;
+    await liveHostStart();
+    if (window.matchMedia && matchMedia("(pointer: coarse)").matches && innerWidth < 700) toast("Hosting from a phone works, but the table stops if this screen sleeps. A laptop is steadier.");
+    else toast("You're live. Players can join the table.");
+  } catch (e) { toast(e.message || "Couldn't go live."); }
+  b.disabled = false; liveUi(); liveRefresh();
+});
+$("#liveEnd").addEventListener("click", async () => { await liveHostStop(); LIVE_SENT.clear(); liveUi(); toast("The live table has ended."); });
+$("#liveLock").addEventListener("click", () => { LIVE.locked = !LIVE.locked; liveUi(); liveRefresh(); });

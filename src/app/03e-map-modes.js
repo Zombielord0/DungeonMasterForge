@@ -62,7 +62,7 @@ function mapRunTab(t) {
   MAPMODE.rtab = t; $("#view-map").dataset.rtab = t;
   $$("#mapRTabs [data-rtab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.rtab === t)));
 }
-function mapRunTv() { const b = $("#mapRunTv"); if (b) { b.textContent = !HOST.on ? "TV not connected" : HOST.tv ? "📺 TV connected" : "Waiting for the TV window…"; b.classList.toggle("ok", !!(HOST.on && HOST.tv)); } }
+function mapRunTv() { const b = $("#mapRunTv"); if (b) { b.textContent = !HOST.on ? "TV not connected" : HOST.tv ? "📺 TV connected" : "Waiting for the TV window…"; b.classList.toggle("ok", !!(HOST.on && HOST.tv)); } liveUi(); }
 /* opening a particular map (from a card, the Tracker or the World) shows it in Build, unless Run is open */
 function mapShowBuild() { if (MAPMODE.m !== "run") mapMode("build"); }
 /* arriving at the tab: Your maps when there are saved maps, otherwise Build; within a visit, the mode it was left in */
