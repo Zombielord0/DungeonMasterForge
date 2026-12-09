@@ -122,6 +122,41 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
         return Array.from(cv.getContext("2d").getImageData(Math.round(x * CS + CS / 2), Math.round(TOP + y * CS + CS / 2), 1, 1).data);
       }).catch(e => String(e));
       check("a token with a portrait draws the picture", Array.isArray(px) && px[0] > 200 && px[1] < 60 && px[2] < 60, JSON.stringify(px));
+
+      // ---- each player's scene
+      await op.goto(URL + "#map"); await op.waitForFunction(() => typeof renderMap === "function");
+      const sc = await op.evaluate(() => {
+        window.Portal = window.Portal || {}; Portal.ownerOf = id => ({ pcPia: "u-pia", pcRex: "u-rex" })[id] || null;
+        const c = blankCampaign("Scene"); c.party = [{ id: "pa", name: "Pia", pcId: "pcPia" }, { id: "pr", name: "Rex", pcId: "pcRex" }]; Store.save(c); renderCampList();
+        $("#mapSeed").value = "SCN1"; renderMap(); selectMapCampaign(c.id); hostLoad(currentMap);
+        const d = currentMap, R = d.rooms, W = d.W;
+        HOST.fog.fill(0); const r0 = R[0], r1 = R[R.length - 1];
+        HOST.fog[r0.cy * W + r0.cx] = 1; HOST.fog[(r0.cy) * W + r0.cx + 0] = 1;
+        const far = HOST.fog[r1.cy * W + r1.cx] === 1;
+        const base = { campaignId: c.id };
+        HOST.tokens = [
+          { id: "t1", name: "Pia", kind: "pc", x: r1.cx, y: r1.cy, partyId: "pa", ...base },
+          { id: "t2", name: "Rex", kind: "pc", x: r0.cx, y: r0.cy, partyId: "pr", ...base },
+          { id: "t3", name: "Goblin Boss", kind: "foe", x: r0.cx, y: r0.cy, hp: 21, notes: "secretnote", ...base },
+          { id: "t4", name: "Lurking Wraith", kind: "foe", x: r1.cx, y: r1.cy, hp: 40, notes: "wraithnote", ...base },
+          { id: "t5", name: "Mr Hidden Name", kind: "npc", x: r0.cx, y: r0.cy, alias: "Hooded figure", ...base },
+          { id: "t6", name: "Real Secret Name", kind: "npc", x: r0.cx, y: r0.cy, alias: "", ...base }
+        ];
+        const pia = liveSceneFor("u-pia"), rex = liveSceneFor("u-rex");
+        return { far, pia, rex, json: JSON.stringify(pia), keys: pia.tokens.map(t => Object.keys(t).join(",")), key0: R.map(r => r.key || r.desc || r.text || "").filter(x => x && String(x).length > 6) };
+      }).catch(e => String(e));
+      const tk = (s, n) => s.tokens.find(t => t.name === n);
+      check("the scene holds only the allowed fields", sc && sc.pia && sc.keys.every(k => k === "id,name,kind,x,y,size,facing,pic,state,mine") && Object.keys(sc.pia).sort().join() === "fog,locked,map,t,tokens" && Object.keys(sc.pia.map).join() === "id,name,W,H,ppg" && !/Lurking Wraith|"hp"|"notes"|secretnote|wraithnote/.test(sc.json) && sc.key0.every(k => !sc.json.includes(k)) && !sc.far, JSON.stringify(sc).slice(0, 400));
+      check("party tokens are sent even under fog", sc && sc.pia && !!tk(sc.pia, "Pia") && !!tk(sc.pia, "Rex") && !!tk(sc.pia, "Goblin Boss"), JSON.stringify(sc && sc.pia && sc.pia.tokens.map(t => t.name)));
+      check("an alias replaces the name", sc && sc.pia && !!tk(sc.pia, "Hooded figure") && !!tk(sc.pia, "???") && !/Mr Hidden Name|Real Secret Name/.test(sc.json));
+      check("only the owner's token is mine", sc && sc.pia && tk(sc.pia, "Pia").mine === true && tk(sc.pia, "Rex").mine === false && tk(sc.rex, "Rex").mine === true && tk(sc.rex, "Pia").mine === false && tk(sc.pia, "Goblin Boss").mine === false);
+      const big = await op.evaluate(async () => {
+        const img = document.createElement("canvas"); img.width = 8000; img.height = 6000; const g = img.getContext("2d"); g.fillStyle = "#468"; g.fillRect(0, 0, 8000, 6000);
+        const d = { kind: "image", W: 80, H: 60, px: 100, ox: 0, oy: 0, img, params: { kind: "image", id: "big", imgId: "big", W: 80, H: 60 } };
+        const r = await liveMapPicture(d); const bmp = await createImageBitmap(r.blob);
+        return { w: bmp.width, h: bmp.height, ppg: r.ppg, W: d.W, type: r.blob.type, id: liveMapId(d), a: livePicId("data:image/png;base64,AAAA"), b: livePicId("data:image/png;base64,AAAA"), c: livePicId("data:image/png;base64,AAAB") };
+      }).catch(e => String(e));
+      check("big picture map is shrunk and stays aligned", big && big.w <= 4096 && big.h <= 4096 && big.w === big.W * big.ppg && big.ppg <= 70 && /^img\|big\|80x60$/.test(big.id) && big.a === big.b && big.a !== big.c, JSON.stringify(big));
       await offCtx.close();
     }
 
