@@ -2,6 +2,12 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-09-home-rooms-spells", date:"2026-12-09", title:"A home page, a room behind every tab, and a tidier Spells tab", go:"home", items:[
+    "New home page over the dungeon corridor. Signed out, it asks: are you the creator of worlds or the champion of legends? Signed in, it shows your current campaign, lets you switch campaigns or weave a new one, and has buttons for DMs and players that take you straight to the right tab. The side menu waits until you've picked where to start.",
+    "Each tab now sits in its own room of the dungeon, with live candle and torch light: a library for Spells, the Compendium, Feats and Homebrew, a beast hall for Monsters, a war room for the Tracker and Adventure, an armoury for Characters and Items, a tavern for NPCs and a map room for the World and Dungeon Map (on phones).",
+    "The site opens on the tab you used last. Home is at the top of the side menu.",
+    "The Spells tab is smaller: search, rules edition and level buttons sit on top, and the other filters fold under More filters. The list starts as one line; pick a level or search to see those spells, or press Open all."
+  ] },
   { id:"2026-12-09-c5-qa", date:"2026-12-09", title:"Rules tables and casting times tidied", go:"compendium", items:[
     "The 2014 rules glossary (Exhaustion, Ability Scores, Travel Pace and more) now shows its tables as real tables.",
     "2024 spells that said just \"Bonus\" now say \"Bonus Action\", and Hindsight and Dueling Ground say \"10 minutes\".",
