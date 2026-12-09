@@ -11,6 +11,7 @@ const pool = new pg.Pool({ connectionString: await ndb.start(), max: 1 });
 await ndb.applyMigrations("./netlify/database/migrations");
 /* the change counter, in memory here (Netlify Blobs on the site); apiLog records API calls for test:pulse */
 const pulse = pulseFrom(memoryStore());
+const live = pulseFrom(memoryStore()); /* the live table's introductions */
 const apiLog = [];
 
 http.createServer(async (req, res) => {
@@ -22,7 +23,7 @@ http.createServer(async (req, res) => {
     const m = /fake_uid=([^;]+)/.exec(req.headers.cookie || "");
     const user = m ? JSON.parse(decodeURIComponent(m[1])) : null;
     const chunks = []; for await (const c of req) chunks.push(c);
-    const r = await handle(new Request("http://x" + req.url, { method: req.method, headers: req.headers, body: chunks.length ? Buffer.concat(chunks) : undefined }), user, pool, pulse);
+    const r = await handle(new Request("http://x" + req.url, { method: req.method, headers: req.headers, body: chunks.length ? Buffer.concat(chunks) : undefined }), user, pool, pulse, live);
     res.writeHead(r.status, { "content-type": "application/json" }); res.end(await r.text()); return;
   }
   const file = url.pathname === "/portal.js" ? bundle : "public" + (url.pathname === "/" ? "/index.html" : url.pathname);
