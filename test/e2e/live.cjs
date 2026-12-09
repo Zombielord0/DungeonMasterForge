@@ -157,6 +157,30 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
         return { w: bmp.width, h: bmp.height, ppg: r.ppg, W: d.W, type: r.blob.type, id: liveMapId(d), a: livePicId("data:image/png;base64,AAAA"), b: livePicId("data:image/png;base64,AAAA"), c: livePicId("data:image/png;base64,AAAB") };
       }).catch(e => String(e));
       check("big picture map is shrunk and stays aligned", big && big.w <= 4096 && big.h <= 4096 && big.w === big.W * big.ppg && big.ppg <= 70 && /^img\|big\|80x60$/.test(big.id) && big.a === big.b && big.a !== big.c, JSON.stringify(big));
+      const fx = await op.evaluate(() => {
+        const d = currentMap, r0 = d.rooms[0], c = curCampForMap(), W = d.W;
+        d.rooms[0].notes = "NOTEZQX1 under the altar"; d.rooms[0].content = ["CONTENTZQX2 a trapped chest"];
+        const cv = document.createElement("canvas"); cv.width = cv.height = 64; cv.getContext("2d").fillStyle = "#0f0"; cv.getContext("2d").fillRect(0, 0, 64, 64);
+        const url = cv.toDataURL("image/png");
+        HOST.tokens = [
+          { id: "f1", name: "Visible Ogre", kind: "foe", x: r0.cx, y: r0.cy, campaignId: c.id },
+          { id: "f2", name: "Pictured Spy", kind: "foe", x: r0.cx, y: r0.cy, alias: "Hooded figure", pic: url, campaignId: c.id },
+          { id: "f3", name: "Plain Pic", kind: "foe", x: r0.cx, y: r0.cy, pic: url, campaignId: c.id },
+          { id: "p1", name: "Pia", kind: "pc", x: r0.cx, y: r0.cy, partyId: "pa", campaignId: c.id }];
+        const open = liveSceneFor("u-pia"), openJ = JSON.stringify(open);
+        const keep = { fog: HOST.fog, key: HOST.key }, out = {};
+        HOST.fog = null; out.nullFog = liveSceneFor("u-pia");
+        HOST.fog = keep.fog; HOST.key = "gen|other|map"; out.otherKey = liveSceneFor("u-pia");
+        HOST.key = keep.key; HOST.fog = new Uint8Array(5).fill(1); out.shortFog = liveSceneFor("u-pia");
+        HOST.fog = keep.fog;
+        const allHidden = sc => fogDecode(sc.fog, W * d.H).every(v => v === 0);
+        const fogOk = Object.values(out).every(sc => allHidden(sc) && sc.tokens.map(t => t.name).join() === "Pia");
+        const spy = open.tokens.find(t => t.name === "Hooded figure"), plain = open.tokens.find(t => t.name === "Plain Pic");
+        return { fogOk, names: Object.values(out).map(sc => sc.tokens.map(t => t.name).join()), visible: open.tokens.some(t => t.name === "Visible Ogre"), spyPic: spy && spy.pic, plainPic: plain && plain.pic, urlLeak: openJ.includes(url) || openJ.includes("Pictured Spy"), picsHasSpy: [...LIVE_PICS.values()].filter(v => v === url).length, picsSize: LIVE_PICS.size, noteLeak: openJ.includes("NOTEZQX1") || openJ.includes("CONTENTZQX2") || openJ.includes("altar") || openJ.includes("chest") };
+      }).catch(e => String(e));
+      check("without the DM's fog for this map, foes are held back and the fog is all hidden", fx && fx.fogOk && fx.visible, JSON.stringify(fx));
+      check("an aliased token sends no picture", fx && fx.spyPic === null && !!fx.plainPic && !fx.urlLeak, JSON.stringify(fx));
+      check("room notes and content never reach the scene", fx && fx.noteLeak === false, JSON.stringify(fx));
       await offCtx.close();
     }
 

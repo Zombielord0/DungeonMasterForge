@@ -9,22 +9,25 @@ function livePicId(s) { /* a short hash of the data URL: the same picture always
   for (let i = 0; i < s.length; i++) { h = Math.imul(h ^ s.charCodeAt(i), 0x01000193); g = Math.imul(g + s.charCodeAt(i), 0x85ebca6b) ^ (g >>> 13); }
   return (h >>> 0).toString(36) + (g >>> 0).toString(36) + s.length.toString(36);
 }
+function liveMapPpg(d) { return Math.min(70, Math.floor(4096 / Math.max(d.W, d.H))); }
 async function liveMapPicture(d) {
-  const ppg = Math.min(70, Math.floor(4096 / Math.max(d.W, d.H))), cv = mapVttPicture(d, ppg);
+  const ppg = liveMapPpg(d), cv = mapVttPicture(d, ppg);
   let blob = await new Promise(r => cv.toBlob(r, "image/webp", 0.85));
   if (!blob || blob.type !== "image/webp") blob = await new Promise(r => cv.toBlob(r, "image/jpeg", 0.85));
   return { blob, ppg };
 }
 function liveSceneFor(uid) {
   const d = currentMap, c = curCampForMap(); if (!d) return null;
-  const ppg = Math.min(70, Math.floor(4096 / Math.max(d.W, d.H)));
-  const fog = HOST.fog && HOST.fog.length === d.W * d.H ? HOST.fog : new Uint8Array(d.W * d.H).fill(1);
+  const ppg = liveMapPpg(d);
+  /* fail closed: the DM's fog counts only when it is this map's; otherwise every square is hidden (party tokens still go) */
+  const fog = HOST.fog && HOST.fog.length === d.W * d.H && HOST.key === liveMapId(d) ? HOST.fog : new Uint8Array(d.W * d.H);
   const tokens = [];
   for (const t of tokenView()) {
     const seen = t.kind === "pc" || fog[t.y * d.W + t.x] === 1;
     if (!seen) continue;
     const p = t.kind === "pc" && c ? (t.partyId ? (c.party || []).find(x => x.id === t.partyId) : (c.party || []).find(x => x.name === t.name || x.name === tokBase(t.name))) : null;
-    const url = tokPic(t), pic = url ? livePicId(url) : null;
+    /* an aliased token's real picture would give it away */
+    const url = typeof t.alias === "string" ? null : tokPic(t), pic = url ? livePicId(url) : null;
     if (pic) LIVE_PICS.set(pic, url);
     tokens.push({
       id: String(t.id), name: typeof t.alias === "string" ? (t.alias || "???") : String(t.name), kind: t.kind, x: t.x, y: t.y,
