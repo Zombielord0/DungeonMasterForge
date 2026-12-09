@@ -44,11 +44,17 @@ const server = http.createServer((req, res) => {
       const corrections = {"Staff of Swarming Insects": {r:"Rare",rk:2}, "Staff of the Python": {r:"Uncommon",rk:1}};
       const srdResistancePages = {"Boots of the Winterlands":212,"Brooch of Shielding":212,"Cloak of Arachnida":214,"Frost Brand":223,"Ring of Warmth":238,"Staff of Fire":243,"Staff of Frost":243,
         "Black Dragon Scale Mail":219,"Blue Dragon Scale Mail":219,"Brass Dragon Scale Mail":219,"Bronze Dragon Scale Mail":219,"Copper Dragon Scale Mail":219,"Gold Dragon Scale Mail":219,"Green Dragon Scale Mail":219,"Red Dragon Scale Mail":219,"Silver Dragon Scale Mail":219,"White Dragon Scale Mail":219};
+      const srdPassiveItems = new Set(["Cloak of the Bat", "Holy Avenger", "Mantle of Spell Resistance", "Robe of the Archmagi",
+        "Rod of Alertness", "Spellguard Shield", "Staff of the Magi",
+        ...["Acid","Cold","Fire","Force","Lightning","Necrotic","Poison","Psychic","Radiant","Thunder"].map(type => `Ring of ${type} Resistance`)]);
       expected["2014"].mi = expected["2014"].mi.map(s => {
         if (s.src) return s;
-        const sourcePage=srdResistancePages[s.n], sourced=sourcePage?{...s,rulesSource:"SRD 5.1",rulesSourcePage:sourcePage}:s;
+        const typed = s.type?.includes("Wondous") ? {...s, type:s.type.replace(/\bWondous\b/g,"Wondrous")} : s;
+        const sourcePage = srdResistancePages[s.n];
+        const sourced = sourcePage ? {...typed,rulesSource:"SRD 5.1",rulesSourcePage:sourcePage} :
+          srdPassiveItems.has(s.n) ? {...typed,rulesSource:"SRD 5.1"} : typed;
         if (!Object.hasOwn(corrections, s.n)) return sourced;
-        const c = corrections[s.n]; return {...sourced,...c,type:s.type.replace(/^Staff, very rare\b/i,"Staff, "+c.r.toLowerCase())};
+        const c = corrections[s.n]; return {...sourced,...c,type:sourced.type.replace(/^Staff, very rare\b/i,"Staff, "+c.r.toLowerCase())};
       });
       /* C7: SRD 5.1's Shield, +1/+2/+3, missing from the archive, added at build time with stable keys */
       for (const [n, r, rk] of [[1, "Uncommon", 1], [2, "Rare", 2], [3, "Very Rare", 3]])
@@ -76,7 +82,7 @@ const server = http.createServer((req, res) => {
     }
     const {validateRecoveryManifest,applyRecoveredCoreSpells,applyRecoveredCoreItems,applyRecoveredCoreMonsters}=await import("../../tools/recovered-content.mjs");
     const approved=validateRecoveryManifest(JSON.parse(fs.readFileSync(path.join(DATA,"recovered-content.json"),"utf8")),JSON.parse(fs.readFileSync(path.join(DATA,"extra-books.json"),"utf8")).books);
-    const {addSrdWandChargeContracts,addSrdWandFearChargeContracts,addSrdAccessoryChargeContracts,addSrdLuckBladeChargeContracts,addSrdStaffRodChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts,addSrdFiniteChargeContracts,addSrdCubicGateChargeContracts,addSrdCubeForceChargeContracts,addSrdScarabProtectionChargeContracts,addSrdRingOfShootingStarsChargeContracts,addSrdGemOfBrightnessChargeContracts}=await import("../../tools/ref-srd-item-charges.mjs");
+    const {addSrdWandChargeContracts,addSrdWandFearChargeContracts,addSrdAccessoryChargeContracts,addSrdLuckBladeChargeContracts,addSrdStaffRodChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts,addSrdFiniteChargeContracts,addSrdCubicGateChargeContracts,addSrdCubeForceChargeContracts,addSrdScarabProtectionChargeContracts,addSrdRingOfShootingStarsChargeContracts,addSrdGemOfBrightnessChargeContracts,addSrdTrackedPoolContracts}=await import("../../tools/ref-srd-item-charges.mjs");
     const {annotateMonsterContent}=await import("../../tools/monster-content-metadata.mjs");
     const sourceBooks=JSON.parse(fs.readFileSync(path.join(DATA,"extra-books.json"),"utf8")).books;
     const chargedItems=name==="items"?addSrdWandChargeContracts(expected):expected;
@@ -93,7 +99,8 @@ const server = http.createServer((req, res) => {
     const scarabItems=name==="items"?addSrdScarabProtectionChargeContracts(cubeItems):expected;
     const correctedItems=name==="items"?addSrdRingOfShootingStarsChargeContracts(scarabItems):expected;
     const gemItems=name==="items"?addSrdGemOfBrightnessChargeContracts(correctedItems):expected;
-    let reviewed=name==="spells"?applyRecoveredCoreSpells(expected,approved):name==="items"?applyRecoveredCoreItems(gemItems,approved):name==="monsters"?applyRecoveredCoreMonsters(expected,approved):expected;
+    const trackedItems=name==="items"?addSrdTrackedPoolContracts(gemItems):expected;
+    let reviewed=name==="spells"?applyRecoveredCoreSpells(expected,approved):name==="items"?applyRecoveredCoreItems(trackedItems,approved):name==="monsters"?applyRecoveredCoreMonsters(expected,approved):expected;
     if(name==="monsters"){
       const {enrichSrdMonsters}=await import("../../tools/srd-monster-descriptions.mjs");
       const {restoreRevisedSrdAttacks}=await import("../../tools/srd-attack-recovery.mjs");
