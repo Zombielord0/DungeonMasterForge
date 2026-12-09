@@ -75,7 +75,7 @@ const { chromium } = require("playwright");
         const z = mk("2024", "Wizard"); const s = give(z, "Staff of Fire"); itemChargeStartFull(s, find("2024", "Staff of Fire")); out.wizardFireball = { html: itemSpellsHTML(z), dc: z.spell.dc }; }
       /* QA-6 */
       { const ok = a => !inventoryAttunementIssue(mk("2014", "Fighter", { align: a }), find("2014", "Talisman of Pure Good"));
-        out.align = { good: ok("Good"), ng: ok("NG"), dash: ok("neutral-good"), evil: ok("Chaotic evil"), blank: issue(mk("2014", "Fighter", { align: "" }), "Talisman of Pure Good") };
+        out.align = { good: ok("Good"), ng: ok("NG"), dash: ok("neutral-good"), evil: ok("Chaotic evil"), notGood: ok("not good"), blank: issue(mk("2014", "Fighter", { align: "" }), "Talisman of Pure Good") };
         const moon = IT.data["2014"].find(x => x.n === "Moonblade"), wave = IT.data["2014"].find(x => x.n === "Wave"), black = IT.data["2014"].find(x => x.n === "Blackrazor");
         const elf = mk("2014", "Fighter", { race: "Elf", align: "Neutral good" }), human = mk("2014", "Fighter", { align: "Neutral good" }), lawful = mk("2014", "Fighter", { align: "Lawful neutral" });
         out.unchecked = { moonElf: inventoryAttunementIssue(elf, moon), moonHuman: inventoryAttunementIssue(human, moon), black: inventoryAttunementIssue(lawful, black),
@@ -115,7 +115,7 @@ const { chromium } = require("playwright");
     assert.match(r.fighterFireball, /save DC 11 \(no spellcasting ability/, "QA-5: a non-caster uses 8 + proficiency (Staff of Fire uses your DC)");
     assert.match(r.wizardFireball.html, new RegExp(`your spell save DC ${r.wizardFireball.dc}`), "QA-5: a caster uses their own DC");
     assert.doesNotMatch(r.wizardFireball.html, /spell attack/, "QA-5: Fireball has no attack roll");
-    assert.deepEqual(r.align, { good: true, ng: true, dash: true, evil: false, blank: "Requires a character of good alignment. Fill in the character's alignment first." }, "QA-6: alignments");
+    assert.deepEqual(r.align, { good: true, ng: true, dash: true, evil: false, notGood: false, blank: "Requires a character of good alignment. Fill in the character's alignment first." }, "QA-6: alignments");
     assert.deepEqual(r.unchecked, { moonElf: "", moonHuman: "Requires an Elf or Half-Elf character.", black: "Requires a character who isn't lawful.", blackOk: "", blackGood: "Requires a character who isn't lawful. Give a full alignment, like Chaotic good.", wave: "",
       waveNote: "Ask your DM: Wave requires attunement by a worshiper of a sea god." }, "QA-6: Moonblade, Blackrazor, Wave");
     assert.deepEqual(r.unsetBefore, ["Necklace of Fireballs", "Ring of Spell Storing", "Staff of Fire"], "IDEA-2: items with untracked charges");

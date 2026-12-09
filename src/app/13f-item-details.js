@@ -116,6 +116,7 @@ function inventoryNeedsAttunement(i, ref) {
    "Good" or "True neutral". Unknown parts stay null; a blank box gives both null. */
 function characterAlignment(text) {
   const raw = String(text || "").trim().toLowerCase().replace(/[-_/]+/g, " ").replace(/\s+/g, " ");
+  if (/\b(?:not|non|no|any|un)\b|\bnon(?=[a-z])|\bun(?=aligned)/.test(raw)) return { law: null, moral: null }; /* "not good", "nonlawful", "any": not a single alignment */
   const short = raw.replace(/\s/g, "").match(/^([lnc])([gne])$/);
   if (short) return { law: { l: "lawful", n: "neutral", c: "chaotic" }[short[1]], moral: { g: "good", n: "neutral", e: "evil" }[short[2]] };
   if (/^(?:true |pure )?neutral$|^tn$|^n$/.test(raw)) return { law: "neutral", moral: "neutral" };
