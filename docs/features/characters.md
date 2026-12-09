@@ -155,3 +155,7 @@ Tests: `npm run test:c7-items`, `test/item-rules.test.mjs`.
 - **Starting charges:** a charged item given from the Items tab or Tracker loot starts full (`itemChargeStartFull`), or with its rolled amount (`chargeStart`: Necklace of Fireballs 1d6 + 3, Ring of Spell Storing 1d6 − 1). ⚡ Fill charges does the same for items with none tracked. Imported and hand-typed items wait, since they may be part used.
 - **Necklace of Fireballs, Ring of Spell Storing, Pearl of Power:** `addSrdTrackedPoolContracts` in `tools/ref-srd-item-charges.mjs` (beads, stored spell levels refilled by hand, a once-per-dawn use).
 - **Attuned count:** beside the Inventory heading (`inventoryAttunementHead`), a warning over the limit (`inventoryAttunementWarning`), and a toast naming any item unattuned on load and why.
+
+## Origin feats for older backgrounds (C4 QA, 2026-12-09)
+
+Under the 2024 rules, an older book's background that has no Origin feat of its own (Sentry, Court Servant, Con Artist and 21 others; `legacyOriginFeatBackground`) gets an "Origin feat" background choice (`legacyOriginFeatRules` in `13d-choices.js`). It lists the 2024 Origin feats the campaign's books allow, and is flagged on the sheet until it's picked. The pick goes through `backgroundChosenFeat` to `generateCharacter`'s background feat, so it stays through level-ups. Gestalt sheets don't offer this choice yet.
