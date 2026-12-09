@@ -20,13 +20,30 @@ const CONDS = [
 /* the full rules of a condition in the character's rule set (C5, 2026-12-08): SRD 5.1 for 2014, the SRD 5.2.1 glossary for 2024.
    SRD_CONDITION_RULES is written into the code by tools/build.mjs from data/srd-5.1-conditions.json and data/srd-2024-glossary.json */
 function conditionRule(ed, k) { const set = SRD_CONDITION_RULES[ed === "2024" ? "2024" : "2014"]; return Object.hasOwn(set, k) ? set[k] : null; }
+/* SRD rules text with its pipe tables drawn as real tables (QA, C5): text lines stay as written, a run of "| a | b |" lines becomes a table */
+function srdTextHTML(text) {
+  const out = []; let buf = [], tbl = [];
+  const row = l => l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(x => x.trim());
+  const flushText = () => { const t = buf.join("\n").replace(/^\n+|\n+$/g, ""); if (t) out.push(`<div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(t)}</div>`); buf = []; };
+  const flushTable = () => {
+    const rows = tbl.filter(l => !/^\|[\s:|-]+\|$/.test(l.trim())).map(row);
+    if (rows.length) out.push(`<div style="overflow-x:auto"><table class="srd-table"><thead><tr>${rows[0].map(c => `<th scope="col">${esc(c)}</th>`).join("")}</tr></thead><tbody>${rows.slice(1).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
+    tbl = [];
+  };
+  for (const l of String(text || "").split("\n")) {
+    if (/^\s*\|.*\|\s*$/.test(l)) { if (buf.length) flushText(); tbl.push(l); }
+    else { if (tbl.length) flushTable(); buf.push(l); }
+  }
+  if (tbl.length) flushTable(); flushText();
+  return out.join("");
+}
 function conditionRulesHTML(ed, k, label = "Full rules") {
   const r = conditionRule(ed, k); if (!r) return "";
-  return `<details class="cond-rules"><summary>${esc(label)}</summary><div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(r.text)}</div><p class="hint">${ed === "2024" ? "SRD 5.2.1 rules glossary" : "SRD 5.1, Appendix PH-A"}, ${r.page.includes("–") ? "pp." : "p."} ${esc(r.page)} (CC BY 4.0).</p></details>`;
+  return `<details class="cond-rules"><summary>${esc(label)}</summary>${srdTextHTML(r.text)}<p class="hint">${ed === "2024" ? "SRD 5.2.1 rules glossary" : "SRD 5.1, Appendix PH-A"}, ${r.page.includes("–") ? "pp." : "p."} ${esc(r.page)} (CC BY 4.0).</p></details>`;
 }
 /* rule links (C5): the conditions a piece of rules text names, each with its full rules in that rule set */
 function conditionLinksHTML(ed, text) {
-  const t = String(text || ""), keys = [...CONDS.map(([k]) => k), "exhaustion"].filter(k => new RegExp(`\\b${k}\\b`, "i").test(t));
+  const t = String(text || ""), keys = [...CONDS.map(([k]) => k), "exhaustion"].filter(k => new RegExp(`\\b${k}\\b${k === "prone" ? "(?!\\s+(?:to|toward|towards)\\b)" : ""}`, "i").test(t) /* "prone to error" isn't the condition */);
   if (!keys.length) return "";
   return `<div class="cond-links"><p class="hint" style="margin-bottom:2px">Conditions named here (${ed === "2024" ? "2024" : "2014"} rules):</p>${keys.map(k => conditionRulesHTML(ed, k, k[0].toUpperCase() + k.slice(1))).join("")}</div>`;
 }

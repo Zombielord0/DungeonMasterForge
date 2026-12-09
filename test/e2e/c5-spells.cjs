@@ -177,6 +177,12 @@ const promoted = manifest.entries.filter(e => e.kind === "Spell" && /^c5:spell:/
     return m ? [x.n + ": " + m.join(", ")] : []; }), promoted);
   check("no Overview gives advice or tactics", !advice.length, JSON.stringify(advice));
 
+  /* QA 2026-12-09: the 2014 glossary's pipe tables are real tables, and "prone to error" isn't the Prone condition */
+  const tb = await p.evaluate(() => { const ex = srdTextHTML(conditionRule("2014", "exhaustion").text), d = document.createElement("div"); d.innerHTML = ex;
+    const th = [...d.querySelectorAll("th")].map(x => x.textContent), rows = d.querySelectorAll("tbody tr").length;
+    return { th, rows, pipes: d.textContent.includes("|"), links: (conditionLinksHTML("2014", "They are prone to error.").match(/<summary>/g) || []).length, real: (conditionLinksHTML("2014", "The target falls prone.").match(/<summary>/g) || []).length }; });
+  check("the Exhaustion table is a real table with six rows and no pipes", tb.th.join() === "Level,Effect" && tb.rows === 6 && !tb.pipes, JSON.stringify(tb));
+  check("\"prone to error\" doesn't link the Prone condition, \"falls prone\" does", tb.links === 0 && tb.real === 1, JSON.stringify(tb));
   check("no page errors", !errs.length, errs.join(" | "));
   await browser.close(); server.close();
   console.log(fails ? `\n${fails} check(s) failed` : "\nAll C5 spell checks passed");

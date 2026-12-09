@@ -80,3 +80,13 @@ test("each C5 2024 spell replaces its own summary row and keeps its identity", (
     assert.ok(!p.rulesSummary && p.d.length > 80 && p.d !== r.d, e.name + " full description");
   }
 });
+
+test("2024 casting times are written out in full, not cut short (QA 2026-12-09)", () => {
+  for (const e of all5) {
+    const t = e.payload.t;
+    assert.notEqual(t, "Bonus", e.name);
+    assert.ok(!/^\d+ (minute|hour)$/.test(t) || /^1 /.test(t), e.name + " " + t);
+    const row = spells[e.ed].find(x => x.n === e.name && x.src === e.src);
+    if (row) assert.notEqual(row.t, "Bonus", e.name + " summary row");
+  }
+});

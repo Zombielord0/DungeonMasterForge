@@ -2,6 +2,11 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-09-c5-qa", date:"2026-12-09", title:"Rules tables and casting times tidied", go:"compendium", items:[
+    "The 2014 rules glossary (Exhaustion, Ability Scores, Travel Pace and more) now shows its tables as real tables.",
+    "2024 spells that said just \"Bonus\" now say \"Bonus Action\", and Hindsight and Dueling Ground say \"10 minutes\".",
+    "A rule that only says something is \"prone to\" a thing no longer offers the Prone condition."
+  ] },
   { id:"2026-12-08-item-qa", date:"2026-12-08", title:"Magic items: dawn recharges, starting charges and attunement checks", go:"roster", items:[
     "🌅 New dawn: after a long rest the sheet asks whether a new day has dawned and recharges every magic item at once, rolling the dice for you. There's a New dawn button in the Inventory too.",
     "Charged items you give from the Items tab or the Tracker's loot start with their charges. ⚡ Fill charges sets the rest. The Necklace of Fireballs counts its beads, the Ring of Spell Storing its stored spell levels, and the Pearl of Power its daily use.",

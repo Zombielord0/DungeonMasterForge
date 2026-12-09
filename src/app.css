@@ -2153,3 +2153,8 @@ html.fight-open{overflow:hidden}
 /* Inventory: attuned count beside the heading (QA 2026-12-08) */
 #rcAttuneHead{font-size:13px;margin-left:10px;white-space:nowrap}
 #rcAttuneHead.over{color:#f2b8ae}
+
+/* SRD rules tables (the 2014 glossary and conditions) */
+.srd-table { border-collapse: collapse; margin: 8px 0; font-size: 0.95em; }
+.srd-table th, .srd-table td { border: 1px solid rgba(255,255,255,.18); padding: 3px 9px; text-align: left; vertical-align: top; }
+.srd-table th { background: rgba(255,255,255,.07); }

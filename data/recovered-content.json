@@ -6091,7 +6091,7 @@
     "c": [
      "Warlock"
     ],
-    "t": "Bonus",
+    "t": "Bonus Action",
     "r": "Self",
     "cp": "VSM",
     "m": "a shard of blue glass",
@@ -6225,7 +6225,7 @@
      "Paladin",
      "Death Knight"
     ],
-    "t": "Bonus",
+    "t": "Bonus Action",
     "r": "Self",
     "cp": "V",
     "m": "",
@@ -6360,7 +6360,7 @@
      "Paladin",
      "Death Knight"
     ],
-    "t": "Bonus",
+    "t": "Bonus Action",
     "r": "Self",
     "cp": "V",
     "m": "",
@@ -6498,7 +6498,7 @@
      "Paladin",
      "Death Knight"
     ],
-    "t": "Bonus",
+    "t": "Bonus Action",
     "r": "30 feet",
     "cp": "V",
     "m": "",
@@ -6862,7 +6862,7 @@
      "Demon Hunter",
      "Hunter"
     ],
-    "t": "Bonus",
+    "t": "Bonus Action",
     "r": "60 feet",
     "cp": "VS",
     "m": "",
@@ -6906,7 +6906,7 @@
      "Demon Hunter",
      "Hunter"
     ],
-    "t": "Bonus",
+    "t": "Bonus Action",
     "r": "Self",
     "cp": "V",
     "m": "",
@@ -6992,7 +6992,7 @@
      "Demon Hunter",
      "Hunter"
     ],
-    "t": "Bonus",
+    "t": "Bonus Action",
     "r": "Self",
     "cp": "VS",
     "m": "",
@@ -7035,7 +7035,7 @@
      "Paladin",
      "Death Knight"
     ],
-    "t": "Bonus",
+    "t": "Bonus Action",
     "r": "Self",
     "cp": "V",
     "m": "",
@@ -7079,7 +7079,7 @@
      "Demon Hunter",
      "Hunter"
     ],
-    "t": "Bonus",
+    "t": "Bonus Action",
     "r": "Self",
     "cp": "VSM",
     "m": "a Quiver worth 1+ GP",
@@ -7165,7 +7165,7 @@
      "Paladin",
      "Death Knight"
     ],
-    "t": "Bonus",
+    "t": "Bonus Action",
     "r": "Self",
     "cp": "V",
     "m": "",
@@ -7208,7 +7208,7 @@
      "Paladin",
      "Death Knight"
     ],
-    "t": "Bonus",
+    "t": "Bonus Action",
     "r": "Self",
     "cp": "V",
     "m": "",
@@ -7398,7 +7398,7 @@
      "Evoker",
      "Mage"
     ],
-    "t": "Bonus",
+    "t": "Bonus Action",
     "r": "60 feet",
     "cp": "VS",
     "m": "",
@@ -7755,7 +7755,7 @@
      "Wizard",
      "Mage"
     ],
-    "t": "Bonus",
+    "t": "Bonus Action",
     "r": "Self",
     "cp": "VS",
     "m": "",
@@ -7800,7 +7800,7 @@
      "Mage",
      "Priest"
     ],
-    "t": "Bonus",
+    "t": "Bonus Action",
     "r": "Self",
     "cp": "VS",
     "m": "",
@@ -8072,7 +8072,7 @@
      "Wizard",
      "Mage"
     ],
-    "t": "Bonus",
+    "t": "Bonus Action",
     "r": "Self",
     "cp": "VSM",
     "m": "a snake fang",
@@ -8494,7 +8494,7 @@
      "Mage",
      "Priest"
     ],
-    "t": "10 minute",
+    "t": "10 minutes",
     "r": "Touch",
     "cp": "VSM",
     "m": "a silk flag worth 100+ GP",
@@ -8770,7 +8770,7 @@
      "Wizard",
      "Mage"
     ],
-    "t": "10 minute",
+    "t": "10 minutes",
     "r": "500 feet",
     "cp": "VSM",
     "m": "a tiny hourglass worth 500+ GP, which the spell consumes",
@@ -8996,7 +8996,7 @@
      "Evoker",
      "Mage"
     ],
-    "t": "Bonus",
+    "t": "Bonus Action",
     "r": "10 feet · emanation",
     "cp": "VSM",
     "m": "a bit of fur and a glass ring",
@@ -9584,7 +9584,7 @@
      "Evoker",
      "Mage"
     ],
-    "t": "Bonus",
+    "t": "Bonus Action",
     "r": "60 feet · cone",
     "cp": "VSM",
     "m": "a piece of dried meat",
