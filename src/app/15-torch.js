@@ -23,6 +23,12 @@
     gr.addColorStop(0, "rgba(255,170,80,.9)"); gr.addColorStop(.18, "rgba(255,130,50,.45)"); gr.addColorStop(.5, "rgba(200,80,30,.12)"); gr.addColorStop(1, "rgba(160,60,20,0)");
     x.fillStyle = gr; x.fillRect(0, 0, 256, 256); return c;
   })();
+  const GLOW_VIOLET = (() => { /* the library's crystals */
+    const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d");
+    const gr = x.createRadialGradient(128, 128, 0, 128, 128, 128);
+    gr.addColorStop(0, "rgba(200,120,255,.8)"); gr.addColorStop(.25, "rgba(150,70,240,.35)"); gr.addColorStop(1, "rgba(90,30,180,0)");
+    x.fillStyle = gr; x.fillRect(0, 0, 256, 256); return c;
+  })();
 
   /* ---------- particle flame ---------- */
   function Flame(size, rate = 70) { this.size = size; this.rate = rate; this.p = []; this.sparks = []; this.t = Math.random() * 100; this.acc = 0; }
@@ -68,17 +74,41 @@
     ctx.restore();
   };
 
-  /* ---------- the background picture's torches ----------
-     The corridor is a picture (src/backdrop/, shown by #bgScene's CSS as a "50% 50% / cover" background). This canvas,
-     on top of it and otherwise see-through, draws live flames and a flickering glow on the picture's torches.
-     Torch positions are fractions of the picture's width and height, measured from the picture: change them here
-     when a picture is swapped (see tools/make-backdrop.py). */
+  /* ---------- the background pictures' lights ----------
+     Each room is a picture (src/backdrop/, shown by #bgScene's CSS as a "50% 50% / cover" background, chosen by
+     <html data-room>, set by roomSet in 14-boot.js). This canvas, on top of it and otherwise see-through, draws live
+     flames and a flickering glow on the picture's torches, fires, candles, lanterns and crystals. Positions are fractions
+     of the picture's width and height, measured from the picture: change them here when a picture is swapped (see
+     tools/make-backdrop.py). Kinds: torch and fire get a flame and a glow; candle, lantern and crystal (violet) a glow. */
+  const L = (x, y, k = "torch") => ({ x, y, k });
+  const WARROOM_WIDE = { w: 1672, h: 941, lights: [L(.075, .2), L(.933, .2), L(.905, .65, "lantern")] };
   const BACKDROPS = {
-    wide: { w: 2560, h: 1429, torches: [{ x: .284, y: .322 }, { x: .716, y: .322 }] },   /* laptops, TVs, phones on their side */
-    tall: { w: 1080, h: 1935, torches: [{ x: .179, y: .392 }, { x: .824, y: .392 }] },   /* phones held upright */
+    corridor: {
+      wide: { w: 2560, h: 1429, lights: [L(.284, .322), L(.716, .322)] },   /* laptops, TVs, phones on their side */
+      tall: { w: 1080, h: 1935, lights: [L(.179, .392), L(.824, .392)] },   /* phones held upright */
+    },
+    warroom: { wide: WARROOM_WIDE, tall: { w: 1080, h: 1920, lights: [L(.047, .33), L(.947, .33), L(.04, .71, "lantern")] } },
+    library: {
+      wide: { w: 1672, h: 941, lights: [L(.133, .186, "crystal"), L(.14, .35, "candle"), L(.04, .58, "candle"), L(.115, .65, "crystal"),
+        L(.978, .126, "candle"), L(.96, .53, "candle"), L(.89, .75, "crystal"), L(.845, .78, "candle")] },
+      tall: { w: 1080, h: 1920, lights: [L(.21, .22, "candle"), L(.066, .355, "crystal"), L(.874, .39, "candle"), L(.895, .7, "crystal"), L(.04, .87, "candle")] },
+    },
+    beasthall: { wide: { w: 1672, h: 941, lights: [L(.955, .25, "fire")] }, tall: { w: 1080, h: 1920, lights: [L(.91, .59, "fire")] } },
+    armoury: { wide: { w: 1672, h: 941, lights: [L(.083, .12), L(.933, .12)] }, tall: { w: 1080, h: 1920, lights: [L(.105, .17), L(.934, .27)] } },
+    tavern: {
+      wide: { w: 1672, h: 941, lights: [L(.18, .205, "lantern"), L(.82, .18, "lantern"), L(.82, .33, "lantern"), L(.033, .47, "candle"), L(.97, .195, "candle"), L(.965, .6, "fire")] },
+      tall: { w: 941, h: 1672, lights: [L(.08, .22, "lantern"), L(.17, .32, "lantern"), L(.83, .25, "lantern"), L(.07, .555, "candle"), L(.92, .6, "fire")] },
+    },
+    /* no wide picture yet: laptops show the war room */
+    maproom: { wide: WARROOM_WIDE, tall: { w: 941, h: 1672, lights: [L(.02, .2, "candle"), L(.013, .47, "candle"), L(.96, .32, "candle")] } },
   };
-  const TALL_MQ = "(max-aspect-ratio: 3/4)"; /* the same query as the tall picture's CSS */
-  const sceneName = () => BACKDROPS.tall && matchMedia(TALL_MQ).matches ? "tall" : "wide";
+  const KIND = { /* flame size and glow, as fractions of the picture's height */
+    torch: { flame: .034, glow: 4.5, a: .35 }, fire: { flame: .07, glow: 4, a: .4 },
+    candle: { flame: 0, glow: .045, a: .3 }, lantern: { flame: 0, glow: .07, a: .32 }, crystal: { flame: 0, glow: .06, a: .28, violet: true },
+  };
+  const TALL_MQ = "(max-aspect-ratio: 3/4)"; /* the same query as the tall pictures' CSS */
+  const roomName = () => { const h = document.documentElement; return h.classList.contains("gate-home") ? "corridor" : BACKDROPS[h.dataset.room] ? h.dataset.room : "corridor"; };
+  const sceneName = () => matchMedia(TALL_MQ).matches ? "tall" : "wide";
   function coverBox(pic, W, H) {
     const s = Math.max(W / pic.w, H / pic.h);
     return { s, ox: (W - pic.w * s) / 2, oy: (H - pic.h * s) / 2 };
@@ -86,18 +116,18 @@
   const cv = document.createElement("canvas"); cv.id = "bgScene"; cv.setAttribute("aria-hidden", "true");
   document.body.prepend(cv);
   const ctx = cv.getContext("2d");
-  let W = 0, H = 0, DPR = 1, scene = "wide", torches = [], frames = 0;
+  let W = 0, H = 0, DPR = 1, scene = "wide", room = "corridor", torches = [], frames = 0;
   function resize() {
     W = innerWidth; H = innerHeight; DPR = COARSE ? 1 : Math.min(1.5, window.devicePixelRatio || 1); /* phones draw at normal resolution */
     cv.width = W * DPR; cv.height = H * DPR;
     /* the box (and so the CSS picture) is exactly W x H: on phones 100vh is taller than innerHeight while the toolbar
        shows, which would put the flames beside the painted torches */
     cv.style.width = W + "px"; cv.style.height = H + "px";
-    scene = sceneName();
-    const pic = BACKDROPS[scene], { s, ox, oy } = coverBox(pic, W, H);
-    torches = pic.torches.map(t => ({ x: ox + t.x * pic.w * s, y: oy + t.y * pic.h * s, size: .034 * pic.h * s }))
+    scene = sceneName(); room = roomName();
+    const pic = BACKDROPS[room][scene], { s, ox, oy } = coverBox(pic, W, H);
+    torches = pic.lights.map(t => ({ x: ox + t.x * pic.w * s, y: oy + t.y * pic.h * s, kind: t.k, unit: pic.h * s }))
       .filter(T => T.x >= 0 && T.x <= W && T.y >= 0 && T.y <= H)
-      .map(T => Object.assign(T, { ph: Math.random() * 10, flame: new Flame(T.size) }));
+      .map(T => { const k = KIND[T.kind]; T.size = (k.flame || .034) * T.unit; return Object.assign(T, { ph: Math.random() * 10, flame: k.flame ? new Flame(T.size) : null }); });
     if (reduce) ctx.clearRect(0, 0, cv.width, cv.height); /* the still picture only */
     else draw(0);
   }
@@ -107,13 +137,14 @@
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     const t = performance.now() / 1000;
     for (const T of torches) {
+      const k = KIND[T.kind];
       const fl = .82 + Math.sin(t * 7.3 + T.ph) * .07 + Math.sin(t * 13.1 + T.ph * 2) * .05 + Math.sin(t * 2.1 + T.ph) * .06;
-      /* the glow on the stone around the torch breathes with the flame */
-      const R = 4.5 * T.size * fl;
-      ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = .35 * fl;
-      ctx.drawImage(GLOW, T.x - R, T.y - R * 1.15, R * 2, R * 2);
+      /* the glow on the stone around the light breathes with the flame */
+      const R = (k.flame ? k.glow * T.size : k.glow * T.unit) * fl;
+      ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = k.a * fl;
+      ctx.drawImage(k.violet ? GLOW_VIOLET : GLOW, T.x - R, T.y - R * (k.flame ? 1.15 : 1), R * 2, R * 2);
       ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
-      T.flame.update(Math.min(.05, dt)); T.flame.draw(ctx, T.x, T.y, 1);
+      if (T.flame) { T.flame.update(Math.min(.05, dt)); T.flame.draw(ctx, T.x, T.y, 1); }
     }
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
   }
@@ -136,9 +167,10 @@
     if (running) requestAnimationFrame(loop);
   }
   addEventListener("resize", () => { clearTimeout(resize.t); resize.t = setTimeout(resize, 120); });
+  addEventListener("forge-room", () => { if (roomName() !== room) resize(); }); /* another tab, another room */
   document.addEventListener("visibilitychange", () => { if (reduce) return; if (document.hidden) running = false; else if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop); } });
   // read-only view of scene state, used by the automated background checks
-  Object.defineProperty(window, "__forgeBg", { configurable: true, get: () => ({ scene, torches, W, H, frames, draw }) });
+  Object.defineProperty(window, "__forgeBg", { configurable: true, get: () => ({ scene, room, torches, W, H, frames, draw }) });
   resize();
   if (reduce) { for (let i = 0; i < 40; i++) { heads.forEach(h => h.f.update(.03)); } loop(performance.now()); }
   else requestAnimationFrame(loop);

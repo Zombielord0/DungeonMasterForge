@@ -1,4 +1,5 @@
-// The background: a corridor picture behind the app, with live flames on its torches. Run with:  npm run test:backdrop
+// The background: a corridor picture behind the app, with live flames on its torches, and a room of the dungeon behind
+// each tab (library, beast hall, war room, armoury, tavern, map room). Run with:  npm run test:backdrop
 // Checks: the picture shows as a cover background, the flames sit on the picture's torches at several window sizes and
 // after a resize, phones get the tall picture (and switch on rotating), torches cropped off-screen get no flame, the old drawn corridor is gone, reduced motion draws nothing,
 // the frame cap holds, a missing picture leaves the dark colour, and printing hides the background.
@@ -40,7 +41,7 @@ const bg = p => p.evaluate(() => { const b = window.__forgeBg; return { scene: b
 
   { // the picture, and flames on its torches
     const { ctx, p, errs } = await open();
-    await p.goto(URL); await ready(p);
+    await p.goto(URL + "#requests"); await ready(p); /* a corridor tab */
     const css = await p.evaluate(() => { const cs = getComputedStyle(document.getElementById("bgScene")); return { img: cs.backgroundImage, size: cs.backgroundSize }; });
     const m = css.img.match(/\/assets\/backdrop-wide\.\w+\.webp/);
     check("the corridor picture is the background, covering the window", !!m && css.size === "cover", JSON.stringify(css));
@@ -85,11 +86,37 @@ const bg = p => p.evaluate(() => { const b = window.__forgeBg; return { scene: b
 
   { // reduced motion: the still picture only
     const { ctx, p, errs } = await open({ reducedMotion: "reduce" });
-    await p.goto(URL); await ready(p); await p.waitForTimeout(1000);
+    await p.goto(URL + "#requests"); await ready(p); await p.waitForTimeout(1000);
     const b = await bg(p), t = b.torches[0] || { x: 0, y: 0 };
     const alpha = await p.evaluate(([x, y]) => { const c = document.getElementById("bgScene"), d = c.width / innerWidth; return c.getContext("2d").getImageData(Math.round(x * d), Math.round(y * d - 5), 1, 1).data[3]; }, [t.x, t.y]);
     check("reduced motion: nothing is animated over the picture", b.frames <= 1 && alpha === 0 && b.torches.length === 2, JSON.stringify({ frames: b.frames, alpha }));
     check("reduced motion: no page errors", errs.length === 0, errs.join(" | "));
+    await ctx.close();
+  }
+
+  { // each tab's room (owner, 2026-12-09): the picture changes with the tab, and the lights follow it
+    const { ctx, p, errs } = await open();
+    await p.goto(URL + "#requests"); await ready(p);
+    const look = () => p.evaluate(() => ({ room: __forgeBg.room, scene: __forgeBg.scene, lights: __forgeBg.torches.length, img: getComputedStyle(document.getElementById("bgScene")).backgroundImage }));
+    const go = async h => { await p.evaluate(h => { location.hash = h; }, h); await p.waitForFunction(r => window.__forgeBg.room === r, ROOM[h], { timeout: 5000 }).catch(() => {}); };
+    const ROOM = { spells: "library", feats: "library", monsters: "beasthall", tracker: "warroom", generate: "warroom", roster: "armoury", items: "armoury", npc: "tavern", world: "maproom", requests: "corridor" };
+    for (const [h, room] of Object.entries(ROOM)) {
+      await go(h); const b = await look();
+      const pic = room === "corridor" ? "backdrop-wide." : room === "maproom" ? "backdrop-room-warroom-wide." : `backdrop-room-${room}-wide.`;
+      check(`#${h} shows the ${room}${room === "maproom" ? " (the war room's wide picture: no wide map room yet)" : ""}`, b.room === room && b.img.includes("/assets/" + pic) && (b.lights > 0 || room === "beasthall"), JSON.stringify(b)); /* the beast hall's brazier is at the very edge, cropped on narrower windows */
+    }
+    const st = await p.evaluate(async () => {
+      const css = (await Promise.all([...document.styleSheets].filter(s => s.href).map(s => fetch(s.href).then(r => r.text())))).join("");
+      const urls = [...new Set(css.match(/\/assets\/backdrop-room-[\w-]+\.\w+\.webp/g) || [])];
+      return Promise.all(urls.map(u => fetch(u).then(r => r.status)));
+    });
+    check("every room picture the styling names loads", st.length >= 11 && st.every(s => s === 200), JSON.stringify(st));
+    await go("spells"); await size(p, 390, 844);
+    { const b = await look(); check("a phone on the Spells tab gets the tall library", b.scene === "tall" && b.img.includes("/assets/backdrop-room-library-tall."), JSON.stringify(b)); }
+    await go("world");
+    { const b = await look(); check("a phone on the World tab gets the tall map room", b.img.includes("/assets/backdrop-room-maproom-tall."), JSON.stringify(b)); }
+    await size(p, 1366, 850);
+    check("rooms: no page errors", errs.length === 0, errs.join(" | "));
     await ctx.close();
   }
 
