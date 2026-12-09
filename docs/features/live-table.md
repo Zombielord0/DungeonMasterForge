@@ -1,0 +1,103 @@
+# The Live table (stage 1, 2026-12-09)
+
+Design: `docs/superpowers/specs/2026-12-08-live-table-design.md`. Check: `npm run test:live` (port 8889).
+
+Signed-in players see the DM's map on their own phone or laptop and move their own heroes. The DM's browser is the host. Each player connects straight to it over one WebRTC data channel (`table`, in order, reliable). The server only passes the first hello messages and says whether a table is open. Nothing is stored about play.
+
+## The DM's side (Dungeon Map, Run mode)
+
+- The **Live table** box (`#liveBox`, `liveUi`) shows when the DM has a linked Tracker campaign, or is already live.
+- **▶ Go live** (`#liveGo`): needs a map open. It loads that map's fog (`hostLoad`), calls `liveHostStart` (POST `/live`, which makes a session id), then collects offers. It warns on a phone that the table stops if the screen sleeps.
+- **Lock / Unlock player movement** (`#liveLock`, `LIVE.locked`): while locked, every move is refused with `locked`, and players see "movement locked".
+- **End** (`#liveEnd`, `liveHostStop`): drops every player and calls DELETE `/live`.
+- **Second tab:** if another tab of the same DM goes live, this tab sees a different session id on its next change-counter tick and calls `liveTakenOver`. It stops quietly without ending the new table and shows "Hosting moved to another tab."
+
+## Joining (by account)
+
+Only signed-in campaign members join; the server uses the sign-in and the members table, never names or ids from a request.
+
+1. `liveJoin` asks `GET /live` whether a table is on. It creates an offer (all candidates gathered, at most 3 s) and sends it with `PUT /live/offer`.
+2. It then checks `GET /live/answer` **once a second for at most 30 s** (`LIVE_ANSWER_MS`), only during the join. Nothing polls during play.
+3. The DM's page sees the new offer on its next change-counter tick (the offer rings the `live` topic) and `liveFetchOffers` makes an answer with `liveAnswer`, sent with `PUT /live/answer`.
+4. The channel opens (15 s limit). `LIVE.auto` is then set, so if the DM goes away and comes back (or starts again), the player rejoins without a click (`liveOnPulse`).
+5. A player who isn't on the table sees a "The DM is live" banner with **Join the table** (`liveBanner`). Sitting on the `#live` view joins by itself.
+
+## API routes (`netlify/lib/api.mjs` `liveRoute`, `netlify/lib/live.mjs`)
+
+One record per campaign in the `live` blob store: `{ sid, dm, at, offers, answers }`. Offers and answers older than 2 minutes are dropped (`livePrune`); a table older than 12 hours counts as off. An offer is at most 20,000 characters and must start `v=0` (`liveSdpOk`).
+
+| Route | Who | What |
+| --- | --- | --- |
+| `GET /api/campaigns/:id/live` | members | `{ on, sid }` |
+| `POST /api/campaigns/:id/live` | DM | start: new `sid` (rings the `live` topic) |
+| `DELETE /api/campaigns/:id/live` | DM | end (rings the topic) |
+| `PUT .../live/offer` | players | `{ sid, sdp }`; the name comes from the members table |
+| `GET .../live/offers` | DM | offers not yet answered |
+| `PUT .../live/answer` | DM | `{ uid, sdp }` |
+| `GET .../live/answer` | players | their own answer, or `null` |
+| `GET /api/live/ice` | signed in | ICE servers: Cloudflare TURN when both keys are set, else public STUN (`liveIce`) |
+
+## Messages (JSON strings on the channel; `liveOn`, `liveSend`)
+
+| Type | From | What |
+| --- | --- | --- |
+| `scene` | DM | the player-safe scene (below) |
+| `map` | DM | a new map picture is coming: `{ id, ppg }` |
+| `pic` + binary | both | a picture sent in 16 KB chunks: a `{ t:"pic", id, n, i, last, type }` header, then the bytes. The receiver rebuilds it and fires a `blob` event. Only webp, png and jpeg, 8 MB at most. The map's id is `map:<map id>`; a token's is its picture id |
+| `move` | player | `{ map, id, x, y }` in squares |
+| `nope` | DM | a move was refused: `why` is `locked`, `map`, `notmine` or `blocked` |
+| `ping` | both | a point on the map as fractions 0 to 1. The DM rate-limits to one per 400 ms and shows it on the DM's map and TV (`hostPing`) |
+| `hello` | player | "send me the scene"; sent 2.5 s after connecting if nothing arrived |
+| `pulse` | DM | the change counter (below) |
+
+`peer` and `leave` are built-in events for a channel opening or closing; a sender can't pose as them or as `blob`.
+
+## The scene (`liveSceneFor`, `03g-live-scene.js`)
+
+Each player is sent their own scene, again only when it changed (`liveRefresh` waits 50 ms; `LIVE_SENT` remembers what each player has):
+
+- `map`: id, name, W, H, `ppg` (pixels per square, at most 4096 px on the long side);
+- `fog`: the DM's fog, encoded (`fogEncode`);
+- `tokens`: `id`, `name`, `kind`, `x`, `y`, `size`, `facing`, `pic` (a picture id), `state` ("Bloodied" or "Down", else blank), and `mine`, true when the token is a hero owned by that player;
+- `locked`.
+
+The map picture is drawn once from the DM's map (`mapVttPicture`) and sent as a `pic`; found secret doors are included in it, so the picture key changes when one is found. If the fog isn't this map's, every square counts as hidden (it fails closed).
+
+**Never sent to players:** room key text, HP, AC, notes, foes or NPCs on hidden squares, unfound secret doors, traps, the boss marker, or a foe's real name behind an alias. Names are drawn as canvas text only, never put into HTML.
+
+## Picture tokens and aliases
+
+- Pictures: a hero's `c.portrait` (a sheet upload), an NPC's picture, a monster's `m.pic` (My monsters). Each is shrunk to at most 256 px and kept only as a `data:image/(webp|png|jpeg);base64,` URL. `tokPic` picks the picture, `livePicId` gives it a short hash id, and `liveSyncPeer` sends each picture once per player.
+- Tokens also have `t.facing` (turns toward the last move) and `t.alias`.
+- **✎** beside a token in the Run list sets the name players see (`t.alias`). A blank alias shows "???". **↺ Real name** removes the alias. An aliased token has no picture on the table, since the picture would give it away.
+
+## The player's view (`#live`, `03h-live-player.js`)
+
+- The map fills the screen, with the DM's fog as black. Phones: one finger drags your own hero or pans the map, two fingers pinch, hold a token to see its name, and token touch targets are at least 22 px. Laptops: drag, mouse wheel zoom, hover for names.
+- Buttons: **Move**, **Ping**, **Names**, Leave. Dragging shows the distance in feet (5 ft a square, diagonals count 5 ft).
+- Your own heroes have a gold ring. Moves are checked on the DM's browser (`liveOnMove`): your own token only, this map, not locked, onto an empty floor square the DM has revealed, with no wall in the way. Every kind of "no" gets the same answer (`blocked`), so a player can't probe for hidden squares or walls.
+- A "paused" cover shows while not connected (`liveOverlay`) with a Retry button.
+
+## Riding the DM's change counter
+
+Pages normally check the change counter every few seconds (`docs/features/accounts.md`, "Live updates"). While a player is connected, `Portal.liveRelay` is true and the DM's browser passes on each counter it reads (`liveOnDmPulse`, `pulse` messages; `Portal.pulseFromLive` checks the shape), so the player's page doesn't ask. **Fallback:** if no counter arrives for 15 s (`PULSE_RELAY_MS`), the player asks for itself again, and as soon as the channel closes it asks straight away. A hosting DM counts as active, so a hidden-tab idle rule doesn't stop it.
+
+## The TV
+
+**In stage 1 the TV stays the picture TV.** The party's combined sight is the DM's fog, which the TV already shows. The TV gets picture tokens and players' moves through `tokChanged()` and `hostSend()`. It becomes a live viewer in stage 3, when combined sight differs from the fog.
+
+## Saved fields
+
+`c.portrait` (characters; in the `pcLevelTo` copy list), `m.pic` (My monsters), `t.facing` and `t.alias` (tokens). No new localStorage keys.
+
+## Setting up the relay (Cloudflare TURN)
+
+Most players connect through the free public STUN server and need nothing. Some networks (phone data, strict routers) block that, and need a relay. This is the owner's one-time setup:
+
+1. In the Cloudflare dashboard, open **Realtime → TURN** and create a TURN key.
+2. Copy its **Key ID** and its **API token**.
+3. In Netlify, open **Site configuration → Environment variables** and add `FORGE_TURN_KEY_ID` (the Key ID) and `FORGE_TURN_API_TOKEN` (the API token).
+4. In Cloudflare, set a spending cap or an alert, since relayed data is billed.
+5. Redeploy the site so the new variables are picked up.
+
+Without these, players on most home networks still connect through public STUN, but some won't. If Cloudflare can't be reached, the route quietly falls back to STUN.

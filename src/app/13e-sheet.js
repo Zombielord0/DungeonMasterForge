@@ -183,6 +183,7 @@ function rosterHTML(c) {
   return `${quickSheetHTML(c)}<div class="card" data-table-more="setup">
     <div class="row" style="align-items:flex-start;flex-wrap:wrap"><input class="title-input" type="text" data-rf="name" value="${esc(c.name)}" aria-label="Character name" style="flex:1 1 260px">
       <div style="flex:0 1 auto;min-width:0;display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" type="button" data-ra="sheet">⎙ Export character sheet</button><button class="btn sm" type="button" data-ra="cards" title="Printable cards for this character's prepared spells">🃏 Spell cards</button><button class="btn sm" type="button" data-ra="copy">Copy as text</button><button class="btn sm" type="button" data-pcfile title="A Forge character file you can import again, here or on another device">⬇ Save as file</button>${edOf(c) === "2024" && typeof gbAvailable === "function" && gbAvailable() ? `<button class="btn sm" type="button" data-pcconvert title="Make a Gestalt version of this character; this one stays as it is">⇄ Convert to Gestalt</button>` : ""}${characterDeleteButton(c)}</div></div>
+    <div class="portrait-box">${picOk(c.portrait) ? `<img class="portrait" src="${esc(c.portrait)}" alt="Portrait of ${esc(c.name)}" width="96" height="96">` : `<span class="portrait empty" aria-hidden="true">No portrait</span>`}<label class="btn sm portrait-up">${picOk(c.portrait) ? "Change portrait" : "Upload portrait"}<input type="file" accept="image/*" data-portrait hidden></label>${picOk(c.portrait) ? `<button class="btn sm" type="button" data-ra="portraitDel">Remove portrait</button>` : ""}</div>
     <div class="gen-sub"><span class="tag gold">${esc(raceLabel(c))} ${esc((c.multi || []).length ? classLine(c) : c.cls)}</span>${(c.multi || []).length ? `<span class="tag">Level ${totalLv(c)}</span>` : ""}<span class="tag">${esc(edOf(c))} rules</span><span class="tag">${esc(c.bg)}</span>${c.custom ? `<span class="tag">Custom build</span>` : ""}</div>
     <div class="rc-grid">
       ${subclassPrintingHTML(c)}
@@ -561,6 +562,11 @@ spFiltersSync();
   });
   main.addEventListener("change", e => {
     const c = rosterCur(); if (!pcUsesStandardRules(c)) return; const t = e.target;
+    if (t.dataset.portrait !== undefined) {
+      const f = t.files && t.files[0]; t.value = ""; if (!f) return;
+      picShrink(f).then(u => { c.portrait = u; pcPersist(); renderRosterMain(); }).catch(() => toast("Couldn't use that picture. Try a different image."));
+      return;
+    }
     if (t.dataset.rf === "align") { renderRosterMain(); return; }
     if (t.dataset.rinv === "n") {
       const item = c.inv.find(i => i.id === t.dataset.iid);
@@ -596,7 +602,8 @@ spFiltersSync();
     const a = t.closest("[data-ra]");
     if (a) {
       const k = a.dataset.ra;
-      if (k === "sheet") openSheet(c);
+      if (k === "portraitDel") { delete c.portrait; pcPersist(); renderRosterMain(); }
+      else if (k === "sheet") openSheet(c);
       else if (k === "cards") openSpellCards(c);
       else if (k === "copy") { try { await navigator.clipboard.writeText(sheetText(c)); toast("Character sheet copied"); } catch { toast("Couldn't copy here"); } }
       else if (k === "camp") addPCToCampaign($("#rcCamp").value, c);

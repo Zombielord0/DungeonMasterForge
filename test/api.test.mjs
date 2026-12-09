@@ -6,6 +6,7 @@ import pg from "pg";
 import { handle } from "../netlify/lib/api.mjs";
 import { describeChange } from "../netlify/lib/diff.mjs";
 import { pulseFrom, memoryStore } from "../netlify/lib/pulse.mjs";
+import { liveIce } from "../netlify/lib/live.mjs";
 
 let ndb, pool;
 before(async () => {
@@ -944,4 +945,107 @@ test("live edition settings are DM only and preserve existing party characters",
   assert.equal(seen.gestaltRules.legacy,false);
   assert.equal((await save("pc-cat","2024","Catfolk")).status,201);
   assert.equal((await save("pc-geared","2024","Gearforged")).status,403);
+});
+
+/* ---- the live table's introductions (docs/superpowers/specs/2026-12-08-live-table-design.md) ---- */
+async function liveSetup() {
+  const pulse = pulseFrom(memoryStore()), live = pulseFrom(memoryStore());
+  const callL = async (user, method, path, body) => {
+    const req = new Request("https://forge.test/api/" + path, { method, headers: { "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+    const res = await handle(req, user, pool, pulse, live);
+    return { status: res.status, body: await res.json() };
+  };
+  const LDM = { id: "u-ldm", email: "ldm@example.com" };
+  const made = await callL(LDM, "POST", "campaigns", { name: "Live", displayName: "Lena" });
+  const cid = made.body.id;
+  await callL(AVA, "POST", "join", { code: made.body.code, displayName: "Ava the Bold" });
+  await callL(BEN, "POST", "join", { code: made.body.code, displayName: "Ben" });
+  return { callL, LDM, cid, pulse };
+}
+const SDP = "v=0\r\no=- 1 2 IN IP4 127.0.0.1\r\ns=-\r\n";
+
+test("live: only the DM opens a session, members see it, outsiders don't", async () => {
+  const { callL, LDM, cid } = await liveSetup();
+  assert.deepEqual((await callL(AVA, "GET", `campaigns/${cid}/live`)).body, { on: false, sid: null });
+  const open = await callL(LDM, "POST", `campaigns/${cid}/live`);
+  assert.equal(open.status, 201);
+  assert.ok(open.body.sid);
+  assert.equal((await callL(AVA, "POST", `campaigns/${cid}/live`)).status, 403);
+  assert.deepEqual((await callL(AVA, "GET", `campaigns/${cid}/live`)).body, { on: true, sid: open.body.sid });
+  const out = await callL({ id: "u-out" }, "GET", `campaigns/${cid}/live`);
+  assert.ok(out.status === 403 || out.status === 404);
+  assert.equal((await callL(AVA, "DELETE", `campaigns/${cid}/live`)).status, 403);
+  assert.deepEqual((await callL(LDM, "DELETE", `campaigns/${cid}/live`)).body, { ok: true });
+  assert.equal((await callL(AVA, "GET", `campaigns/${cid}/live`)).body.on, false);
+});
+
+test("live: a player's offer reaches only the DM, the answer only that player", async () => {
+  const { callL, LDM, cid } = await liveSetup();
+  const { sid } = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body;
+  assert.equal((await callL(AVA, "PUT", `campaigns/${cid}/live/offer`, { sid, sdp: SDP, uid: "u-ben", name: "Mallory" })).status, 200);
+  assert.equal((await callL(BEN, "GET", `campaigns/${cid}/live/offers`)).status, 403);
+  const offers = (await callL(LDM, "GET", `campaigns/${cid}/live/offers`)).body.offers;
+  assert.equal(offers.length, 1);
+  assert.equal(offers[0].uid, "u-ava");
+  assert.equal(offers[0].name, "Ava the Bold");
+  assert.equal((await callL(AVA, "PUT", `campaigns/${cid}/live/answer`, { uid: "u-ava", sdp: SDP })).status, 403);
+  assert.equal((await callL(LDM, "PUT", `campaigns/${cid}/live/answer`, { uid: "u-ava", sdp: SDP })).status, 200);
+  assert.deepEqual((await callL(BEN, "GET", `campaigns/${cid}/live/answer`)).body, { sdp: null });
+  assert.deepEqual((await callL(AVA, "GET", `campaigns/${cid}/live/answer`)).body, { sdp: SDP });
+  assert.deepEqual((await callL(LDM, "GET", `campaigns/${cid}/live/offers`)).body.offers, []);
+});
+
+test("live: bad offers are refused", async () => {
+  const { callL, LDM, cid } = await liveSetup();
+  const { sid } = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body;
+  const put = b => callL(AVA, "PUT", `campaigns/${cid}/live/offer`, b);
+  assert.equal((await put({ sid: "old", sdp: SDP })).status, 409);
+  assert.equal((await put({ sid, sdp: "<script>" })).status, 400);
+  assert.equal((await put({ sid, sdp: "v=0\r\n" + "a".repeat(30000) })).status, 400);
+  assert.equal((await callL(LDM, "PUT", `campaigns/${cid}/live/offer`, { sid, sdp: SDP })).status, 403);
+});
+
+test("live: an offer bumps the live topic", async () => {
+  const { callL, LDM, cid, pulse } = await liveSetup();
+  const { sid } = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body;
+  const t0 = (await pulse.read(cid)).t.live;
+  assert.ok(t0);
+  await callL(AVA, "PUT", `campaigns/${cid}/live/offer`, { sid, sdp: SDP });
+  const t1 = (await pulse.read(cid)).t.live;
+  assert.notEqual(t1, t0);
+  await callL(LDM, "PUT", `campaigns/${cid}/live/answer`, { uid: "u-ava", sdp: SDP });
+  assert.equal((await pulse.read(cid)).t.live, t1, "answers don't bump");
+});
+
+test("live: without the live store the routes say so", async () => {
+  const res = await handle(new Request("https://forge.test/api/campaigns/0b5c7a7e-1111-4222-8333-944455556666/live"), DM, pool, null, null);
+  assert.equal(res.status, 503);
+});
+
+test("live: ice servers without a relay key are STUN only", async () => {
+  const none = await liveIce({}, async () => { throw new Error("must not be called"); });
+  assert.equal(none.iceServers.length, 1);
+  assert.match(none.iceServers[0].urls, /^stun:/);
+  let calls = 0;
+  const stub = async () => { calls++; return { ok: true, json: async () => ({ iceServers: [{ urls: ["turn:x"], username: "u", credential: "c" }] }) }; };
+  const got = await liveIce({ FORGE_TURN_KEY_ID: "k", FORGE_TURN_API_TOKEN: "t" }, stub);
+  assert.equal(calls, 1);
+  assert.equal(got.iceServers[0].username, "u");
+  const bad = await liveIce({ FORGE_TURN_KEY_ID: "k", FORGE_TURN_API_TOKEN: "t" }, async () => ({ ok: false }));
+  assert.match(bad.iceServers[0].urls, /^stun:/);
+});
+
+test("live: port 53 relay URLs are dropped (browsers block them and gathering stalls)", async () => {
+  const stub = async () => ({ ok: true, json: async () => ({ iceServers: [
+    { urls: ["stun:stun.cloudflare.com:3478", "stun:stun.cloudflare.com:53"], },
+    { urls: ["turn:turn.cloudflare.com:3478?transport=udp", "turn:turn.cloudflare.com:53?transport=udp", "turns:turn.cloudflare.com:443?transport=tcp"], username: "u", credential: "c" },
+    { urls: "turn:turn.cloudflare.com:53", username: "u", credential: "c" },
+  ] }) });
+  const got = await liveIce({ FORGE_TURN_KEY_ID: "k", FORGE_TURN_API_TOKEN: "t" }, stub);
+  const urls = got.iceServers.flatMap(s => [].concat(s.urls));
+  assert.equal(urls.length, 3);
+  assert.ok(!urls.some(u => /:53(\?|$)/.test(u)));
+  assert.equal(got.iceServers.length, 2);
+  const only53 = await liveIce({ FORGE_TURN_KEY_ID: "k", FORGE_TURN_API_TOKEN: "t" }, async () => ({ ok: true, json: async () => ({ iceServers: [{ urls: "turn:x:53", username: "u", credential: "c" }] }) }));
+  assert.match(only53.iceServers[0].urls, /^stun:/);
 });

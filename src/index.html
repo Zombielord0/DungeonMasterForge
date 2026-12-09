@@ -117,6 +117,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
     <a href="#party" data-view="party" hidden>Party<span id="partyN" hidden></span></a>
     <a href="#journal" data-view="journal" hidden>Journal</a>
     <a href="#whispers" data-view="whispers" hidden>Chat<span id="whisperN" hidden></span></a>
+    <a href="#live" data-view="live" hidden>Live table</a>
   </nav>
 </aside>
 <div id="fsideShade" class="fside-shade" hidden></div>
@@ -307,6 +308,10 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
       <div class="card" id="hostCard" style="margin-top:14px">
         <div class="sec-h"><h3>Player Screen</h3><span class="sp"></span><span class="badge" id="hostStatus">Not connected</span></div>
         <p class="muted" style="margin:0 0 10px">Open a second window, drag it onto the TV or second monitor, and double-click it for full screen. Players only see what you reveal, and nothing is sent over the internet.</p>
+        <div class="live-box" id="liveBox" hidden>
+          <div class="row"><button class="btn primary" type="button" id="liveGo">▶ Go live</button><button class="btn" type="button" id="liveLock" aria-pressed="false" hidden>Lock player movement</button><button class="btn" type="button" id="liveEnd" hidden>End the live table</button></div>
+          <p class="hint" id="liveStatus" style="margin:6px 0 10px" aria-live="polite">Signed-in players join from their own screens and move their own heroes. You keep the fog.</p>
+        </div>
         <button class="btn primary" type="button" id="hostStart">📺 Host for players</button>
         <fieldset id="fogTools" class="fog-tools" disabled>
           <div class="field"><label>Fog tool</label>
@@ -404,6 +409,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
     <form id="mbForm" autocomplete="off" onsubmit="return false">
       <div class="card"><div class="sec-h"><h3>Basics</h3></div>
         <div class="field"><label for="mbName">Name</label><input type="text" id="mbName" data-mb="name" maxlength="80" placeholder="e.g. Ash Wight"></div>
+        <div class="portrait-box" id="mbPicBox"><span id="mbPicShow"></span><label class="btn sm portrait-up"><span id="mbPicLbl">Upload picture</span><input type="file" accept="image/*" id="mbPicFile" hidden></label><button class="btn sm hidden" type="button" id="mbPicDel">Remove picture</button></div>
         <div class="field row">
           <div><label for="mbSize">Size</label><select id="mbSize" data-mb="size"></select></div>
           <div><label for="mbType">Type</label><select id="mbType" data-mb="type"></select></div>
@@ -761,6 +767,13 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
     <div class="sec-h"><h3>Chat</h3></div>
     <div id="whispersMain"></div>
   </div>
+</section>
+<!-- ================= LIVE TABLE (signed-in players: the DM's map, full screen; 03h-live-player.js) ================= -->
+<section class="view" id="view-live">
+  <div class="live-top" id="liveTop"><button class="btn sm" type="button" id="liveLeave">← Back</button><b id="liveName" class="live-name"></b><span class="sp"></span><button class="btn sm" type="button" id="liveNames" aria-pressed="false">Names</button></div>
+  <div class="live-stage" id="liveStage"><canvas id="liveCanvas" aria-label="The table's map"></canvas><div class="live-dist" id="liveDist" aria-live="polite" hidden></div>
+    <div class="live-paused" id="livePaused"><p id="livePausedText">The DM isn't live yet.</p><button class="btn sm" type="button" id="liveRetry">Try again</button></div></div>
+  <div class="live-bar" id="liveBar" role="group" aria-label="Table tools"><button class="btn" type="button" id="liveMove" aria-pressed="true">Move</button><button class="btn" type="button" id="livePing" aria-pressed="false">Ping</button><span class="live-hint muted" id="liveHint">Drag your hero to move. Drag the map to look around.</span></div>
 </section>
 </main>
 

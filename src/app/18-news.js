@@ -2,6 +2,11 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-09-live-table", date:"2026-12-09", title:"The Live table: play together on your phones", go:"map", items:[
+    "Playing online, or at the table with everyone on a phone? In the Dungeon Map’s Run mode, the DM can press ▶ Go live. Players then join from their own screens and see the map with only what the DM has revealed.",
+    "Players move their own heroes by dragging them, and ping the map to point something out. The DM can lock movement and end the table at any time.",
+    "Heroes, NPCs and monsters can now show a picture on the map. The DM can also change the name players see for a token (✎), or hide it as ???."
+  ] },
   { id:"2026-12-06-live-dm-settings", date:"2026-12-06", title:"Change campaign rules in DM Settings", go:"dm-settings", items:[
     "DMs can change an active campaign’s edition and Gestalt rules without converting existing sheets. A locked edition limits new choices, and the DM can approve individual compatible legacy species for a 2024 campaign."
   ] },

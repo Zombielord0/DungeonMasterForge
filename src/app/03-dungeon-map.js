@@ -465,15 +465,60 @@ function drawImageMap(cv, d, showGrid, o) {
 }
 // tokens: a coloured disc with initials; Bloodied gets an orange ring, Down a grey disc with a cross
 const TOKEN_COLORS = { pc: "#2f8a4a", npc: "#2f5f9b", foe: "#9b2f2f" };
-function mapDrawTokens(g, tokens) {
-  (tokens || []).forEach(t => {
-    const X = t.x * CS + CS / 2, Y = t.y * CS + CS / 2, down = t.state === "Down";
-    g.beginPath(); g.arc(X, Y, CS * .42, 0, 7); g.fillStyle = down ? "#6a625a" : TOKEN_COLORS[t.kind] || TOKEN_COLORS.npc; g.fill();
+/* a token's picture as a data URL: hero -> the character's portrait, NPC -> the Tracker NPC's picture, monster -> its My monsters picture.
+   Only pictures that pass picOk. NPC pictures live in IndexedDB, so they're read once, shrunk and kept in TOK_NPCPIC. */
+const TOK_IMG = new Map(), TOK_NPCPIC = new Map();
+let tokLibLoaded = false;
+function tokPic(t) {
+  const c = curCampForMap(); let s = null;
+  if (t.kind === "pc") {
+    const p = t.partyId && c ? (c.party || []).find(x => x.id === t.partyId) : c ? (c.party || []).find(x => x.name === t.name || x.name === tokBase(t.name)) : null;
+    const pc = p && p.pcId ? (typeof partyPCById === "function" ? partyPCById(p.pcId) : null) || PCS.roster.find(x => x.id === p.pcId) : null;
+    s = pc && pc.portrait;
+  } else if (t.kind === "npc") {
+    const n = c && (c.npcs || []).find(x => x.name === t.name || x.name === tokBase(t.name));
+    if (n && n.img) {
+      if (!TOK_NPCPIC.has(n.img)) {
+        TOK_NPCPIC.set(n.img, null);
+        MAPIMG.get(n.img).then(b => b && picShrink(b)).then(u => { if (u) { TOK_NPCPIC.set(n.img, u); tokRedraw(); } }).catch(() => {});
+      }
+      s = TOK_NPCPIC.get(n.img);
+    }
+  } else if (t.kind === "foe") {
+    if (!tokLibLoaded) { tokLibLoaded = true; if (!MB.lib.length) mbLoadLib(); }
+    const m = MB.lib.find(x => x.pic && (x.name === t.name || x.name === tokBase(t.name)));
+    s = (m && m.pic) || t.pic;
+  }
+  return picOk(s) ? s : null;
+}
+function tokRedraw() { if (currentMap) { drawMapDM(); if (HOST.on) hostSend(); } }
+/* the loaded picture for a token, or null while it is still loading (the token draws its letters meanwhile) */
+function tokImage(t) {
+  const u = tokPic(t); if (!u) return null;
+  let im = TOK_IMG.get(u);
+  if (!im) { im = new Image(); im.decoding = "async"; im.onload = () => { im._ok = true; tokRedraw(); }; im.src = u; TOK_IMG.set(u, im); if (TOK_IMG.size > 80) TOK_IMG.delete(TOK_IMG.keys().next().value); }
+  return im._ok ? im : null;
+}
+/* one token at (cx, cy), radius r: a round picture with a 3 px ring, or a coloured disc with its letters. Bloodied: orange ring; Down: grey with a cross */
+function tokenDraw(g, t, cx, cy, r, img) {
+  const down = t.state === "Down", ring = t.state === "Bloodied" ? "#f08a24" : TOKEN_COLORS[t.kind] || TOKEN_COLORS.npc;
+  if (img) {
+    g.save(); g.beginPath(); g.arc(cx, cy, r, 0, 7); g.clip();
+    const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, k = Math.min(w, h);
+    g.drawImage(img, (w - k) / 2, (h - k) / 2, k, k, cx - r, cy - r, r * 2, r * 2);
+    if (down) { g.fillStyle = "rgba(60,55,50,.65)"; g.fillRect(cx - r, cy - r, r * 2, r * 2); }
+    g.restore();
+    g.beginPath(); g.arc(cx, cy, r - 1.5, 0, 7); g.lineWidth = 3; g.strokeStyle = down ? "#6a625a" : ring; g.stroke();
+  } else {
+    g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fillStyle = down ? "#6a625a" : TOKEN_COLORS[t.kind] || TOKEN_COLORS.npc; g.fill();
     g.lineWidth = t.state === "Bloodied" ? 2.5 : 1.5; g.strokeStyle = t.state === "Bloodied" ? "#f08a24" : "#fdfaf2"; g.stroke();
     const ini = String(t.name).replace(/[^\p{L}\p{N} ]/gu, "").split(/\s+/).filter(Boolean); const tag = (ini.length > 1 && /\d+/.test(ini[ini.length - 1]) ? ini[0][0] + ini[ini.length - 1] : ini.slice(0, 2).map(w => w[0]).join("")).toUpperCase().slice(0, 3);
-    g.fillStyle = "#fdfaf2"; g.font = `bold ${tag.length > 2 ? 7 : 8.5}px Georgia, serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(tag, X, Y + .5);
-    if (down) { g.strokeStyle = "#1a1612"; g.lineWidth = 1.6; g.beginPath(); g.moveTo(X - 5, Y - 5); g.lineTo(X + 5, Y + 5); g.moveTo(X + 5, Y - 5); g.lineTo(X - 5, Y + 5); g.stroke(); }
-  });
+    g.fillStyle = "#fdfaf2"; g.font = `bold ${tag.length > 2 ? 7 : 8.5}px Georgia, serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(tag, cx, cy + .5);
+  }
+  if (down) { g.strokeStyle = "#1a1612"; g.lineWidth = 1.6; g.beginPath(); g.moveTo(cx - 5, cy - 5); g.lineTo(cx + 5, cy + 5); g.moveTo(cx + 5, cy - 5); g.lineTo(cx - 5, cy + 5); g.stroke(); }
+}
+function mapDrawTokens(g, tokens) {
+  (tokens || []).forEach(t => tokenDraw(g, t, t.x * CS + CS / 2, t.y * CS + CS / 2, CS * .42, tokImage(t)));
 }
 function drawDungeon(cv, d, showGrid, o = {}) {
   if (d.kind === "image") return drawImageMap(cv, d, showGrid, o);
@@ -730,7 +775,10 @@ $("#roomKey").addEventListener("click", e => {
   $("#roomKey").innerHTML = imageKeyHTML(d); fogKeyButtons();
 });
 // placing and moving room numbers
-function imgPlaceOn() { return !!currentMap && currentMap.kind === "image" && $("#impPlace").checked && !HOST.on; }
+function imgPlaceOn() { return !!currentMap && currentMap.kind === "image" && $("#impPlace").checked && !hostOn(); }
+/* hosting = the TV window is open, or the live table is on: the fog tools and tokens work for either */
+function hostOn() { return !!(HOST.on || LIVE.role === "dm"); }
+function hostTools() { $("#fogTools").disabled = !hostOn(); $("#mapCanvas").classList.toggle("fogging", hostOn()); }
 function imgDown(e) { const c = canvasCell(e); if (!c || !c.inGrid) return; MAPUI.drag = { o: mapRoomAt(c), x: c.x, y: c.y, moved: false }; e.target.setPointerCapture(e.pointerId); }
 function imgMove(e) {
   const g = MAPUI.drag, c = canvasCell(e); if (!g.o || !c || !c.inGrid || (c.x === g.o.cx && c.y === g.o.cy) || currentMap.rooms.some(r => r !== g.o && r.cx === c.x && r.cy === c.y)) return;
@@ -841,8 +889,9 @@ function drawMapDM() {
   const shown = Math.max(300, ($("#mapWrap").clientWidth - 20) * MAPUI.zoom) * (window.devicePixelRatio || 1);
   const scale = Math.min(4, Math.max(1, Math.ceil((shown / (d.W * CS)) * 4) / 4));
   const f=hostEnc();
-  drawDungeon(cv, d, $("#mapGrid").checked, { fog: HOST.on ? HOST.fog : null, found: HOST.found, scale, tokens: HOST.on ? tokenView() : [], bossMarkers:bossMapMarkers(d,f?.e,false) });
+  drawDungeon(cv, d, $("#mapGrid").checked, { fog: hostOn() ? HOST.fog : null, found: HOST.found, scale, tokens: hostOn() ? tokenView() : [], bossMarkers:bossMapMarkers(d,f?.e,false) });
   mapOverlayDraw(); fogKeyButtons();
+  liveRefresh(); /* the live table: map, fog and token changes all come through here */
 }
 /* ---- reading the map: hover a room <-> its key entry, click to jump, zoom and drag ---- */
 const MAPUI = { zoom: 1, hover: null, pan: null, drag: null };
@@ -883,7 +932,7 @@ $("#mapCanvas").addEventListener("pointermove", e => {
 });
 $("#mapCanvas").addEventListener("pointerleave", () => { if (!MAPUI.pan) mapSetHover(null); });
 $("#mapCanvas").addEventListener("pointerdown", e => {
-  if (HOST.on || e.button !== 0) return; // while hosting, the mouse paints fog instead
+  if (hostOn() || e.button !== 0) return; // while hosting, the mouse paints fog instead
   if (imgPlaceOn()) { imgDown(e); return; }
   MAPUI.pan = { x: e.clientX, y: e.clientY, sl: $("#mapWrap").scrollLeft, st: $("#mapWrap").scrollTop, moved: false };
   e.target.setPointerCapture(e.pointerId); $("#mapWrap").classList.add("panning");
@@ -903,7 +952,7 @@ function fogKeyButtons() {
   $("#roomKey").querySelectorAll(".key-room").forEach((el, i) => {
     const o = d.rooms[i]; if (!o) return;
     let b = el.querySelector("[data-fogroom]");
-    if (!HOST.on || !HOST.fog) { if (b) b.remove(); return; }
+    if (!hostOn() || !HOST.fog) { if (b) b.remove(); return; }
     if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "btn sm"; b.style.float = "right"; b.dataset.fogroom = o.num; el.prepend(b); }
     const shown = !!HOST.fog[o.cy * d.W + o.cx]; b.textContent = shown ? "Hide on TV" : "👁 Reveal on TV"; b.setAttribute("aria-label", (shown ? "Hide room " : "Reveal room ") + o.num + " on the TV");
   });
@@ -919,7 +968,7 @@ function hostStatus() {
   b.className = "badge" + (HOST.on && HOST.tv ? " ok" : "");
   mapRunTv();
   $("#hostStart").textContent = HOST.on ? "Stop hosting" : "📺 Host for players"; $("#hostStart").classList.toggle("primary", !HOST.on);
-  $("#fogTools").disabled = !HOST.on; $("#mapCanvas").classList.toggle("fogging", HOST.on);
+  hostTools();
 }
 function hostSend() {
   clearTimeout(HOST.timer);
@@ -1044,7 +1093,7 @@ function mapCampaignTokens(tokens = HOST.tokens, c = curCampForMap()) {
   });
 }
 function refreshHostedTokens() {
-  tokListRender();
+  tokListRender(); liveRefresh();
   if (HOST.on) { drawMapDM(); hostSend(); }
 }
 function tokenView() { // tokens with the fight-on-TV state (Bloodied/Down) for monsters
@@ -1082,7 +1131,7 @@ function tokName(base) {
 }
 function tokListRender() {
   const el = $("#tokList"); if (!el) return;
-  el.innerHTML = mapCampaignTokens().map(t => `<span class="tok-chip"><i style="background:${TOKEN_COLORS[t.kind]}"></i>${esc(t.name)}<button type="button" data-tokdel="${esc(t.id)}" title="Remove ${esc(t.name)}" aria-label="Remove ${esc(t.name)}">✕</button></span>`).join("");
+  el.innerHTML = mapCampaignTokens().map(t => `<span class="tok-chip"><i style="background:${TOKEN_COLORS[t.kind]}"></i>${esc(t.name)}${typeof t.alias === "string" ? ` <span class="muted" title="Players see this name">(${esc(t.alias || "???")})</span>` : ""}<button type="button" data-tokalias="${esc(t.id)}" title="Name players see for ${esc(t.name)}" aria-label="Name players see for ${esc(t.name)}">✎</button>${typeof t.alias === "string" ? `<button type="button" data-tokreal="${esc(t.id)}" title="Show the real name to players" aria-label="Show the real name of ${esc(t.name)} to players">↺ Real name</button>` : ""}<button type="button" data-tokdel="${esc(t.id)}" title="Remove ${esc(t.name)}" aria-label="Remove ${esc(t.name)}">✕</button></span>`).join("");
 }
 function tokChanged() { tokListRender(); fogChanged(); }
 $("#tokParty").addEventListener("click", () => {
@@ -1100,8 +1149,19 @@ $("#tokFight").addEventListener("click", () => {
   add.forEach(m => tokAdd(m.name, "foe", f.e.room, { encounterId: f.e.id, foeId: m.id })); tokChanged();
 });
 $("#tokAdd").addEventListener("click", () => { const n = $("#tokName").value.trim(); if (!n) { toast("Type a name for the token"); return; } tokAdd(n, $("#tokKind").value); $("#tokName").value = ""; tokChanged(); });
-$("#tokList").addEventListener("click", e => { const b = e.target.closest("[data-tokdel]"); if (!b) return; HOST.tokens = HOST.tokens.filter(t => t.id !== b.dataset.tokdel); tokChanged(); });
-function hostPing(fx, fy) { if (HOST.on && HOST.ch) HOST.ch.postMessage({ t: "ping", x: fx, y: fy }); }
+$("#tokList").addEventListener("click", e => {
+  const del = e.target.closest("[data-tokdel]");
+  if (del) { HOST.tokens = HOST.tokens.filter(t => t.id !== del.dataset.tokdel); tokChanged(); return; }
+  const real = e.target.closest("[data-tokreal]");
+  if (real) { const t = HOST.tokens.find(x => x.id === real.dataset.tokreal); if (t) { delete t.alias; tokChanged(); } return; }
+  const a = e.target.closest("[data-tokalias]"); if (!a) return;
+  const t = HOST.tokens.find(x => x.id === a.dataset.tokalias); if (!t) return;
+  const has = typeof t.alias === "string";
+  const v = prompt(`Name players see for "${t.name}". Leave it blank to show ???.`, has ? t.alias : "");
+  if (v === null || (!has && !v.trim())) return; /* Cancel, or OK on an empty box for a token with no alias: nothing changes */
+  t.alias = v.trim().slice(0, 36); tokChanged();
+});
+function hostPing(fx, fy, by) { if (HOST.on && HOST.ch) HOST.ch.postMessage({ t: "ping", x: fx, y: fy }); if (LIVE.role === "dm") liveSendAll(() => ({ t: "ping", x: fx, y: fy, by: String(by || "DM").slice(0, 40) })); }
 function hostStart() {
   if (!HOST.ch) {
     HOST.ch = new BroadcastChannel("dmforge.map"); HOST.up = new BroadcastChannel("dmforge.map.tv");
@@ -1153,7 +1213,7 @@ function canvasCell(e) {
 const fogTool = () => $("input[name=fogTool]:checked").value, fogVal = () => $("input[name=fogVal]:checked").value === "reveal" ? 1 : 0;
 let fogDrag = null;
 $("#mapCanvas").addEventListener("pointerdown", e => {
-  if (!HOST.on || !currentMap || e.button !== 0) return;
+  if (!hostOn() || !currentMap || e.button !== 0) return;
   const c = canvasCell(e); if (!c) return;
   if (e.shiftKey) { if (HOST.show === "map") hostPing(c.fx, c.fy); else toast("The TV is showing a handout. Press Back to map first."); return; }
   if (!c.inGrid) return;
@@ -1196,7 +1256,7 @@ $("#fogAll").addEventListener("click", () => { if (!HOST.fog) return; fogSnap();
 $("#fogNone").addEventListener("click", () => { if (!HOST.fog) return; fogSnap(); HOST.fog.fill(0); fogChanged(); });
 $("#fogUndo").addEventListener("click", () => { const u = HOST.undo.pop(); if (!u) { toast("Nothing to undo"); return; } HOST.fog = u.f; HOST.found = u.s; fogChanged(); });
 $("#roomKey").addEventListener("click", e => {
-  const b = e.target.closest("[data-fogroom]"); if (!b || !HOST.on || !currentMap) return;
+  const b = e.target.closest("[data-fogroom]"); if (!b || !hostOn() || !currentMap) return;
   const d = currentMap, o = d.rooms.find(r => r.num === +b.dataset.fogroom); if (!o) return;
   const tmp = new Uint8Array(d.W * d.H); fogRevealRoom(d, tmp, o.cx, o.cy);
   const v = HOST.fog[o.cy * d.W + o.cx] ? 0 : 1; fogSnap(); tmp.forEach((on, i) => { if (on) HOST.fog[i] = v; }); fogChanged();

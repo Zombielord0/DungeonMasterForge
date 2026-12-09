@@ -1,0 +1,258 @@
+/* The Live table, the player's side (2026-12-09, docs/superpowers/specs/2026-12-08-live-table-design.md).
+   #live shows the DM's map full screen: the map picture, the DM's fog as black, tokens (drawn with tokenDraw), names as canvas text only.
+   Messages in: scene, map + its picture, token pictures, ping, nope. Messages out: move (squares), ping (fractions 0-1), hello.
+   Nothing here puts text from the table into HTML. Check: npm run test:live. */
+const LIVEV = { scene: null, mapImg: null, mapImgId: null, pics: new Map(), zoom: 1, panX: 0, panY: 0, fitted: "", drag: null, mode: "move", showNames: false, hover: null, pointers: new Map(), pending: null, pings: [], had: false, raf: 0, hold: 0, pinch: null };
+const LIVE_PIC_MAXN = 80;
+const liveVisible = () => !!document.querySelector("#view-live.active");
+const livePhone = () => window.matchMedia("(max-width:760px)").matches;
+function liveGeom() {
+  const sc = LIVEV.scene; if (!sc) return null;
+  const m = sc.map, ppg = m.ppg || 1; return { W: m.W, H: m.H, ppg, pw: m.W * ppg, ph: m.H * ppg };
+}
+function liveCv() { return document.getElementById("liveCanvas"); }
+/* the canvas follows its box; the picture is fitted into it the first time a map shows (and when the box was empty before) */
+function liveSize() {
+  const cv = liveCv(), st = document.getElementById("liveStage"); if (!cv || !st) return false;
+  const r = st.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const gm = liveGeom();
+  if (gm && r.width > 10 && LIVEV.fitted !== gm.W + "x" + gm.H + ":" + (LIVEV.scene.map.id)) {
+    LIVEV.fitted = gm.W + "x" + gm.H + ":" + LIVEV.scene.map.id;
+    LIVEV.zoom = Math.min(r.width / gm.pw, r.height / gm.ph); LIVEV.panX = (r.width - gm.pw * LIVEV.zoom) / 2; LIVEV.panY = (r.height - gm.ph * LIVEV.zoom) / 2;
+  }
+  return true;
+}
+function liveClamp() {
+  const gm = liveGeom(), st = document.getElementById("liveStage"); if (!gm || !st) return;
+  const r = st.getBoundingClientRect(), fit = Math.min(r.width / gm.pw, r.height / gm.ph);
+  LIVEV.zoom = Math.max(fit * .6, Math.min(LIVEV.zoom, fit * 8, 6));
+  const w = gm.pw * LIVEV.zoom, h = gm.ph * LIVEV.zoom, keep = 80;
+  LIVEV.panX = Math.min(r.width - keep, Math.max(keep - w, LIVEV.panX)); LIVEV.panY = Math.min(r.height - keep, Math.max(keep - h, LIVEV.panY));
+}
+/* screen (CSS px inside the stage) <-> map picture pixels */
+const liveToWorld = (sx, sy) => ({ x: (sx - LIVEV.panX) / LIVEV.zoom, y: (sy - LIVEV.panY) / LIVEV.zoom });
+function liveTokR(t) {
+  const gm = liveGeom(), r = (t.size || 1) * gm.ppg * LIVEV.zoom * .42;
+  return livePhone() ? Math.max(r, 22) : Math.max(r, 11);
+}
+function liveTokC(t) {
+  const gm = liveGeom(), s = t.size || 1; let x = t.x, y = t.y;
+  if (LIVEV.pending && LIVEV.pending.id === t.id) { x = LIVEV.pending.x; y = LIVEV.pending.y; }
+  if (LIVEV.drag && LIVEV.drag.id === t.id) { x = LIVEV.drag.x; y = LIVEV.drag.y; }
+  return { x: (x + s / 2) * gm.ppg * LIVEV.zoom + LIVEV.panX, y: (y + s / 2) * gm.ppg * LIVEV.zoom + LIVEV.panY };
+}
+/* page position (CSS px) and radius of a token, and of a square's centre: for the checks */
+function liveTokenPx(id) {
+  const t = LIVEV.scene && LIVEV.scene.tokens.find(t => t.id === id); if (!t) return null;
+  const c = liveTokC(t), r = document.getElementById("liveCanvas").getBoundingClientRect(); return { x: r.left + c.x, y: r.top + c.y, r: liveTokR(t) };
+}
+function liveCellPx(x, y) {
+  const gm = liveGeom(), r = document.getElementById("liveCanvas").getBoundingClientRect();
+  return { x: r.left + (x + .5) * gm.ppg * LIVEV.zoom + LIVEV.panX, y: r.top + (y + .5) * gm.ppg * LIVEV.zoom + LIVEV.panY };
+}
+function liveTokenAt(sx, sy) {
+  const sc = LIVEV.scene; if (!sc) return null;
+  let best = null, bd = 1e9;
+  for (const t of sc.tokens) { const c = liveTokC(t), d = Math.hypot(c.x - sx, c.y - sy); if (d <= liveTokR(t) + (livePhone() ? 4 : 2) && d < bd) { best = t; bd = d; } }
+  return best;
+}
+function liveDraw() {
+  const cv = liveCv(); if (!cv || !liveVisible() || !liveSize()) return;
+  const g = cv.getContext("2d"), dpr = cv.width / Math.max(1, cv.getBoundingClientRect().width), sc = LIVEV.scene, gm = liveGeom();
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = "#07080d"; g.fillRect(0, 0, cv.width, cv.height);
+  if (!sc || !gm) return;
+  liveClamp();
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.save(); g.translate(LIVEV.panX, LIVEV.panY); g.scale(LIVEV.zoom, LIVEV.zoom);
+  if (LIVEV.mapImg && LIVEV.mapImgId === sc.map.id) g.drawImage(LIVEV.mapImg, 0, 0, gm.pw, gm.ph);
+  else { g.fillStyle = "#1c1b19"; g.fillRect(0, 0, gm.pw, gm.ph); }
+  /* the DM's fog: black, a run of squares at a time */
+  let fog = null; try { fog = fogDecode(sc.fog, gm.W * gm.H); } catch { fog = null; }
+  g.fillStyle = "#000";
+  if (!fog) g.fillRect(0, 0, gm.pw, gm.ph);
+  else for (let y = 0; y < gm.H; y++) { let x = 0; while (x < gm.W) { if (fog[y * gm.W + x] === 1) { x++; continue; } let e = x; while (e < gm.W && fog[y * gm.W + e] !== 1) e++; g.fillRect(x * gm.ppg - .5, y * gm.ppg - .5, (e - x) * gm.ppg + 1, gm.ppg + 1); x = e; } }
+  g.restore();
+  /* tokens: the one being dragged last, so it sits on top */
+  const list = sc.tokens.slice().sort((a, b) => (LIVEV.drag && LIVEV.drag.id === a.id ? 1 : 0) - (LIVEV.drag && LIVEV.drag.id === b.id ? 1 : 0));
+  for (const t of list) {
+    const c = liveTokC(t), r = liveTokR(t), img = t.pic ? LIVEV.pics.get(t.pic) || null : null;
+    if (c.x < -r || c.y < -r || c.x > cv.width / dpr + r || c.y > cv.height / dpr + r) continue;
+    if (t.mine) { g.beginPath(); g.arc(c.x, c.y, r + 4, 0, 7); g.lineWidth = 2.5; g.strokeStyle = "#f6bd62"; g.stroke(); }
+    tokenDraw(g, t, c.x, c.y, r, img);
+    if (t.facing) { const a = (t.facing - 90) * Math.PI / 180; g.beginPath(); g.arc(c.x + Math.cos(a) * (r + 3), c.y + Math.sin(a) * (r + 3), 3, 0, 7); g.fillStyle = "#f6bd62"; g.fill(); }
+  }
+  /* names: canvas text only */
+  g.font = "600 13px Georgia, serif"; g.textAlign = "center"; g.textBaseline = "alphabetic";
+  for (const t of list) {
+    if (!LIVEV.showNames && LIVEV.hover !== t.id) continue;
+    const c = liveTokC(t), r = liveTokR(t), y = c.y + r + 15, name = String(t.name).slice(0, 40);
+    g.lineWidth = 4; g.strokeStyle = "rgba(0,0,0,.85)"; g.strokeText(name, c.x, y); g.fillStyle = "#f3e3b8"; g.fillText(name, c.x, y);
+  }
+  /* the distance of a drag */
+  const d = LIVEV.drag;
+  if (d && d.moved) {
+    const t = sc.tokens.find(t => t.id === d.id); if (t) {
+      const a = liveTokC({ ...t, x: d.sx, y: d.sy, id: "_" }), b = liveTokC(t);
+      g.setLineDash([6, 5]); g.lineWidth = 2; g.strokeStyle = "#f6bd62"; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); g.setLineDash([]);
+      g.font = "700 15px Cinzel, Georgia, serif"; const ft = liveFeet(d), w = g.measureText(ft).width + 14, ly = b.y - liveTokR(t) - 14;
+      g.fillStyle = "rgba(20,16,10,.9)"; g.fillRect(b.x - w / 2, ly - 16, w, 22); g.fillStyle = "#f6bd62"; g.fillText(ft, b.x, ly);
+    }
+  }
+  /* pings */
+  const now = performance.now(); LIVEV.pings = LIVEV.pings.filter(p => now - p.at < 2200);
+  for (const p of LIVEV.pings) {
+    const k = (now - p.at) / 2200, x = p.x * gm.pw * LIVEV.zoom + LIVEV.panX, y = p.y * gm.ph * LIVEV.zoom + LIVEV.panY;
+    g.globalAlpha = 1 - k; g.lineWidth = 3; g.strokeStyle = "#f6bd62"; g.beginPath(); g.arc(x, y, 8 + k * 38, 0, 7); g.stroke();
+    g.beginPath(); g.arc(x, y, 5, 0, 7); g.fillStyle = "#f6bd62"; g.fill();
+    if (p.by) { g.font = "600 13px Georgia, serif"; g.textAlign = "center"; g.strokeStyle = "rgba(0,0,0,.85)"; g.lineWidth = 4; g.strokeText(p.by, x, y - 18); g.fillStyle = "#f3e3b8"; g.fillText(p.by, x, y - 18); }
+    g.globalAlpha = 1;
+  }
+  if (LIVEV.pings.length && !LIVEV.raf) LIVEV.raf = requestAnimationFrame(() => { LIVEV.raf = 0; liveDraw(); });
+}
+/* 5 ft a square; a diagonal counts 5 ft too (5e 2024) */
+function liveFeet(d) { return 5 * Math.max(Math.abs(d.x - d.sx), Math.abs(d.y - d.sy)) + " ft"; }
+function liveRedraw() { if (liveVisible()) liveDraw(); }
+
+/* ---- what the player's page shows around the map ---- */
+function liveOverlay() {
+  const o = document.getElementById("livePaused"), tx = document.getElementById("livePausedText"), b = document.getElementById("liveRetry"); if (!o) return;
+  const p = LIVE.peers.get("dm"), conn = !!(p && p.state === "open" && LIVE.role === "player");
+  o.hidden = conn;
+  if (conn) return;
+  tx.textContent = LIVE.joining ? "Joining the table…" : Portal.isDM && Portal.isDM() ? "This is the players' view." : LIVEV.had ? "The DM's table is paused." : "The DM isn't live yet.";
+  b.hidden = !!LIVE.joining || (Portal.isDM && Portal.isDM());
+}
+function liveHud() {
+  const sc = LIVEV.scene, nm = document.getElementById("liveName"); if (nm) nm.textContent = sc ? String(sc.map.name || "The table") + (sc.locked ? " · movement locked" : "") : "The table";
+  const mv = document.getElementById("liveMove"), pg = document.getElementById("livePing"), nn = document.getElementById("liveNames");
+  if (mv) { mv.setAttribute("aria-pressed", String(LIVEV.mode === "move")); mv.classList.toggle("primary", LIVEV.mode === "move"); }
+  if (pg) { pg.setAttribute("aria-pressed", String(LIVEV.mode === "ping")); pg.classList.toggle("primary", LIVEV.mode === "ping"); }
+  if (nn) { nn.setAttribute("aria-pressed", String(LIVEV.showNames)); nn.classList.toggle("primary", LIVEV.showNames); }
+  const h = document.getElementById("liveHint"); if (h) h.textContent = LIVEV.mode === "ping" ? "Tap the map to point something out to everyone." : "Drag your hero to move. Drag the map to look around.";
+}
+function liveViewRoute(v) {
+  document.documentElement.classList.toggle("live-open", v === "live");
+  if (v !== "live") return;
+  liveBanner(false); liveHud(); liveOverlay();
+  requestAnimationFrame(() => { LIVEV.fitted = ""; liveDraw(); });
+  if (Portal.isDM && Portal.isDM()) return;
+  const p = LIVE.peers.get("dm");
+  if (!(p && p.state === "open") && !LIVE.joining) { const j = liveJoin(); liveOverlay(); j.then(liveOverlay); }
+}
+
+/* ---- messages ---- */
+liveOn("scene", m => {
+  if (!m || !m.map || !Array.isArray(m.tokens) || typeof m.fog !== "string") return;
+  const old = LIVEV.scene; LIVEV.scene = m; LIVEV.pending = null; LIVEV.had = true;
+  if (!old || old.map.id !== m.map.id) { LIVEV.fitted = ""; if (LIVEV.mapImgId !== m.map.id) { LIVEV.mapImg = null; } }
+  if (LIVEV.drag && !m.tokens.some(t => t.id === LIVEV.drag.id)) LIVEV.drag = null;
+  liveHud(); liveRedraw();
+});
+liveOn("map", m => { if (m && typeof m.id === "string" && LIVEV.mapImgId !== m.id) { LIVEV.mapImg = null; } });
+liveOn("blob", async m => {
+  if (!m || !m.blob) return;
+  let bmp; try { bmp = await createImageBitmap(m.blob); } catch { return; }
+  if (String(m.id).startsWith("map:")) { LIVEV.mapImg = bmp; LIVEV.mapImgId = String(m.id).slice(4); }
+  else { LIVEV.pics.set(String(m.id), bmp); while (LIVEV.pics.size > LIVE_PIC_MAXN) LIVEV.pics.delete(LIVEV.pics.keys().next().value); }
+  liveRedraw();
+});
+liveOn("ping", m => {
+  if (!m || typeof m.x !== "number" || typeof m.y !== "number" || !(m.x >= 0 && m.x <= 1 && m.y >= 0 && m.y <= 1)) return;
+  LIVEV.pings.push({ x: m.x, y: m.y, by: typeof m.by === "string" ? m.by.slice(0, 30) : "", at: performance.now() }); if (LIVEV.pings.length > 8) LIVEV.pings.shift();
+  liveRedraw();
+});
+liveOn("nope", m => {
+  LIVEV.pending = null; LIVEV.drag = null; liveRedraw();
+  if (typeof toast === "function") toast(m && m.why === "locked" ? "The DM has locked movement." : "You can't move there.");
+});
+liveOn("peer", () => {
+  if (LIVE.role !== "player") return;
+  if (window.Portal) Portal.liveRelay = true; /* the DM's browser passes the change counter on from here */
+  liveOverlay(); liveRedraw();
+  clearTimeout(LIVEV.hello); LIVEV.hello = setTimeout(() => { if (!LIVEV.scene && LIVE.peers.get("dm")) liveSend("dm", { t: "hello" }); }, 2500);
+});
+liveOn("leave", () => {
+  if (window.Portal && Portal.liveRelay) { Portal.liveRelay = false; if (Portal.pulseNow) Portal.pulseNow(); } /* back to asking for itself, straight away */
+  liveOverlay(); liveRedraw();
+});
+liveOn("pulse", (m, uid) => { if (uid === "dm" && LIVE.role === "player" && m && window.Portal && Portal.pulseFromLive) Portal.pulseFromLive(m.p); });
+
+/* ---- touch, mouse and keys ---- */
+function liveLocal(e) { const r = document.getElementById("liveStage").getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+function liveCell(sx, sy, t) {
+  const gm = liveGeom(), w = liveToWorld(sx, sy), s = t.size || 1;
+  return { x: Math.round(w.x / gm.ppg - s / 2), y: Math.round(w.y / gm.ppg - s / 2) };
+}
+const liveCvEl = document.getElementById("liveCanvas");
+liveCvEl.addEventListener("pointerdown", e => {
+  if (!LIVEV.scene) return;
+  const p = liveLocal(e); LIVEV.pointers.set(e.pointerId, { ...p, sx: p.x, sy: p.y, id: e.pointerId, at: Date.now(), touch: e.pointerType === "touch" });
+  try { liveCvEl.setPointerCapture(e.pointerId); } catch { }
+  if (LIVEV.pointers.size === 2) { /* a pinch: whatever one finger started is dropped */
+    LIVEV.drag = null; clearTimeout(LIVEV.hold); const [a, b] = [...LIVEV.pointers.values()];
+    LIVEV.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: LIVEV.zoom }; liveRedraw(); return;
+  }
+  if (LIVEV.pointers.size > 2) return;
+  const t = liveTokenAt(p.x, p.y), me = LIVEV.pointers.get(e.pointerId);
+  if (t && e.pointerType === "touch") { clearTimeout(LIVEV.hold); LIVEV.hold = setTimeout(() => { if (me.still !== false) { LIVEV.hover = t.id; liveRedraw(); } }, 450); }
+  if (LIVEV.mode === "move" && t && t.mine && !LIVEV.scene.locked) { LIVEV.drag = { id: t.id, sx: t.x, sy: t.y, x: t.x, y: t.y, moved: false, size: t.size || 1 }; me.kind = "token"; }
+  else if (LIVEV.mode === "move" && t && t.mine && LIVEV.scene.locked && typeof toast === "function") { toast("The DM has locked movement."); me.kind = "pan"; }
+  else me.kind = "pan";
+  e.preventDefault();
+});
+liveCvEl.addEventListener("pointermove", e => {
+  const me = LIVEV.pointers.get(e.pointerId), p = liveLocal(e);
+  if (!me) { /* a mouse hovering */
+    if (e.pointerType === "mouse" && LIVEV.scene) { const t = liveTokenAt(p.x, p.y), id = t ? t.id : null; if (id !== LIVEV.hover) { LIVEV.hover = id; liveCvEl.style.cursor = t && t.mine && LIVEV.mode === "move" ? "grab" : ""; liveRedraw(); } }
+    return;
+  }
+  const dx = p.x - me.x, dy = p.y - me.y; me.x = p.x; me.y = p.y;
+  if (Math.hypot(p.x - me.sx, p.y - me.sy) > 6) { me.still = false; me.moved = true; }
+  if (LIVEV.pointers.size === 2 && LIVEV.pinch) {
+    const [a, b] = [...LIVEV.pointers.values()], d = Math.hypot(a.x - b.x, a.y - b.y) || 1, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    const before = liveToWorld(mx, my); LIVEV.zoom = LIVEV.pinch.z * d / LIVEV.pinch.d; liveClamp();
+    LIVEV.panX = mx - before.x * LIVEV.zoom; LIVEV.panY = my - before.y * LIVEV.zoom; liveRedraw(); return;
+  }
+  if (me.kind === "token" && LIVEV.drag) {
+    if (!me.moved) return;
+    const t = LIVEV.scene.tokens.find(t => t.id === LIVEV.drag.id); if (!t) return;
+    const c = liveCell(p.x, p.y, t), gm = liveGeom();
+    LIVEV.drag.x = Math.max(0, Math.min(gm.W - (t.size || 1), c.x)); LIVEV.drag.y = Math.max(0, Math.min(gm.H - (t.size || 1), c.y)); LIVEV.drag.moved = true;
+    const ft = document.getElementById("liveDist"); ft.hidden = false; ft.textContent = liveFeet(LIVEV.drag);
+    clearTimeout(LIVEV.hold); LIVEV.hover = null; liveRedraw(); return;
+  }
+  if (me.kind === "pan" && me.moved) { LIVEV.panX += dx; LIVEV.panY += dy; clearTimeout(LIVEV.hold); liveRedraw(); }
+});
+function liveUp(e) {
+  const me = LIVEV.pointers.get(e.pointerId); if (!me) return;
+  LIVEV.pointers.delete(e.pointerId); clearTimeout(LIVEV.hold);
+  if (LIVEV.pointers.size < 2) LIVEV.pinch = null;
+  const ft = document.getElementById("liveDist");
+  if (me.kind === "token" && LIVEV.drag) {
+    const d = LIVEV.drag; LIVEV.drag = null; ft.hidden = true;
+    if (e.type === "pointerup" && d.moved && (d.x !== d.sx || d.y !== d.sy)) {
+      LIVEV.pending = { id: d.id, x: d.x, y: d.y };
+      liveSend("dm", { t: "move", map: LIVEV.scene.map.id, id: d.id, x: d.x, y: d.y });
+    }
+    liveRedraw();
+  } else if (me.kind === "pan" && !me.moved && e.type === "pointerup" && LIVEV.mode === "ping" && LIVEV.scene && LIVEV.pointers.size === 0) {
+    const gm = liveGeom(), w = liveToWorld(me.x, me.y), fx = w.x / gm.pw, fy = w.y / gm.ph;
+    if (fx >= 0 && fx <= 1 && fy >= 0 && fy <= 1) { liveSend("dm", { t: "ping", x: fx, y: fy }); LIVEV.pings.push({ x: fx, y: fy, by: "", at: performance.now() }); liveRedraw(); }
+  }
+  if (me.touch && LIVEV.hover) setTimeout(() => { if (!LIVEV.pointers.size) { LIVEV.hover = null; liveRedraw(); } }, 1500);
+}
+liveCvEl.addEventListener("pointerup", liveUp); liveCvEl.addEventListener("pointercancel", liveUp);
+liveCvEl.addEventListener("pointerleave", e => { if (e.pointerType === "mouse" && LIVEV.hover) { LIVEV.hover = null; liveRedraw(); } });
+liveCvEl.addEventListener("wheel", e => {
+  if (!LIVEV.scene) return; e.preventDefault();
+  const p = liveLocal(e), before = liveToWorld(p.x, p.y); LIVEV.zoom *= Math.exp(-e.deltaY * .0015); liveClamp();
+  LIVEV.panX = p.x - before.x * LIVEV.zoom; LIVEV.panY = p.y - before.y * LIVEV.zoom; liveRedraw();
+}, { passive: false });
+$("#liveMove").addEventListener("click", () => { LIVEV.mode = "move"; liveHud(); });
+$("#livePing").addEventListener("click", () => { LIVEV.mode = "ping"; liveHud(); });
+$("#liveNames").addEventListener("click", () => { LIVEV.showNames = !LIVEV.showNames; liveHud(); liveRedraw(); });
+$("#liveLeave").addEventListener("click", () => { location.hash = Portal.isDM && Portal.isDM() ? "map" : "roster"; });
+$("#liveRetry").addEventListener("click", () => { liveViewRoute("live"); });
+window.addEventListener("resize", () => { if (liveVisible()) { LIVEV.fitted = ""; liveRedraw(); } });

@@ -2,6 +2,7 @@
 // against a plain Postgres: `db` only needs `query(text, params) -> { rows }`, and
 // `user` is the signed-in Identity user ({ id, email, name }) or null.
 import { createHash } from "node:crypto";
+import { liveSdpOk, livePrune, liveBlank, liveIce, LIVE_SESSION_MS } from "./live.mjs";
 import optionsCatalog from "../../data/extra-options.json" with { type: "json" };
 import booksCatalog from "../../data/extra-books.json" with { type: "json" };
 const bookEdition = src => booksCatalog.books[src]?.ed || (/-2024$/.test(src) ? "2024" : "2014");
@@ -226,9 +227,97 @@ async function bump(pulse, cid, topic) {
     await pulse.update(cid.toLowerCase(), cur => ({ v: s, t: { ...((cur && cur.t) || {}), [topic]: s } }));
   } catch (e) { console.error("pulse bump failed", e && e.message); }
 }
-export async function handle(req, user, db, pulse) {
+/* ---- the live table's introductions (netlify/lib/live.mjs). One record per campaign in the `live` store:
+   { sid, dm, at, offers: { uid: { sdp, name, at } }, answers: { uid: { sdp, at } } }. uid and name are always stamped here
+   from the sign-in and the members table, never taken from a body. The live routes bump the `live` topic themselves
+   (only a new, closed or offered session; answers and reads don't) and return before the generic bump below. */
+async function liveRoute(req, user, db, pulse, live, cid, sub) {
+  try {
+    if (!user) throw new HttpError(401, "Please sign in");
+    if (!/^[0-9a-f-]{36}$/i.test(cid)) throw new HttpError(404, "Campaign not found");
+    if (!live) throw new HttpError(503, "Live table isn't available");
+    const m = req.method, key = cid.toLowerCase();
+    const role = await roleIn(db, cid, user.id), isDM = role === "dm";
+    const needDM = () => { if (!isDM) throw new HttpError(403, "Only the DM can do that"); };
+    const needPlayer = () => { if (isDM) throw new HttpError(403, "Only players send offers"); };
+    const read = async () => {
+      let r;
+      try { r = await live.read(key); } catch { throw new HttpError(503, "Live table isn't available"); }
+      return livePrune(r && typeof r === "object" ? r : liveBlank(), Date.now());
+    };
+    const write = async fn => {
+      let ok = false;
+      try { ok = await live.update(key, cur => livePrune(fn(cur && typeof cur === "object" ? cur : liveBlank()), Date.now())); } catch (e) { console.error("live update failed", e && e.message); }
+      if (!ok) throw new HttpError(503, "Live table is busy, try again");
+    };
+    const isOn = r => !!(r.sid && Date.now() - r.at < LIVE_SESSION_MS);
+    const ring = async () => { if (pulse) await bump(pulse, cid, "live"); };
+
+    if (!sub) {
+      if (m === "GET") { const r = await read(); const on = isOn(r); return json({ on, sid: on ? r.sid : null }); }
+      if (m === "POST") {
+        needDM();
+        const sid = stamp() + stamp();
+        await write(() => ({ sid, dm: user.id, at: Date.now(), offers: {}, answers: {} }));
+        await ring(); return json({ sid }, 201);
+      }
+      if (m === "DELETE") { needDM(); await write(() => liveBlank()); await ring(); return json({ ok: true }); }
+    }
+    if (sub === "offer" && m === "PUT") {
+      needPlayer();
+      const b = await body(req);
+      if (typeof b.sid !== "string" || !liveSdpOk(b.sdp)) throw new HttpError(400, "That offer isn't valid");
+      const cur = await read();
+      if (!isOn(cur) || cur.sid !== b.sid) throw new HttpError(409, "The table has changed, try again");
+      const { rows } = await db.query("SELECT display_name FROM members WHERE campaign_id = $1 AND user_id = $2", [cid, user.id]);
+      const name = clean(rows[0] && rows[0].display_name, 40) || "Player";
+      let stale = false;
+      await write(r => {
+        if (!isOn(r) || r.sid !== b.sid) { stale = true; return r; }
+        const answers = { ...r.answers }; delete answers[user.id];
+        return { ...r, offers: { ...r.offers, [user.id]: { sdp: b.sdp, name, at: Date.now() } }, answers };
+      });
+      if (stale) throw new HttpError(409, "The table has changed, try again");
+      await ring(); return json({ ok: true });
+    }
+    if (sub === "offers" && m === "GET") {
+      needDM();
+      const r = await read();
+      return json({ offers: Object.entries(r.offers).filter(([uid]) => !Object.hasOwn(r.answers, uid)).map(([uid, o]) => ({ uid, name: o.name, sdp: o.sdp })) });
+    }
+    if (sub === "answer" && m === "PUT") {
+      needDM();
+      const b = await body(req);
+      if (typeof b.uid !== "string" || !liveSdpOk(b.sdp)) throw new HttpError(400, "That answer isn't valid");
+      const cur = await read();
+      if (!isOn(cur) || cur.dm !== user.id) throw new HttpError(409, "The table has changed, try again");
+      if (!Object.hasOwn(cur.offers, b.uid)) throw new HttpError(404, "No offer from that player");
+      await write(r => {
+        if (!Object.hasOwn(r.offers, b.uid)) return r;
+        const offers = { ...r.offers }; delete offers[b.uid];
+        return { ...r, offers, answers: { ...r.answers, [b.uid]: { sdp: b.sdp, at: Date.now() } } };
+      });
+      return json({ ok: true });
+    }
+    if (sub === "answer" && m === "GET") {
+      const r = await read();
+      return json({ sdp: Object.hasOwn(r.answers, user.id) ? r.answers[user.id].sdp : null });
+    }
+    throw new HttpError(404, "Not found");
+  } catch (e) {
+    if (e instanceof HttpError) return json({ error: e.message, ...(e.extra || {}) }, e.status);
+    console.error(e);
+    return json({ error: "Something went wrong on the server" }, 500);
+  }
+}
+export async function handle(req, user, db, pulse, live) {
   const url = new URL(req.url), m = req.method;
   const [a, cid, b, id] = url.pathname.replace(/^\/api\/?/, "").replace(/\/$/, "").split("/").filter(Boolean);
+  if (a === "live" && cid === "ice" && !b && m === "GET") {
+    if (!user) return json({ error: "Please sign in" }, 401);
+    return json(await liveIce(globalThis.process?.env, (u, o) => fetch(u, o)));
+  }
+  if (a === "campaigns" && cid && b === "live" && (!id || ["offer", "offers", "answer"].includes(id))) return liveRoute(req, user, db, pulse, live, cid, id);
   if (a === "campaigns" && cid && b === "pulse" && !id && m === "GET") {
     if (!user) return json({ error: "Please sign in" }, 401);
     if (!/^[0-9a-f-]{36}$/i.test(cid)) return json({ error: "Campaign not found" }, 404);

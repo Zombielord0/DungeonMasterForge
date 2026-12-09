@@ -404,3 +404,22 @@ const TITLE_ADJ = ["Crimson", "Silent", "Broken", "Hollow", "Last", "Gilded", "D
 const CH_NOUN = ["Road", "Gate", "Debt", "Oath", "Crown", "Flame", "Tide", "Vault", "Key", "Hunt", "Bargain", "Reckoning", "Descent", "Return"];
 const tierOf = lv => lv <= 4 ? 0 : lv <= 10 ? 1 : lv <= 16 ? 2 : 3;
 const TAGMAP = { crypt: ["crypt"], cavern: ["cave"], keep: ["keep"], sewer: ["sewer"], temple: ["temple"], mine: ["mine", "cave"] };
+
+/* ---- small pictures (portraits, monster pictures, token pictures) ----
+   picShrink: any image file -> a data: URL no more than `max` px on the long side, re-encoded through a canvas (WebP, else PNG, else JPEG if too big).
+   picOk: the only pictures the app will show from saved or shared data. */
+const PIC_OK_RE = /^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/]*={0,2}$/;
+const picOk = s => typeof s === "string" && s.length < 100000 && PIC_OK_RE.test(s);
+async function picShrink(file, max = 256) {
+  const bmp = await createImageBitmap(file), k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const cv = document.createElement("canvas"); cv.width = Math.max(1, Math.round(bmp.width * k)); cv.height = Math.max(1, Math.round(bmp.height * k));
+  cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height); if (bmp.close) bmp.close();
+  const enc = (type, q) => new Promise(res => cv.toBlob(b => res(b && b.type === type ? b : null), type, q));
+  const url = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
+  let out = null;
+  for (const [type, q] of [["image/webp", .85], ["image/png"], ["image/jpeg", .8]]) {
+    const b = await enc(type, q); if (!b) continue;
+    out = await url(b); if (picOk(out)) return out;
+  }
+  throw new Error("That picture couldn't be made small enough.");
+}

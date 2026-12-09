@@ -59,6 +59,7 @@ function pcNums(c) {
    only a rules edition that isn't 2014/2024 and number fields that aren't numbers are fixed; text is kept exactly as typed.
    Page code hidden in text is stopped by the page-wide guard (00-guard.js) and by esc() in the templates. */
 function pcIncoming(d) {
+  if (d && typeof d === "object" && !Array.isArray(d) && d.portrait !== undefined && !picOk(d.portrait)) delete d.portrait; /* only small image data URLs are shown */
   if (!d || typeof d !== "object" || Array.isArray(d) || CharacterProgression.isGestalt(d)) return d;
   if (d.ed !== undefined && d.ed !== "2014" && d.ed !== "2024") d.ed = "2014";
   pcNums(d);

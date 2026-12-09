@@ -143,8 +143,12 @@ ul.plain{margin:4px 0 0;padding-left:20px}
 .cal-btns{flex-wrap:wrap;gap:6px}.cal-btns .btn{flex:0 0 auto}.cal-travel{display:inline-flex;gap:6px;align-items:center}.cal-travel input{width:70px}
 .cal-log{list-style:none;margin:0;padding:0}.cal-log li{padding:4px 0;border-bottom:1px solid rgba(0,0,0,.35)}
 .tok-list{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.portrait-box{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
+.portrait{width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid var(--gold,#c9a227);background:rgba(0,0,0,.3);display:inline-flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:var(--muted);vertical-align:middle}
+.portrait-up{cursor:pointer}
 .tok-chip{display:inline-flex;align-items:center;gap:5px;padding:2px 4px 2px 8px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid #0d0c0b;font-size:14px}
 .tok-chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.live-box{margin:0 0 10px}.live-box [hidden]{display:none!important}.live-box .row{gap:8px;flex-wrap:wrap}
 .tok-chip button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:14px;padding:0 4px}
 .rand-enc{padding:10px 14px;margin-bottom:12px}
 .key-room.hl{background:rgba(232,163,61,.12);box-shadow:inset 3px 0 0 #e8a33d}
@@ -1939,3 +1943,23 @@ html.fight-open{overflow:hidden}
 /* A campaign edition lock removes other edition choices without hiding existing sheets. */
 .opt[hidden], #campaignSources [data-book-edition][hidden], #campaignSources [data-legacy-species][hidden]{display:none}
 #dmSettingsMain form{margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:10px}
+
+/* ======================= The Live table, the players' view (2026-12-09; 03h-live-player.js) ======================= */
+html.live-open{overflow:hidden}
+#view-live.active{position:fixed;inset:0;z-index:60;background:#07080d;display:flex;flex-direction:column;gap:8px;padding:8px 10px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+.live-top{display:flex;gap:10px;align-items:center;font-family:Cinzel,serif;color:var(--gold2);font-size:16px;min-width:0}
+.live-top .sp{flex:1}
+.live-name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.live-stage{position:relative;flex:1;min-height:0;min-width:0;border:1px solid var(--line);border-radius:5px;overflow:hidden;background:#000}
+.live-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.live-dist{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(20,16,10,.92);color:var(--gold2);border:1px solid #c9a24b;border-radius:6px;padding:4px 12px;font:700 17px Cinzel,serif;pointer-events:none}
+.live-dist[hidden]{display:none}
+.live-paused{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;background:rgba(7,8,13,.82);color:#f3e3b8;font:600 18px Cinzel,serif;text-align:center;padding:20px}
+.live-paused[hidden]{display:none}
+.live-paused p{margin:0}
+.live-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.live-bar .btn{min-height:44px;min-width:84px}
+.live-bar .btn[aria-pressed=true]{border-color:#c9a24b}
+.live-hint{font-size:14px;flex:1;min-width:140px}
+@media (max-width:760px){.live-top .btn,.live-bar .btn{min-height:44px}}
+nav a[data-view=live]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l8 4.5v9L12 21l-8-4.5v-9z'/%3E%3Cpath d='M12 3l-4 9h8zM4 7.5l4 4.5M20 7.5l-4 4.5M8 12l4 9 4-9'/%3E%3C/svg%3E")}
