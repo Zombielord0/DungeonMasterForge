@@ -4591,6 +4591,19 @@ const { chromium } = require("playwright");
     assert.match(recallReq,/Level 19/,"Boon of Spell Recall shows Level 19");
     assert.match(recallReq,/Spellcasting or Pact Magic/,"Boon of Spell Recall names Pact Magic");
     console.log("PASS Boon of Spell Recall prerequisite text");
+    // C4 QA (2026-12-09): an older book's background under the 2024 rules asks for an Origin feat, and keeps it on level-up.
+    const legacyOrigin=await page.evaluate(()=>{
+      const c=pcEnsure(generateCharacter({seed:"LEGACY-ORIGIN",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg:"Sentry",level:1,bonus:"fixed"}));
+      const q=backgroundSelectionRules(c).find(r=>r.id==="origin-feat"),asked=characterReadiness(c).some(x=>x[0]==="Background · Origin feat");
+      const picked=!!q&&q.options.includes("Tough")&&!q.options.includes("Grappler")&&backgroundSelectionChange(c,q.key,"Tough");
+      pcLevelTo(c,4);
+      const sage=pcEnsure(generateCharacter({seed:"LEGACY-ORIGIN",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg:"Sage",level:1,bonus:"fixed"}));
+      return {asked,picked,kept:c.feats.some(f=>f.f==="Feat: Tough"&&f.bgFeat),done:!characterReadiness(c).some(x=>/Origin feat/.test(x[0])),
+        count:bgList("2024").filter(n=>legacyOriginFeatBackground("2024",n)).length,core:!backgroundSelectionRules(sage).some(r=>r.id==="origin-feat"),
+        older:!legacyOriginFeatBackground("2014","Sentry"),line:bgLines("2024","Sentry").some(x=>x[0]==="Origin feat")};
+    });
+    for(const [key,value] of Object.entries(legacyOrigin))assert.ok(key==="count"?value===24:value,"Legacy background Origin feat "+key+" "+value);
+    console.log("PASS older backgrounds choose an Origin feat under the 2024 rules");
     const phase4AberrantAudit=await page.evaluate(()=>{
       const c=pcEnsure(generateCharacter({seed:"PHASE4-ABERRANT",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg:"Aberrant Heir",level:4,bonus:"fixed"}));
       const source=!!revisedAberrantMark(c),can=CHOICES["Aberrant cantrip"].opts(c)[0]?.[0],one=CHOICES["Aberrant spell"].opts(c)[0]?.[0];

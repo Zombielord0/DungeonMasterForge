@@ -2,8 +2,9 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
-  { id:"2026-12-09-boon-recall-prereq", date:"2026-12-09", title:"Boon of Spell Recall shows its level requirement", go:"feats", items:[
-    "Boon of Spell Recall now lists Level 19 with its Spellcasting or Pact Magic requirement in the feat picker and the Compendium, like the other epic boons."
+  { id:"2026-12-09-boon-recall-prereq", date:"2026-12-09", title:"Origin feats for older backgrounds, and Boon of Spell Recall's level", go:"roster", items:[
+    "Boon of Spell Recall now lists Level 19 with its Spellcasting or Pact Magic requirement in the feat picker and the Compendium, like the other epic boons.",
+    "Older books' backgrounds (Sentry, Court Servant, Con Artist and others) now ask for an Origin feat when used with the 2024 rules. Pick it under Background choices on the sheet."
   ] },
   { id:"2026-12-08-item-qa", date:"2026-12-08", title:"Magic items: dawn recharges, starting charges and attunement checks", go:"roster", items:[
     "🌅 New dawn: after a long rest the sheet asks whether a new day has dawned and recharges every magic item at once, rolling the dice for you. There's a New dawn button in the Inventory too.",

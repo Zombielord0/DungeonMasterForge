@@ -114,6 +114,7 @@ function bgLines(ed, name) {
   const L = [];
   if (ed === "2024" && B.ab) L.push(["Ability scores", `${B.ab.map(a => AB_FULL[a]).join(", ")}: +2 to one and +1 to another, or +1 to all three`]);
   if (ed === "2024" && B.feat) { const F = featInfo("2024", B.feat); L.push(["Origin feat", `${bgFeatLabel(B)}${F ? ` — ${F[3]}` : ""}`]); }
+  if(ed==="2024"&&!B.feat&&legacyOriginFeatBackground(ed,name))L.push(["Origin feat","Choose one Origin feat (this background comes from an older book)"]);
   if(ed==="2024"&&["darkGift","optionalDarkGift"].includes(B.featChoice))L.push(["Background feat",B.featChoice==="optionalDarkGift"?"Keep "+B.feat+" or, with DM permission, choose one Ravenloft Dark Gift instead.":"Choose one Ravenloft Dark Gift with DM permission. Full benefit and drawback rules must be reviewed with the DM."]);
   L.push(["Skills", (B.sk || []).join(", ") || "—"]);
   if (B.tools) L.push(["Tools", B.tools]);
