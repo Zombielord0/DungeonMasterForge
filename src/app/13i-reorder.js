@@ -115,7 +115,7 @@ document.addEventListener("change", e => {
   sheetWidthsSave(prefs);
   const main = $("#rosterMain"), box = select.closest(".sheet-flex-section");
   sheetWidthSet(box, width);
-  const editor = [...main.querySelectorAll("[data-layout-width]")].find(el => el.dataset.layoutWidth === key);
+  const editor = $$("[data-layout-width]", $("#sheetLayoutAppearance") || document).find(el => el.dataset.layoutWidth === key);
   if (editor) sheetWidthSelect(editor, width);
   updateSheetResizeHandle(box);
   growSheetTextareas(box);
@@ -208,7 +208,8 @@ document.addEventListener("click", e => {
    Phone Table View keeps its own navigation and layout; hiding a desktop card never hides a phone control. */
 const sheetHideKey = mode => "dmforge.sheetHidden." + mode + ".v1";
 const GESTALT_LAYOUT_KEY = "dmforge.sheetLayout.gestalt.v1";
-const layoutEditorOpen = new Set();
+let sheetResizeMode = null;
+let returnFromAppearance = null;
 const EDITABLE_GESTALT_PANEL = "#sec-gbatk,#sec-gbturn,#sec-gbres,#sec-gbgear,#sec-gbitems,#sec-spells,#sec-invocations,#sec-features,#sec-gbfeats,.sec[data-table-group=skills]";
 const desktopSheetPanels = (main, mode) => mode === "standard"
   ? [...main.querySelectorAll(".sheet-boxes > [data-box]")]
@@ -237,7 +238,7 @@ function applyDesktopSheetLayout(main, mode) {
   }
   const widths = sheetWidthsGet(), hidden = new Set(sheetStoredList(sheetHideKey(mode)));
   const jumps = mode === "standard" ? $("#sheetJumpLinks") : $(".sheet-jump", main);
-  const rows = panels.map((box, i) => {
+  panels.forEach(box => {
     const key = sheetPanelKey(box, mode);
     const title = foldTitle(box.firstElementChild) || key;
     const widthKey = sheetWidthKey(box, mode);
@@ -249,58 +250,121 @@ function applyDesktopSheetLayout(main, mode) {
     box.classList.toggle("hidden", hidden.has(key));
     const jump = [...(jumps?.querySelectorAll("[data-jump]") || [])].find(a => a.dataset.jump === key);
     jump?.classList.toggle("hidden", hidden.has(key));
+  });
+  const strip = document.createElement("div");
+  strip.className = "actions";
+  strip.innerHTML = `<button class="btn sm" type="button" data-layout-shortcut="${mode}">Customize layout</button>
+    ${sheetResizeMode === mode ? '<button class="btn sm" type="button" data-layout-finish-resize>Done resizing</button>' : ""}`;
+  main.prepend(strip);
+  main.toggleAttribute("data-sheet-resize-editing", sheetResizeMode === mode);
+  panels.forEach(updateSheetResizeHandle);
+  const dialog = $("#sheetLayoutAppearance[open]");
+  if (dialog) renderSheetLayoutAppearance(dialog);
+}
+
+function currentSheetLayoutMode() {
+  return $("#rosterMain [data-layout-shortcut]")?.dataset.layoutShortcut;
+}
+
+function renderSheetLayoutAppearance(dialog) {
+  const body = $(".character-reference-body", dialog), scroll = body.scrollTop;
+  const mode = hdrPhone.matches ? null : currentSheetLayoutMode();
+  const panels = mode ? desktopSheetPanels($("#rosterMain"), mode) : [];
+  const widths = sheetWidthsGet(), hidden = new Set(mode ? sheetStoredList(sheetHideKey(mode)) : []);
+  const rows = panels.map((box, i) => {
+    const key = sheetPanelKey(box, mode), title = foldTitle(box.firstElementChild) || key;
     return `<div class="field" data-layout-panel="${esc(key)}"><strong>${esc(title)}</strong>
       <div class="actions">
         <button class="btn sm" type="button" data-layout-move="up" aria-label="Move ${esc(title)} earlier"${i ? "" : " disabled"}>↑ Earlier</button>
         <button class="btn sm" type="button" data-layout-move="down" aria-label="Move ${esc(title)} later"${i < panels.length - 1 ? "" : " disabled"}>↓ Later</button>
         <button class="btn sm" type="button" data-layout-visible aria-label="${hidden.has(key) ? "Show" : "Hide"} ${esc(title)}">${hidden.has(key) ? "Show" : "Hide"}</button>
-        <select class="sheet-section-width" data-layout-width="${esc(widthKey)}" aria-label="${esc(title)} panel width">${layoutWidthOptions}</select>
+        <select class="sheet-section-width" data-layout-width="${esc(sheetWidthKey(box, mode))}" aria-label="${esc(title)} panel width">${layoutWidthOptions}</select>
       </div></div>`;
   }).join("");
-  const editor = document.createElement("details");
-  editor.className = "card";
-  editor.dataset.sheetLayoutEditor = mode;
-  editor.open = layoutEditorOpen.has(mode);
-  editor.innerHTML = `<summary><strong>Layout Edit</strong></summary>
-    <p class="hint">Reorder panels, hide or restore them, and choose widths. On wider screens, drag a panel’s ↔ handle or use its arrow keys. This layout stays in this browser and does not change the character or the phone Table View.</p>
-    <p><button type="button" class="btn sm" data-layout-reset>Reset layout</button></p>
-    <div class="grid2">${rows}</div>`;
-  // On redraw reapply preferences without placing the editor inside a movable panel.
-  main.prepend(editor);
-  for (const field of editor.querySelectorAll("[data-layout-width]")) {
-    const width = widths.get(field.dataset.layoutWidth);
-    sheetWidthSelect(field, width);
-  }
-  main.toggleAttribute("data-sheet-resize-editing", editor.open);
-  panels.forEach(updateSheetResizeHandle);
-  editor.addEventListener("toggle", () => {
-    if (!editor.isConnected) return;
-    main.toggleAttribute("data-sheet-resize-editing", editor.open);
-    if (editor.open) {
-      layoutEditorOpen.add(mode);
-      panels.forEach(updateSheetResizeHandle);
-    } else {
-      layoutEditorOpen.delete(mode);
-      if (sheetResizeDrag) cancelSheetResize();
-    }
-  });
+  body.innerHTML = `<section${mode ? ` data-sheet-layout-editor="${mode}"` : ""}>
+    <h3>Character Sheet Layout</h3>
+    <p class="hint">Reorder panels, hide or restore them, and choose widths. Layouts are saved in this browser, separately for Standard and Gestalt, and do not change character data or phone Table View.</p>
+    ${panels.length ? `<p><b>${mode === "gestalt" ? "Gestalt" : "Standard"} sheet</b></p><div class="actions">
+      <button type="button" class="btn sm" data-layout-reset>Reset layout</button>
+      ${sheetResizeEnabled.matches ? '<button type="button" class="btn sm" data-layout-direct-resize>Resize directly on sheet</button>' : ""}</div>
+      <div class="grid2">${rows}</div>` : hdrPhone.matches
+      ? '<p class="muted">Open a character sheet on a wider screen to edit its layout.</p>'
+      : '<p class="muted">Open a character sheet to edit its layout.</p><button type="button" class="btn sm" data-layout-view-sheet>Open Characters</button>'}
+    </section>`;
+  for (const field of $$("[data-layout-width]", body)) sheetWidthSelect(field, widths.get(field.dataset.layoutWidth));
+  body.scrollTop = scroll;
 }
+
+function showLayoutOnSheet(mode = null) {
+  sheetResizeMode = mode;
+  const dialog = $("#sheetLayoutAppearance[open]");
+  if (dialog) { returnFromAppearance = null; dialog.close(); }
+  if (location.hash !== "#roster") location.hash = "#roster";
+  else if (mode) {
+    renderRosterMain();
+    $("#rosterMain [data-layout-finish-resize]")?.focus();
+  }
+}
+
+function openSheetLayoutAppearance(returnTo = null) {
+  let dialog = $("#sheetLayoutAppearance");
+  if (!dialog) {
+    document.body.insertAdjacentHTML("beforeend", `<dialog id="sheetLayoutAppearance" class="character-reference" aria-labelledby="sheetLayoutAppearanceTitle">
+      <div class="character-reference-heading"><h2 id="sheetLayoutAppearanceTitle">Appearance &amp; Layout</h2>
+      <button type="button" class="btn sm" data-layout-close autofocus>Close</button></div>
+      <div class="character-reference-body"></div></dialog>`);
+    dialog = $("#sheetLayoutAppearance");
+    dialog.addEventListener("close", () => {
+      const back = returnFromAppearance;
+      returnFromAppearance = null;
+      if (back) back();
+      else if (location.hash === "#roster") ($("#rosterMain [data-layout-finish-resize]") || $("#rosterMain [data-layout-shortcut]"))?.focus({preventScroll:true});
+    });
+    dialog.addEventListener("keydown", event => { if (event.key === "Escape") event.stopPropagation(); });
+  }
+  returnFromAppearance = returnTo;
+  // Settings are also reachable from Account before the roster has been opened.
+  if (!hdrPhone.matches && !currentSheetLayoutMode() && rosterCur()) renderRosterMain();
+  $("[data-layout-close]", dialog).textContent = returnTo ? "Back to Account" : "Close";
+  renderSheetLayoutAppearance(dialog);
+  if (!dialog.open) dialog.showModal();
+  $(".character-reference-body", dialog).scrollTop = 0;
+}
+window.openSheetLayoutAppearance = openSheetLayoutAppearance;
+
+document.addEventListener("click", e => {
+  const action = e.target.closest?.("[data-layout-shortcut],[data-layout-finish-resize],#sheetLayoutAppearance button");
+  if (!action) return;
+  if (action.hasAttribute("data-layout-shortcut")) openSheetLayoutAppearance();
+  if (action.hasAttribute("data-layout-finish-resize")) {
+    sheetResizeMode = null;
+    if (sheetResizeDrag) cancelSheetResize();
+    renderRosterMain();
+    $("#rosterMain [data-layout-shortcut]")?.focus({preventScroll:true});
+  }
+  if (action.hasAttribute("data-layout-close")) $("#sheetLayoutAppearance")?.close();
+  if (action.hasAttribute("data-layout-direct-resize")) showLayoutOnSheet(currentSheetLayoutMode());
+  if (action.hasAttribute("data-layout-view-sheet")) showLayoutOnSheet();
+});
+
+for (const query of [matchMedia("(max-width:600px)"), matchMedia("(min-width:901px)")]) query.addEventListener("change", () => {
+  const dialog = $("#sheetLayoutAppearance[open]");
+  if (dialog) renderSheetLayoutAppearance(dialog);
+});
 
 function refocusLayout(key, action) {
   const editor = $('[data-sheet-layout-editor]');
   const row = [...(editor?.querySelectorAll("[data-layout-panel]") || [])].find(el => el.dataset.layoutPanel === key);
-  (row?.querySelector(action + ":not(:disabled)") || row?.querySelector("[data-layout-visible]") || editor?.querySelector("summary"))?.focus({preventScroll: true});
+  (row?.querySelector(action + ":not(:disabled)") || row?.querySelector("[data-layout-visible]") || $("#sheetLayoutAppearance [data-layout-reset]"))?.focus({preventScroll: true});
 }
 
 document.addEventListener("click", e => {
-  const editor = e.target.closest?.("#rosterMain [data-sheet-layout-editor]");
+  const editor = e.target.closest?.("#sheetLayoutAppearance [data-sheet-layout-editor]");
   if (!editor) return;
   const mode = editor.dataset.sheetLayoutEditor, row = e.target.closest("[data-layout-panel]");
   const key = row?.dataset.layoutPanel;
   const action = e.target.closest("[data-layout-reset], [data-layout-visible], [data-layout-move]");
   if (!action) return;
-  // The edit drawer is open when its controls are used; retain that across redraws.
-  layoutEditorOpen.add(mode);
   if (action.hasAttribute("data-layout-reset")) {
     sheetListSave(mode === "standard" ? LAYOUT_KEY : GESTALT_LAYOUT_KEY, []);
     sheetListSave(sheetHideKey(mode), []);
@@ -327,7 +391,7 @@ document.addEventListener("click", e => {
 });
 
 document.addEventListener("change", e => {
-  const select = e.target.closest?.("#rosterMain [data-layout-width]");
+  const select = e.target.closest?.("#sheetLayoutAppearance [data-layout-width]");
   if (!select) return;
   const main = $("#rosterMain"), mode = select.closest("[data-sheet-layout-editor]").dataset.sheetLayoutEditor;
   const key = select.dataset.layoutWidth, width = select.value, prefs = sheetWidthsGet();
@@ -370,7 +434,7 @@ function persistSheetResize(handle, box, span) {
   const key = handle.dataset.layoutResize, width = "span-" + span, prefs = sheetWidthsGet();
   prefs.set(key, width);
   sheetWidthsSave(prefs);
-  const editor = [...$("#rosterMain").querySelectorAll("[data-layout-width]")].find(el => el.dataset.layoutWidth === key);
+  const editor = $$("[data-layout-width]", $("#sheetLayoutAppearance") || document).find(el => el.dataset.layoutWidth === key);
   const quick = box.firstElementChild.querySelector("[data-section-width-key]");
   if (editor) sheetWidthSelect(editor, width);
   if (quick) sheetWidthSelect(quick, width);

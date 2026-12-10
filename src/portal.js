@@ -162,6 +162,16 @@ function gateError(g, msg) { const e = g.querySelector(".gate-err"); if (e) { e.
 function busy(form, on) { form.querySelectorAll("button").forEach(b => b.disabled = on); }
 
 let authReturnFocus = null;
+function openAccountAppearance(gatePanel, trigger) {
+  if (typeof window.openSheetLayoutAppearance !== "function") return;
+  closeGate();
+  window.openSheetLayoutAppearance(() => {
+    if (!gatePanel.isConnected) return;
+    gatePanel.classList.add("open");
+    trigger.focus({ preventScroll: true });
+  });
+}
+
 function showSignIn(mode = "in", note = "") {
   if (!$("#gate.open")) authReturnFocus = document.activeElement;
   const up = mode === "up";
@@ -177,6 +187,7 @@ function showSignIn(mode = "in", note = "") {
     </form>
     <div class="gate-links">
       <button class="linkish" type="button" data-g="home">${S.homeGuest ? "Back to Home" : "Cancel"}</button>
+      <button class="linkish" type="button" data-g="appearance" aria-haspopup="dialog">Appearance &amp; Layout</button>
       <button class="linkish" type="button" data-g="${up ? "in" : "up"}">${up ? "I already have an account" : "New here? Create an account"}</button>
       ${up ? "" : `<button class="linkish" type="button" data-g="forgot">Forgot password?</button>`}
       ${typeof appleInstallAvailable !== "undefined" && appleInstallAvailable ? `<button class="linkish" type="button" data-g="install" aria-haspopup="dialog">Install app</button>` : ""}
@@ -202,6 +213,7 @@ function showSignIn(mode = "in", note = "") {
     else if (k.dataset.g === "home") dismissSignIn();
     else if (k.dataset.g === "forgot") showForgot();
     else if (k.dataset.g === "install") showAppleInstallHelp();
+    else if (k.dataset.g === "appearance") openAccountAppearance(g, k);
     else showSignIn(k.dataset.g);
   };
 }
@@ -389,6 +401,7 @@ function openAccount() {
     ${others.length ? `<div class="gate-sec"><h3>Switch campaign</h3>${others.map(c =>
       `<button class="camp-item" type="button" data-sw="${esc(c.id)}"><b>${esc(c.name)}</b><small>${c.role === "dm" ? "DM" : "Player"}</small></button>`).join("")}</div>` : ""}
     <div class="gate-links"><button class="linkish" type="button" data-g="private">Private characters</button>
+      <button class="linkish" type="button" data-g="appearance" aria-haspopup="dialog">Appearance &amp; Layout</button>
       <button class="linkish" type="button" data-g="setup">Join or start another campaign</button>
       <button class="linkish" type="button" data-g="out">Sign out</button>
       <button class="linkish" type="button" data-g="close">Close</button></div>`);
@@ -421,6 +434,7 @@ function openAccount() {
     if (k.dataset.g === "out") signOut();
     else if (k.dataset.g === "private") await openPrivateCharacters();
     else if (k.dataset.g === "setup") showSetup();
+    else if (k.dataset.g === "appearance") openAccountAppearance(g, k);
     else closeGate();
   };
 }

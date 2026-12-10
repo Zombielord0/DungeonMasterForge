@@ -82,7 +82,8 @@ function sideFold(folded) {
   document.documentElement.classList.toggle("fside-folded", folded);
   const b = $("#sideFoldBtn");
   b.textContent = folded ? "»" : "«"; b.setAttribute("aria-expanded", String(!folded));
-  b.title = folded ? "Open the menu" : "Fold the menu to icons";
+  b.title = folded ? "Expand sidebar" : "Collapse sidebar to icons";
+  b.setAttribute("aria-label", b.title);
   try { localStorage.setItem(SIDE_KEY, folded ? "1" : "0"); } catch (e) {}
 }
 /* phones: the menu slides in from the left */
@@ -133,7 +134,23 @@ $("#ruMobileMenu").addEventListener("click", e => { if (hdrPhone.matches) sideOp
 $("#sideSearchBtn").addEventListener("click", () => { sideFold(false); $("#sideQ").focus(); }); /* folded menu: 🔍 opens it with the search box ready (QA idea, 2026-11-24) */
 document.addEventListener("keydown", e => { if (e.key === "Escape" && document.documentElement.classList.contains("fside-open") && !document.querySelector("dialog[open]")) { e.preventDefault(); sideClose(); } });
 hdrPhone.addEventListener("change", () => { sideClose(); sideSyncPhone(); });
-function sideSyncPhone() { const b = $("#sideFoldBtn"); if (hdrPhone.matches) { b.textContent = "✕"; b.title = "Close the menu"; b.removeAttribute("aria-expanded"); } else sideFold(document.documentElement.classList.contains("fside-folded")); }
+function sideSyncPhone() {
+  const b = $("#sideFoldBtn"), tray = $(".fside-top"), results = $("#sideResults"),
+    menu = $("#fside"), banner = $("#ruDesktopSearch"), phone = hdrPhone.matches;
+  const focus = tray.contains(document.activeElement) || results.contains(document.activeElement) ? document.activeElement : null;
+  if (phone) {
+    menu.prepend(tray, results);
+    b.textContent = "✕";
+    b.title = "Close the menu";
+    b.setAttribute("aria-label", b.title);
+    b.removeAttribute("aria-expanded");
+  } else {
+    banner.append(tray, results);
+    sideFold(document.documentElement.classList.contains("fside-folded"));
+  }
+  menu.classList.toggle("fside-searching", phone && !results.hidden);
+  if (focus?.getClientRects().length && (!phone || document.documentElement.classList.contains("fside-open"))) focus.focus({preventScroll:true});
+}
 sideSyncPhone();
 /* sections picked inside a page (the Tracker's sub-tabs, Items' and Monsters' modes, the World builder) */
 ["click", "change"].forEach(t => document.addEventListener(t, e => { if (!e.target.closest || e.target.closest("#fside")) return; requestAnimationFrame(() => sideSync()); }));
@@ -214,7 +231,7 @@ async function sideSearch(q) {
   const req = ++SIDE.req, box = $("#sideResults"), words = compendiumText(q).split(" ").filter(w => w.length > 1);
   if (compendiumText(q).length < 2) { box.hidden = true; box.innerHTML = ""; SIDE.hits = []; $("#fside").classList.remove("fside-searching"); return; }
   /* QA-2: "<b>x</b>" leaves only single letters, which match nearly everything */
-  if (!words.length) { SIDE.hits = []; box.innerHTML = `<p class="muted fside-none">Nothing matches “${esc(q.trim())}”. Try a longer word.</p>`; box.hidden = false; $("#fside").classList.add("fside-searching"); return; }
+  if (!words.length) { SIDE.hits = []; box.innerHTML = `<p class="muted fside-none">Nothing matches “${esc(q.trim())}”. Try a longer word.</p>`; box.hidden = false; $("#fside").classList.toggle("fside-searching", hdrPhone.matches); return; }
   let mine = [];
   try { mine = sideMine(words); } catch (e) { console.warn(e); }
   const tabs = sideTabs(words), rules = await sideRules(words.join(" "));
@@ -225,10 +242,13 @@ async function sideSearch(q) {
   const grp = (label, list, extra = "") => list.length ? `<p class="fside-rgrp">${label}</p>${rows(list)}${extra}` : "";
   box.innerHTML = (grp("Your stuff", mine) + grp("Rules", rules.hits, rules.hits.length ? `<button type="button" class="fside-all" data-side-all="1">Show all ${rules.total.toLocaleString()} in the Compendium</button>` : "") + grp("Tabs", tabs))
     || `<p class="muted fside-none">Nothing matches “${esc(q.trim())}”.</p>`;
-  box.hidden = false; $("#fside").classList.add("fside-searching");
+  box.hidden = false; $("#fside").classList.toggle("fside-searching", hdrPhone.matches);
 }
 $("#sideQ").addEventListener("input", () => { clearTimeout(SIDE.timer); SIDE.timer = setTimeout(() => sideSearch($("#sideQ").value), 150); });
 function sideClear() { $("#sideQ").value = ""; clearTimeout(SIDE.timer); sideSearch(""); }
+document.addEventListener("click", e => {
+  if (!hdrPhone.matches && !$("#sideResults").hidden && !e.target.closest?.("#ruDesktopSearch, dialog[open], #actModal.open")) sideClear();
+});
 $("#sideResults").addEventListener("click", e => {
   const all = e.target.closest("[data-side-all]");
   if (all) { $("#compendiumQuery").value = $("#sideQ").value; sideClear(); sideGo("compendium"); return; }
@@ -240,7 +260,7 @@ $("#sideResults").addEventListener("click", e => {
   sideClear(); if (hdrPhone.matches) sideClose(); h.open();
   if (h.where) toast("📍 " + h.where); /* IDEA-5: say where the result landed (toast is plain text) */
 });
-$("#fside").addEventListener("keydown", e => {
+for (const surface of [$("#sideQ"), $("#sideResults")]) surface.addEventListener("keydown", e => {
   const items = $$("#sideResults [data-side-hit], #sideResults [data-side-alt], #sideResults [data-side-all]"), i = items.indexOf(document.activeElement);
   if (e.key === "ArrowDown" && (e.target.id === "sideQ" || i >= 0) && items.length) { e.preventDefault(); items[Math.min(i + 1, items.length - 1)].focus(); }
   else if (e.key === "ArrowUp" && i >= 0) { e.preventDefault(); i === 0 ? $("#sideQ").focus() : items[i - 1].focus(); }

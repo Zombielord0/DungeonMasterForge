@@ -80,6 +80,8 @@ async function walk(p, who, phone) {
     await p.click('#fside [data-side-toggle="world"]');
     await p.click('#fside [data-side-go="world"][data-side-sec="build"]'); await p.waitForTimeout(500);
     check("World → World builder opens the builder", await p.evaluate(() => location.hash === "#world" && W.mode === "build"));
+    check("desktop: search and collapse live in the main banner", await p.evaluate(() =>
+      ["sideQ","sideFoldBtn","sideResults"].every(id=>document.getElementById(id).closest("header") && !document.getElementById(id).closest("#fside"))));
     await p.click("#sideFoldBtn"); await p.waitForTimeout(250);
     check("folding shrinks the menu to icons", await p.evaluate(() => document.querySelector("#fside").getBoundingClientRect().width < 70));
     await p.reload(); await p.waitForFunction(() => typeof route === "function"); await p.waitForTimeout(300);
@@ -97,6 +99,16 @@ async function walk(p, who, phone) {
     });
     await p.evaluate(() => { spLoad(); const c = PCS.roster[0], s = SP.data["2024"].find(x => x.n === "Fireball"); togglePrep(c, s, "2024"); pcPersist(); }); /* forged casters start with no spells (on purpose) */
     check("compendiumMatches finds Fireball", await p.evaluate(async () => (await compendiumMatches({ query: "fireball", ed: "2024" })).rows.some(r => r.kind === "Spell" && r.name === "Fireball")));
+    const desktopSize=p.viewportSize();
+    await p.setViewportSize({width:874,height:624});
+    await p.fill("#sideQ", "fireball");
+    await p.locator("#sideResults [data-side-hit]").first().waitFor();
+    check("874px banner: search opens below the input and stays in view", await p.evaluate(()=>{
+      const input=$("#sideQ").getBoundingClientRect(), results=$("#sideResults").getBoundingClientRect();
+      return input.width>=130 && results.left>=0 && results.right<=innerWidth && results.top>=input.bottom && results.bottom<=innerHeight;
+    }));
+    await p.keyboard.press("Escape");
+    await p.setViewportSize(desktopSize);
     await p.fill("#sideQ", "fireball"); await p.waitForTimeout(900);
     const groups = await p.evaluate(() => [...document.querySelectorAll("#sideResults .fside-rgrp")].map(h => h.textContent.trim()));
     check("fireball shows Your stuff and Rules, no Tabs", groups.join(",") === "Your stuff,Rules", groups.join(","));
@@ -165,6 +177,8 @@ async function walk(p, who, phone) {
     check("phone: the menu is off-screen", await p.evaluate(() => document.querySelector("#fside").getBoundingClientRect().right <= 0 || getComputedStyle(document.querySelector("#fside")).visibility === "hidden"));
     check("phone: the bottom bar keeps its quick links", await p.evaluate(() => [...document.querySelectorAll("#mobileNavLinks a")].map(a => a.textContent).join(",")) === "Sheet,Spells,Encounter");
     await p.click("#mobileMore"); await p.waitForTimeout(300);
+    check("phone: search and Close stay inside the drawer", await p.evaluate(() =>
+      ["sideQ","sideFoldBtn","sideResults"].every(id=>document.getElementById(id).closest("#fside"))));
     check("phone: More opens the menu", await p.evaluate(() => document.documentElement.classList.contains("fside-open") && document.querySelector("#fside").getBoundingClientRect().left >= 0));
     await p.keyboard.press("Escape"); await p.waitForTimeout(300);
     check("phone: Escape closes it", await p.evaluate(() => !document.documentElement.classList.contains("fside-open")));

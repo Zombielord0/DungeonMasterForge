@@ -968,3 +968,28 @@ body:has(#view-roster.active) #sheetTableTabs [role="tab"]:focus-visible{
   max-width:100%;flex-wrap:wrap;justify-content:center;margin:0;
 }
 #view-roster.active #rosterMain #sec-hp .vit:has([data-left="hd"]) .ctr :is(button,input){margin:0}
+
+/* The desktop sidebar controls live with the main banner. Phones keep the
+   same input and results inside their drawer, not a second search widget. */
+#ruDesktopSearch{display:none}
+@media(min-width:601px){
+  header > #ruDesktopSearch{position:relative;display:block;flex:0 1 244px;min-width:0;max-width:100%}
+  html.hdr-auto header > #ruDesktopSearch{display:block}
+  html.fside-folded header > #ruDesktopSearch{flex:0 0 auto}
+  #ruDesktopSearch .fside-top{display:flex;flex-direction:row;gap:5px;padding:0;border:0}
+  #ruDesktopSearch #sideQ{min-height:36px;color:var(--ru-ivory);background:#1b130c;border-color:var(--ru-rim);min-width:0}
+  #ruDesktopSearch :is(#sideFoldBtn,#sideSearchBtn){
+    min-width:36px;min-height:36px;color:var(--ru-gold-bright);
+    background:var(--ru-antique-face);border:1px solid var(--ru-rim);border-radius:7px;
+  }
+  html.on-home #ruDesktopSearch #sideFoldBtn{display:none}
+  #ruDesktopSearch #sideResults{
+    position:absolute;inset:calc(100% + 6px) 0 auto;z-index:4;max-height:min(55dvh,425px);
+    background:#21160e;border:1px solid var(--ru-rim);border-radius:7px;box-shadow:0 10px 26px #000c;
+  }
+  #ruDesktopSearch #sideResults[hidden]{display:none}
+  #ruDesktopSearch :focus-visible{outline:2px solid var(--ru-gold-bright);outline-offset:-2px}
+}
+@media(max-width:600px){
+  html.fside-folded #fside .fside-results:not([hidden]){display:block!important}
+}
