@@ -65,6 +65,10 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
     const count = await controls.count();
     check(`Gestalt ${label}: shows one progression button per class`, count === 2, String(count));
     if (count !== 2) return;
+    check(`Gestalt ${label}: progression buttons use thin rounded borders`, await controls.evaluateAll(buttons=>buttons.every(b=>{
+      const css=getComputedStyle(b);
+      return css.borderImageSource==="none" && css.borderTopWidth==="1px" && parseFloat(css.borderTopLeftRadius)>=12;
+    })));
     for (const [cls, selected, feature] of [["Cleric", "Life Domain", "Disciple of Life"], ["Paladin", "Oath of Devotion", "Sacred Weapon"]]) {
       const button = controls.filter({ hasText: cls + " progression" });
       await button.click();

@@ -24,15 +24,21 @@ const assert=require("node:assert/strict");
       },ed);
       await page.reload();
       await page.locator("#ruSheetSummary:not([hidden])").waitFor();
-      const frame=await page.locator("#ruSheetSummary").evaluate(el=>{
-        const css=n=>getComputedStyle(n);
-        return getComputedStyle(el,"::after").borderImageSource.includes("ru-home-antique-frame") &&
-          [...el.querySelectorAll(".ru-roster-control")].every(n=>getComputedStyle(n,"::after").borderImageSource.includes("ru-home-antique-frame")) &&
-          [...document.querySelectorAll("#rosterMain :is(button.btn,a.btn,button.roll-b)")].filter(n=>n.getClientRects().length).every(n=>css(n).borderImageSource.includes("ru-home-antique-frame"));
+      const buttonStyles=await page.locator("#ruSheetSummary").evaluate(el=>{
+        const controls=[...el.querySelectorAll("button:not(.ru-portrait-trigger)"),
+          ...document.querySelectorAll("#rosterMain :is(button.btn,a.btn,button.roll-b),#ruRosterBack,#forgeBox>summary")].filter(n=>n.getClientRects().length);
+        return controls.map(n=>{
+          const css=getComputedStyle(n);
+          return [n.textContent.trim(),css.borderImageSource==="none" && css.borderTopWidth==="1px" &&
+            parseFloat(css.borderTopLeftRadius)>=12 && getComputedStyle(n,"::after").content==="none"];
+        });
       });
-      if(frame)console.log("PASS",ed,"fresh reload has header and control frames before any click");else {fails++;console.error("FAIL",ed,"fresh reload styling");}
+      assert.ok(buttonStyles.length>5);
+      assert.deepEqual(buttonStyles.filter(([,ok])=>!ok),[]);
+      assert.ok(await page.locator("#ruSheetSummary").evaluate(el=>getComputedStyle(el,"::after").borderImageSource.includes("ru-home-antique-frame")));
+      console.log("PASS",ed,"fresh reload has thin rounded buttons inside the framed header");
       const outer=await page.evaluate(()=>{
-        const marks=["[data-table-abilities]","#sec-attacks","[data-table-vitals]","[data-table-readiness]",'[data-table-more="setup"]',"[data-sheet-layout-editor]"];
+        const marks=["[data-table-abilities]","#sec-attacks","[data-table-vitals]","[data-table-readiness]",'[data-table-more="setup"]'];
         return marks.map(s=>{
           const panel=document.querySelector("#rosterMain "+s);
           const frame=panel&&getComputedStyle(panel,"::after");
@@ -98,7 +104,7 @@ const assert=require("node:assert/strict");
         const rolls=page.locator('#rollDock [data-rdtoggle]');
         if(await rolls.getAttribute("aria-expanded")==="false")await rolls.click();
         assert.ok((await page.locator("#rollDock .rd-list .rd-total").first().textContent())===roll.expected.split(" ")[0]);
-        assert.ok(await page.locator("#rollDock .rd-mode label:has(input:checked)").evaluate(el=>getComputedStyle(el).backgroundImage.includes("ru-home-antique-red")));
+        assert.ok(await page.locator("#rollDock .rd-mode label:has(input:checked)>span").evaluate(el=>getComputedStyle(el).backgroundImage.includes("ru-home-antique-red")));
         console.log("PASS",ed,dims?"phone":"desktop","damage uses the themed toast and real Rolls total");
       }
       assert.deepEqual(errors,[]);
