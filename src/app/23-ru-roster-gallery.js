@@ -240,11 +240,14 @@
     scheduled=false;
     const c=typeof rosterCur==='function'?rosterCur():null;
     const quick=main.querySelector('.mobile-sheet-quick');
+    const gestalt=!!c&&CharacterProgression.isGestalt(c);
+    const gestaltHeader=gestalt?main.querySelector('[data-gbhead]'):null;
+    summary.toggleAttribute('data-ru-gestalt',gestalt);
     if(!c||!playing()){summary.hidden=true;return;}
     const mobile=main.querySelector('#sheetTablePanels');
-    const compactHeader=mobile?quick?.querySelector('.table-strip-heading'):main.querySelector('.gb-sheet [data-gbhead]')?.parentElement?.parentElement;
-    if(mobile||!quick){
+    if(mobile||(!quick&&!gestaltHeader)){
       summary.hidden=true;
+      const compactHeader=mobile?quick?.querySelector('.table-strip-heading'):null;
       if(!compactHeader)return;
       const old=compactHeader.querySelector('[data-ru-portrait]');
       const state={c,name:String(c.name||'Unnamed character'),url:portraitUrl(c),edit:canEditPortrait(c)};
@@ -252,29 +255,41 @@
       if(!last||Object.keys(state).some(key=>last[key]!==state[key])){
         const restoreFocus=old?.contains(document.activeElement);
         const next=portraitWidget(c,state.name,true);
-        if(!mobile)next.classList.add('ru-gestalt-desktop-portrait');
         phonePortraitState.set(next,state);
         if(old)old.replaceWith(next);else compactHeader.prepend(next);
         if(restoreFocus)next.querySelector('button')?.focus({preventScroll:true});
       }
       return;
     }
-    const gestalt=CharacterProgression.isGestalt(c);
-    const hp=read('[data-rf="hpCur"]')||read('[data-quick-hp]'),max=read('[data-rf="hp"]')||read('[data-quick-vital="hp"]'),ac=read('[data-rf="ac"]')||read('[data-quick-vital="ac"]');
-    const initiative=!gestalt&&c.init!=null&&Number.isFinite(Number(c.init))?`${Number(c.init)>=0?'+':''}${Number(c.init)}`:'';
+    // Read the native Gestalt view's already rendered values; never
+    // derive a second HP, AC, or initiative calculation in the overview.
+    const gbStat=key=>main.querySelector(`[data-gbstat="${key}"]`)?.dataset.value??'';
+    const hp=gestalt?read('[data-gbhpcur]'):read('[data-rf="hpCur"]')||read('[data-quick-hp]');
+    const max=gestalt?gbStat('hp'):read('[data-rf="hp"]')||read('[data-quick-vital="hp"]');
+    const ac=gestalt?gbStat('ac'):read('[data-rf="ac"]')||read('[data-quick-vital="ac"]');
+    const initiative=gestalt?gbStat('init'):c.init!=null&&Number.isFinite(Number(c.init))?sgn(Number(c.init)):'';
     const initiativeControl=()=>main.querySelector('button[data-roll="init"]');
     const nativeInitiative=initiativeControl();
     const canRollInitiative=!!(initiative&&nativeInitiative&&!nativeInitiative.disabled&&!nativeInitiative.hidden);
 
     const name=read('[data-rf="name"]')||String(c.name||'Unnamed character');
-    const description=[c.race?speciesName(edOf(c),c.race):'',gestalt||(c.multi||[]).length?classLine(c):[c.cls,c.subclass?`(${c.subclass})`:''].filter(Boolean).join(' '),`Level ${gestalt?c.characterLevel??c.level??'—':c.totalLevel??c.level??'—'}`,`${edOf(c)} rules`].filter(Boolean).join(' · ');
+    const description=[c.race?speciesName(edOf(c),c.race):'',gestalt?gestaltHeader.textContent.trim():[(c.multi||[]).length?classLine(c):[c.cls,c.subclass?`(${c.subclass})`:''].filter(Boolean).join(' '),`Level ${c.totalLevel??c.level??'—'}`,`${edOf(c)} rules`].join(' · ')].filter(Boolean).join(' · ');
     const content=make('div',null,'ru-sheet-summary-content'), head=make('div',null,'ru-sheet-head');
     const iconPaths={"hp":"<path d=\"M12 21S2 14.5 2 8a5.2 5.2 0 0 1 10-2 5.2 5.2 0 0 1 10 2c0 6.5-10 13-10 13Z\"/>","ac":"<path d=\"M12 2 21 6v6c0 5-4 8-9 10-5-2-9-5-9-10V6Z\"/><path d=\"M12 5v13\" fill=\"none\" stroke=\"#7a451c\" stroke-width=\"1.4\"/>","init":"<path d=\"m3 2 4 1 12 12-3 3L4 6Z M21 2l-4 1L5 15l3 3L20 6Z\"/><path d=\"m3 14 7 7m-6-2-2 2m12-1 7-7m-2 6 2 2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>","edit":"<path d=\"M5 16 16 5l3 3L8 19l-4 1z\"/><path d=\"m14 7 3 3\" fill=\"none\" stroke=\"#76451e\" stroke-width=\"1.3\"/>"};
     function icon(kind){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');s.setAttribute('class','ru-sheet-icon');s.setAttribute('fill','currentColor');s.innerHTML=iconPaths[kind];return s;}
     const portrait=portraitWidget(c,name);
     const identity=make('div',null,'ru-sheet-identity'),title=make('div',null,'ru-sheet-title');title.append(make('h2',name));
-    const edit=make('button',null,'ru-sheet-edit');edit.type='button';edit.setAttribute('aria-label','Edit character name');edit.title='Edit character name';edit.append(icon('edit'));
-    const nameField=()=>main.querySelector('[data-rf="name"], .title-input');edit.hidden=!nameField();edit.addEventListener('click',()=>{const field=nameField();if(field&&field.getClientRects().length){field.scrollIntoView({block:'center'});field.focus({preventScroll:true});}});const meta=make('div',null,'ru-sheet-identity-meta');meta.append(make('p',description),edit);identity.append(title,meta);head.append(portrait,identity);content.append(head);
+    const edit=make('button',null,'ru-sheet-edit');edit.type='button';
+    const editLabel=gestalt?'Change Gestalt build':'Edit character name';
+    edit.setAttribute('aria-label',editLabel);edit.title=editLabel;edit.append(icon('edit'));
+    const editTarget=()=>main.querySelector(gestalt?'button[data-gbedit]':'[data-rf="name"], .title-input');
+    edit.hidden=!editTarget();edit.disabled=!!editTarget()?.disabled;
+    edit.addEventListener('click',()=>{
+      const target=editTarget();if(!target?.getClientRects().length||target.disabled)return;
+      if(gestalt){target.click();return;}
+      target.scrollIntoView({block:'center'});target.focus({preventScroll:true});
+    });
+    const meta=make('div',null,'ru-sheet-identity-meta');meta.append(make('p',description),edit);identity.append(title,meta);head.append(portrait,identity);content.append(head);
     const vitals=make('div',null,'ru-sheet-vitals');
     for(const [kind,label,value] of [['hp','HP',hp!==''&&max!==''?`${hp} / ${max}`:''],['ac','AC',ac],['init','Initiative',initiative]]){
       const interactive=kind==='init'&&canRollInitiative;
@@ -300,10 +315,15 @@
     }
     content.append(vitals);
     const jumps=make('div',null,'ru-sheet-jumps');jumps.setAttribute('role','group');jumps.setAttribute('aria-label','Jump to sheet section');
-    const sections=[['Play','[data-table-vitals]','#sec-hp'],['Attacks','#sec-attacks'],['Spells','#sec-spells','[data-table-group="spells"]'],['Skills','[data-table-group="skills"]'],['Gear','#sec-gear','[data-table-group="gear"]'],['Features','#sec-features'],['Notes','#sec-notes','[data-table-more="notes"]']];
+    const sections=gestalt?[
+      ['Play','#sec-gbcombat'],['Attacks','#sec-gbatk'],['Spells','#sec-spells'],
+      ['Skills','.sec[data-table-group="skills"]:has([data-gbskill])'],
+      ['Gear','#sec-gbgear'],['Features','#sec-features'],
+      ['Turn','#sec-gbturn'],['Resources','#sec-gbres'],['Feats','#sec-gbfeats'],['Invocations','#sec-invocations']
+    ]:[['Play','[data-table-vitals]','#sec-hp'],['Attacks','#sec-attacks'],['Spells','#sec-spells','[data-table-group="spells"]'],['Skills','[data-table-group="skills"]'],['Gear','#sec-gear','[data-table-group="gear"]'],['Features','#sec-features'],['Notes','#sec-notes','[data-table-more="notes"]']];
     for(const [label,...selectors] of sections){
       // CSS selector lists return document order, not the preferred selector's order.
-      const target=()=>selectors.map(sel=>main.querySelector(sel)).find(Boolean);
+      const target=()=>selectors.map(sel=>main.querySelector(sel)).find(el=>el&&!el.classList.contains('hidden'));
       if(!target())continue;
       const b=make('button',label,'btn ru-roster-control');
       b.type='button';
@@ -327,7 +347,7 @@
     const focus=document.activeElement, focusLabel=summary.contains(focus)?focus.textContent:null;
     summary.replaceChildren(content,jumps,actions);summary.hidden=false;
     if(focus?.matches('[data-portrait-action]'))summary.querySelector('[data-portrait-action]')?.focus({preventScroll:true});
-    else if(focus?.matches('[data-ru-initiative]'))summary.querySelector('[data-ru-initiative]')?.focus({preventScroll:true});
+    else if(focus?.matches('[data-ru-initiative], .ru-sheet-edit'))summary.querySelector(focus.matches('.ru-sheet-edit')?'.ru-sheet-edit':'[data-ru-initiative]')?.focus({preventScroll:true});
     else if(focusLabel)[...summary.querySelectorAll('button')].find(b=>b.textContent===focusLabel)?.focus({preventScroll:true});
   }
   function queue(){if(scheduled)return;scheduled=true;requestAnimationFrame(sync);}

@@ -18,7 +18,7 @@ function gestaltHeaderHTML(c) {
   const tracks = gbTracks(c);
   const trackTag = t => { const name = gbSubclassName(t.subclassId); return `<span class="tag gold" data-gbtrack="${esc(t.id)}" title="Class ${esc(t.id)}">${esc(t.classId)} ${t.level}${name ? ` · ${esc(name)}` : t.level >= subclassLevel("2024", t.classId) ? " · subclass not chosen" : ""}</span>`; };
   const variantText = (GB_VARIANT_TEXT[c.gestaltVariant] || "").replace(/<[^>]*>/g, "");
-  return `<div class="row" style="align-items:flex-start;flex-wrap:wrap;gap:8px"><div style="flex:1 1 240px;min-width:0"><div class="sheet-h">${esc(c.name)}</div>
+  return `<div class="row" style="align-items:flex-start;flex-wrap:wrap;gap:8px"><div data-gbidentity style="flex:1 1 240px;min-width:0"><div class="sheet-h">${esc(c.name)}</div>
       <p class="muted" data-gbhead style="margin:4px 0 0">${esc(gbHeadLine(c))}</p></div>
     <div class="gb-acts"><button class="btn sm" type="button" data-gbact="sheet">⎙ Export character sheet</button><button class="btn sm" type="button" data-gbact="cards" title="Printable cards for this character's prepared and granted spells">🃏 Spell cards</button><button class="btn sm" type="button" data-gbedit>✎ Change build</button><button class="btn sm" type="button" data-pcfile title="A Forge character file you can import again, here or on another device">⬇ Save as file</button>${characterDeleteButton(c)}</div></div>
     <div class="gen-sub" data-gbtags>${tracks.map(trackTag).join("")}<span class="tag">Level ${c.characterLevel}</span>
@@ -40,7 +40,7 @@ function gestaltQuickSheetHTML(c, S) {
 }
 const GB_JUMP = [["gbcombat", "❤ Combat"], ["gbatk", "🗡 Attacks"], ["gbturn", "⚔ Turn"], ["gbres", "⚡ Resources"], ["gbgear", "🎒 Gear"], ["features", "📜 Features"], ["spells", "✦ Spells"], ["gbfeats", "★ Feats"]];
 /* v: the Gestalt view; a Warlock gets the Invocations link, as on a Standard sheet (owner, 2026-12-02) */
-const gestaltJumpHTML = (c, v) => `<div class="sheet-jump" role="navigation" aria-label="Jump to part of the sheet">${[...GB_JUMP.slice(0, 6), ...(v && hasInvocations(v) ? [["invocations", "✧ Invocations"]] : []), ...GB_JUMP.slice(6)].filter(([k]) => k !== "spells" || gbHasSpells(c)).map(([k, l]) => `<a role="button" tabindex="0" data-jump="${k}">${l}</a>`).join("")}</div>`;
+const gestaltJumpHTML = (c, v) => `<div class="sheet-jump" data-ru-native-gestalt-nav role="navigation" aria-label="Jump to part of the sheet">${[...GB_JUMP.slice(0, 6), ...(v && hasInvocations(v) ? [["invocations", "✧ Invocations"]] : []), ...GB_JUMP.slice(6)].filter(([k]) => k !== "spells" || gbHasSpells(c)).map(([k, l]) => `<a role="button" tabindex="0" data-jump="${k}">${l}</a>`).join("")}</div>`;
 const gbHasSpells = c => { const { classes, slots } = gestaltCasting(c); return !!(classes.length || slots.pact || gbGrantedSpells(c).length); };
 
 /* ---- resources (7.7): shared pools, each class's own, species and feats ---- */

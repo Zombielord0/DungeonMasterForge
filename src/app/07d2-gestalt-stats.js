@@ -184,9 +184,9 @@ function gestaltStatsHTML(c, S) {
   const train = (label, rows) => `<p><b>${label}:</b> ${rows.length ? rows.map(([t, from]) => `${esc(t)} <small class="muted">(${esc(from.join(" / "))})</small>`).join(", ") : "none"}</p>`;
   return `<div class="sec" id="sec-gbcombat"><div class="sec-h"><h3>Combat</h3></div>
     <div class="chips">
-      <span class="tag gold" data-gbstat="hp">HP ${S.hp.max}</span><span class="tag" data-gbstat="hd">Hit Dice ${S.hitDice}</span>
-      <span class="tag gold" data-gbstat="ac" title="${esc(S.ac.parts.map(([l, x]) => `${l} ${x}`).join(" + "))}">AC ${S.ac.value}</span><span class="tag" data-gbstat="speed">Speed ${S.speed.value} ft</span>
-      <span class="tag" data-gbstat="init">Initiative ${sgn(S.init.value)}</span><span class="tag" data-gbstat="prof">Proficiency ${sgn(S.prof)}</span>
+      <span class="tag gold" data-gbstat="hp" data-value="${S.hp.max}">HP ${S.hp.max}</span><span class="tag" data-gbstat="hd">Hit Dice ${S.hitDice}</span>
+      <span class="tag gold" data-gbstat="ac" data-value="${S.ac.value}" title="${esc(S.ac.parts.map(([l, x]) => `${l} ${x}`).join(" + "))}">AC ${S.ac.value}</span><span class="tag" data-gbstat="speed">Speed ${S.speed.value} ft</span>
+      <span class="tag" data-gbstat="init" data-value="${sgn(S.init.value)}">Initiative ${sgn(S.init.value)}</span><span class="tag" data-gbstat="prof">Proficiency ${sgn(S.prof)}</span>
       <span class="tag">Passive Perception ${S.passive}</span></div>
     ${gbHpNowHTML(c, S)}
     <p class="hint">HP: ${gbSum(S.hp.parts)}. One Hit Die per level, the larger class's (§2).</p>

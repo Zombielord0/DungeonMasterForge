@@ -335,7 +335,9 @@ const server = http.createServer(async (req, res) => {
     assert.equal(await activeTab(), "Spells");
     await page.setViewportSize({width:1100,height:850});
     await page.waitForFunction(() => !document.body.classList.contains("phone-table"));
-    assert.equal(await page.locator("#rosterMain > .gb-sheet [data-gbhead]").isVisible(), true);
+    await page.locator("#ruSheetSummary[data-ru-gestalt]:not([hidden])").waitFor();
+    assert.match(await page.locator("#ruSheetSummary .ru-sheet-identity-meta").textContent(), /Wizard \/ Cleric/);
+    assert.equal(await page.locator("#rosterMain > .gb-sheet [data-gbprogressions]").isVisible(), true);
     assert.equal(await page.locator("#rosterMain > .gb-sheet #sec-spells").isVisible(), true);
     assert.equal(await page.locator("#rosterMain > .gb-sheet #sec-gbgear").isVisible(), true);
     assert.equal(await page.locator("#sheetTablePanels").count(), 0);

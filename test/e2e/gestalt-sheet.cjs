@@ -106,6 +106,30 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   check("7.5 every feature has its description", !noDesc.length, noDesc.join(" | "));
   const full = await p.evaluate(() => { const d = document.querySelector("#rosterMain #sec-features details"); if (!d) return ""; d.open = true; return d.querySelector(".ft-full")?.textContent || ""; });
   check("…with the full text a tap away", full.length > 100, full.slice(0, 80));
+  const overview=p.locator("#ruSheetSummary[data-ru-gestalt]:not([hidden])");
+  await overview.waitFor();
+  check("Gestalt desktop uses the shared portrait / HP / AC / Initiative overview", await overview.evaluate(el=>{
+    const main=document.querySelector("#rosterMain");
+    const hp=el.querySelector('[data-kind=hp] strong');
+    const stat=k=>main.querySelector(`[data-gbstat="${k}"]`).dataset.value;
+    return el.querySelector('h2').textContent==="Brann" && /Cleric \/ Paladin/.test(el.querySelector('.ru-sheet-identity-meta').textContent)
+      && hp.textContent===main.querySelector('[data-gbhpcur]').value+" / "+stat("hp")
+      && el.querySelector('[data-kind=ac] strong').textContent===stat("ac")
+      && el.querySelector('[data-kind=init] strong').textContent===stat("init")
+      && getComputedStyle(el,"::after").borderImageSource.includes("ru-home-antique-frame")
+      && !main.querySelector('[data-ru-native-gestalt-nav]').getClientRects().length;
+  }));
+  await overview.getByRole("button",{name:"Play",exact:true}).click();
+  check("new Gestalt overview opens the existing Combat section",await p.evaluate(()=>document.activeElement.closest('#sec-gbcombat')!==null));
+  await overview.getByRole("button",{name:"Gear",exact:true}).click();
+  check("new Gestalt overview opens existing equipment",await p.evaluate(()=>document.activeElement.closest('#sec-gbgear')!==null));
+  const hpField=p.locator("#rosterMain [data-gbhpcur]");
+  const originalHP=await hpField.inputValue();
+  await hpField.fill(String(Number(originalHP)-1));
+  await hpField.press("Tab");
+  await p.waitForFunction(hp=>document.querySelector('#ruSheetSummary [data-kind=hp] strong')?.textContent.startsWith(`${hp} /`),Number(originalHP)-1);
+  await hpField.fill(originalHP);await hpField.press("Tab");
+  check("Gestalt overview updates after the native HP input changes", true);
   await checkProgressions(p, "desktop");
   await checkPortrait(p, "desktop");
   const shared = await txt("[data-gbresgroup=shared]"), pal = await txt("[data-gbresgroup=Paladin]"), cler = await txt("[data-gbresgroup=Cleric]");
@@ -215,13 +239,15 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
       await q.getByRole("tab", {name:"More", exact:true}).click();
       const setup = q.locator("#sheet-panel-more details").filter({ has: q.locator("summary", { hasText: "Character setup" }) });
       if (await setup.getAttribute("open") === null) await setup.locator("summary").click();
+      check("Gestalt phone still uses one compact header and no desktop overview",await q.locator("#ruSheetSummary").isHidden() && await q.locator(".mobile-sheet-quick .table-strip-heading").count()===1);
       await checkProgressions(q, "phone");
       await checkPortrait(q, "phone");
       await q.click("#rosterMain .mobile-sheet-quick [data-jump=gbres]");
       check("…the concentration shortcut opens Play and reveals Resources", await q.getByRole("tab", {name:"Play",selected:true}).count() === 1 && await q.isVisible("#sec-gbres"));
     } else {
       await checkWidth("full sheet");
-      check("…tablets keep the original Gestalt markup and no phone tabs", await q.locator("#rosterMain .sheet-jump [data-jump=gbres]").count() === 1 && await q.locator("#rosterMain #sheetTablePanels").count() === 0);
+      await q.locator("#ruSheetSummary[data-ru-gestalt]:not([hidden])").waitFor();
+      check("…tablets use the shared overview over the native Gestalt sections", await q.locator("#ruSheetSummary").getByRole("button",{name:"Resources",exact:true}).isVisible() && await q.locator("#rosterMain #sheetTablePanels").count() === 0);
     }
     await q.context().close();
   }

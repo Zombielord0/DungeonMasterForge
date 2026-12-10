@@ -483,6 +483,15 @@ html.fside-folded #fside nav{border-width:6px;padding:2px 0;}
 #view-roster.active #pcSide::after{content:none}
 #view-roster.active #sheetTableTabs{position:relative}
 
+/* The shared Gestalt overview replaces the duplicate title and wide jump
+   row, not the original track tags, build controls or progression buttons. */
+#ruSheetSummary[data-ru-gestalt]:not([hidden]) ~ #rosterMain :is([data-gbidentity],[data-ru-native-gestalt-nav]){
+  display:none;
+}
+#ruSheetSummary[data-ru-gestalt] .ru-sheet-identity-meta p{
+  overflow-wrap:anywhere;
+}
+
 /* RU_SHEET_INITIATIVE: one-tap native roll, framed like the other vitals. */
 #view-roster.active button.ru-sheet-vital[data-ru-initiative]{width:100%;text-align:center;align-items:center;cursor:pointer;font:inherit;min-width:0;color:#fff0d3;}
 #view-roster.active button.ru-sheet-vital[data-ru-initiative]:hover{border-color:#eabb79;}
