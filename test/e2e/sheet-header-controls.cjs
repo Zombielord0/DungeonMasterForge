@@ -35,6 +35,18 @@ const assert=require("node:assert/strict");
       });
       assert.ok(playFirst.before&&playFirst.complete,JSON.stringify(playFirst));
       if(width>=1400)assert.ok(playFirst.sameRow,JSON.stringify(playFirst));
+      const narrowLabel=await page.locator('#rosterMain [data-progression="class"]').first().evaluate(el=>{
+        const old=el.textContent,originalSize=getComputedStyle(el).fontSize;
+        el.textContent="CelestialSpellweaverWithoutBreaks progression";
+        el.style.inlineSize="112px";
+        const range=document.createRange();range.selectNodeContents(el);
+        const box=el.getBoundingClientRect(), fragments=[...range.getClientRects()];
+        const result={unchanged:originalSize===getComputedStyle(el).fontSize,lines:fragments.length,
+          fits:fragments.every(rect=>rect.left>=box.left-.5 && rect.right<=box.right+.5 && rect.top>=box.top-.5 && rect.bottom<=box.bottom+.5)};
+        el.textContent=old;el.style.removeProperty("inline-size");
+        return result;
+      });
+      assert.ok(narrowLabel.unchanged&&narrowLabel.lines>1&&narrowLabel.fits,JSON.stringify(narrowLabel));
       const buttonStyles=await page.locator("#ruSheetSummary").evaluate(el=>{
         const controls=[...el.querySelectorAll("button:not(.ru-portrait-trigger)"),
           ...document.querySelectorAll("#rosterMain :is(button.btn,a.btn,button.roll-b),#ruRosterBack,#forgeBox>summary")].filter(n=>n.getClientRects().length);

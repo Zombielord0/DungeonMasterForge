@@ -350,6 +350,29 @@ const server = http.createServer(async (req, res) => {
     assert.equal(await widthOf(features), gestaltFull);
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("dmforge.sheetWidths.v1"))["standard|abilities"]), "half");
 
+    async function checkLongStatusLabels(name) {
+      await page.setViewportSize({width:320,height:800});
+      await page.evaluate(() => {
+        const c=rosterCur();
+        c.conds={blinded:true,charmed:true,deafened:true,frightened:true,grappled:true,poisoned:true,prone:true,restrained:true};
+        c.conc={spell:"Protection from Evil and Good",cls:"Cleric"};
+        renderRosterMain();
+      });
+      const fit=await page.locator(".table-strip-status button").evaluateAll(buttons=>buttons.map(el=>{
+        const range=document.createRange();range.selectNodeContents(el);
+        const box=el.getBoundingClientRect(), fragments=[...range.getClientRects()];
+        return {label:el.textContent,wrap:getComputedStyle(el).whiteSpace,lines:fragments.length,
+          fits:box.height>=44 && fragments.every(rect=>rect.left>=box.left-.5 && rect.right<=box.right+.5 && rect.top>=box.top-.5 && rect.bottom<=box.bottom+.5)};
+      }));
+      assert.equal(fit.length,2);
+      assert.match(fit[0].label,/Blinded.*Poisoned.*Restrained/);
+      assert.match(fit[1].label,/Protection from Evil and Good/);
+      assert.ok(fit.every(x=>x.fits&&x.wrap==="normal"&&x.lines>1),name+" "+JSON.stringify(fit));
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),320);
+      console.log("PASS "+name+" long condition and concentration labels wrap inside their bubbles at 320px");
+      await page.setViewportSize({width:390,height:844});
+    }
+    await checkLongStatusLabels("Gestalt");
     // Both saved character types expose the same deliberate delete action.
     await page.setViewportSize({width:390,height:844});
     await tab("More").tap();
@@ -363,6 +386,7 @@ const server = http.createServer(async (req, res) => {
     await page.waitForFunction(() => !PCS.roster.some(x => x.name === "Aldric Gestalt"));
     await switcher.tap();
     await page.getByRole("button",{name:/Bera Test/}).tap();
+    await checkLongStatusLabels("Standard");
     await tab("More").tap();
     await deleteButton.tap();
     assert.match(await page.locator("#modalMsg").textContent(),/Bera Test/);

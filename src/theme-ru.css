@@ -1238,3 +1238,58 @@ body:has(#view-compendium.active) #characterReference .sp-stats span{
 @media(max-width:600px){
   :is(#view-spells,#view-feats,#view-items,#monSrd,#view-homebrew) :is(.card,.sp-group,.ft-card)::after{border-width:11px}
 }
+
+/* Text controls may shrink with a custom panel, but the label must wrap
+   rather than draw outside the brass rim or be clipped. Keep the tiny
+   icon and single-number controls on their existing sizing rules. */
+#view-roster.active #rosterMain :is(button.btn,a.btn,.prep-b,.prep-spell-info,.sheet-jump [data-jump]):not(.icon-btn),
+#view-roster.active #ruSheetSummary :is(.ru-sheet-jumps,.ru-sheet-quick) button,
+#view-roster.active #pcSide :is(button.btn,a.btn,#forgeBox>summary),
+#view-roster.active #ruRosterBack,
+body:has(#view-roster.active) :is(#sheetTableTabs,#characterReference,#actModal,#choiceModal,#lvModal,#impCharModal,#featModal,.ru-portrait-dialog) :is(button.btn,[role="tab"]):not(.icon-btn){
+  max-inline-size:100%;
+  min-inline-size:0;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  text-align:center;
+}
+#view-roster.active #rosterMain :is(.fold-all,.prep-b,.prep-spell-info){
+  height:auto;
+}
+#view-roster.active #rosterMain .fold-all{
+  max-inline-size:100%;
+  min-height:24px;
+  padding-block:4px;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  line-height:1.15;
+}
+#view-roster.active #rosterMain .prep-spell-info{
+  padding-inline:8px;
+  text-align:left;
+}
+#view-roster.active #rosterMain .prep-b>*{
+  min-inline-size:0;
+  overflow-wrap:anywhere;
+}
+#view-roster.active #rosterMain :is(.rest-btns,.gb-acts,.gb-acts2,.table-strip-actions,.draft-acts,.lv-bar){
+  flex-wrap:wrap;
+  min-inline-size:0;
+}
+#view-roster.active #rosterMain .table-strip-status .btn{
+  display:block;
+  overflow:visible;
+  text-overflow:clip;
+  line-height:1.25;
+  padding:6px 9px;
+  min-height:44px;
+}
+#view-roster.active .ru-sheet-portrait .ru-portrait-trigger{
+  padding-inline:4px;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+#view-roster.active #rollDock .rd-mode .opt:has(input:checked){
+  background:none;
+  box-shadow:none;
+}
