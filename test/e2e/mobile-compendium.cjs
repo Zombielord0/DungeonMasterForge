@@ -111,6 +111,68 @@ const noHorizontalOverflow = async page => assert.equal(await page.evaluate(() =
     assert.equal(await desktop.locator("#compendiumPhonePages").isVisible(), false);
     await desktop.getByRole("button", { name: "Next page" }).click();
     assert.match(await desktop.locator("#compendiumCount").textContent(), /^Showing 61–120/);
+    // A source-specific monster image is a personal overlay; rules and other entries never gain edit controls.
+    const ref = pg => pg.locator("#characterReference[open]");
+    const artwork = pg => ref(pg).locator(".compendium-monster-art");
+    const chooseMonster = async (pg, ed, source) => {
+      await pg.locator("#compendiumEdition").selectOption(ed);
+      await pg.locator("#compendiumType").selectOption("Monster");
+      await pg.locator("#compendiumQuery").fill("Owlbear");
+      await pg.locator("#compendiumResults [data-compendium-result]").filter({hasText:source}).first().click();
+      await artwork(pg).locator("button:not([hidden])").first().waitFor();
+    };
+    const picture = async (pg, w, h) => Buffer.from(await pg.evaluate(([w,h])=>{
+      const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;
+      const ctx=canvas.getContext("2d");ctx.fillStyle="#451e17";ctx.fillRect(0,0,w,h);
+      return canvas.toDataURL("image/png").split(",")[1];
+    },[w,h]),"base64");
+    const file = (pg,buffer,mimeType="image/png") => artwork(pg).locator("input").setInputFiles({name:"creature",mimeType,buffer});
+    const artPage = await open({ viewport: { width: 1280, height: 900 } });
+    await chooseMonster(artPage,"2024","SRD 5.2");
+    const statsBefore = await ref(artPage).locator(".statblock").innerText();
+    await file(artPage,Buffer.from("<svg xmlns='http://www.w3.org/2000/svg'></svg>"));
+    await artwork(artPage).getByText("Choose a PNG").waitFor();
+    assert.equal(await artwork(artPage).locator("img").isVisible(),false);
+    await file(artPage,await picture(artPage,1200,600));
+    await artwork(artPage).getByText("Image saved.",{exact:true}).waitFor();
+    await artPage.waitForFunction(()=>document.querySelector(".compendium-monster-art img").naturalWidth===768);
+    assert.equal(await artwork(artPage).locator("img").evaluate(el=>el.naturalHeight),384);
+    assert.equal(await ref(artPage).locator(".statblock").innerText(),statsBefore);
+    await ref(artPage).getByRole("button",{name:"Close"}).click();
+    await chooseMonster(artPage,"2014","SRD 5.1");
+    await artwork(artPage).getByRole("button",{name:"Add image",exact:true}).waitFor();
+    assert.equal(await artwork(artPage).locator("img").isVisible(),false);
+    await ref(artPage).getByRole("button",{name:"Close"}).click();
+    await artPage.reload();
+    await chooseMonster(artPage,"2024","SRD 5.2");
+    await artwork(artPage).getByRole("button",{name:"Replace image",exact:true}).waitFor();
+    await artPage.setViewportSize({width:390,height:800});
+    await size(artwork(artPage).getByRole("button",{name:"Replace image",exact:true}));
+    assert.equal(await ref(artPage).evaluate(el=>el.scrollWidth<=el.clientWidth),true);
+    await file(artPage,await picture(artPage,400,800));
+    await artwork(artPage).getByText("Image saved.",{exact:true}).waitFor();
+    await artPage.waitForFunction(()=>document.querySelector(".compendium-monster-art img").naturalHeight===768);
+    assert.equal(await artwork(artPage).locator("img").evaluate(el=>el.naturalWidth),384);
+    await artwork(artPage).getByRole("button",{name:"Remove image",exact:true}).click();
+    await artwork(artPage).getByText("Image removed.",{exact:true}).waitFor();
+    assert.equal(await artwork(artPage).locator("img").isVisible(),false);
+    await ref(artPage).getByRole("button",{name:"Close"}).click();
+    // A previously signed-in user and the local browser roster do not share artwork.
+    await artPage.evaluate(()=>{ Portal.characterScope=()=>"private:art-test-user-a"; });
+    await chooseMonster(artPage,"2024","SRD 5.2");
+    await file(artPage,await picture(artPage,80,80));
+    await artwork(artPage).getByText("Image saved.",{exact:true}).waitFor();
+    await ref(artPage).getByRole("button",{name:"Close"}).click();
+    await artPage.evaluate(()=>{ Portal.characterScope=()=>"campaign:art-test-user-b:test-campaign"; });
+    await chooseMonster(artPage,"2024","SRD 5.2");
+    await artwork(artPage).getByRole("button",{name:"Add image",exact:true}).waitFor();
+    assert.equal(await artwork(artPage).locator("img").isVisible(),false);
+    await ref(artPage).getByRole("button",{name:"Close"}).click();
+    await artPage.evaluate(()=>{ Portal.characterScope=()=>"campaign:art-test-user-a:test-campaign"; });
+    await chooseMonster(artPage,"2024","SRD 5.2");
+    await artwork(artPage).getByRole("button",{name:"Replace image",exact:true}).waitFor();
+    assert.equal(await artwork(artPage).locator("img").isVisible(),true);
+    console.log("PASS monster art upload, validation, resize, replace, delete, reload, phone layout, source and account isolation.");
     assert.deepEqual(errors, []);
     console.log("PASS mobile Compendium paging, filter and reference touch targets, keyboard focus, rotation, campaign filtering, and desktop control.");
   } finally {

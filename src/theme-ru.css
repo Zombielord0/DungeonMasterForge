@@ -1089,3 +1089,13 @@ body:has(#view-roster.active) #sheetTableTabs [role="tab"]:focus-visible{
   }
 }
 #view-roster.active #rosterMain .sheet-boxes[data-ru-play-default] [data-table-vitals] #sec-conditions{margin:0 0 10px}
+
+/* Monster art belongs to the Compendium entry, not its rules or layout. */
+.compendium-monster-art{padding:0 0 10px;margin:0 0 10px;border-bottom:1px solid var(--ru-brass,#815a38)}
+.compendium-monster-art .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.compendium-monster-art img{display:block;max-width:100%;max-height:min(180px,33vh);width:auto;height:auto;object-fit:contain;border:1px solid #9a7146;border-radius:7px;margin:0 auto 8px}
+.compendium-monster-art [hidden]{display:none!important}
+.compendium-monster-art button{min-height:40px}
+.compendium-monster-art .hint{margin:4px 0 0}
+.compendium-monster-art .hint:empty{display:none}
+@media(max-width:600px){.compendium-monster-art button{min-height:44px}}

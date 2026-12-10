@@ -2,6 +2,7 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-10-ru-monster-art", date:"2026-12-10", title:"Add your own image to a monster", go:"compendium", items:["Open a monster in the Compendium to add, replace, or remove a JPG, PNG, or WebP. The image stays in this browser, separate from the published stat block and campaign data."] },
   { id:"2026-12-10-ru-play-first", date:"2026-12-10", title:"Get to combat faster on your character sheet", go:"roster", items:["The desktop overview is more compact, and the default Standard and Gestalt layouts move combat panels near the top. Use Character to jump to the native setup controls. Existing custom layouts, phone tabs and character data are kept."] },
   { id:"2026-12-10-ru-character-portraits", date:"2026-12-10", title:"Add a portrait to your character sheet", go:"roster", items:["Select the portrait frame on a Standard or Gestalt sheet to import or replace a JPG, PNG or WebP. The Forge resizes it for phone and desktop. Portraits are saved with the character."] },
   { id:"2026-12-10-ru-sheet-initiative-tile", date:"2026-12-10", title:"Roll initiative from your character overview", go:"roster", items:["Tap the crossed-swords Initiative tile on a standard character sheet. It uses your existing dice settings and sends the result to Rolls."] },

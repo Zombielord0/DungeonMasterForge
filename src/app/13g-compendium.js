@@ -163,7 +163,10 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
     const rank = !query ? 0 : normalizedName === query ? 2 : Number(normalizedName.startsWith(query));
     matches.push({ kind, name, source, group, open, ed, rank });
   };
-  const reference = (name, body, trigger, overview = null, rulesFirst = false) => characterReference(name, bookOverviewTabs(overview, body, { first: true, rulesFirst }), trigger);
+  const reference = (name, body, trigger, overview = null, rulesFirst = false, monsterIdentity = null) => {
+    const html = bookOverviewTabs(overview, body, { first: true, rulesFirst });
+    return monsterIdentity ? showCompendiumMonster(name, html, trigger, monsterIdentity) : characterReference(name, html, trigger);
+  };
   if (wants("Spell")) {
     spLoad();
     for (const s of SP.data[ed].filter(spell => !spell.pend && !spell.ref)) /* reference spells are listed once, as book references */ add("Spell", s.n, s.src, s.hb, b => reference(s.n, spDetail(s, { edition: ed, actions: false }), b, revisedCoreBookOverview(ed, "Spell", s.n, !s.src && !s.hb) || c5SpellBookOverview(ed, s), true) /* spells open on Rules; Overview is second (owner, 2026-12-07) */, [spellRulesIncomplete(s) ? "Reference only" : "", ...(s.aliases || [])].filter(Boolean).join(" · ")); /* incomplete spells say so in the list (issue #34, item 5) */
@@ -175,7 +178,8 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
   }
   if (showMonsters) {
     bsLoad();
-    const monsterDetail = (m, button) => reference(m.n, bsReadingHTML(m, ed), button);
+    const monsterDetail = (m, button, custom = false) => reference(m.n, bsReadingHTML(m, ed), button, null, false,
+      custom ? m.key && ["custom", m.key] : ["printing", bsPrintingRef(m, ed)]);
     const pageGroup = page => page == null ? "" : "Page " + page;
     const loaded = new Set();
     for (const m of BS.data[ed]) {
@@ -183,7 +187,7 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
       add("Monster", m.n, m.src, false, button => monsterDetail(m, button), [monsterReferenceOnly(m)?"Reference only":"",pageGroup(m.page)].filter(Boolean).join(" · "));
     }
     for (const m of BS.data.custom || []) {
-      add("Monster", m.n, null, true, button => monsterDetail(m, button));
+      add("Monster", m.n, null, true, button => monsterDetail(m, button, true));
     }
     if (!extraMonstersReady) {
       for (const [name, src, monsterEdition, page] of monsterIndex || []) {
@@ -265,7 +269,8 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
       add(entry.kind, entry.name, entry.src, false,
         button => reference(entry.name, compendiumBookDetail(entry), button, revisedGlossaryBookOverview(ed, entry) ?? supplementalSpeciesBookOverview(ed, entry) ?? speciesReferenceLook(ed, entry)
           ?? (entry.kind === "Background" ? backgroundOverview(ed, entry.name, entry, entry.details) : entry.kind === "Feat" ? featReferenceOverview(entry)
-            : entry.kind === "Subclass" ? subclassReferenceOverview(ed, entry) : entry.kind === "Class" ? classReferenceOverview(ed, entry) : null)), entry.srdGlossary ? "Rules glossary" : "Book reference");
+            : entry.kind === "Subclass" ? subclassReferenceOverview(ed, entry) : entry.kind === "Class" ? classReferenceOverview(ed, entry) : null), false,
+        entry.kind === "Monster" ? ["printing", bsPrintingRef({ n: entry.name, src: entry.src, page: entry.page }, ed)] : null), entry.srdGlossary ? "Rules glossary" : "Book reference");
     }
   }
   matches.sort((a, b) => b.rank - a.rank || a.name.localeCompare(b.name));
