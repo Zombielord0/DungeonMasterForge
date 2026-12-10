@@ -44,7 +44,7 @@ function renderHome() {
          `<button type="button" role="listitem" class="home-mi${camp && c.id === camp.id ? " on" : ""}" data-home-camp="${esc(c.id)}"${camp && c.id === camp.id ? ` aria-current="true"` : ""}>${camp && c.id === camp.id ? "✔ " : ""}${esc(c.name)} <i>${c.role === "dm" ? "DM" : "Player" + (c.displayName ? " · " + esc(c.displayName) : "")}</i></button>`).join("")}</div></details>` : ""}
        <button class="btn primary" type="button" data-home-act="new">✦ Weave new destinies</button>`;
   host.innerHTML = `<div class="home-wrap">
-    <img class="home-emblem" src="/icons/emblem.webp" alt="">
+    <img class="home-emblem" src="/assets/realms-unbound-wordmark-v1.webp" alt="">
     <h1>${info && info.name ? `Welcome back, ${esc(info.name)}` : "Welcome, adventurer"}</h1>
     <div class="home-camp">${bar}</div>
     <div class="home-paths">${player ? pcPanel + dmPanel : dmPanel + pcPanel}</div>

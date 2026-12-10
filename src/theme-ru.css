@@ -665,7 +665,7 @@ body:has(#view-roster.active) #fside nav a[data-view].active:not([hidden])::afte
 
 #ruGuestHome[hidden],#homeMain[hidden]{display:none!important}
 #view-home #homeMain{min-height:0;padding:clamp(6px,1.4svh,20px) 0 8px}
-#view-home .home-emblem{width:clamp(32px,8svh,72px);height:clamp(32px,8svh,72px)}
+#view-home .home-emblem{width:clamp(96px,20svh,190px);height:clamp(32px,8svh,72px);object-fit:contain}
 #view-home .home-wrap h1{font-size:clamp(1.4rem,4svh,2.5rem);margin-block:3px 10px}
 #view-home :is(.home-camp,.home-path){background:var(--ru-antique-face);border-color:var(--ru-rim);padding:10px}
 #view-home .home-tile{background:var(--ru-antique-face);border-color:var(--ru-line);min-height:44px;padding:6px 8px}

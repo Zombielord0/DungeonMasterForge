@@ -3,12 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Player Screen · Dungeon Master's Forge</title>
+<title>Player Screen · Realms Unbound</title>
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/ru-app-192.png">
+<link rel="apple-touch-icon" href="/icons/ru-apple-180.png">
 <style>
   /* The TV screen. It only ever shows pictures the DM's window sends; it has no map data of its own. */
   html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:default}
   #tv{position:fixed;inset:0;width:100%;height:100%;display:block}
   #wait{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#c9b48a;font-family:Cinzel,Georgia,serif;text-align:center;pointer-events:none}
+  #wait img{width:clamp(120px,27vw,280px);max-height:28vh;object-fit:contain;height:auto}
   #wait h1{margin:0;font-size:clamp(22px,4vw,44px);font-weight:700;letter-spacing:.04em}
   #wait p{margin:0;font-family:'Crimson Pro',Georgia,serif;font-style:italic;font-size:clamp(14px,1.6vw,20px);color:#8c7a5a}
   #wait[hidden]{display:none}
@@ -18,7 +21,7 @@
 </head>
 <body>
 <canvas id="tv"></canvas>
-<div id="wait"><h1>Waiting for the DM…</h1><p>The map appears here when the DM shares it.</p></div>
+<div id="wait"><img src="/assets/realms-unbound-wordmark-v1.webp" width="477" height="205" alt="Realms Unbound"><h1>Waiting for the DM…</h1><p>The map appears here when the DM shares it.</p></div>
 <div id="hint">Double-click for full screen</div>
 <script>
 (() => {

@@ -2,7 +2,7 @@
 const http = require("http"), fs = require("fs"), path = require("path");
 const { chromium } = require("playwright");
 const ROOT = path.join(__dirname, "..", "..", "public");
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".png": "image/png" };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".png": "image/png", ".webp": "image/webp" };
 let fails = 0;
 const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") + name + (ok || !extra ? "" : "  -> " + extra)); if (!ok) fails++; };
 const server = http.createServer((req, res) => {
@@ -18,6 +18,11 @@ const server = http.createServer((req, res) => {
   const ctx = await browser.newContext({ viewport: { width: 1400, height: 1000 }, serviceWorkers: "block" });
   await ctx.addInitScript(() => localStorage.setItem("dmforge.offline", "1"));
   const errs = [];
+  const waiting = await ctx.newPage();
+  await waiting.goto(URL+"player.html");
+  await waiting.locator("#wait img").evaluate(img => img.decode());
+  check("the waiting player screen uses Realms Unbound branding", await waiting.title() === "Player Screen · Realms Unbound" && await waiting.getByAltText("Realms Unbound").isVisible());
+  await waiting.close();
   const dm = await ctx.newPage(); dm.on("pageerror", e => errs.push("dm: " + e.message));
   await dm.goto(URL + "#tracker"); await dm.waitForFunction(() => typeof hostStart === "function");
   await dm.click("#newCamp"); await dm.waitForTimeout(300);
@@ -51,6 +56,7 @@ const server = http.createServer((req, res) => {
   const waitFrame = async (n, ms = 8000) => tv.waitForFunction(n => (window.tvFrames || 0) > n, n, { timeout: ms }).then(() => true, () => false);
   await dm.bringToFront();
   check("Show on TV starts the player screen and sends the fight", await waitFrame(0));
+  check("the wordmark does not cover a shared map or fight", await tv.locator("#wait").isHidden());
   check("the encounter is marked as on the TV", await dm.evaluate(id => HOST.enc && HOST.enc.eid === id, eid));
   await dm.waitForTimeout(200);
   check("the button now offers to take it off the TV", /Off TV/.test(await dm.textContent(tvBtn)));

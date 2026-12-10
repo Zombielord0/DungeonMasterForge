@@ -33,6 +33,21 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await dm.fill("#dCamp", "The Sunken Crown"); await dm.click("#dmForm button[type=submit]");
     await dm.waitForSelector("#gate:not(.open)", { state: "attached" }); await dm.waitForSelector("#view-home.active");
     check("a fresh sign-in lands on the home page", ["", "#home"].includes(await hash(dm)));
+    const signedBrand = dm.locator("#homeMain img.home-emblem");
+    await signedBrand.evaluate(img => img.decode());
+    check("signed-in Home uses the approved Realms Unbound wordmark", /realms-unbound-wordmark-v1/.test(await signedBrand.getAttribute("src")));
+    check("the install title and all icon sizes use Realms Unbound", await dm.evaluate(async () => {
+      const title=document.querySelector('meta[name="apple-mobile-web-app-title"]')?.content;
+      const manifest=await fetch("/manifest.webmanifest").then(r=>r.json());
+      return title==="Realms Unbound" && manifest.name===title && await Promise.all(manifest.icons.map(async icon => {
+        const img=new Image();img.src=icon.src;await img.decode();return icon.src.startsWith("/icons/ru-") && icon.sizes===img.naturalWidth+"x"+img.naturalHeight;
+      })).then(xs=>xs.every(Boolean));
+    }));
+    const credits = await dm.context().newPage();
+    await credits.goto(URL+"credits.html");
+    await credits.locator(".credits-brand img").evaluate(img => img.decode());
+    check("Credits uses the current wordmark and links home", await credits.locator('.credits-brand[href="/"]').isVisible());
+    await credits.close();
     let t = await homeText(dm);
     check("the home page greets the DM and shows the current campaign", /Welcome back, Mara/.test(t) && /Current campaign/.test(t) && /The Sunken Crown/.test(t) && /You are the Dungeon Master/.test(t), t);
     check("both panels, the DM's first and marked as their role", await dm.evaluate(() => { const p = [...document.querySelectorAll(".home-path")]; return p.length === 2 && /Creator of worlds/.test(p[0].textContent) && p[0].classList.contains("mine") && /Champion of legends/.test(p[1].textContent); }));

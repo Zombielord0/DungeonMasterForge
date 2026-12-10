@@ -113,7 +113,7 @@ body{margin:0;padding:24px;background:#5a5a5a}@media print{body{background:#fff;
 function gestaltSheetDoc(c) {
   const v = gestaltView(c), S = v.S, tracks = gbTracks(c), R = gestaltResources(c), { classes: casters, slots } = gestaltCasting(c), granted = gbGrantedSpells(c);
   const field = (x, l) => `<div><div class="v">${esc(x)}</div><div class="lab">${esc(l)}</div></div>`;
-  const foot = n => `<div class="foot">Dungeon Master's Forge · Gestalt character sheet (rules v${+c.rulesVersion || 1}) · page ${n}</div>`;
+  const foot = n => `<div class="foot">Realms Unbound · Gestalt character sheet (rules v${+c.rulesVersion || 1}) · page ${n}</div>`;
   const hdr = cells => `<div class="hdr"><div class="namebox"><div class="v">${esc(c.name)}</div><div class="lab">Character name</div></div><div class="hgrid">${cells.map(([x, l]) => field(x, l)).join("")}</div></div>`;
   const parts = list => list.map(([l, x]) => `${l} ${x < 0 ? "−" + Math.abs(x) : x}`).join(" + ");
   const train = (l, rows) => `<div><b>${l}:</b> ${rows.length ? rows.map(([t, from]) => `${esc(t)} <span class="lab">(${esc(from.join(" / "))})</span>`).join(", ") : "none"}</div>`;
