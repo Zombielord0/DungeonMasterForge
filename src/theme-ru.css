@@ -798,3 +798,18 @@ header > .ru-brand:focus-visible{outline-offset:2px}
 #view-tracker .ru-encounter-intro p{margin:3px 0 0;color:var(--ru-muted)}
 #view-tracker .enc-ch>.encard{border-color:var(--ru-line);background:var(--ru-antique-face)}
 #view-tracker .enc-ch>.encard.live{border-color:var(--ru-rim)}
+
+/* Docked combat stays in the same live campaign when the DM returns to their map. */
+#fightWin .ru-fight-resume{display:none}
+#fightWin.fight-minimized{
+  inset:auto max(10px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) auto;
+  width:min(440px,calc(100% - 20px));padding:0;background:none;overflow:visible;
+}
+#fightWin.fight-minimized > :not(.fight-top),
+#fightWin.fight-minimized .fight-top > :not(.ru-fight-title):not(.ru-fight-resume){display:none}
+#fightWin.fight-minimized .fight-top{position:static;grid-template-columns:minmax(0,1fr) auto}
+#fightWin.fight-minimized .ru-fight-title h2{font-size:1.1rem}
+#fightWin.fight-minimized .ru-fight-resume{display:inline-flex;min-height:44px}
+@media(max-width:600px){
+  #fightWin.fight-minimized{bottom:calc(var(--mobile-nav-space,60px) + 10px + env(safe-area-inset-bottom))}
+}

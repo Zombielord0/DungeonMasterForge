@@ -4,7 +4,7 @@
    It sits on <body> over any tab (the Dungeon Map's Run this fight opens it there) and runs the encounter's own
    handlers itself (encClick for data-ea, onEncField for data-ef), so those buttons and fields work in it unchanged.
    Design: docs/superpowers/specs/2026-11-25-fight-window-design.md. Check: npm run test:fight. */
-const FIGHT = { eid: null, sel: null, sheet: null };
+const FIGHT = { eid: null, sel: null, sheet: null, minimized: false };
 const FIGHT_ENDS = [["removed", "Until removed"], ["saveEnd", "Save at the end of each of its turns"], ["saveStart", "Save at the start of each of its turns"], ["rounds", "After a number of rounds"], ["endNext", "At the end of its next turn"], ["startNext", "At the start of its next turn"]];
 const FIGHT_ABS = [["str", "STR"], ["dex", "DEX"], ["con", "CON"], ["int", "INT"], ["wis", "WIS"], ["cha", "CHA"]];
 const fightConds = () => [...CONDS.map(([k, l]) => [k, l]), ["exhaustion", "Exhaustion"]];
@@ -601,7 +601,10 @@ function fightRender({ keepAmounts = false } = {}) {
   }
   if (box.parentNode !== document.body) document.body.append(box);
   box.hidden = false;
-  document.documentElement.classList.add("fight-open");
+  document.documentElement.classList.toggle("fight-open", !FIGHT.minimized);
+  box.classList.toggle("fight-minimized", FIGHT.minimized);
+  box.setAttribute("role", FIGHT.minimized ? "region" : "dialog");
+  keepAmounts ||= FIGHT.minimized;
   const all = fightAll(c, e), turnKey = fightTurnKey(c, e);
   if (!all.some(w => w.key === FIGHT.sel)) FIGHT.sel = (all.find(w => w.key === turnKey) || all[0])?.key || null;
   const rolled = e.enemies.some(m => m.init !== "" && m.init !== null);
@@ -623,11 +626,13 @@ function fightRender({ keepAmounts = false } = {}) {
       <div class="ru-fight-title"><img src="/assets/ru-home-swords.svg" width="32" height="32" alt=""><div><span class="ru-fight-eyebrow">Encounters</span><h2>${esc(e.name)}</h2></div></div>
       <div class="ru-fight-turn"><span class="ru-fight-round">${e.round ? `Round <b>${e.round}</b>` : "Not started"}</span>
         <button class="btn sm primary" type="button" data-ea="next" data-eid="${esc(e.id)}" ${encOrder(c, e).length ? "" : "disabled"}>Next turn ▶</button></div>
+      <button class="btn sm ru-fight-resume" type="button" data-fmin="resume">Resume fight</button>
       <div class="ru-fight-utility" role="group" aria-label="Encounter controls">
         ${rolled ? "" : `<button class="btn sm primary" type="button" data-ea="roll" data-eid="${esc(e.id)}">🎲 Roll enemy initiative</button>`}
         <button class="btn sm" type="button" data-farea="open">💥 Area effect</button>
         <button class="btn sm" type="button" data-ea="tv" data-eid="${esc(e.id)}">${HOST.enc && HOST.enc.eid === e.id ? "📺 Off TV" : "📺 Show on TV"}</button>
         ${combatHistory(e).some(r => !r.undone) ? `<button class="btn sm" type="button" data-ea="undo" data-eid="${esc(e.id)}">↶ Undo</button>` : ""}
+        <button class="btn sm" type="button" data-fmin="minimize" title="Return to the map or encounter without closing the fight">Minimize</button>
         <button class="btn sm" type="button" data-fclose="1">✕ Close</button>
       </div></div>
     ${(c.party || []).length && !rolled ? `<div class="pc-init"><span class="muted">Heroes' initiative:</span>${c.party.map(p => `<label>${esc(p.name || "Hero")} <input type="number" data-ef="pcinit" data-eid="${esc(e.id)}" data-pid="${esc(p.id)}" value="${esc((e.pcInit || {})[p.id] ?? "")}"></label>`).join("")}</div>` : ""}
@@ -663,7 +668,8 @@ function fightFormUpdate(c, e) {
 }
 function fightOpen(eid) {
   if (FIGHT.sheet) fightClose();
-  FIGHT.eid = eid; FIGHT.sel = null; FIGHT.formFor = null;
+  if (FIGHT.eid === eid && FIGHT.minimized) { fightMinimize(false); return; }
+  FIGHT.eid = eid; FIGHT.sel = null; FIGHT.formFor = null; FIGHT.minimized = false;
   fightRender();
   $("#fightWin [data-ea='next']")?.focus({ preventScroll: true });
   const c = curCamp(), e = c && findEnc(c, eid);
@@ -687,9 +693,14 @@ function fightEditionNote(c, m) {
   return alt ? `These are the 2014 rules' stats. The 2024 version is called ${alt}: add it from the Monster Manual to use it.`
     : `These are the 2014 rules' stats: the free 2024 rules have no ${m.stat}.`;
 }
+function fightMinimize(minimized) {
+  FIGHT.minimized = minimized;
+  fightRender({ keepAmounts: true });
+  $(minimized ? "#fightWin [data-fmin=resume]" : "#fightWin [data-fmin=minimize]")?.focus({ preventScroll: true });
+}
 function fightClose() {
   FIGHT.area = null;
-  FIGHT.eid = null; FIGHT.sheet = null;
+  FIGHT.eid = null; FIGHT.sheet = null; FIGHT.minimized = false;
   $("#fightSheetReturn").hidden = true;
   $("#fightWin")?.remove();
   document.documentElement.classList.remove("fight-open");
@@ -735,6 +746,8 @@ document.addEventListener("click", e => {
   const open = e.target.closest("[data-fopen]"); if (open) { fightOpen(open.dataset.fopen); return; }
   const box = e.target.closest("#fightWin"); if (!box) return;
   const c = curCamp(), en = c && findEnc(c, FIGHT.eid); if (!en) return;
+  const minimize = e.target.closest("[data-fmin]");
+  if (minimize) { fightMinimize(minimize.dataset.fmin === "minimize"); return; }
   if (e.target.closest("[data-fclose]")) { fightClose(); return; }
   const sel = e.target.closest("[data-fsel]"); if (sel) { FIGHT.sel = sel.dataset.fsel; fightRender(); fightFocusDetails(); return; }
   if (e.target.closest("[data-fsheet]")) {
@@ -881,4 +894,4 @@ document.addEventListener("change", e => {
   }
   if (e.target.id === "fcEnds") fightFormUpdate(c, en);
 });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && FIGHT.eid && !FIGHT.sheet && !document.querySelector('dialog[open], #modal.open, [id$="Modal"].open, #newsPanel:not([hidden])') && !(e.target.closest && e.target.closest("input, select, textarea"))) fightClose(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && FIGHT.eid && !FIGHT.sheet && !FIGHT.minimized && !document.querySelector('dialog[open], #modal.open, [id$="Modal"].open, #newsPanel:not([hidden])') && !(e.target.closest && e.target.closest("input, select, textarea"))) fightClose(); });

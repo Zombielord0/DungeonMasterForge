@@ -49,6 +49,15 @@ const W = "#fightWin";
         const frame=w.querySelector(".fight-order").getBoundingClientRect();
         return w.scrollWidth<=w.clientWidth+1 && frame.right<=innerWidth && next.height>=44;
       }));
+    await p.click(`${W} [data-fmin=minimize]`);
+    const dock = await p.locator(W).boundingBox();
+    check("phone: the minimized fight frees the viewport and fits without covering navigation",
+      dock.height < 110 && dock.x + dock.width <= 390 && dock.y + dock.height < 695 &&
+      await p.evaluate(() => !document.documentElement.classList.contains("fight-open")));
+    await p.click(`${W} [data-fmin=resume]`);
+    check("phone: resuming reopens the same encounter",
+      await p.locator(`${W} .ru-fight-title h2`).textContent() === "Goblin ambush" &&
+      await p.evaluate(() => document.documentElement.classList.contains("fight-open")));
     await p.setViewportSize({width:1366,height:800});
     await p.evaluate(i => { const e = findEnc(curCamp(), i.eid); e.pcInit = { pt1: 12 }; Store.save(curCamp()); }, ids);
     await p.click(`${W} [data-ea="roll"]`); await p.waitForTimeout(300);
