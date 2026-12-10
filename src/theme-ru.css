@@ -661,6 +661,32 @@ body:has(#view-home.active) main{padding-top:0;padding-bottom:0}
   #view-home .ru-feature{min-height:67px}
 }
 
+/* Keep the desktop wordmark in the same coordinate space as the fixed
+   backdrop, to the right of the foreground book. Its position must not
+   follow changes to the hero copy, toolbar, or available card height. */
+@media(min-width:761px){
+  /* The inherited rise animation temporarily transforms the page and makes
+     it a containing block for the fixed wordmark. Skip it on desktop Home. */
+  #view-home.active{animation:none}
+  #view-home .ru-hero-copy,#view-home .ru-features{position:relative;z-index:1}
+  #view-home .ru-hero-art{
+    --ru-scene-w:max(100vw,calc(100vh * 16 / 9));
+    --ru-scene-h:calc(var(--ru-scene-w) * 9 / 16);
+    --ru-logo-x:max(16px,calc(50vw - .315 * var(--ru-scene-w)));
+  }
+  #view-home .ru-hero-art img{
+    position:fixed;display:block;pointer-events:none;
+    left:var(--ru-logo-x);
+    top:max(calc(var(--hdr-live,72px) + 10px),min(30vh,calc(.22 * var(--ru-scene-h))));
+    width:min(calc(.285 * var(--ru-scene-w)),calc(47vw - var(--ru-logo-x)),680px);
+    max-height:31vh;height:auto;
+  }
+}
+@media(min-width:761px) and (max-width:900px){
+  /* This asset is rendered at auto × 100% instead of cover. */
+  #view-home .ru-hero-art{--ru-scene-w:calc(100vh * 1100 / 619)}
+}
+
 /* The legacy active marker is a rotated square. Reset it before drawing the
    antique frame so its left corner cannot stack over the sidebar artwork. */
 #fside nav a[data-view].active:not([hidden])::after{

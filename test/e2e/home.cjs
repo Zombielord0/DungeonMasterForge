@@ -152,6 +152,24 @@ async function checkLogoAtScroll(p, label, phone) {
     let { p, ctx } = await open(browser, URL, { width: 1440, height: 900 });
     check("Home is the first page", await active(p) === "view-home");
     for (const [w,h] of [[1920,768],[1366,768],[1024,768],[768,1024],[1440,900]]) await homeFits(p,w,h);
+    for(const [width,height] of [[874,624],[1024,768],[768,1024],[1440,900],[1920,768],[3440,900]]){
+      await p.setViewportSize({width,height});
+      const art=await p.evaluate(() => {
+        const img=document.querySelector("#view-home .ru-hero-art img");
+        const logo=img.getBoundingClientRect();
+        const header=document.querySelector("header").getBoundingClientRect();
+        const copy=document.querySelector("#view-home .ru-hero-copy").getBoundingClientRect();
+        const tiles=document.querySelector("#view-home .ru-features").getBoundingClientRect();
+        const canvas=innerWidth<=900?innerHeight*1100/619:Math.max(innerWidth,innerHeight*16/9);
+        // Right edge of the foreground book, measured on the shared art crop.
+        const bookRight=(innerWidth-canvas)/2+canvas*.174;
+        return {animation:getComputedStyle(document.querySelector("#view-home")).animationName,
+          fixed:getComputedStyle(img).position==="fixed",gap:logo.left-bookRight,
+          below:logo.top>=header.bottom,above:logo.bottom<tiles.top,beside:logo.right<=copy.left};
+      });
+      check(`desktop Home ${width} × ${height}: wordmark stays clear of the book and controls`,
+        art.animation==="none"&&art.fixed&&art.gap>=6&&art.below&&art.above&&art.beside,JSON.stringify(art));
+    }
     await p.setViewportSize({width:874,height:624});
     check("desktop Home search is hidden and takes up no banner space", await p.locator("#ruDesktopSearch").evaluate(el => !el.getClientRects().length));
     await p.setViewportSize({width:1440,height:900});
