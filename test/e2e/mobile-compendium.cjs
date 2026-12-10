@@ -42,6 +42,12 @@ const noHorizontalOverflow = async page => assert.equal(await page.evaluate(() =
     const count = mobile.locator("#compendiumCount"), query = mobile.locator("#compendiumQuery");
     const filters = mobile.locator("#compendiumForm :is(input,select)");
     const bottom = mobile.locator("#compendiumPhonePages");
+    const mainFrame = pg => pg.evaluate(() => ["#view-compendium > .card",".compendium-filters",".compendium-entry"].map(selector=>{
+      const frame = getComputedStyle(document.querySelector(selector),"::after");
+      return frame.borderImageSource.includes("ru-home-antique-frame") && frame.pointerEvents==="none" && frame.opacity==="1" && frame.mixBlendMode==="normal";
+    }));
+    assert.deepEqual(await mainFrame(mobile),[true,true,true],"outer frames are visible before the first click");
+
     assert.equal(await results.count(), 20);
     assert.match(await count.textContent(), /^Showing 1–20/);
     for (const filter of await filters.all()) await size(filter);
@@ -69,6 +75,9 @@ const noHorizontalOverflow = async page => assert.equal(await page.evaluate(() =
     await fireball.tap();
     const reference = mobile.locator("#characterReference[open]");
     const rules = reference.getByRole("tab", { name: "Rules" });
+    assert.ok(await reference.evaluate(el=>getComputedStyle(el).borderImageSource.includes("ru-home-antique-frame")));
+    assert.ok(await rules.evaluate(el=>parseFloat(getComputedStyle(el).borderTopLeftRadius)>10 && getComputedStyle(el).borderImageSource==="none"));
+
     assert.equal(await rules.getAttribute("aria-selected"), "true", "spells open on Rules by default");
     await size(rules);
     const overview = reference.getByRole("tab", { name: "Overview" });
@@ -108,6 +117,8 @@ const noHorizontalOverflow = async page => assert.equal(await page.evaluate(() =
 
     const desktop = await open({ viewport: { width: 1280, height: 900 } });
     assert.equal(await desktop.locator("#compendiumResults [data-compendium-result]").count(), 60);
+    assert.deepEqual(await mainFrame(desktop),[true,true,true],"desktop list uses the same frame");
+
     assert.equal(await desktop.locator("#compendiumPhonePages").isVisible(), false);
     await desktop.getByRole("button", { name: "Next page" }).click();
     assert.match(await desktop.locator("#compendiumCount").textContent(), /^Showing 61–120/);
@@ -130,6 +141,9 @@ const noHorizontalOverflow = async page => assert.equal(await page.evaluate(() =
     const artPage = await open({ viewport: { width: 1280, height: 900 } });
     await chooseMonster(artPage,"2024","SRD 5.2");
     const statsBefore = await ref(artPage).locator(".statblock").innerText();
+    assert.ok(await artwork(artPage).evaluate(el=>getComputedStyle(el).borderImageSource.includes("ru-home-antique-frame")));
+    assert.ok(await ref(artPage).evaluate(el=>getComputedStyle(el).borderImageSource.includes("ru-home-antique-frame")));
+
     await file(artPage,Buffer.from("<svg xmlns='http://www.w3.org/2000/svg'></svg>"));
     await artwork(artPage).getByText("Choose a PNG").waitFor();
     assert.equal(await artwork(artPage).locator("img").isVisible(),false);
@@ -173,6 +187,22 @@ const noHorizontalOverflow = async page => assert.equal(await page.evaluate(() =
     await artwork(artPage).getByRole("button",{name:"Replace image",exact:true}).waitFor();
     assert.equal(await artwork(artPage).locator("img").isVisible(),true);
     console.log("PASS monster art upload, validation, resize, replace, delete, reload, phone layout, source and account isolation.");
+    // The common frame must cover real entries from every category, not just monsters.
+    const representative=[["Class","Wizard"],["Subclass","Evoker"],["Species","Elf"],["Background","Acolyte"],
+      ["Feat","Alert"],["Spell","Fireball"],["Item","Longsword"],["Monster","Owlbear"],["Other rules","Concentration"]];
+    for (const pg of [desktop,artPage]) {
+      if (await ref(pg).isVisible()) await ref(pg).getByRole("button",{name:"Close",exact:true}).click();
+      for(const [type, query] of representative){
+        await pg.locator("#compendiumType").selectOption(type);
+        await pg.locator("#compendiumQuery").fill(query);
+        await pg.locator("#compendiumResults [data-compendium-result]").filter({hasText:new RegExp(query,"i")}).first().click();
+        const dialog=ref(pg);
+        assert.ok(await dialog.evaluate(el=>getComputedStyle(el).borderImageSource.includes("ru-home-antique-frame")),type);
+        assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth),type+" has no horizontal dialog overflow");
+        await dialog.getByRole("button",{name:"Close",exact:true}).click();
+      }
+    }
+    console.log("PASS all nine Compendium categories use framed details on desktop and phone.");
     assert.deepEqual(errors, []);
     console.log("PASS mobile Compendium paging, filter and reference touch targets, keyboard focus, rotation, campaign filtering, and desktop control.");
   } finally {

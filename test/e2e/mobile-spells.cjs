@@ -60,6 +60,15 @@ const fits = page => page.evaluate(() => document.documentElement.scrollWidth <=
     const details = spelling.locator(".sp-detail");
     await details.waitFor();
     assert.match(await details.innerText(), /Casting time/i);
+    assert.ok(await p.locator("#spForm").evaluate(el=>{
+      const frame=getComputedStyle(el,"::after");
+      return frame.borderImageSource.includes("ru-home-antique-frame") && frame.opacity==="1" && frame.pointerEvents==="none";
+    }),"Spells filter panel has the antique frame");
+    assert.ok(await details.evaluate(el=>{
+      const face=getComputedStyle(el);
+      return face.borderImageSource.includes("ru-home-antique-frame") && face.backgroundImage.includes("rgb(43, 32, 23)");
+    }),"Spell details use the warm frame and palette");
+    assert.equal(await toggle.locator(".sp-meta").first().evaluate(el=>getComputedStyle(el).color),"rgb(232, 199, 147)","school labels use warm gold rather than the legacy school accent");
     assert(await toggle.evaluate(el => el === document.activeElement), "keyboard focus returns to the same card");
     assert.equal(await p.evaluate(() => currentPC.prepared.length), 0, "viewing does not prepare");
     const prep = spelling.locator('[data-sp="prep"]');

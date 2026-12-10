@@ -1099,3 +1099,142 @@ body:has(#view-roster.active) #sheetTableTabs [role="tab"]:focus-visible{
 .compendium-monster-art .hint{margin:4px 0 0}
 .compendium-monster-art .hint:empty{display:none}
 @media(max-width:600px){.compendium-monster-art button{min-height:44px}}
+
+/* Compendium surfaces use the same antique outer frame as the character
+   sheet. Controls stay rounded; the frame never covers a clickable target. */
+#view-compendium.active{
+  --ru-reference-rim:url("/assets/ru-home-antique-frame.svg");
+  --ru-reference-face:linear-gradient(145deg,#302218,#1c140e 74%);
+}
+#view-compendium.active > .card,
+#view-compendium.active :is(.compendium-filters,.compendium-entry){
+  position:relative;isolation:isolate;min-width:0;
+  background:var(--ru-reference-face);border:1px solid #986f44;border-radius:5px;
+}
+#view-compendium.active > .card{padding:clamp(13px,2vw,22px);--ru-reference-edge:19px}
+#view-compendium.active .compendium-filters{padding:12px;--ru-reference-edge:13px}
+#view-compendium.active .compendium-entry{padding:5px;--ru-reference-edge:10px}
+#view-compendium.active > .card::after,
+#view-compendium.active :is(.compendium-filters,.compendium-entry)::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:none;opacity:1!important;mix-blend-mode:normal;border-radius:0;
+  border:var(--ru-reference-edge) solid transparent;border-image:var(--ru-reference-rim) 26 stretch;
+}
+#view-compendium.active .compendium-entry > .camp-item{
+  border:0;background:transparent;box-shadow:none;border-radius:6px;margin:0;
+}
+#view-compendium.active .compendium-entry:is(:hover,:focus-within){
+  background:linear-gradient(145deg,#493022,#2a1a12);border-color:#d1a56a;
+}
+#view-compendium.active .compendium-entry > [data-compendium-queue]{margin:0 4px 4px}
+#view-compendium.active :is(button.btn,.compendium-filters input,.compendium-filters select),
+body:has(#view-compendium.active) #characterReference :is(button.btn,select){
+  border:1px solid #a77d4d;border-radius:999px;box-shadow:none;
+}
+#view-compendium.active :is(button,input,select):focus-visible,
+body:has(#view-compendium.active) #characterReference :is(button,select,[role="tabpanel"]):focus-visible{
+  outline:2px solid var(--ru-gold-bright);outline-offset:-2px;
+}
+body:has(#view-compendium.active) #characterReference{
+  --ru-reference-rim:url("/assets/ru-home-antique-frame.svg");
+  --ru-reference-face:linear-gradient(145deg,#302218,#1c140e 74%);
+  background:#1c140e;border:0 solid transparent;
+  border-image:var(--ru-reference-rim) 26 / 15px stretch;
+  padding-inline:clamp(13px,2vw,20px);
+}
+body:has(#view-compendium.active) #characterReference .character-reference-heading{
+  background:#23180f;border-bottom:1px solid #765233;
+}
+body:has(#view-compendium.active) #characterReference [role="tab"][aria-selected="true"]{
+  background:var(--ru-antique-selected);border-color:#d5a267;
+}
+body:has(#view-compendium.active) #characterReference .character-reference-body{
+  padding-top:9px;
+}
+body:has(#view-compendium.active) #characterReference :is(.compendium-monster-art,[role="tabpanel"],.ref-standin){
+  min-width:0;
+}
+body:has(#view-compendium.active) #characterReference :is(.compendium-monster-art,[role="tabpanel"],.character-reference-body > .statblock){
+  padding:12px;background:var(--ru-reference-face);border:1px solid #795333;
+  border-image:var(--ru-reference-rim) 26 / 11px stretch;
+}
+body:has(#view-compendium.active) #characterReference .compendium-monster-art + .statblock{
+  margin-top:8px;
+}
+@media(max-width:600px), (pointer:coarse) and (max-width:950px){
+  #view-compendium.active > .card{--ru-reference-edge:15px}
+  #view-compendium.active .compendium-filters{padding:10px;--ru-reference-edge:11px}
+  body:has(#view-compendium.active) #characterReference{
+    border-image-width:12px;
+    padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right));
+  }
+  body:has(#view-compendium.active) #characterReference :is(.compendium-monster-art,[role="tabpanel"],.character-reference-body > .statblock){padding:10px}
+}
+
+/* Standalone catalog pages are separate routes from Browse Rules. Reuse
+   its palette and rims here without recoloring character or combat controls. */
+:is(#view-spells,#view-feats,#view-items,#monSrd,#view-homebrew){
+  --ru-catalog-rim:url("/assets/ru-home-antique-frame.svg");
+  --ru-catalog-face:linear-gradient(145deg,#302218,#1c140e 74%);
+  --ru-catalog-label:#e8c793;
+}
+:is(#view-spells,#view-feats,#view-items,#monSrd,#view-homebrew) :is(.card,.sp-group,.ft-card){
+  background:var(--ru-catalog-face)!important;
+  border:1px solid #906134;
+}
+:is(#view-spells,#view-feats,#view-items,#monSrd,#view-homebrew) :is(.card,.sp-group,.ft-card)::after{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:none;opacity:1!important;mix-blend-mode:normal;border-radius:0;
+  border:14px solid transparent;border-image:var(--ru-catalog-rim) 26 stretch;
+}
+:is(#view-spells,#view-feats,#view-items,#monSrd,#view-homebrew) :is(.btn,.chip,select){
+  border:1px solid #a77d4d;border-radius:999px;box-shadow:none;
+}
+:is(#view-spells,#view-feats,#view-items,#monSrd,#view-homebrew) .chip{
+  border-color:#a77d4d!important;background:#261b13;
+}
+:is(#view-spells,#view-feats,#view-items,#monSrd,#view-homebrew) :is(.chip.on,.opt>input:checked+span,.btn.primary){
+  background:var(--ru-antique-selected);color:var(--ru-ivory);border-color:#d5a267!important;
+}
+:is(#view-spells,#view-feats,#view-items,#monSrd,#view-homebrew) :is(button,select,input,[role="button"]):focus-visible{
+  outline:2px solid var(--ru-gold-bright);outline-offset:-2px;
+}
+:is(#view-spells,#view-items,#monSrd) .sp-row.open>.sp-head{
+  background:#422a1a;
+}
+:is(#view-spells,#view-items,#monSrd) .sp-detail,
+body:has(#view-compendium.active) #characterReference .sp-detail{
+  background:linear-gradient(145deg,#2b2017,#1d150e);
+  border:1px solid #906134;border-image:url("/assets/ru-home-antique-frame.svg") 26 / 11px stretch;
+  box-shadow:none;min-width:0;
+}
+:is(#view-spells,#view-items,#monSrd) .sp-stats span,
+body:has(#view-compendium.active) #characterReference .sp-stats span{
+  color:#e8c793;
+}
+#view-spells .sp-row[class*="sch-"]>.sp-head{
+  box-shadow:inset 2px 0 0 #977149;
+}
+#view-spells .sp-row[class*="sch-"]>.sp-head>span.sp-meta:first-of-type,
+#view-spells .sp-row[class*="sch-"].open .sp-name{
+  color:var(--ru-catalog-label);text-shadow:none;
+}
+#view-spells .sp-row[class*="sch-"]>.sp-head>span.sp-meta:first-of-type::before{
+  background:#ba8c51;box-shadow:none;
+}
+#view-items .it-row[class*="it-r-"]>.sp-head{box-shadow:inset 2px 0 0 #977149}
+#view-items .it-row[class*="it-r-"]>.sp-head:hover{background:#422a1a}
+#view-items .it-row[class*="it-r-"]>.sp-head .sp-name{
+  background:none;color:var(--ru-ivory);animation:none;
+  -webkit-text-fill-color:currentColor;
+}
+#view-items .it-row[class*="it-r-"] .sp-detail{
+  border:1px solid #906134!important;outline:none;animation:none;
+}
+#view-items .it-row[class*="it-r-"] .sp-detail::after{content:none}
+#view-items .it-row[class*="it-r-"] .sp-tags .tag[class*="rar-"]{
+  color:#ead3ad;border-color:#a77d4d!important;background:#31231a;box-shadow:none;
+}
+@media(max-width:600px){
+  :is(#view-spells,#view-feats,#view-items,#monSrd,#view-homebrew) :is(.card,.sp-group,.ft-card)::after{border-width:11px}
+}
