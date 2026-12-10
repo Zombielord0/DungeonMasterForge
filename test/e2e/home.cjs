@@ -22,6 +22,72 @@ async function open(browser, URL, vp, hash = "") {
 }
 const active = p => p.evaluate(() => document.querySelector("section.view.active")?.id);
 
+async function checkPortrait(p, phone) {
+  const button=p.getByRole("button",{name:"Import character portrait",exact:true});
+  await button.click();
+  const dialog=p.getByRole("dialog",{name:"Character portrait"});
+  const file=dialog.getByLabel("Choose portrait image");
+  await file.setInputFiles({name:"invalid.svg",mimeType:"image/svg+xml",buffer:Buffer.from("<svg/>")});
+  await dialog.getByRole("status").filter({hasText:"Choose a PNG"}).waitFor();
+  const png=await p.evaluate(()=>{
+    const canvas=document.createElement("canvas");canvas.width=1600;canvas.height=800;
+    const ctx=canvas.getContext("2d");ctx.fillStyle="#924";ctx.fillRect(0,0,1600,800);
+    return canvas.toDataURL("image/png").split(",")[1];
+  });
+  await file.setInputFiles({name:"portrait.png",mimeType:"image/png",buffer:Buffer.from(png,"base64")});
+  await dialog.waitFor({state:"detached"});
+  const avatar=p.locator((phone?".ru-phone-portrait":".ru-sheet-portrait")+" img");
+  await p.waitForFunction(selector=>document.querySelector(selector)?.naturalWidth===512,await avatar.evaluate(e=>"."+e.parentElement.classList[0]+" img"));
+  check("Portrait preserves aspect ratio and travels in its Forge sheet file",await avatar.evaluate(e=>e.naturalHeight===256&&getComputedStyle(e).objectFit==="contain")
+    &&await p.evaluate(()=>{const c=rosterCur(), copy=pcFileRead(pcFileMake(c));return pcFileMake(c).character.portrait===c.portrait&&copy.c?.portrait===c.portrait;}));
+  await p.reload();
+  const view=p.getByRole("button",{name:"View character portrait",exact:true});
+  if(phone){
+    const bounds=await view.boundingBox();
+    check("Phone portrait is wider than the old thumbnail",bounds.width>=72&&bounds.height>=88);
+  }
+  await view.click();
+  const displayed=dialog.locator(".ru-portrait-view-image");
+  const imageSize=await displayed.boundingBox();
+  check("Portrait opens in an uncropped larger viewer",imageSize.width>=250&&imageSize.height>=250
+    &&await displayed.evaluate(e=>getComputedStyle(e).objectFit==="contain"));
+  const remove=p.getByRole("button",{name:"Remove portrait",exact:true});
+  await remove.click();
+  await p.getByRole("button",{name:"Import character portrait",exact:true}).waitFor();
+  check("Removing the portrait restores initials without altering the character",!await avatar.count()&&await p.evaluate(()=>rosterCur().portrait===undefined));
+}
+
+async function checkInitiative(p, edition, phone) {
+  await p.evaluate(edition => {
+    if (location.hash !== "#roster") location.hash = "#roster";
+    const c = generateCharacter({seed:"ru-initiative-"+edition,name:"Initiative test "+edition,cls:"Fighter",level:5,ed:edition});
+    pcEnsure(c); c.rollLog = []; PCS.roster=[c]; currentPC=null; RC.id=c.id;
+    forgeOpen(false); renderRosterTab();
+    ROLL.mode="adv"; // Check the native mode is honored, not a second independent roller.
+  }, edition);
+  const tile = p.locator(phone?'#rosterMain .table-play-actions button[data-roll="init"]':"#ruSheetSummary button[data-ru-initiative]");
+  await tile.waitFor({state:"visible"});
+  const size=await tile.boundingBox();
+  check(edition+" initiative tile is a full-size accessible button",size.width>=44&&size.height>=44&&/^Roll initiative(?: \([+-]\d+\))?$/.test(await tile.getAttribute(phone?"title":"aria-label")));
+  if (phone) await tile.tap();
+  else { await tile.focus(); await p.keyboard.press("Enter"); }
+  await p.waitForFunction(() => rosterCur()?.rollLog?.length===1);
+  const pass = await p.evaluate(() => {
+    const c=rosterCur(), r=c.rollLog[0], dock=document.querySelector("#rollDock [data-rdtoggle]");
+    return r.label==="Initiative"&&r.mode==="adv"&&r.d.length===2&&r.bonus===c.init
+      &&r.total===Math.max(...r.d)+c.init&&dock?.textContent.includes(String(r.total))&&ROLL.mode==="normal";
+  });
+  check(edition+" "+(phone?"phone tap":"keyboard")+" makes exactly one native roll with the chosen mode",pass);
+  check(edition+" native Initiative control remains available",await p.locator('#rosterMain button[data-roll="init"]').count()===1);
+  if (!phone) await p.waitForFunction(() => document.activeElement?.matches("#ruSheetSummary button[data-ru-initiative]"));
+  if(!phone){
+    await p.evaluate(() => {const native=document.querySelector('#rosterMain [data-roll=init]');native.disabled=true;});
+    await tile.waitFor({state:"detached"});
+    check(edition+" disabled native roll leaves a noninteractive vital",await p.locator('#ruSheetSummary div[data-kind=init]').count()===1);
+  }else check(edition+" phone only shows one set of vitals",await p.locator("#ruSheetSummary").isHidden());
+}
+
+
 (async () => {
   await new Promise(r => server.listen(0, r));
   const URL = `http://localhost:${server.address().port}/`;
@@ -33,8 +99,14 @@ const active = p => p.evaluate(() => document.querySelector("section.view.active
     check("the page is called Realms Unbound", (await p.title()) === "Realms Unbound");
     check("Home's top-bar link is marked", await p.evaluate(() => document.querySelector('.ru-topnav [data-ru="home"]').classList.contains("active")));
     check("Home is full width, without the side menu", await p.evaluate(() => getComputedStyle(document.querySelector("#fside")).display === "none"));
-    check("the hero art is the page background", await p.evaluate(() => /ru-hero-wide\.\w+\.webp/.test(getComputedStyle(document.body).backgroundImage)));
+    check("standard-density laptop uses compact hero art", await p.evaluate(() => /ru-hero-wide-compact\.\w+\.webp/.test(getComputedStyle(document.body).backgroundImage)));
+    await p.setViewportSize({width:2560,height:1440});
+    check("large desktop uses full hero art", await p.evaluate(() => /ru-hero-wide\.\w+\.webp/.test(getComputedStyle(document.body).backgroundImage)));
+    await p.setViewportSize({width:1440,height:900});
     check("six tool tiles and two roles", await p.evaluate(() => document.querySelectorAll("#view-home .ru-feature").length === 6 && document.querySelectorAll("#view-home .ru-role").length === 2));
+    check("Home has six decorative tool icons", await p.evaluate(() => document.querySelectorAll("#view-home .ru-home-tile-icon[aria-hidden=true]").length === 6));
+    check("both role icons loaded", await p.evaluate(() => [...document.querySelectorAll("#view-home .ru-home-role-icon")].length === 2 && [...document.querySelectorAll("#view-home .ru-home-role-icon")].every(i => i.complete && i.naturalWidth > 0)));
+    check("original Home route targets preserved", await p.evaluate(() => [...document.querySelectorAll("#view-home a")].map(a => a.getAttribute("href")).join(",") === "#tracker,#roster,#roster,#compendium,#spells,#tracker,#tracker,#homebrew"));
     /* offline there is no party: its tabs are hidden in the top bar too */
     check("players' tabs are hidden offline", await p.evaluate(() => ["party", "journal", "whispers"].every(v => { const a = document.querySelector(`.ru-menu a[href="#${v}"]`); return a.hidden && getComputedStyle(a).display === "none"; })));
     check("every other tab is in the Tools or Compendium menus", await p.evaluate(() => [...document.querySelectorAll("#fside nav a[data-view]")].filter(a => !a.hidden).every(a => document.querySelector(`.ru-topnav a[href="#${a.dataset.view}"]`))));
@@ -50,6 +122,32 @@ const active = p => p.evaluate(() => document.querySelector("section.view.active
     check("the logo goes Home", await active(p) === "view-home");
     await p.click('#view-home .ru-feature[href="#spells"]'); await p.waitForTimeout(400);
     check("a Home tile opens its tab", await active(p) === "view-spells");
+    /* Live character gallery: fixture records are generated only in this test browser. */
+    await p.evaluate(() => { const c = generateCharacter({seed:"ru-roster-regression",name:"Gallery regression hero",cls:"Fighter",level:5,ed:"2024"}); pcEnsure(c); PCS.roster=[c]; renderRosterTab(); });
+    await p.click(".ru-brand"); await p.waitForTimeout(200);
+    await p.click('#view-home .ru-feature[href="#roster"]'); await p.waitForTimeout(300);
+    check("Characters tile opens gallery with actual roster record", await p.evaluate(() => !document.getElementById("ruRosterGallery").hidden && document.querySelectorAll(".ru-roster-card").length===1 && document.querySelector(".ru-roster-card").textContent.includes("Gallery regression hero")));
+    await p.fill("#ruRosterSearch","nonexistent-name");
+    check("Gallery search does not modify saved records", await p.evaluate(() => !document.getElementById("ruRosterEmpty").hidden && PCS.roster.length===1));
+    await p.click("#ruRosterClear"); await p.click("#ruRosterListMode");
+    check("List mode is selected", await p.evaluate(() => document.getElementById("ruRosterListMode").getAttribute("aria-pressed")==="true"));
+    check("Gallery exposes native file and deletion shortcuts", await p.evaluate(() => !!document.querySelector('[data-ru-card-action="export"]') && !!document.querySelector('[data-ru-card-action="delete"]')));
+    if (await p.locator('[data-ru-card-action="favorite"]').count()) {
+      await p.click('[data-ru-card-action="favorite"]');
+      check("Favorite is presentation-only", await p.evaluate(() => document.querySelector('[data-ru-card-action="favorite"]').getAttribute('aria-pressed') === 'true' && PCS.roster.length === 1));
+    }
+    await p.click(".ru-roster-card");
+    check("Gallery uses original selection handler", await p.evaluate(() => document.getElementById("ruRosterGallery").hidden && rosterCur()?.name==="Gallery regression hero" && !!document.getElementById("rosterMain").textContent.trim()));
+    await p.waitForTimeout(150);
+    check("Overview uses existing sheet controls", await p.evaluate(() => {const x=document.getElementById("ruSheetSummary");return x&&!x.hidden&&x.textContent.includes("Gallery regression hero")&&!!document.querySelector('#rosterMain [data-rest="short"]');}));
+    await p.click("#ruRosterBack"); await p.evaluate(() => route());
+    check("Internal route exposes original sheet", await p.evaluate(() => document.getElementById("ruRosterGallery").hidden));
+
+    check("Sidebar uses selected-only antique frames", await p.evaluate(() => {const a=document.querySelector('#fside nav a[data-view="roster"]');const n=[...document.querySelectorAll('#fside nav a[data-view]:not(.active):not([hidden])')][0];return !!a&&!!n&&getComputedStyle(a,'::after').display==='block'&&getComputedStyle(n,'::after').display==='none';}));
+    check("Character overview reserves portrait and shows all three stat icons", await p.evaluate(() => {const x=document.getElementById('ruSheetSummary');return !!x?.querySelector('.ru-sheet-portrait')&&x.querySelectorAll('.ru-sheet-vital svg').length===3;}));
+
+    await checkInitiative(p, "2014", false);
+    await checkPortrait(p, false);
     check("no page errors on a laptop", !p.__errs.length, p.__errs.join(" | "));
     await ctx.close();
 
@@ -57,8 +155,28 @@ const active = p => p.evaluate(() => document.querySelector("section.view.active
     ({ p, ctx } = await open(browser, URL, { width: 390, height: 844 }));
     check("phone: Home is the first page", await active(p) === "view-home");
     check("phone: nothing scrolls sideways", await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    check("phone: centered logo and hamburger", await p.evaluate(() => { const b = document.querySelector(".ru-brand").getBoundingClientRect(), m = document.querySelector("#ruMobileMenu").getBoundingClientRect(); return b.width > 0 && Math.abs((b.left + b.right) / 2 - innerWidth / 2) <= 8 && m.width >= 44 && m.height >= 44; }));
+    await p.click("#ruMobileMenu"); await p.waitForTimeout(300);
+    check("phone: hamburger opens existing drawer and both controls report it", await p.evaluate(() => document.documentElement.classList.contains("fside-open") && ["ruMobileMenu", "mobileMore"].every(id => document.getElementById(id).getAttribute("aria-expanded") === "true")));
+    await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+    check("phone: Escape closes drawer and restores focus", await p.evaluate(() => !document.documentElement.classList.contains("fside-open") && document.activeElement.id === "ruMobileMenu" && ["ruMobileMenu", "mobileMore"].every(id => document.getElementById(id).getAttribute("aria-expanded") === "false")));
     await p.click("#mobileMore"); await p.waitForTimeout(300);
     check("phone: More opens the side menu on Home", await p.evaluate(() => { const r = document.querySelector("#fside").getBoundingClientRect(); return document.documentElement.classList.contains("fside-open") && r.width > 0 && r.left >= 0; }));
+    await p.keyboard.press("Escape");
+    await checkInitiative(p, "2024", true);
+    await checkPortrait(p, true);
+    await p.goto(URL+"#spells");
+    await p.locator("#mobileNav").getByRole("link",{name:"Sheet",exact:true}).tap();
+    await p.locator("#sheet-tab-play").waitFor({state:"visible"});
+    check("Mobile Sheet shortcut reopens the active native sheet, not the gallery",await p.locator("#ruRosterGallery").isHidden());
+
+    await p.click(".ru-brand");
+    await p.click('#view-home .ru-feature[href="#roster"]');
+    await p.click('[data-ru-card-action="edit"]');
+    const nameInput=p.locator('#rosterMain [data-rf="name"]');
+    await nameInput.waitFor({state:"visible"});
+    check("Mobile gallery Edit opens the native setup and focuses the name field",await nameInput.evaluate(el=>document.activeElement===el));
+
     check("no page errors on a phone", !p.__errs.length, p.__errs.join(" | "));
     await ctx.close();
   } catch (e) { console.error(e); fails++; }

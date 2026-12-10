@@ -2,6 +2,12 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-10-ru-character-portraits", date:"2026-12-10", title:"Add a portrait to your character sheet", go:"roster", items:["Select the portrait frame on a Standard or Gestalt sheet to import or replace a JPG, PNG or WebP. The Forge resizes it for phone and desktop. Portraits are saved with the character."] },
+  { id:"2026-12-10-ru-sheet-initiative-tile", date:"2026-12-10", title:"Roll initiative from your character overview", go:"roster", items:["Tap the crossed-swords Initiative tile on a standard character sheet. It uses your existing dice settings and sends the result to Rolls."] },
+  { id:"2026-12-10-ru-character-roster", date:"2026-12-10", title:"Realms Unbound: Characters gallery", go:"roster", items:["Browse your existing characters with antique framed cards, search and filters, and switch between grid and list views. Card shortcuts use the existing edit, file export and delete confirmation handlers. An antique sheet overview displays existing vitals and native rest and initiative controls. Creation, import and character rules remain unchanged."] },
+  { id:"2026-12-10-ru-home-shortcuts", date:"2026-12-10", title:"Realms Unbound: account shortcuts on Home", go:"home", items:["Sign in, create an account, or continue locally from the Home screen. The artwork and tool tiles make better use of the available space."] },
+  { id:"2026-12-10-ru-home-access", date:"2026-12-10", title:"Realms Unbound: mobile navigation and account screens", go:"home", items:["Open the existing tools menu from the phone header or bottom bar, and access your account with a gold account icon.","The sign-in and local-play screens now match the Realms Unbound artwork. Existing sign-in, password reset and saved-data behavior are unchanged."] },
+  { id:"2026-12-09-ru-home-refinement", date:"2026-12-09", title:"Realms Unbound: Home artwork and controls", go:"home", items:["The Home screen has detailed gold tool icons, a lined d20 and full crossed swords, with improved sizing on desktop and phones. Your characters, campaigns, rules and account workflows are unchanged."] },
   { id:"2026-12-09-realms-unbound", date:"2026-12-09", title:"A new look: Realms Unbound", go:"home", items:[
     "The Forge is now Realms Unbound, with a dark gold-and-crimson look, a new logo and a new Home page.",
     "There is a new top bar with Home, Tools, Compendium and Campaigns, and the side menu has the new look too.",

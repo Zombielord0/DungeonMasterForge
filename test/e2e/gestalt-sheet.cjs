@@ -40,6 +40,25 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   const save = (p, r) => p.evaluate(r => { const err = CharacterProgression.gestaltRecordError(r); if (err) return err; PCS.roster = PCS.roster.filter(x => x.id !== r.id); PCS.roster.unshift(r); currentPC = null; RC.id = r.id; forgeOpen(false); pcShow("sheet"); pcPersist(); renderRosterTab(); return ""; }, r);
   const txt = (sel, pg = p) => pg.evaluate(sel => document.querySelector(`#rosterMain ${sel}`)?.textContent.replace(/\s+/g, " ").trim() || "", sel);
 
+  async function checkPortrait(page, label) {
+    const button=page.getByRole("button",{name:"Import character portrait",exact:true});
+    await button.click();
+    const dialog=page.getByRole("dialog",{name:"Character portrait"});
+    const png=await page.evaluate(()=>{
+      const canvas=document.createElement("canvas");canvas.width=600;canvas.height=1000;
+      const ctx=canvas.getContext("2d");ctx.fillStyle="#5e1c16";ctx.fillRect(0,0,600,1000);
+      return canvas.toDataURL("image/png").split(",")[1];
+    });
+    await dialog.getByLabel("Choose portrait image").setInputFiles({name:"gestalt.png",mimeType:"image/png",buffer:Buffer.from(png,"base64")});
+    await dialog.waitFor({state:"detached"});
+    const img=page.locator(".ru-character-portrait-img");
+    await page.waitForFunction(()=>document.querySelector(".ru-character-portrait-img")?.naturalHeight===512);
+    check("Gestalt "+label+" portrait renders proportionately",await img.evaluate(e=>e.naturalWidth===307&&getComputedStyle(e).objectFit==="contain"));
+    await page.getByRole("button",{name:"View character portrait",exact:true}).click();
+    await page.getByRole("button",{name:"Remove portrait",exact:true}).click();
+    await button.waitFor();
+  }
+
   async function checkProgressions(page, label) {
     const group = page.locator("#rosterMain [data-gbprogressions]");
     const controls = group.locator("button[data-progression=class]");
@@ -84,6 +103,7 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   const full = await p.evaluate(() => { const d = document.querySelector("#rosterMain #sec-features details"); if (!d) return ""; d.open = true; return d.querySelector(".ft-full")?.textContent || ""; });
   check("…with the full text a tap away", full.length > 100, full.slice(0, 80));
   await checkProgressions(p, "desktop");
+  await checkPortrait(p, "desktop");
   const shared = await txt("[data-gbresgroup=shared]"), pal = await txt("[data-gbresgroup=Paladin]"), cler = await txt("[data-gbresgroup=Cleric]");
   check("7.7 shared resources: one Hit Dice pool, one Channel Divinity pool, one spell slot pool, one Concentration", /Hit Dice \(d10\): 6/.test(shared) && /Channel Divinity: 3/.test(shared) && /Spell slots: 1st 4 · 2nd 3 · 3rd 3/.test(shared) && /from Cleric's progression/.test(shared) && /Concentration: one effect/.test(shared), shared);
   check("…independent resources under each class: the Paladin's Lay on Hands 30", /Lay on Hands pool: 30/.test(pal) && !/Channel Divinity|Spell slots/.test(pal) && !/Channel Divinity|Spell slots/.test(cler), pal + " | " + cler);
@@ -192,6 +212,7 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
       const setup = q.locator("#sheet-panel-more details").filter({ has: q.locator("summary", { hasText: "Character setup" }) });
       if (await setup.getAttribute("open") === null) await setup.locator("summary").click();
       await checkProgressions(q, "phone");
+      await checkPortrait(q, "phone");
       await q.click("#rosterMain .mobile-sheet-quick [data-jump=gbres]");
       check("…the concentration shortcut opens Play and reveals Resources", await q.getByRole("tab", {name:"Play",selected:true}).count() === 1 && await q.isVisible("#sec-gbres"));
     } else {
@@ -201,6 +222,12 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
     await q.context().close();
   }
 
+  await save(p, cp);
+  await p.click(".ru-brand");
+  await p.click('#view-home .ru-feature[href="#roster"]');
+  await p.locator('[data-ru-card-action="edit"][data-ru-character="Brann"]').click();
+  await p.waitForFunction(()=>CB.on&&CB.editId==="Brann");
+  check("Gestalt gallery Edit opens the native Change build for that character",true);
   check("no page errors", !errs.length, errs.join(" | "));
   await browser.close(); server.close();
   console.log(fails ? `\n${fails} check(s) failed` : "\nAll Gestalt sheet checks passed");

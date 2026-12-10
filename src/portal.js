@@ -48,6 +48,7 @@ const Portal = window.Portal = {
   flushForReload: () => S.privateMode ? flushPrivate() : flushSheetsForReload(),
   privateMode: () => S.privateMode,
   privateActions,
+  canEditPortrait: c => ownsShareableSheet(c) || !!(S.user && pcIsDraft(c)),
   storedLoanActions,
   ownerTag,
   renderParty: () => { renderParty(true); chatKick(); },
@@ -128,11 +129,11 @@ function unhide() { document.documentElement.classList.remove("gate-wait"); }
 function gate(html) {
   let g = $("#gate");
   if (!g) {
-    g = document.createElement("div"); g.id = "gate"; g.setAttribute("role", "dialog"); g.setAttribute("aria-modal", "true");
+    g = document.createElement("div"); g.id = "gate"; g.setAttribute("role", "dialog"); g.setAttribute("aria-modal", "true"); g.setAttribute("aria-labelledby", "ruGateTitle");
     document.body.appendChild(g);
   }
   g.innerHTML = `<div class="card gate-box">
-    <div class="gate-head"><h2>Realms Unbound</h2></div>${html}</div>`;
+    <div class="gate-head"><h2 id="ruGateTitle"><span class="sr-only">Realms Unbound</span></h2></div>${html}</div>`;
   g.classList.add("open"); unhide();
   const f = g.querySelector("input"); if (f) f.focus();
   return g;
@@ -144,7 +145,7 @@ function busy(form, on) { form.querySelectorAll("button").forEach(b => b.disable
 function showSignIn(mode = "in", note = "") {
   const up = mode === "up";
   const g = gate(`
-    <p class="muted">${up ? "Create an account to join your DM's campaign." : "Sign in to reach your campaign and characters."}</p>
+    <div class="ru-gate-intro"><h3>${up ? "Begin your adventure" : "Welcome back, adventurer"}</h3><p class="muted">${up ? "Create an account to join your DM's campaign." : "Sign in to reach your campaign and characters."}</p></div>
     ${note ? `<p class="gate-note">${esc(note)}</p>` : ""}
     <form id="gateForm" autocomplete="on">
       ${up ? `<div class="field"><label for="gName">Your name</label><input type="text" id="gName" maxlength="40" autocomplete="name" required></div>` : ""}
@@ -158,7 +159,7 @@ function showSignIn(mode = "in", note = "") {
       ${up ? "" : `<button class="linkish" type="button" data-g="forgot">Forgot password?</button>`}
       ${typeof appleInstallAvailable !== "undefined" && appleInstallAvailable ? `<button class="linkish" type="button" data-g="install" aria-haspopup="dialog">Install app</button>` : ""}
     </div>
-    <div class="gate-foot"><button class="linkish" type="button" data-g="offline">Use without an account</button>
+    <div class="gate-foot ru-gate-offline"><span class="ru-gate-divider" aria-hidden="true">Or play locally</span><button class="linkish" type="button" data-g="offline">Use without an account</button>
       <small class="muted">DM tools only, saved in this browser. Players need an account.</small></div>`);
   g.querySelector("#gateForm").onsubmit = async e => {
     e.preventDefault(); const form = e.target; gateError(g, ""); busy(form, true);
@@ -322,6 +323,16 @@ function acctButton() {
   }
   b.textContent = S.user ? (S.camp ? `${S.camp.displayName || "Me"} · ${S.camp.name}` : S.user.email) : "Sign in";
   b.title = S.user ? "Account and campaigns" : "Sign in to share characters with your campaign";
+  b.setAttribute("aria-label", S.user ? `Account and campaigns: ${b.textContent}` : "Sign in");
+  // Home uses the existing account and local-play flows, not a second authentication system.
+  const homeAccess = $("#ruHomeAccess"), homeSign = $("#ruHomeSignIn"), homeOffline = $("#ruHomeOffline");
+  if (homeAccess && homeSign && homeOffline) {
+    homeSign.querySelector("span").textContent = S.user ? "Account & Campaigns" : "Sign In / Create Account";
+    homeSign.onclick = () => b.click();
+    homeOffline.hidden = !!S.user;
+    homeOffline.onclick = () => { if (!S.user) goOffline(); };
+    homeAccess.hidden = false;
+  }
 }
 
 function openAccount() {

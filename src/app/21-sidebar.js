@@ -85,16 +85,32 @@ function sideFold(folded) {
   try { localStorage.setItem(SIDE_KEY, folded ? "1" : "0"); } catch (e) {}
 }
 /* phones: the menu slides in from the left */
-function sideOpen() {
+let ruSideReturn = null;
+function ruSideExpanded(open) {
+  for (const id of ["ruMobileMenu", "mobileMore"]) document.getElementById(id)?.setAttribute("aria-expanded", String(open));
+}
+function sideOpen(opener) {
+  if (document.documentElement.classList.contains("fside-open")) return;
+  ruSideReturn = opener instanceof HTMLElement ? opener : document.activeElement;
   document.documentElement.classList.add("fside-open"); $("#fsideShade").hidden = false;
+  ruSideExpanded(true);
   sideSync();
   const a = $("#fside nav a.active") || $("#fside nav a[data-view]:not([hidden])");
   if (a) a.focus({ preventScroll: true });
 }
 function sideClose() {
   if (!document.documentElement.classList.contains("fside-open")) return;
+  const active = document.activeElement;
+  const restore = $("#fside").contains(active) || active === document.body || active === $("#fsideShade");
   document.documentElement.classList.remove("fside-open"); $("#fsideShade").hidden = true;
-  if ($("#fside").contains(document.activeElement)) $("#mobileMore").focus({ preventScroll: true });
+  ruSideExpanded(false);
+  if (restore) {
+    const opener = ruSideReturn;
+    const usable = opener instanceof HTMLElement && opener.isConnected && opener.getClientRects().length && getComputedStyle(opener).visibility !== "hidden" && (opener.id !== "ruMobileMenu" || !document.documentElement.classList.contains("hdr-away"));
+    if (usable) opener.focus({ preventScroll: true });
+    else if (hdrPhone.matches) $("#mobileMore").focus({ preventScroll: true });
+  }
+  ruSideReturn = null;
 }
 
 $("#fside").addEventListener("click", e => {
@@ -112,6 +128,7 @@ $("#fside").addEventListener("click", e => {
 });
 $("#sideFoldBtn").addEventListener("click", () => { if (hdrPhone.matches) sideClose(); else sideFold(!document.documentElement.classList.contains("fside-folded")); });
 $("#fsideShade").addEventListener("click", sideClose);
+$("#ruMobileMenu").addEventListener("click", e => { if (hdrPhone.matches) sideOpen(e.currentTarget); });
 $("#sideSearchBtn").addEventListener("click", () => { sideFold(false); $("#sideQ").focus(); }); /* folded menu: 🔍 opens it with the search box ready (QA idea, 2026-11-24) */
 document.addEventListener("keydown", e => { if (e.key === "Escape" && document.documentElement.classList.contains("fside-open") && !document.querySelector("dialog[open]")) { e.preventDefault(); sideClose(); } });
 hdrPhone.addEventListener("change", () => { sideClose(); sideSyncPhone(); });

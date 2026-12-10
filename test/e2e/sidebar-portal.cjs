@@ -53,7 +53,19 @@ async function walk(p, who, phone) {
       await gate.getByRole("button", { name: "Install app" }).tap();
       check("iPhone: install help opens before sign-in", (await help.innerText()).includes("Add to Home Screen"));
       await help.getByRole("button", { name: "Done" }).tap();
+      check("sign-in dialog has an accessible brand and existing offline button", await gate.evaluate(g => g.getAttribute("aria-labelledby") === "ruGateTitle" && g.querySelector("#ruGateTitle").textContent.trim() === "Realms Unbound" && !!g.querySelector(".ru-gate-offline [data-g=offline]")));
+      check("sign-in and offline controls meet 44px minimum", await gate.evaluate(g => [g.querySelector("#gateForm button[type=submit]"),g.querySelector("[data-g=offline]")].every(b => b.getBoundingClientRect().height >= 44)));
       await gate.getByRole("button", { name: "Use without an account" }).tap();
+      await p.waitForSelector("#acctBtn", {state:"visible"});
+      check("offline mobile account icon remains accessible", await p.locator("#acctBtn").evaluate(b => b.getAttribute("aria-label") === "Sign in" && b.getBoundingClientRect().width >= 44 && b.getBoundingClientRect().height >= 44));
+      await p.locator(".ru-brand").tap();
+      await p.waitForSelector("#view-home.active #ruHomeSignIn", {state:"visible"});
+      check("Home: both local-play account shortcuts visible", await p.locator("#ruHomeOffline").isVisible());
+      await p.locator("#ruHomeSignIn").tap();
+      await p.waitForSelector("#gate.open #gateForm");
+      await gate.getByRole("button", { name: "Use without an account" }).tap();
+      await p.locator("#ruHomeOffline").tap();
+      check("Home: local play retains existing storage mode", await p.evaluate(() => localStorage.getItem("dmforge.offline") === "1" && !document.querySelector("#gate.open")));
       await p.locator("#installBtn").tap();
       check("iPhone: install help remains accessible after leaving sign-in", await help.isVisible());
     } finally { await iphone.close(); }
@@ -67,6 +79,7 @@ async function walk(p, who, phone) {
     await signUp(dm, "Kit", "kit@example.com"); await dm.waitForSelector("#dmForm");
     await dm.fill("#dCamp", "Velmor"); await dm.click("#dmForm button[type=submit]");
     await dm.waitForFunction(() => Portal.cloud && Portal.isDM(), null, { timeout: 15000 });
+    check("signed-in DM: local shortcut hidden; account management retained", await dm.evaluate(() => document.querySelector("#ruHomeOffline").hidden && document.querySelector("#ruHomeSignIn span").textContent === "Account & Campaigns"));
     const code = await dm.evaluate(async () => (await (await fetch("/api/me")).json()).campaigns[0].code);
     await dm.evaluate(() => { const c = Store.list()[0]; if (c) { c.loot = [{ id: "lt1", name: "Secret dragon hoard", notes: "" }]; Store.save(c); } });
     await dm.waitForTimeout(800);

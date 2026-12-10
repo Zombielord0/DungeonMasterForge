@@ -57,9 +57,22 @@ const server = http.createServer(async (req, res) => {
     const tab = name => page.getByRole("tab", { name, exact: true });
     const switcher = page.getByRole("button", { name: "Switch character", exact: true });
     const activeTab = () => page.getByRole("tab", { selected: true }).textContent();
+    async function assertSheetPalette(name) {
+      const colors=await page.locator("#sheet-panel-"+name.toLowerCase()).evaluate(panel=>{
+        const css=el=>getComputedStyle(el);
+        const surfaces=[...panel.querySelectorAll(":is(.sec,.card):not(.ru-compact-vitals)")]
+          .filter(el=>el.getBoundingClientRect().height>0)
+          .map(el=>css(el).backgroundImage);
+        return {canvas:css(panel).backgroundColor,surfaces};
+      });
+      assert.equal(colors.canvas,"rgb(24, 17, 12)",name+" uses the shared warm canvas");
+      assert.ok(colors.surfaces.every(c=>c.includes("rgb(48, 34, 24)")&&c.includes("rgb(28, 20, 14)")),name+" has no old cool card gradients: "+JSON.stringify(colors.surfaces));
+    }
+
     assert.equal(await activeTab(), "Play");
     for (const name of ["Play", "Spells", "Skills", "Gear", "More"]) {
       await tab(name).tap();
+      await assertSheetPalette(name);
       const size = await page.evaluate(() => ({
         page: document.documentElement.scrollHeight, viewport: innerHeight,
         horizontal: document.documentElement.scrollWidth - innerWidth,
@@ -71,6 +84,13 @@ const server = http.createServer(async (req, res) => {
       if (name !== "Gear") assert.ok(size.page / size.viewport <= (["Play", "Spells"].includes(name) ? 2.2 : 1.7), name + " height is " + size.page + " for viewport " + size.viewport);
       console.log("PASS " + name + " fits the width at " + size.page + " / " + size.viewport + " px including navigation");
     }
+    await tab("Play").tap();
+    const advanced = page.locator('details[data-table-details="vitals"]');
+    const score = advanced.locator('input[data-rs="str"]');
+    assert.equal(await score.isVisible(),false);
+    await advanced.locator("summary").tap();
+    assert.equal(await score.isVisible(),true);
+    await advanced.locator("summary").tap();
     await tab("Gear").tap();
     assert.equal(await page.locator("#sheet-panel-gear #sec-magic-items").isVisible(), true);
     await page.evaluate(() => scrollTo(0, 700));
@@ -97,15 +117,21 @@ const server = http.createServer(async (req, res) => {
     await page.evaluate(() => scrollTo(0, 0));
     await rolls.tap();
     assert.equal(await rolls.getAttribute("aria-expanded"), "true");
-    await page.evaluate(() => { $("#turnBar").hidden = false; scrollTo(0, 170); });
-    await page.waitForFunction(() => scrollY >= 170 && document.documentElement.classList.contains("hdr-away"));
-    const overlap = await hpPlus.evaluate(button => {
-      const hp = button.getBoundingClientRect(), dock = document.getElementById("rollDock").getBoundingClientRect();
-      const left = Math.max(hp.left, dock.left), right = Math.min(hp.right, dock.right);
-      const top = Math.max(hp.top, dock.top), bottom = Math.min(hp.bottom, dock.bottom);
-      if (left >= right || top >= bottom) return null;
-      const x = (left + right) / 2, y = (top + bottom) / 2;
-      return { x, y, hpTakesTap: button.contains(document.elementFromPoint(x, y)) };
+    await page.evaluate(() => { $("#turnBar").hidden = false; });
+    const overlap = await hpPlus.evaluate(async button => {
+      // Find the physical overlap after the header compacts; keep the real hit-test.
+      for(let offset=80;offset<=460;offset+=20){
+        scrollTo(0,offset);
+        await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+        if(!document.documentElement.classList.contains("hdr-away"))continue;
+        const hp=button.getBoundingClientRect(),dock=document.getElementById("rollDock").getBoundingClientRect();
+        const left=Math.max(hp.left,dock.left),right=Math.min(hp.right,dock.right);
+        const top=Math.max(hp.top,dock.top),bottom=Math.min(hp.bottom,dock.bottom);
+        if(left>=right||top>=bottom)continue;
+        const x=(left+right)/2,y=(top+bottom)/2;
+        return {x,y,hpTakesTap:button.contains(document.elementFromPoint(x,y))};
+      }
+      return null;
     });
     assert.ok(overlap, "the open Rolls panel scrolls under the HP button's area");
     assert.ok(overlap.hpTakesTap, "the sticky HP button stays in front of Rolls");
@@ -275,6 +301,7 @@ const server = http.createServer(async (req, res) => {
 
     for (const name of ["Play", "Spells", "Skills", "Gear", "More"]) {
       await tab(name).tap();
+      await assertSheetPalette(name);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, "Gestalt " + name + " fits 320px");
     }
     await tab("Skills").tap();

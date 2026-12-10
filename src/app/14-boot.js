@@ -72,7 +72,7 @@ function mobileNavSync(view) {
   mobileMore.classList.toggle("on", !available.some(([key]) => key === view));
   syncSheetTableNav();
 }
-mobileMore.addEventListener("click", () => sideOpen()); /* More opens the side menu as a panel (2026-11-24) */
+mobileMore.addEventListener("click", () => sideOpen(mobileMore)); /* More opens the side menu as a panel (2026-11-24) */
 function mobileNavigate(e) {
   const link = e.target.closest("a");
   if (!link || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -106,6 +106,7 @@ function rosterAfterLoad() {
   if (!CB.on) forgeOpen(false);
 }
 function route() {
+  if (typeof window.ruRosterBeforeRoute === "function") window.ruRosterBeforeRoute(); // internal routes keep the original sheet
   const views = (window.Portal && Portal.views) || ["home", "generate", "npc", "world", "monsters", "character", "roster", "compendium", "spells", "feats", "items", "map", "tracker", "homebrew", "requests", ...(!window.Portal?.privateMode?.() ? ["dm-settings"] : [])];
   let v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : ((window.Portal && Portal.home) || "home");
   /* Characters and My Characters are one tab (#roster) since 2026-11-19; #character (old links, a player's home) opens it with the forge form */

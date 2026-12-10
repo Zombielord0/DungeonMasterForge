@@ -94,6 +94,10 @@ const baseline = process.env.DMF_MOBILE_RESUME_BASELINE === "1";
     await select("First Standard");
     const preferred = await page.evaluate(() => rosterCur().id);
     await page.getByRole("tab", { name: "Play", exact: true }).tap();
+    const vitalsDisclosure=page.locator('details[data-table-details="vitals"]');
+    if(await vitalsDisclosure.count()&&!await vitalsDisclosure.evaluate(el=>el.open)&&!await page.locator("[data-rs=str]").isVisible()){
+      await vitalsDisclosure.locator("summary").tap();
+    }
     const ability = page.locator("[data-rs=str]");
     const changed = Number(await ability.inputValue()) === 19 ? 18 : 19;
     await ability.fill(String(changed));

@@ -108,10 +108,13 @@ function applySheetTable(c, main, state) {
   actions.className = "table-play-actions";
   actions.append(initiative, $("#rollDock", play));
   play.prepend(actions, $("#sec-attacks", play), $("[data-table-abilities]", play));
-  const advanced = sheetTableDetails("vitals", "Vitals, conditions & rests", state.open);
+  const advanced = sheetTableDetails("vitals", "Vitals, scores, conditions & rests", state.open);
   if (c.hpCur === 0 || c.concCheck) advanced.open = true;
   const advancedNodes = [...vitals.children].slice([...vitals.children].indexOf(hp));
-  advanced.append($(".rest-btns", vitals), ...advancedNodes);
+  const abilityScores = $(".abil", vitals);
+  advanced.append($(".rest-btns", vitals), ...advancedNodes, abilityScores);
+  // Keep familiar inputs and delegated handlers; only their phone presentation moves.
+  vitals.classList.add("ru-compact-vitals");
   vitals.append(advanced);
   const style = $("[data-fstyle]", play)?.closest(".field");
   if (style) setup.append(style);

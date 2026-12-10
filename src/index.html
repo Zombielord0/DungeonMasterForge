@@ -29,6 +29,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 <body>
 <button class="skip-link" type="button" id="skipLink">Skip to content</button>
 <header>
+  <button type="button" id="ruMobileMenu" class="btn ru-mobile-menu" aria-label="Open tools menu" aria-controls="fside" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <a class="ru-brand" href="#home" aria-label="Realms Unbound home"><img src="/assets/ru-wordmark.webp" alt="Realms Unbound" width="460" height="210"></a>
   <h1 class="sr-only">Realms Unbound</h1>
   <div class="ru-topnav" id="ruTopnav" role="navigation" aria-label="Main">
@@ -90,7 +91,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
     <button id="sheet-tab-gear" class="btn" type="button" role="tab" data-sheet-tab="gear" aria-controls="sheet-panel-gear" aria-selected="false" tabindex="-1">Gear</button>
     <button id="sheet-tab-more" class="btn" type="button" role="tab" data-sheet-tab="more" aria-controls="sheet-panel-more" aria-selected="false" tabindex="-1">More</button>
   </div>
-  <button class="btn" type="button" id="mobileMore" aria-controls="fside">More</button>
+  <button class="btn" type="button" id="mobileMore" aria-controls="fside" aria-expanded="false">More</button>
 </div>
 
 <div class="news-panel" id="newsPanel" role="dialog" aria-modal="false" aria-labelledby="newsTitle" hidden>
@@ -108,18 +109,22 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
       <div class="ru-rule" aria-hidden="true"><span>◆</span></div>
       <p class="ru-intro">A complete tabletop RPG toolkit for players and Dungeon Masters.</p>
       <div class="ru-roles">
-        <a class="ru-ornate ru-role ru-primary" href="#tracker"><svg class="ru-ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 41 14v20L24 44 7 34V14zM24 4v40M7 14l34 20M41 14 7 34"/></svg><span><strong>Dungeon Master</strong><small>Create and run campaigns</small></span></a>
-        <a class="ru-ornate ru-role" href="#roster"><svg class="ru-ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 40 36 8l4 4L12 44zM40 40 12 8 8 12l28 32z"/></svg><span><strong>Player</strong><small>Build and play characters</small></span></a>
+        <a class="ru-ornate ru-role ru-primary" href="#tracker"><img class="ru-home-role-icon" src="/assets/ru-home-d20.svg" alt="" width="72" height="72"><span><strong>Dungeon Master</strong><small>Create and run campaigns</small></span></a>
+        <a class="ru-ornate ru-role" href="#roster"><img class="ru-home-role-icon" src="/assets/ru-home-swords.svg" alt="" width="72" height="72"><span><strong>Player</strong><small>Build and play characters</small></span></a>
+      </div>
+      <div class="ru-home-access" id="ruHomeAccess" aria-label="Account and local play" hidden>
+        <button class="ru-ornate ru-home-access-btn" id="ruHomeSignIn" type="button"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="9" r="6"/><path d="M5 28v-3a11 11 0 0 1 22 0v3z"/></svg><span>Sign In / Create Account</span></button>
+        <button class="ru-ornate ru-home-access-btn" id="ruHomeOffline" type="button" title="DM tools only; saved in this browser. Players need an account."><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M29 3C16 2 7 8 7 21l-4 8 2 1 7-10c8-1 15-8 17-17z"/><path class="ru-quill-line" d="M7 25 24 7M12 18l-1-5M15 15l6-1"/></svg><span>Use Without Account</span></button>
       </div>
     </div>
   </div>
   <div class="ru-features" aria-label="Explore the toolkit">
-    <a class="ru-ornate ru-feature" href="#roster"><strong>Characters</strong><small>Build, manage, and play</small></a>
-    <a class="ru-ornate ru-feature" href="#compendium"><strong>Compendium</strong><small>Rules, lore, and references</small></a>
-    <a class="ru-ornate ru-feature" href="#spells"><strong>Spells</strong><small>Search, prepare, and cast</small></a>
-    <a class="ru-ornate ru-feature" href="#tracker"><strong>Encounters</strong><small>Build and run combat</small></a>
-    <a class="ru-ornate ru-feature" href="#tracker"><strong>Campaigns</strong><small>Track story, quests, and lore</small></a>
-    <a class="ru-ornate ru-feature" href="#homebrew"><strong>Homebrew</strong><small>Create and import your own content</small></a>
+    <a class="ru-ornate ru-feature" href="#roster"><span class="ru-home-tile-icon" data-icon="characters" aria-hidden="true"></span><strong>Characters</strong><small>Build, manage, and play</small></a>
+    <a class="ru-ornate ru-feature" href="#compendium"><span class="ru-home-tile-icon" data-icon="compendium" aria-hidden="true"></span><strong>Compendium</strong><small>Rules, lore, and references</small></a>
+    <a class="ru-ornate ru-feature" href="#spells"><span class="ru-home-tile-icon" data-icon="spells" aria-hidden="true"></span><strong>Spells</strong><small>Search, prepare, and cast</small></a>
+    <a class="ru-ornate ru-feature" href="#tracker"><span class="ru-home-tile-icon" data-icon="encounters" aria-hidden="true"></span><strong>Encounters</strong><small>Build and run combat</small></a>
+    <a class="ru-ornate ru-feature" href="#tracker"><span class="ru-home-tile-icon" data-icon="campaigns" aria-hidden="true"></span><strong>Campaigns</strong><small>Track story, quests, and lore</small></a>
+    <a class="ru-ornate ru-feature" href="#homebrew"><span class="ru-home-tile-icon" data-icon="homebrew" aria-hidden="true"></span><strong>Homebrew</strong><small>Create and import your own content</small></a>
   </div>
 </section>
 <section class="view" id="view-compendium">
@@ -659,6 +664,21 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 
 <!-- ================= CHARACTERS (forge, saved characters and the sheet in one tab) ================= -->
 <section class="view" id="view-roster">
+  <button type="button" id="ruRosterBack" class="btn sm ru-roster-back">‹ Character roster</button>
+  <div id="ruRosterGallery" hidden>
+    <div class="ru-roster-heading"><div class="ru-roster-heading-copy"><h2><img src="/assets/ru-home-swords.svg" width="54" height="54" alt=""> Characters</h2><p>Manage your adventurers, create new characters, and prepare for adventure.</p><div class="ru-rule" aria-hidden="true"><span>◆</span></div></div></div>
+    <div class="ru-roster-toolbar">
+      <label class="ru-roster-search"><span class="sr-only">Search characters</span><input type="search" id="ruRosterSearch" placeholder="Search characters…" autocomplete="off"></label>
+      <label><span class="sr-only">Campaign</span><select id="ruRosterCampaign"><option value="">All campaigns</option></select></label>
+      <label><span class="sr-only">Level</span><select id="ruRosterLevel"><option value="">All levels</option></select></label>
+      <label><span class="sr-only">Primary class</span><select id="ruRosterClass"><option value="">All primary classes</option></select></label>
+      <button type="button" id="ruRosterCreate" class="btn ru-roster-control ru-roster-primary">＋ Create character</button>
+      <button type="button" id="ruRosterImport" class="btn ru-roster-control">⬇ Import</button>
+    </div>
+    <div class="ru-roster-list-tools"><button type="button" class="btn sm" id="ruRosterClear">Clear filters</button></div>
+    <div id="ruRosterCards" class="ru-roster-cards"></div><p id="ruRosterEmpty" hidden></p>
+    <div class="ru-roster-footer"><span id="ruRosterCount" aria-live="polite"></span><div role="group" aria-label="Roster layout"><button type="button" class="btn ru-roster-control" id="ruRosterGrid" aria-pressed="true">▦ Grid</button><button type="button" class="btn ru-roster-control" id="ruRosterListMode" aria-pressed="false">☰ List</button></div></div>
+  </div>
   <div class="layout">
     <div class="card side" id="pcSide">
       <button id="sheetToolsClose" class="btn sm" type="button" aria-label="Close character switcher" hidden>Close</button>

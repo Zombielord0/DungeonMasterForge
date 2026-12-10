@@ -1,0 +1,303 @@
+/* RU_ROSTER_40: a presentation layer for the existing character roster. No writes to character data. */
+(function () {
+  const view = document.getElementById('view-roster'), list = document.getElementById('rosterList');
+  const gallery = document.getElementById('ruRosterGallery'), back = document.getElementById('ruRosterBack');
+  if (!view || !list || !gallery || !back) return;
+  const byId = id => document.getElementById(id);
+  const search = byId('ruRosterSearch'), campaign = byId('ruRosterCampaign'), level = byId('ruRosterLevel'), cls = byId('ruRosterClass');
+  const cards = byId('ruRosterCards'), count = byId('ruRosterCount'), grid = byId('ruRosterGrid'), linear = byId('ruRosterListMode');
+  let pending = false, mode = 'grid';
+  const favoritesByScope = new Map();
+  function favorites() { const scope = typeof rcSessionKey === 'function' ? rcSessionKey() : null; if (!scope) return null; if (!favoritesByScope.has(scope)) favoritesByScope.set(scope, new Set()); return favoritesByScope.get(scope); }
+  const node = (tag, text, className) => { const el = document.createElement(tag); if (text != null) el.textContent = text; if (className) el.className = className; return el; };
+  const normalize = x => String(x ?? '').normalize('NFKD').toLowerCase();
+  function options(select, items, allLabel) {
+    const old = select.value, all = node('option', allLabel); all.value = '';
+    select.replaceChildren(all, ...items.map(([id, name]) => { const opt = node('option', name); opt.value = id; return opt; }));
+    select.value = [...select.options].some(o => o.value === old) ? old : '';
+  }
+  function currentRows() {
+    const permitted = new Map(PCS.roster.map(c => [String(c.id), c]));
+    if (pcIsDraft(currentPC)) permitted.set(String(currentPC.id), currentPC);
+    // The original rendered roster is the authority for visibility, selection and opening.
+    return [...list.querySelectorAll('button[data-rc]:not([hidden])')].flatMap(row => {
+      const c = permitted.get(row.dataset.rc); if (!c) return [];
+      const draft = pcIsDraft(c), rawLevel = Number(CharacterProgression.isGestalt(c) ? c.characterLevel ?? c.totalLevel ?? c.level : c.totalLevel ?? c.level), lv = Number.isFinite(rawLevel) && rawLevel > 0 ? rawLevel : null;
+      const className = String(c.cls || '');
+      const ancestry = c.race ? speciesName(edOf(c), c.race) : '';
+      const description = (CharacterProgression.isGestalt(c) || (c.multi || []).length) ? classLine(c) : [className, c.subclass ? `(${c.subclass})` : ''].filter(Boolean).join(' ');
+      const owner = row.querySelector('.owner-tag')?.textContent || '';
+      return [{c,row,draft,lv,className,ancestry,description,owner,camps:[]}];
+    });
+  }
+  function render() {
+    if (gallery.hidden) return;
+    const entries = currentRows();
+    // Campaign links are existing party memberships, not invented assignments.
+    // Do not inspect DM-side campaign storage in player/private mode.
+    const availableCampaigns = !document.body.classList.contains('portal-player') && !window.Portal?.privateMode?.() ? Store.list() : [];
+    for (const entry of entries) entry.camps = availableCampaigns.filter(c => (c.party || []).some(p => p.pcId === entry.c.id));
+    const campOptions = [...new Map(entries.flatMap(e => e.camps.map(c => [String(c.id), String(c.name || 'Unnamed campaign')]))).entries()].sort((a,b)=>a[1].localeCompare(b[1]));
+    options(campaign, campOptions, 'All campaigns'); campaign.disabled = !campOptions.length;
+    options(level, [...new Set(entries.map(e=>e.lv).filter(v=>v!==null))].sort((a,b)=>a-b).map(l=>[String(l),`Level ${l}`]), 'All levels');
+    options(cls, [...new Set(entries.map(e=>e.className).filter(Boolean))].sort().map(c=>[c,c]), 'All primary classes');
+    const query = normalize(search.value.trim());
+    const visible = entries.filter(e => (!campaign.value || e.camps.some(c=>String(c.id)===campaign.value)) && (!level.value || String(e.lv)===level.value) && (!cls.value || e.className===cls.value) && (!query || normalize([e.c.name,e.ancestry,e.description,e.owner,...e.camps.map(c=>c.name)].join(' ')).includes(query)));
+    const activeId = document.activeElement?.dataset.ruCharacter, activeAction = document.activeElement?.dataset.ruCardAction;
+    const stars = favorites();
+    cards.replaceChildren(...visible.map(e=>{
+      const b = node('button',null,'ru-roster-card'); b.type='button'; b.dataset.ruCharacter=String(e.c.id);
+      b.setAttribute('aria-label',`Open ${e.c.name || 'Unnamed character'} sheet`);
+      if(e.row.classList.contains('on')) { b.classList.add('ru-roster-selected'); b.setAttribute('aria-current','true'); }
+      const portrait=node('span',null,'ru-roster-portrait'); portrait.setAttribute('aria-hidden','true');
+      const initials=String(e.c.name || '?').trim().split(/\s+/).slice(0,2).map(w=>Array.from(w)[0]||'').join('').toUpperCase();
+      portrait.append(node('span',initials,'ru-roster-monogram'));
+      const info=node('span',null,'ru-roster-info');
+      info.append(node('strong',e.c.name || 'Unnamed character','ru-roster-name'), node('span',[e.ancestry,e.description].filter(Boolean).join(' · '),'ru-roster-class'));
+      const prof=Number(e.c.prof); const stats=[e.lv!==null?`Level ${e.lv}`:'',e.c.prof!=null&&Number.isFinite(prof)?`Proficiency ${prof>=0?'+':''}${prof}`:'',`${edOf(e.c)} rules`].filter(Boolean).join(' • ');
+      info.append(node('span',stats,'ru-roster-meta'));
+      if(e.camps.length) info.append(node('span',e.camps.map(c=>c.name || 'Unnamed campaign').join(', '),'ru-roster-campaign'));
+      if(e.owner) info.append(node('span',e.owner,'ru-roster-owner'));
+      if(e.draft) info.append(node('span','New · not saved','ru-roster-draft'));
+      info.append(node('span','Open character sheet ›','ru-roster-open'));
+      b.append(portrait,info);
+      const wrap=node('article',null,'ru-roster-entry');
+      if(b.classList.contains('ru-roster-selected')) wrap.classList.add('ru-roster-selected');
+      wrap.append(b);
+      const actions=node('div',null,'ru-roster-actions');
+      const action=(kind,label,title)=>{const a=node('button',label,'btn sm ru-roster-control');a.type='button';a.dataset.ruCardAction=kind;a.dataset.ruCharacter=String(e.c.id);a.setAttribute('aria-label',`${title} ${e.c.name || 'character'}`);return a;};
+      if(stars && !e.draft){const starred=stars.has(String(e.c.id));const star=action('favorite',starred?'★':'☆',starred?'Unfavorite':'Favorite');star.setAttribute('aria-pressed',String(starred));star.title='Favorite for this session only';actions.append(star);}
+      actions.append(action('edit','Edit','Open sheet to edit'));
+      if(!e.draft) actions.append(action('export','Save file','Save character file for'),action('delete','Delete…','Open delete confirmation for'));
+      wrap.append(actions);return wrap;
+    }));
+    count.textContent=`${visible.length} of ${entries.length} ${entries.length===1?'character':'characters'}`;
+    byId('ruRosterEmpty').hidden=visible.length!==0;
+    byId('ruRosterEmpty').textContent=entries.length?'No characters match these filters.':'No characters yet. Create or import a character to begin.';
+    if(activeId) [...cards.querySelectorAll('button[data-ru-character]')].find(b=>b.dataset.ruCharacter===activeId&&b.dataset.ruCardAction===activeAction)?.focus({preventScroll:true});
+  }
+  function setMode(next){mode=next; cards.classList.toggle('ru-roster-linear',mode==='list');grid.setAttribute('aria-pressed',String(mode==='grid'));linear.setAttribute('aria-pressed',String(mode==='list'));}
+  function show(on) {
+    // Never mask the existing in-combat sheet or unfinished builder.
+    if(on && (FIGHT.sheet || CB.on || byId('forgeBox').open)) return;
+    if (gallery.hidden === !on) { if(on) render(); return; }
+    gallery.hidden=!on; view.classList.toggle('ru-gallery-open',on);
+    if(on){render();window.scrollTo({top:0,behavior:'instant'});}
+  }
+  for(const el of [search,campaign,level,cls]) el.addEventListener('input',render);
+  grid.addEventListener('click',()=>setMode('grid'));linear.addEventListener('click',()=>setMode('list'));
+  byId('ruRosterClear').addEventListener('click',()=>{search.value=campaign.value=level.value=cls.value='';render();search.focus();});
+  back.addEventListener('click',()=>{show(true);if(!gallery.hidden) search.focus();});
+  cards.addEventListener('click',e=>{
+    const b=e.target.closest('button[data-ru-character]');if(!b)return;
+    const id=b.dataset.ruCharacter, kind=b.dataset.ruCardAction;
+    const original=[...list.querySelectorAll('button[data-rc]:not([hidden])')].find(row=>row.dataset.rc===id);
+    if(!original)return;
+    if(kind==='favorite'){const stars=favorites();if(stars){stars.has(id)?stars.delete(id):stars.add(id);render();}return;}
+    show(false);original.click();
+    // Select through the native handler first; never export/delete a different character.
+    if(!kind || typeof rosterCur!=='function' || String(rosterCur()?.id)!==id)return;
+    const main=byId('rosterMain');if(!main)return;
+    if(kind==='edit'){
+      if(CharacterProgression.isGestalt(rosterCur())){
+        const edit=main.querySelector('button[data-gbedit]');
+        if(edit&&!edit.disabled&&!edit.hidden){revealSheetTableTarget(edit);edit.click();}
+      }else{
+        const field=main.querySelector('[data-rf="name"], .title-input');
+        if(field){revealSheetTableTarget(field);foldOpen(field);if(field.getClientRects().length){field.focus({preventScroll:true});field.scrollIntoView({block:'center'});}}
+      }
+      return;
+    }
+    const control=main.querySelector(kind==='export'?'[data-pcfile]':kind==='delete'?'[data-delete-character]':'[data-ru-unused]');
+    if(control&&!control.disabled&&!control.hidden)control.click();
+  });
+  byId('ruRosterCreate').addEventListener('click',()=>{show(false);forgeOpen(true);byId('forgeBox').querySelector('summary')?.focus();});
+  byId('ruRosterImport').addEventListener('click',()=>{show(false);byId('impCharBtn').click();});
+  // Deliberately preserve direct #roster / #character links and all internal sheet routes.
+  // Only an explicit click on existing primary navigation opens the gallery.
+  document.addEventListener('click',e=>{
+    if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    // The phone's bottom Sheet shortcut resumes play; only Characters tools open the gallery.
+    const a=e.target.closest('#ruTopnav a[href="#roster"], #fside nav a[href="#roster"], #view-home a[href="#roster"]');
+    if(!a||a.hidden)return;
+    if(location.hash==='#roster'&&view.classList.contains('active')) show(true);
+    else pending=true;
+  },true);
+  // Existing internal routes (including fight returns and sidebar search) must expose the original sheet.
+  window.ruRosterBeforeRoute=()=>show(false);
+  window.addEventListener('hashchange',()=>{const open=pending&&location.hash==='#roster'&&view.classList.contains('active');pending=false;show(open);});
+  new MutationObserver(()=>{if(!view.classList.contains('active'))show(false);}).observe(view,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(render).observe(list,{childList:true,subtree:true,characterData:true});
+  new MutationObserver(render).observe(document.body,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(()=>{if(byId('forgeBox').open)show(false);}).observe(byId('forgeBox'),{attributes:true,attributeFilter:['open']});
+})();
+
+/* Desktop character overview: read the native sheet, never replace or calculate its mechanics. */
+(function () {
+  const main=document.getElementById('rosterMain'), view=document.getElementById('view-roster');
+  if(!main||!view)return;
+  const summary=document.createElement('section');summary.id='ruSheetSummary';summary.hidden=true;summary.setAttribute('aria-label','Character overview');main.before(summary);
+  const make=(tag,text,cls)=>{const x=document.createElement(tag);if(text!=null)x.textContent=text;if(cls)x.className=cls;return x;};
+  const read=selector=>{const x=main.querySelector(selector);return x ? String('value' in x ? x.value : x.textContent).trim():'';};
+  let scheduled=false;
+  const portraitUrl=c=>typeof c?.portrait==='string'&&c.portrait.length<=70000&&/^data:image\/(?:webp|jpeg);base64,[a-z0-9+/]+={0,2}$/i.test(c.portrait)?c.portrait:'';
+  const canEditPortrait=c=>!!c&&rcSessionKey()!==null&&(
+    window.Portal?.signedIn?.()?window.Portal.canEditPortrait(c):pcIsDraft(c)||PCS.roster.includes(c));
+  const phonePortraitState=new WeakMap();
+  async function resizePortrait(file){
+    if(!/^(image\/(png|jpeg|webp))$/i.test(file.type)||file.size>12*1024*1024)throw Error('Choose a PNG, JPG or WebP under 12 MB.');
+    const blobUrl=URL.createObjectURL(file),image=new Image();
+    try{
+      image.src=blobUrl;
+      await image.decode();
+      const w=image.naturalWidth,h=image.naturalHeight;
+      if(!w||!h||w*h>40000000)throw Error('Choose an image under 40 megapixels.');
+      const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+      for(const limit of [512,384,256,192]){
+        const scale=Math.min(1,limit/Math.max(w,h));
+        canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
+        ctx.fillStyle='#21170f';ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(image,0,0,canvas.width,canvas.height);
+        for(const type of ['image/webp','image/jpeg']){
+          const out=canvas.toDataURL(type,.8);
+          if(portraitUrl({portrait:out}))return out;
+        }
+      }
+      throw Error('That portrait could not be resized. Try a smaller image.');
+    } finally{URL.revokeObjectURL(blobUrl);}
+  }
+  const playing=()=>view.classList.contains('active')&&!view.classList.contains('ru-gallery-open')&&!document.getElementById('forgeBox')?.open&&!CB.on;
+  function portraitWidget(c,name,phone=false){
+    const url=portraitUrl(c),edit=canEditPortrait(c), cScope=rcSessionKey();
+    const outer=make('div',null,phone?'ru-phone-portrait':'ru-roster-portrait ru-sheet-portrait');
+    outer.dataset.ruPortrait='';
+    const mark=make('span',name.trim().split(/\s+/).slice(0,2).map(w=>Array.from(w)[0]||'').join('').toUpperCase(),'ru-roster-monogram');
+    if(url){
+      const img=make('img',null,'ru-character-portrait-img');
+      img.alt='';img.decoding='async';img.src=url;
+      img.addEventListener('error',()=>img.replaceWith(mark),{once:true});
+      outer.append(img);
+    }else outer.append(mark);
+    if(!edit&&!url){outer.setAttribute('role','img');outer.setAttribute('aria-label','Character portrait placeholder');return outer;}
+    const actionLabel=url?'View character portrait':'Import character portrait';
+    const open=make('button',phone?'':(url?'View portrait':'Import portrait'),'ru-portrait-trigger');
+    open.type='button';open.dataset.portraitAction='';open.setAttribute('aria-label',actionLabel);
+    if(phone){open.title=actionLabel;const cue=make('span',url?'View':'+','ru-phone-portrait-cue');cue.setAttribute('aria-hidden','true');open.append(cue);}
+    open.addEventListener('click',()=>{
+      if(!playing()||rosterCur()!==c||(!url&&!canEditPortrait(c)))return;
+      const dialog=make('dialog',null,'ru-portrait-dialog'),title=make('h2','Character portrait');
+      title.id='ruPortraitDialogTitle';dialog.setAttribute('aria-labelledby',title.id);
+      const controls=make('div',null,'ru-portrait-dialog-actions');
+      const close=make('button','Close','btn');close.type='button';close.autofocus=true;
+      close.addEventListener('click',()=>dialog.close());controls.append(close);
+      dialog.append(title);
+      if(url){
+        const full=make('img',null,'ru-portrait-view-image');
+        full.alt=name+' portrait';full.src=url;dialog.append(full);
+      }
+      dialog.addEventListener('close',()=>{dialog.remove();if(open.isConnected)open.focus({preventScroll:true});},{once:true});
+      if(!canEditPortrait(c)){dialog.append(controls);document.body.append(dialog);dialog.showModal();return;}
+      const note=make('p','Choose a PNG, JPG or WebP. The resized portrait is saved with this character and is visible wherever the sheet is shared.');
+      const input=make('input');input.type='file';input.accept='image/png,image/jpeg,image/webp';input.setAttribute('aria-label','Choose portrait image');
+      const error=make('p');error.setAttribute('role','status');
+      const stillHere=()=>dialog.open&&playing()&&rosterCur()===c&&cScope===rcSessionKey()&&canEditPortrait(c);
+      const save=value=>{
+        if(!stillHere())throw Error('Reopen the current character to edit its portrait.');
+        if(value)c.portrait=value;else delete c.portrait;
+        pcPersist();
+        dialog.close();queue();
+      };
+      if(url){
+        const remove=make('button','Remove portrait','btn');remove.type='button';
+        remove.addEventListener('click',()=>{try{save('');}catch(e){error.textContent=e.message;}});
+        controls.append(remove);
+      }
+      input.addEventListener('change',async()=>{
+        const file=input.files?.[0];if(!file)return;
+        input.disabled=true;error.textContent='Resizing…';
+        try{save(await resizePortrait(file));}
+        catch(e){error.textContent=e.message||'Could not read that image.';}
+        finally{input.disabled=false;input.value='';}
+      });
+      dialog.append(note,input,error,controls);document.body.append(dialog);dialog.showModal();
+    });
+    outer.append(open);return outer;
+  }
+  function sync(){
+    scheduled=false;
+    const c=typeof rosterCur==='function'?rosterCur():null;
+    const quick=main.querySelector('.mobile-sheet-quick');
+    if(!c||!playing()){summary.hidden=true;return;}
+    const mobile=main.querySelector('#sheetTablePanels');
+    const compactHeader=mobile?quick?.querySelector('.table-strip-heading'):main.querySelector('.gb-sheet [data-gbhead]')?.parentElement?.parentElement;
+    if(mobile||!quick){
+      summary.hidden=true;
+      if(!compactHeader)return;
+      const old=compactHeader.querySelector('[data-ru-portrait]');
+      const state={c,name:String(c.name||'Unnamed character'),url:portraitUrl(c),edit:canEditPortrait(c)};
+      const last=old&&phonePortraitState.get(old);
+      if(!last||Object.keys(state).some(key=>last[key]!==state[key])){
+        const restoreFocus=old?.contains(document.activeElement);
+        const next=portraitWidget(c,state.name,true);
+        if(!mobile)next.classList.add('ru-gestalt-desktop-portrait');
+        phonePortraitState.set(next,state);
+        if(old)old.replaceWith(next);else compactHeader.prepend(next);
+        if(restoreFocus)next.querySelector('button')?.focus({preventScroll:true});
+      }
+      return;
+    }
+    const gestalt=CharacterProgression.isGestalt(c);
+    const hp=read('[data-rf="hpCur"]')||read('[data-quick-hp]'),max=read('[data-rf="hp"]')||read('[data-quick-vital="hp"]'),ac=read('[data-rf="ac"]')||read('[data-quick-vital="ac"]');
+    const initiative=!gestalt&&c.init!=null&&Number.isFinite(Number(c.init))?`${Number(c.init)>=0?'+':''}${Number(c.init)}`:'';
+    const initiativeControl=()=>main.querySelector('button[data-roll="init"]');
+    const nativeInitiative=initiativeControl();
+    const canRollInitiative=!!(initiative&&nativeInitiative&&!nativeInitiative.disabled&&!nativeInitiative.hidden);
+
+    const name=read('[data-rf="name"]')||String(c.name||'Unnamed character');
+    const description=[c.race?speciesName(edOf(c),c.race):'',gestalt||(c.multi||[]).length?classLine(c):[c.cls,c.subclass?`(${c.subclass})`:''].filter(Boolean).join(' '),`Level ${gestalt?c.characterLevel??c.level??'—':c.totalLevel??c.level??'—'}`,`${edOf(c)} rules`].filter(Boolean).join(' · ');
+    const content=make('div',null,'ru-sheet-summary-content'), head=make('div',null,'ru-sheet-head');
+    const iconPaths={"hp":"<path d=\"M12 21S2 14.5 2 8a5.2 5.2 0 0 1 10-2 5.2 5.2 0 0 1 10 2c0 6.5-10 13-10 13Z\"/>","ac":"<path d=\"M12 2 21 6v6c0 5-4 8-9 10-5-2-9-5-9-10V6Z\"/><path d=\"M12 5v13\" fill=\"none\" stroke=\"#7a451c\" stroke-width=\"1.4\"/>","init":"<path d=\"m3 2 4 1 12 12-3 3L4 6Z M21 2l-4 1L5 15l3 3L20 6Z\"/><path d=\"m3 14 7 7m-6-2-2 2m12-1 7-7m-2 6 2 2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>","edit":"<path d=\"M5 16 16 5l3 3L8 19l-4 1z\"/><path d=\"m14 7 3 3\" fill=\"none\" stroke=\"#76451e\" stroke-width=\"1.3\"/>"};
+    function icon(kind){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');s.setAttribute('class','ru-sheet-icon');s.setAttribute('fill','currentColor');s.innerHTML=iconPaths[kind];return s;}
+    const portrait=portraitWidget(c,name);
+    const identity=make('div',null,'ru-sheet-identity'),title=make('div',null,'ru-sheet-title');title.append(make('h2',name));
+    const edit=make('button',null,'ru-sheet-edit');edit.type='button';edit.setAttribute('aria-label','Edit character name');edit.title='Edit character name';edit.append(icon('edit'));
+    const nameField=()=>main.querySelector('[data-rf="name"], .title-input');edit.hidden=!nameField();edit.addEventListener('click',()=>{const field=nameField();if(field&&field.getClientRects().length){field.scrollIntoView({block:'center'});field.focus({preventScroll:true});}});title.append(edit);identity.append(title,make('p',description));head.append(portrait,identity);content.append(head);
+    const vitals=make('div',null,'ru-sheet-vitals');
+    for(const [kind,label,value] of [['hp','HP',hp!==''&&max!==''?`${hp} / ${max}`:''],['ac','AC',ac],['init','Initiative',initiative]]){
+      const interactive=kind==='init'&&canRollInitiative;
+      const tile=make(interactive?'button':'div',null,'ru-sheet-vital');
+      tile.dataset.kind=kind;
+      const caption=make('small',null,'ru-vital-caption');
+      caption.append(icon(kind),make('span',label));
+      tile.append(caption,make('strong',value||'—'));
+      if(interactive){
+        tile.type='button';
+        tile.dataset.ruInitiative='';
+        tile.setAttribute('aria-label',`Roll initiative (${value})`);
+        tile.append(make('span','Roll','ru-initiative-cue'));
+        tile.addEventListener('click',()=>{
+          const control=initiativeControl();
+          // The current native control owns dice, modifiers, roll history and rule effects.
+          if(rosterCur()===c&&view.classList.contains('active')&&!view.classList.contains('ru-gallery-open')
+             &&!document.getElementById('forgeBox')?.open&&!CB.on&&control&&!control.disabled&&!control.hidden)control.click();
+        });
+      }
+      vitals.append(tile);
+    }
+    content.append(vitals);
+    const jumps=make('div',null,'ru-sheet-jumps');jumps.setAttribute('role','group');jumps.setAttribute('aria-label','Jump to sheet section');
+    const sections=[['Play','[data-table-vitals], #sec-hp'],['Attacks','#sec-attacks'],['Spells','#sec-spells, [data-table-group="spells"]'],['Skills','[data-table-group="skills"]'],['Gear','#sec-gear, [data-table-group="gear"]'],['Features','#sec-features'],['Notes','#sec-notes, [data-table-more="notes"]']];
+    for(const [label,selector] of sections){if(!main.querySelector(selector))continue;const b=make('button',label,'btn ru-roster-control');b.type='button';b.addEventListener('click',()=>{const dest=main.querySelector(selector);if(dest){revealSheetTableTarget(dest);foldOpen(dest);if(dest.getClientRects().length)dest.scrollIntoView({block:'start',behavior:'instant'});}});jumps.append(b);}
+    const actions=make('div',null,'ru-sheet-quick');actions.setAttribute('role','group');actions.setAttribute('aria-label','Existing character actions');
+    for(const [label,selector] of [['Short rest','[data-rest="short"], [data-gbrest="short"]'],['Long rest','[data-rest="long"], [data-gbrest="long"]']]){const native=main.querySelector(selector);if(!native)continue;const b=make('button',label,'btn ru-roster-control ru-roster-primary');b.type='button';b.disabled=native.disabled;b.addEventListener('click',()=>{const control=main.querySelector(selector);if(control&&!control.disabled&&control.getClientRects().length)control.click();});actions.append(b);}
+    const focus=document.activeElement, focusLabel=summary.contains(focus)?focus.textContent:null;
+    summary.replaceChildren(content,jumps,actions);summary.hidden=false;
+    if(focus?.matches('[data-portrait-action]'))summary.querySelector('[data-portrait-action]')?.focus({preventScroll:true});
+    else if(focus?.matches('[data-ru-initiative]'))summary.querySelector('[data-ru-initiative]')?.focus({preventScroll:true});
+    else if(focusLabel)[...summary.querySelectorAll('button')].find(b=>b.textContent===focusLabel)?.focus({preventScroll:true});
+  }
+  function queue(){if(scheduled)return;scheduled=true;requestAnimationFrame(sync);}
+  new MutationObserver(queue).observe(main,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['value','disabled']});
+  new MutationObserver(queue).observe(view,{attributes:true,attributeFilter:['class']});
+  main.addEventListener('input',queue);main.addEventListener('change',queue);queue();
+})();
