@@ -63,8 +63,15 @@ const server = http.createServer(async (req, res) => {
         const surfaces=[...panel.querySelectorAll(":is(.sec,.card):not(.ru-compact-vitals)")]
           .filter(el=>el.getBoundingClientRect().height>0)
           .map(el=>css(el).backgroundImage);
-        return {canvas:css(panel).backgroundColor,surfaces};
+        const options=[...panel.querySelectorAll("button.btn,button.icon-btn,details[data-table-details]>summary"),
+          ...document.querySelectorAll("#sheetTableTabs [role=tab]")]
+          .filter(el=>el.getClientRects().length && !el.hidden);
+        return {canvas:css(panel).backgroundColor,surfaces,
+          options:options.length, missed:options.filter(el=>!css(el).borderImageSource.includes("ru-home-antique-frame"))
+            .map(el=>el.getAttribute("aria-label")||el.textContent.trim()).slice(0,8)};
       });
+      assert.ok(colors.options >= 5, name+" has visible options and tabs");
+      assert.deepEqual(colors.missed, [], name+" uses the antique rim on every visible action or tab");
       assert.equal(colors.canvas,"rgb(24, 17, 12)",name+" uses the shared warm canvas");
       assert.ok(colors.surfaces.every(c=>c.includes("rgb(48, 34, 24)")&&c.includes("rgb(28, 20, 14)")),name+" has no old cool card gradients: "+JSON.stringify(colors.surfaces));
     }

@@ -885,3 +885,40 @@ body:has(#view-home.active) :is(.ru-link.active,.ru-drop[open]>summary),
   font-family:system-ui,sans-serif;
   font-weight:400;font-variant-numeric:lining-nums tabular-nums;
 }
+
+/* Use the same rim on every sheet's navigation, action controls and folded
+   option groups. Compact controls get a thinner rim, without adding padding
+   or changing the dimensions of mobile touch targets. */
+body:has(#view-roster.active) {
+  --ru-sheet-ornate-rim:url("/assets/ru-home-antique-frame.svg");
+}
+#view-roster.active #rosterMain :is(button.btn,button.icon-btn,details[data-table-details]>summary,.sheet-jump [data-jump]),
+body:has(#view-roster.active) #sheetTableTabs [role="tab"],
+body:has(#view-roster.active) #characterReference :is(button.btn,[role="tab"]),
+body:has(#view-roster.active) :is(#actModal,#choiceModal,#lvModal,#impCharModal,#featModal) .box button.btn{
+  border-image-source:var(--ru-sheet-ornate-rim);
+  border-image-slice:26;
+  border-image-width:8px;
+  border-image-repeat:stretch;
+  border-radius:8px;
+}
+#view-roster.active #rosterMain :is(button.icon-btn,.btn.sm),
+body:has(#view-roster.active) #sheetTableTabs [role="tab"]{
+  border-image-width:6px;
+  border-radius:6px;
+}
+#view-roster.active #rosterMain details[data-table-details]>summary{
+  border:1px solid var(--ru-sheet-border);
+  border-image:var(--ru-sheet-ornate-rim) 26 / 10px stretch;
+  border-radius:10px;
+}
+#view-roster.active #rosterMain :is(.roll-dock,.sp-detail),
+body:has(#view-roster.active) :is(#characterReference,:is(#actModal,#choiceModal,#lvModal,#impCharModal,#featModal) .box){
+  border-image:var(--ru-sheet-ornate-rim) 26 / 12px stretch;
+  border-radius:11px;
+}
+#view-roster.active #rosterMain :is(button.btn,button.icon-btn,details[data-table-details]>summary):focus-visible,
+body:has(#view-roster.active) #sheetTableTabs [role="tab"]:focus-visible{
+  outline:2px solid var(--ru-gold-bright);
+  outline-offset:-2px;
+}
