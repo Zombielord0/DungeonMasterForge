@@ -200,6 +200,21 @@ async function checkLogoAtScroll(p, label, phone) {
     check("the logo goes Home", await active(p) === "view-home");
     await p.click('#view-home .ru-feature[href="#spells"]'); await p.waitForTimeout(400);
     check("a Home tile opens its tab", await active(p) === "view-spells");
+    const sidebarLook = async () => p.evaluate(() => {
+      const nav=document.querySelector("#fside nav");
+      const active=nav.querySelector("a.active"), frame=getComputedStyle(nav);
+      const before=key=>getComputedStyle(nav.querySelector(`[data-view="${key}"]`),"::before").maskImage;
+      return {frame:frame.borderImageSource, selected:getComputedStyle(active,"::after").borderImageSource,
+        icons:["generate","roster","compendium","spells","items"].map(before), route:active.dataset.view};
+    });
+    const rulesLook=await sidebarLook();
+    await p.click('#fside [data-view="map"]');
+    await p.waitForSelector("#view-map.active");
+    const prepLook=await sidebarLook();
+    check("Prep and Rules share the sidebar frame and the same route icons",
+      [rulesLook,prepLook].every(x=>x.frame.includes("ru-home-antique-frame") && x.selected.includes("ru-home-antique-frame") && x.icons.every(i=>i.startsWith("url("))) &&
+      rulesLook.route==="spells" && prepLook.route==="map" && JSON.stringify(rulesLook.icons)===JSON.stringify(prepLook.icons));
+
     /* Live character gallery: fixture records are generated only in this test browser. */
     await p.evaluate(() => { const c = generateCharacter({seed:"ru-roster-regression",name:"Gallery regression hero",cls:"Fighter",level:5,ed:"2024"}); pcEnsure(c); PCS.roster=[c]; renderRosterTab(); });
     await p.click(".ru-brand"); await p.waitForTimeout(200);
