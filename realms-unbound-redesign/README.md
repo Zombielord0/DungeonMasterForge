@@ -6,9 +6,9 @@ Open [index.html](index.html) locally. The prototype runs offline, with no build
 
 - Tap or keyboard-activate the Initiative tile to roll. Results appear under vitals, use the active sample’s modifier, and clear when switching characters.
 - One compact header: portrait placeholder, identity, HP, AC and initiative. The roster opens on demand, and character setup is not part of the turn flow.
-- Desktop opens a framed ability/attacks/conditions view. Phone puts attacks immediately after the tabs, keeps touch targets large, and starts Conditions collapsed. The fixed bottom bar keeps Characters, Compendium, Spells and More visible, separate from the sheet tabs.
+- Desktop opens a framed ability/attacks/conditions view. Phone puts attacks immediately after the tabs, keeps touch targets large, and starts Conditions and Ability Scores collapsed. The fixed bottom bar keeps Characters, Compendium, Spells and More visible, separate from the sheet tabs.
 - Aged gold frames mark the panels, with quieter inner rows and crimson reserved for selection and roll controls. The inactive Player Tools entries are visibly borderless.
-- Uses the approved Stage 4 frame, textures and roster edge art from the Realms Unbound Complete Project Handoff. The portrait intentionally remains a monogram.
+- Uses the approved Stage 4 frame, textures and roster edge art from the Realms Unbound Complete Project Handoff. Without a photo, the portrait shows initials. Tap the portrait frame to add, replace, or remove a JPG, PNG, or WebP; the standalone demo saves it only in this browser.
 
 ## Integration boundary
 

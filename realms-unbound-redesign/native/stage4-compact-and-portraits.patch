@@ -1,0 +1,399 @@
+diff --git a/src/app/13j-table-view.js b/src/app/13j-table-view.js
+index fb310dea7..5481ef9f6 100644
+--- a/src/app/13j-table-view.js
++++ b/src/app/13j-table-view.js
+@@ -108,10 +108,13 @@ function applySheetTable(c, main, state) {
+   actions.className = "table-play-actions";
+   actions.append(initiative, $("#rollDock", play));
+   play.prepend(actions, $("#sec-attacks", play), $("[data-table-abilities]", play));
+-  const advanced = sheetTableDetails("vitals", "Vitals, conditions & rests", state.open);
++  const advanced = sheetTableDetails("vitals", "Vitals, scores, conditions & rests", state.open);
+   if (c.hpCur === 0 || c.concCheck) advanced.open = true;
+   const advancedNodes = [...vitals.children].slice([...vitals.children].indexOf(hp));
+-  advanced.append($(".rest-btns", vitals), ...advancedNodes);
++  const abilityScores = $(".abil", vitals);
++  advanced.append($(".rest-btns", vitals), ...advancedNodes, abilityScores);
++  // Keep familiar inputs and delegated handlers; only their phone presentation moves.
++  vitals.classList.add("ru-compact-vitals");
+   vitals.append(advanced);
+   const style = $("[data-fstyle]", play)?.closest(".field");
+   if (style) setup.append(style);
+diff --git a/src/app/18-news.js b/src/app/18-news.js
+index 27e5131b5..44fb8dc8d 100644
+--- a/src/app/18-news.js
++++ b/src/app/18-news.js
+@@ -2,6 +2,7 @@
+    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
+ 
+ const NEWS = [
++  { id:"2026-12-10-ru-character-portraits", date:"2026-12-10", title:"Add a portrait to your character sheet", go:"roster", items:["Select the portrait frame on a Standard or Gestalt sheet to import or replace a JPG, PNG or WebP. The Forge resizes it for phone and desktop. Portraits are saved with the character."] },
+   { id:"2026-12-10-ru-sheet-initiative-tile", date:"2026-12-10", title:"Roll initiative from your character overview", go:"roster", items:["Tap the crossed-swords Initiative tile on a standard character sheet. It uses your existing dice settings and sends the result to Rolls."] },
+   { id:"2026-12-10-ru-character-roster", date:"2026-12-10", title:"Realms Unbound: Characters gallery", go:"roster", items:["Browse your existing characters with antique framed cards, search and filters, and switch between grid and list views. Card shortcuts use the existing edit, file export and delete confirmation handlers. An antique sheet overview displays existing vitals and native rest and initiative controls. Creation, import and character rules remain unchanged."] },
+   { id:"2026-12-10-ru-home-shortcuts", date:"2026-12-10", title:"Realms Unbound: account shortcuts on Home", go:"home", items:["Sign in, create an account, or continue locally from the Home screen. The artwork and tool tiles make better use of the available space."] },
+diff --git a/src/app/23-ru-roster-gallery.js b/src/app/23-ru-roster-gallery.js
+index 323f7580b..ca910cf6a 100644
+--- a/src/app/23-ru-roster-gallery.js
++++ b/src/app/23-ru-roster-gallery.js
+@@ -130,11 +130,104 @@
+   const make=(tag,text,cls)=>{const x=document.createElement(tag);if(text!=null)x.textContent=text;if(cls)x.className=cls;return x;};
+   const read=selector=>{const x=main.querySelector(selector);return x ? String('value' in x ? x.value : x.textContent).trim():'';};
+   let scheduled=false;
++  const portraitUrl=c=>typeof c?.portrait==='string'&&c.portrait.length<=70000&&/^data:image\/(?:webp|jpeg);base64,[a-z0-9+/]+={0,2}$/i.test(c.portrait)?c.portrait:'';
++  const canEditPortrait=c=>!!c&&rcSessionKey()!==null&&(
++    window.Portal?.signedIn?.()?window.Portal.canEditPortrait(c):pcIsDraft(c)||PCS.roster.includes(c));
++  const phonePortraitState=new WeakMap();
++  async function resizePortrait(file){
++    if(!/^(image\/(png|jpeg|webp))$/i.test(file.type)||file.size>12*1024*1024)throw Error('Choose a PNG, JPG or WebP under 12 MB.');
++    const blobUrl=URL.createObjectURL(file),image=new Image();
++    try{
++      image.src=blobUrl;
++      await image.decode();
++      const w=image.naturalWidth,h=image.naturalHeight;
++      if(!w||!h||w*h>40000000)throw Error('Choose an image under 40 megapixels.');
++      const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
++      for(const limit of [512,384,256,192]){
++        const scale=Math.min(1,limit/Math.max(w,h));
++        canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
++        ctx.fillStyle='#21170f';ctx.fillRect(0,0,canvas.width,canvas.height);
++        ctx.drawImage(image,0,0,canvas.width,canvas.height);
++        for(const type of ['image/webp','image/jpeg']){
++          const out=canvas.toDataURL(type,.8);
++          if(portraitUrl({portrait:out}))return out;
++        }
++      }
++      throw Error('That portrait could not be resized. Try a smaller image.');
++    } finally{URL.revokeObjectURL(blobUrl);}
++  }
++  const playing=()=>view.classList.contains('active')&&!view.classList.contains('ru-gallery-open')&&!document.getElementById('forgeBox')?.open&&!CB.on;
++  function portraitWidget(c,name,phone=false){
++    const url=portraitUrl(c),edit=canEditPortrait(c), cScope=rcSessionKey();
++    const outer=make('div',null,phone?'ru-phone-portrait':'ru-roster-portrait ru-sheet-portrait');
++    outer.dataset.ruPortrait='';
++    const mark=make('span',name.trim().split(/\s+/).slice(0,2).map(w=>Array.from(w)[0]||'').join('').toUpperCase(),'ru-roster-monogram');
++    if(url){
++      const img=make('img',null,'ru-character-portrait-img');
++      img.alt='';img.decoding='async';img.src=url;
++      img.addEventListener('error',()=>img.replaceWith(mark),{once:true});
++      outer.append(img);
++    }else outer.append(mark);
++    if(!edit){outer.setAttribute('role','img');outer.setAttribute('aria-label',url?'Character portrait':'Character portrait placeholder');return outer;}
++    const open=make('button',phone?'':(url?'Edit portrait':'Import portrait'),'ru-portrait-trigger');
++    open.type='button';open.dataset.portraitAction='';open.setAttribute('aria-label',url?'Edit character portrait':'Import character portrait');
++    if(phone){open.title=url?'Edit character portrait':'Import character portrait';const cue=make('span',url?'✎':'+','ru-phone-portrait-cue');cue.setAttribute('aria-hidden','true');open.append(cue);}
++    open.addEventListener('click',()=>{
++      if(!playing()||rosterCur()!==c||!canEditPortrait(c))return;
++      const dialog=make('dialog',null,'ru-portrait-dialog'),title=make('h2','Character portrait');
++      title.id='ruPortraitDialogTitle';dialog.setAttribute('aria-labelledby',title.id);
++      const note=make('p','Choose a PNG, JPG or WebP. The resized portrait is saved with this character and is visible wherever the sheet is shared.');
++      const input=make('input');input.type='file';input.accept='image/png,image/jpeg,image/webp';input.setAttribute('aria-label','Choose portrait image');
++      const error=make('p');error.setAttribute('role','status');
++      const controls=make('div',null,'ru-portrait-dialog-actions');
++      const close=make('button','Cancel','btn');close.type='button';close.addEventListener('click',()=>dialog.close());controls.append(close);
++      const stillHere=()=>dialog.open&&playing()&&rosterCur()===c&&cScope===rcSessionKey()&&canEditPortrait(c);
++      const save=value=>{
++        if(!stillHere())throw Error('Reopen the current character to edit its portrait.');
++        if(value)c.portrait=value;else delete c.portrait;
++        pcPersist();
++        dialog.close();queue();
++      };
++      if(url){
++        const remove=make('button','Remove portrait','btn');remove.type='button';
++        remove.addEventListener('click',()=>{try{save('');}catch(e){error.textContent=e.message;}});
++        controls.append(remove);
++      }
++      input.addEventListener('change',async()=>{
++        const file=input.files?.[0];if(!file)return;
++        input.disabled=true;error.textContent='Resizing…';
++        try{save(await resizePortrait(file));}
++        catch(e){error.textContent=e.message||'Could not read that image.';}
++        finally{input.disabled=false;input.value='';}
++      });
++      dialog.addEventListener('close',()=>{dialog.remove();if(open.isConnected)open.focus({preventScroll:true});},{once:true});
++      dialog.append(title,note,input,error,controls);document.body.append(dialog);dialog.showModal();
++    });
++    outer.append(open);return outer;
++  }
+   function sync(){
+     scheduled=false;
+     const c=typeof rosterCur==='function'?rosterCur():null;
+     const quick=main.querySelector('.mobile-sheet-quick');
+-    if(!c||!quick||!view.classList.contains('active')||view.classList.contains('ru-gallery-open')||document.getElementById('forgeBox')?.open||CB.on){summary.hidden=true;return;}
++    if(!c||!playing()){summary.hidden=true;return;}
++    const mobile=main.querySelector('#sheetTablePanels');
++    const compactHeader=mobile?quick?.querySelector('.table-strip-heading'):main.querySelector('.gb-sheet [data-gbhead]')?.parentElement?.parentElement;
++    if(mobile||!quick){
++      summary.hidden=true;
++      if(!compactHeader)return;
++      const old=compactHeader.querySelector('[data-ru-portrait]');
++      const state={c,name:String(c.name||'Unnamed character'),url:portraitUrl(c),edit:canEditPortrait(c)};
++      const last=old&&phonePortraitState.get(old);
++      if(!last||Object.keys(state).some(key=>last[key]!==state[key])){
++        const restoreFocus=old?.contains(document.activeElement);
++        const next=portraitWidget(c,state.name,true);
++        if(!mobile)next.classList.add('ru-gestalt-desktop-portrait');
++        phonePortraitState.set(next,state);
++        if(old)old.replaceWith(next);else compactHeader.prepend(next);
++        if(restoreFocus)next.querySelector('button')?.focus({preventScroll:true});
++      }
++      return;
++    }
+     const gestalt=CharacterProgression.isGestalt(c);
+     const hp=read('[data-rf="hpCur"]')||read('[data-quick-hp]'),max=read('[data-rf="hp"]')||read('[data-quick-vital="hp"]'),ac=read('[data-rf="ac"]')||read('[data-quick-vital="ac"]');
+     const initiative=!gestalt&&c.init!=null&&Number.isFinite(Number(c.init))?`${Number(c.init)>=0?'+':''}${Number(c.init)}`:'';
+@@ -147,7 +240,7 @@
+     const content=make('div',null,'ru-sheet-summary-content'), head=make('div',null,'ru-sheet-head');
+     const iconPaths={"hp":"<path d=\"M12 21S2 14.5 2 8a5.2 5.2 0 0 1 10-2 5.2 5.2 0 0 1 10 2c0 6.5-10 13-10 13Z\"/>","ac":"<path d=\"M12 2 21 6v6c0 5-4 8-9 10-5-2-9-5-9-10V6Z\"/><path d=\"M12 5v13\" fill=\"none\" stroke=\"#7a451c\" stroke-width=\"1.4\"/>","init":"<path d=\"m3 2 4 1 12 12-3 3L4 6Z M21 2l-4 1L5 15l3 3L20 6Z\"/><path d=\"m3 14 7 7m-6-2-2 2m12-1 7-7m-2 6 2 2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>","edit":"<path d=\"M5 16 16 5l3 3L8 19l-4 1z\"/><path d=\"m14 7 3 3\" fill=\"none\" stroke=\"#76451e\" stroke-width=\"1.3\"/>"};
+     function icon(kind){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');s.setAttribute('class','ru-sheet-icon');s.setAttribute('fill','currentColor');s.innerHTML=iconPaths[kind];return s;}
+-    const portrait=make('div',null,'ru-roster-portrait ru-sheet-portrait');portrait.setAttribute('role','img');portrait.setAttribute('aria-label','Character portrait placeholder');portrait.append(make('span',name.trim().split(/\s+/).slice(0,2).map(w=>Array.from(w)[0]||'').join('').toUpperCase(),'ru-roster-monogram'),make('small','Character portrait','ru-portrait-caption'));
++    const portrait=portraitWidget(c,name);
+     const identity=make('div',null,'ru-sheet-identity'),title=make('div',null,'ru-sheet-title');title.append(make('h2',name));
+     const edit=make('button',null,'ru-sheet-edit');edit.type='button';edit.setAttribute('aria-label','Edit character name');edit.title='Edit character name';edit.append(icon('edit'));
+     const nameField=()=>main.querySelector('[data-rf="name"], .title-input');edit.hidden=!nameField();edit.addEventListener('click',()=>{const field=nameField();if(field&&field.getClientRects().length){field.scrollIntoView({block:'center'});field.focus({preventScroll:true});}});title.append(edit);identity.append(title,make('p',description));head.append(portrait,identity);content.append(head);
+@@ -181,7 +274,8 @@
+     for(const [label,selector] of [['Short rest','[data-rest="short"], [data-gbrest="short"]'],['Long rest','[data-rest="long"], [data-gbrest="long"]']]){const native=main.querySelector(selector);if(!native)continue;const b=make('button',label,'btn ru-roster-control ru-roster-primary');b.type='button';b.disabled=native.disabled;b.addEventListener('click',()=>{const control=main.querySelector(selector);if(control&&!control.disabled&&control.getClientRects().length)control.click();});actions.append(b);}
+     const focus=document.activeElement, focusLabel=summary.contains(focus)?focus.textContent:null;
+     summary.replaceChildren(content,jumps,actions);summary.hidden=false;
+-    if(focus?.matches('[data-ru-initiative]'))summary.querySelector('[data-ru-initiative]')?.focus({preventScroll:true});
++    if(focus?.matches('[data-portrait-action]'))summary.querySelector('[data-portrait-action]')?.focus({preventScroll:true});
++    else if(focus?.matches('[data-ru-initiative]'))summary.querySelector('[data-ru-initiative]')?.focus({preventScroll:true});
+     else if(focusLabel)[...summary.querySelectorAll('button')].find(b=>b.textContent===focusLabel)?.focus({preventScroll:true});
+   }
+   function queue(){if(scheduled)return;scheduled=true;requestAnimationFrame(sync);}
+diff --git a/src/portal.js b/src/portal.js
+index 199ddadc1..a2645b892 100644
+--- a/src/portal.js
++++ b/src/portal.js
+@@ -48,6 +48,7 @@ const Portal = window.Portal = {
+   flushForReload: () => S.privateMode ? flushPrivate() : flushSheetsForReload(),
+   privateMode: () => S.privateMode,
+   privateActions,
++  canEditPortrait: c => ownsShareableSheet(c) || !!(S.user && pcIsDraft(c)),
+   storedLoanActions,
+   ownerTag,
+   renderParty: () => { renderParty(true); chatKick(); },
+diff --git a/src/theme-ru.css b/src/theme-ru.css
+index 8b7336849..1ead97927 100644
+--- a/src/theme-ru.css
++++ b/src/theme-ru.css
+@@ -449,3 +449,30 @@ body:has(#view-roster.active) #fside nav a[data-view].active:not([hidden])::afte
+ #view-roster.active button.ru-sheet-vital[data-ru-initiative]:focus-visible{outline:2px solid #f1cf94;outline-offset:-3px;}
+ .ru-initiative-cue{position:absolute;inset:auto 9px 5px auto;color:#efd1a0;font-size:10px;line-height:1;text-transform:uppercase;letter-spacing:.03em;}
+ @media(max-width:600px){.ru-initiative-cue{right:6px;bottom:4px;font-size:9px;}}
++
++/* RU_COMPACT_PHONE_SHEET: the live sticky strip replaces the duplicate overview. */
++@media(max-width:600px){
++  .phone-table #view-roster.active #rosterMain .ru-compact-vitals>.sec-h{display:none}
++  .phone-table #view-roster.active #rosterMain .ru-compact-vitals{padding:0;border:0;background:none;box-shadow:none}
++  .phone-table #view-roster.active #rosterMain .ru-compact-vitals::after{display:none}
++}
++
++/* RU_CHARACTER_PORTRAIT — one framed image, no stretching or remote fetch. */
++#view-roster.active .ru-sheet-portrait{position:relative}
++.ru-character-portrait-img{display:block;width:100%;height:100%;object-fit:contain;min-height:0}
++#view-roster.active .ru-sheet-portrait:has(.ru-character-portrait-img) .ru-portrait-trigger{background:#1f140be8}
++.ru-portrait-trigger{position:absolute;z-index:2;inset:auto 2px 2px;min-height:44px;padding:2px;color:#fff0d3;background:#1f140bcf;border:0;border-radius:3px;font:600 .72rem/1.2 system-ui;cursor:pointer}
++.ru-portrait-trigger:focus-visible{outline:2px solid #f1cf94;outline-offset:-3px}
++.ru-portrait-dialog{width:min(92vw,440px);max-height:90dvh;padding:16px;background:#231710;color:#fff0d3;border:1px solid #bc8146;border-radius:6px}
++.ru-portrait-dialog::backdrop{background:#0d0906c9}
++.ru-portrait-dialog input{max-width:100%;min-height:44px}
++.ru-portrait-dialog-actions{display:flex;flex-wrap:wrap;gap:8px}
++.ru-phone-portrait{position:relative;flex:0 0 44px;height:44px;display:grid;place-items:center;border:1px solid #bc8146;border-radius:4px;color:#f1cf94;background:#281b12}
++.ru-phone-portrait .ru-portrait-trigger{inset:0;background:transparent}
++.ru-phone-portrait .ru-roster-monogram{font-size:.8rem}
++.phone-table .table-strip-heading h3{flex:1}
++
++#view-roster.active .ru-sheet-portrait .ru-character-portrait-img,.ru-phone-portrait .ru-character-portrait-img{position:absolute;inset:0}
++.ru-phone-portrait-cue{position:absolute;right:1px;bottom:1px;min-width:12px;border-radius:3px;background:#231710;color:#fff0d3;font:700 10px/12px system-ui}
++
++.ru-gestalt-desktop-portrait{flex-basis:64px;width:64px;height:80px}
+diff --git a/test/e2e/gestalt-sheet.cjs b/test/e2e/gestalt-sheet.cjs
+index 224048f69..b0cb09078 100644
+--- a/test/e2e/gestalt-sheet.cjs
++++ b/test/e2e/gestalt-sheet.cjs
+@@ -40,6 +40,25 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
+   const save = (p, r) => p.evaluate(r => { const err = CharacterProgression.gestaltRecordError(r); if (err) return err; PCS.roster = PCS.roster.filter(x => x.id !== r.id); PCS.roster.unshift(r); currentPC = null; RC.id = r.id; forgeOpen(false); pcShow("sheet"); pcPersist(); renderRosterTab(); return ""; }, r);
+   const txt = (sel, pg = p) => pg.evaluate(sel => document.querySelector(`#rosterMain ${sel}`)?.textContent.replace(/\s+/g, " ").trim() || "", sel);
+ 
++  async function checkPortrait(page, label) {
++    const button=page.getByRole("button",{name:"Import character portrait",exact:true});
++    await button.click();
++    const dialog=page.getByRole("dialog",{name:"Character portrait"});
++    const png=await page.evaluate(()=>{
++      const canvas=document.createElement("canvas");canvas.width=600;canvas.height=1000;
++      const ctx=canvas.getContext("2d");ctx.fillStyle="#5e1c16";ctx.fillRect(0,0,600,1000);
++      return canvas.toDataURL("image/png").split(",")[1];
++    });
++    await dialog.getByLabel("Choose portrait image").setInputFiles({name:"gestalt.png",mimeType:"image/png",buffer:Buffer.from(png,"base64")});
++    await dialog.waitFor({state:"detached"});
++    const img=page.locator(".ru-character-portrait-img");
++    await page.waitForFunction(()=>document.querySelector(".ru-character-portrait-img")?.naturalHeight===512);
++    check("Gestalt "+label+" portrait renders proportionately",await img.evaluate(e=>e.naturalWidth===307&&getComputedStyle(e).objectFit==="contain"));
++    await page.getByRole("button",{name:"Edit character portrait",exact:true}).click();
++    await page.getByRole("button",{name:"Remove portrait",exact:true}).click();
++    await button.waitFor();
++  }
++
+   async function checkProgressions(page, label) {
+     const group = page.locator("#rosterMain [data-gbprogressions]");
+     const controls = group.locator("button[data-progression=class]");
+@@ -84,6 +103,7 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
+   const full = await p.evaluate(() => { const d = document.querySelector("#rosterMain #sec-features details"); if (!d) return ""; d.open = true; return d.querySelector(".ft-full")?.textContent || ""; });
+   check("…with the full text a tap away", full.length > 100, full.slice(0, 80));
+   await checkProgressions(p, "desktop");
++  await checkPortrait(p, "desktop");
+   const shared = await txt("[data-gbresgroup=shared]"), pal = await txt("[data-gbresgroup=Paladin]"), cler = await txt("[data-gbresgroup=Cleric]");
+   check("7.7 shared resources: one Hit Dice pool, one Channel Divinity pool, one spell slot pool, one Concentration", /Hit Dice \(d10\): 6/.test(shared) && /Channel Divinity: 3/.test(shared) && /Spell slots: 1st 4 · 2nd 3 · 3rd 3/.test(shared) && /from Cleric's progression/.test(shared) && /Concentration: one effect/.test(shared), shared);
+   check("…independent resources under each class: the Paladin's Lay on Hands 30", /Lay on Hands pool: 30/.test(pal) && !/Channel Divinity|Spell slots/.test(pal) && !/Channel Divinity|Spell slots/.test(cler), pal + " | " + cler);
+@@ -192,6 +212,7 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
+       const setup = q.locator("#sheet-panel-more details").filter({ has: q.locator("summary", { hasText: "Character setup" }) });
+       if (await setup.getAttribute("open") === null) await setup.locator("summary").click();
+       await checkProgressions(q, "phone");
++      await checkPortrait(q, "phone");
+       await q.click("#rosterMain .mobile-sheet-quick [data-jump=gbres]");
+       check("…the concentration shortcut opens Play and reveals Resources", await q.getByRole("tab", {name:"Play",selected:true}).count() === 1 && await q.isVisible("#sec-gbres"));
+     } else {
+diff --git a/test/e2e/home.cjs b/test/e2e/home.cjs
+index bf4336040..71799fbb7 100644
+--- a/test/e2e/home.cjs
++++ b/test/e2e/home.cjs
+@@ -22,6 +22,32 @@ async function open(browser, URL, vp, hash = "") {
+ }
+ const active = p => p.evaluate(() => document.querySelector("section.view.active")?.id);
+ 
++async function checkPortrait(p, phone) {
++  const button=p.getByRole("button",{name:"Import character portrait",exact:true});
++  await button.click();
++  const dialog=p.getByRole("dialog",{name:"Character portrait"});
++  const file=dialog.getByLabel("Choose portrait image");
++  await file.setInputFiles({name:"invalid.svg",mimeType:"image/svg+xml",buffer:Buffer.from("<svg/>")});
++  await dialog.getByRole("status").filter({hasText:"Choose a PNG"}).waitFor();
++  const png=await p.evaluate(()=>{
++    const canvas=document.createElement("canvas");canvas.width=1600;canvas.height=800;
++    const ctx=canvas.getContext("2d");ctx.fillStyle="#924";ctx.fillRect(0,0,1600,800);
++    return canvas.toDataURL("image/png").split(",")[1];
++  });
++  await file.setInputFiles({name:"portrait.png",mimeType:"image/png",buffer:Buffer.from(png,"base64")});
++  await dialog.waitFor({state:"detached"});
++  const avatar=p.locator((phone?".ru-phone-portrait":".ru-sheet-portrait")+" img");
++  await p.waitForFunction(selector=>document.querySelector(selector)?.naturalWidth===512,await avatar.evaluate(e=>"."+e.parentElement.classList[0]+" img"));
++  check("Portrait preserves aspect ratio and travels in its Forge sheet file",await avatar.evaluate(e=>e.naturalHeight===256&&getComputedStyle(e).objectFit==="contain")
++    &&await p.evaluate(()=>{const c=rosterCur(), copy=pcFileRead(pcFileMake(c));return pcFileMake(c).character.portrait===c.portrait&&copy.c?.portrait===c.portrait;}));
++  await p.reload();
++  await p.getByRole("button",{name:"Edit character portrait",exact:true}).click();
++  const remove=p.getByRole("button",{name:"Remove portrait",exact:true});
++  await remove.click();
++  await p.getByRole("button",{name:"Import character portrait",exact:true}).waitFor();
++  check("Removing the portrait restores initials without altering the character",!await avatar.count()&&await p.evaluate(()=>rosterCur().portrait===undefined));
++}
++
+ async function checkInitiative(p, edition, phone) {
+   await p.evaluate(edition => {
+     if (location.hash !== "#roster") location.hash = "#roster";
+@@ -30,10 +56,10 @@ async function checkInitiative(p, edition, phone) {
+     forgeOpen(false); renderRosterTab();
+     ROLL.mode="adv"; // Check the native mode is honored, not a second independent roller.
+   }, edition);
+-  const tile = p.locator("#ruSheetSummary button[data-ru-initiative]");
++  const tile = p.locator(phone?'#rosterMain .table-play-actions button[data-roll="init"]':"#ruSheetSummary button[data-ru-initiative]");
+   await tile.waitFor({state:"visible"});
+   const size=await tile.boundingBox();
+-  check(edition+" initiative tile is a full-size accessible button",size.width>=44&&size.height>=44&&/^Roll initiative \([+-]\d+\)$/.test(await tile.getAttribute("aria-label")));
++  check(edition+" initiative tile is a full-size accessible button",size.width>=44&&size.height>=44&&/^Roll initiative(?: \([+-]\d+\))?$/.test(await tile.getAttribute(phone?"title":"aria-label")));
+   if (phone) await tile.tap();
+   else { await tile.focus(); await p.keyboard.press("Enter"); }
+   await p.waitForFunction(() => rosterCur()?.rollLog?.length===1);
+@@ -45,9 +71,11 @@ async function checkInitiative(p, edition, phone) {
+   check(edition+" "+(phone?"phone tap":"keyboard")+" makes exactly one native roll with the chosen mode",pass);
+   check(edition+" native Initiative control remains available",await p.locator('#rosterMain button[data-roll="init"]').count()===1);
+   if (!phone) await p.waitForFunction(() => document.activeElement?.matches("#ruSheetSummary button[data-ru-initiative]"));
+-  await p.evaluate(() => {const native=document.querySelector('#rosterMain [data-roll=init]');native.disabled=true;});
+-  await tile.waitFor({state:"detached"});
+-  check(edition+" disabled native roll leaves a noninteractive vital",await p.locator('#ruSheetSummary div[data-kind=init]').count()===1);
++  if(!phone){
++    await p.evaluate(() => {const native=document.querySelector('#rosterMain [data-roll=init]');native.disabled=true;});
++    await tile.waitFor({state:"detached"});
++    check(edition+" disabled native roll leaves a noninteractive vital",await p.locator('#ruSheetSummary div[data-kind=init]').count()===1);
++  }else check(edition+" phone only shows one set of vitals",await p.locator("#ruSheetSummary").isHidden());
+ }
+ 
+ 
+@@ -110,6 +138,7 @@ async function checkInitiative(p, edition, phone) {
+     check("Character overview reserves portrait and shows all three stat icons", await p.evaluate(() => {const x=document.getElementById('ruSheetSummary');return !!x?.querySelector('.ru-sheet-portrait')&&x.querySelectorAll('.ru-sheet-vital svg').length===3;}));
+ 
+     await checkInitiative(p, "2014", false);
++    await checkPortrait(p, false);
+     check("no page errors on a laptop", !p.__errs.length, p.__errs.join(" | "));
+     await ctx.close();
+ 
+@@ -126,6 +155,7 @@ async function checkInitiative(p, edition, phone) {
+     check("phone: More opens the side menu on Home", await p.evaluate(() => { const r = document.querySelector("#fside").getBoundingClientRect(); return document.documentElement.classList.contains("fside-open") && r.width > 0 && r.left >= 0; }));
+     await p.keyboard.press("Escape");
+     await checkInitiative(p, "2024", true);
++    await checkPortrait(p, true);
+     check("no page errors on a phone", !p.__errs.length, p.__errs.join(" | "));
+     await ctx.close();
+   } catch (e) { console.error(e); fails++; }
+diff --git a/test/e2e/mobile-sheet-resume.cjs b/test/e2e/mobile-sheet-resume.cjs
+index 046bcc896..1fcb5f04e 100644
+--- a/test/e2e/mobile-sheet-resume.cjs
++++ b/test/e2e/mobile-sheet-resume.cjs
+@@ -94,6 +94,10 @@ const baseline = process.env.DMF_MOBILE_RESUME_BASELINE === "1";
+     await select("First Standard");
+     const preferred = await page.evaluate(() => rosterCur().id);
+     await page.getByRole("tab", { name: "Play", exact: true }).tap();
++    const vitalsDisclosure=page.locator('details[data-table-details="vitals"]');
++    if(await vitalsDisclosure.count()&&!await vitalsDisclosure.evaluate(el=>el.open)&&!await page.locator("[data-rs=str]").isVisible()){
++      await vitalsDisclosure.locator("summary").tap();
++    }
+     const ability = page.locator("[data-rs=str]");
+     const changed = Number(await ability.inputValue()) === 19 ? 18 : 19;
+     await ability.fill(String(changed));
+diff --git a/test/e2e/phone-table.cjs b/test/e2e/phone-table.cjs
+index 1c5c5a93c..10412652d 100644
+--- a/test/e2e/phone-table.cjs
++++ b/test/e2e/phone-table.cjs
+@@ -71,6 +71,13 @@ const server = http.createServer(async (req, res) => {
+       if (name !== "Gear") assert.ok(size.page / size.viewport <= (["Play", "Spells"].includes(name) ? 2.2 : 1.7), name + " height is " + size.page + " for viewport " + size.viewport);
+       console.log("PASS " + name + " fits the width at " + size.page + " / " + size.viewport + " px including navigation");
+     }
++    await tab("Play").tap();
++    const advanced = page.locator('details[data-table-details="vitals"]');
++    const score = advanced.locator('input[data-rs="str"]');
++    assert.equal(await score.isVisible(),false);
++    await advanced.locator("summary").tap();
++    assert.equal(await score.isVisible(),true);
++    await advanced.locator("summary").tap();
+     await tab("Gear").tap();
+     assert.equal(await page.locator("#sheet-panel-gear #sec-magic-items").isVisible(), true);
+     await page.evaluate(() => scrollTo(0, 700));
+@@ -97,15 +104,21 @@ const server = http.createServer(async (req, res) => {
+     await page.evaluate(() => scrollTo(0, 0));
+     await rolls.tap();
+     assert.equal(await rolls.getAttribute("aria-expanded"), "true");
+-    await page.evaluate(() => { $("#turnBar").hidden = false; scrollTo(0, 170); });
+-    await page.waitForFunction(() => scrollY >= 170 && document.documentElement.classList.contains("hdr-away"));
+-    const overlap = await hpPlus.evaluate(button => {
+-      const hp = button.getBoundingClientRect(), dock = document.getElementById("rollDock").getBoundingClientRect();
+-      const left = Math.max(hp.left, dock.left), right = Math.min(hp.right, dock.right);
+-      const top = Math.max(hp.top, dock.top), bottom = Math.min(hp.bottom, dock.bottom);
+-      if (left >= right || top >= bottom) return null;
+-      const x = (left + right) / 2, y = (top + bottom) / 2;
+-      return { x, y, hpTakesTap: button.contains(document.elementFromPoint(x, y)) };
++    await page.evaluate(() => { $("#turnBar").hidden = false; });
++    const overlap = await hpPlus.evaluate(async button => {
++      // Find the physical overlap after the header compacts; keep the real hit-test.
++      for(let offset=80;offset<=460;offset+=20){
++        scrollTo(0,offset);
++        await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
++        if(!document.documentElement.classList.contains("hdr-away"))continue;
++        const hp=button.getBoundingClientRect(),dock=document.getElementById("rollDock").getBoundingClientRect();
++        const left=Math.max(hp.left,dock.left),right=Math.min(hp.right,dock.right);
++        const top=Math.max(hp.top,dock.top),bottom=Math.min(hp.bottom,dock.bottom);
++        if(left>=right||top>=bottom)continue;
++        const x=(left+right)/2,y=(top+bottom)/2;
++        return {x,y,hpTakesTap:button.contains(document.elementFromPoint(x,y))};
++      }
++      return null;
+     });
+     assert.ok(overlap, "the open Rolls panel scrolls under the HP button's area");
+     assert.ok(overlap.hpTakesTap, "the sticky HP button stays in front of Rolls");
