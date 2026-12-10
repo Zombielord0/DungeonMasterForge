@@ -152,6 +152,9 @@ async function checkLogoAtScroll(p, label, phone) {
     let { p, ctx } = await open(browser, URL, { width: 1440, height: 900 });
     check("Home is the first page", await active(p) === "view-home");
     for (const [w,h] of [[1920,768],[1366,768],[1024,768],[768,1024],[1440,900]]) await homeFits(p,w,h);
+    await p.setViewportSize({width:874,height:624});
+    check("desktop Home search is hidden and takes up no banner space", await p.locator("#ruDesktopSearch").evaluate(el => !el.getClientRects().length));
+    await p.setViewportSize({width:1440,height:900});
     check("the page is called Realms Unbound", (await p.title()) === "Realms Unbound");
     await checkLogoAtScroll(p,"desktop",false);
     check("Home's top-bar link is marked", await p.evaluate(() => document.querySelector('.ru-topnav [data-ru="home"]').classList.contains("active")));
@@ -209,6 +212,7 @@ async function checkLogoAtScroll(p, label, phone) {
     check("the logo goes Home", await active(p) === "view-home");
     await p.click('#view-home .ru-feature[href="#spells"]'); await p.waitForTimeout(400);
     check("a Home tile opens its tab", await active(p) === "view-spells");
+    check("desktop tool pages still have banner search", await p.locator("header #ruDesktopSearch #sideQ").isVisible());
     const sidebarLook = async () => p.evaluate(() => {
       const nav=document.querySelector("#fside nav");
       const active=nav.querySelector("a.active"), frame=getComputedStyle(nav);
