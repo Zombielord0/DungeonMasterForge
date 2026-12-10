@@ -750,3 +750,51 @@ header > .ru-brand:focus-visible{outline-offset:2px}
 #newsClose:hover{border-color:var(--ru-rim-light);background:var(--ru-antique-selected)}
 #newsBtn:focus-visible,#newsClose:focus-visible{outline:2px solid var(--ru-gold-bright);outline-offset:2px}
 @media(max-width:600px){#newsClose{min-width:44px;min-height:44px}}
+/* Realms Unbound Encounters: presentation of the existing DM fight window.
+   No shared TV/player rendering or encounter rules depend on these styles. */
+#fightWin{
+  --ru-fight-surface:linear-gradient(140deg,#21170ff2,#100b07f5),var(--ru-antique-face);
+  background:radial-gradient(ellipse at center,#22180db5,#0b0806ed 78%),var(--ru-stone) center/256px;
+  padding:clamp(7px,1.2vw,18px);gap:10px
+}
+#fightWin .fight-top,#fightWin .fight-cols>.card{
+  border:1px solid var(--ru-rim);border-radius:5px;background:var(--ru-fight-surface);
+  box-shadow:inset 0 0 0 2px #302010,0 3px 12px #000a
+}
+#fightWin .fight-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 12px;padding:9px 12px}
+.ru-fight-title,.ru-fight-turn,.ru-fight-utility{display:flex;align-items:center;gap:8px;min-width:0}
+.ru-fight-title img{flex:none}
+.ru-fight-title h2{font:700 clamp(1.18rem,2.3vw,1.85rem)/1.08 Georgia,serif;margin:0;color:var(--ru-ivory);overflow-wrap:anywhere}
+.ru-fight-eyebrow{display:block;font:600 .73rem Georgia,serif;letter-spacing:.12em;text-transform:uppercase;color:var(--ru-gold-bright)}
+.ru-fight-turn{justify-content:flex-end}
+.ru-fight-round{padding:6px 9px;border:1px solid var(--ru-line);border-radius:4px;font-size:.9rem;white-space:nowrap}
+.ru-fight-turn .btn,.ru-fight-utility .btn{min-height:36px}
+.ru-fight-utility{grid-column:1/-1;flex-wrap:wrap}
+#fightWin .fight-cols>.card{min-width:0;padding:clamp(9px,1vw,15px)}
+#fightWin .fight-cols h3{font-size:.88rem}
+#fightWin .fight-order>h3{border-bottom:1px solid var(--ru-line);padding-bottom:7px}
+#fightWin .fight-row{border-bottom-color:#6b4c2d;padding-block:7px}
+#fightWin .fight-row.cur{background:var(--ru-antique-selected);outline-color:#d19856}
+#fightWin .fight-row.sel{box-shadow:inset 3px 0 0 var(--ru-gold-bright)}
+.ru-fight-notes{background:linear-gradient(135deg,#eddfb9,#d8bb82);color:#3c2415;border:1px solid #ab7440;border-radius:4px;padding:10px;margin:0 0 12px}
+#fightWin .ru-fight-notes h3{color:#462713;border-bottom:1px solid #b08d59;padding-bottom:5px}
+.ru-fight-notes p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){
+  #fightWin{padding:env(safe-area-inset-top) max(7px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(7px,env(safe-area-inset-left))}
+  #fightWin .fight-top{position:sticky;top:0;z-index:3;grid-template-columns:minmax(0,1fr);gap:5px;padding:6px 8px}
+  .ru-fight-turn{justify-content:space-between}
+  .ru-fight-utility{gap:4px}
+  .ru-fight-turn .btn,.ru-fight-utility .btn{min-height:44px}
+  #fightWin .fight-row{grid-template-columns:27px minmax(0,1fr);gap:5px}
+}
+
+#view-tracker .ru-encounter-intro{
+  display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:12px;
+  color:var(--ru-ivory);background:var(--ru-antique-face);border:1px solid var(--ru-rim);
+  border-radius:5px;box-shadow:inset 0 0 0 2px #302010,0 3px 12px #0008
+}
+#view-tracker .ru-encounter-intro img{flex:none}
+#view-tracker .ru-encounter-intro h2{font:700 clamp(1.25rem,3vw,1.85rem)/1.1 Georgia,serif;margin:0}
+#view-tracker .ru-encounter-intro p{margin:3px 0 0;color:var(--ru-muted)}
+#view-tracker .enc-ch>.encard{border-color:var(--ru-line);background:var(--ru-antique-face)}
+#view-tracker .enc-ch>.encard.live{border-color:var(--ru-rim)}

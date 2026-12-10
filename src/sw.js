@@ -5,7 +5,7 @@
 const CACHE = "dmforge-v6"; /* v6: Realms Unbound wordmark and versioned install artwork */
 const ASSETS = []; // filled in by tools/build.mjs
 const STANDALONE = ["/player.html", "/credits.html"];
-const CORE = ["/", ...STANDALONE, "/manifest.webmanifest", "/icons/ru-app-192.png", "/icons/ru-app-512.png", "/icons/ru-apple-180.png", "/icons/ru-maskable-512.png", "/assets/realms-unbound-wordmark-v1.webp", ...ASSETS];
+const CORE = ["/", ...STANDALONE, "/manifest.webmanifest", "/icons/ru-app-192.png", "/icons/ru-app-512.png", "/icons/ru-apple-180.png", "/icons/ru-maskable-512.png", ...ASSETS];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
