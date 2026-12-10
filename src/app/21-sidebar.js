@@ -131,21 +131,21 @@ $("#fside").addEventListener("click", e => {
 $("#sideFoldBtn").addEventListener("click", () => { if (hdrPhone.matches) sideClose(); else sideFold(!document.documentElement.classList.contains("fside-folded")); });
 $("#fsideShade").addEventListener("click", sideClose);
 $("#ruMobileMenu").addEventListener("click", e => { if (hdrPhone.matches) sideOpen(e.currentTarget); });
-$("#sideSearchBtn").addEventListener("click", () => { sideFold(false); $("#sideQ").focus(); }); /* folded menu: 🔍 opens it with the search box ready (QA idea, 2026-11-24) */
 document.addEventListener("keydown", e => { if (e.key === "Escape" && document.documentElement.classList.contains("fside-open") && !document.querySelector("dialog[open]")) { e.preventDefault(); sideClose(); } });
 hdrPhone.addEventListener("change", () => { sideClose(); sideSyncPhone(); });
 function sideSyncPhone() {
-  const b = $("#sideFoldBtn"), tray = $(".fside-top"), results = $("#sideResults"),
+  const b = $("#sideFoldBtn"), tray = $("#fside .fside-top"), input = $("#sideQ"), results = $("#sideResults"),
     menu = $("#fside"), banner = $("#ruDesktopSearch"), phone = hdrPhone.matches;
-  const focus = tray.contains(document.activeElement) || results.contains(document.activeElement) ? document.activeElement : null;
+  const focus = document.activeElement === input || results.contains(document.activeElement) ? document.activeElement : null;
   if (phone) {
-    menu.prepend(tray, results);
+    tray.prepend(input);
+    tray.after(results);
     b.textContent = "✕";
     b.title = "Close the menu";
     b.setAttribute("aria-label", b.title);
     b.removeAttribute("aria-expanded");
   } else {
-    banner.append(tray, results);
+    banner.append(input, results);
     sideFold(document.documentElement.classList.contains("fside-folded"));
   }
   menu.classList.toggle("fside-searching", phone && !results.hidden);

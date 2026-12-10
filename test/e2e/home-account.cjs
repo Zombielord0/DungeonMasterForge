@@ -74,7 +74,13 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await dm.click('[data-home-go="forge"]'); await dm.waitForTimeout(200);
     check("Forge a new hero opens Characters with the forge open", await hash(dm) === "#roster" && await dm.evaluate(() => document.querySelector("#forgeBox").open));
     check("the side menu comes back once a place is picked", await dm.locator("#fside").isVisible());
-    check("the side menu has Home at the top", await dm.evaluate(() => document.querySelector("#fside nav a[data-view]")?.dataset.view === "home"));
+    check("Home stays in the main banner, not the side panel", await dm.evaluate(() =>
+      !document.querySelector('#fside a[href="#home"]') &&
+      !!document.querySelector('header .ru-brand[href="#home"]') &&
+      !!document.querySelector('#ruTopnav [data-ru="home"][href="#home"]')));
+    await dm.click('#ruTopnav [data-ru="home"]'); await dm.waitForSelector("#view-home.active");
+    await dm.click('[data-home-go="spells"]'); await dm.waitForSelector("#view-spells.active");
+    await dm.click('header .ru-brand'); await dm.waitForSelector("#view-home.active");
 
     // A plain address opens Home even after a tool was used.
     await dm.evaluate(() => { location.hash = "monsters"; }); await dm.waitForSelector("#view-monsters.active");

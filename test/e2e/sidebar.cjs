@@ -80,8 +80,10 @@ async function walk(p, who, phone) {
     await p.click('#fside [data-side-toggle="world"]');
     await p.click('#fside [data-side-go="world"][data-side-sec="build"]'); await p.waitForTimeout(500);
     check("World → World builder opens the builder", await p.evaluate(() => location.hash === "#world" && W.mode === "build"));
-    check("desktop: search and collapse live in the main banner", await p.evaluate(() =>
-      ["sideQ","sideFoldBtn","sideResults"].every(id=>document.getElementById(id).closest("header") && !document.getElementById(id).closest("#fside"))));
+    check("desktop: search is in the banner and collapse is in the side panel", await p.evaluate(() =>
+      ["sideQ","sideResults"].every(id=>document.getElementById(id).closest("#ruDesktopSearch")) &&
+      !!document.querySelector("#fside #sideFoldBtn") && !document.querySelector("header #sideFoldBtn")));
+    check("desktop: no duplicate Home link in the side panel", await p.locator('#fside a[href="#home"]').count() === 0);
     await p.click("#sideFoldBtn"); await p.waitForTimeout(250);
     check("folding shrinks the menu to icons", await p.evaluate(() => document.querySelector("#fside").getBoundingClientRect().width < 70));
     await p.reload(); await p.waitForFunction(() => typeof route === "function"); await p.waitForTimeout(300);
@@ -149,10 +151,14 @@ async function walk(p, who, phone) {
     await p.evaluate(() => [...document.querySelectorAll("#sideResults [data-side-hit]")].find(b => /Elara Test/.test(b.textContent)).click()); await p.waitForTimeout(400);
     check("IDEA-5: opening a result says where it landed", await p.evaluate(() => /Elara Test/.test(document.querySelector("#toast").textContent) && document.querySelector("#toast").classList.contains("show")));
     await p.click("#sideFoldBtn"); await p.waitForTimeout(250);
-    check("IDEA-1: a folded menu shows a search button", await p.evaluate(() => { const b = document.querySelector("#sideSearchBtn"); return !!b && b.getBoundingClientRect().width > 0; }));
-    await p.click("#sideSearchBtn"); await p.waitForTimeout(250);
-    check("IDEA-1: it opens the menu with the search box ready", await p.evaluate(() => document.querySelector("#fside").getBoundingClientRect().width > 200 && document.activeElement?.id === "sideQ"));
-    check("IDEA-1: the search button hides again when open", await p.evaluate(() => document.querySelector("#sideSearchBtn").getBoundingClientRect().width === 0));
+    await p.fill("#sideQ", "Elara Test");
+    await p.waitForFunction(() => !document.querySelector("#sideResults").hidden && /Elara Test/.test(document.querySelector("#sideResults").innerText));
+    check("banner search works without unfolding the sidebar", await p.evaluate(() =>
+      document.querySelector("#fside").getBoundingClientRect().width < 70 &&
+      document.querySelector("#sideResults").getBoundingClientRect().width > 0 &&
+      document.querySelector("#sideFoldBtn").getAttribute("aria-expanded") === "false"));
+    await p.click("#sideFoldBtn");
+    check("the same side-panel control expands the rail", await p.getAttribute("#sideFoldBtn","aria-expanded") === "true");
     await ctx.close();
 
     /* IDEA-3: a Tracker section with no campaign says what to do, and its button starts one on that section */
@@ -179,6 +185,7 @@ async function walk(p, who, phone) {
     await p.click("#mobileMore"); await p.waitForTimeout(300);
     check("phone: search and Close stay inside the drawer", await p.evaluate(() =>
       ["sideQ","sideFoldBtn","sideResults"].every(id=>document.getElementById(id).closest("#fside"))));
+    check("phone: no duplicate Home link in the drawer", await p.locator('#fside a[href="#home"]').count() === 0);
     check("phone: More opens the menu", await p.evaluate(() => document.documentElement.classList.contains("fside-open") && document.querySelector("#fside").getBoundingClientRect().left >= 0));
     await p.keyboard.press("Escape"); await p.waitForTimeout(300);
     check("phone: Escape closes it", await p.evaluate(() => !document.documentElement.classList.contains("fside-open")));
