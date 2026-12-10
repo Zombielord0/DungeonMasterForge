@@ -1,0 +1,103 @@
+diff --git a/src/theme-ru.css b/src/theme-ru.css
+index e516dc238..84d64f963 100644
+--- a/src/theme-ru.css
++++ b/src/theme-ru.css
+@@ -517,3 +517,63 @@ body:has(#view-roster.active) #sheetTableTabs .btn:focus-visible{
+     scroll-padding-block-start:calc(env(safe-area-inset-top) + 118px + 1.25 * clamp(72px,23vw,104px))
+   }
+ }
++
++/* RU_SHEET_PALETTE: one palette in all five mobile tabs and on desktop.
++   Only the sheet and its existing overlays are scoped here. Rarity, spell
++   school and game-state accents remain accents, not whole-card backgrounds. */
++body:has(#view-roster.active){
++  --ru-sheet-canvas:#18110c;
++  --ru-sheet-face:linear-gradient(150deg,#302218,#1c140e);
++  --ru-sheet-row:#251910;
++  --ru-sheet-recess:#1b130e;
++  --ru-sheet-border:#795333;
++  --ru-sheet-shadow:inset 0 1px 0 #edbc7621,0 4px 12px #0007;
++}
++#view-roster.active #rosterMain [data-sheet-panel]{
++  background:var(--ru-sheet-canvas);
++}
++/* The old .sec background and panel shadows were marked important. Override
++   those declarations only inside the character sheet, retaining the frame. */
++#view-roster.active #rosterMain :is(.card,.sec,.box,.ab,.vit,.mobile-sheet-quick),
++#view-roster.active :is(#ruSheetSummary,#ruRosterGallery,#pcSide){
++  background:var(--ru-sheet-face)!important;
++  border-color:var(--ru-sheet-border)!important;
++  box-shadow:var(--ru-sheet-shadow)!important;
++  backdrop-filter:none;
++}
++#view-roster.active #rosterMain .ru-compact-vitals{
++  background:none!important;
++  box-shadow:none!important;
++}
++#view-roster.active #rosterMain :is(
++  .atk-row,.rc-sk,.rc-inv tr,.rd-list li,.roll-dock,.prep-row,.sp-head,.sp-detail,
++  .gb-res,.rc-res,.resource,.rc-coins,.table-strip-status button,
++  details[data-table-details]>summary
++){
++  background:var(--ru-sheet-row);
++  color:var(--ru-ivory);
++}
++#view-roster.active #rosterMain :is(
++  .atk-row,.rc-sk,.roll-dock,.prep-row,.rc-coins,details[data-table-details]>summary
++){
++  border-color:var(--ru-sheet-border);
++}
++#view-roster.active #rosterMain :is(input:not([type=checkbox]):not([type=radio]),select,textarea):not(.ab-in){
++  background:var(--ru-sheet-recess);
++  border-color:var(--ru-sheet-border);
++}
++#view-roster.active #rosterMain .sp-detail{background:var(--ru-sheet-recess);}
++body:has(#view-roster.active) :is(#mobileNav,#sheetTableTabs){
++  background:var(--ru-sheet-canvas);
++  border-color:var(--ru-sheet-border);
++}
++body:has(#view-roster.active) :is(#actModal,#choiceModal,#lvModal,#impCharModal,#featModal,#modal) .box,
++body:has(#view-roster.active) #characterReference{
++  background:var(--ru-sheet-face)!important;
++  border-color:var(--ru-sheet-border)!important;
++}
++body:has(#view-roster.active) :is(#actModal,#choiceModal,#lvModal,#impCharModal,#modal) .box>:last-child:has(button),
++body:has(#view-roster.active) #lvModal .box>.row:has([data-lvyes]){
++  background:var(--ru-sheet-face);
++  border-color:var(--ru-sheet-border);
++}
+diff --git a/test/e2e/phone-table.cjs b/test/e2e/phone-table.cjs
+index 10412652d..91ed0b104 100644
+--- a/test/e2e/phone-table.cjs
++++ b/test/e2e/phone-table.cjs
+@@ -57,9 +57,22 @@ const server = http.createServer(async (req, res) => {
+     const tab = name => page.getByRole("tab", { name, exact: true });
+     const switcher = page.getByRole("button", { name: "Switch character", exact: true });
+     const activeTab = () => page.getByRole("tab", { selected: true }).textContent();
++    async function assertSheetPalette(name) {
++      const colors=await page.locator("#sheet-panel-"+name.toLowerCase()).evaluate(panel=>{
++        const css=el=>getComputedStyle(el);
++        const surfaces=[...panel.querySelectorAll(":is(.sec,.card):not(.ru-compact-vitals)")]
++          .filter(el=>el.getBoundingClientRect().height>0)
++          .map(el=>css(el).backgroundImage);
++        return {canvas:css(panel).backgroundColor,surfaces};
++      });
++      assert.equal(colors.canvas,"rgb(24, 17, 12)",name+" uses the shared warm canvas");
++      assert.ok(colors.surfaces.every(c=>c.includes("rgb(48, 34, 24)")&&c.includes("rgb(28, 20, 14)")),name+" has no old cool card gradients: "+JSON.stringify(colors.surfaces));
++    }
++
+     assert.equal(await activeTab(), "Play");
+     for (const name of ["Play", "Spells", "Skills", "Gear", "More"]) {
+       await tab(name).tap();
++      await assertSheetPalette(name);
+       const size = await page.evaluate(() => ({
+         page: document.documentElement.scrollHeight, viewport: innerHeight,
+         horizontal: document.documentElement.scrollWidth - innerWidth,
+@@ -288,6 +301,7 @@ const server = http.createServer(async (req, res) => {
+ 
+     for (const name of ["Play", "Spells", "Skills", "Gear", "More"]) {
+       await tab(name).tap();
++      await assertSheetPalette(name);
+       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, "Gestalt " + name + " fits 320px");
+     }
+     await tab("Skills").tap();
