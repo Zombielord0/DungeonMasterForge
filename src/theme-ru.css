@@ -830,3 +830,39 @@ header > .ru-brand:focus-visible{outline-offset:2px}
     position:static;inset:auto;padding-top:0;min-height:44px
   }
 }
+
+/* The antique SVG is transparent outside its rim. Round the underlying paint
+   to tuck it beneath the rim without clipping focus rings, menus or sticky UI. */
+#view-home .ru-ornate{clip-path:none;--ru-paint-frame:var(--frame)}
+body:has(#view-home.active) :is(.ru-link.active,.ru-drop[open]>summary){--ru-paint-frame:15px}
+#gate .gate-box{--ru-paint-frame:21px}
+#gate :is(.btn.wide,[data-g="offline"]){--ru-paint-frame:15px}
+@media(max-width:760px){
+  #gate .gate-box{--ru-paint-frame:16px}
+  #gate :is(.btn.wide,[data-g="offline"]){--ru-paint-frame:12px}
+}
+#fside nav a[data-view].active:not([hidden]){--ru-paint-frame:10px}
+#newsPanel{--ru-paint-frame:13px}
+.ru-roster-entry{--ru-paint-frame:18px}
+.ru-roster-control,.ru-roster-card,.ru-roster-portrait{--ru-paint-frame:var(--ru-roster-frame,14px)}
+#view-roster:not(.ru-gallery-open) #rosterList .camp-item{--ru-paint-frame:12px}
+#view-roster.active :is(#ruRosterGallery,#ruSheetSummary,#pcSide,#sheetTableTabs,
+  #rosterMain :is(.card,.sec,.ab,.vit,.mobile-sheet-quick,#sec-conditions)){
+  --ru-paint-frame:var(--ru-window-frame,20px);
+}
+#view-roster.active .ru-sheet-vital{--ru-paint-frame:16px}
+#view-roster.active #ruSheetSummary :is(.ru-sheet-portrait,.ru-roster-portrait){--ru-paint-frame:var(--ru-roster-frame,18px)}
+@media(max-width:600px){#view-roster.active .ru-sheet-vital{--ru-paint-frame:11px}}
+
+/* Weight the radius against the SVG's 26px slice, not viewport or font size.
+   Only the face is rounded; the border-image overlay still draws its artwork. */
+#view-home .ru-ornate,
+body:has(#view-home.active) :is(.ru-link.active,.ru-drop[open]>summary),
+#gate :is(.gate-box,.btn.wide,[data-g="offline"]),
+#fside nav a[data-view].active:not([hidden]),#newsPanel,
+.ru-roster-entry,.ru-roster-control,.ru-roster-card,.ru-roster-portrait,
+#view-roster:not(.ru-gallery-open) #rosterList .camp-item,
+#view-roster.active :is(#ruRosterGallery,#ruSheetSummary,#pcSide,#sheetTableTabs,.ru-sheet-vital,.ru-sheet-portrait),
+#view-roster.active #rosterMain :is(.card,.sec,.ab,.vit,.mobile-sheet-quick,#sec-conditions){
+  border-radius:calc(var(--ru-paint-frame,14px) * .92);
+}

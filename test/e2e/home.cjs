@@ -207,10 +207,18 @@ async function checkLogoAtScroll(p, label, phone) {
       return {frame:frame.borderImageSource, selected:getComputedStyle(active,"::after").borderImageSource,
         icons:["generate","roster","compendium","spells","items"].map(before), route:active.dataset.view};
     });
+    const frameFace = (sel, min) => p.locator(sel).first().evaluate((el,min) => {
+      const style = getComputedStyle(el);
+      const overlay = getComputedStyle(el, "::after");
+      return parseFloat(style.borderTopLeftRadius) >= min && style.clipPath === "none"
+        && overlay.borderImageSource.includes("ru-home-antique-frame");
+    }, min);
+    check("Selected sidebar face tucks under the gold rim", await frameFace('#fside nav a[data-view="spells"].active', 8));
     const rulesLook=await sidebarLook();
     await p.click('#fside [data-view="map"]');
     await p.waitForSelector("#view-map.active");
     const prepLook=await sidebarLook();
+    check("Selected Prep frame uses the same rounded face", await frameFace('#fside nav a[data-view="map"].active', 8));
     check("Prep and Rules share the sidebar frame and the same route icons",
       [rulesLook,prepLook].every(x=>x.frame.includes("ru-home-antique-frame") && x.selected.includes("ru-home-antique-frame") && x.icons.every(i=>i.startsWith("url("))) &&
       rulesLook.route==="spells" && prepLook.route==="map" && JSON.stringify(rulesLook.icons)===JSON.stringify(prepLook.icons));
@@ -224,6 +232,7 @@ async function checkLogoAtScroll(p, label, phone) {
     check("Gallery search does not modify saved records", await p.evaluate(() => !document.getElementById("ruRosterEmpty").hidden && PCS.roster.length===1));
     await p.click("#ruRosterClear"); await p.click("#ruRosterListMode");
     check("List mode is selected", await p.evaluate(() => document.getElementById("ruRosterListMode").getAttribute("aria-pressed")==="true"));
+    check("Gallery button and card faces tuck under their frames", await frameFace(".ru-roster-control", 11) && await frameFace(".ru-roster-entry", 15));
     check("Gallery exposes native file and deletion shortcuts", await p.evaluate(() => !!document.querySelector('[data-ru-card-action="export"]') && !!document.querySelector('[data-ru-card-action="delete"]')));
     if (await p.locator('[data-ru-card-action="favorite"]').count()) {
       await p.click('[data-ru-card-action="favorite"]');
