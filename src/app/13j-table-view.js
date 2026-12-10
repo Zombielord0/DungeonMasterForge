@@ -247,6 +247,10 @@ sheetTabBar.addEventListener("keydown", e => {
 document.addEventListener("click", e => {
   if (!document.body.classList.contains("phone-table")) return;
   const open = document.body.classList.contains("table-switcher-open");
+  if (e.target.closest("[data-sheet-switch]") && $("#view-roster").classList.contains("ru-roster-only")) {
+    $("#ruRosterBack").click();
+    return;
+  }
   if (e.target.closest("[data-sheet-switch], #sheetToolsClose")) setSheetSwitcher(!open);
   else if (open && !e.target.closest("#pcSide, dialog, [role=dialog], #actModal")) setSheetSwitcher(false, false);
 });

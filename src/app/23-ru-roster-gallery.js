@@ -5,6 +5,19 @@
   if (!view || !list || !gallery || !back) return;
   const byId = id => document.getElementById(id);
   const search = byId('ruRosterSearch'), campaign = byId('ruRosterCampaign'), level = byId('ruRosterLevel'), cls = byId('ruRosterClass');
+  const listToggle = byId('ruRosterListToggle'), rosterOnlyKey = 'dmforge.rosterOnly.v1';
+  function setRosterOnly(on) {
+    view.classList.toggle('ru-roster-only', on);
+    listToggle.textContent = on ? 'Show quick character list' : 'Hide quick character list';
+    listToggle.setAttribute('aria-expanded', String(!on));
+  }
+  try { setRosterOnly(localStorage.getItem(rosterOnlyKey) === '1'); } catch { setRosterOnly(false); }
+  listToggle.addEventListener('click', () => {
+    const on = !view.classList.contains('ru-roster-only');
+    if (on) setSheetSwitcher(false, false);
+    setRosterOnly(on);
+    try { localStorage.setItem(rosterOnlyKey, on ? '1' : '0'); } catch {}
+  });
   const cards = byId('ruRosterCards'), count = byId('ruRosterCount'), grid = byId('ruRosterGrid'), linear = byId('ruRosterListMode');
   let pending = false, mode = 'grid';
   const favoritesByScope = new Map();

@@ -327,7 +327,11 @@ body:has(#view-home.active) .ru-link.active::after,body:has(#view-home.active) .
 
 /* RU_ROSTER_40: use the approved Home antique assets; preserve the original sheet and all data controls. */
 #ruRosterGallery[hidden],#ruRosterEmpty[hidden]{display:none!important}
-#view-roster.ru-gallery-open>.layout,#view-roster.ru-gallery-open>#ruRosterBack{display:none!important}
+#view-roster.ru-gallery-open>.layout,#view-roster.ru-gallery-open>:is(#ruRosterBack,#ruRosterListToggle){display:none!important}
+#view-roster:has(#forgeBox[open],#pcOut:not([hidden]))>#ruRosterListToggle{display:none}
+#view-roster.ru-roster-only #rosterBox{display:none!important}
+#view-roster.ru-roster-only:not(:has(#forgeBox[open],#pcOut:not([hidden]))) #pcSide{display:none!important}
+#view-roster.ru-roster-only:not(:has(#forgeBox[open],#pcOut:not([hidden])))>.layout{grid-template-columns:minmax(0,1fr)}
 #ruRosterBack{margin:0 0 8px;color:var(--ru-gold-bright)}
 @media (pointer:coarse){#ruRosterBack{min-height:44px}}
 @media(min-width:901px) and (max-height:940px){

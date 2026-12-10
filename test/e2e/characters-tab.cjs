@@ -58,6 +58,22 @@ const server = http.createServer((req, res) => {
   check("Save character moves it into your characters", !s.draft && JSON.stringify(s.saved) === JSON.stringify([name]) && !s.cur && !/not saved/.test(s.list), JSON.stringify(s));
   check("the saved character is shown, with Delete", await p.evaluate(() => !!document.querySelector('#rosterMain [data-ra="del"]') && !document.querySelector(".draft-bar")));
 
+  // The optional roster-only view never removes the underlying character entries.
+  await p.getByRole("button",{name:"Hide quick character list",exact:true}).click();
+  check("roster-only view hides the duplicate panel",await p.locator("#pcSide").isHidden() && await p.locator("#rosterMain").isVisible());
+  await p.reload(); await p.getByRole("button",{name:"Show quick character list",exact:true}).waitFor();
+  check("roster-only preference survives reload",await p.locator("#pcSide").isHidden());
+  await p.locator("#ruRosterBack").click();
+  await p.locator("#ruRosterCards").getByRole("button",{name:`Open ${name} sheet`,exact:true}).click();
+  check("the roster still opens the selected character without the quick list",await p.locator("#rosterMain").isVisible() && await p.locator("#pcSide").isHidden());
+  await p.setViewportSize({width:390,height:844});
+  await p.getByRole("button",{name:"Switch character",exact:true}).click();
+  check("phone Switch opens the roster in roster-only view",await p.locator("#ruRosterGallery").isVisible() && await p.locator("#pcSide").isHidden());
+  await p.locator("#ruRosterCards").getByRole("button",{name:`Open ${name} sheet`,exact:true}).click();
+  await p.setViewportSize({width:1300,height:900});
+  await p.getByRole("button",{name:"Show quick character list",exact:true}).click();
+  check("you can restore the original picker",await p.locator("#pcSide").isVisible());
+
   // a second draft, then discard it (and Delete on a draft discards too)
   await p.click("#forgeBox > summary");
   check("opening Forge collapses the saved list and gives the form the page", await p.locator("#pcForm").isVisible() && !(await p.locator("#rosterList").isVisible()) && !(await p.locator("#rosterMain").isVisible()));
