@@ -177,9 +177,9 @@ async function characterSetup(p) {
       await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(200);
       check("phone: header shows at the top", !(await away(p)));
       await p.mouse.wheel(0, 600); await p.waitForTimeout(400);
-      check("phone: header hides on scroll-down", await away(p));
+      check("phone: toolbar compacts on scroll-down", await away(p));
       await p.mouse.wheel(0, -10); await p.waitForTimeout(300);
-      check("phone: header stays hidden on a 10px scroll-up", await away(p));
+      check("phone: toolbar stays compact on a 10px scroll-up", await away(p));
       await p.mouse.wheel(0, -60); await p.waitForTimeout(400);
       check("phone: header returns on scroll-up", !(await away(p)));
       await p.mouse.wheel(0, 500); await p.waitForTimeout(300);
@@ -191,7 +191,7 @@ async function characterSetup(p) {
       await p.evaluate(() => scrollTo(0, 400)); await p.waitForTimeout(200);
       await p.locator('details[data-table-details="notes"] > summary').tap();
       await p.focus('#rosterMain [data-rf="notes"]'); await p.waitForTimeout(300);
-      check("phone: header hides while typing", await away(p));
+      check("phone: toolbar compacts while typing", await away(p));
       await p.evaluate(() => document.activeElement.blur()); await p.mouse.wheel(0, -80); await p.waitForTimeout(400);
       check("phone: header returns after typing and scrolling up", !(await away(p)));
       await p.mouse.wheel(0, 600); await p.waitForTimeout(300);

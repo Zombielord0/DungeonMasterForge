@@ -10,6 +10,9 @@
   function sync() {
     const v = ($("section.view.active")?.id || "view-home").replace("view-", "");
     for (const a of document.querySelectorAll(".ru-topnav a[href^='#'], #view-home a[href^='#']")) a.hidden = !can(target(a));
+    const brand = document.querySelector("header > .ru-brand");
+    if (v === "home") brand?.setAttribute("aria-current", "page");
+    else brand?.removeAttribute("aria-current");
     bar.querySelectorAll("[data-ru]").forEach(a => a.classList.toggle("active", a.dataset.ru === v));
     bar.querySelectorAll(".ru-drop").forEach(d => d.querySelector("summary").classList.toggle("active", v !== "tracker" && [...d.querySelectorAll(".ru-menu a")].some(a => target(a) === v)));
   }

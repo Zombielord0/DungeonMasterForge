@@ -116,6 +116,24 @@ async function checkInitiative(p, edition, phone) {
 }
 
 
+async function checkLogoAtScroll(p, label, phone) {
+  await p.goto(p.url().split("#")[0]+"#compendium");
+  const brand = p.getByRole("link", {name:"Realms Unbound home"});
+  await p.waitForSelector("#view-compendium.active");
+  await brand.locator("img").evaluate(img => img.decode());
+  await p.evaluate(() => window.scrollTo({top:500,behavior:"instant"}));
+  await p.waitForFunction(cls => document.documentElement.classList.contains(cls),phone?"hdr-away":"hdr-auto");
+  await p.waitForFunction(() => {
+    const mark = document.querySelector("header .ru-brand img"), r = mark.getBoundingClientRect();
+    return r.width >= 80 && r.top >= -1 && r.bottom <= innerHeight &&
+      document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest(".ru-brand");
+  });
+  check(label+": the real logo is visible and clickable while scrolled", await brand.isVisible());
+  await brand.click();
+  await p.waitForSelector("#view-home.active");
+  check(label+": the logo returns to Home", await active(p) === "view-home" && await brand.getAttribute("aria-current") === "page");
+}
+
 (async () => {
   await new Promise(r => server.listen(0, r));
   const URL = `http://localhost:${server.address().port}/`;
@@ -126,6 +144,7 @@ async function checkInitiative(p, edition, phone) {
     check("Home is the first page", await active(p) === "view-home");
     for (const [w,h] of [[1920,768],[1366,768],[1024,768],[768,1024],[1440,900]]) await homeFits(p,w,h);
     check("the page is called Realms Unbound", (await p.title()) === "Realms Unbound");
+    await checkLogoAtScroll(p,"desktop",false);
     check("Home's top-bar link is marked", await p.evaluate(() => document.querySelector('.ru-topnav [data-ru="home"]').classList.contains("active")));
     check("Home is full width, without the side menu", await p.evaluate(() => getComputedStyle(document.querySelector("#fside")).display === "none"));
     check("standard-density laptop uses compact hero art", await p.evaluate(() => /ru-hero-wide-compact\.\w+\.webp/.test(getComputedStyle(document.body).backgroundImage)));
@@ -183,6 +202,7 @@ async function checkInitiative(p, edition, phone) {
     /* phone: More still opens the side menu on Home */
     ({ p, ctx } = await open(browser, URL, { width: 390, height: 844 }));
     check("phone: Home is the first page", await active(p) === "view-home");
+    await checkLogoAtScroll(p,"phone",true);
     const homePhoneViewport = p.viewportSize();
     for (const [w,h] of [[320,568],[390,664],[390,844],[430,932]]) await homeFits(p,w,h);
     await p.setViewportSize(homePhoneViewport);

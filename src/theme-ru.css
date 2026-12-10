@@ -671,3 +671,33 @@ body:has(#view-roster.active) #fside nav a[data-view].active:not([hidden])::afte
 @media(max-width:600px){
   html.on-home.fside-open #fside{display:flex!important}
 }
+
+/* Keep the actual logo as the Home link in every toolbar state. */
+header > .ru-brand{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:4px}
+header > .ru-brand img{width:clamp(125px,11vw,178px);max-height:56px;object-fit:contain}
+header > .ru-brand:focus-visible{outline-offset:2px}
+@media(min-width:601px){
+  html.hdr-auto header > .ru-brand:not([hidden]){display:flex!important;margin-inline-end:auto}
+  html.hdr-auto header > .hdr-mini-label{display:none}
+}
+@media(max-width:600px){
+  header > .ru-brand img{width:min(132px,100%);max-height:54px}
+  html.hdr-away{--ru-brand-strip:calc(44px + env(safe-area-inset-top))}
+  html.hdr-away body > header{transform:translateY(calc(-100% + var(--ru-brand-strip)))}
+  html.hdr-away body > header > :not(.ru-brand){visibility:hidden}
+  html.hdr-away body > header > .ru-brand:not([hidden]){
+    position:absolute;inset:auto 0 0;min-height:var(--ru-brand-strip);
+    padding-top:env(safe-area-inset-top)
+  }
+  html.hdr-away body > header > .ru-brand img{width:110px;max-height:39px}
+  html.hdr-away #fside{top:var(--ru-brand-strip)}
+  html.hdr-away .sheet-jump,html.hdr-away .phone-table .mobile-sheet-quick{top:var(--ru-brand-strip)}
+  html.hdr-away .phone-table.table-switcher-open #pcSide{top:calc(var(--ru-brand-strip) + 8px)}
+  html.hdr-away .phone-table:has(.ru-phone-portrait) #sheetTablePanels :is([id^=sec-],.rc-grid){
+    scroll-margin-top:calc(var(--ru-brand-strip) + 120px + 1.25 * clamp(72px,23vw,104px))
+  }
+  html.hdr-away:has(.phone-table .ru-phone-portrait){
+    scroll-padding-block-start:calc(var(--ru-brand-strip) + 118px + 1.25 * clamp(72px,23vw,104px))
+  }
+  @media print{html.hdr-away body > header{transform:none}}
+}
