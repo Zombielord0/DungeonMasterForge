@@ -119,6 +119,13 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
       && getComputedStyle(el,"::after").borderImageSource.includes("ru-home-antique-frame")
       && !main.querySelector('[data-ru-native-gestalt-nav]').getClientRects().length;
   }));
+  check("Gestalt brings the native Attacks and Turn panels above build setup",await p.evaluate(()=>{
+    const q=s=>document.querySelector(s), setup=q("[data-ru-gestalt-setup]");
+    return ["#sec-gbatk","#sec-gbturn","#sec-gbcombat"].every(s=>q(s).compareDocumentPosition(setup)&Node.DOCUMENT_POSITION_FOLLOWING)
+      && setup.querySelectorAll("[data-gbtrack]").length===2;
+  }));
+  await overview.getByRole("button",{name:"Character",exact:true}).click();
+  check("Character opens native Gestalt setup and both progressions",await p.evaluate(()=>!!document.activeElement.closest("[data-ru-gestalt-setup]") && document.querySelectorAll("[data-gbprogressions] [data-progression=class]").length===2));
   await overview.getByRole("button",{name:"Play",exact:true}).click();
   check("new Gestalt overview opens the existing Combat section",await p.evaluate(()=>document.activeElement.closest('#sec-gbcombat')!==null));
   await overview.getByRole("button",{name:"Gear",exact:true}).click();

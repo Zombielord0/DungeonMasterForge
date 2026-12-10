@@ -154,7 +154,13 @@ function sheetBoxesApply(main) {
   (found[0][2] || found[0][0]).before(wrap);
   const byKey = new Map();
   found.forEach(([el, half]) => { const k = boxKeyOf(el); if (!k || byKey.has(k)) return; el.dataset.box = k; el.classList.toggle("box-half", half); byKey.set(k, el); });
-  const saved = sheetLayoutGet(), order = boxOrder([...byKey.keys()], saved);
+  const saved = sheetLayoutGet();
+  const playKey = attr => [...byKey].find(([, el]) => el.hasAttribute(attr))?.[0];
+  const priority = ["attacks", playKey("data-table-vitals"), playKey("data-table-abilities"), "magic-items"];
+  const keys = [...byKey.keys()];
+  const playFirst = !hdrPhone.matches && !saved.length;
+  const order = playFirst ? [...priority.filter(k => byKey.has(k)), ...keys.filter(k => !priority.includes(k))] : boxOrder(keys, saved);
+  wrap.toggleAttribute("data-ru-play-default", playFirst);
   order.forEach((k, i) => {
     const el = byKey.get(k); wrap.appendChild(el);
     const h = el.firstElementChild, title = (typeof foldTitle === "function" ? foldTitle(h) : k) || k;
@@ -226,14 +232,31 @@ function sheetListSave(key, list) {
 function applyDesktopSheetLayout(main, mode) {
   let panels = desktopSheetPanels(main, mode);
   if (!panels.length) return;
+  if (mode === "standard" && $(".sheet-boxes[data-ru-play-default]", main)) {
+    const setup = $('[data-table-more="setup"]', main), boxes = $(".sheet-boxes", main);
+    if (setup && boxes) boxes.after(setup);
+    const conditions = $("#sec-conditions", boxes), scores = $("[data-table-vitals] .abil", boxes);
+    if (conditions && scores) scores.before(conditions);
+  }
   if (mode === "gestalt" && panels.length > 1) {
     const byKey = new Map(panels.map(el => [sheetPanelKey(el, mode), el]));
-    const order = boxOrder([...byKey.keys()], sheetStoredList(GESTALT_LAYOUT_KEY));
+    const saved = sheetStoredList(GESTALT_LAYOUT_KEY);
+    const order = boxOrder([...byKey.keys()], saved);
     // Keep setup, vitals and campaign status in their original slots.
     const slots = panels.map(el => {
       const marker = document.createComment("panel slot"); el.before(marker); return marker;
     });
     slots.forEach((slot, i) => slot.replaceWith(byKey.get(order[i])));
+    if (!saved.length) {
+      const sheet = $(".gb-sheet", main), setup = $("[data-ru-gestalt-setup]", sheet);
+      const first = ["#sec-gbatk", "#sec-gbturn", "#sec-gbcombat"].map(sel => $(sel, sheet)).filter(Boolean);
+      if (setup) {
+        const pending = $("[data-gbpending]", sheet);
+        if (pending) setup.before(pending);
+        setup.before(...first);
+        sheet.setAttribute("data-ru-play-default", "");
+      }
+    }
     panels = desktopSheetPanels(main, mode);
   }
   const widths = sheetWidthsGet(), hidden = new Set(sheetStoredList(sheetHideKey(mode)));

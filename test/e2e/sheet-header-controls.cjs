@@ -4,7 +4,7 @@ const {chromium}=require("playwright");
 const ROOT=path.join(__dirname,"../../public");
 const types={".html":"text/html",".js":"text/javascript",".css":"text/css",".svg":"image/svg+xml",".webp":"image/webp",".woff2":"font/woff2"};
 const server=http.createServer((req,res)=>{const u=new URL(req.url,"http://localhost");const f=path.join(ROOT,u.pathname==="/"?"/index.html":u.pathname);fs.readFile(f,(err,b)=>{res.writeHead(err?404:200,{"Content-Type":types[path.extname(f)]||"application/octet-stream"});res.end(b);});});
-const jumps={Play:"[data-table-vitals]",Attacks:"#sec-attacks",Spells:"#sec-spells",Skills:'[data-table-group="skills"]',Gear:"#sec-gear",Features:"#sec-features",Notes:"#sec-notes"};
+const jumps={Play:"[data-table-vitals]",Attacks:"#sec-attacks",Spells:"#sec-spells",Skills:'[data-table-group="skills"]',Gear:"#sec-gear",Features:"#sec-features",Character:'[data-table-more="setup"]',Notes:"#sec-notes"};
 const assert=require("node:assert/strict");
 (async()=>{
   await new Promise(r=>server.listen(0,r));
@@ -24,6 +24,17 @@ const assert=require("node:assert/strict");
       },ed);
       await page.reload();
       await page.locator("#ruSheetSummary:not([hidden])").waitFor();
+      const playFirst=await page.evaluate(()=>{
+        const q=s=>document.querySelector(s), main=q("#rosterMain");
+        const native={attacks:q("#sec-attacks"),vitals:q("[data-table-vitals]"),setup:q('[data-table-more="setup"]')};
+        const before=(a,b)=>!!(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING);
+        const head=q(".ru-sheet-summary-content"), y=el=>Math.round(el.getBoundingClientRect().top);
+        return {before:before(native.attacks,native.vitals)&&before(native.vitals,native.setup),
+          sameRow:Math.abs(y(head.querySelector(".ru-sheet-head"))-y(head.querySelector(".ru-sheet-vitals")))<32,
+          complete:!!main.querySelector('#sec-conditions')&&!!main.querySelector('#sec-gear')&&!!main.querySelector('[data-progression="class"]')&&!!main.querySelector('[data-progression="species"]')};
+      });
+      assert.ok(playFirst.before&&playFirst.complete,JSON.stringify(playFirst));
+      if(width>=1400)assert.ok(playFirst.sameRow,JSON.stringify(playFirst));
       const buttonStyles=await page.locator("#ruSheetSummary").evaluate(el=>{
         const controls=[...el.querySelectorAll("button:not(.ru-portrait-trigger)"),
           ...document.querySelectorAll("#rosterMain :is(button.btn,a.btn,button.roll-b),#ruRosterBack,#forgeBox>summary")].filter(n=>n.getClientRects().length);

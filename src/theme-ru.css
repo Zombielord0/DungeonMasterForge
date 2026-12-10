@@ -1043,3 +1043,49 @@ body:has(#view-roster.active) #sheetTableTabs [role="tab"]:focus-visible{
   border:1px solid var(--ru-sheet-button-rim);
   border-radius:999px;
 }
+
+/* Play-first native sheet: keep the portrait prominent without giving the
+   overview the whole first screen. The full cards and native controls below
+   keep their own IDs, edit handlers and saved layout. */
+#view-roster.active #ruSheetSummary .ru-sheet-head{
+  grid-template-columns:clamp(70px,8vw,104px) minmax(0,1fr);gap:12px;
+}
+#view-roster.active #ruSheetSummary .ru-sheet-portrait{aspect-ratio:1;--ru-roster-frame:13px}
+#view-roster.active #ruSheetSummary .ru-sheet-vital{
+  min-height:66px;padding:7px 4px;gap:4px;
+}
+#ruSheetSummary .ru-sheet-vital .ru-sheet-icon{width:19px;height:19px}
+#view-roster.active #ruSheetSummary .ru-sheet-vital::after{border-width:12px}
+#ruSheetSummary .ru-sheet-play-toolbar{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  gap:8px;flex-wrap:wrap;margin-top:10px;
+}
+#ruSheetSummary .ru-sheet-jumps,#ruSheetSummary .ru-sheet-quick{margin:0;gap:5px}
+#ruSheetSummary .ru-sheet-jumps button,#ruSheetSummary .ru-sheet-quick button{
+  flex:0 0 auto;padding:5px 10px;
+}
+#view-roster.active #ruSheetSummary .ru-sheet-quick button{
+  background:var(--ru-sheet-recess);border-color:var(--ru-sheet-button-rim);
+}
+#view-roster.active #ruSheetSummary .ru-sheet-quick button:hover{
+  border-color:var(--ru-sheet-button-selected-rim);
+}
+@container (min-width:565px){
+  #view-roster.active #ruSheetSummary .ru-sheet-summary-content{
+    grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;
+  }
+}
+#view-roster.active #rosterMain .sheet-boxes[data-ru-play-default]{
+  container:ru-play-body / inline-size;
+}
+@media(min-width:1200px){
+  @container ru-play-body (min-width:730px){
+    #view-roster.active #rosterMain .sheet-boxes[data-ru-play-default]:not(:has(>[data-custom-width],>#sec-attacks[data-section-width],>[data-table-vitals][data-section-width])) > :is(#sec-attacks,[data-table-vitals]){
+      grid-column:span 2;margin-block-start:0;
+    }
+    #view-roster.active #rosterMain .sheet-boxes[data-ru-play-default]:not(:has(>[data-custom-width],>#sec-attacks[data-section-width],>[data-table-vitals][data-section-width])) > [data-table-vitals] .abil{
+      grid-template-columns:repeat(3,minmax(0,1fr));
+    }
+  }
+}
+#view-roster.active #rosterMain .sheet-boxes[data-ru-play-default] [data-table-vitals] #sec-conditions{margin:0 0 10px}

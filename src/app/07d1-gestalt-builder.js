@@ -391,7 +391,7 @@ function gestaltSheetHTML(c, phone = false) {
   const eq =tracks[c.gestaltOptions.startingEquipmentTrack === "B" ? 1 : 0].classId;
   const navigation = phone ? gestaltQuickSheetHTML(c, v.S) : gestaltJumpHTML(c, v);
   return `${navigation}<div class="card gb-sheet">
-    ${gestaltHeaderHTML(c)}
+    ${phone ? gestaltHeaderHTML(c) : `<div class="card" data-ru-gestalt-setup aria-label="Character setup">${gestaltHeaderHTML(c)}</div>`}
     ${(() => { const R = window.Portal?.cloud ? gbPartyRules(c) : null, st = R && !pcIsDraft(c) ? GP.gestaltPending(R, c) : ""; return st ? `<p class="hint enc" data-gbpending>${st === "outside" ? "Outside this campaign's current Gestalt rules: waiting for your DM's approval." : "Waiting for your DM's approval."}</p>` : ""; })()}
     ${c.gestaltConvertedFrom && typeof c.gestaltConvertedFrom === "object" ? `<p class="hint" data-gbconverted>Converted from ${esc(String(c.gestaltConvertedFrom.name || "a character"))}${c.gestaltConvertedFrom.was ? ` (${esc(String(c.gestaltConvertedFrom.was))})` : ""}${c.gestaltConvertedFrom.file ? ", from a file" : ""}.</p>` : ""}
     <p class="hint">${esc(c.align || "")}${c.align ? " · " : ""}proficiency bonus ${sgn(GP.proficiencyBonus(c.characterLevel))} from the character level</p>

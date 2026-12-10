@@ -319,8 +319,8 @@
       ['Play','#sec-gbcombat'],['Attacks','#sec-gbatk'],['Spells','#sec-spells'],
       ['Skills','.sec[data-table-group="skills"]:has([data-gbskill])'],
       ['Gear','#sec-gbgear'],['Features','#sec-features'],
-      ['Turn','#sec-gbturn'],['Resources','#sec-gbres'],['Feats','#sec-gbfeats'],['Invocations','#sec-invocations']
-    ]:[['Play','[data-table-vitals]','#sec-hp'],['Attacks','#sec-attacks'],['Spells','#sec-spells','[data-table-group="spells"]'],['Skills','[data-table-group="skills"]'],['Gear','#sec-gear','[data-table-group="gear"]'],['Features','#sec-features'],['Notes','#sec-notes','[data-table-more="notes"]']];
+      ['Turn','#sec-gbturn'],['Character','[data-ru-gestalt-setup]'],['Resources','#sec-gbres'],['Feats','#sec-gbfeats'],['Invocations','#sec-invocations']
+    ]:[['Play','[data-table-vitals]','#sec-hp'],['Attacks','#sec-attacks'],['Spells','#sec-spells','[data-table-group="spells"]'],['Skills','[data-table-group="skills"]'],['Gear','#sec-gear','[data-table-group="gear"]'],['Features','#sec-features'],['Character','[data-table-more="setup"]'],['Notes','#sec-notes','[data-table-more="notes"]']];
     for(const [label,...selectors] of sections){
       // CSS selector lists return document order, not the preferred selector's order.
       const target=()=>selectors.map(sel=>main.querySelector(sel)).find(el=>el&&!el.classList.contains('hidden'));
@@ -345,7 +345,9 @@
     const actions=make('div',null,'ru-sheet-quick');actions.setAttribute('role','group');actions.setAttribute('aria-label','Existing character actions');
     for(const [label,selector] of [['Short rest','[data-rest="short"], [data-gbrest="short"]'],['Long rest','[data-rest="long"], [data-gbrest="long"]']]){const native=main.querySelector(selector);if(!native)continue;const b=make('button',label,'btn ru-roster-control ru-roster-primary');b.type='button';b.disabled=native.disabled;b.addEventListener('click',()=>{const control=main.querySelector(selector);if(control&&!control.disabled&&control.getClientRects().length)control.click();});actions.append(b);}
     const focus=document.activeElement, focusLabel=summary.contains(focus)?focus.textContent:null;
-    summary.replaceChildren(content,jumps,actions);summary.hidden=false;
+    const toolbar=make('div',null,'ru-sheet-play-toolbar');
+    toolbar.append(jumps,actions);
+    summary.replaceChildren(content,toolbar);summary.hidden=false;
     if(focus?.matches('[data-portrait-action]'))summary.querySelector('[data-portrait-action]')?.focus({preventScroll:true});
     else if(focus?.matches('[data-ru-initiative], .ru-sheet-edit'))summary.querySelector(focus.matches('.ru-sheet-edit')?'.ru-sheet-edit':'[data-ru-initiative]')?.focus({preventScroll:true});
     else if(focusLabel)[...summary.querySelectorAll('button')].find(b=>b.textContent===focusLabel)?.focus({preventScroll:true});
