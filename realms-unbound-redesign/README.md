@@ -4,6 +4,7 @@ Open [index.html](index.html) locally. The prototype runs offline, with no build
 
 ## What changed from Characters Stage 4
 
+- Tap or keyboard-activate the Initiative tile to roll. Results appear under vitals, use the active sample’s modifier, and clear when switching characters.
 - One compact header: portrait placeholder, identity, HP, AC and initiative. The roster opens on demand, and character setup is not part of the turn flow.
 - Desktop opens a framed ability/attacks/conditions view. Phone puts attacks immediately after the tabs, keeps touch targets large, and starts Conditions collapsed. The fixed bottom bar keeps Characters, Compendium, Spells and More visible, separate from the sheet tabs.
 - Aged gold frames mark the panels, with quieter inner rows and crimson reserved for selection and roll controls. The inactive Player Tools entries are visibly borderless.

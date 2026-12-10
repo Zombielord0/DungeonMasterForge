@@ -21,7 +21,8 @@
 <section class="hero frame" aria-labelledby="character-name">
 <div class="identity"><div class="portrait frame" role="img" aria-label="Portrait placeholder"><span id="monogram">LT</span></div><div class="character"><p class="eyebrow">Character sheet</p><h1 id="character-name">Lyra Thorne</h1><p id="character-meta">High Elf · Ranger (Hunter) · Level 7</p><p class="secondary" id="rules">2014 rules · Proficiency +3</p></div></div>
 <div class="hero-controls"><button type="button" data-open="roster">Switch character</button><button type="button" data-open="manage" aria-label="Character options">•••</button></div>
-<dl class="vitals"><div class="frame"><dt><svg aria-hidden="true"><use href="#heart"/></svg><span>HP</span></dt><dd id="hp">52 / 52</dd></div><div class="frame"><dt><svg aria-hidden="true"><use href="#shield"/></svg><span>AC</span></dt><dd id="ac">16</dd></div><div class="frame"><dt><svg aria-hidden="true"><use href="#swords"/></svg><span>Initiative</span></dt><dd id="initiative">+4</dd></div></dl>
+<dl class="vitals"><div class="frame"><dt><svg aria-hidden="true"><use href="#heart"/></svg><span>HP</span></dt><dd id="hp">52 / 52</dd></div><div class="frame"><dt><svg aria-hidden="true"><use href="#shield"/></svg><span>AC</span></dt><dd id="ac">16</dd></div><div class="frame initiative-tile"><dt class="sr">Initiative</dt><dd><button type="button" id="roll-initiative" aria-label="Roll initiative (+4)" title="Roll initiative"><svg aria-hidden="true"><use href="#swords"/></svg><span class="initiative-caption">Initiative</span><strong id="initiative">+4</strong><span class="initiative-cue" aria-hidden="true">Roll</span></button></dd></div></dl>
+<output id="initiative-result" class="initiative-result" aria-live="polite" aria-atomic="true"></output>
 </section>
 <div class="tabs" role="tablist" aria-label="Character sheet sections">
 <button id="tab-play" role="tab" aria-controls="play" aria-selected="true">Play</button><button id="tab-spells" role="tab" aria-controls="spells" aria-selected="false" tabindex="-1">Spells</button><button id="tab-skills" role="tab" aria-controls="skills" aria-selected="false" tabindex="-1">Skills</button><button id="tab-gear" role="tab" aria-controls="gear" aria-selected="false" tabindex="-1">Gear</button><button id="tab-more" role="tab" aria-controls="more" aria-selected="false" tabindex="-1">More</button>
@@ -32,7 +33,6 @@
 <section class="frame card scores" aria-labelledby="scores-title"><h2 id="scores-title">Ability Scores</h2><dl id="scores-list" class="score-grid"></dl></section>
 <details class="frame card conditions" id="conditions"><summary>Conditions <span id="condition-count" class="badge">0</span></summary><fieldset id="condition-list"><legend class="sr">Active conditions</legend></fieldset></details>
 <details class="frame card traits"><summary>Features &amp; Traits</summary><ul id="traits"></ul></details>
-<details class="frame card actions"><summary>Turn Tools</summary><button type="button" id="roll-initiative">Roll initiative</button><output id="turn-result" aria-live="polite"></output><p class="secondary">Rests, edits, and file actions belong in the live sheet.</p></details>
 </div>
 </section>
 <section id="spells" class="frame card tab-panel" role="tabpanel" aria-labelledby="tab-spells" tabindex="0" hidden><h2>Spells</h2><p class="secondary">Example spell references</p><div id="spell-list"></div></section>

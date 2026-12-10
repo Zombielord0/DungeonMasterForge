@@ -19,7 +19,8 @@ function render(){
    detail.append(node('strong',name),node('small',signed(bonus)+' to hit · '+damage));btn.type='button';btn.setAttribute('aria-label','Roll '+name+' attack');
    btn.addEventListener('click',()=>id('roll-log').textContent=dice(bonus,name+' attack'));li.append(detail,btn);return li;
  }));
- id('roll-log').textContent='Roll results appear here.';id('turn-result').textContent='';
+ id('roll-initiative').setAttribute('aria-label','Roll initiative ('+signed(c.init)+')');
+ id('roll-log').textContent='Roll results appear here.';id('initiative-result').textContent='';
  id('scores-list').replaceChildren(...c.scores.map((n,i)=>{
    const cell=node('div'), dd=node('dd',n);dd.append(node('small',signed(Math.floor((n-10)/2))));cell.append(node('dt',['STR','DEX','CON','INT','WIS','CHA'][i]),dd);return cell;
  }));
@@ -43,7 +44,7 @@ tabs.forEach((tab,index)=>{
 });
 document.querySelectorAll('[data-open]').forEach(btn=>btn.addEventListener('click',()=>id(btn.dataset.open).showModal()));
 id('show-character-spells').addEventListener('click',()=>{id('spell-nav').close();activate(id('tab-spells'),true);id('tab-spells').scrollIntoView({block:'nearest'});});
-id('roll-initiative').addEventListener('click',()=>id('turn-result').textContent=dice(samples[active].init,'Initiative'));
+id('roll-initiative').addEventListener('click',()=>id('initiative-result').textContent=dice(samples[active].init,'Initiative'));
 const narrow=matchMedia('(max-width:700px)');
 function conditionLayout(){id('conditions').open=!narrow.matches;}
 narrow.addEventListener('change',conditionLayout);

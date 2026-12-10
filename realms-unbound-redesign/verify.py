@@ -44,6 +44,14 @@ with sync_playwright() as pw:
             expect(nav).not_to_be_visible()
         if w in (390,1440) and os.environ.get("SCREENSHOTS"):
             page.screenshot(path=str(Path(os.environ["SCREENSHOTS"]) / f"realms-play-{w}.png"))
+        initiative = page.get_by_role("button", name="Roll initiative (+4)", exact=True)
+        assert initiative.bounding_box()["height"] >= 44
+        initiative.focus()
+        page.keyboard.press("Enter")
+        result = page.locator("#initiative-result")
+        expect(result).to_have_text(re.compile(r"Initiative: \d+ \(d20 \d+ \+4\)\."))
+        expect(initiative).to_be_focused()
+        expect(page.get_by_text("Turn Tools")).to_have_count(0)
         attack.click()
         expect(page.locator("#roll-log")).to_have_text(re.compile(r"Longbow attack: \d+ \(d20 \d+ \+7\)\."))
         if w <= 700:
@@ -57,6 +65,9 @@ with sync_playwright() as pw:
         page.locator(".hero-controls button[data-open=roster]").click()
         page.get_by_role("button",name="Mira Stonebrow").click()
         expect(page.locator("#hp")).to_have_text("42 / 49")
+        expect(result).to_be_empty()
+        page.get_by_role("button", name="Roll initiative (+1)", exact=True).click()
+        expect(result).to_have_text(re.compile(r"Initiative: \d+ \(d20 \d+ \+1\)\."))
         expect(page.locator("#condition-count")).to_have_text("0")
         expect(page.get_by_role("button",name="Roll Battleaxe attack")).to_be_visible()
         page.locator(".hero-controls button[data-open=roster]").click()

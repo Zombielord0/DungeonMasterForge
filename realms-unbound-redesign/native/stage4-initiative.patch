@@ -1,0 +1,141 @@
+diff --git a/src/app/18-news.js b/src/app/18-news.js
+index ee0d0c308..27e5131b5 100644
+--- a/src/app/18-news.js
++++ b/src/app/18-news.js
+@@ -2,6 +2,7 @@
+    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
+ 
+ const NEWS = [
++  { id:"2026-12-10-ru-sheet-initiative-tile", date:"2026-12-10", title:"Roll initiative from your character overview", go:"roster", items:["Tap the crossed-swords Initiative tile on a standard character sheet. It uses your existing dice settings and sends the result to Rolls."] },
+   { id:"2026-12-10-ru-character-roster", date:"2026-12-10", title:"Realms Unbound: Characters gallery", go:"roster", items:["Browse your existing characters with antique framed cards, search and filters, and switch between grid and list views. Card shortcuts use the existing edit, file export and delete confirmation handlers. An antique sheet overview displays existing vitals and native rest and initiative controls. Creation, import and character rules remain unchanged."] },
+   { id:"2026-12-10-ru-home-shortcuts", date:"2026-12-10", title:"Realms Unbound: account shortcuts on Home", go:"home", items:["Sign in, create an account, or continue locally from the Home screen. The artwork and tool tiles make better use of the available space."] },
+   { id:"2026-12-10-ru-home-access", date:"2026-12-10", title:"Realms Unbound: mobile navigation and account screens", go:"home", items:["Open the existing tools menu from the phone header or bottom bar, and access your account with a gold account icon.","The sign-in and local-play screens now match the Realms Unbound artwork. Existing sign-in, password reset and saved-data behavior are unchanged."] },
+diff --git a/src/app/23-ru-roster-gallery.js b/src/app/23-ru-roster-gallery.js
+index a766a20f3..323f7580b 100644
+--- a/src/app/23-ru-roster-gallery.js
++++ b/src/app/23-ru-roster-gallery.js
+@@ -138,6 +138,10 @@
+     const gestalt=CharacterProgression.isGestalt(c);
+     const hp=read('[data-rf="hpCur"]')||read('[data-quick-hp]'),max=read('[data-rf="hp"]')||read('[data-quick-vital="hp"]'),ac=read('[data-rf="ac"]')||read('[data-quick-vital="ac"]');
+     const initiative=!gestalt&&c.init!=null&&Number.isFinite(Number(c.init))?`${Number(c.init)>=0?'+':''}${Number(c.init)}`:'';
++    const initiativeControl=()=>main.querySelector('button[data-roll="init"]');
++    const nativeInitiative=initiativeControl();
++    const canRollInitiative=!!(initiative&&nativeInitiative&&!nativeInitiative.disabled&&!nativeInitiative.hidden);
++
+     const name=read('[data-rf="name"]')||String(c.name||'Unnamed character');
+     const description=[c.race?speciesName(edOf(c),c.race):'',gestalt||(c.multi||[]).length?classLine(c):[c.cls,c.subclass?`(${c.subclass})`:''].filter(Boolean).join(' '),`Level ${gestalt?c.characterLevel??c.level??'—':c.totalLevel??c.level??'—'}`,`${edOf(c)} rules`].filter(Boolean).join(' · ');
+     const content=make('div',null,'ru-sheet-summary-content'), head=make('div',null,'ru-sheet-head');
+@@ -147,15 +151,38 @@
+     const identity=make('div',null,'ru-sheet-identity'),title=make('div',null,'ru-sheet-title');title.append(make('h2',name));
+     const edit=make('button',null,'ru-sheet-edit');edit.type='button';edit.setAttribute('aria-label','Edit character name');edit.title='Edit character name';edit.append(icon('edit'));
+     const nameField=()=>main.querySelector('[data-rf="name"], .title-input');edit.hidden=!nameField();edit.addEventListener('click',()=>{const field=nameField();if(field&&field.getClientRects().length){field.scrollIntoView({block:'center'});field.focus({preventScroll:true});}});title.append(edit);identity.append(title,make('p',description));head.append(portrait,identity);content.append(head);
+-    const vitals=make('div',null,'ru-sheet-vitals');for(const [kind,label,value] of [['hp','HP',hp!==''&&max!==''?`${hp} / ${max}`:''],['ac','AC',ac],['init','Initiative',initiative]]){const tile=make('div',null,'ru-sheet-vital');tile.dataset.kind=kind;const caption=make('small',null,'ru-vital-caption');caption.append(icon(kind),make('span',label));tile.append(caption,make('strong',value||'—'));vitals.append(tile);}content.append(vitals);
++    const vitals=make('div',null,'ru-sheet-vitals');
++    for(const [kind,label,value] of [['hp','HP',hp!==''&&max!==''?`${hp} / ${max}`:''],['ac','AC',ac],['init','Initiative',initiative]]){
++      const interactive=kind==='init'&&canRollInitiative;
++      const tile=make(interactive?'button':'div',null,'ru-sheet-vital');
++      tile.dataset.kind=kind;
++      const caption=make('small',null,'ru-vital-caption');
++      caption.append(icon(kind),make('span',label));
++      tile.append(caption,make('strong',value||'—'));
++      if(interactive){
++        tile.type='button';
++        tile.dataset.ruInitiative='';
++        tile.setAttribute('aria-label',`Roll initiative (${value})`);
++        tile.append(make('span','Roll','ru-initiative-cue'));
++        tile.addEventListener('click',()=>{
++          const control=initiativeControl();
++          // The current native control owns dice, modifiers, roll history and rule effects.
++          if(rosterCur()===c&&view.classList.contains('active')&&!view.classList.contains('ru-gallery-open')
++             &&!document.getElementById('forgeBox')?.open&&!CB.on&&control&&!control.disabled&&!control.hidden)control.click();
++        });
++      }
++      vitals.append(tile);
++    }
++    content.append(vitals);
+     const jumps=make('div',null,'ru-sheet-jumps');jumps.setAttribute('role','group');jumps.setAttribute('aria-label','Jump to sheet section');
+     const sections=[['Play','[data-table-vitals], #sec-hp'],['Attacks','#sec-attacks'],['Spells','#sec-spells, [data-table-group="spells"]'],['Skills','[data-table-group="skills"]'],['Gear','#sec-gear, [data-table-group="gear"]'],['Features','#sec-features'],['Notes','#sec-notes, [data-table-more="notes"]']];
+     for(const [label,selector] of sections){if(!main.querySelector(selector))continue;const b=make('button',label,'btn ru-roster-control');b.type='button';b.addEventListener('click',()=>{const dest=main.querySelector(selector);if(dest&&dest.getClientRects().length){dest.scrollIntoView({block:'start',behavior:'instant'});}});jumps.append(b);}
+     const actions=make('div',null,'ru-sheet-quick');actions.setAttribute('role','group');actions.setAttribute('aria-label','Existing character actions');
+-    for(const [label,selector] of [['Roll initiative','[data-roll="init"]'],['Short rest','[data-rest="short"], [data-gbrest="short"]'],['Long rest','[data-rest="long"], [data-gbrest="long"]']]){const native=main.querySelector(selector);if(!native)continue;const b=make('button',label,'btn ru-roster-control ru-roster-primary');b.type='button';b.disabled=native.disabled;b.addEventListener('click',()=>{const control=main.querySelector(selector);if(control&&!control.disabled&&control.getClientRects().length)control.click();});actions.append(b);}
++    for(const [label,selector] of [['Short rest','[data-rest="short"], [data-gbrest="short"]'],['Long rest','[data-rest="long"], [data-gbrest="long"]']]){const native=main.querySelector(selector);if(!native)continue;const b=make('button',label,'btn ru-roster-control ru-roster-primary');b.type='button';b.disabled=native.disabled;b.addEventListener('click',()=>{const control=main.querySelector(selector);if(control&&!control.disabled&&control.getClientRects().length)control.click();});actions.append(b);}
+     const focus=document.activeElement, focusLabel=summary.contains(focus)?focus.textContent:null;
+     summary.replaceChildren(content,jumps,actions);summary.hidden=false;
+-    if(focusLabel)[...summary.querySelectorAll('button')].find(b=>b.textContent===focusLabel)?.focus({preventScroll:true});
++    if(focus?.matches('[data-ru-initiative]'))summary.querySelector('[data-ru-initiative]')?.focus({preventScroll:true});
++    else if(focusLabel)[...summary.querySelectorAll('button')].find(b=>b.textContent===focusLabel)?.focus({preventScroll:true});
+   }
+   function queue(){if(scheduled)return;scheduled=true;requestAnimationFrame(sync);}
+   new MutationObserver(queue).observe(main,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['value','disabled']});
+diff --git a/src/theme-ru.css b/src/theme-ru.css
+index 6bde9737b..8b7336849 100644
+--- a/src/theme-ru.css
++++ b/src/theme-ru.css
+@@ -442,3 +442,10 @@ body:has(#view-roster.active) #fside nav a[data-view].active:not([hidden])::afte
+ @media(max-width:600px){#view-roster.active #pcSide{padding:12px 10px;}}
+ 
+ #view-roster.active #pcSide{isolation:isolate;border-color:#906134;border-radius:4px;box-shadow:inset 0 0 0 2px #2b190d,0 4px 14px #0008;min-width:0;}
++
++/* RU_SHEET_INITIATIVE: one-tap native roll, framed like the other vitals. */
++#view-roster.active button.ru-sheet-vital[data-ru-initiative]{width:100%;text-align:center;align-items:center;cursor:pointer;font:inherit;min-width:0;color:#fff0d3;}
++#view-roster.active button.ru-sheet-vital[data-ru-initiative]:hover{border-color:#eabb79;}
++#view-roster.active button.ru-sheet-vital[data-ru-initiative]:focus-visible{outline:2px solid #f1cf94;outline-offset:-3px;}
++.ru-initiative-cue{position:absolute;inset:auto 9px 5px auto;color:#efd1a0;font-size:10px;line-height:1;text-transform:uppercase;letter-spacing:.03em;}
++@media(max-width:600px){.ru-initiative-cue{right:6px;bottom:4px;font-size:9px;}}
+diff --git a/test/e2e/home.cjs b/test/e2e/home.cjs
+index 60c62bdc0..bf4336040 100644
+--- a/test/e2e/home.cjs
++++ b/test/e2e/home.cjs
+@@ -22,6 +22,35 @@ async function open(browser, URL, vp, hash = "") {
+ }
+ const active = p => p.evaluate(() => document.querySelector("section.view.active")?.id);
+ 
++async function checkInitiative(p, edition, phone) {
++  await p.evaluate(edition => {
++    if (location.hash !== "#roster") location.hash = "#roster";
++    const c = generateCharacter({seed:"ru-initiative-"+edition,name:"Initiative test "+edition,cls:"Fighter",level:5,ed:edition});
++    pcEnsure(c); c.rollLog = []; PCS.roster=[c]; currentPC=null; RC.id=c.id;
++    forgeOpen(false); renderRosterTab();
++    ROLL.mode="adv"; // Check the native mode is honored, not a second independent roller.
++  }, edition);
++  const tile = p.locator("#ruSheetSummary button[data-ru-initiative]");
++  await tile.waitFor({state:"visible"});
++  const size=await tile.boundingBox();
++  check(edition+" initiative tile is a full-size accessible button",size.width>=44&&size.height>=44&&/^Roll initiative \([+-]\d+\)$/.test(await tile.getAttribute("aria-label")));
++  if (phone) await tile.tap();
++  else { await tile.focus(); await p.keyboard.press("Enter"); }
++  await p.waitForFunction(() => rosterCur()?.rollLog?.length===1);
++  const pass = await p.evaluate(() => {
++    const c=rosterCur(), r=c.rollLog[0], dock=document.querySelector("#rollDock [data-rdtoggle]");
++    return r.label==="Initiative"&&r.mode==="adv"&&r.d.length===2&&r.bonus===c.init
++      &&r.total===Math.max(...r.d)+c.init&&dock?.textContent.includes(String(r.total))&&ROLL.mode==="normal";
++  });
++  check(edition+" "+(phone?"phone tap":"keyboard")+" makes exactly one native roll with the chosen mode",pass);
++  check(edition+" native Initiative control remains available",await p.locator('#rosterMain button[data-roll="init"]').count()===1);
++  if (!phone) await p.waitForFunction(() => document.activeElement?.matches("#ruSheetSummary button[data-ru-initiative]"));
++  await p.evaluate(() => {const native=document.querySelector('#rosterMain [data-roll=init]');native.disabled=true;});
++  await tile.waitFor({state:"detached"});
++  check(edition+" disabled native roll leaves a noninteractive vital",await p.locator('#ruSheetSummary div[data-kind=init]').count()===1);
++}
++
++
+ (async () => {
+   await new Promise(r => server.listen(0, r));
+   const URL = `http://localhost:${server.address().port}/`;
+@@ -80,6 +109,7 @@ const active = p => p.evaluate(() => document.querySelector("section.view.active
+     check("Sidebar uses selected-only antique frames", await p.evaluate(() => {const a=document.querySelector('#fside nav a[data-view="roster"]');const n=[...document.querySelectorAll('#fside nav a[data-view]:not(.active):not([hidden])')][0];return !!a&&!!n&&getComputedStyle(a,'::after').display==='block'&&getComputedStyle(n,'::after').display==='none';}));
+     check("Character overview reserves portrait and shows all three stat icons", await p.evaluate(() => {const x=document.getElementById('ruSheetSummary');return !!x?.querySelector('.ru-sheet-portrait')&&x.querySelectorAll('.ru-sheet-vital svg').length===3;}));
+ 
++    await checkInitiative(p, "2014", false);
+     check("no page errors on a laptop", !p.__errs.length, p.__errs.join(" | "));
+     await ctx.close();
+ 
+@@ -94,6 +124,8 @@ const active = p => p.evaluate(() => document.querySelector("section.view.active
+     check("phone: Escape closes drawer and restores focus", await p.evaluate(() => !document.documentElement.classList.contains("fside-open") && document.activeElement.id === "ruMobileMenu" && ["ruMobileMenu", "mobileMore"].every(id => document.getElementById(id).getAttribute("aria-expanded") === "false")));
+     await p.click("#mobileMore"); await p.waitForTimeout(300);
+     check("phone: More opens the side menu on Home", await p.evaluate(() => { const r = document.querySelector("#fside").getBoundingClientRect(); return document.documentElement.classList.contains("fside-open") && r.width > 0 && r.left >= 0; }));
++    await p.keyboard.press("Escape");
++    await checkInitiative(p, "2024", true);
+     check("no page errors on a phone", !p.__errs.length, p.__errs.join(" | "));
+     await ctx.close();
+   } catch (e) { console.error(e); fails++; }
