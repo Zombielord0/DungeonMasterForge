@@ -169,7 +169,7 @@ function gestaltStats(c) {
   return {
     level: L, prof, scores: sc, mods: m, hitDie: die, hitDice: mixed ? diceText : `${L}d${die}`,
     hp: { max: hpMax, parts: hpParts }, saves, skills, training,
-    ac: { value: acParts.reduce((n, [, x]) => n + x, 0), key: pick.key, parts: acParts, options: opts, untrained: untrainedArmor || untrainedShield, untrainedShield, wearsArmor: !!body, wearsShield: !!shield },
+    ac: { value: acParts.reduce((n, [, x]) => n + x, 0), key: pick.key, parts: acParts, options: opts, untrained: untrainedArmor || untrainedShield, untrainedShield, stealthDis: !!body?.a?.st?.some(([key, value]) => key === "Stealth" && value === "Disadvantage"), wearsArmor: !!body, wearsShield: !!shield },
     speed: { value: spParts.reduce((n, [, v]) => n + v, 0), parts: spParts },
     init: { value: initParts.reduce((n, [, v]) => n + v, 0), parts: initParts },
     passive: 10 + skills.find(s => s.s === "Perception").v, res,
@@ -194,7 +194,7 @@ function gestaltStatsHTML(c, S) {
     <p class="hint" data-gbacsrc><b>AC ${S.ac.value}</b> = ${gbSum(S.ac.parts)}.</p><p class="hint">Speed: ${gbSum(S.speed.parts)}. Initiative: ${gbSum(S.init.parts)}.${S.res.length ? ` Resistances: ${esc(S.res.join(", "))}.` : ""}</p>
     <p class="hint">Armor and shields: what is equipped under Equipment.${S.ac.untrained ? ` <b class="enc">Not trained with your ${S.ac.untrainedShield ? "shield: it gives no AC" : "armor"}; no spellcasting while it's on.</b>` : ""}</p></div>
   <div class="sec" data-table-group="skills"><div class="sec-h"><h3>Saving throws</h3></div><div class="gb-rows">${S.saves.map(s => `<div class="${s.p ? "on" : ""}" data-gbsave="${s.a}"><b>${AB_NAME[s.a]} ${sgn(s.v)}</b>${srcList(s.src)}</div>`).join("")}</div></div>
-  <div class="sec" data-table-group="skills"><div class="sec-h"><h3>Skills</h3></div><div class="gb-rows">${S.skills.map(s => `<div class="${s.p ? "on" : ""}" data-gbskill="${esc(s.s)}"><b>${esc(s.s)} ${sgn(s.v)}${s.x ? " ★" : ""}</b> <small>${AB_NAME[s.ab]}</small>${srcList(s.src)}</div>`).join("")}</div>
+  <div class="sec" data-table-group="skills"><div class="sec-h"><h3>Skills</h3></div>${rollDockHTML(c)}<div class="gb-rows">${S.skills.map(s => `<div class="${s.p ? "on" : ""} gb-skill-row" data-gbskill="${esc(s.s)}"><div><b>${esc(s.s)}${s.x ? " ★" : ""}</b> <small>${AB_NAME[s.ab]}</small>${srcList(s.src)}</div><button class="btn roll-b" type="button" data-gbskillroll="${esc(s.s)}" aria-label="Roll ${esc(s.s)}" title="Roll ${esc(s.s)}">🎲 ${sgn(s.v)}</button></div>`).join("")}</div>
     <p class="hint">★ Expertise: proficiency counted twice, never more (§3.4).</p></div>
   <div class="sec" data-table-group="skills" data-table-proficiency><div class="sec-h"><h3>Training</h3></div>${train("Armor", S.training.armor)}${train("Weapons", S.training.weapons)}${train("Tools", S.training.tools)}<p data-gblangs><b>Languages:</b> ${esc(RACE_LANGS[c.race] || "Common")} <small class="muted">(${esc(c.race)})</small></p>
     <p class="hint">Both classes' starting training combines; duplicates give nothing extra (§3.1).</p></div>`;

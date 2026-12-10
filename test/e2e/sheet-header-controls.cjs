@@ -47,6 +47,17 @@ const assert=require("node:assert/strict");
         return result;
       });
       assert.ok(narrowLabel.unchanged&&narrowLabel.lines>1&&narrowLabel.fits,JSON.stringify(narrowLabel));
+      const narrowFeature=await page.locator('#rosterMain #sec-features .ft-li summary').first().evaluate(el=>{
+        const original = el.innerHTML, previous = el.style.inlineSize;
+        el.textContent = "ChannelDivinityWithoutAWordBreak";
+        el.style.inlineSize = "96px";
+        const range=document.createRange();range.selectNodeContents(el);
+        const b=el.getBoundingClientRect(), rects=[...range.getClientRects()];
+        const fits=rects.length>1 && rects.every(r=>r.left>=b.left-.5&&r.right<=b.right+.5);
+        el.innerHTML=original;el.style.inlineSize=previous;
+        return fits;
+      });
+      assert.ok(narrowFeature,"long feature label should wrap inside a narrow section");
       const buttonStyles=await page.locator("#ruSheetSummary").evaluate(el=>{
         const controls=[...el.querySelectorAll("button:not(.ru-portrait-trigger)"),
           ...document.querySelectorAll("#rosterMain :is(button.btn,a.btn,button.roll-b),#ruRosterBack,#forgeBox>summary")].filter(n=>n.getClientRects().length);

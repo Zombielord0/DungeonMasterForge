@@ -320,7 +320,22 @@ spFiltersSync();
   const main = $("#rosterMain");
   const resSet = (c, key, left) => { const r = pcResources(c).find(x => x.key === key); if (!r || r.max === Infinity) return; c.used = c.used || {}; c.used[key] = r.max - clamp(left, 0, r.max); pcPersist(); renderRosterMain(); };
   main.addEventListener("click", async e => {
-    const c = rosterCur(); if (!pcUsesStandardRules(c)) return;
+    const c = rosterCur();
+    if (CharacterProgression.isGestalt(c) && c.gestaltBuild && !GP.gestaltRecordError(c)) {
+      const skill = e.target.closest("[data-gbskillroll]");
+      if (skill) {
+        const view = gestaltView(c), s = view.S.skills.find(s => s.s === skill.dataset.gbskillroll);
+        const armor = view.S.ac;
+        if (s) rollD20({ ...view, armorUntrained: armor.untrained, acStealthDis: armor.stealthDis, luckyNext: false }, s.s, s.v,
+          "check", s.ab, { skill: s.s, proficient: s.p || s.x, logCharacter: c });
+        return;
+      }
+      if (e.target.closest("[data-rdtoggle]")) { ROLL.open = !ROLL.open; $("#rollDock").outerHTML = rollDockHTML(c); $("[data-rdtoggle]")?.focus(); return; }
+      if (e.target.closest("[data-rdclear]")) { c.rollLog = []; pcPersist(); $("#rollDock").outerHTML = rollDockHTML(c); $("[data-rdtoggle]")?.focus(); return; }
+      if (e.target.matches("[data-rdshare]")) { localStorage.setItem(SHARE_ROLLS_KEY, e.target.checked ? "1" : "0"); toast(e.target.checked ? "Your rolls now show in the DM's activity feed" : "Your rolls stay on your screen"); }
+      return;
+    }
+    if (!pcUsesStandardRules(c)) return;
     const hp = e.target.closest("[data-table-hp]");
     if (hp) {
       const previous = +c.hpCur || 0;
@@ -555,7 +570,9 @@ spFiltersSync();
     }
   });
   main.addEventListener("change", e => {
-    const t = e.target, c = rosterCur(); if (!pcUsesStandardRules(c)) return;
+    const t = e.target, c = rosterCur();
+    if (t.name === "rollMode") { ROLL.mode = t.value; return; }
+    if (!pcUsesStandardRules(c)) return;
     if(t.dataset.fungalHp){
       const zombie=(c.fungalZombies||[]).find(row=>row.id===t.dataset.fungalHp);
       if(zombie&&fungalZombiePresent(zombie)&&Number.isFinite(t.valueAsNumber)){
@@ -597,7 +614,7 @@ spFiltersSync();
     else if(t.hasAttribute("data-species-size")&&speciesSizeOptions(edOf(c),c.race).includes(t.value)){
       c.speciesSize=t.value;pcRecompute(c);pcPersist();renderRosterMain();$("[data-species-size]",main)?.focus();
     }
-    else if (t.name === "rollMode") { ROLL.mode = t.value; }
+
     else if (t.dataset.varenc !== undefined) { c.varEnc = t.checked; pcRecompute(c); pcPersist(); renderRosterMain(); }
     else if (t.dataset.bgchoice) { if(t.value&&backgroundSelectionChange(c,t.dataset.bgchoice,t.value)){pcPersist();renderRosterMain();} }
     else if(t.hasAttribute("data-high-elf-cantrip")){if(t.value&&highElfCantripChange(c,t.value)){pcPersist();renderRosterMain();}}

@@ -1449,3 +1449,26 @@ body:has(#view-roster.active) #lvModal .seg label.opt:has(input:checked),
 @container (min-width:450px){
   #view-roster.active #rosterMain .ru-gb-ability-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
 }
+
+#view-roster.active #rosterMain .gb-skill-row{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;
+}
+#view-roster.active #rosterMain .gb-skill-row>div{min-width:0;overflow-wrap:anywhere}
+#view-roster.active #rosterMain .gb-skill-row .roll-b{min-width:48px}
+#view-roster.active #rosterMain .gb-sheet #rollDock{
+  position:relative;inset:auto;z-index:auto;max-width:none;
+  margin:0 0 10px;box-shadow:none;
+}
+#view-roster.active #rosterMain .gb-sheet #rollDock .rd-head{
+  flex-wrap:wrap;
+}
+
+/* Native sheet text that is not a .btn also has to fit custom and phone widths. */
+#view-roster.active #rosterMain :is(.sk-name,.cond,.ft-li summary,.ft-body,.ft-desc,.ft-full){
+  min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere;
+}
+#view-roster.active #rosterMain :is(.sk-name,.cond,.ft-li summary){
+  white-space:normal;
+}
+#view-roster.active #rosterMain .gb-sheet #rollDock .rd-mode{display:flex}
+#view-roster.active #rosterMain .ft-li summary{padding-inline-end:6px}

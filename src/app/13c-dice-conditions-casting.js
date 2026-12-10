@@ -211,7 +211,7 @@ function rollD20(c, label, bonus, kind, ab, o = {}) {
   const luckSpent=luckyApplyNext(c,kind,S);
   delete c.alertSwapReady;
   const mode = S.adv.length && !S.dis.length ? "adv" : S.dis.length && !S.adv.length ? "dis" : "normal";
-  if (S.fail) { rollLog(c, { label, total: "Fail", note: `automatically fails (${S.fail})`, fail: true }); toast(`${label}: automatically fails (${S.fail})`); return { fail: true }; }
+  if (S.fail) { rollLog(o.logCharacter || c, { label, total: "Fail", note: `automatically fails (${S.fail})`, fail: true }); toast(`${label}: automatically fails (${S.fail})`); return { fail: true }; }
   const dice = mode === "normal" ? [d20()] : [d20(), d20()];
   const curiosity=tomeLineage(c,"catfolk","Malkin")&&ab==="dex"&&["check","save"].includes(kind)&&c.halflingLuck!==false;
   const naturalOne=(hasHalflingLuck(c)&&c.halflingLuck!==false||curiosity)?dice.indexOf(1):-1;
@@ -238,7 +238,7 @@ function rollD20(c, label, bonus, kind, ab, o = {}) {
   const indomitable=classFeatureLevel(c,"Barbarian")>=18&&ab==="str"&&(kind==="check"||edOf(c)==="2024"&&kind==="save");
   const total=indomitable?Math.max(ordinary,+c.scores.str||0):ordinary, crit = raw >= (o.crit || 20), fumble = raw === 1;
   const why = [...S.adv.map(x => "adv: " + x), ...S.dis.map(x => "dis: " + x), ...(lucky!=null?[`${curiosity?"Charmed Curiosity":"Halfling Luck"}: rerolled 1 to ${lucky}`]:[]), ...(keep!==raw?[`${starFloor?"Starry Form (Dragon)":"Reliable Talent"}: ${raw} treated as ${keep}`]:[]),...(markBonus?[mark.feature+": +"+markBonus+" (1d"+markSides+")"]:[]),...(biteBonus?["Vampiric Bite: +"+biteBonus]:[]),...(atlasBonus?["Adventurer’s Atlas: +"+atlasBonus+" (1d4)"]:[]),...(total!==ordinary?["Indomitable Might: total raised to Strength score"]:[])].join(", ");
-  rollLog(c, { label, d: dice, keep, bonus: bonus + S.pen + markBonus + biteBonus + atlasBonus, total, mode, crit: kind === "attack" && crit, fumble: kind === "attack" && fumble, nat20: keep === 20, note: [why,lorwynMove?"Unpredictable Movement: immediately move up to "+lorwynMove+" ft":""].filter(Boolean).join(", ") });
+  rollLog(o.logCharacter || c, { label, d: dice, keep, bonus: bonus + S.pen + markBonus + biteBonus + atlasBonus, total, mode, crit: kind === "attack" && crit, fumble: kind === "attack" && fumble, nat20: keep === 20, note: [why,lorwynMove?"Unpredictable Movement: immediately move up to "+lorwynMove+" ft":""].filter(Boolean).join(", ") });
   toast(`${label}: ${total}${dice.length > 1 ? ` (${dice.join(" / ")}${mode === "adv" ? ", advantage" : ", disadvantage"})` : ` (d20 ${keep})`}${kind === "attack" && crit ? " — critical hit!" : kind === "attack" && fumble ? " — miss" : ""}`);
   if(lorwynMove)toast("Unpredictable Movement: immediately move up to "+lorwynMove+" ft.");
   return { total, keep, crit, fumble, mode, luckSpent, ...(lorwynMove?{lorwynMove}:{}) };
@@ -339,8 +339,8 @@ function rollDockHTML(c) {
     <div class="rd-head"><button type="button" class="btn sm" data-rdtoggle aria-expanded="${ROLL.open}">🎲 Rolls${L.length ? ` · ${esc(String(L[0].total))}` : ""}</button>
       <div class="seg rd-mode" role="radiogroup" aria-label="Next roll">${[["normal", "Normal"], ["adv", "Adv."], ["dis", "Dis."]].map(([v, l]) => `<label class="opt"><input type="radio" name="rollMode" value="${v}" ${ROLL.mode === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</div></div>
     ${ROLL.open ? rollShareHTML() : ""}
-    ${ROLL.open&&revisedLuckyResource(c)?`<label class="check rd-share"><input type="checkbox" data-lucky-next ${c.luckyNext?"checked":""} ${resLeft(c,revisedLuckyResource(c))||c.luckyNext?"":"disabled"}><span>Lucky: spend 1 point on next D20 Test (${resLeft(c,revisedLuckyResource(c))} left)</span></label>`:""}
-    ${ROLL.open&&(hasHalflingLuck(c)||tomeLineage(c,"catfolk","Malkin"))?`<label class="check rd-share"><input type="checkbox" data-halfling-luck ${c.halflingLuck!==false?"checked":""}><span>Reroll a natural 1 with ${tomeLineage(c,"catfolk","Malkin")?"Charmed Curiosity (Dexterity checks and saves)":"Halfling Luck"}</span></label>`:""}
+    ${ROLL.open&&pcUsesStandardRules(c)&&revisedLuckyResource(c)?`<label class="check rd-share"><input type="checkbox" data-lucky-next ${c.luckyNext?"checked":""} ${resLeft(c,revisedLuckyResource(c))||c.luckyNext?"":"disabled"}><span>Lucky: spend 1 point on next D20 Test (${resLeft(c,revisedLuckyResource(c))} left)</span></label>`:""}
+    ${ROLL.open&&pcUsesStandardRules(c)&&(hasHalflingLuck(c)||tomeLineage(c,"catfolk","Malkin"))?`<label class="check rd-share"><input type="checkbox" data-halfling-luck ${c.halflingLuck!==false?"checked":""}><span>Reroll a natural 1 with ${tomeLineage(c,"catfolk","Malkin")?"Charmed Curiosity (Dexterity checks and saves)":"Halfling Luck"}</span></label>`:""}
     ${ROLL.open ? `<ol class="rd-list">${L.length ? L.map(e => `<li class="${e.crit || e.nat20 ? "crit" : ""} ${e.fumble ? "fumble" : ""}"><span class="rd-t">${new Date(e.t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span> <b>${esc(e.label)}</b> <span class="rd-total">${esc(String(e.total))}</span>${e.d ? `<small>d20 ${esc(e.d.join(" / "))}${e.bonus ? ` ${esc(sgn(e.bonus))}` : ""}${e.mode && e.mode !== "normal" ? (e.mode === "adv" ? " · advantage" : " · disadvantage") : ""}</small>` : ""}${e.note ? `<small>${esc(e.note)}</small>` : ""}</li>`).join("") : `<li class="muted">Click a skill, save, ability, initiative or attack to roll.</li>`}</ol>${L.length ? `<button type="button" class="btn sm" data-rdclear style="margin-top:6px">Clear</button>` : ""}` : ""}</div>`;
 }
 /* hit points: damage at 0 counts as a death save failure; dropping to 0 knocks you out; damage asks for a concentration save */

@@ -58,6 +58,29 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
     }));
   }
 
+  async function checkSkillRoll(page, label) {
+    const button = page.getByRole("button", {name:"Roll Medicine", exact:true});
+    const dock = page.locator("#rollDock");
+    check(`Gestalt ${label}: all 18 Skills have a roll button`, await page.locator("[data-gbskillroll]").count() === 18 && await button.isVisible());
+    const old = await page.evaluate(() => {
+      const c = rosterCur(); c.exh = 1;
+      return {bonus: gestaltView(c).S.skills.find(s=>s.s==="Medicine").v - 2};
+    });
+    await page.evaluate(() => { window.restoreSkillRandom = Math.random; let i = 0; Math.random = () => [.15,.70][i++ % 2]; });
+    await dock.locator('label:has(input[value="adv"])').click();
+    await button.click();
+    check(`Gestalt ${label}: skill uses its computed modifier, exhaustion, advantage and log`,
+      await page.evaluate(bonus => {
+        const last = rosterCur().rollLog?.[0];
+        return last?.label === "Medicine" && last.d.join() === "4,15" && last.keep === 15
+          && last.mode === "adv" && last.bonus === bonus && last.total === 15 + bonus && ROLL.mode === "normal";
+      }, old.bonus));
+    if (await dock.getByRole("button",{name:/Rolls/}).getAttribute("aria-expanded") === "false") await dock.getByRole("button",{name:/Rolls/}).click();
+    check(`Gestalt ${label}: the visible Rolls history shows the result`, /Medicine/.test(await dock.locator(".rd-list").textContent()));
+    await dock.getByRole("button",{name:/Rolls/}).click();
+    await page.evaluate(() => { Math.random = window.restoreSkillRandom; delete window.restoreSkillRandom; delete rosterCur().exh; pcPersist(); });
+  }
+
   async function checkPortrait(page, label) {
     const button=page.getByRole("button",{name:"Import character portrait",exact:true});
     await button.click();
@@ -108,6 +131,7 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
     base: { str: 15, dex: 10, con: 14, int: 8, wis: 15, cha: 13 }, bonus: { wis: 2, cha: 1 }, saves: ["wis", "cha"], skills: ["Medicine", "Persuasion", "Athletics"] });
   check("Cleric/Paladin 6 is valid", (await save(p, cp)) === "");
   await checkAbilityPanel(p, "desktop");
+  await checkSkillRoll(p, "desktop");
   const head = await txt("[data-gbhead]"), tags = await txt("[data-gbtags]");
   check("7.1 the header shows both classes and subclasses", /Level 6 Cleric \/ Paladin • Life Domain \/ Oath of Devotion/.test(head) && /Cleric 6 · Life Domain/.test(tags) && /Paladin 6 · Oath of Devotion/.test(tags), head + " | " + tags);
   check("7.2 the variant and the rules version show", /Gestalt · Balanced/.test(tags) && /Gestalt rules v1/.test(tags) && /^Balanced: Two starting saves/.test(await txt("[data-gbvarianttext]")), tags);
@@ -259,6 +283,7 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
         await q.getByRole("tab", {name:tab,exact:true}).click();
         await checkWidth(tab);
         if (tab === "Play") await checkAbilityPanel(q, "phone Play");
+        if (tab === "Skills") await checkSkillRoll(q, "phone Skills");
       }
       const labels = await q.evaluate(() => { const td = document.querySelector("#rosterMain .rc-inv tbody td:nth-child(2)"); return td ? getComputedStyle(td, "::before").content : ""; });
       check("…the inventory's phone cards say Item, not the party table's AC", labels === '"Item"', labels);
