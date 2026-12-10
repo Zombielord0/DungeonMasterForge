@@ -1,8 +1,8 @@
 diff --git a/src/theme-ru.css b/src/theme-ru.css
-index 78891b7bb..387ba23a4 100644
+index 78891b7bb..e516dc238 100644
 --- a/src/theme-ru.css
 +++ b/src/theme-ru.css
-@@ -487,3 +487,24 @@ body:has(#view-roster.active) #fside nav a[data-view].active:not([hidden])::afte
+@@ -487,3 +487,33 @@ body:has(#view-roster.active) #fside nav a[data-view].active:not([hidden])::afte
  }
  .ru-portrait-dialog:has(.ru-portrait-view-image){width:min(94vw,660px);overflow:auto}
  .ru-portrait-view-image{display:block;width:100%;height:min(54dvh,520px);object-fit:contain;margin:8px 0 12px;background:#15100b}
@@ -26,4 +26,13 @@ index 78891b7bb..387ba23a4 100644
 +}
 +#view-roster.active #rosterMain #sec-attacks{
 +  background:linear-gradient(145deg,#2a1e16,#160f0a),var(--ru-antique-face)
++}
++@media(max-width:600px){
++  html:has(.phone-table .ru-phone-portrait){
++    scroll-padding-block-start:calc(var(--hdr-live,52px) + 118px + 1.25 * clamp(72px,23vw,104px));
++    scroll-padding-block-end:calc(var(--mobile-nav-space,64px) + 8px)
++  }
++  html.hdr-away:has(.phone-table .ru-phone-portrait){
++    scroll-padding-block-start:calc(env(safe-area-inset-top) + 118px + 1.25 * clamp(72px,23vw,104px))
++  }
 +}
