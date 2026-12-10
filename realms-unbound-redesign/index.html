@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Realms Unbound · Character Play View</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="play.js"></script>
+</head>
+<body>
+<a class="skip" href="#sheet">Skip to character sheet</a>
+<svg aria-hidden="true" width="0" height="0" class="symbols" xmlns="http://www.w3.org/2000/svg">
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 21S2 15 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 7-10 13-10 13Z" fill="currentColor"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 3 6v6c0 4 4 8 9 10 5-2 9-6 9-10V6Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 5v14c4-2 6-5 6-7V8Z" fill="currentColor"/></symbol>
+<symbol id="swords" viewBox="0 0 24 24"><path d="m3 3 5 1 10 10-4 4L4 8Zm18 0-5 1-4 4m-4 4-2 2 4 4 3-3m-8-2 6 6m2-6 6 6m-12-2-4 4m14-4 4 4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<header class="mast"><details class="mobile-nav"><summary aria-label="Player tools">☰</summary><div class="mobile-menu"><strong>Player Tools</strong><p>Characters is open.</p><button type="button" data-open="roster">Switch character</button></div></details><img class="wordmark" src="assets/wordmark.webp" alt="Realms Unbound"><span class="mast-section">Player tools / Characters</span><span class="demo">Design prototype</span></header>
+<div class="layout">
+<aside class="rail frame" aria-label="Player tools"><h2>Player Tools</h2><ul><li><a class="selected frame" href="#sheet" aria-current="page">♟ <span>Characters</span></a></li><li>▤ <span>Compendium</span></li><li>✧ <span>Spells</span></li><li>⚔ <span>Feats</span></li><li>◇ <span>Items</span></li><li>✎ <span>Journal</span></li></ul><p>One sheet, ready for the next turn.</p></aside>
+<main id="sheet">
+<section class="hero frame" aria-labelledby="character-name">
+<div class="identity"><div class="portrait frame" role="img" aria-label="Portrait placeholder"><span id="monogram">LT</span></div><div class="character"><p class="eyebrow">Character sheet</p><h1 id="character-name">Lyra Thorne</h1><p id="character-meta">High Elf · Ranger (Hunter) · Level 7</p><p class="secondary" id="rules">2014 rules · Proficiency +3</p></div></div>
+<div class="hero-controls"><button type="button" data-open="roster">Switch character</button><button type="button" data-open="manage" aria-label="Character options">•••</button></div>
+<dl class="vitals"><div class="frame"><dt><svg><use href="#heart"/></svg> HP</dt><dd id="hp">52 / 52</dd></div><div class="frame"><dt><svg><use href="#shield"/></svg> AC</dt><dd id="ac">16</dd></div><div class="frame"><dt><svg><use href="#swords"/></svg> Initiative</dt><dd id="initiative">+4</dd></div></dl>
+</section>
+<div class="tabs" role="tablist" aria-label="Character sheet sections">
+<button id="tab-play" role="tab" aria-controls="play" aria-selected="true">Play</button><button id="tab-spells" role="tab" aria-controls="spells" aria-selected="false" tabindex="-1">Spells</button><button id="tab-skills" role="tab" aria-controls="skills" aria-selected="false" tabindex="-1">Skills</button><button id="tab-gear" role="tab" aria-controls="gear" aria-selected="false" tabindex="-1">Gear</button><button id="tab-more" role="tab" aria-controls="more" aria-selected="false" tabindex="-1">More</button>
+</div>
+<section id="play" role="tabpanel" aria-labelledby="tab-play" tabindex="0">
+<div class="play-grid">
+<section class="frame card attacks" aria-labelledby="attacks-title"><h2 id="attacks-title">Attacks &amp; Actions</h2><ul class="attack-list" id="attacks-list"></ul><p id="roll-log" class="result" aria-live="polite" aria-atomic="true">Roll results appear here.</p></section>
+<section class="frame card scores" aria-labelledby="scores-title"><h2 id="scores-title">Ability Scores</h2><dl id="scores-list" class="score-grid"></dl></section>
+<details class="frame card conditions" id="conditions"><summary>Conditions <span id="condition-count" class="badge">0</span></summary><fieldset id="condition-list"><legend class="sr">Active conditions</legend></fieldset></details>
+<details class="frame card traits"><summary>Features &amp; Traits</summary><ul id="traits"></ul></details>
+<details class="frame card actions"><summary>Turn Tools</summary><button type="button" id="roll-initiative">Roll initiative</button><output id="turn-result" aria-live="polite"></output><p class="secondary">Rests, edits, and file actions belong in the live sheet.</p></details>
+</div>
+</section>
+<section id="spells" class="frame card tab-panel" role="tabpanel" aria-labelledby="tab-spells" tabindex="0" hidden><h2>Spells</h2><p class="secondary">Example spell references</p><div id="spell-list"></div></section>
+<section id="skills" class="frame card tab-panel" role="tabpanel" aria-labelledby="tab-skills" tabindex="0" hidden><h2>Skills</h2><ul id="skills-list"></ul></section>
+<section id="gear" class="frame card tab-panel" role="tabpanel" aria-labelledby="tab-gear" tabindex="0" hidden><h2>Gear</h2><ul id="gear-list"></ul></section>
+<section id="more" class="frame card tab-panel" role="tabpanel" aria-labelledby="tab-more" tabindex="0" hidden><h2>Character management</h2><p>Keep setup and account actions out of the turn flow.</p><button type="button" data-open="manage">Character options</button></section>
+<p class="footer-note">Sample characters and local demo rolls only. Nothing connects to the Forge, an account, or a campaign.</p>
+</main></div>
+<dialog id="roster" aria-labelledby="roster-title"><div class="dialog-head"><h2 id="roster-title">Switch character</h2><form method="dialog"><button aria-label="Close character switcher">×</button></form></div><div id="roster-list"></div></dialog>
+<dialog id="manage" aria-labelledby="manage-title"><div class="dialog-head"><h2 id="manage-title">Character options</h2><form method="dialog"><button aria-label="Close character options">×</button></form></div><p>In the integrated sheet, this menu will open the native edit, export, and delete controls. This prototype does not modify character files.</p><form method="dialog"><button>Done</button></form></dialog>
+</body>
+</html>
