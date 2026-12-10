@@ -33,6 +33,10 @@ const server = http.createServer((req, res) => {
   await p.fill("#pcName", "Mira Ashdown"); await p.click("#pcForgeBtn"); await p.waitForTimeout(300);
   let s = await st();
   check("forging shows the new character on the sheet as a draft", s.draft && s.cur === "Mira Ashdown" && !s.saved.length, JSON.stringify(s));
+  check("draft outer frame is the opaque antique rim", await p.locator("#rosterMain .draft-bar").evaluate(el=>{
+    const frame=getComputedStyle(el,"::after");
+    return frame.opacity==="1"&&frame.mixBlendMode==="normal"&&frame.borderImageSource.includes("ru-home-antique-frame");
+  }));
   check("the list shows the draft as New · not saved", /Mira Ashdown New · not saved/.test(s.list), s.list);
   check("forging folds the forge form away", await p.evaluate(() => !document.querySelector("#forgeBox").open));
   check("the draft's sheet is the editable one (rolls and fields)", await p.evaluate(() => !!document.querySelector('#rosterMain [data-rf="name"]') && !!document.querySelector("#rosterMain [data-roll]")));

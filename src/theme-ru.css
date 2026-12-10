@@ -403,7 +403,7 @@ body:has(#view-home.active) .ru-link.active::after,body:has(#view-home.active) .
 /* RU_CHARACTER_STAGE4 — reuse the approved nine-slice frame; no data or rules changes. */
 #view-roster.active #ruRosterGallery,#view-roster.active #ruSheetSummary,#view-roster.active #rosterMain :is(.card,.sec,.ab,.vit),#view-roster.active #rosterMain #sec-conditions{position:relative;isolation:isolate;border:1px solid #906134;border-radius:4px;box-shadow:inset 0 0 0 2px #2b190d,0 4px 14px #0008;min-width:0;}
 #view-roster.active #ruRosterGallery,#view-roster.active #pcSide,#view-roster.active #rosterMain :is(.card,.sec),#view-roster.active #rosterMain #sec-conditions{background:linear-gradient(150deg,#15100bcb,#100b07ec),var(--ru-antique-face);}
-#view-roster.active #ruRosterGallery::after,#view-roster.active #pcSide::after,#view-roster.active #ruSheetSummary::after,#view-roster.active #rosterMain :is(.card,.sec,.ab,.vit,.mobile-sheet-quick)::after,#view-roster.active #rosterMain #sec-conditions::after,#view-roster.active #sheetTableTabs::after{content:'';position:absolute;inset:0;border:var(--ru-window-frame,20px) solid transparent;border-image:url('/assets/ru-home-antique-frame.svg') 26 stretch;pointer-events:none;z-index:2;filter:drop-shadow(0 1px 1px #140803);}
+#view-roster.active #ruRosterGallery::after,#view-roster.active #ruSheetSummary::after,#view-roster.active #rosterMain :is(.card,.sec,.ab,.vit,.mobile-sheet-quick)::after,#view-roster.active #rosterMain #sec-conditions::after,#view-roster.active #sheetTableTabs::after{content:'';position:absolute;inset:0;border:var(--ru-window-frame,20px) solid transparent;border-image:url('/assets/ru-home-antique-frame.svg') 26 stretch;pointer-events:none;z-index:2;filter:drop-shadow(0 1px 1px #140803);background:none;opacity:1!important;mix-blend-mode:normal;border-radius:0;}
 #view-roster.active #rosterMain :is(.ab,.vit){--ru-window-frame:11px;background:var(--ru-antique-face);padding:8px 5px;}
 #view-roster.active #rosterMain #sec-conditions{--ru-window-frame:14px;padding:12px;margin-top:12px;}
 #view-roster.active #rosterMain :is(.card,.sec){padding:15px;}
@@ -471,14 +471,22 @@ html.fside-folded #fside nav{border-width:6px;padding:2px 0;}
 #fside nav a[data-view].active:not([hidden])::after{border-width:10px;}
 @media(max-width:600px){#view-roster.active #pcSide{padding:12px 10px;}}
 
-#view-roster.active #pcSide{isolation:isolate;border-color:#906134;border-radius:4px;box-shadow:inset 0 0 0 2px #2b190d,0 4px 14px #0008;min-width:0;}
+/* The character picker may be static, sticky, or a phone drawer. Its border
+   stays on its own scroll box rather than on an absolute overlay. */
+#view-roster.active #pcSide{isolation:isolate;border-color:#906134;border-radius:4px;box-shadow:inset 0 0 0 2px #2b190d,0 4px 14px #0008;min-width:0;
+  border-image:url("/assets/ru-home-antique-frame.svg") 26 / 14px stretch;
+}
+#view-roster.active #pcSide::after{content:none}
+#view-roster.active #sheetTableTabs{position:relative}
 
 /* RU_SHEET_INITIATIVE: one-tap native roll, framed like the other vitals. */
 #view-roster.active button.ru-sheet-vital[data-ru-initiative]{width:100%;text-align:center;align-items:center;cursor:pointer;font:inherit;min-width:0;color:#fff0d3;}
 #view-roster.active button.ru-sheet-vital[data-ru-initiative]:hover{border-color:#eabb79;}
 #view-roster.active button.ru-sheet-vital[data-ru-initiative]:focus-visible{outline:2px solid #f1cf94;outline-offset:-3px;}
-.ru-initiative-cue{position:absolute;inset:auto 9px 5px auto;color:#efd1a0;font-size:10px;line-height:1;text-transform:uppercase;letter-spacing:.03em;}
-@media(max-width:600px){.ru-initiative-cue{right:6px;bottom:4px;font-size:9px;}}
+#view-roster.active [data-ru-initiative] .ru-vital-caption span{
+  font-size:clamp(.83rem,1.4vw,1rem);font-weight:700;color:var(--ru-gold-bright);
+  text-wrap:balance;
+}
 
 /* RU_COMPACT_PHONE_SHEET: the live sticky strip replaces the duplicate overview. */
 @media(max-width:600px){
@@ -946,3 +954,17 @@ body:has(#view-roster.active) #sheetTableTabs [role="tab"]:focus-visible{
   outline:2px solid var(--ru-gold-bright);
   outline-offset:-2px;
 }
+
+
+/* The Hit Dice counter is wider than the passive stat tiles. Give it a full
+   row so +/- never push into the decorative edge or the next control. */
+#view-roster.active #rosterMain #sec-hp .vit:has([data-left="hd"]){
+  grid-column:1/-1;
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 12px;
+  padding-inline:12px;
+}
+#view-roster.active #rosterMain #sec-hp .vit:has([data-left="hd"])>span:last-child{order:-1}
+#view-roster.active #rosterMain #sec-hp .vit:has([data-left="hd"]) .ctr{
+  max-width:100%;flex-wrap:wrap;justify-content:center;margin:0;
+}
+#view-roster.active #rosterMain #sec-hp .vit:has([data-left="hd"]) .ctr :is(button,input){margin:0}

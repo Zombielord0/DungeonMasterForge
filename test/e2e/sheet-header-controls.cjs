@@ -11,8 +11,8 @@ const assert=require("node:assert/strict");
   const browser=await chromium.launch();
   let fails=0;
   try{
-    for(const [ed,width] of [["2014",1024],["2024",1440]]){
-      const ctx=await browser.newContext({viewport:{width,height:900},serviceWorkers:"block",reducedMotion:"reduce"});
+    for(const [ed,width] of [["2014",874],["2024",1440]]){
+      const ctx=await browser.newContext({viewport:{width,height:width===874?624:900},serviceWorkers:"block",reducedMotion:"reduce"});
       await ctx.addInitScript(()=>localStorage.setItem("dmforge.offline","1"));
       const page=await ctx.newPage();const errors=[];page.on("pageerror",err=>errors.push(err.message));
       const base="http://localhost:"+server.address().port+"/";
@@ -20,7 +20,7 @@ const assert=require("node:assert/strict");
       await page.waitForFunction(()=>typeof renderRosterTab==="function");
       await page.evaluate(ed=>{
         const c=pcEnsure(generateCharacter({seed:"qa-sheet-"+ed,name:"Rowan Testshield",cls:"Cleric",level:5,ed}));
-        c.hpCur=Math.max(1,c.hp-3);PCS.roster=[c];RC.id=c.id;forgeOpen(false);pcPersist();renderRosterTab();
+        c.hpCur=Math.max(1,c.hp-3);c.importReview=["Check the imported test sheet"];c.used={...c.used,hd:1};PCS.roster=[c];RC.id=c.id;forgeOpen(false);pcPersist();renderRosterTab();
       },ed);
       await page.reload();
       await page.locator("#ruSheetSummary:not([hidden])").waitFor();
@@ -31,6 +31,30 @@ const assert=require("node:assert/strict");
           [...document.querySelectorAll("#rosterMain :is(button.btn,a.btn,button.roll-b)")].filter(n=>n.getClientRects().length).every(n=>css(n).borderImageSource.includes("ru-home-antique-frame"));
       });
       if(frame)console.log("PASS",ed,"fresh reload has header and control frames before any click");else {fails++;console.error("FAIL",ed,"fresh reload styling");}
+      const outer=await page.evaluate(()=>{
+        const marks=["[data-table-abilities]","#sec-attacks","[data-table-vitals]","[data-table-readiness]",'[data-table-more="setup"]',"[data-sheet-layout-editor]"];
+        return marks.map(s=>{
+          const panel=document.querySelector("#rosterMain "+s);
+          const frame=panel&&getComputedStyle(panel,"::after");
+          return [s,frame?.opacity==="1"&&frame.mixBlendMode==="normal"&&frame.borderImageSource.includes("ru-home-antique-frame")];
+        });
+      });
+      assert.ok(outer.every(([,ok])=>ok), JSON.stringify(outer));
+      assert.ok(await page.locator("#pcSide").evaluate(el=>getComputedStyle(el).borderImageSource.includes("ru-home-antique-frame")), "character picker frames its own outside edge");
+      console.log("PASS",ed,width,"outer frames are fully visible before any interaction");
+      const dice=page.locator('#sec-hp .vit').filter({has:page.locator('[data-left="hd"]')});
+      const bounds=await dice.evaluate(el=>{
+        const a=el.getBoundingClientRect(), b=el.querySelector('[data-d="-1"]').getBoundingClientRect();
+        return {left:b.left-a.left,right:a.right-b.right,top:b.top-a.top,bottom:a.bottom-b.bottom};
+      });
+      assert.ok(Object.values(bounds).every(px=>px>=6),JSON.stringify(bounds));
+      await dice.getByRole("button",{name:/Regain one Hit dice/}).click();
+      assert.equal(await page.evaluate(()=>rosterCur().used.hd||0),0);
+      const initiative=page.locator("#ruSheetSummary [data-ru-initiative]");
+      assert.equal(await initiative.locator(".ru-vital-caption span").textContent(),"Roll initiative");
+      await initiative.click();
+      assert.equal(await page.evaluate(()=>rosterCur().rollLog[0].label),"Initiative");
+      console.log("PASS",ed,width,"Hit Dice buttons fit and the Initiative tile rolls");
       for(const [label,sel] of Object.entries(jumps)){
         const button=page.locator("#ruSheetSummary .ru-sheet-jumps").getByRole("button",{name:label,exact:true});
         try {

@@ -268,7 +268,7 @@
       const tile=make(interactive?'button':'div',null,'ru-sheet-vital');
       tile.dataset.kind=kind;
       const caption=make('small',null,'ru-vital-caption');
-      caption.append(icon(kind),make('span',label));
+      caption.append(icon(kind),make('span',interactive?'Roll initiative':label));
       const score=make('strong',kind==='hp'&&value?hp:value||'—');
       if(kind==='hp'&&value)score.append(make('span',` / ${max}`,'ru-vital-max'));
       tile.append(caption,score);
@@ -276,7 +276,6 @@
         tile.type='button';
         tile.dataset.ruInitiative='';
         tile.setAttribute('aria-label',`Roll initiative (${value})`);
-        tile.append(make('span','Roll','ru-initiative-cue'));
         tile.addEventListener('click',()=>{
           const control=initiativeControl();
           // The current native control owns dice, modifiers, roll history and rule effects.
