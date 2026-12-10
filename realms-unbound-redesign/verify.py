@@ -16,6 +16,32 @@ with sync_playwright() as pw:
         attack = page.get_by_role("button",name="Roll Longbow attack")
         assert attack.bounding_box()["y"] < h and attack.bounding_box()["height"] >= 44
         assert page.locator("#conditions").evaluate("(e) => e.open") == (w > 700)
+        nav = page.get_by_role("navigation", name="Player tools")
+        if w <= 700:
+            expect(nav).to_be_visible()
+            initial = nav.bounding_box()
+            assert abs(initial["y"] + initial["height"] - h) < 1
+            for label in ("Characters", "Compendium", "Spells", "More"):
+                target = nav.get_by_role("link" if label == "Characters" else "button", name=label, exact=True)
+                assert target.bounding_box()["height"] >= 44
+                expect(target).to_be_in_viewport()
+            page.locator(".footer-note").scroll_into_view_if_needed()
+            assert nav.bounding_box() == initial
+            footer = page.locator(".footer-note").bounding_box()
+            assert footer["y"] + footer["height"] <= initial["y"]
+            nav.get_by_role("button", name="Compendium").click()
+            expect(page.get_by_role("dialog", name="Compendium")).to_be_visible()
+            page.keyboard.press("Escape")
+            nav.get_by_role("button", name="Spells").click()
+            page.get_by_role("button", name="View character spells").click()
+            expect(page.get_by_role("tab", name="Spells")).to_be_focused()
+            page.get_by_role("tab", name="Play").click()
+            nav.get_by_role("button", name="More").click()
+            expect(page.get_by_role("dialog", name="More Player Tools")).to_be_visible()
+            page.keyboard.press("Escape")
+            page.evaluate("document.activeElement.blur(); window.scrollTo(0,0)")
+        else:
+            expect(nav).not_to_be_visible()
         if w in (390,1440) and os.environ.get("SCREENSHOTS"):
             page.screenshot(path=str(Path(os.environ["SCREENSHOTS"]) / f"realms-play-{w}.png"))
         attack.click()

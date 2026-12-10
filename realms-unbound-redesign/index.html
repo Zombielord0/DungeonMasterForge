@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Realms Unbound · Character Play View</title>
 <link rel="stylesheet" href="style.css">
 <script defer src="play.js"></script>
@@ -14,7 +14,7 @@
 <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 3 6v6c0 4 4 8 9 10 5-2 9-6 9-10V6Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 5v14c4-2 6-5 6-7V8Z" fill="currentColor"/></symbol>
 <symbol id="swords" viewBox="0 0 24 24" fill="currentColor"><path d="m3 2 4 1 12 12-3 3L4 6Z M21 2l-4 1L5 15l3 3L20 6Z"/><path d="m3 14 7 7m-6-2-2 2m12-1 7-7m-2 6 2 2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
 </svg>
-<header class="mast"><details class="mobile-nav"><summary aria-label="Player tools">☰</summary><div class="mobile-menu"><strong>Player Tools</strong><p>Characters is open.</p><button type="button" data-open="roster">Switch character</button></div></details><img class="wordmark" src="assets/wordmark.webp" alt="Realms Unbound"><span class="mast-section">Player tools / Characters</span><span class="demo">Design prototype</span></header>
+<header class="mast"><img class="wordmark" src="assets/wordmark.webp" alt="Realms Unbound"><span class="mast-section">Player tools / Characters</span><span class="demo">Design prototype</span></header>
 <div class="layout">
 <aside class="rail frame" aria-label="Player tools"><h2>Player Tools</h2><ul><li><a class="selected frame" href="#sheet" aria-current="page">♟ <span>Characters</span></a></li><li>▤ <span>Compendium</span></li><li>✧ <span>Spells</span></li><li>⚔ <span>Feats</span></li><li>◇ <span>Items</span></li><li>✎ <span>Journal</span></li></ul><p>One sheet, ready for the next turn.</p></aside>
 <main id="sheet">
@@ -41,6 +41,15 @@
 <section id="more" class="frame card tab-panel" role="tabpanel" aria-labelledby="tab-more" tabindex="0" hidden><h2>Character management</h2><p>Keep setup and account actions out of the turn flow.</p><button type="button" data-open="manage">Character options</button></section>
 <p class="footer-note">Sample characters and local demo rolls only. Nothing connects to the Forge, an account, or a campaign.</p>
 </main></div>
+<nav class="mobile-player-nav" aria-label="Player tools">
+<a class="frame" href="#sheet" aria-current="page"><span aria-hidden="true">♟︎</span>Characters</a>
+<button type="button" data-open="compendium-nav"><span aria-hidden="true">▤</span>Compendium</button>
+<button type="button" data-open="spell-nav"><span aria-hidden="true">✧</span>Spells</button>
+<button type="button" data-open="more-nav"><span aria-hidden="true">•••</span>More</button>
+</nav>
+<dialog id="compendium-nav" aria-labelledby="compendium-nav-title"><h2 id="compendium-nav-title">Compendium</h2><p>The live Forge opens the rules compendium here. This prototype only contains the character sheet.</p><form method="dialog"><button>Done</button></form></dialog>
+<dialog id="spell-nav" aria-labelledby="spell-nav-title"><h2 id="spell-nav-title">Spells</h2><p>The global spell library isn’t connected in this prototype. You can still view this character’s spells.</p><button type="button" id="show-character-spells">View character spells</button></dialog>
+<dialog id="more-nav" aria-labelledby="more-nav-title"><h2 id="more-nav-title">More Player Tools</h2><p>Feats, Items, and Journal open in the live Forge. They aren’t connected in this prototype.</p><form method="dialog"><button>Done</button></form></dialog>
 <dialog id="roster" aria-labelledby="roster-title"><div class="dialog-head"><h2 id="roster-title">Switch character</h2><form method="dialog"><button aria-label="Close character switcher">×</button></form></div><div id="roster-list"></div></dialog>
 <dialog id="manage" aria-labelledby="manage-title"><div class="dialog-head"><h2 id="manage-title">Character options</h2><form method="dialog"><button aria-label="Close character options">×</button></form></div><p>In the integrated sheet, this menu will open the native edit, export, and delete controls. This prototype does not modify character files.</p><form method="dialog"><button>Done</button></form></dialog>
 </body>

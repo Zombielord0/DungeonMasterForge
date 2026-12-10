@@ -42,6 +42,7 @@ tabs.forEach((tab,index)=>{
  });
 });
 document.querySelectorAll('[data-open]').forEach(btn=>btn.addEventListener('click',()=>id(btn.dataset.open).showModal()));
+id('show-character-spells').addEventListener('click',()=>{id('spell-nav').close();activate(id('tab-spells'),true);id('tab-spells').scrollIntoView({block:'nearest'});});
 id('roll-initiative').addEventListener('click',()=>id('turn-result').textContent=dice(samples[active].init,'Initiative'));
 const narrow=matchMedia('(max-width:700px)');
 function conditionLayout(){id('conditions').open=!narrow.matches;}
