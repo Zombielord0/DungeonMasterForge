@@ -146,6 +146,16 @@ async function checkLogoAtScroll(p, label, phone) {
     check("the page is called Realms Unbound", (await p.title()) === "Realms Unbound");
     await checkLogoAtScroll(p,"desktop",false);
     check("Home's top-bar link is marked", await p.evaluate(() => document.querySelector('.ru-topnav [data-ru="home"]').classList.contains("active")));
+    await p.locator("#newsBtn").click();
+    check("the What's New panel and bell use the Realms Unbound palette", await p.evaluate(() => {
+      const panel = getComputedStyle(document.querySelector("#newsPanel"));
+      const bell = getComputedStyle(document.querySelector("#newsBtn"));
+      const newTag = document.querySelector("#newsPanel .news-new");
+      return panel.backgroundImage.includes("rgb(42, 28, 18)") && panel.borderTopColor==="rgb(188, 135, 66)"
+        && bell.backgroundImage.includes("ru-home-antique-red") && (!newTag || getComputedStyle(newTag).backgroundColor==="rgb(119, 30, 28)");
+    }));
+    await p.locator("#newsClose").click();
+    check("the themed What's New panel still closes normally", await p.locator("#newsPanel").isHidden());
     check("Home is full width, without the side menu", await p.evaluate(() => getComputedStyle(document.querySelector("#fside")).display === "none"));
     check("standard-density laptop uses compact hero art", await p.evaluate(() => /ru-hero-wide-compact\.\w+\.webp/.test(getComputedStyle(document.body).backgroundImage)));
     await p.setViewportSize({width:2560,height:1440});
@@ -160,6 +170,26 @@ async function checkLogoAtScroll(p, label, phone) {
     check("every other tab is in the Tools or Compendium menus", await p.evaluate(() => [...document.querySelectorAll("#fside nav a[data-view]")].filter(a => !a.hidden).every(a => document.querySelector(`.ru-topnav a[href="#${a.dataset.view}"]`))));
     await p.click(".ru-drop:first-of-type summary"); await p.waitForTimeout(150);
     check("Tools opens its menu", await p.evaluate(() => document.querySelector(".ru-drop").open));
+    const missingMenuIcons = await p.evaluate(() =>
+      [...document.querySelectorAll(".ru-menu a")].filter(link => {
+        const art=getComputedStyle(link,"::before");
+        return link.getAttribute("href")!=="#"+link.dataset.view || !link.textContent.trim() ||
+          !(art.maskImage.includes("data:image/svg+xml") || art.backgroundImage.includes("ru-home-feature-icons"));
+      }).map(a=>a.dataset.view));
+    check("every destination uses an existing icon and NPCs keeps its accessible label",
+      !missingMenuIcons.length && await p.locator(".ru-drop[open]").getByRole("link",{name:"NPCs",exact:true}).isVisible(), missingMenuIcons.join(", "));
+    check("menu icons match the existing Home tile or sidebar artwork", await p.evaluate(() => {
+      const tiles={roster:"characters",tracker:"campaigns",compendium:"compendium",spells:"spells",homebrew:"homebrew"};
+      return [...document.querySelectorAll(".ru-menu a")].every(link => {
+        const key=link.dataset.view, icon=getComputedStyle(link,"::before");
+        if(tiles[key]){
+          const tile=getComputedStyle(document.querySelector('[data-icon="'+tiles[key]+'"].ru-home-tile-icon'));
+          return icon.backgroundImage===tile.backgroundImage && icon.backgroundPositionX===tile.backgroundPositionX;
+        }
+        const sidebar=document.querySelector('#fside nav a[data-view="'+key+'"]');
+        return sidebar && icon.maskImage===getComputedStyle(sidebar,"::before").maskImage;
+      });
+    }));
     await p.keyboard.press("Escape"); await p.waitForTimeout(150);
     check("Escape closes it and focus goes back to Tools", await p.evaluate(() => !document.querySelector(".ru-drop").open && document.activeElement === document.querySelector(".ru-drop summary")));
     await p.click(".ru-drop:first-of-type summary"); await p.click('.ru-menu a[href="#npc"]'); await p.waitForTimeout(400);
@@ -207,6 +237,17 @@ async function checkLogoAtScroll(p, label, phone) {
     for (const [w,h] of [[320,568],[390,664],[390,844],[430,932]]) await homeFits(p,w,h);
     await p.setViewportSize(homePhoneViewport);
     check("phone: nothing scrolls sideways", await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await p.setViewportSize({width:320,height:568});
+    await p.locator("#hdrToggle").tap();
+    await p.locator(".ru-drop:first-of-type summary").tap();
+    check("phone: the illustrated Tools menu fits a short, narrow screen",await p.evaluate(()=>{
+      const m=document.querySelector(".ru-drop[open] .ru-menu"), r=m?.getBoundingClientRect(), a=m?.querySelector('[data-view="roster"]');
+      return r && r.left>=0 && r.right<=innerWidth && r.bottom<=innerHeight && a?.getBoundingClientRect().height>=44
+        && getComputedStyle(a,"::before").backgroundImage.includes("ru-home-feature-icons");
+    }));
+    await p.keyboard.press("Escape");
+    await p.locator("#hdrToggle").tap();
+    await p.setViewportSize(homePhoneViewport);
     check("phone: centered logo and hamburger", await p.evaluate(() => { const b = document.querySelector(".ru-brand").getBoundingClientRect(), m = document.querySelector("#ruMobileMenu").getBoundingClientRect(); return b.width > 0 && Math.abs((b.left + b.right) / 2 - innerWidth / 2) <= 8 && m.width >= 44 && m.height >= 44; }));
     await p.click("#ruMobileMenu"); await p.waitForTimeout(300);
     check("phone: hamburger opens existing drawer and both controls report it", await p.evaluate(() => document.documentElement.classList.contains("fside-open") && ["ruMobileMenu", "mobileMore"].every(id => document.getElementById(id).getAttribute("aria-expanded") === "true")));
